@@ -1,0 +1,588 @@
+//! The app's one torrent session (`Host`): started on first use as Torrent settings say,
+//! stopped when idle, and the torrent actions done on it (Recheck, Add trackers, the Files
+//! tab's choices, a finished torrent's rename).
+
+use super::*;
+
+/// How the torrent session is held to the network adapter as it is (#35, #143): None without
+/// one chosen; else why torrents can't start (it isn't connected).
+pub fn route_bind(route: &mdm_engine::Route) -> Result<Option<mdm_torrent::Bind>, String> {
+    let down = |label: &str| {
+        crate::i18n::fmt(
+            // i18n: an error: the network adapter chosen in Options (a VPN's, usually) is off or gone; {adapter} its name
+            crate::i18n::t("the network adapter {adapter} is not connected"),
+            &[("adapter", label)],
+        )
+    };
+    match route {
+        mdm_engine::Route::Any => Ok(None),
+        mdm_engine::Route::Down { label } => Err(down(label)),
+        // Windows: its address (strong host model, see mdm_engine::net); IPv4 when it has one.
+        #[cfg(windows)]
+        mdm_engine::Route::Bound(b) => {
+            b.v4.map(std::net::IpAddr::V4)
+                .or(b.v6.map(std::net::IpAddr::V6))
+                .map(|ip| Some(mdm_torrent::Bind::Address(ip)))
+                .ok_or_else(|| down(&b.label))
+        }
+        // Linux and macOS: its device.
+        #[cfg(not(windows))]
+        mdm_engine::Route::Bound(b) => Ok(Some(mdm_torrent::Bind::Device {
+            name: b.name.clone(),
+            v4_only: b.v6.is_none(),
+        })),
+    }
+}
+
+/// The most torrents whose met peers wait for their first start (`Host::met_peers`).
+pub(super) const MET_KEPT: usize = 64;
+
+/// The app's one session, started on first use, as Torrent settings say (`set_config`); it
+/// stops when no torrent needs it (`stop_if_idle`), and a new one takes the settings of then.
+#[derive(Clone)]
+pub struct Host {
+    pub(super) cell: Arc<tokio::sync::Mutex<Option<Arc<Torrents>>>>,
+    /// The settings the next session starts with (None: they can't be met, see
+    /// Settings::torrent_config) and those of the one running.
+    pub(super) wanted: Arc<Mutex<Option<Config>>>,
+    pub(super) running: Arc<Mutex<Option<Config>>>,
+    /// The global cap (D-012), bytes/s: every torrent together stays under it (`set_cap`).
+    pub(super) cap: Arc<Mutex<Option<u64>>>,
+    /// Torrent settings' upload limit for all torrents together, bytes/s (`set_upload`).
+    pub(super) upload: Arc<Mutex<Option<u64>>>,
+    /// The torrents an action is busy with (`act`): taken out of the session and added again,
+    /// or paused a moment. Their `Run` shows them checking meanwhile.
+    pub(super) busy: Arc<Mutex<HashSet<String>>>,
+    /// What each finished action says, by info hash, for its event log (`take_outcomes`).
+    pub(super) outcomes: Arc<Mutex<Vec<Outcome>>>,
+    /// The peers a magnet's file list came from (`Meta::peers`), by info hash, until its first
+    /// start takes them (`met_peers`): its download asks them first instead of waiting for
+    /// the trackers and the DHT to name peers again.
+    pub(super) met: Arc<Mutex<std::collections::HashMap<String, Vec<std::net::SocketAddr>>>>,
+    /// Files chosen in the Files tab, by info hash, while a choice is being applied: there, the
+    /// next one waiting (only the latest: a click after a click replaces it). A torrent never
+    /// shows busy for it, so the next click isn't refused while one is applied.
+    pub(super) choosing: Arc<Mutex<std::collections::HashMap<String, Option<Choice>>>>,
+}
+
+/// A Files tab choice waiting (`Host::choose`): the torrent as the list has it, its files, and
+/// whether it is held paused.
+pub(super) type Choice = (TorrentSpec, Vec<usize>, bool);
+
+/// A torrent action (#39): the list's right-click menu (Torrent), or the Files tab.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Act {
+    /// Read and check every piece again.
+    Recheck,
+    /// Ask the trackers for peers again now.
+    Reannounce,
+    /// Trackers to add, by address (kept in its .torrent, `torrent_file`).
+    AddTrackers(Vec<String>),
+    /// The files to download from now on (indexes into the torrent's list); `pause`: it isn't
+    /// running in the list (stopped, or finished and shared), so it is held paused, not left to
+    /// fetch the files out of sight.
+    Choose { files: Vec<usize>, pause: bool },
+}
+
+/// A finished action: on which torrent, what was asked, and what it did or why it couldn't.
+pub struct Outcome {
+    pub hash: String,
+    pub act: Act,
+    pub res: Result<Done, String>,
+}
+
+/// What a finished action did.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Done {
+    /// The check started (the app notes what it found once it ends).
+    Rechecking,
+    Reannounced,
+    /// How many trackers were new.
+    TrackersAdded(usize),
+    Chosen,
+}
+
+impl Host {
+    pub fn new() -> Self {
+        Host {
+            cell: Arc::new(tokio::sync::Mutex::new(None)),
+            wanted: Arc::new(Mutex::new(state_dir().map(Config::new))),
+            running: Arc::new(Mutex::new(None)),
+            cap: Arc::new(Mutex::new(None)),
+            upload: Arc::new(Mutex::new(None)),
+            busy: Arc::new(Mutex::new(HashSet::new())),
+            outcomes: Arc::new(Mutex::new(Vec::new())),
+            met: Default::default(),
+            choosing: Default::default(),
+        }
+    }
+
+    /// Keep the peers `hash`'s file list came from for its first start (`Run::start`). None
+    /// (a .torrent file is read, not asked for): nothing kept.
+    pub fn met_peers(&self, hash: &str, peers: &[std::net::SocketAddr]) {
+        if !peers.is_empty() {
+            let mut met = self.met.lock().unwrap();
+            // Torrents added "Later" and never started keep theirs no longer than this.
+            if met.len() >= MET_KEPT {
+                met.clear();
+            }
+            met.insert(hash.to_owned(), peers.to_vec());
+        }
+    }
+
+    /// The peers kept for `hash`'s first start, taken.
+    pub(super) fn take_met(&self, hash: &str) -> Vec<std::net::SocketAddr> {
+        self.met.lock().unwrap().remove(hash).unwrap_or_default()
+    }
+
+    /// Do `act` on `spec`'s torrent, in the background; its outcome comes back through
+    /// `take_outcomes`. `known`: the list's torrents (for a session it starts).
+    pub fn act(
+        &self,
+        rt: &tokio::runtime::Handle,
+        known: HashSet<String>,
+        spec: &TorrentSpec,
+        act: Act,
+    ) {
+        if let Act::Choose { files, pause } = act {
+            self.choose(rt, known, spec, files, pause);
+            return;
+        }
+        let (host, spec) = (self.clone(), spec.clone());
+        self.busy.lock().unwrap().insert(spec.hash.clone());
+        rt.spawn(async move {
+            let res = host.act_now(known, &spec, act.clone()).await;
+            host.busy.lock().unwrap().remove(&spec.hash);
+            host.outcomes.lock().unwrap().push(Outcome {
+                hash: spec.hash,
+                act,
+                res,
+            });
+        });
+    }
+
+    /// Files chosen in the Files tab (`Act::Choose`), applied one choice at a time per torrent:
+    /// the clicks made meanwhile come down to the last one (holding the torrent paused if any
+    /// of them asked), each applied choice's outcome reported.
+    pub(super) fn choose(
+        &self,
+        rt: &tokio::runtime::Handle,
+        known: HashSet<String>,
+        spec: &TorrentSpec,
+        files: Vec<usize>,
+        pause: bool,
+    ) {
+        let hash = spec.hash.clone();
+        {
+            let mut choosing = self.choosing.lock().unwrap();
+            if let Some(next) = choosing.get_mut(&hash) {
+                let pause = pause || next.as_ref().is_some_and(|n| n.2);
+                *next = Some((spec.clone(), files, pause));
+                return;
+            }
+            choosing.insert(hash.clone(), Some((spec.clone(), files, pause)));
+        }
+        let host = self.clone();
+        rt.spawn(async move {
+            loop {
+                let next = host
+                    .choosing
+                    .lock()
+                    .unwrap()
+                    .get_mut(&hash)
+                    .and_then(Option::take);
+                let Some((spec, files, pause)) = next else {
+                    host.choosing.lock().unwrap().remove(&hash);
+                    break;
+                };
+                let act = Act::Choose {
+                    files: files.clone(),
+                    pause,
+                };
+                let res = host.choose_now(known.clone(), &spec, files, pause).await;
+                host.outcomes.lock().unwrap().push(Outcome {
+                    hash: hash.clone(),
+                    act,
+                    res,
+                });
+            }
+        });
+    }
+
+    /// One Files tab choice (`choose`): the session follows it now; one not in the session
+    /// waits for its next start (`Run::start` adds it with the list's files), unless it gains
+    /// files and isn't running in the list (`pause`): it is added paused then, so the list
+    /// shows what is missing, and nothing downloads out of sight.
+    pub(super) async fn choose_now(
+        &self,
+        known: HashSet<String>,
+        spec: &TorrentSpec,
+        files: Vec<usize>,
+        pause: bool,
+    ) -> Result<Done, String> {
+        let err = |e: mdm_torrent::TorrentError| crate::errors::torrent(&e);
+        let hash = spec.hash.as_str();
+        let t = match self.get() {
+            Some(t) => t,
+            None if pause => self.session(known).await?,
+            None => return Ok(Done::Chosen),
+        };
+        if !t.has(hash) {
+            if pause {
+                let file = torrent_file(hash).ok_or(crate::i18n::t("no data folder"))?;
+                let bytes = std::fs::read(&file)
+                    .map_err(|_| crate::i18n::t("the .torrent file kept for it is gone"))?;
+                t.add(&bytes, &spec.folder, Some(files), Vec::new(), true)
+                    .await
+                    .map_err(err)?;
+            }
+            return Ok(Done::Chosen);
+        }
+        t.choose(hash, &files.into_iter().collect())
+            .await
+            .map_err(err)?;
+        if pause {
+            if t.stats(hash).is_ok_and(|s| s.phase == Phase::Finished) {
+                t.remove(hash, false).await.map_err(err)?;
+            } else {
+                t.pause(hash).await.map_err(err)?;
+            }
+        }
+        Ok(Done::Chosen)
+    }
+
+    pub(super) async fn act_now(
+        &self,
+        known: HashSet<String>,
+        spec: &TorrentSpec,
+        act: Act,
+    ) -> Result<Done, String> {
+        let err = |e: mdm_torrent::TorrentError| crate::errors::torrent(&e);
+        let hash = spec.hash.as_str();
+        match act {
+            Act::AddTrackers(more) => {
+                let file = torrent_file(hash).ok_or(crate::i18n::t("no data folder"))?;
+                let bytes = std::fs::read(&file)
+                    .map_err(|_| crate::i18n::t("the .torrent file kept for it is gone"))?;
+                let with = mdm_torrent::trackers::add(&bytes, &more)
+                    .ok_or_else(|| err(mdm_torrent::TorrentError::NotATorrent))?;
+                let added = mdm_torrent::trackers::listed(&with).len()
+                    - mdm_torrent::trackers::listed(&bytes).len();
+                if with != bytes {
+                    save_torrent(hash, &with).map_err(|e| e.to_string())?;
+                    // The running session's copy too, with the files the list has chosen; a
+                    // session isn't started for it (the next one adds it from the file).
+                    if let Some(t) = self.get().filter(|t| t.has(hash)) {
+                        t.readd_with(hash, &with, false, spec.files.clone())
+                            .await
+                            .map_err(err)?;
+                    }
+                }
+                Ok(Done::TrackersAdded(added))
+            }
+            Act::Recheck => {
+                let t = self.session(known).await?;
+                let file = torrent_file(hash).ok_or(crate::i18n::t("no data folder"))?;
+                let bytes = std::fs::read(&file)
+                    .map_err(|_| crate::i18n::t("the .torrent file kept for it is gone"))?;
+                if t.has(hash) {
+                    // The files the list has chosen, whatever the session had.
+                    t.readd_with(hash, &bytes, true, spec.files.clone())
+                        .await
+                        .map_err(err)?;
+                } else {
+                    // Not in the session: added paused, which checks what is there.
+                    t.add(&bytes, &spec.folder, spec.files.clone(), Vec::new(), true)
+                        .await
+                        .map_err(err)?;
+                }
+                Ok(Done::Rechecking)
+            }
+            Act::Reannounce => {
+                if let Some(t) = self.get().filter(|t| t.has(hash)) {
+                    t.reannounce(hash).await.map_err(err)?;
+                }
+                Ok(Done::Reannounced)
+            }
+            Act::Choose { files, pause } => self.choose_now(known, spec, files, pause).await,
+        }
+    }
+
+    /// Whether an action is busy with this torrent.
+    pub fn busy(&self, hash: &str) -> bool {
+        self.busy.lock().unwrap().contains(hash)
+    }
+
+    /// Rename a finished torrent's file or folder on disk through the host's busy guard.
+    ///
+    /// Returns `Err(hold)` when another host action is currently busy with `spec.hash` so the
+    /// caller can retry on a later tick. When `keep_sharing` is on:
+    /// - a renamed multi-file folder torrent is re-attached at the new folder with its saved
+    ///   piece bitmap, rate limits and piece order;
+    /// - if the rename fails after detaching, the torrent is re-attached at `spec.folder` so
+    ///   sharing does not stop.
+    #[allow(clippy::too_many_arguments)]
+    pub fn rename_finished(
+        &self,
+        rt: &tokio::runtime::Handle,
+        known: HashSet<String>,
+        spec: &TorrentSpec,
+        from: PathBuf,
+        initial_to: PathBuf,
+        hold: Option<mdm_engine::naming::Reservation>,
+        is_dir: bool,
+        keep_sharing: bool,
+        tx: std::sync::mpsc::Sender<(Result<PathBuf, String>, Option<String>)>,
+    ) -> Result<(), Option<mdm_engine::naming::Reservation>> {
+        {
+            let mut busy = self.busy.lock().unwrap();
+            if busy.contains(&spec.hash) {
+                return Err(hold);
+            }
+            busy.insert(spec.hash.clone());
+        }
+        let (host, spec) = (self.clone(), spec.clone());
+        rt.spawn(async move {
+            let mut sharing_error: Option<String> = None;
+            let session = if keep_sharing && is_dir {
+                match host.session(known).await {
+                    Ok(t) => Some(t),
+                    Err(e) => {
+                        sharing_error = Some(e);
+                        None
+                    }
+                }
+            } else {
+                host.get()
+            };
+            let detached = match &session {
+                Some(t) => t.detach(&spec.hash).await.ok().flatten(),
+                None => None,
+            };
+            let mut res = crate::deferred_rename::rename_entry_io(&from, &initial_to);
+            for _ in 1..6 {
+                match &res {
+                    Ok(()) => break,
+                    Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => break,
+                    Err(_) => {
+                        tokio::time::sleep(std::time::Duration::from_millis(40)).await;
+                        res = crate::deferred_rename::rename_entry_io(&from, &initial_to);
+                    }
+                }
+            }
+            let final_res = match res {
+                Ok(()) => {
+                    drop(hold);
+                    Ok(initial_to)
+                }
+                Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {
+                    crate::deferred_rename::rename_reserved_or_number(
+                        &from, initial_to, hold, is_dir,
+                    )
+                    .map_err(|e| e.to_string())
+                }
+                Err(e) => {
+                    drop(hold);
+                    Err(e.to_string())
+                }
+            };
+            let reattach_at = match &final_res {
+                Ok(actual_to) if is_dir => Some(actual_to.as_path()),
+                Err(_) if detached.is_some() => Some(spec.folder.as_path()),
+                _ => None,
+            };
+            if keep_sharing
+                && let Some(t) = &session
+                && let Some(folder) = reattach_at
+            {
+                let bytes = match torrent_file(&spec.hash) {
+                    None => Err(crate::i18n::t("no data folder").to_owned()),
+                    Some(file) => std::fs::read(&file).map_err(|_| {
+                        crate::i18n::t("the .torrent file kept for it is gone").to_owned()
+                    }),
+                };
+                match bytes {
+                    Ok(bytes) => {
+                        if let Err(e) = t
+                            .attach(&spec.hash, &bytes, folder, spec.files.clone(), detached)
+                            .await
+                        {
+                            sharing_error = Some(crate::errors::torrent(&e));
+                        }
+                    }
+                    Err(why) => sharing_error = Some(why),
+                }
+            }
+            host.busy.lock().unwrap().remove(&spec.hash);
+            let _ = tx.send((final_res, sharing_error));
+        });
+        Ok(())
+    }
+
+    /// The finished actions' outcomes since last asked, by info hash.
+    pub fn take_outcomes(&self) -> Vec<Outcome> {
+        std::mem::take(&mut *self.outcomes.lock().unwrap())
+    }
+
+    /// Torrent settings' upload limit for all torrents (None: unlimited), for the session.
+    /// Cheap: called each frame, as `set_cap`; a session that starts takes it at once.
+    pub fn set_upload(&self, rate: Option<u64>) {
+        *self.upload.lock().unwrap() = rate;
+        if let Some(t) = self.get() {
+            t.set_upload_limit(rate);
+        }
+    }
+
+    /// The torrents' share of the global cap now (None: off), for the session's download limit:
+    /// torrents together stay under it (`App::apply_global_limit` splits the cap with file
+    /// downloads). Cheap: called each frame; the session's limit changes only when it
+    /// differs (`Torrents::set_download_limit`), and a session that starts takes it at once.
+    pub fn set_cap(&self, rate: Option<u64>) {
+        *self.cap.lock().unwrap() = rate;
+        if let Some(t) = self.get() {
+            t.set_download_limit(rate);
+        }
+    }
+
+    /// The settings for the next session (Torrent settings changed, or at start).
+    pub fn set_config(&self, cfg: Option<Config>) {
+        *self.wanted.lock().unwrap() = cfg;
+    }
+
+    /// The session if it already runs.
+    pub fn get(&self) -> Option<Arc<Torrents>> {
+        self.cell.try_lock().ok().and_then(|s| s.clone())
+    }
+
+    /// Whether the running session was started with other settings than those wanted now.
+    pub fn settings_changed(&self) -> bool {
+        self.get().is_some() && *self.running.lock().unwrap() != *self.wanted.lock().unwrap()
+    }
+
+    /// The session, started if needed. `known`: the torrents the list has (the rest of what
+    /// the session restores is forgotten).
+    pub async fn session(&self, known: HashSet<String>) -> Result<Arc<Torrents>, String> {
+        let mut cell = self.cell.lock().await;
+        if let Some(t) = cell.as_ref() {
+            return Ok(t.clone());
+        }
+        // i18n: an error: the app has no folder for its torrent data
+        state_dir().ok_or(crate::i18n::t("no data folder for torrents"))?;
+        // Held to the adapter as it is now, not as it was when the settings were last read.
+        let bind = route_bind(&crate::settings::own_route())?;
+        let mut cfg = self.wanted.lock().unwrap().clone().ok_or_else(|| {
+            // i18n: an error: Torrent settings ask for the proxy, and Options → Proxy / Socks has no SOCKS5 one
+            crate::i18n::t(
+                "Torrent settings say to use the proxy, but Proxy / Socks has no SOCKS5 proxy",
+            )
+            .to_owned()
+        })?;
+        cfg.bind = bind;
+        let t = Torrents::start(cfg.clone()).await.map_err(|e| {
+            crate::i18n::fmt(
+                // i18n: an error, with the reason
+                crate::i18n::t("torrents could not start: {error}"),
+                &[("error", &e.to_string())],
+            )
+        })?;
+        for hash in t.hashes() {
+            if known.contains(&hash) {
+                let _ = t.pause(&hash).await;
+            } else {
+                let _ = t.remove(&hash, false).await;
+            }
+        }
+        t.set_download_limit(*self.cap.lock().unwrap());
+        t.set_upload_limit(*self.upload.lock().unwrap());
+        let t = Arc::new(t);
+        *cell = Some(t.clone());
+        *self.running.lock().unwrap() = Some(cfg);
+        Ok(t)
+    }
+
+    /// Stop the session now, whatever it is doing (the network adapter changed, #35: its sockets
+    /// were bound to the one before, or to none). The next one starts as things are then.
+    pub fn stop_now(&self, rt: &tokio::runtime::Handle) {
+        let Some(t) = self.cell.try_lock().ok().and_then(|mut s| s.take()) else {
+            return;
+        };
+        *self.running.lock().unwrap() = None;
+        rt.spawn(async move { t.stop().await });
+    }
+
+    /// Stop the session as DDM exits, waiting for it (5 s at most): each torrent's pieces are
+    /// saved for the next start (`Torrents::stop`). Ending the process without it lost what came
+    /// since librqbit's last write of them (up to 16 MiB a torrent, fetched again).
+    pub fn shutdown(&self, rt: &tokio::runtime::Handle) {
+        let Some(t) = self.cell.try_lock().ok().and_then(|mut s| s.take()) else {
+            return;
+        };
+        *self.running.lock().unwrap() = None;
+        let rt = rt.clone();
+        // On a thread of its own: blocking on the runtime from inside it (a headless run) isn't
+        // allowed.
+        let _ = std::thread::spawn(move || {
+            rt.block_on(async {
+                let _ = tokio::time::timeout(std::time::Duration::from_secs(5), t.stop()).await;
+            })
+        })
+        .join();
+    }
+
+    /// Stop the session when no torrent needs it (`idle`) and Torrent settings say so, or its
+    /// settings changed: it stops listening, and the next one starts with the new ones.
+    pub fn stop_if_idle(&self, rt: &tokio::runtime::Handle, idle: bool, stop_idle: bool) {
+        if !idle || !(stop_idle || self.settings_changed()) {
+            return;
+        }
+        let Some(t) = self.cell.try_lock().ok().and_then(|mut s| s.take()) else {
+            return;
+        };
+        *self.running.lock().unwrap() = None;
+        rt.spawn(async move { t.stop().await });
+    }
+
+    /// Keep sharing (true) or stop sharing (false) finished torrents: `hashes` are the list's
+    /// complete ones. Sharing starts the session if needed.
+    pub fn set_sharing(
+        &self,
+        rt: &tokio::runtime::Handle,
+        known: HashSet<String>,
+        hashes: Vec<String>,
+        on: bool,
+    ) {
+        if hashes.is_empty() || (!on && self.get().is_none()) {
+            return;
+        }
+        let host = self.clone();
+        rt.spawn(async move {
+            let Ok(t) = host.session(known).await else {
+                return;
+            };
+            for h in hashes {
+                let _ = if on {
+                    t.resume(&h).await
+                } else {
+                    t.remove(&h, false).await
+                };
+            }
+        });
+    }
+
+    /// Forget a torrent the list no longer has; its files stay unless `files` (and the session
+    /// runs: it knows which files are the torrent's). What was kept of its unticked files goes.
+    pub fn forget(&self, rt: &tokio::runtime::Handle, hash: &str, files: bool) {
+        if let Some(t) = self.get() {
+            let hash = hash.to_owned();
+            rt.spawn(async move {
+                let _ = t.remove(&hash, files).await;
+            });
+        }
+        if let Some(f) = torrent_file(hash) {
+            let _ = std::fs::remove_file(f);
+        }
+        if let Some(dir) = state_dir() {
+            mdm_torrent::discard_parts(&dir, hash);
+        }
+    }
+}

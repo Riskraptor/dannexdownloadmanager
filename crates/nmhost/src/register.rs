@@ -40,7 +40,7 @@ pub(super) fn this_program() -> Result<PathBuf, String> {
 /// only.
 pub(super) fn chromium_manifest(program: &std::path::Path) -> serde_json::Value {
     serde_json::json!({
-        "name": HOST_NAME,
+        "name": host_name(),
         "description": "Dannex Download Manager",
         "path": program,
         "type": "stdio",
@@ -51,7 +51,7 @@ pub(super) fn chromium_manifest(program: &std::path::Path) -> serde_json::Value 
 /// Firefox's manifest: the same host, allowed for our add-on ID instead of an origin.
 pub(super) fn firefox_manifest(program: &std::path::Path) -> serde_json::Value {
     serde_json::json!({
-        "name": HOST_NAME,
+        "name": host_name(),
         "description": "Dannex Download Manager",
         "path": program,
         "type": "stdio",
@@ -84,12 +84,13 @@ pub(super) fn portable_refused() -> Result<(), String> {
 pub(super) fn register(all_users: bool) -> Result<(), String> {
     portable_refused()?;
     let root = if all_users { "HKLM" } else { "HKCU" };
-    let path = exe_dir()?.join(format!("{HOST_NAME}.json"));
+    let host = host_name();
+    let path = exe_dir()?.join(format!("{host}.json"));
     write_json(&path, &chromium_manifest(&this_program()?))?;
     for key in REGISTRY_KEYS {
         reg(&[
             "add",
-            &format!(r"{root}\{key}\{HOST_NAME}"),
+            &format!(r"{root}\{key}\{host}"),
             "/ve",
             "/t",
             "REG_SZ",
@@ -98,11 +99,11 @@ pub(super) fn register(all_users: bool) -> Result<(), String> {
             "/f",
         ])?;
     }
-    let ff_path = exe_dir()?.join(format!("{HOST_NAME}.firefox.json"));
+    let ff_path = exe_dir()?.join(format!("{host}.firefox.json"));
     write_json(&ff_path, &firefox_manifest(&this_program()?))?;
     reg(&[
         "add",
-        &format!(r"{root}\{FIREFOX_KEY}\{HOST_NAME}"),
+        &format!(r"{root}\{FIREFOX_KEY}\{host}"),
         "/ve",
         "/t",
         "REG_SZ",
@@ -111,8 +112,9 @@ pub(super) fn register(all_users: bool) -> Result<(), String> {
         "/f",
     ])?;
     // Chrome offers the store's extension once its listing is public (never before: Chrome
-    // would ask the store for one it doesn't show yet).
-    if let Some(id) = listed_store_id() {
+    // would ask the store for one it doesn't show yet). Not for a test's host: the offer is
+    // the user's.
+    if let Some(id) = listed_store_id().filter(|_| host == HOST_NAME) {
         reg(&[
             "add",
             &format!(r"{root}\{CHROME_EXTERNAL_KEY}\{id}"),
@@ -127,7 +129,7 @@ pub(super) fn register(all_users: bool) -> Result<(), String> {
         ])?;
     }
     println!(
-        "registered {HOST_NAME} for Chrome, Edge, Brave, Helium and the other Chromium browsers \
+        "registered {host} for Chrome, Edge, Brave, Helium and the other Chromium browsers \
          ({}), and for Firefox, Zen and its other forks ({})",
         path.display(),
         ff_path.display()
@@ -138,18 +140,21 @@ pub(super) fn register(all_users: bool) -> Result<(), String> {
 #[cfg(windows)]
 pub(super) fn unregister(all_users: bool) -> Result<(), String> {
     let root = if all_users { "HKLM" } else { "HKCU" };
+    let host = host_name();
     for key in REGISTRY_KEYS.into_iter().chain([FIREFOX_KEY]) {
-        let _ = reg(&["delete", &format!(r"{root}\{key}\{HOST_NAME}"), "/f"]);
+        let _ = reg(&["delete", &format!(r"{root}\{key}\{host}"), "/f"]);
     }
-    let _ = reg(&[
-        "delete",
-        &format!(r"{root}\{CHROME_EXTERNAL_KEY}\{STORE_ID}"),
-        "/f",
-        "/reg:32",
-    ]);
-    let _ = std::fs::remove_file(exe_dir()?.join(format!("{HOST_NAME}.json")));
-    let _ = std::fs::remove_file(exe_dir()?.join(format!("{HOST_NAME}.firefox.json")));
-    println!("unregistered {HOST_NAME}");
+    if host == HOST_NAME {
+        let _ = reg(&[
+            "delete",
+            &format!(r"{root}\{CHROME_EXTERNAL_KEY}\{STORE_ID}"),
+            "/f",
+            "/reg:32",
+        ]);
+    }
+    let _ = std::fs::remove_file(exe_dir()?.join(format!("{host}.json")));
+    let _ = std::fs::remove_file(exe_dir()?.join(format!("{host}.firefox.json")));
+    println!("unregistered {host}");
     Ok(())
 }
 

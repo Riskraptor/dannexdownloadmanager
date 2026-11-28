@@ -30,6 +30,11 @@ pub fn monitor_main(m: MonitorArgs) -> eframe::Result {
         std::process::id(),
         m.parent
     );
+    // It runs DDM's program: `/exit` and the Windows setup wait for it too (win32.rs).
+    #[cfg(windows)]
+    if let Some(name) = mdm_ipc::exit_signal_name() {
+        crate::win32::hold_exit_signal(&name);
+    }
     let (tx, rx) = channel();
     {
         let (socket, data, tx, failed) = (m.socket.clone(), m.data.clone(), tx.clone(), tx.clone());

@@ -4920,6 +4920,7 @@ dependencies = [
 name = "mdm-torrent"
 version = "2.0.1"
 dependencies = [
+ "anyhow",
  "flate2",
  "librqbit",
  "mdm-engine",

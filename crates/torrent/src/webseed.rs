@@ -28,13 +28,19 @@ use url::Url;
 const MAX_LISTED: usize = 16;
 /// Web seeds served to one torrent at once.
 const PER_TORRENT: usize = 2;
-/// Pieces one connection fetches at once, and the bytes of the pieces it keeps fetched.
-const FETCHES: usize = 4;
+/// Pieces one connection fetches at once: as many as librqbit keeps asked of a peer (its window
+/// of 128 blocks of 16 KiB, `IN_FLIGHT`), so a far web seed's wait for each answer is spent on
+/// several at once (at 100 ms a request, 4 pieces of 64 KiB at once made 1.3 MB/s; `FETCHES_MAX`
+/// keeps a server from being asked too much at once). And the bytes of the pieces it keeps.
+const FETCHES_MIN: usize = 4;
+const FETCHES_MAX: usize = 16;
+const IN_FLIGHT: u64 = 2 << 20;
 const CACHE_BYTES: u64 = 64 << 20;
 /// The largest block a peer may ask for (librqbit asks 16 KiB at a time).
 const MAX_BLOCK: u32 = 128 << 10;
-/// How often the session's torrents are looked at.
-const EVERY: Duration = Duration::from_secs(3);
+/// How often the session's torrents are looked at: a torrent just started gets its web seeds
+/// within this (every 3 s, its first bytes came after 3.2 s).
+const EVERY: Duration = Duration::from_millis(700);
 /// librqbit drops a peer silent for 10 s: a keep-alive this often while nothing else is sent.
 const KEEP_ALIVE: Duration = Duration::from_secs(4);
 /// After a web seed fails: how long it is left alone, doubled each time.
@@ -587,11 +593,14 @@ fn plain(e: reqwest::Error) -> String {
 
 impl Pieces {
     fn new(layout: Arc<Layout>, seed: Url, client: reqwest::Client) -> Pieces {
+        let at_once = IN_FLIGHT
+            .div_ceil(layout.piece_length.max(1))
+            .clamp(FETCHES_MIN as u64, FETCHES_MAX as u64) as usize;
         Pieces {
             layout,
             seed,
             client,
-            fetching: Semaphore::new(FETCHES),
+            fetching: Semaphore::new(at_once),
             kept: Default::default(),
         }
     }

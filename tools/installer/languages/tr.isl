@@ -4,16 +4,16 @@
 [CustomMessages]
 ;en TaskBrowser=Set up &browser integration (Chrome, Edge, Brave, Firefox)
 TaskBrowser=&Tarayıcı entegrasyonunu ayarla (Chrome, Edge, Brave, Firefox)
-;en TaskTorrents=Open .&torrent files and magnet links with {#AppName}
-TaskTorrents=.&torrent dosyalarını ve mıknatıs bağlantılarını Dannex Download Manager ile aç
-;en TaskStartup=Start {#AppName} when &Windows starts
-TaskStartup=&Windows başladığında Dannex Download Manager uygulamasını başlat
+;en TaskTorrents=Open .&torrent files and magnet links with DDM
+TaskTorrents=.&torrent dosyalarını ve mıknatıs bağlantılarını DDM ile aç
+;en TaskPlayer=Install Dannex &Player to watch videos as they download
+TaskPlayer=Videoları indirilirken izlemek için Dannex &Player'ı yükle
+;en TaskStartup=Start DDM when &Windows starts
+TaskStartup=&Windows başladığında DDM uygulamasını başlat
 ;en ChoicesTitle=A few choices
 ChoicesTitle=Birkaç seçenek
 ;en ChoicesDesc={#AppName} can set these up for you.
 ChoicesDesc=Dannex Download Manager bunları sizin için ayarlayabilir.
-;en ChoicesLabel=Tick what you want, then click %1.
-ChoicesLabel=İstediklerinizi işaretleyin, ardından %1 düğmesine tıklayın.
 ;en ToolsLater=Some parts will finish setting up the next time you're online.
 ToolsLater=Bazı bölümlerin kurulumu, internete bir sonraki bağlandığınızda tamamlanacak.
 ;en Launch=Start {#AppName}

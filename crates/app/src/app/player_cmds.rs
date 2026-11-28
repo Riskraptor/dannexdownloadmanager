@@ -104,9 +104,19 @@ impl App {
         ) {
             tracing::warn!(torrent = %label, "player: the pieces' order couldn't change: {e}");
         }
+        // The file it starts at and every subtitle file of the playlist, ticked first.
+        let mut ticked: Vec<usize> = entries
+            .iter()
+            .flat_map(|e| e.subs.iter())
+            .filter_map(|s| match s.from {
+                player::From::Torrent(i) => Some(i),
+                player::From::Disk(_) => None,
+            })
+            .collect();
         if let player::From::Torrent(index) = entries[start].from {
-            self.choose_for_player(id, index);
+            ticked.push(index);
         }
+        self.choose_all_for_player(id, &ticked);
         let plan = player::Plan {
             item: id,
             label,
@@ -216,13 +226,25 @@ impl App {
     /// Torrent `id`'s file `index` plays: chosen to download when it was unticked (its pieces come
     /// while it plays anyway; now the Files tab and the list say so too).
     fn choose_for_player(&mut self, id: u64, index: usize) {
+        self.choose_all_for_player(id, &[index]);
+    }
+
+    /// [`Self::choose_for_player`] for several files at once (a file and its subtitles): ticked
+    /// before they are read (a stream of an unticked file makes that file on the disk), merged
+    /// with what is ticked.
+    fn choose_all_for_player(&mut self, id: u64, indexes: &[usize]) {
         let Some(spec) = self.item(id).and_then(|i| i.torrent.clone()) else {
             return;
         };
         let Some(chosen) = spec.files.clone() else {
             return;
         };
-        if chosen.contains(&index) {
+        let missing: Vec<usize> = indexes
+            .iter()
+            .copied()
+            .filter(|i| !chosen.contains(i))
+            .collect();
+        if missing.is_empty() {
             return;
         }
         let Some((files, _, _)) = self
@@ -233,8 +255,9 @@ impl App {
             return;
         };
         let mut now = chosen;
-        now.push(index);
+        now.extend(&missing);
         now.sort_unstable();
+        now.dedup();
         let all = (0..files.len()).all(|i| files[i].padding || now.contains(&i));
         let size = now
             .iter()
@@ -242,7 +265,7 @@ impl App {
             .filter(|f| !f.padding)
             .map(|f| f.size)
             .sum();
-        tracing::info!("player: file {index} of a torrent is chosen to play it");
+        tracing::info!("player: files {missing:?} of a torrent are chosen to play them");
         self.choose_files(id, now, all, size);
     }
 

@@ -70,6 +70,29 @@ use self::wire::*;
 
 const HOST_NAME: &str = "com.dannexdownloadmanager.host";
 
+/// The name the browsers know the host by: [`HOST_NAME`]. On Windows a test of the setup (its
+/// test build, tools/installer/test-setup.ps1) registers and removes a name of its own instead,
+/// `MDM_TEST_HOST_NAME=com.dannexdownloadmanager.test…`, and never the user's.
+fn host_name() -> String {
+    #[cfg(windows)]
+    if let Some(name) = std::env::var("MDM_TEST_HOST_NAME")
+        .ok()
+        .filter(|n| is_test_host(n))
+    {
+        return name;
+    }
+    HOST_NAME.to_owned()
+}
+
+/// A test's host name: `com.dannexdownloadmanager.test…`, in the letters a host name may have.
+#[cfg_attr(not(windows), allow(dead_code))]
+fn is_test_host(name: &str) -> bool {
+    name.starts_with("com.dannexdownloadmanager.test")
+        && name
+            .chars()
+            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '.' || c == '_')
+}
+
 fn main() {
     started();
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -99,3 +122,30 @@ fn main() {
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod host_name_tests {
+    use super::*;
+
+    /// The setup's test build registers a host name of its own; only names of that form are
+    /// taken, so a test never writes or removes the user's browser integration.
+    #[test]
+    fn only_a_test_host_name_replaces_the_real_one() {
+        assert!(is_test_host("com.dannexdownloadmanager.testsetup"));
+        assert!(is_test_host("com.dannexdownloadmanager.test_1"));
+        for name in [
+            HOST_NAME,
+            "com.dannexdownloadmanager.Test",
+            "com.dannexdownloadmanager.test\\..\\host",
+            "com.dannexdownloadmanager.test host",
+            "com.example.test",
+            "",
+        ] {
+            assert!(!is_test_host(name), "{name:?}");
+        }
+        // Without the variable (as every browser starts the host): the real name.
+        if std::env::var_os("MDM_TEST_HOST_NAME").is_none() {
+            assert_eq!(host_name(), HOST_NAME);
+        }
+    }
+}
