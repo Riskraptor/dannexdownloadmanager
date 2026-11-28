@@ -43,7 +43,7 @@ pub(super) async fn verify_part(
 /// Check the finished part file (`size` bytes): against the whole-file `checksum` first, and
 /// when that fails or there is none, piece by piece against `pieces`. Bad pieces are fetched
 /// again (`repair`: a round of connections over them alone, from other sources than those that
-/// sent them, `Ctx::blame`), up to `PIECE_ROUNDS` times. Without `repair` (one connection, no
+/// sent them, `Sources::blame`), up to `PIECE_ROUNDS` times. Without `repair` (one connection, no
 /// ranges) bad pieces can only fail the download. A file whose pieces are all good but whose
 /// whole-file hash isn't fails: no piece can be told then.
 pub(super) async fn verify_and_repair(
@@ -99,9 +99,11 @@ pub(super) async fn verify_and_repair(
         if round > PIECE_ROUNDS {
             return Err(Error::ChecksumMismatch(algo));
         }
-        last.blame(&bad, pieces);
+        last.sources.blame(&bad, pieces, size, shared);
         // The bad pieces' bytes are no longer downloaded: the planner hands them out again.
-        let segments = reopened(&bad, pieces, size);
+        let ranges: Vec<(u64, u64)> = bad.iter().map(|&i| pieces.range(i, size)).collect();
+        last.sources.forget(&ranges);
+        let segments = reopened(&ranges, size);
         let mut planner = Planner::resume(size, last.opts.min_split, &segments)
             .map_err(|_| Error::BadState("bad pieces don't tile the file".into()))?;
         planner.set_preempt_after(PREEMPT_MIN);
@@ -120,18 +122,14 @@ pub(super) async fn verify_and_repair(
     Err(Error::ChecksumMismatch(pieces.algo.name()))
 }
 
-/// A finished file's segments with pieces `bad` (in order) not downloaded: the planner's state
-/// for fetching them again, tiling `[0, size)`.
-pub(super) fn reopened(
-    bad: &[usize],
-    pieces: &crate::verify::Pieces,
-    size: u64,
-) -> Vec<crate::planner::SavedSegment> {
+/// A finished file's segments with `ranges` (`[from, to)`, in order, maybe touching) not
+/// downloaded: the planner's state for fetching them again, tiling `[0, size)`.
+pub(super) fn reopened(ranges: &[(u64, u64)], size: u64) -> Vec<crate::planner::SavedSegment> {
     use crate::planner::SavedSegment;
     let mut segments = Vec::new();
     let mut at = 0;
-    for &i in bad {
-        let (from, to) = pieces.range(i, size);
+    for &(from, to) in ranges {
+        let (from, to) = (from.min(size), to.min(size));
         if from > at {
             segments.push(SavedSegment {
                 start: at,

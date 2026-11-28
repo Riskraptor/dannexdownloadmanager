@@ -308,13 +308,16 @@ pub(super) async fn run_fresh(
         saved.asked_as_mdm = asked_as == Asked::Fallback;
         saved.asked_as_own = asked_as == Asked::Own;
         saved.browser_like = browser.is_some();
-        let mirror_sources = mirror_targets(
+        // The servers its ranges come from: the main address, a verified Metalink's mirrors
+        // (other servers found with the same file join as they are proven, `multi::search`).
+        let sources = Sources::new(place_of(&final_url));
+        metalink_sources(
+            &sources,
             &opts,
             checksum.is_some() || opts.pieces.is_some(),
             &req.url,
             &final_url,
             &req.headers,
-            &as_get,
             &shared.seen.get_or_init(Default::default).clone(),
         );
         let lanes = lanes_for(
@@ -334,14 +337,7 @@ pub(super) async fn run_fresh(
                 post: post.clone(),
                 generation: 0,
             }),
-            mirror_out: mirror_sources
-                .iter()
-                .map(|_| AtomicBool::new(false))
-                .collect(),
-            mirrors: mirror_sources,
-            mirror_cursor: AtomicUsize::new(0),
-            primary_out: AtomicBool::new(false),
-            served: Default::default(),
+            sources,
             // Asked again through DDM's own connection, which the site's bot check refuses: a
             // browser-like download keeps the address it has (#668).
             origin: (req.url != final_url && browser.is_none())
@@ -365,6 +361,21 @@ pub(super) async fn run_fresh(
             lanes: Arc::new(lanes),
             ttfb,
         });
+        // Other servers with the same file, looked for beside it (never delaying it).
+        let server_name = {
+            let cd = header_text(&head.headers, header::CONTENT_DISPOSITION);
+            name_for(cd.as_deref(), &final_url, unlocked.as_ref())
+        };
+        let hashed = checksum.is_some() || opts.pieces.is_some();
+        let _searching = search(
+            &ctx,
+            (&req.url, &req.headers),
+            &head.headers,
+            server_name,
+            (&dest, &part),
+            hashed,
+            cancel,
+        );
         match segmented(ctx.clone(), saved.clone(), Some(body)).await {
             Ok(()) => {
                 let repair = Repair {
@@ -372,9 +383,25 @@ pub(super) async fn run_fresh(
                     saved: &saved,
                     cancel,
                 };
-                let pieces = opts.pieces.as_ref();
-                verify_and_repair(shared, &part, size, checksum.as_ref(), pieces, Some(repair))
-                    .await?;
+                // Other servers' bytes checked first (`multi::settle`).
+                let (checksum, pieces) = settle(
+                    &ctx,
+                    &saved,
+                    cancel,
+                    &part,
+                    checksum.as_ref(),
+                    opts.pieces.as_ref(),
+                )
+                .await?;
+                verify_and_repair(
+                    shared,
+                    &part,
+                    size,
+                    checksum.as_ref(),
+                    pieces.as_ref(),
+                    Some(repair),
+                )
+                .await?;
                 // Its hold on the part file goes before the rename (`finish` takes it alone).
                 drop(ctx);
                 return finish(shared, file, &part, &dest, size, stamp);
@@ -614,11 +641,7 @@ pub(super) async fn run_fresh_ftp(
                 post: None,
                 generation: 0,
             }),
-            mirrors: Vec::new(),
-            mirror_cursor: AtomicUsize::new(0),
-            mirror_out: Vec::new(),
-            primary_out: AtomicBool::new(false),
-            served: Default::default(),
+            sources: Sources::new(place_of(&req.url)),
             origin: None,
             refreshed: Default::default(),
             size,

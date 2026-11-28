@@ -12,7 +12,7 @@ use std::collections::HashSet;
 use std::fs::File;
 use std::io;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, AtomicU8, AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU8, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
@@ -42,11 +42,13 @@ mod handle;
 mod options;
 mod probing;
 // How it runs: its clients, the planner's segments and their connections, the first request,
-// mirrors, resuming, the finished file's checks and repairs.
+// its sources (the main address, mirrors, other servers with the same file: `multi`), resuming,
+// the finished file's checks and repairs.
 mod clients;
 mod connections;
 mod first;
 mod mirrors;
+mod multi;
 mod pages;
 mod plan;
 mod repair;
@@ -67,6 +69,7 @@ pub use self::probing::*;
 use self::connections::*;
 use self::first::*;
 use self::mirrors::*;
+use self::multi::*;
 use self::pages::*;
 use self::plan::*;
 use self::repair::*;
@@ -78,4 +81,4 @@ pub(crate) use self::connections::{Body, Head};
 #[cfg(feature = "browser-connection")]
 pub(crate) use self::first::{add_cookies, set_cookies};
 pub(crate) use self::pages::{is_bot_check, is_web_page, named};
-pub(crate) use self::transfer::{cancellable, retry_after};
+pub(crate) use self::transfer::{cancellable, parse_content_range, retry_after};

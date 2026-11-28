@@ -1,7 +1,13 @@
-//! Mirrors (Metalink sources): the addresses taken in turn, each asked without the main address's
-//! validators, and the answers that show another file.
+//! The servers a download's ranges come from (`Sources`): the main address, a Metalink's mirrors
+//! and the other servers found with the same file (`crate::sources`). Each connection takes one
+//! for each part (`Sources::pick`, by `sources::schedule`'s rules), and its bytes are noted by
+//! server while there are several (`note_written`), for the end's checks and repairs. A server
+//! that fails, slows down or serves another file is left out (`drop_source`, `strike`), never the
+//! download; the main address's resume rules and validators stay its own.
 
 use super::*;
+use crate::sources::schedule::{self, Slot};
+use crate::sources::{Origin, live};
 
 /// The address ranges are fetched from, with its own client and headers. `generation` counts
 /// signed-link refreshes of the primary address.
@@ -15,84 +21,641 @@ pub(super) struct Target {
     pub(super) generation: u64,
 }
 
-/// Makes the independent request targets for a verified Metalink's alternate locations.
+/// Failures of another server mid-answer before it is left out (a cut answer, a stall).
+const STRIKES: u32 = 2;
+
+/// Connections move to a better server one at a time, at most this often (`should_move`): each
+/// move costs a new request, and the next one is decided on what the last one brought.
+const MOVE_EVERY: Duration = Duration::from_millis(100);
+
+/// Written ranges noted by server: the index of the bytes another server sent before a resume
+/// (which one isn't known).
+pub(super) const EARLIER: usize = usize::MAX;
+
+/// One server the download's ranges may come from.
+pub(super) struct Source {
+    /// 0: the main address; others in the order they came.
+    pub(super) index: usize,
+    /// Where it came from (None: the main address).
+    pub(super) origin: Option<Origin>,
+    /// Another server's address, headers (its own, never the download's) and its connections'
+    /// clients, one each (as the main address's `Lanes`). The main address's: `Ctx`'s.
+    pub(super) target: Option<Target>,
+    pub(super) lanes: Option<Lanes>,
+    /// `host` or `host:port`, as shown.
+    pub(super) place: String,
+    pub(super) out: AtomicBool,
+    pub(super) active: std::sync::atomic::AtomicU32,
+    pub(super) cap: std::sync::atomic::AtomicU32,
+    /// What one of its connections receives (a running average), bytes/s; 0 unknown.
+    pub(super) speed: std::sync::atomic::AtomicU64,
+    /// `speed` comes from this download's transfers, not only a probe.
+    pub(super) measured: AtomicBool,
+    /// The best one of its connections sustained (shedding a slow connection to it).
+    pub(super) best: std::sync::atomic::AtomicU64,
+    /// Its quickest answer, ms (u64::MAX unknown).
+    pub(super) setup_ms: std::sync::atomic::AtomicU64,
+    pub(super) strikes: std::sync::atomic::AtomicU32,
+}
+
+impl Source {
+    pub(super) fn new(
+        index: usize,
+        origin: Option<Origin>,
+        target: Option<Target>,
+        lanes: Option<Lanes>,
+        place: String,
+        cap: u32,
+    ) -> Source {
+        Source {
+            index,
+            origin,
+            target,
+            lanes,
+            place,
+            out: AtomicBool::new(false),
+            active: Default::default(),
+            cap: cap.into(),
+            speed: Default::default(),
+            measured: AtomicBool::new(false),
+            best: Default::default(),
+            setup_ms: u64::MAX.into(),
+            strikes: Default::default(),
+        }
+    }
+
+    pub(super) fn is_main(&self) -> bool {
+        self.index == 0
+    }
+
+    /// What its next request is expected to do, for the planner's paced splits.
+    pub(super) fn pace(&self, fallback_setup: Duration) -> Option<crate::planner::Pace> {
+        let speed = self.speed.load(Ordering::Relaxed);
+        let setup = match self.setup_ms.load(Ordering::Relaxed) {
+            u64::MAX => fallback_setup,
+            ms => Duration::from_millis(ms),
+        };
+        (speed > 0).then_some(crate::planner::Pace { speed, setup })
+    }
+
+    /// One of its connections received at `speed` (bytes/s) for a while.
+    pub(super) fn measure(&self, speed: u64) {
+        if speed == 0 {
+            return;
+        }
+        let old = if self.measured.swap(true, Ordering::Relaxed) {
+            self.speed.load(Ordering::Relaxed)
+        } else {
+            0
+        };
+        self.speed
+            .store(schedule::blend(old, speed), Ordering::Relaxed);
+    }
+
+    /// Connection `id`'s client for it (another server's).
+    pub(super) fn client(&self, id: WorkerId) -> Option<Client> {
+        self.lanes.as_ref().map(|l| l.client(id))
+    }
+
+    fn slot(&self) -> Slot {
+        Slot {
+            active: self.active.load(Ordering::Relaxed),
+            cap: self.cap.load(Ordering::Relaxed),
+            speed: self.speed.load(Ordering::Relaxed),
+            measured: self.measured.load(Ordering::Relaxed),
+            out: self.out.load(Ordering::Relaxed),
+        }
+    }
+}
+
+/// A connection's hold on a source for one part: let go when dropped.
+pub(super) struct Picked {
+    sources: Arc<Sources>,
+    pub(super) src: Arc<Source>,
+    id: WorkerId,
+}
+
+impl Picked {
+    /// Its address: the main address's target now, or the other server's.
+    pub(super) fn target(&self, ctx: &Ctx) -> Target {
+        self.src.target.clone().unwrap_or_else(|| ctx.target())
+    }
+
+    /// The other server (None: the main address), as `request` takes it.
+    pub(super) fn mirror(&self) -> Option<&Source> {
+        (!self.src.is_main()).then_some(&*self.src)
+    }
+}
+
+impl Drop for Picked {
+    fn drop(&mut self) {
+        self.src.active.fetch_sub(1, Ordering::Relaxed);
+        let mut w = self.sources.by_worker.lock().unwrap();
+        if w.get(&self.id) == Some(&self.src.index) {
+            w.remove(&self.id);
+        }
+    }
+}
+
+/// The download's sources (see the module).
+pub(super) struct Sources {
+    list: std::sync::RwLock<Vec<Arc<Source>>>,
+    /// Proven servers waiting for one in use to be left out (indexed when they come in).
+    spare: Mutex<Vec<Source>>,
+    /// A source came in: the supervisor may open more connections.
+    pub(super) changed: tokio::sync::Notify,
+    /// What each source wrote (`[from, to)`, its index), while more than one was ever in.
+    written: Mutex<Vec<(u64, u64, usize)>>,
+    /// Each connection's source now.
+    by_worker: Mutex<std::collections::HashMap<WorkerId, usize>>,
+    /// More than one source was ever in.
+    multi: AtomicBool,
+    /// A hash found for the file while looking for servers (published by its project), and
+    /// piece hashes: what proves the other servers' bytes when the download had none.
+    pub(super) found: Mutex<(
+        Option<crate::verify::Hash>,
+        Option<Arc<crate::verify::Pieces>>,
+    )>,
+    /// The download's progress window shows its servers (`live`) while this is held.
+    shown: Mutex<Option<live::Shown>>,
+    /// When a connection last moved to another server (`should_move`).
+    moved: Mutex<Option<std::time::Instant>>,
+}
+
+impl Sources {
+    /// The main address alone (`place`).
+    pub(super) fn new(place: String) -> Arc<Sources> {
+        Arc::new(Sources {
+            list: std::sync::RwLock::new(vec![Arc::new(Source::new(
+                0,
+                None,
+                None,
+                None,
+                place,
+                u32::MAX,
+            ))]),
+            spare: Default::default(),
+            changed: Default::default(),
+            written: Default::default(),
+            by_worker: Default::default(),
+            multi: AtomicBool::new(false),
+            found: Default::default(),
+            shown: Default::default(),
+            moved: Default::default(),
+        })
+    }
+
+    pub(super) fn get(&self, i: usize) -> Option<Arc<Source>> {
+        self.list.read().unwrap().get(i).cloned()
+    }
+
+    pub(super) fn main(&self) -> Arc<Source> {
+        self.list.read().unwrap()[0].clone()
+    }
+
+    /// Every source in, the main address first.
+    pub(super) fn all(&self) -> Vec<Arc<Source>> {
+        self.list.read().unwrap().clone()
+    }
+
+    /// The other servers (in use or left out).
+    pub(super) fn others(&self) -> usize {
+        self.list.read().unwrap().len() - 1
+    }
+
+    /// Whether more than one source was ever in.
+    pub(super) fn is_multi(&self) -> bool {
+        self.multi.load(Ordering::Relaxed)
+    }
+
+    /// Another server proven the same file (`make` given its index): in use if fewer than
+    /// `schedule::IN_USE` are (returned), else a spare. Shows the download's servers in its
+    /// progress window (`file`) from the first one on.
+    pub(super) fn add(
+        self: &Arc<Self>,
+        file: Option<&Path>,
+        make: impl FnOnce(usize) -> Source,
+    ) -> Option<Arc<Source>> {
+        let src = {
+            let mut list = self.list.write().unwrap();
+            let made = make(list.len());
+            let in_use = list
+                .iter()
+                .filter(|s| !s.is_main() && !s.out.load(Ordering::Relaxed))
+                .count();
+            if in_use >= schedule::IN_USE {
+                drop(list);
+                self.spare.lock().unwrap().push(made);
+                return None;
+            }
+            let src = Arc::new(made);
+            list.push(src.clone());
+            src
+        };
+        self.multi.store(true, Ordering::Relaxed);
+        if let Some(file) = file {
+            let mut shown = self.shown.lock().unwrap();
+            if shown.is_none() {
+                let view: Arc<dyn live::View> = self.clone();
+                *shown = Some(live::show(file, Arc::downgrade(&view)));
+            }
+        }
+        self.changed.notify_one();
+        Some(src)
+    }
+
+    /// The source connection `id` asks for its next part (`schedule::choose`), held until the
+    /// returned guard drops; the main address when `main_only` (the first answer's connection).
+    /// The main address is left out only while another source is in. None: all are full.
+    pub(super) fn pick(self: &Arc<Self>, id: WorkerId, main_only: bool) -> Option<Picked> {
+        let list = self.list.read().unwrap();
+        let chosen = if main_only || list.len() == 1 {
+            0
+        } else {
+            let mut slots: Vec<Slot> = list.iter().map(|s| s.slot()).collect();
+            let others_in = slots[1..].iter().any(|s| !s.out);
+            if !others_in {
+                slots[0].out = false;
+            }
+            schedule::choose(&slots)?
+        };
+        let src = list[chosen].clone();
+        drop(list);
+        src.active.fetch_add(1, Ordering::Relaxed);
+        self.by_worker.lock().unwrap().insert(id, chosen);
+        Some(Picked {
+            sources: self.clone(),
+            src,
+            id,
+        })
+    }
+
+    /// Source `i` is left out for the rest of the download, for `why` (said once); a spare
+    /// takes its place.
+    pub(super) fn drop_source(&self, i: usize, why: &str, shared: &Shared) {
+        let Some(src) = self.get(i) else { return };
+        if src.is_main() || src.out.swap(true, Ordering::Relaxed) {
+            return;
+        }
+        let what = match src.origin {
+            Some(Origin::Metalink) => "Metalink mirror",
+            _ => "Other server",
+        };
+        shared.event(format!(
+            "{what} {}: {why}; not used for the rest of this download",
+            src.place
+        ));
+        let spare = self.spare.lock().unwrap().pop();
+        if let Some(mut s) = spare {
+            let mut list = self.list.write().unwrap();
+            s.index = list.len();
+            let place = s.place.clone();
+            list.push(Arc::new(s));
+            drop(list);
+            shared.event(format!("Other server {place} used instead"));
+            self.changed.notify_one();
+        }
+    }
+
+    /// Source `i` failed a request (`why`): left out at its `STRIKES`th.
+    pub(super) fn strike(&self, i: usize, why: &str, shared: &Shared) {
+        if let Some(src) = self.get(i)
+            && !src.is_main()
+            && src.strikes.fetch_add(1, Ordering::Relaxed) + 1 >= STRIKES
+        {
+            self.drop_source(i, why, shared);
+        }
+    }
+
+    /// The connections the sources in allow together, at most `wanted`.
+    pub(super) fn workers(&self, wanted: u32) -> u32 {
+        let slots: Vec<Slot> = self.list.read().unwrap().iter().map(|s| s.slot()).collect();
+        schedule::workers(wanted, &slots)
+    }
+
+    /// Whether a connection on source `i` receiving `speed` (`measured`: for long enough)
+    /// should end its request and go on with its part on a better server
+    /// (`schedule::move_to`); one connection per `MOVE_EVERY`.
+    pub(super) fn should_move(&self, i: usize, speed: u64, measured: bool) -> bool {
+        let slots: Vec<Slot> = self.list.read().unwrap().iter().map(|s| s.slot()).collect();
+        if schedule::move_to(&slots, i, speed, measured).is_none() {
+            return false;
+        }
+        let mut moved = self.moved.lock().unwrap();
+        if moved.is_some_and(|t| t.elapsed() < MOVE_EVERY) {
+            return false;
+        }
+        *moved = Some(std::time::Instant::now());
+        true
+    }
+
+    /// Whether source `i` is too slow to keep (`schedule::too_slow`).
+    pub(super) fn too_slow(&self, i: usize) -> bool {
+        let slots: Vec<Slot> = self.list.read().unwrap().iter().map(|s| s.slot()).collect();
+        schedule::too_slow(&slots, i)
+    }
+
+    /// Connection `id` wrote `[at, at + n)`: noted under its source while there are several.
+    pub(super) fn note_written(&self, id: WorkerId, at: u64, n: u64) {
+        if n == 0 || !self.is_multi() {
+            return;
+        }
+        let src = self
+            .by_worker
+            .lock()
+            .unwrap()
+            .get(&id)
+            .copied()
+            .unwrap_or(0);
+        let mut w = self.written.lock().unwrap();
+        // The connection's last range, continued.
+        if let Some(last) = w
+            .iter_mut()
+            .rev()
+            .take(64)
+            .find(|r| r.2 == src && r.1 == at)
+        {
+            last.1 = at + n;
+        } else {
+            w.push((at, at + n, src));
+        }
+    }
+
+    /// Bytes another server sent before a resume (`ResumeState::foreign`).
+    pub(super) fn note_earlier(&self, ranges: &[(u64, u64)]) {
+        if ranges.is_empty() {
+            return;
+        }
+        self.multi.store(true, Ordering::Relaxed);
+        self.written
+            .lock()
+            .unwrap()
+            .extend(ranges.iter().map(|&(a, b)| (a, b, EARLIER)));
+    }
+
+    /// What each source other than the main address wrote, merged, by source.
+    pub(super) fn foreign(&self) -> Vec<(usize, Vec<(u64, u64)>)> {
+        let w = self.written.lock().unwrap();
+        let mut by: std::collections::BTreeMap<usize, Vec<(u64, u64)>> = Default::default();
+        for &(a, b, s) in w.iter().filter(|r| r.2 != 0) {
+            by.entry(s).or_default().push((a, b));
+        }
+        by.into_iter()
+            .map(|(s, r)| (s, crate::sources::proof::merged(r)))
+            .collect()
+    }
+
+    /// Every byte another server wrote, merged (for the resume state).
+    pub(super) fn foreign_ranges(&self) -> Vec<(u64, u64)> {
+        crate::sources::proof::merged(self.foreign().into_iter().flat_map(|(_, r)| r).collect())
+    }
+
+    /// `ranges` are fetched again: what was written there is no one's any more.
+    pub(super) fn forget(&self, ranges: &[(u64, u64)]) {
+        let mut w = self.written.lock().unwrap();
+        let mut kept = Vec::with_capacity(w.len());
+        for &(a, b, s) in w.iter() {
+            let mut parts = vec![(a, b)];
+            for &(x, y) in ranges {
+                parts = parts
+                    .into_iter()
+                    .flat_map(|(p, q)| {
+                        if y <= p || q <= x {
+                            vec![(p, q)]
+                        } else {
+                            [(p, x.max(p)), (y.min(q), q)]
+                                .into_iter()
+                                .filter(|(m, n)| n > m)
+                                .collect()
+                        }
+                    })
+                    .collect();
+            }
+            kept.extend(parts.into_iter().map(|(p, q)| (p, q, s)));
+        }
+        *w = kept;
+    }
+
+    /// Pieces `bad` failed their check: the other servers that wrote any of them are left out;
+    /// when only the main address did, it is (while another source is still in), so that they
+    /// come from elsewhere next time.
+    pub(super) fn blame(
+        &self,
+        bad: &[usize],
+        pieces: &crate::verify::Pieces,
+        size: u64,
+        shared: &Shared,
+    ) {
+        let mut who = HashSet::new();
+        for &(from, to, at) in self.written.lock().unwrap().iter() {
+            if bad.iter().any(|&p| {
+                let (start, end) = pieces.range(p, size);
+                from < end && start < to
+            }) {
+                who.insert(at);
+            }
+        }
+        for at in &who {
+            if *at > 0 && *at != EARLIER {
+                self.drop_source(*at, "it sent data that failed the piece check", shared);
+            }
+        }
+        let main = self.main();
+        if who.len() == 1 && who.contains(&0) && !main.out.swap(true, Ordering::Relaxed) {
+            shared.event(
+                "The main address sent data that failed the piece check; those pieces come \
+                 from the other servers"
+                    .to_owned(),
+            );
+        }
+    }
+
+    /// Every other server left out (their bytes are fetched again from the main address).
+    pub(super) fn only_main(&self, why: &str, shared: &Shared) {
+        for s in self.all().iter().skip(1) {
+            self.drop_source(s.index, why, shared);
+        }
+        self.spare.lock().unwrap().clear();
+        self.main().out.store(false, Ordering::Relaxed);
+    }
+}
+
+impl live::View for Sources {
+    fn live(&self) -> live::Live {
+        let list = self.list.read().unwrap();
+        let by = self.by_worker.lock().unwrap();
+        let mut used: Vec<usize> = by.values().copied().collect();
+        used.sort_unstable();
+        used.dedup();
+        let servers = used
+            .iter()
+            .filter_map(|&i| list.get(i).map(|s| s.place.clone()))
+            .collect();
+        let mut connections: Vec<(u32, String)> = by
+            .iter()
+            .filter_map(|(&id, &i)| list.get(i).map(|s| (id, s.place.clone())))
+            .collect();
+        connections.sort_unstable();
+        live::Live {
+            servers,
+            connections,
+        }
+    }
+}
+
+/// `host` or `host:port` of `url`.
+pub(super) fn place_of(url: &Url) -> String {
+    let host = url.host_str().unwrap_or("?");
+    match url.port() {
+        Some(port) => format!("{host}:{port}"),
+        None => host.to_owned(),
+    }
+}
+
+/// The headers another server is asked with: its own (a peer's token), the download's
+/// User-Agent, nothing else of the download's (no cookie, login, referrer or the browser's
+/// headers: they belong to the main address).
+pub(super) fn mirror_headers(own: &HeaderMap, main: &HeaderMap) -> HeaderMap {
+    let mut h = own.clone();
+    if let Some(agent) = main.get(header::USER_AGENT) {
+        h.entry(header::USER_AGENT).or_insert(agent.clone());
+    }
+    h
+}
+
+/// Another server's source at `index`: a client of its own for each connection (its DNS, proxy
+/// and adapter checks are its own), at most `cap` connections.
+pub(super) fn mirror_source(
+    opts: &Options,
+    index: usize,
+    origin: Origin,
+    url: &Url,
+    headers: HeaderMap,
+    seen: &Arc<crate::server::ServerSeen>,
+    cap: u32,
+) -> Option<Source> {
+    let first = client(opts, url, &AsGet::default(), seen).ok()?;
+    let lanes = lanes_for(opts, url, &AsGet::default(), seen, first.clone(), false);
+    Some(Source::new(
+        index,
+        Some(origin),
+        Some(Target {
+            client: first,
+            url: url.clone(),
+            headers,
+            post: None,
+            generation: 0,
+        }),
+        Some(lanes),
+        place_of(url),
+        cap,
+    ))
+}
+
+/// A verified Metalink's alternate locations as the download's other sources, from the start.
 ///
-/// Each location gets a client built for that location, since its port, proxy path, DNS answer
-/// and adapter route may differ from the primary.  Mirrors do not inherit cookies or HTTP
-/// authentication across origins (`scoped_headers`).  An unsigned mirror list deliberately
-/// stays inactive: a size and an ETag alone are not a content-integrity guarantee.
-pub(super) fn mirror_targets(
+/// Each location gets clients built for that location, since its port, proxy path, DNS answer
+/// and adapter route may differ from the primary. Mirrors do not inherit cookies or HTTP
+/// authentication across origins (`scoped_headers`). An unsigned mirror list deliberately stays
+/// inactive: a size and an ETag alone are not a content-integrity guarantee.
+#[allow(clippy::too_many_arguments)]
+pub(super) fn metalink_sources(
+    sources: &Arc<Sources>,
     opts: &Options,
     verified: bool,
     origin: &Url,
     primary: &Url,
     headers: &HeaderMap,
-    as_get: &AsGet,
     seen: &Arc<crate::server::ServerSeen>,
-) -> Vec<Target> {
+) {
     if !verified || opts.post.is_some() {
-        return Vec::new();
+        return;
     }
     let mut known = HashSet::new();
-    opts.mirrors
+    for url in opts
+        .mirrors
         .iter()
         .filter(|url| matches!(url.scheme(), "http" | "https"))
         .filter(|url| **url != *origin && **url != *primary)
         .filter(|url| known.insert(url.to_string()))
-        .filter_map(|url| {
-            let headers = scoped_headers(headers, origin, url);
-            client(opts, url, as_get, seen).ok().map(|client| Target {
-                client,
-                url: url.clone(),
-                headers,
-                post: None,
-                generation: 0,
-            })
-        })
-        .collect()
+    {
+        let h = scoped_headers(headers, origin, url);
+        let cap = opts.connections();
+        let made = mirror_source(opts, 0, Origin::Metalink, url, h, seen, cap);
+        if let Some(made) = made {
+            sources.add(None, |index| Source { index, ..made });
+        }
+    }
 }
 
-/// `GET` bytes `[from, to)` of Metalink mirror `i`. Its copy is checked by the file's hashes,
-/// so no `If-Range` goes with it (another server's dates and ETags are its own). Anything but
-/// that range of a file of this size (a refusal, no answer, a whole file, a web page) leaves
-/// the mirror out (`Ctx::drop_mirror`): it never changes what the download knows of the main
-/// address (its ranges, its validators) nor stops it.
+/// `GET` bytes `[from, to)` of another server (`src`) on connection `id`. Its copy is proven by
+/// the file's hashes or the main server's samples, so no `If-Range` goes with it (another
+/// server's dates and ETags are its own). A busy answer (429, 503) while it has other
+/// connections lowers its cap; anything else but that range of a file of this size (a refusal,
+/// no answer, a whole file, a web page) leaves the server out (`Sources::drop_source`): it never
+/// changes what the download knows of the main address (its ranges, its validators) nor stops it.
 pub(super) async fn mirror_request(
     ctx: &Ctx,
-    target: &Target,
-    i: usize,
+    id: WorkerId,
+    src: &Source,
     from: u64,
     to: u64,
 ) -> Result<Body, Error> {
+    let (Some(target), Some(client)) = (&src.target, src.client(id)) else {
+        return Err(Error::MirrorDropped);
+    };
     let req = build(
-        &target.client,
+        &client,
         target.url.clone(),
         None,
         &target.headers,
         ctx.opts.site_agent(),
     )
     .header(header::RANGE, format!("bytes={from}-{}", to - 1));
-    let resp = match cancellable(&ctx.cancel, async { Ok(req.send().await?) }).await {
+    let asked = std::time::Instant::now();
+    let wait = ctx.opts.read_timeout;
+    let sent = cancellable(&ctx.cancel, async {
+        match tokio::time::timeout(wait, req.send()).await {
+            Ok(sent) => Ok(sent?),
+            Err(_) => Err(silent_error()),
+        }
+    })
+    .await;
+    let resp = match sent {
         Ok(resp) => resp,
         Err(Error::Cancelled) => return Err(Error::Cancelled),
         Err(e) => {
-            ctx.drop_mirror(i, &e.to_string());
+            ctx.sources
+                .drop_source(src.index, &e.to_string(), &ctx.shared);
             return Err(Error::MirrorDropped);
         }
     };
-    let why = if resp.status() != StatusCode::PARTIAL_CONTENT {
-        format!("it answered {}", resp.status())
+    let status = resp.status();
+    if matches!(status.as_u16(), 429 | 503) && src.active.load(Ordering::Relaxed) > 1 {
+        let fewer = src.active.load(Ordering::Relaxed) - 1;
+        if src.cap.swap(fewer, Ordering::Relaxed) > fewer {
+            ctx.shared.event(format!(
+                "Other server {}: busy; {fewer} connection(s) to it",
+                src.place
+            ));
+        }
+        return Err(Error::MirrorDropped);
+    }
+    let why = if status != StatusCode::PARTIAL_CONTENT {
+        format!("it answered {status}")
     } else if !ctx.web_page_ok && is_web_page(resp.headers()) {
         "it sent a web page".to_owned()
     } else {
         match parse_content_range(resp.headers()) {
             Ok((start, _, total)) if start == from && total.is_none_or(|t| t == ctx.size) => {
+                src.setup_ms
+                    .fetch_min(asked.elapsed().as_millis() as u64, Ordering::Relaxed);
                 return Ok(Body::Http(resp));
             }
             _ => "it sent another part or a file of another size".to_owned(),
         }
     };
-    ctx.drop_mirror(i, &why);
+    ctx.sources.drop_source(src.index, &why, &ctx.shared);
     Err(Error::MirrorDropped)
 }
 
@@ -134,4 +697,85 @@ pub(super) fn per_node_etag(ctx: &Ctx, sent: Option<&HeaderValue>, resp: &Head) 
         v.etag_host = None;
     }
     same
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn shared() -> Arc<Shared> {
+        let dl = Download::spawn("http://main.test/f".parse().unwrap(), |_, _| async {
+            Err(Error::Cancelled)
+        });
+        dl.shared.clone()
+    }
+
+    fn other(sources: &Arc<Sources>, place: &str, cap: u32) -> Option<Arc<Source>> {
+        sources.add(None, |i| {
+            Source::new(i, Some(Origin::Network), None, None, place.into(), cap)
+        })
+    }
+
+    #[tokio::test]
+    async fn bytes_are_noted_by_server_and_forgotten_when_fetched_again() {
+        let s = Sources::new("main.test".into());
+        // One source: nothing noted.
+        s.note_written(0, 0, 100);
+        assert!(s.foreign().is_empty());
+        let m = other(&s, "m1.test", 4).unwrap();
+        assert!(s.is_multi());
+        let p0 = s.pick(0, true).unwrap();
+        let p1 = s.pick(1, false).unwrap();
+        assert_eq!(p1.src.index, m.index, "the untried server first");
+        s.note_written(0, 0, 100);
+        s.note_written(1, 1000, 500);
+        s.note_written(1, 1500, 500);
+        assert_eq!(s.foreign(), vec![(1, vec![(1000, 2000)])]);
+        s.forget(&[(1200, 1300)]);
+        assert_eq!(s.foreign_ranges(), vec![(1000, 1200), (1300, 2000)]);
+        drop((p0, p1));
+        assert_eq!(m.active.load(Ordering::Relaxed), 0);
+    }
+
+    #[tokio::test]
+    async fn a_failing_server_is_left_out_and_a_spare_takes_its_place() {
+        let sh = shared();
+        let s = Sources::new("main.test".into());
+        let a = other(&s, "a.test", 4).unwrap();
+        for p in ["b.test", "c.test", "d.test", "spare.test"] {
+            other(&s, p, 4);
+        }
+        assert_eq!(s.others(), 4, "four in use, one spare");
+        s.strike(a.index, "cut", &sh);
+        assert!(!a.out.load(Ordering::Relaxed), "one strike");
+        s.strike(a.index, "cut", &sh);
+        assert!(a.out.load(Ordering::Relaxed));
+        assert_eq!(s.others(), 5, "the spare came in");
+        assert!(s.all().last().unwrap().place == "spare.test");
+        // The main address is never dropped.
+        s.drop_source(0, "x", &sh);
+        assert!(!s.main().out.load(Ordering::Relaxed));
+        s.only_main("y", &sh);
+        assert!(
+            s.all()
+                .iter()
+                .skip(1)
+                .all(|x| x.out.load(Ordering::Relaxed))
+        );
+    }
+
+    #[test]
+    fn other_servers_get_no_cookie_login_or_referrer() {
+        let mut main = HeaderMap::new();
+        main.insert(header::COOKIE, "sid=1".parse().unwrap());
+        main.insert(header::AUTHORIZATION, "Basic x".parse().unwrap());
+        main.insert(header::REFERER, "https://site.example/".parse().unwrap());
+        main.insert(header::USER_AGENT, "Agent/1".parse().unwrap());
+        let mut own = HeaderMap::new();
+        own.insert("x-peer-token", "t".parse().unwrap());
+        let h = mirror_headers(&own, &main);
+        assert_eq!(h.len(), 2);
+        assert_eq!(h.get(header::USER_AGENT).unwrap(), "Agent/1");
+        assert!(h.get(header::COOKIE).is_none() && h.get(header::REFERER).is_none());
+    }
 }

@@ -292,6 +292,15 @@ impl OptionsDialog {
         {
             self.sub = Some(Sub::Dns(DnsEdit::from(&self.s)));
         }
+        winui::etched_h(&p, o.x + 21.0, o.y + 441.0, 381.0);
+        winui::checkbox_light(
+            ui,
+            o + vec2(27.0, 447.0),
+            &mut self.s.multi_source,
+            // i18n: Options → Connection: checkbox: downloads also take parts from other servers (mirrors) that have the same file, once proven to be the same file
+            "Use other servers with the same file",
+            true,
+        );
     }
 }
 

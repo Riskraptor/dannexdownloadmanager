@@ -66,6 +66,10 @@ pub struct ResumeState {
     /// it to the new place.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub part: Option<PathBuf>,
+    /// The bytes other servers with the same file sent (`[from, to)`, `crate::sources`): what
+    /// the end's checks look at again after a resume, as they would have without it.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub foreign: Vec<(u64, u64)>,
 }
 
 impl ResumeState {
@@ -86,6 +90,7 @@ impl ResumeState {
             final_get: false,
             browser_like: false,
             part: None,
+            foreign: Vec::new(),
         }
     }
 

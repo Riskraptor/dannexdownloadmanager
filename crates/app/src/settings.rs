@@ -276,6 +276,9 @@ pub struct Settings {
     /// NAT), else active. Named anew when FTP arrived: `ftp_pasv` was saved as false while
     /// the box was greyed.
     pub ftp_passive: bool,
+    /// Options → Connection: "Use other servers with the same file": a download also takes
+    /// parts from other servers proven to have the same file (`mdm_engine::sources`).
+    pub multi_source: bool,
     /// Sites Logins: (site/path, user, password). The passwords are written sealed for this
     /// Windows account (`sealed_logins`).
     #[serde(with = "sealed_logins")]
@@ -539,6 +542,7 @@ impl Default for Settings {
             dns_fallback: false,
             net_adapter: String::new(),
             ftp_passive: true,
+            multi_source: true,
             site_logins: Vec::new(),
             debrid_accounts: Vec::new(),
             debrid_on: true,

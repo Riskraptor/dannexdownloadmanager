@@ -19,7 +19,7 @@ How Dannex Download Manager's pieces fit together.
 | `crates/tools` | `mdm-tools` | Video pages through yt-dlp and ffmpeg, image galleries through gallery-dl (run as separate programs), installed from their releases and checked against their publishers' signed checksums (`needed.rs`: the ones DDM can't do without); while a network adapter is chosen, their connections go through a proxy of DDM's on 127.0.0.1 that binds them to it (`relay.rs`) |
 | `crates/crash` | `mdm-crash` | Crash and freeze reports: the monitor process, out-of-process minidumps, symbolicated stacks, the report's text and the release logs ([crash-reports.md](crash-reports.md)) |
 | `crates/torrent` | `mdm-torrent` | BitTorrent and magnet links through librqbit; web seeds (BEP 19 `url-list`, which librqbit 9.1 doesn't read) served to it as a peer of DDM's own on 127.0.0.1 that fetches the pieces asked for by HTTP ranges, librqbit checking each (`webseed.rs`) |
-| `crates/labserver` | `mdm-labserver` | An HTTP Range server with a request log and fault injection, Metalink documents of its files (`/metalink/`), and an FTP/FTPS server with its own faults, for tests and benchmarks |
+| `crates/labserver` | `mdm-labserver` | An HTTP Range server with a request log and fault injection, Metalink documents of its files (`/metalink/`), mirrors as MirrorBrain and mirrorbits serve them (`/mirrorbrain/`, `dup=`, `digest=`), and an FTP/FTPS server with its own faults, for tests and benchmarks |
 | `extension/` | — | The Chromium (MV3) and Firefox extension |
 | `docs/` | — | The user guide and tutorials, this file, the benchmark data; the website makes the guide its help pages, which Help opens |
 | `website/` | — | dannex.kavangi.co.ke's own pages (home, download, features, themes, FAQ); `tools/website/build.py` adds the help from `docs/` and the news from the CHANGELOG, in 22 languages, and GitHub Pages publishes it |
@@ -74,13 +74,40 @@ headers, and sessions are pooled per download and reused between segments.
 Metalinks (`metalink.rs`: Metalink 3 and RFC 5854's Metalink 4) are read into files, each with
 its sources (priority, country), size, strongest whole-file hash and piece hashes, and a name
 that may not leave its folder. The app makes each file a download: `Options::mirrors` are its
-other sources, used only when `Options::checksum` or `Options::pieces` can verify them. The
-connections take turns among the sources (`Ctx::source`); a mirror is asked without the main
-address's validators, and one that fails (no answer, a refusal, no ranges, another file) is left
-out for the rest of the download (`Error::MirrorDropped`, never a failure of the download). At
-the end the file is checked against its hash; with piece hashes, the pieces that fail
+other sources, used only when `Options::checksum` or `Options::pieces` can verify them. Each
+connection takes a source for each part (`Sources::pick`, below); a mirror is asked without the
+main address's validators, and one that fails (no answer, a refusal, no ranges, another file) is
+left out for the rest of the download (`Error::MirrorDropped`, never a failure of the download).
+At the end the file is checked against its hash; with piece hashes, the pieces that fail
 (`verify::bad_pieces`) are downloaded again in another round of connections over them alone,
-the sources that sent them left out (`Ctx::blame`), up to three rounds (`verify_and_repair`).
+the sources that sent them left out (`Sources::blame`), up to three rounds (`verify_and_repair`).
+
+Other servers with the same file (multi-source, `sources/`, Options → Connection's "Use other
+servers with the same file") are looked for beside every download of 2 MiB or more, never
+delaying it (`download/multi.rs`, `search`): the first answer's and its redirects' headers
+(RFC 6249 `Link: rel=duplicate`, `rel=describedby` Metalinks, `Digest`, `Repr-Digest`,
+mirrorbits' `Content-Sha256`: the redirects are walked again with HEAD, `sources/fetch.rs`), a
+known mirror network's public list (`sources/networks.rs`: SourceForge, Apache, Fedora, Debian,
+Ubuntu's archive, Arch, GNU, kernel.org, mirrorbits and MirrorBrain redirectors; the project's
+published hash file beside the file), this DDM's other downloads of a file of that name and size
+(`sources/known.rs`) and plugged-in finders (`Options::finders`, `sources::Finder`: another kind
+of source, such as another DDM on the home network, names candidates there). The candidates, the
+user's country first, are probed together (`sources/probe.rs`: two 16 KiB ranges at random
+places, timed) and kept only when proven the same file (`sources/proof.rs`): the same size and,
+with no published hash, the same bytes as the main server at those places, over https when the
+main address is. Up to four are used at once (`download/mirrors.rs`, `Sources`), the others
+spares; their clients carry none of the download's cookies, logins or referrer. A free
+connection goes to the server whose connections receive the most (`sources/schedule.rs`), an
+untried one first; a connection a much faster server has room for moves there, its part going
+on from where it is; the planner splits by time between unequal servers
+(`Planner::assign_paced`); a server that fails twice, serves another part or answers with a web
+page, or is far slower than the others, is left out, a spare taking its place. Their bytes are
+noted by server, kept in the resume state (`ResumeState::foreign`), and checked before the file
+is verified (`multi::settle`): by the file's hash (a mismatch fetches every other server's part
+again from the main address), by piece hashes (the usual repair), or without a hash against the
+main server's own bytes at random windows of what each server sent (one that differs is left out
+and its parts come again). The progress window shows the servers (`sources::live::of`, by the
+download's file).
 
 ## App
 
@@ -121,7 +148,8 @@ text's note says where it shows wherever its code sits.
 | `crates/app/src/options.rs` (Options) | one module per page (`general`, `file_types`, `save_to`, `downloads`, `connection`, `proxy`, `logins`, `accounts`, `sounds`, `regional`, `archives`, `remote`), `sub` (the windows over it), `controls` (the pages' own controls) |
 | `crates/app/src/dialogs.rs` (the small dialogs) | `viewport` (each dialog's window), `add_url`, `file_info`, `complete`, `speed`, `turn_off`, `confirm`, `files`, `folders`, `tests` |
 | `crates/app/src/win32.rs` (Windows' calls) | `own_windows`, `frame`, `caption`, `tray`, `icons`, `popup`, `drag_out`, `system`, `taskbar`, `registry`, `shell`, `startup`, `process`, `keychain`, `power`, `text`, `ole` |
-| `crates/engine/src/download.rs` (one download) | the API: `options`, `error`, `events`, `handle`, `probing`; how it runs: `clients`, `connections`, `first` (the first request), `plan` (a fresh download to the planner), `mirrors`, `resume`, `repair` (verification and repair), `transfer` (one connection's work), `pages`; `tests` |
+| `crates/engine/src/download.rs` (one download) | the API: `options`, `error`, `events`, `handle`, `probing`; how it runs: `clients`, `connections`, `first` (the first request), `plan` (a fresh download to the planner), `mirrors` (its sources), `multi` (other servers: the search, moves, the end's checks), `resume`, `repair` (verification and repair), `transfer` (one connection's work), `pages`; `tests` |
+| `crates/engine/src/sources.rs` (other servers with the same file) | `links` (headers), `networks` (mirror networks' lists, hash files), `known` (this DDM's other downloads), `fetch` (redirects walked again, small texts), `probe`, `proof`, `schedule`, `discover` (one download's search), `live` (for the progress window) |
 | `crates/tools/src/video.rs` (yt-dlp) | `subtitles`, `lookup`, `files`, `supervise`, `meter`, `by_engine`, `tests` |
 | `crates/nmhost/src/main.rs` (the native host) | `wire` (the messages), `caller`, `answer`, `menu` (the video button's menu), `deliver` (to the app), `register`, `tests` |
 | `extension/background.js` (the extension's background) | plain scripts in `extension/background/`, run in order in one scope: `core`, `native`, `remote`, `status`, `copies`, `rules`, `requests`, `tab-media`, `cookies`, `proxy`, `capture`, `opened`, `firefox-answers`, `menus`, `start`, `messages`, `lookup`, `played`, `panel`, `main`. Chromium's service worker (`background.js`) imports them; Firefox's and Safari's manifests list them; `tools/extension/test.mjs` and `check-pack.mjs` keep the three lists the same |

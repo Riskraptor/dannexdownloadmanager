@@ -85,9 +85,20 @@ pub(super) async fn worker(
             return Err(Error::Cancelled);
         }
         let floor = split_floor(&ctx);
+        // The server this part comes from (`Sources::pick`): the main address for the first
+        // answer; with several, whichever brings the most. None: every one is full.
+        let Some(picked) = ctx.sources.pick(id, first.is_some()) else {
+            ctx.shared.conn(id, |c| c.status = ConnStatus::Finished);
+            return Ok(());
+        };
+        let pace = if ctx.sources.is_multi() {
+            picked.src.pace(ctx.ttfb)
+        } else {
+            None
+        };
         let Some(a) = ctx.shared.with_planner(|p| {
             p.set_split_floor(floor);
-            p.assign(id, after.take())
+            p.assign_paced(id, after.take(), pace)
         }) else {
             ctx.shared.conn(id, |c| c.status = ConnStatus::Finished);
             return Ok(());
@@ -96,7 +107,7 @@ pub(super) async fn worker(
             c.status = ConnStatus::Connecting;
             c.speed = 0;
         });
-        let target = ctx.target();
+        let target = picked.target(&ctx);
 
         // The server ignores ranges: only the probe's plain GET can bring data. While it
         // still streams it takes this segment over as it gets there; once it has stopped,
@@ -120,14 +131,19 @@ pub(super) async fn worker(
         let result = match first.take() {
             Some(body) if a.from == 0 => {
                 let to = request_end(&ctx, id, 0).unwrap_or(a.to);
-                receive_all(&ctx, id, &target, Some(body), 0, to, 0, whole).await
+                receive_all(&ctx, id, &picked, &target, Some(body), 0, to, 0, whole).await
             }
             Some(_) => Err(Error::BadRange(
                 "probe segment no longer starts at 0".into(),
             )),
             None => {
                 let to = request_end(&ctx, id, a.from).unwrap_or(a.to);
-                receive_all(&ctx, id, &target, None, a.from, to, overlap, false).await
+                let overlap = if picked.mirror().is_some() {
+                    0
+                } else {
+                    overlap
+                };
+                receive_all(&ctx, id, &picked, &target, None, a.from, to, overlap, false).await
             }
         };
         match result {
@@ -155,6 +171,11 @@ pub(super) async fn worker(
                 ctx.shared.with_planner(|p| p.release(id));
                 if e.is_fatal() {
                     return Err(e);
+                }
+                // Another server failed this part, or the main one turned an extra connection
+                // away while others are in: the next server at once (`another_server`).
+                if another_server(&ctx, id, &picked, &e) {
+                    continue;
                 }
                 // Shed: reconnect at once for the rest of the segment (not a failure), on a new
                 // connection (`Lanes::renew`: over HTTP/2 the lane's would carry the next request).
@@ -262,6 +283,7 @@ pub(super) fn request_end(ctx: &Ctx, id: WorkerId, from: u64) -> Option<u64> {
 pub(super) async fn receive_all(
     ctx: &Ctx,
     id: WorkerId,
+    picked: &Picked,
     target: &Target,
     body: Option<Body>,
     from: u64,
@@ -273,26 +295,19 @@ pub(super) async fn receive_all(
     let mut body = body;
     loop {
         let b = match body.take() {
-            Some(b) => {
-                ctx.note_served(from, to, None);
-                b
-            }
+            Some(b) => b,
             None => {
-                let (source, mirror) = ctx.source(target);
-                // A mirror's bytes are checked by the file's hashes, not against the disk: its
-                // copy may be another server's, byte for byte the same file.
-                if mirror.is_some() {
-                    overlap = 0;
-                }
+                // Another server's bytes are checked by the file's hash or the main server's
+                // samples, not against the disk (`overlap` 0): its copy is its own.
+                let mirror = picked.mirror();
                 // The bytes re-read to check the resume (`overlap`) count in the cap too.
                 if let Some(cap) = ctx.opts.cap().filter(|c| overlap < *c && ctx.ftp.is_none()) {
                     to = to.min(from - overlap + cap);
                 }
-                ctx.note_served(from - overlap, to, mirror);
-                request(ctx, id, &source, mirror, from - overlap, to).await?
+                request(ctx, id, target, mirror, from - overlap, to).await?
             }
         };
-        match receive(ctx, id, b, from, to, overlap, whole).await? {
+        match receive(ctx, id, &picked.src, b, from, to, overlap, whole).await? {
             Received::Complete(end) => return Ok(Some(end)),
             Received::Lost => return Ok(None),
             // The capped request came whole, its segment goes on: the next piece of it.
@@ -306,19 +321,19 @@ pub(super) async fn receive_all(
     }
 }
 
-/// `GET` bytes `[from, to)` of `target` on connection `id` (`mirror`: which Metalink mirror
-/// it is, None the main address, asked on the connection's own client, `Lanes`); checks the
-/// server returned exactly that range of the same file. FTP: `REST from` and `RETR`.
+/// `GET` bytes `[from, to)` of `target` on connection `id` (`mirror`: another server, None the
+/// main address, asked on the connection's own client, `Lanes`); checks the server returned
+/// exactly that range of the same file. FTP: `REST from` and `RETR`.
 pub(super) async fn request(
     ctx: &Ctx,
     id: WorkerId,
     target: &Target,
-    mirror: Option<usize>,
+    mirror: Option<&Source>,
     from: u64,
     to: u64,
 ) -> Result<Body, Error> {
-    if let Some(i) = mirror {
-        return mirror_request(ctx, target, i, from, to).await;
+    if let Some(src) = mirror {
+        return mirror_request(ctx, id, src, from, to).await;
     }
     if let Some(site) = &ctx.ftp {
         return match cancellable(&ctx.cancel, site.open_at(from, Some(ctx.size))).await {
@@ -441,9 +456,11 @@ pub(super) fn header_str(h: &HeaderMap, name: header::HeaderName) -> Option<&str
 ///
 /// Every chunk is claimed from the planner as soon as it arrives (not when the buffer is
 /// flushed), so a split can never fall inside data this connection has already received.
+#[allow(clippy::too_many_arguments)]
 pub(super) async fn receive(
     ctx: &Ctx,
     id: WorkerId,
+    src: &Source,
     mut body: Body,
     from: u64,
     to: u64,
@@ -597,7 +614,12 @@ pub(super) async fn receive(
                     let speed = (received as f64 / on_net.as_secs_f64()) as u64;
                     ctx.shared.conn(id, |c| c.speed = speed);
                     note_best(ctx, received, on_net);
-                    if should_shed(ctx, id, speed, on_net, pos + buf.len() as u64) {
+                    // Several servers: this one's pace, and whether it is too slow to keep.
+                    if let Some(stop) = paced(ctx, id, src, speed, received, on_net) {
+                        flush(ctx, id, &mut pos, &mut buf).await?;
+                        return Err(stop);
+                    }
+                    if should_shed(ctx, id, src, speed, on_net, pos + buf.len() as u64) {
                         flush(ctx, id, &mut pos, &mut buf).await?;
                         ctx.shared.event(format!(
                             "Connection {}: {}",
@@ -730,11 +752,24 @@ pub(super) fn stalled(ctx: &Ctx, silent: Duration, got_then: u64) -> bool {
 /// Never while a speed limit makes connections slow on purpose, nor under `request_cap`: each
 /// request ends soon by itself, and the server's pace varies from one to the next (YouTube's,
 /// #769: reconnecting cost more than it won).
-pub(super) fn should_shed(ctx: &Ctx, id: WorkerId, speed: u64, elapsed: Duration, at: u64) -> bool {
+/// With several servers, the best of its own server's connections: one server slower than
+/// another isn't a slow path (`paced` sees to slow servers).
+pub(super) fn should_shed(
+    ctx: &Ctx,
+    id: WorkerId,
+    src: &Source,
+    speed: u64,
+    elapsed: Duration,
+    at: u64,
+) -> bool {
     if !ctx.opts.shed_slow || limited(ctx) || ctx.opts.cap().is_some() || elapsed < SHED_GRACE {
         return false;
     }
-    let best = ctx.shared.best_speed.load(Ordering::Relaxed);
+    let best = if ctx.sources.is_multi() {
+        src.best.load(Ordering::Relaxed)
+    } else {
+        ctx.shared.best_speed.load(Ordering::Relaxed)
+    };
     let left = ctx.shared.with_planner(|p| p.room(id, at)).unwrap_or(0);
     speed.saturating_mul(SHED_RATIO) < best
         && left as f64 / speed.max(1) as f64 > SHED_LEFT.as_secs_f64()
@@ -762,6 +797,7 @@ pub(super) async fn flush(
         .expect("writer panicked");
         ctx.shared.held.fetch_sub(n, Ordering::Relaxed);
         written?;
+        ctx.sources.note_written(id, at, n);
     }
     *pos += n;
     ctx.shared.conn(id, |c| c.downloaded += n);
@@ -848,7 +884,7 @@ pub(super) fn write_all_at(file: &File, mut at: u64, mut data: &[u8]) -> io::Res
 }
 
 /// `Content-Range: bytes a-b/total` → `(a, b, total)`; `total` is `None` for `*`.
-pub(super) fn parse_content_range(h: &HeaderMap) -> Result<(u64, u64, Option<u64>), Error> {
+pub(crate) fn parse_content_range(h: &HeaderMap) -> Result<(u64, u64, Option<u64>), Error> {
     let raw = h
         .get(header::CONTENT_RANGE)
         .and_then(|v| v.to_str().ok())

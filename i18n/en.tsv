@@ -1028,6 +1028,10 @@
 #. a country's name (where a download's server is)
 	Congo	Congo
 #. text in a download's progress window
+#. a connection's state when the download comes from several servers: {server} = the server it connects to (a host name)
+#. the trailing ... means it is still going on: keep it
+	Connecting to {server}...	Connecting to {server}...
+#. text in a download's progress window
 #. the trailing ... means it is still going on: keep it
 	Connecting...	Connecting...
 #. text in the Options window
@@ -1853,6 +1857,10 @@
 	from the browser	from the browser
 #. message or event log entry in the main window
 	from the command line	from the command line
+#. text in a download's progress window
+#. progress window, connections table header: the download comes from this many servers at once ({n}: 2 or more)
+#. {n} = a number (keep the braces as they are)
+	From {n} server	From {n} server
 #. text in the Batch download window
 	From:	From:
 #. text in countries.rs
@@ -3280,6 +3288,9 @@
 #. text in a download's progress window
 #. the trailing ... means it is still going on: keep it
 	Receiving data...	Receiving data...
+#. text in a download's progress window
+#. a connection's state when the download comes from several servers: {server} = the server it receives from (a host name)
+	Receiving from {server}	Receiving from {server}
 #. message or event log entry in the main window
 #. event log entry: Recheck failed, with the reason
 #. {error} = an error message (keep the braces as they are)
@@ -4736,6 +4747,9 @@
 #. text in the Batch download window
 #. why Batch download's OK is greyed
 	Use one * only	Use one * only
+#. text in the Options window
+#. Options → Connection: checkbox: downloads also take parts from other servers (mirrors) that have the same file, once proven to be the same file
+	Use other servers with the same file	Use other servers with the same file
 #. checkbox in the Options window
 #. Options → Proxy / Socks: checkbox; FTP downloads use passive mode (the computer opens the data connection)
 	Use passive mode for FTP	Use passive mode for FTP

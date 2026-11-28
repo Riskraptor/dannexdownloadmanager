@@ -10,6 +10,7 @@ mod feeds;
 pub mod ftp;
 mod media;
 mod metalinks;
+mod mirrors;
 mod paced;
 mod pages;
 mod server;

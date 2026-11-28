@@ -124,6 +124,16 @@ pub struct Options {
     /// file at a fraction of it: yt-dlp's `http_chunk_size`, #769). None: each connection asks
     /// for its whole part at once. HTTP only, never with a POST.
     pub request_cap: Option<u64>,
+    /// Look for other servers with this file while it downloads, and fetch parts from those
+    /// proven the same file beside the main address (`crate::sources`; Options → Connection,
+    /// "Use other servers with the same file"). Off unless asked: DDM's own fetches and the
+    /// engine's tests download from their address alone.
+    pub multi_source: bool,
+    /// The user's country (two letters, upper case): other servers there are looked at first.
+    pub country: Option<String>,
+    /// More ways to find other servers with the file ([`crate::sources::Finder`]): another
+    /// computer's DDM on the home network that has it, say.
+    pub finders: Vec<Arc<dyn crate::sources::Finder>>,
     /// Tests: a disk whose flush takes this long and holds every write to the file meanwhile
     /// (as NTFS does, #361). None: the real disk.
     #[doc(hidden)]
@@ -212,6 +222,9 @@ impl Default for Options {
             on_file_created: None,
             expected_type: None,
             request_cap: None,
+            multi_source: false,
+            country: None,
+            finders: Vec::new(),
             slow_flush: None,
         }
     }

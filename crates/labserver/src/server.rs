@@ -223,6 +223,8 @@ pub(crate) struct Shared {
     started: Instant,
     /// File requests, for the faults' "every Nth".
     requests: AtomicU64,
+    /// File bytes sent in all (`die_after`).
+    sent_total: AtomicU64,
     /// Every logged request (`LogEntry::req`).
     seq: AtomicU64,
     /// One-time links already used (path and query).
@@ -353,6 +355,7 @@ impl LabServer {
             rss_dir: cfg.rss_dir,
             started: Instant::now(),
             requests: AtomicU64::new(0),
+            sent_total: AtomicU64::new(0),
             seq: AtomicU64::new(0),
             used_once: Mutex::default(),
             link_uses: Mutex::default(),
@@ -522,6 +525,10 @@ impl LabServer {
             .route("/rss/files/{name}", get(crate::feeds::file))
             // Metalink documents of /gen files (`metalinks`).
             .route("/metalink/{name}", get(crate::metalinks::document))
+            .route(
+                "/mirrorbrain/{size}/{*name}",
+                get(crate::mirrors::redirector),
+            )
             .merge(simple)
             // Every other address: the fake Google Drive's, by the Host header (`drive`).
             .fallback(drive::handle)
@@ -646,6 +653,9 @@ GET|HEAD /gen/{size}[/{name}]?seed=N&<file params>&<faults>   size: 12345, 64K, 
                    name's real Content-Type (.pdf application/pdf, .mp3 audio/mpeg, .mp4
                    video/mp4, ...): a browser displays or plays it
     inline=bare    the real Content-Type and no Content-Disposition at all
+    dup=URL        Link: <URL>; rel=duplicate; pri=K (repeatable: the same file elsewhere, RFC 6249)
+    digest=sha256  Digest: SHA-256=... of the whole file (RFC 3230)
+    describedby=URL  Link: <URL>; rel=describedby; type="application/metalink4+xml"
     expires=UNIXMS 403 after that time (what /redirect?ttl_ms= adds)
     uses=N         403 once this path and query has served N requests (what /redirect?uses= adds,
                    with a link= of its own)
@@ -660,6 +670,10 @@ GET|HEAD /gen/{size}[/{name}]?seed=N&<file params>&<faults>   size: 12345, 64K, 
                    (until the server's faults change, from a test; a URL's own value stays)
     corrupt_at=SIZE  the file's byte at that offset goes out with every bit flipped (a mirror's
                    damaged copy)
+    lie_after=N    after its Nth file request the server sends another file of the same size and
+                   the same headers (a mirror whose first answers pass for the file)
+    die_after=SIZE the server dies once it has sent SIZE bytes of files in all: answers under
+                   way are cut, later ones get 503 (a mirror that dies mid-way: a server of its own)
     require_cookie=NAME=VALUE|NAME   403 unless the Cookie header has it
     require_referer=PREFIX           403 unless the Referer starts with PREFIX (%-encode ? & =)
     refuse_agent=TEXT                403 when the User-Agent contains TEXT
@@ -691,6 +705,12 @@ GET /rss/shows.xml?upto=N&atom=1&torrent=URL   "Open Show" S01E01..N (default 3)
                    "Other Show" 1x01..N: magnet links of made-up hashes, or every article URL
                    (a .torrent to download); atom=1: an Atom feed
 GET /rss/dir.xml   the .torrent files in --rss-dir, newest first, linked to /rss/files/NAME
+
+MIRRORS  as MirrorBrain and mirrorbits redirect; never real ones
+GET|HEAD /mirrorbrain/{size}/{name}?seed=N&to=URL&to=URL...&pick=K&digest=0&meta4=1&links=0
+    302 to mirror K (default 1) of the to=s, with Link: rel=duplicate for every one, Digest:
+    SHA-256 of file seed N (digest=0: none), meta4=1: its Metalink as rel=describedby; links=0:
+    a bare redirect. {name}.meta4 (same query, pieces=SIZE for piece hashes): that Metalink
 
 METALINK  documents describing /gen files, for Metalink downloads; never real ones
 GET /metalink/{name}?files=SIZE/NAME,...&seed=N&sources=K&fault1=F&loc1=CC&pieces=SIZE&hash=0&wrong=I
@@ -1184,6 +1204,11 @@ struct FileQuery {
     cd: Option<String>,
     cdstar: Option<String>,
     disposition: Disposition,
+    /// Other copies named in `Link: rel=duplicate` headers (`dup=`), the file's SHA-256 in
+    /// `Digest` (`digest=sha256`), a Metalink in `Link: rel=describedby` (`describedby=`).
+    dups: Vec<String>,
+    digest: bool,
+    described: Option<String>,
     faults: Faults,
 }
 
@@ -1261,6 +1286,13 @@ pub(crate) async fn serve(
         }
     };
     let seed = q.seed;
+    let lies = shared
+        .faults()
+        .overridden_by(&q.faults)
+        .lie_after
+        .is_some_and(|k| n > k);
+    // The bytes it sends: another file's once it lies (`lie_after`); its headers stay.
+    let content_seed = if lies { seed.wrapping_add(1) } else { seed };
     let used_up = q.uses.is_some_and(|uses| {
         let key = format!("{}?{query}", entry.path);
         let mut served = shared.link_uses.lock().unwrap();
@@ -1340,6 +1372,12 @@ pub(crate) async fn serve(
     }
     if f.fail_first.is_some_and(|k| n <= k) {
         shared.record(entry, 503, "fault:fail_first");
+        return StatusCode::SERVICE_UNAVAILABLE.into_response();
+    }
+    if f.die_after
+        .is_some_and(|d| shared.sent_total.load(Ordering::SeqCst) >= d)
+    {
+        shared.record(entry, 503, "fault:died");
         return StatusCode::SERVICE_UNAVAILABLE.into_response();
     }
     if f.html == Some(true) {
@@ -1440,6 +1478,16 @@ pub(crate) async fn serve(
     if let Some(cd) = content_disposition(&q, name) {
         builder = builder.header(header::CONTENT_DISPOSITION, cd);
     }
+    if !q.dups.is_empty() || q.described.is_some() {
+        let mut links = HeaderMap::new();
+        crate::mirrors::link_headers(&mut links, &q.dups, q.described.as_deref());
+        for v in links.get_all(header::LINK) {
+            builder = builder.header(header::LINK, v);
+        }
+    }
+    if q.digest {
+        builder = builder.header("digest", crate::mirrors::digest_header(seed, size));
+    }
 
     if method == Method::HEAD {
         drop(slot);
@@ -1467,7 +1515,7 @@ pub(crate) async fn serve(
     let transfer = Transfer {
         shared: shared.clone(),
         entry: Some(entry),
-        seed,
+        seed: content_seed,
         pos: start,
         end,
         rate,
@@ -1477,6 +1525,7 @@ pub(crate) async fn serve(
         stall_lifts: q.faults.stall_at.is_none(),
         silent_at,
         corrupt_at: f.corrupt_at,
+        die_after: f.die_after,
         started: Instant::now(),
         sent: 0,
         dropped: false,
@@ -1564,6 +1613,9 @@ fn split_query(q: &str) -> Result<FileQuery, String> {
         cd: None,
         cdstar: None,
         disposition: Disposition::Attachment,
+        dups: Vec::new(),
+        digest: false,
+        described: None,
         faults: Faults::default(),
     };
     let name = |k: &str, v: String| {
@@ -1582,6 +1634,9 @@ fn split_query(q: &str) -> Result<FileQuery, String> {
             }
             "uses" => out.uses = Some(v.parse().map_err(|_| format!("invalid uses `{v}`\n"))?),
             "link" => {}
+            "dup" => out.dups.push(v),
+            "digest" => out.digest = matches!(v.as_str(), "sha256" | "1"),
+            "describedby" => out.described = Some(v),
             "cd" => out.cd = name(&k, v)?,
             "cdstar" => out.cdstar = name(&k, v)?,
             "inline" => {
@@ -1617,6 +1672,8 @@ struct Transfer {
     silent_at: Option<u64>,
     /// The file offset whose byte goes out damaged (`corrupt_at`).
     corrupt_at: Option<u64>,
+    /// The server's bytes in all after which it dies (`die_after`).
+    die_after: Option<u64>,
     started: Instant,
     sent: u64,
     dropped: bool,
@@ -1630,7 +1687,10 @@ impl Transfer {
             if t.pos >= t.end {
                 return None;
             }
-            if t.drop_at.is_some_and(|d| t.sent >= d) {
+            let died = t
+                .die_after
+                .is_some_and(|d| t.shared.sent_total.load(Ordering::SeqCst) >= d);
+            if died || t.drop_at.is_some_and(|d| t.sent >= d) {
                 // hyper discards unflushed output when a body errors; returning Pending once
                 // lets it flush, so the client really receives the bytes sent before the drop.
                 tokio::task::yield_now().await;
@@ -1672,6 +1732,7 @@ impl Transfer {
             }
             t.pos += n;
             t.sent += n;
+            t.shared.sent_total.fetch_add(n, Ordering::SeqCst);
             if let Some(slot) = &t.slot {
                 slot.used.sent_to.store(t.pos, Ordering::SeqCst);
             }

@@ -87,6 +87,14 @@ pub struct Faults {
     /// mirror whose copy is damaged, for the piece checks of Metalink downloads.
     #[serde(deserialize_with = "size_opt")]
     pub corrupt_at: Option<u64>,
+    /// The server dies once it has sent this many bytes of files in all: the responses under
+    /// way are cut there and every later file request is answered 503 (a mirror that dies
+    /// mid-way; give it to a lab server of its own).
+    #[serde(deserialize_with = "size_opt")]
+    pub die_after: Option<u64>,
+    /// After its Nth file request, every answer brings another file of the same size and the
+    /// same headers (its seed + 1): a mirror whose first answers pass for the file.
+    pub lie_after: Option<u64>,
 }
 
 impl Faults {
@@ -127,6 +135,8 @@ impl Faults {
             once: over.once.or(self.once),
             stall_at: over.stall_at.or(self.stall_at),
             corrupt_at: over.corrupt_at.or(self.corrupt_at),
+            die_after: over.die_after.or(self.die_after),
+            lie_after: over.lie_after.or(self.lie_after),
         }
     }
 }
