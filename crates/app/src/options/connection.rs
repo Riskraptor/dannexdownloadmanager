@@ -292,17 +292,80 @@ impl OptionsDialog {
         {
             self.sub = Some(Sub::Dns(DnsEdit::from(&self.s)));
         }
-        winui::etched_h(&p, o.x + 21.0, o.y + 441.0, 381.0);
+        winui::etched_h(&p, o.x + 21.0, o.y + 436.0, 381.0);
         winui::checkbox_light(
             ui,
-            o + vec2(27.0, 447.0),
+            o + vec2(21.0, 442.0),
             &mut self.s.multi_source,
             // i18n: Options → Connection: checkbox: downloads also take parts from other servers (mirrors) that have the same file, once proven to be the same file
             "Use other servers with the same file",
             true,
         );
+        self.metered_row(ui, o);
+    }
+
+    /// Beyond IDM (crate::network): on a metered connection (a phone's data, a hotspot), files
+    /// over this size wait, and go on by themselves on another connection. Greyed where the
+    /// system can't say (macOS).
+    fn metered_row(&mut self, ui: &mut Ui, o: Pos2) {
+        let p = ui.painter().clone();
+        let can = crate::network::CAN_TELL;
+        let box_x = (winui::checkbox_caption_end(&p, 21.0, METERED) + 8.0).clamp(150.0, 300.0);
+        let check = winui::checkbox_light_until(
+            ui,
+            o + vec2(21.0, 465.0),
+            &mut self.s.network.metered_hold,
+            METERED,
+            can,
+            Some(o.x + box_x),
+        );
+        if !can {
+            // i18n: tooltip of the greyed metered-connection setting (Options → Connection) on macOS
+            let why =
+                crate::i18n::t("Not on this system yet: DDM can't tell a metered connection here");
+            check.on_hover_text(why).on_disabled_hover_text(why);
+        }
+        let on = can && self.s.network.metered_hold;
+        winui::number_field(
+            ui,
+            r(o, box_x, 460.0, 50.0, 21.0),
+            &mut self.metered_mb,
+            1,
+            999_999,
+            on,
+            LIGHT_PAGE(),
+        );
+        // i18n: unit after a number box: megabytes
+        let unit = crate::i18n::t("MB");
+        winui::label(&p, o.x + box_x + 56.0, o.y + 474.0, unit, on);
+        // What the system says now, quietly after it.
+        let now = match crate::network::status().cost {
+            // i18n: Options → Connection, after the metered-connection setting: the connection is metered now
+            crate::network::Known::Is(c) if c.metered => Some(crate::i18n::t("metered now")),
+            // i18n: Options → Connection, after the metered-connection setting: the connection is not metered now
+            crate::network::Known::Is(_) => Some(crate::i18n::t("not metered now")),
+            _ => None,
+        };
+        if let Some(now) = now.filter(|_| can) {
+            let x = box_x + 56.0 + winui::text_width(&p, unit).ceil() + 10.0;
+            winui::fit(
+                ui,
+                &p,
+                o.x + x,
+                o.y + 474.0,
+                now,
+                LIGHT_DISABLED(),
+                o.x + 408.0,
+                "opt-metered-now",
+            );
+        }
+        self.metered_mb.retain(|c| c.is_ascii_digit());
+        self.metered_mb.truncate(6);
     }
 }
+
+// i18n: Options → Connection: checkbox before a number box (megabytes): on a metered connection (counted or charged data), bigger files wait for another connection
+const METERED: &str = crate::i18n::mark("On a metered connection, hold files over");
 
 /// Connection → DNS's list: the system's, the services by name, the user's own.
 pub(super) fn dns_names() -> Vec<String> {

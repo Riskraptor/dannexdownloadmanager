@@ -92,6 +92,7 @@ impl App {
         let reads = crate::stats::take_reads(&mut self.items);
         self.speeds.tick(&reads);
         self.stats.record(&self.items, &reads, &finished);
+        self.network_usage(&reads);
         let now = Instant::now();
         self.check_limits(now);
         if !finished.is_empty() {
@@ -347,6 +348,7 @@ impl App {
         if let Some((title, text)) = dialogs::told().pop() {
             self.notice = Some((title, text));
         }
+        self.network_tick(ctx);
         self.apply_global_limit();
         // A server (#157) has no screen, clipboard or tray, and is updated by its image.
         if !self.headless {

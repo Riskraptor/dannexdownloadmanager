@@ -180,6 +180,7 @@ impl Download {
             range_ttfb: std::sync::atomic::AtomicU64::new(u64::MAX),
             own_limits: Default::default(),
             partial_seen: Default::default(),
+            disk_wait: Default::default(),
         });
         let task = tokio::spawn(f(shared.clone(), cancel.clone()));
         Download {
@@ -204,6 +205,12 @@ impl Download {
 
     pub fn speed_limit(&self) -> Option<u64> {
         self.shared.limiter.get()
+    }
+
+    /// How long its connections have waited for the disk so far, all together ("Why is it
+    /// slow?": a share of their time that large says the disk is the limit).
+    pub fn disk_wait(&self) -> Duration {
+        Duration::from_nanos(self.shared.disk_wait.load(Ordering::Relaxed))
     }
 
     pub async fn wait(self) -> Result<Outcome, Error> {
@@ -244,6 +251,9 @@ pub(super) struct Shared {
     /// (`Options::host_limits` None: the command line, DDM's own fetches): a server's refusals
     /// still retire the connections it won't take, instead of each retrying them.
     pub(super) own_limits: crate::hosts::HostLimits,
+    /// Nanoseconds the connections spent waiting for their writes to the disk, all together
+    /// (`Download::disk_wait`).
+    pub(super) disk_wait: std::sync::atomic::AtomicU64,
 }
 
 impl Shared {

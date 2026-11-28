@@ -62,6 +62,7 @@ mod answers;
 mod beside;
 mod import_export;
 mod incoming;
+mod network;
 mod options_apply;
 mod queues;
 // The safety checks of finished downloads and the warning before Open (crate::safety).
@@ -70,6 +71,7 @@ mod safety;
 mod tests;
 mod tray_icon;
 mod watch;
+mod why_slow;
 mod windows;
 
 // The types and helpers the modules share: each module takes them, and this module's imports,
@@ -84,6 +86,7 @@ use self::incoming::*;
 use self::list_view::*;
 use self::menus::*;
 use self::moves::*;
+use self::network::*;
 use self::options_apply::*;
 use self::removal::*;
 use self::renames::*;

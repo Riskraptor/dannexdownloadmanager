@@ -16,6 +16,9 @@ pub struct SpeedSettings {
     pub global_on: bool,
     pub global_kb: String,
     pub only_active: bool,
+    /// Beyond IDM (crate::network): yield to other apps while the line's delay says they need
+    /// it.
+    pub leave_room: bool,
     /// How much taller the note is than IDM's three lines (a longer translation): the rows
     /// below it and the window move down by this much (from the frame before).
     pub(super) note_extra: f32,
@@ -28,6 +31,7 @@ pub struct SpeedChoice {
     pub global_on: bool,
     pub global_kb: u64,
     pub only_active: bool,
+    pub leave_room: bool,
 }
 
 impl SpeedSettings {
@@ -38,6 +42,7 @@ impl SpeedSettings {
             global_on: s.global_limit_on,
             global_kb: s.global_limit_kb.to_string(),
             only_active: s.global_only_active,
+            leave_room: s.network.leave_room,
             note_extra: 0.0,
         }
     }
@@ -57,13 +62,14 @@ impl SpeedSettings {
                 + 8.0
                 + tw("KBytes/sec")
                 + 12.0;
-            startup.max(global).clamp(453.0, 640.0)
+            let room = 12.0 + 16.0 + tw(LEAVE_ROOM) + 12.0;
+            startup.max(global).max(room).clamp(453.0, 640.0)
         };
         window(
             ctx,
             "speed-settings",
             "Speed Limiter settings",
-            [w, 223.0 + extra],
+            [w, 223.0 + ROOM_ROWS + extra],
             false,
             winui::LIGHT_BG(),
             |ui, o| {
@@ -188,6 +194,28 @@ impl SpeedSettings {
                     );
                     only.on_hover_text(why).on_disabled_hover_text(why);
                 }
+                // Beyond IDM: leave the line to the apps that need it now (crate::network).
+                winui::etched_h(&p, o.x + 12.0, o.y + 184.0, w - 24.0);
+                winui::checkbox_light(
+                    ui,
+                    o + vec2(12.0, 196.0),
+                    &mut self.leave_room,
+                    LEAVE_ROOM,
+                    true,
+                );
+                if self.leave_room {
+                    winui::fit(
+                        ui,
+                        &p,
+                        o.x + 30.0,
+                        o.y + 225.0,
+                        &room_now(),
+                        winui::LIGHT_DISABLED(),
+                        o.x + w - 12.0,
+                        "speed-room-now",
+                    );
+                }
+                let o = o + vec2(0.0, ROOM_ROWS);
                 // The buttons at the window's foot, their right edge at the margin.
                 let ok = winui::button_light(
                     ui,
@@ -214,12 +242,43 @@ impl SpeedSettings {
                         global_on: self.global_on,
                         global_kb: winui::number_in(&self.global_kb, 1, 9_999_999),
                         only_active: self.only_active,
+                        leave_room: self.leave_room,
                     })
                 } else {
                     Outcome::Open
                 }
             },
         )
+    }
+}
+
+/// The room "Leave room for other apps" and its line take under the limits.
+const ROOM_ROWS: f32 = 48.0;
+
+// i18n: Speed Limiter settings (and Downloads → Speed Limiter): checkbox; DDM yields speed while another app (a call, a stream, a game) needs the line, and takes it all back when the line is free
+const LEAVE_ROOM: &str = crate::i18n::mark("Leave room for other apps");
+
+/// "Leave room for other apps"' line: what it does now.
+fn room_now() -> String {
+    let s = crate::network::status();
+    match (s.yielding, s.queue) {
+        (Some(y), _) => crate::i18n::fmt(
+            // i18n: Speed Limiter settings, under "Leave room for other apps": another app needs the line now; {speed} DDM's total speed meanwhile, {ms} the line's delay above its quickest
+            crate::i18n::t("Now: another app needs the line (+{ms} ms), downloads at {speed}"),
+            &[
+                ("ms", &crate::i18n::integer(y.queue.as_millis() as u64)),
+                ("speed", &crate::model::rate(y.limit as f64)),
+            ],
+        ),
+        (None, Some(q)) => crate::i18n::fmt(
+            // i18n: Speed Limiter settings, under "Leave room for other apps": the line is free, DDM takes everything; {ms} its delay above its quickest
+            crate::i18n::t("Now: the line is free (+{ms} ms), downloads take it all"),
+            &[("ms", &crate::i18n::integer(q.as_millis() as u64))],
+        ),
+        // i18n: Speed Limiter settings, under "Leave room for other apps", while nothing downloads
+        (None, None) => {
+            crate::i18n::t("DDM watches the line's delay while it downloads").to_owned()
+        }
     }
 }
 

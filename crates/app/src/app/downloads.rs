@@ -513,6 +513,11 @@ impl App {
             self.dirty = true;
             return;
         }
+        // It waits for the network (a metered connection, cheap hours, a data cap): it starts
+        // by itself when it may (app/network.rs).
+        if self.network_holds(id, show) {
+            return;
+        }
         // A video from a page: yt-dlp, not the engine.
         if self.item(id).is_some_and(|i| i.video.is_some()) {
             self.start_video(id, show);

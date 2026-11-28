@@ -124,6 +124,9 @@ pub(super) enum Cmd {
     Properties,
     /// Show or hide a list column (data slot).
     ToggleColumn(usize),
+    /// The network's commands: Why is it slow?, Download anyway, Wait for cheap hours, Leave room
+    /// for other apps (app/network.rs).
+    Net(NetCmd),
     /// Downloads → Speed Limiter.
     LimiterOn,
     LimiterOff,
@@ -606,6 +609,7 @@ impl App {
                 self.apply_speed_limit();
                 self.dirty = true;
             }
+            Cmd::Net(c) => self.network_command(c, target),
             Cmd::LimiterSettings => {
                 self.speed_settings = Some(dialogs::SpeedSettings::new(&self.settings));
             }

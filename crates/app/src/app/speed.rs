@@ -129,7 +129,7 @@ impl App {
     }
 
     /// The global cap's rate now: on, and (if asked) only while the user is active (input in
-    /// the last minute).
+    /// the last minute); lower while "Leave room for other apps" yields to another app.
     ///
     /// Torrents share it with file downloads (D-012, "one limit for all downloads together"),
     /// evenly: each side may take half of it, and more when the other uses less (`share`).
@@ -141,10 +141,14 @@ impl App {
         let active = crate::win32::idle_seconds() < 60;
         #[cfg(not(windows))]
         let active = true;
-        let rate = (s.global_limit_on && (!s.global_only_active || active))
+        let user = (s.global_limit_on && (!s.global_only_active || active))
             .then(|| s.global_limit_kb.max(1) * 1024);
         let torrents = self.torrent_speed();
         let files = self.file_speed();
+        // "Leave room for other apps" (app/network.rs): while the line's delay says someone
+        // else needs it, DDM's total is held lower; none at all while the line is free.
+        self.network_line(files + torrents);
+        let rate = crate::network::lower(user, self.backoff_limit(files + torrents));
         // The torrents' limit moves in eighths of the cap, at most every 3 s: librqbit starts
         // each new limit with a second's burst, so following the other side's speed closely
         // let torrents run far past their share (measured: 773 KB/s for a 400 KB/s half).

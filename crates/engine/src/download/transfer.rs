@@ -645,6 +645,9 @@ pub(super) async fn receive(
         let flushed = flush(ctx, id, &mut pos, &mut buf).await?;
         flushed_at = std::time::Instant::now();
         on_disk += flushed_at - waiting;
+        ctx.shared
+            .disk_wait
+            .fetch_add((flushed_at - waiting).as_nanos() as u64, Ordering::Relaxed);
         // Waiting for the disk isn't silence on the network.
         if flushed_at > heard {
             heard = flushed_at;

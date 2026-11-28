@@ -48,6 +48,7 @@ mod missing;
 mod model;
 mod native;
 mod netwatch;
+mod network;
 mod notes;
 mod notify;
 mod options;

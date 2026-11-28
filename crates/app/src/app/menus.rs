@@ -186,6 +186,13 @@ impl App {
                             !self.settings.speed_limit_on,
                         ),
                         Sep,
+                        // i18n: Downloads → Speed Limiter, a check item: DDM yields speed while another app (a call, a stream) needs the line, and takes it back when the line is free
+                        I(
+                            "Leave room for other apps",
+                            Cmd::Net(NetCmd::LeaveRoom),
+                            true,
+                            self.settings.network.leave_room,
+                        ),
                         I("S&ettings...", Cmd::LimiterSettings, true, false),
                     ],
                 ),
@@ -445,6 +452,10 @@ impl App {
                 it.is_some_and(|i| i.live.is_some() || i.status != Status::Complete),
                 false,
             ),
+        ];
+        // Why is it slow?, Download anyway, Wait for cheap hours (app/network.rs).
+        entries.extend(self.network_menu(&chosen));
+        entries.extend([
             Sep,
             I(
                 "Refresh download address",
@@ -452,7 +463,7 @@ impl App {
                 sel && !live && !done,
                 false,
             ),
-        ];
+        ]);
         // The site's bot check refused it (#376): the browser it came from downloads it.
         if it.is_some_and(crate::handback::offered) {
             entries.push(

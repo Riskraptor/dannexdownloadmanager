@@ -422,6 +422,10 @@ pub struct Settings {
     /// notification by the tray icon (no sound; held back while the system's Do not disturb or
     /// focus is on), for downloads whose Download complete window doesn't open. Off.
     pub notify_complete: bool,
+    /// The network side (beyond IDM): Leave room for other apps, metered connections, the data
+    /// plan (crate::network). Flattened: each of its settings is a key of its own (`net_*`).
+    #[serde(flatten)]
+    pub network: crate::network::NetSettings,
 }
 
 /// Options → File types defaults (IDM 6.42), shared with the browser host (mdm_ipc::capture).
@@ -610,6 +614,7 @@ impl Default for Settings {
             density: Default::default(),
             theme_looks: Vec::new(),
             notify_complete: false,
+            network: Default::default(),
         }
     }
 }
