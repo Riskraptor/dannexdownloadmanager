@@ -6,7 +6,12 @@
 
 <h3 align="center">Downloads faster than IDM. Free, forever.</h3>
 
-<p align="center">⬇️ <a href="https://github.com/Riskraptor/dannexdownloadmanager/releases/latest"><b>Download the latest release</b></a> · 📖 <a href="https://dannex.kavangi.co.ke/help/"><b>User guide</b></a> · 🌐 <a href="https://dannex.kavangi.co.ke/"><b>Website</b></a></p>
+<p align="center">
+  <b>The download manager you already know how to use</b>, with a player, a library, mirrors and
+  your other computers working for you. Windows, Linux and macOS. Open source.
+</p>
+
+<p align="center">⬇️ <a href="https://github.com/Riskraptor/dannexdownloadmanager/releases/latest"><b>Download the latest release</b></a> · 📖 <a href="https://dannex.kavangi.co.ke/help/"><b>User guide</b></a> · 🌐 <a href="https://dannex.kavangi.co.ke/"><b>Website</b></a> · 📰 <a href="CHANGELOG.md"><b>What's new</b></a></p>
 
 <p align="center">
   <a href="https://github.com/Riskraptor/dannexdownloadmanager/releases/latest"><img src="https://img.shields.io/badge/Download%20for-Windows-2a78d6?style=flat-square&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0id2hpdGUiPjxwYXRoIGQ9Ik0yIDMuNWw4LjUtMS4ydjguMkgyek0xMS41IDIuMkwyMiAuOHY5LjdIMTEuNXpNMiAxMS41aDguNXY4LjJMMiAxOC41ek0xMS41IDExLjVIMjJ2OS43bC0xMC41LTEuNHoiLz48L3N2Zz4%3D" alt="Download for Windows" height="34"></a>
@@ -53,8 +58,49 @@
   <a href="LICENSE"><img src="https://img.shields.io/github/license/Riskraptor/dannexdownloadmanager" alt="GPL-3.0 license"></a>
 </p>
 
-| 🚀 [Download](#download) | ⚡ [Why switch](#why-switch-from-idm) | 🖼️ [Screenshots](#screenshots) | ✨ [Getting started](docs/getting-started.md) | 📜 [Help and tutorials](docs/README.md) |
-| --- | --- | --- | --- | --- |
+| 🚀 [Download](#download) | ✨ [New in 2.1](#new-in-21) | ⚡ [Why switch](#why-switch-from-idm) | 🧰 [Everything it does](#everything-it-does) | 🖼️ [Screenshots](#screenshots) | 📜 [Help](docs/README.md) |
+| --- | --- | --- | --- | --- | --- |
+
+## New in 2.1
+
+The biggest release yet: DDM now plays what it downloads, finds faster sources on its own, and
+gets your other computers and your phone to help.
+
+<table>
+  <tr>
+    <td width="50%" valign="top">🎬 <b>Dannex Player</b><br>Watch a torrent while it downloads, or without keeping it at all (<b>Watch now</b>). Subtitles in your language, the next episode at once, every file where you left it.</td>
+    <td width="50%" valign="top">📚 <b>Library</b><br><b>Continue watching</b>, your series by season with the next episode ready, movies and music, with thumbnails. One click plays.</td>
+  </tr>
+  <tr>
+    <td valign="top">🚀 <b>Mirrors, all at once</b><br>DDM finds other servers with the same file, proves each one has exactly it, and downloads from all of them: up to <b>7× faster</b> from a slow server.</td>
+    <td valign="top">🏠 <b>LAN Boost</b><br>Your computers share their downloads at home-network speed: a file one already has reaches the other in seconds, checked piece by piece.</td>
+  </tr>
+  <tr>
+    <td valign="top">📺 <b>YouTube, instantly</b><br>The button before the video plays, every quality about a second after the click, whole playlists, and stereo sound instead of 5.1 at three times the size.</td>
+    <td valign="top">🔔 <b>Subscriptions</b><br>Channels, playlists and podcasts whose new episodes download by themselves, never twice.</td>
+  </tr>
+  <tr>
+    <td valign="top">📱 <b>Share from your phone</b><br><b>Share → Dannex</b> in any app sends the link home, and finished files go back to the phone.</td>
+    <td valign="top">🎵 <b>Convert and send</b><br>MP3, M4A, an MP4 for phones or a smaller video, then to OneDrive, Google Drive, Dropbox or iCloud Drive: by itself, per category.</td>
+  </tr>
+  <tr>
+    <td valign="top">📶 <b>Smart on any network</b><br>Waits on metered data, makes room for your calls and games, keeps to your data plan, and <b>Why is it slow?</b> names the cause with a one-click fix.</td>
+    <td valign="top">🛡️ <b>Safe by default</b><br>Every file marked with where it came from, its SHA-256 at hand, VirusTotal with your own key, and a warning before a program dressed as a document opens.</td>
+  </tr>
+  <tr>
+    <td valign="top">🔗 <b>Link grabber, rebuilt</b><br>One clean list, as in IDM: every file under its real name and size, split archives grouped, dead links and pages left out.</td>
+    <td valign="top">💬 <b>Find subtitles</b><br>In your language, synced to your exact file, loaded into the player at once.</td>
+  </tr>
+</table>
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/player.webp" alt="The Dannex Player playing Sintel, with its control bar and subtitle tracks"><br><sub><b>Dannex Player</b>: a torrent playing while it downloads, with nine subtitle languages.</sub></td>
+    <td width="50%"><img src="docs/images/link-grabber.webp" alt="The Link grabber: a page's links in one list with real names, sizes and a split archive grouped"><br><sub><b>Link grabber</b>: a page's files in one list, each under its real name and size.</sub></td>
+  </tr>
+</table>
+
+Every change, with the details: [CHANGELOG.md](CHANGELOG.md).
 
 ## Why switch from IDM?
 
@@ -78,6 +124,13 @@
 | Ads, nag screens, sign-up | **None** | Registration needed |
 | Open source | **Yes** (GPL) | No |
 <!-- compare:end -->
+
+| | Dannex Download Manager | IDM 6.42 |
+| --- | --- | --- |
+| Torrents and magnet links | **Yes**, with streaming | No |
+| A player: watch while it downloads | **Yes** (Dannex Player) | No |
+| Windows, Linux and macOS | **All three** | Windows only |
+| Languages | **86** | about 40 |
 
 Nothing new to learn: the toolbar, the categories, the list of downloads, the progress window and
 the browser button are where you expect them. Measured on the same computer, same files, both
@@ -228,6 +281,71 @@ right-to-left window.
 </p>
 <!-- languages:end -->
 
+## Everything it does
+
+### ⚡ Speed
+
+- **Every download in several parts at once**, re-balanced to the last byte; small files start at
+  full speed, and a connection that goes quiet is replaced within seconds.
+- **Other servers help:** mirrors found from the server's headers, Metalinks and the big mirror
+  networks, each proven to hold exactly the same file before it's used ([benchmark](docs/bench/multisource-2026-11-28.md)).
+- **LAN Boost:** your paired computers give each other what they already have, or are downloading,
+  at home-network speed ([how](docs/lan-boost.md)).
+- **Resumes that hold** after a crash, a restart, a sleeping computer or a dropped connection.
+
+### 🎬 Video, music and watching
+
+- **A Download video button** over videos on any page, YouTube included: every quality with its
+  size, the sound alone, MP3, playlists and subtitles.
+- **The Dannex Player** plays any download, and a torrent while it downloads; **Watch now** plays
+  without keeping the file. **Library** keeps your place in every film and series.
+- **Subscriptions** bring new episodes of channels, playlists and podcasts by themselves.
+- **Find subtitles** for any video, and **image galleries** with gallery-dl.
+
+### 🧲 Torrents
+
+- **Magnet links and .torrent files**, only the files you tick reaching the disk; a series picked by
+  season or episode in one click, samples and extras left out.
+- **Web seeds**, sequential order for playing, RSS feeds and sharing limits.
+
+### 🌐 Your browser, your phone, your home
+
+- **Catches downloads** from Firefox, Chrome, Edge, Brave, Opera, Vivaldi and Helium, and gives
+  them back to the browser when DDM isn't running.
+- **Link grabber** for a page's thousands of links, archives extracted when they're in.
+- **Your phone:** share links to DDM from any app, get files back, or control DDM remotely.
+- **On a server:** run DDM without a window on a NAS (Docker, Unraid) ([how](docs/server.md)).
+- **Debrid accounts** (Real-Debrid, AllDebrid, Premiumize, TorBox; experimental) for file-host links.
+
+### 🛡️ Safe and private
+
+- **Safe by default:** the Mark of the Web on every file, SHA-256, VirusTotal with your own key, and
+  a warning before a disguised program opens.
+- **Through your VPN only** if you want: every download held to one network adapter, with a kill
+  switch, an encrypted DNS, and each download's server country shown.
+- **No ads, no trial, no account.** Free and open source.
+
+### 🗓️ In control
+
+- **Queues and a scheduler** that can wake the computer, then shut it down when the work is done.
+- **Leave room for other apps**, speed limits, metered connections and **data plans** with cheap
+  hours and caps.
+- **Convert and send** finished files by themselves ([how](docs/convert-and-send.md)).
+- **From scripts and AI:** IDM's command-line switches, a command-line tool, a local API, and an MCP
+  server for Claude, Cursor or VS Code ([how](docs/command-line.md), [AI](docs/ai-assistants.md)).
+
+### 🎨 Made yours
+
+- **Day and dark mode, and themes:** Classic, Native, High contrast, Metro, Adwaita, Breeze, Luna,
+  Aero, Aqua and Emerald, or your own ([how](docs/themes.md)); everything larger, up to 200 %.
+- **86 languages**, right to left where they read that way, and a portable version for USB sticks.
+- **The keyboard and screen readers** (Narrator, NVDA) in every window ([the keys](docs/keyboard-shortcuts.md)).
+
+Step by step: [your first download](docs/guide-first-download.md) ·
+[catch every browser download](docs/guide-catch-browser-downloads.md) ·
+[download overnight](docs/guide-download-overnight.md) ·
+[download a video](docs/guide-video-from-page.md) · [all help pages](docs/README.md)
+
 ## Screenshots
 
 <table>
@@ -237,7 +355,7 @@ right-to-left window.
   </tr>
   <tr>
     <td width="50%"><img src="docs/images/progress.webp" alt="Progress window"><br><sub><b>Watch it fly</b>: every connection's share of the file, live speed and time left.</sub></td>
-    <td width="50%"><img src="docs/images/main-dark.webp" alt="Dark mode"><br><sub><b>Dark mode</b> that follows Windows.</sub></td>
+    <td width="50%"><img src="docs/images/main-dark.webp" alt="Dark mode"><br><sub><b>Dark mode</b> that follows your system.</sub></td>
   </tr>
   <tr>
     <td><img src="docs/images/add-url.webp" alt="Add URL"><br><sub><b>Add a download</b>: paste a link, or let DDM catch it from your browser.</sub></td>
@@ -245,7 +363,7 @@ right-to-left window.
   </tr>
   <tr>
     <td><img src="docs/images/progress-torrent.webp" alt="A torrent's progress window"><br><sub><b>A torrent's progress</b>: its files, peers, trackers and pieces, in tabs.</sub></td>
-    <td><img src="docs/images/progress-video.webp" alt="A video's progress window"><br><sub><b>A video's progress</b>: speed and time left while yt-dlp brings it in.</sub></td>
+    <td><img src="docs/images/progress-video.webp" alt="A video's progress window"><br><sub><b>A video's progress</b>: speed and time left while the streams come in.</sub></td>
   </tr>
   <tr>
     <td><img src="docs/images/language-picker.webp" alt="Language picker"><br><sub><b>86 languages</b>, chosen by flag on the first start.</sub></td>
@@ -256,45 +374,6 @@ right-to-left window.
     <td><img src="docs/images/options-connection.webp" alt="Options"><br><sub><b>Options</b> where you expect them, every control working.</sub></td>
   </tr>
 </table>
-
-## What it does
-
-- **Speeds up every download** by fetching parts of the file at the same time, and keeps
-  re-balancing until the last byte.
-- **Resumes** after a crash, a restart or a dropped connection, without starting over.
-- **Catches downloads from Firefox, Chrome, Edge, Brave, Opera, Vivaldi and Helium** (the
-  extension is in the Chrome Web Store, and comes with DDM for Firefox), and gives them back to
-  the browser when DDM isn't running.
-- **Downloads videos** from web pages (a button appears over the video; playlists, subtitles,
-  the sound alone), **image galleries** with gallery-dl, and **torrents and magnet links**
-  (sequential order, RSS feeds, sharing limits).
-- **Many links at once**: the Link grabber shows a page's links (thousands of them) with their
-  text, site, size and type, finds and ticks them by kind of file, groups the same file linked
-  twice, marks those you have already, sorts them into packages and extracts the archives
-  (zip, 7z, rar) when they're in. Debrid accounts (Real-Debrid, AllDebrid, Premiumize, TorBox; experimental) download
-  file-host links through your own account.
-- **Downloads overnight** with queues and a scheduler that can wake the computer, then shuts it
-  down if you like.
-- **Through your VPN only**, if you want: hold every download to one network adapter, with a kill
-  switch, and choose an encrypted DNS. Each download shows its server's country.
-- **From your phone, or on a server**: control DDM from a phone on your home network, or run it
-  without a window on a NAS (Docker, Unraid) ([how](docs/server.md)).
-- **Works from scripts too**: IDM's command-line switches, a command-line tool, and a local API for other programs ([how](docs/command-line.md)).
-- **Works with your AI assistant**: an MCP server lets Claude, Cursor or VS Code list, add, pause and remove your downloads ([set it up](docs/ai-assistants.md)).
-- **Leaves you some speed**: limit one download or all of them, only while you're at the computer.
-- **Day and dark mode, and themes**: Classic, Native, High contrast, Metro, Adwaita, Breeze,
-  Luna, Aero, Aqua and Emerald, each in the accent colour and with the toolbar icons you choose
-  for it, picked from live pictures; or your own in a text file, exported and shared
-  ([how](docs/themes.md)). Compact or comfortable rows, and everything larger, up to 200 %, with
-  **View → Interface size**. 86 languages, and a portable version for USB sticks.
-- **Works from the keyboard and with screen readers** (Narrator, NVDA): every window, dialog and
-  menu ([the keys](docs/keyboard-shortcuts.md)).
-- **No ads, no trial, no account**. Free and open source.
-
-Step by step: [your first download](docs/guide-first-download.md) ·
-[catch every browser download](docs/guide-catch-browser-downloads.md) ·
-[download overnight](docs/guide-download-overnight.md) ·
-[download a video](docs/guide-video-from-page.md) · [all help pages](docs/README.md)
 
 ---
 
@@ -384,7 +463,7 @@ pieces fit.
 
 | Crate | What it is |
 |---|---|
-| [`mdm-engine`](crates/engine) | The download engine: segmentation, connections, resume, limits |
+| [`mdm-engine`](crates/engine) | The download engine: segmentation, connections, resume, limits, other servers with the same file |
 | [`mdm-app`](crates/app) | The desktop app (egui), and `--headless` for servers |
 | [`mdm-cli`](crates/cli) | Headless downloads from the command line |
 | [`mdm-mcp`](crates/mcp) | The MCP server, for AI assistants |
@@ -395,8 +474,9 @@ pieces fit.
 | [`mdm-debrid`](crates/debrid) | Debrid accounts through the services' official APIs |
 | [`mdm-extract`](crates/extract) | Archive extraction (zip, tar, gz, xz; 7z and RAR through 7-Zip) |
 | [`mdm-geo`](crates/geo) | A server's country, from an IP table on this computer |
-| [`mdm-tools`](crates/tools) | yt-dlp and ffmpeg for video pages, gallery-dl for galleries |
-| [`mdm-torrent`](crates/torrent) | BitTorrent through librqbit |
+| [`mdm-tools`](crates/tools) | yt-dlp and ffmpeg for video pages, gallery-dl for galleries, mpv for the Dannex Player, subtitle services, conversions |
+| [`mdm-torrent`](crates/torrent) | BitTorrent through librqbit: web seeds, streaming, a torrent's series, episodes and subtitles |
+| [`mdm-lan`](crates/lan) | LAN Boost: pairing, discovery and file sharing between DDMs on a home network |
 | [`mdm-labserver`](crates/labserver) | An HTTP test server with fault injection, for tests and benchmarks |
 
 | Tool | What it does |
@@ -422,14 +502,15 @@ pieces fit.
 
 ## Status and helping out
 
-DDM is young: the engine, the main window and the browser integration are solid on Windows and
-Linux, and some corners are still "good enough for now".
+DDM is young and moving fast: the engine, the main window, the browser integration and the player
+are solid on Windows and Linux, and some corners are still "good enough for now".
 
 - **Translations are machine-made.** Rows marked `#, machine` in [`i18n/`](i18n) wait for a
   native speaker; fixing one is a one-line pull request ([how](docs/languages.md)). Malay's
   menus, toolbar and download-list columns have been reviewed by a native speaker.
 - Not yet: code signing. The macOS builds are untested; on Linux, screen readers (Orca) and
   Flatpak browsers aren't supported yet.
+- What's coming: [ROADMAP.md](ROADMAP.md).
 
 Bug reports and ideas are welcome in
 [Issues](https://github.com/Riskraptor/dannexdownloadmanager/issues/new/choose): **Help → Report a problem**
@@ -503,8 +584,12 @@ Made with [egui](https://github.com/emilk/egui) through
 [storytold/craft-libs](https://github.com/storytold/craft-libs) (MIT OR Apache-2.0),
 [librqbit](https://github.com/ikatson/rqbit) (Apache-2.0),
 [zip](https://github.com/zip-rs/zip2) (MIT), and [yt-dlp](https://github.com/yt-dlp/yt-dlp)
-(Unlicense, run as a separate program; as are 7-Zip for 7z and RAR archives). Flags from
+(Unlicense, run as a separate program; as are 7-Zip for 7z and RAR archives, and
+[mpv](https://mpv.io/) for the Dannex Player, GPL-2.0-or-later, fetched from its own releases). Flags from
 [flag-icons](https://github.com/lipis/flag-icons) (MIT); pictures drawn with
 [rough.js](https://roughjs.com/) (MIT) in [Patrick Hand](https://fonts.google.com/specimen/Patrick+Hand)
 (SIL OFL) and [Vega-Lite](https://vega.github.io/vega-lite/) (BSD-3). Bundled icons and artwork
 keep their own licences, listed in [ATTRIBUTION.md](ATTRIBUTION.md).
+
+The Dannex Player picture shows *Sintel* (c) copyright Blender Foundation |
+[durian.blender.org](https://durian.blender.org/) (CC BY 3.0).
