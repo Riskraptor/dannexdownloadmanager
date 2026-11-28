@@ -124,6 +124,7 @@ PLACES = {
     "model.rs": "the download list (sizes, speeds, status)",
     "notify.rs": "a notification by the tray icon when downloads complete",
     "options.rs": "the Options window",
+    "player.rs": "the Dannex Player (DDM's own video and sound player window, its messages over the picture)",
     "progress.rs": "a download's progress window",
     "properties.rs": "a download's Properties window",
     "queue.rs": "the queues",

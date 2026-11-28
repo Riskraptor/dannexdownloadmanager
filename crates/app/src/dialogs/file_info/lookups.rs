@@ -1,0 +1,248 @@
+//! The address looked up: probed again as it will be downloaded (through a debrid account, after
+//! an edit), a Metalink read and its choice applied.
+
+use super::*;
+
+impl FileInfo {
+    /// Look the address up again as it will now be downloaded: through the debrid account
+    /// or directly (#44), its name and size can differ.
+    pub(in crate::dialogs) fn look_again(&mut self, ctx: &egui::Context) {
+        self.request.opts.unlocker = self.route.unlocker(&self.url, self.direct);
+        self.through = self.route.through(&self.url);
+        self.probe = start_probe(&self.rt, ctx, &self.url, &self.request);
+        self.info = None;
+        // The old way's answer is closed.
+        self.kept = None;
+    }
+
+    /// Takes a completed Metalink read. One file: its first source is this dialog's address,
+    /// looked up as any address is, the others its mirrors, its hashes checked. Several: they
+    /// go to Add Metalink (`handoff`; the app closes this dialog and opens that window).
+    pub(in crate::dialogs) fn follow_metalink(&mut self, ctx: &egui::Context) {
+        let Some(look) = &self.metalink else { return };
+        let Some(result) = look.lock().unwrap().take() else {
+            return;
+        };
+        self.metalink = None;
+        match result {
+            Ok(manifest) if manifest.files.len() > 1 => {
+                self.handoff = Some(crate::metalinkdlg::Opened {
+                    manifest,
+                    origin: self.url.to_string(),
+                });
+            }
+            Ok(mut manifest) => {
+                let file = manifest.files.remove(0);
+                let pick =
+                    crate::metalinkdlg::Pick::of(&file, crate::regional::country().as_deref());
+                self.apply_metalink(pick, ctx);
+            }
+            Err(error) => {
+                self.metalink_error = Some(error.clone());
+                self.info = Some(Err(error));
+            }
+        }
+    }
+
+    /// The one file of a Metalink (`pick`, its sources in the order to use them) is what this
+    /// dialog downloads: from its first source, the others its mirrors, its hashes checked, and
+    /// looked up as any address is. Browser credentials deliberately do not cross from the
+    /// descriptor to a potentially unrelated mirror.
+    pub fn apply_metalink(&mut self, pick: crate::metalinkdlg::Pick, ctx: &egui::Context) {
+        let Some(primary) = pick.urls.first().cloned() else {
+            return;
+        };
+        self.mirrors = pick.urls[1..].to_vec();
+        self.checksum = pick.checksum;
+        self.pieces = pick.pieces;
+        self.url = primary.clone();
+        self.url_text = primary.to_string();
+        self.url_bad = false;
+        self.metalink_error = None;
+        self.kept = None;
+        self.info = None;
+        // A manifest's mirrors are independently chosen locations, not a redirect from the
+        // browser page that supplied the descriptor. Never leak its cookies, form body or HTTP
+        // authorization to them.
+        self.context.cookies = None;
+        self.context.referer = None;
+        self.context.name = None;
+        self.context.size = None;
+        self.context.mime = None;
+        self.context.final_url = None;
+        self.context.post = None;
+        self.context.post_type = None;
+        self.request.headers = Default::default();
+        self.request.opts.unlocker = None;
+        self.request.opts.browser_final = None;
+        self.request.opts.post = None;
+        self.request.opts.expected_type = None;
+        self.request.opts.mirrors = self.mirrors.clone();
+        self.request.opts.checksum = self.checksum.clone();
+        self.request.opts.pieces = self.pieces.clone().map(Arc::new);
+        // Metalink locations are direct file URLs; an account that happens to recognise the
+        // descriptor's host must not replace them with a different download.
+        self.direct = true;
+        self.through = None;
+        let name = pick
+            .path
+            .file_name()
+            .map(|n| mdm_engine::naming::sanitize(&n.to_string_lossy()))
+            .unwrap_or_default();
+        if !name.is_empty() && !self.edited {
+            self.category = Category::of(&name);
+            let folder = crate::model::category_folder(self.category, &self.downloads, &self.dirs);
+            self.save_as = self.place.name_in(&folder, &name);
+        }
+        self.probe = start_probe(&self.rt, ctx, &primary, &self.request);
+    }
+
+    /// The account that takes the address appeared or changed (the services' host lists are
+    /// read when DDM starts, and Options may change them while the dialog is open): looked up
+    /// again its way. A download the browser had started keeps the browser's answer, and goes
+    /// directly unless the line is ticked.
+    pub(in crate::dialogs) fn follow_route(&mut self, ctx: &egui::Context) {
+        let through = self.route.through(&self.url);
+        if through == self.through {
+            return;
+        }
+        if self.direct {
+            self.through = through;
+        } else {
+            self.look_again(ctx);
+        }
+    }
+
+    /// The URL box changed: a new address DDM downloads is the one to download (looked up
+    /// again; its file name too, unless Save As was edited); anything else holds Start and
+    /// Later back.
+    pub(in crate::dialogs) fn url_edited(&mut self, ctx: &egui::Context) {
+        // An explicit edit wins over a Metalink read still finishing in the background.
+        self.metalink = None;
+        self.metalink_error = None;
+        self.mirrors.clear();
+        self.checksum = None;
+        self.pieces = None;
+        self.request.opts.mirrors.clear();
+        self.request.opts.checksum = None;
+        self.request.opts.pieces = None;
+        match crate::model::parse_address(&self.url_text) {
+            Ok(url) if mdm_engine::supported(&url) => {
+                self.url_bad = false;
+                if url == self.url {
+                    return;
+                }
+                let from_browser = crate::debrid::browser_started(&self.context);
+                if !self.edited {
+                    let name = mdm_engine::naming::file_name(None, &url);
+                    self.category = Category::of(&name);
+                    let dir =
+                        crate::model::category_folder(self.category, &self.downloads, &self.dirs);
+                    self.save_as = self.place.name_in(&dir, &name);
+                }
+                // Another address: the browser's name, size and form are not its own, and on
+                // another site neither are its cookies and page (never sent there).
+                if url.origin() != self.url.origin() {
+                    self.context.cookies = None;
+                    self.context.referer = None;
+                    self.request.headers.remove(reqwest::header::COOKIE);
+                    self.request.headers.remove(reqwest::header::REFERER);
+                }
+                self.context.name = None;
+                self.context.size = None;
+                self.context.mime = None;
+                self.context.final_url = None;
+                self.context.post = None;
+                self.context.post_type = None;
+                self.request.opts.post = None;
+                self.request.opts.browser_final = None;
+                self.request.headers.remove(reqwest::header::CONTENT_TYPE);
+                // Another address isn't the download the browser had started: it goes through
+                // the debrid account that takes its host (#44), unless the user unticked it.
+                if from_browser {
+                    self.direct = false;
+                }
+                self.url = url;
+                self.look_again(ctx);
+            }
+            _ => self.url_bad = true,
+        }
+    }
+}
+
+/// Look `url` up in the background (name, size) as the download will ask it (`request`), the
+/// answer landing in the slot returned.
+/// A look's result: what it learned, and its open answer when the download can read it.
+pub(in crate::dialogs) type Probed = Result<(ProbeInfo, Option<mdm_engine::KeptAnswer>), String>;
+
+/// A finished descriptor read, held for the interface thread to apply.
+pub(in crate::dialogs) type MetalinkRead = Result<mdm_engine::metalink::Manifest, String>;
+
+/// Reads one remote Metalink before Download File Info goes on with its file (one), or hands
+/// its files to Add Metalink (several). Bounded before parsing (`MAX_MANIFEST`, also without a
+/// `Content-Length`), through the same TLS, DNS and proxy route as downloads, with the
+/// descriptor's own request (the browser's cookies); its errors in the interface language.
+pub(in crate::dialogs) fn start_metalink(
+    rt: &tokio::runtime::Handle,
+    ctx: &egui::Context,
+    url: &Url,
+    request: &crate::app::RequestParts,
+) -> Arc<Mutex<Option<MetalinkRead>>> {
+    use mdm_engine::metalink::{MAX_MANIFEST, MetalinkError};
+    let slot = Arc::new(Mutex::new(None));
+    let (slot_out, url, ctx) = (slot.clone(), url.clone(), ctx.clone());
+    let (headers, opts) = (request.headers.clone(), request.opts.clone());
+    rt.spawn(async move {
+        let result = async {
+            let net = |e: reqwest::Error| crate::errors::describe(&mdm_engine::Error::from(e));
+            let too_large = || crate::metalinkdlg::describe(&MetalinkError::TooLarge);
+            let client =
+                mdm_engine::http_client(&opts, &url).map_err(|e| crate::errors::describe(&e))?;
+            let mut response = client.get(url).headers(headers).send().await.map_err(net)?;
+            if !response.status().is_success() {
+                let status = mdm_engine::Error::Status(response.status());
+                return Err(crate::errors::describe(&status));
+            }
+            if response.content_length().is_some_and(|n| n > MAX_MANIFEST) {
+                return Err(too_large());
+            }
+            let source = response.url().clone();
+            let mut bytes = Vec::new();
+            while let Some(chunk) = response.chunk().await.map_err(net)? {
+                bytes.extend_from_slice(&chunk);
+                if bytes.len() as u64 > MAX_MANIFEST {
+                    return Err(too_large());
+                }
+            }
+            mdm_engine::metalink::parse_bytes(&bytes, &source)
+                .map_err(|e| crate::metalinkdlg::describe(&e))
+        }
+        .await;
+        *slot_out.lock().unwrap() = Some(result);
+        ctx.request_repaint();
+        crate::starttime::nudge();
+    });
+    slot
+}
+
+pub(in crate::dialogs) fn start_probe(
+    rt: &tokio::runtime::Handle,
+    ctx: &egui::Context,
+    url: &Url,
+    request: &crate::app::RequestParts,
+) -> Arc<Mutex<Option<Probed>>> {
+    let probe = Arc::new(Mutex::new(None));
+    let (slot, url, ctx) = (probe.clone(), url.clone(), ctx.clone());
+    let (headers, opts) = (request.headers.clone(), request.opts.clone());
+    rt.spawn(async move {
+        // In the interface language (the engine's own words are English).
+        let res = mdm_engine::probe_kept(url, headers, &opts)
+            .await
+            .map_err(|e| crate::errors::describe(&e));
+        *slot.lock().unwrap() = Some(res);
+        ctx.request_repaint();
+        // Its size in the window at once, the main window in the notification area too (#3).
+        crate::starttime::nudge();
+    });
+    probe
+}

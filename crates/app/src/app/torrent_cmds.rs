@@ -426,6 +426,16 @@ impl App {
             );
             return;
         }
+        self.add_torrent_here(add, preexisting);
+    }
+
+    /// [`Self::add_torrent_with`] in DDM's own torrent session (never through a debrid account:
+    /// Watch now streams it). Returns the new download's id.
+    pub(super) fn add_torrent_here(
+        &mut self,
+        add: crate::torrentdlg::TorrentAdd,
+        preexisting: Option<bool>,
+    ) -> Option<u64> {
         let meta = &add.meta;
         if let Err(e) = crate::torrents::save_torrent(&meta.info_hash, &meta.torrent) {
             self.notice = Some((
@@ -435,7 +445,7 @@ impl App {
                     &[("error", &e.to_string())],
                 ),
             ));
-            return;
+            return None;
         }
         // Its first start asks the peers its file list came from first.
         self.torrent_host.met_peers(&meta.info_hash, &meta.peers);
@@ -487,6 +497,7 @@ impl App {
             self.queue_later(vec![id], self.settings.queue_panel_later);
         }
         self.dirty = true;
+        Some(id)
     }
 
     /// Right-click → Torrent → Download in order (`in_order`), or its first and last pieces
@@ -556,7 +567,10 @@ impl App {
         else {
             return;
         };
-        if self.torrent_host.busy(&spec.hash) {
+        // The Files tab's choice goes through while a Recheck or Add trackers runs (the host
+        // merges it); another action waits for the one running.
+        if self.torrent_host.busy(&spec.hash) && !matches!(act, crate::torrents::Act::Choose { .. })
+        {
             return;
         }
         self.torrent_host.act(&self.rt, known, &spec, act);
@@ -789,46 +803,6 @@ impl App {
                     title,
                 } => self.rss_checked(*add, there, &rule, feed, &title),
             }
-        }
-    }
-
-    /// Play while downloading (the list's right-click menu, a torrent's progress window): its
-    /// first playable file in the browser's player, the torrent switched to its pieces in order,
-    /// each file's first and last first (what a player needs to start and to know the length).
-    pub(super) fn play_torrent(&mut self, id: u64) {
-        let Some((spec, name)) = self
-            .items
-            .iter()
-            .find(|i| i.id == id)
-            .and_then(|i| i.torrent.clone().map(|s| (s, i.file_name.clone())))
-        else {
-            return;
-        };
-        let Some(t) = self.torrent_host.get() else {
-            return;
-        };
-        let Some((file, file_name)) = player::playable_file(&t, &spec.hash) else {
-            return;
-        };
-        if let Err(e) = t.set_order(
-            &spec.hash,
-            mdm_torrent::PieceOrder::InOrder {
-                first_and_last_first: true,
-            },
-        ) {
-            tracing::warn!(torrent = %name, "could not prioritize playback pieces: {e}");
-        }
-        if let Err(e) = player::open(&self.rt, t, spec.hash.clone(), file, file_name) {
-            tracing::warn!(torrent = %name, "could not open torrent player: {e}");
-            self.notice = Some((
-                // i18n: title of the message when a torrent's player couldn't open (Right-click → Play while downloading)
-                crate::i18n::mark("Play while downloading"),
-                crate::i18n::fmt(
-                    // i18n: message when a torrent's player couldn't open, with why
-                    crate::i18n::t("The player couldn't open: {error}"),
-                    &[("error", &e)],
-                ),
-            ));
         }
     }
 }

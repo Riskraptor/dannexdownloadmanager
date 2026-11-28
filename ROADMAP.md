@@ -32,8 +32,10 @@ changes are in [CHANGELOG.md](CHANGELOG.md). Ideas and bug reports are welcome i
   from a slow server with mirrors
 - ✅ Metered connections wait, downloads leave room for calls and games, data plans with cheap
   hours and caps, and **Why is it slow?** with a one-click fix
-- 🔄 Dannex Player: watch while downloading, or without saving, with subtitles and the next
-  episode
+- ✅ Dannex Player, DDM's own player window: watch a torrent while it downloads, or without saving
+  it (Watch now), subtitles in your language first, the next episode at once, where you left off
+- 🔄 Library: Continue watching, series by season, movies and music
+- 🔄 Find subtitles for any video, synced to the file when the service knows it
 - 🔄 LAN Boost: your computers share their downloads at local-network speed
 
 ## Dannex 2.0.1

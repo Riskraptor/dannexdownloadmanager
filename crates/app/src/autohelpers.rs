@@ -14,6 +14,14 @@
 //!   video asked for meanwhile waits and starts by itself once yt-dlp is there (app.rs
 //!   `start_video`, [`video_waits`]).
 //!
+//! - **The Dannex Player** (`mdm_tools::mpv`, the app's `player`) is got the same way while it is
+//!   wanted: by default (2.0's users who update get it too). The setup records its "Install Dannex
+//!   Player" choice (`--install-helpers --player` ticked, [`PLAYER`]; `--install-helpers` alone
+//!   not), and gets it after the video helpers when ticked; Options → Archives changes it later.
+//!   Whatever was missing at the setup (offline, or a silent install that skips the step), DDM
+//!   gets by itself in the background once online, as it does the helpers. Not wanted, it is
+//!   installed in one click when something first plays (the player's own window).
+//!
 //! What a person sees of it is generic (the owner's wish, 2026-11-27: a modern app neither names
 //! nor explains its parts): "Getting ready..." in the status strip while one downloads
 //! ([`note`]), nothing once it has come; the helpers' names only in Helpers..., opened on purpose,
@@ -35,15 +43,68 @@ const WAIT_AT_MOST: Duration = Duration::from_secs(10 * 60);
 /// How often the background looks at the network while it waits.
 const LOOK_EVERY: Duration = Duration::from_secs(1);
 
+/// What DDM gets by itself: a video helper, or the Dannex Player (`mdm_tools::mpv`) when the
+/// person chose it in the setup (`--install-helpers --player`) and it is still missing.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Part {
+    Helper(Helper),
+    Player,
+}
+
+impl Part {
+    /// Its name in the log and in the setup's lines (never shown: the setup's line is generic).
+    fn name(self) -> &'static str {
+        match self {
+            Part::Helper(h) => h.name(),
+            Part::Player => "mpv",
+        }
+    }
+}
+
+/// The parts missing from `dir`, in the order they are got: the video helpers first (what a
+/// video needs), then the player when it is wanted and DDM installs it here. Reads the disk.
+fn missing_parts(dir: &Path) -> Vec<Part> {
+    let mut list: Vec<Part> = mdm_tools::needed::missing(dir)
+        .into_iter()
+        .map(Part::Helper)
+        .collect();
+    if player_missing(dir) {
+        list.push(Part::Player);
+    }
+    list
+}
+
+/// Whether the Dannex Player was chosen (the setup's choice, or installed once) and isn't there,
+/// where DDM installs it (Windows, macOS). Reads the disk.
+fn player_missing(dir: &Path) -> bool {
+    mdm_tools::mpv::installs()
+        && mdm_tools::mpv::wanted(dir)
+        && mdm_tools::mpv::installed(dir).is_none()
+}
+
+/// Install `part` into `dir`, counted into `progress`.
+async fn install_part(
+    part: Part,
+    dir: &Path,
+    net: &mdm_engine::Options,
+    progress: Option<&Progress>,
+) -> Result<mdm_tools::Installed, mdm_tools::Error> {
+    match part {
+        Part::Helper(h) => mdm_tools::needed::install(h, dir, net, progress).await,
+        // One install of the player at a time (the play window's may be under way).
+        Part::Player => crate::app::player::install_player(dir, net, progress).await,
+    }
+}
+
 /// The background's state, for the windows that show it.
 #[derive(Default)]
 struct Shared {
     /// The background task is running (something was missing when it started).
     running: bool,
-    /// The helper downloading now, and how far it is.
-    current: Option<(Helper, Arc<Progress>)>,
-    /// The last failure (none since a helper came): which helper, and why, in words.
-    failed: Option<(Helper, String)>,
+    /// The part downloading now, and how far it is.
+    current: Option<(Part, Arc<Progress>)>,
+    /// The last failure (none since a part came): which part, and why, in words.
+    failed: Option<(Part, String)>,
     /// The main window, repainted when this changes.
     ctx: Option<egui::Context>,
 }
@@ -77,7 +138,9 @@ pub fn tick(ctx: &egui::Context, rt: &tokio::runtime::Handle) {
     let Some((Some(dir), ytdlp, ffmpeg)) = crate::videodlg::found_tools(None) else {
         return;
     };
-    let missing = ytdlp.is_none() || (mdm_tools::needed::installs_ffmpeg() && ffmpeg.is_none());
+    let missing = ytdlp.is_none()
+        || (mdm_tools::needed::installs_ffmpeg() && ffmpeg.is_none())
+        || crate::app::player::wanted_but_missing();
     if !missing {
         return;
     }
@@ -97,7 +160,7 @@ async fn run(dir: PathBuf) {
     let mut failures = 0u32;
     loop {
         let look = dir.clone();
-        let missing = tokio::task::spawn_blocking(move || mdm_tools::needed::missing(&look))
+        let missing = tokio::task::spawn_blocking(move || missing_parts(&look))
             .await
             .unwrap_or_default();
         if missing.is_empty() {
@@ -114,9 +177,7 @@ async fn run(dir: PathBuf) {
             let progress = Arc::new(Progress::default());
             set(|s| s.current = Some((h, progress.clone())));
             tracing::info!("video helpers: getting {}", h.name());
-            let res =
-                mdm_tools::needed::install(h, &dir, &crate::settings::own_net(), Some(&progress))
-                    .await;
+            let res = install_part(h, &dir, &crate::settings::own_net(), Some(&progress)).await;
             match res {
                 Ok(got) => {
                     tracing::info!(
@@ -129,8 +190,10 @@ async fn run(dir: PathBuf) {
                         s.current = None;
                         s.failed = None;
                     });
-                    // The quality menu, the video window and a waiting video see it.
+                    // The quality menu, the video window and a waiting video see it; the
+                    // player's look too.
                     crate::videodlg::tools_changed(None);
+                    crate::app::player::tools_changed();
                 }
                 Err(e) => {
                     tracing::warn!("video helpers: {} could not be downloaded: {e}", h.name());
@@ -211,10 +274,20 @@ pub fn nudge() {
 
 /// The helper downloading now, and how far it is (None while unknown).
 pub fn downloading() -> Option<(Helper, Option<f32>)> {
+    shared().current.as_ref().and_then(|(part, p)| match part {
+        Part::Helper(h) => Some((*h, p.fraction().map(|f| f.min(1.0)))),
+        Part::Player => None,
+    })
+}
+
+/// Whether the background is getting the Dannex Player now, and how far it is (None while
+/// unknown): the play window shows it rather than starting a download of its own.
+pub fn player_downloading() -> Option<Option<f32>> {
     shared()
         .current
         .as_ref()
-        .map(|(h, p)| (*h, p.fraction().map(|f| f.min(1.0))))
+        .filter(|(part, _)| *part == Part::Player)
+        .map(|(_, p)| p.fraction().map(|f| f.min(1.0)))
 }
 
 /// Why `h` couldn't be downloaded last time, while the background waits to try again.
@@ -222,7 +295,7 @@ pub fn failed(h: Helper) -> Option<String> {
     let s = shared();
     s.failed
         .as_ref()
-        .filter(|(f, _)| *f == h && s.current.is_none())
+        .filter(|(f, _)| *f == Part::Helper(h) && s.current.is_none())
         .map(|(_, why)| why.clone())
 }
 
@@ -255,6 +328,9 @@ pub fn video_waits() -> String {
 
 /// The command line switch the setup runs the installed program with.
 pub const SWITCH: &str = "--install-helpers";
+/// With [`SWITCH`]: the setup's "Dannex Player" choice is ticked. The player is got too (after
+/// the video helpers), and remembered as wanted: offline, DDM gets it by itself once online.
+pub const PLAYER: &str = "--player";
 
 /// Given up when no byte comes for this long (the setup leaves the rest to DDM, which resumes).
 const STALL: Duration = Duration::from_secs(90);
@@ -298,18 +374,20 @@ fn say(line: Line<'_>) {
     let _ = out.flush();
 }
 
-/// About how big each helper's download is, so the bar moves evenly over both (MB).
-fn weight(h: Helper) -> f64 {
-    match h {
-        Helper::YtDlp => 24.0,
-        Helper::Ffmpeg => 80.0,
-        Helper::GalleryDl => 12.0,
+/// About how big each part's download is, so the bar moves evenly over all of them (MB).
+fn weight(part: Part) -> f64 {
+    match part {
+        Part::Helper(Helper::YtDlp) => 24.0,
+        Part::Helper(Helper::Ffmpeg) => 80.0,
+        Part::Helper(Helper::GalleryDl) => 12.0,
+        // Windows' build is about 29 MB, macOS's about 50.
+        Part::Player => 35.0,
     }
 }
 
-/// How far the whole step is, in thousandths: the helpers before `at` done, `at` itself
+/// How far the whole step is, in thousandths: the parts before `at` done, `at` itself
 /// `fraction` of the way.
-fn overall(list: &[Helper], at: usize, fraction: f64) -> u32 {
+fn overall(list: &[Part], at: usize, fraction: f64) -> u32 {
     let total: f64 = list.iter().map(|h| weight(*h)).sum();
     if total <= 0.0 {
         return 1000;
@@ -324,11 +402,13 @@ fn overall(list: &[Helper], at: usize, fraction: f64) -> u32 {
     ((done / total) * 1000.0).round().min(1000.0) as u32
 }
 
-/// `dannexdownloadmanager --install-helpers`: the setup's step (tools/installer/mdm.iss). Gets
-/// the helpers missing from the data folder's tools folder, as DDM would, through the proxy,
-/// DNS and network adapter its settings name (an update keeps them), and says how far it is
-/// ([`Line`]). Exit code 0 once nothing is missing, 1 when something still is (offline, a
-/// failure, too slow): DDM gets it itself when it runs. Nothing else of the app runs.
+/// `dannexdownloadmanager --install-helpers [--player]`: the setup's step
+/// (tools/installer/mdm.iss). Gets the helpers missing from the data folder's tools folder, as
+/// DDM would, through the proxy, DNS and network adapter its settings name (an update keeps
+/// them), and says how far it is ([`Line`]); with `--player` (the setup's "Dannex Player"
+/// choice), the player too, after them ("get mpv 3 3"...), remembered as wanted first. Exit code
+/// 0 once nothing is missing, 1 when something still is (offline, a failure, too slow): DDM gets
+/// it itself when it runs. Nothing else of the app runs.
 pub fn setup_main() -> std::process::ExitCode {
     let Some(data) = mdm_ipc::data_dir() else {
         say(Line::Failed("all", "no data folder"));
@@ -350,8 +430,14 @@ pub fn setup_main() -> std::process::ExitCode {
         },
         ..mdm_tools::net(settings.proxy())
     };
+    let tools = data.join("tools");
+    // The setup's "Install Dannex Player": kept (Options changes it later). Wanted, what isn't
+    // got now DDM gets by itself once online (`tick`).
+    if let Err(e) = mdm_tools::mpv::set_wanted(&tools, player_asked(std::env::args())) {
+        tracing::warn!("setup: the player's choice couldn't be kept: {e}");
+    }
     let all_there = match tokio::runtime::Runtime::new() {
-        Ok(rt) => rt.block_on(get_for_setup(&data.join("tools"), &net)),
+        Ok(rt) => rt.block_on(get_for_setup(&tools, &net)),
         Err(e) => {
             say(Line::Failed("all", &e.to_string()));
             false
@@ -365,10 +451,16 @@ pub fn setup_main() -> std::process::ExitCode {
     }
 }
 
-/// [`setup_main`]'s work: true when nothing is missing at the end.
+/// Whether the setup's command line asks for the player ([`PLAYER`] after [`SWITCH`]).
+fn player_asked(args: impl IntoIterator<Item = String>) -> bool {
+    args.into_iter().skip(1).any(|a| a == PLAYER)
+}
+
+/// [`setup_main`]'s work: true when nothing is missing at the end. The player is among the parts
+/// once it is wanted ([`missing_parts`]).
 async fn get_for_setup(dir: &Path, net: &mdm_engine::Options) -> bool {
     let look = dir.to_owned();
-    let list = tokio::task::spawn_blocking(move || mdm_tools::needed::missing(&look))
+    let list = tokio::task::spawn_blocking(move || missing_parts(&look))
         .await
         .unwrap_or_default();
     say(Line::Helpers(list.len()));
@@ -377,7 +469,7 @@ async fn get_for_setup(dir: &Path, net: &mdm_engine::Options) -> bool {
         say(Line::Get(h.name(), k + 1, list.len()));
         say(Line::Progress(overall(&list, k, 0.0)));
         let progress = Progress::default();
-        let install = mdm_tools::needed::install(*h, dir, net, Some(&progress));
+        let install = install_part(*h, dir, net, Some(&progress));
         tokio::pin!(install);
         let (mut last, mut moved) = (0u64, Instant::now());
         let mut every = tokio::time::interval(Duration::from_millis(250));
@@ -448,15 +540,54 @@ mod tests {
     /// The bar moves by each helper's size: yt-dlp is the smaller part, ffmpeg the larger.
     #[test]
     fn the_bar_moves_by_size() {
-        let both = [Helper::YtDlp, Helper::Ffmpeg];
+        let both = [Part::Helper(Helper::YtDlp), Part::Helper(Helper::Ffmpeg)];
         assert_eq!(overall(&both, 0, 0.0), 0);
         assert_eq!(overall(&both, 0, 1.0), 231);
         assert_eq!(overall(&both, 1, 0.0), 231);
         assert_eq!(overall(&both, 1, 0.5), 615);
         assert_eq!(overall(&both, 1, 1.0), 1000);
         assert_eq!(overall(&both, 2, 0.0), 1000);
-        assert_eq!(overall(&[Helper::Ffmpeg], 0, 0.25), 250);
+        assert_eq!(overall(&[Part::Helper(Helper::Ffmpeg)], 0, 0.25), 250);
         assert_eq!(overall(&[], 0, 0.0), 1000);
+        // With the player: the helpers' share shrinks, the player comes last.
+        let all = [
+            Part::Helper(Helper::YtDlp),
+            Part::Helper(Helper::Ffmpeg),
+            Part::Player,
+        ];
+        assert_eq!(overall(&all, 2, 0.0), 748);
+        assert_eq!(overall(&all, 2, 1.0), 1000);
+    }
+
+    /// `--install-helpers --player`: the setup's choice; the player's line names it as the log
+    /// does (the setup shows only its generic line).
+    #[test]
+    fn the_setup_asks_for_the_player_with_its_switch() {
+        let args = |a: &[&str]| a.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+        assert!(player_asked(args(&["ddm.exe", SWITCH, PLAYER])));
+        assert!(!player_asked(args(&["ddm.exe", SWITCH])));
+        assert!(!player_asked(args(&["--player"])), "the program's own name");
+        assert_eq!(
+            Line::Get(Part::Player.name(), 3, 3).to_string(),
+            "get mpv 3 3"
+        );
+        assert_eq!(
+            Line::Ready(Part::Player.name(), "0.42.0").to_string(),
+            "ready mpv 0.42.0"
+        );
+    }
+
+    /// The player is missing where DDM installs it while it is wanted (by default); not once the
+    /// setup or Options said no.
+    #[test]
+    fn the_player_is_got_while_wanted() {
+        let dir = tempfile::tempdir().unwrap();
+        assert_eq!(
+            missing_parts(dir.path()).contains(&Part::Player),
+            mdm_tools::mpv::installs()
+        );
+        mdm_tools::mpv::set_wanted(dir.path(), false).unwrap();
+        assert!(!missing_parts(dir.path()).contains(&Part::Player));
     }
 
     /// Off-line (the adapter watch's `Down`), the background doesn't try; any other route is a
