@@ -5,7 +5,7 @@
 #   DannexDownloadManager-<version>-linux-x86_64.tar.gz          the plain programs
 #   DannexDownloadManager-<version>-linux-x86_64.deb             Debian, Ubuntu, Mint
 #   DannexDownloadManager-<version>-linux-x86_64.rpm             Fedora, RHEL, openSUSE
-# Update now (crates/tools/src/update.rs), the website (tools/website/build.py) and the docs
+# Update now (crates/tools/src/update/mod.rs), the website (tools/website/build.py) and the docs
 # look for these names, and still for the "-experimental" ones of older releases.
 # Needs: cargo, pwsh (the extension), python3 with Pillow (the icon), dpkg-deb, rpmbuild, network access (appimagetool is fetched),
 # and zsyncmake if the appimagetool fetched doesn't write the .zsync itself.

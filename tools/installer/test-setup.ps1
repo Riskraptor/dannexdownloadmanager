@@ -653,7 +653,7 @@ $scenarios["relaunch"] = {
   $code = Invoke-Silent $NewSetup "torrents,player" "relaunch-install.log"
   $p = Start-TestDDM
   $url = Add-TestDownload "before-update.zip"
-  # Update now: DDM starts the setup, then quits (update.rs Install::Installer).
+  # Update now: DDM starts the setup, then quits (update/apply Install::Installer).
   $a = @("/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/relaunch=1", "/LOG=`"$(Join-Path $Logs 'relaunch.log')`"")
   $setup = Start-Process $NewSetup -ArgumentList $a -PassThru
   Start-Process $Exe -ArgumentList "/exit" | Out-Null
