@@ -1,0 +1,68 @@
+# LAN Boost
+
+When one of your computers has a file, or is downloading it, DDM on another computer at home gets
+it from that computer at the speed of your local network, often ten to a hundred times faster than
+the internet, and checks it piece by piece. Two computers downloading the same file fetch it from
+the internet only once between them, and give each other their parts.
+
+LAN Boost is **off until you turn it on**, it works **only between DDMs you paired**, and it stays
+on your local network.
+
+## Turn it on
+
+On each computer:
+
+1. **Options → Remote**.
+2. Tick **LAN Boost: share downloads with your other DDMs**.
+3. Click **OK**.
+
+LAN Boost uses the remote control's address and port (**Listen on**, **Port**), its connection and
+its certificate. The first time, Windows may ask whether to let DDM communicate on networks: allow
+it on private networks.
+
+## Pair two computers
+
+1. On both computers: **Options → Remote → Pair with DDM...**
+2. Each window lists the other computer by its name. Click it on either one.
+3. Both windows show the same six-digit code. Check that they match, and click **Pair** on both.
+
+The two DDMs are paired for good; **Remove** in the Paired devices list unpairs one at once.
+
+## What happens then
+
+There is nothing to do: a download of a file that a paired DDM has, or is downloading, takes it
+from that computer as well as from the internet. In the progress window, its connections say
+**From LIVING-ROOM-PC** (the other computer's name).
+
+- **A finished file** comes whole from the other computer, as fast as the network allows.
+- **A file the other computer is still downloading**: what it already has comes over the network
+  at once, and its new parts as they arrive; meanwhile this computer's own connections fetch the
+  parts the other one isn't fetching, and give them back. A computer that goes away midway is left
+  out, and the rest comes from the internet.
+- **Torrents** find each other on the home network too (BitTorrent's local peer discovery is on
+  while LAN Boost is).
+
+## Checked piece by piece
+
+Another computer's bytes are trusted no more than another server's (see
+[Connections and speed](connections-and-speed.md)): before it is used, its copy is compared with
+the file's own server at random places; when the file's hash or a Metalink's piece hashes are
+known, every byte is checked against them; otherwise the finished file is compared with its server
+again at random places, and with the other computer's own SHA-256 of its copy. A computer that
+sends wrong bytes is left out and its parts come again from the internet.
+
+## Privacy and security
+
+- **Paired DDMs only.** An unpaired device gets nothing, not even the list of your files. A paired
+  one can get only files that are in your download list, matched by their address and size (or
+  their SHA-256), never another file on your computer.
+- **Pairing is approved on both computers.** The code covers the two computers' keys and
+  certificates: a device that tried to sit between them would show a different code.
+- **Encrypted and signed.** Every request goes over HTTPS with the other DDM's own certificate,
+  the only one trusted for it, and carries a key only your two DDMs know; none is in an address
+  or a log.
+- **Quiet.** Nothing is sent before you turn LAN Boost on. Then DDM says "is anyone of mine
+  there?" on the local network now and then, in a form only your paired DDMs can read; and while a
+  **Pair with DDM** window is open, it says its computer's name.
+- **Local only.** DDM listens on your local network's addresses only (or on this computer alone,
+  if **Listen on** says so; then no other computer finds it).

@@ -8628,3 +8628,75 @@ unit	{n} MB	{n} MB
 #. {n} = a number (keep the braces as they are)
 #, machine
 unit	{n} MB/sec	{n} MB/s
+#. text in the Options window
+#. Options → Remote → Pair with DDM: connecting to the computer picked; {device} = its name
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Connecting to {device}...	Verbinde mit {device}...
+#. text in a download's progress window
+#. a connection's state when it receives from another computer's DDM on the home network (LAN Boost): {device} = that computer's name
+#, machine
+	From {device}	Von {device}
+#. text in the Options window
+#. Options → Remote → Status: only LAN Boost is on (not the remote control); keep "LAN Boost" and DDM as they are
+#, machine
+	LAN Boost is on: only your paired DDMs can reach DDM.	LAN Boost ist an: Nur Ihre gekoppelten DDMs erreichen DDM.
+#. text in the Options window
+#. Options → Remote check box (off by default): LAN Boost, other computers' DDMs on the home network give this one the files they have or are downloading, and the other way; keep "LAN Boost" and DDM as they are
+#, machine
+	LAN Boost: share downloads with your other DDMs	LAN Boost: Downloads mit Ihren anderen DDMs teilen
+#. text in the Options window
+#. Options → Remote → Pair with DDM: no other DDM found yet
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Looking for DDMs on this network...	Suche nach DDMs in diesem Netzwerk...
+#. text in the Options window
+#. Options → Remote → Pair with DDM: what to do on the other computer; "Pair with DDM" is this window's own title there
+#, machine
+	Open Pair with DDM on the other computer too.	Öffnen Sie „Mit DDM koppeln“ auch auf dem anderen Computer.
+#. window title in the Options window
+#. window title: Options → Remote → Pair with DDM... (LAN Boost: pairs this DDM with another computer's DDM on the home network; keep DDM as it is)
+#, machine
+	Pair with DDM	Mit DDM koppeln
+#. button in the Options window
+#. Options → Remote button: pairs this DDM with another computer's DDM on the home network (LAN Boost); keep DDM as it is
+#. the trailing ... means it opens a window: keep it
+#, machine
+	Pair with DDM...	Mit DDM koppeln...
+#. text in the Options window
+#. Options → Remote → Pair with DDM: Pair wasn't clicked on both computers in time
+#, machine
+	The code ran out.	Der Code ist abgelaufen.
+#. text in the Options window
+#. Options → Remote → Pair with DDM: the other computer couldn't be reached
+#, machine
+	The other computer can't be reached.	Der andere Computer ist nicht erreichbar.
+#. text in the Options window
+#. Options → Remote → Pair with DDM: the other computer cancelled, or closed its window
+#, machine
+	The other computer cancelled.	Der andere Computer hat abgebrochen.
+#. tooltip (why a control is greyed) in the Options window
+#. why Options → Remote → Pair with DDM... is greyed; keep "LAN Boost" as it is
+#, machine
+	Turn on LAN Boost first.	Schalten Sie zuerst LAN Boost ein.
+#. text in the Options window
+#. Options → Remote → Pair with DDM: Pair was clicked here; waiting for the other computer's click; {device} = its name
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Waiting for {device}...	Warte auf {device}...
+#. text in the Options window
+#. Options → Remote → Paired devices: a computer's DDM paired for LAN Boost; {device} = its computer's name; keep "LAN Boost" as it is
+#, machine
+	{device} (LAN Boost)	{device} (LAN Boost)
+#. text in the Options window
+#. Options → Remote → Pair with DDM: done; {device} = the other computer's name
+#, machine
+	{device} is paired.	{device} ist gekoppelt.
+#. text in the Options window
+#. Options → Remote → Pair with DDM: the other computer clicked Pair already; {device} = its name
+#, machine
+	{device} is ready.	{device} ist bereit.
+#. text in the Options window
+#. Options → Remote → Pair with DDM: compare the code shown with the other computer's; {device} = its name
+#, machine
+	{device} shows this code too:	{device} zeigt diesen Code ebenfalls:

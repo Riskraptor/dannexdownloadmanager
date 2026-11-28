@@ -208,6 +208,10 @@ pub struct App {
     pub(super) torrent_host: crate::torrents::Host,
     /// The remote control (#141): paired phones and computers on the local network.
     pub remote: Option<mdm_remote::Remote>,
+    /// LAN Boost: the paired DDMs on the home network, on the remote control's listener; and
+    /// when the download list was last handed to it (`lan_catalog`).
+    pub lan: Option<mdm_lan::Lan>,
+    pub(super) lan_handed: Instant,
     /// Torrents a paired device sent, their files being looked up (`remote::poll_torrents`).
     pub remote_torrents: Vec<crate::remote::Lookup>,
     /// Free space where downloads go, and when it was last looked up (`free_space`).
@@ -648,6 +652,8 @@ impl App {
         let show_categories = settings.show_categories;
         // The remote control (#141): off unless Options → Remote turned it on.
         let remote = crate::remote::start(&rt, sink, &settings);
+        // LAN Boost: off unless Options → Remote turned it on.
+        let lan = crate::lan::start(&rt, remote.as_ref(), &settings);
         // Started with the session where a window can't be hidden (Wayland, #226): minimized.
         if start == crate::Start::Minimized {
             tracing::info!("started hidden: minimized (a window can't be hidden here)");
@@ -764,6 +770,8 @@ impl App {
             torrents_started: false,
             torrent_host: crate::torrents::Host::new(),
             remote,
+            lan,
+            lan_handed: Instant::now(),
             remote_torrents: Vec::new(),
             free_space: Default::default(),
             netwatch: Default::default(),

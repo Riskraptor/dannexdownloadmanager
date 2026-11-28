@@ -429,6 +429,13 @@ impl App {
             // Other servers with the same file (Options → Connection), the user's country's
             // first.
             multi_source: self.settings.multi_source,
+            // LAN Boost: the paired DDMs on the home network that have the file (crates/lan).
+            finders: self
+                .lan
+                .as_ref()
+                .and_then(|l| l.finder())
+                .into_iter()
+                .collect(),
             country: crate::regional::country(),
             user_agent: given.map_or_else(mdm_engine::agent::automatic, str::to_owned),
             automatic_agent: given.is_none(),

@@ -37,6 +37,7 @@ mod help;
 mod helpers;
 mod i18n;
 mod icons;
+mod lan;
 mod langpick;
 mod launch;
 mod leftovers;

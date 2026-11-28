@@ -10,7 +10,8 @@ How Dannex Download Manager's pieces fit together.
 | `crates/app` | `mdm-app` | The desktop app (`dannexdownloadmanager.exe`, egui): list, categories, queues, scheduler, dialogs, tray, settings |
 | `crates/cli` | `mdm-cli` | Headless downloads with progress (`get`, `resume`), videos, torrents and the automation API's commands: a library the app's program runs (`dannexdownloadmanager --cli …`), and `dannexdownloadmanager-cli`, a small launcher that starts it with the same arguments, terminal and exit code |
 | `crates/mcp` | `mdm-mcp` | The MCP server (`dannexdownloadmanager-mcp`): AI assistants list, add and control the running app's downloads through the automation API |
-| `crates/remote` | `mdm-remote` | The remote control (#141): the HTTPS server a paired phone or computer on the local network uses (its page, pairing codes, device tokens, the self-signed certificate); every request becomes an automation API command the app answers |
+| `crates/remote` | `mdm-remote` | The remote control (#141): the HTTPS server a paired phone or computer on the local network uses (its page, pairing codes, device tokens, the self-signed certificate); every request becomes an automation API command the app answers. Another service's routes ride on its listener (`Remote::set_guest`: LAN Boost's) |
+| `crates/lan` | `mdm-lan` | LAN Boost: paired DDMs on the home network give each other the files in their lists, finished or still downloading, through the engine's multi-source downloads (`finder`: a `sources::Finder`); pairing approved on both (`pair`: an X25519 exchange with a commitment and a six-digit code), discovery that only paired DDMs can read (`discovery`), the `/lan/` routes on the remote control's listener (`serve`) |
 | `crates/nmhost` | `mdm-nmhost` | The browser's native messaging host: takes captured downloads from the extension and hands them to the app |
 | `crates/ipc` | `mdm-ipc` | The single-instance channel (a token-protected local socket), the data folder, and the capture rules shared by the app and the host |
 | `crates/debrid` | `mdm-debrid` | Debrid accounts (#44): the services' official APIs (Real-Debrid, AllDebrid, Premiumize, TorBox) turn a file host's link into a direct one the engine downloads |
@@ -109,6 +110,18 @@ main server's own bytes at random windows of what each server sent (one that dif
 and its parts come again). The progress window shows the servers (`sources::live::of`, by the
 download's file).
 
+A candidate may hold only parts of the file (another DDM still downloading it, `sources::Have`):
+it is probed at places inside them, its connections take work only there
+(`Planner::assign_within`), and the other servers' connections leave it what it has and fetches,
+taking the far half of what is left (`Planner::assign_avoiding`), so that two computers on one
+file share the internet's work; one that stops answering is left out. A finder may name candidates
+later (`Finder::later`). Each running download offers its own file the same way
+(`crate::sharing`: the parts its main server sent, never another server's unchecked bytes). Its
+bytes are checked as any other server's, and against the SHA-256 a peer says its finished copy has
+(`Candidate::vouched`). LAN Boost is such a finder ([lan-boost.md](lan-boost.md), `crates/lan`):
+paired DDMs found by announcements only they can read, asked over the remote control's listener
+with a token of their pair's, their certificate authority the only one trusted.
+
 ## App
 
 One egui window painted to fixed pixel coordinates, plus one immediate viewport per dialog.
@@ -151,7 +164,8 @@ text's note says where it shows wherever its code sits.
 | `crates/app/src/dialogs.rs` (the small dialogs) | `viewport` (each dialog's window), `add_url`, `file_info`, `complete`, `speed`, `turn_off`, `confirm`, `files`, `folders`, `tests` |
 | `crates/app/src/win32.rs` (Windows' calls) | `own_windows`, `frame`, `caption`, `tray`, `icons`, `popup`, `drag_out`, `system`, `taskbar`, `registry`, `shell`, `startup`, `process`, `keychain`, `power`, `text`, `ole`, `netcost` (the connection's cost, the gateways and DNS servers) |
 | `crates/engine/src/download.rs` (one download) | the API: `options`, `error`, `events`, `handle`, `probing`; how it runs: `clients`, `connections`, `first` (the first request), `plan` (a fresh download to the planner), `mirrors` (its sources), `multi` (other servers: the search, moves, the end's checks), `resume`, `repair` (verification and repair), `transfer` (one connection's work), `pages`; `tests` |
-| `crates/engine/src/sources.rs` (other servers with the same file) | `links` (headers), `networks` (mirror networks' lists, hash files), `known` (this DDM's other downloads), `fetch` (redirects walked again, small texts), `probe`, `proof`, `schedule`, `discover` (one download's search), `live` (for the progress window) |
+| `crates/engine/src/sources.rs` (other servers with the same file) | `links` (headers), `networks` (mirror networks' lists, hash files), `known` (this DDM's other downloads), `fetch` (redirects walked again, small texts), `probe`, `proof`, `schedule`, `discover` (one download's search, and the candidates named later), `live` (for the progress window); `crates/engine/src/sharing.rs` (a running download's file as another DDM reads it), `planner/within.rs` (work inside what a server holds, and around it) |
+| `crates/lan/src/lib.rs` (LAN Boost) | `pair` (`protocol`, `answer`: the responder, `start`: the initiator), `discovery` (`packet`, `socket`), `serve` (`find`, `have`, `file`), `finder` (and `Watch`: a peer's parts), `catalog` (what is offered, matching), `peers`, `keys`, `ranges` |
 | `crates/app/src/subscriptions.rs` (Tasks → Subscriptions…) | `source` (what an address follows), `model` (options, entries, problems), `store` (`subscriptions.json`, the archive, what a check's answer takes), `check` (one check: `fetch` by HTTP with ETag and Last-Modified, `feed` for RSS, Atom and iTunes tags, `listing` for the video tools' flat lists), `schedule` (when, backoff, at most six at once and two per site), `naming`, `window`, `edit`, `sample`, `tests`; the app's side is `app/subs.rs` (checks, notifications, the windows' asks) and `app/subs/items.rs` (items into the list and the main queue, followed to their end, "keep the last N") |
 | `crates/tools/src/video.rs` (yt-dlp) | `subtitles`, `lookup`, `files`, `supervise`, `meter`, `by_engine`, `tests` |
 | `crates/app/src/videodlg.rs` (Download video) | `state` (opening it, the video and its choices, what it adds), `body` (the page's form), `single` (the browser's one choice, subtitles), `lookup` (yt-dlp's look-up, keeping yt-dlp current), `words` (failures in plain words, labels), `tests` |

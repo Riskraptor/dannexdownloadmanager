@@ -190,12 +190,17 @@ pub(super) fn connections(ui: &mut Ui, p: &egui::Painter, o: Pos2, snap: Option<
             after_title,
         );
     }
+    // Each connection's server, and whether it is another computer's DDM (LAN Boost: named by
+    // its computer).
     let server_of = |id: u32| {
         live.as_ref().and_then(|l| {
-            l.connections
-                .iter()
-                .find(|(c, _)| *c == id)
-                .map(|(_, s)| crate::i18n::ltr(s))
+            l.connections.iter().find(|(c, _)| *c == id).map(|(_, s)| {
+                if l.peers.contains(s) {
+                    (crate::i18n::isolate(s), true)
+                } else {
+                    (crate::i18n::ltr(s), false)
+                }
+            })
         })
     };
     // Listed by connection number, like IDM (the engine reports them in arrival order).
@@ -224,12 +229,17 @@ pub(super) fn connections(ui: &mut Ui, p: &egui::Painter, o: Pos2, snap: Option<
             winui::TEXT(),
         );
         let info = match (&c.status, server_of(c.id)) {
-            (ConnStatus::Connecting, Some(server)) => crate::i18n::fmt(
+            (ConnStatus::Connecting, Some((server, _))) => crate::i18n::fmt(
                 // i18n: a connection's state when the download comes from several servers: {server} = the server it connects to (a host name)
                 crate::i18n::t("Connecting to {server}..."),
                 &[("server", &server)],
             ),
-            (ConnStatus::Receiving, Some(server)) => crate::i18n::fmt(
+            (ConnStatus::Receiving, Some((device, true))) => crate::i18n::fmt(
+                // i18n: a connection's state when it receives from another computer's DDM on the home network (LAN Boost): {device} = that computer's name
+                crate::i18n::t("From {device}"),
+                &[("device", &device)],
+            ),
+            (ConnStatus::Receiving, Some((server, false))) => crate::i18n::fmt(
                 // i18n: a connection's state when the download comes from several servers: {server} = the server it receives from (a host name)
                 crate::i18n::t("Receiving from {server}"),
                 &[("server", &server)],

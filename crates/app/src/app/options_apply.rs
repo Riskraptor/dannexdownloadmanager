@@ -32,6 +32,10 @@ impl App {
         if let Some(r) = &self.remote {
             r.apply(crate::remote::config(&self.settings));
         }
+        // LAN Boost: on, off, or found another way (the listener moved).
+        if let Some(l) = &self.lan {
+            l.apply(crate::lan::config(&self.settings));
+        }
         if self.settings.proxy_mode == 2 {
             crate::pacfetch::refresh(&self.settings.proxy_script, &self.rt);
         }

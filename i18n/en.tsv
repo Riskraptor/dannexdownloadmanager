@@ -1215,6 +1215,10 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Congo	Congo
+#. text in the Options window
+#. Options → Remote → Pair with DDM: connecting to the computer picked; {device} = its name
+#. the trailing ... means it is still going on: keep it
+	Connecting to {device}...	Connecting to {device}...
 #. text in a download's progress window
 #. a connection's state when the download comes from several servers: {server} = the server it connects to (a host name)
 #. the trailing ... means it is still going on: keep it
@@ -2206,6 +2210,9 @@
 #. message or event log entry in the main window
 	from the command line	from the command line
 #. text in a download's progress window
+#. a connection's state when it receives from another computer's DDM on the home network (LAN Boost): {device} = that computer's name
+	From {device}	From {device}
+#. text in a download's progress window
 #. progress window, connections table header: the download comes from this many servers at once ({n}: 2 or more)
 #. {n} = a number (keep the braces as they are)
 	From {n} server	From {n} server
@@ -2692,6 +2699,12 @@
 #. View → Toolbar: the buttons' icons as thin coloured lines, the default (a style's name)
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 	L&ine style	L&ine style
+#. text in the Options window
+#. Options → Remote → Status: only LAN Boost is on (not the remote control); keep "LAN Boost" and DDM as they are
+	LAN Boost is on: only your paired DDMs can reach DDM.	LAN Boost is on: only your paired DDMs can reach DDM.
+#. text in the Options window
+#. Options → Remote check box (off by default): LAN Boost, other computers' DDMs on the home network give this one the files they have or are downloading, and the other way; keep "LAN Boost" and DDM as they are
+	LAN Boost: share downloads with your other DDMs	LAN Boost: share downloads with your other DDMs
 #. text in langpick.rs
 #. window title (the interface language)
 	Language	Language
@@ -2884,6 +2897,10 @@
 #. tooltip (why a control is greyed) in the Download video window
 #. why Download Now is greyed: the page address was changed after the look-up
 	Look up the new address first	Look up the new address first
+#. text in the Options window
+#. Options → Remote → Pair with DDM: no other DDM found yet
+#. the trailing ... means it is still going on: keep it
+	Looking for DDMs on this network...	Looking for DDMs on this network...
 #. text in the Add torrent window
 #. while a magnet link's file list is fetched, before any peer is found
 #. the trailing ... means it is still going on: keep it
@@ -3543,6 +3560,9 @@
 #. text in after.rs
 #. Send to: the OneDrive of a company or school (Microsoft's name for it); keep "OneDrive"
 	OneDrive for work or school	OneDrive for work or school
+#. text in the Options window
+#. Options → Remote → Paired devices, Last seen column: a paired DDM is on the network now
+	Online	Online
 #. text in a download's Properties window
 #. tooltip of the greyed Move button in File Properties
 	Only a finished download, or one not started yet, can be moved	Only a finished download, or one not started yet, can be moved
@@ -3601,6 +3621,9 @@
 #. message or event log entry in the main window
 #. title of the file dialog of Tasks → Open Metalink file
 	Open Metalink file	Open Metalink file
+#. text in the Options window
+#. Options → Remote → Pair with DDM: what to do on the other computer; "Pair with DDM" is this window's own title there
+	Open Pair with DDM on the other computer too.	Open Pair with DDM on the other computer too.
 #. text in extension.rs
 #. step 2 of turning on the Safari extension; Cmd is the Command key
 	Open Safari's settings (Cmd+,).	Open Safari's settings (Cmd+,).
@@ -3693,7 +3716,8 @@
 #. Site grabber: how many pages are still to be read; {n} is a number
 #. {n} = a number (keep the braces as they are)
 	Pages waiting: {n}	Pages waiting: {n}
-#. text in remote.rs
+#. text in the Options window; text in remote.rs
+#. Options → Remote → Pair with DDM: button: the codes match, pair the two computers
 #. remote control page (on a phone): button: pair this phone with DDM
 	Pair	Pair
 #. window title in the Options window
@@ -3709,6 +3733,13 @@
 #. text in remote.rs
 #. remote control page (on a phone): title of the pairing screen
 	Pair with Dannex Download Manager	Pair with Dannex Download Manager
+#. window title in the Options window
+#. window title: Options → Remote → Pair with DDM... (LAN Boost: pairs this DDM with another computer's DDM on the home network; keep DDM as it is)
+	Pair with DDM	Pair with DDM
+#. button in the Options window
+#. Options → Remote button: pairs this DDM with another computer's DDM on the home network (LAN Boost); keep DDM as it is
+#. the trailing ... means it opens a window: keep it
+	Pair with DDM...	Pair with DDM...
 #. text in the Options window
 #. column title: when the device was paired
 	Paired	Paired
@@ -4870,6 +4901,9 @@
 #. text in debrid.rs
 #. Options → Accounts: the sign-in code ran out before it was used
 	the code expired: sign in again	the code expired: sign in again
+#. text in the Options window
+#. Options → Remote → Pair with DDM: Pair wasn't clicked on both computers in time
+	The code ran out.	The code ran out.
 #. message or event log entry in the main window
 #. in the empty download list, under its title
 	The column filters hide every download in this view.	The column filters hide every download in this view.
@@ -5021,6 +5055,12 @@
 #. message or event log entry in the main window
 #. a download's log: after its conversion, the original file went to the Recycle Bin (the Trash) and the download is the new file
 	The original went to the Recycle Bin; the download is the new file	The original went to the Recycle Bin; the download is the new file
+#. text in the Options window
+#. Options → Remote → Pair with DDM: the other computer couldn't be reached
+	The other computer can't be reached.	The other computer can't be reached.
+#. text in the Options window
+#. Options → Remote → Pair with DDM: the other computer cancelled, or closed its window
+	The other computer cancelled.	The other computer cancelled.
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: what the Whole site template collects
 	The pages, three links deep, with their pictures, styles, scripts and media, saved in the site's folders with their links changed to open the saved copies: the site reads offline.	The pages, three links deep, with their pictures, styles, scripts and media, saved in the site's folders with their links changed to open the saved copies: the site reads offline.
@@ -5491,7 +5531,8 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Trinidad and Tobago	Trinidad and Tobago
-#. button in the Download video window; text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
+#. button in the Options window; button in the Download video window; text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
+#. Options → Remote → Pair with DDM: button: start pairing again
 #. button in Download video: try at once to get what it needs for videos (it was offline)
 #. button: try the update again after it failed
 	Try again	Try again
@@ -5547,6 +5588,9 @@
 #. text in extension.rs
 #. step 4 of turning on the Safari extension; the quoted switch name is what Safari's settings show in this language: use Apple's own words for it, or keep the English name when unsure
 	Turn on "Show features for web developers".	Turn on "Show features for web developers".
+#. tooltip (why a control is greyed) in the Options window
+#. why Options → Remote → Pair with DDM... is greyed; keep "LAN Boost" as it is
+	Turn on LAN Boost first.	Turn on LAN Boost first.
 #. text in extension.rs
 #. the headline of the window that shows how to turn on the Safari extension
 	Turn on the extension in Safari	Turn on the extension in Safari
@@ -5859,6 +5903,10 @@
 #. Check for updates: the system's password prompt is open for the update
 #. the trailing ... means it is still going on: keep it
 	Waiting for your password...	Waiting for your password...
+#. text in the Options window
+#. Options → Remote → Pair with DDM: Pair was clicked here; waiting for the other computer's click; {device} = its name
+#. the trailing ... means it is still going on: keep it
+	Waiting for {device}...	Waiting for {device}...
 #. text in after.rs
 #. a download's status in the list: its conversion waits for the one before it
 	Waiting to convert	Waiting to convert
@@ -6123,8 +6171,20 @@
 #. {count} = a number (keep the braces as they are)
 	{count}, {speed}	{count}, {speed}
 #. text in the Options window
+#. Options → Remote → Paired devices: a computer's DDM paired for LAN Boost; {device} = its computer's name; keep "LAN Boost" as it is
+	{device} (LAN Boost)	{device} (LAN Boost)
+#. text in the Options window
+#. Options → Remote → Pair with DDM: done; {device} = the other computer's name
+	{device} is paired.	{device} is paired.
+#. text in the Options window
 #. Options → Remote → Pair a device: done; {device} = the name it was given
 	{device} is paired. It can control DDM now.	{device} is paired. It can control DDM now.
+#. text in the Options window
+#. Options → Remote → Pair with DDM: the other computer clicked Pair already; {device} = its name
+	{device} is ready.	{device} is ready.
+#. text in the Options window
+#. Options → Remote → Pair with DDM: compare the code shown with the other computer's; {device} = its name
+	{device} shows this code too:	{device} shows this code too:
 #. text in remote.rs
 #. remote control page (on a phone): progress; {done} and {size} are sizes ("1.2 MB of 7.5 MB")
 #. {size} = a file size such as "4.2 MB" (keep the braces as they are)

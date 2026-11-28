@@ -28,6 +28,7 @@ These pages explain each part of the program. The tutorials walk through the thi
 ## Speed and connections
 
 - **[Connections and speed](connections-and-speed.md)** — the progress window, how DDM splits a file over several connections, resuming, and the Speed Limiter.
+- **[LAN Boost](lan-boost.md)** — your computers at home give each other the files they have or are downloading, at the local network's speed.
 
 ## Video and torrents
 

@@ -417,6 +417,7 @@ impl App {
                     "sounds" => 8,
                     "regional" => 9,
                     "remote" | "pair" => 11,
+                    t if t.starts_with("lanpair") => 11,
                     _ => 0,
                 };
                 self.run(Cmd::Options, None, ctx);
@@ -431,6 +432,12 @@ impl App {
                 // Remote → Pair a device... (the docs' screenshots, #141).
                 if tab == "pair" {
                     self.options = self.options.take().map(|o| o.with_pairing());
+                }
+                // Remote → Pair with DDM... (LAN Boost's screenshots).
+                // "lanpair:NAME": the DDM of that name picked once listed.
+                if let Some(rest) = tab.strip_prefix("lanpair") {
+                    let to = rest.strip_prefix(':').map(str::to_owned);
+                    self.options = self.options.take().map(|o| o.with_lan_pairing(to));
                 }
             }
             // The network's windows (app/why_slow.rs): why-slow, cap-ask, wait-ask, cap-notice.
