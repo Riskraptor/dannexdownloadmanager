@@ -41,6 +41,10 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 
 ### Speed
 
+- **LAN Boost:** your computers running DDM share their downloads at home-network speed, checked
+  piece by piece. A file one already has comes to the other in seconds, and two downloading the
+  same file fetch it from the internet about once. Off until you pair them in **Options → Remote**
+  (a six-digit code you compare on both screens).
 - **Other servers with the same file help:** DDM finds mirrors of a download (from the server's
   headers, Metalinks and the big mirror networks), proves each has exactly the same file, and
   fetches parts from them too; your cookies and sign-ins never go to them. Up to 7× faster from a

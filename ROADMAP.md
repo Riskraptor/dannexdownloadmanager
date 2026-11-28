@@ -38,7 +38,8 @@ changes are in [CHANGELOG.md](CHANGELOG.md). Ideas and bug reports are welcome i
   played where it was left
 - ✅ Find subtitles for any video, synced to the file when the service knows it: series with
   nothing to set up, films with your own free OpenSubtitles key
-- 🔄 LAN Boost: your computers share their downloads at local-network speed
+- ✅ LAN Boost: your computers share their downloads at local-network speed, paired by a code
+  you compare on both screens
 
 ## Dannex 2.0.1
 
