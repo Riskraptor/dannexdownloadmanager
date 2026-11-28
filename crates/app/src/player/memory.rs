@@ -153,7 +153,7 @@ MBTN_LEFT_DBL cycle fullscreen
 ESC set fullscreen no
 ";
 
-/// The player's right-click menu (mpv 0.40 and later read `menu.conf`; an older one goes on
+/// The player's right-click menu (mpv 0.42 reads `menu.conf`, as DDM installs it; an older one goes on
 /// without): the few commands people look for, in the interface's language, Find subtitles
 /// among them. Fields are separated by tabs; `&` marks a letter key, so a label's own is doubled.
 fn menu_conf() -> String {
