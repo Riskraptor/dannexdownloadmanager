@@ -38,6 +38,8 @@ sha1.workspace = true
 crc32fast.workspace = true
 base64.workspace = true
 hex.workspace = true
+# Where samples of another server's copy are taken (src/sources/proof.rs): places it can't guess.
+rand.workspace = true
 # Proxy auto-config scripts (src/pac.rs): QuickJS, built from C (no bindgen: its bindings come
 # with it). Only the language: no module loader, no file or OS access.
 rquickjs = { version = "0.14.0", default-features = false, features = ["std"] }

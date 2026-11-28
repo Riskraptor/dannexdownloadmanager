@@ -16,6 +16,7 @@ pub mod pac;
 pub mod planner;
 pub mod server;
 pub mod sites;
+pub mod sources;
 mod sparse;
 pub mod state;
 pub mod tls;

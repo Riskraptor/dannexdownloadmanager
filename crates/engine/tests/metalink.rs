@@ -137,9 +137,12 @@ async fn failing_mirrors_are_left_out() {
     let m = manifest(
         &s,
         "/metalink/one.meta4?files=6M/big.bin&seed=21&sources=3\
-         &fault2=refuse%3D404&fault3=latency_ms%3D1",
+         &fault1=rate%3D256K&fault2=refuse%3D404&fault3=latency_ms%3D1%26rate%3D256K",
     )
     .await;
+    // The working sources slowed down: the download lasts longer than a connection to a
+    // closed port takes to fail (about 2 s on Windows); sooner, it would finish without
+    // having heard from it.
     let mut file = m.files[0].clone();
     // A mirror nobody answers at: a loopback port just released.
     let dead = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();

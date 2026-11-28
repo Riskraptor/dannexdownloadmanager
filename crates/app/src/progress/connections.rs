@@ -166,7 +166,38 @@ pub(super) fn connections(ui: &mut Ui, p: &egui::Painter, o: Pos2, snap: Option<
     // i18n: column title: bytes this connection received
     head(55.0, 146.0, crate::i18n::t("Downloaded"));
     // i18n: column title: what the connection is doing
-    head(155.0, 496.0, crate::i18n::t("Info"));
+    let info_title = crate::i18n::t("Info");
+    head(155.0, 496.0, info_title);
+    // Several servers (`mdm_engine::sources`): how many, at the header's end, and each
+    // connection's server in its row.
+    let live = snap
+        .and_then(|s| s.file.as_deref())
+        .and_then(mdm_engine::sources::live::of);
+    if let Some(live) = &live {
+        let servers = crate::i18n::tn(
+            live.servers.len() as u64,
+            // i18n: progress window, connections table header: the download comes from this many servers at once ({n}: 2 or more)
+            "From {n} server",
+            "From {n} servers",
+        );
+        let after_title = o.x + 155.0 + winui::text_width(p, info_title) + 12.0;
+        winui::text_right_within(
+            p,
+            o.x + 494.0,
+            o.y + 290.0,
+            &servers,
+            winui::TEXT(),
+            after_title,
+        );
+    }
+    let server_of = |id: u32| {
+        live.as_ref().and_then(|l| {
+            l.connections
+                .iter()
+                .find(|(c, _)| *c == id)
+                .map(|(_, s)| crate::i18n::ltr(s))
+        })
+    };
     // Listed by connection number, like IDM (the engine reports them in arrival order).
     let mut conns: Vec<_> = snap
         .map(|s| s.connections.iter().collect())
@@ -192,28 +223,18 @@ pub(super) fn connections(ui: &mut Ui, p: &egui::Painter, o: Pos2, snap: Option<
             &size3(c.downloaded),
             winui::TEXT(),
         );
-        let info = match &c.status {
-            ConnStatus::Connecting => crate::i18n::t("Connecting...").to_owned(),
-            ConnStatus::Receiving => crate::i18n::t("Receiving data...").to_owned(),
-            ConnStatus::Retrying(e) => crate::i18n::fmt(
-                // i18n: a connection's state: it failed and tries again, with the reason
-                crate::i18n::t("Retrying: {error}"),
-                &[("error", &crate::errors::describe(e))],
+        let info = match (&c.status, server_of(c.id)) {
+            (ConnStatus::Connecting, Some(server)) => crate::i18n::fmt(
+                // i18n: a connection's state when the download comes from several servers: {server} = the server it connects to (a host name)
+                crate::i18n::t("Connecting to {server}..."),
+                &[("server", &server)],
             ),
-            ConnStatus::Finished => String::new(),
-            ConnStatus::Failed(e) => crate::i18n::fmt(
-                crate::i18n::t("Error: {error}"),
-                &[("error", &crate::errors::describe(e))],
+            (ConnStatus::Receiving, Some(server)) => crate::i18n::fmt(
+                // i18n: a connection's state when the download comes from several servers: {server} = the server it receives from (a host name)
+                crate::i18n::t("Receiving from {server}"),
+                &[("server", &server)],
             ),
-            ConnStatus::Retired { host, cap } => crate::i18n::fmt(
-                // i18n: a connection closed because the server allows only that many
-                &crate::i18n::tn(
-                    u64::from(*cap),
-                    "{host} allows {n} connection",
-                    "{host} allows {n} connections",
-                ),
-                &[("host", &crate::i18n::ltr(host))],
-            ),
+            (status, _) => status_info(status),
         };
         // The Info column ends at the scrollbar.
         let (rect, cut) = winui::text_fit(
@@ -236,4 +257,31 @@ pub(super) fn connections(ui: &mut Ui, p: &egui::Painter, o: Pos2, snap: Option<
         conns.len(),
         visible,
     );
+}
+
+/// What a connection is doing, in its row's Info column.
+fn status_info(status: &ConnStatus) -> String {
+    match status {
+        ConnStatus::Connecting => crate::i18n::t("Connecting...").to_owned(),
+        ConnStatus::Receiving => crate::i18n::t("Receiving data...").to_owned(),
+        ConnStatus::Retrying(e) => crate::i18n::fmt(
+            // i18n: a connection's state: it failed and tries again, with the reason
+            crate::i18n::t("Retrying: {error}"),
+            &[("error", &crate::errors::describe(e))],
+        ),
+        ConnStatus::Finished => String::new(),
+        ConnStatus::Failed(e) => crate::i18n::fmt(
+            crate::i18n::t("Error: {error}"),
+            &[("error", &crate::errors::describe(e))],
+        ),
+        ConnStatus::Retired { host, cap } => crate::i18n::fmt(
+            // i18n: a connection closed because the server allows only that many
+            &crate::i18n::tn(
+                u64::from(*cap),
+                "{host} allows {n} connection",
+                "{host} allows {n} connections",
+            ),
+            &[("host", &crate::i18n::ltr(host))],
+        ),
+    }
 }

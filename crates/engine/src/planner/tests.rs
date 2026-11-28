@@ -315,11 +315,127 @@ fn empty_file_is_complete() {
     assert_eq!(p.assign(0, None), None);
 }
 
+// ---- paced splits (several servers) ----------------------------------------------------------
+
+fn pace(speed: u64, setup_ms: u64) -> Option<Pace> {
+    Some(Pace {
+        speed,
+        setup: std::time::Duration::from_millis(setup_ms),
+    })
+}
+
+#[test]
+fn a_fast_connection_takes_what_it_brings_while_the_slow_one_brings_the_rest() {
+    let mut p = Planner::new(100 * MB, 16 * 1024);
+    p.assign(0, None);
+    p.set_speed(0, MB); // the main server: 1 MB/s
+    // A mirror at 9 MB/s, its answers 0 ms away: it takes 9/10 of what is left.
+    let a = p.assign_paced(1, None, pace(9 * MB, 0)).unwrap();
+    let taken = a.to - a.from;
+    assert!(
+        (taken as f64 / (100 * MB) as f64 - 0.9).abs() < 0.001,
+        "{taken}"
+    );
+    check_invariants(&p);
+}
+
+#[test]
+fn a_paced_split_takes_from_the_segment_that_would_finish_last() {
+    let mut p = Planner::new(100 * MB, 16 * 1024);
+    p.assign(0, None);
+    p.assign(1, None); // halves: 0..50 and 50..100 MB
+    p.set_speed(0, 10 * MB); // 5 s left
+    p.set_speed(1, MB); // 50 s left: the bottleneck
+    let a = p.assign_paced(2, None, pace(MB, 0)).unwrap();
+    assert!(a.from > 50 * MB, "from the slow one's segment: {a:?}");
+    assert_eq!(a.to, 100 * MB);
+}
+
+#[test]
+fn no_paced_split_when_the_holder_finishes_before_a_new_request_answers() {
+    let mut p = Planner::new(MB, 1024);
+    p.assign(0, None);
+    p.set_speed(0, 4 * MB); // brings the whole MiB in 250 ms
+    assert_eq!(p.assign_paced(1, None, pace(100 * MB, 300)), None);
+    // A quicker answer makes it worth it.
+    assert!(p.assign_paced(1, None, pace(100 * MB, 50)).is_some());
+    check_invariants(&p);
+}
+
+#[test]
+fn an_unmeasured_holder_counts_as_fast_as_the_newcomer() {
+    let mut p = Planner::new(64 * MB, 4096);
+    p.assign(0, None);
+    let a = p.assign_paced(1, None, pace(2 * MB, 0)).unwrap();
+    assert_eq!(a.from, 32 * MB, "an even split, aligned");
+}
+
+/// Time-stepped simulation: workers with fixed speeds fetch a file; paced splits finish no
+/// later than halving (and far sooner when one server is much slower), every byte once.
+fn simulate(speeds: &[u64], size: u64, paced: bool) -> f64 {
+    let mut p = Planner::new(size, 16 * 1024);
+    let mut pos: Vec<Option<u64>> = vec![None; speeds.len()];
+    let mut after: Vec<Option<u64>> = vec![None; speeds.len()];
+    let mut written = 0u64;
+    let dt = 0.01;
+    let mut t = 0.0;
+    while !p.is_complete() && t < 10_000.0 {
+        for (w, &speed) in speeds.iter().enumerate() {
+            let w32 = w as u32;
+            if pos[w].is_none() {
+                let a = if paced {
+                    p.assign_paced(w32, after[w].take(), pace(speed, 50))
+                } else {
+                    p.assign(w32, after[w].take())
+                };
+                pos[w] = a.map(|a| a.from);
+            }
+            let Some(at) = pos[w] else { continue };
+            let want = ((speed as f64) * dt) as u64;
+            match p.claim(w32, at, want.max(1)) {
+                Claim::Granted(n) => {
+                    written += n;
+                    pos[w] = Some(at + n);
+                    if let Some(end) = p.commit(w32, at + n) {
+                        after[w] = Some(end);
+                        pos[w] = None;
+                    }
+                }
+                Claim::Lost => pos[w] = None,
+            }
+        }
+        t += dt;
+    }
+    assert!(p.is_complete());
+    assert_eq!(written, size, "every byte once");
+    t
+}
+
+#[test]
+fn paced_splits_finish_sooner_across_unequal_servers() {
+    // The main server's 2 connections at 0.5 MB/s, a mirror's 4 at 5 MB/s.
+    let speeds = [MB / 2, MB / 2, 5 * MB, 5 * MB, 5 * MB, 5 * MB];
+    let halves = simulate(&speeds, 64 * MB, false);
+    let paced = simulate(&speeds, 64 * MB, true);
+    assert!(paced <= halves * 1.01, "paced {paced} s, halves {halves} s");
+    // The ideal: 64 MB at 21 MB/s.
+    let ideal = 64.0 / 21.0;
+    assert!(paced < ideal * 1.25, "paced {paced} s, ideal {ideal} s");
+    // Equal servers: no worse than halving.
+    let equal = [2 * MB; 8];
+    let h = simulate(&equal, 32 * MB, false);
+    let q = simulate(&equal, 32 * MB, true);
+    assert!(q <= h * 1.05, "paced {q} s, halves {h} s");
+}
+
 // ---- randomized simulation -------------------------------------------------------------------
 
 #[derive(Clone, Debug)]
 enum Op {
     Assign(u32),
+    /// A paced assignment (`assign_paced`): speed, setup ms.
+    Paced(u32, u64, u64),
+    Speed(u32, u64),
     Claim(u32, u64),
     Commit(u32),
     Release(u32),
@@ -328,6 +444,8 @@ enum Op {
 fn op() -> impl Strategy<Value = Op> {
     prop_oneof![
         (0..8u32).prop_map(Op::Assign),
+        (0..8u32, 1..100_000u64, 0..500u64).prop_map(|(w, v, t)| Op::Paced(w, v, t)),
+        (0..8u32, 0..100_000u64).prop_map(|(w, v)| Op::Speed(w, v)),
         (0..8u32, 1..5000u64).prop_map(|(w, n)| Op::Claim(w, n)),
         (0..8u32).prop_map(Op::Commit),
         (0..8u32).prop_map(Op::Release),
@@ -373,6 +491,15 @@ impl World {
                 let after = self.w[w as usize].after.take();
                 self.w[w as usize].pos = self.p.assign(w, after).map(|a| a.from);
             }
+            Op::Paced(w, speed, setup) => {
+                self.commit(w);
+                let after = self.w[w as usize].after.take();
+                self.w[w as usize].pos = self
+                    .p
+                    .assign_paced(w, after, pace(speed, setup))
+                    .map(|a| a.from);
+            }
+            Op::Speed(w, speed) => self.p.set_speed(w, speed),
             Op::Claim(w, n) => {
                 let s = self.w[w as usize].clone();
                 if let (Some(pos), None) = (s.pos, s.pending) {

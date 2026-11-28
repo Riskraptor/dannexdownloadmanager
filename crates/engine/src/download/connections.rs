@@ -9,19 +9,10 @@ pub(super) struct Ctx {
     pub(super) validators: Mutex<Validators>,
     /// Where ranges come from now (after redirects); switched when it expires.
     pub(super) target: Mutex<Target>,
-    /// Independently configured clients for verified Metalink mirrors.  A client is tied to its
-    /// mirror's DNS, proxy and selected network adapter, rather than accidentally inheriting
-    /// the primary's resolver port or connection pool.
-    pub(super) mirrors: Vec<Target>,
-    pub(super) mirror_cursor: AtomicUsize,
-    /// The mirrors left out (`drop_mirror`, `blame`), one flag each.
-    pub(super) mirror_out: Vec<AtomicBool>,
-    /// The main address left out while a mirror is in: it sent pieces that failed their check
-    /// (`blame`).
-    pub(super) primary_out: AtomicBool,
-    /// Which source each range was asked of (`[from, to)`, 0 the main address, `i + 1` mirror
-    /// `i`), while piece hashes can tell a bad one (`blame`).
-    pub(super) served: Mutex<Vec<(u64, u64, usize)>>,
+    /// The servers ranges come from: the main address (`target`), a verified Metalink's
+    /// mirrors, other servers proven to have the same file (`crate::sources`). Shared by the
+    /// rounds of a repair (`again`).
+    pub(super) sources: Arc<Sources>,
     /// The address the user gave and its headers, when it redirected: asked again when the
     /// target expires.
     pub(super) origin: Option<(Url, HeaderMap)>,
@@ -141,103 +132,14 @@ impl Ctx {
             .unwrap_or(&self.shared.own_limits)
     }
 
-    /// The next safe source for a ranged request, and which mirror it is (None: the main
-    /// address). Mirrors are there only when the download has a whole-file checksum or piece
-    /// hashes (`mirror_targets`); otherwise the primary remains the sole authority. The sources
-    /// take turns; one left out (`mirror_out`, `primary_out`) is skipped.
-    pub(super) fn source(&self, primary: &Target) -> (Target, Option<usize>) {
-        if self.mirrors.is_empty()
-            || primary.post.is_some()
-            || self.ftp.is_some()
-            || self.browser.is_some()
-        {
-            return (primary.clone(), None);
-        }
-        let n = self.mirrors.len() + 1;
-        let any_mirror = self.mirror_out.iter().any(|o| !o.load(Ordering::Relaxed));
-        // The main address is never left without another source in.
-        let primary_in = !any_mirror || !self.primary_out.load(Ordering::Relaxed);
-        for _ in 0..n {
-            let next = self.mirror_cursor.fetch_add(1, Ordering::Relaxed) % n;
-            match next {
-                0 if primary_in => return (primary.clone(), None),
-                0 => {}
-                i if !self.mirror_out[i - 1].load(Ordering::Relaxed) => {
-                    return (self.mirrors[i - 1].clone(), Some(i - 1));
-                }
-                _ => {}
-            }
-        }
-        (primary.clone(), None)
-    }
-
-    /// Mirror `i` is left out for the rest of the download, for `why`.
-    pub(super) fn drop_mirror(&self, i: usize, why: &str) {
-        if !self.mirror_out[i].swap(true, Ordering::Relaxed) {
-            let url = &self.mirrors[i].url;
-            let host = url.host_str().unwrap_or("?");
-            let place = match url.port() {
-                Some(port) => format!("{host}:{port}"),
-                None => host.to_owned(),
-            };
-            self.shared.event(format!(
-                "Metalink mirror {place}: {why}; not used for the rest of this download"
-            ));
-        }
-    }
-
-    /// Notes that `[from, to)` was asked of `source` (None: the main address), while piece
-    /// hashes can tell which source sent a bad piece.
-    pub(super) fn note_served(&self, from: u64, to: u64, source: Option<usize>) {
-        if self.opts.pieces.is_some() && !self.mirrors.is_empty() {
-            let at = source.map_or(0, |i| i + 1);
-            self.served.lock().unwrap().push((from, to, at));
-        }
-    }
-
-    /// Pieces `bad` failed their check: the mirrors that sent any of them are left out; when
-    /// only the main address did, it is (while a mirror is still in), so that they come from
-    /// elsewhere next time.
-    pub(super) fn blame(&self, bad: &[usize], pieces: &crate::verify::Pieces) {
-        let mut who = HashSet::new();
-        for &(from, to, at) in self.served.lock().unwrap().iter() {
-            if bad.iter().any(|&p| {
-                let (start, end) = pieces.range(p, self.size);
-                from < end && start < to
-            }) {
-                who.insert(at);
-            }
-        }
-        for at in &who {
-            if *at > 0 {
-                self.drop_mirror(at - 1, "it sent data that failed the piece check");
-            }
-        }
-        if who.len() == 1 && who.contains(&0) && !self.primary_out.swap(true, Ordering::Relaxed) {
-            self.shared.event(
-                "The main address sent data that failed the piece check; those pieces come \
-                 from the mirrors"
-                    .to_owned(),
-            );
-        }
-    }
-
     /// The same download's context for another round of connections (`repair_pieces`): the
-    /// connections of the last one stopped with its token cancelled. The sources take turns
-    /// from one further on, so a piece isn't asked of the same one again by chance.
+    /// connections of the last one stopped with its token cancelled. Its sources are the same
+    /// (those left out stay out).
     pub(super) fn again(&self, cancel: CancellationToken) -> Ctx {
         Ctx {
             validators: Mutex::new(self.validators.lock().unwrap().clone()),
             target: Mutex::new(self.target()),
-            mirrors: self.mirrors.clone(),
-            mirror_cursor: AtomicUsize::new(self.mirror_cursor.load(Ordering::Relaxed) + 1),
-            mirror_out: self
-                .mirror_out
-                .iter()
-                .map(|o| AtomicBool::new(o.load(Ordering::Relaxed)))
-                .collect(),
-            primary_out: AtomicBool::new(self.primary_out.load(Ordering::Relaxed)),
-            served: Mutex::new(Vec::new()),
+            sources: self.sources.clone(),
             origin: self.origin.clone(),
             refreshed: Default::default(),
             size: self.size,
@@ -403,13 +305,23 @@ pub(super) async fn supervise(ctx: Arc<Ctx>, first: Option<Body>) -> Result<(), 
             .event(format!("{host} allows {cap} connection(s) (learned)"));
     }
     let max = learned.map_or(wanted, |c| c.min(wanted));
+    // Several servers: the main one takes no more than it allows, the others the rest.
+    if let Some(cap) = learned {
+        ctx.sources.main().cap.store(cap, Ordering::Relaxed);
+    }
     // A small file starts with fewer connections (one per INITIAL_PIECE): opened all at once
     // they would cut it into slivers and fetch some twice (benchmark 2026-10-30: 256 KiB took
     // 13-19 requests; IDM, which ramps up in waves, took 4). Later splits still go down to
     // `min_split` as connections free up.
     let size = ctx.shared.with_planner(|p| p.size());
     let by_size = u32::try_from(size.div_ceil(INITIAL_PIECE)).unwrap_or(u32::MAX);
-    let max = max.min(by_size.max(1)).max(1);
+    let by_size = by_size.max(1);
+    let mut max = max.min(by_size).max(1);
+    // With other servers in, as many as they and the main one allow together.
+    let wanted_now = |ctx: &Ctx| ctx.sources.workers(wanted).min(by_size).max(1);
+    if ctx.sources.is_multi() {
+        max = max.max(wanted_now(&ctx));
+    }
     // A POST the server hasn't shown to take ranges: one connection, until a 206 says the
     // others may follow (a second POST may do the form's work twice). A GET whose first answer
     // didn't offer ranges (no `Accept-Ranges: bytes`): one range request beside it first, not
@@ -418,10 +330,10 @@ pub(super) async fn supervise(ctx: Arc<Ctx>, first: Option<Body>) -> Result<(), 
     let mut held = ctx.wait_for_ranges;
     let first_wave = if ctx.target().post.is_some() { 1 } else { 2 };
     // A small file: the first connection alone until its pace is known (`ramp`). Not with
-    // Metalink mirrors: their sources take turns from the start, so that each is tried (and
-    // one that fails is left out, `drop_mirror`) whatever the file's size.
+    // several servers (a Metalink's): each is tried from the start (and one that fails is
+    // left out, `Sources::drop_source`) whatever the file's size.
     let started = tokio::time::Instant::now();
-    let ramps = next_id == 1 && !held && max > 1 && size <= RAMP_SIZE && ctx.mirrors.is_empty();
+    let ramps = next_id == 1 && !held && max > 1 && size <= RAMP_SIZE && !ctx.sources.is_multi();
     let mut ramp_at = ramps.then(|| started + (ctx.ttfb / 2).clamp(RAMP_LOOK_MIN, RAMP_LOOK_MAX));
     let first_count = match (held, ramp_at) {
         (true, _) => first_wave.min(max),
@@ -461,6 +373,17 @@ pub(super) async fn supervise(ctx: Arc<Ctx>, first: Option<Body>) -> Result<(), 
                 while next_id < want {
                     set.spawn(worker(ctx.clone(), next_id, None));
                     next_id += 1;
+                }
+                continue;
+            }
+            // Another server came in (`crate::sources`): the connections it makes room for.
+            () = ctx.sources.changed.notified(), if !held => {
+                max = max.max(wanted_now(&ctx));
+                if ramp_at.is_none() {
+                    while (set.len() as u32) < max {
+                        set.spawn(worker(ctx.clone(), next_id, None));
+                        next_id += 1;
+                    }
                 }
                 continue;
             }

@@ -75,6 +75,9 @@ pub(super) async fn run_resume(
     cancel: CancellationToken,
 ) -> Result<Outcome, Error> {
     let mut opts = opts;
+    // The headers given for the address the user gave (a search for other servers walks its
+    // redirects again with them).
+    let headers_given = headers.clone();
     if saved.asked_as_own && opts.agent_fallback.is_some() {
         Asked::Own.apply(&mut opts);
     } else if saved.asked_as_mdm {
@@ -244,15 +247,18 @@ pub(super) async fn run_resume(
         client.clone(),
         browser.is_some() || ftp.is_some(),
     );
-    let mirrors = mirror_targets(
+    let sources = Sources::new(place_of(&url));
+    metalink_sources(
+        &sources,
         &opts,
         opts.checksum.is_some() || saved.checksum.is_some() || opts.pieces.is_some(),
         &saved.url,
         &url,
         &headers,
-        &as_get,
         &seen,
     );
+    // What other servers sent before: the end's checks look at it again.
+    sources.note_earlier(&saved.foreign);
     let ctx = Arc::new(Ctx {
         validators: Mutex::new({
             let mut v = saved.validators.clone();
@@ -271,11 +277,7 @@ pub(super) async fn run_resume(
             post,
             generation: 0,
         }),
-        mirror_out: mirrors.iter().map(|_| AtomicBool::new(false)).collect(),
-        mirrors,
-        mirror_cursor: AtomicUsize::new(0),
-        primary_out: AtomicBool::new(false),
-        served: Default::default(),
+        sources,
         origin,
         refreshed: Default::default(),
         size,
@@ -300,6 +302,16 @@ pub(super) async fn run_resume(
         .then(|| ctx.validators.lock().unwrap().last_modified.clone())
         .flatten()
         .and_then(|lm| httpdate::parse_http_date(&lm).ok());
+    // Other servers with the same file, looked for beside it (never delaying it).
+    let _searching = search(
+        &ctx,
+        (&saved.url, &headers_given),
+        &HeaderMap::new(),
+        naming::file_name(None, &ctx.target().url),
+        (&dest, &part),
+        checksum.is_some() || ctx.opts.pieces.is_some(),
+        &cancel,
+    );
     let whole_again = match segmented(ctx.clone(), saved.clone(), None).await {
         Ok(()) => false,
         // The server no longer sends parts of the file (#4: a server restarted without range
@@ -322,7 +334,20 @@ pub(super) async fn run_resume(
         saved: &saved,
         cancel: &cancel,
     };
-    let pieces = ctx.opts.pieces.clone();
+    // Other servers' bytes checked first (`multi::settle`).
+    let (checksum, pieces) = if whole_again {
+        (checksum, ctx.opts.pieces.clone())
+    } else {
+        settle(
+            &ctx,
+            &saved,
+            &cancel,
+            &part,
+            checksum.as_ref(),
+            ctx.opts.pieces.as_ref(),
+        )
+        .await?
+    };
     verify_and_repair(
         &shared,
         &part,
@@ -479,6 +504,7 @@ pub(super) async fn save_state(
     s.validators = validators;
     s.final_url = final_url;
     s.final_get = final_get;
+    s.foreign = ctx.sources.foreign_ranges();
     // Tests' slow disk (not for the forced saves at the start and the end).
     let slow = if force {
         None

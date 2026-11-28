@@ -13,6 +13,13 @@
 //! Workers must [`claim`](Planner::claim) bytes before writing them and
 //! [`commit`](Planner::commit) after. Splits are measured from the claimed position, so a
 //! split can never cut into bytes that are being written.
+//!
+//! When a download's connections go to several servers of unequal speeds (ours: other servers
+//! with the same file), a free connection that says what it expects of its next request
+//! ([`Planner::assign_paced`]) splits by time instead of size: it takes from the segment that
+//! would finish last at its connection's pace (`set_speed`), only if a new request would bring
+//! its bytes sooner (more is left than that connection receives while the new request waits for
+//! its first byte), and as much of it as makes both end together.
 
 use serde::{Deserialize, Serialize};
 
@@ -77,6 +84,14 @@ pub enum Claim {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct InvalidState;
 
+/// What a free connection expects of its next request ([`Planner::assign_paced`]): the bytes
+/// per second it receives, and how long its answer takes to bring the first byte.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Pace {
+    pub speed: u64,
+    pub setup: std::time::Duration,
+}
+
 #[derive(Clone, Debug)]
 pub struct Planner {
     size: u64,
@@ -87,6 +102,8 @@ pub struct Planner {
     floor: u64,
     /// Sorted by `start`, contiguous, covering `[0, size)`.
     segs: Vec<Segment>,
+    /// Each connection's pace on its segment, bytes/s (`set_speed`, `assign_paced`).
+    speeds: std::collections::HashMap<WorkerId, u64>,
 }
 
 impl Planner {
@@ -103,6 +120,16 @@ impl Planner {
             preempt_after: std::time::Duration::ZERO,
             floor: 0,
             segs,
+            speeds: Default::default(),
+        }
+    }
+
+    /// Worker `w` receives `bytes_per_sec` on its segment now (0: unknown).
+    pub fn set_speed(&mut self, w: WorkerId, bytes_per_sec: u64) {
+        if bytes_per_sec == 0 {
+            self.speeds.remove(&w);
+        } else {
+            self.speeds.insert(w, bytes_per_sec);
         }
     }
 
@@ -151,6 +178,7 @@ impl Planner {
             preempt_after: std::time::Duration::ZERO,
             floor: 0,
             segs,
+            speeds: Default::default(),
         })
     }
 
@@ -197,7 +225,25 @@ impl Planner {
     /// Next work for free worker `w`. `after` is the end of the segment it just finished, if any.
     /// `None` means there is nothing worth splitting: the worker should stop.
     pub fn assign(&mut self, w: WorkerId, after: Option<u64>) -> Option<Assignment> {
+        self.assign_paced(w, after, None)
+    }
+
+    /// [`assign`](Self::assign) for a worker whose next request is expected to go at `pace`
+    /// (its server's): a split then takes from the segment that would finish last at its
+    /// holder's pace, only when more is left of it than the holder receives while the new
+    /// request waits for its first byte, and as much of it as makes the two end together. The
+    /// pace stands for `w`'s own until `set_speed` measures it. Without a pace, `assign`'s
+    /// halves of the largest.
+    pub fn assign_paced(
+        &mut self,
+        w: WorkerId,
+        after: Option<u64>,
+        pace: Option<Pace>,
+    ) -> Option<Assignment> {
         self.release(w);
+        if let Some(p) = pace {
+            self.set_speed(w, p.speed);
+        }
 
         // 1. An unassigned, unfinished segment — prefer the one continuing where `w` stopped.
         let open = |s: &Segment| s.worker.is_none() && s.unclaimed() > 0;
@@ -224,7 +270,10 @@ impl Planner {
             return Some(self.give(i, w, pre));
         }
 
-        // 3. Split the largest remaining segment in half.
+        // 3. Split the largest remaining segment in half (paced: by time, `split_paced`).
+        if let Some(p) = pace.filter(|p| p.speed > 0) {
+            return self.split_paced(w, p);
+        }
         let (i, seg) = self
             .segs
             .iter()
@@ -237,6 +286,60 @@ impl Planner {
         let mut mid = seg.reserved + half;
         let aligned = mid - mid % ALIGN;
         if aligned >= seg.reserved + self.min_split {
+            mid = aligned;
+        }
+        let end = seg.end;
+        self.segs[i].end = mid;
+        self.segs.insert(i + 1, fresh(mid, end, Some(w)));
+        Some(Assignment {
+            from: mid,
+            to: end,
+            written: 0,
+            preempted: None,
+        })
+    }
+
+    /// Step 3 of `assign_paced`: the segment that would finish last (its unclaimed bytes at its
+    /// holder's pace, an unmeasured holder taken as fast as `w`) is split if more is left than
+    /// the holder receives while `w`'s request waits (`pace.setup`); `w` takes the end part that
+    /// it would bring in the time the holder brings the rest. With holder speed h, `w`'s speed
+    /// n, setup t and r left: the holder keeps x where x/h = t + (r - x)/n, and `w` takes
+    /// r - x = n(r - th)/(h + n).
+    fn split_paced(&mut self, w: WorkerId, pace: Pace) -> Option<Assignment> {
+        let n = pace.speed as f64;
+        let t = pace.setup.as_secs_f64();
+        let held = |s: &Segment| {
+            s.worker
+                .and_then(|h| self.speeds.get(&h).copied())
+                .filter(|v| *v > 0)
+                .map_or(n, |v| v as f64)
+        };
+        let (i, seg) = self
+            .segs
+            .iter()
+            .enumerate()
+            .filter(|(_, s)| s.unclaimed() > 0)
+            .max_by(|(i, a), (j, b)| {
+                let fa = a.unclaimed() as f64 / held(a);
+                let fb = b.unclaimed() as f64 / held(b);
+                fa.total_cmp(&fb)
+                    .then(a.unclaimed().cmp(&b.unclaimed()))
+                    .then(j.cmp(i))
+            })?;
+        let r = seg.unclaimed() as f64;
+        let h = held(seg);
+        let during_setup = t * h;
+        if r <= during_setup {
+            return None;
+        }
+        let take = (n * (r - during_setup) / (h + n)).floor() as u64;
+        let keep = seg.unclaimed() - take.min(seg.unclaimed());
+        if take < self.min_split || keep < self.min_split {
+            return None;
+        }
+        let mut mid = seg.reserved + keep;
+        let aligned = mid - mid % ALIGN;
+        if aligned >= seg.reserved + self.min_split && seg.end - aligned >= self.min_split {
             mid = aligned;
         }
         let end = seg.end;
@@ -290,6 +393,7 @@ impl Planner {
     /// Worker `w` failed or stopped: its segment becomes unassigned and uncommitted claims are
     /// dropped (those bytes will be fetched again).
     pub fn release(&mut self, w: WorkerId) {
+        self.speeds.remove(&w);
         if let Some(s) = self.segs.iter_mut().find(|s| s.worker == Some(w)) {
             s.worker = None;
             s.reserved = s.cursor;

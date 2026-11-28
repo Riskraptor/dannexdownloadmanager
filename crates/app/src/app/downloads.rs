@@ -426,6 +426,10 @@ impl App {
             ignore_mtime: self.settings.ignore_mtime,
             server_time: self.settings.set_creation_date,
             ftp_passive: self.settings.ftp_passive,
+            // Other servers with the same file (Options → Connection), the user's country's
+            // first.
+            multi_source: self.settings.multi_source,
+            country: crate::regional::country(),
             user_agent: given.map_or_else(mdm_engine::agent::automatic, str::to_owned),
             automatic_agent: given.is_none(),
             // A browser's User-Agent (handed over, or the automatic one) may be refused on this
