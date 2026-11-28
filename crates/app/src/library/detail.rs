@@ -35,11 +35,7 @@ pub fn hero(
             let at = s.next.or(first)?;
             let mut parts = vec![words::seasons(s.seasons.len()), words::episodes(s.episodes)];
             if s.watched > 0 {
-                parts.push(format!(
-                    "{} {}",
-                    crate::i18n::integer(s.watched as u64),
-                    words::watched()
-                ));
+                parts.push(words::watched_count(s.watched));
             }
             let button = s.next.map(|n| {
                 let m = &snap.media[n];

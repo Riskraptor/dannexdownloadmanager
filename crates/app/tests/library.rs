@@ -1,10 +1,10 @@
 //! The Library in the real app, off the screens, with a data folder of its own: three finished
 //! downloads (two episodes of a show and a film, clips made by the player's own encoder), the
-//! first episode left at 18 s of its 40 in the player's memory. The app's Library finds them
+//! first episode left at 30 s of its 120 in the player's memory. The app's Library finds them
 //! (a show of two episodes, a film, the episode in Continue watching); its Continue watching's
 //! first entry played (`/show library:play`) starts the Dannex Player, headless, with the show's
 //! two episodes, at the place it was left: stopped a few seconds later, the place it remembers
-//! is past 18 s (from the start it would be a few seconds in, and not remembered at all).
+//! is past 30 s (from the start it would be a few seconds in, and not remembered at all).
 //!
 //! It opens windows and needs the player, so it runs on request:
 //! `MDM_TEST_MPV=<mpv.exe> cargo test -p mdm-app --test library -- --ignored --nocapture`.
@@ -103,8 +103,8 @@ fn the_library_plays_from_where_it_was_left() {
     let e1 = show_dir.join("Northern.Lights.S01E01.Arrival.mkv");
     let e2 = show_dir.join("Northern.Lights.S01E02.Drift.mkv");
     let film = media.join("Test.Pattern.2026.mkv");
-    clip(&mpv, "testsrc", 40, &e1);
-    clip(&mpv, "testsrc2", 40, &e2);
+    clip(&mpv, "testsrc", 120, &e1);
+    clip(&mpv, "testsrc2", 120, &e2);
     clip(&mpv, "smptebars", 20, &film);
     let now = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
@@ -126,11 +126,11 @@ fn the_library_plays_from_where_it_was_left() {
             .to_string(),
     )
     .unwrap();
-    // The first episode left at 18 s of its 40 (the player's memory, its key the file's path).
+    // The first episode left at 30 s of its 120 (the player's memory, its key the file's path).
     let key = format!("f:{}", e1.display());
     std::fs::write(
         data.join("player").join("memory.json"),
-        serde_json::json!({ "places": { key.clone(): { "pos": 18.0, "len": 40.0, "at": now - 60 } } })
+        serde_json::json!({ "places": { key.clone(): { "pos": 30.0, "len": 120.0, "at": now - 60 } } })
             .to_string(),
     )
     .unwrap();
@@ -176,11 +176,11 @@ fn the_library_plays_from_where_it_was_left() {
             .as_f64()
             .unwrap_or_else(|| panic!("the episode's place: {memory}"));
         assert!(
-            (19.0..40.0).contains(&pos),
+            (31.0..105.0).contains(&pos),
             "played from where it was left, not its start: {pos}"
         );
         println!(
-            "library: played from 18 s, left at {pos:.1} s, {:?} after Play",
+            "library: played from 30 s, left at {pos:.1} s, {:?} after Play",
             started.elapsed()
         );
     }));

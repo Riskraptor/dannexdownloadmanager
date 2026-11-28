@@ -112,6 +112,11 @@ pub fn seasons(n: usize) -> String {
     crate::i18n::tn(n as u64, "{n} season", "{n} seasons")
 }
 
+/// How many of a show's episodes were watched: "4 watched".
+pub fn watched_count(n: usize) -> String {
+    crate::i18n::tn(n as u64, "{n} watched", "{n} watched")
+}
+
 /// A watched file's or show's mark, said.
 pub fn watched() -> &'static str {
     // i18n: Library: a video (or every episode of a show) played to its end
