@@ -32,6 +32,7 @@ use std::sync::{Arc, Mutex, Weak};
 use std::time::Duration;
 
 pub use devices::Device;
+pub use http::Peer;
 
 /// Where and whether to listen.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -120,6 +121,9 @@ struct State {
     watch: Option<tokio::task::JoinHandle<()>>,
     /// Counts the restarts: a connection still open from before one is refused.
     generation: u64,
+    /// Another service's routes on the same listener (LAN Boost's `/lan/…`): it listens for
+    /// them even while the remote control is off.
+    guest: Option<axum::Router>,
 }
 
 impl Remote {
@@ -184,6 +188,31 @@ impl Remote {
         self.inner.state.lock().unwrap().fingerprint.clone()
     }
 
+    /// DDM's own certificate authority (DER), once it is made: what a paired DDM trusts this
+    /// one's certificate by.
+    pub fn authority(&self) -> Option<Arc<Vec<u8>>> {
+        self.inner.state.lock().unwrap().ca.clone()
+    }
+
+    /// Serve `router`'s routes (another service's, under a path of its own: LAN Boost's
+    /// `/lan/`) on this listener, checked as the page's requests are (the listener's generation,
+    /// the `Host` asked for); None takes them away. The listener runs while the remote control
+    /// is on or a guest is there; with the remote control off, only the guest's routes answer.
+    pub fn set_guest(&self, router: Option<axum::Router>) {
+        let mut st = self.inner.state.lock().unwrap();
+        if st.guest.is_none() && router.is_none() {
+            return;
+        }
+        st.guest = router;
+        Inner::restart(&self.inner, &mut st);
+    }
+
+    /// Whether phones and computers' browsers may use the page (the remote control itself is
+    /// on, not only a guest's routes).
+    pub fn serving_page(&self) -> bool {
+        self.inner.state.lock().unwrap().config.on
+    }
+
     pub fn devices(&self) -> Vec<Device> {
         self.inner.devices.lock().unwrap().list()
     }
@@ -240,6 +269,7 @@ impl Remote {
     pub fn stop(&self) {
         let mut st = self.inner.state.lock().unwrap();
         st.config.on = false;
+        st.guest = None;
         Inner::restart(&self.inner, &mut st);
     }
 }
@@ -255,7 +285,7 @@ impl Inner {
         }
         st.ips.clear();
         st.generation += 1;
-        if !st.config.on {
+        if !st.config.on && st.guest.is_none() {
             st.status = Some(Status::Off);
             return;
         }
@@ -305,6 +335,7 @@ impl Inner {
             }
             let state = http::State::new(this.clone(), st.config.hosts.clone(), st.generation);
             let tls = identity.config.clone();
+            let (page, guest) = (st.config.on, st.guest.clone());
             let task = this.rt.spawn(async move {
                 let Ok(tcp) = tokio::net::TcpListener::from_std(l) else {
                     return;
@@ -315,7 +346,8 @@ impl Inner {
                 let Ok(listener) = tls::Listener::new(tcp, tls, host_ok) else {
                     return;
                 };
-                let app = http::router(state).into_make_service_with_connect_info::<http::Peer>();
+                let app = http::app(state, page, guest)
+                    .into_make_service_with_connect_info::<http::Peer>();
                 let _ = axum::serve(listener, app).await;
             });
             st.tasks.push(task);
@@ -340,7 +372,8 @@ async fn watch(weak: Weak<Inner>) {
             .await
             .unwrap_or_default();
         let mut st = this.state.lock().unwrap();
-        if st.config.on && st.config.listen.trim().is_empty() && ips != st.ips {
+        let listening = st.config.on || st.guest.is_some();
+        if listening && st.config.listen.trim().is_empty() && ips != st.ips {
             // The watch is restarted with the rest: this task ends here.
             st.watch = None;
             Inner::restart(&this, &mut st);

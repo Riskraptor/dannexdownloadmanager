@@ -31,6 +31,7 @@ impl App {
         self.poll_missing();
         self.poll_leftovers();
         self.poll_virus_checks();
+        self.lan_catalog();
         self.poll_moves();
         self.poll_numbering();
         self.poll_torrent_checks();

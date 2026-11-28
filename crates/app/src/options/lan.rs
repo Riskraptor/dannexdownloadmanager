@@ -1,0 +1,257 @@
+//! Options → Remote, LAN Boost (crates/lan): Pair with DDM..., the window that pairs this DDM with
+//! another one on the home network: each lists the other while both windows are open, one is
+//! picked, both show the same code, and Pair is clicked on both.
+
+use super::*;
+
+impl OptionsDialog {
+    /// With Remote → Pair with DDM... open (`/show options:lanpair`); `to`: the DDM of that
+    /// name is picked once listed (`options:lanpair:NAME`, screenshots).
+    pub fn with_lan_pairing(mut self, to: Option<String>) -> Self {
+        self.page = REMOTE_PAGE;
+        self.pair_lan();
+        self.lan_pair_to = to;
+        self
+    }
+
+    /// Remote → Pair with DDM...: LAN Boost starts as the page says (Cancel puts it back), and
+    /// this DDM shows itself to the others whose window is open.
+    pub(super) fn pair_lan(&mut self) {
+        if let Some(l) = &self.lan {
+            let mut s = self.s.clone();
+            s.remote_port = self.remote_port();
+            if let Some(r) = &self.remote {
+                r.apply(crate::remote::config(&s));
+            }
+            l.apply(crate::lan::config(&s));
+            l.open_pairing();
+        }
+        self.sub = Some(Sub::PairLan);
+    }
+
+    /// The Pair with DDM window. False when it closes.
+    pub(super) fn lan_pair_window(&mut self, ctx: &egui::Context) -> bool {
+        let Some(lan) = self.lan.clone() else {
+            return false;
+        };
+        ctx.request_repaint_after(std::time::Duration::from_millis(250));
+        if let (Some(to), mdm_lan::PairView::Looking(found)) = (&self.lan_pair_to, lan.pairing())
+            && let Some(f) = found.iter().find(|f| f.name.eq_ignore_ascii_case(to))
+        {
+            lan.pair_with(f);
+            self.lan_pair_to = None;
+        }
+        let out = window(
+            ctx,
+            "opt-lan-pair",
+            // i18n: window title: Options → Remote → Pair with DDM... (LAN Boost: pairs this DDM with another computer's DDM on the home network; keep DDM as it is)
+            "Pair with DDM",
+            [340.0, 250.0],
+            false,
+            LIGHT_BG(),
+            |ui, o| {
+                let p = ui.painter().clone();
+                let view = lan.pairing();
+                let done = matches!(view, mdm_lan::PairView::Paired(_));
+                let close = winui::button_light(
+                    ui,
+                    r(o, 254.0, 217.0, 73.0, 21.0),
+                    if done { "Done" } else { "Close" },
+                    if done {
+                        ButtonKind::Default
+                    } else {
+                        ButtonKind::Normal
+                    },
+                    false,
+                )
+                .clicked();
+                let line = |y: f32, s: &str, ink: egui::Color32| {
+                    winui::paragraph(&p, o.x + 14.0, o.y + y, s, ink, o.x + 326.0, 14.0);
+                };
+                match view {
+                    mdm_lan::PairView::Closed | mdm_lan::PairView::Looking(_) => {
+                        let found = match lan.pairing() {
+                            mdm_lan::PairView::Looking(f) => f,
+                            _ => Vec::new(),
+                        };
+                        line(
+                            24.0,
+                            // i18n: Options → Remote → Pair with DDM: what to do on the other computer; "Pair with DDM" is this window's own title there
+                            crate::i18n::t("Open Pair with DDM on the other computer too."),
+                            LIGHT_TEXT(),
+                        );
+                        if found.is_empty() {
+                            line(
+                                62.0,
+                                // i18n: Options → Remote → Pair with DDM: no other DDM found yet
+                                crate::i18n::t("Looking for DDMs on this network..."),
+                                LIGHT_DISABLED(),
+                            );
+                        }
+                        for (k, f) in found.iter().take(5).enumerate() {
+                            let y = 54.0 + 28.0 * k as f32;
+                            let label = crate::i18n::isolate(&f.name);
+                            if winui::button_light(
+                                ui,
+                                r(o, 14.0, y, 312.0, 23.0),
+                                &label,
+                                ButtonKind::Normal,
+                                false,
+                            )
+                            .clicked()
+                            {
+                                lan.pair_with(f);
+                            }
+                        }
+                    }
+                    mdm_lan::PairView::Joining(name) => line(
+                        24.0,
+                        &crate::i18n::fmt(
+                            // i18n: Options → Remote → Pair with DDM: connecting to the computer picked; {device} = its name
+                            crate::i18n::t("Connecting to {device}..."),
+                            &[("device", &crate::i18n::isolate(&name))],
+                        ),
+                        LIGHT_TEXT(),
+                    ),
+                    mdm_lan::PairView::Code {
+                        name,
+                        code,
+                        here,
+                        there,
+                    } => {
+                        let who = crate::i18n::isolate(&name);
+                        line(
+                            24.0,
+                            &crate::i18n::fmt(
+                                // i18n: Options → Remote → Pair with DDM: compare the code shown with the other computer's; {device} = its name
+                                crate::i18n::t("{device} shows this code too:"),
+                                &[("device", &who)],
+                            ),
+                            LIGHT_TEXT(),
+                        );
+                        let big = egui::FontId::new(30.0, winui::tahoma_bold().family);
+                        let shown = crate::i18n::ltr(&mdm_lan::pair::protocol::shown(&code));
+                        let w = winui::text_width_font(&p, big.clone(), &shown);
+                        winui::text_font(
+                            &p,
+                            big,
+                            o.x + ((340.0 - w) / 2.0).floor(),
+                            o.y + 92.0,
+                            &shown,
+                            LIGHT_TEXT(),
+                        );
+                        if here {
+                            line(
+                                124.0,
+                                &crate::i18n::fmt(
+                                    // i18n: Options → Remote → Pair with DDM: Pair was clicked here; waiting for the other computer's click; {device} = its name
+                                    crate::i18n::t("Waiting for {device}..."),
+                                    &[("device", &who)],
+                                ),
+                                LIGHT_DISABLED(),
+                            );
+                        } else {
+                            if there {
+                                line(
+                                    124.0,
+                                    &crate::i18n::fmt(
+                                        // i18n: Options → Remote → Pair with DDM: the other computer clicked Pair already; {device} = its name
+                                        crate::i18n::t("{device} is ready."),
+                                        &[("device", &who)],
+                                    ),
+                                    LIGHT_TEXT(),
+                                );
+                            }
+                            if winui::button_light(
+                                ui,
+                                r(o, 60.0, 150.0, 106.0, 23.0),
+                                // i18n: Options → Remote → Pair with DDM: button: the codes match, pair the two computers
+                                "Pair",
+                                ButtonKind::Default,
+                                false,
+                            )
+                            .clicked()
+                                || winui::enter_pressed(ui)
+                            {
+                                lan.approve();
+                            }
+                        }
+                        // Another code over there: this try fails (and counts toward the lock).
+                        if winui::button_light(
+                            ui,
+                            r(o, 174.0, 150.0, 106.0, 23.0),
+                            // i18n: Options → Remote → Pair with DDM: button: the other computer shows another code (stops this pairing)
+                            "Codes differ",
+                            ButtonKind::Normal,
+                            false,
+                        )
+                        .clicked()
+                        {
+                            lan.reject();
+                        }
+                    }
+                    mdm_lan::PairView::Paired(name) => line(
+                        24.0,
+                        &crate::i18n::fmt(
+                            // i18n: Options → Remote → Pair with DDM: done; {device} = the other computer's name
+                            crate::i18n::t("{device} is paired."),
+                            &[("device", &crate::i18n::isolate(&name))],
+                        ),
+                        LIGHT_TEXT(),
+                    ),
+                    mdm_lan::PairView::Failed(why) => {
+                        let text = match why {
+                            // i18n: Options → Remote → Pair with DDM: the other computer cancelled, or closed its window
+                            mdm_lan::pair::Failure::Refused => {
+                                crate::i18n::t("The other computer cancelled.")
+                            }
+                            // i18n: Options → Remote → Pair with DDM: the other computer couldn't be reached
+                            mdm_lan::pair::Failure::Unreachable => {
+                                crate::i18n::t("The other computer can't be reached.")
+                            }
+                            // i18n: Options → Remote → Pair with DDM: Pair wasn't clicked on both computers in time
+                            mdm_lan::pair::Failure::TimedOut => crate::i18n::t("The code ran out."),
+                            // i18n: Options → Remote → Pair with DDM: the person clicked Codes differ; the computers weren't paired
+                            mdm_lan::pair::Failure::Mismatch => {
+                                crate::i18n::t("The codes differ: not paired.")
+                            }
+                        };
+                        line(24.0, text, crate::theme::colors().error_strong);
+                        if winui::button_light(
+                            ui,
+                            r(o, 14.0, 54.0, 100.0, 21.0),
+                            // i18n: Options → Remote → Pair with DDM: button: start pairing again
+                            "Try again",
+                            ButtonKind::Normal,
+                            false,
+                        )
+                        .clicked()
+                        {
+                            lan.open_pairing();
+                        }
+                    }
+                    mdm_lan::PairView::Locked(left) => {
+                        line(
+                            24.0,
+                            &crate::i18n::fmt(
+                                // i18n: Options → Remote → Pair with DDM: after several failed tries pairing is locked for a while; {time} = minutes:seconds ("9:58")
+                                crate::i18n::t("Too many tries. Pairing is locked for {time}."),
+                                &[(
+                                    "time",
+                                    &format!("{}:{:02}", left.as_secs() / 60, left.as_secs() % 60),
+                                )],
+                            ),
+                            crate::theme::colors().error_strong,
+                        );
+                    }
+                }
+                if close || winui::escape_pressed(ui) || (done && winui::enter_pressed(ui)) {
+                    Outcome::<()>::Closed
+                } else {
+                    Outcome::Open
+                }
+            },
+        );
+        matches!(out, Outcome::Open)
+    }
+}

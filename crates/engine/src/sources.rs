@@ -15,10 +15,14 @@
 //! More kinds of sources plug in as a [`Finder`] (`Options::finders`): another computer's DDM on
 //! the home network that has the file, say. A finder only names candidates; they are probed and
 //! proven like the others, and one marked `needs_hash` is used only when the file's hash or
-//! piece hashes are known (a peer serves bytes, it doesn't vouch for them).
+//! piece hashes are known. A candidate that holds only parts of the file (a DDM still
+//! downloading it) says which ([`Have`]): it is probed there and asked only for those, the new
+//! ones as they come. A finder may name candidates later too ([`Finder::later`]: a DDM that
+//! starts the same file after this one).
 
 use std::future::Future;
 use std::pin::Pin;
+use std::sync::Arc;
 
 use reqwest::header::HeaderMap;
 use url::Url;
@@ -51,6 +55,10 @@ pub struct FileFacts {
     pub hash: Option<Hash>,
     /// The user's country (ISO 3166 two letters, upper case), when known: servers there first.
     pub country: Option<String>,
+    /// The main server's validators for it, when it sent them (`ETag`, `Last-Modified`): a
+    /// finder whose sources know theirs (another DDM's download of it) matches them.
+    pub etag: Option<String>,
+    pub modified: Option<String>,
 }
 
 /// Where a candidate came from.
@@ -97,6 +105,61 @@ pub struct Candidate {
     pub headers: HeaderMap,
     /// Used only when the file's hash or piece hashes are known.
     pub needs_hash: bool,
+    /// How the progress window names it instead of its host (a peer's computer name).
+    pub label: Option<String>,
+    /// On the local network: asked directly, never through the proxy (which can't reach it).
+    pub local: bool,
+    /// The only certificate authorities (DER) its HTTPS certificate is trusted from, when there
+    /// are some (another DDM's own): not the system's, for its connections carry its own token.
+    pub roots: Vec<Vec<u8>>,
+    /// What it holds when it has only parts of the file (None: all of it).
+    pub have: Option<Arc<dyn Have>>,
+    /// The hash its own copy has, when it says (another DDM's SHA-256 of its finished file):
+    /// not an authority's, so it proves nothing by itself; the finished file is checked against
+    /// it too, and on a mismatch what this server sent comes again from the main server.
+    pub vouched: Option<Hash>,
+}
+
+impl Candidate {
+    /// `url`, found by `origin`, with nothing else said of it.
+    pub fn new(url: Url, origin: Origin) -> Candidate {
+        Candidate {
+            url,
+            origin,
+            priority: 0,
+            country: None,
+            headers: HeaderMap::new(),
+            needs_hash: false,
+            label: None,
+            local: false,
+            roots: Vec::new(),
+            have: None,
+            vouched: None,
+        }
+    }
+
+    /// The ranges `[from, to)` it holds now, in order; None when it holds the whole file.
+    pub fn holds(&self) -> Option<Vec<(u64, u64)>> {
+        self.have.as_ref().and_then(|h| h.ranges())
+    }
+}
+
+/// What a source that holds only parts of the file has now (another DDM still downloading it):
+/// asked again and again while it is used, so new parts are taken as they arrive.
+pub trait Have: Send + Sync + std::fmt::Debug {
+    /// The ranges `[from, to)` it holds now, in order, merged; None once it holds the whole
+    /// file.
+    fn ranges(&self) -> Option<Vec<(u64, u64)>>;
+    /// The ranges its own connections are fetching now (from its main server): this
+    /// download's connections to other servers leave them to it, taking the far end of each
+    /// instead, so that two computers on the same file share the internet's work.
+    fn coming(&self) -> Vec<(u64, u64)> {
+        Vec::new()
+    }
+    /// It no longer answers (gone from the network): left out.
+    fn gone(&self) -> bool {
+        false
+    }
 }
 
 /// What a finder found: candidates, and what it learnt of the file (a Metalink beside it has
@@ -120,4 +183,14 @@ pub trait Finder: Send + Sync + std::fmt::Debug {
     fn name(&self) -> &str;
     /// Candidates for `file`; it may take a few seconds (the download goes on meanwhile).
     fn find<'a>(&'a self, file: &'a FileFacts) -> Pin<Box<dyn Future<Output = Found> + Send + 'a>>;
+    /// Candidates that turn up while `file` downloads, after `find` (another DDM that starts
+    /// the same file later): each is probed and proven as it comes. The stream ends, or is
+    /// dropped with the download. None: this finder names none later.
+    fn later(&self, file: &FileFacts) -> Option<Later> {
+        let _ = file;
+        None
+    }
 }
+
+/// Candidates named while a download runs ([`Finder::later`]).
+pub type Later = Pin<Box<dyn futures::Stream<Item = Candidate> + Send>>;

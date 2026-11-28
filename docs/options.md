@@ -174,12 +174,14 @@ Control DDM from your phone or another computer on the local network: see
 [Control DDM from your phone](remote-control.md).
 
 - **Let phones and computers on the local network control DDM** (off by default).
+- **LAN Boost: share downloads with your other DDMs** (off by default): your paired DDMs at home
+  give each other the files they have or are downloading. See [LAN Boost](lan-boost.md).
 - **Listen on** — every local network address (the default), this computer only, or one address.
 - **Port** — 8463 by default.
 - **Status** — what it is doing, the address to open on the phone, and the certificate's
   fingerprint.
-- **Paired devices** — **Pair a device...** shows a QR code and a code; **Remove** unpairs the
-  device selected, at once.
+- **Paired devices** — **Pair a device...** shows a QR code and a code; **Pair with DDM...** pairs
+  another computer's DDM for LAN Boost; **Remove** unpairs the device selected, at once.
 
 ## Questions you turned off
 

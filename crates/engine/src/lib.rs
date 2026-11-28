@@ -15,6 +15,7 @@ pub mod net;
 pub mod pac;
 pub mod planner;
 pub mod server;
+pub mod sharing;
 pub mod sites;
 pub mod sources;
 mod sparse;

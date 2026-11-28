@@ -18,7 +18,6 @@
 //! - MirrorBrain and MirrorCache redirectors (openSUSE, LibreOffice): the `.meta4` beside the
 //!   file, mirrors and hashes in one
 
-use reqwest::header::HeaderMap;
 use url::Url;
 
 use super::{Candidate, Origin, links};
@@ -559,13 +558,10 @@ pub(crate) fn candidates(plan: &Plan, list: &str, main_scheme: &str) -> Vec<Cand
         .filter(|(u, _)| seen.insert(u.as_str().to_owned()))
         .enumerate()
         .map(|(i, (url, country))| Candidate {
-            url,
-            origin: Origin::Network,
             // The list's own order (Fedora's and Ubuntu's are sorted for the asker).
             priority: i as u32,
             country,
-            headers: HeaderMap::new(),
-            needs_hash: false,
+            ..Candidate::new(url, Origin::Network)
         })
         .collect()
 }

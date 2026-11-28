@@ -68,6 +68,7 @@ mod answers;
 mod beside;
 mod import_export;
 mod incoming;
+mod lan_boost;
 mod network;
 mod options_apply;
 mod queues;

@@ -7400,3 +7400,86 @@ menu	Find subtitles...	البحث عن ترجمات...
 #. the Dannex Player's right-click menu: the submenu of the files it plays (a series' episodes, an album's tracks)
 #, machine
 	Playlist	قائمة التشغيل
+#. text in the Options window
+#. Options → Remote → Pair with DDM: connecting to the computer picked; {device} = its name
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Connecting to {device}...	الاتصال بـ {device}...
+#. text in a download's progress window
+#. a connection's state when it receives from another computer's DDM on the home network (LAN Boost): {device} = that computer's name
+#, machine
+	From {device}	من {device}
+#. text in the Options window
+#. Options → Remote → Status: only LAN Boost is on (not the remote control); keep "LAN Boost" and DDM as they are
+#, machine
+	LAN Boost is on: only your paired DDMs can reach DDM.	LAN Boost يعمل: لا يصل إلى DDM إلا أجهزة DDM المقترنة.
+#. text in the Options window
+#. Options → Remote check box (off by default): LAN Boost, other computers' DDMs on the home network give this one the files they have or are downloading, and the other way; keep "LAN Boost" and DDM as they are
+#, machine
+	LAN Boost: share downloads with your other DDMs	LAN Boost: مشاركة التنزيلات مع أجهزة DDM الأخرى لديك
+#. text in the Options window
+#. Options → Remote → Pair with DDM: no other DDM found yet
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Looking for DDMs on this network...	البحث عن DDM على هذه الشبكة...
+#. text in the Options window
+#. Options → Remote → Pair with DDM: what to do on the other computer; "Pair with DDM" is this window's own title there
+#, machine
+	Open Pair with DDM on the other computer too.	افتح «الإقران مع DDM» على الكمبيوتر الآخر أيضا.
+#. window title in the Options window
+#. window title: Options → Remote → Pair with DDM... (LAN Boost: pairs this DDM with another computer's DDM on the home network; keep DDM as it is)
+#, machine
+	Pair with DDM	الإقران مع DDM
+#. button in the Options window
+#. Options → Remote button: pairs this DDM with another computer's DDM on the home network (LAN Boost); keep DDM as it is
+#. the trailing ... means it opens a window: keep it
+#, machine
+	Pair with DDM...	الإقران مع DDM...
+#. text in the Options window
+#. Options → Remote → Pair with DDM: Pair wasn't clicked on both computers in time
+#, machine
+	The code ran out.	انتهت صلاحية الرمز.
+#. text in the Options window
+#, machine
+	The other computer can't be reached.	تعذر الوصول إلى الكمبيوتر الآخر.
+#. text in the Options window
+#, machine
+	The other computer cancelled.	ألغى الكمبيوتر الآخر.
+#. tooltip (why a control is greyed) in the Options window
+#. why Options → Remote → Pair with DDM... is greyed; keep "LAN Boost" as it is
+#, machine
+	Turn on LAN Boost first.	قم بتشغيل LAN Boost أولا.
+#. text in the Options window
+#. Options → Remote → Pair with DDM: Pair was clicked here; waiting for the other computer's click; {device} = its name
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Waiting for {device}...	في انتظار {device}...
+#. text in the Options window
+#. Options → Remote → Pair with DDM: done; {device} = the other computer's name
+#, machine
+	{device} is paired.	تم إقران {device}.
+#. text in the Options window
+#. Options → Remote → Pair with DDM: the other computer clicked Pair already; {device} = its name
+#, machine
+	{device} is ready.	{device} جاهز.
+#. text in the Options window
+#. Options → Remote → Pair with DDM: compare the code shown with the other computer's; {device} = its name
+#, machine
+	{device} shows this code too:	يعرض {device} هذا الرمز أيضا:
+#. button in the Options window
+#. Options → Remote → Pair with DDM: button: the other computer shows another code (stops this pairing)
+#, machine
+	Codes differ	الرمزان مختلفان
+#. text in the Options window
+#, machine
+	The codes differ: not paired.	الرمزان مختلفان: لم يتم الإقران.
+#. text in the Options window
+#. Options → Remote → Pair with DDM: after several failed tries pairing is locked for a while; {time} = minutes:seconds ("9:58")
+#. {time} = a time of day (keep the braces as they are)
+#, machine
+	Too many tries. Pairing is locked for {time}.	محاولات كثيرة جدا. الإقران مقفل لمدة {time}.
+#. text in the Options window
+#. Options → Remote → Paired devices, Last seen column: a paired DDM's computer clock is {n} minutes off this one's, too far for it to be found on the network (short)
+#. {n} = a number (keep the braces as they are)
+#, machine
+	Clock off by {n} min	فرق الساعة {n} دقيقة

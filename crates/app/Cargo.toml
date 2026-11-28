@@ -44,6 +44,8 @@ mdm-geo.workspace = true
 mdm-ipc.workspace = true
 # The remote control (#141): a paired phone adds and controls downloads over the local network.
 mdm-remote.workspace = true
+# LAN Boost: the paired DDMs on the home network give each other their files.
+mdm-lan.workspace = true
 # Site grabber: explores a web site and collects the files it links to (sitegrabdlg.rs).
 mdm-sitegrab.workspace = true
 mdm-tools.workspace = true

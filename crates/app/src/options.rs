@@ -23,6 +23,7 @@ mod connection;
 mod downloads;
 mod file_types;
 mod general;
+mod lan;
 mod logins;
 mod proxy;
 mod regional;
@@ -100,6 +101,10 @@ pub struct OptionsDialog {
     remote: Option<mdm_remote::Remote>,
     port: String,
     device_rows: winui::RowList,
+    /// LAN Boost (Remote page): its paired DDMs and its Pair window, and the DDM that window
+    /// picks once listed (`/show options:lanpair:NAME`).
+    lan: Option<mdm_lan::Lan>,
+    lan_pair_to: Option<String>,
     /// Test browser integration → Set it up's runs seen finished (crate::extension).
     set_up_seen: u64,
     /// Sites Logins → Cookies for video sites (#229): the browser in the list (an index into
@@ -129,6 +134,12 @@ impl OptionsDialog {
     /// With the app's remote control (Remote: its state, devices and pairing).
     pub fn with_remote(mut self, remote: Option<mdm_remote::Remote>) -> Self {
         self.remote = remote;
+        self
+    }
+
+    /// With LAN Boost (Remote: its paired DDMs and pairing).
+    pub fn with_lan(mut self, lan: Option<mdm_lan::Lan>) -> Self {
+        self.lan = lan;
         self
     }
 
@@ -216,6 +227,8 @@ impl OptionsDialog {
             remote: None,
             port: settings.remote_port.to_string(),
             device_rows: Default::default(),
+            lan: None,
+            lan_pair_to: None,
             cookie_browser: cookie_browser_at(settings),
             ua_auto: settings.own_user_agent().is_none(),
             offer_extension: false,

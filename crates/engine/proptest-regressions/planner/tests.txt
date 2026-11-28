@@ -1,0 +1,7 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc 7fb908f678428b96e3e5bdb1b3b057f6faf3237aee76dea5ff7033538f8c6557 # shrinks to size = 34500, min_split = 861, ops = [Assign(1), Avoiding(0, 34228, 1, 478, 27278), Assign(0), Assign(0), Within(2, 2648, 9982, 0), Assign(0), Within(0, 12631, 1, 0), Claim(1, 1200), Commit(1), Speed(0, 0), Assign(0), Avoiding(3, 10370, 23859, 31, 9479), Speed(0, 0), Avoiding(0, 3112, 29395, 8872, 25357)], resume_at = None

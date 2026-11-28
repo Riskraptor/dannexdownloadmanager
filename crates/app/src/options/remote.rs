@@ -51,12 +51,21 @@ impl OptionsDialog {
             "Let phones and computers on the local network control DDM",
             true,
         );
-        let on = self.s.remote_on;
+        winui::checkbox_light(
+            ui,
+            o + vec2(21.0, 114.0),
+            &mut self.s.lan_boost,
+            // i18n: Options → Remote check box (off by default): LAN Boost, other computers' DDMs on the home network give this one the files they have or are downloading, and the other way; keep "LAN Boost" and DDM as they are
+            "LAN Boost: share downloads with your other DDMs",
+            true,
+        );
+        // The address and port serve both.
+        let on = self.s.remote_on || self.s.lan_boost;
         let color = if on { LIGHT_TEXT() } else { LIGHT_DISABLED() };
         text(
             &p,
             o.x + 21.0,
-            o.y + 131.0,
+            o.y + 153.0,
             // i18n: Options → Remote: label before the choice of the address DDM listens on
             crate::i18n::t("Listen on:"),
             color,
@@ -90,7 +99,7 @@ impl OptionsDialog {
         let shown: Vec<&str> = labels.iter().map(String::as_str).collect();
         if let Some(i) = winui::combo_light(
             ui,
-            r(o, 130.0, 118.0, 250.0, 21.0),
+            r(o, 130.0, 140.0, 250.0, 21.0),
             &shown,
             at,
             on,
@@ -99,10 +108,10 @@ impl OptionsDialog {
             self.s.remote_listen = values[i].clone();
         }
         // i18n: Options → Remote: label before the port number box
-        text(&p, o.x + 21.0, o.y + 159.0, crate::i18n::t("Port:"), color);
+        text(&p, o.x + 21.0, o.y + 181.0, crate::i18n::t("Port:"), color);
         winui::spin_box(
             ui,
-            r(o, 130.0, 146.0, 80.0, 21.0),
+            r(o, 130.0, 168.0, 80.0, 21.0),
             &mut self.port,
             1024,
             65535,
@@ -110,10 +119,13 @@ impl OptionsDialog {
             "opt-remote-port",
         );
         // What it does now: as saved, or what OK changes.
-        group(ui, o, 16.0, 178.0, 392.0, 96.0, "Status");
+        group(ui, o, 16.0, 200.0, 392.0, 92.0, "Status");
         let running = self.remote.as_ref().map(|r| r.status());
         let urls = self.remote.as_ref().map(|r| r.urls()).unwrap_or_default();
-        let changed = self.remote_config() != crate::remote::config(&self.from);
+        let changed = self.remote_config() != crate::remote::config(&self.from)
+            || self.s.lan_boost != self.from.lan_boost;
+        // Only LAN Boost listens: no page for phones.
+        let lan_only = !self.from.remote_on && self.from.lan_boost;
         use mdm_remote::Status;
         let (line, ok) = match &running {
             _ if changed => (
@@ -124,6 +136,11 @@ impl OptionsDialog {
             None | Some(Status::Off) => (
                 // i18n: Options → Remote → Status: the remote control is off
                 crate::i18n::t("Off: nothing on the network can reach DDM.").to_owned(),
+                true,
+            ),
+            Some(Status::Listening(_)) if lan_only => (
+                // i18n: Options → Remote → Status: only LAN Boost is on (not the remote control); keep "LAN Boost" and DDM as they are
+                crate::i18n::t("LAN Boost is on: only your paired DDMs can reach DDM.").to_owned(),
                 true,
             ),
             Some(Status::Listening(_)) => (
@@ -162,7 +179,7 @@ impl OptionsDialog {
         let (rect, cut) = winui::label_into(
             &p,
             o.x + 30.0,
-            o.y + 207.0,
+            o.y + 229.0,
             &line,
             ink,
             o.x + 400.0,
@@ -171,8 +188,11 @@ impl OptionsDialog {
         if cut {
             winui::full_on_hover(ui, rect, "opt-remote-state", &line);
         }
-        if !changed && let Some(first) = urls.first() {
-            readonly_ltr(ui, r(o, 30.0, 215.0, 364.0, 21.0), first);
+        if !changed
+            && !lan_only
+            && let Some(first) = urls.first()
+        {
+            readonly_ltr(ui, r(o, 30.0, 237.0, 364.0, 21.0), first);
         }
         if let Some(fp) = self.remote.as_ref().and_then(|r| r.fingerprint()) {
             let label = crate::i18n::fmt(
@@ -183,7 +203,7 @@ impl OptionsDialog {
             let (rect, cut) = winui::label_into(
                 &p,
                 o.x + 30.0,
-                o.y + 260.0,
+                o.y + 280.0,
                 &label,
                 LIGHT_TEXT(),
                 o.x + 400.0,
@@ -193,11 +213,11 @@ impl OptionsDialog {
                 winui::full_on_hover(ui, rect, "opt-remote-cert", &label);
             }
         }
-        // The paired devices.
+        // The paired devices: phones and computers, then the DDMs (LAN Boost).
         text(
             &p,
             o.x + 21.0,
-            o.y + 296.0,
+            o.y + 312.0,
             // i18n: Options → Remote: label above the list of paired phones and computers
             crate::i18n::t("Paired devices:"),
             LIGHT_TEXT(),
@@ -207,19 +227,40 @@ impl OptionsDialog {
             .as_ref()
             .map(|r| r.devices())
             .unwrap_or_default();
+        let peers = self.lan.as_ref().map(|l| l.peers()).unwrap_or_default();
         let when = |secs: i64| {
             crate::clock::local_at(secs)
                 .map(|t| crate::regional::short_date_time(t.naive_local()))
                 .unwrap_or_default()
         };
-        let rows: Vec<Vec<String>> = devices
+        let mut rows: Vec<Vec<String>> = devices
             .iter()
             .map(|d| vec![d.name.clone(), when(d.added), when(d.seen)])
             .collect();
+        // A paired DDM by its computer's name (its Last seen says Online while it is, or that its
+        // clock is too far off for it to be found).
+        rows.extend(peers.iter().map(|d| {
+            vec![
+                crate::i18n::isolate(&d.name),
+                when(d.added),
+                if let Some(n) = d.clock_off {
+                    crate::i18n::fmt(
+                        // i18n: Options → Remote → Paired devices, Last seen column: a paired DDM's computer clock is {n} minutes off this one's, too far for it to be found on the network (short)
+                        crate::i18n::t("Clock off by {n} min"),
+                        &[("n", &n.to_string())],
+                    )
+                } else if d.online {
+                    // i18n: Options → Remote → Paired devices, Last seen column: a paired DDM is on the network now
+                    crate::i18n::t("Online").to_owned()
+                } else {
+                    when(d.seen)
+                },
+            ]
+        }));
         let (_, del_key) = report(
             ui,
             o,
-            r(o, 16.0, 302.0, 392.0, 88.0),
+            r(o, 16.0, 318.0, 392.0, 74.0),
             &[
                 // i18n: column title: a paired phone's or computer's name
                 (crate::i18n::mark("Device"), 120.0),
@@ -234,48 +275,70 @@ impl OptionsDialog {
             "opt-remote-devices",
         );
         let sel = self.device_rows.selected.filter(|i| *i < rows.len());
-        let pair_kind = if on {
-            ButtonKind::Normal
-        } else {
-            ButtonKind::Disabled
+        let kind = |on: bool| {
+            if on {
+                ButtonKind::Normal
+            } else {
+                ButtonKind::Disabled
+            }
         };
+        let phones = self.s.remote_on;
         let pair = winui::why_disabled(
             winui::button_light(
                 ui,
-                r(o, 16.0, 398.0, 130.0, 21.0),
+                r(o, 16.0, 400.0, 130.0, 21.0),
                 // i18n: Options → Remote button: shows a code (and a QR code) that pairs a phone
                 "Pair a device...",
-                pair_kind,
+                kind(phones),
                 false,
             ),
-            !on,
+            !phones,
             // i18n: why Options → Remote → Pair a device... is greyed
             "Turn on the remote control first.",
         )
         .clicked();
-        let remove_kind = if sel.is_some() {
-            ButtonKind::Normal
-        } else {
-            ButtonKind::Disabled
-        };
+        let boost = self.s.lan_boost && self.lan.is_some();
+        let pair_ddm = winui::why_disabled(
+            winui::button_light(
+                ui,
+                r(o, 154.0, 400.0, 130.0, 21.0),
+                // i18n: Options → Remote button: pairs this DDM with another computer's DDM on the home network (LAN Boost); keep DDM as it is
+                "Pair with DDM...",
+                kind(boost),
+                false,
+            ),
+            !boost,
+            // i18n: why Options → Remote → Pair with DDM... is greyed; keep "LAN Boost" as it is
+            "Turn on LAN Boost first.",
+        )
+        .clicked();
         let remove = winui::button_light(
             ui,
-            r(o, 154.0, 398.0, 90.0, 21.0),
+            r(o, 292.0, 400.0, 90.0, 21.0),
             "Remove",
-            remove_kind,
+            kind(sel.is_some()),
             false,
         )
         .clicked()
             || del_key;
-        if pair && on {
+        if pair && phones {
             self.pair();
         }
-        // Unpaired at once (not on OK): a lost phone is refused from its next request on.
-        if remove
-            && let (Some(i), Some(r)) = (sel, &self.remote)
-            && let Some(d) = devices.get(i)
-        {
-            r.remove(&d.id);
+        if pair_ddm && boost {
+            self.pair_lan();
+        }
+        // Unpaired at once (not on OK): a lost phone, or a DDM, is refused from its next
+        // request on.
+        if remove && let Some(i) = sel {
+            match (i.checked_sub(devices.len()), &self.remote, &self.lan) {
+                (None, Some(r), _) => r.remove(&devices[i].id),
+                (Some(k), _, Some(l)) => {
+                    if let Some(d) = peers.get(k) {
+                        l.remove(&d.id);
+                    }
+                }
+                _ => {}
+            }
             self.device_rows.selected = None;
         }
         winui::paragraph(

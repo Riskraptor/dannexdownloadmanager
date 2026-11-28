@@ -1,0 +1,44 @@
+[package]
+name = "mdm-lan"
+description = "Dannex Download Manager's LAN Boost: paired DDMs on the home network give each other the files they have or are downloading, at local-network speed"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[dependencies]
+# The pairing's key exchange, the requests' keys and random values (the crypto library rustls
+# brings).
+aws-lc-rs.workspace = true
+axum.workspace = true
+base64.workspace = true
+bytes.workspace = true
+futures.workspace = true
+hex.workspace = true
+mdm-engine.workspace = true
+mdm-ipc.workspace = true
+mdm-remote.workspace = true
+reqwest = { workspace = true, features = ["json"] }
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+url.workspace = true
+# Pairing refuses an authority that isn't a small CA certificate (already in the tree through
+# rcgen).
+x509-parser = "0.18.1"
+
+[dev-dependencies]
+mdm-labserver.workspace = true
+# Pairing's tests make certificate authorities.
+rcgen.workspace = true
+tempfile.workspace = true
+tokio = { workspace = true, features = ["test-util"] }
+# The routes called as a service, from an address no test may bind (serve.rs).
+tower = { version = "0.5", features = ["util"] }
+
+[lints]
+workspace = true

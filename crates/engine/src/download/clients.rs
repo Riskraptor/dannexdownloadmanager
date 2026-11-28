@@ -318,12 +318,15 @@ pub(super) fn client_with(
     // can't reach (#35): check it here.
     net::check_url(route, url)?;
     let mut builder = Client::builder();
-    if !opts.extra_roots.is_empty() {
-        builder = builder.tls_certs_merge(
-            opts.extra_roots
-                .iter()
-                .filter_map(|der| reqwest::Certificate::from_der(der).ok()),
-        );
+    let certs = |ders: &[Vec<u8>]| -> Vec<reqwest::Certificate> {
+        ders.iter()
+            .filter_map(|der| reqwest::Certificate::from_der(der).ok())
+            .collect()
+    };
+    if !opts.trust_only.is_empty() {
+        builder = builder.tls_certs_only(certs(&opts.trust_only));
+    } else if !opts.extra_roots.is_empty() {
+        builder = builder.tls_certs_merge(certs(&opts.extra_roots));
     }
     // With an adapter chosen, the system's proxy is looked up now, so that it can be checked
     // (and a proxy on this computer recognised) like the others.

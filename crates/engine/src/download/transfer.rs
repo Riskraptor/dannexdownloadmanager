@@ -91,17 +91,24 @@ pub(super) async fn worker(
             ctx.shared.conn(id, |c| c.status = ConnStatus::Finished);
             return Ok(());
         };
-        let pace = if ctx.sources.is_multi() {
-            picked.src.pace(ctx.ttfb)
-        } else {
-            None
-        };
-        let Some(a) = ctx.shared.with_planner(|p| {
-            p.set_split_floor(floor);
-            p.assign_paced(id, after.take(), pace)
-        }) else {
-            ctx.shared.conn(id, |c| c.status = ConnStatus::Finished);
-            return Ok(());
+        // Its part: inside what the server holds when it holds only parts of the file
+        // (another DDM still downloading it, `take_work`).
+        let at = after.take();
+        let (picked, a) = match take_work(&ctx, id, picked, at, floor) {
+            Work::Go(picked, a) => (picked, a),
+            Work::Wait => {
+                after = at;
+                cancellable(&ctx.cancel, async {
+                    tokio::time::sleep(PARTS_WAIT).await;
+                    Ok(())
+                })
+                .await?;
+                continue;
+            }
+            Work::Done => {
+                ctx.shared.conn(id, |c| c.status = ConnStatus::Finished);
+                return Ok(());
+            }
         };
         ctx.shared.conn(id, |c| {
             c.status = ConnStatus::Connecting;
@@ -548,8 +555,14 @@ pub(super) async fn receive(
                 let want = chunk.len() as u64;
                 // Pay first: the wait is when other connections may split this segment, and
                 // the claim below then grants only what still belongs to it. Stop ends the
-                // wait (under a low limit it is seconds long; Stop used to wait it out).
+                // wait (under a low limit it is seconds long; Stop used to wait it out). Bytes
+                // from another computer's DDM on the home network don't count: a speed limit
+                // leaves room on the internet line, which they never cross.
+                let free = src.peer;
                 let paid = async {
+                    if free {
+                        return;
+                    }
                     ctx.shared.limiter.acquire(want).await;
                     for l in ctx.opts.shared_limits() {
                         l.acquire(want).await;
@@ -586,6 +599,9 @@ pub(super) async fn receive(
                 });
                 // Claimed bytes can't be taken over, so a lost segment has an empty buffer.
                 let refund = |n: u64| {
+                    if free {
+                        return;
+                    }
                     ctx.shared.limiter.refund(n);
                     for l in ctx.opts.shared_limits() {
                         l.refund(n);

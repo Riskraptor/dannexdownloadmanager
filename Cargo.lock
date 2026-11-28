@@ -4613,6 +4613,7 @@ dependencies = [
  "mdm-geo",
  "mdm-ipc",
  "mdm-labserver",
+ "mdm-lan",
  "mdm-remote",
  "mdm-sitegrab",
  "mdm-tools",
@@ -4828,6 +4829,33 @@ dependencies = [
  "tokio",
  "tokio-rustls",
  "url",
+]
+
+[[package]]
+name = "mdm-lan"
+version = "2.0.1"
+dependencies = [
+ "aws-lc-rs",
+ "axum",
+ "base64 0.23.1",
+ "bytes",
+ "futures",
+ "hex",
+ "mdm-engine",
+ "mdm-ipc",
+ "mdm-labserver",
+ "mdm-remote",
+ "rcgen",
+ "reqwest 0.13.5",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tempfile",
+ "tokio",
+ "tower",
+ "tracing",
+ "url",
+ "x509-parser",
 ]
 
 [[package]]

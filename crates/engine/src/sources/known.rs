@@ -7,7 +7,6 @@
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
-use reqwest::header::HeaderMap;
 use url::Url;
 
 use super::{Candidate, Origin};
@@ -85,12 +84,8 @@ pub(crate) fn lookup(name: &str, size: u64, own_host: &str) -> Vec<Candidate> {
         })
         .filter(|e| seen.insert(e.url.as_str().to_owned()))
         .map(|e| Candidate {
-            url: e.url.clone(),
-            origin: Origin::Elsewhere,
             priority: 500,
-            country: None,
-            headers: HeaderMap::new(),
-            needs_hash: false,
+            ..Candidate::new(e.url.clone(), Origin::Elsewhere)
         })
         .collect()
 }

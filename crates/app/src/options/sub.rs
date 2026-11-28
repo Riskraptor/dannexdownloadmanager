@@ -28,6 +28,8 @@ pub(super) enum Sub {
     Account(AccountEdit),
     /// Remote → Pair a device...: the code shown, until a device pairs or it is closed.
     Pair,
+    /// Remote → Pair with DDM... (LAN Boost): until it is closed.
+    PairLan,
     /// General → Add browser...: (the name it is listed by, as typed; its program).
     AddBrowser(String, String),
     /// Proxy / Socks → Advanced / Socks...: the proxy's kind, address and login, as edited.
@@ -48,6 +50,13 @@ impl OptionsDialog {
                     self.sub = Some(Sub::Pair);
                 } else if let Some(r) = &self.remote {
                     r.stop_pairing();
+                }
+            }
+            Sub::PairLan => {
+                if self.lan_pair_window(ctx) {
+                    self.sub = Some(Sub::PairLan);
+                } else if let Some(l) = &self.lan {
+                    l.close_pairing();
                 }
             }
             Sub::Login(row, mut site, mut user, mut pass) => {

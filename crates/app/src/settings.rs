@@ -313,6 +313,10 @@ pub struct Settings {
     /// Where it listens: "" every local network address, `127.0.0.1` this computer only, or
     /// one address (`mdm_remote::addrs::chosen`).
     pub remote_listen: String,
+    /// Options → Remote, LAN Boost (beyond IDM, crates/lan): the paired DDMs on the home network
+    /// give each other the files they have or are downloading. Off by default; on the remote
+    /// control's listener, address and port.
+    pub lan_boost: bool,
     /// After a download (beyond IDM, crate::after): what each category's downloads, or one
     /// download, are converted to and sent to once finished, and how.
     pub after: crate::after::Rules,
@@ -571,6 +575,7 @@ impl Default for Settings {
             remote_on: false,
             remote_port: mdm_remote::PORT,
             remote_listen: String::new(),
+            lan_boost: false,
             after: Default::default(),
             torrent_keep_sharing: false,
             torrent_associations: false,
@@ -825,7 +830,9 @@ impl Settings {
             upnp: self.torrent_upnp,
             port: (self.torrent_port != 0).then_some(self.torrent_port),
             dht: self.torrent_dht,
-            lsd: self.torrent_lsd,
+            // LAN Boost on: torrents find each other on the home network too (BitTorrent's local
+            // service discovery).
+            lsd: self.torrent_lsd || self.lan_boost,
             proxy,
             blocklist,
             // The chosen network adapter (#35, #143); the session takes it again when it starts.
