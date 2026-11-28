@@ -340,6 +340,7 @@ impl App {
         {
             self.limit_notice = None;
         }
+        self.network_dialogs(ctx);
         if std::mem::take(&mut self.exit_requested) {
             ctx.send_viewport_cmd(egui::ViewportCommand::Close);
         }
@@ -762,6 +763,7 @@ impl App {
                     self.settings.global_limit_on = c.global_on;
                     self.settings.global_limit_kb = c.global_kb;
                     self.settings.global_only_active = c.only_active;
+                    self.settings.network.leave_room = c.leave_room;
                     self.speed_settings = None;
                     self.apply_speed_limit();
                     self.dirty = true;

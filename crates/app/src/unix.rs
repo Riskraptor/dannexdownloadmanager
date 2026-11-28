@@ -9,6 +9,10 @@
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
+/// What the connection costs, and where the latency probe may ask (the network's watch).
+mod netcost;
+pub use self::netcost::*;
+
 /// The program to start again later: the AppImage file itself when running from one (its
 /// programs sit in a temporary mount), else this executable.
 pub fn program() -> Option<PathBuf> {

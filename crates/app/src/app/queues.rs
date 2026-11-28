@@ -41,6 +41,7 @@ impl App {
                 self.settings.limits_mb = limits.mb;
                 self.settings.limits_hours = limits.hours;
                 self.settings.limits_warn = limits.warn;
+                self.settings.network.plan = limits.plan;
                 self.dirty = true;
             }
             Action::Start(name) => {
@@ -90,6 +91,10 @@ impl App {
 
     pub(super) fn member_of(&self, i: &Item, now: Instant) -> Member {
         let id = i.id;
+        // Waiting for the network: left alone until it may go (the queue goes on with others).
+        if i.live.is_none() && self.net.holds.contains_key(&id) {
+            return Member::Held;
+        }
         match i.status {
             // Stopped by hand, or a failed one handed to the browser (#376): not retried.
             Status::Stopped | Status::Error if self.stopped_by_hand.contains(&id) => Member::Held,

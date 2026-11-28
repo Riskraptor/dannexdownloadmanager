@@ -73,6 +73,8 @@ pub struct OptionsDialog {
     /// File types → "Don't take files smaller than", as typed (KB).
     min_kb: String,
     hours: String,
+    /// Connection → "On a metered connection, hold files over … MB", as typed.
+    metered_mb: String,
     /// The exceptions' and site logins' lists: scroll and selection.
     exc_rows: winui::RowList,
     login_rows: winui::RowList,
@@ -189,6 +191,7 @@ impl OptionsDialog {
             mb: s.limits_mb.to_string(),
             min_kb: s.capture_min_kb.to_string(),
             hours: s.limits_hours.to_string(),
+            metered_mb: s.network.metered_mb.to_string(),
             s,
             page: 0,
             category: 0,
@@ -337,6 +340,7 @@ impl OptionsDialog {
                 s.limits_mb = self.mb.parse().unwrap_or(200).max(1);
                 s.capture_min_kb = self.min_kb.parse().unwrap_or(0);
                 s.limits_hours = self.hours.parse().unwrap_or(5).max(1);
+                s.network.metered_mb = self.metered_mb.parse().unwrap_or(100).max(1);
                 s.remote_port = self.remote_port();
                 Outcome::Done(s)
             }

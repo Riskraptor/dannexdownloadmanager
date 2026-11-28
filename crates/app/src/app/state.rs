@@ -291,6 +291,9 @@ pub struct App {
     pub(super) host_limits: std::sync::Arc<mdm_engine::hosts::HostLimits>,
     /// Scheduler → Download limits: traffic in the window, and what the limit holds back.
     pub(super) quota: crate::quota::Quota,
+    /// The network side (beyond IDM): metered connections, the data plan, "Leave room for other
+    /// apps", "Why is it slow?" (app/network.rs).
+    pub(super) net: crate::network::Network,
     /// "Show warning before stopping downloads": the notice, while open.
     pub(super) limit_notice: Option<dialogs::LimitNotice>,
     /// The notification-area icon (created on the first frame), the window hidden in it, and
@@ -453,6 +456,9 @@ impl Drop for App {
         // grabber's projects (a grab under way stopped, to continue at the next start).
         self.rss_saver.flush();
         self.stats.flush();
+        if let Some(s) = &mut self.net.store {
+            s.flush();
+        }
         self.grab_exit();
         // What the saver has in hand first, then the last state, written here and now.
         self.saver.flush();
@@ -781,6 +787,7 @@ impl App {
             global: std::sync::Arc::new(mdm_engine::limiter::Limiter::new(None)),
             host_limits: Default::default(),
             quota: Default::default(),
+            net: Default::default(),
             limit_notice: None,
             clip_seen: None,
             clip_asked: None,

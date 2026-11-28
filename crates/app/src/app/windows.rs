@@ -31,6 +31,9 @@ impl App {
                     if let (Some(s), "limits") = (&mut self.scheduler, tab) {
                         s.show_limits();
                     }
+                    if let (Some(s), "plan") = (&mut self.scheduler, tab) {
+                        s.show_plan();
+                    }
                 }
             },
             // Off-screen test copies: Tasks → Export / Import (`export:ef2`, `import:txt`), their
@@ -414,7 +417,8 @@ impl App {
                     self.options = self.options.take().map(|o| o.with_pairing());
                 }
             }
-            _ => {}
+            // The network's windows (app/why_slow.rs): why-slow, cap-ask, wait-ask, cap-notice.
+            _ => self.show_network(window, tab),
         }
     }
 

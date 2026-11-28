@@ -128,7 +128,8 @@ impl App {
                 } else {
                     it.status_text()
                 },
-                it.time_left(),
+                // A download waiting for the network says why there (Metered, At 00:00).
+                crate::network::held_text(it.id).unwrap_or_else(|| it.time_left()),
                 if it.live.is_some() {
                     model::rate(it.rate())
                 } else {

@@ -35,10 +35,22 @@
 #. {n} = a number (keep the braces as they are)
 #. the trailing ... means it is still going on: keep it
 @plural	Found {n} peer, connecting...|Found {n} peers, connecting...	Found {n} peer, connecting...|Found {n} peers, connecting...
+#. count in network.rs
+#. "Why is it slow?"; {n} connections, {speed} each
+#. {n} = a number (keep the braces as they are)
+@plural	Its {n} connection gets about {speed}. More connections add speed.|Each of its {n} connections gets about {speed}. More connections add speed.	Its {n} connection gets about {speed}. More connections add speed.|Each of its {n} connections gets about {speed}. More connections add speed.
+#. count in network.rs
+#. "Why is it slow?"; {n} connections, {speed} each; the test connection got as much without slowing the others
+#. {n} = a number (keep the braces as they are)
+@plural	Its {n} connection gets about {speed}; one more got as much without slowing it. More connections add speed.|Each of its {n} connections gets about {speed}; one more got as much without slowing the others. More connections add speed.	Its {n} connection gets about {speed}; one more got as much without slowing it. More connections add speed.|Each of its {n} connections gets about {speed}; one more got as much without slowing the others. More connections add speed.
 #. count in rssdlg.rs
 #. RSS feeds window, Download rules: how many articles the feeds hold now that the rule matches (it adds only new ones)
 #. {n} = a number (keep the braces as they are)
 @plural	Matches {n} article now (it adds new ones only):|Matches {n} articles now (it adds new ones only):	Matches {n} article now (it adds new ones only):|Matches {n} articles now (it adds new ones only):
+#. count in network.rs
+#. "Why is it slow?" headline: the download's server refuses more connections than {n}
+#. {n} = a number (keep the braces as they are)
+@plural	The server allows {n} connection|The server allows {n} connections	The server allows {n} connection|The server allows {n} connections
 #. count in a dialog box
 #. Cancel in Download File Info with downloads waiting behind it
 #. {n} = a number (keep the braces as they are)
@@ -61,6 +73,14 @@
 #. count in the download list (sizes, speeds, status)
 #. {n} = a number (keep the braces as they are)
 @plural	{n} byte|{n} bytes	{n} byte|{n} bytes
+#. count in network.rs
+#. "Why is it slow?", what was measured: {n} connections receiving
+#. {n} = a number (keep the braces as they are)
+@plural	{n} connection|{n} connections	{n} connection|{n} connections
+#. count in network.rs
+#. "Why is it slow?"; {n} connections waiting to try again
+#. {n} = a number (keep the braces as they are)
+@plural	{n} connection is trying again. The server or the network is unsteady.|{n} connections are trying again. The server or the network is unsteady.	{n} connection is trying again. The server or the network is unsteady.|{n} connections are trying again. The server or the network is unsteady.
 #. count in the main window
 #. {n} = a number (keep the braces as they are)
 @plural	{n} download|{n} downloads	{n} download|{n} downloads
@@ -222,6 +242,9 @@
 #. text in the Options window
 #. Options → General → Customize DDM menu items: when the browsers' menus change
 	A browser changes its menu when you next switch to it.	A browser changes its menu when you next switch to it.
+#. text in network.rs
+#. "Why is it slow?": the line's delay rose by {ms} milliseconds (another app's traffic), so DDM holds its downloads to {speed}
+	A call, a stream or a game is using your connection: its delay rose by {ms} ms, so DDM leaves it room and downloads at {speed}. It takes everything back when the line is free.	A call, a stream or a game is using your connection: its delay rose by {ms} ms, so DDM leaves it room and downloads at {speed}. It takes everything back when the line is free.
 #. text in the Options window
 #. Options → Accounts: what these accounts are, and the services' rule against sharing
 	A debrid service downloads a file host's link with your own paid account and gives DDM a direct link. Use only your own account: sharing an account or its links breaks the services' terms and can get it suspended. Downloads the browser already started stay as they are.	A debrid service downloads a file host's link with your own paid account and gives DDM a direct link. Use only your own account: sharing an account or its links breaks the services' terms and can get it suspended. Downloads the browser already started stay as they are.
@@ -374,6 +397,10 @@
 	Add torrent	Add torrent
 #. window title in the Add torrent window
 	Add trackers	Add trackers
+#. text in network.rs
+#. button in "Why is it slow?" of a torrent: opens Add trackers
+#. the trailing ... means it is still going on: keep it
+	Add trackers...	Add trackers...
 #. text in playlistdlg.rs
 #. asked before a playlist adds many downloads at once; {n} is how many
 #. {n} = a number (keep the braces as they are)
@@ -423,6 +450,9 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Afghanistan	Afghanistan
+#. button in network.rs
+#. button in "Why is it slow?": measure again
+	Again	Again
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Aland Islands	Aland Islands
@@ -444,6 +474,12 @@
 	All documents	All documents
 #. item in the Categories tree in the main window
 	All Downloads	All Downloads
+#. text in network.rs
+#. "Why is it slow?"; {speed} the limit for all downloads together
+	All downloads together are limited to {speed}.	All downloads together are limited to {speed}.
+#. text in network.rs
+#. "Why is it slow?"; {speed} all downloads together now, {best} the most this connection gave lately
+	All downloads together get {speed}, about the most this line has given lately ({best}). On Wi-Fi, nearer the router helps.	All downloads together get {speed}, about the most this line has given lately ({best}). On Wi-Fi, nearer the router helps.
 #. text in the speed graphs (a download's progress window, the main window's status bar)
 #. tooltip of the small graph in the main window's status bar: every download's speed together over the last minute; {rate} = its highest, like "1.250 MB/sec"
 #. {rate} = a speed such as "1.2 MB/sec" (keep the braces as they are)
@@ -487,6 +523,9 @@
 	Also delete the file from disk	Also delete the file from disk
 #. checkbox in the Options window
 	Also take files the browser would open (PDF, music, video)	Also take files the browser would open (PDF, music, video)
+#. text in network.rs
+#. "Why is it slow?": another finding under the main one; {finding} is its title
+	Also: {finding}	Also: {finding}
 #. text in the Options window
 #. Options → General → Keys...: a key name; translate key names as the keyboard shows them (e.g. Strg for Ctrl)
 	Alt	Alt
@@ -518,6 +557,9 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Anguilla	Anguilla
+#. text in network.rs
+#. "Why is it slow?" headline: a call, a stream or a game uses the connection, and DDM leaves it room
+	Another app needs the line	Another app needs the line
 #. text in the Options window
 #. Options → Connection → DNS: a DNS server the user types in
 #. the trailing ... means it is still going on: keep it
@@ -590,6 +632,11 @@
 #. text in the theme picker (View → Theme → Choose a theme...)
 #. theme picker: light or dark as the system's own setting is (follows it)
 	As the system	As the system
+#. text in network.rs
+	Ask again in a few seconds, once it has a speed to measure.	Ask again in a few seconds, once it has a speed to measure.
+#. text in the Scheduler window
+#. Scheduler → Data plan: checkbox; ask before a download whose size would pass a cap starts, and say when a cap is reached
+	Ask before a download would pass a cap	Ask before a download would pass a cap
 #. text in the Options window
 #. Options → Downloads: checkbox; after Batch download (and lists of links), DDM asks which queue they go to
 	Ask for the queue after a batch download	Ask for the queue after a batch download
@@ -619,6 +666,10 @@
 #. {mb} and {hours} are input boxes, drawn where they stand in the translation; keep the one line break: the second line sits under the first box
 #. {mb} = a number of megabytes; {hours} = a number of hours (keep the braces as they are)
 	At most {mb} MBytes\nin any {hours} hours	At most {mb} MBytes\nin any {hours} hours
+#. text in network.rs
+#. the download list's Time left column of a download waiting for the data plan's cheap hours; {time} when they start (22:00)
+#. {time} = a time of day (keep the braces as they are)
+	At {time}	At {time}
 #. text in the Link grabber window; text in the Site grabber window (Tasks → Run site grabber)
 #. Link grabber: a filter button: links to sound files (music)
 #. Site grabber: a file type to collect
@@ -760,6 +811,8 @@
 #. Statistics, over the bar chart: the day of the last 30 that the most came; {date} = a date like 31/10/2026, {size} = like "2.10 GB"
 #. {size} = a file size such as "4.2 MB" (keep the braces as they are)
 	Busiest day: {date}, {size}	Busiest day: {date}, {size}
+#. text in the Scheduler window
+	Busiest sites	Busiest sites
 #. text in the Link grabber window
 #. Link grabber, a link's status: the server asked to try later (429, 503)
 	Busy, try later	Busy, try later
@@ -803,6 +856,9 @@
 	Cannot read the file: {error}	Cannot read the file: {error}
 #. text in errors.rs
 	cannot resume: {detail}	cannot resume: {detail}
+#. text in network.rs
+#. the download list's Time left column of a download waiting because the data plan's cap is reached (or would be passed)
+	Cap reached	Cap reached
 #. text in extension.rs
 #. the headline of the window that offers the browser extension
 	Catch downloads from your browser	Catch downloads from your browser
@@ -842,6 +898,10 @@
 #. text in the Scheduler window
 #. link after "Windows' power options don't allow wake timers": opens Power Options' advanced settings, where it can be changed
 	Change	Change
+#. text in network.rs; text in the Scheduler window
+#. title of the window saying a download waits for the data plan's cheap hours
+#. Scheduler → Data plan: checkbox before the cheap hours' times (from … to …), when data costs less (a "night bundle")
+	Cheap hours	Cheap hours
 #. text in the Add Metalink window (a Metalink's files to download)
 #. Add Metalink, column title: the hash the file is checked with
 	Check	Check
@@ -956,7 +1016,7 @@
 	Client	Client
 #. text in the Options window
 	Clock:	Clock:
-#. text in the Checksum window; text in the main window (menus, toolbar, Categories pane); button in crashui.rs; button in a dialog box; button in extension.rs; button in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in helpers.rs; button in the download list; button in the Options window; button in rssdlg.rs; button in the Site grabber window (Tasks → Run site grabber); button in the Statistics window (Downloads → Statistics); text in the theme picker (View → Theme → Choose a theme...); button in torrentfiles.rs; text in standard windows
+#. text in the Checksum window; text in the main window (menus, toolbar, Categories pane); button in crashui.rs; button in a dialog box; button in extension.rs; button in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in helpers.rs; button in the download list; button in network.rs; button in the Options window; button in rssdlg.rs; button in the Site grabber window (Tasks → Run site grabber); button in the Statistics window (Downloads → Statistics); text in the theme picker (View → Theme → Choose a theme...); button in torrentfiles.rs; text in standard windows
 #. both verbs: Verify = check the file now; Close = close the window
 #. tooltip of the × that closes the Categories pane
 #. verb: closes this window
@@ -1036,6 +1096,9 @@
 #. page title in the Options window
 #. Options → Connection: the page's title
 	Connections and limits	Connections and limits
+#. text in network.rs
+#. "Why is it slow?" headline
+	Connections keep dropping	Connections keep dropping
 #. group box title in the Options window
 #. Options → Connection: group box: how many connections a download opens to its server
 	Connections per download	Connections per download
@@ -1121,6 +1184,9 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Côte d'Ivoire	Côte d'Ivoire
+#. text in the Scheduler window
+#. Scheduler → Data plan: checkbox before a number box (megabytes): stop downloading when this much came today
+	Daily cap	Daily cap
 #. message or event log entry in the main window; window title in a dialog box; text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 	Dannex Download Manager	Dannex Download Manager
 #. text in unix.rs
@@ -1159,6 +1225,12 @@
 #. text in the theme picker (View → Theme → Choose a theme...)
 #. theme picker: the theme's dark side
 	Dark	Dark
+#. text in network.rs; window title in network.rs
+#. title of the data plan's windows (Scheduler → Data plan)
+	Data cap	Data cap
+#. text in the Scheduler window
+#. the Scheduler's page (and its checkbox) for the data plan: cheap hours and caps on what is downloaded
+	Data plan	Data plan
 #. text in the Options window
 	Date order:	Date order:
 #. page title in the Options window
@@ -1211,6 +1283,8 @@
 #. message or event log entry in the main window
 #. the kind of file View → Theme → Export this theme writes
 	DDM themes	DDM themes
+#. text in a dialog box
+	DDM watches the line's delay while it downloads	DDM watches the line's delay while it downloads
 #. text in the Options window
 #. Options → General: label before Edit...: which of DDM's commands the browsers' right-click menu shows
 	DDM's commands in the browsers' right-click menu	DDM's commands in the browsers' right-click menu
@@ -1227,6 +1301,9 @@
 #. button in the Options window
 #. button: put back the default list
 	Default	Default
+#. text in network.rs
+#. "Why is it slow?", what was measured: the line's queueing delay in milliseconds
+	delay +{ms} ms	delay +{ms} ms
 #. message or event log entry in the main window; button in a dialog box; button in the Options window; button in rssdlg.rs
 #. button: deletes the category
 #. verb: delete the item
@@ -1286,6 +1363,9 @@
 #. text in errors.rs
 #. {error} = an error message (keep the braces as they are)
 	disk error: {error}	disk error: {error}
+#. text in network.rs
+#. "Why is it slow?", what was measured: the share of time spent waiting for the disk
+	disk {percent}	disk {percent}
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Djibouti	Djibouti
@@ -1355,6 +1435,9 @@
 #. text in the Options window
 #. Options → General → Customize DDM menu items: the browser's right-click command on a page (as the browser extension names it)
 	Download all videos and audio with DDM	Download all videos and audio with DDM
+#. button in network.rs; text in network.rs
+#. button: start a download that waits for the network (metered, cheap hours, a cap) now
+	Download anyway	Download anyway
 #. window title in a dialog box; text in a dialog box; text in a notification by the tray icon when downloads complete; text in the Options window
 #. a notification's title when one download is complete (its text is the file's name)
 	Download complete	Download complete
@@ -1676,6 +1759,9 @@
 #. text in the Add torrent window
 #. Torrent settings, at the bottom
 	Fetched again every 7 days. Changes apply when no torrent is running.	Fetched again every 7 days. Changes apply when no torrent is running.
+#. text in network.rs
+#. "Why is it slow?" headline of a torrent
+	Few peers share this torrent	Few peers share this torrent
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Fiji	Fiji
@@ -1732,6 +1818,9 @@
 #. text in the Scheduler window
 #. tab title: the downloads the queue holds
 	Files in the queue	Files in the queue
+#. text in the Scheduler window
+#. Scheduler → Data plan: radio button before a number box (megabytes): files bigger than this wait for the cheap hours
+	Files over	Files over
 #. button in a download's Properties window
 #. File Properties button that opens the selected torrent's file list
 #. the trailing ... means it opens a window: keep it
@@ -1846,6 +1935,9 @@
 #. option (radio button) in the Options window
 #. Options → Sites Logins → Cookies for video sites: read the cookies of the browser chosen in the list after it
 	From browser:	From browser:
+#. text in the Scheduler window
+#. Scheduler → Data plan: before a number box, the day of the month the monthly cap starts again (a billing day)
+	from day	from day
 #. text in the Batch download window
 #. why Batch download's OK is greyed
 	From must come before To	From must come before To
@@ -1864,6 +1956,9 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Gambia	Gambia
+#. text in the Scheduler window
+#. unit after a number box: gigabytes
+	GB	GB
 #. text in the download list (sizes, speeds, status); text in the Options window; text in a download's progress window
 #. category name: files of no particular kind
 #. tab title: general settings
@@ -2128,6 +2223,11 @@
 #. Options → Remote → Status: it could not start; {error} = the system's reason
 #. {error} = an error message (keep the braces as they are)
 	It could not start: {error}	It could not start: {error}
+#. text in network.rs
+	It doesn't send the file in parts, so more connections can't help.	It doesn't send the file in parts, so more connections can't help.
+#. text in network.rs
+#. "Why is it slow?" when nothing slows it; {speed} its speed
+	It gets {speed}. Your line, the server and DDM all have room.	It gets {speed}. Your line, the server and DDM all have room.
 #. text in extracting archives (a download's log, the Archive password window)
 #. why an archive wasn't extracted (after "Couldn't extract {name}: ")
 	it holds too many files or folders	it holds too many files or folders
@@ -2140,12 +2240,17 @@
 #. text in extracting archives (a download's log, the Archive password window)
 #. why an archive wasn't extracted (after "Couldn't extract {name}: ")
 	it is not an archive DDM extracts	it is not an archive DDM extracts
+#. text in network.rs
+#. "Why is it slow?" headline
+	It isn't downloading	It isn't downloading
 #. text in extracting archives (a download's log, the Archive password window)
 #. why an archive wasn't extracted (after "Couldn't extract {name}: ")
 	it needs a password	it needs a password
 #. text in the Add torrent window
 #. Torrent settings, under "Find peers on the local network"
 	It tells the computers on your network which torrents you have.	It tells the computers on your network which torrents you have.
+#. text in network.rs
+	It turns more away. Another mirror, or a quieter hour, may be faster.	It turns more away. Another mirror, or a quieter hour, may be faster.
 #. text in extracting archives (a download's log, the Archive password window)
 #. why an archive wasn't extracted (after "Couldn't extract {name}: ")
 	it was stopped	it was stopped
@@ -2153,9 +2258,18 @@
 #. why an archive wasn't extracted (after "Couldn't extract {name}: "); sizes like "4.00 GB"
 #. {size} = a file size such as "4.2 MB" (keep the braces as they are)
 	it would write {size}, more than the {limit} there is room or reason for	it would write {size}, more than the {limit} there is room or reason for
+#. text in network.rs
+#. "Why is it slow?"; {speed} the limit (120 KB/sec)
+	It's limited to {speed}.	It's limited to {speed}.
+#. text in network.rs
+#. "Why is it slow?" headline: the download waits for the network (metered, cheap hours, a cap)
+	It's waiting	It's waiting
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Italy	Italy
+#. text in network.rs
+#. "Why is it slow?"; {percent} of the connections' time spent waiting for the disk
+	Its connections spent {percent} of their time waiting for the disk. A faster drive, or fewer programs writing to it, helps.	Its connections spent {percent} of their time waiting for the disk. A faster drive, or fewer programs writing to it, helps.
 #. text in errors.rs
 #. {error} = an error message (keep the braces as they are)
 	its files could not be written: {error}	its files could not be written: {error}
@@ -2181,6 +2295,9 @@
 	Jump to the download whose name starts with it	Jump to the download whose name starts with it
 #. text in the dates and times (the Scheduler window, the download list, Statistics)
 	June	June
+#. text in network.rs
+#. "Why is it slow?" headline: too early to measure
+	Just started	Just started
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Kazakhstan	Kazakhstan
@@ -2272,6 +2389,9 @@
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: label of the patterns of addresses neither explored nor collected
 	Leave out addresses like:	Leave out addresses like:
+#. text in a dialog box
+#. Speed Limiter settings (and Downloads → Speed Limiter): checkbox; DDM yields speed while another app (a call, a stream, a game) needs the line, and takes it all back when the line is free
+	Leave room for other apps	Leave room for other apps
 #. text in the Options window
 #. Options → File types: over Edit list...: addresses (with * patterns) whose downloads stay with the browser
 	Leave these addresses to the browser:	Leave these addresses to the browser:
@@ -2330,6 +2450,9 @@
 #. text in the theme picker (View → Theme → Choose a theme...)
 #. theme picker: the toolbar's icons as thin coloured lines
 	Line	Line
+#. text in network.rs
+#. "Why is it slow?", what was measured: the most all downloads together got on this connection lately
+	line's best {speed}	line's best {speed}
 #. window title in the Link grabber window; group box title in the Options window
 #. Options → Archives: group box title
 	Link grabber	Link grabber
@@ -2498,6 +2621,13 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Mayotte	Mayotte
+#. text in the Options window; text in the Scheduler window
+#. unit after a number box: megabytes
+	MB	MB
+#. text in network.rs
+#. "Why is it slow?" while it measures (a few seconds)
+#. the trailing ... means it is still going on: keep it
+	Measuring...	Measuring...
 #. text in whereis.rs
 #. how far a download's server is, by its round trip (60 to 150 ms)
 	medium	medium
@@ -2508,6 +2638,15 @@
 #. message or event log entry in the main window
 #. the kind of file the Open dialog lists (.metalink, .meta4)
 	Metalink files	Metalink files
+#. text in network.rs
+#. the download list's Time left column of a download waiting because the connection is metered (counted or charged data)
+	Metered	Metered
+#. text in network.rs
+#. title of the window saying a download waits because the connection is metered
+	Metered connection	Metered connection
+#. text in the Options window
+#. Options → Connection, after the metered-connection setting: the connection is metered now
+	metered now	metered now
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Mexico	Mexico
@@ -2550,6 +2689,9 @@
 #. text in the Options window
 #. a date's order: month first (10/30/2026)
 	Month, day, year	Month, day, year
+#. text in the Scheduler window
+#. Scheduler → Data plan: checkbox before a number box (gigabytes): stop downloading when this much came this month
+	Monthly cap	Monthly cap
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Montserrat	Montserrat
@@ -2842,8 +2984,13 @@
 #. Video helpers: no copy of this helper yet
 	Not installed yet	Not installed yet
 #. text in the Options window
+#. Options → Connection, after the metered-connection setting: the connection is not metered now
+	not metered now	not metered now
+#. text in the Options window
 #. Options → General → Download panels: before a number of seconds: the button doesn't show over a video or sound shorter than that (0: any length)
 	Not on media shorter than (seconds):	Not on media shorter than (seconds):
+#. text in the Options window; text in the Scheduler window
+	Not on this system yet: DDM can't tell a metered connection here	Not on this system yet: DDM can't tell a metered connection here
 #. text in a dialog box
 #. tooltip of the greyed "Only while I'm using the computer" (Speed Limiter settings) on Linux and macOS
 	Not on this system yet: DDM can't tell here whether you are using the computer, so the limit applies all the time	Not on this system yet: DDM can't tell here whether you are using the computer, so the limit applies all the time
@@ -2862,13 +3009,24 @@
 #. text in the Statistics window (Downloads → Statistics)
 #. Statistics: inside an empty list (top sites, file types)
 	Nothing downloaded yet	Nothing downloaded yet
+#. text in network.rs
+#. "Why is it slow?" headline: nothing slows the download
+	Nothing holds it back	Nothing holds it back
 #. message or event log entry in the main window
 	Nothing to download in {item}: drop links, a .torrent file, or a list of addresses (.txt, .ef2).	Nothing to download in {item}: drop links, a .torrent file, or a list of addresses (.txt, .ef2).
+#. text in the Scheduler window
+	Nothing yet	Nothing yet
 #. text in the tray icon's menu
 #. tray menu (and View → DDM tray icon): a check item; a small, quiet notification when a download completes
 	Notify when downloads complete	Notify when downloads complete
 #. text in the dates and times (the Scheduler window, the download list, Statistics)
 	November	November
+#. text in a dialog box
+#. Speed Limiter settings, under "Leave room for other apps": another app needs the line now; {speed} DDM's total speed meanwhile, {ms} the line's delay above its quickest
+	Now: another app needs the line (+{ms} ms), downloads at {speed}	Now: another app needs the line (+{ms} ms), downloads at {speed}
+#. text in a dialog box
+#. Speed Limiter settings, under "Leave room for other apps": the line is free, DDM takes everything; {ms} its delay above its quickest
+	Now: the line is free (+{ms} ms), downloads take it all	Now: the line is free (+{ms} ms), downloads take it all
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: the address it is reading now; {address} is a web address
 	Now: {address}	Now: {address}
@@ -2891,7 +3049,7 @@
 #. text in the Link grabber window
 #. Link grabber, a link's status: the server hasn't the file; {status} is the HTTP code (404)
 	Offline ({status})	Offline ({status})
-#. button in the Batch download window; button in categories.rs; text in the Checksum window; button in a dialog box; text in extracting archives (a download's log, the Archive password window); text in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in langpick.rs; button in the What's new note a new version shows once after an update; button in the Options window; button in a download's Properties window; button in the Scheduler window; button in the toolbar and its Customize toolbar window (View → Toolbar); button in the Add torrent window
+#. button in the Batch download window; button in categories.rs; text in the Checksum window; button in a dialog box; text in extracting archives (a download's log, the Archive password window); text in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in langpick.rs; button in network.rs; button in the What's new note a new version shows once after an update; button in the Options window; button in a download's Properties window; button in the Scheduler window; button in the toolbar and its Customize toolbar window (View → Toolbar); button in the Add torrent window
 	OK	OK
 #. text in the theme picker (View → Theme → Choose a theme...)
 #. an accent colour's name (View → Theme → Choose a theme...)
@@ -2899,6 +3057,9 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Oman	Oman
+#. text in the Options window
+#. Options → Connection: checkbox before a number box (megabytes): on a metered connection (counted or charged data), bigger files wait for another connection
+	On a metered connection, hold files over	On a metered connection, hold files over
 #. text in the Scheduler window
 #. the Scheduler, under "Wake the computer to run this queue" (Windows): its power option "Allow wake timers" is off, on battery
 	On battery, Windows' power options don't allow wake timers	On battery, Windows' power options don't allow wake timers
@@ -2944,12 +3105,18 @@
 #. tooltip (why a control is greyed) in the Download video window
 #. why "Put them into the video" is greyed: the chosen file type can't hold subtitles
 	Only MP4 and MKV videos can hold subtitles	Only MP4 and MKV videos can hold subtitles
+#. checkbox in the Scheduler window
+#. Scheduler → Data plan: checkbox; the plan applies only while the connection is metered (a phone's data, a hotspot)
+	Only on metered connections	Only on metered connections
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: explore only the pages in the start address's folder and below it (part of a site), not those above it
 	Only pages under the start address's folder	Only pages under the start address's folder
 #. text in the Options window
 #. Options → Remote, at the bottom of the page
 	Only paired devices see or change anything. The first time, the phone's browser warns about DDM's own certificate: its fingerprint is the one above.	Only paired devices see or change anything. The first time, the phone's browser warns about DDM's own certificate: its fingerprint is the one above.
+#. option (radio button) in the Scheduler window
+#. Scheduler → Data plan: what waits for the cheap hours: only the downloads chosen with right-click → Wait for cheap hours
+	Only the files I choose	Only the files I choose
 #. text in playlistdlg.rs
 #. in Download video, a list longer than DDM lists: only its first {n} videos are shown
 #. {n} = a number (keep the braces as they are)
@@ -3794,6 +3961,10 @@
 	Speed Limiter	Speed Limiter
 #. window title in a dialog box
 	Speed Limiter settings	Speed Limiter settings
+#. text in network.rs
+#. button in "Why is it slow?": opens Speed Limiter settings
+#. the trailing ... means it is still going on: keep it
+	Speed Limiter settings...	Speed Limiter settings...
 #. message or event log entry in the main window
 #. tooltip on the disabled Rename box when the file is one part of a split archive (.part1.rar, .7z.001…)
 	Split archive volumes keep their names for extraction	Split archive volumes keep their names for extraction
@@ -3818,6 +3989,9 @@
 #. checkbox in the Options window
 #. Options → Downloads: checkbox; the file starts coming in while Download File Info waits for an answer
 	Start fetching while Download File Info is open	Start fetching while Download File Info is open
+#. text in network.rs
+#. "Why is it slow?" for a download that is stopped or finished
+	Start it, then ask again.	Start it, then ask again.
 #. text in the tray icon's menu
 	Start main download queue	Start main download queue
 #. text in remote.rs
@@ -3973,6 +4147,9 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Tajikistan	Tajikistan
+#. text in network.rs
+#. button in "Why is it slow?": untick "Leave room for other apps"
+	Take all the speed	Take all the speed
 #. text in the Options window
 #. Options → General: group box over the list of web browsers whose downloads DDM takes
 	Take downloads from these browsers:	Take downloads from these browsers:
@@ -4011,6 +4188,9 @@
 #. button in the Options window
 #. the trailing ... means it opens a window: keep it
 	Test browser integration...	Test browser integration...
+#. text in network.rs
+#. "Why is it slow?", what was measured: the test connection's speed
+	test {speed}	test {speed}
 #. text in the theme picker (View → Theme → Choose a theme...)
 #. theme picker: a label before the download list's text size
 	Text size:	Text size:
@@ -4152,6 +4332,9 @@
 #. text in extension.rs
 #. a check of Test browser integration: the browsers are set up, but the small helper program they start (dannexdownloadmanager-nmhost) is gone
 	The helper program the browsers start is missing	The helper program the browsers start is missing
+#. text in network.rs
+#. "Why is it slow?" headline: the limit for all downloads together (Speed Limiter settings)
+	The limit for all downloads holds it	The limit for all downloads holds it
 #. message or event log entry in the main window; text in the Options window
 #. {error} = an error message (keep the braces as they are)
 	The list could not be saved: {error}	The list could not be saved: {error}
@@ -4192,6 +4375,9 @@
 #. text in errors.rs; text in torrent downloads
 #. an error: the network adapter chosen in Options (a VPN's, usually) is off or gone; {adapter} its name
 	the network adapter {adapter} is not connected	the network adapter {adapter} is not connected
+#. message or event log entry in the main window
+#. event log entry: a download that waited for the network (metered, cheap hours, a cap) may go on now
+	The network allows it now: going on	The network allows it now: going on
 #. message or event log entry in the main window
 #. event log entry: the download kept failing on the network for about an hour and is no longer started again by itself
 	The network failed too long; no longer trying by itself	The network failed too long; no longer trying by itself
@@ -4261,6 +4447,15 @@
 	The server didn't answer. Check the address and your connection (and the proxy in Options).	The server didn't answer. Check the address and your connection (and the proxy in Options).
 #. text in errors.rs
 	the server is busy ({status}); try again later	the server is busy ({status}); try again later
+#. text in network.rs
+#. "Why is it slow?" headline
+	The server limits each connection	The server limits each connection
+#. text in network.rs
+#. "Why is it slow?" headline: the server doesn't split the file into parts (no ranges)
+	The server sends it over one connection	The server sends it over one connection
+#. text in network.rs
+#. "Why is it slow?" headline: the server gives this download no more, whatever DDM does
+	The server sends no faster	The server sends no faster
 #. text in errors.rs
 	the server sent a web page instead of the file (sign-in needed or the link expired?)	the server sent a web page instead of the file (sign-in needed or the link expired?)
 #. text in errors.rs
@@ -4286,6 +4481,9 @@
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: the start page is one robots.txt keeps robots from
 	The site's robots.txt asks robots not to visit the start page. Untick Follow the site's robots.txt to grab it anyway.	The site's robots.txt asks robots not to visit the start page. Untick Follow the site's robots.txt to grab it anyway.
+#. text in network.rs
+#. "Why is it slow?" headline
+	The Speed Limiter holds it	The Speed Limiter holds it
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: the start address leads to a file, not a page
 	The start address is a file, not a page, and not of a type being collected.	The start address is a file, not a page, and not of a type being collected.
@@ -4413,9 +4611,13 @@
 #. text in the Add torrent window
 #. a magnet link's lookup, after 30 seconds: it can't find any peer at all
 	This magnet link names no trackers and the DHT is off, so no peer can be found.	This magnet link names no trackers and the DHT is off, so no peer can be found.
-#. text in the Statistics window (Downloads → Statistics)
+#. text in the Scheduler window; text in the Statistics window (Downloads → Statistics)
+#. Scheduler → Data plan, what was downloaded: the label before this month's (or billing cycle's) total
 #. Statistics, column title: what came this month
 	This month	This month
+#. text in network.rs
+#. the data plan's monthly cap is reached; {limit} the cap, {date} the day the month starts again
+	This month's {limit} cap is reached. Downloads wait until {date}.	This month's {limit} cap is reached. Downloads wait until {date}.
 #. text in a download's progress window
 #. reason shown on the Rename box when the entered name is a reserved device name on Windows (CON, NUL, COM1…)
 	This name is reserved by Windows	This name is reserved by Windows
@@ -4508,14 +4710,21 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Timor-Leste	Timor-Leste
+#. text in the Scheduler window
+#. Scheduler → Data plan: between the two times of the cheap hours (from … to …)
+	to	to
 #. text in unix.rs
 #. Linux, after a missing library's name: {command} = the terminal command that installs it ("sudo apt install libxkbcommon-x11-0"), left as it is
 	To install what's missing: {command}	To install what's missing: {command}
 #. text in the Batch download window
 	To:	To:
-#. text in the Statistics window (Downloads → Statistics)
+#. text in the Scheduler window; text in the Statistics window (Downloads → Statistics)
+#. Scheduler → Data plan, what was downloaded: the label before today's total
 #. Statistics, column title: what came today
 	Today	Today
+#. text in network.rs
+#. the data plan's daily cap is reached; {limit} the cap
+	Today's {limit} cap is reached. Downloads wait until tomorrow.	Today's {limit} cap is reached. Downloads wait until tomorrow.
 #. text in the Scheduler window
 #. link under the calendar: {date} = today's date
 	Today: {date}	Today: {date}
@@ -4559,8 +4768,9 @@
 #. text in torrent downloads
 #. an error: Torrent settings ask for the proxy, and Options → Proxy / Socks has no SOCKS5 one
 	Torrent settings say to use the proxy, but Proxy / Socks has no SOCKS5 proxy	Torrent settings say to use the proxy, but Proxy / Socks has no SOCKS5 proxy
-#. text in the download list (sizes, speeds, status)
+#. text in the download list (sizes, speeds, status); text in the Scheduler window
 #. category name: torrent downloads (BitTorrent)
+#. Scheduler → Data plan, Busiest sites: what torrents downloaded (from their peers, no site)
 	Torrents	Torrents
 #. text in torrent downloads
 #. an error, with the reason
@@ -4624,6 +4834,9 @@
 #. tooltip (why a control is greyed) in the Options window
 #. why Options → Remote → Pair a device... is greyed
 	Turn on the remote control first.	Turn on the remote control first.
+#. text in network.rs
+#. button in "Why is it slow?": turn the Speed Limiter off for this download
+	Turn the limiter off	Turn the limiter off
 #. text in a dialog box
 	Turn the limiter on whenever Dannex Download Manager starts	Turn the limiter on whenever Dannex Download Manager starts
 #. text in countries.rs
@@ -4762,6 +4975,10 @@
 #. Options → Virus checking: button that fills in an antivirus program found on this computer; {name} is its name ("Microsoft Defender")
 #. {name} = a file name (keep the braces as they are)
 	Use {name}	Use {name}
+#. text in network.rs
+#. button in "Why is it slow?": let the download open {n} connections to its server
+#. {n} = a number (keep the braces as they are)
+	Use {n} connections	Use {n} connections
 #. text in the Options window
 	Used by the list of downloads and the Scheduler.	Used by the list of downloads and the Scheduler.
 #. text in the Options window
@@ -4849,6 +5066,9 @@
 #. why an archive wasn't extracted (after "Couldn't extract {name}: "); {n} is the volume's number
 #. {n} = a number (keep the braces as they are)
 	volume {n} of it is missing	volume {n} of it is missing
+#. button in network.rs
+#. button in the window saying a download waits (Data cap, Metered connection, Cheap hours): it waits
+	Wait	Wait
 #. text in remote.rs
 #. remote control page (on a phone): codes were tried too fast
 	Wait a moment, then try again.	Wait a moment, then try again.
@@ -4864,6 +5084,10 @@
 #. a download's status (state it is in, not a command): waiting in a queue for its turn
 #. a download's status (state it is in, not a command): waiting in a queue
 	Waiting	Waiting
+#. text in network.rs
+#. why a download waits; {time} when the data plan's cheap hours start
+#. {time} = a time of day (keep the braces as they are)
+	Waiting for cheap hours, from {time}.	Waiting for cheap hours, from {time}.
 #. text in the Options window
 #. Options → Remote → Pair a device: how long the code stays valid; {time} = minutes:seconds ("9:58")
 #. {time} = a time of day (keep the braces as they are)
@@ -4871,8 +5095,17 @@
 #. text in autohelpers.rs
 #. a video download's log entry: DDM is still getting what it needs for videos (it was offline); the video starts by itself once that is done
 	Waiting until everything is ready: the video then starts by itself	Waiting until everything is ready: the video then starts by itself
+#. text in network.rs
+#. why a download waits; it starts again by itself
+	Waiting: the connection is metered. It goes on by itself on another one.	Waiting: the connection is metered. It goes on by itself on another one.
 #. message or event log entry in the main window
 	Waiting: the download limit is reached (Scheduler)	Waiting: the download limit is reached (Scheduler)
+#. text in network.rs
+#. why a download waits: the data plan's monthly cap is reached, or this file would pass it
+	Waiting: this month's data cap. It goes on when the month starts again.	Waiting: this month's data cap. It goes on when the month starts again.
+#. text in network.rs
+#. why a download waits: the data plan's daily cap is reached, or this file would pass it
+	Waiting: today's data cap. It goes on tomorrow.	Waiting: today's data cap. It goes on tomorrow.
 #. text in the Scheduler window
 #. checkbox in the Scheduler, under the start time: wake the computer from sleep shortly before the queue starts, and keep it awake while the queue runs
 	Wake the computer to run this queue	Wake the computer to run this queue
@@ -4950,6 +5183,12 @@
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber template: the pages and what they need, to read the site without a connection
 	Whole site for offline reading	Whole site for offline reading
+#. window title in network.rs
+#. the window that says what holds a download back (right-click → Why is it slow?)
+	Why is it slow?	Why is it slow?
+#. link (opens a web page) in a download's progress window
+#. progress window: link after the download's speed; opens "Why is it slow?"
+	Why slow?	Why slow?
 #. text in the Scheduler window
 #. the Scheduler, under "Wake the computer to run this queue" (Windows): "Allow wake timers" is on when plugged in, off on battery
 	Windows allows wake timers only while plugged in	Windows allows wake timers only while plugged in
@@ -5011,17 +5250,26 @@
 #. text in extension.rs
 #. a row of the browser extension's window when no browser was found by name
 	Your browser	Your browser
+#. text in network.rs
+#. "Why is it slow?" headline: the user's internet connection (or Wi-Fi) is full
+	Your connection is full	Your connection is full
 #. text in the Options window
 	Your default browser isn't one DDM knows: a current Chrome's User-Agent	Your default browser isn't one DDM knows: a current Chrome's User-Agent
 #. text in the Options window
 #. tooltip; {browser} is a browser and its version, e.g. "Brave 157"
 	Your default browser's User-Agent: {browser}	Your default browser's User-Agent: {browser}
+#. text in network.rs
+#. "Why is it slow?" headline
+	Your disk is the limit	Your disk is the limit
 #. text in the settings
 #. Options → DNS: the name of a DNS the user typed in, in messages: "your DNS (DNS over TLS)"
 	your DNS ({how})	your DNS ({how})
 #. text in errors.rs
 #. a download's error: the signed-in Google account may not download this Drive file
 	your Google account has no access to this file, or its owner turned off downloading	your Google account has no access to this file, or its owner turned off downloading
+#. text in network.rs
+#. "Why is it slow?"; {speed} what this server gives the download
+	Your line has room, but this server gives it {speed} however many connections ask.	Your line has room, but this server gives it {speed} however many connections ask.
 #. text in helpers.rs
 #. Video helpers: the person's own gallery-dl is too old and not used; {version} = its version, {oldest} = the oldest DDM can use
 #. {version} = a version number (keep the braces as they are)
@@ -5155,6 +5403,9 @@
 #. text in the Download video window
 #. in the Subtitles list of Download video: {language} = a language's name; the site's machine translation of the automatic subtitles into it (YouTube may refuse it; the original ones are then saved instead)
 	{language}, automatic translation	{language}, automatic translation
+#. text in network.rs
+#. "Why is it slow?" of a torrent; {live} peers connected, {seen} peers found
+	{live} connected of {seen} found. More trackers can find more.	{live} connected of {seen} found. More trackers can find more.
 #. text in a download's progress window
 #. {live} = peers connected now; {known} = peers heard of
 	{live} connected, {known} known	{live} connected, {known} known
@@ -5172,6 +5423,14 @@
 #. a grabber project in the Categories tree and the Tasks menu while it explores its site; {name} is the project's name
 #. {name} = a file name (keep the braces as they are)
 	{name} (exploring)	{name} (exploring)
+#. text in network.rs
+#. asked before a download starts; {name} the file, {size} what is left of it, {after} the month's traffic with it, {limit} the data plan's monthly cap
+#. {name} = a file name; {size} = a file size such as "4.2 MB" (keep the braces as they are)
+	{name} ({size}) would take this month to {after}, past its {limit} cap.	{name} ({size}) would take this month to {after}, past its {limit} cap.
+#. text in network.rs
+#. asked before a download starts; {name} the file, {size} what is left of it, {after} today's traffic with it, {limit} the data plan's daily cap
+#. {name} = a file name; {size} = a file size such as "4.2 MB" (keep the braces as they are)
+	{name} ({size}) would take today to {after}, past its {limit} cap.	{name} ({size}) would take today to {after}, past its {limit} cap.
 #. text in extracting archives (a download's log, the Archive password window)
 #. in the "7-Zip needed" window: {name} is the archive's file name; 7-Zip is a program's name
 #. {name} = a file name (keep the braces as they are)
@@ -5297,6 +5556,9 @@
 #. RSS feeds window, under the rules: a rule's article could not be added, with why
 #. {error} = an error message (keep the braces as they are)
 	{title}: not added: {error}	{title}: not added: {error}
+#. text in the Scheduler window
+#. Scheduler → Data plan: this month's total against its cap, "12.4 GB of 20 GB"
+	{used} of {limit}	{used} of {limit}
 #. text in errors.rs
 #. an error: {what} (e.g. "ftps://", "Video pages (yt-dlp)") can't be held to the chosen network adapter yet, so it isn't sent; {adapter} its name
 	{what} can't go through a chosen network adapter ({adapter}) yet	{what} can't go through a chosen network adapter ({adapter}) yet
@@ -6140,6 +6402,8 @@ menu	Direct3D didn't start here: OpenGL draws	Direct3D didn't start here: OpenGL
 #. the trailing ... means it opens a window: keep it
 menu	Download &video from a page...	Download &video from a page...
 #. menu command in the main window
+menu	Download anyway	Download anyway
+#. menu command in the main window
 #. right-click → Torrent, a choice with a check mark: download the torrent's files from their start, to watch a video while it downloads
 menu	Download in order	Download in order
 #. menu command in the main window
@@ -6224,6 +6488,9 @@ menu	Its first frame didn't show within 10 seconds	Its first frame didn't show w
 #. menu command in the main window
 #. View → Draw with: a greyed note under "… didn't start here"; why: DDM crashed or was closed while starting with it
 menu	Its last start ended before its first frame	Its last start ended before its first frame
+#. menu command in the main window
+#. Downloads → Speed Limiter, a check item: DDM yields speed while another app (a call, a stream) needs the line, and takes it back when the line is free
+menu	Leave room for other apps	Leave room for other apps
 #. menu command in the main window
 #. View → Theme: a style theme's name (Windows XP's look), a name: keep "Luna" as written
 menu	Luna	Luna
@@ -6412,6 +6679,12 @@ menu	Vulkan	Vulkan
 #. menu command in the main window
 #. View → Draw with: a greyed note; Vulkan failed on this computer, so OpenGL draws the windows
 menu	Vulkan didn't start here: OpenGL draws	Vulkan didn't start here: OpenGL draws
+#. menu command in the main window
+#. right-click menu of a download, a check item: it waits for the data plan's cheap hours (Scheduler → Data plan)
+menu	Wait for cheap hours	Wait for cheap hours
+#. menu command in the main window
+#. right-click menu of a download: opens the window that says what holds it back
+menu	Why is it slow?	Why is it slow?
 #. menu bar title in the main window (menus, toolbar, Categories pane)
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 menubar	&Downloads	&Downloads

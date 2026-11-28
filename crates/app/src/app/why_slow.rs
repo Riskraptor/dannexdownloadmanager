@@ -1,0 +1,414 @@
+//! "Why is it slow?" in the main window (`crate::network`): its window opened from the
+//! right-click menu or a progress window, the facts it is given, its quick sample, its fixes;
+//! and the network's other menu items and commands.
+
+use super::*;
+use crate::network as net;
+
+/// What "Why is it slow?" is given each frame: the facts, the download's bytes so far, and its
+/// connections' disk wait with how many receive.
+type WhyNow = (net::Facts, u64, Option<(Duration, usize)>);
+
+impl App {
+    // ---- menus and commands ---------------------------------------------------------------
+
+    /// The right-click menu's network items for the downloads `chosen`.
+    pub(super) fn network_menu(&self, chosen: &[&Item]) -> Vec<MenuEntry<Cmd>> {
+        use MenuEntry::Item as I;
+        let one = (chosen.len() == 1).then(|| chosen[0]);
+        let waiting = chosen.iter().any(|i| self.net.holds.contains_key(&i.id));
+        // i18n: right-click menu of a download: opens the window that says what holds it back
+        let mut out = vec![I(
+            "Why is it slow?",
+            Cmd::Net(NetCmd::WhySlow),
+            one.is_some_and(|i| i.live.is_some() || self.net.holds.contains_key(&i.id)),
+            false,
+        )];
+        if waiting {
+            out.push(I("Download anyway", Cmd::Net(NetCmd::Anyway), true, false));
+        }
+        let plan = &self.settings.network.plan;
+        if plan.on && plan.cheap_on {
+            let chosen_cheap = self
+                .net
+                .store
+                .as_ref()
+                .is_some_and(|s| chosen.iter().all(|i| s.saved.cheap.contains(&i.id)));
+            // i18n: right-click menu of a download, a check item: it waits for the data plan's cheap hours (Scheduler → Data plan)
+            out.push(I(
+                "Wait for cheap hours",
+                Cmd::Net(NetCmd::Cheap),
+                chosen.iter().any(|i| i.status != Status::Complete),
+                chosen_cheap && !chosen.is_empty(),
+            ));
+        }
+        out
+    }
+
+    /// A network command on the downloads selected (`target`: the one right-clicked).
+    pub(super) fn network_command(&mut self, c: NetCmd, target: Option<u64>) {
+        let ids: Vec<u64> = self.targets(target);
+        match c {
+            NetCmd::WhySlow => {
+                if let Some(id) = target.or(ids.first().copied()) {
+                    self.open_why(id);
+                }
+            }
+            NetCmd::Anyway => {
+                for id in ids {
+                    if self.net.holds.contains_key(&id) {
+                        self.download_anyway(id);
+                    }
+                }
+            }
+            NetCmd::Cheap => {
+                let store = self.net.store();
+                let all = ids.iter().all(|id| store.saved.cheap.contains(id));
+                for id in &ids {
+                    store.saved.cheap.retain(|x| x != id);
+                    if !all {
+                        store.saved.cheap.push(*id);
+                    }
+                }
+                store.changed(true);
+                // Weighed at once: a running one outside cheap hours stops now.
+                self.net.ticked = None;
+            }
+            NetCmd::LeaveRoom => {
+                self.settings.network.leave_room = !self.settings.network.leave_room;
+                self.dirty = true;
+            }
+        }
+    }
+
+    // ---- "Why is it slow?" ------------------------------------------------------------------
+
+    /// Open "Why is it slow?" for download `id`, its quick sample started when one can be.
+    pub(super) fn open_why(&mut self, id: u64) {
+        let Some(item) = self.items.iter().find(|i| i.id == id) else {
+            return;
+        };
+        let name = item.file_name.clone();
+        let before = item.rate();
+        let sample = self.start_why_sample(id);
+        self.net.why = Some(net::WhyWindow::new(id, name, before, sample));
+        dialogs::raise(&self.ui_ctx, dialogs::dialog_viewport("why-slow"));
+    }
+
+    /// The quick sample for a file download whose server sends parts, from a part no
+    /// connection has reached.
+    fn start_why_sample(&mut self, id: u64) -> Option<net::SampleRunning> {
+        let item = self.items.iter().find(|i| i.id == id)?;
+        if !matches!(item.live.as_ref()?.dl, model::Job::File(_)) || item.resumable == Some(false) {
+            return None;
+        }
+        let segments: Vec<(u64, u64, u64)> = item
+            .snap
+            .as_ref()?
+            .segments
+            .iter()
+            .map(|s| (s.start, s.cursor, s.end))
+            .collect();
+        let offset = net::sample_offset(&segments)?;
+        let (url, login, context, direct) = (
+            item.url.clone(),
+            item.login.clone(),
+            item.context.clone(),
+            item.direct,
+        );
+        let parts = self.request_parts(&url, login.as_ref(), &context, direct);
+        let cap = if self.net.cost().metered() {
+            2 << 20
+        } else {
+            16 << 20
+        };
+        Some(net::start_sample(
+            &self.rt,
+            url,
+            parts.headers,
+            parts.opts,
+            offset,
+            cap,
+        ))
+    }
+
+    /// What "Why is it slow?" knows of download `id` now: the facts, its bytes so far, and its
+    /// connections' disk wait with how many receive.
+    pub(super) fn why_facts(&self, id: u64) -> Option<WhyNow> {
+        let item = self.items.iter().find(|i| i.id == id)?;
+        let job = item.live.as_ref().map(|l| &l.dl);
+        let snap = item.snap.as_ref();
+        let conns: Vec<net::Conn> = snap.map_or(Vec::new(), |s| {
+            s.connections
+                .iter()
+                .map(|c| net::Conn {
+                    speed: c.speed,
+                    receiving: matches!(c.status, mdm_engine::download::ConnStatus::Receiving),
+                })
+                .collect()
+        });
+        let retries = snap.map_or(0, |s| {
+            s.connections
+                .iter()
+                .filter(|c| {
+                    matches!(
+                        c.status,
+                        mdm_engine::download::ConnStatus::Retrying(_)
+                            | mdm_engine::download::ConnStatus::Failed(_)
+                    )
+                })
+                .count()
+        });
+        let retired = snap.and_then(|s| {
+            s.connections.iter().find_map(|c| match &c.status {
+                mdm_engine::download::ConnStatus::Retired { cap, .. } => Some(*cap),
+                _ => None,
+            })
+        });
+        let host = item.url.host_str().unwrap_or("");
+        let torrent = match (job, &item.torrent) {
+            (Some(model::Job::Torrent(_)), Some(spec)) => self
+                .torrent_host
+                .get()
+                .and_then(|t| t.seen(&spec.hash))
+                .map(|s| net::Swarm {
+                    live: s.peers_live,
+                    seen: s.peers_seen,
+                }),
+            _ => None,
+        };
+        let (own_limit, disk) = match job {
+            Some(model::Job::File(dl)) => (
+                dl.speed_limit(),
+                Some((dl.disk_wait(), conns.iter().filter(|c| c.receiving).count())),
+            ),
+            _ => (None, None),
+        };
+        let today = crate::clock::now().date_naive();
+        let s = &self.settings;
+        let facts = net::Facts {
+            running: item.live.is_some(),
+            held: self.net.holds.get(&id).copied(),
+            engine: matches!(job, Some(model::Job::File(_))),
+            torrent,
+            rate: item.rate(),
+            total: self.items.iter().map(Item::rate).sum(),
+            conns,
+            max_conns: s.connections_for(&item.url),
+            ceiling: s.connection_limit(),
+            server_cap: retired.or_else(|| self.host_limits.cap(host)),
+            resumable: item.resumable,
+            retries,
+            own_limit,
+            all_limit: s.global_limit_on.then(|| s.global_limit_kb.max(1) * 1024),
+            yielding: self.net.controller.yielding(),
+            line_best: self
+                .net
+                .store
+                .as_ref()
+                .and_then(|st| st.saved.line_best(today)),
+            disk_share: None,
+            sample: None,
+            running_for: self
+                .net
+                .running_since
+                .get(&id)
+                .map_or(Duration::ZERO, |t| t.elapsed()),
+        };
+        Some((facts, item.downloaded, disk))
+    }
+
+    /// The network's windows: "Why is it slow?", a cap's question and its note.
+    pub(super) fn network_dialogs(&mut self, ctx: &egui::Context) {
+        if let Some(mut why) = self.net.why.take() {
+            if let Some((facts, bytes, disk)) = self.why_facts(why.id) {
+                why.observe(facts, bytes, disk);
+            }
+            match why.show(ctx) {
+                net::WhyAction::None => self.net.why = Some(why),
+                net::WhyAction::Close => {}
+                net::WhyAction::Again => self.open_why(why.id),
+                net::WhyAction::Fix(fix) => {
+                    let id = why.id;
+                    self.apply_fix(id, fix, ctx);
+                    // Asked again after the fix, to show what it changed.
+                    if !matches!(fix, net::Fix::AllLimitSettings | net::Fix::AddTrackers) {
+                        self.open_why(id);
+                    }
+                }
+            }
+        }
+        if let Some(ask) = &mut self.net.ask {
+            match ask.show(ctx) {
+                Outcome::Open => {}
+                Outcome::Done(true) => {
+                    let id = ask.id;
+                    self.net.ask = None;
+                    self.download_anyway(id);
+                }
+                Outcome::Done(false) | Outcome::Closed => self.net.ask = None,
+            }
+        }
+        if let Some(n) = &mut self.net.notice
+            && !matches!(n.show(ctx), Outcome::Open)
+        {
+            self.net.notice = None;
+        }
+    }
+
+    /// "Why is it slow?"'s fix for download `id`.
+    fn apply_fix(&mut self, id: u64, fix: net::Fix, ctx: &egui::Context) {
+        match fix {
+            net::Fix::DownloadAnyway => self.download_anyway(id),
+            net::Fix::LimiterOff => {
+                let own = self.item(id).is_some_and(|i| i.own_limit.is_some());
+                if own {
+                    if let Some(i) = self.item(id) {
+                        i.own_limit = None;
+                    }
+                    self.helper_own.remove(&id);
+                } else {
+                    self.settings.speed_limit_on = false;
+                }
+                self.apply_speed_limit();
+                self.dirty = true;
+            }
+            net::Fix::AllLimitSettings => self.run(Cmd::LimiterSettings, None, ctx),
+            net::Fix::TakeAllSpeed => {
+                self.settings.network.leave_room = false;
+                self.dirty = true;
+            }
+            net::Fix::Connections(n) => {
+                let Some(host) = self
+                    .items
+                    .iter()
+                    .find(|i| i.id == id)
+                    .and_then(|i| i.url.host_str().map(str::to_ascii_lowercase))
+                else {
+                    return;
+                };
+                let ex = &mut self.settings.conn_exceptions;
+                ex.retain(|(s, _)| !s.eq_ignore_ascii_case(&host));
+                ex.push((host, n));
+                self.dirty = true;
+                // Its connections are chosen as it starts: stopped and started again (it goes
+                // on from where it is).
+                if self.item(id).is_some_and(|i| i.live.is_some()) {
+                    self.stop(id);
+                    self.net.restart.push(id);
+                }
+            }
+            net::Fix::AddTrackers => self.run(Cmd::TorrentAddTrackers, Some(id), ctx),
+        }
+    }
+
+    /// `/show` for the network's windows: `why-slow` (the last download's), `why-slow:<case>`
+    /// with a sample of measured findings (screenshots), `cap-ask`, `wait-ask`, `cap-notice`.
+    pub(super) fn show_network(&mut self, window: &str, tab: &str) {
+        match window {
+            "why-slow" => {
+                let Some((id, name)) = self.items.last().map(|i| (i.id, i.file_name.clone()))
+                else {
+                    return;
+                };
+                if tab.is_empty() {
+                    self.open_why(id);
+                } else {
+                    let w = net::WhyWindow::new(id, name, 0.0, None);
+                    self.net.why = Some(w.with_findings(sample_facts(tab)));
+                }
+            }
+            "cap-ask" => {
+                if let Some(i) = self.items.last() {
+                    self.net.ask = Some(net::CapAsk::new(
+                        i.id,
+                        &i.file_name,
+                        i.size.unwrap_or(1_500 << 20),
+                        net::Cap::Month,
+                        (20 << 30) + (900 << 20),
+                        20 << 30,
+                    ));
+                }
+            }
+            "wait-ask" => {
+                if let Some(i) = self.items.last() {
+                    self.net.ask = Some(net::CapAsk::waiting(
+                        i.id,
+                        &i.file_name,
+                        i.size,
+                        net::Reason::Metered,
+                    ));
+                }
+            }
+            "cap-notice" => {
+                let when = crate::regional::short_date(net::next_cycle(
+                    crate::clock::now().date_naive(),
+                    1,
+                ));
+                self.net.notice = Some(net::CapNotice::new(net::Cap::Month, 20 << 30, &when));
+            }
+            _ => {}
+        }
+    }
+}
+
+/// Measured situations for `/show why-slow:<case>` (the screenshots): the facts as the lab
+/// measured them.
+fn sample_facts(case: &str) -> net::Facts {
+    const KB: u64 = 1024;
+    let conns = |speeds: &[u64]| {
+        speeds
+            .iter()
+            .map(|s| net::Conn {
+                speed: *s * KB,
+                receiving: true,
+            })
+            .collect::<Vec<_>>()
+    };
+    let base = net::Facts {
+        running: true,
+        engine: true,
+        max_conns: 8,
+        ceiling: 32,
+        resumable: Some(true),
+        running_for: Duration::from_secs(30),
+        line_best: Some(11_800 * KB),
+        ..net::Facts::default()
+    };
+    match case {
+        "line" => net::Facts {
+            rate: 11_500.0 * KB as f64,
+            total: 11_600.0 * KB as f64,
+            conns: conns(&[1500, 1400, 1450, 1500, 1350, 1450, 1400, 1450]),
+            sample: Some(net::Sample::Took {
+                extra: 1300 * KB,
+                before: 11_500 * KB,
+                during: 10_300 * KB,
+            }),
+            ..base
+        },
+        "apps" => net::Facts {
+            rate: 2_400.0 * KB as f64,
+            total: 2_400.0 * KB as f64,
+            conns: conns(&[300, 310, 290, 305, 300, 295, 300, 300]),
+            yielding: Some(net::Yielding {
+                limit: 2_500 * KB,
+                queue: Duration::from_millis(92),
+            }),
+            ..base
+        },
+        // The lab server's rate=200K, two connections.
+        _ => net::Facts {
+            rate: 400.0 * KB as f64,
+            total: 400.0 * KB as f64,
+            max_conns: 2,
+            conns: conns(&[201, 198]),
+            sample: Some(net::Sample::Took {
+                extra: 196 * KB,
+                before: 400 * KB,
+                during: 397 * KB,
+            }),
+            ..base
+        },
+    }
+}

@@ -158,6 +158,21 @@ impl Progress {
                 winui::TEXT()
             };
             fit(ui, label, vx, base, &value, vc);
+            // After the speed while it downloads: what holds it back (crate::network).
+            if label == "Transfer rate" && item.status == Status::Downloading && !value.is_empty() {
+                let x = vx + winui::text_width(p, &value).ceil() + 14.0;
+                if winui::link(
+                    ui,
+                    p,
+                    o.x + x,
+                    o.y + base,
+                    // i18n: progress window: link after the download's speed; opens "Why is it slow?"
+                    "Why slow?",
+                    &format!("why-slow-{}", item.id),
+                ) {
+                    crate::network::ask_why(item.id);
+                }
+            }
         }
         // Where its server is (#140): a file download's, and a video's whose streams DDM's engine
         // downloads (#769; a torrent or a gallery has no single server of DDM's own). As the
