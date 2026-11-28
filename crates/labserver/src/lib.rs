@@ -12,6 +12,7 @@ mod media;
 mod metalinks;
 mod paced;
 mod pages;
+mod podcast;
 mod server;
 mod site;
 mod streams;

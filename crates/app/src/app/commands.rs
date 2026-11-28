@@ -163,6 +163,8 @@ pub(super) enum Cmd {
     /// Tasks → RSS feeds… (also the Add Torrent button's arrow), #39: true opens it on its
     /// Download rules tab.
     RssFeeds(bool),
+    /// Tasks → Subscriptions… (subscriptions.rs).
+    Subscriptions,
     /// Right-click → Refresh download address: open the source page, edit the address.
     RefreshAddress,
     /// Right-click → Download with the browser (#376), on a row the site's bot check refused.
@@ -654,6 +656,7 @@ impl App {
                     self.rss_dlg = Some(crate::rssdlg::RssWindow::new(&self.rss, rules));
                 }
             }
+            Cmd::Subscriptions => self.subs_open(None),
             Cmd::TorrentRecheck => {
                 if let Some(id) = target {
                     self.torrent_act(id, crate::torrents::Act::Recheck);

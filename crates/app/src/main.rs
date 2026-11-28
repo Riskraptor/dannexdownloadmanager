@@ -75,6 +75,7 @@ mod starttime;
 mod stats;
 mod statsdlg;
 mod store;
+mod subscriptions;
 mod theme;
 mod themefile;
 mod themeicons;

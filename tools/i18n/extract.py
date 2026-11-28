@@ -135,6 +135,7 @@ PLACES = {
     "speedgraph.rs": "the speed graphs (a download's progress window, the main window's status bar)",
     "stats.rs": "the download statistics",
     "statsdlg.rs": "the Statistics window (Downloads → Statistics)",
+    "subscriptions.rs": "the Subscriptions window (Tasks → Subscriptions...)",
     "themepick.rs": "the theme picker (View → Theme → Choose a theme...)",
     "toolbar.rs": "the toolbar and its Customize toolbar window (View → Toolbar)",
     "torrentdlg.rs": "the Add torrent window",

@@ -6,7 +6,7 @@
 #. Link grabber: a button after a link's name: {n} other links lead to the same file (click: show them)
 #. {n} = a number (keep the braces as they are)
 @plural	+{n} link|+{n} links	+{n} link|+{n} links
-#. count in a notification by the tray icon when downloads complete; count in the tray icon's menu
+#. count in the main window; count in a notification by the tray icon when downloads complete; count in the tray icon's menu
 #. {n} = a number (keep the braces as they are)
 @plural	+{n} more|+{n} more	+{n} more|+{n} more
 #. count in a dialog box
@@ -96,6 +96,13 @@
 #. progress window, a gallery's line: {n} = its files saved or found already there (how many there are in all isn't known)
 #. {n} = a number (keep the braces as they are)
 @plural	{n} file so far|{n} files so far	{n} file so far|{n} files so far
+#. count in the Subscriptions window (Tasks → Subscriptions...)
+#. {n} = a number (keep the braces as they are)
+@plural	{n} item|{n} items	{n} item|{n} items
+#. count in the main window
+#. a notification's title: new items of several subscriptions were added (its text lists the subscriptions)
+#. {n} = a number (keep the braces as they are)
+@plural	{n} new item|{n} new items	{n} new item|{n} new items
 #. count in the Link grabber window
 #. Link grabber: after the ticked links' size: {n} of them have no size known (yet)
 #. {n} = a number (keep the braces as they are)
@@ -180,6 +187,8 @@
 #. text in the Options window
 #. Options: a note under a list of names (sites, file types): how to write several
 	(names separated by spaces)	(names separated by spaces)
+#. text in the Subscriptions window (Tasks → Subscriptions...)
+	(the site's name)	(the site's name)
 #. text in rssdlg.rs
 #. RSS feeds window, Download rules: shown in the empty Save to box
 	(the Torrents category's folder)	(the Torrents category's folder)
@@ -222,6 +231,9 @@
 #. text in the Options window
 #. Options → General → Customize DDM menu items: when the browsers' menus change
 	A browser changes its menu when you next switch to it.	A browser changes its menu when you next switch to it.
+#. text in the Subscriptions window (Tasks → Subscriptions...)
+#. a subscription's settings: the day after "Only after" can't be read
+	A day like 2026-11-01	A day like 2026-11-01
 #. text in the Options window
 #. Options → Accounts: what these accounts are, and the services' rule against sharing
 	A debrid service downloads a file host's link with your own paid account and gives DDM a direct link. Use only your own account: sharing an account or its links breaks the services' terms and can get it suspended. Downloads the browser already started stay as they are.	A debrid service downloads a file host's link with your own paid account and gives DDM a direct link. Use only your own account: sharing an account or its links breaks the services' terms and can get it suspended. Downloads the browser already started stay as they are.
@@ -394,6 +406,9 @@
 #. text in remote.rs
 #. remote control page (on a phone): a magnet link or .torrent file was added; DDM reads the torrent's files first
 	Added. DDM is reading the torrent: it joins the list in a moment.	Added. DDM is reading the torrent: it joins the list in a moment.
+#. text in the Subscriptions window (Tasks → Subscriptions...)
+#. Subscriptions window, State column: a new item being added to the list
+	Adding	Adding
 #. text in the Batch download window; text in a dialog box; label in the Options window; text in a download's progress window; text in the Site grabber window (Tasks → Run site grabber)
 #. noun: the web address (URL)
 #. column title: the web address (URL)
@@ -405,8 +420,9 @@
 #. text in remote.rs
 #. remote control page (on a phone): label of the box where a download's address or a magnet link is typed
 	Address or magnet link	Address or magnet link
-#. text in the Options window; text in a download's Properties window
+#. text in the Options window; text in a download's Properties window; text in the Subscriptions window (Tasks → Subscriptions...)
 #. Options → DNS over HTTPS: label before the server's https:// address
+#. Subscriptions window: label before the box where a channel's, playlist's or podcast's address is pasted
 	Address:	Address:
 #. text in whereis.rs
 #. the tooltip of where a download's server is: its IP address
@@ -487,6 +503,9 @@
 	Also delete the file from disk	Also delete the file from disk
 #. checkbox in the Options window
 	Also take files the browser would open (PDF, music, video)	Also take files the browser would open (PDF, music, video)
+#. option (radio button) in the Subscriptions window (Tasks → Subscriptions...); checkbox in the Subscriptions window (Tasks → Subscriptions...)
+#. a new subscription's settings: "Also the latest [3]": download that many of its latest items now too
+	Also the latest	Also the latest
 #. text in the Options window
 #. Options → General → Keys...: a key name; translate key names as the keyboard shows them (e.g. Strg for Ctrl)
 	Alt	Alt
@@ -685,6 +704,9 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Bermuda	Bermuda
+#. text in the Subscriptions window (Tasks → Subscriptions...)
+#. a subscription's settings, Quality: the best there is
+	Best	Best
 #. text in playlistdlg.rs
 #. a quality in Download video for a whole playlist: each video's best
 	Best quality	Best quality
@@ -788,7 +810,7 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Canada	Canada
-#. button in the Batch download window; button in categories.rs; text in the Checksum window; button in a dialog box; button in extracting archives (a download's log, the Archive password window); button in the Find window; button in gallerydlg.rs; text in the Link grabber window; text in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in langpick.rs; button in the Add Metalink window (a Metalink's files to download); text in the File missing window (a finished download whose file was deleted or moved); button in the Options window; button in a download's progress window; text in remote.rs; button in the Scheduler window; button in the Site grabber window (Tasks → Run site grabber); button in the toolbar and its Customize toolbar window (View → Toolbar); button in the Add torrent window; button in the Download video window
+#. button in the Batch download window; button in categories.rs; text in the Checksum window; button in a dialog box; button in extracting archives (a download's log, the Archive password window); button in the Find window; button in gallerydlg.rs; text in the Link grabber window; text in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in langpick.rs; button in the Add Metalink window (a Metalink's files to download); text in the File missing window (a finished download whose file was deleted or moved); button in the Options window; button in a download's progress window; text in remote.rs; button in the Scheduler window; button in the Site grabber window (Tasks → Run site grabber); button in the Subscriptions window (Tasks → Subscriptions...); button in the toolbar and its Customize toolbar window (View → Toolbar); button in the Add torrent window; button in the Download video window
 #. button: stop downloading the update
 	Cancel	Cancel
 #. text in errors.rs
@@ -848,6 +870,13 @@
 #. checkbox in the Options window
 #. Options → Virus checking: check box: run the antivirus program on each finished download of the types listed
 	Check downloaded files for viruses	Check downloaded files for viruses
+#. text in the Subscriptions window (Tasks → Subscriptions...)
+#. Subscriptions window, at the bottom: "Check every [30] minutes"
+	Check every	Check every
+#. text in the Subscriptions window (Tasks → Subscriptions...)
+#. Subscriptions window: the last check failed, with why
+#. {error} = an error message (keep the braces as they are)
+	Check failed: {error}	Check failed: {error}
 #. text in rssdlg.rs
 #. RSS feeds window, at the bottom: "Check feeds every [30] minutes"
 	Check feeds every	Check feeds every
@@ -856,6 +885,9 @@
 #. checkbox in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. check box in the update window: look for a new version every time DDM starts
 	Check for updates at every start	Check for updates at every start
+#. button in the Subscriptions window (Tasks → Subscriptions...)
+#. Subscriptions window: button that checks the selected subscription (or all of them, none selected) for new items now
+	Check now	Check now
 #. text in the Options window
 #. tooltip of the close-setting: checked keeps DDM running when the window closes, in the notification area when available or else the taskbar; downloads continue; unchecked closing quits
 	Checked, closing the window keeps DDM running: it hides in the notification area when available, or minimizes to the taskbar otherwise, and downloads continue; unchecked, closing quits DDM	Checked, closing the window keeps DDM running: it hides in the notification area when available, or minimizes to the taskbar otherwise, and downloads continue; unchecked, closing quits DDM
@@ -883,8 +915,9 @@
 #. text in the download list (sizes, speeds, status)
 #. a torrent's status while its files are read and checked; {percent} is how much is checked, e.g. "42%"
 	Checking {percent}	Checking {percent}
-#. text in the Checksum window; text in a dialog box; text in the Link grabber window
+#. text in the Checksum window; text in a dialog box; text in the Link grabber window; text in the Subscriptions window (Tasks → Subscriptions...)
 #. Download File Info, where the file's size will show: DDM is asking the server for the file's name and size (short: the column is about 90 pixels wide)
+#. Subscriptions window, Last check column: being checked now
 #. the trailing ... means it is still going on: keep it
 	Checking...	Checking...
 #. text in countries.rs
@@ -956,7 +989,7 @@
 	Client	Client
 #. text in the Options window
 	Clock:	Clock:
-#. text in the Checksum window; text in the main window (menus, toolbar, Categories pane); button in crashui.rs; button in a dialog box; button in extension.rs; button in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in helpers.rs; button in the download list; button in the Options window; button in rssdlg.rs; button in the Site grabber window (Tasks → Run site grabber); button in the Statistics window (Downloads → Statistics); text in the theme picker (View → Theme → Choose a theme...); button in torrentfiles.rs; text in standard windows
+#. text in the Checksum window; text in the main window (menus, toolbar, Categories pane); button in crashui.rs; button in a dialog box; button in extension.rs; button in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in helpers.rs; button in the download list; button in the Options window; button in rssdlg.rs; button in the Site grabber window (Tasks → Run site grabber); button in the Statistics window (Downloads → Statistics); button in the Subscriptions window (Tasks → Subscriptions...); text in the theme picker (View → Theme → Choose a theme...); button in torrentfiles.rs; text in standard windows
 #. both verbs: Verify = check the file now; Close = close the window
 #. tooltip of the × that closes the Categories pane
 #. verb: closes this window
@@ -1259,6 +1292,9 @@
 	Delete the selected downloads (asks first)	Delete the selected downloads (asks first)
 #. what a keyboard shortcut does in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 	Delete the selected downloads and their files (asks first)	Delete the selected downloads and their files (asks first)
+#. text in the Subscriptions window (Tasks → Subscriptions...)
+#. Subscriptions window, State column: deleted to keep the subscription's last files
+	Deleted	Deleted
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Denmark	Denmark
@@ -1326,8 +1362,9 @@
 #. text in a download's progress window
 #. checkbox under "When done, turn off the computer": programs that would hold the shutdown up (asking to save) are closed anyway
 	Don't wait for programs that hold it up	Don't wait for programs that hold it up
-#. text in the Options window; text in a download's progress window
+#. text in the Options window; text in a download's progress window; text in the Subscriptions window (Tasks → Subscriptions...)
 #. button: close the window (the device is paired)
+#. Subscriptions window, State column: downloaded
 	Done	Done
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: it explored every page within reach
@@ -1335,7 +1372,8 @@
 #. button in the Options window
 #. button (short): move the account down the list
 	Down	Down
-#. button in the Help menu's windows (About, updates, shortcuts, Tell a friend)
+#. button in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in the Subscriptions window (Tasks → Subscriptions...)
+#. Subscriptions window: download the selected item now (one the subscription didn't take: older, or outside its dates)
 	Download	Download
 #. message or event log entry in the main window
 #. {name} = a file name (keep the braces as they are)
@@ -1424,7 +1462,7 @@
 #. text in a dialog box
 #. {size} = a file size such as "4.2 MB"; {bytes} = a number of bytes (keep the braces as they are)
 	Downloaded {size} ({bytes} Bytes)	Downloaded {size} ({bytes} Bytes)
-#. item in the Categories tree in the download list; value in a column's filter list in the download list; text in remote.rs
+#. item in the Categories tree in the download list; value in a column's filter list in the download list; text in remote.rs; text in the Subscriptions window (Tasks → Subscriptions...)
 #. a download's status (state it is in, not a command)
 	Downloading	Downloading
 #. message or event log entry in the main window
@@ -1447,6 +1485,9 @@
 	Downloading the update... {percent}	Downloading the update... {percent}
 #. text in a download's progress window
 	Downloading the video	Downloading the video
+#. text in the Subscriptions window (Tasks → Subscriptions...)
+#. Subscriptions window, State column: downloading, {percent} done (45%)
+	Downloading {percent}	Downloading {percent}
 #. text in the download list; text in the Options window
 #. tab title: download settings
 	Downloads	Downloads
@@ -1509,7 +1550,7 @@
 	Edit list...	Edit list...
 #. text in the Options window
 	Edit login	Edit login
-#. button in the Options window
+#. button in the Options window; button in the Subscriptions window (Tasks → Subscriptions...)
 #. verb: edit the item
 #. the trailing ... means it opens a window: keep it
 	Edit...	Edit...
@@ -1651,6 +1692,9 @@
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #. the trailing ... means it is still going on: keep it
 	F&ilter "{column}"...	F&ilter "{column}"...
+#. text in the Subscriptions window (Tasks → Subscriptions...)
+#. Subscriptions window, Last check column: the last check failed
+	Failed	Failed
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Falkland Islands	Falkland Islands
@@ -1692,6 +1736,12 @@
 	File name	File name
 #. checkbox in the Find window
 	File name or part of the name	File name or part of the name
+#. text in the Subscriptions window (Tasks → Subscriptions...)
+#. a subscription's settings: the file names' pattern must hold {title} and only the words in braces offered
+	File names need {title}, and only {date} {ep} {episode} {season} {channel} {id}	File names need {title}, and only {date} {ep} {episode} {season} {channel} {id}
+#. text in the Subscriptions window (Tasks → Subscriptions...)
+#. a subscription's settings: how its files are named ({date} {title}...)
+	File names:	File names:
 #. window title in a download's Properties window
 	File Properties	File Properties
 #. text in a download's progress window
@@ -1711,6 +1761,8 @@
 #. tab title: the torrent's files
 #. what a screen reader calls Site grabber's list of files found
 	Files	Files
+#. text in the Subscriptions window (Tasks → Subscriptions...)
+	files	files
 #. window title in a dialog box
 	Files already there	Files already there
 #. text in gallerydlg.rs
@@ -1785,6 +1837,9 @@
 #. checkbox in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: check box: leave out the pages the site's robots.txt asks robots not to visit
 	Follow the site's robots.txt	Follow the site's robots.txt
+#. text in the Subscriptions window (Tasks → Subscriptions...)
+#. a subscription's settings: which of a YouTube channel's lists are followed (Videos, Shorts, Live)
+	Follow:	Follow:
 #. text in the Batch download window
 #. {address} = an example web address with a * in the file name
 	For example:  {address}	For example:  {address}
@@ -1838,6 +1893,9 @@
 #. where a download came from, in its log: a playlist or channel, by yt-dlp
 #. how a download was added (its log): one video of a playlist or a channel
 	from a playlist	from a playlist
+#. message or event log entry in the main window
+#. how a download was added (its log: "Added from a subscription"): a channel's, playlist's or podcast's new item
+	from a subscription	from a subscription
 #. message or event log entry in the main window
 	from a torrent file	from a torrent file
 #. message or event log entry in the main window
@@ -2156,6 +2214,8 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Italy	Italy
+#. text in the Subscriptions window (Tasks → Subscriptions...)
+	Items	Items
 #. text in errors.rs
 #. {error} = an error message (keep the braces as they are)
 	its files could not be written: {error}	its files could not be written: {error}
@@ -2194,6 +2254,9 @@
 	Keep running when closing the window	Keep running when closing the window
 #. checkbox in the Add torrent window
 	Keep sharing torrents after they finish	Keep sharing torrents after they finish
+#. checkbox in the Subscriptions window (Tasks → Subscriptions...)
+#. a subscription's settings: "Keep the last [10]" files, older ones deleted
+	Keep the last	Keep the last
 #. option (radio button) in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: a choice of where files go: under folders named after the site and the address's folders
 	Keep the site's folders (its name, then each folder of the address)	Keep the site's folders (its name, then each folder of the address)
@@ -2248,6 +2311,9 @@
 #. message or event log entry in the main window
 #. RSS: a feed bigger than DDM reads (5 MB)
 	larger than a feed can be	larger than a feed can be
+#. text in the Subscriptions window (Tasks → Subscriptions...)
+#. Subscriptions window: column title, when a subscription was last checked for new items
+	Last check	Last check
 #. text in the Batch download window
 	Last file:	Last file:
 #. text in the Options window
@@ -2373,6 +2439,9 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Lithuania	Lithuania
+#. text in the Subscriptions window (Tasks → Subscriptions...)
+#. a subscription's settings: a YouTube channel's live streams
+	Live	Live
 #. text in playlistdlg.rs
 #. button in Download video for a channel: list its next videos
 	Load more	Load more
@@ -2523,8 +2592,9 @@
 #. text in the Options window
 #. how a download's progress window opens: minimized to the taskbar
 	Minimized	Minimized
-#. text in rssdlg.rs; text in the Add torrent window
+#. text in rssdlg.rs; text in the Subscriptions window (Tasks → Subscriptions...); text in the Add torrent window
 #. RSS feeds window: the unit after the minutes box
+#. Subscriptions window: the unit after the minutes box
 #. Torrent settings: the unit after the minutes box
 	minutes	minutes
 #. text in a download's progress window
@@ -2621,15 +2691,16 @@
 #. text in a download's progress window
 #. column title: connection number (abbreviation of Number)
 	N.	N.
-#. text in the Link grabber window; text in the Add Metalink window (a Metalink's files to download); text in the Site grabber window (Tasks → Run site grabber); text in the Add torrent window
+#. text in the Link grabber window; text in the Add Metalink window (a Metalink's files to download); text in the Site grabber window (Tasks → Run site grabber); text in the Subscriptions window (Tasks → Subscriptions...); text in the Add torrent window
 #. column title: file name
 	Name	Name
 #. text in the Scheduler window
 #. Scheduler → New queue: the line over the name box
 	Name of the new queue:	Name of the new queue:
-#. text in categories.rs; text in the Link grabber window; text in the Options window; text in rssdlg.rs
+#. text in categories.rs; text in the Link grabber window; text in the Options window; text in rssdlg.rs; text in the Subscriptions window (Tasks → Subscriptions...)
 #. Link grabber: the package's name (a label before its box)
 #. RSS feeds window, Download rules: the rule's name
+#. a subscription's settings: its name
 	Name:	Name:
 #. text in the Options window
 #. Options → DNS settings: what the DNS choice covers and what it doesn't
@@ -2658,8 +2729,9 @@
 	network error	network error
 #. text in the Options window
 	Never show it on these sites:	Never show it on these sites:
-#. button in the Options window
+#. button in the Options window; text in the Subscriptions window (Tasks → Subscriptions...)
 #. button: create a new item
+#. Subscriptions window: column title, how many new items a subscription brought since it was last looked at
 	New	New
 #. text in countries.rs
 #. a country's name (where a download's server is)
@@ -2669,6 +2741,9 @@
 	New code	New code
 #. text in the Options window
 	New exception	New exception
+#. option (radio button) in the Subscriptions window (Tasks → Subscriptions...); checkbox in the Subscriptions window (Tasks → Subscriptions...)
+#. a new subscription's settings: download only what comes from now on
+	New items only	New items only
 #. text in the Options window
 	New login	New login
 #. window title in the Scheduler window
@@ -2706,6 +2781,9 @@
 #. text in extension.rs
 #. a check of Test browser integration: no browser's extension has reached DDM
 	No browser's extension has connected yet	No browser's extension has connected yet
+#. text in the Subscriptions window (Tasks → Subscriptions...)
+#. {time} = a time of day (keep the braces as they are)
+	No connection. Next try {time}.	No connection. Next try {time}.
 #. text in torrent downloads
 #. an error: the app has no folder for its own data
 	no data folder	no data folder
@@ -2831,11 +2909,25 @@
 #. text in the Add torrent window
 #. Add trackers: a line that isn't a tracker's address (http, https or udp)
 	Not a tracker address: {line}	Not a tracker address: {line}
+#. text in the Subscriptions window (Tasks → Subscriptions...)
+#. a subscription's settings: what was typed as its address isn't a web address
+	Not a web address	Not a web address
+#. text in the Subscriptions window (Tasks → Subscriptions...)
+	Not checked yet.	Not checked yet.
+#. text in the Subscriptions window (Tasks → Subscriptions...)
+#. Subscriptions window, State column: an item the subscription didn't take (older than it, outside its dates)
+	Not downloaded	Not downloaded
 #. text in errors.rs
 	not enough disk space: {needed} needed, {free} free	not enough disk space: {needed} needed, {free} free
 #. text in rssdlg.rs
 #. RSS feeds window: the selected feed hasn't been fetched yet
 	Not fetched yet	Not fetched yet
+#. text in the Subscriptions window (Tasks → Subscriptions...)
+#. Subscriptions window, Last check column: the address wasn't found
+	Not found	Not found
+#. text in the Subscriptions window (Tasks → Subscriptions...)
+#. {time} = a time of day (keep the braces as they are)
+	Not found. Next try {time}.	Not found. Next try {time}.
 #. value in a column's filter list in the download list
 	Not in a queue	Not in a queue
 #. text in helpers.rs
@@ -2864,6 +2956,9 @@
 	Nothing downloaded yet	Nothing downloaded yet
 #. message or event log entry in the main window
 	Nothing to download in {item}: drop links, a .torrent file, or a list of addresses (.txt, .ef2).	Nothing to download in {item}: drop links, a .torrent file, or a list of addresses (.txt, .ef2).
+#. checkbox in the Subscriptions window (Tasks → Subscriptions...)
+#. Subscriptions window: checkbox, a notification when new items arrive
+	Notify	Notify
 #. text in the tray icon's menu
 #. tray menu (and View → DDM tray icon): a check item; a small, quiet notification when a download completes
 	Notify when downloads complete	Notify when downloads complete
@@ -2888,10 +2983,13 @@
 	Off: nothing on the network can reach DDM.	Off: nothing on the network can reach DDM.
 #. text in the Options window
 	Offer to download links copied to the clipboard	Offer to download links copied to the clipboard
+#. text in the Subscriptions window (Tasks → Subscriptions...)
+#. Subscriptions window, Last check column: the last check found no connection
+	Offline	Offline
 #. text in the Link grabber window
 #. Link grabber, a link's status: the server hasn't the file; {status} is the HTTP code (404)
 	Offline ({status})	Offline ({status})
-#. button in the Batch download window; button in categories.rs; text in the Checksum window; button in a dialog box; text in extracting archives (a download's log, the Archive password window); text in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in langpick.rs; button in the What's new note a new version shows once after an update; button in the Options window; button in a download's Properties window; button in the Scheduler window; button in the toolbar and its Customize toolbar window (View → Toolbar); button in the Add torrent window
+#. button in the Batch download window; button in categories.rs; text in the Checksum window; button in a dialog box; text in extracting archives (a download's log, the Archive password window); text in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in langpick.rs; button in the What's new note a new version shows once after an update; button in the Options window; button in a download's Properties window; button in the Scheduler window; button in the Subscriptions window (Tasks → Subscriptions...); button in the toolbar and its Customize toolbar window (View → Toolbar); button in the Add torrent window
 	OK	OK
 #. text in the theme picker (View → Theme → Choose a theme...)
 #. an accent colour's name (View → Theme → Choose a theme...)
@@ -2935,6 +3033,9 @@
 	Only a finished download, or one not started yet, can be moved	Only a finished download, or one not started yet, can be moved
 #. message or event log entry in the main window
 	Only a finished download, or one not started yet, can be moved. Stop it and finish it first.	Only a finished download, or one not started yet, can be moved. Stop it and finish it first.
+#. checkbox in the Subscriptions window (Tasks → Subscriptions...)
+#. a subscription's settings: only items published on or after the day typed (2026-11-01)
+	Only after	Only after
 #. text in the Scheduler window
 #. the Scheduler, under "Wake the computer to run this queue" (Linux): the computer's wake alarm can be set by an administrator only
 	Only an administrator can allow this	Only an administrator can allow this
@@ -3099,6 +3200,9 @@
 #. Link grabber: the package's archives' password (a label before its box)
 #. Site grabber: label of the site's password
 	Password:	Password:
+#. text in the Subscriptions window (Tasks → Subscriptions...)
+#. Subscriptions window: shown while there are no subscriptions
+	Paste a channel, playlist or podcast address.	Paste a channel, playlist or podcast address.
 #. text in the Add torrent window
 	Paste a magnet link or choose a .torrent file, then Look up.	Paste a magnet link or choose a .torrent file, then Look up.
 #. text in the Link grabber window
@@ -3113,9 +3217,10 @@
 #. text in the Link grabber window
 #. Link grabber: where links came from: the clipboard (pasted with Ctrl+V)
 	Pasted	Pasted
-#. text in a download's progress window; text in remote.rs
+#. text in a download's progress window; text in remote.rs; text in the Subscriptions window (Tasks → Subscriptions...)
 #. verb: pause the download
 #. remote control page (on a phone): button: pause a download
+#. Subscriptions window: button that pauses the selected subscription (no checks, no downloads)
 	Pause	Pause
 #. text in the tray icon's menu
 #. tray menu: pauses every running download (as Stop all), queues too
@@ -3125,9 +3230,12 @@
 #. text in a download's Properties window
 #. tooltip of the greyed Move button in File Properties
 	Pause the download first	Pause the download first
-#. text in a download's progress window
+#. text in a download's progress window; text in the Subscriptions window (Tasks → Subscriptions...)
 #. a download's status (state it is in, not a command): stopped for now
+#. Subscriptions window, Last check column: the subscription is paused
 	Paused	Paused
+#. text in the Subscriptions window (Tasks → Subscriptions...)
+	Paused: no checks, no downloads.	Paused: no checks, no downloads.
 #. text in the speed graphs (a download's progress window, the main window's status bar)
 #. progress window, under the speed graph: label before its fastest speed (noun: the highest speed reached)
 	Peak	Peak
@@ -3168,6 +3276,9 @@
 #. text in the dates and times (the Scheduler window, the download list, Statistics)
 #. after noon, after a time of day (12-hour clock). Its pair is "AM": write both the same way (this language's own short marks, or both kept as AM and PM)
 	PM	PM
+#. text in the Subscriptions window (Tasks → Subscriptions...)
+#. Subscriptions window, Site column: a podcast or another feed of files
+	Podcast	Podcast
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Poland	Poland
@@ -3221,6 +3332,9 @@
 	proxy server	proxy server
 #. label in the Options window
 	Proxy server address	Proxy server address
+#. text in the Subscriptions window (Tasks → Subscriptions...)
+#. Subscriptions window: column title, when an item was published
+	Published	Published
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Puerto Rico	Puerto Rico
@@ -3243,12 +3357,16 @@
 #. what a screen reader calls the list of a video's formats (1080p, 720p, audio only…)
 #. label before the quality chosen for all of a playlist's videos
 	Quality	Quality
+#. text in the Subscriptions window (Tasks → Subscriptions...)
+#. a subscription's settings: the videos' quality (Best, 1080p...)
+	Quality:	Quality:
 #. text in the Scheduler window
 #. the name proposed for a new queue; {n} = its number
 #. {n} = a number (keep the braces as they are)
 	Queue # {n}	Queue # {n}
-#. text in remote.rs
+#. text in remote.rs; text in the Subscriptions window (Tasks → Subscriptions...)
 #. remote control page (on a phone): a download's state: added, waiting to start
+#. Subscriptions window, State column: waiting in the queue
 	Queued	Queued
 #. item in the Categories tree in the main window; text in the Scheduler window
 #. plural noun: the download queues
@@ -3299,6 +3417,9 @@
 #. button in rssdlg.rs
 #. RSS feeds window: fetch the selected feed again now
 	Refresh	Refresh
+#. text in the Subscriptions window (Tasks → Subscriptions...)
+#. Subscriptions window, Last check column: the site refused the check (too many requests, a sign-in)
+	Refused	Refused
 #. text in the Options window
 #. tab title: how dates and times are written (date order, 12- or 24-hour clock)
 	Regional	Regional
@@ -3315,7 +3436,7 @@
 #. text in the Options window
 #. Options page title: control DDM from a phone or another computer on the local network
 	Remote control	Remote control
-#. button in the Options window; text in remote.rs; button in rssdlg.rs
+#. button in the Options window; text in remote.rs; button in rssdlg.rs; button in the Subscriptions window (Tasks → Subscriptions...)
 #. verb: remove the item
 #. remote control page (on a phone): button: remove a download from the list
 #. RSS feeds window: unsubscribe from the selected feed
@@ -3332,6 +3453,9 @@
 #. remote control page (on a phone): question before removing a download; {name} its file name
 #. {name} = a file name (keep the braces as they are)
 	Remove {name} from the list?	Remove {name} from the list?
+#. text in the Subscriptions window (Tasks → Subscriptions...)
+#. Subscriptions window, State column: its download was taken off the list
+	Removed	Removed
 #. message or event log entry in the main window
 #. Downloads → Clean Up Temporary Files' answer: {count} files, {size} like "1.2 GB".
 #. {count} = a number; {size} = a file size such as "4.2 MB" (keep the braces as they are)
@@ -3363,8 +3487,9 @@
 #. text in a download's Properties window
 #. {result} = how the last attempt ended (a status or an error message)
 	Result: {result}	Result: {result}
-#. text in a download's progress window
+#. text in a download's progress window; text in the Subscriptions window (Tasks → Subscriptions...)
 #. verb: continue the download
+#. Subscriptions window: button that resumes the selected subscription (checks and downloads again)
 	Resume	Resume
 #. text in the tray icon's menu
 #. tray menu: resumes the downloads Pause all downloads paused
@@ -3456,7 +3581,7 @@
 	Save to	Save to
 #. text in a download's progress window; text in a download's Properties window
 	Save To:	Save To:
-#. text in the Link grabber window; text in rssdlg.rs; text in the Site grabber window (Tasks → Run site grabber)
+#. text in the Link grabber window; text in rssdlg.rs; text in the Site grabber window (Tasks → Run site grabber); text in the Subscriptions window (Tasks → Subscriptions...)
 #. Link grabber: the folder the package's files go to (a label before its box)
 #. RSS feeds window, Download rules: the folder the rule's torrents go to
 #. Site grabber: label of the folder the files go to
@@ -3601,6 +3726,9 @@
 #. text in the Options window
 #. Options → General → Keys...: a key name; translate key names as the keyboard shows them (e.g. Strg for Ctrl)
 	Shift	Shift
+#. text in the Subscriptions window (Tasks → Subscriptions...)
+#. a subscription's settings: a YouTube channel's Shorts (keep YouTube's word)
+	Shorts	Shorts
 #. text in the download list
 	Show	Show
 #. message or event log entry in the main window
@@ -3676,9 +3804,13 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Sint Maarten	Sint Maarten
-#. text in the Link grabber window
+#. text in the Link grabber window; text in the Subscriptions window (Tasks → Subscriptions...)
 #. Link grabber: column title: the web site the link points to (example.com)
+#. Subscriptions window: column title, the site a subscription follows (YouTube, Podcast...)
 	Site	Site
+#. text in the Subscriptions window (Tasks → Subscriptions...)
+#. Subscriptions window, Last check column: the address no longer works, several checks in a row
+	Site changed	Site changed
 #. window title in the Site grabber window (Tasks → Run site grabber)
 #. title of the Site grabber window (Tasks → Run site grabber)
 	Site grabber	Site grabber
@@ -3751,6 +3883,12 @@
 #. text in the Link grabber window
 #. tooltip of a Link grabber column title
 	Sort by this column (again: the other way, then as on the page)	Sort by this column (again: the other way, then as on the page)
+#. text in the Subscriptions window (Tasks → Subscriptions...)
+#. a subscription's settings, Format: the sound only, as M4A
+	Sound (M4A)	Sound (M4A)
+#. text in the Subscriptions window (Tasks → Subscriptions...)
+#. a subscription's settings, Format: the sound only, as MP3
+	Sound (MP3)	Sound (MP3)
 #. text in the Options window
 	Sound file	Sound file
 #. text in the Site grabber window (Tasks → Run site grabber)
@@ -3815,6 +3953,9 @@
 	Start Dannex Download Manager with the computer	Start Dannex Download Manager with the computer
 #. button in a dialog box; button in the Download video window
 	Start Download	Start Download
+#. checkbox in the Subscriptions window (Tasks → Subscriptions...)
+#. a subscription's settings: new items start downloading at once (otherwise they wait in the main queue)
+	Start downloads at once	Start downloads at once
 #. checkbox in the Options window
 #. Options → Downloads: checkbox; the file starts coming in while Download File Info waits for an answer
 	Start fetching while Download File Info is open	Start fetching while Download File Info is open
@@ -3840,8 +3981,9 @@
 #. text in the Options window
 #. tooltip of "Start Dannex Download Manager with the computer": started with the computer, DDM's window stays hidden, its icon in the notification area (system tray)
 	Started with the computer, it waits in the notification area	Started with the computer, it waits in the notification area
-#. text in the Options window
+#. text in the Options window; text in the Subscriptions window (Tasks → Subscriptions...)
 #. column title: the account's state (premium, days left)
+#. Subscriptions window: column title, what became of an item (downloaded, queued...)
 	State	State
 #. window title in the Statistics window (Downloads → Statistics)
 	Statistics	Statistics
@@ -3880,9 +4022,10 @@
 #. message or event log entry in the main window
 #. {queue} = a queue name such as "Main queue" (keep the braces as they are)
 	Stop {queue}	Stop {queue}
-#. value in a column's filter list in the download list; text in the download list (sizes, speeds, status); text in a download's Properties window; text in remote.rs
+#. value in a column's filter list in the download list; text in the download list (sizes, speeds, status); text in a download's Properties window; text in remote.rs; text in the Subscriptions window (Tasks → Subscriptions...)
 #. a download's status (state it is in, not a command)
 #. a download's status (state it is in, not a command): stopped by the user
+#. Subscriptions window, State column: its download was stopped
 	Stopped	Stopped
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: it stopped at the most files it may collect
@@ -3913,7 +4056,19 @@
 #. text in the Scheduler window
 #. Sunday, as short as a calendar's column head (two letters in English)
 	Su	Su
-#. text in the Download video window
+#. text in a dialog box; text in the Subscriptions window (Tasks → Subscriptions...)
+#. Add URL: follow the channel, playlist or podcast whose address is typed (its new items download by themselves)
+#. window title: a new subscription's settings (Subscribe)
+#. Subscriptions window: button that follows the channel, playlist or podcast whose address is pasted
+	Subscribe	Subscribe
+#. text in the Subscriptions window (Tasks → Subscriptions...)
+#. window title: a subscription's settings (Edit... in the Subscriptions window)
+	Subscription	Subscription
+#. text in the Subscriptions window (Tasks → Subscriptions...)
+#. window title (Tasks → Subscriptions…): channels, playlists and podcasts whose new items download by themselves
+	Subscriptions	Subscriptions
+#. checkbox in the Subscriptions window (Tasks → Subscriptions...); text in the Download video window
+#. a subscription's settings: the subtitles chosen in Download video saved with each video
 #. label before the list of a video's subtitle languages
 	Subtitles	Subtitles
 #. text in the download list (sizes, speeds, status)
@@ -4268,6 +4423,11 @@
 #. text in the Options window
 #. Options → Add an account: under "Sign in in the browser", before it is pressed: what happens then
 	The service's page opens in your browser, and a code shows here: type it there and allow DDM.	The service's page opens in your browser, and a code shows here: type it there and allow DDM.
+#. text in the Subscriptions window (Tasks → Subscriptions...)
+	The site changed: DDM can't read it.	The site changed: DDM can't read it.
+#. text in the Subscriptions window (Tasks → Subscriptions...)
+#. {time} = a time of day (keep the braces as they are)
+	The site refused. Next try {time}.	The site refused. Next try {time}.
 #. text in the Download video window
 #. the Download video window: the site asked for a sign-in although the browser's extension passed the page's cookies
 	The site wants you signed in, even with your browser's cookies for this page. Sign in to it in your browser, then try again.	The site wants you signed in, even with your browser's cookies for this page. Sign in to it in your browser, then try again.
@@ -4344,6 +4504,8 @@
 	These apply only while "Show the Download complete window" is off	These apply only while "Show the Download complete window" is off
 #. text in a dialog box
 	This address is already in the list of downloads:	This address is already in the list of downloads:
+#. text in the Subscriptions window (Tasks → Subscriptions...)
+	This address no longer works. Edit or remove it.	This address no longer works. Edit or remove it.
 #. message or event log entry in the main window
 #. in the empty download list, under its title
 	This category or queue holds no downloads yet.	This category or queue holds no downloads yet.
@@ -4503,11 +4665,16 @@
 #. text in the Link grabber window
 #. tooltip of Link grabber's Invert button
 	Tick the links shown that aren't, untick those that are (Ctrl+I)	Tick the links shown that aren't, untick those that are (Ctrl+I)
+#. text in the Subscriptions window (Tasks → Subscriptions...)
+#. a subscription's settings: none of a channel's lists is ticked
+	Tick Videos, Shorts or Live	Tick Videos, Shorts or Live
 #. text in a download's progress window; text in the Scheduler window
 	Time left	Time left
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Timor-Leste	Timor-Leste
+#. text in the Subscriptions window (Tasks → Subscriptions...)
+	Title	Title
 #. text in unix.rs
 #. Linux, after a missing library's name: {command} = the terminal command that installs it ("sudo apt install libxkbcommon-x11-0"), left as it is
 	To install what's missing: {command}	To install what's missing: {command}
@@ -4709,6 +4876,9 @@
 #. text in playlistdlg.rs
 #. a quality in Download video for a whole playlist: each video at this height or the nearest below; {height} is a number (1080)
 	Up to {height}p	Up to {height}p
+#. text in the Subscriptions window (Tasks → Subscriptions...)
+#. Subscriptions window, State column: a live stream not over, or a premiere to come
+	Upcoming	Upcoming
 #. button in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. button: download and install the new version, then restart
 	Update now	Update now
@@ -4805,15 +4975,16 @@
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. {version} = a version number (keep the braces as they are)
 	Version {version} ({commit})	Version {version} ({commit})
-#. text in the Link grabber window; text in the download list (sizes, speeds, status); text in the Site grabber window (Tasks → Run site grabber)
+#. text in the Link grabber window; text in the download list (sizes, speeds, status); text in the Site grabber window (Tasks → Run site grabber); text in the Subscriptions window (Tasks → Subscriptions...)
 #. Link grabber: a filter button: links to video files
 #. category name: video files
 #. Site grabber: a file type to collect
+#. a subscription's settings, Format: the videos themselves
 	Video	Video
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: what the All video template collects
 	Video files (MP4, MKV, WebM and more) on the pages up to two links from the start page.	Video files (MP4, MKV, WebM and more) on the pages up to two links from the start page.
-#. text in playlistdlg.rs
+#. text in playlistdlg.rs; text in the Subscriptions window (Tasks → Subscriptions...)
 #. what a screen reader calls the list of a playlist's videos
 	Videos	Videos
 #. text in countries.rs
@@ -4859,15 +5030,21 @@
 #. remote control page (on a phone): "When" choice: the download waits in a queue; {queue} its name
 #. {queue} = a queue name such as "Main queue" (keep the braces as they are)
 	Wait in {queue}	Wait in {queue}
-#. value in a column's filter list in the download list; text in the download list (sizes, speeds, status); text in a download's progress window
+#. value in a column's filter list in the download list; text in the download list (sizes, speeds, status); text in a download's progress window; text in the Subscriptions window (Tasks → Subscriptions...)
 #. a download's status (state it is in, not a command)
 #. a download's status (state it is in, not a command): waiting in a queue for its turn
 #. a download's status (state it is in, not a command): waiting in a queue
+#. Subscriptions window, Last check column: waiting for the video tools DDM is getting
 	Waiting	Waiting
 #. text in the Options window
 #. Options → Remote → Pair a device: how long the code stays valid; {time} = minutes:seconds ("9:58")
 #. {time} = a time of day (keep the braces as they are)
 	Waiting for the device. The code works for {time}.	Waiting for the device. The code works for {time}.
+#. text in the Subscriptions window (Tasks → Subscriptions...)
+#. Subscriptions window: a check waits for the video tools DDM is getting
+	Waiting for the video tools	Waiting for the video tools
+#. text in the Subscriptions window (Tasks → Subscriptions...)
+	Waiting for the video tools.	Waiting for the video tools.
 #. text in autohelpers.rs
 #. a video download's log entry: DDM is still getting what it needs for videos (it was offline); the video starts by itself once that is done
 	Waiting until everything is ready: the video then starts by itself	Waiting until everything is ready: the video then starts by itself
@@ -5149,6 +5326,9 @@
 #. text in errors.rs
 #. an error: the server's address is IPv6 (or IPv4) and the chosen network adapter has none of that kind; {ip} the address, {adapter} the adapter's name
 	{ip} can't be reached through {adapter}: it has no address of that kind (IPv4 or IPv6)	{ip} can't be reached through {adapter}: it has no address of that kind (IPv4 or IPv6)
+#. text in the Subscriptions window (Tasks → Subscriptions...)
+#. Subscriptions window: when the selected subscription was checked, and when it will be next; {items} is "12 items", {last} and {next} a time of day (14:30) or a day
+	{items} · checked {last} · next {next}	{items} · checked {last} · next {next}
 #. text in the Download video window
 #. in the Subtitles list of Download video: {language} = a language's name; the site made these subtitles automatically (speech recognition)
 	{language}, automatic	{language}, automatic
@@ -6330,6 +6510,11 @@ menu	S&ettings...	S&ettings...
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 menu	S&top queue	S&top queue
+#. menu command in the main window
+#. Tasks menu: the Subscriptions window (channels, playlists and podcasts whose new items download by themselves)
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#. the trailing ... means it opens a window: keep it
+menu	S&ubscriptions...	S&ubscriptions...
 #. menu command in the main window
 #. command: opens this queue's schedule (when it starts and stops)
 menu	Schedule	Schedule

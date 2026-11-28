@@ -26,6 +26,9 @@ pub struct AddUrl {
     pub(super) filled: Option<(String, String)>,
     /// The clipboard's link, read off the window's thread (#661).
     pub(super) clip: crate::clipboard::Prefill,
+    /// Subscribe was pressed for this address (a channel's, a playlist's, a feed's): the
+    /// window closed, the address goes to Subscriptions (crate::subscriptions).
+    pub subscribe_to: Option<String>,
 }
 
 pub struct NewUrl {
@@ -229,6 +232,22 @@ impl AddUrl {
                     None,
                 )
                 .clicked();
+                // A channel's, a playlist's or a podcast's address: followed instead, if asked.
+                if crate::subscriptions::recognise(&self.address).is_some()
+                    && winui::button(
+                        ui,
+                        r(o, 478.0, 70.0, 80.0, 21.0),
+                        // i18n: Add URL: follow the channel, playlist or podcast whose address is typed (its new items download by themselves)
+                        "Subscribe",
+                        ButtonKind::Normal,
+                        false,
+                        None,
+                    )
+                    .clicked()
+                {
+                    self.subscribe_to = Some(self.address.trim().to_owned());
+                    return Outcome::Closed;
+                }
                 if let Some(e) = &self.error {
                     let red = winui::ERROR();
                     // After the group's title, before the group's end; whole on hover when cut.

@@ -66,6 +66,8 @@ impl App {
                 ),
                 // i18n: Tasks menu: the RSS feeds window (feeds of torrents, and rules that add them)
                 I("&RSS feeds...", Cmd::RssFeeds(false), true, false),
+                // i18n: Tasks menu: the Subscriptions window (channels, playlists and podcasts whose new items download by themselves)
+                I("S&ubscriptions...", Cmd::Subscriptions, true, false),
                 Sep,
                 I(
                     "Show &drop target",

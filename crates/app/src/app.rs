@@ -52,6 +52,7 @@ mod renames;
 mod speed;
 // Videos and galleries, torrents and their feeds.
 mod rss_feeds;
+mod subs;
 mod torrent_cmds;
 mod video_cmds;
 // The windows and their answers, what comes in from outside, queues, the tray and the watches.
@@ -83,6 +84,7 @@ use self::options_apply::*;
 use self::removal::*;
 use self::renames::*;
 use self::rss_feeds::*;
+use self::subs::*;
 use self::torrent_cmds::*;
 use self::tray_icon::*;
 use self::tree::*;
