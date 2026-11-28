@@ -15,6 +15,10 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
   K in the player) keeps it as a normal download.
 - **Library:** a new node in the Categories tree with **Continue watching**, your series by
   season with the next episode ready, movies and music. One click plays from where you stopped.
+- **Find subtitles:** **D** in the player, or **Find subtitles…** on a video's right-click,
+  finds them in your language, synced to your file when the service knows it, saves them beside
+  the video and shows them at once. Series need nothing to set up; films need your own free
+  OpenSubtitles key (**Add OpenSubtitles...** in its window).
 
 ### Torrents
 

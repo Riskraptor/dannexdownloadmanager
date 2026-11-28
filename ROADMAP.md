@@ -36,7 +36,8 @@ changes are in [CHANGELOG.md](CHANGELOG.md). Ideas and bug reports are welcome i
   it (Watch now), subtitles in your language first, the next episode at once, where you left off
 - ✅ Library: Continue watching, series by season with the next episode, movies and music, each
   played where it was left
-- 🔄 Find subtitles for any video, synced to the file when the service knows it
+- ✅ Find subtitles for any video, synced to the file when the service knows it: series with
+  nothing to set up, films with your own free OpenSubtitles key
 - 🔄 LAN Boost: your computers share their downloads at local-network speed
 
 ## Dannex 2.0.1

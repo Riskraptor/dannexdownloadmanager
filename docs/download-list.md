@@ -135,7 +135,7 @@ Right-click a video (a finished one, or a torrent with one, while it downloads t
 DDM asks two sites:
 
 - **Gestdown** (Addic7ed's and SuperSubtitles' series), with no account. It has TV series only.
-- **OpenSubtitles** (films and series, and the fingerprint match), with your own free API key: click **Add OpenSubtitles...** in the window, then **Get a key** (your account's **API consumers** page), and paste it. Your username and password are optional: without them OpenSubtitles allows 5 downloads a day, with a free account 20. DDM keeps the key and password in the system's keychain (Credential Manager on Windows), as it keeps its other sign-ins.
+- **OpenSubtitles** (films and series, and the fingerprint match), with your own free API key: click **Add OpenSubtitles...** in the window, then **Get a key** (your account's **API consumers** page), and paste it. Your username and password are optional: OpenSubtitles allows a few downloads a day without them, and more with your free account. DDM keeps the key and password in the system's keychain (Credential Manager on Windows), as it keeps its other sign-ins.
 
 A search is kept for a few hours, so asking again costs the sites nothing. When the sites can't be reached, the window says **Offline**.
 
