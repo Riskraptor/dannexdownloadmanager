@@ -105,6 +105,10 @@ impl Lan {
     /// LAN Boost keeping its files in `dir` (`lan/` in the data folder), serving on `remote`'s
     /// listener; off until [`Lan::apply`] turns it on.
     pub fn new(rt: tokio::runtime::Handle, dir: PathBuf, remote: mdm_remote::Remote) -> Lan {
+        // Readable by the user only: the pairs' keys are in it.
+        if let Err(e) = mdm_ipc::private_dir(&dir) {
+            tracing::warn!("LAN Boost: its folder can't be made ({e}); pairings won't be kept");
+        }
         let me = peers::Me::load(Some(dir.join("me.json")));
         let peers = peers::Peers::load(Some(dir.join("peers.json")));
         Lan {

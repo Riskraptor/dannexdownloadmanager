@@ -249,3 +249,19 @@ async fn an_unpaired_computer_gets_nothing() {
     let r = c.get(format!("{base}/")).send().await.unwrap();
     assert_eq!(r.status(), 404);
 }
+
+/// A pairing is kept: the same DDM after a restart (its data folder read again) still knows the
+/// other, under the same id of its own.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_pairing_is_kept_across_a_restart() {
+    let (a, b) = paired("LIVING-ROOM-PC", "WORK-PC").await;
+    let again = mdm_lan::Lan::new(
+        tokio::runtime::Handle::current(),
+        a.dir.path().join("lan"),
+        a.remote.clone(),
+    );
+    assert_eq!(again.id(), a.lan.id());
+    let peers = again.peers();
+    assert_eq!(peers.len(), 1);
+    assert_eq!((peers[0].id.as_str(), peers[0].name.as_str()), (b.lan.id().as_str(), "WORK-PC"));
+}
