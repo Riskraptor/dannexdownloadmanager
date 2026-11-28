@@ -1,0 +1,311 @@
+//! The Dannex Player: DDM's own player window for videos and sounds, powered by mpv (installed with
+//! DDM's video tools, `mdm_tools::mpv`; the person only ever reads "Dannex Player"). It plays
+//! everything mpv plays (MKV, HEVC, AV1, AVI, every sound format, embedded and external subtitles,
+//! several sound tracks):
+//!
+//! - **a torrent still downloading**, streamed from DDM's loopback server ([`server`]): every file
+//!   of it in its play order (`mdm_torrent::media::play_order`: a series' episodes in order, an
+//!   album's tracks), each video with its subtitle files (`media::subtitles_for`), starting at
+//!   the one picked; next and previous work in the player itself, and the file it moves to has its
+//!   pieces asked for first (librqbit's streams follow what is read; a file the person unticked is
+//!   chosen, [`Event::Playing`]);
+//! - **a finished download**, from the disk: any video or sound file, a finished torrent's files
+//!   in their order with their subtitles.
+//!
+//! mpv runs with DDM's own settings folder (`player/config`, [`memory::config_dir`]: the person's
+//! own mpv settings never apply), a branded title ("Dannex Player — Sintel.mp4") and DDM's icon,
+//! one control bar, keys most players use, and a cache that reads ahead of a torrent. DDM hears it
+//! over its JSON IPC ([`ipc`]): which file plays, where it is (remembered for next time, with the
+//! volume: [`memory`]), its K key (Watch now's "keep it", [`watch`]).
+//!
+//! Robust by design: the player closing, crashing or killed ends its session and stops its server;
+//! DDM closing ends a player that streams from it (Windows: a job; elsewhere it is asked to quit);
+//! each player has its own port, token and pipe; a torrent's first pieces are waited for ("Getting
+//! the first pieces with how far it is), never an error. A player missing is installed in one click
+//! ([`install`]), the web browser only a last fallback for MP4 and WebM.
+
+pub mod args;
+#[cfg(test)]
+mod e2e;
+mod found;
+mod install;
+pub mod ipc;
+pub mod memory;
+mod playlist;
+pub mod server;
+mod session;
+mod talk;
+pub mod watch;
+
+pub use found::*;
+pub use playlist::*;
+pub use session::*;
+use talk::*;
+
+use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
+use std::sync::{Arc, LazyLock, Mutex};
+use std::time::Duration;
+
+use mdm_torrent::FileEntry;
+use mdm_torrent::media::{self, Kind};
+use serde_json::{Value, json};
+use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
+
+/// Where a file to play comes from.
+#[derive(Clone, Debug, PartialEq)]
+pub enum From {
+    /// File `index` of the torrent being played, streamed from DDM's server.
+    Torrent(usize),
+    /// A file on the disk.
+    Disk(PathBuf),
+}
+
+/// A subtitle file for an entry.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Sub {
+    pub from: From,
+    /// Its name as the player sees it: the file's, its language's code before the extension when
+    /// its name says it otherwise ("2_English.srt" → "2_English.en.srt"), so the player knows it.
+    pub name: String,
+}
+
+/// One file to play.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Entry {
+    pub from: From,
+    /// Its file name (the window's title for a video).
+    pub name: String,
+    /// What its place is remembered by ([`memory::torrent_key`], [`memory::file_key`]).
+    pub key: String,
+    pub video: bool,
+    pub subs: Vec<Sub>,
+}
+
+/// What to play.
+pub struct Plan {
+    /// The download it comes from.
+    pub item: u64,
+    /// Its name, for the log.
+    pub label: String,
+    pub entries: Vec<Entry>,
+    /// The entry it starts at.
+    pub start: usize,
+    /// A torrent still downloading: its session and hash (its files are streamed), and each
+    /// file's name and whether it is padding.
+    pub torrent: Option<Streamed>,
+    /// A torrent watched without saving (Watch now): K keeps it.
+    pub watch: bool,
+}
+
+pub struct Streamed {
+    pub torrents: Arc<mdm_torrent::Torrents>,
+    pub hash: String,
+    pub names: Vec<(String, bool)>,
+    pub sizes: Vec<u64>,
+}
+
+/// What the players tell the app.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Event {
+    /// Torrent `hash`'s file `index` plays now: chosen if unticked.
+    Playing {
+        item: u64,
+        hash: String,
+        index: usize,
+    },
+    /// K was pressed in a torrent watched without saving.
+    Keep { item: u64 },
+    /// A player closed (or couldn't start): what it played.
+    Ended {
+        item: u64,
+        hash: Option<String>,
+        watch: bool,
+    },
+    /// It couldn't play: why, in words.
+    Failed { item: u64, why: String },
+}
+
+/// What a player is asked from DDM.
+enum Order {
+    /// Watch now's Keep it, chosen in the progress window: shown in the player.
+    Kept,
+    /// DDM closes: the stream goes with it.
+    Quit,
+}
+
+/// A player running.
+struct Running {
+    item: u64,
+    streaming: bool,
+    tx: tokio::sync::mpsc::UnboundedSender<Order>,
+}
+
+#[derive(Default)]
+struct Shared {
+    running: Vec<(u64, Running)>,
+    events: Vec<Event>,
+    next: u64,
+    /// Plans waiting for the look at the player ([`found`]) or for its install.
+    pending: Vec<Plan>,
+    ctx: Option<egui::Context>,
+}
+
+static SHARED: LazyLock<Mutex<Shared>> = LazyLock::new(Default::default);
+
+fn shared() -> std::sync::MutexGuard<'static, Shared> {
+    SHARED
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+}
+
+fn tell(e: Event) {
+    let ctx = {
+        let mut s = shared();
+        s.events.push(e);
+        s.ctx.clone()
+    };
+    if let Some(ctx) = ctx {
+        ctx.request_repaint();
+    }
+}
+
+/// Download `item` can't play (said by whoever found out, on any thread).
+pub fn failed(item: u64, why: String, ctx: &egui::Context) {
+    shared().ctx = Some(ctx.clone());
+    tell(Event::Failed { item, why });
+}
+
+/// What the players said since the last call.
+pub fn take_events() -> Vec<Event> {
+    std::mem::take(&mut shared().events)
+}
+
+/// Whether a player plays something of download `item`.
+pub fn playing(item: u64) -> bool {
+    shared().running.iter().any(|(_, r)| r.item == item)
+}
+
+/// Keep it was chosen for download `item` (a torrent watched without saving): its player says so.
+pub fn kept(item: u64) {
+    for (_, r) in shared().running.iter().filter(|(_, r)| r.item == item) {
+        let _ = r.tx.send(Order::Kept);
+    }
+}
+
+/// DDM closes: every player streaming from it is asked to quit (on Windows its job ends it
+/// anyway, with DDM's process), and gets a moment to.
+pub fn shutdown() {
+    let mut asked = false;
+    for (_, r) in shared().running.iter().filter(|(_, r)| r.streaming) {
+        asked |= r.tx.send(Order::Quit).is_ok();
+    }
+    if asked {
+        std::thread::sleep(Duration::from_millis(300));
+    }
+}
+
+/// Where Add torrent's Watch now button leaves its choice for the app (it closes the window as
+/// Download Now does).
+fn watch_now_id() -> egui::Id {
+    egui::Id::unique("dannex-player-watch-now")
+}
+
+/// Add torrent's Watch now was pressed (it then closes as Download Now does).
+pub fn ask_watch_now(ctx: &egui::Context) {
+    ctx.data_mut(|d| d.insert_temp(watch_now_id(), true));
+}
+
+/// Whether Add torrent closed by Watch now (asked once).
+pub fn take_watch_now(ctx: &egui::Context) -> bool {
+    ctx.data_mut(|d| d.remove_temp::<bool>(watch_now_id()))
+        .unwrap_or(false)
+}
+
+// ---- Playing -----------------------------------------------------------------------------------
+
+/// Play `plan`: in the player when it is there, else once it is installed (its window asks). Never
+/// waits: the plan waits for the look at the player, taken at the next tick.
+pub fn play(plan: Plan, ctx: &egui::Context) {
+    let _ = found(Some(ctx));
+    let mut s = shared();
+    s.ctx = Some(ctx.clone());
+    s.pending.push(plan);
+}
+
+/// At every tick: plans whose player is known start, or open the window that gets it.
+pub fn tick(rt: &tokio::runtime::Handle, ctx: &egui::Context) {
+    if shared().pending.is_empty() {
+        return;
+    }
+    let Some(look) = found(Some(ctx)) else {
+        ctx.request_repaint_after(Duration::from_millis(100));
+        return;
+    };
+    let plans = std::mem::take(&mut shared().pending);
+    for plan in plans {
+        match &look.player {
+            Some(p) => start(rt, ctx, plan, p.clone()),
+            None => install::ask(plan, look.unrunnable),
+        }
+    }
+}
+
+/// The window that gets the player, when one is open (in the UI pass).
+pub fn dialogs(ctx: &egui::Context, rt: &tokio::runtime::Handle) {
+    if let Some((plan, found)) = install::show(ctx, rt) {
+        start(rt, ctx, plan, found);
+    }
+}
+
+/// Where the player's window goes.
+fn window() -> args::Window {
+    if std::env::var_os("MDM_PLAYER_HEADLESS").is_some_and(|v| v == "1") {
+        args::Window::Headless
+    } else if crate::offscreen() {
+        args::Window::Offscreen
+    } else {
+        args::Window::Normal
+    }
+}
+
+/// Start the player for `plan` (a session of its own, on the runtime).
+fn start(rt: &tokio::runtime::Handle, ctx: &egui::Context, plan: Plan, player: Found) {
+    let (tx, rx) = tokio::sync::mpsc::unbounded_channel();
+    let id = {
+        let mut s = shared();
+        s.ctx = Some(ctx.clone());
+        s.next += 1;
+        let id = s.next;
+        s.running.push((
+            id,
+            Running {
+                item: plan.item,
+                streaming: plan.torrent.is_some(),
+                tx,
+            },
+        ));
+        id
+    };
+    if player.own {
+        refresh_once(rt);
+    }
+    let (item, hash, watch) = (
+        plan.item,
+        plan.torrent.as_ref().map(|t| t.hash.clone()),
+        plan.watch,
+    );
+    let handle = rt.clone();
+    rt.spawn(async move {
+        let label = plan.label.clone();
+        let dir = memory::folder();
+        let ipc = ipc::new_path();
+        let tuning = Tuning::default();
+        if let Err(why) = session(&handle, plan, player, window(), rx, dir, ipc, tuning).await {
+            tracing::warn!(item = %label, "player: {why}");
+            tell(Event::Failed { item, why });
+        }
+        shared().running.retain(|(i, _)| *i != id);
+        tell(Event::Ended { item, hash, watch });
+    });
+}

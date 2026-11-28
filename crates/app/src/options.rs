@@ -113,6 +113,9 @@ pub struct OptionsDialog {
     pub offer_extension: bool,
     /// Save to → Convert and send... was pressed: the app opens that window (crate::after).
     pub convert_send: bool,
+    /// Archives → Dannex Player, as ticked: OK keeps it (`player::set_wanted`), Cancel doesn't.
+    /// None while untouched.
+    pub player_wanted: Option<bool>,
 }
 
 impl OptionsDialog {
@@ -217,6 +220,7 @@ impl OptionsDialog {
             ua_auto: settings.own_user_agent().is_none(),
             offer_extension: false,
             convert_send: false,
+            player_wanted: None,
         }
     }
 

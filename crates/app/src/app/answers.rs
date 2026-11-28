@@ -156,6 +156,8 @@ impl App {
         self.help_dialogs(ctx);
         self.safety_dialogs(ctx);
         self.missing_dialogs(ctx);
+        // The window that gets the Dannex Player when it is missing as something plays.
+        player::dialogs(ctx, &self.rt);
         // The next question in turn; one about a download that has left the list meanwhile is
         // checked afresh instead (it may ask again, about another).
         while self.duplicate.is_none()
@@ -647,7 +649,12 @@ impl App {
                         self.dirty = true;
                     }
                     self.torrent_dlg = None;
-                    self.add_torrent(add);
+                    // Watch now: played at once, without saving (player::watch).
+                    if player::take_watch_now(ctx) {
+                        self.watch_torrent(add);
+                    } else {
+                        self.add_torrent(add);
+                    }
                     true
                 }
             };
@@ -772,6 +779,9 @@ impl App {
                 }
                 Outcome::Done(new) => {
                     let new = Settings::merge_changes(&self.settings, &d.from, &new);
+                    if let Some(on) = d.player_wanted {
+                        player::set_wanted(on);
+                    }
                     self.options = None;
                     self.apply_options(new);
                 }
@@ -977,8 +987,9 @@ impl App {
                     self.download_with_browser(id);
                     self.progress.retain(|p| p.id != id);
                 }
-                // The torrent's player (its window stays: the download goes on).
-                progress::Action::Play => self.play_torrent(id),
+                // The Dannex Player (its window stays: the download goes on).
+                progress::Action::Play => self.play(id),
+                progress::Action::Keep => self.keep_watched(id),
                 progress::Action::Rename(name) => {
                     if let Some(item) = self.item(id) {
                         item.rename_on_complete = name;
