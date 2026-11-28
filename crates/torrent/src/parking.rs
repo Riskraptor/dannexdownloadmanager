@@ -28,6 +28,16 @@ use librqbit::storage::filesystem::FilesystemStorageFactory;
 use librqbit::storage::{BoxStorageFactory, StorageFactory, StorageFactoryExt, TorrentStorage};
 use librqbit::{ManagedTorrentShared, TorrentMetadata};
 
+/// The folder in a session's state folder (`Config::state_dir`) where the parts of pieces that
+/// unticked files share with ticked ones are kept (`parking`), a folder per torrent.
+pub(crate) const PARTS: &str = "parts";
+
+/// Forget what was kept of `hash`'s unticked files (`parking`) in the session state folder
+/// `state_dir`: the torrent is gone from the list.
+pub fn discard_parts(state_dir: &Path, hash: &str) {
+    let _ = std::fs::remove_dir_all(state_dir.join(PARTS).join(hash.to_ascii_lowercase()));
+}
+
 /// Which files each torrent downloads and where (`Torrents::add`, `choose`, the saved session),
 /// read by its storage as it opens the files; and each open torrent's storage, for what changes
 /// while it runs (`unpark`, `park`).

@@ -1,0 +1,310 @@
+//! The session's network: held to an adapter's address, through a proxy, its port and DHT routers.
+
+use super::*;
+
+/// #143: a session bound to an address (Windows' way of holding it to a network adapter)
+/// sends everything from that address: its listener, outgoing peer connections, the DHT, UDP
+/// and HTTP trackers. 127.0.0.2 stands for the adapter's address: Windows and Linux route
+/// all of 127.0.0.0/8 to loopback (macOS only 127.0.0.1, so not there).
+#[cfg(not(target_os = "macos"))]
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_bound_session_sends_only_from_its_address() {
+    let bound: std::net::IpAddr = Ipv4Addr::new(127, 0, 0, 2).into();
+    let tmp = tempfile::tempdir().unwrap();
+    let src = tmp.path().join("seed").join("set");
+    std::fs::create_dir_all(&src).unwrap();
+    let data: Vec<u8> = (0..200_000u32).map(|i| (i % 241) as u8).collect();
+    std::fs::write(src.join("a.bin"), &data).unwrap();
+    let torrent = make_torrent(&src).await;
+    let seeder = Torrents::start(offline(&tmp.path().join("s1")))
+        .await
+        .unwrap();
+    let hash = seeder
+        .add(&torrent, &src, None, Vec::new(), false)
+        .await
+        .unwrap();
+    let deadline = std::time::Instant::now() + Duration::from_secs(20);
+    while seeder.stats(&hash).unwrap().phase != Phase::Finished {
+        assert!(std::time::Instant::now() < deadline, "seeder never checked");
+        tokio::time::sleep(Duration::from_millis(100)).await;
+    }
+    let seed_addr = seeder.listen_addr().expect("seeder listens");
+
+    let dht = Recorder::udp().await;
+    let udp_tracker = Recorder::udp().await;
+    let http_tracker =
+        Recorder::tcp(b"HTTP/1.1 200 OK\r\nContent-Length: 27\r\n\r\nd8:intervali1800e5:peers0:e")
+            .await;
+    let other_peer = Recorder::tcp(b"").await;
+    let leecher = Torrents::start(Config {
+        upnp: false,
+        lsd: false,
+        dht: true,
+        dht_bootstrap: Some(vec![dht.addr.to_string()]),
+        bind: Some(Bind::Address(bound)),
+        ..Config::new(tmp.path().join("s2"))
+    })
+    .await
+    .unwrap();
+    assert_eq!(
+        leecher.listen_addr().map(|a| a.ip()),
+        Some(bound),
+        "it listens on its address only"
+    );
+    // Loopback trackers straight to the session: DDM's own `add` drops them (#40).
+    let out = tmp.path().join("got");
+    let added = leecher
+        .session
+        .add_torrent(
+            AddTorrent::from_bytes(torrent.clone()),
+            Some(AddTorrentOptions {
+                output_folder: Some(out.to_string_lossy().into_owned()),
+                overwrite: true,
+                initial_peers: Some(vec![seed_addr, other_peer.addr]),
+                trackers: Some(vec![
+                    format!("udp://{}/announce", udp_tracker.addr),
+                    format!("http://{}/announce", http_tracker.addr),
+                ]),
+                ..Default::default()
+            }),
+        )
+        .await
+        .unwrap();
+    let h2 = added.into_handle().unwrap().info_hash().as_string();
+    let deadline = std::time::Instant::now() + Duration::from_secs(30);
+    loop {
+        let done = leecher.stats(&h2).unwrap().phase == Phase::Finished;
+        let all = [&dht, &udp_tracker, &http_tracker, &other_peer]
+            .iter()
+            .all(|r| !r.seen().is_empty());
+        if done && all {
+            break;
+        }
+        assert!(
+            std::time::Instant::now() < deadline,
+            "done {done}; dht {:?} udp {:?} http {:?} peer {:?}",
+            dht.seen(),
+            udp_tracker.seen(),
+            http_tracker.seen(),
+            other_peer.seen()
+        );
+        tokio::time::sleep(Duration::from_millis(100)).await;
+    }
+    // One file: librqbit writes it straight into the folder.
+    let file = [out.join("a.bin"), out.join("set").join("a.bin")]
+        .into_iter()
+        .find(|p| p.exists())
+        .expect("the file was written");
+    assert_eq!(std::fs::read(file).unwrap(), data);
+    for (what, r) in [
+        ("the DHT", &dht),
+        ("the UDP tracker", &udp_tracker),
+        ("the HTTP tracker", &http_tracker),
+        ("a peer", &other_peer),
+    ] {
+        let seen = r.seen();
+        assert!(
+            seen.iter().all(|f| f.ip() == bound),
+            "{what} was reached from {seen:?}, not only from {bound}"
+        );
+        eprintln!("#143: {what} reached from {seen:?}");
+    }
+    seeder.stop().await;
+    leecher.stop().await;
+}
+
+/// #143: through a SOCKS5 proxy (Torrent settings), the proxy is reached from the bound
+/// address too, for peers and HTTP trackers alike.
+#[cfg(not(target_os = "macos"))]
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_bound_session_reaches_its_proxy_from_its_address() {
+    let bound: std::net::IpAddr = Ipv4Addr::new(127, 0, 0, 2).into();
+    let tmp = tempfile::tempdir().unwrap();
+    let src = tmp.path().join("seed").join("set");
+    std::fs::create_dir_all(&src).unwrap();
+    std::fs::write(src.join("a.bin"), vec![1u8; 20_000]).unwrap();
+    let torrent = make_torrent(&src).await;
+    // It answers nothing: what matters is where the connections come from.
+    let proxy = Recorder::tcp(b"").await;
+    let t = Torrents::start(Config {
+        upnp: false,
+        lsd: false,
+        dht: false,
+        proxy: Some(format!("socks5://{}", proxy.addr)),
+        bind: Some(Bind::Address(bound)),
+        ..Config::new(tmp.path().join("s"))
+    })
+    .await
+    .unwrap();
+    t.session
+        .add_torrent(
+            AddTorrent::from_bytes(torrent),
+            Some(AddTorrentOptions {
+                output_folder: Some(tmp.path().join("got").to_string_lossy().into_owned()),
+                overwrite: true,
+                initial_peers: Some(vec![SocketAddr::from((Ipv4Addr::new(10, 9, 8, 7), 6881))]),
+                trackers: Some(vec!["http://192.0.2.9/announce".into()]),
+                ..Default::default()
+            }),
+        )
+        .await
+        .unwrap();
+    let deadline = std::time::Instant::now() + Duration::from_secs(20);
+    while proxy.seen().len() < 2 {
+        assert!(
+            std::time::Instant::now() < deadline,
+            "the proxy saw {:?}",
+            proxy.seen()
+        );
+        tokio::time::sleep(Duration::from_millis(100)).await;
+    }
+    let seen = proxy.seen();
+    assert!(seen.iter().all(|f| f.ip() == bound), "{seen:?}");
+    eprintln!("#143: the proxy reached from {seen:?}");
+    t.stop().await;
+}
+
+/// #143: bound to an address no adapter has (the adapter disconnected): the session doesn't
+/// start, says why, and nothing was sent; without a listener and a DHT as well.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_gone_address_sends_nothing() {
+    let tmp = tempfile::tempdir().unwrap();
+    // TEST-NET-1 (RFC 5737): no adapter has it.
+    let gone: std::net::IpAddr = Ipv4Addr::new(192, 0, 2, 1).into();
+    let dht = Recorder::udp().await;
+    for (n, (listen, dht_on)) in [(true, true), (false, false)].into_iter().enumerate() {
+        let started = Torrents::start(Config {
+            upnp: false,
+            lsd: false,
+            listen,
+            dht: dht_on,
+            dht_bootstrap: Some(vec![dht.addr.to_string()]),
+            bind: Some(Bind::Address(gone)),
+            ..Config::new(tmp.path().join(format!("s{n}")))
+        })
+        .await;
+        let Err(TorrentError::Engine(why)) = started else {
+            panic!("started bound to an address that isn't there");
+        };
+        assert!(why.contains("bind"), "says why: {why}");
+        eprintln!("#143: listen {listen}, DHT {dht_on}: {why}");
+    }
+    tokio::time::sleep(Duration::from_millis(300)).await;
+    assert!(dht.seen().is_empty(), "nothing was sent");
+}
+
+/// #40: a kept torrent keeps only the trackers DDM may contact, in session.json and in its
+/// .torrent (whose info, so its hash, stays the same); with a proxy, UDP ones go too.
+/// #40: a fixed port is the one listened on; with a proxy nothing listens (incoming
+/// connections would go around it). Nothing else of the network is on (no DHT, UPnP, LSD).
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn the_port_and_the_proxy_are_honoured() {
+    let tmp = tempfile::tempdir().unwrap();
+    let free = std::net::TcpListener::bind(("127.0.0.1", 0))
+        .unwrap()
+        .local_addr()
+        .unwrap()
+        .port();
+    // Not offline (its trackers' and listener's own settings are what is tested), but on
+    // loopback: a listener on every address makes Windows Firewall ask about each new
+    // test build.
+    let quiet = |dir: &str| Config {
+        upnp: false,
+        dht: false,
+        lsd: false,
+        listen_ip: Some(std::net::IpAddr::V4(Ipv4Addr::LOCALHOST)),
+        ..Config::new(tmp.path().join(dir))
+    };
+    let t = Torrents::start(Config {
+        port: Some(free),
+        ..quiet("fixed")
+    })
+    .await
+    .unwrap();
+    assert_eq!(t.listen_addr().map(|a| a.port()), Some(free));
+    assert!(
+        t.listen_addr().is_some_and(|a| a.ip().is_loopback()),
+        "on loopback: {:?}",
+        t.listen_addr()
+    );
+    t.stop().await;
+    let t = Torrents::start(Config {
+        proxy: Some("socks5://127.0.0.1:9".into()),
+        ..quiet("proxied")
+    })
+    .await
+    .unwrap();
+    assert_eq!(t.listen_addr(), None, "nothing listens behind a proxy");
+    t.stop().await;
+}
+
+/// #650: with no port in Torrent settings, the one picked is kept: the next session
+/// listens on it again. When another program has it by then, another one is taken, and kept
+/// from then on. A port set in Torrent settings isn't saved.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn the_picked_port_is_kept() {
+    let tmp = tempfile::tempdir().unwrap();
+    // On loopback: a listener on every address makes Windows Firewall ask about each new
+    // test build.
+    let cfg = |dir: &str| Config {
+        upnp: false,
+        dht: false,
+        lsd: false,
+        listen_ip: Some(std::net::IpAddr::V4(Ipv4Addr::LOCALHOST)),
+        ..Config::new(tmp.path().join(dir))
+    };
+    let port = |t: &Torrents| t.listen_addr().expect("listens").port();
+    let saved = || saved_port(&tmp.path().join("auto"));
+
+    let t = Torrents::start(cfg("auto")).await.unwrap();
+    let first = port(&t);
+    assert_eq!(saved(), Some(first));
+    t.stop().await;
+    let t = Torrents::start(cfg("auto")).await.unwrap();
+    assert_eq!(port(&t), first, "the same port again");
+    t.stop().await;
+
+    let other = std::net::TcpListener::bind((Ipv4Addr::LOCALHOST, first)).unwrap();
+    let t = Torrents::start(cfg("auto")).await.unwrap();
+    let second = port(&t);
+    assert_ne!(second, first, "another program has it");
+    assert_eq!(saved(), Some(second));
+    t.stop().await;
+    drop(other);
+
+    let free = std::net::TcpListener::bind((Ipv4Addr::LOCALHOST, 0))
+        .unwrap()
+        .local_addr()
+        .unwrap()
+        .port();
+    let t = Torrents::start(Config {
+        port: Some(free),
+        ..cfg("fixed")
+    })
+    .await
+    .unwrap();
+    assert_eq!(port(&t), free);
+    assert_eq!(saved_port(&tmp.path().join("fixed")), None);
+    t.stop().await;
+}
+
+/// #650: the DHT starts from several public routers, not librqbit's two alone; a test's
+/// own nodes replace them.
+#[test]
+fn the_dht_has_fallback_routers() {
+    let cfg = Config::new(PathBuf::from("state"));
+    let nodes = bootstrap_nodes(&cfg);
+    for router in [
+        "dht.libtorrent.org:25401",
+        "dht.transmissionbt.com:6881",
+        "router.bittorrent.com:6881",
+        "router.utorrent.com:6881",
+    ] {
+        assert!(nodes.iter().any(|n| n == router), "{router} in {nodes:?}");
+    }
+    let own = Config {
+        dht_bootstrap: Some(vec!["127.0.0.1:6881".into()]),
+        ..cfg
+    };
+    assert_eq!(bootstrap_nodes(&own), ["127.0.0.1:6881"]);
+}
