@@ -33,6 +33,7 @@ These pages explain each part of the program. The tutorials walk through the thi
 
 - **[Video downloads](video.md)** — download a video from its page (YouTube, Vimeo and many more) with yt-dlp.
 - **[Image galleries](galleries.md)** — download a gallery's pictures (Wikimedia Commons, Flickr, DeviantArt and many more) with gallery-dl.
+- **[Library](library.md)** — your finished videos and music by show, film and album, with Continue watching: one click plays from where you left off.
 - **[Convert and send](convert-and-send.md)** — turn a video into an MP3 or an MP4 for phones, and send a file to your phone or to OneDrive, Google Drive, Dropbox or iCloud Drive, by hand or when it finishes.
 - **[Torrents](torrents.md)** — magnet links and .torrent files, choosing files, and sharing.
 - **[Torrents and your security](torrent-security.md)** — what others can see, the network switches, blocklists, proxies.

@@ -40,6 +40,7 @@ mod icons;
 mod langpick;
 mod launch;
 mod leftovers;
+mod library;
 mod list;
 mod logo;
 mod look;

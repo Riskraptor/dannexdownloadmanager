@@ -364,7 +364,7 @@ impl App {
             View::Cat(c) => i.category == c,
             View::Unfinished(c) => i.status != Status::Complete && in_cat(c, i),
             View::Finished(c) => i.status == Status::Complete && in_cat(c, i),
-            View::Queue(_) | View::Grabber(_) => false,
+            View::Queue(_) | View::Grabber(_) | View::Library => false,
         };
         if !self
             .items
