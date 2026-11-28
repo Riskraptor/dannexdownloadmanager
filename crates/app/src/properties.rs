@@ -127,7 +127,7 @@ impl Properties {
             420.0
         } else {
             420.0 - NO_SERVER_ROW
-        };
+        } + safety_rows(item);
         let outcome = window(
             ctx,
             &format!("properties-{}", self.id),
@@ -199,6 +199,8 @@ impl Properties {
             "Server:",
             "User name:",
             "Password:",
+            crate::safety::PROPS_LABELS[0],
+            crate::safety::PROPS_LABELS[1],
         ]
         .iter()
         .map(|l| 11.0 + winui::text_width(&p, crate::i18n::t(l)).ceil() + 6.0)
@@ -441,6 +443,12 @@ impl Properties {
             self.direct = !on;
         }
         winui::etched_h(&p, o.x + 11.0, o.y + 378.0 + dy, 456.0);
+        // A finished file's SHA-256 and safety (beyond IDM, crate::safety), above the buttons.
+        if complete {
+            crate::safety::props_rows(ui, o, 378.0 + dy, col, item);
+        }
+        // The buttons' row, under those rows when they are there.
+        let by = dy + safety_rows(item);
         if !complete {
             let last = item.last_try.clone().unwrap_or_default();
             let last_try = crate::i18n::fmt(
@@ -496,7 +504,7 @@ impl Properties {
         )[0];
         let open = winui::button_light(
             ui,
-            r(o, open_x, 390.0 + dy, open_w, 21.0),
+            r(o, open_x, 390.0 + by, open_w, 21.0),
             // i18n: verb: opens the file
             "Open",
             if complete {
@@ -519,7 +527,7 @@ impl Properties {
         if item.torrent.is_some()
             && winui::button_light(
                 ui,
-                r(o, 170.0, 390.0 + dy, 78.0, 21.0),
+                r(o, 170.0, 390.0 + by, 78.0, 21.0),
                 // i18n: File Properties button that opens the selected torrent's file list
                 "Files...",
                 ButtonKind::Normal,
@@ -531,7 +539,7 @@ impl Properties {
         }
         let ok = winui::button_light(
             ui,
-            r(o, 393.0, 390.0 + dy, 73.0, 21.0),
+            r(o, 393.0, 390.0 + by, 73.0, 21.0),
             "OK",
             ButtonKind::Default,
             false,
@@ -552,6 +560,15 @@ impl Properties {
         } else {
             Outcome::Open
         }
+    }
+}
+
+/// The height File Properties gives a finished download's SHA-256 and Safety rows.
+fn safety_rows(item: &Item) -> f32 {
+    if item.status == Status::Complete {
+        crate::safety::PROPS_ROWS_H
+    } else {
+        0.0
     }
 }
 

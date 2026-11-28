@@ -2204,11 +2204,16 @@ pub fn open_in(program: &Path, url: &str) {
 
 /// The counterpart of win32's Mark-of-the-Web on a file being downloaded from `url`: macOS'
 /// quarantine attribute (Gatekeeper checks a program before its first start, as for a browser's
-/// download), and on Linux the freedesktop.org origin attributes file managers show.
+/// download) and its "Where from" (Finder's Get Info, `safety::where_froms`), and on Linux the
+/// freedesktop.org origin attributes file managers show (where the file system keeps extended
+/// attributes). Nothing while Options' "Mark downloaded files as coming from the internet" is
+/// off.
 pub fn mark_downloaded(path: &Path, url: &str, referrer: Option<&str>) {
+    if !crate::safety::marks_on() {
+        return;
+    }
     #[cfg(target_os = "macos")]
     {
-        let _ = referrer;
         let now = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .map_or(0, |d| d.as_secs());
@@ -2217,7 +2222,15 @@ pub fn mark_downloaded(path: &Path, url: &str, referrer: Option<&str>) {
             "com.apple.quarantine",
             &format!("0081;{now:x};Dannex Download Manager;"),
         );
-        let _ = url;
+        let mut from = vec![url];
+        from.extend(referrer.filter(|r| r.starts_with("http")));
+        if url.starts_with("http") || url.starts_with("ftp") {
+            set_xattr_bytes(
+                path,
+                "com.apple.metadata:kMDItemWhereFroms",
+                &crate::safety::where_froms(&from),
+            );
+        }
     }
     #[cfg(not(target_os = "macos"))]
     {
@@ -2229,8 +2242,13 @@ pub fn mark_downloaded(path: &Path, url: &str, referrer: Option<&str>) {
 }
 
 /// One extended attribute; a file system without them is left as it is.
-#[allow(unsafe_code)]
 fn set_xattr(path: &Path, name: &str, value: &str) {
+    set_xattr_bytes(path, name, value.as_bytes());
+}
+
+/// One extended attribute of any bytes; a file system without them is left as it is.
+#[allow(unsafe_code)]
+fn set_xattr_bytes(path: &Path, name: &str, value: &[u8]) {
     use std::ffi::CString;
     use std::os::unix::ffi::OsStrExt;
     let (Ok(p), Ok(n)) = (
@@ -2262,6 +2280,20 @@ fn set_xattr(path: &Path, name: &str, value: &str) {
             0,
         )
     };
+}
+
+/// The calling thread at background priority, for work nobody waits on (hashing finished files,
+/// safety.rs): on macOS the background band (its processor and disk priorities, as
+/// `PRIO_DARWIN_BG`), on Linux a nice of 10 (Linux keeps a nice per thread, and 0 is the
+/// calling one; its disk share is kept by the hashes' rate cap).
+#[allow(unsafe_code)]
+pub fn background_thread() {
+    // SAFETY: plain integer arguments; 0 is the calling thread (on Linux each thread has its own
+    // nice; on macOS PRIO_DARWIN_THREAD names the calling thread).
+    #[cfg(target_os = "macos")]
+    let _ = unsafe { libc::setpriority(libc::PRIO_DARWIN_THREAD, 0, libc::PRIO_DARWIN_BG) };
+    #[cfg(not(target_os = "macos"))]
+    let _ = unsafe { libc::setpriority(libc::PRIO_PROCESS, 0, 10) };
 }
 
 /// Rename `from` to `to` without ever replacing an existing entry (`ErrorKind::AlreadyExists`

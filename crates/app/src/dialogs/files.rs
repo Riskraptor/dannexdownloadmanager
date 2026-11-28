@@ -22,6 +22,11 @@ pub fn told() -> Vec<(&'static str, String)> {
 /// program for it): on a thread of its own, as the file may be on a drive slow to answer
 /// (#743). Returns at once.
 pub fn open_file(path: &Path) {
+    // A program that warns (flagged, in disguise, from an unusual source): the main window asks
+    // first (crate::safety).
+    if crate::safety::hold(path) {
+        return;
+    }
     let path = path.to_owned();
     crate::launch::spawn("open file", move || {
         open_file_now(&path);
@@ -32,6 +37,10 @@ pub fn open_file(path: &Path) {
 /// than the window's (Download complete asks it through `launch::Asked`: whether it failed
 /// decides whether the box stays open).
 pub fn open_file_now(path: &Path) -> bool {
+    // Handed to the warning (the main window asks before it opens): this box's part is done.
+    if crate::safety::hold(path) {
+        return true;
+    }
     // Never handed to the system when it's gone (Windows only says it can't find it): the app
     // asks what to do (Redownload, Locate..., crate::missing), or says so for a file that is no
     // download's ([`open_gone`]).

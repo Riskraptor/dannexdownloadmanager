@@ -429,7 +429,7 @@ impl OptionsDialog {
                     "opt-virus",
                     // i18n: window title: Options → Downloads → Virus checking settings → Edit...
                     "Virus checking",
-                    [470.0, 262.0],
+                    [470.0, 262.0 + SAFETY_H],
                     false,
                     LIGHT_BG(),
                     |ui, o| virus_dialog(ui, o, &mut e),

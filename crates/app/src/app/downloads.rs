@@ -858,19 +858,18 @@ pub(crate) fn mark_finished(
 }
 
 /// Marks each file the engine starts writing as downloaded from the web (Mark-of-the-Web, macOS'
-/// quarantine: win32 / unix `mark_downloaded`), as browsers mark theirs. Only http(s) addresses
-/// (an FTP address may carry its login).
+/// quarantine: win32 / unix `mark_downloaded`), as browsers mark theirs: web and FTP addresses,
+/// written without a login (`safety::origin`; an FTP address may carry one).
 pub(crate) fn mark_hook(url: &url::Url, referrer: Option<&str>) -> mdm_engine::FileHook {
-    let web = matches!(url.scheme(), "http" | "https");
-    let (url, referrer) = (url.to_string(), referrer.map(str::to_owned));
+    let (host, referrer) = (crate::safety::origin(url), referrer.map(str::to_owned));
     mdm_engine::FileHook::new(move |path: &std::path::Path| {
-        if !web {
+        let Some(host) = &host else {
             return;
-        }
+        };
         #[cfg(windows)]
-        crate::win32::mark_downloaded(path, &url, referrer.as_deref());
+        crate::win32::mark_downloaded(path, host, referrer.as_deref());
         #[cfg(unix)]
-        crate::unix::mark_downloaded(path, &url, referrer.as_deref());
+        crate::unix::mark_downloaded(path, host, referrer.as_deref());
     })
 }
 

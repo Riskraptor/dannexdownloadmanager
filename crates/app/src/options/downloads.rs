@@ -23,6 +23,12 @@ pub(super) struct VirusEdit {
     pub(super) types: String,
     /// The antivirus programs found here, offered with one click (looked for as it opens).
     pub(super) presets: Vec<crate::viruscheck::Preset>,
+    /// Its safety part (options/safety.rs): mark downloaded files, VirusTotal and its key (the
+    /// key as it opened, to say whether VirusTotal refused this one).
+    pub(super) mark: bool,
+    pub(super) vt: bool,
+    pub(super) key: String,
+    pub(super) from_key: String,
 }
 
 impl VirusEdit {
@@ -33,6 +39,10 @@ impl VirusEdit {
             args: s.virus_args.clone(),
             types: s.virus_types.clone(),
             presets: crate::viruscheck::presets(),
+            mark: s.mark_of_web,
+            vt: s.vt_auto,
+            key: s.vt_key.clone(),
+            from_key: s.vt_key.trim().to_owned(),
         }
     }
 
@@ -41,6 +51,9 @@ impl VirusEdit {
         s.virus_program = self.program.trim().to_owned();
         s.virus_args = self.args.trim().to_owned();
         s.virus_types = self.types.trim().to_owned();
+        s.mark_of_web = self.mark;
+        s.vt_key = self.key.trim().to_owned();
+        s.vt_auto = self.vt && crate::safety::vt_key_ok(&s.vt_key);
     }
 }
 
@@ -296,7 +309,8 @@ impl OptionsDialog {
 }
 
 /// Downloads → Virus checking settings → Edit...: on or off, the antivirus program and its
-/// arguments (`[FILE]` the file), the file types it checks, and the presets found here.
+/// arguments (`[FILE]` the file), the file types it checks, and the presets found here; under
+/// them the safety part (options/safety.rs).
 pub(super) fn virus_dialog(ui: &mut Ui, o: Pos2, e: &mut VirusEdit) -> Outcome<()> {
     let p = ui.painter().clone();
     winui::checkbox_light(
@@ -392,12 +406,13 @@ pub(super) fn virus_dialog(ui: &mut Ui, o: Pos2, e: &mut VirusEdit) -> Outcome<(
         x += w + 8.0;
     }
     let types_ok = !e.on || !e.types.trim().is_empty();
+    let safety_ok = safety_section(ui, o, 228.0, e);
     ok_cancel(
         ui,
         o,
         304.0,
-        230.0,
-        (!e.on || !e.program.trim().is_empty()) && types_ok,
+        230.0 + SAFETY_H,
+        (!e.on || !e.program.trim().is_empty()) && types_ok && safety_ok,
     )
 }
 

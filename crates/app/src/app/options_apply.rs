@@ -47,6 +47,8 @@ impl App {
     /// one of the types listed, goes to the antivirus program beside the window (viruscheck.rs);
     /// its answer comes in `poll_virus_checks`. A torrent's or a gallery's folder isn't a file.
     pub(super) fn virus_check(&mut self, id: u64) {
+        // Its mark, content and hash too (app/safety.rs), whatever the antivirus settings.
+        self.safety_finished(id);
         let Some(i) = self.items.iter().find(|i| i.id == id) else {
             return;
         };
@@ -75,6 +77,7 @@ impl App {
     /// The virus checks' answers: in the download's log, and a problem in its Download complete
     /// window, or in a message when that window isn't open.
     pub(super) fn poll_virus_checks(&mut self) {
+        self.poll_safety();
         while let Ok(done) = self.virus.1.try_recv() {
             let text = crate::viruscheck::text(&done.verdict, &done.program);
             let Some(item) = self.item(done.id) else {

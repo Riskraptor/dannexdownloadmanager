@@ -27,6 +27,7 @@ mod logins;
 mod proxy;
 mod regional;
 mod remote;
+mod safety;
 mod save_to;
 mod sounds;
 // The windows Options opens over itself, and the pages' own controls.
@@ -43,6 +44,7 @@ use self::general::*;
 use self::logins::*;
 use self::proxy::*;
 use self::remote::*;
+use self::safety::*;
 use self::save_to::*;
 use self::sub::*;
 

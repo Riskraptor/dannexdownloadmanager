@@ -62,6 +62,8 @@ mod remote;
 mod renderer;
 mod rss;
 mod rssdlg;
+// Safe by default: marks, fingerprints, VirusTotal, warnings before Open (safety/).
+mod safety;
 mod scale;
 mod scheduler;
 mod schemes;

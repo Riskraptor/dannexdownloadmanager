@@ -59,6 +59,9 @@ percent-encoding.workspace = true
 axum.workspace = true
 bytes.workspace = true
 hex.workspace = true
+# Finished files' SHA-256 (safety/hash.rs: its compression, the state kept to resume); already
+# in the tree through the engine.
+sha2.workspace = true
 rand.workspace = true
 tokio-util.workspace = true
 rfd = "0.17.2"

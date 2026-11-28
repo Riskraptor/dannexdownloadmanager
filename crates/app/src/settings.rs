@@ -224,6 +224,15 @@ pub struct Settings {
     pub virus_program: String,
     pub virus_args: String,
     pub virus_types: String,
+    /// Downloads → Virus checking → "Mark downloaded files as coming from the internet": Windows'
+    /// Mark of the Web, macOS' quarantine, Linux's origin attribute (crate::safety); on by default.
+    pub mark_of_web: bool,
+    /// "Look up programs and archives on VirusTotal": their SHA-256 (never the file) sent as they
+    /// finish, with `vt_key`, the user's own free API key (crate::safety).
+    pub vt_auto: bool,
+    /// In the system's keychain, or sealed on disk, like the proxy's password (`for_disk`).
+    #[serde(with = "sealed")]
+    pub vt_key: String,
     /// Downloads.
     pub show_start_dialog: bool,
     pub only_add_to_queue: bool,
@@ -512,6 +521,9 @@ impl Default for Settings {
             virus_program: String::new(),
             virus_args: crate::viruscheck::DEFAULT_ARGS.into(),
             virus_types: crate::viruscheck::DEFAULT_TYPES.into(),
+            mark_of_web: true,
+            vt_auto: false,
+            vt_key: String::new(),
             show_start_dialog: true,
             only_add_to_queue: false,
             start_immediately: true,
@@ -628,6 +640,12 @@ impl Settings {
                 )
             },
             &self.proxy_pass,
+        );
+        disk.vt_key = kept(
+            "virustotal".into(),
+            // A product's name: not translated.
+            &|| "Dannex Download Manager: VirusTotal API key".to_owned(),
+            &self.vt_key,
         );
         for (a, d) in self.debrid_accounts.iter().zip(&mut disk.debrid_accounts) {
             d.secret = kept(
