@@ -136,6 +136,7 @@ PLACES = {
     "speedgraph.rs": "the speed graphs (a download's progress window, the main window's status bar)",
     "stats.rs": "the download statistics",
     "statsdlg.rs": "the Statistics window (Downloads → Statistics)",
+    "subfind.rs": "the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)",
     "subscriptions.rs": "the Subscriptions window (Tasks → Subscriptions...)",
     "themepick.rs": "the theme picker (View → Theme → Choose a theme...)",
     "toolbar.rs": "the toolbar and its Customize toolbar window (View → Toolbar)",

@@ -217,7 +217,8 @@ fn trim<V>(map: &mut BTreeMap<String, V>, kept: usize, at: impl Fn(&V) -> i64) {
 
 /// The player's own keys, in its settings folder (mpv's input.conf syntax), over mpv's defaults:
 /// the wheel and the arrows up and down change the volume (as most players do), N and P go to the
-/// next and the previous file, K keeps a torrent watched without saving (DDM hears it).
+/// next and the previous file, K keeps a torrent watched without saving and D finds subtitles
+/// (MPC-HC's key; DDM hears both).
 const INPUT_CONF: &str = "\
 # Dannex Player's keys (written by Dannex Download Manager; changes are replaced).
 WHEEL_UP add volume 5
@@ -230,18 +231,87 @@ PGDWN playlist-next
 PGUP playlist-prev
 k script-message ddm-keep
 K script-message ddm-keep
+d script-message ddm-find-subs
+D script-message ddm-find-subs
 MBTN_LEFT_DBL cycle fullscreen
 ESC set fullscreen no
 ";
 
+/// The player's right-click menu (mpv 0.42 reads `menu.conf`, as DDM installs it; an older one goes on
+/// without): the few commands people look for, in the interface's language, Find subtitles
+/// among them. Fields are separated by tabs; `&` marks a letter key, so a label's own is doubled.
+fn menu_conf() -> String {
+    let label = |s: &str| s.replace('&', "&&").replace(['\t', '\n'], " ");
+    let rows = [
+        (
+            // i18n: the Dannex Player's right-click menu: plays the paused video
+            label(crate::i18n::t("Play")),
+            "cycle pause\t\thidden=not pause and not idle_active",
+        ),
+        (
+            // i18n: the Dannex Player's right-click menu: pauses the video playing
+            label(crate::i18n::t("Pause")),
+            "cycle pause\t\thidden=idle_active or pause",
+        ),
+        (String::new(), ""),
+        (
+            // i18n: the Dannex Player's right-click menu: the submenu of the video's subtitle tracks
+            label(crate::i18n::t("Subtitles")),
+            "$sub-tracks",
+        ),
+        (
+            // i18n: the Dannex Player's right-click menu: finds subtitles for the video on subtitle sites and shows them (the D key)
+            label(crate::i18n::t("Find subtitles...")),
+            "script-message ddm-find-subs",
+        ),
+        (
+            // i18n: the Dannex Player's right-click menu: the submenu of the video's sound tracks
+            label(crate::i18n::t("Audio")),
+            "$audio-tracks",
+        ),
+        (
+            // i18n: the Dannex Player's right-click menu: the submenu of the video's chapters
+            label(crate::i18n::t("Chapters")),
+            "$chapters",
+        ),
+        (
+            // i18n: the Dannex Player's right-click menu: the submenu of the files it plays (a series' episodes, an album's tracks)
+            label(crate::i18n::t("Playlist")),
+            "$playlist",
+        ),
+        (String::new(), ""),
+        (
+            // i18n: the Dannex Player's right-click menu: the video fills the screen (ticked while it does)
+            label(crate::i18n::t("Full screen")),
+            "cycle fullscreen\t\tchecked=fullscreen",
+        ),
+    ];
+    // No comment line: the format has none (a line is an item, an empty one a separator).
+    let mut s = String::new();
+    for (text, what) in rows {
+        if !text.is_empty() {
+            s.push_str(&text);
+            s.push('\t');
+            s.push_str(what);
+        }
+        s.push('\n');
+    }
+    s
+}
+
 /// The player's settings folder under `dir`, written as DDM wants it (each play: an older DDM's,
-/// or a hand-edited one, is put right).
+/// or a hand-edited one, is put right; the menu in the interface's language).
 pub fn config_dir(dir: &Path) -> std::io::Result<PathBuf> {
     let config = dir.join("config");
     std::fs::create_dir_all(&config)?;
     let input = config.join("input.conf");
     if std::fs::read_to_string(&input).ok().as_deref() != Some(INPUT_CONF) {
         craft_atomic::atomic_write(&input, INPUT_CONF.as_bytes())?;
+    }
+    let menu = config.join("menu.conf");
+    let want = menu_conf();
+    if std::fs::read_to_string(&menu).ok().as_deref() != Some(want.as_str()) {
+        craft_atomic::atomic_write(&menu, want.as_bytes())?;
     }
     // An empty mpv.conf: what the command line says is all there is.
     let conf = config.join("mpv.conf");
@@ -384,6 +454,7 @@ mod tests {
         let config = config_dir(dir.path()).unwrap();
         let keys = std::fs::read_to_string(config.join("input.conf")).unwrap();
         assert!(keys.contains("k script-message ddm-keep"));
+        assert!(keys.contains("D script-message ddm-find-subs"));
         std::fs::write(config.join("input.conf"), "q quit\n").unwrap();
         config_dir(dir.path()).unwrap();
         assert_eq!(
@@ -391,5 +462,11 @@ mod tests {
             INPUT_CONF
         );
         assert!(config.join("mpv.conf").is_file());
+        // The right-click menu: Find subtitles among its few commands, a tab between each
+        // label and its command.
+        let menu = std::fs::read_to_string(config.join("menu.conf")).unwrap();
+        assert!(menu.contains("\tscript-message ddm-find-subs\n"), "{menu}");
+        assert!(menu.contains("\t$sub-tracks\n"));
+        assert!(menu.lines().all(|l| l.is_empty() || l.contains('\t')));
     }
 }

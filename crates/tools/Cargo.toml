@@ -11,7 +11,12 @@ publish.workspace = true
 [dependencies]
 aws-lc-rs.workspace = true
 base64.workspace = true
+# Find subtitles: a subtitle file's encoding guessed (with its language's hint) and read as UTF-8.
+chardetng.workspace = true
 craft-atomic.workspace = true
+encoding_rs.workspace = true
+# Find subtitles: a provider's gzipped subtitle file.
+flate2.workspace = true
 futures.workspace = true
 hex.workspace = true
 mdm-engine.workspace = true

@@ -80,6 +80,7 @@ mod starttime;
 mod stats;
 mod statsdlg;
 mod store;
+mod subfind;
 mod subscriptions;
 mod theme;
 mod themefile;

@@ -591,6 +591,10 @@ impl App {
                 // i18n: right-click menu of a torrent watched without saving (Add torrent → Watch now): keep it as a normal download in its folder
                 first.push(I("Keep it", Cmd::KeepWatched, true, false));
             }
+            if crate::subfind::offered(&self.torrent_host, i) {
+                // i18n: right-click menu of a video (or a torrent with one): finds subtitles for it on subtitle sites, saves them beside it and shows them in the Dannex Player
+                first.push(I("Find subtitles...", Cmd::FindSubtitles, true, false));
+            }
             first.push(Sep);
             entries.splice(0..0, first);
         }
