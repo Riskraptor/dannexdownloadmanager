@@ -188,11 +188,13 @@ json.dump({"next_id": 1, "items": [], "version": 2, "settings": s}, open(path, "
 
 function Hash([string]$p) { if (Test-Path $p) { (Get-FileHash -Algorithm SHA256 $p).Hash } else { "" } }
 
-# A window of process $id that wasn't in $before, waited for up to $secs.
+# A window of process $id that wasn't in $before, waited for up to $secs. Never the main window
+# ("Dannex Download Manager 2.0.1" in every language): it can turn visible again meanwhile, and a
+# WM_CLOSE meant for a dialog would quit the copy.
 function NewWindow([int]$id, $before, [double]$secs = 15) {
   $until = (Get-Date).AddSeconds($secs)
   while ((Get-Date) -lt $until) {
-    $w = [UW]::Of([uint32]$id) | Where-Object { $before -notcontains $_.Key } | Select-Object -First 1
+    $w = [UW]::Of([uint32]$id) | Where-Object { $before -notcontains $_.Key -and $_.Value -notlike "Dannex Download Manager*" } | Select-Object -First 1
     if ($w) { return $w }
     Start-Sleep -Milliseconds 100
   }
@@ -255,7 +257,7 @@ function Run([string]$name, [hashtable]$s, [string]$lang = "en", [bool]$dark = $
     }
     $before = [UW]::Of([uint32]$app.Id) | ForEach-Object { $_.Key }
     & "$copy\dannexdownloadmanager.exe" /show updates | Out-Null
-    $upd = NewWindow $app.Id $before
+    $upd = NewWindow $app.Id $before 45
     if (-not $upd) { throw "$name`: no update window" }
     Start-Sleep 2
     if ($shots) {
@@ -268,10 +270,12 @@ function Run([string]$name, [hashtable]$s, [string]$lang = "en", [bool]$dark = $
       Start-Sleep 4
       & "$root\tools\lab\cap-own.ps1" -ProcessId $app.Id -Title $upd.Value -Out "$ShotDir\update-downloading-$suffix.png" | Out-Null
       Log "  shot update-downloading-$suffix.png"
-      # The rest of the 30 MB at 1 MB/s, then the hold keeps "Installing the update...".
-      $until = (Get-Date).AddSeconds(60)
-      while ((Get-Date) -lt $until -and -not (Test-Path "$copy\.ddm-update-new")) { Start-Sleep -Milliseconds 250 }
-      Start-Sleep 3
+      # The rest of the file at 1 MB/s, then the hold keeps "Installing the update..." (the
+      # log names the phase once it is there).
+      $until = (Get-Date).AddSeconds(180)
+      while ((Get-Date) -lt $until -and -not ((Test-Path "$data\logs\ddm.log") -and
+             (Select-String -Quiet -Path "$data\logs\ddm.log" -Pattern "update: phase Replacing"))) { Start-Sleep -Milliseconds 250 }
+      Start-Sleep 2
       & "$root\tools\lab\cap-own.ps1" -ProcessId $app.Id -Title $upd.Value -Out "$ShotDir\update-installing-$suffix.png" | Out-Null
       Log "  shot update-installing-$suffix.png"
       return $r
@@ -305,13 +309,16 @@ function Run([string]$name, [hashtable]$s, [string]$lang = "en", [bool]$dark = $
       Start-Sleep -Milliseconds 250
     }
     if ($s.resume -and $r.started) {
+      # The part file has its full size from the start: the download's progress is its resume
+      # state (saved every 2 s while it runs), which only the new copy can write now.
+      $state = { (Get-ChildItem "$w\Downloads" -Filter "*.ddm.json" | ForEach-Object { (Get-FileHash $_.FullName).Hash }) -join "," }
       Start-Sleep 6
-      $a = (Get-ChildItem "$w\Downloads" -Recurse -File | Measure-Object Length -Sum).Sum
-      Start-Sleep 4
-      $b = (Get-ChildItem "$w\Downloads" -Recurse -File | Measure-Object Length -Sum).Sum
+      $a = & $state
+      Start-Sleep 5
+      $b = & $state
       $said = (Test-Path "$data\logs\ddm.log") -and (Select-String -Quiet -Path "$data\logs\ddm.log" -Pattern "after the restart.*resume: \[\d")
-      $r.resumed = $said -and ($b -gt $a)
-      Log "  after the restart: $a then $b bytes; the log names the download: $said"
+      $r.resumed = $said -and $a -and ($b -ne $a)
+      Log "  after the restart: the download's resume state $(if ($b -ne $a) { 'moves on' } else { 'stands still' }); the log names the download: $said"
     }
     if ($kind -eq "setup" -and $r.started -and $newProc) {
       Start-Sleep 4
@@ -389,7 +396,7 @@ function DemoShots([string]$lang, [bool]$dark) {
       $before = [UW]::Of([uint32]$app.Id) | ForEach-Object { $_.Key }
       $show = if ($state -eq "whats-new") { "whats-new:2.0.0" } else { "update-demo:$state" }
       & "$copy\dannexdownloadmanager.exe" /show $show | Out-Null
-      $win = NewWindow $app.Id $before 10
+      $win = NewWindow $app.Id $before 30
       if (-not $win) { Log "  no window for $state"; continue }
       Start-Sleep 2
       $file = if ($state -eq "whats-new") { "whats-new-$suffix.png" } else { "update-$state-$suffix.png" }
