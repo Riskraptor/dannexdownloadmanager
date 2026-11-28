@@ -1,0 +1,37 @@
+[package]
+name = "mdm-lan"
+description = "Dannex Download Manager's LAN Boost: paired DDMs on the home network give each other the files they have or are downloading, at local-network speed"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[dependencies]
+# The pairing's key exchange, the requests' keys and random values (the crypto library rustls
+# brings).
+aws-lc-rs.workspace = true
+axum.workspace = true
+base64.workspace = true
+bytes.workspace = true
+futures.workspace = true
+hex.workspace = true
+mdm-engine.workspace = true
+mdm-ipc.workspace = true
+mdm-remote.workspace = true
+reqwest = { workspace = true, features = ["json"] }
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+url.workspace = true
+
+[dev-dependencies]
+mdm-labserver.workspace = true
+tempfile.workspace = true
+tokio = { workspace = true, features = ["test-util"] }
+
+[lints]
+workspace = true
