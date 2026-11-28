@@ -187,6 +187,8 @@ pub(super) enum Cmd {
     /// Tasks → Run site grabber…, and a grabber project's right-click commands.
     SiteGrabber,
     GrabProject(sitegrab::GrabAct),
+    /// The Library's commands (its node's menu, its view: app/library_cmds.rs).
+    Library(crate::library::LibCmd),
     /// Downloads → Find (Ctrl-F) / Find Next (F3).
     Find,
     FindNext,
@@ -806,6 +808,7 @@ impl App {
             Cmd::Import { ef2 } => self.import(ef2),
             Cmd::SiteGrabber => self.grab_cmd(None, ctx),
             Cmd::GrabProject(act) => self.grab_cmd(Some(act), ctx),
+            Cmd::Library(c) => self.library_cmd(c),
             Cmd::LinkGrabber => {
                 self.show_import(Vec::new(), String::new());
                 dialogs::raise(ctx, dialogs::dialog_viewport("grabber"));

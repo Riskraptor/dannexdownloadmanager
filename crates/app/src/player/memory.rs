@@ -1,11 +1,14 @@
 //! What the Dannex Player remembers between plays, in DDM's data folder (`player/`): where each
 //! file was left (a torrent's file by its hash and index, so a torrent that finished and plays
-//! from the disk goes on from the same place; any other file by its path), and the volume. And
-//! the player's own settings folder (`player/config`): mpv reads only it, never the person's own
-//! mpv settings, and DDM writes its keys there.
+//! from the disk goes on from the same place; any other file by its path), which files were
+//! played to their end (the Library's watched mark), and the volume. And the player's own
+//! settings folder (`player/config`): mpv reads only it, never the person's own mpv settings,
+//! and DDM writes its keys there.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
+use std::sync::Mutex;
+use std::sync::atomic::{AtomicU64, Ordering};
 
 use serde::{Deserialize, Serialize};
 
@@ -17,9 +20,31 @@ pub fn folder() -> Option<PathBuf> {
 /// How many files' places are kept (the oldest go first).
 const KEPT: usize = 500;
 
+/// How many watched files are kept (the oldest go first).
+const WATCHED_KEPT: usize = 5000;
+
 /// A file played less than this from its start, or this close to its end, isn't remembered: it
 /// starts from the beginning next time.
 const EDGE: f64 = 15.0;
+
+/// Left in its last 5 % (at least [`EDGE`], at most five minutes: a film's credits, not an
+/// audiobook's last chapter), a file counts as watched.
+fn tail(len: f64) -> f64 {
+    (len * 0.05).clamp(EDGE, 300.0)
+}
+
+/// Counted up each time the memory is written: the Library reads it again then (never polls
+/// the file).
+static GENERATION: AtomicU64 = AtomicU64::new(0);
+
+/// One writer at a time in this process (a player closing, the Library's marks): each reads the
+/// file, changes it and writes it whole, and none loses another's change.
+static WRITING: Mutex<()> = Mutex::new(());
+
+/// [`GENERATION`] now.
+pub fn generation() -> u64 {
+    GENERATION.load(Ordering::Acquire)
+}
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Place {
@@ -40,6 +65,9 @@ pub struct Memory {
     /// The volume it was left at (0–130).
     #[serde(default)]
     pub volume: Option<f64>,
+    /// The files played to their end (or left in their last moments), and when (unix seconds).
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub watched: BTreeMap<String, i64>,
 }
 
 /// The key of file `index` of torrent `hash`.
@@ -69,27 +97,36 @@ impl Memory {
     pub fn save(&self, dir: &Path) -> std::io::Result<()> {
         std::fs::create_dir_all(dir)?;
         let json = serde_json::to_vec_pretty(self).map_err(std::io::Error::other)?;
-        craft_atomic::atomic_write(&Self::path(dir), &json)
+        craft_atomic::atomic_write(&Self::path(dir), &json)?;
+        GENERATION.fetch_add(1, Ordering::AcqRel);
+        Ok(())
     }
 
     /// What one player changed (`before` as it started, `self` as it ends) written over what is
     /// in `dir` now: two players at once each keep their own places, not the last one's copy.
     pub fn save_changes(&self, before: &Memory, dir: &Path) -> std::io::Result<()> {
+        let _one = WRITING
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
         let mut now = Memory::load(dir);
-        for (k, p) in &self.places {
-            if before.places.get(k) != Some(p) {
-                now.places.insert(k.clone(), p.clone());
-            }
-        }
-        for k in before.places.keys() {
-            if !self.places.contains_key(k) {
-                now.places.remove(k);
-            }
-        }
+        merge(&mut now.places, &before.places, &self.places);
+        merge(&mut now.watched, &before.watched, &self.watched);
         if self.volume != before.volume {
             now.volume = self.volume;
         }
         now.save(dir)
+    }
+
+    /// Change what is in `dir` now with `change` and write it (the Library's marks): the memory
+    /// as written.
+    pub fn edit(dir: &Path, change: impl FnOnce(&mut Memory)) -> std::io::Result<Memory> {
+        let _one = WRITING
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let mut now = Memory::load(dir);
+        change(&mut now);
+        now.save(dir)?;
+        Ok(now)
     }
 
     /// Where `key` starts: its place when it was left in the middle.
@@ -98,28 +135,45 @@ impl Memory {
     }
 
     /// `key` was left at `pos` of `len` seconds: kept when in the middle, forgotten near its
-    /// start or end (it starts from the beginning next time).
+    /// start or end (it starts from the beginning next time); left in its last moments, it
+    /// counts as watched.
     pub fn left(&mut self, key: &str, pos: f64, len: f64, now: i64) {
-        let middle = pos >= EDGE && (len <= 0.0 || pos <= len - EDGE);
+        let near_end = len > 0.0 && pos >= len - tail(len);
+        let middle = pos >= EDGE && !near_end;
         if middle {
             self.places
                 .insert(key.to_owned(), Place { pos, len, at: now });
         } else {
             self.places.remove(key);
-        }
-        if self.places.len() > KEPT {
-            let mut by_age: Vec<(i64, String)> =
-                self.places.iter().map(|(k, p)| (p.at, k.clone())).collect();
-            by_age.sort();
-            for (_, k) in by_age.into_iter().take(self.places.len() - KEPT) {
-                self.places.remove(&k);
+            if near_end {
+                self.watch(key, now);
             }
         }
+        trim(&mut self.places, KEPT, |p| p.at);
     }
 
-    /// `key` played to its end: it starts from the beginning next time.
-    pub fn finished(&mut self, key: &str) {
+    /// `key` played to its end: watched, and it starts from the beginning next time.
+    pub fn finished(&mut self, key: &str, now: i64) {
         self.places.remove(key);
+        self.watch(key, now);
+    }
+
+    /// `key` counts as watched (from the beginning next time).
+    pub fn watch(&mut self, key: &str, now: i64) {
+        self.places.remove(key);
+        self.watched.insert(key.to_owned(), now);
+        trim(&mut self.watched, WATCHED_KEPT, |at| *at);
+    }
+
+    /// `key` not watched, from the beginning next time.
+    pub fn unwatch(&mut self, key: &str) {
+        self.places.remove(key);
+        self.watched.remove(key);
+    }
+
+    /// Whether `key` was played to its end.
+    pub fn is_watched(&self, key: &str) -> bool {
+        self.watched.contains_key(key)
     }
 
     /// Of `keys`, the one left most recently in the middle (where a torrent's Play goes on).
@@ -128,6 +182,36 @@ impl Memory {
             .filter_map(|k| self.places.get(k).map(|p| (p.at, k)))
             .max_by_key(|(at, _)| *at)
             .map(|(_, k)| k)
+    }
+}
+
+/// What changed from `before` to `after` written into `now` (added, changed, removed).
+fn merge<V: Clone + PartialEq>(
+    now: &mut BTreeMap<String, V>,
+    before: &BTreeMap<String, V>,
+    after: &BTreeMap<String, V>,
+) {
+    for (k, v) in after {
+        if before.get(k) != Some(v) {
+            now.insert(k.clone(), v.clone());
+        }
+    }
+    for k in before.keys() {
+        if !after.contains_key(k) {
+            now.remove(k);
+        }
+    }
+}
+
+/// At most `kept` entries in `map`: the oldest (by `at`) go first.
+fn trim<V>(map: &mut BTreeMap<String, V>, kept: usize, at: impl Fn(&V) -> i64) {
+    if map.len() <= kept {
+        return;
+    }
+    let mut by_age: Vec<(i64, String)> = map.iter().map(|(k, v)| (at(v), k.clone())).collect();
+    by_age.sort();
+    for (_, k) in by_age.into_iter().take(map.len() - kept) {
+        map.remove(&k);
     }
 }
 
@@ -190,8 +274,62 @@ mod tests {
         // A live length unknown: kept.
         m.left(&k, 100.0, 0.0, 14);
         assert_eq!(m.start(&k), Some(100.0));
-        m.finished(&k);
+        m.finished(&k, 15);
         assert_eq!(m.start(&k), None);
+    }
+
+    /// Played to its end, or left in its credits: watched, from the beginning next time; marked
+    /// unwatched again by hand.
+    #[test]
+    fn played_to_the_end_or_left_in_the_credits_is_watched() {
+        let mut m = Memory::default();
+        m.finished("a", 7);
+        assert!(m.is_watched("a"));
+        assert_eq!(m.watched.get("a"), Some(&7));
+        // A two-hour film left four minutes before its end (its credits): watched.
+        m.left("b", 7200.0 - 240.0, 7200.0, 8);
+        assert!(m.is_watched("b"));
+        assert_eq!(m.start("b"), None);
+        // Left in the middle: a place, not watched.
+        m.left("c", 3000.0, 7200.0, 9);
+        assert!(!m.is_watched("c"));
+        assert_eq!(m.start("c"), Some(3000.0));
+        // A 22-minute episode: its last minute counts, five minutes before its end doesn't.
+        m.left("d", 1320.0 - 50.0, 1320.0, 10);
+        assert!(m.is_watched("d"));
+        m.left("e", 1320.0 - 300.0, 1320.0, 10);
+        assert!(!m.is_watched("e"));
+        // By hand: watched forgets the place; unwatched forgets both.
+        m.watch("c", 11);
+        assert!(m.is_watched("c") && m.start("c").is_none());
+        m.unwatch("c");
+        assert!(!m.is_watched("c"));
+        // Only the newest are kept.
+        for i in 0..(WATCHED_KEPT + 5) {
+            m.watch(&format!("w{i}"), 100 + i as i64);
+        }
+        assert_eq!(m.watched.len(), WATCHED_KEPT);
+        assert!(!m.is_watched("a"), "the oldest went");
+    }
+
+    /// The Library's marks and a player's changes, written one after the other: neither lost,
+    /// and each write counted (the Library reads the memory again then).
+    #[test]
+    fn marks_and_a_players_changes_are_both_kept() {
+        let dir = tempfile::tempdir().unwrap();
+        let start = Memory::load(dir.path());
+        let mut player = start.clone();
+        player.left("p", 100.0, 1000.0, 1);
+        player.finished("q", 2);
+        let before = generation();
+        Memory::edit(dir.path(), |m| m.watch("lib", 3)).unwrap();
+        assert!(generation() > before);
+        player.save_changes(&start, dir.path()).unwrap();
+        let m = Memory::load(dir.path());
+        assert!(m.is_watched("lib") && m.is_watched("q"));
+        assert_eq!(m.start("p"), Some(100.0));
+        let m = Memory::edit(dir.path(), |m| m.unwatch("q")).unwrap();
+        assert!(!m.is_watched("q") && m.is_watched("lib"));
     }
 
     #[test]
@@ -227,7 +365,7 @@ mod tests {
         assert_eq!(m.volume, Some(50.0), "b didn't change it");
         let before = m.clone();
         let mut c = m;
-        c.finished("a");
+        c.finished("a", 3);
         c.save_changes(&before, dir.path()).unwrap();
         assert_eq!(Memory::load(dir.path()).start("a"), None);
     }

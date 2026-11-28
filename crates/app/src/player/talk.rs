@@ -408,7 +408,7 @@ impl Talk<'_> {
                     if reason == "eof" {
                         self.heard.ended_whole = true;
                         if let Some(e) = self.heard.current.and_then(|c| self.plan.entries.get(c)) {
-                            self.mem.finished(&e.key);
+                            self.mem.finished(&e.key, now());
                         }
                     } else if reason == "error" {
                         tracing::warn!(

@@ -42,6 +42,7 @@ impl App {
             View::Finished(c) => i.status == Status::Complete && in_cat(c),
             View::Queue(q) => self.queues.get(q).is_some_and(|q| q.items.contains(&i.id)),
             View::Grabber(p) => self.grab_in_view(p, i),
+            View::Library => false,
         }
     }
 
@@ -51,6 +52,9 @@ impl App {
     pub(super) fn node_entries(&self, node: Option<View>) -> Vec<MenuEntry<Cmd>> {
         if let Some(entries) = self.grab_node_entries(node) {
             return entries;
+        }
+        if node == Some(View::Library) {
+            return self.library.node_entries(Cmd::Library);
         }
         use MenuEntry::{Item as I, Sep};
         let off = |label| I(label, Cmd::None, false, false);
@@ -193,6 +197,7 @@ impl App {
             Branch::Finished,
             |c| View::Finished(Some(c)),
         );
+        self.library_tree_row(&mut rows);
         let stack = IconKey::Silk("page_white_stack");
         rows.push((
             row(
@@ -232,6 +237,7 @@ impl App {
         for (row, view, _) in &mut rows {
             if row.level == 0
                 && let Some(v) = view
+                && *v != View::Library
             {
                 let n = self.items.iter().filter(|i| self.in_view(*v, i)).count();
                 row.count = (n > 0).then_some(n);

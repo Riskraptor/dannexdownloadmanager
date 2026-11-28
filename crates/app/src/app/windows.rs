@@ -120,6 +120,8 @@ impl App {
             "rss" => self.run(Cmd::RssFeeds(tab == "rules"), None, ctx),
             // subscriptions:sample (made-up ones, off-screen), :edit (a new one's settings), :check.
             "subscriptions" => self.subs_show(tab),
+            // library:sample (made-up entries), :series, :movies, :music, :show; :play off-screen.
+            "library" => self.library_show(tab),
             // Convert to → Automatically... (after_cmds.rs).
             "convert-send" => self.after_cmd(crate::after::Act::Rules, None, ctx),
             // menu:torrent opens it with its Torrent submenu open. A number (menu:3) is the

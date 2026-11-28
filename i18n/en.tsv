@@ -95,6 +95,9 @@
 #. in a download's log, after extracting: entries of the archive not written (links, names that would leave the folder)
 #. {n} = a number (keep the braces as they are)
 @plural	{n} entry was left out (a link, or a name leading outside the folder)|{n} entries were left out (links, or names leading outside the folder)	{n} entry was left out (a link, or a name leading outside the folder)|{n} entries were left out (links, or names leading outside the folder)
+#. count in library.rs
+#. {n} = a number (keep the braces as they are)
+@plural	{n} episode|{n} episodes	{n} episode|{n} episodes
 #. count in the Batch download window; count in the Add Metalink window (a Metalink's files to download); count in the Add torrent window; count in torrentfiles.rs; count in the Link grabber window
 #. how many files the pattern gives in all
 #. Link grabber: a package's row: {n} is its number of links
@@ -151,6 +154,9 @@
 #. File Properties → Safety, for a folder download (a torrent): {n} programs and archives in it were checked and none is flagged
 #. {n} = a number (keep the braces as they are)
 @plural	{n} program or archive inside, nothing flagged|{n} programs and archives inside, nothing flagged	{n} program or archive inside, nothing flagged|{n} programs and archives inside, nothing flagged
+#. count in library.rs
+#. {n} = a number (keep the braces as they are)
+@plural	{n} season|{n} seasons	{n} season|{n} seasons
 #. count in the main window
 #. {n} = a number (keep the braces as they are)
 @plural	{n} selected|{n} selected	{n} selected|{n} selected
@@ -160,6 +166,9 @@
 #. count in the Options window
 #. {n} = a number (keep the braces as they are)
 @plural	{n} site saved to the file.|{n} sites saved to the file.	{n} site saved to the file.|{n} sites saved to the file.
+#. count in library.rs
+#. {n} = a number (keep the braces as they are)
+@plural	{n} track|{n} tracks	{n} track|{n} tracks
 #. count in the main window
 #. event log entry: trackers were added to the torrent
 #. {n} = a number (keep the braces as they are)
@@ -518,7 +527,8 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Algeria	Algeria
-#. text in remote.rs; text in the Link grabber window
+#. text in library.rs; text in remote.rs; text in the Link grabber window
+#. Library: the header's first tab, every shelf at once; keep it short
 #. remote control page (on a phone): tab: every download
 #. Link grabber: the filter button showing links of every kind
 	All	All
@@ -1252,6 +1262,9 @@
 	Connections per download	Connections per download
 #. text in the Options window
 	Connections:	Connections:
+#. text in library.rs
+#. Library: heading of the videos started and not finished (as streaming apps say it); keep it short
+	Continue watching	Continue watching
 #. text in after.rs
 #. a download's status in the list: its conversion failed (its log, in the tooltip, says why)
 	Conversion failed	Conversion failed
@@ -2120,6 +2133,9 @@
 #. adjective: the downloads that are complete
 #. remote control page (on a phone): tab: downloads finished
 	Finished	Finished
+#. text in library.rs
+#. Library: under its title when it's empty
+	Finished videos and music show here.	Finished videos and music show here.
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Finland	Finland
@@ -2821,6 +2837,10 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Liberia	Liberia
+#. message or event log entry in the main window; text in library.rs
+#. the Categories tree's node of the finished videos and music (Continue watching, series, movies, albums)
+#. Library: the link at the top of a show's or album's page back to the whole Library
+	Library	Library
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Libya	Libya
@@ -3161,6 +3181,9 @@
 #. message or event log entry in the main window
 #. event log entry: a kept torrent (watched without saving first) was moved to its folder; {folder} is where it is now
 	Moved to {folder}	Moved to {folder}
+#. text in library.rs
+#. Library: heading and tab of the films (videos that aren't episodes)
+	Movies	Movies
 #. message or event log entry in the main window
 #. the trailing ... means it is still going on: keep it
 	Moving the file...	Moving the file...
@@ -3181,7 +3204,8 @@
 	MP4 for phones	MP4 for phones
 #. text in errors.rs
 	much slower than the other connections; reconnecting	much slower than the other connections; reconnecting
-#. text in the download list (sizes, speeds, status)
+#. text in library.rs; text in the download list (sizes, speeds, status)
+#. Library: heading and tab of the songs, by album
 #. category name: audio files
 	Music	Music
 #. text in rssdlg.rs
@@ -3265,6 +3289,9 @@
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber button: the wizard's next page
 	Next >	Next >
+#. text in library.rs
+#. Library: under a show's name, the episode it plays next; {episode} is "S01E03"
+	Next: {episode}	Next: {episode}
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Nicaragua	Nicaragua
@@ -3517,6 +3544,9 @@
 #. message or event log entry in the main window
 #. message when Play finds no video or sound file in the torrent
 	Nothing to play in it.	Nothing to play in it.
+#. text in library.rs
+#. Library: title when no finished download is a video or a song yet
+	Nothing to watch yet	Nothing to watch yet
 #. text in safety.rs
 #. File Properties → Safety: nothing is wrong with the file as far as DDM can tell, and it wasn't looked up on VirusTotal (the button beside does that)
 	Nothing unusual found	Nothing unusual found
@@ -3883,7 +3913,8 @@
 #. text in the settings
 #. a way of asking a DNS, in its name in messages: "Cloudflare (plain DNS)"
 	plain DNS	plain DNS
-#. button in the Options window
+#. text in library.rs; button in the Options window
+#. Library: an album page's button that plays it from its first track
 #. verb: plays the sound
 	Play	Play
 #. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
@@ -3892,6 +3923,9 @@
 #. button in a download's progress window
 #. button of a running torrent's progress window: plays its video or sound in the Dannex Player while the pieces arrive (the same words as the right-click item)
 	Play while downloading	Play while downloading
+#. text in library.rs
+#. Library: a show page's button that plays its next episode; {episode} is "S01E03"
+	Play {episode}	Play {episode}
 #. text in the dates and times (the Scheduler window, the download list, Statistics)
 #. after noon, after a time of day (12-hour clock). Its pair is "AM": write both the same way (this language's own short marks, or both kept as AM and PM)
 	PM	PM
@@ -4034,6 +4068,9 @@
 #. text in a download's progress window
 #. a connection's state when the download comes from several servers: {server} = the server it receives from (a host name)
 	Receiving from {server}	Receiving from {server}
+#. text in library.rs
+#. Library: heading of the latest finished downloads
+	Recently added	Recently added
 #. message or event log entry in the main window
 #. event log entry: Recheck failed, with the reason
 #. {error} = an error message (keep the braces as they are)
@@ -4139,6 +4176,9 @@
 #. checkbox in the Options window
 #. Options → Downloads: checkbox; a download resumes even though the server says its file's date changed
 	Resume even if the file's date on the server changed	Resume even if the file's date on the server changed
+#. text in library.rs
+#. Library: a show page's button that goes on with the episode left in the middle; {episode} is "S01E03"
+	Resume {episode}	Resume {episode}
 #. message or event log entry in the main window
 #. event log entry, past tense: the download resumed (just now)
 	Resumed	Resumed
@@ -4271,12 +4311,16 @@
 	Search links (Ctrl+F)	Search links (Ctrl+F)
 #. text in langpick.rs
 	Search:	Search:
-#. text in the Add torrent window
+#. text in library.rs; text in the Add torrent window
+#. Library: heading of a show's season; {n} its number
 #. Quick select menu: one season of a series
 #. {n} = a number (keep the braces as they are)
 	Season {n}	Season {n}
 #. text in the Batch download window
 	Second file:	Second file:
+#. text in library.rs
+#. Library: link after a shelf's heading that shows all of it on its own page
+	See all	See all
 #. text in after.rs; message or event log entry in the main window; text in a dialog box
 #. title of the folder picker
 	Select a folder	Select a folder
@@ -4351,6 +4395,9 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Serbia	Serbia
+#. text in library.rs
+#. Library: heading and tab of the TV shows (episodes grouped by show and season)
+	Series	Series
 #. text in a dialog box; text in the Options window; text in a download's progress window
 #. label before where a download's server is (its country and round trip)
 	Server	Server
@@ -4616,7 +4663,8 @@
 #. text in the Add torrent window
 #. a torrent's file: a series' special episode (not in a season); {episode} = its number
 	Special {episode}	Special {episode}
-#. text in the Add torrent window
+#. text in library.rs; text in the Add torrent window
+#. Library: heading of a show's special episodes (season 0)
 #. Quick select menu: a series' special episodes (season 0)
 	Specials	Specials
 #. checkbox in the Options window; text in a download's progress window; text in the tray icon's menu
@@ -4842,6 +4890,9 @@
 #. text in the Add torrent window
 #. a torrent's file, short: episodes {first} to {last} of season {season} in one video ("S1 · E1–2")
 	S{season} · E{first}–{last}	S{season} · E{first}–{last}
+#. text in library.rs
+#. Library: an episode's short code, as TV apps write it: {season} and {episode} are two-digit numbers ("S01E02"); keep the form your language's viewers know
+	S{season}E{episode}	S{season}E{episode}
 #. text in the Options window
 #. Options → Downloads → Customize "Download progress" dialog: over the check boxes of the progress window's optional tabs
 	Tabs the window shows:	Tabs the window shows:
@@ -5012,6 +5063,7 @@
 #. {algorithm} = a checksum algorithm such as "SHA-256" (keep the braces as they are)
 	The file does NOT match ({algorithm})	The file does NOT match ({algorithm})
 #. message or event log entry in the main window
+#. message when the Library's Play finds the file gone from the disk (moved or deleted)
 #. message when Play finds the finished file gone from the disk
 	The file is gone.	The file is gone.
 #. text in the Checksum window
@@ -5977,6 +6029,9 @@
 #. button in the Add torrent window
 #. Add torrent's button: play the torrent at once in the Dannex Player without saving it (it goes when the player closes, unless kept)
 	Watch now	Watch now
+#. text in library.rs
+#. Library: a video (or every episode of a show) played to its end
+	Watched	Watched
 #. message or event log entry in the main window
 #. event log entry: the torrent was added with Add torrent → Watch now (it plays at once, and goes when the player closes unless kept)
 	Watching, not saved	Watching, not saved
@@ -6267,6 +6322,10 @@
 #. {have} and {total} = numbers of pieces; {size} = one piece's size
 #. {size} = a file size such as "4.2 MB" (keep the braces as they are)
 	{have} of {total} pieces ({size} each)	{have} of {total} pieces ({size} each)
+#. text in library.rs
+#. Library: a video's length, hours and minutes ("1 h 42 min"); keep it short
+#. {hours} = a number of hours (keep the braces as they are)
+	{hours} h {minutes} min	{hours} h {minutes} min
 #. text in the download list (sizes, speeds, status)
 #. {h} = hours; {m} = minutes (keep the braces as they are)
 	{h} hour(s) {m} min	{h} hour(s) {m} min
@@ -6288,6 +6347,9 @@
 #. text in a download's progress window
 #. {live} = peers connected now; {known} = peers heard of
 	{live} connected, {known} known	{live} connected, {known} known
+#. text in library.rs
+#. Library: a video's length in minutes ("42 min"); keep it short
+	{minutes} min	{minutes} min
 #. text in the Scheduler window
 #. the calendar's title: {month} = a month's name, {year} = its year
 	{month} {year}	{month} {year}
@@ -6425,7 +6487,8 @@
 #. text in the download list (sizes, speeds, status)
 #. {s} = seconds (keep the braces as they are)
 	{s} sec	{s} sec
-#. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
+#. text in library.rs; text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
+#. Library: how much of a video is left to watch; {time} is "23 min" or "1 h 5 min"
 #. time until the update's download ends; {time} like "1 min 22 sec"
 #. {time} = a time of day (keep the braces as they are)
 	{time} left	{time} left
@@ -7094,6 +7157,10 @@ menu	&Link grabber...	&Link grabber...
 #. View → Font: the download list's text at the theme's own size (the default)
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 menu	&Normal	&Normal
+#. menu command in library.rs
+#. the Library node's right-click menu in the Categories tree: shows the Library
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+menu	&Open Library	&Open Library
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 menu	&Options	&Options
@@ -7103,10 +7170,17 @@ menu	&Paste	&Paste
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 menu	&Pause All	&Pause All
+#. menu command in library.rs
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+menu	&Play	&Play
 #. menu command in the main window
 #. verb: removes the selected download from the list
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 menu	&Remove	&Remove
+#. menu command in library.rs
+#. Library right-click: takes the video off the Continue watching shelf (it plays from its start next time)
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+menu	&Remove from Continue watching	&Remove from Continue watching
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 menu	&Report a problem	&Report a problem
@@ -7405,6 +7479,14 @@ menu	Leave room for other apps	Leave room for other apps
 #. menu command in the main window
 #. View → Theme: a style theme's name (Windows XP's look), a name: keep "Luna" as written
 menu	Luna	Luna
+#. menu command in library.rs
+#. Library right-click: the video no longer counts as played to its end
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+menu	Mark as &unwatched	Mark as &unwatched
+#. menu command in library.rs
+#. Library right-click: the video counts as played to its end (it leaves Continue watching)
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+menu	Mark as &watched	Mark as &watched
 #. menu command in the main window
 #. View → Draw with: a graphics system's name (Apple's), usually kept as is
 menu	Metal	Metal
@@ -7432,6 +7514,9 @@ menu	On Double click	On Double click
 #. what double-clicking a download does — verb: open the file
 #. right-click on a grabber project: its window (its exploring, or the files it found)
 menu	Open	Open
+#. menu command in library.rs
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+menu	Open &folder	Open &folder
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #. the trailing ... means it opens a window: keep it
@@ -7465,6 +7550,10 @@ menu	Phone	Phone
 #. menu command in the main window
 #. right-click menu, first item for a finished video or sound file: plays it in the Dannex Player
 menu	Play	Play
+#. menu command in library.rs
+#. Library right-click: plays the video from its beginning, not where it was left
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+menu	Play from the &start	Play from the &start
 #. menu command in the main window
 #. right-click menu, first item for a torrent with a video or sound file still downloading: plays it in the Dannex Player while its pieces arrive
 menu	Play while downloading	Play while downloading
