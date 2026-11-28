@@ -36,7 +36,10 @@ pub use self::asks::{CapAsk, CapNotice};
 pub use self::backoff::{Controller, Input, TARGET_ACTIVE, TARGET_AWAY, Yielding, lower};
 pub use self::diagnose::{Conn, Facts, Fix, Sample, Swarm};
 pub use self::gate::{Item as GateItem, Now as GateNow, Reason, hold};
-pub use self::metered::{CAN_TELL, Cost, Known, Watch};
+pub use self::metered::{CAN_TELL, Known, Watch};
+// A connection's cost, read where DDM can tell it (Windows, Linux: win32/netcost, unix/netcost).
+#[cfg(not(target_os = "macos"))]
+pub use self::metered::Cost;
 pub use self::plan::{Cap, DataPlan, Room, cycle_start, next_cycle};
 pub use self::probe::{Delays, Prober};
 pub use self::sample::Running as SampleRunning;

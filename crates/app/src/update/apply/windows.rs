@@ -21,6 +21,7 @@ const EXE_VAR: &str = "MDM_UPDATE_EXE";
 
 /// What the shell runs (`cmd.exe` + this): the setup, silent, waited for; when it ends with an
 /// error (its password prompt declined, an error), this copy started again with `/updated`.
+#[cfg_attr(not(windows), allow(dead_code))]
 pub const SETUP_SHELL: &str = "/d /c start \"\" /wait \"%MDM_UPDATE_SETUP%\" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /relaunch=1 & if errorlevel 1 start \"\" \"%MDM_UPDATE_EXE%\" /updated";
 
 /// The setup closes DDM itself if it still runs (/exit), installs where it was (the same install

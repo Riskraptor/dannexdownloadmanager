@@ -1,0 +1,291 @@
+//! The windows that add downloads, answered: the duplicate question, the Link grabber, Add URL
+//! (an address that is a magnet, a .torrent, a video's or a gallery's page goes to its own
+//! window), Add Metalink, the gallery's, Download video, Batch download and Download File Info,
+//! each with the next one that waited for it.
+
+use super::*;
+
+impl App {
+    /// The duplicate question, the next one in turn.
+    pub(super) fn duplicate_answer(&mut self, ctx: &egui::Context) {
+        // The next question in turn; one about a download that has left the list meanwhile is
+        // checked afresh instead (it may ask again, about another).
+        while self.duplicate.is_none()
+            && let Some((dup, pending, d)) = self.duplicates_waiting.pop_front()
+        {
+            if self.items.iter().any(|i| i.id == dup) {
+                self.duplicate = Some((dup, pending, d));
+            } else {
+                self.duplicate_again(pending, ctx);
+            }
+        }
+        if let Some((_, _, d)) = &mut self.duplicate {
+            match d.show(ctx) {
+                Outcome::Open => {}
+                Outcome::Closed => self.duplicate = None,
+                Outcome::Done(choice) => {
+                    if let Some((dup, pending, _)) = self.duplicate.take() {
+                        self.resolve_duplicate(dup, pending, choice, ctx);
+                    }
+                }
+            }
+        }
+    }
+
+    /// The Link grabber: its packages added.
+    pub(super) fn grabber_answer(&mut self, ctx: &egui::Context) {
+        if let Some(d) = &mut self.grabber {
+            match d.show(ctx) {
+                Outcome::Open => {}
+                Outcome::Closed => self.grabber = None,
+                Outcome::Done((start, packages)) => {
+                    self.grabber = None;
+                    self.add_grabbed(start, packages);
+                }
+            }
+        }
+    }
+
+    /// Add URL: the address goes to the window that takes it.
+    pub(super) fn add_url_answer(&mut self, ctx: &egui::Context) {
+        if let Some(d) = &mut self.add_url {
+            let out = d.show(ctx, |url| self.settings.site_login(url));
+            // Every address that goes on is remembered for the Address drop list.
+            if let Outcome::Done(new) = &out {
+                crate::settings::remember(&mut self.settings.url_history, new.url.as_str());
+                self.dirty = true;
+            }
+            match out {
+                Outcome::Open => {}
+                // Subscribe: the address followed instead (its settings asked).
+                Outcome::Closed => {
+                    if let Some(address) = self.add_url.take().and_then(|d| d.subscribe_to) {
+                        self.subs_open(Some(address));
+                    }
+                }
+                Outcome::Done(new) if new.url.scheme() == "magnet" => {
+                    self.add_url = None;
+                    self.open_torrent_dialog(Some(new.url.to_string()), ctx);
+                }
+                // A .torrent's address (#39): Add torrent fetches it and shows what it holds.
+                Outcome::Done(new) if crate::torrents::is_torrent_url(&new.url, None, None) => {
+                    self.add_url = None;
+                    let parts = self.request_parts(
+                        &new.url,
+                        new.login.as_ref(),
+                        &Default::default(),
+                        false,
+                    );
+                    let remote = crate::torrents::Remote {
+                        url: new.url.clone(),
+                        parts,
+                    };
+                    self.open_torrent_dialog_with(Some(new.url.to_string()), Some(remote), ctx);
+                }
+                // A video's page, not a file (YouTube, Vimeo…): the video window looks it up.
+                Outcome::Done(new) if mdm_tools::pages::is_video_page(&new.url) => {
+                    self.add_url = None;
+                    // After the one open, if one is (never in its place).
+                    self.open_video_page(new.url.to_string(), Default::default());
+                }
+                // An image gallery's page (Wikimedia Commons, Flickr…): gallery-dl (#58).
+                Outcome::Done(new) if mdm_tools::pages::is_gallery_page(&new.url) => {
+                    self.add_url = None;
+                    let dir = self
+                        .settings
+                        .category_dir(Category::General, &self.downloads);
+                    self.gallery_dlg =
+                        Some(crate::gallerydlg::GalleryDialog::new(dir, new.url.as_str()));
+                }
+                Outcome::Done(new) => {
+                    self.add_url = None;
+                    let url = new.url.clone();
+                    if self.duplicate_gate(&url, || {
+                        Pending::Url(dialogs::NewUrl {
+                            url: new.url.clone(),
+                            login: new.login.clone(),
+                        })
+                    }) {
+                        self.open_file_info(new, Default::default(), ctx);
+                    }
+                }
+            }
+        }
+    }
+
+    /// Add Metalink, and the next Metalink that waited for it.
+    pub(super) fn metalink_answer(&mut self, ctx: &egui::Context) {
+        // The next Metalink handed over while Add Metalink was open, a frame after it closed (as
+        // Add torrent's waiting torrents).
+        if self.metalink_dlg.is_none() && !self.metalink_waiting.is_empty() {
+            if std::mem::take(&mut self.metalink_closed) {
+                ctx.request_repaint();
+            } else if let Some(opened) = self.metalink_waiting.pop_front() {
+                self.open_metalink(opened, ctx);
+            }
+        }
+        if let Some(m) = &mut self.metalink_dlg {
+            let out = m.show(ctx);
+            if !matches!(out, Outcome::Open) {
+                self.metalink_dlg = None;
+                self.metalink_closed = true;
+                ctx.request_repaint();
+            }
+            if let Outcome::Done(add) = out {
+                self.add_metalink(add);
+            }
+        }
+    }
+
+    /// An image gallery's window (gallery-dl): its images added.
+    pub(super) fn gallery_answer(&mut self, ctx: &egui::Context) {
+        if let Some(g) = &mut self.gallery_dlg {
+            match g.show(ctx, &self.rt) {
+                Outcome::Open => {}
+                Outcome::Closed => self.gallery_dlg = None,
+                Outcome::Done(add) => {
+                    self.gallery_dlg = None;
+                    self.add_gallery(add);
+                }
+            }
+        }
+    }
+
+    /// Download video, and the next video page that waited for it.
+    pub(super) fn video_answer(&mut self, ctx: &egui::Context) {
+        // The next video page handed over while Download video was open, a frame after it closed
+        // (opened in the same frame, the closed window would only change its contents), as Add
+        // torrent's waiting torrents.
+        if self.video_dlg.is_none() && !self.video_waiting.is_empty() {
+            if std::mem::take(&mut self.video_closed) {
+                ctx.request_repaint();
+            } else if let Some((page, cmd, pick)) = self.video_waiting.pop_front() {
+                let dlg = self.video_dialog(Some((&page, cmd)));
+                self.video_dlg = Some(match pick {
+                    Some(p) => dlg.picked(*p),
+                    None => dlg,
+                });
+            }
+        }
+        if let Some(v) = &mut self.video_dlg {
+            match v.show(ctx, &self.rt) {
+                Outcome::Open => {}
+                Outcome::Closed => {
+                    self.video_dlg = None;
+                    self.video_closed = true;
+                    ctx.request_repaint();
+                }
+                Outcome::Done(out) => {
+                    self.video_closed = true;
+                    ctx.request_repaint();
+                    // Options' "Change folder for this category on last selected", which
+                    // Download File Info follows through its box (#475): Music's for a
+                    // sound-only choice (#611).
+                    if self.settings.change_folder_on_last
+                        && self.settings.keep_category_dir(
+                            v.category(),
+                            &v.save_folder(),
+                            &self.downloads,
+                        )
+                    {
+                        self.dirty = true;
+                    }
+                    self.video_dlg = None;
+                    match out {
+                        crate::videodlg::VideoOut::One(add) => {
+                            self.add_video_checked(add);
+                        }
+                        crate::videodlg::VideoOut::Many(add) => self.add_playlist(add),
+                    }
+                }
+            }
+        }
+    }
+
+    /// Batch download: its addresses added.
+    pub(super) fn batch_answer(&mut self, ctx: &egui::Context) {
+        if let Some(b) = &mut self.batch {
+            match b.show(ctx) {
+                Outcome::Open => {}
+                Outcome::Closed => self.batch = None,
+                Outcome::Done(added) => {
+                    self.batch = None;
+                    self.add_batch(added);
+                }
+            }
+        }
+    }
+
+    /// Download File Info (and the download it started early), and the next download
+    /// that waited for it.
+    pub(super) fn file_info_answer(&mut self, ctx: &egui::Context) {
+        if let Some(mut fi) = self.file_info.take() {
+            self.start_early(&mut fi);
+            // The downloads waiting their turn behind this one (a browser selection's arrive
+            // one by one): Cancel asks whether they are cancelled too (#394).
+            fi.waiting = self.file_info_waiting.len();
+            let out = fi.show(ctx, &mut self.icons);
+            if std::mem::take(&mut fi.new_category) {
+                self.category_for_file_info = true;
+                self.run(Cmd::AddCategory, None, ctx);
+            }
+            // The folder a download goes to is remembered for the Save As drop list.
+            if matches!(out, Outcome::Done(_))
+                && let Some(dir) = fi.dest().parent()
+            {
+                crate::settings::remember(
+                    &mut self.settings.folder_history,
+                    &dir.display().to_string(),
+                );
+                self.dirty = true;
+            }
+            // The address was edited after the early start, or "Download through" changed (#44):
+            // that download is the old one's. It goes; the new one starts early in its turn
+            // (start_early).
+            if let Some(id) = fi.early
+                && self
+                    .item(id)
+                    .is_some_and(|i| i.url != fi.url || i.direct != fi.direct)
+            {
+                self.stop(id);
+                self.after_stop.push((id, None));
+                self.held_finished.retain(|h| *h != id);
+                fi.early = None;
+            }
+            match out {
+                Outcome::Open => self.file_info = Some(fi),
+                // The address was a Metalink of several files: Add Metalink lists them.
+                Outcome::Closed if fi.handoff.is_some() => {
+                    if let Some(opened) = fi.handoff.take() {
+                        self.open_metalink(opened, ctx);
+                    }
+                }
+                Outcome::Closed => {
+                    if fi.cancel_all {
+                        // #394: "Yes" to "Cancel them too?": the browser's links waiting
+                        // behind this one are cancelled with it (the browser gave its own copy
+                        // up, and Download File Info was their step).
+                        self.file_info_waiting.clear();
+                    }
+                    // Cancel: the download started early goes with its files, never having
+                    // been in the list (no row, no queue, nothing counted).
+                    if let Some(id) = fi.early {
+                        self.stop(id);
+                        self.after_stop.push((id, None));
+                        self.held_finished.retain(|h| *h != id);
+                    }
+                }
+                Outcome::Done(start) => match fi.early {
+                    Some(id) => self.adopt_early(&fi, id, start),
+                    None => self.add(&mut fi, start),
+                },
+            }
+        }
+        // The next download that waited for Download File Info.
+        if self.file_info.is_none()
+            && let Some((new, context, pick)) = self.file_info_waiting.pop_front()
+        {
+            self.open_file_info_with(new, context, pick, ctx);
+        }
+    }
+}

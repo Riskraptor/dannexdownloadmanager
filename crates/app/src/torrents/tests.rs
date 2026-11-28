@@ -1,3 +1,5 @@
+// `mark_files`, for the Windows test of the internet zone.
+#[cfg(windows)]
 use super::run::*;
 use super::spec::*;
 use super::*;
