@@ -10,8 +10,8 @@ pub struct Tuning {
     /// The streaming cache: read far ahead, start at the first frame, wait a little after a
     /// stall ([`args::Opts::streaming`]).
     pub cache: bool,
-    /// The starting file's first and last pieces asked for as the player starts (an MP4's index
-    /// is often at its end), and the next file's once the one playing is safe.
+    /// The next file's first and last pieces asked for once the one playing is safe (all there,
+    /// a minute read ahead, or its last minute and a half): the next episode starts at once.
     pub prefetch: bool,
     /// After each stall, a longer wait before it plays on (fewer stalls on a network slower than
     /// the video).
@@ -42,7 +42,7 @@ pub struct Measured {
 
 /// The bytes of a file's start, and of its end, asked for first as it starts to play: what a
 /// player reads before its first frame (its header; an MP4's index often at the end).
-pub(super) const HEAD: u64 = 4 << 20;
+pub(super) const HEAD: u64 = 2 << 20;
 pub(super) const TAIL: u64 = 1 << 20;
 
 /// Read `len` bytes of torrent file `index` from `from` (at most `within`), then let go: while it
@@ -160,14 +160,10 @@ pub(super) async fn session(
         ),
         None => None,
     };
-    // The starting file's first and last pieces, asked for while the player starts.
+    // Not the starting file's pieces: the player's own reads ask for them first already, and
+    // reading them ahead of it as well made its first frame later (the speed test: 3.4 s → 6.6 s
+    // on a slow web seed). The next file's are (`talk`), once the one playing is safe.
     let mut warming = Vec::new();
-    if tuning.prefetch
-        && let (Some(t), Some(From::Torrent(index))) =
-            (&plan.torrent, plan.entries.get(plan.start).map(|e| &e.from))
-    {
-        warming.extend(warm_file(t, *index));
-    }
     // Every subtitle file, whole, one after the other: the starting file's first, then the next
     // ones' (the player is given them once there, `talk`).
     if let Some(t) = &plan.torrent {

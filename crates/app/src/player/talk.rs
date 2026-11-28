@@ -150,15 +150,19 @@ impl Talk<'_> {
         if !self.tuning.prefetch || *warmed == Some(next) || !self.kept.contains(&next) {
             return;
         }
+        // Never while it seeks or waits (its pieces first then: the speed test's seek took 5.7 s
+        // → 7.9 s when the next file's were asked for at a seek into the last minute and a half).
+        let ahead = self.heard.ahead.unwrap_or(0.0);
         let safe = self
             .torrent_file(Some(at))
             .is_some_and(|(t, i)| whole(t, i))
-            || self.heard.ahead.is_some_and(|a| a >= 60.0)
-            || self
-                .heard
-                .len
-                .zip(self.heard.pos)
-                .is_some_and(|(len, pos)| len - pos < 90.0);
+            || ahead >= 60.0
+            || (ahead >= 15.0
+                && self
+                    .heard
+                    .len
+                    .zip(self.heard.pos)
+                    .is_some_and(|(len, pos)| len - pos < 90.0));
         if !safe {
             return;
         }
@@ -280,7 +284,9 @@ impl Talk<'_> {
                     if write.write_all(asks.as_bytes()).await.is_err() {
                         break;
                     }
-                    self.warm_next(&mut warmed);
+                    if waiting == Waiting::No {
+                        self.warm_next(&mut warmed);
+                    }
                     continue;
                 }
             };
@@ -413,15 +419,15 @@ impl Talk<'_> {
                     }
                 }
                 ipc::Msg::ClientMessage(words)
-                    if words.first().is_some_and(|w| w == "ddm-keep") =>
+                    if words.first().is_some_and(|w| w == "ddm-keep")
+                        && self.plan.watch
+                        && !is_kept =>
                 {
-                    if self.plan.watch && !is_kept {
-                        is_kept = true;
-                        tell(Event::Keep {
-                            item: self.plan.item,
-                        });
-                        reply = Some(kept_note());
-                    }
+                    is_kept = true;
+                    tell(Event::Keep {
+                        item: self.plan.item,
+                    });
+                    reply = Some(kept_note());
                 }
                 _ => {}
             }

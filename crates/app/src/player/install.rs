@@ -91,6 +91,9 @@ fn begin(rt: &tokio::runtime::Handle, ctx: &egui::Context) -> State {
     let slot: Slot = Arc::new(Mutex::new(None));
     let (p, s, ctx) = (progress.clone(), slot.clone(), ctx.clone());
     if by_package() {
+        // The system's package: no download to count.
+        #[cfg(target_os = "linux")]
+        let _ = &p;
         #[cfg(target_os = "linux")]
         crate::launch::spawn("player-package", move || {
             let res = crate::unix::install_package("mpv").map_err(|e| match e {

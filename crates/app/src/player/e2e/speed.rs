@@ -17,8 +17,8 @@ struct Speed {
 }
 
 /// The speed test (measured, not assumed): a series of two 2-minute episodes (MP4, 1.2 Mbit/s,
-/// its index at the end: the worst case) on a slow web seed (DDM's lab server: each answer at
-/// 75 KB/s, 200 ms before each; about twice the video's rate in all), streamed with none of the
+/// its index at the end: the worst case) on a slow web seed (DDM's lab server: 200 ms before each
+/// answer; the session receiving 250 KB/s in all, 1.7 times the video's rate), streamed with none of the
 /// player's tuning (as a torrent downloads by default: rarest pieces first; the player's own
 /// defaults) and with all of it. Measured each time from a new session: the first frame; a seek to
 /// 75 % played; stalls in the 30 s after; the next episode's first frame after playlist-next.
@@ -78,21 +78,23 @@ async fn speed_on_a_slow_web_seed_before_and_after() {
         adaptive: false,
         server: server::Tuning { one_reader: false },
     };
+    let in_order = mdm_torrent::PieceOrder::InOrder {
+        first_and_last_first: true,
+    };
+    let rarest = mdm_torrent::PieceOrder::RarestFirst;
+    // None of it, then all of it, three times each, in turn: one run alone is too noisy (the
+    // pieces a web seed is asked for when vary from run to run).
+    let runs: Vec<(&str, mdm_torrent::PieceOrder, Tuning)> = (0..3)
+        .flat_map(|_| {
+            [
+                ("before", rarest, baseline),
+                ("after", in_order, Tuning::default()),
+            ]
+        })
+        .collect();
     let mut results = Vec::new();
-    for (n, (label, order, tuning)) in [
-        ("before", mdm_torrent::PieceOrder::RarestFirst, baseline),
-        (
-            "after",
-            mdm_torrent::PieceOrder::InOrder {
-                first_and_last_first: true,
-            },
-            Tuning::default(),
-        ),
-    ]
-    .into_iter()
-    .enumerate()
-    {
-        let run_dir = dir.path().join(label);
+    for (n, (label, order, tuning)) in runs.into_iter().enumerate() {
+        let run_dir = dir.path().join(format!("{label}-{n}"));
         let t = Torrents::start(Config {
             dht: false,
             upnp: false,
@@ -102,6 +104,8 @@ async fn speed_on_a_slow_web_seed_before_and_after() {
         })
         .await
         .unwrap();
+        // A slow network: everything the session receives at 250 KB/s (the video needs 150).
+        t.set_download_limit(Some(250_000));
         let hash = t
             .add(&torrent, &run_dir.join("got"), None, Vec::new(), false)
             .await
@@ -119,14 +123,12 @@ async fn speed_on_a_slow_web_seed_before_and_after() {
         let started = Instant::now();
         let (path, _o, task) = run_tuned(plan, &player, &run_dir.join("data"), tuning);
         let mut p = Probe::connect(&path).await;
-        p.until(label, "time-pos", Duration::from_secs(300), |v| {
-            v.as_f64().is_some()
-        })
-        .await;
+        p.until(label, "time-pos", Duration::from_secs(300), at_least(0.5))
+            .await;
         let first_frame = started.elapsed();
         let seek_at = Instant::now();
         p.send(&[json!("seek"), json!(90), json!("absolute")]).await;
-        p.until(label, "time-pos", Duration::from_secs(300), at_least(90.0))
+        p.until(label, "time-pos", Duration::from_secs(300), at_least(91.0))
             .await;
         let seek = seek_at.elapsed();
         // 30 s of playing: its stalls.
@@ -152,12 +154,12 @@ async fn speed_on_a_slow_web_seed_before_and_after() {
         }
         let next_at = Instant::now();
         p.send(&[json!("playlist-next")]).await;
-        p.until(label, "playlist-pos", Duration::from_secs(60), |v| {
-            *v == json!(1)
+        p.until(label, "media-title", Duration::from_secs(60), |v| {
+            *v == json!("Show.S01E02.mp4")
         })
         .await;
         p.until(label, "time-pos", Duration::from_secs(300), |v| {
-            v.as_f64().is_some()
+            v.as_f64().is_some_and(|t| (0.5..30.0).contains(&t))
         })
         .await;
         let next = next_at.elapsed();
@@ -175,21 +177,30 @@ async fn speed_on_a_slow_web_seed_before_and_after() {
         println!("{label}: {s:?}");
         results.push((label, s));
     }
-    println!("speed on a slow web seed (75 KB/s an answer, 200 ms each; video 1.2 Mbit/s):");
+    // Each one's middle run of three.
+    let median = |label: &str, f: &dyn Fn(&Speed) -> f64| {
+        let mut v: Vec<f64> = results
+            .iter()
+            .filter(|(l, _)| *l == label)
+            .map(|(_, s)| f(s))
+            .collect();
+        v.sort_by(f64::total_cmp);
+        v[v.len() / 2]
+    };
+    println!(
+        "speed on a slow web seed (250 KB/s in all, 200 ms before each answer; video 1.2 Mbit/s), middle of 3 runs:"
+    );
     println!("  run     first frame  seek to 75%  stalls (30 s)  next episode");
-    for (label, s) in &results {
+    for label in ["before", "after"] {
         println!(
             "  {label:<7} {:>9.1} s  {:>9.1} s  {:>3} ({:>5.1} s)  {:>9.1} s",
-            s.first_frame.as_secs_f64(),
-            s.seek.as_secs_f64(),
-            s.stalls,
-            s.stalled.as_secs_f64(),
-            s.next.as_secs_f64()
+            median(label, &|s| s.first_frame.as_secs_f64()),
+            median(label, &|s| s.seek.as_secs_f64()),
+            median(label, &|s| f64::from(s.stalls)),
+            median(label, &|s| s.stalled.as_secs_f64()),
+            median(label, &|s| s.next.as_secs_f64()),
         );
     }
-    let (before, after) = (&results[0].1, &results[1].1);
-    assert!(
-        after.first_frame <= before.first_frame + Duration::from_secs(2),
-        "{before:?} {after:?}"
-    );
+    let ff = |l| median(l, &|s| s.first_frame.as_secs_f64());
+    assert!(ff("after") <= ff("before") + 1.0, "{results:?}");
 }
