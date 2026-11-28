@@ -125,6 +125,8 @@ impl App {
                 if extracts.extracting(it.id) {
                     // i18n: a download's status: its archive is being extracted (#37)
                     crate::i18n::t("Extracting...").to_owned()
+                } else if let Some(s) = crate::after::status(it.id) {
+                    s
                 } else {
                     it.status_text()
                 },

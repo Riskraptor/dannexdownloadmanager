@@ -44,6 +44,7 @@ See [Browser integration](browser-integration.md).
 - **Category** — choose a category to see and change its settings below.
 - **New** — make your own category. **Edit...** changes the selected one: its name, file types and folder. The built-in categories (Compressed, Documents, Music, Programs, Video) can be renamed, given other file types and deleted like your own; a renamed one keeps its folder. General and Torrents change only their folder.
 - **Restore the built-in categories** — brings the built-in categories back as they came, after you renamed, retyped or deleted them.
+- **Convert and send...** — what each category's downloads are converted to (MP3, an MP4 for phones…) and sent to (your phone, OneDrive…) once they finish: [Convert and send](convert-and-send.md).
 - **File types that go in …** — the file types that go to this category.
 - **Save … files to** — the category's folder. Type a path or click **Browse**.
 - **Remember the last folder chosen for …** — when you pick another folder in **Download File Info**, it becomes the category's folder from then on. On by default. (It sets the first state of **Always save … files to this folder** in that window.)

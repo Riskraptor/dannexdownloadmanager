@@ -1,5 +1,6 @@
 #![windows_subsystem = "windows"]
 
+mod after;
 mod app;
 mod autohelpers;
 mod autoresume;

@@ -110,6 +110,8 @@ impl App {
             "add-trackers" if first.is_some() => self.run(Cmd::TorrentAddTrackers, first, ctx),
             // rss:rules opens it on its Download rules tab.
             "rss" => self.run(Cmd::RssFeeds(tab == "rules"), None, ctx),
+            // Convert to → Automatically... (after_cmds.rs).
+            "convert-send" => self.after_cmd(crate::after::Act::Rules, None, ctx),
             // menu:torrent opens it with its Torrent submenu open. A number (menu:3) is the
             // menu bar's, below, with downloads in the list or not.
             "menu" if first.is_some() && !tab.starts_with(|c: char| c.is_ascii_digit()) => {
@@ -117,11 +119,17 @@ impl App {
                     self.selection.set(id);
                 }
                 self.open_popup(Popup::Item(first), Pos2::new(240.0, 150.0));
+                // menu:convert and menu:send: Convert to's and Send to's (after_cmds.rs).
+                let wanted = match tab {
+                    "convert" => "Convert to",
+                    "send" => "Send to",
+                    _ => "Torrent",
+                };
                 let sub = self
                     .item_entries(first)
                     .iter()
-                    .position(|e| matches!(e, MenuEntry::Sub("Torrent", ..)));
-                if let (Some(i), "torrent") = (sub, tab) {
+                    .position(|e| matches!(e, MenuEntry::Sub(l, ..) if *l == wanted));
+                if let (Some(i), "torrent" | "convert" | "send") = (sub, tab) {
                     let id = format!("popup-{}", self.popup_serial);
                     chrome::open_sub_at(ctx, &id, i);
                 }

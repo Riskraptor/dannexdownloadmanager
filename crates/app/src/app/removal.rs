@@ -241,6 +241,7 @@ impl App {
     pub(super) fn remove_downloads(&mut self, ids: &[u64], files: bool) {
         let before = self.shown_ids();
         self.extracts.forget(ids);
+        self.after_forget(ids);
         let deleting = ids
             .iter()
             .filter_map(|id| self.remove_download(*id, files))

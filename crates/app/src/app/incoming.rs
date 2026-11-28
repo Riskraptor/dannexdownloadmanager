@@ -496,6 +496,10 @@ impl App {
                 pending: true,
             });
         }
+        // A video's page shared from the phone: in the quality it chose (after_cmds.rs).
+        if let Some(answer) = self.remote_video(&cmd) {
+            return answer;
+        }
         let Some(url) = url::Url::parse(text.trim())
             .ok()
             .filter(mdm_engine::supported)

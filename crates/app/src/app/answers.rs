@@ -710,6 +710,11 @@ impl App {
             let outcome = d.show(ctx, &self.downloads);
             // General → Test browser integration → Add to your browser...: the extension's
             // window, the one each start offers until its "Don't ask again".
+            // Save to → Convert and send... (crate::after).
+            if std::mem::take(&mut d.convert_send) && self.after.window.is_none() {
+                self.after.window =
+                    Some(crate::after::window::RulesWindow::new(&self.settings.after));
+            }
             if std::mem::take(&mut d.offer_extension) {
                 match &self.extension {
                     Some(_) => dialogs::raise(ctx, dialogs::dialog_viewport("extension")),

@@ -503,6 +503,9 @@
 #. Download File Info: checkbox; the folder in Save As becomes this category's folder from now on; {category} = the category's name (Video, Music...)
 #. {category} = a category name such as "Music" (keep the braces as they are)
 	Always save {category} files to this folder	Always save {category} files to this folder
+#. text in remote.rs
+#. remote control page (on a phone): checkbox: the quality chosen is used for every video from now on, without asking
+	Always use this for videos	Always use this for videos
 #. text in the dates and times (the Scheduler window, the download list, Statistics)
 #. before noon, after a time of day (12-hour clock). Its pair is "PM": write both the same way (this language's own short marks, or both kept as AM and PM)
 	AM	AM
@@ -590,6 +593,9 @@
 #. text in the theme picker (View → Theme → Choose a theme...)
 #. theme picker: light or dark as the system's own setting is (follows it)
 	As the system	As the system
+#. text in remote.rs
+#. remote control page (on a phone): after a video was sent in the quality chosen for every video: ask again next time
+	Ask for the quality next time	Ask for the quality next time
 #. text in the Options window
 #. Options → Downloads: checkbox; after Batch download (and lists of links), DDM asks which queue they go to
 	Ask for the queue after a batch download	Ask for the queue after a batch download
@@ -623,6 +629,12 @@
 #. Link grabber: a filter button: links to sound files (music)
 #. Site grabber: a file type to collect
 	Audio	Audio
+#. text in remote.rs
+#. remote control page (on a phone): a video's sound only, as an MP3
+	Audio (MP3)	Audio (MP3)
+#. text in remote.rs
+#. remote control page (on a phone): a video's sound only, as the site has it (not converted)
+	Audio (original)	Audio (original)
 #. text in the Download video window
 #. a choice in the Download video window: only the sound; {type} is MP3, M4A…
 	Audio only {type}	Audio only {type}
@@ -685,8 +697,9 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Bermuda	Bermuda
-#. text in playlistdlg.rs
+#. text in playlistdlg.rs; text in remote.rs
 #. a quality in Download video for a whole playlist: each video's best
+#. remote control page (on a phone): a video quality: the best the site has
 	Best quality	Best quality
 #. text in countries.rs
 #. a country's name (where a download's server is)
@@ -788,7 +801,7 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Canada	Canada
-#. button in the Batch download window; button in categories.rs; text in the Checksum window; button in a dialog box; button in extracting archives (a download's log, the Archive password window); button in the Find window; button in gallerydlg.rs; text in the Link grabber window; text in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in langpick.rs; button in the Add Metalink window (a Metalink's files to download); text in the File missing window (a finished download whose file was deleted or moved); button in the Options window; button in a download's progress window; text in remote.rs; button in the Scheduler window; button in the Site grabber window (Tasks → Run site grabber); button in the toolbar and its Customize toolbar window (View → Toolbar); button in the Add torrent window; button in the Download video window
+#. button in after.rs; button in the Batch download window; button in categories.rs; text in the Checksum window; button in a dialog box; button in extracting archives (a download's log, the Archive password window); button in the Find window; button in gallerydlg.rs; text in the Link grabber window; text in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in langpick.rs; button in the Add Metalink window (a Metalink's files to download); text in the File missing window (a finished download whose file was deleted or moved); button in the Options window; button in a download's progress window; text in remote.rs; button in the Scheduler window; button in the Site grabber window (Tasks → Run site grabber); button in the toolbar and its Customize toolbar window (View → Toolbar); button in the Add torrent window; button in the Download video window
 #. button: stop downloading the update
 	Cancel	Cancel
 #. text in errors.rs
@@ -812,7 +825,8 @@
 	Categories	Categories
 #. page title in the Options window
 	Categories, file types, folders	Categories, file types, folders
-#. text in a dialog box; text in the Add Metalink window (a Metalink's files to download); text in the Options window; text in remote.rs; text in the Download video window
+#. text in after.rs; text in a dialog box; text in the Add Metalink window (a Metalink's files to download); text in the Options window; text in remote.rs; text in the Download video window
+#. Convert and send: column heading (a download's category: Video, Music…)
 #. remote control page (on a phone): label of the category choice for a new download
 	Category	Category
 #. text in categories.rs
@@ -916,6 +930,9 @@
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber, third page's explanation
 	Choose how far to follow links and which files to collect.	Choose how far to follow links and which files to collect.
+#. text in remote.rs
+#. remote control page (on a phone): the video's quality is chosen in DDM's Download video window on the computer
+	Choose on the computer	Choose on the computer
 #. text in the Options window
 #. title of the file dialog of Options → General → Add browser...
 	Choose the browser's program	Choose the browser's program
@@ -1041,6 +1058,31 @@
 	Connections per download	Connections per download
 #. text in the Options window
 	Connections:	Connections:
+#. text in after.rs
+#. a download's status in the list: its conversion failed (its log, in the tooltip, says why)
+	Conversion failed	Conversion failed
+#. text in after.rs
+#. title of the window choosing, per category, what happens to a download's file once it finishes (converted, sent to a phone or a cloud folder)
+	Convert and send	Convert and send
+#. text in the Options window
+#. Options → Save to: button opening the window choosing, per category, what a finished download is converted to (MP3, MP4 for phones…) and sent to (the phone, OneDrive…)
+#. the trailing ... means it is still going on: keep it
+	Convert and send...	Convert and send...
+#. text in after.rs
+	Convert to	Convert to
+#. message or event log entry in the main window
+#. a download's log: its file was converted; {target} what to ("MP3 · 320 kbps", "MP4 for phones"), {file} the new file's name
+	Converted to {target}: {file}	Converted to {target}: {file}
+#. text in after.rs
+#. a conversion can't run on Linux and macOS without the system's ffmpeg
+	Converting needs ffmpeg: install it with your system's package manager	Converting needs ffmpeg: install it with your system's package manager
+#. text in after.rs
+#. a download's status in the list: its file is being converted (to MP3, an MP4 for phones…); {percent} how far, a number
+	Converting {percent}%	Converting {percent}%
+#. text in after.rs
+#. a download's status in the list: its file is being converted, how far not known yet
+#. the trailing ... means it is still going on: keep it
+	Converting...	Converting...
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Cook Islands	Cook Islands
@@ -1052,7 +1094,11 @@
 	Cookies:	Cookies:
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 	Copied to the clipboard.	Copied to the clipboard.
-#. button in the Help menu's windows (About, updates, shortcuts, Tell a friend)
+#. text in remote.rs
+#. remote control page (on a phone): the address was copied
+	Copied.	Copied.
+#. button in the Help menu's windows (About, updates, shortcuts, Tell a friend); text in remote.rs
+#. remote control page (on a phone): button: copy the address shown
 	Copy	Copy
 #. button in the Options window
 #. button: copy the sign-in code
@@ -1073,10 +1119,16 @@
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. {n} = a number (keep the braces as they are)
 	Could not be read: {n}	Could not be read: {n}
+#. message or event log entry in the main window
+#. a download's log: its file couldn't be converted; {why} the reason
+	Couldn't convert it: {why}	Couldn't convert it: {why}
 #. text in extracting archives (a download's log, the Archive password window)
 #. in a download's log: {name} is the archive's file name, {why} the reason
 #. {name} = a file name (keep the braces as they are)
 	Couldn't extract {name}: {why}	Couldn't extract {name}: {why}
+#. message or event log entry in the main window
+#. a download's log: its file couldn't be sent to a folder; {why} the reason
+	Couldn't send it: {why}	Couldn't send it: {why}
 #. text in the Statistics window (Downloads → Statistics)
 #. Statistics, at the bottom: since when downloads are counted (the first one, or the last reset); {date} = a date like 31/10/2026
 	Counted since {date}	Counted since {date}
@@ -1203,6 +1255,15 @@
 #. the Download video window: the browser chosen in Options has no cookies on this computer (not installed, or another profile); {browser} = its name
 	DDM found no cookies of {browser} on this computer. Check the browser and its profile in Options → Sites Logins.	DDM found no cookies of {browser} on this computer. Check the browser and its profile in Options → Sites Logins.
 #. text in remote.rs
+#. remote control page (on a phone): what was shared holds no address DDM downloads
+	DDM found no link in what was shared.	DDM found no link in what was shared.
+#. text in remote.rs
+#. remote control page (on a phone): DDM is installed on the phone as an app; "Share" and "Dannex" as the phone shows them
+	DDM is in this phone's share menu: in any app, tap Share, then Dannex.	DDM is in this phone's share menu: in any app, tap Share, then Dannex.
+#. text in remote.rs
+#. remote control page (on a phone): a magnet link shared was added; DDM reads the torrent's files first
+	DDM is reading the torrent: it joins the list in a moment.	DDM is reading the torrent: it joins the list in a moment.
+#. text in remote.rs
 #. remote control page (on a phone): no pairing code is shown in DDM; "Pair a device" is DDM's button
 	DDM shows no code now. Click Pair a device there first.	DDM shows no code now. Click Pair a device there first.
 #. text in extension.rs
@@ -1211,6 +1272,9 @@
 #. message or event log entry in the main window
 #. the kind of file View → Theme → Export this theme writes
 	DDM themes	DDM themes
+#. text in remote.rs
+#. remote control page (on a phone): after "Ask for the quality next time"
+	DDM will ask for the quality of the next video.	DDM will ask for the quality of the next video.
 #. text in the Options window
 #. Options → General: label before Edit...: which of DDM's commands the browsers' right-click menu shows
 	DDM's commands in the browsers' right-click menu	DDM's commands in the browsers' right-click menu
@@ -1286,6 +1350,9 @@
 #. text in errors.rs
 #. {error} = an error message (keep the braces as they are)
 	disk error: {error}	disk error: {error}
+#. text in remote.rs
+#. remote control page (on a phone): a button closing a notice or a file offered (screen readers, tooltip)
+	Dismiss	Dismiss
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Djibouti	Djibouti
@@ -1326,8 +1393,9 @@
 #. text in a download's progress window
 #. checkbox under "When done, turn off the computer": programs that would hold the shutdown up (asking to save) are closed anyway
 	Don't wait for programs that hold it up	Don't wait for programs that hold it up
-#. text in the Options window; text in a download's progress window
+#. text in the Options window; text in a download's progress window; text in remote.rs
 #. button: close the window (the device is paired)
+#. remote control page (on a phone): button closing a window
 	Done	Done
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: it explored every page within reach
@@ -1398,6 +1466,9 @@
 #. checkbox in the Options window
 #. Options → Accounts: checkbox: links of the file hosts these services support are downloaded through the accounts
 	Download supported file-host links through these accounts	Download supported file-host links through these accounts
+#. text in remote.rs
+#. remote control page (on a phone): heading of the choice of a video's quality (a video page shared or added)
+	Download this video as	Download this video as
 #. text in a dialog box
 #. Download File Info: a check box, ticked when the download goes through the user's debrid account; {service} the service and the account, "Real-Debrid (labuser)". Unticked: downloaded directly
 	Download through {service}	Download through {service}
@@ -1777,6 +1848,9 @@
 	First day of the week:	First day of the week:
 #. text in the Batch download window
 	First file:	First file:
+#. text in remote.rs
+#. remote control page (on an Android phone): before the steps installing DDM's certificate
+	First, let this phone trust your DDM (once):	First, let this phone trust your DDM (once):
 #. text in the Download video window
 #. a note in Download video while FLAC is chosen: FLAC keeps the site's (already lossy) sound exactly, it can't make it better, the file is only bigger
 	FLAC keeps the sound exactly, but it can't add quality the site's sound doesn't have: the file is only bigger.	FLAC keeps the sound exactly, but it can't add quality the site's sound doesn't have: the file is only bigger.
@@ -1878,9 +1952,12 @@
 #. text in extracting archives (a download's log, the Archive password window)
 #. button: opens 7-Zip's website (7-Zip is a program's name)
 	Get 7-Zip	Get 7-Zip
+#. text in remote.rs
+#. remote control page (on a phone): button: download DDM's own certificate (to install it on the phone)
+	Get DDM's certificate	Get DDM's certificate
 #. button in the Options window
 	Get System	Get System
-#. text in autohelpers.rs; text in the Download video window
+#. text in after.rs; text in autohelpers.rs; text in the Download video window
 #. Download video, while DDM gets what it needs for videos by itself (in the background, after an offline start); a percentage may follow
 #. the trailing ... means it is still going on: keep it
 	Getting ready...	Getting ready...
@@ -2051,6 +2128,15 @@
 	Import...	Import...
 #. value in a column's filter list in the download list
 	In a queue	In a queue
+#. text in remote.rs
+#. remote control page (on an iPhone): the shortcut's last step; "Show in Share Sheet" as iOS names it
+	In its details, turn on Show in Share Sheet, and name it Dannex.	In its details, turn on Show in Share Sheet, and name it Dannex.
+#. text in remote.rs
+#. remote control page (on an iPhone): making a Shortcut that sends links to DDM; "Shortcuts", "Open URLs" and "Shortcut Input" as iOS names them
+	In Shortcuts, make a shortcut with the action Open URLs, set to this address followed by Shortcut Input:	In Shortcuts, make a shortcut with the action Open URLs, set to this address followed by Shortcut Input:
+#. text in remote.rs
+#. remote control page (on an Android phone that trusts DDM): installing the page as an app from the browser's menu; "Install app", "Add to Home screen", "Share" and "Dannex" as the phone shows them
+	In the browser's menu, tap Install app (or Add to Home screen). Then, in any app, tap Share, then Dannex.	In the browser's menu, tap Install app (or Add to Home screen). Then, in any app, tap Share, then Dannex.
 #. what a keyboard shortcut does in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 	In the categories: close or open a branch, or go to its parent or first category	In the categories: close or open a branch, or go to its parent or first category
 #. what a keyboard shortcut does in the Help menu's windows (About, updates, shortcuts, Tell a friend)
@@ -2076,9 +2162,15 @@
 #. text in a download's progress window
 #. the torrent's identifier
 	Info hash	Info hash
+#. text in remote.rs
+#. remote control page (on a phone): button: install DDM's page as an app on the phone
+	Install	Install
 #. text in extracting archives (a download's log, the Archive password window)
 #. in the "7-Zip needed" window, under why
 	Install 7-Zip (free), then right-click the download and choose Extract.	Install 7-Zip (free), then right-click the download and choose Extract.
+#. text in remote.rs
+#. remote control page (on a phone): the phone offers to install DDM's page as an app; "Share" and "Dannex" as the phone shows them
+	Install DDM on this phone. Then, in any app, tap Share, then Dannex.	Install DDM on this phone. Then, in any app, tap Share, then Dannex.
 #. link (opens a web page) in extension.rs
 #. link in the browser extension's window: the tutorial that adds it without the browser's store
 	Install it by hand	Install it by hand
@@ -2128,6 +2220,9 @@
 #. Options → Remote → Status: it could not start; {error} = the system's reason
 #. {error} = an error message (keep the braces as they are)
 	It could not start: {error}	It could not start: {error}
+#. text in remote.rs
+#. remote control page (on a phone): a link shared while DDM can't be reached (the phone away from home)
+	It goes to DDM as soon as this phone is on the same network as the computer.	It goes to DDM as soon as this phone is on the same network as the computer.
 #. text in extracting archives (a download's log, the Archive password window)
 #. why an archive wasn't extracted (after "Couldn't extract {name}: ")
 	it holds too many files or folders	it holds too many files or folders
@@ -2194,6 +2289,9 @@
 	Keep running when closing the window	Keep running when closing the window
 #. checkbox in the Add torrent window
 	Keep sharing torrents after they finish	Keep sharing torrents after they finish
+#. text in after.rs
+#. checkbox (Convert to menu, Convert and send window): after converting, the original file stays beside the new one (unticked: it goes to the Recycle Bin)
+	Keep the original	Keep the original
 #. option (radio button) in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: a choice of where files go: under folders named after the site and the address's folders
 	Keep the site's folders (its name, then each folder of the address)	Keep the site's folders (its name, then each folder of the address)
@@ -2296,6 +2394,9 @@
 #. checkbox in the Options window
 #. Options → Advanced / Socks: a SOCKS proxy looks the servers' names up itself (DNS through the proxy: SOCKS 4a, SOCKS 5 with remote names)
 	Let the proxy look up the servers' names (DNS through the proxy)	Let the proxy look up the servers' names (DNS through the proxy)
+#. text in remote.rs
+#. remote control page (on an iPhone): before the button getting DDM's certificate
+	Let this iPhone trust your DDM (once):	Let this iPhone trust your DDM (once):
 #. option (radio button) in the Batch download window
 #. the * in the address runs through letters
 	Letters	Letters
@@ -2430,6 +2531,9 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Luxembourg	Luxembourg
+#. text in after.rs
+#. Convert to: the sound alone, as an .m4a file (AAC)
+	M4A (sound only)	M4A (sound only)
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Macau	Macau
@@ -2584,6 +2688,9 @@
 	Move its downloads to General	Move its downloads to General
 #. what a keyboard shortcut does in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 	Move or rename the selected download	Move or rename the selected download
+#. text in after.rs
+#. checkbox (Send to menu, Convert and send window): a file sent to OneDrive, Google Drive, Dropbox or iCloud Drive is moved there, not copied
+	Move to cloud folders instead of copying	Move to cloud folders instead of copying
 #. text in a download's Properties window
 	Move to folder	Move to folder
 #. message or event log entry in the main window
@@ -2602,6 +2709,18 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Mozambique	Mozambique
+#. text in after.rs
+#. Convert to: an MP3 at 128 kilobits per second (small)
+	MP3 · 128 kbps	MP3 · 128 kbps
+#. text in after.rs
+#. Convert to: an MP3 at 192 kilobits per second
+	MP3 · 192 kbps	MP3 · 192 kbps
+#. text in after.rs
+#. Convert to: an MP3 at 320 kilobits per second (the best MP3)
+	MP3 · 320 kbps	MP3 · 320 kbps
+#. text in after.rs
+#. Convert to: an MP4 video every phone plays (H.264 and AAC, up to 1080p)
+	MP4 for phones	MP4 for phones
 #. text in errors.rs
 	much slower than the other connections; reconnecting	much slower than the other connections; reconnecting
 #. text in the download list (sizes, speeds, status)
@@ -2746,6 +2865,9 @@
 #. message or event log entry in the main window
 #. Downloads → Clean Up Temporary Files found nothing to remove.
 	No leftover temporary files were found.	No leftover temporary files were found.
+#. text in remote.rs
+#. remote control page (on a phone): what was shared holds no link
+	No link to send	No link to send
 #. text in the Link grabber window
 #. Link grabber, when no link is found by the search or shown by the kind chosen
 	No links match the search or the kind of file chosen.	No links match the search or the kind of file chosen.
@@ -2833,6 +2955,9 @@
 	Not a tracker address: {line}	Not a tracker address: {line}
 #. text in errors.rs
 	not enough disk space: {needed} needed, {free} free	not enough disk space: {needed} needed, {free} free
+#. text in after.rs
+#. why a file couldn't be sent to a folder or converted: the disk is full
+	Not enough free space on the disk	Not enough free space on the disk
 #. text in rssdlg.rs
 #. RSS feeds window: the selected feed hasn't been fetched yet
 	Not fetched yet	Not fetched yet
@@ -2847,9 +2972,15 @@
 #. text in a dialog box
 #. tooltip of the greyed "Only while I'm using the computer" (Speed Limiter settings) on Linux and macOS
 	Not on this system yet: DDM can't tell here whether you are using the computer, so the limit applies all the time	Not on this system yet: DDM can't tell here whether you are using the computer, so the limit applies all the time
+#. message or event log entry in the main window
+#. a download's log: Send to phone failed: no phone is paired; "Options" and "Remote" are DDM's window and tab
+	Not sent: pair a phone first (Options, Remote)	Not sent: pair a phone first (Options, Remote)
 #. text in debrid.rs
 #. Options → Accounts: the service doesn't take this file host (shouldn't happen when signing in)
 	not supported by this service	not supported by this service
+#. text in after.rs
+#. Convert and send: the choice "nothing happens" in Convert to and Send to
+	Nothing	Nothing
 #. text in the Statistics window (Downloads → Statistics)
 #. Statistics, at the bottom: nothing has been counted yet
 	Nothing counted yet	Nothing counted yet
@@ -2864,6 +2995,9 @@
 	Nothing downloaded yet	Nothing downloaded yet
 #. message or event log entry in the main window
 	Nothing to download in {item}: drop links, a .torrent file, or a list of addresses (.txt, .ef2).	Nothing to download in {item}: drop links, a .torrent file, or a list of addresses (.txt, .ef2).
+#. text in remote.rs
+#. remote control page (on a phone): the clipboard is empty
+	Nothing to paste.	Nothing to paste.
 #. text in the tray icon's menu
 #. tray menu (and View → DDM tray icon): a check item; a small, quiet notification when a download completes
 	Notify when downloads complete	Notify when downloads complete
@@ -2891,7 +3025,7 @@
 #. text in the Link grabber window
 #. Link grabber, a link's status: the server hasn't the file; {status} is the HTTP code (404)
 	Offline ({status})	Offline ({status})
-#. button in the Batch download window; button in categories.rs; text in the Checksum window; button in a dialog box; text in extracting archives (a download's log, the Archive password window); text in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in langpick.rs; button in the What's new note a new version shows once after an update; button in the Options window; button in a download's Properties window; button in the Scheduler window; button in the toolbar and its Customize toolbar window (View → Toolbar); button in the Add torrent window
+#. button in after.rs; button in the Batch download window; button in categories.rs; text in the Checksum window; button in a dialog box; text in extracting archives (a download's log, the Archive password window); text in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in langpick.rs; button in the What's new note a new version shows once after an update; button in the Options window; button in a download's Properties window; button in the Scheduler window; button in the toolbar and its Customize toolbar window (View → Toolbar); button in the Add torrent window
 	OK	OK
 #. text in the theme picker (View → Theme → Choose a theme...)
 #. an accent colour's name (View → Theme → Choose a theme...)
@@ -2899,6 +3033,9 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Oman	Oman
+#. text in remote.rs
+#. remote control page (opened on a computer): what sends links there
+	On a computer, DDM's browser extension sends links and videos to DDM.	On a computer, DDM's browser extension sends links and videos to DDM.
 #. text in the Scheduler window
 #. the Scheduler, under "Wake the computer to run this queue" (Windows): its power option "Allow wake timers" is off, on battery
 	On battery, Windows' power options don't allow wake timers	On battery, Windows' power options don't allow wake timers
@@ -2927,6 +3064,9 @@
 	Once on	Once on
 #. text in the Options window
 	One address per line; * stands for any text: example.com/private/*	One address per line; * stands for any text: example.com/private/*
+#. text in after.rs
+#. Send to: the OneDrive of a company or school (Microsoft's name for it); keep "OneDrive"
+	OneDrive for work or school	OneDrive for work or school
 #. text in the Link grabber window
 #. Link grabber, a link's status: the server has the file
 	Online	Online
@@ -2979,6 +3119,9 @@
 #. text in extension.rs
 #. step 1 of turning on the Safari extension
 	Open Safari.	Open Safari.
+#. text in remote.rs
+#. remote control page (on an Android phone): where Android installs a certificate; use the names Android shows in the language
+	Open Settings, then Security, Encryption & credentials, Install a certificate, CA certificate, and choose the file.	Open Settings, then Security, Encryption & credentials, Install a certificate, CA certificate, and choose the file.
 #. button in the Options window
 #. button: open the service's page where the code is typed
 	Open the page	Open the page
@@ -2998,6 +3141,9 @@
 #. text in the theme picker (View → Theme → Choose a theme...)
 #. theme picker button: opens the folder where theme files go
 	Open themes folder	Open themes folder
+#. text in remote.rs
+#. remote control page (on an Android phone): the last step; "Install" is the page's button
+	Open this page again: Install shows here.	Open this page again: Install shows here.
 #. message or event log entry in the main window; text in the Add torrent window
 	Open torrent file	Open torrent file
 #. button in a dialog box
@@ -3010,6 +3156,9 @@
 #. the Options window's title
 #. plural noun: opens the Options window (settings)
 	Options	Options
+#. text in remote.rs
+#. remote control page (on an iPhone): the other way to send a link; "Paste" is the page's button
+	Or copy a link in any app, open this page and tap Paste.	Or copy a link in any app, open this page and tap Paste.
 #. text in the Options window
 #. Options → Add an account: label before the field for the service's API token (the other way to sign in)
 	Or paste your API token:	Or paste your API token:
@@ -3022,6 +3171,9 @@
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: the Type drop-down's choice for the files of no type listed
 	Other files	Other files
+#. text in after.rs
+#. the trailing ... means it is still going on: keep it
+	Other folder...	Other folder...
 #. text in the Link grabber window
 #. tooltip of the mark on a Link grabber row that has other links to the same file
 	Other links to the same file: show or hide them	Other links to the same file: show or hide them
@@ -3064,6 +3216,9 @@
 #. the trailing ... means it opens a window: keep it
 	Pair a device...	Pair a device...
 #. text in remote.rs
+#. remote control page (on a phone): a link shared before this phone was paired
+	Pair this phone with DDM first: the link goes once it is paired.	Pair this phone with DDM first: the link goes once it is paired.
+#. text in remote.rs
 #. remote control page (on a phone): title of the pairing screen
 	Pair with Dannex Download Manager	Pair with Dannex Download Manager
 #. text in the Options window
@@ -3099,6 +3254,9 @@
 #. Link grabber: the package's archives' password (a label before its box)
 #. Site grabber: label of the site's password
 	Password:	Password:
+#. text in remote.rs
+#. remote control page (on a phone): button: put what was copied (a link) into the address box and add it
+	Paste	Paste
 #. text in the Add torrent window
 	Paste a magnet link or choose a .torrent file, then Look up.	Paste a magnet link or choose a .torrent file, then Look up.
 #. text in the Link grabber window
@@ -3143,6 +3301,8 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Philippines	Philippines
+#. text in after.rs
+	Phone	Phone
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: what the All images template collects
 	Pictures (JPG, PNG, GIF, WebP and more) on the pages up to two links from the start page.	Pictures (JPG, PNG, GIF, WebP and more) on the pages up to two links from the start page.
@@ -3449,6 +3609,9 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Saudi Arabia	Saudi Arabia
+#. text in remote.rs
+#. remote control page (on a phone): button: save a file DDM sent to the phone
+	Save	Save
 #. text in a dialog box
 	Save As	Save As
 #. text in gallerydlg.rs; text in the Add Metalink window (a Metalink's files to download); text in the Options window; text in the Add torrent window; text in the Download video window
@@ -3491,7 +3654,7 @@
 	Search:	Search:
 #. text in the Batch download window
 	Second file:	Second file:
-#. text in a dialog box
+#. text in after.rs; message or event log entry in the main window; text in a dialog box
 #. title of the folder picker
 	Select a folder	Select a folder
 #. button in the Add Metalink window (a Metalink's files to download); button in playlistdlg.rs; button in the Site grabber window (Tasks → Run site grabber); button in the Add torrent window; text in torrentfiles.rs
@@ -3525,9 +3688,22 @@
 	Send on GitHub	Send on GitHub
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 	Send this to a friend:	Send this to a friend:
+#. text in after.rs
+#. Convert and send: column heading: where the file is sent
+	Send to	Send to
 #. text in the Options window
 #. Options → Accounts: checkbox: magnet links and .torrent files go to the first account's service, which downloads them; DDM then downloads the files from it (no connections to peers)
 	Send torrents and magnet links to the first account instead of to peers	Send torrents and magnet links to the first account instead of to peers
+#. text in after.rs
+#. a download's status in the list: sending its file failed (its log says why)
+	Sending failed	Sending failed
+#. text in remote.rs
+#. remote control page (on a phone): a link shared from another app is being sent
+#. the trailing ... means it is still going on: keep it
+	Sending to DDM...	Sending to DDM...
+#. text in after.rs
+#. a download's status in the list: its file is being copied into a cloud service's folder (OneDrive…) or another folder; {percent} how far, a number
+	Sending {percent}%	Sending {percent}%
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Senegal	Senegal
@@ -3535,6 +3711,18 @@
 #. column title: how much went to the peer
 #. how much was sent to other peers
 	Sent	Sent
+#. text in remote.rs
+#. remote control page (on a phone): a link shared from another app reached DDM
+	Sent to DDM	Sent to DDM
+#. message or event log entry in the main window
+#. a download's log: its file is offered to the paired phone, whose DDM page saves it
+	Sent to the paired phone: its DDM page saves it	Sent to the paired phone: its DDM page saves it
+#. text in remote.rs
+#. remote control page (on a phone): heading of the files DDM sent to this phone (right-click → Send to phone on the computer)
+	Sent to this phone	Sent to this phone
+#. message or event log entry in the main window
+#. a download's log: its file was copied (or moved) into a folder (a cloud service's: OneDrive…); {folder} where
+	Sent to {folder}	Sent to {folder}
 #. text in the dates and times (the Scheduler window, the download list, Statistics)
 	September	September
 #. text in countries.rs
@@ -3578,6 +3766,9 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Seychelles	Seychelles
+#. text in remote.rs
+#. remote control page (on a phone): menu command: how to send links to DDM from the phone's other apps (its share menu)
+	Share from other apps	Share from other apps
 #. text in a download's progress window
 #. sent divided by received
 	Share ratio	Share ratio
@@ -3731,6 +3922,9 @@
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: label of the box that shows only the files found smaller than this many kilobytes
 	Smaller than (KB):	Smaller than (KB):
+#. text in after.rs
+#. Convert to: the same video made smaller (720p, a lower quality)
+	Smaller video	Smaller video
 #. text in the Options window
 #. Options → Proxy / Socks → Advanced / Socks...: a kind of proxy (SOCKS version 4); a name: usually kept
 	SOCKS 4	SOCKS 4
@@ -3880,7 +4074,8 @@
 #. message or event log entry in the main window
 #. {queue} = a queue name such as "Main queue" (keep the braces as they are)
 	Stop {queue}	Stop {queue}
-#. value in a column's filter list in the download list; text in the download list (sizes, speeds, status); text in a download's Properties window; text in remote.rs
+#. text in after.rs; value in a column's filter list in the download list; text in the download list (sizes, speeds, status); text in a download's Properties window; text in remote.rs
+#. a file's sending or conversion was stopped by the user
 #. a download's status (state it is in, not a command)
 #. a download's status (state it is in, not a command): stopped by the user
 	Stopped	Stopped
@@ -4047,6 +4242,9 @@
 #. text in extension.rs
 #. a check of Test browser integration: the browsers find DDM's helper program
 	The browsers can find Dannex Download Manager	The browsers can find Dannex Download Manager
+#. text in remote.rs
+#. remote control page (on a phone): what the certificate is, said plainly
+	The certificate was made by DDM on your computer. It vouches only for addresses on your home network.	The certificate was made by DDM on your computer. It vouches only for addresses on your home network.
 #. text in the Options window
 #. Options → Remote → Status: the settings were changed; they apply on OK
 	The changes apply when you click OK.	The changes apply when you click OK.
@@ -4198,6 +4396,9 @@
 #. message or event log entry in the main window
 #. event log entry: the download failed because the network did (no connection, one gone quiet); it starts again by itself after {seconds} seconds
 	The network failed; trying again in {seconds} s	The network failed; trying again in {seconds} s
+#. message or event log entry in the main window
+#. a download's log: after its conversion, the original file went to the Recycle Bin (the Trash) and the download is the new file
+	The original went to the Recycle Bin; the download is the new file	The original went to the Recycle Bin; the download is the new file
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: what the Whole site template collects
 	The pages, three links deep, with their pictures, styles, scripts and media, saved in the site's folders with their links changed to open the saved copies: the site reads offline.	The pages, three links deep, with their pictures, styles, scripts and media, saved in the site's folders with their links changed to open the saved copies: the site reads offline.
@@ -4334,6 +4535,9 @@
 #. text in the Options window
 #. Options → Archives check box (Linux and macOS)
 	Then move the archives to the Trash	Then move the archives to the Trash
+#. text in remote.rs
+#. remote control page (on an iPhone): where iOS installs and trusts a certificate; use the names iOS shows in the language
+	then Settings, Profile Downloaded, Install; then General, About, Certificate Trust Settings, and turn on Dannex Download Manager.	then Settings, Profile Downloaded, Install; then General, About, Certificate Trust Settings, and turn on Dannex Download Manager.
 #. text in categories.rs
 	There is already a category with this name	There is already a category with this name
 #. text in the Scheduler window
@@ -4382,9 +4586,18 @@
 #. {error} is why, in English (a file that isn't a theme or a colour scheme, a colour missing)
 #. {error} = an error message (keep the braces as they are)
 	This file can't be used as a theme: {error}	This file can't be used as a theme: {error}
+#. text in after.rs
+#. why a file couldn't be converted to an MP4 video: it holds no picture (a sound file)
+	This file has no picture	This file has no picture
+#. text in after.rs
+#. why a file couldn't be converted to MP3 or M4A: it holds no sound
+	This file has no sound	This file has no sound
 #. text in remote.rs
 #. remote control page (on a phone): the file chosen is too large for a .torrent file
 	This file is too large to be a torrent.	This file is too large to be a torrent.
+#. text in after.rs
+#. why a file couldn't be converted: it isn't a video or sound file ffmpeg reads (damaged, or another kind)
+	This file isn't a video or sound file DDM can read	This file isn't a video or sound file DDM can read
 #. text in a dialog box
 	This folder does not exist:	This folder does not exist:
 #. message or event log entry in the main window
@@ -4447,6 +4660,9 @@
 	This torrent is already in the download list	This torrent is already in the download list
 #. text in errors.rs
 	this torrent is not in the list	this torrent is not in the list
+#. text in after.rs
+#. Smaller video made a file that wasn't smaller than the original (already small): nothing was kept
+	This video is as small as it gets: the original is kept	This video is as small as it gets: the original is kept
 #. text in a download's progress window
 	This video is copy-protected and can't be saved	This video is copy-protected and can't be saved
 #. text in the Download video window
@@ -4744,6 +4960,9 @@
 #. text in the Options window
 #. Options → Proxy / Socks: a checkbox's caption, wrapped to the page: the proxy the browser used is used for the downloads it hands over, and when a download fails
 	Use the browser's proxy for the downloads it hands over, and when a download fails	Use the browser's proxy for the downloads it hands over, and when a download fails
+#. text in after.rs
+#. Convert and send: checkbox; video is converted by the graphics card (NVIDIA, Intel, AMD, Apple) when it can, else by the processor
+	Use the graphics card for video (faster)	Use the graphics card for video (faster)
 #. checkbox in the Add torrent window
 #. Torrent settings: use the SOCKS5 proxy set in Options → Proxy / Socks
 	Use the proxy (Options → Proxy / Socks, SOCKS5)	Use the proxy (Options → Proxy / Socks, SOCKS5)
@@ -4864,10 +5083,19 @@
 #. a download's status (state it is in, not a command): waiting in a queue for its turn
 #. a download's status (state it is in, not a command): waiting in a queue
 	Waiting	Waiting
+#. text in remote.rs
+#. remote control page (on a phone): a link shared waits on the phone until DDM can be reached
+	Waiting for DDM	Waiting for DDM
 #. text in the Options window
 #. Options → Remote → Pair a device: how long the code stays valid; {time} = minutes:seconds ("9:58")
 #. {time} = a time of day (keep the braces as they are)
 	Waiting for the device. The code works for {time}.	Waiting for the device. The code works for {time}.
+#. text in after.rs
+#. a download's status in the list: its conversion waits for the one before it
+	Waiting to convert	Waiting to convert
+#. text in after.rs
+#. a download's status in the list: its sending to a folder waits for the one before it
+	Waiting to send	Waiting to send
 #. text in autohelpers.rs
 #. a video download's log entry: DDM is still getting what it needs for videos (it was offline); the video starts by itself once that is done
 	Waiting until everything is ready: the video then starts by itself	Waiting until everything is ready: the video then starts by itself
@@ -4923,6 +5151,9 @@
 #. text in remote.rs
 #. remote control page (on a phone): label of the choice: start the new download now, or let it wait in a queue
 	When	When
+#. text in after.rs
+#. Convert and send: the line above the categories
+	When a download of these categories finishes:	When a download of these categories finishes:
 #. text in the Options window
 #. Options → Downloads → Customize "Download progress" dialog: over three choices of how a download's progress window opens
 	When a download starts or resumes, open its progress window:	When a download starts or resumes, open its progress window:
@@ -5226,6 +5457,9 @@
 #. text in errors.rs
 #. a debrid service's error: it isn't answering
 	{service} is not responding; try again later	{service} is not responding; try again later
+#. text in after.rs
+#. why a file couldn't be sent: the cloud service's app (OneDrive, Dropbox…) isn't set up on this computer; {service} its name
+	{service} isn't set up on this computer	{service} isn't set up on this computer
 #. text in errors.rs
 #. a debrid service's error: it refuses this computer's address (a VPN or a server address)
 	{service} refuses this connection (a VPN or server address?)	{service} refuses this connection (a VPN or server address?)
@@ -6045,6 +6279,10 @@ menu	As a &text file...	As a &text file...
 #. the trailing ... means it opens a window: keep it
 menu	As an &IDM list (.ef2)...	As an &IDM list (.ef2)...
 #. menu command in the main window
+#. Convert to / Send to menus: opens the window choosing what happens to each category's downloads once finished
+#. the trailing ... means it opens a window: keep it
+menu	Automatically...	Automatically...
+#. menu command in the main window
 #. View → Theme: a style theme's name (KDE Plasma's look, the Linux desktop), a name: keep "Breeze" as written
 menu	Breeze	Breeze
 #. menu command in the main window
@@ -6108,6 +6346,9 @@ menu	Clear all &filters	Clear all &filters
 #. menu command in the Site grabber window (Tasks → Run site grabber)
 #. right-click on a grabber project: explore further, from where its last run stopped
 menu	Continue exploring	Continue exploring
+#. menu command in the main window
+#. right-click menu of a download: the submenu converting its video or sound file (MP3, M4A, an MP4 for phones, a smaller video)
+menu	Convert to	Convert to
 #. menu command in the main window
 menu	Copy magnet link	Copy magnet link
 #. menu command in the main window
@@ -6275,6 +6516,13 @@ menu	Open with...	Open with...
 #. View → Draw with: a graphics system's name, usually kept as is
 menu	OpenGL	OpenGL
 #. menu command in the main window
+#. Send to: choose a folder on this computer (a shared folder, a USB drive…)
+#. the trailing ... means it opens a window: keep it
+menu	Other folder...	Other folder...
+#. menu command in the main window
+#. Send to: the phones paired with DDM (Options → Remote), whose page offers the file to save
+menu	Phone	Phone
+#. menu command in the main window
 #. right-click menu, first item for a torrent with a video or sound file: opens a browser media player that reads the torrent while its pieces arrive
 menu	Play while downloading	Play while downloading
 #. menu command in the main window
@@ -6337,6 +6585,9 @@ menu	Schedule	Schedule
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 menu	Select &all	Select &all
 #. menu command in the main window
+#. right-click menu of a download: the submenu sending its file to the paired phone or a cloud folder (OneDrive, Google Drive…)
+menu	Send to	Send to
+#. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 menu	Show &drop target	Show &drop target
 #. menu command in the main window
@@ -6368,6 +6619,9 @@ menu	Stat&istics...	Stat&istics...
 #. menu command in the main window
 #. verb: stops the queue
 menu	Stop	Stop
+#. menu command in the main window
+#. right-click menu: stops the conversion or the sending running (or waiting) for the download
+menu	Stop converting and sending	Stop converting and sending
 #. menu command in the main window
 menu	Stop Download	Stop Download
 #. menu command in the main window
