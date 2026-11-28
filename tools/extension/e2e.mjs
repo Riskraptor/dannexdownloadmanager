@@ -47,6 +47,8 @@
 // downloaded; target/e2e/sites.jsonl).
 //
 // E2E_HEADED=1 (Chromium): the browser in a window on the screen instead of headless (the sites case).
+// E2E_PAGE_ERRORS=1 (Chromium): what the page's scripts throw, the extension's content scripts too;
+// E2E_STACK=1: a failed case's stack.
 //
 // Screenshots for a pull request (Chromium only): E2E_LANG=de (or ar, ...) starts the browser in that
 // language, so the extension shows its _locales text of it, and DDM in it too; E2E_DARK=1 makes DDM
