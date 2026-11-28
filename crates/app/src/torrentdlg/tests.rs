@@ -249,8 +249,6 @@ fn a_season_pack_lists_its_episodes_in_order_and_says_what_each_is() {
         names,
         [
             "Set",
-            "Sample",
-            "show.sample.mkv",
             "Season 1",
             "Show.S01E02.mkv",
             "Show.S01E02.en.srt",
@@ -259,6 +257,9 @@ fn a_season_pack_lists_its_episodes_in_order_and_says_what_each_is() {
             "Show.S02E01E02.mkv",
             "Season 10",
             "Show.S10E01.mkv",
+            // A sample's folder after the seasons.
+            "Sample",
+            "show.sample.mkv",
         ]
     );
     let what = |name: &str| rows.iter().find(|r| r.0 == name).unwrap().1.clone();

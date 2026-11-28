@@ -352,14 +352,18 @@ pub(super) fn build_tree(meta: &Meta) -> Vec<Node> {
             at = next;
         }
     }
-    // Folders first, by name as people sort them ("Season 2" before "Season 10"); then files, a
-    // series' episodes in order (`media::file_order`), at every level.
+    // Folders first, by name as people sort them ("Season 2" before "Season 10"), a sample's or
+    // extras' folder ("Sample", "Featurettes", "Screens") after the others; then files, a series'
+    // episodes in order (`media::file_order`), at every level.
+    let extras = |name: &str| media::is_extra(&std::path::Path::new(name).join("file"));
     for n in 0..nodes.len() {
         let mut kids = std::mem::take(&mut nodes[n].children);
         kids.sort_by(|a, b| {
             let (x, y) = (&nodes[*a], &nodes[*b]);
             match (x.file, y.file) {
-                (None, None) => media::natural_cmp(&x.name, &y.name),
+                (None, None) => extras(&x.name)
+                    .cmp(&extras(&y.name))
+                    .then_with(|| media::natural_cmp(&x.name, &y.name)),
                 (None, Some(_)) => std::cmp::Ordering::Less,
                 (Some(_), None) => std::cmp::Ordering::Greater,
                 (Some(i), Some(j)) => media::file_order(&meta.files[i].path, &meta.files[j].path),
