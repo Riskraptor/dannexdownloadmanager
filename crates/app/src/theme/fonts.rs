@@ -1,0 +1,439 @@
+//! The fonts from the system (D-019: nothing bundled): the interface font, each script's fonts
+//! for the interface language (all of them while the language picker shows every language), the
+//! symbols, and the text drawn smooth or classic.
+
+use super::*;
+
+/// The system's fonts for the scripts the UI font lacks (D-019; nothing bundled): a key, the
+/// files to try (in the fonts folder), the interface languages that need it. CJK fonts are large
+/// (13–20 MB), so only the interface language's are loaded, and all of them while the language
+/// picker shows every language by its own name ([`all_scripts`]). Windows: Segoe UI and Tahoma
+/// already cover Arabic, Hebrew, Armenian and Georgian.
+#[cfg(windows)]
+const SCRIPT_FONTS: &[(&str, &[&str], &[&str])] = &[
+    ("han-sc", &["msyh.ttc"], &["zh-hans"]),
+    ("han-tc", &["msjh.ttc"], &["zh-hant"]),
+    (
+        "japanese",
+        &["YuGothM.ttc", "meiryo.ttc", "msgothic.ttc"],
+        &["ja"],
+    ),
+    ("hangul", &["malgun.ttf"], &["ko"]),
+    (
+        "indic",
+        &["Nirmala.ttc", "Nirmala.ttf"],
+        &[
+            "as", "bn", "gu", "hi", "kn", "kok", "ml", "mr", "ne", "or", "pa", "ta", "te",
+        ],
+    ),
+    ("southeast-asian", &["LeelawUI.ttf"], &["km", "lo", "th"]),
+    ("ethiopic", &["ebrima.ttf"], &["am"]),
+    ("cherokee", &["gadugi.ttf"], &["chr"]),
+];
+
+/// macOS's fonts, in /System/Library/Fonts: the specific ones first, then Arial Unicode for
+/// every other script the system font lacks.
+#[cfg(target_os = "macos")]
+const SCRIPT_FONTS: &[(&str, &[&str], &[&str])] = &[
+    (
+        "han",
+        &[
+            "PingFang.ttc",
+            "Hiragino Sans GB.ttc",
+            "STHeiti Light.ttc",
+            "Supplemental/Songti.ttc",
+        ],
+        &["zh-hans", "zh-hant"],
+    ),
+    ("japanese", &["ヒラギノ角ゴシック W3.ttc"], &["ja"]),
+    ("hangul", &["AppleSDGothicNeo.ttc"], &["ko"]),
+    ("khmer", &["Supplemental/Khmer Sangam MN.ttf"], &["km"]),
+    ("lao", &["Supplemental/Lao Sangam MN.ttf"], &["lo"]),
+    ("ethiopic", &["Supplemental/Kefa.ttc", "Kefa.ttc"], &["am"]),
+    (
+        "cherokee",
+        &["Supplemental/Plantagenet Cherokee.ttf"],
+        &["chr"],
+    ),
+    (
+        "unicode",
+        &["Supplemental/Arial Unicode.ttf"],
+        &[
+            "ar", "fa", "ur", "ug", "he", "hy", "ka", "as", "bn", "gu", "hi", "kn", "kok", "ml",
+            "mr", "ne", "or", "pa", "ta", "te", "th", "ja", "ko", "zh-hans", "zh-hant",
+        ],
+    ),
+];
+
+/// Linux: fontconfig names the font for each language (`fc-match :lang=…`), whatever the
+/// distribution installs; these are the languages whose script needs one, as fontconfig names
+/// them (one per script is enough for the picker's list of all languages).
+#[cfg(not(any(windows, target_os = "macos")))]
+const SCRIPT_LANGS: &[(&str, &str)] = &[
+    ("ar", "ar"),
+    ("fa", "fa"),
+    ("ur", "ur"),
+    ("ug", "ug"),
+    ("he", "he"),
+    ("hy", "hy"),
+    ("ka", "ka"),
+    ("am", "am"),
+    ("chr", "chr"),
+    ("km", "km"),
+    ("lo", "lo"),
+    ("th", "th"),
+    ("ja", "ja"),
+    ("ko", "ko"),
+    ("zh-hans", "zh-cn"),
+    ("zh-hant", "zh-tw"),
+    ("hi", "hi"),
+    ("mr", "mr"),
+    ("ne", "ne"),
+    ("kok", "kok"),
+    ("as", "as"),
+    ("bn", "bn"),
+    ("gu", "gu"),
+    ("pa", "pa"),
+    ("or", "or"),
+    ("ta", "ta"),
+    ("te", "te"),
+    ("kn", "kn"),
+    ("ml", "ml"),
+];
+
+/// Marks that neither the interface font nor the script fonts have (✔ ✖ ↩ ⇧ ⌘ ⌥ ⌦, and → on
+/// Linux: #185): the system's symbol fonts, last in every family's chain, in every language,
+/// each one that is there. macOS keeps ✔ and ✖ in Zapf Dingbats, not in Apple Symbols.
+#[cfg(windows)]
+const SYMBOL_FONTS: &[&str] = &["seguisym.ttf"];
+#[cfg(target_os = "macos")]
+const SYMBOL_FONTS: &[&str] = &["Apple Symbols.ttf", "ZapfDingbats.ttf"];
+/// Linux: the font fontconfig picks for those marks (glyph_tests lists every one the windows
+/// draw; a new one goes here too).
+#[cfg(not(any(windows, target_os = "macos")))]
+const SYMBOL_PATTERN: &str = ":charset=2024 2192 21a9 21e7 2318 2325 2326 2714 2716";
+
+/// The symbol fonts' bytes, in fallback order ([`SYMBOL_FONTS`], [`SYMBOL_PATTERN`]).
+fn symbol_fonts() -> Vec<Vec<u8>> {
+    #[cfg(any(windows, target_os = "macos"))]
+    return SYMBOL_FONTS
+        .iter()
+        .filter_map(|f| std::fs::read(font_dir().join(f)).ok())
+        .collect();
+    #[cfg(not(any(windows, target_os = "macos")))]
+    return fc_match(SYMBOL_PATTERN)
+        .and_then(|f| std::fs::read(f).ok())
+        .into_iter()
+        .collect();
+}
+
+/// The folder the font tables name files in.
+#[cfg(any(windows, target_os = "macos"))]
+pub(super) fn font_dir() -> std::path::PathBuf {
+    #[cfg(windows)]
+    return std::env::var_os("WINDIR")
+        .map(|w| std::path::PathBuf::from(w).join("Fonts"))
+        .unwrap_or_else(|| std::path::PathBuf::from(r"C:\Windows\Fonts"));
+    #[cfg(target_os = "macos")]
+    return std::path::PathBuf::from("/System/Library/Fonts");
+}
+
+/// Resolves a font file path in `dir`. On macOS 15+ (Sequoia / Tahoe), `PingFang.ttc` moved out
+/// of `/System/Library/Fonts/PingFang.ttc` into `/System/Library/AssetsV2/com_apple_MobileAsset_Font*`.
+#[cfg(any(windows, target_os = "macos"))]
+pub(super) fn font_path(dir: &std::path::Path, rel: &str) -> std::path::PathBuf {
+    let direct = dir.join(rel);
+    #[cfg(target_os = "macos")]
+    if rel == "PingFang.ttc" && !direct.exists() {
+        for base in [
+            "/System/Library/AssetsV2/com_apple_MobileAsset_Font8",
+            "/System/Library/AssetsV2/com_apple_MobileAsset_Font7",
+            "/System/Library/AssetsV2/com_apple_MobileAsset_Font6",
+        ] {
+            if let Ok(entries) = std::fs::read_dir(base) {
+                for entry in entries.flatten() {
+                    let p = entry.path().join("AssetData/PingFang.ttc");
+                    if p.is_file() {
+                        return p;
+                    }
+                }
+            }
+        }
+    }
+    direct
+}
+
+/// The interface font: Segoe UI as IDM has it on Windows, the system's own elsewhere.
+fn ui_font() -> Option<Vec<u8>> {
+    #[cfg(windows)]
+    return std::fs::read(font_dir().join("segoeui.ttf")).ok();
+    #[cfg(target_os = "macos")]
+    return ["SFNS.ttf", "Helvetica.ttc"]
+        .iter()
+        .find_map(|f| std::fs::read(font_dir().join(f)).ok());
+    #[cfg(not(any(windows, target_os = "macos")))]
+    return fc_match("sans-serif").and_then(|f| std::fs::read(f).ok());
+}
+
+/// The script fonts for `code` (every language's with `all`): (key, bytes), in fallback order.
+fn script_fonts(code: &str, all: bool) -> Vec<(String, Vec<u8>)> {
+    #[cfg(any(windows, target_os = "macos"))]
+    {
+        let dir = font_dir();
+        SCRIPT_FONTS
+            .iter()
+            .filter(|(_, _, langs)| all || langs.contains(&code))
+            // The first file there is used (older systems name some differently); a .ttc's
+            // first face is the regular one.
+            .filter_map(|(key, files, _)| {
+                let bytes = files
+                    .iter()
+                    .find_map(|f| std::fs::read(font_path(&dir, f)).ok())?;
+                Some(((*key).to_owned(), bytes))
+            })
+            .collect()
+    }
+    #[cfg(not(any(windows, target_os = "macos")))]
+    {
+        let mut seen = std::collections::HashSet::new();
+        SCRIPT_LANGS
+            .iter()
+            .filter(|(ours, _)| all || *ours == code)
+            .filter_map(|(_, fc)| fc_match(&format!(":lang={fc}")))
+            // Several languages share a font (Devanagari, the CJK collection): loaded once.
+            .filter(|f| seen.insert(f.clone()))
+            .filter_map(|f| {
+                let bytes = std::fs::read(&f).ok()?;
+                Some((format!("fc:{}", f.display()), bytes))
+            })
+            .collect()
+    }
+}
+
+/// The font file fontconfig picks for `pattern` (one of [`fc_files`]'s).
+#[cfg(not(any(windows, target_os = "macos")))]
+fn fc_match(pattern: &str) -> Option<std::path::PathBuf> {
+    fc_files().get(pattern).cloned()
+}
+
+/// Every font file the windows may need, as fontconfig picks it: the interface font
+/// (`sans-serif`) and each script's (`:lang=…`). Each answer is an `fc-match` program; asked one
+/// after the other on the window's thread, the thirty of them held up DDM's first frame for 2 s
+/// on an idle computer and past the freeze report's 8 s on a busy one (#164). So they are asked
+/// once, all together (a third of the time), and [`prepare_fonts`] starts that while the window
+/// opens; the fonts only wait for what is still running. A font installed while DDM runs is
+/// used from its next start.
+#[cfg(not(any(windows, target_os = "macos")))]
+fn fc_files() -> &'static std::collections::HashMap<String, std::path::PathBuf> {
+    use std::process::{Command, Stdio};
+    static FILES: std::sync::OnceLock<std::collections::HashMap<String, std::path::PathBuf>> =
+        std::sync::OnceLock::new();
+    FILES.get_or_init(|| {
+        let running: Vec<_> = ["sans-serif", SYMBOL_PATTERN]
+            .into_iter()
+            .map(str::to_owned)
+            .chain(SCRIPT_LANGS.iter().map(|(_, fc)| format!(":lang={fc}")))
+            .filter_map(|pattern| {
+                let child = Command::new("fc-match")
+                    .args(["-f", "%{file}", &pattern])
+                    .stdin(Stdio::null())
+                    .stdout(Stdio::piped())
+                    .stderr(Stdio::null())
+                    .spawn()
+                    .ok()?;
+                Some((pattern, child))
+            })
+            .collect();
+        running
+            .into_iter()
+            .filter_map(|(pattern, child)| {
+                let out = child.wait_with_output().ok()?;
+                let file = String::from_utf8(out.stdout).ok()?;
+                let file = file.trim();
+                (out.status.success() && !file.is_empty()).then(|| (pattern, file.into()))
+            })
+            .collect()
+    })
+}
+
+/// Start looking up the system's fonts while the window opens (Linux: [`fc_files`]); Windows and
+/// macOS read theirs from known files, quickly, when the fonts load.
+pub fn prepare_fonts() {
+    #[cfg(not(any(windows, target_os = "macos")))]
+    let _ = std::thread::Builder::new().name("fonts".into()).spawn(|| {
+        fc_files();
+    });
+}
+
+/// The script fonts loaded now: the interface language's, or all of them.
+static LOADED: std::sync::Mutex<Option<(String, bool)>> = std::sync::Mutex::new(None);
+
+/// Load the fonts the interface language needs (after it changed).
+pub fn language_fonts(ctx: &egui::Context) {
+    let all = LOADED.lock().unwrap().as_ref().is_some_and(|l| l.1);
+    load_fonts(ctx, all);
+}
+
+/// Load every script font, for a list of all languages by their own names, until
+/// [`interface_fonts`] lets them go.
+pub fn all_scripts(ctx: &egui::Context) {
+    load_fonts(ctx, true);
+}
+
+/// Back to the interface language's script fonts only, once no list of every language shows
+/// (#72: CJK fonts alone are 13–20 MB each; the language picker had kept them all loaded).
+pub fn interface_fonts(ctx: &egui::Context) {
+    load_fonts(ctx, false);
+}
+
+pub(super) fn load_fonts(ctx: &egui::Context, all: bool) {
+    #[cfg(windows)]
+    classic_text(ctx);
+    let code = crate::i18n::code().to_owned();
+    let mut loaded = LOADED.lock().unwrap();
+    // Only the script fonts depend on the language: rebuild when that set changes.
+    let needs = |code: &str| -> Vec<&str> {
+        #[cfg(any(windows, target_os = "macos"))]
+        return SCRIPT_FONTS
+            .iter()
+            .filter(|(_, _, langs)| all || langs.contains(&code))
+            .map(|(key, ..)| *key)
+            .collect();
+        #[cfg(not(any(windows, target_os = "macos")))]
+        return SCRIPT_LANGS
+            .iter()
+            .filter(|(ours, _)| all || *ours == code)
+            .map(|(ours, _)| *ours)
+            .collect();
+    };
+    if let Some((old, old_all)) = loaded.as_ref()
+        && *old_all == all
+        && needs(old) == needs(&code)
+    {
+        *loaded = Some((code, all));
+        return;
+    }
+    fonts(ctx, &code, all);
+    *loaded = Some((code, all));
+}
+
+/// IDM draws with Segoe UI 9 pt (12 px at 100 %): the system's own copy, nothing bundled
+/// (elsewhere the system's interface font, [`ui_font`]; else egui's default font). Every family
+/// falls back to it (Tahoma has no Armenian or Georgian), then to the script fonts for `code`
+/// (all with `all`).
+pub(super) fn fonts(ctx: &egui::Context, code: &str, all: bool) {
+    let mut defs = egui::FontDefinitions::default();
+    let ui = ui_font();
+    if let Some(bytes) = &ui {
+        defs.font_data.insert(
+            "segoe-ui".into(),
+            std::sync::Arc::new(egui::FontData::from_owned(bytes.clone())),
+        );
+        for fam in [egui::FontFamily::Proportional, egui::FontFamily::Monospace] {
+            defs.families
+                .entry(fam)
+                .or_default()
+                .insert(0, "segoe-ui".into());
+        }
+    }
+    #[cfg(windows)]
+    crate::winui::install_fonts(&mut defs, Some(&font_dir()));
+    #[cfg(not(windows))]
+    crate::winui::install_fonts(&mut defs, None);
+    // A fallback's glyphs sit on the baseline of the family's first font (Japanese next to
+    // Latin digits, Georgian in a Tahoma line), not centred in its row.
+    let on_baseline = |bytes: Vec<u8>| {
+        let mut tweak = egui::FontTweak::default();
+        tweak.set_baseline_fallback(true);
+        std::sync::Arc::new(egui::FontData::from_owned(bytes).tweak(tweak))
+    };
+    let mut fallbacks: Vec<String> = Vec::new();
+    if let Some(bytes) = ui {
+        defs.font_data
+            .insert("segoe-ui-fallback".into(), on_baseline(bytes));
+        fallbacks.push("segoe-ui-fallback".into());
+    }
+    for (key, bytes) in script_fonts(code, all) {
+        defs.font_data.insert(key.clone(), on_baseline(bytes));
+        fallbacks.push(key);
+    }
+    for (k, bytes) in symbol_fonts().into_iter().enumerate() {
+        let key = format!("symbols-{k}");
+        defs.font_data.insert(key.clone(), on_baseline(bytes));
+        fallbacks.push(key);
+    }
+    for list in defs.families.values_mut() {
+        for f in &fallbacks {
+            // Segoe UI already leads the two built-in families (as itself, not a fallback).
+            if f == "segoe-ui-fallback" && list.first().is_some_and(|l| l == "segoe-ui") {
+                continue;
+            }
+            if !list.contains(f) {
+                list.push(f.clone());
+            }
+        }
+    }
+    #[cfg(windows)]
+    sharp_text(&mut defs);
+    ctx.set_fonts(defs);
+    text_styles(ctx);
+}
+
+/// Latin, Greek and Cyrillic text drawn the way Windows' classic controls draw it (#262, #323,
+/// #334), by DirectWrite ([`crate::win32::text_rasterizer`]): the fonts' shapes and, with them,
+/// whole-pixel widths, so a letter's width and the place it is drawn for finally agree. That
+/// disagreement is what glued some letters together and pushed others apart. Set again when the
+/// interface's direction changes: a right-to-left line needs its brackets mirrored by the shaper.
+#[cfg(windows)]
+fn classic_text(ctx: &egui::Context) {
+    use std::sync::atomic::{AtomicI8, Ordering};
+    static DRAWN: AtomicI8 = AtomicI8::new(-1);
+    let rtl = crate::i18n::rtl();
+    let smooth = SMOOTH_TEXT.load(Ordering::Relaxed);
+    let now = i8::from(rtl) | (i8::from(smooth) << 1);
+    if DRAWN.swap(now, Ordering::Relaxed) != now {
+        ctx.set_glyph_rasterizers(
+            crate::win32::text_rasterizer(font_dir(), rtl, smooth)
+                .into_iter()
+                .collect(),
+        );
+    }
+}
+
+/// View → Text: smooth (DirectWrite's natural look) or classic (hinted whole-pixel text, as
+/// Windows' old controls, the default). Only Windows has the choice: elsewhere egui draws the text.
+static SMOOTH_TEXT: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// The setting's value, before the first frame (it is read at start).
+pub fn init_smooth_text(on: bool) {
+    SMOOTH_TEXT.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+/// Draw the text smooth (`true`) or classic from now on, in every window. Windows only: View →
+/// Text exists only there, where DirectWrite draws the text; elsewhere egui draws it.
+#[cfg(windows)]
+pub fn set_smooth_text(ctx: &egui::Context, on: bool) {
+    init_smooth_text(on);
+    classic_text(ctx);
+}
+
+/// The text [`classic_text`] leaves to egui (Arabic, Hebrew, Indic, Thai, CJK; marks clustered
+/// with their letter), fitted to whole pixels (#262) with hinting for egui's anti-aliased output.
+/// Mono hinting targets black-and-white bitmaps: at small sizes it can distort curves and make
+/// diagonals jagged. Smooth hinting keeps those outlines suited to coverage rendering, while
+/// allowing horizontal grid-fitting so upright strokes stay sharp. Keep whole-pixel glyph origins
+/// and the shaper's advances, so this changes neither layout nor the interface size. Linux and
+/// macOS keep egui's defaults.
+#[cfg(windows)]
+fn sharp_text(defs: &mut egui::FontDefinitions) {
+    for data in defs.font_data.values_mut() {
+        let data = std::sync::Arc::make_mut(data);
+        data.tweak.hinting_target =
+            egui::epaint::text::HintingTarget::Smooth(egui::epaint::text::SmoothHinting {
+                light: false,
+                symmetric_rendering: false,
+                preserve_linear_metrics: false,
+            });
+        data.tweak.subpixel_binning = Some(false);
+    }
+}
