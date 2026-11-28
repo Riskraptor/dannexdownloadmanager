@@ -1383,7 +1383,13 @@ ok("the toolbar button: off as it was, straight after the script starts again");
   const m = natives(calls).pop();
   assert.deepEqual(m.links, ["https://x/1.zip", "https://x/2.zip", "https://x/3.zip"]);
   assert.deepEqual(m.texts, ["First file", "Poster", "Third"]);
-  ok("download all links: each link's text goes with it");
+  assert.equal(m.referrer, "https://x/", "the tab's page: the links' referrer");
+  // Opened in a frame: its links are the frame's, and so is their referrer.
+  await listeners.menu({ menuItemId: "mdm-all", pageUrl: "https://x/", frameId: 3, frameUrl: "https://frame.test/list" }, { id: 1, incognito: false });
+  await settle();
+  const framed = natives(calls).pop();
+  assert.deepEqual([framed.links.length, framed.referrer], [3, "https://frame.test/list"], "a frame's links: the frame as their referrer");
+  ok("download all links: each link's text goes with it, the page they came from as their referrer");
 }
 
 // Right-click → Download with Dannex Download Manager: handed over as an explicit request, so
