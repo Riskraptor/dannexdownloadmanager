@@ -56,9 +56,8 @@ struct ConfirmBack {
 
 /// Pairs with `found` (see the module); the pairing's state says how it ends.
 pub(crate) async fn run(inner: Arc<Inner>, found: Found) {
-    let why = match exchange(&inner, &found).await {
-        Ok(()) => return,
-        Err(why) => why,
+    let Err(why) = exchange(&inner, &found).await else {
+        return;
     };
     // Only its own session (it may have been closed or cancelled meanwhile).
     let mut p = inner.pairing.lock().unwrap();
@@ -66,24 +65,7 @@ pub(crate) async fn run(inner: Arc<Inner>, found: Found) {
         .as_ref()
         .is_some_and(|s| s.peer.id == found.id && s.initiator)
     {
-        match why {
-            // The other side's values didn't hold together: counted.
-            Err2::Broken => p.fail_counted(),
-            Err2::Failed(why) => p.fail(why),
-        }
-    }
-}
-
-/// How an exchange failed.
-enum Err2 {
-    Failed(Failure),
-    /// The other side sent what doesn't hold together (an authority that isn't one).
-    Broken,
-}
-
-impl From<Failure> for Err2 {
-    fn from(f: Failure) -> Self {
-        Err2::Failed(f)
+        p.fail(why);
     }
 }
 
@@ -98,10 +80,10 @@ fn current(inner: &Inner, found: &Found) -> bool {
         .is_some_and(|s| s.peer.id == found.id && s.initiator)
 }
 
-async fn exchange(inner: &Arc<Inner>, found: &Found) -> Result<(), Err2> {
+async fn exchange(inner: &Arc<Inner>, found: &Found) -> Result<(), Failure> {
     let c = client().ok_or(Failure::Unreachable)?;
     let (Some(own_ca), Some(port)) = (inner.remote.authority(), inner.port()) else {
-        return Err(Failure::Unreachable.into());
+        return Err(Failure::Unreachable);
     };
     let own_name = inner.name();
     let eph = Ephemeral::new();
@@ -124,7 +106,7 @@ async fn exchange(inner: &Arc<Inner>, found: &Found) -> Result<(), Err2> {
         .await
         .map_err(|_| Failure::Unreachable)?;
     if !r.status().is_success() {
-        return Err(Failure::Refused.into());
+        return Err(Failure::Refused);
     }
     let cert = r
         .extensions()
@@ -136,10 +118,11 @@ async fn exchange(inner: &Arc<Inner>, found: &Found) -> Result<(), Err2> {
     let their_key = hex::decode(&back.key).map_err(|_| Failure::Refused)?;
     let their_ca = b64().decode(&back.ca).map_err(|_| Failure::Refused)?;
     if id_of(&back.id).as_deref() != Some(found.id.as_str()) {
-        return Err(Failure::Refused.into());
+        return Err(Failure::Refused);
     }
+    // Values that don't hold together: refused (no code was shown, so not a counted try).
     if !protocol::ca_ok(&their_ca) || mdm_remote::devices::clean_name(&back.name) != back.name {
-        return Err(Err2::Broken);
+        return Err(Failure::Refused);
     }
     // 2. This side's values revealed.
     let r = c
@@ -152,9 +135,9 @@ async fn exchange(inner: &Arc<Inner>, found: &Found) -> Result<(), Err2> {
         .await
         .map_err(|_| Failure::Unreachable)?;
     if !r.status().is_success() {
-        return Err(Failure::Refused.into());
+        return Err(Failure::Refused);
     }
-    let shared = eph.agree(&their_key).ok_or(Err2::Broken)?;
+    let shared = eph.agree(&their_key).ok_or(Failure::Refused)?;
     let agreed = protocol::agree(
         &shared,
         &Transcript {
@@ -206,7 +189,7 @@ async fn exchange(inner: &Arc<Inner>, found: &Found) -> Result<(), Err2> {
             .await
             .map_err(|_| Failure::Unreachable)?;
         if !r.status().is_success() {
-            return Err(Failure::Refused.into());
+            return Err(Failure::Refused);
         }
         let back: ConfirmBack = r.json().await.map_err(|_| Failure::Refused)?;
         match back.state.as_str() {
@@ -215,7 +198,7 @@ async fn exchange(inner: &Arc<Inner>, found: &Found) -> Result<(), Err2> {
                 let theirs = hex::decode(&back.mac).unwrap_or_default();
                 let want = protocol::confirmation(&agreed.key, "responder");
                 if !crate::keys::same(&theirs, &want) {
-                    return Err(Failure::Refused.into());
+                    return Err(Failure::Refused);
                 }
                 let peer = {
                     let mut p = inner.pairing.lock().unwrap();
@@ -229,7 +212,7 @@ async fn exchange(inner: &Arc<Inner>, found: &Found) -> Result<(), Err2> {
                 }
                 return Ok(());
             }
-            _ => return Err(Failure::Refused.into()),
+            _ => return Err(Failure::Refused),
         }
     }
 }

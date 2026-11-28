@@ -85,7 +85,7 @@ impl Here {
         while self.own.len() > OWN_KEPT {
             self.own.pop_front();
         }
-        let bytes = packet::hello(false, port, packet::minute_now(), nonce, &keys);
+        let bytes = packet::hello(false, port, inner.minute_now(), nonce, &keys);
         for to in self.targets.addresses() {
             self.send(&bytes, to).await;
         }
@@ -117,15 +117,33 @@ impl Here {
                 nonce,
                 tags,
             }) => {
-                if self.own.contains(&nonce) || !self.seen.take(minute, nonce, packet::minute_now())
-                {
+                if self.own.contains(&nonce) {
                     return;
                 }
+                // The pairs whose key is at hand only (`Peers::list`).
                 let peers = inner.peers.lock().unwrap().list();
                 let keys: Vec<Vec<u8>> = peers.iter().map(|p| p.key()).collect();
-                let tagged = packet::tagged_for(&nonce, port, minute, &tags, &keys);
+                let now = inner.minute_now();
+                let tagged = match packet::judge(
+                    &mut self.seen,
+                    (&nonce, port, minute),
+                    &tags,
+                    &keys,
+                    now,
+                ) {
+                    packet::Verdict::Ignored => return,
+                    packet::Verdict::OffTime(tagged) => {
+                        // Its clock is off, or this was played back: that DDM is asked its time.
+                        for i in tagged {
+                            inner.off_time(&peers[i].id, SocketAddr::new(ip, port));
+                        }
+                        return;
+                    }
+                    packet::Verdict::Taken(tagged) => tagged,
+                };
                 // Believed once that DDM answered there (`Inner::announced`).
                 for &i in &tagged {
+                    inner.on_time(&peers[i].id);
                     inner.announced(&peers[i].id, SocketAddr::new(ip, port));
                 }
                 // Answered for those it is tagged for, them only.
@@ -136,7 +154,7 @@ impl Here {
                     let mine: Vec<Vec<u8>> = tagged.iter().map(|&i| keys[i].clone()).collect();
                     let n: [u8; 8] = crate::keys::random(8).try_into().unwrap_or([0; 8]);
                     self.own.push_back(n);
-                    let reply = packet::hello(true, own_port, packet::minute_now(), n, &mine);
+                    let reply = packet::hello(true, own_port, inner.minute_now(), n, &mine);
                     self.send(&reply, from).await;
                 }
             }

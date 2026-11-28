@@ -27,9 +27,14 @@ it on private networks.
 3. Both windows show a six-digit code. Check that it is the same on both, and click **Pair** on
    both. If they differ, click **Codes differ**: something on the network may be in between.
 
-After three tries that end without pairing (codes that differ, a code left without its clicks),
-pairing is locked for ten minutes, and the window says so. The two DDMs are paired for good;
-**Remove** in the Paired devices list unpairs one at once.
+After three tries that end without pairing once a code was shown (codes that differ, a code left
+without its clicks), pairing is locked for ten minutes, and the window says so. What another device
+sends before any code is shown never counts: it can't lock you out. The two DDMs are paired for
+good; **Remove** in the Paired devices list unpairs one at once.
+
+When a paired computer's clock is more than five minutes off this one's, its **Last seen** says
+**Clock off by 12 min** (for example): set the clock right on either computer. Until then, the two
+find each other more slowly.
 
 ## What happens then
 
@@ -67,7 +72,7 @@ sends wrong bytes is left out and its parts come again from the internet.
   the only one trusted for it, and carries a key only your two DDMs know; none is in an address
   or a log. The keys are kept in the system's keychain (Windows Credential Manager, the Secret
   Service on Linux, the macOS keychain), or in DDM's own data folder where there is none (a
-  portable copy).
+  portable copy). While the keychain is locked, a DDM whose key is there isn't used.
 - **Quiet.** Nothing is sent before you turn LAN Boost on. Then DDM says "is anyone of mine
   there?" on the local network now and then, in a form only your paired DDMs can read; and while a
   **Pair with DDM** window is open, it says its computer's name.

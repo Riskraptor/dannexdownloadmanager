@@ -237,12 +237,19 @@ impl OptionsDialog {
             .iter()
             .map(|d| vec![d.name.clone(), when(d.added), when(d.seen)])
             .collect();
-        // A paired DDM by its computer's name (its Last seen says Online while it is).
+        // A paired DDM by its computer's name (its Last seen says Online while it is, or that its
+        // clock is too far off for it to be found).
         rows.extend(peers.iter().map(|d| {
             vec![
                 crate::i18n::isolate(&d.name),
                 when(d.added),
-                if d.online {
+                if let Some(n) = d.clock_off {
+                    crate::i18n::fmt(
+                        // i18n: Options → Remote → Paired devices, Last seen column: a paired DDM's computer clock is {n} minutes off this one's, too far for it to be found on the network (short)
+                        crate::i18n::t("Clock off by {n} min"),
+                        &[("n", &n.to_string())],
+                    )
+                } else if d.online {
                     // i18n: Options → Remote → Paired devices, Last seen column: a paired DDM is on the network now
                     crate::i18n::t("Online").to_owned()
                 } else {

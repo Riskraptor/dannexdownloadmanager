@@ -4,11 +4,11 @@
 //! the code), `confirm` (the initiator's person approved; answered "waiting" until this side's
 //! has too, then "paired"), `cancel` (from the same address, with the pair's key once there is
 //! one). Only while this DDM's Pair window is open and not locked, one pairing at a time, never
-//! while this side is the initiator of its own, a hello per address every `HELLO_EVERY`.
+//! while this side is the initiator of its own, as often as `limit` lets each network.
 
 use std::net::IpAddr;
 use std::sync::Arc;
-use std::time::{Duration, Instant};
+use std::time::Instant;
 
 use axum::Json;
 use axum::extract::{ConnectInfo, State};
@@ -18,13 +18,10 @@ use base64::Engine as _;
 use serde::Deserialize;
 
 use super::protocol::{self, Ephemeral, Side, Transcript};
-use super::{Found, Session, id_of};
+use super::{Failure, Found, Session, id_of};
 use crate::Inner;
 
 type S = State<Arc<Inner>>;
-
-/// One hello per address this often (a device that keeps trying is held back).
-pub const HELLO_EVERY: Duration = Duration::from_secs(2);
 
 fn refuse(status: StatusCode, code: &str) -> Response {
     (status, Json(serde_json::json!({ "error": code }))).into_response()
@@ -64,7 +61,7 @@ pub(crate) async fn hello(
     if !s.pairing.lock().unwrap().is_open() {
         return refuse(StatusCode::FORBIDDEN, "not-pairing");
     }
-    if !s.hello_allowed(ip) {
+    if !s.hellos.lock().unwrap().hello(ip, Instant::now()) {
         return refuse(StatusCode::TOO_MANY_REQUESTS, "too-soon");
     }
     let Some(own_ca) = s.remote.authority() else {
@@ -164,7 +161,11 @@ pub(crate) async fn reveal(
         .flatten()
         .and_then(|e| e.agree(&key).map(|shared| (e, shared)));
     let Some((eph, shared)) = agreed else {
-        p.fail_counted();
+        // No code was shown: not the Pair window's try (anyone could send this), but its
+        // network waits longer before its next hello.
+        p.fail(Failure::Refused);
+        drop(p);
+        s.hellos.lock().unwrap().bad(from.0.ip(), Instant::now());
         return refuse(StatusCode::FORBIDDEN, "commitment");
     };
     let Some(x) = p.session.as_mut() else {
@@ -264,6 +265,6 @@ pub(crate) async fn cancel(
     if !allowed {
         return refuse(StatusCode::FORBIDDEN, "not-yours");
     }
-    p.fail(super::Failure::Refused);
+    p.fail(Failure::Refused);
     StatusCode::NO_CONTENT.into_response()
 }

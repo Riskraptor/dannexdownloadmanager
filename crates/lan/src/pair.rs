@@ -3,11 +3,14 @@
 //! both show the same six-digit code, and Pair is clicked on both. One side starts it
 //! (`start`, the initiator), the other answers (`answer`, the responder, on its listener).
 //!
-//! A try that failed once a code was shown (Codes differ, cancelled, run out, or an exchange that
-//! didn't hold together) counts; after `TRIES` of them within `TRIES_WITHIN` the Pair window
-//! locks for `LOCKED_FOR`, and says so.
+//! A try that failed once a code was shown on this screen (Codes differ, cancelled, run out)
+//! counts; after `TRIES` of them within `TRIES_WITHIN` the Pair window locks for `LOCKED_FOR`, and
+//! says so. What another device sends before any code was shown never counts (anyone on the
+//! network could, to lock the person out): a reveal that doesn't hold together holds back that
+//! device's network only (`limit`), and leaves nothing on the screen.
 
 pub(crate) mod answer;
+pub mod limit;
 pub mod protocol;
 pub(crate) mod start;
 
@@ -172,11 +175,15 @@ impl State {
     }
 
     /// Picked `id` at `addr` to pair with: the session starts (None: it isn't listed, one is
-    /// under way, or pairing is locked).
+    /// under way, or pairing is locked). The person's own pick goes before a session another
+    /// device started that has shown no code yet (anyone on the network can start one).
     pub(crate) fn begin(&mut self, id: &str, addr: Option<SocketAddr>) -> Option<Found> {
         if !self.open
             || self.locked().is_some()
-            || self.session.as_ref().is_some_and(|s| !s.stale())
+            || self
+                .session
+                .as_ref()
+                .is_some_and(|s| !s.stale() && (s.initiator || s.agreed.is_some()))
         {
             return None;
         }
@@ -237,23 +244,18 @@ impl State {
         Some(peer)
     }
 
-    /// The session ends without pairing; once its code was shown (or the other side's values
-    /// didn't hold together), the try counts.
+    /// The session ends without pairing; once its code was shown, the try counts. One another
+    /// device started that never got as far as a code leaves nothing on the screen.
     pub(crate) fn fail(&mut self, why: Failure) {
-        let shown = self.session.as_ref().is_some_and(|s| s.agreed.is_some());
-        self.session = None;
+        let s = self.session.take();
+        let shown = s.as_ref().is_some_and(|s| s.agreed.is_some());
+        if s.is_some_and(|s| !s.initiator) && !shown {
+            return;
+        }
         self.ended = Some(View::Failed(why));
         if shown || why == Failure::Mismatch {
             self.count_failure();
         }
-    }
-
-    /// An exchange that didn't hold together (a commitment that doesn't open, an authority that
-    /// isn't one): it fails and counts.
-    pub(crate) fn fail_counted(&mut self) {
-        self.session = None;
-        self.ended = Some(View::Failed(Failure::Refused));
-        self.count_failure();
     }
 
     fn count_failure(&mut self) {
@@ -319,6 +321,22 @@ mod tests {
             id: id.to_string().repeat(32),
             name: format!("PC-{id}"),
             addr: "192.168.1.9:8463".parse().unwrap(),
+        }
+    }
+
+    /// A session another device started (this side answering), no code yet.
+    fn answering(id: char) -> Session {
+        Session {
+            peer: found(id),
+            eph: None,
+            commit: vec![0; 32],
+            own_name: String::new(),
+            initiator: false,
+            agreed: None,
+            peer_ca: Vec::new(),
+            here: false,
+            there: false,
+            since: Instant::now(),
         }
     }
 
@@ -421,13 +439,45 @@ mod tests {
         s.close();
         s.open();
         assert!(matches!(s.view(), View::Locked(_)));
-        // A broken exchange counts too.
+    }
+
+    /// A session another device started, ended before any code was shown (its reveal didn't
+    /// hold together, it cancelled, it ran out): never counted, nothing on the screen, as often
+    /// as it happens.
+    #[test]
+    fn what_another_device_breaks_before_a_code_never_locks() {
+        let mut s = State::default();
+        s.open();
+        for why in [
+            Failure::Refused,
+            Failure::Refused,
+            Failure::TimedOut,
+            Failure::Refused,
+        ] {
+            s.session = Some(answering('c'));
+            s.fail(why);
+            assert!(matches!(s.view(), View::Looking(_)), "{:?}", s.view());
+        }
+        s.heard(found('a'));
+        assert!(s.begin(&"a".repeat(32), None).is_some(), "not locked");
+    }
+
+    /// Finding: a hello alone (no code ever shown) held the person's own pick back. Their pick goes
+    /// first; a session whose code is shown doesn't give way.
+    #[test]
+    fn the_persons_own_pick_goes_before_a_hello_without_a_code() {
+        let mut s = State::default();
+        s.open();
+        s.heard(found('a'));
+        s.session = Some(answering('c'));
+        assert_eq!(s.begin(&"a".repeat(32), None), Some(found('a')));
+        assert!(s.session.as_ref().is_some_and(|x| x.initiator));
         let mut t = State::default();
         t.open();
-        for _ in 0..TRIES {
-            t.fail_counted();
-        }
-        assert!(matches!(t.view(), View::Locked(_)));
+        t.heard(found('a'));
+        t.session = Some(answering('c'));
+        agreed(&mut t);
+        assert_eq!(t.begin(&"a".repeat(32), None), None, "a code is shown");
     }
 
     /// A flood of announcements can't push the list past its size; one that claims another's id

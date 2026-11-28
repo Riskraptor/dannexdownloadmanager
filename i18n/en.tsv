@@ -1170,6 +1170,10 @@
 #. column title: the peer's torrent program
 	Client	Client
 #. text in the Options window
+#. Options → Remote → Paired devices, Last seen column: a paired DDM's computer clock is {n} minutes off this one's, too far for it to be found on the network (short)
+#. {n} = a number (keep the braces as they are)
+	Clock off by {n} min	Clock off by {n} min
+#. text in the Options window
 	Clock:	Clock:
 #. text in the Checksum window; text in the main window (menus, toolbar, Categories pane); button in crashui.rs; button in a dialog box; button in extension.rs; button in helpers.rs; button in the download list; button in network.rs; button in the Options window; button in rssdlg.rs; button in the Site grabber window (Tasks → Run site grabber); button in the Statistics window (Downloads → Statistics); button in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player); button in the Subscriptions window (Tasks → Subscriptions...); text in the theme picker (View → Theme → Choose a theme...); button in torrentfiles.rs; text in standard windows; button in the Help menu's windows (About, updates, shortcuts, Tell a friend); text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. both verbs: Verify = check the file now; Close = close the window

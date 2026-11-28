@@ -297,7 +297,8 @@ fn a_ca(name: &str) -> Vec<u8> {
 
 /// Finding: SAS grinding. A device in the middle that has seen the responder's key and authority
 /// can't swap in another authority (to try codes until they match): the commitment it had to
-/// send first covers its authority, and the responder refuses the reveal (and counts the try).
+/// send first covers its authority, and the responder refuses the reveal (and holds its address
+/// back).
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn an_authority_changed_after_the_commitment_is_refused() {
     use base64::Engine as _;
@@ -346,14 +347,84 @@ async fn an_authority_changed_after_the_commitment_is_refused() {
         403,
         "another authority than the one committed to"
     );
-    assert!(matches!(a.lan.pairing(), mdm_lan::PairView::Failed(_)));
+    assert!(matches!(a.lan.pairing(), mdm_lan::PairView::Looking(_)));
     // The same exchange revealing what it committed to goes through (once its address may say
     // hello again).
-    tokio::time::sleep(mdm_lan::HELLO_EVERY).await;
+    tokio::time::sleep(mdm_lan::AFTER_BAD).await;
     a.lan.open_pairing();
     assert_eq!(hello(commit).await.unwrap().status(), 200);
     assert_eq!(reveal(&ca_committed).await.unwrap().status(), 204);
     assert!(matches!(a.lan.pairing(), mdm_lan::PairView::Code { .. }));
+}
+
+/// Finding: anyone on the network could lock the person out of pairing, a hello and a reveal
+/// that doesn't hold together three times over. Such a reveal never counts (no code was shown)
+/// and leaves the Pair window as it was; its address waits longer for its next hello instead.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn junk_reveals_never_lock_pairing() {
+    let a = Machine::new("LIVING-ROOM-PC", free_udp(), Vec::new());
+    a.lan.open_pairing();
+    let base = base_of(&a);
+    let c = any_cert();
+    let id = "ab".repeat(16);
+    let mut held = 0;
+    for _ in 0..mdm_lan::pair::TRIES {
+        let r = c
+            .post(format!("{base}/lan/pair/hello"))
+            .json(&serde_json::json!({
+                "id": id, "name": "X", "commit": "11".repeat(32), "port": 9,
+            }))
+            .send()
+            .await
+            .unwrap();
+        if r.status() == 429 {
+            held += 1;
+        } else {
+            assert_eq!(r.status(), 200);
+            let r = c
+                .post(format!("{base}/lan/pair/reveal"))
+                .json(&serde_json::json!({
+                    "id": id, "key": "22".repeat(32), "nonce": "33".repeat(16), "ca": "AAAA",
+                }))
+                .send()
+                .await
+                .unwrap();
+            assert_eq!(r.status(), 403);
+        }
+        assert!(
+            matches!(a.lan.pairing(), mdm_lan::PairView::Looking(_)),
+            "{:?}",
+            a.lan.pairing()
+        );
+        tokio::time::sleep(mdm_lan::HELLO_EVERY + Duration::from_millis(100)).await;
+    }
+    assert!(held > 0, "its address is held back after a bad reveal");
+}
+
+/// Finding: a computer whose clock is far off stopped being found, silently. Its announcements
+/// still aren't taken (too far from this clock), but it is asked its time, found where it is,
+/// and Options says its clock is off, until it is set right.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_clock_far_off_is_said_and_the_computer_still_found() {
+    let (a, b) = paired("LIVING-ROOM-PC", "WORK-PC").await;
+    let clock_off = |a: &Machine| a.lan.peers()[0].clock_off;
+    assert_eq!(clock_off(&a), None);
+    b.lan.shift_clock(30 * 60);
+    b.lan.announce();
+    let until = std::time::Instant::now() + Duration::from_secs(10);
+    while clock_off(&a) != Some(30) {
+        assert!(std::time::Instant::now() < until, "{:?}", a.lan.peers());
+        tokio::time::sleep(Duration::from_millis(50)).await;
+    }
+    assert!(a.lan.peers()[0].online);
+    // Set right: its next announcement is taken, and the hint goes.
+    b.lan.shift_clock(0);
+    b.lan.announce();
+    let until = std::time::Instant::now() + Duration::from_secs(10);
+    while clock_off(&a).is_some() {
+        assert!(std::time::Instant::now() < until, "{:?}", a.lan.peers());
+        tokio::time::sleep(Duration::from_millis(50)).await;
+    }
 }
 
 /// Finding: anyone could replace or cancel a pairing under way, flood it, or send it large

@@ -5,9 +5,11 @@
 //!   one pair's key of the nonce, the port and the minute: only that pair's other DDM can tell it,
 //!   and to anyone else the packet is random bytes, a port and the time (a new nonce each time,
 //!   the tags padded with random ones to a multiple of `PAD`, so neither the computer nor how many
-//!   DDMs it is paired with can be told). A hello is taken within `FRESH` minutes of its own and
-//!   once (`Seen`); what it says of an address is believed only once that DDM answered there
-//!   (`Inner::announced`).
+//!   DDMs it is paired with can be told). A hello is judged (`judge`) by its tags first (one that
+//!   isn't from a pair leaves no trace), then taken within `FRESH` minutes of this clock and once
+//!   (`Seen`); what it says of an address is believed only once that DDM answered there
+//!   (`Inner::announced`), and one from a pair at a time too far off makes this DDM ask that
+//!   DDM its time (`Inner::off_time`).
 //! - `DDM-LAN/2 pair <port> <id> <name>`: a DDM whose Pair window is open, by its computer's name
 //!   (only then, as the person asked for).
 
@@ -72,11 +74,12 @@ pub fn tag(key: &[u8], nonce: &[u8; 8], port: u16, minute: u64) -> [u8; 8] {
     t
 }
 
-/// A hello (or reply) naming `port` at `minute`, with a tag for each of `keys`, padded with
-/// random ones to a multiple of `PAD`, in random order.
+/// A hello (or reply) naming `port` at `minute`, with a tag for each of `keys` (never an empty
+/// one), padded with random ones to a multiple of `PAD`, in random order.
 pub fn hello(reply: bool, port: u16, minute: u64, nonce: [u8; 8], keys: &[Vec<u8>]) -> Vec<u8> {
     let mut tags: Vec<[u8; 8]> = keys
         .iter()
+        .filter(|k| !k.is_empty())
         .take(MOST_TAGS)
         .map(|k| tag(k, &nonce, port, minute))
         .collect();
@@ -152,7 +155,8 @@ pub fn parse(bytes: &[u8]) -> Option<Packet> {
     }
 }
 
-/// Which of `keys` (each pair's) a hello is tagged for: their indexes.
+/// Which of `keys` (each pair's) a hello is tagged for: their indexes (an empty key never
+/// matches).
 pub fn tagged_for(
     nonce: &[u8; 8],
     port: u16,
@@ -162,12 +166,49 @@ pub fn tagged_for(
 ) -> Vec<usize> {
     keys.iter()
         .enumerate()
+        .filter(|(_, k)| !k.is_empty())
         .filter(|(_, k)| {
             let t = tag(k, nonce, port, minute);
             tags.iter().any(|x| crate::keys::same(x, &t))
         })
         .map(|(i, _)| i)
         .collect()
+}
+
+/// What a hello heard comes to.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Verdict {
+    /// Not from a pair (no tag of theirs), or played back within its time: nothing.
+    Ignored,
+    /// From these pairs (indexes into the keys), fresh and new: taken.
+    Taken(Vec<usize>),
+    /// From these pairs, but sent at a time more than `FRESH` minutes from this clock's (that
+    /// DDM's clock is off, or it was played back later).
+    OffTime(Vec<usize>),
+}
+
+/// A hello with `nonce`, `port`, `minute` and `tags`, judged against the pairs' `keys` at `now`
+/// (minutes): its tags first, so that one not from a pair (anyone's junk) never takes a place in
+/// `seen`; then its time; then whether it was taken before.
+pub fn judge(
+    seen: &mut Seen,
+    hello: (&[u8; 8], u16, u64),
+    tags: &[[u8; 8]],
+    keys: &[Vec<u8>],
+    now: u64,
+) -> Verdict {
+    let (nonce, port, minute) = hello;
+    let tagged = tagged_for(nonce, port, minute, tags, keys);
+    if tagged.is_empty() {
+        return Verdict::Ignored;
+    }
+    if minute.abs_diff(now) > FRESH {
+        return Verdict::OffTime(tagged);
+    }
+    if !seen.take(minute, *nonce, now) {
+        return Verdict::Ignored;
+    }
+    Verdict::Taken(tagged)
 }
 
 /// The hellos taken lately (their nonces): one played back again is not taken twice.
@@ -253,6 +294,39 @@ mod tests {
         assert!(!seen.take(now + FRESH + 1, [4; 8], now), "from the future");
         // Its nonce forgotten once it couldn't be fresh any more.
         assert!(seen.take(now + 20, [1; 8], now + 20));
+    }
+
+    /// Finding: junk hellos (no pair's tag) took places in the window of nonces, pushing a real
+    /// one out so it could be played back. Only a pair's hello takes a place; one from a pair at
+    /// a time too far off is told apart.
+    #[test]
+    fn only_a_pairs_hello_takes_a_place() {
+        let keys = vec![vec![1u8; 32]];
+        let now = 29_000_000;
+        let mut seen = Seen::default();
+        let real = [7u8; 8];
+        let tags = [tag(&keys[0], &real, 8463, now)];
+        let heard = |seen: &mut Seen, nonce: &[u8; 8], tags: &[[u8; 8]]| {
+            judge(seen, (nonce, 8463, now), tags, &keys, now)
+        };
+        assert_eq!(heard(&mut seen, &real, &tags), Verdict::Taken(vec![0]));
+        for k in 0..2 * Seen::MOST as u32 {
+            let mut junk = [0u8; 8];
+            junk[..4].copy_from_slice(&k.to_be_bytes());
+            assert_eq!(heard(&mut seen, &junk, &[[0xee; 8]]), Verdict::Ignored);
+        }
+        assert_eq!(
+            heard(&mut seen, &real, &tags),
+            Verdict::Ignored,
+            "played back"
+        );
+        // From the pair, 30 minutes old (or its clock is behind).
+        let old = [8u8; 8];
+        let t = [tag(&keys[0], &old, 8463, now - 30)];
+        assert_eq!(
+            judge(&mut seen, (&old, 8463, now - 30), &t, &keys, now),
+            Verdict::OffTime(vec![0])
+        );
     }
 
     #[test]

@@ -7478,3 +7478,8 @@ menu	Find subtitles...	البحث عن ترجمات...
 #. {time} = a time of day (keep the braces as they are)
 #, machine
 	Too many tries. Pairing is locked for {time}.	محاولات كثيرة جدا. الإقران مقفل لمدة {time}.
+#. text in the Options window
+#. Options → Remote → Paired devices, Last seen column: a paired DDM's computer clock is {n} minutes off this one's, too far for it to be found on the network (short)
+#. {n} = a number (keep the braces as they are)
+#, machine
+	Clock off by {n} min	فرق الساعة {n} دقيقة

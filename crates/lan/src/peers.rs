@@ -105,6 +105,11 @@ impl Peer {
         hex::decode(&self.key).unwrap_or_default()
     }
 
+    /// Its key is at hand (a pair's keys are 32 bytes).
+    pub fn keyed(&self) -> bool {
+        self.key().len() == 32
+    }
+
     pub fn ca(&self) -> Vec<u8> {
         base64::engine::general_purpose::STANDARD
             .decode(&self.ca)
@@ -169,12 +174,21 @@ impl Peers {
         }
     }
 
+    /// The paired DDMs whose key is at hand: everything keyed (tokens, announcements' tags) uses
+    /// these only. One whose key the keychain can't give now (locked) isn't among them: a tag
+    /// under an empty key would be anyone's to make, and would tell that the pair exists.
     pub fn list(&self) -> Vec<Peer> {
+        self.list.iter().filter(|p| p.keyed()).cloned().collect()
+    }
+
+    /// All the paired DDMs, as Options lists them (those without their key too).
+    pub fn all(&self) -> Vec<Peer> {
         self.list.clone()
     }
 
+    /// Paired DDM `id`, its key at hand.
     pub fn get(&self, id: &str) -> Option<&Peer> {
-        self.list.iter().find(|p| p.id == id)
+        self.list.iter().find(|p| p.id == id && p.keyed())
     }
 
     /// `peer` paired (again: the one with its id is replaced), its key into the key store.
@@ -298,5 +312,31 @@ mod tests {
         let mut moved = moved;
         moved.remove("ef");
         assert_eq!(store.get("ef"), None);
+    }
+
+    /// Finding: a keychain that can't give a key now (locked) left the DDM with an empty key, and
+    /// discovery tagged announcements under it (anyone could make those, and they told the pair
+    /// exists). Such a DDM is still listed in Options, and used for nothing keyed.
+    #[test]
+    fn a_key_the_keychain_cant_give_is_never_used() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("peers.json");
+        let store = std::sync::Arc::new(Memory::default());
+        let mut peers = Peers::load(Some(path.clone()), Some(store.clone()));
+        peers.add(Peer::new("cd", "PC", &[9; 32], b"ca"));
+        peers.add(Peer::new("ef", "PC2", &[8; 32], b"ca"));
+        // Locked: "cd"'s key isn't given at the next start.
+        store.delete("cd");
+        let back = Peers::load(Some(path), Some(store));
+        let ids = |l: Vec<Peer>| l.into_iter().map(|p| p.id).collect::<Vec<_>>();
+        assert_eq!(ids(back.all()), vec!["cd", "ef"]);
+        assert_eq!(ids(back.list()), vec!["ef"]);
+        assert!(back.get("cd").is_none());
+        // And a tag is never made or matched under an empty key.
+        let keys = vec![Vec::new(), vec![8; 32]];
+        let nonce = [1; 8];
+        let empty = crate::discovery::packet::tag(&[], &nonce, 8463, 7);
+        let found = crate::discovery::packet::tagged_for(&nonce, 8463, 7, &[empty], &keys);
+        assert!(found.is_empty(), "{found:?}");
     }
 }

@@ -58,9 +58,16 @@ async fn local_only(req: axum::extract::Request, next: axum::middleware::Next) -
     next.run(req).await
 }
 
-/// A paired DDM checks this one is here (an announcement said so: `Inner::announced`).
-async fn ping(_: Paired) -> Response {
-    StatusCode::NO_CONTENT.into_response()
+/// The answer to a ping: this computer's time (seconds since 1970).
+#[derive(Serialize, serde::Deserialize)]
+pub(crate) struct Pong {
+    pub(crate) time: i64,
+}
+
+/// A paired DDM checks this one is here (an announcement said so: `Inner::check`), and what its
+/// clock says.
+async fn ping(s: S, _: Paired) -> Response {
+    Json(Pong { time: s.now_secs() }).into_response()
 }
 
 fn refuse(status: StatusCode, code: &str) -> Response {
