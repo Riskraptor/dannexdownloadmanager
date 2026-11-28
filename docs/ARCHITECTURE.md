@@ -123,8 +123,10 @@ text's note says where it shows wherever its code sits.
 | `crates/app/src/win32.rs` (Windows' calls) | `own_windows`, `frame`, `caption`, `tray`, `icons`, `popup`, `drag_out`, `system`, `taskbar`, `registry`, `shell`, `startup`, `process`, `keychain`, `power`, `text`, `ole` |
 | `crates/engine/src/download.rs` (one download) | the API: `options`, `error`, `events`, `handle`, `probing`; how it runs: `clients`, `connections`, `first` (the first request), `plan` (a fresh download to the planner), `mirrors`, `resume`, `repair` (verification and repair), `transfer` (one connection's work), `pages`; `tests` |
 | `crates/tools/src/video.rs` (yt-dlp) | `subtitles`, `lookup`, `files`, `supervise`, `meter`, `by_engine`, `tests` |
+| `crates/app/src/videodlg.rs` (Download video) | `state` (opening it, the video and its choices, what it adds), `body` (the page's form), `single` (the browser's one choice, subtitles), `lookup` (yt-dlp's look-up, keeping yt-dlp current), `words` (failures in plain words, labels), `tests` |
 | `crates/nmhost/src/main.rs` (the native host) | `wire` (the messages), `caller`, `answer`, `menu` (the video button's menu), `deliver` (to the app), `register`, `tests` |
 | `extension/background.js` (the extension's background) | plain scripts in `extension/background/`, run in order in one scope: `core`, `native`, `remote`, `status`, `copies`, `rules`, `requests`, `tab-media`, `cookies`, `proxy`, `capture`, `opened`, `firefox-answers`, `menus`, `start`, `messages`, `lookup`, `played`, `panel`, `main`. Chromium's service worker (`background.js`) imports them; Firefox's and Safari's manifests list them; `tools/extension/test.mjs` and `check-pack.mjs` keep the three lists the same |
+| `extension/video.js` (the button over videos) | its parts in `extension/video/`, which the three manifests load before it, in order: `address`, `qualities`, `look` (plain code and data), then `dock`, `place`, `ahead`, `picks`, each made once by video.js with its context (`ctx`: its state through accessors). Each part is a closure of its own, so a copy injected again into an open page declares nothing twice |
 
 ### Themes
 

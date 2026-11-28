@@ -423,6 +423,12 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Afghanistan	Afghanistan
+#. text in the Download video window
+#. the Download video window and the browser's quality menu: the video is age-restricted and the browser's sign-in that went with the look-up wasn't enough
+	Age-restricted video, and your sign-in wasn't enough. Sign in with an age-verified account.	Age-restricted video, and your sign-in wasn't enough. Sign in with an age-verified account.
+#. text in the Download video window
+#. the Download video window and the browser's quality menu: the video is age-restricted; the button over the video passes the browser's sign-in on
+	Age-restricted video. Sign in to the site in your browser and use the Download video button over it.	Age-restricted video. Sign in to the site in your browser and use the Download video button over it.
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Aland Islands	Aland Islands
@@ -2501,6 +2507,9 @@
 #. text in whereis.rs
 #. how far a download's server is, by its round trip (60 to 150 ms)
 	medium	medium
+#. text in the Download video window
+#. the Download video window and the browser's quality menu: the video is for the channel's paying members only
+	Members-only video. Sign in with a member's account in your browser and use the Download video button over it.	Members-only video. Sign in with a member's account in your browser and use the Download video button over it.
 #. message or event log entry in the main window; text in the Add Metalink window (a Metalink's files to download)
 #. title of the message when a Metalink file can't be used
 #. noun: label before the Metalink's address or file (a list of files and their download addresses)
@@ -2831,6 +2840,9 @@
 #. text in the Add torrent window
 #. Add trackers: a line that isn't a tracker's address (http, https or udp)
 	Not a tracker address: {line}	Not a tracker address: {line}
+#. text in the Download video window
+#. the Download video window and the browser's quality menu: the site blocks the video in the user's country
+	Not available in your country.	Not available in your country.
 #. text in errors.rs
 	not enough disk space: {needed} needed, {free} free	not enough disk space: {needed} needed, {free} free
 #. text in rssdlg.rs
@@ -4269,6 +4281,9 @@
 #. Options → Add an account: under "Sign in in the browser", before it is pressed: what happens then
 	The service's page opens in your browser, and a code shows here: type it there and allow DDM.	The service's page opens in your browser, and a code shows here: type it there and allow DDM.
 #. text in the Download video window
+#. the Download video window and the browser's quality menu: the site changed and DDM's video tools (yt-dlp) can't read the video yet, even after updating themselves
+	The site changed and DDM can't read this video yet. Try again later.	The site changed and DDM can't read this video yet. Try again later.
+#. text in the Download video window
 #. the Download video window: the site asked for a sign-in although the browser's extension passed the page's cookies
 	The site wants you signed in, even with your browser's cookies for this page. Sign in to it in your browser, then try again.	The site wants you signed in, even with your browser's cookies for this page. Sign in to it in your browser, then try again.
 #. text in the Download video window
@@ -4447,14 +4462,29 @@
 	This torrent is already in the download list	This torrent is already in the download list
 #. text in errors.rs
 	this torrent is not in the list	this torrent is not in the list
+#. text in the Download video window
+#. the Download video window and the browser's quality menu: a premiere or a live stream that hasn't started yet
+	This video hasn't started yet. Try again once it plays.	This video hasn't started yet. Try again once it plays.
 #. text in a download's progress window
 	This video is copy-protected and can't be saved	This video is copy-protected and can't be saved
+#. text in the Download video window
+#. the Download video window and the browser's quality menu: the video is private (only people its owner chose may watch it)
+	This video is private. If you have access, sign in in your browser and use the Download video button over it.	This video is private. If you have access, sign in in your browser and use the Download video button over it.
 #. text in the Download video window
 #. the Download video window: the page's video is copy-protected
 	This video is protected (DRM): no tool can save it.	This video is protected (DRM): no tool can save it.
 #. text in the Download video window
+#. the Download video window and the browser's quality menu: the site says only that the video isn't available
+	This video isn't available (removed, private or blocked where you are).	This video isn't available (removed, private or blocked where you are).
+#. text in the Download video window
 #. the Download video window: the video needs the user to be signed in
 	This video needs you to be signed in. Use the Download video button over it in your browser, which passes your sign-in on, or choose your browser in Options → Sites Logins → Cookies for video sites.	This video needs you to be signed in. Use the Download video button over it in your browser, which passes your sign-in on, or choose your browser in Options → Sites Logins → Cookies for video sites.
+#. text in the Download video window
+#. the Download video window and the browser's quality menu: the site says the video was removed (by its owner, or the account closed)
+	This video was removed.	This video was removed.
+#. text in the Download video window
+#. the Download video window and the browser's quality menu: the site took the video down for copyright
+	This video was taken down for copyright.	This video was taken down for copyright.
 #. text in the Statistics window (Downloads → Statistics)
 #. Statistics, column title: what came this week (from the week's first day, as Options → Regional sets it)
 	This week	This week
@@ -5432,14 +5462,14 @@ extension	Dannex Download Manager isn't installed	Dannex Download Manager isn't 
 #. shown briefly on the download button when the app could not be reached; keep the name Dannex Download Manager as it is
 extension	Dannex Download Manager isn't installed or didn't start	Dannex Download Manager isn't installed or didn't start
 #. text in the browser extension
-#. in the menu of the download button over a video: the app has no yt-dlp (the program that finds videos), which its Download video window offers to install; keep yt-dlp as it is, and Open in DDM… as the menu's own item says it
-extension	Dannex Download Manager needs yt-dlp for this video. Open in DDM… to install it.	Dannex Download Manager needs yt-dlp for this video. Open in DDM… to install it.
-#. text in the browser extension
 #. choice on the extension's options page, under Send downloads to: a Dannex Download Manager on another computer (a home server); keep the name Dannex Download Manager as it is
 extension	Dannex Download Manager on another computer	Dannex Download Manager on another computer
 #. text in the browser extension
 #. a step on the status page (an extension page that says whether the browser reaches Dannex Download Manager and how to fix it) on a system the app doesn't run on; keep the name Dannex Download Manager as it is
 extension	Dannex Download Manager runs on Windows, Mac and Linux computers. Install it on one, and add this extension to a browser there.	Dannex Download Manager runs on Windows, Mac and Linux computers. Install it on one, and add this extension to a browser there.
+#. text in the browser extension
+#. in the menu of the download button over a video: the app is still getting the tools it reads videos with (it gets them by itself); short, no tool names
+extension	DDM is getting ready for videos. Try again in a moment.	DDM is getting ready for videos. Try again in a moment.
 #. text in the browser extension
 #. item in the right-click menu of the extension's toolbar button: leave this site's downloads to the browser from now on
 extension	Don't take downloads from this site	Don't take downloads from this site
@@ -5764,6 +5794,9 @@ extension	Wait a moment, then try again.	Wait a moment, then try again.
 #. text in the browser extension
 #. note under the on/off switch on the extension's options page: a click on the extension's toolbar button turns it off and on too
 extension	When it's off, downloads stay in the browser. The extension's button has the same switch.	When it's off, downloads stay in the browser. The extension's button has the same switch.
+#. text in the browser extension
+#. a command of the menu of qualities under the download button over a YouTube video played from a playlist, above Open in DDM…: opens the app's Download video window for the whole playlist (its videos chosen there, saved into one folder); short
+extension	Whole playlist…	Whole playlist…
 #. text in the browser extension
 #. pairing failed: the code was wrong
 extension	Wrong code.	Wrong code.

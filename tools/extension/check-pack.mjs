@@ -66,6 +66,11 @@ for (const kind of ["chromium", "chrome-store", "firefox", "safari"]) {
     assert.ok(!existsSync(new URL("background.js", dir)), `${kind}: no Chromium loader`);
   }
   for (const f of backgroundParts) assert.ok(existsSync(new URL(f, dir)), `${kind}: ${f} is there`);
+  // Every content script the manifest loads is in the package: the video button's parts
+  // (video/) before video.js, in one list.
+  for (const entry of m.content_scripts) for (const f of entry.js) assert.ok(existsSync(new URL(f, dir)), `${kind}: ${f} is there`);
+  const button = m.content_scripts.find((c) => c.js.includes("video.js"));
+  assert.ok(button && button.js.at(-1) === "video.js" && button.js.slice(0, -1).every((f) => f.startsWith("video/")), `${kind}: the video button's parts before video.js`);
   // The old Downloads and links window's stylesheet is gone: the panel uses the pages' own.
   assert.ok(!existsSync(new URL("popup.css", dir)), `${kind}: no popup.css`);
   // Nothing asks for a permission it no longer uses (the toolbar button counts no downloads).

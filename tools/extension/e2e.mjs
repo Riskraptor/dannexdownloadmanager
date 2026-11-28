@@ -271,6 +271,8 @@ const PICKS = (reveal = "") => `function () {
     // key: what the row is to video.js (file-N: a file the page played, which reads as any row).
     rows: [...m.querySelectorAll(".rows .pick")].map((b) => ({ name: b.querySelector(".name").textContent, size: (b.querySelector(".size") || {}).textContent || "", key: b.dataset.key || "", ...at(b) })),
     open: { text: open.textContent, ...at(open) },
+    // "Whole playlist…", when shown (a watch page played from a playlist).
+    list: (() => { const l = m.querySelector('[data-act="list"]'); return l && !l.hidden ? l.textContent : ""; })(),
   });
 }`;
 
@@ -358,6 +360,16 @@ async function chromium(bin, profile, dl, page, ready) {
     const { targetId } = await cdp.send("Target.createTarget", { url: "about:blank" });
     const { sessionId } = await cdp.send("Target.attachToTarget", { targetId, flatten: true });
     await cdp.send("Page.enable", {}, sessionId);
+    // E2E_PAGE_ERRORS=1: what the page's scripts throw, the content scripts' too (their own world).
+    if (process.env.E2E_PAGE_ERRORS) {
+      cdp.on((m) => {
+        if (m.sessionId === sessionId && m.method === "Runtime.exceptionThrown") {
+          const d = m.params.exceptionDetails;
+          console.error(`  page error: ${(d.exception && d.exception.description) || d.text} (${d.url || ""}:${d.lineNumber})`);
+        }
+      });
+      await cdp.send("Runtime.enable", {}, sessionId);
+    }
     // A real site asking "Leave site?" as the test goes on to the next (the sites case): left.
     cdp.on((m) => {
       if (m.sessionId === sessionId && m.method === "Page.javascriptDialogOpening" && m.params.type === "beforeunload") {
@@ -1333,8 +1345,11 @@ async function videoButton(session, never) {
   if (address !== `${LAB}/gen/1M/clip.mp4`) throw new Error(`the video window got ${address}`);
   // Drag it to the bottom left: it snaps to that corner. From where it is now: its word on the
   // click ("Sent to DDM") is narrower, and an answer DDM had ready (asked ahead) gets here while
-  // the word still shows.
-  b = await rect(session, "ddm-video-button");
+  // the word still shows. The click went through its menu and DDM's window, read and closed
+  // meanwhile, seconds with the pointer resting: the button faded as it does then (IDLE_MS), and
+  // the pointer moved over the video brings it back, as a person's does.
+  b = await hover(session, v);
+  if (!b) throw new Error("no button over the video after its click");
   const grab = await mainPart(session, b);
   await session.mouse(grab, (b.t + b.b) / 2, "down");
   await session.mouse(grab + 16, (b.t + b.b) / 2 + 20);
@@ -1630,7 +1645,20 @@ function silence(seconds) {
 // the Audio tab). The pages and what they hold change: a failure here is a finding, not a bug in
 // itself.
 const SITES = [
-  { name: "youtube-music", url: "https://music.youtube.com/watch?v=dQw4w9WgXcQ", audio: true },
+  // YouTube's page kinds, with Creative Commons and public domain videos (Blender's films, NASA's):
+  // a watch page, a Short, the mobile site, a watch page played from a playlist, a channel's page.
+  // (An embedded player's own page, opened by itself, plays nothing since 2025: YouTube wants the
+  // page around it; the lab's iframe pages stand for frames.) YouTube may ask a headless browser
+  // to "Sign in to confirm you're not a bot" instead of playing: the button shows over that too.
+  { name: "youtube-watch", url: "https://www.youtube.com/watch?v=aqz-KE-bpKQ" },
+  { name: "youtube-shorts", url: "https://www.youtube.com/@NASA/shorts", find: 'a[href*="/shorts/"]' },
+  { name: "youtube-mobile", url: "https://m.youtube.com/watch?v=YE7VzlLtp-4" },
+  { name: "youtube-playlist", url: "https://www.youtube.com/@BlenderOfficial/playlists", find: 'a[href*="/watch?v="][href*="list=PL"]' },
+  // In-page navigation: the next video of a Blender playlist clicked in its panel (no new
+  // document); DDM must be handed that one, never the one before.
+  { name: "youtube-next", url: "https://www.youtube.com/watch?v=WfXW6iY7_Gw&list=PLa1F2ddGya_-I9y1nXALrBqrZNdlUE012", next: 'ytd-playlist-panel-video-renderer a[href*="/watch?v="]' },
+  { name: "youtube-channel", url: "https://www.youtube.com/@NASA" },
+  { name: "youtube-music", url: "https://music.youtube.com/watch?v=aqz-KE-bpKQ", audio: true },
   { name: "soundcloud", url: "https://soundcloud.com/forss/flickermood", play: [".fullHero__playButton .sc-button-play", ".sound__header .sc-button-play", ".sc-button-play", '[class*="playButton"]', 'button[title="Play"]'], audio: true },
   { name: "boomplay", url: "https://www.boomplay.com/", find: 'a[href*="/songs/"]', play: [".playBtn", ".btn_play", 'button[class*="play" i]', '[class*="play" i][role="button"]'], audio: true },
   { name: "vimeo", url: "https://vimeo.com/76979871" },
@@ -1701,11 +1729,13 @@ const SITE_DECLINE = `(() => {
 const SITE_MEDIA = `(() => {
   const all = [...document.querySelectorAll("video, audio")]; const walk = (root, d) => { if (d > 4) return; for (const e of root.querySelectorAll("*")) if (e.shadowRoot) { all.push(...e.shadowRoot.querySelectorAll("video, audio")); walk(e.shadowRoot, d + 1); } };
   walk(document, 0);
+  // A video YouTube's player hasn't sized yet (nothing played): its player's box (video.js boxOf).
+  const box = (m) => { const r = m.getBoundingClientRect(); const p = r.width < 2 && m.closest && m.closest(".html5-video-player"); return p ? p.getBoundingClientRect() : r; };
   // The one playing first, else the largest; scrolled into view, as someone watching it has it.
-  const pick = all.filter((m) => !m.paused).concat(all).find((m) => { const r = m.getBoundingClientRect(); return r.width >= 200 && r.height >= 24; });
-  if (pick) pick.scrollIntoView({ block: "center", behavior: "instant" });
+  const pick = all.filter((m) => !m.paused).concat(all).find((m) => { const r = box(m); return r.width >= 200 && r.height >= 24; });
+  if (pick) ((pick.getBoundingClientRect().width < 2 && pick.closest(".html5-video-player")) || pick).scrollIntoView({ block: "center", behavior: "instant" });
   let best = null;
-  for (const m of pick ? [pick] : all) { const r = m.getBoundingClientRect(); if (r.width * r.height > (best ? best.w * best.h : 0) && r.bottom > 0 && r.top < innerHeight) best = { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height, paused: m.paused, src: String(m.currentSrc || "").slice(0, 80), drm: Boolean(m.mediaKeys) }; }
+  for (const m of pick ? [pick] : all) { const r = box(m); if (r.width * r.height > (best ? best.w * best.h : 0) && r.bottom > 0 && r.top < innerHeight) best = { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height, paused: m.paused, src: String(m.currentSrc || "").slice(0, 80), drm: Boolean(m.mediaKeys) }; }
   return { count: all.length, playing: all.filter((m) => !m.paused).length, best };
 })()`;
 
@@ -1744,6 +1774,19 @@ async function oneSite(s, site, r) {
   const shot = (what) => s.screenshot(path.join(work, "sites", `${site.name}-${what}.png`)).catch(() => {});
   fs.mkdirSync(path.join(work, "sites"), { recursive: true });
   await sleep(1500);
+  // `next`: the page moves in place to another video first (YouTube's next video, a link of its
+  // own clicked: no new document), the button then has to be about that one.
+  if (site.next) {
+    const before = await s.evaluate("location.href");
+    const link = await until(`a link ${site.next}`, 12000, () => s.evaluate(`(() => { const a = [...document.querySelectorAll(${JSON.stringify(site.next)})].find((a) => { const r = a.getBoundingClientRect(); return r.width > 20 && r.height > 20 && !a.href.includes(new URL(location.href).searchParams.get("v")); }); if (!a) return null; a.scrollIntoView({ block: "center", behavior: "instant" }); const r = a.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, href: a.href }; })()`)).catch(() => null);
+    if (!link) throw new Error(`no ${site.next} to go on to`);
+    await s.mouse(link.x, link.y, "click");
+    r.page = await until("the page moved in place", 15000, () => s.evaluate(`[location.href, window.__ddmClock ? 1 : 0]`).then(([at, same]) => same && at !== before && at)).catch(() => null);
+    if (!r.page) throw new Error("the page didn't move in place (a new document, or none)");
+    r.notes.push(`moved in place to ${r.page}`);
+    await s.evaluate("scrollTo(0, 0)");
+    await sleep(2500);
+  }
   await shot("played");
   // The button: by itself (a video or a sound playing in view), else over the largest video.
   let b = await until("the button", 12000, () => rect(s, "ddm-video-button")).catch(() => null);
@@ -1796,6 +1839,20 @@ async function oneSite(s, site, r) {
   });
   r.clickToRowsMs = first || null;
   if (m && !m.busy) r.clickToDdmMs = Date.now() - clicked;
+  if (m && m.list) r.notes.push(`menu offers "${m.list}"`);
+  if (site.next) {
+    // The address DDM is handed for the video (its Download video window, by "Open in…"): the
+    // one the page moved to, never the one before.
+    const open = await s.picks("open");
+    if (!open) throw new Error("the menu closed");
+    await s.mouse(open.open.x, open.open.y, "click");
+    const address = await until("the Download video window's address", 20000, () => appWindows(pid).includes(VIDEO_WINDOW) && videoAddress(pid)).catch(() => "");
+    appWindows(pid, VIDEO_WINDOW);
+    const id = (u) => (u ? new URL(u).searchParams.get("v") : null);
+    r.follows = address && id(address) === id(r.page) ? "ok" : `WRONG (${address || "no window"})`;
+    r.notes.push(`follows the move: ${r.follows}`);
+    return;
+  }
   if (!m || !m.rows.length) {
     if (m && m.note) r.notes.push(`menu: ${m.note}`);
     return;
@@ -3669,6 +3726,7 @@ async function run() {
           } catch (e) {
             const bug = KNOWN_BUGS[`${name}:${label}`] || KNOWN_BUGS[label];
             const status = e instanceof Skip ? "skipped" : bug ? "BUG" : "FAILED";
+            if (process.env.E2E_STACK && !(e instanceof Skip)) console.error(e.stack);
             results.push([name, label, status, bug ? `${bug} -- ${e.message}` : e.message, Date.now() - at]);
             // What the browser kept, so the next case starts clean.
             for (const f of fs.readdirSync(dl)) fs.rmSync(path.join(dl, f), { force: true, recursive: true });

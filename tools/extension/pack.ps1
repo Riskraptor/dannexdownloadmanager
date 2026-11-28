@@ -33,6 +33,8 @@ foreach ($kind in "chromium", "firefox", "safari") {
   foreach ($f in @("video.js", "page.js", "media.js") + $pages) {
     Copy-Item (Join-Path $src $f) $dir
   }
+  # The video button's parts, which the manifests load in order before video.js.
+  Copy-Item (Join-Path $src "video") (Join-Path $dir "video") -Recurse
   # The background's parts: Chromium's service worker is background.js, which imports them;
   # Firefox's and Safari's manifests list them themselves.
   Copy-Item (Join-Path $src "background") (Join-Path $dir "background") -Recurse
