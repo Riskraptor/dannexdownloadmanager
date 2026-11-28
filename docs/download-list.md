@@ -123,6 +123,22 @@ A finished download whose file was deleted or moved by another program says **Fi
 
 **Open with...** (here and in **Download complete**) shows the system's own choice of apps: Windows' **Open with** window, whose **Always** (or **Always use this app**) makes that app the one **Open** uses from then on; on Linux the desktop's **Open With** chooser; on macOS the list of applications. **Open folder** opens the file's folder with the file selected.
 
+## Find subtitles
+
+Right-click a video (a finished one, or a torrent with one, while it downloads too) and choose **Find subtitles...**, or press **D** while it plays in Dannex Player (it is in the player's right-click menu too). DDM asks the subtitle sites at once and takes the best one in your language: the interface's first, then the languages you picked before, then English.
+
+- **Synced to this file** comes first: OpenSubtitles knows the video by its fingerprint (its size and its first and last 64 KB, so a torrent has one as soon as those pieces are in). Then the right episode of the right series, and subtitles made for the same release (its group and its source: WEB-DL, BluRay...).
+- When one is clearly right, DDM just takes it: **Subtitles: English ✓**. Otherwise it lists a few, with their language, release, downloads and site: double-click one, or select it and click **Use**. **Language** looks again in another language, and DDM remembers it.
+- The subtitle is saved beside the video as `<video name>.<language>.srt` (`Movie.2010.1080p.en.srt`), where every player finds it, and Dannex Player shows it at once. A subtitle file of yours is never replaced: the new one takes the next name (`Movie.en.2.srt`).
+- What a site sends is unpacked from its zip, converted to UTF-8 (many subtitles are in an older Arabic, Chinese, Cyrillic or Western encoding) and kept only as SRT, ASS or VTT text.
+
+DDM asks two sites:
+
+- **Gestdown** (Addic7ed's and SuperSubtitles' series), with no account. It has TV series only.
+- **OpenSubtitles** (films and series, and the fingerprint match), with your own free API key: click **Add OpenSubtitles...** in the window, then **Get a key** (your account's **API consumers** page), and paste it. Your username and password are optional: OpenSubtitles allows a few downloads a day without them, and more with your free account. DDM keeps the key and password in the system's keychain (Credential Manager on Windows), as it keeps its other sign-ins.
+
+A search is kept for a few hours, so asking again costs the sites nothing. When the sites can't be reached, the window says **Offline**.
+
 ## Properties
 
 **File Properties** shows a download's type, status, size and folder, its address, your description, the web page it came from, the **Referer** it is sent with, where it comes from (**Server**: its server's [country and round trip](connections-and-speed.md#where-the-server-is) as its last run saw them, a video's site and yt-dlp, or a torrent's peers; no line before it has run) and a login for the site. For an unfinished download, **Last try** and **Result** tell you how its last attempt went.

@@ -610,109 +610,15 @@ impl App {
             6.0
         };
 
-        // Download list: each row's texts made only when it is drawn (LazyRows), unless a
-        // column filter had to look at them all.
-        let (ids, order) = self.list_order();
-        let queued = self.queued_ids();
-        self.selection.retain(&ids);
-        let (selected, focus) = self.selection.rows(&ids);
         let outer = egui::Rect::from_min_max(
             pos2(o.x + list_left, o.y + chrome::MENU_H + pane_top),
             pos2(o.x + w - 7.0, o.y + h - STRIP_H - 4.0),
         );
-        self.list.menu_open = self.popup.is_some() || self.open_menu.is_some();
-        // View → Font, as the settings have it.
-        self.list.font = self.settings.list_font;
-        self.list.bold_names = self.settings.list_bold_names;
-        self.list.density = self.settings.density;
-        // Another node shows from its top (its rows aren't the last one's).
-        if self.list_view != self.view {
-            self.list.scroll = 0.0;
-            self.list_view = self.view;
-        }
-        // MDM_BENCH_SCROLL (developers): the list scrolls by itself, timed (framestats.rs).
-        if let Some(step) = crate::framestats::bench_scroll(&ctx) {
-            self.list.bench_scroll(step, ids.len());
-        }
-        // The Status cell's tip, the download's recent events: made for the row under the
-        // pointer only (twelve dated lines for every row, every frame, before).
-        let items = &self.items;
-        let tip = |i: usize| {
-            ids.get(i)
-                .and_then(|id| items.iter().find(|it| it.id == *id))
-                .map_or(String::new(), |it| it.log_lines(12))
-        };
-        let lazy;
-        let source: &dyn list::Rows = match &order {
-            Ok(order) => {
-                lazy = LazyRows {
-                    items,
-                    order,
-                    queued: &queued,
-                    extracts: &self.extracts,
-                };
-                &lazy
-            }
-            Err(rows) => rows,
-        };
-        let r = list::show(
-            ui,
-            outer,
-            &mut self.list,
-            source,
-            &selected,
-            focus,
-            &mut self.icons,
-            &tip,
-        );
-        if self.list.has_keys() {
-            self.tree_keys = false;
-        }
-        if let Some(pick) = r.pick {
-            self.selection.apply(pick, &ids);
-        }
-        if let Some(i) = r.properties {
-            self.properties(ids[i]);
-        }
-        // A finished download: Open or Properties (IDM's default), as the context menu sets.
-        // Enter on the focused row does what a double-click does (as Explorer's Enter runs a
-        // row's default command); the item menu's "Enter" moves with it.
-        if let Some(i) = r.double_clicked.or(r.enter) {
-            let id = ids[i];
-            if self.enter_opens() {
-                self.open_item(id);
-            } else {
-                self.properties(id);
-            }
-        }
-        // Something droppable over the window: the list is where it goes.
-        let dragging = self.drops.over() || ctx.input(|i| !i.raw.hovered_files.is_empty());
-        if dragging {
-            ui.painter().rect_stroke(
-                winui::rect(outer),
-                0.0,
-                egui::Stroke::new(2.0, winui::accent()),
-                egui::StrokeKind::Inside,
-            );
-        }
-        if ids.is_empty()
-            && let Some(cmd) = self.empty_state(ui, r.body.unwrap_or(outer))
-        {
-            chosen = Some((cmd, None));
-        }
-        if self.status_strip(ui, o, w, h, ids.len()) {
-            chosen = Some((Cmd::ClearFilters, None));
-        }
-        if let Some((i, pos)) = r.context {
-            self.open_popup(Popup::Item(i.map(|i| ids[i])), pos);
-        }
-        let layout = self.list.layout();
-        if self.last_layout.as_ref() != Some(&layout) {
-            self.dirty |= self.last_layout.is_some();
-            self.last_layout = Some(layout);
-        }
-        if let Some(pos) = r.header_context {
-            self.open_popup(Popup::Columns(r.header_col), pos);
+        // The Library (crate::library) in the list's place, else the download list.
+        if self.view == View::Library {
+            self.library_paint(ui, outer, (o, w, h), &mut chosen);
+        } else {
+            self.paint_list(ui, outer, (o, w, h), &mut chosen);
         }
         if let Some((kind, pos, serial)) = self.popup {
             let (entries, target) = match kind {

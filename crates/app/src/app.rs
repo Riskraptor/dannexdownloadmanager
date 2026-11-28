@@ -51,9 +51,13 @@ mod removal;
 mod renames;
 mod speed;
 // Videos and galleries, torrents and their feeds.
+/// The Library's side of the main window (crate::library).
+mod library_cmds;
 /// The Dannex Player's side of the main window.
 mod player_cmds;
 mod rss_feeds;
+/// Find subtitles: the list's right-click, D in the player.
+mod subfind_cmds;
 mod subs;
 mod torrent_cmds;
 mod video_cmds;
@@ -118,4 +122,7 @@ pub(crate) enum View {
     /// A Site grabber project's downloads (its id, app/sitegrab.rs); never saved
     /// (`remember_layout`).
     Grabber(u64),
+    /// The Library (crate::library) in the list's place; never saved (`remember_layout`: a DDM
+    /// from before it couldn't read the settings).
+    Library,
 }

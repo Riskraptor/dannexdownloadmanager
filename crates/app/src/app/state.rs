@@ -294,6 +294,8 @@ pub struct App {
     pub(super) torrent_checks: Vec<std::sync::mpsc::Receiver<TorrentChecked>>,
     /// The Dannex Player's side here: torrents waiting to play, Watch now's endings (player).
     pub(super) players: super::player_cmds::player_side::Players,
+    /// The Library (crate::library, app/library_cmds.rs).
+    pub(super) library: crate::library::Library,
     /// A finished queue asked to turn the computer off: the countdown, cancellable.
     pub(super) turn_off: Option<dialogs::TurnOffCountdown>,
     /// A finished queue asked to exit.
@@ -808,6 +810,7 @@ impl App {
             sweep_at_start,
             torrent_checks: Vec::new(),
             players: Default::default(),
+            library: Default::default(),
             turn_off: None,
             exit_requested: false,
             global: std::sync::Arc::new(mdm_engine::limiter::Limiter::new(None)),

@@ -124,6 +124,9 @@ pub enum Event {
     },
     /// It couldn't play: why, in words.
     Failed { item: u64, why: String },
+    /// D in the player (or Find subtitles... for a download it plays): subtitles for the file it
+    /// plays (`crate::subfind`).
+    FindSubs { item: u64, from: From },
 }
 
 /// What a player is asked from DDM.
@@ -132,6 +135,19 @@ enum Order {
     Kept,
     /// DDM closes: the stream goes with it.
     Quit,
+    /// Find subtitles... for the file playing: it says which ([`Event::FindSubs`]).
+    FindSubs,
+    /// A subtitle file found for `from`: loaded and shown at once while that file plays, with
+    /// `said` on the picture.
+    AddSub {
+        from: From,
+        path: PathBuf,
+        lang: String,
+        title: String,
+        said: String,
+    },
+    /// Words on its picture for a moment.
+    Say(String),
 }
 
 /// A player running.
@@ -193,6 +209,37 @@ pub fn kept(item: u64) {
     }
 }
 
+/// Find subtitles... for download `item` while a player plays it: the player says which of its
+/// files plays ([`Event::FindSubs`]), as its D key does. False when none plays it.
+pub fn find_subs_in(item: u64) -> bool {
+    let mut asked = false;
+    for (_, r) in shared().running.iter().filter(|(_, r)| r.item == item) {
+        asked |= r.tx.send(Order::FindSubs).is_ok();
+    }
+    asked
+}
+
+/// A subtitle file found for download `item`'s file `from`: its players load and show it at once
+/// (those playing that file), saying `said` on the picture.
+pub fn add_subtitle(item: u64, from: &From, path: &Path, lang: &str, title: &str, said: &str) {
+    for (_, r) in shared().running.iter().filter(|(_, r)| r.item == item) {
+        let _ = r.tx.send(Order::AddSub {
+            from: from.clone(),
+            path: path.to_owned(),
+            lang: lang.to_owned(),
+            title: title.to_owned(),
+            said: said.to_owned(),
+        });
+    }
+}
+
+/// `text` on the picture of download `item`'s players for a moment.
+pub fn say(item: u64, text: &str) {
+    for (_, r) in shared().running.iter().filter(|(_, r)| r.item == item) {
+        let _ = r.tx.send(Order::Say(text.to_owned()));
+    }
+}
+
 /// DDM closes: every player streaming from it is asked to quit (on Windows its job ends it
 /// anyway, with DDM's process), and gets a moment to.
 pub fn shutdown() {
@@ -251,11 +298,12 @@ pub fn tick(rt: &tokio::runtime::Handle, ctx: &egui::Context) {
     }
 }
 
-/// The window that gets the player, when one is open (in the UI pass).
+/// The window that gets the player, when one is open, and Find subtitles' (in the UI pass).
 pub fn dialogs(ctx: &egui::Context, rt: &tokio::runtime::Handle) {
     if let Some((plan, found)) = install::show(ctx, rt) {
         start(rt, ctx, plan, found);
     }
+    crate::subfind::show(ctx, rt);
 }
 
 /// Where the player's window goes.

@@ -7253,6 +7253,153 @@ unit	{n} MB	{n} ميغابايت
 #. unit after a number in the download list (sizes, speeds, status)
 #. {n} = a number (keep the braces as they are)
 unit	{n} MB/sec	{n} ميغابايت/ثانية
+#. count in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
+#. Find subtitles window: how many subtitles were found
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	{n} found|{n} found	{n} نتيجة|{n} نتيجة|{n} نتيجتان|{n} نتائج|{n} نتيجة|{n} نتيجة
+#. text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
+#. Find subtitles window: link that adds the person's own OpenSubtitles API key (needed for films)
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Add OpenSubtitles...	إضافة OpenSubtitles...
+#. text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
+#. OpenSubtitles window: label of the box for the person's own OpenSubtitles API key
+#, machine
+	API key	مفتاح API
+#. text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
+#. Find subtitles: the subtitle file couldn't be written beside the video, with the reason
+#. {error} = an error message (keep the braces as they are)
+#, machine
+	Couldn't save it: {error}	تعذر الحفظ: {error}
+#. window title in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
+#. window title: subtitles looked for on subtitle sites for a video (the list's right-click, D in the Dannex Player)
+#, machine
+	Find subtitles	البحث عن ترجمات
+#. text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
+#. on the Dannex Player's picture while subtitles are looked for (D)
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Finding subtitles...	جار البحث عن الترجمات...
+#. link (opens a web page) in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
+#. OpenSubtitles window: link that opens OpenSubtitles' page where a free account creates its own API key
+#, machine
+	Get a key	الحصول على مفتاح
+#. text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
+#. Find subtitles window, while the subtitle picked is downloaded
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Getting subtitles...	جار تنزيل الترجمات...
+#. text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
+#. Find subtitles window: a short mark beside a subtitle's language: made for the hearing impaired (sound descriptions); keep it two or three letters
+#, machine
+	HI	للصم
+#. text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
+#. Find subtitles: the person's OpenSubtitles account has no downloads left today
+#, machine
+	No OpenSubtitles downloads left today	لم يتبق تنزيلات OpenSubtitles اليوم
+#. text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
+#. Find subtitles: no subtitle was found for the video in the languages asked
+#, machine
+	No subtitles found	لم يتم العثور على ترجمات
+#. text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
+#. Find subtitles: the download has no video file to find subtitles for
+#, machine
+	No video in it.	لا يوجد فيديو فيه.
+#. text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
+#. Find subtitles: what the site sent isn't a subtitle file DDM keeps (SRT, ASS, VTT)
+#, machine
+	Not a subtitle file	ليس ملف ترجمة
+#. text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player); text in the Subscriptions window (Tasks → Subscriptions...)
+#. Find subtitles: no network (the subtitle sites can't be reached)
+#. Subscriptions window, Last check column: the last check found no connection
+#, machine
+	Offline	غير متصل
+#. text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
+#. Find subtitles window: link to the person's OpenSubtitles account settings (an account is set)
+#, machine
+	OpenSubtitles account	حساب OpenSubtitles
+#. text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
+#. Find subtitles: OpenSubtitles refused the person's API key, or their username and password
+#, machine
+	OpenSubtitles didn't accept the key	لم يقبل OpenSubtitles المفتاح
+#. text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
+#. Find subtitles window: column title, the release (copy of the video) a subtitle was made for
+#, machine
+	Release	الإصدار
+#. text in remote.rs
+#. remote control page (on a phone): button: save a file DDM sent to the phone
+#, machine
+	Save	حفظ
+#. text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
+#. Find subtitles window, while the subtitle sites are asked
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Searching...	جار البحث...
+#. text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
+#. Find subtitles window: column title, the subtitle site it comes from
+#, machine
+	Source	المصدر
+#. text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
+#. Find subtitles, in the window and on the Dannex Player's picture once a subtitle was found and loaded: {language} is the subtitle's language by its own name ("English", "Deutsch"); keep the check mark
+#, machine
+	Subtitles: {language} ✓	الترجمة: {language} ✓
+#. text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
+#. Find subtitles window: a short mark before a subtitle timed to this very video file (found by its fingerprint)
+#, machine
+	Synced	متزامنة
+#. text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
+#. Find subtitles window: the subtitle selected was found by the video file's own fingerprint, so it is timed to this very file
+#, machine
+	Synced to this file	متزامنة مع هذا الملف
+#. text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
+#. Find subtitles: what the site sent is far larger than a subtitle file
+#, machine
+	Too large for a subtitle file	أكبر من أن يكون ملف ترجمة
+#. text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
+#. Find subtitles window: button that downloads the subtitle selected, saves it beside the video and shows it in the player
+#, machine
+	Use	استخدام
+#. text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
+#. OpenSubtitles window: label of the box for the person's OpenSubtitles username
+#, machine
+	Username	اسم المستخدم
+#. text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
+#. OpenSubtitles window: under the username and password boxes: they may stay empty (the key alone works, with fewer downloads a day)
+#, machine
+	Username and password are optional.	اسم المستخدم وكلمة المرور اختياريان.
+#. text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
+#. Find subtitles: a subtitle site ({site}: Gestdown, OpenSubtitles) didn't answer in time or had an error
+#. {site} = a web site's name such as "example.com" (keep the braces as they are)
+#, machine
+	{site} didn't answer	لم يستجب {site}
+#. text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
+#. Find subtitles: a subtitle site ({site}) asked DDM to wait (too many requests)
+#. {site} = a web site's name such as "example.com" (keep the braces as they are)
+#, machine
+	{site} is busy	{site} مشغول
+#. menu command in the main window
+#. right-click menu of a video (or a torrent with one): finds subtitles for it on subtitle sites, saves them beside it and shows them in the Dannex Player
+#. the trailing ... means it opens a window: keep it
+#, machine
+menu	Find subtitles...	البحث عن ترجمات...
+#. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. the Dannex Player's right-click menu: the submenu of the video's chapters
+#, machine
+	Chapters	الفصول
+#. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. the Dannex Player's right-click menu: finds subtitles for the video on subtitle sites and shows them (the D key)
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Find subtitles...	البحث عن ترجمات...
+#. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. the Dannex Player's right-click menu: the video fills the screen (ticked while it does)
+#, machine
+	Full screen	ملء الشاشة
+#. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. the Dannex Player's right-click menu: the submenu of the files it plays (a series' episodes, an album's tracks)
+#, machine
+	Playlist	قائمة التشغيل
 #. text in the Options window
 #. Options → Remote → Pair with DDM: connecting to the computer picked; {device} = its name
 #. the trailing ... means it is still going on: keep it
@@ -7293,11 +7440,9 @@ unit	{n} MB/sec	{n} ميغابايت/ثانية
 #, machine
 	The code ran out.	انتهت صلاحية الرمز.
 #. text in the Options window
-#. Options → Remote → Pair with DDM: the other computer couldn't be reached
 #, machine
 	The other computer can't be reached.	تعذر الوصول إلى الكمبيوتر الآخر.
 #. text in the Options window
-#. Options → Remote → Pair with DDM: the other computer cancelled, or closed its window
 #, machine
 	The other computer cancelled.	ألغى الكمبيوتر الآخر.
 #. tooltip (why a control is greyed) in the Options window

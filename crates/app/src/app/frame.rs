@@ -37,6 +37,7 @@ impl App {
         self.poll_torrent_checks();
         // The Dannex Player: what the players said, torrents waiting to play, Watch now.
         self.player_tick();
+        self.library_tick();
         self.poll_duplicates(ctx);
         self.poll_video_adds();
         self.poll_playlist_adds();
@@ -243,7 +244,7 @@ impl App {
             ],
             // A grabber project's node isn't kept: a DDM from before Site grabber couldn't read
             // the settings with it.
-            Some(self.view).filter(|v| !matches!(v, View::Grabber(_))),
+            Some(self.view).filter(|v| !matches!(v, View::Grabber(_) | View::Library)),
         );
         if (s.show_categories, s.branches, s.view) != pane {
             (s.show_categories, s.branches, s.view) = pane;

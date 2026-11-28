@@ -3,6 +3,92 @@
 Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 `.github/workflows/release.yml`).
 
+## [2.1.0] - 2026-11-28
+
+### Watch
+
+- **Dannex Player:** DDM's own player window, made with mpv, plays every video and sound format:
+  a torrent while it downloads, or any finished download. Subtitles come in your language first,
+  a series' next episode starts at once, and each file goes on from where you left it. The setup
+  offers it, ticked; DDM installs it and keeps it up to date (on Linux, your system's mpv).
+- **Watch now:** in **Add torrent**, plays the video at once without keeping it. **Keep it** (or
+  K in the player) keeps it as a normal download.
+- **Library:** a new node in the Categories tree with **Continue watching**, your series by
+  season with the next episode ready, movies and music. One click plays from where you stopped.
+- **Find subtitles:** **D** in the player, or **Find subtitles…** on a video's right-click,
+  finds them in your language, synced to your file when the service knows it, saves them beside
+  the video and shows them at once. Series need nothing to set up; films need your own free
+  OpenSubtitles key (**Add OpenSubtitles...** in its window).
+
+### Torrents
+
+- **Only the files you tick reach the disk;** a series is picked by season or episode in one
+  click, samples and extras left out.
+- **Web seeds go on where a server cut them short,** instead of starting the piece over and
+  waiting: a torrent from archive.org's servers no longer stalls.
+- **Playing never stops a torrent:** a player holding several streams open no longer keeps the
+  pieces that arrive from being saved.
+
+### Videos
+
+- **YouTube:** the download button appears before the video plays, and the full quality list
+  about a second after you click it. **Whole playlist…** downloads the playlist from a video's
+  page; failures say plainly why (private, removed, members only, not in your country).
+- **Smaller downloads:** videos take the sound in stereo, not YouTube's 5.1 track at three times
+  the size.
+- **Subscriptions** (**Tasks → Subscriptions…**): YouTube channels and playlists, podcasts and
+  other feeds whose new items download by themselves, never twice.
+
+### Speed
+
+- **Other servers with the same file help:** DDM finds mirrors of a download (from the server's
+  headers, Metalinks and the big mirror networks), proves each has exactly the same file, and
+  fetches parts from them too; your cookies and sign-ins never go to them. Up to 7× faster from a
+  slow server with mirrors. **Options → Connection** turns it off.
+- **Leave room for other apps:** while you're on a call or playing, DDM slows down just enough;
+  with the line free, it takes all of it.
+- **Metered connections:** on a phone's data or a hotspot, big files wait and go on by themselves
+  on another connection.
+- **Data plans** (Scheduler → **Data plan**): cheap hours for big files, monthly and daily caps,
+  and what you used, by day and by site.
+- **Why is it slow?** in a download's right-click menu and progress window: the cause, and a fix
+  in one click when there is one.
+
+### Your phone and your files
+
+- **Share from your phone:** **Share → Dannex** in any app sends the link to DDM (Android, after
+  installing DDM's certificate once; on iPhone, a two-step Shortcut). Links shared away from home
+  wait on the phone until DDM is reachable.
+- **Send to your phone:** a finished file shows on the phone's page, ready to save.
+- **Convert to:** MP3, M4A, an MP4 for phones or a smaller video, with the graphics card when it
+  can. **Send to:** OneDrive, Google Drive, Dropbox, iCloud Drive or a folder. Both can run by
+  themselves for a category.
+
+### Safe by default
+
+- Every download is marked with where it came from (Windows' **Mark of the Web**, and macOS' and
+  Linux's own), so the system checks it before it runs.
+- Each finished file's **SHA-256** in its properties; with your own free VirusTotal key, programs
+  and archives are looked up there by it.
+- A **warning before opening** a program disguised as a document or a picture.
+
+### Downloading many links
+
+- **Link grabber** is one plain list, as in IDM: each file under its real name and size, looked up
+  as it arrives. Only a split archive's parts are grouped; web pages, broken links and duplicates
+  are left unticked.
+
+### Setup and updates
+
+- **The setup closes a running DDM by itself** (it saves first), a silent setup too.
+- **Updates always finish:** a cut-off download resumes, the proxy is used, the new files go in
+  all at once or not at all, and if the setup fails, the old version starts again. The update
+  window shows the notes of every version since yours.
+- Command line: `get` and `resume` use other servers too; `--one-server` turns that off.
+
+**If you use the phone remote:** DDM now has its own certificate for it, so a phone paired before
+shows one certificate warning: accept it once, or install DDM's certificate from the phone's page.
+
 ## [2.0.1] - 2026-11-28
 
 - **Play while downloading** no longer closes DDM: it opens the torrent's video or sound in your

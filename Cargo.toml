@@ -43,6 +43,10 @@ image = { version = "0.25.10", default-features = false, features = ["png"] }
 dirs = "7.0.0"
 # Gzipped IP blocklists, read to convert them for librqbit (crates/torrent blocklist.rs).
 flate2 = "1.1.10"
+# Find subtitles (crates/tools/src/subtitles_find): subtitle files in a legacy encoding
+# (Windows-1252, -1256, GB18030...) read as UTF-8; both already in the tree (librqbit, minidump).
+encoding_rs = "0.8.42"
+chardetng = "1.0.0"
 arboard ={ version = "3.7.0", default-features = false }
 windows-sys = { version = "0.61.2", features = [
     "Win32_Foundation",

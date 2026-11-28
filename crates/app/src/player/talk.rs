@@ -142,6 +142,44 @@ impl Talk<'_> {
         (!r.is_empty()).then_some(r)
     }
 
+    /// D, or Find subtitles... for this download: the app is told which file plays.
+    fn find_subs(&self) {
+        if let Some(e) = self.heard.current.and_then(|c| self.plan.entries.get(c)) {
+            tell(Event::FindSubs {
+                item: self.plan.item,
+                from: e.from.clone(),
+            });
+        }
+    }
+
+    /// A subtitle file found for `from`: added and shown now, if that file still plays.
+    fn found_sub(
+        &self,
+        from: &From,
+        path: &Path,
+        lang: &str,
+        title: &str,
+        said: &str,
+    ) -> Option<String> {
+        let playing = self.heard.current.and_then(|c| self.plan.entries.get(c));
+        if playing.map(|e| &e.from) != Some(from) {
+            return None;
+        }
+        tracing::info!("player: a subtitle found is shown");
+        let mut r = ipc::command(
+            &[
+                json!("sub-add"),
+                json!(path.display().to_string()),
+                json!("select"),
+                json!(title),
+                json!(lang),
+            ],
+            None,
+        );
+        r.push_str(&ipc::show_text(said, 3000));
+        Some(r)
+    }
+
     /// The next entry's file once the one playing is safe (all there, or a minute read ahead):
     /// its first and last pieces asked for now, so it starts at once ([`Tuning::prefetch`]).
     fn warm_next(&mut self, warmed: &mut Option<usize>) {
@@ -254,6 +292,18 @@ impl Talk<'_> {
                             Some(kept_note())
                         }
                         Some(Order::Quit) => Some(ipc::command(&[json!("quit")], None)),
+                        Some(Order::FindSubs) => {
+                            self.find_subs();
+                            None
+                        }
+                        Some(Order::AddSub {
+                            from,
+                            path,
+                            lang,
+                            title,
+                            said,
+                        }) => self.found_sub(&from, &path, &lang, &title, &said),
+                        Some(Order::Say(text)) => Some(ipc::show_text(&text, 3000)),
                         _ => None,
                     };
                     if let Some(l) = line
@@ -408,7 +458,7 @@ impl Talk<'_> {
                     if reason == "eof" {
                         self.heard.ended_whole = true;
                         if let Some(e) = self.heard.current.and_then(|c| self.plan.entries.get(c)) {
-                            self.mem.finished(&e.key);
+                            self.mem.finished(&e.key, now());
                         }
                     } else if reason == "error" {
                         tracing::warn!(
@@ -417,6 +467,11 @@ impl Talk<'_> {
                             error.unwrap_or_default()
                         );
                     }
+                }
+                ipc::Msg::ClientMessage(words)
+                    if words.first().is_some_and(|w| w == "ddm-find-subs") =>
+                {
+                    self.find_subs();
                 }
                 ipc::Msg::ClientMessage(words)
                     if words.first().is_some_and(|w| w == "ddm-keep")
