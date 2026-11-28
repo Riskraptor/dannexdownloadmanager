@@ -18,7 +18,7 @@ impl OptionsDialog {
             ui,
             o + vec2(30.0, 110.0),
             &mut s.extract_auto,
-            // i18n: Options → Archives check box (a Link grabber package has its own "Extract when done")
+            // i18n: Options → Archives check box (a split archive in Link grabber has its own "Extract when done")
             "Extract archives when their download completes",
             true,
         );
@@ -101,7 +101,7 @@ impl OptionsDialog {
             "opt-rar-tool",
         );
         // i18n: Options → Archives: group box title
-        group(ui, o, 16.0, 300.0, 392.0, 100.0, "Link grabber");
+        group(ui, o, 16.0, 300.0, 392.0, 72.0, "Link grabber");
         winui::checkbox_light(
             ui,
             o + vec2(30.0, 318.0),
@@ -116,17 +116,6 @@ impl OptionsDialog {
             &mut s.grabber_hide_pages,
             "Hide web pages",
             true,
-        );
-        winui::paragraph(
-            &p,
-            o.x + 30.0,
-            o.y + 380.0,
-            crate::i18n::t(
-                "Tasks → Link grabber, or the browser's \"Download all links\": a split\narchive's volumes are one package, the other links of a page another.",
-            ),
-            LIGHT_DISABLED(),
-            o.x + 400.0,
-            13.0,
         );
     }
 }

@@ -2,7 +2,7 @@
 
 [← Back to docs index](README.md)
 
-**Link grabber** gathers many links at once, sorts them into packages, and lets you tick the ones to download. DDM can then extract the archives it downloaded (zip, 7z, rar and more), by itself or when you ask.
+**Link grabber** gathers many links at once in one list, finds each file's real name and size, and lets you tick the ones to download, as IDM's **Download all links** does. DDM can then extract the archives it downloaded (zip, 7z, rar and more), by itself or when you ask.
 
 ![Link grabber](images/grabber.webp)
 
@@ -17,64 +17,49 @@ Links that come while the window is open join the ones already there. A link tha
 
 ## The list
 
-Each link has a row: its tick box, its file's icon and name, then
+The links are in one list, a row each: its tick box, its file's icon and name, then
 
+- **Size**, once DDM has looked the link up (see below), or what it found instead;
 - **Link text**: what the page shows for the link;
-- **Site**: where the file is (`example.com`);
-- **Size**, once DDM has looked the link up (see below);
-- **Type**: the file's type (`PDF`, `MP4`);
-- **Status**: what looking it up found.
+- **Address**: the link itself.
 
 Click a column's title to sort by it; click it again for the other way, and a third time to go back to the order the links came in. Names sort as people read them (`part2` before `part10`).
+
+The same file linked twice (a mirror with the same name and size, or two links that end at the same address) is shown once, and downloaded once.
 
 Some rows carry a mark after the name, and come unticked:
 
 - **In the list**: the download list has this link already.
 - **On disk**: the file is already in the folder it would go to. Tick it anyway and DDM saves it under a numbered name, `report (1).pdf`.
-- **+2 links**: two more links on the page lead to the same file (the same name, and the same size once known), such as a mirror. They are grouped under this one: click the mark, or press **Right**, to see them. Each says **Same file** and stays unticked, so the file is downloaded once.
+
+**A split archive** (`movie.part1.rar`, `movie.part2.rar`…, `backup.7z.001`, `backup.7z.002`…, `old.rar`, `old.r00`…, two volumes or more from one site) is one row, its volumes under it: its box ticks them all (half-filled when only some are ticked), its arrow (or a double-click, **Right** and **Left**) opens and closes it, and **Extract when done** on its row extracts it once every volume is in. Its volumes go to one folder.
 
 ## Finding and ticking links
 
 - **Search links** (**Ctrl+F**) shows the links whose name, text or address contain what you type. **Esc** empties it.
-- The buttons under it show one kind of file: **Video**, **Audio**, **Archives**, **Documents**, **Programs**, **Images** or **Other**, each with how many there are (**All** shows them all). **Alt+1** to **Alt+8** do the same from the keyboard.
-- The box on each of those buttons ticks every link of that kind (the search's, if you typed one), or unticks them when they all are. Half-filled, some are ticked.
-- **Tick all** (**Ctrl+A**), **Tick none** (**Ctrl+Shift+A**) and **Invert** (**Ctrl+I**) act on the links shown.
+- The buttons under it show one kind of file: **Video**, **Audio**, **Archives**, **Documents**, **Programs**, **Images** or **Other**, those the links have, each with how many there are (**All** shows them all). **Alt+1** to **Alt+8** do the same from the keyboard.
+- **Tick all** (**Ctrl+A**), **Tick none** (**Ctrl+Shift+A**) and **Invert** (**Ctrl+I**) act on the links shown: choose **Images**, then **Tick none**, to leave out every picture.
 - **Space** ticks or unticks the selected row, **Delete** takes it out of the window, **Ctrl+C** copies its address, and typing a name's first letters goes to it.
 
-**Hide web pages** (on by default) leaves out links to pages (`.html`, `.php` and the like): they are neither shown nor downloaded.
+**Hide web pages** (on by default) leaves out links to pages (`.html`, `.php`, an address without a file's name): they are neither shown nor downloaded. A link that turns out to lead to a file (a `download.php?id=7` the server names `Fonts.zip`) shows as soon as DDM knows.
 
-## Packages
-
-With **Group into packages** ticked (the default), the links are in packages. Each package is a row you can open and close (click its arrow, double-click it, or press **Right** and **Left**). Ticking a package ticks all its links shown; its box is half-filled when only some are ticked.
-
-- **The volumes of one archive** (`movie.part1.rar`, `movie.part2.rar`…, or `backup.7z.001`, `backup.7z.002`…) form one package named after the archive, as long as they come from the same site.
-- **The other links of one page** form a package named after the page.
-- **Everything else** goes into **Various files**.
-- Links the download list has already go into **Already in the list**.
-
-Untick **Group into packages** for one list of every link, sorted as a whole.
+**Group by site** puts the links under a row for each site they are on, which ticks, opens and closes like a split archive's.
 
 ## Looking links up
 
-As links arrive, DDM asks each server about its file, as IDM's **Download all links** does: sixteen links at a time, and at most six from any one site, so a page of thousands is looked up quickly without flooding a server. **Looking up sizes: 120 of 340** under the list shows how far it has got. Each link then shows its real name and size, and a status:
+As links arrive, DDM asks each server about its file, as IDM's **Download all links** does: twenty-four links at a time, and at most eight from any one site, the links named as files first, so the list fills in within moments without flooding a server. **Looking up sizes: 120 of 340** under the list shows how far it has got. Each link then shows its real name and size:
 
-- **Online**: the server has the file.
-- **Offline (404)**: it doesn't. The link is unticked.
+- the name the server gives the file, or the one at the end of its redirects, or the file a "your download starts in a moment" page leads to;
+- **Web page**: the link leads to a page, not a file. It is unticked (and hidden with **Hide web pages**).
+- **Offline (404)**: the file isn't there. The link is unticked.
 - **Needs a login**: the server wants a user name and password, or the page's cookies.
 - **Busy, try later**: the server asked to wait.
 
 Turn the look-ups off in **Options → Archives → Look links up when they arrive**. Some file hosts count a look-up as a download.
 
-## The package box
+## Where the files go
 
-The box under the list edits the package of the selected row:
-
-- **Name**: the package's name, kept with its downloads.
-- **Category**: **Automatic (by file type)** puts each file in its own category, as Import always did; choose one, and all the package's downloads go in it, to its folder.
-- **Save to**: the folder its files go to. When a package holds several kinds of files and no category is chosen, the box says **Each file's category folder**: each file goes to its category's folder (**Options → Save to**).
-- **Password**: the archives' password, if they have one. It is kept in memory only, never written to disk.
-- **Extract when done**: ticked by itself when the package holds an archive.
-- **Delete archives after extracting**: once extracted, the archives go to the Recycle Bin (the Trash on macOS and Linux).
+Each file goes to its own category's folder (**Options → Save to**), as **Add URL** and IDM put it: videos to Video, archives to Compressed. Tick **Save all to** and choose a folder to put every file there instead.
 
 ## Adding the links
 
@@ -96,7 +81,7 @@ DDM itself extracts zip archives (AES-encrypted and Deflate64 ones too), tar, ta
 
 An archive is extracted:
 
-- when its package says **Extract when done**,
+- when its row in Link grabber says **Extract when done**,
 - when **Options → Archives → Extract archives when their download completes** is on (off by default), for any other download,
 - when you right-click a finished archive and choose **Extract**.
 
@@ -109,7 +94,7 @@ Extracted files are marked as coming from the internet, as the archive is, so Wi
 
 DDM extracts safely. A name that would lead outside the folder is left out, and so is a link to somewhere else on the disk. An archive that would write far more than its size, or more than the disk has room for, stops before it fills it. When something goes wrong, nothing but the archive is left behind.
 
-The download's log (hover over it in the list) says what happened: **Extracted 12 files to …**, or why not, for example **Couldn't extract movie.7z.001: volume 3 of it is missing**. An encrypted archive without its password opens the **Archive password** window. Type the password and click **Extract**, or **Cancel** to leave the archive as it is.
+The download's log (hover over it in the list) says what happened: **Extracted 12 files to …**, or why not, for example **Couldn't extract movie.7z.001: volume 3 of it is missing**. An encrypted archive opens the **Archive password** window. Type the password and click **Extract**, or **Cancel** to leave the archive as it is.
 
 ## Next steps
 

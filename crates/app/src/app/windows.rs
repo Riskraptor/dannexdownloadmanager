@@ -55,11 +55,12 @@ impl App {
                     self.add_metalink(add);
                 }
             }
-            // Off-screen test copies: Link grabber's Add to queue, as its button does.
-            "grabber-add" if crate::offscreen() => {
-                if let Some(g) = self.grabber.take() {
+            // Off-screen test copies: Link grabber's Add to queue and Download now, as its
+            // buttons do.
+            "grabber-add" | "grabber-start" if crate::offscreen() => {
+                if let Some(mut g) = self.grabber.take() {
                     let picked = g.picked();
-                    self.add_grabbed(false, picked);
+                    self.add_grabbed(window == "grabber-start", picked);
                 }
             }
             // Link grabber with thousands of a page's links (`grabber-many:5000`), for its speed

@@ -424,8 +424,7 @@ impl App {
 
     /// Links to tick before adding (the browser's page links, Import, dropped links): into Link
     /// grabber open already (several dropped lists, a list and links), else a new one; those in
-    /// the list already go unticked under "Already in the list" (imported twice, they were
-    /// doubled).
+    /// the list already come unticked, marked "In the list" (imported twice, they were doubled).
     pub(super) fn show_import(&mut self, found: Vec<crate::transfer::Imported>, source: String) {
         let known: std::collections::HashSet<String> =
             self.items.iter().map(|i| i.url.to_string()).collect();
@@ -435,7 +434,6 @@ impl App {
                 downloads.clone(),
                 s.category_dirs.clone(),
                 s.grabber_hide_pages,
-                s.extract_delete,
             );
             g.look_up = s.grabber_check;
             g.row_h = crate::grabber::row_height(s.density);
@@ -444,78 +442,78 @@ impl App {
         grabber.add(found, source, |u| known.contains(u.as_str()));
     }
 
-    /// Link grabber's ticked links: each package's to its folder, tagged with the package (its
-    /// archives are extracted when all are in), into the main queue; started too on Start (else
-    /// only queued, as IDM's import).
-    pub(super) fn add_grabbed(&mut self, start: bool, packages: Vec<crate::grabber::Picked>) {
-        // Package numbers after those in the list.
+    /// Link grabber's ticked links, into the main queue, each to its category's folder (or the
+    /// one "Save all to" chose) with the referer, cookies and User-Agent it came with; a split
+    /// archive's volumes tagged as one set (extracted when all are in, if its row says so);
+    /// started too on Download now (else only queued, as IDM's import).
+    pub(super) fn add_grabbed(&mut self, start: bool, picked: crate::grabber::Picked) {
+        // Set numbers after those in the list.
         let last = self
             .items
             .iter()
             .filter_map(|i| i.package.as_ref().map(|p| p.id))
             .max()
             .unwrap_or(0);
-        let mut added = Vec::new();
-        for (id, pk) in (last + 1..).zip(packages) {
-            let tag = crate::model::PackageTag {
+        let tags: Vec<crate::model::PackageTag> = (last + 1..)
+            .zip(&picked.sets)
+            .map(|(id, s)| crate::model::PackageTag {
                 id,
-                name: pk.name.clone(),
-                extract: pk.extract,
-                delete_after: pk.delete,
-                password: pk.password.clone(),
+                name: s.name.clone(),
+                extract: s.extract,
+                delete_after: self.settings.extract_delete,
+                password: None,
+            })
+            .collect();
+        let mut added = Vec::new();
+        for l in picked.links {
+            let Ok(url) = url::Url::parse(l.found.url.trim()) else {
+                continue;
             };
-            for (d, name, size) in pk.links {
-                let Ok(url) = url::Url::parse(&d.url) else {
-                    continue;
-                };
-                // The package's category, else the file's own.
-                let category = pk.category.unwrap_or_else(|| Category::of(&name));
-                let dir = if pk.folder.as_os_str().is_empty() {
-                    self.settings.category_dir(category, &self.downloads)
-                } else {
-                    pk.folder.clone()
-                };
-                // Its folder isn't looked at here (#743): `number_beside`.
-                let dest = mdm_engine::naming::guess(&dir, &name);
-                let context = ipc::Command {
-                    referer: d.referer,
-                    cookies: d.cookies,
-                    user_agent: d.user_agent,
-                    private: d.private,
-                    ..Default::default()
-                };
-                let id = self.push_item(
-                    url,
-                    dest,
-                    category,
-                    // The text the page showed for it, as the list's Description.
-                    d.text,
-                    size,
-                    None,
-                    context,
-                    crate::i18n::mark("by Link grabber"),
-                );
-                // Just pushed: the last row (a search per link held a big batch up).
-                if let Some(i) = self.items.last_mut().filter(|i| i.id == id) {
-                    i.package = Some(tag.clone());
-                }
-                // A name the server didn't give (none looked up) may still change.
-                if size.is_none() {
-                    self.name_guessed(id, true);
-                }
-                self.queues[0].items.push(id);
-                added.push(id);
+            let dir = match &picked.folder {
+                Some(dir) => dir.clone(),
+                None => self.settings.category_dir(l.category, &self.downloads),
+            };
+            // Its folder isn't looked at here (#743): `number_beside`.
+            let dest = mdm_engine::naming::guess(&dir, &l.name);
+            let d = l.found;
+            let context = ipc::Command {
+                referer: d.referer,
+                cookies: d.cookies,
+                user_agent: d.user_agent,
+                private: d.private,
+                ..Default::default()
+            };
+            let id = self.push_item(
+                url,
+                dest,
+                l.category,
+                // The text the page showed for it, as the list's Description.
+                d.text,
+                l.size,
+                None,
+                context,
+                crate::i18n::mark("by Link grabber"),
+            );
+            // Just pushed: the last row (a search per link held a big batch up).
+            if let Some(k) = l.set
+                && let Some(i) = self.items.last_mut().filter(|i| i.id == id)
+            {
+                i.package = tags.get(k).cloned();
             }
+            // A name the server didn't give (not looked up) may still change.
+            self.name_guessed(id, !l.named);
+            self.queues[0].items.push(id);
+            added.push(id);
         }
         self.number_beside(&added);
         self.dirty = true;
-        // Start runs the main queue (its files at once, as Options → Queue sets).
+        // Download now runs the main queue (its files at once, as Options → Queue sets).
         if start && !added.is_empty() {
             self.start_queue(0);
         }
     }
 
-    /// Link grabber's look-ups (Options → Archives → "Check links"): the next links, each
+    /// Link grabber's look-ups (Options → Archives → "Look links up"): the next links, each
     /// with its own request (the page's referer and cookies), on the runtime.
     pub(super) fn grabber_checks(&mut self, ctx: &egui::Context) {
         if !self.settings.grabber_check {
@@ -528,6 +526,9 @@ impl App {
                 referer: d.referer.clone(),
                 cookies: d.cookies.clone(),
                 user_agent: d.user_agent.clone(),
+                // A file is looked for: a web page in its place is no file (`GotWebPage`), read
+                // only for where it leads on (a "your download starts" page), never asked twice.
+                mime: Some("application/octet-stream".to_owned()),
                 ..Default::default()
             };
             let parts = self.request_parts(&url, None, &context, false);

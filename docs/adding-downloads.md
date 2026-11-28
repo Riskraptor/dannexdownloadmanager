@@ -178,15 +178,15 @@ The downloads go to a queue. As with Download Later, DDM asks which queue unless
 To add every link in a text file:
 
 1. Choose **Tasks → Import → From a text file**.
-2. Pick the file. **Link grabber** lists every web address DDM found in it, in packages.
+2. Pick the file. **Link grabber** lists every web address DDM found in it.
 3. Untick the addresses you don't want (**Select all** and **Select none** help), then click **Add to queue**.
 
-![Link grabber listing the links of a page in packages, with their names, sizes and whether they are online](images/help/link-grabber.webp)
+![Link grabber listing the links of a page with their names and sizes](images/help/link-grabber.webp)
 *Link grabber: untick what you don't want, then Add to queue.*
 
 The downloads join the **Main download queue**, ready to start (**Start** starts it too). **Tasks → Import → From an IDM list (.ef2)** reads a list exported from IDM, with each download's referrer and cookies.
 
-**Tasks → Link grabber...** opens the same window empty: paste text with links in it (**Ctrl+V**). See [Link grabber and archives](link-grabber.md) for the packages, the archive password and extracting archives when they are downloaded.
+**Tasks → Link grabber...** opens the same window empty: paste text with links in it (**Ctrl+V**). See [Link grabber and archives](link-grabber.md) for split archives, where the files go and extracting archives when they are downloaded.
 
 To save your own list, use **Tasks → Export → As a text file** (one address per line) or **As an IDM list (.ef2)**, which IDM can import.
 
