@@ -23,6 +23,7 @@ use librqbit::{
 };
 
 pub mod blocklist;
+pub mod media;
 mod names;
 pub mod trackers;
 mod watch;
