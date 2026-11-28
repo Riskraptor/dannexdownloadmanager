@@ -402,7 +402,15 @@ pub struct Host {
     /// start takes them (`met_peers`): its download asks them first instead of waiting for
     /// the trackers and the DHT to name peers again.
     met: Arc<Mutex<std::collections::HashMap<String, Vec<std::net::SocketAddr>>>>,
+    /// Files chosen in the Files tab, by info hash, while a choice is being applied: there, the
+    /// next one waiting (only the latest: a click after a click replaces it). A torrent never
+    /// shows busy for it, so the next click isn't refused while one is applied.
+    choosing: Arc<Mutex<std::collections::HashMap<String, Option<Choice>>>>,
 }
+
+/// A Files tab choice waiting (`Host::choose`): the torrent as the list has it, its files, and
+/// whether it is held paused.
+type Choice = (TorrentSpec, Vec<usize>, bool);
 
 /// A torrent action (#39): the list's right-click menu (Torrent), or the Files tab.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -448,6 +456,7 @@ impl Host {
             busy: Arc::new(Mutex::new(HashSet::new())),
             outcomes: Arc::new(Mutex::new(Vec::new())),
             met: Default::default(),
+            choosing: Default::default(),
         }
     }
 
@@ -478,6 +487,10 @@ impl Host {
         spec: &TorrentSpec,
         act: Act,
     ) {
+        if let Act::Choose { files, pause } = act {
+            self.choose(rt, known, spec, files, pause);
+            return;
+        }
         let (host, spec) = (self.clone(), spec.clone());
         self.busy.lock().unwrap().insert(spec.hash.clone());
         rt.spawn(async move {
@@ -489,6 +502,96 @@ impl Host {
                 res,
             });
         });
+    }
+
+    /// Files chosen in the Files tab (`Act::Choose`), applied one choice at a time per torrent:
+    /// the clicks made meanwhile come down to the last one (holding the torrent paused if any
+    /// of them asked), each applied choice's outcome reported.
+    fn choose(
+        &self,
+        rt: &tokio::runtime::Handle,
+        known: HashSet<String>,
+        spec: &TorrentSpec,
+        files: Vec<usize>,
+        pause: bool,
+    ) {
+        let hash = spec.hash.clone();
+        {
+            let mut choosing = self.choosing.lock().unwrap();
+            if let Some(next) = choosing.get_mut(&hash) {
+                let pause = pause || next.as_ref().is_some_and(|n| n.2);
+                *next = Some((spec.clone(), files, pause));
+                return;
+            }
+            choosing.insert(hash.clone(), Some((spec.clone(), files, pause)));
+        }
+        let host = self.clone();
+        rt.spawn(async move {
+            loop {
+                let next = host
+                    .choosing
+                    .lock()
+                    .unwrap()
+                    .get_mut(&hash)
+                    .and_then(Option::take);
+                let Some((spec, files, pause)) = next else {
+                    host.choosing.lock().unwrap().remove(&hash);
+                    break;
+                };
+                let act = Act::Choose {
+                    files: files.clone(),
+                    pause,
+                };
+                let res = host.choose_now(known.clone(), &spec, files, pause).await;
+                host.outcomes.lock().unwrap().push(Outcome {
+                    hash: hash.clone(),
+                    act,
+                    res,
+                });
+            }
+        });
+    }
+
+    /// One Files tab choice (`choose`): the session follows it now; one not in the session
+    /// waits for its next start (`Run::start` adds it with the list's files), unless it gains
+    /// files and isn't running in the list (`pause`): it is added paused then, so the list
+    /// shows what is missing, and nothing downloads out of sight.
+    async fn choose_now(
+        &self,
+        known: HashSet<String>,
+        spec: &TorrentSpec,
+        files: Vec<usize>,
+        pause: bool,
+    ) -> Result<Done, String> {
+        let err = |e: mdm_torrent::TorrentError| crate::errors::torrent(&e);
+        let hash = spec.hash.as_str();
+        let t = match self.get() {
+            Some(t) => t,
+            None if pause => self.session(known).await?,
+            None => return Ok(Done::Chosen),
+        };
+        if !t.has(hash) {
+            if pause {
+                let file = torrent_file(hash).ok_or(crate::i18n::t("no data folder"))?;
+                let bytes = std::fs::read(&file)
+                    .map_err(|_| crate::i18n::t("the .torrent file kept for it is gone"))?;
+                t.add(&bytes, &spec.folder, Some(files), Vec::new(), true)
+                    .await
+                    .map_err(err)?;
+            }
+            return Ok(Done::Chosen);
+        }
+        t.choose(hash, &files.into_iter().collect())
+            .await
+            .map_err(err)?;
+        if pause {
+            if t.stats(hash).is_ok_and(|s| s.phase == Phase::Finished) {
+                t.remove(hash, false).await.map_err(err)?;
+            } else {
+                t.pause(hash).await.map_err(err)?;
+            }
+        }
+        Ok(Done::Chosen)
     }
 
     async fn act_now(
@@ -510,10 +613,12 @@ impl Host {
                     - mdm_torrent::trackers::listed(&bytes).len();
                 if with != bytes {
                     save_torrent(hash, &with).map_err(|e| e.to_string())?;
-                    // The running session's copy too; a session isn't started for it (the
-                    // next one adds it from the file).
+                    // The running session's copy too, with the files the list has chosen; a
+                    // session isn't started for it (the next one adds it from the file).
                     if let Some(t) = self.get().filter(|t| t.has(hash)) {
-                        t.readd(hash, &with, false).await.map_err(err)?;
+                        t.readd_with(hash, &with, false, spec.files.clone())
+                            .await
+                            .map_err(err)?;
                     }
                 }
                 Ok(Done::TrackersAdded(added))
@@ -524,7 +629,10 @@ impl Host {
                 let bytes = std::fs::read(&file)
                     .map_err(|_| crate::i18n::t("the .torrent file kept for it is gone"))?;
                 if t.has(hash) {
-                    t.readd(hash, &bytes, true).await.map_err(err)?;
+                    // The files the list has chosen, whatever the session had.
+                    t.readd_with(hash, &bytes, true, spec.files.clone())
+                        .await
+                        .map_err(err)?;
                 } else {
                     // Not in the session: added paused, which checks what is there.
                     t.add(&bytes, &spec.folder, spec.files.clone(), Vec::new(), true)
@@ -539,30 +647,7 @@ impl Host {
                 }
                 Ok(Done::Reannounced)
             }
-            Act::Choose { files, pause } => {
-                if let Some(t) = self.get() {
-                    if !t.has(hash) {
-                        let file = torrent_file(hash).ok_or(crate::i18n::t("no data folder"))?;
-                        let bytes = std::fs::read(&file)
-                            .map_err(|_| crate::i18n::t("the .torrent file kept for it is gone"))?;
-                        t.add(&bytes, &spec.folder, Some(files.clone()), Vec::new(), pause)
-                            .await
-                            .map_err(err)?;
-                        return Ok(Done::Chosen);
-                    }
-                    t.choose(hash, &files.into_iter().collect())
-                        .await
-                        .map_err(err)?;
-                    if pause {
-                        if t.stats(hash).is_ok_and(|s| s.phase == Phase::Finished) {
-                            t.remove(hash, false).await.map_err(err)?;
-                        } else {
-                            t.pause(hash).await.map_err(err)?;
-                        }
-                    }
-                }
-                Ok(Done::Chosen)
-            }
+            Act::Choose { files, pause } => self.choose_now(known, spec, files, pause).await,
         }
     }
 
@@ -828,7 +913,7 @@ impl Host {
     }
 
     /// Forget a torrent the list no longer has; its files stay unless `files` (and the session
-    /// runs: it knows which files are the torrent's).
+    /// runs: it knows which files are the torrent's). What was kept of its unticked files goes.
     pub fn forget(&self, rt: &tokio::runtime::Handle, hash: &str, files: bool) {
         if let Some(t) = self.get() {
             let hash = hash.to_owned();
@@ -839,6 +924,27 @@ impl Host {
         if let Some(f) = torrent_file(hash) {
             let _ = std::fs::remove_file(f);
         }
+        if let Some(dir) = state_dir() {
+            mdm_torrent::discard_parts(&dir, hash);
+        }
+    }
+}
+
+/// Make the session's choice of `spec`'s files the list's, when they differ: a change it
+/// missed (made while another action held the torrent) is made now. Waits on librqbit.
+async fn follow_choice(t: &Torrents, spec: &TorrentSpec) {
+    let Some((files, chosen, _)) = t.files(&spec.hash) else {
+        return;
+    };
+    let of = |c: Option<&[usize]>| -> std::collections::BTreeSet<usize> {
+        (0..files.len())
+            .filter(|i| !files[*i].padding && c.is_none_or(|c| c.contains(i)))
+            .collect()
+    };
+    let (want, has) = (of(spec.files.as_deref()), of(chosen.as_deref()));
+    if want != has && !want.is_empty() {
+        tracing::info!("torrents: the session's chosen files follow the list's again");
+        let _ = t.choose(&spec.hash, &want.into_iter().collect()).await;
     }
 }
 
@@ -895,8 +1001,9 @@ const TORRENT_ORIGIN: &str = "about:internet";
 
 /// Mark `files` (padding left out) under `folder` as downloaded from the internet, as web
 /// downloads are (Windows' zone, so SmartScreen and Office's Protected View check them; macOS'
-/// quarantine; Linux's origin attribute, which nothing enforces). Every file of the torrent,
-/// ticked or not: librqbit creates them all.
+/// quarantine; Linux's origin attribute, which nothing enforces). Every one there: the ticked
+/// ones, and an unticked one there before with something in it (`mdm_torrent`'s storage keeps
+/// it open, and writes the parts of the pieces it shares into it); unticked ones aren't made.
 fn mark_files(folder: &Path, files: &[mdm_torrent::FileEntry]) {
     for f in files.iter().filter(|f| !f.padding) {
         let path = folder.join(&f.path);
@@ -944,7 +1051,9 @@ impl Run {
             let res = async {
                 let t = host.session(known).await?;
                 if t.has(&spec2.hash) {
-                    // Its order before it asks any peer for a piece.
+                    // The files the list has chosen, and its order, before it asks any peer
+                    // for a piece.
+                    follow_choice(&t, &spec2).await;
                     let _ = t.set_order(&spec2.hash, *order2.lock().unwrap());
                     t.resume(&spec2.hash)
                         .await
@@ -1188,14 +1297,13 @@ pub fn details_of(t: &Torrents, hash: &str) -> Option<Details> {
     let done = stats.file_done.clone();
     let (entries, chosen, piece_length) = t.seen_files(hash).unwrap_or_default();
     let swarm = t.seen_swarm(hash);
+    let order = file_order(hash, &entries);
     Some(Details {
-        files: entries
-            .into_iter()
-            .enumerate()
-            .filter(|(_, f)| !f.padding)
-            .map(|(i, f)| {
+        files: order
+            .iter()
+            .map(|&i| {
                 let on = chosen.as_ref().is_none_or(|c| c.contains(&i));
-                (i, f, on, done.get(i).copied().unwrap_or(0))
+                (i, entries[i].clone(), on, done.get(i).copied().unwrap_or(0))
             })
             .collect(),
         piece_length,
@@ -1204,6 +1312,30 @@ pub fn details_of(t: &Torrents, hash: &str) -> Option<Details> {
         pieces: swarm.pieces,
         stats: Some(stats),
     })
+}
+
+/// The order a torrent's files are listed in (the Files tab): a series' episodes in order, the
+/// rest as people sort names (`mdm_torrent::media::file_order`); padding left out. Worked out
+/// once per torrent: the window asks at every frame.
+fn file_order(hash: &str, files: &[mdm_torrent::FileEntry]) -> Arc<Vec<usize>> {
+    type Orders = std::collections::HashMap<String, Arc<Vec<usize>>>;
+    static ORDERS: Mutex<Option<Orders>> = Mutex::new(None);
+    let mut orders = ORDERS.lock().unwrap_or_else(|e| e.into_inner());
+    let orders = orders.get_or_insert_with(Default::default);
+    if let Some(o) = orders
+        .get(hash)
+        .filter(|o| o.iter().all(|i| *i < files.len()))
+    {
+        return o.clone();
+    }
+    let mut order: Vec<usize> = (0..files.len()).filter(|i| !files[*i].padding).collect();
+    order.sort_by(|a, b| mdm_torrent::media::file_order(&files[*a].path, &files[*b].path));
+    let order = Arc::new(order);
+    if orders.len() > 64 {
+        orders.clear();
+    }
+    orders.insert(hash.to_owned(), order.clone());
+    order
 }
 
 /// A magnet link for a torrent (what the list shows as its address).

@@ -1,5 +1,8 @@
 //! Add torrent (M15, D-014; ours — IDM has no torrents). A magnet link or a .torrent file, its
 //! file list once known (a magnet asks the swarm for it), which files to download, and where.
+//! Each file says what it is (a series' episode, a sample, subtitles and their language...,
+//! `mdm_torrent::media`), and Quick select picks a season, the videos without their extras or
+//! with their subtitles in one click.
 //! It follows the app's mode (dark or light) like Add URL: glyphs are rendered for the main
 //! window's mode, so a light dialog in dark mode would get heavy text.
 
@@ -9,6 +12,7 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use egui::{Color32, Pos2, Rect, Stroke, Ui, pos2, vec2};
+use mdm_torrent::media::{self, Contents, Label, Pick};
 use mdm_torrent::{Lookup, LookupStatus, Meta, Source};
 
 use crate::dialogs::{Outcome, window};
@@ -71,6 +75,10 @@ pub struct TorrentDialog {
     ended: Option<LookupStatus>,
     meta: Option<Meta>,
     chosen: Vec<bool>,
+    /// What the torrent holds: which quick choices make sense.
+    contents: Contents,
+    /// Quick select's menu is open, under its button.
+    quick: bool,
     /// The file tree's scroll and selection.
     rows: winui::RowList,
     /// The file tree (built when the list arrives) and which folders are open.
@@ -292,6 +300,8 @@ impl TorrentDialog {
             ended: None,
             meta: None,
             chosen: Vec::new(),
+            contents: Contents::default(),
+            quick: false,
             rows: Default::default(),
             tree: Vec::new(),
             open: Vec::new(),
@@ -307,6 +317,13 @@ impl TorrentDialog {
         };
         if !d.source.is_empty() {
             d.look_up(rt, ctx);
+        } else {
+            // The session starts now, while a magnet link is pasted: its DHT finds its nodes
+            // meanwhile, and Look up asks peers at once instead of after the session's start.
+            let (host, known) = (d.host.clone(), d.known.clone());
+            rt.spawn(async move {
+                let _ = host.session(known).await;
+            });
         }
         d
     }
@@ -427,6 +444,8 @@ impl TorrentDialog {
                 }
                 Ok(meta) => {
                     self.chosen = meta.files.iter().map(|f| !f.padding).collect();
+                    self.contents = media::contents(&meta.files);
+                    self.quick = false;
                     self.tree = build_tree(&meta);
                     // Open the first two levels; deeper folders start closed.
                     self.open = self.tree.iter().map(|n| n.depth < 2).collect();
@@ -632,16 +651,22 @@ impl TorrentDialog {
 
         self.file_list(ui, r(o, 11.0, 58.0, 578.0, 262.0));
 
-        // Select all / none, each as wide as its label in this language (#192), and what is chosen.
+        // Select all / none and Quick select, each as wide as its label in this language (#192),
+        // and what is chosen.
         let has = self.meta.is_some();
-        let [all_at, none_at] = winui::buttons_from_left(
+        let quick_label = quick_label();
+        let [all_at, none_at, quick_at] = winui::buttons_from_left(
             &p,
             11.0,
             6.0,
-            &[("Select all", 90.0), ("Select none", 90.0)],
-            160.0,
+            &[
+                ("Select all", 90.0),
+                ("Select none", 90.0),
+                (&quick_label, 110.0),
+            ],
+            170.0,
         )[..] else {
-            unreachable!("two buttons")
+            unreachable!("three buttons")
         };
         if winui::button(
             ui,
@@ -667,6 +692,38 @@ impl TorrentDialog {
         .clicked()
         {
             self.chosen.iter_mut().for_each(|c| *c = false);
+        }
+        let quick_rect = r(o, quick_at.0, 328.0, quick_at.1, 21.0);
+        let pressed = winui::button(ui, quick_rect, &quick_label, kind(has, false), false, None);
+        let quick = winui::opener_click(ui, pressed);
+        menu_arrow(&p, quick_rect, has);
+        if quick.clicked() && has {
+            self.quick = !self.quick;
+        }
+        if self.quick
+            && let Some(m) = &self.meta
+        {
+            let at = if winui::rtl() {
+                quick_rect.right_bottom()
+            } else {
+                quick_rect.left_bottom()
+            };
+            let entries = quick_entries(&self.contents, false);
+            match crate::chrome::popup(
+                ui.ctx(),
+                crate::chrome::MenuKind::Context,
+                "torrent-quick-select",
+                at,
+                &entries,
+                &|_| None,
+            ) {
+                crate::chrome::PopupResult::Chosen(pick) => {
+                    self.chosen = media::pick(&m.files, &self.chosen, pick);
+                    self.quick = false;
+                }
+                crate::chrome::PopupResult::Dismissed => self.quick = false,
+                _ => {}
+            }
         }
         let (count, bytes) = self.selection();
         if has {
@@ -843,6 +900,16 @@ impl TorrentDialog {
             crate::i18n::t("Size"),
             winui::TEXT(),
         );
+        if self.meta.is_some() {
+            text(
+                &p,
+                head.right() - 16.0 - TYPE_AT,
+                head.top() + 14.0,
+                // i18n: column title in Add torrent's file list: what each file is (an episode, a sample, subtitles...)
+                crate::i18n::t("Type"),
+                winui::TEXT(),
+            );
+        }
         let body = Rect::from_min_max(pos2(inner.left(), head.bottom()), inner.max);
 
         if self.lookup.is_some() {
@@ -964,7 +1031,26 @@ impl TorrentDialog {
                 if state == Tri::Some {
                     winui::row_check_mixed(clip, glyph);
                 }
-                let size_w = winui::text_width(clip, &size);
+                // What it is, in its column (a folder: nothing).
+                let type_x = row.right() - TYPE_AT;
+                if let Some(l) = node.label {
+                    let what = label_text(l);
+                    let color = if look.selected {
+                        look.ink
+                    } else {
+                        winui::MUTED()
+                    };
+                    winui::fit(
+                        ui,
+                        clip,
+                        type_x,
+                        top + 12.0,
+                        &what,
+                        color,
+                        row.right() - 8.0 - SIZE_W,
+                        ("torrent-type", n),
+                    );
+                }
                 // The file's type icon (a folder's for a folder), then its name.
                 let kind = if is_dir {
                     crate::fileicons::Kind::Folder
@@ -981,7 +1067,7 @@ impl TorrentDialog {
                 let left = glyph.x + 19.0 + crate::fileicons::INDENT;
                 // A name keeps its own direction (cut inside its isolate), whole on hover.
                 let name = crate::i18n::isolate(&node.name);
-                let max = row.right() - 8.0 - size_w - 12.0;
+                let max = type_x - 10.0;
                 winui::fit(
                     ui,
                     clip,
@@ -1618,6 +1704,8 @@ struct Node {
     /// Every file at or under this node (padding files left out).
     files: Vec<usize>,
     size: u64,
+    /// What a file is (a folder: None).
+    label: Option<Label>,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -1647,6 +1735,7 @@ fn build_tree(meta: &Meta) -> Vec<Node> {
         children: Vec::new(),
         files: Vec::new(),
         size: 0,
+        label: None,
     }];
     for (i, f) in meta.files.iter().enumerate().filter(|(_, f)| !f.padding) {
         let parts: Vec<String> = f
@@ -1674,6 +1763,7 @@ fn build_tree(meta: &Meta) -> Vec<Node> {
                         children: Vec::new(),
                         files: Vec::new(),
                         size: 0,
+                        label: last.then(|| media::label(&f.path)),
                     });
                     let id = nodes.len() - 1;
                     nodes[at].children.push(id);
@@ -1685,15 +1775,18 @@ fn build_tree(meta: &Meta) -> Vec<Node> {
             at = next;
         }
     }
-    // Folders first, then by name (case-insensitive), at every level.
+    // Folders first, by name as people sort them ("Season 2" before "Season 10"); then files, a
+    // series' episodes in order (`media::file_order`), at every level.
     for n in 0..nodes.len() {
         let mut kids = std::mem::take(&mut nodes[n].children);
         kids.sort_by(|a, b| {
             let (x, y) = (&nodes[*a], &nodes[*b]);
-            x.file
-                .is_some()
-                .cmp(&y.file.is_some())
-                .then_with(|| x.name.to_lowercase().cmp(&y.name.to_lowercase()))
+            match (x.file, y.file) {
+                (None, None) => media::natural_cmp(&x.name, &y.name),
+                (None, Some(_)) => std::cmp::Ordering::Less,
+                (Some(_), None) => std::cmp::Ordering::Greater,
+                (Some(i), Some(j)) => media::file_order(&meta.files[i].path, &meta.files[j].path),
+            }
         });
         nodes[n].children = kids;
     }
@@ -1709,6 +1802,213 @@ fn build_tree(meta: &Meta) -> Vec<Node> {
         }
     }
     nodes
+}
+
+/// Where the file list's Type column starts, from a row's right edge (the size's column and the
+/// gaps after it).
+const TYPE_AT: f32 = 214.0;
+/// The size column's width.
+const SIZE_W: f32 = 74.0;
+
+/// "Quick select" with room for its menu's arrow (`menu_arrow`), in this language.
+pub(crate) fn quick_label() -> String {
+    // i18n: Add torrent, a button opening a menu of quick choices (a season, the videos only, without samples and extras...)
+    format!("{}    ", crate::i18n::t("Quick select"))
+}
+
+/// The arrow of a button that opens a menu, at its trailing edge (`rc` on screen).
+pub(crate) fn menu_arrow(p: &egui::Painter, rc: Rect, on: bool) {
+    let x = if winui::rtl() {
+        rc.left() + 11.0
+    } else {
+        rc.right() - 11.0
+    };
+    let y = rc.center().y + 1.0;
+    let color = if on { winui::TEXT() } else { winui::MUTED() };
+    p.add(egui::Shape::convex_polygon(
+        vec![
+            pos2(x - 3.5, y - 2.0),
+            pos2(x + 3.5, y - 2.0),
+            pos2(x, y + 2.0),
+        ],
+        color,
+        Stroke::NONE,
+    ));
+}
+
+/// What a file is, said plainly (the file lists' Type column, `media::label`).
+pub(crate) fn label_text(label: Label) -> String {
+    use crate::i18n::{fmt, integer, t};
+    match label {
+        Label::Episode(e) if e.season == 0 => fmt(
+            // i18n: a torrent's file: a series' special episode (not in a season); {episode} = its number
+            t("Special {episode}"),
+            &[("episode", &integer(e.episode.into()))],
+        ),
+        Label::Episode(e) if e.last > e.episode => fmt(
+            // i18n: a torrent's file, short: episodes {first} to {last} of season {season} in one video ("S1 · E1–2")
+            t("S{season} · E{first}–{last}"),
+            &[
+                ("season", &integer(e.season.into())),
+                ("first", &integer(e.episode.into())),
+                ("last", &integer(e.last.into())),
+            ],
+        ),
+        Label::Episode(e) => fmt(
+            // i18n: a torrent's file, short: season {season}, episode {episode} of a series ("S1 · E2")
+            t("S{season} · E{episode}"),
+            &[
+                ("season", &integer(e.season.into())),
+                ("episode", &integer(e.episode.into())),
+            ],
+        ),
+        // i18n: a torrent's file: a video (not a series' episode, sample or extra)
+        Label::Video => t("Video").to_owned(),
+        // i18n: a torrent's file: the few seconds of a video a release comes with to show its quality
+        Label::Sample => t("Sample").to_owned(),
+        // i18n: a torrent's file: a bonus (a trailer, a featurette, a creditless opening, screenshots...)
+        Label::Extra => t("Extra").to_owned(),
+        Label::Subtitle(Some(code)) => fmt(
+            // i18n: a torrent's file: subtitles in a language ("Subtitles · English")
+            t("Subtitles · {language}"),
+            &[("language", language_name(code))],
+        ),
+        // i18n: a torrent's file: subtitles whose language its name doesn't say
+        Label::Subtitle(None) => t("Subtitles").to_owned(),
+        // i18n: a torrent's file: music or other sound
+        Label::Audio => t("Sound").to_owned(),
+        // i18n: a torrent's file: a picture (a cover, a poster)
+        Label::Image => t("Picture").to_owned(),
+        // i18n: a torrent's file: text (release notes, checksums)
+        Label::Text => t("Text").to_owned(),
+        // i18n: a torrent's file: an archive (zip, rar, 7z, a disc image...)
+        Label::Archive => t("Archive").to_owned(),
+        Label::Other => String::new(),
+    }
+}
+
+/// A language's name, from its code (`media::subtitle_language`).
+fn language_name(code: &str) -> &'static str {
+    use crate::i18n::t;
+    // i18n: a language's name, after "Subtitles · "
+    match code {
+        "en" => t("English"),
+        "fr" => t("French"),
+        "es" => t("Spanish"),
+        "pt" => t("Portuguese"),
+        "de" => t("German"),
+        "it" => t("Italian"),
+        "nl" => t("Dutch"),
+        "ru" => t("Russian"),
+        "ar" => t("Arabic"),
+        "zh" => t("Chinese"),
+        "ja" => t("Japanese"),
+        "ko" => t("Korean"),
+        "tr" => t("Turkish"),
+        "pl" => t("Polish"),
+        "sv" => t("Swedish"),
+        "da" => t("Danish"),
+        "fi" => t("Finnish"),
+        "no" => t("Norwegian"),
+        "hi" => t("Hindi"),
+        "id" => t("Indonesian"),
+        "vi" => t("Vietnamese"),
+        "he" => t("Hebrew"),
+        "el" => t("Greek"),
+        "cs" => t("Czech"),
+        "hu" => t("Hungarian"),
+        "ro" => t("Romanian"),
+        "uk" => t("Ukrainian"),
+        "fa" => t("Persian"),
+        "th" => t("Thai"),
+        "ms" => t("Malay"),
+        "bn" => t("Bengali"),
+        "sw" => t("Swahili"),
+        _ => "",
+    }
+}
+
+/// A menu entry's label made at run time (a season's), kept for good: a menu takes labels that
+/// last (`MenuEntry`). Each one is made once.
+fn kept(label: String) -> &'static str {
+    static KEPT: std::sync::Mutex<Vec<&'static str>> = std::sync::Mutex::new(Vec::new());
+    let mut kept = KEPT.lock().unwrap_or_else(|e| e.into_inner());
+    if let Some(k) = kept.iter().find(|k| **k == label) {
+        return k;
+    }
+    let k: &'static str = Box::leak(label.into_boxed_str());
+    kept.push(k);
+    k
+}
+
+/// A season's name in the Quick select menu: "Season 2", or "Specials" (season 0).
+fn season_label(season: u32) -> &'static str {
+    if season == 0 {
+        // i18n: Quick select menu: a series' special episodes (season 0)
+        return kept(crate::i18n::t("Specials").to_owned());
+    }
+    kept(crate::i18n::fmt(
+        // i18n: Quick select menu: one season of a series
+        crate::i18n::t("Season {n}"),
+        &[("n", &crate::i18n::integer(season.into()))],
+    ))
+}
+
+/// Quick select's menu (Add torrent's, the Files tab's): the choices that make sense for what
+/// the torrent holds. `select_all`: Select all first (the Files tab has no button for it; never
+/// Select none there, a torrent downloads at least one file).
+pub(crate) fn quick_entries(c: &Contents, select_all: bool) -> Vec<crate::chrome::MenuEntry<Pick>> {
+    use crate::chrome::MenuEntry;
+    let mut v = Vec::new();
+    if select_all {
+        // i18n: Quick select (a torrent's Files tab): tick every file
+        v.push(MenuEntry::Item("Select &all", Pick::All, true, false));
+        v.push(MenuEntry::Sep);
+    }
+    if c.videos == 0 && c.audio > 0 {
+        // i18n: Quick select: only the music (the torrent has no videos)
+        v.push(MenuEntry::Item("&Audio only", Pick::Videos, true, false));
+    } else {
+        // i18n: Quick select: only the videos, not their samples, extras, subtitles or texts
+        v.push(MenuEntry::Item(
+            "&Videos only",
+            Pick::Videos,
+            c.videos > 0,
+            false,
+        ));
+    }
+    v.push(MenuEntry::Item(
+        // i18n: Quick select: the videos and the subtitles that go with each
+        "Videos + s&ubtitles",
+        Pick::VideosAndSubtitles,
+        c.videos > 0 && c.subtitles > 0,
+        false,
+    ));
+    v.push(MenuEntry::Item(
+        // i18n: Quick select: untick the samples, trailers, featurettes and other bonuses
+        "No samples or &extras",
+        Pick::NoExtras,
+        c.extras > 0,
+        false,
+    ));
+    if c.seasons.len() > 1 {
+        let seasons = c
+            .seasons
+            .iter()
+            .map(|s| MenuEntry::Item(season_label(*s), Pick::Season(*s), true, false))
+            .collect();
+        // i18n: Quick select: a submenu of the series' seasons, to choose one
+        v.push(MenuEntry::Sub("&Season", true, seasons));
+    }
+    v.push(MenuEntry::Sep);
+    v.push(MenuEntry::Item(
+        // i18n: Quick select: tick what isn't ticked, untick what is
+        "&Invert",
+        Pick::Invert,
+        true,
+        false,
+    ));
+    v
 }
 
 /// The rows shown: the root, and the children of every open folder, depth first.
@@ -1946,6 +2246,74 @@ mod tests {
         let mut open = open;
         open[disc1] = false;
         assert_eq!(visible_rows(&t, &open).len(), 5);
+    }
+
+    /// A season pack: folders as people sort them ("Season 2" before "Season 10"), episodes in
+    /// order, each file saying what it is; Quick select offers what makes sense for it.
+    #[test]
+    fn a_season_pack_lists_its_episodes_in_order_and_says_what_each_is() {
+        let m = meta(&[
+            ("Season 1/Show.S01E10.mkv", 9),
+            ("Season 10/Show.S10E01.mkv", 9),
+            ("Season 1/Show.S01E02.mkv", 9),
+            ("Season 2/Show.S02E01E02.mkv", 9),
+            ("Season 1/Show.S01E02.en.srt", 1),
+            ("Sample/show.sample.mkv", 1),
+        ]);
+        let t = build_tree(&m);
+        let open = vec![true; t.len()];
+        let rows: Vec<(&str, String)> = visible_rows(&t, &open)
+            .into_iter()
+            .map(|n| {
+                (
+                    t[n].name.as_str(),
+                    t[n].label.map(label_text).unwrap_or_default(),
+                )
+            })
+            .collect();
+        let names: Vec<&str> = rows.iter().map(|r| r.0).collect();
+        assert_eq!(
+            names,
+            [
+                "Set",
+                "Sample",
+                "show.sample.mkv",
+                "Season 1",
+                "Show.S01E02.mkv",
+                "Show.S01E02.en.srt",
+                "Show.S01E10.mkv",
+                "Season 2",
+                "Show.S02E01E02.mkv",
+                "Season 10",
+                "Show.S10E01.mkv",
+            ]
+        );
+        let what = |name: &str| rows.iter().find(|r| r.0 == name).unwrap().1.clone();
+        assert_eq!(what("Show.S01E10.mkv"), "S1 · E10");
+        assert_eq!(what("Show.S02E01E02.mkv"), "S2 · E1–2");
+        assert_eq!(what("Show.S01E02.en.srt"), "Subtitles · English");
+        assert_eq!(what("show.sample.mkv"), "Sample");
+        assert_eq!(what("Season 1"), "", "a folder says nothing");
+        let entries = quick_entries(&media::contents(&m.files), false);
+        let on = |label: &str| {
+            entries.iter().any(|e| {
+                matches!(e, crate::chrome::MenuEntry::Item(l, _, true, _)
+                    | crate::chrome::MenuEntry::Sub(l, true, _) if *l == label)
+            })
+        };
+        assert!(on("&Videos only") && on("Videos + s&ubtitles"));
+        assert!(on("No samples or &extras"));
+        assert!(on("&Season"), "three seasons");
+        // One video: no season to choose, nothing to skip.
+        let one = quick_entries(&media::contents(&meta(&[("Film.mkv", 9)]).files), false);
+        assert!(
+            !one.iter()
+                .any(|e| matches!(e, crate::chrome::MenuEntry::Sub(..)))
+        );
+        assert!(one.iter().any(|e| matches!(
+            e,
+            crate::chrome::MenuEntry::Item("No samples or &extras", _, false, _)
+        )));
     }
 
     #[test]

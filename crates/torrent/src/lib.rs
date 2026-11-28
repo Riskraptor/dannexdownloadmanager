@@ -25,6 +25,7 @@ use librqbit::{
 pub mod blocklist;
 pub mod media;
 mod names;
+mod parking;
 pub mod trackers;
 mod watch;
 pub mod webseed;
@@ -96,6 +97,16 @@ pub fn magnet_link(torrent: &[u8]) -> Option<String> {
     Some(link)
 }
 
+/// The folder in a session's state folder (`Config::state_dir`) where the parts of pieces that
+/// unticked files share with ticked ones are kept (`parking`), a folder per torrent.
+const PARTS: &str = "parts";
+
+/// Forget what was kept of `hash`'s unticked files (`parking`) in the session state folder
+/// `state_dir`: the torrent is gone from the list.
+pub fn discard_parts(state_dir: &Path, hash: &str) {
+    let _ = std::fs::remove_dir_all(state_dir.join(PARTS).join(hash.to_ascii_lowercase()));
+}
+
 /// Read the safe file list from a saved torrent without starting a session.
 pub fn files_from_bytes(torrent: &[u8]) -> Result<Vec<FileEntry>, TorrentError> {
     check_bytes(torrent)?;
@@ -116,8 +127,9 @@ pub fn files_from_bytes(torrent: &[u8]) -> Result<Vec<FileEntry>, TorrentError> 
 /// (whose names it can't check): the app adds those again itself, through `add` and its own
 /// copy. The rest keep only the trackers DDM may contact (`trackers`, `proxied`), in the list and
 /// in their .torrent. Rewritten through a temporary file; a list that can't be read is left to
-/// librqbit.
-fn prepare_saved(dir: &Path, proxied: bool) {
+/// librqbit. Each one kept tells `parking` its chosen files and folder (its files are opened as
+/// the session restores it).
+fn prepare_saved(dir: &Path, proxied: bool, parking: &parking::Registry) {
     let db = dir.join("session.json");
     let Ok(text) = std::fs::read_to_string(&db) else {
         return;
@@ -151,6 +163,14 @@ fn prepare_saved(dir: &Path, proxied: bool) {
             let before = list.len();
             list.retain(|t| t.as_str().is_some_and(|t| trackers::allowed(t, proxied)));
             changed |= list.len() != before;
+        }
+        if let Some(folder) = entry.get("output_folder").and_then(|f| f.as_str()) {
+            let files = entry.get("only_files").and_then(|f| f.as_array()).map(|f| {
+                f.iter()
+                    .filter_map(|i| i.as_u64().map(|i| i as usize))
+                    .collect()
+            });
+            parking.want(&hash, files, PathBuf::from(folder));
         }
         true
     });
@@ -261,8 +281,9 @@ impl Meta {
     }
 
     /// Its files (padding never counts) that already exist where it would write them in `dir`
-    /// (`folder_in`). Unticked ones count too: librqbit opens every file of the torrent, and
-    /// writes into an unticked one the parts of a piece it shares with a ticked one.
+    /// (`folder_in`). Unticked ones count too: one that is there with something in it is opened
+    /// with the others (`parking`), and gets the parts of the pieces it shares with ticked ones;
+    /// an unticked file that isn't there is never made.
     pub fn existing_in(&self, dir: &Path) -> Vec<PathBuf> {
         let base = self.folder_in(dir);
         self.files
@@ -495,6 +516,8 @@ pub struct Torrents {
     /// Torrents waiting for their check to end before they pause ([`Torrents::pause`]); a Start
     /// meanwhile takes the pause back ([`Torrents::resume`]).
     pause_after_check: Arc<std::sync::Mutex<std::collections::HashSet<String>>>,
+    /// Each torrent's chosen files, for its storage: unticked files never reach its folder.
+    parking: Arc<parking::Registry>,
 }
 
 pub(crate) type Handle = Arc<librqbit::ManagedTorrent>;
@@ -729,6 +752,7 @@ impl Torrents {
             ..Default::default()
         };
         // A list librqbit can't read would stop the session from starting: only a file there.
+        let parking = Arc::new(parking::Registry::new(cfg.state_dir.join(PARTS)));
         let blocklist_url = cfg
             .blocklist
             .as_deref()
@@ -771,6 +795,10 @@ impl Torrents {
             },
             bind_ip,
             fastresume: true,
+            // Only the files ticked reach the torrent's folder (`parking`).
+            default_storage_factory: Some(librqbit::storage::StorageFactoryExt::boxed(
+                parking::Factory(parking.clone()),
+            )),
             persistence: Some(SessionPersistenceConfig::Json {
                 folder: Some(cfg.state_dir.join("session")),
             }),
@@ -786,7 +814,7 @@ impl Torrents {
             configure_http_client: Some(Arc::new(mdm_engine::tls::configure)),
             ..Default::default()
         };
-        prepare_saved(&cfg.state_dir.join("session"), proxied);
+        prepare_saved(&cfg.state_dir.join("session"), proxied, &parking);
         let saved_nodes = dht_on && cfg.state_dir.join("dht.json").is_file();
         let output = cfg.state_dir.join("unsorted");
         let port = cfg.port.or(saved).unwrap_or(0);
@@ -832,6 +860,7 @@ impl Torrents {
             checks,
             watch,
             pause_after_check: Default::default(),
+            parking,
         })
     }
 
@@ -989,6 +1018,8 @@ impl Torrents {
             .as_string();
         let torrent =
             trackers::filter_torrent(torrent, self.proxied).unwrap_or_else(|| torrent.to_vec());
+        // Its storage opens only these files (`parking`).
+        self.parking.want(&wanted, files.clone(), folder.to_owned());
         let opts = AddTorrentOptions {
             paused,
             only_files: files,
@@ -1085,7 +1116,7 @@ impl Torrents {
     pub fn files(&self, hash: &str) -> Option<(Vec<FileEntry>, Option<Vec<usize>>, u32)> {
         let h = self.session.get(id(hash).ok()?)?;
         let (files, piece) = files_of(&h)?;
-        Some((files, h.only_files(), piece))
+        Some((files, chosen_of(&h), piece))
     }
 
     pub fn trackers(&self, hash: &str) -> Vec<String> {
@@ -1113,6 +1144,17 @@ impl Torrents {
         impl tokio::io::AsyncRead + tokio::io::AsyncSeek + Send + Unpin + 'static,
         TorrentError,
     > {
+        // Played while unticked: it gets its own file first (`parking`), its pieces then go there.
+        if let Some(h) = self.session.get(id(hash)?) {
+            let unparked = h
+                .with_metadata(|m| {
+                    self.parking
+                        .unpark(hash, &[file_index], h.shared(), m)
+                        .map_err(engine)
+                })
+                .map_err(engine)?;
+            unparked?;
+        }
         self.api
             .api_stream(id(hash)?, file_index)
             .await
@@ -1222,16 +1264,69 @@ impl Torrents {
         Ok(())
     }
 
-    /// Change which files are downloaded.
+    /// Change which files are downloaded, running, paused or checking. A file ticked now gets
+    /// its own file with what its neighbours' pieces brought of it; one unticked now leaves the
+    /// folder when DDM made it and none of its own pieces is there (`parking`).
     pub async fn choose(&self, hash: &str, files: &HashSet<usize>) -> Result<(), TorrentError> {
-        let h = self.session.get(id(hash)?).ok_or(TorrentError::Unknown)?;
-        let res = self
-            .session
-            .update_only_files(&h, files)
-            .await
-            .map_err(engine);
+        let res = self.choose_now(hash, files).await;
         self.refresh(hash);
         res
+    }
+
+    async fn choose_now(&self, hash: &str, files: &HashSet<usize>) -> Result<(), TorrentError> {
+        let h = self.session.get(id(hash)?).ok_or(TorrentError::Unknown)?;
+        let mut list: Vec<usize> = files.iter().copied().collect();
+        list.sort_unstable();
+        self.parking
+            .want(hash, Some(list.clone()), h.output_folder().to_owned());
+        // librqbit refuses to change a torrent checking its files: once it is checked. A check
+        // paused (and so stopped) never ends: it is added again with these files, still paused.
+        let st = h.stats();
+        if let TorrentStatsState::Initializing { paused } = st.state {
+            if paused && check_halted(&self.checks, hash, st.progress_bytes) {
+                let torrent = h
+                    .with_metadata(|m| m.torrent_bytes.to_vec())
+                    .map_err(engine)?;
+                drop(h);
+                return self
+                    .readd_now(hash, &torrent, false, Some(Some(list)))
+                    .await;
+            }
+            h.wait_until_initialized().await.map_err(engine)?;
+        }
+        let before = h.only_files();
+        let was = |i: usize| before.as_ref().is_none_or(|b| b.contains(&i));
+        let ticked: Vec<usize> = list.iter().copied().filter(|i| !was(*i)).collect();
+        if !ticked.is_empty() {
+            let unparked = h
+                .with_metadata(|m| {
+                    self.parking
+                        .unpark(hash, &ticked, h.shared(), m)
+                        .map_err(engine)
+                })
+                .map_err(engine)?;
+            unparked?;
+        }
+        self.session
+            .update_only_files(&h, files)
+            .await
+            .map_err(engine)?;
+        let count = h.with_metadata(|m| m.file_infos.len()).unwrap_or(0);
+        let unticked: Vec<usize> = (0..count)
+            .filter(|i| was(*i) && !files.contains(i))
+            .collect();
+        if !unticked.is_empty() {
+            let have = pieces_of(&self.api, id(hash)?);
+            let gone = self.parking.park(hash, &unticked, &have);
+            if !gone.is_empty() {
+                tracing::info!(
+                    "torrents: {} unticked files taken out of the torrent's folder (nothing of \
+                     theirs downloaded)",
+                    gone.len()
+                );
+            }
+        }
+        Ok(())
     }
 
     /// Take it out of the session and add it again from `torrent` (its .torrent, perhaps with
@@ -1246,16 +1341,32 @@ impl Torrents {
         torrent: &[u8],
         recheck: bool,
     ) -> Result<(), TorrentError> {
-        let res = self.readd_now(hash, torrent, recheck).await;
+        let res = self.readd_now(hash, torrent, recheck, None).await;
         self.refresh(hash);
         res
     }
 
+    /// [`Self::readd`] with these files chosen (indexes into `Meta::files`; None: all): the
+    /// ones the app keeps for it, whatever the session had.
+    pub async fn readd_with(
+        &self,
+        hash: &str,
+        torrent: &[u8],
+        recheck: bool,
+        files: Option<Vec<usize>>,
+    ) -> Result<(), TorrentError> {
+        let res = self.readd_now(hash, torrent, recheck, Some(files)).await;
+        self.refresh(hash);
+        res
+    }
+
+    /// `files`: the files to choose (None: the ones it has).
     async fn readd_now(
         &self,
         hash: &str,
         torrent: &[u8],
         recheck: bool,
+        files: Option<Option<Vec<usize>>>,
     ) -> Result<(), TorrentError> {
         check_bytes(torrent)?;
         let h = self.session.get(id(hash)?).ok_or(TorrentError::Unknown)?;
@@ -1265,7 +1376,7 @@ impl Torrents {
                 .map_err(engine)?
                 .output_folder,
         );
-        let (files, paused) = (h.only_files(), h.is_paused());
+        let (files, paused) = (files.unwrap_or_else(|| h.only_files()), h.is_paused());
         let limits = self.torrent_limits(hash);
         let order = h.piece_order();
         drop(h);
@@ -1318,13 +1429,17 @@ impl Torrents {
         res.map_err(engine)
     }
 
-    /// Take it out of the session; the files stay unless `delete_files`.
+    /// Take it out of the session; the files stay unless `delete_files` (what was kept of its
+    /// unticked files then goes too, `parking`).
     pub async fn remove(&self, hash: &str, delete_files: bool) -> Result<(), TorrentError> {
         let res = self
             .session
             .delete(id(hash)?, delete_files)
             .await
             .map_err(engine);
+        if delete_files {
+            let _ = std::fs::remove_dir_all(self.parking.dir(hash));
+        }
         self.refresh(hash);
         res
     }
@@ -1499,14 +1614,19 @@ fn stats_of(h: &librqbit::ManagedTorrent, hash: &str, checks: &Checks) -> Stats 
         TorrentStatsState::Live if s.finished => Phase::Finished,
         TorrentStatsState::Live => Phase::Downloading,
     };
+    let (mut done, mut total) = (s.progress_bytes, s.total_bytes);
     if !matches!(s.state, TorrentStatsState::Initializing { .. }) {
         checks.lock().unwrap().remove(hash);
+        // While it checks: what is checked of the whole torrent. Then its chosen files only.
+        if let Some((d, t)) = chosen_bytes(h, &s.file_progress) {
+            (done, total) = (d, t);
+        }
     }
     Stats {
         phase,
         checked: (phase == Phase::Checking).then_some(s.progress_bytes),
-        done: s.progress_bytes,
-        total: s.total_bytes,
+        done,
+        total,
         uploaded: s.uploaded_bytes,
         fetched: live.map_or(0, |l| l.snapshot.fetched_bytes),
         down_speed: live.map_or(0.0, |l| mib(l.download_speed.mbps)),
@@ -1516,6 +1636,39 @@ fn stats_of(h: &librqbit::ManagedTorrent, hash: &str, checks: &Checks) -> Stats 
         peers_seen: live.map_or(0, |l| l.snapshot.peer_stats.seen as usize),
         error: s.error.clone(),
     }
+}
+
+/// Its chosen files (None: all), in order (librqbit keeps a changed choice in any order).
+fn chosen_of(h: &librqbit::ManagedTorrent) -> Option<Vec<usize>> {
+    let mut files = h.only_files()?;
+    files.sort_unstable();
+    Some(files)
+}
+
+/// Its chosen files' bytes there and in all (padding never counts), from each file's bytes
+/// there (`file_done`): what the person chose, to the byte. librqbit's counts are whole pieces,
+/// with the parts of unticked files in the pieces they share with ticked ones.
+fn chosen_bytes(h: &librqbit::ManagedTorrent, file_done: &[u64]) -> Option<(u64, u64)> {
+    let only = h.only_files();
+    h.with_metadata(|m| {
+        let mut chosen = vec![only.is_none(); m.file_infos.len()];
+        for i in only.iter().flatten() {
+            if let Some(c) = chosen.get_mut(*i) {
+                *c = true;
+            }
+        }
+        m.file_infos
+            .iter()
+            .enumerate()
+            .filter(|(i, f)| chosen[*i] && !f.attrs.padding)
+            .fold((0, 0), |(d, t), (i, f)| {
+                (
+                    d + file_done.get(i).copied().unwrap_or(0).min(f.len),
+                    t + f.len,
+                )
+            })
+    })
+    .ok()
 }
 
 /// A torrent's files and piece size, from its metadata (which doesn't wait on its state).
@@ -1572,7 +1725,7 @@ fn pieces_of(api: &Api, i: TorrentIdOrHash) -> Vec<bool> {
 fn read_one(h: &Handle, hash: &str, checks: &Checks) -> watch::Seen {
     watch::Seen {
         stats: stats_of(h, hash, checks),
-        chosen: h.only_files(),
+        chosen: chosen_of(h),
         handle: Some(h.clone()),
         swarm: None,
     }
@@ -2188,10 +2341,17 @@ mod tests {
         let doc = serde_json::json!({ "torrents": { "0": {
             "info_hash": hash,
             "trackers": ["udp://t.example:1337/a", local, "https://t.example/a"],
-            "output_folder": "x", "only_files": null, "is_paused": true,
+            "output_folder": "x", "only_files": [0], "is_paused": true,
         }}});
         std::fs::write(dir.path().join("session.json"), doc.to_string()).unwrap();
-        prepare_saved(dir.path(), true);
+        let parking = parking::Registry::new(dir.path().join("parts"));
+        prepare_saved(dir.path(), true, &parking);
+        // Its storage will open the files chosen, in its folder (`parking`).
+        let wanted = parking.wanted(&hash).expect("told to parking");
+        assert_eq!(
+            (wanted.files, wanted.folder),
+            (Some(vec![0]), PathBuf::from("x"))
+        );
         let back: serde_json::Value = serde_json::from_str(
             &std::fs::read_to_string(dir.path().join("session.json")).unwrap(),
         )
@@ -3050,6 +3210,82 @@ mod tests {
             assert!(std::time::Instant::now() < deadline, "its files stayed");
             tokio::time::sleep(Duration::from_millis(100)).await;
         }
+        seeder.stop().await;
+        leecher.stop().await;
+    }
+
+    /// A magnet link: its file list comes from the swarm (a DHT node names the seeder), one file
+    /// is chosen from it, and only that file reaches the folder, whole; the sizes are its own.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+    async fn a_magnets_files_are_chosen_from_its_file_list() {
+        let tmp = tempfile::tempdir().unwrap();
+        let src = tmp.path().join("seed").join("set");
+        std::fs::create_dir_all(&src).unwrap();
+        let sizes = [300_000usize, 120_001, 50_000];
+        for (k, len) in sizes.iter().enumerate() {
+            let data: Vec<u8> = (0..*len).map(|i| ((i * 13 + k) % 251) as u8).collect();
+            std::fs::write(src.join(format!("{k}.bin")), data).unwrap();
+        }
+        let torrent = make_torrent(&src).await;
+        let seeder = Torrents::start(offline(&tmp.path().join("s1")))
+            .await
+            .unwrap();
+        let hash = seeder
+            .add(&torrent, &src, None, Vec::new(), false)
+            .await
+            .unwrap();
+        let deadline = std::time::Instant::now() + Duration::from_secs(20);
+        while seeder.stats(&hash).unwrap().phase != Phase::Finished {
+            assert!(std::time::Instant::now() < deadline, "seeder never checked");
+            tokio::time::sleep(Duration::from_millis(100)).await;
+        }
+        let node = dht_node_with(seeder.listen_addr().expect("seeder listens"), Vec::new()).await;
+        let leecher = Torrents::start(Config {
+            dht: true,
+            dht_bootstrap: Some(vec![node.to_string()]),
+            ..offline(&tmp.path().join("s2"))
+        })
+        .await
+        .unwrap();
+        let magnet = Source::Magnet(format!("magnet:?xt=urn:btih:{hash}&dn=set"));
+        let meta = leecher
+            .metadata(&magnet, Duration::from_secs(20), None)
+            .await
+            .unwrap();
+        let middle = meta
+            .files
+            .iter()
+            .position(|f| f.path.ends_with("1.bin"))
+            .unwrap();
+        let out = meta.folder_in(&tmp.path().join("got"));
+        let h = leecher
+            .add(
+                &meta.torrent,
+                &out,
+                Some(vec![middle]),
+                meta.peers.clone(),
+                false,
+            )
+            .await
+            .unwrap();
+        let deadline = std::time::Instant::now() + Duration::from_secs(30);
+        let s = loop {
+            let s = leecher.stats(&h).unwrap();
+            if s.phase == Phase::Finished {
+                break s;
+            }
+            assert!(
+                std::time::Instant::now() < deadline,
+                "never finished: {s:?}"
+            );
+            tokio::time::sleep(Duration::from_millis(100)).await;
+        };
+        assert_eq!((s.done, s.total), (sizes[1] as u64, sizes[1] as u64));
+        assert_eq!(
+            std::fs::read(out.join("1.bin")).unwrap(),
+            std::fs::read(src.join("1.bin")).unwrap()
+        );
+        assert!(!out.join("0.bin").exists() && !out.join("2.bin").exists());
         seeder.stop().await;
         leecher.stop().await;
     }
