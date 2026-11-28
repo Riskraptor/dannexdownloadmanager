@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 import assert from "node:assert/strict";
-import { code, settle, ok } from "./harness.mjs";
+import { settle, ok } from "./harness.mjs";
 
 const pageEnglish = JSON.parse(readFileSync(new URL("../../../extension/_locales/en/messages.json", import.meta.url), "utf8"));
 // English's text of `key`, with its placeholders filled.

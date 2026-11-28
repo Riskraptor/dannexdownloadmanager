@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import vm from "node:vm";
 import assert from "node:assert/strict";
 import { videoSource, fakeApi, load, settle, natives, ok } from "./harness.mjs";
-import { button, ownAsk, ON } from "./helpers.mjs";
+import { ownAsk, ON } from "./helpers.mjs";
 
 // The rules carry the keys a click is held with and the right-click items to show, as Options
 // offers them (anything else: none); the menu is made again only when its items change; the
