@@ -1,0 +1,289 @@
+//! A running download: its speed measurement, what came over the network, and the row following
+//! it at each frame (`Item::poll`).
+
+use super::*;
+
+/// A running download and its speed measurement.
+pub struct Live {
+    pub dl: Job,
+    pub rate: f64,
+    sample: (Instant, u64),
+    /// The engine's last event already copied into the item's log.
+    seen: u64,
+    /// What its figures say came over the network (`Item::arrived`).
+    arrivals: Arrivals,
+    /// When it started from nothing, until its first bytes came (then logged, #3: the time to
+    /// them); none for a download that goes on.
+    started: Option<(Instant, u64)>,
+}
+
+impl Live {
+    pub fn new(dl: Job, downloaded: u64) -> Self {
+        Live {
+            dl,
+            seen: 0,
+            rate: 0.0,
+            sample: (Instant::now(), downloaded),
+            arrivals: Arrivals::new(downloaded),
+            started: (downloaded == 0).then(|| (Instant::now(), downloaded)),
+        }
+    }
+}
+
+/// The bytes a running download's figures say came over the network (statistics and the speed
+/// graphs, beyond IDM): what goes past the most they have said, from what was there when it
+/// started. Not while it probes (its figure isn't its start yet), nor what a torrent's check
+/// reads (the figure after it is the start again); one that goes back (started over) counts
+/// again once past what it had.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) struct Arrivals {
+    counted: u64,
+    /// A check ran: the next figure is the start again.
+    recount: bool,
+}
+
+impl Arrivals {
+    pub(super) fn new(start: u64) -> Self {
+        Arrivals {
+            counted: start,
+            recount: false,
+        }
+    }
+
+    /// What the figure `downloaded`, in `state`, adds.
+    pub(super) fn take(&mut self, state: State, downloaded: u64) -> u64 {
+        match state {
+            State::Probing => 0,
+            State::Verifying => {
+                self.recount = true;
+                0
+            }
+            _ if std::mem::take(&mut self.recount) => {
+                self.counted = downloaded;
+                0
+            }
+            _ => {
+                let new = downloaded.saturating_sub(self.counted);
+                self.counted = self.counted.max(downloaded);
+                new
+            }
+        }
+    }
+}
+
+/// Entries kept in an item's event log.
+pub const LOG: usize = 50;
+
+pub(super) fn push_log(log: &mut Vec<(i64, String)>, at: i64, text: String) {
+    if log.len() >= LOG {
+        log.remove(0);
+    }
+    log.push((at, text));
+}
+
+/// The size a row shows after a snapshot: the server's when it said one, else what was known. A
+/// download that ended without one is as long as what came down, not what the browser announced
+/// for the file it was going to fetch (#374).
+pub(super) fn size_after(
+    state: State,
+    server: Option<u64>,
+    downloaded: u64,
+    known: Option<u64>,
+) -> Option<u64> {
+    match server {
+        None if state == State::Done => Some(downloaded),
+        server => server.or(known),
+    }
+}
+
+impl Item {
+    /// Pull the engine's snapshot into the row. Returns true when the download just ended.
+    pub fn poll(&mut self) -> bool {
+        let Some(live) = &mut self.live else {
+            return false;
+        };
+        let s = live.dl.snapshot();
+        // What came since the last look (statistics, speed graphs).
+        self.arrived += live.arrivals.take(s.state, s.downloaded);
+        // Its first bytes since it started (#3), once.
+        if let Some((at, from)) = live.started
+            && s.downloaded > from
+        {
+            live.started = None;
+            tracing::info!(
+                "start time: download {}: first bytes {} ms after it started",
+                self.id,
+                crate::starttime::ms(at)
+            );
+        }
+        // The service's id for a torrent sent to it (#44), kept to continue after a restart.
+        if let (Job::Remote(r), Some(spec)) = (&live.dl, self.remote.as_mut())
+            && spec.transfer.is_none()
+        {
+            spec.transfer = r.transfer();
+        }
+        if let Some(server) = &s.server {
+            self.server = Some(crate::whereis::Seen::from(server));
+        }
+        self.downloaded = s.downloaded;
+        self.size = size_after(s.state, s.size, s.downloaded, self.size);
+        // A video's size is an estimate until its run knows the real one (#2).
+        if let Job::Video { job, .. } = &live.dl
+            && let Some(exact) = job.size_exact()
+        {
+            self.size_approx = !exact && self.size.is_some();
+        }
+        self.resumable = s.resumable.or(self.resumable);
+        if let Some(f) = &s.file {
+            // Named now: a later start from scratch keeps this name, and its file is its own.
+            let guessed = std::mem::take(&mut self.name_from_url);
+            self.number_at_start = false;
+            if *f != self.dest {
+                // The file as saved (a video's real extension, a numbered duplicate, the name
+                // the server gave).
+                self.dest = f.clone();
+                if let Some(name) = f.file_name() {
+                    self.file_name = name.to_string_lossy().into_owned();
+                }
+                // The guess's category was the address's: the real name's now (the file stays
+                // in the folder it was started in).
+                if guessed {
+                    self.category = Category::of(&self.file_name);
+                }
+            }
+        }
+        let dt = live.sample.0.elapsed().as_secs_f64();
+        if dt >= 0.5 {
+            let inst = s.downloaded.saturating_sub(live.sample.1) as f64 / dt;
+            live.rate = if live.rate == 0.0 {
+                inst
+            } else {
+                0.6 * live.rate + 0.4 * inst
+            };
+            live.sample = (Instant::now(), s.downloaded);
+        }
+        let seen = live.seen;
+        for e in s.events.iter().filter(|e| e.seq > seen) {
+            let at =
+                e.at.duration_since(std::time::UNIX_EPOCH)
+                    .map_or(0, |d| d.as_secs() as i64);
+            live.seen = e.seq;
+            push_log(&mut self.log, at, e.text.clone());
+        }
+        self.snap = Some(s.clone());
+        let ended = match s.state {
+            State::Probing | State::Downloading | State::Verifying | State::Completing => None,
+            State::Done => Some(Status::Complete),
+            State::Cancelled => Some(Status::Stopped),
+            State::Failed => Some(Status::Error),
+        };
+        match ended {
+            Some(status) => {
+                self.status = status;
+                // In the interface language; the engine's English when it gave no failure.
+                self.error = s
+                    .failure
+                    .as_ref()
+                    .map(crate::errors::describe_download)
+                    .or(s.error);
+                // The site's bot check (#376): "Download with the browser" is offered. A stop
+                // leaves the mark as it was (it shows only on a failed row anyway).
+                if status != Status::Stopped {
+                    self.bot_check = crate::handback::after_run(
+                        self.bot_check.take(),
+                        s.failure.as_ref(),
+                        &self.context,
+                    );
+                }
+                if status == Status::Complete {
+                    self.downloaded = self.size.unwrap_or(self.downloaded);
+                    // A Metalink's piece hashes served the download; the list doesn't keep
+                    // them (a large file's are hundreds of KB). Its whole-file hash stays.
+                    self.pieces = None;
+                }
+                // A video and its subtitles (#68), marked as downloaded from the web once
+                // yt-dlp has saved them (and after any deferred rename in `App::poll`).
+                let mut notices = Vec::new();
+                if status == Status::Complete
+                    && let Some(Live {
+                        dl: Job::Video { job, url },
+                        ..
+                    }) = &self.live
+                    && matches!(url.scheme(), "http" | "https")
+                {
+                    let done = job.progress();
+                    // The subtitles the site wouldn't give: said in the log and the Download
+                    // complete window (the video is saved all the same).
+                    let site = url.host_str().unwrap_or("").trim_start_matches("www.");
+                    notices = done
+                        .sub_problems
+                        .iter()
+                        .map(|p| sub_notice(p, site))
+                        .collect();
+                    self.pending_mark = Some(PendingMark {
+                        main_file: s.file.clone(),
+                        side_files: done.side_files,
+                        gallery_files: Vec::new(),
+                        url: url.to_string(),
+                        referer: self.context.referer.clone(),
+                    });
+                }
+                // A gallery's files (#58), each marked as downloaded from the web after any
+                // deferred folder rename in `App::poll`.
+                if status == Status::Complete
+                    && let Some(Live {
+                        dl: Job::Gallery { job, url },
+                        ..
+                    }) = &self.live
+                {
+                    let known = job.known_files();
+                    let list = self.written_files.get_or_insert_with(Vec::new);
+                    // A set to look in: a gallery of many thousand files merged at once on the
+                    // window's thread (a list looked through for each would take seconds).
+                    let mut seen: std::collections::HashSet<std::path::PathBuf> =
+                        list.iter().cloned().collect();
+                    for p in known {
+                        if seen.insert(p.clone()) {
+                            list.push(p);
+                        }
+                    }
+                    if matches!(url.scheme(), "http" | "https") {
+                        self.pending_mark = Some(PendingMark {
+                            main_file: None,
+                            side_files: Vec::new(),
+                            gallery_files: job.saved(),
+                            url: url.to_string(),
+                            referer: None,
+                        });
+                    }
+                }
+                if status == Status::Complete
+                    && let Some(Live {
+                        dl: Job::Remote(r), ..
+                    }) = &self.live
+                {
+                    if r.preexisting_folder() {
+                        self.preexisting_folder = true;
+                    }
+                    let saved = r.saved_files();
+                    let list = self.written_files.get_or_insert_with(Vec::new);
+                    for p in saved {
+                        if !list.contains(&p) {
+                            list.push(p);
+                        }
+                    }
+                }
+                for n in &notices {
+                    self.note(n.clone());
+                }
+                self.notices = notices;
+                self.live = None;
+                // The session's last check numbers belong to the run just ended (a finished
+                // torrent leaves the session): not left saying "Checking" until the next tick.
+                self.torrent_check = None;
+                true
+            }
+            None => false,
+        }
+    }
+}
