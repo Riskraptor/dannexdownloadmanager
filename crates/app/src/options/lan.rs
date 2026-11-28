@@ -36,7 +36,7 @@ impl OptionsDialog {
         };
         ctx.request_repaint_after(std::time::Duration::from_millis(250));
         if let (Some(to), mdm_lan::PairView::Looking(found)) = (&self.lan_pair_to, lan.pairing())
-            && let Some(f) = found.iter().find(|f| f.name == *to)
+            && let Some(f) = found.iter().find(|f| f.name.eq_ignore_ascii_case(to))
         {
             lan.pair_with(&f.id);
             self.lan_pair_to = None;
