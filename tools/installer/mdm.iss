@@ -3,25 +3,31 @@
 ;
 ; Install for the current user (no administrator rights, %LOCALAPPDATA%\Programs) or for
 ; everyone (Program Files); the wizard asks. Tasks: browser integration (native messaging host
-; for Chrome, Edge, Brave and Firefox), .torrent files and magnet links, start with Windows, a
-; desktop shortcut. A running DDM is asked to save and quit first (/exit). Once the files are in,
-; the wizard gets the video helpers (yt-dlp, ffmpeg) under one generic line, "Finishing
-; installation...", with a progress bar: the installed program's --install-helpers downloads and
-; checks them as DDM always does (crates/app/src/autohelpers.rs). They can't be skipped and are
-; never named or explained (the owner's wish); offline, or when a download fails, the setup
-; finishes with one short note and DDM gets them by itself once it's online. The Finished page can open DDM's "Add Dannex
-; Download Manager to your browser" window (the extension is in the Chrome Web Store).
+; for Chrome, Edge, Brave and Firefox), .torrent files and magnet links, Dannex Player, start with
+; Windows, a desktop shortcut. A running DDM is closed first, in every mode and silently: it saves
+; its list and quits (ExitRunningApp below), so no "close the applications" page or question
+; comes. Once the files are in, the wizard gets the video helpers (yt-dlp, ffmpeg; Dannex Player
+; too when that box is ticked) under one generic line, "Finishing installation...", with a
+; progress bar: the installed program's --install-helpers (--player) downloads and checks them as
+; DDM always does (crates/app/src/autohelpers.rs). They can't be skipped and are never named or
+; explained (the owner's wish); offline, or when a download fails, the setup finishes with one
+; short note and DDM gets them by itself once it's online. The Finished page can open DDM's "Add
+; Dannex Download Manager to your browser" window (the extension is in the Chrome Web Store).
 ; Uninstalling asks whether to keep the download list and settings; removing them also removes
 ; DDM's sign-ins from Windows Credential Manager (dannexdownloadmanager --forget-sign-ins).
 ;
 ; The wizard speaks plainly (the owner's wish, 2026-11-27): what is installed, the few choices,
 ; done. No Ready page, no free-space line, no file names while copying; [Code] trims Inno's own
 ; texts where they say more than a person needs.
+;
+; A test build (tools/installer/test-setup.ps1 makes and runs it): /DTestBuild=<folder> gives the
+; setup its own AppId, name, folders, registry names, browser host name and data folder, all
+; under or named for that test, so installing and removing it never touches an installed DDM, its
+; data or its settings. The release build is the #else branch, unchanged by it.
 
 #ifndef AppVersion
   #define AppVersion "0.5.2"
 #endif
-#define AppName "Dannex Download Manager"
 #define AppExe "dannexdownloadmanager.exe"
 #define HostExe "dannexdownloadmanager-nmhost.exe"
 #define Root "..\.."
@@ -31,10 +37,51 @@
   #define Bin Root + "\target\release"
 #endif
 
+#ifdef TestBuild
+  ; Every name a test build writes, its own (test-setup.ps1 checks the real ones stay as they
+  ; were). The programs read the matching test settings from the environment ([Code]
+  ; TestEnvironment): MDM_OFFSCREEN copies never write the user's startup entry, associations or
+  ; installer language, and DDM_DATA_DIR keeps the list and the helpers in the test's folder.
+  #ifndef TestName
+    #define TestName "Dannex Download Manager Setup Test"
+  #endif
+  #define AppName TestName
+  #define AppIdValue "{{8E0D5A51-3C1B-4B8E-9F60-2D5B0C7A9E14}"
+  #define DataDir TestBuild + "\data"
+  #define ProgramsDir TestBuild + "\programs"
+  #define DesktopDir TestBuild + "\desktop"
+  #define RegKey "Software\DannexDownloadManagerTestSetup"
+  #define RunValue "DannexDownloadManagerTestSetup"
+  #define TorrentClass "DannexDownloadManagerTestSetup.torrent"
+  #define TorrentExt ".ddmtestsetuptorrent"
+  #define MagnetClass "ddmtestsetupmagnet"
+  #define HostName "com.dannexdownloadmanager.testsetup"
+  #define RunningMutex "DannexDownloadManagerTestSetup.Running"
+#else
+  #define AppName "Dannex Download Manager"
+  ; Never change AppId: upgrades and the uninstaller find the installation by it. Dannex has its
+  ; own (not Mister Download Manager's), so the two install side by side.
+  #define AppIdValue "{{CF4A5FBF-E3D1-463D-9E89-4E26D222BC75}"
+  #define DataDir "{userappdata}\dannexdownloadmanager"
+  #define ProgramsDir "{autoprograms}"
+  #define DesktopDir "{autodesktop}"
+  #define RegKey "Software\DannexDownloadManager"
+  ; The Run value Options -> "Launch on startup" writes and reads (win32.rs run_value).
+  #define RunValue "DannexDownloadManager"
+  #define TorrentClass "DannexDownloadManager.torrent"
+  #define TorrentExt ".torrent"
+  #define MagnetClass "magnet"
+  #define HostName "com.dannexdownloadmanager.host"
+  ; Held while DDM runs (win32.rs mark_running): the fallback when Windows can't list programs.
+  #define RunningMutex "DannexDownloadManager.Running"
+#endif
+; Light, dark, or as Windows is (a test build's screenshots force one: /DWizardMode=dark).
+#ifndef WizardMode
+  #define WizardMode "dynamic"
+#endif
+
 [Setup]
-; Never change AppId: upgrades and the uninstaller find the installation by it. Dannex has its
-; own (not Mister Download Manager's), so the two install side by side.
-AppId={{CF4A5FBF-E3D1-463D-9E89-4E26D222BC75}
+AppId={#AppIdValue}
 AppName={#AppName}
 AppVersion={#AppVersion}
 AppVerName={#AppName} {#AppVersion}
@@ -59,7 +106,7 @@ DisableReadyPage=yes
 ; comet beside the Welcome and Finished pages, the icon in the header. One of each per screen
 ; scale from 100 to 250%, Setup picks the nearest (tools/icon/build_icon.py draws them). No
 ; words in them: the wizard's text is translated.
-WizardStyle=modern dynamic
+WizardStyle=modern {#WizardMode}
 ; The Welcome page (off by default since Inno Setup 6) shows the panel first.
 DisableWelcomePage=no
 WizardImageFile={#Root}\tools\installer\wizard\side-*.png
@@ -73,12 +120,17 @@ UninstallDisplayIcon={app}\{#AppExe}
 UninstallDisplayName={#AppName}
 OutputDir={#Root}\target\dist
 OutputBaseFilename=DannexDownloadManager-{#AppVersion}-setup
+#ifdef TestBuild
+; A test build is made for one run: quick to make.
+Compression=lzma2/fast
+#else
 ; A 64 MB dictionary (#25): an 8 MB one (lzma2/max) only finds what repeats close by in the
 ; solid archive. A few MB smaller; building needs about 750 MB of memory, installing 64 MB.
 Compression=lzma2/ultra64
+#endif
 SolidCompression=yes
 ChangesAssociations=yes
-; A running DDM is asked to quit by [Code] (it holds the mutex DannexDownloadManager.Running);
+; A running DDM is closed by [Code] before Setup looks for files in use (ExitRunningApp);
 ; AppMutex isn't used because it would refuse to start before that. Restart Manager is the
 ; fallback for anything else holding the files (a browser running the host).
 CloseApplications=yes
@@ -100,11 +152,11 @@ SignedUninstaller=yes
 
 [CustomMessages]
 lang_en.TaskBrowser=Set up &browser integration (Chrome, Edge, Brave, Firefox)
-lang_en.TaskTorrents=Open .&torrent files and magnet links with {#AppName}
-lang_en.TaskStartup=Start {#AppName} when &Windows starts
+lang_en.TaskTorrents=Open .&torrent files and magnet links with DDM
+lang_en.TaskPlayer=Install Dannex &Player to watch videos as they download
+lang_en.TaskStartup=Start DDM when &Windows starts
 lang_en.ChoicesTitle=A few choices
 lang_en.ChoicesDesc={#AppName} can set these up for you.
-lang_en.ChoicesLabel=Tick what you want, then click %1.
 lang_en.ToolsLater=Some parts will finish setting up the next time you're online.
 lang_en.Launch=Start {#AppName}
 lang_en.AddExtension=Add {#AppName} to my &browser
@@ -113,6 +165,7 @@ lang_en.KeepData=Also delete your download list and settings?%n%nYour downloaded
 [Tasks]
 Name: "browser"; Description: "{cm:TaskBrowser}"
 Name: "torrents"; Description: "{cm:TaskTorrents}"
+Name: "player"; Description: "{cm:TaskPlayer}"
 Name: "startup"; Description: "{cm:TaskStartup}"
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; Flags: unchecked
 
@@ -134,31 +187,35 @@ Source: "{#Root}\ATTRIBUTION.md"; DestDir: "{app}"; DestName: "ATTRIBUTION.txt";
 Type: files; Name: "{app}\extension\mdm-firefox.xpi"
 
 [Icons]
-Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExe}"
-Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopicon
+Name: "{#ProgramsDir}\{#AppName}"; Filename: "{app}\{#AppExe}"
+Name: "{#DesktopDir}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopicon
 
 [Registry]
 ; The language chosen in the wizard ({language}: "lang_" + a languages.tsv code with "_" for "-",
 ; see languages.py inno_name). The app
 ; takes it on its first start, when it has no language setting yet (settings.rs), then deletes it.
-Root: HKCU; Subkey: "Software\DannexDownloadManager"; ValueType: string; ValueName: "InstallLanguage"; ValueData: "{language}"; Flags: uninsdeletevalue uninsdeletekeyifempty
+Root: HKCU; Subkey: "{#RegKey}"; ValueType: string; ValueName: "InstallLanguage"; ValueData: "{language}"; Flags: uninsdeletevalue uninsdeletekeyifempty
 ; Start with Windows: the same value Options -> "Launch on startup" writes and reads, with the
 ; argument that starts DDM in the notification area (#226; win32.rs startup_command).
-Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "DannexDownloadManager"; ValueData: """{app}\{#AppExe}"" /startup"; Flags: uninsdeletevalue; Tasks: startup
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "{#RunValue}"; ValueData: """{app}\{#AppExe}"" /startup"; Flags: uninsdeletevalue; Tasks: startup
 ; .torrent files and magnet links (HKA: the user's or everyone's classes, as installed).
-Root: HKA; Subkey: "Software\Classes\DannexDownloadManager.torrent"; ValueType: string; ValueName: ""; ValueData: "Torrent file"; Flags: uninsdeletekey; Tasks: torrents
-Root: HKA; Subkey: "Software\Classes\DannexDownloadManager.torrent\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\{#AppExe},0"; Tasks: torrents
-Root: HKA; Subkey: "Software\Classes\DannexDownloadManager.torrent\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#AppExe}"" ""%1"""; Tasks: torrents
-Root: HKA; Subkey: "Software\Classes\.torrent"; ValueType: string; ValueName: ""; ValueData: "DannexDownloadManager.torrent"; Flags: uninsdeletekeyifempty; Tasks: torrents
-Root: HKA; Subkey: "Software\Classes\.torrent\OpenWithProgids"; ValueType: string; ValueName: "DannexDownloadManager.torrent"; ValueData: ""; Flags: uninsdeletevalue uninsdeletekeyifempty; Tasks: torrents
-Root: HKA; Subkey: "Software\Classes\magnet"; ValueType: string; ValueName: ""; ValueData: "URL:Magnet link"; Tasks: torrents
-Root: HKA; Subkey: "Software\Classes\magnet"; ValueType: string; ValueName: "URL Protocol"; ValueData: ""; Tasks: torrents
-Root: HKA; Subkey: "Software\Classes\magnet\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\{#AppExe},0"; Tasks: torrents
-Root: HKA; Subkey: "Software\Classes\magnet\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#AppExe}"" ""%1"""; Tasks: torrents
+Root: HKA; Subkey: "Software\Classes\{#TorrentClass}"; ValueType: string; ValueName: ""; ValueData: "Torrent file"; Flags: uninsdeletekey; Tasks: torrents
+Root: HKA; Subkey: "Software\Classes\{#TorrentClass}\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\{#AppExe},0"; Tasks: torrents
+Root: HKA; Subkey: "Software\Classes\{#TorrentClass}\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#AppExe}"" ""%1"""; Tasks: torrents
+Root: HKA; Subkey: "Software\Classes\{#TorrentExt}"; ValueType: string; ValueName: ""; ValueData: "{#TorrentClass}"; Flags: uninsdeletekeyifempty; Tasks: torrents
+Root: HKA; Subkey: "Software\Classes\{#TorrentExt}\OpenWithProgids"; ValueType: string; ValueName: "{#TorrentClass}"; ValueData: ""; Flags: uninsdeletevalue uninsdeletekeyifempty; Tasks: torrents
+Root: HKA; Subkey: "Software\Classes\{#MagnetClass}"; ValueType: string; ValueName: ""; ValueData: "URL:Magnet link"; Tasks: torrents
+Root: HKA; Subkey: "Software\Classes\{#MagnetClass}"; ValueType: string; ValueName: "URL Protocol"; ValueData: ""; Tasks: torrents
+Root: HKA; Subkey: "Software\Classes\{#MagnetClass}\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\{#AppExe},0"; Tasks: torrents
+Root: HKA; Subkey: "Software\Classes\{#MagnetClass}\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#AppExe}"" ""%1"""; Tasks: torrents
 
 [Run]
+; A test build of programs that don't take the test's host name (an older release's, for the
+; upgrade test: /DOldPrograms) registers nothing: they would register the user's.
+#ifndef OldPrograms
 Filename: "{app}\{#HostExe}"; Parameters: "--register"; Flags: runhidden; Tasks: browser; Check: not IsAdminInstallMode
 Filename: "{app}\{#HostExe}"; Parameters: "--register --all-users"; Flags: runhidden; Tasks: browser; Check: IsAdminInstallMode
+#endif
 Filename: "{app}\{#AppExe}"; Description: "{cm:Launch}"; Flags: nowait postinstall skipifsilent
 ; DDM's "Add Dannex Download Manager to your browser" window (the Chrome Web Store's page in each
 ; browser it finds), until a browser's extension has reached DDM.
@@ -168,15 +225,20 @@ Filename: "{app}\{#AppExe}"; Parameters: "/show extension"; Description: "{cm:Ad
 Filename: "{app}\{#AppExe}"; Parameters: "/updated"; Flags: nowait runasoriginaluser; Check: Relaunch
 
 [UninstallRun]
+#ifndef OldPrograms
 Filename: "{app}\{#HostExe}"; Parameters: "--unregister"; Flags: runhidden; RunOnceId: "UnregisterUser"; Check: not IsAdminInstallMode
 Filename: "{app}\{#HostExe}"; Parameters: "--unregister --all-users"; Flags: runhidden; RunOnceId: "UnregisterAll"; Check: IsAdminInstallMode
+#endif
 
 [UninstallDelete]
-Type: files; Name: "{app}\com.dannexdownloadmanager.host*.json"
+Type: files; Name: "{app}\{#HostName}*.json"
 
 [Code]
 const
-  RunningMutex = 'DannexDownloadManager.Running';
+  RunningMutex = '{#RunningMutex}';
+  { How long a running DDM is given to save its list and quit (it stops its downloads where
+    they can resume, its torrents too). It takes a second or two. }
+  ExitWait = 60000;
 
 { /relaunch=1 on the command line (DDM's Update now): start DDM again after installing. }
 function Relaunch: Boolean;
@@ -187,7 +249,139 @@ end;
 { No browser's extension has reached DDM yet (the native host writes this file once one has). }
 function ExtensionMissing: Boolean;
 begin
-  Result := not FileExists(ExpandConstant('{userappdata}\dannexdownloadmanager\extension-seen'));
+  Result := not FileExists(ExpandConstant('{#DataDir}\extension-seen'));
+end;
+
+#ifdef TestBuild
+function SetEnvironmentVariable(Name, Value: String): BOOL;
+  external 'SetEnvironmentVariableW@kernel32.dll stdcall';
+
+{ The test build's programs (every one this setup or its uninstaller starts inherits these):
+  off the screens and out of the user's settings, with the test's data folder, keychain entries,
+  startup value, language key and browser host name. }
+procedure TestEnvironment;
+begin
+  SetEnvironmentVariable('DDM_DATA_DIR', '{#DataDir}');
+  SetEnvironmentVariable('MDM_OFFSCREEN', '1');
+  SetEnvironmentVariable('MDM_KEYCHAIN_SERVICE', 'DDM-test-setup');
+  SetEnvironmentVariable('MDM_TEST_RUN_VALUE', '{#RunValue}');
+  SetEnvironmentVariable('MDM_TEST_INSTALL_KEY', '{#RegKey}');
+  SetEnvironmentVariable('MDM_TEST_HOST_NAME', '{#HostName}');
+end;
+
+function InitializeSetup: Boolean;
+begin
+  TestEnvironment;
+  Result := True;
+end;
+#endif
+
+{ ---- A running DDM, closed before the files are replaced or removed -------------------------- }
+
+function GetCurrentProcessId: Cardinal;
+  external 'GetCurrentProcessId@kernel32.dll stdcall';
+function ProcessIdToSessionId(Pid: Cardinal; var Session: Cardinal): BOOL;
+  external 'ProcessIdToSessionId@kernel32.dll stdcall';
+
+{ How many programs run from Exe in this Windows session: DDM and its crash monitor, which runs
+  the same program. -1 when Windows can't say (its process list, WMI, unavailable). DDM run by
+  another user, in another session, isn't counted: Restart Manager deals with that. }
+function RunningFrom(const Exe: String): Integer;
+var
+  Wmi, Found, P: Variant;
+  I: Integer;
+  Session: Cardinal;
+begin
+  Result := -1;
+  if not ProcessIdToSessionId(GetCurrentProcessId, Session) then
+    Session := $FFFFFFFF;
+  try
+    Wmi := CreateOleObject('WbemScripting.SWbemLocator');
+    Wmi := Wmi.ConnectServer('.', 'root\CIMV2');
+    Found := Wmi.ExecQuery('SELECT ExecutablePath, SessionId FROM Win32_Process WHERE Name = ''{#AppExe}''');
+    Result := 0;
+    for I := 0 to Found.Count - 1 do
+    begin
+      P := Found.ItemIndex(I);
+      if not VarIsNull(P.ExecutablePath) and (CompareText(P.ExecutablePath, Exe) = 0) and
+        ((Session = $FFFFFFFF) or (P.SessionId = Session)) then
+        Result := Result + 1;
+    end;
+  except
+    Result := -1;
+    Log('Running programs: Windows could not list them: ' + GetExceptionMessage);
+  end;
+end;
+
+function DDMRunning(const Exe: String): Boolean;
+var
+  N: Integer;
+begin
+  N := RunningFrom(Exe);
+  if N < 0 then
+    Result := CheckForMutexes(RunningMutex)
+  else
+    Result := N > 0;
+end;
+
+{ Ask the DDM running from Exe to save its list and quit, and wait until it and its crash
+  monitor have (up to ExitWait), animating Page meanwhile when there is one. Its own /exit
+  reaches it by its exit event, then by its command channel (a DDM up to 2.0.1 knows only that
+  one), and returns once it has quit; for everyone (IsAdminInstallMode) it runs as the user who
+  started Setup, whose DDM it is. Returns whether nothing runs from Exe any more. }
+function ExitRunningApp(const Exe: String; AsUser: Boolean; Page: TOutputMarqueeProgressWizardPage): Boolean;
+var
+  Code, Waited: Integer;
+  Asked: Boolean;
+begin
+  Result := not DDMRunning(Exe);
+  if Result then
+    Exit;
+  Log('Dannex Download Manager is running: asking it to save and quit');
+  Asked := False;
+  if FileExists(Exe) then
+  begin
+    if AsUser then
+      Asked := ExecAsOriginalUser(Exe, '/exit', '', SW_HIDE, ewWaitUntilTerminated, Code)
+    else
+      Asked := Exec(Exe, '/exit', '', SW_HIDE, ewWaitUntilTerminated, Code);
+  end;
+  if not Asked then
+    Log('Dannex Download Manager: /exit could not be run');
+  Waited := 0;
+  while DDMRunning(Exe) and (Waited < ExitWait) do
+  begin
+    if Page <> nil then
+      Page.Animate;
+    Sleep(100);
+    Waited := Waited + 100;
+  end;
+  Result := not DDMRunning(Exe);
+  if Result then
+    Log('Dannex Download Manager has quit')
+  else
+    Log('Dannex Download Manager is still running: Restart Manager takes over');
+end;
+
+var
+  { Shown while a running DDM closes: "Closing applications..." (Inno's own, translated). }
+  ClosingPage: TOutputMarqueeProgressWizardPage;
+
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+var
+  Exe: String;
+begin
+  Result := '';
+  Exe := ExpandConstant('{app}\{#AppExe}');
+  if not DDMRunning(Exe) then
+    Exit;
+  ClosingPage.SetText(SetupMessage(msgStatusClosingApplications), '');
+  ClosingPage.Show;
+  try
+    ExitRunningApp(Exe, IsAdminInstallMode, ClosingPage);
+  finally
+    ClosingPage.Hide;
+  end;
 end;
 
 { ---- The video helpers, got as the setup installs (crates/app/src/autohelpers.rs) ------------ }
@@ -211,36 +405,42 @@ begin
   end;
 end;
 
-{ After the files: the installed program gets yt-dlp and ffmpeg into the user's data folder and
-  checks them (yt-dlp's signed checksum list, ffmpeg's published checksums), while the bar shows
-  how far it is, under Inno's own "Finishing installation..." (no names, no explanation). Installed for everyone, the setup runs as an administrator: the program then
-  runs as the user who started the setup (their data folder), and the bar only moves. A silent
-  setup (DDM's own Update now) leaves anything missing to DDM, which gets it in the background. }
+{ After the files: the installed program gets yt-dlp and ffmpeg (and Dannex Player when its box
+  is ticked: --player) into the user's data folder and checks them (yt-dlp's signed checksum
+  list, ffmpeg's published checksums), while the bar shows how far it is, under Inno's own
+  "Finishing installation..." (no names, no explanation). Installed for everyone, the setup runs
+  as an administrator: the program then runs as the user who started the setup (their data
+  folder), and the bar only moves. A silent setup (DDM's own Update now) leaves anything missing
+  to DDM, which gets it in the background. }
 procedure GetVideoTools;
 var
-  Exe: String;
+  Exe, Params: String;
   Code: Integer;
   Ran: Boolean;
 begin
   if WizardSilent then
     Exit;
   Exe := ExpandConstant('{app}\{#AppExe}');
+  Params := '--install-helpers';
+  if WizardIsTaskSelected('player') then
+    Params := Params + ' --player';
   WizardForm.StatusLabel.Caption := SetupMessage(msgStatusRunProgram);
   WizardForm.FilenameLabel.Caption := '';
   WizardForm.ProgressGauge.Min := 0;
   WizardForm.ProgressGauge.Max := 1000;
   WizardForm.ProgressGauge.Position := 0;
   Code := -1;
+  Log('The video helpers: ' + Params);
   if IsAdminInstallMode then
   begin
     WizardForm.ProgressGauge.Style := npbstMarquee;
-    Ran := ExecAsOriginalUser(Exe, '--install-helpers', '', SW_HIDE, ewWaitUntilTerminated, Code);
+    Ran := ExecAsOriginalUser(Exe, Params, '', SW_HIDE, ewWaitUntilTerminated, Code);
     WizardForm.ProgressGauge.Style := npbstNormal;
   end
   else
   begin
     try
-      Ran := ExecAndLogOutput(Exe, '--install-helpers', '', SW_HIDE, ewWaitUntilTerminated, Code, @HelperLine);
+      Ran := ExecAndLogOutput(Exe, Params, '', SW_HIDE, ewWaitUntilTerminated, Code, @HelperLine);
     except
       Ran := False;
       Log('The video helpers: ' + GetExceptionMessage);
@@ -261,19 +461,6 @@ end;
 
 { ---- Plain words: Inno's own texts trimmed to what a person needs ---------------------------- }
 
-{ A button's caption as the text names it: without its access key ("&Install", or "(&I)" after
-  the word in Chinese, Japanese and Korean). }
-function ButtonWord(S: String): String;
-var
-  P: Integer;
-begin
-  P := Pos('(&', S);
-  if (P > 0) and (Length(S) >= P + 3) and (S[P + 3] = ')') then
-    Delete(S, P, 4);
-  StringChangeEx(S, '&', '', True);
-  Result := Trim(S);
-end;
-
 procedure InitializeWizard;
 var
   S: String;
@@ -288,12 +475,26 @@ begin
     WizardForm.WelcomeLabel2.Caption := Copy(S, 1, P - 1);
     WizardForm.AdjustLabelHeight(WizardForm.WelcomeLabel2);
   end;
-  { The choices page: what to tick, not "additional tasks"; then Install, as its button says
-    (no Ready page after it). }
-  WizardForm.SelectTasksLabel.Caption := FmtMessage(CustomMessage('ChoicesLabel'), [ButtonWord(SetupMessage(msgButtonInstall))]);
-  P := WizardForm.AdjustLabelHeight(WizardForm.SelectTasksLabel);
-  WizardForm.TasksList.Top := WizardForm.TasksList.Top + P;
-  WizardForm.TasksList.Height := WizardForm.TasksList.Height - P;
+  { Where it goes: the folder and Browse right under the page's question. Inno's two sentences
+    between them only said what the folder box and the buttons say (the owner's wish: few words,
+    only what a person needs to act). }
+  P := WizardForm.DirEdit.Top - WizardForm.SelectDirBitmapImage.Top;
+  WizardForm.SelectDirBitmapImage.Visible := False;
+  WizardForm.SelectDirLabel.Visible := False;
+  WizardForm.SelectDirBrowseLabel.Visible := False;
+  WizardForm.DirEdit.Top := WizardForm.DirEdit.Top - P;
+  WizardForm.DirBrowseButton.Top := WizardForm.DirBrowseButton.Top - P;
+  { The choices: the boxes right under the page's title, without "select the additional tasks";
+    Install, as its button says, comes next (no Ready page after it). }
+  P := WizardForm.TasksList.Top - WizardForm.SelectTasksLabel.Top;
+  WizardForm.SelectTasksLabel.Visible := False;
+  WizardForm.TasksList.Top := WizardForm.TasksList.Top - P;
+  WizardForm.TasksList.Height := WizardForm.TasksList.Height + P;
+  { While a running DDM closes (PrepareToInstall): Inno's "Preparing to Install" and
+    "Closing applications...", no more. }
+  S := SetupMessage(msgPreparingDesc);
+  StringChangeEx(S, '[name]', '{#AppName}', True);
+  ClosingPage := CreateOutputMarqueeProgressPage(SetupMessage(msgWizardPreparing), S);
 end;
 
 procedure CurPageChanged(CurPageID: Integer);
@@ -325,39 +526,23 @@ begin
         if ToolsLater then
           S := S + #13#10#13#10 + CustomMessage('ToolsLater');
         WizardForm.FinishedLabel.Caption := S;
-        D := WizardForm.AdjustLabelHeight(WizardForm.FinishedLabel);
+        WizardForm.AdjustLabelHeight(WizardForm.FinishedLabel);
+        { The boxes (Start, Add to my browser) a line's space under the text, however long it is
+          in this language. }
+        D := WizardForm.FinishedLabel.Top + WizardForm.FinishedLabel.Height + ScaleY(16) - WizardForm.RunList.Top;
         WizardForm.RunList.Top := WizardForm.RunList.Top + D;
         WizardForm.RunList.Height := WizardForm.RunList.Height - D;
       end;
   end;
 end;
 
-{ Ask a running DDM to save and quit, and wait up to 15 s for it. }
-procedure ExitRunningApp(Exe: String);
-var
-  Code, Waited: Integer;
-begin
-  if CheckForMutexes(RunningMutex) and FileExists(Exe) then
-  begin
-    Exec(Exe, '/exit', '', SW_HIDE, ewWaitUntilTerminated, Code);
-    Waited := 0;
-    while CheckForMutexes(RunningMutex) and (Waited < 15000) do
-    begin
-      Sleep(250);
-      Waited := Waited + 250;
-    end;
-  end;
-end;
-
-function PrepareToInstall(var NeedsRestart: Boolean): String;
-begin
-  ExitRunningApp(ExpandConstant('{app}\{#AppExe}'));
-  Result := '';
-end;
+{ ---- Uninstalling --------------------------------------------------------------------------- }
 
 function InitializeUninstall(): Boolean;
 begin
-  ExitRunningApp(ExpandConstant('{app}\{#AppExe}'));
+#ifdef TestBuild
+  TestEnvironment;
+#endif
   Result := True;
 end;
 
@@ -378,15 +563,21 @@ var
 
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 var
-  Value, Data: String;
+  Value, Data, Status: String;
   Code: Integer;
 begin
-  Data := ExpandConstant('{userappdata}\dannexdownloadmanager');
+  Data := ExpandConstant('{#DataDir}');
   if CurUninstallStep = usUninstall then
   begin
-    ForgetIfOurs('Software\Classes\magnet', ExpandConstant('{app}\{#AppExe}'));
-    if RegQueryStringValue(HKA, 'Software\Classes\.torrent', '', Value) and (Value = 'DannexDownloadManager.torrent') then
-      RegDeleteValue(HKA, 'Software\Classes\.torrent', '');
+    { A running DDM saves its list and quits first: once the user has said yes to removing it,
+      before its files go. }
+    Status := UninstallProgressForm.StatusLabel.Caption;
+    UninstallProgressForm.StatusLabel.Caption := SetupMessage(msgStatusClosingApplications);
+    ExitRunningApp(ExpandConstant('{app}\{#AppExe}'), False, nil);
+    UninstallProgressForm.StatusLabel.Caption := Status;
+    ForgetIfOurs('Software\Classes\{#MagnetClass}', ExpandConstant('{app}\{#AppExe}'));
+    if RegQueryStringValue(HKA, 'Software\Classes\{#TorrentExt}', '', Value) and (Value = '{#TorrentClass}') then
+      RegDeleteValue(HKA, 'Software\Classes\{#TorrentExt}', '');
     RemoveData := False;
     if DirExists(Data) and not UninstallSilent() then
       RemoveData := MsgBox(CustomMessage('KeepData'), mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES;

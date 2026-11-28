@@ -165,12 +165,14 @@ mod startup_tests {
         assert!(!startup_outdated("", exe));
     }
 
-    /// The installer's "Start when Windows starts" writes the entry Options writes.
+    /// The installer's "Start when Windows starts" writes the entry Options writes (its release
+    /// build: a test build names its own value).
     #[test]
     fn the_installer_writes_the_same_entry() {
         let iss = include_str!("../../../../tools/installer/mdm.iss");
-        assert!(iss.contains(
-            r#"ValueName: "DannexDownloadManager"; ValueData: """{app}\{#AppExe}"" /startup""#
-        ));
+        assert!(
+            iss.contains(r#"ValueName: "{#RunValue}"; ValueData: """{app}\{#AppExe}"" /startup""#)
+        );
+        assert!(iss.contains(r#"#define RunValue "DannexDownloadManager""#));
     }
 }

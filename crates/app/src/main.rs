@@ -335,6 +335,38 @@ fn main() -> std::process::ExitCode {
 /// How long DDM's end waits for its log's last lines (a disk that holds them longer loses them).
 const LOG_AT_THE_END: std::time::Duration = std::time::Duration::from_secs(2);
 
+/// How long `/exit` waits for the running copy to have quit (it saves its list and stops its
+/// downloads first; the Windows setup waits longer still, tools/installer/mdm.iss).
+const EXIT_WAIT: std::time::Duration = std::time::Duration::from_secs(45);
+
+/// `/exit` (the Windows setup before it replaces or removes the program, a script): the running
+/// copy saves its list and quits, its downloads stopped where they can resume; this returns once
+/// it has, crash monitor and all, or after `wait`. Starts nothing when none runs.
+///
+/// Told by its exit event first (Windows, win32.rs): that needs no file, so it reaches the copy
+/// when this process can't read the ipc.json the copy wrote (started from a packaged app, whose
+/// files Windows keeps apart; an administrator's uninstaller). Else by the command channel (a
+/// copy of Dannex 2.0.1 or earlier, Linux, macOS).
+fn exit_running(cmd: &mdm_ipc::Command, wait: std::time::Duration) {
+    let until = std::time::Instant::now() + wait;
+    let pause = || std::thread::sleep(std::time::Duration::from_millis(100));
+    #[cfg(windows)]
+    if let Some(name) = mdm_ipc::exit_signal_name()
+        && win32::signal_exit(&name)
+    {
+        while win32::exit_signal_held(&name) && std::time::Instant::now() < until {
+            pause();
+        }
+        return;
+    }
+    if mdm_ipc::send(cmd).is_ok() {
+        // Quit once its lock on the data folder is free.
+        while mdm_ipc::instance_lock().is_none() && std::time::Instant::now() < until {
+            pause();
+        }
+    }
+}
+
 fn app() -> eframe::Result {
     // DDM's crash monitor (crash.rs started it): the report window when the app crashes or
     // freezes; it never becomes DDM's instance.
@@ -360,11 +392,15 @@ fn app() -> eframe::Result {
     // Started by an update (update.rs): the old copy may still be closing; this one waits for
     // it rather than handing it anything.
     let after_update = args.iter().any(|a| a.eq_ignore_ascii_case(update::UPDATED));
-    if !after_update
-        && (mdm_ipc::send(&cmd.clone().unwrap_or_default()).is_ok()
-            || cmd.as_ref().is_some_and(|c| c.exit))
-    {
-        return Ok(());
+    if !after_update {
+        // `/exit` starts nothing: it closes the copy that runs, if one does, and waits for it.
+        if let Some(exit) = cmd.as_ref().filter(|c| c.exit) {
+            exit_running(exit, EXIT_WAIT);
+            return Ok(());
+        }
+        if mdm_ipc::send(&cmd.clone().unwrap_or_default()).is_ok() {
+            return Ok(());
+        }
     }
     // No instance answered. Only one launch may become the instance (two started together
     // would both get here); the other forwards its command once the winner listens.
@@ -411,6 +447,20 @@ fn app() -> eframe::Result {
     let sink = mdm_ipc::Sink::new(tx.clone(), wake.clone());
     // A browser's download handed back to it (#376) is answered on the channel's own thread.
     let _ = mdm_ipc::serve_gated(tx, move || wake(), Some(handback::gate()));
+    // `/exit` without the channel: the Windows setup's way to close DDM (win32.rs). Linux and
+    // macOS have no such need: their packages replace a running program's files, and `/exit`
+    // there goes through the channel, which nothing keeps apart.
+    #[cfg(windows)]
+    if let Some(name) = mdm_ipc::exit_signal_name() {
+        let sink = sink.clone();
+        win32::listen_for_exit(&name, move || {
+            tracing::info!("exit asked by its signal (/exit, the setup)");
+            sink.send(mdm_ipc::Command {
+                exit: true,
+                ..Default::default()
+            });
+        });
+    }
 
     // Downloads run on a Tokio runtime; the UI thread only reads snapshots.
     let rt = tokio::runtime::Runtime::new().expect("tokio runtime");

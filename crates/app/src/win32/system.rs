@@ -226,16 +226,28 @@ pub fn idle_seconds() -> u64 {
 /// names have `_` for `-`.
 pub fn take_install_language() -> Option<String> {
     use windows_sys::Win32::System::Registry::{HKEY_CURRENT_USER, RegDeleteKeyValueW};
-    const KEY: &str = r"Software\DannexDownloadManager";
     const NAME: &str = "InstallLanguage";
-    let value = reg_string(KEY, NAME)?;
+    let key = install_key()?;
+    let value = reg_string(&key, NAME)?;
     let w = |s: &str| -> Vec<u16> { s.encode_utf16().chain(Some(0)).collect() };
-    let (key, name) = (w(KEY), w(NAME));
+    let (key, name) = (w(&key), w(NAME));
     // SAFETY: NUL-terminated key and value names.
     unsafe {
         RegDeleteKeyValueW(HKEY_CURRENT_USER, key.as_ptr(), name.as_ptr());
     }
     Some(install_language_code(&value))
+}
+
+/// The key the installer leaves its language under. An off-screen test copy never takes the
+/// user's (the setup's test build writes its own, tools/installer/test-setup.ps1): it reads
+/// `MDM_TEST_INSTALL_KEY`'s when given one, else none, as the Run value (`run_value`).
+fn install_key() -> Option<String> {
+    if crate::offscreen() {
+        return std::env::var("MDM_TEST_INSTALL_KEY")
+            .ok()
+            .filter(|k| k.starts_with(r"Software\DannexDownloadManagerTest"));
+    }
+    Some(r"Software\DannexDownloadManager".to_owned())
 }
 
 /// An Inno language name (`lang_pt_br`, tools/installer/languages.py) as a languages.tsv code.
