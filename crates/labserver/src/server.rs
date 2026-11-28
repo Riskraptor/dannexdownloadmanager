@@ -520,6 +520,8 @@ impl LabServer {
             .route("/rss/shows.xml", get(crate::feeds::shows))
             .route("/rss/dir.xml", get(crate::feeds::dir))
             .route("/rss/files/{name}", get(crate::feeds::file))
+            // A podcast's feed for the app's subscription tests (`podcast`).
+            .route("/podcast/feed.xml", get(crate::podcast::feed))
             // Metalink documents of /gen files (`metalinks`).
             .route("/metalink/{name}", get(crate::metalinks::document))
             .merge(simple)

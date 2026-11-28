@@ -176,6 +176,8 @@ pub struct App {
     pub(super) rss_dlg: Option<crate::rssdlg::RssWindow>,
     pub(super) rss_busy: std::collections::HashSet<u64>,
     pub(super) rss_events: std::sync::Arc<std::sync::Mutex<Vec<RssEvent>>>,
+    /// Subscriptions (subscriptions.rs, `subs`), kept in subscriptions.json.
+    pub(super) subs: SubsHub,
     /// Torrents whose list numbers wait for the session after an action (Recheck, files
     /// chosen; `torrent_resync`), by info hash: true when what the check found goes in the
     /// event log.
@@ -455,6 +457,7 @@ impl Drop for App {
         // The feeds as last handed to their saver; the statistics as they are; the site
         // grabber's projects (a grab under way stopped, to continue at the next start).
         self.rss_saver.flush();
+        self.subs.flush();
         self.stats.flush();
         self.grab_exit();
         // What the saver has in hand first, then the last state, written here and now.
@@ -736,6 +739,7 @@ impl App {
             rss_dlg: None,
             rss_busy: Default::default(),
             rss_events: Default::default(),
+            subs: SubsHub::load(),
             torrent_resync: HashMap::new(),
             torrent_idle_since: None,
             accountant: Default::default(),

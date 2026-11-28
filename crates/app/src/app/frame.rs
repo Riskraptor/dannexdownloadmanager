@@ -339,6 +339,7 @@ impl App {
         self.debrid_tick();
         self.poll(ctx);
         self.poll_remote_torrents();
+        self.subs_tick(ctx);
         // What failed in any window, told here (dialogs::tell).
         if let Some((title, text)) = dialogs::told().pop() {
             self.notice = Some((title, text));

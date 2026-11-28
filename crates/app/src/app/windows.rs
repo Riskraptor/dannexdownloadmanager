@@ -115,6 +115,8 @@ impl App {
             "add-trackers" if first.is_some() => self.run(Cmd::TorrentAddTrackers, first, ctx),
             // rss:rules opens it on its Download rules tab.
             "rss" => self.run(Cmd::RssFeeds(tab == "rules"), None, ctx),
+            // subscriptions:sample (made-up ones, off-screen), :edit (a new one's settings), :check.
+            "subscriptions" => self.subs_show(tab),
             // menu:torrent opens it with its Torrent submenu open. A number (menu:3) is the
             // menu bar's, below, with downloads in the list or not.
             "menu" if first.is_some() && !tab.starts_with(|c: char| c.is_ascii_digit()) => {

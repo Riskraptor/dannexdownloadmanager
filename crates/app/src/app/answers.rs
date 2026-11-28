@@ -302,7 +302,12 @@ impl App {
             }
             match out {
                 Outcome::Open => {}
-                Outcome::Closed => self.add_url = None,
+                // Subscribe: the address followed instead (its settings asked).
+                Outcome::Closed => {
+                    if let Some(address) = self.add_url.take().and_then(|d| d.subscribe_to) {
+                        self.subs_open(Some(address));
+                    }
+                }
                 Outcome::Done(new) if new.url.scheme() == "magnet" => {
                     self.add_url = None;
                     self.open_torrent_dialog(Some(new.url.to_string()), ctx);
@@ -587,6 +592,7 @@ impl App {
                 }
             }
         }
+        self.subs_windows(ctx);
         if let Some(d) = &mut self.add_trackers {
             match d.show(ctx) {
                 Outcome::Open => {}
