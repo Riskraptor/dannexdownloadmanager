@@ -38,7 +38,7 @@ impl OptionsDialog {
         if let (Some(to), mdm_lan::PairView::Looking(found)) = (&self.lan_pair_to, lan.pairing())
             && let Some(f) = found.iter().find(|f| f.name.eq_ignore_ascii_case(to))
         {
-            lan.pair_with(&f.id);
+            lan.pair_with(f);
             self.lan_pair_to = None;
         }
         let out = window(
@@ -100,7 +100,7 @@ impl OptionsDialog {
                             )
                             .clicked()
                             {
-                                lan.pair_with(&f.id);
+                                lan.pair_with(f);
                             }
                         }
                     }
@@ -164,7 +164,7 @@ impl OptionsDialog {
                             }
                             if winui::button_light(
                                 ui,
-                                r(o, 120.0, 150.0, 100.0, 23.0),
+                                r(o, 60.0, 150.0, 106.0, 23.0),
                                 // i18n: Options → Remote → Pair with DDM: button: the codes match, pair the two computers
                                 "Pair",
                                 ButtonKind::Default,
@@ -175,6 +175,19 @@ impl OptionsDialog {
                             {
                                 lan.approve();
                             }
+                        }
+                        // Another code over there: this try fails (and counts toward the lock).
+                        if winui::button_light(
+                            ui,
+                            r(o, 174.0, 150.0, 106.0, 23.0),
+                            // i18n: Options → Remote → Pair with DDM: button: the other computer shows another code (stops this pairing)
+                            "Codes differ",
+                            ButtonKind::Normal,
+                            false,
+                        )
+                        .clicked()
+                        {
+                            lan.reject();
                         }
                     }
                     mdm_lan::PairView::Paired(name) => line(
@@ -198,6 +211,10 @@ impl OptionsDialog {
                             }
                             // i18n: Options → Remote → Pair with DDM: Pair wasn't clicked on both computers in time
                             mdm_lan::pair::Failure::TimedOut => crate::i18n::t("The code ran out."),
+                            // i18n: Options → Remote → Pair with DDM: the person clicked Codes differ; the computers weren't paired
+                            mdm_lan::pair::Failure::Mismatch => {
+                                crate::i18n::t("The codes differ: not paired.")
+                            }
                         };
                         line(24.0, text, crate::theme::colors().error_strong);
                         if winui::button_light(
@@ -212,6 +229,20 @@ impl OptionsDialog {
                         {
                             lan.open_pairing();
                         }
+                    }
+                    mdm_lan::PairView::Locked(left) => {
+                        line(
+                            24.0,
+                            &crate::i18n::fmt(
+                                // i18n: Options → Remote → Pair with DDM: after several failed tries pairing is locked for a while; {time} = minutes:seconds ("9:58")
+                                crate::i18n::t("Too many tries. Pairing is locked for {time}."),
+                                &[(
+                                    "time",
+                                    &format!("{}:{:02}", left.as_secs() / 60, left.as_secs() % 60),
+                                )],
+                            ),
+                            crate::theme::colors().error_strong,
+                        );
                     }
                 }
                 if close || winui::escape_pressed(ui) || (done && winui::enter_pressed(ui)) {

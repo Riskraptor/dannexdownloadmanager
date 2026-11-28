@@ -8696,3 +8696,15 @@ unit	{n} MB/sec	{n} MB/s
 #. Options → Remote → Pair with DDM: compare the code shown with the other computer's; {device} = its name
 #, machine
 	{device} shows this code too:	{device} zeigt diesen Code ebenfalls:
+#. button in the Options window
+#. Options → Remote → Pair with DDM: button: the other computer shows another code (stops this pairing)
+#, machine
+	Codes differ	Codes sind anders
+#. text in the Options window
+#, machine
+	The codes differ: not paired.	Die Codes sind verschieden: nicht gekoppelt.
+#. text in the Options window
+#. Options → Remote → Pair with DDM: after several failed tries pairing is locked for a while; {time} = minutes:seconds ("9:58")
+#. {time} = a time of day (keep the braces as they are)
+#, machine
+	Too many tries. Pairing is locked for {time}.	Zu viele Versuche. Koppeln ist für {time} gesperrt.

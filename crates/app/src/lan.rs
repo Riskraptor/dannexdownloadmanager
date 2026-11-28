@@ -14,9 +14,53 @@ pub fn start(
     settings: &Settings,
 ) -> Option<mdm_lan::Lan> {
     let dir = mdm_ipc::data_dir()?.join("lan");
-    let lan = mdm_lan::Lan::new(rt.clone(), dir, remote?.clone());
+    let lan = mdm_lan::Lan::new(rt.clone(), dir, remote?.clone(), key_store());
     lan.apply(config(settings));
     Some(lan)
+}
+
+/// The pairs' keys in the system's keychain, beside the app's sign-ins (crate::secrets): None
+/// for a portable copy, or where no keychain answers now (the keys stay in `peers.json`, in the
+/// owner-only data folder, as the sign-ins do then).
+fn key_store() -> Option<std::sync::Arc<dyn mdm_lan::peers::KeyStore>> {
+    use crate::secrets::Store;
+    let (service, _) = crate::secrets::lan_entry("probe")?;
+    crate::secrets::System.probe(&service).ok()?;
+    Some(std::sync::Arc::new(Keychain))
+}
+
+/// LAN Boost's keys in the system's keychain.
+struct Keychain;
+
+impl mdm_lan::peers::KeyStore for Keychain {
+    fn get(&self, id: &str) -> Option<Vec<u8>> {
+        use crate::secrets::Store;
+        let (service, account) = crate::secrets::lan_entry(id)?;
+        let hexed = crate::secrets::System.read(&service, &account).ok()??;
+        hex::decode(hexed).ok()
+    }
+
+    /// Written, then read back the same: only then is the file's copy dropped.
+    fn put(&self, id: &str, key: &[u8]) -> bool {
+        use crate::secrets::Store;
+        let Some((service, account)) = crate::secrets::lan_entry(id) else {
+            return false;
+        };
+        // The entry's label in the system's own keychain window (not translated: the
+        // keychain keeps it).
+        let label = "Dannex Download Manager: LAN Boost pairing";
+        crate::secrets::System
+            .write(&service, &account, label, &hex::encode(key))
+            .is_ok()
+            && self.get(id).as_deref() == Some(key)
+    }
+
+    fn delete(&self, id: &str) {
+        use crate::secrets::Store;
+        if let Some((service, account)) = crate::secrets::lan_entry(id) {
+            let _ = crate::secrets::System.delete(&service, &account);
+        }
+    }
 }
 
 /// On or off, the name the other DDMs show, and how they are found: on the local network, or

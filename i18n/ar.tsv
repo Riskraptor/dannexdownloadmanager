@@ -7321,3 +7321,15 @@ unit	{n} MB/sec	{n} ميغابايت/ثانية
 #. Options → Remote → Pair with DDM: compare the code shown with the other computer's; {device} = its name
 #, machine
 	{device} shows this code too:	يعرض {device} هذا الرمز أيضا:
+#. button in the Options window
+#. Options → Remote → Pair with DDM: button: the other computer shows another code (stops this pairing)
+#, machine
+	Codes differ	الرمزان مختلفان
+#. text in the Options window
+#, machine
+	The codes differ: not paired.	الرمزان مختلفان: لم يتم الإقران.
+#. text in the Options window
+#. Options → Remote → Pair with DDM: after several failed tries pairing is locked for a while; {time} = minutes:seconds ("9:58")
+#. {time} = a time of day (keep the braces as they are)
+#, machine
+	Too many tries. Pairing is locked for {time}.	محاولات كثيرة جدا. الإقران مقفل لمدة {time}.

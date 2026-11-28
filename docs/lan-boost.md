@@ -24,9 +24,12 @@ it on private networks.
 
 1. On both computers: **Options → Remote → Pair with DDM...**
 2. Each window lists the other computer by its name. Click it on either one.
-3. Both windows show the same six-digit code. Check that they match, and click **Pair** on both.
+3. Both windows show a six-digit code. Check that it is the same on both, and click **Pair** on
+   both. If they differ, click **Codes differ**: something on the network may be in between.
 
-The two DDMs are paired for good; **Remove** in the Paired devices list unpairs one at once.
+After three tries that end without pairing (codes that differ, a code left without its clicks),
+pairing is locked for ten minutes, and the window says so. The two DDMs are paired for good;
+**Remove** in the Paired devices list unpairs one at once.
 
 ## What happens then
 
@@ -56,13 +59,21 @@ sends wrong bytes is left out and its parts come again from the internet.
 - **Paired DDMs only.** An unpaired device gets nothing, not even the list of your files. A paired
   one can get only files that are in your download list, matched by their address and size (or
   their SHA-256), never another file on your computer.
-- **Pairing is approved on both computers.** The code covers the two computers' keys and
-  certificates: a device that tried to sit between them would show a different code.
+- **Pairing is approved on both computers.** The code covers everything the two computers sent
+  (their keys, certificates and names), and each committed to its own before it saw the other's:
+  a device that tried to sit between them shows another code, except by a one-in-a-million
+  chance on each of its three tries.
 - **Encrypted and signed.** Every request goes over HTTPS with the other DDM's own certificate,
   the only one trusted for it, and carries a key only your two DDMs know; none is in an address
-  or a log.
+  or a log. The keys are kept in the system's keychain (Windows Credential Manager, the Secret
+  Service on Linux, the macOS keychain), or in DDM's own data folder where there is none (a
+  portable copy).
 - **Quiet.** Nothing is sent before you turn LAN Boost on. Then DDM says "is anyone of mine
   there?" on the local network now and then, in a form only your paired DDMs can read; and while a
   **Pair with DDM** window is open, it says its computer's name.
 - **Local only.** DDM listens on your local network's addresses only (or on this computer alone,
-  if **Listen on** says so; then no other computer finds it).
+  if **Listen on** says so; then no other computer finds it), and LAN Boost answers devices with
+  a local network address only, whichever address it listens on. A computer that says it moved
+  is believed once it answered at its new address.
+- **Not slowed by the Speed Limiter.** Bytes from your other computers don't cross the internet
+  line, so the limits leave them alone.

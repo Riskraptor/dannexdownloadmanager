@@ -138,6 +138,15 @@ fn service() -> String {
         .unwrap_or_else(|| SERVICE.to_owned())
 }
 
+/// Where LAN Boost keeps a paired DDM's key (crate::lan): DDM's service, an account apart from
+/// the sign-ins' (`lan-<scope>/<id>`: their sweep, which looks at `<scope>/` only, never deletes
+/// it; `--forget-sign-ins` does, with the rest). None for a portable copy, which writes nothing
+/// outside its folder.
+pub(crate) fn lan_entry(id: &str) -> Option<(String, String)> {
+    let portable = mdm_ipc::env_var_os("DATA_DIR").is_none() && mdm_ipc::portable_dir().is_some();
+    (!portable).then(|| (service(), format!("lan-{}/{id}", scope())))
+}
+
 fn global() -> &'static Arc<Vault> {
     static VAULT: OnceLock<Arc<Vault>> = OnceLock::new();
     VAULT.get_or_init(|| {

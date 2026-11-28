@@ -1175,6 +1175,9 @@
 #. text in the Options window
 #. Options → Remote → Pair a device: label before the 8-digit code
 	Code:	Code:
+#. button in the Options window
+#. Options → Remote → Pair with DDM: button: the other computer shows another code (stops this pairing)
+	Codes differ	Codes differ
 #. checkbox in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: collect the files explored pages link to on other sites too (pictures on another host)
 	Collect files from other sites too	Collect files from other sites too
@@ -4979,6 +4982,8 @@
 #. text in the Options window
 #. Options → Remote → Pair with DDM: Pair wasn't clicked on both computers in time
 	The code ran out.	The code ran out.
+#. text in the Options window
+	The codes differ: not paired.	The codes differ: not paired.
 #. message or event log entry in the main window
 #. in the empty download list, under its title
 	The column filters hide every download in this view.	The column filters hide every download in this view.
@@ -5562,6 +5567,10 @@
 	Tonga	Tonga
 #. text in errors.rs
 	too many redirects	too many redirects
+#. text in the Options window
+#. Options → Remote → Pair with DDM: after several failed tries pairing is locked for a while; {time} = minutes:seconds ("9:58")
+#. {time} = a time of day (keep the braces as they are)
+	Too many tries. Pairing is locked for {time}.	Too many tries. Pairing is locked for {time}.
 #. text in the toolbar and its Customize toolbar window (View → Toolbar)
 #. what a screen reader calls Customize toolbar's list of buttons
 	Toolbar buttons	Toolbar buttons
