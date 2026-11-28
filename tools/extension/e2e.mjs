@@ -1653,7 +1653,8 @@ const SITES = [
   // page around it; the lab's iframe pages stand for frames.) YouTube may ask a headless browser
   // to "Sign in to confirm you're not a bot" instead of playing: the button shows over that too.
   { name: "youtube-watch", url: "https://www.youtube.com/watch?v=aqz-KE-bpKQ" },
-  { name: "youtube-shorts", url: "https://www.youtube.com/@NASA/shorts", find: 'a[href*="/shorts/"]' },
+  // NASA's own Short (a channel's Shorts page links others' Shorts too).
+  { name: "youtube-shorts", url: "https://www.youtube.com/shorts/k5Z7sFwFF7Q" },
   { name: "youtube-mobile", url: "https://m.youtube.com/watch?v=YE7VzlLtp-4" },
   { name: "youtube-playlist", url: "https://www.youtube.com/@BlenderOfficial/playlists", find: 'a[href*="/watch?v="][href*="list=PL"]' },
   // In-page navigation: the next video of a Blender playlist clicked in its panel (no new
