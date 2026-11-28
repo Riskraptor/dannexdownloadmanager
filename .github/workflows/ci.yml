@@ -128,9 +128,7 @@ jobs:
         run: |
           import subprocess, sys
           LIMIT = 1000
-          WAITING = {
-              "crates/app/src/settings.rs",
-          }
+          WAITING = set()
           kinds = ["*.rs", "*.js", "*.mjs", "*.py", "*.ps1", "*.sh", "*.iss", "*.css"]
           out = subprocess.run(["git", "ls-files", "-z", "--", *kinds], capture_output=True, check=True).stdout
           over = []

@@ -1,0 +1,256 @@
+{
+  "speed_limit_on": true,
+  "speed_limit_kb": 9,
+  "limiter_on_startup": true,
+  "global_limit_on": true,
+  "global_limit_kb": 499,
+  "global_only_active": true,
+  "max_connections": 7,
+  "many_connections": true,
+  "show_complete": false,
+  "progress_view": "hidden",
+  "progress_tab_limiter": false,
+  "progress_tab_completion": false,
+  "double_click_open": true,
+  "confirm_delete": false,
+  "categories_width": 142,
+  "window": [
+    10,
+    20,
+    800,
+    600
+  ],
+  "window_maximized": true,
+  "show_categories": false,
+  "branches": [
+    false,
+    false,
+    false,
+    false
+  ],
+  "view": "All",
+  "dark_mode_support": false,
+  "always_dark": true,
+  "theme": "native",
+  "renderer": "opengl",
+  "interface_size": 99,
+  "smooth_text": true,
+  "list_font": "large",
+  "list_bold_names": true,
+  "limits_on": true,
+  "limits_mb": 199,
+  "limits_hours": 4,
+  "limits_warn": false,
+  "launch_on_startup": true,
+  "language": "de",
+  "language_asked": true,
+  "helpers_asked": true,
+  "extension_never_ask": true,
+  "clipboard_autostart": false,
+  "minimize_to_tray": true,
+  "minimize_default_off": true,
+  "close_to_tray": false,
+  "advanced_integration": false,
+  "browsers": [
+    [
+      "Google Chrome",
+      false
+    ]
+  ],
+  "custom_browsers": [
+    [
+      "Vivaldi",
+      "C:\\Vivaldi\\vivaldi.exe"
+    ]
+  ],
+  "auto_types": "00* 3DM 3DS 3GP 3MF 7Z AAB AAC ABC ACE AFDESIGN AFPHOTO AI AIF AIFF APE APK APKM APKS APPIMAGE APPX APPXBUNDLE ARJ ARROW ARW ASF AU AVI AVRO AZW AZW3 BAK BAM BIN BLEND BZ BZ2 C4D CAB CAF CBR CBZ CCD CHD CKPT CPIO CR2 CR3 CRAM CSO DAE DAT DCM DDS DEB DFF DIVX DJVU DMG DNG DOC DOCX DSF DWG DXF EPS EPUB EXE EXR F3D F4V FASTA FASTQ FB2 FBX FEATHER FIG FITS FLAC FLATPAK FQ GCODE GCZ GEM GGML GGUF GLB GLTF GPKG GRIB GRIB2 GZ GZIP H5 HDF5 HDR IGES IGS IMG INDD IPA ISO ISZ JAR JOBLIB JSONL KERAS KRA LAS LAZ LLAMAFILE LWO LZ LZ4 LZH LZMA M2T M2TS M2V M4A M4B M4V MA MAT MAX MB MBTILES MDF MDS MID MIDI MKA MKV MLMODEL MOBI MOV MP3 MP4 MPA MPE MPEG MPG MSI MSIX MSIXBUNDLE MSP MSU MTS MXF NC NDJSON NEF NEMO NII NPY NPZ NRG NSP NSZ NUPKG OBJ ODP ODS ODT OGG OGM OGV ONNX OPUS ORC ORF OTF OVA OVF PAK PARQUET PB PBF PDF PICKLE PK3 PK4 PKG PKL PLJ PLY POTX PPS PPSX PPT PPTX PSB PSD PT PTH QCOW QCOW2 QT R0* R1* R2* R3* R4* R5* R6* R7* R8* R9* RA RAF RAR RDS RM RMVB RPM RTF RUN RVZ RW2 SAFETENSORS SEA SF2 SFZ SHP SIT SITX SKETCH SKP SLDASM SLDPRT SNAP SQLITE SQLITE3 STEP STL STP TAR TBZ TBZ2 TFLITE TGA TGZ TIF TIFF TLZ TORRENT TTA TTC TTF TXZ TZST UNITYPACKAGE USD USDA USDC USDZ VDB VDI VHD VHDX VMDK VOB VPK VSIX WAV WBFS WEBM WHL WIM WMA WMV WRL WTV WUA WV X3D XAPK XCF XCI XLS XLSB XLSM XLSX XZ Z Z0* ZIP ZIPX ZPR ZST ZTLx",
+  "excluded_sites": "*.update.microsoft.com download.windowsupdate.com *.download.windowsupdate.com siteseal.thawte.com ecom.cimetz.com *.voice2page.comx",
+  "excluded_addresses": [
+    "example.com/private/*"
+  ],
+  "video_panel": false,
+  "video_panel_sites": "x",
+  "video_panel_video": false,
+  "video_panel_audio": false,
+  "video_panel_min_s": 1,
+  "video_panel_corner": "bottom-left",
+  "capture_opened": false,
+  "capture_min_kb": 1,
+  "key_prevent": "shift",
+  "key_force": "ctrl+shift",
+  "browser_menu_hidden": [
+    "images"
+  ],
+  "regional": {
+    "custom": false,
+    "order": "mdy",
+    "clock24": true,
+    "week_start": 0
+  },
+  "category_dirs": [
+    [
+      "Music",
+      "D:\\Music"
+    ]
+  ],
+  "change_folder_on_last": false,
+  "url_history": [
+    "https://example.com/a.zip"
+  ],
+  "folder_history": [
+    "D:\\Downloads"
+  ],
+  "set_creation_date": true,
+  "temp_dir": "x",
+  "virus_check": true,
+  "virus_program": "x",
+  "virus_args": "\"[FILE]\"x",
+  "virus_types": "EXE MSI MSIX MSP APPX APPXBUNDLE CAB ZIP RAR 7Z ISO IMG VHD VHDX JAR APK DMG PKG DEB RPM APPIMAGE RUN SH DOC DOCM XLS XLSM PPT PPTM PDF RTF JS VBS PS1 BAT CMD SCRx",
+  "show_start_dialog": false,
+  "only_add_to_queue": true,
+  "start_immediately": false,
+  "queue_panel_later": false,
+  "queue_panel_batch": false,
+  "ignore_mtime": true,
+  "duplicate_action": 1,
+  "user_agent": "Mozilla/5.0 (Windows NT 6.1; Trident/7.0; rv:11.0) like Gecko",
+  "conn_exceptions": [
+    [
+      "example.com",
+      4
+    ]
+  ],
+  "proxy_from_browser": false,
+  "proxy_mode": 1,
+  "proxy_script": "x",
+  "proxy_host": "x",
+  "proxy_port": "x",
+  "proxy_user": "x",
+  "proxy_pass": "s3cret",
+  "proxy_http": true,
+  "proxy_https": true,
+  "dns_mode": 1,
+  "dns_provider": "google",
+  "dns_servers": "x",
+  "dns_tls_name": "x",
+  "dns_doh_url": "x",
+  "dns_nextdns_id": "x",
+  "dns_fallback": true,
+  "ftp_passive": true,
+  "ftp_pasv": false,
+  "site_logins": [
+    [
+      "example.com",
+      "me",
+      "pw"
+    ]
+  ],
+  "debrid_accounts": [
+    {
+      "id": 1,
+      "service": "RealDebrid",
+      "enabled": true,
+      "user": "me",
+      "state": "",
+      "secret": "{\"kind\":\"token\",\"token\":\"rd-s3cret\"}"
+    }
+  ],
+  "debrid_on": false,
+  "debrid_torrents": true,
+  "sounds": [
+    [
+      true,
+      ""
+    ],
+    [
+      false,
+      ""
+    ],
+    [
+      false,
+      ""
+    ],
+    [
+      false,
+      ""
+    ]
+  ],
+  "automation_api": true,
+  "remote_on": true,
+  "remote_port": 8462,
+  "remote_listen": "x",
+  "torrent_keep_sharing": true,
+  "torrent_associations": true,
+  "torrent_incoming": false,
+  "torrent_upnp": false,
+  "torrent_port": 1,
+  "torrent_dht": false,
+  "torrent_lsd": false,
+  "torrent_proxy": true,
+  "torrent_blocklist": "x",
+  "torrent_stop_idle": false,
+  "torrent_upload_on": true,
+  "torrent_upload_kb": 99,
+  "torrent_stop_ratio_on": true,
+  "torrent_stop_ratio": 199,
+  "torrent_stop_minutes_on": true,
+  "torrent_stop_minutes": 1439,
+  "update_check": false,
+  "update_checked": 1,
+  "notes_seen": "x",
+  "custom_categories": [
+    {
+      "id": 1,
+      "name": "Books",
+      "types": "epub",
+      "folder": null
+    }
+  ],
+  "builtin_categories": [
+    {
+      "category": "Music",
+      "name": "Songs"
+    }
+  ],
+  "drop_target": true,
+  "drop_target_pos": [
+    5,
+    6
+  ],
+  "toolbar_small": true,
+  "toolbar_labels": false,
+  "toolbar_buttons": [
+    [
+      "options",
+      false
+    ]
+  ],
+  "toolbar_icons": "3d",
+  "tray_icon": false,
+  "tray_style": "classic",
+  "tray_speed": false,
+  "taskbar_progress": false,
+  "video_subs": {
+    "langs": [
+      "en"
+    ],
+    "automatic": false,
+    "embed": true
+  },
+  "video_cookies": "firefox",
+  "video_cookies_profile": "x",
+  "extract_auto": true,
+  "extract_delete": true,
+  "extract_subfolder": 1,
+  "grabber_check": false,
+  "grabber_hide_pages": false,
+  "density": "comfortable",
+  "theme_looks": [
+    {
+      "theme": "luna",
+      "accent": "#107c10",
+      "toolbar": "3d"
+    }
+  ],
+  "notify_complete": true
+}
