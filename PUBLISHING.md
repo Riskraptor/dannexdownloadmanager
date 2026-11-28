@@ -159,14 +159,14 @@ changelog, and once a day, and GitHub Pages publishes it.
   which GitHub uses for the certificate.
 - **GitHub Pages:** Settings → Pages: Source **GitHub Actions**, custom domain
   `dannex.kavangi.co.ke`, **Enforce HTTPS**. The site is made for that address (`SITE` in
-  `tools/website/build.py` and `crates/app/src/help.rs`; the `CNAME` file `build.py` writes).
+  `tools/website/build.py` and `crates/app/src/help/mod.rs`; the `CNAME` file `build.py` writes).
 - **Google Search Console:** kavangi.co.ke is a verified Domain property of the Google account
   that owns the Chrome Web Store listing (a `google-site-verification` TXT record in Vercel: keep
   it), with the site's `sitemap.xml` submitted. That verification is what the Web Store's
   **Official URL** list and its verified-publisher badge need: in the developer dashboard,
   **Account** → verified publisher → kavangi.co.ke, and the item's **Store listing** → Official
   URL.
-- **The app and the extension** link to it (`SITE_LIVE` in `crates/app/src/help.rs`, the
+- **The app and the extension** link to it (`SITE_LIVE` in `crates/app/src/help/mod.rs`, the
   extension's `HELP` in `extension/background/core.js` and `popup.js`, `homepage_url` in its
   manifests).
 - **Visit counts** (optional): off. With a Statcounter project of your own, set the repository

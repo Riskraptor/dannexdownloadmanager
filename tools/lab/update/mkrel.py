@@ -143,17 +143,31 @@ def main():
     kill_agent(home)
     base = a.base.rstrip("/")
     asset_base = (a.asset_base or base).rstrip("/")
+    size = lambda p: os.path.getsize(os.path.join(a.out, p))
     json.dump({
         "tag_name": f"v{a.version}",
         "published_at": "2026-01-01T00:00:00Z",
         "html_url": f"{base}/release.html",
         "body": "## A test release\n\n- Made by Update now's end-to-end tests. Not a real release.",
         "assets": [
-            {"name": a.asset, "browser_download_url": f"{asset_base}/{a.asset}"},
-            {"name": "SHA256SUMS.txt", "browser_download_url": f"{base}/SHA256SUMS.txt"},
-            {"name": "SHA256SUMS.txt.sig", "browser_download_url": f"{base}/SHA256SUMS.txt.sig"},
+            {"name": a.asset, "browser_download_url": f"{asset_base}/{a.asset}",
+             "size": size(a.asset)},
+            {"name": "SHA256SUMS.txt", "browser_download_url": f"{base}/SHA256SUMS.txt",
+             "size": size("SHA256SUMS.txt")},
+            {"name": "SHA256SUMS.txt.sig", "browser_download_url": f"{base}/SHA256SUMS.txt.sig",
+             "size": size("SHA256SUMS.txt.sig")},
         ],
     }, open(os.path.join(a.out, "latest.json"), "w"), indent=1)
+    # The release's CHANGELOG beside the feed (where DDM reads every version's notes since its
+    # own): two test versions, so the window shows notes across releases.
+    with open(os.path.join(a.out, "CHANGELOG.md"), "w", newline="\n") as f:
+        f.write(f"# Changelog\n\n## [Unreleased]\n\n## [{a.version}] - 2026-01-01\n\n"
+                "### Added\n\n- **Test release:** made by Update now's end-to-end tests, never a "
+                "real one. It checks the download, the signed checksum list and the restart.\n"
+                "- A second line, long enough to wrap in the window's notes box in every language "
+                "the tests take pictures in.\n\n### Fixed\n\n- Nothing: it is a test.\n\n"
+                "## [9.0.0] - 2025-12-01\n\n- An earlier test release, skipped over by the update: "
+                "its notes show too.\n")
     print(f"{a.asset}: sha256 {digest[:16]}... ({a.sums}), signed by the {a.signer} key")
 
 

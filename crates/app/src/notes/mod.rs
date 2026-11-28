@@ -10,13 +10,15 @@
 //! section. The program carries its own CHANGELOG ([`CHANGELOG`]): the note after an update reads
 //! its version's section ([`changelog_section`]) without asking the network.
 
-use egui::{Color32, Rect, Ui, pos2};
+mod layout;
+mod view;
+mod whats_new;
 
-use crate::dialogs::{Outcome, notice};
-use crate::winui::{self, ButtonKind, r};
+pub use view::view;
+pub use whats_new::WhatsNew;
 
 /// The CHANGELOG this program was built with.
-pub const CHANGELOG: &str = include_str!("../../../CHANGELOG.md");
+pub const CHANGELOG: &str = include_str!("../../../../CHANGELOG.md");
 
 /// How a run of text is drawn.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -96,6 +98,77 @@ pub fn latest_section(changelog: &str) -> Option<(String, String)> {
         .filter_map(|l| l.strip_prefix("## [")?.split(']').next())
         .filter(|v| v.starts_with(|c: char| c.is_ascii_digit()))
         .find_map(|v| changelog_section(changelog, v).map(|s| (v.to_owned(), s)))
+}
+
+/// The most versions' notes shown together (an update over many releases: the newest).
+const MOST_SECTIONS: usize = 8;
+
+/// The released versions a CHANGELOG has notes for, newer than `after` and up to `upto`, newest
+/// first, each with its date (as its heading gives it, maybe empty) and notes: what changed for
+/// someone going from `after` to `upto`, releases skipped over included. At most
+/// [`MOST_SECTIONS`].
+pub fn sections_between(changelog: &str, after: &str, upto: &str) -> Vec<(String, String, String)> {
+    let text = changelog.replace("\r\n", "\n");
+    text.lines()
+        .filter_map(|l| {
+            let (version, tail) = l.strip_prefix("## [")?.split_once(']')?;
+            let date = tail.trim().trim_start_matches(['-', '–', '—']).trim();
+            version
+                .starts_with(|c: char| c.is_ascii_digit())
+                .then(|| (version.to_owned(), date.to_owned()))
+        })
+        .filter(|(v, _)| !crate::help::newer(v, upto) && crate::help::newer(v, after))
+        .filter_map(|(v, date)| changelog_section(&text, &v).map(|s| (v, date, s)))
+        .take(MOST_SECTIONS)
+        .collect()
+}
+
+/// Several versions' notes ([`sections_between`]) as one Markdown text, each under a heading
+/// with its version and date; one version's alone as they are. None for none.
+pub fn joined_notes(sections: &[(String, String, String)]) -> Option<String> {
+    match sections {
+        [] => None,
+        [(_, _, only)] => Some(only.clone()),
+        many => Some(
+            many.iter()
+                .map(|(version, date, notes)| {
+                    format!("## {}\n\n{notes}", version_heading(version, date))
+                })
+                .collect::<Vec<_>>()
+                .join("\n\n"),
+        ),
+    }
+}
+
+/// A version's heading among several: "Version 2.0.1 (2026-11-28)".
+fn version_heading(version: &str, date: &str) -> String {
+    if date.is_empty() {
+        crate::i18n::fmt(
+            // i18n: heading over one version's notes when What's new shows several versions; {version} like "2.0.1"
+            crate::i18n::t("Version {version}"),
+            &[("version", &crate::i18n::ltr(version))],
+        )
+    } else {
+        crate::i18n::fmt(
+            // i18n: heading over one version's notes when What's new shows several versions; {version} like "2.0.1", {date} its release date like "2026-11-28"
+            crate::i18n::t("Version {version} ({date})"),
+            &[
+                ("version", &crate::i18n::ltr(version)),
+                ("date", &crate::i18n::ltr(date)),
+            ],
+        )
+    }
+}
+
+/// The date a CHANGELOG gives `version` (`## [2.0.1] - 2026-11-28`), when it does.
+pub fn section_date(changelog: &str, version: &str) -> Option<String> {
+    let head = format!("## [{version}]");
+    let line = changelog.lines().find(|l| l.starts_with(&head))?;
+    let date = line[head.len()..]
+        .trim()
+        .trim_start_matches(['-', '–', '—'])
+        .trim();
+    (!date.is_empty()).then(|| date.to_owned())
 }
 
 /// Whether the What's new note is due at this start: the version whose notes were last shown
@@ -352,419 +425,6 @@ fn joined(spans: &[Span]) -> String {
     spans.iter().map(|s| s.text.as_str()).collect()
 }
 
-// ---- laying out ---------------------------------------------------------------------------------
-
-/// Between two lines' baselines.
-pub const LINE: f32 = 15.0;
-/// Between two blocks; more before a heading.
-const GAP: f32 = 5.0;
-const HEAD_GAP: f32 = 4.0;
-/// A list item's text, from its mark's place; and each level of nesting.
-const INDENT: f32 = 13.0;
-const DEPTH: f32 = 13.0;
-/// Room each side of a code run's text, inside its shading.
-pub const CODE_PAD: f32 = 2.0;
-/// The first line's baseline, below the top.
-const FIRST_BASELINE: f32 = 12.0;
-
-/// A run of text where the notes put it: `x` from the room's left edge, `baseline` from its top.
-#[derive(Clone, Debug, PartialEq)]
-pub struct Placed {
-    pub x: f32,
-    pub baseline: f32,
-    pub text: String,
-    pub style: Style,
-    /// Its width as measured (a code run's shading).
-    pub w: f32,
-}
-
-/// A list item's mark: a dot, or its number.
-#[derive(Clone, Debug, PartialEq)]
-pub struct Mark {
-    pub x: f32,
-    pub baseline: f32,
-    pub number: Option<u32>,
-}
-
-/// The notes laid out in a room `width` wide.
-#[derive(Clone, Debug, Default, PartialEq)]
-pub struct Laid {
-    pub runs: Vec<Placed>,
-    pub marks: Vec<Mark>,
-    /// From the top of the first line to below the last.
-    pub height: f32,
-}
-
-/// Lay `blocks` out in a room `width` wide, words measured by `measure` (a run's text and style;
-/// a heading's runs are bold), wrapped at spaces; a word wider than the room breaks between its
-/// characters. A list item's wrapped lines start under its text, not under its mark.
-pub fn lay_out(blocks: &[Block], width: f32, measure: &dyn Fn(&str, Style) -> f32) -> Laid {
-    let mut laid = Laid::default();
-    let space = measure(" ", Style::Plain);
-    let mut top = 0.0f32;
-    for (k, block) in blocks.iter().enumerate() {
-        if matches!(block, Block::Heading(_)) && k > 0 {
-            top += HEAD_GAP;
-        }
-        let (left, spans, heading) = match block {
-            Block::Heading(s) => (0.0, s, true),
-            Block::Para(s) => (0.0, s, false),
-            Block::Bullet {
-                depth,
-                number,
-                spans,
-            } => {
-                let at = *depth as f32 * DEPTH;
-                laid.marks.push(Mark {
-                    x: at,
-                    baseline: top + FIRST_BASELINE,
-                    number: *number,
-                });
-                let left = at
-                    + number.map_or(INDENT, |n| {
-                        INDENT.max(measure(&format!("{n}."), Style::Plain) + 4.0)
-                    });
-                (left, spans, false)
-            }
-        };
-        let room = (width - left).max(8.0);
-        // Words: runs of text between spaces, whatever their styles ("**Add URL**," is two
-        // words, the comma on the second).
-        let mut words: Vec<Vec<(String, Style)>> = Vec::new();
-        let mut gap_before = true;
-        for s in spans {
-            let style = if heading { Style::Bold } else { s.style };
-            for (j, part) in s.text.split(' ').enumerate() {
-                if j > 0 {
-                    gap_before = true;
-                }
-                if part.is_empty() {
-                    continue;
-                }
-                if gap_before || words.is_empty() {
-                    words.push(Vec::new());
-                }
-                if let Some(w) = words.last_mut() {
-                    w.push((part.to_owned(), style));
-                }
-                gap_before = false;
-            }
-        }
-        let mut line = 0usize;
-        let mut x = 0.0f32;
-        let place = |laid: &mut Laid, line: usize, x: f32, text: String, style: Style, w: f32| {
-            laid.runs.push(Placed {
-                x: left + x,
-                baseline: top + FIRST_BASELINE + LINE * line as f32,
-                text,
-                style,
-                w,
-            });
-        };
-        for word in words {
-            let widths: Vec<f32> = word.iter().map(|(t, s)| measure(t, *s)).collect();
-            let w: f32 = widths.iter().sum();
-            let start = if x > 0.0 { x + space } else { 0.0 };
-            if x > 0.0 && start + w > room {
-                line += 1;
-                x = 0.0;
-            } else {
-                x = start;
-            }
-            if w <= room {
-                for ((t, s), pw) in word.into_iter().zip(widths) {
-                    place(&mut laid, line, x, t, s, pw);
-                    x += pw;
-                }
-                continue;
-            }
-            // Wider than the room (an address): broken between its characters.
-            for (t, s) in word {
-                let mut run = String::new();
-                let mut rw = 0.0;
-                for ch in t.chars() {
-                    let cw = measure(&ch.to_string(), s);
-                    if x + rw + cw > room && (x > 0.0 || !run.is_empty()) {
-                        if !run.is_empty() {
-                            place(&mut laid, line, x, std::mem::take(&mut run), s, rw);
-                        }
-                        line += 1;
-                        x = 0.0;
-                        rw = 0.0;
-                    }
-                    run.push(ch);
-                    rw += cw;
-                }
-                if !run.is_empty() {
-                    place(&mut laid, line, x, run, s, rw);
-                    x += rw;
-                }
-            }
-        }
-        top += LINE * (line + 1) as f32 + GAP;
-    }
-    laid.height = (top - GAP).max(0.0) + 4.0;
-    laid
-}
-
-// ---- drawing ------------------------------------------------------------------------------------
-
-/// The font a style is drawn in, and whether it is drawn twice a pixel apart (bold without a bold
-/// face, as the download list's names are).
-fn font_of(style: Style) -> (egui::FontId, bool) {
-    let body = winui::tahoma();
-    match style {
-        // The bold face at the text's own size (winui::tahoma_bold is a title's, larger).
-        Style::Bold if winui::bold_face() => (
-            egui::FontId::new(body.size, winui::tahoma_bold().family),
-            false,
-        ),
-        Style::Bold => (body, true),
-        Style::Plain | Style::Code => (body, false),
-    }
-}
-
-/// A run's width in its style.
-fn width_of(p: &egui::Painter, text: &str, style: Style) -> f32 {
-    let (font, twice) = font_of(style);
-    let w = winui::text_width_font(p, font, text);
-    match style {
-        Style::Code => w + 2.0 * CODE_PAD,
-        _ if twice => w + 1.0,
-        _ => w,
-    }
-}
-
-/// Notes in `area` (English coordinates; its frame drawn by the caller), read left to right in
-/// every language as data: scrolled by the wheel or a trackpad over it, its scroll bar when they
-/// are longer than the box, and with `keys` the window's Up, Down, Page Up, Page Down, Home and
-/// End; their text copied from its right-click menu. Where it is scrolled to is kept under `id`.
-pub fn view(ui: &mut Ui, id: egui::Id, area: Rect, blocks: &[Block], ink: Color32, keys: bool) {
-    use crate::scrollbar;
-    const PAD: f32 = 7.0;
-    let p = ui.painter().clone();
-    let measure = |t: &str, s: Style| width_of(&p, t, s);
-    let inner_h = area.height() - 6.0;
-    let mut text_right = area.right() - PAD;
-    let mut laid = lay_out(blocks, text_right - (area.left() + PAD), &measure);
-    let bar = laid.height > inner_h;
-    if bar {
-        text_right = area.right() - 1.0 - scrollbar::THICK - 4.0;
-        laid = lay_out(blocks, text_right - (area.left() + PAD), &measure);
-    }
-    let total = laid.height;
-    let max_top = (total - inner_h).max(0.0);
-    let mut top: f32 = ui.data(|d| d.get_temp(id)).unwrap_or(0.0);
-    let resp = ui.interact(winui::rect(area), id.with("area"), winui::pointer_only());
-    if resp.hovered() {
-        top += winui::wheel_rows(ui, LINE, (inner_h / LINE).floor().max(1.0)) * LINE;
-    }
-    let plain = to_plain(blocks);
-    winui::copy_menu(&resp, &plain);
-    // What a screen reader reads of the box: the notes as text.
-    ui.ctx().accesskit_node_builder(resp.id, |node| {
-        node.set_role(egui::accesskit::Role::Document);
-        node.set_value(plain.clone());
-    });
-    if keys {
-        let page = (inner_h - LINE).max(LINE);
-        ui.input(|i| {
-            for (key, by) in [
-                (egui::Key::ArrowUp, -LINE),
-                (egui::Key::ArrowDown, LINE),
-                (egui::Key::PageUp, -page),
-                (egui::Key::PageDown, page),
-                (egui::Key::Home, -total),
-                (egui::Key::End, total),
-            ] {
-                if i.key_pressed(key) {
-                    top += by;
-                }
-            }
-        });
-    }
-    top = top.clamp(0.0, max_top);
-    if ui
-        .data(|d| d.get_temp::<f32>(id))
-        .is_some_and(|was| was != top)
-    {
-        ui.ctx().request_repaint();
-    }
-    let clip = p.with_clip_rect(winui::rect(area.shrink(2.0)));
-    // Data keeps its direction: from the room's left edge on screen, in an RTL window too.
-    let left = winui::data_left(area.left() + PAD, text_right);
-    let ppp = ui.ctx().pixels_per_point();
-    let scrolled = (top * ppp).round() / ppp;
-    let y0 = area.top() + 3.0 - scrolled;
-    let shown = |baseline: f32| baseline > area.top() - LINE && baseline < area.bottom() + LINE;
-    let shade = ink.gamma_multiply(0.12);
-    for run in &laid.runs {
-        let baseline = y0 + run.baseline;
-        if !shown(baseline) {
-            continue;
-        }
-        let x = left + run.x;
-        let (font, twice) = font_of(run.style);
-        if run.style == Style::Code {
-            clip.rect_filled(
-                Rect::from_min_max(pos2(x, baseline - 11.0), pos2(x + run.w, baseline + 3.0)),
-                2.0,
-                shade,
-            );
-            winui::data_run(&clip, font, x + CODE_PAD, baseline, &run.text, ink);
-            continue;
-        }
-        winui::data_run(&clip, font.clone(), x, baseline, &run.text, ink);
-        if twice {
-            winui::data_run(&clip, font, x + 1.0, baseline, &run.text, ink);
-        }
-    }
-    for mark in &laid.marks {
-        let baseline = y0 + mark.baseline;
-        if !shown(baseline) {
-            continue;
-        }
-        match mark.number {
-            Some(n) => {
-                winui::data_run(
-                    &clip,
-                    winui::tahoma(),
-                    left + mark.x,
-                    baseline,
-                    &format!("{n}."),
-                    ink,
-                );
-            }
-            None => {
-                clip.circle_filled(pos2(left + mark.x + 4.0, baseline - 3.5), 2.0, ink);
-            }
-        }
-    }
-    if bar {
-        let track = winui::rect(Rect::from_min_max(
-            pos2(area.right() - 1.0 - scrollbar::THICK, area.top() + 1.0),
-            pos2(area.right() - 1.0, area.bottom() - 1.0),
-        ));
-        if scrollbar::bar(
-            ui,
-            id.with("bar"),
-            track,
-            true,
-            total,
-            inner_h,
-            LINE,
-            &mut top,
-        ) {
-            ui.ctx().request_repaint();
-        }
-    }
-    ui.data_mut(|d| d.insert_temp(id, top));
-}
-
-// ---- the note after an update -------------------------------------------------------------------
-
-/// The window's title.
-// i18n: title of the window a new version shows once after an update, with what changed in it
-pub const WHATS_NEW: &str = crate::i18n::mark("What's new");
-
-/// What's new in this version, shown once at its first start after an update (app.rs decides
-/// when: [`whats_new_due`]), from the CHANGELOG it was built with.
-pub struct WhatsNew {
-    version: String,
-    blocks: Vec<Block>,
-}
-
-impl WhatsNew {
-    /// This version's notes; none when the CHANGELOG has no section for it (a build between
-    /// releases).
-    pub fn new() -> Option<Self> {
-        let text = changelog_section(CHANGELOG, crate::help::VERSION)?;
-        Some(Self::of(crate::help::VERSION, &text))
-    }
-
-    /// The newest release's notes, for the window's pictures (`/show whats-new` in a build
-    /// between releases).
-    pub fn latest() -> Option<Self> {
-        Self::new().or_else(|| {
-            let (version, text) = latest_section(CHANGELOG)?;
-            Some(Self::of(&version, &text))
-        })
-    }
-
-    fn of(version: &str, text: &str) -> Self {
-        WhatsNew {
-            version: version.to_owned(),
-            blocks: parse(text),
-        }
-    }
-
-    /// `Closed` once read (OK, Esc, the window's ×). Shown without taking the keyboard from the
-    /// program in front: it comes by itself.
-    pub fn show(&mut self, ctx: &egui::Context) -> Outcome<()> {
-        let (version, blocks) = (self.version.clone(), &self.blocks);
-        notice(
-            ctx,
-            "whats-new",
-            WHATS_NEW,
-            [440.0, 320.0],
-            false,
-            winui::BG(),
-            false,
-            |ui, o| {
-                let p = ui.painter().clone();
-                let ink = winui::TEXT();
-                let right = o.x + 429.0;
-                let headline = crate::i18n::fmt(
-                    // i18n: headline of the window a new version shows once after an update; {version} like "1.2.0"
-                    crate::i18n::t("What's new in Dannex Download Manager {version}"),
-                    &[("version", &version)],
-                );
-                let shown =
-                    winui::ellipsize(&p, &winui::tahoma_bold(), &headline, right - o.x - 11.0);
-                let drawn = winui::text_font(
-                    &p,
-                    winui::tahoma_bold(),
-                    o.x + 11.0,
-                    o.y + 22.0,
-                    &shown,
-                    ink,
-                );
-                if shown != headline {
-                    winui::full_on_hover(ui, drawn, "whats-new-headline", &headline);
-                }
-                let area = egui::Rect::from_min_max(
-                    pos2(o.x + 11.0, o.y + 34.0),
-                    pos2(right, o.y + 276.0),
-                );
-                winui::field_frame(&p, winui::rect(area), winui::FieldLook::ReadOnly);
-                view(
-                    ui,
-                    egui::Id::unique("whats-new-notes"),
-                    area,
-                    blocks,
-                    ink,
-                    true,
-                );
-                let placed = winui::buttons_to_right(&p, 429.0, 9.0, &[("OK", 73.0)], 150.0);
-                let ok = winui::button(
-                    ui,
-                    r(o, placed[0].0, 287.0, placed[0].1, 21.0),
-                    "OK",
-                    ButtonKind::Default,
-                    false,
-                    None,
-                )
-                .clicked();
-                if ok || winui::escape_pressed(ui) || winui::enter_pressed(ui) {
-                    Outcome::Closed
-                } else {
-                    Outcome::Open
-                }
-            },
-        )
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -933,58 +593,6 @@ mod tests {
             "Fixes for the Mac.\n\nFixed\n\n• Menus did nothing.\n• Paste"
         );
         assert_eq!(to_plain(&parse("1. a\n  - b")), "1. a\n  • b");
-    }
-
-    /// Each character 6 px, a space 3 px: a list item's wrapped lines start under its text.
-    #[test]
-    fn a_bullet_wraps_under_its_text() {
-        let measure = |t: &str, s: Style| {
-            let w = t.chars().count() as f32 * if t == " " { 3.0 } else { 6.0 };
-            if s == Style::Code {
-                w + 2.0 * CODE_PAD
-            } else {
-                w
-            }
-        };
-        let blocks = parse("- aaaa bbbb cccc dddd\n\nNext");
-        // Room for two words a line after the mark's indent: 13 + 24 + 3 + 24 = 64.
-        let laid = lay_out(&blocks, 66.0, &measure);
-        let xs: Vec<(f32, f32, &str)> = laid
-            .runs
-            .iter()
-            .map(|r| (r.x, r.baseline, r.text.as_str()))
-            .collect();
-        assert_eq!(
-            xs,
-            vec![
-                (13.0, 12.0, "aaaa"),
-                (40.0, 12.0, "bbbb"),
-                (13.0, 27.0, "cccc"),
-                (40.0, 27.0, "dddd"),
-                (0.0, 47.0, "Next"),
-            ]
-        );
-        assert_eq!(
-            laid.marks,
-            vec![Mark {
-                x: 0.0,
-                baseline: 12.0,
-                number: None
-            }]
-        );
-        assert_eq!(laid.height, 2.0 * LINE + GAP + LINE + 4.0);
-        // A word glued to the next run ("**URL**,") moves as one.
-        let glued = lay_out(&parse("aaaaaaaa **bb**,"), 60.0, &measure);
-        assert_eq!(glued.runs[1].baseline, glued.runs[2].baseline);
-        assert_eq!(glued.runs[2].x, glued.runs[1].x + 12.0);
-        // A word wider than the room breaks between its characters.
-        let long = lay_out(&parse("abcdefghij"), 30.0, &measure);
-        let texts: Vec<&str> = long.runs.iter().map(|r| r.text.as_str()).collect();
-        assert_eq!(texts, ["abcde", "fghij"]);
-        // A heading's runs are bold, with more room above it.
-        let head = lay_out(&parse("a\n\n## H"), 100.0, &measure);
-        assert_eq!(head.runs[1].style, Style::Bold);
-        assert_eq!(head.runs[1].baseline, 12.0 + LINE + GAP + HEAD_GAP);
     }
 
     #[test]

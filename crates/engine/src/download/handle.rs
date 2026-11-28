@@ -312,7 +312,10 @@ impl Shared {
 
 /// Download `url` to `path` and wait for it: DDM's own downloads that aren't in the list (its
 /// helpers, its updates, a crash report's symbols) use the engine like every download. An
-/// earlier attempt cut off at `path` resumes; `progress(done, total)` while it runs.
+/// earlier attempt cut off at `path` resumes; `progress(done, total)` while it runs. Dropped
+/// before it ends (Update now cancelled, its window closed), the download stops with its resume
+/// state saved: it ran on by itself before, and the next attempt resumed into the part file it
+/// was still writing.
 pub async fn fetch(
     url: Url,
     path: &Path,
@@ -339,6 +342,7 @@ pub async fn fetch(
         }
         _ => fresh(),
     };
+    let stop = dl.cancel.clone().drop_guard();
     loop {
         let s = dl.snapshot();
         progress(s.downloaded, s.size);
@@ -347,5 +351,7 @@ pub async fn fetch(
         }
         tokio::time::sleep(Duration::from_millis(150)).await;
     }
-    dl.wait().await
+    let out = dl.wait().await;
+    stop.disarm();
+    out
 }

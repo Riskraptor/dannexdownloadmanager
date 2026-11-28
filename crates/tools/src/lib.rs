@@ -68,12 +68,24 @@ pub enum Error {
         version: String,
         oldest: &'static str,
     },
-    /// DDM's engine could not download it (its own words).
+    /// DDM's engine could not download it: its error as such (the network lost, the disk full),
+    /// which an interface words in its own language (`Display` is the engine's English).
     #[error("{0}")]
-    Download(String),
+    Download(mdm_engine::Error),
     /// The chosen network adapter is down or can't reach the server (#35).
     #[error(transparent)]
     Adapter(#[from] mdm_engine::NetError),
+    /// Updating DDM: another program kept this file open (an antivirus scan, a file manager),
+    /// past the time DDM waits for it. Nothing was changed.
+    #[error("{} is in use by another program", .0.display())]
+    InUse(PathBuf),
+    /// Updating DDM: this user may not change this folder (a copy in Program Files, /opt).
+    #[error("no permission to change {}", .0.display())]
+    NoAccess(PathBuf),
+    /// Updating DDM: a file replaced half-way couldn't be put back (the folder holds old and new
+    /// files): the release's own download fixes it.
+    #[error("the update stopped half-way and {} couldn't be put back", .0.display())]
+    Broken(PathBuf),
 }
 
 /// An installed tool.
@@ -182,7 +194,7 @@ pub(crate) fn release_client(
     let at = url::Url::parse(url).map_err(|e| Error::BadRelease(e.to_string()))?;
     mdm_engine::http_client(net, &at).map_err(|e| match e {
         mdm_engine::Error::Adapter(down) => Error::Adapter(down),
-        other => Error::Download(other.to_string()),
+        other => Error::Download(other),
     })
 }
 
@@ -240,7 +252,7 @@ pub(crate) async fn fetch_verified(
             forget();
             Err(Error::BadChecksum)
         }
-        Err(e) => Err(Error::Download(e.to_string())),
+        Err(e) => Err(Error::Download(e)),
     }
 }
 
