@@ -1,0 +1,132 @@
+//! The thumbnails on the window's side: asked of their thread ([`super::grab`]) the first time a
+//! tile shows, uploaded a few per frame as they come, the least recently drawn let go past a few
+//! hundred (each comes back from the disk's copy at once). A frame never waits for one: a tile
+//! shows its file type's icon until then, or when there's none.
+
+use std::collections::HashMap;
+use std::sync::mpsc::{Receiver, Sender};
+use std::time::{Duration, Instant};
+
+use super::grab::{self, Made, Want};
+use super::media::Media;
+
+/// At most this many thumbnails kept as textures (about 50 MB), the least recently drawn let
+/// go past it.
+const KEPT: usize = 240;
+
+/// At most this many uploaded per frame.
+const PER_FRAME: usize = 6;
+
+/// A file with none is asked again after this (ffmpeg may have come meanwhile).
+const AGAIN: Duration = Duration::from_secs(60);
+
+enum Thumb {
+    Asked,
+    Ready {
+        texture: egui::TextureHandle,
+        used: u64,
+    },
+    None(Instant),
+}
+
+#[derive(Default)]
+pub struct Thumbs {
+    channel: Option<(Sender<Want>, Receiver<Made>)>,
+    shown: HashMap<u64, Thumb>,
+    /// Each file's length as ffmpeg said it (seconds).
+    durations: HashMap<u64, f64>,
+    frame: u64,
+    /// Made-up thumbnails (`/show library:sample`): none are asked.
+    pub sample: bool,
+}
+
+impl Thumbs {
+    /// At every frame the Library shows: what came is uploaded (a few at a time), and the least
+    /// recently drawn let go.
+    pub fn take(&mut self, ctx: &egui::Context) {
+        self.frame += 1;
+        let Some((_, rx)) = &self.channel else {
+            return;
+        };
+        let mut came = 0;
+        while came < PER_FRAME {
+            let Ok(made) = rx.try_recv() else { break };
+            came += 1;
+            if let Some(d) = made.duration {
+                self.durations.insert(made.id, d);
+            }
+            let thumb = match made.image {
+                Some(image) => Thumb::Ready {
+                    texture: ctx.load_texture(
+                        format!("library-thumb-{}", made.id),
+                        image,
+                        egui::TextureOptions::LINEAR,
+                    ),
+                    used: self.frame,
+                },
+                None => Thumb::None(Instant::now()),
+            };
+            self.shown.insert(made.id, thumb);
+        }
+        if came == PER_FRAME {
+            ctx.request_repaint();
+        }
+        self.let_go();
+    }
+
+    /// `m`'s thumbnail when it is ready (asked for now otherwise).
+    pub fn get(&mut self, ctx: &egui::Context, m: &Media) -> Option<egui::TextureId> {
+        if self.sample {
+            return None;
+        }
+        let frame = self.frame;
+        match self.shown.get_mut(&m.id) {
+            Some(Thumb::Ready { texture, used }) => {
+                *used = frame;
+                return Some(texture.id());
+            }
+            Some(Thumb::Asked) => return None,
+            Some(Thumb::None(at)) if at.elapsed() < AGAIN => return None,
+            _ => {}
+        }
+        let (tx, _) = self.channel.get_or_insert_with(|| grab::start(ctx));
+        let want = Want {
+            id: m.id,
+            path: m.path.clone(),
+            music: !m.video,
+        };
+        if tx.send(want).is_ok() {
+            self.shown.insert(m.id, Thumb::Asked);
+        }
+        None
+    }
+
+    /// `m`'s length as ffmpeg said it, once its thumbnail was made.
+    pub fn duration(&self, m: &Media) -> Option<f64> {
+        self.durations.get(&m.id).copied()
+    }
+
+    /// The least recently drawn textures let go past [`KEPT`].
+    fn let_go(&mut self) {
+        let ready = self
+            .shown
+            .values()
+            .filter(|t| matches!(t, Thumb::Ready { .. }))
+            .count();
+        if ready <= KEPT {
+            return;
+        }
+        let mut by_use: Vec<(u64, u64)> = self
+            .shown
+            .iter()
+            .filter_map(|(id, t)| match t {
+                Thumb::Ready { used, .. } => Some((*used, *id)),
+                _ => None,
+            })
+            .collect();
+        by_use.sort_unstable();
+        for (_, id) in by_use.into_iter().take(ready - KEPT * 5 / 6) {
+            self.shown.remove(&id);
+        }
+    }
+}

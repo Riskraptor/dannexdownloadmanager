@@ -1,0 +1,218 @@
+//! What runs a download (`Job`: the engine, yt-dlp, gallery-dl, a torrent, a debrid account) and
+//! what a video's or a gallery's download chose.
+
+use super::*;
+
+/// What runs a download: the engine (a file), yt-dlp (a video from a page), gallery-dl (an
+/// image gallery, #58), or librqbit (a torrent).
+pub enum Job {
+    File(Download),
+    Video {
+        job: mdm_tools::video::VideoJob,
+        url: Url,
+    },
+    Gallery {
+        job: mdm_tools::gallery::GalleryJob,
+        url: Url,
+    },
+    Torrent(crate::torrents::Run),
+    /// A torrent through a debrid account, then its files over HTTP (#44).
+    Remote(mdm_debrid::torrents::RemoteTorrent),
+}
+
+/// A torrent sent to a debrid account (#44).
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct RemoteSpec {
+    /// The account it went to (Options → Accounts).
+    pub account: u64,
+    /// The service's id for it, once sent: a restart continues there, nothing is sent twice.
+    #[serde(default)]
+    pub transfer: Option<String>,
+    /// The folder its files go into (a torrent of several files gets its own folder there).
+    pub folder: PathBuf,
+}
+
+/// A gallery download's choice (#58).
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct GallerySpec {
+    /// At most this many files (the first the site lists, on most the newest); none: all.
+    #[serde(default)]
+    pub limit: Option<u64>,
+}
+
+/// A helper's progress (yt-dlp's, gallery-dl's) as the engine's view: one segment when its size
+/// is known, no connections, its notes as events. A video whose streams DDM's engine downloads
+/// (#769) shows the engine's own: the streams' segments one after another, the connections of
+/// the one under way, its server; a gallery whose files it downloads (#769), the connections of
+/// the files under way, one after another (no single server: they may come from several).
+fn tool_snapshot(p: mdm_tools::video::Progress, url: &Url) -> mdm_engine::Snapshot {
+    use mdm_tools::video::State as V;
+    // Before it is done, the place its start decided on its own thread (#743, `Progress::place`;
+    // a stem of its own when another row had its stem, #442): the row follows it, as a file
+    // download's follows the file its start made.
+    let (state, file, error) = match p.state {
+        V::Running => (State::Downloading, p.place, None),
+        V::Done(f) => (State::Done, Some(f), None),
+        V::Failed(e) => (State::Failed, p.place, Some(e)),
+        V::Stopped => (State::Cancelled, p.place, None),
+    };
+    let size = p.total;
+    let engine = p.engine.unwrap_or_default();
+    let segments = if engine.segments.is_empty() {
+        size.map(|t| {
+            vec![mdm_engine::download::SegmentView {
+                start: 0,
+                cursor: p.downloaded.min(t),
+                end: t,
+            }]
+        })
+        .unwrap_or_default()
+    } else {
+        engine.segments
+    };
+    mdm_engine::Snapshot {
+        state,
+        url: url.clone(),
+        file,
+        size,
+        downloaded: p.downloaded,
+        resumable: Some(true),
+        segments,
+        connections: engine.connections,
+        error,
+        failure: None,
+        events: p
+            .events
+            .iter()
+            .enumerate()
+            .map(|(i, (at, text))| mdm_engine::download::Event {
+                seq: i as u64 + 1,
+                at: *at,
+                text: text.clone(),
+            })
+            .collect(),
+        // yt-dlp's and gallery-dl's connections are theirs: not seen here (#140); the engine's
+        // are (#769).
+        server: engine.server,
+        at_service: None,
+    }
+}
+
+impl Job {
+    /// The engine's view, or one made from yt-dlp's progress (one segment, no connections).
+    pub fn snapshot(&self) -> mdm_engine::Snapshot {
+        match self {
+            Job::File(d) => d.snapshot(),
+            Job::Torrent(t) => t.snapshot(),
+            Job::Remote(r) => r.snapshot(),
+            Job::Video { job, url } => tool_snapshot(job.progress(), url),
+            Job::Gallery { job, url } => tool_snapshot(job.progress(), url),
+        }
+    }
+
+    pub fn cancel(&self) {
+        match self {
+            Job::File(d) => d.cancel(),
+            Job::Video { job, .. } => job.stop(),
+            Job::Gallery { job, .. } => job.stop(),
+            Job::Torrent(t) => t.cancel(),
+            Job::Remote(r) => r.cancel(),
+        }
+    }
+
+    /// A helper program downloads it, and takes a speed limit only as it starts, so a new limit
+    /// starts it again (#708, `App::reapply_helper_limits`): yt-dlp for a video DDM's engine
+    /// doesn't download (#769: a live stream, RTMP…), and gallery-dl while it downloads a
+    /// gallery's files itself (#769: those the engine left it, or all of them for a gallery-dl
+    /// that can't list them).
+    pub fn is_helper(&self) -> bool {
+        match self {
+            Job::Video { job, .. } => job.helper().is_some(),
+            Job::Gallery { job, .. } => job.helper_running(),
+            _ => false,
+        }
+    }
+
+    /// The speed limit can change while a file downloads, and while the engine downloads a
+    /// video's streams or a gallery's files (#769: one limit for all of them); gallery-dl and
+    /// yt-dlp downloading by themselves take it at the start (the app starts them again,
+    /// `is_helper`); a torrent's applies to the whole torrent session.
+    pub fn set_speed_limit(&self, rate: Option<u64>) {
+        match self {
+            Job::File(d) => d.set_speed_limit(rate),
+            Job::Torrent(t) => t.set_speed_limit(rate),
+            Job::Remote(r) => r.set_speed_limit(rate),
+            Job::Video { job, .. } => job.set_speed_limit(rate),
+            Job::Gallery { job, .. } => job.set_speed_limit(rate),
+        }
+    }
+
+    pub fn speed_limit(&self) -> Option<u64> {
+        match self {
+            Job::File(d) => d.speed_limit(),
+            Job::Torrent(t) => t.speed_limit(),
+            Job::Video { job, .. } => job.speed_limit(),
+            Job::Gallery { job, .. } => job.speed_limit(),
+            Job::Remote(_) => None,
+        }
+    }
+}
+
+/// A subtitle language a video came without, in the interface language (#68).
+pub fn sub_notice(p: &mdm_tools::video::SubProblem, site: &str) -> String {
+    use mdm_tools::video::SubReason;
+    let language = p.name.as_str();
+    if p.beside {
+        return crate::i18n::fmt(
+            // i18n: after a video download: {language} = a language's name; its subtitles were to go inside the video, but came on a second try, so they're a separate file beside it
+            crate::i18n::t(
+                "Subtitles in {language} came on a second try: they're beside the video, not in it.",
+            ),
+            &[("language", language)],
+        );
+    }
+    match &p.reason {
+        SubReason::Translation => match p.instead.as_deref() {
+            Some(original) => crate::i18n::fmt(
+                // i18n: after a video download: {site} = a web site's name (youtube.com), {language} = a language's name; the site refused its machine translation of the subtitles into that language, so the subtitles it translates from, in {original} (a language's name, like "Indonesian (Original)"), were saved instead
+                crate::i18n::t(
+                    "{site} refused its automatic translation into {language}: the subtitles in {original} were saved instead.",
+                ),
+                &[
+                    ("site", site),
+                    ("language", language),
+                    ("original", original),
+                ],
+            ),
+            None => crate::i18n::fmt(
+                // i18n: after a video download: {language} = a language's name, {site} = a web site's name (youtube.com); the site refuses its machine-translated subtitles to programs like DDM
+                crate::i18n::t(
+                    "Subtitles in {language} couldn't be downloaded: {site} refused its automatic translation.",
+                ),
+                &[("language", language), ("site", site)],
+            ),
+        },
+        SubReason::TooManyRequests => crate::i18n::fmt(
+            // i18n: after a video download: {language} = a language's name, {site} = a web site's name (youtube.com); the site refused because it was asked too often
+            crate::i18n::t(
+                "Subtitles in {language} couldn't be downloaded: {site} refused (too many requests).",
+            ),
+            &[("language", language), ("site", site)],
+        ),
+        SubReason::Other(why) => crate::i18n::fmt(
+            // i18n: after a video download: {language} = a language's name, {reason} = the helper program's own (English) words
+            crate::i18n::t("Subtitles in {language} couldn't be downloaded: {reason}"),
+            &[("language", language), ("reason", why)],
+        ),
+    }
+}
+
+/// A video download's choice (from "Download video from a page"): the page and yt-dlp's
+/// format selector.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct VideoSpec {
+    pub selector: String,
+    /// The subtitles saved with it (#68; none in a list saved before them).
+    #[serde(default)]
+    pub subs: mdm_tools::video::Subs,
+}

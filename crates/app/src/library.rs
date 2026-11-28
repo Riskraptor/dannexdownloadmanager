@@ -1,0 +1,242 @@
+//! The Library (beyond IDM): the finished videos and music DDM downloaded (plain downloads,
+//! videos, torrents' files), organized the way people think: Continue watching (started, not
+//! finished, the most recent first, how far along), Series (by show and season, the next
+//! episode offered), Movies, Music (by album), Recently added. One click plays in the Dannex
+//! Player from where it was left, with what follows (its show's episodes, its album).
+//!
+//! Its node sits in the Categories tree (with how many wait in Continue watching, and those in
+//! its right-click menu); its view takes the list's place. Built off the window's thread
+//! ([`worker`]): the downloads are looked at every few seconds by a cheap signature, and only
+//! those new or changed are scanned; the player's memory (where each file was left, which were
+//! played to their end) is read again whenever it is written. Files moved or deleted are left
+//! out. Thumbnails ([`grab`], [`thumbs`]) are frames ffmpeg takes in the background, kept in the
+//! data folder; a tile shows its file type's icon until then, or without ffmpeg.
+//!
+//! Parts: `naming` (names from file names), `media` (one file, what it is), `scan` (a
+//! download's files), `shelves` (the grouping), `worker` (the thread), `grab` and `thumbs`,
+//! `layout` (where each block of a page goes), `view`, `detail` and `tile` (drawing), `menu`
+//! (commands and right-click menus), `words`, `sample`.
+
+mod detail;
+mod grab;
+mod layout;
+mod media;
+mod menu;
+mod naming;
+mod sample;
+mod scan;
+mod shelves;
+mod thumbs;
+mod tile;
+mod view;
+mod words;
+mod worker;
+
+#[cfg(test)]
+mod tests;
+
+use std::hash::{Hash, Hasher};
+use std::sync::Arc;
+use std::sync::mpsc::{Receiver, Sender};
+use std::time::{Duration, Instant};
+
+pub use layout::Page;
+pub use media::Media;
+pub use menu::LibCmd;
+pub use shelves::Snapshot;
+pub use words::Shelf;
+
+use crate::app::player::memory;
+use crate::model::{Item, Status};
+
+/// Without the Library shown, its thread starts this long after DDM (the tree's count needs it;
+/// DDM's start doesn't wait for it).
+const START_AFTER: Duration = Duration::from_secs(15);
+
+/// How often the downloads are looked at for changes: often while the Library shows.
+const LOOK_SHOWN: Duration = Duration::from_secs(2);
+const LOOK_HIDDEN: Duration = Duration::from_secs(10);
+
+/// Seconds since 1970.
+pub(crate) fn unix_now() -> i64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| d.as_secs() as i64)
+}
+
+/// The Library on the window's side: the thread's last snapshot, its view and thumbnails.
+pub struct Library {
+    worker: Option<(Sender<worker::Job>, Receiver<Arc<Snapshot>>)>,
+    snap: Arc<Snapshot>,
+    born: Instant,
+    /// The downloads' signature as last sent, and when they were last looked at.
+    sig: Option<u64>,
+    looked: Option<Instant>,
+    /// The player's memory's generation as last read.
+    generation: Option<u64>,
+    shown: bool,
+    /// Made-up entries (`/show library:sample`): the thread's snapshots aren't taken.
+    sample: bool,
+    thumbs: thumbs::Thumbs,
+    view: view::ViewState,
+}
+
+impl Default for Library {
+    fn default() -> Self {
+        Library {
+            worker: None,
+            snap: Arc::default(),
+            born: Instant::now(),
+            sig: None,
+            looked: None,
+            generation: None,
+            shown: false,
+            sample: false,
+            thumbs: Default::default(),
+            view: Default::default(),
+        }
+    }
+}
+
+/// What a look at the downloads compares: each finished download's id, place and what it
+/// holds (hashed as bytes: no path is parsed).
+fn signature(items: &[Item]) -> u64 {
+    let mut h = std::collections::hash_map::DefaultHasher::new();
+    for i in items
+        .iter()
+        .filter(|i| i.status == Status::Complete && i.listed())
+    {
+        i.id.hash(&mut h);
+        i.dest.as_os_str().hash(&mut h);
+        i.missing.hash(&mut h);
+        (i.gallery.is_some(), i.remote.is_some()).hash(&mut h);
+        if let Some(t) = &i.torrent {
+            t.folder.as_os_str().hash(&mut h);
+            t.files.hash(&mut h);
+        }
+        i.written_files.as_ref().map(Vec::len).hash(&mut h);
+        i.log.last().map(|(at, _)| *at).hash(&mut h);
+    }
+    h.finish()
+}
+
+impl Library {
+    /// At every tick: the thread started when due, its snapshot taken, the downloads looked at
+    /// when due (sent when they changed), the player's memory read again when it was written.
+    /// `shown`: the Library is what the window shows.
+    pub fn tick(&mut self, ctx: &egui::Context, items: &[Item], shown: bool) {
+        if self.sample {
+            return;
+        }
+        if self.worker.is_none() {
+            if !shown && self.born.elapsed() < START_AFTER {
+                return;
+            }
+            self.worker = Some(worker::start(ctx));
+        }
+        let Some((tx, rx)) = &self.worker else {
+            return;
+        };
+        while let Ok(snap) = rx.try_recv() {
+            self.snap = snap;
+        }
+        if shown != self.shown {
+            self.shown = shown;
+            let _ = tx.send(worker::Job::Shown(shown));
+            if shown {
+                self.looked = None;
+            }
+        }
+        let generation = memory::generation();
+        if self.generation != Some(generation) {
+            self.generation = Some(generation);
+            let _ = tx.send(worker::Job::Memory);
+        }
+        let every = if shown { LOOK_SHOWN } else { LOOK_HIDDEN };
+        if self.looked.is_none_or(|t| t.elapsed() >= every) {
+            self.looked = Some(Instant::now());
+            let sig = signature(items);
+            if self.sig != Some(sig) {
+                self.sig = Some(sig);
+                let sources = items.iter().filter_map(scan::Source::of).collect();
+                let _ = tx.send(worker::Job::Sources(sources));
+            }
+        }
+    }
+
+    /// The Library as last made.
+    pub fn snapshot(&self) -> Arc<Snapshot> {
+        self.snap.clone()
+    }
+
+    /// How many wait in Continue watching.
+    pub fn resume_count(&self) -> usize {
+        self.snap.shelves.resume.len()
+    }
+
+    /// Made-up entries from now on (screenshots, checks): the thread's are left alone.
+    pub fn show_sample(&mut self) {
+        self.sample = true;
+        self.thumbs.sample = true;
+        self.snap = Arc::new(sample::snapshot(unix_now()));
+    }
+
+    /// Show `page` (`/show library:series`...).
+    pub fn go(&mut self, page: Page) {
+        self.view.go(page);
+    }
+
+    /// Draw the Library in `rect` (English coordinates): what it asks.
+    pub fn paint(&mut self, ui: &mut egui::Ui, rect: egui::Rect) -> Option<LibCmd> {
+        let snap = self.snap.clone();
+        view::show(ui, rect, &snap, &mut self.thumbs, &mut self.view).cmd
+    }
+
+    /// The Library node's right-click menu (`wrap` makes each an app command).
+    pub fn node_entries<C: Clone>(
+        &self,
+        wrap: impl Fn(LibCmd) -> C,
+    ) -> Vec<crate::chrome::MenuEntry<C>> {
+        menu::node_entries(&self.snap, wrap)
+    }
+
+    /// `key` marked watched (true) or not.
+    pub fn mark(&mut self, key: &str, watched: bool) {
+        self.send(worker::Job::Watched(key.to_owned(), watched));
+    }
+
+    /// `key` off Continue watching (its place forgotten).
+    pub fn forget(&mut self, key: &str) {
+        self.send(worker::Job::Forget(key.to_owned()));
+    }
+
+    /// A file was found gone: every file looked at again.
+    pub fn recheck(&self) {
+        if let Some((tx, _)) = &self.worker {
+            let _ = tx.send(worker::Job::Recheck);
+        }
+    }
+
+    fn send(&mut self, job: worker::Job) {
+        match &self.worker {
+            Some((tx, _)) if !self.sample => {
+                let _ = tx.send(job);
+            }
+            // The made-up Library: its marks change it here, never the player's memory.
+            _ if self.sample => {
+                let mut snap = (*self.snap).clone();
+                let now = unix_now();
+                match job {
+                    worker::Job::Watched(k, true) => snap.memory.watch(&k, now),
+                    worker::Job::Watched(k, false) => snap.memory.unwatch(&k),
+                    worker::Job::Forget(k) => {
+                        snap.memory.places.remove(&k);
+                    }
+                    _ => {}
+                }
+                self.snap = Arc::new(shelves::build(snap.media, snap.memory, snap.gone));
+            }
+            _ => {}
+        }
+    }
+}

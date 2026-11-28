@@ -13,7 +13,7 @@ pub(super) fn file_name(path: &Path) -> String {
 
 /// A subtitle's name for the player: its language's code before the extension when the name
 /// gives it otherwise ("2_English.srt" → "2_English.en.srt"; "Movie.en.srt" stays).
-fn sub_name(path: &Path) -> String {
+pub fn sub_name(path: &Path) -> String {
     let name = file_name(path);
     let Some(lang) = media::subtitle_language(path) else {
         return name;

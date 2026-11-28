@@ -168,13 +168,14 @@ async fn why_a_server_without_ranges() {
 }
 
 /// A limit for all downloads together (the Speed Limiter's), held by the engine: said first,
-/// with its settings as the fix.
+/// with its settings as the fix. 100 KB/s: a debug build holds it while the app's other tests
+/// run beside it (at 300 KB/s, it once fell under the 70% that makes the limit the cause).
 #[tokio::test(flavor = "multi_thread")]
 async fn why_the_limit_for_all_downloads() {
     let lab = lab().await;
     let dir = tempfile::tempdir().unwrap();
     let url = lab.url("/gen/64M?seed=10");
-    let global = Arc::new(Limiter::new(Some(300 * KB)));
+    let global = Arc::new(Limiter::new(Some(100 * KB)));
     let dl = start(
         &url,
         dir.path(),
@@ -185,12 +186,12 @@ async fn why_the_limit_for_all_downloads() {
     );
     let mut f = measure(&dl, &url, 4, false).await;
     dl.cancel();
-    f.all_limit = Some(300 * KB);
+    f.all_limit = Some(100 * KB);
     let found = diagnose(&f);
     eprintln!("measured: {f:?}\nfound: {found:?}");
     assert_eq!(
         found[0],
-        (Finding::AllLimit(300 * KB), Some(Fix::AllLimitSettings))
+        (Finding::AllLimit(100 * KB), Some(Fix::AllLimitSettings))
     );
 }
 
