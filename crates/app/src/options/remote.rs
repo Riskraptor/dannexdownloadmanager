@@ -237,13 +237,10 @@ impl OptionsDialog {
             .iter()
             .map(|d| vec![d.name.clone(), when(d.added), when(d.seen)])
             .collect();
+        // A paired DDM by its computer's name (its Last seen says Online while it is).
         rows.extend(peers.iter().map(|d| {
             vec![
-                crate::i18n::fmt(
-                    // i18n: Options → Remote → Paired devices: a computer's DDM paired for LAN Boost; {device} = its computer's name; keep "LAN Boost" as it is
-                    crate::i18n::t("{device} (LAN Boost)"),
-                    &[("device", &crate::i18n::isolate(&d.name))],
-                ),
+                crate::i18n::isolate(&d.name),
                 when(d.added),
                 if d.online {
                     // i18n: Options → Remote → Paired devices, Last seen column: a paired DDM is on the network now

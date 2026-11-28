@@ -6261,9 +6261,6 @@
 #. {count} = a number (keep the braces as they are)
 	{count}, {speed}	{count}, {speed}
 #. text in the Options window
-#. Options → Remote → Paired devices: a computer's DDM paired for LAN Boost; {device} = its computer's name; keep "LAN Boost" as it is
-	{device} (LAN Boost)	{device} (LAN Boost)
-#. text in the Options window
 #. Options → Remote → Pair with DDM: done; {device} = the other computer's name
 	{device} is paired.	{device} is paired.
 #. text in the Options window

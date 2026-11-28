@@ -8685,10 +8685,6 @@ unit	{n} MB/sec	{n} MB/s
 #, machine
 	Waiting for {device}...	Warte auf {device}...
 #. text in the Options window
-#. Options → Remote → Paired devices: a computer's DDM paired for LAN Boost; {device} = its computer's name; keep "LAN Boost" as it is
-#, machine
-	{device} (LAN Boost)	{device} (LAN Boost)
-#. text in the Options window
 #. Options → Remote → Pair with DDM: done; {device} = the other computer's name
 #, machine
 	{device} is paired.	{device} ist gekoppelt.
