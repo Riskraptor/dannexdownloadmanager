@@ -195,6 +195,45 @@ async fn a_damaged_web_seed_never_finishes_a_torrent() {
     t.stop().await;
 }
 
+/// A web seed whose answers are cut short (archive.org's drop long ones under load: "early
+/// eof"): each piece goes on from the byte it got to, so the torrent finishes from it at its
+/// pace, instead of each cut failing a piece and leaving the seed alone for 15 s and more.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_web_seed_that_cuts_its_answers_short_still_finishes() {
+    let files = tempfile::tempdir().unwrap();
+    let len = 2_000_000;
+    let good = data(21, len);
+    std::fs::write(files.path().join("c.bin"), &good).unwrap();
+    let torrent = make_torrent(&files.path().join("c.bin"), "c.bin", 256 * 1024).await;
+    let lab = LabServer::start(Lab::default()).await.unwrap();
+    // The same bytes from the lab's generator, every second answer cut after 100 KB.
+    let seed = lab.url(&format!(
+        "/gen/{len}/c.bin?seed=21&drop_after=100000&drop_every=2"
+    ));
+    let torrent = mdm_torrent::webseed::with_web_seeds(&torrent, &[seed]).unwrap();
+    let tmp = tempfile::tempdir().unwrap();
+    let t = session(tmp.path().join("state")).await;
+    let out = tmp.path().join("out");
+    let started = Instant::now();
+    let hash = t
+        .add(&torrent, &out, None, Vec::new(), false)
+        .await
+        .unwrap();
+    let s = wait_finished(&t, &hash, Duration::from_secs(60)).await;
+    assert_eq!(s.phase, Phase::Finished, "{s:?}");
+    assert!(std::fs::read(out.join("c.bin")).unwrap() == good);
+    let log = lab.log();
+    let cut = log.iter().filter(|e| e.outcome == "dropped").count();
+    assert!(cut > 0, "the seed cut answers: {log:?}");
+    // Under the first back-off a failed piece would have cost.
+    assert!(
+        started.elapsed() < Duration::from_secs(14),
+        "{:?} with {cut} answers cut",
+        started.elapsed()
+    );
+    t.stop().await;
+}
+
 /// Only the files ticked are fetched from a web seed: the bytes the server sent are the ticked
 /// file's and, at most, the pieces it shares with its neighbours (no bandwidth on the others).
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
