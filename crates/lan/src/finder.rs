@@ -100,7 +100,7 @@ fn ask(file: &FileFacts) -> Ask {
 }
 
 /// The headers this DDM's requests to `peer` carry: its token, and this DDM's port.
-fn headers(inner: &Inner, peer: &Peer) -> HeaderMap {
+pub(crate) fn headers(inner: &Inner, peer: &Peer) -> HeaderMap {
     let mut h = HeaderMap::new();
     if let Ok(v) = HeaderValue::from_str(&crate::keys::authorization(
         &peer.key(),

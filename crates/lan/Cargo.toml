@@ -27,11 +27,18 @@ sha2.workspace = true
 tokio.workspace = true
 tracing.workspace = true
 url.workspace = true
+# Pairing refuses an authority that isn't a small CA certificate (already in the tree through
+# rcgen).
+x509-parser = "0.18.1"
 
 [dev-dependencies]
 mdm-labserver.workspace = true
+# Pairing's tests make certificate authorities.
+rcgen.workspace = true
 tempfile.workspace = true
 tokio = { workspace = true, features = ["test-util"] }
+# The routes called as a service, from an address no test may bind (serve.rs).
+tower = { version = "0.5", features = ["util"] }
 
 [lints]
 workspace = true

@@ -3,7 +3,7 @@
 
 use std::collections::VecDeque;
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
-use std::sync::Weak;
+use std::sync::{Arc, Weak};
 use std::time::{Duration, Instant};
 
 use tokio::net::UdpSocket;
@@ -54,6 +54,8 @@ struct Here {
     sock: UdpSocket,
     targets: Targets,
     own: VecDeque<[u8; 8]>,
+    /// The hellos taken lately: one played back isn't taken again.
+    seen: packet::Seen,
 }
 
 impl Here {
@@ -83,7 +85,7 @@ impl Here {
         while self.own.len() > OWN_KEPT {
             self.own.pop_front();
         }
-        let bytes = packet::hello(false, port, nonce, &keys);
+        let bytes = packet::hello(false, port, packet::minute_now(), nonce, &keys);
         for to in self.targets.addresses() {
             self.send(&bytes, to).await;
         }
@@ -102,7 +104,7 @@ impl Here {
     }
 
     /// What was heard from `from`.
-    async fn heard(&mut self, inner: &Inner, bytes: &[u8], from: SocketAddr) {
+    async fn heard(&mut self, inner: &Arc<Inner>, bytes: &[u8], from: SocketAddr) {
         let ip = from.ip();
         if !(mdm_remote::addrs::is_local_network(ip) || ip.is_loopback()) {
             return;
@@ -111,17 +113,20 @@ impl Here {
             Some(Packet::Hello {
                 reply,
                 port,
+                minute,
                 nonce,
                 tags,
             }) => {
-                if self.own.contains(&nonce) {
+                if self.own.contains(&nonce) || !self.seen.take(minute, nonce, packet::minute_now())
+                {
                     return;
                 }
                 let peers = inner.peers.lock().unwrap().list();
                 let keys: Vec<Vec<u8>> = peers.iter().map(|p| p.key()).collect();
-                let tagged = packet::tagged_for(&nonce, port, &tags, &keys);
+                let tagged = packet::tagged_for(&nonce, port, minute, &tags, &keys);
+                // Believed once that DDM answered there (`Inner::announced`).
                 for &i in &tagged {
-                    inner.heard(&peers[i].id, SocketAddr::new(ip, port));
+                    inner.announced(&peers[i].id, SocketAddr::new(ip, port));
                 }
                 // Answered for those it is tagged for, them only.
                 if !reply
@@ -131,8 +136,8 @@ impl Here {
                     let mine: Vec<Vec<u8>> = tagged.iter().map(|&i| keys[i].clone()).collect();
                     let n: [u8; 8] = crate::keys::random(8).try_into().unwrap_or([0; 8]);
                     self.own.push_back(n);
-                    self.send(&packet::hello(true, own_port, n, &mine), from)
-                        .await;
+                    let reply = packet::hello(true, own_port, packet::minute_now(), n, &mine);
+                    self.send(&reply, from).await;
                 }
             }
             Some(Packet::Pair { port, id, name }) if id != inner.me.id => {
@@ -158,6 +163,7 @@ pub(super) async fn run(
         sock,
         targets,
         own: VecDeque::new(),
+        seen: packet::Seen::default(),
     };
     let mut buf = vec![0u8; packet::MOST_BYTES + 1];
     let mut tick = tokio::time::interval(Duration::from_secs(1));

@@ -2,6 +2,10 @@
 //! computers, each lists the other (discovery's `pair` announcements), one is picked on either,
 //! both show the same six-digit code, and Pair is clicked on both. One side starts it
 //! (`start`, the initiator), the other answers (`answer`, the responder, on its listener).
+//!
+//! A try that failed once a code was shown (Codes differ, cancelled, run out, or an exchange that
+//! didn't hold together) counts; after `TRIES` of them within `TRIES_WITHIN` the Pair window
+//! locks for `LOCKED_FOR`, and says so.
 
 pub(crate) mod answer;
 pub mod protocol;
@@ -14,6 +18,17 @@ use protocol::{Agreed, Ephemeral};
 
 /// How long a code may wait for the two Pair clicks.
 pub const CODE_TIME: Duration = Duration::from_secs(300);
+
+/// How long the exchange before the code may take (a session that gets no further is let go).
+const JOIN_TIME: Duration = Duration::from_secs(30);
+
+/// Failed tries before the Pair window locks, within this long, and for how long it does.
+pub const TRIES: usize = 3;
+pub const TRIES_WITHIN: Duration = Duration::from_secs(1800);
+pub const LOCKED_FOR: Duration = Duration::from_secs(600);
+
+/// The most DDMs the Pair window lists (a flood of announcements pushes the oldest out).
+const FOUND_MOST: usize = 8;
 
 /// A DDM whose Pair window is open, as discovery heard it.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -32,6 +47,8 @@ pub enum Failure {
     Unreachable,
     /// The codes weren't approved in time.
     TimedOut,
+    /// The person said the two codes differ.
+    Mismatch,
 }
 
 /// What the Pair window shows.
@@ -51,6 +68,8 @@ pub enum View {
     },
     Paired(String),
     Failed(Failure),
+    /// Too many failed tries: no pairing for this long.
+    Locked(Duration),
 }
 
 /// One pairing's other side and what both agreed.
@@ -60,6 +79,8 @@ pub(crate) struct Session {
     pub(crate) eph: Option<Ephemeral>,
     /// The initiator's commitment (the responder's side).
     pub(crate) commit: Vec<u8>,
+    /// The name this side gave in the exchange (the responder's side).
+    pub(crate) own_name: String,
     pub(crate) initiator: bool,
     pub(crate) agreed: Option<Agreed>,
     pub(crate) peer_ca: Vec<u8>,
@@ -78,55 +99,101 @@ pub struct State {
     /// The last pairing that ended paired here: its DDM's id and the pair's key (the other side
     /// may ask once more whether it did).
     pub(crate) recent: Option<(String, [u8; 32])>,
+    /// When tries failed lately, and until when pairing is locked.
+    failed: Vec<Instant>,
+    locked_until: Option<Instant>,
 }
 
 /// A DDM heard from with its window open drops off the list after this long.
 const FOUND_FOR: Duration = Duration::from_secs(5);
+
+/// A DDM id as compared: 32 hex digits, lower case.
+pub(crate) fn id_of(id: &str) -> Option<String> {
+    let id = id.trim();
+    (id.len() == 32 && id.bytes().all(|b| b.is_ascii_hexdigit())).then(|| id.to_ascii_lowercase())
+}
 
 impl State {
     pub(crate) fn is_open(&self) -> bool {
         self.open
     }
 
+    /// Pairing is locked now (too many failed tries): for how long still.
+    pub(crate) fn locked(&mut self) -> Option<Duration> {
+        let until = self.locked_until?;
+        let left = until.saturating_duration_since(Instant::now());
+        if left.is_zero() {
+            self.locked_until = None;
+            return None;
+        }
+        Some(left)
+    }
+
     pub(crate) fn open(&mut self) {
         *self = State {
             open: true,
+            recent: self.recent.take(),
+            failed: std::mem::take(&mut self.failed),
+            locked_until: self.locked_until,
             ..State::default()
         };
     }
 
-    /// Closed: the session's other side, to be told, if one was under way.
-    pub(crate) fn close(&mut self) -> Option<(SocketAddr, bool)> {
+    /// Closed: the session's other side and the pair's key, to be told, if one was under way.
+    /// One closed with its code shown counts as a failed try.
+    pub(crate) fn close(&mut self) -> Option<(SocketAddr, Option<[u8; 32]>)> {
         let s = self.session.take();
-        let recent = self.recent.take();
+        if s.as_ref().is_some_and(|s| s.agreed.is_some()) {
+            self.count_failure();
+        }
         *self = State {
-            recent,
+            recent: self.recent.take(),
+            failed: std::mem::take(&mut self.failed),
+            locked_until: self.locked_until,
             ..State::default()
         };
         s.filter(|s| s.agreed.is_some() || s.initiator)
-            .map(|s| (s.peer.addr, s.initiator))
+            .map(|s| (s.peer.addr, s.agreed.map(|a| a.key)))
     }
 
-    /// Discovery heard `found` with its window open.
+    /// Discovery heard `found` with its window open. Each address is listed for itself (one
+    /// that claims another's id shows as a second entry, not in its place); the oldest go first.
     pub(crate) fn heard(&mut self, found: Found) {
         if !self.open {
             return;
         }
-        self.found.retain(|(f, _)| f.id != found.id);
+        self.found.retain(|(f, t)| {
+            t.elapsed() < FOUND_FOR && !(f.id == found.id && f.addr == found.addr)
+        });
         self.found.push((found, Instant::now()));
+        while self.found.len() > FOUND_MOST {
+            self.found.remove(0);
+        }
     }
 
-    /// Picked `id` to pair with: the session starts (None: it isn't listed, or one is under way).
-    pub(crate) fn begin(&mut self, id: &str) -> Option<Found> {
-        if !self.open || self.session.as_ref().is_some_and(|s| !s.stale()) {
+    /// Picked `id` at `addr` to pair with: the session starts (None: it isn't listed, one is
+    /// under way, or pairing is locked).
+    pub(crate) fn begin(&mut self, id: &str, addr: Option<SocketAddr>) -> Option<Found> {
+        if !self.open
+            || self.locked().is_some()
+            || self.session.as_ref().is_some_and(|s| !s.stale())
+        {
             return None;
         }
-        let found = self.found.iter().find(|(f, _)| f.id == id)?.0.clone();
+        let id = id_of(id)?;
+        let found = self
+            .found
+            .iter()
+            .rev()
+            .find(|(f, _)| f.id == id && addr.is_none_or(|a| a == f.addr))?
+            .0
+            .clone();
         self.ended = None;
         self.session = Some(Session {
             peer: found.clone(),
             eph: None,
             commit: Vec::new(),
+            own_name: String::new(),
             initiator: true,
             agreed: None,
             peer_ca: Vec::new(),
@@ -149,6 +216,15 @@ impl State {
         None
     }
 
+    /// Codes differ, clicked here: the try fails (and counts); the other side and the pair's
+    /// key, to be told.
+    pub(crate) fn reject(&mut self) -> Option<(SocketAddr, Option<[u8; 32]>)> {
+        let s = self.session.as_ref().filter(|s| s.agreed.is_some())?;
+        let told = (s.peer.addr, s.agreed.as_ref().map(|a| a.key));
+        self.fail(Failure::Mismatch);
+        Some(told)
+    }
+
     /// Both approved: the session ends paired, its DDM to keep.
     pub(crate) fn finish(&mut self) -> Option<crate::peers::Peer> {
         let s = self.session.take()?;
@@ -157,13 +233,38 @@ impl State {
         peer.addr = Some(s.peer.addr);
         self.ended = Some(View::Paired(peer.name.clone()));
         self.recent = Some((s.peer.id.clone(), agreed.key));
+        self.failed.clear();
         Some(peer)
     }
 
-    /// The session ends without pairing.
+    /// The session ends without pairing; once its code was shown (or the other side's values
+    /// didn't hold together), the try counts.
     pub(crate) fn fail(&mut self, why: Failure) {
+        let shown = self.session.as_ref().is_some_and(|s| s.agreed.is_some());
         self.session = None;
         self.ended = Some(View::Failed(why));
+        if shown || why == Failure::Mismatch {
+            self.count_failure();
+        }
+    }
+
+    /// An exchange that didn't hold together (a commitment that doesn't open, an authority that
+    /// isn't one): it fails and counts.
+    pub(crate) fn fail_counted(&mut self) {
+        self.session = None;
+        self.ended = Some(View::Failed(Failure::Refused));
+        self.count_failure();
+    }
+
+    fn count_failure(&mut self) {
+        let now = Instant::now();
+        self.failed
+            .retain(|t| now.duration_since(*t) < TRIES_WITHIN);
+        self.failed.push(now);
+        if self.failed.len() >= TRIES {
+            self.failed.clear();
+            self.locked_until = Some(now + LOCKED_FOR);
+        }
     }
 
     pub(crate) fn view(&mut self) -> View {
@@ -171,6 +272,9 @@ impl State {
             && s.stale()
         {
             self.fail(Failure::TimedOut);
+        }
+        if let Some(left) = self.locked() {
+            return View::Locked(left);
         }
         if let Some(s) = &self.session {
             return match &s.agreed {
@@ -195,9 +299,14 @@ impl State {
 }
 
 impl Session {
-    /// Waited longer than a code may.
+    /// Waited longer than it may: a code for its clicks, an exchange for its code.
     pub(crate) fn stale(&self) -> bool {
-        self.since.elapsed() > CODE_TIME
+        let limit = if self.agreed.is_some() {
+            CODE_TIME
+        } else {
+            JOIN_TIME
+        };
+        self.since.elapsed() > limit
     }
 }
 
@@ -205,34 +314,38 @@ impl Session {
 mod tests {
     use super::*;
 
-    fn found(id: &str) -> Found {
+    fn found(id: char) -> Found {
         Found {
-            id: id.into(),
+            id: id.to_string().repeat(32),
             name: format!("PC-{id}"),
             addr: "192.168.1.9:8463".parse().unwrap(),
         }
     }
 
-    #[test]
-    fn listed_only_while_open_then_one_picked() {
-        let mut s = State::default();
-        s.heard(found("a"));
-        assert_eq!(s.view(), View::Closed, "nothing heard while closed");
-        s.open();
-        s.heard(found("a"));
-        s.heard(found("a"));
-        s.heard(found("b"));
-        assert!(matches!(s.view(), View::Looking(l) if l.len() == 2));
-        assert!(s.begin("zz").is_none(), "not listed");
-        assert_eq!(s.begin("a"), Some(found("a")));
-        assert_eq!(s.view(), View::Joining("PC-a".into()));
-        assert!(s.begin("b").is_none(), "one at a time");
-        // Approving before the codes are there does nothing.
-        assert!(s.approve_here().is_none());
+    fn agreed(s: &mut State) {
         s.session.as_mut().unwrap().agreed = Some(Agreed {
             key: [3; 32],
             code: "123456".into(),
         });
+    }
+
+    #[test]
+    fn listed_only_while_open_then_one_picked() {
+        let mut s = State::default();
+        s.heard(found('a'));
+        assert_eq!(s.view(), View::Closed, "nothing heard while closed");
+        s.open();
+        s.heard(found('a'));
+        s.heard(found('a'));
+        s.heard(found('b'));
+        assert!(matches!(s.view(), View::Looking(l) if l.len() == 2));
+        assert!(s.begin(&"c".repeat(32), None).is_none(), "not listed");
+        assert_eq!(s.begin(&"A".repeat(32), None), Some(found('a')), "any case");
+        assert_eq!(s.view(), View::Joining("PC-a".into()));
+        assert!(s.begin(&"b".repeat(32), None).is_none(), "one at a time");
+        // Approving before the codes are there does nothing.
+        assert!(s.approve_here().is_none());
+        agreed(&mut s);
         assert!(matches!(s.view(), View::Code { here: false, .. }));
         // The initiator's own click: its task ends the session.
         assert!(s.approve_here().is_none());
@@ -247,9 +360,10 @@ mod tests {
         let mut s = State::default();
         s.open();
         s.session = Some(Session {
-            peer: found("c"),
+            peer: found('c'),
             eph: None,
             commit: Vec::new(),
+            own_name: String::new(),
             initiator: false,
             agreed: Some(Agreed {
                 key: [4; 32],
@@ -262,10 +376,88 @@ mod tests {
         });
         let peer = s.approve_here().unwrap();
         assert_eq!(peer.ca(), b"ca");
-        assert_eq!(peer.addr, Some(found("c").addr));
+        assert_eq!(peer.addr, Some(found('c').addr));
         s.fail(Failure::Refused);
         assert_eq!(s.view(), View::Failed(Failure::Refused));
         assert_eq!(s.close(), None);
         assert_eq!(s.view(), View::Closed);
+    }
+
+    /// Codes differ, abandoned codes and broken exchanges count; at the third the window locks,
+    /// and says for how long; a try before a code was shown doesn't count.
+    #[test]
+    fn failed_tries_lock_pairing() {
+        let mut s = State::default();
+        s.open();
+        let try_once = |s: &mut State, how: u8| {
+            s.heard(found('a'));
+            s.begin(&"a".repeat(32), None).expect("a try");
+            agreed(s);
+            match how {
+                0 => assert!(s.reject().is_some()),
+                1 => {
+                    s.close();
+                    s.open();
+                }
+                _ => s.fail(Failure::Refused),
+            }
+        };
+        // Unreachable before any code: not counted.
+        s.heard(found('a'));
+        s.begin(&"a".repeat(32), None).unwrap();
+        s.fail(Failure::Unreachable);
+        try_once(&mut s, 0);
+        assert_eq!(s.view(), View::Failed(Failure::Mismatch));
+        try_once(&mut s, 1);
+        assert!(matches!(s.view(), View::Looking(_)));
+        try_once(&mut s, 2);
+        let View::Locked(left) = s.view() else {
+            panic!("{:?}", s.view());
+        };
+        assert!(left > LOCKED_FOR - Duration::from_secs(5));
+        s.heard(found('a'));
+        assert!(s.begin(&"a".repeat(32), None).is_none(), "locked");
+        // Closing and opening the window again keeps it locked.
+        s.close();
+        s.open();
+        assert!(matches!(s.view(), View::Locked(_)));
+        // A broken exchange counts too.
+        let mut t = State::default();
+        t.open();
+        for _ in 0..TRIES {
+            t.fail_counted();
+        }
+        assert!(matches!(t.view(), View::Locked(_)));
+    }
+
+    /// A flood of announcements can't push the list past its size; one that claims another's id
+    /// from another address is listed beside it, never in its place.
+    #[test]
+    fn the_list_is_bounded_and_ids_are_not_taken_over() {
+        let mut s = State::default();
+        s.open();
+        for k in 0..100u16 {
+            s.heard(Found {
+                id: format!("{:032x}", k),
+                name: "X".into(),
+                addr: format!("192.168.1.{}:8463", k % 250).parse().unwrap(),
+            });
+        }
+        assert!(matches!(s.view(), View::Looking(l) if l.len() == FOUND_MOST));
+        let mut t = State::default();
+        t.open();
+        t.heard(found('a'));
+        let spoof = Found {
+            addr: "192.168.1.66:8463".parse().unwrap(),
+            ..found('a')
+        };
+        t.heard(spoof.clone());
+        let View::Looking(l) = t.view() else { panic!() };
+        assert_eq!(l, vec![found('a'), spoof.clone()]);
+        // Picked by its address.
+        assert_eq!(
+            t.begin(&found('a').id, Some(found('a').addr)),
+            Some(found('a'))
+        );
     }
 }

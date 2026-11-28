@@ -2,7 +2,9 @@
 //! for paired DDMs only, their token checked on every request: `find` (is this file here?),
 //! `have/{id}` (which parts of it, while it downloads) and `file/{id}` (its bytes, by ranges).
 //! An unpaired device gets 401 and nothing else; a file is named by an id of its own
-//! (`Me::file_id`), never its path, and only the files in the download list are there.
+//! (`Me::file_id`), never its path, and only the files in the download list are there. Every
+//! route answers the local network only (the listener may be on a public address, chosen in
+//! Options), and takes small bodies only (`BODY_MOST`).
 
 use std::sync::Arc;
 
@@ -23,16 +25,42 @@ type S = State<Arc<Inner>>;
 /// The bytes read from the disk at once for an answer.
 const CHUNK: usize = 256 << 10;
 
+/// The largest request body taken (pairing's and `find`'s are a few hundred bytes).
+pub(crate) const BODY_MOST: usize = 8 << 10;
+
 pub(crate) fn router(inner: Arc<Inner>) -> Router {
     Router::new()
         .route("/lan/pair/hello", post(pair::answer::hello))
         .route("/lan/pair/reveal", post(pair::answer::reveal))
         .route("/lan/pair/confirm", post(pair::answer::confirm))
         .route("/lan/pair/cancel", post(pair::answer::cancel))
+        .route("/lan/ping", get(ping))
         .route("/lan/find", post(find))
         .route("/lan/have/{id}", get(have))
         .route("/lan/file/{id}", get(file))
+        .layer(axum::extract::DefaultBodyLimit::max(BODY_MOST))
+        .layer(axum::middleware::from_fn(local_only))
         .with_state(inner)
+}
+
+/// From a private or loopback address only: 403 to anything else.
+async fn local_only(req: axum::extract::Request, next: axum::middleware::Next) -> Response {
+    let local = req
+        .extensions()
+        .get::<ConnectInfo<mdm_remote::Peer>>()
+        .is_some_and(|c| {
+            let ip = c.0.0.ip();
+            mdm_remote::addrs::is_local_network(ip) || ip.is_loopback()
+        });
+    if !local {
+        return refuse(StatusCode::FORBIDDEN, "not-local");
+    }
+    next.run(req).await
+}
+
+/// A paired DDM checks this one is here (an announcement said so: `Inner::announced`).
+async fn ping(_: Paired) -> Response {
+    StatusCode::NO_CONTENT.into_response()
 }
 
 fn refuse(status: StatusCode, code: &str) -> Response {
@@ -58,10 +86,13 @@ impl FromRequestParts<Arc<Inner>> for Paired {
             .and_then(|v| v.to_str().ok());
         let who = header.and_then(crate::keys::parse_authorization);
         let paired = who.and_then(|(id, token)| {
+            let id = pair::id_of(id)?;
             let peers = s.peers.lock().unwrap();
-            let p = peers.get(id)?;
-            let want = crate::keys::token(&p.key(), id, &s.me.id);
-            crate::keys::same(token.as_bytes(), want.as_bytes()).then(|| id.to_owned())
+            let p = peers.get(&id)?;
+            let want = crate::keys::token(&p.key(), &id, &s.me.id);
+            let token = token.to_ascii_lowercase();
+            (!p.key().is_empty() && crate::keys::same(token.as_bytes(), want.as_bytes()))
+                .then_some(id)
         });
         match (local, paired) {
             (true, Some(id)) => {
@@ -274,4 +305,42 @@ fn from_download(r: Arc<dyn mdm_engine::sharing::Running>, from: u64, to: u64) -
         }
     });
     Body::from_stream(stream)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use axum::http::Request;
+    use tower::ServiceExt as _;
+
+    /// Finding: the listener may be on a public address (chosen in Options), and the pairing
+    /// routes took anyone. Every LAN Boost route now answers a private or loopback address only.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn only_the_local_network_is_answered() {
+        let dir = tempfile::tempdir().unwrap();
+        let (tx, _rx) = std::sync::mpsc::channel::<mdm_ipc::Incoming>();
+        let sink = mdm_ipc::Sink::new(tx, Arc::new(|| {}));
+        let texts: mdm_remote::Texts = Arc::new(|_: &str| mdm_remote::PageTexts::default());
+        let rt = tokio::runtime::Handle::current();
+        let remote = mdm_remote::Remote::new(rt.clone(), dir.path().join("remote"), sink, texts);
+        let lan = crate::Lan::new(rt, dir.path().join("lan"), remote, None);
+        let ask = |from: &str, path: &str| {
+            let r = router(lan.inner.clone());
+            let req = Request::builder()
+                .method("POST")
+                .uri(path)
+                .header("content-type", "application/json")
+                .extension(ConnectInfo(mdm_remote::Peer(from.parse().unwrap())))
+                .body(Body::from(r#"{"id":"x","name":"x","commit":"","port":1}"#))
+                .unwrap();
+            async move { r.oneshot(req).await.unwrap().status() }
+        };
+        for path in ["/lan/pair/hello", "/lan/pair/cancel", "/lan/find"] {
+            assert_eq!(ask("203.0.113.9:4000", path).await, 403, "{path}");
+            assert_eq!(ask("[2001:db8::1]:4000", path).await, 403, "{path}");
+        }
+        // From the local network: on to the route (an unpaired device's find: 401).
+        assert_eq!(ask("192.168.1.5:4000", "/lan/find").await, 401);
+        assert_eq!(ask("127.0.0.1:4000", "/lan/pair/hello").await, 400);
+    }
 }

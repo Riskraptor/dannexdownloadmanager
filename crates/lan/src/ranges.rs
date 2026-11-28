@@ -71,11 +71,13 @@ pub fn requested(header: Option<&str>, size: u64) -> Option<Result<(u64, u64), (
     };
     let range = match (a.trim().parse::<u64>(), b.trim()) {
         (Ok(a), "") => (a < size).then_some((a, size)),
+        // The last byte asked for may be any number (`bytes=0-18446744073709551615`): no
+        // arithmetic on it may overflow.
         (Ok(a), b) => b
             .parse::<u64>()
             .ok()
             .filter(|b| *b >= a && a < size)
-            .map(|b| (a, (b + 1).min(size))),
+            .map(|b| (a, b.saturating_add(1).min(size))),
         // A suffix (`bytes=-500`): the last bytes.
         (Err(_), b) if a.trim().is_empty() => b
             .parse::<u64>()
@@ -124,6 +126,20 @@ mod tests {
         assert_eq!(requested(Some("bytes=100-"), 100), Some(Err(())));
         assert_eq!(requested(Some("bytes=0-1,5-6"), 100), Some(Err(())));
         assert_eq!(requested(Some("items=0-1"), 100), Some(Err(())));
+        // The largest numbers: no overflow (a panic in a debug build, a huge length in a
+        // release one).
+        assert_eq!(
+            requested(Some("bytes=0-18446744073709551615"), 100),
+            Some(Ok((0, 100)))
+        );
+        assert_eq!(
+            requested(Some("bytes=18446744073709551615-"), 100),
+            Some(Err(()))
+        );
+        assert_eq!(
+            requested(Some("bytes=-18446744073709551615"), 100),
+            Some(Ok((0, 100)))
+        );
         assert!(covers(&[(0, 10), (20, 30)], 20, 30));
         assert!(!covers(&[(0, 10), (20, 30)], 5, 25));
         assert_eq!(total(&[(0, 10), (20, 30)]), 20);

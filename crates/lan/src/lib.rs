@@ -32,6 +32,7 @@ use std::sync::{Arc, Mutex, RwLock};
 use std::time::Instant;
 
 pub use catalog::Entry;
+pub use pair::answer::HELLO_EVERY;
 pub use pair::{Found, View as PairView};
 
 /// How DDMs find each other.
@@ -93,6 +94,10 @@ pub(crate) struct Inner {
     /// A paired DDM asked for a file this one is downloading: its downloads look for the
     /// paired DDMs again at once (`Finder::later`).
     pub(crate) asked: tokio::sync::Notify,
+    /// When each address last said hello to pair (`pair::answer::HELLO_EVERY`).
+    hellos: Mutex<HashMap<std::net::IpAddr, Instant>>,
+    /// The paired DDMs whose new address an announcement claims, being checked.
+    checking: Mutex<std::collections::HashSet<String>>,
 }
 
 #[derive(Default)]
@@ -103,14 +108,20 @@ struct Run {
 
 impl Lan {
     /// LAN Boost keeping its files in `dir` (`lan/` in the data folder), serving on `remote`'s
-    /// listener; off until [`Lan::apply`] turns it on.
-    pub fn new(rt: tokio::runtime::Handle, dir: PathBuf, remote: mdm_remote::Remote) -> Lan {
-        // Readable by the user only: the pairs' keys are in it.
+    /// listener, the pairs' keys in `keys` (the system's keychain; None: in `peers.json`, as
+    /// where there is none); off until [`Lan::apply`] turns it on.
+    pub fn new(
+        rt: tokio::runtime::Handle,
+        dir: PathBuf,
+        remote: mdm_remote::Remote,
+        keys: Option<Arc<dyn peers::KeyStore>>,
+    ) -> Lan {
+        // Readable by the user only.
         if let Err(e) = mdm_ipc::private_dir(&dir) {
             tracing::warn!("LAN Boost: its folder can't be made ({e}); pairings won't be kept");
         }
         let me = peers::Me::load(Some(dir.join("me.json")));
-        let peers = peers::Peers::load(Some(dir.join("peers.json")));
+        let peers = peers::Peers::load(Some(dir.join("peers.json")), keys);
         Lan {
             inner: Arc::new(Inner {
                 rt,
@@ -123,12 +134,21 @@ impl Lan {
                 online: Mutex::default(),
                 clients: Mutex::default(),
                 asked: tokio::sync::Notify::new(),
+                hellos: Mutex::default(),
+                checking: Mutex::default(),
             }),
         }
     }
 
     /// On or off as `config` says (nothing on the network before it is on).
     pub fn apply(&self, config: Config) {
+        let config = Config {
+            name: match mdm_remote::devices::clean_name(&config.name) {
+                n if n.is_empty() => "DDM".to_owned(),
+                n => n,
+            },
+            ..config
+        };
         let mut run = self.inner.run.lock().unwrap();
         if run.config.as_ref() == Some(&config) {
             return;
@@ -198,17 +218,32 @@ impl Lan {
         self.inner.say(discovery::Say::Pair);
     }
 
-    /// The Pair window closed (a pairing under way is cancelled).
+    /// The Pair window closed (a pairing under way is cancelled; one whose code was shown counts
+    /// as a failed try).
     pub fn close_pairing(&self) {
         let cancel = self.inner.pairing.lock().unwrap().close();
-        if let Some((addr, ..)) = cancel {
-            pair::start::cancel(&self.inner, addr);
+        if let Some((addr, key)) = cancel {
+            pair::start::cancel(&self.inner, addr, key);
         }
     }
 
-    /// Pair with `id`, one of those the Pair window lists.
-    pub fn pair_with(&self, id: &str) {
-        let found = self.inner.pairing.lock().unwrap().begin(id);
+    /// Codes differ: the person saw another code on the other computer. The try fails and
+    /// counts, and the other side is told.
+    pub fn reject(&self) {
+        let told = self.inner.pairing.lock().unwrap().reject();
+        if let Some((addr, key)) = told {
+            pair::start::cancel(&self.inner, addr, key);
+        }
+    }
+
+    /// Pair with `found`, one of those the Pair window lists.
+    pub fn pair_with(&self, found: &Found) {
+        let found = self
+            .inner
+            .pairing
+            .lock()
+            .unwrap()
+            .begin(&found.id, Some(found.addr));
         if let Some(found) = found {
             let inner = self.inner.clone();
             self.inner.rt.spawn(pair::start::run(inner, found));
@@ -228,9 +263,14 @@ impl Lan {
         self.inner.pairing.lock().unwrap().view()
     }
 
-    /// Paired DDM `id` is at `addr` (as discovery would say; tests and a typed address).
+    /// Paired DDM `id` is at `addr` (as discovery would say: checked before it is believed).
     pub fn hint(&self, id: &str, addr: SocketAddr) {
-        self.inner.heard(id, addr);
+        self.inner.announced(id, addr);
+    }
+
+    /// Where paired DDM `id` is believed to be now (tests).
+    pub fn address_of(&self, id: &str) -> Option<SocketAddr> {
+        self.inner.addr_of(id)
     }
 
     /// Announce this DDM to its paired DDMs now.
@@ -290,7 +330,56 @@ impl Inner {
         }
     }
 
-    /// Paired DDM `id` was heard from at `addr`.
+    /// Whether address `ip` may say hello to pair now (one every `HELLO_EVERY`), noted.
+    pub(crate) fn hello_allowed(&self, ip: std::net::IpAddr) -> bool {
+        let mut h = self.hellos.lock().unwrap();
+        let now = Instant::now();
+        h.retain(|_, t| now.duration_since(*t) < std::time::Duration::from_secs(60));
+        if h.get(&ip)
+            .is_some_and(|t| now.duration_since(*t) < pair::answer::HELLO_EVERY)
+            || h.len() >= 256
+        {
+            return false;
+        }
+        h.insert(ip, now);
+        true
+    }
+
+    /// An announcement says paired DDM `id` is at `addr` (anyone on the network could have
+    /// played it back). Its usual address: it is there. Another one: believed only once an
+    /// authenticated request to it was answered (`/lan/ping`, through a connection that trusts
+    /// that DDM's authority alone).
+    pub(crate) fn announced(self: &Arc<Self>, id: &str, addr: SocketAddr) {
+        let Some(peer) = self.peers.lock().unwrap().get(id).cloned() else {
+            return;
+        };
+        if self.addr_of(id) == Some(addr) {
+            self.heard(id, addr);
+            return;
+        }
+        if !self.checking.lock().unwrap().insert(peer.id.clone()) {
+            return;
+        }
+        let inner = self.clone();
+        self.rt.spawn(async move {
+            let ok = match inner.client(&peer) {
+                Some(c) => c
+                    .get(format!("https://{addr}/lan/ping"))
+                    .headers(finder::headers(&inner, &peer))
+                    .send()
+                    .await
+                    .is_ok_and(|r| r.status().is_success()),
+                None => false,
+            };
+            inner.checking.lock().unwrap().remove(&peer.id);
+            if ok {
+                inner.heard(&peer.id, addr);
+            }
+        });
+    }
+
+    /// Paired DDM `id` was heard from at `addr`, authenticated (its token on a request, or an
+    /// answer through a connection that trusts its authority alone).
     pub(crate) fn heard(&self, id: &str, addr: SocketAddr) {
         if self.peers.lock().unwrap().get(id).is_none() {
             return;

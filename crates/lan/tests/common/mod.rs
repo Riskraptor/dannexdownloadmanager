@@ -48,7 +48,7 @@ impl Machine {
             listen: "127.0.0.1".into(),
             hosts: Vec::new(),
         });
-        let lan = Lan::new(rt, dir.path().join("lan"), remote.clone());
+        let lan = Lan::new(rt, dir.path().join("lan"), remote.clone(), None);
         let m = Machine {
             name: name.into(),
             lan,
@@ -106,7 +106,7 @@ pub async fn paired(a_name: &str, b_name: &str) -> (Machine, Machine) {
         tokio::time::sleep(Duration::from_millis(50)).await;
     };
     assert_eq!(found.name, a_name);
-    b.lan.pair_with(&found.id);
+    b.lan.pair_with(&found);
     let code = |m: &Machine| match m.lan.pairing() {
         PairView::Code { code, .. } => Some(code),
         _ => None,

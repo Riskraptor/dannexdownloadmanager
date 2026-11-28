@@ -259,6 +259,7 @@ async fn a_pairing_is_kept_across_a_restart() {
         tokio::runtime::Handle::current(),
         a.dir.path().join("lan"),
         a.remote.clone(),
+        None,
     );
     assert_eq!(again.id(), a.lan.id());
     let peers = again.peers();
@@ -266,5 +267,241 @@ async fn a_pairing_is_kept_across_a_restart() {
     assert_eq!(
         (peers[0].id.as_str(), peers[0].name.as_str()),
         (b.lan.id().as_str(), "WORK-PC")
+    );
+}
+
+/// A client that takes any certificate (as an initiator's pairing connection does).
+fn any_cert() -> reqwest::Client {
+    reqwest::Client::builder()
+        .danger_accept_invalid_certs(true)
+        .build()
+        .unwrap()
+}
+
+fn base_of(m: &Machine) -> String {
+    let mdm_remote::Status::Listening(addrs) = m.remote.status() else {
+        panic!("not listening");
+    };
+    format!("https://127.0.0.1:{}", addrs[0].port())
+}
+
+/// A certificate authority as DDM makes one.
+fn a_ca(name: &str) -> Vec<u8> {
+    let mut p = rcgen::CertificateParams::new(Vec::<String>::new()).unwrap();
+    p.distinguished_name
+        .push(rcgen::DnType::CommonName, name.to_owned());
+    p.is_ca = rcgen::IsCa::Ca(rcgen::BasicConstraints::Constrained(1));
+    let key = rcgen::KeyPair::generate().unwrap();
+    p.self_signed(&key).unwrap().der().to_vec()
+}
+
+/// Finding: SAS grinding. A device in the middle that has seen the responder's key and authority
+/// can't swap in another authority (to try codes until they match): the commitment it had to
+/// send first covers its authority, and the responder refuses the reveal (and counts the try).
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn an_authority_changed_after_the_commitment_is_refused() {
+    use base64::Engine as _;
+    use mdm_lan::pair::protocol::{Ephemeral, Side, commitment};
+    let a = Machine::new("LIVING-ROOM-PC", free_udp(), Vec::new());
+    a.lan.open_pairing();
+    let base = base_of(&a);
+    let c = any_cert();
+    let b64 = base64::engine::general_purpose::STANDARD;
+    let id = "ab".repeat(16);
+    let (ca_committed, ca_swapped) = (a_ca("M"), a_ca("M2"));
+    let eph = Ephemeral::new();
+    let nonce = [5u8; 16];
+    let commit = commitment(
+        &Side {
+            id: &id,
+            name: "WORK-PC",
+            key: eph.public(),
+            ca: &ca_committed,
+        },
+        &nonce,
+    );
+    let hello = |commit: [u8; 32]| {
+        c.post(format!("{base}/lan/pair/hello"))
+            .json(&serde_json::json!({
+                "id": id, "name": "WORK-PC", "commit": hex::encode(commit), "port": 9,
+            }))
+            .send()
+    };
+    let r = hello(commit).await.unwrap();
+    assert_eq!(r.status(), 200);
+    let back: serde_json::Value = r.json().await.unwrap();
+    // The responder's authority comes with its key, before anything is revealed.
+    assert!(back["ca"].as_str().is_some_and(|s| !s.is_empty()), "{back}");
+    let reveal = |ca: &[u8]| {
+        c.post(format!("{base}/lan/pair/reveal"))
+            .json(&serde_json::json!({
+                "id": id, "key": hex::encode(eph.public()), "nonce": hex::encode(nonce),
+                "ca": b64.encode(ca),
+            }))
+            .send()
+    };
+    let r = reveal(&ca_swapped).await.unwrap();
+    assert_eq!(
+        r.status(),
+        403,
+        "another authority than the one committed to"
+    );
+    assert!(matches!(a.lan.pairing(), mdm_lan::PairView::Failed(_)));
+    // The same exchange revealing what it committed to goes through (once its address may say
+    // hello again).
+    tokio::time::sleep(mdm_lan::HELLO_EVERY).await;
+    a.lan.open_pairing();
+    assert_eq!(hello(commit).await.unwrap().status(), 200);
+    assert_eq!(reveal(&ca_committed).await.unwrap().status(), 204);
+    assert!(matches!(a.lan.pairing(), mdm_lan::PairView::Code { .. }));
+}
+
+/// Finding: anyone could replace or cancel a pairing under way, flood it, or send it large
+/// bodies. Now: a session under way is never replaced (not even by a hello naming its own DDM's
+/// id), a cancel needs the pair's key once codes are shown, an address says hello once every
+/// few seconds, bodies are small, and the routes answer the local network only.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_pairing_under_way_is_guarded() {
+    let (ua, ub) = (free_udp(), free_udp());
+    let a = Machine::new("LIVING-ROOM-PC", ua, vec![ub]);
+    let b = Machine::new("WORK-PC", ub, vec![ua]);
+    a.lan.open_pairing();
+    b.lan.open_pairing();
+    let until = std::time::Instant::now() + Duration::from_secs(10);
+    let found = loop {
+        if let mdm_lan::PairView::Looking(l) = b.lan.pairing()
+            && let Some(f) = l.into_iter().find(|f| f.id == a.lan.id())
+        {
+            break f;
+        }
+        assert!(std::time::Instant::now() < until);
+        tokio::time::sleep(Duration::from_millis(50)).await;
+    };
+    b.lan.pair_with(&found);
+    let until = std::time::Instant::now() + Duration::from_secs(10);
+    while !matches!(a.lan.pairing(), mdm_lan::PairView::Code { .. }) {
+        assert!(std::time::Instant::now() < until, "{:?}", a.lan.pairing());
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+    let base = base_of(&a);
+    let c = any_cert();
+    tokio::time::sleep(mdm_lan::HELLO_EVERY).await;
+    // A hello naming B's own id (from the same address, after its wait): busy, B's session stays.
+    let r = c
+        .post(format!("{base}/lan/pair/hello"))
+        .json(&serde_json::json!({
+            "id": b.lan.id(), "name": "WORK-PC", "commit": "00".repeat(32), "port": 9,
+        }))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(r.status(), 409);
+    // And again at once: too soon for this address.
+    let r = c
+        .post(format!("{base}/lan/pair/hello"))
+        .json(&serde_json::json!({
+            "id": "cd".repeat(16), "name": "X", "commit": "00".repeat(32), "port": 9,
+        }))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(r.status(), 429);
+    // A cancel naming B without the pair's key: refused.
+    let r = c
+        .post(format!("{base}/lan/pair/cancel"))
+        .json(&serde_json::json!({ "id": b.lan.id().to_ascii_uppercase() }))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(r.status(), 403);
+    assert!(matches!(a.lan.pairing(), mdm_lan::PairView::Code { .. }));
+    // A large body: refused before it is read.
+    let r = c
+        .post(format!("{base}/lan/pair/confirm"))
+        .header("content-type", "application/json")
+        .body(format!(
+            "{{\"id\":\"{}\",\"mac\":\"{}\"}}",
+            b.lan.id(),
+            "0".repeat(64 << 10)
+        ))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(r.status(), 413);
+    // The codes match, and both pair: the session was never disturbed.
+    a.lan.approve();
+    b.lan.approve();
+    let until = std::time::Instant::now() + Duration::from_secs(10);
+    while !matches!(b.lan.pairing(), mdm_lan::PairView::Paired(_)) {
+        assert!(std::time::Instant::now() < until, "{:?}", b.lan.pairing());
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+}
+
+/// Finding: a played-back announcement could point a paired DDM at another address. An address
+/// an announcement claims is believed only once that DDM answered there.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn an_announced_address_is_believed_only_once_checked() {
+    let (a, b) = paired("LIVING-ROOM-PC", "WORK-PC").await;
+    let real = a.lan.address_of(&b.lan.id()).expect("known since pairing");
+    // An address where nothing answers (as a played-back hello would claim).
+    let nobody: std::net::SocketAddr = {
+        let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        l.local_addr().unwrap()
+    };
+    a.lan.hint(&b.lan.id(), nobody);
+    tokio::time::sleep(Duration::from_secs(1)).await;
+    assert_eq!(a.lan.address_of(&b.lan.id()), Some(real), "not believed");
+    // Another DDM's listener (A's own, which doesn't know B's token): not believed either.
+    let a_itself: std::net::SocketAddr =
+        base_of(&a).trim_start_matches("https://").parse().unwrap();
+    a.lan.hint(&b.lan.id(), a_itself);
+    tokio::time::sleep(Duration::from_secs(1)).await;
+    assert_eq!(a.lan.address_of(&b.lan.id()), Some(real));
+}
+
+/// Bytes from another computer's DDM don't count against the speed limit (it leaves room on the
+/// internet line, which they never cross): a download limited to 256 KB/s takes a 16 MiB file
+/// from the other computer in seconds.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_speed_limit_holds_the_internet_back_not_the_lan() {
+    let (a, b) = paired("LIVING-ROOM-PC", "WORK-PC").await;
+    let net = lab(INTERNET).await;
+    let url = file(&net, "16M", "limited.iso", 65, "");
+    let a_dest = a.downloads().join("limited.iso");
+    finish(start(&a, &url, &a_dest), |_| {})
+        .await
+        .result
+        .unwrap();
+    a.lan.set_catalog(vec![finished(
+        &a_dest,
+        &url,
+        16 * MB,
+        Some(sha256(&a_dest)),
+    )]);
+    let b_dest = b.downloads().join("limited.iso");
+    let dl = mdm_engine::Download::start(
+        mdm_engine::Request {
+            url: url.clone(),
+            headers: Default::default(),
+            dest: mdm_engine::Destination::File(b_dest.clone()),
+        },
+        mdm_engine::Options {
+            speed_limit: Some(256 << 10),
+            ..opts(&b)
+        },
+    );
+    let d = finish(dl, |_| {}).await;
+    d.result.unwrap_or_else(|e| panic!("{e}: {:?}", d.events));
+    assert_content(&b_dest, 65, 16 * MB);
+    println!(
+        "limited to 256 KB/s: 16 MiB in {:.1} s",
+        d.took.as_secs_f64()
+    );
+    assert!(
+        d.took < Duration::from_secs(20),
+        "{:?}: {:?}",
+        d.took,
+        d.events
     );
 }

@@ -4845,14 +4845,17 @@ dependencies = [
  "mdm-ipc",
  "mdm-labserver",
  "mdm-remote",
+ "rcgen",
  "reqwest 0.13.5",
  "serde",
  "serde_json",
  "sha2",
  "tempfile",
  "tokio",
+ "tower",
  "tracing",
  "url",
+ "x509-parser",
 ]
 
 [[package]]

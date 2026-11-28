@@ -1,7 +1,9 @@
 //! This DDM's own id and the DDMs paired with it (`lan/me.json`, `lan/peers.json` in the data
 //! folder, readable by the user only). Each pair has a key of its own that both keep (the
 //! requests' tokens and the announcements' tags come from it) and each side keeps the other's
-//! certificate authority, the only one its connections to that DDM trust.
+//! certificate authority, the only one its connections to that DDM trust. The keys live in the
+//! system's keychain (a [`KeyStore`] the app gives); only where there is none (a portable copy,
+//! no keychain answering) are they in `peers.json`.
 
 use std::net::SocketAddr;
 use std::path::PathBuf;
@@ -53,14 +55,27 @@ impl Me {
     }
 }
 
+/// Where the pairs' keys are kept instead of `peers.json` (the system's keychain).
+pub trait KeyStore: Send + Sync {
+    /// The key kept for paired DDM `id`.
+    fn get(&self, id: &str) -> Option<Vec<u8>>;
+    /// Keep it; false when it couldn't be (it stays in `peers.json` then).
+    fn put(&self, id: &str, key: &[u8]) -> bool;
+    fn delete(&self, id: &str);
+}
+
 /// A DDM paired with this one.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Peer {
     pub id: String,
     /// Its computer's name, as it gave it.
     pub name: String,
-    /// The pair's key, hex.
+    /// The pair's key, hex (in memory; written only where no key store kept it).
+    #[serde(default)]
     key: String,
+    /// The key is in the key store, not in the file.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    kept: bool,
     /// Its certificate authority (DER, base64).
     ca: String,
     /// When it paired and was last heard from, Unix seconds.
@@ -78,6 +93,7 @@ impl Peer {
             id: id.to_owned(),
             name: mdm_remote::devices::clean_name(name),
             key: hex::encode(key),
+            kept: false,
             ca: base64::engine::general_purpose::STANDARD.encode(ca),
             added: now,
             seen: now,
@@ -100,28 +116,55 @@ impl Peer {
 pub struct Peers {
     path: Option<PathBuf>,
     list: Vec<Peer>,
+    keys: Option<std::sync::Arc<dyn KeyStore>>,
     /// When the last-seen times and addresses were last written (they change often).
     saved: i64,
 }
 
 impl Peers {
-    /// The list kept at `path` (None: in memory only, tests).
-    pub fn load(path: Option<PathBuf>) -> Peers {
-        let list = path
+    /// The list kept at `path` (None: in memory only, tests), its keys in `keys`. A key still
+    /// in the file moves into the key store; one the store can't give back now (a locked
+    /// keyring) leaves its DDM unpaired until it can.
+    pub fn load(path: Option<PathBuf>, keys: Option<std::sync::Arc<dyn KeyStore>>) -> Peers {
+        let mut list: Vec<Peer> = path
             .as_ref()
             .and_then(|p| std::fs::read(p).ok())
             .and_then(|b| serde_json::from_slice(&b).ok())
             .unwrap_or_default();
-        Peers {
+        let mut moved = false;
+        for p in &mut list {
+            match (&keys, p.kept) {
+                (Some(k), true) => p.key = k.get(&p.id).map(hex::encode).unwrap_or_default(),
+                (Some(k), false) if !p.key.is_empty() => {
+                    p.kept = k.put(&p.id, &p.key());
+                    moved |= p.kept;
+                }
+                _ => {}
+            }
+        }
+        let mut peers = Peers {
             path,
             list,
+            keys,
             saved: mdm_remote::devices::now(),
+        };
+        if moved {
+            peers.save();
         }
+        peers
     }
 
     fn save(&mut self) {
         self.saved = mdm_remote::devices::now();
-        if let (Some(p), Ok(bytes)) = (&self.path, serde_json::to_vec_pretty(&self.list)) {
+        let written: Vec<Peer> = self
+            .list
+            .iter()
+            .map(|p| Peer {
+                key: if p.kept { String::new() } else { p.key.clone() },
+                ..p.clone()
+            })
+            .collect();
+        if let (Some(p), Ok(bytes)) = (&self.path, serde_json::to_vec_pretty(&written)) {
             let _ = mdm_ipc::private_write(p, &bytes);
         }
     }
@@ -134,16 +177,22 @@ impl Peers {
         self.list.iter().find(|p| p.id == id)
     }
 
-    /// `peer` paired (again: the one with its id is replaced).
-    pub fn add(&mut self, peer: Peer) {
+    /// `peer` paired (again: the one with its id is replaced), its key into the key store.
+    pub fn add(&mut self, mut peer: Peer) {
         self.list.retain(|p| p.id != peer.id);
+        if let Some(k) = &self.keys {
+            peer.kept = k.put(&peer.id, &peer.key());
+        }
         self.list.push(peer);
         self.save();
     }
 
-    /// Unpaired: refused from its next request on.
+    /// Unpaired: refused from its next request on; its key deleted.
     pub fn remove(&mut self, id: &str) {
         self.list.retain(|p| p.id != id);
+        if let Some(k) = &self.keys {
+            k.delete(id);
+        }
         self.save();
     }
 
@@ -179,9 +228,10 @@ mod tests {
         assert_eq!(f, me.file_id(std::path::Path::new("C:/Downloads/a.iso")));
         assert_ne!(f, me.file_id(std::path::Path::new("C:/Downloads/b.iso")));
         let path = dir.path().join("peers.json");
-        let mut peers = Peers::load(Some(path.clone()));
+        // No key store (a portable copy): the key stays in the file.
+        let mut peers = Peers::load(Some(path.clone()), None);
         peers.add(Peer::new("ab", "LIVING-ROOM\u{7}-PC", &[1; 32], b"ca"));
-        let back = Peers::load(Some(path.clone()));
+        let back = Peers::load(Some(path.clone()), None);
         let p = back.get("ab").unwrap();
         assert_eq!(p.name, "LIVING-ROOM-PC", "no control characters");
         assert_eq!(p.key(), vec![1; 32]);
@@ -189,10 +239,64 @@ mod tests {
         let addr: SocketAddr = "192.168.1.5:8463".parse().unwrap();
         peers.heard("ab", Some(addr));
         assert_eq!(
-            Peers::load(Some(path.clone())).get("ab").unwrap().addr,
+            Peers::load(Some(path.clone()), None)
+                .get("ab")
+                .unwrap()
+                .addr,
             Some(addr)
         );
         peers.remove("ab");
-        assert!(Peers::load(Some(path)).get("ab").is_none());
+        assert!(Peers::load(Some(path), None).get("ab").is_none());
+    }
+
+    /// A key store in memory.
+    #[derive(Default)]
+    struct Memory(std::sync::Mutex<std::collections::HashMap<String, Vec<u8>>>);
+
+    impl KeyStore for Memory {
+        fn get(&self, id: &str) -> Option<Vec<u8>> {
+            self.0.lock().unwrap().get(id).cloned()
+        }
+        fn put(&self, id: &str, key: &[u8]) -> bool {
+            self.0.lock().unwrap().insert(id.into(), key.to_vec());
+            true
+        }
+        fn delete(&self, id: &str) {
+            self.0.lock().unwrap().remove(id);
+        }
+    }
+
+    /// With a key store, the pair's key is never in `peers.json`: one written there before moves
+    /// into the store at the next start; removing the DDM deletes it from the store.
+    #[test]
+    fn keys_live_in_the_key_store_not_the_file() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("peers.json");
+        let store = std::sync::Arc::new(Memory::default());
+        let keys: std::sync::Arc<dyn KeyStore> = store.clone();
+        let key = [0xabu8; 32];
+        let mut peers = Peers::load(Some(path.clone()), Some(keys.clone()));
+        peers.add(Peer::new("cd", "PC", &key, b"ca"));
+        let file = std::fs::read_to_string(&path).unwrap();
+        assert!(!file.contains(&hex::encode(key)), "{file}");
+        assert_eq!(store.get("cd"), Some(key.to_vec()));
+        let back = Peers::load(Some(path.clone()), Some(keys.clone()));
+        assert_eq!(back.get("cd").unwrap().key(), key.to_vec());
+        // A key left in the file by an earlier version moves.
+        std::fs::write(
+            &path,
+            serde_json::to_vec(&vec![Peer::new("ef", "PC2", &[7; 32], b"ca")]).unwrap(),
+        )
+        .unwrap();
+        let moved = Peers::load(Some(path.clone()), Some(keys.clone()));
+        assert_eq!(moved.get("ef").unwrap().key(), vec![7; 32]);
+        assert!(
+            !std::fs::read_to_string(&path)
+                .unwrap()
+                .contains(&hex::encode([7u8; 32]))
+        );
+        let mut moved = moved;
+        moved.remove("ef");
+        assert_eq!(store.get("ef"), None);
     }
 }
