@@ -22,13 +22,18 @@
 #   targz-bad-hash              refused: nothing replaced, nothing started
 #   appimage-other-key          the checksum list signed by another key: refused
 #   targz-close-download        the window closed while it downloads (1 MB/s): nothing replaced or started
-#   appimage-close-install      the window closed during "Installing the update...": replaced, nothing started
+#   targz-cancel-prepare        the window closed while it unpacks (held 8 s): nothing replaced or started
+#   appimage-close-install      the window closed during "Installing the update..." (held 8 s): that
+#                               can't stop, so it finishes out of sight: replaced, the new copy started
+#   targz-readonly              the copy's folder can't be changed (not as root): the administrator's
+#                               swap is asked for (pkexec), and without a polkit agent it can't ask:
+#                               nothing replaced or started, the window says why
 #
 # Work folder: $MDM_UPDATE_E2E_WORK, else /tmp/mdm-update-e2e (emptied first).
 set -uo pipefail
 bin=$(cd "${1:?usage: upd-lin.sh <build folder> [scenario ...]}" && pwd); shift
 here=$(cd "$(dirname "$0")" && pwd)
-all="targz-good appimage-good targz-bad-hash appimage-other-key targz-close-download appimage-close-install"
+all="targz-good appimage-good targz-bad-hash appimage-other-key targz-close-download targz-cancel-prepare appimage-close-install targz-readonly"
 want=${*:-$all}
 work=${MDM_UPDATE_E2E_WORK:-/tmp/mdm-update-e2e}
 rm -rf "$work"; mkdir -p "$work"
@@ -79,8 +84,8 @@ release appimage-good file $APP
 release appimage-other-key file $APP --signer other
 
 mine() { wmctrl -lp 2>/dev/null | awk -v p="$1" '$3 == p {print $1}'; }
-run() { # run <name> <targz|appimage> <release> <hold> <close: -|download|install>; sets STARTED ENDED REPLACED
-  local name=$1 kind=$2 rel=$3 hold=$4 close=$5
+run() { # run <name> <targz|appimage> <release> <hold> <close: -|download|prepare|install> [prepare hold] [readonly]; sets STARTED ENDED REPLACED
+  local name=$1 kind=$2 rel=$3 hold=$4 close=$5 prep=${6:-0} ro=${7:-}
   local w=$work/run-$1 prog srv slow="" pid upd before new
   mkdir -p "$w/copy" "$w/data" "$w/Downloads"
   if [ "$kind" = appimage ]; then prog=$w/copy/DannexDownloadManager.AppImage; else prog=$w/copy/dannexdownloadmanager; fi
@@ -99,6 +104,7 @@ PY
   (
     export MDM_DATA_DIR=$w/data MDM_OFFSCREEN=1 MDM_UPDATE_FEED=$base/latest.json MDM_TEST_UPDATE_KEY=$keys/test-key.asc
     [ "$hold" != 0 ] && export MDM_TEST_UPDATE_HOLD=$hold
+    [ "$prep" != 0 ] && export MDM_TEST_UPDATE_PREPARE_HOLD=$prep
     if [ "$kind" = appimage ]; then export APPIMAGE=$prog; else unset APPIMAGE; fi
     cd "$w" && setsid -f "$prog" >"$w/stdout.log" 2>&1 </dev/null
   )
@@ -107,6 +113,7 @@ PY
   STARTED=no; ENDED=no; REPLACED=no
   if [ -z "$pid" ]; then log "  DDM showed no window (see $w/stdout.log)"; kill $srv $slow 2>/dev/null; return; fi
   sleep 2
+  [ -n "$ro" ] && chmod a-w "$w/copy"
   before=$(mine "$pid")
   ( export MDM_DATA_DIR=$w/data; [ "$kind" = appimage ] && export APPIMAGE=$prog; "$prog" /show updates >/dev/null 2>&1 )
   upd=""
@@ -115,8 +122,9 @@ PY
   ( export MDM_DATA_DIR=$w/data; [ "$kind" = appimage ] && export APPIMAGE=$prog; "$prog" /show update-now >/dev/null 2>&1 )
   log "  Update now pressed (window $upd)"
   [ "$close" = download ] && { sleep 1.5; wmctrl -i -c "$upd"; log "  the update window closed while it downloads"; }
-  [ "$close" = install ] && { sleep 3; wmctrl -i -c "$upd"; log "  the update window closed during 'Installing the update...'"; }
-  local deadline=$(( $(cut -d. -f1 /proc/uptime) + hold + 30 ))
+  [ "$close" = prepare ] && { sleep 4; wmctrl -i -c "$upd"; log "  the update window closed while it unpacks"; }
+  [ "$close" = install ] && { sleep 4; wmctrl -i -c "$upd"; log "  the update window closed during 'Installing the update...'"; }
+  local deadline=$(( $(cut -d. -f1 /proc/uptime) + hold + prep + 30 ))
   while [ "$(cut -d. -f1 /proc/uptime)" -lt "$deadline" ]; do
     [ $ENDED = no ] && ! kill -0 "$pid" 2>/dev/null && { ENDED=yes; log "  the old copy ended"; }
     if [ $STARTED = no ]; then
@@ -128,7 +136,9 @@ PY
   done
   # Replaced: the tar.gz's marker file, or the AppImage changed (the release's has one appended).
   if [ -f "$w/copy/NEW-COPY.txt" ] || [ "$(sha256sum "$prog" | cut -c1-16)" != "$start_hash" ]; then REPLACED=yes; fi
-  log "  folder: $(ls "$w/copy" | tr '\n' ' ')"
+  log "  folder: $(ls -A "$w/copy" | tr '\n' ' ')"
+  grep -h "update: not installed" "$w"/data/logs/*.log 2>/dev/null | tail -1 | sed 's/^/  log: /' | tee -a "$work/log.txt"
+  [ -n "$ro" ] && chmod u+w "$w/copy"
   pkill -f "$w/copy/" 2>/dev/null
   kill $srv $slow 2>/dev/null
   sleep 1
@@ -148,7 +158,9 @@ for s in $want; do
     targz-bad-hash)         run $s targz targz-bad-hash 0 -;             check $s no no no ;;
     appimage-other-key)     run $s appimage appimage-other-key 0 -;      check $s no no no ;;
     targz-close-download)   run $s targz targz-slow 0 download;          check $s no no no ;;
-    appimage-close-install) run $s appimage appimage-good 8 install;     check $s no no yes ;;
+    targz-cancel-prepare)   run $s targz targz-good 0 prepare 8;         check $s no no no ;;
+    appimage-close-install) run $s appimage appimage-good 8 install;     check $s yes yes yes ;;
+    targz-readonly)         run $s targz targz-good 0 - 0 readonly;      check $s no no no ;;
     *) log "unknown scenario $s"; failed+=("$s") ;;
   esac
 done

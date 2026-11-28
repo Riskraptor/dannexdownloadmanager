@@ -366,7 +366,7 @@ jobs:
           # Signed with Dannex's release key (fingerprint
           # 72A43319B2A706C5BF9C435A37D0745C2ABFA010, since 0.6.2), whose public half the app
           # carries: DDM updates itself only from a list it signed
-          # (crates/tools/src/update.rs; the public key is crates/tools/keys/mdm-release.asc).
+          # (crates/tools/src/update/download.rs; the public key is crates/tools/keys/mdm-release.asc).
           if ($env:MDM_RELEASE_KEY) {
             $key = Join-Path $env:RUNNER_TEMP "mdm-release.asc"
             Set-Content -Encoding ascii $key $env:MDM_RELEASE_KEY

@@ -288,8 +288,23 @@ pub fn tools(e: &mdm_tools::Error) -> String {
             t("its release information is not as expected: {detail}"),
             &[("detail", detail)],
         ),
-        E::Download(text) => text.clone(),
+        E::Download(e) => describe(e),
         E::Adapter(e) => adapter(e),
+        // i18n: error updating DDM: another program kept one of DDM's files open; {file} = its path
+        E::InUse(file) => fmt(
+            t("another program is using {file}"),
+            &[("file", &ltr(&file.display().to_string()))],
+        ),
+        // i18n: error updating DDM: this user may not change DDM's folder; {folder} = its path
+        E::NoAccess(folder) => fmt(
+            t("no permission to change {folder}"),
+            &[("folder", &ltr(&folder.display().to_string()))],
+        ),
+        // i18n: error updating DDM: it stopped half-way and a file couldn't be restored; {file} = its path
+        E::Broken(file) => fmt(
+            t("the update stopped half-way and {file} couldn't be put back"),
+            &[("file", &ltr(&file.display().to_string()))],
+        ),
         // i18n: error: a program chosen as yt-dlp or ffmpeg didn't answer as one; {name} = yt-dlp or ffmpeg
         E::NotTheProgram(name) => fmt(t("this program isn't {name}"), &[("name", name)]),
         E::TooOld {

@@ -81,6 +81,10 @@ impl App {
                     u.press_update_now();
                 }
             }
+            // The update window in one of its states, for its pictures (feature `test-update`):
+            // `update-demo:found`, `:latest`, `:offline`, `:failed`, `:not-installed`.
+            #[cfg(feature = "test-update")]
+            "update-demo" => self.updates = Some(crate::help::Updates::demo(tab)),
             // The main window into the tray, as closing it does (tests and #72's measurements).
             "tray" => self.hide_to_tray(ctx),
             // Off-screen test copies: the drop target's menu, as a right-click on it opens it
@@ -208,8 +212,9 @@ impl App {
             "tell-friend" => self.run(Cmd::TellFriend, None, ctx),
             "updates" => self.run(Cmd::CheckUpdates, None, ctx),
             // The note a new version shows once after an update (notes.rs), with this version's
-            // notes or the newest the CHANGELOG has.
-            "whats-new" => self.whats_new = crate::notes::WhatsNew::latest(),
+            // notes or the newest the CHANGELOG has; `whats-new:1.1.5` as after an update from
+            // that version (every release's notes since).
+            "whats-new" => self.whats_new = crate::notes::WhatsNew::latest(tab),
             "checksum" if first.is_some() => self.run(Cmd::VerifyChecksum, first, ctx),
             "gallery" => {
                 let dir = self

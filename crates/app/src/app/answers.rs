@@ -73,10 +73,14 @@ impl App {
                     if due { "due" } else { "not due" },
                     self.settings.notes_seen
                 );
-                self.settings.notes_seen = crate::help::VERSION.to_owned();
+                // Every release's notes since the version last seen (releases skipped over too).
+                let seen = std::mem::replace(
+                    &mut self.settings.notes_seen,
+                    crate::help::VERSION.to_owned(),
+                );
                 self.dirty = true;
                 if due && !crate::offscreen() {
-                    self.whats_new = crate::notes::WhatsNew::new();
+                    self.whats_new = crate::notes::WhatsNew::since(&seen);
                 }
             }
         }
@@ -90,12 +94,37 @@ impl App {
         {
             self.about = None;
         }
+        // Once, at the first frame: how an update that closed the last copy went (update.rs).
+        // The downloads it paused continue; one that didn't install says so.
+        if let Some(pending) = crate::update::take_pending_once() {
+            tracing::info!("update: after the restart ({pending:?})");
+            for id in &pending.resume {
+                if self.item(*id).is_some_and(|i| i.can_start()) {
+                    self.start(*id, false);
+                }
+            }
+            if pending.outcome(&crate::update::running_version())
+                == crate::update::AfterRestart::NotUpdated
+                && self.updates.is_none()
+            {
+                self.updates = Some(crate::help::Updates::not_installed(&self.rt, ctx, &pending));
+                self.raise_updates = true;
+            }
+        }
         let mut weekly = self.settings.update_check;
         let mut close_for_update = false;
         if let Some(d) = &mut self.updates {
-            match d.show(ctx, &self.rt, &mut weekly) {
+            // The downloads running now: they pause for an update and continue after it.
+            let running: Vec<u64> = self
+                .items
+                .iter()
+                .filter(|i| i.live.is_some())
+                .map(|i| i.id)
+                .collect();
+            match d.show(ctx, &self.rt, &mut weekly, &running) {
                 Outcome::Open => {}
-                // Update now: the new copy is going in place; DDM saves and closes for it.
+                // Update now: the new copy is going in place; DDM saves and closes for it,
+                // within a bound whatever holds it.
                 Outcome::Done(true) => {
                     self.updates = None;
                     close_for_update = true;
@@ -104,6 +133,7 @@ impl App {
             }
         }
         if close_for_update {
+            crate::update::exit_watchdog();
             self.run(Cmd::Exit, None, ctx);
         }
         if weekly != self.settings.update_check {

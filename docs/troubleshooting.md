@@ -128,18 +128,22 @@ To back up your list, quit DDM (**Tasks → Exit**) and copy `downloads.json`.
 
 **Help → Check for updates...** tells you whether a newer version is out, and what is new in it: that version's release notes, with their headings, lists and bold words, in a box you can scroll and copy from (right-click). **Check for updates at every start** in that window lets DDM look by itself: a few seconds after it starts, and once a day while it stays open. When there's a new version, its window opens in front.
 
-After an update, the new version shows **What's new** once, at its first start: the same notes, read from the program itself (no connection needed). A first installation doesn't show it, and neither does going back to an older version.
+After an update, the new version shows **What's new** once, at its first start: the notes of every version since the one you had (versions you skipped included), read from the program itself (no connection needed). A first installation doesn't show it, and neither does going back to an older version.
 
-When there is one, **Update now** downloads it, checks it, puts it in place and restarts DDM; your list, settings and downloads stay as they are:
+When there is one, the window shows its notes, its date and the size of its download. **Update now** downloads it, checks it, puts it in place and restarts DDM; your list, settings and downloads stay as they are:
 
 | You installed | What Update now does |
 |---|---|
-| Windows, the setup | Runs the new setup without its windows. An installation for all users asks for the administrator's permission. |
+| Windows, the setup | Runs the new setup without its windows. An installation for all users asks for the administrator's permission; if the setup doesn't finish (that prompt declined), DDM starts again and says so. |
 | Windows, the portable or plain zip | Replaces the programs in their folder (a portable copy's `data` folder is kept). |
-| Mac | Replaces the app in Applications. |
-| Linux, the AppImage or the .tar.gz | Replaces the AppImage, or the programs in their folder. |
+| Mac | Replaces the app in Applications. If you can't change that folder, your Mac asks for an administrator's password. |
+| Linux, the AppImage or the .tar.gz | Replaces the AppImage, or the programs in their folder. In a folder you can't change (`/opt`), your system asks for your password. |
 | Linux, the .deb or .rpm | Your system asks for your password, installs the checked package and starts the new DDM. |
 | Linux, another package manager's package (pacman, ...) | Nothing: the window says so, and your system's updates bring the new version. |
+
+While it works, the window shows its steps (**Download**, **Check**, **Install**, **Restart**) and the download's progress, speed and time left. A download the network cuts off is tried again by itself and goes on from where it stopped. Downloads running at that moment pause for the update and continue once DDM has restarted.
+
+**Cancel** stops the update until the new version starts going in place; from then on it can't stop, and closing the window doesn't stop it either: it finishes and DDM restarts. If something goes wrong (no connection, not enough room on the disk, a file another program keeps open), the window says what happened and what to do, with **Try again** and **Download page**. DDM puts the new files in all at once or not at all: when one can't go in, the ones already replaced are put back, so DDM is never left half updated.
 
 DDM installs an update only when the release's list of checksums is signed by DDM's release key and the file matches it; anything else is refused, and **Download** opens the [Releases](https://github.com/Riskraptor/dannexdownloadmanager/releases) page instead.
 
