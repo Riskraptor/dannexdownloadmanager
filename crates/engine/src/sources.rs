@@ -109,8 +109,8 @@ pub struct Candidate {
     pub label: Option<String>,
     /// On the local network: asked directly, never through the proxy (which can't reach it).
     pub local: bool,
-    /// Certificate authorities (DER) its HTTPS certificate may come from besides the system's
-    /// (another DDM's own, held to local names), for its connections only.
+    /// The only certificate authorities (DER) its HTTPS certificate is trusted from, when there
+    /// are some (another DDM's own): not the system's, for its connections carry its own token.
     pub roots: Vec<Vec<u8>>,
     /// What it holds when it has only parts of the file (None: all of it).
     pub have: Option<Arc<dyn Have>>,

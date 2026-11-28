@@ -115,14 +115,15 @@ impl Default for Report {
     }
 }
 
-/// The options a candidate's connections are made with: the download's, plus the authorities
-/// its certificate may come from, and no proxy for one on the local network.
+/// The options a candidate's connections are made with: the download's, but trusting only the
+/// authorities it brings when it brings some (another DDM's: its connections carry that pair's
+/// token), and no proxy for one on the local network.
 pub(crate) fn own_options(opts: &Options, c: &Candidate) -> Options {
     if c.roots.is_empty() && !c.local {
         return opts.clone();
     }
     let mut o = opts.clone();
-    o.extra_roots.extend(c.roots.iter().cloned());
+    o.trust_only = c.roots.clone();
     if c.local {
         o.proxy = crate::download::Proxy::None;
     }
@@ -636,6 +637,54 @@ mod tests {
             tidy(vec![peer], &[], &hops, &facts(), Basis::Hash, true).len(),
             1
         );
+    }
+
+    /// A candidate that brings its own authority (another DDM, whose requests carry its pair's
+    /// token) is trusted by that authority alone: a server whose certificate comes from any
+    /// other is refused, even one the download itself trusts.
+    #[tokio::test]
+    async fn a_peer_is_trusted_by_its_own_authority_alone() {
+        let lab = mdm_labserver::LabServer::start(mdm_labserver::Config {
+            tls: true,
+            ..Default::default()
+        })
+        .await
+        .unwrap();
+        let lab_ca = lab.ca_der().unwrap();
+        let url: Url = lab.url("/gen/16K?seed=1").parse().unwrap();
+        let opts = Options {
+            extra_roots: vec![lab_ca.clone()],
+            ..Options::default()
+        };
+        let other_ca = {
+            let mut p = rcgen::CertificateParams::new(Vec::<String>::new()).unwrap();
+            p.is_ca = rcgen::IsCa::Ca(rcgen::BasicConstraints::Unconstrained);
+            let key = rcgen::KeyPair::generate().unwrap();
+            p.self_signed(&key).unwrap().der().to_vec()
+        };
+        let get = |o: Options| {
+            let url = url.clone();
+            async move {
+                crate::download::http_client(&o, &url)
+                    .unwrap()
+                    .get(url)
+                    .send()
+                    .await
+            }
+        };
+        assert!(get(opts.clone()).await.is_ok(), "the download trusts it");
+        let peer = |roots| Candidate {
+            roots,
+            local: true,
+            ..Candidate::new(url.clone(), Origin::Peer)
+        };
+        assert!(
+            get(own_options(&opts, &peer(vec![other_ca])))
+                .await
+                .is_err(),
+            "a peer's connection trusts its authority alone"
+        );
+        assert!(get(own_options(&opts, &peer(vec![lab_ca]))).await.is_ok());
     }
 
     #[test]

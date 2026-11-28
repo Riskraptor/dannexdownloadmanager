@@ -555,8 +555,14 @@ pub(super) async fn receive(
                 let want = chunk.len() as u64;
                 // Pay first: the wait is when other connections may split this segment, and
                 // the claim below then grants only what still belongs to it. Stop ends the
-                // wait (under a low limit it is seconds long; Stop used to wait it out).
+                // wait (under a low limit it is seconds long; Stop used to wait it out). Bytes
+                // from another computer's DDM on the home network don't count: a speed limit
+                // leaves room on the internet line, which they never cross.
+                let free = src.peer;
                 let paid = async {
+                    if free {
+                        return;
+                    }
                     ctx.shared.limiter.acquire(want).await;
                     for l in ctx.opts.shared_limits() {
                         l.acquire(want).await;
@@ -593,6 +599,9 @@ pub(super) async fn receive(
                 });
                 // Claimed bytes can't be taken over, so a lost segment has an empty buffer.
                 let refund = |n: u64| {
+                    if free {
+                        return;
+                    }
                     ctx.shared.limiter.refund(n);
                     for l in ctx.opts.shared_limits() {
                         l.refund(n);
