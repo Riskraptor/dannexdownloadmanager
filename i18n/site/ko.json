@@ -4854,6 +4854,10 @@
    "source": "What you need",
    "text": "필요한 사항"
   },
+  "48978b4af2da5bb9": {
+   "source": "the root keeps the <x1/> struct whole (one serde type: its fields' order is the file's); <x2/> (IDM's defaults, the browsers Options lists), <x3/> (what an older DDM saved, read as this one means it), <x4/> (a dialog's changes put into the live settings), <x5/> (a debrid account), <x6/> (<x7/>: the secrets to the keychain), <x8/> and <x9/> (secrets sealed on disk), <x10/> (connections, logins, the speed limit, copied links, archives), <x11/> (each category's folder), <x12/>, <x13/>, <x14/>, <x15/> (DDM's own downloads through the user's proxy, DNS and adapter), <x16/> (the drop lists), <x17/> (with <x18/>: a settings file as 2.0.1 saved it)",
+   "text": "루트는 <x1/> 구조체를 통째로 유지합니다(serde 형식 하나: 필드의 순서가 곧 파일의 순서입니다). <x2/>(IDM의 기본값, 옵션에 나열되는 브라우저), <x3/>(이전 DDM이 저장한 내용을 이 버전의 해석대로 읽음), <x4/>(대화 상자에서 바꾼 내용을 현재 설정에 반영), <x5/>(debrid 계정), <x6/>(<x7/>: 비밀 정보를 키체인으로), <x8/> 및 <x9/>(디스크에 봉인된 비밀 정보), <x10/>(연결, 로그인, 속도 제한, 복사한 링크, 압축 파일), <x11/>(각 범주의 폴더), <x12/>, <x13/>, <x14/>, <x15/>(사용자의 프록시, DNS, 어댑터를 거치는 DDM 자체 다운로드), <x16/>(드롭다운 목록), <x17/>(<x18/> 포함: 2.0.1이 저장한 설정 파일)"
+  },
   "48b84f87d0d17dd5": {
    "source": "On Linux or a Mac",
    "text": "Linux 또는 Mac에서"
@@ -10545,6 +10549,10 @@
   "9e723581d21aba3f": {
    "source": "<g1>Another browser built on Chromium</g1> (Helium, Thorium, ungoogled-chromium...): choose <g2>Chromium</g2> and that browser's profile folder (its <x3/> folder, or <x4/>...; under <x5/> on Linux, <x6/> on Windows). yt-dlp reads the folder, but a browser that keeps its key under its own name in the keyring, or locks its cookies as Chrome does, can't be read this way: use its extension's button.",
    "text": "<g1>Chromium 기반의 다른 브라우저</g1>(Helium, Thorium, ungoogled-chromium 등): <g2>Chromium</g2>과 해당 브라우저의 프로필 폴더(해당 <x3/> 폴더 또는 <x4/>...; Linux에서는 <x5/>, Windows에서는 <x6/> 아래)를 선택하세요. yt-dlp는 폴더를 읽지만, 키링에 자체 이름으로 키를 보관하거나 Chrome처럼 쿠키를 잠그는 브라우저는 이 방식으로 읽을 수 없습니다. 해당 브라우저 확장 프로그램의 버튼을 사용하세요."
+  },
+  "9e7c62b156768d1f": {
+   "source": "(the settings, saved with the list)",
+   "text": "(설정, 목록과 함께 저장됨)"
   },
   "9ebe47af30bc7593": {
    "source": "Click your language above: it opens its file on GitHub, one text per row.",

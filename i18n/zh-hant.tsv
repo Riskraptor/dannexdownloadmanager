@@ -373,7 +373,7 @@
 #. text in the Options window
 #. Options → Accounts: what these accounts are, and the services' rule against sharing
 #, machine
-	A debrid service downloads a file host's link with your own paid account and gives DDM a direct link. Use only your own account: sharing an account or its links breaks the services' terms and can get it suspended. Downloads the browser already started stay as they are.	解鎖服務會使用您自己的付費帳戶下載檔案主機的連結，並提供 DDM 直接連結。請僅使用您自己的帳戶：共用帳戶或其連結會違反服務條款，並可能導致帳戶遭到停用。瀏覽器已開始的下載會維持原狀。
+	A debrid service downloads a file host's link with your own paid account and gives DDM a direct link. Use only your own account: sharing an account or its links breaks the services' terms and can get it suspended. Downloads the browser already started stay as they are.	Debrid 服務會使用您自己的付費帳戶下載檔案代管網站的連結，並提供 DDM 直接連結。請僅使用您自己的帳戶：共用帳戶或其連結違反服務條款，可能導致帳戶遭到停權。瀏覽器已開始的下載將維持不變。
 #. text in a download's progress window
 #. reason shown on the Rename box when the entered name ends with a period
 #, machine
@@ -2067,7 +2067,7 @@
 	DDM's download button over videos in browsers	瀏覽器中影片上的 DDM 下載按鈕
 #. page title in the Options window
 #, machine
-	Debrid service accounts	解密服務帳戶
+	Debrid service accounts	Debrid 服務帳戶
 #. text in the dates and times (the Scheduler window, the download list, Statistics)
 #, machine
 	December	十二月
@@ -6055,11 +6055,11 @@
 #. message or event log entry in the main window
 #. event log: File Properties: the download no longer goes through the debrid account
 #, machine
-	Set to download directly, not through the debrid account	設定為直接下載，不透過 Debrid 帳戶
+	Set to download directly, not through the debrid account	已設為直接下載，不透過 Debrid 帳戶
 #. message or event log entry in the main window
 #. event log: File Properties: the download goes through the debrid account again
 #, machine
-	Set to download through the debrid account	設定為透過 Debrid 帳戶下載
+	Set to download through the debrid account	已設為透過 Debrid 帳戶下載
 #. text in extension.rs
 #. a check of Test browser integration: setting it up failed; {error} is the system's own message, in English
 #. {error} = an error message (keep the braces as they are)

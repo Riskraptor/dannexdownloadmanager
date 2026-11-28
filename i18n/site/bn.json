@@ -7090,6 +7090,10 @@
    "source": "DDM is made by its contributors on GitHub. It is free software under the GNU GPL, version 3, and open to contributions from anyone. Bug reports, translations and code are all welcome.",
    "text": "DDM তৈরি করেছেন GitHub-এ এর অবদানকারীরা। এটি GNU GPL, সংস্করণ 3-এর অধীনে একটি বিনামূল্যের সফটওয়্যার এবং যে কেউ এতে অবদান রাখতে পারেন। ত্রুটি রিপোর্ট, অনুবাদ এবং কোড—সবই স্বাগত।"
   },
+  "5f06fed1ac5877ca": {
+   "source": "the root keeps the <x1/> struct whole (one serde type: its fields' order is the file's); <x2/> (IDM's defaults, the browsers Options lists), <x3/> (what an older DDM saved, read as this one means it), <x4/> (a dialog's changes put into the live settings), <x5/> (a debrid account), <x6/> (<x7/>: the secrets to the keychain), <x8/> and <x9/> (secrets sealed on disk), <x10/> (connections, logins, the speed limit, copied links, archives), <x11/> (each category's folder), <x12/>, <x13/>, <x14/>, <x15/> (DDM's own downloads through the user's proxy, DNS and adapter), <x16/> (the drop lists), <x17/> (with <x18/>: a settings file as {v1} saved it)",
+   "text": "রুট <x1/> স্ট্রাক্টটিকে পুরোপুরি ধরে রাখে (একটি serde টাইপ: এর ফিল্ডের ক্রমই ফাইলের ক্রম); <x2/> (IDM-এর ডিফল্ট, সেটিংস যে ব্রাউজারগুলো তালিকাভুক্ত করে), <x3/> (আগের DDM যা সংরক্ষণ করেছিল, এই সংস্করণ যেভাবে বোঝে সেভাবে পড়া হয়), <x4/> (ডায়ালগের পরিবর্তন চালু সেটিংসে প্রয়োগ), <x5/> (একটি debrid অ্যাকাউন্ট), <x6/> (<x7/>: গোপন তথ্য কীচেইনে), <x8/> এবং <x9/> (ডিস্কে সিল করা গোপন তথ্য), <x10/> (সংযোগ, লগইন, গতির সীমা, কপি করা লিঙ্ক, আর্কাইভ), <x11/> (প্রতিটি বিভাগের ফোল্ডার), <x12/>, <x13/>, <x14/>, <x15/> (ব্যবহারকারীর প্রক্সি, DNS ও অ্যাডাপ্টারের মাধ্যমে DDM-এর নিজস্ব ডাউনলোড), <x16/> (ড্রপ-ডাউন তালিকা), <x17/> (<x18/> সহ: {v1}-এর সংরক্ষিত সেটিংস ফাইল)"
+  },
   "5f13dfbffc67eb56": {
    "source": "The browser limits the extension's site access",
    "text": "ব্রাউজার এক্সটেনশনের সাইট প্রবেশাধিকার সীমিত করে"
@@ -11713,6 +11717,10 @@
   "9e723581d21aba3f": {
    "source": "<g1>Another browser built on Chromium</g1> (Helium, Thorium, ungoogled-chromium...): choose <g2>Chromium</g2> and that browser's profile folder (its <x3/> folder, or <x4/>...; under <x5/> on Linux, <x6/> on Windows). yt-dlp reads the folder, but a browser that keeps its key under its own name in the keyring, or locks its cookies as Chrome does, can't be read this way: use its extension's button.",
    "text": "<g1>Chromium-এর উপর ভিত্তি করে তৈরি অন্য একটি ব্রাউজার</g1> (Helium, Thorium, ungoogled-chromium...): <g2>Chromium</g2> এবং সেই ব্রাউজারের প্রোফাইল ফোল্ডার (এর <x3/> ফোল্ডার, অথবা <x4/>...; Linux-এ <x5/> এর অধীনে, Windows-এ <x6/> এর অধীনে) নির্বাচন করুন। yt-dlp ফোল্ডারটি পড়ে, কিন্তু যে ব্রাউজার তার কী-রিং-এ তার নিজস্ব নামের অধীনে তার কী রাখে, অথবা Chrome-এর মতো তার কুকিজ লক করে, সেগুলোকে এভাবে পড়া যায় না: এর এক্সটেনশনের বোতামটি ব্যবহার করুন।"
+  },
+  "9e7c62b156768d1f": {
+   "source": "(the settings, saved with the list)",
+   "text": "(সেটিংস, তালিকার সঙ্গে সংরক্ষিত)"
   },
   "9e90f83a78aa2508": {
    "source": "<g1>RSS feeds</g1><g2>Dannex Download Manager</g2>",

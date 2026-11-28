@@ -1522,6 +1522,10 @@
    "source": "DDM extracts ZIP (encrypted ones too), TAR, TAR.GZ, TAR.XZ, GZ and XZ itself. 7z and RAR need 7-Zip, a free program: RAR's own extraction code can't be part of a free program like DDM. When 7-Zip isn't installed, a window says so, with a button to get it.",
    "text": "O DDM extrai ZIP (também os encriptados), TAR, TAR.GZ, TAR.XZ, GZ e XZ. 7z e RAR precisam do 7-Zip, um programa gratuito: o código de extração próprio do RAR não pode fazer parte de um programa gratuito como o DDM. Se o 7-Zip não estiver instalado, uma janela informa, com um botão para o obter."
   },
+  "165bfc3d0addf229": {
+   "source": "The passwords (these, the proxy's and the debrid accounts') are kept in the system's keychain: Windows Credential Manager, the keyring on Linux (Secret Service: GNOME Keyring, KeePassXC and others) or the macOS keychain; DDM's settings keep only a reference. A locked keyring is never unlocked for DDM: without one, they stay in DDM's settings, sealed for your Windows account on Windows. <g1>Options → Accounts</g1> says where they are. A <g2>portable copy</g2> keeps them in its own folder.",
+   "text": "As palavras-passe (estas, as do proxy e as das contas debrid) são guardadas no porta-chaves do sistema: o Gestor de Credenciais do Windows, o porta-chaves no Linux (Secret Service: GNOME Keyring, KeePassXC e outros) ou o porta-chaves do macOS; as definições do DDM guardam apenas uma referência. Um porta-chaves bloqueado nunca é desbloqueado para o DDM: sem um, ficam nas definições do DDM, protegidas para a sua conta do Windows no Windows. <g1>Opções → Contas</g1> indica onde estão. Uma <g2>cópia portátil</g2> mantém-nas na sua própria pasta."
+  },
   "167e36e1159742dc": {
    "source": "If another program deleted or moved the unfinished download's part file (<x1/>), there's nothing left to continue. <g2>Resume</g2> then starts it again from the beginning, and its log says why.",
    "text": "Se outro programa eliminou ou moveu o ficheiro de partes da transferência incompleta (<x1/>), não resta nada a continuar. <g2>Retomar</g2> inicia-a então de novo desde o princípio, e o registo diz porquê."
@@ -2081,6 +2085,10 @@
   "1e7417c5cfd48ad7": {
    "source": "Files the browser would open",
    "text": "Ficheiros que o navegador abriria"
+  },
+  "1e9513157826302d": {
+   "source": "Debrid service accounts — Dannex Download Manager help",
+   "text": "Contas de serviços debrid — ajuda do Dannex Download Manager"
   },
   "1ea06b5a33c6c50f": {
    "source": "<g1>Cancel</g1> (<g2>Esc</g2>) closes the window and adds nothing.",
@@ -6350,6 +6358,10 @@
    "source": "DDM is made by its contributors on GitHub. It is free software under the GNU GPL, version 3, and open to contributions from anyone. Bug reports, translations and code are all welcome.",
    "text": "O DDM é feito pelos seus colaboradores no GitHub. É software livre sob a GNU GPL, versão 3, e está aberto a contribuições de qualquer pessoa. Relatórios de erros, traduções e código são todos bem-vindos."
   },
+  "5f06fed1ac5877ca": {
+   "source": "the root keeps the <x1/> struct whole (one serde type: its fields' order is the file's); <x2/> (IDM's defaults, the browsers Options lists), <x3/> (what an older DDM saved, read as this one means it), <x4/> (a dialog's changes put into the live settings), <x5/> (a debrid account), <x6/> (<x7/>: the secrets to the keychain), <x8/> and <x9/> (secrets sealed on disk), <x10/> (connections, logins, the speed limit, copied links, archives), <x11/> (each category's folder), <x12/>, <x13/>, <x14/>, <x15/> (DDM's own downloads through the user's proxy, DNS and adapter), <x16/> (the drop lists), <x17/> (with <x18/>: a settings file as {v1} saved it)",
+   "text": "a raiz mantém a estrutura <x1/> inteira (um só tipo serde: a ordem dos seus campos é a do ficheiro); <x2/> (os valores predefinidos do IDM, os navegadores que as Opções listam), <x3/> (o que um DDM mais antigo guardou, lido como este o entende), <x4/> (as alterações de uma caixa de diálogo aplicadas às definições ativas), <x5/> (uma conta debrid), <x6/> (<x7/>: os segredos para o porta-chaves), <x8/> e <x9/> (segredos selados no disco), <x10/> (ligações, inícios de sessão, o limite de velocidade, ligações copiadas, arquivos), <x11/> (a pasta de cada categoria), <x12/>, <x13/>, <x14/>, <x15/> (as transferências do próprio DDM através do proxy, do DNS e do adaptador do utilizador), <x16/> (as listas pendentes), <x17/> (com <x18/>: um ficheiro de definições tal como a {v1} o guardou)"
+  },
   "5f13dfbffc67eb56": {
    "source": "The browser limits the extension's site access",
    "text": "O navegador limita o acesso da extensão aos sites"
@@ -10538,6 +10550,10 @@
    "source": "<g1>Another browser built on Chromium</g1> (Helium, Thorium, ungoogled-chromium...): choose <g2>Chromium</g2> and that browser's profile folder (its <x3/> folder, or <x4/>...; under <x5/> on Linux, <x6/> on Windows). yt-dlp reads the folder, but a browser that keeps its key under its own name in the keyring, or locks its cookies as Chrome does, can't be read this way: use its extension's button.",
    "text": "<g1>Outro navegador baseado no Chromium</g1> (Helium, Thorium, ungoogled-chromium...): escolha <g2>Chromium</g2> e a pasta de perfil desse navegador (a sua pasta <x3/>, ou <x4/>...; em <x5/> no Linux, <x6/> no Windows). O yt-dlp lê a pasta, mas um navegador que mantém a sua chave sob o seu próprio nome no porta-chaves, ou bloqueia os seus cookies como o Chrome, não pode ser lido desta forma: use o botão da sua extensão."
   },
+  "9e7c62b156768d1f": {
+   "source": "(the settings, saved with the list)",
+   "text": "(as definições, guardadas com a lista)"
+  },
   "9ebe47af30bc7593": {
    "source": "Click your language above: it opens its file on GitHub, one text per row.",
    "text": "Clique no seu idioma acima: abre o seu ficheiro no GitHub, um texto por linha."
@@ -11017,6 +11033,10 @@
   "a5cb66e2ebdfd80c": {
    "source": "Right-click, or the button over a video",
    "text": "Botão direito do rato, ou o botão sobre um vídeo"
+  },
+  "a5d84d26b1b8e85b": {
+   "source": "Continue a paused or broken download from the <x1/> file next to it. Through a debrid account, as <x2/>: the service gives a new link when the old one expired; <x3/> continues from the address itself.",
+   "text": "Continua uma transferência em pausa ou interrompida a partir do ficheiro <x1/> junto dela. Através de uma conta debrid, como <x2/>: o serviço fornece uma nova ligação quando a antiga expirou; <x3/> continua a partir do próprio endereço."
   },
   "a5e6456893fd36d2": {
    "source": "A crash or a freeze doesn't go unnoticed",
@@ -12406,6 +12426,10 @@
    "source": "If you can't use the store (a browser your workplace manages, or one with its store turned off), load the extension by hand. Its files are in the <x1/> folder where DDM is installed: <x2/> if you installed it for yourself, or <x3/> if you installed it for everyone. Every release also has them as their own download, <x4/> (unzip it first).",
    "text": "Se não puder usar a loja (um navegador gerido pelo seu local de trabalho ou com a loja desativada), carregue a extensão manualmente. Os ficheiros dela estão na pasta <x1/> onde o DDM está instalado: <x2/> se o instalou só para si, ou <x3/> se o instalou para todos. Cada versão também os traz como transferência separada, <x4/> (extraia-o primeiro)."
   },
+  "bb7529bf5491688a": {
+   "source": "A debrid service, such as Real-Debrid, AllDebrid, Premiumize or TorBox, is a paid account that downloads files from file hosts on its own servers. It hands…",
+   "text": "Um serviço debrid, como o Real-Debrid, o AllDebrid, o Premiumize ou o TorBox, é uma conta paga que transfere ficheiros de alojamentos de ficheiros nos seus próprios servidores. Devolve…"
+  },
   "bb7c825dbad9edf4": {
    "source": "<g1>Debrid accounts</g1><g2>File-host links unlocked through Real-Debrid, AllDebrid or Premiumize, then downloaded with DDM's speed and resume.</g2>",
    "text": "<g1>Contas Debrid</g1><g2>Ligações de alojamento de ficheiros desbloqueadas através de Real-Debrid, AllDebrid ou Premiumize, e depois transferidas com a velocidade e a capacidade de retomar do DDM.</g2>"
@@ -12769,6 +12793,10 @@
   "c1d621a95d3e5c51": {
    "source": "(LAN Boost)",
    "text": "(LAN Boost)"
+  },
+  "c1d77bb835bb6ef4": {
+   "source": "Debrid service accounts",
+   "text": "Contas de serviços debrid"
   },
   "c1daf2ce510da7ad": {
    "source": "<g1>Coming from IDM?</g1> The windows and menus are where you expect them, and your IDM list comes over in one step. <g2>Switching from IDM</g2>",
@@ -14605,6 +14633,10 @@
   "dce5ca2f35e0e274": {
    "source": "<g1>Hide web pages</g1> (on by default) leaves out links to pages (<x2/>, <x3/>, an address without a file's name): they are neither shown nor downloaded. A link that turns out to lead to a file (a <x4/> the server names <x5/>) shows as soon as DDM knows.",
    "text": "<g1>Ocultar páginas web</g1> (ativado por predefinição) deixa de fora as ligações para páginas (<x2/>, <x3/>, um endereço sem o nome de um ficheiro): não são mostradas nem transferidas. Uma ligação que se revele levar a um ficheiro (um <x4/> a que o servidor chama <x5/>) aparece assim que o DDM o sabe."
+  },
+  "dcf7c57bec3d49ba": {
+   "source": "A debrid service, such as Real-Debrid, AllDebrid, Premiumize or TorBox, is a paid account that downloads files from file hosts on its own servers. It hands back a plain direct link, without the host's waits, speed caps and captchas. With your account in DDM, a link from a host your service supports is unlocked through the service, then downloaded by DDM like any file: all its connections, pause and resume.",
+   "text": "Um serviço debrid, como o Real-Debrid, o AllDebrid, o Premiumize ou o TorBox, é uma conta paga que transfere ficheiros de alojamentos de ficheiros nos seus próprios servidores. Devolve uma ligação direta simples, sem as esperas, os limites de velocidade e os captchas do alojamento. Com a sua conta no DDM, uma ligação de um alojamento que o seu serviço suporte é desbloqueada através do serviço e depois transferida pelo DDM como qualquer ficheiro: todas as suas ligações, pausa e retoma."
   },
   "dcf9fbdd7aa08cb0": {
    "source": "<g1>Add browser...</g1> — a browser the list doesn't name (Vivaldi, Thorium, Yandex, Arc…): choose its program (its <x2/> on Windows, its app on macOS), give it a name, and it joins the list with its own box. DDM knows it by the program that starts DDM's helper, whatever browser its User-Agent claims to be. Select one you added and the button becomes <g3>Remove browser</g3> (or press <g4>Delete</g4>).",
@@ -16485,6 +16517,10 @@
   "fa55ccb9217efbb9": {
    "source": "Replaces the programs in their folder (a portable copy's <x1/> folder is kept).",
    "text": "Substitui os programas na sua pasta (a pasta <x1/> de uma cópia portátil é mantida)."
+  },
+  "fa5f14a1aee829e9": {
+   "source": "first when the download goes through a debrid account, then a <x1/> line every half second, then <x2/>, or <x3/> after <x4/> (<x5/> is the file <x6/> takes).",
+   "text": "primeiro quando a transferência passa por uma conta debrid, depois uma linha <x1/> a cada meio segundo, depois <x2/>, ou <x3/> após <x4/> (<x5/> é o ficheiro que <x6/> usa)."
   },
   "fa67cf7e559510a2": {
    "source": "The line at the bottom says what would be added: how many links are ticked, of how many, and their size together (and how many have no size known yet).",

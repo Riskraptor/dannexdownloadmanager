@@ -6362,6 +6362,10 @@
    "source": "DDM is made by its contributors on GitHub. It is free software under the GNU GPL, version 3, and open to contributions from anyone. Bug reports, translations and code are all welcome.",
    "text": "DDM est réalisé par ses contributeurs sur GitHub. C’est un logiciel libre sous licence GNU GPL, version 3, ouvert aux contributions de chacun. Les rapports de bogues, les traductions et le code sont tous les bienvenus."
   },
+  "5f06fed1ac5877ca": {
+   "source": "the root keeps the <x1/> struct whole (one serde type: its fields' order is the file's); <x2/> (IDM's defaults, the browsers Options lists), <x3/> (what an older DDM saved, read as this one means it), <x4/> (a dialog's changes put into the live settings), <x5/> (a debrid account), <x6/> (<x7/>: the secrets to the keychain), <x8/> and <x9/> (secrets sealed on disk), <x10/> (connections, logins, the speed limit, copied links, archives), <x11/> (each category's folder), <x12/>, <x13/>, <x14/>, <x15/> (DDM's own downloads through the user's proxy, DNS and adapter), <x16/> (the drop lists), <x17/> (with <x18/>: a settings file as {v1} saved it)",
+   "text": "la racine garde la structure <x1/> entière (un seul type serde : l’ordre de ses champs est celui du fichier) ; <x2/> (les valeurs par défaut d’IDM, les navigateurs que liste Options), <x3/> (ce qu’un ancien DDM a enregistré, lu comme celui-ci l’entend), <x4/> (les changements d’une boîte de dialogue appliqués aux paramètres actifs), <x5/> (un compte debrid), <x6/> (<x7/> : les secrets vers le trousseau), <x8/> et <x9/> (secrets scellés sur le disque), <x10/> (connexions, identifiants, limite de vitesse, liens copiés, archives), <x11/> (le dossier de chaque catégorie), <x12/>, <x13/>, <x14/>, <x15/> (les téléchargements propres à DDM via le proxy, le DNS et la carte réseau de l’utilisateur), <x16/> (les listes déroulantes), <x17/> (avec <x18/> : un fichier de paramètres tel que l’a enregistré {v1})"
+  },
   "5f13dfbffc67eb56": {
    "source": "The browser limits the extension's site access",
    "text": "Le navigateur limite l’accès de l’extension aux sites"
@@ -10545,6 +10549,10 @@
   "9e723581d21aba3f": {
    "source": "<g1>Another browser built on Chromium</g1> (Helium, Thorium, ungoogled-chromium...): choose <g2>Chromium</g2> and that browser's profile folder (its <x3/> folder, or <x4/>...; under <x5/> on Linux, <x6/> on Windows). yt-dlp reads the folder, but a browser that keeps its key under its own name in the keyring, or locks its cookies as Chrome does, can't be read this way: use its extension's button.",
    "text": "<g1>Un autre navigateur basé sur Chromium</g1> (Helium, Thorium, ungoogled-chromium...) : choisissez <g2>Chromium</g2> et le dossier de profil de ce navigateur (son dossier <x3/>, ou <x4/>... ; sous <x5/> sur Linux, <x6/> sous Windows). yt-dlp lit le dossier, mais un navigateur qui conserve sa clé sous son propre nom dans le trousseau, ou qui verrouille ses cookies comme Chrome, ne peut pas être lu de cette manière : utilisez le bouton de son extension."
+  },
+  "9e7c62b156768d1f": {
+   "source": "(the settings, saved with the list)",
+   "text": "(les paramètres, enregistrés avec la liste)"
   },
   "9ebe47af30bc7593": {
    "source": "Click your language above: it opens its file on GitHub, one text per row.",

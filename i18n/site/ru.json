@@ -6362,6 +6362,10 @@
    "source": "DDM is made by its contributors on GitHub. It is free software under the GNU GPL, version 3, and open to contributions from anyone. Bug reports, translations and code are all welcome.",
    "text": "DDM создают участники проекта на GitHub. Это свободное программное обеспечение под лицензией GNU GPL версии 3, открытое для вклада любого желающего. Отчёты об ошибках, переводы и код — всё это приветствуется."
   },
+  "5f06fed1ac5877ca": {
+   "source": "the root keeps the <x1/> struct whole (one serde type: its fields' order is the file's); <x2/> (IDM's defaults, the browsers Options lists), <x3/> (what an older DDM saved, read as this one means it), <x4/> (a dialog's changes put into the live settings), <x5/> (a debrid account), <x6/> (<x7/>: the secrets to the keychain), <x8/> and <x9/> (secrets sealed on disk), <x10/> (connections, logins, the speed limit, copied links, archives), <x11/> (each category's folder), <x12/>, <x13/>, <x14/>, <x15/> (DDM's own downloads through the user's proxy, DNS and adapter), <x16/> (the drop lists), <x17/> (with <x18/>: a settings file as {v1} saved it)",
+   "text": "корень целиком хранит структуру <x1/> (один тип serde: порядок её полей совпадает с порядком в файле); <x2/> (значения по умолчанию, как в IDM, и браузеры, которые перечисляет «Параметры»), <x3/> (то, что сохранила более старая версия DDM, читается так, как понимает эта), <x4/> (изменения диалогового окна переносятся в действующие настройки), <x5/> (учётная запись debrid), <x6/> (<x7/>: секреты в хранилище ключей), <x8/> и <x9/> (секреты, запечатанные на диске), <x10/> (соединения, логины, ограничение скорости, скопированные ссылки, архивы), <x11/> (папка каждой категории), <x12/>, <x13/>, <x14/>, <x15/> (собственные загрузки DDM через прокси, DNS и сетевой адаптер пользователя), <x16/> (раскрывающиеся списки), <x17/> (с <x18/>: файл настроек в том виде, как его сохраняла версия {v1})"
+  },
   "5f13dfbffc67eb56": {
    "source": "The browser limits the extension's site access",
    "text": "Браузер ограничивает доступ расширения к сайтам"
@@ -10545,6 +10549,10 @@
   "9e723581d21aba3f": {
    "source": "<g1>Another browser built on Chromium</g1> (Helium, Thorium, ungoogled-chromium...): choose <g2>Chromium</g2> and that browser's profile folder (its <x3/> folder, or <x4/>...; under <x5/> on Linux, <x6/> on Windows). yt-dlp reads the folder, but a browser that keeps its key under its own name in the keyring, or locks its cookies as Chrome does, can't be read this way: use its extension's button.",
    "text": "<g1>Другой браузер на базе Chromium</g1> (Helium, Thorium, ungoogled-chromium...): выберите <g2>Chromium</g2> и папку профиля этого браузера (его папка <x3/> или <x4/>...; в <x5/> на Linux, <x6/> на Windows). yt-dlp читает папку, но браузер, который хранит свой ключ под своим именем в хранилище ключей или блокирует свои файлы cookie, как Chrome, не может быть прочитан таким образом: используйте кнопку его расширения."
+  },
+  "9e7c62b156768d1f": {
+   "source": "(the settings, saved with the list)",
+   "text": "(настройки, сохраняются вместе со списком)"
   },
   "9ebe47af30bc7593": {
    "source": "Click your language above: it opens its file on GitHub, one text per row.",

@@ -373,7 +373,7 @@
 #. text in the Options window
 #. Options → Accounts: what these accounts are, and the services' rule against sharing
 #, machine
-	A debrid service downloads a file host's link with your own paid account and gives DDM a direct link. Use only your own account: sharing an account or its links breaks the services' terms and can get it suspended. Downloads the browser already started stay as they are.	Um serviço de desbridamento baixa um link de um host de arquivos com sua própria conta paga e fornece ao DDM um link direto. Use apenas sua própria conta: compartilhar uma conta ou seus links viola os termos de serviço e pode resultar na suspensão da conta. Os downloads que o navegador já iniciou permanecem como estão.
+	A debrid service downloads a file host's link with your own paid account and gives DDM a direct link. Use only your own account: sharing an account or its links breaks the services' terms and can get it suspended. Downloads the browser already started stay as they are.	Um serviço debrid baixa o link de um host de arquivos com sua própria conta paga e fornece ao DDM um link direto. Use somente a sua própria conta: compartilhar uma conta ou seus links viola os termos dos serviços e pode levar à suspensão. Os downloads que o navegador já iniciou permanecem como estão.
 #. text in a download's progress window
 #. reason shown on the Rename box when the entered name ends with a period
 #, machine
@@ -2067,7 +2067,7 @@
 	DDM's download button over videos in browsers	Botão de download do DDM sobre vídeos nos navegadores
 #. page title in the Options window
 #, machine
-	Debrid service accounts	Contas de serviço de desbridamento
+	Debrid service accounts	Contas de serviços debrid
 #. text in the dates and times (the Scheduler window, the download list, Statistics)
 #, machine
 	December	Dezembro
@@ -6055,11 +6055,11 @@
 #. message or event log entry in the main window
 #. event log: File Properties: the download no longer goes through the debrid account
 #, machine
-	Set to download directly, not through the debrid account	Definido para baixar diretamente, não pela conta debrid
+	Set to download directly, not through the debrid account	Definido para baixar diretamente, sem usar a conta debrid
 #. message or event log entry in the main window
 #. event log: File Properties: the download goes through the debrid account again
 #, machine
-	Set to download through the debrid account	Definido para baixar pela conta debrid
+	Set to download through the debrid account	Definido para baixar usando a conta debrid
 #. text in extension.rs
 #. a check of Test browser integration: setting it up failed; {error} is the system's own message, in English
 #. {error} = an error message (keep the braces as they are)

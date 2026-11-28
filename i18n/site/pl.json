@@ -7090,6 +7090,10 @@
    "source": "DDM is made by its contributors on GitHub. It is free software under the GNU GPL, version 3, and open to contributions from anyone. Bug reports, translations and code are all welcome.",
    "text": "DDM tworzą jego współtwórcy na GitHub. To wolne oprogramowanie na licencji GNU GPL, wersja 3, otwarte na wkład każdego. Zgłoszenia błędów, tłumaczenia i kod są mile widziane."
   },
+  "5f06fed1ac5877ca": {
+   "source": "the root keeps the <x1/> struct whole (one serde type: its fields' order is the file's); <x2/> (IDM's defaults, the browsers Options lists), <x3/> (what an older DDM saved, read as this one means it), <x4/> (a dialog's changes put into the live settings), <x5/> (a debrid account), <x6/> (<x7/>: the secrets to the keychain), <x8/> and <x9/> (secrets sealed on disk), <x10/> (connections, logins, the speed limit, copied links, archives), <x11/> (each category's folder), <x12/>, <x13/>, <x14/>, <x15/> (DDM's own downloads through the user's proxy, DNS and adapter), <x16/> (the drop lists), <x17/> (with <x18/>: a settings file as {v1} saved it)",
+   "text": "korzeń trzyma w całości strukturę <x1/> (jeden typ serde: kolejność jej pól jest kolejnością pliku); <x2/> (domyślne wartości IDM, przeglądarki wymienione w Opcjach), <x3/> (to, co zapisał starszy DDM, odczytane tak, jak rozumie to ten), <x4/> (zmiany z okna dialogowego przeniesione do działających ustawień), <x5/> (konto debrid), <x6/> (<x7/>: sekrety do pęku kluczy), <x8/> i <x9/> (sekrety zaszyfrowane na dysku), <x10/> (połączenia, loginy, limit prędkości, skopiowane linki, archiwa), <x11/> (folder każdej kategorii), <x12/>, <x13/>, <x14/>, <x15/> (własne pobierania DDM przez serwer proxy, DNS i kartę sieciową użytkownika), <x16/> (listy rozwijane), <x17/> (z <x18/>: plik ustawień tak, jak zapisała go wersja {v1})"
+  },
   "5f13dfbffc67eb56": {
    "source": "The browser limits the extension's site access",
    "text": "Przeglądarka ogranicza dostęp rozszerzenia do witryn"
@@ -11713,6 +11717,10 @@
   "9e723581d21aba3f": {
    "source": "<g1>Another browser built on Chromium</g1> (Helium, Thorium, ungoogled-chromium...): choose <g2>Chromium</g2> and that browser's profile folder (its <x3/> folder, or <x4/>...; under <x5/> on Linux, <x6/> on Windows). yt-dlp reads the folder, but a browser that keeps its key under its own name in the keyring, or locks its cookies as Chrome does, can't be read this way: use its extension's button.",
    "text": "<g1>Inna przeglądarka oparta na Chromium</g1> (Helium, Thorium, ungoogled-chromium...): wybierz <g2>Chromium</g2> i folder profilu tej przeglądarki (jej folder <x3/> lub <x4/>...; w systemie Linux pod <x5/>, w systemie Windows pod <x6/>). yt-dlp odczytuje folder, ale przeglądarka, która przechowuje swój klucz pod własną nazwą w pęku kluczy lub blokuje swoje pliki cookie tak jak Chrome, nie może być odczytana w ten sposób: użyj przycisku jej rozszerzenia."
+  },
+  "9e7c62b156768d1f": {
+   "source": "(the settings, saved with the list)",
+   "text": "(ustawienia, zapisywane razem z listą)"
   },
   "9e90f83a78aa2508": {
    "source": "<g1>RSS feeds</g1><g2>Dannex Download Manager</g2>",

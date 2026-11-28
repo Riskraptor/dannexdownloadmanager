@@ -6362,6 +6362,10 @@
    "source": "DDM is made by its contributors on GitHub. It is free software under the GNU GPL, version 3, and open to contributions from anyone. Bug reports, translations and code are all welcome.",
    "text": "DDM は、GitHub で貢献者によって作られています。GNU GPL バージョン 3 に基づく無料のソフトウェアで、誰でも貢献できます。バグの報告、翻訳、コードを歓迎します。"
   },
+  "5f06fed1ac5877ca": {
+   "source": "the root keeps the <x1/> struct whole (one serde type: its fields' order is the file's); <x2/> (IDM's defaults, the browsers Options lists), <x3/> (what an older DDM saved, read as this one means it), <x4/> (a dialog's changes put into the live settings), <x5/> (a debrid account), <x6/> (<x7/>: the secrets to the keychain), <x8/> and <x9/> (secrets sealed on disk), <x10/> (connections, logins, the speed limit, copied links, archives), <x11/> (each category's folder), <x12/>, <x13/>, <x14/>, <x15/> (DDM's own downloads through the user's proxy, DNS and adapter), <x16/> (the drop lists), <x17/> (with <x18/>: a settings file as {v1} saved it)",
+   "text": "ルートは <x1/> 構造体をそのまま保持します（serde 型 1 つ：フィールドの順序がファイルの順序です）。<x2/>（IDM の既定値と、「オプション」が一覧表示するブラウザー）、<x3/>（以前の DDM が保存した内容を、このバージョンの解釈で読み込みます）、<x4/>（ダイアログでの変更を現在の設定に反映します）、<x5/>（debrid アカウント）、<x6/>（<x7/>：シークレットをキーチェーンへ）、<x8/> と <x9/>（ディスク上で封印されたシークレット）、<x10/>（接続、ログイン、速度制限、コピーしたリンク、アーカイブ）、<x11/>（各カテゴリのフォルダー）、<x12/>、<x13/>、<x14/>、<x15/>（ユーザーのプロキシ、DNS、アダプターを経由する DDM 自身のダウンロード）、<x16/>（ドロップダウンリスト）、<x17/>（<x18/> を含む：{v1} が保存した設定ファイル）"
+  },
   "5f13dfbffc67eb56": {
    "source": "The browser limits the extension's site access",
    "text": "ブラウザーが拡張機能のサイト アクセスを制限している"
@@ -10545,6 +10549,10 @@
   "9e723581d21aba3f": {
    "source": "<g1>Another browser built on Chromium</g1> (Helium, Thorium, ungoogled-chromium...): choose <g2>Chromium</g2> and that browser's profile folder (its <x3/> folder, or <x4/>...; under <x5/> on Linux, <x6/> on Windows). yt-dlp reads the folder, but a browser that keeps its key under its own name in the keyring, or locks its cookies as Chrome does, can't be read this way: use its extension's button.",
    "text": "<g1>Chromium ベースの別のブラウザー</g1> (Helium、Thorium、ungoogled-chromium など) の場合: <g2>［Chromium］</g2>とそのブラウザーのプロファイル フォルダー (その <x3/> フォルダー、または <x4/>...。<x5/> (Linux)、<x6/> (Windows) の下) を選択します。yt-dlp はフォルダーを読み取りますが、キーをキーリングに独自の名称で保持しているブラウザー、または Chrome のように Cookie をロックしているブラウザーは、この方法では読み取れません。その場合は拡張機能のボタンを使用してください。"
+  },
+  "9e7c62b156768d1f": {
+   "source": "(the settings, saved with the list)",
+   "text": "（設定。一覧と一緒に保存されます）"
   },
   "9ebe47af30bc7593": {
    "source": "Click your language above: it opens its file on GitHub, one text per row.",

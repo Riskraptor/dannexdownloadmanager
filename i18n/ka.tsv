@@ -373,7 +373,7 @@
 #. text in the Options window
 #. Options → Accounts: what these accounts are, and the services' rule against sharing
 #, machine
-	A debrid service downloads a file host's link with your own paid account and gives DDM a direct link. Use only your own account: sharing an account or its links breaks the services' terms and can get it suspended. Downloads the browser already started stay as they are.	დეზაბრიდირების სერვისი ჩამოტვირთავს ფაილის ჰოსტის ბმულს თქვენი საკუთარი ფასიანი ანგარიშით და DDM-ს აძლევს პირდაპირ ბმულს. გამოიყენეთ მხოლოდ თქვენი საკუთარი ანგარიში: ანგარიშის ან მისი ბმულების გაზიარება არღვევს სერვისების პირობებს და შეიძლება გამოიწვიოს მისი შეჩერება. ბრაუზერის მიერ უკვე დაწყებული ჩამოტვირთვები რჩება ისე, როგორც არის.
+	A debrid service downloads a file host's link with your own paid account and gives DDM a direct link. Use only your own account: sharing an account or its links breaks the services' terms and can get it suspended. Downloads the browser already started stay as they are.	Debrid სერვისი ფაილების ჰოსტინგის ბმულს თქვენი საკუთარი ფასიანი ანგარიშით ჩამოტვირთავს და DDM-ს პირდაპირ ბმულს აძლევს. გამოიყენეთ მხოლოდ თქვენი ანგარიში: ანგარიშის ან მისი ბმულების გაზიარება არღვევს სერვისების პირობებს და ანგარიში შეიძლება შეჩერდეს. ბრაუზერის მიერ უკვე დაწყებული ჩამოტვირთვები უცვლელი რჩება.
 #. text in a download's progress window
 #. reason shown on the Rename box when the entered name ends with a period
 #, machine
@@ -2067,7 +2067,7 @@
 	DDM's download button over videos in browsers	DDM-ის ჩამოტვირთვის ღილაკი ბრაუზერებში ვიდეოების თავზე
 #. page title in the Options window
 #, machine
-	Debrid service accounts	დებლიდის სერვისის ანგარიშები
+	Debrid service accounts	Debrid სერვისის ანგარიშები
 #. text in the dates and times (the Scheduler window, the download list, Statistics)
 #, machine
 	December	დეკემბერი
@@ -6055,11 +6055,11 @@
 #. message or event log entry in the main window
 #. event log: File Properties: the download no longer goes through the debrid account
 #, machine
-	Set to download directly, not through the debrid account	დაყენებულია პირდაპირ ჩამოსატვირთად, არა debrid ანგარიშის მეშვეობით
+	Set to download directly, not through the debrid account	დაყენებულია პირდაპირ ჩამოტვირთვაზე, debrid ანგარიშის გამოყენების გარეშე
 #. message or event log entry in the main window
 #. event log: File Properties: the download goes through the debrid account again
 #, machine
-	Set to download through the debrid account	დაყენებულია debrid ანგარიშის მეშვეობით ჩამოსატვირთად
+	Set to download through the debrid account	დაყენებულია debrid ანგარიშით ჩამოტვირთვაზე
 #. text in extension.rs
 #. a check of Test browser integration: setting it up failed; {error} is the system's own message, in English
 #. {error} = an error message (keep the braces as they are)

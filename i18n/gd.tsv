@@ -373,7 +373,7 @@
 #. text in the Options window
 #. Options → Accounts: what these accounts are, and the services' rule against sharing
 #, machine
-	A debrid service downloads a file host's link with your own paid account and gives DDM a direct link. Use only your own account: sharing an account or its links breaks the services' terms and can get it suspended. Downloads the browser already started stay as they are.	Bidh seirbheis debrid a’ luchdachadh sìos ceangal aoigheachd faidhle leis a’ chunntas pàighte agad fhèin agus a’ toirt ceangal dìreach do DDM. Na cleachd ach do chunntas fhèin: bidh roinneadh cunntais no a cheanglaichean a’ briseadh cumhachan nan seirbheisean agus faodaidh e a bhith air a chur dheth. Bidh luchdachadh sìos a thòisich am brabhsair mar-thà a’ fuireach mar a tha iad.
+	A debrid service downloads a file host's link with your own paid account and gives DDM a direct link. Use only your own account: sharing an account or its links breaks the services' terms and can get it suspended. Downloads the browser already started stay as they are.	Bidh seirbheis debrid a’ luchdadh a-nuas ceangal aoigheachd fhaidhlichean leis a’ chunntas phàighte agad fhèin agus a’ toirt ceangal dìreach dha DDM. Cleachd do chunntas fhèin a-mhàin: ma roinneas tu cunntas no na ceanglaichean aige, bristear teirmichean nan seirbheisean agus faodar an cunntas a chuir dheth. Fàgar na luchdaidhean a-nuas a thòisich am brabhsair mar a tha iad.
 #. text in a download's progress window
 #. reason shown on the Rename box when the entered name ends with a period
 #, machine
@@ -2067,7 +2067,7 @@
 	DDM's download button over videos in browsers	Putan luchdaidh a-nuas DDM thairis air bhideothan ann am brabhsairean
 #. page title in the Options window
 #, machine
-	Debrid service accounts	Cunntasan seirbheis dì-bhrìd
+	Debrid service accounts	Cunntasan sheirbheisean debrid
 #. text in the dates and times (the Scheduler window, the download list, Statistics)
 #, machine
 	December	Dùbhlachd
@@ -6055,11 +6055,11 @@
 #. message or event log entry in the main window
 #. event log: File Properties: the download no longer goes through the debrid account
 #, machine
-	Set to download directly, not through the debrid account	Suidhichte airson a luchdachadh sìos gu dìreach, chan ann tro chunntas debrid
+	Set to download directly, not through the debrid account	Air a shuidheachadh gus luchdadh a-nuas gu dìreach, gun chunntas debrid
 #. message or event log entry in the main window
 #. event log: File Properties: the download goes through the debrid account again
 #, machine
-	Set to download through the debrid account	Suidhichte airson a luchdachadh sìos tro chunntas debrid
+	Set to download through the debrid account	Air a shuidheachadh gus luchdadh a-nuas tron chunntas debrid
 #. text in extension.rs
 #. a check of Test browser integration: setting it up failed; {error} is the system's own message, in English
 #. {error} = an error message (keep the braces as they are)

@@ -373,7 +373,7 @@
 #. text in the Options window
 #. Options → Accounts: what these accounts are, and the services' rule against sharing
 #, machine
-	A debrid service downloads a file host's link with your own paid account and gives DDM a direct link. Use only your own account: sharing an account or its links breaks the services' terms and can get it suspended. Downloads the browser already started stay as they are.	Íoslódálann seirbhís díbhríde nasc óstach comhaid le do chuntas íoctha féin agus tugann sí nasc díreach do DDM. Ná húsáid ach do chuntas féin: má roinneann tú cuntas nó a naisc, sáraíonn tú téarmaí na seirbhísí agus féadfar é a chur ar fionraí. Fanann íoslódálacha a thosaigh an brabhsálaí cheana féin mar atá siad.
+	A debrid service downloads a file host's link with your own paid account and gives DDM a direct link. Use only your own account: sharing an account or its links breaks the services' terms and can get it suspended. Downloads the browser already started stay as they are.	Íoslódálann seirbhís debrid nasc óstach comhad le do chuntas íoctha féin agus tugann sí nasc díreach do DDM. Ná húsáid ach do chuntas féin: má chomhroinntear cuntas nó a naisc, sáraítear téarmaí na seirbhísí agus d’fhéadfaí an cuntas a chur ar fionraí. Fanann na híoslódálacha a thosaigh an brabhsálaí cheana mar atá siad.
 #. text in a download's progress window
 #. reason shown on the Rename box when the entered name ends with a period
 #, machine
@@ -2067,7 +2067,7 @@
 	DDM's download button over videos in browsers	Cnaipe íoslódála DDM os cionn físeán i mbrabhsálaithe
 #. page title in the Options window
 #, machine
-	Debrid service accounts	Cuntais seirbhíse díbhrí
+	Debrid service accounts	Cuntais seirbhísí debrid
 #. text in the dates and times (the Scheduler window, the download list, Statistics)
 #, machine
 	December	Nollaig
@@ -6055,11 +6055,11 @@
 #. message or event log entry in the main window
 #. event log: File Properties: the download no longer goes through the debrid account
 #, machine
-	Set to download directly, not through the debrid account	Socraithe le híoslódáil go díreach, ní tríd an gcuntas díchóimeála
+	Set to download directly, not through the debrid account	Socraithe chun íoslódáil go díreach, gan an cuntas debrid a úsáid
 #. message or event log entry in the main window
 #. event log: File Properties: the download goes through the debrid account again
 #, machine
-	Set to download through the debrid account	Socraithe le híoslódáil tríd an gcuntas díchóimeála
+	Set to download through the debrid account	Socraithe chun íoslódáil tríd an gcuntas debrid
 #. text in extension.rs
 #. a check of Test browser integration: setting it up failed; {error} is the system's own message, in English
 #. {error} = an error message (keep the braces as they are)

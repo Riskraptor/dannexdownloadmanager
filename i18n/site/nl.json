@@ -7090,6 +7090,10 @@
    "source": "DDM is made by its contributors on GitHub. It is free software under the GNU GPL, version 3, and open to contributions from anyone. Bug reports, translations and code are all welcome.",
    "text": "DDM wordt gemaakt door zijn bijdragers op GitHub. Het is vrije software onder de GNU GPL, versie 3, en staat open voor bijdragen van iedereen. Bugmeldingen, vertalingen en code zijn allemaal welkom."
   },
+  "5f06fed1ac5877ca": {
+   "source": "the root keeps the <x1/> struct whole (one serde type: its fields' order is the file's); <x2/> (IDM's defaults, the browsers Options lists), <x3/> (what an older DDM saved, read as this one means it), <x4/> (a dialog's changes put into the live settings), <x5/> (a debrid account), <x6/> (<x7/>: the secrets to the keychain), <x8/> and <x9/> (secrets sealed on disk), <x10/> (connections, logins, the speed limit, copied links, archives), <x11/> (each category's folder), <x12/>, <x13/>, <x14/>, <x15/> (DDM's own downloads through the user's proxy, DNS and adapter), <x16/> (the drop lists), <x17/> (with <x18/>: a settings file as {v1} saved it)",
+   "text": "de root houdt de struct <x1/> heel (één serde-type: de volgorde van de velden is die van het bestand); <x2/> (de standaardwaarden van IDM, de browsers die Opties vermeldt), <x3/> (wat een oudere DDM opsloeg, gelezen zoals deze het bedoelt), <x4/> (de wijzigingen van een dialoogvenster, toegepast op de actieve instellingen), <x5/> (een debrid-account), <x6/> (<x7/>: de geheimen naar de sleutelhanger), <x8/> en <x9/> (geheimen die op schijf zijn verzegeld), <x10/> (verbindingen, aanmeldingen, de snelheidslimiet, gekopieerde links, archieven), <x11/> (de map van elke categorie), <x12/>, <x13/>, <x14/>, <x15/> (de eigen downloads van DDM via de proxy, de DNS en de adapter van de gebruiker), <x16/> (de vervolgkeuzelijsten), <x17/> (met <x18/>: een instellingenbestand zoals {v1} het opsloeg)"
+  },
   "5f13dfbffc67eb56": {
    "source": "The browser limits the extension's site access",
    "text": "De browser beperkt de sitetoegang van de extensie"
@@ -11709,6 +11713,10 @@
   "9e723581d21aba3f": {
    "source": "<g1>Another browser built on Chromium</g1> (Helium, Thorium, ungoogled-chromium...): choose <g2>Chromium</g2> and that browser's profile folder (its <x3/> folder, or <x4/>...; under <x5/> on Linux, <x6/> on Windows). yt-dlp reads the folder, but a browser that keeps its key under its own name in the keyring, or locks its cookies as Chrome does, can't be read this way: use its extension's button.",
    "text": "<g1>Een andere browser gebouwd op Chromium</g1> (Helium, Thorium, ungoogled-chromium...): kies <g2>Chromium</g2> en de profielmap van die browser (de <x3/>-map, of <x4/>...; onder <x5/> op Linux, <x6/> op Windows). yt-dlp leest de map, maar een browser die zijn sleutel onder zijn eigen naam in de sleutelhanger bewaart, of zijn cookies vergrendelt zoals Chrome dat doet, kan op deze manier niet worden gelezen: gebruik de knop van de extensie."
+  },
+  "9e7c62b156768d1f": {
+   "source": "(the settings, saved with the list)",
+   "text": "(de instellingen, opgeslagen met de lijst)"
   },
   "9e90f83a78aa2508": {
    "source": "<g1>RSS feeds</g1><g2>Dannex Download Manager</g2>",

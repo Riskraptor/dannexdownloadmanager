@@ -7090,6 +7090,10 @@
    "source": "DDM is made by its contributors on GitHub. It is free software under the GNU GPL, version 3, and open to contributions from anyone. Bug reports, translations and code are all welcome.",
    "text": "DDM do những người đóng góp tạo ra trên GitHub. Đây là phần mềm tự do theo GNU GPL phiên bản 3 và mở cho mọi người đóng góp. Báo cáo lỗi, bản dịch và mã nguồn đều được hoan nghênh."
   },
+  "5f06fed1ac5877ca": {
+   "source": "the root keeps the <x1/> struct whole (one serde type: its fields' order is the file's); <x2/> (IDM's defaults, the browsers Options lists), <x3/> (what an older DDM saved, read as this one means it), <x4/> (a dialog's changes put into the live settings), <x5/> (a debrid account), <x6/> (<x7/>: the secrets to the keychain), <x8/> and <x9/> (secrets sealed on disk), <x10/> (connections, logins, the speed limit, copied links, archives), <x11/> (each category's folder), <x12/>, <x13/>, <x14/>, <x15/> (DDM's own downloads through the user's proxy, DNS and adapter), <x16/> (the drop lists), <x17/> (with <x18/>: a settings file as {v1} saved it)",
+   "text": "gốc giữ nguyên cấu trúc <x1/> (một kiểu serde: thứ tự các trường của nó là thứ tự của tệp); <x2/> (giá trị mặc định của IDM, các trình duyệt mà Tùy chọn liệt kê), <x3/> (những gì một DDM cũ đã lưu, được đọc theo cách bản này hiểu), <x4/> (các thay đổi của hộp thoại được đưa vào thiết lập đang dùng), <x5/> (một tài khoản debrid), <x6/> (<x7/>: các bí mật vào kho khóa), <x8/> và <x9/> (các bí mật được niêm phong trên đĩa), <x10/> (kết nối, thông tin đăng nhập, giới hạn tốc độ, liên kết đã sao chép, kho lưu trữ), <x11/> (thư mục của từng danh mục), <x12/>, <x13/>, <x14/>, <x15/> (các lượt tải riêng của DDM qua proxy, DNS và bộ điều hợp của người dùng), <x16/> (các danh sách thả xuống), <x17/> (với <x18/>: một tệp thiết lập như {v1} đã lưu)"
+  },
   "5f13dfbffc67eb56": {
    "source": "The browser limits the extension's site access",
    "text": "Trình duyệt giới hạn quyền truy cập trang web của tiện ích mở rộng"
@@ -11709,6 +11713,10 @@
   "9e723581d21aba3f": {
    "source": "<g1>Another browser built on Chromium</g1> (Helium, Thorium, ungoogled-chromium...): choose <g2>Chromium</g2> and that browser's profile folder (its <x3/> folder, or <x4/>...; under <x5/> on Linux, <x6/> on Windows). yt-dlp reads the folder, but a browser that keeps its key under its own name in the keyring, or locks its cookies as Chrome does, can't be read this way: use its extension's button.",
    "text": "<g1>Một trình duyệt khác được xây dựng trên Chromium</g1> (Helium, Thorium, ungoogled-chromium...): chọn <g2>Chromium</g2> và thư mục hồ sơ của trình duyệt đó (thư mục <x3/> của nó, hoặc <x4/>...; dưới <x5/> trên Linux, <x6/> trên Windows). yt-dlp đọc thư mục, nhưng một trình duyệt giữ khóa của nó dưới tên riêng của nó trong kho khóa, hoặc khóa cookie của nó như Chrome, thì không thể đọc theo cách này: hãy sử dụng nút tiện ích mở rộng của nó."
+  },
+  "9e7c62b156768d1f": {
+   "source": "(the settings, saved with the list)",
+   "text": "(các thiết lập, lưu cùng với danh sách)"
   },
   "9e90f83a78aa2508": {
    "source": "<g1>RSS feeds</g1><g2>Dannex Download Manager</g2>",

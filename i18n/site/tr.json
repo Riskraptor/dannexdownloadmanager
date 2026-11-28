@@ -6362,6 +6362,10 @@
    "source": "DDM is made by its contributors on GitHub. It is free software under the GNU GPL, version 3, and open to contributions from anyone. Bug reports, translations and code are all welcome.",
    "text": "DDM, GitHub'daki katkıda bulunanlar tarafından geliştirilir. GNU GPL sürüm 3 altında özgür bir yazılımdır ve herkesin katkısına açıktır. Hata bildirimleri, çeviriler ve kod katkıları memnuniyetle karşılanır."
   },
+  "5f06fed1ac5877ca": {
+   "source": "the root keeps the <x1/> struct whole (one serde type: its fields' order is the file's); <x2/> (IDM's defaults, the browsers Options lists), <x3/> (what an older DDM saved, read as this one means it), <x4/> (a dialog's changes put into the live settings), <x5/> (a debrid account), <x6/> (<x7/>: the secrets to the keychain), <x8/> and <x9/> (secrets sealed on disk), <x10/> (connections, logins, the speed limit, copied links, archives), <x11/> (each category's folder), <x12/>, <x13/>, <x14/>, <x15/> (DDM's own downloads through the user's proxy, DNS and adapter), <x16/> (the drop lists), <x17/> (with <x18/>: a settings file as {v1} saved it)",
+   "text": "kök, <x1/> yapısını bütün tutar (tek bir serde türü: alanlarının sırası dosyanın sırasıdır); <x2/> (IDM’nin varsayılanları, Seçenekler’in listelediği tarayıcılar), <x3/> (eski bir DDM’nin kaydettiği, bu sürümün anladığı gibi okunur), <x4/> (bir iletişim kutusunun değişikliklerinin etkin ayarlara uygulanması), <x5/> (bir debrid hesabı), <x6/> (<x7/>: sırlar anahtar zincirine), <x8/> ve <x9/> (diskte mühürlenmiş sırlar), <x10/> (bağlantılar, oturum açma bilgileri, hız sınırı, kopyalanan bağlantılar, arşivler), <x11/> (her kategorinin klasörü), <x12/>, <x13/>, <x14/>, <x15/> (DDM’nin kendi indirmeleri, kullanıcının proxy’si, DNS’i ve bağdaştırıcısı üzerinden), <x16/> (açılır listeler), <x17/> (<x18/> ile: {v1}’in kaydettiği şekliyle bir ayar dosyası)"
+  },
   "5f13dfbffc67eb56": {
    "source": "The browser limits the extension's site access",
    "text": "Tarayıcı, eklentinin site erişimini sınırlıyor"
@@ -10549,6 +10553,10 @@
   "9e723581d21aba3f": {
    "source": "<g1>Another browser built on Chromium</g1> (Helium, Thorium, ungoogled-chromium...): choose <g2>Chromium</g2> and that browser's profile folder (its <x3/> folder, or <x4/>...; under <x5/> on Linux, <x6/> on Windows). yt-dlp reads the folder, but a browser that keeps its key under its own name in the keyring, or locks its cookies as Chrome does, can't be read this way: use its extension's button.",
    "text": "<g1>Chromium üzerine kurulu başka bir tarayıcı</g1> (Helium, Thorium, ungoogled-chromium...): <g2>Chromium</g2> ve o tarayıcının profil klasörünü seçin (onun <x3/> klasörü veya <x4/>...; Linux'ta <x5/> altında, Windows'ta <x6/> altında). yt-dlp klasörü okur, ancak anahtarını anahtar zincirinde kendi adıyla tutan veya çerezlerini Chrome gibi kilitleyen bir tarayıcı bu şekilde okunamayabilir: uzantısının düğmesini kullanın."
+  },
+  "9e7c62b156768d1f": {
+   "source": "(the settings, saved with the list)",
+   "text": "(ayarlar, listeyle birlikte kaydedilir)"
   },
   "9ebe47af30bc7593": {
    "source": "Click your language above: it opens its file on GitHub, one text per row.",

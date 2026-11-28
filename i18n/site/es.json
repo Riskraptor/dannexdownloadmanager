@@ -6362,6 +6362,10 @@
    "source": "DDM is made by its contributors on GitHub. It is free software under the GNU GPL, version 3, and open to contributions from anyone. Bug reports, translations and code are all welcome.",
    "text": "DDM lo hacen sus colaboradores en GitHub. Es software libre bajo la licencia GNU GPL, versión 3, y está abierto a las contribuciones de cualquiera. Se agradecen los informes de errores, las traducciones y el código."
   },
+  "5f06fed1ac5877ca": {
+   "source": "the root keeps the <x1/> struct whole (one serde type: its fields' order is the file's); <x2/> (IDM's defaults, the browsers Options lists), <x3/> (what an older DDM saved, read as this one means it), <x4/> (a dialog's changes put into the live settings), <x5/> (a debrid account), <x6/> (<x7/>: the secrets to the keychain), <x8/> and <x9/> (secrets sealed on disk), <x10/> (connections, logins, the speed limit, copied links, archives), <x11/> (each category's folder), <x12/>, <x13/>, <x14/>, <x15/> (DDM's own downloads through the user's proxy, DNS and adapter), <x16/> (the drop lists), <x17/> (with <x18/>: a settings file as {v1} saved it)",
+   "text": "la raíz mantiene entera la estructura <x1/> (un solo tipo serde: el orden de sus campos es el del archivo); <x2/> (los valores predeterminados de IDM, los navegadores que enumera Opciones), <x3/> (lo que guardó un DDM anterior, leído como lo entiende este), <x4/> (los cambios de un cuadro de diálogo aplicados a la configuración activa), <x5/> (una cuenta debrid), <x6/> (<x7/>: los secretos al llavero), <x8/> y <x9/> (secretos cifrados en el disco), <x10/> (conexiones, inicios de sesión, el límite de velocidad, enlaces copiados, archivos comprimidos), <x11/> (la carpeta de cada categoría), <x12/>, <x13/>, <x14/>, <x15/> (las descargas propias de DDM a través del proxy, el DNS y el adaptador del usuario), <x16/> (las listas desplegables), <x17/> (con <x18/>: un archivo de configuración tal como lo guardó {v1})"
+  },
   "5f13dfbffc67eb56": {
    "source": "The browser limits the extension's site access",
    "text": "El navegador limita el acceso de la extensión a los sitios"
@@ -10545,6 +10549,10 @@
   "9e723581d21aba3f": {
    "source": "<g1>Another browser built on Chromium</g1> (Helium, Thorium, ungoogled-chromium...): choose <g2>Chromium</g2> and that browser's profile folder (its <x3/> folder, or <x4/>...; under <x5/> on Linux, <x6/> on Windows). yt-dlp reads the folder, but a browser that keeps its key under its own name in the keyring, or locks its cookies as Chrome does, can't be read this way: use its extension's button.",
    "text": "<g1>Otro navegador basado en Chromium</g1> (Helium, Thorium, ungoogled-chromium...): elige <g2>Chromium</g2> y la carpeta de perfil de ese navegador (su carpeta <x3/>, o <x4/>...; en <x5/> en Linux, <x6/> en Windows). yt-dlp lee la carpeta, pero un navegador que guarda su clave con su propio nombre en el llavero, o bloquea sus cookies como Chrome, no se puede leer de esta manera: usa el botón de su extensión."
+  },
+  "9e7c62b156768d1f": {
+   "source": "(the settings, saved with the list)",
+   "text": "(la configuración, guardada con la lista)"
   },
   "9ebe47af30bc7593": {
    "source": "Click your language above: it opens its file on GitHub, one text per row.",

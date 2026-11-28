@@ -373,7 +373,7 @@
 #. text in the Options window
 #. Options → Accounts: what these accounts are, and the services' rule against sharing
 #, machine
-	A debrid service downloads a file host's link with your own paid account and gives DDM a direct link. Use only your own account: sharing an account or its links breaks the services' terms and can get it suspended. Downloads the browser already started stay as they are.	Desbridatze-zerbitzu batek fitxategi-ostatu baten esteka deskargatzen du zure ordainpeko kontuarekin eta esteka zuzen bat ematen dio DDMri. Erabili zure kontua soilik: kontu bat edo haren estekak partekatzeak zerbitzuen baldintzak hausten ditu eta kontua eten dezake. Nabigatzaileak dagoeneko hasitako deskargak bere horretan geratzen dira.
+	A debrid service downloads a file host's link with your own paid account and gives DDM a direct link. Use only your own account: sharing an account or its links breaks the services' terms and can get it suspended. Downloads the browser already started stay as they are.	Debrid zerbitzu batek fitxategi-ostalari baten esteka deskargatzen du zure ordainpeko kontuarekin, eta esteka zuzena ematen dio DDM-ri. Erabili zure kontua soilik: kontu bat edo haren estekak partekatzeak zerbitzuen baldintzak urratzen ditu, eta kontua etetea ekar dezake. Nabigatzaileak jada hasitako deskargak dauden bezala geratzen dira.
 #. text in a download's progress window
 #. reason shown on the Rename box when the entered name ends with a period
 #, machine
@@ -2067,7 +2067,7 @@
 	DDM's download button over videos in browsers	DDM-ren deskarga-botoia arakatzaileetako bideoen gainean
 #. page title in the Options window
 #, machine
-	Debrid service accounts	Desbridatze-zerbitzuaren kontuak
+	Debrid service accounts	Debrid zerbitzuen kontuak
 #. text in the dates and times (the Scheduler window, the download list, Statistics)
 #, machine
 	December	Abendua
@@ -6055,11 +6055,11 @@
 #. message or event log entry in the main window
 #. event log: File Properties: the download no longer goes through the debrid account
 #, machine
-	Set to download directly, not through the debrid account	Zuzenean deskargatzeko ezarrita, ez debrid kontuaren bidez
+	Set to download directly, not through the debrid account	Zuzenean deskargatzeko ezarri da, debrid kontutik igaro gabe
 #. message or event log entry in the main window
 #. event log: File Properties: the download goes through the debrid account again
 #, machine
-	Set to download through the debrid account	Debrid kontuaren bidez deskargatzeko ezarrita
+	Set to download through the debrid account	Debrid kontuaren bidez deskargatzeko ezarri da
 #. text in extension.rs
 #. a check of Test browser integration: setting it up failed; {error} is the system's own message, in English
 #. {error} = an error message (keep the braces as they are)

@@ -7090,6 +7090,10 @@
    "source": "DDM is made by its contributors on GitHub. It is free software under the GNU GPL, version 3, and open to contributions from anyone. Bug reports, translations and code are all welcome.",
    "text": "DDM จัดทำโดยผู้ร่วมพัฒนาบน GitHub เป็นซอฟต์แวร์เสรีภายใต้ GNU GPL เวอร์ชัน 3 และเปิดรับการมีส่วนร่วมจากทุกคน ยินดีรับทั้งรายงานข้อบกพร่อง งานแปล และโค้ด"
   },
+  "5f06fed1ac5877ca": {
+   "source": "the root keeps the <x1/> struct whole (one serde type: its fields' order is the file's); <x2/> (IDM's defaults, the browsers Options lists), <x3/> (what an older DDM saved, read as this one means it), <x4/> (a dialog's changes put into the live settings), <x5/> (a debrid account), <x6/> (<x7/>: the secrets to the keychain), <x8/> and <x9/> (secrets sealed on disk), <x10/> (connections, logins, the speed limit, copied links, archives), <x11/> (each category's folder), <x12/>, <x13/>, <x14/>, <x15/> (DDM's own downloads through the user's proxy, DNS and adapter), <x16/> (the drop lists), <x17/> (with <x18/>: a settings file as {v1} saved it)",
+   "text": "รากเก็บโครงสร้าง <x1/> ไว้ครบ (เป็นชนิด serde เดียว: ลำดับของฟิลด์คือลำดับในไฟล์); <x2/> (ค่าเริ่มต้นของ IDM และเบราว์เซอร์ที่ ตัวเลือก แสดงไว้), <x3/> (สิ่งที่ DDM รุ่นเก่าบันทึกไว้ อ่านตามความหมายของรุ่นนี้), <x4/> (การเปลี่ยนแปลงจากกล่องโต้ตอบที่นำไปใช้กับการตั้งค่าปัจจุบัน), <x5/> (บัญชี debrid), <x6/> (<x7/>: ข้อมูลลับไปยังพวงกุญแจ), <x8/> และ <x9/> (ข้อมูลลับที่ผนึกไว้บนดิสก์), <x10/> (การเชื่อมต่อ ข้อมูลเข้าสู่ระบบ ขีดจำกัดความเร็ว ลิงก์ที่คัดลอก ไฟล์เก็บถาวร), <x11/> (โฟลเดอร์ของแต่ละหมวดหมู่), <x12/>, <x13/>, <x14/>, <x15/> (การดาวน์โหลดของ DDM เองผ่านพร็อกซี DNS และอะแดปเตอร์ของผู้ใช้), <x16/> (รายการแบบเลื่อนลง), <x17/> (พร้อม <x18/>: ไฟล์การตั้งค่าตามที่ {v1} บันทึกไว้)"
+  },
   "5f13dfbffc67eb56": {
    "source": "The browser limits the extension's site access",
    "text": "เบราว์เซอร์จำกัดการเข้าถึงไซต์ของส่วนขยาย"
@@ -11713,6 +11717,10 @@
   "9e723581d21aba3f": {
    "source": "<g1>Another browser built on Chromium</g1> (Helium, Thorium, ungoogled-chromium...): choose <g2>Chromium</g2> and that browser's profile folder (its <x3/> folder, or <x4/>...; under <x5/> on Linux, <x6/> on Windows). yt-dlp reads the folder, but a browser that keeps its key under its own name in the keyring, or locks its cookies as Chrome does, can't be read this way: use its extension's button.",
    "text": "<g1>เบราว์เซอร์อื่นที่สร้างบน Chromium</g1> (Helium, Thorium, ungoogled-chromium...): เลือก <g2>Chromium</g2> และโฟลเดอร์โปรไฟล์ของเบราว์เซอร์นั้น (โฟลเดอร์ <x3/> หรือ <x4/>...; ใต้ <x5/> บน Linux, <x6/> บน Windows) yt-dlp จะอ่านโฟลเดอร์ แต่เบราว์เซอร์ที่เก็บคีย์ภายใต้ชื่อของตัวเองใน keyring หรือล็อกคุกกี้เหมือน Chrome จะไม่สามารถอ่านได้ด้วยวิธีนี้: ให้ใช้ปุ่มส่วนขยายของเบราว์เซอร์นั้น"
+  },
+  "9e7c62b156768d1f": {
+   "source": "(the settings, saved with the list)",
+   "text": "(การตั้งค่า บันทึกพร้อมกับรายการ)"
   },
   "9e90f83a78aa2508": {
    "source": "<g1>RSS feeds</g1><g2>Dannex Download Manager</g2>",

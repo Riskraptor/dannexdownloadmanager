@@ -2086,6 +2086,10 @@
    "source": "Files the browser would open",
    "text": "Arquivos que o navegador abriria"
   },
+  "1e9513157826302d": {
+   "source": "Debrid service accounts — Dannex Download Manager help",
+   "text": "Contas de serviços debrid — ajuda do Dannex Download Manager"
+  },
   "1ea06b5a33c6c50f": {
    "source": "<g1>Cancel</g1> (<g2>Esc</g2>) closes the window and adds nothing.",
    "text": "<g1>Cancelar</g1> (<g2>Esc</g2>) fecha a janela e não adiciona nada."
@@ -2337,6 +2341,10 @@
   "224d3d1a59c09782": {
    "source": "<g1>Link grabber</g1> gathers many links at once, sorts them into packages, and lets you tick the ones to download. DDM can then extract the archives it downloaded (zip, 7z, rar and more), by itself or when you ask.",
    "text": "O <g1>Link grabber</g1> reúne vários links de uma vez, organiza-os em pacotes e permite selecionar quais baixar. Depois, o DDM pode extrair os arquivos compactados que baixou (zip, 7z, rar e outros), automaticamente ou quando solicitado."
+  },
+  "225937cd2337f950": {
+   "source": "<g1><g2>Debrid service accounts</g2></g1> — Real-Debrid, AllDebrid, Premiumize and TorBox: file-host links through your own account.",
+   "text": "<g1><g2>Contas de serviços debrid</g2></g1> — Real-Debrid, AllDebrid, Premiumize e TorBox: links de hosts de arquivos pela sua própria conta."
   },
   "225fcf1e3a947289": {
    "source": "<g1>Your IP address.</g1> Everyone sharing the same torrent sees it, as do its trackers and the DHT (the network peers use to find each other). That's how BitTorrent works, and no setting in DDM changes it. To hide your address, use a VPN on your whole computer.",
@@ -6350,6 +6358,10 @@
    "source": "DDM is made by its contributors on GitHub. It is free software under the GNU GPL, version 3, and open to contributions from anyone. Bug reports, translations and code are all welcome.",
    "text": "O DDM é feito por seus colaboradores no GitHub. É software livre sob a GNU GPL, versão 3, e aberto a contribuições de qualquer pessoa. Relatos de bugs, traduções e código são todos bem-vindos."
   },
+  "5f06fed1ac5877ca": {
+   "source": "the root keeps the <x1/> struct whole (one serde type: its fields' order is the file's); <x2/> (IDM's defaults, the browsers Options lists), <x3/> (what an older DDM saved, read as this one means it), <x4/> (a dialog's changes put into the live settings), <x5/> (a debrid account), <x6/> (<x7/>: the secrets to the keychain), <x8/> and <x9/> (secrets sealed on disk), <x10/> (connections, logins, the speed limit, copied links, archives), <x11/> (each category's folder), <x12/>, <x13/>, <x14/>, <x15/> (DDM's own downloads through the user's proxy, DNS and adapter), <x16/> (the drop lists), <x17/> (with <x18/>: a settings file as {v1} saved it)",
+   "text": "a raiz mantém a estrutura <x1/> inteira (um único tipo serde: a ordem de seus campos é a do arquivo); <x2/> (os padrões do IDM, os navegadores que Opções lista), <x3/> (o que um DDM mais antigo salvou, lido como este o entende), <x4/> (as alterações de uma caixa de diálogo aplicadas às configurações ativas), <x5/> (uma conta debrid), <x6/> (<x7/>: os segredos para o chaveiro), <x8/> e <x9/> (segredos selados no disco), <x10/> (conexões, logins, o limite de velocidade, links copiados, arquivos compactados), <x11/> (a pasta de cada categoria), <x12/>, <x13/>, <x14/>, <x15/> (os downloads do próprio DDM pelo proxy, pelo DNS e pelo adaptador do usuário), <x16/> (as listas suspensas), <x17/> (com <x18/>: um arquivo de configurações como o {v1} salvava)"
+  },
   "5f13dfbffc67eb56": {
    "source": "The browser limits the extension's site access",
    "text": "O navegador limita o acesso da extensão aos sites"
@@ -7737,6 +7749,10 @@
   "7410b7c34f92ca76": {
    "source": "Prints",
    "text": "Imprime"
+  },
+  "74196b083d337790": {
+   "source": "(debrid accounts)",
+   "text": "(contas debrid)"
   },
   "741be1a1c9d6ba43": {
    "source": "What to do",
@@ -10530,6 +10546,10 @@
    "source": "<g1>Another browser built on Chromium</g1> (Helium, Thorium, ungoogled-chromium...): choose <g2>Chromium</g2> and that browser's profile folder (its <x3/> folder, or <x4/>...; under <x5/> on Linux, <x6/> on Windows). yt-dlp reads the folder, but a browser that keeps its key under its own name in the keyring, or locks its cookies as Chrome does, can't be read this way: use its extension's button.",
    "text": "<g1>Outro navegador baseado no Chromium</g1> (Helium, Thorium, ungoogled-chromium...): escolha <g2>Chromium</g2> e a pasta de perfil desse navegador (sua pasta <x3/>, ou <x4/>...; em <x5/> no Linux, <x6/> no Windows). O yt-dlp lê a pasta, mas um navegador que mantém sua chave sob seu próprio nome no chaveiro, ou bloqueia seus cookies como o Chrome faz, não pode ser lido dessa forma: use o botão de sua extensão."
   },
+  "9e7c62b156768d1f": {
+   "source": "(the settings, saved with the list)",
+   "text": "(as configurações, salvas com a lista)"
+  },
   "9ebe47af30bc7593": {
    "source": "Click your language above: it opens its file on GitHub, one text per row.",
    "text": "Clique no seu idioma acima: ele abre o arquivo correspondente no GitHub, um texto por linha."
@@ -11009,6 +11029,10 @@
   "a5cb66e2ebdfd80c": {
    "source": "Right-click, or the button over a video",
    "text": "Botão direito, ou o botão sobre um vídeo"
+  },
+  "a5d84d26b1b8e85b": {
+   "source": "Continue a paused or broken download from the <x1/> file next to it. Through a debrid account, as <x2/>: the service gives a new link when the old one expired; <x3/> continues from the address itself.",
+   "text": "Continua um download pausado ou interrompido a partir do arquivo <x1/> ao lado dele. Por uma conta debrid, como <x2/>: o serviço fornece um novo link quando o antigo expirou; <x3/> continua a partir do próprio endereço."
   },
   "a5e6456893fd36d2": {
    "source": "A crash or a freeze doesn't go unnoticed",
@@ -12765,6 +12789,10 @@
   "c1d621a95d3e5c51": {
    "source": "(LAN Boost)",
    "text": "(LAN Boost)"
+  },
+  "c1d77bb835bb6ef4": {
+   "source": "Debrid service accounts",
+   "text": "Contas de serviços debrid"
   },
   "c1daf2ce510da7ad": {
    "source": "<g1>Coming from IDM?</g1> The windows and menus are where you expect them, and your IDM list comes over in one step. <g2>Switching from IDM</g2>",
@@ -16306,6 +16334,10 @@
    "source": "Everything can be done from the keyboard, and DDM works with screen readers (such as Narrator and NVDA on Windows): its windows, dialogs and menus tell them what each control is and its state, and the download list reads each download's name, status and size. The <g1>Categories</g1> pane reads as a tree (each category with its count, open or shut, selected or not), and the menu bar and every right-click menu as menus whose items can be run from there. On Linux, screen readers (Orca) don't read DDM's windows yet; the keyboard works there as everywhere.",
    "text": "Tudo pode ser feito pelo teclado, e o DDM funciona com leitores de tela (como Narrator e NVDA no Windows): suas janelas, diálogos e menus informam a eles o que cada controle é e seu estado, e a lista de downloads lê o nome, status e tamanho de cada download. O painel <g1>Categorias</g1> é lido como uma árvore (cada categoria com sua contagem, aberta ou fechada, selecionada ou não), e a barra de menus e cada menu de clique direito como menus cujos itens podem ser executados a partir dali. No Linux, os leitores de tela (Orca) ainda não leem as janelas do DDM; o teclado funciona lá como em qualquer outro lugar."
   },
+  "f79d1bba86369d73": {
+   "source": "Your debrid service accounts (Real-Debrid, AllDebrid, Premiumize, TorBox; experimental): <g1>Add...</g1> signs in by code in the browser or with your API token or key; a link from a host the service supports is then downloaded through it. The list's order is the order accounts are asked. See <g2>Debrid service accounts</g2>.",
+   "text": "Suas contas de serviços debrid (Real-Debrid, AllDebrid, Premiumize, TorBox; experimental): <g1>Adicionar...</g1> faz login por código no navegador ou com seu token de API ou chave; um link de um host compatível com o serviço é então baixado por meio dele. A ordem da lista é a ordem em que as contas são consultadas. Veja <g2>Contas de serviços debrid</g2>."
+  },
   "f7a4fd2c9843b82c": {
    "source": "Ads",
    "text": "Anúncios"
@@ -16325,6 +16357,10 @@
   "f7e4f412acae6b3f": {
    "source": "<g1>6</g1> of 10",
    "text": "<g1>6</g1> de 10"
+  },
+  "f7e86d6e76aa0f54": {
+   "source": "Download a file with up to 8 connections (<x1/>, 1 to 128), showing progress. <x2/> pauses it; <x3/> continues. <x4/> checks the finished file: hex MD5, SHA-1, SHA-256, SHA-512 or CRC32, optionally named (<x5/>). <x6/> picks the DNS: <x7/> (the default); a service and how to ask it, <x8/>, <x9/>, <x10/>, <x11/>, <x12/>; DNS servers' addresses, <x13/>; or a DNS-over-HTTPS address. It never falls back to the system's DNS. <x14/> sends every connection through one network adapter, by its name (<x15/>, <x16/>) or one of its addresses; when it isn't connected, nothing is sent and the download fails. A link from a file host that one of your debrid accounts (<g17>Options → Accounts</g17>) supports goes through that account, as in the app, and <x18/> says <x19/>; <x20/> downloads the address itself (<g21>Debrid service accounts</g21>). Other servers with the same file help, as in the app, once proven to have it; <x22/> takes the address's server alone.",
+   "text": "Baixa um arquivo com até 8 conexões (<x1/>, de 1 a 128), mostrando o progresso. <x2/> o pausa; <x3/> o continua. <x4/> verifica o arquivo concluído: MD5, SHA-1, SHA-256, SHA-512 ou CRC32 em hexadecimal, opcionalmente nomeado (<x5/>). <x6/> escolhe o DNS: <x7/> (o padrão); um serviço e como consultá-lo, <x8/>, <x9/>, <x10/>, <x11/>, <x12/>; endereços de servidores DNS, <x13/>; ou um endereço DNS sobre HTTPS. Nunca recorre ao DNS do sistema. <x14/> envia todas as conexões por um único adaptador de rede, pelo nome (<x15/>, <x16/>) ou por um de seus endereços; quando ele não está conectado, nada é enviado e o download falha. Um link de um host de arquivos compatível com uma de suas contas debrid (<g17>Opções → Contas</g17>) passa por essa conta, como no aplicativo, e <x18/> diz <x19/>; <x20/> baixa o próprio endereço (<g21>Contas de serviços debrid</g21>). Outros servidores com o mesmo arquivo ajudam, como no aplicativo, depois de comprovado que o têm; <x22/> usa apenas o servidor do endereço."
   },
   "f7f197a18bb95f86": {
    "source": "Each download is then held to that speed. <g1>Downloads → Speed Limiter → Turn off</g1> gives full speed again. Tick <g2>Turn the limiter on whenever Dannex Download Manager starts</g2> to have it on every time.",
@@ -16477,6 +16513,10 @@
   "fa55ccb9217efbb9": {
    "source": "Replaces the programs in their folder (a portable copy's <x1/> folder is kept).",
    "text": "Substitui os programas na pasta correspondente (a pasta <x1/> de uma cópia portátil é mantida)."
+  },
+  "fa5f14a1aee829e9": {
+   "source": "first when the download goes through a debrid account, then a <x1/> line every half second, then <x2/>, or <x3/> after <x4/> (<x5/> is the file <x6/> takes).",
+   "text": "primeiro quando o download passa por uma conta debrid, depois uma linha <x1/> a cada meio segundo, depois <x2/>, ou <x3/> após <x4/> (<x5/> é o arquivo que <x6/> recebe)."
   },
   "fa67cf7e559510a2": {
    "source": "The line at the bottom says what would be added: how many links are ticked, of how many, and their size together (and how many have no size known yet).",

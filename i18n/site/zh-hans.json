@@ -6362,6 +6362,10 @@
    "source": "DDM is made by its contributors on GitHub. It is free software under the GNU GPL, version 3, and open to contributions from anyone. Bug reports, translations and code are all welcome.",
    "text": "DDM 由贡献者在 GitHub 上共同开发。它是遵循 GNU GPL 第 3 版的自由软件，欢迎任何人参与贡献。无论是错误报告、翻译还是代码，我们都欢迎。"
   },
+  "5f06fed1ac5877ca": {
+   "source": "the root keeps the <x1/> struct whole (one serde type: its fields' order is the file's); <x2/> (IDM's defaults, the browsers Options lists), <x3/> (what an older DDM saved, read as this one means it), <x4/> (a dialog's changes put into the live settings), <x5/> (a debrid account), <x6/> (<x7/>: the secrets to the keychain), <x8/> and <x9/> (secrets sealed on disk), <x10/> (connections, logins, the speed limit, copied links, archives), <x11/> (each category's folder), <x12/>, <x13/>, <x14/>, <x15/> (DDM's own downloads through the user's proxy, DNS and adapter), <x16/> (the drop lists), <x17/> (with <x18/>: a settings file as {v1} saved it)",
+   "text": "根模块完整保留 <x1/> 结构体（一个 serde 类型：其字段顺序就是文件的顺序）；<x2/>（IDM 的默认值，以及“选项”列出的浏览器）、<x3/>（旧版 DDM 保存的内容，按本版的理解读取）、<x4/>（将对话框中的更改写入当前设置）、<x5/>（debrid 账户）、<x6/>（<x7/>：把机密存入钥匙串）、<x8/> 和 <x9/>（在磁盘上加密封存的机密）、<x10/>（连接、登录信息、速度限制、复制的链接、压缩包）、<x11/>（每个分类的文件夹）、<x12/>、<x13/>、<x14/>、<x15/>（DDM 自己的下载，经由用户的代理、DNS 和网络适配器）、<x16/>（下拉列表）、<x17/>（含 <x18/>：{v1} 保存的设置文件）"
+  },
   "5f13dfbffc67eb56": {
    "source": "The browser limits the extension's site access",
    "text": "浏览器限制了扩展的站点访问权限"
@@ -10545,6 +10549,10 @@
   "9e723581d21aba3f": {
    "source": "<g1>Another browser built on Chromium</g1> (Helium, Thorium, ungoogled-chromium...): choose <g2>Chromium</g2> and that browser's profile folder (its <x3/> folder, or <x4/>...; under <x5/> on Linux, <x6/> on Windows). yt-dlp reads the folder, but a browser that keeps its key under its own name in the keyring, or locks its cookies as Chrome does, can't be read this way: use its extension's button.",
    "text": "<g1>其他基于 Chromium 的浏览器</g1>（Helium、Thorium、ungoogled-chromium...）：选择<g2>Chromium</g2>和该浏览器的配置文件文件夹（其<x3/>文件夹，或<x4/>...；在 Linux 上位于<x5/>下，在 Windows 上位于<x6/>下）。yt-dlp 会读取该文件夹，但如果浏览器将其密钥以自己的名称保存在密钥环中，或像 Chrome 一样锁定其 Cookie，则无法通过此方式读取：请使用其扩展程序的按钮。"
+  },
+  "9e7c62b156768d1f": {
+   "source": "(the settings, saved with the list)",
+   "text": "（设置，与列表一起保存）"
   },
   "9ebe47af30bc7593": {
    "source": "Click your language above: it opens its file on GitHub, one text per row.",

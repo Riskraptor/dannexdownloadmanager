@@ -6362,6 +6362,10 @@
    "source": "DDM is made by its contributors on GitHub. It is free software under the GNU GPL, version 3, and open to contributions from anyone. Bug reports, translations and code are all welcome.",
    "text": "يصنع DDM مساهموه على GitHub. إنه برنامج مجاني بموجب ترخيص GNU GPL، الإصدار 3، ومفتوح لمساهمات الجميع. نرحب بتقارير الأخطاء والترجمات والتعليمات البرمجية."
   },
+  "5f06fed1ac5877ca": {
+   "source": "the root keeps the <x1/> struct whole (one serde type: its fields' order is the file's); <x2/> (IDM's defaults, the browsers Options lists), <x3/> (what an older DDM saved, read as this one means it), <x4/> (a dialog's changes put into the live settings), <x5/> (a debrid account), <x6/> (<x7/>: the secrets to the keychain), <x8/> and <x9/> (secrets sealed on disk), <x10/> (connections, logins, the speed limit, copied links, archives), <x11/> (each category's folder), <x12/>, <x13/>, <x14/>, <x15/> (DDM's own downloads through the user's proxy, DNS and adapter), <x16/> (the drop lists), <x17/> (with <x18/>: a settings file as {v1} saved it)",
+   "text": "يحتفظ الجذر ببنية <x1/> كاملة (نوع serde واحد: ترتيب حقولها هو ترتيب الملف)؛ <x2/> (القيم الافتراضية في IDM، والمتصفحات التي يسردها «الخيارات»)، <x3/> (ما حفظه إصدار أقدم من DDM، يقرأ كما يفهمه هذا الإصدار)، <x4/> (تغييرات مربع حوار تطبق على الإعدادات الحالية)، <x5/> (حساب debrid)، <x6/> (<x7/>: الأسرار إلى سلسلة المفاتيح)، <x8/> و<x9/> (أسرار مختومة على القرص)، <x10/> (الاتصالات وتسجيلات الدخول وحد السرعة والروابط المنسوخة والأرشيفات)، <x11/> (مجلد كل فئة)، <x12/>، <x13/>، <x14/>، <x15/> (تنزيلات DDM نفسها عبر وكيل المستخدم وDNS والمحول)، <x16/> (القوائم المنسدلة)، <x17/> (مع <x18/>: ملف إعدادات كما حفظه الإصدار {v1})"
+  },
   "5f13dfbffc67eb56": {
    "source": "The browser limits the extension's site access",
    "text": "يقيد المستعرض وصول الملحق إلى المواقع"
@@ -10549,6 +10553,10 @@
   "9e723581d21aba3f": {
    "source": "<g1>Another browser built on Chromium</g1> (Helium, Thorium, ungoogled-chromium...): choose <g2>Chromium</g2> and that browser's profile folder (its <x3/> folder, or <x4/>...; under <x5/> on Linux, <x6/> on Windows). yt-dlp reads the folder, but a browser that keeps its key under its own name in the keyring, or locks its cookies as Chrome does, can't be read this way: use its extension's button.",
    "text": "<g1>مستعرض آخر مبني على Chromium</g1> (Helium، Thorium، ungoogled-chromium...): اختر <g2>Chromium</g2> ومجلد الملف الشخصي لذلك المستعرض (مجلد <x3/> الخاص به، أو <x4/>...؛ تحت <x5/> على Linux، <x6/> على Windows). يقرأ yt-dlp المجلد، ولكن المستعرض الذي يحتفظ بمفتاحه تحت اسمه الخاص في سلسلة المفاتيح، أو يقفل ملفات تعريف الارتباط الخاصة به كما يفعل Chrome، لا يمكن قراءته بهذه الطريقة: استخدم زر إضافته."
+  },
+  "9e7c62b156768d1f": {
+   "source": "(the settings, saved with the list)",
+   "text": "(الإعدادات، تحفظ مع القائمة)"
   },
   "9ebe47af30bc7593": {
    "source": "Click your language above: it opens its file on GitHub, one text per row.",
