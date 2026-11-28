@@ -26,14 +26,15 @@ pub(super) fn pieces_checks(
                 .to_vec()
         })
     };
-    // At 2 MB/s a connection the audio takes long enough for the engine to open a second
+    // At 1 MB/s a connection the audio takes long enough for the engine to open a second
     // connection (one that comes at once stays on one: the engine's ramp), so a run shows
-    // several connections at once even when its pieces end between two looks.
+    // several connections at once even when its pieces end between two looks, on a busy
+    // machine too (at 2 MB/s it once didn't).
     let audio_format = format!(
         r#"{{"format_id": "140", "ext": "m4a", "protocol": "https", "filesize": {},
           "vcodec": "none", "acodec": "mp4a", "url": "{}"}}"#,
         1 << 20,
-        lab.url("/gen/1M/a.m4a?seed=2&rate=2M")
+        lab.url("/gen/1M/a.m4a?seed=2&rate=1M")
     );
     let run = |video: String, connections: u32| {
         let (tools, out) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
@@ -134,7 +135,7 @@ pub(super) fn pieces_checks(
     let (saved, _, _) = run(dash, 4);
     assert!(saved == want, "DASH pieces joined in order");
 
-    // Pieces whose addresses expire 1.5 s after each look-up, one at a time at 256 KB/s: yt-dlp
+    // Pieces whose addresses expire 2.5 s after each look-up, one at a time at 256 KB/s: yt-dlp
     // is asked for the list again, and the pieces go on from the new one.
     let pieces: Vec<String> = (1..=4)
         .map(|i| {

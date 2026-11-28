@@ -75,13 +75,14 @@ pub(super) fn engine_checks(me: &Path) {
     };
 
     // Merged: two streams, each over several connections, in requests of 512 KB at most. At
-    // 2 MB/s a connection, the video takes long enough for the engine to open its others (a
-    // small stream that comes at once stays on one connection: the engine's ramp).
+    // 1 MB/s a connection, the video takes long enough for the engine to open its others (a
+    // small stream that comes at once stays on one connection: the engine's ramp); at 2 MB/s it
+    // once ended on one while other builds held the machine.
     let (tools, out) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
     std::fs::write(
         tools.path().join("page.json"),
         page(
-            "/gen/3M/v.mp4?seed=1&rate=2M",
+            "/gen/3M/v.mp4?seed=1&rate=1M",
             "/gen/1M/a.m4a?seed=2",
             "https",
         ),
@@ -97,7 +98,7 @@ pub(super) fn engine_checks(me: &Path) {
         std::fs::read(&saved).unwrap() == expected(),
         "the streams merged"
     );
-    assert!(most >= 2, "several connections: {most}");
+    assert!(most >= 2, "several connections: {most}: {log:?}");
     assert!(
         log.iter()
             .any(|t| t == "yt-dlp's address for format 137: from 127.0.0.1"),
@@ -164,7 +165,7 @@ pub(super) fn engine_checks(me: &Path) {
     );
     assert!(log.iter().any(|t| t.starts_with("Resuming: ")), "{log:?}");
 
-    // Addresses that expire after 1.5 s, on connections dropped every 512 KB at 512 KB/s:
+    // Addresses that expire after 2.5 s, on connections dropped every 512 KB at 512 KB/s:
     // yt-dlp is asked for today's, and the stream goes on.
     let (tools, out) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
     std::fs::write(

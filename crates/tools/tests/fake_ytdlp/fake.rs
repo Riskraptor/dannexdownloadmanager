@@ -43,6 +43,12 @@ pub(super) const PAGE: &str = r#"{"title": "Talk", "language": "ru", "formats": 
 /// The page of `https://video.example/translated`: YouTube's automatic captions as yt-dlp lists
 /// them, the language spoken (`ru-orig`, `ru`) and the site's machine translation into English
 /// (its address asks for one, `tlang=en`), which YouTube refuses to programs.
+/// How long a page's links stay good after a look-up (`{EXPIRES}`). 2.5 s: long enough for the
+/// look-up's answer to be used on a busy machine (at 1.5 s, a run once failed while other builds
+/// held it, the new addresses expired before their first request), short enough that the tests
+/// downloading for longer (3 s and more) still see them expire and ask again.
+const EXPIRES_MS: u64 = 2500;
+
 const TRANSLATED_PAGE: &str = r#"{"title": "Talk", "language": "ru", "formats": [
     {"format_id": "18", "ext": "mp4", "height": 360, "vcodec": "avc1", "acodec": "mp4a"}],
     "automatic_captions": {
@@ -102,7 +108,10 @@ pub(super) fn fake_ytdlp() -> ExitCode {
                     .duration_since(std::time::UNIX_EPOCH)
                     .unwrap()
                     .as_millis() as u64;
-                println!("{}", page.replace("{EXPIRES}", &(ms + 1500).to_string()));
+                println!(
+                    "{}",
+                    page.replace("{EXPIRES}", &(ms + EXPIRES_MS).to_string())
+                );
             }
             Err(_)
                 if args
