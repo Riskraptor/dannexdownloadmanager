@@ -316,7 +316,10 @@ ext.contextMenus.onClicked.addListener(async (info, tab) => {
     // The files the page's players played without naming them in the page (a player's fetch).
     if (info.menuItemId === "mdm-media") links = [...new Set([...links, ...(await playedFiles(tab.id))])];
     if (!links.length) return;
-    const message = { links, referrer: info.pageUrl, cookies: await cookieHeader(info.pageUrl, { incognito, storeId }), private: incognito };
+    // One page's links, each with the page they were taken from as its referrer: the frame's, when
+    // the menu was opened in one (its links are its own), else the tab's.
+    const from = info.frameUrl || info.pageUrl;
+    const message = { links, referrer: from, cookies: await cookieHeader(info.pageUrl, { incognito, storeId }), private: incognito };
     if (texts.some(Boolean)) message.texts = texts.slice(0, links.length);
     const reply = await native(message);
     if (!reply.ok) explain(reply.why);

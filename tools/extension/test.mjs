@@ -17,6 +17,37 @@ const SAFARI_PARTS = JSON.parse(extensionText("manifest.safari.json")).backgroun
 const partText = new Map(BACKGROUND_PARTS.map((f) => [f, extensionText(f)]));
 const runPart = (f, context) => vm.runInContext(partText.get(f) ?? extensionText(f), context, { filename: f });
 const code = [loader, ...partText.values()].join("\n");
+// The video button as the browsers load it: its parts (video/) and video.js, in the manifest's
+// order (the same in the three: checked below), as one text for the checks that read it.
+const videoScripts = (manifest) => JSON.parse(extensionText(manifest)).content_scripts.find((c) => c.js.includes("video.js")).js;
+const VIDEO_PARTS = videoScripts("manifest.json");
+const videoSource = () => VIDEO_PARTS.map(extensionText).join("\n");
+assert.deepEqual(videoScripts("manifest.firefox.json"), VIDEO_PARTS, "Firefox loads the video button's parts as Chromium does");
+assert.deepEqual(videoScripts("manifest.safari.json"), VIDEO_PARTS, "Safari loads the video button's parts as Chromium does");
+assert.ok(VIDEO_PARTS.every((f) => extensionText(f).split("\n").length <= 1000), "no part of the video button over 1,000 lines");
+// The parts made as video.js makes them: each file runs in a page's world (its own closure, its
+// names in __ddmVideoParts), each part with state is made with the button's context (here a
+// stand-in answering any name), and together they give every name video.js takes from them.
+{
+  const stub = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => "" : stub), apply: () => stub, construct: () => stub });
+  const ctx = new Proxy({}, { get: () => stub });
+  const world = vm.createContext({ addEventListener: () => {}, removeEventListener: () => {} });
+  vm.runInContext("globalThis.globalThis = globalThis;", world);
+  for (const f of VIDEO_PARTS.filter((f) => f !== "video.js")) vm.runInContext(extensionText(f), world, { filename: f });
+  // Twice, as an injection into a page that has them already: nothing declared twice.
+  for (const f of VIDEO_PARTS.filter((f) => f !== "video.js")) vm.runInContext(extensionText(f), world, { filename: f });
+  const parts = vm.runInContext("globalThis.__ddmVideoParts", world);
+  const given = new Set();
+  for (const [name, part] of Object.entries(parts)) {
+    const api = typeof part === "function" ? part(ctx) : part;
+    for (const k of Object.keys(api)) given.add(k);
+    assert.ok(Object.keys(api).length, `video/${name}.js gives its names`);
+  }
+  const button = extensionText("video.js");
+  const taken = [...button.matchAll(/const \{([^}]*)\} = (?:ctx|parts\.\w+);/g)].flatMap((m) => m[1].split(",").map((s) => s.trim()).filter(Boolean));
+  for (const n of taken) assert.ok(given.has(n), `video.js takes ${n}, which a part gives`);
+  for (const p of ["dock", "place", "ahead", "picks"]) assert.match(extensionText(`video/${p}.js`), new RegExp(`parts\\.${p} = \\(ctx\\) => \\{`), `video/${p}.js is made with the button's context`);
+}
 const DEFAULT_TYPES = "3GP 7Z AAC EXE ISO MP3 MP4 MSI PDF R0* RAR ZIP";
 
 // A fake extension API; `firefox` picks which download event exists. `reply` is the app's
@@ -662,6 +693,16 @@ const ownAsk = (listeners, m, page = "install.html", id = "ours") =>
   assert.deepEqual(await ownAsk(listeners, { type: "popup-all", tab: 9 }, "popup.html"), { ok: true });
   const all = natives(calls).at(-1);
   assert.deepEqual([all.links, all.referrer, all.private], [["https://x/1.zip", "https://x/2.zip"], "https://x.test/p", false]);
+  // pageLinks' own answer ({ links, texts }: it was read as a list, and no link ever went): one
+  // message for the page, its address the links' referrer, the words shown for each.
+  {
+    const inPage = api.scripting.executeScript;
+    api.scripting.executeScript = async (q) => (q.func && q.func.name === "pageLinks" ? [{ result: { links: ["https://x/a.zip", "https://x/b.pdf"], texts: ["A", ""] } }] : inPage(q));
+    assert.deepEqual(await ownAsk(listeners, { type: "popup-all", tab: 9 }, "popup.html"), { ok: true });
+    const one = natives(calls).at(-1);
+    assert.deepEqual([one.links, one.texts, one.referrer], [["https://x/a.zip", "https://x/b.pdf"], ["A", ""], "https://x.test/p"]);
+    api.scripting.executeScript = inPage;
+  }
   assert.deepEqual(await ownAsk(listeners, { type: "popup-video", tab: 9 }, "popup.html"), { ok: true });
   const video = natives(calls).at(-1);
   assert.deepEqual([video.video, video.explicit, video.url, video.title], [true, true, "https://x.test/p", "Page"]);
@@ -1342,7 +1383,13 @@ ok("the toolbar button: off as it was, straight after the script starts again");
   const m = natives(calls).pop();
   assert.deepEqual(m.links, ["https://x/1.zip", "https://x/2.zip", "https://x/3.zip"]);
   assert.deepEqual(m.texts, ["First file", "Poster", "Third"]);
-  ok("download all links: each link's text goes with it");
+  assert.equal(m.referrer, "https://x/", "the tab's page: the links' referrer");
+  // Opened in a frame: its links are the frame's, and so is their referrer.
+  await listeners.menu({ menuItemId: "mdm-all", pageUrl: "https://x/", frameId: 3, frameUrl: "https://frame.test/list" }, { id: 1, incognito: false });
+  await settle();
+  const framed = natives(calls).pop();
+  assert.deepEqual([framed.links.length, framed.referrer], [3, "https://frame.test/list"], "a frame's links: the frame as their referrer");
+  ok("download all links: each link's text goes with it, the page they came from as their referrer");
 }
 
 // Right-click → Download with Dannex Download Manager: handed over as an explicit request, so
@@ -1915,11 +1962,87 @@ function mp4({ seconds, width = 576, height = 1024, v1 = false, mvex = false, sc
     assert.deepEqual(r.lookup, pending);
     assert.equal(r.page.duration, 635);
     assert.equal(r.page.formats.length, 41);
-    assert.deepEqual(asked, [[10, 10, true]], "one call: the video and its formats");
+    assert.deepEqual(asked, [[10, 10, true, false]], "one call: the video and its formats");
     assert.equal(natives(calls).find((x) => x.videoLookup).videoLookup.page, "https://www.youtube.com/watch?v=aqz-KE-bpKQ");
     // The window's click asks the video alone.
     await ask(listeners, { type: "video", url: "https://www.youtube.com/watch?v=aqz-KE-bpKQ", at: { x: 1, y: 2 } }, yt);
-    assert.deepEqual(asked.at(-1), [1, 2, false]);
+    assert.deepEqual(asked.at(-1), [1, 2, false, false]);
+    // A sound on its player's bar (the dock: `kind` audio): the page's one video playing may stand
+    // for it; a video's click never takes another video playing elsewhere.
+    await ask(listeners, { type: "video", url: "https://www.youtube.com/watch?v=aqz-KE-bpKQ", kind: "audio", at: { x: 3, y: 4 } }, yt);
+    assert.deepEqual(asked.at(-1), [3, 4, false, true]);
+    // A YouTube video its player names: yt-dlp reads it from its page, no stream of the tab's
+    // looked for (nothing the tab fetched is read again), none sent.
+    assert.ok(!natives(calls).some((x) => x.videoLookup && x.videoLookup.src), "no stream with a YouTube video");
+  }
+  // YouTube moved on in place (or plays an ad) and its main player still says the video before:
+  // the tab's own address names the video, and no formats of the other go with it. A preview (not
+  // the main player) on a watch page is its own video.
+  {
+    const player = JSON.parse(readFileSync(new URL("fixtures/youtube-player.json", import.meta.url), "utf8"));
+    const pending = { state: "pending", token: "t1", merge: true };
+    const tab = (url) => ({ id: "ours", url, frameId: 0, tab: { id: 9, url, incognito: false } });
+    for (const [main, want] of [[true, "https://www.youtube.com/watch?v=NEXTvideo01"], [false, "https://www.youtube.com/watch?v=aqz-KE-bpKQ"]]) {
+      const { api, calls, listeners } = fakeApi({ firefox: false, rules: { videoLookup: true }, playing: { id: "aqz-KE-bpKQ", main, page: player }, lookup: () => ({ ok: true, lookup: pending }) });
+      load(api, false);
+      await settle();
+      const r = await ask(listeners, { type: "video-lookup", url: "https://www.youtube.com/watch?v=NEXTvideo01", at: { x: 10, y: 10 } }, tab("https://www.youtube.com/watch?v=NEXTvideo01&list=PLx"));
+      assert.equal(natives(calls).find((x) => x.videoLookup).videoLookup.page, want, main ? "the main player lagging" : "a preview");
+      assert.equal(Boolean(r.page), !main, main ? "not the other video's formats" : "the preview's own");
+      await ask(listeners, { type: "video", url: "https://www.youtube.com/watch?v=NEXTvideo01", at: { x: 1, y: 1 } }, tab("https://www.youtube.com/shorts/NEXTvideo01"));
+      assert.equal(natives(calls).filter((x) => x.video).at(-1).url, want, "a Short's own address too");
+    }
+  }
+  // "Whole playlist…" (video.js listRow): the list the tab's own address plays from, as
+  // its own page, with neither the video's stream nor its title; nothing for a mix or the queue
+  // (no page of their own), nor without a list.
+  {
+    const { api, calls, listeners } = fakeApi({ firefox: false, playing: { id: "aqz-KE-bpKQ" } });
+    load(api, false);
+    await settle();
+    const at = (url) => ({ id: "ours", url, frameId: 0, tab: { id: 8, url, incognito: false } });
+    const sent = async (url) => {
+      const before = natives(calls).length;
+      const r = await ask(listeners, { type: "video", url: "https://www.youtube.com/watch?v=aqz-KE-bpKQ", title: "Big Buck Bunny", list: true, at: { x: 1, y: 1 } }, at(url));
+      return [r, natives(calls).slice(before).find((x) => x.video)];
+    };
+    const [ok, v] = await sent("https://www.youtube.com/watch?v=aqz-KE-bpKQ&list=PLa1F2ddGya_-I9y1nXALrBqrZNdlUE012&index=3");
+    assert.equal(ok.ok, true);
+    assert.equal(v.url, "https://www.youtube.com/playlist?list=PLa1F2ddGya_-I9y1nXALrBqrZNdlUE012");
+    assert.equal(v.title, "", "the list's own title, not the video's");
+    assert.equal(v.src, undefined);
+    for (const page of ["https://www.youtube.com/watch?v=aqz-KE-bpKQ&list=RDaqz-KE-bpKQ", "https://www.youtube.com/watch?v=aqz-KE-bpKQ&list=TLPQMjgxMTIwMjZ", "https://www.youtube.com/watch?v=aqz-KE-bpKQ"]) {
+      const [r, none] = await sent(page);
+      assert.deepEqual([r.ok, r.why, none], [false, "unnamed", undefined], page);
+    }
+  }
+  // The page's player at a point (playingAt, run in the page): the video there, its player's box
+  // standing for a video not sized yet (nothing played: YouTube's "confirm you're not a bot"); the
+  // one video playing only for a sound on the player's bar, never for a point where no video is.
+  {
+    const source = partText.get("background/messages.js");
+    const start = source.indexOf("function playingAt(");
+    const end = source.indexOf("\nconst isYouTube");
+    const playingAt = new Function(`${source.slice(start, end)}; return playingAt;`)();
+    const rect = (l, t, w, h) => ({ left: l, top: t, right: l + w, bottom: t + h, width: w, height: h });
+    const player = (id, box) => ({ id: id === "main" ? "movie_player" : "", getBoundingClientRect: () => box, getVideoData: () => ({ video_id: id }) });
+    const video = (id, box, { paused = true, sized = true } = {}) => {
+      const p = player(id, box);
+      return { paused, getBoundingClientRect: () => (sized ? box : rect(0, 0, 0, 0)), closest: (s) => (s === ".html5-video-player" ? p : null) };
+    };
+    const inPage = (videos) => {
+      globalThis.document = { querySelectorAll: (s) => (s === "video" ? videos : []) };
+      globalThis.window = {};
+    };
+    inPage([video("main", rect(0, 0, 640, 360), { sized: false })]);
+    assert.equal(playingAt(320, 180, false, false).id, "main", "a player that played nothing yet: its box");
+    assert.equal(playingAt(320, 180, false, false).main, true, "the page's main player");
+    inPage([video("mini", rect(900, 500, 400, 225), { paused: false })]);
+    assert.equal(playingAt(100, 100, false, false).id, "", "no video at the point: not the miniplayer's");
+    assert.equal(playingAt(100, 100, false, true).id, "mini", "a sound on the bar: the one playing");
+    assert.equal(playingAt(100, 100, false, true).main, false, "not a main player");
+    delete globalThis.document;
+    delete globalThis.window;
   }
   {
     // Another video's word (the player moved on), or none: no `page`.
@@ -2456,12 +2579,13 @@ const MPD = (protect) => `<?xml version="1.0"?>
   const video = (id, paused = false) => ({ paused, getBoundingClientRect: () => ({ left: 0, right: 100, top: 0, bottom: 60 }), closest: (sel) => (sel === ".html5-video-player" ? player(id) : null) });
   g.window = {};
   g.document = { querySelectorAll: () => [video("songOne0001")] };
-  assert.equal(g.playingAt(500, 700, false), "songOne0001", "nothing under the spot: the one playing");
-  assert.equal(g.playingAt(50, 30, false), "songOne0001", "under the spot, as before");
+  assert.equal(g.playingAt(500, 700, false, true).id, "songOne0001", "nothing under the spot: the one playing");
+  assert.equal(g.playingAt(50, 30, false, true).id, "songOne0001", "under the spot, as before");
+  assert.equal(g.playingAt(500, 700, false, false).id, "", "a video's spot (not the bar's): never another video");
   g.document = { querySelectorAll: () => [video("songOne0001"), video("songTwo0002")] };
-  assert.equal(g.playingAt(500, 700, false), "", "two playing: none");
+  assert.equal(g.playingAt(500, 700, false, true).id, "", "two playing: none");
   g.document = { querySelectorAll: () => [video("songOne0001", true)] };
-  assert.equal(g.playingAt(500, 700, false), "", "paused: none");
+  assert.equal(g.playingAt(500, 700, false, true).id, "", "paused: none");
   ok("#audio: YouTube Music's player asked from its bar");
 }
 
@@ -2546,7 +2670,7 @@ const MPD = (protect) => `<?xml version="1.0"?>
 
 // video.js: the dock (#audio) and copy-protected media (#drm), wired.
 {
-  const source = readFileSync(new URL("../../extension/video.js", import.meta.url), "utf8");
+  const source = videoSource();
   const fn = (name) => {
     const start = source.indexOf(`function ${name}(`);
     assert.ok(start > 0, `video.js has ${name}`);
@@ -2571,7 +2695,7 @@ const MPD = (protect) => `<?xml version="1.0"?>
   assert.ok(source.includes('addEventListener("ddm-media", looseNews, true);'), "media.js's word");
   assert.ok(/if \(m && m\.type === "ddm-audible"\) heard\(m\.on === true, m\.media === true\);/.test(source), "the background's word");
   assert.ok(/d\.src\.length <= 8192/.test(fn("looseNews")) && /\/\^https\?:\/i\.test\(d\.src\)/.test(fn("looseNews")), "a page's word is checked");
-  assert.ok(fn("spot").includes("if (chosen || video === DOCK) return place;"), "the dock stays at its corner");
+  assert.ok(fn("spot").includes("if (ctx.chosen || ctx.video === ctx.DOCK) return ctx.place;"), "the dock stays at its corner");
   assert.ok(/const isProtected = \(v\) => Boolean\(v\) && \(v === DOCK \? dockProtected\(\) : Boolean\(v\.mediaKeys\) \|\| encryptedEls\.has\(v\)\);/.test(source));
   assert.ok(fn("describe").includes("drm: isProtected(v),"));
   assert.ok(fn("download").includes('if (d.drm) return flash("err", protectedText(video));'), "the click says why and sends nothing");
@@ -2586,7 +2710,7 @@ const MPD = (protect) => `<?xml version="1.0"?>
 
 // The button's logo is the extension's own icon, kept in video.js as data.
 {
-  const video = readFileSync(new URL("../../extension/video.js", import.meta.url), "utf8");
+  const video = videoSource();
   const icon = readFileSync(new URL("../../extension/icons/icon-48.png", import.meta.url)).toString("base64");
   assert.ok(video.includes(`"data:image/png;base64,${icon}"`), "video.js's LOGO is extension/icons/icon-48.png");
   ok("video button logo");
@@ -2595,7 +2719,7 @@ const MPD = (protect) => `<?xml version="1.0"?>
 // video.js's videoPage, with what it calls (from it to its end mark), run against `location` and
 // `document`: the address the button hands the app for a <video>.
 const videoPageOn = (() => {
-  const source = readFileSync(new URL("../../extension/video.js", import.meta.url), "utf8");
+  const source = videoSource();
   const start = source.indexOf("function videoPage(v) {");
   const end = source.indexOf("// ---- the video's own address: end.");
   assert.ok(start > 0 && end > start, "video.js has videoPage and its end mark");
@@ -2904,7 +3028,7 @@ function samplePage(html) {
 // The qualities' menu (video.js; its plain functions run here): the questions' pace and their
 // minute, a row's text, and what a page can never make it do.
 {
-  const source = readFileSync(new URL("../../extension/video.js", import.meta.url), "utf8");
+  const source = videoSource();
   // A function's own source (async with its keyword), by its braces.
   const fn = (name) => {
     let start = source.indexOf(`function ${name}(`);
@@ -3135,9 +3259,10 @@ assert.equal(rowText({ label: "720p", size: 187500000, approx: "yes" }, "en").si
   assert.ok(/picks\.addEventListener\("click", \(e\) => \{\s*if \(!e\.isTrusted\) return;/.test(source), "rows: the user's own clicks");
   // The page's own controls: a key the open menu used doesn't reach the page, and the button (and
   // so its menu) stays where it is while the menu is open.
-  const keys = source.slice(source.indexOf('shadow.addEventListener("keydown"'), source.indexOf("// The main part: a click downloads"));
+  const keysAt = source.indexOf('shadow.addEventListener("keydown"');
+  const keys = source.slice(keysAt, source.indexOf("\n    });", keysAt));
   assert.equal(keys.match(/e\.stopPropagation\(\)/g).length, 5, "Escape, Enter and Space, the tabs' arrows, between tabs and rows, the rows' arrows: not the page's too");
-  assert.ok(fn("spot").includes("if (menuOpen && auto.v === video && auto.at) return auto.at;"), "spot: still while its menu is open");
+  assert.ok(fn("spot").includes("if (ctx.menuOpen && ctx.auto.v === ctx.video && ctx.auto.at) return ctx.auto.at;"), "spot: still while its menu is open");
   assert.equal(source.match(/innerHTML/g).length, 1, "markup only for the fixed parts");
   assert.ok(!/insertAdjacentHTML|outerHTML|setInterval/.test(source));
   assert.ok(/send\(\{ type: "video-pick", token: j\.token, choice: i \}\)/.test(fn("sendPick")), "a pick: the token and the app's place");
@@ -3147,16 +3272,16 @@ assert.equal(rowText({ label: "720p", size: 187500000, approx: "yes" }, "en").si
   assert.equal(source.split("askLookup(").length - 1, 3, "asked by the click, again when the app forgot what was asked ahead, and ahead");
   assert.ok(fn("download").includes("askLookup(j.asked)") && fn("relook").includes("askLookup(j.asked)"));
   assert.ok(fn("askAhead").includes("askLookup(asked, true)"), "ahead: said so");
-  assert.ok(/if \(aheadOff \|\| privateWindow \|\| never \|\| allowed !== true/.test(fn("askAhead")), "never from a private window, nor where the button is off");
+  assert.ok(/if \(ctx\.aheadOff \|\| privateWindow \|\| ctx\.never \|\| ctx\.allowed !== true/.test(fn("askAhead")), "never from a private window, nor where the button is off");
   assert.ok(fn("askAhead").includes('why === "rest" && !asksAhead('), "resting over a video: on its own page only");
-  assert.ok(/if \(aheadJob && !aheadJob\.reply\) return;/.test(fn("askAhead")), "one at a time");
+  assert.ok(/if \(ctx\.aheadJob && !ctx\.aheadJob\.reply\) return;/.test(fn("askAhead")), "one at a time");
   assert.equal(source.split('askAhead(video, "rest")').length, 2, "resting: from the button's frame loop alone");
   assert.equal(source.split('askAhead(video, "hover")').length, 3, "the pointer or the keyboard reaching the button");
   assert.ok(/send\(\{ type: "video-cancel", token: a\.token \}\)/.test(fn("dropAhead")), "called off");
   // The keyboard's focus moves into the menu, and back to the button as it closes, only for
   // someone using the keyboard: after a mouse click the button would look keyboard-focused and
   // stay once the pointer left.
-  assert.ok(/const focusHere = \(\) => \{\s*const a = shadow\.activeElement;\s*return lastInput === "key" &&/.test(source), "focusHere: the keyboard only");
+  assert.ok(/const focusHere = \(\) => \{\s*const a = shadow\.activeElement;\s*return ctx\.lastInput === "key" &&/.test(source), "focusHere: the keyboard only");
   assert.ok(/if \(back && lastInput === "key"\) go\.focus\(\);\s*else if \(back\) shadow\.activeElement\.blur\(\);/.test(fn("closeMenu")), "closeMenu: back to the button for the keyboard only");
   assert.ok(/if \(e\.isTrusted\) lastInput = "pointer";/.test(source) && /if \(e\.isTrusted\) lastInput = "key";/.test(source), "what was used last: the person's own input");
   // Its texts: English's, kept as the fallback too.
@@ -3180,7 +3305,7 @@ assert.equal(rowText({ label: "720p", size: 187500000, approx: "yes" }, "en").si
 // by video.js as the app lists them (mdm_tools::resolve::choices), then the app's list in their
 // place, row for row (its `key`s). Anything unusual: nothing, the menu waits for the app.
 {
-  const source = readFileSync(new URL("../../extension/video.js", import.meta.url), "utf8");
+  const source = videoSource();
   const fn = (name) => {
     const start = source.indexOf(`function ${name}(`);
     assert.ok(start > 0, `video.js has ${name}`);
@@ -3191,8 +3316,8 @@ assert.equal(rowText({ label: "720p", size: 187500000, approx: "yes" }, "en").si
     }
     throw new Error(`${name}: no end`);
   };
-  const { pageChoices, appRows, asksAhead, groupChoices } = new Function(
-    `${["pageChoices", "appRows", "asksAhead", "groupChoices"].map(fn).join("\n")}\nreturn { pageChoices, appRows, asksAhead, groupChoices };`,
+  const { pageChoices, appRows, asksAhead, groupChoices, listPage } = new Function(
+    `${["pageChoices", "appRows", "asksAhead", "groupChoices", "listPage"].map(fn).join("\n")}\nreturn { pageChoices, appRows, asksAhead, groupChoices, listPage };`,
   )();
   const audioLabel = (kind, type) => (kind === "original" ? `Audio only, original ${type}` : `Audio only ${type}`);
   // The names without their left-to-right isolates (checked once below).
@@ -3279,7 +3404,13 @@ assert.equal(rowText({ label: "720p", size: 187500000, approx: "yes" }, "en").si
   assert.equal(asksAhead("https://www.youtube.com/watch?v=x&list=y", "https://www.youtube.com/watch?v=x", own), true, "a watch page in a list: its video");
   assert.equal(asksAhead("https://www.youtube.com/embed/x", "https://www.youtube.com/watch?v=x", own), true);
   assert.equal(asksAhead("https://www.youtube.com/watch?v=x", "https://www.youtube.com/watch?v=y", { ...own, main: false }), false, "not the main player (a preview)");
-  assert.equal(asksAhead("https://www.youtube.com/shorts/x", "https://www.youtube.com/watch?v=x", own), false, "Shorts: an endless feed");
+  assert.equal(asksAhead("https://www.youtube.com/shorts/x", "https://www.youtube.com/watch?v=x", own), false, "Shorts: an endless feed, one swiped past isn't asked");
+  assert.equal(asksAhead("https://www.youtube.com/shorts/x", "https://www.youtube.com/watch?v=x", { ...own, settled: true }), true, "…one played a moment is");
+  assert.equal(asksAhead("https://www.youtube.com/shorts/x", "https://www.youtube.com/watch?v=x", { ...own, main: false, settled: true }), false, "…by its own player");
+  assert.equal(asksAhead("https://m.youtube.com/watch?v=x", "https://www.youtube.com/watch?v=x", own), true, "the mobile site");
+  assert.equal(asksAhead("https://music.youtube.com/watch?v=x", "https://www.youtube.com/watch?v=x", own), true, "YouTube Music");
+  assert.equal(asksAhead("https://www.youtube.com/live/x", "https://www.youtube.com/watch?v=x", own), true, "a live stream's own page");
+  assert.equal(asksAhead("https://www.youtube.com/@NASA", "https://www.youtube.com/watch?v=x", own), false, "a channel's page");
   assert.equal(asksAhead("https://www.youtube.com/", "https://www.youtube.com/watch?v=x", own), false, "the home page's previews");
   assert.equal(asksAhead("https://vimeo.com/123", "https://vimeo.com/123", own), true, "another site's video page");
   assert.equal(asksAhead("https://vimeo.com/123", "https://vimeo.com/123", { ...own, many: true }), false, "a page of several videos");
@@ -3287,6 +3418,12 @@ assert.equal(rowText({ label: "720p", size: 187500000, approx: "yes" }, "en").si
   assert.equal(asksAhead("https://news.test/", "https://news.test/", { ...own, feed: true }), false, "a feed");
   assert.equal(asksAhead("https://news.test/a", null, own), false, "nothing named");
   assert.equal(asksAhead("not an address", "x", own), false);
+  // "Whole playlist…": a watch page played from a list that has a page of its own.
+  assert.equal(listPage("https://www.youtube.com/watch?v=x&list=PLa1F2ddGya_-I9y1nXALrBqrZNdlUE012&index=2"), "https://www.youtube.com/playlist?list=PLa1F2ddGya_-I9y1nXALrBqrZNdlUE012");
+  assert.equal(listPage("https://m.youtube.com/watch?v=x&list=OLAK5uy_kXnL3Ef4R7yd8pYvP7f6wWwEgbBrS2Nw4"), "https://www.youtube.com/playlist?list=OLAK5uy_kXnL3Ef4R7yd8pYvP7f6wWwEgbBrS2Nw4");
+  for (const none of ["https://www.youtube.com/watch?v=x&list=RDx", "https://www.youtube.com/watch?v=x&list=RDMMaqz-KE-bpKQ", "https://www.youtube.com/watch?v=x&list=TLPQMjgxMTIwMjZ", "https://www.youtube.com/watch?v=x", "https://www.youtube.com/playlist?list=PLa1F2ddGya_-I9y1nXALrBqrZNdlUE012", "https://vimeo.com/watch?list=PLa1F2ddGya_-I9y1nXALrBqrZNdlUE012", "not an address"]) {
+    assert.equal(listPage(none), null, none);
+  }
 
   // The background's reading of YouTube's player response (a real one, Big Buck Bunny's, as
   // playingAt takes it from the page: tools/extension/fixtures/youtube-player.json), listed: the
@@ -3381,7 +3518,7 @@ assert.equal(rowText({ label: "720p", size: 187500000, approx: "yes" }, "en").si
 // sends only the offer's token, the file's number and the app's title. A video starting to play in
 // view gets the button, faded (autoShow), the pointer's own video keeping it.
 {
-  const source = readFileSync(new URL("../../extension/video.js", import.meta.url), "utf8");
+  const source = videoSource();
   const fn = (name) => {
     const start = source.indexOf(`function ${name}(`);
     assert.ok(start > 0, `video.js has ${name}`);
@@ -4724,7 +4861,7 @@ const ask = (listeners) => (m, sender) => new Promise((r) => listeners.message(m
 // video.js: Download panels' settings read from the answer (as installed when it says none), and
 // the least length: a length not known yet, or a live stream's, shows the button.
 {
-  const source = readFileSync(new URL("../../extension/video.js", import.meta.url), "utf8");
+  const source = videoSource();
   const fn = (name) => {
     const start = source.indexOf(`function ${name}(`);
     assert.ok(start > 0, `video.js has ${name}`);
@@ -4752,7 +4889,7 @@ const ask = (listeners) => (m, sender) => new Promise((r) => listeners.message(m
   assert.ok(/panelOpts = panelLook\(r\);\s*\/\/[^\n]*\n\s*if \(!chosen\) place = CORNER_SPOTS\[panelOpts\.corner\];/.test(fn("ask")));
   // The whole script parses (a name it declares twice would stop it in every page).
   assert.doesNotThrow(() => new vm.Script(source));
-  assert.ok(fn("spot").includes("const order = [place, ...CORNERS.filter((c) => c !== place)];"));
+  assert.ok(fn("spot").includes("const order = [ctx.place, ...CORNERS.filter((c) => c !== ctx.place)];"));
   assert.ok(source.includes('ext.i18n.getMessage("video_never_site", [site])'), "Never on the site without www.");
   ok("video.js: Download panels' settings and the least length");
 }
@@ -4760,7 +4897,7 @@ const ask = (listeners) => (m, sender) => new Promise((r) => listeners.message(m
 // video.js: ✕ hides the button on what the player plays now, not on the element: YouTube plays
 // every video in one element as the page moves in place, and its ad and video are two blob:s.
 {
-  const source = readFileSync(new URL("../../extension/video.js", import.meta.url), "utf8");
+  const source = videoSource();
   const start = source.indexOf("  const dismissed = new WeakMap();");
   const end = source.indexOf("\n", source.indexOf("  const isDismissed = "));
   assert.ok(start > 0 && end > start, "video.js has its dismissal");

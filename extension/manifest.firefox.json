@@ -75,6 +75,13 @@
                 "<all_urls>"
             ],
             "js": [
+                "video/address.js",
+                "video/qualities.js",
+                "video/look.js",
+                "video/dock.js",
+                "video/place.js",
+                "video/ahead.js",
+                "video/picks.js",
                 "video.js"
             ],
             "all_frames": true,

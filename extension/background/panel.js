@@ -52,14 +52,25 @@ async function popupMessage(m) {
   // The tab's links: DDM's Link grabber, as the page's right-click menu's Download all links.
   if (m.type === "popup-all") {
     let links = [];
+    let texts = [];
     try {
       const [res] = await ext.scripting.executeScript({ target: { tabId: tab.id, frameIds: [0] }, func: pageLinks, args: [false] });
-      links = (res && Array.isArray(res.result) && res.result) || [];
+      // pageLinks: `{ links, texts }` (it was read as a list of addresses: none ever came).
+      const found = res && res.result;
+      if (Array.isArray(found)) links = found;
+      else if (found && Array.isArray(found.links)) {
+        links = found.links;
+        texts = Array.isArray(found.texts) ? found.texts : [];
+      }
     } catch {
       // A page extensions may not read.
     }
     if (!links.length) return { ok: false, why: "no-links" };
-    const reply = await native({ links, referrer: tab.url, cookies: await cookieHeader(tab.url, { incognito, storeId }), private: incognito });
+    // One page's links, as the right-click menu sends them: the page they came from (each
+    // link's referrer), its cookies, the words shown for each.
+    const message = { links, referrer: tab.url, cookies: await cookieHeader(tab.url, { incognito, storeId }), private: incognito };
+    if (texts.some(Boolean)) message.texts = texts.slice(0, links.length);
+    const reply = await native(message);
     if (!reply.ok) explain(reply.why);
     return { ok: Boolean(reply.ok) };
   }

@@ -199,6 +199,10 @@
     "message": "Open in DDM…",
     "description": "last command of the menu of qualities under the download button over a video: opens the app's Download video window for this video instead; keep the name Dannex Download Manager as it is"
   },
+  "video_whole_list": {
+    "message": "Whole playlist…",
+    "description": "a command of the menu of qualities under the download button over a YouTube video played from a playlist, above Open in DDM…: opens the app's Download video window for the whole playlist (its videos chosen there, saved into one folder); short"
+  },
   "video_no_choices": {
     "message": "No video to download here",
     "description": "in the menu under the download button over a video: the app found no quality of the video it could download"
@@ -208,8 +212,8 @@
     "description": "in the menu under the download button over a video: the page is a list of videos (a playlist), whose videos are chosen in the app's window; keep the name Dannex Download Manager as it is"
   },
   "video_no_ytdlp": {
-    "message": "Dannex Download Manager needs yt-dlp for this video. Open in DDM… to install it.",
-    "description": "in the menu of the download button over a video: the app has no yt-dlp (the program that finds videos), which its Download video window offers to install; keep yt-dlp as it is, and Open in DDM… as the menu's own item says it"
+    "message": "DDM is getting ready for videos. Try again in a moment.",
+    "description": "in the menu of the download button over a video: the app is still getting the tools it reads videos with (it gets them by itself); short, no tool names"
   },
   "video_too_long": {
     "message": "Looking up took too long",

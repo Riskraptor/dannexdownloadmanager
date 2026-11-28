@@ -58,16 +58,21 @@ function senderPage(sender) {
 // formats (its player response's streamingData: each format's type, height, frame rate, size and
 // bitrate), the page's first answer (ytInitialPlayerResponse) only while it is still that video's
 // (a page that moved in place keeps the first video's); `page` null when neither says.
-function playingAt(x, y, withFormats) {
+function playingAt(x, y, withFormats, onBar) {
   let best = null;
   for (const v of document.querySelectorAll("video")) {
-    const r = v.getBoundingClientRect();
+    // A video its player hasn't given a box yet (nothing played: video.js boxOf): its player's.
+    let r = v.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2) r = (v.closest(".html5-video-player") || v).getBoundingClientRect();
     if (x < r.left || x > r.right || y < r.top || y > r.bottom) continue;
     if (!best || r.width * r.height < best.area) best = { v, area: r.width * r.height };
   }
-  // Nothing there: the button stands on a player bar (YouTube Music playing a song with its
-  // picture hidden, its player closed to the bar): the page's one video playing.
-  if (!best) {
+  // Nothing there and the button stands on a player bar (`onBar`: YouTube Music playing a song
+  // with its picture hidden, its player closed to the bar): the page's one video playing. Never
+  // for a video gone from under the button (a hover preview the page stopped as the pointer went
+  // to the button): the one still playing is another (the miniplayer's, the watch page's), and the
+  // video's own link (video.js) names it instead.
+  if (!best && onBar) {
     const playing = [...document.querySelectorAll("video")].filter((v) => !v.paused && v.closest(".html5-video-player"));
     if (playing.length === 1) best = { v: playing[0], area: 0 };
   }
@@ -78,7 +83,9 @@ function playingAt(x, y, withFormats) {
   } catch {
     id = "";
   }
-  if (!withFormats) return id;
+  // The page's main player (a watch page's, a Short's), not a preview's or the miniplayer's.
+  const main = Boolean(player && (player.id === "movie_player" || player.id === "shorts-player"));
+  if (!withFormats) return { id, main, page: null };
   let page = null;
   try {
     const of = (r) => (r && r.videoDetails && String(r.videoDetails.videoId || "") === id && id ? r : null);
@@ -116,16 +123,43 @@ function playingAt(x, y, withFormats) {
   } catch {
     page = null;
   }
-  return { id, page };
+  return { id, main, page };
 }
 
 const isYouTube = (url) => /(^|\.)(youtube\.com|youtube-nocookie\.com|youtu\.be)$/i.test(siteOf(url));
+
+// The video a YouTube page is the own page of (a watch page's v=, a Short's or a live stream's
+// /shorts/<id>, /live/<id>), or "".
+function youTubeVideo(page) {
+  try {
+    const url = new URL(page);
+    const [, kind, id] = url.pathname.split("/");
+    const v = /^\/watch\/?$/.test(url.pathname) ? url.searchParams.get("v") : kind === "shorts" || kind === "live" ? id : "";
+    return /^[\w-]{6,32}$/.test(v || "") ? v : "";
+  } catch {
+    return "";
+  }
+}
+
+// The playlist a YouTube watch page plays from (…&list=<id>), as its own page, which yt-dlp
+// lists; "" for none, or a list only YouTube makes as it plays (a mix, RD…; the queue, TLPQ…),
+// which has no page of its own (video.js listPage: the menu offers it only when there is one).
+function youTubeList(page) {
+  try {
+    const url = new URL(page);
+    if (!/^\/watch\/?$/.test(url.pathname)) return "";
+    const id = url.searchParams.get("list") || "";
+    return /^[\w-]{10,64}$/.test(id) && !/^(?:RD|TLPQ|TLGG|UL)/.test(id) ? `https://www.youtube.com/playlist?list=${id}` : "";
+  } catch {
+    return "";
+  }
+}
 
 // What the player at `at` (the video's middle, in the sender's frame) plays: {address, page}, its
 // watch address ("": a page without such a player, one too old for `world`, a page extensions may
 // not read), and with `withFormats`, what it says of the video's formats (playingAt's `page`,
 // as the page wrote it: read with ytFormats).
-async function playerAt(sender, at, withFormats) {
+async function playerAt(sender, at, withFormats, onBar) {
   if (!at || !ext.scripting || !sender.tab) return { address: "", page: null };
   try {
     const [found] = await withTimeout(
@@ -133,14 +167,15 @@ async function playerAt(sender, at, withFormats) {
         target: { tabId: sender.tab.id, frameIds: [sender.frameId || 0] },
         world: "MAIN",
         func: playingAt,
-        args: [Number(at.x) || 0, Number(at.y) || 0, Boolean(withFormats)],
+        args: [Number(at.x) || 0, Number(at.y) || 0, Boolean(withFormats), Boolean(onBar)],
       }),
       3000,
     );
     const r = found && found.result;
     const id = r && typeof r === "object" ? r.id : r;
     if (!/^[\w-]{6,32}$/.test(typeof id === "string" ? id : "")) return { address: "", page: null };
-    return { address: `https://www.youtube.com/watch?v=${id}`, id, page: r && typeof r === "object" ? r.page : null };
+    const o = r && typeof r === "object" ? r : {};
+    return { address: `https://www.youtube.com/watch?v=${id}`, id, main: o.main === true, page: o.page || null };
   } catch {
     return { address: "", page: null };
   }
@@ -170,7 +205,15 @@ function siteKey(url) {
 async function videoAddress(m, page, sender, seen) {
   const named = typeof m.url === "string" && /^https?:/i.test(m.url) ? m.url : "";
   if (isYouTube(page)) {
-    const playing = await playerAt(sender, m.at, Boolean(seen));
+    // "Whole playlist…": the list the tab's own address plays from.
+    if (m.list === true) return youTubeList(page);
+    // A sound on its player's bar (video.js's dock: `kind` audio) is what the page plays.
+    const playing = await playerAt(sender, m.at, Boolean(seen), m.kind === "audio");
+    // The page's main player still on the video before (the page moved on to the next a moment
+    // ago and its player hasn't loaded it yet), or on an ad: the tab's own address names the
+    // video; never the last one, nor that one's formats.
+    const own = youTubeVideo(page);
+    if (own && playing.main && playing.id && playing.id !== own) return `https://www.youtube.com/watch?v=${own}`;
     if (seen && playing.address) Object.assign(seen, { id: playing.id, player: playing.page });
     return playing.address || (isYouTube(named) ? named : "");
   }
@@ -193,19 +236,25 @@ async function videoTarget(m, page, sender, seen) {
   // video's), nor the page's title (the feed's).
   const post = !youtube && Boolean(named) && named !== page;
   const feed = !youtube && m.url === null;
+  // A whole playlist (video.js's "Whole playlist…"): the list alone, neither the stream
+  // nor the title of the video playing.
+  const list = youtube && m.list === true;
   // The video's own file (video.js leaves it out beside a post a big site's reader knows), or a
   // stream it plays, still goes as `src`, with the page for its Referer. In a feed or a post, only
   // a stream known to be that player's (its poster's id, its length: an X feed's video goes as its
   // own HLS stream, not through X's API).
   const file = typeof m.src === "string" && /^https?:/i.test(m.src) ? m.src : "";
   const poster = typeof m.poster === "string" && /^https?:/i.test(m.poster) ? m.poster : "";
-  const src = file || (await streamFor(sender, { poster, duration: m.duration, strict: post || feed }));
+  // A YouTube video its player names is yt-dlp's to read from its page alone: no stream of the
+  // tab's is looked for (reading the answers the page fetched that may be streams took seconds on
+  // a slow network, before the menu could show anything).
+  const src = list || (youtube && named) ? "" : file || (await streamFor(sender, { poster, duration: m.duration, strict: post || feed }));
   if (!named && !src) return null;
   const own = named || page;
   return {
     own,
     src,
-    title: typeof m.title === "string" && !post && !feed ? m.title.slice(0, 300) : "",
+    title: typeof m.title === "string" && !post && !feed && !list ? m.title.slice(0, 300) : "",
     referrer: tab.url && tab.url !== own ? tab.url : "",
     // The cookies of what yt-dlp is given (the app files them under its host): the stream's
     // own server may not be the page's, and the page's cookies are not for it.
