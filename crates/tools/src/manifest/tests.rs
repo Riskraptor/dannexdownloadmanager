@@ -767,9 +767,11 @@ fn too_big_or_too_slow_is_nothing() {
         fetch_now(&s.url("/big.m3u8"), BUDGET).is_none(),
         "over 2 MB"
     );
-    // Each request alone fits in 400 ms; both don't.
-    assert!(fetch_now(&s.url("/slow/master.m3u8"), Duration::from_millis(1000)).is_some());
+    // Each request alone fits in 400 ms; both don't. Room to spare where both must fit, and
+    // for the giving up to be seen: a test machine under load takes longer than 250 ms
+    // twice (a full workspace run on a busy PC failed at 1 s).
+    assert!(fetch_now(&s.url("/slow/master.m3u8"), Duration::from_secs(3)).is_some());
     let at = std::time::Instant::now();
     assert!(fetch_now(&s.url("/slow/master.m3u8"), Duration::from_millis(400)).is_none());
-    assert!(at.elapsed() < Duration::from_millis(900));
+    assert!(at.elapsed() < Duration::from_secs(2));
 }
