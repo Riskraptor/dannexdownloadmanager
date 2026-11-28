@@ -68,6 +68,10 @@ enum Cmd {
         /// that account, as in the app.
         #[arg(long)]
         direct: bool,
+        /// Only this address's server: no other servers with the same file (on in the app's
+        /// Options → Connection, "Use other servers with the same file", and here unless said).
+        #[arg(long)]
+        one_server: bool,
     },
     /// The running app's downloads, as JSON (automation API; turn it on with `api on`).
     Status,
@@ -250,6 +254,10 @@ enum Cmd {
         /// Continue from the address itself, never through a debrid account (see `get`).
         #[arg(long)]
         direct: bool,
+        /// Only this address's server: no other servers with the same file (on in the app's
+        /// Options → Connection, "Use other servers with the same file", and here unless said).
+        #[arg(long)]
+        one_server: bool,
     },
 }
 
@@ -466,6 +474,7 @@ async fn run(cmd: Cmd, json: bool, accounts: Option<&dyn Accounts>) -> anyhow::R
             dns,
             adapter,
             direct,
+            one_server,
         } => {
             let dest = if output.is_dir() {
                 Destination::Dir(output)
@@ -480,6 +489,7 @@ async fn run(cmd: Cmd, json: bool, accounts: Option<&dyn Accounts>) -> anyhow::R
                 route: adapter.map_or(mdm_engine::Route::Any, |a| {
                     mdm_engine::net::route_for(&a, &mdm_engine::net::adapters())
                 }),
+                multi_source: !one_server,
                 ..opts(connections)
             };
             let opts = through_account(accounts, &url, direct, opts, json).await?;
@@ -1073,15 +1083,18 @@ async fn run(cmd: Cmd, json: bool, accounts: Option<&dyn Accounts>) -> anyhow::R
             connections,
             headers,
             direct,
+            one_server,
         } => {
+            let own = Options {
+                multi_source: !one_server,
+                ..opts(connections)
+            };
             // Through the account its address goes through (#44): the link a service gave
             // expires, and the service gives a new one.
             let opts = match mdm_engine::state::ResumeState::load(&state) {
-                Ok(saved) => {
-                    through_account(accounts, &saved.url, direct, opts(connections), json).await?
-                }
+                Ok(saved) => through_account(accounts, &saved.url, direct, own, json).await?,
                 // Download::resume says what is wrong with it.
-                Err(_) => opts(connections),
+                Err(_) => own,
             };
             let dl = Download::resume(state, parse_headers(&headers)?, opts)?;
             watch(dl, json).await

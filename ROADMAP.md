@@ -16,6 +16,25 @@ changes are in [CHANGELOG.md](CHANGELOG.md). Ideas and bug reports are welcome i
   and extras left out in a click; faster web seeds
 - ✅ Safe by default: the Mark of the Web on every download, SHA-256 shown, VirusTotal with your
   own key, a warning before opening a program disguised as a document
+- ✅ Updates that always finish: a cut-off download resumes, the proxy is used, the files go in
+  all at once or not at all, and a failed setup starts the old copy again
+- ✅ Link grabber as one plain list, each file under its real name and size; only split archives
+  grouped; pages, broken links and duplicates left unticked
+- ✅ Subscriptions: YouTube channels and playlists, podcasts and feeds whose new items download by
+  themselves, never twice
+- ✅ YouTube: the download button before the video plays, the full quality list about a second
+  after the click, a whole playlist from its watch page, the sound in stereo (not 5.1 at three
+  times the size)
+- ✅ Share a link from any app on your phone to DDM, and send a finished file to the phone
+- ✅ Convert to MP3, M4A, an MP4 for phones or a smaller video; send to OneDrive, Google Drive,
+  Dropbox, iCloud Drive or a folder; per category, by itself
+- ✅ Other servers with the same file help each download, once proven to have it: up to 7× faster
+  from a slow server with mirrors
+- ✅ Metered connections wait, downloads leave room for calls and games, data plans with cheap
+  hours and caps, and **Why is it slow?** with a one-click fix
+- 🔄 Dannex Player: watch while downloading, or without saving, with subtitles and the next
+  episode
+- 🔄 LAN Boost: your computers share their downloads at local-network speed
 
 ## Dannex 2.0.1
 
