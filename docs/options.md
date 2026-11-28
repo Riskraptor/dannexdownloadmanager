@@ -158,7 +158,7 @@ How dates and times are written in the list of downloads, the Scheduler and Stat
 
 Archives (zip, 7z, rar, tar, gz, xz), and [Link grabber](link-grabber.md).
 
-- **Extract archives when their download completes** (off by default) — every archive downloaded, as soon as it (or a split archive's last volume) is in. A Link grabber package has its own **Extract when done**.
+- **Extract archives when their download completes** (off by default) — every archive downloaded, as soon as it (or a split archive's last volume) is in. A split archive in Link grabber has its own **Extract when done**.
 - **Then move the archives to the Recycle Bin** (off by default; the Trash on macOS and Linux) — after a successful extraction only. This is also the default of a new package's **Delete archives after extracting**.
 - **What an archive holds goes** — into a folder named after it when it holds several things (the default), always into such a folder, or straight into the archive's folder.
 - Whether **7-Zip** was found: 7z and RAR archives need it.

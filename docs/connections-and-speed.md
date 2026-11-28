@@ -65,7 +65,7 @@ Two more tabs:
 
 **Download complete** shows the file's size, its address and where it was saved. Choose **Open**, **Open with...**, **Open folder** or **Close**. On Windows you can also drag the small box at the bottom right into Explorer, an email or a chat to drop the file there. The window shows above your other programs until you click it, without taking the keyboard from the one you're typing in.
 
-When several downloads finish together (a playlist, files you started at once), their boxes come one at a time, in the same place, so they never cover the screen: the one shown says how many more are waiting, and **Close all** closes them together. Downloads a queue starts, and those of a grabber project or a Link grabber package, finish quietly, with no box, as IDM's queue downloads do.
+When several downloads finish together (a playlist, files you started at once), their boxes come one at a time, in the same place, so they never cover the screen: the one shown says how many more are waiting, and **Close all** closes them together. Downloads a queue starts, and those of a grabber project, finish quietly, with no box, as IDM's queue downloads do.
 
 Tick **Don't show this again** to stop seeing it. It can be turned back on in **Options → Downloads → Show the Download complete window**.
 

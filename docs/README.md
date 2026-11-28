@@ -14,7 +14,7 @@ These pages explain each part of the program. The tutorials walk through the thi
 ## Downloading
 
 - **[Adding downloads](adding-downloads.md)** — Add URL, the clipboard, the drop target, batch downloads and lists of links, and Start Download versus Download Later.
-- **[Link grabber and archives](link-grabber.md)** — many links at once, in packages; zip, 7z and rar archives extracted when they are downloaded.
+- **[Link grabber and archives](link-grabber.md)** — many links at once, in one list with their real names and sizes; zip, 7z and rar archives extracted when they are downloaded.
 - **[Site grabber](site-grabber.md)** — explore a web site a few links deep and download its pictures, documents or media, or the whole site to read offline.
 - **[Browser integration](browser-integration.md)** — the extension for Chrome, Edge, Brave, Opera, Vivaldi and Helium (from the Chrome Web Store) and Firefox (it comes with DDM), which downloads it takes, and what happens when DDM isn't running.
 - **[Run DDM on a server](server.md)** — DDM without a window on a home server or NAS (Docker, Unraid), downloading into its folders; send it downloads from your phone or browser.

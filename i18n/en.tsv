@@ -2,10 +2,6 @@
 # context	source	translation; a catalog for another language has the same rows.
 # A '#.' line is the translator note for the row under it.
 @id	language.name	English
-#. count in the Link grabber window
-#. Link grabber: a button after a link's name: {n} other links lead to the same file (click: show them)
-#. {n} = a number (keep the braces as they are)
-@plural	+{n} link|+{n} links	+{n} link|+{n} links
 #. count in a notification by the tray icon when downloads complete; count in the tray icon's menu
 #. {n} = a number (keep the braces as they are)
 @plural	+{n} more|+{n} more	+{n} more|+{n} more
@@ -75,7 +71,7 @@
 #. in a download's log, after extracting: entries of the archive not written (links, names that would leave the folder)
 #. {n} = a number (keep the braces as they are)
 @plural	{n} entry was left out (a link, or a name leading outside the folder)|{n} entries were left out (links, or names leading outside the folder)	{n} entry was left out (a link, or a name leading outside the folder)|{n} entries were left out (links, or names leading outside the folder)
-#. count in the Batch download window; count in the Link grabber window; count in the Add Metalink window (a Metalink's files to download); count in the Add torrent window; count in torrentfiles.rs
+#. count in the Batch download window; count in the Add Metalink window (a Metalink's files to download); count in the Add torrent window; count in torrentfiles.rs; count in the Link grabber window
 #. how many files the pattern gives in all
 #. Link grabber: a package's row: {n} is its number of links
 #. {n} = a number (keep the braces as they are)
@@ -100,6 +96,10 @@
 #. Link grabber: after the ticked links' size: {n} of them have no size known (yet)
 #. {n} = a number (keep the braces as they are)
 @plural	{n} of unknown size|{n} of unknown size	{n} of unknown size|{n} of unknown size
+#. count in the Link grabber window
+#. Link grabber: a split archive's row: {n} is how many parts (volumes) of it are listed
+#. {n} = a number (keep the braces as they are)
+@plural	{n} part|{n} parts	{n} part|{n} parts
 #. count in the Add torrent window
 #. a number of peers (computers sharing a torrent), after where they came from
 #. {n} = a number (keep the braces as they are)
@@ -394,10 +394,11 @@
 #. text in remote.rs
 #. remote control page (on a phone): a magnet link or .torrent file was added; DDM reads the torrent's files first
 	Added. DDM is reading the torrent: it joins the list in a moment.	Added. DDM is reading the torrent: it joins the list in a moment.
-#. text in the Batch download window; text in a dialog box; label in the Options window; text in a download's progress window; text in the Site grabber window (Tasks → Run site grabber)
+#. text in the Batch download window; text in a dialog box; label in the Options window; text in a download's progress window; text in the Site grabber window (Tasks → Run site grabber); text in the Link grabber window
 #. noun: the web address (URL)
 #. column title: the web address (URL)
 #. column title: Site grabber: the web address a file was found at
+#. Link grabber: column title: the link's web address (URL)
 	Address	Address
 #. message or event log entry in the main window
 #. {host} = a server name such as "example.com" (keep the braces as they are)
@@ -432,9 +433,9 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Algeria	Algeria
-#. text in the Link grabber window; text in remote.rs
-#. Link grabber: the filter button showing links of every kind
+#. text in remote.rs; text in the Link grabber window
 #. remote control page (on a phone): tab: every download
+#. Link grabber: the filter button showing links of every kind
 	All	All
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber template: every sound file of the site
@@ -474,9 +475,6 @@
 	Almost ready: this finishes by itself once you're online.	Almost ready: this finishes by itself once you're online.
 #. text in errors.rs
 	already being downloaded: {path}	already being downloaded: {path}
-#. text in the Link grabber window
-#. Link grabber: the package of links the download list has already
-	Already in the list	Already in the list
 #. text in crashui.rs
 #. crash report window: the same problem has an issue on GitHub already; {number} and {title} are the issue's
 	Already reported as issue #{number}: {title}	Already reported as issue #{number}: {title}
@@ -551,15 +549,14 @@
 	Appearance	Appearance
 #. text in the dates and times (the Scheduler window, the download list, Statistics)
 	April	April
-#. window title in extracting archives (a download's log, the Archive password window); text in extracting archives (a download's log, the Archive password window); text in the Link grabber window
+#. window title in extracting archives (a download's log, the Archive password window); text in extracting archives (a download's log, the Archive password window)
 #. what a screen reader calls the Archive password window's box
-#. what a screen reader calls Link grabber's password box
 	Archive password	Archive password
-#. text in the Link grabber window; group box title in the Options window; text in the Options window; text in the Site grabber window (Tasks → Run site grabber)
-#. Link grabber: a filter button: links to archives (zip, rar, 7z) and disc images
+#. group box title in the Options window; text in the Options window; text in the Site grabber window (Tasks → Run site grabber); text in the Link grabber window
 #. Options → Archives: group box title
 #. tab title: extracting downloaded archives, and Link grabber
 #. Site grabber: a file type to collect (zip, rar, 7z…)
+#. Link grabber: a filter button: links to archives (zip, rar, 7z) and disc images
 	Archives	Archives
 #. text in the Options window
 #. Options page title: extracting downloaded archives, and Link grabber
@@ -619,9 +616,9 @@
 #. {mb} and {hours} are input boxes, drawn where they stand in the translation; keep the one line break: the second line sits under the first box
 #. {mb} = a number of megabytes; {hours} = a number of hours (keep the braces as they are)
 	At most {mb} MBytes\nin any {hours} hours	At most {mb} MBytes\nin any {hours} hours
-#. text in the Link grabber window; text in the Site grabber window (Tasks → Run site grabber)
-#. Link grabber: a filter button: links to sound files (music)
+#. text in the Site grabber window (Tasks → Run site grabber); text in the Link grabber window
 #. Site grabber: a file type to collect
+#. Link grabber: a filter button: links to sound files (music)
 	Audio	Audio
 #. text in the Download video window
 #. a choice in the Download video window: only the sound; {type} is MP3, M4A…
@@ -643,8 +640,7 @@
 #. checkbox in the Options window; text in the Options window
 #. checkbox: the User-Agent is the default browser's, which DDM finds itself
 	Automatic	Automatic
-#. text in the Link grabber window; text in remote.rs
-#. Link grabber: the package's category: each file's own, by its type (the first choice of the drop-down)
+#. text in remote.rs
 #. remote control page (on a phone): category choice: the category follows the file's type
 	Automatic (by file type)	Automatic (by file type)
 #. text in the speed graphs (a download's progress window, the main window's status bar)
@@ -729,7 +725,7 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	British Indian Ocean Territory	British Indian Ocean Territory
-#. text in the Link grabber window; button in the Link grabber window; button in the Options window
+#. button in the Options window; text in the Link grabber window; button in the Link grabber window
 #. verb: choose a folder
 	Browse	Browse
 #. button in categories.rs; button in the Options window; text in a download's Properties window; button in the Site grabber window (Tasks → Run site grabber)
@@ -788,7 +784,7 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Canada	Canada
-#. button in the Batch download window; button in categories.rs; text in the Checksum window; button in a dialog box; button in extracting archives (a download's log, the Archive password window); button in the Find window; button in gallerydlg.rs; text in the Link grabber window; text in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in langpick.rs; button in the Add Metalink window (a Metalink's files to download); text in the File missing window (a finished download whose file was deleted or moved); button in the Options window; button in a download's progress window; text in remote.rs; button in the Scheduler window; button in the Site grabber window (Tasks → Run site grabber); button in the toolbar and its Customize toolbar window (View → Toolbar); button in the Add torrent window; button in the Download video window
+#. button in the Batch download window; button in categories.rs; text in the Checksum window; button in a dialog box; button in extracting archives (a download's log, the Archive password window); button in the Find window; button in gallerydlg.rs; text in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in langpick.rs; button in the Add Metalink window (a Metalink's files to download); text in the File missing window (a finished download whose file was deleted or moved); button in the Options window; button in a download's progress window; text in remote.rs; button in the Scheduler window; button in the Site grabber window (Tasks → Run site grabber); button in the toolbar and its Customize toolbar window (View → Toolbar); button in the Add torrent window; button in the Download video window; text in the Link grabber window
 #. button: stop downloading the update
 	Cancel	Cancel
 #. text in errors.rs
@@ -820,8 +816,7 @@
 	Category folder	Category folder
 #. text in categories.rs
 	Category properties	Category properties
-#. text in the Link grabber window; text in the Site grabber window (Tasks → Run site grabber)
-#. Link grabber: the category the package's downloads go in (a label before its drop-down)
+#. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: label of the category its downloads are listed under
 	Category:	Category:
 #. text in countries.rs
@@ -1231,9 +1226,6 @@
 #. button: deletes the category
 #. verb: delete the item
 	Delete	Delete
-#. checkbox in the Link grabber window
-#. Link grabber check box: after extracting, the archives go to the Recycle Bin
-	Delete archives after extracting	Delete archives after extracting
 #. window title in a dialog box
 	Delete category	Delete category
 #. text in the Site grabber window (Tasks → Run site grabber)
@@ -1302,10 +1294,10 @@
 	DNS:	DNS:
 #. text in a dialog box
 	Do you want to create it?	Do you want to create it?
-#. text in the Link grabber window; text in the download list (sizes, speeds, status); text in the Site grabber window (Tasks → Run site grabber)
-#. Link grabber: a filter button: links to documents (pdf, doc, ebooks)
+#. text in the download list (sizes, speeds, status); text in the Site grabber window (Tasks → Run site grabber); text in the Link grabber window
 #. category name: documents (pdf, doc…)
 #. Site grabber: a file type to collect
+#. Link grabber: a filter button: links to documents (pdf, doc, ebooks)
 	Documents	Documents
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: what the All documents template collects
@@ -1490,9 +1482,6 @@
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: under "Make the pages work offline"
 	Each file is saved where its address says, and each page and style sheet is changed once downloaded. Right-click the project, then Open offline copy.	Each file is saved where its address says, and each page and style sheet is changed once downloaded. Right-click the project, then Open offline copy.
-#. text in the Link grabber window
-#. Link grabber, in the empty "Save to" box: each file goes to its category's folder (Options → Save to)
-	Each file's category folder	Each file's category folder
 #. text in the theme picker (View → Theme → Choose a theme...)
 #. theme picker, under the accent colours: each theme remembers its own accent and toolbar icons
 	Each theme keeps its own accent colour and toolbar icons.	Each theme keeps its own accent colour and toolbar icons.
@@ -1633,7 +1622,7 @@
 #. button: extract the archive with the password typed
 	Extract	Extract
 #. checkbox in the Options window
-#. Options → Archives check box (a Link grabber package has its own "Extract when done")
+#. Options → Archives check box (a split archive in Link grabber has its own "Extract when done")
 	Extract archives when their download completes	Extract archives when their download completes
 #. text in the Link grabber window
 #. Link grabber check box: extract the package's archives once they are downloaded
@@ -1924,9 +1913,9 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Grenada	Grenada
-#. text in the Link grabber window
-#. Link grabber check box: links shown in their packages (a split archive's volumes, a page's links); unticked, one list
-	Group into packages	Group into packages
+#. checkbox in the Link grabber window
+#. Link grabber check box: the links shown under a row for each web site they are on
+	Group by site	Group by site
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Guadeloupe	Guadeloupe
@@ -1983,7 +1972,7 @@
 #. text in a download's progress window; text in standard windows
 #. tooltip of the title-bar button of a download's progress window that hides it to the notification area (system tray); the download goes on
 	Hide to the notification area (the download goes on)	Hide to the notification area (the download goes on)
-#. checkbox in the Link grabber window; text in the Link grabber window; checkbox in the Options window
+#. checkbox in the Options window; checkbox in the Link grabber window; text in the Link grabber window
 #. Link grabber check box: links to web pages (HTML files) are not shown
 	Hide web pages	Hide web pages
 #. text in the Options window
@@ -2036,9 +2025,9 @@
 #. text in the Options window
 #. Options → DNS settings: checkbox: when the chosen DNS can't be reached, use the system's instead
 	If it can't be reached, use the system's DNS	If it can't be reached, use the system's DNS
-#. text in the Link grabber window; text in the Site grabber window (Tasks → Run site grabber)
-#. Link grabber: a filter button: links to pictures (jpg, png, gif)
+#. text in the Site grabber window (Tasks → Run site grabber); text in the Link grabber window
 #. Site grabber: a file type to collect
+#. Link grabber: a filter button: links to pictures (jpg, png, gif)
 	Images	Images
 #. message or event log entry in the main window; text in the Options window
 #. title of a file dialog and of a message box: Tasks → Import, a list of addresses read from a file (the command's name, not a past tense such as "imported")
@@ -2330,7 +2319,7 @@
 #. text in the theme picker (View → Theme → Choose a theme...)
 #. theme picker: the toolbar's icons as thin coloured lines
 	Line	Line
-#. window title in the Link grabber window; group box title in the Options window
+#. group box title in the Options window; window title in the Link grabber window
 #. Options → Archives: group box title
 	Link grabber	Link grabber
 #. text in the Link grabber window
@@ -2621,14 +2610,13 @@
 #. text in a download's progress window
 #. column title: connection number (abbreviation of Number)
 	N.	N.
-#. text in the Link grabber window; text in the Add Metalink window (a Metalink's files to download); text in the Site grabber window (Tasks → Run site grabber); text in the Add torrent window
+#. text in the Add Metalink window (a Metalink's files to download); text in the Site grabber window (Tasks → Run site grabber); text in the Add torrent window; text in the Link grabber window
 #. column title: file name
 	Name	Name
 #. text in the Scheduler window
 #. Scheduler → New queue: the line over the name box
 	Name of the new queue:	Name of the new queue:
-#. text in categories.rs; text in the Link grabber window; text in the Options window; text in rssdlg.rs
-#. Link grabber: the package's name (a label before its box)
+#. text in categories.rs; text in the Options window; text in rssdlg.rs
 #. RSS feeds window, Download rules: the rule's name
 	Name:	Name:
 #. text in the Options window
@@ -2927,9 +2915,6 @@
 	Once on	Once on
 #. text in the Options window
 	One address per line; * stands for any text: example.com/private/*	One address per line; * stands for any text: example.com/private/*
-#. text in the Link grabber window
-#. Link grabber, a link's status: the server has the file
-	Online	Online
 #. text in a download's Properties window
 #. tooltip of the greyed Move button in File Properties
 	Only a finished download, or one not started yet, can be moved	Only a finished download, or one not started yet, can be moved
@@ -3022,9 +3007,6 @@
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: the Type drop-down's choice for the files of no type listed
 	Other files	Other files
-#. text in the Link grabber window
-#. tooltip of the mark on a Link grabber row that has other links to the same file
-	Other links to the same file: show or hide them	Other links to the same file: show or hide them
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: label of the user's own file extensions to collect
 	Other types:	Other types:
@@ -3037,9 +3019,6 @@
 #. checkbox in the Options window
 #. Options → General → Download panels: the button shows over videos (<video> players)
 	Over videos	Over videos
-#. text in the Link grabber window
-#. Link grabber: the box that edits the selected package
-	Package	Package
 #. text in gallerydlg.rs; text in the Download video window
 	Page address	Page address
 #. text in the Site grabber window (Tasks → Run site grabber)
@@ -3095,8 +3074,7 @@
 	Part files stay here until their downloads complete. On another drive\nthan a download's folder, its file is then copied over. DDM removes\nleftovers by itself. Empty it to write next to each file again.	Part files stay here until their downloads complete. On another drive\nthan a download's folder, its file is then copied over. DDM removes\nleftovers by itself. Empty it to write next to each file again.
 #. text in the Batch download window; text in a dialog box; text in the Options window; label in the Options window
 	Password	Password
-#. text in the Link grabber window; text in the Options window; text in a download's Properties window; text in the Site grabber window (Tasks → Run site grabber)
-#. Link grabber: the package's archives' password (a label before its box)
+#. text in the Options window; text in a download's Properties window; text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: label of the site's password
 	Password:	Password:
 #. text in the Add torrent window
@@ -3195,10 +3173,10 @@
 #. text in the Options window
 #. Options → General → Add browser: label before the browser's program (its file)
 	Program:	Program:
-#. text in the Link grabber window; text in the download list (sizes, speeds, status); text in the Options window; text in the Site grabber window (Tasks → Run site grabber)
-#. Link grabber: a filter button: links to programs and installers (exe, msi, apk)
+#. text in the download list (sizes, speeds, status); text in the Options window; text in the Site grabber window (Tasks → Run site grabber); text in the Link grabber window
 #. category name: programs and installers (exe, msi)
 #. Site grabber: a file type to collect (exe, msi, dmg…)
+#. Link grabber: a filter button: links to programs and installers (exe, msi, apk)
 	Programs	Programs
 #. window title in the Options window
 #. window title: how a download's progress window opens (Options → Downloads → The progress window → Edit...)
@@ -3432,9 +3410,6 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Saint Vincent and the Grenadines	Saint Vincent and the Grenadines
-#. text in the Link grabber window
-#. Link grabber: a mark after a link's name: another link above leads to the same file
-	Same file	Same file
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Samoa	Samoa
@@ -3449,6 +3424,9 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Saudi Arabia	Saudi Arabia
+#. text in the Link grabber window
+#. Link grabber check box before a folder: every ticked file is saved there (unticked, each to its category's folder)
+	Save all to:	Save all to:
 #. text in a dialog box
 	Save As	Save As
 #. text in gallerydlg.rs; text in the Add Metalink window (a Metalink's files to download); text in the Options window; text in the Add torrent window; text in the Download video window
@@ -3456,8 +3434,7 @@
 	Save to	Save to
 #. text in a download's progress window; text in a download's Properties window
 	Save To:	Save To:
-#. text in the Link grabber window; text in rssdlg.rs; text in the Site grabber window (Tasks → Run site grabber)
-#. Link grabber: the folder the package's files go to (a label before its box)
+#. text in rssdlg.rs; text in the Site grabber window (Tasks → Run site grabber)
 #. RSS feeds window, Download rules: the folder the rule's torrents go to
 #. Site grabber: label of the folder the files go to
 	Save to:	Save to:
@@ -3622,16 +3599,9 @@
 #. View → Tray icon: a check item; the tray icon's tooltip says how many downloads run and how fast, and each one's progress
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 	Show download s&peed in the tray tooltip	Show download s&peed in the tray tooltip
-#. text in the Link grabber window
-#. tooltip of Link grabber's All filter button
-	Show links of every kind (Alt+1)	Show links of every kind (Alt+1)
 #. text in extension.rs
 #. button in the browser extension's window: open the tutorial that adds the extension
 	Show me how	Show me how
-#. text in the Link grabber window
-#. tooltip of a Link grabber filter button; {kind} is its kind of file (Video, Images…); its box ticks them all
-#. {n} = a number (keep the braces as they are)
-	Show only {kind} links (Alt+{n}); its box ticks them all	Show only {kind} links (Alt+{n}); its box ticks them all
 #. text in a download's progress window
 #. checkbox (Options → Downloads, the progress window's When done tab): show the Download complete window when a file finishes
 	Show the Download complete window	Show the Download complete window
@@ -3676,9 +3646,6 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Sint Maarten	Sint Maarten
-#. text in the Link grabber window
-#. Link grabber: column title: the web site the link points to (example.com)
-	Site	Site
 #. window title in the Site grabber window (Tasks → Run site grabber)
 #. title of the Site grabber window (Tasks → Run site grabber)
 	Site grabber	Site grabber
@@ -3701,17 +3668,14 @@
 #. page title in the Options window
 #. Options → Sites Logins: the page's title
 	Sites that need a login	Sites that need a login
-#. text in the Link grabber window; text in the Add Metalink window (a Metalink's files to download); text in a download's progress window; text in the Scheduler window; text in the Site grabber window (Tasks → Run site grabber); text in the Add torrent window
-#. column title: file size
+#. text in the Add Metalink window (a Metalink's files to download); text in a download's progress window; text in the Scheduler window; text in the Site grabber window (Tasks → Run site grabber); text in the Add torrent window; text in the Link grabber window
 #. column title: the file's size
+#. column title: file size
 	Size	Size
 #. text in the Download video window
 	size unknown	size unknown
 #. text in a download's Properties window
 	Size:	Size:
-#. text in the Link grabber window
-#. Link grabber, under its list: every link has been looked up; {total} is how many
-	Sizes looked up: {total}	Sizes looked up: {total}
 #. text in a download's progress window; text in torrentfiles.rs
 #. a torrent file the user chose not to download
 #. status of a torrent file the user chose not to download
@@ -3748,9 +3712,6 @@
 	Some	Some
 #. text in a dialog box
 	Some of the torrent's files are already in this folder:	Some of the torrent's files are already in this folder:
-#. text in the Link grabber window
-#. tooltip of a Link grabber column title
-	Sort by this column (again: the other way, then as on the page)	Sort by this column (again: the other way, then as on the page)
 #. text in the Options window
 	Sound file	Sound file
 #. text in the Site grabber window (Tasks → Run site grabber)
@@ -3845,8 +3806,7 @@
 	State	State
 #. window title in the Statistics window (Downloads → Statistics)
 	Statistics	Statistics
-#. text in the Link grabber window; group box title in the Options window; text in a download's progress window; text in the Scheduler window
-#. column title: Link grabber: what looking the link up found (Online, Offline…)
+#. group box title in the Options window; text in a download's progress window; text in the Scheduler window
 #. noun: label before the download's state
 #. column title: the download's state
 	Status	Status
@@ -3985,9 +3945,6 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Tanzania	Tanzania
-#. text in the Options window
-#. \\n starts a new line: break lines where they fit the translation
-	Tasks → Link grabber, or the browser's "Download all links": a split\narchive's volumes are one package, the other links of a page another.	Tasks → Link grabber, or the browser's "Download all links": a split\narchive's volumes are one package, the other links of a page another.
 #. text in the theme picker (View → Theme → Choose a theme...)
 #. an accent colour's name (View → Theme → Choose a theme...)
 	Teal	Teal
@@ -4489,9 +4446,6 @@
 #. tooltip of Link grabber's Tick all button
 	Tick every link shown (Ctrl+A)	Tick every link shown (Ctrl+A)
 #. text in the Link grabber window
-#. what a screen reader calls the box on a Link grabber filter button; {kind} is its kind of file (Video, Images…)
-	Tick every {kind} link	Tick every {kind} link
-#. text in the Link grabber window
 #. Link grabber button: untick every link shown
 	Tick none	Tick none
 #. text in the Choose columns window (View → Choose columns)
@@ -4629,8 +4583,7 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Tuvalu	Tuvalu
-#. text in the Link grabber window; text in the Site grabber window (Tasks → Run site grabber)
-#. Link grabber: column title: the file's type (its extension: PDF, ZIP)
+#. text in the Site grabber window (Tasks → Run site grabber)
 #. column title: Site grabber: a file's type (its extension: JPG, PDF…)
 	Type	Type
 #. text in rssdlg.rs
@@ -4785,9 +4738,6 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Vanuatu	Vanuatu
-#. text in the Link grabber window
-#. Link grabber: the package of links that belong to no other
-	Various files	Various files
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Vatican City	Vatican City
@@ -4805,10 +4755,10 @@
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. {version} = a version number (keep the braces as they are)
 	Version {version} ({commit})	Version {version} ({commit})
-#. text in the Link grabber window; text in the download list (sizes, speeds, status); text in the Site grabber window (Tasks → Run site grabber)
-#. Link grabber: a filter button: links to video files
+#. text in the download list (sizes, speeds, status); text in the Site grabber window (Tasks → Run site grabber); text in the Link grabber window
 #. category name: video files
 #. Site grabber: a file type to collect
+#. Link grabber: a filter button: links to video files
 	Video	Video
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: what the All video template collects
@@ -4888,6 +4838,9 @@
 #. value in a column's filter list in the download list
 #. where a download comes from: Web (web or FTP server) or Torrent (BitTorrent)
 	Web	Web
+#. text in the Link grabber window
+#. Link grabber, in a link's Size column: the link leads to a web page, not a file
+	Web page	Web page
 #. text in a download's Properties window
 #. File Properties: label over the address of the web page the download came from
 	Web page it came from:	Web page it came from:
