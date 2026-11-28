@@ -57,7 +57,7 @@ SIZES = [16, 20, 24, 32, 40, 48, 64, 128, 256]
 MARKS = [16, 20, 24, 32, 40, 48]
 # The extension's toolbar button sizes (its manifest's default_icon, background.js ICONS).
 TOOLBAR = (16, 24, 32)
-# The tray's 3D look while downloads run (crates/app/src/tray.rs, picture_rgba): a dim indigo
+# The tray's 3D look while downloads run (crates/app/src/tray/picture.rs, picture_rgba): a dim indigo
 # groove along the icon's foot, filled in amber.
 TRAY_TRACK = (0x4A, 0x58, 0xA8, 0xFF)
 TRAY_FILL = (0xFF, 0xB2, 0x3E, 0xFF)

@@ -1,4 +1,4 @@
-"""Makes the HLS parity corpus again (crates/tools/src/manifest.rs, `streams_are_read_as_yt_dlp_lists_them`):
+"""Makes the HLS parity corpus again (crates/tools/src/manifest/tests.rs, `streams_are_read_as_yt_dlp_lists_them`):
 yt-dlp's own answers for streams served on this computer only. manifest.rs's CORPUS says what
 each file holds, which yt-dlp made it and with which command line.
 

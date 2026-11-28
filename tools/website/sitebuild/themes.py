@@ -46,11 +46,19 @@ radius = 6
 focus = "ring"'''
 
 
+def palette_source() -> str:
+    """The app's palette module, its root and its parts (crates/app/src/palette.rs and
+    palette/, its tests left out), in one text: the root first, then the parts by name."""
+    src = ROOT / "crates" / "app" / "src"
+    parts = sorted(p for p in (src / "palette").glob("*.rs") if p.name != "tests.rs")
+    return "\n".join(p.read_text("utf-8") for p in [src / "palette.rs", *parts])
+
+
 def theme_keys() -> dict[str, list[tuple[str, str]]]:
-    """The keys a theme file can set, read from crates/app/src/palette.rs (the colour roles and
+    """The keys a theme file can set, read from the app's palette module (the colour roles and
     the sizes with their descriptions, the control styles), so the page never drifts from what
     the app reads (themefile.rs)."""
-    src = (ROOT / "crates" / "app" / "src" / "palette.rs").read_text("utf-8")
+    src = palette_source()
     keys = re.findall(r'(?m)^\s+[a-z_0-9]+: "([a-z0-9.-]+)", "([^"]+)" =', src)
     sizes = [k for k in keys if k[0] in ("border", "focus-line") or k[0].startswith(("radius", "chevron.width", "font.", "list.row", "list.header", "tooltip."))]
     colors = [k for k in keys if k not in sizes]
@@ -58,7 +66,7 @@ def theme_keys() -> dict[str, list[tuple[str, str]]]:
     for k, v in re.findall(r'\("([a-z-]+)", "([a-z-]+)"\) =>', src):
         styles.setdefault(k, []).append(v)
     if len(colors) < 50 or len(sizes) < 5 or len(styles) < 4:
-        sys.exit("crates/app/src/palette.rs: the theme keys couldn't be read (build.py theme_keys)")
+        sys.exit("crates/app/src/palette: the theme keys couldn't be read (build.py theme_keys)")
     return {"colors": colors, "sizes": sizes, "controls": [(k, ", ".join(v)) for k, v in styles.items()]}
 
 
