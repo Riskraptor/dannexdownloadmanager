@@ -263,5 +263,8 @@ async fn a_pairing_is_kept_across_a_restart() {
     assert_eq!(again.id(), a.lan.id());
     let peers = again.peers();
     assert_eq!(peers.len(), 1);
-    assert_eq!((peers[0].id.as_str(), peers[0].name.as_str()), (b.lan.id().as_str(), "WORK-PC"));
+    assert_eq!(
+        (peers[0].id.as_str(), peers[0].name.as_str()),
+        (b.lan.id().as_str(), "WORK-PC")
+    );
 }
