@@ -49,6 +49,16 @@ unRAR restriction for its RAR code), run as a separate program when the user has
 It is neither bundled nor linked: UnRAR's licence doesn't allow its code in a GPL program, and a
 built-in 7z decoder made DDM about 1 MB larger.
 
+## Dannex Player
+
+The Dannex Player (Play, Watch now) is [mpv](https://mpv.io/), by the mpv, MPlayer and mplayer2
+projects (GNU GPL 2.0 or later; its builds also LGPL 2.1 or later parts, FFmpeg's among them),
+run as a separate program with DDM's own settings. It is neither bundled nor linked: on Windows
+and macOS DDM downloads the official build from
+[mpv's own releases](https://github.com/mpv-player/mpv/releases) when the player is first wanted,
+checked against the SHA-256 GitHub publishes for that file, and keeps it up to date; on Linux it
+uses the system's mpv package. Its source is at <https://github.com/mpv-player/mpv>.
+
 System resources used at run time and **not** bundled: Windows fonts (Segoe UI, Tahoma,
 Arial) and each system's own file-type icons (the Windows shell's, macOS Finder's, the Linux
 desktop's icon theme).

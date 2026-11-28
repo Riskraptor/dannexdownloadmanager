@@ -27,7 +27,7 @@ use crate::store;
 use crate::winui;
 use mdm_ipc as ipc;
 
-#[path = "player.rs"]
+#[path = "player/mod.rs"]
 pub(crate) mod player;
 /// Site grabber's part of the main window (its projects in the tree, the wizard, the files added).
 mod sitegrab;
@@ -51,6 +51,8 @@ mod removal;
 mod renames;
 mod speed;
 // Videos and galleries, torrents and their feeds.
+/// The Dannex Player's side of the main window.
+mod player_cmds;
 mod rss_feeds;
 mod torrent_cmds;
 mod video_cmds;

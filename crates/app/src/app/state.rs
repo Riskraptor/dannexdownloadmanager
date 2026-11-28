@@ -281,6 +281,8 @@ pub struct App {
     /// Torrents' folders looked at beside the window (#743): a paired device's before it is
     /// added, one through the debrid account for files already there (`poll_torrent_checks`).
     pub(super) torrent_checks: Vec<std::sync::mpsc::Receiver<TorrentChecked>>,
+    /// The Dannex Player's side here: torrents waiting to play, Watch now's endings (player).
+    pub(super) players: super::player_cmds::player_side::Players,
     /// A finished queue asked to turn the computer off: the countdown, cancellable.
     pub(super) turn_off: Option<dialogs::TurnOffCountdown>,
     /// A finished queue asked to exit.
@@ -444,6 +446,8 @@ impl Drop for App {
         }
         // An archive being extracted stops; its staging folder goes with it.
         self.extracts.stop();
+        // A player streaming from DDM closes with it (its stream is gone).
+        player::shutdown();
         // Torrents stop with their pieces saved, so the next start goes on from them.
         self.torrent_host.shutdown(&self.rt);
         // No wake for a queue DDM won't be there to start (Linux's alarm would outlive it).
@@ -776,6 +780,7 @@ impl App {
             leftovers: None,
             sweep_at_start,
             torrent_checks: Vec::new(),
+            players: Default::default(),
             turn_off: None,
             exit_requested: false,
             global: std::sync::Arc::new(mdm_engine::limiter::Limiter::new(None)),

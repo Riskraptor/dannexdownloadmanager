@@ -736,14 +736,19 @@ impl TorrentDialog {
         }
 
         // The bottom row, each button as wide as its label in this language (#192).
-        let [now_at, later_at, cancel_at] = winui::buttons_to_right(
+        let [watch_at, now_at, later_at, cancel_at] = winui::buttons_to_right(
             &p,
             589.0,
             6.0,
-            &[("Download Now", 105.0), ("Later", 91.0), ("Cancel", 91.0)],
+            &[
+                ("Watch now", 91.0),
+                ("Download Now", 105.0),
+                ("Later", 91.0),
+                ("Cancel", 91.0),
+            ],
             160.0,
         )[..] else {
-            unreachable!("three buttons")
+            unreachable!("four buttons")
         };
         // #39: its files' start first, to watch a video while it downloads (also later, from
         // its right-click menu). Its caption stops before the buttons.
@@ -754,9 +759,33 @@ impl TorrentDialog {
             // i18n: Add torrent, a checkbox: download the files from their start, to watch a video while it downloads
             "Download in order",
             has,
-            Some(o.x + now_at.0),
+            Some(o.x + watch_at.0),
         );
         let ready = has && count > 0 && !self.folder.trim().is_empty() && !busy;
+        // Watch now (the Dannex Player): plays at once without saving it (crate::app::player::
+        // watch), for a torrent with a video or sound file.
+        let watchable = ready
+            && self.meta.as_ref().is_some_and(|m| {
+                m.files
+                    .iter()
+                    .any(|f| !f.padding && crate::app::player::playable(&f.path))
+            });
+        if winui::button(
+            ui,
+            r(o, watch_at.0, 428.0, watch_at.1, 21.0),
+            // i18n: Add torrent's button: play the torrent at once in the Dannex Player without saving it (it goes when the player closes, unless kept)
+            "Watch now",
+            kind(watchable, false),
+            false,
+            None,
+        )
+        .clicked()
+            && watchable
+        {
+            crate::app::player::ask_watch_now(ui.ctx());
+            self.start_now = Some(true);
+            return Outcome::Done(());
+        }
         let now = winui::button(
             ui,
             r(o, now_at.0, 428.0, now_at.1, 21.0),

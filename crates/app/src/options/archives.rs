@@ -128,5 +128,27 @@ impl OptionsDialog {
             o.x + 400.0,
             13.0,
         );
+        // The Dannex Player, where DDM installs it (Windows, macOS): got and kept up to date by
+        // itself while ticked (the setup's choice first). Applied at once (its own file in the
+        // tools folder, `mdm_tools::mpv::set_wanted`), as the player's look answers it.
+        if mdm_tools::mpv::installs()
+            && let Some(look) = crate::app::player::found(Some(ui.ctx()))
+        {
+            // i18n: Options → Archives: group box title: DDM's own video and sound player
+            group(ui, o, 16.0, 410.0, 392.0, 46.0, "Dannex Player");
+            let mut on = look.wanted;
+            if winui::checkbox_light(
+                ui,
+                o + vec2(30.0, 428.0),
+                &mut on,
+                // i18n: Options → Archives → Dannex Player: checkbox; DDM installs its player by itself and keeps it up to date
+                "Install and keep up to date",
+                true,
+            )
+            .clicked()
+            {
+                crate::app::player::set_wanted(on);
+            }
+        }
     }
 }

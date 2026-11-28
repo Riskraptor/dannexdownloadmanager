@@ -571,6 +571,16 @@ impl App {
         if Some(id) == early {
             return;
         }
+        // A torrent watched without saving (Watch now) is no download to announce: it goes when
+        // its player closes, unless kept.
+        if self.items.iter().any(|i| {
+            i.id == id
+                && i.torrent
+                    .as_ref()
+                    .is_some_and(|t| player::watch::unsaved(&t.hash))
+        }) {
+            return;
+        }
         // Notify when downloads complete: those whose Download complete window doesn't open.
         if self.settings.notify_complete
             && !this_file

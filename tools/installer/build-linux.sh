@@ -86,6 +86,9 @@ tar -C "$stage" -czf "$dist/$name.tar.gz" "$name"
 # libxkbcommon-x11 (winit's keyboard under X11, and XWayland, DDM's default in a Wayland session)
 # the window panics at start; EGL draws Wayland windows; without the CA certificates no download
 # starts, HTTP ones too ("No CA certificates were loaded from the system"). GTK pulls in the rest.
+# mpv is recommended (installed with the package unless the system is told not to): it is the
+# Dannex Player (Play, Watch now; crates/app/src/player). Without it DDM offers to install it
+# through the package manager. The AppImage and the tar.gz use the system's mpv the same way.
 # The browsers' host manifests for everyone (#266), in the .deb and .rpm only: each folder the
 # browsers read them from (/etc/opt/chrome, /etc/chromium, /etc/opt/edge, /usr/lib/mozilla and
 # /usr/lib64/mozilla), naming /usr/bin/dannexdownloadmanager-nmhost. The package owns them, so
@@ -105,6 +108,7 @@ Version: $version
 Architecture: amd64
 Maintainer: Dannex Download Manager <https://github.com/Riskraptor/dannexdownloadmanager>
 Depends: libc6 (>= $glibc), libgtk-3-0, libgl1, libegl1, libxkbcommon0, libxkbcommon-x11-0, ca-certificates
+Recommends: mpv
 Section: net
 Priority: optional
 Homepage: https://github.com/Riskraptor/dannexdownloadmanager
@@ -125,6 +129,7 @@ Summary: Download manager
 License: GPL-3.0-or-later
 URL: https://github.com/Riskraptor/dannexdownloadmanager
 Requires: glibc >= $glibc, gtk3, mesa-libGL, mesa-libEGL, libxkbcommon, libxkbcommon-x11, ca-certificates
+Recommends: mpv
 AutoReqProv: no
 
 %description
