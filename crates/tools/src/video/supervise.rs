@@ -88,6 +88,8 @@ impl Plan {
         } else {
             selector.to_owned()
         };
+        // The sound in stereo when the site has it, not its 5.1 at two to three times the size.
+        let format = crate::resolve::stereo_first(&format);
         // What comes down is the sound as the site has it, not the file the choice's size
         // estimated: the progress follows yt-dlp's own total.
         let expected = if convert.is_some() { None } else { expected };
@@ -222,9 +224,11 @@ pub(super) fn with_selector(ours: &[String], selector: &str) -> Vec<String> {
 /// that height, else the best video there is, always a video (`b` alone would take a sound-only
 /// format when no video is left; live 2026-11-05). None when the choice names no height.
 pub(super) fn relaxed(selector: &str) -> Option<String> {
-    selector
-        .contains("[height=")
-        .then(|| format!("{}/bv*+ba/bv*", selector.replace("[height=", "[height<=")))
+    selector.contains("[height=").then(|| {
+        let below = selector.replace("[height=", "[height<=");
+        let any = crate::resolve::stereo_first("bv*+ba");
+        format!("{below}/{any}/bv*")
+    })
 }
 
 /// Runs the download, and again when a run fails in a way a new look-up can mend:

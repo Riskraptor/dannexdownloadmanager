@@ -281,6 +281,8 @@ impl Master {
                 tbr: f.tbr,
                 // A variant of an HLS playlist: its pieces need ffmpeg to make one file (#569).
                 hls: true,
+                // A playlist's CHANNELS aren't read: its variants are offered whole.
+                channels: None,
             })
             .collect();
         if !ties_are_harmless(&formats) {

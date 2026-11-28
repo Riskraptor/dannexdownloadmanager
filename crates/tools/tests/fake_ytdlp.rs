@@ -537,7 +537,8 @@ fn job_checks(me: &Path) {
     assert_eq!(files, ["Şirin ğüş.mp4"]);
 
     // #569: no ffmpeg (none given here), the sound alone: yt-dlp is asked for one that comes as
-    // a file first, and what it joined from HLS pieces is saved for what it is, raw AAC.
+    // a file first (each in stereo first), and what it joined from HLS pieces is saved for what
+    // it is, raw AAC.
     let (p, files, out) = download_as(me, "hls-audio", &none, "ba", "Talk");
     match &p.state {
         State::Done(f) => assert_eq!(f.file_name().unwrap().to_string_lossy(), "Talk.aac"),
@@ -546,7 +547,7 @@ fn job_checks(me: &Path) {
     assert_eq!(files, ["Talk.aac"]);
     assert_eq!(
         std::fs::read_to_string(out.path().join("format.txt")).unwrap(),
-        "ba[protocol!*=m3u8]/ba"
+        "ba[protocol!*=m3u8][audio_channels<=?2]/ba[protocol!*=m3u8]/ba[audio_channels<=?2]/ba"
     );
     // A file that is what it's named: as it is.
     let (p, files, _o) = download_as(me, "", &none, "ba", "Talk");

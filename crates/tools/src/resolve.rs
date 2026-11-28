@@ -76,6 +76,9 @@ pub struct Format {
     /// Comes as an HLS stream (yt-dlp's `protocol` `m3u8`, `m3u8_native`): its pieces make a
     /// proper file only once ffmpeg has put them into one (#569).
     pub hls: bool,
+    /// The sound's channels when the site says (yt-dlp's `audio_channels`): 2 for stereo, 6 for
+    /// YouTube's 5.1 tracks ([`stereo_first`]).
+    pub channels: Option<u32>,
 }
 
 /// One line of the choice list: what to show and what to ask yt-dlp for.
@@ -214,6 +217,7 @@ struct RawFormat {
     filesize_approx: Option<u64>,
     tbr: Option<f64>,
     protocol: Option<String>,
+    audio_channels: Option<u32>,
 }
 
 /// A size as yt-dlp gives it: a count of bytes, or nothing known. Wikimedia Commons' transcodes
@@ -277,6 +281,7 @@ pub fn parse(json: &[u8]) -> Option<Video> {
                 exact: f.filesize.is_some(),
                 tbr: f.tbr,
                 hls: f.protocol.as_deref().is_some_and(|p| p.contains("m3u8")),
+                channels: f.audio_channels,
             })
             .collect(),
         subtitles: tracks(raw.subtitles),
@@ -572,6 +577,45 @@ pub fn without_remuxing(selector: &str) -> String {
         .join("/")
 }
 
+/// A sound most people's speakers play, and the smaller one: two channels at most, or a count
+/// the site doesn't give (yt-dlp's `audio_channels`, `?`: unknown passes). yt-dlp's own order
+/// takes the most channels first, and YouTube's 5.1 tracks are two to three times the size of
+/// its stereo ones (about 27 MB for ten minutes, at any resolution, even 144p), which the
+/// page's own quality rows don't count on either.
+const STEREO: &str = "[audio_channels<=?2]";
+
+/// Whether `f` is a sound [`STEREO`] lets through.
+fn stereo(f: &Format) -> bool {
+    f.channels.is_none_or(|c| c <= 2)
+}
+
+/// `selector` with each of its best sounds (`ba`, `bestaudio` with their filters, alone or in a
+/// merge: `bv*+ba`) tried in stereo first ([`STEREO`]), then as it was: a site whose sound is
+/// 5.1 alone still gets it. Every download's selector goes through it on its way to yt-dlp
+/// (video/supervise.rs), the saved ones of older versions too.
+pub fn stereo_first(selector: &str) -> String {
+    selector
+        .split('/')
+        .flat_map(|alt| {
+            let (video, audio) = match alt.rsplit_once('+') {
+                Some((video, audio)) => (Some(video), audio),
+                None => (None, alt),
+            };
+            let base = audio.split('[').next().unwrap_or(audio).trim();
+            if matches!(base, "ba" | "bestaudio") && !audio.contains("audio_channels") {
+                let first = match video {
+                    Some(video) => format!("{video}+{audio}{STEREO}"),
+                    None => format!("{audio}{STEREO}"),
+                };
+                vec![first, alt.to_owned()]
+            } else {
+                vec![alt.to_owned()]
+            }
+        })
+        .collect::<Vec<_>>()
+        .join("/")
+}
+
 /// The format yt-dlp's "best" of those `wanted` takes (`b`, `bv*`, `ba` with their filters):
 /// the last of them in its list, which it gives worst first, sorted by its own preferences (the
 /// site's, the resolution, the frame rate, the codecs, the size…: on YouTube a 1080p AV1 or VP9
@@ -601,9 +645,19 @@ pub fn choices(v: &Video, can_merge: bool) -> Vec<Choice> {
         .collect();
     heights.sort_unstable_by(|a, b| b.cmp(a));
     heights.dedup();
-    // `ba`: the best sound alone. Without ffmpeg a sound that comes as a file (#569): an HLS one
-    // stays its raw pieces.
-    let best_audio = picked(&v.formats, !can_merge, |f| f.audio && !f.video);
+    // `ba`: the best sound alone, in stereo first ([`stereo_first`]). Without ffmpeg a sound
+    // that comes as a file first (#569): an HLS one stays its raw pieces. In the order the
+    // download's selector tries them: `without_remuxing`'s alternatives, each stereo first.
+    let sound = |f: &Format| f.audio && !f.video;
+    let last = |ok: &dyn Fn(&Format) -> bool| v.formats.iter().rev().find(|f| ok(f));
+    let best_audio = if can_merge {
+        last(&|f| sound(f) && stereo(f)).or_else(|| last(&sound))
+    } else {
+        last(&|f| sound(f) && !f.hls && stereo(f))
+            .or_else(|| last(&|f| sound(f) && !f.hls))
+            .or_else(|| last(&|f| sound(f) && stereo(f)))
+            .or_else(|| last(&sound))
+    };
     let mut out: Vec<Choice> = heights
         .into_iter()
         .map(|h| {
@@ -775,6 +829,7 @@ mod tests {
             exact: false,
             tbr: Some(tbr),
             hls: false,
+            channels: None,
         };
         let v = Video {
             title: "t".into(),
@@ -1079,6 +1134,58 @@ mod tests {
     }
 
     /// #70: what each audio choice converts to; the original and videos convert nothing.
+    /// YouTube's 5.1 sound (its formats 256, 258, 328: six channels, several times the stereo
+    /// one's size) is what yt-dlp's own order takes first: every download asks for stereo first,
+    /// and the size shown is the stereo sound's. A site with 5.1 alone still gets its sound.
+    #[test]
+    fn the_sound_in_stereo_first() {
+        let json = r#"{"title": "T", "duration": 600, "formats": [
+            {"format_id": "140", "ext": "m4a", "vcodec": "none", "acodec": "mp4a.40.2", "audio_channels": 2, "filesize": 9700000},
+            {"format_id": "251", "ext": "webm", "vcodec": "none", "acodec": "opus", "audio_channels": 2, "filesize": 9900000},
+            {"format_id": "258", "ext": "m4a", "vcodec": "none", "acodec": "mp4a.40.2", "audio_channels": 6, "filesize": 28800000},
+            {"format_id": "160", "ext": "mp4", "height": 144, "vcodec": "avc1", "acodec": "none", "filesize": 2000000}]}"#;
+        let v = parse(json.as_bytes()).unwrap();
+        assert_eq!(v.formats[2].channels, Some(6));
+        let merged = choices(&v, true);
+        assert_eq!(merged[0].label, "144p MP4");
+        assert_eq!(merged[0].size, Some(2_000_000 + 9_900_000));
+        let original = merged.iter().find(|c| c.selector == "ba").unwrap();
+        assert_eq!(
+            (original.ext.as_str(), original.size),
+            ("webm", Some(9_900_000))
+        );
+        // 5.1 alone: that sound, not none.
+        let surround = r#"{"title": "T", "formats": [
+            {"format_id": "258", "ext": "m4a", "vcodec": "none", "acodec": "mp4a.40.2", "audio_channels": 6, "filesize": 28800000}]}"#;
+        let only = choices(&parse(surround.as_bytes()).unwrap(), true);
+        assert_eq!(only[0].size, Some(28_800_000));
+
+        assert_eq!(stereo_first("ba"), "ba[audio_channels<=?2]/ba");
+        assert_eq!(
+            stereo_first("bv*[height=720]+ba/b[height=720]"),
+            "bv*[height=720]+ba[audio_channels<=?2]/bv*[height=720]+ba/b[height=720]"
+        );
+        assert_eq!(
+            stereo_first("bv*[height<=1080]+bestaudio[ext=m4a]/b"),
+            "bv*[height<=1080]+bestaudio[ext=m4a][audio_channels<=?2]/bv*[height<=1080]+bestaudio[ext=m4a]/b"
+        );
+        // Without ffmpeg: a file first, then stereo, as `choices` sizes it.
+        assert_eq!(
+            stereo_first(&without_remuxing("ba")),
+            "ba[protocol!*=m3u8][audio_channels<=?2]/ba[protocol!*=m3u8]/ba[audio_channels<=?2]/ba"
+        );
+        // A picture alone, a format by its ID, and a selector already choosing, as they are.
+        for same in [
+            "b",
+            "b[height=360]",
+            "137+140",
+            "ba[audio_channels=6]",
+            "ba*",
+        ] {
+            assert_eq!(stereo_first(same), same);
+        }
+    }
+
     #[test]
     fn audio_conversions() {
         let c = |s: &str| audio_conversion(s).map(|a| (a.format, a.quality));
