@@ -152,6 +152,9 @@
   "video_open_mdm": {
     "message": "Отваряне в DDM…"
   },
+  "video_whole_list": {
+    "message": "Целият плейлист…"
+  },
   "video_no_choices": {
     "message": "Тук няма видео за изтегляне"
   },
@@ -159,7 +162,7 @@
     "message": "Списък с видеоклипове: изберете ги в Dannex Download Manager"
   },
   "video_no_ytdlp": {
-    "message": "Dannex Download Manager се нуждае от yt-dlp за този видеоклип. Отворете в DDM…, за да го инсталирате."
+    "message": "DDM се подготвя за видеа. Опитайте отново след малко."
   },
   "video_too_long": {
     "message": "Търсенето отне твърде много време"

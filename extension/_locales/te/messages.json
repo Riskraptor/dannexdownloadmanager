@@ -152,6 +152,9 @@
   "video_open_mdm": {
     "message": "DDMలో తెరువు…"
   },
+  "video_whole_list": {
+    "message": "మొత్తం ప్లేలిస్ట్…"
+  },
   "video_no_choices": {
     "message": "ఇక్కడ డౌన్‌లోడ్ చేయడానికి వీడియో లేదు"
   },
@@ -159,7 +162,7 @@
     "message": "వీడియోల జాబితా: వాటిని Dannex Download Managerలో ఎంచుకోండి"
   },
   "video_no_ytdlp": {
-    "message": "ఈ వీడియో కోసం Dannex Download Managerకు yt-dlp అవసరం. దాన్ని ఇన్స్టాల్ చేయడానికి DDMలో తెరువు… ఎంచుకోండి."
+    "message": "వీడియోల కోసం DDM సిద్ధమవుతోంది. కొద్దిసేపట్లో మళ్లీ ప్రయత్నించండి."
   },
   "video_too_long": {
     "message": "వెతకడానికి చాలా సమయం పట్టింది"

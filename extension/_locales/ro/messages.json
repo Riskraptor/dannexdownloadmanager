@@ -152,6 +152,9 @@
   "video_open_mdm": {
     "message": "Deschideți în DDM…"
   },
+  "video_whole_list": {
+    "message": "Toată lista de redare…"
+  },
   "video_no_choices": {
     "message": "Nu există niciun videoclip de descărcat aici"
   },
@@ -159,7 +162,7 @@
     "message": "O listă de videoclipuri: alegeți-le în Dannex Download Manager"
   },
   "video_no_ytdlp": {
-    "message": "Dannex Download Manager are nevoie de yt-dlp pentru acest videoclip. Deschideți în DDM… pentru a-l instala."
+    "message": "DDM se pregătește pentru videoclipuri. Încercați din nou într-un moment."
   },
   "video_too_long": {
     "message": "Căutarea a durat prea mult"

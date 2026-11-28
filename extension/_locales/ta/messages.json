@@ -152,6 +152,9 @@
   "video_open_mdm": {
     "message": "DDM இல் திறக்கவும்…"
   },
+  "video_whole_list": {
+    "message": "முழு இயக்கப்பட்டியல்…"
+  },
   "video_no_choices": {
     "message": "இங்கே பதிவிறக்க வீடியோ எதுவும் இல்லை"
   },
@@ -159,7 +162,7 @@
     "message": "வீடியோக்களின் பட்டியல்: அவற்றை Dannex Download Manager இல் தேர்ந்தெடுக்கவும்"
   },
   "video_no_ytdlp": {
-    "message": "இந்த வீடியோவுக்கு Dannex Download Manager க்கு yt-dlp தேவை. அதை நிறுவ DDM இல் திற… என்பதைத் தேர்ந்தெடுக்கவும்."
+    "message": "காணொளிகளுக்காக DDM தயாராகிறது. சிறிது நேரத்தில் மீண்டும் முயலவும்."
   },
   "video_too_long": {
     "message": "தேட மிக அதிக நேரம் ஆனது"

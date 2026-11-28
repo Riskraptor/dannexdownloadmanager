@@ -152,6 +152,9 @@
   "video_open_mdm": {
     "message": "Отвори у DDM…"
   },
+  "video_whole_list": {
+    "message": "Цела плејлиста…"
+  },
   "video_no_choices": {
     "message": "Овде нема видео снимка за преузимање"
   },
@@ -159,7 +162,7 @@
     "message": "Листа видео снимака: изаберите их у Dannex Download Manager"
   },
   "video_no_ytdlp": {
-    "message": "Dannex Download Manager треба yt-dlp за овај видео. Отворите у DDM… да га инсталирате."
+    "message": "DDM се припрема за видео снимке. Покушајте поново за тренутак."
   },
   "video_too_long": {
     "message": "Тражење је трајало предуго"

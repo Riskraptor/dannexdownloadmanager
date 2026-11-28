@@ -152,6 +152,9 @@
   "video_open_mdm": {
     "message": "Atvērt programmā DDM…"
   },
+  "video_whole_list": {
+    "message": "Viss atskaņošanas saraksts…"
+  },
   "video_no_choices": {
     "message": "Šeit nav lejupielādējama video"
   },
@@ -159,7 +162,7 @@
     "message": "Video saraksts: izvēlieties tos programmā Dannex Download Manager"
   },
   "video_no_ytdlp": {
-    "message": "Dannex Download Manager šim video ir nepieciešams yt-dlp. Lai to instalētu, izvēlieties Atvērt programmā DDM…."
+    "message": "DDM gatavojas video apstrādei. Mēģiniet vēlreiz pēc brīža."
   },
   "video_too_long": {
     "message": "Meklēšana ilga pārāk ilgi"

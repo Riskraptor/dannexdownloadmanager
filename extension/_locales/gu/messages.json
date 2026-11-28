@@ -152,6 +152,9 @@
   "video_open_mdm": {
     "message": "DDMમાં ખોલો…"
   },
+  "video_whole_list": {
+    "message": "આખી પ્લેલિસ્ટ…"
+  },
   "video_no_choices": {
     "message": "અહીં ડાઉનલોડ કરવા માટે કોઈ વીડિયો નથી"
   },
@@ -159,7 +162,7 @@
     "message": "વીડિયોની સૂચિ: તેમને Dannex Download Managerમાં પસંદ કરો"
   },
   "video_no_ytdlp": {
-    "message": "આ વિડિઓ માટે Dannex Download Manager ને yt-dlp જોઈએ. તેને ઇન્સ્ટૉલ કરવા DDM માં ખોલો… પસંદ કરો."
+    "message": "DDM વીડિયો માટે તૈયાર થઈ રહ્યું છે. થોડી વારમાં ફરી પ્રયાસ કરો."
   },
   "video_too_long": {
     "message": "શોધવામાં ખૂબ સમય લાગ્યો"

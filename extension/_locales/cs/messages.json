@@ -152,6 +152,9 @@
   "video_open_mdm": {
     "message": "Otevřít v DDM…"
   },
+  "video_whole_list": {
+    "message": "Celý seznam videí…"
+  },
   "video_no_choices": {
     "message": "Tady není žádné video ke stažení"
   },
@@ -159,7 +162,7 @@
     "message": "Seznam videí: vyberte je v Dannex Download Manager"
   },
   "video_no_ytdlp": {
-    "message": "Dannex Download Manager potřebuje pro toto video yt-dlp. Otevřete v DDM… a nainstalujte ho."
+    "message": "DDM se připravuje na videa. Zkuste to za chvíli znovu."
   },
   "video_too_long": {
     "message": "Vyhledávání trvalo příliš dlouho"

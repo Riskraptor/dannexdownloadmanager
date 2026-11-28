@@ -152,6 +152,9 @@
   "video_open_mdm": {
     "message": "DDM で開く…"
   },
+  "video_whole_list": {
+    "message": "再生リスト全体…"
+  },
   "video_no_choices": {
     "message": "ここにはダウンロードできる動画がありません"
   },
@@ -159,7 +162,7 @@
     "message": "動画の一覧: Dannex Download Manager で選択してください"
   },
   "video_no_ytdlp": {
-    "message": "この動画には Dannex Download Manager に yt-dlp が必要です。DDM で開く… を選んでインストールしてください。"
+    "message": "DDM は動画の準備をしています。しばらくしてからもう一度お試しください。"
   },
   "video_too_long": {
     "message": "検索に時間がかかりすぎました"

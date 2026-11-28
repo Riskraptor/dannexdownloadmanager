@@ -152,6 +152,9 @@
   "video_open_mdm": {
     "message": "Megnyitás a DDM alkalmazásban…"
   },
+  "video_whole_list": {
+    "message": "Teljes lejátszási lista…"
+  },
   "video_no_choices": {
     "message": "Itt nincs letölthető videó"
   },
@@ -159,7 +162,7 @@
     "message": "Videók listája: válassza ki őket a Dannex Download Manager alkalmazásban"
   },
   "video_no_ytdlp": {
-    "message": "A(z) Dannex Download Manager alkalmazásnak szüksége van a yt-dlp programra ehhez a videóhoz. A telepítéséhez válassza a Megnyitás a DDM-ben… parancsot."
+    "message": "A DDM felkészül a videókra. Próbálja újra egy pillanat múlva."
   },
   "video_too_long": {
     "message": "A keresés túl sokáig tartott"

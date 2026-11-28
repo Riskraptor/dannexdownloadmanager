@@ -152,6 +152,9 @@
   "video_open_mdm": {
     "message": "Atidaryti programoje DDM…"
   },
+  "video_whole_list": {
+    "message": "Visas grojaraštis…"
+  },
   "video_no_choices": {
     "message": "Čia nėra vaizdo įrašo, kurį būtų galima atsisiųsti"
   },
@@ -159,7 +162,7 @@
     "message": "Vaizdo įrašų sąrašas: pasirinkite juos programoje Dannex Download Manager"
   },
   "video_no_ytdlp": {
-    "message": "Dannex Download Manager šiam vaizdo įrašui reikia yt-dlp. Norėdami jį įdiegti, pasirinkite Atidaryti programoje DDM…."
+    "message": "DDM ruošiasi vaizdo įrašams. Netrukus bandykite dar kartą."
   },
   "video_too_long": {
     "message": "Paieška užtruko per ilgai"

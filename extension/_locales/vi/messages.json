@@ -152,6 +152,9 @@
   "video_open_mdm": {
     "message": "Mở trong DDM…"
   },
+  "video_whole_list": {
+    "message": "Toàn bộ danh sách phát…"
+  },
   "video_no_choices": {
     "message": "Không có video nào để tải xuống ở đây"
   },
@@ -159,7 +162,7 @@
     "message": "Danh sách video: hãy chọn chúng trong Dannex Download Manager"
   },
   "video_no_ytdlp": {
-    "message": "Dannex Download Manager cần yt-dlp cho video này. Chọn Mở trong DDM… để cài đặt."
+    "message": "DDM đang chuẩn bị cho video. Hãy thử lại sau giây lát."
   },
   "video_too_long": {
     "message": "Việc tìm kiếm mất quá nhiều thời gian"

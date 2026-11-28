@@ -152,6 +152,9 @@
   "video_open_mdm": {
     "message": "Открыть в DDM…"
   },
+  "video_whole_list": {
+    "message": "Весь плейлист…"
+  },
   "video_no_choices": {
     "message": "Здесь нет видео для скачивания"
   },
@@ -159,7 +162,7 @@
     "message": "Список видео: выберите их в Dannex Download Manager"
   },
   "video_no_ytdlp": {
-    "message": "Для этого видео Dannex Download Manager нужен yt-dlp. Выберите «Открыть в DDM…», чтобы установить его."
+    "message": "DDM готовится к работе с видео. Повторите через мгновение."
   },
   "video_too_long": {
     "message": "Поиск занял слишком много времени"

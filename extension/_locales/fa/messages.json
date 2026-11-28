@@ -152,6 +152,9 @@
   "video_open_mdm": {
     "message": "باز کردن در DDM…"
   },
+  "video_whole_list": {
+    "message": "کل فهرست پخش…"
+  },
   "video_no_choices": {
     "message": "ویدیویی برای دانلود در اینجا نیست"
   },
@@ -159,7 +162,7 @@
     "message": "فهرستی از ویدیوها: آن‌ها را در Dannex Download Manager انتخاب کنید"
   },
   "video_no_ytdlp": {
-    "message": "Dannex Download Manager برای این ویدیو به yt-dlp نیاز دارد. برای نصب آن، «باز کردن در DDM…» را بزنید."
+    "message": "DDM در حال آماده شدن برای ویدیوهاست. کمی بعد دوباره امتحان کنید."
   },
   "video_too_long": {
     "message": "جست‌وجو بیش از حد طول کشید"

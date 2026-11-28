@@ -152,6 +152,9 @@
   "video_open_mdm": {
     "message": "在 DDM 中打开…"
   },
+  "video_whole_list": {
+    "message": "整个播放列表…"
+  },
   "video_no_choices": {
     "message": "此处没有可下载的视频"
   },
@@ -159,7 +162,7 @@
     "message": "视频列表：请在 Dannex Download Manager 中选择"
   },
   "video_no_ytdlp": {
-    "message": "Dannex Download Manager 需要 yt-dlp 才能下载此视频。请选择“在 DDM 中打开…”进行安装。"
+    "message": "DDM 正在为视频做准备。请稍后重试。"
   },
   "video_too_long": {
     "message": "查找耗时过长"

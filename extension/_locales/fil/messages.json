@@ -152,6 +152,9 @@
   "video_open_mdm": {
     "message": "Buksan sa DDM…"
   },
+  "video_whole_list": {
+    "message": "Buong playlist…"
+  },
   "video_no_choices": {
     "message": "Walang video na ida-download dito"
   },
@@ -159,7 +162,7 @@
     "message": "Listahan ng mga video: piliin ang mga ito sa Dannex Download Manager"
   },
   "video_no_ytdlp": {
-    "message": "Kailangan ng Dannex Download Manager ang yt-dlp para sa video na ito. Buksan sa DDM… para i-install ito."
+    "message": "Naghahanda ang DDM para sa mga video. Subukang muli sa ilang sandali."
   },
   "video_too_long": {
     "message": "Masyadong natagalan ang paghahanap"

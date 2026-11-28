@@ -152,6 +152,9 @@
   "video_open_mdm": {
     "message": "በDDM ውስጥ ክፈት…"
   },
+  "video_whole_list": {
+    "message": "ሙሉ የአጫዋች ዝርዝር…"
+  },
   "video_no_choices": {
     "message": "እዚህ የሚወርድ ቪዲዮ የለም"
   },
@@ -159,7 +162,7 @@
     "message": "የቪዲዮዎች ዝርዝር፦ በDannex Download Manager ውስጥ ይምረጧቸው"
   },
   "video_no_ytdlp": {
-    "message": "Dannex Download Manager ለዚህ ቪዲዮ yt-dlp ያስፈልገዋል። ለመጫን በDDM… ይክፈቱ።"
+    "message": "DDM ለቪዲዮዎች በመዘጋጀት ላይ ነው። ትንሽ ቆይተው እንደገና ይሞክሩ።"
   },
   "video_too_long": {
     "message": "መፈለጉ በጣም ረጅም ጊዜ ወሰደ"

@@ -152,6 +152,9 @@
   "video_open_mdm": {
     "message": "Openen in DDM…"
   },
+  "video_whole_list": {
+    "message": "Hele afspeellijst…"
+  },
   "video_no_choices": {
     "message": "Geen video om hier te downloaden"
   },
@@ -159,7 +162,7 @@
     "message": "Een lijst met video's: kies ze in Dannex Download Manager"
   },
   "video_no_ytdlp": {
-    "message": "Dannex Download Manager heeft yt-dlp nodig voor deze video. Kies In DDM openen… om het te installeren."
+    "message": "DDM maakt zich klaar voor video's. Probeer het zo opnieuw."
   },
   "video_too_long": {
     "message": "Opzoeken duurde te lang"

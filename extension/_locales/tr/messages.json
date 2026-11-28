@@ -152,6 +152,9 @@
   "video_open_mdm": {
     "message": "DDM uygulamasında aç…"
   },
+  "video_whole_list": {
+    "message": "Tüm oynatma listesi…"
+  },
   "video_no_choices": {
     "message": "Burada indirilecek video yok"
   },
@@ -159,7 +162,7 @@
     "message": "Bir video listesi: videoları Dannex Download Manager uygulamasında seçin"
   },
   "video_no_ytdlp": {
-    "message": "Dannex Download Manager, bu video için yt-dlp gerektiriyor. Yüklemek için DDM uygulamasında aç… seçeneğini kullanın."
+    "message": "DDM videolara hazırlanıyor. Birazdan yeniden deneyin."
   },
   "video_too_long": {
     "message": "Arama çok uzun sürdü"

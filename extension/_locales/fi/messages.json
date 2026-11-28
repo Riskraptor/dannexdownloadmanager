@@ -152,6 +152,9 @@
   "video_open_mdm": {
     "message": "Avaa sovelluksessa DDM…"
   },
+  "video_whole_list": {
+    "message": "Koko soittolista…"
+  },
   "video_no_choices": {
     "message": "Täällä ei ole ladattavaa videota"
   },
@@ -159,7 +162,7 @@
     "message": "Videoluettelo: valitse videot sovelluksessa Dannex Download Manager"
   },
   "video_no_ytdlp": {
-    "message": "Dannex Download Manager tarvitsee yt-dlp:n tätä videota varten. Asenna se valitsemalla Avaa sovelluksessa DDM…."
+    "message": "DDM valmistautuu videoita varten. Yritä hetken kuluttua uudelleen."
   },
   "video_too_long": {
     "message": "Haku kesti liian kauan"

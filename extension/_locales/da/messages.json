@@ -152,6 +152,9 @@
   "video_open_mdm": {
     "message": "Åbn i DDM…"
   },
+  "video_whole_list": {
+    "message": "Hele afspilningslisten…"
+  },
   "video_no_choices": {
     "message": "Ingen video at downloade her"
   },
@@ -159,7 +162,7 @@
     "message": "En liste med videoer: vælg dem i Dannex Download Manager"
   },
   "video_no_ytdlp": {
-    "message": "Dannex Download Manager har brug for yt-dlp til denne video. Åbn i DDM… for at installere det."
+    "message": "DDM gør klar til videoer. Prøv igen om lidt."
   },
   "video_too_long": {
     "message": "Opslaget tog for lang tid"

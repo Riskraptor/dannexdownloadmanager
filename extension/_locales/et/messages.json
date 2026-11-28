@@ -152,6 +152,9 @@
   "video_open_mdm": {
     "message": "Ava rakenduses DDM…"
   },
+  "video_whole_list": {
+    "message": "Terve esitusloend…"
+  },
   "video_no_choices": {
     "message": "Siin pole allalaaditavat videot"
   },
@@ -159,7 +162,7 @@
     "message": "Videode loend: valige need rakenduses Dannex Download Manager"
   },
   "video_no_ytdlp": {
-    "message": "Dannex Download Manager vajab selle video jaoks yt-dlp-d. Selle installimiseks vali Ava rakenduses DDM…."
+    "message": "DDM valmistub videotega töötamiseks. Proovi hetke pärast uuesti."
   },
   "video_too_long": {
     "message": "Otsimine võttis liiga kaua aega"

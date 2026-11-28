@@ -152,6 +152,9 @@
   "video_open_mdm": {
     "message": "Buka dalam DDM…"
   },
+  "video_whole_list": {
+    "message": "Seluruh senarai main…"
+  },
   "video_no_choices": {
     "message": "Tiada video untuk dimuat turun di sini"
   },
@@ -159,7 +162,7 @@
     "message": "Senarai video: pilih video dalam Dannex Download Manager"
   },
   "video_no_ytdlp": {
-    "message": "Dannex Download Manager memerlukan yt-dlp untuk video ini. Buka dalam DDM… untuk memasangnya."
+    "message": "DDM sedang bersiap untuk video. Cuba lagi sebentar lagi."
   },
   "video_too_long": {
     "message": "Pencarian mengambil masa terlalu lama"

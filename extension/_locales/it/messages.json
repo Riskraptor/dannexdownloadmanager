@@ -152,6 +152,9 @@
   "video_open_mdm": {
     "message": "Apri in DDM…"
   },
+  "video_whole_list": {
+    "message": "Intera playlist…"
+  },
   "video_no_choices": {
     "message": "Nessun video da scaricare qui"
   },
@@ -159,7 +162,7 @@
     "message": "Un elenco di video: sceglili in Dannex Download Manager"
   },
   "video_no_ytdlp": {
-    "message": "A Dannex Download Manager serve yt-dlp per questo video. Apri in DDM… per installarlo."
+    "message": "DDM si sta preparando per i video. Riprova tra un attimo."
   },
   "video_too_long": {
     "message": "La ricerca ha richiesto troppo tempo"

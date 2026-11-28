@@ -152,6 +152,9 @@
   "video_open_mdm": {
     "message": "Öppna i DDM…"
   },
+  "video_whole_list": {
+    "message": "Hela spellistan…"
+  },
   "video_no_choices": {
     "message": "Ingen video att hämta här"
   },
@@ -159,7 +162,7 @@
     "message": "En lista med videor: välj dem i Dannex Download Manager"
   },
   "video_no_ytdlp": {
-    "message": "Dannex Download Manager behöver yt-dlp för den här videon. Öppna i DDM… för att installera det."
+    "message": "DDM förbereder sig för videor. Försök igen om en stund."
   },
   "video_too_long": {
     "message": "Sökningen tog för lång tid"

@@ -152,6 +152,9 @@
   "video_open_mdm": {
     "message": "פתח ב-DDM…"
   },
+  "video_whole_list": {
+    "message": "רשימת ההשמעה כולה…"
+  },
   "video_no_choices": {
     "message": "אין כאן סרטון להורדה"
   },
@@ -159,7 +162,7 @@
     "message": "רשימת סרטונים: בחר אותם ב-Dannex Download Manager"
   },
   "video_no_ytdlp": {
-    "message": "Dannex Download Manager זקוק ל-yt-dlp עבור סרטון זה. פתח ב-DDM… כדי להתקין אותו."
+    "message": "DDM מתכונן לסרטונים. נסה שוב בעוד רגע."
   },
   "video_too_long": {
     "message": "החיפוש ארך זמן רב מדי"

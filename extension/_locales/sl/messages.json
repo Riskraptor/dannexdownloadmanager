@@ -152,6 +152,9 @@
   "video_open_mdm": {
     "message": "Odpri v programu DDM…"
   },
+  "video_whole_list": {
+    "message": "Celoten seznam predvajanja…"
+  },
   "video_no_choices": {
     "message": "Tu ni videa za prenos"
   },
@@ -159,7 +162,7 @@
     "message": "Seznam videoposnetkov: izberite jih v programu Dannex Download Manager"
   },
   "video_no_ytdlp": {
-    "message": "Dannex Download Manager potrebuje yt-dlp za ta videoposnetek. Odprite v DDM…, da ga namestite."
+    "message": "DDM se pripravlja na videe. Poskusite znova čez trenutek."
   },
   "video_too_long": {
     "message": "Iskanje je trajalo predolgo"

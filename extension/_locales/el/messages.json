@@ -152,6 +152,9 @@
   "video_open_mdm": {
     "message": "Άνοιγμα στο DDM…"
   },
+  "video_whole_list": {
+    "message": "Ολόκληρη η λίστα αναπαραγωγής…"
+  },
   "video_no_choices": {
     "message": "Δεν υπάρχει βίντεο για λήψη εδώ"
   },
@@ -159,7 +162,7 @@
     "message": "Μια λίστα βίντεο: επιλέξτε τα στο Dannex Download Manager"
   },
   "video_no_ytdlp": {
-    "message": "Το Dannex Download Manager χρειάζεται το yt-dlp για αυτό το βίντεο. Επιλέξτε «Άνοιγμα στο DDM…» για να το εγκαταστήσετε."
+    "message": "Το DDM προετοιμάζεται για βίντεο. Δοκιμάστε ξανά σε λίγο."
   },
   "video_too_long": {
     "message": "Η αναζήτηση άργησε υπερβολικά"

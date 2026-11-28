@@ -152,6 +152,9 @@
   "video_open_mdm": {
     "message": "Obre a DDM…"
   },
+  "video_whole_list": {
+    "message": "Tota la llista de reproducció…"
+  },
   "video_no_choices": {
     "message": "No hi ha cap vídeo per baixar aquí"
   },
@@ -159,7 +162,7 @@
     "message": "Una llista de vídeos: trieu-los a Dannex Download Manager"
   },
   "video_no_ytdlp": {
-    "message": "Dannex Download Manager necessita yt-dlp per a aquest vídeo. Obre a DDM… per instal·lar-lo."
+    "message": "DDM s’està preparant per als vídeos. Torna-ho a provar d’aquí a un moment."
   },
   "video_too_long": {
     "message": "La cerca ha trigat massa"
