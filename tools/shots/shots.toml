@@ -140,7 +140,7 @@ id = "link-grabber"
 page = "adding-downloads.md"
 under = "A list of links"
 take = "grabber"
-alt = "Link grabber listing the links of a page in packages, with their names, sizes and whether they are online"
+alt = "Link grabber listing the links of a page with their names and sizes"
 caption = "Link grabber: untick what you don't want, then Add to queue."
 
 # ---- Browser integration ------------------------------------------------------------------------
