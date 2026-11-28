@@ -131,8 +131,6 @@ jobs:
           WAITING = {
               "crates/app/src/settings.rs",
               "crates/app/src/unix.rs",
-              "crates/app/src/app/answers.rs",
-              "crates/app/src/progress.rs",
           }
           kinds = ["*.rs", "*.js", "*.mjs", "*.py", "*.ps1", "*.sh", "*.iss", "*.css"]
           out = subprocess.run(["git", "ls-files", "-z", "--", *kinds], capture_output=True, check=True).stdout
