@@ -239,7 +239,7 @@
       }
       // Rows that just pushed "Open in…" down under the pointer aren't picked by a click meant for
       // it: applyRows holds clicks a moment unless what is under the pointer stayed put.
-      position();
+      ctx.position();
       if (!was && focusHere()) (rows.firstElementChild || openRow).focus();
     }
 
