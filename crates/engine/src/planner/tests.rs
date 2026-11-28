@@ -723,3 +723,32 @@ fn a_whole_file_server_leaves_a_peer_what_it_has_and_fetches() {
         Some(0)
     );
 }
+
+/// Found by the property test: a part too small to halve, past what the peer has, is taken from
+/// where the peer's bytes end, not from its start (the peer's bytes come over the LAN).
+#[test]
+fn a_small_part_left_starts_after_what_the_peer_has() {
+    let saved = [
+        SavedSegment {
+            start: 0,
+            cursor: 27756,
+            end: 27756,
+        },
+        SavedSegment {
+            start: 27756,
+            cursor: 27756,
+            end: 34228,
+        },
+        SavedSegment {
+            start: 34228,
+            cursor: 34500,
+            end: 34500,
+        },
+    ];
+    let mut p = Planner::resume(34500, 861, &saved).unwrap();
+    let a = p
+        .assign_avoiding(0, None, None, &[(3112, 32507)], &[(32507, 34500)])
+        .unwrap();
+    assert_eq!((a.from, a.to), (32507, 34228));
+    check_invariants(&p);
+}

@@ -88,7 +88,17 @@ impl Planner {
             .map(|(i, s, u)| (i, *s, u))?;
         let half = (seg.end - u) / 2;
         if half < self.min_split.max(self.floor) {
-            return seg.worker.is_none().then(|| self.give(i, w, None));
+            // Too small to halve: an unassigned one whole, from where their bytes end.
+            if seg.worker.is_some() {
+                return None;
+            }
+            let mut i = i;
+            if u > seg.cursor {
+                self.segs[i].end = u;
+                self.segs.insert(i + 1, fresh(u, seg.end, None));
+                i += 1;
+            }
+            return Some(self.give(i, w, None));
         }
         let mut mid = u + half;
         let aligned = mid - mid % ALIGN;
