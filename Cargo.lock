@@ -4584,7 +4584,7 @@ dependencies = [
 
 [[package]]
 name = "mdm-app"
-version = "2.0.1"
+version = "2.1.0"
 dependencies = [
  "arboard",
  "axum",
@@ -4654,7 +4654,7 @@ dependencies = [
 
 [[package]]
 name = "mdm-cli"
-version = "2.0.1"
+version = "2.1.0"
 dependencies = [
  "anyhow",
  "clap",
@@ -4673,7 +4673,7 @@ dependencies = [
 
 [[package]]
 name = "mdm-crash"
-version = "2.0.1"
+version = "2.1.0"
 dependencies = [
  "breakpad-symbols",
  "chrono",
@@ -4698,7 +4698,7 @@ dependencies = [
 
 [[package]]
 name = "mdm-debrid"
-version = "2.0.1"
+version = "2.1.0"
 dependencies = [
  "bytes",
  "chrono",
@@ -4718,7 +4718,7 @@ dependencies = [
 
 [[package]]
 name = "mdm-engine"
-version = "2.0.1"
+version = "2.1.0"
 dependencies = [
  "base64 0.23.1",
  "bytes",
@@ -4771,7 +4771,7 @@ dependencies = [
 
 [[package]]
 name = "mdm-extract"
-version = "2.0.1"
+version = "2.1.0"
 dependencies = [
  "flate2",
  "lzma-rust2",
@@ -4784,7 +4784,7 @@ dependencies = [
 
 [[package]]
 name = "mdm-geo"
-version = "2.0.1"
+version = "2.1.0"
 dependencies = [
  "lzma-rust2",
  "png 0.18.1",
@@ -4793,7 +4793,7 @@ dependencies = [
 
 [[package]]
 name = "mdm-ipc"
-version = "2.0.1"
+version = "2.1.0"
 dependencies = [
  "craft-atomic",
  "dirs 7.0.0",
@@ -4805,7 +4805,7 @@ dependencies = [
 
 [[package]]
 name = "mdm-labserver"
-version = "2.0.1"
+version = "2.1.0"
 dependencies = [
  "anyhow",
  "aws-lc-rs",
@@ -4833,7 +4833,7 @@ dependencies = [
 
 [[package]]
 name = "mdm-lan"
-version = "2.0.1"
+version = "2.1.0"
 dependencies = [
  "aws-lc-rs",
  "axum",
@@ -4860,7 +4860,7 @@ dependencies = [
 
 [[package]]
 name = "mdm-mcp"
-version = "2.0.1"
+version = "2.1.0"
 dependencies = [
  "mdm-ipc",
  "rmcp",
@@ -4874,7 +4874,7 @@ dependencies = [
 
 [[package]]
 name = "mdm-nmhost"
-version = "2.0.1"
+version = "2.1.0"
 dependencies = [
  "chrono",
  "mdm-ipc",
@@ -4885,7 +4885,7 @@ dependencies = [
 
 [[package]]
 name = "mdm-remote"
-version = "2.0.1"
+version = "2.1.0"
 dependencies = [
  "aws-lc-rs",
  "axum",
@@ -4908,7 +4908,7 @@ dependencies = [
 
 [[package]]
 name = "mdm-sitegrab"
-version = "2.0.1"
+version = "2.1.0"
 dependencies = [
  "mdm-engine",
  "mdm-labserver",
@@ -4924,7 +4924,7 @@ dependencies = [
 
 [[package]]
 name = "mdm-tools"
-version = "2.0.1"
+version = "2.1.0"
 dependencies = [
  "aws-lc-rs",
  "base64 0.23.1",
@@ -4954,7 +4954,7 @@ dependencies = [
 
 [[package]]
 name = "mdm-torrent"
-version = "2.0.1"
+version = "2.1.0"
 dependencies = [
  "anyhow",
  "flate2",

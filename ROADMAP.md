@@ -8,7 +8,7 @@ changes are in [CHANGELOG.md](CHANGELOG.md). Ideas and bug reports are welcome i
 
 ## Dannex 2.1.0
 
-### Being built
+### Done
 
 - ✅ The setup closes a running DDM by itself (it saves first), a silent setup too, and offers
   Dannex Player, ticked unless you untick it

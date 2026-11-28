@@ -3,7 +3,7 @@
 Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 `.github/workflows/release.yml`).
 
-## [2.1.0] - 2026-11-28
+## [2.1.0] - 2026-11-29
 
 ### Watch
 
