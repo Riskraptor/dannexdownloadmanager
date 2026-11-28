@@ -9,14 +9,21 @@
 //! * Paired devices only: a code shown in DDM pairs a device ([`pairing`]), which gets a token of
 //!   its own ([`devices`]), removable in Options.
 //! * Local network only: one listener per local network address ([`addrs`]), never all at once.
-//! * HTTPS with a certificate made once and kept ([`tls`]); plain `http://` is redirected.
+//! * HTTPS with certificates from DDM's own authority, made once and held to local names
+//!   ([`certs`]), which a phone may install to trust the page and install it as an app that its
+//!   share sheet sends links to ([`share`]); plain `http://` is redirected ([`tls`]).
+//! * Files sent to the paired devices (Send to phone) are offered on their page, saved from an
+//!   address only they are given, in parts a phone resumes ([`sent`]).
 //!
 //! The threats and how each is handled: docs/remote-control.md#security.
 
 pub mod addrs;
+pub mod certs;
 pub mod devices;
 mod http;
 pub mod pairing;
+pub mod sent;
+pub mod share;
 pub mod tls;
 
 use std::net::{IpAddr, SocketAddr};
@@ -95,6 +102,8 @@ struct Inner {
     state: Mutex<State>,
     devices: Mutex<devices::Devices>,
     pairing: Mutex<pairing::Pairing>,
+    /// Files offered to the paired devices (Send to phone).
+    sent: Mutex<sent::Sent>,
 }
 
 #[derive(Default)]
@@ -105,6 +114,8 @@ struct State {
     ips: Vec<IpAddr>,
     tasks: Vec<tokio::task::JoinHandle<()>>,
     fingerprint: Option<String>,
+    /// The authority's certificate (DER), which a phone installs to trust the page.
+    ca: Option<Arc<Vec<u8>>>,
     /// The address watch (every local network address: they come and go).
     watch: Option<tokio::task::JoinHandle<()>>,
     /// Counts the restarts: a connection still open from before one is refused.
@@ -121,6 +132,7 @@ impl Remote {
         texts: Texts,
     ) -> Remote {
         let devices = devices::Devices::load(Some(dir.join("devices.json")));
+        let sent = sent::Sent::load(Some(dir.join("sent.json")));
         Remote {
             inner: Arc::new(Inner {
                 rt,
@@ -130,6 +142,7 @@ impl Remote {
                 state: Mutex::default(),
                 devices: Mutex::new(devices),
                 pairing: Mutex::default(),
+                sent: Mutex::new(sent),
             }),
         }
     }
@@ -196,6 +209,33 @@ impl Remote {
         (p.shown(), p.paired())
     }
 
+    /// Offer the file at `path` to the paired devices (Send to phone): it shows on their page,
+    /// which saves it, for a day. Refused while no device is paired.
+    pub fn offer(&self, path: &std::path::Path) -> Result<String, String> {
+        if self.devices().is_empty() {
+            return Err("no paired device".into());
+        }
+        let name = path
+            .file_name()
+            .map(|n| n.to_string_lossy().into_owned())
+            .unwrap_or_default();
+        let id = self
+            .inner
+            .sent
+            .lock()
+            .unwrap()
+            .add(path, &name)
+            .map_err(|e| e.to_string())?;
+        // The pages see it at their next look at the list.
+        self.inner.sink.wake();
+        Ok(id)
+    }
+
+    /// The files offered now.
+    pub fn offers(&self) -> Vec<sent::Offer> {
+        self.inner.sent.lock().unwrap().all()
+    }
+
     /// Stop listening (the app quits).
     pub fn stop(&self) {
         let mut st = self.inner.state.lock().unwrap();
@@ -234,7 +274,7 @@ impl Inner {
         let mut names = vec!["localhost".to_owned()];
         names.extend(addrs::host_name());
         names.extend(ips.iter().map(IpAddr::to_string));
-        let identity = match tls::identity(&this.dir, &names) {
+        let identity = match certs::identity(&this.dir, &names) {
             Ok(i) => i,
             Err(e) => {
                 tracing::warn!("remote control: no certificate: {e}");
@@ -243,6 +283,7 @@ impl Inner {
             }
         };
         st.fingerprint = Some(identity.fingerprint.clone());
+        st.ca = Some(Arc::new(identity.ca.clone()));
         let mut bound = Vec::new();
         let mut failure = None;
         for ip in &ips {

@@ -148,6 +148,98 @@ const PAGE: &[&str] = &[
     crate::i18n::mark("DDM could not add it."),
     // i18n: remote control page (on a phone): question before unpairing this phone
     crate::i18n::mark("Forget this device? It needs a new code to connect again."),
+    // i18n: remote control page (on a phone): menu command: how to send links to DDM from the phone's other apps (its share menu)
+    crate::i18n::mark("Share from other apps"),
+    // i18n: remote control page (on a phone): a button closing a notice or a file offered (screen readers, tooltip)
+    crate::i18n::mark("Dismiss"),
+    // i18n: remote control page (on a phone): after a video was sent in the quality chosen for every video: ask again next time
+    crate::i18n::mark("Ask for the quality next time"),
+    // i18n: remote control page (on a phone): heading of the files DDM sent to this phone (right-click → Send to phone on the computer)
+    crate::i18n::mark("Sent to this phone"),
+    // i18n: remote control page (on a phone): button: put what was copied (a link) into the address box and add it
+    crate::i18n::mark("Paste"),
+    // i18n: remote control page (on a phone): heading of the choice of a video's quality (a video page shared or added)
+    crate::i18n::mark("Download this video as"),
+    // i18n: remote control page (on a phone): checkbox: the quality chosen is used for every video from now on, without asking
+    crate::i18n::mark("Always use this for videos"),
+    // i18n: remote control page (on a phone): DDM is installed on the phone as an app; "Share" and "Dannex" as the phone shows them
+    crate::i18n::mark("DDM is in this phone's share menu: in any app, tap Share, then Dannex."),
+    // i18n: remote control page (on a phone): the phone offers to install DDM's page as an app; "Share" and "Dannex" as the phone shows them
+    crate::i18n::mark("Install DDM on this phone. Then, in any app, tap Share, then Dannex."),
+    // i18n: remote control page (on a phone): button: install DDM's page as an app on the phone
+    crate::i18n::mark("Install"),
+    // i18n: remote control page (on an Android phone that trusts DDM): installing the page as an app from the browser's menu; "Install app", "Add to Home screen", "Share" and "Dannex" as the phone shows them
+    crate::i18n::mark(
+        "In the browser's menu, tap Install app (or Add to Home screen). Then, in any app, tap Share, then Dannex.",
+    ),
+    // i18n: remote control page (on an Android phone): before the steps installing DDM's certificate
+    crate::i18n::mark("First, let this phone trust your DDM (once):"),
+    // i18n: remote control page (on a phone): button: download DDM's own certificate (to install it on the phone)
+    crate::i18n::mark("Get DDM's certificate"),
+    // i18n: remote control page (on an Android phone): where Android installs a certificate; use the names Android shows in the language
+    crate::i18n::mark(
+        "Open Settings, then Security, Encryption & credentials, Install a certificate, CA certificate, and choose the file.",
+    ),
+    // i18n: remote control page (on an Android phone): the last step; "Install" is the page's button
+    crate::i18n::mark("Open this page again: Install shows here."),
+    // i18n: remote control page (on a phone): what the certificate is, said plainly
+    crate::i18n::mark(
+        "The certificate was made by DDM on your computer. It vouches only for addresses on your home network.",
+    ),
+    // i18n: remote control page (on an iPhone): before the button getting DDM's certificate
+    crate::i18n::mark("Let this iPhone trust your DDM (once):"),
+    // i18n: remote control page (on an iPhone): where iOS installs and trusts a certificate; use the names iOS shows in the language
+    crate::i18n::mark(
+        "then Settings, Profile Downloaded, Install; then General, About, Certificate Trust Settings, and turn on Dannex Download Manager.",
+    ),
+    // i18n: remote control page (on an iPhone): making a Shortcut that sends links to DDM; "Shortcuts", "Open URLs" and "Shortcut Input" as iOS names them
+    crate::i18n::mark(
+        "In Shortcuts, make a shortcut with the action Open URLs, set to this address followed by Shortcut Input:",
+    ),
+    // i18n: remote control page (on a phone): button: copy the address shown
+    crate::i18n::mark("Copy"),
+    // i18n: remote control page (on an iPhone): the shortcut's last step; "Show in Share Sheet" as iOS names it
+    crate::i18n::mark("In its details, turn on Show in Share Sheet, and name it Dannex."),
+    // i18n: remote control page (on an iPhone): the other way to send a link; "Paste" is the page's button
+    crate::i18n::mark("Or copy a link in any app, open this page and tap Paste."),
+    // i18n: remote control page (opened on a computer): what sends links there
+    crate::i18n::mark("On a computer, DDM's browser extension sends links and videos to DDM."),
+    // i18n: remote control page (on a phone): button closing a window
+    crate::i18n::mark("Done"),
+    // i18n: remote control page (on a phone): the clipboard is empty
+    crate::i18n::mark("Nothing to paste."),
+    // i18n: remote control page (on a phone): a link shared from another app is being sent
+    crate::i18n::mark("Sending to DDM..."),
+    // i18n: remote control page (on a phone): a link shared from another app reached DDM
+    crate::i18n::mark("Sent to DDM"),
+    // i18n: remote control page (on a phone): a link shared waits on the phone until DDM can be reached
+    crate::i18n::mark("Waiting for DDM"),
+    // i18n: remote control page (on a phone): what was shared holds no link
+    crate::i18n::mark("No link to send"),
+    // i18n: remote control page (on a phone): after "Ask for the quality next time"
+    crate::i18n::mark("DDM will ask for the quality of the next video."),
+    // i18n: remote control page (on a phone): a magnet link shared was added; DDM reads the torrent's files first
+    crate::i18n::mark("DDM is reading the torrent: it joins the list in a moment."),
+    // i18n: remote control page (on a phone): what was shared holds no address DDM downloads
+    crate::i18n::mark("DDM found no link in what was shared."),
+    // i18n: remote control page (on a phone): a link shared while DDM can't be reached (the phone away from home)
+    crate::i18n::mark(
+        "It goes to DDM as soon as this phone is on the same network as the computer.",
+    ),
+    // i18n: remote control page (on a phone): a link shared before this phone was paired
+    crate::i18n::mark("Pair this phone with DDM first: the link goes once it is paired."),
+    // i18n: remote control page (on a phone): a video quality: the best the site has
+    crate::i18n::mark("Best quality"),
+    // i18n: remote control page (on a phone): a video's sound only, as an MP3
+    crate::i18n::mark("Audio (MP3)"),
+    // i18n: remote control page (on a phone): a video's sound only, as the site has it (not converted)
+    crate::i18n::mark("Audio (original)"),
+    // i18n: remote control page (on a phone): the video's quality is chosen in DDM's Download video window on the computer
+    crate::i18n::mark("Choose on the computer"),
+    // i18n: remote control page (on a phone): button: save a file DDM sent to the phone
+    crate::i18n::mark("Save"),
+    // i18n: remote control page (on a phone): the address was copied
+    crate::i18n::mark("Copied."),
     // i18n: remote control page (on a phone): a download's state: added, waiting to start
     crate::i18n::mark("Queued"),
     crate::i18n::mark("Downloading"),
@@ -275,16 +367,26 @@ mod tests {
     #[test]
     fn the_page_and_its_texts_agree() {
         let web = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../remote/web");
-        let html = std::fs::read_to_string(web.join("index.html")).unwrap();
-        let js = std::fs::read_to_string(web.join("app.js")).unwrap();
+        let html = std::fs::read_to_string(web.join("index.html"))
+            .unwrap()
+            .replace("&amp;", "&");
+        // Every script of the page, in its folder.
+        let js: String = std::fs::read_dir(web.join("js"))
+            .unwrap()
+            .map(|e| std::fs::read_to_string(e.unwrap().path()).unwrap())
+            .collect();
         let mut used = Vec::new();
         for attr in ["data-t=\"", "data-ta=\"", "data-tp=\""] {
             for part in html.split(attr).skip(1) {
                 used.push(part.split('"').next().unwrap().to_owned());
             }
         }
-        for call in ["T('", "F('"] {
+        // T() and F() show a text; N() marks one shown later through T().
+        for call in ["T('", "F('", "N('"] {
             for part in js.split(call).skip(1) {
+                if part.starts_with('\'') {
+                    continue;
+                }
                 used.push(part.split('\'').next().unwrap().to_owned());
             }
         }

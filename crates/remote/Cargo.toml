@@ -15,7 +15,9 @@ axum.workspace = true
 hex.workspace = true
 mdm-engine.workspace = true
 mdm-ipc.workspace = true
-# The self-signed certificate, made once and kept.
+# Names of files sent to a phone, in their addresses and Content-Disposition.
+percent-encoding.workspace = true
+# DDM's own certificate authority and the certificates it signs (certs.rs).
 rcgen.workspace = true
 rustls.workspace = true
 serde.workspace = true
@@ -23,6 +25,8 @@ serde_json.workspace = true
 sha2.workspace = true
 tokio.workspace = true
 tokio-rustls.workspace = true
+# A file sent to a phone, streamed from the disk.
+tokio-util = { workspace = true, features = ["io"] }
 tracing.workspace = true
 
 [dev-dependencies]

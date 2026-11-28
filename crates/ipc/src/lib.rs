@@ -91,6 +91,11 @@ pub struct Command {
     /// from a request line: no window opens for it, and it may only add, list and act.
     #[serde(skip)]
     pub remote: bool,
+    /// The remote control: `url` is a video's page shared from a paired device, downloaded in
+    /// this quality (`best`, `1080`, `720`, `480`, `audio`, `mp3`; `ask` opens Download video on
+    /// the computer); empty: the phone hasn't chosen yet (never read from a request line).
+    #[serde(skip)]
+    pub video_quality: Option<String>,
     /// The remote control: an uploaded .torrent file's bytes (never read from a request line).
     #[serde(skip)]
     pub torrent_file: Option<Vec<u8>>,

@@ -1,0 +1,332 @@
+//! Files DDM sends to the paired devices (right-click → Send to phone): each is offered on the
+//! page, which saves it from an address of its own (`/get/<id>/<key>/<name>`): a random key
+//! only paired devices are given (in the list they ask for with their token), for that one
+//! file, for a day. The browser's download asks for parts of it (HTTP ranges), so a phone that
+//! loses the network goes on where it was.
+
+use std::path::{Path, PathBuf};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
+
+use serde::{Deserialize, Serialize};
+
+/// How long a file stays offered.
+pub const KEPT: Duration = Duration::from_secs(24 * 3600);
+/// The most files offered at once (the oldest leave first).
+const MAX_OFFERS: usize = 50;
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+pub struct Offer {
+    pub id: String,
+    /// The address's secret part.
+    key: String,
+    path: PathBuf,
+    pub name: String,
+    pub size: u64,
+    /// Seconds since 1970.
+    pub at: u64,
+    /// The devices that saved or dismissed it: no longer shown to them.
+    #[serde(default)]
+    done: Vec<String>,
+}
+
+/// What a paired device is shown of an offer.
+#[derive(Clone, Debug, Serialize, PartialEq)]
+pub struct Shown {
+    pub id: String,
+    pub name: String,
+    pub size: u64,
+    /// Where the page saves it from.
+    pub url: String,
+}
+
+#[derive(Default)]
+pub struct Sent {
+    file: Option<PathBuf>,
+    offers: Vec<Offer>,
+}
+
+fn now() -> u64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0, |d| d.as_secs())
+}
+
+/// `n` random bytes as hex, from the system's generator.
+pub(crate) fn random_hex(n: usize) -> String {
+    let mut b = vec![0u8; n];
+    aws_lc_rs::rand::fill(&mut b).expect("the system's random numbers");
+    hex::encode(b)
+}
+
+/// Equal, in a time that doesn't tell where they differ.
+fn same(a: &str, b: &str) -> bool {
+    a.len() == b.len()
+        && a.bytes()
+            .zip(b.bytes())
+            .fold(0u8, |acc, (x, y)| acc | (x ^ y))
+            == 0
+}
+
+impl Sent {
+    /// The offers kept in `file` (none when it can't be read), those still fresh.
+    pub fn load(file: Option<PathBuf>) -> Sent {
+        let offers = file
+            .as_deref()
+            .and_then(|f| std::fs::read(f).ok())
+            .and_then(|b| serde_json::from_slice(&b).ok())
+            .unwrap_or_default();
+        let mut s = Sent { file, offers };
+        s.prune();
+        s
+    }
+
+    fn save(&self) {
+        if let Some(f) = &self.file
+            && let Ok(json) = serde_json::to_vec(&self.offers)
+        {
+            let _ = mdm_ipc::private_write(f, &json);
+        }
+    }
+
+    fn prune(&mut self) {
+        let oldest = now().saturating_sub(KEPT.as_secs());
+        self.offers.retain(|o| o.at >= oldest && o.path.is_file());
+        while self.offers.len() > MAX_OFFERS {
+            self.offers.remove(0);
+        }
+    }
+
+    /// Offer the file at `path` (named `name` on the phone): its id.
+    pub fn add(&mut self, path: &Path, name: &str) -> std::io::Result<String> {
+        let size = std::fs::metadata(path)?.len();
+        let id = random_hex(8);
+        self.offers.push(Offer {
+            id: id.clone(),
+            key: random_hex(16),
+            path: path.to_owned(),
+            name: clean_name(name),
+            size,
+            at: now(),
+            done: Vec::new(),
+        });
+        self.prune();
+        self.save();
+        Ok(id)
+    }
+
+    /// The offers `device` hasn't saved or dismissed, newest first.
+    pub fn shown_to(&mut self, device: &str) -> Vec<Shown> {
+        self.prune();
+        self.offers
+            .iter()
+            .rev()
+            .filter(|o| !o.done.iter().any(|d| d == device))
+            .map(|o| Shown {
+                id: o.id.clone(),
+                name: o.name.clone(),
+                size: o.size,
+                url: format!("get/{}/{}/{}", o.id, o.key, encode_segment(&o.name)),
+            })
+            .collect()
+    }
+
+    /// `device` saved or dismissed offer `id`.
+    pub fn done(&mut self, id: &str, device: &str) {
+        if let Some(o) = self.offers.iter_mut().find(|o| o.id == id)
+            && !o.done.iter().any(|d| d == device)
+        {
+            o.done.push(device.to_owned());
+            self.save();
+        }
+    }
+
+    /// The file offer `id` with key `key` holds (its path and name), while offered.
+    pub fn get(&mut self, id: &str, key: &str) -> Option<(PathBuf, String)> {
+        self.prune();
+        self.offers
+            .iter()
+            .find(|o| o.id == id && same(&o.key, key))
+            .map(|o| (o.path.clone(), o.name.clone()))
+    }
+
+    /// Every offer (the app's list).
+    pub fn all(&self) -> Vec<Offer> {
+        self.offers.clone()
+    }
+}
+
+/// A file name for the phone: no folders, no control characters.
+fn clean_name(name: &str) -> String {
+    let base = name.rsplit(['/', '\\']).next().unwrap_or(name);
+    let clean: String = base.chars().filter(|c| !c.is_control()).collect();
+    if clean.trim().is_empty() {
+        "file".into()
+    } else {
+        clean
+    }
+}
+
+/// `name` as one path segment of an address.
+fn encode_segment(name: &str) -> String {
+    use percent_encoding::{AsciiSet, NON_ALPHANUMERIC, utf8_percent_encode};
+    const KEEP: &AsciiSet = &NON_ALPHANUMERIC
+        .remove(b'-')
+        .remove(b'_')
+        .remove(b'.')
+        .remove(b'~');
+    utf8_percent_encode(name, KEEP).to_string()
+}
+
+/// `Content-Disposition` for saving `name`: an ASCII stand-in and the name itself (RFC 6266).
+pub fn disposition(name: &str) -> String {
+    let ascii: String = name
+        .chars()
+        .map(|c| {
+            if c.is_ascii() && !c.is_ascii_control() && c != '"' && c != '\\' {
+                c
+            } else {
+                '_'
+            }
+        })
+        .collect();
+    format!(
+        "attachment; filename=\"{ascii}\"; filename*=UTF-8''{}",
+        encode_segment(name)
+    )
+}
+
+/// The media type a phone saves `name` as (its player opens it).
+pub fn media_type(name: &str) -> &'static str {
+    let ext = Path::new(name)
+        .extension()
+        .map(|e| e.to_string_lossy().to_ascii_lowercase())
+        .unwrap_or_default();
+    match ext.as_str() {
+        "mp4" | "m4v" => "video/mp4",
+        "mkv" => "video/x-matroska",
+        "webm" => "video/webm",
+        "mov" => "video/quicktime",
+        "mp3" => "audio/mpeg",
+        "m4a" => "audio/mp4",
+        "aac" => "audio/aac",
+        "opus" | "ogg" => "audio/ogg",
+        "flac" => "audio/flac",
+        "wav" => "audio/wav",
+        "jpg" | "jpeg" => "image/jpeg",
+        "png" => "image/png",
+        "pdf" => "application/pdf",
+        "zip" => "application/zip",
+        "apk" => "application/vnd.android.package-archive",
+        _ => "application/octet-stream",
+    }
+}
+
+/// The part a `Range` header asks for of a file of `size` bytes: `None` for the whole file (no
+/// header, or one this server doesn't serve: several ranges, another unit), `Some(Err(()))`
+/// for one past the end (416), else the first and last byte.
+pub fn range(header: Option<&str>, size: u64) -> Option<Result<(u64, u64), ()>> {
+    let spec = header?.trim().strip_prefix("bytes=")?.trim();
+    if spec.contains(',') {
+        return None;
+    }
+    let (a, b) = spec.split_once('-')?;
+    let (a, b) = (a.trim(), b.trim());
+    let r = if a.is_empty() {
+        // The last `b` bytes.
+        let n: u64 = b.parse().ok()?;
+        if n == 0 || size == 0 {
+            return Some(Err(()));
+        }
+        (size.saturating_sub(n), size - 1)
+    } else {
+        let start: u64 = a.parse().ok()?;
+        let end = if b.is_empty() {
+            size.saturating_sub(1)
+        } else {
+            b.parse::<u64>().ok()?.min(size.saturating_sub(1))
+        };
+        if start >= size || end < start {
+            return Some(Err(()));
+        }
+        (start, end)
+    };
+    Some(Ok(r))
+}
+
+/// A strong validator of the file as it is (its size and time): a download resumed after it
+/// changed starts again (`If-Range`).
+pub fn etag(meta: &std::fs::Metadata) -> String {
+    let secs = meta
+        .modified()
+        .ok()
+        .and_then(|t| t.duration_since(UNIX_EPOCH).ok())
+        .map_or(0, |d| d.as_nanos());
+    format!("\"{:x}-{:x}\"", meta.len(), secs)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn ranges() {
+        assert_eq!(range(None, 100), None);
+        assert_eq!(range(Some("bytes=0-9"), 100), Some(Ok((0, 9))));
+        assert_eq!(range(Some("bytes=50-"), 100), Some(Ok((50, 99))));
+        assert_eq!(range(Some("bytes=-10"), 100), Some(Ok((90, 99))));
+        assert_eq!(range(Some("bytes=90-500"), 100), Some(Ok((90, 99))));
+        assert_eq!(range(Some("bytes=100-"), 100), Some(Err(())));
+        assert_eq!(range(Some("bytes=9-3"), 100), Some(Err(())));
+        assert_eq!(range(Some("bytes=-0"), 100), Some(Err(())));
+        assert_eq!(
+            range(Some("bytes=0-1,5-6"), 100),
+            None,
+            "several: the whole"
+        );
+        assert_eq!(range(Some("items=0-1"), 100), None);
+        assert_eq!(range(Some("bytes=x-1"), 100), None);
+    }
+
+    #[test]
+    fn offers_are_kept_per_device_and_keyed() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("song.mp3");
+        std::fs::write(&file, b"0123456789").unwrap();
+        let store = dir.path().join("sent.json");
+        let mut s = Sent::load(Some(store.clone()));
+        let id = s.add(&file, "../../song\u{7}.mp3").unwrap();
+        let shown = s.shown_to("phone");
+        assert_eq!(shown.len(), 1);
+        assert_eq!(
+            shown[0].name, "song.mp3",
+            "no folders, no control characters"
+        );
+        assert_eq!(shown[0].size, 10);
+        let key = shown[0].url.split('/').nth(2).unwrap().to_owned();
+        assert_eq!(key.len(), 32, "128 bits");
+        assert!(s.get(&id, &key).is_some());
+        assert!(s.get(&id, &"0".repeat(32)).is_none(), "another key");
+        assert!(s.get(&id, "").is_none());
+        // Kept across a restart.
+        let mut again = Sent::load(Some(store.clone()));
+        assert_eq!(again.shown_to("phone").len(), 1);
+        // Dismissed by one device: still offered to the others.
+        again.done(&id, "phone");
+        assert!(again.shown_to("phone").is_empty());
+        assert_eq!(again.shown_to("tablet").len(), 1);
+        // The file gone: no longer offered.
+        std::fs::remove_file(&file).unwrap();
+        assert!(again.shown_to("tablet").is_empty());
+        assert!(again.get(&id, &key).is_none());
+    }
+
+    #[test]
+    fn names_for_saving() {
+        assert_eq!(
+            disposition("Ünïcode \"song\".mp3"),
+            "attachment; filename=\"_n_code _song_.mp3\"; filename*=UTF-8''%C3%9Cn%C3%AFcode%20%22song%22.mp3"
+        );
+        assert_eq!(media_type("a.MP4"), "video/mp4");
+        assert_eq!(media_type("a.bin"), "application/octet-stream");
+    }
+}

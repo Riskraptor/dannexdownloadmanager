@@ -1,72 +1,13 @@
 //! The remote control end to end on this computer (127.0.0.1 only): the page, pairing, the
 //! checks every request goes through, and commands reaching the app marked as remote.
 
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
 use std::time::Duration;
 
 use mdm_remote::{Config, Remote, Status};
 
-/// A remote control on 127.0.0.1, any port, with a stand-in app that answers every command
-/// with `{"seen": …}` and records it.
-fn start(
-    rt: &tokio::runtime::Runtime,
-) -> (
-    Remote,
-    String,
-    Arc<Mutex<Vec<mdm_ipc::Command>>>,
-    tempfile::TempDir,
-) {
-    let dir = tempfile::tempdir().unwrap();
-    let (tx, rx) = std::sync::mpsc::channel::<mdm_ipc::Incoming>();
-    let seen = Arc::new(Mutex::new(Vec::new()));
-    let log = seen.clone();
-    std::thread::spawn(move || {
-        while let Ok(inc) = rx.recv() {
-            let answer = serde_json::json!({
-                "seen": inc.cmd.query.clone().or(inc.cmd.action.clone()).or(inc.cmd.url.clone()),
-                "remote": inc.cmd.remote,
-            })
-            .to_string();
-            log.lock().unwrap().push(inc.cmd);
-            if let Some(r) = inc.reply {
-                let _ = r.send(answer);
-            }
-        }
-    });
-    let sink = mdm_ipc::Sink::new(tx, Arc::new(|| {}));
-    let texts: mdm_remote::Texts = Arc::new(|lang: &str| mdm_remote::PageTexts {
-        lang: if lang.starts_with("de") {
-            "de".into()
-        } else {
-            "en".into()
-        },
-        rtl: false,
-        texts: [("Pair".to_owned(), "Koppeln".to_owned())].into(),
-    });
-    let remote = Remote::new(rt.handle().clone(), dir.path().join("remote"), sink, texts);
-    remote.apply(Config {
-        on: true,
-        port: 0,
-        listen: "127.0.0.1".into(),
-        hosts: vec!["mdm.example".into()],
-    });
-    let Status::Listening(addrs) = remote.status() else {
-        panic!("not listening: {:?}", remote.status());
-    };
-    assert_eq!(addrs.len(), 1);
-    assert!(addrs[0].ip().is_loopback());
-    let base = format!("https://127.0.0.1:{}/", addrs[0].port());
-    (remote, base, seen, dir)
-}
-
-fn client() -> reqwest::Client {
-    reqwest::Client::builder()
-        .danger_accept_invalid_certs(true)
-        .redirect(reqwest::redirect::Policy::none())
-        .timeout(Duration::from_secs(10))
-        .build()
-        .unwrap()
-}
+mod common;
+use common::{client, start};
 
 #[test]
 fn pair_then_control() {
@@ -80,7 +21,7 @@ fn pair_then_control() {
         let csp = page.headers()["content-security-policy"].to_str().unwrap().to_owned();
         assert!(csp.contains("frame-ancestors 'none'") && csp.contains("script-src 'self'"));
         assert_eq!(page.headers()["x-frame-options"], "DENY");
-        assert!(page.text().await.unwrap().contains("app.js"));
+        assert!(page.text().await.unwrap().contains("js/main.js"));
         // Texts in the browser's language.
         let t: serde_json::Value = c
             .get(format!("{base}api/texts?lang=de-DE,de"))

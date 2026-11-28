@@ -19,17 +19,21 @@ use serde::Deserialize;
 use crate::Inner;
 use crate::pairing::Check;
 
+mod assets;
+mod offered;
+mod shared;
+
 /// The largest .torrent file taken (as the app's own limit, mdm_torrent::MAX_TORRENT_FILE).
 const MAX_TORRENT: usize = 10 << 20;
 /// The largest other request body.
 const MAX_BODY: usize = 64 << 10;
 /// The longest address taken.
-const MAX_URL: usize = 8192;
+pub(super) const MAX_URL: usize = 8192;
 /// How long the app gets to answer.
 const ANSWER_WAIT: Duration = Duration::from_secs(5);
 
 pub struct State {
-    inner: Arc<Inner>,
+    pub(super) inner: Arc<Inner>,
     pub hosts: Vec<String>,
     generation: u64,
 }
@@ -59,31 +63,12 @@ impl axum::extract::connect_info::Connected<axum::serve::IncomingStream<'_, crat
 }
 
 pub fn router(state: Arc<State>) -> Router {
-    Router::new()
-        .route(
-            "/",
-            get(|| async { asset("text/html; charset=utf-8", PAGE) }),
-        )
-        .route(
-            "/app.js",
-            get(|| async { asset("text/javascript; charset=utf-8", SCRIPT) }),
-        )
-        .route(
-            "/app.css",
-            get(|| async { asset("text/css; charset=utf-8", STYLE) }),
-        )
-        .route(
-            "/icon.png",
-            get(|| async { ([(header::CONTENT_TYPE, "image/png")], ICON).into_response() }),
-        )
-        .route(
-            "/manifest.webmanifest",
-            get(|| async { asset("application/manifest+json", MANIFEST) }),
-        )
+    assets::routes(Router::new())
         .route("/api/texts", get(texts))
         .route("/api/pair", post(pair))
         .route("/api/list", get(list))
         .route("/api/add", post(add))
+        .route("/api/share", post(shared::share))
         .route(
             "/api/torrent",
             post(torrent).layer(DefaultBodyLimit::max(MAX_TORRENT)),
@@ -91,24 +76,15 @@ pub fn router(state: Arc<State>) -> Router {
         .route("/api/act", post(act))
         .route("/api/queue", post(queue))
         .route("/api/forget", post(forget))
+        .route("/api/sent/done", post(offered::done))
+        .route("/get/{id}/{key}/{name}", get(offered::file))
         .layer(DefaultBodyLimit::max(MAX_BODY))
         .layer(axum::middleware::from_fn_with_state(state.clone(), guard))
         .with_state(state)
 }
 
-static PAGE: &str = include_str!("../web/index.html");
-static SCRIPT: &str = include_str!("../web/app.js");
-static STYLE: &str = include_str!("../web/app.css");
-/// The app's icon (art/), for the page's tab and a phone's home screen.
-static ICON: &[u8] = include_bytes!("../../app/assets/icons/app/mdm-256.png");
-static MANIFEST: &str = include_str!("../web/manifest.webmanifest");
-
-fn asset(kind: &'static str, body: &'static str) -> Response {
-    ([(header::CONTENT_TYPE, kind)], body).into_response()
-}
-
 /// An error answer, shaped as the automation API's (`mdm_ipc::api::ErrorAnswer`).
-fn error(status: StatusCode, code: &str) -> Response {
+pub(super) fn error(status: StatusCode, code: &str) -> Response {
     let body = mdm_ipc::api::line(&mdm_ipc::api::ErrorAnswer {
         error: code.replace('-', " "),
         code: Some(code.to_owned()),
@@ -116,7 +92,7 @@ fn error(status: StatusCode, code: &str) -> Response {
     (status, [(header::CONTENT_TYPE, "application/json")], body).into_response()
 }
 
-fn json(body: String) -> Response {
+pub(super) fn json(body: String) -> Response {
     ([(header::CONTENT_TYPE, "application/json")], body).into_response()
 }
 
@@ -197,7 +173,7 @@ fn same_origin(headers: &HeaderMap, host: &str) -> bool {
 }
 
 /// A request from a paired device: its id.
-pub struct Paired(String);
+pub struct Paired(pub(super) String);
 
 impl FromRequestParts<Arc<State>> for Paired {
     type Rejection = Response;
@@ -219,7 +195,7 @@ impl FromRequestParts<Arc<State>> for Paired {
 }
 
 /// Hand `cmd` (marked remote) to the app and answer with what it says.
-async fn ask(s: &State, mut cmd: mdm_ipc::Command) -> Response {
+pub(super) async fn ask(s: &State, mut cmd: mdm_ipc::Command) -> Response {
     cmd.remote = true;
     let sink = s.inner.sink.clone();
     let answer = tokio::task::spawn_blocking(move || sink.ask(cmd, ANSWER_WAIT))
@@ -286,15 +262,17 @@ async fn pair(
     }
 }
 
-async fn list(s: S, _: Paired) -> Response {
-    ask(
+/// The app's list, with the files offered to this device (`sent`).
+async fn list(s: S, Paired(device): Paired) -> Response {
+    let answer = ask(
         &s,
         mdm_ipc::Command {
             query: Some("list".into()),
             ..Default::default()
         },
     )
-    .await
+    .await;
+    offered::with_offers(&s, &device, answer).await
 }
 
 #[derive(Deserialize)]
