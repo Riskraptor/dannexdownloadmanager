@@ -1,0 +1,338 @@
+use super::lookup::*;
+use super::quick::*;
+use super::settings::*;
+use super::tree::*;
+use super::*;
+use mdm_torrent::FileEntry;
+
+/// #92: a magnet's wait says what is happening and where the peers came from; after
+/// `HINT_AFTER` without an answer, what may be wrong.
+#[test]
+fn a_magnets_wait_explains_itself() {
+    let none = LookupStatus {
+        trackers: 21,
+        dht: true,
+        dht_nodes: 0,
+        ..Default::default()
+    };
+    let (now, sources, hint) = lookup_lines(&none, 5);
+    assert_eq!(now, "Looking for peers...");
+    assert_eq!(sources, "21 trackers: 0 peers   ·   DHT, 0 nodes: 0 peers");
+    assert_eq!(hint, None, "not before {HINT_AFTER} s");
+    let (_, _, hint) = lookup_lines(&none, HINT_AFTER);
+    assert!(hint.unwrap().starts_with("The DHT reached no one"));
+    let (_, _, hint) = lookup_lines(
+        &LookupStatus {
+            dht_nodes: 300,
+            ..none
+        },
+        HINT_AFTER,
+    );
+    assert!(hint.unwrap().starts_with("No peers yet"));
+    let (_, sources, hint) = lookup_lines(&LookupStatus::default(), HINT_AFTER);
+    assert_eq!(sources, "No trackers   ·   DHT off");
+    assert!(hint.unwrap().contains("DHT is off"));
+
+    let found = LookupStatus {
+        trackers: 1,
+        dht: true,
+        dht_nodes: 120,
+        from_trackers: 1,
+        from_dht: 40,
+        from_lsd: 2,
+        peers: 41,
+        ..Default::default()
+    };
+    let (now, sources, hint) = lookup_lines(&found, HINT_AFTER);
+    assert_eq!(now, "Found 41 peers, connecting...");
+    assert_eq!(
+        sources,
+        "1 tracker: 1 peer   ·   DHT, 120 nodes: 40 peers   ·   Local network: 2 peers"
+    );
+    assert!(hint.unwrap().starts_with("Peers were found"));
+    let answered = LookupStatus {
+        connected: 1,
+        ..found
+    };
+    let (now, _, hint) = lookup_lines(&answered, 5);
+    assert_eq!(now, "Connected to 1 peer, getting the file list...");
+    assert_eq!(hint, None, "it is getting there");
+    // A peer that answers any torrent's handshake and never sends a file list (one did for
+    // a made-up info hash): the wait says so instead of "getting the file list" alone.
+    let (_, _, hint) = lookup_lines(&answered, HINT_AFTER);
+    assert!(
+        hint.unwrap()
+            .starts_with("The peers that answered haven't sent")
+    );
+}
+
+/// A magnet's lookup that ran out of time keeps saying what it found and what may be
+/// wrong, in the past tense, whatever it found.
+#[test]
+fn a_magnet_that_ran_out_of_time_says_why() {
+    let nobody = LookupStatus {
+        trackers: 3,
+        dht: true,
+        dht_nodes: 0,
+        ..Default::default()
+    };
+    let (found, sources, hint) = ended_lines(&nobody);
+    assert_eq!(found, "No peers were found.");
+    assert_eq!(sources, "3 trackers: 0 peers   ·   DHT, 0 nodes: 0 peers");
+    assert!(hint.unwrap().starts_with("The DHT reached no one"));
+    let (_, _, hint) = ended_lines(&LookupStatus {
+        dht_nodes: 250,
+        ..nobody
+    });
+    assert!(hint.unwrap().starts_with("No peers yet"), "a small swarm");
+    let unanswered = LookupStatus {
+        from_trackers: 30,
+        peers: 30,
+        failed: 30,
+        ..nobody
+    };
+    let (found, _, hint) = ended_lines(&unanswered);
+    assert_eq!(found, "30 peers were found, but none answered.");
+    assert!(
+        hint.unwrap()
+            .starts_with("A firewall, a VPN or the network")
+    );
+    let (found, _, hint) = ended_lines(&LookupStatus {
+        connected: 1,
+        ..unanswered
+    });
+    assert_eq!(found, "1 peer answered, but it didn't send the file list.");
+    assert!(hint.unwrap().contains("Look up again later"));
+}
+
+/// Add trackers (#39): one address a line, each once; anything else, or a tracker on this
+/// computer or the local network, is refused.
+#[test]
+fn typed_tracker_addresses() {
+    let mut d = AddTrackers::new(1, "x");
+    d.text =
+        " http://t.example/announce \n\nudp://t.example:1337\nhttp://t.example/announce".into();
+    assert_eq!(
+        d.addresses().unwrap(),
+        ["http://t.example/announce", "udp://t.example:1337"]
+    );
+    for bad in [
+        "udp://",
+        "wss://t.example/a",
+        "not a url",
+        "http://192.168.1.1/a",
+        "http://localhost/a",
+        " ",
+    ] {
+        d.text = bad.into();
+        assert!(d.addresses().is_err(), "{bad:?}");
+    }
+}
+
+/// Torrent settings' share ratio box: a comma or a point, kept in hundredths.
+#[test]
+fn typed_share_ratios() {
+    assert_eq!(ratio_hundredths("2"), Some(200));
+    assert_eq!(ratio_hundredths("1.5"), Some(150));
+    assert_eq!(ratio_hundredths("0,75"), Some(75));
+    assert_eq!(ratio_hundredths("0.001"), Some(1), "at least 0.01");
+    assert_eq!(ratio_hundredths(""), None);
+    assert_eq!(ratio_hundredths("0"), None);
+    assert_eq!(ratio_hundredths("1.2.3"), None);
+}
+
+fn meta(paths: &[(&str, u64)]) -> Meta {
+    Meta {
+        name: "Set".into(),
+        info_hash: "0".repeat(40),
+        files: paths
+            .iter()
+            .map(|(p, s)| FileEntry {
+                path: PathBuf::from(p),
+                size: *s,
+                padding: false,
+            })
+            .collect(),
+        piece_length: 16384,
+        torrent: Vec::new(),
+        peers: Vec::new(),
+    }
+}
+
+/// #40: the files that exist where the torrent would write them are asked about, ticked or
+/// not (padding never counts); a several-file torrent writes into its own folder.
+#[test]
+fn files_already_there_are_the_ones_that_exist() {
+    let dir = tempfile::tempdir().unwrap();
+    let m = meta(&[("a.bin", 1), ("sub/b.bin", 1), ("c.bin", 1)]);
+    let base = m.folder_in(dir.path());
+    std::fs::create_dir_all(base.join("sub")).unwrap();
+    std::fs::write(base.join("a.bin"), b"user's").unwrap();
+    std::fs::write(base.join("sub/b.bin"), b"user's").unwrap();
+    // c.bin isn't there.
+    assert_eq!(
+        m.existing_in(dir.path()),
+        vec![base.join("a.bin"), base.join("sub/b.bin")]
+    );
+    let mut padded = m.clone();
+    padded.files[0].padding = true;
+    assert_eq!(padded.existing_in(dir.path()), vec![base.join("sub/b.bin")]);
+    assert!(m.existing_in(&dir.path().join("elsewhere")).is_empty());
+}
+
+#[test]
+fn folders_first_with_sizes_and_mixed_state() {
+    let m = meta(&[
+        ("readme.txt", 1),
+        ("disc 2/b.iso", 20),
+        ("disc 1/a.iso", 10),
+        ("disc 1/extras/c.txt", 3),
+    ]);
+    let t = build_tree(&m);
+    let open = vec![true; t.len()];
+    let names: Vec<(usize, &str)> = visible_rows(&t, &open)
+        .into_iter()
+        .map(|n| (t[n].depth, t[n].name.as_str()))
+        .collect();
+    assert_eq!(
+        names,
+        [
+            (0, "Set"),
+            (1, "disc 1"),
+            (2, "extras"),
+            (3, "c.txt"),
+            (2, "a.iso"),
+            (1, "disc 2"),
+            (2, "b.iso"),
+            (1, "readme.txt"),
+        ]
+    );
+    assert_eq!(t[0].size, 34);
+    let disc1 = t.iter().position(|n| n.name == "disc 1").unwrap();
+    assert_eq!(t[disc1].size, 13);
+    let mut chosen = vec![true; 4];
+    assert_eq!(tri_state(&t[0], &chosen), Tri::All);
+    chosen[3] = false; // c.txt
+    assert_eq!(tri_state(&t[disc1], &chosen), Tri::Some);
+    assert_eq!(tri_state(&t[0], &chosen), Tri::Some);
+    // A closed folder hides what is inside.
+    let mut open = open;
+    open[disc1] = false;
+    assert_eq!(visible_rows(&t, &open).len(), 5);
+}
+
+/// A season pack: folders as people sort them ("Season 2" before "Season 10"), episodes in
+/// order, each file saying what it is; Quick select offers what makes sense for it.
+#[test]
+fn a_season_pack_lists_its_episodes_in_order_and_says_what_each_is() {
+    let m = meta(&[
+        ("Season 1/Show.S01E10.mkv", 9),
+        ("Season 10/Show.S10E01.mkv", 9),
+        ("Season 1/Show.S01E02.mkv", 9),
+        ("Season 2/Show.S02E01E02.mkv", 9),
+        ("Season 1/Show.S01E02.en.srt", 1),
+        ("Sample/show.sample.mkv", 1),
+    ]);
+    let t = build_tree(&m);
+    let open = vec![true; t.len()];
+    let rows: Vec<(&str, String)> = visible_rows(&t, &open)
+        .into_iter()
+        .map(|n| {
+            (
+                t[n].name.as_str(),
+                t[n].label.map(label_text).unwrap_or_default(),
+            )
+        })
+        .collect();
+    let names: Vec<&str> = rows.iter().map(|r| r.0).collect();
+    assert_eq!(
+        names,
+        [
+            "Set",
+            "Sample",
+            "show.sample.mkv",
+            "Season 1",
+            "Show.S01E02.mkv",
+            "Show.S01E02.en.srt",
+            "Show.S01E10.mkv",
+            "Season 2",
+            "Show.S02E01E02.mkv",
+            "Season 10",
+            "Show.S10E01.mkv",
+        ]
+    );
+    let what = |name: &str| rows.iter().find(|r| r.0 == name).unwrap().1.clone();
+    assert_eq!(what("Show.S01E10.mkv"), "S1 · E10");
+    assert_eq!(what("Show.S02E01E02.mkv"), "S2 · E1–2");
+    assert_eq!(what("Show.S01E02.en.srt"), "Subtitles · English");
+    assert_eq!(what("show.sample.mkv"), "Sample");
+    assert_eq!(what("Season 1"), "", "a folder says nothing");
+    let entries = quick_entries(&media::contents(&m.files), false);
+    let on = |label: &str| {
+        entries.iter().any(|e| {
+            matches!(e, crate::chrome::MenuEntry::Item(l, _, true, _)
+                | crate::chrome::MenuEntry::Sub(l, true, _) if *l == label)
+        })
+    };
+    assert!(on("&Videos only") && on("Videos + s&ubtitles"));
+    assert!(on("No samples or &extras"));
+    assert!(on("&Season"), "three seasons");
+    // One video: no season to choose, nothing to skip.
+    let one = quick_entries(&media::contents(&meta(&[("Film.mkv", 9)]).files), false);
+    assert!(
+        !one.iter()
+            .any(|e| matches!(e, crate::chrome::MenuEntry::Sub(..)))
+    );
+    assert!(one.iter().any(|e| matches!(
+        e,
+        crate::chrome::MenuEntry::Item("No samples or &extras", _, false, _)
+    )));
+}
+
+#[test]
+fn one_file_is_one_row() {
+    let t = build_tree(&meta(&[("debian.iso", 5)]));
+    let open = vec![true; t.len()];
+    let rows = visible_rows(&t, &open);
+    assert_eq!(rows.len(), 1);
+    assert_eq!(t[rows[0]].name, "debian.iso");
+    assert_eq!(t[rows[0]].files, [0]);
+}
+
+#[test]
+fn categories_without_their_own_folder_follow_general() {
+    // Absolute on every system (a path like "/Volumes/…" is drive-relative on Windows).
+    let root = std::env::temp_dir().join("mdm-554");
+    let at = |p: &str| root.join(p).display().to_string();
+    let dl = root.join("Users/test/Downloads");
+    assert_eq!(
+        category_folder(Category::Torrents, &dl, &[]),
+        dl.join("Torrents")
+    );
+    let general_only = vec![("General".to_owned(), at("Volumes/Data/Downloads"))];
+    let general = root.join("Volumes/Data/Downloads");
+    assert_eq!(
+        category_folder(Category::General, &dl, &general_only),
+        general
+    );
+    assert_eq!(
+        category_folder(Category::Torrents, &dl, &general_only),
+        general.join("Torrents")
+    );
+    assert_eq!(
+        category_folder(Category::Video, &dl, &general_only),
+        general.join("Video")
+    );
+    let both = vec![
+        ("General".to_owned(), at("Volumes/Data/Downloads")),
+        ("Torrents".to_owned(), at("Volumes/NAS/Torrents")),
+    ];
+    assert_eq!(
+        category_folder(Category::Torrents, &dl, &both),
+        root.join("Volumes/NAS/Torrents")
+    );
+    assert_eq!(
+        category_folder(Category::Video, &dl, &both),
+        general.join("Video")
+    );
+}

@@ -1,0 +1,421 @@
+//! A torrent looked up: the window opened, a magnet's file list asked of the swarm (what it
+//! is doing and, after a while, what may be wrong, #92), the result shown and the files
+//! chosen handed over.
+
+use super::tree::build_tree;
+use super::*;
+
+/// A turning ring: the loading sign while something is fetched (also the video dialog's).
+pub(crate) fn spinner(ui: &Ui, center: Pos2, radius: f32) {
+    let t = ui.input(|i| i.time) as f32;
+    let start = t * 5.0;
+    let n = 24;
+    let points: Vec<Pos2> = (0..=n)
+        .map(|k| {
+            let a = start + k as f32 / n as f32 * std::f32::consts::PI * 1.5;
+            pos2(center.x + radius * a.cos(), center.y + radius * a.sin())
+        })
+        .collect();
+    let p = ui.painter();
+    p.circle_stroke(center, radius, Stroke::new(2.0, LIST_LINE()));
+    p.line(points, Stroke::new(2.0, winui::accent()));
+    ui.ctx().request_repaint();
+}
+
+/// How long a magnet's lookup goes on before it says what may be wrong (#92).
+pub(super) const HINT_AFTER: u64 = 30;
+
+/// What a magnet's lookup shows while it waits (#92): what is happening now, where the peers
+/// came from, and after `HINT_AFTER` seconds, what may be wrong.
+pub(super) fn lookup_lines(s: &LookupStatus, secs: u64) -> (String, String, Option<&'static str>) {
+    use crate::i18n::{fmt, t, tn};
+    let now = if s.connected > 0 {
+        tn(
+            s.connected as u64,
+            // i18n: while a magnet link's file list is fetched; {n} = peers that answered
+            "Connected to {n} peer, getting the file list...",
+            "Connected to {n} peers, getting the file list...",
+        )
+    } else if s.peers > 0 {
+        tn(
+            s.peers as u64,
+            // i18n: while a magnet link's file list is fetched; {n} = peers found so far (none answered yet)
+            "Found {n} peer, connecting...",
+            "Found {n} peers, connecting...",
+        )
+    } else {
+        // i18n: while a magnet link's file list is fetched, before any peer is found
+        t("Looking for peers...").to_owned()
+    };
+    // i18n: a number of peers (computers sharing a torrent), after where they came from
+    let peers = |n: usize| tn(n as u64, "{n} peer", "{n} peers");
+    let mut parts = vec![if s.trackers > 0 {
+        fmt(
+            &tn(
+                s.trackers as u64,
+                // i18n: where a magnet's peers came from: {n} = trackers asked; {peers} = "3 peers"
+                "{n} tracker: {peers}",
+                "{n} trackers: {peers}",
+            ),
+            &[("peers", &peers(s.from_trackers))],
+        )
+    } else {
+        // i18n: the magnet link names no tracker (a server that lists a torrent's peers)
+        t("No trackers").to_owned()
+    }];
+    parts.push(if s.dht {
+        fmt(
+            &tn(
+                s.dht_nodes as u64,
+                // i18n: where a magnet's peers came from: the DHT; {n} = the computers it knows now; {peers} = "3 peers"
+                "DHT, {n} node: {peers}",
+                "DHT, {n} nodes: {peers}",
+            ),
+            &[("peers", &peers(s.from_dht))],
+        )
+    } else {
+        // i18n: the DHT (finding peers without trackers) is turned off in Torrent settings
+        t("DHT off").to_owned()
+    });
+    if s.from_lsd > 0 {
+        parts.push(fmt(
+            // i18n: where a magnet's peers came from: computers on your own network; {peers} = "3 peers"
+            t("Local network: {peers}"),
+            &[("peers", &peers(s.from_lsd))],
+        ));
+    }
+    let sources = parts.join("   ·   ");
+    let hint = if secs < HINT_AFTER {
+        None
+    } else if s.connected > 0 {
+        // A peer that has the file list sends it in a second or two: those that answered and
+        // still haven't don't have it (a peer still getting it, or one answering any torrent).
+        // i18n: a magnet link's lookup, after 30 seconds: peers answered but none sent the file list
+        Some(t(
+            "The peers that answered haven't sent the file list: they may not have it yet. Few people may share this torrent.",
+        ))
+    } else if s.peers > 0 {
+        // i18n: a magnet link's lookup, after 30 seconds: peers are known but none answered
+        Some(t(
+            "Peers were found, but none answered yet. A firewall or a VPN may be blocking the connections.",
+        ))
+    } else if !s.dht && s.trackers == 0 {
+        // i18n: a magnet link's lookup, after 30 seconds: it can't find any peer at all
+        Some(t(
+            "This magnet link names no trackers and the DHT is off, so no peer can be found.",
+        ))
+    } else if s.dht && s.dht_nodes == 0 {
+        // i18n: a magnet link's lookup, after 30 seconds: the DHT got no answer from anyone
+        Some(t(
+            "The DHT reached no one. A firewall, a VPN or the network may be blocking UDP, which the DHT and most trackers use.",
+        ))
+    } else {
+        // i18n: a magnet link's lookup, after 30 seconds without a peer
+        Some(t(
+            "No peers yet. Few people may share this torrent, or a firewall, a VPN or the network may be blocking BitTorrent.",
+        ))
+    };
+    (now, sources, hint)
+}
+
+/// What a magnet's lookup that ran out of time shows (`TorrentDialog::ended`): what it found,
+/// where from, and what may be wrong.
+pub(super) fn ended_lines(s: &LookupStatus) -> (String, String, Option<&'static str>) {
+    use crate::i18n::{t, tn};
+    let (_, sources, hint) = lookup_lines(s, HINT_AFTER);
+    let (found, hint) = if s.connected > 0 {
+        (
+            tn(
+                s.connected as u64,
+                // i18n: a magnet link's lookup ran out of time; {n} = peers that answered
+                "{n} peer answered, but it didn't send the file list.",
+                "{n} peers answered, but none sent the file list.",
+            ),
+            // i18n: a magnet link's lookup ran out of time: the peers that answered had no file list
+            Some(t(
+                "The peers that answered may not have the file list yet. Look up again later, when more people share this torrent.",
+            )),
+        )
+    } else if s.peers > 0 {
+        (
+            tn(
+                s.peers as u64,
+                // i18n: a magnet link's lookup ran out of time; {n} = peers found
+                "{n} peer was found, but it didn't answer.",
+                "{n} peers were found, but none answered.",
+            ),
+            // i18n: a magnet link's lookup ran out of time: peers were found, but none answered
+            Some(t(
+                "A firewall, a VPN or the network may be blocking the connections to peers. Look up again later: other peers may answer then.",
+            )),
+        )
+    } else {
+        // i18n: a magnet link's lookup ran out of time without finding any peer
+        (t("No peers were found.").to_owned(), hint)
+    };
+    (found, sources, hint)
+}
+
+impl TorrentDialog {
+    /// The magnet link, .torrent path or address in its box.
+    pub fn source(&self) -> &str {
+        &self.source
+    }
+
+    /// `source`: a magnet link, a .torrent path or a .torrent's web address (`remote`: how to
+    /// ask for it) to look up at once, or None (the clipboard's magnet, if any, is offered and
+    /// looked up on the frame it comes: the clipboard is read off the window's thread).
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(
+        source: Option<String>,
+        remote: Option<crate::torrents::Remote>,
+        host: Host,
+        known: HashSet<String>,
+        downloads: PathBuf,
+        category_dirs: Vec<(String, String)>,
+        rt: &tokio::runtime::Handle,
+        ctx: &egui::Context,
+    ) -> Self {
+        let clip = if source.is_none() {
+            crate::clipboard::Prefill::ask()
+        } else {
+            Default::default()
+        };
+        let source = source.unwrap_or_default();
+        let folder = category_folder(Category::Torrents, &downloads, &category_dirs);
+        let mut d = TorrentDialog {
+            source,
+            folder: folder.display().to_string(),
+            folder_edited: false,
+            downloads,
+            category_dirs,
+            known,
+            host,
+            lookup: None,
+            lookup_task: None,
+            started: None,
+            progress: None,
+            ended: None,
+            meta: None,
+            chosen: Vec::new(),
+            contents: Contents::default(),
+            quick: false,
+            rows: Default::default(),
+            tree: Vec::new(),
+            open: Vec::new(),
+            error: None,
+            from_magnet: false,
+            focused: false,
+            start_now: None,
+            in_order: false,
+            asking: Default::default(),
+            asking_files: Default::default(),
+            remote,
+            clip,
+        };
+        if !d.source.is_empty() {
+            d.look_up(rt, ctx);
+        } else {
+            // The session starts now, while a magnet link is pasted: its DHT finds its nodes
+            // meanwhile, and Look up asks peers at once instead of after the session's start.
+            let (host, known) = (d.host.clone(), d.known.clone());
+            rt.spawn(async move {
+                let _ = host.session(known).await;
+            });
+        }
+        d
+    }
+
+    /// The clipboard's magnet link in the box, when it holds one and the box is still empty
+    /// (nothing typed meanwhile); whether it was put there (and is to be looked up).
+    pub(super) fn fill_from_clipboard(&mut self, clip: &str) -> bool {
+        let fill = self.source.is_empty() && Source::magnet(clip).is_some();
+        if fill {
+            clip.trim().clone_into(&mut self.source);
+        }
+        fill
+    }
+
+    pub(super) fn look_up(&mut self, rt: &tokio::runtime::Handle, ctx: &egui::Context) {
+        let text = self.source.trim().to_owned();
+        let magnet = Source::magnet(&text);
+        self.from_magnet = magnet.is_some();
+        // A .torrent file is read with the rest of the look-up, off the window's thread (a
+        // path on a slow share froze every window).
+        let path = text.trim_matches('"').to_owned();
+        // A web address: fetched (#39), with the request it came with when it is that one.
+        let web = url::Url::parse(&text)
+            .ok()
+            .filter(|u| matches!(u.scheme(), "http" | "https"))
+            .map(|url| match self.remote.clone().filter(|r| r.url == url) {
+                Some(r) => r,
+                None => crate::torrents::Remote {
+                    url,
+                    parts: crate::app::RequestParts {
+                        headers: Default::default(),
+                        opts: crate::settings::own_net(),
+                    },
+                },
+            });
+        let not_found = crate::i18n::t("Enter a magnet link or choose a .torrent file").to_owned();
+        let slot: Slot = Arc::new(Mutex::new(None));
+        let progress = Arc::new(Lookup::default());
+        let (out, host, known, ctx, watch) = (
+            slot.clone(),
+            self.host.clone(),
+            self.known.clone(),
+            ctx.clone(),
+            progress.clone(),
+        );
+        let task = rt.spawn(async move {
+            let src = match (magnet, web) {
+                (Some(m), _) => m,
+                (None, Some(web)) => match crate::torrents::fetch_torrent(web).await {
+                    Ok(bytes) => Source::File(bytes),
+                    Err(e) => {
+                        *out.lock().unwrap() = Some(Err((e, false)));
+                        ctx.request_repaint();
+                        return;
+                    }
+                },
+                // At most mdm_torrent::MAX_TORRENT_FILE (#40): a bigger file isn't a torrent.
+                (None, None) => match tokio::task::spawn_blocking(move || {
+                    mdm_torrent::read_file(std::path::Path::new(&path))
+                })
+                .await
+                {
+                    Ok(Ok(bytes)) => Source::File(bytes),
+                    Ok(Err(e)) if e.kind() == std::io::ErrorKind::InvalidData => {
+                        let e = crate::errors::torrent(&mdm_torrent::TorrentError::NotATorrent);
+                        *out.lock().unwrap() = Some(Err((e, false)));
+                        ctx.request_repaint();
+                        return;
+                    }
+                    _ => {
+                        *out.lock().unwrap() = Some(Err((not_found, false)));
+                        ctx.request_repaint();
+                        return;
+                    }
+                },
+            };
+            let res = match host.session(known).await {
+                Ok(t) => t
+                    .metadata(&src, METADATA_WAIT, Some(&watch))
+                    .await
+                    .map_err(|e| {
+                        let late = matches!(e, mdm_torrent::TorrentError::MetadataTimeout);
+                        (crate::errors::torrent(&e), late)
+                    }),
+                Err(e) => Err((e, false)),
+            };
+            *out.lock().unwrap() = Some(res);
+            ctx.request_repaint();
+        });
+        self.lookup = Some(slot);
+        self.lookup_task = Some(task);
+        self.started = Some(Instant::now());
+        self.progress = Some(progress);
+        self.ended = None;
+        self.meta = None;
+        self.rows = Default::default();
+        self.error = None;
+    }
+
+    pub fn show(
+        &mut self,
+        ctx: &egui::Context,
+        rt: &tokio::runtime::Handle,
+    ) -> Outcome<TorrentAdd> {
+        if let Some(clip) = self.clip.take()
+            && self.fill_from_clipboard(&clip)
+        {
+            self.look_up(rt, ctx);
+        }
+        let looked = self.lookup.as_ref().and_then(|s| s.lock().unwrap().take());
+        if let Some(res) = looked {
+            self.lookup = None;
+            self.started = None;
+            match res {
+                Ok(meta) if self.known.contains(&meta.info_hash) => {
+                    self.error =
+                        Some(crate::i18n::t("This torrent is already in the download list").into());
+                }
+                Ok(meta) => {
+                    self.chosen = meta.files.iter().map(|f| !f.padding).collect();
+                    self.contents = media::contents(&meta.files);
+                    self.quick = false;
+                    self.tree = build_tree(&meta);
+                    // Open the first two levels; deeper folders start closed.
+                    self.open = self.tree.iter().map(|n| n.depth < 2).collect();
+                    if !self.folder_edited {
+                        let dir = category_folder(
+                            category_of(&meta),
+                            &self.downloads,
+                            &self.category_dirs,
+                        );
+                        self.folder = dir.display().to_string();
+                    }
+                    self.meta = Some(meta);
+                }
+                Err((e, late)) => {
+                    self.error = Some(e);
+                    self.ended = late
+                        .then(|| self.progress.as_ref().map(|p| p.status()))
+                        .flatten();
+                }
+            }
+        }
+        let out = window(
+            ctx,
+            "add-torrent",
+            "Add torrent",
+            [600.0, 460.0],
+            false,
+            winui::BG(),
+            |ui, o| self.body(ui, o, rt),
+        );
+        let folder = crate::dialogs::resolve_path(&self.folder);
+        let out = crate::dialogs::ensure_folder(ctx, &mut self.asking, out, &folder);
+        // Then: files of the torrent's names already there would be written into (#40).
+        // Looked for off the window's thread (#743), with what the torrent holds as it is now.
+        let meta = &self.meta;
+        let out =
+            crate::dialogs::ensure_files_free(ctx, &mut self.asking_files, out, &folder, || {
+                let (meta, there) = (meta.clone(), folder.clone());
+                move || meta.map_or_else(Vec::new, |m| m.existing_in(&there))
+            });
+        match out {
+            Outcome::Open => Outcome::Open,
+            Outcome::Closed => Outcome::Closed,
+            Outcome::Done(()) => {
+                let Some(meta) = self.meta.take() else {
+                    return Outcome::Closed;
+                };
+                let all = self
+                    .chosen
+                    .iter()
+                    .zip(&meta.files)
+                    .all(|(c, f)| *c || f.padding);
+                let files = (!all).then(|| {
+                    self.chosen
+                        .iter()
+                        .enumerate()
+                        .filter(|(_, c)| **c)
+                        .map(|(i, _)| i)
+                        .collect()
+                });
+                Outcome::Done(TorrentAdd {
+                    category: category_of(&meta),
+                    meta,
+                    dir: crate::dialogs::resolve_path(&self.folder),
+                    files,
+                    start_now: self.start_now.unwrap_or(true),
+                    from_magnet: self.from_magnet,
+                    in_order: self.in_order,
+                    queue: None,
+                    quiet: false,
+                })
+            }
+        }
+    }
+}

@@ -194,3 +194,129 @@ async fn a_damaged_web_seed_never_finishes_a_torrent() {
     assert_ne!(s.phase, Phase::Finished, "{s:?}");
     t.stop().await;
 }
+
+/// Only the files ticked are fetched from a web seed: the bytes the server sent are the ticked
+/// file's and, at most, the pieces it shares with its neighbours (no bandwidth on the others).
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_web_seed_is_asked_for_the_ticked_files_only() {
+    const PIECE: u32 = 32 * 1024;
+    let files = tempfile::tempdir().unwrap();
+    let set = files.path().join("pack");
+    std::fs::create_dir_all(&set).unwrap();
+    let sizes = [300_000usize, 250_001, 400_000, 123_457];
+    for (k, len) in sizes.iter().enumerate() {
+        std::fs::write(set.join(format!("e{k}.bin")), data(20 + k as u64, *len)).unwrap();
+    }
+    let lab = LabServer::start(Lab {
+        files: Some(files.path().to_owned()),
+        ..Lab::default()
+    })
+    .await
+    .unwrap();
+    let torrent = make_torrent(&set, "pack", PIECE).await;
+    let torrent = mdm_torrent::webseed::with_web_seeds(&torrent, &[lab.url("/files/")]).unwrap();
+    let tmp = tempfile::tempdir().unwrap();
+    let t = session(tmp.path().join("state")).await;
+    let meta = t
+        .metadata(
+            &mdm_torrent::Source::File(torrent.clone()),
+            Duration::from_secs(5),
+            None,
+        )
+        .await
+        .unwrap();
+    let e1 = meta
+        .files
+        .iter()
+        .position(|f| f.path.ends_with("e1.bin"))
+        .unwrap();
+    let out = meta.folder_in(&tmp.path().join("out"));
+    let hash = t
+        .add(&torrent, &out, Some(vec![e1]), Vec::new(), false)
+        .await
+        .unwrap();
+    let s = wait_finished(&t, &hash, Duration::from_secs(60)).await;
+    assert_eq!(s.phase, Phase::Finished, "{s:?}");
+    assert_eq!((s.done, s.total), (sizes[1] as u64, sizes[1] as u64));
+    assert!(std::fs::read(out.join("e1.bin")).unwrap() == data(21, sizes[1]));
+    for k in [0, 2, 3] {
+        assert!(
+            !out.join(format!("e{k}.bin")).exists(),
+            "e{k}.bin isn't there"
+        );
+    }
+    // What the server sent: the ticked file and the parts of the two pieces it shares.
+    let sent: u64 = lab
+        .log()
+        .iter()
+        .filter(|e| e.path.starts_with("/files/pack/"))
+        .filter_map(|e| e.range.as_deref())
+        .filter_map(|r| {
+            let (a, b) = r.strip_prefix("bytes=")?.split_once('-')?;
+            Some(b.parse::<u64>().ok()? + 1 - a.parse::<u64>().ok()?)
+        })
+        .sum();
+    let most = sizes[1] as u64 + 2 * u64::from(PIECE);
+    assert!(
+        sent >= sizes[1] as u64 && sent <= most,
+        "{sent} bytes asked of the web seed (the ticked file is {}, with its shared pieces at most {most})",
+        sizes[1]
+    );
+    t.stop().await;
+}
+
+/// How long a torrent takes from its web seed alone over a slow link (every request waits
+/// `latency_ms` before it is answered, as far servers do), for a few piece sizes: the numbers
+/// the web seed's settings are tuned with. Prints, checks nothing: `cargo test -p mdm-torrent
+/// --test webseed web_seed_speed -- --ignored --nocapture`.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+#[ignore = "a measure, not a check"]
+async fn web_seed_speed() {
+    let lab = LabServer::start(Lab::default()).await.unwrap();
+    for (size, piece, latency) in [
+        (24usize << 20, 256u32 << 10, 100u64),
+        (24 << 20, 1 << 20, 100),
+        (8 << 20, 64 << 10, 100),
+        (24 << 20, 256 << 10, 300),
+    ] {
+        let files = tempfile::tempdir().unwrap();
+        let seed = 77u64;
+        std::fs::write(files.path().join("f.bin"), data(seed, size)).unwrap();
+        let torrent = make_torrent(&files.path().join("f.bin"), "f.bin", piece).await;
+        let url = lab.url(&format!(
+            "/gen/{size}/f.bin?seed={seed}&latency_ms={latency}"
+        ));
+        let torrent = mdm_torrent::webseed::with_web_seeds(&torrent, &[url]).unwrap();
+        let tmp = tempfile::tempdir().unwrap();
+        let t = session(tmp.path().join("state")).await;
+        let t0 = Instant::now();
+        let hash = t
+            .add(&torrent, &tmp.path().join("out"), None, Vec::new(), false)
+            .await
+            .unwrap();
+        let mut first = None;
+        let until = Instant::now() + Duration::from_secs(300);
+        let s = loop {
+            let s = t.stats(&hash).unwrap();
+            if first.is_none() && s.phase != Phase::Checking && s.done > 0 {
+                first = Some(t0.elapsed());
+            }
+            if s.phase == Phase::Finished || Instant::now() > until {
+                break s;
+            }
+            tokio::time::sleep(Duration::from_millis(20)).await;
+        };
+        let secs = t0.elapsed().as_secs_f64();
+        assert_eq!(s.phase, Phase::Finished, "{s:?}");
+        assert!(std::fs::read(tmp.path().join("out").join("f.bin")).unwrap() == data(seed, size));
+        println!(
+            "web seed: {} MiB, {} KiB pieces, {latency} ms a request: first bytes after {:.1} s, \
+             all in {secs:.1} s ({:.1} MB/s)",
+            size >> 20,
+            piece >> 10,
+            first.unwrap_or_default().as_secs_f64(),
+            size as f64 / secs / 1e6
+        );
+        t.stop().await;
+    }
+}

@@ -3,7 +3,11 @@
 //! generated multi-file torrent, and a tracker that hands them to whoever announces. Writes
 //! `<out>/Open Movie Night.torrent`, then seeds until stopped.
 //!
-//!   cargo run --release -p mdm-torrent --example swarm -- target/swarm [size MB] [seeders] [port] [lsd|-] [piece KB]
+//!   cargo run --release -p mdm-torrent --example swarm -- target/swarm [size MB] [seeders] [port] [lsd|-] [piece KB] [series]
+//!
+//! With `series`, the torrent is a season pack of an invented show instead (`Lantern Hollow
+//! S01-S02`: two seasons' episodes, their subtitles, a special, a sample, a featurette, screens
+//! and release notes), as series are laid out: for Add torrent's and the Files tab's quick picks.
 //!
 //! The app leaves out trackers on this computer (#40), so for the app add `lsd`: the seeders
 //! then answer Local Service Discovery, and the app finds them that way (Torrent settings'
@@ -22,6 +26,7 @@ use mdm_torrent::{Config, Phase, Source, Torrents, librqbit};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
 const NAME: &str = "Open Movie Night";
+const SERIES: &str = "Lantern Hollow S01-S02 1080p";
 
 #[tokio::main(flavor = "multi_thread")]
 async fn main() {
@@ -35,15 +40,21 @@ async fn main() {
         .get(5)
         .and_then(|a| a.parse::<u32>().ok())
         .map_or(1 << 20, |kb| kb.max(16) << 10);
+    let series = args.get(6).is_some_and(|a| a == "series");
+    let name = if series { SERIES } else { NAME };
 
-    let data = out.join("data").join(NAME);
-    make_files(&data, total);
+    let data = out.join("data").join(name);
+    if series {
+        make_series(&data, total);
+    } else {
+        make_files(&data, total);
+    }
     let tracker = format!("http://127.0.0.1:{port}/announce");
     let spawner = librqbit::spawn_utils::BlockingSpawner::new(4);
     let made = librqbit::create_torrent(
         &data,
         librqbit::CreateTorrentOptions {
-            name: Some(NAME),
+            name: Some(name),
             trackers: vec![tracker.clone()],
             piece_length: Some(piece),
         },
@@ -52,7 +63,7 @@ async fn main() {
     .await
     .expect("torrent made");
     let torrent = made.as_bytes().expect("torrent written").to_vec();
-    let file = out.join(format!("{NAME}.torrent"));
+    let file = out.join(format!("{name}.torrent"));
     std::fs::write(&file, &torrent).expect("torrent saved");
 
     // The seeders, slower and faster ones (KB/s), so their shares differ.
@@ -114,15 +125,51 @@ async fn main() {
 /// The torrent's files: one large, a smaller one, extras and two small texts. Pseudo-random
 /// bytes (xorshift), so no two pieces are alike. Kept when they are already there.
 fn make_files(dir: &Path, total: u64) {
-    let files = [
-        ("open-movie-2160p.mkv", total * 70 / 100),
-        ("open-movie-1080p.mkv", total * 24 / 100),
-        ("extras/making-of.mp4", total * 6 / 100),
-        ("subtitles/en.srt", 48 << 10),
-        ("readme.txt", 2 << 10),
-    ];
+    write_files(
+        dir,
+        &[
+            ("open-movie-2160p.mkv".to_owned(), total * 70 / 100),
+            ("open-movie-1080p.mkv".to_owned(), total * 24 / 100),
+            ("extras/making-of.mp4".to_owned(), total * 6 / 100),
+            ("subtitles/en.srt".to_owned(), 48 << 10),
+            ("readme.txt".to_owned(), 2 << 10),
+        ],
+    );
+}
+
+/// The season pack (`series`): eight episodes and four, their English subtitles in `Subs/`,
+/// a special, a sample, a featurette, screens and the release notes.
+fn make_series(dir: &Path, total: u64) {
+    let episode = total / 13;
+    let mut files = Vec::new();
+    for (season, count) in [(1, 8), (2, 4)] {
+        for e in 1..=count {
+            let name = format!("Lantern.Hollow.S{season:02}E{e:02}.1080p.WEB.x264");
+            files.push((format!("Season {season}/{name}.mkv"), episode + e * 4099));
+            files.push((format!("Subs/{name}/2_English.srt"), 40_000 + e * 7));
+        }
+    }
+    files.push((
+        "Specials/Lantern.Hollow.S00E01.Winter.Lights.1080p.WEB.x264.mkv".to_owned(),
+        episode / 2,
+    ));
+    files.push((
+        "Sample/lantern.hollow.s01e01.1080p.sample.mkv".to_owned(),
+        episode / 40,
+    ));
+    files.push((
+        "Featurettes/Making of Lantern Hollow.mkv".to_owned(),
+        episode / 3,
+    ));
+    files.push(("Screens/screen01.jpg".to_owned(), 180_000));
+    files.push(("Lantern.Hollow.S01-S02.nfo".to_owned(), 3_100));
+    write_files(dir, &files);
+}
+
+fn write_files(dir: &Path, files: &[(String, u64)]) {
     let mut x: u64 = 0x9E37_79B9_7F4A_7C15;
     for (name, size) in files {
+        let size = *size;
         let path = dir.join(name);
         if path.metadata().is_ok_and(|m| m.len() == size) {
             continue;

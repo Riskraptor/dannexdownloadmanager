@@ -56,6 +56,8 @@ impl Progress {
             })
             .collect();
         let current = tabs.iter().position(|t| t.0 == self.ttab).unwrap_or(0);
+        // Where the tabs end (English x): Quick select goes after them when there is room.
+        let tabs_end = light.last().map_or(0.0, |t| t.sel.1);
         if let Some(i) = winui::tabs_light(ui, o, r(o, 14.0, 226.0, 521.0, 180.0), &light, current)
         {
             self.ttab = tabs[i].0;
@@ -97,15 +99,9 @@ impl Progress {
                 if let Some(row) = clicked {
                     let mut on: Vec<bool> = ticks.clone();
                     on[row] = !on[row];
-                    if on.iter().any(|b| *b) {
-                        let chosen = d.files.iter().zip(&on).filter(|(_, b)| **b);
-                        self.pending_choose = Some(Action::Choose {
-                            files: chosen.clone().map(|(f, _)| f.0).collect(),
-                            all: on.iter().all(|b| *b),
-                            size: chosen.map(|(f, _)| f.1.size).sum(),
-                        });
-                    }
+                    self.choose_ticked(d, &on);
                 }
+                self.files_quick(ui, p, o, d, tabs_end);
             }
             TTab::Peers => {
                 let rows: Vec<Vec<String>> = d
@@ -266,6 +262,83 @@ impl Progress {
                 );
             }
         }
+    }
+}
+
+impl Progress {
+    /// The Files tab's files ticked as `on` says (one per row): the torrent downloads those from
+    /// now on (`Action::Choose`); never none (a torrent of nothing).
+    fn choose_ticked(&mut self, d: &crate::torrents::Details, on: &[bool]) {
+        if !on.iter().any(|b| *b) {
+            return;
+        }
+        let chosen = d.files.iter().zip(on).filter(|(_, b)| **b);
+        self.pending_choose = Some(Action::Choose {
+            files: chosen.clone().map(|(f, _)| f.0).collect(),
+            all: on.iter().all(|b| *b),
+            size: chosen.map(|(f, _)| f.1.size).sum(),
+        });
+    }
+
+    /// Quick select at the end of the Files tab's row of tabs, when they leave room for it: a
+    /// season, the videos only, without the samples and extras... (`mdm_torrent::media::pick`),
+    /// chosen as boxes ticked are.
+    fn files_quick(
+        &mut self,
+        ui: &mut Ui,
+        p: &egui::Painter,
+        o: Pos2,
+        d: &crate::torrents::Details,
+        tabs_end: f32,
+    ) {
+        let label = crate::torrentdlg::quick_label();
+        let w = winui::button_fit_width(p, &label, 110.0, 170.0);
+        let x = 533.0 - w;
+        let key = egui::Id::unique(("torrent-files-quick", ui.ctx().viewport_id()));
+        if x < tabs_end + 8.0 || d.files.is_empty() {
+            ui.ctx().data_mut(|m| m.remove::<bool>(key));
+            return;
+        }
+        let rect = r(o, x, 225.0, w, 20.0);
+        let pressed = winui::button(ui, rect, &label, ButtonKind::Normal, false, None);
+        let button = winui::opener_click(ui, pressed);
+        crate::torrentdlg::menu_arrow(p, rect, true);
+        let mut open = ui.ctx().data(|m| m.get_temp::<bool>(key)).unwrap_or(false);
+        if button.clicked() {
+            open = !open;
+        }
+        if open {
+            let entries: Vec<mdm_torrent::FileEntry> =
+                d.files.iter().map(|f| f.1.clone()).collect();
+            let chosen: Vec<bool> = d.files.iter().map(|f| f.2).collect();
+            let menu =
+                crate::torrentdlg::quick_entries(&mdm_torrent::media::contents(&entries), true);
+            let at = if winui::rtl() {
+                rect.right_bottom()
+            } else {
+                rect.left_bottom()
+            };
+            let id = format!("torrent-files-quick-{}", self.id);
+            match crate::chrome::popup(
+                ui.ctx(),
+                crate::chrome::MenuKind::Context,
+                &id,
+                at,
+                &menu,
+                &|_| None,
+            ) {
+                crate::chrome::PopupResult::Chosen(pick) => {
+                    let on = mdm_torrent::media::pick(&entries, &chosen, pick);
+                    if on != chosen {
+                        self.choose_ticked(d, &on);
+                    }
+                    open = false;
+                }
+                crate::chrome::PopupResult::Dismissed => open = false,
+                _ => {}
+            }
+        }
+        ui.ctx().data_mut(|m| m.insert_temp(key, open));
     }
 }
 
