@@ -122,3 +122,30 @@ fn main() {
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod host_name_tests {
+    use super::*;
+
+    /// The setup's test build registers a host name of its own; only names of that form are
+    /// taken, so a test never writes or removes the user's browser integration.
+    #[test]
+    fn only_a_test_host_name_replaces_the_real_one() {
+        assert!(is_test_host("com.dannexdownloadmanager.testsetup"));
+        assert!(is_test_host("com.dannexdownloadmanager.test_1"));
+        for name in [
+            HOST_NAME,
+            "com.dannexdownloadmanager.Test",
+            "com.dannexdownloadmanager.test\\..\\host",
+            "com.dannexdownloadmanager.test host",
+            "com.example.test",
+            "",
+        ] {
+            assert!(!is_test_host(name), "{name:?}");
+        }
+        // Without the variable (as every browser starts the host): the real name.
+        if std::env::var_os("MDM_TEST_HOST_NAME").is_none() {
+            assert_eq!(host_name(), HOST_NAME);
+        }
+    }
+}

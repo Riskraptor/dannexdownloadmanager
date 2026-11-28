@@ -319,7 +319,7 @@ function Initialize-Data([switch]$Offline, [string[]]$Helpers = @("ffmpeg", "yt-
 # Nothing of an earlier run's test install left: uninstalled if it is there, then its folders and
 # names removed.
 function Reset-Test {
-  foreach ($p in Get-TestProcs) { Stop-Process -Id $p.ProcessId -Force -ErrorAction SilentlyContinue }
+  foreach ($p in @(Get-TestProcs) + @(Get-UninstallerProcs)) { Stop-Process -Id $p.ProcessId -Force -ErrorAction SilentlyContinue }
   $unins = Join-Path $App "unins000.exe"
   if (Test-Path $unins) {
     Start-Process $unins -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART" | Out-Null
@@ -472,6 +472,51 @@ function Invoke-Wizard([System.Diagnostics.Process]$proc, [hashtable]$msgs, [str
     Start-Sleep -Milliseconds 250
   }
   return $seen
+}
+
+# The test install's uninstaller, clicked through: its Yes/No questions (are you sure; also delete
+# the list) answered in turn from $answers, its last box ("... was removed", OK) closed, and
+# waited for until it has quit (it runs from a copy of itself in TEMP). Each window pictured into
+# $shots when given. Returns the texts seen.
+function Invoke-Uninstaller([string[]]$answers, [string]$log, [string]$shots = "") {
+  $unins = Join-Path $App "unins000.exe"
+  $u = Start-Process $unins -ArgumentList "/LOG=`"$(Join-Path $Logs $log)`"" -PassThru
+  $pids = @($u.Id); $seen = New-Object System.Collections.ArrayList; $last = @{}; $asked = 0; $n = 0
+  $until = (Get-Date).AddSeconds(180)
+  while ((Get-Date) -lt $until) {
+    $pids = @(@($pids) + @(Get-UninstallerProcs | ForEach-Object { [int]$_.ProcessId }) +
+      @(Get-CimInstance Win32_Process | Where-Object { $pids -contains [int]$_.ParentProcessId } | ForEach-Object { [int]$_.ProcessId }) |
+      Select-Object -Unique)
+    $alive = @($pids | Where-Object { Get-Process -Id $_ -ErrorAction SilentlyContinue })
+    if (-not $alive.Count -and -not (Test-Path $unins)) { break }
+    foreach ($top in [SetupWin]::Tops($alive)) {
+      $ks = [SetupWin]::Kids($top)
+      $state = ($ks | ForEach-Object { [SetupWin]::Text($_) }) -join " | "
+      if ($state -ne $last["$top"]) {
+        $last["$top"] = $state; [void]$seen.Add($state)
+        if ($shots) { Start-Sleep -Milliseconds 700; $n++; Save-Window $top (Join-Path $shots ("{0:D2}.png" -f $n)) }
+      }
+      $button = { param($id) $ks | Where-Object { [SetupWin]::Id($_) -eq $id -and [SetupWin]::Class($_) -eq "Button" } | Select-Object -First 1 }
+      $yes = & $button 6; $no = & $button 7; $ok = (& $button 1) ?? (& $button 2)
+      if ($yes -and $no) {
+        $say = if ($asked -lt $answers.Count) { $answers[$asked] } else { "yes" }
+        $asked++
+        [SetupWin]::Click($(if ($say -eq "no") { $no } else { $yes })); Start-Sleep -Milliseconds 800
+      } elseif ($ok -and [SetupWin]::Class($top) -eq "#32770") {
+        [SetupWin]::Click($ok); Start-Sleep -Milliseconds 800
+      }
+    }
+    Start-Sleep -Milliseconds 100
+  }
+  return $seen
+}
+
+# The test install's uninstaller copies (in TEMP, named for Inno's two phases): they name its
+# program on their command line.
+function Get-UninstallerProcs {
+  @(Get-CimInstance Win32_Process | Where-Object {
+      ($_.Name -like "_unins*.tmp" -or $_.Name -like "_iu*.tmp") -and $_.CommandLine -and
+      $_.CommandLine.IndexOf($App, [StringComparison]::OrdinalIgnoreCase) -ge 0 })
 }
 
 function Invoke-Interactive([string]$setup, [string]$tasks, [string]$log, [string]$lang = "en", [string]$shots = "") {
@@ -689,25 +734,7 @@ $scenarios["uninstall-remove"] = {
   $code = Invoke-Silent $NewLightSetup "torrents" "uninstall-remove-install.log"
   cmdkey /generic:"$KeychainService/probe" /user:probe /pass:probe | Out-Null
   $p = Start-TestDDM
-  $unins = Join-Path $App "unins000.exe"
-  $u = Start-Process $unins -ArgumentList "/LOG=`"$(Join-Path $Logs 'uninstall-remove.log')`"" -PassThru
-  # The uninstaller's copy of itself in TEMP is the one with the windows. Its two questions (are
-  # you sure; also delete the list) are Windows' own message boxes, centred on a screen: moved
-  # off it at once, then answered Yes (button 6).
-  $until = (Get-Date).AddSeconds(120)
-  $seen = @()
-  $pids = @($u.Id)
-  while ((Test-Path $unins) -and (Get-Date) -lt $until) {
-    $pids = @(@($pids) + @(Get-CimInstance Win32_Process | Where-Object { $_.Name -like "_iu*.tmp" -or $_.Name -like "_unins*.tmp" -or $pids -contains [int]$_.ParentProcessId } |
-          ForEach-Object { [int]$_.ProcessId }) | Select-Object -Unique)
-    foreach ($top in [SetupWin]::Tops($pids)) {
-      $ks = [SetupWin]::Kids($top)
-      $seen += (($ks | ForEach-Object { [SetupWin]::Text($_) }) -join " | ")
-      $yes = $ks | Where-Object { [SetupWin]::Id($_) -eq 6 -and [SetupWin]::Class($_) -eq "Button" } | Select-Object -First 1
-      if ($yes) { Start-Sleep -Milliseconds 300; [SetupWin]::Click($yes); Start-Sleep -Milliseconds 800 }
-    }
-    Start-Sleep -Milliseconds 30
-  }
+  $seen = Invoke-Uninstaller @("yes", "yes") "uninstall-remove.log"
   Check (Wait-Until { -not (Test-Path -LiteralPath $Uninstall) } 60) "uninstalled"
   Check $p.HasExited "DDM quit first"
   Check (($seen -join "`n") -match "Also delete your download list") "asked whether to delete the list and settings"
@@ -726,7 +753,8 @@ $scenarios["pictures"] = {
       $setup = if ($mode -eq "light") { $NewLightSetup } else { $NewDarkSetup }
       $dir = { param($what) $d = Join-Path $Shots "$lang-$mode-$what"; New-Item -ItemType Directory -Force $d | Out-Null; $d }
       Reset-Test
-      Initialize-Data -Offline
+      # yt-dlp missing and the network unreachable: the Finished page shows its note.
+      Initialize-Data -Offline -Helpers @("ffmpeg")
       $r = Invoke-Interactive $setup "browser,torrents,player,startup" "pictures-$lang-$mode.log" $lang (& $dir "install")
       Check ($r.code -eq 0) "$lang $mode first install ($($r.code))"
       Stop-TestDDM
@@ -736,30 +764,7 @@ $scenarios["pictures"] = {
       Check-ClosedFirst "pictures-$lang-$mode-again.log"
       Stop-TestDDM
       if ($mode -eq "light") {
-        $unins = Join-Path $App "unins000.exe"
-        $u = Start-Process $unins -PassThru
-        $pids = @($u.Id); $n = 0; $last = @{}; $boxes = 0
-        $until = (Get-Date).AddSeconds(120)
-        while ((Test-Path $unins) -and (Get-Date) -lt $until) {
-          $pids = @(@($pids) + @(Get-CimInstance Win32_Process | Where-Object { $_.Name -like "_iu*.tmp" -or $_.Name -like "_unins*.tmp" -or $pids -contains [int]$_.ParentProcessId } |
-                ForEach-Object { [int]$_.ProcessId }) | Select-Object -Unique)
-          foreach ($top in [SetupWin]::Tops($pids)) {
-            $ks = [SetupWin]::Kids($top)
-            $state = ($ks | ForEach-Object { [SetupWin]::Text($_) }) -join "|"
-            if ($state -ne $last["$top"]) {
-              $last["$top"] = $state; Start-Sleep -Milliseconds 700; $n++
-              Save-Window $top (Join-Path (& $dir "uninstall") ("{0:D2}.png" -f $n))
-            }
-            # Yes to "remove it?", then No to "also delete the list?" (each pictured first).
-            $yes = $ks | Where-Object { [SetupWin]::Id($_) -eq 6 -and [SetupWin]::Class($_) -eq "Button" } | Select-Object -First 1
-            $no = $ks | Where-Object { [SetupWin]::Id($_) -eq 7 -and [SetupWin]::Class($_) -eq "Button" } | Select-Object -First 1
-            if ($yes -and $no) {
-              $boxes++
-              [SetupWin]::Click($(if ($boxes -gt 1) { $no } else { $yes })); Start-Sleep -Milliseconds 800
-            }
-          }
-          Start-Sleep -Milliseconds 100
-        }
+        Invoke-Uninstaller @("yes", "no") "pictures-$lang-$mode-uninstall.log" (& $dir "uninstall") | Out-Null
       }
       Reset-Test
     }
