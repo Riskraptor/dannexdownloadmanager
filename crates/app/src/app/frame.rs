@@ -123,6 +123,8 @@ impl App {
             }
             // An offline copy's page or style sheet: its links made to lead to the copy.
             self.grab_finished(*id);
+            // Converted or sent, as its rules say (after_cmds.rs).
+            self.after_finished(*id);
             // Finished files leave download queues (synchronization queues keep them).
             for q in self.queues.iter_mut().filter(|q| !q.sync) {
                 q.items.retain(|x| x != id);
@@ -131,6 +133,7 @@ impl App {
         if self.extracts.poll(&mut self.items, ctx) {
             self.dirty = true;
         }
+        self.after_poll(ctx);
         self.tick_queues();
         // A download started early behind Download File Info stays quiet until the dialog's
         // answer (Start shows its box then; Cancel drops it).

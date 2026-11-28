@@ -173,6 +173,8 @@ pub(super) enum Cmd {
     VerifyChecksum,
     /// Right-click → Extract (beyond IDM, #37): a finished archive, into its folder.
     Extract,
+    /// Right-click → Convert to, Send to (beyond IDM, after_cmds.rs).
+    After(crate::after::Act),
     /// Tasks → Link grabber… (#37): the window, empty (links pasted in) or as it is.
     LinkGrabber,
     /// Tasks → Run site grabber…, and a grabber project's right-click commands.
@@ -536,6 +538,7 @@ impl App {
                     self.properties(id);
                 }
             }
+            Cmd::After(act) => self.after_cmd(act, target, ctx),
             Cmd::Extract => {
                 // Every chosen archive (a split one once, from whichever volume).
                 for id in self.targets(target) {

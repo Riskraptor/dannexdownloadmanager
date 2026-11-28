@@ -187,3 +187,59 @@ dialog p { overflow-wrap: anywhere; }
 .actions .primary { width: auto; }
 
 @media (prefers-reduced-motion: reduce) { .bar-fill { transition: none; } }
+
+/* A link shared from another app, on its way. */
+h2 { font-size: 16px; font-weight: 600; margin: 0 0 10px; }
+.grow { flex: 1; min-width: 0; }
+.shared .row { align-items: center; }
+/* Its state as a dot before the words: on its way, sent, waiting, nothing to send. */
+#shared-title { display: inline-flex; align-items: center; gap: 8px; }
+#shared-title::before {
+  content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--accent);
+}
+.shared[data-state="sending"] #shared-title::before { animation: pulse 1s ease-in-out infinite alternate; }
+.shared[data-state="sent"] #shared-title::before { background: var(--good); }
+.shared[data-state="waiting"] #shared-title::before { background: var(--muted); }
+.shared[data-state="failed"] #shared-title::before { background: var(--bad); }
+@keyframes pulse { to { opacity: 0.3; } }
+@media (prefers-reduced-motion: reduce) { .shared #shared-title::before { animation: none; } }
+.link { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin: 4px 0 6px; }
+#shared-note { margin: 0; }
+.link-button { background: none; border: none; padding: 0; min-height: 32px; color: var(--accent); font-size: 13px; }
+.link-button:hover { background: none; text-decoration: underline; }
+
+/* Files DDM sent to this phone. */
+.sent { list-style: none; margin: 0; padding: 0; }
+.sent li { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid var(--line); }
+.sent li:first-child { border-top: none; padding-top: 0; }
+.sent .grow { display: flex; flex-direction: column; }
+.sent .primary { width: auto; min-height: 36px; text-decoration: none; }
+
+/* A video's quality. */
+.choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+.choices .primary { grid-column: 1 / -1; }
+.choices button { white-space: normal; text-align: center; min-height: 44px; }
+
+/* The address on its own line, Paste and .torrent file under it. */
+.row.address { flex-wrap: wrap; }
+.row.address > input { flex: 1 1 100%; margin-bottom: 0; }
+.row.address > .button { flex: 1 1 0; margin-bottom: 12px; }
+@media (min-width: 560px) {
+  .row.address { flex-wrap: nowrap; }
+  .row.address > input { flex: 1 1 auto; margin-bottom: 12px; }
+  .row.address > .button { flex: none; }
+}
+
+/* Words whose direction is their own (an English text left in a right-to-left page). */
+dialog p, .steps li, .shared p { unicode-bidi: plaintext; }
+dialog [data-for] > .primary { margin-bottom: 16px; }
+
+/* Share from other apps. */
+.steps { margin: 0 0 12px; padding-inline-start: 20px; }
+.steps li { margin-bottom: 10px; line-height: 1.5; }
+.steps .button { display: flex; width: max-content; max-width: 100%; margin: 6px 0; min-height: 36px; text-decoration: none; }
+code {
+  display: block; margin: 6px 0; padding: 8px 10px; border-radius: 4px;
+  background: var(--chip); font: 13px/1.4 ui-monospace, "Cascadia Mono", Menlo, monospace;
+  overflow-wrap: anywhere; user-select: all;
+}

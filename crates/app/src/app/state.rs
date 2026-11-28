@@ -121,6 +121,8 @@ pub struct App {
     pub(super) assistive_checked: Option<Instant>,
     /// Archives extracted when their download completes (#37).
     pub(super) extracts: crate::extractq::Extracts,
+    /// After a download: its conversion and sending (crate::after, `after_cmds`).
+    pub(super) after: crate::after::After,
     /// Add category / Properties from the Categories tree.
     pub(super) category_dlg: Option<crate::categories::CategoryDialog>,
     /// The category dialog was opened by Download File Info's "+" (its result is picked there).
@@ -449,6 +451,8 @@ impl Drop for App {
         }
         // An archive being extracted stops; its staging folder goes with it.
         self.extracts.stop();
+        // A conversion or a copy stops; its temporary file goes with it.
+        self.after.jobs.stop_all();
         // Torrents stop with their pieces saved, so the next start goes on from them.
         self.torrent_host.shutdown(&self.rt);
         // No wake for a queue DDM won't be there to start (Linux's alarm would outlive it).
@@ -708,6 +712,7 @@ impl App {
             grabs,
             assistive_checked: None,
             extracts: Default::default(),
+            after: Default::default(),
             queue_pick: None,
             drop_target: None,
             drops: Default::default(),

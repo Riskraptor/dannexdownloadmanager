@@ -495,6 +495,13 @@ impl App {
             // i18n: noun: opens the download's Properties window
             I("Properties", Cmd::Properties, sel, false),
         ]);
+        // Convert to and Send to (after_cmds.rs), after Extract.
+        if let Some(at) = entries
+            .iter()
+            .position(|e| matches!(e, I(_, Cmd::Extract, _, _)))
+        {
+            entries.splice(at + 1..at + 1, self.after_entries(&chosen));
+        }
         // A torrent's own actions (#39), after Verify checksum.
         if let Some((i, spec)) = torrent {
             let busy = self.torrent_host.busy(&spec.hash);

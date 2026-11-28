@@ -310,6 +310,9 @@ pub struct Settings {
     /// Where it listens: "" every local network address, `127.0.0.1` this computer only, or
     /// one address (`mdm_remote::addrs::chosen`).
     pub remote_listen: String,
+    /// After a download (beyond IDM, crate::after): what each category's downloads, or one
+    /// download, are converted to and sent to once finished, and how.
+    pub after: crate::after::Rules,
     /// Torrents keep sharing after they finish (D-018: off; a finished torrent stops, like any
     /// download).
     pub torrent_keep_sharing: bool,
@@ -560,6 +563,7 @@ impl Default for Settings {
             remote_on: false,
             remote_port: mdm_remote::PORT,
             remote_listen: String::new(),
+            after: Default::default(),
             torrent_keep_sharing: false,
             torrent_associations: false,
             torrent_incoming: true,

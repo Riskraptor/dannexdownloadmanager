@@ -195,13 +195,31 @@ impl OptionsDialog {
             13.0,
         );
         // #93: the built-in categories by file type as shipped again, at the page's foot.
-        let (restore_x, restore_w) = winui::button_row_from_left(
+        let row = winui::button_row_from_left(
             &p,
-            &[("Restore the built-in categories", 21.0, 200.0)],
-            0.0,
+            &[
+                ("Restore the built-in categories", 21.0, 200.0),
+                ("Convert and send...", 229.0, 150.0),
+            ],
+            8.0,
             401.0,
             380.0,
-        )[0];
+        );
+        let (restore_x, restore_w) = row[0];
+        // Beyond IDM (crate::after): what each category's downloads are converted to and sent
+        // to once finished, in a window of its own.
+        if winui::button_light(
+            ui,
+            r(o, row[1].0, 460.0, row[1].1, 21.0),
+            // i18n: Options → Save to: button opening the window choosing, per category, what a finished download is converted to (MP3, MP4 for phones…) and sent to (the phone, OneDrive…)
+            "Convert and send...",
+            ButtonKind::Normal,
+            false,
+        )
+        .clicked()
+        {
+            self.convert_send = true;
+        }
         if winui::button_light(
             ui,
             r(o, restore_x, 460.0, restore_w, 21.0),

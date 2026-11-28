@@ -50,7 +50,37 @@ another. To keep the page one tap away, add it to the phone's home screen (the b
   and **Finished**. **Pause** and **Start** each one; **×** removes it from the list, and with
   **Delete the file too**, deletes its file from the computer.
 - **The queues**: start and stop each one.
+- **Paste**: what you copied in another app, added at once.
+- **Sent to this phone**: files sent from the computer (right-click a download → **Send to** →
+  **Phone**), each with **Save**. A save cut off by the network goes on where it stopped.
 - The bar at the top shows the total speed and the free space where your downloads go.
+
+A video's page (YouTube, Vimeo, TikTok…) asks which quality: **Best quality**, **1080p**,
+**720p**, **480p**, **Audio (MP3)**, **Audio (original)**, or **Choose on the computer** (DDM's
+Download video window opens there). Tick **Always use this for videos** to stop being asked.
+
+## Share from other apps
+
+Send a link from any app on the phone (YouTube, the browser, WhatsApp) straight to DDM: **⋮ →
+Share from other apps** shows the steps for your phone.
+
+- **Android**: DDM installs as an app and appears in the share menu (**Share → Dannex**). Chrome
+  installs only a page it trusts, so the first time, let the phone trust your DDM: **Get DDM's
+  certificate**, then **Settings → Security → Encryption & credentials → Install a certificate →
+  CA certificate**, and choose the file. Open the page again and tap **Install**.
+- **iPhone and iPad**: Safari has no share menu entry for web pages, so a shortcut stands in.
+  Trust your DDM once (**Get DDM's certificate**, then **Settings → Profile Downloaded →
+  Install**, then **General → About → Certificate Trust Settings**). In **Shortcuts**, make a
+  shortcut with **Open URLs** set to the address the page shows followed by **Shortcut Input**,
+  turn on **Show in Share Sheet** and name it Dannex. Or simply copy a link and tap **Paste** on
+  the page.
+
+The certificate is DDM's own, made on your computer the first time the remote control starts. It
+can vouch only for addresses on your home network (and your computer's name), never for a web
+site, and the key that made it was thrown away at once.
+
+A link shared while the phone is away from home waits on the phone, and goes to DDM as soon as
+the phone is on the same network as the computer again (or on your VPN to it, see below).
 
 Downloads added from the phone are like the ones you add on the computer: they go into the
 category's folder, follow the queues, the Scheduler and the speed limits, and go through the
@@ -89,11 +119,15 @@ What keeps the remote control safe, in short:
 - **Your local network only**: DDM listens on the computer's private addresses, one by one, never
   on every address at once.
 - **Encrypted**: HTTPS, with a certificate made on your computer and kept; its fingerprint is in
-  Options, to compare with the one the phone's browser shows.
+  Options, to compare with the one the phone's browser shows. Installed on a phone, DDM's
+  certificate authority vouches only for local network addresses and names (its name
+  constraints), and its own key no longer exists.
+- **Files sent to a phone**: each has an address of its own with a random key, given only to
+  paired devices, for that file, for a day.
 - **Web pages can't use it**: requests must name DDM's own address, come from its own page, and
   carry the token; DDM's page can't be shown inside another site.
 - **Only downloads**: a paired device lists, adds, pauses, starts and removes downloads, and
-  starts and stops queues. It can't change settings, open windows on the computer, or see
-  folders (the list it gets has no paths).
+  starts and stops queues, and saves the files sent to it. It can't change settings, open
+  windows on the computer, or see folders (the list it gets has no paths).
 
 Found a problem? Please report it privately, as [SECURITY.md](../SECURITY.md) says.

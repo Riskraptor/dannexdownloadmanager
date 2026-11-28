@@ -109,6 +109,8 @@ pub struct OptionsDialog {
     /// Test browser integration → Add to your browser... was pressed: the app opens the
     /// extension's window (crate::extension) and clears this.
     pub offer_extension: bool,
+    /// Save to → Convert and send... was pressed: the app opens that window (crate::after).
+    pub convert_send: bool,
 }
 
 impl OptionsDialog {
@@ -211,6 +213,7 @@ impl OptionsDialog {
             cookie_browser: cookie_browser_at(settings),
             ua_auto: settings.own_user_agent().is_none(),
             offer_extension: false,
+            convert_send: false,
         }
     }
 

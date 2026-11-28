@@ -5,12 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#1b2150">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dannex">
 <title>Dannex Download Manager</title>
 <link rel="icon" href="icon.png">
-<link rel="apple-touch-icon" href="icon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="app.css">
-<script src="app.js" defer></script>
+<script src="js/core.js" defer></script>
+<script src="js/pair.js" defer></script>
+<script src="js/list.js" defer></script>
+<script src="js/add.js" defer></script>
+<script src="js/share.js" defer></script>
+<script src="js/sent.js" defer></script>
+<script src="js/install.js" defer></script>
+<script src="js/main.js" defer></script>
 </head>
 <body>
 <header class="bar">
@@ -21,11 +31,22 @@
   </div>
   <button id="menu" class="icon" type="button" hidden aria-haspopup="true" aria-expanded="false" data-ta="More">&#8942;</button>
   <div id="menu-list" class="popup" role="menu" hidden>
+    <button id="apps-open" type="button" role="menuitem" data-t="Share from other apps"></button>
     <button id="forget" type="button" role="menuitem" data-t="Forget this device"></button>
   </div>
 </header>
 
 <main>
+  <section id="shared" class="card shared" role="status" aria-live="polite" hidden>
+    <div class="row">
+      <strong id="shared-title" class="grow"></strong>
+      <button id="shared-close" class="icon" type="button" data-ta="Dismiss">&#215;</button>
+    </div>
+    <p id="shared-link" class="link" dir="ltr"></p>
+    <p id="shared-note" class="muted"></p>
+    <button id="shared-again" class="link-button" type="button" hidden data-t="Ask for the quality next time"></button>
+  </section>
+
   <section id="pair" class="card" hidden>
     <h1 data-t="Pair with Dannex Download Manager"></h1>
     <p data-t="On the computer, open Options, then Remote, and click Pair a device. Enter the code it shows."></p>
@@ -40,10 +61,16 @@
   </section>
 
   <section id="main" hidden>
+    <section id="sent" class="card" hidden>
+      <h2 data-t="Sent to this phone"></h2>
+      <ul id="sent-list" class="sent"></ul>
+    </section>
+
     <form id="add" class="card" autocomplete="off">
       <label for="url" data-t="Address or magnet link"></label>
-      <div class="row">
+      <div class="row address">
         <input id="url" type="url" inputmode="url" dir="ltr" placeholder="https://…   magnet:?…">
+        <button id="paste" class="button" type="button" hidden data-t="Paste"></button>
         <label class="button file" tabindex="0" role="button" data-ta="Choose a .torrent file">
           <span dir="auto" data-t=".torrent file"></span>
           <input id="file" type="file" accept=".torrent,application/x-bittorrent">
@@ -80,6 +107,65 @@
     <div class="actions">
       <button value="cancel" data-t="Cancel"></button>
       <button value="ok" class="primary danger" data-t="Remove"></button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="quality">
+  <form method="dialog">
+    <h2 data-t="Download this video as"></h2>
+    <p id="quality-link" class="link muted" dir="ltr"></p>
+    <div id="quality-list" class="choices"></div>
+    <label class="check"><input id="quality-always" type="checkbox"> <span data-t="Always use this for videos"></span></label>
+    <div class="actions">
+      <button value="cancel" data-t="Cancel"></button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="apps" class="apps">
+  <form method="dialog">
+    <h2 data-t="Share from other apps"></h2>
+    <div data-for="installed" hidden>
+      <p data-t="DDM is in this phone's share menu: in any app, tap Share, then Dannex."></p>
+    </div>
+    <div data-for="install" hidden>
+      <p data-t="Install DDM on this phone. Then, in any app, tap Share, then Dannex."></p>
+      <button id="apps-install" class="primary" type="button" data-t="Install"></button>
+    </div>
+    <div data-for="android" hidden>
+      <p data-t="In the browser's menu, tap Install app (or Add to Home screen). Then, in any app, tap Share, then Dannex."></p>
+    </div>
+    <div data-for="trust" hidden>
+      <p data-t="First, let this phone trust your DDM (once):"></p>
+      <ol class="steps">
+        <li><a class="button" href="ca.crt" download data-t="Get DDM's certificate"></a></li>
+        <li data-t="Open Settings, then Security, Encryption &amp; credentials, Install a certificate, CA certificate, and choose the file."></li>
+        <li data-t="Open this page again: Install shows here."></li>
+      </ol>
+      <p class="muted" data-t="The certificate was made by DDM on your computer. It vouches only for addresses on your home network."></p>
+    </div>
+    <div data-for="ios" hidden>
+      <ol class="steps">
+        <li>
+          <span data-t="Let this iPhone trust your DDM (once):"></span>
+          <a class="button" href="ca.crt" data-t="Get DDM's certificate"></a>
+          <span data-t="then Settings, Profile Downloaded, Install; then General, About, Certificate Trust Settings, and turn on Dannex Download Manager."></span>
+        </li>
+        <li>
+          <span data-t="In Shortcuts, make a shortcut with the action Open URLs, set to this address followed by Shortcut Input:"></span>
+          <code id="apps-address" dir="ltr"></code>
+          <button id="apps-copy" class="button" type="button" data-t="Copy"></button>
+          <span data-t="In its details, turn on Show in Share Sheet, and name it Dannex."></span>
+        </li>
+      </ol>
+      <p class="muted" data-t="Or copy a link in any app, open this page and tap Paste."></p>
+    </div>
+    <div data-for="computer" hidden>
+      <p data-t="On a computer, DDM's browser extension sends links and videos to DDM."></p>
+    </div>
+    <div class="actions">
+      <button value="close" class="primary" data-t="Done"></button>
     </div>
   </form>
 </dialog>

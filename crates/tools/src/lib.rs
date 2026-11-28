@@ -5,6 +5,7 @@
 //! atomically, never downgrade, and keep the previous version for rollback.
 
 pub mod chosen;
+pub mod convert;
 pub mod ffmpeg;
 mod folder;
 pub mod gallery;

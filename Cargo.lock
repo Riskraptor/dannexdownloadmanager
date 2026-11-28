@@ -4862,6 +4862,7 @@ dependencies = [
  "hex",
  "mdm-engine",
  "mdm-ipc",
+ "percent-encoding",
  "rcgen",
  "reqwest 0.13.5",
  "rustls",
@@ -4871,6 +4872,7 @@ dependencies = [
  "tempfile",
  "tokio",
  "tokio-rustls",
+ "tokio-util",
  "tracing",
 ]
 

@@ -290,7 +290,21 @@ The server runs on the app's Tokio runtime, one listener per local network addre
 is checked (`Host`, `Origin`, token), turned into an `mdm_ipc::Command` marked `remote` (a field
 no request line can set) and handed to the app through the same channel as the command line's;
 the app answers it on its next frame, as it answers the automation API. Its page is built in
-(`crates/remote/web`) and its texts come from the app's catalogs (`remote.rs`).
+(`crates/remote/web`: one script per part in `web/js/`) and its texts come from the app's catalogs
+(`remote.rs`).
+
+The page installs as an app (`manifest.webmanifest`, `sw.js`) whose share target (`/share`)
+takes links from the phone's other apps; `share.rs` finds the link in what was shared. A browser
+installs only a page it trusts: DDM is its own certificate authority (`certs.rs`), its key thrown
+away once it signed an issuer held to local names by its name constraints, and a phone may
+install it (`/ca.crt`). Files sent to the phone (`sent.rs`) are saved from addresses of their own,
+in HTTP ranges.
+
+After a download (`crates/app/src/after.rs` and `after/`, the app's side `app/after_cmds.rs`): its
+file converted (`mdm_tools::convert`: ffmpeg, streams copied when they can be, video encoded on
+the graphics card when one works), sent to the paired phone, or put into a cloud service's synced
+folder found on this computer (`after/cloud.rs`), by hand or by the rules per category; one
+conversion and one copy at a time, each under a temporary name until whole (`after/jobs.rs`).
 
 ## Translations
 

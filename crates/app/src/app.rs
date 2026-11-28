@@ -55,6 +55,8 @@ mod rss_feeds;
 mod subs;
 mod torrent_cmds;
 mod video_cmds;
+// After a download: Convert to, Send to (crate::after).
+mod after_cmds;
 // The windows and their answers, what comes in from outside, queues, the tray and the watches.
 mod answers;
 mod beside;

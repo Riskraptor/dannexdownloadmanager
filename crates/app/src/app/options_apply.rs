@@ -13,7 +13,9 @@ pub(super) const SOUND_EVENTS: [&str; 4] = [
 
 impl App {
     /// Options → OK: keep the new settings and act on what changed.
-    pub(super) fn apply_options(&mut self, new: Settings) {
+    pub(super) fn apply_options(&mut self, mut new: Settings) {
+        // Convert and send's choices aren't Options': kept as they are now (crate::after).
+        new.after = std::mem::take(&mut self.settings.after);
         new.publish_categories();
         // Portable mode writes nothing outside its folder (the option is off there).
         if new.launch_on_startup != self.settings.launch_on_startup
