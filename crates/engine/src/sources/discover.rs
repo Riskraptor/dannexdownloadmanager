@@ -35,11 +35,17 @@ const SAMPLES: usize = 2;
 pub(crate) type DiskSamples =
     std::sync::Arc<dyn Fn(usize, u64) -> Option<Vec<(u64, Vec<u8>)>> + Send + Sync>;
 
+/// What the main server already sent at these offsets, `len` bytes each, read from the disk:
+/// None unless all of them are there.
+pub(crate) type DiskAt = std::sync::Arc<dyn Fn(&[u64], u64) -> Option<Vec<Vec<u8>>> + Send + Sync>;
+
 /// The main server, to compare samples with: what it already sent (`disk`: a server that
-/// allows few connections has none free to answer them), else asked of it with the download's
-/// own client, address and headers, and the validator its range requests send (`If-Range`).
+/// allows few connections has none free to answer them; `disk_at`, at chosen places), else
+/// asked of it with the download's own client, address and headers, and the validator its
+/// range requests send (`If-Range`).
 pub(crate) struct Main {
     pub(crate) disk: Option<DiskSamples>,
+    pub(crate) disk_at: Option<DiskAt>,
     pub(crate) client: Client,
     pub(crate) url: Url,
     pub(crate) headers: HeaderMap,
@@ -71,30 +77,56 @@ pub(crate) struct Ask {
 pub(crate) enum Early {
     /// The file's hash and piece hashes found (or none), before any server.
     Hashes(Option<Hash>, Option<Pieces>),
-    Proven(Proven),
+    Proven(Box<Proven>),
 }
 
 /// A candidate proven the same file (in the order they prove it: the quickest to answer first).
 #[derive(Clone, Debug)]
 pub(crate) struct Proven {
-    pub(crate) url: Url,
-    pub(crate) origin: Origin,
-    pub(crate) headers: HeaderMap,
+    pub(crate) cand: Candidate,
     /// How long its answers take, and what one connection received in its probe.
     pub(crate) setup: Duration,
     pub(crate) speed: u64,
 }
 
 /// What a search found.
-#[derive(Debug, Default)]
+#[derive(Debug)]
 pub(crate) struct Report {
     /// In the order they were proven.
     pub(crate) proven: Vec<Proven>,
     /// The file's hash and piece hashes, when an authority published them.
     pub(crate) hash: Option<Hash>,
     pub(crate) pieces: Option<Pieces>,
+    /// What proves the servers (candidates named later are proven the same way).
+    pub(crate) basis: Basis,
     /// What happened, for the download's log.
     pub(crate) notes: Vec<String>,
+}
+
+impl Default for Report {
+    fn default() -> Self {
+        Report {
+            proven: Vec::new(),
+            hash: None,
+            pieces: None,
+            basis: Basis::Samples,
+            notes: Vec::new(),
+        }
+    }
+}
+
+/// The options a candidate's connections are made with: the download's, plus the authorities
+/// its certificate may come from, and no proxy for one on the local network.
+pub(crate) fn own_options(opts: &Options, c: &Candidate) -> Options {
+    if c.roots.is_empty() && !c.local {
+        return opts.clone();
+    }
+    let mut o = opts.clone();
+    o.extra_roots.extend(c.roots.iter().cloned());
+    if c.local {
+        o.proxy = crate::download::Proxy::None;
+    }
+    o
 }
 
 /// Keeps the stronger of two hashes.
@@ -117,18 +149,121 @@ fn place(u: &Url) -> String {
 }
 
 /// Searches, probes and proves (see the module).
-pub(crate) async fn run(ask: Ask) -> Report {
+pub(crate) async fn run(ask: &Ask) -> Report {
     let mut r = Report::default();
+    let facts = &ask.facts;
+    let final_url = &facts.final_url;
+    let main_https = final_url.scheme() == "https";
+    let mut cands: Vec<Candidate> = Vec::new();
+    let mut hops = vec![facts.url.clone()];
+    // The built-in ways, when other servers are asked for (`Options::multi_source`); the
+    // plugged-in finders whatever it says.
+    if ask.opts.multi_source {
+        builtin(ask, &mut r, &mut cands, &mut hops).await;
+    } else {
+        hops.push(final_url.clone());
+    }
+    // Plugged-in finders.
+    let facts_now = FileFacts {
+        hash: facts.hash.clone().or_else(|| r.hash.clone()),
+        ..facts.clone()
+    };
+    for f in &ask.opts.finders {
+        if let Ok(found) = tokio::time::timeout(FIND_TIME, f.find(&facts_now)).await {
+            if !found.candidates.is_empty() {
+                r.notes.push(format!(
+                    "{}: {} server(s) with this file",
+                    f.name(),
+                    found.candidates.len()
+                ));
+            }
+            cands.extend(found.candidates);
+            better(&mut r.hash, found.hash);
+            if r.pieces.is_none() {
+                r.pieces = found.pieces.filter(|p| p.fits(facts.size));
+            }
+        }
+    }
+
+    let hashed = ask.hashed || r.hash.is_some() || r.pieces.is_some();
+    let basis = if hashed { Basis::Hash } else { Basis::Samples };
+    r.basis = basis;
+    let cands = tidy(cands, &ask.skip, &hops, facts, basis, main_https);
+    if cands.is_empty() {
+        return r;
+    }
+    r.notes.push(format!(
+        "Looking at {} other server(s) with this file",
+        cands.len()
+    ));
+    // The whole-file candidates are compared at the same places; one that holds only parts of
+    // the file at places of its own (`look`).
+    let whole = cands.iter().any(|c| c.holds().is_none());
+    let (offsets, main) = if whole {
+        main_bytes(&ask.main, facts.size, basis == Basis::Samples).await
+    } else {
+        (Vec::new(), None)
+    };
+    if whole && main.is_none() && basis == Basis::Samples && cands.iter().all(|c| c.have.is_none())
+    {
+        r.notes.push(
+            "The main server didn't answer the comparison: other servers not used".to_owned(),
+        );
+        return r;
+    }
+    // The file's hashes first: what proves the servers that follow.
+    if let Some(tx) = &ask.early {
+        let _ = tx.send(Early::Hashes(r.hash.clone(), r.pieces.clone()));
+    }
+    // Looked at together; each one proven is given at once (`Ask::early`), the quickest to
+    // answer first, without waiting for the slowest.
+    let mut looks: futures::stream::FuturesUnordered<_> = cands
+        .iter()
+        .map(|c| {
+            let (offsets, main) = (&offsets, main.as_deref());
+            async move { (c, look(ask, basis, c, offsets, main).await) }
+        })
+        .collect();
+    let mut refused = Vec::new();
+    while let Some((c, p)) = futures::StreamExt::next(&mut looks).await {
+        let p = match p {
+            Ok(p) => p,
+            Err(why) => {
+                refused.push(format!("{}: {why}", shown(c)));
+                continue;
+            }
+        };
+        if r.proven.len() >= PROVEN_MOST {
+            continue;
+        }
+        if let Some(tx) = &ask.early {
+            let _ = tx.send(Early::Proven(Box::new(p.clone())));
+        }
+        r.proven.push(p);
+    }
+    for line in refused.iter().take(3) {
+        r.notes.push(format!("Other server {line}; not used"));
+    }
+    if refused.len() > 3 {
+        r.notes.push(format!(
+            "{} more other server(s) not used",
+            refused.len() - 3
+        ));
+    }
+    r
+}
+
+/// The built-in ways of finding other servers (see the module): the answers' headers, a mirror
+/// network's list, a Metalink beside the file, this DDM's other downloads. Their candidates go
+/// into `cands`, the redirects' addresses into `hops`, the file's hashes into `r`.
+async fn builtin(ask: &Ask, r: &mut Report, cands: &mut Vec<Candidate>, hops: &mut Vec<Url>) {
     let facts = &ask.facts;
     let final_url = &facts.final_url;
     let main_https = final_url.scheme() == "https";
     // A hash counts from an answer over https, or when the main address is plain http itself
     // (then nothing is safer than what it sends anyway).
     let trusted = |u: &Url| u.scheme() == "https" || !main_https;
-    let mut cands: Vec<Candidate> = Vec::new();
-    let mut hops = vec![facts.url.clone()];
     let mut metas = Vec::new();
-
     // The first answer's own headers.
     let first = links::all(&ask.first, final_url);
     cands.extend(links::duplicates(&first));
@@ -157,20 +292,13 @@ pub(crate) async fn run(ask: Ask) -> Report {
             }
         }
         if let Some(last) = chosen {
-            cands.push(Candidate {
-                url: last,
-                origin: Origin::Duplicate,
-                priority: 0,
-                country: None,
-                headers: HeaderMap::new(),
-                needs_hash: false,
-            });
+            cands.push(Candidate::new(last, Origin::Duplicate));
         }
     }
     hops.push(final_url.clone());
 
     // A known mirror network.
-    if let Some(plan) = networks::plan(&hops) {
+    if let Some(plan) = networks::plan(hops) {
         metas.extend(plan.metalink.clone());
         let listed = match &plan.list {
             Some(list) => fetch::list(&ask.opts, list).await,
@@ -221,102 +349,91 @@ pub(crate) async fn run(ask: Ask) -> Report {
         facts.size,
         final_url.host_str().unwrap_or(""),
     ));
-    // Plugged-in finders.
-    let facts_now = FileFacts {
-        hash: facts.hash.clone().or_else(|| r.hash.clone()),
-        ..facts.clone()
-    };
-    for f in &ask.opts.finders {
-        if let Ok(found) = tokio::time::timeout(FIND_TIME, f.find(&facts_now)).await {
-            if !found.candidates.is_empty() {
-                r.notes.push(format!(
-                    "{}: {} server(s) with this file",
-                    f.name(),
-                    found.candidates.len()
-                ));
-            }
-            cands.extend(found.candidates);
-            better(&mut r.hash, found.hash);
-            if r.pieces.is_none() {
-                r.pieces = found.pieces.filter(|p| p.fits(facts.size));
-            }
-        }
-    }
+}
 
-    let hashed = ask.hashed || r.hash.is_some() || r.pieces.is_some();
-    let basis = if hashed { Basis::Hash } else { Basis::Samples };
-    let cands = tidy(cands, &ask.skip, &hops, facts, basis, main_https);
-    if cands.is_empty() {
-        return r;
-    }
-    r.notes.push(format!(
-        "Looking at {} other server(s) with this file",
-        cands.len()
-    ));
-    let (offsets, main) = main_bytes(&ask.main, facts.size, basis == Basis::Samples).await;
-    if main.is_none() && basis == Basis::Samples {
-        r.notes.push(
-            "The main server didn't answer the comparison: other servers not used".to_owned(),
-        );
-        return r;
-    }
-    // The file's hashes first: what proves the servers that follow.
-    if let Some(tx) = &ask.early {
-        let _ = tx.send(Early::Hashes(r.hash.clone(), r.pieces.clone()));
-    }
-    // Looked at together; each one proven is given at once (`Ask::early`), the quickest to
-    // answer first, without waiting for the slowest.
-    let mut looks: futures::stream::FuturesUnordered<_> = cands
-        .iter()
-        .map(|c| {
-            let (opts, offsets, main) = (&ask.opts, &offsets, main.as_deref());
-            async move {
-                let client = crate::download::http_client(opts, &c.url).ok();
-                let p = match client {
-                    Some(client) => {
-                        probe::probe(&client, &c.url, &c.headers, facts.size, offsets, main).await
-                    }
-                    None => None,
-                };
-                (c, p)
+/// How a candidate is named in the log: its label (a peer's computer name), else its place.
+fn shown(c: &Candidate) -> String {
+    c.label.clone().unwrap_or_else(|| place(&c.url))
+}
+
+/// A candidate named after the search (`Finder::later`), proven as the search's were (`basis`):
+/// probed, compared with the main server where it needs to be. Err: why it isn't used.
+pub(crate) async fn prove(ask: &Ask, basis: Basis, c: &Candidate) -> Result<Proven, String> {
+    let (offsets, main) = if c.holds().is_none() {
+        main_bytes(&ask.main, ask.facts.size, basis == Basis::Samples).await
+    } else {
+        (Vec::new(), None)
+    };
+    look(ask, basis, c, &offsets, main.as_deref())
+        .await
+        .map_err(|why| format!("Other server {}: {why}; not used", shown(c)))
+}
+
+/// One candidate looked at (`probe`) and judged (`proof::verdict`): at the whole-file
+/// candidates' places (`offsets`, the main server's bytes there `main`), or, when it holds only
+/// parts of the file, at random places inside them, compared with the main server's bytes there.
+async fn look(
+    ask: &Ask,
+    basis: Basis,
+    c: &Candidate,
+    offsets: &[u64],
+    main: Option<&[Vec<u8>]>,
+) -> Result<Proven, &'static str> {
+    let facts = &ask.facts;
+    let main_https = facts.final_url.scheme() == "https";
+    let opts = own_options(&ask.opts, c);
+    let client = crate::download::http_client(&opts, &c.url).map_err(|_| "no answer")?;
+    let own;
+    let (offsets, main) = match c.holds() {
+        None => (offsets.to_vec(), main),
+        Some(held) => {
+            let len = probe::SAMPLE.min(facts.size);
+            let usable: Vec<(u64, u64)> = held.into_iter().filter(|(a, b)| b - a >= len).collect();
+            let windows = {
+                let mut rng = rand::rngs::StdRng::from_os_rng();
+                proof::spot_windows(&usable, SAMPLES, len, &mut rng)
+            };
+            if windows.is_empty() {
+                return Err("it holds too little of the file yet");
             }
-        })
-        .collect();
-    let mut refused = Vec::new();
-    while let Some((c, p)) = futures::StreamExt::next(&mut looks).await {
-        let Some(p) = p else {
-            refused.push(format!("{}: no answer", place(&c.url)));
-            continue;
-        };
-        if let Err(why) = proof::verdict(basis, facts.size, main_https, c.needs_hash, &p.checked) {
-            refused.push(format!("{}: {why}", place(&c.url)));
-            continue;
+            let offs: Vec<u64> = windows.iter().map(|(a, _)| *a).collect();
+            own = match basis {
+                Basis::Samples => main_at(&ask.main, &offs, facts.size).await,
+                Basis::Hash => None,
+            };
+            (offs, own.as_deref())
         }
-        if r.proven.len() >= PROVEN_MOST {
-            continue;
+    };
+    let p = probe::probe(&client, &c.url, &c.headers, facts.size, &offsets, main)
+        .await
+        .ok_or("no answer")?;
+    proof::verdict(basis, facts.size, main_https, c.needs_hash, &p.checked)?;
+    Ok(Proven {
+        cand: c.clone(),
+        setup: p.setup,
+        speed: p.speed,
+    })
+}
+
+/// The main server's bytes at `offsets` (`probe::SAMPLE` each): what it already sent, from the
+/// disk, when all of them are there (`Main::disk_at`); else asked of it.
+async fn main_at(main: &Main, offsets: &[u64], size: u64) -> Option<Vec<Vec<u8>>> {
+    if let Some(d) = main.disk_at.clone() {
+        let offs = offsets.to_vec();
+        let len = probe::SAMPLE.min(size);
+        if let Ok(Some(bytes)) = tokio::task::spawn_blocking(move || d(&offs, len)).await {
+            return Some(bytes);
         }
-        let proven = Proven {
-            url: c.url.clone(),
-            origin: c.origin,
-            headers: c.headers.clone(),
-            setup: p.setup,
-            speed: p.speed,
-        };
-        if let Some(tx) = &ask.early {
-            let _ = tx.send(Early::Proven(proven.clone()));
-        }
-        r.proven.push(proven);
     }
-    for line in refused.iter().take(3) {
-        r.notes.push(format!("Other server {line}; not used"));
-    }
-    if refused.len() > 3 {
-        r.notes.push(format!(
-            "{} more other server(s) not used",
-            refused.len() - 3
-        ));
-    }
-    r
+    probe::main_samples(
+        &main.client,
+        &main.url,
+        &main.headers,
+        main.if_range.as_deref(),
+        offsets,
+        size,
+    )
+    .await
 }
 
 /// How long the comparison waits for the main server's bytes on the disk when it doesn't
@@ -432,12 +549,9 @@ async fn metalink_beside(opts: &Options, url: &Url, facts: &FileFacts) -> Option
             .sources
             .iter()
             .map(|s| Candidate {
-                url: s.url.clone(),
-                origin: Origin::Described,
                 priority: s.priority,
                 country: s.location.as_deref().and_then(links::country_code),
-                headers: HeaderMap::new(),
-                needs_hash: false,
+                ..Candidate::new(s.url.clone(), Origin::Described)
             })
             .collect(),
         hash: file.checksum.clone(),
@@ -457,12 +571,9 @@ mod tests {
 
     fn cand(url: &str, origin: Origin, priority: u32, country: Option<&str>) -> Candidate {
         Candidate {
-            url: url.parse().unwrap(),
-            origin,
             priority,
             country: country.map(str::to_owned),
-            headers: HeaderMap::new(),
-            needs_hash: false,
+            ..Candidate::new(url.parse().unwrap(), origin)
         }
     }
 
@@ -474,6 +585,8 @@ mod tests {
             size: 10 << 20,
             hash: None,
             country: Some("DE".into()),
+            etag: None,
+            modified: None,
         }
     }
 
@@ -590,11 +703,14 @@ mod tests {
                     size: total,
                     hash: None,
                     country: None,
+                    etag: None,
+                    modified: None,
                 },
                 walk_from: Some((url.clone(), HeaderMap::new())),
                 first: first.headers().clone(),
                 main: Main {
                     disk: None,
+                    disk_at: None,
                     client,
                     url: final_url.clone(),
                     headers: HeaderMap::new(),
@@ -605,7 +721,7 @@ mod tests {
                 early: None,
             };
             let started = std::time::Instant::now();
-            let r = run(ask).await;
+            let r = run(&ask).await;
             println!(
                 "\n{url} ({total} bytes) -> {final_url}, {:?}",
                 started.elapsed()
@@ -616,7 +732,7 @@ mod tests {
             println!("  hash: {:?}", r.hash.as_ref().map(|h| h.display()));
             println!("  pieces: {:?}", r.pieces.as_ref().map(|p| p.count()));
             for p in &r.proven {
-                println!("  proven: {} ({:?}, {} B/s)", p.url, p.setup, p.speed);
+                println!("  proven: {} ({:?}, {} B/s)", p.cand.url, p.setup, p.speed);
             }
         }
     }

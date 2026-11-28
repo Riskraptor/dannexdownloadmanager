@@ -28,6 +28,9 @@ const STRIKES: u32 = 2;
 /// move costs a new request, and the next one is decided on what the last one brought.
 const MOVE_EVERY: Duration = Duration::from_millis(100);
 
+/// Byte ranges `[from, to)`, in order.
+pub(super) type Ranges = Vec<(u64, u64)>;
+
 /// Written ranges noted by server: the index of the bytes another server sent before a resume
 /// (which one isn't known).
 pub(super) const EARLIER: usize = usize::MAX;
@@ -56,6 +59,12 @@ pub(super) struct Source {
     /// Its quickest answer, ms (u64::MAX unknown).
     pub(super) setup_ms: std::sync::atomic::AtomicU64,
     pub(super) strikes: std::sync::atomic::AtomicU32,
+    /// What it holds when only parts of the file (another DDM still downloading it).
+    pub(super) have: Option<Arc<dyn crate::sources::Have>>,
+    /// The hash its own copy has, as it says (`Candidate::vouched`).
+    pub(super) vouched: Option<crate::verify::Hash>,
+    /// Another computer's DDM, `place` its computer's name.
+    pub(super) peer: bool,
 }
 
 impl Source {
@@ -81,11 +90,19 @@ impl Source {
             best: Default::default(),
             setup_ms: u64::MAX.into(),
             strikes: Default::default(),
+            have: None,
+            vouched: None,
+            peer: false,
         }
     }
 
     pub(super) fn is_main(&self) -> bool {
         self.index == 0
+    }
+
+    /// The ranges it holds now when only parts of the file; None: all of it.
+    pub(super) fn holds(&self) -> Option<Vec<(u64, u64)>> {
+        self.have.as_ref().and_then(|h| h.ranges())
     }
 
     /// What its next request is expected to do, for the planner's paced splits.
@@ -268,14 +285,35 @@ impl Sources {
     /// returned guard drops; the main address when `main_only` (the first answer's connection).
     /// The main address is left out only while another source is in. None: all are full.
     pub(super) fn pick(self: &Arc<Self>, id: WorkerId, main_only: bool) -> Option<Picked> {
+        self.pick_with(id, main_only, None)
+    }
+
+    /// `pick`, any source but `except` (one that holds only parts of the file, none of them
+    /// left to fetch now).
+    pub(super) fn pick_except(self: &Arc<Self>, id: WorkerId, except: usize) -> Option<Picked> {
+        self.pick_with(id, false, Some(except))
+    }
+
+    fn pick_with(
+        self: &Arc<Self>,
+        id: WorkerId,
+        main_only: bool,
+        except: Option<usize>,
+    ) -> Option<Picked> {
         let list = self.list.read().unwrap();
-        let chosen = if main_only || list.len() == 1 {
+        let chosen = if main_only || (list.len() == 1 && except.is_none()) {
             0
         } else {
             let mut slots: Vec<Slot> = list.iter().map(|s| s.slot()).collect();
-            let others_in = slots[1..].iter().any(|s| !s.out);
+            let others_in = slots[1..]
+                .iter()
+                .enumerate()
+                .any(|(i, s)| !s.out && Some(i + 1) != except);
             if !others_in {
                 slots[0].out = false;
+            }
+            if let Some(slot) = except.and_then(|i| slots.get_mut(i)) {
+                slot.out = true;
             }
             schedule::choose(&slots)?
         };
@@ -327,17 +365,36 @@ impl Sources {
         }
     }
 
-    /// The connections the sources in allow together, at most `wanted`.
+    /// The connections the sources in allow together, at most `wanted`; and on top, those of
+    /// other computers' DDMs on the home network (they take nothing from the internet's).
     pub(super) fn workers(&self, wanted: u32) -> u32 {
-        let slots: Vec<Slot> = self.list.read().unwrap().iter().map(|s| s.slot()).collect();
-        schedule::workers(wanted, &slots)
+        let list = self.list.read().unwrap();
+        let slots: Vec<Slot> = list.iter().filter(|s| !s.peer).map(|s| s.slot()).collect();
+        let lan: u32 = list
+            .iter()
+            .filter(|s| s.peer && !s.out.load(Ordering::Relaxed))
+            .map(|s| s.cap.load(Ordering::Relaxed))
+            .fold(0, u32::saturating_add);
+        schedule::workers(wanted, &slots).saturating_add(lan)
+    }
+
+    /// The connections on servers that aren't another computer's DDM now.
+    pub(super) fn internet_active(&self) -> u32 {
+        self.list
+            .read()
+            .unwrap()
+            .iter()
+            .filter(|s| !s.peer)
+            .map(|s| s.active.load(Ordering::Relaxed))
+            .sum()
     }
 
     /// Whether a connection on source `i` receiving `speed` (`measured`: for long enough)
     /// should end its request and go on with its part on a better server
     /// (`schedule::move_to`); one connection per `MOVE_EVERY`.
     pub(super) fn should_move(&self, i: usize, speed: u64, measured: bool) -> bool {
-        let slots: Vec<Slot> = self.list.read().unwrap().iter().map(|s| s.slot()).collect();
+        // Never to a server that holds only parts of the file: the part may not be there.
+        let slots = self.slots_but_partial(i);
         if schedule::move_to(&slots, i, speed, measured).is_none() {
             return false;
         }
@@ -349,10 +406,62 @@ impl Sources {
         true
     }
 
-    /// Whether source `i` is too slow to keep (`schedule::too_slow`).
+    /// Whether source `i` is too slow to keep (`schedule::too_slow`), beside the others that
+    /// hold the whole file (a DDM next door that holds parts of it doesn't make a server slow).
     pub(super) fn too_slow(&self, i: usize) -> bool {
-        let slots: Vec<Slot> = self.list.read().unwrap().iter().map(|s| s.slot()).collect();
-        schedule::too_slow(&slots, i)
+        schedule::too_slow(&self.slots_but_partial(i), i)
+    }
+
+    /// Every source's slot, those holding only parts of the file left out (but `i`).
+    fn slots_but_partial(&self, i: usize) -> Vec<Slot> {
+        self.list
+            .read()
+            .unwrap()
+            .iter()
+            .map(|s| {
+                let mut slot = s.slot();
+                if s.index != i && s.have.is_some() && s.holds().is_some() {
+                    slot.out = true;
+                }
+                slot
+            })
+            .collect()
+    }
+
+    /// Whether a source in use holds only parts of the file now: it may get more.
+    pub(super) fn awaits_parts(&self) -> bool {
+        self.list
+            .read()
+            .unwrap()
+            .iter()
+            .any(|s| !s.out.load(Ordering::Relaxed) && s.holds().is_some())
+    }
+
+    /// What the sources in use that hold only parts of the file have, and what their own
+    /// connections are fetching (`Planner::assign_avoiding`), each merged. Those that went
+    /// away are left out first.
+    pub(super) fn left_to_others(&self, shared: &Shared) -> (Ranges, Ranges) {
+        let partial: Vec<Arc<Source>> = self
+            .all()
+            .into_iter()
+            .filter(|s| !s.out.load(Ordering::Relaxed) && s.have.is_some())
+            .collect();
+        let (mut theirs, mut coming) = (Vec::new(), Vec::new());
+        for s in partial {
+            let Some(have) = &s.have else { continue };
+            if have.gone() {
+                self.drop_source(s.index, "it went away", shared);
+                continue;
+            }
+            if let Some(h) = have.ranges() {
+                theirs.extend(h);
+                coming.extend(have.coming());
+            }
+        }
+        (
+            crate::sources::proof::merged(theirs),
+            crate::sources::proof::merged(coming),
+        )
     }
 
     /// Connection `id` wrote `[at, at + n)`: noted under its source while there are several.
@@ -496,9 +605,15 @@ impl live::View for Sources {
             .filter_map(|(&id, &i)| list.get(i).map(|s| (id, s.place.clone())))
             .collect();
         connections.sort_unstable();
+        let peers = list
+            .iter()
+            .filter(|s| s.peer)
+            .map(|s| s.place.clone())
+            .collect();
         live::Live {
             servers,
             connections,
+            peers,
         }
     }
 }

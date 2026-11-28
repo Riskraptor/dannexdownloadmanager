@@ -91,17 +91,24 @@ pub(super) async fn worker(
             ctx.shared.conn(id, |c| c.status = ConnStatus::Finished);
             return Ok(());
         };
-        let pace = if ctx.sources.is_multi() {
-            picked.src.pace(ctx.ttfb)
-        } else {
-            None
-        };
-        let Some(a) = ctx.shared.with_planner(|p| {
-            p.set_split_floor(floor);
-            p.assign_paced(id, after.take(), pace)
-        }) else {
-            ctx.shared.conn(id, |c| c.status = ConnStatus::Finished);
-            return Ok(());
+        // Its part: inside what the server holds when it holds only parts of the file
+        // (another DDM still downloading it, `take_work`).
+        let at = after.take();
+        let (picked, a) = match take_work(&ctx, id, picked, at, floor) {
+            Work::Go(picked, a) => (picked, a),
+            Work::Wait => {
+                after = at;
+                cancellable(&ctx.cancel, async {
+                    tokio::time::sleep(PARTS_WAIT).await;
+                    Ok(())
+                })
+                .await?;
+                continue;
+            }
+            Work::Done => {
+                ctx.shared.conn(id, |c| c.status = ConnStatus::Finished);
+                return Ok(());
+            }
         };
         ctx.shared.conn(id, |c| {
             c.status = ConnStatus::Connecting;

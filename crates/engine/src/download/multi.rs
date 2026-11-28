@@ -33,7 +33,8 @@ pub(super) struct Searching {
 /// known size, an ordinary GET over HTTP(S) by DDM's own connection, its link the site's own
 /// (not a service's, not one that slows long answers down).
 pub(super) fn eligible(ctx: &Ctx) -> bool {
-    ctx.opts.multi_source
+    // Plugged-in finders (another DDM on the home network) whatever `multi_source` says.
+    (ctx.opts.multi_source || !ctx.opts.finders.is_empty())
         && ctx.size >= MULTI_MIN
         && ctx.ftp.is_none()
         && ctx.browser.is_none()
@@ -82,6 +83,10 @@ pub(super) fn search(
             .iter()
             .filter_map(|s| s.target.as_ref().map(|t| t.url.clone())),
     );
+    let (etag, modified) = {
+        let v = ctx.validators.lock().unwrap();
+        (v.etag.clone(), v.last_modified.clone())
+    };
     let ask = discover::Ask {
         opts: ctx.opts.clone(),
         facts: FileFacts {
@@ -91,11 +96,14 @@ pub(super) fn search(
             size: ctx.size,
             hash: ctx.opts.checksum.clone(),
             country: ctx.opts.country.clone(),
+            etag,
+            modified,
         },
         walk_from,
         first: first.clone(),
         main: discover::Main {
             disk: Some(disk_samples(&ctx.shared, part)),
+            disk_at: Some(disk_at(ctx, part)),
             client: target.client.clone(),
             url: target.url.clone(),
             headers: target.headers.clone(),
@@ -124,12 +132,21 @@ pub(super) fn search(
                 }
             }
             discover::Early::Proven(p) => {
-                let headers = mirror_headers(&p.headers, &main_headers);
+                let c = &p.cand;
+                // Named again later (a DDM's own word, `Finder::later`): already in.
+                if sources
+                    .all()
+                    .iter()
+                    .any(|s| s.target.as_ref().is_some_and(|t| t.url == c.url))
+                {
+                    return;
+                }
+                let headers = mirror_headers(&c.headers, &main_headers);
                 let made = mirror_source(
-                    &opts,
+                    &discover::own_options(&opts, c),
                     0,
-                    p.origin,
-                    &p.url,
+                    c.origin,
+                    &c.url,
                     headers,
                     &seen,
                     schedule::MIRROR_CONNECTIONS,
@@ -139,12 +156,19 @@ pub(super) fn search(
                 made.speed.store(p.speed, Ordering::Relaxed);
                 made.setup_ms
                     .store(p.setup.as_millis() as u64, Ordering::Relaxed);
+                let made = Source {
+                    place: c.label.clone().unwrap_or(made.place),
+                    have: c.have.clone(),
+                    vouched: c.vouched.clone(),
+                    peer: c.label.is_some() && c.local,
+                    ..made
+                };
                 if let Some(s) = sources.add(Some(&dest), |index| Source { index, ..made }) {
                     shared.event(format!("Also downloading from {}", s.place));
                 }
             }
         };
-        let search = discover::run(ask);
+        let search = discover::run(&ask);
         tokio::pin!(search);
         let report = loop {
             tokio::select! {
@@ -158,6 +182,35 @@ pub(super) fn search(
         }
         for note in &report.notes {
             shared.event(note.clone());
+        }
+        // Candidates named while it downloads (`Finder::later`: a DDM that starts the same file
+        // after this one), each proven as the search's were.
+        let facts = FileFacts {
+            hash: ask.facts.hash.clone().or_else(|| report.hash.clone()),
+            ..ask.facts.clone()
+        };
+        let streams: Vec<_> = ask
+            .opts
+            .finders
+            .iter()
+            .filter_map(|f| f.later(&facts))
+            .collect();
+        if streams.is_empty() {
+            return;
+        }
+        let mut later = futures::stream::select_all(streams);
+        loop {
+            let c = tokio::select! {
+                () = running.cancelled() => return,
+                c = later.next() => match c {
+                    Some(c) => c,
+                    None => return,
+                },
+            };
+            match discover::prove(&ask, report.basis, &c).await {
+                Ok(p) => take(discover::Early::Proven(Box::new(p))),
+                Err(why) => shared.event(why),
+            }
         }
     });
     Some(Searching {
@@ -196,6 +249,33 @@ fn disk_samples(shared: &Arc<Shared>, part: &Path) -> discover::DiskSamples {
         windows
             .into_iter()
             .map(|(a, b)| read_at(&file, a, (b - a) as usize).ok().map(|d| (a, d)))
+            .collect()
+    })
+}
+
+/// What the main server already sent at chosen offsets (`len` bytes each), read from the part
+/// file: None unless each window lies in bytes it wrote (none of another server's).
+fn disk_at(ctx: &Arc<Ctx>, part: &Path) -> discover::DiskAt {
+    let (shared, sources, part) = (ctx.shared.clone(), ctx.sources.clone(), part.to_owned());
+    Arc::new(move |offsets: &[u64], len: u64| {
+        let written: Vec<(u64, u64)> = shared
+            .planner
+            .lock()
+            .unwrap()
+            .as_ref()?
+            .segments()
+            .iter()
+            .map(|s| (s.start, s.cursor))
+            .collect();
+        let mains = crate::sharing::minus(&proof::merged(written), &sources.foreign_ranges());
+        let inside = |o: u64| mains.iter().any(|&(a, b)| a <= o && o + len <= b);
+        if !offsets.iter().all(|&o| inside(o)) {
+            return None;
+        }
+        let file = std::fs::File::open(&part).ok()?;
+        offsets
+            .iter()
+            .map(|&o| read_at(&file, o, len as usize).ok())
             .collect()
     })
 }
@@ -306,6 +386,7 @@ pub(super) async fn settle(
     }
     let Some(hash) = checksum.cloned().or_else(|| found_hash.clone()) else {
         spot_check(ctx, saved, cancel).await?;
+        vouched_check(ctx, saved, cancel, part).await?;
         return Ok((None, None));
     };
     match verify_part(shared, part, Some(&hash)).await {
@@ -335,6 +416,54 @@ pub(super) async fn settle(
             Ok((None, None))
         }
         (None, Err(e)) => Err(e),
+    }
+}
+
+/// Without a hash, after the spot checks: when every other server whose bytes are in the file
+/// says what its own copy's hash is (another DDM's SHA-256 of its finished file), and they say
+/// the same, the file is checked against it: a mismatch means one of them sent bytes its own copy
+/// doesn't have, and everything they sent comes again from the main server, whose file stands.
+async fn vouched_check(
+    ctx: &Arc<Ctx>,
+    saved: &ResumeState,
+    cancel: &CancellationToken,
+    part: &Path,
+) -> Result<(), Error> {
+    let shared = &ctx.shared;
+    let foreign = ctx.sources.foreign();
+    let mut said = None;
+    for (i, _) in &foreign {
+        let vouched = (*i != EARLIER)
+            .then(|| ctx.sources.get(*i))
+            .flatten()
+            .and_then(|s| s.vouched.clone());
+        match (vouched, &said) {
+            (None, _) => return Ok(()),
+            (Some(h), None) => said = Some(h),
+            (Some(h), Some(s)) if h == *s => {}
+            (Some(_), Some(_)) => return Ok(()),
+        }
+    }
+    let Some(hash) = said else { return Ok(()) };
+    match verify_part(shared, part, Some(&hash)).await {
+        Ok(()) => {
+            shared.event(format!(
+                "The file's {} matches the other computer's copy",
+                hash.algo.name()
+            ));
+            Ok(())
+        }
+        Err(Error::ChecksumMismatch(_)) => {
+            shared.event(format!(
+                "The file's {} differs from the other computer's copy: its parts come again from the main server",
+                hash.algo.name()
+            ));
+            let ranges = ctx.sources.foreign_ranges();
+            ctx.sources
+                .only_main("its bytes differ from its own copy", shared);
+            refetch(ctx, saved, cancel, &ranges).await
+        }
+        Err(e) => Err(e),
     }
 }
 

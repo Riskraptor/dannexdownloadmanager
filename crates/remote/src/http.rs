@@ -62,7 +62,23 @@ impl axum::extract::connect_info::Connected<axum::serve::IncomingStream<'_, crat
     }
 }
 
-pub fn router(state: Arc<State>) -> Router {
+/// What a listener serves: the page and its API when the remote control is on (`page`), and a
+/// guest's routes (LAN Boost's), every request through `guard`.
+pub fn app(state: Arc<State>, page: bool, guest: Option<Router>) -> Router {
+    let base = if page {
+        pages(state.clone())
+    } else {
+        Router::new()
+    };
+    let all = match guest {
+        Some(g) => base.merge(g),
+        None => base,
+    };
+    all.layer(axum::middleware::from_fn_with_state(state, guard))
+}
+
+/// The page and its API.
+fn pages(state: Arc<State>) -> Router {
     assets::routes(Router::new())
         .route("/api/texts", get(texts))
         .route("/api/pair", post(pair))
@@ -79,7 +95,6 @@ pub fn router(state: Arc<State>) -> Router {
         .route("/api/sent/done", post(offered::done))
         .route("/get/{id}/{key}/{name}", get(offered::file))
         .layer(DefaultBodyLimit::max(MAX_BODY))
-        .layer(axum::middleware::from_fn_with_state(state.clone(), guard))
         .with_state(state)
 }
 

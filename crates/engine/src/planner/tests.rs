@@ -439,6 +439,11 @@ enum Op {
     Claim(u32, u64),
     Commit(u32),
     Release(u32),
+    /// A worker whose server holds only `[from, from + len)` (`assign_within`), paced.
+    Within(u32, u64, u64, u64),
+    /// A worker on a whole-file server while another holds `[a, a + n)` and fetches
+    /// `[c, c + m)` (`assign_avoiding`).
+    Avoiding(u32, u64, u64, u64, u64),
 }
 
 fn op() -> impl Strategy<Value = Op> {
@@ -449,6 +454,16 @@ fn op() -> impl Strategy<Value = Op> {
         (0..8u32, 1..5000u64).prop_map(|(w, n)| Op::Claim(w, n)),
         (0..8u32).prop_map(Op::Commit),
         (0..8u32).prop_map(Op::Release),
+        (0..8u32, 0..60_000u64, 1..30_000u64, 0..100_000u64)
+            .prop_map(|(w, a, n, v)| Op::Within(w, a, n, v)),
+        (
+            0..8u32,
+            0..60_000u64,
+            1..30_000u64,
+            0..60_000u64,
+            1..30_000u64
+        )
+            .prop_map(|(w, a, n, c, m)| Op::Avoiding(w, a, n, c, m)),
     ]
 }
 
@@ -457,6 +472,8 @@ struct Sim {
     pos: Option<u64>,
     pending: Option<(u64, u64)>,
     after: Option<u64>,
+    /// What its server holds, when only that (`Op::Within`).
+    bound: Option<(u64, u64)>,
 }
 
 struct World {
@@ -489,7 +506,42 @@ impl World {
             Op::Assign(w) => {
                 self.commit(w);
                 let after = self.w[w as usize].after.take();
+                self.w[w as usize].bound = None;
                 self.w[w as usize].pos = self.p.assign(w, after).map(|a| a.from);
+            }
+            Op::Within(w, a, n, speed) => {
+                self.commit(w);
+                let after = self.w[w as usize].after.take();
+                let size = self.p.size();
+                let have = (a.min(size), (a + n).min(size));
+                let got = self
+                    .p
+                    .assign_within(w, after, pace(speed.max(1), 20), &[have]);
+                if let Some(g) = got {
+                    assert!(have.0 <= g.from && g.to <= have.1, "{g:?} outside {have:?}");
+                }
+                self.w[w as usize].bound = got.map(|_| have);
+                self.w[w as usize].pos = got.map(|g| g.from);
+            }
+            Op::Avoiding(w, a, n, c, m) => {
+                self.commit(w);
+                let after = self.w[w as usize].after.take();
+                let size = self.p.size();
+                let theirs = (a.min(size), (a + n).min(size));
+                let coming = (c.min(size), (c + m).min(size));
+                let theirs: Vec<_> = Some(theirs).filter(|(x, y)| y > x).into_iter().collect();
+                let coming: Vec<_> = Some(coming).filter(|(x, y)| y > x).into_iter().collect();
+                let got = self.p.assign_avoiding(w, after, None, &theirs, &coming);
+                if let (Some(g), Some(&(x, y))) = (got, theirs.first())
+                    && g.to - g.from >= 2 * self.p.min_split
+                {
+                    assert!(
+                        g.to <= x || g.from >= y || g.from < x,
+                        "{g:?} inside theirs {x}..{y}"
+                    );
+                }
+                self.w[w as usize].bound = None;
+                self.w[w as usize].pos = got.map(|g| g.from);
             }
             Op::Paced(w, speed, setup) => {
                 self.commit(w);
@@ -498,6 +550,7 @@ impl World {
                     .p
                     .assign_paced(w, after, pace(speed, setup))
                     .map(|a| a.from);
+                self.w[w as usize].bound = None;
             }
             Op::Speed(w, speed) => self.p.set_speed(w, speed),
             Op::Claim(w, n) => {
@@ -505,6 +558,9 @@ impl World {
                 if let (Some(pos), None) = (s.pos, s.pending) {
                     match self.p.claim(w, pos, n) {
                         Claim::Granted(k) => {
+                            if let Some((a, b)) = s.bound {
+                                assert!(a <= pos && pos + k <= b, "{pos}+{k} outside {a}..{b}");
+                            }
                             self.write(pos, k);
                             self.w[w as usize].pending = Some((pos, k));
                         }
@@ -577,4 +633,93 @@ proptest! {
         }
         world.finish();
     }
+}
+
+#[test]
+fn a_server_holding_parts_gets_work_only_inside_them() {
+    // Nothing assigned yet: the unassigned file is cut round what the server holds.
+    let mut p = Planner::new(100 * MB, 64 * 1024);
+    let a = p
+        .assign_within(0, None, None, &[(10 * MB, 20 * MB)])
+        .unwrap();
+    assert_eq!((a.from, a.to), (10 * MB, 20 * MB));
+    check_invariants(&p);
+    assert_eq!(p.segments().len(), 3, "before, the server's part, after");
+    // A main connection takes the first open part; the server's part stays its own.
+    let m = p.assign(1, None).unwrap();
+    assert_eq!((m.from, m.to), (0, 10 * MB));
+    // A second connection to it splits the first's part, as connections do.
+    let b = p
+        .assign_within(2, None, None, &[(10 * MB, 20 * MB)])
+        .unwrap();
+    assert!(b.from > 10 * MB && b.to == 20 * MB, "{b:?}");
+    // It holds nothing: nothing.
+    assert_eq!(p.assign_within(2, None, None, &[]), None);
+    check_invariants(&p);
+}
+
+#[test]
+fn a_server_holding_parts_takes_them_from_a_slower_connection() {
+    let mut p = Planner::new(100 * MB, 64 * 1024);
+    p.assign(0, None).unwrap();
+    assert_eq!(p.claim(0, 0, MB), Claim::Granted(MB));
+    p.commit(0, MB);
+    p.set_speed(0, MB); // the internet: 1 MB/s
+    // A peer at 100 MB/s, answering in 10 ms, holding the first 30 MB.
+    let a = p
+        .assign_within(1, None, pace(100 * MB, 10), &[(0, 30 * MB)])
+        .unwrap();
+    assert!(a.from > MB && a.from < MB + 64 * 1024 + 4096, "{a:?}");
+    assert_eq!(a.to, 30 * MB);
+    assert_eq!(a.from % 4096, 0, "a page boundary");
+    // The internet connection stops where the peer begins; past the peer's part, a part of
+    // its own waits.
+    assert_eq!(p.room(0, MB), Some(a.from - MB));
+    let rest = p.segments().last().unwrap();
+    assert_eq!(
+        (rest.start, rest.end, rest.worker),
+        (30 * MB, 100 * MB, None)
+    );
+    check_invariants(&p);
+}
+
+#[test]
+fn a_part_too_small_to_ask_for_is_left_unless_it_ends_the_segment() {
+    let mut p = Planner::new(MB, 64 * 1024);
+    // 4 KiB inside a 1 MB unassigned file: not worth a request.
+    assert_eq!(p.assign_within(0, None, None, &[(4096, 8192)]), None);
+    // The whole open part (a tail) is taken however small.
+    let mut q = Planner::new(8192, 64 * 1024);
+    let a = q.assign_within(0, None, None, &[(0, 8192)]).unwrap();
+    assert_eq!((a.from, a.to), (0, 8192));
+}
+
+#[test]
+fn a_whole_file_server_leaves_a_peer_what_it_has_and_fetches() {
+    // The peer has the first 10 MB and is fetching the rest: the internet takes the far half.
+    let mut p = Planner::new(100 * MB, 64 * 1024);
+    let a = p
+        .assign_avoiding(0, None, None, &[(0, 10 * MB)], &[(10 * MB, 100 * MB)])
+        .unwrap();
+    assert_eq!(
+        (a.from, a.to),
+        (55 * MB, 100 * MB),
+        "half of what it hasn't got, the far one"
+    );
+    // The peer's connection takes what it has; the rest waits for it.
+    let b = p.assign_within(1, None, None, &[(0, 10 * MB)]).unwrap();
+    assert_eq!((b.from, b.to), (0, 10 * MB));
+    check_invariants(&p);
+    // Room outside what the peer has or fetches: taken first.
+    let mut q = Planner::new(100 * MB, 64 * 1024);
+    let c = q
+        .assign_avoiding(0, None, None, &[(0, 10 * MB)], &[(10 * MB, 50 * MB)])
+        .unwrap();
+    assert_eq!((c.from, c.to), (50 * MB, 100 * MB));
+    // No peer: as ever.
+    let mut r = Planner::new(100 * MB, 64 * 1024);
+    assert_eq!(
+        r.assign_avoiding(0, None, None, &[], &[]).map(|a| a.from),
+        Some(0)
+    );
 }

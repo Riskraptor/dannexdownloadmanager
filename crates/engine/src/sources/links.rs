@@ -127,12 +127,9 @@ pub fn duplicates(links: &[Link]) -> Vec<Candidate> {
         .iter()
         .filter(|l| l.is("duplicate") && matches!(l.url.scheme(), "http" | "https"))
         .map(|l| Candidate {
-            url: l.url.clone(),
-            origin: Origin::Duplicate,
             priority: l.param("pri").and_then(|p| p.parse().ok()).unwrap_or(999),
             country: l.param("geo").and_then(country_code),
-            headers: HeaderMap::new(),
-            needs_hash: false,
+            ..Candidate::new(l.url.clone(), Origin::Duplicate)
         })
         .collect()
 }
