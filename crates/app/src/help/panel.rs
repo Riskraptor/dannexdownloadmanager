@@ -402,9 +402,23 @@ impl Updates {
             right,
             "update-have",
         );
+        let failure = match &self.status {
+            Some(UpdateStatus::Failed(f)) if *f != crate::update::Failure::Cancelled => {
+                Some(f.clone())
+            }
+            _ => None,
+        };
+        // Something to say under the notes: Update now's progress, what it came to, or the
+        // downloads it will pause. Else the notes take that room too.
+        let below = self.job.is_some()
+            || failure.is_some()
+            || self.status.is_some()
+            || (!managed && running > 0 && asset.is_some());
         // What's new: the release's CHANGELOG section(s), formatted (crate::notes); it scrolls when
         // longer than the box (issue #5).
-        let notes = egui::Rect::from_min_max(pos2(left, o.y + 52.0), pos2(right, o.y + 226.0));
+        let bottom_of_notes = if below { 226.0 } else { TALL - 44.0 };
+        let notes =
+            egui::Rect::from_min_max(pos2(left, o.y + 52.0), pos2(right, o.y + bottom_of_notes));
         winui::field_frame(&p, winui::rect(notes), winui::FieldLook::ReadOnly);
         crate::notes::view(
             ui,
@@ -414,14 +428,8 @@ impl Updates {
             ink,
             true,
         );
-        // Under the notes: how Update now is going, what it came to, or what it will do.
+        // Under the notes: how Update now is going, or what it came to.
         let y = o.y + 236.0;
-        let failure = match &self.status {
-            Some(UpdateStatus::Failed(f)) if *f != crate::update::Failure::Cancelled => {
-                Some(f.clone())
-            }
-            _ => None,
-        };
         if let Some(job) = &self.job {
             let phase = job.phase();
             let (got, total) = (
