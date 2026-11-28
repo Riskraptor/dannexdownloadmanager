@@ -166,6 +166,8 @@ pub(super) enum Cmd {
     /// Right-click → Keep it: a torrent watched without saving (Watch now) becomes a normal
     /// download.
     KeepWatched,
+    /// Right-click → Find subtitles... for a video (crate::subfind).
+    FindSubtitles,
     TorrentCopyMagnet,
     /// Tasks → RSS feeds… (also the Add Torrent button's arrow), #39: true opens it on its
     /// Download rules tab.
@@ -707,6 +709,11 @@ impl App {
             Cmd::KeepWatched => {
                 if let Some(id) = target {
                     self.keep_watched(id);
+                }
+            }
+            Cmd::FindSubtitles => {
+                if let Some(id) = target {
+                    self.find_subtitles(id);
                 }
             }
             Cmd::TorrentCopyMagnet => {

@@ -22,6 +22,7 @@ use super::*;
 mod local;
 mod net;
 mod speed;
+mod subs_found;
 
 /// The player for the tests: `MDM_TEST_MPV`, else DDM's own install of the newest release in a
 /// temporary folder (once per run), else (Linux) the system's.
@@ -310,7 +311,8 @@ fn events_for(item: u64) -> Vec<Event> {
             Event::Playing { item: i, .. }
             | Event::Keep { item: i }
             | Event::Ended { item: i, .. }
-            | Event::Failed { item: i, .. } => *i == item,
+            | Event::Failed { item: i, .. }
+            | Event::FindSubs { item: i, .. } => *i == item,
         })
         .collect()
 }

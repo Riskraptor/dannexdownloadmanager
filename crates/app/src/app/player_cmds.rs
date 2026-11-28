@@ -68,6 +68,8 @@ impl App {
             return false;
         };
         let mut entries = player::torrent_entries(&spec.hash, &files, &player::From::Torrent);
+        // Subtitles Find subtitles saved beside its videos.
+        crate::subfind::add_saved(&mut entries, &spec.folder, &files);
         // The files the person unticked stay out of the playlist, unless picked (then chosen),
         // or unless none of those ticked plays.
         if let Some(chosen) = chosen.as_deref() {
@@ -376,6 +378,7 @@ impl App {
             match e {
                 player::Event::Playing { item, index, .. } => self.choose_for_player(item, index),
                 player::Event::Keep { item } => self.keep_watched(item),
+                player::Event::FindSubs { item, from } => self.find_subtitles_playing(item, from),
                 player::Event::Failed { item, why } => {
                     if let Some(i) = self.item(item) {
                         i.note(why.clone());

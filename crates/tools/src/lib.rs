@@ -21,6 +21,8 @@ pub mod relay;
 pub mod resolve;
 pub mod servers;
 pub mod streams;
+/// Find subtitles: providers, matching, safe subtitle text.
+pub mod subtitles_find;
 // System helper discovery is for Linux and macOS; Windows keeps its verified managed copies.
 #[cfg(unix)]
 mod system;
