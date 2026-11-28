@@ -176,9 +176,9 @@ const PAGE: &[&str] = &[
     crate::i18n::mark("First, let this phone trust your DDM (once):"),
     // i18n: remote control page (on a phone): button: download DDM's own certificate (to install it on the phone)
     crate::i18n::mark("Get DDM's certificate"),
-    // i18n: remote control page (on an Android phone): where Android installs a certificate; use the names Android shows in the language
+    // i18n: remote control page (on an Android phone): where Android installs a certificate; use the names Android shows in the language; "&&" is the menu name's own ampersand (the page shows one)
     crate::i18n::mark(
-        "Open Settings, then Security, Encryption & credentials, Install a certificate, CA certificate, and choose the file.",
+        "Open Settings, then Security, Encryption && credentials, Install a certificate, CA certificate, and choose the file.",
     ),
     // i18n: remote control page (on an Android phone): the last step; "Install" is the page's button
     crate::i18n::mark("Open this page again: Install shows here."),
@@ -276,7 +276,7 @@ pub fn page_texts(langs: &str) -> mdm_remote::PageTexts {
         .unwrap_or_else(crate::i18n::lang);
     let mut texts = std::collections::BTreeMap::new();
     for s in PAGE.iter().chain(KNOWN) {
-        texts.insert((*s).to_owned(), i.t(lang, s).to_owned());
+        texts.insert(on_page(s), on_page(i.t(lang, s)));
     }
     for u in UNITS {
         texts.insert(format!("unit:{u}"), i.tc(lang, "unit", u).to_owned());
@@ -286,6 +286,12 @@ pub fn page_texts(langs: &str) -> mdm_remote::PageTexts {
         rtl: i.rtl(lang),
         texts,
     }
+}
+
+/// A text as the page shows it: the catalogs write an ampersand that is a name's own as "&&"
+/// (a single one marks a menu's access key), and the page has no access keys.
+fn on_page(text: &str) -> String {
+    text.replace("&&", "&")
 }
 
 /// A QR code of `text` (black on white, whatever the theme: phones' cameras read it so) in the
@@ -395,15 +401,16 @@ mod tests {
             used.push(s.to_owned());
         }
         assert!(used.len() > 40, "the page's texts were found");
+        let listed = |u: &str| PAGE.iter().chain(KNOWN).any(|p| on_page(p) == u);
         for u in &used {
             assert!(
-                PAGE.contains(&u.as_str()) || KNOWN.contains(&u.as_str()),
+                listed(u),
                 "the page shows {u:?}, which remote.rs doesn't list"
             );
         }
         for p in PAGE {
             assert!(
-                used.iter().any(|u| u == p),
+                used.iter().any(|u| *u == on_page(p)),
                 "{p:?} is listed but not on the page"
             );
         }

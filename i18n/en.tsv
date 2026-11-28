@@ -3791,8 +3791,8 @@
 #. step 1 of turning on the Safari extension
 	Open Safari.	Open Safari.
 #. text in remote.rs
-#. remote control page (on an Android phone): where Android installs a certificate; use the names Android shows in the language
-	Open Settings, then Security, Encryption & credentials, Install a certificate, CA certificate, and choose the file.	Open Settings, then Security, Encryption & credentials, Install a certificate, CA certificate, and choose the file.
+#. remote control page (on an Android phone): where Android installs a certificate; use the names Android shows in the language; "&&" is the menu name's own ampersand (the page shows one)
+	Open Settings, then Security, Encryption && credentials, Install a certificate, CA certificate, and choose the file.	Open Settings, then Security, Encryption && credentials, Install a certificate, CA certificate, and choose the file.
 #. button in the Options window
 #. button: open the service's page where the code is typed
 	Open the page	Open the page
