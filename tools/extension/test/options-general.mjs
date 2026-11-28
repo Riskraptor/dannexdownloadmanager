@@ -1,0 +1,317 @@
+// ---- Options → General: Keys..., Customize DDM menu items, Download panels -------------------
+import { readFileSync } from "node:fs";
+import vm from "node:vm";
+import assert from "node:assert/strict";
+import { videoSource, fakeApi, load, settle, natives, ok } from "./harness.mjs";
+import { button, ownAsk, ON } from "./helpers.mjs";
+
+// The rules carry the keys a click is held with and the right-click items to show, as Options
+// offers them (anything else: none); the menu is made again only when its items change; the
+// browser's window getting the focus back asks for the rules again when a few seconds old, so a
+// change in Options applies at the next click. An app before them: Alt and every item, as before.
+{
+  const clock = { t: Date.now() };
+  class FakeDate extends Date {
+    static now() {
+      return clock.t;
+    }
+  }
+  const said = { keys: { prevent: "shift", force: "ctrl+alt" }, menu: ["all", "link", "later"] };
+  const { api, calls, listeners, store } = fakeApi({ firefox: false, rules: said });
+  load(api, false, { Date: FakeDate });
+  const made = () => {
+    // The page's items of the last time the menu was made (the toolbar button's own follow).
+    const at = calls.map((c) => c[0]).lastIndexOf("menu-clear");
+    return calls.slice(at + 1).filter((c) => c[0] === "menu-item" && !c[1].contexts.includes("action")).map((c) => c[1].id);
+  };
+  const rebuilt = () => calls.filter((c) => c[0] === "menu-clear").length;
+  const asked = () => calls.filter((c) => c[0] === "rules").length;
+  await listeners.installed({ reason: "install" });
+  await settle();
+  assert.deepEqual(store.rules.keys, { prevent: "shift", force: "ctrl+alt" });
+  assert.deepEqual(store.rules.menu, ["link", "all"], "Options' order kept, a name it doesn't know left out");
+  assert.deepEqual(made(), ["mdm-link", "mdm-all"], "made again with Options' items");
+  assert.equal(store.menus, "link all | exclude help");
+  // Options changed; the browser's window gets the focus back: asked again (once in a few
+  // seconds), the menu made again with every item.
+  said.menu = ["link", "selected", "all", "images", "media"];
+  clock.t += 6000;
+  const before = asked();
+  listeners.focus(1);
+  await settle();
+  assert.equal(asked(), before + 1, "asked again at the focus");
+  assert.deepEqual(made(), ["mdm-link", "mdm-selected", "mdm-all", "mdm-images", "mdm-media"]);
+  clock.t += 1000;
+  listeners.focus(2);
+  listeners.focus(-1);
+  await settle();
+  assert.equal(asked(), before + 1, "not again within seconds, nor for no window");
+  // The same items again: the menu stays as it is.
+  const times = rebuilt();
+  clock.t += 6000;
+  listeners.focus(1);
+  await settle();
+  assert.equal(asked(), before + 2);
+  assert.equal(rebuilt(), times, "unchanged: not made again");
+  // Keys Options doesn't offer, or the same for both: none, or the browser's.
+  said.keys = { prevent: "meta", force: "ctrl+alt" };
+  await ownAsk(listeners, { type: "state" }, "options.html");
+  assert.deepEqual(store.rules.keys, { prevent: "", force: "ctrl+alt" });
+  said.keys = { prevent: "alt", force: "alt" };
+  await ownAsk(listeners, { type: "state" }, "options.html");
+  assert.deepEqual(store.rules.keys, { prevent: "alt", force: "" });
+  // An app before them: Alt leaves a link to the browser, nothing forces one, every item.
+  delete said.keys;
+  delete said.menu;
+  await ownAsk(listeners, { type: "state" }, "options.html");
+  assert.deepEqual([store.rules.keys, store.rules.menu], [{ prevent: "alt", force: "" }, ["link", "selected", "all", "images", "media"]]);
+  // A page that loads asks for them when old (15 s), not each time.
+  const sender = { id: "ours", frameId: 0, url: "https://page.test/", tab: { id: 3, url: "https://page.test/" } };
+  const fromPage = (m) => new Promise((r) => listeners.message(m, sender, (v) => r(JSON.parse(JSON.stringify(v)))));
+  const n = asked();
+  await fromPage({ type: "rules" });
+  await settle();
+  assert.equal(asked(), n, "fresh: not asked");
+  clock.t += 16000;
+  await fromPage({ type: "rules" });
+  await settle();
+  assert.equal(asked(), n + 1, "old: asked");
+  ok("Keys... and the menu items: the rules carry them, the menu made again when they change, asked again at the window's focus");
+}
+
+// A link clicked with Options' keys to force it (page.js): DDM takes it whatever its type, with
+// the page as referrer, the link's download name and its cookies, as Download with DDM does;
+// only web and FTP addresses; DDM not reached: the help page's section opens.
+{
+  const { api, calls, listeners } = fakeApi({ firefox: false });
+  load(api, false);
+  const sender = { id: "ours", frameId: 0, url: "https://page.test/list", tab: { id: 3, url: "https://page.test/list", incognito: false } };
+  const send = (l, m) => new Promise((r) => l.message(m, sender, (v) => r(JSON.parse(JSON.stringify(v)))));
+  assert.deepEqual(await send(listeners, { type: "force", url: "https://x.test/notes.html", name: "C:\\x\\notes.html" }), { ok: true });
+  const m = natives(calls).at(-1);
+  assert.deepEqual(
+    [m.url, m.explicit, m.referrer, m.filename, m.cookies],
+    ["https://x.test/notes.html", true, "https://page.test/list", "notes.html", "sid=1"],
+  );
+  assert.deepEqual(await send(listeners, { type: "force", url: "ftp://files.test/a.iso" }), { ok: true });
+  assert.equal(natives(calls).at(-1).url, "ftp://files.test/a.iso");
+  const count = natives(calls).length;
+  assert.deepEqual(await send(listeners, { type: "force", url: "javascript:alert(1)" }), { ok: false });
+  assert.deepEqual(await send(listeners, { type: "force", url: 7 }), { ok: false });
+  assert.equal(natives(calls).length, count, "nothing sent");
+  const away = fakeApi({ firefox: false, host: false });
+  load(away.api, false);
+  assert.equal((await send(away.listeners, { type: "force", url: "https://x.test/a.html" })).ok, false);
+  await settle();
+  assert.ok(away.calls.some((c) => c[0] === "openTab" && c[1].endsWith("/install.html")), "the status page");
+  ok("a link clicked with the keys to force it: DDM's whatever its type, as Download with DDM");
+}
+
+// page.js goes by the keys the rules hold: exactly the keys held (the force keys stop the click
+// and send the link; the prevent keys leave it to the browser), the primary button only for
+// forcing, the user's own clicks only; changed in the stored rules, the next click goes by them;
+// a Mac's Command is Options' Ctrl. Without rules (or an app before Keys...): Alt, as before.
+{
+  const pageCode = readFileSync(new URL("../../../extension/page.js", import.meta.url), "utf8");
+  const run = async ({ rules, platform = "Win32" }) => {
+    const sent = [];
+    const handlers = {};
+    let changed = null;
+    class Element {
+      constructor(href, attrs = {}) {
+        Object.assign(this, { href, attrs });
+      }
+      closest() {
+        return this;
+      }
+      getAttribute(n) {
+        return this.attrs[n] || "";
+      }
+    }
+    const api = {
+      runtime: { id: "ours", getManifest: () => ({}), sendMessage: async (m) => (sent.push(JSON.parse(JSON.stringify(m))), { ok: true }) },
+      storage: { local: { get: async () => ({ rules }) }, onChanged: { addListener: (f) => (changed = f), removeListener() {} } },
+    };
+    vm.runInNewContext(pageCode, { chrome: api, Element, URL, Promise, navigator: { platform }, addEventListener: (n, f) => (handlers[n] = f), removeEventListener() {} });
+    await settle();
+    const click = (href, keys = {}, { type = "click", button = 0, trusted = true, attrs } = {}) => {
+      const e = {
+        type,
+        button,
+        isTrusted: trusted,
+        ctrlKey: false,
+        altKey: false,
+        shiftKey: false,
+        metaKey: false,
+        ...keys,
+        target: new Element(href, attrs),
+        defaultPrevented: false,
+        stopped: false,
+        preventDefault() {
+          this.defaultPrevented = true;
+        },
+        stopPropagation() {
+          this.stopped = true;
+        },
+      };
+      handlers[type](e);
+      return e;
+    };
+    const last = () => sent.at(-1);
+    return { click, sent, last, change: (r) => changed({ rules: { newValue: r } }, "local") };
+  };
+  let p = await run({ rules: { keys: { prevent: "shift", force: "ctrl+alt" }, types: "ZIP", capture: true } });
+  assert.deepEqual(p.sent, [{ type: "rules" }], "the top frame asks for fresh rules at its start");
+  let e = p.click("https://x.test/notes.html", { ctrlKey: true, altKey: true });
+  assert.ok(e.defaultPrevented && e.stopped, "forced: the page and the browser do nothing else");
+  assert.deepEqual(p.last(), { type: "force", url: "https://x.test/notes.html" });
+  e = p.click("https://x.test/get?id=1", { ctrlKey: true, altKey: true }, { attrs: { download: "a.bin" } });
+  assert.deepEqual(p.last(), { type: "force", url: "https://x.test/get?id=1", name: "a.bin" });
+  p.click("ftp://files.test/a.iso", { ctrlKey: true, altKey: true });
+  assert.deepEqual(p.last(), { type: "force", url: "ftp://files.test/a.iso" }, "FTP: DDM's");
+  const n = p.sent.length;
+  e = p.click("https://x.test/a.zip", { ctrlKey: true, altKey: true }, { type: "auxclick", button: 1 });
+  assert.ok(!e.defaultPrevented && p.sent.length === n, "a middle click opens its tab as always");
+  e = p.click("https://x.test/a.zip", { ctrlKey: true, altKey: true, shiftKey: true });
+  assert.ok(!e.defaultPrevented && p.sent.length === n, "more keys than Options': nothing");
+  e = p.click("https://x.test/a.zip", { ctrlKey: true, altKey: true }, { trusted: false });
+  assert.ok(!e.defaultPrevented && p.sent.length === n, "a page's own made-up click: nothing");
+  e = p.click("javascript:void(0)", { ctrlKey: true, altKey: true });
+  assert.ok(!e.defaultPrevented && p.sent.length === n, "not an address DDM downloads");
+  e = p.click("https://x.test/a.zip", { shiftKey: true });
+  assert.ok(!e.defaultPrevented, "the browser's own (a new window)");
+  assert.deepEqual(p.last(), { type: "bypass", url: "https://x.test/a.zip" });
+  const m = p.sent.length;
+  p.click("https://x.test/a.zip", { altKey: true });
+  assert.equal(p.sent.length, m, "Alt isn't Options' key now");
+  // Changed in Options (the stored rules): the next click goes by them.
+  p.change({ keys: { prevent: "alt", force: "" } });
+  e = p.click("https://x.test/a.zip", { ctrlKey: true, altKey: true });
+  assert.ok(!e.defaultPrevented && p.sent.length === m, "nothing forces now");
+  p.click("https://x.test/a.zip", { altKey: true });
+  assert.deepEqual(p.last(), { type: "bypass", url: "https://x.test/a.zip" });
+  // A Mac: Command for Ctrl; a Control-click (the secondary click) is no choice.
+  p = await run({ rules: { keys: { prevent: "alt", force: "ctrl+alt" } }, platform: "MacIntel" });
+  p.click("https://x.test/notes.html", { metaKey: true, altKey: true });
+  assert.deepEqual(p.last(), { type: "force", url: "https://x.test/notes.html" });
+  const k = p.sent.length;
+  e = p.click("https://x.test/notes.html", { ctrlKey: true, altKey: true });
+  assert.ok(!e.defaultPrevented && p.sent.length === k, "Control on a Mac");
+  // Windows' key held too: no choice.
+  p = await run({ rules: { keys: { prevent: "alt", force: "ctrl+alt" } } });
+  e = p.click("https://x.test/notes.html", { ctrlKey: true, altKey: true, metaKey: true });
+  assert.ok(!e.defaultPrevented);
+  // No rules yet, or an app before Keys...: Alt leaves the link, nothing forces; the same keys for
+  // both: the browser's.
+  // Keys it doesn't know: none.
+  for (const [rules, altLeaves] of [
+    [null, true],
+    [{ types: "ZIP", capture: true }, true],
+    [{ keys: { prevent: "alt", force: "alt" } }, true],
+    [{ keys: { prevent: "<b>", force: 7 } }, false],
+  ]) {
+    p = await run({ rules });
+    e = p.click("https://x.test/a.zip", { ctrlKey: true, altKey: true });
+    assert.ok(!e.defaultPrevented, `${JSON.stringify(rules)}: nothing forced`);
+    const before = p.sent.length;
+    p.click("https://x.test/a.zip", { altKey: true });
+    assert.equal(p.sent.length > before && p.last().type === "bypass", altLeaves, `${JSON.stringify(rules)}: Alt`);
+  }
+  ok("page.js: the keys to force or leave a link, exactly as held, changed at the next click; Command on a Mac");
+}
+
+// Download panels: the app's answer carries what the button shows over (videos, sound players),
+// the least length and its first corner, checked; "Never on" names the site without its www.
+{
+  const ask = (l, url) => new Promise((r) => l.message({ type: "panel" }, { id: "ours", url, frameId: 0, tab: { url } }, (v) => r(JSON.parse(JSON.stringify(v)))));
+  const said = fakeApi({ firefox: false, panelLookReply: { video: false, audio: true, minSeconds: 30, corner: "bottom-left" } });
+  load(said.api, false);
+  assert.deepEqual(await ask(said.listeners, "https://tube.test/v"), { on: true, video: false, audio: true, minSeconds: 30, corner: "bottom-left" });
+  const odd = fakeApi({ firefox: false, panelLookReply: { video: "no", minSeconds: -5, corner: "<b>x</b>" } });
+  load(odd.api, false);
+  assert.deepEqual(await ask(odd.listeners, "https://tube.test/v"), ON, "what isn't one of them: as installed");
+  const off = fakeApi({ firefox: false, panelOn: false, panelLookReply: { video: true } });
+  load(off.api, false);
+  assert.deepEqual(await ask(off.listeners, "https://tube.test/v"), { on: false });
+  const { api, calls, listeners } = fakeApi({ firefox: false });
+  load(api, false);
+  await new Promise((r) => listeners.message({ type: "hide-site" }, { id: "ours", url: "https://www.tube.test/watch", frameId: 0, tab: { url: "https://www.tube.test/watch" } }, r));
+  assert.equal(natives(calls).find((x) => x.hideSite).hideSite, "tube.test", "www. left out: the app's name takes its subdomains");
+  assert.deepEqual(await ask(listeners, "https://www.tube.test/other"), { on: false }, "off at once on that host");
+  // Button settings...: whether DDM was reached, for the button to say so.
+  const away = fakeApi({ firefox: false, host: false });
+  load(away.api, false);
+  const opened = await new Promise((r) => away.listeners.message({ type: "options" }, { id: "ours", url: "https://tube.test/", frameId: 0, tab: {} }, (v) => r(JSON.parse(JSON.stringify(v)))));
+  assert.deepEqual(opened, { ok: false, why: "not-installed" });
+  ok("Download panels: over what, from what length, which corner; Never on names the site without www.");
+}
+
+// video.js: Download panels' settings read from the answer (as installed when it says none), and
+// the least length: a length not known yet, or a live stream's, shows the button.
+{
+  const source = videoSource();
+  const fn = (name) => {
+    const start = source.indexOf(`function ${name}(`);
+    assert.ok(start > 0, `video.js has ${name}`);
+    let depth = 0;
+    for (let i = source.indexOf(") {", start) + 2; i < source.length; i += 1) {
+      if (source[i] === "{") depth += 1;
+      if (source[i] === "}" && --depth === 0) return source.slice(start, i + 1);
+    }
+    throw new Error(`${name}: no end`);
+  };
+  const { panelLook, longEnough } = new Function(`${fn("panelLook")}\n${fn("longEnough")}\nreturn { panelLook, longEnough };`)();
+  const plain = (x) => JSON.parse(JSON.stringify(x));
+  assert.deepEqual(plain(panelLook(null)), { video: true, audio: true, minSeconds: 0, corner: "top-right" });
+  assert.deepEqual(plain(panelLook({ on: true, video: false, audio: true, minSeconds: 45, corner: "bottom-right" })), { video: false, audio: true, minSeconds: 45, corner: "bottom-right" });
+  assert.deepEqual(plain(panelLook({ minSeconds: "9", corner: "middle", audio: 0 })), { video: true, audio: true, minSeconds: 0, corner: "top-right" });
+  assert.equal(longEnough(10, 0), true, "any length");
+  assert.equal(longEnough(10, 30), false);
+  assert.equal(longEnough(30, 30), true);
+  assert.equal(longEnough(NaN, 30), true, "not loaded yet");
+  assert.equal(longEnough(Infinity, 30), true, "a live stream");
+  // The button goes by them: eligible() asks both, the answer sets them, Options' corner leads
+  // unless the button was dragged on the site.
+  assert.ok(fn("eligible").includes("if (!(audio ? panelOpts.audio : panelOpts.video)) return false;"));
+  assert.ok(fn("eligible").includes("longEnough(v.duration, panelOpts.minSeconds)"));
+  assert.ok(/panelOpts = panelLook\(r\);\s*\/\/[^\n]*\n\s*if \(!chosen\) place = CORNER_SPOTS\[panelOpts\.corner\];/.test(fn("ask")));
+  // The whole script parses (a name it declares twice would stop it in every page).
+  assert.doesNotThrow(() => new vm.Script(source));
+  assert.ok(fn("spot").includes("const order = [ctx.place, ...CORNERS.filter((c) => c !== ctx.place)];"));
+  assert.ok(source.includes('ext.i18n.getMessage("video_never_site", [site])'), "Never on the site without www.");
+  ok("video.js: Download panels' settings and the least length");
+}
+
+// video.js: ✕ hides the button on what the player plays now, not on the element: YouTube plays
+// every video in one element as the page moves in place, and its ad and video are two blob:s.
+{
+  const source = videoSource();
+  const start = source.indexOf("  const dismissed = new WeakMap();");
+  const end = source.indexOf("\n", source.indexOf("  const isDismissed = "));
+  assert.ok(start > 0 && end > start, "video.js has its dismissal");
+  const location = { href: "https://www.youtube.com/watch?v=one" };
+  const { dismissed, dismissedSrc, playing, isDismissed } = new Function(
+    "location",
+    `${source.slice(start, end)}\nreturn { dismissed, dismissedSrc, playing, isDismissed };`,
+  )(location);
+  const hide = (v) => {
+    dismissed.set(v, playing(v));
+    if (v.currentSrc && !v.currentSrc.startsWith("blob:")) dismissedSrc.add(v.currentSrc);
+  };
+  assert.ok(source.includes("dismissed.set(video, playing(video));"), "✕ remembers what plays");
+  const yt = { currentSrc: "blob:https://www.youtube.com/ad" };
+  hide(yt);
+  assert.equal(isDismissed(yt), true);
+  yt.currentSrc = "blob:https://www.youtube.com/video";
+  assert.equal(isDismissed(yt), true, "the ad over, the same video: still hidden");
+  location.href = "https://www.youtube.com/watch?v=two";
+  yt.currentSrc = "blob:https://www.youtube.com/next";
+  assert.equal(isDismissed(yt), false, "the next video in the same element: the button again");
+  const file = { currentSrc: "https://cdn.example/a.mp4" };
+  hide(file);
+  const again = { currentSrc: "https://cdn.example/a.mp4" };
+  assert.equal(isDismissed(again), true, "that file in another player: still hidden");
+  file.currentSrc = "https://cdn.example/b.mp4";
+  assert.equal(isDismissed(file), false, "another file in that player: the button");
+  ok("video.js: ✕ hides the button on this video only, the next one in the same player shows it");
+}
