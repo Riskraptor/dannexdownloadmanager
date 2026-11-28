@@ -234,6 +234,49 @@ async fn a_web_seed_that_cuts_its_answers_short_still_finishes() {
     t.stop().await;
 }
 
+/// Streams opened while the torrent downloads (a player seeking, subtitles, two players) never
+/// stop its pieces from being written: each holds one of the session's blocking permits for as
+/// long as it lives, and every write takes one too. With librqbit's eight, twelve streams held
+/// them all and the torrent never finished; the session has [`mdm_torrent::BLOCKING_PERMITS`].
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn streams_held_open_never_stop_the_pieces_coming() {
+    let files = tempfile::tempdir().unwrap();
+    let len = 1_500_000;
+    let good = data(31, len);
+    std::fs::write(files.path().join("s.bin"), &good).unwrap();
+    let torrent = make_torrent(&files.path().join("s.bin"), "s.bin", 64 * 1024).await;
+    let lab = LabServer::start(Lab {
+        files: Some(files.path().to_owned()),
+        ..Lab::default()
+    })
+    .await
+    .unwrap();
+    let torrent =
+        mdm_torrent::webseed::with_web_seeds(&torrent, &[lab.url("/files/s.bin")]).unwrap();
+    let tmp = tempfile::tempdir().unwrap();
+    let t = session(tmp.path().join("state")).await;
+    let out = tmp.path().join("out");
+    let hash = t
+        .add(&torrent, &out, None, Vec::new(), false)
+        .await
+        .unwrap();
+    // Twelve streams held open from the start, as the player keeps at most.
+    let held = mdm_torrent::BLOCKING_PERMITS / 2;
+    let mut streams = Vec::new();
+    for _ in 0..held {
+        let stream = tokio::time::timeout(Duration::from_secs(20), t.stream(&hash, 0))
+            .await
+            .expect("a stream opens while others are held")
+            .unwrap();
+        streams.push(stream);
+    }
+    let s = wait_finished(&t, &hash, Duration::from_secs(60)).await;
+    assert_eq!(s.phase, Phase::Finished, "{s:?}");
+    assert!(std::fs::read(out.join("s.bin")).unwrap() == good);
+    drop(streams);
+    t.stop().await;
+}
+
 /// Only the files ticked are fetched from a web seed: the bytes the server sent are the ticked
 /// file's and, at most, the pieces it shares with its neighbours (no bandwidth on the others).
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
