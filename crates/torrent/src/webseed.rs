@@ -654,36 +654,86 @@ impl Pieces {
                 .layout
                 .url(&self.seed, f)
                 .ok_or_else(|| "its address can't name the file".to_owned())?;
-            let (a, b) = (start - f.offset, end - f.offset);
-            let resp = self
-                .client
-                .get(url)
-                .header(reqwest::header::RANGE, format!("bytes={a}-{}", b - 1))
-                .send()
-                .await
-                .map_err(plain)?;
-            let whole_from_start = resp.status() == reqwest::StatusCode::OK && a == 0;
-            if resp.status() != reqwest::StatusCode::PARTIAL_CONTENT && !whole_from_start {
-                return Err(format!("it answered {}", resp.status()));
-            }
-            let want = (b - a) as usize;
-            let mut got = 0usize;
-            let mut resp = resp;
-            while got < want {
-                let Some(chunk) = resp.chunk().await.map_err(plain)? else {
-                    break;
-                };
-                let take = chunk.len().min(want - got);
-                out.extend_from_slice(&chunk[..take]);
-                got += take;
-            }
-            if got < want {
-                return Err("it sent less than asked".into());
-            }
+            self.span(&url, start - f.offset, end - f.offset, &mut out)
+                .await?;
         }
         Ok(out)
     }
+
+    /// Bytes `a..b` of the file at `url`, onto `out`. An answer cut short (archive.org's servers
+    /// drop long ones under load: "early eof") goes on from the byte it got to, with a range of
+    /// its own, instead of failing the piece and leaving the seed alone for a while; only tries
+    /// that bring nothing count, [`CUT_TRIES`] in a row and it fails.
+    async fn span(&self, url: &Url, a: u64, b: u64, out: &mut Vec<u8>) -> Result<(), String> {
+        let mut at = a;
+        let mut barren = 0u32;
+        loop {
+            let (got, cut) = self.range(url, at, b, a, out).await;
+            at += got;
+            if at >= b {
+                return Ok(());
+            }
+            let why = match cut {
+                Cut::Refused(why) => return Err(why),
+                Cut::Broken(why) => why,
+            };
+            barren = if got > 0 { 0 } else { barren + 1 };
+            if barren >= CUT_TRIES {
+                return Err(why);
+            }
+            tokio::time::sleep(CUT_PAUSE * barren).await;
+        }
+    }
+
+    /// One request for bytes `at..b` (of a span that started at `first`): how many came onto
+    /// `out`, and why it stopped short when it did.
+    async fn range(&self, url: &Url, at: u64, b: u64, first: u64, out: &mut Vec<u8>) -> (u64, Cut) {
+        let resp = match self
+            .client
+            .get(url.clone())
+            .header(reqwest::header::RANGE, format!("bytes={at}-{}", b - 1))
+            .send()
+            .await
+        {
+            Ok(resp) => resp,
+            Err(e) => return (0, Cut::Broken(plain(e))),
+        };
+        // A server that ignores ranges sends the whole file: usable only from its start, for a
+        // span that starts there and before anything of it came.
+        let whole_from_start = resp.status() == reqwest::StatusCode::OK && at == 0 && first == 0;
+        if resp.status() != reqwest::StatusCode::PARTIAL_CONTENT && !whole_from_start {
+            return (0, Cut::Refused(format!("it answered {}", resp.status())));
+        }
+        let want = b - at;
+        let mut got = 0u64;
+        let mut resp = resp;
+        while got < want {
+            match resp.chunk().await {
+                Ok(Some(chunk)) => {
+                    let take = (chunk.len() as u64).min(want - got) as usize;
+                    out.extend_from_slice(&chunk[..take]);
+                    got += take as u64;
+                }
+                Ok(None) => return (got, Cut::Broken("it sent less than asked".into())),
+                Err(e) => return (got, Cut::Broken(plain(e))),
+            }
+        }
+        (got, Cut::Broken(String::new()))
+    }
 }
+
+/// Why a web seed's answer stopped short.
+enum Cut {
+    /// It refused (a status that isn't the range asked for): asking again won't help.
+    Refused(String),
+    /// The connection broke or the answer ended early: worth going on from there.
+    Broken(String),
+}
+
+/// Tries in a row that bring nothing before a piece fails (a cut that brought bytes doesn't
+/// count), and the pause after each, growing.
+const CUT_TRIES: u32 = 3;
+const CUT_PAUSE: Duration = Duration::from_millis(300);
 
 #[cfg(test)]
 mod tests {

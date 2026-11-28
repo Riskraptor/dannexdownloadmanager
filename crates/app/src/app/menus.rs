@@ -571,19 +571,28 @@ impl App {
                     ],
                 ),
             );
-            // A torrent with a video or sound file the browser plays: its player first in the
-            // menu, where it is seen, not in the Torrent submenu (available while it downloads
-            // or shares).
-            if player::has_playable_file(&self.torrent_host, &spec.hash) {
-                entries.splice(
-                    0..0,
-                    [
-                        // i18n: right-click menu, first item for a torrent with a video or sound file: opens a browser media player that reads the torrent while its pieces arrive
-                        I("Play while downloading", Cmd::PlayTorrent, going, false),
-                        Sep,
-                    ],
-                );
+        }
+        // A video or a sound (a torrent with one, while it downloads too, or a finished file): the
+        // Dannex Player first in the menu, where it is seen; a torrent watched without saving
+        // (Watch now) offers Keep it beside it.
+        if let Some(i) = it.filter(|i| player::item_playable(&self.torrent_host, i)) {
+            let downloading = i.torrent.is_some() && i.status != Status::Complete;
+            let mut first = vec![if downloading {
+                // i18n: right-click menu, first item for a torrent with a video or sound file still downloading: plays it in the Dannex Player while its pieces arrive
+                I("Play while downloading", Cmd::Play, true, false)
+            } else {
+                // i18n: right-click menu, first item for a finished video or sound file: plays it in the Dannex Player
+                I("Play", Cmd::Play, true, false)
+            }];
+            if i.torrent
+                .as_ref()
+                .is_some_and(|t| player::watch::unsaved(&t.hash))
+            {
+                // i18n: right-click menu of a torrent watched without saving (Add torrent → Watch now): keep it as a normal download in its folder
+                first.push(I("Keep it", Cmd::KeepWatched, true, false));
             }
+            first.push(Sep);
+            entries.splice(0..0, first);
         }
         entries
     }

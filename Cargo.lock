@@ -4929,6 +4929,7 @@ dependencies = [
  "futures",
  "hex",
  "mdm-engine",
+ "mdm-extract",
  "mdm-ipc",
  "mdm-labserver",
  "percent-encoding",

@@ -279,6 +279,8 @@
 #. text in a download's progress window
 #. reason shown on the Rename box when the entered name ends with a period
 	A file name cannot end with a dot	A file name cannot end with a dot
+#. message or event log entry in the main window
+	a file of its name is there already	a file of its name is there already
 #. text in errors.rs
 #. a torrent through a debrid service: one of its files has a name that would be written outside its folder; nothing was written. {name} the file's name as the service gave it
 #. {name} = a file name (keep the braces as they are)
@@ -885,6 +887,13 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Brunei	Brunei
+#. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. on the Dannex Player's picture while it waits for data in the middle of a video
+#. the trailing ... means it is still going on: keep it
+	Buffering...	Buffering...
+#. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. on the Dannex Player's picture while it waits for data in the middle of a video: {percent} of the wait done
+	Buffering... {percent}	Buffering... {percent}
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Bulgaria	Bulgaria
@@ -1319,6 +1328,10 @@
 #. in a download's log: {name} is the archive's file name, {why} the reason
 #. {name} = a file name (keep the braces as they are)
 	Couldn't extract {name}: {why}	Couldn't extract {name}: {why}
+#. message or event log entry in the main window
+#. event log entry: a kept torrent couldn't be moved to its folder and stays where it downloaded, with the reason
+#. {error} = an error message (keep the braces as they are)
+	Couldn't move it: {error}	Couldn't move it: {error}
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. Check for updates: why it couldn't check: the server's answer wasn't what DDM expects
 	Couldn't read the update server's answer.	Couldn't read the update server's answer.
@@ -1389,8 +1402,8 @@
 	Dannex Download Manager closed unexpectedly	Dannex Download Manager closed unexpectedly
 #. text in crashui.rs
 	Dannex Download Manager crash report	Dannex Download Manager crash report
-#. text in player.rs
-#. under the player of a torrent's video or sound (Right-click → Torrent → Play while downloading), in the browser
+#. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. under the player of a torrent's video in the web browser (the last fallback when the Dannex Player can't be installed)
 	Dannex Download Manager downloads this file in order while you watch or listen.	Dannex Download Manager downloads this file in order while you watch or listen.
 #. text in crashui.rs
 #. crash report window heading: an internal error, DDM still running
@@ -1415,6 +1428,13 @@
 #. text in unix.rs
 #. Linux, at start, on the terminal: the libraries an X11 window needs aren't installed, so the window opens through Wayland instead, where menus can't be placed under what was clicked; {libraries} = their file names, left as they are
 	Dannex Download Manager's X11 window needs {libraries}, which this system lacks: it opens on Wayland instead, where its menus may open away from their titles.	Dannex Download Manager's X11 window needs {libraries}, which this system lacks: it opens on Wayland instead, where its menus may open away from their titles.
+#. message or event log entry in the main window; group box title in the Options window; window title in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. Options → Archives: group box title: DDM's own video and sound player
+	Dannex Player	Dannex Player
+#. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. the Dannex Player window when it couldn't be installed, with the reason
+#. {error} = an error message (keep the braces as they are)
+	Dannex Player couldn't be installed: {error}	Dannex Player couldn't be installed: {error}
 #. text in the theme picker (View → Theme → Choose a theme...)
 #. theme picker: the theme's dark side
 	Dark	Dark
@@ -2482,6 +2502,15 @@
 #. text in extracting archives (a download's log, the Archive password window)
 #. in the "7-Zip needed" window, under why
 	Install 7-Zip (free), then right-click the download and choose Extract.	Install 7-Zip (free), then right-click the download and choose Extract.
+#. checkbox in the Options window
+#. Options → Archives → Dannex Player: checkbox; DDM installs its player by itself and keeps it up to date
+	Install and keep up to date	Install and keep up to date
+#. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. the Dannex Player window when it isn't installed yet (Windows, macOS): one click downloads it, then plays
+	Install Dannex Player to play this.	Install Dannex Player to play this.
+#. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. the Dannex Player window on Linux, when it isn't installed yet: it uses the system's media player package, installed through the system (which asks for the password)
+	Install Dannex Player to play this. Your system asks for your password.	Install Dannex Player to play this. Your system asks for your password.
 #. text in remote.rs
 #. remote control page (on a phone): the phone offers to install DDM's page as an app; "Share" and "Dannex" as the phone shows them
 	Install DDM on this phone. Then, in any app, tap Share, then Dannex.	Install DDM on this phone. Then, in any app, tap Share, then Dannex.
@@ -2491,12 +2520,22 @@
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. Update now failed: what to do (under the headline); "Download page" is the name of the button beside it
 	Install it from Download page.	Install it from Download page.
+#. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. the Dannex Player window on a Mac whose macOS is older than the player's build: "brew install mpv" is a command (Homebrew's), not translated
+	Install it with Homebrew (brew install mpv), then press Play again.	Install it with Homebrew (brew install mpv), then press Play again.
+#. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. the Dannex Player window on Linux when DDM can't install the system's package itself: "mpv" is the package's name, not translated
+	Install the "mpv" package, then press Play again.	Install the "mpv" package, then press Play again.
 #. button in gallerydlg.rs
 #. button in Download a gallery: download and install the free helper program DDM lists a gallery's files with
 	Install the gallery helper	Install the gallery helper
 #. text in unix.rs
 #. Linux, after a missing library's name, on a distribution DDM doesn't know
 	Install what's missing from your distribution's packages.	Install what's missing from your distribution's packages.
+#. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. the Dannex Player window while it is installed; a percentage may follow
+#. the trailing ... means it is still going on: keep it
+	Installing Dannex Player...	Installing Dannex Player...
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. Check for updates, after Update now downloaded it: unpacking and putting the new version in place
 #. the trailing ... means it is still going on: keep it
@@ -2603,6 +2642,9 @@
 #. text in network.rs
 #. "Why is it slow?"; {percent} of the connections' time spent waiting for the disk
 	Its connections spent {percent} of their time waiting for the disk. A faster drive, or fewer programs writing to it, helps.	Its connections spent {percent} of their time waiting for the disk. A faster drive, or fewer programs writing to it, helps.
+#. message or event log entry in the main window
+#. message when Play finds none of the finished torrent's video or sound files on the disk
+	Its files are gone.	Its files are gone.
 #. text in errors.rs
 #. {error} = an error message (keep the braces as they are)
 	its files could not be written: {error}	its files could not be written: {error}
@@ -2647,6 +2689,9 @@
 #. option (radio button) in the Scheduler window
 #. Scheduler: the kind of queue (read-only choice): finished downloads stay in the queue (the Synchronization queue)
 	Keep finished files	Keep finished files
+#. button in a download's progress window
+#. button of the progress window of a torrent watched without saving (Add torrent → Watch now): keep it as a normal download in its folder (the same words as the right-click item)
+	Keep it	Keep it
 #. text in the Options window
 #. checkbox: closing keeps DDM running, in the notification area when available or else the taskbar, instead of quitting
 	Keep running when closing the window	Keep running when closing the window
@@ -2667,6 +2712,12 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Kenya	Kenya
+#. message or event log entry in the main window
+#. event log entry: a torrent watched without saving was kept (Keep it): it becomes a normal download in the usual folder
+	Kept	Kept
+#. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. shown on the Dannex Player's picture once a torrent watched without saving is kept (K, or Keep it in its progress window): it stays in the download list and finishes there
+	Kept in your downloads	Kept in your downloads
 #. text in the Add torrent window
 #. Add trackers: under the box
 	Kept with the torrent, after the trackers it has.	Kept with the torrent, after the trackers it has.
@@ -3125,6 +3176,9 @@
 #. message or event log entry in the main window
 	Move/Rename	Move/Rename
 #. message or event log entry in the main window
+#. event log entry: a kept torrent (watched without saving first) was moved to its folder; {folder} is where it is now
+	Moved to {folder}	Moved to {folder}
+#. message or event log entry in the main window
 #. the trailing ... means it is still going on: keep it
 	Moving the file...	Moving the file...
 #. text in countries.rs
@@ -3256,7 +3310,7 @@
 #. text in the Subscriptions window (Tasks → Subscriptions...)
 #. {time} = a time of day (keep the braces as they are)
 	No connection. Next try {time}.	No connection. Next try {time}.
-#. text in torrent downloads
+#. text in torrent downloads; text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
 #. an error: the app has no folder for its own data
 	no data folder	no data folder
 #. text in torrent downloads
@@ -3428,6 +3482,9 @@
 	Not found. Next try {time}.	Not found. Next try {time}.
 #. value in a column's filter list in the download list
 	Not in a queue	Not in a queue
+#. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. why the Dannex Player couldn't be installed on Linux: the system's package manager failed, or the password wasn't given
+	not installed	not installed
 #. text in helpers.rs
 #. Video helpers: no copy of this helper yet
 	Not installed yet	Not installed yet
@@ -3442,6 +3499,9 @@
 #. text in a dialog box
 #. tooltip of the greyed "Only while I'm using the computer" (Speed Limiter settings) on Linux and macOS
 	Not on this system yet: DDM can't tell here whether you are using the computer, so the limit applies all the time	Not on this system yet: DDM can't tell here whether you are using the computer, so the limit applies all the time
+#. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. shown briefly on the Dannex Player's picture for a torrent watched without saving it (Add torrent → Watch now): K is the key that keeps it as a normal download
+	Not saved. Press K to keep it.	Not saved. Press K to keep it.
 #. message or event log entry in the main window
 #. a download's log: Send to phone failed: no phone is paired; "Options" and "Remote" are DDM's window and tab
 	Not sent: pair a phone first (Options, Remote)	Not sent: pair a phone first (Options, Remote)
@@ -3471,6 +3531,9 @@
 #. text in remote.rs
 #. remote control page (on a phone): the clipboard is empty
 	Nothing to paste.	Nothing to paste.
+#. message or event log entry in the main window
+#. message when Play finds no video or sound file in the torrent
+	Nothing to play in it.	Nothing to play in it.
 #. text in safety.rs
 #. File Properties → Safety: nothing is wrong with the file as far as DDM can tell, and it wasn't looked up on VirusTotal (the button beside does that)
 	Nothing unusual found	Nothing unusual found
@@ -3854,9 +3917,11 @@
 #. button in the Options window
 #. verb: plays the sound
 	Play	Play
-#. message or event log entry in the main window; button in a download's progress window
-#. title of the message when a torrent's player couldn't open (Right-click → Play while downloading)
-#. button of a running torrent's progress window: opens a browser media player that reads its video or sound while the pieces arrive (the same words as the right-click item)
+#. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. button of the Dannex Player window when it couldn't be installed: play the torrent's video in the web browser instead (MP4 and WebM only)
+	Play in browser	Play in browser
+#. button in a download's progress window
+#. button of a running torrent's progress window: plays its video or sound in the Dannex Player while the pieces arrive (the same words as the right-click item)
 	Play while downloading	Play while downloading
 #. text in the dates and times (the Scheduler window, the download list, Statistics)
 #. after noon, after a time of day (12-hour clock). Its pair is "AM": write both the same way (this language's own short marks, or both kept as AM and PM)
@@ -4646,6 +4711,16 @@
 #. text in the Options window
 #. tooltip of "Start Dannex Download Manager with the computer": started with the computer, DDM's window stays hidden, its icon in the notification area (system tray)
 	Started with the computer, it waits in the notification area	Started with the computer, it waits in the notification area
+#. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. on the Dannex Player's picture while a torrent's video waits for its first pieces from the peers
+#. the trailing ... means it is still going on: keep it
+	Starting...	Starting...
+#. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. on the Dannex Player's picture while a torrent's video waits for its first pieces: {percent} of what it needs to start
+	Starting... {percent}	Starting... {percent}
+#. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. on the Dannex Player's picture while a torrent's video waits for its first pieces: {percent} of what it needs to start, {wait} about how long until it starts ("12 s"); keep it short
+	Starting... {percent} · {wait}	Starting... {percent} · {wait}
 #. text in the Options window; text in the Subscriptions window (Tasks → Subscriptions...)
 #. column title: the account's state (premium, days left)
 #. Subscriptions window: column title, what became of an item (downloaded, queued...)
@@ -4970,6 +5045,9 @@
 #. text in the Checksum window
 #. {algorithm} = a checksum algorithm such as "SHA-256" (keep the braces as they are)
 	The file does NOT match ({algorithm})	The file does NOT match ({algorithm})
+#. message or event log entry in the main window
+#. message when Play finds the finished file gone from the disk
+	The file is gone.	The file is gone.
 #. text in the Checksum window
 #. {algorithm} = a checksum algorithm such as "SHA-256" (keep the braces as they are)
 	The file matches ({algorithm})	The file matches ({algorithm})
@@ -5056,10 +5134,8 @@
 #. a download's log: after its conversion, the original file went to the Recycle Bin (the Trash) and the download is the new file
 	The original went to the Recycle Bin; the download is the new file	The original went to the Recycle Bin; the download is the new file
 #. text in the Options window
-#. Options → Remote → Pair with DDM: the other computer couldn't be reached
 	The other computer can't be reached.	The other computer can't be reached.
 #. text in the Options window
-#. Options → Remote → Pair with DDM: the other computer cancelled, or closed its window
 	The other computer cancelled.	The other computer cancelled.
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: what the Whole site template collects
@@ -5075,10 +5151,10 @@
 #. text in the Add torrent window
 #. a magnet link's lookup ran out of time: the peers that answered had no file list
 	The peers that answered may not have the file list yet. Look up again later, when more people share this torrent.	The peers that answered may not have the file list yet. Look up again later, when more people share this torrent.
-#. message or event log entry in the main window
-#. message when a torrent's player couldn't open, with why
+#. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. why the Dannex Player couldn't play, with the reason
 #. {error} = an error message (keep the braces as they are)
-	The player couldn't open: {error}	The player couldn't open: {error}
+	The player couldn't start: {error}	The player couldn't start: {error}
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. Check for updates: why it couldn't check: the proxy refused; "Options → Proxy / Socks" names the Options page as it is called
 	The proxy blocked the check (Options → Proxy / Socks).	The proxy blocked the check (Options → Proxy / Socks).
@@ -5197,6 +5273,13 @@
 #. message or event log entry in the main window
 #. {error} = an error message (keep the braces as they are)
 	The torrent could not be saved: {error}	The torrent could not be saved: {error}
+#. message or event log entry in the main window
+#. message when Watch now can't make its temporary folder, with the reason
+#. {error} = an error message (keep the braces as they are)
+	The torrent couldn't be watched: {error}	The torrent couldn't be watched: {error}
+#. message or event log entry in the main window
+#. message when a torrent couldn't play because its download didn't start within 3 minutes
+	The torrent didn't start.	The torrent didn't start.
 #. text in torrent downloads
 #. an error: the torrent is gone from the torrent session
 	the torrent is no longer there	the torrent is no longer there
@@ -5531,10 +5614,11 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Trinidad and Tobago	Trinidad and Tobago
-#. button in the Options window; button in the Download video window; text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
+#. button in the Options window; button in the Download video window; text in the Help menu's windows (About, updates, shortcuts, Tell a friend); text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
 #. Options → Remote → Pair with DDM: button: start pairing again
 #. button in Download video: try at once to get what it needs for videos (it was offline)
 #. button: try the update again after it failed
+#. button of the Dannex Player window: install it again after a failure
 	Try again	Try again
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. Update now failed: what to do (under the headline)
@@ -5936,6 +6020,12 @@
 #. checkbox in the Options window; text in the Scheduler window
 #. Scheduler → Download limits: checkbox; a message says so when the limit stops the downloads, and when they go on
 	Warn me before downloads are stopped	Warn me before downloads are stopped
+#. button in the Add torrent window
+#. Add torrent's button: play the torrent at once in the Dannex Player without saving it (it goes when the player closes, unless kept)
+	Watch now	Watch now
+#. message or event log entry in the main window
+#. event log entry: the torrent was added with Add torrent → Watch now (it plays at once, and goes when the player closes unless kept)
+	Watching, not saved	Watching, not saved
 #. text in the Scheduler window
 #. Wednesday, as short as a calendar's column head (two letters in English)
 	We	We
@@ -7365,6 +7455,9 @@ menu	Its first frame didn't show within 10 seconds	Its first frame didn't show w
 #. View → Draw with: a greyed note under "… didn't start here"; why: DDM crashed or was closed while starting with it
 menu	Its last start ended before its first frame	Its last start ended before its first frame
 #. menu command in the main window
+#. right-click menu of a torrent watched without saving (Add torrent → Watch now): keep it as a normal download in its folder
+menu	Keep it	Keep it
+#. menu command in the main window
 #. Downloads → Speed Limiter, a check item: DDM yields speed while another app (a call, a stream) needs the line, and takes it back when the line is free
 menu	Leave room for other apps	Leave room for other apps
 #. menu command in the main window
@@ -7428,7 +7521,10 @@ menu	Other folder...	Other folder...
 #. Send to: the phones paired with DDM (Options → Remote), whose page offers the file to save
 menu	Phone	Phone
 #. menu command in the main window
-#. right-click menu, first item for a torrent with a video or sound file: opens a browser media player that reads the torrent while its pieces arrive
+#. right-click menu, first item for a finished video or sound file: plays it in the Dannex Player
+menu	Play	Play
+#. menu command in the main window
+#. right-click menu, first item for a torrent with a video or sound file still downloading: plays it in the Dannex Player while its pieces arrive
 menu	Play while downloading	Play while downloading
 #. menu command in the main window
 #. what double-clicking a download does — noun: show its properties

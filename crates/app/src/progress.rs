@@ -308,8 +308,10 @@ pub enum Action {
     /// Download with the browser (#376): a download the site's bot check refused goes to the
     /// browser (crate::handback); the dialog closes.
     WithBrowser,
-    /// A torrent's video or sound in the browser's player while it downloads (crate::player).
+    /// A torrent's video or sound in the Dannex Player while it downloads (crate::app::player).
     Play,
+    /// Keep it: a torrent watched without saving (Watch now) becomes a normal download.
+    Keep,
     /// Set this download's speed limit (bytes/s, None = off).
     /// This download's limit (None: unlimited); `true`: remember it for the file.
     Limit(Option<u64>, bool),
@@ -753,17 +755,22 @@ impl Progress {
         // window's edge. A download the site's bot check refused (#376) has "Download with the
         // browser" between the details and Resume.
         let with_browser = crate::handback::offered(item);
-        // A running torrent with a video or sound file the browser plays: its player, as the
-        // list's right-click menu has it, in the same place.
+        // A running torrent with a video or sound file: the Dannex Player, as the list's
+        // right-click menu has it, in the same place. One watched without saving (Watch now)
+        // plays already: Keep it there instead.
+        let keep = !with_browser
+            && item
+                .torrent
+                .as_ref()
+                .is_some_and(|spec| crate::app::player::watch::unsaved(&spec.hash));
         let playable = !with_browser
+            && !keep
             && item.status == Status::Downloading
             && item
                 .torrent
                 .as_ref()
                 .zip(self.host.as_ref())
-                .is_some_and(|(spec, host)| {
-                    crate::app::player::has_playable_file(host, &spec.hash)
-                });
+                .is_some_and(|(spec, host)| crate::app::player::torrent_playable(host, &spec.hash));
         let mut row = vec![
             (
                 winui::widest_label(&p, &["<< Hide details", "Show details >>"]),
@@ -777,10 +784,13 @@ impl Progress {
             row.insert(1, ("Download with the browser", 176.0, 127.0));
         } else if playable {
             row.insert(1, ("Play while downloading", 176.0, 127.0));
+        } else if keep {
+            row.insert(1, ("Keep it", 176.0, 127.0));
         }
         let mut placed = winui::button_row(&p, &row, 8.0, 30.0, 200.0);
         let browser_at = with_browser.then(|| placed.remove(1));
         let play_at = playable.then(|| placed.remove(1));
+        let keep_at = keep.then(|| placed.remove(1));
         let [details_at, pause_at, cancel_at] = placed[..] else {
             unreachable!("three buttons")
         };
@@ -814,7 +824,7 @@ impl Progress {
             && winui::button(
                 ui,
                 r(lower, at.0, 206.0, at.1, 22.0),
-                // i18n: button of a running torrent's progress window: opens a browser media player that reads its video or sound while the pieces arrive (the same words as the right-click item)
+                // i18n: button of a running torrent's progress window: plays its video or sound in the Dannex Player while the pieces arrive (the same words as the right-click item)
                 "Play while downloading",
                 ButtonKind::Normal,
                 false,
@@ -823,6 +833,20 @@ impl Progress {
             .clicked()
         {
             action = Action::Play;
+        }
+        if let Some(at) = keep_at
+            && winui::button(
+                ui,
+                r(lower, at.0, 206.0, at.1, 22.0),
+                // i18n: button of the progress window of a torrent watched without saving (Add torrent → Watch now): keep it as a normal download in its folder (the same words as the right-click item)
+                "Keep it",
+                ButtonKind::Normal,
+                false,
+                None,
+            )
+            .clicked()
+        {
+            action = Action::Keep;
         }
         let running = item.status == Status::Downloading;
         let can_resume = matches!(item.status, Status::Stopped | Status::Error);

@@ -35,6 +35,8 @@ impl App {
         self.poll_moves();
         self.poll_numbering();
         self.poll_torrent_checks();
+        // The Dannex Player: what the players said, torrents waiting to play, Watch now.
+        self.player_tick();
         self.poll_duplicates(ctx);
         self.poll_video_adds();
         self.poll_playlist_adds();

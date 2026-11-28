@@ -19,6 +19,14 @@ pub(crate) const PEER_CONNECT_TIMEOUT: Duration = Duration::from_secs(4);
 /// Peers per torrent (librqbit's default is 128), connected or being tried.
 pub(crate) const PEER_LIMIT: usize = 200;
 
+/// The session's blocking permits (librqbit's default is 8): every piece written takes one for
+/// as long as it writes, and every file stream holds one for as long as it lives (librqbit's
+/// `FileStream`). With eight, the Dannex Player's streams (a seek opens another, subtitles one
+/// each, two players at once) could hold them all, and no piece that came could be written, so
+/// nothing more ever came. The player keeps at most half of these (crates/app player/server.rs
+/// `STREAMS`); the rest are for the writes, more than all eight were.
+pub const BLOCKING_PERMITS: usize = 24;
+
 /// The DHT's first nodes on the internet (#650): the public routers BitTorrent clients use. Any
 /// one that answers is enough; they are asked together, and the rest no more once one has
 /// answered. librqbit's own two alone left the DHT empty where neither answered (a name
@@ -263,6 +271,7 @@ impl Torrents {
                 ..Default::default()
             }),
             concurrent_init_limit: Some(CONCURRENT_CHECKS),
+            runtime_worker_threads: Some(BLOCKING_PERMITS),
             peer_limit: Some(PEER_LIMIT),
             blocklist_url: blocklist_url.clone(),
             disable_trackers: cfg.offline,

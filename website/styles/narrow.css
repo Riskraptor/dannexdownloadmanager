@@ -1,0 +1,127 @@
+/* ---- Narrower screens -------------------------------------------------------------------------- */
+
+@media (max-width: 1100px) {
+  .nav { display: none; }
+  .menu { display: block; }
+}
+@media (max-width: 980px) {
+  .posters { grid-template-columns: minmax(0, 1fr); }
+  .poster, .poster-lead { grid-column: auto; grid-row: auto; }
+  .poster-wide { grid-template-columns: minmax(0, 1fr); }
+  .boards, .admission-inner { grid-template-columns: minmax(0, 1fr); }
+  .also-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .doc { grid-template-columns: minmax(0, 1fr); }
+  .doc-nav { position: static; max-height: none; padding: 16px; border-radius: 8px; background: var(--paper); box-shadow: 0 0 0 1px var(--line); }
+  .feature-stage { grid-template-columns: minmax(0, 1fr); }
+  .tt-group { grid-template-columns: minmax(0, 1fr); }
+  .tt-group h3 { padding-top: 0; }
+  .three.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .alt-list .service { grid-template-columns: minmax(0, 1fr) auto; }
+  .alt-list .service h3 { grid-column: 1; }
+  .alt-list .service-tags { grid-column: 1; }
+  .alt-list .fields { grid-column: 1 / -1; grid-row: auto; }
+  .alt-list .service > .btn { grid-column: 2; grid-row: 1; }
+  .prog-group { grid-template-columns: minmax(0, 1fr); }
+  .prog-name { width: fit-content; }
+  .conn-race { grid-template-columns: minmax(0, 1fr); }
+  .su-axis { margin: 0 80px 6px 0; }
+  .su-row { grid-template-columns: minmax(0, 1fr) 80px; }
+  .su-name { grid-column: 1 / -1; }
+  .bench-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 720px) {
+  body { font-size: 16.5px; }
+  .top-inner { height: 60px; gap: 10px; }
+  .brand span { display: none; }
+  /* The blade sign turns to run across the top of the facade. */
+  .facade-inner { grid-template-columns: minmax(0, 1fr); grid-template-areas: "blade" "marquee" "office" "screen"; row-gap: 14px; }
+  .blade { flex-direction: row; justify-content: center; gap: .5em; min-height: 0; padding: 12px 22px; font-size: 30px; }
+  .blade::before, .blade::after { top: auto; bottom: auto; inset-inline: 10px; width: auto; height: 10px; background-size: 18px 10px; background-repeat: repeat-x; }
+  .blade::before { top: 3px; }
+  .blade::after { bottom: 3px; }
+  .marquee { padding: 26px 16px; }
+  .rail { font-size: clamp(34px, 10.6vw, 52px); }
+  .box-office { padding-top: 8px; }
+  .office-act > * { flex: 1 1 100%; }
+  .office-act .split { display: flex; }
+  .office-act .split-main { flex: 1; }
+  .facade { --hang: 70px; }
+  .lobby { --hang: 70px; }
+  .screen .comet { --c: 104px; }
+  .lost .comet { display: none; }
+  .also-list { grid-template-columns: minmax(0, 1fr); }
+  .board { padding-inline: 16px; }
+  .board td { font-size: 20px; }
+  .board-wide :is(thead th:last-child, td:last-child) { display: none; }
+  #against-idm .board-wide :is(thead th:last-child, td:last-child) { display: table-cell; font-size: 18px; }
+  .arch { border-radius: 220px 220px 12px 12px / 120px 120px 12px 12px; }
+  .arch-window { border-radius: 200px 200px 4px 4px / 106px 106px 4px 4px; padding-top: 48px; }
+  .roll-row { grid-template-columns: minmax(0, 1fr); row-gap: 6px; text-align: center; }
+  .roll-role { text-align: center; }
+  .roll-names { justify-content: center; }
+  .three, .three.four { grid-template-columns: minmax(0, 1fr); }
+  .btn-huge { width: 100%; min-height: 68px; font-size: 19px; padding-inline: 20px; }
+  .two-lists { grid-template-columns: minmax(0, 1fr); }
+  .contrib-ways { grid-template-columns: minmax(0, 1fr); }
+  .prose .steps-4 { grid-template-columns: minmax(0, 1fr); }
+  .make-steps > li, [dir="rtl"] .make-steps > li { padding: 20px 0 0; }
+  .make-steps > li::before { position: static; display: block; width: auto; margin-bottom: 8px; text-align: start; font-size: 48px; }
+  .theme-grid { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  /* The others' table: each download manager a block, each feature naming itself. */
+  .decl, .decl :is(tbody, tfoot) { display: block; min-width: 0; }
+  .decl thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .decl tr { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; padding: 16px 18px; border-top: 1px solid var(--line); }
+  .decl tbody tr.decl-ours { --ink: var(--on-night); --ink-2: var(--on-night-2); --ink-3: var(--on-night-3); --paper: var(--night); --line: var(--night-line); background: var(--night); color: var(--ink); }
+  .decl tbody tr.decl-ours > * { background: none; }
+  .decl :is(th, td), .decl tfoot :is(th, td) { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 0; border: 0; text-align: start; position: static; box-shadow: none; background: none; }
+  .decl :is(tbody, tfoot) th { grid-column: 1 / -1; white-space: normal; font-size: 19px; }
+  .decl td::before { content: attr(data-label); order: 1; font-size: 14px; }
+  .decl td small { order: 2; flex-basis: 100%; margin: 0; padding-inline-start: 26px; }
+  .decl td:last-child { grid-column: 1 / -1; }
+  .decl td:last-child::before { flex-basis: 100%; font-size: 12px; font-weight: 800; font-stretch: var(--cond); letter-spacing: .07em; text-transform: uppercase; color: var(--ink-3); }
+  .decl tbody td:last-child::before { order: 0; }
+  .decl tfoot tr { border-top: 2px solid var(--rule); }
+  .decl tfoot td:last-child { display: none; }
+  .decl tfoot td::before { order: 2; }
+  /* DDM and IDM: each line's name over its two values. */
+  .vs, .vs tbody { display: block; table-layout: auto; }
+  .vs thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .vs tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; padding: 12px 0; border-top: 1px solid var(--line); }
+  .vs :is(th, td), .vs tbody th { display: block; width: auto; padding: 0; border: 0; text-align: start; background: none; }
+  .vs td { hyphens: auto; overflow-wrap: anywhere; }
+  .vs tbody th { order: -1; grid-column: 1 / -1; padding-bottom: 6px; color: var(--ink); }
+  .vs td::before { content: attr(data-label); display: block; margin-bottom: 2px; font-size: 11.5px; font-weight: 800; font-stretch: var(--cond); letter-spacing: .07em; color: var(--ink-3); }
+  .vs td:first-child .vs-line, .vs td:last-child .vs-line { flex-direction: row; justify-content: flex-start; }
+  .vs td:first-child { text-align: start; }
+  .vs td:first-child .vs-v { flex-direction: row; }
+  .vs .vs-gh { display: block; padding: 0; border-top: 2px solid var(--rule); }
+  .vs .vs-gh th, .vs tbody:first-of-type .vs-gh th { display: block; padding: 18px 0 2px; border: 0; text-align: start; }
+  .vs-time .vs-v { font-size: 19px; }
+  .vs-bar { width: calc(var(--t) * 60%); }
+  .alt-list .service { padding: 16px 0; }
+  .alt-list .alt-ours { padding: 16px; }
+  .alt-list .fields { grid-template-columns: minmax(0, 1fr); }
+  .lang-offer { font-size: 14.5px; }
+}
+@media (max-width: 420px) {
+  .langs-cur { display: none; }
+  .langs-btn { padding: 0 10px; }
+  .top-dl { padding: 0 12px; }
+}
+
+/* ---- Other languages (tools/website/sitei18n.py) ------------------------------------------------ */
+
+/* Arrows that point somewhere point the other way. */
+[dir="rtl"] .lb-nav svg { transform: scaleX(-1); }
+[dir="rtl"] code, [dir="rtl"] pre, [dir="rtl"] kbd { direction: ltr; unicode-bidi: isolate; }
+/* Joined and syllabic scripts have no capitals and break under tracking: the house lettering
+   keeps their own shapes at their own width, a little larger, with room for their marks. */
+:is(:lang(ar), :lang(fa), :lang(hi), :lang(bn), :lang(th), :lang(zh-Hans), :lang(ja), :lang(ko)) * { letter-spacing: 0 !important; text-transform: none !important; }
+:is(:lang(ar), :lang(fa), :lang(hi), :lang(bn), :lang(th), :lang(zh-Hans), :lang(ja), :lang(ko)) :is(.rail, .blade, .sec-head h2, .page-head h1, .poster-title, .board caption, .credits, .credits-role, .prog-name, .roll-role, .also-title, .thanks-title, .tt-group h3, .fc-name, .three b, .nav-rail a, .board th, .board-price td, .arch h2, .two-lists h3, .honest-title, .theme-text h3, .theme-own b, .release h2, .bench-h, .doc-nav p, .related h2, .tag, .feature-credits dt, .decl thead th, .vs tbody th, .alt-list .fields dt, .prose thead th, .lang-head h2, .foot-brand span) { font-stretch: 100%; }
+:is(:lang(ar), :lang(fa), :lang(hi), :lang(bn), :lang(th)) :is(h1, h2, h3, .rail, .poster-title) { line-height: 1.35; }
+:is(:lang(zh-Hans), :lang(ja), :lang(ko)) :is(h1, h2, h3, .rail, .poster-title) { line-height: 1.25; }
+/* Their small print has no capitals to carry it: it reads at 13px. */
+:is(:lang(ar), :lang(fa), :lang(hi), :lang(bn), :lang(th), :lang(zh-Hans), :lang(ja), :lang(ko)) :is(.board thead th, .credits, .doc-nav p, .related h2, .tag, .feature-credits dt, .decl thead th, .vs tbody th, .alt-list .fields dt, .roll-role, .prose thead th) { font-size: 13px; }
+:lang(ar) body, :lang(fa) body { font-family: var(--font), "Segoe UI", Tahoma, "Noto Sans Arabic", "Geeza Pro", sans-serif; }
+/* The blade sign spells the house's name in Latin letters whatever the page's language. */
+.blade { direction: ltr; }

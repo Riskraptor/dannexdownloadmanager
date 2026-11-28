@@ -10,6 +10,7 @@ pub mod ffmpeg;
 mod folder;
 pub mod gallery;
 pub mod manifest;
+pub mod mpv;
 pub mod needed;
 mod openpgp;
 pub mod pages;
