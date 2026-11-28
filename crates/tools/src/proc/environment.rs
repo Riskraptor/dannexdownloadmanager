@@ -46,7 +46,7 @@ pub(super) fn js_runtime(dirs: &[PathBuf], home: Option<&Path>) -> Option<(&'sta
 /// On Linux and macOS the package managers' folders follow, when the PATH lacks them (#659): a
 /// helper found there ([`crate::system`]) looks there for its own tools too (yt-dlp for Deno
 /// and ffmpeg), even when DDM was opened from Finder, whose PATH has no Homebrew.
-fn usable_dirs(path: &std::ffi::OsStr) -> Vec<PathBuf> {
+pub(super) fn usable_dirs(path: &std::ffi::OsStr) -> Vec<PathBuf> {
     #[allow(unused_mut)]
     let mut dirs: Vec<PathBuf> = std::env::split_paths(path)
         .filter_map(|dir| usable_dir(&dir))
