@@ -1,0 +1,263 @@
+//! `video-info` and `video-get`: a page's video looked up and downloaded with yt-dlp, its streams by
+//! DDM's engine (#769), its subtitles (#68).
+
+use super::*;
+
+// `VideoInfo`'s arguments; its help is the doc comment on its variant of `Cmd`.
+#[derive(Args)]
+pub(super) struct VideoInfo {
+    /// The page's address (YouTube, Vimeo, ...).
+    url: String,
+}
+
+impl VideoInfo {
+    pub(super) async fn run(self, json: bool) -> anyhow::Result<()> {
+        let VideoInfo { url } = self;
+        let dir = mdm_tools::tools_dir().ok_or_else(|| anyhow::anyhow!("no data folder"))?;
+        let tool = mdm_tools::installed(&dir)
+            .ok_or_else(|| anyhow::anyhow!("yt-dlp is not installed (install-ytdlp)"))?;
+        let v = match mdm_tools::resolve::look_up(&tool.exe, &url, &Default::default())? {
+            mdm_tools::resolve::Looked::Video(v) => v,
+            mdm_tools::resolve::Looked::List(l) => {
+                let size = l.total.map_or(String::new(), |n| format!(", {n} videos"));
+                if json {
+                    emit(json!({ "list": l.title, "total": l.total }));
+                } else {
+                    println!("{}: a list of videos{size}; see playlist-info", l.title);
+                }
+                return Ok(());
+            }
+        };
+        let merge = mdm_tools::ffmpeg::installed(&dir).is_some();
+        let choices = mdm_tools::resolve::choices(&v, merge);
+        // The subtitles a person would be offered (the automatic ones: the spoken
+        // language's and English).
+        let subs = mdm_tools::resolve::sub_choices(&v, "en");
+        if json {
+            let choices: Vec<_> = choices
+                .iter()
+                .map(|c| json!({ "label": c.label, "format": c.selector, "size": c.size }))
+                .collect();
+            let subs: Vec<_> = subs
+                .iter()
+                .map(|s| json!({ "code": s.code, "name": s.name, "automatic": s.automatic }))
+                .collect();
+            emit(json!({ "title": v.title, "choices": choices, "subtitles": subs }));
+            return Ok(());
+        }
+        println!("{}", v.title);
+        for c in choices {
+            let size = c
+                .size
+                .map_or(String::new(), |s| format!("  ~{} MB", s / 1_000_000));
+            println!("  {}{size}    -f \"{}\"", c.label, c.selector);
+        }
+        if !subs.is_empty() {
+            println!("subtitles:");
+            for s in subs {
+                let auto = if s.automatic { "  --auto-subs" } else { "" };
+                println!("  {}    --subs {}{auto}", s.name, s.code);
+            }
+        }
+        Ok(())
+    }
+}
+
+// `VideoGet`'s arguments; its help is the doc comment on its variant of `Cmd`.
+#[derive(Args)]
+pub(super) struct VideoGet {
+    /// The page's address.
+    url: String,
+    /// Which quality: a choice's selector from `video-info` (e.g. "b[height=360]"); "b" is
+    /// the best single file; "ba" the sound alone as the site has it (not converted);
+    /// "mp3:320", "mp3:256", "mp3:192" or "mp3:128" the sound as an MP3 at that bitrate,
+    /// "mp3:0" at its best variable one; "opus:" as Opus; "flac:" as FLAC (lossless, but it
+    /// can't add quality a lossy source doesn't have). Conversions need ffmpeg.
+    #[arg(short, long, default_value = "b")]
+    format: String,
+    /// Folder to save into.
+    #[arg(short, long, default_value = ".")]
+    output: PathBuf,
+    /// Subtitles to save beside the video: language codes from `video-info`, separated by
+    /// commas ("en,fr"), "all" for every one the uploader gave, or "none".
+    #[arg(long, default_value = "none")]
+    subs: String,
+    /// Take the subtitles from the site's automatic captions instead of the uploader's.
+    #[arg(long)]
+    auto_subs: bool,
+    /// Put the subtitles into the video file instead of beside it (needs ffmpeg; MP4/MKV).
+    #[arg(long)]
+    embed_subs: bool,
+    /// Connections per stream (1 to 128), as `get`'s: DDM's engine downloads the streams
+    /// yt-dlp finds (#769), one in pieces (HLS, DASH) this many pieces at once.
+    #[arg(short, long, default_value_t = Options::default().max_connections,
+          value_parser = clap::value_parser!(u32).range(1..=MAX_CONNECTIONS_UNLOCKED as i64))]
+    connections: u32,
+    /// The network adapter the downloads go through (#35), as `get --adapter`: the
+    /// engine's connections, and yt-dlp's (and the ffmpeg it starts).
+    #[arg(long)]
+    adapter: Option<String>,
+}
+
+impl VideoGet {
+    pub(super) async fn run(self, json: bool) -> anyhow::Result<()> {
+        let VideoGet {
+            url,
+            format,
+            output,
+            subs,
+            auto_subs,
+            embed_subs,
+            connections,
+            adapter,
+        } = self;
+        let route = adapter.map(|a| mdm_engine::net::route_for(&a, &mdm_engine::net::adapters()));
+        if let Some(r) = &route {
+            mdm_tools::proc::set_route(r.clone());
+        }
+        let subs = subs_arg(&subs, auto_subs, embed_subs);
+        let dir = mdm_tools::tools_dir().ok_or_else(|| anyhow::anyhow!("no data folder"))?;
+        let tool = mdm_tools::installed(&dir)
+            .ok_or_else(|| anyhow::anyhow!("yt-dlp is not installed (install-ytdlp)"))?;
+        let v = mdm_tools::resolve::resolve(&tool.exe, &url, &Default::default())?;
+        // A stem no file in the folder has, whatever the extension: yt-dlp takes any
+        // `<stem>.*` there as its own (#32). The extension only sizes the name.
+        let ext = mdm_tools::resolve::audio_conversion(&format).map_or("mp4", |a| a.format);
+        let name = format!("{}.{ext}", mdm_engine::naming::sanitize(&v.title));
+        let free = mdm_engine::naming::stem_destination(&output, &name, |_| false);
+        let stem = free
+            .file_stem()
+            .map(|s| s.to_string_lossy().into_owned())
+            .unwrap_or_else(|| "video".into());
+        let ffmpeg = mdm_tools::ffmpeg::installed(&dir).map(|f| f.exe);
+        let job = mdm_tools::video::VideoJob::start(
+            &tool.exe,
+            &url,
+            &format,
+            &output,
+            &stem,
+            None,
+            ffmpeg.as_deref(),
+            // No size shown here: the progress steadies itself (video::Meter).
+            None,
+            &Default::default(),
+            &subs,
+            Some(video_engine(connections, route)),
+        )?;
+        loop {
+            tokio::time::sleep(std::time::Duration::from_millis(500)).await;
+            let p = job.progress();
+            if json {
+                emit(json!({
+                    "event": "progress",
+                    "downloaded": p.downloaded,
+                    "size": p.total,
+                    "speed": p.speed as u64,
+                }));
+            } else {
+                eprint!(
+                    "\r{} / {}  {:.0} KB/s      ",
+                    p.downloaded,
+                    p.total.map_or("?".into(), |t| t.to_string()),
+                    p.speed / 1024.0
+                );
+            }
+            match p.state {
+                mdm_tools::video::State::Running => {}
+                mdm_tools::video::State::Done(f) => {
+                    // Subtitles the site refused: the video is saved all the same (#68).
+                    let problems: Vec<(String, String, String, bool)> = p
+                        .sub_problems
+                        .iter()
+                        .map(|s| {
+                            let why = match (&s.reason, &s.instead) {
+                                (mdm_tools::video::SubReason::TooManyRequests, _) => {
+                                    "the site refused (too many requests)".to_owned()
+                                }
+                                (mdm_tools::video::SubReason::Translation, Some(o)) => {
+                                    format!(
+                                        "the site refused its automatic translation; the subtitles in {o} were saved instead"
+                                    )
+                                }
+                                (mdm_tools::video::SubReason::Translation, None) => {
+                                    "the site refused its automatic translation".to_owned()
+                                }
+                                (mdm_tools::video::SubReason::Other(w), _) => w.clone(),
+                            };
+                            (s.code.clone(), s.name.clone(), why, s.beside)
+                        })
+                        .collect();
+                    if json {
+                        let problems: Vec<_> = problems
+                            .iter()
+                            .map(|(code, name, why, beside)| {
+                                json!({ "code": code, "name": name, "reason": why, "beside": beside })
+                            })
+                            .collect();
+                        emit(json!({
+                            "event": "done",
+                            "path": f,
+                            "subtitles": p.side_files,
+                            "subtitle_problems": problems,
+                        }));
+                    } else {
+                        eprintln!();
+                        println!("saved {}", f.display());
+                        for s in &p.side_files {
+                            println!("saved {}", s.display());
+                        }
+                        for (code, name, why, beside) in problems {
+                            if beside {
+                                println!(
+                                    "subtitles in {name} ({code}) came on a second try: beside the video, not in it"
+                                );
+                            } else {
+                                println!(
+                                    "subtitles in {name} ({code}) couldn't be downloaded: {why}"
+                                );
+                            }
+                        }
+                    }
+                    return Ok(());
+                }
+                other => anyhow::bail!("{other:?}"),
+            }
+        }
+    }
+}
+
+/// `video-get --subs` (#68): "none" (or nothing), "all", or language codes separated by commas.
+fn subs_arg(langs: &str, automatic: bool, embed: bool) -> mdm_tools::video::Subs {
+    let langs: Vec<String> = langs
+        .split(',')
+        .map(str::trim)
+        .filter(|l| !l.is_empty() && !l.eq_ignore_ascii_case("none"))
+        .map(|l| {
+            if l.eq_ignore_ascii_case(mdm_tools::video::ALL_UPLOADERS) {
+                mdm_tools::video::ALL_UPLOADERS.to_owned()
+            } else {
+                l.to_owned()
+            }
+        })
+        .collect();
+    mdm_tools::video::Subs {
+        langs,
+        automatic,
+        embed,
+    }
+}
+
+/// DDM's engine for a video's streams and a gallery's files (#769): this many connections
+/// each (a gallery's files share them), through `route`.
+pub(super) fn video_engine(
+    connections: u32,
+    route: Option<mdm_engine::Route>,
+) -> mdm_tools::streams::Engine {
+    mdm_tools::streams::Engine {
+        handle: tokio::runtime::Handle::current(),
+        opts: Options {
+            route: route.unwrap_or_default(),
+            ..opts(connections)
+        },
+    }
+}
