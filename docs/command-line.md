@@ -26,7 +26,7 @@ dannexdownloadmanager.exe /d URL [/p folder] [/f name] [/a] [/n] [/s]
 | `/a` | Add it to the main download queue without starting it. |
 | `/n` | Silent: no **Download File Info** window, the download starts (or is queued, with `/a`) at once. |
 | `/s` | Start the main download queue. |
-| `/exit` | Save and close the running app (the installer uses it before an upgrade). |
+| `/exit` | Save and close the running app. The setup uses it before an upgrade; it reaches DDM even when the command channel can't. |
 | `/startup` | Start in the notification area, the window hidden: what **Start Dannex Download Manager with the computer** starts DDM with when you sign in. Where no notification area shows DDM's icon (some Linux desktops), DDM starts minimized. A running DDM stays as it is. |
 | *a `.torrent` file or `magnet:` link* | Open it in **Add torrent** (what Windows passes when DDM opens torrents). |
 | *a Metalink file (`.metalink`, `.meta4`)* | Open it: its one file in **Download File Info**, or its files in **Add Metalink**. See [Metalinks](adding-downloads.md#metalinks). |

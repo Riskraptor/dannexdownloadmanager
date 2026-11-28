@@ -6,6 +6,17 @@ changes are in [CHANGELOG.md](CHANGELOG.md). Ideas and bug reports are welcome i
 
 ✅ done · 🔄 being built · 📋 planned · 🔍 looking into it
 
+## Dannex 2.1.0
+
+### Being built
+
+- ✅ The setup closes a running DDM by itself (it saves first), a silent setup too, and offers
+  Dannex Player, ticked unless you untick it
+- ✅ A torrent's unticked files never reach the disk; series picked by season or episode, samples
+  and extras left out in a click; faster web seeds
+- ✅ Safe by default: the Mark of the Web on every download, SHA-256 shown, VirusTotal with your
+  own key, a warning before opening a program disguised as a document
+
 ## Dannex 2.0.1
 
 ### Done
@@ -70,10 +81,6 @@ These ship in a later version, when they're ready.
 
 ### Planned
 
-- 📋 **Major:** the setup closes a running DDM by itself. Today, running the downloaded setup
-  while DDM is open leaves DDM running (its request to quit doesn't reach it), so a silent setup
-  stops and an interactive one asks to close DDM and retry. Updating from inside DDM (Help →
-  Check for updates) isn't affected
 - 📋 Linux, what's left:
   screen readers (Orca) reading DDM's windows; browsers installed as a Flatpak (Firefox from
   Flathub may reach DDM through the desktop, as the Snap does: to check); native Wayland windows
