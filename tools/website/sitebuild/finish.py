@@ -47,18 +47,27 @@ def build_llms() -> None:
 
 # ---- Static files, sitemap, robots ------------------------------------------------------------
 
+# The stylesheet's parts in website/styles/, in the order they make the one /styles.css every page
+# asks for (the tokens first, the narrower screens and other languages last, overriding).
+STYLES = ["tokens", "base", "home", "inner", "download", "features", "narrow"]
+
+
 def copy_static() -> None:
     # Emptied rather than removed: a preview server may be running in it.
     OUT.mkdir(parents=True, exist_ok=True)
     for old in OUT.iterdir():
         shutil.rmtree(old) if old.is_dir() else old.unlink()
     for item in WEB.iterdir():
-        if item.name in ("content",) or item.suffix == ".html":
+        if item.name in ("content", "styles") or item.suffix == ".html":
             continue
         if item.is_dir():
             shutil.copytree(item, OUT / item.name)
         else:
             shutil.copy2(item, OUT / item.name)
+    parts = sorted(p.stem for p in (WEB / "styles").glob("*.css"))
+    if parts != sorted(STYLES):
+        sys.exit(f"website/styles/ has {parts}; STYLES (sitebuild/finish.py) lists {STYLES}")
+    (OUT / "styles.css").write_bytes(b"".join((WEB / "styles" / f"{p}.css").read_bytes() for p in STYLES))
     shutil.copy2(ROOT / "docs" / "images" / "social-preview.png", OUT / "assets" / "social.png")
     # The automation API's JSON Schema, at the address its "$id" names.
     schema = ROOT / "docs" / "automation-api.schema.json"
