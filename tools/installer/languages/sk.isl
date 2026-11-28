@@ -4,16 +4,16 @@
 [CustomMessages]
 ;en TaskBrowser=Set up &browser integration (Chrome, Edge, Brave, Firefox)
 TaskBrowser=Nastaviť integráciu &prehliadača (Chrome, Edge, Brave, Firefox)
-;en TaskTorrents=Open .&torrent files and magnet links with {#AppName}
-TaskTorrents=Otvárať súbory .&torrent a magnetické odkazy pomocou aplikácie Dannex Download Manager
-;en TaskStartup=Start {#AppName} when &Windows starts
-TaskStartup=Spúšťať aplikáciu Dannex Download Manager pri spustení systému &Windows
+;en TaskTorrents=Open .&torrent files and magnet links with DDM
+TaskTorrents=Otvárať súbory .&torrent a magnetické odkazy pomocou aplikácie DDM
+;en TaskPlayer=Install Dannex &Player to watch videos as they download
+TaskPlayer=Nainštalovať Dannex &Player na sledovanie videí už počas sťahovania
+;en TaskStartup=Start DDM when &Windows starts
+TaskStartup=Spúšťať aplikáciu DDM pri spustení systému &Windows
 ;en ChoicesTitle=A few choices
 ChoicesTitle=Niekoľko možností
 ;en ChoicesDesc={#AppName} can set these up for you.
 ChoicesDesc=Aplikácia Dannex Download Manager ich môže nastaviť za vás.
-;en ChoicesLabel=Tick what you want, then click %1.
-ChoicesLabel=Začiarknite, čo chcete, a potom kliknite na tlačidlo %1.
 ;en ToolsLater=Some parts will finish setting up the next time you're online.
 ToolsLater=Nastavenie niektorých súčastí sa dokončí, keď budete nabudúce online.
 ;en Launch=Start {#AppName}

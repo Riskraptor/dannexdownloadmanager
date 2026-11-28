@@ -70,6 +70,29 @@ use self::wire::*;
 
 const HOST_NAME: &str = "com.dannexdownloadmanager.host";
 
+/// The name the browsers know the host by: [`HOST_NAME`]. On Windows a test of the setup (its
+/// test build, tools/installer/test-setup.ps1) registers and removes a name of its own instead,
+/// `MDM_TEST_HOST_NAME=com.dannexdownloadmanager.test…`, and never the user's.
+fn host_name() -> String {
+    #[cfg(windows)]
+    if let Some(name) = std::env::var("MDM_TEST_HOST_NAME")
+        .ok()
+        .filter(|n| is_test_host(n))
+    {
+        return name;
+    }
+    HOST_NAME.to_owned()
+}
+
+/// A test's host name: `com.dannexdownloadmanager.test…`, in the letters a host name may have.
+#[cfg_attr(not(windows), allow(dead_code))]
+fn is_test_host(name: &str) -> bool {
+    name.starts_with("com.dannexdownloadmanager.test")
+        && name
+            .chars()
+            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '.' || c == '_')
+}
+
 fn main() {
     started();
     let args: Vec<String> = std::env::args().skip(1).collect();

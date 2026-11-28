@@ -10,7 +10,7 @@ pub(super) static CRASH_HANDLER: std::sync::OnceLock<mdm_crash::crash_handler::C
 
 /// A named mutex held while the app runs, so the installer can tell (Inno Setup's `AppMutex`)
 /// and wait for `/exit` to finish before replacing or removing the program. The handle closes
-/// with the process.
+/// with the process. The crash monitor holds it too (it runs the same program).
 pub fn mark_running() {
     use windows_sys::Win32::System::Threading::CreateMutexW;
     let name: Vec<u16> = "DannexDownloadManager.Running\0".encode_utf16().collect();
@@ -18,6 +18,133 @@ pub fn mark_running() {
     unsafe {
         CreateMutexW(std::ptr::null(), 0, name.as_ptr());
     }
+}
+
+// ---- `/exit` by a named event (mdm_ipc::exit_signal_name) --------------------------------------
+
+/// `name` as Windows takes it: UTF-16, NUL-terminated.
+fn wide(name: &str) -> Vec<u16> {
+    name.encode_utf16().chain(Some(0)).collect()
+}
+
+/// Who may open the exit event: its owner (the user whose DDM it is) and the system, fully;
+/// administrators, to set it and wait on it (an all-users uninstaller elevated as another
+/// account). Nobody else.
+const EXIT_EVENT_ACCESS: &str = "D:(A;;GA;;;OW)(A;;GA;;;SY)(A;;0x00100002;;;BA)";
+
+/// Wait on the exit event `name` on a thread of its own, for the whole life of the process:
+/// each time it is set (`/exit`, the setup), `on_exit` runs. The event lives while this process
+/// (or another holding it, [`hold_exit_signal`]) does, so its being there says the app runs.
+/// False when it couldn't be made.
+pub fn listen_for_exit(name: &str, on_exit: impl Fn() + Send + 'static) -> bool {
+    use windows_sys::Win32::Foundation::{ERROR_ALREADY_EXISTS, GetLastError, LocalFree};
+    use windows_sys::Win32::Security::Authorization::{
+        ConvertStringSecurityDescriptorToSecurityDescriptorW, SDDL_REVISION_1,
+    };
+    use windows_sys::Win32::Security::{PSECURITY_DESCRIPTOR, SECURITY_ATTRIBUTES};
+    use windows_sys::Win32::System::Threading::{
+        CreateEventW, INFINITE, ResetEvent, WaitForSingleObject,
+    };
+    let wname = wide(name);
+    let sddl = wide(EXIT_EVENT_ACCESS);
+    let mut sd: PSECURITY_DESCRIPTOR = std::ptr::null_mut();
+    // SAFETY: NUL-terminated strings; the descriptor Windows allocates is freed below, after
+    // CreateEventW has copied it into the event.
+    let event = unsafe {
+        let described = ConvertStringSecurityDescriptorToSecurityDescriptorW(
+            sddl.as_ptr(),
+            SDDL_REVISION_1,
+            &mut sd,
+            std::ptr::null_mut(),
+        ) != 0;
+        let sa = SECURITY_ATTRIBUTES {
+            nLength: size_of::<SECURITY_ATTRIBUTES>() as u32,
+            lpSecurityDescriptor: sd,
+            bInheritHandle: 0,
+        };
+        // Auto-reset, not set: one wake per `/exit`. Without the descriptor, the default one
+        // (the user's own access) still serves `/exit` run as the user.
+        let event = CreateEventW(
+            if described { &sa } else { std::ptr::null() },
+            0,
+            0,
+            wname.as_ptr(),
+        );
+        // Already there: held by a `/exit` that set it as the copy before this one quit, or by
+        // that copy's crash monitor still closing. Not this copy's exit.
+        if !event.is_null() && GetLastError() == ERROR_ALREADY_EXISTS {
+            ResetEvent(event);
+        }
+        if described {
+            LocalFree(sd);
+        }
+        event
+    };
+    if event.is_null() {
+        return false;
+    }
+    // A handle isn't Send; its value is, and the handle stays open for the process's life.
+    let handle = event as usize;
+    std::thread::Builder::new()
+        .name("ddm-exit-signal".into())
+        .spawn(move || {
+            loop {
+                // SAFETY: the event's handle, never closed.
+                let woke = unsafe { WaitForSingleObject(handle as _, INFINITE) };
+                if woke != 0 {
+                    return; // WAIT_OBJECT_0 is 0; anything else: the handle is unusable
+                }
+                on_exit();
+            }
+        })
+        .is_ok()
+}
+
+/// Set the exit event `name`: the copy waiting on it saves and quits. False when none is (no
+/// copy runs, or one of Dannex 2.0.1 or earlier, which knows only the command channel).
+pub fn signal_exit(name: &str) -> bool {
+    use windows_sys::Win32::Foundation::CloseHandle;
+    use windows_sys::Win32::System::Threading::{EVENT_MODIFY_STATE, OpenEventW, SetEvent};
+    let wname = wide(name);
+    // SAFETY: NUL-terminated name; the handle is checked and closed.
+    unsafe {
+        let event = OpenEventW(EVENT_MODIFY_STATE, 0, wname.as_ptr());
+        if event.is_null() {
+            return false;
+        }
+        let set = SetEvent(event) != 0;
+        CloseHandle(event);
+        set
+    }
+}
+
+/// Whether a copy still holds the exit event `name` (the app, or its crash monitor).
+pub fn exit_signal_held(name: &str) -> bool {
+    use windows_sys::Win32::Foundation::CloseHandle;
+    use windows_sys::Win32::System::Threading::{OpenEventW, SYNCHRONIZATION_SYNCHRONIZE};
+    let wname = wide(name);
+    // SAFETY: NUL-terminated name; the handle is checked and closed.
+    unsafe {
+        let event = OpenEventW(SYNCHRONIZATION_SYNCHRONIZE, 0, wname.as_ptr());
+        if event.is_null() {
+            return false;
+        }
+        CloseHandle(event);
+        true
+    }
+}
+
+/// The crash monitor: keep the app's exit event (when there is one) and the setup's mutex
+/// ([`mark_running`]) for as long as it lives, so `/exit` and the setup wait for it too: it
+/// runs the same program, which can't be replaced while it does. It ends moments after the app.
+pub fn hold_exit_signal(name: &str) {
+    use windows_sys::Win32::System::Threading::{OpenEventW, SYNCHRONIZATION_SYNCHRONIZE};
+    let wname = wide(name);
+    // SAFETY: NUL-terminated name; the handle is deliberately kept for the process's life.
+    unsafe {
+        OpenEventW(SYNCHRONIZATION_SYNCHRONIZE, 0, wname.as_ptr());
+    }
+    mark_running();
 }
 
 /// Catch native crashes (access violations, stack overflows, … : Windows' structured exceptions)
@@ -224,4 +351,76 @@ pub fn end_process(pid: u32) -> bool {
 pub fn crash_now() {
     // SAFETY: none: a write through a null pointer, on purpose, to test the crash reports.
     unsafe { std::ptr::write_volatile(std::ptr::null_mut::<u32>(), 1) };
+}
+
+#[cfg(test)]
+mod exit_signal_tests {
+    use super::*;
+    use std::sync::mpsc::channel;
+    use std::time::Duration;
+
+    /// A name no other test, copy or DDM uses.
+    fn test_name(what: &str) -> String {
+        format!(
+            "Local\\DannexDownloadManager.Exit.test-{what}-{}-{}",
+            std::process::id(),
+            mdm_ipc::random_token()
+        )
+    }
+
+    /// `/exit`'s way without the command channel: nothing answers before a copy listens; once
+    /// one does, its event is there, and each setting of it runs the copy's exit once.
+    #[test]
+    fn an_exit_signal_reaches_the_copy_listening() {
+        let name = test_name("reach");
+        assert!(!signal_exit(&name), "no copy listens yet");
+        assert!(!exit_signal_held(&name));
+        let (tx, rx) = channel();
+        assert!(listen_for_exit(&name, move || {
+            let _ = tx.send(());
+        }));
+        assert!(exit_signal_held(&name));
+        assert!(
+            rx.recv_timeout(Duration::from_millis(300)).is_err(),
+            "nothing asked yet"
+        );
+        assert!(signal_exit(&name));
+        rx.recv_timeout(Duration::from_secs(5))
+            .expect("the exit ran");
+        assert!(
+            rx.recv_timeout(Duration::from_millis(300)).is_err(),
+            "once per signal"
+        );
+        assert!(signal_exit(&name));
+        rx.recv_timeout(Duration::from_secs(5))
+            .expect("and again for the next one");
+        // Another copy's name reaches nobody.
+        assert!(!signal_exit(&test_name("other")));
+    }
+
+    /// The event left set by a `/exit` for the copy before (it quit before it woke) isn't taken
+    /// by the next copy as its own exit.
+    #[test]
+    fn a_signal_left_for_the_copy_before_is_not_taken() {
+        use windows_sys::Win32::Foundation::CloseHandle;
+        use windows_sys::Win32::System::Threading::CreateEventW;
+        let name = test_name("left");
+        let wname = wide(&name);
+        // SAFETY: NUL-terminated name; the handle is closed below.
+        let earlier = unsafe { CreateEventW(std::ptr::null(), 0, 1, wname.as_ptr()) };
+        assert!(!earlier.is_null());
+        let (tx, rx) = channel();
+        assert!(listen_for_exit(&name, move || {
+            let _ = tx.send(());
+        }));
+        // SAFETY: our own handle.
+        unsafe { CloseHandle(earlier) };
+        assert!(
+            rx.recv_timeout(Duration::from_millis(500)).is_err(),
+            "the earlier copy's exit"
+        );
+        assert!(signal_exit(&name));
+        rx.recv_timeout(Duration::from_secs(5))
+            .expect("this copy's own");
+    }
 }

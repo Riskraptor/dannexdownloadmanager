@@ -4,16 +4,16 @@
 [CustomMessages]
 ;en TaskBrowser=Set up &browser integration (Chrome, Edge, Brave, Firefox)
 TaskBrowser=Configura la integració amb el &navegador (Chrome, Edge, Brave, Firefox)
-;en TaskTorrents=Open .&torrent files and magnet links with {#AppName}
-TaskTorrents=Obre els fitxers .&torrent i els enllaços magnet amb Dannex Download Manager
-;en TaskStartup=Start {#AppName} when &Windows starts
-TaskStartup=Inicia Dannex Download Manager quan s’iniciï &Windows
+;en TaskTorrents=Open .&torrent files and magnet links with DDM
+TaskTorrents=Obre els fitxers .&torrent i els enllaços magnet amb DDM
+;en TaskPlayer=Install Dannex &Player to watch videos as they download
+TaskPlayer=Instal·la Dannex &Player per veure vídeos mentre es baixen
+;en TaskStartup=Start DDM when &Windows starts
+TaskStartup=Inicia DDM quan s’iniciï &Windows
 ;en ChoicesTitle=A few choices
 ChoicesTitle=Unes quantes opcions
 ;en ChoicesDesc={#AppName} can set these up for you.
 ChoicesDesc=Dannex Download Manager les pot configurar per tu.
-;en ChoicesLabel=Tick what you want, then click %1.
-ChoicesLabel=Marca el que vulguis i fes clic a %1.
 ;en ToolsLater=Some parts will finish setting up the next time you're online.
 ToolsLater=Algunes parts acabaran de configurar-se la pròxima vegada que estiguis en línia.
 ;en Launch=Start {#AppName}
