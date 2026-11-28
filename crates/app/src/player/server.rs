@@ -45,11 +45,12 @@ pub struct TorrentFiles {
 }
 
 /// The torrent streams the players may hold at once, every player together. librqbit's stream
-/// holds one of the session's eight blocking permits for as long as it lives, and the session
-/// writes each piece that comes under the same permits: with all eight held by streams waiting
-/// for pieces, no piece could be written, and nothing would ever come. Five at most leaves three
-/// for the writes.
-pub(super) static STREAMS: tokio::sync::Semaphore = tokio::sync::Semaphore::const_new(5);
+/// holds one of the session's blocking permits for as long as it lives, and the session writes
+/// each piece that comes under the same permits: with all of them held by streams waiting for
+/// pieces, no piece could be written, and nothing would ever come. Half of them at most
+/// (`mdm_torrent::BLOCKING_PERMITS`, 24: twelve streams), the other half for the writes.
+pub(super) static STREAMS: tokio::sync::Semaphore =
+    tokio::sync::Semaphore::const_new(mdm_torrent::BLOCKING_PERMITS / 2);
 
 /// A stream with its place among [`STREAMS`], given back when it goes.
 struct Held {

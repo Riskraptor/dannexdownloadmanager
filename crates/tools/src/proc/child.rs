@@ -1,0 +1,214 @@
+//! A helper started supervised: in a job of its own (#61), without a window, its stderr's tail kept
+//! for the message, run to its end within a time or until it is no longer needed.
+
+use super::*;
+
+/// Lines of stderr kept for error messages.
+const TAIL: usize = 20;
+/// How many `WARNING:` lines a run keeps (`Spawned::warnings`).
+const WARNINGS_KEPT: usize = 50;
+
+/// A job of its own for one helper and every process it starts (#61): on Windows `yt-dlp.exe`
+/// is a launcher whose child does the work, and ffmpeg runs under that child. Closing the job
+/// (`Spawned::kill`, or DDM ending in any way) ends them all; ending the launcher alone left the
+/// download running, holding its file and the bandwidth.
+#[cfg(windows)]
+fn new_job() -> Option<win32job::Job> {
+    let mut info = win32job::ExtendedLimitInfo::new();
+    info.limit_kill_on_job_close();
+    win32job::Job::create_with_limit_info(&info).ok()
+}
+
+/// A running helper with its stderr tail.
+pub struct Spawned {
+    pub child: Child,
+    tail: Arc<Mutex<VecDeque<String>>>,
+    /// Every `WARNING:` line (a few dozen at most): a subtitle yt-dlp couldn't get is said early,
+    /// and the tail has moved past it by the end (#68).
+    warnings: Arc<Mutex<Vec<String>>>,
+    /// The stderr reader has read to the end (the helper and all it started closed it).
+    stderr_done: Arc<std::sync::atomic::AtomicBool>,
+    name: String,
+    #[cfg(windows)]
+    job: Option<win32job::Job>,
+}
+
+impl Spawned {
+    /// End the helper and everything it started (Windows: its job; elsewhere yt-dlp runs as one
+    /// process, its ffmpeg ending with it).
+    pub fn kill(&mut self) {
+        let _ = self.child.kill();
+        #[cfg(windows)]
+        drop(self.job.take());
+    }
+
+    /// The last stderr lines, for an error message.
+    pub fn tail(&self) -> String {
+        self.tail
+            .lock()
+            .unwrap()
+            .iter()
+            .cloned()
+            .collect::<Vec<_>>()
+            .join("\n")
+    }
+
+    /// The tool's `WARNING:` lines so far, oldest first, without the word.
+    pub fn warnings(&self) -> Vec<String> {
+        self.warnings.lock().unwrap().clone()
+    }
+
+    /// A failure with what the tool said (its last `ERROR:` line, else its last line). Called
+    /// once it has ended: its last lines are waited for (the stderr reader is another thread, and
+    /// on a busy machine it came after the exit was seen: "stopped without saying why"), up to
+    /// two seconds, as something it started may keep stderr open.
+    pub fn failure(&self) -> ProcError {
+        let end = Instant::now() + Duration::from_secs(2);
+        while !self.stderr_done.load(std::sync::atomic::Ordering::Acquire) && Instant::now() < end {
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        let tail = self.tail.lock().unwrap();
+        let message = tail
+            .iter()
+            .rev()
+            .find(|l| l.starts_with("ERROR:"))
+            .or(tail.back())
+            .map(|l| l.trim_start_matches("ERROR:").trim().to_owned())
+            .unwrap_or_else(|| "it stopped without saying why".into());
+        let warnings = self.warnings.lock().unwrap();
+        ProcError::Failed {
+            tool: self.name.clone(),
+            message: with_cookie_trouble(message, &warnings, &tail),
+        }
+    }
+}
+
+/// A failure's `message` with what yt-dlp said earlier about the browser's cookies, when that
+/// isn't the message itself (#229): Chrome's cookies it couldn't decrypt are only a warning,
+/// and the site's "sign in" that follows is the error; "failed to load cookies" comes after the
+/// line saying why.
+pub(super) fn with_cookie_trouble(
+    message: String,
+    warnings: &[String],
+    tail: &VecDeque<String>,
+) -> String {
+    let earlier = warnings
+        .iter()
+        .map(String::as_str)
+        .chain(tail.iter().map(|l| {
+            l.trim_start_matches("ERROR:")
+                .trim_start_matches("WARNING:")
+                .trim()
+        }))
+        .find(|l| cookie_trouble(l) && *l != message && !message.contains(*l));
+    match earlier {
+        Some(why) => format!("{message} ({why})"),
+        None => message,
+    }
+}
+
+/// Start `cmd` supervised: no window, in the job, stdout piped for the caller, stderr kept as a
+/// tail, with a PATH it can walk ([`with_usable_path`], #508).
+pub fn spawn(mut cmd: Command, name: &str) -> Result<Spawned, ProcError> {
+    with_usable_path(&mut cmd);
+    cmd.stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped());
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        cmd.creation_flags(CREATE_NO_WINDOW);
+    }
+    let mut child = cmd
+        .spawn()
+        .map_err(|e| ProcError::Start(name.to_owned(), e))?;
+    #[cfg(windows)]
+    let job = new_job().filter(|job| {
+        use std::os::windows::io::AsRawHandle;
+        job.assign_process(child.as_raw_handle() as isize).is_ok()
+    });
+    let tail = Arc::new(Mutex::new(VecDeque::new()));
+    let warnings = Arc::new(Mutex::new(Vec::new()));
+    let stderr_done = Arc::new(std::sync::atomic::AtomicBool::new(false));
+    if let Some(err) = child.stderr.take() {
+        let (tail, warnings, done) = (tail.clone(), warnings.clone(), stderr_done.clone());
+        std::thread::spawn(move || {
+            for line in BufReader::new(err).lines().map_while(Result::ok) {
+                if let Some(w) = line.strip_prefix("WARNING:") {
+                    let mut ws = warnings.lock().unwrap();
+                    if ws.len() < WARNINGS_KEPT {
+                        ws.push(w.trim().to_owned());
+                    }
+                }
+                let mut t = tail.lock().unwrap();
+                if t.len() >= TAIL {
+                    t.pop_front();
+                }
+                t.push_back(line);
+            }
+            done.store(true, std::sync::atomic::Ordering::Release);
+        });
+    } else {
+        stderr_done.store(true, std::sync::atomic::Ordering::Release);
+    }
+    Ok(Spawned {
+        child,
+        tail,
+        warnings,
+        stderr_done,
+        name: name.to_owned(),
+        #[cfg(windows)]
+        job,
+    })
+}
+
+/// Run `cmd` to the end within `timeout` and return its stdout (killed on timeout).
+pub fn output(cmd: Command, name: &str, timeout: Duration) -> Result<Vec<u8>, ProcError> {
+    output_until(cmd, name, timeout, None)
+}
+
+/// [`output`], killed too as soon as `stop` is set ([`ProcError::Stopped`]).
+pub fn output_until(
+    cmd: Command,
+    name: &str,
+    timeout: Duration,
+    stop: Option<&AtomicBool>,
+) -> Result<Vec<u8>, ProcError> {
+    if stop.is_some_and(|s| s.load(std::sync::atomic::Ordering::SeqCst)) {
+        return Err(ProcError::Stopped(name.to_owned()));
+    }
+    let mut s = spawn(cmd, name)?;
+    let mut out = s.child.stdout.take().expect("piped");
+    let reader = std::thread::spawn(move || {
+        let mut buf = Vec::new();
+        let _ = out.read_to_end(&mut buf);
+        buf
+    });
+    let deadline = Instant::now() + timeout;
+    loop {
+        match s.child.try_wait() {
+            Ok(Some(status)) => {
+                let stdout = reader.join().unwrap_or_default();
+                return if status.success() {
+                    Ok(stdout)
+                } else {
+                    // `failure` waits for the stderr reader's last lines.
+                    Err(s.failure())
+                };
+            }
+            Ok(None) if Instant::now() >= deadline => {
+                s.kill();
+                let _ = s.child.wait();
+                return Err(ProcError::Timeout(name.to_owned()));
+            }
+            Ok(None) if stop.is_some_and(|s| s.load(std::sync::atomic::Ordering::SeqCst)) => {
+                s.kill();
+                let _ = s.child.wait();
+                return Err(ProcError::Stopped(name.to_owned()));
+            }
+            Ok(None) => std::thread::sleep(Duration::from_millis(50)),
+            Err(e) => return Err(ProcError::Start(name.to_owned(), e)),
+        }
+    }
+}

@@ -1,0 +1,155 @@
+//! `yt-dlp -J` output read: a video (its title, formats, sizes and subtitles), or a list's first
+//! page.
+
+use super::*;
+
+#[derive(Deserialize)]
+struct RawVideo {
+    title: Option<String>,
+    duration: Option<f64>,
+    #[serde(default)]
+    formats: Vec<RawFormat>,
+    #[serde(default)]
+    subtitles: Option<std::collections::BTreeMap<String, Vec<RawSub>>>,
+    #[serde(default)]
+    automatic_captions: Option<std::collections::BTreeMap<String, Vec<RawSub>>>,
+    language: Option<String>,
+    #[serde(default)]
+    direct: bool,
+}
+
+/// The size of `duration` seconds at `tbr` kbit/s (kbit/s × 125 = bytes/s), as yt-dlp's
+/// `filesize_from_tbr` reckons it: the same operations in the same order, so a stream's variants
+/// come out the same whether yt-dlp listed them or DDM read the stream itself
+/// (`crate::manifest`).
+pub(crate) fn estimate(duration: f64, tbr: f64) -> u64 {
+    (duration * tbr * 125.0) as u64
+}
+
+#[derive(Deserialize)]
+struct RawFormat {
+    format_id: String,
+    ext: Option<String>,
+    height: Option<u32>,
+    fps: Option<f64>,
+    vcodec: Option<String>,
+    acodec: Option<String>,
+    #[serde(default, deserialize_with = "size")]
+    filesize: Option<u64>,
+    #[serde(default, deserialize_with = "size")]
+    filesize_approx: Option<u64>,
+    tbr: Option<f64>,
+    protocol: Option<String>,
+    audio_channels: Option<u32>,
+}
+
+/// A size as yt-dlp gives it: a count of bytes, or nothing known. Wikimedia Commons' transcodes
+/// come with a negative estimate (`filesize_approx: -79319`, its bitrate unknown), which made
+/// the whole page unreadable ("it gave no video information"): no size then, as for any other
+/// that isn't a positive number.
+fn size<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<u64>, D::Error> {
+    let v = Option::<serde_json::Value>::deserialize(d)?;
+    Ok(v.and_then(|v| {
+        v.as_u64()
+            .or_else(|| v.as_f64().filter(|f| *f > 0.0).map(|f| f as u64))
+    })
+    .filter(|n| *n > 0))
+}
+
+/// Whether `title` is only the last part of `page`'s address, which is what yt-dlp calls a video
+/// on a site it has no page reader for (#345: on some servers that part is a long hash).
+pub fn named_after_address(title: &str, page: &str) -> bool {
+    let Some(last) = url::Url::parse(page).ok().and_then(|u| {
+        u.path_segments()
+            .and_then(|mut p| p.next_back().map(str::to_owned))
+    }) else {
+        return false;
+    };
+    let last = percent_encoding::percent_decode_str(&last).decode_utf8_lossy();
+    let stem = last.rsplit_once('.').map_or(last.as_ref(), |(s, _)| s);
+    !stem.is_empty() && title.trim() == stem
+}
+
+/// Parse `yt-dlp -J` output.
+pub fn parse(json: &[u8]) -> Option<Video> {
+    let raw: RawVideo = serde_json::from_slice(json).ok()?;
+    // yt-dlp: "none" means the stream isn't there; a missing codec is just unknown (plain
+    // files on generic sites carry both).
+    let has = |c: &Option<String>| c.as_deref() != Some("none");
+    // An HLS stream's variants give their bitrate (BANDWIDTH) but no size, though yt-dlp knows
+    // the duration: about bitrate × duration (kbit/s × 125 = bytes/s), as IDM shows it. A live
+    // stream has no duration, and stays without one. Never for a plain file, whose server says
+    // its exact size (`needs_size`, #320).
+    let duration = raw
+        .duration
+        .filter(|d| d.is_finite() && *d > 0.0 && !raw.direct);
+    let estimate = |tbr: Option<f64>| {
+        let tbr = tbr.filter(|t| t.is_finite() && *t > 0.0)?;
+        Some(estimate(duration?, tbr))
+    };
+    Some(Video {
+        title: raw.title.unwrap_or_else(|| "video".into()),
+        duration: raw.duration,
+        formats: raw
+            .formats
+            .into_iter()
+            .map(|f| Format {
+                video: has(&f.vcodec),
+                audio: has(&f.acodec),
+                id: f.format_id,
+                ext: f.ext.unwrap_or_default(),
+                height: f.height,
+                fps: f.fps,
+                size: f.filesize.or(f.filesize_approx).or_else(|| estimate(f.tbr)),
+                exact: f.filesize.is_some(),
+                tbr: f.tbr,
+                hls: f.protocol.as_deref().is_some_and(|p| p.contains("m3u8")),
+                channels: f.audio_channels,
+            })
+            .collect(),
+        subtitles: tracks(raw.subtitles),
+        automatic: tracks(raw.automatic_captions),
+        language: raw.language,
+        direct: raw.direct,
+    })
+}
+
+/// A page that lists videos (#69): a playlist, a channel, an album; what one look-up says of
+/// it. Its videos are listed afterwards, streamed (`crate::playlist`).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ListPage {
+    pub title: String,
+    /// How many videos, when the site says (a playlist does, a channel doesn't).
+    pub total: Option<u64>,
+}
+
+/// What a page is: one video, or a list of them.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Looked {
+    Video(Video),
+    List(ListPage),
+}
+
+#[derive(Deserialize)]
+struct RawKind {
+    #[serde(rename = "_type")]
+    kind: Option<String>,
+    title: Option<String>,
+    playlist_count: Option<u64>,
+}
+
+/// Parse `yt-dlp -J` output: a video, or a list's first page (`_type: playlist`).
+pub fn parse_looked(json: &[u8]) -> Option<Looked> {
+    let kind: RawKind = serde_json::from_slice(json).ok()?;
+    if kind.kind.as_deref() == Some("playlist") {
+        return Some(Looked::List(ListPage {
+            title: kind
+                .title
+                .map(|t| t.trim().to_owned())
+                .filter(|t| !t.is_empty())
+                .unwrap_or_else(|| "playlist".into()),
+            total: kind.playlist_count,
+        }));
+    }
+    parse(json).map(Looked::Video)
+}

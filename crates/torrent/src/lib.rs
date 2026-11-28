@@ -46,7 +46,7 @@ pub use meta::{
     FileEntry, MAX_TORRENT_FILE, Meta, Source, files_from_bytes, magnet_link, read_file,
 };
 pub use parking::discard_parts;
-pub use session::start::DHT_BOOTSTRAP;
+pub use session::start::{BLOCKING_PERMITS, DHT_BOOTSTRAP};
 pub use session::{DetachedTorrent, MIN_RATE, Torrents};
 pub use stats::{Peer, Phase, Stats, Swarm};
 

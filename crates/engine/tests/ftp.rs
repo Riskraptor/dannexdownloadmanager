@@ -50,10 +50,12 @@ fn check(path: &std::path::Path, seed: u64) {
     assert!(data == want, "content mismatch");
 }
 
+/// At 1 MB/s a session, the file lasts long enough for the connections to open even on a busy
+/// machine (at 2 MB/s, it once finished on fewer than four while other builds ran).
 #[tokio::test]
 async fn a_file_comes_over_several_connections() {
     let s = server(FtpConfig {
-        rate: Some(2 << 20),
+        rate: Some(1 << 20),
         ..FtpConfig::default()
     })
     .await;
@@ -163,11 +165,13 @@ async fn transfers_cut_short_are_continued() {
     );
 }
 
+/// Slow enough that the download asks for more sessions than the server allows before it ends
+/// (as above).
 #[tokio::test]
 async fn a_connection_limit_is_respected() {
     let s = server(FtpConfig {
         max_sessions: Some(2),
-        rate: Some(2 << 20),
+        rate: Some(1 << 20),
         ..FtpConfig::default()
     })
     .await;
