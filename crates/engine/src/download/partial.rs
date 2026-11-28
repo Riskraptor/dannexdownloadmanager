@@ -88,6 +88,8 @@ pub(super) fn take_work(
     if ctx.shared.with_planner(|p| p.is_complete()) || !ctx.sources.awaits_parts() {
         Work::Done
     } else {
+        // Shown as that DDM's while it waits for its next parts.
+        ctx.sources.note_waiting(id, index);
         Work::Wait
     }
 }

@@ -428,6 +428,12 @@ impl Sources {
             .collect()
     }
 
+    /// Connection `id` waits for source `i` (another DDM) to get more of the file: the progress
+    /// window shows it as that source's until it picks again.
+    pub(super) fn note_waiting(&self, id: WorkerId, i: usize) {
+        self.by_worker.lock().unwrap().insert(id, i);
+    }
+
     /// Whether a source in use holds only parts of the file now: it may get more.
     pub(super) fn awaits_parts(&self) -> bool {
         self.list
@@ -876,6 +882,39 @@ mod tests {
                 .iter()
                 .skip(1)
                 .all(|x| x.out.load(Ordering::Relaxed))
+        );
+    }
+
+    /// A connection waiting for another DDM's next parts is shown as that DDM's.
+    #[tokio::test]
+    async fn a_connection_waiting_for_a_peer_is_shown_as_its() {
+        let s = Sources::new("main.test".into());
+        let peer = s
+            .add(None, |i| Source {
+                peer: true,
+                ..Source::new(
+                    i,
+                    Some(Origin::Peer),
+                    None,
+                    None,
+                    "LIVING-ROOM-PC".into(),
+                    4,
+                )
+            })
+            .unwrap();
+        let _main = s.pick(0, true).unwrap();
+        s.note_waiting(1, peer.index);
+        let live = live::View::live(&*s);
+        assert_eq!(live.peers, vec!["LIVING-ROOM-PC".to_owned()]);
+        assert!(
+            live.servers.contains(&"LIVING-ROOM-PC".to_owned()),
+            "{live:?}"
+        );
+        assert!(live.connections.contains(&(1, "LIVING-ROOM-PC".to_owned())));
+        assert_eq!(
+            peer.active.load(Ordering::Relaxed),
+            0,
+            "not counted as active"
         );
     }
 
