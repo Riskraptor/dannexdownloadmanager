@@ -381,6 +381,10 @@ pub struct Item {
     /// file is downloaded again, not the whole file. Kept until the download is complete.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pieces: Option<mdm_engine::verify::Pieces>,
+    /// What the safety checks found once it finished: its SHA-256, what its bytes say it is,
+    /// VirusTotal's verdict (crate::safety; File Properties shows them).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub safety: Option<crate::safety::Facts>,
     /// When the download was added ("Added" column), as `Last Try Date` is written. Downloads
     /// added before the column existed have none.
     #[serde(default)]
@@ -939,6 +943,7 @@ impl Item {
             checksum: None,
             mirrors: Vec::new(),
             pieces: None,
+            safety: None,
             added: Some(now_stamp()),
             own_limit: None,
             video: None,
@@ -1322,8 +1327,10 @@ impl Item {
         match self.status {
             // i18n: a download's status: it finished, but its file is no longer on the disk (deleted or moved by another program); right-click → Redownload gets it again
             Status::Complete if self.missing => crate::i18n::t("File missing").into(),
-            // i18n: a download's status (state it is in, not a command): finished
-            Status::Complete => crate::i18n::t("Complete").into(),
+            // A warning stands against its file: said where it is seen before Open.
+            Status::Complete => crate::safety::status_note(self)
+                // i18n: a download's status (state it is in, not a command): finished
+                .unwrap_or_else(|| crate::i18n::t("Complete").into()),
             // i18n: a download's status (state it is in, not a command): it failed
             Status::Error => crate::i18n::t("Error").into(),
             // Where IDM leaves the cell blank (nothing yet, or no size to take a share of), it

@@ -78,6 +78,9 @@ pub struct App {
         std::sync::mpsc::Sender<crate::viruscheck::Done>,
         std::sync::mpsc::Receiver<crate::viruscheck::Done>,
     ),
+    /// The safety checks of finished downloads and the warning before Open (crate::safety,
+    /// app/safety.rs).
+    pub(super) safety: crate::safety::Hub,
     /// Downloads just finished whose progress window shows them whole for a moment
     /// ([`progress::SHOWN_WHOLE`]) before it gives way to Download complete: each one's id, and
     /// when it finished.
@@ -686,6 +689,7 @@ impl App {
             progress: Vec::new(),
             complete: Vec::new(),
             virus: std::sync::mpsc::channel(),
+            safety: Default::default(),
             finishing: Vec::new(),
             settings,
             speed_settings: None,

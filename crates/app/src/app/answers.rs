@@ -124,6 +124,7 @@ impl App {
 
     pub(super) fn dialogs(&mut self, ctx: &egui::Context) {
         self.help_dialogs(ctx);
+        self.safety_dialogs(ctx);
         self.missing_dialogs(ctx);
         // The next question in turn; one about a download that has left the list meanwhile is
         // checked afresh instead (it may ask again, about another).

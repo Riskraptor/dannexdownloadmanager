@@ -61,6 +61,8 @@ mod import_export;
 mod incoming;
 mod options_apply;
 mod queues;
+// The safety checks of finished downloads and the warning before Open (crate::safety).
+mod safety;
 #[cfg(test)]
 mod tests;
 mod tray_icon;

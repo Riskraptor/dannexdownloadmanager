@@ -209,6 +209,18 @@ reference in their place, written only once the keychain has confirmed the secre
 keychain (or with a locked one, never unlocked for DDM) the secret stays in the settings as
 before.
 
+Downloads are safe by default (`safety.rs` and `safety/`, by responsibility: `motw` the marks,
+`hash` and `worker` the fingerprints, `sniff` what a file really is, `vt` the reputation, `risk`,
+`gate` and `warn` the warnings). Every downloaded file carries where it came from, as browsers
+mark theirs: Windows' `Zone.Identifier` stream, macOS' quarantine and "Where from", Linux's
+`user.xdg.origin.url`; a direct download's part file gets it before its first byte, and it is
+looked at again once the file is complete and in place. Each finished file's SHA-256 is read on a
+thread of its own at background priority (capped while downloads run, cancelled with its
+download, resumed after a restart from the state saved with the list), its first bytes are
+checked against its name, and with the user's own VirusTotal key programs and archives are looked
+up by their hash within the free API's budget (the key in the keychain, as above). A file that
+warns is held at `dialogs::open_file` until the warning's Open anyway.
+
 The video tools (yt-dlp, and ffmpeg on Windows) live in the data folder's `tools` and are never
 asked for (`autohelpers.rs`). The Windows setup runs the installed program with
 `--install-helpers`, which gets what is missing with `mdm_tools::needed` and prints its progress

@@ -225,3 +225,17 @@ pub fn crash_now() {
     // SAFETY: none: a write through a null pointer, on purpose, to test the crash reports.
     unsafe { std::ptr::write_volatile(std::ptr::null_mut::<u32>(), 1) };
 }
+
+// ---- Background work (safety.rs) ----------------------------------------------------------------
+
+/// The calling thread in Windows' background mode: its processor, disk and memory priorities
+/// lowered, so hashing a large finished file never slows what the person is doing.
+pub fn background_thread() {
+    use windows_sys::Win32::System::Threading::{
+        GetCurrentThread, SetThreadPriority, THREAD_MODE_BACKGROUND_BEGIN,
+    };
+    // SAFETY: the pseudo-handle of the calling thread, always valid; no memory is passed.
+    unsafe {
+        SetThreadPriority(GetCurrentThread(), THREAD_MODE_BACKGROUND_BEGIN);
+    }
+}

@@ -1,0 +1,23 @@
+{
+  "data": {
+    "id": "8e1c3cd4b6e4ae0d4a1a5d5bbd3c1d0b1f6f4b1c1a2f39d1c1a1f4e8b7f6a5d4",
+    "type": "file",
+    "attributes": {
+      "type_description": "Win32 EXE",
+      "meaningful_name": "setup.exe",
+      "size": 1048576,
+      "last_analysis_date": 1764300000,
+      "last_analysis_stats": {
+        "malicious": 0,
+        "suspicious": 0,
+        "undetected": 58,
+        "harmless": 14,
+        "timeout": 1,
+        "confirmed-timeout": 0,
+        "failure": 0,
+        "type-unsupported": 4
+      },
+      "reputation": 12
+    }
+  }
+}
