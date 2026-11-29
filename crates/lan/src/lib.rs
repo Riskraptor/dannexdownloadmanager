@@ -10,7 +10,11 @@
 //!   this one; one listener, so one firewall question.
 //! * Every request carries a token of its pair's ([`keys`]); none is in an address or a log.
 //! * Found by quiet announcements on the local network ([`discovery`]) that only paired DDMs can
-//!   read.
+//!   read; over a cable straight between two computers too, which is used first while it
+//!   answers (`Inner::announced`).
+//! * Torrents: a DDM starting one asks its paired DDMs whether they share it now
+//!   ([`Lan::torrent_peers`]), and takes those that do as its first peers, directly (a router
+//!   that drops the local network's own announcements doesn't stand between them).
 //! * Used through the engine's multi-source downloads ([`finder`]): another DDM is one more
 //!   server, proven the same file, its bytes checked as every other server's, and dropped when
 //!   it lies; one still downloading says which parts it holds ([`ranges`]), and new ones as
@@ -25,8 +29,8 @@ pub mod peers;
 pub mod ranges;
 mod serve;
 
-use std::collections::HashMap;
-use std::net::SocketAddr;
+use std::collections::{HashMap, HashSet};
+use std::net::{IpAddr, SocketAddr};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicI64, Ordering};
 use std::sync::{Arc, Mutex, RwLock};
@@ -77,6 +81,37 @@ pub struct PeerView {
 /// How long a DDM heard from counts as there.
 const ONLINE_FOR: Duration = Duration::from_secs(600);
 
+/// Whether `addr` is on a cable straight between two computers: IPv4's link-local 169.254/16,
+/// which each takes when no router hands out addresses, and which no router passes. The
+/// fastest way to a paired DDM, often beside the home network's.
+pub(crate) fn on_cable(addr: SocketAddr) -> bool {
+    matches!(addr.ip(), IpAddr::V4(v) if v.is_link_local())
+}
+
+/// Where a paired DDM last heard from at `now` (`since` that long ago) is asked when it announces
+/// itself at `addr`, in turn: over the cable first while it was reached there lately and the
+/// announcement came over another network (the DDM is on both), then `addr`.
+fn ask_order(now: Option<(SocketAddr, Duration)>, addr: SocketAddr) -> Vec<SocketAddr> {
+    let cable = now
+        .filter(|(a, since)| on_cable(*a) && !on_cable(addr) && *since < ONLINE_FOR)
+        .map(|(a, _)| a);
+    cable.into_iter().chain([addr]).collect()
+}
+
+/// Whether an authenticated request from `from` says where a paired DDM is, heard from at `now`
+/// (`since` that long ago): yes, unless `from` is a cable it isn't reached over yet (its own
+/// firewall may keep the cable out even though its requests come in over it: left to its
+/// announcements, which are checked), or it is reached over a cable lately (a request over the
+/// home network doesn't say the cable is gone).
+fn request_says(now: Option<(SocketAddr, Duration)>, from: SocketAddr) -> bool {
+    match now {
+        Some((a, _)) if a == from => true,
+        _ if on_cable(from) => false,
+        Some((a, since)) => !(on_cable(a) && since < ONLINE_FOR),
+        None => true,
+    }
+}
+
 /// A paired DDM whose announcement came at a time too far from this clock's is asked its time
 /// at most this often.
 const CLOCK_ASK_EVERY: Duration = Duration::from_secs(60);
@@ -93,6 +128,9 @@ pub(crate) struct Inner {
     pub(crate) me: peers::Me,
     pub(crate) peers: Mutex<peers::Peers>,
     pub(crate) catalog: RwLock<Vec<Entry>>,
+    /// The torrents this DDM shares now (info hashes, lowercase) and the port its torrent
+    /// session listens on: what a paired DDM starting one of them is told (`serve::torrent`).
+    pub(crate) torrents: RwLock<(Option<u16>, HashSet<String>)>,
     pub(crate) pairing: Mutex<pair::State>,
     run: Mutex<Run>,
     /// Where each paired DDM was heard from last, and when (this run).
@@ -151,6 +189,7 @@ impl Lan {
                 me,
                 peers: Mutex::new(peers),
                 catalog: RwLock::default(),
+                torrents: RwLock::default(),
                 pairing: Mutex::default(),
                 run: Mutex::default(),
                 online: Mutex::default(),
@@ -206,6 +245,54 @@ impl Lan {
     pub fn finder(&self) -> Option<Arc<dyn mdm_engine::sources::Finder>> {
         (self.is_on() && !self.inner.peers.lock().unwrap().list().is_empty())
             .then(|| Arc::new(finder::LanFinder::new(&self.inner)) as _)
+    }
+
+    /// The torrents shared now (`hashes`, their info hashes) and the port the torrent session
+    /// listens on (None: it doesn't): a paired DDM starting one of them connects to this one at
+    /// once ([`Lan::torrent_peers`]).
+    pub fn set_torrents(&self, port: Option<u16>, hashes: impl IntoIterator<Item = String>) {
+        let hashes = hashes.into_iter().map(|h| h.to_ascii_lowercase()).collect();
+        *self.inner.torrents.write().unwrap() = (port, hashes);
+    }
+
+    /// The paired DDMs that share torrent `hash` now, at their torrent ports: asked over LAN
+    /// Boost (its HTTPS, the pair's token), all at once, each for 2 s at most. Empty while LAN
+    /// Boost is off or none is there.
+    pub async fn torrent_peers(&self, hash: &str) -> Vec<SocketAddr> {
+        if !self.is_on() {
+            return Vec::new();
+        }
+        let hash = hash.trim().to_ascii_lowercase();
+        let peers = self.inner.peers.lock().unwrap().list();
+        let mut asking = tokio::task::JoinSet::new();
+        for p in peers.into_iter().filter(|p| self.inner.is_online(&p.id)) {
+            let (Some(addr), Some(client)) = (self.inner.addr_of(&p.id), self.inner.client(&p))
+            else {
+                continue;
+            };
+            let headers = finder::headers(&self.inner, &p);
+            let hash = hash.clone();
+            asking.spawn(async move {
+                let r = client
+                    .post(format!("https://{addr}/lan/torrent"))
+                    .headers(headers)
+                    .json(&serve::TorrentAsk { hash })
+                    .timeout(Duration::from_secs(2))
+                    .send()
+                    .await
+                    .ok()
+                    .filter(|r| r.status().is_success())?;
+                let here: serve::TorrentHere = r.json().await.ok()?;
+                (here.port != 0).then(|| SocketAddr::new(addr.ip(), here.port))
+            });
+        }
+        let mut out = Vec::new();
+        while let Some(r) = asking.join_next().await {
+            if let Ok(Some(a)) = r {
+                out.push(a);
+            }
+        }
+        out
     }
 
     /// The paired DDMs.
@@ -380,13 +467,34 @@ impl Inner {
 
     /// An announcement says paired DDM `id` is at `addr` (anyone on the network could have
     /// played it back). Its usual address: it is there. Another one: believed only once an
-    /// authenticated request to it was answered (`check`).
+    /// authenticated request to it was answered (`check`). A DDM reached over a cable lately
+    /// that announces itself on the home network too (it is on both) is asked over the cable
+    /// first, and stays there while it answers; the home network once it doesn't (unplugged).
     pub(crate) fn announced(self: &Arc<Self>, id: &str, addr: SocketAddr) {
         if self.addr_of(id) == Some(addr) {
             self.heard(id, addr);
             return;
         }
-        self.check(id, addr);
+        let now = self.online_since(id);
+        self.check(id, ask_order(now, addr));
+    }
+
+    /// Where paired DDM `id` was heard from in this run, and how long ago.
+    fn online_since(&self, id: &str) -> Option<(SocketAddr, Duration)> {
+        self.online
+            .lock()
+            .unwrap()
+            .get(id)
+            .map(|(a, t)| (*a, t.elapsed()))
+    }
+
+    /// An authenticated request from paired DDM `id` came from `addr` (its listener's port):
+    /// it is there, as [`request_says`] decides (Windows counts a cable without a router as a
+    /// public network, which its firewall may keep closed).
+    pub(crate) fn requested(&self, id: &str, addr: SocketAddr) {
+        if request_says(self.online_since(id), addr) {
+            self.heard(id, addr);
+        }
     }
 
     /// An announcement tagged by paired DDM `id` came at a time too far from this clock's: its
@@ -401,7 +509,7 @@ impl Inner {
             }
             c.asked = Some(Instant::now());
         }
-        self.check(id, addr);
+        self.check(id, vec![addr]);
     }
 
     /// A fresh announcement of paired DDM `id` was taken: its clock is near enough.
@@ -411,9 +519,10 @@ impl Inner {
         }
     }
 
-    /// Asks paired DDM `id` whether it is at `addr` (`/lan/ping`, with the pair's token, through
-    /// a connection that trusts its authority alone): there if it answers, its clock noted.
-    fn check(self: &Arc<Self>, id: &str, addr: SocketAddr) {
+    /// Asks paired DDM `id` whether it is at each of `addrs` in turn (`/lan/ping`, with the
+    /// pair's token, through a connection that trusts its authority alone): there at the first
+    /// one it answers at, its clock noted.
+    fn check(self: &Arc<Self>, id: &str, addrs: Vec<SocketAddr>) {
         let Some(peer) = self.peers.lock().unwrap().get(id).cloned() else {
             return;
         };
@@ -422,22 +531,25 @@ impl Inner {
         }
         let inner = self.clone();
         self.rt.spawn(async move {
-            let answer = match inner.client(&peer) {
-                Some(c) => c
-                    .get(format!("https://{addr}/lan/ping"))
-                    .headers(finder::headers(&inner, &peer))
-                    .send()
-                    .await
-                    .ok()
-                    .filter(|r| r.status().is_success()),
-                None => None,
-            };
-            let time = match answer {
-                Some(r) => Some(r.json::<serve::Pong>().await.map(|p| p.time).ok()),
-                None => None,
-            };
+            let mut found = None;
+            for addr in addrs {
+                let answer = match inner.client(&peer) {
+                    Some(c) => c
+                        .get(format!("https://{addr}/lan/ping"))
+                        .headers(finder::headers(&inner, &peer))
+                        .send()
+                        .await
+                        .ok()
+                        .filter(|r| r.status().is_success()),
+                    None => None,
+                };
+                if let Some(r) = answer {
+                    found = Some((addr, r.json::<serve::Pong>().await.map(|p| p.time).ok()));
+                    break;
+                }
+            }
             inner.checking.lock().unwrap().remove(&peer.id);
-            if let Some(time) = time {
+            if let Some((addr, time)) = found {
                 inner.heard(&peer.id, addr);
                 if let Some(t) = time {
                     inner.clock_is(&peer.id, t - inner.now_secs());
@@ -521,5 +633,57 @@ impl Inner {
             .ok()?;
         clients.insert(peer.id.clone(), c.clone());
         Some(c)
+    }
+}
+
+#[cfg(test)]
+mod cable_tests {
+    use super::*;
+
+    fn at(s: &str) -> SocketAddr {
+        s.parse().unwrap()
+    }
+
+    const CABLE: &str = "169.254.88.16:8463";
+    const WIFI: &str = "192.168.88.16:8463";
+
+    /// A DDM on both a cable and the home network is asked over the cable first while it was
+    /// reached there lately; the home network alone once the cable is old news, or when it is
+    /// the cable that announced.
+    #[test]
+    fn the_cable_is_asked_first_while_it_answers() {
+        let lately = Some((at(CABLE), Duration::from_secs(30)));
+        assert_eq!(ask_order(lately, at(WIFI)), vec![at(CABLE), at(WIFI)]);
+        let long_ago = Some((at(CABLE), ONLINE_FOR + Duration::from_secs(1)));
+        assert_eq!(ask_order(long_ago, at(WIFI)), vec![at(WIFI)]);
+        let on_wifi = Some((at(WIFI), Duration::from_secs(30)));
+        assert_eq!(ask_order(on_wifi, at(CABLE)), vec![at(CABLE)]);
+        assert_eq!(ask_order(None, at(WIFI)), vec![at(WIFI)]);
+        assert!(on_cable(at(CABLE)) && !on_cable(at(WIFI)));
+        assert!(
+            !on_cable(at("[fe80::1]:8463")),
+            "IPv6's link-local has no zone in a URL"
+        );
+    }
+
+    /// A request's address is believed as before on the home network; a cable's only once
+    /// checked (announcements), and a cable in use isn't left for a request over Wi-Fi.
+    #[test]
+    fn a_request_over_a_cable_is_not_believed_unchecked() {
+        let lately = Duration::from_secs(30);
+        assert!(request_says(None, at(WIFI)));
+        assert!(request_says(
+            Some((at(WIFI), lately)),
+            at("192.168.88.17:8463")
+        ));
+        assert!(
+            !request_says(None, at(CABLE)),
+            "its firewall may keep the cable out"
+        );
+        assert!(!request_says(Some((at(WIFI), lately)), at(CABLE)));
+        assert!(request_says(Some((at(CABLE), lately)), at(CABLE)));
+        assert!(!request_says(Some((at(CABLE), lately)), at(WIFI)));
+        let long_ago = ONLINE_FOR + Duration::from_secs(1);
+        assert!(request_says(Some((at(CABLE), long_ago)), at(WIFI)));
     }
 }

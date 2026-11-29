@@ -104,7 +104,9 @@ pub struct Details {
 
 impl Run {
     /// Start (or resume) `spec`'s torrent, at most `limit` bytes/s down for this torrent (and
-    /// its own upload limit, `spec.upload_limit`).
+    /// its own upload limit, `spec.upload_limit`); `lan`: LAN Boost while on, which gives the
+    /// paired DDMs sharing it as its first peers.
+    #[allow(clippy::too_many_arguments)]
     pub fn start(
         host: &Host,
         rt: &tokio::runtime::Handle,
@@ -113,6 +115,7 @@ impl Run {
         known: HashSet<String>,
         limit: Option<u64>,
         keep_sharing: bool,
+        lan: Option<mdm_lan::Lan>,
     ) -> Run {
         let state = Arc::new(Mutex::new(RunState::Starting));
         let own = Arc::new(Mutex::new((limit, spec.upload_limit)));
@@ -140,6 +143,17 @@ impl Run {
                     // A magnet's first start: the peers its file list came from first.
                     let mut peers = host.take_met(&spec2.hash);
                     peers.extend(lab_peers());
+                    // The paired DDMs that share it now (LAN Boost): first, directly.
+                    if let Some(lan) = &lan {
+                        let near = lan.torrent_peers(&spec2.hash).await;
+                        if !near.is_empty() {
+                            tracing::info!(
+                                "torrents: {} paired DDM(s) share it: asked first",
+                                near.len()
+                            );
+                        }
+                        peers.splice(0..0, near);
+                    }
                     t.add(&bytes, &spec2.folder, spec2.files.clone(), peers, false)
                         .await
                         .map_err(|e| crate::errors::torrent(&e))?;

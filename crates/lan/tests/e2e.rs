@@ -576,3 +576,25 @@ async fn a_speed_limit_holds_the_internet_back_not_the_lan() {
         d.events
     );
 }
+
+/// A torrent started on one computer finds the other at once when that one shares it: asked
+/// over LAN Boost (no announcement the router could drop), its torrent port given; a torrent it
+/// doesn't share, or LAN Boost off, gives none.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_torrent_finds_the_paired_computer_that_shares_it() {
+    let (a, b) = paired("LIVING-ROOM-PC", "WORK-PC").await;
+    let hash = "C0FFEE00C0FFEE00C0FFEE00C0FFEE00C0FFEE00";
+    b.lan.set_torrents(Some(51413), [hash.to_owned()]);
+    let at = a.lan.address_of(&b.lan.id()).expect("known since pairing");
+    assert_eq!(
+        a.lan.torrent_peers(&hash.to_lowercase()).await,
+        vec![std::net::SocketAddr::new(at.ip(), 51413)]
+    );
+    assert!(a.lan.torrent_peers(&"ab".repeat(20)).await.is_empty());
+    // Its torrent session not listening: nothing to connect to.
+    b.lan.set_torrents(None, [hash.to_owned()]);
+    assert!(a.lan.torrent_peers(hash).await.is_empty());
+    b.lan.set_torrents(Some(51413), [hash.to_owned()]);
+    a.off();
+    assert!(a.lan.torrent_peers(hash).await.is_empty(), "LAN Boost off");
+}

@@ -538,8 +538,19 @@ impl App {
         let Some(spec) = item.torrent.clone() else {
             return;
         };
-        let run =
-            crate::torrents::Run::start(&host, &rt, &spec, item.url.clone(), known, limit, share);
+        // LAN Boost on: the paired DDMs that share it are its first peers.
+        let lan = self.lan.clone().filter(|l| l.is_on());
+        let Some(item) = self.item(id) else { return };
+        let run = crate::torrents::Run::start(
+            &host,
+            &rt,
+            &spec,
+            item.url.clone(),
+            known,
+            limit,
+            share,
+            lan,
+        );
         item.note(if item.downloaded > 0 {
             // i18n: event log entry, past tense: the download resumed (just now)
             crate::i18n::t("Resumed")

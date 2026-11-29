@@ -47,8 +47,22 @@ from that computer as well as from the internet. In the progress window, its con
   at once, and its new parts as they arrive; meanwhile this computer's own connections fetch the
   parts the other one isn't fetching, and give them back. A computer that goes away midway is left
   out, and the rest comes from the internet.
-- **Torrents** find each other on the home network too (BitTorrent's local peer discovery is on
-  while LAN Boost is).
+- **Torrents**: a torrent you add on one computer asks your paired DDMs whether they share it
+  now (finished and still shared, or downloading), and takes each one that does as its first
+  peer, at home-network speed, over the cable too. They also find each other the usual way
+  (BitTorrent's local peer discovery is on while LAN Boost is), which some routers block between
+  Wi-Fi devices. A torrent the first computer stopped sharing (stopped, removed, or a sharing
+  limit reached in Torrent settings) can't come from it.
+
+## A cable between two computers
+
+A network cable plugged straight from one computer into the other works too, with or without
+your home network beside it: each computer takes an address of its own on the cable
+(`169.254.x.x`), and LAN Boost finds the other one there. When the two are on both, the cable is
+used first while it answers, and the home network when it doesn't (unplugged). Windows counts a
+cable with no router at its end as an unidentified, public network: unless DDM is allowed on
+public networks in Windows Defender Firewall, the other computer can't reach this one over the
+cable, and LAN Boost uses your home network between them instead.
 
 ## Checked piece by piece
 

@@ -1,5 +1,6 @@
 //! LAN Boost's side in the main window's work (crate::lan, crates/lan): the download list handed
-//! over as what the paired DDMs may get, once a second while LAN Boost is on.
+//! over as what the paired DDMs may get, and the torrents shared now with the torrent session's
+//! port, once a second while LAN Boost is on.
 
 use super::*;
 
@@ -15,5 +16,17 @@ impl App {
         }
         self.lan_handed = Instant::now();
         lan.set_catalog(crate::lan::catalog(&self.items));
+        // The torrents running now (downloading or shared), as a paired DDM starting one asks.
+        let port = self
+            .torrent_host
+            .get()
+            .and_then(|t| t.listen_addr())
+            .map(|a| a.port());
+        let running = self
+            .items
+            .iter()
+            .filter(|i| i.live.is_some())
+            .filter_map(|i| i.torrent.as_ref().map(|t| t.hash.clone()));
+        lan.set_torrents(port, running);
     }
 }

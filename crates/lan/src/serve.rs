@@ -1,6 +1,7 @@
 //! LAN Boost's routes on the remote control's listener (`/lan/…`): pairing (`pair::answer`), and
 //! for paired DDMs only, their token checked on every request: `find` (is this file here?),
-//! `have/{id}` (which parts of it, while it downloads) and `file/{id}` (its bytes, by ranges).
+//! `have/{id}` (which parts of it, while it downloads), `file/{id}` (its bytes, by ranges) and
+//! `torrent` (is this torrent shared here, and at which port?).
 //! An unpaired device gets 401 and nothing else; a file is named by an id of its own
 //! (`Me::file_id`), never its path, and only the files in the download list are there. Every
 //! route answers the local network only (the listener may be on a public address, chosen in
@@ -38,12 +39,13 @@ pub(crate) fn router(inner: Arc<Inner>) -> Router {
         .route("/lan/find", post(find))
         .route("/lan/have/{id}", get(have))
         .route("/lan/file/{id}", get(file))
+        .route("/lan/torrent", post(torrent))
         .layer(axum::extract::DefaultBodyLimit::max(BODY_MOST))
         .layer(axum::middleware::from_fn(local_only))
         .with_state(inner)
 }
 
-/// From a private or loopback address only: 403 to anything else.
+/// From a private (a cable's link-local too) or loopback address only: 403 to anything else.
 async fn local_only(req: axum::extract::Request, next: axum::middleware::Next) -> Response {
     let local = req
         .extensions()
@@ -56,6 +58,31 @@ async fn local_only(req: axum::extract::Request, next: axum::middleware::Next) -
         return refuse(StatusCode::FORBIDDEN, "not-local");
     }
     next.run(req).await
+}
+
+/// A paired DDM starting a torrent asks whether this one shares it now (`Lan::torrent_peers`).
+#[derive(Serialize, serde::Deserialize)]
+pub(crate) struct TorrentAsk {
+    /// Its info hash.
+    pub(crate) hash: String,
+}
+
+/// This one shares it: the port its torrent session listens on.
+#[derive(Serialize, serde::Deserialize)]
+pub(crate) struct TorrentHere {
+    pub(crate) port: u16,
+}
+
+/// Whether this DDM shares torrent `hash` now: its torrent port when it does (the two then trade
+/// its pieces directly), 404 otherwise.
+async fn torrent(s: S, _: Paired, Json(b): Json<TorrentAsk>) -> Response {
+    let (port, hashes) = &*s.torrents.read().unwrap();
+    match port {
+        Some(port) if hashes.contains(&b.hash.trim().to_ascii_lowercase()) => {
+            Json(TorrentHere { port: *port }).into_response()
+        }
+        _ => refuse(StatusCode::NOT_FOUND, "not-here"),
+    }
 }
 
 /// The answer to a ping: this computer's time (seconds since 1970).
@@ -111,7 +138,7 @@ impl FromRequestParts<Arc<Inner>> for Paired {
                         .and_then(|v| v.to_str().ok())
                         .and_then(|v| v.parse::<u16>().ok());
                     if let Some(port) = port {
-                        s.heard(&id, std::net::SocketAddr::new(addr.ip(), port));
+                        s.requested(&id, std::net::SocketAddr::new(addr.ip(), port));
                     }
                 }
                 Ok(Paired)

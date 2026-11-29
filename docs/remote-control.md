@@ -99,7 +99,8 @@ any more.
 ## Where it listens
 
 - **Listen on**: **Every local network address** (the default) listens on each private address of
-  the computer (`192.168.x.x`, `10.x.x.x`, `172.16–31.x.x`, and IPv6's `fd…`), one by one, and
+  the computer (`192.168.x.x`, `10.x.x.x`, `172.16–31.x.x`, IPv6's `fd…`, and a cable straight to
+  another computer's `169.254.x.x`), one by one, and
   follows them when you join another network. **This computer only** listens on `127.0.0.1`. Or
   pick one address of one adapter.
 - **Port**: `8463` unless another program uses it; then pick another (1024 to 65535).
@@ -116,7 +117,8 @@ What keeps the remote control safe, in short:
 - **Paired devices only**: every request but pairing needs the token the device got when it
   paired. A pairing code works once, for ten minutes, with five tries, and tries are slowed down.
   The settings keep a fingerprint of each token, not the token.
-- **Your local network only**: DDM listens on the computer's private addresses, one by one, never
+- **Your local network only**: DDM listens on the computer's private addresses (and a cable's,
+  which only the computer at its other end reaches), one by one, never
   on every address at once.
 - **Encrypted**: HTTPS, with a certificate made on your computer and kept; its fingerprint is in
   Options, to compare with the one the phone's browser shows. Installed on a phone, DDM's

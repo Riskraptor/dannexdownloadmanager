@@ -20,32 +20,47 @@ const HELLO_EVERY: Duration = Duration::from_secs(300);
 const ADDRESSES_EVERY: Duration = Duration::from_secs(10);
 
 /// The nonces of the last hellos sent: their echo (a broadcast comes back) is this DDM's own.
-const OWN_KEPT: usize = 16;
+const OWN_KEPT: usize = 32;
 
-/// The private IPv4 addresses of this computer.
+/// The private IPv4 addresses of this computer, a cable's link-local one too.
 fn local_v4() -> Vec<Ipv4Addr> {
     let mut v: Vec<Ipv4Addr> = mdm_engine::net::adapters()
         .iter()
-        .flat_map(|a| a.v4.iter().copied())
-        .filter(|ip| ip.is_private())
+        .flat_map(|a| {
+            let cable = a.local_only.iter().filter_map(|ip| match ip {
+                IpAddr::V4(v) => Some(*v),
+                IpAddr::V6(_) => None,
+            });
+            a.v4.iter().copied().chain(cable)
+        })
+        .filter(|ip| ip.is_private() || ip.is_link_local())
         .collect();
     v.sort();
     v.dedup();
     v
 }
 
+/// The broadcasts that reach every computer next to `local`: its /24's, which home routers use,
+/// and for a cable's 169.254.x.x its /16's too, the size every system gives it.
+fn broadcasts(local: &[Ipv4Addr]) -> Vec<SocketAddr> {
+    let mut out = vec![SocketAddr::from(([255, 255, 255, 255], packet::PORT))];
+    for ip in local {
+        let [a, b, c, _] = ip.octets();
+        out.push(SocketAddr::from(([a, b, c, 255], packet::PORT)));
+        if ip.is_link_local() {
+            out.push(SocketAddr::from(([169, 254, 255, 255], packet::PORT)));
+        }
+    }
+    out.sort();
+    out.dedup();
+    out
+}
+
 impl Targets {
     fn addresses(&self) -> Vec<SocketAddr> {
         match self {
             Targets::Fixed(to) => to.clone(),
-            Targets::Broadcast => {
-                let mut out = vec![SocketAddr::from(([255, 255, 255, 255], packet::PORT))];
-                for ip in local_v4() {
-                    let [a, b, c, _] = ip.octets();
-                    out.push(SocketAddr::from(([a, b, c, 255], packet::PORT)));
-                }
-                out
-            }
+            Targets::Broadcast => broadcasts(&local_v4()),
         }
     }
 }
@@ -63,8 +78,20 @@ impl Here {
         let _ = self.sock.send_to(bytes, to).await;
     }
 
-    /// A hello to every target, tagged for every paired DDM. False when there is nothing to
-    /// say yet (no listener, nothing paired).
+    /// A nonce of this DDM's own, kept to know its echo.
+    fn own_nonce(&mut self) -> [u8; 8] {
+        let nonce: [u8; 8] = crate::keys::random(8).try_into().unwrap_or([0; 8]);
+        self.own.push_back(nonce);
+        while self.own.len() > OWN_KEPT {
+            self.own.pop_front();
+        }
+        nonce
+    }
+
+    /// A hello to every target, tagged for every paired DDM, each with a nonce of its own: a
+    /// DDM reached both over a cable and over the home network takes both (one nonce would be
+    /// taken once, where it came first) and so learns both addresses. False when there is
+    /// nothing to say yet (no listener, nothing paired).
     async fn hello(&mut self, inner: &Inner) -> bool {
         let Some(port) = inner.port() else {
             return false;
@@ -80,13 +107,9 @@ impl Here {
         if keys.is_empty() {
             return true;
         }
-        let nonce: [u8; 8] = crate::keys::random(8).try_into().unwrap_or([0; 8]);
-        self.own.push_back(nonce);
-        while self.own.len() > OWN_KEPT {
-            self.own.pop_front();
-        }
-        let bytes = packet::hello(false, port, inner.minute_now(), nonce, &keys);
         for to in self.targets.addresses() {
+            let nonce = self.own_nonce();
+            let bytes = packet::hello(false, port, inner.minute_now(), nonce, &keys);
             self.send(&bytes, to).await;
         }
         true
@@ -152,8 +175,7 @@ impl Here {
                     && let Some(own_port) = inner.port()
                 {
                     let mine: Vec<Vec<u8>> = tagged.iter().map(|&i| keys[i].clone()).collect();
-                    let n: [u8; 8] = crate::keys::random(8).try_into().unwrap_or([0; 8]);
-                    self.own.push_back(n);
+                    let n = self.own_nonce();
                     let reply = packet::hello(true, own_port, inner.minute_now(), n, &mine);
                     self.send(&reply, from).await;
                 }
@@ -234,5 +256,29 @@ pub(super) async fn run(
             owed = false;
             last_hello = Instant::now();
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A cable's address (each computer took a 169.254.x.x of its own) is broadcast to as a
+    /// home network's is, its /16 too; each broadcast once.
+    #[test]
+    fn a_cable_is_broadcast_to() {
+        let ip = |s: &str| s.parse::<Ipv4Addr>().unwrap();
+        let to = |s: &str| SocketAddr::new(s.parse().unwrap(), packet::PORT);
+        let got = broadcasts(&[ip("169.254.88.16"), ip("169.254.1.2"), ip("192.168.88.10")]);
+        assert_eq!(
+            got,
+            vec![
+                to("169.254.1.255"),
+                to("169.254.88.255"),
+                to("169.254.255.255"),
+                to("192.168.88.255"),
+                to("255.255.255.255"),
+            ]
+        );
     }
 }

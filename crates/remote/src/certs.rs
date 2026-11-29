@@ -436,6 +436,8 @@ mod tests {
             "localhost".to_owned(),
             "192.168.1.20".to_owned(),
             "fd00::20".to_owned(),
+            // A cable straight to another computer (LAN Boost).
+            "169.254.88.16".to_owned(),
             // Never vouched for: left out of the certificate.
             "203.0.113.9".to_owned(),
             "example.com".to_owned(),
@@ -444,7 +446,7 @@ mod tests {
         let cert = std::fs::read(dir.path().join("cert.der")).unwrap();
         let issuer = std::fs::read(dir.path().join("issuer.der")).unwrap();
         let chain = vec![cert, issuer.clone()];
-        for ok in ["192.168.1.20", "localhost", "fd00::20"] {
+        for ok in ["192.168.1.20", "localhost", "fd00::20", "169.254.88.16"] {
             verify(&id.ca, &chain, ok).unwrap_or_else(|e| panic!("{ok}: {e}"));
         }
         for refused in ["203.0.113.9", "example.com", "192.168.1.21"] {

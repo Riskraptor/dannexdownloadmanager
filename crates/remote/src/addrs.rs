@@ -10,11 +10,12 @@ use mdm_engine::net::Adapter;
 /// proxy on the same computer).
 pub const THIS_COMPUTER: &str = "127.0.0.1";
 
-/// A private address that the internet can't reach: IPv4's 10/8, 172.16/12 and 192.168/16, and
+/// A private address that the internet can't reach: IPv4's 10/8, 172.16/12 and 192.168/16, its
+/// link-local 169.254/16 (a cable straight to another computer, which no router passes), and
 /// IPv6's unique local fc00::/7.
 pub fn is_local_network(ip: IpAddr) -> bool {
     match ip {
-        IpAddr::V4(v) => v.is_private(),
+        IpAddr::V4(v) => v.is_private() || v.is_link_local(),
         IpAddr::V6(v) => (v.segments()[0] & 0xfe00) == 0xfc00,
     }
 }
@@ -25,9 +26,12 @@ pub fn is_local_network(ip: IpAddr) -> bool {
 /// isn't there now, and never an unspecified address.
 pub fn chosen(listen: &str, adapters: &[Adapter]) -> Vec<IpAddr> {
     let listen = listen.trim();
+    // A cable's IPv4 address (169.254.x.x) too; not IPv6's link-local fe80::, which means
+    // nothing without its adapter's zone (`%3`), and an address in a URL can't carry one.
     let all = |a: &Adapter| -> Vec<IpAddr> {
         a.v4.iter()
             .map(|v| IpAddr::V4(*v))
+            .chain(a.local_only.iter().copied().filter(IpAddr::is_ipv4))
             .chain(a.v6.iter().map(|v| IpAddr::V6(*v)))
             .collect()
     };
@@ -58,15 +62,17 @@ pub fn chosen(listen: &str, adapters: &[Adapter]) -> Vec<IpAddr> {
 }
 
 /// How likely a phone reaches `ip`, best first: a home network's 192.168/16, then 10/8, then
-/// 172.16/12 (often a virtual machine's or a container's own network), IPv6, this computer.
+/// 172.16/12 (often a virtual machine's or a container's own network), IPv6, a cable's
+/// 169.254/16 (another computer at its other end, never a phone), this computer.
 pub fn rank(ip: IpAddr) -> u8 {
     match ip {
         IpAddr::V4(v) if v.octets()[0] == 192 => 0,
         IpAddr::V4(v) if v.octets()[0] == 10 => 1,
         IpAddr::V4(v) if v.is_private() => 2,
-        IpAddr::V4(v) if !v.is_loopback() => 3,
+        IpAddr::V4(v) if !v.is_loopback() && !v.is_link_local() => 3,
         IpAddr::V6(v) if !v.is_loopback() => 4,
-        _ => 5,
+        IpAddr::V4(v) if v.is_link_local() => 5,
+        _ => 6,
     }
 }
 
@@ -139,6 +145,47 @@ mod tests {
             v6: v6.iter().map(|s| s.parse().unwrap()).collect(),
             local_only: Vec::new(),
         }
+    }
+
+    /// A cable straight to another computer (no router hands out an address: each takes a
+    /// 169.254.x.x of its own) is listened on, as a home network is; its IPv6 fe80:: isn't.
+    #[test]
+    fn a_cable_to_another_computer_is_listened_on() {
+        let mut cable = adapter("Ethernet", &[], &[]);
+        cable.local_only = vec![
+            "169.254.160.239".parse().unwrap(),
+            "fe80::5".parse().unwrap(),
+        ];
+        let list = [adapter("Wi-Fi", &["192.168.88.10"], &[]), cable];
+        let ip = |s: &str| s.parse::<IpAddr>().unwrap();
+        assert_eq!(
+            chosen("", &list),
+            vec![ip("169.254.160.239"), ip("192.168.88.10")]
+        );
+        assert_eq!(chosen("ethernet", &list), vec![ip("169.254.160.239")]);
+        assert_eq!(chosen("169.254.160.239", &list).len(), 1);
+        assert!(chosen("fe80::5", &list).is_empty());
+        assert!(is_local_network(ip("169.254.1.2")));
+        assert!(!is_local_network(ip("fe80::5")));
+        assert!(!is_local_network(ip("81.2.3.4")));
+        // A phone is shown the home network's address first, the cable's last but this
+        // computer's.
+        let mut all = vec![
+            ip("127.0.0.1"),
+            ip("169.254.160.239"),
+            ip("fd12::5"),
+            ip("192.168.88.10"),
+        ];
+        all.sort_by_key(|a| rank(*a));
+        assert_eq!(
+            all,
+            vec![
+                ip("192.168.88.10"),
+                ip("fd12::5"),
+                ip("169.254.160.239"),
+                ip("127.0.0.1")
+            ]
+        );
     }
 
     #[test]

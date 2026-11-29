@@ -296,7 +296,26 @@ impl State {
             return View::Closed;
         }
         self.found.retain(|(_, t)| t.elapsed() < FOUND_FOR);
-        View::Looking(self.found.iter().map(|(f, _)| f.clone()).collect())
+        // A DDM heard both over a cable and over the home network is listed once, at its home
+        // network address: pairing there works as it always did, where a firewall may keep the
+        // cable out (LAN Boost moves to the cable afterwards when it answers there). Only its
+        // cable listing is left out, and only beside one with its name: an announcement from
+        // another home network address is still listed beside it, never in its place.
+        let shadowed = |f: &Found| {
+            crate::on_cable(f.addr)
+                && self
+                    .found
+                    .iter()
+                    .any(|(g, _)| g.id == f.id && g.name == f.name && !crate::on_cable(g.addr))
+        };
+        View::Looking(
+            self.found
+                .iter()
+                .map(|(f, _)| f)
+                .filter(|f| !shadowed(f))
+                .cloned()
+                .collect(),
+        )
     }
 }
 
@@ -478,6 +497,35 @@ mod tests {
         t.session = Some(answering('c'));
         agreed(&mut t);
         assert_eq!(t.begin(&"a".repeat(32), None), None, "a code is shown");
+    }
+
+    /// A DDM heard over a cable and over the home network is listed once, at its home network
+    /// address; one heard only over a cable is listed there; a cable announcement with another
+    /// name is listed beside it.
+    #[test]
+    fn a_ddm_on_a_cable_and_the_home_network_is_listed_once() {
+        let mut s = State::default();
+        s.open();
+        let cable = Found {
+            addr: "169.254.88.16:8463".parse().unwrap(),
+            ..found('a')
+        };
+        s.heard(cable.clone());
+        let View::Looking(l) = s.view() else { panic!() };
+        assert_eq!(l, vec![cable.clone()], "a cable alone is listed");
+        s.heard(found('a'));
+        let View::Looking(l) = s.view() else { panic!() };
+        assert_eq!(l, vec![found('a')]);
+        let other = Found {
+            name: "Not PC-a".into(),
+            addr: "169.254.1.2:8463".parse().unwrap(),
+            ..cable.clone()
+        };
+        s.heard(other.clone());
+        let View::Looking(l) = s.view() else { panic!() };
+        assert_eq!(l, vec![found('a'), other]);
+        // Still picked by its cable address when asked so.
+        assert_eq!(s.begin(&cable.id, Some(cable.addr)), Some(cable));
     }
 
     /// A flood of announcements can't push the list past its size; one that claims another's id

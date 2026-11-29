@@ -3,8 +3,9 @@
 //! by the DDMs it is tagged for (`packet`: nobody else can read it); a Pair window's `pair`
 //! announcement every second while it is open. Nothing is sent or listened for while LAN Boost
 //! is off. IPv4 broadcast only (a home network has it; IPv6 has no broadcast): the limited
-//! broadcast and each private address's /24 one, which home routers use. Packets from anything
-//! but a private or loopback address are ignored.
+//! broadcast and each private address's /24 one, which home routers use, and a cable's
+//! 169.254/16 (two computers wired straight together). Packets from anything but a private,
+//! link-local or loopback address are ignored.
 
 pub mod packet;
 mod socket;
