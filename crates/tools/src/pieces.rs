@@ -9,7 +9,10 @@
 //! as after its own download.
 //!
 //! A piece refused (401, 403, 404, 410: its signed address expired) has the list asked of yt-dlp
-//! again (`relink`), and the pieces go on from the new one.
+//! again (`relink`), and the pieces go on from the new one. A key is asked once for all the
+//! pieces it locks; refused, the list is asked again once (today's key address), and refused
+//! again the stream is yt-dlp's (`Ended::KeyRefused`): it asks a key's own server with the
+//! site's cookies for that server, which a format's cookies may not hold.
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -356,6 +359,8 @@ pub enum Ended {
     Done(u64),
     Stopped,
     Failed(String),
+    /// Its key's server refused it, after the list was asked again: yt-dlp's to download.
+    KeyRefused(String),
 }
 
 /// Asks yt-dlp again for the stream's pieces (a refused piece: their addresses expired).
@@ -366,6 +371,8 @@ enum PieceError {
     Dead(String),
     Again(String),
     Stopped,
+    /// The key the piece is locked with was refused (401, 403, 404, 410).
+    KeyRefused(String),
 }
 
 /// What every connection shares.
@@ -376,7 +383,12 @@ struct Run {
     /// Bumped when the list is asked again: a piece of an older list asks again with the new.
     generation: AtomicU64,
     next: AtomicUsize,
-    keys: tokio::sync::Mutex<HashMap<Url, [u8; 16]>>,
+    /// Each key asked once: what its server gave, or why it refused.
+    keys: tokio::sync::Mutex<HashMap<Url, Result<[u8; 16], String>>>,
+    /// A refused key's list asked again (once): whether that gave a new list.
+    key_relist: tokio::sync::Mutex<Option<bool>>,
+    /// The list whose refused piece was noted last: one line for all its pieces.
+    noted: AtomicU64,
     dir: PathBuf,
     limiter: Arc<Limiter>,
     global: Option<Arc<Limiter>>,
@@ -455,6 +467,8 @@ pub async fn download(
         generation: AtomicU64::new(0),
         next: AtomicUsize::new(0),
         keys: Default::default(),
+        key_relist: Default::default(),
+        noted: AtomicU64::new(u64::MAX),
         dir: dir.clone(),
         limiter,
         global: opts.global.clone(),
@@ -485,6 +499,11 @@ pub async fn download(
     match failure {
         Some(PieceError::Stopped) => return Ended::Stopped,
         Some(PieceError::Dead(e) | PieceError::Again(e)) => return Ended::Failed(e),
+        // yt-dlp downloads the stream from its start: these pieces are no use to it.
+        Some(PieceError::KeyRefused(e)) => {
+            let _ = std::fs::remove_dir_all(&dir);
+            return Ended::KeyRefused(e);
+        }
         None if run.cancel.is_cancelled() => return Ended::Stopped,
         None => {}
     }
@@ -542,8 +561,16 @@ async fn connection(run: Arc<Run>, c: usize) -> Result<(), PieceError> {
             match fetch_piece(&run, c, i, &piece).await {
                 Ok(()) => break,
                 Err(PieceError::Stopped) => return Err(PieceError::Stopped),
+                Err(PieceError::KeyRefused(e)) => {
+                    if !key_relisted(&run, generation, &e).await {
+                        return Err(PieceError::KeyRefused(e));
+                    }
+                }
                 Err(PieceError::Dead(e)) => {
-                    run.shared.note(format!("Piece {}: {e}", i + 1));
+                    // One line for a list's refused pieces (its addresses expired together).
+                    if run.noted.swap(generation, Ordering::SeqCst) != generation {
+                        run.shared.note(format!("Piece {}: {e}", i + 1));
+                    }
                     if !relist(&run, generation).await {
                         return Err(PieceError::Dead(e));
                     }
@@ -620,11 +647,31 @@ fn set_conn(run: &Run, c: usize, f: impl FnOnce(&mut ConnView)) {
     }
 }
 
-/// The key at `uri` (16 bytes), fetched once.
+/// A refused key's list asked of yt-dlp again, once for all the connections (the first one
+/// asks, the others wait for its answer): true when there is a new list to try, its keys asked
+/// anew.
+async fn key_relisted(run: &Run, generation: u64, e: &str) -> bool {
+    let mut done = run.key_relist.lock().await;
+    if let Some(fresh) = *done {
+        return fresh && run.generation.load(Ordering::SeqCst) != generation;
+    }
+    run.shared.note(e.to_owned());
+    let fresh = relist(run, generation).await;
+    if fresh {
+        run.keys.lock().await.retain(|_, k| k.is_ok());
+    }
+    *done = Some(fresh);
+    fresh
+}
+
+/// The key at `uri` (16 bytes), asked once for all the pieces it locks: refused, every piece
+/// gets the refusal without asking again.
 async fn key_of(run: &Run, uri: &Url) -> Result<[u8; 16], PieceError> {
     let mut keys = run.keys.lock().await;
-    if let Some(k) = keys.get(uri) {
-        return Ok(*k);
+    match keys.get(uri) {
+        Some(Ok(k)) => return Ok(*k),
+        Some(Err(e)) => return Err(PieceError::KeyRefused(e.clone())),
+        None => {}
     }
     let resp = run
         .client
@@ -635,7 +682,13 @@ async fn key_of(run: &Run, uri: &Url) -> Result<[u8; 16], PieceError> {
         .map_err(|e| PieceError::Again(format!("the key: {e}")))?;
     let status = resp.status();
     if !status.is_success() {
-        return Err(dead_or_again(status.as_u16(), "the key"));
+        return Err(match dead_or_again(status.as_u16(), "the key") {
+            PieceError::Dead(e) => {
+                keys.insert(uri.clone(), Err(e.clone()));
+                PieceError::KeyRefused(e)
+            }
+            again => again,
+        });
     }
     let body = resp
         .bytes()
@@ -645,7 +698,7 @@ async fn key_of(run: &Run, uri: &Url) -> Result<[u8; 16], PieceError> {
         .as_ref()
         .try_into()
         .map_err(|_| PieceError::Dead(format!("the key is {} bytes, not 16", body.len())))?;
-    keys.insert(uri.clone(), key);
+    keys.insert(uri.clone(), Ok(key));
     Ok(key)
 }
 

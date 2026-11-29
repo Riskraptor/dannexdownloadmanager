@@ -92,7 +92,7 @@ pub(super) fn fetch_pieces(
     let mut cancelled = false;
     while !task.is_finished() {
         for note in shared.take_notes() {
-            report.note(format!("Format {}: {note}", s.format_id));
+            report.note(format!("{}{note}", plan.label(i)));
         }
         known[i] = shared.total(n, s.size);
         let sizes = sizes(plan, known);
@@ -120,7 +120,7 @@ pub(super) fn fetch_pieces(
     }
     let ended = engine.handle.block_on(task);
     for note in shared.take_notes() {
-        report.note(format!("Format {}: {note}", s.format_id));
+        report.note(format!("{}{note}", plan.label(i)));
     }
     *current.pieces.lock().unwrap() = None;
     current.busy.store(false, Ordering::Release);
@@ -128,14 +128,15 @@ pub(super) fn fetch_pieces(
         Ok(crate::pieces::Ended::Done(size)) => {
             known[i] = Some(size);
             report.note(format!(
-                "Format {}: {n} pieces joined into {}",
-                s.format_id,
+                "{}{n} pieces joined into {}",
+                plan.label(i),
                 s.path.display()
             ));
             Fetched::Done
         }
         Ok(crate::pieces::Ended::Stopped) => Fetched::Stopped,
         Ok(crate::pieces::Ended::Failed(e)) => Fetched::Failed(e),
+        Ok(crate::pieces::Ended::KeyRefused(_)) => Fetched::Helper(Helper::KeyRefused),
         Err(_) => Fetched::Failed("the pieces stopped on an internal error".into()),
     }
 }

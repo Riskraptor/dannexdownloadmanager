@@ -208,6 +208,7 @@ impl Master {
             automatic: Vec::new(),
             language: None,
             direct: false,
+            generic: false,
         })
     }
 }

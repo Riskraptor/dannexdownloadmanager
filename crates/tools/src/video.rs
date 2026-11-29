@@ -68,6 +68,9 @@ pub struct Progress {
     /// The file the run goes to (`dir/<stem>.<ext>`), once [`VideoJob::begin`]'s look on the
     /// job's own thread has said it (#743); None from `start_with`, whose place was given.
     pub place: Option<PathBuf>,
+    /// Its streams are all in: joined, merged or made the file asked for now (an MP3), no byte
+    /// more to come. Its share and its time left mean nothing then.
+    pub finishing: bool,
 }
 
 pub struct VideoJob {
@@ -268,6 +271,7 @@ impl VideoJob {
                 engine: None,
                 helper: None,
                 place: None,
+                finishing: false,
             })),
             current: Arc::new(crate::streams::Current::new(
                 engine.and_then(|e| e.opts.speed_limit),

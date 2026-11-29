@@ -813,7 +813,7 @@ fn the_choice_opens_download_video_with_its_quality() {
         add.selector, "b[height=720]",
         "DDM's own, never the browser's"
     );
-    assert_eq!(add.dest, folder.join("A talk_ in Lisbon.mp4"));
+    assert_eq!(add.dest, folder.join("A talk - in Lisbon.mp4"));
     assert_eq!(add.size, Some(60 * 2500 * 125));
     assert_eq!(add.context.cookies.as_deref(), Some("a=1"));
     // The look-up's yt-dlp answer goes with it, for the very choice made.

@@ -293,7 +293,8 @@ pub(crate) async fn hls_file(Path((name, file)): Path<(String, String)>) -> Resp
     }
     // #769: the same pieces encrypted with AES-128 (`enc.m3u8`): the first with an IV of its
     // own, the others with their sequence number's, all with `key.bin`.
-    if file == "enc.m3u8" {
+    // A key its server refuses (`nokey.m3u8`, `nokey.bin`: 403), the pieces the same.
+    if file == "enc.m3u8" || file == "nokey.m3u8" {
         let mut s = format!(
             "#EXTM3U
 #EXT-X-VERSION:3
@@ -318,7 +319,13 @@ enc{i}.ts
         }
         s += "#EXT-X-ENDLIST
 ";
+        if file == "nokey.m3u8" {
+            s = s.replace("key.bin", "nokey.bin");
+        }
         return text(M3U8, s);
+    }
+    if file == "nokey.bin" {
+        return StatusCode::FORBIDDEN.into_response();
     }
     if file == "key.bin" {
         return bytes("application/octet-stream", ENC_KEY.to_vec());

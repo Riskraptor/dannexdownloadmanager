@@ -900,7 +900,8 @@ impl App {
         {
             unseen.insert(0, (fi.url.clone(), fi.login.clone(), fi.context.clone()));
         }
-        while let Ok(inc) = self.commands.try_recv() {
+        while let Ok(mut inc) = self.commands.try_recv() {
+            super::incoming::name_by_title(&mut inc.cmd);
             if inc.reply.is_none()
                 && let Some(url) = inc
                     .cmd

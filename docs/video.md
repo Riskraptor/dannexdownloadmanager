@@ -103,7 +103,7 @@ For those, a new speed limit starts the download again with it, from where it wa
 
 ## Subtitles
 
-When the video has subtitles, the **Subtitles** list offers them: the uploader's own languages first (and **All the uploader's** when there are several), then the site's automatic captions, marked *automatic*. Of those, only the ones in the language spoken and their translations into English and your interface language are listed (marked *automatic translation*); sites like YouTube offer a machine translation into every language they know.
+When the video has subtitles, the **Subtitles** list offers them: the uploader's own languages first (and **All the uploader's** when there are several), then the site's automatic captions, marked *automatic*. Of those, only the ones in the language spoken, in English and in your interface language are listed. The site's machine translations aren't: YouTube refuses them to download programs more often than not, which only slowed the download down and ended with a notice.
 
 ![The Subtitles list of the video window, with Put them into the video](images/help/video-subtitles.webp)
 *Choose the subtitles; tick Put them into the video to keep them inside the file.*
@@ -112,9 +112,7 @@ When the video has subtitles, the **Subtitles** list offers them: the uploader's
 - **Put them into the video** puts them inside the file instead, as tracks you switch on in the player. It needs ffmpeg, and an MP4 or MKV video.
 - A sound-only choice (**Audio only**, MP3, Opus, FLAC) has no subtitles.
 
-DDM offers the same choice again for the next video when it has that language.
-
-YouTube refuses its automatic translations to download programs: an *automatic translation* comes with the captions it's made from, and when YouTube refuses the translation, those are saved instead (beside the video or inside it, as you chose), and the **Download complete** window says so.
+Each video starts with no subtitles chosen: you choose them for the videos you want them for, and the others aren't slowed down asking for them.
 
 A site may also refuse subtitles when it's asked too often. The video is saved all the same. DDM asks for the subtitles once more after 20 seconds, and if they still don't come, the **Download complete** window and the download's log say which ones are missing and why. Try them again later. When subtitles meant to go inside the video only come on that second try, they're saved beside it instead.
 

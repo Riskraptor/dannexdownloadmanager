@@ -76,7 +76,10 @@ impl App {
             Some((page, cmd)) => crate::videodlg::VideoDialog::for_page(dir, page, cmd),
             None => crate::videodlg::VideoDialog::new(dir),
         }
-        .with_subs(self.settings.video_subs.clone())
+        // Subtitles are asked for each video (#68): none ticked at first, so a choice made once
+        // never slows every video after it (a subscription that asks for them still takes the
+        // last languages chosen).
+        .with_subs(Default::default())
         .with_music_folder(music)
     }
 
@@ -304,7 +307,7 @@ impl App {
         self.items.reserve(add.entries.len());
         let mut ids = Vec::with_capacity(add.entries.len());
         for (page, title) in add.entries {
-            let stem = mdm_engine::naming::sanitize(&title);
+            let stem = mdm_engine::naming::nice_title(&title, Some(page.as_str()));
             let dest = stems.pick(&format!("{stem}.{}", add.ext));
             let id = self.push_item(
                 page,

@@ -2181,6 +2181,10 @@
 #. text in library.rs
 #. Library: under its title when it's empty
 	Finished videos and music show here.	Finished videos and music show here.
+#. text in the download list (sizes, speeds, status)
+#. a download's status: every part has come, and its file is being made from them now (a video's picture and sound joined into one file, an MP3 made); nothing more downloads
+#. the trailing ... means it is still going on: keep it
+	Finishing...	Finishing...
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Finland	Finland

@@ -61,6 +61,9 @@ pub enum Helper {
     Protected,
     /// yt-dlp gave no address (or no file name) to download it from.
     NoAddress,
+    /// Its key's server refused DDM (asked with the format's cookies, after a fresh list):
+    /// yt-dlp asks it with the site's cookies for that server.
+    KeyRefused,
 }
 
 impl Helper {
@@ -72,6 +75,7 @@ impl Helper {
             Helper::Protocol(p) => format!("its protocol ({p})"),
             Helper::Protected => "a protected stream".into(),
             Helper::NoAddress => "yt-dlp gave no address for it".into(),
+            Helper::KeyRefused => "the stream's key was refused to DDM".into(),
         }
     }
 }
@@ -117,6 +121,15 @@ pub struct Plan {
 }
 
 impl Plan {
+    /// What stream `i`'s lines in the download's log start with: nothing for a video of one
+    /// stream, "Stream 1 of 2: " beside another (a picture's and a sound's).
+    pub fn label(&self, i: usize) -> String {
+        match self.streams.len() {
+            0 | 1 => String::new(),
+            n => format!("Stream {} of {n}: ", i + 1),
+        }
+    }
+
     /// Every stream's size, as far as known: the progress's total from the start.
     pub fn total(&self) -> Option<u64> {
         self.streams.iter().map(|s| s.size).sum()

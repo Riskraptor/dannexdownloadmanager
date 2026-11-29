@@ -55,6 +55,7 @@ fn a_streams_variants_by_bitrate() {
         automatic: Vec::new(),
         language: None,
         direct: false,
+        generic: false,
     };
     let labels: Vec<String> = choices(&v, true)
         .into_iter()
@@ -478,7 +479,9 @@ fn subtitle_languages_worth_offering() {
                 "fr": [{"ext": "vtt", "name": "French"}],
                 "ar": [{"ext": "vtt", "name": "Arabic"}],
                 "ja": [{"ext": "vtt", "name": "Japanese"}],
-                "zu": [{"ext": "vtt", "name": "Zulu"}]
+                "zu": [{"ext": "vtt", "name": "Zulu"}],
+                "sw": [{"ext": "vtt", "name": "Swahili",
+                        "url": "https://www.youtube.com/api/timedtext?v=x&lang=en&tlang=sw"}]
             }}"#;
     let v = parse(json.as_bytes()).unwrap();
     let names: Vec<&str> = v.subtitles.iter().map(|t| t.name.as_str()).collect();
@@ -499,6 +502,11 @@ fn subtitle_languages_worth_offering() {
     .map(|(c, a)| (c.to_string(), *a))
     .collect();
     assert_eq!(offered, want);
+    // The site's machine translation into the interface language: never offered.
+    assert!(
+        sub_choices(&v, "sw").iter().all(|c| c.code != "sw"),
+        "a machine translation"
+    );
     // A page without any: nothing to offer.
     let none = parse(br#"{"title": "T", "formats": []}"#).unwrap();
     assert!(sub_choices(&none, "en").is_empty());

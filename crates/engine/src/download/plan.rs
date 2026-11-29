@@ -283,8 +283,7 @@ pub(super) async fn run_fresh(
         .and_then(|v| v.to_str().ok())
         .map(str::to_owned);
     let (dest, _reservation, file, part) = open_destination(&req.dest, size, &opts, || {
-        let cd = header_text(&head.headers, header::CONTENT_DISPOSITION);
-        name_for(cd.as_deref(), &final_url, unlocked.as_ref())
+        name_for(&head.headers, &final_url, unlocked.as_ref())
     })
     .await?;
     downloading(shared, &dest, size, ranges);
@@ -362,10 +361,7 @@ pub(super) async fn run_fresh(
             ttfb,
         });
         // Other servers with the same file, looked for beside it (never delaying it).
-        let server_name = {
-            let cd = header_text(&head.headers, header::CONTENT_DISPOSITION);
-            name_for(cd.as_deref(), &final_url, unlocked.as_ref())
-        };
+        let server_name = name_for(&head.headers, &final_url, unlocked.as_ref());
         let hashed = checksum.is_some() || opts.pieces.is_some();
         let _searching = search(
             &ctx,

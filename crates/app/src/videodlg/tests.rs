@@ -324,7 +324,7 @@ fn a_streams_file_is_named_after_its_page() {
     };
     let mut d = VideoDialog::for_page(PathBuf::from("."), src, context.clone());
     d.set_video(video());
-    assert_eq!(d.name, "A talk_ about download managers_.mp4");
+    assert_eq!(d.name, "A talk - about download managers.mp4");
     // No page title came (an older extension, or a page yt-dlp read itself): yt-dlp's.
     let mut d = VideoDialog::for_page(PathBuf::from("."), src, Default::default());
     d.set_video(video());
@@ -390,7 +390,7 @@ fn the_quality_menu_adds_what_the_window_would() {
                         default_subs(&v, c, &pref),
                         "{pref:?} {c:?}"
                     );
-                    assert_eq!(d.name, file_name(&v.title, c));
+                    assert_eq!(d.name, file_name(&v.title, page, c));
                 }
             }
         }
@@ -419,7 +419,7 @@ fn the_quality_menu_adds_what_the_window_would() {
             .is_empty(),
         "not on this page: none"
     );
-    assert_eq!(file_name(&v.title, mp4), "A talk_ in Lisbon.mp4");
+    assert_eq!(file_name(&v.title, page, mp4), "A talk - in Lisbon.mp4");
     // Named after its address (`talk`): the page's title, trimmed (#345).
     let hashed = Video {
         title: "talk".into(),

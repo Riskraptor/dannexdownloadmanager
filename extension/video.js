@@ -455,7 +455,8 @@
   // at once, faded until the pointer comes (`resting`), as the media the page plays is ready to
   // save. The pointer's own video keeps it; one played automatically gives it to the next.
   // A sound playing with nothing to point at gets it on its player's bar (dockOn). What the player
-  // plays is asked for once it has played a second in view (FILES_PLAY_MS), so the menu has it.
+  // plays, and its qualities, are asked for once it has played a second in view (FILES_PLAY_MS),
+  // so the menu has them.
   let autoplayed = null;
   let filesTimer = 0;
   const FILES_PLAY_MS = 1000;
@@ -479,7 +480,11 @@
       show(v);
       clearTimeout(filesTimer);
       filesTimer = setTimeout(() => {
-        if (video === v && autoplayed === v && !v.paused && eligible(v)) askFilesAhead(v, describe(v, boxOf(v)));
+        if (video !== v || autoplayed !== v || v.paused || !eligible(v)) return;
+        askFilesAhead(v, describe(v, boxOf(v)));
+        // Its qualities too, as a pointer resting on it would ask them (its own page only): the
+        // menu has them when it opens, not a wait.
+        askAhead(v, "rest");
       }, FILES_PLAY_MS);
     });
   }

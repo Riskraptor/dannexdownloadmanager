@@ -16,6 +16,7 @@ struct RawVideo {
     language: Option<String>,
     #[serde(default)]
     direct: bool,
+    extractor_key: Option<String>,
 }
 
 /// The size of `duration` seconds at `tbr` kbit/s (kbit/s × 125 = bytes/s), as yt-dlp's
@@ -111,6 +112,10 @@ pub fn parse(json: &[u8]) -> Option<Video> {
         automatic: tracks(raw.automatic_captions),
         language: raw.language,
         direct: raw.direct,
+        generic: raw
+            .extractor_key
+            .as_deref()
+            .is_some_and(|k| k.eq_ignore_ascii_case("generic")),
     })
 }
 

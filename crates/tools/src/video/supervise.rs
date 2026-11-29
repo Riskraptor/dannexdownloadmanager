@@ -43,6 +43,10 @@ pub(super) const CHOICE: &str = "MDMJ %()j";
 /// unknown; the format id is the stream's, `NA` for a subtitle file).
 pub(super) const PROGRESS: &str = "download:MDMP %(progress.downloaded_bytes)s %(progress.total_bytes)s %(progress.total_bytes_estimate)s %(progress.speed)s %(info.format_id)s";
 
+/// yt-dlp's steps after the download (joining, merging, making an MP3): `MDMS <step> <status>`.
+pub(super) const FINISHING: &str =
+    "postprocess:MDMS %(progress.postprocessor)s %(progress.status)s";
+
 /// The final file: `MDMF <path>`.
 pub(super) const FINAL: &str = "after_move:MDMF %(filepath)s";
 
@@ -117,6 +121,8 @@ impl Plan {
             "--no-mtime".into(),
             "--progress-template".into(),
             PROGRESS.into(),
+            "--progress-template".into(),
+            FINISHING.into(),
             "--print".into(),
             FINAL.into(),
             "--print".into(),
@@ -413,6 +419,10 @@ pub(super) fn run(
                 m.quality(rest);
             }
             quality = Some(rest.trim().to_owned());
+        } else if line.starts_with("MDMS ") {
+            let mut p = progress.lock().unwrap();
+            p.finishing = true;
+            p.speed = 0.0;
         } else if let Some(rest) = line.strip_prefix("MDMP ")
             && let Some(m) = meter.as_deref_mut()
         {
@@ -527,7 +537,11 @@ pub(super) fn attempt(
     let mut by_engine = false;
     if let Some(e) = engine {
         match e.fetch(exe, url, browser, &file, progress, dead, reroute) {
-            Engined::Ready => by_engine = true,
+            Engined::Ready => {
+                by_engine = true;
+                // The streams are in place: yt-dlp only joins and merges them now.
+                progress.lock().unwrap().finishing = true;
+            }
             Engined::Helper(why) => {
                 note(
                     progress,

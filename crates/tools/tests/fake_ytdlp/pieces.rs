@@ -108,13 +108,84 @@ pub(super) fn pieces_checks(
     assert!(most >= 2, "pieces at once: {most}");
     assert!(
         log.iter()
-            .any(|t| t.starts_with("Format hls-720p: 3 pieces, 2 at once")),
+            .any(|t| t.starts_with("Stream 1 of 2: 3 pieces, 2 at once")),
         "{log:?}"
     );
 
     // AES-128: the playlist's key, the first piece's own IV and the others' sequence numbers.
     let (saved, log, _) = run(hls("/hls/720p/enc.m3u8", ""), 3);
     assert!(saved == plain, "decrypted as the plain pieces: {log:?}");
+
+    // A key its server refuses (403): asked once for all the pieces, the list asked again once,
+    // then yt-dlp downloads the stream itself (it asks a key's server with that server's
+    // cookies). One line for the refusal, never one a piece.
+    {
+        let (tools, out) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
+        std::fs::write(
+            tools.path().join("page.json"),
+            format!(
+                r#"{{"id": "talk", "title": "Talk", "ext": "mp4", "formats": [{}, {audio_format}]}}"#,
+                hls("/hls/720p/nokey.m3u8", "")
+            ),
+        )
+        .unwrap();
+        let exe = fake_in(me, tools.path());
+        let job = VideoJob::start(
+            &exe,
+            "https://video.example/talk",
+            "bv*+ba/b",
+            out.path(),
+            "Talk",
+            None,
+            None,
+            None,
+            &Default::default(),
+            &Subs::default(),
+            Some(engine(3)),
+        )
+        .expect("started");
+        let end = Instant::now() + Duration::from_secs(120);
+        let p = loop {
+            let p = job.progress();
+            if p.state != State::Running {
+                break p;
+            }
+            assert!(Instant::now() < end, "still running: {:?}", log_of(&p));
+            std::thread::sleep(Duration::from_millis(50));
+        };
+        let log = log_of(&p);
+        assert!(matches!(p.state, State::Done(_)), "{:?}: {log:?}", p.state);
+        assert_eq!(
+            p.helper,
+            Some(mdm_tools::streams::Helper::KeyRefused),
+            "{log:?}"
+        );
+        let refused = log
+            .iter()
+            .filter(|t| t.contains("the key: the server answered 403"))
+            .count();
+        assert_eq!(refused, 1, "{log:?}");
+        assert_eq!(
+            log.iter()
+                .filter(|t| t.ends_with("Asking yt-dlp for the pieces' new addresses"))
+                .count(),
+            1,
+            "{log:?}"
+        );
+        assert!(
+            log.iter()
+                .any(|t| t
+                    == "yt-dlp downloads this video itself: the stream's key was refused to DDM"),
+            "{log:?}"
+        );
+        let left: Vec<String> = std::fs::read_dir(out.path())
+            .unwrap()
+            .filter_map(Result::ok)
+            .map(|e| e.file_name().to_string_lossy().into_owned())
+            .filter(|n| n.contains(".ddm"))
+            .collect();
+        assert!(left.is_empty(), "left behind: {left:?}");
+    }
 
     // DASH: yt-dlp's list (an init section and three pieces, from its base address).
     let dash = format!(
@@ -172,7 +243,7 @@ pub(super) fn pieces_checks(
     );
     assert!(
         log.iter()
-            .any(|t| t == "Format dash-exp: Asking yt-dlp for the pieces' new addresses"),
+            .any(|t| t == "Stream 1 of 2: Asking yt-dlp for the pieces' new addresses"),
         "{log:?}"
     );
 }

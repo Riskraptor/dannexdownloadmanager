@@ -66,8 +66,8 @@ pub fn fetch(
                         // A state that can't be read (another release's, damaged): the stream
                         // starts again rather than the video failing.
                         report.note(format!(
-                            "Format {}: its saved progress can't be continued ({e}); starting it again",
-                            s.format_id
+                            "{}its saved progress can't be continued ({e}); starting it again",
+                            plan.label(i)
                         ));
                         let _ = std::fs::remove_file(&state);
                         let _ = std::fs::remove_file(mdm_engine::naming::part_path(&s.path));

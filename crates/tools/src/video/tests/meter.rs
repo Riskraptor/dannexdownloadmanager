@@ -17,6 +17,7 @@ fn run(expected: Option<u64>, lines: &[&str]) -> Vec<(u64, Option<u64>)> {
         engine: None,
         helper: None,
         place: None,
+        finishing: false,
     };
     // `MDMQ …` as yt-dlp prints it before it downloads; every other line is an `MDMP` one's.
     lines

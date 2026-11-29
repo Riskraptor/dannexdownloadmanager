@@ -11,6 +11,8 @@ async function handOff(d) {
     referrer: d.referrer || "",
     cookies: await cookieHeader(d.url, d),
     filename: d.filename || "",
+    // A player's file named after its title: the app names it as it names a video.
+    ...(d.title ? { title: d.title } : {}),
     ...(d.size > 0 ? { size: d.size } : {}),
     ...(d.mime ? { mime: d.mime } : {}),
     ...(d.post ? { post: d.post.body, postType: d.post.type || "" } : {}),

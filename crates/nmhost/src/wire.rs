@@ -51,7 +51,8 @@ pub(super) struct Message {
     /// the tab's media asked for it (#38).
     pub(super) video: bool,
     pub(super) src: Option<String>,
-    /// The page's title (`video`).
+    /// The page's title (`video`); for a player's file handed over (`filename` named after it),
+    /// the title it was named after.
     pub(super) title: Option<String>,
     /// The button's menu: keep it off this site (a host name).
     pub(super) hide_site: Option<String>,

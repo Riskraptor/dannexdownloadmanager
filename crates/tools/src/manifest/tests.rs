@@ -130,6 +130,8 @@ fn streams_are_read_as_yt_dlp_lists_them() {
             ours,
             Video {
                 language: None,
+                // DDM read the stream itself, not through yt-dlp's generic page reader.
+                generic: false,
                 ..theirs.clone()
             },
             "{case}"
@@ -668,6 +670,7 @@ fn a_redirect_elsewhere_carries_no_cookie() {
         v,
         Video {
             language: None,
+            generic: false,
             ..theirs
         }
     );

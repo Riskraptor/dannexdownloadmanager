@@ -7,6 +7,11 @@ use std::sync::{Mutex, OnceLock};
 use percent_encoding::percent_decode_str;
 use url::Url;
 
+mod titles;
+mod types;
+pub use titles::nice_title;
+pub use types::{ext_of_type, typed};
+
 /// File name from `Content-Disposition`, else the last URL path segment, else `download`.
 /// Always safe to use as a single path component on Windows and Unix.
 pub fn file_name(content_disposition: Option<&str>, url: &Url) -> String {

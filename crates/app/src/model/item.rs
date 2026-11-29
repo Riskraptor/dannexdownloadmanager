@@ -408,6 +408,9 @@ impl Item {
     }
 
     pub fn rate(&self) -> f64 {
+        if self.finishing() {
+            return 0.0;
+        }
         self.live.as_ref().map_or(0.0, |l| l.rate)
     }
 
@@ -490,6 +493,10 @@ impl Item {
         {
             return crate::i18n::t("Verifying...").into();
         }
+        if self.finishing() {
+            // i18n: a download's status: every part has come, and its file is being made from them now (a video's picture and sound joined into one file, an MP3 made); nothing more downloads
+            return crate::i18n::t("Finishing...").into();
+        }
         match self.status {
             // i18n: a download's status: it finished, but its file is no longer on the disk (deleted or moved by another program); right-click → Redownload gets it again
             Status::Complete if self.missing => crate::i18n::t("File missing").into(),
@@ -515,8 +522,19 @@ impl Item {
         }
     }
 
+    /// Every part has come and its file is being made from them (`State::Completing`: a video's
+    /// streams joined, merged, made an MP3): no share, no time left, no speed.
+    pub fn finishing(&self) -> bool {
+        self.live.is_some()
+            && self
+                .snap
+                .as_ref()
+                .is_some_and(|s| s.state == State::Completing)
+    }
+
     pub fn time_left(&self) -> String {
         match (self.status, self.size) {
+            _ if self.finishing() => String::new(),
             (Status::Downloading, Some(t)) if self.rate() > 1.0 => {
                 time((t.saturating_sub(self.downloaded)) as f64 / self.rate())
             }

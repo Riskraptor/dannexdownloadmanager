@@ -50,7 +50,11 @@ fn tool_snapshot(p: mdm_tools::video::Progress, url: &Url) -> mdm_engine::Snapsh
     // Before it is done, the place its start decided on its own thread (#743, `Progress::place`;
     // a stem of its own when another row had its stem, #442): the row follows it, as a file
     // download's follows the file its start made.
+    // A live broadcast is recorded as it goes on: a stop can't take it up where it was.
+    let resumable = Some(p.helper != Some(mdm_tools::streams::Helper::Live));
     let (state, file, error) = match p.state {
+        // Its streams in: joined, merged or made an MP3 now.
+        V::Running if p.finishing => (State::Completing, p.place, None),
         V::Running => (State::Downloading, p.place, None),
         V::Done(f) => (State::Done, Some(f), None),
         V::Failed(e) => (State::Failed, p.place, Some(e)),
@@ -76,7 +80,7 @@ fn tool_snapshot(p: mdm_tools::video::Progress, url: &Url) -> mdm_engine::Snapsh
         file,
         size,
         downloaded: p.downloaded,
-        resumable: Some(true),
+        resumable,
         segments,
         connections: engine.connections,
         error,
@@ -215,4 +219,53 @@ pub struct VideoSpec {
     /// The subtitles saved with it (#68; none in a list saved before them).
     #[serde(default)]
     pub subs: mdm_tools::video::Subs,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use mdm_tools::streams::Helper;
+    use mdm_tools::video::{Progress, State as V};
+
+    fn running() -> Progress {
+        Progress {
+            state: V::Running,
+            downloaded: 9_000,
+            total: Some(10_000),
+            exact: Some(false),
+            speed: 0.0,
+            events: Vec::new(),
+            side_files: Vec::new(),
+            sub_problems: Vec::new(),
+            engine: None,
+            helper: None,
+            place: None,
+            finishing: false,
+        }
+    }
+
+    /// A video whose streams are all in is finishing (joined, merged, made an MP3): the list
+    /// says so, never a share stuck at 99.9 % with no time left.
+    #[test]
+    fn a_video_finishing_is_said_to_be() {
+        let url = Url::parse("https://video.example/talk").unwrap();
+        assert_eq!(tool_snapshot(running(), &url).state, State::Downloading);
+        let done = Progress {
+            finishing: true,
+            ..running()
+        };
+        assert_eq!(tool_snapshot(done, &url).state, State::Completing);
+    }
+
+    /// A live broadcast is recorded as it goes on: it can't go on where it stopped.
+    #[test]
+    fn a_live_broadcast_cant_resume() {
+        let url = Url::parse("https://video.example/live").unwrap();
+        assert_eq!(tool_snapshot(running(), &url).resumable, Some(true));
+        let live = Progress {
+            helper: Some(Helper::Live),
+            ..running()
+        };
+        assert_eq!(tool_snapshot(live, &url).resumable, Some(false));
+    }
 }

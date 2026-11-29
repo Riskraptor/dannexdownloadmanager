@@ -6,7 +6,8 @@ use super::*;
 
 impl App {
     /// A command from the command line, a second launch, or the browser (ipc.rs).
-    pub(super) fn handle_command(&mut self, cmd: ipc::Command, ctx: &egui::Context) {
+    pub(super) fn handle_command(&mut self, mut cmd: ipc::Command, ctx: &egui::Context) {
+        name_by_title(&mut cmd);
         if cmd.exit {
             self.run(Cmd::Exit, None, ctx);
             return;
@@ -630,6 +631,29 @@ impl App {
 
 /// A command's address as a .torrent file's path (a command line, a file association): one
 /// ending in `.torrent`, its quotes taken off; whether it is a file is the disk's to say.
+/// A player's file the browser handed over named after its title (`video_title` beside its
+/// name, from the download button's menu or the toolbar's list, never a video window's look-up):
+/// named as a video is, the site's name and the page's words off (`naming::nice_title`), in the
+/// type its name says.
+pub(super) fn name_by_title(cmd: &mut ipc::Command) {
+    if cmd.video_page.is_some() || cmd.video_lookup.is_some() {
+        return;
+    }
+    let (Some(title), Some(name)) = (cmd.video_title.as_deref(), cmd.name.as_deref()) else {
+        return;
+    };
+    let Some(ext) = std::path::Path::new(name)
+        .extension()
+        .map(|e| e.to_string_lossy().into_owned())
+        .filter(|e| !e.is_empty())
+    else {
+        return;
+    };
+    let page = cmd.referer.as_deref().or(cmd.url.as_deref());
+    let stem = mdm_engine::naming::nice_title(title, page);
+    cmd.name = Some(format!("{stem}.{ext}"));
+}
+
 pub(super) fn torrent_path(u: &str) -> Option<PathBuf> {
     u.to_ascii_lowercase()
         .ends_with(".torrent")
@@ -685,4 +709,40 @@ pub(super) fn menu_needs_window(cmd: &ipc::Command, headless: bool) -> bool {
                 })
                 .is_some()
         })
+}
+
+#[cfg(test)]
+mod title_tests {
+    use super::*;
+
+    /// A player's file the browser named after the page's title is named as a video is: the
+    /// site's name and the page's words off, in the type its name says; a plain download's name,
+    /// or a video window's look-up, is left alone.
+    #[test]
+    fn a_players_file_is_named_after_its_title_made_nice() {
+        let mut cmd = ipc::Command {
+            url: Some("https://cdn.example/a/9f8e.mp3".into()),
+            referer: Some("https://www.boomplay.com/artists/1".into()),
+            name: Some("Search_ SAMBA LAZARO _ Boomplay Music.mp3".into()),
+            video_title: Some("Search: SAMBA LAZARO | Boomplay Music".into()),
+            ..Default::default()
+        };
+        name_by_title(&mut cmd);
+        assert_eq!(cmd.name.as_deref(), Some("SAMBA LAZARO.mp3"));
+        let mut plain = ipc::Command {
+            url: Some("https://x.example/setup.exe".into()),
+            name: Some("setup.exe".into()),
+            ..Default::default()
+        };
+        name_by_title(&mut plain);
+        assert_eq!(plain.name.as_deref(), Some("setup.exe"));
+        let mut window = ipc::Command {
+            name: Some("a.mp4".into()),
+            video_title: Some("Talk | YouTube".into()),
+            video_page: Some("https://www.youtube.com/watch?v=x".into()),
+            ..Default::default()
+        };
+        name_by_title(&mut window);
+        assert_eq!(window.name.as_deref(), Some("a.mp4"));
+    }
 }

@@ -273,12 +273,14 @@ async function videoFile(m, page, sender) {
   const f = Number.isInteger(m.file) ? o.files[m.file] : null;
   if (!f) return { ok: false, why: "gone" };
   const given = typeof m.title === "string" ? m.title.trim().slice(0, 300) : "";
+  const title = given || o.title || "";
   const reply = await handOff({
     url: f.url,
     referrer: page,
     incognito: Boolean(tab.incognito),
     ...(tab.cookieStoreId ? { storeId: tab.cookieStoreId } : {}),
-    filename: fileName(given || o.title || `${siteOf(page).replace(/^www./, "")} ${o.audio ? "audio" : "video"}`, f.ext),
+    filename: fileName(title || `${siteOf(page).replace(/^www./, "")} ${o.audio ? "audio" : "video"}`, f.ext),
+    ...(title ? { title } : {}),
     ...(f.size > 0 ? { size: f.size } : {}),
     ...(f.mime ? { mime: f.mime } : {}),
     explicit: true,

@@ -88,9 +88,10 @@ pub struct SubChoice {
 
 /// The subtitle languages to offer, the uploader's first (all of them), then the automatic
 /// captions that are worth a place: the ones in the language spoken (YouTube marks them
-/// `-orig`), and their translations into `wanted` (the interface language) and English. A
-/// site's automatic list holds a translation into every language it knows, a hundred and more:
-/// offered whole, the list would be useless.
+/// `-orig`), in `wanted` (the interface language) and in English. Never the site's machine
+/// translations ([`Track::translated`]): YouTube refuses them to programs more often than not,
+/// and asking cost every download a refused request, a second run for the captions they
+/// translate, and a notice after it.
 pub fn sub_choices(v: &Video, wanted: &str) -> Vec<SubChoice> {
     let mut out: Vec<SubChoice> = v
         .subtitles
@@ -111,7 +112,7 @@ pub fn sub_choices(v: &Video, wanted: &str) -> Vec<SubChoice> {
             || base(&t.code) == base(wanted)
             || base(&t.code) == "en"
     };
-    for t in v.automatic.iter().filter(|t| worth(t)) {
+    for t in v.automatic.iter().filter(|t| worth(t) && !t.translated) {
         // The uploader's own in that language is the better one.
         if v.subtitles.iter().any(|u| u.code == t.code) {
             continue;

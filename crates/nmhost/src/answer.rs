@@ -286,7 +286,11 @@ pub(super) fn to_command(m: Message) -> mdm_ipc::Command {
             .filter(|n| !n.is_empty())
             .map(str::to_owned)
     });
+    // A player's file named after its title (the download button's menu, the toolbar's list):
+    // the app names it as it names a video (`video_title`).
+    let video_title = (!m.video).then(|| some(m.title)).flatten();
     mdm_ipc::Command {
+        video_title,
         final_url: some(m.final_url).filter(|f| *f != m.url),
         url: Some(m.url),
         name,

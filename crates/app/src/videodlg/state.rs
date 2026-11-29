@@ -465,7 +465,7 @@ impl VideoDialog {
         if let Some((v, choices)) = &self.video
             && let Some(c) = choices.get(self.chosen)
         {
-            self.name = file_name(&v.title, c);
+            self.name = file_name(&v.title, &self.page, c);
         }
         self.follow_sound();
     }

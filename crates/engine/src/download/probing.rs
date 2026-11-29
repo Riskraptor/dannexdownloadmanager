@@ -157,8 +157,7 @@ pub async fn probe_kept(
         StatusCode::OK => (head.len, true),
         _ => (head.len, false),
     };
-    let cd = header_text(&head.headers, header::CONTENT_DISPOSITION);
-    let file_name = name_for(cd.as_deref(), &final_url, unlocked.as_ref());
+    let file_name = name_for(&head.headers, &final_url, unlocked.as_ref());
     let info = ProbeInfo {
         final_url,
         size: size.or(unlocked.as_ref().and_then(|u| u.size)),
@@ -183,16 +182,22 @@ pub async fn probe_kept(
 }
 
 /// The file's name: the server's (Content-Disposition), else the service's (#44), else the
-/// address's.
+/// address's; with its type's extension when it has none, or a server script's
+/// (`naming::typed`: `abc123` sent as an APK is `abc123.apk`).
 pub(super) fn name_for(
-    cd: Option<&str>,
+    headers: &HeaderMap,
     url: &Url,
     unlocked: Option<&crate::unlock::Unlocked>,
 ) -> String {
-    match (cd, unlocked.and_then(|u| u.file_name.as_deref())) {
+    let cd = header_text(headers, header::CONTENT_DISPOSITION);
+    let name = match (&cd, unlocked.and_then(|u| u.file_name.as_deref())) {
         (None, Some(name)) if !name.trim().is_empty() => naming::sanitize(name),
-        _ => naming::file_name(cd, url),
-    }
+        _ => naming::file_name(cd.as_deref(), url),
+    };
+    let mime = headers
+        .get(header::CONTENT_TYPE)
+        .and_then(|v| v.to_str().ok());
+    naming::sanitize(&naming::typed(&name, mime))
 }
 
 /// `opts.unlocker`'s direct link for `url` (#44), noted in the event log (never the link

@@ -40,26 +40,27 @@ pub fn refresh_ytdlp(rt: &tokio::runtime::Handle) {
 }
 
 /// The title of the page the browser played video `v` on (`mdm_ipc::Command::video_title`,
-/// trimmed), when yt-dlp knows `v` only by the address it looked up, `page`: it has no page
-/// reader for the site, and on some servers that part is a long hash (#345). None otherwise:
-/// yt-dlp's title stays. The Download video window and the browser's quality menu both name a
-/// video by it.
+/// trimmed: what the page's player says it plays first, its Media Session, else the page's), when
+/// yt-dlp knows `v` only by the address it looked up, `page`: it has no page reader for the
+/// site, and on some servers that part is a long hash (#345); or when its generic page reader
+/// read it, whose title is the page's `<title>` (an artist's page named every song on it). None
+/// otherwise: yt-dlp's title stays. The Download video window and the browser's quality menu both
+/// name a video by it.
 pub(crate) fn page_title<'a>(
     context: &'a mdm_ipc::Command,
     v: &Video,
     page: &str,
 ) -> Option<&'a str> {
-    context
-        .video_title
-        .as_deref()
-        .map(str::trim)
-        .filter(|t| !t.is_empty() && mdm_tools::resolve::named_after_address(&v.title, page))
+    context.video_title.as_deref().map(str::trim).filter(|t| {
+        !t.is_empty() && (v.generic || mdm_tools::resolve::named_after_address(&v.title, page))
+    })
 }
 
-/// The file name a choice of type `c` gets for a video titled `title`: made safe, with the
+/// The file name a choice of type `c` gets for a video titled `title`, found on `page`: the
+/// site's name and the page's words off, readable and safe (`naming::nice_title`), with the
 /// choice's type.
-pub(crate) fn file_name(title: &str, c: &Choice) -> String {
-    let stem = mdm_engine::naming::sanitize(title);
+pub(crate) fn file_name(title: &str, page: &str, c: &Choice) -> String {
+    let stem = mdm_engine::naming::nice_title(title, Some(page).filter(|p| !p.is_empty()));
     format!("{stem}.{}", c.ext)
 }
 

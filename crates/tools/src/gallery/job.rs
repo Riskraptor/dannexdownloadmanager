@@ -31,6 +31,7 @@ impl Default for Progress {
             engine: None,
             helper: None,
             place: None,
+            finishing: false,
         }
     }
 }
