@@ -119,6 +119,11 @@ pub fn mark_start() {
     let _ = START.set(std::time::Instant::now());
 }
 
+/// Milliseconds since `main` began: the start's steps in the log ("start time: … at N ms").
+pub fn started_ms() -> u128 {
+    since_start()
+}
+
 pub(super) fn since_start() -> u128 {
     START.get().map_or(0, |s| s.elapsed().as_millis())
 }

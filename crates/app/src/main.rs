@@ -466,6 +466,8 @@ fn app() -> eframe::Result {
         let _ = mdm_ipc::send_waiting(&cmd.unwrap_or_default(), std::time::Duration::from_secs(10));
         return Ok(());
     };
+    // The start's steps, in ms after `main` began (the log's "starting" line).
+    let mut steps: Vec<(&str, u128)> = vec![("instance", renderer::started_ms())];
     #[cfg(windows)]
     win32::mark_running();
     // Started with the session (#226), or for a download handed over: in the notification area,
@@ -480,11 +482,16 @@ fn app() -> eframe::Result {
     // This launch is DDM: its fonts are looked up while the rest starts (only the instance pays
     // for them, not a launch that hands its command over).
     theme::prepare_fonts();
+    steps.push(("fonts", renderer::started_ms()));
     // And the file icons' themes (Linux: gsettings), off the window's thread.
     #[cfg(target_os = "linux")]
     unix::prepare_file_icons();
-    // What an earlier update set aside (old programs, a Mac's old app, downloaded files).
-    update::tidy();
+    // What an earlier update set aside (old programs, a Mac's old app, downloaded files), on a
+    // thread of its own: it walks the program's folder, which nothing at the start waits for.
+    let _ = std::thread::Builder::new()
+        .name("ddm-tidy".into())
+        .spawn(update::tidy);
+    steps.push(("tidied", renderer::started_ms()));
     // The command channel opens now, before the window: the browser's host that started DDM
     // waits for it, and what arrives meanwhile is handled at the first frame. Without it the
     // app still works; it just can't receive commands.
@@ -506,6 +513,7 @@ fn app() -> eframe::Result {
     let sink = mdm_ipc::Sink::new(tx.clone(), wake.clone());
     // A browser's download handed back to it (#376) is answered on the channel's own thread.
     let _ = mdm_ipc::serve_gated(tx, move || wake(), Some(handback::gate()));
+    steps.push(("channel", renderer::started_ms()));
     // `/exit` without the channel: the Windows setup's way to close DDM (win32.rs). Linux and
     // macOS have no such need: their packages replace a running program's files, and `/exit`
     // there goes through the channel, which nothing keeps apart.
@@ -524,8 +532,11 @@ fn app() -> eframe::Result {
     // Downloads run on a Tokio runtime; the UI thread only reads snapshots.
     let rt = tokio::runtime::Runtime::new().expect("tokio runtime");
     let handle = rt.handle().clone();
+    steps.push(("runtime", renderer::started_ms()));
     // The list and settings, read before the window opens: it comes back where it was left.
+    let before_load = renderer::started_ms();
     let loaded = store::load();
+    let loaded_at = renderer::started_ms();
     // View → Interface size (#262), or MDM_ZOOM=2 (everything drawn twice as large: sharp 2×
     // screenshots, the windows' sizing at high display scaling). The window is made before the
     // zoom applies: its sizes are given zoomed here.
@@ -535,9 +546,18 @@ fn app() -> eframe::Result {
     if let Some(data) = mdm_ipc::data_dir() {
         mdm_crash::logs::init(&data, mdm_crash::logs::APP);
         tracing::info!(
-            "Dannex Download Manager {} ({}) starting",
+            "Dannex Download Manager {} ({}) starting; start time: {}, the list read from {} to \
+             {} ms after start ({} downloads)",
             help::VERSION,
-            help::COMMIT
+            help::COMMIT,
+            steps
+                .iter()
+                .map(|(what, ms)| format!("{what} {ms}"))
+                .collect::<Vec<_>>()
+                .join(", "),
+            before_load,
+            loaded_at,
+            loaded.items.len()
         );
     }
     // The default browser, looked for once on a thread of its own (logged): its User-Agent is
