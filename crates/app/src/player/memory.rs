@@ -299,6 +299,12 @@ fn menu_conf() -> String {
     s
 }
 
+/// The Dannex Player's controls: DDM's own design (a bar at the bottom with a seek bar that
+/// shows what has come, the buttons people look for, each named on hover), a script of the
+/// player's that DDM writes into its settings folder.
+pub const CONTROLS: &str = include_str!("controls.lua");
+pub const CONTROLS_FILE: &str = "ddm-controls.lua";
+
 /// The player's settings folder under `dir`, written as DDM wants it (each play: an older DDM's,
 /// or a hand-edited one, is put right; the menu in the interface's language).
 pub fn config_dir(dir: &Path) -> std::io::Result<PathBuf> {
@@ -312,6 +318,13 @@ pub fn config_dir(dir: &Path) -> std::io::Result<PathBuf> {
     let want = menu_conf();
     if std::fs::read_to_string(&menu).ok().as_deref() != Some(want.as_str()) {
         craft_atomic::atomic_write(&menu, want.as_bytes())?;
+    }
+    // DDM's own controls (`controls.lua`), the player's stock ones off (`args::options`).
+    let scripts = config.join("scripts");
+    std::fs::create_dir_all(&scripts)?;
+    let controls = scripts.join(CONTROLS_FILE);
+    if std::fs::read_to_string(&controls).ok().as_deref() != Some(CONTROLS) {
+        craft_atomic::atomic_write(&controls, CONTROLS.as_bytes())?;
     }
     // An empty mpv.conf: what the command line says is all there is.
     let conf = config.join("mpv.conf");
@@ -327,6 +340,21 @@ pub fn config_dir(dir: &Path) -> std::io::Result<PathBuf> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The player's settings folder holds DDM's controls, put right when changed by hand.
+    #[test]
+    fn the_controls_are_written_and_kept_as_ddm_wants() {
+        let dir = tempfile::tempdir().unwrap();
+        let config = config_dir(dir.path()).unwrap();
+        let script = config.join("scripts").join(CONTROLS_FILE);
+        assert_eq!(std::fs::read_to_string(&script).unwrap(), CONTROLS);
+        std::fs::write(&script, "-- edited").unwrap();
+        config_dir(dir.path()).unwrap();
+        assert_eq!(std::fs::read_to_string(&script).unwrap(), CONTROLS);
+        // Its words come from DDM (script-opts `ddm-...`), the defaults English.
+        assert!(CONTROLS.contains(r#"read_options(opts, "ddm")"#));
+        assert!(CONTROLS.contains("ddm-controls-test"));
+    }
 
     #[test]
     fn places_in_the_middle_are_kept_and_the_rest_forgotten() {

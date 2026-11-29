@@ -276,12 +276,12 @@ async fn net_the_window_off_screen_for_the_report() {
     .await;
     p.send(&[json!("set_property"), json!("pause"), json!(true)])
         .await;
+    // DDM's controls shown (as the pointer resting nowhere on them would leave them).
     p.send(&[
-        json!("script-message-to"),
-        json!("osc"),
-        json!("osc-visibility"),
-        json!("always"),
-        json!("no-osd"),
+        json!("script-message"),
+        json!("ddm-controls-test"),
+        json!("-1"),
+        json!("-1"),
     ])
     .await;
     tokio::time::sleep(Duration::from_secs(2)).await;

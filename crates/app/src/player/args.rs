@@ -154,9 +154,8 @@ fn options(opts: &Opts<'_>) -> Vec<String> {
         "--ytdl=no".into(),
         "--idle=no".into(),
         "--keep-open=no".into(),
-        // The controls: one clean bar at the bottom.
-        "--osc=yes".into(),
-        "--script-opts=osc-layout=bottombar,osc-seekbarstyle=bar,osc-hidetimeout=1500,osc-deadzonesize=0.6".into(),
+        // DDM's own controls (`memory::CONTROLS`), not the player's stock ones.
+        "--osc=no".into(),
         "--osd-duration=2500".into(),
         "--autofit-larger=85%x85%".into(),
         "--cursor-autohide=1000".into(),
@@ -167,6 +166,14 @@ fn options(opts: &Opts<'_>) -> Vec<String> {
         "--msg-level=all=warn".into(),
         "--msg-color=no".into(),
     ];
+    // The controls' words in the interface's language, one option each (a word may hold a
+    // comma, which a list of options would split).
+    for (key, words) in control_words() {
+        a.push(format!(
+            "--script-opts-append=ddm-{key}={}",
+            words.replace('\n', " ")
+        ));
+    }
     if at_least(0, 33) {
         // The graphics card decodes what it can (4K HEVC, AV1), safely.
         a.push("--hwdec=auto-safe".into());
@@ -208,6 +215,47 @@ fn options(opts: &Opts<'_>) -> Vec<String> {
         }
     }
     a
+}
+
+/// The names the controls show on hover, in the interface's language.
+fn control_words() -> Vec<(&'static str, String)> {
+    let t = |s: &str| crate::i18n::t(s).to_owned();
+    vec![
+        // i18n: the Dannex Player's controls, a button's name on hover: plays the video
+        ("tip_play", t("Play")),
+        // i18n: the Dannex Player's controls, a button's name on hover: pauses the video
+        ("tip_pause", t("Pause")),
+        // i18n: the Dannex Player's controls, a button's name on hover: the file before this one in the list (a series' episode, an album's track)
+        ("tip_prev", t("Previous")),
+        // i18n: the Dannex Player's controls, a button's name on hover: the file after this one in the list (a series' episode, an album's track)
+        ("tip_next", t("Next")),
+        // i18n: the Dannex Player's controls, a button's name on hover: goes back 10 seconds ("s" for seconds)
+        ("tip_back", t("Back 10 s")),
+        // i18n: the Dannex Player's controls, a button's name on hover: goes forward 10 seconds ("s" for seconds)
+        ("tip_forward", t("Forward 10 s")),
+        // i18n: the Dannex Player's controls, a button's name on hover: silences the sound
+        ("tip_mute", t("Mute")),
+        // i18n: the Dannex Player's controls, a button's name on hover: the sound comes back after Mute
+        ("tip_unmute", t("Sound on")),
+        // i18n: the Dannex Player's controls, a button's name on hover: chooses the subtitles (or none)
+        ("tip_subs", t("Subtitles")),
+        // i18n: the Dannex Player's controls, a button's name on hover: chooses one of the video's sound tracks (another language, commentary)
+        ("tip_audio", t("Sound track")),
+        // i18n: the Dannex Player's controls, a button's name on hover: the list of the files it plays (a series' episodes, an album's tracks)
+        ("tip_list", t("Playlist")),
+        // i18n: the Dannex Player's controls, a button's name on hover: keeps the player's window above the other windows
+        ("tip_ontop", t("Always on top")),
+        // i18n: the Dannex Player's controls, a button's name on hover: the video fills the screen
+        ("tip_full", t("Full screen")),
+        // i18n: the Dannex Player's controls, a button's name on hover: back from full screen to a window
+        ("tip_window", t("Leave full screen")),
+        // i18n: the Dannex Player's controls, the playback speed's name on hover (1×, 1.5×, 2×...)
+        ("tip_speed", t("Speed")),
+        // i18n: the Dannex Player's controls, the volume slider's name on hover; a percentage follows ("Volume 80%")
+        ("tip_volume", t("Volume")),
+        // i18n: the Dannex Player's controls, the time's name on hover: clicking it shows the time left instead of the time played
+        ("tip_remaining", t("Time left")),
+    ]
 }
 
 /// The arguments for `entry`: its target alone, or a group of its own options around it.
@@ -369,6 +417,11 @@ mod tests {
             "--title=${?media-title:Dannex Player — ${media-title}}${!media-title:Dannex Player}"
         ));
         assert!(has("--ytdl=no"));
+        // DDM's own controls, their words given one by one; the player's stock ones off.
+        assert!(has("--osc=no"));
+        assert!(has("--script-opts-append=ddm-tip_play=Play"));
+        assert!(has("--script-opts-append=ddm-tip_back=Back 10 s"));
+        assert!(!args.iter().any(|a| a.starts_with("--script-opts=")));
         assert!(has("--volume=72"));
         assert!(has("--slang=de,ger,deu,en,eng"));
         assert!(has("--cache=yes") && has("--network-timeout=0"));

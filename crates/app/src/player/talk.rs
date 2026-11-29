@@ -97,9 +97,17 @@ impl Talk<'_> {
                 crate::i18n::t("Starting... {percent}"),
                 &[("percent", &percent)],
             )
+        } else if stats.peers_live > 0 {
+            // Nothing yet: who it is waiting for, so a torrent nobody sends doesn't look stuck.
+            crate::i18n::tn(
+                stats.peers_live as u64,
+                // i18n: on the Dannex Player's picture while a torrent's video waits for its first pieces: {n} = the computers sharing it that it is connected to
+                "Starting... connected to {n} peer",
+                "Starting... connected to {n} peers",
+            )
         } else {
-            // i18n: on the Dannex Player's picture while a torrent's video waits for its first pieces from the peers
-            crate::i18n::t("Starting...").to_owned()
+            // i18n: on the Dannex Player's picture while a torrent's video waits for its first pieces and no computer sharing it is connected yet
+            crate::i18n::t("Starting... looking for peers").to_owned()
         })
     }
 

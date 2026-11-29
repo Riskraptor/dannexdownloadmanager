@@ -103,6 +103,32 @@ The first release.
 
 These ship in a later version, when they're ready.
 
+### Done for the next version
+
+- ✅ LAN Boost over a network cable plugged straight between two computers, used first while it
+  answers; the Pair window lists a computer once
+- ✅ Torrents between your paired computers: a torrent you add asks your other DDMs whether they
+  share it and takes them as its first peers, whatever the router does with local discovery
+- ✅ File names: a link without a name gets its file type's extension; a page's title loses the
+  site's name and words like "Search:" or "MP3 Download", and becomes "Artist - Title"
+- ✅ Streams whose key a site refuses go to yt-dlp after one fresh try, said once in the log;
+  "Finishing..." while a video is joined or made an MP3, not a stuck 99.90%
+- ✅ YouTube subtitles chosen per video, never the site's machine translations, so no video waits
+  for them
+- ✅ Dannex Player: its own controls, a seek bar that shows what has come, each button named on
+  hover; a torrent's start says how many peers it waits for
+
+### Being built
+
+- 🔄 Dannex Player as your computer's video and music player (open a file with it, its own Start
+  menu entry), and its options
+- 🔄 Every action measured and made faster; the download button over videos ready with its
+  qualities when it appears
+- 📋 DDM for Android: pairs with a QR code, sends links and files both ways, downloads and plays
+  torrents on the phone
+- 📋 Finding your other DDMs and phones on the network at once, and connecting without a step on
+  each
+
 ### Planned
 
 - 📋 Linux, what's left:
