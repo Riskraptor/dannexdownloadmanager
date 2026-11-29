@@ -18,6 +18,13 @@
 //! The threats and how each is handled: docs/remote-control.md#security.
 
 pub mod addrs;
+
+/// The SHA-256 of an authority's DER, lowercase hex: what the pairing QR code pins
+/// (`Remote::pairing_link`).
+pub fn authority_pin(der: &[u8]) -> String {
+    use sha2::Digest;
+    hex::encode(sha2::Sha256::digest(der))
+}
 pub mod certs;
 pub mod devices;
 mod http;
@@ -192,6 +199,17 @@ impl Remote {
     /// one's certificate by.
     pub fn authority(&self) -> Option<Arc<Vec<u8>>> {
         self.inner.state.lock().unwrap().ca.clone()
+    }
+
+    /// The pairing QR code's address for the page at `url` with pairing code `code`:
+    /// `…/#pair=CODE&ca=SHA256`, the authority's SHA-256 (lowercase hex of its DER, as `/ca.crt`
+    /// gives it) beside the code, so DDM's phone app trusts this DDM's certificates by it alone
+    /// (no warning, nothing installed); the page takes the code and leaves the rest.
+    pub fn pairing_link(&self, url: &str, code: &str) -> String {
+        match self.authority() {
+            Some(ca) => format!("{url}#pair={code}&ca={}", authority_pin(&ca)),
+            None => format!("{url}#pair={code}"),
+        }
     }
 
     /// Serve `router`'s routes (another service's, under a path of its own: LAN Boost's
@@ -379,5 +397,18 @@ async fn watch(weak: Weak<Inner>) {
             Inner::restart(&this, &mut st);
             return;
         }
+    }
+}
+
+#[cfg(test)]
+mod pin_tests {
+    /// What the pairing QR code pins: the SHA-256 of the authority's DER, lowercase hex, as the
+    /// phone app computes it from `/ca.crt`.
+    #[test]
+    fn the_authority_pin_is_its_sha256_in_hex() {
+        assert_eq!(
+            super::authority_pin(b"abc"),
+            "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+        );
     }
 }

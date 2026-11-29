@@ -412,7 +412,8 @@ impl App {
         };
         let code = remote.start_pairing();
         line(&PairAnswer {
-            qr: crate::remote::qr_text(&format!("{first}#pair={code}")),
+            // The authority pinned beside the code, as Pair a device's QR code has it.
+            qr: crate::remote::qr_text(&remote.pairing_link(first, &code)),
             code,
             minutes: (mdm_remote::pairing::VALID.as_secs() / 60) as u32,
             urls,

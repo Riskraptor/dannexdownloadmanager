@@ -16,8 +16,9 @@ function showPair() {
   $('summary').textContent = '';
   $('pair').hidden = false;
   if (!$('name').value) $('name').value = guessName();
-  // A code from the QR code DDM shows (#pair=12345678): filled in, never sent anywhere else.
-  const m = /^#pair=(\d{8})$/.exec(location.hash);
+  // A code from the QR code DDM shows (#pair=12345678, then the phone app's &ca=…): filled in,
+  // never sent anywhere else.
+  const m = /^#pair=(\d{8})(?:&[\w=&-]*)?$/.exec(location.hash);
   if (m) { $('code').value = m[1].slice(0, 4) + ' ' + m[1].slice(4); history.replaceState(null, '', location.pathname); }
   ($('code').value ? $('name') : $('code')).focus();
 }

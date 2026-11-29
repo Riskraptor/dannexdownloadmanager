@@ -26,7 +26,9 @@ networks, or the phone can't reach DDM.
 
 1. On the computer: **Options → Remote → Pair a device...** It shows a QR code, the address and an
    8-digit code.
-2. On the phone, on the same Wi-Fi: scan the QR code with the camera (or type the address).
+2. On the phone, on the same Wi-Fi: scan the QR code with the camera (or type the address). The
+   QR code also carries the fingerprint of DDM's own certificate authority, which DDM's phone app
+   checks, so the app trusts your DDM without a warning; the browser ignores it.
 3. The browser warns that the connection's certificate isn't trusted. That is expected: DDM made
    its own certificate, on your computer, and no public authority knows it. To be sure the page is
    your DDM's, open the warning's details: the certificate's **SHA-256 fingerprint** is the one

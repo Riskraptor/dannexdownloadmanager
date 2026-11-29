@@ -440,8 +440,9 @@ impl OptionsDialog {
                     o.x + 346.0,
                     14.0,
                 );
+                // The code, and DDM's authority pinned for the phone app (`pairing_link`).
                 let link = match &shown {
-                    Some((code, _)) => format!("{url}#pair={code}"),
+                    Some((code, _)) => remote.pairing_link(url, code),
                     None => url.clone(),
                 };
                 crate::remote::paint_qr(&p, r(o, 90.0, 56.0, 180.0, 180.0), &link);
