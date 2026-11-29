@@ -1,0 +1,426 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Shown in Android settings and app info as the full application name -->
+    <string name="app_name">Dannex Download Manager</string>
+    <!-- Shown under the launcher icon on the home screen; short abbreviation -->
+    <string name="launcher_label">DDM</string>
+
+    <!-- Bottom navigation / rail tab: downloads stored on this phone -->
+    <string name="nav_phone">Phone</string>
+    <!-- Bottom navigation / rail tab: paired desktop computers -->
+    <string name="nav_computers">Computers</string>
+    <!-- Bottom navigation / rail tab: Dannex Player media hub -->
+    <string name="nav_player">Player</string>
+    <!-- Bottom navigation / rail tab: application preferences and about -->
+    <string name="nav_settings">Settings</string>
+
+    <!-- Generic action label to cancel a dialog or sheet -->
+    <string name="action_cancel">Cancel</string>
+    <!-- Generic action label to confirm or save -->
+    <string name="action_confirm">Confirm</string>
+    <!-- Generic action label to retry a failed operation -->
+    <string name="action_retry">Retry</string>
+    <!-- Generic action label to close a screen or overlay -->
+    <string name="action_close">Close</string>
+    <!-- Generic action label to delete an item -->
+    <string name="action_delete">Delete</string>
+    <!-- Generic action label to remove an item from a list without deleting the file -->
+    <string name="action_remove">Remove</string>
+    <!-- Generic action label to pause a download or torrent -->
+    <string name="action_pause">Pause</string>
+    <!-- Generic action label to resume or start a download or torrent -->
+    <string name="action_resume">Resume</string>
+    <!-- Generic action label to start a queue or download -->
+    <string name="action_start">Start</string>
+    <!-- Generic action label to stop a queue -->
+    <string name="action_stop">Stop</string>
+    <!-- Generic action label to play a media file in Dannex Player -->
+    <string name="action_play">Play</string>
+    <!-- Generic action label to share a file or link -->
+    <string name="action_share">Share</string>
+    <!-- Action label to install an APK received from a paired computer -->
+    <string name="action_install">Install</string>
+    <!-- Action label to rename a paired computer -->
+    <string name="action_rename">Rename</string>
+    <!-- Action label to unpair a computer -->
+    <string name="action_unpair">Unpair</string>
+
+    <!-- Phone Downloads screen: top bar title -->
+    <string name="phone_downloads_title">Phone Downloads</string>
+    <!-- Phone Downloads screen: filter tab showing all items -->
+    <string name="filter_all">All</string>
+    <!-- Phone Downloads screen: filter tab showing active or queued items -->
+    <string name="filter_active">Active</string>
+    <!-- Phone Downloads screen: filter tab showing torrent items -->
+    <string name="filter_torrents">Torrents</string>
+    <!-- Phone Downloads screen: filter tab showing finished items -->
+    <string name="filter_completed">Completed</string>
+    <!-- Phone Downloads screen: FAB content description to add a download or torrent -->
+    <string name="cd_add_download">Add download or torrent</string>
+    <!-- Phone Downloads screen: empty state headline -->
+    <string name="empty_phone_title">No downloads yet</string>
+    <!-- Phone Downloads screen: empty state hint telling user how to start -->
+    <string name="empty_phone_subtitle">Tap + to add a link, magnet, or .torrent file, or share a link from your browser.</string>
+    <!-- Phone Downloads screen: summary banner showing total speed and active count -->
+    <string name="phone_speed_summary">%1$s • %2$s</string>
+    <!-- Phone Downloads screen: Wi-Fi only waiting banner -->
+    <string name="banner_waiting_wifi">Waiting for Wi-Fi to resume downloads</string>
+    <!-- Phone Downloads screen: battery saver notice -->
+    <string name="banner_battery_saver">Battery Saver active — concurrent connections reduced</string>
+    <!-- Phone Downloads screen: button to stream a video torrent while it downloads -->
+    <string name="action_stream_torrent">Stream</string>
+    <!-- Phone Downloads screen: button to select which files to download in a torrent -->
+    <string name="action_torrent_files">Files</string>
+    <!-- Torrent files dialog title -->
+    <string name="torrent_files_title">Torrent files</string>
+    <!-- Torrent seeds and peers indicator; %1$s seeds count, %2$s peers count -->
+    <string name="torrent_peers_format">%1$s • %2$s</string>
+    <!-- Torrent seeds plural count -->
+    <plurals name="torrent_seeds_count">
+        <item quantity="one">%d seed</item>
+        <item quantity="other">%d seeds</item>
+    </plurals>
+    <!-- Torrent peers plural count -->
+    <plurals name="torrent_peers_count">
+        <item quantity="one">%d peer</item>
+        <item quantity="other">%d peers</item>
+    </plurals>
+    <!-- Torrent sequential streaming indicator badge -->
+    <string name="torrent_streaming_badge">Streaming pieces</string>
+
+    <!-- Add Download dialog title -->
+    <string name="add_download_title">New download</string>
+    <!-- Add Download dialog URL/magnet text field label -->
+    <string name="add_url_label">Link or magnet URI</string>
+    <!-- Add Download dialog URL hint -->
+    <string name="add_url_hint">https://&#8230; or magnet:?xt=&#8230;</string>
+    <!-- Add Download dialog button to paste from clipboard -->
+    <string name="action_paste">Paste</string>
+    <!-- Add Download dialog button to pick a .torrent file from device -->
+    <string name="action_pick_torrent">Pick .torrent file</string>
+    <!-- Add Download dialog switch to start immediately -->
+    <string name="label_start_now">Start immediately</string>
+    <!-- Add Download dialog target selector label -->
+    <string name="label_download_target">Save to</string>
+    <!-- Add Download target option: this phone -->
+    <string name="target_this_phone">This phone</string>
+    <!-- Add Download validation error for invalid link -->
+    <string name="error_invalid_url">Enter a valid HTTP, HTTPS, or magnet link.</string>
+    <!-- Add Download validation error for oversized .torrent file (> 10 MB) -->
+    <string name="error_torrent_too_large">Torrent file exceeds the 10 MB limit.</string>
+
+    <!-- Download status label: queued -->
+    <string name="status_queued">Queued</string>
+    <!-- Download status label: connecting -->
+    <string name="status_connecting">Connecting</string>
+    <!-- Download status label: actively downloading -->
+    <string name="status_downloading">Downloading</string>
+    <!-- Download status label: paused by user -->
+    <string name="status_paused">Paused</string>
+    <!-- Download status label: finished -->
+    <string name="status_completed">Completed</string>
+    <!-- Download status label: failed with error -->
+    <string name="status_failed">Failed</string>
+    <!-- Download status label: waiting for Wi-Fi -->
+    <string name="status_waiting_wifi">Waiting for Wi-Fi</string>
+    <!-- Download status label: checking torrent hash -->
+    <string name="status_checking">Checking</string>
+    <!-- Download status label: fetching torrent metadata -->
+    <string name="status_metadata">Fetching metadata</string>
+    <!-- Download status label: seeding torrent -->
+    <string name="status_seeding">Seeding</string>
+    <!-- Download progress text; %1$s downloaded, %2$s total -->
+    <string name="progress_bytes_of">%1$s of %2$s</string>
+    <!-- Download connection count label -->
+    <plurals name="connection_count">
+        <item quantity="one">%d connection</item>
+        <item quantity="other">%d connections</item>
+    </plurals>
+    <!-- Active downloads count label -->
+    <plurals name="active_download_count">
+        <item quantity="one">%d active</item>
+        <item quantity="other">%d active</item>
+    </plurals>
+
+    <!-- Computers screen: top bar title -->
+    <string name="computers_title">Computers</string>
+    <!-- Computers screen: action button to pair a new computer -->
+    <string name="action_pair_computer">Pair computer</string>
+    <!-- Computers screen: empty state title when no computers are paired -->
+    <string name="empty_computers_title">No paired computers</string>
+    <!-- Computers screen: empty state explanation -->
+    <string name="empty_computers_subtitle">In Dannex Download Manager on your computer, open Options → Remote → Pair a device, then scan the QR code.</string>
+    <!-- Computer connection state: reachable and authenticated -->
+    <string name="computer_state_connected">Connected</string>
+    <!-- Computer connection state: searching via NSD on the local network -->
+    <string name="computer_state_looking">Looking on Wi-Fi…</string>
+    <!-- Computer connection state: unreachable because phone is not on Wi-Fi -->
+    <string name="computer_state_no_wifi">Not on Wi-Fi — connect to the same local network</string>
+    <!-- Computer connection state: unreachable because DDM is closed or remote control is off -->
+    <string name="computer_state_unreachable">Unreachable — DDM may be closed or remote control is off</string>
+    <!-- Computer connection state: computer forgot this phone (HTTP 401 not-paired) -->
+    <string name="computer_state_forgotten">This computer unpaired this phone. Pair again to reconnect.</string>
+    <!-- Computer connection state: computer busy or shutting down (HTTP 503 no-answer) -->
+    <string name="computer_state_busy">DDM is busy or closing on the computer</string>
+    <!-- Computers screen: free disk space label on the computer; %1$s formatted size -->
+    <string name="computer_free_space">Free: %1$s</string>
+    <!-- Computers screen: total desktop speed; %1$s formatted speed -->
+    <string name="computer_total_speed">Speed: %1$s</string>
+    <!-- Computers screen: section header for queues -->
+    <string name="section_queues">Queues</string>
+    <!-- Computers screen: section header for files sent from computer to phone -->
+    <string name="section_sent_files">Sent to this phone</string>
+    <!-- Computers screen: section header for computer's download list -->
+    <string name="section_computer_downloads">Computer downloads</string>
+    <!-- Computers screen: empty list message when connected computer has no downloads -->
+    <string name="empty_computer_downloads">No downloads on %1$s yet.</string>
+    <!-- Delete confirmation dialog title -->
+    <string name="confirm_delete_title">Delete file too?</string>
+    <!-- Delete confirmation dialog message; %1$s file name -->
+    <string name="confirm_delete_message">This will remove "%1$s" from the list and permanently delete the downloaded file.</string>
+    <!-- Rename computer dialog title -->
+    <string name="rename_computer_title">Rename computer</string>
+    <!-- Rename computer field label -->
+    <string name="rename_computer_label">Computer name</string>
+    <!-- Unpair confirmation dialog title -->
+    <string name="confirm_unpair_title">Unpair %1$s?</string>
+    <!-- Unpair confirmation dialog message -->
+    <string name="confirm_unpair_message">This phone will no longer be able to control or receive files from %1$s until paired again.</string>
+
+    <!-- Pair screen: top bar title -->
+    <string name="pair_title">Pair a computer</string>
+    <!-- Pair screen: tab for QR code scanner -->
+    <string name="pair_tab_scan">Scan QR</string>
+    <!-- Pair screen: tab for manual address + code entry -->
+    <string name="pair_tab_manual">Enter code</string>
+    <!-- Pair screen: camera permission prompt rationale -->
+    <string name="pair_camera_rationale">Camera access is used solely on your device to read the DDM pairing QR code.</string>
+    <!-- Pair screen: button to grant camera permission -->
+    <string name="pair_grant_camera">Enable camera</string>
+    <!-- Pair screen: instruction below QR viewfinder -->
+    <string name="pair_scan_hint">Point at the QR code in DDM → Options → Remote → Pair a device…</string>
+    <!-- Pair screen: button to paste a copied pairing link -->
+    <string name="pair_paste_link">Paste pairing link</string>
+    <!-- Pair screen: torch button content description -->
+    <string name="cd_toggle_torch">Toggle flashlight</string>
+    <!-- Pair screen: manual host/address input label -->
+    <string name="pair_host_label">Computer address (host:port)</string>
+    <!-- Pair screen: manual host/address hint -->
+    <string name="pair_host_hint">192.168.1.42:8463</string>
+    <!-- Pair screen: 8-digit pairing code input label -->
+    <string name="pair_code_label">8-digit pairing code</string>
+    <!-- Pair screen: phone display name input label -->
+    <string name="pair_phone_name_label">This phone’s name</string>
+    <!-- Pair screen: button to submit pairing request -->
+    <string name="pair_submit">Pair now</string>
+    <!-- Pair screen: status message while contacting computer -->
+    <string name="pair_connecting">Connecting to computer…</string>
+    <!-- Pair error: CA SHA-256 mismatch between QR code and /ca.crt -->
+    <string name="pair_error_ca_mismatch">This code is not from this computer (certificate authority mismatch).</string>
+    <!-- Pair error: wrong 8-digit code with attempts left -->
+    <plurals name="pair_error_wrong_code">
+        <item quantity="one">Wrong code. %d attempt left.</item>
+        <item quantity="other">Wrong code. %d attempts left.</item>
+    </plurals>
+    <!-- Pair error: no pairing code is currently shown on desktop -->
+    <string name="pair_error_no_code">No pairing code is open on the computer right now.</string>
+    <!-- Pair error: rate limited (HTTP 429 too-soon) -->
+    <string name="pair_error_too_soon">Too many attempts. Wait a moment before trying again.</string>
+    <!-- Pair error: invalid QR link or manual fields -->
+    <string name="pair_error_invalid_input">Check the address and 8-digit code and try again.</string>
+    <!-- Pair fingerprint verification dialog title (when QR has no &ca= or manual entry) -->
+    <string name="pair_verify_ca_title">Verify computer certificate</string>
+    <!-- Pair fingerprint verification dialog message -->
+    <string name="pair_verify_ca_message">Compare this SHA-256 fingerprint with the one shown in DDM → Options → Remote before trusting this computer:</string>
+    <!-- Pair fingerprint verification dialog accept button -->
+    <string name="pair_verify_trust">Trust &amp; Pair</string>
+
+    <!-- Share sheet: header title -->
+    <string name="share_sheet_title">Download with DDM</string>
+    <!-- Share sheet: option to remember chosen target -->
+    <string name="share_remember_choice">Remember as default target</string>
+    <!-- Share sheet: video quality prompt title -->
+    <string name="share_quality_title">Choose video quality</string>
+    <!-- Share sheet: video quality option Best -->
+    <string name="quality_best">Best available</string>
+    <!-- Share sheet: video quality option 1080p -->
+    <string name="quality_1080">1080p HD</string>
+    <!-- Share sheet: video quality option 720p -->
+    <string name="quality_720">720p HD</string>
+    <!-- Share sheet: video quality option 480p -->
+    <string name="quality_480">480p SD</string>
+    <!-- Share sheet: video quality option Audio -->
+    <string name="quality_audio">Best audio</string>
+    <!-- Share sheet: video quality option MP3 -->
+    <string name="quality_mp3">MP3 audio</string>
+    <!-- Share sheet: video quality option Ask on computer -->
+    <string name="quality_ask">Open dialog on computer</string>
+    <!-- Share sheet: feedback when link sent to computer -->
+    <string name="share_sent_to_computer">Sent to %1$s</string>
+    <!-- Share sheet: feedback when download started on phone -->
+    <string name="share_started_on_phone">Download started on this phone</string>
+
+    <!-- Player hub screen title -->
+    <string name="player_hub_title">Dannex Player</string>
+    <!-- Player hub empty state title -->
+    <string name="empty_player_title">Nothing ready to play</string>
+    <!-- Player hub empty state subtitle -->
+    <string name="empty_player_subtitle">Downloaded videos, audio files, active video torrents, and media from paired computers appear here.</string>
+    <!-- Player hub section: local and torrent media -->
+    <string name="player_section_phone">On this phone</string>
+    <!-- Player hub section: remote media on paired computers -->
+    <string name="player_section_computer">From paired computer</string>
+    <!-- Player control content description: back -->
+    <string name="cd_player_back">Leave player</string>
+    <!-- Player control content description: play/pause -->
+    <string name="cd_player_play_pause">Play or pause</string>
+    <!-- Player control content description: rewind 10 seconds -->
+    <string name="cd_player_rewind">Rewind 10 seconds</string>
+    <!-- Player control content description: forward 10 seconds -->
+    <string name="cd_player_forward">Forward 10 seconds</string>
+    <!-- Player control content description: next episode -->
+    <string name="cd_player_next">Next episode</string>
+    <!-- Player control content description: subtitles -->
+    <string name="cd_player_subtitles">Subtitles</string>
+    <!-- Player control content description: audio tracks -->
+    <string name="cd_player_audio">Audio tracks</string>
+    <!-- Player control content description: playback speed -->
+    <string name="cd_player_speed">Playback speed</string>
+    <!-- Player control content description: picture in picture -->
+    <string name="cd_player_pip">Picture in picture</string>
+    <!-- Player control content description: lock controls -->
+    <string name="cd_player_lock">Lock player controls</string>
+    <!-- Player subtitles sheet title -->
+    <string name="player_subtitles_title">Subtitles</string>
+    <!-- Player subtitles option: off -->
+    <string name="player_subtitles_off">Off</string>
+    <!-- Player audio tracks sheet title -->
+    <string name="player_audio_title">Audio track</string>
+    <!-- Player speed sheet title -->
+    <string name="player_speed_title">Playback speed</string>
+    <!-- Player gesture feedback: brightness percent -->
+    <string name="player_brightness_pct">Brightness %1$d%%</string>
+    <!-- Player gesture feedback: volume percent -->
+    <string name="player_volume_pct">Volume %1$d%%</string>
+    <!-- Player resume prompt badge -->
+    <string name="player_resume_from">Resume from %1$s</string>
+    <!-- Player badge for torrent streaming -->
+    <string name="player_streaming_torrent">Streaming torrent</string>
+
+    <!-- Settings screen: top bar title -->
+    <string name="settings_title">Settings</string>
+    <!-- Settings section: Phone Downloads -->
+    <string name="settings_section_downloads">Phone downloads</string>
+    <!-- Settings item: download folder -->
+    <string name="settings_download_folder">Download folder</string>
+    <!-- Settings default download folder value -->
+    <string name="settings_download_folder_default">Downloads/DDM (Scoped Storage)</string>
+    <!-- Settings item: connections per file -->
+    <string name="settings_connections_per_file">Connections per file</string>
+    <!-- Settings item: max concurrent files -->
+    <string name="settings_max_concurrent">Files downloading at once</string>
+    <!-- Settings item: Wi-Fi only -->
+    <string name="settings_wifi_only">Wi-Fi only</string>
+    <!-- Settings item: Wi-Fi only subtitle -->
+    <string name="settings_wifi_only_desc">Pause downloads when mobile data is used</string>
+    <!-- Settings item: speed limit -->
+    <string name="settings_speed_limit">Speed limit</string>
+    <!-- Settings speed limit input suffix in kilobytes per second -->
+    <string name="unit_kbps">KB/s</string>
+    <!-- Settings speed limit value: unlimited -->
+    <string name="settings_speed_unlimited">Unlimited</string>
+    <!-- Settings speed limit formatted KB/s or MB/s -->
+    <string name="settings_speed_limit_value">%1$d KB/s</string>
+    <!-- Settings item: notifications -->
+    <string name="settings_notifications">Download notifications</string>
+    <!-- Settings item: notifications subtitle -->
+    <string name="settings_notifications_desc">Show progress and sent-file alerts</string>
+    <!-- Settings section: Appearance -->
+    <string name="settings_section_appearance">Appearance</string>
+    <!-- Settings item: theme -->
+    <string name="settings_theme">Theme</string>
+    <!-- Theme option: follow system -->
+    <string name="theme_system">System default</string>
+    <!-- Theme option: light -->
+    <string name="theme_light">Light</string>
+    <!-- Theme option: dark -->
+    <string name="theme_dark">Dark</string>
+    <!-- Settings section: Computers & Sharing -->
+    <string name="settings_section_sharing">Computers &amp; sharing</string>
+    <!-- Settings item: default share target -->
+    <string name="settings_default_share_target">Default share target</string>
+    <!-- Share target option: ask every time -->
+    <string name="share_target_ask">Ask every time</string>
+    <!-- Settings item: default video quality -->
+    <string name="settings_default_quality">Default video quality</string>
+    <!-- Settings item: preferred subtitle language -->
+    <string name="settings_subtitle_language">Preferred subtitle language</string>
+    <!-- Settings section: Torrents -->
+    <string name="settings_section_torrents">Torrents</string>
+    <!-- Settings item: allow torrent ports on mobile data -->
+    <string name="settings_torrent_mobile_data">Allow torrents on mobile data</string>
+    <!-- Settings item: allow torrent ports subtitle -->
+    <string name="settings_torrent_mobile_data_desc">Off by default to protect mobile data</string>
+    <!-- Settings item: torrent upload limit -->
+    <string name="settings_torrent_upload_limit">Upload speed limit</string>
+    <!-- Settings item: seed after done -->
+    <string name="settings_torrent_seed">Seed after download finishes</string>
+    <!-- Settings item: seed after done subtitle -->
+    <string name="settings_torrent_seed_desc">Continue sharing completed torrents on Wi-Fi</string>
+    <!-- Settings section: About & Legal -->
+    <string name="settings_section_about">About</string>
+    <!-- Settings item: about screen -->
+    <string name="settings_about">About Dannex Download Manager</string>
+    <!-- Settings item: open source licenses screen -->
+    <string name="settings_licenses">Open-source licenses</string>
+
+    <!-- About screen title -->
+    <string name="about_title">About</string>
+    <!-- About screen version label; %1$s versionName -->
+    <string name="about_version">Version %1$s</string>
+    <!-- About screen copyright notice (required verbatim) -->
+    <string name="about_copyright">Copyright © 2026 Riskraptor</string>
+    <!-- About screen license notice -->
+    <string name="about_license">Licensed under GPL-3.0-or-later</string>
+    <!-- About screen privacy pledge -->
+    <string name="about_privacy">Privacy first: no analytics, no telemetry, no proprietary SDKs. Traffic goes only to your downloads and your paired computers.</string>
+
+    <!-- Licenses screen title -->
+    <string name="licenses_title">Open-source licenses</string>
+    <!-- Licenses screen subtitle explaining GPL-3.0-or-later compatibility -->
+    <string name="licenses_subtitle">Every library bundled in Dannex Download Manager uses a license compatible with GPL-3.0-or-later.</string>
+
+    <!-- Notification channel name: active phone downloads -->
+    <string name="channel_downloads_name">Downloads</string>
+    <!-- Notification channel description -->
+    <string name="channel_downloads_desc">Progress and completion for files downloaded on this phone</string>
+    <!-- Notification channel name: files sent from computer -->
+    <string name="channel_sent_name">Files from computer</string>
+    <!-- Notification channel description -->
+    <string name="channel_sent_desc">Files sent to this phone from a paired DDM computer</string>
+    <!-- Notification channel name: media player -->
+    <string name="channel_player_name">Dannex Player</string>
+    <!-- Notification channel description -->
+    <string name="channel_player_desc">Playback controls for audio and video</string>
+    <!-- Notification title when downloading a file -->
+    <string name="notif_downloading_title">Downloading %1$s</string>
+    <!-- Notification title when a file is received from computer -->
+    <string name="notif_sent_received_title">Received from %1$s</string>
+    <!-- Notification text for received file -->
+    <string name="notif_sent_received_body">%1$s saved to Downloads</string>
+    <!-- Notification title when APK is ready to install -->
+    <string name="notif_apk_ready_title">App ready to install</string>
+    <!-- Notification text when download completes -->
+    <string name="notif_download_complete">%1$s finished</string>
+    <!-- Notification text when download fails -->
+    <string name="notif_download_failed">%1$s failed</string>
+
+    <!-- Content description for back button in top app bar -->
+    <string name="cd_navigate_back">Navigate back</string>
+    <!-- Content description for pairing QR icon -->
+    <string name="cd_qr_code">QR code</string>
+    <!-- Content description for computer device icon -->
+    <string name="cd_computer_icon">Paired computer</string>
+    <!-- Content description for media thumbnail / icon -->
+    <string name="cd_media_icon">Media item</string>
+</resources>
