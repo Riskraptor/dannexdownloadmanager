@@ -392,7 +392,10 @@ fn tokens_are_random() {
 #[test]
 fn a_running_copy_is_the_one_holding_the_lock() {
     let dir = tempfile::tempdir().unwrap();
-    assert!(instance_running_in(dir.path()), "no lock file: can't tell, asked");
+    assert!(
+        instance_running_in(dir.path()),
+        "no lock file: can't tell, asked"
+    );
     let path = dir.path().join("instance.lock");
     let held = std::fs::OpenOptions::new()
         .create(true)
