@@ -386,3 +386,23 @@ fn tokens_are_random() {
     assert_ne!(random_token(), random_token());
     assert_eq!(random_token().len(), 64);
 }
+
+/// A start asks for a running copy unless the instance lock is there and nobody holds it (no
+/// half-second wait on a port nobody listens on); without a lock file it asks, as before.
+#[test]
+fn a_running_copy_is_the_one_holding_the_lock() {
+    let dir = tempfile::tempdir().unwrap();
+    assert!(instance_running_in(dir.path()), "no lock file: can't tell, asked");
+    let path = dir.path().join("instance.lock");
+    let held = std::fs::OpenOptions::new()
+        .create(true)
+        .truncate(false)
+        .write(true)
+        .open(&path)
+        .unwrap();
+    assert!(!instance_running_in(dir.path()), "nobody holds it");
+    held.try_lock().unwrap();
+    assert!(instance_running_in(dir.path()), "a copy holds it");
+    held.unlock().unwrap();
+    assert!(!instance_running_in(dir.path()));
+}

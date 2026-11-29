@@ -513,10 +513,39 @@ pub fn send(cmd: &Command) -> Result<(), SendError> {
     }
 }
 
+/// Whether a copy of DDM may be running: false only when the data folder's instance lock
+/// ([`instance_lock`], which every running copy holds) can be taken (and it is let go at once);
+/// without a lock file it can't tell, and the connection says. Asked before
+/// connecting: Windows takes two seconds to refuse a port nobody listens on (the connection's
+/// 500 ms limit cut it short), which every start while DDM wasn't running paid, the browser's
+/// hand-over and the command line too, for the ipc.json a closed DDM leaves behind.
+fn instance_running() -> bool {
+    data_dir().is_some_and(|dir| instance_running_in(&dir))
+}
+
+fn instance_running_in(dir: &std::path::Path) -> bool {
+    let Ok(file) = std::fs::OpenOptions::new()
+        .write(true)
+        .open(dir.join("instance.lock"))
+    else {
+        return true;
+    };
+    match file.try_lock() {
+        Ok(()) => {
+            let _ = file.unlock();
+            false
+        }
+        Err(_) => true,
+    }
+}
+
 /// One request line out, one answer line back (read for up to `wait`).
 fn exchange(cmd: &Command, wait: Duration) -> Result<String, SendError> {
     let not_running = |e: String| SendError::NotRunning(e);
     let refused = |e: std::io::Error| SendError::Refused(e.to_string());
+    if !instance_running() {
+        return Err(not_running("no copy holds the instance lock".into()));
+    }
     let path = endpoint_path().ok_or_else(|| not_running("no data dir".into()))?;
     let ep: Endpoint =
         serde_json::from_slice(&std::fs::read(&path).map_err(|e| not_running(e.to_string()))?)
