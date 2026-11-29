@@ -153,12 +153,101 @@ pub fn set_torrent_handlers(on: bool) {
     }
 }
 
+/// The types the Dannex Player opens (`mdm_ipc::PLAYER_EXTS`'s, as Linux names them).
+pub const PLAYER_MIME: [&str; 21] = [
+    "video/mp4",
+    "video/x-m4v",
+    "video/x-matroska",
+    "video/webm",
+    "video/x-msvideo",
+    "video/quicktime",
+    "video/x-ms-wmv",
+    "video/x-flv",
+    "video/mpeg",
+    "video/mp2t",
+    "video/3gpp",
+    "video/ogg",
+    "audio/mpeg",
+    "audio/mp4",
+    "audio/aac",
+    "audio/flac",
+    "audio/ogg",
+    "audio/opus",
+    "audio/x-wav",
+    "audio/x-ms-wma",
+    "audio/x-matroska",
+];
+
+/// The desktop entry that opens files in the Dannex Player (`/play`), the packages' own or, for
+/// the AppImage and the tar.gz, one written in the home folder for the program run now.
+pub fn player_desktop_entry(exe: &Path) -> String {
+    format!(
+        "[Desktop Entry]\nType=Application\nName=Dannex Player\nComment=Video and music player\n\
+         Exec=\"{}\" /play %F\nIcon=dannexdownloadmanager\nTerminal=false\nNoDisplay=false\n\
+         Categories=AudioVideo;Player;Video;Audio;\nMimeType={};\n",
+        exe.display(),
+        PLAYER_MIME.join(";")
+    )
+}
+
+/// Makes the Dannex Player what opens videos and music (Linux: its desktop entry, then
+/// `xdg-mime default` for its types). macOS: the Finder hands files to an app through Apple
+/// events, which DDM's window library doesn't pass on yet, so it isn't offered there (false).
+pub fn offer_player() -> bool {
+    if crate::offscreen() || cfg!(target_os = "macos") {
+        return false;
+    }
+    let packaged = Path::new("/usr/share/applications/dannex-player.desktop").is_file();
+    if !packaged {
+        let (Some(home), Ok(exe)) = (std::env::var_os("HOME"), std::env::current_exe()) else {
+            return false;
+        };
+        let dir = Path::new(&home).join(".local/share/applications");
+        if std::fs::create_dir_all(&dir).is_err()
+            || std::fs::write(
+                dir.join("dannex-player.desktop"),
+                player_desktop_entry(&exe),
+            )
+            .is_err()
+        {
+            return false;
+        }
+        spawn(Command::new("update-desktop-database").arg(&dir));
+    }
+    spawn(
+        Command::new("xdg-mime")
+            .arg("default")
+            .arg("dannex-player.desktop")
+            .args(PLAYER_MIME),
+    );
+    true
+}
+
 /// Open `url` in the browser whose program is `program` (from `browsers`).
 pub fn open_in(program: &Path, url: &str) {
     if cfg!(target_os = "macos") {
         spawn(Command::new("open").arg("-a").arg(program).arg(url));
     } else {
         spawn(Command::new(program).arg(url));
+    }
+}
+
+#[cfg(all(test, target_os = "linux"))]
+mod player_entry_tests {
+    /// The home folder's desktop entry opens files in the player (`/play`) for every type, as
+    /// the packages' does (tools/installer/build-linux.sh).
+    #[test]
+    fn the_desktop_entry_plays_every_type() {
+        let e = super::player_desktop_entry(std::path::Path::new("/opt/DDM/dannexdownloadmanager"));
+        assert!(
+            e.contains("Exec=\"/opt/DDM/dannexdownloadmanager\" /play %F"),
+            "{e}"
+        );
+        let script = include_str!("../../../../tools/installer/build-linux.sh");
+        for mime in super::PLAYER_MIME {
+            assert!(e.contains(mime), "{mime}");
+            assert!(script.contains(mime), "the packages' entry lacks {mime}");
+        }
     }
 }
 

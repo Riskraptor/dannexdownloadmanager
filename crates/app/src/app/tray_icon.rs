@@ -60,6 +60,8 @@ impl App {
         self.at_login = None;
         self.trim_when_hidden = None;
         self.hidden = false;
+        // Its window wanted: DDM stays once an opened file's player closes.
+        crate::PLAY_ONLY.store(false, std::sync::atomic::Ordering::Relaxed);
         ctx.send_viewport_cmd(egui::ViewportCommand::Visible(true));
         ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(false));
         if !crate::offscreen() {

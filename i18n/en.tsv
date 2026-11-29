@@ -4056,6 +4056,9 @@
 #. the Dannex Player's controls, a button's name on hover: plays the video
 #. the Dannex Player's right-click menu: plays the paused video
 	Play	Play
+#. message or event log entry in the main window
+#. title of the file dialog of Tasks → Play a file in the Dannex Player
+	Play a file	Play a file
 #. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
 #. button of the Dannex Player window when it couldn't be installed: play the torrent's video in the web browser instead (MP4 and WebM only)
 	Play in browser	Play in browser
@@ -5246,6 +5249,9 @@
 #. message when the Library's Play finds the file gone from the disk (moved or deleted)
 #. message when Play finds the finished file gone from the disk
 	The file is gone.	The file is gone.
+#. message or event log entry in the main window
+#. message when a file opened from the system with the Dannex Player isn't there (or isn't a video or sound)
+	The file isn't there, or isn't a video or a sound.	The file isn't there, or isn't a video or a sound.
 #. text in the Checksum window
 #. {algorithm} = a checksum algorithm such as "SHA-256" (keep the braces as they are)
 	The file matches ({algorithm})	The file matches ({algorithm})
@@ -6119,6 +6125,9 @@
 #. text in playlistdlg.rs; text in the Subscriptions window (Tasks → Subscriptions...)
 #. what a screen reader calls the list of a playlist's videos
 	Videos	Videos
+#. message or event log entry in the main window
+#. the kind of file Tasks → Play a file shows in its file dialog
+	Videos and music	Videos and music
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Vietnam	Vietnam
@@ -7403,6 +7412,11 @@ menu	&Pause All	&Pause All
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 menu	&Play	&Play
 #. menu command in the main window
+#. Tasks menu: chooses a video or sound file on the computer and plays it in the Dannex Player (the rest of its folder after it)
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#. the trailing ... means it opens a window: keep it
+menu	&Play a file in Dannex Player...	&Play a file in Dannex Player...
+#. menu command in the main window
 #. verb: removes the selected download from the list
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 menu	&Remove	&Remove
@@ -7712,6 +7726,11 @@ menu	Leave room for other apps	Leave room for other apps
 #. menu command in the main window
 #. View → Theme: a style theme's name (Windows XP's look), a name: keep "Luna" as written
 menu	Luna	Luna
+#. menu command in the main window
+#. Tasks menu: makes the Dannex Player what opens videos and music on this computer (Windows then shows its Default apps page, where one click does it)
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#. the trailing ... means it opens a window: keep it
+menu	Make Dannex Player the default pla&yer...	Make Dannex Player the default pla&yer...
 #. menu command in library.rs
 #. Library right-click: the video no longer counts as played to its end
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation

@@ -72,6 +72,19 @@ Terminal=false
 Categories=Network;FileTransfer;
 MimeType=x-scheme-handler/magnet;application/x-bittorrent;
 EOF
+# The Dannex Player in "Open with" (crates/app/src/unix/shell.rs PLAYER_MIME; DDM's Tasks menu
+# makes it the default with xdg-mime when the person asks).
+cat > "$tree/usr/share/applications/dannex-player.desktop" <<EOF
+[Desktop Entry]
+Type=Application
+Name=Dannex Player
+Comment=Video and music player
+Exec=dannexdownloadmanager /play %F
+Icon=dannexdownloadmanager
+Terminal=false
+Categories=AudioVideo;Player;Video;Audio;
+MimeType=video/mp4;video/x-m4v;video/x-matroska;video/webm;video/x-msvideo;video/quicktime;video/x-ms-wmv;video/x-flv;video/mpeg;video/mp2t;video/3gpp;video/ogg;audio/mpeg;audio/mp4;audio/aac;audio/flac;audio/ogg;audio/opus;audio/x-wav;audio/x-ms-wma;audio/x-matroska;
+EOF
 
 # tar.gz: the programs, the extension and the licence in one folder.
 plain="$stage/$name"

@@ -69,6 +69,21 @@ impl App {
                 // i18n: Tasks menu: the Subscriptions window (channels, playlists and podcasts whose new items download by themselves)
                 I("S&ubscriptions...", Cmd::Subscriptions, true, false),
                 Sep,
+                // i18n: Tasks menu: chooses a video or sound file on the computer and plays it in the Dannex Player (the rest of its folder after it)
+                I(
+                    "&Play a file in Dannex Player...",
+                    Cmd::PlayFile,
+                    true,
+                    false,
+                ),
+                // i18n: Tasks menu: makes the Dannex Player what opens videos and music on this computer (Windows then shows its Default apps page, where one click does it)
+                I(
+                    "Make Dannex Player the default pla&yer...",
+                    Cmd::PlayerDefault,
+                    crate::app::player::offers_default(),
+                    false,
+                ),
+                Sep,
                 I(
                     "Show &drop target",
                     Cmd::ToggleDropTarget,

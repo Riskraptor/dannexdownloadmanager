@@ -117,11 +117,12 @@ These ship in a later version, when they're ready.
   for them
 - ✅ Dannex Player: its own controls, a seek bar that shows what has come, each button named on
   hover; a torrent's start says how many peers it waits for
+- ✅ Dannex Player for any video or music on the computer: Open with, the default player (Windows'
+  Default apps, Linux at once), Tasks → Play a file, the rest of the folder after it
 
 ### Being built
 
-- 🔄 Dannex Player as your computer's video and music player (open a file with it, its own Start
-  menu entry), and its options
+- 🔄 Dannex Player's own settings, and a Start menu entry of its own
 - 🔄 Every action measured and made faster; the download button over videos ready with its
   qualities when it appears
 - 📋 DDM for Android: pairs with a QR code, sends links and files both ways, downloads and plays

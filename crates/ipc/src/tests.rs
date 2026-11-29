@@ -34,6 +34,29 @@ fn bare_magnets_and_torrent_files() {
     assert_eq!(c.show.as_deref(), Some("options:connection"));
 }
 
+/// Videos and sounds opened from the system play in the Dannex Player: a bare file (Windows'
+/// "Open with", a Linux file manager's %F), or `/play` with several; a Linux path's leading
+/// slash never reads as a switch.
+#[test]
+fn files_to_play() {
+    let c = parse_args(&[r"C:\Videos\Show S01E02.MKV".into()]).unwrap();
+    assert_eq!(c.play, [r"C:\Videos\Show S01E02.MKV"]);
+    assert!(c.url.is_none());
+    let c = parse_args(&[
+        "/play".into(),
+        "/home/me/a.mp4".into(),
+        "/home/me/b.flac".into(),
+        "/s".into(),
+    ])
+    .unwrap();
+    assert_eq!(c.play, ["/home/me/a.mp4", "/home/me/b.flac"]);
+    assert!(c.start_queue, "the switch after the files is read");
+    assert!(parse_args(&[r"C:\dl\notes.txt".into()]).is_none());
+    // A torrent stays a download.
+    let c = parse_args(&[r"C:\dl\x.torrent".into()]).unwrap();
+    assert!(c.play.is_empty() && c.url.is_some());
+}
+
 #[test]
 fn idm_command_line() {
     let a = |s: &str| s.split(' ').map(String::from).collect::<Vec<_>>();

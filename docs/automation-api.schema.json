@@ -458,6 +458,13 @@
             "null"
           ]
         },
+        "play": {
+          "description": "Files to play in the Dannex Player (`/play <file>...`, or a video or sound file the\nsystem passes: \"Open with\", the default player): those given, or one with the rest of its\nfolder after it. Never from a paired device.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
         "post": {
           "default": null,
           "description": "From the browser: a form's download, re-sent as a POST with this body and its\nContent-Type (`post_type`).",

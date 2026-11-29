@@ -174,6 +174,10 @@ pub(super) enum Cmd {
     RssFeeds(bool),
     /// Tasks → Subscriptions… (subscriptions.rs).
     Subscriptions,
+    /// Tasks → Play a file in the Dannex Player: one chosen, played with its folder.
+    PlayFile,
+    /// Tasks → Make the Dannex Player the default: registered, the system's page opened.
+    PlayerDefault,
     /// Right-click → Refresh download address: open the source page, edit the address.
     RefreshAddress,
     /// Right-click → Download with the browser (#376), on a row the site's bot check refused.
@@ -672,6 +676,26 @@ impl App {
                 }
             }
             Cmd::Subscriptions => self.subs_open(None),
+            Cmd::PlayFile => {
+                // i18n: title of the file dialog of Tasks → Play a file in the Dannex Player
+                let title = crate::i18n::t("Play a file").to_owned();
+                // i18n: the kind of file Tasks → Play a file shows in its file dialog
+                let kind = crate::i18n::t("Videos and music").to_owned();
+                winui::start_pick(&self.ui_ctx, "app-play-file", move || {
+                    if crate::offscreen() {
+                        return std::env::var_os("MDM_TEST_PLAY_FILE").map(PathBuf::from);
+                    }
+                    rfd::FileDialog::new()
+                        .set_title(title)
+                        .add_filter(kind, &mdm_ipc::PLAYER_EXTS)
+                        .pick_file()
+                });
+            }
+            Cmd::PlayerDefault => {
+                if !crate::app::player::offer_default() {
+                    tracing::info!("player: not offered as the default here");
+                }
+            }
             Cmd::TorrentRecheck => {
                 if let Some(id) = target {
                     self.torrent_act(id, crate::torrents::Act::Recheck);

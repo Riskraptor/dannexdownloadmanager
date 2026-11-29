@@ -198,6 +198,38 @@ impl App {
         });
     }
 
+    /// Files opened from the system (`/play`, "Open with", the default player): those given, or
+    /// one with the rest of its folder in play order (`player::opened_entries`), read beside the
+    /// window. A player already playing opened files gives way to these, as one player does.
+    pub(super) fn play_opened(&mut self, paths: Vec<String>) {
+        let ctx = self.ui_ctx.clone();
+        self.rt.spawn_blocking(move || {
+            let paths: Vec<PathBuf> = paths.iter().map(PathBuf::from).collect();
+            let (entries, start) = player::opened_entries(&paths);
+            if entries.is_empty() {
+                player::failed(
+                    player::OPENED,
+                    // i18n: message when a file opened from the system with the Dannex Player isn't there (or isn't a video or sound)
+                    crate::i18n::t("The file isn't there, or isn't a video or a sound.").to_owned(),
+                    &ctx,
+                );
+                return;
+            }
+            let label = entries[start].name.clone();
+            player::play(
+                player::Plan {
+                    item: player::OPENED,
+                    label,
+                    entries,
+                    start,
+                    torrent: None,
+                    watch: false,
+                },
+                &ctx,
+            );
+        });
+    }
+
     /// A finished file (any download's): played alone from the disk, if it is a video or a sound.
     fn play_file(&mut self, id: u64, path: PathBuf, label: String) {
         let ctx = self.ui_ctx.clone();
@@ -369,6 +401,10 @@ impl App {
     /// frame. The first time, what an earlier run left of Watch now is cleaned up.
     pub(super) fn player_tick(&mut self) {
         let ctx = self.ui_ctx.clone();
+        // Tasks → Play a file: the file chosen.
+        if let Some(path) = winui::picked(&ctx, "app-play-file") {
+            self.play_opened(vec![path.display().to_string()]);
+        }
         if !self.players.cleaned {
             self.players.cleaned = true;
             self.clean_watched();
@@ -388,6 +424,16 @@ impl App {
                 player::Event::Ended { item, hash, watch } => {
                     if player::playing(item) {
                         continue;
+                    }
+                    // Started only to play a file (`PLAY_ONLY`): gone with its player, unless the
+                    // window was opened since (`show_window`) or a download runs. Minimized for
+                    // want of a notification area, it is still unopened.
+                    if item == player::OPENED
+                        && crate::PLAY_ONLY.load(std::sync::atomic::Ordering::Relaxed)
+                        && !self.items.iter().any(|i| i.live.is_some())
+                    {
+                        self.run(Cmd::Exit, None, &ctx);
+                        return;
                     }
                     // Its own order again, as the list says (Download in order or not).
                     if let Some(hash) = hash

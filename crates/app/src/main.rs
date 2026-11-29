@@ -311,8 +311,12 @@ fn start_mode(hidden: bool, can_hide: bool) -> Start {
 /// window opens (Download File Info, Add torrent, its progress window), on top. `/show` asks for
 /// a window by name, the main window first.
 fn starts_hidden(cmd: &mdm_ipc::Command) -> bool {
-    cmd.startup || (cmd.url.is_some() && cmd.show.is_none())
+    cmd.startup || ((cmd.url.is_some() || !cmd.play.is_empty()) && cmd.show.is_none())
 }
+
+/// Started only to play files (a video opened from the system, no DDM running): it quits once
+/// the player closes, unless its window was opened or a download runs (`App::player_tick`).
+pub static PLAY_ONLY: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
 /// Whether a window can be hidden here (Wayland can't hide one: it can only be minimized).
 fn can_hide() -> bool {
@@ -467,6 +471,12 @@ fn app() -> eframe::Result {
     // Started with the session (#226), or for a download handed over: in the notification area,
     // not in front; only the download's own window opens.
     let start = start_mode(cmd.as_ref().is_some_and(starts_hidden), can_hide());
+    if cmd
+        .as_ref()
+        .is_some_and(|c| !c.play.is_empty() && c.url.is_none() && !c.startup)
+    {
+        PLAY_ONLY.store(true, std::sync::atomic::Ordering::Relaxed);
+    }
     // This launch is DDM: its fonts are looked up while the rest starts (only the instance pays
     // for them, not a launch that hands its command over).
     theme::prepare_fonts();

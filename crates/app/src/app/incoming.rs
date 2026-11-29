@@ -12,6 +12,14 @@ impl App {
             self.run(Cmd::Exit, None, ctx);
             return;
         }
+        // Files opened from the system in the Dannex Player (never a paired device's): played,
+        // nothing else opens for them.
+        if !cmd.play.is_empty() && !cmd.remote {
+            self.play_opened(std::mem::take(&mut cmd.play));
+            if cmd.url.is_none() && !cmd.start_queue && cmd.show.is_none() {
+                return;
+            }
+        }
         // Without a window (#157): an address, magnet or .torrent is added as a paired device's
         // is (no Download File Info, no Add torrent); nothing else opens anything.
         if self.headless {

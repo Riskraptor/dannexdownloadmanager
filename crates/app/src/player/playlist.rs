@@ -58,6 +58,66 @@ pub fn torrent_entries(
         .collect()
 }
 
+/// The most files of a folder looked at for its playlist (a folder of a whole library).
+const FOLDER_MOST: usize = 5000;
+
+/// What files opened from the system play, and the entry to start at: several, as given (those
+/// that play); one, with the rest of its folder in play order after and before it (a series'
+/// episodes, an album's tracks: `media::play_order`), each with the subtitles beside it, when it
+/// is among them; else alone.
+pub fn opened_entries(paths: &[PathBuf]) -> (Vec<Entry>, usize) {
+    let paths: Vec<PathBuf> = paths
+        .iter()
+        .map(|p| std::fs::canonicalize(p).unwrap_or_else(|_| p.clone()))
+        .filter(|p| p.is_file() && media::playable(p))
+        .collect();
+    match paths.as_slice() {
+        [] => (Vec::new(), 0),
+        [one] => folder_entries(one).unwrap_or_else(|| (vec![file_entry(one)], 0)),
+        many => (many.iter().map(|p| file_entry(p)).collect(), 0),
+    }
+}
+
+/// `path`'s folder as a playlist starting at it: None when it isn't among the folder's played
+/// files (a sample among episodes, a sound among videos).
+fn folder_entries(path: &Path) -> Option<(Vec<Entry>, usize)> {
+    let dir = path.parent()?;
+    let files: Vec<FileEntry> = std::fs::read_dir(dir)
+        .ok()?
+        .filter_map(Result::ok)
+        .filter(|e| e.file_type().is_ok_and(|t| t.is_file()))
+        .take(FOLDER_MOST)
+        .map(|e| FileEntry {
+            path: PathBuf::from(e.file_name()),
+            size: e.metadata().map(|m| m.len()).unwrap_or(0),
+            padding: false,
+        })
+        .collect();
+    let order = media::play_order(&files);
+    let here = files.iter().position(|f| dir.join(&f.path) == path)?;
+    let start = order.iter().position(|&i| i == here)?;
+    let entries = order
+        .iter()
+        .map(|&i| {
+            let full = dir.join(&files[i].path);
+            Entry {
+                name: file_name(&full),
+                key: memory::file_key(&full),
+                video: media::kind(&full) == Kind::Video,
+                subs: media::subtitles_for(i, &files)
+                    .into_iter()
+                    .map(|s| Sub {
+                        from: From::Disk(dir.join(&files[s].path)),
+                        name: sub_name(&files[s].path),
+                    })
+                    .collect(),
+                from: From::Disk(full),
+            }
+        })
+        .collect();
+    Some((entries, start))
+}
+
 /// A file on the disk (any download's), to play alone: the player finds subtitles beside it.
 pub fn file_entry(path: &Path) -> Entry {
     Entry {

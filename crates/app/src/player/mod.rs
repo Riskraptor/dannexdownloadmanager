@@ -84,6 +84,25 @@ pub struct Entry {
     pub subs: Vec<Sub>,
 }
 
+/// Whether DDM can make the Dannex Player the system's video and music player here (Windows:
+/// Default apps; Linux: its desktop entry and `xdg-mime`). macOS: not offered, `unix::offer_player`
+/// says why.
+pub fn offers_default() -> bool {
+    cfg!(any(windows, target_os = "linux"))
+}
+
+/// Makes the Dannex Player the system's video and music player, as far as the system lets a
+/// program (Windows: registered, Default apps opened on it for the person's click).
+pub fn offer_default() -> bool {
+    #[cfg(windows)]
+    return crate::win32::offer_player();
+    #[cfg(not(windows))]
+    return crate::unix::offer_player();
+}
+
+/// A [`Plan::item`] for files opened from the system, which are no download's.
+pub const OPENED: u64 = 0;
+
 /// What to play.
 pub struct Plan {
     /// The download it comes from.
