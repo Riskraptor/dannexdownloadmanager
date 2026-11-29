@@ -216,7 +216,13 @@ mod glyph_tests {
                         .filter(|c| !f.has_glyph(&id, *c))
                         .collect()
                 });
-                if !lacks.is_empty() {
+                // Linux: a mark the loaded fonts lack comes from the system's other fonts when
+                // it is drawn (fontconfig, `fallback_font`); a computer without one (a CI image
+                // without Urdu's own fonts) has nothing to check, as for a script above. The
+                // fonts Windows and macOS load are fixed: there it must be in them.
+                if !lacks.is_empty() && cfg!(not(any(windows, target_os = "macos"))) {
+                    eprintln!("{code} ({family:?}): left to the system's fonts: {lacks:?}");
+                } else if !lacks.is_empty() {
                     missing
                         .entry(format!("{code} ({family:?})"))
                         .or_default()

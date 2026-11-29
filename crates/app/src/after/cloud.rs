@@ -296,7 +296,8 @@ mod tests {
         );
         // Dropbox elsewhere than the usual place, said in its info.json.
         let dropbox = t.path().join("D/Dropbox (Personal)");
-        dirs(&dropbox, &["."]);
+        // Made as it is: "x/." isn't made with its missing parents on Linux.
+        std::fs::create_dir_all(&dropbox).unwrap();
         std::fs::write(
             home.join("AppData/Roaming/Dropbox/info.json"),
             serde_json::json!({ "personal": { "path": dropbox } }).to_string(),

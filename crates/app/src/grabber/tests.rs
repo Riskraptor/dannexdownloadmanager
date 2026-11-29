@@ -457,9 +457,11 @@ fn save_all_to_one_folder() {
     );
     assert_eq!(g.picked().folder, None);
     g.save_all = true;
-    g.save_to = "E:\\Mine".into();
+    // A folder of the system the test runs on ("E:\\Mine" is a relative name on Linux).
+    let mine = std::env::temp_dir().join("Mine");
+    g.save_to = mine.to_string_lossy().into_owned();
     g.save_all_changed();
-    assert_eq!(g.picked().folder, Some(PathBuf::from("E:\\Mine")));
+    assert_eq!(g.picked().folder, Some(mine));
     g.save_to = "  ".into();
     assert_eq!(g.picked().folder, None, "an empty box: each to its own");
 }
