@@ -157,8 +157,49 @@ pub fn clipboard_text() -> Option<String> {
     // reads it (Download video's) on parallel threads corrupted the heap (Windows' clipboard,
     // opened from two threads at once).
     read_clipboard(offscreen() || cfg!(test), || {
-        arboard::Clipboard::new().ok()?.get_text().ok()
+        READER.with(|kept| {
+            kept_read(
+                &mut kept.borrow_mut(),
+                || arboard::Clipboard::new().ok(),
+                |c| match c.get_text() {
+                    Ok(text) => Ok(Some(text)),
+                    // Nothing, or no text, on it; or another program holding it a moment.
+                    Err(
+                        arboard::Error::ContentNotAvailable | arboard::Error::ClipboardOccupied,
+                    ) => Ok(None),
+                    Err(_) => Err(()),
+                },
+            )
+        })
     })
+}
+
+thread_local! {
+    /// Each reading thread's own connection to the clipboard, made once and kept (the
+    /// monitor reads every second). Made at every read, it logged arboard's fallback warning
+    /// every second on GNOME's Wayland, which has no data-control protocol (2.1.0's Ubuntu
+    /// logs: thousands of lines an hour, a crash report's log tail nothing else).
+    static READER: std::cell::RefCell<Option<arboard::Clipboard>> =
+        const { std::cell::RefCell::new(None) };
+}
+
+/// Read through the connection kept in `slot`, made by `make` when there is none; a read that
+/// fails (`Err`: the connection broke) drops it, and the next read makes a new one.
+fn kept_read<C, T>(
+    slot: &mut Option<C>,
+    make: impl FnOnce() -> Option<C>,
+    read: impl FnOnce(&mut C) -> Result<Option<T>, ()>,
+) -> Option<T> {
+    if slot.is_none() {
+        *slot = make();
+    }
+    match read(slot.as_mut()?) {
+        Ok(got) => got,
+        Err(()) => {
+            *slot = None;
+            None
+        }
+    }
 }
 
 /// How long a read or write of the clipboard waits for the one under way in this process.
@@ -590,6 +631,43 @@ mod tests {
         CLIPBOARD_TESTS
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner)
+    }
+
+    /// The clipboard reader keeps its connection: one made for the first read serves every
+    /// later one (2.1.0 made one each second, and GNOME's Wayland logged a warning each time);
+    /// an empty clipboard keeps it, a broken read drops it and the next read makes a new one.
+    #[test]
+    fn the_clipboard_connection_is_made_once_and_kept() {
+        let mut slot: Option<u32> = None;
+        let mut made = 0;
+        let mut make = || {
+            made += 1;
+            Some(made)
+        };
+        for _ in 0..5 {
+            assert_eq!(
+                super::kept_read(&mut slot, &mut make, |c| Ok(Some(*c))),
+                Some(1)
+            );
+        }
+        assert_eq!(
+            super::kept_read(&mut slot, &mut make, |_| Ok::<Option<u32>, ()>(None)),
+            None
+        );
+        assert_eq!(slot, Some(1), "an empty clipboard keeps the connection");
+        assert_eq!(
+            super::kept_read(&mut slot, &mut make, |_| Err::<Option<u32>, ()>(())),
+            None
+        );
+        assert_eq!(slot, None, "a broken read drops it");
+        assert_eq!(
+            super::kept_read(&mut slot, &mut make, |c| Ok(Some(*c))),
+            Some(2),
+            "and the next read makes a new one"
+        );
+        // None made (no clipboard on this system): nothing read, asked again next time.
+        let mut none: Option<u32> = None;
+        assert_eq!(super::kept_read(&mut none, || None, |c| Ok(Some(*c))), None);
     }
 
     /// Started with the session (#226): hidden (the tray decided by the app), or minimized
