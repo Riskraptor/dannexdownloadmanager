@@ -231,11 +231,21 @@ pub fn clean_name(name: &str) -> String {
         s.pop();
     }
     let s = s.trim_start().to_owned();
-    let stem = s.split('.').next().unwrap_or("").to_ascii_uppercase();
+    // Windows' device names, whatever follows them after a dot (`con.txt`) or spaces before it
+    // (`CON .txt`); COM and LPT with a digit, superscript ones (¹²³) included.
+    let stem = s.split('.').next().unwrap_or("").trim_end().to_uppercase();
+    let numbered = |prefix: &str| {
+        stem.strip_prefix(prefix).is_some_and(|n| {
+            let mut c = n.chars();
+            matches!(
+                (c.next(), c.next()),
+                (Some('0'..='9' | '\u{b9}' | '\u{b2}' | '\u{b3}'), None)
+            )
+        })
+    };
     let reserved = matches!(stem.as_str(), "CON" | "PRN" | "AUX" | "NUL")
-        || ((stem.starts_with("COM") || stem.starts_with("LPT"))
-            && stem.len() == 4
-            && stem.as_bytes()[3].is_ascii_digit());
+        || numbered("COM")
+        || numbered("LPT");
     if s.is_empty() || s == ".." {
         "file".into()
     } else if reserved {
@@ -262,6 +272,10 @@ mod tests {
         assert_eq!(clean_name("con.txt"), "_con.txt");
         assert_eq!(clean_name("COM1"), "_COM1");
         assert_eq!(clean_name("COMMENT.txt"), "COMMENT.txt");
+        assert_eq!(clean_name("COM\u{b9}.txt"), "_COM\u{b9}.txt");
+        assert_eq!(clean_name("lpt3"), "_lpt3");
+        assert_eq!(clean_name("CON .txt"), "_CON .txt");
+        assert_eq!(clean_name("COM10.txt"), "COM10.txt");
         assert_eq!(clean_name("x. . "), "x");
         assert_eq!(clean_name(".."), "file");
         assert_eq!(clean_name(""), "file");
