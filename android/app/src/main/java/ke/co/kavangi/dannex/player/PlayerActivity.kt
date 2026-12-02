@@ -74,6 +74,7 @@ class PlayerActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        askedAt = android.os.SystemClock.elapsedRealtime()
         enableEdgeToEdge()
         current = playingOf(intent)
         setContent {
@@ -111,11 +112,36 @@ class PlayerActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         val p = playingOf(intent) ?: return
+        askedAt = android.os.SystemClock.elapsedRealtime()
         current = p
         controller?.let { load(it, p) }
     }
 
+    /** When the player was asked for something to play, for the time to its first frame (the log). */
+    private var askedAt = 0L
+
+    /** The item whose picture turned the player to landscape already (once each: the person may turn it back). */
+    private var turnedFor: String? = null
+
     private val listener = object : Player.Listener {
+        override fun onVideoSizeChanged(videoSize: androidx.media3.common.VideoSize) {
+            // A wide video turns the player to landscape (whatever the phone's own rotation lock).
+            val key = current?.key ?: return
+            if (videoSize.width > videoSize.height * 1.15f && turnedFor != key && !inPip &&
+                resources.configuration.orientation != android.content.res.Configuration.ORIENTATION_LANDSCAPE
+            ) {
+                turnedFor = key
+                requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+            }
+        }
+
+        override fun onRenderedFirstFrame() {
+            if (askedAt > 0) {
+                android.util.Log.i("DdmPlayer", "first frame after ${android.os.SystemClock.elapsedRealtime() - askedAt} ms: ${current?.uri?.scheme}")
+                askedAt = 0
+            }
+        }
+
         override fun onIsPlayingChanged(isPlaying: Boolean) {
             updatePip(isPlaying)
             if (!isPlaying) savePosition()

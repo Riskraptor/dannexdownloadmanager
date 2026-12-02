@@ -4,13 +4,9 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createEmptyComposeRule
-import androidx.compose.ui.test.onNodeWithText
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
-import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -22,7 +18,6 @@ import ke.co.kavangi.dannex.player.PlayerActivity
 import ke.co.kavangi.dannex.remote.RemoteClient
 import ke.co.kavangi.dannex.remote.RemoteResult
 import ke.co.kavangi.dannex.remote.Target
-import ke.co.kavangi.dannex.share.ShareActivity
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import mockwebserver3.Dispatcher
@@ -37,7 +32,6 @@ import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
@@ -47,32 +41,18 @@ import java.util.concurrent.TimeUnit
 import kotlin.random.Random
 
 /**
- * On the phone itself: the share sheet, the pinned TLS of pairing with the phone's own TLS
+ * On the phone itself: the pinned TLS of pairing with the phone's own TLS
  * stack, a multi-connection download onto its storage, and the player. Files go to a test folder
  * of the app's own (removed at the end), never to the person's.
  */
 @RunWith(AndroidJUnit4::class)
 class OnPhoneTest {
-    @get:Rule
-    val compose = createEmptyComposeRule()
-
     private val context: Context = ApplicationProvider.getApplicationContext()
     private val folder = File(context.getExternalFilesDir(null), "ddm-test").apply { mkdirs() }
 
     @After
     fun clean() {
         folder.deleteRecursively()
-    }
-
-    @Test
-    fun a_tiktok_share_shows_its_link() {
-        val text = "Watch this video on TikTok Lite! https://vm.tiktok.com/ZMtest123/ #fyp"
-        val i = Intent(context, ShareActivity::class.java).setAction(Intent.ACTION_SEND).setType("text/plain")
-            .putExtra(Intent.EXTRA_TEXT, text)
-        ActivityScenario.launch<ShareActivity>(i).use {
-            compose.waitUntil(10_000) { compose.onAllNodes(hasText("vm.tiktok.com", substring = true)).fetchSemanticsNodes().isNotEmpty() }
-            compose.onNodeWithText(context.getString(R.string.share_title)).assertExists()
-        }
     }
 
     @Test

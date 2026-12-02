@@ -44,6 +44,9 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -110,6 +113,11 @@ fun PlayerScreen(
     var menu by remember { mutableIntStateOf(0) }
     var lastTouch by remember { mutableLongStateOf(System.currentTimeMillis()) }
     var error by remember { mutableStateOf(false) }
+    var problem by remember { mutableStateOf(PlayProblem.NONE) }
+    var fit by rememberSaveable { mutableIntStateOf(0) }
+    var subSize by rememberSaveable { mutableIntStateOf(1) }
+    var subPos by rememberSaveable { mutableIntStateOf(0) }
+    var retries by remember(playing) { mutableIntStateOf(0) }
 
     DisposableEffect(controller) {
         val c = controller ?: return@DisposableEffect onDispose { }
@@ -118,6 +126,7 @@ fun PlayerScreen(
                 isPlaying = player.isPlaying
                 buffering = player.playbackState == Player.STATE_BUFFERING
                 error = player.playerError != null
+                problem = problemOf(player.playerError)
             }
         }
         c.addListener(l)
@@ -160,7 +169,12 @@ fun PlayerScreen(
                     setKeepContentOnPlayerReset(true)
                 }
             },
-            update = { it.player = controller },
+            update = {
+                it.player = controller
+                it.resizeMode = Look.FITS[fit]
+                it.subtitleView?.setFractionalTextSize(Look.SUB_SIZES[subSize])
+                it.subtitleView?.setBottomPaddingFraction(Look.SUB_POSITIONS[subPos])
+            },
             modifier = Modifier.fillMaxSize(),
         )
         if (playing != null && !playing.video) {
@@ -183,6 +197,25 @@ fun PlayerScreen(
         }
         if (buffering) {
             CircularProgressIndicator(Modifier.align(Alignment.Center).size(56.dp), color = Accent, strokeWidth = 3.dp)
+            // A torrent waits for its pieces: how many peers it has, never a black screen alone.
+            playing?.torrent?.let { (hash, _) ->
+                val torrents by context.graph.torrents.torrents.collectAsStateWithLifecycle()
+                val t = torrents.firstOrNull { it.hash == hash }
+                Pill(
+                    pluralStringResource(R.plurals.player_waiting_pieces, t?.peers ?: 0, t?.peers ?: 0),
+                    Modifier.align(Alignment.Center).padding(top = 140.dp),
+                )
+            }
+        }
+        // The network dropped (a computer asleep, a tunnel moving): tried again every few seconds,
+        // from where it was.
+        LaunchedEffect(problem, retries) {
+            if (problem == PlayProblem.NETWORK && controller != null && retries < 40) {
+                kotlinx.coroutines.delay(3_000)
+                retries++
+                controller.prepare()
+                controller.playWhenReady = true
+            }
         }
         gesture?.let { g ->
             Text(
@@ -200,7 +233,17 @@ fun PlayerScreen(
             val g = context.graph
             why = g.computers.target(computer)?.let { g.client.fileProblem(it, id) }
         }
-        if (error && !inPip) {
+        if (error && !inPip && problem == PlayProblem.NETWORK && retries < 40) {
+            Pill(stringResource(R.string.player_reconnecting), Modifier.align(Alignment.Center))
+        } else if (error && !inPip && problem == PlayProblem.FORMAT && playing != null && playing.remote == null && playing.torrent == null) {
+            Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
+                Pill(stringResource(R.string.player_format_error))
+                Spacer(Modifier.size(14.dp))
+                ke.co.kavangi.dannex.ui.oneui.PillButton(stringResource(R.string.action_open_elsewhere)) {
+                    openElsewhere(context, playing.uri, playing.name)
+                }
+            }
+        } else if (error && !inPip) {
             Text(
                 when (why) {
                     "gone" -> stringResource(R.string.player_file_gone)
@@ -240,11 +283,25 @@ fun PlayerScreen(
                 onNext = onNext,
                 onMenu = { menu = it },
                 onPip = enterPip,
+                fit = fit,
+                onFit = {
+                    fit = (fit + 1) % Look.FITS.size
+                    lastTouch = System.currentTimeMillis()
+                },
+                fitName = stringResource(Look.FIT_NAMES[(fit + 1) % Look.FITS.size]),
+                onFeedback = { gesture = it },
+                onRotate = {
+                    lastTouch = System.currentTimeMillis()
+                    (context as? android.app.Activity)?.let(::rotate)
+                },
             )
         }
     }
     if (menu != 0 && controller != null) {
-        PlayerMenu(which = menu, controller = controller, onDismiss = { menu = 0 })
+        PlayerMenu(
+            which = menu, controller = controller, onDismiss = { menu = 0 },
+            subSize = subSize, onSubSize = { subSize = it }, subPos = subPos, onSubPos = { subPos = it },
+        )
     }
 }
 
@@ -354,6 +411,11 @@ private fun Controls(
     onNext: () -> Unit,
     onMenu: (Int) -> Unit,
     onPip: () -> Unit,
+    fit: Int,
+    onFit: () -> Unit,
+    fitName: String,
+    onFeedback: (String) -> Unit,
+    onRotate: () -> Unit,
 ) {
     var remaining by remember { mutableStateOf(false) }
     Box(Modifier.fillMaxSize()) {
@@ -406,6 +468,17 @@ private fun Controls(
                     style = MaterialTheme.typography.labelMedium,
                     modifier = Modifier.pointerInput(Unit) { detectTapGestures { remaining = !remaining } },
                 )
+                if (video) {
+                    Spacer(Modifier.width(4.dp))
+                    PlayerTools(
+                        fit = fit,
+                        onFit = {
+                            onFit()
+                            onFeedback(fitName)
+                        },
+                        onRotate = onRotate,
+                    )
+                }
             }
         }
     }

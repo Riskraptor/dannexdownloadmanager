@@ -25,7 +25,12 @@ class PlaybackService : MediaSessionService() {
     override fun onCreate() {
         super.onCreate()
         val player = ExoPlayer.Builder(this)
-            .setMediaSourceFactory(DefaultMediaSourceFactory(DdmDataSourceFactory(this, graph)))
+            // A computer's or a torrent's stream that stalls is asked again many times before
+            // the player gives up (and then the player itself tries again, see PlayerScreen).
+            .setMediaSourceFactory(
+                DefaultMediaSourceFactory(DdmDataSourceFactory(this, graph))
+                    .setLoadErrorHandlingPolicy(androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy(12)),
+            )
             .setAudioAttributes(
                 AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(),
                 true,

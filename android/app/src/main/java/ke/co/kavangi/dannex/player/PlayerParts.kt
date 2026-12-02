@@ -105,7 +105,15 @@ fun SeekBar(position: Long, duration: Long, buffered: Long, availability: FloatA
 /** Subtitles (1), sound tracks (2) or speed (3): what the file has, the chosen one marked. */
 @OptIn(UnstableApi::class)
 @Composable
-fun PlayerMenu(which: Int, controller: MediaController, onDismiss: () -> Unit) {
+fun PlayerMenu(
+    which: Int,
+    controller: MediaController,
+    onDismiss: () -> Unit,
+    subSize: Int = 1,
+    onSubSize: (Int) -> Unit = {},
+    subPos: Int = 0,
+    onSubPos: (Int) -> Unit = {},
+) {
     val c = Ddm.colors
     Sheet(onDismiss) {
         when (which) {
@@ -148,6 +156,13 @@ fun PlayerMenu(which: Int, controller: MediaController, onDismiss: () -> Unit) {
                             onDismiss()
                         }
                     }
+                }
+                if (which == 1) {
+                    // How they look: their size, and how high they sit.
+                    Title(stringResource(R.string.player_sub_size))
+                    Look.SUB_SIZE_NAMES.forEachIndexed { i, name -> Option(stringResource(name), subSize == i) { onSubSize(i) } }
+                    Title(stringResource(R.string.player_sub_position))
+                    Look.SUB_POSITION_NAMES.forEachIndexed { i, name -> Option(stringResource(name), subPos == i) { onSubPos(i) } }
                 }
             }
         }

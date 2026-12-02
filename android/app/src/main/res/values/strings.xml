@@ -183,9 +183,9 @@
     <!-- Why a download stopped: the server answered with an error. -->
     <string name="problem_server">The server had a problem</string>
     <!-- Why a download stopped: the file isn't on the server any more (404). -->
-    <string name="problem_gone">The file isn\'t there any more</string>
+    <string name="problem_gone">The server has no file at this address. Check the link, or find it again on its page.</string>
     <!-- Why a download stopped: the server refused (403). -->
-    <string name="problem_denied">The server refused it</string>
+    <string name="problem_denied">The server refused it (it may need you signed in). Try again from its page.</string>
     <!-- Why a download stopped: the phone is full. -->
     <string name="problem_disk_full">The phone is full</string>
     <!-- Why a download stopped: the folder can't be written. -->
@@ -446,6 +446,31 @@
     <string name="library_empty_title">Nothing to play yet</string>
     <!-- The Player tab with nothing to play: hint. -->
     <string name="library_empty_text">Videos and music you download show here, and torrents can be played while they download.</string>
+    <!-- The player's picture size: all of it in the screen. -->
+    <string name="player_fit">Fit</string>
+    <!-- The player's picture size: fill the screen, cropped. -->
+    <string name="player_crop">Fill</string>
+    <!-- The player's picture size: stretched to the screen. -->
+    <string name="player_stretch">Stretch</string>
+    <!-- The player's button: the picture's size. -->
+    <string name="player_aspect">Picture size</string>
+    <!-- The player's button: portrait or landscape. -->
+    <string name="player_rotate">Rotate</string>
+    <!-- Subtitles menu: their size. -->
+    <string name="player_sub_size">Text size</string>
+    <string name="player_sub_small">Small</string>
+    <string name="player_sub_normal">Normal</string>
+    <string name="player_sub_large">Large</string>
+    <!-- Subtitles menu: how high they sit. -->
+    <string name="player_sub_position">Position</string>
+    <string name="player_sub_low">Low</string>
+    <string name="player_sub_higher">Higher</string>
+    <!-- The player: the network dropped; it tries again by itself. -->
+    <string name="player_reconnecting">The connection dropped. Trying again…</string>
+    <!-- The player: a format this phone can't decode. -->
+    <string name="player_format_error">This phone can\'t play this file\'s format.</string>
+    <!-- A button: the file in another app that may play it. -->
+    <string name="action_open_elsewhere">Open with another app</string>
     <!-- The player: a file that can't be played. -->
     <string name="player_error">This file can\'t be played.</string>
     <!-- The player: the computer's file was moved or deleted there. -->
@@ -970,5 +995,10 @@
     <plurals name="search_looking_more">
         <item quantity="one">DDM looks at more of the DHT for %1$d minute: search again then for new matches.</item>
         <item quantity="other">DDM looks at more of the DHT for %1$d minutes: search again then for new matches.</item>
+    </plurals>
+    <!-- The player waits for a torrent's pieces: %1$d peers connected. -->
+    <plurals name="player_waiting_pieces">
+        <item quantity="one">Waiting for the torrent\'s pieces · %1$d peer</item>
+        <item quantity="other">Waiting for the torrent\'s pieces · %1$d peers</item>
     </plurals>
 </resources>
