@@ -42,7 +42,16 @@ pub(crate) async fn serve(
         *n += 1;
         *n > uses
     });
-    if used_up || q.expires.is_some_and(|t| unix_ms() > t) {
+    // A link with a byte budget: its counter, shared by every request for it.
+    let budget = q.budget.map(|limit| {
+        let key = format!("{}?{query}", entry.path);
+        let mut all = shared.link_bytes.lock().unwrap();
+        (all.entry(key).or_default().clone(), limit)
+    });
+    let spent = budget
+        .as_ref()
+        .is_some_and(|(served, limit)| served.load(Ordering::SeqCst) >= *limit);
+    if used_up || spent || q.expires.is_some_and(|t| unix_ms() > t) {
         shared.record(entry, 403, "expired");
         return (StatusCode::FORBIDDEN, "link expired\n").into_response();
     }
@@ -268,6 +277,7 @@ pub(crate) async fn serve(
         silent_at,
         corrupt_at: f.corrupt_at,
         die_after: f.die_after,
+        budget,
         started: Instant::now(),
         sent: 0,
         dropped: false,

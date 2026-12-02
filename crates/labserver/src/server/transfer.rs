@@ -24,6 +24,9 @@ pub(super) struct Transfer {
     pub(super) corrupt_at: Option<u64>,
     /// The server's bytes in all after which it dies (`die_after`).
     pub(super) die_after: Option<u64>,
+    /// The signed link's bytes served so far over all its requests, and its `budget`: once spent
+    /// the link has expired, and this response is cut.
+    pub(super) budget: Option<(Arc<AtomicU64>, u64)>,
     pub(super) started: Instant,
     pub(super) sent: u64,
     pub(super) dropped: bool,
@@ -42,7 +45,11 @@ impl Transfer {
             let died = t
                 .die_after
                 .is_some_and(|d| t.shared.sent_total.load(Ordering::SeqCst) >= d);
-            if died || t.drop_at.is_some_and(|d| t.sent >= d) {
+            let expired = t
+                .budget
+                .as_ref()
+                .is_some_and(|(served, limit)| served.load(Ordering::SeqCst) >= *limit);
+            if died || expired || t.drop_at.is_some_and(|d| t.sent >= d) {
                 // hyper discards unflushed output when a body errors; returning Pending once
                 // lets it flush, so the client really receives the bytes sent before the drop.
                 tokio::task::yield_now().await;
@@ -76,6 +83,22 @@ impl Transfer {
             }
             if let Some(d) = t.drop_at {
                 n = n.min(d - t.sent);
+            }
+            // The link's budget, over all its requests: what is left of it, at most; taken
+            // before it is sent, so two requests never spend the same bytes.
+            if let Some((served, limit)) = &t.budget {
+                let before = served.fetch_add(n, Ordering::SeqCst);
+                if before >= *limit {
+                    served.fetch_sub(n, Ordering::SeqCst);
+                    tokio::task::yield_now().await;
+                    t.dropped = true;
+                    return Some((Err(io::Error::other("fault: budget spent")), t));
+                }
+                let left = limit - before;
+                if left < n {
+                    served.fetch_sub(n - left, Ordering::SeqCst);
+                    n = left;
+                }
             }
             let mut buf = vec![0u8; n as usize];
             content::fill(t.seed, t.pos, &mut buf);

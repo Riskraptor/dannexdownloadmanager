@@ -586,18 +586,10 @@ impl App {
                 }
             }
             Cmd::RefreshAddress => {
-                // As IDM: the page the link came from opens, so a fresh link can be taken
-                // there; Properties takes the new address and the download resumes from it.
+                // As IDM, and first by itself: DDM looks on the page the link came from; then
+                // the page opens and the download waits for the new link (refreshing.rs).
                 if let Some(id) = target {
-                    let page = self
-                        .items
-                        .iter()
-                        .find(|i| i.id == id)
-                        .and_then(|i| i.context.referer.clone());
-                    if let Some(page) = page {
-                        crate::launch::open(page);
-                    }
-                    self.properties(id);
+                    self.refresh_address(id);
                 }
             }
             Cmd::WithBrowser => {

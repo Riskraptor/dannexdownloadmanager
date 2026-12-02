@@ -189,6 +189,21 @@ impl App {
             );
             return;
         }
+        // A download waits for a new address (Refresh download address): this one is looked at
+        // first, and may be its new address (refreshing.rs).
+        let from = if cmd.referer.is_some() || cmd.cookies.is_some() {
+            "the browser"
+        } else {
+            "a link handed to DDM"
+        };
+        if self.refresh_takes(
+            &url,
+            Some(&cmd),
+            || refreshing::Then::Command(Box::new(cmd.clone())),
+            from,
+        ) {
+            return;
+        }
         if !self.duplicate_gate(&url, || Pending::Command(Box::new(cmd.clone()))) {
             return;
         }
@@ -315,10 +330,14 @@ impl App {
                 code: Some(ipc::api::API_OFF.into()),
             });
         }
-        // Open folder shows a window on this computer: never for a paired device.
-        if cmd.remote && cmd.action.as_deref() == Some("folder") {
+        // Open folder shows a window on this computer, Refresh download address may open a page
+        // in its browser: never for a paired device.
+        if cmd.remote && matches!(cmd.action.as_deref(), Some("folder" | "refresh")) {
             return line(&ErrorAnswer {
-                error: "unknown action \"folder\"".into(),
+                error: format!(
+                    "unknown action {:?}",
+                    cmd.action.as_deref().unwrap_or_default()
+                ),
                 code: None,
             });
         }
@@ -542,6 +561,25 @@ impl App {
         else {
             return fail("unsupported", "not an address DDM downloads");
         };
+        // A download waits for a new address: this one is looked at first (refreshing.rs).
+        let from = if cmd.remote {
+            "a paired device"
+        } else if cmd.referer.is_some() || cmd.cookies.is_some() {
+            "the browser"
+        } else {
+            "a link handed to DDM"
+        };
+        if self.refresh_takes(
+            &url,
+            Some(&cmd),
+            || refreshing::Then::Remote(Box::new(cmd.clone())),
+            from,
+        ) {
+            return line(&AddAnswer {
+                id: None,
+                pending: true,
+            });
+        }
         // Already in the list: no one at the computer to ask, so Options' choice, with "ask"
         // taken as "add it again" (under a numbered name). Overwrite: the one there leaves the
         // list now, its files go beside the window (#743), and the new one's folder is looked at,
@@ -607,7 +645,10 @@ impl App {
         action: &str,
         ids: &[u64],
     ) -> Result<ipc::api::ActAnswer, ipc::api::ErrorAnswer> {
-        if !matches!(action, "pause" | "start" | "remove" | "delete" | "folder") {
+        if !matches!(
+            action,
+            "pause" | "start" | "remove" | "delete" | "folder" | "refresh"
+        ) {
             return Err(ipc::api::ErrorAnswer {
                 error: format!("unknown action {action:?}"),
                 code: None,
@@ -631,6 +672,27 @@ impl App {
             if action == "folder" {
                 dialogs::show_in_folder(&item.dest);
                 answer.done.push(id);
+                continue;
+            }
+            // As Refresh download address (refreshing.rs).
+            if action == "refresh" {
+                let why = if running {
+                    Some("running")
+                } else if item.status == Status::Complete {
+                    Some("complete")
+                } else {
+                    None
+                };
+                match why {
+                    Some(why) => answer.skipped.push(ipc::api::Skipped {
+                        id,
+                        why: why.into(),
+                    }),
+                    None => {
+                        self.refresh_address(id);
+                        answer.done.push(id);
+                    }
+                }
                 continue;
             }
             let why = match action {

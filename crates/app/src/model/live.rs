@@ -202,6 +202,12 @@ impl Item {
                         s.failure.as_ref(),
                         &self.context,
                     );
+                    // An expired link: Refresh download address is offered on it (crate::refresh).
+                    self.link_expired = crate::refresh::expired(
+                        s.failure.as_ref(),
+                        &self.url,
+                        chrono::Utc::now().timestamp(),
+                    );
                 }
                 if status == Status::Complete {
                     self.downloaded = self.size.unwrap_or(self.downloaded);

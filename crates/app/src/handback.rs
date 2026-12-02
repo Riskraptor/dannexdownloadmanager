@@ -216,30 +216,63 @@ pub fn open(ask: Ask) {
             addresses.push(state.final_url.to_string());
         }
         shared().add(addresses);
-        let program = ask.browser.as_deref().and_then(program_for);
-        let host = url::Url::parse(&ask.url)
-            .ok()
-            .and_then(|u| u.host_str().map(str::to_owned))
-            .unwrap_or_default();
-        tracing::info!(
-            "Download with the browser: {host} handed back to {}",
-            match (&program, &ask.browser) {
-                (Some(_), Some(b)) => b.as_str(),
-                _ => "the system's browser",
-            }
+        open_in_browser(
+            &ask.url,
+            ask.browser.as_deref(),
+            "Download with the browser",
         );
-        match program {
-            #[cfg(windows)]
-            Some(program) => crate::win32::open_in(&program, &ask.url),
-            #[cfg(unix)]
-            Some(program) => crate::unix::open_in(&program, &ask.url),
-            None => {
-                if let Err(e) = open::that_detached(&ask.url) {
-                    tracing::warn!("Download with the browser: the system's browser: {e}");
-                }
+    });
+}
+
+/// Open the page `url` in the browser named `browser` (Options' names), or the system's when that
+/// one isn't found or none is named, on a thread of its own (finding the browsers reads the
+/// registry or the PATH): Refresh download address's page (crate::refresh). `why` names the
+/// feature in the log. An off-screen run (a test's) opens nothing on the person's screen: the log
+/// says where it would have opened.
+pub fn open_page(url: String, browser: Option<String>, why: &'static str) {
+    crate::launch::spawn("open-page", move || {
+        if crate::offscreen() {
+            tracing::info!(
+                "{why}: {} would open in {} (not in an off-screen run)",
+                host_of(&url),
+                browser.as_deref().unwrap_or("the system's browser")
+            );
+            return;
+        }
+        open_in_browser(&url, browser.as_deref(), why);
+    });
+}
+
+fn host_of(url: &str) -> String {
+    url::Url::parse(url)
+        .ok()
+        .and_then(|u| u.host_str().map(str::to_owned))
+        .unwrap_or_default()
+}
+
+/// Open `url` in `browser`'s program when it is installed, else in the system's browser (for a
+/// thread other than the window's).
+fn open_in_browser(url: &str, browser: Option<&str>, why: &str) {
+    let program = browser.and_then(program_for);
+    tracing::info!(
+        "{why}: {} handed to {}",
+        host_of(url),
+        match (&program, browser) {
+            (Some(_), Some(b)) => b,
+            _ => "the system's browser",
+        }
+    );
+    match program {
+        #[cfg(windows)]
+        Some(program) => crate::win32::open_in(&program, url),
+        #[cfg(unix)]
+        Some(program) => crate::unix::open_in(&program, url),
+        None => {
+            if let Err(e) = open::that_detached(url) {
+                tracing::warn!("{why}: the system's browser: {e}");
             }
         }
-    });
+    }
 }
 
 /// The row a browser has among the browsers installed (`mdm_ipc::browsers::BROWSERS`' names),

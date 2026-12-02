@@ -62,6 +62,8 @@ pub(crate) struct Shared {
     pub(super) used_once: Mutex<HashSet<String>>,
     /// Requests each signed link with `uses` has served (path and query).
     pub(super) link_uses: Mutex<HashMap<String, u64>>,
+    /// Bytes each signed link with `budget` has served (path and query), over all its requests.
+    pub(super) link_bytes: Mutex<HashMap<String, Arc<AtomicU64>>>,
     pub(super) conn_reqs: Mutex<HashMap<SocketAddr, u64>>,
     /// Each client's `max_conns` slots in use.
     pub(super) active: Mutex<HashMap<IpAddr, Vec<Arc<SlotUse>>>>,

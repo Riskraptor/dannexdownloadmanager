@@ -84,8 +84,10 @@ pub struct Command {
     /// Automation API: turn it on or off.
     pub api: Option<bool>,
     /// Automation API: `"pause"`, `"start"`, `"remove"` (off the list, its file kept),
-    /// `"delete"` (with its file) or `"folder"` (shown selected in the file manager, never for a
-    /// paired device) the downloads `ids`; answered with what was done and skipped.
+    /// `"delete"` (with its file), `"folder"` (shown selected in the file manager, never for a
+    /// paired device) or `"refresh"` (Refresh download address: a new link looked for on the page
+    /// it came from, then waited for; never for a paired device) the downloads `ids`; answered
+    /// with what was done and skipped.
     /// `"start_queue"` / `"stop_queue"` start or stop the queue named `queue`.
     pub action: Option<String>,
     pub ids: Vec<u64>,

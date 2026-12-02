@@ -171,6 +171,10 @@ These ship in a later version, when they're ready.
   plainly with every piece kept for Refresh download address; every failure in plain words
 - ✅ Keys that take only the file a click leads to (a file host's button), set in Options or on the
   extension's options page
+- ✅ Refresh download address, as IDM and more: DDM first looks on the page the download came from
+  by itself; else the page opens in its browser and the download waits ("Waiting for a new
+  address"), and the link you click there (or copy, or give Add URL or your phone) takes its place
+  and it goes on, with no second download; offered right on an expired link's error
 
 ### Being built
 

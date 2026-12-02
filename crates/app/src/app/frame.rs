@@ -351,6 +351,7 @@ impl App {
         self.limit_restart_tick();
         self.debrid_tick();
         self.poll(ctx);
+        self.refresh_tick(ctx);
         self.poll_remote_torrents();
         self.subs_tick(ctx);
         // What failed in any window, told here (dialogs::tell).

@@ -484,7 +484,9 @@ impl App {
             I(
                 "Refresh download address",
                 Cmd::RefreshAddress,
-                sel && !live && !done,
+                sel && !live
+                    && !done
+                    && it.is_some_and(|i| i.torrent.is_none() && i.remote.is_none()),
                 false,
             ),
         ]);

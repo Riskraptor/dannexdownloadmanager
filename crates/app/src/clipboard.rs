@@ -176,11 +176,23 @@ impl Drop for Reader {
 /// The window woken when an answer comes (set once the window exists).
 static WINDOW: OnceLock<egui::Context> = OnceLock::new();
 
-/// DDM's reader, of the system clipboard ([`crate::clipboard_text`]); started at its first ask.
+/// Tests only: in an off-screen run (`MDM_OFFSCREEN`), the text of this file stands in for the
+/// clipboard, so a test never reads (nor depends on) the person's own.
+const TEST_CLIPBOARD: &str = "MDM_TEST_CLIPBOARD";
+
+/// The system clipboard's text ([`crate::clipboard_text`]), or a test's file ([`TEST_CLIPBOARD`]).
+fn read_clipboard() -> Option<String> {
+    match std::env::var_os(TEST_CLIPBOARD).filter(|f| !f.is_empty() && crate::offscreen()) {
+        Some(file) => std::fs::read_to_string(file).ok(),
+        None => crate::clipboard_text(),
+    }
+}
+
+/// DDM's reader, of the system clipboard ([`read_clipboard`]); started at its first ask.
 fn reader() -> &'static Reader {
     static READER: OnceLock<Reader> = OnceLock::new();
     READER.get_or_init(|| {
-        Reader::new(crate::clipboard_text, || {
+        Reader::new(read_clipboard, || {
             // A pass of the main window's UI, which draws the dialogs, even minimized.
             if let Some(ctx) = WINDOW.get() {
                 ctx.request_ui_pass(egui::ViewportId::ROOT);

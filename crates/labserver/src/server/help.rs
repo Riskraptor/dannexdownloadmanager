@@ -19,6 +19,9 @@ GET|HEAD /gen/{size}[/{name}]?seed=N&<file params>&<faults>   size: 12345, 64K, 
     expires=UNIXMS 403 after that time (what /redirect?ttl_ms= adds)
     uses=N         403 once this path and query has served N requests (what /redirect?uses= adds,
                    with a link= of its own)
+    budget=SIZE    a signed link that expires once this path and query has served SIZE bytes in
+                   all its requests together: the response under way is cut there, later ones
+                   get 403 (what /fresh's links carry, each with a link= of its own)
   faults (also server-wide with --faults; per-URL values override):
     rate=SIZE slow_every=N slow_rate=SIZE max_conns=N drop_after=SIZE drop_every=N
     stall_every=N stall_after=SIZE  every Nth response goes silent after SIZE bytes (default 0)
@@ -59,6 +62,12 @@ GET /redirect?to=URL[&ttl_ms=N][&uses=N][&code=3xx]   302 (or code) to URL (not 
 /tb/v1/api/{user/me,user/auth/device/{start,token},webdl/hosters,webdl/createwebdownload,torrents/createtorrent,*/mylist,*/requestdl,*/control*}
                                               a fake TorBox: the same tokens and links (ready after 2 polls), and torrents
 GET /hop?to=URL&how=meta|header[&wait=S][&cookie=N=V]   a page that sends the browser on to URL (meta refresh or Refresh header)
+GET /fresh?file=PATH[&budget=SIZE][&script=1][&opaque=1]   a file host's download page whose link
+                   (<a id=download>) is a fresh signed link to PATH each time the page is
+                   fetched (PATH?budget=SIZE&link=K: it expires after SIZE bytes, 1M by default);
+                   script=1: the page's script sets the link, it is not in the HTML; opaque=1: it
+                   points at /fresh/go, which redirects to a fresh signed link
+GET /fresh/go?file=PATH[&budget=SIZE]   302 to a fresh signed link to PATH (not logged)
 
 RSS    made-up feeds for the RSS feeds window (#39); never real ones
 GET /rss/shows.xml?upto=N&atom=1&torrent=URL   "Open Show" S01E01..N (default 3) in 1080p and 720p, and

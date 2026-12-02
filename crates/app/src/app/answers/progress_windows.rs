@@ -143,6 +143,8 @@ impl App {
                 self.download_with_browser(id);
                 self.progress.retain(|p| p.id != id);
             }
+            // A new address looked for (crate::refresh): the window stays, to show it go on.
+            progress::Action::Refresh => self.refresh_address(id),
             // The Dannex Player (its window stays: the download goes on).
             progress::Action::Play => self.play(id),
             progress::Action::Keep => self.keep_watched(id),

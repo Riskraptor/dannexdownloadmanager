@@ -30,7 +30,7 @@ want them.
 | **File Name** | The file's name, after its type's icon: your system's own (Windows Explorer's, macOS Finder's, your Linux desktop's icon theme), or DDM's where the system has none. |
 | **Q** | A queue icon when the download is in a queue. |
 | **Size** | The file's size, when the server told it. |
-| **Status** | How far it is, or **Complete**, **Error** and so on. |
+| **Status** | How far it is, or **Complete**, **Error** and so on; **Waiting for a new address** while [Refresh download address](guide-resume-broken-download.md#when-the-link-has-expired) waits for the new link to its file. |
 | **Time left** | While it downloads. |
 | **Transfer rate** | The current speed. |
 | **Upload speed** | A torrent: what it sends to peers, while it runs. |
@@ -117,7 +117,7 @@ Right-click the list's blank space for **Add new download**, **Select all**, **A
 - **Alt+Enter** always opens **Properties**.
 - **Show progress** in the right-click menu always opens a download's progress window, or brings it back from the notification area.
 
-The right-click menu has everything you can do with a download: **Open**, **Open with...**, **Open folder**, **Move/Rename**, **Redownload**, **Resume Download**, **Stop Download**, **Show progress**, **Refresh download address**, **Verify checksum...**, **Remove**, **Add to queue** and **Properties**. A download a site's bot check turned away also has **Download with the browser** ([Browser integration](browser-integration.md#a-site-that-lets-only-browsers-through)).
+The right-click menu has everything you can do with a download: **Open**, **Open with...**, **Open folder**, **Move/Rename**, **Redownload**, **Resume Download**, **Stop Download**, **Show progress**, **Refresh download address** (a new link for a download whose link expired: DDM looks on the page it came from, then waits for the link you click there; see [Resume a broken download](guide-resume-broken-download.md#when-the-link-has-expired)), **Verify checksum...**, **Remove**, **Add to queue** and **Properties**. A download a site's bot check turned away also has **Download with the browser** ([Browser integration](browser-integration.md#a-site-that-lets-only-browsers-through)).
 
 A finished download whose file was deleted or moved by another program says **File missing** in the list. DDM never hands a file that isn't there to Windows: **Open** and **Open folder** ask what to do instead. **Redownload** gets the file again, **Locate...** lets you pick where the file is now (the list then follows it), and **Open folder** opens the folder it was saved in. **Remove** works as usual, with or without **Also delete the files from disk**.
 

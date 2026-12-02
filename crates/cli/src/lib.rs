@@ -109,6 +109,14 @@ enum Cmd {
         #[arg(required = true)]
         ids: Vec<u64>,
     },
+    /// Refresh the address of downloads whose link expired, by id (automation API): the app looks
+    /// for a new link on the page each came from, then waits for one (its browser's, a copied
+    /// link, Add URL's) and goes on from where it was.
+    Refresh {
+        /// Download ids.
+        #[arg(required = true)]
+        ids: Vec<u64>,
+    },
     /// Show a new code that pairs a phone or a browser with the running app's remote control
     /// (#141, #157): its address, the code and a QR code to scan.
     Pair,
@@ -267,6 +275,7 @@ async fn run(cmd: Cmd, json: bool, accounts: Option<&dyn Accounts>) -> anyhow::R
         Cmd::Start { ids } => act("start", ids),
         Cmd::Remove { ids } => act("remove", ids),
         Cmd::Delete { ids } => act("delete", ids),
+        Cmd::Refresh { ids } => act("refresh", ids),
         Cmd::Pair => pair(),
         Cmd::Api { state } => ask(mdm_ipc::Command {
             api: Some(state == "on"),

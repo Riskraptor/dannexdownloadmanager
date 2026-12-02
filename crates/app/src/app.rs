@@ -80,6 +80,8 @@ mod options_apply;
 // Dannex for Android's card (its QR code) in the main window's corner.
 mod phone_card;
 mod queues;
+mod refresh_card;
+mod refreshing;
 // The safety checks of finished downloads and the warning before Open (crate::safety).
 mod safety;
 #[cfg(test)]

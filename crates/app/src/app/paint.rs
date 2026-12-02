@@ -623,6 +623,7 @@ impl App {
             self.paint_list(ui, outer, (o, w, h), &mut chosen);
         }
         self.paint_phone_card(ui, outer, &mut chosen);
+        self.paint_refresh_cards(ui, outer);
         if let Some((kind, pos, serial)) = self.popup {
             let (entries, target) = match kind {
                 // Column chooser (IDM: right-click on the header). File Name always stays.

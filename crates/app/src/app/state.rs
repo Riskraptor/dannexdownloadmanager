@@ -60,6 +60,9 @@ pub struct App {
     pub(super) whats_new_weighed: bool,
     /// Dannex for Android's card (phone_card.rs) while it shows: when it appeared (it rises).
     pub(super) phone_card: Option<Instant>,
+    /// Refresh download address (refreshing.rs): the downloads waiting for a new address, the
+    /// looks under way, the questions.
+    pub(super) refreshing: refreshing::Refreshing,
     pub(super) ran_before: bool,
     /// The weekly update check, while it runs.
     pub(super) auto_update: Option<crate::help::Slot>,
@@ -719,6 +722,7 @@ impl App {
             whats_new: None,
             whats_new_weighed: false,
             phone_card: None,
+            refreshing: Default::default(),
             ran_before,
             auto_update: None,
             raise_updates: false,

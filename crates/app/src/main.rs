@@ -63,6 +63,7 @@ mod progress;
 mod properties;
 mod queue;
 mod quota;
+mod refresh;
 mod regional;
 mod remote;
 mod renderer;

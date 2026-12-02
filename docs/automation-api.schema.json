@@ -447,7 +447,7 @@
       "properties": {
         "action": {
           "default": null,
-          "description": "Automation API: `\"pause\"`, `\"start\"`, `\"remove\"` (off the list, its file kept),\n`\"delete\"` (with its file) or `\"folder\"` (shown selected in the file manager, never for a\npaired device) the downloads `ids`; answered with what was done and skipped.\n`\"start_queue\"` / `\"stop_queue\"` start or stop the queue named `queue`.",
+          "description": "Automation API: `\"pause\"`, `\"start\"`, `\"remove\"` (off the list, its file kept),\n`\"delete\"` (with its file), `\"folder\"` (shown selected in the file manager, never for a\npaired device) or `\"refresh\"` (Refresh download address: a new link looked for on the page\nit came from, then waited for; never for a paired device) the downloads `ids`; answered\nwith what was done and skipped.\n`\"start_queue\"` / `\"stop_queue\"` start or stop the queue named `queue`.",
           "type": [
             "string",
             "null"
