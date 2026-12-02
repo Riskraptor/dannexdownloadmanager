@@ -19,6 +19,7 @@ mod blocklist;
 mod host;
 mod kept;
 mod run;
+mod scrapes;
 mod spec;
 #[cfg(test)]
 mod tests;
@@ -26,10 +27,11 @@ mod tests;
 pub use blocklist::{BLOCKLIST_FILE, refresh_blocklist};
 pub use host::{Act, Done, Host, route_bind};
 pub use kept::{
-    Remote, dest_for, fetch_small, fetch_torrent, is_torrent_url, magnet_of, magnet_url,
-    save_torrent, state_dir, torrent_file,
+    Remote, chosen_set, dest_for, fetch_small, fetch_torrent, is_torrent_url, magnet_of,
+    magnet_url, save_torrent, state_dir, torrent_file,
 };
 pub use run::{Details, Run, details_of};
+pub use scrapes::{Scraped, scrape_status};
 pub use spec::{
     Accountant, Reached, SharingLimits, TorrentSpec, clear_live, share_ratio, share_ratio_text,
     sharing_limit_reached,

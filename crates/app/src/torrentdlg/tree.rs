@@ -1,5 +1,10 @@
 //! The file tree: folders that open and close, a box on every row (mixed for a folder partly
-//! chosen), what each file is and its size; a series' episodes in order.
+//! chosen), what each file is and its size; a series' episodes in order. The Name column takes
+//! what the Type and Size columns leave, and its edge can be dragged (a double-click fits it to
+//! the names shown); a name too long for it is cut in its middle, so its start and its end (an
+//! episode's number, the extension) stay in sight, and shows whole with its folders on hover. A
+//! torrent of tens of thousands of files is built in a moment and only the rows in view are
+//! drawn.
 
 use super::lookup::{ended_lines, lookup_lines};
 use super::quick::*;
@@ -36,6 +41,10 @@ impl TorrentDialog {
             crate::i18n::t("Name"),
             winui::TEXT(),
         );
+        // Where the Type column starts, from a row's right edge: as dragged in this run, kept
+        // within what leaves both columns room.
+        let row_w = head.width() - 16.0;
+        let type_at = type_at(ui.ctx(), row_w);
         winui::text_right(
             &p,
             head.right() - 24.0,
@@ -45,14 +54,49 @@ impl TorrentDialog {
             winui::TEXT(),
         );
         if self.meta.is_some() {
+            let x = head.right() - 16.0 - type_at;
             text(
                 &p,
-                head.right() - 16.0 - TYPE_AT,
+                x,
                 head.top() + 14.0,
                 // i18n: column title in Add torrent's file list: what each file is (an episode, a sample, subtitles...)
                 crate::i18n::t("Type"),
                 winui::TEXT(),
             );
+            // The Name column's edge: a line in the header, dragged to widen either column.
+            let edge = x - 6.0;
+            fill(
+                &p,
+                edge,
+                head.top() + 3.0,
+                edge,
+                head.bottom() - 4.0,
+                LIST_LINE(),
+            );
+            let grip = winui::rect(Rect::from_min_max(
+                pos2(edge - 4.0, head.top()),
+                pos2(edge + 4.0, head.bottom()),
+            ));
+            let r = ui
+                .interact(
+                    grip,
+                    ui.scope_id().with("torrent-name-edge"),
+                    egui::Sense::click_and_drag(),
+                )
+                .on_hover_cursor(egui::CursorIcon::ResizeColumn)
+                // i18n: Add torrent, on the line between the Name and Type columns' titles
+                .on_hover_text(crate::i18n::t(
+                    "Drag to widen the names; double-click to fit them",
+                ));
+            if r.dragged() {
+                // English x: a right-to-left window's drag goes the other way on the screen.
+                let dx = r.drag_delta().x * if winui::rtl() { -1.0 } else { 1.0 };
+                set_type_at(ui.ctx(), row_w, type_at - dx);
+            }
+            if r.double_clicked() {
+                let widest = self.widest_name(&p);
+                set_type_at(ui.ctx(), row_w, row_w - widest - 16.0);
+            }
         }
         let body = Rect::from_min_max(pos2(inner.left(), head.bottom()), inner.max);
 
@@ -176,7 +220,7 @@ impl TorrentDialog {
                     winui::row_check_mixed(clip, glyph);
                 }
                 // What it is, in its column (a folder: nothing).
-                let type_x = row.right() - TYPE_AT;
+                let type_x = row.right() - type_at;
                 if let Some(l) = node.label {
                     let what = label_text(l);
                     let color = if look.selected {
@@ -209,19 +253,25 @@ impl TorrentDialog {
                     16.0,
                 );
                 let left = glyph.x + 19.0 + crate::fileicons::INDENT;
-                // A name keeps its own direction (cut inside its isolate), whole on hover.
-                let name = crate::i18n::isolate(&node.name);
-                let max = type_x - 10.0;
-                winui::fit(
-                    ui,
+                // A name cut in its middle (its start and its end stay), keeping its own
+                // direction; whole on hover, with its folders.
+                let room = (type_x - 10.0 - left).max(0.0);
+                let shown = winui::ellipsize_middle(clip, &winui::tahoma(), &node.name, room);
+                let rect = text(
                     clip,
                     left,
                     top + 12.0,
-                    &name,
+                    &crate::i18n::isolate(&shown),
                     look.ink,
-                    max,
-                    ("torrent-name", n),
                 );
+                if shown != node.name {
+                    winui::full_on_hover(
+                        ui,
+                        rect,
+                        ("torrent-name", n),
+                        &crate::i18n::isolate(&node.path),
+                    );
+                }
                 let size_color = if is_dir && !look.selected {
                     winui::MUTED()
                 } else {
@@ -271,9 +321,31 @@ impl TorrentDialog {
     }
 }
 
+impl TorrentDialog {
+    /// How far the widest name of the rows shown reaches from a row's left edge (its indent,
+    /// box and icon), for a double-click on the Name column's edge.
+    pub(super) fn widest_name(&self, p: &egui::Painter) -> f32 {
+        visible_rows(&self.tree, &self.open)
+            .into_iter()
+            .map(|n| {
+                let node = &self.tree[n];
+                6.0 + 16.0 * node.depth as f32
+                    + 16.0
+                    + 19.0
+                    + crate::fileicons::INDENT
+                    + winui::text_width(p, &node.name)
+                    + 12.0
+            })
+            .fold(0.0, f32::max)
+    }
+}
+
 /// A row of the file tree: a folder or a file.
 pub(super) struct Node {
     pub(super) name: String,
+    /// Its path in the torrent ("Season 1/Show.S01E01.mkv"), as its hover and the line under
+    /// the list show it whole.
+    pub(super) path: String,
     pub(super) depth: usize,
     /// The file's index in `Meta::files`; None for a folder.
     pub(super) file: Option<usize>,
@@ -302,11 +374,15 @@ pub(super) fn tri_state(node: &Node, chosen: &[bool]) -> Tri {
 }
 
 /// The tree of a torrent's files: folders first, then files, each by name. A torrent of several
-/// files has its own folder (named after it) at the top, as on disk (`Meta::folder_in`).
+/// files has its own folder (named after it) at the top, as on disk (`Meta::folder_in`). Each
+/// folder's children are found through a map and each file's place in the order is read once
+/// (`media::OrderKey`): a torrent of tens of thousands of files in one folder took seconds.
 pub(super) fn build_tree(meta: &Meta) -> Vec<Node> {
     let multi = meta.files.iter().filter(|f| !f.padding).count() > 1;
+    let sep = std::path::MAIN_SEPARATOR_STR;
     let mut nodes = vec![Node {
         name: meta.name.clone(),
+        path: meta.name.clone(),
         depth: 0,
         file: None,
         children: Vec::new(),
@@ -314,6 +390,8 @@ pub(super) fn build_tree(meta: &Meta) -> Vec<Node> {
         size: 0,
         label: None,
     }];
+    // A folder's node by its parent's and its name.
+    let mut folders: std::collections::HashMap<(usize, String), usize> = Default::default();
     for (i, f) in meta.files.iter().enumerate().filter(|(_, f)| !f.padding) {
         let parts: Vec<String> = f
             .path
@@ -325,16 +403,15 @@ pub(super) fn build_tree(meta: &Meta) -> Vec<Node> {
         nodes[0].size += f.size;
         for (k, part) in parts.iter().enumerate() {
             let last = k + 1 == parts.len();
-            let found = nodes[at]
-                .children
-                .iter()
-                .copied()
-                .find(|c| !last && nodes[*c].file.is_none() && nodes[*c].name == *part);
+            let found = (!last)
+                .then(|| folders.get(&(at, part.clone())).copied())
+                .flatten();
             let next = match found {
                 Some(c) => c,
                 None => {
                     nodes.push(Node {
                         name: part.clone(),
+                        path: parts[..=k].join(sep),
                         depth: nodes[at].depth + 1,
                         file: last.then_some(i),
                         children: Vec::new(),
@@ -344,6 +421,9 @@ pub(super) fn build_tree(meta: &Meta) -> Vec<Node> {
                     });
                     let id = nodes.len() - 1;
                     nodes[at].children.push(id);
+                    if !last {
+                        folders.insert((at, part.clone()), id);
+                    }
                     id
                 }
             };
@@ -357,19 +437,16 @@ pub(super) fn build_tree(meta: &Meta) -> Vec<Node> {
     // episodes in order (`media::file_order`), at every level.
     let extras = |name: &str| media::is_extra(&std::path::Path::new(name).join("file"));
     for n in 0..nodes.len() {
-        let mut kids = std::mem::take(&mut nodes[n].children);
-        kids.sort_by(|a, b| {
-            let (x, y) = (&nodes[*a], &nodes[*b]);
-            match (x.file, y.file) {
-                (None, None) => extras(&x.name)
-                    .cmp(&extras(&y.name))
-                    .then_with(|| media::natural_cmp(&x.name, &y.name)),
-                (None, Some(_)) => std::cmp::Ordering::Less,
-                (Some(_), None) => std::cmp::Ordering::Greater,
-                (Some(i), Some(j)) => media::file_order(&meta.files[i].path, &meta.files[j].path),
-            }
+        let kids = std::mem::take(&mut nodes[n].children);
+        let (mut dirs, mut files): (Vec<usize>, Vec<usize>) =
+            kids.into_iter().partition(|c| nodes[*c].file.is_none());
+        dirs.sort_by_cached_key(|c| (extras(&nodes[*c].name), Natural(nodes[*c].name.clone())));
+        files.sort_by_cached_key(|c| {
+            let i = nodes[*c].file.unwrap_or_default();
+            media::OrderKey::of(&meta.files[i].path)
         });
-        nodes[n].children = kids;
+        dirs.extend(files);
+        nodes[n].children = dirs;
     }
     if !multi {
         // One file: just its row, no folder above it.
@@ -383,6 +460,22 @@ pub(super) fn build_tree(meta: &Meta) -> Vec<Node> {
         }
     }
     nodes
+}
+
+/// A name ordered as people sort them (`media::natural_cmp`).
+#[derive(PartialEq, Eq)]
+struct Natural(String);
+
+impl Ord for Natural {
+    fn cmp(&self, o: &Self) -> std::cmp::Ordering {
+        media::natural_cmp(&self.0, &o.0)
+    }
+}
+
+impl PartialOrd for Natural {
+    fn partial_cmp(&self, o: &Self) -> Option<std::cmp::Ordering> {
+        Some(self.cmp(o))
+    }
 }
 
 /// The rows shown: the root, and the children of every open folder, depth first.
@@ -401,9 +494,36 @@ pub(super) fn visible_rows(tree: &[Node], open: &[bool]) -> Vec<usize> {
     out
 }
 
-/// Where the file list's Type column starts, from a row's right edge (the size's column and the
-/// gaps after it).
+/// Where the file list's Type column starts by default, from a row's right edge (the size's
+/// column and the gaps after it).
 pub(super) const TYPE_AT: f32 = 214.0;
+
+/// The Type column and the Size column's room together at least (a name can't push them out).
+const TYPE_AT_MIN: f32 = SIZE_W + 70.0;
+/// The Name column's room at least.
+const NAME_MIN: f32 = 150.0;
+
+fn type_at_key() -> egui::Id {
+    egui::Id::unique("add-torrent-type-at")
+}
+
+/// Where the Type column starts in rows `row_w` wide: as dragged in this run (each Add torrent
+/// opened since keeps it), else the default; never leaving either column too little.
+pub(super) fn type_at(ctx: &egui::Context, row_w: f32) -> f32 {
+    let at = ctx
+        .data(|d| d.get_temp::<f32>(type_at_key()))
+        .unwrap_or(TYPE_AT);
+    clamp_type_at(at, row_w)
+}
+
+pub(super) fn set_type_at(ctx: &egui::Context, row_w: f32, at: f32) {
+    let at = clamp_type_at(at, row_w);
+    ctx.data_mut(|d| d.insert_temp(type_at_key(), at));
+}
+
+pub(super) fn clamp_type_at(at: f32, row_w: f32) -> f32 {
+    at.min(row_w - NAME_MIN).max(TYPE_AT_MIN)
+}
 
 /// The size column's width.
 pub(super) const SIZE_W: f32 = 74.0;

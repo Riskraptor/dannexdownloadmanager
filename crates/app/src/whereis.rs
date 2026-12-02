@@ -88,6 +88,69 @@ fn flags(ctx: &egui::Context) -> Option<egui::TextureHandle> {
         .clone()
 }
 
+/// A peer's country flag, 16 x 12 at `x`, its middle on the text's at `baseline` (a torrent's
+/// Peers tab), its country's name on hover; this computer and the local network, which have no
+/// country, their icons. The width taken (0 while the table loads, or for an address it doesn't
+/// place).
+pub fn peer_flag(
+    ui: &Ui,
+    p: &egui::Painter,
+    ip: IpAddr,
+    x: f32,
+    baseline: f32,
+    salt: usize,
+) -> f32 {
+    if !mdm_geo::ready() {
+        mdm_geo::prepare();
+        return 0.0;
+    }
+    let (rc, name) = if let Some(c) = mdm_geo::country(ip) {
+        let (Some((cx, cy)), Some(tex)) = (c.flag_cell(), flags(ui.ctx())) else {
+            return 0.0;
+        };
+        let size = tex.size_vec2();
+        let uv = Rect::from_min_size(
+            pos2(cx as f32 / size.x, cy as f32 / size.y),
+            vec2(
+                mdm_geo::FLAG_W as f32 / size.x,
+                mdm_geo::FLAG_H as f32 / size.y,
+            ),
+        );
+        let rc = winui::rect(Rect::from_min_size(
+            pos2(x, baseline - 10.0),
+            vec2(16.0, 12.0),
+        ));
+        p.image(tex.id(), rc, uv, Color32::WHITE);
+        p.rect_stroke(
+            rc,
+            0.0,
+            egui::Stroke::new(1.0, crate::theme::colors().flag_edge),
+            egui::StrokeKind::Inside,
+        );
+        let name = crate::countries::name(c.code())
+            .unwrap_or(c.code())
+            .to_owned();
+        (rc, name)
+    } else {
+        let (icon, name) = if is_this_computer(ip) {
+            ("computer", crate::i18n::t("this computer"))
+        } else if is_local(ip) {
+            ("network-workgroup", crate::i18n::t("the local network"))
+        } else {
+            return 0.0;
+        };
+        let rc = winui::rect(Rect::from_min_size(
+            pos2(x, baseline - 11.0),
+            vec2(16.0, 16.0),
+        ));
+        crate::fileicons::paint_tango(ui, p, icon, rc);
+        (rc, name.to_owned())
+    };
+    ui.interact(rc, ui.scope_id().with(("peer-flag", salt)), Sense::hover())
+        .on_hover_text(name);
+    20.0
+}
+
 /// This computer's own addresses (loopback): its icon is a computer, not the local network's.
 fn is_this_computer(ip: IpAddr) -> bool {
     match ip {

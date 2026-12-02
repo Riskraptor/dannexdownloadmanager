@@ -292,7 +292,7 @@ impl App {
         now.extend(&missing);
         now.sort_unstable();
         now.dedup();
-        let all = (0..files.len()).all(|i| files[i].padding || now.contains(&i));
+        let all = (0..files.len()).all(|i| files[i].padding || now.binary_search(&i).is_ok());
         let size = now
             .iter()
             .filter_map(|i| files.get(*i))

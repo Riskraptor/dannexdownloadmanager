@@ -212,6 +212,7 @@ impl TorrentDialog {
             asking_files: Default::default(),
             remote,
             clip,
+            space: Default::default(),
         };
         if !d.source.is_empty() {
             d.look_up(rt, ctx);
@@ -341,7 +342,19 @@ impl TorrentDialog {
                         Some(crate::i18n::t("This torrent is already in the download list").into());
                 }
                 Ok(meta) => {
-                    self.chosen = meta.files.iter().map(|f| !f.padding).collect();
+                    // A magnet link's own choice (`so=`, BEP 53), else every file.
+                    self.chosen = match &meta.selected {
+                        Some(sel) => {
+                            let mut on = vec![false; meta.files.len()];
+                            for i in sel {
+                                if let Some(c) = on.get_mut(*i) {
+                                    *c = !meta.files[*i].padding;
+                                }
+                            }
+                            on
+                        }
+                        None => meta.files.iter().map(|f| !f.padding).collect(),
+                    };
                     self.contents = media::contents(&meta.files);
                     self.quick = false;
                     self.tree = build_tree(&meta);
@@ -369,7 +382,7 @@ impl TorrentDialog {
             ctx,
             "add-torrent",
             "Add torrent",
-            [600.0, 460.0],
+            [W, H],
             false,
             winui::BG(),
             |ui, o| self.body(ui, o, rt),

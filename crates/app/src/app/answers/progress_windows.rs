@@ -55,6 +55,9 @@ impl App {
             if p.host.is_none() {
                 p.host = Some(self.torrent_host.clone());
             }
+            if p.rt.is_none() {
+                p.rt = Some(self.rt.clone());
+            }
             p.tray = tray;
             p.minimize_to_tray = self.settings.minimize_to_tray;
             p.main_shown = !self.hidden;

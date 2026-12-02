@@ -163,6 +163,20 @@ pub fn size3(b: u64) -> String {
     }
 }
 
+/// A speed in a narrow column (a torrent's peers): `1.2 MB/s`, `512 KB/s`.
+pub fn rate_short(bps: f64) -> String {
+    let k = 1024.0;
+    let (n, decimals, template) = if bps >= k * k {
+        (bps / (k * k), 1, "{n} MB/s")
+    } else {
+        (bps / k, 0, "{n} KB/s")
+    };
+    if english() {
+        return template.replace("{n}", &format!("{n:.decimals$}"));
+    }
+    unit(n, decimals, template)
+}
+
 /// `11.623 MB/sec`, `512.000 KB/sec` (IDM's progress dialog uses three decimals).
 pub fn rate(bps: f64) -> String {
     if !english() {

@@ -452,11 +452,12 @@ impl App {
         let folder = meta.folder_in(&add.dir);
         let dest = crate::torrents::dest_for(meta, &add.dir, add.files.as_deref());
         let preexisting = preexisting.unwrap_or_else(|| torrent_preexisting(&add, false));
+        let picked = crate::torrents::chosen_set(add.files.as_deref());
         let size = meta
             .files
             .iter()
             .enumerate()
-            .filter(|(i, f)| !f.padding && add.files.as_ref().is_none_or(|c| c.contains(i)))
+            .filter(|(i, f)| !f.padding && picked.as_ref().is_none_or(|c| c.contains(i)))
             .map(|(_, f)| f.size)
             .sum();
         let id = self.push_item(
@@ -851,11 +852,12 @@ pub(super) fn torrent_preexisting(
     if dest != folder || !crate::deferred_rename::folder_has_any_entries(&folder) {
         return false;
     }
+    let picked = crate::torrents::chosen_set(add.files.as_deref());
     let allowed: Vec<PathBuf> = meta
         .files
         .iter()
         .enumerate()
-        .filter(|(i, f)| f.padding || add.files.as_ref().is_none_or(|chosen| chosen.contains(i)))
+        .filter(|(i, f)| f.padding || picked.as_ref().is_none_or(|chosen| chosen.contains(i)))
         .map(|(_, f)| folder.join(&f.path))
         .collect();
     crate::deferred_rename::folder_has_untracked_files(&folder, &allowed)

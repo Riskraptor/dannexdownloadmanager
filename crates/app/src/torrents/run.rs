@@ -10,8 +10,9 @@ pub(super) async fn follow_choice(t: &Torrents, spec: &TorrentSpec) {
         return;
     };
     let of = |c: Option<&[usize]>| -> std::collections::BTreeSet<usize> {
+        let c = super::chosen_set(c);
         (0..files.len())
-            .filter(|i| !files[*i].padding && c.is_none_or(|c| c.contains(i)))
+            .filter(|i| !files[*i].padding && c.as_ref().is_none_or(|c| c.contains(i)))
             .collect()
     };
     let (want, has) = (of(spec.files.as_deref()), of(chosen.as_deref()));
@@ -90,16 +91,55 @@ pub(super) fn mark_files(folder: &Path, files: &[mdm_torrent::FileEntry]) {
     }
 }
 
-/// What the progress window's torrent tabs show.
+/// What the progress window's torrent tabs show. Its files are shared, not copied: the window
+/// asks at every frame, and a torrent may have tens of thousands.
 pub struct Details {
-    /// Each file (padding left out): its index in the torrent's list, its entry, chosen?,
-    /// bytes there.
-    pub files: Vec<(usize, mdm_torrent::FileEntry, bool, u64)>,
+    /// The torrent's files, as in `Meta::files` (padding included).
+    pub entries: Arc<Vec<mdm_torrent::FileEntry>>,
+    /// The order the Files tab lists them in, padding left out (`file_order`): indexes into
+    /// `entries`.
+    pub order: Arc<Vec<usize>>,
+    /// Per entry: chosen.
+    pub chosen: Vec<bool>,
+    /// Per entry: bytes there.
+    pub done: Vec<u64>,
     pub piece_length: u32,
+    /// Private (BEP 27): peers from its trackers only.
+    pub private: bool,
     pub peers: Vec<mdm_torrent::Peer>,
     pub trackers: Vec<String>,
     pub pieces: Vec<bool>,
     pub stats: Option<mdm_torrent::Stats>,
+}
+
+impl Details {
+    /// How many files the Files tab lists.
+    pub fn len(&self) -> usize {
+        self.order.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.order.is_empty()
+    }
+
+    /// The Files tab's row `k`: its index in the torrent's list, its entry, chosen, bytes there.
+    pub fn file(&self, k: usize) -> Option<(usize, &mdm_torrent::FileEntry, bool, u64)> {
+        let i = *self.order.get(k)?;
+        let f = self.entries.get(i)?;
+        Some((
+            i,
+            f,
+            self.chosen.get(i).copied().unwrap_or(true),
+            self.done.get(i).copied().unwrap_or(0).min(f.size),
+        ))
+    }
+
+    /// Every row, in the Files tab's order.
+    pub fn files(
+        &self,
+    ) -> impl Iterator<Item = (usize, &mdm_torrent::FileEntry, bool, u64)> + Clone + '_ {
+        (0..self.len()).filter_map(|k| self.file(k))
+    }
 }
 
 impl Run {
@@ -366,8 +406,12 @@ impl Run {
         self.session()
             .and_then(|t| details_of(&t, &self.hash))
             .unwrap_or(Details {
-                files: Vec::new(),
+                entries: Default::default(),
+                order: Default::default(),
+                chosen: Vec::new(),
+                done: Vec::new(),
                 piece_length: 0,
+                private: false,
                 peers: Vec::new(),
                 trackers: Vec::new(),
                 pieces: Vec::new(),
@@ -382,18 +426,24 @@ impl Run {
 pub fn details_of(t: &Torrents, hash: &str) -> Option<Details> {
     let stats = t.seen(hash)?;
     let done = stats.file_done.clone();
-    let (entries, chosen, piece_length) = t.seen_files(hash).unwrap_or_default();
+    let (entries, chosen, piece_length) = t
+        .seen_files_shared(hash)
+        .unwrap_or_else(|| (Default::default(), None, 0));
     let swarm = t.seen_swarm(hash);
     let order = file_order(hash, &entries);
+    let mut on = vec![chosen.is_none(); entries.len()];
+    for i in chosen.iter().flatten() {
+        if let Some(c) = on.get_mut(*i) {
+            *c = true;
+        }
+    }
     Some(Details {
-        files: order
-            .iter()
-            .map(|&i| {
-                let on = chosen.as_ref().is_none_or(|c| c.contains(&i));
-                (i, entries[i].clone(), on, done.get(i).copied().unwrap_or(0))
-            })
-            .collect(),
+        entries,
+        order,
+        chosen: on,
+        done,
         piece_length,
+        private: t.seen_private(hash),
         peers: swarm.peers,
         trackers: swarm.trackers,
         pieces: swarm.pieces,
@@ -416,7 +466,7 @@ pub(super) fn file_order(hash: &str, files: &[mdm_torrent::FileEntry]) -> Arc<Ve
         return o.clone();
     }
     let mut order: Vec<usize> = (0..files.len()).filter(|i| !files[*i].padding).collect();
-    order.sort_by(|a, b| mdm_torrent::media::file_order(&files[*a].path, &files[*b].path));
+    order.sort_by_cached_key(|i| mdm_torrent::media::OrderKey::of(&files[*i].path));
     let order = Arc::new(order);
     if orders.len() > 64 {
         orders.clear();

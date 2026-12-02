@@ -120,14 +120,21 @@ pub fn magnet_url(hash: &str, name: &str) -> url::Url {
     u
 }
 
+/// A torrent's chosen files (indexes; None: all) as a set, for asking of each of its files: a
+/// list asked so, for a torrent of tens of thousands of files, took seconds.
+pub fn chosen_set(files: Option<&[usize]>) -> Option<std::collections::HashSet<usize>> {
+    files.map(|f| f.iter().copied().collect())
+}
+
 /// The file the list row stands for: the torrent's folder, or its one file.
 pub fn dest_for(meta: &mdm_torrent::Meta, dir: &Path, files: Option<&[usize]>) -> PathBuf {
     let folder = meta.folder_in(dir);
+    let picked = chosen_set(files);
     let chosen: Vec<&mdm_torrent::FileEntry> = meta
         .files
         .iter()
         .enumerate()
-        .filter(|(i, f)| !f.padding && files.is_none_or(|c| c.contains(i)))
+        .filter(|(i, f)| !f.padding && picked.as_ref().is_none_or(|c| c.contains(i)))
         .map(|(_, f)| f)
         .collect();
     match chosen.as_slice() {
