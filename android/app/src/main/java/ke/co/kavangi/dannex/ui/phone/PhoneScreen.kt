@@ -1,0 +1,343 @@
+package ke.co.kavangi.dannex.ui.phone
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.BatterySaver
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.Pause
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.Wifi
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import ke.co.kavangi.dannex.R
+import ke.co.kavangi.dannex.data.DownloadState
+import ke.co.kavangi.dannex.naming.MediaKinds
+import ke.co.kavangi.dannex.torrent.TorrentPhase
+import ke.co.kavangi.dannex.ui.oneui.ActionCapsule
+import ke.co.kavangi.dannex.ui.oneui.ActionIcon
+import ke.co.kavangi.dannex.ui.oneui.BarAction
+import ke.co.kavangi.dannex.ui.oneui.Card
+import ke.co.kavangi.dannex.ui.oneui.CardSegment
+import ke.co.kavangi.dannex.ui.oneui.DialogButton
+import ke.co.kavangi.dannex.ui.oneui.EmptyState
+import ke.co.kavangi.dannex.ui.oneui.FilterChip
+import ke.co.kavangi.dannex.ui.oneui.FloatingBarSpace
+import ke.co.kavangi.dannex.ui.oneui.IconBadge
+import ke.co.kavangi.dannex.ui.oneui.LargeTitleScreen
+import ke.co.kavangi.dannex.ui.oneui.OneDialog
+import ke.co.kavangi.dannex.ui.oneui.OneRow
+import ke.co.kavangi.dannex.ui.oneui.PillButton
+import ke.co.kavangi.dannex.ui.oneui.Readable
+import ke.co.kavangi.dannex.ui.rememberFormats
+import ke.co.kavangi.dannex.ui.rememberGraph
+import ke.co.kavangi.dannex.ui.Width
+import ke.co.kavangi.dannex.ui.windowWidth
+import ke.co.kavangi.dannex.ui.oneui.DetailsPane
+import ke.co.kavangi.dannex.ui.theme.Ddm
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.size
+
+/** The Phone tab: downloads and torrents on this phone, the running ones first in mind. */
+@Composable
+fun PhoneScreen(focus: Long?, onFocused: () -> Unit, openTorrent: (String) -> Unit, onAdd: () -> Unit, openSettings: () -> Unit) {
+    val g = rememberGraph()
+    val vm: PhoneViewModel = viewModel { PhoneViewModel(g) }
+    val ui by vm.ui.collectAsStateWithLifecycle()
+    val selected by vm.selected.collectAsStateWithLifecycle()
+    val computers by g.computers.list.collectAsStateWithLifecycle()
+    val fmt = rememberFormats()
+    val context = LocalContext.current
+    val list = rememberLazyListState()
+    var details by rememberSaveable { mutableStateOf<Long?>(null) }
+    var removing by remember { mutableStateOf<List<Entry>?>(null) }
+    var menu by remember { mutableStateOf(false) }
+    val banners = rememberBanners(hasItems = ui.all > 0)
+
+    LaunchedEffect(focus) {
+        if (focus != null) {
+            details = focus
+            onFocused()
+        }
+    }
+
+    val subtitle = when {
+        ui.running > 0 -> pluralStringResource(R.plurals.running_count, ui.running, ui.running) + " · " + fmt.speed(ui.speed)
+        ui.all > 0 -> pluralStringResource(R.plurals.items_count, ui.all, ui.all)
+        else -> stringResource(R.string.phone_subtitle_empty)
+    }
+
+    // Wide screens (tablets, unfolded phones, landscape): the details beside the list.
+    val wide = windowWidth() == Width.EXPANDED
+    val shown = details?.let { id -> ui.entries.firstOrNull { it is Entry.Download && it.d.id == id } as? Entry.Download }
+    Row(Modifier.fillMaxSize()) {
+    Box(Modifier.weight(1f).fillMaxSize()) {
+        LargeTitleScreen(
+            title = if (selected.isEmpty()) stringResource(R.string.phone_title) else
+                pluralStringResource(R.plurals.selected_count, selected.size, selected.size),
+            subtitle = if (selected.isEmpty()) subtitle else null,
+            state = list,
+            bottomSpace = FloatingBarSpace,
+            navigation = if (selected.isNotEmpty()) {
+                { ActionIcon(Icons.Rounded.Close, stringResource(R.string.action_cancel_selection)) { vm.clearSelection() } }
+            } else {
+                null
+            },
+            actions = {
+                if (selected.isEmpty()) {
+                    Box {
+                        ActionIcon(Icons.Rounded.MoreVert, stringResource(R.string.action_more)) { menu = true }
+                        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                            DropdownMenuItem(text = { Text(stringResource(R.string.action_pause_all)) }, onClick = {
+                                menu = false
+                                vm.pauseAll()
+                            })
+                            DropdownMenuItem(text = { Text(stringResource(R.string.action_resume_all)) }, onClick = {
+                                menu = false
+                                vm.resumeAll()
+                            })
+                            DropdownMenuItem(text = { Text(stringResource(R.string.action_clear_finished)) }, onClick = {
+                                menu = false
+                                vm.clearFinished()
+                            })
+                        }
+                    }
+                }
+            },
+        ) {
+            phoneBanners(banners, onAdd = onAdd, openSettings = openSettings)
+            if (ui.waitingForWifi) {
+                item(key = "wifi") {
+                    Card {
+                        OneRow(
+                            title = stringResource(R.string.banner_wifi_title),
+                            summary = stringResource(R.string.banner_wifi_text),
+                            leading = { IconBadge(Icons.Rounded.Wifi, Ddm.colors.warn) },
+                            trailing = { Text(stringResource(R.string.action_use_mobile_data), color = Ddm.colors.accent, style = MaterialTheme.typography.labelLarge) },
+                            onClick = { vm.allowMobileData() },
+                        )
+                    }
+                }
+            }
+            ui.waitingForSchedule?.let { start ->
+                item(key = "schedule") {
+                    val at = rememberFormats().timeOfDay(start)
+                    Card {
+                        OneRow(
+                            title = stringResource(R.string.banner_schedule_title, at),
+                            summary = stringResource(R.string.banner_schedule_text),
+                            leading = { IconBadge(Icons.Rounded.Schedule, Ddm.colors.accent) },
+                            trailing = { Text(stringResource(R.string.action_start_now), color = Ddm.colors.accent, style = MaterialTheme.typography.labelLarge) },
+                            onClick = { vm.startDespiteSchedule() },
+                        )
+                    }
+                }
+            }
+            if (ui.batterySaver) {
+                item(key = "saver") {
+                    Card {
+                        OneRow(
+                            title = stringResource(R.string.banner_saver_title),
+                            summary = stringResource(R.string.banner_saver_text),
+                            leading = { IconBadge(Icons.Rounded.BatterySaver, Ddm.colors.good) },
+                        )
+                    }
+                }
+            }
+            if (ui.all > 0) {
+                item(key = "filters") {
+                    Row(
+                        Readable.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        FilterChip(stringResource(R.string.filter_all), ui.filter == Filter.ALL) { vm.filter.value = Filter.ALL }
+                        FilterChip(stringResource(R.string.filter_active), ui.filter == Filter.ACTIVE) { vm.filter.value = Filter.ACTIVE }
+                        FilterChip(stringResource(R.string.filter_done), ui.filter == Filter.DONE) { vm.filter.value = Filter.DONE }
+                        FilterChip(stringResource(R.string.filter_torrents), ui.filter == Filter.TORRENTS) { vm.filter.value = Filter.TORRENTS }
+                        // The kinds of files there are, as the desktop's categories.
+                        listOf(
+                            Triple(Filter.VIDEOS, R.string.filter_videos, setOf(MediaKinds.Kind.VIDEO)),
+                            Triple(Filter.MUSIC, R.string.filter_music, setOf(MediaKinds.Kind.AUDIO)),
+                            Triple(Filter.APPS, R.string.filter_apps, setOf(MediaKinds.Kind.APP)),
+                            Triple(Filter.DOCUMENTS, R.string.filter_documents, setOf(MediaKinds.Kind.DOCUMENT, MediaKinds.Kind.ARCHIVE, MediaKinds.Kind.IMAGE)),
+                        ).forEach { (f, label, kinds) ->
+                            if (ui.filter == f || ui.kinds.any { it in kinds }) {
+                                FilterChip(stringResource(label), ui.filter == f) { vm.filter.value = f }
+                            }
+                        }
+                    }
+                }
+            }
+            if (ui.entries.isEmpty()) {
+                item(key = "empty") {
+                    EmptyState(
+                        title = stringResource(if (ui.all == 0) R.string.empty_phone_title else R.string.empty_filter_title),
+                        text = stringResource(if (ui.all == 0) R.string.empty_phone_text else R.string.empty_filter_text),
+                        action = if (ui.all == 0) {
+                            { PillButton(stringResource(R.string.action_add_download), onClick = onAdd) }
+                        } else {
+                            null
+                        },
+                    )
+                }
+            }
+            itemsIndexed(ui.entries, key = { _, e -> e.key }, contentType = { _, e -> e::class }) { i, e ->
+                val isSelected = e.key in selected
+                CardSegment(i, ui.entries.size, Modifier.animateItem()) {
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .background(if (isSelected) Ddm.colors.accentSoft else Color.Transparent)
+                            .combinedClickable(
+                                onClick = {
+                                    if (selected.isNotEmpty()) vm.toggle(e.key)
+                                    else when (e) {
+                                        is Entry.Download -> details = e.d.id
+                                        is Entry.Torrent -> openTorrent(e.t.hash)
+                                    }
+                                },
+                                onLongClick = { vm.toggle(e.key) },
+                            )
+                            .padding(start = 18.dp, end = 8.dp, top = 12.dp, bottom = 12.dp),
+                    ) {
+                        when (e) {
+                            is Entry.Download -> DownloadRow(
+                                e, fmt, vm::problemText, isSelected,
+                                from = e.d.computerId?.let { id -> computers.firstOrNull { it.caSha256 == id }?.name },
+                            ) {
+                                when (e.d.state) {
+                                    DownloadState.PAUSED, DownloadState.ERROR -> vm.resume(e)
+                                    else -> vm.pause(e)
+                                }
+                            }
+                            is Entry.Torrent -> TorrentRow(e, fmt, isSelected) {
+                                if (e.t.phase == TorrentPhase.PAUSED || e.t.phase == TorrentPhase.ERROR) vm.resume(e) else vm.pause(e)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if (selected.isNotEmpty()) {
+            ActionCapsule(
+                listOf(
+                    BarAction(stringResource(R.string.action_pause), Icons.Rounded.Pause) { vm.forSelection { vm.pause(it) } },
+                    BarAction(stringResource(R.string.action_resume), Icons.Rounded.PlayArrow) { vm.forSelection { vm.resume(it) } },
+                    BarAction(stringResource(R.string.action_delete), Icons.Rounded.DeleteOutline) {
+                        removing = ui.entries.filter { it.key in selected }
+                    },
+                ),
+                modifier = Modifier.align(Alignment.BottomCenter),
+            )
+        }
+    }
+
+    if (wide && shown != null) {
+        DetailsPane(onClose = { details = null }) {
+            DownloadDetails(
+                e = shown,
+                fmt = fmt,
+                vm = vm,
+                from = shown.d.computerId?.let { cid -> computers.firstOrNull { it.caSha256 == cid }?.name },
+                onDismiss = { details = null },
+                onRemove = {
+                    details = null
+                    removing = listOf(shown)
+                },
+                context = context,
+            )
+        }
+    }
+    }
+
+    if (!wide) details?.let { id ->
+        val e = ui.entries.firstOrNull { it is Entry.Download && it.d.id == id } as? Entry.Download
+        if (e == null) {
+            details = null
+        } else {
+            DownloadSheet(
+                e = e,
+                fmt = fmt,
+                vm = vm,
+                from = e.d.computerId?.let { cid -> computers.firstOrNull { it.caSha256 == cid }?.name },
+                onDismiss = { details = null },
+                onRemove = {
+                    details = null
+                    removing = listOf(e)
+                },
+                context = context,
+            )
+        }
+    }
+
+    removing?.let { entries ->
+        var alsoFile by remember { mutableStateOf(false) }
+        val anyDone = entries.any { (it is Entry.Download && it.finished) || (it is Entry.Torrent && it.t.done > 0) }
+        OneDialog(
+            onDismiss = { removing = null },
+            title = if (entries.size == 1) stringResource(R.string.remove_one_title, entries.first().let { if (it is Entry.Download) it.d.fileName else (it as Entry.Torrent).t.name })
+            else pluralStringResource(R.plurals.remove_many_title, entries.size, entries.size),
+            buttons = listOf(
+                DialogButton(stringResource(R.string.action_cancel)) { removing = null },
+                DialogButton(stringResource(if (alsoFile) R.string.action_delete else R.string.action_remove), destructive = alsoFile) {
+                    entries.forEach { vm.remove(it, alsoFile) }
+                    vm.clearSelection()
+                    removing = null
+                },
+            ),
+        ) {
+            if (anyDone) {
+                Row(
+                    Modifier.fillMaxWidth().clickable { alsoFile = !alsoFile }.padding(vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Checkbox(
+                        checked = alsoFile,
+                        onCheckedChange = { alsoFile = it },
+                        colors = CheckboxDefaults.colors(checkedColor = Ddm.colors.accent, checkmarkColor = Ddm.colors.onAccent),
+                    )
+                    Text(stringResource(R.string.delete_file_too), style = MaterialTheme.typography.bodyLarge)
+                }
+            } else {
+                Text(stringResource(R.string.remove_unfinished_text), style = MaterialTheme.typography.bodyLarge, color = Ddm.colors.textSecondary)
+            }
+        }
+    }
+}
+

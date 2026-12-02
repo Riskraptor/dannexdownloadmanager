@@ -1,0 +1,405 @@
+package ke.co.kavangi.dannex.player
+
+import android.app.Activity
+import android.content.Context
+import android.media.AudioManager
+import android.view.WindowManager
+import androidx.annotation.OptIn
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Forward10
+import androidx.compose.material.icons.rounded.Pause
+import androidx.compose.material.icons.rounded.PictureInPictureAlt
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Replay10
+import androidx.compose.material.icons.rounded.SkipNext
+import androidx.compose.material.icons.rounded.Speed
+import androidx.compose.material.icons.rounded.Subtitles
+import androidx.compose.material.icons.rounded.Audiotrack
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.media3.common.C
+import androidx.media3.common.Player
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.session.MediaController
+import androidx.media3.ui.AspectRatioFrameLayout
+import androidx.media3.ui.PlayerView
+import ke.co.kavangi.dannex.R
+import ke.co.kavangi.dannex.core.Units
+import ke.co.kavangi.dannex.graph
+import kotlinx.coroutines.delay
+import kotlin.math.abs
+import kotlin.math.roundToInt
+
+private val Shade = Color(0x99000000)
+private val Accent = Color(0xFF60CDFF)
+
+/**
+ * The player's face: the picture, and over it DDM's own controls (as the desktop's Dannex
+ * Player: one bar low over a soft shade, a seek bar that shows what has come, the title at the
+ * top). Gestures: swipe sideways to seek, up and down on the left for brightness and on the
+ * right for the volume, double-tap either side to skip 10 s, tap to show or hide.
+ */
+@OptIn(UnstableApi::class)
+@Composable
+fun PlayerScreen(
+    controller: MediaController?,
+    playing: PlayerActivity.Playing?,
+    inPip: Boolean,
+    onBack: () -> Unit,
+    onNext: () -> Unit,
+    nextName: String?,
+    enterPip: () -> Unit,
+) {
+    val context = LocalContext.current
+    var shown by remember { mutableStateOf(true) }
+    var isPlaying by remember { mutableStateOf(false) }
+    var buffering by remember { mutableStateOf(false) }
+    var position by remember { mutableLongStateOf(0L) }
+    var duration by remember { mutableLongStateOf(0L) }
+    var buffered by remember { mutableLongStateOf(0L) }
+    var availability by remember { mutableStateOf<FloatArray?>(null) }
+    var gesture by remember { mutableStateOf<String?>(null) }
+    var menu by remember { mutableIntStateOf(0) }
+    var lastTouch by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    var error by remember { mutableStateOf(false) }
+
+    DisposableEffect(controller) {
+        val c = controller ?: return@DisposableEffect onDispose { }
+        val l = object : Player.Listener {
+            override fun onEvents(player: Player, events: Player.Events) {
+                isPlaying = player.isPlaying
+                buffering = player.playbackState == Player.STATE_BUFFERING
+                error = player.playerError != null
+            }
+        }
+        c.addListener(l)
+        isPlaying = c.isPlaying
+        onDispose { c.removeListener(l) }
+    }
+    // The clock and what has come, four times a second.
+    LaunchedEffect(controller, playing) {
+        while (true) {
+            controller?.let { c ->
+                position = c.currentPosition
+                duration = c.duration.takeIf { it != C.TIME_UNSET } ?: 0
+                buffered = c.bufferedPosition
+            }
+            playing?.torrent?.let { (hash, index) -> availability = context.graph.torrents.availability(hash, index, 120) }
+            delay(250)
+        }
+    }
+    // Controls go after a while of playing untouched.
+    LaunchedEffect(shown, isPlaying, lastTouch) {
+        if (shown && isPlaying) {
+            delay(3_500)
+            shown = false
+        }
+    }
+    LaunchedEffect(gesture) {
+        if (gesture != null) {
+            delay(900)
+            gesture = null
+        }
+    }
+
+    Box(Modifier.fillMaxSize().background(Color.Black).testTag("player")) {
+        AndroidView(
+            factory = { ctx ->
+                PlayerView(ctx).apply {
+                    useController = false
+                    resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
+                    setShutterBackgroundColor(android.graphics.Color.BLACK)
+                    setKeepContentOnPlayerReset(true)
+                }
+            },
+            update = { it.player = controller },
+            modifier = Modifier.fillMaxSize(),
+        )
+        if (playing != null && !playing.video) {
+            Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
+                Image(painterResource(R.drawable.ddm_comet_tile), contentDescription = null, modifier = Modifier.size(160.dp))
+                Spacer(Modifier.size(16.dp))
+                Text(playing.title, style = MaterialTheme.typography.titleLarge, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
+        }
+        if (!inPip) {
+            Gestures(
+                controller = controller,
+                onTap = {
+                    shown = !shown
+                    lastTouch = System.currentTimeMillis()
+                },
+                onFeedback = { gesture = it },
+                duration = duration,
+            )
+        }
+        if (buffering) {
+            CircularProgressIndicator(Modifier.align(Alignment.Center).size(56.dp), color = Accent, strokeWidth = 3.dp)
+        }
+        gesture?.let { g ->
+            Text(
+                g,
+                style = MaterialTheme.typography.titleLarge,
+                color = Color.White,
+                modifier = Modifier.align(Alignment.Center).clip(CircleShape).background(Shade).padding(horizontal = 22.dp, vertical = 12.dp),
+            )
+        }
+        if (error && !inPip) {
+            Text(
+                stringResource(if (playing?.remote != null) R.string.player_remote_error else R.string.player_error),
+                color = Color.White,
+                style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.align(Alignment.Center).clip(CircleShape).background(Shade).padding(horizontal = 22.dp, vertical = 12.dp),
+            )
+        }
+        AnimatedVisibility(visible = shown && !inPip, enter = fadeIn(), exit = fadeOut(), modifier = Modifier.fillMaxSize()) {
+            Controls(
+                title = playing?.title.orEmpty(),
+                isPlaying = isPlaying,
+                position = position,
+                duration = duration,
+                buffered = buffered,
+                availability = availability,
+                nextName = nextName,
+                video = playing?.video != false,
+                onBack = onBack,
+                onPlayPause = {
+                    lastTouch = System.currentTimeMillis()
+                    controller?.let { if (it.isPlaying) it.pause() else it.play() }
+                },
+                onSeek = { ms ->
+                    lastTouch = System.currentTimeMillis()
+                    controller?.seekTo(ms)
+                },
+                onSkip = { delta ->
+                    lastTouch = System.currentTimeMillis()
+                    controller?.let { it.seekTo((it.currentPosition + delta).coerceIn(0, it.duration.coerceAtLeast(0))) }
+                },
+                onNext = onNext,
+                onMenu = { menu = it },
+                onPip = enterPip,
+            )
+        }
+    }
+    if (menu != 0 && controller != null) {
+        PlayerMenu(which = menu, controller = controller, onDismiss = { menu = 0 })
+    }
+}
+
+/** The gestures over the picture. */
+@Composable
+private fun Gestures(controller: MediaController?, onTap: () -> Unit, onFeedback: (String) -> Unit, duration: Long) {
+    val context = LocalContext.current
+    val audio = remember { context.getSystemService(Context.AUDIO_SERVICE) as AudioManager }
+    val back10 = stringResource(R.string.player_back_10)
+    val fwd10 = stringResource(R.string.player_forward_10)
+    val brightnessWord = stringResource(R.string.player_brightness)
+    val volumeWord = stringResource(R.string.player_volume)
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val width = constraints.maxWidth.toFloat()
+        val height = constraints.maxHeight.toFloat()
+        var mode by remember { mutableIntStateOf(0) } // 0 none, 1 seek, 2 brightness, 3 volume
+        var seekTo by remember { mutableLongStateOf(0L) }
+        var startPos by remember { mutableLongStateOf(0L) }
+        var level by remember { mutableFloatStateOf(0f) }
+        Box(
+            Modifier
+                .fillMaxSize()
+                .pointerInput(controller) {
+                    detectTapGestures(
+                        onTap = { onTap() },
+                        onDoubleTap = { o ->
+                            val c = controller ?: return@detectTapGestures
+                            val delta = if (o.x < width / 2) -10_000L else 10_000L
+                            c.seekTo((c.currentPosition + delta).coerceIn(0, c.duration.coerceAtLeast(0)))
+                            onFeedback(if (delta < 0) back10 else fwd10)
+                        },
+                    )
+                }
+                .pointerInput(controller, duration) {
+                    detectDragGestures(
+                        onDragStart = { o ->
+                            mode = 0
+                            startPos = controller?.currentPosition ?: 0
+                            seekTo = startPos
+                            level = if (o.x < width / 2) currentBrightness(context) else
+                                audio.getStreamVolume(AudioManager.STREAM_MUSIC).toFloat() / audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
+                        },
+                        onDragEnd = {
+                            if (mode == 1) controller?.seekTo(seekTo)
+                            mode = 0
+                        },
+                        onDrag = { change, drag ->
+                            change.consume()
+                            if (mode == 0) {
+                                mode = if (abs(drag.x) > abs(drag.y)) 1 else if (change.position.x < width / 2) 2 else 3
+                            }
+                            when (mode) {
+                                1 -> {
+                                    // A screen's width is 90 seconds (the whole of a short clip).
+                                    val span = minOf(90_000L, duration.coerceAtLeast(1))
+                                    seekTo = (seekTo + (drag.x / width * span).toLong()).coerceIn(0, duration.coerceAtLeast(0))
+                                    val d = seekTo - startPos
+                                    onFeedback((if (d >= 0) "+" else "−") + Units.clock(abs(d)) + "  ·  " + Units.clock(seekTo))
+                                }
+                                2 -> {
+                                    level = (level - drag.y / height).coerceIn(0.01f, 1f)
+                                    setBrightness(context, level)
+                                    onFeedback("$brightnessWord ${(level * 100).roundToInt()}%")
+                                }
+                                3 -> {
+                                    level = (level - drag.y / height).coerceIn(0f, 1f)
+                                    val max = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
+                                    audio.setStreamVolume(AudioManager.STREAM_MUSIC, (level * max).roundToInt(), 0)
+                                    onFeedback("$volumeWord ${(level * 100).roundToInt()}%")
+                                }
+                            }
+                        },
+                    )
+                },
+        )
+    }
+}
+
+private fun currentBrightness(context: Context): Float {
+    val w = (context as? Activity)?.window ?: return 0.5f
+    val b = w.attributes.screenBrightness
+    return if (b >= 0) b else runCatching {
+        android.provider.Settings.System.getInt(context.contentResolver, android.provider.Settings.System.SCREEN_BRIGHTNESS) / 255f
+    }.getOrDefault(0.5f)
+}
+
+private fun setBrightness(context: Context, v: Float) {
+    val w = (context as? Activity)?.window ?: return
+    w.attributes = w.attributes.apply { screenBrightness = v.coerceIn(0.01f, 1f) }
+    w.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+}
+
+@Composable
+private fun Controls(
+    title: String,
+    isPlaying: Boolean,
+    position: Long,
+    duration: Long,
+    buffered: Long,
+    availability: FloatArray?,
+    nextName: String?,
+    video: Boolean,
+    onBack: () -> Unit,
+    onPlayPause: () -> Unit,
+    onSeek: (Long) -> Unit,
+    onSkip: (Long) -> Unit,
+    onNext: () -> Unit,
+    onMenu: (Int) -> Unit,
+    onPip: () -> Unit,
+) {
+    var remaining by remember { mutableStateOf(false) }
+    Box(Modifier.fillMaxSize()) {
+        // The top: back, the title, the menus.
+        Row(
+            Modifier.fillMaxWidth().background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Shade, Color.Transparent)))
+                .windowInsetsPadding(WindowInsets.safeDrawing).padding(horizontal = 8.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            IconButton(onClick = onBack) {
+                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.action_back), tint = Color.White)
+            }
+            Text(title, color = Color.White, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            IconButton(onClick = { onMenu(1) }) { Icon(Icons.Rounded.Subtitles, stringResource(R.string.player_subtitles), tint = Color.White) }
+            IconButton(onClick = { onMenu(2) }) { Icon(Icons.Rounded.Audiotrack, stringResource(R.string.player_sound_track), tint = Color.White) }
+            IconButton(onClick = { onMenu(3) }) { Icon(Icons.Rounded.Speed, stringResource(R.string.player_speed), tint = Color.White) }
+            if (video) IconButton(onClick = onPip) { Icon(Icons.Rounded.PictureInPictureAlt, stringResource(R.string.player_pip), tint = Color.White) }
+        }
+        // The middle: back 10 s, play or pause, forward 10 s.
+        Row(Modifier.align(Alignment.Center), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(28.dp)) {
+            RoundButton(Icons.Rounded.Replay10, stringResource(R.string.player_back_10), 56) { onSkip(-10_000) }
+            RoundButton(if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, stringResource(if (isPlaying) R.string.action_pause else R.string.action_play), 76, onPlayPause)
+            RoundButton(Icons.Rounded.Forward10, stringResource(R.string.player_forward_10), 56) { onSkip(10_000) }
+        }
+        // The bottom: the seek bar, the times, the next episode.
+        Column(
+            Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+                .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.Transparent, Shade)))
+                .windowInsetsPadding(WindowInsets.safeDrawing).padding(horizontal = 16.dp, vertical = 8.dp),
+        ) {
+            SeekBar(position, duration, buffered, availability, onSeek)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(Units.clock(position), color = Color.White, style = MaterialTheme.typography.labelMedium)
+                Spacer(Modifier.weight(1f))
+                if (nextName != null) {
+                    Row(
+                        Modifier.clip(CircleShape).background(Color(0x33FFFFFF)).padding(horizontal = 12.dp, vertical = 6.dp)
+                            .pointerInput(Unit) { detectTapGestures { onNext() } },
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(Icons.Rounded.SkipNext, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(stringResource(R.string.player_next_episode), color = Color.White, style = MaterialTheme.typography.labelMedium)
+                    }
+                    Spacer(Modifier.width(12.dp))
+                }
+                Text(
+                    if (remaining && duration > 0) "−" + Units.clock(duration - position) else Units.clock(duration),
+                    color = Color.White,
+                    style = MaterialTheme.typography.labelMedium,
+                    modifier = Modifier.pointerInput(Unit) { detectTapGestures { remaining = !remaining } },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun RoundButton(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, size: Int, onClick: () -> Unit) {
+    IconButton(onClick = onClick, modifier = Modifier.size(size.dp).clip(CircleShape).background(Shade)) {
+        Icon(icon, contentDescription = label, tint = Color.White, modifier = Modifier.size((size * 0.55f).dp))
+    }
+}

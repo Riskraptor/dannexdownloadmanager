@@ -1,0 +1,332 @@
+package ke.co.kavangi.dannex.ui
+
+import android.content.Intent
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Computer
+import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.PlayCircle
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Computer
+import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.PlayCircle
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.UploadFile
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.draw.clip
+import kotlinx.coroutines.launch
+import ke.co.kavangi.dannex.MainActivity
+import ke.co.kavangi.dannex.R
+import ke.co.kavangi.dannex.ui.computers.ComputerScreen
+import ke.co.kavangi.dannex.ui.computers.ComputersScreen
+import ke.co.kavangi.dannex.ui.library.LibraryScreen
+import ke.co.kavangi.dannex.ui.oneui.FloatingAction
+import ke.co.kavangi.dannex.ui.oneui.FloatingNav
+import ke.co.kavangi.dannex.ui.oneui.NavItem
+import ke.co.kavangi.dannex.ui.pair.PairScreen
+import ke.co.kavangi.dannex.ui.phone.AddSheet
+import ke.co.kavangi.dannex.ui.phone.PhoneScreen
+import ke.co.kavangi.dannex.ui.phone.TorrentScreen
+import ke.co.kavangi.dannex.ui.search.ResultScreen
+import ke.co.kavangi.dannex.ui.search.SearchScreen
+import ke.co.kavangi.dannex.ui.settings.AboutScreen
+import ke.co.kavangi.dannex.ui.settings.LicenseTextScreen
+import ke.co.kavangi.dannex.ui.settings.LicensesScreen
+import ke.co.kavangi.dannex.ui.settings.SettingsScreen
+import ke.co.kavangi.dannex.ui.theme.Ddm
+import ke.co.kavangi.dannex.ui.transfer.SendScreen
+
+/** Where the app was asked to open (a notification, a pairing link, a shortcut). */
+sealed interface Opening {
+    data class Download(val id: Long) : Opening
+    data class Torrent(val hash: String, val play: Boolean = false) : Opening
+    data class Computer(val id: String) : Opening
+    data class Pair(val link: String?) : Opening
+    data class Tab(val tab: Int) : Opening
+    data class Send(val computer: String?) : Opening
+    data object Add : Opening
+
+    companion object {
+        fun of(intent: Intent?): Opening? = when (intent?.action) {
+            MainActivity.ACTION_SHOW -> when {
+                intent.hasExtra(MainActivity.EXTRA_DOWNLOAD) -> Download(intent.getLongExtra(MainActivity.EXTRA_DOWNLOAD, 0))
+                intent.hasExtra(MainActivity.EXTRA_TORRENT) -> Torrent(
+                    intent.getStringExtra(MainActivity.EXTRA_TORRENT).orEmpty(),
+                    intent.getBooleanExtra(MainActivity.EXTRA_PLAY, false),
+                )
+                intent.hasExtra(MainActivity.EXTRA_COMPUTER) -> Computer(intent.getStringExtra(MainActivity.EXTRA_COMPUTER).orEmpty())
+                else -> Tab(intent.getIntExtra(MainActivity.EXTRA_TAB, 0))
+            }
+            MainActivity.ACTION_PAIR -> Pair(intent.getStringExtra(MainActivity.EXTRA_LINK))
+            MainActivity.ACTION_SEND_FILES -> Send(intent.getStringExtra(MainActivity.EXTRA_COMPUTER))
+            MainActivity.ACTION_ADD -> Add
+            else -> null
+        }
+    }
+}
+
+/** The routes over the tabs: `kind` or `kind:argument`. */
+object Routes {
+    fun computer(id: String) = "computer:$id"
+    fun pair(link: String? = null) = "pair:${link.orEmpty()}"
+    fun torrent(hash: String, play: Boolean = false) = "torrent:$hash:${if (play) 1 else 0}"
+    fun result(computer: String, hash: String) = "result:$computer:$hash"
+    fun send(computer: String? = null) = "send:${computer.orEmpty()}"
+    const val ABOUT = "about"
+    const val LICENSES = "licenses"
+    fun license(name: String) = "license:$name"
+}
+
+object Tabs {
+    const val PHONE = 0
+    const val SEARCH = 1
+    const val COMPUTERS = 2
+    const val PLAYER = 3
+    const val SETTINGS = 4
+}
+
+@Composable
+fun AppNav(opening: Opening?, onOpened: () -> Unit) {
+    val nav = rememberNavigator()
+    var tab by rememberSaveable { mutableIntStateOf(Tabs.PHONE) }
+    var adding by rememberSaveable { mutableStateOf(false) }
+    var focusDownload by rememberSaveable { mutableStateOf<Long?>(null) }
+
+    LaunchedEffect(opening) {
+        when (val o = opening ?: return@LaunchedEffect) {
+            is Opening.Download -> {
+                nav.home()
+                tab = Tabs.PHONE
+                focusDownload = o.id
+            }
+            is Opening.Torrent -> nav.replaceAll(Routes.torrent(o.hash, o.play))
+            is Opening.Computer -> nav.replaceAll(Routes.computer(o.id))
+            is Opening.Pair -> nav.replaceAll(Routes.pair(o.link))
+            is Opening.Send -> nav.replaceAll(Routes.send(o.computer))
+            is Opening.Tab -> {
+                nav.home()
+                tab = o.tab
+            }
+            Opening.Add -> {
+                nav.home()
+                tab = Tabs.PHONE
+                adding = true
+            }
+        }
+        onOpened()
+    }
+
+    Box(Modifier.fillMaxSize().background(Ddm.colors.page)) {
+        NavDisplay(nav) { route ->
+            val kind = route.substringBefore(':')
+            val arg = route.substringAfter(':', "")
+            when (kind) {
+                Navigator.HOME -> MainTabs(
+                    tab = tab,
+                    onTab = { tab = it },
+                    onAdd = { adding = true },
+                    focusDownload = focusDownload,
+                    onFocused = { focusDownload = null },
+                    nav = nav,
+                )
+                "computer" -> ComputerScreen(id = arg, onBack = { nav.back() }, openPair = { nav.replaceAll(Routes.pair()) },
+                    openSend = { nav.open(Routes.send(arg)) })
+                "pair" -> PairScreen(
+                    link = arg.ifEmpty { null },
+                    onBack = { nav.back() },
+                    onPaired = { id ->
+                        tab = Tabs.COMPUTERS
+                        nav.replaceAll(Routes.computer(id))
+                    },
+                )
+                "torrent" -> TorrentScreen(hash = arg.substringBefore(':'), autoplay = arg.endsWith(":1"), onBack = { nav.back() })
+                "result" -> ResultScreen(
+                    computer = arg.substringBefore(':'),
+                    hash = arg.substringAfter(':'),
+                    onBack = { nav.back() },
+                    openTorrent = { hash, play -> nav.open(Routes.torrent(hash, play)) },
+                )
+                "send" -> SendScreen(computer = arg.ifEmpty { null }, onBack = { nav.back() }, openPair = { nav.open(Routes.pair()) })
+                Routes.ABOUT -> AboutScreen(
+                    onBack = { nav.back() },
+                    openLicenses = { nav.open(Routes.LICENSES) },
+                    openText = { nav.open(Routes.license(it)) },
+                )
+                Routes.LICENSES -> LicensesScreen(onBack = { nav.back() }, openText = { nav.open(Routes.license(it)) })
+                "license" -> LicenseTextScreen(license = arg, onBack = { nav.back() })
+                else -> nav.home()
+            }
+        }
+        if (adding) {
+            AddSheet(
+                onDismiss = { adding = false },
+                openTorrent = { nav.open(Routes.torrent(it)) },
+                initialTarget = null,
+                openSend = { nav.open(Routes.send()) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun MainTabs(
+    tab: Int,
+    onTab: (Int) -> Unit,
+    onAdd: () -> Unit,
+    focusDownload: Long?,
+    onFocused: () -> Unit,
+    nav: Navigator,
+) {
+    val holder = rememberSaveableStateHolder()
+    val width = windowWidth()
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val drawer = androidx.compose.material3.rememberDrawerState(androidx.compose.material3.DrawerValue.Closed)
+    val items = listOf(
+        NavItem(stringResource(R.string.tab_phone), Icons.Outlined.Download, Icons.Rounded.Download, "tab-phone"),
+        NavItem(stringResource(R.string.tab_search), Icons.Outlined.Search, Icons.Rounded.Search, "tab-search"),
+        NavItem(stringResource(R.string.tab_computers), Icons.Outlined.Computer, Icons.Rounded.Computer, "tab-computers"),
+        NavItem(stringResource(R.string.tab_player), Icons.Outlined.PlayCircle, Icons.Rounded.PlayCircle, "tab-player"),
+        NavItem(stringResource(R.string.tab_settings), Icons.Outlined.Settings, Icons.Rounded.Settings, "tab-settings"),
+    )
+    fun closeThen(f: () -> Unit) {
+        scope.launch { drawer.close() }
+        f()
+    }
+    val panel: @Composable () -> Unit = {
+        SidePanel(
+            items = items,
+            selected = tab,
+            onTab = { closeThen { onTab(it) } },
+            openComputer = { closeThen { nav.open(Routes.computer(it)) } },
+            openPair = { closeThen { nav.open(Routes.pair()) } },
+            openSend = { closeThen { nav.open(Routes.send()) } },
+            onAdd = { closeThen(onAdd) },
+        )
+    }
+    val content: @Composable () -> Unit = {
+        AnimatedContent(
+            targetState = tab,
+            transitionSpec = { fadeIn(tween(150)) togetherWith fadeOut(tween(110)) },
+            label = "tabs",
+        ) { t ->
+            holder.SaveableStateProvider(t) {
+                when (t) {
+                    Tabs.PHONE -> PhoneScreen(
+                        focus = focusDownload, onFocused = onFocused, openTorrent = { nav.open(Routes.torrent(it)) }, onAdd = onAdd,
+                        openSettings = { onTab(Tabs.SETTINGS) },
+                    )
+                    Tabs.SEARCH -> SearchWithResult(width, nav)
+                    Tabs.COMPUTERS -> ComputersScreen(
+                        openComputer = { nav.open(Routes.computer(it)) }, openPair = { nav.open(Routes.pair()) },
+                        openSend = { nav.open(Routes.send()) },
+                    )
+                    Tabs.PLAYER -> LibraryScreen(openTorrent = { nav.open(Routes.torrent(it)) })
+                    else -> SettingsScreen(
+                        openPair = { nav.open(Routes.pair()) }, openComputers = { onTab(Tabs.COMPUTERS) },
+                        openAbout = { nav.open(Routes.ABOUT) }, openLicenses = { nav.open(Routes.LICENSES) },
+                    )
+                }
+            }
+        }
+    }
+    if (width == Width.COMPACT) {
+        // Phones: the tab bar low on the screen, the side panel from the top left.
+        androidx.compose.material3.ModalNavigationDrawer(
+            drawerState = drawer,
+            gesturesEnabled = drawer.isOpen,
+            drawerContent = {
+                androidx.compose.material3.ModalDrawerSheet(
+                    drawerShape = androidx.compose.foundation.shape.RoundedCornerShape(topEnd = 28.dp, bottomEnd = 28.dp),
+                    drawerContainerColor = Ddm.colors.page,
+                    windowInsets = androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0),
+                ) { panel() }
+            },
+        ) {
+            ProvidePanel(open = { scope.launch { drawer.open() } }) {
+                Box(Modifier.fillMaxSize()) {
+                    content()
+                    FloatingNav(
+                        items = items,
+                        selected = tab,
+                        onSelect = onTab,
+                        modifier = Modifier.align(Alignment.BottomCenter),
+                        action = when (tab) {
+                            Tabs.PHONE -> {
+                                { FloatingAction(Icons.Rounded.Add, stringResource(R.string.action_add_download), onAdd) }
+                            }
+                            Tabs.COMPUTERS -> {
+                                { FloatingAction(Icons.Rounded.UploadFile, stringResource(R.string.action_send_files), { nav.open(Routes.send()) }) }
+                            }
+                            else -> null
+                        },
+                    )
+                }
+            }
+        }
+    } else {
+        // Tablets, unfolded phones, landscape: the side panel stays; no bar at the bottom.
+        androidx.compose.foundation.layout.Row(Modifier.fillMaxSize()) {
+            panel()
+            Box(Modifier.weight(1f).fillMaxHeight()) {
+                ProvidePanel(open = null) { content() }
+            }
+        }
+    }
+}
+
+/** Search, and on wide screens the chosen result beside the list (One UI's list and detail). */
+@Composable
+private fun SearchWithResult(width: Width, nav: Navigator) {
+    var open by rememberSaveable { mutableStateOf<String?>(null) }
+    val wide = width == Width.EXPANDED
+    androidx.compose.foundation.layout.Row(Modifier.fillMaxSize()) {
+        Box(Modifier.weight(1f).fillMaxSize()) {
+            SearchScreen(
+                openResult = { c, h -> if (wide) open = "$c:$h" else nav.open(Routes.result(c, h)) },
+                openTorrent = { h, play -> nav.open(Routes.torrent(h, play)) },
+                openPair = { nav.open(Routes.pair()) },
+            )
+        }
+        val shown = open
+        if (wide && shown != null) {
+            Box(
+                Modifier.width(440.dp).fillMaxHeight()
+                    .padding(top = 12.dp, end = 12.dp, bottom = 12.dp)
+                    .clip(ke.co.kavangi.dannex.ui.theme.CardShape),
+            ) {
+                androidx.compose.runtime.key(shown) {
+                    ResultScreen(
+                        computer = shown.substringBefore(':'),
+                        hash = shown.substringAfter(':'),
+                        onBack = { open = null },
+                        openTorrent = { hash, play -> nav.open(Routes.torrent(hash, play)) },
+                    )
+                }
+            }
+        }
+    }
+}

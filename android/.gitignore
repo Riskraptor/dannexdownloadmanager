@@ -1,18 +1,21 @@
-*.iml
-.gradle
-.kotlin
-/local.properties
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
-.DS_Store
-/build
-/captures
-.externalNativeBuild
-.cxx
+# Gradle and the IDE's own files: never in the repository.
+.gradle/
+.kotlin/
+build/
 local.properties
+.idea/
+*.iml
+captures/
+.externalNativeBuild/
+.cxx/
+
+# The tunnel's Rust build when built on its own (Gradle builds it under ../target).
+tunnel/target/
+
+# Signing keys live on the release machine only.
+*.jks
+*.keystore
+*.p12
 .env
-debug.keystore
+
+.DS_Store

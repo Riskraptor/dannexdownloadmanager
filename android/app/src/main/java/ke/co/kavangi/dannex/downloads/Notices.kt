@@ -1,0 +1,209 @@
+package ke.co.kavangi.dannex.downloads
+
+import android.Manifest
+import android.app.Notification
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import androidx.core.app.NotificationChannelCompat
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
+import ke.co.kavangi.dannex.MainActivity
+import ke.co.kavangi.dannex.R
+import ke.co.kavangi.dannex.core.ActionsReceiver
+import ke.co.kavangi.dannex.core.Formats
+import ke.co.kavangi.dannex.naming.MediaKinds
+
+/**
+ * DDM's notifications. Each opens the app (never another app's screen), at the download it is
+ * about; an app sent by a computer also offers Install, which opens Android's own installer.
+ */
+class Notices(private val context: Context) {
+
+    private val nm = context.getSystemService(NotificationManager::class.java)
+    private val fmt = Formats(context)
+
+    /** The notification channels (Android 8 and later; older ones have none and need none). */
+    fun createChannels() {
+        fun ch(id: String, name: Int, desc: Int, importance: Int) =
+            NotificationChannelCompat.Builder(id, importance)
+                .setName(context.getString(name))
+                .setDescription(context.getString(desc))
+                .setShowBadge(importance > NotificationManagerCompat.IMPORTANCE_LOW)
+                .build()
+        NotificationManagerCompat.from(context).createNotificationChannelsCompat(
+            listOf(
+                ch(ACTIVE, R.string.channel_active, R.string.channel_active_desc, NotificationManagerCompat.IMPORTANCE_LOW),
+                ch(DONE, R.string.channel_done, R.string.channel_done_desc, NotificationManagerCompat.IMPORTANCE_DEFAULT),
+                ch(SENT, R.string.channel_sent, R.string.channel_sent_desc, NotificationManagerCompat.IMPORTANCE_HIGH),
+                ch(PROBLEMS, R.string.channel_problems, R.string.channel_problems_desc, NotificationManagerCompat.IMPORTANCE_DEFAULT),
+            ),
+        )
+    }
+
+    fun allowed(): Boolean =
+        android.os.Build.VERSION.SDK_INT < 33 ||
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+
+    /** Open the app at the Phone tab, on download [id] (or torrent [torrent]). */
+    fun openApp(id: Long? = null, torrent: String? = null, request: Int = 0): PendingIntent =
+        PendingIntent.getActivity(
+            context,
+            request,
+            Intent(context, MainActivity::class.java).apply {
+                action = MainActivity.ACTION_SHOW
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
+                id?.let { putExtra(MainActivity.EXTRA_DOWNLOAD, it) }
+                torrent?.let { putExtra(MainActivity.EXTRA_TORRENT, it) }
+            },
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+
+    /** What runs now, for the transfers' foreground service: counts, speed and progress. */
+    fun active(files: Int, torrents: Int, speed: Long, done: Long, size: Long): Notification {
+        val title = when {
+            files > 0 && torrents > 0 -> context.getString(
+                R.string.notif_active_both,
+                context.resources.getQuantityString(R.plurals.files_count, files, files),
+                context.resources.getQuantityString(R.plurals.torrents_count, torrents, torrents),
+            )
+            torrents > 0 -> context.resources.getQuantityString(R.plurals.notif_active_torrents, torrents, torrents)
+            files > 0 -> context.resources.getQuantityString(R.plurals.notif_active_files, files, files)
+            else -> context.getString(R.string.notif_active_idle)
+        }
+        val text = if (size > 0) {
+            context.getString(R.string.notif_active_text, fmt.size(done), fmt.size(size), fmt.speed(speed))
+        } else {
+            fmt.speed(speed)
+        }
+        return NotificationCompat.Builder(context, ACTIVE)
+            .setSmallIcon(R.drawable.ic_stat_ddm)
+            .setContentTitle(title)
+            .setContentText(text)
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setSilent(true)
+            .setCategory(NotificationCompat.CATEGORY_PROGRESS)
+            .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
+            .setColor(ContextCompat.getColor(context, R.color.ddm_accent))
+            .apply {
+                if (size > 0) setProgress(1000, ((done * 1000) / size).toInt().coerceIn(0, 1000), false)
+                else if (files + torrents > 0) setProgress(0, 0, true)
+                if (files > 0) {
+                    addAction(0, context.getString(R.string.action_pause_all_short), ActionsReceiver.intent(context, ActionsReceiver.PAUSE_ALL, request = 2))
+                }
+            }
+            .setContentIntent(openApp(request = 1))
+            .build()
+    }
+
+    /** A download complete: tap opens DDM at it; an app offers Install. */
+    fun done(id: Long, name: String, from: String?, uri: Uri?) {
+        if (!allowed()) return
+        val apk = MediaKinds.isApk(name)
+        val b = NotificationCompat.Builder(context, if (from != null) SENT else DONE)
+            .setSmallIcon(R.drawable.ic_stat_ddm)
+            .setColor(ContextCompat.getColor(context, R.color.ddm_accent))
+            .setContentTitle(
+                if (from != null) context.getString(R.string.notif_sent_done, from) else context.getString(R.string.notif_done),
+            )
+            .setContentText(name)
+            .setAutoCancel(true)
+            .setCategory(NotificationCompat.CATEGORY_STATUS)
+            .setContentIntent(openApp(id = id, request = notificationId(id)))
+        if (uri != null) {
+            // Opens the file in the app Android picks for its type; an app offers to install.
+            val view = Intent(Intent.ACTION_VIEW).apply {
+                setDataAndType(uri, MediaKinds.mimeOf(name))
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            b.addAction(
+                0,
+                context.getString(if (apk) R.string.action_install else R.string.action_open),
+                PendingIntent.getActivity(context, notificationId(id) + 1, view, PendingIntent.FLAG_IMMUTABLE),
+            )
+        }
+        nm.notify(notificationId(id), b.build())
+    }
+
+    /** A computer sent a file: shown at once, before it is saved. */
+    fun receiving(id: Long, name: String, from: String) {
+        if (!allowed()) return
+        nm.notify(
+            notificationId(id),
+            NotificationCompat.Builder(context, SENT)
+                .setSmallIcon(R.drawable.ic_stat_ddm)
+                .setColor(ContextCompat.getColor(context, R.color.ddm_accent))
+                .setContentTitle(context.getString(R.string.notif_sent_receiving, from))
+                .setContentText(name)
+                .setOnlyAlertOnce(true)
+                .setAutoCancel(true)
+                .setContentIntent(openApp(id = id, request = notificationId(id)))
+                .build(),
+        )
+    }
+
+    fun failed(id: Long, name: String, why: String) {
+        if (!allowed()) return
+        nm.notify(
+            notificationId(id),
+            NotificationCompat.Builder(context, PROBLEMS)
+                .setSmallIcon(R.drawable.ic_stat_ddm)
+                .setColor(ContextCompat.getColor(context, R.color.ddm_accent))
+                .setContentTitle(context.getString(R.string.notif_failed, name))
+                .setContentText(why)
+                .setAutoCancel(true)
+                .addAction(0, context.getString(R.string.action_try_again), ActionsReceiver.intent(context, ActionsReceiver.RETRY, id, notificationId(id) + 2))
+                .setContentIntent(openApp(id = id, request = notificationId(id)))
+                .build(),
+        )
+    }
+
+    /** A file sent to a computer arrived there. */
+    fun uploaded(id: Long, name: String, to: String, savedIn: String? = null) {
+        if (!allowed()) return
+        nm.notify(
+            900_000 + (id % 90_000).toInt(),
+            NotificationCompat.Builder(context, DONE)
+                .setSmallIcon(R.drawable.ic_stat_ddm)
+                .setColor(ContextCompat.getColor(context, R.color.ddm_accent))
+                .setContentTitle(context.getString(R.string.sent_computer, to))
+                .setContentText(if (savedIn != null) context.getString(R.string.saved_on_in, to, ke.co.kavangi.dannex.ui.transfer.folderOf(savedIn)) else name)
+                .setSubText(if (savedIn != null) name else null)
+                .setAutoCancel(true)
+                .setContentIntent(openApp(request = 3))
+                .build(),
+        )
+    }
+
+    fun torrentDone(hash: String, name: String) {
+        if (!allowed()) return
+        nm.notify(
+            hash.hashCode(),
+            NotificationCompat.Builder(context, DONE)
+                .setSmallIcon(R.drawable.ic_stat_ddm)
+                .setColor(ContextCompat.getColor(context, R.color.ddm_accent))
+                .setContentTitle(context.getString(R.string.notif_done))
+                .setContentText(name)
+                .setAutoCancel(true)
+                .setContentIntent(openApp(torrent = hash, request = hash.hashCode()))
+                .build(),
+        )
+    }
+
+    fun cancel(id: Long) = nm.cancel(notificationId(id))
+
+    companion object {
+        const val ACTIVE = "active"
+        const val DONE = "done"
+        const val SENT = "sent"
+        const val PROBLEMS = "problems"
+        const val ACTIVE_ID = 1
+
+        fun notificationId(id: Long) = 1000 + (id % 1_000_000).toInt() * 2
+    }
+}

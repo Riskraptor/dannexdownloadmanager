@@ -119,14 +119,20 @@ These ship in a later version, when they're ready.
   hover; a torrent's start says how many peers it waits for
 - ✅ Dannex Player for any video or music on the computer: Open with, the default player (Windows'
   Default apps, Linux at once), Tasks → Play a file, the rest of the folder after it
+- ✅ DDM for Android (6 and later), one APK for every phone: its own downloads (several
+  connections, resume after a restart, Wi-Fi only, a schedule, folders per kind of file),
+  torrents that play while they download, Dannex Player with gestures, subtitles and picture in
+  picture; pairs with your computers by QR code, sends them links and videos from any app's
+  Share, and saves the files they send; a widget, a Quick Settings tile, updates from GitHub
 
 ### Being built
 
 - 🔄 Dannex Player's own settings, and a Start menu entry of its own
 - 🔄 Every action measured and made faster; the download button over videos ready with its
   qualities when it appears
-- 📋 DDM for Android: pairs with a QR code, sends links and files both ways, downloads and plays
-  torrents on the phone
+- 🔄 DDM for Android, the parts DDM on the computer answers next (the phone is ready for them):
+  reaching your computers from anywhere, torrent search from the phone, files from the phone to
+  the computer and the computer's outbox, playing a computer's videos on the phone
 - 📋 Finding your other DDMs and phones on the network at once, and connecting without a step on
   each
 

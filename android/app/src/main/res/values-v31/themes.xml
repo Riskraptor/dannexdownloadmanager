@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12's starting window: the page's colour and the Comet. -->
+    <style name="Theme.DDM" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/ddm_page</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:colorAccent">@color/ddm_accent</item>
+        <item name="android:windowSplashScreenBackground">@color/ddm_page</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+    </style>
+</resources>

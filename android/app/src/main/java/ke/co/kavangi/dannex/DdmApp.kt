@@ -1,0 +1,123 @@
+package ke.co.kavangi.dannex
+
+import android.app.Application
+import android.content.Context
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.ProcessLifecycleOwner
+import ke.co.kavangi.dannex.core.NetworkMonitor
+import ke.co.kavangi.dannex.data.Db
+import ke.co.kavangi.dannex.data.SettingsStore
+import ke.co.kavangi.dannex.downloads.Downloads
+import ke.co.kavangi.dannex.downloads.Notices
+import ke.co.kavangi.dannex.downloads.Storage
+import ke.co.kavangi.dannex.downloads.TransfersWorker
+import ke.co.kavangi.dannex.remote.Computers
+import ke.co.kavangi.dannex.remote.Discovery
+import ke.co.kavangi.dannex.remote.Outbox
+import ke.co.kavangi.dannex.remote.RemoteClient
+import ke.co.kavangi.dannex.remote.TokenVault
+import ke.co.kavangi.dannex.torrent.TorrentEngine
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
+import java.io.File
+
+/** Everything the app is made of, made once per process. */
+class Graph(val context: Context) {
+    val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    val db = Db.open(context)
+    val settings = SettingsStore(context, scope)
+    val network = NetworkMonitor(context)
+    val notices = Notices(context).apply { createChannels() }
+    val storage = Storage(context)
+    val client = RemoteClient()
+    val vault = TokenVault()
+    val discovery = Discovery(context, scope)
+    val outbox = Outbox(File(context.filesDir, "outbox.json"))
+
+    private val keepAlive: () -> Unit = {
+        val s = settings.flow.value
+        TransfersWorker.keepAlive(context, s.wifiOnly && !s.torrentMobileData)
+    }
+
+    val computers: Computers by lazy {
+        Computers(
+            db.computers(), client, vault, discovery, network.state, outbox, scope,
+            onSent = { c, t, sent -> downloads.receive(c, t, sent) },
+            tunnelPort = { node -> ke.co.kavangi.dannex.remote.Tunnel.portFor(context, node) },
+            tunnelWay = { node -> ke.co.kavangi.dannex.remote.Tunnel.way(node) },
+            onOutbox = { c, t, items -> downloads.receiveOutbox(c, t, items) },
+        )
+    }
+
+    val downloads: Downloads by lazy {
+        Downloads(
+            context, db.downloads(), storage, settings.flow, network.state, network.batterySaver, notices,
+            { computers }, keepAlive, scope,
+        )
+    }
+
+    val uploads: ke.co.kavangi.dannex.transfer.Uploads by lazy {
+        ke.co.kavangi.dannex.transfer.Uploads(
+            context, db.uploads(), { computers }, keepAlive,
+            onDone = { u, to -> if (settings.flow.value.notifications) notices.uploaded(u.id, u.name, to, u.savedIn) },
+            scope = scope,
+        )
+    }
+
+    val torrents: TorrentEngine by lazy {
+        TorrentEngine(context, db.torrents(), storage, settings.flow, network.state, notices, keepAlive, scope)
+    }
+
+    /** A newer version of the app on DDM's releases page, when the last look found one. */
+    val update = MutableStateFlow<ke.co.kavangi.dannex.core.Updates.Available?>(null)
+
+    /** Looks for a newer version at most once a day, when the person allows it. */
+    fun lookForUpdate(force: Boolean = false) {
+        if (!settings.flow.value.checkUpdates && !force) return
+        val prefs = context.getSharedPreferences("updates", Context.MODE_PRIVATE)
+        val now = System.currentTimeMillis()
+        if (!force && now - prefs.getLong("last", 0) < 24 * 3600_000L) return
+        prefs.edit().putLong("last", now).apply()
+        scope.launch { update.value = ke.co.kavangi.dannex.core.Updates.check() }
+    }
+}
+
+class DdmApp : Application() {
+    lateinit var graph: Graph
+        private set
+
+    override fun onCreate() {
+        super.onCreate()
+        graph = Graph(this)
+        val g = graph
+        // The lists start at once: downloads take up where they were, torrents too.
+        g.downloads.poke()
+        g.uploads.poke()
+        g.torrents
+        g.computers
+        g.scope.launch {
+            g.computers.list.map { it.isNotEmpty() }.distinctUntilChanged().collect {
+                TransfersWorker.scheduleSentCheck(this@DdmApp, it)
+            }
+        }
+        ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {
+            override fun onStart(owner: LifecycleOwner) {
+                g.computers.setPace(Computers.Pace.FOREGROUND)
+                g.lookForUpdate()
+            }
+
+            override fun onStop(owner: LifecycleOwner) {
+                g.computers.setPace(Computers.Pace.BACKGROUND)
+                g.torrents.flush()
+            }
+        })
+    }
+}
+
+val Context.graph: Graph get() = (applicationContext as DdmApp).graph
