@@ -9,6 +9,7 @@ pub mod browsers;
 pub mod capture;
 mod exit;
 pub mod extension;
+pub mod phone;
 
 use std::io::{BufRead, BufReader, Write};
 use std::net::{Ipv4Addr, SocketAddr, TcpListener, TcpStream};
@@ -104,6 +105,14 @@ pub struct Command {
     /// The remote control: an uploaded .torrent file's bytes (never read from a request line).
     #[serde(skip)]
     pub torrent_file: Option<Vec<u8>>,
+    /// The remote control: a paired device sends a file; where it goes (answered with a
+    /// [`phone::UploadPlace`]). Never read from a request line.
+    #[serde(skip)]
+    pub upload: Option<phone::UploadAsk>,
+    /// The remote control: a paired device's file came whole: a finished item in the list, and
+    /// a notice (answered `ok`). Never read from a request line.
+    #[serde(skip)]
+    pub upload_done: Option<phone::UploadDone>,
     /// The remote control (#157, `dannexdownloadmanager-cli pair`): show a new pairing code;
     /// answered with it, the page's addresses and a QR code to scan ([`api::PairAnswer`]).
     pub pair: bool,

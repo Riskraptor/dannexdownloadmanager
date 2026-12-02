@@ -30,11 +30,14 @@ pub fn authority_pin(der: &[u8]) -> String {
 }
 pub mod certs;
 pub mod devices;
+pub mod events;
 mod http;
 pub mod pairing;
+pub mod reach;
 pub mod sent;
 pub mod share;
 pub mod tls;
+pub mod uploads;
 
 use std::net::{IpAddr, SocketAddr};
 use std::path::PathBuf;
@@ -115,6 +118,14 @@ struct Inner {
     pairing: Mutex<pairing::Pairing>,
     /// Files offered to the paired devices (Send to phone).
     sent: Mutex<sent::Sent>,
+    /// Files the paired devices send this computer.
+    uploads: Mutex<uploads::Uploads>,
+    /// What the devices listening to `/api/events` hear, and whether the list is watched for
+    /// them.
+    events: tokio::sync::broadcast::Sender<events::Event>,
+    list_watch: Mutex<bool>,
+    /// Reach from anywhere (crate::reach).
+    reach: Mutex<reach::State>,
     /// What this DDM is called on the network, and its mDNS ([`advert`]).
     identity: Mutex<advert::Identity>,
     mdns: Mutex<Mdns>,
@@ -145,6 +156,8 @@ struct State {
     /// Another service's routes on the same listener (LAN Boost's `/lan/…`): it listens for
     /// them even while the remote control is off.
     guest: Option<axum::Router>,
+    /// The listener's TLS, which a stream from anywhere is served with too.
+    tls: Option<Arc<rustls::ServerConfig>>,
 }
 
 impl Remote {
@@ -158,6 +171,7 @@ impl Remote {
     ) -> Remote {
         let devices = devices::Devices::load(Some(dir.join("devices.json")));
         let sent = sent::Sent::load(Some(dir.join("sent.json")));
+        let uploads = uploads::Uploads::load(Some(dir.join("uploads.json")));
         Remote {
             inner: Arc::new(Inner {
                 rt,
@@ -168,6 +182,10 @@ impl Remote {
                 devices: Mutex::new(devices),
                 pairing: Mutex::default(),
                 sent: Mutex::new(sent),
+                uploads: Mutex::new(uploads),
+                events: events::channel(),
+                list_watch: Mutex::new(false),
+                reach: Mutex::default(),
                 identity: Mutex::default(),
                 mdns: Mutex::new(Mdns {
                     transport: mdm_mdns::Transport::Multicast,
@@ -321,13 +339,81 @@ impl Remote {
     }
 
     /// The pairing QR code's address for the page at `url` with pairing code `code`:
-    /// `…/#pair=CODE&ca=SHA256`, the authority's SHA-256 (lowercase hex of its DER, as `/ca.crt`
-    /// gives it) beside the code, so DDM's phone app trusts this DDM's certificates by it alone
-    /// (no warning, nothing installed); the page takes the code and leaves the rest.
+    /// `…/#pair=CODE&ca=SHA256&node=NODEID`, the authority's SHA-256 (lowercase hex of its DER, as
+    /// `/ca.crt` gives it) beside the code, so DDM's phone app trusts this DDM's certificates by it
+    /// alone (no warning, nothing installed), and this DDM's iroh NodeId while reach is on, which
+    /// the app dials from any network; the page takes the code and leaves the rest.
     pub fn pairing_link(&self, url: &str, code: &str) -> String {
-        match self.authority() {
-            Some(ca) => format!("{url}#pair={code}&ca={}", authority_pin(&ca)),
-            None => format!("{url}#pair={code}"),
+        let mut link = format!("{url}#pair={code}");
+        if let Some(ca) = self.authority() {
+            link.push_str(&format!("&ca={}", authority_pin(&ca)));
+        }
+        if let Some(node) = self.node_id() {
+            link.push_str(&format!("&node={node}"));
+        }
+        link
+    }
+
+    /// This DDM's iroh NodeId while reach from anywhere runs.
+    pub fn node_id(&self) -> Option<String> {
+        self.inner
+            .reach
+            .lock()
+            .unwrap()
+            .running
+            .as_ref()
+            .map(|r| r.node_id())
+    }
+
+    /// Reach from anywhere: on or off, and how (applied at once while the remote control runs).
+    pub fn set_reach(&self, settings: reach::Settings) {
+        let on = {
+            let st = self.inner.state.lock().unwrap();
+            matches!(st.status, Some(Status::Listening(_))) && st.config.on
+        };
+        {
+            let mut r = self.inner.reach.lock().unwrap();
+            let same = r.settings.on == settings.on
+                && format!("{:?}", r.settings.config) == format!("{:?}", settings.config);
+            if same {
+                return;
+            }
+            r.settings = settings;
+        }
+        // Off, then on as now said.
+        reach::apply(&self.inner, false);
+        reach::apply(&self.inner, on);
+        let st = self.inner.state.lock().unwrap();
+        Inner::advertise(&self.inner, &st);
+    }
+
+    /// Where this DDM's node can be dialled now (tests give it to the other side).
+    #[doc(hidden)]
+    pub fn reach_addr(&self) -> Option<mdm_reach::iroh::EndpointAddr> {
+        self.inner
+            .reach
+            .lock()
+            .unwrap()
+            .running
+            .as_ref()
+            .map(|r| r.addr())
+    }
+
+    /// Waits (`wait` at most) until reach runs and can be dialled from elsewhere (tests).
+    #[doc(hidden)]
+    pub async fn reach_online(&self, wait: std::time::Duration) -> bool {
+        let end = std::time::Instant::now() + wait;
+        loop {
+            let node = self.inner.reach.lock().unwrap().running.clone();
+            if let Some(n) = node {
+                return n
+                    .online(end.saturating_duration_since(std::time::Instant::now()))
+                    .await;
+            }
+            if std::time::Instant::now() > end {
+                return false;
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(20)).await;
         }
     }
 
@@ -402,6 +488,63 @@ impl Remote {
         self.inner.sent.lock().unwrap().all()
     }
 
+    /// Send the file at `path` to paired device `device` alone (Send to → its name): in its
+    /// outbox until it says it has it; it hears at once when it listens (`/api/events`).
+    pub fn offer_to(&self, path: &std::path::Path, device: &str) -> Result<String, String> {
+        if !self.devices().iter().any(|d| d.id == device) {
+            return Err("no such device".into());
+        }
+        let name = path
+            .file_name()
+            .map(|n| n.to_string_lossy().into_owned())
+            .unwrap_or_default();
+        let id = self
+            .inner
+            .sent
+            .lock()
+            .unwrap()
+            .add_to(path, &name, Some(device))
+            .map_err(|e| e.to_string())?;
+        http::tell_outbox(&self.inner, Some(device));
+        self.inner.sink.wake();
+        Ok(id)
+    }
+
+    /// Send link `url` to paired device `device` (None: every one), for it to download itself.
+    pub fn offer_link(&self, url: &str, device: Option<&str>) -> Result<String, String> {
+        if self.devices().is_empty() {
+            return Err("no paired device".into());
+        }
+        let name = url
+            .split(['?', '#'])
+            .next()
+            .and_then(|u| u.trim_end_matches('/').rsplit('/').next())
+            .filter(|n| !n.is_empty())
+            .unwrap_or(url)
+            .to_owned();
+        let id = self.inner.sent.lock().unwrap().add_link(url, &name, device);
+        http::tell_outbox(&self.inner, device);
+        Ok(id)
+    }
+
+    /// Each send to each paired device it is for, newest first, and how it is going.
+    pub fn sends(&self) -> Vec<sent::SendView> {
+        let ids: Vec<String> = self.devices().into_iter().map(|d| d.id).collect();
+        self.inner.sent.lock().unwrap().sends(&ids)
+    }
+
+    /// Send `id` again (it failed on the phone, or ran out).
+    pub fn send_again(&self, id: &str) {
+        self.inner.sent.lock().unwrap().again(id);
+        http::tell_outbox(&self.inner, None);
+    }
+
+    /// Stop sending `id`.
+    pub fn send_remove(&self, id: &str) {
+        self.inner.sent.lock().unwrap().remove(id);
+        http::tell_outbox(&self.inner, None);
+    }
+
     /// Stop listening (the app quits).
     pub fn stop(&self) {
         let mut st = self.inner.state.lock().unwrap();
@@ -415,6 +558,10 @@ impl Inner {
     /// Stop what listens, then listen again as `st.config` says, and say so on the network.
     fn restart(this: &Arc<Inner>, st: &mut State) {
         Inner::listen(this, st);
+        reach::apply(
+            this,
+            matches!(st.status, Some(Status::Listening(_))) && st.config.on,
+        );
         Inner::advertise(this, st);
     }
 
@@ -484,6 +631,13 @@ impl Inner {
                 port,
                 st.config.on,
                 st.guest.is_some(),
+                this.reach
+                    .lock()
+                    .unwrap()
+                    .running
+                    .as_ref()
+                    .map(|r| r.node_id())
+                    .as_deref(),
             )));
         }
     }
@@ -526,6 +680,7 @@ impl Inner {
             }
         };
         st.fingerprint = Some(identity.fingerprint.clone());
+        st.tls = Some(identity.config.clone());
         st.ca = Some(Arc::new(identity.ca.clone()));
         let mut bound = Vec::new();
         let mut failure = None;

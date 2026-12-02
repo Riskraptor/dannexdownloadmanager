@@ -1,16 +1,20 @@
 //! Files DDM sends to the paired devices (right-click → Send to phone): each is offered on the
 //! page, which saves it from an address of its own (`/get/<id>/<key>/<name>`): a random key
 //! only paired devices are given (in the list they ask for with their token), for that one
-//! file, for a day. The browser's download asks for parts of it (HTTP ranges), so a phone that
-//! loses the network goes on where it was.
+//! file, for a week. The browser's download asks for parts of it (HTTP ranges), so a phone that
+//! loses the network goes on where it was. DDM's phone app gets them as its outbox
+//! (`/api/outbox`): files and links, to every paired device or one, kept until it says it has
+//! them; how each send is going (waiting, sending, received) is what the app shows ([`Sent::sends`]).
 
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use serde::{Deserialize, Serialize};
 
-/// How long a file stays offered.
-pub const KEPT: Duration = Duration::from_secs(24 * 3600);
+/// How long a file stays offered (a phone that is away gets it when it comes back).
+pub const KEPT: Duration = Duration::from_secs(7 * 24 * 3600);
+/// A send whose bytes moved this lately is going on.
+const SENDING_FOR: Duration = Duration::from_secs(10);
 /// The most files offered at once (the oldest leave first).
 const MAX_OFFERS: usize = 50;
 
@@ -27,6 +31,35 @@ pub struct Offer {
     /// The devices that saved or dismissed it: no longer shown to them.
     #[serde(default)]
     done: Vec<String>,
+    /// The one device it is for (its id); none: every paired device.
+    #[serde(default)]
+    pub to: Option<String>,
+    /// A link for the device to download itself (no file then).
+    #[serde(default)]
+    pub link: Option<String>,
+}
+
+/// How a send to one device is going.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Going {
+    /// Not taken yet (the phone is away, or its app closed).
+    Waiting,
+    /// Its bytes are moving: this far, of its size.
+    Sending(u64, u64),
+    /// The device said it has it.
+    Received,
+}
+
+/// One send to one device, as the app shows it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SendView {
+    pub id: String,
+    pub name: String,
+    /// A link (not a file).
+    pub link: bool,
+    /// The device's id.
+    pub device: String,
+    pub going: Going,
 }
 
 /// What a paired device is shown of an offer.
@@ -43,6 +76,8 @@ pub struct Shown {
 pub struct Sent {
     file: Option<PathBuf>,
     offers: Vec<Offer>,
+    /// How far each (offer, device) got, and when its bytes last moved (this run only).
+    moved: std::collections::HashMap<(String, String), (u64, std::time::Instant)>,
 }
 
 fn now() -> u64 {
@@ -75,7 +110,11 @@ impl Sent {
             .and_then(|f| std::fs::read(f).ok())
             .and_then(|b| serde_json::from_slice(&b).ok())
             .unwrap_or_default();
-        let mut s = Sent { file, offers };
+        let mut s = Sent {
+            file,
+            offers,
+            moved: Default::default(),
+        };
         s.prune();
         s
     }
@@ -90,37 +129,156 @@ impl Sent {
 
     fn prune(&mut self) {
         let oldest = now().saturating_sub(KEPT.as_secs());
-        self.offers.retain(|o| o.at >= oldest && o.path.is_file());
+        self.offers
+            .retain(|o| o.at >= oldest && (o.link.is_some() || o.path.is_file()));
         while self.offers.len() > MAX_OFFERS {
             self.offers.remove(0);
         }
     }
 
-    /// Offer the file at `path` (named `name` on the phone): its id.
+    /// Offer the file at `path` (named `name` on the phone) to every paired device: its id.
     pub fn add(&mut self, path: &Path, name: &str) -> std::io::Result<String> {
-        let size = std::fs::metadata(path)?.len();
+        self.add_to(path, name, None)
+    }
+
+    /// Offer the file at `path` to device `to` (None: every paired device): its id.
+    pub fn add_to(&mut self, path: &Path, name: &str, to: Option<&str>) -> std::io::Result<String> {
+        let meta = std::fs::metadata(path)?;
+        if !meta.is_file() {
+            return Err(std::io::Error::other("not a file"));
+        }
         let id = random_hex(8);
         self.offers.push(Offer {
             id: id.clone(),
             key: random_hex(16),
             path: path.to_owned(),
             name: clean_name(name),
-            size,
+            size: meta.len(),
             at: now(),
             done: Vec::new(),
+            to: to.map(str::to_owned),
+            link: None,
         });
         self.prune();
         self.save();
         Ok(id)
     }
 
+    /// Send link `url` (named `name`) to device `to` (None: every one), for it to download.
+    pub fn add_link(&mut self, url: &str, name: &str, to: Option<&str>) -> String {
+        let id = random_hex(8);
+        self.offers.push(Offer {
+            id: id.clone(),
+            key: random_hex(16),
+            path: PathBuf::new(),
+            name: clean_name(name),
+            size: 0,
+            at: now(),
+            done: Vec::new(),
+            to: to.map(str::to_owned),
+            link: Some(url.chars().take(8192).collect()),
+        });
+        self.prune();
+        self.save();
+        id
+    }
+
+    fn for_device<'a>(
+        &'a self,
+        device: &'a str,
+    ) -> impl DoubleEndedIterator<Item = &'a Offer> + 'a {
+        self.offers.iter().filter(move |o| {
+            o.to.as_deref().is_none_or(|t| t == device) && !o.done.iter().any(|d| d == device)
+        })
+    }
+
+    /// What device `device` has to take, newest first (`GET /api/outbox`).
+    pub fn outbox(&mut self, device: &str) -> Vec<mdm_ipc::phone::OutboxItem> {
+        self.prune();
+        self.for_device(device)
+            .rev()
+            .map(|o| mdm_ipc::phone::OutboxItem {
+                id: o.id.clone(),
+                name: o.name.clone(),
+                kind: if o.link.is_some() { "link" } else { "file" }.into(),
+                size: o.link.is_none().then_some(o.size),
+                mime: o.link.is_none().then(|| media_type(&o.name).to_owned()),
+                url: o.link.clone(),
+            })
+            .collect()
+    }
+
+    /// The file of offer `id` for device `device` (its path and name), while it has it to take.
+    pub fn file_for(&mut self, id: &str, device: &str) -> Option<(PathBuf, String)> {
+        self.prune();
+        self.for_device(device)
+            .find(|o| o.id == id && o.link.is_none())
+            .map(|o| (o.path.clone(), o.name.clone()))
+    }
+
+    /// Offer `id`'s bytes to `device` reached `at`.
+    pub fn moved(&mut self, id: &str, device: &str, at: u64) {
+        let k = (id.to_owned(), device.to_owned());
+        let e = self
+            .moved
+            .entry(k)
+            .or_insert((0, std::time::Instant::now()));
+        *e = (e.0.max(at), std::time::Instant::now());
+    }
+
+    /// Send `id` again (it failed on the phone, or ran out): offered anew, to its devices.
+    pub fn again(&mut self, id: &str) {
+        if let Some(o) = self.offers.iter_mut().find(|o| o.id == id) {
+            o.done.clear();
+            o.at = now();
+        }
+        self.moved.retain(|(i, _), _| i != id);
+        self.save();
+    }
+
+    /// No longer sent.
+    pub fn remove(&mut self, id: &str) {
+        self.offers.retain(|o| o.id != id);
+        self.moved.retain(|(i, _), _| i != id);
+        self.save();
+    }
+
+    /// Each send to each of `devices` (ids) it is for, newest first, and how it is going.
+    pub fn sends(&mut self, devices: &[String]) -> Vec<SendView> {
+        self.prune();
+        let mut out = Vec::new();
+        for o in self.offers.iter().rev() {
+            for d in devices
+                .iter()
+                .filter(|d| o.to.as_deref().is_none_or(|t| t == *d))
+            {
+                let going = if o.done.iter().any(|x| x == d) {
+                    Going::Received
+                } else {
+                    match self.moved.get(&(o.id.clone(), d.clone())) {
+                        Some((at, t)) if t.elapsed() < SENDING_FOR => Going::Sending(*at, o.size),
+                        _ => Going::Waiting,
+                    }
+                };
+                out.push(SendView {
+                    id: o.id.clone(),
+                    name: o.name.clone(),
+                    link: o.link.is_some(),
+                    device: d.clone(),
+                    going,
+                });
+            }
+        }
+        out
+    }
+
     /// The offers `device` hasn't saved or dismissed, newest first.
     pub fn shown_to(&mut self, device: &str) -> Vec<Shown> {
         self.prune();
-        self.offers
-            .iter()
+        // The page saves files; links are the phone app's.
+        self.for_device(device)
             .rev()
-            .filter(|o| !o.done.iter().any(|d| d == device))
+            .filter(|o| o.link.is_none())
             .map(|o| Shown {
                 id: o.id.clone(),
                 name: o.name.clone(),
@@ -145,7 +303,7 @@ impl Sent {
         self.prune();
         self.offers
             .iter()
-            .find(|o| o.id == id && same(&o.key, key))
+            .find(|o| o.id == id && o.link.is_none() && same(&o.key, key))
             .map(|o| (o.path.clone(), o.name.clone()))
     }
 

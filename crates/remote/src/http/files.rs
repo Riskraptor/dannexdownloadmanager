@@ -46,7 +46,10 @@ async fn locate(inner: &Inner, id: u64) -> Result<(String, Option<u64>, Where), 
         ..Default::default()
     };
     let Some(answer) = super::ask_app(inner, cmd).await else {
-        return Err(Box::new(error(StatusCode::SERVICE_UNAVAILABLE, "no-answer")));
+        return Err(Box::new(error(
+            StatusCode::SERVICE_UNAVAILABLE,
+            "no-answer",
+        )));
     };
     match mdm_ipc::api::parse::<mdm_ipc::api::FileAnswer>(&answer) {
         Ok(Ok(f)) => match (f.path, f.part) {
@@ -58,7 +61,10 @@ async fn locate(inner: &Inner, id: u64) -> Result<(String, Option<u64>, Where), 
             let code = e.code.unwrap_or_else(|| "not-found".into());
             Err(Box::new(error(StatusCode::NOT_FOUND, &code)))
         }
-        Err(_) => Err(Box::new(error(StatusCode::SERVICE_UNAVAILABLE, "no-answer"))),
+        Err(_) => Err(Box::new(error(
+            StatusCode::SERVICE_UNAVAILABLE,
+            "no-answer",
+        ))),
     }
 }
 

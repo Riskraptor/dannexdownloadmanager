@@ -107,9 +107,27 @@ any more.
   pick one address of one adapter.
 - **Port**: `8463` unless another program uses it; then pick another (1024 to 65535).
 
-Don't make DDM reachable from the internet (a router's port forwarding): the remote control is
-made for your home network. To reach it while away, use a VPN to your home network instead
-(WireGuard, Tailscale): with Tailscale, choose its address in **Listen on**.
+There is no need to open a port on your router: away from home, your paired phone reaches DDM
+by itself (below). A VPN to your home network works too (WireGuard, Tailscale): with Tailscale,
+choose its address in **Listen on**.
+
+## From anywhere
+
+Once paired, DDM's phone app reaches your computer on any network: mobile data, another Wi-Fi,
+behind your provider's shared address (CGNAT), with nothing to set up. Leave the computer at home
+and add, watch and get downloads from wherever you are; it reconnects by itself.
+
+**Options → Remote → Files and reach... → Reach this computer from anywhere** (on by default).
+The phone and DDM connect directly whenever they can (a hole punched through both routers);
+when they can't, the traffic goes through a relay. The relays only pass encrypted data along:
+they can't read it, and DDM's own certificate is still checked inside it, end to end. The relays
+are those of iroh, the open-source library DDM connects with, unless you set your own
+(`remote_relay` in the settings: a relay's `https://` address). Only devices you paired are let
+in: any other is refused before anything is said. DDM's log says, for each connection, whether
+it went directly or through a relay, and its round trip.
+
+Phones paired before this version: pair them again, or let their app send its key once over
+the home network (`POST /api/node`), to reach DDM from anywhere.
 
 ## Found by its name
 
@@ -137,7 +155,69 @@ device got when it paired (`Authorization: Bearer …`):
 | `POST /api/add`, `POST /api/torrent` | Adds an address or a magnet link, or a `.torrent` file's bytes |
 | `POST /api/act`, `POST /api/queue` | Pauses, starts, removes downloads; starts and stops queues |
 | `GET /api/file/{id}` | A download's file (`id` as `/api/list` gives it), to play or save |
+| `POST /api/node` `{"node"}` | The device's iroh NodeId, for reach from anywhere: `{"node"}` DDM's own |
+| `POST /api/upload` `{"name","size","mime"}` | Sends the computer a file: an `UploadStatus` |
+| `PUT /api/upload/{id}` | A piece of it (`Content-Range: bytes a-b/size`), any order |
+| `GET /api/upload/{id}`, `DELETE` | What came (`have`); cancels |
+| `GET /api/outbox` | What the computer sent this device: `[OutboxItem]` |
+| `GET /api/outbox/{id}`, `DELETE` | A file sent (ranges); the device has it (received) |
+| `GET /api/events` | What happens, as Server-Sent Events |
 | `POST /api/forget` | Unpairs the device |
+
+The JSON shapes are in [automation-api.schema.json](automation-api.schema.json) (`UploadStart`,
+`UploadStatus`, `NoSpace`, `OutboxItem`, `FileAnswer`).
+
+**Files to the computer.** `POST /api/upload` with the file's name (a name only: no folder is
+ever taken from the phone) and size answers an `UploadStatus` (`id`, `have`: the parts it holds,
+`start-end` inclusive, comma separated). Send the rest in `PUT /api/upload/{id}` pieces with
+`Content-Range: bytes a-b/size`, in any order, each written to the disk as it comes; after a
+drop, `GET /api/upload/{id}` (or the same `POST` again) says what came, and only the rest is sent.
+The last piece answers `complete: true` and `saved_in` (the name of the folder it is in on the
+computer, never a path: "Saved on WORK-PC in Downloads"); the file is then in the list on the
+computer, as a finished download "From <phone>", and DDM shows a notification. It goes where Options → Remote →
+Files and reach says: the download folder sorted into category folders (the default), one
+folder, or asked each time (it waits in the download folder until then), or that device's own
+folder; a folder that can't take it never stops a transfer (the file goes to the download folder,
+and DDM says so). Errors: `507 {"why":"no-space","need","free"}` (not enough room: free some, or
+choose another folder on the computer), `413 too-large` (over 1 TiB), `429 too-many-uploads`
+(16 unfinished from one device), `416 bad-range` (a piece outside the file), `400 cut-short` /
+`longer-than-its-range` (the piece's bytes didn't match its range: what fit is kept), `404
+no-such-upload`. An unfinished upload is kept a week.
+
+**Files and links to the phone.** Right-click a download → Send to, or Tasks → Send to phone...:
+the item waits in the device's outbox until the device says it has it. `GET /api/outbox` lists
+`{id, name, kind: "file"|"link", size, mime, url}`; a file is `GET /api/outbox/{id}` (ranges, so a
+phone that lost the network goes on where it was); a link is downloaded by the phone itself.
+`DELETE /api/outbox/{id}` acknowledges it: DDM shows it received. Items are kept a week; a phone
+that is away gets them when it comes back, and DDM can send one again.
+
+**Events.** `GET /api/events` stays open while the app runs (`text/event-stream`): `event:
+outbox` with the device's whole outbox (at once, and when it changes), `event: list` with the
+list as `GET /api/list` gives it (when it changed, at most once a second), `event: upload` with
+an `UploadStatus` that became complete, and `event: ping` every 15 s. Nothing needs polling.
+
+### Reach from anywhere: the contract
+
+- **Transport**: [iroh](https://github.com/n0-computer/iroh) 1.x (QUIC, hole punching, relays).
+  DDM's node key is made once (`remote/reach/node.key` in its data folder); its NodeId is the
+  lowercase hex of its public key (64 digits).
+- **Where the phone learns it**: the pairing link and QR code (`#pair=CODE&ca=SHA256&node=NODEID`),
+  `POST /api/pair`'s answer (`node`), `POST /api/node`'s answer, and DDM's mDNS TXT records
+  (`node=`). The NodeId alone is enough to dial: DDM publishes where it is reached (iroh's DNS
+  address lookup, number 0's).
+- **The phone's own NodeId**: sent when pairing (`POST /api/pair` `{"code","name","node"}`) or
+  later, over the home network or from anywhere once known (`POST /api/node` `{"node"}`, with
+  the device's token). Only NodeIds of paired devices are let in: any other connection is closed
+  right after the QUIC handshake (error code 403, reason `not-paired`), before any stream.
+- **Protocol**: ALPN `ddm/remote/1`. Each bi-directional stream is one connection to the remote
+  control's HTTPS: open a stream, do TLS inside it with server name `localhost`, trusting only
+  DDM's authority (the `ca` pin), and speak HTTP/1.1 (`Host: localhost`) with the device's
+  `Authorization: Bearer` token, as on the home network. One stream per HTTP connection; several
+  at once are fine. Every route above works over it, ranges and events too; a request over it
+  must carry the token of the device whose NodeId connected. LAN Boost's routes don't answer
+  over it.
+- **Paths**: direct when the two can reach each other, else through the relay; iroh moves the
+  connection to a direct path when one opens. DDM logs which, and the round trip.
 
 `GET /api/file/{id}` gives a finished download's file, or a download still running as far as it
 has come: the rest is sent as it arrives, so a phone plays a video while DDM downloads it. It

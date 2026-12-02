@@ -22,6 +22,10 @@ pub struct Device {
     /// is on).
     #[serde(skip)]
     pub addr: Option<std::net::IpAddr>,
+    /// Its iroh NodeId (lowercase hex), given when it paired or later: it reaches DDM from any
+    /// network with it (crate::reach).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub node: Option<String>,
     /// SHA-256 of its token, hex.
     hash: String,
 }
@@ -118,6 +122,7 @@ impl Devices {
             added: now(),
             seen: now(),
             addr: None,
+            node: None,
             hash: hash(&token),
         };
         self.list.push(device.clone());
@@ -146,6 +151,24 @@ impl Devices {
             self.save();
         }
         Some(self.list[i].clone())
+    }
+
+    /// Device `id` reaches DDM from anywhere as iroh node `node` (64 hex digits; another
+    /// device's is taken from it). False for one that isn't a NodeId.
+    pub fn set_node(&mut self, id: &str, node: &str) -> bool {
+        let node = node.trim().to_ascii_lowercase();
+        if node.len() != 64 || !node.bytes().all(|b| b.is_ascii_hexdigit()) {
+            return false;
+        }
+        for d in &mut self.list {
+            if d.id == id {
+                d.node = Some(node.clone());
+            } else if d.node.as_deref() == Some(node.as_str()) {
+                d.node = None;
+            }
+        }
+        self.save();
+        true
     }
 
     /// Remove device `id`; true when it was there.

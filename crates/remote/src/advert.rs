@@ -38,6 +38,8 @@ pub struct Nearby {
     pub api: bool,
     /// LAN Boost is on there.
     pub lan: bool,
+    /// Its iroh NodeId, while it can be reached from anywhere.
+    pub node: Option<String>,
     /// Where it is reached, the best first: an address on a network of this computer's, then
     /// a home network's before a cable's.
     pub addrs: Vec<SocketAddr>,
@@ -64,6 +66,7 @@ pub(crate) fn service(
     port: u16,
     api: bool,
     lan: bool,
+    node: Option<&str>,
 ) -> mdm_mdns::Service {
     let flag = |b: bool| if b { "1" } else { "0" }.to_owned();
     mdm_mdns::Service {
@@ -78,7 +81,11 @@ pub(crate) fn service(
             ("name".into(), name.to_owned()),
             ("api".into(), flag(api)),
             ("lan".into(), flag(lan)),
-        ],
+        ]
+        .into_iter()
+        // Its iroh NodeId while reach from anywhere is on (crate::reach).
+        .chain(node.map(|n| ("node".to_owned(), n.to_owned())))
+        .collect(),
         addrs: Vec::new(),
     }
 }
@@ -134,6 +141,10 @@ pub(crate) fn nearby(found: Vec<mdm_mdns::Found>, own: &str) -> Vec<Nearby> {
             version: f.get("v").unwrap_or_default().chars().take(32).collect(),
             api: f.get("api") == Some("1"),
             lan: f.get("lan") == Some("1"),
+            node: f
+                .get("node")
+                .filter(|n| n.len() == 64 && n.bytes().all(|b| b.is_ascii_hexdigit()))
+                .map(str::to_ascii_lowercase),
             addrs,
         });
     }
@@ -212,6 +223,7 @@ mod tests {
             8463,
             true,
             false,
+            Some("cd"),
         );
         assert_eq!(s.host, "ddm-0123456789ab");
         assert_eq!(s.instance, "LIVING-ROOM-PC");
@@ -219,6 +231,7 @@ mod tests {
         assert_eq!(get("id"), "0123456789ABCDEF0123");
         assert_eq!(get("v"), env!("CARGO_PKG_VERSION"));
         assert_eq!((get("api").as_str(), get("lan").as_str()), ("1", "0"));
+        assert_eq!(get("node"), "cd");
         assert!(!system_name().is_empty());
     }
 }

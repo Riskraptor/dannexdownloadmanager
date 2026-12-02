@@ -303,6 +303,11 @@ pub fn schema() -> serde_json::Value {
     let _ = generator.subschema_for::<AddAnswer>();
     let _ = generator.subschema_for::<PairAnswer>();
     let _ = generator.subschema_for::<FileAnswer>();
+    // What a paired phone and the remote control say beyond these (docs/remote-control.md).
+    let _ = generator.subschema_for::<crate::phone::UploadStart>();
+    let _ = generator.subschema_for::<crate::phone::UploadStatus>();
+    let _ = generator.subschema_for::<crate::phone::NoSpace>();
+    let _ = generator.subschema_for::<crate::phone::OutboxItem>();
     let _ = generator.subschema_for::<ErrorAnswer>();
     let _ = generator.subschema_for::<VideoLookupAnswer>();
     let defs = generator.take_definitions(true);
