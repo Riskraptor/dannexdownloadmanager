@@ -282,6 +282,13 @@ impl App {
             if cmd.url.is_some() || cmd.torrent_file.is_some() {
                 return self.remote_add(cmd.clone());
             }
+            // Files a paired device sends (crates/remote uploads.rs): where, and done.
+            if let Some(ask) = &cmd.upload {
+                return self.upload_place(ask);
+            }
+            if let Some(done) = &cmd.upload_done {
+                return self.upload_landed(done);
+            }
         } else if let Some(on) = cmd.api {
             self.settings.automation_api = on;
             self.dirty = true;

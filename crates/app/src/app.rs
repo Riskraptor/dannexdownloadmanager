@@ -67,6 +67,8 @@ mod after_cmds;
 mod answers;
 mod beside;
 mod file_answer;
+mod phone_files;
+pub(crate) use self::phone_files::writable as phone_folder_writable;
 mod import_export;
 mod incoming;
 mod lan_boost;

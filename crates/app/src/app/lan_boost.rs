@@ -47,4 +47,44 @@ impl App {
             self.lan_ask = None;
         }
     }
+
+    /// Files from phones whose folder is asked for each time (Options → Remote): one at a time,
+    /// the last folder chosen first; Cancel leaves it where it is (the download folder).
+    pub(super) fn phone_file_folders(&mut self, ctx: &egui::Context) {
+        if let Some(id) = self.phone_file_asking {
+            if let Some(dir) = winui::picked(ctx, "app-phone-file") {
+                self.settings.phone_files_last = dir.to_string_lossy().into_owned();
+                self.dirty = true;
+                self.move_many_to(vec![id], dir);
+            }
+            // Answered, or cancelled (it stays in the download folder).
+            if !winui::picking(ctx, "app-phone-file") {
+                self.phone_file_asking = None;
+            }
+            return;
+        }
+        let Some(id) = (!self.phone_file_asks.is_empty()).then(|| self.phone_file_asks.remove(0))
+        else {
+            return;
+        };
+        let Some(item) = self.items.iter().find(|i| i.id == id) else {
+            return;
+        };
+        let from = Some(PathBuf::from(&self.settings.phone_files_last))
+            .filter(|p| p.is_dir())
+            .or_else(|| item.dest.parent().map(PathBuf::from))
+            .unwrap_or_default();
+        let title = crate::i18n::fmt(
+            // i18n: title of the folder picker for a file a paired phone sent (Options → Remote → Files from phones: Ask each time); {file} = its name
+            crate::i18n::t("Where should {file} go?"),
+            &[("file", &item.file_name)],
+        );
+        self.phone_file_asking = Some(id);
+        winui::start_pick(&self.ui_ctx, "app-phone-file", move || {
+            rfd::FileDialog::new()
+                .set_title(title)
+                .set_directory(from)
+                .pick_folder()
+        });
+    }
 }

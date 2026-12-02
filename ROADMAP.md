@@ -128,6 +128,13 @@ These ship in a later version, when they're ready.
   Defender Firewall's private and public networks)
 - ✅ The phone app plays your downloads from the computer, a finished file or one still
   downloading, seeking anywhere (`/api/file`)
+- ✅ Reach your computer from anywhere: a paired phone reaches DDM on mobile data or any other
+  network, behind any router, with nothing to set up (directly when it can, else through a relay
+  that only passes encrypted data along); Options → Remote → Files and reach
+- ✅ Files both ways between the phone and the computer: the phone sends files that land in the
+  download folder (or a folder you pick, or asked each time, or that phone's own), resumed after a
+  drop; the computer sends files and links to a phone, which gets them when it comes back; each
+  send's state shown, sent again in one click; the phone hears everything as it happens
 
 ### Being built
 

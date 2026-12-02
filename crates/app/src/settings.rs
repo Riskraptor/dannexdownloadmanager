@@ -288,6 +288,18 @@ pub struct Settings {
     /// give each other the files they have or are downloading. Off by default; on the remote
     /// control's listener, address and port.
     pub lan_boost: bool,
+    /// Options → Remote: a paired phone reaches this computer from any network (crates/reach),
+    /// through relays when no direct path works. On by default.
+    pub remote_anywhere: bool,
+    /// The relay it uses: "" iroh's public ones, else a relay's URL (one of the user's own).
+    pub remote_relay: String,
+    /// Where files from paired phones go: "" the download folder sorted into category folders,
+    /// as a download is; "ask" asked each time; else that folder.
+    pub phone_files: String,
+    /// The folder chosen last when asked.
+    pub phone_files_last: String,
+    /// A paired device's own folder for its files (its id → the folder), before `phone_files`.
+    pub phone_folders: std::collections::BTreeMap<String, String>,
     /// After a download (beyond IDM, crate::after): what each category's downloads, or one
     /// download, are converted to and sent to once finished, and how.
     pub after: crate::after::Rules,

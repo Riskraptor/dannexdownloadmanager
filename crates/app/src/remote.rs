@@ -20,8 +20,32 @@ pub fn start(
     if let Some(t) = test_mdns() {
         remote.set_mdns(t);
     }
+    remote.set_reach(reach(settings));
     remote.apply(config(settings));
     Some(remote)
+}
+
+/// Reach from anywhere as `settings` say: on or off, iroh's public relays or the user's own
+/// (`remote_relay`). `MDM_REACH=loopback` (tests, off-screen copies): on 127.0.0.1 only, no
+/// relay, nothing published, so nothing reaches the network.
+pub fn reach(settings: &Settings) -> mdm_remote::reach::Settings {
+    let relay = settings.remote_relay.trim();
+    let mut config = mdm_reach::Config {
+        relays: match url::Url::parse(relay) {
+            Ok(u) if u.scheme() == "https" || u.scheme() == "http" => mdm_reach::Relays::Own(u),
+            _ => mdm_reach::Relays::Public,
+        },
+        ..mdm_reach::Config::default()
+    };
+    if std::env::var("MDM_REACH").is_ok_and(|v| v == "loopback") {
+        config.relays = mdm_reach::Relays::Off;
+        config.loopback = true;
+        config.lookup = false;
+    }
+    mdm_remote::reach::Settings {
+        on: settings.remote_anywhere,
+        config,
+    }
 }
 
 /// Tests and screenshots: `MDM_MDNS=127.0.0.1:41011>127.0.0.1:41012` has two copies of DDM on

@@ -222,6 +222,17 @@ impl OptionsDialog {
             crate::i18n::t("Paired devices:"),
             LIGHT_TEXT(),
         );
+        if winui::link(
+            ui,
+            &p,
+            o.x + 300.0,
+            o.y + 312.0,
+            // i18n: Options → Remote: link opening Files and reach (phones reaching this computer from anywhere, files sent both ways)
+            crate::i18n::mark("Files and reach..."),
+            "opt-remote-phones",
+        ) {
+            self.sub = Some(Sub::Phones);
+        }
         let devices = self
             .remote
             .as_ref()

@@ -25,6 +25,7 @@ mod file_types;
 mod general;
 mod lan;
 mod logins;
+mod phones;
 mod proxy;
 mod regional;
 mod remote;
@@ -106,6 +107,11 @@ pub struct OptionsDialog {
     /// picks once listed (`/show options:lanpair:NAME`).
     lan: Option<mdm_lan::Lan>,
     lan_pair_to: Option<String>,
+    /// Files and reach: whose folder is picked (a phone's id; None: every phone's), the phone a
+    /// file is sent to, and a folder (or file) that couldn't be used, with why.
+    phone_folder_for: Option<String>,
+    phone_send_to: Option<String>,
+    phone_folder_problem: Option<(String, String)>,
     /// Test browser integration → Set it up's runs seen finished (crate::extension).
     set_up_seen: u64,
     /// Sites Logins → Cookies for video sites (#229): the browser in the list (an index into
@@ -230,6 +236,9 @@ impl OptionsDialog {
             device_rows: Default::default(),
             lan: None,
             lan_pair_to: None,
+            phone_folder_for: None,
+            phone_send_to: None,
+            phone_folder_problem: None,
             cookie_browser: cookie_browser_at(settings),
             ua_auto: settings.own_user_agent().is_none(),
             offer_extension: false,

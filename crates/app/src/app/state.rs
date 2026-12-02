@@ -214,6 +214,9 @@ pub struct App {
     pub(super) lan_handed: Instant,
     /// Another computer's DDM asks to pair (LAN Boost): its prompt.
     pub(super) lan_ask: Option<dialogs::PairAsk>,
+    /// Files from phones whose folder is asked for (Ask each time), and the one asked now.
+    pub(super) phone_file_asks: Vec<u64>,
+    pub(super) phone_file_asking: Option<u64>,
     /// Torrents a paired device sent, their files being looked up (`remote::poll_torrents`).
     pub remote_torrents: Vec<crate::remote::Lookup>,
     /// Free space where downloads go, and when it was last looked up (`free_space`).
@@ -781,6 +784,8 @@ impl App {
             lan,
             lan_handed: Instant::now(),
             lan_ask: None,
+            phone_file_asks: Vec::new(),
+            phone_file_asking: None,
             remote_torrents: Vec::new(),
             free_space: Default::default(),
             netwatch: Default::default(),
