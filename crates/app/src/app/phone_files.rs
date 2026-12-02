@@ -126,9 +126,13 @@ impl App {
             #[cfg(windows)]
             None => {}
         }
-        // Ask each time: where to keep it, now (it is in the download folder meanwhile).
+        // Ask each time: where to keep it, now (it is in the download folder meanwhile); else
+        // the notice, with Open, Show in folder and Change folder....
         if place_for(&self.settings, &done.device_id) == Place::Ask {
             self.phone_file_asks.push(id);
+        } else {
+            self.phone_file_notices
+                .push(dialogs::PhoneFile::new(id, &done.device, &name));
         }
         "ok".into()
     }

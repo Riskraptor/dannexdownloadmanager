@@ -1046,6 +1046,10 @@
 #. text in the Scheduler window
 #. link after "Windows' power options don't allow wake timers": opens Power Options' advanced settings, where it can be changed
 	Change	Change
+#. button in a dialog box
+#. the notice of a file from a phone: button: move the file to another folder (chosen with the system's folder picker)
+#. the trailing ... means it opens a window: keep it
+	Change folder...	Change folder...
 #. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
 #. the Dannex Player's right-click menu: the submenu of the video's chapters
 	Chapters	Chapters
@@ -2095,6 +2099,9 @@
 #. text in a download's progress window; text in a download's Properties window
 #. noun: a file of no known type
 	File	File
+#. window title in a dialog box
+#. window title: a file a paired phone sent this computer
+	File from a phone	File from a phone
 #. text in the File missing window (a finished download whose file was deleted or moved); text in the download list (sizes, speeds, status); text in a download's progress window
 #. title of the window asking what to do with a finished download whose file was deleted or moved
 #. a download's status: it finished, but its file is no longer on the disk (deleted or moved by another program); right-click → Redownload gets it again
@@ -3679,8 +3686,14 @@
 #. shown briefly on the Dannex Player's picture for a torrent watched without saving it (Add torrent → Watch now): K is the key that keeps it as a normal download
 	Not saved. Press K to keep it.	Not saved. Press K to keep it.
 #. message or event log entry in the main window
+#. a download's log: Send to a phone was chosen before it finished; send it once it has
+	Not sent: it isn't finished yet	Not sent: it isn't finished yet
+#. message or event log entry in the main window
 #. a download's log: Send to phone failed: no phone is paired; "Options" and "Remote" are DDM's window and tab
 	Not sent: pair a phone first (Options, Remote)	Not sent: pair a phone first (Options, Remote)
+#. message or event log entry in the main window
+#. a download's log: Send to a phone failed; {why} = the reason
+	Not sent: {why}	Not sent: {why}
 #. text in debrid.rs
 #. Options → Accounts: the service doesn't take this file host (shouldn't happen when signing in)
 	not supported by this service	not supported by this service
@@ -3860,6 +3873,7 @@
 #. button in a dialog box; text in a dialog box; button in a download's Properties window; button in torrentfiles.rs
 #. verb: opens the downloaded file
 #. title of the message when a downloaded file can't be opened
+#. the notice of a file from a phone: button: open the file
 #. verb: opens the file
 	Open	Open
 #. button in safety.rs
@@ -4637,6 +4651,9 @@
 #. remote control page (on a phone): heading of the files DDM sent to this phone (right-click → Send to phone on the computer)
 	Sent to this phone	Sent to this phone
 #. message or event log entry in the main window
+#. a download's log: its file waits for one paired phone, which takes it when it can; {device} = the phone's name
+	Sent to {device}: it takes it when it can	Sent to {device}: it takes it when it can
+#. message or event log entry in the main window
 #. a download's log: its file was copied (or moved) into a folder (a cloud service's: OneDrive…); {folder} where
 	Sent to {folder}	Sent to {folder}
 #. text in the dates and times (the Scheduler window, the download list, Statistics)
@@ -4738,6 +4755,9 @@
 #. View → Tray icon: a check item; the tray icon's tooltip says how many downloads run and how fast, and each one's progress
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 	Show download s&peed in the tray tooltip	Show download s&peed in the tray tooltip
+#. button in a dialog box
+#. the notice of a file from a phone: button: show the file selected in its folder
+	Show in folder	Show in folder
 #. text in extension.rs
 #. button in the browser extension's window: open the tutorial that adds the extension
 	Show me how	Show me how
@@ -6643,6 +6663,9 @@
 #. message or event log entry in the main window
 #. a notification's title when a paired phone sent a file; {device} = the phone's name
 	{device} sent you a file	{device} sent you a file
+#. text in a dialog box
+#. a paired phone sent this computer a file; {device} = the phone's name, {file} = the file's name
+	{device} sent you {file}.	{device} sent you {file}.
 #. text in the Options window
 #. Options → Remote → Pair with DDM: compare the code shown with the other computer's; {device} = its name
 	{device} shows this code too:	{device} shows this code too:

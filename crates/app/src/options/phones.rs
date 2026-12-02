@@ -158,8 +158,8 @@ impl OptionsDialog {
                             crate::i18n::isolate(&d.name),
                             crate::i18n::ltr(f)
                         ),
-                        // i18n: Options → Remote → Files and reach: a phone whose files go where the choice above says; {device} = its name
                         None => crate::i18n::fmt(
+                            // i18n: Options → Remote → Files and reach: a phone whose files go where the choice above says; {device} = its name
                             crate::i18n::t("{device}: as above"),
                             &[("device", &crate::i18n::isolate(&d.name))],
                         ),
@@ -188,11 +188,11 @@ impl OptionsDialog {
                     {
                         self.pick_phone_folder(ui.ctx(), Some(d.id.clone()));
                     }
-                    // i18n: Options → Remote → Files and reach: button: this phone's files go where the choice above says
                     if own.is_some()
                         && winui::button_light(
                             ui,
                             r(o, 340.0, y, 86.0, 21.0),
+                            // i18n: Options → Remote → Files and reach: button: this phone's files go where the choice above says
                             "As above",
                             ButtonKind::Normal,
                             false,
@@ -213,12 +213,12 @@ impl OptionsDialog {
                 );
                 let sends = remote.as_ref().map(|r| r.sends()).unwrap_or_default();
                 if sends.is_empty() {
-                    // i18n: Options → Remote → Files and reach: nothing was sent to a phone (how to: a download's right-click, Send to)
                     winui::paragraph(
                         &p,
                         o.x + 14.0,
                         o.y + 284.0,
                         crate::i18n::t(
+                            // i18n: Options → Remote → Files and reach: nothing was sent to a phone (how to: a download's right-click, Send to)
                             "Nothing yet: right-click a download, Send to, or send a file here.",
                         ),
                         LIGHT_DISABLED(),
@@ -234,8 +234,8 @@ impl OptionsDialog {
                         .map(|d| d.name.clone())
                         .unwrap_or_default();
                     let state = match s.going {
-                        // i18n: Options → Remote → Files and reach: a file sent waits for the phone to take it (it is away, or its app is closed)
                         mdm_remote::sent::Going::Waiting => {
+                            // i18n: Options → Remote → Files and reach: a file sent waits for the phone to take it (it is away, or its app is closed)
                             crate::i18n::t("waiting for the phone").to_owned()
                         }
                         mdm_remote::sent::Going::Sending(done, size) => crate::i18n::fmt(
@@ -263,20 +263,19 @@ impl OptionsDialog {
                     if cut {
                         winui::full_on_hover(ui, rect, ("opt-phone-sent", k), &line);
                     }
-                    if let Some(rc) = &remote {
-                        // i18n: Options → Remote → Files and reach: button: send this again (it failed on the phone)
-                        if s.going != mdm_remote::sent::Going::Received
-                            && winui::button_light(
-                                ui,
-                                r(o, 340.0, y, 86.0, 21.0),
-                                "Send again",
-                                ButtonKind::Normal,
-                                false,
-                            )
-                            .clicked()
-                        {
-                            rc.send_again(&s.id);
-                        }
+                    if let Some(rc) = &remote
+                        && s.going != mdm_remote::sent::Going::Received
+                        && winui::button_light(
+                            ui,
+                            r(o, 340.0, y, 86.0, 21.0),
+                            // i18n: Options → Remote → Files and reach: button: send this again (it failed on the phone)
+                            "Send again",
+                            ButtonKind::Normal,
+                            false,
+                        )
+                        .clicked()
+                    {
+                        rc.send_again(&s.id);
                     }
                 }
                 // Send a file to a phone.

@@ -174,7 +174,8 @@ ever taken from the phone) and size answers an `UploadStatus` (`id`, `have`: the
 drop, `GET /api/upload/{id}` (or the same `POST` again) says what came, and only the rest is sent.
 The last piece answers `complete: true` and `saved_in` (the name of the folder it is in on the
 computer, never a path: "Saved on WORK-PC in Downloads"); the file is then in the list on the
-computer, as a finished download "From <phone>", and DDM shows a notification. It goes where Options → Remote →
+computer, as a finished download "From <phone>", and DDM says so (Open, Show in folder, Change
+folder...). It goes where Options → Remote →
 Files and reach says: the download folder sorted into category folders (the default), one
 folder, or asked each time (it waits in the download folder until then), or that device's own
 folder; a folder that can't take it never stops a transfer (the file goes to the download folder,
@@ -184,7 +185,7 @@ choose another folder on the computer), `413 too-large` (over 1 TiB), `429 too-m
 `longer-than-its-range` (the piece's bytes didn't match its range: what fit is kept), `404
 no-such-upload`. An unfinished upload is kept a week.
 
-**Files and links to the phone.** Right-click a download → Send to, or Tasks → Send to phone...:
+**Files and links to the phone.** Right-click a download → Send to → Phone (every paired phone) or a phone by its name, or Tasks → Send to phone...:
 the item waits in the device's outbox until the device says it has it. `GET /api/outbox` lists
 `{id, name, kind: "file"|"link", size, mime, url}`; a file is `GET /api/outbox/{id}` (ranges, so a
 phone that lost the network goes on where it was); a link is downloaded by the phone itself.
@@ -213,8 +214,9 @@ an `UploadStatus` that became complete, and `event: ping` every 15 s. Nothing ne
   control's HTTPS: open a stream, do TLS inside it with server name `localhost`, trusting only
   DDM's authority (the `ca` pin), and speak HTTP/1.1 (`Host: localhost`) with the device's
   `Authorization: Bearer` token, as on the home network. One stream per HTTP connection; several
-  at once are fine. Every route above works over it, ranges and events too; a request over it
-  must carry the token of the device whose NodeId connected. LAN Boost's routes don't answer
+  at once are fine. Every route above works over it, ranges and events too, and the torrent search's (`/api/search`)
+  as every route of the page's API does: a route added there is reached from anywhere with the
+  same check. A request over it must carry the token of the device whose NodeId connected. LAN Boost's routes don't answer
   over it.
 - **Paths**: direct when the two can reach each other, else through the relay; iroh moves the
   connection to a direct path when one opens. DDM logs which, and the round trip.

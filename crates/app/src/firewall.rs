@@ -10,6 +10,9 @@
 //! not. Pure (tested on every system); Linux and macOS read nothing (`unix`: their firewalls are
 //! off by default, and their rules can't be read without the administrator).
 
+// The rules are read on Windows only (`now`); elsewhere the parser runs in its tests alone.
+#![cfg_attr(not(windows), allow(dead_code))]
+
 use std::path::Path;
 
 /// A kind of network, as Windows sorts them.

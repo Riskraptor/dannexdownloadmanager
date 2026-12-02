@@ -51,6 +51,29 @@ impl App {
     /// Files from phones whose folder is asked for each time (Options → Remote): one at a time,
     /// the last folder chosen first; Cancel leaves it where it is (the download folder).
     pub(super) fn phone_file_folders(&mut self, ctx: &egui::Context) {
+        // The newest file's notice: what its buttons do.
+        if let Some(n) = self.phone_file_notices.first_mut() {
+            match n.show(ctx) {
+                Outcome::Open => {}
+                Outcome::Closed => {
+                    self.phone_file_notices.remove(0);
+                }
+                Outcome::Done(answer) => {
+                    let id = self.phone_file_notices.remove(0).id;
+                    match answer {
+                        dialogs::PhoneFileAnswer::Open => {
+                            if let Some(i) = self.items.iter().find(|i| i.id == id) {
+                                let _ = open::that_detached(&i.dest);
+                            }
+                        }
+                        dialogs::PhoneFileAnswer::ShowInFolder => {
+                            let _ = self.act("folder", &[id]);
+                        }
+                        dialogs::PhoneFileAnswer::ChangeFolder => self.phone_file_asks.push(id),
+                    }
+                }
+            }
+        }
         if let Some(id) = self.phone_file_asking {
             if let Some(dir) = winui::picked(ctx, "app-phone-file") {
                 self.settings.phone_files_last = dir.to_string_lossy().into_owned();
