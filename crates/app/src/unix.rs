@@ -28,6 +28,7 @@ mod system;
 #[cfg(target_os = "linux")]
 mod theme_settings;
 mod tray;
+mod wifi;
 #[cfg(target_os = "linux")]
 mod window_system;
 
@@ -46,5 +47,6 @@ pub use self::shell::*;
 pub use self::startup::*;
 pub use self::system::*;
 pub use self::tray::*;
+pub use self::wifi::*;
 #[cfg(target_os = "linux")]
 pub use self::window_system::*;

@@ -45,6 +45,7 @@ mod system;
 mod taskbar;
 mod text;
 mod tray;
+mod wifi;
 
 pub use self::caption::*;
 pub use self::drag_out::*;
@@ -65,6 +66,7 @@ pub use self::system::*;
 pub use self::taskbar::*;
 pub use self::text::*;
 pub use self::tray::*;
+pub use self::wifi::*;
 
 /// The drop target's OLE side (`droptarget.rs`): a minimal `IDropTarget` that accepts links
 /// (UniformResourceLocatorW), text and files.

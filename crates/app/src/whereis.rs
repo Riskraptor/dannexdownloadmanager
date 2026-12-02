@@ -324,6 +324,7 @@ mod tests {
             rtt: Some(std::time::Duration::from_micros(23_400)),
             proxied: false,
             cdn: Some("Cloudflare"),
+            dns: None,
         };
         let seen = Seen::from(&s);
         assert_eq!(seen.rtt_ms, Some(23));

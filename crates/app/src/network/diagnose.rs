@@ -42,6 +42,15 @@ pub struct Swarm {
     pub seen: usize,
 }
 
+/// This computer's Wi-Fi, as the system reports it (`crate::win32::wifi`, `crate::unix::wifi`):
+/// the signal's quality (0 to 100) and the rate the link runs at on the air, bytes/s, when the
+/// system says.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Wifi {
+    pub signal: u8,
+    pub rate: Option<u64>,
+}
+
 /// Everything measured about one download, and what is around it.
 #[derive(Clone, Debug, Default)]
 pub struct Facts {
@@ -77,6 +86,12 @@ pub struct Facts {
     pub sample: Option<Sample>,
     /// How long it has run.
     pub running_for: Duration,
+    /// The slowest look-up of its server's name a connection waited for (`mdm_engine::Server`).
+    pub dns: Option<Duration>,
+    /// Its connections go through a proxy (Options → Proxy / Socks, or the system's).
+    pub proxied: bool,
+    /// The computer is on Wi-Fi.
+    pub wifi: Option<Wifi>,
 }
 
 /// What holds it back.
@@ -113,6 +128,13 @@ pub enum Finding {
     ServerTotal(u64),
     /// Its connections keep failing and trying again.
     Unstable(usize),
+    /// Looking up the server's name takes this long: every new connection waits for it.
+    SlowDns(Duration),
+    /// Everything goes through a proxy, which gives it this much: the server's speed can't be
+    /// told from the proxy's.
+    Proxy(u64),
+    /// The computer's Wi-Fi is the limit: a weak signal, or a link that carries little more.
+    Wifi(Wifi),
     /// Nothing holds it back.
     Fine(u64),
 }
@@ -132,6 +154,21 @@ pub enum Fix {
     Connections(u32),
     /// Add trackers to the torrent (more peers).
     AddTrackers,
+    /// Open Options → Connection → DNS (a faster server to look names up with).
+    DnsSettings,
+    /// Open Options → Proxy / Socks.
+    ProxySettings,
+}
+
+/// A look-up slower than this holds connections up noticeably (one usually takes tens of
+/// milliseconds, a cached one nothing).
+pub const SLOW_DNS: Duration = Duration::from_secs(1);
+
+/// Whether the Wi-Fi is the limit with all downloads together at `total` bytes/s: a weak signal
+/// (under 40 %), or a link whose rate on the air they already use half of (Wi-Fi carries about
+/// half its link rate as data).
+fn wifi_limits(w: Wifi, total: f64) -> bool {
+    w.signal < 40 || w.rate.is_some_and(|r| total >= r as f64 * 0.45)
 }
 
 /// The findings, the main one first, each with its fix where there is one.
@@ -170,9 +207,13 @@ pub fn diagnose(f: &Facts) -> Vec<(Finding, Option<Fix>)> {
     // Something found above holds it already (a limit of DDM's own, the disk).
     let held_by_ddm = !out.is_empty();
     let line_full = |total: f64| f.line_best.is_some_and(|b| total >= b as f64 * 0.75);
-    let line = || Finding::Line {
-        total: f.total as u64,
-        best: f.line_best.unwrap_or(f.total as u64),
+    let wifi = f.wifi.filter(|w| wifi_limits(*w, f.total));
+    let line = || match wifi {
+        Some(w) => Finding::Wifi(w),
+        None => Finding::Line {
+            total: f.total as u64,
+            best: f.line_best.unwrap_or(f.total as u64),
+        },
     };
     if f.engine {
         let receiving: Vec<u64> = f
@@ -222,9 +263,12 @@ pub fn diagnose(f: &Facts) -> Vec<(Finding, Option<Fix>)> {
                 }
                 // The total stayed: the newcomer took from the others, something shared is full
                 // (the line when all downloads together are near its best, else the server).
+                // Through a proxy, what is shared may be the proxy's speed as much as the server's.
                 Some(Sample::Took { .. }) => {
                     out.push(if line_full(f.total) {
                         (line(), None)
+                    } else if f.proxied {
+                        (Finding::Proxy(f.rate as u64), Some(Fix::ProxySettings))
                     } else {
                         (Finding::ServerTotal(f.rate as u64), None)
                     });
@@ -246,9 +290,30 @@ pub fn diagnose(f: &Facts) -> Vec<(Finding, Option<Fix>)> {
         if f.retries >= 3 {
             out.push((Finding::Unstable(f.retries), None));
         }
+        if let Some(d) = f.dns.filter(|d| *d >= SLOW_DNS) {
+            out.push((Finding::SlowDns(d), Some(Fix::DnsSettings)));
+        }
     }
-    if !out.iter().any(|(x, _)| matches!(x, Finding::Line { .. })) && line_full(f.total) {
+    let said_line = |out: &[(Finding, Option<Fix>)]| {
+        out.iter()
+            .any(|(x, _)| matches!(x, Finding::Line { .. } | Finding::Wifi(_)))
+    };
+    if !said_line(&out) && line_full(f.total) {
         out.push((line(), None));
+    }
+    // The Wi-Fi with a weak signal, whatever the line's best says (that best is the Wi-Fi's too).
+    if !said_line(&out)
+        && let Some(w) = wifi
+    {
+        out.push((Finding::Wifi(w), None));
+    }
+    // Nothing else found, through a proxy, and well under what the line gave: the proxy may be it.
+    if out.is_empty()
+        && f.proxied
+        && f.running_for >= Duration::from_secs(3)
+        && f.line_best.is_some_and(|b| f.total < b as f64 * 0.5)
+    {
+        out.push((Finding::Proxy(f.rate as u64), Some(Fix::ProxySettings)));
     }
     if out.is_empty() {
         out.push((
@@ -508,6 +573,125 @@ mod tests {
             ..running()
         };
         assert!(diagnose(&f).iter().any(|(x, _)| *x == Finding::Unstable(5)));
+    }
+
+    /// A DNS server that takes seconds to answer: said, with its settings as the fix; a quick
+    /// look-up is nothing.
+    #[test]
+    fn a_slow_name_lookup_is_said() {
+        let f = Facts {
+            rate: 5000.0 * KB as f64,
+            total: 5000.0 * KB as f64,
+            conns: conns(&[2500 * KB, 900 * KB, 1600 * KB]),
+            dns: Some(Duration::from_millis(2400)),
+            ..running()
+        };
+        assert_eq!(
+            main(&f),
+            (
+                Finding::SlowDns(Duration::from_millis(2400)),
+                Some(Fix::DnsSettings)
+            )
+        );
+        let quick = Facts {
+            dns: Some(Duration::from_millis(40)),
+            ..f.clone()
+        };
+        assert_eq!(main(&quick).0, Finding::Fine(5000 * KB));
+        // After what holds the speed itself (the limiter).
+        let limited = Facts {
+            own_limit: Some(5000 * KB),
+            ..f
+        };
+        let found = diagnose(&limited);
+        assert_eq!(found[0].0, Finding::OwnLimit(5000 * KB));
+        assert!(found.iter().any(|(x, _)| matches!(x, Finding::SlowDns(_))));
+    }
+
+    /// Through a proxy: a speed shared by every connection, well under the line's best, is the
+    /// proxy's as much as the server's (the sample goes through it too); without one, the
+    /// server's. Nothing else found and far under the line's best: the proxy is named too.
+    #[test]
+    fn a_proxy_is_named() {
+        let shared = Facts {
+            rate: 800.0 * KB as f64,
+            total: 800.0 * KB as f64,
+            conns: conns(&[200 * KB, 210 * KB, 190 * KB, 200 * KB]),
+            sample: Some(Sample::Took {
+                extra: 150 * KB,
+                before: 800 * KB,
+                during: 650 * KB,
+            }),
+            line_best: Some(10_000 * KB),
+            proxied: true,
+            ..running()
+        };
+        assert_eq!(
+            main(&shared),
+            (Finding::Proxy(800 * KB), Some(Fix::ProxySettings))
+        );
+        let direct = Facts {
+            proxied: false,
+            ..shared.clone()
+        };
+        assert_eq!(main(&direct).0, Finding::ServerTotal(800 * KB));
+        let unsampled = Facts {
+            sample: None,
+            conns: conns(&[100 * KB, 400 * KB, 300 * KB]),
+            ..shared
+        };
+        assert_eq!(main(&unsampled).0, Finding::Proxy(800 * KB));
+        let near_best = Facts {
+            line_best: Some(1000 * KB),
+            ..unsampled
+        };
+        assert!(!matches!(main(&near_best).0, Finding::Proxy(_)));
+    }
+
+    /// The Wi-Fi: a weak signal, or a link whose rate on the air the downloads already use half
+    /// of, named instead of "your connection is full"; a strong, fast one isn't.
+    #[test]
+    fn the_wifi_is_named() {
+        let weak = Wifi {
+            signal: 25,
+            rate: Some(65_000_000 / 8),
+        };
+        let f = Facts {
+            rate: 1500.0 * KB as f64,
+            total: 1500.0 * KB as f64,
+            conns: conns(&[400 * KB, 1100 * KB]),
+            wifi: Some(weak),
+            ..running()
+        };
+        assert_eq!(main(&f).0, Finding::Wifi(weak));
+        // 54 Mbit/s on the air, 3.2 MB/s together: the link is full.
+        let slow_link = Wifi {
+            signal: 80,
+            rate: Some(54_000_000 / 8),
+        };
+        let full = Facts {
+            rate: 3200.0 * KB as f64,
+            total: 3200.0 * KB as f64,
+            conns: conns(&[400 * KB, 1100 * KB, 1700 * KB]),
+            wifi: Some(slow_link),
+            sample: Some(Sample::Took {
+                extra: 500 * KB,
+                before: 3200 * KB,
+                during: 2700 * KB,
+            }),
+            line_best: Some(3300 * KB),
+            ..running()
+        };
+        assert_eq!(main(&full).0, Finding::Wifi(slow_link));
+        // A strong signal on a fast link: the line is.
+        let fast = Facts {
+            wifi: Some(Wifi {
+                signal: 90,
+                rate: Some(866_000_000 / 8),
+            }),
+            ..full
+        };
+        assert!(matches!(main(&fast).0, Finding::Line { .. }));
     }
 
     #[test]
