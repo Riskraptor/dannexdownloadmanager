@@ -20,9 +20,11 @@ pub(super) enum Kind {
     /// that failed), so it takes the keyboard only when DDM was in front as it came
     /// (`asked_in_ddm`); otherwise it shows above the other windows without taking it.
     Told,
-    /// Above the app's windows, taking the focus when it opens (`question`).
+    /// Above the app's windows while the person works in DDM (never above another program's),
+    /// taking the focus when it opens (`question`).
     Question,
-    /// Never takes the focus by itself; above every program's windows while `on_top` (`notice`).
+    /// Never takes the focus by itself; above DDM's windows while `on_top` and the person works in
+    /// DDM, never kept above another program's (`notice`).
     Notice {
         on_top: bool,
     },
@@ -282,9 +284,10 @@ pub(crate) fn window<T>(
 }
 
 /// A question that must be answered (Yes / No, a countdown): a `window` that stays above the
-/// app's other windows and takes the focus when it opens, so a click on the dialog that asked
-/// it, or on the main window, never hides it behind them (on Windows it is also owned by the
-/// main window; macOS and Linux have no owner to keep it in front).
+/// app's other windows while the person works in DDM and takes the focus when it opens, so a
+/// click on the dialog that asked it, or on the main window, never hides it behind them (on
+/// Windows it is also owned by the main window when asked from it). When the person goes to
+/// another program it stays behind that program's windows: DDM's panels stay with DDM.
 pub(crate) fn question<T>(
     ctx: &egui::Context,
     id: &str,
@@ -298,8 +301,10 @@ pub(crate) fn question<T>(
 }
 
 /// News that must not go unseen (Download complete, as IDM shows it): a `window` shown above
-/// every other program's while `on_top`, without taking the keyboard focus from the one being
-/// typed in. The caller drops `on_top` once it has been clicked (`notice_seen`).
+/// the other programs' windows as it comes (Windows lifts it once, `keep_theme`), without taking
+/// the keyboard focus from the one being typed in; kept above DDM's own windows while `on_top`
+/// and the person works in DDM, never above another program's once they go back to it. The
+/// caller drops `on_top` once it has been clicked (`notice_seen`).
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn notice<T>(
     ctx: &egui::Context,
@@ -380,17 +385,29 @@ pub(super) fn dialog_window<T>(
         .with_maximize_button(false);
     // Every dialog carries the app icon: without one Windows draws its generic placeholder.
     builder = crate::quiet(builder.with_icon(crate::app_icon()));
-    if modal {
-        builder = builder.with_always_on_top();
+    // A question (and a notice not yet seen) stays above DDM's other windows while the person
+    // works in DDM, and never above the other programs' when they work elsewhere: the panels stay
+    // with the app (`above_ddm`).
+    let above = match kind {
+        Kind::Question => Some(true),
+        Kind::Notice { on_top } => Some(on_top),
+        Kind::Plain | Kind::Told => None,
     }
-    if let Kind::Notice { on_top } = kind {
-        // Shown without activating it (winit: SW_SHOWNOACTIVATE), and the level always given,
-        // so that dropping `on_top` turns topmost off (a missing level changes nothing).
-        builder = builder.with_active(false).with_window_level(if on_top {
+    .map(|wanted| wanted && ddm_in_front(ctx));
+    // Elsewhere winit's level does it (dropping "above" leaves the window where it is). On Windows
+    // `above_ddm` sets it once the window exists: dropped by winit, Windows would put it above
+    // every other program's window.
+    #[cfg(not(windows))]
+    if let Some(on_top) = above {
+        builder = builder.with_window_level(if on_top {
             egui::WindowLevel::AlwaysOnTop
         } else {
             egui::WindowLevel::Normal
         });
+    }
+    if matches!(kind, Kind::Notice { .. }) {
+        // Shown without activating it (winit: SW_SHOWNOACTIVATE).
+        builder = builder.with_active(false);
     }
     // Told while the person works elsewhere: shown without activating it (keep_theme lifts it
     // above the other windows), as Download complete is.
@@ -505,10 +522,46 @@ pub(super) fn dialog_window<T>(
     if matches!(out, Outcome::Open) && QUEUE_GATES.contains(&id) {
         keep_on_screen(ctx, key, title);
     }
+    #[cfg(windows)]
+    if let Some(on_top) = above.filter(|_| matches!(out, Outcome::Open)) {
+        above_ddm(ctx, key, title, on_top);
+    }
+    #[cfg(not(windows))]
+    let _ = above;
     if !matches!(out, Outcome::Open) {
         forget_window(ctx, vid, key);
     }
     out
+}
+
+/// Whether one of DDM's windows has the keyboard: the person is working in DDM. Windows asks
+/// which program's window is in front; elsewhere, whether any of DDM's windows has the focus.
+pub fn ddm_in_front(ctx: &egui::Context) -> bool {
+    #[cfg(windows)]
+    {
+        let _ = ctx;
+        crate::win32::process_in_front()
+    }
+    #[cfg(not(windows))]
+    ctx.input(|i| i.raw.viewports.values().any(|v| v.focused == Some(true)))
+}
+
+/// Windows: dialog `key` (titled `title`) above DDM's other windows while `on_top`, else not
+/// above the other programs' (`win32::keep_above_ddm`), asked when that changes (or the window
+/// wasn't found yet), once it is shown.
+#[cfg(windows)]
+fn above_ddm(ctx: &egui::Context, key: egui::Id, title: &str, on_top: bool) {
+    let k = key.with("above-ddm");
+    let shown = ctx.data(|d| d.get_temp::<bool>(key.with("shown")).unwrap_or(false));
+    if !shown || ctx.data(|d| d.get_temp::<bool>(k)) == Some(on_top) {
+        return;
+    }
+    // A switch to another program, or back, is a focus change: DDM's windows draw a frame then.
+    if crate::win32::keep_above_ddm(title, on_top) {
+        ctx.data_mut(|d| d.insert_temp(k, on_top));
+    } else {
+        ctx.request_repaint_after(std::time::Duration::from_millis(200));
+    }
 }
 
 /// Whether dialog `key` was asked for with DDM in front (Windows: one of its windows had the
@@ -539,6 +592,7 @@ pub(super) fn forget_window(ctx: &egui::Context, vid: ViewportId, key: egui::Id)
     ctx.data_mut(|d| {
         d.remove::<[f32; 2]>(key.with("framed"));
         d.remove::<isize>(key.with("hwnd"));
+        d.remove::<bool>(key.with("above-ddm"));
     });
 }
 

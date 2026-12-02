@@ -175,6 +175,23 @@ impl App {
         self.dirty = true;
     }
 
+    /// DDM's windows come back with it (the owner: its panels stay with the app): as the main
+    /// window gets the keyboard, its progress windows and dialogs on the screen are put back above
+    /// it (`win32::raise_own_windows`). Linux and macOS: winit can't raise a window without
+    /// giving it the keyboard; their window managers raise an app's windows together (macOS's
+    /// Dock icon, the desktops' app switchers). Not in off-screen test runs.
+    pub(super) fn bring_windows_with_main(&mut self, ctx: &egui::Context) {
+        let focused = ctx.input_for(egui::ViewportId::ROOT, |i| i.viewport().focused) == Some(true);
+        let came = focused && !self.main_focused;
+        self.main_focused = focused;
+        #[cfg(windows)]
+        if came && !crate::offscreen() {
+            crate::win32::raise_own_windows();
+        }
+        #[cfg(not(windows))]
+        let _ = came;
+    }
+
     /// While an assistive technology is listening (a screen reader running, #131), every window
     /// builds its accessibility tree with each frame, so the first time one is read it answers
     /// with its contents rather than an empty window (egui keeps the last tree for that). Asked
