@@ -23,6 +23,7 @@ mdm-labserver = { path = "crates/labserver" }
 mdm-lan = { path = "crates/lan" }
 mdm-mcp = { path = "crates/mcp" }
 mdm-remote = { path = "crates/remote" }
+mdm-search = { path = "crates/search" }
 mdm-sitegrab = { path = "crates/sitegrab" }
 mdm-tools = { path = "crates/tools" }
 mdm-torrent = { path = "crates/torrent" }
