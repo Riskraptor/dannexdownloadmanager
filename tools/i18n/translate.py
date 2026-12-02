@@ -1,5 +1,5 @@
 """Machine-translate i18n/en.tsv into i18n/<code>.tsv for every language in i18n/languages.tsv
-(D-019), through OpenRouter.
+(D-019), through the Claude API (claude.py; another model's OpenRouter route with --model).
 
     python tools/i18n/translate.py --langs ar,de,ja      # a pilot
     python tools/i18n/translate.py --all                  # every language
@@ -12,9 +12,10 @@ line is a person's work: it is never sent again (not by --redo, not when a check
 flag is printed for the person to decide), and tools/i18n/reviewed_guard.py fails CI when a pull
 request changes or drops one.
 
-The key: OPENROUTER_API_KEY, else %USERPROFILE%\\.mdm-dev\\openrouter.key (never in the repo).
+The key: ANTHROPIC_API_KEY, else %USERPROFILE%\\.mdm-dev\\anthropic.key (never in the repo); for a
+model on OpenRouter, OPENROUTER_API_KEY, else %USERPROFILE%\\.mdm-dev\\openrouter.key.
 Requests run in parallel (--workers); a 429 or 5xx backs off and retries. Spending stops at
---budget dollars, counted from OpenRouter's own per-request cost.
+--budget dollars, counted from each request's tokens (OpenRouter: its own per-request cost).
 
 Every translation is checked here in plain code before it is written: placeholders, the `&`
 access key, trailing `...` and `:`, line breaks, Latin digits, no Arabic tashkeel, no bidi or
@@ -39,18 +40,22 @@ from pathlib import Path
 from babel import Locale
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import claude  # noqa: E402
 import lingo  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 I18N = ROOT / "i18n"
 LOG = ROOT / "target" / "i18n"
 URL = "https://openrouter.ai/api/v1/chat/completions"
-MODEL = "google/gemini-2.5-flash"
-# Reads every draft as a native reviewer would and fixes what one would change (--review).
-REVIEW_MODEL = "openai/gpt-6-luna"
+MODEL = "claude-opus-5-5"
+# Reads every draft as a native reviewer would and fixes what one would change (--review): none
+# by default, Claude's drafts need no second model (claude-opus-5-5 for one, or --rereview).
+REVIEW_MODEL = ""
 # Another family's model accepts a reviewer's change only when it clearly fixes a real error and
 # adds none (--arbiter): a cheap reviewer also changes good rows, and two models rarely err alike.
-ARBITER_MODEL = "anthropic/claude-haiku-5.5"
+ARBITER_MODEL = ""
+# How hard Claude thinks before it answers (its output_config effort; --effort).
+EFFORT = "medium"
 
 ARBITER = """You check proposed corrections to {english} ({native}) translations of Dannex Download
 Manager, a Windows download manager, before they replace the current text. For each row: the
@@ -64,7 +69,8 @@ are not sure, answer "current": a correct translation is never replaced by anoth
 Output one JSON object mapping each row's "id" to "current" or "proposed". Nothing else.
 """
 BATCH = 40
-# Thinking off (Flash: cheaper, as good here); `--reasoning low` for models that must think.
+# An OpenRouter model's thinking: off (cheaper, as good here); `--reasoning low` for models that
+# must think. Claude always thinks: --effort.
 REASONING = {"enabled": False}
 
 # Names that stay as they are in every language.
@@ -97,7 +103,9 @@ TASHKEEL = re.compile("[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed\u08d3-\u08
 BIDI = re.compile("[\u200b\u200e\u200f\u202a-\u202e\u2066-\u2069\u061c\ufeff\u00ad]")
 JOINERS = "\u200c\u200d"
 PLACEHOLDER = re.compile(r"\{[^{}]*\}")
-ACCESS = re.compile(r"&(?!&)(.)")
+# The access key: "&" right before a character; "&" before a space is an ampersand of the text
+# ("Firewall & network protection", a setting's name).
+ACCESS = re.compile(r"&(?!&)(\S)")
 
 RULES = """You translate the user interface of Dannex Download Manager, a Windows desktop download
 manager, from English into {english} ({native}, language code {code}). Write exactly what a
@@ -451,7 +459,48 @@ def api_key():
     return key
 
 
+def api_keys(*models):
+    """The OpenRouter key when one of `models` goes through OpenRouter ("" when none does); a
+    Claude model's key is checked here too, so a missing one stops the run before any request."""
+    models = [m for m in models if m]
+    if any(claude.is_claude(m) for m in models):
+        claude.client()
+    return api_key() if any(not claude.is_claude(m) for m in models) else ""
+
+
+def answer_object(text):
+    """A model's answer as the JSON object asked for (raises json.JSONDecodeError)."""
+    text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text.strip())
+    out = json.loads(text)
+    # Asked for an object, a model sometimes sends a list of {"id", "translation"} or of
+    # one-entry objects.
+    if isinstance(out, list):
+        merged = {}
+        for e in out:
+            if isinstance(e, dict) and "id" in e:
+                merged[str(e["id"])] = next((v for k, v in e.items() if k != "id"), None)
+            elif isinstance(e, dict):
+                merged.update(e)
+        out = merged
+    if not isinstance(out, dict):
+        raise json.JSONDecodeError("not an object", text, 0)
+    return out
+
+
 def call(key, model, system, items, spend, max_tokens=8192, reasoning=None):
+    if claude.is_claude(model):
+        # Claude thinks first, its thinking counted in max_tokens: room for both.
+        user = json.dumps(items, ensure_ascii=False)
+        for _ in range(3):
+            if spend.over():
+                raise RuntimeError("the budget is spent")
+            text = claude.ask(model, system, user, spend.add, max_tokens=max(32000, max_tokens * 2),
+                              effort=EFFORT)
+            try:
+                return answer_object(text)
+            except json.JSONDecodeError:
+                continue
+        raise RuntimeError("no JSON object in 3 answers")
     body = json.dumps({
         "model": model,
         "messages": [{"role": "system", "content": system},
@@ -471,22 +520,7 @@ def call(key, model, system, items, spend, max_tokens=8192, reasoning=None):
             with urllib.request.urlopen(req, timeout=180) as r:
                 data = json.loads(r.read().decode("utf-8"))
             spend.add(data.get("usage") or {})
-            text = data["choices"][0]["message"]["content"]
-            text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text.strip())
-            out = json.loads(text)
-            # Asked for an object, a model sometimes sends a list of {"id", "translation"} or
-            # of one-entry objects.
-            if isinstance(out, list):
-                merged = {}
-                for e in out:
-                    if isinstance(e, dict) and "id" in e:
-                        merged[str(e["id"])] = next((v for k, v in e.items() if k != "id"), None)
-                    elif isinstance(e, dict):
-                        merged.update(e)
-                out = merged
-            if not isinstance(out, dict):
-                raise json.JSONDecodeError("not an object", text, 0)
-            return out
+            return answer_object(data["choices"][0]["message"]["content"])
         except urllib.error.HTTPError as e:
             if e.code not in (408, 429, 500, 502, 503, 504):
                 raise RuntimeError(f"HTTP {e.code}: {e.read()[:300]!r}")
@@ -658,6 +692,7 @@ def write_catalog(lang, rows, done, machine):
 
 
 def main():
+    global REASONING, EFFORT
     ap = argparse.ArgumentParser()
     ap.add_argument("--langs", help="comma-separated codes from i18n/languages.tsv")
     ap.add_argument("--all", action="store_true")
@@ -675,7 +710,9 @@ def main():
                     help="have --review's model review every machine row the catalogs already have "
                          "(a person's rows are never sent); with --langs or --all")
     ap.add_argument("--reasoning", choices=["off", "low", "medium"], default="off",
-                    help="the model's thinking (Gemini 2.5 Pro can't turn it off)")
+                    help="an OpenRouter model's thinking (Gemini 2.5 Pro can't turn it off)")
+    ap.add_argument("--effort", choices=["low", "medium", "high", "xhigh", "max"], default=EFFORT,
+                    help="how hard Claude thinks before it answers")
     ap.add_argument("--export", metavar="DIR",
                     help="no request: write DIR/<code>.json per language, what the model would get "
                          "(its rules, the texts to translate, reviewed examples), for a translator "
@@ -685,8 +722,8 @@ def main():
                          "an array of forms for a plural row), check every row as a model's answer "
                          "is checked, and write the rows that pass as '#, machine'")
     args = ap.parse_args()
-    global REASONING
     REASONING = {"enabled": False} if args.reasoning == "off" else {"effort": args.reasoning}
+    EFFORT = args.effort
     redo = re.compile(args.redo, re.I) if args.redo else None
 
     langs = [l for l in languages() if l["code"] != "en"]
@@ -801,7 +838,7 @@ def main():
     if args.dry_run:
         return
 
-    key = api_key()
+    key = api_keys(args.model, args.review, args.arbiter)
     spend = Spend(args.budget)
     LOG.mkdir(parents=True, exist_ok=True)
     started = time.time()

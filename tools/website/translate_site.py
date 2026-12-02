@@ -1,5 +1,5 @@
 """Machine-translate the website (every page build.py makes, the help pages included) into the
-languages of sitei18n.LANGS, through OpenRouter (Gemini 2.5 Flash, as the app's catalogs).
+languages of sitei18n.LANGS, through the Claude API (Claude Opus 5.5, as the app's catalogs).
 
     python tools/website/translate_site.py --status              # what each language still lacks
     python tools/website/translate_site.py --langs es --dry-run  # what would be sent, and its cost
@@ -18,11 +18,11 @@ with the reason; one that fails twice stays English on the page (sitei18n falls 
 listed in target/site-i18n/<lang>.failures.json. Each run's spending is appended to
 target/site-i18n/runs.jsonl.
 
-The key: OPENROUTER_API_KEY, else %USERPROFILE%\\.mdm-dev\\openrouter.key (never in the repo).
-Without one, --export DIR writes each language's missing texts (DIR/<code>.json: the rules a model
-gets and the batches) for translators working outside OpenRouter, and --import DIR reads their
+The key: ANTHROPIC_API_KEY, else %USERPROFILE%\\.mdm-dev\\anthropic.key (never in the repo;
+tools/i18n/claude.py). Without one, --export DIR writes each language's missing texts (DIR/<code>.json: the rules a model
+gets and the batches) for translators working outside the API, and --import DIR reads their
 answers (DIR/out/<code>.out.json: {batch id: {item id: text}}) through the same clean-up and checks.
-Needs: pip install markdown babel (the English build and tools/i18n/translate.py's helpers).
+Needs: pip install markdown babel anthropic (the English build, tools/i18n/translate.py's helpers).
 """
 from __future__ import annotations
 
@@ -111,8 +111,8 @@ def latin_digits(text: str) -> str:
                    else c for c in text)
 
 
-# Gemini 2.5 Flash on OpenRouter, $ per million tokens: for --dry-run's estimate.
-PRICE_IN, PRICE_OUT = 0.30, 2.50
+# Claude's, $ per million tokens: for --dry-run's estimate (its thinking counted in the output).
+PRICE_IN, PRICE_OUT = tr.claude.PRICES.get(MODEL, tr.claude.PRICES["claude-opus-5-5"])[:2]
 
 RULES = """You translate the website of Dannex Download Manager (DDM) from English into {english}
 ({native}, language code {code}). DDM is a free, open-source download manager for Windows (macOS
@@ -540,7 +540,7 @@ def main() -> int:
                     help="review every existing translation in place (translate.py's reviewer and arbiter)")
     ap.add_argument("--export", metavar="DIR", type=Path,
                     help="no request: write DIR/<code>.json, what a model would get, for translators "
-                         "working outside OpenRouter")
+                         "working outside the API")
     ap.add_argument("--import", dest="import_dir", metavar="DIR", type=Path,
                     help="no request: read DIR/out/<code>.out.json, check every answer as a model's is, "
                          "keep what passes")
@@ -574,7 +574,9 @@ def main() -> int:
         cost = tokens_in / 1e6 * PRICE_IN + tokens_out / 1e6 * PRICE_OUT
         print(f"about {tokens_in:,} tokens in, {tokens_out:,} out: ${cost:.2f}")
         return 0
-    key = tr.api_key()
+    if args.rereview and not tr.REVIEW_MODEL:
+        sys.exit("--rereview needs translate.py's REVIEW_MODEL (none is set)")
+    key = tr.api_keys(MODEL, *((tr.REVIEW_MODEL, tr.ARBITER_MODEL) if args.rereview else ()))
     spend = tr.Spend(args.budget)
     started = time.time()
     results = []
