@@ -280,6 +280,8 @@ impl App {
                 Sep,
                 I("&About DDM", Cmd::About, true, false),
                 I("Tell a &friend", Cmd::TellFriend, true, false),
+                // i18n: Help menu: shows the card with the QR code that installs DDM's phone app; keep the name Dannex as it is
+                I("Dannex for A&ndroid...", Cmd::PhoneCard, true, false),
                 // i18n: Help menu: opens Dannex's donation page (GitHub Sponsors) in the browser; keep the short name DDM as it is
                 I("Su&pport DDM", Cmd::Sponsor, true, false),
             ],

@@ -16,6 +16,10 @@ pub(super) enum Cmd {
     TellFriend,
     /// Help → Support DDM: Dannex's donation page (GitHub Sponsors), in the browser.
     Sponsor,
+    /// Help → Dannex for Android...: its card (the QR code that installs it) in the corner.
+    PhoneCard,
+    /// The card's Pair a phone...: Options → Remote with its pairing code.
+    PairPhone,
     Exit,
     Stop,
     Remove,
@@ -659,6 +663,8 @@ impl App {
             }
             Cmd::About => self.about = Some(crate::help::About),
             Cmd::Sponsor => crate::help::sponsor(),
+            Cmd::PhoneCard => self.phone_card = Some(Instant::now()),
+            Cmd::PairPhone => self.show_named("options:pair", ctx),
             Cmd::TellFriend => {
                 if self.tell_friend.is_none() {
                     self.tell_friend = Some(crate::help::TellFriend::new());

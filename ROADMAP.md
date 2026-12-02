@@ -121,6 +121,8 @@ These ship in a later version, when they're ready.
   Default apps, Linux at once), Tasks → Play a file, the rest of the folder after it
 - ✅ The browser extension's toolbar button: one click turns DDM off or on again, with no panel
   in between; this page's video and all its links are on the button's right-click menu
+- ✅ Dannex for Android's card: once after the update, in the main window's corner, a QR code
+  that installs the phone app and Pair a phone...; Help → Dannex for Android... shows it again
 
 ### Being built
 

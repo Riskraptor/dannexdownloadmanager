@@ -118,7 +118,8 @@ impl App {
             );
         }
         if ids.is_empty()
-            && let Some(cmd) = self.empty_state(ui, r.body.unwrap_or(outer))
+            && let Some(cmd) =
+                self.empty_state(ui, self.above_phone_card(ui.ctx(), r.body.unwrap_or(outer)))
         {
             *chosen = Some((cmd, None));
         }

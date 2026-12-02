@@ -229,6 +229,8 @@ impl App {
             // The Help menu's windows and Download a gallery, for screenshots (#192). updates
             // asks GitHub, as Help → Check for updates does.
             "tell-friend" => self.run(Cmd::TellFriend, None, ctx),
+            // Dannex for Android's card in the main window's corner (phone_card.rs).
+            "phone-card" => self.run(Cmd::PhoneCard, None, ctx),
             "updates" => self.run(Cmd::CheckUpdates, None, ctx),
             // The note a new version shows once after an update (notes.rs), with this version's
             // notes or the newest the CHANGELOG has; `whats-new:1.1.5` as after an update from

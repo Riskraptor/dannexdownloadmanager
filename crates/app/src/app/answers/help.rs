@@ -90,6 +90,7 @@ impl App {
         {
             self.whats_new = None;
         }
+        self.weigh_phone_card();
         if let Some(d) = &mut self.about
             && !matches!(d.show(ctx), Outcome::Open)
         {

@@ -329,6 +329,8 @@ pub struct Settings {
     /// The version whose What's new note was shown, or decided against, last (notes.rs; empty
     /// before the first: a version before the note): a newer one shows its note once.
     pub notes_seen: String,
+    /// Dannex for Android's card (its QR code, in the main window's corner) was shown once.
+    pub phone_card_shown: bool,
     /// The user's categories (D-021), after IDM's and Torrents.
     pub custom_categories: Vec<crate::model::CustomCategory>,
     /// The built-in categories the user renamed, gave other file types or deleted (#93); the

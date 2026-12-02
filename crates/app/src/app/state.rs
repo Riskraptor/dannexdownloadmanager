@@ -58,6 +58,8 @@ pub struct App {
     /// weighed it, and whether DDM had run before this start (it isn't shown on a first start).
     pub(super) whats_new: Option<crate::notes::WhatsNew>,
     pub(super) whats_new_weighed: bool,
+    /// Dannex for Android's card (phone_card.rs) while it shows: when it appeared (it rises).
+    pub(super) phone_card: Option<Instant>,
     pub(super) ran_before: bool,
     /// The weekly update check, while it runs.
     pub(super) auto_update: Option<crate::help::Slot>,
@@ -702,6 +704,7 @@ impl App {
             extension_weighed: false,
             whats_new: None,
             whats_new_weighed: false,
+            phone_card: None,
             ran_before,
             auto_update: None,
             raise_updates: false,
