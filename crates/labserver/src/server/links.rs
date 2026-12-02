@@ -31,6 +31,82 @@ pub(super) async fn redirect(RawQuery(q): RawQuery) -> Response {
     (code, [(header::LOCATION, to)]).into_response()
 }
 
+/// A fresh signed link to the file at `file` (a path of this server's, `/gen/4M/a.bin`): its
+/// own `link=`, expiring once it has served `budget` bytes (`budget=`, 1M by default).
+fn fresh_link(m: &HashMap<String, String>) -> Option<String> {
+    static LINKS: AtomicU64 = AtomicU64::new(0);
+    let file = m.get("file").filter(|f| f.starts_with('/'))?;
+    let budget = m.get("budget").map_or("1M", String::as_str);
+    let link = LINKS.fetch_add(1, Ordering::Relaxed);
+    let sep = if file.contains('?') { '&' } else { '?' };
+    Some(format!("{file}{sep}budget={budget}&link={link}"))
+}
+
+/// `/fresh?file=PATH[&budget=SIZE][&script=1][&opaque=1]`: a file host's download page, whose
+/// link (`<a id=download>`) is a fresh signed link each time the page is fetched (`fresh_link`):
+/// what Refresh download address takes a new address from. `script=1`: the page's script sets
+/// the link (it isn't in the HTML, as on hosts that build it when the page has loaded);
+/// `opaque=1`: the link is `/fresh/go`, which redirects to a fresh signed link (its address
+/// doesn't name the file).
+pub(super) async fn fresh(RawQuery(q): RawQuery) -> Response {
+    let m = q
+        .clone()
+        .and_then(|q| serde_urlencoded::from_str::<HashMap<String, String>>(&q).ok())
+        .unwrap_or_default();
+    let flag = |k: &str| m.get(k).and_then(|v| parse_flag(v)).unwrap_or(false);
+    let link = if flag("opaque") {
+        format!("/fresh/go?{}", q.unwrap_or_default())
+    } else {
+        match fresh_link(&m) {
+            Some(link) => link,
+            None => return (StatusCode::BAD_REQUEST, "file=PATH needed\n").into_response(),
+        }
+    };
+    let name = m
+        .get("file")
+        .and_then(|f| f.split('?').next())
+        .and_then(|f| f.rsplit('/').next())
+        .unwrap_or("the file");
+    let esc = |s: &str| {
+        s.replace('&', "&amp;")
+            .replace('"', "&quot;")
+            .replace('<', "&lt;")
+    };
+    let anchor = if flag("script") {
+        format!(
+            "<a id=download>Download {}</a><script>document.getElementById(\"download\")\
+             .href = {};</script>",
+            esc(name),
+            serde_json::to_string(&link).unwrap_or_default()
+        )
+    } else {
+        format!(
+            "<a id=download href=\"{}\">Download {}</a>",
+            esc(&link),
+            esc(name)
+        )
+    };
+    Html(format!(
+        "<!doctype html><meta charset=utf-8><title>Download {}</title>\
+         <h1>{}</h1><p>Your link is ready. {anchor}</p>",
+        esc(name),
+        esc(name)
+    ))
+    .into_response()
+}
+
+/// `/fresh/go?file=PATH[&budget=SIZE]`: 302 to a fresh signed link to `PATH` (`fresh`'s
+/// `opaque=1` link).
+pub(super) async fn fresh_go(RawQuery(q): RawQuery) -> Response {
+    let m = q
+        .and_then(|q| serde_urlencoded::from_str::<HashMap<String, String>>(&q).ok())
+        .unwrap_or_default();
+    match fresh_link(&m) {
+        Some(to) => (StatusCode::FOUND, [(header::LOCATION, to)]).into_response(),
+        None => (StatusCode::BAD_REQUEST, "file=PATH needed\n").into_response(),
+    }
+}
+
 /// `/hop?to=URL&how=meta|header[&wait=S][&cookie=NAME=VALUE]`: a web page (200) that sends the
 /// browser on to `URL` itself, as download sites' "your download starts in a moment" pages do:
 /// with a `<meta http-equiv="refresh">` in it, or a `Refresh` header; `cookie` is set on the way.

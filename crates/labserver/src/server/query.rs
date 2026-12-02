@@ -18,6 +18,9 @@ pub(super) struct FileQuery {
     pub(super) expires: Option<u64>,
     /// The requests a signed link serves (`link` tells the links apart).
     pub(super) uses: Option<u64>,
+    /// The bytes a signed link serves in all, over every request for it (`link` tells the links
+    /// apart): then it expires, a response under way is cut and later ones get 403.
+    pub(super) budget: Option<u64>,
     pub(super) cd: Option<String>,
     pub(super) cdstar: Option<String>,
     pub(super) disposition: Disposition,
@@ -103,6 +106,7 @@ pub(super) fn split_query(q: &str) -> Result<FileQuery, String> {
         seed: 0,
         expires: None,
         uses: None,
+        budget: None,
         cd: None,
         cdstar: None,
         disposition: Disposition::Attachment,
@@ -126,6 +130,10 @@ pub(super) fn split_query(q: &str) -> Result<FileQuery, String> {
                 out.expires = Some(v.parse().map_err(|_| format!("invalid expires `{v}`\n"))?)
             }
             "uses" => out.uses = Some(v.parse().map_err(|_| format!("invalid uses `{v}`\n"))?),
+            "budget" => {
+                out.budget =
+                    Some(content::parse_size(&v).ok_or_else(|| format!("invalid budget `{v}`\n"))?)
+            }
             "link" => {}
             "dup" => out.dups.push(v),
             "digest" => out.digest = matches!(v.as_str(), "sha256" | "1"),

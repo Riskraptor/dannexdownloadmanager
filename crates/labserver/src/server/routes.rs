@@ -31,6 +31,8 @@ pub(super) fn routes(shared: &Arc<Shared>) -> Router {
         // A web site to save for offline reading (`web`).
         .route("/web/", get(crate::web::index))
         .route("/web/{*path}", get(crate::web::path))
+        // A file host's download page with a fresh signed link (Refresh download address).
+        .route("/fresh", get(fresh))
         .route_layer(axum::middleware::from_fn_with_state(
             shared.clone(),
             log_simple,
@@ -44,6 +46,7 @@ pub(super) fn routes(shared: &Arc<Shared>) -> Router {
         .route("/files/{*name}", get(files))
         .route("/redirect", get(redirect))
         .route("/hop", get(hop))
+        .route("/fresh/go", get(fresh_go))
         .route("/_log", get(get_log).delete(clear_log))
         // A fake Real-Debrid (#44, `debrid`).
         .route("/rd/rest/1.0/user", get(debrid::user))
