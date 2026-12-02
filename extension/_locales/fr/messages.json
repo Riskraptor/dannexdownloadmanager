@@ -467,25 +467,16 @@
   "page_learn_more": {
     "message": "En savoir plus"
   },
-  "popup_video": {
+  "toolbar_video": {
     "message": "Télécharger la vidéo de cette page"
   },
-  "popup_all": {
+  "toolbar_all": {
     "message": "Télécharger tous les liens de cette page"
   },
-  "popup_no_links": {
+  "toolbar_no_links": {
     "message": "Cette page ne contient aucun lien à télécharger."
   },
-  "popup_drm": {
+  "toolbar_drm": {
     "message": "La vidéo ou le son de cette page est protégé contre la copie (DRM) : il ne peut pas être téléchargé."
-  },
-  "popup_status": {
-    "message": "État et aide"
-  },
-  "popup_options": {
-    "message": "Options de l’extension"
-  },
-  "popup_fix": {
-    "message": "Voir quoi faire"
   }
 }

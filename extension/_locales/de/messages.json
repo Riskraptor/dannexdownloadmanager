@@ -467,25 +467,16 @@
   "page_learn_more": {
     "message": "Mehr erfahren"
   },
-  "popup_video": {
+  "toolbar_video": {
     "message": "Video dieser Seite herunterladen"
   },
-  "popup_all": {
+  "toolbar_all": {
     "message": "Alle Links dieser Seite herunterladen"
   },
-  "popup_no_links": {
+  "toolbar_no_links": {
     "message": "Diese Seite enthält keine Links zum Herunterladen."
   },
-  "popup_drm": {
+  "toolbar_drm": {
     "message": "Video oder Ton dieser Seite sind kopiergeschützt (DRM): Sie können nicht heruntergeladen werden."
-  },
-  "popup_status": {
-    "message": "Status und Hilfe"
-  },
-  "popup_options": {
-    "message": "Erweiterungsoptionen"
-  },
-  "popup_fix": {
-    "message": "Anleitung anzeigen"
   }
 }

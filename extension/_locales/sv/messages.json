@@ -467,25 +467,16 @@
   "page_learn_more": {
     "message": "Läs mer"
   },
-  "popup_video": {
+  "toolbar_video": {
     "message": "Ladda ned video från den här sidan"
   },
-  "popup_all": {
+  "toolbar_all": {
     "message": "Ladda ned alla länkar från den här sidan"
   },
-  "popup_no_links": {
+  "toolbar_no_links": {
     "message": "Den här sidan har inga länkar att ladda ned."
   },
-  "popup_drm": {
+  "toolbar_drm": {
     "message": "Sidans video eller ljud är kopieringsskyddat (DRM): det kan inte laddas ned."
-  },
-  "popup_status": {
-    "message": "Status och hjälp"
-  },
-  "popup_options": {
-    "message": "Alternativ för tillägget"
-  },
-  "popup_fix": {
-    "message": "Se vad du kan göra"
   }
 }

@@ -467,25 +467,16 @@
   "page_learn_more": {
     "message": "了解详情"
   },
-  "popup_video": {
+  "toolbar_video": {
     "message": "下载此页面上的视频"
   },
-  "popup_all": {
+  "toolbar_all": {
     "message": "下载此页面上的所有链接"
   },
-  "popup_no_links": {
+  "toolbar_no_links": {
     "message": "此页面没有可下载的链接。"
   },
-  "popup_drm": {
+  "toolbar_drm": {
     "message": "此页面的视频或音频受版权保护 (DRM)，无法下载。"
-  },
-  "popup_status": {
-    "message": "状态和帮助"
-  },
-  "popup_options": {
-    "message": "扩展选项"
-  },
-  "popup_fix": {
-    "message": "查看处理方法"
   }
 }

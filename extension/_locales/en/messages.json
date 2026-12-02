@@ -605,32 +605,20 @@
     "message": "Learn more",
     "description": "link on the extension's status page under a note: opens the help page's section about it"
   },
-  "popup_video": {
+  "toolbar_video": {
     "message": "Download video from this page",
-    "description": "a button in the panel the extension's toolbar button opens: sends the video the current tab plays to Dannex Download Manager's Download video window"
+    "description": "item of the extension's toolbar button's right-click menu: sends the video the current tab plays to Dannex Download Manager's Download video window"
   },
-  "popup_all": {
+  "toolbar_all": {
     "message": "Download all links from this page",
-    "description": "a button in the extension's toolbar panel: sends every link in the current tab to Dannex Download Manager's link grabber"
+    "description": "item of the extension's toolbar button's right-click menu: sends every link in the current tab to Dannex Download Manager's link grabber"
   },
-  "popup_no_links": {
+  "toolbar_no_links": {
     "message": "This page has no links to download.",
-    "description": "shown in the extension's toolbar panel when the current tab has no links"
+    "description": "the extension's toolbar button's tooltip for a few seconds after Download all links from this page (its right-click menu) when the current tab has no links"
   },
-  "popup_drm": {
+  "toolbar_drm": {
     "message": "This page's video or sound is copy-protected (DRM): it can't be downloaded.",
-    "description": "shown in the extension's toolbar panel after Download video when the tab plays copy-protected media (as paid streaming and music services do), which no tool can download; nothing was sent"
-  },
-  "popup_status": {
-    "message": "Status and help",
-    "description": "a button in the extension's toolbar panel: opens the extension's status page"
-  },
-  "popup_options": {
-    "message": "Extension options",
-    "description": "a button in the extension's toolbar panel: opens the extension's own options page"
-  },
-  "popup_fix": {
-    "message": "See what to do",
-    "description": "a button in the extension's toolbar panel while Dannex Download Manager can't be reached: opens the status page that explains what to do"
+    "description": "the extension's toolbar button's tooltip for a few seconds after Download video from this page (its right-click menu) when the tab plays copy-protected media (as paid streaming and music services do), which no tool can download; nothing was sent"
   }
 }

@@ -36,8 +36,8 @@
 // inplace), panelOptions (the button follows Options in an open tab: off, on, the site listed;
 // #532), panelLook (Download panels: over videos off, the first corner, the least length),
 // videoFocus (mouse idle/fullscreen and keyboard focus, #480), start (DDM not running: the
-// host starts it), toolbar (the toolbar button: its panel, off and on, its badge and title, the
-// status page saying Dannex Download Manager is installed, the panel's switch),
+// host starts it), toolbar (the toolbar button: no panel, its click off and on, its badge and
+// title, the status page saying Dannex Download Manager is installed),
 // remote (Send downloads to → Another DDM, #157: paired from the options page, a link downloaded by a
 // headless DDM; E2E_REMOTE_URL for one running elsewhere, such as the Docker image: remoteServer),
 // media (real media from the lab: a sound with nothing to point at gets the button on its player's

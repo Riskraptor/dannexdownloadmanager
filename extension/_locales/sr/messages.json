@@ -467,25 +467,16 @@
   "page_learn_more": {
     "message": "Сазнајте више"
   },
-  "popup_video": {
+  "toolbar_video": {
     "message": "Преузми видео са ове странице"
   },
-  "popup_all": {
+  "toolbar_all": {
     "message": "Преузми све везе са ове странице"
   },
-  "popup_no_links": {
+  "toolbar_no_links": {
     "message": "Ова страница нема веза за преузимање."
   },
-  "popup_drm": {
+  "toolbar_drm": {
     "message": "Видео или звук на овој страници заштићен је од копирања (DRM): не може да се преузме."
-  },
-  "popup_status": {
-    "message": "Статус и помоћ"
-  },
-  "popup_options": {
-    "message": "Опције проширења"
-  },
-  "popup_fix": {
-    "message": "Погледај шта да урадите"
   }
 }

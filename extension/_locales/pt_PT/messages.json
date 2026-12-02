@@ -467,25 +467,16 @@
   "page_learn_more": {
     "message": "Saber mais"
   },
-  "popup_video": {
+  "toolbar_video": {
     "message": "Transferir o vídeo desta página"
   },
-  "popup_all": {
+  "toolbar_all": {
     "message": "Transferir todas as ligações desta página"
   },
-  "popup_no_links": {
+  "toolbar_no_links": {
     "message": "Esta página não tem ligações para transferir."
   },
-  "popup_drm": {
+  "toolbar_drm": {
     "message": "O vídeo ou o som desta página está protegido contra cópia (DRM) e não pode ser transferido."
-  },
-  "popup_status": {
-    "message": "Estado e ajuda"
-  },
-  "popup_options": {
-    "message": "Opções da extensão"
-  },
-  "popup_fix": {
-    "message": "Ver o que fazer"
   }
 }

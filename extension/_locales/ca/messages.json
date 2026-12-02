@@ -467,25 +467,16 @@
   "page_learn_more": {
     "message": "Més informació"
   },
-  "popup_video": {
+  "toolbar_video": {
     "message": "Baixa el vídeo d’aquesta pàgina"
   },
-  "popup_all": {
+  "toolbar_all": {
     "message": "Baixa tots els enllaços d’aquesta pàgina"
   },
-  "popup_no_links": {
+  "toolbar_no_links": {
     "message": "Aquesta pàgina no té enllaços per baixar."
   },
-  "popup_drm": {
+  "toolbar_drm": {
     "message": "El vídeo o el so d’aquesta pàgina està protegit contra còpia (DRM): no es pot baixar."
-  },
-  "popup_status": {
-    "message": "Estat i ajuda"
-  },
-  "popup_options": {
-    "message": "Opcions de l’extensió"
-  },
-  "popup_fix": {
-    "message": "Veure què cal fer"
   }
 }

@@ -1,5 +1,6 @@
 // ---- the toolbar button: a click turns taking downloads off and on ---------------------------
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { fakeApi, complaints, load, settle, natives, ok } from "./harness.mjs";
 import { TOOLBAR_ITEMS, toolbarItems, button, UNPACKED, ownAsk } from "./helpers.mjs";
 
@@ -64,43 +65,52 @@ import { TOOLBAR_ITEMS, toolbarItems, button, UNPACKED, ownAsk } from "./helpers
   ok("the toolbar button: a click turns it off (grey, X, OFF) and on, for the whole browser");
 }
 
-// The toolbar button's panel (popup.html): how things stand, the switch, the tab's video and
-// links for DDM (only a web page's), the status page.
+// No panel: the button's click is the switch (the manifests name no popup, so the browser sends
+// the click to the background). Its right-click items take the tab's video and links to DDM (only
+// a web page's); a page with no links, or copy-protected media, is said on the button for a few
+// seconds (a sign on the badge, the reason in its tooltip), nothing sent.
 {
+  for (const name of ["manifest.json", "manifest.firefox.json", "manifest.safari.json"]) {
+    const m = JSON.parse(readFileSync(new URL(`../../../extension/${name}`, import.meta.url), "utf8"));
+    assert.equal(m.action.default_popup, undefined, `${name}: no panel on the toolbar button`);
+  }
   const tabs = { 9: { id: 9, url: "https://x.test/p", title: "Page", incognito: false } };
   const { api, calls, listeners } = fakeApi({ firefox: false, tabs });
   load(api, false);
   listeners.startup();
   await settle();
-  const s = await ownAsk(listeners, { type: "popup", tab: 9 }, "popup.html");
-  assert.deepEqual([s.ok, s.state, s.title, s.toggle, s.paused, s.web, s.videos], [true, "on", "tip_on", true, false, true, 0]);
-  assert.equal((await ownAsk(listeners, { type: "popup", tab: 3 }, "popup.html")).web, false, "about:blank: no page to take from");
-  await ownAsk(listeners, { type: "pause", paused: true }, "popup.html");
-  const off = await ownAsk(listeners, { type: "popup", tab: 9 }, "popup.html");
-  assert.deepEqual([off.state, off.paused], ["off", true]);
-  await ownAsk(listeners, { type: "pause", paused: false }, "popup.html");
-  assert.deepEqual(await ownAsk(listeners, { type: "popup-all", tab: 9 }, "popup.html"), { ok: true });
+  await listeners.menu({ menuItemId: "mdm-toolbar-all" }, tabs[9]);
+  await settle();
   const all = natives(calls).at(-1);
   assert.deepEqual([all.links, all.referrer, all.private], [["https://x/1.zip", "https://x/2.zip"], "https://x.test/p", false]);
-  // pageLinks' own answer ({ links, texts }: it was read as a list, and no link ever went): one
-  // message for the page, its address the links' referrer, the words shown for each.
+  // pageLinks' own answer ({ links, texts }): one message for the page, its address the links'
+  // referrer, the words shown for each.
   {
     const inPage = api.scripting.executeScript;
     api.scripting.executeScript = async (q) => (q.func && q.func.name === "pageLinks" ? [{ result: { links: ["https://x/a.zip", "https://x/b.pdf"], texts: ["A", ""] } }] : inPage(q));
-    assert.deepEqual(await ownAsk(listeners, { type: "popup-all", tab: 9 }, "popup.html"), { ok: true });
+    await listeners.menu({ menuItemId: "mdm-toolbar-all" }, tabs[9]);
+    await settle();
     const one = natives(calls).at(-1);
     assert.deepEqual([one.links, one.texts, one.referrer], [["https://x/a.zip", "https://x/b.pdf"], ["A", ""], "https://x.test/p"]);
+    // No links: nothing sent, "–" on the badge and the reason in the tooltip, then back.
+    api.scripting.executeScript = async (q) => (q.func && q.func.name === "pageLinks" ? [{ result: { links: [], texts: [] } }] : inPage(q));
+    const before = natives(calls).length;
+    await listeners.menu({ menuItemId: "mdm-toolbar-all" }, tabs[9]);
+    await settle();
+    assert.equal(natives(calls).length, before, "no links: nothing sent");
+    assert.deepEqual([button(calls).badge, button(calls).title], ["–", "toolbar_no_links"]);
     api.scripting.executeScript = inPage;
   }
-  assert.deepEqual(await ownAsk(listeners, { type: "popup-video", tab: 9 }, "popup.html"), { ok: true });
+  await listeners.menu({ menuItemId: "mdm-toolbar-video" }, tabs[9]);
+  await settle();
   const video = natives(calls).at(-1);
   assert.deepEqual([video.video, video.explicit, video.url, video.title], [true, true, "https://x.test/p", "Page"]);
   const sent = natives(calls).length;
-  assert.deepEqual(await ownAsk(listeners, { type: "popup-all", tab: 3 }, "popup.html"), { ok: false }, "not a web page");
-  assert.equal(natives(calls).length, sent);
-  await ownAsk(listeners, { type: "popup-status" }, "popup.html");
-  assert.ok(calls.some((c) => c[0] === "openTab" && /install\.html/.test(c[1])), "Status and help: the status page");
-  ok("the toolbar button's panel: the state, the switch, the tab's video and links, the status page");
+  for (const item of ["mdm-toolbar-all", "mdm-toolbar-video"]) await listeners.menu({ menuItemId: item }, { id: 3, url: "about:blank" });
+  await settle();
+  assert.equal(natives(calls).length, sent, "not a web page: nothing sent");
+  assert.ok(!calls.some((c) => c[0] === "window" || c[0] === "options-page"), "no panel, no window");
+  ok("no panel: the click is the switch; the right-click items take the tab's video and links, or say why not");
 }
 
 // DDM not reached: grey with a red "!", the tooltip says why and that a click shows how to fix
@@ -226,8 +236,8 @@ for (const captureOff of ["integration-off", "browser"]) {
   ok("the toolbar button: a first click asks DDM, then toggles");
 }
 
-// The toolbar button's right-click menu: Don't take downloads from this site (a "✓" a moment on
-// the badge) and Help (the status page). Nothing opens DDM, no panel, no Options item of ours
+// The toolbar button's right-click menu: the tab's video and links (above), Don't take downloads
+// from this site (a "✓" a moment on the badge) and Help (the status page). Nothing opens DDM, no panel, no Options item of ours
 // (the browser has its own); the old items, clicked from a menu made before an update, do
 // nothing.
 {
@@ -237,7 +247,7 @@ for (const captureOff of ["integration-off", "browser"]) {
   await settle();
   assert.deepEqual(toolbarItems(calls), TOOLBAR_ITEMS);
   const titles = calls.filter((c) => c[0] === "menu-item" && c[1].contexts.includes("action")).map((c) => c[1].title);
-  assert.deepEqual(titles, ["toolbar_exclude", "toolbar_help"]);
+  assert.deepEqual(titles, ["toolbar_video", "toolbar_all", "toolbar_exclude", "toolbar_help"]);
   const tab = { id: 9, url: "https://files.test/page", incognito: false };
   await listeners.menu({ menuItemId: "mdm-toolbar-exclude" }, tab);
   await settle();
@@ -260,7 +270,7 @@ for (const captureOff of ["integration-off", "browser"]) {
   await ff.listeners.installed({ reason: "update" });
   await settle();
   assert.deepEqual(toolbarItems(ff.calls), TOOLBAR_ITEMS);
-  ok("the toolbar button's right-click menu: don't take this site's downloads, help");
+  ok("the toolbar button's right-click menu: the tab's video and links, don't take this site's downloads, help");
 }
 
 // What the status page hears of the browser: Firefox's temporary add-on, private windows not

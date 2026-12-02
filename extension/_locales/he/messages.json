@@ -467,25 +467,16 @@
   "page_learn_more": {
     "message": "מידע נוסף"
   },
-  "popup_video": {
+  "toolbar_video": {
     "message": "הורד סרטון מהדף הזה"
   },
-  "popup_all": {
+  "toolbar_all": {
     "message": "הורד את כל הקישורים מהדף הזה"
   },
-  "popup_no_links": {
+  "toolbar_no_links": {
     "message": "אין בדף הזה קישורים להורדה."
   },
-  "popup_drm": {
+  "toolbar_drm": {
     "message": "הסרטון או השמע בדף הזה מוגנים מפני העתקה (DRM): לא ניתן להוריד אותם."
-  },
-  "popup_status": {
-    "message": "מצב ועזרה"
-  },
-  "popup_options": {
-    "message": "אפשרויות התוסף"
-  },
-  "popup_fix": {
-    "message": "ראה מה לעשות"
   }
 }

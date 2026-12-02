@@ -119,6 +119,8 @@ These ship in a later version, when they're ready.
   hover; a torrent's start says how many peers it waits for
 - ✅ Dannex Player for any video or music on the computer: Open with, the default player (Windows'
   Default apps, Linux at once), Tasks → Play a file, the rest of the folder after it
+- ✅ The browser extension's toolbar button: one click turns DDM off or on again, with no panel
+  in between; this page's video and all its links are on the button's right-click menu
 
 ### Being built
 

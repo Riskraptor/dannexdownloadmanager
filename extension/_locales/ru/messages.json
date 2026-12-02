@@ -467,25 +467,16 @@
   "page_learn_more": {
     "message": "Подробнее"
   },
-  "popup_video": {
+  "toolbar_video": {
     "message": "Скачать видео с этой страницы"
   },
-  "popup_all": {
+  "toolbar_all": {
     "message": "Скачать все ссылки с этой страницы"
   },
-  "popup_no_links": {
+  "toolbar_no_links": {
     "message": "На этой странице нет ссылок для скачивания."
   },
-  "popup_drm": {
+  "toolbar_drm": {
     "message": "Видео или звук на этой странице защищены от копирования (DRM) и не могут быть скачаны."
-  },
-  "popup_status": {
-    "message": "Состояние и справка"
-  },
-  "popup_options": {
-    "message": "Параметры расширения"
-  },
-  "popup_fix": {
-    "message": "Что делать"
   }
 }

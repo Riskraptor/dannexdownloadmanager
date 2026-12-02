@@ -467,25 +467,16 @@
   "page_learn_more": {
     "message": "További információ"
   },
-  "popup_video": {
+  "toolbar_video": {
     "message": "Videó letöltése erről az oldalról"
   },
-  "popup_all": {
+  "toolbar_all": {
     "message": "Az oldal összes hivatkozásának letöltése"
   },
-  "popup_no_links": {
+  "toolbar_no_links": {
     "message": "Ezen az oldalon nincsenek letölthető hivatkozások."
   },
-  "popup_drm": {
+  "toolbar_drm": {
     "message": "Az oldal videója vagy hangja másolásvédett (DRM): nem tölthető le."
-  },
-  "popup_status": {
-    "message": "Állapot és súgó"
-  },
-  "popup_options": {
-    "message": "A bővítmény beállításai"
-  },
-  "popup_fix": {
-    "message": "Mit tegyek?"
   }
 }

@@ -467,25 +467,16 @@
   "page_learn_more": {
     "message": "ดูเพิ่มเติม"
   },
-  "popup_video": {
+  "toolbar_video": {
     "message": "ดาวน์โหลดวิดีโอจากหน้านี้"
   },
-  "popup_all": {
+  "toolbar_all": {
     "message": "ดาวน์โหลดลิงก์ทั้งหมดจากหน้านี้"
   },
-  "popup_no_links": {
+  "toolbar_no_links": {
     "message": "หน้านี้ไม่มีลิงก์ให้ดาวน์โหลด"
   },
-  "popup_drm": {
+  "toolbar_drm": {
     "message": "วิดีโอหรือเสียงในหน้านี้ได้รับการป้องกันการคัดลอก (DRM): ดาวน์โหลดไม่ได้"
-  },
-  "popup_status": {
-    "message": "สถานะและความช่วยเหลือ"
-  },
-  "popup_options": {
-    "message": "ตัวเลือกส่วนขยาย"
-  },
-  "popup_fix": {
-    "message": "ดูวิธีแก้ไข"
   }
 }

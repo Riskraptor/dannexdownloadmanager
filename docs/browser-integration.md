@@ -120,6 +120,8 @@ Point at the button: its tooltip says which of these it is, and what a click doe
 
 Right-click the button for:
 
+- **Download video from this page**: the video the tab plays, in DDM's **Download video** window, as the button over a player sends it. When the page's video or sound is copy-protected (DRM), nothing is sent, and the button shows an amber **!** for a few seconds; point at it to read why.
+- **Download all links from this page**: every link of the tab, in DDM's Link grabber, as the page's right-click **Download all links** sends them. A page with no links shows a **–** on the button for a moment.
 - **Don't take downloads from this site**: adds the current site to DDM's excluded sites. A green **✓** shows on the button for a moment.
 - **Help**: the status page: **Dannex Download Manager is installed** with its on/off switch (the same as the click), or what is wrong; and what else is worth knowing (the browser limiting the extension's site access, private windows, an update, the last download the browser kept and why). Its version is small at the bottom, beside **Help** and **Support DDM** (the maintainer's GitHub Sponsors page).
 
@@ -189,8 +191,8 @@ Copy-protected media (DRM: Widevine, PlayReady, FairPlay, as Netflix, Spotify an
 streaming and music services use) can't be saved: no tool may break that protection, and DDM
 doesn't try. When the page's player decrypts what it plays (it was given the browser's decryption
 keys, or met encrypted data), the button over that video or on that player's bar says **Protected**;
-a click says that it can't be saved, and nothing is looked up or sent. The toolbar panel's
-**Download video** says the same for that tab. A stream whose manifest says it is protected is never
+a click says that it can't be saved, and nothing is looked up or sent. The toolbar button's
+**Download video from this page** says the same for that tab. A stream whose manifest says it is protected is never
 sent as the video's stream, and a file read as encrypted is never offered nor listed by **Download all
 videos and audio**: DDM looks the page up instead (a site may serve the same video unprotected another
 way), and says so when all of it is protected.

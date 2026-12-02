@@ -467,25 +467,16 @@
   "page_learn_more": {
     "message": "Loe lähemalt"
   },
-  "popup_video": {
+  "toolbar_video": {
     "message": "Laadi video sellelt lehelt alla"
   },
-  "popup_all": {
+  "toolbar_all": {
     "message": "Laadi kõik lingid sellelt lehelt alla"
   },
-  "popup_no_links": {
+  "toolbar_no_links": {
     "message": "Sellel lehel pole allalaaditavaid linke."
   },
-  "popup_drm": {
+  "toolbar_drm": {
     "message": "Selle lehe video või heli on kopeerimiskaitsega (DRM): seda ei saa alla laadida."
-  },
-  "popup_status": {
-    "message": "Olek ja spikker"
-  },
-  "popup_options": {
-    "message": "Laienduse valikud"
-  },
-  "popup_fix": {
-    "message": "Vaata, mida teha"
   }
 }

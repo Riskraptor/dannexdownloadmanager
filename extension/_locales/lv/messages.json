@@ -467,25 +467,16 @@
   "page_learn_more": {
     "message": "Uzzināt vairāk"
   },
-  "popup_video": {
+  "toolbar_video": {
     "message": "Lejupielādēt video no šīs lapas"
   },
-  "popup_all": {
+  "toolbar_all": {
     "message": "Lejupielādēt visas šīs lapas saites"
   },
-  "popup_no_links": {
+  "toolbar_no_links": {
     "message": "Šajā lapā nav lejupielādējamu saišu."
   },
-  "popup_drm": {
+  "toolbar_drm": {
     "message": "Šīs lapas video vai skaņa ir aizsargāta pret kopēšanu (DRM): to nevar lejupielādēt."
-  },
-  "popup_status": {
-    "message": "Statuss un palīdzība"
-  },
-  "popup_options": {
-    "message": "Paplašinājuma opcijas"
-  },
-  "popup_fix": {
-    "message": "Skatīt, kas jādara"
   }
 }

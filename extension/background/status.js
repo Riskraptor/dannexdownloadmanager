@@ -78,10 +78,11 @@ async function toolbarLook() {
   };
 }
 
-// A moment's sign on the badge (a site left to the browser from the right-click menu: "✓").
-let flash = null; // {text, color, until}
-function flashBadge(text, color, ms = 2500) {
-  flash = { text, color, until: Date.now() + ms };
+// A moment's sign on the badge (a site left to the browser from the right-click menu: "✓"), and
+// what it means in the tooltip meanwhile when it needs words (a page with no links).
+let flash = null; // {text, color, until, title}
+function flashBadge(text, color, ms = 2500, title = "") {
+  flash = { text, color, until: Date.now() + ms, title };
   showStatus();
   setTimeout(() => {
     if (flash && Date.now() >= flash.until) flash = null;
@@ -97,7 +98,7 @@ async function showStatus() {
   try {
     await action.setBadgeBackgroundColor({ color: badge.color });
     await action.setBadgeText({ text: badge.text });
-    await action.setTitle({ title: look.title });
+    await action.setTitle({ title: badge.title || look.title });
     if (action.setIcon) await action.setIcon({ path: ICONS[look.icon] });
   } catch {
     // No toolbar button (a browser without one): the status page and the help page still say it.

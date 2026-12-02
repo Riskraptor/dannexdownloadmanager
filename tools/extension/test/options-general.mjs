@@ -31,7 +31,7 @@ import { ownAsk, ON } from "./helpers.mjs";
   assert.deepEqual(store.rules.keys, { prevent: "shift", force: "ctrl+alt" });
   assert.deepEqual(store.rules.menu, ["link", "all"], "Options' order kept, a name it doesn't know left out");
   assert.deepEqual(made(), ["mdm-link", "mdm-all"], "made again with Options' items");
-  assert.equal(store.menus, "link all | exclude help");
+  assert.equal(store.menus, "link all | video all exclude help");
   // Options changed; the browser's window gets the focus back: asked again (once in a few
   // seconds), the menu made again with every item.
   said.menu = ["link", "selected", "all", "images", "media"];

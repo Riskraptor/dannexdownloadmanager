@@ -467,25 +467,16 @@
   "page_learn_more": {
     "message": "Ďalšie informácie"
   },
-  "popup_video": {
+  "toolbar_video": {
     "message": "Stiahnuť video z tejto stránky"
   },
-  "popup_all": {
+  "toolbar_all": {
     "message": "Stiahnuť všetky prepojenia z tejto stránky"
   },
-  "popup_no_links": {
+  "toolbar_no_links": {
     "message": "Táto stránka nemá žiadne prepojenia na stiahnutie."
   },
-  "popup_drm": {
+  "toolbar_drm": {
     "message": "Video alebo zvuk na tejto stránke je chránené proti kopírovaniu (DRM) a nedá sa stiahnuť."
-  },
-  "popup_status": {
-    "message": "Stav a pomocník"
-  },
-  "popup_options": {
-    "message": "Možnosti rozšírenia"
-  },
-  "popup_fix": {
-    "message": "Zobraziť, čo robiť"
   }
 }

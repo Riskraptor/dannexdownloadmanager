@@ -467,25 +467,16 @@
   "page_learn_more": {
     "message": "Μάθετε περισσότερα"
   },
-  "popup_video": {
+  "toolbar_video": {
     "message": "Λήψη βίντεο από αυτήν τη σελίδα"
   },
-  "popup_all": {
+  "toolbar_all": {
     "message": "Λήψη όλων των συνδέσμων από αυτήν τη σελίδα"
   },
-  "popup_no_links": {
+  "toolbar_no_links": {
     "message": "Αυτή η σελίδα δεν έχει συνδέσμους για λήψη."
   },
-  "popup_drm": {
+  "toolbar_drm": {
     "message": "Το βίντεο ή ο ήχος αυτής της σελίδας προστατεύεται από αντιγραφή (DRM): δεν είναι δυνατή η λήψη του."
-  },
-  "popup_status": {
-    "message": "Κατάσταση και βοήθεια"
-  },
-  "popup_options": {
-    "message": "Επιλογές επέκτασης"
-  },
-  "popup_fix": {
-    "message": "Δείτε τι να κάνετε"
   }
 }

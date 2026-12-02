@@ -333,8 +333,10 @@ app saves. The extension asks again when the browser's window gets the focus bac
 after it last asked), when a page starts (15 s), and at a download (a minute).
 
 The extension shows almost nothing of its own, as users of other download managers expect: a
-click on its toolbar button turns taking downloads off and on, its right-click menu has "Don't take
-downloads from this site" and Help (`extension/install.html`, the status page: installed, or what
+click on its toolbar button turns taking downloads off and on (no panel opens: the manifests
+name no popup, so the browser hands the click to `background/status.js`), its right-click menu has
+the tab's video and links for DDM (`background/toolbar.js`), "Don't take downloads from this
+site" and Help (`extension/install.html`, the status page: installed, or what
 is wrong and the one thing to do), and its options page (`options.html`) has only that switch, the
 browser's proxy (#42) and another DDM (#157). It never asks the app for its downloads (extensions up
 to 0.6.5 did, for a window of their own: the host refuses that question now, and the app answers

@@ -28,7 +28,7 @@ foreach ($kind in "chromium", "firefox", "safari") {
   # scripts in every page); the extension's pages: the toolbar button's panel, the options page and
   # the status page (what the panel opens while DDM can't be reached, and its menu's Help), and what
   # they share.
-  $pages = "pages.js", "pages.css", "popup.html", "popup.js", "options.html", "options.js", "install.html", "install.js"
+  $pages = "pages.js", "pages.css", "options.html", "options.js", "install.html", "install.js"
   # media.js runs in the page's own world (Chromium and Firefox; Safari's manifest leaves it out).
   foreach ($f in @("video.js", "page.js", "media.js") + $pages) {
     Copy-Item (Join-Path $src $f) $dir

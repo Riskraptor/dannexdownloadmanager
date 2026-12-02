@@ -254,22 +254,16 @@ import { H, res } from "./helpers.mjs";
 // links window, Open DDM, media names or the keys hint left.
 {
   const read = (f) => readFileSync(new URL(`../../../extension/${f}`, import.meta.url), "utf8");
-  const scripts = ["pages.js", "options.js", "install.js", "popup.js"].map(read).join("\n");
+  const scripts = ["pages.js", "options.js", "install.js"].map(read).join("\n");
   const pages = ["options.html", "install.html"];
-  const html = [...pages, "popup.html"].map(read).join("\n");
+  const html = pages.map(read).join("\n");
   const css = read("pages.css");
   const en = JSON.parse(read("_locales/en/messages.json"));
   assert.throws(() => read("popup.css"), /ENOENT/, "popup.css is gone");
-  // The toolbar button's panel: drawn from its own page at once (no wait for the background), the
-  // pages' styles and helpers, its texts in _locales, no footer (Help is on the status page).
-  {
-    const popup = read("popup.html");
-    const srcs = [...popup.matchAll(/<script src="([^"]+)"/g)].map((m) => m[1]);
-    assert.deepEqual(srcs, ["pages.js", "popup.js"], "popup.html: pages.js, then its own script");
-    assert.ok(/<link rel="stylesheet" href="pages\.css">/.test(popup) && !/<footer>/.test(popup), "popup.html: the pages' styles, no footer");
-    for (const [, key] of popup.matchAll(/data-i18n="(\w+)"/g)) assert.ok(en[key], `popup.html: ${key} has English`);
-    assert.ok(/body\.popup\s*\{[^}]*width:\s*\d+px/.test(css), "the panel has its width");
-  }
+  // The toolbar button's panel is gone (its click is the switch, as other download managers'
+  // buttons are): no page, no script, no styles of its own.
+  for (const f of ["popup.html", "popup.js"]) assert.throws(() => read(f), /ENOENT/, `${f} is gone`);
+  assert.ok(!/body\.popup|\.popup /.test(css), "no panel styles");
   for (const page of pages) {
     assert.ok(!/id="credit"|popup_credit/.test(read(page)), `${page}: no credit link`);
     const footer = /<footer>([\s\S]*?)<\/footer>/.exec(read(page))[1];
@@ -283,7 +277,7 @@ import { H, res } from "./helpers.mjs";
     assert.ok(srcs.every((s) => /^[\w-]+\.js$/.test(s)), `${page}: its own scripts only`);
   }
   assert.ok(!/UPSTREAM|misterdownloadmanager|popup_credit/.test(scripts), "no credit link in the scripts");
-  for (const key of ["popup_credit", "popup_credit_title", "popup_open", "toolbar_open", "toolbar_panel", "toolbar_options", "toolbar_status", "popup_media_title_name", "options_media_note", "popup_alt", "popup_keys_prevent", "popup_keys_force", "popup_media", "popup_downloads", "status_connected", "status_connected_version", "status_active", "page_turn_off"]) {
+  for (const key of ["popup_credit", "popup_credit_title", "popup_open", "toolbar_open", "toolbar_panel", "toolbar_options", "toolbar_status", "popup_media_title_name", "options_media_note", "popup_alt", "popup_keys_prevent", "popup_keys_force", "popup_media", "popup_downloads", "status_connected", "status_connected_version", "status_active", "page_turn_off", "popup_status", "popup_options", "popup_fix", "popup_video", "popup_all", "popup_no_links", "popup_drm"]) {
     assert.equal(en[key], undefined, `${key} is gone`);
   }
   assert.ok(!/open-app|open-panel|keys-hint|media-title-name|"downloads"|add-url/.test(scripts + html), "nothing of the old window, Open DDM, media names or the keys hint");

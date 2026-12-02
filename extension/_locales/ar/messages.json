@@ -467,25 +467,16 @@
   "page_learn_more": {
     "message": "اعرف المزيد"
   },
-  "popup_video": {
+  "toolbar_video": {
     "message": "تنزيل الفيديو من هذه الصفحة"
   },
-  "popup_all": {
+  "toolbar_all": {
     "message": "تنزيل كل الارتباطات من هذه الصفحة"
   },
-  "popup_no_links": {
+  "toolbar_no_links": {
     "message": "لا تحتوي هذه الصفحة على ارتباطات للتنزيل."
   },
-  "popup_drm": {
+  "toolbar_drm": {
     "message": "فيديو هذه الصفحة أو صوتها محمي من النسخ (DRM): لا يمكن تنزيله."
-  },
-  "popup_status": {
-    "message": "الحالة والتعليمات"
-  },
-  "popup_options": {
-    "message": "خيارات الملحق"
-  },
-  "popup_fix": {
-    "message": "اعرف ما يجب فعله"
   }
 }

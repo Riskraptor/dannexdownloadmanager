@@ -467,25 +467,16 @@
   "page_learn_more": {
     "message": "Scopri di più"
   },
-  "popup_video": {
+  "toolbar_video": {
     "message": "Scarica il video di questa pagina"
   },
-  "popup_all": {
+  "toolbar_all": {
     "message": "Scarica tutti i collegamenti di questa pagina"
   },
-  "popup_no_links": {
+  "toolbar_no_links": {
     "message": "Questa pagina non contiene collegamenti da scaricare."
   },
-  "popup_drm": {
+  "toolbar_drm": {
     "message": "Il video o l'audio di questa pagina è protetto dalla copia (DRM): non può essere scaricato."
-  },
-  "popup_status": {
-    "message": "Stato e guida"
-  },
-  "popup_options": {
-    "message": "Opzioni dell'estensione"
-  },
-  "popup_fix": {
-    "message": "Scopri cosa fare"
   }
 }

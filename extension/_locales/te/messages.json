@@ -467,25 +467,16 @@
   "page_learn_more": {
     "message": "మరింత తెలుసుకోండి"
   },
-  "popup_video": {
+  "toolbar_video": {
     "message": "ఈ పేజీలోని వీడియోను డౌన్‌లోడ్ చేయండి"
   },
-  "popup_all": {
+  "toolbar_all": {
     "message": "ఈ పేజీలోని అన్ని లింక్‌లను డౌన్‌లోడ్ చేయండి"
   },
-  "popup_no_links": {
+  "toolbar_no_links": {
     "message": "ఈ పేజీలో డౌన్‌లోడ్ చేయడానికి లింక్‌లు లేవు."
   },
-  "popup_drm": {
+  "toolbar_drm": {
     "message": "ఈ పేజీలోని వీడియో లేదా ధ్వని కాపీ-రక్షితం (DRM): దాన్ని డౌన్‌లోడ్ చేయడం సాధ్యం కాదు."
-  },
-  "popup_status": {
-    "message": "స్థితి మరియు సహాయం"
-  },
-  "popup_options": {
-    "message": "ఎక్స్‌టెన్షన్ ఎంపికలు"
-  },
-  "popup_fix": {
-    "message": "ఏమి చేయాలో చూడండి"
   }
 }

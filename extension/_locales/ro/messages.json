@@ -467,25 +467,16 @@
   "page_learn_more": {
     "message": "Aflați mai multe"
   },
-  "popup_video": {
+  "toolbar_video": {
     "message": "Descărcarea videoclipului din această pagină"
   },
-  "popup_all": {
+  "toolbar_all": {
     "message": "Descărcarea tuturor linkurilor din această pagină"
   },
-  "popup_no_links": {
+  "toolbar_no_links": {
     "message": "Această pagină nu are linkuri de descărcat."
   },
-  "popup_drm": {
+  "toolbar_drm": {
     "message": "Videoclipul sau sunetul din această pagină este protejat la copiere (DRM) și nu poate fi descărcat."
-  },
-  "popup_status": {
-    "message": "Stare și ajutor"
-  },
-  "popup_options": {
-    "message": "Opțiunile extensiei"
-  },
-  "popup_fix": {
-    "message": "Vedeți ce aveți de făcut"
   }
 }

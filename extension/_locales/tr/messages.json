@@ -467,25 +467,16 @@
   "page_learn_more": {
     "message": "Daha fazla bilgi"
   },
-  "popup_video": {
+  "toolbar_video": {
     "message": "Bu sayfadaki videoyu indir"
   },
-  "popup_all": {
+  "toolbar_all": {
     "message": "Bu sayfadaki tüm bağlantıları indir"
   },
-  "popup_no_links": {
+  "toolbar_no_links": {
     "message": "Bu sayfada indirilecek bağlantı yok."
   },
-  "popup_drm": {
+  "toolbar_drm": {
     "message": "Bu sayfadaki video veya ses kopyalamaya karşı korumalı (DRM): indirilemez."
-  },
-  "popup_status": {
-    "message": "Durum ve yardım"
-  },
-  "popup_options": {
-    "message": "Uzantı seçenekleri"
-  },
-  "popup_fix": {
-    "message": "Ne yapılacağını gör"
   }
 }

@@ -467,25 +467,16 @@
   "page_learn_more": {
     "message": "詳細"
   },
-  "popup_video": {
+  "toolbar_video": {
     "message": "このページの動画をダウンロード"
   },
-  "popup_all": {
+  "toolbar_all": {
     "message": "このページのすべてのリンクをダウンロード"
   },
-  "popup_no_links": {
+  "toolbar_no_links": {
     "message": "このページにはダウンロードできるリンクがありません。"
   },
-  "popup_drm": {
+  "toolbar_drm": {
     "message": "このページの動画またはサウンドはコピー防止 (DRM) されているため、ダウンロードできません。"
-  },
-  "popup_status": {
-    "message": "状態とヘルプ"
-  },
-  "popup_options": {
-    "message": "拡張機能のオプション"
-  },
-  "popup_fix": {
-    "message": "対処方法を見る"
   }
 }

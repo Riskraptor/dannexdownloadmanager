@@ -467,25 +467,16 @@
   "page_learn_more": {
     "message": "ተጨማሪ ይወቁ"
   },
-  "popup_video": {
+  "toolbar_video": {
     "message": "ከዚህ ገጽ ቪዲዮ አውርድ"
   },
-  "popup_all": {
+  "toolbar_all": {
     "message": "ከዚህ ገጽ ሁሉንም አገናኞች አውርድ"
   },
-  "popup_no_links": {
+  "toolbar_no_links": {
     "message": "ይህ ገጽ የሚወርዱ አገናኞች የሉትም።"
   },
-  "popup_drm": {
+  "toolbar_drm": {
     "message": "የዚህ ገጽ ቪዲዮ ወይም ድምጽ ከመቅዳት የተጠበቀ (DRM) ነው፦ ማውረድ አይቻልም።"
-  },
-  "popup_status": {
-    "message": "ሁኔታ እና እገዛ"
-  },
-  "popup_options": {
-    "message": "የቅጥያ አማራጮች"
-  },
-  "popup_fix": {
-    "message": "ምን ማድረግ እንዳለብዎት ይመልከቱ"
   }
 }

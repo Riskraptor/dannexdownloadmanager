@@ -467,25 +467,16 @@
   "page_learn_more": {
     "message": "자세히 알아보기"
   },
-  "popup_video": {
+  "toolbar_video": {
     "message": "이 페이지의 동영상 다운로드"
   },
-  "popup_all": {
+  "toolbar_all": {
     "message": "이 페이지의 모든 링크 다운로드"
   },
-  "popup_no_links": {
+  "toolbar_no_links": {
     "message": "이 페이지에는 다운로드할 링크가 없습니다."
   },
-  "popup_drm": {
+  "toolbar_drm": {
     "message": "이 페이지의 비디오 또는 소리는 복사 방지(DRM)되어 있어 다운로드할 수 없습니다."
-  },
-  "popup_status": {
-    "message": "상태 및 도움말"
-  },
-  "popup_options": {
-    "message": "확장 프로그램 옵션"
-  },
-  "popup_fix": {
-    "message": "해결 방법 보기"
   }
 }

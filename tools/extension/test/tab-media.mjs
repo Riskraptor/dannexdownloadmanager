@@ -420,14 +420,17 @@ const MPD = (protect) => `<?xml version="1.0"?>
   assert.deepEqual((await ask({ type: "video-files", url: page, duration: 31, width: 640, height: 360 })).files.length, 1);
   assert.deepEqual(await ask({ type: "video-files", kind: "audio", url: page, duration: 200 }), { files: [] });
   assert.equal(calls.filter((c) => c[0] === "mediaHead").length, reads, "headers already read: not read again");
-  // video.js said a player of the tab decrypts: the panel says so for the tab.
+  // video.js said a player of the tab decrypts: the toolbar button's video item says so for the tab.
   const other = { id: "ours", url: "https://music.test/", frameId: 0, tab: { id: 15, url: "https://music.test/" } };
   listeners.responseStarted(res("https://music.test/", "main_frame", H("text/html"), { tabId: 15 }));
   await settle();
   assert.deepEqual(await ask({ type: "drm" }, other), { ok: true });
-  api.tabs.get = async (id) => ({ id, url: "https://music.test/", incognito: false });
-  assert.deepEqual(await ask({ type: "popup-video", tab: 15 }, { id: "ours", url: "chrome-extension://ours/popup.html" }), { ok: false, why: "drm" });
-  ok("#drm: encrypted files never offered nor listed; each header read once; the panel follows video.js");
+  const before = natives(calls).length;
+  await listeners.menu({ menuItemId: "mdm-toolbar-video" }, { id: 15, url: "https://music.test/", incognito: false });
+  await settle();
+  assert.equal(natives(calls).length, before, "copy-protected: nothing sent");
+  assert.ok(calls.some((c) => c[0] === "title" && c[1] === "toolbar_drm"), "said in the button's tooltip");
+  ok("#drm: encrypted files never offered nor listed; each header read once; the toolbar's video item follows video.js");
 }
 
 // #audio: the tab starting to make sound (the browser's speaker on it) is told to the frames whose

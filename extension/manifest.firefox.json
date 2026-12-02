@@ -52,13 +52,12 @@
             "background/messages.js",
             "background/lookup.js",
             "background/played.js",
-            "background/panel.js",
+            "background/toolbar.js",
             "background/main.js"
         ]
     },
     "action": {
         "default_title": "__MSG_name__",
-        "default_popup": "popup.html",
         "default_icon": {
             "16": "icons/icon-16.png",
             "24": "icons/icon-24.png",

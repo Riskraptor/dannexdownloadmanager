@@ -467,25 +467,16 @@
   "page_learn_more": {
     "message": "और जानें"
   },
-  "popup_video": {
+  "toolbar_video": {
     "message": "इस पृष्ठ का वीडियो डाउनलोड करें"
   },
-  "popup_all": {
+  "toolbar_all": {
     "message": "इस पृष्ठ के सभी लिंक डाउनलोड करें"
   },
-  "popup_no_links": {
+  "toolbar_no_links": {
     "message": "इस पृष्ठ पर डाउनलोड करने के लिए कोई लिंक नहीं है।"
   },
-  "popup_drm": {
+  "toolbar_drm": {
     "message": "इस पृष्ठ का वीडियो या ऑडियो कॉपी-सुरक्षित (DRM) है: इसे डाउनलोड नहीं किया जा सकता।"
-  },
-  "popup_status": {
-    "message": "स्थिति और सहायता"
-  },
-  "popup_options": {
-    "message": "एक्सटेंशन विकल्प"
-  },
-  "popup_fix": {
-    "message": "क्या करना है, देखें"
   }
 }

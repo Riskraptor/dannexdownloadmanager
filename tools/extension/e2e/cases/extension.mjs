@@ -105,10 +105,12 @@ export const EXTENSION_CASES = {
   // server (its address and a code); a link clicked then downloads there, into the server's
   // folders, the browser's cookies not sent: neither the browser nor this computer's DDM keeps it.
   // The options page goes back to This computer at the end.
-  // The toolbar button: its panel (popup.html), whose switch turns taking downloads from this
-  // browser off and on. The button can't be clicked from here: the panel opens as a page of its
-  // own, and the button's badge and title are read from the browser. The status page says "Dannex Download Manager is installed" first (no version in it);
-  // off, a .zip link stays with the browser (DDM untouched); on again, DDM takes the next one.
+  // The toolbar button: no panel, its click turns taking downloads from this browser off and on.
+  // The button can't be clicked from here: in Chromium the click's own handler runs in the
+  // extension's service worker (the browser calls the same one), elsewhere the status page's
+  // switch (the same switch); the button's badge and title are read from the browser. The status
+  // page says "Dannex Download Manager is installed" first (no version in it); off, a .zip link
+  // stays with the browser (DDM untouched); on again, DDM takes the next one.
   async toolbar(t) {
     const s = t.session;
     const ext = "(globalThis.browser ?? chrome)";
@@ -124,18 +126,10 @@ export const EXTENSION_CASES = {
       if (titleOn !== tipOn) throw new Error(`the button's tooltip, on: "${titleOn}", not "${tipOn}"`);
       if ((await page.evaluate(`${ext}.action.getBadgeText({})`)) !== "") throw new Error("a badge while on");
       const popup = await page.evaluate(`${ext}.action.getPopup({})`);
-      if (!String(popup).endsWith("/popup.html")) throw new Error(`the toolbar button's panel: ${popup}`);
-      const panel = await s.tab(`${s.base}popup.html`);
-      try {
-        const drawn = await until("the panel, on", 10000, () =>
-          panel.evaluate(`document.getElementById("hero").classList.contains("ok") && !document.getElementById("toggle-row").hidden && document.getElementById("toggle").checked && document.getElementById("headline").textContent`).catch(() => ""),
-        );
-        if (drawn !== tipOn) throw new Error(`the panel says "${drawn}", not "${tipOn}"`);
-        await panel.evaluate(`(document.getElementById("toggle").click(), true)`);
-        await until("the panel, off", 5000, () => panel.evaluate(`document.getElementById("hero").classList.contains("off")`).catch(() => false));
-      } finally {
-        await panel.close();
-      }
+      if (popup) throw new Error(`the toolbar button opens a panel: ${popup}`);
+      // The click: the background's handler where it can be reached, else the same switch.
+      const click = () => (s.inExtension ? s.inExtension("toolbarClick().then(() => true)") : page.evaluate(`(document.getElementById("toggle").click(), true)`));
+      await click();
       const off = await page.evaluate(`${ext}.i18n.getMessage("badge_off")`);
       await until("OFF on the toolbar button", 5000, async () => (await page.evaluate(`${ext}.action.getBadgeText({})`)) === off);
       const title = await page.evaluate(`${ext}.action.getTitle({})`);
@@ -146,13 +140,13 @@ export const EXTENSION_CASES = {
       await sleep(1500);
       if ((await mdmList().catch(() => [])).some((d) => d.file === kept)) throw new Error("DDM took it while the button was off");
       fs.rmSync(at);
-      await page.evaluate(`(document.getElementById("toggle").click(), true)`);
+      await click();
       await until("the toolbar button on again", 5000, async () => (await page.evaluate(`${ext}.action.getBadgeText({})`)) !== off);
       const taken = `e2e-toolbar-${t.name}-on.zip`;
       await clickLink(t, `/gen/1M/${taken}`);
       await arrived(taken, 1 << 20);
       await keptNothing(t.dl);
-      return `${head}; its panel, its switch off; on: no badge, title ${JSON.stringify(titleOn)}; off: badge ${JSON.stringify(off)}, title ${JSON.stringify(title)}, a link kept by the browser; on again: DDM took the next`;
+      return `${head}; no panel, ${s.inExtension ? "its click" : "the switch"} off; on: no badge, title ${JSON.stringify(titleOn)}; off: badge ${JSON.stringify(off)}, title ${JSON.stringify(title)}, a link kept by the browser; on again: DDM took the next`;
     } finally {
       await page.evaluate(`${ext}.storage.local.set({ paused: false })`).catch(() => {});
       await page.close();

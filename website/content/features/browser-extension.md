@@ -59,7 +59,8 @@ outside its folder.
 - **One click turns it off or on.** While it takes downloads, its toolbar button shows DDM's
   icon in colour; turned off, it's grey with an X, and every download stays with the browser
   until you click it again. If DDM isn't installed or can't be reached, the click opens a page
-  that says what to do, and that page turns green by itself once DDM is ready.
+  that says what to do, and that page turns green by itself once DDM is ready. Right-click the
+  button to send DDM the video the page plays, or all its links.
 - **Right-click a page** for **Download all links**, **Download selected links**, **Download all
   images** and **Download all videos and audio**: what the page holds goes to
   [Link grabber](/features/link-grabber.html), the files its players played included.

@@ -467,25 +467,16 @@
   "page_learn_more": {
     "message": "Matuto pa"
   },
-  "popup_video": {
+  "toolbar_video": {
     "message": "I-download ang video mula sa page na ito"
   },
-  "popup_all": {
+  "toolbar_all": {
     "message": "I-download ang lahat ng link mula sa page na ito"
   },
-  "popup_no_links": {
+  "toolbar_no_links": {
     "message": "Walang link na ida-download sa page na ito."
   },
-  "popup_drm": {
+  "toolbar_drm": {
     "message": "Protektado laban sa pagkopya (DRM) ang video o tunog ng page na ito: hindi ito maida-download."
-  },
-  "popup_status": {
-    "message": "Status at tulong"
-  },
-  "popup_options": {
-    "message": "Mga opsyon ng extension"
-  },
-  "popup_fix": {
-    "message": "Tingnan ang gagawin"
   }
 }

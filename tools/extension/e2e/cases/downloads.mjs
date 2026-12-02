@@ -55,7 +55,7 @@ export const DOWNLOAD_CASES = {
     await pref("network.proxy.http", "127.0.0.1");
     await pref("network.proxy.http_port", PROXY_PORT);
     await pref("network.proxy.type", 1);
-    // The switch is on the options page (and in the toolbar button's panel).
+    // The switch is on the options page (and the toolbar button's click).
     const popupUrl = `${s.base}options.html`;
     const granted = async (popup) => popup.evaluate("browser.permissions.contains({ permissions: ['proxy'] })");
     // One file through the lab's host: how many of its requests went through the proxy (the
@@ -385,7 +385,7 @@ export const DOWNLOAD_CASES = {
   async menus(t) {
     const all = ["mdm-link", "mdm-selected", "mdm-all", "mdm-images", "mdm-media"];
     // The toolbar button's own right-click menu, which Options don't change.
-    const toolbar = ["mdm-toolbar-exclude", "mdm-toolbar-help"];
+    const toolbar = ["mdm-toolbar-video", "mdm-toolbar-all", "mdm-toolbar-exclude", "mdm-toolbar-help"];
     const has = (popup) => Promise.all(all.map((id) => popup.evaluate(MENU_HAS(id)))).then((r) => all.filter((_, i) => r[i]));
     // The page's items, as the extension last made them (its toolbar button's follow "|").
     const page = (st) => String(st.menus || "").split(" | ")[0];
@@ -403,7 +403,7 @@ export const DOWNLOAD_CASES = {
       const back = await optionsReach(t, { browser_menu_hidden: [] }, (st) => page(st) === "link selected all images media", has);
       if (back.length !== 5) throw new Error(`ticked again: the browser's menu has ${back.join(", ")}`);
     }
-    return "5 items as installed, and the toolbar button's 2 (don't take this site's downloads, help); images and media unticked: the browser's menu has link, selected, all; ticked again: all 5";
+    return "5 items as installed, and the toolbar button's 4 (this page's video, its links, don't take this site's downloads, help); images and media unticked: the browser's menu has link, selected, all; ticked again: all 5";
   },
 
   // Files the browser would show or play, made downloads, DDM's (Chromium 128+, Firefox): typed

@@ -467,25 +467,16 @@
   "page_learn_more": {
     "message": "Ketahui lebih lanjut"
   },
-  "popup_video": {
+  "toolbar_video": {
     "message": "Muat turun video daripada halaman ini"
   },
-  "popup_all": {
+  "toolbar_all": {
     "message": "Muat turun semua pautan daripada halaman ini"
   },
-  "popup_no_links": {
+  "toolbar_no_links": {
     "message": "Halaman ini tiada pautan untuk dimuat turun."
   },
-  "popup_drm": {
+  "toolbar_drm": {
     "message": "Video atau bunyi halaman ini dilindungi salinan (DRM): tidak dapat dimuat turun."
-  },
-  "popup_status": {
-    "message": "Status dan bantuan"
-  },
-  "popup_options": {
-    "message": "Pilihan sambungan"
-  },
-  "popup_fix": {
-    "message": "Lihat apa yang perlu dilakukan"
   }
 }

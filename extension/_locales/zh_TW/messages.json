@@ -467,25 +467,16 @@
   "page_learn_more": {
     "message": "深入了解"
   },
-  "popup_video": {
+  "toolbar_video": {
     "message": "下載此頁面上的影片"
   },
-  "popup_all": {
+  "toolbar_all": {
     "message": "下載此頁面上的所有連結"
   },
-  "popup_no_links": {
+  "toolbar_no_links": {
     "message": "此頁面沒有可下載的連結。"
   },
-  "popup_drm": {
+  "toolbar_drm": {
     "message": "此頁面的影片或音訊受著作權保護 (DRM)，無法下載。"
-  },
-  "popup_status": {
-    "message": "狀態與說明"
-  },
-  "popup_options": {
-    "message": "擴充功能選項"
-  },
-  "popup_fix": {
-    "message": "查看處理方式"
   }
 }

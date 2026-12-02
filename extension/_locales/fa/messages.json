@@ -467,25 +467,16 @@
   "page_learn_more": {
     "message": "اطلاعات بیشتر"
   },
-  "popup_video": {
+  "toolbar_video": {
     "message": "بارگیری ویدیو از این صفحه"
   },
-  "popup_all": {
+  "toolbar_all": {
     "message": "بارگیری همه پیوندهای این صفحه"
   },
-  "popup_no_links": {
+  "toolbar_no_links": {
     "message": "این صفحه پیوندی برای بارگیری ندارد."
   },
-  "popup_drm": {
+  "toolbar_drm": {
     "message": "ویدیو یا صدای این صفحه در برابر کپی محافظت شده است (DRM): بارگیری آن ممکن نیست."
-  },
-  "popup_status": {
-    "message": "وضعیت و راهنما"
-  },
-  "popup_options": {
-    "message": "گزینه‌های افزونه"
-  },
-  "popup_fix": {
-    "message": "ببینید چه کار باید کرد"
   }
 }

@@ -467,25 +467,16 @@
   "page_learn_more": {
     "message": "Več o tem"
   },
-  "popup_video": {
+  "toolbar_video": {
     "message": "Prenesi video s te strani"
   },
-  "popup_all": {
+  "toolbar_all": {
     "message": "Prenesi vse povezave s te strani"
   },
-  "popup_no_links": {
+  "toolbar_no_links": {
     "message": "Ta stran nima povezav za prenos."
   },
-  "popup_drm": {
+  "toolbar_drm": {
     "message": "Video ali zvok na tej strani je zaščiten pred kopiranjem (DRM) in ga ni mogoče prenesti."
-  },
-  "popup_status": {
-    "message": "Stanje in pomoč"
-  },
-  "popup_options": {
-    "message": "Možnosti razširitve"
-  },
-  "popup_fix": {
-    "message": "Poglej, kaj storiti"
   }
 }

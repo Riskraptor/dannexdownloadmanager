@@ -467,25 +467,16 @@
   "page_learn_more": {
     "message": "Докладніше"
   },
-  "popup_video": {
+  "toolbar_video": {
     "message": "Завантажити відео з цієї сторінки"
   },
-  "popup_all": {
+  "toolbar_all": {
     "message": "Завантажити всі посилання з цієї сторінки"
   },
-  "popup_no_links": {
+  "toolbar_no_links": {
     "message": "На цій сторінці немає посилань для завантаження."
   },
-  "popup_drm": {
+  "toolbar_drm": {
     "message": "Відео або звук на цій сторінці захищено від копіювання (DRM): його не можна завантажити."
-  },
-  "popup_status": {
-    "message": "Стан і довідка"
-  },
-  "popup_options": {
-    "message": "Параметри розширення"
-  },
-  "popup_fix": {
-    "message": "Що робити"
   }
 }

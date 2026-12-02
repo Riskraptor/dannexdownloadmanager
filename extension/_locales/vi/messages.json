@@ -467,25 +467,16 @@
   "page_learn_more": {
     "message": "Tìm hiểu thêm"
   },
-  "popup_video": {
+  "toolbar_video": {
     "message": "Tải xuống video từ trang này"
   },
-  "popup_all": {
+  "toolbar_all": {
     "message": "Tải xuống tất cả liên kết từ trang này"
   },
-  "popup_no_links": {
+  "toolbar_no_links": {
     "message": "Trang này không có liên kết nào để tải xuống."
   },
-  "popup_drm": {
+  "toolbar_drm": {
     "message": "Video hoặc âm thanh của trang này được bảo vệ bản quyền (DRM) nên không thể tải xuống."
-  },
-  "popup_status": {
-    "message": "Trạng thái và trợ giúp"
-  },
-  "popup_options": {
-    "message": "Tùy chọn tiện ích"
-  },
-  "popup_fix": {
-    "message": "Xem cách xử lý"
   }
 }

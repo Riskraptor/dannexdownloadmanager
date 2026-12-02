@@ -461,6 +461,5 @@ async function ownPageMessage(m) {
   if (m.type === "remote-off") return remoteOff();
   // Turned off in DDM's Options: the status page's one button opens them there.
   if (m.type === "open-options") return { ok: Boolean((await native({ openOptions: true, page: "general" })).ok) };
-  if (/^popup(-\w+)?$/.test(m.type)) return popupMessage(m);
   return { ok: false };
 }

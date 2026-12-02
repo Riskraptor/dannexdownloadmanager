@@ -467,25 +467,16 @@
   "page_learn_more": {
     "message": "Научете повече"
   },
-  "popup_video": {
+  "toolbar_video": {
     "message": "Изтегляне на видео от тази страница"
   },
-  "popup_all": {
+  "toolbar_all": {
     "message": "Изтегляне на всички връзки от тази страница"
   },
-  "popup_no_links": {
+  "toolbar_no_links": {
     "message": "На тази страница няма връзки за изтегляне."
   },
-  "popup_drm": {
+  "toolbar_drm": {
     "message": "Видеото или звукът на тази страница са защитени срещу копиране (DRM): не могат да се изтеглят."
-  },
-  "popup_status": {
-    "message": "Състояние и помощ"
-  },
-  "popup_options": {
-    "message": "Опции на разширението"
-  },
-  "popup_fix": {
-    "message": "Вижте какво да направите"
   }
 }

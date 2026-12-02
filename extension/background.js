@@ -39,6 +39,6 @@ importScripts(
   "background/messages.js",
   "background/lookup.js",
   "background/played.js",
-  "background/panel.js",
+  "background/toolbar.js",
   "background/main.js",
 );

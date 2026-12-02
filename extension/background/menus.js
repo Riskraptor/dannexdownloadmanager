@@ -20,13 +20,16 @@ const MENU_NAMES = MENUS.map(([name]) => name);
 // are made again only when Options changes them (`syncMenus`), or always (`anew`: at install and
 // update, for the new version's texts). One at a time, each going by the rules as they are when
 // its turn comes: an install's and the first answer's never cross.
-// The toolbar button's own right-click menu: only what a person needs beside its click. Don't take
-// downloads from this site; Help (the status page: how things stand, what to do, the help page);
-// and, for the copy loaded from DDM's folder once DDM says the Chrome Web Store lists the
-// extension (`storeOffer`), the store's page. No Options item: the browser adds its own to an
-// extension that has an options page. A copy standing aside for the store's (`copies`) keeps Help
-// only.
+// The toolbar button's own right-click menu: only what a person needs beside its click (which
+// turns taking downloads off and on, as other download managers' buttons do: no panel opens).
+// The tab's video and its links for DDM (toolbar.js); Don't take downloads from this site; Help
+// (the status page: how things stand, what to do, the help page); and, for the copy loaded from
+// DDM's folder once DDM says the Chrome Web Store lists the extension (`storeOffer`), the store's
+// page. No Options item: the browser adds its own to an extension that has an options page. A
+// copy standing aside for the store's (`copies`) keeps Help only. Chromium shows six at most.
 const TOOLBAR_MENUS = [
+  ["video", "toolbar_video"],
+  ["all", "toolbar_all"],
   ["exclude", "toolbar_exclude"],
   ["help", "toolbar_help"],
   ["store", "toolbar_store"],
@@ -34,7 +37,7 @@ const TOOLBAR_MENUS = [
 function toolbarMenus(r, aside) {
   if (aside) return ["help"];
   const store = storeOffer(r) ? ["store"] : [];
-  return ["exclude", "help", ...store];
+  return ["video", "all", "exclude", "help", ...store];
 }
 
 // The Chrome Web Store's page for the copy loaded unpacked from DDM's folder (it never updates
@@ -224,6 +227,8 @@ function tabSite(tab) {
 // The toolbar button's right-click menu (TOOLBAR_MENUS).
 async function toolbarMenu(name, tab) {
   if (name === "help") return openStatusPage();
+  if (name === "video") return tabVideo(tab);
+  if (name === "all") return tabLinks(tab);
   if (name === "store") {
     const page = storeOffer(await storedRules());
     if (page) await Promise.resolve(ext.tabs.create({ url: page })).catch(() => {});

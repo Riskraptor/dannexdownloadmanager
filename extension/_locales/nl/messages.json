@@ -467,25 +467,16 @@
   "page_learn_more": {
     "message": "Meer informatie"
   },
-  "popup_video": {
+  "toolbar_video": {
     "message": "Video van deze pagina downloaden"
   },
-  "popup_all": {
+  "toolbar_all": {
     "message": "Alle koppelingen van deze pagina downloaden"
   },
-  "popup_no_links": {
+  "toolbar_no_links": {
     "message": "Deze pagina heeft geen koppelingen om te downloaden."
   },
-  "popup_drm": {
+  "toolbar_drm": {
     "message": "De video of het geluid van deze pagina is tegen kopiëren beveiligd (DRM): het kan niet worden gedownload."
-  },
-  "popup_status": {
-    "message": "Status en hulp"
-  },
-  "popup_options": {
-    "message": "Extensieopties"
-  },
-  "popup_fix": {
-    "message": "Bekijk wat u moet doen"
   }
 }

@@ -467,25 +467,16 @@
   "page_learn_more": {
     "message": "আরও জানুন"
   },
-  "popup_video": {
+  "toolbar_video": {
     "message": "এই পৃষ্ঠার ভিডিও ডাউনলোড করুন"
   },
-  "popup_all": {
+  "toolbar_all": {
     "message": "এই পৃষ্ঠার সব লিঙ্ক ডাউনলোড করুন"
   },
-  "popup_no_links": {
+  "toolbar_no_links": {
     "message": "এই পৃষ্ঠায় ডাউনলোড করার মতো কোনো লিঙ্ক নেই।"
   },
-  "popup_drm": {
+  "toolbar_drm": {
     "message": "এই পৃষ্ঠার ভিডিও বা শব্দ কপি-সুরক্ষিত (DRM): এটি ডাউনলোড করা যায় না।"
-  },
-  "popup_status": {
-    "message": "অবস্থা ও সহায়তা"
-  },
-  "popup_options": {
-    "message": "এক্সটেনশনের বিকল্প"
-  },
-  "popup_fix": {
-    "message": "কী করতে হবে দেখুন"
   }
 }

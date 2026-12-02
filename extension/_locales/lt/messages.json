@@ -467,25 +467,16 @@
   "page_learn_more": {
     "message": "Sužinoti daugiau"
   },
-  "popup_video": {
+  "toolbar_video": {
     "message": "Atsisiųsti vaizdo įrašą iš šio puslapio"
   },
-  "popup_all": {
+  "toolbar_all": {
     "message": "Atsisiųsti visas šio puslapio nuorodas"
   },
-  "popup_no_links": {
+  "toolbar_no_links": {
     "message": "Šiame puslapyje nėra atsisiunčiamų nuorodų."
   },
-  "popup_drm": {
+  "toolbar_drm": {
     "message": "Šio puslapio vaizdo ar garso įrašas apsaugotas nuo kopijavimo (DRM): jo atsisiųsti negalima."
-  },
-  "popup_status": {
-    "message": "Būsena ir žinynas"
-  },
-  "popup_options": {
-    "message": "Plėtinio parinktys"
-  },
-  "popup_fix": {
-    "message": "Žiūrėti, ką daryti"
   }
 }

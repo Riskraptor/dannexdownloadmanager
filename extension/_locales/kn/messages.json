@@ -467,25 +467,16 @@
   "page_learn_more": {
     "message": "ಇನ್ನಷ್ಟು ತಿಳಿಯಿರಿ"
   },
-  "popup_video": {
+  "toolbar_video": {
     "message": "ಈ ಪುಟದ ವೀಡಿಯೊ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ"
   },
-  "popup_all": {
+  "toolbar_all": {
     "message": "ಈ ಪುಟದ ಎಲ್ಲಾ ಲಿಂಕ್‌ಗಳನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ"
   },
-  "popup_no_links": {
+  "toolbar_no_links": {
     "message": "ಈ ಪುಟದಲ್ಲಿ ಡೌನ್‌ಲೋಡ್ ಮಾಡಲು ಲಿಂಕ್‌ಗಳಿಲ್ಲ."
   },
-  "popup_drm": {
+  "toolbar_drm": {
     "message": "ಈ ಪುಟದ ವೀಡಿಯೊ ಅಥವಾ ಧ್ವನಿ ನಕಲು-ರಕ್ಷಿತವಾಗಿದೆ (DRM): ಅದನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಿಲ್ಲ."
-  },
-  "popup_status": {
-    "message": "ಸ್ಥಿತಿ ಮತ್ತು ಸಹಾಯ"
-  },
-  "popup_options": {
-    "message": "ವಿಸ್ತರಣೆ ಆಯ್ಕೆಗಳು"
-  },
-  "popup_fix": {
-    "message": "ಏನು ಮಾಡಬೇಕೆಂದು ನೋಡಿ"
   }
 }

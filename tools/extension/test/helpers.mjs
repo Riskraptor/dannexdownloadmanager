@@ -1,9 +1,10 @@
 // What more than one area's checks use: the toolbar button as drawn, the copies' IDs, Download
 // panels as installed, a made MP4, a webRequest answer. Plain definitions: nothing here checks.
 
-// The toolbar button's right-click menu: only what a person needs beside its click, on the button
-// only (the browser adds its own Options item: none of ours).
-export const TOOLBAR_ITEMS = ["mdm-toolbar-exclude", "mdm-toolbar-help"];
+// The toolbar button's right-click menu: only what a person needs beside its click (which turns
+// taking downloads off and on: no panel), on the button only (the browser adds its own Options
+// item: none of ours).
+export const TOOLBAR_ITEMS = ["mdm-toolbar-video", "mdm-toolbar-all", "mdm-toolbar-exclude", "mdm-toolbar-help"];
 export const toolbarItems = (calls) => {
   const at = calls.map((c) => c[0]).lastIndexOf("menu-clear");
   return calls.slice(at + 1).filter((c) => c[0] === "menu-item" && c[1].contexts.includes("action")).map((c) => c[1].id);

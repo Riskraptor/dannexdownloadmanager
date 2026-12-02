@@ -467,25 +467,16 @@
   "page_learn_more": {
     "message": "Les mer"
   },
-  "popup_video": {
+  "toolbar_video": {
     "message": "Last ned video fra denne siden"
   },
-  "popup_all": {
+  "toolbar_all": {
     "message": "Last ned alle koblinger fra denne siden"
   },
-  "popup_no_links": {
+  "toolbar_no_links": {
     "message": "Denne siden har ingen koblinger å laste ned."
   },
-  "popup_drm": {
+  "toolbar_drm": {
     "message": "Videoen eller lyden på denne siden er kopibeskyttet (DRM): den kan ikke lastes ned."
-  },
-  "popup_status": {
-    "message": "Status og hjelp"
-  },
-  "popup_options": {
-    "message": "Alternativer for utvidelsen"
-  },
-  "popup_fix": {
-    "message": "Se hva du kan gjøre"
   }
 }

@@ -467,25 +467,16 @@
   "page_learn_more": {
     "message": "Lisätietoja"
   },
-  "popup_video": {
+  "toolbar_video": {
     "message": "Lataa video tältä sivulta"
   },
-  "popup_all": {
+  "toolbar_all": {
     "message": "Lataa kaikki tämän sivun linkit"
   },
-  "popup_no_links": {
+  "toolbar_no_links": {
     "message": "Tällä sivulla ei ole ladattavia linkkejä."
   },
-  "popup_drm": {
+  "toolbar_drm": {
     "message": "Tämän sivun video tai ääni on kopiosuojattu (DRM): sitä ei voi ladata."
-  },
-  "popup_status": {
-    "message": "Tila ja ohje"
-  },
-  "popup_options": {
-    "message": "Laajennuksen asetukset"
-  },
-  "popup_fix": {
-    "message": "Katso, mitä tehdä"
   }
 }

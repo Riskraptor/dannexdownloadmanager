@@ -467,25 +467,16 @@
   "page_learn_more": {
     "message": "વધુ જાણો"
   },
-  "popup_video": {
+  "toolbar_video": {
     "message": "આ પાનામાંથી વિડિઓ ડાઉનલોડ કરો"
   },
-  "popup_all": {
+  "toolbar_all": {
     "message": "આ પાનાની બધી લિંક ડાઉનલોડ કરો"
   },
-  "popup_no_links": {
+  "toolbar_no_links": {
     "message": "આ પાના પર ડાઉનલોડ કરવા માટે કોઈ લિંક નથી."
   },
-  "popup_drm": {
+  "toolbar_drm": {
     "message": "આ પાનાનો વિડિઓ કે ધ્વનિ કૉપિ-સુરક્ષિત (DRM) છે: તે ડાઉનલોડ કરી શકાતો નથી."
-  },
-  "popup_status": {
-    "message": "સ્થિતિ અને મદદ"
-  },
-  "popup_options": {
-    "message": "એક્સ્ટેન્શન વિકલ્પો"
-  },
-  "popup_fix": {
-    "message": "શું કરવું તે જુઓ"
   }
 }

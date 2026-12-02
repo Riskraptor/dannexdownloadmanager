@@ -467,25 +467,16 @@
   "page_learn_more": {
     "message": "Læs mere"
   },
-  "popup_video": {
+  "toolbar_video": {
     "message": "Download video fra denne side"
   },
-  "popup_all": {
+  "toolbar_all": {
     "message": "Download alle links fra denne side"
   },
-  "popup_no_links": {
+  "toolbar_no_links": {
     "message": "Denne side har ingen links at downloade."
   },
-  "popup_drm": {
+  "toolbar_drm": {
     "message": "Videoen eller lyden på denne side er kopibeskyttet (DRM): den kan ikke downloades."
-  },
-  "popup_status": {
-    "message": "Status og hjælp"
-  },
-  "popup_options": {
-    "message": "Indstillinger for udvidelsen"
-  },
-  "popup_fix": {
-    "message": "Se, hvad du skal gøre"
   }
 }
