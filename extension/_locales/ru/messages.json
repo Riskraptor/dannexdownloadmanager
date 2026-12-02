@@ -215,6 +215,12 @@
   "video_pick_waiting": {
     "message": "Загрузка начнётся, как только DDM будет готов…"
   },
+  "video_joins": {
+    "message": "объединено"
+  },
+  "video_joins_title": {
+    "message": "Видео и звук хранятся отдельно: они объединяются в один файл"
+  },
   "video_pick_gone": {
     "message": "Это качество недоступно: выберите другое"
   },
@@ -313,6 +319,24 @@
   },
   "options_what_to_do": {
     "message": "Что делать"
+  },
+  "options_keys": {
+    "message": "Клавиши, зажатые при щелчке по ссылке"
+  },
+  "options_key_prevent": {
+    "message": "Пусть браузер скачивает файл"
+  },
+  "options_key_force": {
+    "message": "Скачивать с помощью DDM любой файл"
+  },
+  "options_key_take": {
+    "message": "Скачивать с помощью DDM только файл, на который ведёт ссылка"
+  },
+  "options_key_none": {
+    "message": "Нет"
+  },
+  "options_keys_note": {
+    "message": "То же, что «Клавиши...» в параметрах Dannex Download Manager. Клавиша, выбранная в одном списке, не используется в остальных."
   },
   "options_more": {
     "message": "Дополнительно"

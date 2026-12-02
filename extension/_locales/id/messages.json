@@ -215,6 +215,12 @@
   "video_pick_waiting": {
     "message": "Dimulai segera setelah DDM siap…"
   },
+  "video_joins": {
+    "message": "gabung"
+  },
+  "video_joins_title": {
+    "message": "Gambar dan suaranya terpisah: keduanya digabungkan menjadi satu file"
+  },
   "video_pick_gone": {
     "message": "Kualitas itu tidak tersedia: pilih yang lain"
   },
@@ -313,6 +319,24 @@
   },
   "options_what_to_do": {
     "message": "Lihat yang perlu dilakukan"
+  },
+  "options_keys": {
+    "message": "Tombol yang ditahan saat mengklik tautan"
+  },
+  "options_key_prevent": {
+    "message": "Biarkan browser yang mengunduh"
+  },
+  "options_key_force": {
+    "message": "Unduh dengan DDM, apa pun jenisnya"
+  },
+  "options_key_take": {
+    "message": "Unduh hanya file yang dituju dengan DDM"
+  },
+  "options_key_none": {
+    "message": "Tidak ada"
+  },
+  "options_keys_note": {
+    "message": "Sama seperti Tombol... di Opsi Dannex Download Manager. Tombol yang dipilih untuk satu daftar tidak berlaku untuk daftar lainnya."
   },
   "options_more": {
     "message": "Lainnya"

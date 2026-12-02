@@ -431,7 +431,7 @@
     <!-- The Player tab's large title. -->
     <string name="player_title">Player</string>
     <!-- Under the Player tab's title. -->
-    <string name="player_subtitle">Dannex Player</string>
+    <string name="player_subtitle" translatable="false">Dannex Player</string>
     <!-- Under "Open a file". -->
     <string name="open_file_summary">A video or a sound on this phone</string>
     <!-- The Player tab: where the person left off. -->
@@ -523,7 +523,7 @@
     <!-- Settings section: torrents. -->
     <string name="settings_torrents">Torrents</string>
     <!-- Settings section: the player. -->
-    <string name="settings_player">Dannex Player</string>
+    <string name="settings_player" translatable="false">Dannex Player</string>
     <!-- Settings section: paired computers. -->
     <string name="settings_computers">Computers</string>
     <!-- Settings section: how the app looks. -->
@@ -549,7 +549,7 @@
     <!-- The folder dialog's text. -->
     <string name="folder_choose_text">Pick any folder, on the phone or a memory card, with Android\'s folder picker.</string>
     <!-- The folder dialog: back to Download/Dannex. -->
-    <string name="folder_use_default">Download/Dannex</string>
+    <string name="folder_use_default" translatable="false">Download/Dannex</string>
     <!-- The folder dialog: back to the downloads' folder. -->
     <string name="folder_use_same">Same as downloads</string>
     <!-- The folder dialog: open the picker. -->
@@ -583,7 +583,7 @@
     <!-- Setting: where downloads are saved. -->
     <string name="setting_folder">Phone downloads</string>
     <!-- The default download folder. -->
-    <string name="setting_folder_default">Download/Dannex</string>
+    <string name="setting_folder_default" translatable="false">Download/Dannex</string>
     <!-- Setting: connections per file. -->
     <string name="setting_connections">Connections per file</string>
     <!-- Setting: files downloaded at the same time. -->

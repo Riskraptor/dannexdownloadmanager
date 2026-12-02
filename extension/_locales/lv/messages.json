@@ -215,6 +215,12 @@
   "video_pick_waiting": {
     "message": "Sāksies, tiklīdz DDM būs gatavs…"
   },
+  "video_joins": {
+    "message": "savienots"
+  },
+  "video_joins_title": {
+    "message": "Tā attēls un skaņa ir atsevišķi: tās tiek savienotas vienā failā"
+  },
   "video_pick_gone": {
     "message": "Šī kvalitāte nav pieejama: izvēlieties citu"
   },
@@ -313,6 +319,24 @@
   },
   "options_what_to_do": {
     "message": "Skatīt, kas jādara"
+  },
+  "options_keys": {
+    "message": "Taustiņi, turot nospiestu, noklikšķinot uz saites"
+  },
+  "options_key_prevent": {
+    "message": "Ļaut pārlūkprogrammai lejupielādēt"
+  },
+  "options_key_force": {
+    "message": "Lejupielādēt ar DDM neatkarīgi no veida"
+  },
+  "options_key_take": {
+    "message": "Lejupielādēt ar DDM tikai failu, uz kuru tas ved"
+  },
+  "options_key_none": {
+    "message": "Nav"
+  },
+  "options_keys_note": {
+    "message": "Tas pats, kas Dannex Download Manager iestatījumos Taustiņi... Taustiņš, kas izvēlēts vienā sarakstā, netiek izmantots citos."
   },
   "options_more": {
     "message": "Vairāk"

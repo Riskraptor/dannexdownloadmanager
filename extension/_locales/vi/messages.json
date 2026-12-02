@@ -215,6 +215,12 @@
   "video_pick_waiting": {
     "message": "Sẽ bắt đầu ngay khi DDM sẵn sàng…"
   },
+  "video_joins": {
+    "message": "ghép"
+  },
+  "video_joins_title": {
+    "message": "Hình ảnh và âm thanh được tách riêng: chúng sẽ được ghép thành một tệp"
+  },
   "video_pick_gone": {
     "message": "Chất lượng đó không có sẵn: hãy chọn chất lượng khác"
   },
@@ -313,6 +319,24 @@
   },
   "options_what_to_do": {
     "message": "Xem cách xử lý"
+  },
+  "options_keys": {
+    "message": "Phím giữ khi nhấp vào liên kết"
+  },
+  "options_key_prevent": {
+    "message": "Để trình duyệt tải xuống"
+  },
+  "options_key_force": {
+    "message": "Tải xuống bằng DDM, bất kể loại tệp"
+  },
+  "options_key_take": {
+    "message": "Chỉ tải tệp mà liên kết dẫn đến bằng DDM"
+  },
+  "options_key_none": {
+    "message": "Không có"
+  },
+  "options_keys_note": {
+    "message": "Giống với Phím... trong Tùy chọn của Dannex Download Manager. Phím đã chọn ở một danh sách sẽ không còn khả dụng ở các danh sách khác."
   },
   "options_more": {
     "message": "Thêm"

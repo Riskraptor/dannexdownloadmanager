@@ -215,6 +215,12 @@
   "video_pick_waiting": {
     "message": "Démarrage dès que DDM est prêt…"
   },
+  "video_joins": {
+    "message": "fusionné"
+  },
+  "video_joins_title": {
+    "message": "Son image et son son sont séparés : ils sont réunis dans un seul fichier"
+  },
   "video_pick_gone": {
     "message": "Cette qualité n’est pas disponible : choisissez-en une autre"
   },
@@ -313,6 +319,24 @@
   },
   "options_what_to_do": {
     "message": "Voir quoi faire"
+  },
+  "options_keys": {
+    "message": "Touches maintenues en cliquant sur un lien"
+  },
+  "options_key_prevent": {
+    "message": "Laisser le navigateur télécharger"
+  },
+  "options_key_force": {
+    "message": "Télécharger avec DDM, quel que soit le type"
+  },
+  "options_key_take": {
+    "message": "Télécharger uniquement le fichier vers lequel il mène avec DDM"
+  },
+  "options_key_none": {
+    "message": "Aucune"
+  },
+  "options_keys_note": {
+    "message": "Identique à Touches... dans les Options de Dannex Download Manager. Une touche choisie pour une liste est retirée des autres."
   },
   "options_more": {
     "message": "Plus"

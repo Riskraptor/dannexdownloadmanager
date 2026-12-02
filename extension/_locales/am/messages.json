@@ -215,6 +215,12 @@
   "video_pick_waiting": {
     "message": "DDM ዝግጁ እንደሆነ ይጀምራል…"
   },
+  "video_joins": {
+    "message": "የተጣመረ"
+  },
+  "video_joins_title": {
+    "message": "ምስሉና ድምፁ ተለያይተዋል፦ ወደ አንድ ፋይል ይጣመራሉ"
+  },
   "video_pick_gone": {
     "message": "ያ ጥራት አይገኝም፦ ሌላ ይምረጡ"
   },
@@ -313,6 +319,24 @@
   },
   "options_what_to_do": {
     "message": "ምን ማድረግ እንዳለብዎት ይመልከቱ"
+  },
+  "options_keys": {
+    "message": "ሊንክ ላይ ሲጫኑ የተያዙ ቁልፎች"
+  },
+  "options_key_prevent": {
+    "message": "አሳሹ እንዲያወርደው ያድርጉ"
+  },
+  "options_key_force": {
+    "message": "በDDM ያውርዱት፣ ምንም ዓይነት ቢሆን"
+  },
+  "options_key_take": {
+    "message": "ወደሚመራው ፋይል ብቻ በDDM ያውርዱ"
+  },
+  "options_key_none": {
+    "message": "ምንም"
+  },
+  "options_keys_note": {
+    "message": "ከDannex Download Manager ቅንብሮች ውስጥ እንደ Keys... ነው። ለአንድ ዝርዝር የተመረጠ ቁልፍ ለሌሎቹ አይሠራም።"
   },
   "options_more": {
     "message": "ተጨማሪ"

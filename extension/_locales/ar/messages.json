@@ -215,6 +215,12 @@
   "video_pick_waiting": {
     "message": "سيبدأ فور جاهزية DDM…"
   },
+  "video_joins": {
+    "message": "مدمج"
+  },
+  "video_joins_title": {
+    "message": "صورته وصوته منفصلان: يدمجان في ملف واحد"
+  },
   "video_pick_gone": {
     "message": "هذه الجودة غير متاحة: اختر أخرى"
   },
@@ -313,6 +319,24 @@
   },
   "options_what_to_do": {
     "message": "اعرف ما يجب فعله"
+  },
+  "options_keys": {
+    "message": "مفاتيح مضغوطة أثناء النقر على رابط"
+  },
+  "options_key_prevent": {
+    "message": "اترك المستعرض يتولى التنزيل"
+  },
+  "options_key_force": {
+    "message": "نزله باستخدام DDM، أيا كان نوعه"
+  },
+  "options_key_take": {
+    "message": "نزل الملف الذي يشير إليه فقط باستخدام DDM"
+  },
+  "options_key_none": {
+    "message": "لا شيء"
+  },
+  "options_keys_note": {
+    "message": "هو نفسه مفاتيح... في خيارات Dannex Download Manager. المفتاح المختار لقائمة واحدة لا يستخدم في القوائم الأخرى."
   },
   "options_more": {
     "message": "المزيد"

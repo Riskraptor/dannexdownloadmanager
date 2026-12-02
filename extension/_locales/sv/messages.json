@@ -215,6 +215,12 @@
   "video_pick_waiting": {
     "message": "Startar så snart DDM är klart…"
   },
+  "video_joins": {
+    "message": "sammanfogad"
+  },
+  "video_joins_title": {
+    "message": "Bild och ljud är separata: de sammanfogas till en fil"
+  },
   "video_pick_gone": {
     "message": "Den kvaliteten är inte tillgänglig: Välj en annan"
   },
@@ -313,6 +319,24 @@
   },
   "options_what_to_do": {
     "message": "Se vad du kan göra"
+  },
+  "options_keys": {
+    "message": "Tangenter som hålls nere när en länk klickas"
+  },
+  "options_key_prevent": {
+    "message": "Låt webbläsaren ladda ned den"
+  },
+  "options_key_force": {
+    "message": "Ladda ned med DDM, oavsett typ"
+  },
+  "options_key_take": {
+    "message": "Ladda bara ned filen den leder till med DDM"
+  },
+  "options_key_none": {
+    "message": "Ingen"
+  },
+  "options_keys_note": {
+    "message": "Samma som Tangenter... i Dannex Download Managers inställningar. En tangent som väljs för en lista tas bort från de andra."
   },
   "options_more": {
     "message": "Mer"

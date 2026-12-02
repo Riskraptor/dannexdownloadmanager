@@ -1,5 +1,5 @@
 """Machine-translate the website (every page build.py makes, the help pages included) into the
-languages of sitei18n.LANGS, through the Claude API (Claude Opus 5.5, as the app's catalogs).
+languages of sitei18n.LANGS, through the Claude API (Claude Haiku 5.5, as the app's catalogs).
 
     python tools/website/translate_site.py --status              # what each language still lacks
     python tools/website/translate_site.py --langs es --dry-run  # what would be sent, and its cost

@@ -215,6 +215,12 @@
   "video_pick_waiting": {
     "message": "Start zodra DDM klaar is…"
   },
+  "video_joins": {
+    "message": "samengevoegd"
+  },
+  "video_joins_title": {
+    "message": "Beeld en geluid zijn apart: ze worden samengevoegd tot één bestand"
+  },
   "video_pick_gone": {
     "message": "Die kwaliteit is niet beschikbaar: kies een andere"
   },
@@ -313,6 +319,24 @@
   },
   "options_what_to_do": {
     "message": "Bekijk wat u moet doen"
+  },
+  "options_keys": {
+    "message": "Toetsen die worden ingedrukt bij het klikken op een koppeling"
+  },
+  "options_key_prevent": {
+    "message": "De browser laten downloaden"
+  },
+  "options_key_force": {
+    "message": "Downloaden met DDM, wat het ook is"
+  },
+  "options_key_take": {
+    "message": "Alleen het bestand waarnaar het leidt downloaden met DDM"
+  },
+  "options_key_none": {
+    "message": "Geen"
+  },
+  "options_keys_note": {
+    "message": "Hetzelfde als Toetsen... in de opties van Dannex Download Manager. Een toets die voor de ene lijst is gekozen, blijft uit de andere lijsten."
   },
   "options_more": {
     "message": "Meer"

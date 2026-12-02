@@ -215,6 +215,12 @@
   "video_pick_waiting": {
     "message": "DDM तयार होताच सुरू होते…"
   },
+  "video_joins": {
+    "message": "जोडलेले"
+  },
+  "video_joins_title": {
+    "message": "याचे चित्र आणि आवाज वेगळे आहेत: ते एका फाइलमध्ये जोडले जातात"
+  },
   "video_pick_gone": {
     "message": "ती गुणवत्ता उपलब्ध नाही: दुसरी निवडा"
   },
@@ -313,6 +319,24 @@
   },
   "options_what_to_do": {
     "message": "काय करायचे ते पहा"
+  },
+  "options_keys": {
+    "message": "दुव्यावर क्लिक करताना धरून ठेवायची की"
+  },
+  "options_key_prevent": {
+    "message": "ब्राउझरला डाउनलोड करू द्या"
+  },
+  "options_key_force": {
+    "message": "DDM ने कोणताही प्रकार असला तरी डाउनलोड करा"
+  },
+  "options_key_take": {
+    "message": "केवळ त्या दुव्याने दिलेली फाइल DDM ने डाउनलोड करा"
+  },
+  "options_key_none": {
+    "message": "काहीही नाही"
+  },
+  "options_keys_note": {
+    "message": "Dannex Download Manager च्या Options मधील Keys... प्रमाणेच. एका यादीसाठी निवडलेली की इतर यादींमधून काढली जाते."
   },
   "options_more": {
     "message": "अधिक"

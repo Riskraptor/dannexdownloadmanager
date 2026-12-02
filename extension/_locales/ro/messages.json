@@ -215,6 +215,12 @@
   "video_pick_waiting": {
     "message": "Pornește imediat ce DDM este gata…"
   },
+  "video_joins": {
+    "message": "unit"
+  },
+  "video_joins_title": {
+    "message": "Imaginea și sunetul său sunt separate: sunt unite într-un singur fișier"
+  },
   "video_pick_gone": {
     "message": "Calitatea aceasta nu este disponibilă: alegeți alta"
   },
@@ -313,6 +319,24 @@
   },
   "options_what_to_do": {
     "message": "Vedeți ce aveți de făcut"
+  },
+  "options_keys": {
+    "message": "Taste ținute apăsate în timp ce faceți clic pe un link"
+  },
+  "options_key_prevent": {
+    "message": "Lasă browserul să descarce fișierul"
+  },
+  "options_key_force": {
+    "message": "Descarcă-l cu DDM, indiferent de tip"
+  },
+  "options_key_take": {
+    "message": "Descarcă doar fișierul către care duce cu DDM"
+  },
+  "options_key_none": {
+    "message": "Niciuna"
+  },
+  "options_keys_note": {
+    "message": "Aceleași ca Taste... din Opțiunile Dannex Download Manager. O tastă aleasă pentru o listă o scoate din celelalte."
   },
   "options_more": {
     "message": "Mai mult"

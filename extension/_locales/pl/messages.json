@@ -215,6 +215,12 @@
   "video_pick_waiting": {
     "message": "Pobieranie rozpocznie się, gdy tylko DDM będzie gotowy…"
   },
+  "video_joins": {
+    "message": "połączone"
+  },
+  "video_joins_title": {
+    "message": "Obraz i dźwięk są rozdzielone: zostaną połączone w jeden plik"
+  },
   "video_pick_gone": {
     "message": "Ta jakość jest niedostępna: wybierz inną"
   },
@@ -313,6 +319,24 @@
   },
   "options_what_to_do": {
     "message": "Zobacz, co zrobić"
+  },
+  "options_keys": {
+    "message": "Klawisze przytrzymywane podczas klikania linku"
+  },
+  "options_key_prevent": {
+    "message": "Pozwól przeglądarce pobrać plik"
+  },
+  "options_key_force": {
+    "message": "Pobierz z DDM, niezależnie od typu"
+  },
+  "options_key_take": {
+    "message": "Pobierz z DDM tylko plik, do którego prowadzi"
+  },
+  "options_key_none": {
+    "message": "Brak"
+  },
+  "options_keys_note": {
+    "message": "Tak samo jak Klawisze... w Opcjach Dannex Download Manager. Klawisz wybrany dla jednej listy nie jest dostępny na pozostałych."
   },
   "options_more": {
     "message": "Więcej"

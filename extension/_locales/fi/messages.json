@@ -215,6 +215,12 @@
   "video_pick_waiting": {
     "message": "Aloitetaan heti, kun DDM on valmis…"
   },
+  "video_joins": {
+    "message": "yhdistetty"
+  },
+  "video_joins_title": {
+    "message": "Kuvan ja äänen tiedostot ovat erillään: ne yhdistetään yhdeksi tiedostoksi"
+  },
   "video_pick_gone": {
     "message": "Tämä laatu ei ole saatavilla: valitse toinen"
   },
@@ -313,6 +319,24 @@
   },
   "options_what_to_do": {
     "message": "Katso, mitä tehdä"
+  },
+  "options_keys": {
+    "message": "Linkkiä napsautettaessa pidettävät näppäimet"
+  },
+  "options_key_prevent": {
+    "message": "Anna selaimen ladata tiedosto"
+  },
+  "options_key_force": {
+    "message": "Lataa DDM:llä, mikä tahansa tiedosto se onkin"
+  },
+  "options_key_take": {
+    "message": "Lataa DDM:llä vain linkin tiedosto"
+  },
+  "options_key_none": {
+    "message": "Ei mitään"
+  },
+  "options_keys_note": {
+    "message": "Sama kuin Dannex Download Manager-ohjelman Asetukset-kohdan Näppäimet... Yhdelle luettelolle valittu näppäin poistuu muista."
   },
   "options_more": {
     "message": "Lisää"

@@ -215,6 +215,12 @@
   "video_pick_waiting": {
     "message": "DDM ಸಿದ್ಧವಾದ ತಕ್ಷಣ ಪ್ರಾರಂಭವಾಗುತ್ತದೆ…"
   },
+  "video_joins": {
+    "message": "ಜೋಡಿಸಲಾಗಿದೆ"
+  },
+  "video_joins_title": {
+    "message": "ಇದರ ಚಿತ್ರ ಮತ್ತು ಧ್ವನಿ ಬೇರೆಯಾಗಿವೆ: ಅವುಗಳನ್ನು ಒಂದೇ ಫೈಲ್ ಆಗಿ ಜೋಡಿಸಲಾಗುತ್ತದೆ"
+  },
   "video_pick_gone": {
     "message": "ಆ ಗುಣಮಟ್ಟ ಲಭ್ಯವಿಲ್ಲ: ಬೇರೆಯದನ್ನು ಆರಿಸಿ"
   },
@@ -313,6 +319,24 @@
   },
   "options_what_to_do": {
     "message": "ಏನು ಮಾಡಬೇಕೆಂದು ನೋಡಿ"
+  },
+  "options_keys": {
+    "message": "ಲಿಂಕ್ ಕ್ಲಿಕ್ ಮಾಡುವಾಗ ಹಿಡಿದಿರುವ ಕೀಗಳು"
+  },
+  "options_key_prevent": {
+    "message": "ಡೌನ್‌ಲೋಡ್ ಅನ್ನು ಬ್ರೌಸರ್‌ಗೆ ಬಿಡಿ"
+  },
+  "options_key_force": {
+    "message": "ಇದು ಯಾವುದೇ ಪ್ರಕಾರದ್ದಾಗಿದ್ದರೂ DDM ಮೂಲಕ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ"
+  },
+  "options_key_take": {
+    "message": "ಲಿಂಕ್ ಕೊಂಡೊಯ್ಯುವ ಫೈಲ್ ಅನ್ನು ಮಾತ್ರ DDM ಮೂಲಕ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ"
+  },
+  "options_key_none": {
+    "message": "ಯಾವುದೂ ಇಲ್ಲ"
+  },
+  "options_keys_note": {
+    "message": "Dannex Download Manager ನ Options ನಲ್ಲಿರುವ Keys... ನಂತೆಯೇ. ಒಂದು ಪಟ್ಟಿಗೆ ಆಯ್ಕೆ ಮಾಡಿದ ಕೀ ಇತರ ಪಟ್ಟಿಗಳಿಂದ ತೆಗೆದುಹಾಕಲ್ಪಡುತ್ತದೆ."
   },
   "options_more": {
     "message": "ಇನ್ನಷ್ಟು"

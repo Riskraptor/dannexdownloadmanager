@@ -215,6 +215,12 @@
   "video_pick_waiting": {
     "message": "DDM 就緒後會立即開始…"
   },
+  "video_joins": {
+    "message": "已合併"
+  },
+  "video_joins_title": {
+    "message": "影像與聲音分開：會合併為一個檔案"
+  },
   "video_pick_gone": {
     "message": "沒有此畫質：請選擇其他畫質"
   },
@@ -313,6 +319,24 @@
   },
   "options_what_to_do": {
     "message": "查看處理方式"
+  },
+  "options_keys": {
+    "message": "點擊連結時按住的按鍵"
+  },
+  "options_key_prevent": {
+    "message": "交由瀏覽器下載"
+  },
+  "options_key_force": {
+    "message": "使用 DDM 下載，不論檔案類型"
+  },
+  "options_key_take": {
+    "message": "僅使用 DDM 下載連結指向的檔案"
+  },
+  "options_key_none": {
+    "message": "無"
+  },
+  "options_keys_note": {
+    "message": "與 Dannex Download Manager 選項中的「按鍵...」相同。為某一清單選擇的按鍵，會從其他清單中移除。"
   },
   "options_more": {
     "message": "更多"

@@ -215,6 +215,12 @@
   "video_pick_waiting": {
     "message": "S’iniciarà tan bon punt DDM estigui a punt…"
   },
+  "video_joins": {
+    "message": "unit"
+  },
+  "video_joins_title": {
+    "message": "La imatge i el so estan separats: s’uneixen en un sol fitxer"
+  },
   "video_pick_gone": {
     "message": "Aquesta qualitat no està disponible: tria’n una altra"
   },
@@ -313,6 +319,24 @@
   },
   "options_what_to_do": {
     "message": "Veure què cal fer"
+  },
+  "options_keys": {
+    "message": "Tecles premudes en fer clic en un enllaç"
+  },
+  "options_key_prevent": {
+    "message": "Deixa que el navegador ho baixi"
+  },
+  "options_key_force": {
+    "message": "Baixa-ho amb DDM, sigui el que sigui"
+  },
+  "options_key_take": {
+    "message": "Baixa només el fitxer al qual porta amb DDM"
+  },
+  "options_key_none": {
+    "message": "Cap"
+  },
+  "options_keys_note": {
+    "message": "El mateix que Tecles... a les opcions de Dannex Download Manager. Una tecla triada en una llista deixa les altres."
   },
   "options_more": {
     "message": "Més"

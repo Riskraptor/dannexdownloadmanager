@@ -215,6 +215,12 @@
   "video_pick_waiting": {
     "message": "DDM の準備ができ次第、開始します…"
   },
+  "video_joins": {
+    "message": "結合"
+  },
+  "video_joins_title": {
+    "message": "映像と音声が分かれているため、1 つのファイルに結合されます"
+  },
   "video_pick_gone": {
     "message": "その画質は利用できません: 別の画質を選んでください"
   },
@@ -313,6 +319,24 @@
   },
   "options_what_to_do": {
     "message": "対処方法を見る"
+  },
+  "options_keys": {
+    "message": "リンクをクリックするときに押すキー"
+  },
+  "options_key_prevent": {
+    "message": "ブラウザーでダウンロード"
+  },
+  "options_key_force": {
+    "message": "種類に関係なく DDM でダウンロード"
+  },
+  "options_key_take": {
+    "message": "リンク先のファイルのみを DDM でダウンロード"
+  },
+  "options_key_none": {
+    "message": "なし"
+  },
+  "options_keys_note": {
+    "message": "Dannex Download Manager のオプションの [キー...] と同じです。一方のリストで選んだキーは、他のリストでは使えません。"
   },
   "options_more": {
     "message": "その他"

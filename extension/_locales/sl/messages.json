@@ -215,6 +215,12 @@
   "video_pick_waiting": {
     "message": "Začne se takoj, ko bo DDM pripravljen…"
   },
+  "video_joins": {
+    "message": "združeno"
+  },
+  "video_joins_title": {
+    "message": "Slika in zvok sta ločena: združita se v eno datoteko"
+  },
   "video_pick_gone": {
     "message": "Ta kakovost ni na voljo: izberite drugo"
   },
@@ -313,6 +319,24 @@
   },
   "options_what_to_do": {
     "message": "Poglej, kaj storiti"
+  },
+  "options_keys": {
+    "message": "Tipke, pridržane med klikom na povezavo"
+  },
+  "options_key_prevent": {
+    "message": "Naj prenese brskalnik"
+  },
+  "options_key_force": {
+    "message": "Prenesi z DDM ne glede na vrsto"
+  },
+  "options_key_take": {
+    "message": "Prenesi z DDM samo datoteko, na katero vodi"
+  },
+  "options_key_none": {
+    "message": "Brez"
+  },
+  "options_keys_note": {
+    "message": "Enako kot Tipke... v nastavitvah Dannex Download Manager. Tipka, izbrana za en seznam, se odstrani iz drugih."
   },
   "options_more": {
     "message": "Več"

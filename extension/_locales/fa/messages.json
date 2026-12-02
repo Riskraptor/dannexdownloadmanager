@@ -215,6 +215,12 @@
   "video_pick_waiting": {
     "message": "به‌محض آماده شدن DDM شروع می‌شود…"
   },
+  "video_joins": {
+    "message": "ادغام‌شده"
+  },
+  "video_joins_title": {
+    "message": "تصویر و صدای آن جدا هستند: در یک فایل ادغام می‌شوند"
+  },
   "video_pick_gone": {
     "message": "این کیفیت در دسترس نیست: کیفیت دیگری انتخاب کنید"
   },
@@ -313,6 +319,24 @@
   },
   "options_what_to_do": {
     "message": "ببینید چه کار باید کرد"
+  },
+  "options_keys": {
+    "message": "کلیدهای نگه‌داشته‌شده هنگام کلیک روی پیوند"
+  },
+  "options_key_prevent": {
+    "message": "بارگیری را به مرورگر بسپار"
+  },
+  "options_key_force": {
+    "message": "بارگیری با DDM، هر نوع که باشد"
+  },
+  "options_key_take": {
+    "message": "فقط فایلی را که به آن می‌رسد با DDM بارگیری کنید"
+  },
+  "options_key_none": {
+    "message": "هیچ‌کدام"
+  },
+  "options_keys_note": {
+    "message": "همان تنظیم کلیدهای... در گزینه‌های Dannex Download Manager. کلیدی که برای یک فهرست انتخاب شود، از فهرست‌های دیگر حذف می‌شود."
   },
   "options_more": {
     "message": "بیشتر"

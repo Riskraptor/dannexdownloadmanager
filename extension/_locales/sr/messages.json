@@ -215,6 +215,12 @@
   "video_pick_waiting": {
     "message": "Почиње чим DDM буде спреман…"
   },
+  "video_joins": {
+    "message": "спојено"
+  },
+  "video_joins_title": {
+    "message": "Слика и звук су одвојени: спајају се у једну датотеку"
+  },
   "video_pick_gone": {
     "message": "Тај квалитет није доступан: изаберите други"
   },
@@ -313,6 +319,24 @@
   },
   "options_what_to_do": {
     "message": "Погледај шта да урадите"
+  },
+  "options_keys": {
+    "message": "Тастери држани при клику на везу"
+  },
+  "options_key_prevent": {
+    "message": "Нека прегледач преузме датотеку"
+  },
+  "options_key_force": {
+    "message": "Преузми са DDM-ом, без обзира на врсту"
+  },
+  "options_key_take": {
+    "message": "Преузми само датотеку на коју води, са DDM-ом"
+  },
+  "options_key_none": {
+    "message": "Ниједан"
+  },
+  "options_keys_note": {
+    "message": "Исто као Тастери... у опцијама апликације Dannex Download Manager. Тастер изабран за једну листу се уклања са осталих."
   },
   "options_more": {
     "message": "Више"

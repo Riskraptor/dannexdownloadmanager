@@ -173,9 +173,19 @@ def esc(s):
     return s.replace("\\", "\\\\").replace("\t", "\\t").replace("\n", "\\n")
 
 
+RUST_ESCAPE = re.compile(r"\\(?:\n\s*|u\{([0-9a-fA-F]{1,6})\}|(.))", re.S)
+
+
 def unesc_rust(s):
-    return (s.replace('\\"', '"').replace("\\n", "\n").replace("\\t", "\t")
-            .replace("\\\\", "\\"))
+    """A Rust string literal's text as the program has it: \\n, \\t, \\", \\\\, \\u{201c} (the
+    character itself, which the running program looks up) and a line continued by a backslash."""
+    def one(m):
+        if m.group(1):
+            return chr(int(m.group(1), 16))
+        if m.group(2) is None:
+            return ""
+        return {"n": "\n", "t": "\t", "r": "\r", "0": "\0"}.get(m.group(2), m.group(2))
+    return RUST_ESCAPE.sub(one, s)
 
 
 def literal(s, span):

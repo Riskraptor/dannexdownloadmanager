@@ -215,6 +215,12 @@
   "video_pick_waiting": {
     "message": "Spustí sa hneď, ako bude DDM pripravený…"
   },
+  "video_joins": {
+    "message": "spojené"
+  },
+  "video_joins_title": {
+    "message": "Obrazová a zvuková časť sú oddelené: spoja sa do jedného súboru"
+  },
   "video_pick_gone": {
     "message": "Táto kvalita nie je k dispozícii: vyberte inú"
   },
@@ -313,6 +319,24 @@
   },
   "options_what_to_do": {
     "message": "Zobraziť, čo robiť"
+  },
+  "options_keys": {
+    "message": "Klávesy podržané pri kliknutí na odkaz"
+  },
+  "options_key_prevent": {
+    "message": "Nechať sťahovanie na prehliadači"
+  },
+  "options_key_force": {
+    "message": "Sťahovať pomocou DDM bez ohľadu na typ"
+  },
+  "options_key_take": {
+    "message": "Sťahovať iba súbor, na ktorý odkaz vedie, pomocou DDM"
+  },
+  "options_key_none": {
+    "message": "Žiadne"
+  },
+  "options_keys_note": {
+    "message": "Rovnaké ako Klávesy... v nastaveniach Dannex Download Manager. Kláves zvolený v jednom zozname sa z ostatných odstráni."
   },
   "options_more": {
     "message": "Viac"

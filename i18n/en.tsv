@@ -3968,7 +3968,7 @@
 	Nothing downloaded yet	Nothing downloaded yet
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: no result for the words typed; {words} what was typed
-	Nothing found for \\u{201c}{words}\\u{201d} yet	Nothing found for \\u{201c}{words}\\u{201d} yet
+	Nothing found for “{words}” yet	Nothing found for “{words}” yet
 #. text in network.rs
 #. "Why is it slow?" headline: nothing slows the download
 	Nothing holds it back	Nothing holds it back

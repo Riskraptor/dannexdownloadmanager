@@ -215,6 +215,12 @@
   "video_pick_waiting": {
     "message": "Wird gestartet, sobald DDM bereit ist…"
   },
+  "video_joins": {
+    "message": "kombiniert"
+  },
+  "video_joins_title": {
+    "message": "Bild und Ton werden getrennt heruntergeladen und zu einer Datei zusammengeführt"
+  },
   "video_pick_gone": {
     "message": "Diese Qualität ist nicht verfügbar: Wählen Sie eine andere"
   },
@@ -313,6 +319,24 @@
   },
   "options_what_to_do": {
     "message": "Anleitung anzeigen"
+  },
+  "options_keys": {
+    "message": "Beim Klicken auf einen Link gedrückte Tasten"
+  },
+  "options_key_prevent": {
+    "message": "Download dem Browser überlassen"
+  },
+  "options_key_force": {
+    "message": "Mit DDM herunterladen, unabhängig vom Typ"
+  },
+  "options_key_take": {
+    "message": "Nur die verlinkte Zieldatei mit DDM herunterladen"
+  },
+  "options_key_none": {
+    "message": "Keine"
+  },
+  "options_keys_note": {
+    "message": "Wie „Tasten...“ in den Optionen von Dannex Download Manager. Eine für eine Liste gewählte Taste wird aus den anderen Listen entfernt."
   },
   "options_more": {
     "message": "Mehr"

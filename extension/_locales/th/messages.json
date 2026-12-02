@@ -215,6 +215,12 @@
   "video_pick_waiting": {
     "message": "จะเริ่มทันทีที่ DDM พร้อม…"
   },
+  "video_joins": {
+    "message": "รวม"
+  },
+  "video_joins_title": {
+    "message": "ภาพและเสียงแยกกัน: จะถูกรวมเป็นไฟล์เดียว"
+  },
   "video_pick_gone": {
     "message": "ไม่มีคุณภาพนั้น: เลือกคุณภาพอื่น"
   },
@@ -313,6 +319,24 @@
   },
   "options_what_to_do": {
     "message": "ดูวิธีแก้ไข"
+  },
+  "options_keys": {
+    "message": "ปุ่มที่กดค้างไว้ขณะคลิกลิงก์"
+  },
+  "options_key_prevent": {
+    "message": "ให้เบราว์เซอร์ดาวน์โหลด"
+  },
+  "options_key_force": {
+    "message": "ดาวน์โหลดด้วย DDM ไม่ว่าจะเป็นไฟล์ประเภทใด"
+  },
+  "options_key_take": {
+    "message": "ดาวน์โหลดเฉพาะไฟล์ที่ลิงก์ไปยังด้วย DDM"
+  },
+  "options_key_none": {
+    "message": "ไม่มี"
+  },
+  "options_keys_note": {
+    "message": "เหมือนกับ คีย์... ในตัวเลือกของ Dannex Download Manager ปุ่มที่เลือกในรายการหนึ่งจะไม่ใช้ในรายการอื่น"
   },
   "options_more": {
     "message": "เพิ่มเติม"

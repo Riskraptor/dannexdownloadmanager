@@ -22,6 +22,10 @@
 #. the trailing ... means it is still going on: keep it
 #, machine
 @plural	Connected to {n} peer, getting the file list...|Connected to {n} peers, getting the file list...	{n} ಪೀರ್‌ಗೆ ಸಂಪರ್ಕಿಸಲಾಗಿದೆ, ಫೈಲ್ ಪಟ್ಟಿಯನ್ನು ಪಡೆಯಲಾಗುತ್ತಿದೆ...|{n} ಪೀರ್‌ಗಳಿಗೆ ಸಂಪರ್ಕಿಸಲಾಗಿದೆ, ಫೈಲ್ ಪಟ್ಟಿಯನ್ನು ಪಡೆಯಲಾಗುತ್ತಿದೆ...
+#. count in the main window
+#. Refresh download address's notice: it waited {minutes} minutes for a new link to {file} and stopped; Refresh download address (the right-click menu's item, same words) starts it again
+#, machine
+@plural	DDM waited {minutes} minute for a new address for {file} and stopped waiting. Choose Refresh download address to try again.|DDM waited {minutes} minutes for a new address for {file} and stopped waiting. Choose Refresh download address to try again.	DDM ಒಂದು ಹೊಸ ವಿಳಾಸಕ್ಕಾಗಿ {minutes} ನಿಮಿಷ ಕಾದಿತು; {file} ಗಾಗಿ ಹೊಸ ವಿಳಾಸ ಬರಲಿಲ್ಲ, ಆದ್ದರಿಂದ ಕಾಯುವಿಕೆ ನಿಲ್ಲಿಸಲಾಗಿದೆ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಲು ಡೌನ್‌ಲೋಡ್ ವಿಳಾಸವನ್ನು ರಿಫ್ರೆಶ್ ಮಾಡಿ ಆಯ್ಕೆಮಾಡಿ.|DDM {minutes} ನಿಮಿಷಗಳ ಕಾಲ {file} ಗಾಗಿ ಹೊಸ ವಿಳಾಸಕ್ಕಾಗಿ ಕಾದಿತು; ಹೊಸ ವಿಳಾಸ ಬರಲಿಲ್ಲ, ಆದ್ದರಿಂದ ಕಾಯುವಿಕೆ ನಿಲ್ಲಿಸಲಾಗಿದೆ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಲು ಡೌನ್‌ಲೋಡ್ ವಿಳಾಸವನ್ನು ರಿಫ್ರೆಶ್ ಮಾಡಿ ಆಯ್ಕೆಮಾಡಿ.
 #. count in the Add torrent window
 #. where a magnet's peers came from: the DHT; {n} = the computers it knows now; {peers} = "3 peers"
 #. {n} = a number (keep the braces as they are)
@@ -48,11 +52,25 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	Its {n} connection gets about {speed}; one more got as much without slowing it. More connections add speed.|Each of its {n} connections gets about {speed}; one more got as much without slowing the others. More connections add speed.	ಇದರ {n} ಸಂಪರ್ಕವು ಸುಮಾರು {speed} ವೇಗ ಪಡೆಯುತ್ತದೆ; ಮತ್ತೊಂದು ಸಂಪರ್ಕವು ಅದನ್ನು ನಿಧಾನಗೊಳಿಸದೆ ಅಷ್ಟೇ ವೇಗ ಪಡೆಯಿತು. ಹೆಚ್ಚಿನ ಸಂಪರ್ಕಗಳು ವೇಗವನ್ನು ಹೆಚ್ಚಿಸುತ್ತವೆ.|ಇದರ {n} ಸಂಪರ್ಕಗಳಲ್ಲಿ ಪ್ರತಿಯೊಂದೂ ಸುಮಾರು {speed} ವೇಗ ಪಡೆಯುತ್ತದೆ; ಮತ್ತೊಂದು ಸಂಪರ್ಕವು ಇತರವನ್ನು ನಿಧಾನಗೊಳಿಸದೆ ಅಷ್ಟೇ ವೇಗ ಪಡೆಯಿತು. ಹೆಚ್ಚಿನ ಸಂಪರ್ಕಗಳು ವೇಗವನ್ನು ಹೆಚ್ಚಿಸುತ್ತವೆ.
+#. count in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: Look for more runs: DDM looks at more of the DHT; {n} minutes left
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	Looking for more: {n} minute left|Looking for more: {n} minutes left	ಇನ್ನಷ್ಟು ಹುಡುಕಲಾಗುತ್ತಿದೆ: ಇನ್ನು {n} ನಿಮಿಷ ಉಳಿದಿದೆ|ಇನ್ನಷ್ಟು ಹುಡುಕಲಾಗುತ್ತಿದೆ: ಇನ್ನು {n} ನಿಮಿಷಗಳು ಉಳಿದಿವೆ
 #. count in rssdlg.rs
 #. RSS feeds window, Download rules: how many articles the feeds hold now that the rule matches (it adds only new ones)
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	Matches {n} article now (it adds new ones only):|Matches {n} articles now (it adds new ones only):	ಈಗ {n} ಲೇಖನವನ್ನು ಹೊಂದಾಣಿಕೆ ಮಾಡುತ್ತದೆ (ಇದು ಹೊಸದನ್ನು ಮಾತ್ರ ಸೇರಿಸುತ್ತದೆ):|ಈಗ {n} ಲೇಖನಗಳನ್ನು ಹೊಂದಾಣಿಕೆ ಮಾಡುತ್ತದೆ (ಇದು ಹೊಸದನ್ನು ಮಾತ್ರ ಸೇರಿಸುತ್ತದೆ):
+#. count in the main window
+#. event log entry: Refresh download address waited {minutes} minutes for a new link and stopped waiting
+#, machine
+@plural	No new address came within {minutes} minute: no longer waiting|No new address came within {minutes} minutes: no longer waiting	{minutes} ನಿಮಿಷದೊಳಗೆ ಹೊಸ ವಿಳಾಸ ಬರಲಿಲ್ಲ: ಇನ್ನು ಕಾಯುತ್ತಿಲ್ಲ|{minutes} ನಿಮಿಷಗಳೊಳಗೆ ಹೊಸ ವಿಳಾಸ ಬರಲಿಲ್ಲ: ಇನ್ನು ಕಾಯುತ್ತಿಲ್ಲ
+#. count in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. on the Dannex Player's picture while a torrent's video waits for its first pieces: {n} = the computers sharing it that it is connected to
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	Starting... connected to {n} peer|Starting... connected to {n} peers	ಪ್ರಾರಂಭವಾಗುತ್ತಿದೆ... {n} ಪೀರ್‌ಗೆ ಸಂಪರ್ಕಗೊಂಡಿದೆ|ಪ್ರಾರಂಭವಾಗುತ್ತಿದೆ... {n} ಪೀರ್‌ಗಳಿಗೆ ಸಂಪರ್ಕಗೊಂಡಿದೆ
 #. count in network.rs
 #. "Why is it slow?" headline: the download's server refuses more connections than {n}
 #. {n} = a number (keep the braces as they are)
@@ -63,6 +81,11 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	There is {n} more download waiting. Cancel it too?|There are {n} more downloads waiting. Cancel them too?	{n} ಹೆಚ್ಚುವರಿ ಡೌನ್‌ಲೋಡ್ ಕಾಯುತ್ತಿದೆ. ಅದನ್ನೂ ರದ್ದುಗೊಳಿಸಬೇಕೇ?|{n} ಹೆಚ್ಚುವರಿ ಡೌನ್‌ಲೋಡ್‌ಗಳು ಕಾಯುತ್ತಿವೆ. ಅವುಗಳನ್ನೂ ರದ್ದುಗೊಳಿಸಬೇಕೇ?
+#. count in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the last line of a torrent's file list when it holds more files than DDM keeps; {n} how many more
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	and {n} more file|and {n} more files	ಮತ್ತು {n} ಫೈಲ್ ಇನ್ನೂ|ಮತ್ತು {n} ಫೈಲ್‌ಗಳು ಇನ್ನೂ
 #. count in a dialog box
 #. "files already there" question, under the first path: {n} = how many more
 #. {n} = a number (keep the braces as they are)
@@ -96,6 +119,11 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	{n} connection is trying again. The server or the network is unsteady.|{n} connections are trying again. The server or the network is unsteady.	{n} ಸಂಪರ್ಕ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸುತ್ತಿದೆ. ಸರ್ವರ್ ಅಥವಾ ನೆಟ್‌ವರ್ಕ್ ಅಸ್ಥಿರವಾಗಿದೆ.|{n} ಸಂಪರ್ಕಗಳು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸುತ್ತಿವೆ. ಸರ್ವರ್ ಅಥವಾ ನೆಟ್‌ವರ್ಕ್ ಅಸ್ಥಿರವಾಗಿದೆ.
+#. count in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: when a torrent was found or checked; {n} days
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	{n} day ago|{n} days ago	{n} ದಿನದ ಹಿಂದೆ|{n} ದಿನಗಳ ಹಿಂದೆ
 #. count in the main window
 #. {n} = a number (keep the braces as they are)
 #, machine
@@ -123,8 +151,9 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	{n} episode|{n} episodes	{n} ಸಂಚಿಕೆ|{n} ಸಂಚಿಕೆಗಳು
-#. count in the Batch download window; count in the Add Metalink window (a Metalink's files to download); count in the Add torrent window; count in torrentfiles.rs; count in the Link grabber window
+#. count in the Batch download window; count in the Add Metalink window (a Metalink's files to download); count in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); count in the Add torrent window; count in a torrent's Torrent files window (the list's right-click, Torrent → Files...); count in the Link grabber window
 #. how many files the pattern gives in all
+#. Search: how many files a torrent holds; {n} a number
 #. Link grabber: a package's row: {n} is its number of links
 #. {n} = a number (keep the braces as they are)
 #, machine
@@ -154,10 +183,25 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	{n} found|{n} found	{n} ಕಂಡುಬಂದಿದೆ|{n} ಕಂಡುಬಂದಿವೆ
+#. count in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: status line: how many torrents were found per hour lately; {n} a number
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	{n} found an hour|{n} found an hour	ಗಂಟೆಗೆ {n} ಕಂಡುಬಂದಿದೆ|ಗಂಟೆಗೆ {n} ಕಂಡುಬಂದಿದೆ
+#. count in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: when a torrent was found or checked; {n} hours
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	{n} hour ago|{n} hours ago	{n} ಗಂಟೆಯ ಹಿಂದೆ|{n} ಗಂಟೆಗಳ ಹಿಂದೆ
 #. count in the Subscriptions window (Tasks → Subscriptions...)
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	{n} item|{n} items	{n} ಐಟಂ|{n} ಐಟಂಗಳು
+#. count in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: when a torrent was found or checked; {n} minutes
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	{n} min ago|{n} min ago	{n} ನಿಮಿಷದ ಹಿಂದೆ|{n} ನಿಮಿಷಗಳ ಹಿಂದೆ
 #. count in the main window
 #. a notification's title: new items of several subscriptions were added (its text lists the subscriptions)
 #. {n} = a number (keep the braces as they are)
@@ -198,6 +242,11 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	{n} program or archive inside, nothing flagged|{n} programs and archives inside, nothing flagged	ಒಳಗೆ {n} ಪ್ರೋಗ್ರಾಂ ಅಥವಾ ಆರ್ಕೈವ್, ಯಾವುದನ್ನೂ ಗುರುತಿಸಲಾಗಿಲ್ಲ|ಒಳಗೆ {n} ಪ್ರೋಗ್ರಾಂಗಳು ಮತ್ತು ಆರ್ಕೈವ್‌ಗಳು, ಯಾವುದನ್ನೂ ಗುರುತಿಸಲಾಗಿಲ್ಲ
+#. count in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: how many results matched; {n} a number
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	{n} result|{n} results	{n} ಫಲಿತಾಂಶ|{n} ಫಲಿತಾಂಶಗಳು
 #. count in library.rs
 #. {n} = a number (keep the braces as they are)
 #, machine
@@ -214,6 +263,11 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	{n} site saved to the file.|{n} sites saved to the file.	ಫೈಲ್‌ಗೆ {n} ಸೈಟ್ ಉಳಿಸಲಾಗಿದೆ.|ಫೈಲ್‌ಗೆ {n} ಸೈಟ್‌ಗಳನ್ನು ಉಳಿಸಲಾಗಿದೆ.
+#. count in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: how many torrents the index on this computer holds; {n} a number
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	{n} torrent|{n} torrents	{n} ಟೊರೆಂಟ್|{n} ಟೊರೆಂಟ್‌ಗಳು
 #. count in library.rs
 #. {n} = a number (keep the braces as they are)
 #, machine
@@ -321,6 +375,14 @@
 #. tooltip of the number of seconds in Options → General → Download panels: 0 shows the button whatever the length; the browser knows a video's length once its player has loaded it (until then the button shows)
 #, machine
 	0: any length. A length is known once the player has loaded the video; until then the button shows.	0: ಯಾವುದೇ ಅವಧಿ. ಪ್ಲೇಯರ್ ವೀಡಿಯೊವನ್ನು ಲೋಡ್ ಮಾಡಿದ ನಂತರವೇ ಅವಧಿ ತಿಳಿಯುತ್ತದೆ; ಅಲ್ಲಿಯವರೆಗೆ ಬಟನ್ ತೋರಿಸಲಾಗುತ್ತದೆ.
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the Size filter: torrents from 1 GB to 10 GB
+#, machine
+	1 GB to 10 GB	1 GB ಇಂದ 10 GB ವರೆಗೆ
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the Size filter: torrents from 100 MB to 1 GB
+#, machine
+	100 MB to 1 GB	100 MB ಇಂದ 1 GB ವರೆಗೆ
 #. text in the Options window
 #. a 12-hour clock, with an example
 #, machine
@@ -599,6 +661,11 @@
 #. message or event log entry in the main window; window title in the Add torrent window
 #, machine
 	Add torrent	ಟೊರೆಂಟ್ ಸೇರಿಸಿ
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); button in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the details pane's button: opens Add torrent with this torrent
+#. the trailing ... means it opens a window: keep it
+#, machine
+	Add torrent...	ಟೊರೆಂಟ್ ಸೇರಿಸಿ...
 #. window title in the Add torrent window
 #, machine
 	Add trackers	ಟ್ರ್ಯಾಕರ್‌ಗಳನ್ನು ಸೇರಿಸಿ
@@ -639,7 +706,7 @@
 	Adding	ಸೇರಿಸಲಾಗುತ್ತಿದೆ
 #. text in the Batch download window; text in a dialog box; label in the Options window; text in a download's progress window; text in the Site grabber window (Tasks → Run site grabber); text in the Link grabber window
 #. noun: the web address (URL)
-#. column title: the web address (URL)
+#. column title in a torrent's Peers tab: the peer's address (its country's flag before it)
 #. column title: Site grabber: the web address a file was found at
 #. Link grabber: column title: the link's web address (URL)
 #, machine
@@ -750,7 +817,8 @@
 #. Statistics, column title: everything since counting began
 #, machine
 	All time	ಎಲ್ಲಾ ಸಮಯ
-#. text in the Site grabber window (Tasks → Run site grabber)
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Site grabber window (Tasks → Run site grabber)
+#. Search: the Type filter's first choice: torrents of every type
 #. Site grabber: the Type drop-down's choice that shows every file found
 #, machine
 	All types	ಎಲ್ಲಾ ಪ್ರಕಾರಗಳು
@@ -808,6 +876,10 @@
 #. Options → Archives: where extracted files go
 #, machine
 	Always into a folder named after it	ಯಾವಾಗಲೂ ಅದರ ಹೆಸರಿನ ಫೋಲ್ಡರ್‌ಗೆ
+#. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. the Dannex Player's controls, a button's name on hover: keeps the player's window above the other windows
+#, machine
+	Always on top	ಯಾವಾಗಲೂ ಮೇಲ್ಭಾಗದಲ್ಲಿ
 #. text in a dialog box
 #. Download File Info: checkbox; the folder in Save As becomes this category's folder from now on; {category} = the category's name (Video, Music...)
 #. {category} = a category name such as "Music" (keep the braces as they are)
@@ -850,6 +922,10 @@
 #. the Scheduler, under "Wake the computer to run this queue" (Linux): the computer's one wake alarm is already set by something else
 #, machine
 	Another program has set the computer's wake alarm	ಇನ್ನೊಂದು ಪ್ರೋಗ್ರಾಂ ಕಂಪ್ಯೂಟರ್‌ನ ವೇಕ್ ಅಲಾರಂ ಅನ್ನು ಹೊಂದಿಸಿದೆ
+#. text in the Options window
+#. Options → Remote → Pair with DDM: DDM can't look for the others by name here (another program holds the port mDNS needs); "Pair with DDM" is this window's title on the other computer
+#, machine
+	Another program holds port 5353 here: only computers whose Pair with DDM window is open are listed.	ಈ ಕಂಪ್ಯೂಟರ್‌ನಲ್ಲಿ ಇನ್ನೊಂದು ಪ್ರೋಗ್ರಾಂ ಪೋರ್ಟ್ 5353 ಬಳಸುತ್ತಿದೆ: DDM ಜೊತೆ ಜೋಡಿಸಿ ವಿಂಡೋ ತೆರೆದಿರುವ ಕಂಪ್ಯೂಟರ್‌ಗಳನ್ನು ಮಾತ್ರ ಪಟ್ಟಿ ಮಾಡಲಾಗುತ್ತದೆ.
 #. text in errors.rs
 #, machine
 	another program is using {file}	{file} ಅನ್ನು ಮತ್ತೊಂದು ಪ್ರೋಗ್ರಾಂ ಬಳಸುತ್ತಿದೆ
@@ -881,6 +957,10 @@
 #. Site grabber: explore pages on any site the links lead to
 #, machine
 	Any site	ಯಾವುದೇ ಸೈಟ್
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the Size filter's first choice: no limit on a torrent's size
+#, machine
+	Any size	ಯಾವುದೇ ಗಾತ್ರ
 #. text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
 #. OpenSubtitles window: label of the box for the person's own OpenSubtitles API key
 #, machine
@@ -907,9 +987,10 @@
 #. what a screen reader calls the Archive password window's box
 #, machine
 	Archive password	ಆರ್ಕೈವ್ ಪಾಸ್‌ವರ್ಡ್
-#. group box title in the Options window; text in the Options window; text in the Site grabber window (Tasks → Run site grabber); text in the Link grabber window
+#. group box title in the Options window; text in the Options window; text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Site grabber window (Tasks → Run site grabber); text in the Link grabber window
 #. Options → Archives: group box title
 #. tab title: extracting downloaded archives, and Link grabber
+#. Search: a torrent's type (zip, rar, 7z files); also a choice of the Type filter
 #. Site grabber: a file type to collect (zip, rar, 7z…)
 #. Link grabber: a filter button: links to archives (zip, rar, 7z) and disc images
 #, machine
@@ -941,6 +1022,10 @@
 #. a country's name (where a download's server is)
 #, machine
 	Aruba	ಅರುಬಾ
+#. button in the Options window
+#. Options → Remote → Files and reach: button: this phone's files go where the choice above says
+#, machine
+	As above	ಮೇಲಿನಂತೆ
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: under the Cookies box: how cookies are written
 #, machine
@@ -960,6 +1045,10 @@
 #. Scheduler → Data plan: checkbox; ask before a download whose size would pass a cap starts, and say when a cap is reached
 #, machine
 	Ask before a download would pass a cap	ಡೌನ್‌ಲೋಡ್ ಮಿತಿ ಮೀರುವ ಮೊದಲು ಕೇಳಿ
+#. text in the Options window
+#. Options → Remote → Files and reach → Files from phones go to: DDM asks where to save each file when it came
+#, machine
+	Ask each time	ಪ್ರತಿ ಬಾರಿ ಕೇಳಿ
 #. text in remote.rs
 #. remote control page (on a phone): after a video was sent in the quality chosen for every video: ask again next time
 #, machine
@@ -983,6 +1072,16 @@
 #. event log entry: the torrent's trackers were asked for peers again (Reannounce)
 #, machine
 	Asked the trackers for peers again	ಟ್ರ್ಯಾಕರ್‌ಗಳಿಂದ ಪೀರ್‌ಗಳನ್ನು ಮತ್ತೆ ಕೇಳಲಾಗಿದೆ
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: a magnet link pasted in the search: DDM asks the DHT for its peers and its files now
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Asking the DHT for this torrent...	ಈ ಟೊರೆಂಟ್‌ಗಾಗಿ DHT ಅನ್ನು ಕೇಳಲಾಗುತ್ತಿದೆ...
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the details pane while DDM asks the DHT how many share the torrent
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Asking the DHT...	DHT ಅನ್ನು ಕೇಳಲಾಗುತ್ತಿದೆ...
 #. text in a dialog box
 #. Download File Info: tooltip over "Checking..." where the size will show
 #, machine
@@ -997,8 +1096,9 @@
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Asking VirusTotal...	VirusTotal ಅನ್ನು ಕೇಳಲಾಗುತ್ತಿದೆ...
-#. text in the Options window
+#. text in the Options window; text in a download's progress window
 #. Options → DNS settings: the test is running
+#. a tracker's status in a torrent's Trackers tab while DDM asks it
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Asking...	ಕೇಳಲಾಗುತ್ತಿದೆ...
@@ -1007,12 +1107,18 @@
 #. {mb} = a number of megabytes; {hours} = a number of hours (keep the braces as they are)
 #, machine
 	At most {mb} MBytes\nin any {hours} hours	ಗರಿಷ್ಠ {mb} MBytes\nಪ್ರತಿ {hours} ಗಂಟೆಗಳಲ್ಲಿ
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page: the most data the look at the DHT can use in a day at the speed set ({size}: "1.32 GB"), and that it waits on a metered connection or when the data plan's cap is reached (and counts in the data plan)
+#. {size} = a file size such as "4.2 MB" (keep the braces as they are)
+#, machine
+	At most {size} a day. It waits on a metered connection and when the data plan's cap is reached, and counts in the data plan.	ದಿನಕ್ಕೆ ಗರಿಷ್ಠ {size}. ಮೀಟರ್ ಸಂಪರ್ಕದಲ್ಲಿ ಮತ್ತು ಡೇಟಾ ಯೋಜನೆಯ ಮಿತಿ ತಲುಪಿದಾಗ ಇದು ಕಾಯುತ್ತದೆ, ಮತ್ತು ಡೇಟಾ ಯೋಜನೆಯಲ್ಲಿ ಎಣಿಸಲಾಗುತ್ತದೆ.
 #. text in network.rs
 #. the download list's Time left column of a download waiting for the data plan's cheap hours; {time} when they start (22:00)
 #. {time} = a time of day (keep the braces as they are)
 #, machine
 	At {time}	{time} ಕ್ಕೆ
-#. text in the Site grabber window (Tasks → Run site grabber); text in the Link grabber window; text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Site grabber window (Tasks → Run site grabber); text in the Link grabber window; text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. Search: a torrent's type (mostly music or other sound); also a choice of the Type filter
 #. Site grabber: a file type to collect
 #. Link grabber: a filter button: links to sound files (music)
 #. the Dannex Player's right-click menu: the submenu of the video's sound tracks
@@ -1069,6 +1175,14 @@
 #. a country's name (where a download's server is)
 #, machine
 	Azerbaijan	ಅಜೆರ್ಬೈಜಾನ್
+#. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. the Dannex Player's controls, a button's name on hover: goes back 10 seconds ("s" for seconds)
+#, machine
+	Back 10 s	10 s ಹಿಂದಕ್ಕೆ
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); button in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page's button: back to the search and its results
+#, machine
+	Back to search	ಹುಡುಕಾಟಕ್ಕೆ ಹಿಂತಿರುಗಿ
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -1144,6 +1258,10 @@
 #. a country's name (where a download's server is)
 #, machine
 	Bonaire, Sint Eustatius and Saba	ಬೊನೈರ್, ಸಿಂಟ್ ಯುಸ್ಟಾಟಿಯಸ್ ಮತ್ತು ಸಬಾ
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: a torrent's type (books, papers, comics, documents); also a choice of the Type filter
+#, machine
+	Books and documents	ಪುಸ್ತಕಗಳು ಮತ್ತು ದಾಖಲೆಗಳು
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -1180,6 +1298,7 @@
 #, machine
 	Browse	ಬ್ರೌಸ್ ಮಾಡಿ
 #. button in categories.rs; button in the Options window; text in a download's Properties window; button in the Site grabber window (Tasks → Run site grabber)
+#. Options → Remote → Files and reach: button: choose a folder with the system's folder picker
 #. File Properties of a download not finished: choose another folder for it
 #. the trailing ... means it opens a window: keep it
 #, machine
@@ -1262,6 +1381,10 @@
 #. label: whether the server lets a stopped download continue (Yes / No)
 #, machine
 	Can resume	ಪುನರಾರಂಭಿಸಬಹುದು
+#. text in torrent downloads
+#. a tracker's status in a torrent's Trackers tab: its address doesn't allow asking it for numbers
+#, machine
+	Can't be asked	ಕೇಳಲು ಸಾಧ್ಯವಿಲ್ಲ
 #. tooltip (why a control is greyed) in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. hover text on the greyed-out Cancel button while the new version goes in place
 #, machine
@@ -1274,7 +1397,7 @@
 #. a country's name (where a download's server is)
 #, machine
 	Canada	ಕೆನಡಾ
-#. button in after.rs; button in the Batch download window; button in categories.rs; text in the Checksum window; button in a dialog box; button in extracting archives (a download's log, the Archive password window); button in the Find window; button in gallerydlg.rs; button in langpick.rs; button in the Add Metalink window (a Metalink's files to download); text in the File missing window (a finished download whose file was deleted or moved); button in the Options window; button in a download's progress window; text in remote.rs; button in the Scheduler window; button in the Site grabber window (Tasks → Run site grabber); button in the Subscriptions window (Tasks → Subscriptions...); button in the toolbar and its Customize toolbar window (View → Toolbar); button in the Add torrent window; button in the Download video window; text in the Link grabber window; text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
+#. button in after.rs; button in the Batch download window; button in categories.rs; text in the Checksum window; button in a dialog box; button in extracting archives (a download's log, the Archive password window); button in the Find window; button in gallerydlg.rs; button in langpick.rs; button in the Add Metalink window (a Metalink's files to download); text in the File missing window (a finished download whose file was deleted or moved); button in the Options window; button in a download's progress window; button in refresh.rs; text in remote.rs; button in the Scheduler window; button in the Site grabber window (Tasks → Run site grabber); button in the Subscriptions window (Tasks → Subscriptions...); button in the toolbar and its Customize toolbar window (View → Toolbar); button in the Add torrent window; button in the Download video window; text in the Link grabber window; text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. button: stop checking for updates
 #. button: stop downloading the update
 #, machine
@@ -1352,6 +1475,11 @@
 #. link after "Windows' power options don't allow wake timers": opens Power Options' advanced settings, where it can be changed
 #, machine
 	Change	ಬದಲಾಯಿಸಿ
+#. button in a dialog box
+#. the notice of a file from a phone: button: move the file to another folder (chosen with the system's folder picker)
+#. the trailing ... means it opens a window: keep it
+#, machine
+	Change folder...	ಫೋಲ್ಡರ್ ಬದಲಿಸಿ...
 #. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
 #. the Dannex Player's right-click menu: the submenu of the video's chapters
 #, machine
@@ -1389,7 +1517,8 @@
 #. check box in the update window: look for a new version every time DDM starts
 #, machine
 	Check for updates at every start	ಪ್ರತಿ ಪ್ರಾರಂಭದಲ್ಲಿ ನವೀಕರಣಗಳಿಗಾಗಿ ಪರಿಶೀಲಿಸಿ
-#. button in the Subscriptions window (Tasks → Subscriptions...)
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); button in the Subscriptions window (Tasks → Subscriptions...)
+#. Search: the details pane's link: asks the DHT now how many share the torrent
 #. Subscriptions window: button that checks the selected subscription (or all of them, none selected) for new items now
 #, machine
 	Check now	ಈಗ ಪರಿಶೀಲಿಸಿ
@@ -1479,9 +1608,9 @@
 #, machine
 	Choose columns	ಕಾಲಮ್ಗಳನ್ನು ಆರಿಸಿ
 #. text in the Options window
-#. Options → General → Keys...: the same keys were chosen for both lists
+#. Options → General → Keys...: the same keys were chosen for two of the lists
 #, machine
-	Choose different keys for the two.	ಎರಡಕ್ಕೂ ಬೇರೆ ಬೇರೆ ಕೀಗಳನ್ನು ಆಯ್ಕೆಮಾಡಿ.
+	Choose different keys for each.	ಪ್ರತಿಯೊಂದಕ್ಕೂ ಬೇರೆ ಕೀಗಳನ್ನು ಆಯ್ಕೆಮಾಡಿ.
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber, third page's explanation
 #, machine
@@ -1537,6 +1666,30 @@
 #. status strip: a link that turns every column filter off (the list shows all its downloads again)
 #, machine
 	Clear filters	ಫಿಲ್ಟರ್ಗಳನ್ನು ತೆರವುಗೊಳಿಸಿ
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page's button: empties the index (every torrent found is forgotten)
+#, machine
+	Clear the index	ಸೂಚ್ಯಂಕ ತೆರವುಗೊಳಿಸಿ
+#. text in the Add torrent window
+#. Add torrent, under the file list while no row is selected
+#, machine
+	Click a file to see its whole name here.	ಅದರ ಸಂಪೂರ್ಣ ಹೆಸರನ್ನು ಇಲ್ಲಿ ನೋಡಲು ಫೈಲ್ ಕ್ಲಿಕ್ ಮಾಡಿ.
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page's button after Clear the index was clicked once: click again to empty it
+#, machine
+	Click again to clear	ತೆರವುಗೊಳಿಸಲು ಮತ್ತೆ ಕ್ಲಿಕ್ ಮಾಡಿ
+#. text in the Options window
+#. Options → Remote → Pair with DDM: what to do; the other computer's DDM then asks its person, with the same code
+#, machine
+	Click the computer to pair with: its DDM asks there.	ಜೋಡಿಸಬೇಕಾದ ಕಂಪ್ಯೂಟರ್ ಕ್ಲಿಕ್ ಮಾಡಿ: ಅಲ್ಲಿನ DDM ಅಲ್ಲಿನ ವ್ಯಕ್ತಿಯನ್ನು ಕೇಳುತ್ತದೆ.
+#. message or event log entry in the main window
+#. Refresh download address's notice in the main window when DDM has no web page to open for the download: the person clicks its download link in the browser again (or copies it) and DDM takes that new link ({file}: the download's name)
+#, machine
+	Click the download link for {file} in your browser again (or copy it). DDM takes the new address and goes on.	ನಿಮ್ಮ ಬ್ರೌಸರ್‌ನಲ್ಲಿ {file} ನ ಡೌನ್‌ಲೋಡ್ ಲಿಂಕ್ ಅನ್ನು ಮತ್ತೆ ಕ್ಲಿಕ್ ಮಾಡಿ (ಅಥವಾ ನಕಲಿಸಿ). DDM ಹೊಸ ವಿಳಾಸವನ್ನು ತೆಗೆದುಕೊಂಡು ಮುಂದುವರಿಸುತ್ತದೆ.
+#. message or event log entry in the main window
+#. Refresh download address's notice in the main window: the web page the download came from just opened in the browser; the person clicks its download link (or copies it) and DDM takes that new link for the waiting download ({file}: its name) and resumes it
+#, machine
+	Click the download link on the page that just opened (or copy it). DDM takes the new address for {file} and goes on.	ಈಗ ತೆರೆದ ಪುಟದಲ್ಲಿನ ಡೌನ್‌ಲೋಡ್ ಲಿಂಕ್ ಅನ್ನು ಕ್ಲಿಕ್ ಮಾಡಿ (ಅಥವಾ ನಕಲಿಸಿ). DDM {file} ಗಾಗಿ ಹೊಸ ವಿಳಾಸವನ್ನು ತೆಗೆದುಕೊಂಡು ಮುಂದುವರಿಸುತ್ತದೆ.
 #. text in a download's progress window
 #. column title: the peer's torrent program
 #, machine
@@ -1549,7 +1702,7 @@
 #. text in the Options window
 #, machine
 	Clock:	ಗಡಿಯಾರ:
-#. text in the Checksum window; text in the main window (menus, toolbar, Categories pane); button in crashui.rs; button in a dialog box; button in extension.rs; button in helpers.rs; button in the download list; button in network.rs; button in the Options window; button in rssdlg.rs; button in the Site grabber window (Tasks → Run site grabber); button in the Statistics window (Downloads → Statistics); button in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player); button in the Subscriptions window (Tasks → Subscriptions...); text in the theme picker (View → Theme → Choose a theme...); button in torrentfiles.rs; text in standard windows; button in the Help menu's windows (About, updates, shortcuts, Tell a friend); text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
+#. text in the Checksum window; text in the main window (menus, toolbar, Categories pane); button in crashui.rs; button in a dialog box; button in extension.rs; button in helpers.rs; button in the download list; button in network.rs; button in the Options window; button in rssdlg.rs; button in the Site grabber window (Tasks → Run site grabber); button in the Statistics window (Downloads → Statistics); button in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player); button in the Subscriptions window (Tasks → Subscriptions...); text in the theme picker (View → Theme → Choose a theme...); button in a torrent's Torrent files window (the list's right-click, Torrent → Files...); text in standard windows; button in the Help menu's windows (About, updates, shortcuts, Tell a friend); text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. both verbs: Verify = check the file now; Close = close the window
 #. tooltip of the × that closes the Categories pane
 #. verb: closes this window
@@ -1590,7 +1743,8 @@
 #. Options → Remote → Pair a device: label before the 8-digit code
 #, machine
 	Code:	ಕೋಡ್:
-#. button in the Options window
+#. button in a dialog box; button in the Options window
+#. the pairing prompt: button: the other computer shows another code (stops this pairing)
 #. Options → Remote → Pair with DDM: button: the other computer shows another code (stops this pairing)
 #, machine
 	Codes differ	ಕೋಡ್‌ಗಳು ಭಿನ್ನವಾಗಿವೆ
@@ -1770,6 +1924,9 @@
 #. button: copy the sign-in code
 #, machine
 	Copy code	ಕೋಡ್ ನಕಲಿಸಿ
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#, machine
+	Copy magnet link	ಮ್ಯಾಗ್ನೆಟ್ ಲಿಂಕ್ ನಕಲಿಸಿ
 #. button in crashui.rs
 #. crash report window button: copy the report's text
 #, machine
@@ -1918,6 +2075,10 @@
 #. {queue} = a queue name such as "Main queue" (keep the braces as they are)
 #, machine
 	Dannex Download Manager is running the queue "{queue}"	Dannex Download Manager "{queue}" ಕ್ಯೂ ಅನ್ನು ಚಾಲನೆ ಮಾಡುತ್ತಿದೆ
+#. text in Torrent settings (which program opens .torrent files and magnet links)
+#. Torrent settings, under "Open magnet links and .torrent files with Dannex Download Manager": the system does so now
+#, machine
+	Dannex Download Manager opens them now.	Dannex Download Manager ಈಗ ಅವುಗಳನ್ನು ತೆರೆಯುತ್ತದೆ.
 #. text in crashui.rs
 #. crash report window heading: DDM's window doesn't answer (frozen)
 #, machine
@@ -1939,6 +2100,10 @@
 #. Linux, at start, on the terminal: the libraries an X11 window needs aren't installed, so the window opens through Wayland instead, where menus can't be placed under what was clicked; {libraries} = their file names, left as they are
 #, machine
 	Dannex Download Manager's X11 window needs {libraries}, which this system lacks: it opens on Wayland instead, where its menus may open away from their titles.	ಈ ಸಿಸ್ಟಂನಲ್ಲಿ {libraries} ಇಲ್ಲದ ಕಾರಣ, Dannex Download Manager ನ X11 ವಿಂಡೋ ಬದಲಿಗೆ ವೇಲ್ಯಾಂಡ್‌ನಲ್ಲಿ ತೆರೆಯುತ್ತದೆ: ಅಲ್ಲಿ ಅದರ ಮೆನುಗಳು ಅವುಗಳ ಶೀರ್ಷಿಕೆಗಳಿಂದ ದೂರ ತೆರೆಯಬಹುದು.
+#. message or event log entry in the main window
+#. headline of the card in the main window's corner that offers DDM's phone app (shown once); keep the name Dannex as it is
+#, machine
+	Dannex for Android	Android ಗಾಗಿ Dannex
 #. message or event log entry in the main window; group box title in the Options window; window title in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
 #. Options → Archives: group box title: DDM's own video and sound player
 #, machine
@@ -1970,6 +2135,10 @@
 #. a date's order: day first (30/10/2026)
 #, machine
 	Day, month, year	ದಿನ, ತಿಂಗಳು, ವರ್ಷ
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: a pasted magnet link not in the index: what Look it up does
+#, machine
+	DDM can ask the DHT for it now: its peers give its name and files.	DDM ಈಗ ಇದಕ್ಕಾಗಿ DHT ಅನ್ನು ಕೇಳಬಹುದು: ಅದರ ಪೀರ್‌ಗಳು ಹೆಸರು ಮತ್ತು ಫೈಲ್‌ಗಳನ್ನು ನೀಡುತ್ತವೆ.
 #. text in gallerydlg.rs
 #, machine
 	DDM can download this gallery's files.	DDM ಈ ಗ್ಯಾಲರಿಯ ಫೈಲ್‌ಗಳನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಬಹುದು.
@@ -2009,6 +2178,10 @@
 #, machine
 	DDM couldn't get the key to {browser}'s cookies from the system's keyring. Unlock the keyring and look the page up again.	DDM ಸಿಸ್ಟಂನ ಕೀರಿಂಗ್‌ನಿಂದ {browser} ಕುಕೀಗಳ ಕೀಲಿಯನ್ನು ಪಡೆಯಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಕೀರಿಂಗ್ ಅನ್‌ಲಾಕ್ ಮಾಡಿ ಪುಟವನ್ನು ಮತ್ತೆ ಹುಡುಕಿ.
 #. text in the Download video window
+#. the Download video window, the browser's quality menu and a video's download: a failure DDM can't put in plain words; DDM's log (and the download's own) has the details
+#, machine
+	DDM couldn't read this video. Try again later, or from the Download video button over the video in your browser; the log has the details.	DDM ಈ ವೀಡಿಯೊವನ್ನು ಓದಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ, ಅಥವಾ ನಿಮ್ಮ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ವೀಡಿಯೊ ಮೇಲಿನ ವೀಡಿಯೊ ಡೌನ್‌ಲೋಡ್ ಬಟನ್‌ನಿಂದ ಪ್ರಯತ್ನಿಸಿ; ವಿವರಗಳಿಗೆ ಲಾಗ್ ನೋಡಿ.
+#. text in the Download video window
 #. the Download video window: yt-dlp couldn't read the cookies of the browser chosen in Options; {browser} = its name, {error} = yt-dlp's words
 #. {error} = an error message (keep the braces as they are)
 #, machine
@@ -2030,14 +2203,30 @@
 #. remote control page (on a phone): what was shared holds no address DDM downloads
 #, machine
 	DDM found no link in what was shared.	ಹಂಚಿಕೊಂಡದ್ದರಲ್ಲಿ DDM ಗೆ ಯಾವುದೇ ಲಿಂಕ್ ಕಂಡುಬಂದಿಲ್ಲ.
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page: DDM hosts nothing, shares no index, shows what is on the DHT; downloading is the person's choice and responsibility (some things may be unlawful where they live)
+#, machine
+	DDM hosts nothing and shares nothing: it shows what the DHT has. Some of it may be unlawful to download where you live; what you download is your choice.	DDM ಯಾವುದನ್ನೂ ಹೋಸ್ಟ್ ಮಾಡುವುದಿಲ್ಲ ಮತ್ತು ಹಂಚಿಕೊಳ್ಳುವುದಿಲ್ಲ: DHT ಯಲ್ಲಿರುವುದನ್ನು ಮಾತ್ರ ತೋರಿಸುತ್ತದೆ. ಅದರಲ್ಲಿ ಕೆಲವು ನೀವಿರುವ ಸ್ಥಳದಲ್ಲಿ ಡೌನ್‌ಲೋಡ್ ಮಾಡಲು ಕಾನೂನುಬಾಹಿರವಾಗಿರಬಹುದು; ಏನನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಬೇಕು ಎಂಬುದು ನಿಮ್ಮ ಆಯ್ಕೆ.
 #. text in remote.rs
 #. remote control page (on a phone): DDM is installed on the phone as an app; "Share" and "Dannex" as the phone shows them
 #, machine
 	DDM is in this phone's share menu: in any app, tap Share, then Dannex.	DDM ಈ ಫೋನ್‌ನ ಹಂಚಿಕೆ ಮೆನುವಿನಲ್ಲಿದೆ: ಯಾವುದೇ ಆ್ಯಪ್‌ನಲ್ಲಿ ಹಂಚಿಕೊಳ್ಳಿ ಒತ್ತಿ, ನಂತರ Dannex ಆಯ್ಕೆಮಾಡಿ.
+#. message or event log entry in the main window
+#. Refresh download address's notice in the main window while DDM looks by itself for a new link to the file on the web page the download came from ({file}: its name)
+#, machine
+	DDM is looking for a new link to {file} on the page it came from.	DDM ಆ ಪುಟದಲ್ಲಿ {file} ಫೈಲ್‌ನ ಹೊಸ ಲಿಂಕ್ ಹುಡುಕುತ್ತಿದೆ.
 #. text in remote.rs
 #. remote control page (on a phone): a magnet link shared was added; DDM reads the torrent's files first
 #, machine
 	DDM is reading the torrent: it joins the list in a moment.	DDM ಟೊರೆಂಟ್ ಅನ್ನು ಓದುತ್ತಿದೆ: ಅದು ಕೆಲವೇ ಕ್ಷಣಗಳಲ್ಲಿ ಪಟ್ಟಿಗೆ ಸೇರುತ್ತದೆ.
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page, what it does: DDM reads the public BitTorrent DHT (nodes say which torrents they track, peers give their names and files), keeps what it finds on this computer and searches there
+#, machine
+	DDM looks at the public BitTorrent DHT: its nodes say which torrents they track, and their peers give each one's name and files. DDM keeps what it finds on this computer and searches there.	DDM ಸಾರ್ವಜನಿಕ BitTorrent DHT ಅನ್ನು ಪರಿಶೀಲಿಸುತ್ತದೆ: ಅದರ ನೋಡ್‌ಗಳು ಯಾವ ಟೊರೆಂಟ್‌ಗಳನ್ನು ಟ್ರ್ಯಾಕ್ ಮಾಡುತ್ತವೆ ಎಂದು ಹೇಳುತ್ತವೆ, ಮತ್ತು ಅವುಗಳ ಪೀರ್‌ಗಳು ಪ್ರತಿಯೊಂದರ ಹೆಸರು ಮತ್ತು ಫೈಲ್‌ಗಳನ್ನು ನೀಡುತ್ತವೆ. DDM ಕಂಡುಕೊಂಡದ್ದನ್ನು ಈ ಕಂಪ್ಯೂಟರ್‌ನಲ್ಲಿ ಉಳಿಸಿ ಅಲ್ಲೇ ಹುಡುಕುತ್ತದೆ.
+#. text in the Options window
+#. Options → Remote → Pair with DDM: the other computer's DDM asks its person to pair, with this code; {device} = its name
+#, machine
+	DDM on {device} asks there: Pair on both if the codes match.	{device} ನಲ್ಲಿರುವ DDM ಅಲ್ಲಿನ ವ್ಯಕ್ತಿಯನ್ನು ಜೋಡಿಸಲು ಕೇಳುತ್ತಿದೆ: ಎರಡೂ ಕಡೆ ಕೋಡ್‌ಗಳು ಹೊಂದಿದರೆ ಜೋಡಿಸಿ.
 #. text in remote.rs
 #. remote control page (on a phone): no pairing code is shown in DDM; "Pair a device" is DDM's button
 #, machine
@@ -2187,6 +2376,11 @@
 #. window title: the settings of the DNS chosen in Options → Connection
 #, machine
 	DNS settings	DNS ಸೆಟ್ಟಿಂಗ್‌ಗಳು
+#. text in network.rs
+#. button in "Why is it slow?": opens Options → Connection → DNS
+#. the trailing ... means it is still going on: keep it
+#, machine
+	DNS settings...	DNS ಸೆಟ್ಟಿಂಗ್‌ಗಳು...
 #. text in the Options window
 #, machine
 	DNS:	DNS:
@@ -2203,6 +2397,10 @@
 #. Site grabber: what the All documents template collects
 #, machine
 	Documents (PDF, Word, Excel, text and more) on the pages up to two links from the start page.	ಪ್ರಾರಂಭ ಪುಟದಿಂದ ಗರಿಷ್ಠ ಎರಡು ಲಿಂಕ್‌ಗಳ ದೂರದಲ್ಲಿರುವ ಪುಟಗಳಲ್ಲಿನ ಡಾಕ್ಯುಮೆಂಟ್‌ಗಳು (PDF, Word, Excel, ಪಠ್ಯ ಮತ್ತು ಇನ್ನಷ್ಟು).
+#. text in torrent downloads
+#. a tracker's status in a torrent's Trackers tab: it answered, without numbers for this torrent
+#, machine
+	Doesn't list it	ಪಟ್ಟಿ ಮಾಡುತ್ತಿಲ್ಲ
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -2229,8 +2427,9 @@
 #. checkbox under "When done, turn off the computer": programs that would hold the shutdown up (asking to save) are closed anyway
 #, machine
 	Don't wait for programs that hold it up	ತಡೆಹಿಡಿಯುವ ಪ್ರೋಗ್ರಾಂಗಳಿಗಾಗಿ ಕಾಯಬೇಡಿ
-#. text in the Options window; text in a download's progress window; text in remote.rs; text in the Subscriptions window (Tasks → Subscriptions...)
+#. button in a dialog box; text in the Options window; text in a download's progress window; text in remote.rs; text in the Subscriptions window (Tasks → Subscriptions...)
 #. button: close the window (the device is paired)
+#. column title in a torrent's Trackers tab: downloads of the torrent the tracker saw finish
 #. remote control page (on a phone): button closing a window
 #. Subscriptions window, State column: downloaded
 #, machine
@@ -2239,8 +2438,9 @@
 #. Site grabber: it explored every page within reach
 #, machine
 	Done: every page within reach was explored.	ಮುಗಿದಿದೆ: ತಲುಪಬಹುದಾದ ಪ್ರತಿಯೊಂದು ಪುಟವನ್ನು ಅನ್ವೇಷಿಸಲಾಗಿದೆ.
-#. button in the Options window
+#. button in the Options window; text in a download's progress window
 #. button (short): move the account down the list
+#. column title in a torrent's Peers tab: how fast data comes from the peer
 #, machine
 	Down	ಕೆಳಗೆ
 #. button in the Subscriptions window (Tasks → Subscriptions...); text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
@@ -2444,6 +2644,10 @@
 #. tooltip of the handle in Download complete: drag it to drop the downloaded file somewhere
 #, machine
 	Drag the file into a folder or an app	ಫೈಲ್ ಅನ್ನು ಫೋಲ್ಡರ್ ಅಥವಾ ಅಪ್ಲಿಕೇಶನ್‌ಗೆ ಎಳೆಯಿರಿ
+#. text in the Add torrent window
+#. Add torrent, on the line between the Name and Type columns' titles
+#, machine
+	Drag to widen the names; double-click to fit them	ಹೆಸರುಗಳನ್ನು ಅಗಲಗೊಳಿಸಲು ಎಳೆಯಿರಿ; ಸರಿಹೊಂದಿಸಲು ಎರಡು ಬಾರಿ ಕ್ಲಿಕ್ ಮಾಡಿ
 #. message or event log entry in the main window
 #. in Import, where the addresses came from: dragged onto the window
 #, machine
@@ -2521,9 +2725,10 @@
 #, machine
 	Empty: all of them. On most sites the newest come first.	ಖಾಲಿ: ಅವೆಲ್ಲವೂ. ಹೆಚ್ಚಿನ ಸೈಟ್‌ಗಳಲ್ಲಿ ಹೊಸವುಗಳು ಮೊದಲು ಬರುತ್ತವೆ.
 #. text in the Options window
+#. Options → Save to, under an empty Temporary folder box: where unfinished downloads wait by default; ".ddm" is a folder's name, kept as is
 #. \\n starts a new line: break lines where they fit the translation
 #, machine
-	Empty: each download writes into a part file next to its file, which\nbecomes the file when done. A folder here holds the part files instead.\nDDM removes leftover part files by itself (see the Downloads menu).	ಖಾಲಿ: ಪ್ರತಿ ಡೌನ್ಲೋಡ್ ತನ್ನ ಫೈಲ್ನ ಪಕ್ಕದ ಭಾಗ ಫೈಲ್ಗೆ ಬರೆಯುತ್ತದೆ, ಅದು ಪೂರ್ಣಗೊಂಡಾಗ ಫೈಲ್ ಆಗುತ್ತದೆ.\nಇಲ್ಲಿ ಫೋಲ್ಡರ್ ನೀಡಿದರೆ ಭಾಗ ಫೈಲ್ಗಳು ಬದಲಿಗೆ ಅಲ್ಲಿ ಇರುತ್ತವೆ.\nಉಳಿದ ಭಾಗ ಫೈಲ್ಗಳನ್ನು DDM ತಾನಾಗಿ ತೆಗೆದುಹಾಕುತ್ತದೆ (ಡೌನ್ಲೋಡ್ಗಳು ಮೆನು ನೋಡಿ).
+	Empty: unfinished downloads wait in DDM's own temporary folder (on\nanother drive, in a hidden .ddm folder beside the file), so folders\nshow only finished files. A folder here holds the part files instead.	ಖಾಲಿ ಇದ್ದರೆ: ಅಪೂರ್ಣ ಡೌನ್‌ಲೋಡ್‌ಗಳು DDM ನ ಸ್ವಂತ ತಾತ್ಕಾಲಿಕ ಫೋಲ್ಡರ್‌ನಲ್ಲಿ ಕಾಯುತ್ತವೆ (ಬೇರೆ ಡ್ರೈವ್‌ನಲ್ಲಿ, ಫೈಲ್ ಪಕ್ಕದಲ್ಲಿ ಮರೆಮಾಡಿದ .ddm ಫೋಲ್ಡರ್‌ನಲ್ಲಿ), ಆದ್ದರಿಂದ ಫೋಲ್ಡರ್‌ಗಳಲ್ಲಿ ಪೂರ್ಣಗೊಂಡ ಫೈಲ್‌ಗಳು ಮಾತ್ರ ಕಾಣುತ್ತವೆ.\nಇಲ್ಲಿ ಫೋಲ್ಡರ್ ಆಯ್ಕೆ ಮಾಡಿದರೆ ಭಾಗ ಫೈಲ್‌ಗಳು ಅದರಲ್ಲಿ ಇರುತ್ತವೆ.
 #. text in crashui.rs
 #. crash report window button: end the frozen DDM and start it again
 #, machine
@@ -2595,6 +2800,10 @@
 #. what a keyboard shortcut does in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
 	Everything at its normal size (100%)	ಎಲ್ಲವೂ ಸಾಮಾನ್ಯ ಗಾತ್ರದಲ್ಲಿ (100%)
+#. text in network.rs
+#. "Why is it slow?"; {speed} what the download gets through the proxy server
+#, machine
+	Everything goes through your proxy, which gives it {speed} while your line has room. Another proxy, or none, may be faster.	ಎಲ್ಲವೂ ನಿಮ್ಮ ಪ್ರಾಕ್ಸಿ ಮೂಲಕ ಹೋಗುತ್ತದೆ; ನಿಮ್ಮ ಸಂಪರ್ಕಕ್ಕೆ ಅವಕಾಶ ಇರುವಾಗ ಅದು {speed} ವೇಗ ನೀಡುತ್ತದೆ. ಇನ್ನೊಂದು ಪ್ರಾಕ್ಸಿ, ಅಥವಾ ಯಾವುದೂ ಇಲ್ಲದಿರುವುದು, ವೇಗವಾಗಿರಬಹುದು.
 #. text in the Options window
 #. label before an example date and time written the chosen way
 #, machine
@@ -2742,6 +2951,10 @@
 #. noun: a file of no known type
 #, machine
 	File	ಫೈಲ್
+#. window title in a dialog box
+#. window title: a file a paired phone sent this computer
+#, machine
+	File from a phone	ಫೋನ್‌ನಿಂದ ಬಂದ ಫೈಲ್
 #. text in the File missing window (a finished download whose file was deleted or moved); text in the download list (sizes, speeds, status); text in a download's progress window
 #. title of the window asking what to do with a finished download whose file was deleted or moved
 #. a download's status: it finished, but its file is no longer on the disk (deleted or moved by another program); right-click → Redownload gets it again
@@ -2784,7 +2997,7 @@
 #. Site grabber: before the file types to collect
 #, machine
 	File types:	ಫೈಲ್ ಪ್ರಕಾರಗಳು:
-#. text in the Add Metalink window (a Metalink's files to download); text in a download's progress window; text in the Site grabber window (Tasks → Run site grabber); text in the Add torrent window
+#. text in the Add Metalink window (a Metalink's files to download); text in a download's progress window; text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Site grabber window (Tasks → Run site grabber); text in the Add torrent window
 #. tab title: the torrent's files
 #. what a screen reader calls Site grabber's list of files found
 #, machine
@@ -2795,6 +3008,15 @@
 #. window title in a dialog box
 #, machine
 	Files already there	ಫೈಲ್‌ಗಳು ಈಗಾಗಲೇ ಇವೆ
+#. window title in the Options window
+#. window title: Options → Remote → Files and reach... (phones reaching this computer from anywhere, files sent both ways)
+#, machine
+	Files and reach	ಫೈಲ್‌ಗಳು ಮತ್ತು ತಲುಪುವಿಕೆ
+#. text in the Options window
+#. Options → Remote: link opening Files and reach (phones reaching this computer from anywhere, files sent both ways)
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Files and reach...	ಫೈಲ್‌ಗಳು ಮತ್ತು ತಲುಪುವಿಕೆ...
 #. text in gallerydlg.rs
 #. label before the box for how many of a gallery's files to download at most
 #, machine
@@ -2812,6 +3034,19 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 	Files found: {n}	ಕಂಡುಬಂದ ಫೈಲ್‌ಗಳು: {n}
+#. message or event log entry in the main window
+#. title of the message when the folder chosen for files from phones can't take them
+#, machine
+	Files from phones	ಫೋನ್‌ಗಳಿಂದ ಫೈಲ್‌ಗಳು
+#. message or event log entry in the main window
+#. the folder chosen for files from phones can't be written; {folder} = it, {error} = why; "Options → Remote" names DDM's own page
+#. {error} = an error message (keep the braces as they are)
+#, machine
+	Files from phones can't go to {folder} ({error}): they go to the download folder meanwhile. Choose another folder in Options → Remote, or the default.	ಫೋನ್‌ಗಳಿಂದ ಬರುವ ಫೈಲ್‌ಗಳನ್ನು {folder} ಗೆ ಉಳಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ ({error}): ಅಷ್ಟರಲ್ಲಿ ಅವು ಡೌನ್‌ಲೋಡ್ ಫೋಲ್ಡರ್‌ಗೆ ಹೋಗುತ್ತವೆ. ಆಯ್while ಆಯ್ಕೆಗಳು → ರಿಮೋಟ್‌ನಲ್ಲಿ ಬೇರೆ ಫೋಲ್ಡರ್ ಆಯ್ಕೆಮಾಡಿ ಅಥವಾ ಡೀಫಾಲ್ಟ್ ಬಳಸಿ.
+#. text in the Options window
+#. Options → Remote → Files and reach: label before where files sent from phones are saved
+#, machine
+	Files from phones go to:	ಫೋನ್‌ಗಳಿಂದ ಬರುವ ಫೈಲ್‌ಗಳು ಇಲ್ಲಿಗೆ ಹೋಗುತ್ತವೆ:
 #. text in the Add Metalink window (a Metalink's files to download); text in the Add torrent window
 #. {folder} = the folder the torrent's files are saved in
 #, machine
@@ -2884,6 +3119,10 @@
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Finding the gallery's files...	ಗ್ಯಾಲರಿಯ ಫೈಲ್‌ಗಳನ್ನು ಹುಡುಕಲಾಗುತ್ತಿದೆ...
+#. text in network.rs
+#. "Why is it slow?" headline: looking up the server's address (DNS) takes long
+#, machine
+	Finding the server takes long	ಸರ್ವರ್ ಅನ್ನು ಹುಡುಕಲು ಸಮಯ ತೆಗೆದುಕೊಳ್ಳುತ್ತಿದೆ
 #. item in the Categories tree in the main window; text in remote.rs
 #. adjective: the downloads that are complete
 #. remote control page (on a phone): tab: downloads finished
@@ -2893,6 +3132,11 @@
 #. Library: under its title when it's empty
 #, machine
 	Finished videos and music show here.	ಪೂರ್ಣಗೊಂಡ ವೀಡಿಯೊಗಳು ಮತ್ತು ಸಂಗೀತ ಇಲ್ಲಿ ತೋರಿಸುತ್ತವೆ.
+#. text in the download list (sizes, speeds, status)
+#. a download's status: every part has come, and its file is being made from them now (a video's picture and sound joined into one file, an MP3 made); nothing more downloads
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Finishing...	ಮುಕ್ತಾಯಗೊಳಿಸಲಾಗುತ್ತಿದೆ...
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -2918,6 +3162,11 @@
 #. a finished download's status in the list: antivirus engines on VirusTotal flag its file
 #, machine
 	Flagged by VirusTotal	VirusTotal ಗುರುತಿಸಿದೆ
+#. button in the Options window
+#. Options → Remote → Files and reach: button: choose this phone's own folder for its files
+#. the trailing ... means it opens a window: keep it
+#, machine
+	Folder...	ಫೋಲ್ಡರ್...
 #. text in categories.rs
 #, machine
 	Folder:	ಫೋಲ್ಡರ್:
@@ -2933,13 +3182,18 @@
 #. {address} = an example web address with a * in the file name
 #, machine
 	For example:  {address}	ಉದಾಹರಣೆಗೆ: {address}
-#. text in the Add torrent window
-#. Torrent settings, under the switch that makes DDM open magnet links and .torrent files (macOS, Linux)
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: beside Look for more: how long it looks and what it uses
 #, machine
-	For your account only. Another app set as the default stays first.	ನಿಮ್ಮ ಖಾತೆಗಾಗಿ ಮಾತ್ರ. ಡೀಫಾಲ್ಟ್ ಆಗಿ ಹೊಂದಿಸಲಾದ ಇನ್ನೊಂದು ಅಪ್ಲಿಕೇಶನ್ ಮೊದಲ ಸ್ಥಾನದಲ್ಲಿ ಉಳಿಯುತ್ತದೆ.
+	For ten minutes, within the speed set in Settings.	ಹತ್ತು ನಿಮಿಷಗಳ ಕಾಲ, ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಹೊಂದಿಸಿದ ವೇಗದೊಳಗೆ.
 #. text in the Add torrent window
+#. Torrent settings, under the switch that makes DDM open magnet links and .torrent files (Linux)
 #, machine
-	For your Windows account only. Another app chosen in "Open with" stays first.	ನಿಮ್ಮ Windows ಖಾತೆಗಾಗಿ ಮಾತ್ರ. "ಇದರೊಂದಿಗೆ ತೆರೆಯಿರಿ" ನಲ್ಲಿ ಆಯ್ಕೆಮಾಡಿದ ಇನ್ನೊಂದು ಅಪ್ಲಿಕೇಶನ್ ಮೊದಲ ಸ್ಥಾನದಲ್ಲಿ ಉಳಿಯುತ್ತದೆ.
+	For your account: the desktop opens them with DDM from then on.	ನಿಮ್ಮ ಖಾತೆಗಾಗಿ: ಅಂದಿನಿಂದ ಡೆಸ್ಕ್‌ಟಾಪ್ ಅವುಗಳನ್ನು DDM ಮೂಲಕ ತೆರೆಯುತ್ತದೆ.
+#. text in the Add torrent window
+#. Torrent settings, under the switch that makes DDM open magnet links and .torrent files (Windows)
+#, machine
+	For your Windows account. Where another app was chosen in Windows' settings, Default apps opens on DDM.	ನಿಮ್ಮ Windows ಖಾತೆಗಾಗಿ. Windows ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಬೇರೆ ಆ್ಯಪ್ ಆಯ್ಕೆಮಾಡಲಾಗಿದ್ದರೆ, ಡೀಫಾಲ್ಟ್ ಆ್ಯಪ್‌ಗಳು DDM ನಲ್ಲಿ ತೆರೆಯುತ್ತದೆ.
 #. text in the Statistics window (Downloads → Statistics)
 #. Statistics → Reset...: the question asked first (the downloads stay in the list)
 #, machine
@@ -2952,6 +3206,30 @@
 #. remote control page (on a phone): question before unpairing this phone
 #, machine
 	Forget this device? It needs a new code to connect again.	ಈ ಸಾಧನವನ್ನು ಮರೆತುಬಿಡಬೇಕೆ? ಮತ್ತೆ ಸಂಪರ್ಕಿಸಲು ಇದಕ್ಕೆ ಹೊಸ ಕೋಡ್ ಬೇಕು.
+#. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. the Dannex Player's controls, a button's name on hover: goes forward 10 seconds ("s" for seconds)
+#, machine
+	Forward 10 s	10 ಸೆ ಮುಂದೆ
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the Found filter's first choice: torrents found at any time
+#, machine
+	Found any time	ಯಾವಾಗಲಾದರೂ ಕಂಡುಬಂದದ್ದು
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the Found filter: torrents DDM found in the last 30 days
+#, machine
+	Found this month	ಈ ತಿಂಗಳು ಕಂಡುಬಂದದ್ದು
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the Found filter: torrents DDM found in the last 7 days
+#, machine
+	Found this week	ಈ ವಾರ ಕಂಡುಬಂದದ್ದು
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the Found filter: torrents DDM found in the last 24 hours
+#, machine
+	Found today	ಇಂದು ಕಂಡುಬಂದದ್ದು
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the details pane: when DDM found the torrent on the DHT ({when}: "5 min ago", a date) and how many times nodes named it since ({times}: a number)
+#, machine
+	Found {when}, named {times} times	{when} ಕಂಡುಬಂದಿದೆ, {times} ಬಾರಿ ಹೆಸರಿಸಲಾಗಿದೆ
 #. text in the Scheduler window
 #. Friday, as short as a calendar's column head (two letters in English)
 #, machine
@@ -3003,6 +3281,9 @@
 #, machine
 	from a paired device	ಜೋಡಿಸಿದ ಸಾಧನದಿಂದ
 #. message or event log entry in the main window
+#, machine
+	from a paired phone	ಜೋಡಿಸಿದ ಫೋನ್‌ನಿಂದ
+#. message or event log entry in the main window
 #. where a download came from, in its log: a playlist or channel, by yt-dlp
 #. how a download was added (its log): one video of a playlist or a channel
 #, machine
@@ -3036,7 +3317,8 @@
 #. message or event log entry in the main window
 #, machine
 	from the command line	ಕಮಾಂಡ್ ಲೈನ್‌ನಿಂದ
-#. text in a download's progress window
+#. message or event log entry in the main window; text in a download's progress window
+#. the Description of a file a paired phone sent this computer; {device} = the phone's name
 #. a connection's state when it receives from another computer's DDM on the home network (LAN Boost): {device} = that computer's name
 #, machine
 	From {device}	{device} ನಿಂದ
@@ -3054,6 +3336,7 @@
 #, machine
 	From:	ಇಂದ:
 #. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. the Dannex Player's controls, a button's name on hover: the video fills the screen
 #. the Dannex Player's right-click menu: the video fills the screen (ticked while it does)
 #, machine
 	Full screen	ಪೂರ್ಣ ಪರದೆ
@@ -3139,6 +3422,10 @@
 #. Options → Save to: checkbox; a finished file gets the date the server gives for it
 #, machine
 	Give files the server's date	ಫೈಲ್ಗಳಿಗೆ ಸರ್ವರ್ನ ದಿನಾಂಕ ನೀಡಿ
+#. checkbox in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page's checkbox: keep looking for torrents while downloads run (off: it waits, so downloads have the connection)
+#, machine
+	Go on while downloads run	ಡೌನ್‌ಲೋಡ್‌ಗಳು ನಡೆಯುತ್ತಿರುವಾಗಲೂ ಮುಂದುವರಿಸಿ
 #. text in a download's progress window
 #. a torrent's sharing, when Torrent settings keep it on
 #, machine
@@ -3275,6 +3562,10 @@
 #. Options → General → Keys...: over the list of keys (Ctrl+Alt by default) that have DDM download a clicked link whatever its type, as the browser's right-click command "Download with DDM" does
 #, machine
 	Hold these keys while clicking a link to have Dannex Download Manager download it, whatever its type:	ಲಿಂಕ್‌ನ ಪ್ರಕಾರ ಏನೇ ಇರಲಿ, Dannex Download Manager ಅದನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಲು ಲಿಂಕ್ ಕ್ಲಿಕ್ ಮಾಡುವಾಗ ಈ ಕೀಗಳನ್ನು ಒತ್ತಿ ಹಿಡಿಯಿರಿ:
+#. text in the Options window
+#. Options → General → Keys...: over the list of keys (none by default) that have DDM take only the file a clicked link leads to: the link is followed as usual (a file host's page, its countdown), and the first file it leads to is DDM's, whatever its type; the page itself, its pictures and scripts never
+#, machine
+	Hold these keys while clicking a link to have Dannex Download Manager take the file it leads to, and only that file:	ಲಿಂಕ್ ಕ್ಲಿಕ್ ಮಾಡುವಾಗ ಈ ಕೀಗಳನ್ನು ಒತ್ತಿಹಿಡಿಯಿರಿ, ಆಗ Dannex Download Manager ಆ ಲಿಂಕ್ ಕರೆದೊಯ್ಯುವ ಫೈಲ್ ಮಾತ್ರ ತೆಗೆದುಕೊಳ್ಳುತ್ತದೆ:
 #. text in the Options window
 #. Options → General → Keys...: over the list of keys (Alt by default) that leave a clicked link to the browser
 #, machine
@@ -3536,6 +3827,10 @@
 #. "Why is it slow?" when nothing slows it; {speed} its speed
 #, machine
 	It gets {speed}. Your line, the server and DDM all have room.	ಇದು {speed} ಪಡೆಯುತ್ತಿದೆ. ನಿಮ್ಮ ಲೈನ್, ಸರ್ವರ್ ಮತ್ತು DDM ಎಲ್ಲದಕ್ಕೂ ಅವಕಾಶವಿದೆ.
+#. text in network.rs
+#. "Why is it slow?" headline: the download goes through a proxy server, which may be what holds it
+#, machine
+	It goes through a proxy	ಇದು ಪ್ರಾಕ್ಸಿ ಸರ್ವರ್ ಮೂಲಕ ಹೋಗುತ್ತದೆ
 #. text in remote.rs
 #. remote control page (on a phone): a link shared while DDM can't be reached (the phone away from home)
 #, machine
@@ -3560,6 +3855,10 @@
 #. "Why is it slow?" headline
 #, machine
 	It isn't downloading	ಡೌನ್‌ಲೋಡ್ ಆಗುತ್ತಿಲ್ಲ
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: after a pasted magnet link's lookup failed: what may help
+#, machine
+	It may have no peers now. Add torrent keeps asking for longer, and its trackers too.	ಈಗ ಪೀರ್‌ಗಳು ಇಲ್ಲದಿರಬಹುದು. ಟೊರೆಂಟ್ ಸೇರಿಸಿ ಇನ್ನೂ ಹೆಚ್ಚು ಸಮಯ ಕಾಯುತ್ತದೆ, ಅದರ ಟ್ರ್ಯಾಕರ್‌ಗಳೂ ಹಾಗೆಯೇ.
 #. text in extracting archives (a download's log, the Archive password window)
 #. why an archive wasn't extracted (after "Couldn't extract {name}: ")
 #, machine
@@ -3618,9 +3917,21 @@
 #. why a downloaded program gets a warning before it opens: its name is made to look like a document's or a video's ("invoice.pdf.exe")
 #, machine
 	Its name hides that it's a program	ಇದರ ಹೆಸರು ಇದು ಪ್ರೋಗ್ರಾಂ ಎಂಬುದನ್ನು ಮರೆಮಾಡುತ್ತದೆ
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: while a pasted magnet link is looked up: what DDM does
+#, machine
+	Its peers are found on the DHT, and one of them gives its name and files.	ಅದರ ಪೀರ್‌ಗಳನ್ನು DHT ನಲ್ಲಿ ಹುಡುಕಲಾಗುತ್ತದೆ, ಮತ್ತು ಅವುಗಳಲ್ಲಿ ಒಂದು ಅದರ ಹೆಸರು ಮತ್ತು ಫೈಲ್‌ಗಳನ್ನು ನೀಡುತ್ತದೆ.
 #. text in errors.rs
 #, machine
 	its release information is not as expected: {detail}	ಅದರ ಬಿಡುಗಡೆ ಮಾಹಿತಿ ನಿರೀಕ್ಷಿಸಿದಂತೆ ಇಲ್ಲ: {detail}
+#. text in network.rs
+#. "Why is it slow?"; {percent} the Wi-Fi's signal strength, {speed} the rate the Wi-Fi link runs at
+#, machine
+	Its signal is {percent}, and the link runs at {speed}, about twice what it carries. Nearer the router, or a cable, is faster.	ಅದರ ಸಿಗ್ನಲ್ {percent} ಇದೆ, ಮತ್ತು ಲಿಂಕ್ {speed} ವೇಗದಲ್ಲಿ ನಡೆಯುತ್ತದೆ, ಅದು ಸಾಗಿಸುವುದಕ್ಕಿಂತ ಸುಮಾರು ಎರಡು ಪಟ್ಟು. ರೂಟರ್‌ಗೆ ಹತ್ತಿರ ಹೋಗುವುದು, ಅಥವಾ ಕೇಬಲ್ ಬಳಸುವುದು ವೇಗವಾಗಿರುತ್ತದೆ.
+#. text in network.rs
+#. "Why is it slow?"; {percent} the Wi-Fi's signal strength
+#, machine
+	Its signal is {percent}. Nearer the router, or a cable, is faster.	ಅದರ ಸಿಗ್ನಲ್ {percent} ಇದೆ. ರೂಟರ್‌ಗೆ ಹತ್ತಿರ ಹೋಗುವುದು, ಅಥವಾ ಕೇಬಲ್ ಬಳಸುವುದು ವೇಗವಾಗಿರುತ್ತದೆ.
 #. text in safety.rs
 #. why a downloaded program gets a warning before it opens: the site's name is written in letters made to look like others (a look-alike of a known site)
 #, machine
@@ -3643,6 +3954,11 @@
 #. a country's name (where a download's server is)
 #, machine
 	Jersey	ಜೆರ್ಸಿ
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: status line: DDM is finding its first DHT nodes
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Joining the DHT...	DHT ಗೆ ಸೇರಲಾಗುತ್ತಿದೆ...
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -3656,6 +3972,10 @@
 #. text in the dates and times (the Scheduler window, the download list, Statistics)
 #, machine
 	June	ಜೂನ್
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: when a torrent was found or checked: less than a minute ago
+#, machine
+	just now	ಈಗಷ್ಟೇ
 #. text in network.rs
 #. "Why is it slow?" headline: too early to measure
 #, machine
@@ -3682,6 +4002,10 @@
 #. checkbox in the Add torrent window
 #, machine
 	Keep sharing torrents after they finish	ಟೊರೆಂಟ್‌ಗಳು ಮುಗಿದ ನಂತರವೂ ಹಂಚಿಕೊಳ್ಳಿ
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page: the most room the index takes on the disk, in MB (a number box follows)
+#, machine
+	Keep the index under (MB):	ಸೂಚ್ಯಂಕವನ್ನು ಇದಕ್ಕಿಂತ ಕಡಿಮೆ ಇರಿಸಿ (MB):
 #. checkbox in the Subscriptions window (Tasks → Subscriptions...)
 #. a subscription's settings: "Keep the last [10]" files, older ones deleted
 #, machine
@@ -3698,6 +4022,10 @@
 #. progress window's Speed Limiter tab: first line of a checkbox's caption (the second: "is stopped and resumed"): this limit stays with the file
 #, machine
 	Keep this limit when the download	ಡೌನ್ಲೋಡ್ ಆಗ ಈ ಮಿತಿಯನ್ನು ಇರಿಸಿ
+#. text in refresh.rs
+#. button of the question about a new link whose file has another size: leave the download waiting for another link (the new link is then added as a download of its own)
+#, machine
+	Keep waiting	ಕಾಯುತ್ತಿರಿ
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -3714,6 +4042,10 @@
 #. Add trackers: under the box
 #, machine
 	Kept with the torrent, after the trackers it has.	ಟೊರೆಂಟ್‌ನೊಂದಿಗೆ ಇರಿಸಲಾಗಿದೆ, ಅದು ಹೊಂದಿರುವ ಟ್ರ್ಯಾಕರ್‌ಗಳ ನಂತರ.
+#. text in the Options window
+#. Options → Remote → Paired devices, Last seen column: the pairing's key is in the system's keychain, which is locked now (short)
+#, machine
+	Key locked	ಕೀ ಲಾಕ್ ಆಗಿದೆ
 #. window title in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
 	Keyboard shortcuts	ಕೀಬೋರ್ಡ್ ಶಾರ್ಟ್‌ಕಟ್‌ಗಳು
@@ -3753,6 +4085,10 @@
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
 	L&ine style	ರೇಖಾ ಶೈಲಿ(&I)
+#. text in the Options window
+#. Options → Remote → Pair with DDM: these computers have DDM, with LAN Boost off; {devices} = their names; keep "LAN Boost" as it is
+#, machine
+	LAN Boost is off on {devices}: turn it on there in Options → Remote.	{devices} ನಲ್ಲಿ LAN Boost ಆಫ್ ಆಗಿದೆ: ಅಲ್ಲಿ ಆಯ್ಕೆಗಳು → ರಿಮೋಟ್‌ನಲ್ಲಿ ಅದನ್ನು ಆನ್ ಮಾಡಿ.
 #. text in the Options window
 #. Options → Remote → Status: only LAN Boost is on (not the remote control); keep "LAN Boost" and DDM as they are
 #, machine
@@ -3814,6 +4150,10 @@
 #. Options → File types: over the list of sites whose downloads stay with the browser
 #, machine
 	Leave downloads from these sites to the browser:	ಈ ಸೈಟ್ಗಳ ಡೌನ್ಲೋಡ್ಗಳನ್ನು ಬ್ರೌಸರ್ಗೆ ಬಿಡಿ:
+#. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. the Dannex Player's controls, a button's name on hover: back from full screen to a window
+#, machine
+	Leave full screen	ಪೂರ್ಣ ಪರದೆಯಿಂದ ನಿರ್ಗಮಿಸಿ
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: label of the patterns of addresses neither explored nor collected
 #, machine
@@ -4003,6 +4343,14 @@
 #. Site grabber: the box of the site's user name, password and cookies
 #, machine
 	Login and cookies, if the site asks for them	ಸೈಟ್ ಕೇಳಿದರೆ ಲಾಗಿನ್ ಮತ್ತು ಕುಕೀಗಳು
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the button that looks at more of the DHT now, for ten minutes (new matches show as they come)
+#, machine
+	Look for more	ಇನ್ನಷ್ಟು ಹುಡುಕಿ
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); button in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the button that asks the DHT for a pasted magnet link's torrent now
+#, machine
+	Look it up	ಹುಡುಕಿ
 #. checkbox in the Options window
 #. Options → Archives → Link grabber check box (as the browser's Download all links hands them over: each is looked up)
 #, machine
@@ -4022,6 +4370,11 @@
 #. why Download Now is greyed: the page address was changed after the look-up
 #, machine
 	Look up the new address first	ಮೊದಲು ಹೊಸ ವಿಳಾಸವನ್ನು ಹುಡುಕಿ
+#. message or event log entry in the main window; text in refresh.rs
+#. a download's status (Status column) while Refresh download address looks for a new link to its file on the web page it came from
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Looking for a new address...	ಹೊಸ ವಿಳಾಸಕ್ಕಾಗಿ ಹುಡುಕಲಾಗುತ್ತಿದೆ...
 #. text in the Options window
 #. Options → Remote → Pair with DDM: no other DDM found yet
 #. the trailing ... means it is still going on: keep it
@@ -4036,10 +4389,27 @@
 #. crash report window: looking on GitHub for an issue about the same problem
 #, machine
 	Looking for this problem on GitHub…	GitHub ನಲ್ಲಿ ಈ ಸಮಸ್ಯೆಯನ್ನು ಹುಡುಕಲಾಗುತ್ತಿದೆ…
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: status line: the background look at the DHT is off
+#, machine
+	Looking for torrents is off	ಟೊರೆಂಟ್‌ಗಳ ಹುಡುಕಾಟ ಬಂದ್ ಆಗಿದೆ
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: status line: DDM is looking at the DHT for torrents in the background
+#, machine
+	Looking for torrents on the DHT	DHT ನಲ್ಲಿ ಟೊರೆಂಟ್‌ಗಳನ್ನು ಹುಡುಕಲಾಗುತ್ತಿದೆ
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the empty view while DDM looks for its first torrents
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Looking for torrents...	ಟೊರೆಂಟ್‌ಗಳಿಗಾಗಿ ಹುಡುಕಲಾಗುತ್ತಿದೆ...
 #. text in the Options window
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Looking for your default browser...	ನಿಮ್ಮ ಡೀಫಾಲ್ಟ್ ಬ್ರೌಸರ್ ಅನ್ನು ಹುಡುಕಲಾಗುತ್ತಿದೆ...
+#. message or event log entry in the main window
+#. event log entry: Refresh download address on a video or gallery: its page is looked up again (yt-dlp, gallery-dl) for today's addresses as it starts
+#, machine
+	Looking the page up again for a new address	ಹೊಸ ವಿಳಾಸಕ್ಕಾಗಿ ಪುಟವನ್ನು ಮತ್ತೊಮ್ಮೆ ಹುಡುಕಲಾಗುತ್ತಿದೆ
 #. text in the Download video window
 #. the trailing ... means it is still going on: keep it
 #, machine
@@ -4053,6 +4423,10 @@
 #. Site grabber: after exploring, while it asks each file's size; {done} and {total} are numbers
 #, machine
 	Looking up the files' sizes: {done} of {total}	ಫೈಲ್‌ಗಳ ಗಾತ್ರಗಳನ್ನು ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ: {total} ರಲ್ಲಿ {done}
+#. text in network.rs
+#. "Why is it slow?"; {seconds} how long looking up the server's address took (2.4)
+#, machine
+	Looking up the server's address took {seconds} s, and every new connection waits for it. A faster DNS server helps.	ಸರ್ವರ್‌ನ ವಿಳಾಸ ಹುಡುಕಲು {seconds} ಸೆಕೆಂಡ್ ತೆಗೆದುಕೊಂಡಿತು, ಮತ್ತು ಪ್ರತಿ ಹೊಸ ಸಂಪರ್ಕವೂ ಅದಕ್ಕಾಗಿ ಕಾಯುತ್ತದೆ. ವೇಗವಾದ DNS ಸರ್ವರ್ ಸಹಾಯ ಮಾಡುತ್ತದೆ.
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -4065,6 +4439,10 @@
 #. a country's name (where a download's server is)
 #, machine
 	Macau	ಮಕಾವು
+#. text in the Add torrent window
+#. Torrent settings, under the switch that makes DDM open magnet links and .torrent files (macOS: not possible yet)
+#, machine
+	macOS can't hand them to DDM yet: open them with Add torrent.	macOS ಇವುಗಳನ್ನು ಇನ್ನೂ DDM ಗೆ ನೀಡಲಾಗದು: ಇವುಗಳನ್ನು ಟೊರೆಂಟ್ ಸೇರಿಸಿ ಮೂಲಕ ತೆರೆಯಿರಿ.
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -4375,6 +4753,10 @@
 #. RSS feeds window, Download rules: words that make the rule skip an article
 #, machine
 	Must not contain:	ಇದನ್ನು ಹೊಂದಿರಬಾರದು:
+#. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. the Dannex Player's controls, a button's name on hover: silences the sound
+#, machine
+	Mute	ಮ್ಯೂಟ್
 #. option (radio button) in the Options window
 #, machine
 	My own way:	ನನ್ನದೇ ಆದ ರೀತಿಯಲ್ಲಿ:
@@ -4441,6 +4823,18 @@
 #. Subscriptions window: column title, how many new items a subscription brought since it was last looked at
 #, machine
 	New	ಹೊಸ
+#. text in refresh.rs
+#. "Paste a link instead..." window of Refresh download address: the caption over the box where the new link to the file goes ({file}: the download's file name)
+#, machine
+	New address for {file}:	{file} ಗಾಗಿ ಹೊಸ ವಿಳಾಸ:
+#. message or event log entry in the main window
+#. event log entry and notice: Refresh download address took a new link whose file has another size, and the download starts again from the beginning ({file}: its name)
+#, machine
+	New address taken: downloading {file} again from the start	ಹೊಸ ವಿಳಾಸ ಪಡೆಯಲಾಗಿದೆ: {file} ಅನ್ನು ಮೊದಲಿನಿಂದ ಮತ್ತೆ ಡೌನ್‌ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ
+#. message or event log entry in the main window
+#. event log entry and notice: Refresh download address took a new link for the download, which goes on from where it was ({file}: its name)
+#, machine
+	New address taken: resuming {file}	ಹೊಸ ವಿಳಾಸ ಪಡೆಯಲಾಗಿದೆ: {file} ಮುಂದುವರಿಸಲಾಗುತ್ತಿದೆ
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -4472,6 +4866,10 @@
 #. a country's name (where a download's server is)
 #, machine
 	New Zealand	ನ್ಯೂಜಿಲೆಂಡ್
+#. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. the Dannex Player's controls, a button's name on hover: the file after this one in the list (a series' episode, an album's track)
+#, machine
+	Next	ಮುಂದಿನದು
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber button: the wizard's next page
 #, machine
@@ -4502,6 +4900,10 @@
 #. text in a dialog box
 #, machine
 	No addresses yet	ಇನ್ನೂ ಯಾವುದೇ ವಿಳಾಸಗಳಿಲ್ಲ
+#. text in Torrent settings (which program opens .torrent files and magnet links)
+#. Torrent settings: no app opens .torrent files (or magnet links) on this computer
+#, machine
+	no app	ಯಾವುದೇ ಆ್ಯಪ್ ಇಲ್ಲ
 #. text in extension.rs
 #. a check of Test browser integration (Linux, macOS): DDM found no browser it can connect to (one installed as a Flatpak isn't found)
 #, machine
@@ -4530,6 +4932,9 @@
 #. tooltip on the Scheduler's weekdays when none is ticked
 #, machine
 	No day is ticked: the queue will not start	ಯಾವುದೇ ದಿನವನ್ನು ಗುರುತಿಸಲಾಗಿಲ್ಲ: ಕ್ಯೂ ಪ್ರಾರಂಭವಾಗುವುದಿಲ್ಲ
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#, machine
+	No DHT node answers: no internet, or a firewall blocks UDP	ಯಾವುದೇ DHT ನೋಡ್ ಪ್ರತಿಕ್ರಿಯಿಸುತ್ತಿಲ್ಲ: ಇಂಟರ್ನೆಟ್ ಇಲ್ಲ, ಅಥವಾ ಫೈರ್‌ವಾಲ್ UDP ಅನ್ನು ತಡೆಯುತ್ತಿದೆ
 #. message or event log entry in the main window; text in the Site grabber window (Tasks → Run site grabber)
 #. title in the empty download list (this category or queue has no downloads)
 #. title in the empty download list (All Downloads or a category) while Site grabber projects keep their downloads apart
@@ -4584,6 +4989,10 @@
 #. Options → Remote → Status: on, but the computer has no local network address now
 #, machine
 	No local network now: it starts when the computer joins one.	ಈಗ ಸ್ಥಳೀಯ ನೆಟ್‌ವರ್ಕ್ ಇಲ್ಲ: ಕಂಪ್ಯೂಟರ್ ಒಂದನ್ನು ಸೇರಿಕೊಂಡಾಗ ಅದು ಪ್ರಾರಂಭವಾಗುತ್ತದೆ.
+#. message or event log entry in the main window
+#. event log entry: the person cancelled Refresh download address's wait for a new link
+#, machine
+	No longer waiting for a new address	ಹೊಸ ವಿಳಾಸಕ್ಕಾಗಿ ಇನ್ನು ಕಾಯಲಾಗುತ್ತಿಲ್ಲ
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. Tell a friend: Email found no mail program
 #, machine
@@ -4591,10 +5000,18 @@
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
 	No mail app: the message is copied, paste it in your mail.	ಯಾವುದೇ ಮೇಲ್ ಅಪ್ಲಿಕೇಶನ್ ಇಲ್ಲ: ಸಂದೇಶವನ್ನು ನಕಲಿಸಲಾಗಿದೆ, ಅದನ್ನು ನಿಮ್ಮ ಮೇಲ್‌ನಲ್ಲಿ ಅಂಟಿಸಿ.
+#. message or event log entry in the main window
+#. headline of Refresh download address's notice in the main window once it stopped waiting for a new link (none came in time)
+#, machine
+	No new address came	ಹೊಸ ವಿಳಾಸ ಬರಲಿಲ್ಲ
 #. text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
 #. Find subtitles: the person's OpenSubtitles account has no downloads left today
 #, machine
 	No OpenSubtitles downloads left today	ಇಂದು OpenSubtitles ಡೌನ್‌ಲೋಡ್‌ಗಳು ಉಳಿದಿಲ್ಲ
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: a pasted magnet link's lookup found no peer that gave its files
+#, machine
+	No peer gave this torrent's files	ಈ ಟೊರೆಂಟ್‌ನ ಫೈಲ್‌ಗಳನ್ನು ಯಾವುದೇ ಪೀರ್ ನೀಡಲಿಲ್ಲ
 #. text in errors.rs
 #, machine
 	no peer sent the torrent's file list in time	ಯಾವುದೇ ಪೀರ್ ಟೊರೆಂಟ್‌ನ ಫೈಲ್ ಪಟ್ಟಿಯನ್ನು ಸಮಯಕ್ಕೆ ಕಳುಹಿಸಲಿಲ್ಲ
@@ -4637,6 +5054,14 @@
 #. event log entry: Add trackers changed nothing, the torrent had them all
 #, machine
 	No tracker added: it has them already	ಯಾವುದೇ ಟ್ರ್ಯಾಕರ್ ಸೇರಿಸಲಾಗಿಲ್ಲ: ಅದು ಈಗಾಗಲೇ ಅವುಗಳನ್ನು ಹೊಂದಿದೆ
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the details pane: where the torrent's peers come from (no tracker), its names as a peer gave them, not checked yet
+#, machine
+	No tracker: peers come from the DHT.	ಟ್ರ್ಯಾಕರ್ ಇಲ್ಲ: ಪೀರ್‌ಗಳು DHT ಮೂಲಕ ಬರುತ್ತಾರೆ.
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the details pane: where the torrent's peers come from (a torrent found on the DHT names no tracker), and that its names were checked against its hash
+#, machine
+	No tracker: peers come from the DHT. Names checked.	ಟ್ರ್ಯಾಕರ್ ಇಲ್ಲ: ಪೀರ್‌ಗಳು DHT ಮೂಲಕ ಬರುತ್ತಾರೆ. ಹೆಸರುಗಳನ್ನು ಪರಿಶೀಲಿಸಲಾಗಿದೆ.
 #. text in the Add torrent window
 #. the magnet link names no tracker (a server that lists a torrent's peers)
 #, machine
@@ -4726,6 +5151,10 @@
 #. a subscription's settings: what was typed as its address isn't a web address
 #, machine
 	Not a web address	ವೆಬ್ ವಿಳಾಸವಲ್ಲ
+#. text in the Options window
+#. Options → Remote → Paired devices, Last seen column: a paired DDM was found on the network but its connection is refused (a firewall) (short)
+#, machine
+	Not answering	ಪ್ರತಿಕ್ರಿಯೆ ಇಲ್ಲ
 #. text in the Download video window
 #. the Download video window and the browser's quality menu: the site blocks the video in the user's country
 #, machine
@@ -4733,6 +5162,10 @@
 #. text in the Subscriptions window (Tasks → Subscriptions...)
 #, machine
 	Not checked yet.	ಇನ್ನೂ ಪರಿಶೀಲಿಸಿಲ್ಲ.
+#. text in torrent downloads
+#. a tracker's status in a torrent's Trackers tab: DDM doesn't contact it (on this computer or the local network, or UDP behind a proxy)
+#, machine
+	Not contacted	ಸಂಪರ್ಕಿಸಲಾಗಿಲ್ಲ
 #. text in the Subscriptions window (Tasks → Subscriptions...)
 #. Subscriptions window, State column: an item the subscription didn't take (older than it, outside its dates)
 #, machine
@@ -4776,9 +5209,17 @@
 #, machine
 	Not installed yet	ಇನ್ನೂ ಸ್ಥಾಪಿಸಿಲ್ಲ
 #. text in the Options window
+#. Options → Remote → Pair with DDM: what to check when a computer isn't listed; keep "LAN Boost" as it is
+#, machine
+	Not listed? On it, turn on LAN Boost, and let DDM through its firewall on private networks.	ಪಟ್ಟಿಯಲ್ಲಿ ಇಲ್ಲವೇ? ಅದರಲ್ಲಿ LAN Boost ಆನ್ ಮಾಡಿ, ಮತ್ತು ಖಾಸಗಿ ನೆಟ್‌ವರ್ಕ್‌ಗಳಲ್ಲಿ DDM ಅನ್ನು ತನ್ನ ಫೈರ್‌ವಾಲ್ ಮೂಲಕ ಹೋಗಲು ಅನುಮತಿಸಿ.
+#. text in the Options window
 #. Options → Connection, after the metered-connection setting: the connection is not metered now
 #, machine
 	not metered now	ಈಗ ಮೀಟರ್ ಮಾಡಲಾಗಿಲ್ಲ
+#. button in a dialog box
+#. the pairing prompt: button: don't pair now (the other computer isn't asked again for a while)
+#, machine
+	Not now	ಈಗ ಬೇಡ
 #. text in the Options window
 #. Options → General → Download panels: before a number of seconds: the button doesn't show over a video or sound shorter than that (0: any length)
 #, machine
@@ -4795,13 +5236,28 @@
 #, machine
 	Not saved. Press K to keep it.	ಉಳಿಸಲಾಗಿಲ್ಲ. ಉಳಿಸಿಕೊಳ್ಳಲು K ಒತ್ತಿ.
 #. message or event log entry in the main window
+#. a download's log: Send to a phone was chosen before it finished; send it once it has
+#, machine
+	Not sent: it isn't finished yet	ಕಳುಹಿಸಲಾಗಿಲ್ಲ: ಇದು ಇನ್ನೂ ಪೂರ್ಣಗೊಂಡಿಲ್ಲ
+#. message or event log entry in the main window
 #. a download's log: Send to phone failed: no phone is paired; "Options" and "Remote" are DDM's window and tab
 #, machine
 	Not sent: pair a phone first (Options, Remote)	ಕಳುಹಿಸಲಾಗಿಲ್ಲ: ಮೊದಲು ಫೋನ್ ಜೋಡಿಸಿ (ಆಯ್ಕೆಗಳು, ರಿಮೋಟ್)
+#. message or event log entry in the main window
+#. a download's log: Send to a phone failed; {why} = the reason
+#, machine
+	Not sent: {why}	ಕಳುಹಿಸಲಾಗಿಲ್ಲ: {why}
 #. text in debrid.rs
 #. Options → Accounts: the service doesn't take this file host (shouldn't happen when signing in)
 #, machine
 	not supported by this service	ಈ ಸೇವೆಯಿಂದ ಬೆಂಬಲಿತವಾಗಿಲ್ಲ
+#. text in torrent downloads
+#, machine
+	Not working	ಕೆಲಸ ಮಾಡುತ್ತಿಲ್ಲ
+#. text in torrent downloads
+#. a tracker's status in a torrent's Trackers tab: it failed; {reason} why (the tracker's own words or the error)
+#, machine
+	Not working: {reason}	ಕೆಲಸ ಮಾಡುತ್ತಿಲ್ಲ: {reason}
 #. text in after.rs
 #. Convert and send: the choice "nothing happens" in Convert to and Send to
 #, machine
@@ -4822,6 +5278,10 @@
 #. Statistics: inside an empty list (top sites, file types)
 #, machine
 	Nothing downloaded yet	ಇನ್ನೂ ಏನನ್ನೂ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿಲ್ಲ
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: no result for the words typed; {words} what was typed
+#, machine
+	Nothing found for “{words}” yet	“{words}” ಗಾಗಿ ಇನ್ನೂ ಏನೂ ಕಂಡುಬಂದಿಲ್ಲ
 #. text in network.rs
 #. "Why is it slow?" headline: nothing slows the download
 #, machine
@@ -4848,6 +5308,10 @@
 #. text in the Scheduler window
 #, machine
 	Nothing yet	ಇನ್ನೂ ಏನೂ ಇಲ್ಲ
+#. text in the Options window
+#. Options → Remote → Files and reach: nothing was sent to a phone (how to: a download's right-click, Send to)
+#, machine
+	Nothing yet: right-click a download, Send to, or send a file here.	ಇನ್ನೂ ಏನೂ ಇಲ್ಲ: ಡೌನ್‌ಲೋಡ್ ಮೇಲೆ ಬಲ ಕ್ಲಿಕ್ ಮಾಡಿ, ಕಳುಹಿಸಿ ಆಯ್ಕೆಮಾಡಿ, ಅಥವಾ ಇಲ್ಲಿಗೆ ಫೈಲ್ ಕಳುಹಿಸಿ.
 #. checkbox in the Subscriptions window (Tasks → Subscriptions...)
 #. Subscriptions window: checkbox, a notification when new items arrive
 #, machine
@@ -4859,6 +5323,10 @@
 #. text in the dates and times (the Scheduler window, the download list, Statistics)
 #, machine
 	November	ನವೆಂಬರ್
+#. text in Torrent settings (which program opens .torrent files and magnet links)
+#. Torrent settings: who opens each now; {torrent} and {magnet} are apps' names ("µTorrent", "Dannex Download Manager", "no app")
+#, machine
+	Now: .torrent files open with {torrent}, magnet links with {magnet}.	ಈಗ: .torrent ಫೈಲ್‌ಗಳು {torrent} ನಲ್ಲಿ, ಮ್ಯಾಗ್ನೆಟ್ ಲಿಂಕ್‌ಗಳು {magnet} ನಲ್ಲಿ ತೆರೆಯುತ್ತವೆ.
 #. text in a dialog box
 #. Speed Limiter settings, under "Leave room for other apps": another app needs the line now; {speed} DDM's total speed meanwhile, {ms} the line's delay above its quickest
 #, machine
@@ -4887,6 +5355,10 @@
 #. text in the Add torrent window
 #, machine
 	Off: a finished torrent stops, like any download.	ಆಫ್: ಪೂರ್ಣಗೊಂಡ ಟೊರೆಂಟ್ ಯಾವುದೇ ಡೌನ್‌ಲೋಡ್‌ನಂತೆ ನಿಲ್ಲುತ್ತದೆ.
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page, beside the switch: looking for torrents is off
+#, machine
+	Off: nothing is asked of the network.	ಬಂದ್: ನೆಟ್‌ವರ್ಕ್‌ನಿಂದ ಏನನ್ನೂ ಕೇಳಲಾಗುವುದಿಲ್ಲ.
 #. text in the Options window
 #. Options → Remote → Status: the remote control is off
 #, machine
@@ -4903,7 +5375,7 @@
 #. Link grabber, a link's status: the server hasn't the file; {status} is the HTTP code (404)
 #, machine
 	Offline ({status})	ಆಫ್‌ಲೈನ್ ({status})
-#. button in after.rs; button in the Batch download window; button in categories.rs; text in the Checksum window; button in a dialog box; text in extracting archives (a download's log, the Archive password window); button in langpick.rs; button in network.rs; button in the Options window; button in a download's Properties window; button in the Scheduler window; button in the Subscriptions window (Tasks → Subscriptions...); button in the toolbar and its Customize toolbar window (View → Toolbar); button in the Add torrent window; button in the Help menu's windows (About, updates, shortcuts, Tell a friend); text in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in the What's new note a new version shows once after an update
+#. button in after.rs; button in the Batch download window; button in categories.rs; text in the Checksum window; button in a dialog box; text in extracting archives (a download's log, the Archive password window); button in langpick.rs; button in network.rs; button in the Options window; button in a download's Properties window; button in refresh.rs; button in the Scheduler window; button in the Subscriptions window (Tasks → Subscriptions...); button in the toolbar and its Customize toolbar window (View → Toolbar); button in the Add torrent window; button in the Help menu's windows (About, updates, shortcuts, Tell a friend); text in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in the What's new note a new version shows once after an update
 #, machine
 	OK	ಸರಿ
 #. text in the theme picker (View → Theme → Choose a theme...)
@@ -4960,6 +5432,11 @@
 #. text in the Options window
 #, machine
 	One address per line; * stands for any text: example.com/private/*	ಪ್ರತಿ ಸಾಲಿಗೆ ಒಂದು ವಿಳಾಸ; * ಯಾವುದೇ ಪಠ್ಯವನ್ನು ಸೂಚಿಸುತ್ತದೆ: example.com/private/*
+#. text in the Options window
+#. Options → Remote → Files and reach → Files from phones go to: one folder (chosen with Browse...)
+#. the trailing ... means it is still going on: keep it
+#, machine
+	One folder...	ಒಂದು ಫೋಲ್ಡರ್...
 #. text in after.rs
 #. Send to: the OneDrive of a company or school (Microsoft's name for it); keep "OneDrive"
 #, machine
@@ -4968,6 +5445,14 @@
 #. Options → Remote → Paired devices, Last seen column: a paired DDM is on the network now
 #, machine
 	Online	ಆನ್‌ಲೈನ್
+#. text in the Options window
+#. Options → Remote → Paired devices, Last seen column: a paired DDM is reached now over a network cable straight between the two computers (short)
+#, machine
+	Online (cable)	ಆನ್‌ಲೈನ್ (ಕೇಬಲ್)
+#. text in the Options window
+#. Options → Remote → Paired devices, Last seen column: reached now over this network adapter; {adapter} = its name as Windows shows it ("Wi-Fi", "Ethernet") (short)
+#, machine
+	Online ({adapter})	ಆನ್‌ಲೈನ್ ({adapter})
 #. text in a download's Properties window
 #. tooltip of the greyed Move button in File Properties
 #, machine
@@ -5019,9 +5504,10 @@
 #. checkbox in a dialog box
 #, machine
 	Only while I'm using the computer	ನಾನು ಕಂಪ್ಯೂಟರ್ ಬಳಸುತ್ತಿರುವಾಗ ಮಾತ್ರ
-#. button in a dialog box; text in a dialog box; button in a download's Properties window; button in torrentfiles.rs
+#. button in a dialog box; text in a dialog box; button in a download's Properties window; button in a torrent's Torrent files window (the list's right-click, Torrent → Files...)
 #. verb: opens the downloaded file
 #. title of the message when a downloaded file can't be opened
+#. the notice of a file from a phone: button: open the file
 #. verb: opens the file
 #, machine
 	Open	ತೆರೆಯಿರಿ
@@ -5032,7 +5518,7 @@
 #. text in the tray icon's menu
 #, machine
 	Open DDM	DDM ತೆರೆಯಿರಿ
-#. button in crashui.rs; button in a dialog box; text in the File missing window (a finished download whose file was deleted or moved); button in torrentfiles.rs
+#. button in crashui.rs; button in a dialog box; text in the File missing window (a finished download whose file was deleted or moved); button in a torrent's Torrent files window (the list's right-click, Torrent → Files...)
 #. crash report window button: show the report's file in its folder
 #. button in File missing: open the folder the file was saved in
 #. button that opens the torrent's containing folder in the file manager
@@ -5045,10 +5531,6 @@
 #. title of the file dialog of Tasks → Open Metalink file
 #, machine
 	Open Metalink file	ಮೆಟಾಲಿಂಕ್ ಫೈಲ್ ತೆರೆಯಿರಿ
-#. text in the Options window
-#. Options → Remote → Pair with DDM: what to do on the other computer; "Pair with DDM" is this window's own title there
-#, machine
-	Open Pair with DDM on the other computer too.	ಇನ್ನೊಂದು ಕಂಪ್ಯೂಟರ್‌ನಲ್ಲೂ “DDM ಜೊತೆ ಜೋಡಿಸಿ” ತೆರೆಯಿರಿ.
 #. text in extension.rs
 #. step 2 of turning on the Safari extension; Cmd is the Command key
 #, machine
@@ -5139,7 +5621,8 @@
 #. an accent colour's name (View → Theme → Choose a theme...)
 #, machine
 	Orange	ಕಿತ್ತಳೆ
-#. text in the Link grabber window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Link grabber window
+#. Search: a torrent's type (none of the others); also a choice of the Type filter
 #. Link grabber: a filter button: links to any other kind of file
 #, machine
 	Other	ಇತರೆ
@@ -5159,6 +5642,10 @@
 #. Options → Downloads: checkbox under "Show Download File Info first", while that is off: new downloads go to the queue without starting
 #, machine
 	Otherwise, add them to the queue without starting	ಇಲ್ಲದಿದ್ದರೆ, ಪ್ರಾರಂಭಿಸದೆ ಸರತಿಗೆ ಸೇರಿಸಿ
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the Size filter: torrents bigger than 10 GB
+#, machine
+	Over 10 GB	10 GB ಗಿಂತ ಹೆಚ್ಚು
 #. checkbox in the Options window
 #. Options → General → Download panels: the button shows over a page's sound players (with controls)
 #, machine
@@ -5184,7 +5671,8 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 	Pages waiting: {n}	ಕಾಯುತ್ತಿರುವ ಪುಟಗಳು: {n}
-#. text in the Options window; text in remote.rs
+#. button in a dialog box; text in the Options window; text in remote.rs
+#. the pairing prompt: button: the codes match, pair the two computers
 #. Options → Remote → Pair with DDM: button: the codes match, pair the two computers
 #. remote control page (on a phone): button: pair this phone with DDM
 #, machine
@@ -5198,6 +5686,10 @@
 #. the trailing ... means it opens a window: keep it
 #, machine
 	Pair a device...	ಸಾಧನವನ್ನು ಜೋಡಿಸಿ...
+#. text in a dialog box
+#. the pairing prompt: compare the code below with the one the other computer shows; {device} = its name
+#, machine
+	Pair only if {device} shows this code too:	{device} ಈ ಕೋಡ್ ಅನ್ನು ತೋರಿಸಿದರೆ ಮಾತ್ರ ಜೋಡಿಸಿ:
 #. text in remote.rs
 #. remote control page (on a phone): a link shared before this phone was paired
 #, machine
@@ -5206,7 +5698,8 @@
 #. remote control page (on a phone): title of the pairing screen
 #, machine
 	Pair with Dannex Download Manager	Dannex Download Manager ನೊಂದಿಗೆ ಜೋಡಿಸಿ
-#. window title in the Options window
+#. window title in a dialog box; window title in the Options window
+#. window title: another computer's DDM asks to pair with this one (LAN Boost); keep DDM as it is
 #. window title: Options → Remote → Pair with DDM... (LAN Boost: pairs this DDM with another computer's DDM on the home network; keep DDM as it is)
 #, machine
 	Pair with DDM	DDM ಜೊತೆ ಜೋಡಿಸಿ
@@ -5223,6 +5716,10 @@
 #. Options → Remote: label above the list of paired phones and computers
 #, machine
 	Paired devices:	ಜೋಡಿಸಲಾದ ಸಾಧನಗಳು:
+#. text in the Options window
+#. Options → Remote → Files and reach: what reach from anywhere does, and what the relays see
+#, machine
+	Paired phones reach DDM on any network. They connect directly when they can, else through a relay, which only passes encrypted data along.	ಜೋಡಿಸಲಾದ ಫೋನ್‌ಗಳು ಯಾವುದೇ ನೆಟ್‌ವರ್ಕ್‌ನಲ್ಲಿ DDM ಅನ್ನು ತಲುಪುತ್ತವೆ. ಸಾಧ್ಯವಾದಾಗ ನೇರವಾಗಿ ಸಂಪರ್ಕಿಸುತ್ತವೆ, ಇಲ್ಲದಿದ್ದರೆ ರಿಲೇ ಮೂಲಕ ಹೋಗುತ್ತವೆ; ರಿಲೇ ಕೇವಲ ಎನ್‌ಕ್ರಿಪ್ಟ್ ಮಾಡಿದ ಡೇಟಾವನ್ನು ಮುಂದಕ್ಕೆ ಕಳುಹಿಸುತ್ತದೆ.
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -5248,9 +5745,10 @@
 #, machine
 	Paraguay	ಪರಾಗ್ವೆ
 #. text in the Options window
+#. Options → Save to, under a Temporary folder the person chose
 #. \\n starts a new line: break lines where they fit the translation
 #, machine
-	Part files stay here until their downloads complete. On another drive\nthan a download's folder, its file is then copied over. DDM removes\nleftovers by itself. Empty it to write next to each file again.	ಭಾಗ ಫೈಲ್ಗಳು ಅವುಗಳ ಡೌನ್ಲೋಡ್ಗಳು ಪೂರ್ಣಗೊಳ್ಳುವವರೆಗೆ ಇಲ್ಲಿರುತ್ತವೆ. ಡೌನ್ಲೋಡ್ನ ಫೋಲ್ಡರ್ಗಿಂತ\nಬೇರೆ ಡ್ರೈವ್ನಲ್ಲಿದ್ದರೆ, ನಂತರ ಅದರ ಫೈಲ್ ಅನ್ನು ನಕಲಿಸಲಾಗುತ್ತದೆ. ಉಳಿದವುಗಳನ್ನು\nDDM ತಾನಾಗಿ ತೆಗೆದುಹಾಕುತ್ತದೆ. ಪ್ರತಿ ಫೈಲ್ನ ಪಕ್ಕದಲ್ಲಿ ಮತ್ತೆ ಬರೆಯಲು ಇದನ್ನು ಖಾಲಿ ಬಿಡಿ.
+	Part files stay here until their downloads complete. On another drive\nthan a download's folder, its file is then copied over. DDM removes\nleftovers by itself. Empty it for DDM's own temporary folder again.	ಭಾಗ ಫೈಲ್‌ಗಳು ಡೌನ್‌ಲೋಡ್ ಪೂರ್ಣಗೊಳ್ಳುವವರೆಗೆ ಇಲ್ಲಿ ಉಳಿಯುತ್ತವೆ. ಡೌನ್‌ಲೋಡ್ ಫೋಲ್ಡರ್‌ಗಿಂತ ಬೇರೆ ಡ್ರೈವ್‌ನಲ್ಲಿದ್ದರೆ, ಫೈಲ್ ನಂತರ ಅಲ್ಲಿಗೆ ನಕಲಿಸಲಾಗುತ್ತದೆ.\nಉಳಿದ ಅವಶೇಷಗಳನ್ನು DDM ತಾನಾಗಿಯೇ ತೆಗೆದುಹಾಕುತ್ತದೆ. DDM ನ ಸ್ವಂತ ತಾತ್ಕಾಲಿಕ ಫೋಲ್ಡರ್‌ಗೆ ಮರಳಲು ಇದನ್ನು ಖಾಲಿ ಮಾಡಿ.
 #. text in the Batch download window; text in a dialog box; text in the Options window; label in the Options window; text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
 #. OpenSubtitles window: label of the box for the person's OpenSubtitles password
 #, machine
@@ -5271,6 +5769,11 @@
 #. Subscriptions window: shown while there are no subscriptions
 #, machine
 	Paste a channel, playlist or podcast address.	ಚಾನೆಲ್, ಪ್ಲೇಲಿಸ್ಟ್ ಅಥವಾ ಪಾಡ್‌ಕಾಸ್ಟ್ ವಿಳಾಸವನ್ನು ಅಂಟಿಸಿ.
+#. message or event log entry in the main window
+#. button of Refresh download address's notice in the main window: opens a small window to paste the download's new link by hand
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Paste a link instead...	ಬದಲಿಗೆ ಲಿಂಕ್ ಅಂಟಿಸಿ...
 #. text in the Add torrent window
 #, machine
 	Paste a magnet link or choose a .torrent file, then Look up.	ಮ್ಯಾಗ್ನೆಟ್ ಲಿಂಕ್ ಅಂಟಿಸಿ ಅಥವಾ .torrent ಫೈಲ್ ಆಯ್ಕೆಮಾಡಿ, ನಂತರ ಹುಡುಕಿ.
@@ -5294,6 +5797,7 @@
 #. verb: pause the download
 #. remote control page (on a phone): button: pause a download
 #. Subscriptions window: button that pauses the selected subscription (no checks, no downloads)
+#. the Dannex Player's controls, a button's name on hover: pauses the video
 #. the Dannex Player's right-click menu: pauses the video playing
 #, machine
 	Pause	ವಿರಾಮ
@@ -5322,6 +5826,7 @@
 	Peak	ಗರಿಷ್ಠ
 #. text in a download's progress window
 #. tab title: the other computers sharing the torrent
+#. column title in a torrent's Trackers tab: peers still downloading the torrent, as the tracker counts them
 #, machine
 	Peers	ಪೀರ್‌ಗಳು
 #. text in the Add torrent window
@@ -5346,6 +5851,10 @@
 #. a torrent's file: a picture (a cover, a poster)
 #, machine
 	Picture	ಚಿತ್ರ
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: a torrent's type (pictures); also a choice of the Type filter
+#, machine
+	Pictures	ಚಿತ್ರಗಳು
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: what the All images template collects
 #, machine
@@ -5369,9 +5878,14 @@
 #. text in library.rs; button in the Options window; text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
 #. Library: an album page's button that plays it from its first track
 #. verb: plays the sound
+#. the Dannex Player's controls, a button's name on hover: plays the video
 #. the Dannex Player's right-click menu: plays the paused video
 #, machine
 	Play	ಪ್ಲೇ ಮಾಡಿ
+#. message or event log entry in the main window
+#. title of the file dialog of Tasks → Play a file in the Dannex Player
+#, machine
+	Play a file	ಫೈಲ್ ಪ್ಲೇ ಮಾಡಿ
 #. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
 #. button of the Dannex Player window when it couldn't be installed: play the torrent's video in the web browser instead (MP4 and WebM only)
 #, machine
@@ -5385,6 +5899,7 @@
 #, machine
 	Play {episode}	{episode} ಪ್ಲೇ ಮಾಡಿ
 #. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. the Dannex Player's controls, a button's name on hover: the list of the files it plays (a series' episodes, an album's tracks)
 #. the Dannex Player's right-click menu: the submenu of the files it plays (a series' episodes, an album's tracks)
 #, machine
 	Playlist	ಪ್ಲೇಲಿಸ್ಟ್
@@ -5435,6 +5950,14 @@
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Preparing the update...	ನವೀಕರಣವನ್ನು ಸಿದ್ಧಪಡಿಸಲಾಗುತ್ತಿದೆ...
+#. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. the Dannex Player's controls, a button's name on hover: the file before this one in the list (a series' episode, an album's track)
+#, machine
+	Previous	ಹಿಂದಿನದು
+#. text in a download's progress window
+#. a torrent's General tab: whether it is private (peers from its trackers only)
+#, machine
+	Private	ಖಾಸಗಿ
 #. text in the Options window
 #. Options → Sites Logins → Cookies for video sites: label before the browser profile's name or folder (may stay empty)
 #, machine
@@ -5482,6 +6005,11 @@
 #. label in the Options window
 #, machine
 	Proxy server address	ಪ್ರಾಕ್ಸಿ ಸರ್ವರ್ ವಿಳಾಸ
+#. text in network.rs
+#. button in "Why is it slow?": opens Options → Proxy / Socks
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Proxy settings...	ಪ್ರಾಕ್ಸಿ ಸೆಟ್ಟಿಂಗ್‌ಗಳು...
 #. text in the Subscriptions window (Tasks → Subscriptions...)
 #. Subscriptions window: column title, when an item was published
 #, machine
@@ -5538,6 +6066,10 @@
 #. Add torrent, a button opening a menu of quick choices (a season, the videos only, without samples and extras...)
 #, machine
 	Quick select	ತ್ವರಿತ ಆಯ್ಕೆ
+#. checkbox in the Options window
+#. Options → Remote → Files and reach: check box (on by default): paired phones reach DDM from any network
+#, machine
+	Reach this computer from anywhere	ಈ ಕಂಪ್ಯೂಟರ್ ಅನ್ನು ಎಲ್ಲಿಂದಲಾದರೂ ತಲುಪಿ
 #. text in the Options window
 #. Options → Sites Logins → Cookies for video sites: a note under the choices
 #, machine
@@ -5568,6 +6100,10 @@
 #. column title: how much came from the peer
 #, machine
 	Received	ಸ್ವೀಕರಿಸಲಾಗಿದೆ
+#. text in the Options window
+#. Options → Remote → Files and reach: the phone has the file sent
+#, machine
+	received	ಸ್ವೀಕರಿಸಲಾಗಿದೆ
 #. text in a download's progress window
 #. the trailing ... means it is still going on: keep it
 #, machine
@@ -5605,6 +6141,16 @@
 #. RSS feeds window: fetch the selected feed again now
 #, machine
 	Refresh	ರಿಫ್ರೆಶ್ ಮಾಡಿ
+#. message or event log entry in the main window; button in a download's progress window; window title in refresh.rs
+#. headline of Refresh download address's notice in the main window once a new link was taken: the same words as the right-click menu's item
+#. button of a download whose link expired (the server refused it, or no longer has it): DDM looks for a new link to the file and goes on from where it was; the same words as the right-click item
+#. title of a window that asks about a new link for a download: the same words as the right-click menu's item
+#, machine
+	Refresh download address	ಡೌನ್‌ಲೋಡ್ ವಿಳಾಸವನ್ನು ರಿಫ್ರೆಶ್ ಮಾಡಿ
+#. message or event log entry in the main window
+#. event log entry: Refresh download address began: DDM looks for a new link to the file (on the page it came from first)
+#, machine
+	Refresh download address: looking for a new address	ಡೌನ್‌ಲೋಡ್ ವಿಳಾಸವನ್ನು ರಿಫ್ರೆಶ್ ಮಾಡಿ: ಹೊಸ ವಿಳಾಸವನ್ನು ಹುಡುಕಲಾಗುತ್ತಿದೆ
 #. text in the Subscriptions window (Tasks → Subscriptions...)
 #. Subscriptions window, Last check column: the site refused the check (too many requests, a sign-in)
 #, machine
@@ -5709,6 +6255,14 @@
 #. {result} = how the last attempt ended (a status or an error message)
 #, machine
 	Result: {result}	ಫಲಿತಾಂಶ: {result}
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: what a screen reader calls the list of results
+#, machine
+	Results	ಫಲಿತಾಂಶಗಳು
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the empty view: where results come from (the torrents DDM found on the DHT, kept on this computer)
+#, machine
+	Results come from the torrents DDM found on the DHT, kept on this computer. A magnet link pasted here is looked up by itself.	ಫಲಿತಾಂಶಗಳು DDM ಗೆ DHT ಯಲ್ಲಿ ಕಂಡುಬಂದ ಮತ್ತು ಈ ಕಂಪ್ಯೂಟರ್‌ನಲ್ಲಿ ಉಳಿಸಲಾದ ಟೊರೆಂಟ್‌ಗಳಿಂದ ಬರುತ್ತವೆ. ಇಲ್ಲಿ ಅಂಟಿಸಿದ ಮ್ಯಾಗ್ನೆಟ್ ಲಿಂಕ್ ತಾನಾಗಿಯೇ ಹುಡುಕಲ್ಪಡುತ್ತದೆ.
 #. text in a download's progress window; text in the Subscriptions window (Tasks → Subscriptions...)
 #. verb: continue the download
 #. Subscriptions window: button that resumes the selected subscription (checks and downloads again)
@@ -5883,6 +6437,10 @@
 #. Download complete: label before the saved file's path
 #, machine
 	Saved to	ಇಲ್ಲಿ ಉಳಿಸಲಾಗಿದೆ
+#. message or event log entry in the main window
+#. the card offering DDM's phone app (main window's corner, shown once): what scanning its QR code does and what the app is for
+#, machine
+	Scan the code with your phone's camera to install the app. Add downloads from your phone, send files both ways, and watch, at home or away.	ಆ್ಯಪ್ ಸ್ಥಾಪಿಸಲು ನಿಮ್ಮ ಫೋನ್‌ನ ಕ್ಯಾಮೆರಾದಿಂದ ಕೋಡ್ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ. ನಿಮ್ಮ ಫೋನ್‌ನಿಂದ ಡೌನ್‌ಲೋಡ್‌ಗಳನ್ನು ಸೇರಿಸಿ, ಎರಡೂ ದಿಕ್ಕುಗಳಲ್ಲಿ ಫೈಲ್‌ಗಳನ್ನು ಕಳುಹಿಸಿ, ಮನೆಯಲ್ಲಿ ಅಥವಾ ಹೊರಗಿದ್ದಾಗಲೂ ವೀಕ್ಷಿಸಿ.
 #. text in the Scheduler window
 #. noun: tab title; when the queue starts and stops
 #, machine
@@ -5892,6 +6450,10 @@
 #. noun: opens the Scheduler (the tool that starts queues on time)
 #, machine
 	Scheduler	ವೇಳಾಪಟ್ಟಿ
+#. message or event log entry in the main window
+#. the Categories tree's node of torrent search (torrents DDM found on the BitTorrent DHT, searched on this computer); keep it short
+#, machine
+	Search	ಹುಡುಕಾಟ
 #. text in the Link grabber window
 #. what a screen reader calls Link grabber's search box
 #, machine
@@ -5900,6 +6462,14 @@
 #. Link grabber: the empty search box's hint (Ctrl+F is its shortcut)
 #, machine
 	Search links (Ctrl+F)	ಲಿಂಕ್‌ಗಳನ್ನು ಹುಡುಕಿ (Ctrl+F)
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the grey hint in the empty search box (a name, words, or a magnet link)
+#, machine
+	Search torrents by name, or paste a magnet link	ಹೆಸರಿನ ಮೂಲಕ ಟೊರೆಂಟ್‌ಗಳನ್ನು ಹುಡುಕಿ, ಅಥವಾ ಮ್ಯಾಗ್ನೆಟ್ ಲಿಂಕ್ ಅಂಟಿಸಿ
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page's heading
+#, machine
+	Search torrents on the DHT	DHT ನಲ್ಲಿ ಟೊರೆಂಟ್‌ಗಳನ್ನು ಹುಡುಕಿ
 #. text in langpick.rs
 #, machine
 	Search:	ಹುಡುಕಿ:
@@ -5921,11 +6491,19 @@
 #. Library: link after a shelf's heading that shows all of it on its own page
 #, machine
 	See all	ಎಲ್ಲವನ್ನೂ ನೋಡಿ
+#. text in a download's progress window
+#. column title in a torrent's Trackers tab: peers that have the whole torrent, as the tracker counts them
+#, machine
+	Seeds	ಸೀಡ್‌ಗಳು
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the details pane: how many share the torrent isn't known yet
+#, machine
+	Seeds not known yet	ಸೀಡ್‌ಗಳ ಸಂಖ್ಯೆ ಇನ್ನೂ ತಿಳಿದಿಲ್ಲ
 #. text in after.rs; message or event log entry in the main window; text in a dialog box
 #. title of the folder picker
 #, machine
 	Select a folder	ಫೋಲ್ಡರ್ ಆಯ್ಕೆಮಾಡಿ
-#. button in the Add Metalink window (a Metalink's files to download); button in playlistdlg.rs; button in the Site grabber window (Tasks → Run site grabber); button in the Add torrent window; text in torrentfiles.rs
+#. button in the Add Metalink window (a Metalink's files to download); button in playlistdlg.rs; button in the Site grabber window (Tasks → Run site grabber); button in the Add torrent window; text in a torrent's Torrent files window (the list's right-click, Torrent → Files...)
 #. button in Download video for a playlist: tick every video
 #. Site grabber button: tick every file the filter shows
 #, machine
@@ -5961,6 +6539,15 @@
 #. {size} = a file size such as "4.2 MB" (keep the braces as they are)
 #, machine
 	Selected: {files}, {size}	ಆಯ್ಕೆಮಾಡಲಾಗಿದೆ: {files}, {size}
+#. button in the Options window
+#. Options → Remote → Files and reach: button: choose a file to send to the phone chosen beside it
+#. the trailing ... means it opens a window: keep it
+#, machine
+	Send a file...	ಫೈಲ್ ಕಳುಹಿಸಿ...
+#. button in the Options window
+#. Options → Remote → Files and reach: button: send this again (it failed on the phone)
+#, machine
+	Send again	ಮತ್ತೆ ಕಳುಹಿಸಿ
 #. text in crashui.rs
 #. crash report window button: open GitHub's crash report form filled in
 #, machine
@@ -5989,19 +6576,27 @@
 #. a download's status in the list: its file is being copied into a cloud service's folder (OneDrive…) or another folder; {percent} how far, a number
 #, machine
 	Sending {percent}%	ಕಳುಹಿಸಲಾಗುತ್ತಿದೆ {percent}%
+#. text in the Options window
+#. Options → Remote → Files and reach: a file is being sent to the phone; {percent} = how far
+#, machine
+	sending, {percent}%	ಕಳುಹಿಸಲಾಗುತ್ತಿದೆ, {percent}%
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
 	Senegal	ಸೆನೆಗಲ್
 #. text in a download's progress window
-#. column title: how much went to the peer
 #. how much was sent to other peers
+#. column title: how much went to the peer
 #, machine
 	Sent	ಕಳುಹಿಸಿದದ್ದು
 #. text in remote.rs
 #. remote control page (on a phone): a link shared from another app reached DDM
 #, machine
 	Sent to DDM	DDM ಗೆ ಕಳುಹಿಸಲಾಗಿದೆ
+#. text in the Options window
+#. Options → Remote → Files and reach: label above what was sent to the phones
+#, machine
+	Sent to phones:	ಫೋನ್‌ಗಳಿಗೆ ಕಳುಹಿಸಲಾಗಿದೆ:
 #. message or event log entry in the main window
 #. a download's log: its file is offered to the paired phone, whose DDM page saves it
 #, machine
@@ -6010,6 +6605,10 @@
 #. remote control page (on a phone): heading of the files DDM sent to this phone (right-click → Send to phone on the computer)
 #, machine
 	Sent to this phone	ಈ ಫೋನ್‌ಗೆ ಕಳುಹಿಸಿದವು
+#. message or event log entry in the main window
+#. a download's log: its file waits for one paired phone, which takes it when it can; {device} = the phone's name
+#, machine
+	Sent to {device}: it takes it when it can	{device} ಗೆ ಕಳುಹಿಸಲಾಗಿದೆ: ಸಾಧ್ಯವಾದಾಗ ಅದು ಸ್ವೀಕರಿಸುತ್ತದೆ
 #. message or event log entry in the main window
 #. a download's log: its file was copied (or moved) into a folder (a cloud service's: OneDrive…); {folder} where
 #, machine
@@ -6065,8 +6664,9 @@
 #. {error} = an error message (keep the braces as they are)
 #, machine
 	Setting it up failed: {error}	ಅದನ್ನು ಹೊಂದಿಸುವುದು ವಿಫಲವಾಗಿದೆ: {error}
-#. button in the Options window; text in the tray icon's menu
+#. button in the Options window; text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the tray icon's menu
 #. button: opens the DNS's details (how it's asked, its servers, a test)
+#. Search: the status line's link to the Search's settings page
 #. tray menu → Speed Limiter: opens its settings (the speed for one file, for all downloads)
 #. the trailing ... means it opens a window: keep it
 #, machine
@@ -6127,6 +6727,10 @@
 #. checkbox in the Options window
 #, machine
 	Show a download button over videos in browsers	ಬ್ರೌಸರ್‌ಗಳಲ್ಲಿ ವೀಡಿಯೊಗಳ ಮೇಲೆ ಡೌನ್‌ಲೋಡ್ ಬಟನ್ ತೋರಿಸಿ
+#. checkbox in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page's checkbox: results include torrents whose names say they are adult content
+#, machine
+	Show adult content in results	ಫಲಿತಾಂಶಗಳಲ್ಲಿ ವಯಸ್ಕ ವಿಷಯವನ್ನು ತೋರಿಸಿ
 #. button in the download list
 #, machine
 	Show all	ಎಲ್ಲವನ್ನೂ ತೋರಿಸಿ
@@ -6146,6 +6750,10 @@
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
 	Show download s&peed in the tray tooltip	ಟ್ರೇ ಟೂಲ್‌ಟಿಪ್ನಲ್ಲಿ ಡೌನ್‌ಲೋಡ್ ವೇಗವನ್ನು ತೋರಿಸಿ(&P)
+#. button in a dialog box
+#. the notice of a file from a phone: button: show the file selected in its folder
+#, machine
+	Show in folder	ಫೋಲ್ಡರ್‌ನಲ್ಲಿ ತೋರಿಸಿ
 #. text in extension.rs
 #. button in the browser extension's window: open the tutorial that adds the extension
 #, machine
@@ -6258,7 +6866,7 @@
 #. text in a download's Properties window
 #, machine
 	Size:	ಗಾತ್ರ:
-#. text in a download's progress window; text in torrentfiles.rs
+#. text in a download's progress window; text in a torrent's Torrent files window (the list's right-click, Torrent → Files...)
 #. a torrent file the user chose not to download
 #. status of a torrent file the user chose not to download
 #, machine
@@ -6295,6 +6903,10 @@
 #. Options → Proxy / Socks → Advanced / Socks...: a kind of proxy (SOCKS version 5); a name: usually kept
 #, machine
 	SOCKS 5	SOCKS 5
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: a torrent's type (programs, games, disk images); also a choice of the Type filter
+#, machine
+	Software	ಸಾಫ್ಟ್‌ವೇರ್
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -6329,9 +6941,17 @@
 #. Site grabber: what the All audio template collects
 #, machine
 	Sound files (MP3, M4A, FLAC and more) on the pages up to two links from the start page.	ಪ್ರಾರಂಭ ಪುಟದಿಂದ ಗರಿಷ್ಠ ಎರಡು ಲಿಂಕ್‌ಗಳ ದೂರದಲ್ಲಿರುವ ಪುಟಗಳಲ್ಲಿನ ಆಡಿಯೊ ಫೈಲ್‌ಗಳು (MP3, M4A, FLAC ಮತ್ತು ಇನ್ನಷ್ಟು).
+#. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. the Dannex Player's controls, a button's name on hover: the sound comes back after Mute
+#, machine
+	Sound on	ಧ್ವನಿ ಆನ್ ಮಾಡಿ
 #. page title in the Options window
 #, machine
 	Sound settings	ಧ್ವನಿ ಸೆಟ್ಟಿಂಗ್‌ಗಳು
+#. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. the Dannex Player's controls, a button's name on hover: chooses one of the video's sound tracks (another language, commentary)
+#, machine
+	Sound track	ಧ್ವನಿ ಟ್ರ್ಯಾಕ್
 #. text in the Options window
 #. tab title: sound settings
 #. the kind of file the Open dialog lists (sound files)
@@ -6389,6 +7009,10 @@
 #. Quick select menu: a series' special episodes (season 0)
 #, machine
 	Specials	ವಿಶೇಷಗಳು
+#. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. the Dannex Player's controls, the playback speed's name on hover (1×, 1.5×, 2×...)
+#, machine
+	Speed	ವೇಗ
 #. checkbox in the Options window; text in a download's progress window; text in the tray icon's menu
 #. tab title: the tool that limits the download speed
 #, machine
@@ -6471,11 +7095,14 @@
 #. tooltip of "Start Dannex Download Manager with the computer": started with the computer, DDM's window stays hidden, its icon in the notification area (system tray)
 #, machine
 	Started with the computer, it waits in the notification area	ಕಂಪ್ಯೂಟರ್ ಪ್ರಾರಂಭವಾದಾಗ ಪ್ರಾರಂಭಗೊಂಡು ಅಧಿಸೂಚನೆ ಪ್ರದೇಶದಲ್ಲಿ ಕಾಯುತ್ತದೆ
-#. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
-#. on the Dannex Player's picture while a torrent's video waits for its first pieces from the peers
-#. the trailing ... means it is still going on: keep it
+#. message or event log entry in the main window
+#. event log entry: a video download started that DDM downloads itself, reading the stream the browser's player loaded, with no helper program
 #, machine
-	Starting...	ಪ್ರಾರಂಭವಾಗುತ್ತಿದೆ...
+	Started: the stream is read by DDM itself	ಪ್ರಾರಂಭಿಸಲಾಗಿದೆ: ಸ್ಟ್ರೀಮ್ ಅನ್ನು DDM ಸ್ವತಃ ಓದುತ್ತದೆ
+#. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. on the Dannex Player's picture while a torrent's video waits for its first pieces and no computer sharing it is connected yet
+#, machine
+	Starting... looking for peers	ಪ್ರಾರಂಭವಾಗುತ್ತಿದೆ... ಪೀಯರ್‌ಗಳನ್ನು ಹುಡುಕಲಾಗುತ್ತಿದೆ
 #. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
 #. on the Dannex Player's picture while a torrent's video waits for its first pieces: {percent} of what it needs to start
 #, machine
@@ -6494,6 +7121,7 @@
 	Statistics	ಅಂಕಿಅಂಶಗಳು
 #. group box title in the Options window; text in a download's progress window; text in the Scheduler window
 #. noun: label before the download's state
+#. column title in a torrent's Trackers tab: whether the tracker answers, or why not
 #. column title: the download's state
 #, machine
 	Status	ಸ್ಥಿತಿ
@@ -6601,6 +7229,7 @@
 #. a subscription's settings: the subtitles chosen in Download video saved with each video
 #. a torrent's file: subtitles whose language its name doesn't say
 #. label before the list of a video's subtitle languages
+#. the Dannex Player's controls, a button's name on hover: chooses the subtitles (or none)
 #. the Dannex Player's right-click menu: the submenu of the video's subtitle tracks
 #, machine
 	Subtitles	ಉಪಶೀರ್ಷಿಕೆಗಳು
@@ -6845,7 +7474,8 @@
 #. Options → Remote → Pair with DDM: Pair wasn't clicked on both computers in time
 #, machine
 	The code ran out.	ಕೋಡ್‌ನ ಅವಧಿ ಮುಗಿಯಿತು.
-#. text in the Options window
+#. text in a dialog box; text in the Options window
+#. the pairing prompt: Codes differ was clicked; the computers weren't paired
 #, machine
 	The codes differ: not paired.	ಕೋಡ್‌ಗಳು ಭಿನ್ನವಾಗಿವೆ: ಜೋಡಿಸಲಾಗಿಲ್ಲ.
 #. message or event log entry in the main window
@@ -6890,6 +7520,14 @@
 #. text in errors.rs
 #, machine
 	the disk is full	ಡಿಸ್ಕ್ ತುಂಬಿದೆ
+#. text in errors.rs
+#. a video's download failed: the disk refused its pieces (full, removed, no permission)
+#, machine
+	The disk refused the video's pieces (full, or the drive removed?). Make room, then Resume.	ಡಿಸ್ಕ್ ವೀಡಿಯೊದ ಭಾಗಗಳನ್ನು ಸ್ವೀಕರಿಸಲಿಲ್ಲ (ಪೂರ್ಣವಾಗಿದೆ, ಅಥವಾ ಡ್ರೈವ್ ತೆಗೆದುಹಾಕಲಾಗಿದೆಯೇ?). ಸ್ಥಳಾವಕಾಶ ಮಾಡಿ, ನಂತರ ಮುಂದುವರಿಸಿ.
+#. text in the Options window
+#. Options → Remote → Files and reach → Files from phones go to: the default, the download folder sorted into category folders as a download is
+#, machine
+	The download folder, by category	ವರ್ಗದ ಪ್ರಕಾರ ಡೌನ್‌ಲೋಡ್ ಫೋಲ್ಡರ್
 #. tooltip (why a control is greyed) in a download's Properties window
 #. tooltip of the greyed Open button in File Properties
 #, machine
@@ -6944,6 +7582,10 @@
 #. message when Play finds the finished file gone from the disk
 #, machine
 	The file is gone.	ಫೈಲ್ ಇಲ್ಲವಾಗಿದೆ.
+#. message or event log entry in the main window
+#. message when a file opened from the system with the Dannex Player isn't there (or isn't a video or sound)
+#, machine
+	The file isn't there, or isn't a video or a sound.	ಫೈಲ್ ಇಲ್ಲ, ಅಥವಾ ಅದು ವೀಡಿಯೊ ಅಥವಾ ಧ್ವನಿ ಅಲ್ಲ.
 #. text in the Checksum window
 #. {algorithm} = a checksum algorithm such as "SHA-256" (keep the braces as they are)
 #, machine
@@ -6966,6 +7608,10 @@
 #. {error} = an error message (keep the braces as they are)
 #, machine
 	The files could not be chosen: {error}	ಫೈಲ್‌ಗಳನ್ನು ಆಯ್ಕೆ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ: {error}
+#. tooltip (why a control is greyed) in the Add torrent window
+#. why Add torrent's Download Now is greyed: the files ticked don't fit on the drive (the line above says why)
+#, machine
+	The files ticked don't fit on this drive	ಆಯ್ಕೆ ಮಾಡಿದ ಫೈಲ್‌ಗಳು ಈ ಡ್ರೈವ್‌ನಲ್ಲಿ ಹೊಂದುವುದಿಲ್ಲ
 #. text in a dialog box
 #. {error} = an error message (keep the braces as they are)
 #, machine
@@ -6985,6 +7631,23 @@
 #. a check of Test browser integration: the browsers are set up, but the small helper program they start (dannexdownloadmanager-nmhost) is gone
 #, machine
 	The helper program the browsers start is missing	ಬ್ರೌಸರ್‌ಗಳು ಪ್ರಾರಂಭಿಸುವ ಸಹಾಯಕ ಪ್ರೋಗ್ರಾಂ ಕಾಣೆಯಾಗಿದೆ
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: why nothing matched: the index holds only what DDM has found so far ({torrents}: "12,345 torrents"); the DHT can't be asked for words
+#, machine
+	The index holds {torrents} found so far, and grows while DDM looks at the DHT. The DHT can't be asked for words, so DDM looks at more of it and shows new matches here as they come.	ಇದುವರೆಗೆ ಕಂಡುಬಂದ {torrents} ಸೂಚ್ಯಂಕದಲ್ಲಿದೆ, ಮತ್ತು DHT ಅನ್ನು DDM ನೋಡಿದಂತೆ ಇದು ಬೆಳೆಯುತ್ತದೆ. DHT ಗೆ ಪದಗಳ ಮೂಲಕ ಕೇಳಲಾಗುವುದಿಲ್ಲ, ಆದ್ದರಿಂದ DDM ಅದರ ಹೆಚ್ಚಿನ ಭಾಗವನ್ನು ನೋಡುತ್ತದೆ ಮತ್ತು ಹೊಸ ಹೊಂದಾಣಿಕೆಗಳನ್ನು ಬಂದಂತೆ ಇಲ್ಲಿ ತೋರಿಸುತ್ತದೆ.
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page: what the index on this computer holds: {torrents} ("12,345 torrents"), {size} its room on the disk ("35.20 MB")
+#. {size} = a file size such as "4.2 MB" (keep the braces as they are)
+#, machine
+	The index holds {torrents} in {size}.	ಈ ಕಂಪ್ಯೂಟರ್‌ನ ಸೂಚ್ಯಂಕದಲ್ಲಿ {torrents} ಇದ್ದು, ಅದು {size} ಸ್ಥಳ ಬಳಸುತ್ತದೆ.
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page, what to expect: the index starts empty and grows while it is on (a few hundred torrents an hour on a slow line); the DHT can't be asked for words, only for torrents by their hash
+#, machine
+	The index starts empty and grows while this is on: a few hundred torrents an hour on a slow line, more on a fast one. The DHT can't be asked for words, only for a torrent by its hash, so a search finds what DDM has seen so far.	ಇದು ಆನ್ ಇರುವಾಗ ಸೂಚ್ಯಂಕ ಖಾಲಿಯಾಗಿ ಪ್ರಾರಂಭವಾಗಿ ಬೆಳೆಯುತ್ತದೆ: ನಿಧಾನ ಸಂಪರ್ಕದಲ್ಲಿ ಗಂಟೆಗೆ ಕೆಲವು ನೂರು ಟೊರೆಂಟ್‌ಗಳು, ವೇಗದ ಸಂಪರ್ಕದಲ್ಲಿ ಇನ್ನಷ್ಟು. DHT ಗೆ ಪದಗಳ ಮೂಲಕ ಕೇಳಲಾಗುವುದಿಲ್ಲ, ಹ್ಯಾಶ್ ಮೂಲಕ ಮಾತ್ರ ಟೊರೆಂಟ್ ಕೇಳಬಹುದು, ಆದ್ದರಿಂದ ಹುಡುಕಾಟವು DDM ಇದುವರೆಗೆ ನೋಡಿದ್ದನ್ನು ಮಾತ್ರ ಕಂಡುಕೊಳ್ಳುತ್ತದೆ.
+#. text in the Options window
+#. Options → Remote, under the paired devices: the pairing's key is in the system's keychain, which can't be read now; {device} = the DDM's computer's name
+#, machine
+	The key paired with {device} is in the system's keychain, which can't be read now (locked).	{device} ಜೊತೆ ಜೋಡಿಸಲಾದ ಕೀ ಸಿಸ್ಟಮ್‌ನ ಕೀಚೈನ್‌ನಲ್ಲಿದೆ, ಅದನ್ನು ಈಗ ಓದಲು ಸಾಧ್ಯವಿಲ್ಲ (ಲಾಕ್ ಆಗಿದೆ).
 #. text in network.rs
 #. "Why is it slow?" headline: the limit for all downloads together (Speed Limiter settings)
 #, machine
@@ -7047,13 +7710,17 @@
 #, machine
 	The network allows it now: going on	ನೆಟ್‌ವರ್ಕ್ ಈಗ ಅನುಮತಿಸುತ್ತದೆ: ಮುಂದುವರಿಯುತ್ತಿದೆ
 #. message or event log entry in the main window
-#. event log entry: the download kept failing on the network for about an hour and is no longer started again by itself
-#, machine
-	The network failed too long; no longer trying by itself	ನೆಟ್‌ವರ್ಕ್ ತುಂಬಾ ಹೊತ್ತು ವಿಫಲವಾಗಿದೆ; ತಾನಾಗಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸುವುದಿಲ್ಲ
-#. message or event log entry in the main window
 #. event log entry: the download failed because the network did (no connection, one gone quiet); it starts again by itself after {seconds} seconds
 #, machine
 	The network failed; trying again in {seconds} s	ನೆಟ್‌ವರ್ಕ್ ವಿಫಲವಾಗಿದೆ; {seconds} ಸೆಕೆಂಡ್‌ಗಳಲ್ಲಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಲಾಗುವುದು
+#. message or event log entry in the main window
+#. event log entry: the download has failed on the network for about an hour; it keeps trying by itself, every {minutes} minutes, and at once when the network is back
+#, machine
+	The network has been out for an hour; trying again every {minutes} minutes, and at once when it is back	ನೆಟ್‌ವರ್ಕ್ ಒಂದು ಗಂಟೆಯಿಂದ ಇಲ್ಲ; ಪ್ರತಿ {minutes} ನಿಮಿಷಕ್ಕೊಮ್ಮೆ ಮತ್ತು ನೆಟ್‌ವರ್ಕ್ ಮರಳಿದಾಗ ತಕ್ಷಣ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಲಾಗುತ್ತಿದೆ
+#. text in errors.rs
+#. a video's download failed: the network stayed down longer than DDM waits for it; every piece downloaded so far is kept
+#, machine
+	The network stayed down too long. Every piece is kept: Resume goes on from them once you're online.	ನೆಟ್‌ವರ್ಕ್ ಬಹಳ ಹೊತ್ತು ಇಲ್ಲದಿತ್ತು. ಎಲ್ಲಾ ಭಾಗಗಳನ್ನು ಉಳಿಸಲಾಗಿದೆ: ನೀವು ಮತ್ತೆ ಆನ್‌ಲೈನ್‌ಗೆ ಬಂದ ನಂತರ ಮುಂದುವರಿಸಲು ಮುಂದುವರಿಸಿ ಬಳಸಿ.
 #. message or event log entry in the main window
 #. a download's log: after its conversion, the original file went to the Recycle Bin (the Trash) and the download is the new file
 #, machine
@@ -7061,9 +7728,18 @@
 #. text in the Options window
 #, machine
 	The other computer can't be reached.	ಇನ್ನೊಂದು ಕಂಪ್ಯೂಟರ್ ಅನ್ನು ತಲುಪಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.
-#. text in the Options window
+#. text in a dialog box; text in the Options window
+#. the pairing prompt: the other computer cancelled, or its code ran out
 #, machine
 	The other computer cancelled.	ಇನ್ನೊಂದು ಕಂಪ್ಯೂಟರ್ ರದ್ದುಗೊಳಿಸಿತು.
+#. text in errors.rs
+#. a video's download failed: its stream's addresses expired, and the page it came from is gone (a page that works once, a removed video); {status} = the HTTP status it answered (404); every piece is kept; Refresh download address is the right-click menu's command, where a new page or stream link is pasted
+#, machine
+	The page this video came from is gone (HTTP {status}), and its stream's addresses expired. Every piece is kept: open the video's page again and give its link to Refresh download address (right-click) to go on.	ಈ ವೀಡಿಯೊ ಬಂದ ಪುಟ ಇನ್ನಿಲ್ಲ (HTTP {status}), ಮತ್ತು ಅದರ ಸ್ಟ್ರೀಮ್ ವಿಳಾಸಗಳ ಅವಧಿ ಮುಗಿದಿದೆ. ಎಲ್ಲಾ ಭಾಗಗಳನ್ನು ಉಳಿಸಲಾಗಿದೆ: ವೀಡಿಯೊ ಪುಟವನ್ನು ಮತ್ತೆ ತೆರೆದು ಅದರ ಲಿಂಕ್ ಅನ್ನು ಮುಂದುವರಿಸಲು ಡೌನ್‌ಲೋಡ್ ವಿಳಾಸವನ್ನು ನವೀಕರಿಸಿ (ರೈಟ್-ಕ್ಲಿಕ್) ನಲ್ಲಿ ನೀಡಿ.
+#. text in errors.rs
+#. a video's download failed: its stream's addresses expired, and the page it came from is gone; every piece is kept; Refresh download address is the right-click menu's command
+#, machine
+	The page this video came from is gone, and its stream's addresses expired. Every piece is kept: open the video's page again and give its link to Refresh download address (right-click) to go on.	ಈ ವೀಡಿಯೊ ಬಂದ ಪುಟ ಇನ್ನಿಲ್ಲ, ಮತ್ತು ಅದರ ಸ್ಟ್ರೀಮ್ ವಿಳಾಸಗಳ ಅವಧಿ ಮುಗಿದಿದೆ. ಎಲ್ಲಾ ಭಾಗಗಳನ್ನು ಉಳಿಸಲಾಗಿದೆ: ವೀಡಿಯೊ ಪುಟವನ್ನು ಮತ್ತೆ ತೆರೆದು ಅದರ ಲಿಂಕ್ ಅನ್ನು ಮುಂದುವರಿಸಲು ಡೌನ್‌ಲೋಡ್ ವಿಳಾಸವನ್ನು ನವೀಕರಿಸಿ (ರೈಟ್-ಕ್ಲಿಕ್) ನಲ್ಲಿ ನೀಡಿ.
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: what the Whole site template collects
 #, machine
@@ -7083,6 +7759,10 @@
 #. a magnet link's lookup ran out of time: the peers that answered had no file list
 #, machine
 	The peers that answered may not have the file list yet. Look up again later, when more people share this torrent.	ಉತ್ತರಿಸಿದ ಪೀರ್ಗಳ ಬಳಿ ಇನ್ನೂ ಫೈಲ್ ಪಟ್ಟಿ ಇಲ್ಲದಿರಬಹುದು. ಈ ಟೊರೆಂಟ್ ಅನ್ನು ಹೆಚ್ಚು ಜನರು ಹಂಚಿಕೊಂಡಾಗ ಮತ್ತೆ ಹುಡುಕಿ.
+#. text in errors.rs
+#. a video's download failed at its end: ffmpeg couldn't join the picture and the sound, or convert the sound (MP3…); the streams are kept
+#, machine
+	The picture and the sound couldn't be joined (or the sound converted). Its streams are kept: Resume tries again; another quality may do.	ಚಿತ್ರ ಮತ್ತು ಧ್ವನಿಯನ್ನು ಜೋಡಿಸಲು (ಅಥವಾ ಧ್ವನಿಯನ್ನು ಪರಿವರ್ತಿಸಲು) ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಅದರ ಸ್ಟ್ರೀಮ್‌ಗಳನ್ನು ಉಳಿಸಲಾಗಿದೆ: ಮುಂದುವರಿಸಿ ಮೂಲಕ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ; ಬೇರೆ ಗುಣಮಟ್ಟ ಕೆಲಸ ಮಾಡಬಹುದು.
 #. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
 #. why the Dannex Player couldn't play, with the reason
 #. {error} = an error message (keep the braces as they are)
@@ -7120,6 +7800,11 @@
 #. Site grabber: explore pages on the start address's host only
 #, machine
 	The same host	ಅದೇ ಹೋಸ್ಟ್
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the index on this computer can't be opened; {error} the reason
+#. {error} = an error message (keep the braces as they are)
+#, machine
+	The search's index can't be opened: {error}	ಹುಡುಕಾಟದ ಸೂಚ್ಯಂಕವನ್ನು ತೆರೆಯಲು ಸಾಧ್ಯವಿಲ್ಲ: {error}
 #. text in errors.rs
 #. an FTPS (or other TLS) connection could not be secured
 #, machine
@@ -7135,6 +7820,10 @@
 #. text in errors.rs
 #, machine
 	the server answered {status}	ಸರ್ವರ್ {status} ಎಂದು ಉತ್ತರಿಸಿದೆ
+#. message or event log entry in the main window
+#. event log entry: the download's server can't send parts of the file, so a stopped download starts again from its beginning
+#, machine
+	The server can't resume downloads: starting again from the beginning	ಸರ್ವರ್ ಡೌನ್‌ಲೋಡ್‌ಗಳನ್ನು ಮುಂದುವರಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ: ಆರಂಭದಿಂದ ಮತ್ತೆ ಪ್ರಾರಂಭಿಸಲಾಗುತ್ತಿದೆ
 #. text in errors.rs
 #, machine
 	the server can't send parts of the file, so it can't be resumed	ಸರ್ವರ್ ಫೈಲ್‌ನ ಭಾಗಗಳನ್ನು ಕಳುಹಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ, ಆದ್ದರಿಂದ ಅದನ್ನು ಪುನರಾರಂಭಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ
@@ -7297,6 +7986,22 @@
 #. {version} = a version number (keep the braces as they are)
 #, machine
 	The update to {to} didn't finish. You still have {version}.	{to} ಗೆ ನವೀಕರಣ ಪೂರ್ಣಗೊಳ್ಳಲಿಲ್ಲ. ನಿಮ್ಮಲ್ಲಿ ಇನ್ನೂ {version} ಇದೆ.
+#. text in the Download video window
+#. the Download video window, the browser's quality menu and a video's download: the video's page answered "not found" (it was removed, or it was a page that works only once)
+#, machine
+	The video's page is gone (it answered "not found"). Open it again in your browser and use the Download video button over the video.	ವೀಡಿಯೊ ಪುಟ ಇನ್ನಿಲ್ಲ (ಅದು “ಸಿಗಲಿಲ್ಲ” ಎಂದು ಉತ್ತರಿಸಿತು). ನಿಮ್ಮ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಅದನ್ನು ಮತ್ತೆ ತೆರೆದು ವೀಡಿಯೊದ ಮೇಲಿನ ವೀಡಿಯೊ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ ಬಟನ್ ಬಳಸಿ.
+#. text in errors.rs
+#. a video's download failed: the video's server kept answering with an error; {status} = its HTTP status number
+#, machine
+	The video's server kept refusing (HTTP {status}). Try again later: Resume goes on from what came.	ವೀಡಿಯೊ ಸರ್ವರ್ ಪದೇ ಪದೇ ನಿರಾಕರಿಸಿದೆ (HTTP {status}). ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ: ಮುಂದುವರಿಸಿ ಈಗಾಗಲೇ ಬಂದಿರುವುದರಿಂದ ಮುಂದುವರಿಯುತ್ತದೆ.
+#. text in errors.rs
+#. a video's download failed: the video's server kept answering with errors
+#, machine
+	The video's server kept refusing. Try again later: Resume goes on from what came.	ವೀಡಿಯೊ ಸರ್ವರ್ ಪದೇ ಪದೇ ನಿರಾಕರಿಸಿದೆ. ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ: ಮುಂದುವರಿಸಿ ಈಗಾಗಲೇ ಬಂದಿರುವುದರಿಂದ ಮುಂದುವರಿಯುತ್ತದೆ.
+#. text in errors.rs
+#. a video's download failed: its stream's addresses expired and there was no way to get new ones; every piece is kept; Refresh download address is the right-click menu's command, where a new page or stream link is pasted
+#, machine
+	The video's stream addresses expired. Every piece is kept: open the video's page again and give its link (or the stream's) to Refresh download address (right-click) to go on.	ವೀಡಿಯೊದ ಸ್ಟ್ರೀಮ್ ವಿಳಾಸಗಳ ಅವಧಿ ಮುಗಿದಿದೆ. ಎಲ್ಲಾ ಭಾಗಗಳನ್ನು ಉಳಿಸಲಾಗಿದೆ: ವೀಡಿಯೊ ಪುಟವನ್ನು ಮತ್ತೆ ತೆರೆದು ಅದರ ಲಿಂಕ್ (ಅಥವಾ ಸ್ಟ್ರೀಮ್‌ನ ಲಿಂಕ್) ಅನ್ನು ಮುಂದುವರಿಸಲು ಡೌನ್‌ಲೋಡ್ ವಿಳಾಸವನ್ನು ನವೀಕರಿಸಿ (ರೈಟ್-ಕ್ಲಿಕ್) ನಲ್ಲಿ ನೀಡಿ.
 #. message or event log entry in the main window
 #. the kind of file View → Theme → Add a theme file lists: DDM's themes (TOML, JSON), Base16 schemes (YAML) and pywal's colors.json
 #, machine
@@ -7413,6 +8118,10 @@
 #, machine
 	this Google Drive file needs you to sign in: sign in to Google in your browser, then download it from there	ಈ Google Drive ಫೈಲ್‌ಗೆ ನೀವು ಸೈನ್ ಇನ್ ಮಾಡಬೇಕಾಗುತ್ತದೆ: ನಿಮ್ಮ ಬ್ರೌಸರ್‌ನಲ್ಲಿ Google ಗೆ ಸೈನ್ ಇನ್ ಮಾಡಿ, ನಂತರ ಅದನ್ನು ಅಲ್ಲಿಂದ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ
 #. text in errors.rs
+#. error when adding a torrent: a BitTorrent v2-only torrent or magnet link (BEP 52), which DDM's torrent engine doesn't read; a hybrid one (v1 and v2) works
+#, machine
+	this is a BitTorrent v2-only torrent, which DDM can't download yet (a hybrid v1 and v2 torrent works)	ಇದು ಕೇವಲ BitTorrent v2 ಟೊರೆಂಟ್ ಆಗಿದೆ; DDM ಇದನ್ನು ಇನ್ನೂ ಡೌನ್‌ಲೋಡ್ ಮಾಡಲಾಗುವುದಿಲ್ಲ (v1 ಮತ್ತು v2 ಎರಡನ್ನೂ ಹೊಂದಿರುವ ಹೈಬ್ರಿಡ್ ಟೊರೆಂಟ್ ಕೆಲಸ ಮಾಡುತ್ತದೆ)
+#. text in errors.rs
 #. a download's error: the address is a Google Drive folder, which isn't one file
 #, machine
 	this is a Google Drive folder, not a file	ಇದು Google Drive ಫೋಲ್ಡರ್ ಆಗಿದೆ, ಫೈಲ್ ಅಲ್ಲ
@@ -7427,6 +8136,15 @@
 #. a check of Test browser integration: a portable copy can't be connected
 #, machine
 	This is the installed copy, not a portable one	ಇದು ಸ್ಥಾಪಿಸಲಾದ ನಕಲು, ಪೋರ್ಟಬಲ್ ಅಲ್ಲ
+#. message or event log entry in the main window
+#. Refresh download address: the link pasted for {file} doesn't work ({error} says why, in English from the server)
+#. {error} = an error message (keep the braces as they are)
+#, machine
+	This link can't be used for {file}: {error}	ಈ ಲಿಂಕ್ ಅನ್ನು {file} ಗಾಗಿ ಬಳಸಲಾಗುವುದಿಲ್ಲ: {error}
+#. text in refresh.rs
+#. Refresh download address: a new link reached DDM for a waiting download, its file has the same name but another size ({theirs}: the new link's file, {ours}: the size the download had); keep the question's two choices as the buttons name them
+#, machine
+	This link's file is a different size ({theirs} vs {ours}). Use it and start again, or keep waiting?	ಈ ಲಿಂಕ್‌ನ ಫೈಲ್ ಬೇರೆ ಗಾತ್ರದ್ದಾಗಿದೆ ({theirs} ಮತ್ತು {ours}). ಇದನ್ನು ಬಳಸಿ ಮೊದಲಿನಿಂದ ಪ್ರಾರಂಭಿಸಬೇಕೇ, ಅಥವಾ ಕಾಯುತ್ತಲೇ ಇರಬೇಕೇ?
 #. text in playlistdlg.rs
 #. in Download video, a playlist or channel that lists no video
 #, machine
@@ -7490,6 +8208,10 @@
 #. text in errors.rs
 #, machine
 	this torrent is not in the list	ಈ ಟೊರೆಂಟ್ ಪಟ್ಟಿಯಲ್ಲಿಲ್ಲ
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: a magnet link pasted in the search that the index doesn't hold
+#, machine
+	This torrent isn't in the index	ಈ ಟೊರೆಂಟ್ ಸೂಚ್ಯಂಕದಲ್ಲಿ ಇಲ್ಲ
 #. text in the Download video window
 #. the Download video window and the browser's quality menu: a premiere or a live stream that hasn't started yet
 #, machine
@@ -7589,7 +8311,8 @@
 #. a subscription's settings: none of a channel's lists is ticked
 #, machine
 	Tick Videos, Shorts or Live	ವೀಡಿಯೊಗಳು, Shorts ಅಥವಾ ಲೈವ್ ಆಯ್ಕೆಮಾಡಿ
-#. text in a download's progress window; text in the Scheduler window
+#. text in a download's progress window; text in the Scheduler window; text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. the Dannex Player's controls, the time's name on hover: clicking it shows the time left instead of the time played
 #, machine
 	Time left	ಉಳಿದ ಸಮಯ
 #. text in countries.rs
@@ -7674,7 +8397,7 @@
 #. text in the download list (sizes, speeds, status)
 #, machine
 	Torrent downloads (magnet links and .torrent files)	ಟೊರೆಂಟ್ ಡೌನ್‌ಲೋಡ್‌ಗಳು (ಮ್ಯಾಗ್ನೆಟ್ ಲಿಂಕ್‌ಗಳು ಮತ್ತು .torrent ಫೈಲ್‌ಗಳು)
-#. message or event log entry in the main window; text in the Add torrent window; window title in torrentfiles.rs
+#. message or event log entry in the main window; text in the Add torrent window; window title in a torrent's Torrent files window (the list's right-click, Torrent → Files...)
 #. the kind of file the Open dialog lists
 #. title of the separate window listing a torrent's files
 #, machine
@@ -7696,6 +8419,10 @@
 #. {error} = an error message (keep the braces as they are)
 #, machine
 	torrents could not start: {error}	ಟೊರೆಂಟ್‌ಗಳನ್ನು ಪ್ರಾರಂಭಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ: {error}
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the empty view while the index is still empty: what happens next
+#, machine
+	Torrents found on the DHT come into the index as DDM finds them. Type a search to look in what it has found.	DHT ನಲ್ಲಿ ಪತ್ತೆಯಾದ ಟೊರೆಂಟ್‌ಗಳು DDM ಅವುಗಳನ್ನು ಕಂಡುಕೊಂಡಂತೆ ಸೂಚ್ಯಂಕಕ್ಕೆ ಸೇರುತ್ತವೆ. ಅದು ಕಂಡುಕೊಂಡಿರುವುದರಲ್ಲಿ ಹುಡುಕಲು ಏನನ್ನಾದರೂ ಟೈಪ್ ಮಾಡಿ.
 #. text in a download's progress window
 #. column title: a server that lists the peers
 #, machine
@@ -7766,7 +8493,8 @@
 #. a country's name (where a download's server is)
 #, machine
 	Turks and Caicos Islands	ಟರ್ಕ್ಸ್ ಮತ್ತು ಕೈಕೋಸ್ ದ್ವೀಪಗಳು
-#. text in the tray icon's menu
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the tray icon's menu
+#. Search: the settings page's button: stops looking for torrents in the background
 #. verb: turn the Speed Limiter off
 #, machine
 	Turn off	ಆಫ್ ಮಾಡಿ
@@ -7777,7 +8505,8 @@
 #. button in a dialog box
 #, machine
 	Turn off now	ಈಗ ಆಫ್ ಮಾಡಿ
-#. text in the tray icon's menu
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the tray icon's menu
+#. Search: the settings page's button: starts looking for torrents in the background
 #. verb: turn the Speed Limiter on
 #, machine
 	Turn on	ಆನ್ ಮಾಡಿ
@@ -7829,6 +8558,10 @@
 #. why Batch download's OK is greyed
 #, machine
 	Type a letter in From and in To	From ಮತ್ತು To ನಲ್ಲಿ ಅಕ್ಷರವನ್ನು ಟೈಪ್ ಮಾಡಿ
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the empty view before a search is typed
+#, machine
+	Type a name to search	ಹುಡುಕಲು ಹೆಸರನ್ನು ಟೈಪ್ ಮಾಡಿ
 #. text in the Batch download window
 #. why Batch download's OK is greyed
 #, machine
@@ -7881,6 +8614,10 @@
 #. text in the Add torrent window
 #, machine
 	Ukrainian	ಉಕ್ರೇನಿಯನ್
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the Size filter: torrents smaller than 100 MB
+#, machine
+	Under 100 MB	100 MB ಗಿಂತ ಕಡಿಮೆ
 #. item in the Categories tree in the main window; text in remote.rs
 #. adjective: the downloads that are not complete yet
 #. remote control page (on a phone): tab: downloads not finished yet
@@ -7912,12 +8649,17 @@
 #. where a download's server is: an address the location table doesn't place
 #, machine
 	unknown	ಅಜ್ಞಾತ
+#. text in the Options window
+#. Options → Remote → Paired devices, Last seen column: the other DDM removed this one from its paired devices (short)
+#, machine
+	Unpaired there	ಅಲ್ಲಿ ಜೋಡಣೆ ರದ್ದುಗೊಂಡಿದೆ
 #. text in the Link grabber window
 #. tooltip of Link grabber's Tick none button
 #, machine
 	Untick every link shown (Ctrl+Shift+A)	ತೋರಿಸಿರುವ ಎಲ್ಲಾ ಲಿಂಕ್‌ಗಳ ಟಿಕ್ ತೆಗೆಯಿರಿ (Ctrl+Shift+A)
-#. button in the Options window
+#. button in the Options window; text in a download's progress window
 #. button (short): move the account up the list (accounts are asked in the list's order)
+#. column title in a torrent's Peers tab: how fast data goes to the peer
 #, machine
 	Up	ಮೇಲೆ
 #. text in playlistdlg.rs
@@ -7960,6 +8702,10 @@
 #. the trailing ... means it opens a window: keep it
 #, machine
 	Use another program...	ಇನ್ನೊಂದು ಪ್ರೋಗ್ರಾಂ ಬಳಸಿ...
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page: the most of the connection the look at the DHT uses, in KB/s (a number box follows)
+#, machine
+	Use at most this much of the connection (KB/s):	ಸಂಪರ್ಕದ ಇಷ್ಟು ಮಾತ್ರ ಬಳಸಿ (KB/s):
 #. button in helpers.rs
 #. Video helpers: button: go back to the copy DDM downloads and checks itself
 #, machine
@@ -7968,6 +8714,10 @@
 #. Update now failed: what to do (under the headline); "Download page" is the name of the button beside it
 #, machine
 	Use Download page.	ಡೌನ್‌ಲೋಡ್ ಪುಟವನ್ನು ಬಳಸಿ.
+#. text in refresh.rs
+#. button of the question about a new link whose file has another size: take that link and download the file again from its start
+#, machine
+	Use it and start again	ಇದನ್ನು ಬಳಸಿ ಮೊದಲಿನಿಂದ ಪ್ರಾರಂಭಿಸಿ
 #. label in the Options window
 #. Options → Proxy / Socks: over the http and https checkboxes: which addresses go through the proxy
 #, machine
@@ -8014,6 +8764,10 @@
 #. RSS feeds window, Download rules: the rule is on
 #, machine
 	Use this rule	ಈ ನಿಯಮವನ್ನು ಬಳಸಿ
+#. text in the Add torrent window
+#. Torrent settings: uTP, the protocol most torrent programs prefer (it yields to your other traffic), besides TCP
+#, machine
+	Use uTP too (it yields to your other traffic)	uTP ಅನ್ನೂ ಬಳಸಿ (ಇದು ನಿಮ್ಮ ಇತರ ಟ್ರಾಫಿಕ್‌ಗೆ ದಾರಿ ಬಿಡುತ್ತದೆ)
 #. text in the Options window
 #. Options → Virus checking: button that fills in an antivirus program found on this computer; {name} is its name ("Microsoft Defender")
 #. {name} = a file name (keep the braces as they are)
@@ -8097,8 +8851,9 @@
 #. {version} = a version number (keep the braces as they are)
 #, machine
 	Version {version} ({date})	ಆವೃತ್ತಿ {version} ({date})
-#. text in the download list (sizes, speeds, status); text in the Site grabber window (Tasks → Run site grabber); text in the Subscriptions window (Tasks → Subscriptions...); text in the Add torrent window; text in the Link grabber window
+#. text in the download list (sizes, speeds, status); text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Site grabber window (Tasks → Run site grabber); text in the Subscriptions window (Tasks → Subscriptions...); text in the Add torrent window; text in the Link grabber window
 #. category name: video files
+#. Search: a torrent's type (mostly video files); also a choice of the Type filter
 #. Site grabber: a file type to collect
 #. a subscription's settings, Format: the videos themselves
 #. a torrent's file: a video (not a series' episode, sample or extra)
@@ -8113,6 +8868,10 @@
 #. what a screen reader calls the list of a playlist's videos
 #, machine
 	Videos	ವೀಡಿಯೊಗಳು
+#. message or event log entry in the main window
+#. the kind of file Tasks → Play a file shows in its file dialog
+#, machine
+	Videos and music	ವೀಡಿಯೊಗಳು ಮತ್ತು ಸಂಗೀತ
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -8166,6 +8925,10 @@
 #. Options → Virus checking: under the API key box: VirusTotal refused the key last time it was used
 #, machine
 	VirusTotal refused this key	VirusTotal ಈ ಕೀ ಅನ್ನು ನಿರಾಕರಿಸಿತು
+#. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. the Dannex Player's controls, the volume slider's name on hover; a percentage follows ("Volume 80%")
+#, machine
+	Volume	ಧ್ವನಿ ಮಟ್ಟ
 #. text in extracting archives (a download's log, the Archive password window)
 #. why an archive wasn't extracted (after "Couldn't extract {name}: "); {n} is the volume's number
 #. {n} = a number (keep the braces as they are)
@@ -8195,6 +8958,15 @@
 #. Subscriptions window, Last check column: waiting for the video tools DDM is getting
 #, machine
 	Waiting	ಕಾಯಲಾಗುತ್ತಿದೆ
+#. message or event log entry in the main window; text in refresh.rs
+#. event log entry: Refresh download address waits for a new link to the file (clicked in the browser, copied, or pasted)
+#. a download's status (Status column) while Refresh download address waits for the person to click the download link again in the browser (or copy it): DDM then takes the new address and goes on
+#, machine
+	Waiting for a new address	ಹೊಸ ವಿಳಾಸಕ್ಕಾಗಿ ಕಾಯಲಾಗುತ್ತಿದೆ
+#. message or event log entry in the main window
+#. event log entry: Refresh download address found no new link by itself, opened the page the download came from in the browser, and waits for the person to click the download link there
+#, machine
+	Waiting for a new address: its page opened in the browser	ಹೊಸ ವಿಳಾಸಕ್ಕಾಗಿ ಕಾಯಲಾಗುತ್ತಿದೆ: ಅದರ ಪುಟವನ್ನು ಬ್ರೌಸರ್‌ನಲ್ಲಿ ತೆರೆಯಲಾಗಿದೆ
 #. text in network.rs
 #. why a download waits; {time} when the data plan's cheap hours start
 #. {time} = a time of day (keep the braces as they are)
@@ -8209,6 +8981,10 @@
 #. {time} = a time of day (keep the braces as they are)
 #, machine
 	Waiting for the device. The code works for {time}.	ಸಾಧನಕ್ಕಾಗಿ ಕಾಯಲಾಗುತ್ತಿದೆ. ಕೋಡ್ {time} ವರೆಗೆ ಕಾರ್ಯನಿರ್ವಹಿಸುತ್ತದೆ.
+#. text in the Options window
+#. Options → Remote → Files and reach: a file sent waits for the phone to take it (it is away, or its app is closed)
+#, machine
+	waiting for the phone	ಫೋನ್‌ಗಾಗಿ ಕಾಯಲಾಗುತ್ತಿದೆ
 #. text in the Subscriptions window (Tasks → Subscriptions...)
 #. Subscriptions window: a check waits for the video tools DDM is getting
 #, machine
@@ -8221,7 +8997,8 @@
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Waiting for your password...	ನಿಮ್ಮ ಪಾಸ್‌ವರ್ಡ್‌ಗಾಗಿ ಕಾಯಲಾಗುತ್ತಿದೆ...
-#. text in the Options window
+#. text in a dialog box; text in the Options window
+#. the pairing prompt: Pair was clicked here; waiting for the other computer's click; {device} = its name
 #. Options → Remote → Pair with DDM: Pair was clicked here; waiting for the other computer's click; {device} = its name
 #. the trailing ... means it is still going on: keep it
 #, machine
@@ -8238,10 +9015,21 @@
 #. a video download's log entry: DDM is still getting what it needs for videos (it was offline); the video starts by itself once that is done
 #, machine
 	Waiting until everything is ready: the video then starts by itself	ಎಲ್ಲವೂ ಸಿದ್ಧವಾಗುವವರೆಗೆ ಕಾಯಲಾಗುತ್ತಿದೆ: ನಂತರ ವೀಡಿಯೊ ತಾನಾಗಿಯೇ ಪ್ರಾರಂಭವಾಗುತ್ತದೆ
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: status line: the look at the DHT waits while downloads run (so they have the connection)
+#, machine
+	Waiting while downloads run	ಡೌನ್‌ಲೋಡ್‌ಗಳು ನಡೆಯುತ್ತಿರುವಾಗ ಕಾಯಲಾಗುತ್ತಿದೆ
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: status line: the look at the DHT waits because the connection is metered (counted or charged data)
+#, machine
+	Waiting: the connection is metered	ಕಾಯಲಾಗುತ್ತಿದೆ: ಸಂಪರ್ಕವು ಮೀಟರ್ ಸಹಿತ ಆಗಿದೆ
 #. text in network.rs
 #. why a download waits; it starts again by itself
 #, machine
 	Waiting: the connection is metered. It goes on by itself on another one.	ಕಾಯುತ್ತಿದೆ: ಸಂಪರ್ಕ ಮೀಟರ್ ಮಾಡಲಾಗಿದೆ. ಬೇರೆ ಸಂಪರ್ಕದಲ್ಲಿ ಅದು ತಾನಾಗಿ ಮುಂದುವರಿಯುತ್ತದೆ.
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#, machine
+	Waiting: the data plan's cap is reached	ಕಾಯಲಾಗುತ್ತಿದೆ: ಡೇಟಾ ಯೋಜನೆಯ ಮಿತಿ ತಲುಪಿದೆ
 #. message or event log entry in the main window
 #, machine
 	Waiting: the download limit is reached (Scheduler)	ಕಾಯಲಾಗುತ್ತಿದೆ: ಡೌನ್‌ಲೋಡ್ ಮಿತಿ ತಲುಪಿದೆ (ಷೆಡ್ಯೂಲರ್)
@@ -8265,7 +9053,8 @@
 #. Scheduler → Download limits: checkbox; a message says so when the limit stops the downloads, and when they go on
 #, machine
 	Warn me before downloads are stopped	ಡೌನ್ಲೋಡ್ಗಳನ್ನು ನಿಲ್ಲಿಸುವ ಮೊದಲು ನನಗೆ ಎಚ್ಚರಿಸಿ
-#. button in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); button in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); button in the Add torrent window
+#. Search: the details pane's button: plays the torrent at once in the Dannex Player without saving it (as Add torrent's Watch now)
 #. Add torrent's button: play the torrent at once in the Dannex Player without saving it (it goes when the player closes, unless kept)
 #, machine
 	Watch now	ಈಗ ವೀಕ್ಷಿಸಿ
@@ -8365,6 +9154,10 @@
 #. Options → General → Download panels: before the list of corners the button shows in first (dragged elsewhere on a site, it stays there on that site)
 #, machine
 	Where it shows first:	ಮೊದಲು ಎಲ್ಲಿ ತೋರಿಸುತ್ತದೆ:
+#. message or event log entry in the main window
+#. title of the folder picker for a file a paired phone sent (Options → Remote → Files from phones: Ask each time); {file} = its name
+#, machine
+	Where should {file} go?	{file} ಅನ್ನು ಎಲ್ಲಿ ಇಡಬೇಕು?
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber, second page's heading
 #, machine
@@ -8389,6 +9182,18 @@
 #. Options → Accounts: Windows Credential Manager didn't answer, so the sign-ins stay in DDM's settings, encrypted so that only this Windows account can read them
 #, machine
 	Windows Credential Manager didn't answer, so sign-ins and passwords are kept in DDM's settings, encrypted for your Windows account.	Windows ಕ್ರೆಡೆನ್ಶಿಯಲ್ ಮ್ಯಾನೇಜರ್ ಪ್ರತಿಕ್ರಿಯಿಸಲಿಲ್ಲ, ಆದ್ದರಿಂದ ಸೈನ್-ಇನ್‌ಗಳು ಮತ್ತು ಪಾಸ್‌ವರ್ಡ್‌ಗಳನ್ನು DDM ನ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಇರಿಸಲಾಗುತ್ತದೆ, ನಿಮ್ಮ Windows ಖಾತೆಗಾಗಿ ಎನ್‌ಕ್ರಿಪ್ಟ್ ಮಾಡಲಾಗಿದೆ.
+#. text in the Options window
+#. Options → Remote, at the bottom: Windows Defender Firewall blocks DDM on public networks, which a cable straight between two computers is; the fix; use the names Windows shows in the language
+#, machine
+	Windows Defender Firewall keeps DDM closed on public networks: a cable straight to another computer is one. To use it: Windows Security, Firewall & network protection, Allow an app through firewall, Dannex Download Manager: tick Public.	ಸಾರ್ವಜನಿಕ ನೆಟ್‌ವರ್ಕ್‌ಗಳಲ್ಲಿ Windows Defender Firewall DDM ಅನ್ನು ಮುಚ್ಚಿಡುತ್ತದೆ; ಇನ್ನೊಂದು ಕಂಪ್ಯೂಟರ್‌ಗೆ ನೇರವಾಗಿ ಕೇಬಲ್ ಸಂಪರ್ಕ ಇದಕ್ಕೆ ಒಂದು ಕಾರಣ. ಬಳಸಲು: Windows Security, Firewall & network protection, Allow an app through firewall, Dannex Download Manager: Public ಗುರುತು ಹಾಕಿ.
+#. text in the Options window
+#. Options → Remote, at the bottom: Windows Defender Firewall blocks DDM on every kind of network; the fix; use the names Windows shows in the language
+#, machine
+	Windows Defender Firewall keeps phones and computers from reaching DDM. To let them: Windows Security, Firewall & network protection, Allow an app through firewall, Dannex Download Manager: tick Private (and Public for a cable straight to another computer).	Windows Defender Firewall ಫೋನ್‌ಗಳು ಮತ್ತು ಕಂಪ್ಯೂಟರ್‌ಗಳು DDM ತಲುಪದಂತೆ ತಡೆಯುತ್ತದೆ. ಅವುಗಳಿಗೆ ಅವಕಾಶ ನೀಡಲು: Windows Security, Firewall & network protection, Allow an app through firewall, Dannex Download Manager: Private ಗುರುತು ಹಾಕಿ (ಇನ್ನೊಂದು ಕಂಪ್ಯೂಟರ್‌ಗೆ ನೇರ ಕೇಬಲ್‌ಗೆ Public ಕೂಡ).
+#. text in the Options window
+#. Options → Remote, at the bottom: Windows Defender Firewall blocks DDM on private (home) networks; the fix; use the names Windows shows in the language
+#, machine
+	Windows Defender Firewall keeps phones and computers on private networks from reaching DDM. To let them: Windows Security, Firewall & network protection, Allow an app through firewall, Dannex Download Manager: tick Private.	Windows Defender Firewall ಖಾಸಗಿ (ಮನೆ) ನೆಟ್‌ವರ್ಕ್‌ಗಳಲ್ಲಿನ ಫೋನ್‌ಗಳು ಮತ್ತು ಕಂಪ್ಯೂಟರ್‌ಗಳು DDM ತಲುಪದಂತೆ ತಡೆಯುತ್ತದೆ. ಅವುಗಳಿಗೆ ಅವಕಾಶ ನೀಡಲು: Windows Security, Firewall & network protection, Allow an app through firewall, Dannex Download Manager: Private ಗುರುತು ಹಾಕಿ.
 #. text in a dialog box
 #. why the computer could not be put to sleep (fills {error})
 #, machine
@@ -8414,6 +9219,10 @@
 #. RSS feeds window, Download rules: under the boxes; | separates alternatives, * and ? are wildcards, 1x2 is season 1 episode 2
 #, machine
 	Words: all of them; | between alternatives; * and ?. Episodes: 1x2;1x5-8;2x1-. Each episode once.	ಪದಗಳು: ಅವೆಲ್ಲವೂ; ಪರ್ಯಾಯಗಳ ನಡುವೆ |; * ಮತ್ತು ?. ಎಪಿಸೋಡ್‌ಗಳು: 1x2;1x5-8;2x1-. ಪ್ರತಿ ಎಪಿಸೋಡ್ ಒಮ್ಮೆ.
+#. text in torrent downloads
+#. a tracker's status in a torrent's Trackers tab: it answered with the swarm's numbers
+#, machine
+	Working	ಕೆಲಸ ಮಾಡುತ್ತಿದೆ
 #. group box title in the Options window
 #, machine
 	Write dates and times	ದಿನಾಂಕಗಳು ಮತ್ತು ಸಮಯಗಳನ್ನು ಬರೆಯಿರಿ
@@ -8442,6 +9251,10 @@
 #. button in a dialog box; text in a download's progress window
 #, machine
 	Yes	ಹೌದು
+#. text in a download's progress window
+#. a torrent's General tab, "Private": yes, its peers come from its trackers only (no DHT, no local network, no peer exchange)
+#, machine
+	Yes: peers from its trackers only	ಹೌದು: ಸಹಭಾಗಿಗಳು ಅದರ ಟ್ರ್ಯಾಕರ್‌ಗಳಿಂದ ಮಾತ್ರ
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber, while it explores: closing the window doesn't stop it
 #, machine
@@ -8509,6 +9322,10 @@
 #. Video helpers (macOS, Linux): {path} = the system's ffmpeg
 #, machine
 	Your system's: {path}	ನಿಮ್ಮ ಸಿಸ್ಟಮ್‌ನ: {path}
+#. text in network.rs
+#. "Why is it slow?" headline: the computer's Wi-Fi connection is what holds the speed
+#, machine
+	Your Wi-Fi is the limit	ನಿಮ್ಮ Wi-Fi ವೇಗವನ್ನು ಮಿತಿಗೊಳಿಸುತ್ತಿದೆ
 #. message or event log entry in the main window
 #, machine
 	yt-dlp is not installed (Tasks → Download video from a page installs it)	yt-dlp ಅನ್ನು ಸ್ಥಾಪಿಸಲಾಗಿಲ್ಲ (ಕಾರ್ಯಗಳು → ಪುಟದಿಂದ ವೀಡಿಯೊ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ ಸ್ಥಾಪಿಸುತ್ತದೆ)
@@ -8588,7 +9405,16 @@
 #. {count} = a number (keep the braces as they are)
 #, machine
 	{count}, {speed}	{count}, {speed}
+#. text in a dialog box
+#. the pairing prompt: another computer's DDM asks to pair with this one, to share downloads (LAN Boost); {device} = its name; keep DDM and LAN Boost as they are
+#, machine
+	{device} asks to pair with this DDM (LAN Boost).	{device} ಈ DDM ಜೊತೆ ಜೋಡಣೆ ಕೋರುತ್ತಿದೆ (LAN Boost).
 #. text in the Options window
+#. Options → Remote, under the paired devices: the selected DDM was heard at {address} but refuses DDM's connection; the fix is on that computer; "Windows Defender Firewall" and the network kinds as Windows names them
+#, machine
+	{device} is on the network ({address}) but doesn't answer: on {device}, let Dannex Download Manager through Windows Defender Firewall on private networks (public ones too, for a cable straight between the computers). A router's guest network keeps devices apart too.	{device} ನೆಟ್‌ವರ್ಕ್‌ನಲ್ಲಿದೆ ({address}) ಆದರೆ ಉತ್ತರಿಸುತ್ತಿಲ್ಲ: {device} ನಲ್ಲಿ, Dannex Download Manager ಅನ್ನು ಖಾಸಗಿ ನೆಟ್‌ವರ್ಕ್‌ಗಳಲ್ಲಿ Windows Defender Firewall ಮೂಲಕ ಅನುಮತಿಸಿ (ಕಂಪ್ಯೂಟರ್‌ಗಳ ನಡುವೆ ನೇರ ಕೇಬಲ್ ಆದರೆ ಸಾರ್ವಜನಿಕವನ್ನೂ). ರೂಟರ್‌ನ ಅತಿಥಿ ನೆಟ್‌ವರ್ಕ್ ಸಾಧನಗಳನ್ನು ಬೇರ್ಪಡಿಸುತ್ತದೆ.
+#. text in a dialog box; text in the Options window
+#. the pairing prompt, done: the two DDMs are paired; {device} = the other computer's name
 #. Options → Remote → Pair with DDM: done; {device} = the other computer's name
 #, machine
 	{device} is paired.	{device} ಜೋಡಿಸಲಾಗಿದೆ.
@@ -8597,13 +9423,43 @@
 #, machine
 	{device} is paired. It can control DDM now.	{device} ಜೋಡಿಸಲಾಗಿದೆ. ಇದು ಈಗ DDM ಅನ್ನು ನಿಯಂತ್ರಿಸಬಹುದು.
 #. text in the Options window
+#. Options → Remote, under the paired devices: the selected DDM is reached on the network; {device} = its computer's name, {address} = its address
+#, machine
+	{device} is reached on the network ({address}).	{device} ನೆಟ್‌ವರ್ಕ್‌ನಲ್ಲಿ ತಲುಪಬಹುದು ({address}).
+#. text in the Options window
+#. Options → Remote, under the paired devices: how the selected DDM is reached; {device} = its computer's name, {address} = its address
+#, machine
+	{device} is reached over the cable ({address}): LAN Boost uses it first.	{device} ಅನ್ನು ಕೇಬಲ್ ಮೂಲಕ ({address}) ತಲುಪಲಾಗುತ್ತದೆ: LAN Boost ಅದನ್ನು ಮೊದಲು ಬಳಸುತ್ತದೆ.
+#. text in a dialog box; text in the Options window
+#. the pairing prompt: the other computer clicked Pair already; {device} = its name
 #. Options → Remote → Pair with DDM: the other computer clicked Pair already; {device} = its name
 #, machine
 	{device} is ready.	{device} ಸಿದ್ಧವಾಗಿದೆ.
 #. text in the Options window
+#. Options → Remote, under the paired devices: the selected DDM isn't found on any network this computer is on; {device} = its computer's name
+#, machine
+	{device} isn't on a network this computer is on now: it may be off, asleep or away. DDM finds it again as soon as it is.	{device} ಈಗ ಈ ಕಂಪ್ಯೂಟರ್ ಇರುವ ಯಾವುದೇ ನೆಟ್‌ವರ್ಕ್‌ನಲ್ಲಿ ಇಲ್ಲ: ಅದು ಆಫ್ ಆಗಿರಬಹುದು, ನಿದ್ರೆಯಲ್ಲಿರಬಹುದು ಅಥವಾ ದೂರದಲ್ಲಿರಬಹುದು. ಅದು ಲಭ್ಯವಾದ ತಕ್ಷಣ DDM ಅದನ್ನು ಮತ್ತೆ ಕಂಡುಹಿಡಿಯುತ್ತದೆ.
+#. text in the Options window
+#. Options → Remote, under the paired devices: the other DDM removed this one; {device} = its computer's name; "Remove" and "Pair with DDM..." are this page's buttons
+#. the trailing ... means it is still going on: keep it
+#, machine
+	{device} no longer knows this DDM: Remove it here, then pair the two again with Pair with DDM....	{device} ಇನ್ನು ಈ DDM ಅನ್ನು ಗುರುತಿಸುವುದಿಲ್ಲ: ಇಲ್ಲಿ ಅದನ್ನು ತೆಗೆದುಹಾಕಿ, ನಂತರ Pair with DDM ಮೂಲಕ ಎರಡನ್ನೂ ಮತ್ತೆ ಜೋಡಿಸಿ....
+#. message or event log entry in the main window
+#. a notification's title when a paired phone sent a file; {device} = the phone's name
+#, machine
+	{device} sent you a file	{device} ನಿಮಗೆ ಫೈಲ್ ಕಳುಹಿಸಿದೆ
+#. text in a dialog box
+#. a paired phone sent this computer a file; {device} = the phone's name, {file} = the file's name
+#, machine
+	{device} sent you {file}.	{device} ನಿಮಗೆ {file} ಕಳುಹಿಸಿದೆ.
+#. text in the Options window
 #. Options → Remote → Pair with DDM: compare the code shown with the other computer's; {device} = its name
 #, machine
 	{device} shows this code too:	{device} ನಲ್ಲಿಯೂ ಈ ಕೋಡ್ ಕಾಣಿಸುತ್ತಿದೆ:
+#. text in the Options window
+#. Options → Remote → Files and reach: a phone whose files go where the choice above says; {device} = its name
+#, machine
+	{device}: as above	{device}: ಮೇಲಿನಂತೆ
 #. text in remote.rs
 #. remote control page (on a phone): progress; {done} and {size} are sizes ("1.2 MB of 7.5 MB")
 #. {size} = a file size such as "4.2 MB" (keep the braces as they are)
@@ -8660,6 +9516,11 @@
 #. {algorithm} = a checksum algorithm such as "SHA-256" (keep the braces as they are)
 #, machine
 	{file}: the file matches its checksum ({algorithm})	{file}: ಫೈಲ್‌ನ ಚೆಕ್‌ಸಮ್ ({algorithm}) ಹೊಂದಿಕೆಯಾಗುತ್ತದೆ
+#. text in the Options window
+#. Options → Remote → Files and reach: a folder chosen can't take files (missing, read-only, no room); {folder} = it, {error} = why
+#. {error} = an error message (keep the braces as they are)
+#, machine
+	{folder} can't take files ({error}): choose another, or the download folder.	{folder} ಫೈಲ್‌ಗಳನ್ನು ಸ್ವೀಕರಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ ({error}): ಬೇರೆಯದನ್ನು ಆಯ್ಕೆಮಾಡಿ, ಅಥವಾ ಡೌನ್‌ಲೋಡ್ ಫೋಲ್ಡರ್ ಬಳಸಿ.
 #. text in a download's progress window
 #. {have} and {total} = numbers of pieces; {size} = one piece's size
 #. {size} = a file size such as "4.2 MB" (keep the braces as they are)
@@ -8787,6 +9648,14 @@
 #. text in errors.rs
 #, machine
 	{problem} ({cause})	{problem} ({cause})
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: a torrent's swarm as the DHT estimates it: {seeds} computers with all of it, {peers} still downloading it
+#, machine
+	{seeds} seeds, {peers} peers	{seeds} ಸೀಡ್‌ಗಳು, {peers} ಪೀರ್‌ಗಳು
+#. text in the Add torrent window
+#. Add torrent: what is ticked, then the free space on the drive it goes to; {selected} = "Selected: 3 files, 4.20 GB", {free} = a size
+#, machine
+	{selected}  ·  {free} free	{selected}  ·  {free} ಉಚಿತ
 #. text in errors.rs
 #. a debrid service's error: too many requests; DDM waits and retries
 #, machine
@@ -8848,6 +9717,10 @@
 #. a debrid service's error in its own words (English); {service} its name
 #, machine
 	{service}: {message}	{service}: {message}
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: how many results show of all that matched; {shown} and {total} numbers
+#, machine
+	{shown} of {total} results	{total} ಫಲಿತಾಂಶಗಳಲ್ಲಿ {shown}
 #. text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
 #. Find subtitles: a subtitle site ({site}: Gestdown, OpenSubtitles) didn't answer in time or had an error
 #. {site} = a web site's name such as "example.com" (keep the braces as they are)
@@ -8918,6 +9791,10 @@
 #. {error} = an error message (keep the braces as they are)
 #, machine
 	{title}: not added: {error}	{title}: ಸೇರಿಸಲಾಗಿಲ್ಲ: {error}
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the empty view: how many torrents can be searched now; {torrents} "12,345 torrents"
+#, machine
+	{torrents} on this computer.	ಈ ಕಂಪ್ಯೂಟರ್‌ನಲ್ಲಿ {torrents}.
 #. text in the Scheduler window
 #. Scheduler → Data plan: this month's total against its cap, "12.4 GB of 20 GB"
 #, machine
@@ -8946,9 +9823,17 @@ column	Description	ವಿವರಣೆ
 #. column title in the download list in the download list
 #, machine
 column	File Name	ಫೈಲ್ ಹೆಸರು
+#. column title in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the results' column of when DDM found the torrent on the DHT (a click sorts by it)
+#, machine
+column	Found	ಕಂಡುಬಂದದ್ದು
 #. column title in the download list in the download list
 #, machine
 column	Last Try Date	ಕೊನೆಯ ಪ್ರಯತ್ನದ ದಿನಾಂಕ
+#. column title in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the results' column of the torrents' names (a click sorts by it)
+#, machine
+column	Name	ಹೆಸರು
 #. column title in the download list in the download list
 #. column title: how many peers a torrent is connected to now (seeders and leechers)
 #, machine
@@ -8961,12 +9846,17 @@ column	Q	Q
 #. tooltip of the narrow "Q" column's title
 #, machine
 column	Queue	ಕ್ಯೂ
+#. column title in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the results' column of how many computers have the whole torrent, as the DHT last said (a click sorts by it)
+#, machine
+column	Seeds	ಸೀಡ್‌ಗಳು
 #. column title in the download list in the download list
 #. column title: what a torrent has sent to peers against what it took
 #, machine
 column	Share ratio	ಹಂಚಿಕೆ ಅನುಪಾತ
-#. column title in the download list in the download list
+#. column title in the download list in the download list; column title in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. noun: the file's size
+#. Search: the results' column of the torrents' sizes (a click sorts by it)
 #, machine
 column	Size	ಗಾತ್ರ
 #. column title in the download list in the download list
@@ -9122,7 +10012,7 @@ extension	Don't take downloads from this site	ಈ ಸೈಟ್ನಿಂದ ಡ�
 #, machine
 extension	Download all images with DDM	DDM ನೊಂದಿಗೆ ಎಲ್ಲಾ ಚಿತ್ರಗಳನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ
 #. text in the browser extension
-#. a button in the extension's toolbar panel: sends every link in the current tab to Dannex Download Manager's link grabber
+#. item of the extension's toolbar button's right-click menu: sends every link in the current tab to Dannex Download Manager's link grabber
 #, machine
 extension	Download all links from this page	ಈ ಪುಟದ ಎಲ್ಲಾ ಲಿಂಕ್‌ಗಳನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ
 #. text in the browser extension
@@ -9142,6 +10032,14 @@ extension	Download audio	ಆಡಿಯೊ ಡೌನ್‌ಲೋಡ್ ಮಾಡ�
 #, machine
 extension	Download Dannex Download Manager	Dannex Download Manager ಡೌನ್ಲೋಡ್ ಮಾಡಿ
 #. text in the browser extension
+#. the extension's options page: label of a list of keys; holding them while clicking a link sends that link to Dannex Download Manager whatever its type; keep the short name DDM as it is
+#, machine
+extension	Download it with DDM, whatever it is	ಇದು ಯಾವುದೇ ಪ್ರಕಾರದ್ದಾಗಿದ್ದರೂ DDM ಮೂಲಕ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ
+#. text in the browser extension
+#. the extension's options page: label of a list of keys; holding them while clicking a link lets the click go on as usual (a file host's page, its countdown), and the first file it leads to is downloaded by Dannex Download Manager, and only that file (never the page, its pictures or scripts); keep the short name DDM as it is
+#, machine
+extension	Download only the file it leads to with DDM	ಲಿಂಕ್ ಕೊಂಡೊಯ್ಯುವ ಫೈಲ್ ಅನ್ನು ಮಾತ್ರ DDM ಮೂಲಕ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ
+#. text in the browser extension
 #. command in the browser's right-click menu on selected text: download the links in the selection; keep the name Dannex Download Manager as it is
 #, machine
 extension	Download selected links with DDM	DDM ನೊಂದಿಗೆ ಆಯ್ದ ಲಿಂಕ್‌ಗಳನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ
@@ -9154,7 +10052,7 @@ extension	Download through this browser's VPN or proxy	ಈ ಬ್ರೌಸರ್
 #, machine
 extension	Download video	ವೀಡಿಯೊ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ
 #. text in the browser extension
-#. a button in the panel the extension's toolbar button opens: sends the video the current tab plays to Dannex Download Manager's Download video window
+#. item of the extension's toolbar button's right-click menu: sends the video the current tab plays to Dannex Download Manager's Download video window
 #, machine
 extension	Download video from this page	ಈ ಪುಟದ ವೀಡಿಯೊ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ
 #. text in the browser extension
@@ -9193,10 +10091,6 @@ extension	Drag to move it along the video's edge	ವೀಡಿಯೊದ ಅಂಚ
 #. the address typed isn't an https:// address
 #, machine
 extension	Enter its https:// address.	ಅದರ https:// ವಿಳಾಸವನ್ನು ನಮೂದಿಸಿ.
-#. text in the browser extension
-#. a button in the extension's toolbar panel: opens the extension's own options page
-#, machine
-extension	Extension options	ವಿಸ್ತರಣೆ ಆಯ್ಕೆಗಳು
 #. text in the browser extension
 #. the status page (an extension page that says whether the browser reaches Dannex Download Manager and how to fix it) in Firefox, for an add-on loaded with Load Temporary Add-on
 #, machine
@@ -9265,17 +10159,33 @@ extension	Its address is on Dannex Download Manager's list of addresses to leave
 #, machine
 extension	Its file type isn't on Dannex Download Manager's list (Options → File types).	ಇದರ ಫೈಲ್ ಪ್ರಕಾರ Dannex Download Manager ನ ಪಟ್ಟಿಯಲ್ಲಿಲ್ಲ (ಆಯ್ಕೆಗಳು → ಫೈಲ್ ಪ್ರಕಾರಗಳು).
 #. text in the browser extension
+#. tooltip of a quality in the menu of qualities under the download button over a video, explaining its tag "joined": the picture and the sound are downloaded apart and the app joins them into one file
+#, machine
+extension	Its picture and its sound come apart: they are joined into one file	ಇದರ ಚಿತ್ರ ಮತ್ತು ಧ್ವನಿ ಬೇರೆಯಾಗಿವೆ: ಅವುಗಳನ್ನು ಒಂದೇ ಫೈಲ್ ಆಗಿ ಜೋಡಿಸಲಾಗುತ್ತದೆ
+#. text in the browser extension
 #. why a download stayed with the browser: its web site is on the app's list of sites not to take downloads from
 #, machine
 extension	Its site is on Dannex Download Manager's list of sites to leave alone (Options → File types).	ಇದರ ಸೈಟ್ Dannex Download Manager ನ ಬಿಡಬೇಕಾದ ಸೈಟ್ಗಳ ಪಟ್ಟಿಯಲ್ಲಿದೆ (ಆಯ್ಕೆಗಳು → ಫೈಲ್ ಪ್ರಕಾರಗಳು).
+#. text in the browser extension
+#. a small tag on a quality in the menu of qualities under the download button over a video: the video's picture and its sound come apart, and the app joins them into one file; keep it very short
+#, machine
+extension	joined	ಜೋಡಿಸಲಾಗಿದೆ
 #. text in the browser extension
 #. a step on the status page (an extension page that says whether the browser reaches Dannex Download Manager and how to fix it); keep the name Dannex Download Manager as it is
 #, machine
 extension	Keep this page open. It changes by itself when Dannex Download Manager is ready.	ಈ ಪುಟವನ್ನು ತೆರೆದಿಡಿ. Dannex Download Manager ಸಿದ್ಧವಾದಾಗ ಇದು ತಾನಾಗಿಯೇ ಬದಲಾಗುತ್ತದೆ.
 #. text in the browser extension
+#. the extension's options page: title over three lists of keyboard keys (Alt, Ctrl, Shift…) held while clicking a link in a page; the same setting as Dannex Download Manager's Options → General → Keys...
+#, machine
+extension	Keys held while clicking a link	ಲಿಂಕ್ ಕ್ಲಿಕ್ ಮಾಡುವಾಗ ಹಿಡಿದಿರುವ ಕೀಗಳು
+#. text in the browser extension
 #. link on the extension's status page under a note: opens the help page's section about it
 #, machine
 extension	Learn more	ಇನ್ನಷ್ಟು ತಿಳಿಯಿರಿ
+#. text in the browser extension
+#. the extension's options page: label of a list of keys; holding them while clicking a link leaves the download to the browser instead of Dannex Download Manager
+#, machine
+extension	Let the browser download it	ಡೌನ್‌ಲೋಡ್ ಅನ್ನು ಬ್ರೌಸರ್‌ಗೆ ಬಿಡಿ
 #. text in the browser extension
 #. title of the status page (an extension page that says whether the browser reaches Dannex Download Manager and how to fix it) while it asks for the first time; keep the name Dannex Download Manager as it is
 #, machine
@@ -9309,6 +10219,10 @@ extension	No newer version yet. The browser checks again by itself.	ಇನ್ನ
 #. in the menu under the download button over a video: the app found no quality of the video it could download
 #, machine
 extension	No video to download here	ಇಲ್ಲಿ ಡೌನ್‌ಲೋಡ್ ಮಾಡಲು ವೀಡಿಯೊ ಇಲ್ಲ
+#. text in the browser extension
+#. the extension's options page: the choice in a list of keyboard keys that turns it off
+#, machine
+extension	None	ಯಾವುದೂ ಇಲ್ಲ
 #. text in the browser extension
 #. a step on the status page (an extension page that says whether the browser reaches Dannex Download Manager and how to fix it)
 #, machine
@@ -9400,7 +10314,6 @@ extension	Run the setup you downloaded.	ನೀವು ಡೌನ್ಲೋಡ್ �
 extension	Security software is the usual cause. Allow Dannex Download Manager in your antivirus program, or install it again.	ಸಾಮಾನ್ಯವಾಗಿ ಭದ್ರತಾ ಸಾಫ್ಟ್ವೇರ್ ಕಾರಣ. ನಿಮ್ಮ ಆ್ಯಂಟಿವೈರಸ್ ಪ್ರೋಗ್ರಾಂನಲ್ಲಿ Dannex Download Manager ಅನ್ನು ಅನುಮತಿಸಿ, ಅಥವಾ ಮತ್ತೆ ಸ್ಥಾಪಿಸಿ.
 #. text in the browser extension
 #. link on the extension's options page, after a line saying what is wrong: opens the extension's status page
-#. a button in the extension's toolbar panel while Dannex Download Manager can't be reached: opens the status page that explains what to do
 #, machine
 extension	See what to do	ಏನು ಮಾಡಬೇಕೆಂದು ನೋಡಿ
 #. text in the browser extension
@@ -9427,10 +10340,6 @@ extension	Something is blocking Dannex Download Manager	Dannex Download Manager 
 #. read out by screen readers in the menu of qualities under the download button over a video, after the user picked a quality while the app is still looking the video up: the download starts by itself once the app has finished; keep the short name DDM as it is
 #, machine
 extension	Starting as soon as DDM is ready…	DDM ಸಿದ್ಧವಾದ ತಕ್ಷಣ ಪ್ರಾರಂಭವಾಗುತ್ತದೆ…
-#. text in the browser extension
-#. a button in the extension's toolbar panel: opens the extension's status page
-#, machine
-extension	Status and help	ಸ್ಥಿತಿ ಮತ್ತು ಸಹಾಯ
 #. text in the browser extension
 #. link at the bottom of the extension's status and options pages, beside Help: opens the maintainer's page for donations (GitHub Sponsors) in a new tab; keep DDM as it is (the short name of Dannex Download Manager)
 #, machine
@@ -9460,6 +10369,10 @@ extension	The download button is off on this site	ಈ ಸೈಟ್‌ನಲ್�
 #, machine
 extension	The last download couldn't go to Dannex Download Manager	ಕೊನೆಯ ಡೌನ್ಲೋಡ್ ಅನ್ನು Dannex Download Manager ಗೆ ಕಳುಹಿಸಲಾಗಲಿಲ್ಲ
 #. text in the browser extension
+#. the extension's options page: a note under the three lists of keys held while clicking a link
+#, machine
+extension	The same as Keys... in Dannex Download Manager's Options. A key chosen for one list leaves the others.	Dannex Download Manager ನ Options ನಲ್ಲಿರುವ Keys... ನಂತೆಯೇ. ಒಂದು ಪಟ್ಟಿಗೆ ಆಯ್ಕೆ ಮಾಡಿದ ಕೀ ಇತರ ಪಟ್ಟಿಗಳಿಂದ ತೆಗೆದುಹಾಕಲ್ಪಡುತ್ತದೆ.
+#. text in the browser extension
 #. on the extension's status page under its headline: a download carried too many cookies to hand over; keep the name Dannex Download Manager as it is
 #, machine
 extension	The site sent too much sign-in data. Sign out of the site and back in, then try again.	ಸೈಟ್ ತುಂಬಾ ಹೆಚ್ಚು ಸೈನ್-ಇನ್ ಡೇಟಾ ಕಳುಹಿಸಿದೆ. ಸೈಟ್‌ನಿಂದ ಸೈನ್ ಔಟ್ ಮಾಡಿ ಮತ್ತೆ ಸೈನ್ ಇನ್ ಮಾಡಿ, ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.
@@ -9488,11 +10401,11 @@ extension	This extension isn't allowed on that site.	ಈ ವಿಸ್ತರಣ�
 #, machine
 extension	This extension needs the free Dannex Download Manager app. Install it, and this page updates by itself.	ಈ ವಿಸ್ತರಣೆಗೆ ಉಚಿತ Dannex Download Manager ಆ್ಯಪ್ ಬೇಕು. ಅದನ್ನು ಸ್ಥಾಪಿಸಿ, ಈ ಪುಟ ತಾನಾಗಿಯೇ ಅಪ್‌ಡೇಟ್ ಆಗುತ್ತದೆ.
 #. text in the browser extension
-#. shown in the extension's toolbar panel when the current tab has no links
+#. the extension's toolbar button's tooltip for a few seconds after Download all links from this page (its right-click menu) when the current tab has no links
 #, machine
 extension	This page has no links to download.	ಈ ಪುಟದಲ್ಲಿ ಡೌನ್‌ಲೋಡ್ ಮಾಡಲು ಲಿಂಕ್‌ಗಳಿಲ್ಲ.
 #. text in the browser extension
-#. shown in the extension's toolbar panel after Download video when the tab plays copy-protected media (as paid streaming and music services do), which no tool can download; nothing was sent
+#. the extension's toolbar button's tooltip for a few seconds after Download video from this page (its right-click menu) when the tab plays copy-protected media (as paid streaming and music services do), which no tool can download; nothing was sent
 #, machine
 extension	This page's video or sound is copy-protected (DRM): it can't be downloaded.	ಈ ಪುಟದ ವೀಡಿಯೊ ಅಥವಾ ಧ್ವನಿ ನಕಲು-ರಕ್ಷಿತವಾಗಿದೆ (DRM): ಅದನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಿಲ್ಲ.
 #. text in the browser extension
@@ -9681,6 +10594,12 @@ menu	&Add new download	ಹೊಸ ಡೌನ್‌ಲೋಡ್ ಸೇರಿಸಿ(
 #. the trailing ... means it opens a window: keep it
 #, machine
 menu	&Add new download...	ಹೊಸ ಡೌನ್‌ಲೋಡ್ ಸೇರಿಸಿ(&A)...
+#. menu command in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: a result's right-click menu: opens Add torrent with this torrent
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#. the trailing ... means it opens a window: keep it
+#, machine
+menu	&Add torrent...	ಟೊರೆಂಟ್ ಸೇರಿಸಿ...(&A)
 #. menu command in the Add torrent window
 #. Quick select: only the music (the torrent has no videos)
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
@@ -9691,6 +10610,11 @@ menu	&Audio only	&ಆಡಿಯೋ ಮಾತ್ರ
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
 menu	&Bold file names	ದಪ್ಪ ಫೈಲ್ ಹೆಸರುಗಳು(&B)
+#. menu command in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: a result's right-click menu: asks the DHT now how many computers share the torrent
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#, machine
+menu	&Check seeds now	ಸೀಡ್‌ಗಳನ್ನು ಈಗ ಪರಿಶೀಲಿಸಿ(&C)
 #. menu command in the main window
 #. View → Theme: opens the theme picker (every theme's picture, the accent colour, the toolbar's icons, the density)
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
@@ -9774,6 +10698,11 @@ menu	&Large buttons	ದೊಡ್ಡ ಬಟನ್‌ಗಳು(&L)
 #. the trailing ... means it opens a window: keep it
 #, machine
 menu	&Link grabber...	ಲಿಂಕ್ ಗ್ರ್ಯಾಬರ್(&L)...
+#. menu command in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. the Search node's right-click menu: DDM looks at the DHT for torrents in the background (ticked while it does)
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#, machine
+menu	&Look for torrents in the background	ಹಿನ್ನೆಲೆಯಲ್ಲಿ ಟೊರೆಂಟ್‌ಗಳನ್ನು ಹುಡುಕಿ(&L)
 #. menu command in the main window
 #. View → Font: the download list's text at the theme's own size (the default)
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
@@ -9784,6 +10713,11 @@ menu	&Normal	ಸಾಮಾನ್ಯ(&N)
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
 menu	&Open Library	ಲೈಬ್ರರಿ &ತೆರೆಯಿರಿ
+#. menu command in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. the Search node's right-click menu in the Categories tree: shows the Search
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#, machine
+menu	&Open Search	ಹುಡುಕಾಟ ತೆರೆಯಿರಿ(&O)
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
@@ -9800,6 +10734,12 @@ menu	&Pause All	ಎಲ್ಲವನ್ನೂ ವಿರಾಮಗೊಳಿಸಿ(&P
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
 menu	&Play	&ಪ್ಲೇ ಮಾಡಿ
+#. menu command in the main window
+#. Tasks menu: chooses a video or sound file on the computer and plays it in the Dannex Player (the rest of its folder after it)
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#. the trailing ... means it opens a window: keep it
+#, machine
+menu	&Play a file in Dannex Player...	Dannex Player ನಲ್ಲಿ ಫೈಲ್ ಪ್ಲೇ ಮಾಡಿ(&P)...
 #. menu command in the main window
 #. verb: removes the selected download from the list
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
@@ -9884,6 +10824,11 @@ menu	&Video downloads	ವೀಡಿಯೊ ಡೌನ್‌ಲೋಡ್‌ಗಳು
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
 menu	&Videos only	&ವೀಡಿಯೊಗಳು ಮಾತ್ರ
+#. menu command in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: a result's right-click menu: plays the torrent at once in the Dannex Player without saving it (as Add torrent's Watch now)
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#, machine
+menu	&Watch now	ಈಗ ವೀಕ್ಷಿಸಿ(&W)
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
@@ -10032,7 +10977,7 @@ menu	Continue exploring	ಅನ್ವೇಷಣೆ ಮುಂದುವರಿಸಿ
 #. right-click menu of a download: the submenu converting its video or sound file (MP3, M4A, an MP4 for phones, a smaller video)
 #, machine
 menu	Convert to	ಇದಕ್ಕೆ ಪರಿವರ್ತಿಸಿ
-#. menu command in the main window
+#. menu command in the main window; menu command in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #, machine
 menu	Copy magnet link	ಮ್ಯಾಗ್ನೆಟ್ ಲಿಂಕ್ ನಕಲಿಸಿ
 #. menu command in the main window
@@ -10042,6 +10987,12 @@ menu	Create new queue	ಹೊಸ ಕ್ಯೂ ರಚಿಸಿ
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
 menu	Cu&t	ಕ&ತ್ತರಿಸು
+#. menu command in the main window
+#. Help menu: shows the card with the QR code that installs DDM's phone app; keep the name Dannex as it is
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#. the trailing ... means it opens a window: keep it
+#, machine
+menu	Dannex for A&ndroid...	Dannex &ಆಂಡ್ರಾಯ್ಡ್‌ಗಾಗಿ...
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
@@ -10204,6 +11155,12 @@ menu	Leave room for other apps	ಇತರ ಆ್ಯಪ್‌ಗಳಿಗೆ ಜ�
 #. View → Theme: a style theme's name (Windows XP's look), a name: keep "Luna" as written
 #, machine
 menu	Luna	Luna
+#. menu command in the main window
+#. Tasks menu: makes the Dannex Player what opens videos and music on this computer (Windows then shows its Default apps page, where one click does it)
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#. the trailing ... means it opens a window: keep it
+#, machine
+menu	Make Dannex Player the default pla&yer...	Dannex Player ಅನ್ನು ಡೀಫಾಲ್ಟ್ ಪ್ಲೇಯರ್ ಮಾಡಿ(&Y)...
 #. menu command in library.rs
 #. Library right-click: the video no longer counts as played to its end
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
@@ -10284,6 +11241,9 @@ menu	Open with...	ಇದರೊಂದಿಗೆ ತೆರೆಯಿರಿ...
 #. View → Draw with: a graphics system's name, usually kept as is
 #, machine
 menu	OpenGL	OpenGL
+#. menu command in the main window
+#, machine
+menu	options:pair	ಆಯ್ಕೆಗಳು:ಜೋಡಿಸು
 #. menu command in the main window
 #. Send to: choose a folder on this computer (a shared folder, a USB drive…)
 #. the trailing ... means it opens a window: keep it
@@ -10385,6 +11345,12 @@ menu	S&ubscriptions...	&ಚಂದಾದಾರಿಕೆಗಳು...
 #. command: opens this queue's schedule (when it starts and stops)
 #, machine
 menu	Schedule	ಶೆಡ್ಯೂಲ್
+#. menu command in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. the Search node's right-click menu: opens the Search's settings (its share of the connection, its room on the disk)
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#. the trailing ... means it opens a window: keep it
+#, machine
+menu	Search &settings...	ಹುಡುಕಾಟ ಸೆಟ್ಟಿಂಗ್‌ಗಳು(&S)...
 #. menu command in the main window; menu command in the Add torrent window; menu command in standard windows
 #. Quick select (a torrent's Files tab): tick every file
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
@@ -10394,6 +11360,12 @@ menu	Select &all	ಎಲ್ಲವನ್ನೂ ಆ&ಯ್ಕೆಮಾಡಿ
 #. right-click menu of a download: the submenu sending its file to the paired phone or a cloud folder (OneDrive, Google Drive…)
 #, machine
 menu	Send to	ಇಲ್ಲಿಗೆ ಕಳುಹಿಸಿ
+#. menu command in the main window
+#. Tasks menu: send a file to a paired phone, and see what was sent (Options → Remote → Files and reach)
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#. the trailing ... means it opens a window: keep it
+#, machine
+menu	Send to p&hone...	ಫೋನ್‌ಗೆ ಕಳುಹಿಸಿ(&H)...
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
@@ -10584,11 +11556,19 @@ unit	{n} KB	{n} KB
 #. unit after a number in the download list (sizes, speeds, status)
 #. {n} = a number (keep the braces as they are)
 #, machine
+unit	{n} KB/s	{n} KB/s
+#. unit after a number in the download list (sizes, speeds, status)
+#. {n} = a number (keep the braces as they are)
+#, machine
 unit	{n} KB/sec	{n} KB/ಸೆಕೆಂಡ್
 #. unit after a number in the download list (sizes, speeds, status)
 #. {n} = a number (keep the braces as they are)
 #, machine
 unit	{n} MB	{n} MB
+#. unit after a number in the download list (sizes, speeds, status)
+#. {n} = a number (keep the braces as they are)
+#, machine
+unit	{n} MB/s	{n} MB/s
 #. unit after a number in the download list (sizes, speeds, status)
 #. {n} = a number (keep the braces as they are)
 #, machine

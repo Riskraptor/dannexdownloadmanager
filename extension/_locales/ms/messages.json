@@ -215,6 +215,12 @@
   "video_pick_waiting": {
     "message": "Bermula sebaik sahaja DDM sedia…"
   },
+  "video_joins": {
+    "message": "digabung"
+  },
+  "video_joins_title": {
+    "message": "Gambar dan bunyinya dipisahkan: ia digabungkan menjadi satu fail"
+  },
   "video_pick_gone": {
     "message": "Kualiti itu tidak tersedia: pilih yang lain"
   },
@@ -313,6 +319,24 @@
   },
   "options_what_to_do": {
     "message": "Lihat apa yang perlu dilakukan"
+  },
+  "options_keys": {
+    "message": "Kekunci yang ditahan semasa mengklik pautan"
+  },
+  "options_key_prevent": {
+    "message": "Biarkan pelayar memuat turunnya"
+  },
+  "options_key_force": {
+    "message": "Muat turun dengan DDM, apa jua jenisnya"
+  },
+  "options_key_take": {
+    "message": "Muat turun hanya fail yang dipautkannya dengan DDM"
+  },
+  "options_key_none": {
+    "message": "Tiada"
+  },
+  "options_keys_note": {
+    "message": "Sama seperti Kekunci... dalam Pilihan Dannex Download Manager. Kekunci yang dipilih untuk satu senarai tidak terpakai pada senarai lain."
   },
   "options_more": {
     "message": "Lagi"

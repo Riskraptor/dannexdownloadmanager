@@ -215,6 +215,12 @@
   "video_pick_waiting": {
     "message": "DDM તૈયાર થતાં જ શરૂ થાય છે…"
   },
+  "video_joins": {
+    "message": "જોડેલું"
+  },
+  "video_joins_title": {
+    "message": "તેનું ચિત્ર અને અવાજ અલગ છે: તે એક ફાઇલમાં જોડવામાં આવશે"
+  },
   "video_pick_gone": {
     "message": "તે ગુણવત્તા ઉપલબ્ધ નથી: બીજી પસંદ કરો"
   },
@@ -313,6 +319,24 @@
   },
   "options_what_to_do": {
     "message": "શું કરવું તે જુઓ"
+  },
+  "options_keys": {
+    "message": "લિંક પર ક્લિક કરતી વખતે દબાવેલી કી"
+  },
+  "options_key_prevent": {
+    "message": "બ્રાઉઝરને ડાઉનલોડ કરવા દો"
+  },
+  "options_key_force": {
+    "message": "DDM થી ગમે તે પ્રકારની હોય તે ડાઉનલોડ કરો"
+  },
+  "options_key_take": {
+    "message": "DDM થી ફક્ત લિંક જે ફાઇલ પર લઈ જાય છે તે ડાઉનલોડ કરો"
+  },
+  "options_key_none": {
+    "message": "કંઈ નહીં"
+  },
+  "options_keys_note": {
+    "message": "Dannex Download Manager ના વિકલ્પોમાંની Keys... જેવું જ. એક સૂચિ માટે પસંદ કરેલી કી બીજી સૂચિઓમાંથી હટી જાય છે."
   },
   "options_more": {
     "message": "વધુ"

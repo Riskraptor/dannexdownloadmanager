@@ -215,6 +215,12 @@
   "video_pick_waiting": {
     "message": "Alustan niipea, kui DDM on valmis…"
   },
+  "video_joins": {
+    "message": "ühendatud"
+  },
+  "video_joins_title": {
+    "message": "Pilt ja heli on eraldi: need ühendatakse üheks failiks"
+  },
   "video_pick_gone": {
     "message": "See kvaliteet pole saadaval: vali mõni muu"
   },
@@ -313,6 +319,24 @@
   },
   "options_what_to_do": {
     "message": "Vaata, mida teha"
+  },
+  "options_keys": {
+    "message": "Klõpsamisel hoitavad klahvid"
+  },
+  "options_key_prevent": {
+    "message": "Lase brauseril alla laadida"
+  },
+  "options_key_force": {
+    "message": "Laadi alla DDM-iga, olenemata tüübist"
+  },
+  "options_key_take": {
+    "message": "Laadi DDM-iga alla ainult fail, millele see viib"
+  },
+  "options_key_none": {
+    "message": "Puudub"
+  },
+  "options_keys_note": {
+    "message": "Sama mis rakenduse Dannex Download Manager seadete klahvid. Klahv, mis on valitud ühes loendis, ei ole saadaval teistes."
   },
   "options_more": {
     "message": "Veel"

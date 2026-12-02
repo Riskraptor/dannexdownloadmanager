@@ -215,6 +215,12 @@
   "video_pick_waiting": {
     "message": "Magsisimula sa sandaling handa na ang DDM…"
   },
+  "video_joins": {
+    "message": "pinagsama"
+  },
+  "video_joins_title": {
+    "message": "Magkahiwalay ang larawan at tunog nito: pinagsasama ang mga ito sa isang file"
+  },
   "video_pick_gone": {
     "message": "Hindi available ang kalidad na iyon: pumili ng iba"
   },
@@ -313,6 +319,24 @@
   },
   "options_what_to_do": {
     "message": "Tingnan ang gagawin"
+  },
+  "options_keys": {
+    "message": "Mga susing hawak habang nag-click ng link"
+  },
+  "options_key_prevent": {
+    "message": "Hayaang i-download ito ng browser"
+  },
+  "options_key_force": {
+    "message": "I-download ito gamit ang DDM, anuman ito"
+  },
+  "options_key_take": {
+    "message": "I-download lamang ang file na itinuturo nito gamit ang DDM"
+  },
+  "options_key_none": {
+    "message": "Wala"
+  },
+  "options_keys_note": {
+    "message": "Kapareho ng Mga Key... sa Options ng Dannex Download Manager. Ang key na pinili para sa isang listahan ay hindi na available sa iba."
   },
   "options_more": {
     "message": "Higit pa"

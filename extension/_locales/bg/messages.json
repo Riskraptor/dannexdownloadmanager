@@ -215,6 +215,12 @@
   "video_pick_waiting": {
     "message": "Стартира веднага щом DDM е готов…"
   },
+  "video_joins": {
+    "message": "обединен"
+  },
+  "video_joins_title": {
+    "message": "Видеото и звукът му са отделни: те се обединяват в един файл"
+  },
   "video_pick_gone": {
     "message": "Това качество не е налично: изберете друго"
   },
@@ -313,6 +319,24 @@
   },
   "options_what_to_do": {
     "message": "Вижте какво да направите"
+  },
+  "options_keys": {
+    "message": "Клавиши, задържани при щракване върху връзка"
+  },
+  "options_key_prevent": {
+    "message": "Изтегляне от браузъра"
+  },
+  "options_key_force": {
+    "message": "Изтегляне с DDM, независимо от типа"
+  },
+  "options_key_take": {
+    "message": "Изтегляне само на файла, към който води, с DDM"
+  },
+  "options_key_none": {
+    "message": "Няма"
+  },
+  "options_keys_note": {
+    "message": "Същото като Клавиши... в настройките на Dannex Download Manager. Клавиш, избран за един списък, не се използва в останалите."
   },
   "options_more": {
     "message": "Още"

@@ -215,6 +215,12 @@
   "video_pick_waiting": {
     "message": "Avvio non appena DDM è pronto…"
   },
+  "video_joins": {
+    "message": "unito"
+  },
+  "video_joins_title": {
+    "message": "Immagine e audio sono separati: vengono uniti in un unico file"
+  },
   "video_pick_gone": {
     "message": "Questa qualità non è disponibile: scegline un'altra"
   },
@@ -313,6 +319,24 @@
   },
   "options_what_to_do": {
     "message": "Scopri cosa fare"
+  },
+  "options_keys": {
+    "message": "Tasti premuti mentre fai clic su un collegamento"
+  },
+  "options_key_prevent": {
+    "message": "Lascia che il download sia gestito dal browser"
+  },
+  "options_key_force": {
+    "message": "Scarica con DDM, qualunque sia"
+  },
+  "options_key_take": {
+    "message": "Scarica con DDM solo il file a cui porta"
+  },
+  "options_key_none": {
+    "message": "Nessuno"
+  },
+  "options_keys_note": {
+    "message": "Uguale a Tasti... nelle Opzioni di Dannex Download Manager. Un tasto scelto per un elenco non vale per gli altri."
   },
   "options_more": {
     "message": "Altro"

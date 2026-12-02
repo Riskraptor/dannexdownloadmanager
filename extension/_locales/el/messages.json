@@ -215,6 +215,12 @@
   "video_pick_waiting": {
     "message": "Έναρξη μόλις είναι έτοιμο το DDM…"
   },
+  "video_joins": {
+    "message": "ενωμένο"
+  },
+  "video_joins_title": {
+    "message": "Η εικόνα και ο ήχος του χωρίζονται: ενώνονται σε ένα αρχείο"
+  },
   "video_pick_gone": {
     "message": "Αυτή η ποιότητα δεν είναι διαθέσιμη: επιλέξτε άλλη"
   },
@@ -313,6 +319,24 @@
   },
   "options_what_to_do": {
     "message": "Δείτε τι να κάνετε"
+  },
+  "options_keys": {
+    "message": "Πλήκτρα που κρατιούνται ενώ γίνεται κλικ σε σύνδεσμο"
+  },
+  "options_key_prevent": {
+    "message": "Λήψη από το πρόγραμμα περιήγησης"
+  },
+  "options_key_force": {
+    "message": "Λήψη με το DDM, όποιος και να είναι ο τύπος του"
+  },
+  "options_key_take": {
+    "message": "Λήψη μόνο του αρχείου στο οποίο οδηγεί με το DDM"
+  },
+  "options_key_none": {
+    "message": "Κανένα"
+  },
+  "options_keys_note": {
+    "message": "Τα ίδια με τα Πλήκτρα... στις Ρυθμίσεις του Dannex Download Manager. Ένα πλήκτρο που επιλέγεται για μία λίστα αφαιρείται από τις άλλες."
   },
   "options_more": {
     "message": "Περισσότερα"

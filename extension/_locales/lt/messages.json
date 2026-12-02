@@ -215,6 +215,12 @@
   "video_pick_waiting": {
     "message": "Prasidės, kai tik DDM bus paruoštas…"
   },
+  "video_joins": {
+    "message": "sujungta"
+  },
+  "video_joins_title": {
+    "message": "Vaizdas ir garsas atskirti: jie sujungiami į vieną failą"
+  },
   "video_pick_gone": {
     "message": "Ši kokybė nepasiekiama: pasirinkite kitą"
   },
@@ -313,6 +319,24 @@
   },
   "options_what_to_do": {
     "message": "Žiūrėti, ką daryti"
+  },
+  "options_keys": {
+    "message": "Klavišai, laikomi spustelint nuorodą"
+  },
+  "options_key_prevent": {
+    "message": "Leisti naršyklei atsisiųsti"
+  },
+  "options_key_force": {
+    "message": "Atsisiųsti su DDM bet kokio tipo"
+  },
+  "options_key_take": {
+    "message": "Atsisiųsti tik failą, į kurį veda, su DDM"
+  },
+  "options_key_none": {
+    "message": "Nėra"
+  },
+  "options_keys_note": {
+    "message": "Tie patys, kaip klavišai... Dannex Download Manager nustatymuose. Klavišas, pasirinktas viename sąraše, kituose nebegalioja."
   },
   "options_more": {
     "message": "Daugiau"

@@ -215,6 +215,12 @@
   "video_pick_waiting": {
     "message": "Indítás, amint a DDM készen áll…"
   },
+  "video_joins": {
+    "message": "összefűzve"
+  },
+  "video_joins_title": {
+    "message": "A kép és a hang külön van: egy fájlba lesznek összefűzve"
+  },
   "video_pick_gone": {
     "message": "Ez a minőség nem érhető el: válasszon másikat"
   },
@@ -313,6 +319,24 @@
   },
   "options_what_to_do": {
     "message": "Mit tegyek?"
+  },
+  "options_keys": {
+    "message": "Hivatkozásra kattintáskor lenyomva tartott billentyűk"
+  },
+  "options_key_prevent": {
+    "message": "Letöltés a böngészőre bízása"
+  },
+  "options_key_force": {
+    "message": "Letöltés a DDM-mel, bármilyen típusú is"
+  },
+  "options_key_take": {
+    "message": "Csak a hivatkozott fájl letöltése a DDM-mel"
+  },
+  "options_key_none": {
+    "message": "Nincs"
+  },
+  "options_keys_note": {
+    "message": "Megegyezik a(z) Dannex Download Manager Beállításai menü Billentyűk... pontjával. Egy listában kiválasztott billentyű a többi listából kikerül."
   },
   "options_more": {
     "message": "Továbbiak"

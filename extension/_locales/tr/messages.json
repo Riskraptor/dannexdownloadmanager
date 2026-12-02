@@ -215,6 +215,12 @@
   "video_pick_waiting": {
     "message": "DDM hazır olur olmaz başlıyor…"
   },
+  "video_joins": {
+    "message": "birleşik"
+  },
+  "video_joins_title": {
+    "message": "Görüntüsü ve sesi ayrı; bir dosyada birleştirilirler"
+  },
   "video_pick_gone": {
     "message": "Bu kalite kullanılamıyor: başka birini seçin"
   },
@@ -313,6 +319,24 @@
   },
   "options_what_to_do": {
     "message": "Ne yapılacağını gör"
+  },
+  "options_keys": {
+    "message": "Bağlantıya tıklarken basılı tutulan tuşlar"
+  },
+  "options_key_prevent": {
+    "message": "İndirmeyi tarayıcıya bırak"
+  },
+  "options_key_force": {
+    "message": "Ne olursa olsun DDM ile indir"
+  },
+  "options_key_take": {
+    "message": "DDM ile yalnızca bağlantının gösterdiği dosyayı indir"
+  },
+  "options_key_none": {
+    "message": "Yok"
+  },
+  "options_keys_note": {
+    "message": "Dannex Download Manager Seçenekleri'ndeki Tuşlar... ile aynı. Bir listede seçilen tuş diğer listelerden kaldırılır."
   },
   "options_more": {
     "message": "Daha fazla"

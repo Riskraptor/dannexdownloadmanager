@@ -215,6 +215,12 @@
   "video_pick_waiting": {
     "message": "Завантаження розпочнеться, щойно DDM буде готовий…"
   },
+  "video_joins": {
+    "message": "об’єднано"
+  },
+  "video_joins_title": {
+    "message": "Відео та звук розділені: їх буде об’єднано в один файл"
+  },
   "video_pick_gone": {
     "message": "Ця якість недоступна: виберіть іншу"
   },
@@ -313,6 +319,24 @@
   },
   "options_what_to_do": {
     "message": "Що робити"
+  },
+  "options_keys": {
+    "message": "Клавіші, утримувані під час натискання посилання"
+  },
+  "options_key_prevent": {
+    "message": "Завантажувати через браузер"
+  },
+  "options_key_force": {
+    "message": "Завантажувати будь-який файл через DDM"
+  },
+  "options_key_take": {
+    "message": "Завантажувати через DDM лише файл, на який веде посилання"
+  },
+  "options_key_none": {
+    "message": "Немає"
+  },
+  "options_keys_note": {
+    "message": "Такі самі, як клавіші в розділі «Параметри» Dannex Download Manager → «Клавіші...». Клавіша, вибрана для одного списку, не доступна в інших."
   },
   "options_more": {
     "message": "Додатково"

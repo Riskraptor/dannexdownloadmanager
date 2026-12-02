@@ -215,6 +215,12 @@
   "video_pick_waiting": {
     "message": "DDM సిద్ధమైన వెంటనే ప్రారంభమవుతుంది…"
   },
+  "video_joins": {
+    "message": "కలిపినది"
+  },
+  "video_joins_title": {
+    "message": "దీని చిత్రం, ధ్వని వేరుగా ఉన్నాయి: అవి ఒకే ఫైల్‌గా కలపబడతాయి"
+  },
   "video_pick_gone": {
     "message": "ఆ నాణ్యత అందుబాటులో లేదు: మరొకటి ఎంచుకోండి"
   },
@@ -313,6 +319,24 @@
   },
   "options_what_to_do": {
     "message": "ఏమి చేయాలో చూడండి"
+  },
+  "options_keys": {
+    "message": "లింక్‌పై క్లిక్ చేస్తున్నప్పుడు నొక్కి ఉంచిన కీలు"
+  },
+  "options_key_prevent": {
+    "message": "బ్రౌజర్ ద్వారా డౌన్‌లోడ్ చేయనివ్వండి"
+  },
+  "options_key_force": {
+    "message": "ఏదైనా సరే DDM తో డౌన్‌లోడ్ చేయండి"
+  },
+  "options_key_take": {
+    "message": "లింక్ తెరిచే ఫైల్‌ను మాత్రమే DDM తో డౌన్‌లోడ్ చేయండి"
+  },
+  "options_key_none": {
+    "message": "ఏదీ లేదు"
+  },
+  "options_keys_note": {
+    "message": "Dannex Download Manager ఆప్షన్స్‌లోని Keys... లాగే. ఒక జాబితాకు ఎంచుకున్న కీ ఇతర జాబితాల నుండి తీసివేయబడుతుంది."
   },
   "options_more": {
     "message": "మరిన్ని"

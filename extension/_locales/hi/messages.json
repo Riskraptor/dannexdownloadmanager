@@ -215,6 +215,12 @@
   "video_pick_waiting": {
     "message": "DDM के तैयार होते ही शुरू हो रहा है…"
   },
+  "video_joins": {
+    "message": "जोड़ा गया"
+  },
+  "video_joins_title": {
+    "message": "इसका चित्र और ध्वनि अलग-अलग हैं: ये एक फ़ाइल में जोड़ दिए जाते हैं"
+  },
   "video_pick_gone": {
     "message": "वह गुणवत्ता उपलब्ध नहीं है: कोई और चुनें"
   },
@@ -313,6 +319,24 @@
   },
   "options_what_to_do": {
     "message": "क्या करना है, देखें"
+  },
+  "options_keys": {
+    "message": "लिंक पर क्लिक करते समय दबाई गई कुंजियाँ"
+  },
+  "options_key_prevent": {
+    "message": "ब्राउज़र को डाउनलोड करने दें"
+  },
+  "options_key_force": {
+    "message": "इसे DDM से डाउनलोड करें, चाहे यह कोई भी हो"
+  },
+  "options_key_take": {
+    "message": "केवल वह फ़ाइल DDM से डाउनलोड करें जिस तक यह लिंक ले जाता है"
+  },
+  "options_key_none": {
+    "message": "कोई नहीं"
+  },
+  "options_keys_note": {
+    "message": "Dannex Download Manager के विकल्पों में “कुंजियाँ...” जैसा ही। एक सूची के लिए चुनी गई कुंजी बाक़ी सूचियों से हट जाती है।"
   },
   "options_more": {
     "message": "और"

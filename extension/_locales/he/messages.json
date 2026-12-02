@@ -215,6 +215,12 @@
   "video_pick_waiting": {
     "message": "מתחיל ברגע ש-DDM מוכן…"
   },
+  "video_joins": {
+    "message": "מאוחד"
+  },
+  "video_joins_title": {
+    "message": "התמונה והצליל שלו מופרדים: הם מאוחדים לקובץ אחד"
+  },
   "video_pick_gone": {
     "message": "האיכות הזו אינה זמינה: בחר אחרת"
   },
@@ -313,6 +319,24 @@
   },
   "options_what_to_do": {
     "message": "ראה מה לעשות"
+  },
+  "options_keys": {
+    "message": "מקשים שמוחזקים בזמן לחיצה על קישור"
+  },
+  "options_key_prevent": {
+    "message": "תן לדפדפן להוריד אותו"
+  },
+  "options_key_force": {
+    "message": "הורד עם DDM, בכל סוג שהוא"
+  },
+  "options_key_take": {
+    "message": "הורד רק את הקובץ שהקישור מוביל אליו עם DDM"
+  },
+  "options_key_none": {
+    "message": "ללא"
+  },
+  "options_keys_note": {
+    "message": "זהה ל־מקשים... בהגדרות של Dannex Download Manager. מקש שנבחר ברשימה אחת מוסר מהאחרות."
   },
   "options_more": {
     "message": "עוד"

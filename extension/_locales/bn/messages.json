@@ -215,6 +215,12 @@
   "video_pick_waiting": {
     "message": "DDM প্রস্তুত হওয়ামাত্র শুরু হচ্ছে…"
   },
+  "video_joins": {
+    "message": "যুক্ত"
+  },
+  "video_joins_title": {
+    "message": "এর ছবি ও শব্দ আলাদা: এগুলো একটি ফাইলে যুক্ত করা হবে"
+  },
   "video_pick_gone": {
     "message": "এই মান পাওয়া যাচ্ছে না: অন্যটি বেছে নিন"
   },
@@ -313,6 +319,24 @@
   },
   "options_what_to_do": {
     "message": "কী করতে হবে দেখুন"
+  },
+  "options_keys": {
+    "message": "লিঙ্কে ক্লিক করার সময় ধরে রাখা কী"
+  },
+  "options_key_prevent": {
+    "message": "ব্রাউজারকে ডাউনলোড করতে দিন"
+  },
+  "options_key_force": {
+    "message": "DDM দিয়ে যেকোনো ধরনের হোক, ডাউনলোড করুন"
+  },
+  "options_key_take": {
+    "message": "শুধু সংযুক্ত ফাইলটি DDM দিয়ে ডাউনলোড করুন"
+  },
+  "options_key_none": {
+    "message": "কিছুই না"
+  },
+  "options_keys_note": {
+    "message": "Dannex Download Manager-এর সেটিংসে Keys... যেমন। একটি তালিকায় বেছে নেওয়া কী অন্য তালিকাগুলো থেকে সরে যায়।"
   },
   "options_more": {
     "message": "আরও"

@@ -215,6 +215,12 @@
   "video_pick_waiting": {
     "message": "DDM이 준비되는 대로 시작합니다…"
   },
+  "video_joins": {
+    "message": "합침"
+  },
+  "video_joins_title": {
+    "message": "영상과 소리가 분리되어 있으며, 앱에서 하나의 파일로 합칩니다"
+  },
   "video_pick_gone": {
     "message": "해당 화질을 사용할 수 없습니다. 다른 화질을 선택하세요"
   },
@@ -313,6 +319,24 @@
   },
   "options_what_to_do": {
     "message": "해결 방법 보기"
+  },
+  "options_keys": {
+    "message": "링크를 클릭할 때 누른 키"
+  },
+  "options_key_prevent": {
+    "message": "브라우저에서 다운로드"
+  },
+  "options_key_force": {
+    "message": "종류와 관계없이 DDM으로 다운로드"
+  },
+  "options_key_take": {
+    "message": "DDM으로 연결된 파일만 다운로드"
+  },
+  "options_key_none": {
+    "message": "없음"
+  },
+  "options_keys_note": {
+    "message": "Dannex Download Manager의 옵션에 있는 키 설정과 같습니다. 한 목록에서 고른 키는 다른 목록에서 제외됩니다."
   },
   "options_more": {
     "message": "더 보기"

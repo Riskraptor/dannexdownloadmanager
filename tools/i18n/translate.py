@@ -47,15 +47,17 @@ ROOT = Path(__file__).resolve().parents[2]
 I18N = ROOT / "i18n"
 LOG = ROOT / "target" / "i18n"
 URL = "https://openrouter.ai/api/v1/chat/completions"
-MODEL = "claude-opus-5-5"
+# Claude Haiku 5.5: the owner's choice for every translation (the lowest cost; its drafts are
+# checked in code and sent back once when a check fails).
+MODEL = "claude-haiku-5-5"
 # Reads every draft as a native reviewer would and fixes what one would change (--review): none
-# by default, Claude's drafts need no second model (claude-opus-5-5 for one, or --rereview).
+# by default (a second model doubles the cost).
 REVIEW_MODEL = ""
 # Another family's model accepts a reviewer's change only when it clearly fixes a real error and
 # adds none (--arbiter): a cheap reviewer also changes good rows, and two models rarely err alike.
 ARBITER_MODEL = ""
-# How hard Claude thinks before it answers (its output_config effort; --effort).
-EFFORT = "medium"
+# How hard Claude thinks before it answers (its output_config effort; --effort): low costs least.
+EFFORT = "low"
 
 ARBITER = """You check proposed corrections to {english} ({native}) translations of Dannex Download
 Manager, a Windows download manager, before they replace the current text. For each row: the
@@ -411,6 +413,19 @@ def clean(code, translation):
     return translation
 
 
+def mend(source, translation):
+    """Fix what a model gets wrong mechanically, instead of asking again: "…" where the English
+    writes three periods, and a native digit where Latin ones are the rule."""
+    if isinstance(translation, list):
+        return [mend(source, f) for f in translation]
+    if not isinstance(translation, str):
+        return translation
+    if "..." in source and "…" not in source:
+        translation = translation.replace("…", "...")
+    return "".join(str(unicodedata.digit(c)) if unicodedata.category(c) == "Nd" and not c.isascii() else c
+                   for c in translation)
+
+
 def check_row(code, row, translation, forms):
     if row["plural"] and isinstance(translation, str) and len(forms) == 1:
         translation = [translation]
@@ -609,7 +624,7 @@ def translate_batch(key, model, review_model, lang, forms, rows, batch, spend, p
     out = call(key, model, system_prompt(lang, forms), payload, spend)
     done, retry = {}, {}
     for i in batch:
-        t = clean(code, unhide(out.get(str(i))))
+        t = mend(rows[i]["other"] if rows[i]["plural"] else rows[i]["source"], clean(code, unhide(out.get(str(i)))))
         why = check_row(code, rows[i], t, forms)
         if why:
             retry[i] = why
@@ -649,7 +664,7 @@ def review_drafts(key, review_model, lang, forms, rows, drafts, spend, pairs):
     out = dict(drafts)
     proposed = {}
     for i in drafts:
-        t = clean(code, unhide(fixed.get(str(i))))
+        t = mend(rows[i]["other"] if rows[i]["plural"] else rows[i]["source"], clean(code, unhide(fixed.get(str(i)))))
         if t is not None and t != drafts[i] and not check_row(code, rows[i], t, forms):
             proposed[i] = t
     if proposed and ARBITER_MODEL:
@@ -820,7 +835,7 @@ def main():
                 continue
             got = json.loads(path.read_text(encoding="utf-8"))
             for i in todo_of.get(code, []):
-                t = clean(code, unhide(got.get(str(i))))
+                t = mend(rows[i]["other"] if rows[i]["plural"] else rows[i]["source"], clean(code, unhide(got.get(str(i)))))
                 why = check_row(code, rows[i], t, st["forms"])
                 if why:
                     st["failed"][i] = why

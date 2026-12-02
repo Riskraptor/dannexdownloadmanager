@@ -215,6 +215,12 @@
   "video_pick_waiting": {
     "message": "Starter så snart DDM er klar…"
   },
+  "video_joins": {
+    "message": "sammenslått"
+  },
+  "video_joins_title": {
+    "message": "Bildet og lyden er adskilt: de blir slått sammen til én fil"
+  },
   "video_pick_gone": {
     "message": "Den kvaliteten er ikke tilgjengelig: Velg en annen"
   },
@@ -313,6 +319,24 @@
   },
   "options_what_to_do": {
     "message": "Se hva du kan gjøre"
+  },
+  "options_keys": {
+    "message": "Taster holdt inne når du klikker en lenke"
+  },
+  "options_key_prevent": {
+    "message": "La nettleseren laste ned den"
+  },
+  "options_key_force": {
+    "message": "Last ned med DDM, uansett type"
+  },
+  "options_key_take": {
+    "message": "Last bare ned filen den peker til med DDM"
+  },
+  "options_key_none": {
+    "message": "Ingen"
+  },
+  "options_keys_note": {
+    "message": "Samme som Taster... i Dannex Download Managers innstillinger. En tast valgt for én liste fjernes fra de andre."
   },
   "options_more": {
     "message": "Mer"
