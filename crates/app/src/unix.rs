@@ -27,6 +27,7 @@ mod startup;
 mod system;
 #[cfg(target_os = "linux")]
 mod theme_settings;
+mod torrent_assoc;
 mod tray;
 #[cfg(target_os = "linux")]
 mod window_system;
@@ -45,6 +46,7 @@ pub use self::process::*;
 pub use self::shell::*;
 pub use self::startup::*;
 pub use self::system::*;
+pub use self::torrent_assoc::*;
 pub use self::tray::*;
 #[cfg(target_os = "linux")]
 pub use self::window_system::*;

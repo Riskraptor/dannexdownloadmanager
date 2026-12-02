@@ -2,6 +2,7 @@
 
 mod after;
 mod app;
+mod assoc;
 mod autohelpers;
 mod autoresume;
 mod batch;

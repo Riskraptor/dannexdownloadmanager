@@ -10,12 +10,11 @@ impl App {
     pub(super) fn torrents_at_start(&mut self) {
         if !self.torrents_started {
             self.torrents_started = true;
-            // The handlers follow the exe (a portable copy may have moved).
+            // DDM's own handlers follow the exe (a portable copy may have moved); one another
+            // client took since keeps them (Torrent settings says who has them).
             if self.settings.torrent_associations {
-                #[cfg(windows)]
-                crate::win32::set_torrent_handlers(true);
-                #[cfg(unix)]
-                crate::unix::set_torrent_handlers(true);
+                let rt = self.rt.clone();
+                rt.spawn_blocking(crate::assoc::follow);
             }
             if self.settings.torrent_keep_sharing {
                 self.torrent_host.set_sharing(
@@ -77,12 +76,19 @@ impl App {
                             share,
                         );
                     }
+                    // Ticked now: the person asks DDM to open them (the system's way; Windows'
+                    // Default apps where another app was chosen there). Unticked: what points at
+                    // DDM goes. Off the window's thread: the system's settings are written.
                     if assoc != self.settings.torrent_associations {
                         self.settings.torrent_associations = assoc;
-                        #[cfg(windows)]
-                        crate::win32::set_torrent_handlers(assoc);
-                        #[cfg(unix)]
-                        crate::unix::set_torrent_handlers(assoc);
+                        let rt = self.rt.clone();
+                        if assoc {
+                            rt.spawn_blocking(|| {
+                                tracing::info!("torrent associations: {:?}", crate::assoc::offer());
+                            });
+                        } else {
+                            rt.spawn_blocking(crate::assoc::release);
+                        }
                     }
                     self.dirty = true;
                 }

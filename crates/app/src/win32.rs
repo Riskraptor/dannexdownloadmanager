@@ -44,6 +44,7 @@ mod startup;
 mod system;
 mod taskbar;
 mod text;
+mod torrent_assoc;
 mod tray;
 
 pub use self::caption::*;
@@ -64,6 +65,7 @@ pub use self::startup::*;
 pub use self::system::*;
 pub use self::taskbar::*;
 pub use self::text::*;
+pub use self::torrent_assoc::*;
 pub use self::tray::*;
 
 /// The drop target's OLE side (`droptarget.rs`): a minimal `IDropTarget` that accepts links

@@ -1,5 +1,6 @@
-//! Torrent settings (ours, D-018): sharing after a torrent finishes, the file associations,
-//! and the torrent engine's network (#40).
+//! Torrent settings (ours, D-018): sharing after a torrent finishes, the file associations (who
+//! opens .torrent files and magnet links now, `crate::assoc`), and the torrent engine's network
+//! (#40).
 
 use super::*;
 
@@ -22,7 +23,14 @@ pub struct TorrentSettings {
     pub(super) stop_ratio: String,
     pub(super) stop_min_on: bool,
     pub(super) stop_min: String,
+    /// Who opens .torrent files and magnet links now, read off the window's thread (None until
+    /// known, and on macOS).
+    pub(super) holders: Holding,
 }
+
+/// Who opens .torrent files and magnet links, as read off the window's thread: None until read,
+/// then the system's answer (None where it can't say).
+pub(super) type Holding = Arc<Mutex<Option<Option<crate::assoc::Holders>>>>;
 
 /// Torrent settings' seeding limits as OK gives them (`Settings::torrent_stop_*`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -46,6 +54,7 @@ pub(super) fn ratio_hundredths(s: &str) -> Option<u32> {
 pub struct Net {
     pub incoming: bool,
     pub upnp: bool,
+    pub utp: bool,
     pub port: u16,
     pub dht: bool,
     pub lsd: bool,
@@ -59,6 +68,7 @@ impl Net {
         Net {
             incoming: s.torrent_incoming,
             upnp: s.torrent_upnp,
+            utp: s.torrent_utp,
             port: s.torrent_port,
             dht: s.torrent_dht,
             lsd: s.torrent_lsd,
@@ -71,6 +81,7 @@ impl Net {
     pub fn apply(self, s: &mut crate::settings::Settings) {
         s.torrent_incoming = self.incoming;
         s.torrent_upnp = self.upnp;
+        s.torrent_utp = self.utp;
         s.torrent_port = self.port;
         s.torrent_dht = self.dht;
         s.torrent_lsd = self.lsd;
@@ -108,15 +119,19 @@ impl TorrentSettings {
             stop_ratio: format!("{:.2}", f64::from(s.torrent_stop_ratio.max(1)) / 100.0),
             stop_min_on: s.torrent_stop_minutes_on,
             stop_min: s.torrent_stop_minutes.max(1).to_string(),
+            holders: read_holders(),
         }
     }
 
     pub fn show(&mut self, ctx: &egui::Context) -> Outcome<TorrentChoice> {
+        // The note under the associations' switch takes two lines; a language that needs more
+        // moves what is under it down (`grow_to`).
+        let grown = crate::dialogs::grow_extra(ctx, NOTE);
         window(
             ctx,
             "torrent-settings",
             "Torrent settings",
-            [470.0, 492.0],
+            [470.0, 545.0 + grown],
             false,
             winui::BG(),
             |ui, o| {
@@ -195,29 +210,38 @@ impl TorrentSettings {
                     pos2(o.x + 14.0, o.y + 108.0),
                     &mut self.assoc,
                     "Open magnet links and .torrent files with Dannex Download Manager",
-                    true,
+                    // macOS can't hand them to DDM yet (the note under it says so).
+                    !cfg!(target_os = "macos"),
                 );
-                winui::fit(
-                    ui,
+                self.holders_line(ui, &p, o);
+                let lines = winui::paragraph(
                     &p,
                     o.x + 32.0,
-                    o.y + 136.0,
-                    // What the switch does is the system's: Windows asks per account, macOS and
-                    // Linux register DDM as the handler.
+                    o.y + 152.0,
+                    // What the switch does is the system's: Windows protects a choice made in its
+                    // settings; Linux takes the person's ask; macOS can't hand them over yet.
                     if cfg!(windows) {
+                        // i18n: Torrent settings, under the switch that makes DDM open magnet links and .torrent files (Windows)
                         crate::i18n::t(
-                            "For your Windows account only. Another app chosen in \"Open with\" stays first.",
+                            "For your Windows account. Where another app was chosen in Windows' settings, Default apps opens on DDM.",
+                        )
+                    } else if cfg!(target_os = "macos") {
+                        // i18n: Torrent settings, under the switch that makes DDM open magnet links and .torrent files (macOS: not possible yet)
+                        crate::i18n::t(
+                            "macOS can't hand them to DDM yet: open them with Add torrent.",
                         )
                     } else {
-                        // i18n: Torrent settings, under the switch that makes DDM open magnet links and .torrent files (macOS, Linux)
+                        // i18n: Torrent settings, under the switch that makes DDM open magnet links and .torrent files (Linux)
                         crate::i18n::t(
-                            "For your account only. Another app set as the default stays first.",
+                            "For your account: the desktop opens them with DDM from then on.",
                         )
                     },
                     winui::MUTED(),
                     o.x + 456.0,
-                    ("torrent-settings", 2),
+                    13.0,
                 );
+                crate::dialogs::grow_to(ui.ctx(), NOTE, lines, 2);
+                let o = o + egui::vec2(0.0, 29.0 + grown);
                 winui::etched_h(&p, o.x + 14.0, o.y + 150.0, 442.0);
                 let n = &mut self.net;
                 winui::checkbox(
@@ -253,6 +277,15 @@ impl TorrentSettings {
                     "Map the port on the router (UPnP)",
                     n.incoming,
                 );
+                winui::checkbox(
+                    ui,
+                    pos2(o.x + 32.0, o.y + 208.0),
+                    &mut n.utp,
+                    // i18n: Torrent settings: uTP, the protocol most torrent programs prefer (it yields to your other traffic), besides TCP
+                    "Use uTP too (it yields to your other traffic)",
+                    n.incoming,
+                );
+                let o = o + egui::vec2(0.0, 24.0);
                 winui::checkbox(
                     ui,
                     pos2(o.x + 14.0, o.y + 208.0),
@@ -423,5 +456,85 @@ impl TorrentSettings {
                 }
             },
         )
+    }
+}
+
+/// The associations' note's key for the room it takes (`dialogs::grow_to`).
+const NOTE: &str = "torrent-settings-assoc-note";
+
+/// Who opens .torrent files and magnet links, read on a thread of its own (Linux asks
+/// `xdg-mime`): `Some(None)` once known that the system can't say (macOS).
+fn read_holders() -> Holding {
+    let slot: Holding = Default::default();
+    let out = slot.clone();
+    let _ = std::thread::Builder::new()
+        .name("torrent handlers".into())
+        .spawn(move || {
+            let h = crate::assoc::holders();
+            *out.lock().unwrap() = Some(h);
+        });
+    slot
+}
+
+impl TorrentSettings {
+    /// Who opens them now, under the switch; when it is on and another app has them, the button
+    /// that asks the system again (Windows' Default apps on DDM), at once.
+    fn holders_line(&mut self, ui: &mut Ui, p: &egui::Painter, o: Pos2) {
+        let now = self.holders.lock().unwrap().clone();
+        let Some(Some(h)) = now else {
+            if now.is_none() {
+                ui.ctx()
+                    .request_repaint_after(std::time::Duration::from_millis(200));
+            }
+            return;
+        };
+        let line = crate::assoc::status_line(&h);
+        let offer = self.assoc && crate::assoc::another_app(&h);
+        let right = if offer {
+            // i18n: Torrent settings: a button that makes DDM open magnet links and .torrent files again (Windows opens its Default apps on DDM where needed)
+            let label = "Make DDM the default";
+            let w = winui::button_fit_width(p, crate::i18n::t(label), 120.0, 200.0);
+            if winui::button(
+                ui,
+                r(o, 456.0 - w, 122.0, w, 21.0),
+                label,
+                ButtonKind::Normal,
+                false,
+                None,
+            )
+            .clicked()
+            {
+                let slot = self.holders.clone();
+                *slot.lock().unwrap() = None;
+                let _ = std::thread::Builder::new()
+                    .name("torrent handlers".into())
+                    .spawn(move || {
+                        let offered = crate::assoc::offer();
+                        tracing::info!("torrent associations: {offered:?}");
+                        // Windows' settings take the person's click: read again in a while.
+                        if offered == crate::assoc::Offered::Settings {
+                            std::thread::sleep(std::time::Duration::from_secs(3));
+                        }
+                        *slot.lock().unwrap() = Some(crate::assoc::holders());
+                    });
+            }
+            456.0 - w - 8.0
+        } else {
+            456.0
+        };
+        winui::fit(
+            ui,
+            p,
+            o.x + 32.0,
+            o.y + 136.0,
+            &line,
+            if offer {
+                crate::theme::colors().warning
+            } else {
+                winui::MUTED()
+            },
+            o.x + right,
+            ("torrent-settings", 9),
+        );
     }
 }

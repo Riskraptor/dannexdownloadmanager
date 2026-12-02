@@ -140,6 +140,7 @@ impl Default for Settings {
             torrent_associations: false,
             torrent_incoming: true,
             torrent_upnp: true,
+            torrent_utp: true,
             torrent_port: 0,
             torrent_dht: true,
             torrent_lsd: true,

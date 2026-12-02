@@ -301,6 +301,8 @@ pub struct Settings {
     /// finding peers on the local network.
     pub torrent_incoming: bool,
     pub torrent_upnp: bool,
+    /// uTP (BEP 29) besides TCP, on the same port (on by default, as in most clients).
+    pub torrent_utp: bool,
     pub torrent_port: u16,
     pub torrent_dht: bool,
     pub torrent_lsd: bool,

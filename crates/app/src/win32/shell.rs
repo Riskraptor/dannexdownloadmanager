@@ -1,4 +1,4 @@
-//! Files and programs through the shell: sounds, Open with, the torrent handlers, a page opened in
+//! Files and programs through the shell: sounds, Open with, a page opened in
 //! a chosen browser, Mark-of-the-Web, renames that never replace, the Recycle Bin, and the program
 //! that opens folders.
 
@@ -115,108 +115,6 @@ pub fn program_description(program: &std::path::Path) -> Option<String> {
         let text = text.trim_end_matches('\0').trim();
         (!text.is_empty()).then(|| text.to_owned())
     })
-}
-
-/// Options → General → "Launch … on startup": our entry under HKCU\…\Run (set or removed).
-/// Make DDM (on) or stop it being (off) what Windows opens magnet links and .torrent files
-/// with, for the current user (HKCU\Software\Classes; no admin). Off removes only what points
-/// at us. Windows keeps a choice the user made in "Open with" above this (it can't be set by
-/// programs), so another app chosen there stays in charge until the user picks DDM.
-pub fn set_torrent_handlers(on: bool) {
-    use windows_sys::Win32::System::Registry::{
-        HKEY_CURRENT_USER, REG_SZ, RRF_RT_REG_SZ, RegDeleteKeyValueW, RegDeleteTreeW, RegGetValueW,
-        RegSetKeyValueW,
-    };
-    const PROGID: &str = "DannexDownloadManager.Torrent";
-    // An off-screen copy is a test's (crate::offscreen): the user's associations are never its
-    // to change, as the Run value isn't (`run_value`).
-    if crate::offscreen() {
-        tracing::info!("torrent associations {on}: off-screen, not written");
-        return;
-    }
-    let w = |s: &str| -> Vec<u16> { s.encode_utf16().chain(Some(0)).collect() };
-    let set = |key: &str, name: Option<&str>, value: &str| {
-        let (key, value) = (w(key), w(value));
-        let name = name.map(w);
-        // SAFETY: NUL-terminated strings; the size covers the value's bytes.
-        unsafe {
-            RegSetKeyValueW(
-                HKEY_CURRENT_USER,
-                key.as_ptr(),
-                name.as_ref().map_or(std::ptr::null(), |n| n.as_ptr()),
-                REG_SZ,
-                value.as_ptr() as *const c_void,
-                (value.len() * 2) as u32,
-            );
-        }
-    };
-    let get = |key: &str, name: Option<&str>| -> Option<String> {
-        let key = w(key);
-        let name = name.map(w);
-        let mut buf = vec![0u16; 1024];
-        let mut len = (buf.len() * 2) as u32;
-        // SAFETY: NUL-terminated key/name; `len` is the buffer's size in bytes.
-        let r = unsafe {
-            RegGetValueW(
-                HKEY_CURRENT_USER,
-                key.as_ptr(),
-                name.as_ref().map_or(std::ptr::null(), |n| n.as_ptr()),
-                RRF_RT_REG_SZ,
-                std::ptr::null_mut(),
-                buf.as_mut_ptr() as *mut c_void,
-                &mut len,
-            )
-        };
-        (r == 0).then(|| String::from_utf16_lossy(&buf[..(len as usize / 2).saturating_sub(1)]))
-    };
-    let Ok(exe) = std::env::current_exe() else {
-        return;
-    };
-    let exe = exe.display().to_string();
-    let open = format!("\"{exe}\" \"%1\"");
-    let icon = format!("\"{exe}\",0");
-    if on {
-        set("Software\\Classes\\magnet", None, "URL:Magnet link");
-        set("Software\\Classes\\magnet", Some("URL Protocol"), "");
-        set("Software\\Classes\\magnet\\DefaultIcon", None, &icon);
-        set(
-            "Software\\Classes\\magnet\\shell\\open\\command",
-            None,
-            &open,
-        );
-        let prog = format!("Software\\Classes\\{PROGID}");
-        set(&prog, None, "Torrent file");
-        set(&format!("{prog}\\DefaultIcon"), None, &icon);
-        set(&format!("{prog}\\shell\\open\\command"), None, &open);
-        set("Software\\Classes\\.torrent", None, PROGID);
-    } else {
-        let ours = get("Software\\Classes\\magnet\\shell\\open\\command", None)
-            .is_some_and(|c| c.contains(&exe));
-        let tree = |k: &str| {
-            let k = w(k);
-            // SAFETY: NUL-terminated key under HKCU.
-            unsafe { RegDeleteTreeW(HKEY_CURRENT_USER, k.as_ptr()) };
-        };
-        if ours {
-            tree("Software\\Classes\\magnet");
-        }
-        tree(&format!("Software\\Classes\\{PROGID}"));
-        if get("Software\\Classes\\.torrent", None).as_deref() == Some(PROGID) {
-            let (k, n) = (w("Software\\Classes\\.torrent"), w(""));
-            // SAFETY: NUL-terminated key; an empty name is the default value.
-            unsafe { RegDeleteKeyValueW(HKEY_CURRENT_USER, k.as_ptr(), n.as_ptr()) };
-        }
-    }
-    // Tell Explorer the associations changed.
-    // SAFETY: no pointers are passed.
-    unsafe {
-        windows_sys::Win32::UI::Shell::SHChangeNotify(
-            windows_sys::Win32::UI::Shell::SHCNE_ASSOCCHANGED as i32,
-            windows_sys::Win32::UI::Shell::SHCNF_IDLIST,
-            std::ptr::null(),
-            std::ptr::null(),
-        );
-    }
 }
 
 /// Move `files` to the Recycle Bin, silently (no confirmation, no progress, no error box): an

@@ -102,7 +102,7 @@
 #. count in library.rs
 #. {n} = a number (keep the braces as they are)
 @plural	{n} episode|{n} episodes	{n} episode|{n} episodes
-#. count in the Batch download window; count in the Add Metalink window (a Metalink's files to download); count in the Add torrent window; count in torrentfiles.rs; count in the Link grabber window
+#. count in the Batch download window; count in the Add Metalink window (a Metalink's files to download); count in the Add torrent window; count in a torrent's Torrent files window (the list's right-click, Torrent → Files...); count in the Link grabber window
 #. how many files the pattern gives in all
 #. Link grabber: a package's row: {n} is its number of links
 #. {n} = a number (keep the braces as they are)
@@ -495,7 +495,7 @@
 	Adding	Adding
 #. text in the Batch download window; text in a dialog box; label in the Options window; text in a download's progress window; text in the Site grabber window (Tasks → Run site grabber); text in the Link grabber window
 #. noun: the web address (URL)
-#. column title: the web address (URL)
+#. column title in a torrent's Peers tab: the peer's address (its country's flag before it)
 #. column title: Site grabber: the web address a file was found at
 #. Link grabber: column title: the link's web address (URL)
 	Address	Address
@@ -767,8 +767,9 @@
 #. File Properties → Safety: VirusTotal is being asked about the file's hash
 #. the trailing ... means it is still going on: keep it
 	Asking VirusTotal...	Asking VirusTotal...
-#. text in the Options window
+#. text in the Options window; text in a download's progress window
 #. Options → DNS settings: the test is running
+#. a tracker's status in a torrent's Trackers tab while DDM asks it
 #. the trailing ... means it is still going on: keep it
 	Asking...	Asking...
 #. text in the Scheduler's download limits
@@ -969,6 +970,9 @@
 #. text in a download's progress window
 #. label: whether the server lets a stopped download continue (Yes / No)
 	Can resume	Can resume
+#. text in torrent downloads
+#. a tracker's status in a torrent's Trackers tab: its address doesn't allow asking it for numbers
+	Can't be asked	Can't be asked
 #. tooltip (why a control is greyed) in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. hover text on the greyed-out Cancel button while the new version goes in place
 	Can't be cancelled now.	Can't be cancelled now.
@@ -1176,6 +1180,9 @@
 #. message or event log entry in the main window
 #. status strip: a link that turns every column filter off (the list shows all its downloads again)
 	Clear filters	Clear filters
+#. text in the Add torrent window
+#. Add torrent, under the file list while no row is selected
+	Click a file to see its whole name here.	Click a file to see its whole name here.
 #. text in a download's progress window
 #. column title: the peer's torrent program
 	Client	Client
@@ -1185,7 +1192,7 @@
 	Clock off by {n} min	Clock off by {n} min
 #. text in the Options window
 	Clock:	Clock:
-#. text in the Checksum window; text in the main window (menus, toolbar, Categories pane); button in crashui.rs; button in a dialog box; button in extension.rs; button in helpers.rs; button in the download list; button in network.rs; button in the Options window; button in rssdlg.rs; button in the Site grabber window (Tasks → Run site grabber); button in the Statistics window (Downloads → Statistics); button in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player); button in the Subscriptions window (Tasks → Subscriptions...); text in the theme picker (View → Theme → Choose a theme...); button in torrentfiles.rs; text in standard windows; button in the Help menu's windows (About, updates, shortcuts, Tell a friend); text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
+#. text in the Checksum window; text in the main window (menus, toolbar, Categories pane); button in crashui.rs; button in a dialog box; button in extension.rs; button in helpers.rs; button in the download list; button in network.rs; button in the Options window; button in rssdlg.rs; button in the Site grabber window (Tasks → Run site grabber); button in the Statistics window (Downloads → Statistics); button in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player); button in the Subscriptions window (Tasks → Subscriptions...); text in the theme picker (View → Theme → Choose a theme...); button in a torrent's Torrent files window (the list's right-click, Torrent → Files...); text in standard windows; button in the Help menu's windows (About, updates, shortcuts, Tell a friend); text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. both verbs: Verify = check the file now; Close = close the window
 #. tooltip of the × that closes the Categories pane
 #. verb: closes this window
@@ -1464,6 +1471,9 @@
 #. why the computer isn't going to sleep, in the system's list of programs that keep it awake; {queue} = the queue's name
 #. {queue} = a queue name such as "Main queue" (keep the braces as they are)
 	Dannex Download Manager is running the queue "{queue}"	Dannex Download Manager is running the queue "{queue}"
+#. text in Torrent settings (which program opens .torrent files and magnet links)
+#. Torrent settings, under "Open magnet links and .torrent files with Dannex Download Manager": the system does so now
+	Dannex Download Manager opens them now.	Dannex Download Manager opens them now.
 #. text in crashui.rs
 #. crash report window heading: DDM's window doesn't answer (frozen)
 	Dannex Download Manager stopped responding	Dannex Download Manager stopped responding
@@ -1676,6 +1686,9 @@
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: what the All documents template collects
 	Documents (PDF, Word, Excel, text and more) on the pages up to two links from the start page.	Documents (PDF, Word, Excel, text and more) on the pages up to two links from the start page.
+#. text in torrent downloads
+#. a tracker's status in a torrent's Trackers tab: it answered, without numbers for this torrent
+	Doesn't list it	Doesn't list it
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Dominica	Dominica
@@ -1697,14 +1710,16 @@
 	Don't wait for programs that hold it up	Don't wait for programs that hold it up
 #. text in the Options window; text in a download's progress window; text in remote.rs; text in the Subscriptions window (Tasks → Subscriptions...)
 #. button: close the window (the device is paired)
+#. column title in a torrent's Trackers tab: downloads of the torrent the tracker saw finish
 #. remote control page (on a phone): button closing a window
 #. Subscriptions window, State column: downloaded
 	Done	Done
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: it explored every page within reach
 	Done: every page within reach was explored.	Done: every page within reach was explored.
-#. button in the Options window
+#. button in the Options window; text in a download's progress window
 #. button (short): move the account down the list
+#. column title in a torrent's Peers tab: how fast data comes from the peer
 	Down	Down
 #. button in the Subscriptions window (Tasks → Subscriptions...); text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. Subscriptions window: download the selected item now (one the subscription didn't take: older, or outside its dates)
@@ -1856,6 +1871,9 @@
 #. text in a dialog box
 #. tooltip of the handle in Download complete: drag it to drop the downloaded file somewhere
 	Drag the file into a folder or an app	Drag the file into a folder or an app
+#. text in the Add torrent window
+#. Add torrent, on the line between the Name and Type columns' titles
+	Drag to widen the names; double-click to fit them	Drag to widen the names; double-click to fit them
 #. message or event log entry in the main window
 #. in Import, where the addresses came from: dragged onto the window
 	Dropped links	Dropped links
@@ -2225,10 +2243,11 @@
 #. {address} = an example web address with a * in the file name
 	For example:  {address}	For example:  {address}
 #. text in the Add torrent window
-#. Torrent settings, under the switch that makes DDM open magnet links and .torrent files (macOS, Linux)
-	For your account only. Another app set as the default stays first.	For your account only. Another app set as the default stays first.
+#. Torrent settings, under the switch that makes DDM open magnet links and .torrent files (Linux)
+	For your account: the desktop opens them with DDM from then on.	For your account: the desktop opens them with DDM from then on.
 #. text in the Add torrent window
-	For your Windows account only. Another app chosen in "Open with" stays first.	For your Windows account only. Another app chosen in "Open with" stays first.
+#. Torrent settings, under the switch that makes DDM open magnet links and .torrent files (Windows)
+	For your Windows account. Where another app was chosen in Windows' settings, Default apps opens on DDM.	For your Windows account. Where another app was chosen in Windows' settings, Default apps opens on DDM.
 #. text in the Statistics window (Downloads → Statistics)
 #. Statistics → Reset...: the question asked first (the downloads stay in the list)
 	Forget every statistic counted so far? This can't be undone.	Forget every statistic counted so far? This can't be undone.
@@ -3076,6 +3095,9 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Macau	Macau
+#. text in the Add torrent window
+#. Torrent settings, under the switch that makes DDM open magnet links and .torrent files (macOS: not possible yet)
+	macOS can't hand them to DDM yet: open them with Add torrent.	macOS can't hand them to DDM yet: open them with Add torrent.
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Madagascar	Madagascar
@@ -3406,6 +3428,9 @@
 	No	No
 #. text in a dialog box
 	No addresses yet	No addresses yet
+#. text in Torrent settings (which program opens .torrent files and magnet links)
+#. Torrent settings: no app opens .torrent files (or magnet links) on this computer
+	no app	no app
 #. text in extension.rs
 #. a check of Test browser integration (Linux, macOS): DDM found no browser it can connect to (one installed as a Flatpak isn't found)
 	No browser DDM can connect to was found	No browser DDM can connect to was found
@@ -3577,6 +3602,9 @@
 	Not available in your country.	Not available in your country.
 #. text in the Subscriptions window (Tasks → Subscriptions...)
 	Not checked yet.	Not checked yet.
+#. text in torrent downloads
+#. a tracker's status in a torrent's Trackers tab: DDM doesn't contact it (on this computer or the local network, or UDP behind a proxy)
+	Not contacted	Not contacted
 #. text in the Subscriptions window (Tasks → Subscriptions...)
 #. Subscriptions window, State column: an item the subscription didn't take (older than it, outside its dates)
 	Not downloaded	Not downloaded
@@ -3628,6 +3656,11 @@
 #. text in debrid.rs
 #. Options → Accounts: the service doesn't take this file host (shouldn't happen when signing in)
 	not supported by this service	not supported by this service
+#. text in torrent downloads
+	Not working	Not working
+#. text in torrent downloads
+#. a tracker's status in a torrent's Trackers tab: it failed; {reason} why (the tracker's own words or the error)
+	Not working: {reason}	Not working: {reason}
 #. text in after.rs
 #. Convert and send: the choice "nothing happens" in Convert to and Send to
 	Nothing	Nothing
@@ -3670,6 +3703,9 @@
 	Notify when downloads complete	Notify when downloads complete
 #. text in the dates and times (the Scheduler window, the download list, Statistics)
 	November	November
+#. text in Torrent settings (which program opens .torrent files and magnet links)
+#. Torrent settings: who opens each now; {torrent} and {magnet} are apps' names ("µTorrent", "Dannex Download Manager", "no app")
+	Now: .torrent files open with {torrent}, magnet links with {magnet}.	Now: .torrent files open with {torrent}, magnet links with {magnet}.
 #. text in a dialog box
 #. Speed Limiter settings, under "Leave room for other apps": another app needs the line now; {speed} DDM's total speed meanwhile, {ms} the line's delay above its quickest
 	Now: another app needs the line (+{ms} ms), downloads at {speed}	Now: another app needs the line (+{ms} ms), downloads at {speed}
@@ -3788,7 +3824,7 @@
 	Only the first {n} videos are listed.	Only the first {n} videos are listed.
 #. checkbox in a dialog box
 	Only while I'm using the computer	Only while I'm using the computer
-#. button in a dialog box; text in a dialog box; button in a download's Properties window; button in torrentfiles.rs
+#. button in a dialog box; text in a dialog box; button in a download's Properties window; button in a torrent's Torrent files window (the list's right-click, Torrent → Files...)
 #. verb: opens the downloaded file
 #. title of the message when a downloaded file can't be opened
 #. verb: opens the file
@@ -3798,7 +3834,7 @@
 	Open anyway	Open anyway
 #. text in the tray icon's menu
 	Open DDM	Open DDM
-#. button in crashui.rs; button in a dialog box; text in the File missing window (a finished download whose file was deleted or moved); button in torrentfiles.rs
+#. button in crashui.rs; button in a dialog box; text in the File missing window (a finished download whose file was deleted or moved); button in a torrent's Torrent files window (the list's right-click, Torrent → Files...)
 #. crash report window button: show the report's file in its folder
 #. button in File missing: open the folder the file was saved in
 #. button that opens the torrent's containing folder in the file manager
@@ -4018,6 +4054,7 @@
 	Peak	Peak
 #. text in a download's progress window
 #. tab title: the other computers sharing the torrent
+#. column title in a torrent's Trackers tab: peers still downloading the torrent, as the tracker counts them
 	Peers	Peers
 #. text in the Add torrent window
 #. a magnet link's lookup, after 30 seconds: peers are known but none answered
@@ -4110,6 +4147,9 @@
 #. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
 #. the Dannex Player's controls, a button's name on hover: the file before this one in the list (a series' episode, an album's track)
 	Previous	Previous
+#. text in a download's progress window
+#. a torrent's General tab: whether it is private (peers from its trackers only)
+	Private	Private
 #. text in the Options window
 #. Options → Sites Logins → Cookies for video sites: label before the browser profile's name or folder (may stay empty)
 	Profile (optional):	Profile (optional):
@@ -4477,10 +4517,13 @@
 #. text in library.rs
 #. Library: link after a shelf's heading that shows all of it on its own page
 	See all	See all
+#. text in a download's progress window
+#. column title in a torrent's Trackers tab: peers that have the whole torrent, as the tracker counts them
+	Seeds	Seeds
 #. text in after.rs; message or event log entry in the main window; text in a dialog box
 #. title of the folder picker
 	Select a folder	Select a folder
-#. button in the Add Metalink window (a Metalink's files to download); button in playlistdlg.rs; button in the Site grabber window (Tasks → Run site grabber); button in the Add torrent window; text in torrentfiles.rs
+#. button in the Add Metalink window (a Metalink's files to download); button in playlistdlg.rs; button in the Site grabber window (Tasks → Run site grabber); button in the Add torrent window; text in a torrent's Torrent files window (the list's right-click, Torrent → Files...)
 #. button in Download video for a playlist: tick every video
 #. Site grabber button: tick every file the filter shows
 	Select all	Select all
@@ -4531,8 +4574,8 @@
 #. a country's name (where a download's server is)
 	Senegal	Senegal
 #. text in a download's progress window
-#. column title: how much went to the peer
 #. how much was sent to other peers
+#. column title: how much went to the peer
 	Sent	Sent
 #. text in remote.rs
 #. remote control page (on a phone): a link shared from another app reached DDM
@@ -4728,7 +4771,7 @@
 	size unknown	size unknown
 #. text in a download's Properties window
 	Size:	Size:
-#. text in a download's progress window; text in torrentfiles.rs
+#. text in a download's progress window; text in a torrent's Torrent files window (the list's right-click, Torrent → Files...)
 #. a torrent file the user chose not to download
 #. status of a torrent file the user chose not to download
 	Skipped	Skipped
@@ -4913,6 +4956,7 @@
 	Statistics	Statistics
 #. group box title in the Options window; text in a download's progress window; text in the Scheduler window
 #. noun: label before the download's state
+#. column title in a torrent's Trackers tab: whether the tracker answers, or why not
 #. column title: the download's state
 	Status	Status
 #. text in a download's Properties window
@@ -5268,6 +5312,9 @@
 #. message or event log entry in the main window
 #. {error} = an error message (keep the braces as they are)
 	The files could not be chosen: {error}	The files could not be chosen: {error}
+#. tooltip (why a control is greyed) in the Add torrent window
+#. why Add torrent's Download Now is greyed: the files ticked don't fit on the drive (the line above says why)
+	The files ticked don't fit on this drive	The files ticked don't fit on this drive
 #. text in a dialog box
 #. {error} = an error message (keep the braces as they are)
 	The folder could not be created: {error}	The folder could not be created: {error}
@@ -5599,6 +5646,9 @@
 #. a download's error: a Google Drive file that isn't shared with everyone
 	this Google Drive file needs you to sign in: sign in to Google in your browser, then download it from there	this Google Drive file needs you to sign in: sign in to Google in your browser, then download it from there
 #. text in errors.rs
+#. error when adding a torrent: a BitTorrent v2-only torrent or magnet link (BEP 52), which DDM's torrent engine doesn't read; a hybrid one (v1 and v2) works
+	this is a BitTorrent v2-only torrent, which DDM can't download yet (a hybrid v1 and v2 torrent works)	this is a BitTorrent v2-only torrent, which DDM can't download yet (a hybrid v1 and v2 torrent works)
+#. text in errors.rs
 #. a download's error: the address is a Google Drive folder, which isn't one file
 	this is a Google Drive folder, not a file	this is a Google Drive folder, not a file
 #. text in errors.rs
@@ -5794,7 +5844,7 @@
 	Torrent	Torrent
 #. text in the download list (sizes, speeds, status)
 	Torrent downloads (magnet links and .torrent files)	Torrent downloads (magnet links and .torrent files)
-#. message or event log entry in the main window; text in the Add torrent window; window title in torrentfiles.rs
+#. message or event log entry in the main window; text in the Add torrent window; window title in a torrent's Torrent files window (the list's right-click, Torrent → Files...)
 #. the kind of file the Open dialog lists
 #. title of the separate window listing a torrent's files
 	Torrent files	Torrent files
@@ -5977,8 +6027,9 @@
 #. text in the Link grabber window
 #. tooltip of Link grabber's Tick none button
 	Untick every link shown (Ctrl+Shift+A)	Untick every link shown (Ctrl+Shift+A)
-#. button in the Options window
+#. button in the Options window; text in a download's progress window
 #. button (short): move the account up the list (accounts are asked in the list's order)
+#. column title in a torrent's Peers tab: how fast data goes to the peer
 	Up	Up
 #. text in playlistdlg.rs
 #. a quality in Download video for a whole playlist: each video at this height or the nearest below; {height} is a number (1080)
@@ -6050,6 +6101,9 @@
 #. text in rssdlg.rs
 #. RSS feeds window, Download rules: the rule is on
 	Use this rule	Use this rule
+#. text in the Add torrent window
+#. Torrent settings: uTP, the protocol most torrent programs prefer (it yields to your other traffic), besides TCP
+	Use uTP too (it yields to your other traffic)	Use uTP too (it yields to your other traffic)
 #. text in the Options window
 #. Options → Virus checking: button that fills in an antivirus program found on this computer; {name} is its name ("Microsoft Defender")
 #. {name} = a file name (keep the braces as they are)
@@ -6358,6 +6412,9 @@
 #. text in rssdlg.rs
 #. RSS feeds window, Download rules: under the boxes; | separates alternatives, * and ? are wildcards, 1x2 is season 1 episode 2
 	Words: all of them; | between alternatives; * and ?. Episodes: 1x2;1x5-8;2x1-. Each episode once.	Words: all of them; | between alternatives; * and ?. Episodes: 1x2;1x5-8;2x1-. Each episode once.
+#. text in torrent downloads
+#. a tracker's status in a torrent's Trackers tab: it answered with the swarm's numbers
+	Working	Working
 #. group box title in the Options window
 	Write dates and times	Write dates and times
 #. text in remote.rs
@@ -6379,6 +6436,9 @@
 	Yemen	Yemen
 #. button in a dialog box; text in a download's progress window
 	Yes	Yes
+#. text in a download's progress window
+#. a torrent's General tab, "Private": yes, its peers come from its trackers only (no DHT, no local network, no peer exchange)
+	Yes: peers from its trackers only	Yes: peers from its trackers only
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber, while it explores: closing the window doesn't stop it
 	You can close this window: exploring goes on. The project shows under Grabber projects in Categories; open it there to come back here.	You can close this window: exploring goes on. The project shows under Grabber projects in Categories; open it there to come back here.
@@ -6643,6 +6703,9 @@
 	{percent} of everything downloaded	{percent} of everything downloaded
 #. text in errors.rs
 	{problem} ({cause})	{problem} ({cause})
+#. text in the Add torrent window
+#. Add torrent: what is ticked, then the free space on the drive it goes to; {selected} = "Selected: 3 files, 4.20 GB", {free} = a size
+	{selected}  ·  {free} free	{selected}  ·  {free} free
 #. text in errors.rs
 #. a debrid service's error: too many requests; DDM waits and retries
 	{service} asks to slow down; DDM will try again in a minute	{service} asks to slow down; DDM will try again in a minute
@@ -8019,10 +8082,16 @@ unit	{n} GB	{n} GB
 unit	{n} KB	{n} KB
 #. unit after a number in the download list (sizes, speeds, status)
 #. {n} = a number (keep the braces as they are)
+unit	{n} KB/s	{n} KB/s
+#. unit after a number in the download list (sizes, speeds, status)
+#. {n} = a number (keep the braces as they are)
 unit	{n} KB/sec	{n} KB/sec
 #. unit after a number in the download list (sizes, speeds, status)
 #. {n} = a number (keep the braces as they are)
 unit	{n} MB	{n} MB
+#. unit after a number in the download list (sizes, speeds, status)
+#. {n} = a number (keep the braces as they are)
+unit	{n} MB/s	{n} MB/s
 #. unit after a number in the download list (sizes, speeds, status)
 #. {n} = a number (keep the braces as they are)
 unit	{n} MB/sec	{n} MB/sec
