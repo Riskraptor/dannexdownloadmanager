@@ -14,17 +14,19 @@ DDM's torrents don't use **encryption** (sometimes called "protocol encryption")
 
 ## What reaches your computer
 
-DDM starts its torrent engine the first time a torrent needs it. With **Stop the torrent engine when no torrent is running** on (the default), it stops again a minute after no torrent is running or sharing. While it runs, other peers can connect to DDM, and DDM asks your router to forward its port (UPnP). Windows may ask whether to allow DDM through the firewall: allow it on private networks only.
+DDM starts its torrent engine the first time a torrent needs it. With **Stop the torrent engine when no torrent is running** on (the default), it stops again a minute after no torrent is running or sharing. While it runs, other peers can connect to DDM, over TCP and uTP (UDP) on the same port, and DDM asks your router to forward its port (UPnP, which forwards the TCP port). Windows may ask whether to allow DDM through the firewall: allow it on private networks only.
 
 This is the only part of DDM that waits for connections from outside. Downloads, DDM's DNS choice (Options → Connection → DNS), its updates and its helpers only connect out, so they never need a firewall exception; the browser extension and the automation API reach DDM on this computer only (127.0.0.1).
 
-In Torrent settings you can turn off **Accept incoming connections** and **Map the port on the router (UPnP)**, or the DHT. Downloads still work, sometimes more slowly. With the **Port** box empty, DDM picks a port the first time and keeps it (another one if a program has taken it since), so firewall and router rules keep working; a port typed there is always the one used. These changes apply the next time the engine starts, so when no torrent is running.
+In Torrent settings you can turn off **Accept incoming connections**, **Map the port on the router (UPnP)** and **Use uTP too**, or the DHT. Downloads still work, sometimes more slowly. With the **Port** box empty, DDM picks a port the first time and keeps it (another one if a program has taken it since), so firewall and router rules keep working; a port typed there is always the one used. These changes apply the next time the engine starts, so when no torrent is running.
 
 The torrent engine is written in Rust, which rules out many memory bugs, and DDM checks every piece against the torrent's fingerprint, so a peer can't slip in altered data. DDM keeps the engine up to date with the fixes its authors publish.
 
 ## Trackers
 
-A torrent names the trackers DDM asks for peers. DDM doesn't contact a tracker on your own computer or your local network (`127.0.0.1`, `192.168.…`, `localhost` and the like), so a torrent can't make DDM send requests into the network it sits in. **Add trackers...** follows the same rule: it refuses such an address and tells you why, rather than keeping one that would never be asked.
+A torrent names the trackers DDM asks for peers. DDM doesn't contact a tracker on your own computer or your local network (`127.0.0.1`, `192.168.…`, `localhost` and the like), so a torrent can't make DDM send requests into the network it sits in. **Add trackers...** follows the same rule: it refuses such an address and tells you why, rather than keeping one that would never be asked. The same goes for the peers a magnet link names (`x.pe`): DDM asks only those on the internet.
+
+The **Trackers** tab asks each tracker how many peers share the torrent (a scrape), as its announces do: the same trackers only, through your proxy when one is set (a UDP tracker isn't asked then), and at most every 5 minutes.
 
 A `.torrent` file fetched from a web address goes through the same checks as one opened from disk, and DDM reads at most 10 MB of it.
 
