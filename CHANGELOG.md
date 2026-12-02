@@ -3,6 +3,81 @@
 Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 `.github/workflows/release.yml`).
 
+## [2.2.0] - 2026-12-02
+
+### Dannex for Android
+
+- **DDM on your phone:** one app for every Android phone and tablet from Android 6, in One UI 9's
+  look. Its own downloads (several connections, resumed after a restart, Wi-Fi only if you like, a
+  schedule, folders per kind of file), torrents that play while they download, and Dannex Player
+  with gestures, subtitles and picture in picture. A widget, a Quick Settings tile, and updates
+  from GitHub.
+- **Your computers, from anywhere:** pair a phone with the QR code in **Options → Remote**, and it
+  reaches DDM at home or on mobile data, behind any router, with nothing to set up. Add downloads,
+  search torrents, and play the computer's downloads on the phone, even one still downloading.
+- **Files both ways:** the phone sends files to the computer (into the download folder, or a
+  folder you pick, or asked each time), resumed after a drop. The computer sends files and links
+  to a phone, which gets them when it is back.
+- **Found at once:** DDM finds your phones and other DDMs on the network by its name (mDNS),
+  follows a changed address, and says how each paired device is connected, or why not, with the
+  fix.
+- **Get the app:** once after this update, a card in the main window's corner shows a QR code
+  that installs it (also **Help → Dannex for Android...**).
+
+### Downloads
+
+- **Refresh download address, as IDM and more:** DDM first looks for the new link itself on the
+  page the download came from. Else it opens that page in its browser and the download waits:
+  the link you click there (or copy, or give Add URL, or send from your phone) takes its place and
+  it goes on, with no second download. It's offered right on an expired link's error.
+- **A temporary folder of its own, as in IDM:** unfinished downloads wait in DDM's own folder, so
+  your folders show only finished files.
+- **Never gives up on the network:** after an hour without it, downloads keep trying every two
+  minutes and go on at once when it's back. Connections that dropped in a blip, or that a busy
+  server turned away, are opened again.
+- **Why is it slow?** also names a slow DNS server, a proxy and the Wi-Fi itself, each with its
+  fix.
+- **Better file names:** a link without a name gets its file type's extension, and a page's title
+  loses the site's name ("Artist - Title").
+- DDM's questions and **Download complete** no longer float above other programs.
+
+### Videos
+
+- **Streaming videos without yt-dlp:** DDM reads a page player's stream (HLS, DASH) and downloads
+  it itself. The button's menu has its qualities at once.
+- **Streams that never give up:** the network is waited for, a resume goes on with the stream it
+  had, and every failure is said in plain words.
+- **"Finishing..."** while a video is joined or made an MP3, not a stuck 99.90%. YouTube's
+  machine-translated subtitles are left out, so no video waits for them.
+- **Keys for a click's file:** hold a key you choose (Options, or the extension's options) and
+  DDM takes only the file a click leads to.
+
+### Torrents
+
+- **Torrent search:** torrents DDM finds on the BitTorrent network, kept and searched on your
+  computer, results as you type, **Add torrent** or **Watch now** in one click. Off until you turn
+  it on, within the speed and disk room you set.
+- **Long names in Add torrent:** a wider window, a Name column you can widen, names whole on
+  hover, and whether what you ticked fits on the drive. Torrents of tens of thousands of files
+  open at once.
+- **uTP**, a magnet link's own peers, web seeds and files; each tracker's seeds and peers, each
+  peer's country and speeds; private and BitTorrent v2-only torrents say so.
+- **Your choice of torrent app:** DDM opens .torrent files and magnet links only when you choose
+  it, and never takes them back from another client.
+- **Between your computers:** a torrent asks your paired DDMs first, and LAN Boost also works over
+  a cable straight between two computers.
+
+### Dannex Player and the browser
+
+- **Dannex Player for any file:** Open with, the default player, or **Tasks → Play a file**; its
+  own controls, and a torrent's start says how many peers it waits for.
+- **The extension's button:** one click turns DDM off or on, like IDM's, with no panel in
+  between. The page's video and all its links are on its right-click menu.
+
+### Languages
+
+- Every new text in all 86 languages, and the phone app in the same languages.
+
 ## [2.1.0] - 2026-11-29
 
 ### Watch

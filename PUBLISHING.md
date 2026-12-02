@@ -30,6 +30,15 @@ do (accounts, store forms, payments). Secrets are named here, never written here
    files out; Windows and the extensions must succeed.
 5. Every DDM from 0.6.2 on finds the new version (at start and once a day, or **Help → Check for
    updates**) and installs it after checking the signature and each file's checksum.
+6. The phone app: build it on the release machine, signed with the Android key
+   ([android/README.md](android/README.md#the-signing-key-the-owners-made-once-kept-off-the-repository)),
+   and add its universal APK to the release under the one name the app's updates and the
+   website look for:
+   ```
+   cd android && ./gradlew assembleRelease
+   cp app/build/outputs/apk/release/app-universal-release.apk dannex-android.apk
+   gh release upload vX.Y.Z dannex-android.apk
+   ```
 
 Check a release by hand: download `SHA256SUMS.txt` and `SHA256SUMS.txt.sig`, then
 `gpg --import dannex-release-public.asc` and `gpg --verify SHA256SUMS.txt.sig SHA256SUMS.txt`
@@ -213,6 +222,7 @@ base64) and `CODESIGN_PASSWORD`; the Release workflow then signs every program a
 - [ ] `Cargo.toml` version and `CHANGELOG.md` heading
 - [ ] new texts translated (`python tools/i18n/translate.py --all`, or `--export`/`--import`)
 - [ ] tag pushed; Release workflow green; the release has `SHA256SUMS.txt.sig`
+- [ ] `dannex-android.apk` (signed with the Android key) uploaded to the release
 - [ ] Chrome Web Store / Edge / Opera: new zip uploaded (automatic for Chrome with its secrets)
 - [ ] Firefox add-ons: new version (automatic with its secrets)
 
