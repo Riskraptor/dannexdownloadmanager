@@ -529,6 +529,31 @@
             "null"
           ]
         },
+        "search": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SearchQuery"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Torrent search's index asked, as the Search view asks it; answered with\n[`api::SearchAnswer`] (the remote control's `GET /api/search`)."
+        },
+        "search_details": {
+          "description": "One torrent of the index by its info hash: its files and trackers\n([`api::SearchDetails`], `GET /api/search/{hash}`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "search_now": {
+          "description": "Ask the DHT now: a magnet link or a hash is looked up, words make DDM look at more of\nthe DHT for a while ([`api::SearchNowAnswer`], `POST /api/search/now`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "show": {
           "default": null,
           "description": "`/show <window>` (beyond IDM): the running app opens one of its windows by name, for\nscreenshots and scripted checks (tools/lab/docs-shots.ps1): `addurl`, `batch`, `find`,\n`scheduler`, `about`, `language`, `shortcuts`, `speedlimit`, `properties`, `delete`,\n`progress`, `existing-files`, `video-page`, `video-helpers`, `video-subs`,\n`torrent-settings`, `add-trackers`, `menu` (the first download's right-click menu),\n`options[:general|types|saveto|downloads|connection|proxy|logins|sounds|regional|panels]`.",
@@ -640,6 +665,249 @@
       },
       "required": [
         "token"
+      ],
+      "type": "object"
+    },
+    "SearchAnswer": {
+      "description": "`search`'s answer.",
+      "properties": {
+        "crawling": {
+          "type": "boolean"
+        },
+        "indexed": {
+          "description": "The torrents the index holds, and whether DDM is looking for more now.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "page": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "pages": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "results": {
+          "items": {
+            "$ref": "#/$defs/SearchResult"
+          },
+          "type": "array"
+        },
+        "total": {
+          "description": "Every match (the pages are cut from the first 500).",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "results",
+        "total",
+        "page",
+        "pages",
+        "indexed",
+        "crawling"
+      ],
+      "type": "object"
+    },
+    "SearchDetails": {
+      "description": "`search_details`: one torrent of the index, its files and trackers. `GET /api/search/{hash}`.",
+      "properties": {
+        "files": {
+          "description": "Its first files (the index keeps up to 1,000; `files` counts them all).",
+          "items": {
+            "$ref": "#/$defs/SearchFile"
+          },
+          "type": "array"
+        },
+        "torrent": {
+          "$ref": "#/$defs/SearchResult"
+        },
+        "trackers": {
+          "description": "None for a torrent found on the DHT: its peers come from the DHT.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "verified": {
+          "description": "Its names were checked against its hash.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "torrent",
+        "files",
+        "trackers",
+        "verified"
+      ],
+      "type": "object"
+    },
+    "SearchFile": {
+      "description": "One file of a torrent.",
+      "properties": {
+        "path": {
+          "description": "Its path inside the torrent, parts joined by \"/\".",
+          "type": "string"
+        },
+        "size": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "path",
+        "size"
+      ],
+      "type": "object"
+    },
+    "SearchNowAnswer": {
+      "description": "`search_now`: what DDM started. `POST /api/search/now`.",
+      "properties": {
+        "hash": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "minutes": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "started": {
+          "description": "[`search::LOOKUP`] (a magnet link or hash: asked of the DHT now; `GET\n/api/search/{hash}` answers once found) or [`search::LOOK_MORE`] (words: DDM looks at\nmore of the DHT for `minutes`, and a search asked again shows what it found).",
+          "type": "string"
+        }
+      },
+      "required": [
+        "started"
+      ],
+      "type": "object"
+    },
+    "SearchQuery": {
+      "description": "`search`: torrent search's index asked (the app's Search view, the same results): the\nwords, filters, order and page. The remote control's `GET /api/search`.",
+      "properties": {
+        "kind": {
+          "description": "Only this type: one of [`search::KINDS`].",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "max": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "min": {
+          "description": "Sizes in bytes, at least and at most.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "page": {
+          "default": 0,
+          "description": "The page, from 1, of [`search::PAGE`] results.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "q": {
+          "default": "",
+          "description": "The words, as typed in the Search view (\"phrases\" and -words too); a magnet link or an\ninfo hash asks for that torrent alone.",
+          "type": "string"
+        },
+        "sort": {
+          "description": "One of [`search::SORTS`], each in its natural order (the best match, names A to Z, the\nbiggest, the most seeds, the newest first); a leading `-` turns it around.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "SearchResult": {
+      "description": "One torrent of torrent search's results.",
+      "properties": {
+        "added": {
+          "description": "When DDM found it on the DHT, and when that swarm was checked (Unix seconds).",
+          "format": "int64",
+          "type": "integer"
+        },
+        "checked": {
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "files": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "hash": {
+          "description": "Its info hash, 40 hex digits: what `GET /api/search/{hash}` takes.",
+          "type": "string"
+        },
+        "kind": {
+          "description": "One of [`search::KINDS`].",
+          "type": "string"
+        },
+        "magnet": {
+          "description": "Its magnet link (its hash and name; the DHT finds its peers): what the add routes take.",
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "peers": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "seeds": {
+          "description": "The swarm as the DHT last estimated it (BEP 33); null when never checked.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "size": {
+          "description": "Bytes, every file together.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "hash",
+        "name",
+        "size",
+        "files",
+        "kind",
+        "added",
+        "magnet"
       ],
       "type": "object"
     },
@@ -818,6 +1086,6 @@
   "$id": "https://dannex.kavangi.co.ke/automation-api.schema.json",
   "$ref": "#/$defs/Request",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "description": "One JSON line to the port in ipc.json (on 127.0.0.1), one line back. A request is `Request`. A command (an address to add, start_queue) is answered `ok`; a question is answered with the JSON object for it (`ListAnswer`, `ActAnswer`, `ApiAnswer`) or an `ErrorAnswer`. A wrong token is answered `denied`, an app that doesn't answer within 2 seconds `timeout`. A browser's own download (`browser_waits`, sent by its native host) whose address the user just chose to download with the browser is answered `handed-back`. The browser's quality menu (`video_lookup`, `video_poll`, `video_pick`, `video_cancel`, sent by its native host) is answered with a `VideoLookupAnswer`. Guide: https://github.com/Riskraptor/dannexdownloadmanager/blob/main/docs/command-line.md#the-automation-api",
+  "description": "One JSON line to the port in ipc.json (on 127.0.0.1), one line back. A request is `Request`. A command (an address to add, start_queue) is answered `ok`; a question is answered with the JSON object for it (`ListAnswer`, `ActAnswer`, `ApiAnswer`) or an `ErrorAnswer`. A wrong token is answered `denied`, an app that doesn't answer within 2 seconds `timeout`. A browser's own download (`browser_waits`, sent by its native host) whose address the user just chose to download with the browser is answered `handed-back`. The browser's quality menu (`video_lookup`, `video_poll`, `video_pick`, `video_cancel`, sent by its native host) is answered with a `VideoLookupAnswer`. Torrent search (`search`, `search_details`, `search_now`) is answered with a `SearchAnswer`, a `SearchDetails` or a `SearchNowAnswer`, or an `ErrorAnswer` whose code is `search-off` while it is off in DDM. Guide: https://github.com/Riskraptor/dannexdownloadmanager/blob/main/docs/command-line.md#the-automation-api",
   "title": "Dannex Download Manager automation API"
 }

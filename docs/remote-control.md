@@ -89,6 +89,26 @@ category's folder, follow the queues, the Scheduler and the speed limits, and go
 network adapter you chose in **Options → Proxy / Socks** (and stop when it disconnects). The
 page shows the language your phone uses when DDM has it, and follows its light or dark mode.
 
+## Torrent search from the phone
+
+A paired phone searches the torrents your DDM found on the DHT ([Torrent search](torrent-search.md)),
+the same results as the computer's **Search** view, and adds one with its magnet link as any
+other. While torrent search is off on the computer, the phone is told so.
+
+For app developers, the routes (each with the paired device's `Authorization: Bearer` token;
+the answers' shapes are `SearchAnswer`, `SearchDetails` and `SearchNowAnswer` in
+[automation-api.schema.json](automation-api.schema.json)):
+
+| Route | What it answers |
+|---|---|
+| `GET /api/search?q=&type=&min=&max=&sort=&page=` | The results, 50 a page from page 1: each torrent's `hash`, `name`, `size`, `files`, `kind`, `seeds` and `peers` (null when not known), `added` and `checked` (Unix seconds), `magnet`; with `total`, `pages`, `indexed` (the index's torrents) and `crawling`. `q` as typed in the Search view (`"a phrase"`, `-word`; a magnet link or a hash asks for that torrent alone). `type`: `video`, `audio`, `software`, `document`, `image`, `archive`, `other`. `min`, `max`: bytes. `sort`: `relevance` (the default), `name`, `size`, `seeds`, `added`, each in its natural order; `-size` turns it around. |
+| `GET /api/search/{hash}` | One torrent by its info hash (40 hex digits): `torrent` (as above), its `files` (`path`, `size`; the first 1,000), `trackers` (none for a torrent found on the DHT: its peers come from the DHT) and `verified`. 404 `not-found` when the index hasn't it, `looking` while DDM asks the DHT for it. |
+| `POST /api/search/now` with `{"q": "…"}` | Asks the DHT now: a magnet link or hash is looked up (`{"started": "lookup", "hash": …}`; then `GET /api/search/{hash}` answers once it is found), words make DDM look at more of the DHT for ten minutes (`{"started": "look-more", "minutes": 10}`; search again to see what came). |
+
+While torrent search is off in DDM, each answers `409` with `{"why": "search-off"}`; a bad
+question answers `400`. To add a result, send its `magnet` to `POST /api/add` (or hand it to the
+phone's own torrent engine).
+
 ## Your paired devices
 
 **Options → Remote** lists the paired devices, when each was paired and when it was last seen.
@@ -131,7 +151,8 @@ What keeps the remote control safe, in short:
 - **Web pages can't use it**: requests must name DDM's own address, come from its own page, and
   carry the token; DDM's page can't be shown inside another site.
 - **Only downloads**: a paired device lists, adds, pauses, starts and removes downloads, and
-  starts and stops queues, and saves the files sent to it. It can't change settings, open
+  starts and stops queues, searches the torrent index, and saves the files sent to it. It can't
+  change settings (torrent search is turned on only on the computer), open
   windows on the computer, or see folders (the list it gets has no paths).
 
 Found a problem? Please report it privately, as [SECURITY.md](../SECURITY.md) says.
