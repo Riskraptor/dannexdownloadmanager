@@ -272,6 +272,10 @@ input[type="radio"] { flex: none; margin: 0; accent-color: var(--primary); }
 .more-body { padding: 0 18px 18px; }
 .more-body > :not([hidden]) ~ :not([hidden]) { margin-block-start: 18px; padding-block-start: 16px; border-block-start: 1px solid var(--line); }
 .send-title { margin: 0; font-weight: 500; }
+/* The keys held while clicking a link (Options → General → Keys... in DDM): three lists. */
+.keys { margin-block-end: 16px; }
+.key-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-block-start: 8px; }
+.key-row select { flex: none; min-width: 8em; font: inherit; }
 .choice { display: flex; align-items: center; gap: 8px; margin-block-start: 8px; cursor: pointer; }
 #remote-form { margin-block-start: 6px; padding-inline-start: 24px; }
 

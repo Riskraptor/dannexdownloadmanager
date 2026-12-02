@@ -117,14 +117,29 @@ fn the_click_keys_are_one_of_the_choices() {
     assert_eq!(key_choice("alt+win"), "");
     assert_eq!(key_choice(""), "");
     let mut r = CaptureRules::default();
-    assert_eq!(r.click_keys(), ("alt", "ctrl+alt"), "the defaults");
+    assert_eq!(
+        r.click_keys(),
+        ("alt", "ctrl+alt", ""),
+        "the defaults: no take keys"
+    );
     r.key_force = "ALT".into();
-    assert_eq!(r.click_keys(), ("alt", ""), "the same keys: the browser's");
+    assert_eq!(
+        r.click_keys(),
+        ("alt", "", ""),
+        "the same keys: the browser's"
+    );
     r.key_prevent = String::new();
-    assert_eq!(r.click_keys(), ("", "alt"));
+    assert_eq!(r.click_keys(), ("", "alt", ""));
+    // The take keys: their own, or none when another list has them.
+    r.key_take = "shift".into();
+    assert_eq!(r.click_keys(), ("", "alt", "shift"));
+    r.key_take = "Alt".into();
+    assert_eq!(r.click_keys(), ("", "alt", ""));
+    r.key_force = String::new();
+    assert_eq!(r.click_keys(), ("", "", "alt"));
     // Saved before Keys... had them: the defaults.
     let old: CaptureRules = serde_json::from_str(r#"{"auto_types":"ZIP"}"#).unwrap();
-    assert_eq!(old.click_keys(), ("alt", "ctrl+alt"));
+    assert_eq!(old.click_keys(), ("alt", "ctrl+alt", ""));
 }
 
 /// Customize DDM menu items...: every item unless listed off; an item this version doesn't

@@ -74,9 +74,21 @@ impl VideoDialog {
                 rt.clone(),
             );
             let browser = from_browser(&self.context());
+            // What the browser's player loaded itself (its stream, whatever its address).
+            let own = self.context().video_src;
             self.looking = Some((exe.clone(), browser.clone()));
+            self.direct = None;
+            let direct = self.direct_found.clone();
             std::thread::spawn(move || {
-                let res = look_up(&exe, &page, &browser, &rt);
+                // A stream: DDM reads it itself first, with no yt-dlp.
+                let res = match read_stream(&page, own, &browser, &rt) {
+                    Some(r) => {
+                        let v = r.video();
+                        *direct.lock().unwrap() = Some(Arc::new(r));
+                        Ok(Looked::Video(v))
+                    }
+                    None => look_up(&exe, &page, &browser, &rt),
+                };
                 *out.lock().unwrap() = Some(res);
                 ctx.request_repaint();
             });

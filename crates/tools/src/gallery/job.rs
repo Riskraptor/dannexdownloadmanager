@@ -32,6 +32,8 @@ impl Default for Progress {
             helper: None,
             place: None,
             finishing: false,
+            failure: None,
+            saved: None,
         }
     }
 }

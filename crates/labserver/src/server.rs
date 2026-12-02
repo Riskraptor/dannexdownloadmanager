@@ -16,6 +16,8 @@
 //! - `GET /page`, `/formpage`, `/cookie`, `/assets/*` — web pages for the browser tests (`pages`)
 //! - `GET /hls/*`, `/dash/*` — adaptive streams (`streams`); `/hls2/*`, `/dash2/*` the same with
 //!   no `.m3u8`/`.mpd` in their addresses, served as text/plain or octet-stream (#171)
+//! - `GET /tube/_stream`, `/tube/{id}/{file}` — a streaming site's one-time page and its stream
+//!   in disguise, its network going away for a while (`tube`)
 //! - Google Drive's addresses on its own host names (`drive`): links, the virus-scan and quota
 //!   pages, Docs exports, the sign-in page
 //! - `GET /site/…`, `/robots.txt` — a small web site for the site grabber's tests (`site`)
@@ -48,7 +50,7 @@ use tokio::task::JoinHandle;
 
 use crate::content;
 use crate::faults::{Faults, every, has_cookie, parse_flag};
-use crate::{debrid, drive, media, pages, streams};
+use crate::{debrid, drive, media, pages, streams, tube};
 
 mod files;
 mod help;

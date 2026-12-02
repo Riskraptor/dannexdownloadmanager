@@ -165,6 +165,7 @@ fn video(id: u64, dest: &Path) -> Item {
     i.video = Some(crate::model::VideoSpec {
         selector: "b".into(),
         subs: Default::default(),
+        ..Default::default()
     });
     i
 }

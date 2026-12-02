@@ -1,0 +1,193 @@
+//! A stream DDM read as the choices a person picks from (the same rows, keys and selectors as a
+//! page yt-dlp read: `resolve::choices`), and the formats a choice's selector takes.
+
+use super::*;
+
+impl Read {
+    /// The stream as `resolve` sees a page: its formats, worst first.
+    pub fn video(&self) -> Video {
+        Video {
+            title: self.title.clone(),
+            duration: self.duration,
+            formats: self
+                .formats
+                .iter()
+                .map(|f| Format {
+                    id: f.id.clone(),
+                    ext: f.ext.clone(),
+                    height: f.height,
+                    fps: f.fps,
+                    video: f.video,
+                    audio: f.audio,
+                    size: f.size,
+                    exact: false,
+                    tbr: f.tbr,
+                    // DDM joins the pieces itself: no ffmpeg needed for one stream.
+                    hls: false,
+                    channels: None,
+                })
+                .collect(),
+            subtitles: Vec::new(),
+            automatic: Vec::new(),
+            language: None,
+            direct: false,
+            generic: false,
+        }
+    }
+
+    /// The choices offered (`merge`: ffmpeg is there to join a picture and a sound, and to make
+    /// MP3, Opus and FLAC), as for a page; each one's label says the type it makes, and a
+    /// stream of one MPEG-TS makes a `.ts`.
+    pub fn choices(&self, merge: bool) -> Vec<Choice> {
+        crate::resolve::choices(&self.video(), merge)
+            .into_iter()
+            .filter_map(|mut c| {
+                let p = self.pick(&c.selector)?;
+                if p.finish == Finish::One
+                    && let Some(f) = p.formats.first()
+                    && f.ext != c.ext
+                    && crate::resolve::audio_conversion(&c.selector).is_none()
+                {
+                    let upper = c.ext.to_uppercase();
+                    c.label = c.label.replacen(&upper, &f.ext.to_uppercase(), 1);
+                    c.ext = f.ext.clone();
+                }
+                Some(c)
+            })
+            .collect()
+    }
+
+    /// Whether choice `selector` takes two streams, which ffmpeg joins.
+    pub fn joins(&self, selector: &str) -> bool {
+        self.pick(selector)
+            .is_some_and(|p| p.finish == Finish::Merge)
+    }
+
+    /// The formats choice `selector` takes, and what makes the file of them; None for a choice
+    /// this stream doesn't offer.
+    pub fn pick(&self, selector: &str) -> Option<Picked<'_>> {
+        let sounds: Vec<&DFormat> = self
+            .formats
+            .iter()
+            .filter(|f| f.audio && !f.video)
+            .collect();
+        // The sound a picture goes with: its group's default, else its group's first; else the
+        // stream's default, else its last (its best).
+        let sound_for = |group: Option<&String>| -> Option<&DFormat> {
+            let in_group: Vec<&&DFormat> = sounds
+                .iter()
+                .filter(|s| group.is_some() && s.group.as_ref() == group)
+                .collect();
+            in_group
+                .iter()
+                .find(|s| s.default)
+                .or(in_group.first())
+                .map(|s| **s)
+                .or_else(|| sounds.iter().rev().find(|s| s.default).copied())
+                .or_else(|| sounds.last().copied())
+        };
+        if crate::resolve::audio_conversion(selector).is_some() || selector == "ba" {
+            // The best sound alone; for a conversion, else the best picture with its sound.
+            let sound = sound_for(None).or_else(|| {
+                (selector != "ba")
+                    .then(|| self.formats.iter().rev().find(|f| f.audio))
+                    .flatten()
+            })?;
+            let finish = if selector == "ba" {
+                Finish::One
+            } else {
+                Finish::Convert(selector.to_owned())
+            };
+            return Some(Picked {
+                formats: vec![sound],
+                finish,
+            });
+        }
+        let height = selector
+            .strip_prefix("bv*[height=")
+            .or_else(|| selector.strip_prefix("b[height="))
+            .and_then(|r| r.split(']').next())
+            .and_then(|h| h.parse::<u32>().ok());
+        if let Some(h) = height {
+            let merge = selector.starts_with("bv*");
+            let video = self
+                .formats
+                .iter()
+                .rev()
+                .find(|f| f.video && f.height == Some(h) && (merge || f.audio))?;
+            if video.audio || !merge {
+                return Some(Picked {
+                    formats: vec![video],
+                    finish: Finish::One,
+                });
+            }
+            return Some(match sound_for(video.group.as_ref()) {
+                Some(sound) => Picked {
+                    formats: vec![video, sound],
+                    finish: Finish::Merge,
+                },
+                None => Picked {
+                    formats: vec![video],
+                    finish: Finish::One,
+                },
+            });
+        }
+        // A format offered by its id (no height known).
+        let f = self.formats.iter().find(|f| f.id == selector)?;
+        Some(Picked {
+            formats: vec![f],
+            finish: Finish::One,
+        })
+    }
+
+    /// Format `id`, as yt-dlp would give it (`streams::stream_of` reads it): its address, its
+    /// protocol, its pieces, the browser's headers for it.
+    pub fn format_json(&self, id: &str, asked: &Asked) -> Option<Value> {
+        let f = self.formats.iter().find(|f| f.id == id)?;
+        Some(f.json(&self.manifest, asked))
+    }
+}
+
+impl DFormat {
+    /// As yt-dlp gives a format (`streams::stream_of` reads it).
+    pub fn json(&self, manifest: &Url, asked: &Asked) -> Value {
+        let headers = |u: &Url| -> serde_json::Map<String, Value> {
+            asked
+                .headers(u, manifest)
+                .into_iter()
+                .map(|(k, v)| (k, Value::String(v)))
+                .collect()
+        };
+        match &self.source {
+            Source::Playlist(u) => json!({
+                "format_id": self.id, "ext": self.ext, "protocol": "m3u8_native",
+                "url": u.as_str(), "http_headers": headers(u),
+            }),
+            Source::File(u) => json!({
+                "format_id": self.id, "ext": self.ext, "protocol": "https",
+                "url": u.as_str(), "http_headers": headers(u),
+            }),
+            Source::Pieces(p) => {
+                let first = p
+                    .first()
+                    .map(|p| p.url.clone())
+                    .unwrap_or_else(|| manifest.clone());
+                json!({
+                    "format_id": self.id, "ext": self.ext, "protocol": "http_dash_segments",
+                    "url": manifest.as_str(), "http_headers": headers(&first),
+                    "fragments": p.iter().map(|p| match p.range {
+                        Some((start, len)) => json!({"url": p.url.as_str(), "range": format!("{start}-{}", start + len.max(1) - 1)}),
+                        None => json!({"url": p.url.as_str()}),
+                    }).collect::<Vec<_>>(),
+                })
+            }
+        }
+    }
+}
+
+/// What a choice takes: its formats (a picture, then its sound) and what makes the file of them.
+#[derive(Debug, PartialEq)]
+pub struct Picked<'a> {
+    pub formats: Vec<&'a DFormat>,
+    pub finish: Finish,
+}

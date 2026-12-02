@@ -36,6 +36,8 @@
     video_pick_waiting: "Starting as soon as DDM is ready…",
     video_pick_gone: "That quality isn't available: choose another",
     video_whole_list: "Whole playlist…",
+    video_joins: "joined",
+    video_joins_title: "Its picture and its sound come apart: they are joined into one file",
   };
   const CSS = `
 :host { all: initial; }
@@ -98,6 +100,8 @@ button:focus-visible { outline: 2px solid #2a78d6; outline-offset: -2px; }
 .menu .pick { display: flex; align-items: baseline; gap: 16px; }
 .pick .name { overflow-wrap: anywhere; }
 .pick .size { margin-inline-start: auto; color: #4a6681; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* A quality whose picture and sound come apart (ffmpeg joins them): a small tag after its name. */
+.pick .joins { align-self: center; font-size: 11px; line-height: 15px; color: #4a6681; border: 1px solid #c3d1df; border-radius: 4px; padding: 0 4px; white-space: nowrap; }
 /* Video / Audio tabs over the rows, when the video has both. */
 .tabs { display: flex; gap: 4px; padding: 0 0 4px; }
 .tabs[hidden] { display: none; }

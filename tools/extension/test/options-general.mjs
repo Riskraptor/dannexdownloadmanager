@@ -28,7 +28,7 @@ import { ownAsk, ON } from "./helpers.mjs";
   const asked = () => calls.filter((c) => c[0] === "rules").length;
   await listeners.installed({ reason: "install" });
   await settle();
-  assert.deepEqual(store.rules.keys, { prevent: "shift", force: "ctrl+alt" });
+  assert.deepEqual(store.rules.keys, { prevent: "shift", force: "ctrl+alt", take: "" });
   assert.deepEqual(store.rules.menu, ["link", "all"], "Options' order kept, a name it doesn't know left out");
   assert.deepEqual(made(), ["mdm-link", "mdm-all"], "made again with Options' items");
   assert.equal(store.menus, "link all | video all exclude help");
@@ -56,15 +56,15 @@ import { ownAsk, ON } from "./helpers.mjs";
   // Keys Options doesn't offer, or the same for both: none, or the browser's.
   said.keys = { prevent: "meta", force: "ctrl+alt" };
   await ownAsk(listeners, { type: "state" }, "options.html");
-  assert.deepEqual(store.rules.keys, { prevent: "", force: "ctrl+alt" });
+  assert.deepEqual(store.rules.keys, { prevent: "", force: "ctrl+alt", take: "" });
   said.keys = { prevent: "alt", force: "alt" };
   await ownAsk(listeners, { type: "state" }, "options.html");
-  assert.deepEqual(store.rules.keys, { prevent: "alt", force: "" });
+  assert.deepEqual(store.rules.keys, { prevent: "alt", force: "", take: "" });
   // An app before them: Alt leaves a link to the browser, nothing forces one, every item.
   delete said.keys;
   delete said.menu;
   await ownAsk(listeners, { type: "state" }, "options.html");
-  assert.deepEqual([store.rules.keys, store.rules.menu], [{ prevent: "alt", force: "" }, ["link", "selected", "all", "images", "media"]]);
+  assert.deepEqual([store.rules.keys, store.rules.menu], [{ prevent: "alt", force: "", take: "" }, ["link", "selected", "all", "images", "media"]]);
   // A page that loads asks for them when old (15 s), not each time.
   const sender = { id: "ours", frameId: 0, url: "https://page.test/", tab: { id: 3, url: "https://page.test/" } };
   const fromPage = (m) => new Promise((r) => listeners.message(m, sender, (v) => r(JSON.parse(JSON.stringify(v)))));
@@ -117,6 +117,7 @@ import { ownAsk, ON } from "./helpers.mjs";
     const sent = [];
     const handlers = {};
     let changed = null;
+    const replayed = [];
     class Element {
       constructor(href, attrs = {}) {
         Object.assign(this, { href, attrs });
@@ -127,12 +128,21 @@ import { ownAsk, ON } from "./helpers.mjs";
       getAttribute(n) {
         return this.attrs[n] || "";
       }
+      dispatchEvent(ev) {
+        replayed.push({ type: ev.type, button: ev.button, shiftKey: Boolean(ev.shiftKey), altKey: Boolean(ev.altKey), ctrlKey: Boolean(ev.ctrlKey) });
+        return true;
+      }
+    }
+    class MouseEvent {
+      constructor(type, init = {}) {
+        Object.assign(this, { type, ...init });
+      }
     }
     const api = {
       runtime: { id: "ours", getManifest: () => ({}), sendMessage: async (m) => (sent.push(JSON.parse(JSON.stringify(m))), { ok: true }) },
       storage: { local: { get: async () => ({ rules }) }, onChanged: { addListener: (f) => (changed = f), removeListener() {} } },
     };
-    vm.runInNewContext(pageCode, { chrome: api, Element, URL, Promise, navigator: { platform }, addEventListener: (n, f) => (handlers[n] = f), removeEventListener() {} });
+    vm.runInNewContext(pageCode, { chrome: api, Element, MouseEvent, URL, Promise, navigator: { platform }, addEventListener: (n, f) => (handlers[n] = f), removeEventListener() {} });
     await settle();
     const click = (href, keys = {}, { type = "click", button = 0, trusted = true, attrs } = {}) => {
       const e = {
@@ -158,7 +168,7 @@ import { ownAsk, ON } from "./helpers.mjs";
       return e;
     };
     const last = () => sent.at(-1);
-    return { click, sent, last, change: (r) => changed({ rules: { newValue: r } }, "local") };
+    return { click, sent, last, replayed: () => replayed, change: (r) => changed({ rules: { newValue: r } }, "local") };
   };
   let p = await run({ rules: { keys: { prevent: "shift", force: "ctrl+alt" }, types: "ZIP", capture: true } });
   assert.deepEqual(p.sent, [{ type: "rules" }], "the top frame asks for fresh rules at its start");
@@ -217,7 +227,50 @@ import { ownAsk, ON } from "./helpers.mjs";
     p.click("https://x.test/a.zip", { altKey: true });
     assert.equal(p.sent.length > before && p.last().type === "bypass", altLeaves, `${JSON.stringify(rules)}: Alt`);
   }
-  ok("page.js: the keys to force or leave a link, exactly as held, changed at the next click; Command on a Mac");
+  // The take keys (none unless chosen): the click goes on as the page and the browser make it,
+  // and the background watches for the file it leads to; the same keys as another list's: none.
+  p = await run({ rules: { keys: { prevent: "alt", force: "ctrl+alt", take: "shift" } } });
+  e = p.click("https://host.test/file/42", { shiftKey: true });
+  assert.ok(e.defaultPrevented && e.stopped, "the keys' own click stopped (no window of Shift's)");
+  assert.deepEqual(p.last(), { type: "take", url: "https://host.test/file/42" });
+  await settle();
+  assert.equal(p.replayed().length, 1, "then the click again, plain: the page and the browser go on as for any click");
+  assert.deepEqual(p.replayed()[0], { type: "click", button: 0, shiftKey: false, altKey: false, ctrlKey: false }, "without the keys");
+  const t0 = p.sent.length;
+  p.click("https://host.test/file/42", { shiftKey: true }, { type: "auxclick", button: 1 });
+  assert.equal(p.sent.length, t0, "a middle click: nothing");
+  p = await run({ rules: { keys: { prevent: "alt", force: "ctrl+alt", take: "alt" } } });
+  p.click("https://host.test/file/42", { altKey: true });
+  assert.deepEqual(p.last(), { type: "bypass", url: "https://host.test/file/42" }, "Alt is the browser's: the take keys are none");
+  ok("page.js: the keys to force or leave a link, or to take the file it leads to, exactly as held, changed at the next click; Command on a Mac");
+}
+
+// A click with the take keys (page.js `take`): the tab is watched, and the first download it
+// leads to is DDM's whatever its type (sent as asked for, `explicit`), only that one; the next one
+// goes by Options' rules again. A page (HTML) is never the file.
+{
+  const { api, calls, listeners } = fakeApi({ firefox: false });
+  load(api, false);
+  const sender = { id: "ours", frameId: 0, url: "https://host.test/file/42", tab: { id: 7, url: "https://host.test/file/42", incognito: false } };
+  const send = (m) => new Promise((r) => listeners.message(m, sender, (v) => r(JSON.parse(JSON.stringify(v)))));
+  assert.deepEqual(await send({ type: "take", url: "https://host.test/file/42" }), { ok: true });
+  assert.deepEqual(await send({ type: "take", url: "javascript:alert(1)" }), { ok: false });
+  await settle();
+  // A page first (the file host's countdown page, downloaded as a file by a script): not it.
+  listeners.determining({ id: 1, url: "https://host.test/wait.html", finalUrl: "https://host.test/wait.html", filename: "wait.html", mime: "text/html", referrer: sender.url }, () => {});
+  await settle();
+  assert.equal(natives(calls).filter((m) => m.url === "https://host.test/wait.html" && m.explicit).length, 0, "a page is never the file");
+  // The file: a type Options don't take (.txt), DDM's all the same.
+  listeners.determining({ id: 2, url: "https://cdn.host.test/notes.txt", finalUrl: "https://cdn.host.test/notes.txt", filename: "notes.txt", mime: "text/plain", referrer: sender.url }, () => {});
+  await settle();
+  const taken = natives(calls).filter((m) => m.url === "https://cdn.host.test/notes.txt");
+  assert.equal(taken.length, 1, "the file the click led to");
+  assert.equal(taken[0].explicit, true, "whatever Options' rules say");
+  // Only that one: the next .txt goes by Options' rules (left to the browser).
+  listeners.determining({ id: 3, url: "https://cdn.host.test/more.txt", finalUrl: "https://cdn.host.test/more.txt", filename: "more.txt", mime: "text/plain", referrer: sender.url }, () => {});
+  await settle();
+  assert.equal(natives(calls).filter((m) => m.url === "https://cdn.host.test/more.txt").length, 0, "the next one: Options' rules");
+  ok("the take keys: the first file the click leads to is DDM's whatever its type, only that one, never a page");
 }
 
 // Download panels: the app's answer carries what the button shows over (videos, sound players),

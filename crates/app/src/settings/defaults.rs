@@ -82,6 +82,7 @@ impl Default for Settings {
             capture_min_kb: 0,
             key_prevent: mdm_ipc::capture::DEFAULT_KEY_PREVENT.into(),
             key_force: mdm_ipc::capture::DEFAULT_KEY_FORCE.into(),
+            key_take: String::new(),
             browser_menu_hidden: Vec::new(),
             regional: crate::regional::Regional::default(),
             category_dirs: Vec::new(),

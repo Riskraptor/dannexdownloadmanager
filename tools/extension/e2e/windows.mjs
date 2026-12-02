@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { root, work, LAB, WIN, until, Skip } from "./base.mjs";
-import { ourApps, clearLog } from "./app.mjs";
+import { ourApps, clearLog, data } from "./app.mjs";
 
 // Elsewhere they are not read (Win32 and UI Automation): the cases that need them are skipped.
 export const NO_UIA = "the app's windows are read through UI Automation (Windows only)";
@@ -124,12 +124,20 @@ foreach ($w in $A::RootElement.FindAll([System.Windows.Automation.TreeScope]::Ch
 }
 
 // #155: a stream handed over by `trigger` (the button over the player, the right-click menu)
-// reaches yt-dlp as its manifest, with the page's cookie and the page as referrer,
-// and yt-dlp reads it (Download Now enabled). Before, a player playing from a blob: sent the page
-// itself, and yt-dlp, not knowing the site, answered "Unsupported URL". The window's address,
-// and what yt-dlp asked the lab for.
+// reaches the Download video window as its manifest, which is read (Download Now enabled) with
+// the page's cookie and the page as referrer: by DDM itself (its log says so), else by yt-dlp.
+// Before, a player playing from a blob: sent the page itself, and yt-dlp, not knowing the site,
+// answered "Unsupported URL". The window's address, and who read it.
 export async function streamLookedUp(trigger, manifest, page, cookie) {
   const pid = appPid();
+  const logged = () => {
+    try {
+      return fs.readFileSync(path.join(data, "logs", "ddm.log"), "utf8");
+    } catch {
+      return "";
+    }
+  };
+  const logAt = logged().length;
   appWindows(pid, VIDEO_WINDOW);
   await until("the Download video window closed", 5000, () => !appWindows(pid).includes(VIDEO_WINDOW));
   await clearLog();
@@ -145,15 +153,15 @@ export async function streamLookedUp(trigger, manifest, page, cookie) {
     e.message += fs.existsSync(shot) ? ` (the window: ${shot})` : " (no capture)";
     throw e;
   });
-  // yt-dlp's requests carry the page as referrer (the extension's own fetch of a manifest, to
-  // know a stream served without its type, doesn't).
+  // The reader's requests (DDM's or yt-dlp's) carry the page as referrer (the extension's own
+  // fetch of a manifest, to know a stream served without its type, doesn't).
   const asked = async () => (await (await fetch(`${LAB}/_log`)).json()).filter((e) => e.referer === page);
   let ready = false;
   try {
-    ready = await until("yt-dlp's lookup (Download Now enabled)", 45000, () => videoReady(pid));
+    ready = await until("the stream read (Download Now enabled)", 45000, () => videoReady(pid));
   } catch (e) {
     const got = await asked();
-    throw new Error(`${e.message}; the window got ${address}; yt-dlp asked for ${got.map((x) => `${x.path} ${x.status}`).join(", ") || "nothing"}`);
+    throw new Error(`${e.message}; the window got ${address}; the lab was asked for ${got.map((x) => `${x.path} ${x.status}`).join(", ") || "nothing"}`);
   } finally {
     appWindows(pid, VIDEO_WINDOW);
   }
@@ -161,10 +169,11 @@ export async function streamLookedUp(trigger, manifest, page, cookie) {
   // The address with its query: #171's master and variants share one path.
   const full = (x) => `${x.path}${x.query ? `?${x.query}` : ""}`;
   const first = got.find((x) => full(x) === manifest);
-  if (!first) throw new Error(`yt-dlp didn't ask for ${manifest}: ${got.map(full).join(", ")}`);
-  if (got.some((x) => x.path === "/page")) throw new Error("yt-dlp was given the page too");
+  if (!first) throw new Error(`nothing asked for ${manifest} as the page: ${got.map(full).join(", ")}`);
+  if (got.some((x) => x.path === "/page")) throw new Error("the page was read too");
   if (!(first.cookie || "").includes(cookie)) throw new Error(`${manifest} without the cookie ${cookie}: ${first.cookie}`);
-  return `${address.replace(LAB, "")} read by yt-dlp${ready ? "" : "?"} (cookie, referrer)`;
+  const by = /Download video: read by DDM in \d+ ms, no yt-dlp/.test(logged().slice(logAt)) ? "DDM itself" : "yt-dlp";
+  return `${address.replace(LAB, "")} read by ${by}${ready ? "" : "?"} (cookie, referrer)`;
 }
 export const appPid = () => {
   const [pid] = ourApps();

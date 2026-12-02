@@ -85,7 +85,7 @@ const FRAME_TICKS: u64 = 1024 * 90_000 / RATE as u64;
 /// a PAT, a PMT, one PES of `FRAMES` silent ADTS frames whose PTS goes on from the segment
 /// before (with a PCR), then null packets with seeded payloads, so every segment of every track
 /// differs. Continuity counters go on from the segment before, as in one stream cut in pieces.
-fn ts_segment(track: usize, index: u32, len: usize) -> Vec<u8> {
+pub(crate) fn ts_segment(track: usize, index: u32, len: usize) -> Vec<u8> {
     let pts = u64::from(index) * u64::from(FRAMES) * FRAME_TICKS;
     let mut pes = vec![0x00, 0x00, 0x01, 0xc0, 0, 0, 0x80, 0x80, 5];
     pes.extend(timestamp(0x2, pts));
@@ -361,11 +361,16 @@ fn enc_iv(n: u64) -> [u8; 16] {
 
 /// `data` encrypted with AES-128-CBC and PKCS#7 padding, as an HLS server sends a piece.
 fn encrypt(data: &[u8], iv: &[u8; 16]) -> Vec<u8> {
+    aes_128(data, &ENC_KEY, iv)
+}
+
+/// `data` encrypted with `key` (AES-128-CBC, PKCS#7 padding) and `iv`.
+pub(crate) fn aes_128(data: &[u8], key: &[u8; 16], iv: &[u8; 16]) -> Vec<u8> {
     use aws_lc_rs::cipher::{
         AES_128, EncryptionContext, PaddedBlockEncryptingKey, UnboundCipherKey,
     };
     let key = PaddedBlockEncryptingKey::cbc_pkcs7(
-        UnboundCipherKey::new(&AES_128, &ENC_KEY).expect("a 16-byte key"),
+        UnboundCipherKey::new(&AES_128, key).expect("a 16-byte key"),
     )
     .expect("CBC");
     let mut out = data.to_vec();

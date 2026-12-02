@@ -26,6 +26,7 @@ fn choice(slot: &InfoSlot) -> crate::videodlg::VideoAdd {
             label: "720p".into(),
             merge: true,
         }),
+        direct: None,
     }
 }
 
@@ -57,6 +58,7 @@ fn a_video_is_a_duplicate_in_the_same_quality_only() {
     item.video = Some(model::VideoSpec {
         selector: SELECTOR.into(),
         subs: Default::default(),
+        ..Default::default()
     });
     assert!(same_video(&item, &page(), SELECTOR));
     assert!(!same_video(
@@ -159,6 +161,7 @@ fn video_row(id: u64, dir: &std::path::Path, name: &str, status: Status) -> Item
     i.video = Some(model::VideoSpec {
         selector: SELECTOR.into(),
         subs: Default::default(),
+        ..Default::default()
     });
     i
 }

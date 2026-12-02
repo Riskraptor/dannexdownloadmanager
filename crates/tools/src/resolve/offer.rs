@@ -3,6 +3,23 @@
 
 use super::*;
 
+/// Whether choice `c` of video `v` (choices made with `merge`) takes its picture and its sound
+/// as two streams, which ffmpeg joins: a resolution whose best picture, the one taken, has no
+/// sound of its own. The browser's quality menu says so on its row.
+pub fn joins(v: &Video, c: &Choice, merge: bool) -> bool {
+    let Some(h) = c
+        .selector
+        .strip_prefix("bv*[height=")
+        .and_then(|r| r.split(']').next())
+        .and_then(|h| h.parse::<u32>().ok())
+    else {
+        return false;
+    };
+    merge
+        && v.formats.iter().any(|f| f.audio && !f.video)
+        && picked(&v.formats, false, |f| f.video && f.height == Some(h)).is_some_and(|f| !f.audio)
+}
+
 /// Would merging (ffmpeg) bring a better video than the ones already carrying their sound (#351)?
 /// YouTube's only such format is 360p, and without a JavaScript runtime yt-dlp often has none:
 /// the list then holds the sound alone, so the window must say why.

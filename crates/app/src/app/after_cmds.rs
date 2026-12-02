@@ -473,6 +473,7 @@ impl App {
             subs: Default::default(),
             remember: None,
             preloaded: None,
+            direct: None,
         });
         self.dirty = true;
         // The phone shows the quality it is downloaded in.

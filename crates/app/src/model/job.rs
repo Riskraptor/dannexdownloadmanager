@@ -57,7 +57,14 @@ fn tool_snapshot(p: mdm_tools::video::Progress, url: &Url) -> mdm_engine::Snapsh
         V::Running if p.finishing => (State::Completing, p.place, None),
         V::Running => (State::Downloading, p.place, None),
         V::Done(f) => (State::Done, Some(f), None),
-        V::Failed(e) => (State::Failed, p.place, Some(e)),
+        // A video's failure in plain words (its English is in its log); a gallery's as it came.
+        V::Failed(e) => {
+            let said = match &p.failure {
+                Some(f) => crate::errors::video(f, url),
+                None => e,
+            };
+            (State::Failed, p.place, Some(said))
+        }
         V::Stopped => (State::Cancelled, p.place, None),
     };
     let size = p.total;
@@ -213,12 +220,22 @@ pub fn sub_notice(p: &mdm_tools::video::SubProblem, site: &str) -> String {
 
 /// A video download's choice (from "Download video from a page"): the page and yt-dlp's
 /// format selector.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct VideoSpec {
     pub selector: String,
     /// The subtitles saved with it (#68; none in a list saved before them).
     #[serde(default)]
     pub subs: mdm_tools::video::Subs,
+    /// A stream DDM reads and downloads itself, with no yt-dlp (`mdm_tools::direct`): its
+    /// manifest's address as first read (the download's address is it, until Refresh download
+    /// address gives another stream, or the page it plays on).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub direct: Option<String>,
+    /// Its streams as its last run took them (`mdm_tools::direct::Saved`, without cookies): a
+    /// later run goes on with them, from the pieces on the disk, asking nothing again until their
+    /// addresses are dead.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub saved: Option<mdm_tools::direct::Saved>,
 }
 
 #[cfg(test)]
@@ -241,6 +258,8 @@ mod tests {
             helper: None,
             place: None,
             finishing: false,
+            failure: None,
+            saved: None,
         }
     }
 

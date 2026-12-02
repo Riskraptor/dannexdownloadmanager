@@ -1,0 +1,132 @@
+//! A manifest or a playlist fetched as the stream's player fetched it, within its time and size,
+//! each redirect followed by hand (a client for each hop's server: its proxy and network
+//! adapter are that server's).
+
+use super::*;
+
+/// The most a manifest or a playlist may hold.
+pub const MAX_TEXT: usize = 8 * 1024 * 1024;
+const MAX_REDIRECTS: usize = 8;
+
+/// Why a text couldn't be had.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Refused {
+    /// Its address is dead or refused (401, 403, 404, 410): the status.
+    Dead(u16),
+    /// The network failed (no connection, one dropped, no answer in time).
+    Network(String),
+    /// Anything else (another status, too big, not text).
+    Other(String),
+}
+
+impl std::fmt::Display for Refused {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Refused::Dead(s) => write!(f, "the server answered {s}"),
+            Refused::Network(e) | Refused::Other(e) => f.write_str(e),
+        }
+    }
+}
+
+/// The text at `url` and the address it came from (after redirects), asked as `asked` says
+/// (`own`: the stream's own address, which the browser's cookie header was for).
+pub async fn text(
+    url: &Url,
+    own: &Url,
+    asked: &Asked,
+    opts: &mdm_engine::Options,
+) -> Result<(Url, String), Refused> {
+    let mut opts = opts.clone();
+    if let Some(agent) = &asked.user_agent {
+        opts.user_agent = agent.clone();
+    }
+    let mut url = url.clone();
+    for _ in 0..=MAX_REDIRECTS {
+        if !matches!(url.scheme(), "http" | "https") {
+            return Err(Refused::Other("not a web address".into()));
+        }
+        let client =
+            mdm_engine::hop_client(&opts, &url).map_err(|e| Refused::Other(e.to_string()))?;
+        let mut req = client.get(url.clone());
+        for (k, v) in asked.headers(&url, own) {
+            if !k.eq_ignore_ascii_case("user-agent") {
+                req = req.header(k, v);
+            }
+        }
+        let mut resp = req
+            .send()
+            .await
+            .map_err(|e| Refused::Network(e.to_string()))?;
+        let status = resp.status().as_u16();
+        match status {
+            301 | 302 | 303 | 307 | 308 => {
+                let to = resp
+                    .headers()
+                    .get(reqwest::header::LOCATION)
+                    .and_then(|l| l.to_str().ok())
+                    .ok_or_else(|| Refused::Other("a redirect to nowhere".into()))?;
+                url = url
+                    .join(to)
+                    .map_err(|_| Refused::Other("a redirect to a bad address".into()))?;
+            }
+            200..=299 => {
+                let mut body = Vec::new();
+                let mut known = false;
+                while let Some(chunk) = resp
+                    .chunk()
+                    .await
+                    .map_err(|e| Refused::Network(e.to_string()))?
+                {
+                    if body.len() + chunk.len() > MAX_TEXT {
+                        return Err(Refused::Other("too big for a manifest".into()));
+                    }
+                    body.extend_from_slice(&chunk);
+                    // A page or a file (what a player loaded may be either) is known from its
+                    // first bytes: never read whole, it is no manifest.
+                    if !known && body.len() >= START_LEN {
+                        known = true;
+                        if !may_be_manifest(&body) {
+                            return Ok((url, String::new()));
+                        }
+                    }
+                }
+                let text =
+                    String::from_utf8_lossy(body.strip_prefix(b"\xef\xbb\xbf").unwrap_or(&body))
+                        .into_owned();
+                return Ok((url, text));
+            }
+            401 | 403 | 404 | 410 => return Err(Refused::Dead(status)),
+            _ => return Err(Refused::Other(format!("the server answered {status}"))),
+        }
+    }
+    Err(Refused::Other("too many redirects".into()))
+}
+
+/// How much of an answer tells a manifest from a page or a file.
+const START_LEN: usize = 512;
+
+/// Whether `start`, an answer's first bytes, may begin a manifest as [`kind_of`] knows one: an
+/// HLS playlist's `#EXTM3U`, or XML (a declaration, a comment, a tag that may be `MPD`), after a
+/// byte-order mark and blanks. A web page (`<!doctype html>`, `<html>`) or a file's bytes never
+/// do.
+pub(crate) fn may_be_manifest(start: &[u8]) -> bool {
+    let s = start.strip_prefix(b"\xef\xbb\xbf").unwrap_or(start);
+    let s = &s[s.iter().take_while(|b| b.is_ascii_whitespace()).count()..];
+    if s.starts_with(b"#EXTM3U") || s.starts_with(b"<?") {
+        return true;
+    }
+    // A comment before the MPD element, or the element itself (`<MPD`, `<dash:MPD`).
+    if s.starts_with(b"<!--") {
+        return true;
+    }
+    let Some(tag) = s.strip_prefix(b"<") else {
+        return false;
+    };
+    let name: Vec<u8> = tag
+        .iter()
+        .take_while(|b| !b.is_ascii_whitespace() && **b != b'>' && **b != b'/')
+        .copied()
+        .collect();
+    let local = name.rsplit(|b| *b == b':').next().unwrap_or(&[]);
+    local == b"MPD" || tag.len() == name.len()
+}

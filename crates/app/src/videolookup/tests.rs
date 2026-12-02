@@ -17,6 +17,7 @@ fn look(address: &str, title: Option<&str>, store: Option<&str>) -> VideoLookup 
         title: title.map(str::to_owned),
         store_id: store.map(str::to_owned),
         prefetch: false,
+        stream: false,
     }
 }
 
@@ -749,21 +750,24 @@ fn lists_and_failures_are_said() {
         (failed.state.as_str(), failed.reason.as_deref()),
         (lookup::FAILED, Some(lookup::ERROR))
     );
-    assert_eq!(
-        failed.message.as_deref(),
-        Some("yt-dlp failed: Something new")
-    );
+    // Never yt-dlp's raw words: a general sentence (they go to the log).
+    let said = failed.message.unwrap();
+    assert!(said.starts_with("DDM couldn't read this video"), "{said}");
     // YouTube's reasons in plain words, in the menu too.
     *lock(&job.found) = Found::Failed(
         "yt-dlp failed: [youtube] x: Private video. Sign in if you've been granted access to this video".into(),
     );
     let private = l.poll(&job.token, now).message.unwrap();
     assert!(private.starts_with("This video is private"), "{private}");
-    *lock(&job.found) = Found::Failed("x".repeat(10_000));
-    assert_eq!(
-        l.poll(&job.token, now).message.unwrap().chars().count(),
-        MESSAGE_MAX
+    // #owner: a page that works once, read again: "not found", plainly.
+    *lock(&job.found) = Found::Failed(
+        "yt-dlp failed: [generic] Unable to download webpage: HTTP Error 404: Not Found (caused by <HTTPError 404: Not Found>)".into(),
     );
+    let gone = l.poll(&job.token, now).message.unwrap();
+    assert!(gone.starts_with("The video's page is gone"), "{gone}");
+    *lock(&job.found) = Found::Failed("x".repeat(10_000));
+    let long = l.poll(&job.token, now).message.unwrap();
+    assert!(long.chars().count() <= MESSAGE_MAX && !long.contains("xxx"));
     assert!(matches!(Found::of(Err("e".into()), true), Found::Failed(_)));
 }
 
@@ -858,4 +862,68 @@ fn the_choice_opens_download_video_with_its_quality() {
         panic!("one video");
     };
     assert_eq!(add.dest, folder.join("Its own title.mp4"));
+}
+
+/// A stream the page's player loaded (`VideoLookup::stream`, the lab's HLS stream): DDM reads it
+/// itself on the look-up's own thread, with no yt-dlp (the program given doesn't even exist),
+/// answers with its qualities ("joined" where the picture and the sound come apart), and the one
+/// picked opens Download video with the stream DDM read, for a download of its own.
+#[test]
+fn a_stream_the_player_loaded_is_read_with_no_yt_dlp() {
+    use crate::videodlg::{VideoDialog, VideoOut};
+    let rt = tokio::runtime::Runtime::new().unwrap();
+    let lab = rt
+        .block_on(mdm_labserver::LabServer::start(Default::default()))
+        .unwrap();
+    let master = lab.url("/hls/master.m3u8");
+    let mut l = Lookups::default();
+    let now = Instant::now();
+    let ask = VideoLookup {
+        stream: true,
+        ..look(&master, Some("Lab talk"), None)
+    };
+    let no_ytdlp = std::env::temp_dir().join("ddm-no-such-yt-dlp.exe");
+    let first = l.start(
+        &ask,
+        &sent(false, ""),
+        no_ytdlp,
+        true,
+        rt.handle().clone(),
+        now,
+    );
+    let token = first.token.clone().expect("a token");
+    let end = Instant::now() + Duration::from_secs(20);
+    let ready = loop {
+        let a = l.poll(&token, Instant::now());
+        if a.state != lookup::PENDING {
+            break a;
+        }
+        assert!(Instant::now() < end, "still looking");
+        std::thread::sleep(Duration::from_millis(20));
+    };
+    assert_eq!(ready.state, lookup::READY, "{ready:?}");
+    let labels: Vec<&str> = ready.choices.iter().map(|c| c.label.as_str()).collect();
+    assert_eq!(
+        &labels[..2],
+        ["\u{2066}720p MP4\u{2069}", "\u{2066}360p MP4\u{2069}"]
+    );
+    assert!(
+        ready.choices[0].joins,
+        "its picture and its sound come apart"
+    );
+    let p = l
+        .pick(&pick(&token, 0, None), false, Instant::now())
+        .unwrap();
+    assert!(
+        p.direct.is_some(),
+        "the stream DDM read goes with the choice"
+    );
+    let folder = std::env::temp_dir().join("ddm-direct-test").join("Video");
+    let dlg = VideoDialog::for_page(folder, &p.address, p.context.clone()).picked(p);
+    let Some(VideoOut::One(add)) = dlg.added() else {
+        panic!("one video");
+    };
+    assert!(add.direct.is_some(), "downloaded by DDM itself");
+    assert!(add.preloaded.is_none(), "no yt-dlp look-up to take");
+    assert_eq!(add.selector, "bv*[height=720]+ba/b[height=720]");
 }

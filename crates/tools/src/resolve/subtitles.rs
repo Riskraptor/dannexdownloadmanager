@@ -56,25 +56,6 @@ pub(super) fn tracks(raw: Option<std::collections::BTreeMap<String, Vec<RawSub>>
     out
 }
 
-/// Subtitle languages that come without names, as yt-dlp lists an HLS stream's (`de`, `und`):
-/// what [`tracks`] makes of them (`crate::manifest`).
-pub(crate) fn unnamed_tracks(codes: impl IntoIterator<Item = String>) -> Vec<Track> {
-    tracks(Some(
-        codes
-            .into_iter()
-            .map(|code| {
-                (
-                    code,
-                    vec![RawSub {
-                        name: None,
-                        url: None,
-                    }],
-                )
-            })
-            .collect(),
-    ))
-}
-
 /// A subtitle language offered in the video window (#68).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SubChoice {

@@ -328,6 +328,12 @@ async function pageMessage(m, sender) {
     bypass.set(m.url, { at: Date.now() });
     return { ok: true };
   }
+  // page.js: a link clicked with Options' keys to take the file it leads to (Keys...): the tab is
+  // watched for it.
+  if (m.type === "take" && typeof m.url === "string" && /^https?:/i.test(m.url) && m.url.length <= URL_MAX && tab.id !== undefined) {
+    await armTake(tab.id, m.url, page || "");
+    return { ok: true };
+  }
   // video.js: a player in this frame decrypts its media (#drm: MediaKeys, encrypted data). The
   // toolbar panel's Download video then says so for the tab, rather than send it.
   if (m.type === "drm") {
@@ -452,6 +458,8 @@ async function ownPageMessage(m) {
     await refreshRules();
     return fullStatus();
   }
+  // The options page's keys (Options → General → Keys..., in DDM too).
+  if (m.type === "set-keys") return setKeys(m);
   // The status and options pages' switch (the same as a click on the toolbar button).
   if (m.type === "pause") {
     await setPaused(m.paused);

@@ -134,6 +134,10 @@ pub struct Command {
     /// From the browser's download button over a video: open the Download video window for this
     /// page (its address; an embedded player's own).
     pub video_page: Option<String>,
+    /// With `video_page`: that address is what the player itself loaded (its stream, or its
+    /// file), not a page. A stream there is read by DDM itself, with no yt-dlp, whatever its
+    /// address looks like (no `.m3u8` or `.mpd` in it).
+    pub video_src: bool,
     /// The title of the page the button was clicked on: a video yt-dlp knows only by its address
     /// is named by it.
     pub video_title: Option<String>,
@@ -160,6 +164,10 @@ pub struct Command {
     pub video_cancel: Option<String>,
     /// From that button's menu: never show it on this site (a host name) again.
     pub panel_hide_site: Option<String>,
+    /// The extension's options page: Options → General → Keys... set there (the keys that leave
+    /// a clicked link to the browser, have DDM take it, have DDM take the file it leads to).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub click_keys: Option<ClickKeys>,
     /// From the browser's right-click menu: the links of a page or a selection, offered in the
     /// list window to pick from (the browser's `referer` and `cookies` go with them).
     pub links: Vec<String>,
@@ -205,6 +213,16 @@ pub struct BrowserCookie {
     pub expires: Option<f64>,
 }
 
+/// Options → General → Keys..., as the extension's options page sets them
+/// ([`Command::click_keys`]): each one of `capture::KEY_CHOICES` ("" none).
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
+#[serde(default)]
+pub struct ClickKeys {
+    pub prevent: String,
+    pub force: String,
+    pub take: String,
+}
+
 /// The video the browser's quality menu asks about ([`Command::video_lookup`]).
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
 #[serde(default)]
@@ -222,6 +240,9 @@ pub struct VideoLookup {
     /// own page), so the choices are ready when the menu opens: started only while no other
     /// look-up runs (a click always finds a place), and stopped by [`Command::video_cancel`].
     pub prefetch: bool,
+    /// `address` is what the page's player loaded itself (its stream's manifest, its own file),
+    /// not the page: DDM reads a stream itself, with no yt-dlp, when it can.
+    pub stream: bool,
 }
 
 /// A choice made in the browser's quality menu ([`Command::video_pick`]).

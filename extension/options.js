@@ -52,6 +52,50 @@ function render(s) {
   ready();
 }
 
+// Options → General → Keys..., as DDM keeps them: the keys held while clicking a link that leave
+// it to the browser, have DDM take it whatever it is, or have DDM take the file the click leads to
+// (only that one). A key chosen for one list leaves the others; DDM keeps the change.
+const KEY_CHOICES = ["", "alt", "ctrl", "shift", "ctrl+alt", "alt+shift", "ctrl+shift", "ctrl+alt+shift"];
+const KEY_LISTS = { prevent: "key-prevent", force: "key-force", take: "key-take" };
+const MAC_KEYS = /^Mac/i.test(navigator.platform || "");
+function keyName(k) {
+  if (!k) return t("options_key_none");
+  const names = MAC_KEYS ? { ctrl: "\u2318", alt: "\u2325", shift: "\u21e7" } : { ctrl: "Ctrl", alt: "Alt", shift: "Shift" };
+  return k.split("+").map((n) => names[n] || n).join("+");
+}
+let keys = { prevent: "alt", force: "ctrl+alt", take: "" };
+function showKeys() {
+  for (const [kind, id] of Object.entries(KEY_LISTS)) {
+    const list = $(id);
+    // A page without the lists (an older one): nothing to show.
+    if (!list || !list.options) continue;
+    if (!list.options.length) {
+      for (const k of KEY_CHOICES) list.append(new Option(keyName(k), k));
+    }
+    list.value = KEY_CHOICES.includes(keys[kind]) ? keys[kind] : "";
+  }
+}
+for (const [kind, id] of Object.entries(KEY_LISTS)) {
+  if (!$(id) || !$(id).addEventListener) continue;
+  $(id).addEventListener("change", async (e) => {
+    const k = e.target.value;
+    const next = { ...keys, [kind]: k };
+    // The same keys in another list: that one has none now.
+    if (k) for (const other of Object.keys(KEY_LISTS)) if (other !== kind && next[other] === k) next[other] = "";
+    keys = next;
+    showKeys();
+    const r = await ask({ type: "set-keys", ...keys });
+    if (r && r.keys) {
+      keys = r.keys;
+      showKeys();
+    }
+  });
+}
+ext.storage.local.get({ rules: null }).then((v) => {
+  if (v.rules && v.rules.keys) keys = { take: "", ...v.rules.keys };
+  showKeys();
+}, showKeys);
+
 // Turned off or on here, or by the toolbar button meanwhile: the page follows. The switch is drawn
 // from the change itself, with no question to DDM; a new status (DDM reached or not), or another
 // DDM paired or let go (rare, and what "reached" means changes), is asked of the background
@@ -62,6 +106,11 @@ $("take").addEventListener("change", async (e) => {
 });
 ext.storage.onChanged.addListener((changes, area) => {
   if (area !== "local") return;
+  // DDM's Options changed them (its rules asked again): the lists follow.
+  if (changes.rules && changes.rules.newValue && changes.rules.newValue.keys) {
+    keys = { take: "", ...changes.rules.newValue.keys };
+    showKeys();
+  }
   if (changes.status || changes.remote || (changes.paused && !last)) {
     show();
     return;

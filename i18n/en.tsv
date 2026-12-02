@@ -1219,8 +1219,8 @@
 #. window title (View → Choose columns): which columns the download list shows, and in what order
 	Choose columns	Choose columns
 #. text in the Options window
-#. Options → General → Keys...: the same keys were chosen for both lists
-	Choose different keys for the two.	Choose different keys for the two.
+#. Options → General → Keys...: the same keys were chosen for two of the lists
+	Choose different keys for each.	Choose different keys for each.
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber, third page's explanation
 	Choose how far to follow links and which files to collect.	Choose how far to follow links and which files to collect.
@@ -1641,6 +1641,9 @@
 #. text in the Download video window
 #. the Download video window (Linux, macOS): the key to the browser's cookies is in the system's keyring (GNOME Keyring, KWallet, the macOS keychain), which didn't give it; {browser} = its name
 	DDM couldn't get the key to {browser}'s cookies from the system's keyring. Unlock the keyring and look the page up again.	DDM couldn't get the key to {browser}'s cookies from the system's keyring. Unlock the keyring and look the page up again.
+#. text in the Download video window
+#. the Download video window, the browser's quality menu and a video's download: a failure DDM can't put in plain words; DDM's log (and the download's own) has the details
+	DDM couldn't read this video. Try again later, or from the Download video button over the video in your browser; the log has the details.	DDM couldn't read this video. Try again later, or from the Download video button over the video in your browser; the log has the details.
 #. text in the Download video window
 #. the Download video window: yt-dlp couldn't read the cookies of the browser chosen in Options; {browser} = its name, {error} = yt-dlp's words
 #. {error} = an error message (keep the braces as they are)
@@ -2670,6 +2673,9 @@
 #. text in the Options window
 #. Options → General → Keys...: over the list of keys (Ctrl+Alt by default) that have DDM download a clicked link whatever its type, as the browser's right-click command "Download with DDM" does
 	Hold these keys while clicking a link to have Dannex Download Manager download it, whatever its type:	Hold these keys while clicking a link to have Dannex Download Manager download it, whatever its type:
+#. text in the Options window
+#. Options → General → Keys...: over the list of keys (none by default) that have DDM take only the file a clicked link leads to: the link is followed as usual (a file host's page, its countdown), and the first file it leads to is DDM's, whatever its type; the page itself, its pictures and scripts never
+	Hold these keys while clicking a link to have Dannex Download Manager take the file it leads to, and only that file:	Hold these keys while clicking a link to have Dannex Download Manager take the file it leads to, and only that file:
 #. text in the Options window
 #. Options → General → Keys...: over the list of keys (Alt by default) that leave a clicked link to the browser
 	Hold these keys while clicking a link to let the browser download it instead of Dannex Download Manager:	Hold these keys while clicking a link to let the browser download it instead of Dannex Download Manager:
@@ -5273,6 +5279,9 @@
 #. text in the Options window
 #. tooltip of "Start Dannex Download Manager with the computer": started with the computer, DDM's window stays hidden, its icon in the notification area (system tray)
 	Started with the computer, it waits in the notification area	Started with the computer, it waits in the notification area
+#. message or event log entry in the main window
+#. event log entry: a video download started that DDM downloads itself, reading the stream the browser's player loaded, with no helper program
+	Started: the stream is read by DDM itself	Started: the stream is read by DDM itself
 #. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
 #. on the Dannex Player's picture while a torrent's video waits for its first pieces and no computer sharing it is connected yet
 	Starting... looking for peers	Starting... looking for peers
@@ -5589,6 +5598,9 @@
 	The DHT reached no one. A firewall, a VPN or the network may be blocking UDP, which the DHT and most trackers use.	The DHT reached no one. A firewall, a VPN or the network may be blocking UDP, which the DHT and most trackers use.
 #. text in errors.rs
 	the disk is full	the disk is full
+#. text in errors.rs
+#. a video's download failed: the disk refused its pieces (full, removed, no permission)
+	The disk refused the video's pieces (full, or the drive removed?). Make room, then Resume.	The disk refused the video's pieces (full, or the drive removed?). Make room, then Resume.
 #. text in the Options window
 #. Options → Remote → Files and reach → Files from phones go to: the default, the download folder sorted into category folders as a download is
 	The download folder, by category	The download folder, by category
@@ -5732,6 +5744,9 @@
 #. message or event log entry in the main window
 #. event log entry: the download has failed on the network for about an hour; it keeps trying by itself, every {minutes} minutes, and at once when the network is back
 	The network has been out for an hour; trying again every {minutes} minutes, and at once when it is back	The network has been out for an hour; trying again every {minutes} minutes, and at once when it is back
+#. text in errors.rs
+#. a video's download failed: the network stayed down longer than DDM waits for it; every piece downloaded so far is kept
+	The network stayed down too long. Every piece is kept: Resume goes on from them once you're online.	The network stayed down too long. Every piece is kept: Resume goes on from them once you're online.
 #. message or event log entry in the main window
 #. a download's log: after its conversion, the original file went to the Recycle Bin (the Trash) and the download is the new file
 	The original went to the Recycle Bin; the download is the new file	The original went to the Recycle Bin; the download is the new file
@@ -5740,6 +5755,12 @@
 #. text in a dialog box; text in the Options window
 #. the pairing prompt: the other computer cancelled, or its code ran out
 	The other computer cancelled.	The other computer cancelled.
+#. text in errors.rs
+#. a video's download failed: its stream's addresses expired, and the page it came from is gone (a page that works once, a removed video); {status} = the HTTP status it answered (404); every piece is kept; Refresh download address is the right-click menu's command, where a new page or stream link is pasted
+	The page this video came from is gone (HTTP {status}), and its stream's addresses expired. Every piece is kept: open the video's page again and give its link to Refresh download address (right-click) to go on.	The page this video came from is gone (HTTP {status}), and its stream's addresses expired. Every piece is kept: open the video's page again and give its link to Refresh download address (right-click) to go on.
+#. text in errors.rs
+#. a video's download failed: its stream's addresses expired, and the page it came from is gone; every piece is kept; Refresh download address is the right-click menu's command
+	The page this video came from is gone, and its stream's addresses expired. Every piece is kept: open the video's page again and give its link to Refresh download address (right-click) to go on.	The page this video came from is gone, and its stream's addresses expired. Every piece is kept: open the video's page again and give its link to Refresh download address (right-click) to go on.
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: what the Whole site template collects
 	The pages, three links deep, with their pictures, styles, scripts and media, saved in the site's folders with their links changed to open the saved copies: the site reads offline.	The pages, three links deep, with their pictures, styles, scripts and media, saved in the site's folders with their links changed to open the saved copies: the site reads offline.
@@ -5754,6 +5775,9 @@
 #. text in the Add torrent window
 #. a magnet link's lookup ran out of time: the peers that answered had no file list
 	The peers that answered may not have the file list yet. Look up again later, when more people share this torrent.	The peers that answered may not have the file list yet. Look up again later, when more people share this torrent.
+#. text in errors.rs
+#. a video's download failed at its end: ffmpeg couldn't join the picture and the sound, or convert the sound (MP3…); the streams are kept
+	The picture and the sound couldn't be joined (or the sound converted). Its streams are kept: Resume tries again; another quality may do.	The picture and the sound couldn't be joined (or the sound converted). Its streams are kept: Resume tries again; another quality may do.
 #. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
 #. why the Dannex Player couldn't play, with the reason
 #. {error} = an error message (keep the braces as they are)
@@ -5919,6 +5943,18 @@
 #. after a restart for an update that didn't install (headline); {to} the new version, {version} this one, like "2.0.2" and "2.0.1"
 #. {version} = a version number (keep the braces as they are)
 	The update to {to} didn't finish. You still have {version}.	The update to {to} didn't finish. You still have {version}.
+#. text in the Download video window
+#. the Download video window, the browser's quality menu and a video's download: the video's page answered "not found" (it was removed, or it was a page that works only once)
+	The video's page is gone (it answered "not found"). Open it again in your browser and use the Download video button over the video.	The video's page is gone (it answered "not found"). Open it again in your browser and use the Download video button over the video.
+#. text in errors.rs
+#. a video's download failed: the video's server kept answering with an error; {status} = its HTTP status number
+	The video's server kept refusing (HTTP {status}). Try again later: Resume goes on from what came.	The video's server kept refusing (HTTP {status}). Try again later: Resume goes on from what came.
+#. text in errors.rs
+#. a video's download failed: the video's server kept answering with errors
+	The video's server kept refusing. Try again later: Resume goes on from what came.	The video's server kept refusing. Try again later: Resume goes on from what came.
+#. text in errors.rs
+#. a video's download failed: its stream's addresses expired and there was no way to get new ones; every piece is kept; Refresh download address is the right-click menu's command, where a new page or stream link is pasted
+	The video's stream addresses expired. Every piece is kept: open the video's page again and give its link (or the stream's) to Refresh download address (right-click) to go on.	The video's stream addresses expired. Every piece is kept: open the video's page again and give its link (or the stream's) to Refresh download address (right-click) to go on.
 #. message or event log entry in the main window
 #. the kind of file View → Theme → Add a theme file lists: DDM's themes (TOML, JSON), Base16 schemes (YAML) and pywal's colors.json
 	Themes and colour schemes	Themes and colour schemes
@@ -7435,6 +7471,12 @@ extension	Download audio	Download audio
 #. button on the status page (an extension page that says whether the browser reaches Dannex Download Manager and how to fix it): opens the app's download page for this computer's system; keep the name Dannex Download Manager as it is
 extension	Download Dannex Download Manager	Download Dannex Download Manager
 #. text in the browser extension
+#. the extension's options page: label of a list of keys; holding them while clicking a link sends that link to Dannex Download Manager whatever its type; keep the short name DDM as it is
+extension	Download it with DDM, whatever it is	Download it with DDM, whatever it is
+#. text in the browser extension
+#. the extension's options page: label of a list of keys; holding them while clicking a link lets the click go on as usual (a file host's page, its countdown), and the first file it leads to is downloaded by Dannex Download Manager, and only that file (never the page, its pictures or scripts); keep the short name DDM as it is
+extension	Download only the file it leads to with DDM	Download only the file it leads to with DDM
+#. text in the browser extension
 #. command in the browser's right-click menu on selected text: download the links in the selection; keep the name Dannex Download Manager as it is
 extension	Download selected links with DDM	Download selected links with DDM
 #. text in the browser extension
@@ -7525,14 +7567,26 @@ extension	Its address is on Dannex Download Manager's list of addresses to leave
 #. why a download stayed with the browser: its file type isn't on the app's list; Options and File types are the app's window and its page, as the app names them
 extension	Its file type isn't on Dannex Download Manager's list (Options → File types).	Its file type isn't on Dannex Download Manager's list (Options → File types).
 #. text in the browser extension
+#. tooltip of a quality in the menu of qualities under the download button over a video, explaining its tag "joined": the picture and the sound are downloaded apart and the app joins them into one file
+extension	Its picture and its sound come apart: they are joined into one file	Its picture and its sound come apart: they are joined into one file
+#. text in the browser extension
 #. why a download stayed with the browser: its web site is on the app's list of sites not to take downloads from
 extension	Its site is on Dannex Download Manager's list of sites to leave alone (Options → File types).	Its site is on Dannex Download Manager's list of sites to leave alone (Options → File types).
+#. text in the browser extension
+#. a small tag on a quality in the menu of qualities under the download button over a video: the video's picture and its sound come apart, and the app joins them into one file; keep it very short
+extension	joined	joined
 #. text in the browser extension
 #. a step on the status page (an extension page that says whether the browser reaches Dannex Download Manager and how to fix it); keep the name Dannex Download Manager as it is
 extension	Keep this page open. It changes by itself when Dannex Download Manager is ready.	Keep this page open. It changes by itself when Dannex Download Manager is ready.
 #. text in the browser extension
+#. the extension's options page: title over three lists of keyboard keys (Alt, Ctrl, Shift…) held while clicking a link in a page; the same setting as Dannex Download Manager's Options → General → Keys...
+extension	Keys held while clicking a link	Keys held while clicking a link
+#. text in the browser extension
 #. link on the extension's status page under a note: opens the help page's section about it
 extension	Learn more	Learn more
+#. text in the browser extension
+#. the extension's options page: label of a list of keys; holding them while clicking a link leaves the download to the browser instead of Dannex Download Manager
+extension	Let the browser download it	Let the browser download it
 #. text in the browser extension
 #. title of the status page (an extension page that says whether the browser reaches Dannex Download Manager and how to fix it) while it asks for the first time; keep the name Dannex Download Manager as it is
 extension	Looking for Dannex Download Manager…	Looking for Dannex Download Manager…
@@ -7558,6 +7612,9 @@ extension	No newer version yet. The browser checks again by itself.	No newer ver
 #. text in the browser extension
 #. in the menu under the download button over a video: the app found no quality of the video it could download
 extension	No video to download here	No video to download here
+#. text in the browser extension
+#. the extension's options page: the choice in a list of keyboard keys that turns it off
+extension	None	None
 #. text in the browser extension
 #. a step on the status page (an extension page that says whether the browser reaches Dannex Download Manager and how to fix it)
 extension	Nothing after a minute? Restart the browser.	Nothing after a minute? Restart the browser.
@@ -7667,6 +7724,9 @@ extension	The download button is off on this site	The download button is off on 
 #. text in the browser extension
 #. headline of the extension's status page, and the first line of its toolbar button's tooltip: a download carried too much sign-in data (cookies) to hand over, so the browser kept it; keep the name Dannex Download Manager as it is
 extension	The last download couldn't go to Dannex Download Manager	The last download couldn't go to Dannex Download Manager
+#. text in the browser extension
+#. the extension's options page: a note under the three lists of keys held while clicking a link
+extension	The same as Keys... in Dannex Download Manager's Options. A key chosen for one list leaves the others.	The same as Keys... in Dannex Download Manager's Options. A key chosen for one list leaves the others.
 #. text in the browser extension
 #. on the extension's status page under its headline: a download carried too many cookies to hand over; keep the name Dannex Download Manager as it is
 extension	The site sent too much sign-in data. Sign out of the site and back in, then try again.	The site sent too much sign-in data. Sign out of the site and back in, then try again.

@@ -55,6 +55,7 @@ pub(super) fn video_command(
         None => m.referrer.clone().filter(|r| !r.is_empty()),
     };
     Ok(mdm_ipc::Command {
+        video_src: src.is_some(),
         video_page: Some(src.unwrap_or_else(|| m.url.clone())),
         video_title: m.title.clone().filter(|t| !t.trim().is_empty()),
         referer,
@@ -122,6 +123,7 @@ pub(super) fn menu_command(
                 .map(|t| t.chars().take(TITLE_MAX).collect());
             mdm_ipc::Command {
                 video_lookup: Some(mdm_ipc::VideoLookup {
+                    stream: src.is_some(),
                     address: src.unwrap_or_else(|| l.page.clone()),
                     title,
                     store_id: store(&l.store_id),

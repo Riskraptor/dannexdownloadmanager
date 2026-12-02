@@ -47,6 +47,9 @@ pub struct VideoAdd {
     /// The browser's quality menu's look-up the choice was made from, for the download's first
     /// run (videolookup.rs); none from this window, whose download looks the page up itself.
     pub preloaded: Option<Preloaded>,
+    /// The stream DDM read itself (the page's player's own, or a stream's address given here):
+    /// the download is DDM's own, with no yt-dlp.
+    pub direct: Option<Arc<mdm_tools::direct::Read>>,
 }
 
 /// Which helper is missing (coming by itself).
@@ -125,6 +128,10 @@ pub struct VideoDialog {
     /// Download File Info shows a download (its quality, Save to, its name, Start Download),
     /// not the page's list of qualities.
     single: bool,
+    /// The stream DDM read for the video shown (its choices are DDM's own to download), and
+    /// where a look-up of a stream's address puts it.
+    direct: Option<Arc<mdm_tools::direct::Read>>,
+    direct_found: Arc<Mutex<Option<Arc<mdm_tools::direct::Read>>>>,
 }
 
 /// What is installed in the tools folder: (folder, yt-dlp, ffmpeg).

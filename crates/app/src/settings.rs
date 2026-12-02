@@ -171,6 +171,10 @@ pub struct Settings {
     /// (`mdm_ipc::capture::KEY_CHOICES`; "" none). The extension's page.js goes by them.
     pub key_prevent: String,
     pub key_force: String,
+    /// Keys...: the keys that have DDM take the file a click leads to, only that one (off by
+    /// default).
+    #[serde(default)]
+    pub key_take: String,
     /// General → Customize DDM menu items...: the right-click items the browsers don't show
     /// (`mdm_ipc::capture::MENU_ITEMS`' names; empty: all of them).
     pub browser_menu_hidden: Vec<String>,

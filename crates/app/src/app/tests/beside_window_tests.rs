@@ -143,6 +143,7 @@ fn a_start_waits_only_for_removals_among_what_it_writes() {
     v.video = Some(crate::model::VideoSpec {
         selector: "b".into(),
         subs: Default::default(),
+        ..Default::default()
     });
     assert_eq!(Writes::of(&v), Writes::Stem("clip".into()));
 }
@@ -180,6 +181,7 @@ fn a_playlists_names_come_from_its_folder_read_beside_the_window() {
     intro.video = Some(crate::model::VideoSpec {
         selector: "b".into(),
         subs: Default::default(),
+        ..Default::default()
     });
     let items = [intro];
     let names = ["Talk.mp4", "Talk.mp4", "Intro.mp4", "Outro.mp4"];

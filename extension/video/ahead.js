@@ -54,9 +54,11 @@
       };
     }
 
-    // The lookup's question to the app, the click's or one asked ahead (`prefetch`): the one place
-    // it is asked.
-    const askLookup = (asked, prefetch) => send({ type: "video-lookup", ...asked, ...(prefetch ? { prefetch: true } : {}) });
+    // The lookup's question to the app, the click's or one asked ahead (`prefetch`: true, or
+    // "stream": only when the player plays a stream the tab loaded, which the app reads itself,
+    // with no yt-dlp): the one place it is asked.
+    const askLookup = (asked, prefetch) =>
+      send({ type: "video-lookup", ...asked, ...(prefetch ? { prefetch: prefetch === "stream" ? "stream" : true } : {}) });
 
     // What a lookup asked ahead is for: the page, what the player plays, and what is asked about it.
     // What the player plays counts only when the app is asked about it: one asked about its page
@@ -103,9 +105,15 @@
     // ---- asking ahead -----------------------------------------------------------------------------
     // The app's lookup takes seconds (yt-dlp reads the page), so it is asked before the click: when
     // the pointer reaches the button ("hover", anywhere), or rests over the video on that video's own
-    // page ("rest": a watch page, never a feed). One at a time; called off when the page or the video
-    // changes (the app then stops it, while nothing else holds it), never from a private window, and
-    // the app starts one only while no other lookup runs. The click takes it (takeAhead).
+    // page ("rest": a watch page, never a feed). A player playing a stream the tab loaded (an HLS or
+    // DASH manifest, which the app reads itself in a fraction of a second, no yt-dlp) is asked about
+    // as soon as it shows the button or plays ("stream", anywhere; the background asks the app only
+    // when there is such a stream). One at a time; called off when the page or the video changes
+    // (the app then stops it, while nothing else holds it), never from a private window, and the app
+    // starts one only while no other lookup runs. The click takes it (takeAhead).
+    // A video asked about as a stream that plays none: not asked so again for a while.
+    let streamless = { key: "", at: 0 };
+    const STREAMLESS_MS = 15000;
     function askAhead(v, why, tries = 0) {
       if (ctx.aheadOff || privateWindow || ctx.never || ctx.allowed !== true || !v || !v.isConnected || (ctx.menuOpen && ctx.panel === picks)) return;
       checkAhead();
@@ -123,14 +131,21 @@
       if (why === "rest" && !asksAhead(location.href, d.url, own)) return;
       const asked = askedOf(d, v);
       const key = aheadKey(v, asked);
+      if (why === "stream" && streamless.key === key && Date.now() - streamless.at < STREAMLESS_MS) return;
       // Asked already: taken while fresh; one the app didn't take (busy) asked again after a while.
       if (ctx.aheadJob && ctx.aheadJob.key === key && Date.now() - ctx.aheadJob.at < (ctx.aheadJob.usable ? AHEAD_KEEP_MS : 15000)) return;
       // Clicked already: the app has it (a click shares it), nothing to ask ahead.
       if (ctx.clicked && ctx.clicked.key === key && Date.now() - ctx.clicked.at < AHEAD_KEEP_MS) return;
       dropAhead();
       const a = { v, src: playedFor(v, asked), href: location.href, asked, key, at: Date.now(), reply: null, token: "", usable: false, taken: false };
-      a.promise = askLookup(asked, true).then((r) => {
+      a.promise = askLookup(asked, why === "stream" ? "stream" : true).then((r) => {
         a.reply = r || {};
+        // No stream of its own to read: nothing asked; another kind of asking ahead may ask.
+        if (why === "stream" && r && r.skipped) {
+          streamless = { key, at: Date.now() };
+          if (ctx.aheadJob === a) ctx.aheadJob = null;
+          return r;
+        }
         // No lookups here: not asked ahead again on this page.
         if (!r || r.fallback || r.gone) ctx.aheadOff = true;
         const s = r && r.lookup && typeof r.lookup === "object" ? r.lookup : {};

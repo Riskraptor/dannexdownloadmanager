@@ -13,6 +13,7 @@
 
 use std::io::{BufRead, BufReader};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Condvar, Mutex};
 use std::time::{Duration, Instant};
 
@@ -20,12 +21,16 @@ use crate::proc::{self, ProcError};
 use crate::servers;
 
 mod by_engine;
+mod direct_run;
+mod failure;
 mod files;
 mod lookup;
 mod meter;
 mod subtitles;
 mod supervise;
 
+pub use self::direct_run::DirectStart;
+pub use self::failure::*;
 pub use self::files::*;
 pub use self::lookup::*;
 pub use self::subtitles::*;
@@ -33,6 +38,7 @@ pub use self::supervise::*;
 
 // What only the parts share (each takes it, and this module's imports, with `use super::*`).
 use self::by_engine::*;
+use self::direct_run::kept_first;
 use self::meter::*;
 
 #[derive(Clone, Debug, PartialEq)]
@@ -71,6 +77,11 @@ pub struct Progress {
     /// Its streams are all in: joined, merged or made the file asked for now (an MP3), no byte
     /// more to come. Its share and its time left mean nothing then.
     pub finishing: bool,
+    /// Why it failed, for the person (`State::Failed` holds the English words, with details).
+    pub failure: Option<Failure>,
+    /// Its streams as this run takes them (`crate::direct::Saved`): the app keeps them with the
+    /// download, and a later run goes on with them (`VideoJob::begin_saved`).
+    pub saved: Option<crate::direct::Saved>,
 }
 
 pub struct VideoJob {
@@ -79,6 +90,8 @@ pub struct VideoJob {
     progress: Arc<Mutex<Progress>>,
     /// The engine's download of a stream, while one is under way (#769).
     current: Arc<crate::streams::Current>,
+    /// Set by [`VideoJob::stop`]: ffmpeg's joining and converting stop with it.
+    stop: Arc<AtomicBool>,
 }
 
 impl VideoJob {
@@ -141,10 +154,12 @@ impl VideoJob {
         )?;
         let job = VideoJob::running(cookies.is_none(), engine.as_ref());
         let (exe, url) = (exe.to_owned(), url.to_owned());
+        let convert = crate::resolve::audio_conversion(selector).map(|_| selector.to_owned());
         let by_engine = engine.map(|engine| ByEngine {
             engine,
             choose: plan.choose.clone(),
             current: job.current.clone(),
+            convert,
         });
         let (progress, child) = (job.progress.clone(), job.child.clone());
         std::thread::spawn(move || {
@@ -177,6 +192,30 @@ impl VideoJob {
         preloaded: Option<Preloaded>,
         engine: Option<crate::streams::Engine>,
     ) -> Result<VideoJob, ProcError> {
+        Self::begin_saved(
+            exe, url, selector, place, rate, ffmpeg, expected, browser, subs, preloaded, engine,
+            None,
+        )
+    }
+
+    /// [`VideoJob::begin`], going on first with what an earlier run kept (`saved`, its streams
+    /// begun in pieces on the disk) without looking the page up (`kept_first`): the page is asked
+    /// again only when the streams' addresses are dead.
+    #[allow(clippy::too_many_arguments)]
+    pub fn begin_saved(
+        exe: &Path,
+        url: &str,
+        selector: &str,
+        place: impl FnOnce() -> PathBuf + Send + 'static,
+        rate: Option<u64>,
+        ffmpeg: Option<&Path>,
+        expected: Option<u64>,
+        browser: &proc::FromBrowser,
+        subs: &Subs,
+        preloaded: Option<Preloaded>,
+        engine: Option<crate::streams::Engine>,
+        saved: Option<crate::direct::Saved>,
+    ) -> Result<VideoJob, ProcError> {
         proc::safe(url)?;
         let preloaded = preloaded.filter(|p| p.selector == selector);
         // The browser's cookie file is written on the job's own thread too (#743).
@@ -184,8 +223,13 @@ impl VideoJob {
         let job = VideoJob::running(!prepared.has_cookies(), engine.as_ref());
         let (exe, url, selector) = (exe.to_owned(), url.to_owned(), selector.to_owned());
         let (ffmpeg, subs) = (ffmpeg.map(Path::to_owned), subs.clone());
-        let (progress, child, current) =
-            (job.progress.clone(), job.child.clone(), job.current.clone());
+        let (progress, child, current, stop) = (
+            job.progress.clone(),
+            job.child.clone(),
+            job.current.clone(),
+            job.stop.clone(),
+        );
+        let convert = crate::resolve::audio_conversion(&selector).map(|_| selector.clone());
         std::thread::spawn(move || {
             // Kept as long as the run.
             let (theirs, _cookies) = match prepared.write() {
@@ -234,7 +278,25 @@ impl VideoJob {
                 engine,
                 choose: plan.choose.clone(),
                 current,
+                convert,
             });
+            // What an earlier run began in pieces: gone on with first, the page not asked.
+            if let (Some(k), Some(b)) = (&saved, &by_engine)
+                && kept_first(
+                    k,
+                    &dir.join(format!("{stem}.mp4")),
+                    &exe,
+                    &url,
+                    &theirs,
+                    &plan.choose,
+                    ffmpeg.as_deref(),
+                    b,
+                    &progress,
+                    &stop,
+                )
+            {
+                return;
+            }
             run_job(
                 &exe, &url, &plan, &theirs, &progress, &child, preloaded, by_engine,
             );
@@ -272,10 +334,13 @@ impl VideoJob {
                 helper: None,
                 place: None,
                 finishing: false,
+                failure: None,
+                saved: None,
             })),
             current: Arc::new(crate::streams::Current::new(
                 engine.and_then(|e| e.opts.speed_limit),
             )),
+            stop: Arc::new(AtomicBool::new(false)),
         }
     }
 
@@ -290,6 +355,11 @@ impl VideoJob {
         p
     }
 
+    /// Its streams as this run takes them ([`Progress::saved`]), for the download to keep.
+    pub fn saved(&self) -> Option<crate::direct::Saved> {
+        self.progress.lock().unwrap().saved.clone()
+    }
+
     /// Whether its total is the real size ([`Progress::exact`]), read without copying its
     /// progress.
     pub fn size_exact(&self) -> Option<bool> {
@@ -299,6 +369,7 @@ impl VideoJob {
     /// Stop (the partial file stays; starting again continues it).
     pub fn stop(&self) {
         self.progress.lock().unwrap().state = State::Stopped;
+        self.stop.store(true, Ordering::SeqCst);
         self.current.cancel();
         if let Some(s) = self.child.lock().unwrap().as_mut() {
             s.kill();

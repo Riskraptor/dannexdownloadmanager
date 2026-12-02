@@ -3,13 +3,15 @@
 // playlists and every segment, as a real player would, so a browser extension watching the
 // network sees them. It decodes nothing; its <video> (data-player, else #player) gets a
 // MediaSource (a blob: address) like a real player's. When every player on the page is done,
-// <body data-stream> is "done" (or "error", with the reason in data-stream-error).
+// <body data-stream> is "done" (or "error", with the reason in data-stream-error). data-buffer=N:
+// only each playlist's first N segments, as a player buffers ahead (/tube's pages).
 "use strict";
 (() => {
   const script = document.currentScript;
   const manifest = new URL(script.dataset.manifest, location.href);
   const video = document.getElementById(script.dataset.player || "player");
   const players = document.querySelectorAll("script[data-manifest]").length;
+  const buffer = Number(script.dataset.buffer) > 0 ? Number(script.dataset.buffer) : Infinity;
 
   const fetchOk = async (url) => {
     const r = await fetch(url);
@@ -26,7 +28,7 @@
     const audio = /URI="([^"]+)"/.exec(l.find((x) => x.startsWith("#EXT-X-MEDIA:TYPE=AUDIO")) || "");
     for (const p of [variant, audio && audio[1]].filter(Boolean)) {
       const playlist = new URL(p, master);
-      for (const seg of lines(await text(playlist)).filter((x) => !x.startsWith("#"))) {
+      for (const seg of lines(await text(playlist)).filter((x) => !x.startsWith("#")).slice(0, buffer)) {
         await bytes(new URL(seg, playlist));
       }
     }

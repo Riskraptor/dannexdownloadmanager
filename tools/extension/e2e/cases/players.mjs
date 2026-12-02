@@ -1,4 +1,4 @@
-// The cases: the video button over a page's players, their streams handed over and read by yt-dlp.
+// The cases: the video button over a page's players, their streams handed over and read.
 import { LAB, sleep, until, Skip } from "../base.mjs";
 import { ytdlp, clearLog, keptNothing } from "../app.mjs";
 import { streamLookedUp, appPid } from "../windows.mjs";
@@ -183,9 +183,10 @@ export const PLAYER_CASES = {
   },
 
   // #155: an HLS or DASH player (playing from a blob:) handed to DDM, by the button over it and the
-  // right-click menu: yt-dlp gets the stream's manifest, with
-  // the cookie and the page as referrer, and reads it. Needs a yt-dlp (E2E_YTDLP, else one on
-  // PATH): the test instance uses it as the person's own copy (Helpers).
+  // right-click menu: the Download video window gets the stream's manifest and reads it, with the
+  // cookie and the page as referrer: DDM itself, no yt-dlp (the report says which read it). Needs
+  // a yt-dlp (E2E_YTDLP, else one on PATH) for what DDM doesn't read: the test instance uses it as
+  // the person's own copy (Helpers).
   async streams(t) {
     if (!ytdlp) throw new Skip("no yt-dlp (E2E_YTDLP or PATH)");
     const cookie = `sid155=${t.name}`;
@@ -215,12 +216,17 @@ export const PLAYER_CASES = {
       const page = await t.session.evaluate("location.href");
       const v = await rect(t.session, "#player");
       // The button over the player: its qualities' menu, then "Open in…" (openInMdm).
-      done.push(await named(`${kind} button`, () => streamLookedUp(async () => {
-        const b = await hover(t.session, v);
-        if (!b) throw new Error("no button over the stream's player");
-        await t.session.mouse(b.l + 14, (b.t + b.b) / 2, "click");
-        await openInMdm(t.session, appPid());
-      }, manifest, page, cookie)));
+      done.push(await named(`${kind} button`, async () => {
+        const read = await streamLookedUp(async () => {
+          const b = await hover(t.session, v);
+          if (!b) throw new Error("no button over the stream's player");
+          await t.session.mouse(b.l + 14, (b.t + b.b) / 2, "click");
+          await openInMdm(t.session, appPid());
+        }, manifest, page, cookie);
+        // The player's own stream, whatever its address: DDM's to read, no yt-dlp.
+        if (!read.includes("read by DDM itself")) throw new Error(`${read}: not read by DDM itself`);
+        return read;
+      }));
       // The right-click menu on the player (Firefox: its menu can be driven headless).
       if (t.session.menu) {
         done.push(await named(`${kind} menu`, () => streamLookedUp(async () => {

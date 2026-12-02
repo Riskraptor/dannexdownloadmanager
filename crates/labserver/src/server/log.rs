@@ -33,6 +33,9 @@ pub struct LogEntry {
     /// The `Referer` header.
     #[serde(default)]
     pub referer: Option<String>,
+    /// The `Origin` header (a player's request for another site's file carries its page's).
+    #[serde(default)]
+    pub origin: Option<String>,
     /// The `Sec-Fetch-Mode` header, which browsers send and programs don't (`browser_only`).
     #[serde(default)]
     pub sec_fetch_mode: Option<String>,
@@ -61,8 +64,8 @@ pub struct LogEntry {
     pub body_len: u64,
     pub bytes_sent: u64,
     /// `complete`, `dropped` (fault), `aborted` (client closed early), `head`, `error`,
-    /// `expired`, `fault:*` (the fault that answered), `method` (405), `form` (403, the form
-    /// lacked its field), `see_other` (303).
+    /// `expired`, `fault:*` (the fault that answered; the tube's `fault:network-down`), `method`
+    /// (405), `form` (403, the form lacked its field), `see_other` (303).
     pub outcome: String,
     pub rate: Option<u64>,
     pub drop_at: Option<u64>,
@@ -123,6 +126,11 @@ pub struct Pending {
     pub(super) changed: Notify,
 }
 
+/// The log's outcome of an answer a route made fail on purpose (a response extension), in place
+/// of `complete`: the tube's pieces dropped while "the network is down".
+#[derive(Clone, Copy, Debug)]
+pub struct Outcome(pub &'static str);
+
 /// Logs a request to a route answered from memory (pages, streams), whose length is known.
 pub(super) async fn log_simple(
     State(shared): State<Arc<Shared>>,
@@ -147,7 +155,11 @@ pub(super) async fn log_simple(
     let len = resp.body().size_hint().exact().unwrap_or(0);
     entry.body_len = len;
     entry.bytes_sent = if head { 0 } else { len };
-    let outcome = if head { "head" } else { "complete" };
+    let outcome = match resp.extensions().get::<Outcome>() {
+        _ if head => "head",
+        Some(o) => o.0,
+        None => "complete",
+    };
     shared.record(entry, resp.status().as_u16(), outcome);
     resp
 }

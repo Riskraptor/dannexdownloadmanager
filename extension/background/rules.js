@@ -6,7 +6,7 @@
 
 // {types, capture, captureOff, excludedSites, excludedAddresses, opened, minKb, keys, menu, store, at};
 // null until first asked. `captureOff`: why `capture` is false (a host before #208 doesn't say).
-// `keys`: Options → General → Keys... ({prevent, force}, page.js holds a click by them); `menu`:
+// `keys`: Options → General → Keys... ({prevent, force, take}, page.js holds a click by them); `menu`:
 // the right-click items to show (Customize DDM menu items, MENUS' names).
 let rules = null;
 
@@ -18,15 +18,28 @@ async function storedRules() {
 // The key combinations Options offers (mdm_ipc::capture::KEY_CHOICES), "" none.
 const KEY_CHOICES = ["", "alt", "ctrl", "shift", "ctrl+alt", "alt+shift", "ctrl+shift", "ctrl+alt+shift"];
 // Options' defaults: Alt leaves a link to the browser, Ctrl+Alt has DDM take any link.
-const DEFAULT_KEYS = { prevent: "alt", force: "ctrl+alt" };
+const DEFAULT_KEYS = { prevent: "alt", force: "ctrl+alt", take: "" };
 
 // The keys the host said, each one Options offers (the same for both: the browser's). A host
 // before Keys... says none: Alt leaves a link to the browser, as it always did, and nothing forces.
 function keysOf(said) {
-  if (!said || typeof said !== "object") return { prevent: "alt", force: "" };
+  if (!said || typeof said !== "object") return { prevent: "alt", force: "", take: "" };
   const prevent = KEY_CHOICES.includes(said.prevent) ? said.prevent : "";
   const force = KEY_CHOICES.includes(said.force) && said.force !== prevent ? said.force : "";
-  return { prevent, force };
+  const take = KEY_CHOICES.includes(said.take) && said.take !== prevent && said.take !== force ? said.take : "";
+  return { prevent, force, take };
+}
+
+// The extension's options page: Options → General → Keys... chosen there. Kept at once (page.js
+// goes by them from the next click) and told to DDM, whose Options keep them; keys chosen twice
+// keep their first meaning, as DDM keeps them.
+async function setKeys(m) {
+  const keys = keysOf({ prevent: m.prevent, force: m.force, take: m.take });
+  const r = (await storedRules()) || { types: DEFAULT_TYPES, capture: true, excludedSites: "", excludedAddresses: [], opened: false, minKb: 0, menu: MENU_NAMES, at: 0 };
+  rules = { ...r, keys };
+  await ext.storage.local.set({ rules });
+  const reply = await native({ setKeys: keys });
+  return { ok: Boolean(reply.ok), keys };
 }
 
 // One question at a time: callers meanwhile get its answer.

@@ -149,7 +149,7 @@ fn rules_hand_off_and_the_status_per_browser() {
     assert_eq!(rules["version"], env!("CARGO_PKG_VERSION"));
     assert_eq!(
         rules["keys"],
-        serde_json::json!({ "prevent": "shift", "force": "ctrl+alt" })
+        serde_json::json!({ "prevent": "shift", "force": "ctrl+alt", "take": "" })
     );
     assert_eq!(
         rules["menu"],

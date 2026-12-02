@@ -85,6 +85,8 @@ fn the_video_button_asks_the_rules() {
         cmd.video_page.as_deref(),
         Some("https://cdn.test/v/master.m3u8?t=1")
     );
+    // The player's own: the app reads a stream there itself, whatever its address.
+    assert!(cmd.video_src);
     assert_eq!(cmd.referer.as_deref(), Some("https://www.quiet.test/watch"));
     assert_eq!(cmd.cookies.as_deref(), Some("cdn=1"));
     assert_eq!(
@@ -111,6 +113,7 @@ fn the_video_button_asks_the_rules() {
         cmd.video_page.as_deref(),
         Some("https://www.quiet.test/watch")
     );
+    assert!(!cmd.video_src, "a page is yt-dlp's to read");
     assert_eq!(
         cmd.video_title.as_deref(),
         Some("A talk about download managers")
@@ -148,6 +151,17 @@ fn the_video_button_asks_the_rules() {
     let m: Message =
         serde_json::from_str(r#"{"hideSite":"tube.test","openOptions":false}"#).unwrap();
     assert_eq!(m.hide_site.as_deref(), Some("tube.test"));
+    // The extension's options page: the keys set there, for the app's Options.
+    let m: Message =
+        serde_json::from_str(r#"{"setKeys":{"prevent":"alt","force":"","take":"Shift"}}"#).unwrap();
+    assert_eq!(
+        m.set_keys,
+        Some(SetKeys {
+            prevent: "alt".into(),
+            force: String::new(),
+            take: "Shift".into(),
+        })
+    );
 }
 
 /// `hello` and `rules` say the host and its app have the quality menu; nothing else does.
@@ -209,6 +223,7 @@ fn the_quality_menus_messages_become_the_apps_questions() {
             title: Some("A talk about download managers".into()),
             store_id: Some("firefox-container-2".into()),
             prefetch: false,
+            stream: true,
         }),
         "the video's own stream, with its page's title"
     );

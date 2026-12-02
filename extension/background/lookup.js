@@ -224,7 +224,10 @@ ext.tabs.onUpdated.addListener((id, change) => {
 async function videoLookup(m, page, sender) {
   if (await remoteTarget()) return { fallback: true };
   const tab = sender.tab || {};
-  const prefetch = m.prefetch === true;
+  const prefetch = m.prefetch === true || m.prefetch === "stream";
+  // Asked ahead because the player plays a stream (video.js): only when the tab loaded one for it,
+  // which the app reads itself with no yt-dlp; else nothing is asked.
+  const streamOnly = m.prefetch === "stream";
   // Never asked ahead from a private window: only a click sends its page to the app there.
   if (prefetch && tab.incognito) return { skipped: true };
   if (!(await readStatus()).videoLookup) {
@@ -236,6 +239,7 @@ async function videoLookup(m, page, sender) {
   }
   const seen = {};
   const v = await videoTarget(m, page, sender, seen);
+  if (streamOnly && !(v && v.src && loadedStream(tab.id, v.src))) return { skipped: true };
   if (!v) return { ok: false, why: isYouTube(page) ? "unnamed" : "feed" };
   const key = `${v.own} ${v.src}`;
   if (prefetch) cancelAhead(tab.id, key);
@@ -256,7 +260,10 @@ async function videoLookup(m, page, sender) {
     cookieJar: v.cookieJar,
     private: Boolean(tab.incognito),
   });
-  const [reply, said] = await Promise.all([asking, pageSays.catch(() => null)]);
+  // The page's word is waited for only a moment past the app's answer: the menu never waits for
+  // a slow manifest server (the app reads the stream itself, and its own list follows anyway).
+  const reply = await asking;
+  const said = await Promise.race([pageSays.catch(() => null), new Promise((done) => setTimeout(() => done(null), PAGE_GRACE_MS))]);
   if (reply.lookup && typeof reply.lookup === "object") {
     if (prefetch && lookupToken(reply.lookup.token) && tab.id !== undefined) ahead.set(tab.id, { token: reply.lookup.token, key, url: tab.url || page });
     return { lookup: reply.lookup, ...(said ? { page: said } : {}) };
@@ -269,6 +276,11 @@ async function videoLookup(m, page, sender) {
   return { fallback: true };
 }
 
+// Whether `src` is a stream (HLS, DASH) tab `tabId` loaded, not copy-protected.
+function loadedStream(tabId, src) {
+  return ((media.get(tabId) || { items: [] }).items || []).some((it) => it.url === src && isStream(it) && !it.drm);
+}
+
 // A lookup asked ahead that video.js no longer wants (its page or its video changed).
 async function videoCancel(m, sender) {
   if (!lookupToken(m.token) || (await remoteTarget())) return { ok: true };
@@ -278,6 +290,9 @@ async function videoCancel(m, sender) {
   await native({ videoCancel: { token: m.token } });
   return { ok: true };
 }
+
+// How long past the app's answer the page's own qualities are waited for.
+const PAGE_GRACE_MS = 200;
 
 // The token is the app's, from the lookup's answer; it means nothing to anyone else.
 const lookupToken = (token) => typeof token === "string" && token.length > 0 && token.length <= 200;

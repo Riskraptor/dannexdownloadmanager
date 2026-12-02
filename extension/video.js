@@ -333,6 +333,9 @@
     position();
     if (!pill.classList.contains("shown")) requestAnimationFrame(() => pill.classList.add("shown"));
     if (!raf) raf = requestAnimationFrame(tick);
+    // A stream the player plays, which the app reads itself: its qualities asked as the button
+    // shows, so they are there when the menu opens.
+    askAhead(v, "stream");
   }
 
   // `now`: at once and whatever has the focus (dismissed, the video gone).
@@ -879,6 +882,9 @@
     // Options' settings (eligible goes by them) as the app's answer says.
     ask().then(() => {
       if (!(v instanceof HTMLVideoElement) || allowed !== true || !eligible(v)) return;
+      // A stream it plays (anywhere, a feed's too: the app reads it itself, no yt-dlp), else its
+      // own page's video.
+      askAhead(v, "stream");
       askAhead(v, "rest");
       // A Short: asked once it has played a moment (asksAhead's `settled`), not as it is swiped past.
       if (/^\/shorts\//.test(location.pathname) && !v.paused) {

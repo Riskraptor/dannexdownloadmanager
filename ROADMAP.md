@@ -163,6 +163,14 @@ These ship in a later version, when they're ready.
   download folder (or a folder you pick, or asked each time, or that phone's own), resumed after a
   drop; the computer sends files and links to a phone, which gets them when it comes back; each
   send's state shown, sent again in one click; the phone hears everything as it happens
+- ✅ Videos a page's player streams (HLS, DASH): DDM reads the stream itself and downloads it
+  without yt-dlp; the button's menu has its qualities at once, and says when a picture and its
+  sound are joined
+- ✅ Streams that never give up: the network waited for, pieces named or served as pictures taken
+  by what they hold, a resume that goes on with the stream it had, a page that's gone said
+  plainly with every piece kept for Refresh download address; every failure in plain words
+- ✅ Keys that take only the file a click leads to (a file host's button), set in Options or on the
+  extension's options page
 
 ### Being built
 

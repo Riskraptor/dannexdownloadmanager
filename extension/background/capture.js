@@ -44,10 +44,110 @@ function colabRuntimeProxy(...urls) {
   });
 }
 
-// The file name to offer the app the download under (`{name}`), or why Options leave it to
-// the browser (`{left, name}`), or null: the browser keeps it and there is nothing to say (not a
-// web address, paused, Alt held, a form that can't be posted again, DDM not reached).
-async function candidate(item, url) {
+// ---- a click held with Options' keys to take the file it leads to (Keys..., page.js `take`) ----
+// The click goes on as the page and the browser make it (a file host's page, its countdown, its
+// second button); the first file it leads to, in that tab or one it opens, within TAKE_MS, is
+// DDM's whatever its type, size or site, and only that one. Only what the browser itself would
+// download or show as a page load's answer can be it: never the page (HTML), nor the scripts,
+// styles, pictures or other requests the page makes meanwhile. A file the browser would show (a
+// PDF, a video in a tab) is made a download for it: Chromium, a session rule for that tab alone
+// (`TAKE_RULE`); Firefox, from its answer (firefox-answers.js).
+const TAKE_MS = 120000;
+const TAKE_RULE = 900;
+const takes = new Map(); // tab id -> {at, url, page}
+// Kept for the session too: a file host's countdown outlasts an idle service worker. Read back as
+// the background starts (a rule left from before it stopped follows what is still armed).
+const takesBack = (ext.storage.session ? ext.storage.session.get({ takes: [] }) : Promise.resolve({ takes: [] }))
+  .then((v) => {
+    for (const [id, t] of Array.isArray(v.takes) ? v.takes : []) {
+      if (t && Date.now() - t.at < TAKE_MS) takes.set(id, t);
+    }
+  })
+  .catch(() => {})
+  .then(() => syncTakeRule())
+  .catch(() => {});
+function keepTakes() {
+  if (ext.storage.session) ext.storage.session.set({ takes: [...takes.entries()] }).catch(() => {});
+}
+
+async function armTake(tabId, url, page) {
+  await takesBack;
+  forget(takes, TAKE_MS);
+  takes.set(tabId, { at: Date.now(), url, page });
+  keepTakes();
+  await syncTakeRule();
+  // Its time up: the tab goes back to what it was.
+  setTimeout(() => syncTakeRule().catch(() => {}), TAKE_MS + 1000);
+}
+
+// A tab the armed one opens (the link opened in a new tab or window) is armed with it.
+ext.tabs.onCreated.addListener((tab) => {
+  const from = tab.openerTabId !== undefined && takes.get(tab.openerTabId);
+  if (from && Date.now() - from.at < TAKE_MS) {
+    takes.set(tab.id, { ...from });
+    keepTakes();
+    syncTakeRule().catch(() => {});
+  }
+});
+ext.tabs.onRemoved.addListener((id) => {
+  if (takes.delete(id)) {
+    keepTakes();
+    syncTakeRule().catch(() => {});
+  }
+});
+
+// Whether `mime` is a page's (never taken).
+const pageType = (mime) => /^\s*(text\/html|application\/xhtml\+xml)\b/i.test(String(mime || ""));
+
+// The arming a download comes under, consumed (its tab's when known, else the most recent one),
+// or null. A page never is one.
+async function takenBy(item, tabId) {
+  await takesBack;
+  forget(takes, TAKE_MS);
+  if (!takes.size || pageType(item.mime)) return null;
+  let id = tabId;
+  if (!(id >= 0 && takes.has(id))) {
+    id = [...takes.entries()].sort((a, b) => b[1].at - a[1].at)[0][0];
+  }
+  const t = takes.get(id);
+  takes.delete(id);
+  keepTakes();
+  syncTakeRule().catch(() => {});
+  return t;
+}
+
+// Chromium: the armed tabs' page loads whose answer isn't a page become downloads (the browser
+// would show them: a PDF, a video, a picture), so they come to `candidate` as the click's file.
+async function syncTakeRule() {
+  const dnr = ext.declarativeNetRequest;
+  if (FIREFOX || !dnr || !dnr.updateSessionRules) return;
+  forget(takes, TAKE_MS);
+  const tabIds = [...takes.keys()].filter((id) => id >= 0);
+  const rule = {
+    id: TAKE_RULE,
+    priority: 3,
+    action: {
+      type: "modifyHeaders",
+      responseHeaders: [{ header: "content-disposition", operation: "set", value: "attachment" }],
+    },
+    condition: {
+      tabIds,
+      resourceTypes: ["main_frame", "sub_frame"],
+      excludedResponseHeaders: [{ header: "content-type", values: ["text/html*", "application/xhtml+xml*", "text/plain*"] }],
+    },
+  };
+  try {
+    await dnr.updateSessionRules({ removeRuleIds: [TAKE_RULE], addRules: tabIds.length ? [rule] : [] });
+  } catch {
+    // A browser without header conditions (Chrome before 128): only what it downloads anyway.
+  }
+}
+
+// The file name to offer the app the download under (`{name}`, `forced`: a click with the take
+// keys leads to it), or why Options leave it to the browser (`{left, name}`), or null: the
+// browser keeps it and there is nothing to say (not a web address, paused, Alt held, a form that
+// can't be posted again, DDM not reached).
+async function candidate(item, url, tabId) {
   if (!/^https?:/i.test(url)) return null; // blob:, data:, file: stay the browser's
   const { paused } = await ext.storage.local.get({ paused: false });
   if (paused) return null;
@@ -67,6 +167,8 @@ async function candidate(item, url) {
   const r = await currentRules();
   if (!r) return null;
   const name = (item.filename || "").split(/[\\/]/).pop() || url.split(/[?#]/)[0].split("/").pop() || "";
+  // The file a click with the take keys led to: DDM's, whatever its type, size or site.
+  if (await takenBy(item, tabId)) return { name, forced: true };
   const left = (why) => ({ left: why, name });
   if (!r.capture) return left(r.captureOff || "browser");
   const by = excludedBy(r, first) || excludedBy(r, url);
@@ -85,10 +187,12 @@ function leftAlone(c, item, url) {
   if (c && c.left) noteLeft(c.left, c.name, firstUrl(item) || url, item.incognito, false).catch(() => {});
 }
 
-// Offer the download to the app under `name`; true if it took it.
-async function offer(item, url, name) {
+// Offer the download to the app under `name` (`forced`: whatever Options' rules say); true if it
+// took it.
+async function offer(item, url, name, forced = false) {
   const first = firstUrl(item);
   const reply = await handOff({
+    explicit: forced,
     url: first,
     finalUrl: url,
     referrer: item.referrer,
@@ -213,7 +317,7 @@ if (SAFARI) {
     const url = item.finalUrl || item.url;
     candidate(item, url)
       .then(async (c) => {
-        const taken = Boolean(c && c.name && !c.left) && (await offer(item, url, c.name));
+        const taken = Boolean(c && c.name && !c.left) && (await offer(item, url, c.name, Boolean(c.forced)));
         if (taken) return drop(item);
         // The browser goes on first; why is said after.
         noName(suggest, item);
@@ -243,7 +347,7 @@ if (SAFARI) {
     } catch {
       // Not pausable (no resume support), or finished already.
     }
-    const taken = await offer(item, url, name).catch(() => false);
+    const taken = await offer(item, url, name, Boolean(c.forced)).catch(() => false);
     if (taken) drop(item);
     else if (paused) ext.downloads.resume(item.id).catch(() => {});
   });

@@ -181,7 +181,7 @@
     return list.map((c, i) => {
       const o = c && typeof c === "object" ? c : {};
       const key = typeof o.key === "string" && /^[\w-]{1,24}$/.test(o.key) ? o.key : `#${i}`;
-      return { key, label: o.label, ext: o.ext, size: o.size, approx: o.approx === true, audio: o.audio === true, choice: i };
+      return { key, label: o.label, ext: o.ext, size: o.size, approx: o.approx === true, audio: o.audio === true, joins: o.joins === true, choice: i };
     });
   }
 
