@@ -1,0 +1,23 @@
+[package]
+name = "mdm-mdns"
+description = "Dannex Download Manager's own mDNS / DNS-SD: DDM says where it listens on the local network (_ddm._tcp), and finds the other DDMs there, without any system service"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[dependencies]
+# The computer's interfaces with their netmasks (which network an address is on), and the
+# multicast sockets' options; both already in the tree (crates/engine).
+network-interface.workspace = true
+socket2.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }
+
+[lints]
+workspace = true

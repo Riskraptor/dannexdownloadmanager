@@ -14,10 +14,13 @@
 //!   share sheet sends links to ([`share`]); plain `http://` is redirected ([`tls`]).
 //! * Files sent to the paired devices (Send to phone) are offered on their page, saved from an
 //!   address only they are given, in parts a phone resumes ([`sent`]).
+//! * Found by its name: while it listens on the local network it says so as a `_ddm._tcp`
+//!   service (mDNS), which DDM's phone app and the other DDMs find it by ([`advert`]).
 //!
 //! The threats and how each is handled: docs/remote-control.md#security.
 
 pub mod addrs;
+pub mod advert;
 
 /// The SHA-256 of an authority's DER, lowercase hex: what the pairing QR code pins
 /// (`Remote::pairing_link`).
@@ -112,6 +115,17 @@ struct Inner {
     pairing: Mutex<pairing::Pairing>,
     /// Files offered to the paired devices (Send to phone).
     sent: Mutex<sent::Sent>,
+    /// What this DDM is called on the network, and its mDNS ([`advert`]).
+    identity: Mutex<advert::Identity>,
+    mdns: Mutex<Mdns>,
+}
+
+/// The responder and browser, while the listener runs.
+struct Mdns {
+    transport: mdm_mdns::Transport,
+    running: Option<mdm_mdns::Mdns>,
+    /// The other DDMs are looked for (LAN Boost is on).
+    looking: bool,
 }
 
 #[derive(Default)]
@@ -154,8 +168,108 @@ impl Remote {
                 devices: Mutex::new(devices),
                 pairing: Mutex::default(),
                 sent: Mutex::new(sent),
+                identity: Mutex::default(),
+                mdns: Mutex::new(Mdns {
+                    transport: mdm_mdns::Transport::Multicast,
+                    running: None,
+                    looking: false,
+                }),
             }),
         }
+    }
+
+    /// This DDM's id and the computer's name as it says them on the network (LAN Boost's; an
+    /// empty name: the system's).
+    pub fn set_identity(&self, id: &str, name: &str) {
+        let new = advert::Identity {
+            id: Some(id.to_owned()).filter(|i| !i.is_empty()),
+            name: Some(devices::clean_name(name)).filter(|n| !n.is_empty()),
+        };
+        {
+            let mut i = self.inner.identity.lock().unwrap();
+            if *i == new {
+                return;
+            }
+            *i = new;
+        }
+        let st = self.inner.state.lock().unwrap();
+        Inner::advertise(&self.inner, &st);
+    }
+
+    /// This DDM's id as the network and a pairing's answer give it (`computer`).
+    pub fn id(&self) -> Option<String> {
+        let st = self.inner.state.lock().unwrap();
+        self.inner.own_id(&st)
+    }
+
+    /// How mDNS is spoken (tests: on 127.0.0.1 only, to the copies given); the responder starts
+    /// again that way.
+    pub fn set_mdns(&self, transport: mdm_mdns::Transport) {
+        {
+            let mut m = self.inner.mdns.lock().unwrap();
+            if m.transport == transport {
+                return;
+            }
+            m.transport = transport;
+            if let Some(r) = m.running.take() {
+                r.stop();
+            }
+        }
+        let st = self.inner.state.lock().unwrap();
+        Inner::advertise(&self.inner, &st);
+    }
+
+    /// Look for the other DDMs on the local network (while the listener runs), or stop.
+    pub fn set_looking(&self, on: bool) {
+        let mut m = self.inner.mdns.lock().unwrap();
+        m.looking = on;
+        if on && let Some(r) = &m.running {
+            r.browse(advert::SERVICE);
+        }
+    }
+
+    /// Ask the network again now who is there (woken from sleep, a network change).
+    pub fn look_now(&self) {
+        if let Some(r) = &self.inner.mdns.lock().unwrap().running {
+            r.query_now();
+        }
+    }
+
+    /// The other DDMs heard on the local network (while looking).
+    pub fn nearby(&self) -> Vec<advert::Nearby> {
+        let own = {
+            let st = self.inner.state.lock().unwrap();
+            self.inner.own_id(&st).unwrap_or_default()
+        };
+        let m = self.inner.mdns.lock().unwrap();
+        match &m.running {
+            Some(r) if m.looking => advert::nearby(r.found(advert::SERVICE), &own),
+            _ => Vec::new(),
+        }
+    }
+
+    /// Where a unicast mDNS listens (tests).
+    #[doc(hidden)]
+    pub fn mdns_addr(&self) -> Option<SocketAddr> {
+        self.inner
+            .mdns
+            .lock()
+            .unwrap()
+            .running
+            .as_ref()
+            .and_then(|r| r.local_addr())
+    }
+
+    /// Whether DDM can be found by its name now: None while nothing is said (off, or this
+    /// computer only).
+    pub fn mdns_status(&self) -> Option<mdm_mdns::Status> {
+        self.inner
+            .mdns
+            .lock()
+            .unwrap()
+            .running
+            .as_ref()
+            .map(|r| r.status())
     }
 
     /// Listen as `config` says (started, stopped or moved when it changed).
@@ -293,8 +407,84 @@ impl Remote {
 }
 
 impl Inner {
-    /// Stop what listens, then listen again as `st.config` says.
+    /// Stop what listens, then listen again as `st.config` says, and say so on the network.
     fn restart(this: &Arc<Inner>, st: &mut State) {
+        Inner::listen(this, st);
+        Inner::advertise(this, st);
+    }
+
+    /// This DDM's id: LAN Boost's once given, else the first half of its authority's pin.
+    fn own_id(&self, st: &State) -> Option<String> {
+        self.identity
+            .lock()
+            .unwrap()
+            .id
+            .clone()
+            .or_else(|| st.ca.as_ref().map(|ca| authority_pin(ca)[..32].to_owned()))
+    }
+
+    /// Say where the listener is (mDNS), on its local network addresses; stop saying it (a
+    /// goodbye) when it stopped or listens on this computer only.
+    fn advertise(this: &Arc<Inner>, st: &State) {
+        let identity = this.identity.lock().unwrap().clone();
+        let mut m = this.mdns.lock().unwrap();
+        let unicast = !matches!(m.transport, mdm_mdns::Transport::Multicast);
+        let listening = match &st.status {
+            Some(Status::Listening(a)) => a.clone(),
+            _ => Vec::new(),
+        };
+        // Tests speak mDNS on 127.0.0.1; on the network, an address only this computer
+        // reaches is never said.
+        let addrs: Vec<IpAddr> = listening
+            .iter()
+            .map(SocketAddr::ip)
+            .filter(|ip| unicast || !ip.is_loopback())
+            .collect();
+        let (Some(port), Some(ca)) = (listening.first().map(SocketAddr::port), st.ca.as_ref())
+        else {
+            if let Some(r) = m.running.take() {
+                r.stop();
+            }
+            return;
+        };
+        if addrs.is_empty() {
+            if let Some(r) = m.running.take() {
+                r.stop();
+            }
+            return;
+        }
+        if m.running.is_none() {
+            match mdm_mdns::Mdns::start(&this.rt, m.transport.clone()) {
+                Ok(r) => {
+                    if m.looking {
+                        r.browse(advert::SERVICE);
+                    }
+                    m.running = Some(r);
+                }
+                Err(e) => {
+                    tracing::warn!("remote control: not said on the network (mDNS: {e})");
+                    return;
+                }
+            }
+        }
+        let pin = authority_pin(ca);
+        let id = identity.id.unwrap_or_else(|| pin[..32].to_owned());
+        let name = identity.name.unwrap_or_else(advert::system_name);
+        if let Some(r) = &m.running {
+            r.set_addresses(addrs);
+            r.advertise(Some(advert::service(
+                &id,
+                &name,
+                &pin,
+                port,
+                st.config.on,
+                st.guest.is_some(),
+            )));
+        }
+    }
+
+    /// Stop what listens, then listen again as `st.config` says.
+    fn listen(this: &Arc<Inner>, st: &mut State) {
         for t in st.tasks.drain(..) {
             t.abort();
         }

@@ -255,9 +255,16 @@ async fn pair(
             tracing::info!("remote control: {} paired ({})", device.name, peer.0.ip());
             // The app shows it (Options' list, the pairing window).
             s.inner.sink.wake();
+            // `computer`: this DDM's id, as its mDNS records' `id` says it (crate::advert).
+            let computer = {
+                let st = s.inner.state.lock().unwrap();
+                s.inner.own_id(&st).unwrap_or_default()
+            };
             json(
-                serde_json::json!({ "token": token, "id": device.id, "name": device.name })
-                    .to_string(),
+                serde_json::json!({
+                    "token": token, "id": device.id, "name": device.name, "computer": computer,
+                })
+                .to_string(),
             )
         }
         Check::Wrong { left } => {

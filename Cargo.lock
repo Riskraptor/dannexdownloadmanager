@@ -4873,6 +4873,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "mdm-mdns"
+version = "2.1.0"
+dependencies = [
+ "network-interface",
+ "socket2",
+ "tokio",
+ "tracing",
+]
+
+[[package]]
 name = "mdm-nmhost"
 version = "2.1.0"
 dependencies = [
@@ -4892,6 +4902,7 @@ dependencies = [
  "hex",
  "mdm-engine",
  "mdm-ipc",
+ "mdm-mdns",
  "percent-encoding",
  "rcgen",
  "reqwest 0.13.5",
