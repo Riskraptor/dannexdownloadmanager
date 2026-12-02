@@ -499,8 +499,11 @@ fn cut(s: &str, max: usize) -> String {
 /// `pages::video_address`), the page's referrer, cookies and User-Agent, whether from a private
 /// window, and the page's title (a video yt-dlp knows only by its address is named by it, #345).
 pub fn context_of(ask: &mdm_ipc::VideoLookup, cmd: &mdm_ipc::Command) -> mdm_ipc::Command {
+    let address = mdm_tools::pages::video_address(&ask.address);
     mdm_ipc::Command {
-        video_page: Some(mdm_tools::pages::video_address(&ask.address)),
+        // The player's own stream, still the address asked about.
+        video_src: ask.stream && address == ask.address,
+        video_page: Some(address),
         video_title: ask
             .title
             .as_deref()

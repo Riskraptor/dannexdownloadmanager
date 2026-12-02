@@ -123,6 +123,10 @@ pub struct Command {
     /// From the browser's download button over a video: open the Download video window for this
     /// page (its address; an embedded player's own).
     pub video_page: Option<String>,
+    /// With `video_page`: that address is what the player itself loaded (its stream, or its
+    /// file), not a page. A stream there is read by DDM itself, with no yt-dlp, whatever its
+    /// address looks like (no `.m3u8` or `.mpd` in it).
+    pub video_src: bool,
     /// The title of the page the button was clicked on: a video yt-dlp knows only by its address
     /// is named by it.
     pub video_title: Option<String>,

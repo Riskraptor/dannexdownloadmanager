@@ -658,6 +658,11 @@
             "null"
           ]
         },
+        "video_src": {
+          "default": false,
+          "description": "With `video_page`: that address is what the player itself loaded (its stream, or its\nfile), not a page. A stream there is read by DDM itself, with no yt-dlp, whatever its\naddress looks like (no `.m3u8` or `.mpd` in it).",
+          "type": "boolean"
+        },
         "video_title": {
           "default": null,
           "description": "The title of the page the button was clicked on: a video yt-dlp knows only by its address\nis named by it.",

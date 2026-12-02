@@ -71,6 +71,7 @@ pub async fn text(
             }
             200..=299 => {
                 let mut body = Vec::new();
+                let mut known = false;
                 while let Some(chunk) = resp
                     .chunk()
                     .await
@@ -80,6 +81,14 @@ pub async fn text(
                         return Err(Refused::Other("too big for a manifest".into()));
                     }
                     body.extend_from_slice(&chunk);
+                    // A page or a file (what a player loaded may be either) is known from its
+                    // first bytes: never read whole, it is no manifest.
+                    if !known && body.len() >= START_LEN {
+                        known = true;
+                        if !may_be_manifest(&body) {
+                            return Ok((url, String::new()));
+                        }
+                    }
                 }
                 let text =
                     String::from_utf8_lossy(body.strip_prefix(b"\xef\xbb\xbf").unwrap_or(&body))
@@ -91,4 +100,33 @@ pub async fn text(
         }
     }
     Err(Refused::Other("too many redirects".into()))
+}
+
+/// How much of an answer tells a manifest from a page or a file.
+const START_LEN: usize = 512;
+
+/// Whether `start`, an answer's first bytes, may begin a manifest as [`kind_of`] knows one: an
+/// HLS playlist's `#EXTM3U`, or XML (a declaration, a comment, a tag that may be `MPD`), after a
+/// byte-order mark and blanks. A web page (`<!doctype html>`, `<html>`) or a file's bytes never
+/// do.
+pub(crate) fn may_be_manifest(start: &[u8]) -> bool {
+    let s = start.strip_prefix(b"\xef\xbb\xbf").unwrap_or(start);
+    let s = &s[s.iter().take_while(|b| b.is_ascii_whitespace()).count()..];
+    if s.starts_with(b"#EXTM3U") || s.starts_with(b"<?") {
+        return true;
+    }
+    // A comment before the MPD element, or the element itself (`<MPD`, `<dash:MPD`).
+    if s.starts_with(b"<!--") {
+        return true;
+    }
+    let Some(tag) = s.strip_prefix(b"<") else {
+        return false;
+    };
+    let name: Vec<u8> = tag
+        .iter()
+        .take_while(|b| !b.is_ascii_whitespace() && **b != b'>' && **b != b'/')
+        .copied()
+        .collect();
+    let local = name.rsplit(|b| *b == b':').next().unwrap_or(&[]);
+    local == b"MPD" || tag.len() == name.len()
 }

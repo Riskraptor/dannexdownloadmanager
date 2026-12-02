@@ -604,3 +604,41 @@ fn a_playlist_as_sound_saves_in_music() {
         assert_eq!(many(&d), (folder, category), "quality {pick}");
     }
 }
+
+/// #171: the Download video window opened for what the browser's player loaded itself (the
+/// browser's `video_src`) reads a stream there with no yt-dlp, whatever its address (no `.m3u8`
+/// or `.mpd`, served as text/plain); a page, or such an address typed in, is yt-dlp's.
+#[test]
+fn the_window_reads_the_stream_a_player_loaded_whatever_its_address() {
+    let rt = tokio::runtime::Runtime::new().unwrap();
+    let lab = rt
+        .block_on(mdm_labserver::LabServer::start(Default::default()))
+        .unwrap();
+    let page = lab.url("/page?hls2=1");
+    let browser = mdm_tools::proc::FromBrowser {
+        referer: Some(page.clone()),
+        ..Default::default()
+    };
+    let stream = lab.url("/hls2/playlist?id=lab");
+    let read = read_stream(&stream, true, &browser, rt.handle()).expect("read by DDM");
+    assert!(read.formats.iter().any(|f| f.height == Some(720)));
+    assert!(read_stream(&stream, false, &browser, rt.handle()).is_none());
+    assert!(read_stream(&page, true, &browser, rt.handle()).is_none());
+    // An address that names a stream is read as before, from anywhere.
+    let named = lab.url("/hls/master.m3u8");
+    assert!(read_stream(&named, false, &browser, rt.handle()).is_some());
+    // The browser's command says which address is the player's own.
+    let mut d = VideoDialog::for_page(
+        std::path::PathBuf::from("."),
+        &stream,
+        mdm_ipc::Command {
+            video_page: Some(stream.clone()),
+            video_src: true,
+            referer: Some(page.clone()),
+            ..Default::default()
+        },
+    );
+    assert!(d.context().video_src);
+    d.page = page.clone();
+    assert!(!d.context().video_src, "another address typed in");
+}

@@ -112,14 +112,16 @@ pub(crate) fn look_up_kept(
 }
 
 /// The stream at `page`, read by DDM itself when it is one (an address that names an HLS
-/// playlist or a DASH manifest), with the browser's context; None for anything else, or a
-/// stream DDM doesn't read (yt-dlp looks it up then).
+/// playlist or a DASH manifest, or whatever the browser's player loaded itself: `own`), with the
+/// browser's context; None for anything else, or a stream DDM doesn't read (yt-dlp looks it up
+/// then). A page or a file is known from its first bytes, never read whole.
 pub(crate) fn read_stream(
     page: &str,
+    own: bool,
     browser: &mdm_tools::proc::FromBrowser,
     rt: &tokio::runtime::Handle,
 ) -> Option<mdm_tools::direct::Read> {
-    if !crate::videolookup::stream_address(page) {
+    if !own && !crate::videolookup::stream_address(page) {
         return None;
     }
     let url = url::Url::parse(page).ok()?;

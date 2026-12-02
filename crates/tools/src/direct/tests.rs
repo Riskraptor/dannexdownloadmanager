@@ -18,6 +18,26 @@ fn manifests_are_told_by_their_text() {
     );
     assert_eq!(kind_of("<dash:MPD type=\"static\">"), Some(Kind::Dash));
     assert_eq!(kind_of("<!doctype html><title>x</title>"), None);
+    // The first bytes tell a manifest from a page or a file: whatever `kind_of` knows starts as
+    // one may; a page, a video's or a picture's bytes never do.
+    for start in [
+        &b"\xef\xbb\xbf  #EXTM3U\n#EXT-X-VERSION:3"[..],
+        b"<?xml version=\"1.0\"?><MPD>",
+        b"\n<!-- made by x --><MPD>",
+        b"<MPD xmlns=\"urn:mpeg:dash:schema:mpd:2011\">",
+        b"<dash:MPD type=\"static\">",
+    ] {
+        assert!(fetch::may_be_manifest(start), "{start:?}");
+    }
+    for start in [
+        &b"<!doctype html><title>x</title>"[..],
+        b"<html lang=en>",
+        b"\0\0\0\x20ftypisom",
+        b"\x89PNG\r\n\x1a\n",
+        b"{\"autoplay\":false}",
+    ] {
+        assert!(!fetch::may_be_manifest(start), "{start:?}");
+    }
     assert_eq!(kind_of("{\"autoplay\":false}"), None);
 }
 

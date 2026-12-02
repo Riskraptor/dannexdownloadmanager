@@ -85,6 +85,8 @@ fn the_video_button_asks_the_rules() {
         cmd.video_page.as_deref(),
         Some("https://cdn.test/v/master.m3u8?t=1")
     );
+    // The player's own: the app reads a stream there itself, whatever its address.
+    assert!(cmd.video_src);
     assert_eq!(cmd.referer.as_deref(), Some("https://www.quiet.test/watch"));
     assert_eq!(cmd.cookies.as_deref(), Some("cdn=1"));
     assert_eq!(
@@ -111,6 +113,7 @@ fn the_video_button_asks_the_rules() {
         cmd.video_page.as_deref(),
         Some("https://www.quiet.test/watch")
     );
+    assert!(!cmd.video_src, "a page is yt-dlp's to read");
     assert_eq!(
         cmd.video_title.as_deref(),
         Some("A talk about download managers")

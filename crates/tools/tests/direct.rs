@@ -384,14 +384,13 @@ fn the_network_gone_for_a_while_is_waited_for() {
         log.iter().any(|l| l.contains("The network is back")),
         "{log:?}"
     );
-    // Said once, not a line per piece.
-    assert_eq!(
-        log.iter()
-            .filter(|l| l.contains("waiting for the network"))
-            .count(),
-        1,
-        "{log:?}"
-    );
+    // Said when it went, not a line per piece or per try: once, or again after a piece asked
+    // before it went came in meanwhile (the lab ends those whole), one per connection at most.
+    let said = log
+        .iter()
+        .filter(|l| l.contains("waiting for the network"))
+        .count();
+    assert!((1..=4).contains(&said), "{log:?}");
 }
 
 /// A network cable between DDM and the lab, pulled out mid-download (every connection broken,
@@ -621,6 +620,56 @@ fn addresses_that_expire_are_asked_for_again() {
     };
     assert_eq!(std::fs::read(file).unwrap(), plain_tube(&rt, &lab, id, 30));
     assert!(requests(&lab, &format!("/tube/{id}/video.m3u8")).len() >= 2);
+}
+
+/// What a player loaded may be its stream (whatever its address: no `.m3u8` or `.mpd` in it,
+/// served as text/plain or octet-stream, #171) or a plain file or a page: DDM reads the stream
+/// itself, and knows a file or a page from its first bytes, never reading it whole, so yt-dlp is
+/// asked about those at once.
+#[test]
+fn what_a_player_loaded_is_read_or_known_at_once() {
+    let rt = tokio::runtime::Runtime::new().unwrap();
+    let lab = rt.block_on(LabServer::start(Config::default())).unwrap();
+    let page = lab.url("/page?hls2=1");
+    let hls = read(&rt, &lab.url("/hls2/playlist?id=lab"), &page);
+    assert!(hls.formats.iter().any(|f| f.height == Some(720)));
+    let dash = read(&rt, &lab.url("/dash2/manifest?id=lab"), &page);
+    assert!(dash.formats.iter().any(|f| f.height == Some(720)));
+    let not = |path: &str| {
+        let u = url::Url::parse(&lab.url(path)).unwrap();
+        rt.block_on(mdm_tools::direct::read(
+            &u,
+            &asked(&page),
+            &engine(&rt, 4).opts,
+        ))
+    };
+    let begun = Instant::now();
+    assert_eq!(
+        not("/gen/64M/film.mp4"),
+        Err(mdm_tools::direct::Unread::NotOne)
+    );
+    assert_eq!(not("/page?hls=1"), Err(mdm_tools::direct::Unread::NotOne));
+    assert_eq!(
+        not("/hls2/config?id=lab"),
+        Err(mdm_tools::direct::Unread::NotOne)
+    );
+    assert!(
+        begun.elapsed() < Duration::from_secs(3),
+        "{:?}",
+        begun.elapsed()
+    );
+    // Known from its first bytes (read whole, it would have been "too big for a manifest", past
+    // the 8 MB one may hold), the connection dropped then: never its 64 MB.
+    let film = rt.block_on(async {
+        for _ in 0..200 {
+            if let Some(e) = requests(&lab, "/gen/64M/film.mp4").pop() {
+                return e;
+            }
+            tokio::time::sleep(Duration::from_millis(10)).await;
+        }
+        panic!("the film was never asked for: {:?}", lab.log());
+    });
+    assert!(film.bytes_sent < 16 << 20, "{} bytes sent", film.bytes_sent);
 }
 
 /// A network cable between DDM and the lab server: a proxy on a port of its own that can be

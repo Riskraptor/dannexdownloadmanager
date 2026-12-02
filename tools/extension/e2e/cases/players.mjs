@@ -216,12 +216,17 @@ export const PLAYER_CASES = {
       const page = await t.session.evaluate("location.href");
       const v = await rect(t.session, "#player");
       // The button over the player: its qualities' menu, then "Open in…" (openInMdm).
-      done.push(await named(`${kind} button`, () => streamLookedUp(async () => {
-        const b = await hover(t.session, v);
-        if (!b) throw new Error("no button over the stream's player");
-        await t.session.mouse(b.l + 14, (b.t + b.b) / 2, "click");
-        await openInMdm(t.session, appPid());
-      }, manifest, page, cookie)));
+      done.push(await named(`${kind} button`, async () => {
+        const read = await streamLookedUp(async () => {
+          const b = await hover(t.session, v);
+          if (!b) throw new Error("no button over the stream's player");
+          await t.session.mouse(b.l + 14, (b.t + b.b) / 2, "click");
+          await openInMdm(t.session, appPid());
+        }, manifest, page, cookie);
+        // The player's own stream, whatever its address: DDM's to read, no yt-dlp.
+        if (!read.includes("read by DDM itself")) throw new Error(`${read}: not read by DDM itself`);
+        return read;
+      }));
       // The right-click menu on the player (Firefox: its menu can be driven headless).
       if (t.session.menu) {
         done.push(await named(`${kind} menu`, () => streamLookedUp(async () => {
