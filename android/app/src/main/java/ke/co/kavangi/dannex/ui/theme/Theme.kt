@@ -142,7 +142,9 @@ fun DdmTheme(choice: ThemeChoice = ThemeChoice.SYSTEM, content: @Composable () -
                 large = CardShape,
                 extraLarge = RoundedCornerShape(30.dp),
             ),
-            content = content,
-        )
+        ) {
+            // Icons and text outside a Surface take the page's text colour, not black.
+            CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides c.text, content = content)
+        }
     }
 }

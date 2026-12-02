@@ -82,7 +82,7 @@ fun AddSheet(onDismiss: () -> Unit, openTorrent: (String) -> Unit, initialTarget
     LaunchedEffect(Unit) {
         val clip = context.getSystemService(ClipboardManager::class.java)?.primaryClip
         val text = clip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString().orEmpty()
-        Links.pick(null, text, null)?.let { link = it }
+        Links.pick(null, text, null)?.takeIf(::worthOffering)?.let { link = it }
     }
 
     // "Ask each time" (Settings → Folders): this download's folder, picked here.

@@ -145,7 +145,12 @@ fun UploadRow(u: UploadEntity, live: Live?, to: String, fmt: ke.co.kavangi.danne
     val sent = live?.done ?: u.sent
     val line = when (u.state) {
         DownloadState.DONE -> u.savedIn?.let { stringResource(R.string.saved_on_in, to, folderOf(it)) } ?: stringResource(R.string.sent_computer, to)
-        DownloadState.ERROR -> u.error?.let { e -> runCatching { Failure.valueOf(e) }.getOrNull() }?.let { failureText(it) } ?: stringResource(R.string.fail_could_not)
+        DownloadState.ERROR -> when {
+            u.error?.startsWith("NO_SPACE:") == true -> u.error.split(':').let { p ->
+                stringResource(R.string.upload_no_space, to, fmt.size(p.getOrNull(1)?.toLongOrNull() ?: 0), fmt.size(p.getOrNull(2)?.toLongOrNull() ?: 0))
+            }
+            else -> u.error?.let { e -> runCatching { Failure.valueOf(e) }.getOrNull() }?.let { failureText(it) } ?: stringResource(R.string.fail_could_not)
+        }
         DownloadState.PAUSED -> stringResource(R.string.status_paused)
         DownloadState.RUNNING -> listOfNotNull(
             if (u.size > 0) fmt.percent(sent, u.size) else null,

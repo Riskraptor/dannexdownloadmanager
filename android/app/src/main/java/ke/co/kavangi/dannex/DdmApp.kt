@@ -50,6 +50,7 @@ class Graph(val context: Context) {
             db.computers(), client, vault, discovery, network.state, outbox, scope,
             onSent = { c, t, sent -> downloads.receive(c, t, sent) },
             tunnelPort = { node -> ke.co.kavangi.dannex.remote.Tunnel.portFor(context, node) },
+            myNode = { ke.co.kavangi.dannex.remote.Tunnel.ensureStarted(context) },
             tunnelWay = { node -> ke.co.kavangi.dannex.remote.Tunnel.way(node) },
             onOutbox = { c, t, items -> downloads.receiveOutbox(c, t, items) },
         )

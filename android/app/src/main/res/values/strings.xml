@@ -263,6 +263,8 @@
     <string name="sent_computer">Sent to %1$s</string>
     <!-- A file sent to a computer: where it saved it. %1$s the computer, %2$s the folder there. -->
     <string name="saved_on_in">Saved on %1$s in %2$s</string>
+    <!-- A file sent to a computer that has no room: %1$s the computer, %2$s needed, %3$s free. -->
+    <string name="upload_no_space">Not enough room on %1$s: %2$s needed, %3$s free. Free some space there, or choose another folder in DDM, then try again.</string>
     <!-- The share sheet: a torrent sent to a computer whose DDM is reading it, %1$s its name. -->
     <string name="sent_computer_torrent">Sent to %1$s. DDM is reading the torrent: it joins the list in a moment.</string>
     <!-- The share sheet: kept on the phone until the computer answers, %1$s its name. -->
@@ -446,6 +448,14 @@
     <string name="library_empty_text">Videos and music you download show here, and torrents can be played while they download.</string>
     <!-- The player: a file that can't be played. -->
     <string name="player_error">This file can\'t be played.</string>
+    <!-- The player: the computer's file was moved or deleted there. -->
+    <string name="player_file_gone">The file was moved or deleted on the computer.</string>
+    <!-- The player: the computer's download hasn't come far enough to play. -->
+    <string name="player_file_not_ready">Not downloaded far enough to play yet. Try again in a moment.</string>
+    <!-- The player: the download is no longer in DDM's list on the computer. -->
+    <string name="player_file_no_download">This download is no longer in DDM\'s list on the computer.</string>
+    <!-- The player: the computer can't be reached now. -->
+    <string name="player_file_unreachable">The computer can\'t be reached now. Check that it is on, then try again.</string>
     <!-- The player: a computer's file that can't be streamed (older DDM). -->
     <string name="player_remote_error">The computer can\'t send this file to play. Update DDM there, or use Send to → Phone.</string>
     <!-- The player's button and gesture: back 10 seconds. -->
@@ -679,11 +689,11 @@
     <!-- About: privacy, what DDM sends. -->
     <string name="about_privacy_text">Nothing leaves this phone but your downloads and what you send your own computers. No tracking, no ads.</string>
     <!-- Licences: the title. -->
-    <string name="licenses_title">Licences</string>
+    <string name="licenses_title">Open-source licences</string>
     <!-- Licences: under the title. -->
-    <string name="licenses_subtitle">The libraries in DDM</string>
-    <!-- Licences: the app's own licence, %1$s its name. -->
-    <string name="licenses_app">DDM itself · %1$s</string>
+    <string name="licenses_subtitle">Libraries DDM is built with</string>
+    <!-- Above the open-source licences: what the list is. -->
+    <string name="licenses_text">Dannex Download Manager is built with these free libraries. Their licences ask for their notices to be shown; each is here with its licence\'s text.</string>
 
     <!-- Notification channel: transfers running. -->
     <string name="channel_active">Downloads running</string>
@@ -746,7 +756,7 @@
     <!-- Screen reader label: clear the search box. -->
     <string name="action_clear">Clear</string>
     <!-- A button when a search found nothing: ask DDM to search its sources now. -->
-    <string name="action_search_now">Search the sources now</string>
+    <string name="action_search_now">Look for more</string>
 
     <!-- The Search tab's large title. -->
     <string name="search_title">Search</string>
@@ -763,7 +773,7 @@
     <!-- Search is off in DDM: headline. -->
     <string name="search_off_title">Torrent search is off in DDM</string>
     <!-- Search is off in DDM: what to do. -->
-    <string name="search_off_text">Turn on torrent search in DDM on your computer (Options), then search again.</string>
+    <string name="search_off_text">Turn on torrent search in DDM (Search → settings), then search again.</string>
     <!-- The computer's DDM has no search yet: headline. -->
     <string name="search_old_title">Update DDM on the computer</string>
     <!-- The computer's DDM has no search yet: text. -->
@@ -773,11 +783,11 @@
     <!-- A search with no results: headline. -->
     <string name="search_nothing_title">Nothing found</string>
     <!-- A search with no results: text. -->
-    <string name="search_nothing_text">Try other words, or let DDM search its sources now.</string>
+    <string name="search_nothing_text">Try other words, or let DDM look at more of the DHT for a while.</string>
     <!-- The Search tab before searching: headline. -->
     <string name="search_hint_title">Find a torrent</string>
     <!-- The Search tab before searching: text. -->
-    <string name="search_hint_text">Type at least two letters. Download a result on your computer, on this phone, or watch it now.</string>
+    <string name="search_hint_text">This searches the torrents DDM on your computer has collected from the public DHT; the index grows by itself, slowly (a few hundred an hour). A magnet link or a hash pasted here is looked up at once. Download a result on your computer, on this phone, or watch it now.</string>
     <!-- A search filter: every kind. -->
     <string name="search_type_all">All</string>
     <!-- A search filter: videos. -->
@@ -787,13 +797,22 @@
     <!-- A search filter: programs. -->
     <string name="search_type_software">Software</string>
     <!-- A search filter: books. -->
-    <string name="search_type_book">Books</string>
+    <!-- Search kind: documents (books, PDFs). -->
+    <string name="search_type_document">Documents</string>
+    <!-- Search kind: pictures. -->
+    <string name="search_type_image">Pictures</string>
+    <!-- Search kind: archives (zip, rar, 7z). -->
+    <string name="search_type_archive">Archives</string>
     <!-- A search filter: anything else. -->
     <string name="search_type_other">Other</string>
     <!-- The search's order: the title above its choices. -->
     <string name="search_sort">Order</string>
     <!-- Order: most seeders first. -->
-    <string name="search_sort_seeders">Most seeders</string>
+    <string name="search_sort_seeders">Most seeds</string>
+    <!-- Search order: the best matches first. -->
+    <string name="search_sort_relevance">Best match</string>
+    <!-- Search order: the chosen order reversed. -->
+    <string name="search_sort_reversed">Reversed</string>
     <!-- Order: largest first. -->
     <string name="search_sort_size">Largest</string>
     <!-- Order: newest first. -->
@@ -811,7 +830,25 @@
     <!-- Size filter: between two sizes. -->
     <string name="search_size_between">%1$s to %2$s</string>
     <!-- A result's seeders and leechers: %1$d seeders, %2$d leechers. -->
-    <string name="search_seeders" tools:ignore="PluralsCandidate">%1$d seeders · %2$d leechers</string>
+    <string name="search_seeders" tools:ignore="PluralsCandidate">%1$d seeds · %2$d peers</string>
+    <!-- A result whose swarm DDM hasn't checked yet. -->
+    <string name="search_swarm_unknown">Swarm not checked yet</string>
+    <!-- A result's names were checked against its hash. -->
+    <string name="search_verified">Found on the public DHT; its names were checked against its hash.</string>
+    <!-- A result's names not checked yet. -->
+    <string name="search_not_verified">Found on the public DHT; its names aren\'t checked yet.</string>
+    <!-- Only some of a result's files are listed: %1$d shown, %2$d in all. -->
+    <string name="search_files_shown">%1$d of its %2$d files below.</string>
+    <!-- Search: DDM is looking up a pasted magnet link or hash on the DHT. -->
+    <string name="search_looking_up_title">Looking it up</string>
+    <!-- Search: why the lookup takes a moment. -->
+    <string name="search_looking_up_text">DDM on your computer is asking the DHT for this torrent. It can take a minute.</string>
+    <!-- Search: a looked-up torrent wasn't found. -->
+    <string name="search_lookup_failed_title">Not found on the DHT</string>
+    <!-- Search: what to do when a lookup found nothing. -->
+    <string name="search_lookup_failed_text">No one answered for this torrent now. Try again later, or check the magnet link.</string>
+    <!-- Search subtitle: the index is collecting more torrents now. -->
+    <string name="search_crawling">collecting more</string>
     <!-- A result's screen title until its name comes. -->
     <string name="search_result_title">Result</string>
     <!-- A button: download the result on the computer, %1$s its name. -->
@@ -923,5 +960,15 @@
     <plurals name="share_files_count">
         <item quantity="one">%d file</item>
         <item quantity="other">%d files</item>
+    </plurals>
+    <!-- The Search tab's subtitle: how many torrents DDM's index holds (%1$s the number). -->
+    <plurals name="search_indexed">
+        <item quantity="one">%1$s torrent known</item>
+        <item quantity="other">%1$s torrents known</item>
+    </plurals>
+    <!-- After "Look for more": DDM looks harder for %1$d minutes. -->
+    <plurals name="search_looking_more">
+        <item quantity="one">DDM looks at more of the DHT for %1$d minute: search again then for new matches.</item>
+        <item quantity="other">DDM looks at more of the DHT for %1$d minutes: search again then for new matches.</item>
     </plurals>
 </resources>

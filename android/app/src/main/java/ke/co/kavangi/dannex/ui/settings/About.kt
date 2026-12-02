@@ -53,7 +53,7 @@ object Licenses {
 
     /** Every library the app carries (GPL-3.0-or-later compatible, none proprietary). */
     val all = listOf(
-        Library("AndroidX Core, Activity, Lifecycle, Navigation", "The Android Open Source Project", APACHE),
+        Library("AndroidX Core, Activity, Lifecycle", "The Android Open Source Project", APACHE),
         Library("Jetpack Compose (UI, Foundation, Material 3, Material Icons)", "The Android Open Source Project", APACHE),
         Library("AndroidX Room, WorkManager, DataStore, DocumentFile", "The Android Open Source Project", APACHE),
         Library("AndroidX CameraX", "The Android Open Source Project", APACHE),
@@ -65,6 +65,8 @@ object Licenses {
         Library("libtorrent", "Arvid Norberg", BSD3),
         Library("Boost", "Boost contributors", BSL),
         Library("OpenSSL", "The OpenSSL Project Authors", APACHE),
+        Library("iroh", "n0, inc.", MIT),
+        Library("Tokio, rustls, ring, quinn and the tunnel's other Rust libraries", "Their authors", MIT),
     )
 }
 
@@ -84,7 +86,6 @@ fun AboutScreen(onBack: () -> Unit, openLicenses: () -> Unit, openText: (String)
         item(key = "rows") {
             Card {
                 NavRow(stringResource(R.string.about_gpl), Licenses.GPL3) { openText(Licenses.GPL3) }
-                NavRow(stringResource(R.string.licenses_title), null, onClick = openLicenses)
                 OneRow(
                     title = stringResource(R.string.about_source),
                     summary = SOURCE,
@@ -94,6 +95,12 @@ fun AboutScreen(onBack: () -> Unit, openLicenses: () -> Unit, openText: (String)
                 OneRow(title = stringResource(R.string.about_privacy), summary = stringResource(R.string.about_privacy_text))
             }
         }
+        // What others made that the app is built with: their notices, apart from the app's own.
+        item(key = "others") {
+            Card {
+                NavRow(stringResource(R.string.licenses_title), stringResource(R.string.licenses_subtitle), onClick = openLicenses)
+            }
+        }
     }
 }
 
@@ -101,11 +108,14 @@ private const val SOURCE = "https://github.com/Riskraptor/dannexdownloadmanager"
 
 @Composable
 fun LicensesScreen(onBack: () -> Unit, openText: (String) -> Unit) {
-    LargeTitleScreen(title = stringResource(R.string.licenses_title), subtitle = stringResource(R.string.licenses_subtitle), navigation = { BackButton(onBack) }) {
-        item(key = "app") {
-            Card {
-                NavRow(stringResource(R.string.app_name), stringResource(R.string.licenses_app, Licenses.GPL3)) { openText(Licenses.GPL3) }
-            }
+    LargeTitleScreen(title = stringResource(R.string.licenses_title), navigation = { BackButton(onBack) }) {
+        item(key = "why") {
+            Text(
+                stringResource(R.string.licenses_text),
+                style = MaterialTheme.typography.bodyMedium,
+                color = Ddm.colors.textSecondary,
+                modifier = Readable.padding(horizontal = 24.dp, vertical = 8.dp),
+            )
         }
         itemsIndexed(Licenses.all, key = { _, l -> l.name }) { i, l ->
             CardSegment(i, Licenses.all.size) {

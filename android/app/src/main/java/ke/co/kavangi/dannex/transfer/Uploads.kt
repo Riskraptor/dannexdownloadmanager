@@ -15,7 +15,7 @@ import ke.co.kavangi.dannex.remote.Computers
 import ke.co.kavangi.dannex.remote.Failure
 import ke.co.kavangi.dannex.remote.RemoteResult
 import ke.co.kavangi.dannex.remote.uploadCancel
-import ke.co.kavangi.dannex.remote.uploadHave
+import ke.co.kavangi.dannex.remote.uploadStatus
 import ke.co.kavangi.dannex.remote.uploadPiece
 import ke.co.kavangi.dannex.remote.uploadStart
 import kotlinx.coroutines.CoroutineScope
@@ -154,7 +154,10 @@ class Uploads(
                             poke()
                         }
                     }
-                    else -> dao.upsert(u.copy(state = DownloadState.ERROR, error = outcome.name))
+                    // No room on the computer keeps how much is needed and free, for the row to say.
+                    else -> dao.upsert(
+                        u.copy(state = DownloadState.ERROR, error = u.error?.takeIf { outcome == Failure.NO_SPACE && it.startsWith("NO_SPACE:") } ?: outcome.name),
+                    )
                 }
             } finally {
                 jobs.remove(first.id)
@@ -164,30 +167,43 @@ class Uploads(
         }
     }
 
-    /** Send [u]; null when complete, else why it stopped. */
+    /**
+     * Send [start]: posted (again: the computer takes up a file it already has part of), then
+     * only the parts it lacks, in [PIECE]s. Null when complete, else why it stopped.
+     */
     private suspend fun run(start: UploadEntity, saved: (UploadEntity) -> Unit): Failure? {
         val c = computers()
         val t = c.target(start.computerId) ?: return Failure.NOT_PAIRED
         var u = start
-        val remote = u.remoteId ?: when (val r = c.client.uploadStart(t, u.name, u.size, u.mime)) {
+        val status = when (val r = c.client.uploadStart(t, u.name, u.size, u.mime)) {
             is RemoteResult.Ok -> r.value
-            is RemoteResult.Err -> return r.failure
+            is RemoteResult.Err -> {
+                // Not enough room there: how much is needed and free, for the row to say.
+                u = u.copy(error = r.code?.takeIf { it.startsWith("no-space:") }?.let { "NO_SPACE:" + it.removePrefix("no-space:") })
+                if (u.error != null) {
+                    dao.upsert(u)
+                    saved(u)
+                }
+                return r.failure
+            }
         }
-        if (u.remoteId == null) {
-            u = u.copy(remoteId = remote)
+        if (u.remoteId != status.id) {
+            u = u.copy(remoteId = status.id)
             dao.upsert(u)
             saved(u)
         }
-        val have = when (val r = c.client.uploadHave(t, remote)) {
-            is RemoteResult.Ok -> r.value
-            is RemoteResult.Err -> if (r.failure == Failure.NOT_SUPPORTED) 0L else return r.failure
+        if (status.complete) {
+            u = u.copy(savedIn = status.savedIn ?: u.savedIn)
+            saved(u)
+            return null
         }
-        val total = u.size
+        val total = if (u.size >= 0) u.size else status.size
+        val missing = status.missing()
+        val haveBytes = total - missing.sumOf { it.last - it.first + 1 }
         val input = runCatching { context.contentResolver.openInputStream(Uri.parse(u.uri)) }.getOrNull() ?: return Failure.OTHER
         input.use { stream ->
             var at = 0L
-            while (at < have) at += stream.skip(have - at).takeIf { it > 0 } ?: break
-            val sent = AtomicLong(have)
+            val sent = AtomicLong(haveBytes)
             val meter = scope.launch {
                 var last = sent.get()
                 var lastAt = System.nanoTime()
@@ -204,27 +220,47 @@ class Uploads(
                 }
             }
             try {
-                var from = have
-                while (total < 0 || from < total) {
-                    val length = if (total < 0) PIECE else minOf(PIECE, total - from)
-                    if (length <= 0) break
-                    val r = c.client.uploadPiece(c.target(u.computerId) ?: t, remote, from, length, total, stream) { n -> sent.addAndGet(n) }
-                    if (r is RemoteResult.Err) {
-                        u = u.copy(sent = from)
+                for (gap in missing) {
+                    // The file is read once, forwards: skip what the computer already has.
+                    while (at < gap.first) {
+                        val n = stream.skip(gap.first - at)
+                        if (n <= 0) return Failure.OTHER
+                        at += n
+                    }
+                    var from = gap.first
+                    while (from <= gap.last) {
+                        val length = minOf(PIECE, gap.last - from + 1)
+                        val r = c.client.uploadPiece(c.target(u.computerId) ?: t, status.id, from, length, total, stream) { n -> sent.addAndGet(n) }
+                        at = from + length
+                        if (r is RemoteResult.Err) {
+                            u = u.copy(sent = sent.get())
+                            dao.upsert(u)
+                            saved(u)
+                            return r.failure
+                        }
+                        from += length
+                        val answer = (r as RemoteResult.Ok).value
+                        u = u.copy(sent = sent.get(), savedIn = answer?.savedIn ?: u.savedIn)
                         dao.upsert(u)
                         saved(u)
-                        return r.failure
+                        if (answer?.complete == true) return null
                     }
-                    from += length
-                    u = u.copy(sent = from, savedIn = (r as RemoteResult.Ok).value ?: u.savedIn)
-                    dao.upsert(u)
-                    saved(u)
                 }
             } finally {
                 meter.cancel()
             }
         }
-        return null
+        // Every part sent: the computer says whether it is whole (a part cut short is sent again next time).
+        return when (val r = c.client.uploadStatus(c.target(u.computerId) ?: t, status.id)) {
+            is RemoteResult.Ok -> if (r.value.complete) {
+                u = u.copy(savedIn = r.value.savedIn ?: u.savedIn)
+                saved(u)
+                null
+            } else {
+                Failure.OTHER
+            }
+            is RemoteResult.Err -> r.failure
+        }
     }
 
     fun pause(id: Long) = scope.launch(Dispatchers.IO) {

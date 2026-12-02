@@ -30,6 +30,9 @@ interface ComputerDao {
     @Query("UPDATE computers SET nodeId = :node WHERE caSha256 = :id")
     suspend fun setNode(id: String, node: String)
 
+    @Query("UPDATE computers SET nodeSent = 1 WHERE caSha256 = :id")
+    suspend fun setNodeSent(id: String)
+
     @Query("UPDATE computers SET lastSeen = :at WHERE caSha256 = :id")
     suspend fun seen(id: String, at: Long)
 

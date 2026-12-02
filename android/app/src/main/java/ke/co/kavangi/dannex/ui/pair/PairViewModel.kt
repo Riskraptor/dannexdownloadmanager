@@ -15,6 +15,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
 
 /** Where pairing stands. */
 sealed interface PairStep {
@@ -87,10 +89,12 @@ class PairViewModel(private val g: Graph, context: Context) : ViewModel() {
 
     private suspend fun pair(link: PairingLink, authority: Authority) {
         val name = phoneName.value.trim().ifEmpty { Build.MODEL }.take(60)
-        when (val r = g.client.pair(link.host, link.port, authority, link.code, name)) {
+        // This phone's iroh NodeId goes with the pairing: DDM then lets it in from anywhere.
+        val mine = withContext(Dispatchers.IO) { ke.co.kavangi.dannex.remote.Tunnel.ensureStarted(g.context) }
+        when (val r = g.client.pair(link.host, link.port, authority, link.code, name, mine)) {
             is RemoteResult.Err -> fail(r.failure, r.left, link)
             is RemoteResult.Ok -> {
-                val c = g.computers.save(link.host, link.port, authority, r.value, link.node)
+                val c = g.computers.save(link.host, link.port, authority, r.value, link.node, sentNode = mine != null)
                 busy = false
                 _step.value = PairStep.Done(c.caSha256, c.name)
             }

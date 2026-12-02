@@ -30,6 +30,18 @@ import java.util.concurrent.TimeUnit
 @Serializable
 data class UploadStart(val name: String, val size: Long, val mime: String)
 
+/**
+ * An upload as the computer has it (`UploadStatus`): the parts it holds, whether it is whole and
+ * in place, and then the name of the folder it went to (never a path).
+ */
+data class UploadStatus(val id: String, val size: Long, val have: List<LongRange>, val complete: Boolean, val savedIn: String?) {
+    /** What is still missing, in order. */
+    fun missing(): List<LongRange> = Uploading.missing(have, size)
+}
+
+/** Not enough room on the computer: `507 {"why":"no-space","need","free"}`. */
+data class NoSpace(val need: Long, val free: Long)
+
 /** One thing the computer sent this phone: a file to save, or a link to download here. */
 data class OutboxItem(val id: String, val name: String, val size: Long, val mime: String?, val kind: String, val url: String?) {
     val isLink get() = kind == "link"
@@ -38,28 +50,75 @@ data class OutboxItem(val id: String, val name: String, val size: Long, val mime
 private fun JsonObject.s(k: String) = (this[k] as? JsonPrimitive)?.contentOrNull
 private fun JsonObject.n(k: String) = (this[k] as? JsonPrimitive)?.let { it.longOrNull ?: it.contentOrNull?.toLongOrNull() }
 
-/** Start an upload; its id on the computer. */
-suspend fun RemoteClient.uploadStart(t: Target, name: String, size: Long, mime: String): RemoteResult<String> =
-    when (val r = call(t, "/api/upload", jsonBody(UploadStart.serializer(), UploadStart(name, size, mime)), JsonElement.serializer())) {
-        is RemoteResult.Ok -> (r.value as? JsonObject)?.s("id")?.let { RemoteResult.Ok(it) } ?: RemoteResult.Err(Failure.OTHER, "bad-answer")
+object Uploading {
+    /** `have`'s "a-b,c-d" (inclusive) as ranges, sorted; empty: nothing yet. */
+    fun ranges(have: String?): List<LongRange> = have.orEmpty().split(',').mapNotNull { part ->
+        val p = part.trim()
+        val a = p.substringBefore('-').toLongOrNull() ?: return@mapNotNull null
+        val b = p.substringAfter('-', "").toLongOrNull() ?: return@mapNotNull null
+        if (b >= a) a..b else null
+    }.sortedBy { it.first }
+
+    /** The parts of a file of [size] bytes not in [have]. */
+    fun missing(have: List<LongRange>, size: Long): List<LongRange> {
+        val out = mutableListOf<LongRange>()
+        var at = 0L
+        for (r in have.sortedBy { it.first }) {
+            if (r.first > at) out += at until minOf(r.first, size)
+            at = maxOf(at, r.last + 1)
+        }
+        if (at < size) out += at until size
+        return out.filter { !it.isEmpty() }
+    }
+
+    fun status(o: JsonObject?): UploadStatus? {
+        o ?: return null
+        val id = o.s("id") ?: return null
+        return UploadStatus(
+            id = id,
+            size = o.n("size") ?: -1,
+            have = ranges(o.s("have")),
+            complete = (o["complete"] as? JsonPrimitive)?.contentOrNull == "true",
+            savedIn = o.s("saved_in"),
+        )
+    }
+
+    fun noSpace(o: JsonObject?): NoSpace? = o?.takeIf { it.s("why") == "no-space" }?.let { NoSpace(it.n("need") ?: 0, it.n("free") ?: 0) }
+}
+
+/**
+ * Start an upload, or find it again: the same file posted again takes up where it was. A `507`
+ * carries how much room is needed and free ([RemoteResult.Err.code] `no-space:<need>:<free>`).
+ */
+suspend fun RemoteClient.uploadStart(t: Target, name: String, size: Long, mime: String): RemoteResult<UploadStatus> =
+    withContext(Dispatchers.IO) {
+        val req = authorized(t, "${t.baseUrl}/api/upload").post(jsonBody(UploadStart.serializer(), UploadStart(name, size, mime))).build()
+        try {
+            clientFor(t).newCall(req).execute().use { res -> statusOf(res.code, res.isSuccessful, res.body.string()) }
+        } catch (e: IOException) {
+            RemoteResult.Err(RemoteClient.failureOf(e))
+        }
+    }
+
+/** What the computer has of upload [id] now. */
+suspend fun RemoteClient.uploadStatus(t: Target, id: String): RemoteResult<UploadStatus> =
+    when (val r = call(t, "/api/upload/$id", null, JsonElement.serializer(), "GET")) {
+        is RemoteResult.Ok -> Uploading.status(r.value as? JsonObject)?.let { RemoteResult.Ok(it) } ?: RemoteResult.Err(Failure.OTHER, "bad-answer")
         is RemoteResult.Err -> r
     }
 
-/** How many bytes of upload [id] the computer has (where to go on from). */
-suspend fun RemoteClient.uploadHave(t: Target, id: String): RemoteResult<Long> =
-    when (val r = call(t, "/api/upload/$id", null, JsonElement.serializer(), "GET")) {
-        is RemoteResult.Ok -> {
-            val o = r.value as? JsonObject
-            val have = o?.n("have") ?: o?.n("received") ?: o?.n("bytes") ?: o?.n("size") ?: (r.value as? JsonPrimitive)?.longOrNull
-            have?.let { RemoteResult.Ok(it) } ?: RemoteResult.Err(Failure.OTHER, "bad-answer")
-        }
-        is RemoteResult.Err -> r
-    }
+private fun statusOf(code: Int, ok: Boolean, text: String): RemoteResult<UploadStatus> {
+    val o = runCatching { RemoteJson.parseToJsonElement(text) as? JsonObject }.getOrNull()
+    if (ok) return Uploading.status(o)?.let { RemoteResult.Ok(it) } ?: RemoteResult.Err(Failure.OTHER, "bad-answer")
+    Uploading.noSpace(o)?.let { return RemoteResult.Err(Failure.NO_SPACE, "no-space:${it.need}:${it.free}", status = code) }
+    val why = o?.s("code") ?: o?.s("why")
+    return RemoteResult.Err(failureOf(why, code), why, status = code)
+}
 
 /**
  * Send bytes [from]..[from]+[length]-1 of upload [id] (of [total] bytes) read from [input],
- * reporting each chunk written to [progress]. The computer answers what it has now; with the
- * last piece, where it saved the file (`saved`, or `path`/`folder`), when it says.
+ * reporting each chunk written to [progress]. The computer answers what it has now (the last
+ * piece: `complete`, and the folder it went to).
  */
 suspend fun RemoteClient.uploadPiece(
     t: Target,
@@ -69,7 +128,7 @@ suspend fun RemoteClient.uploadPiece(
     total: Long,
     input: InputStream,
     progress: (Long) -> Unit,
-): RemoteResult<String?> = withContext(Dispatchers.IO) {
+): RemoteResult<UploadStatus?> = withContext(Dispatchers.IO) {
     val body = object : RequestBody() {
         override fun contentType() = "application/octet-stream".toMediaTypeOrNull()
         override fun contentLength() = length
@@ -92,10 +151,8 @@ suspend fun RemoteClient.uploadPiece(
     try {
         clientFor(t).newBuilder().writeTimeout(60, TimeUnit.SECONDS).build().newCall(req).execute().use { res ->
             val text = res.body.string()
-            val o = runCatching { RemoteJson.parseToJsonElement(text) as? JsonObject }.getOrNull()
-            if (res.isSuccessful) return@withContext RemoteResult.Ok(o?.let { it.s("saved") ?: it.s("path") ?: it.s("folder") })
-            val code = o?.s("code") ?: o?.s("why")
-            RemoteResult.Err(failureOf(code, res.code), code, status = res.code)
+            if (res.isSuccessful && text.isBlank()) return@withContext RemoteResult.Ok(null)
+            statusOf(res.code, res.isSuccessful, text)
         }
     } catch (e: IOException) {
         RemoteResult.Err(RemoteClient.failureOf(e))

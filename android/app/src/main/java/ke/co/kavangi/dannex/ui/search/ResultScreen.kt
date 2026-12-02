@@ -67,7 +67,7 @@ fun ResultScreen(computer: String, hash: String, onBack: () -> Unit, openTorrent
         }
     }
     val d = detail
-    val magnet = d?.hit?.magnet ?: "magnet:?xt=urn:btih:$hash" + (d?.hit?.name?.let { "&dn=" + java.net.URLEncoder.encode(it, "UTF-8") } ?: "")
+    val magnet = d?.hit?.magnet ?: "magnet:?xt=urn:btih:$hash"
     val computers by g.computers.list.collectAsStateWithLifecycle()
     val name = computers.firstOrNull { it.caSha256 == computer }?.name.orEmpty()
     val sent = stringResource(R.string.sent_computer, name)
@@ -75,7 +75,7 @@ fun ResultScreen(computer: String, hash: String, onBack: () -> Unit, openTorrent
     LargeTitleScreen(
         title = d?.hit?.name ?: stringResource(R.string.search_result_title),
         subtitle = d?.hit?.let { h ->
-            listOfNotNull(if (h.size > 0) fmt.size(h.size) else null, stringResource(R.string.search_seeders, h.seeders, h.leechers)).joinToString(" · ")
+            listOfNotNull(if (h.size > 0) fmt.size(h.size) else null, swarmText(h), h.added?.let { dateOf(it) }).joinToString(" · ")
         },
         navigation = { BackButton(onBack) },
     ) {
@@ -107,7 +107,16 @@ fun ResultScreen(computer: String, hash: String, onBack: () -> Unit, openTorrent
                 }
             }
         }
-        d.description?.let { desc -> item(key = "desc") { Card { OneRow(title = desc, titleMaxLines = 6) } } }
+        // Found on the DHT: its peers come from there; its names checked against its hash, or not yet.
+        item(key = "source") {
+            Text(
+                stringResource(if (d.verified) R.string.search_verified else R.string.search_not_verified) +
+                    if (d.hit.files > d.files.size) " " + stringResource(R.string.search_files_shown, d.files.size, d.hit.files) else "",
+                style = MaterialTheme.typography.bodySmall,
+                color = Ddm.colors.textSecondary,
+                modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp),
+            )
+        }
         if (d.files.isNotEmpty()) {
             item(key = "files-h") { SectionHeader(stringResource(R.string.search_files)) }
             itemsIndexed(d.files.take(200)) { i, (path, size) ->

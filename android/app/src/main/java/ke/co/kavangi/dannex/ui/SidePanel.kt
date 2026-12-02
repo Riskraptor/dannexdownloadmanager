@@ -26,8 +26,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Computer
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.QrCodeScanner
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.UploadFile
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -49,7 +50,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ke.co.kavangi.dannex.R
-import ke.co.kavangi.dannex.remote.Link
 import ke.co.kavangi.dannex.ui.oneui.NavItem
 import ke.co.kavangi.dannex.ui.oneui.Progress
 import ke.co.kavangi.dannex.ui.theme.Ddm
@@ -75,31 +75,34 @@ fun ProvidePanel(open: (() -> Unit)?, content: @Composable () -> Unit) =
     CompositionLocalProvider(LocalOpenPanel provides open, content = content)
 
 /**
- * One UI's side panel (opened from the top left on phones, always there on tablets and in
- * landscape): the app's places, the paired computers with how each is reached, the phone's
- * free space, and Settings at the bottom.
+ * One UI's side panel. On phones (opened from the top left) it holds only what the tab bar
+ * doesn't: Settings, sending files, pairing, About, and the phone's free space. On tablets,
+ * unfolded phones and in landscape there is no tab bar: it stays open and holds the app's main
+ * places too, and Add a download (the tab bar's round button on phones).
  */
 @Composable
 fun SidePanel(
     items: List<NavItem>,
     selected: Int,
     onTab: (Int) -> Unit,
-    openComputer: (String) -> Unit,
+    openSettings: () -> Unit,
     openPair: () -> Unit,
     openSend: () -> Unit,
+    openAbout: () -> Unit,
     onAdd: () -> Unit,
+    /** The tab bar is shown (phones): the main places aren't repeated here. */
+    withTabBar: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val g = rememberGraph()
     val c = Ddm.colors
     val fmt = rememberFormats()
     val computers by g.computers.list.collectAsStateWithLifecycle()
-    val states by g.computers.states.collectAsStateWithLifecycle()
     val (free, total) = remember(computers.size) {
         runCatching { StatFs(Environment.getExternalStorageDirectory().path).let { it.availableBytes to it.totalBytes } }.getOrDefault(0L to 0L)
     }
     Column(
-        modifier.fillMaxHeight().width(300.dp).background(c.page).windowInsetsPadding(WindowInsets.safeDrawing)
+        modifier.fillMaxHeight().width(if (withTabBar) 300.dp else 264.dp).background(if (withTabBar) androidx.compose.ui.graphics.Color.Transparent else c.page).windowInsetsPadding(WindowInsets.safeDrawing)
             .verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 8.dp),
     ) {
         Row(Modifier.padding(horizontal = 12.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -107,24 +110,16 @@ fun SidePanel(
             Spacer(Modifier.width(12.dp))
             Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleMedium, maxLines = 2)
         }
-        PanelRow(Icons.Rounded.Add, stringResource(R.string.action_add_download), false, onAdd)
-        Spacer(Modifier.height(6.dp))
-        items.forEachIndexed { i, item -> PanelRow(if (i == selected) item.selectedIcon else item.icon, item.label, i == selected, onClick = { onTab(i) }) }
-        Header(stringResource(R.string.computers_title))
-        computers.forEach { pc ->
-            val s = states[pc.caSha256]
-            PanelRow(
-                Icons.Rounded.Computer, pc.name, false, { openComputer(pc.caSha256) },
-                dot = when (s?.link) {
-                    Link.CONNECTED -> c.good
-                    Link.CONNECTING, Link.LOOKING -> c.warn
-                    else -> c.textSecondary
-                },
-                summary = s?.let { linkText(it) },
-            )
+        if (!withTabBar) {
+            PanelRow(Icons.Rounded.Add, stringResource(R.string.action_add_download), false, onAdd)
+            Spacer(Modifier.height(6.dp))
+            items.forEachIndexed { i, item -> PanelRow(if (i == selected) item.selectedIcon else item.icon, item.label, i == selected, onClick = { onTab(i) }) }
+            Spacer(Modifier.height(10.dp))
         }
-        PanelRow(Icons.Rounded.UploadFile, stringResource(R.string.action_send_files), false, openSend)
+        PanelRow(Icons.Rounded.Settings, stringResource(R.string.settings_title), false, openSettings)
+        if (computers.isNotEmpty()) PanelRow(Icons.Rounded.UploadFile, stringResource(R.string.action_send_files), false, openSend)
         PanelRow(Icons.Rounded.QrCodeScanner, stringResource(R.string.action_pair_another), false, openPair)
+        PanelRow(Icons.Rounded.Info, stringResource(R.string.about_title), false, openAbout)
         if (total > 0) {
             Header(stringResource(R.string.panel_storage))
             Column(Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {

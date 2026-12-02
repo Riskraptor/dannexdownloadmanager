@@ -113,7 +113,7 @@ fun PhoneScreen(focus: Long?, onFocused: () -> Unit, openTorrent: (String) -> Un
                 pluralStringResource(R.plurals.selected_count, selected.size, selected.size),
             subtitle = if (selected.isEmpty()) subtitle else null,
             state = list,
-            bottomSpace = FloatingBarSpace,
+            bottomSpace = ke.co.kavangi.dannex.ui.oneui.FloatingBarActionSpace,
             navigation = if (selected.isNotEmpty()) {
                 { ActionIcon(Icons.Rounded.Close, stringResource(R.string.action_cancel_selection)) { vm.clearSelection() } }
             } else {

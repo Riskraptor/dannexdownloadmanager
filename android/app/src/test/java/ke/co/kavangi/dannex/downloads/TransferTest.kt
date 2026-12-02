@@ -67,7 +67,7 @@ class TransferTest {
                 val whole = !ranges || range == null || (ifRange != null && ifRange != etag)
                 val b = MockResponse.Builder().addHeader("ETag", etag).addHeader("Content-Type", "application/octet-stream")
                 if (whole) return b.code(200).body(Buffer().write(data)).build()
-                val from = range!!.substringBefore('-').toLong()
+                val from = range.substringBefore('-').toLong()
                 val to = range.substringAfter('-').toLongOrNull() ?: (data.size - 1L)
                 return b.code(206)
                     .addHeader("Content-Range", "bytes $from-$to/${data.size}")

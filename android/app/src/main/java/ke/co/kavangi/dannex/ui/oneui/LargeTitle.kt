@@ -38,6 +38,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -56,6 +58,10 @@ val ToolbarHeight = 56.dp
  * the content sits low, where the thumb reaches), which collapses into the small bar as the list
  * scrolls, and snaps open or shut rather than stopping half way. Short or landscape screens
  * show the small bar only. Content is centred and held to a readable width on tablets.
+ *
+ * A screen opened from another one (it has [navigation], a back button) has One UI 9's header
+ * instead: its title small at the start beside the back button, and once the content scrolls,
+ * the title goes and the back button floats on its own round background.
  */
 @Composable
 fun LargeTitleScreen(
@@ -73,9 +79,11 @@ fun LargeTitleScreen(
     val top = WindowInsets.statusBars.union(WindowInsets.displayCutout).asPaddingValues().calculateTopPadding()
     val bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     BoxWithConstraints(modifier.fillMaxSize().background(c.page)) {
-        val tall = maxHeight >= 560.dp
-        // About a third of the screen, as One UI's viewing area.
-        val expanded = if (tall) (maxHeight * 0.34f).coerceIn(180.dp, 340.dp) else ToolbarHeight
+        val tall = maxHeight >= 560.dp && navigation == null
+        val sub = navigation != null
+        // One UI's viewing area, kept modest: about a fifth of the screen, so the content starts
+        // high (a big empty band above a list is what the person sees first otherwise).
+        val expanded = if (tall) (maxHeight * 0.2f).coerceIn(120.dp, 190.dp) else ToolbarHeight
         val travel = with(density) { (expanded - ToolbarHeight).toPx() }.coerceAtLeast(1f)
         val fraction by remember(travel) {
             derivedStateOf {
@@ -111,7 +119,7 @@ fun LargeTitleScreen(
                     if (tall) {
                         Column(
                             Modifier
-                                .padding(start = 24.dp, end = 24.dp, bottom = 28.dp)
+                                .padding(start = 24.dp, end = 24.dp, bottom = 18.dp)
                                 .graphicsLayer { alpha = (1f - fraction * 1.6f).coerceIn(0f, 1f) },
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -140,12 +148,33 @@ fun LargeTitleScreen(
             item(key = "large-title-content-start", contentType = "spacer") { Spacer(readable.height(4.dp)) }
             content()
         }
+        // Content scrolled under the status bar fades into the page, so the bar's icons stay legible.
+        Box(
+            Modifier.fillMaxWidth().height(top + 10.dp).background(
+                androidx.compose.ui.graphics.Brush.verticalGradient(listOf(c.page.copy(alpha = 0.92f), c.page.copy(alpha = 0f))),
+            ),
+        )
         // The small bar: back, the title once the large one has gone, the actions.
-        val smallAlpha by animateFloatAsState(if (fraction > 0.75f) 1f else 0f, label = "toolbar-title")
+        val scrolled by remember { derivedStateOf { state.firstVisibleItemIndex > 0 || state.firstVisibleItemScrollOffset > 8 } }
+        val smallAlpha by animateFloatAsState(
+            when {
+                sub -> if (scrolled) 0f else 1f
+                fraction > 0.75f -> 1f
+                else -> 0f
+            },
+            label = "toolbar-title",
+        )
+        val bubble by animateFloatAsState(if (sub && scrolled) 1f else 0f, label = "back-bubble")
         Box(
             Modifier
                 .fillMaxWidth()
-                .background(c.page.copy(alpha = if (tall) fraction.coerceIn(0f, 1f) else 1f))
+                .background(
+                    when {
+                        sub -> c.page.copy(alpha = 1f - bubble)
+                        tall -> c.page.copy(alpha = fraction.coerceIn(0f, 1f))
+                        else -> c.page
+                    },
+                )
                 .padding(top = top)
                 .height(ToolbarHeight),
         ) {
@@ -155,11 +184,18 @@ fun LargeTitleScreen(
             ) {
                 val openPanel = ke.co.kavangi.dannex.ui.LocalOpenPanel.current
                 when {
-                    navigation != null -> navigation()
+                    navigation != null -> Box(
+                        Modifier
+                            .padding(start = 4.dp)
+                            .shadow((6 * bubble).dp, androidx.compose.foundation.shape.CircleShape)
+                            .clip(androidx.compose.foundation.shape.CircleShape)
+                            .background(c.raised.copy(alpha = bubble)),
+                    ) { navigation() }
                     // A tab's bar on a phone: the side panel opens from the top left, as One UI's.
                     openPanel != null -> androidx.compose.material3.IconButton(onClick = openPanel) {
                         androidx.compose.material3.Icon(
                             androidx.compose.material.icons.Icons.Rounded.Menu,
+                            tint = c.text,
                             contentDescription = androidx.compose.ui.res.stringResource(ke.co.kavangi.dannex.R.string.action_open_panel),
                         )
                     }
@@ -167,7 +203,7 @@ fun LargeTitleScreen(
                 }
                 Text(
                     title,
-                    style = MaterialTheme.typography.titleLarge,
+                    style = if (sub) MaterialTheme.typography.titleLarge.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold) else MaterialTheme.typography.titleLarge,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f).padding(start = 4.dp).graphicsLayer { alpha = smallAlpha },

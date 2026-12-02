@@ -66,7 +66,7 @@ fun ComputersScreen(openComputer: (String) -> Unit, openPair: () -> Unit, openSe
         title = stringResource(R.string.computers_title),
         subtitle = if (list.isEmpty()) stringResource(R.string.computers_subtitle_none)
         else pluralStringResource(R.plurals.connected_count, connected, connected),
-        bottomSpace = FloatingBarSpace,
+        bottomSpace = if (list.isEmpty()) FloatingBarSpace else ke.co.kavangi.dannex.ui.oneui.FloatingBarActionSpace,
     ) {
         if (list.isEmpty()) {
             item(key = "empty") {

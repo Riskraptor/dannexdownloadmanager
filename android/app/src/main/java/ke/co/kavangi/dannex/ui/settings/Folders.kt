@@ -60,10 +60,12 @@ fun FoldersCard(s: Settings) {
             }
         }
     }
-    fun pick(which: String) {
+    fun pick(which: String, at: Uri? = null) {
         picking = which
-        picker.launch(null)
+        picker.launch(at)
     }
+    // A memory card in the phone: offered by name, the picker opening on it (Android 8 and later).
+    val card = remember { memoryCard(context) }
     val default = stringResource(R.string.setting_folder_default)
     Card {
         if (lost.isNotEmpty()) {
@@ -104,8 +106,25 @@ fun FoldersCard(s: Settings) {
                     choosing = null
                     pick(which)
                 },
+            ) + listOfNotNull(
+                card?.let { (name, root) ->
+                    DialogButton(name) {
+                        choosing = null
+                        pick(which, root)
+                    }
+                },
             ),
             text = stringResource(R.string.folder_choose_text),
         )
     }
+}
+
+/** The phone's memory card when one is in (its name, and its root for the picker), or null. */
+private fun memoryCard(context: android.content.Context): Pair<String, Uri?>? {
+    if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.N) return null
+    val sm = context.getSystemService(android.os.storage.StorageManager::class.java) ?: return null
+    val v = sm.storageVolumes.firstOrNull { it.isRemovable && it.state == android.os.Environment.MEDIA_MOUNTED } ?: return null
+    val uuid = v.uuid ?: return null
+    val root = android.provider.DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", "$uuid:")
+    return v.getDescription(context) to root
 }

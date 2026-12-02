@@ -37,6 +37,11 @@ class Formats(private val context: Context) {
         )
     }
 
+    /** A count with the phone's grouping (12,345), Latin digits. */
+    fun count(n: Long): String = NumberFormat.getIntegerInstance(
+        Locale.Builder().setLocale(locale).setUnicodeLocaleKeyword("nu", "latn").build(),
+    ).format(n)
+
     fun speed(bytesPerSecond: Long): String = context.getString(R.string.unit_per_second, size(bytesPerSecond.coerceAtLeast(0)))
 
     /** "3 min 20 s", "1 h 05 min", "12 s". */

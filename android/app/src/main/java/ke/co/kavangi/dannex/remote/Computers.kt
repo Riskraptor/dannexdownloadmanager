@@ -79,10 +79,13 @@ class Computers(
     private val onSent: suspend (ComputerEntity, Target, List<SentInfo>) -> Unit,
     /** The tunnel's local port for a computer's iroh id (0: none), for reaching it from anywhere. */
     private val tunnelPort: (String) -> Int = { 0 },
+    /** This phone's iroh NodeId (the tunnel started), or null. */
+    private val myNode: () -> String? = { null },
     private val tunnelWay: (String) -> Tunnel.Way = { Tunnel.Way.NONE },
     private val onOutbox: suspend (ComputerEntity, Target, List<OutboxItem>) -> Unit = { _, _, _ -> },
 ) {
     /** Computers whose DDM has no outbox or events yet (older versions): not asked again. */
+    private val noNode: MutableSet<String> = java.util.Collections.newSetFromMap(ConcurrentHashMap<String, Boolean>())
     private val noOutbox: MutableSet<String> = java.util.Collections.newSetFromMap(ConcurrentHashMap<String, Boolean>())
     private val noEvents: MutableSet<String> = java.util.Collections.newSetFromMap(ConcurrentHashMap<String, Boolean>())
     private val outboxAt = ConcurrentHashMap<String, Long>()
@@ -129,7 +132,8 @@ class Computers(
         scope.launch {
             discovery.seen.collect { seen ->
                 for (s in seen.values) {
-                    val c = _list.value.firstOrNull { it.caSha256 == s.caSha256 } ?: continue
+                    // Matched by its DDM id (pairing's `computer`), or by its authority.
+                    val c = _list.value.firstOrNull { (s.id != null && it.computerId == s.id) || it.caSha256 == s.caSha256 } ?: continue
                     if (s.node != null && s.node != c.nodeId) dao.setNode(c.caSha256, s.node)
                     if (c.host != s.host || c.port != s.port) {
                         dao.moveTo(c.caSha256, s.host, s.port)
@@ -235,6 +239,7 @@ class Computers(
                 }
                 if (System.currentTimeMillis() - c.lastSeen > 60_000) dao.seen(id, System.currentTimeMillis())
                 if (r.value.sent.isNotEmpty()) onSent(c, t, r.value.sent)
+                sendNode(c, t)
                 flushOutbox(c, t)
                 checkOutbox(c, t, force = false)
                 listen(c)
@@ -254,6 +259,25 @@ class Computers(
             }
         }
     }
+
+    /**
+     * This phone's NodeId, once, to a computer that doesn't have it (paired before the tunnel ran,
+     * or by an older app): from then on it lets this phone in from anywhere.
+     */
+    private suspend fun sendNode(c: ComputerEntity, t: Target) {
+        if (c.nodeSent || c.caSha256 in noNode) return
+        val mine = myNode() ?: return
+        when (val r = client.registerNode(t, mine)) {
+            is RemoteResult.Ok -> {
+                dao.setNodeSent(c.caSha256)
+                r.value.node?.lowercase()?.let { if (it != c.nodeId) dao.setNode(c.caSha256, it) }
+            }
+            is RemoteResult.Err -> if (r.failure == Failure.NOT_SUPPORTED) noNode += c.caSha256
+        }
+    }
+
+    /** Whether computer [id] is reached through the tunnel now (away from its network). */
+    fun away(id: String): Boolean = viaTunnel.containsKey(id)
 
     /** The computer's outbox for this phone, every 15 s (at once when its events say so). */
     private suspend fun checkOutbox(c: ComputerEntity, t: Target, force: Boolean) {
@@ -379,7 +403,7 @@ class Computers(
     }
 
     /** Keep a computer just paired (or paired again: it replaces itself). */
-    suspend fun save(host: String, port: Int, ca: Authority, answer: PairAnswer, node: String? = null): ComputerEntity {
+    suspend fun save(host: String, port: Int, ca: Authority, answer: PairAnswer, node: String? = null, sentNode: Boolean = false): ComputerEntity {
         val sealed = vault.seal(answer.token)
         val now = System.currentTimeMillis()
         val existing = dao.get(ca.sha256)
@@ -394,7 +418,9 @@ class Computers(
             tokenIv = sealed.iv,
             pairedAt = existing?.pairedAt ?: now,
             lastSeen = now,
-            nodeId = node ?: existing?.nodeId,
+            nodeId = answer.node ?: node ?: existing?.nodeId,
+            computerId = answer.computer ?: existing?.computerId,
+            nodeSent = sentNode,
         )
         tokens[c.caSha256] = answer.token
         dao.upsert(c)

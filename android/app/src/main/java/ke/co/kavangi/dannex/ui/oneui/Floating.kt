@@ -9,6 +9,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -24,6 +25,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
@@ -59,6 +62,9 @@ data class NavItem(val label: String, val icon: ImageVector, val selectedIcon: I
 /** The height the floating bar takes over the content (content scrolls under it). */
 val FloatingBarSpace = 96.dp
 
+/** With the main action floating above the bar. */
+val FloatingBarActionSpace = 174.dp
+
 /**
  * One UI's floating tab bar: a capsule low on the screen, each tab its icon over its name, the
  * chosen one on a lighter pill; beside it, a round button for the screen's main action.
@@ -72,51 +78,17 @@ fun FloatingNav(
     action: (@Composable () -> Unit)? = null,
 ) {
     val c = Ddm.colors
-    Row(
-        modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars).padding(bottom = 10.dp),
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically,
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+    // The tabs, centred, the same width on every tab (nothing moves under the thumb); on the
+    // narrowest phones (under 52 dp a tab) icons only, their names read out instead.
+    val barWidth = minOf(maxWidth - 32.dp, 420.dp)
+    val labels = (barWidth - 8.dp) / items.size >= 52.dp
+    Column(
+        Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars).padding(bottom = 10.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Row(
-            Modifier
-                .widthIn(max = 480.dp)
-                .shadow(18.dp, CircleShape, ambientColor = Color.Black, spotColor = Color.Black)
-                .clip(CircleShape)
-                .background(c.navBar)
-                .border(0.7.dp, c.divider.copy(alpha = 0.6f), CircleShape)
-                .padding(6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            items.forEachIndexed { i, item ->
-                val on = i == selected
-                val bg by animateColorAsState(if (on) c.accentSoft else Color.Transparent, label = "tab")
-                val fg by animateColorAsState(if (on) c.accent else c.text, label = "tab-text")
-                Column(
-                    Modifier
-                        .clip(CircleShape)
-                        .background(bg)
-                        .selectable(selected = on, role = Role.Tab) { onSelect(i) }
-                        .testTag(item.tag)
-                        .heightIn(min = 54.dp)
-                        .widthIn(min = 72.dp)
-                        .padding(horizontal = 12.dp, vertical = 6.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center,
-                ) {
-                    Icon(if (on) item.selectedIcon else item.icon, contentDescription = null, tint = fg, modifier = Modifier.size(24.dp))
-                    Text(
-                        item.label,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = fg,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
-        }
-        // The action's place is kept on every tab, so the tabs never move under the thumb.
-        Spacer(Modifier.width(10.dp))
-        Box(Modifier.size(66.dp), contentAlignment = Alignment.Center) {
+        // The screen's main action floats above the bar, at the end (where the thumb is).
+        Box(Modifier.fillMaxWidth().height(if (action != null) 78.dp else 0.dp).padding(end = 20.dp), contentAlignment = Alignment.TopEnd) {
             androidx.compose.animation.AnimatedVisibility(
                 visible = action != null,
                 enter = androidx.compose.animation.scaleIn() + androidx.compose.animation.fadeIn(),
@@ -131,6 +103,51 @@ fun FloatingNav(
                 last.firstOrNull()?.invoke()
             }
         }
+        Row(
+            Modifier
+                .width(barWidth)
+                .shadow(18.dp, CircleShape, ambientColor = Color.Black, spotColor = Color.Black)
+                .clip(CircleShape)
+                .background(c.navBar)
+                .border(0.7.dp, c.divider.copy(alpha = 0.6f), CircleShape)
+                .padding(4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            items.forEachIndexed { i, item ->
+                val on = i == selected
+                val bg by animateColorAsState(if (on) c.accentSoft else Color.Transparent, label = "tab")
+                val fg by animateColorAsState(if (on) c.accent else c.text, label = "tab-text")
+                Column(
+                    Modifier
+                        .weight(1f)
+                        .clip(CircleShape)
+                        .background(bg)
+                        .selectable(selected = on, role = Role.Tab) { onSelect(i) }
+                        .testTag(item.tag)
+                        .heightIn(min = 54.dp)
+                        .padding(horizontal = 2.dp, vertical = 6.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    Icon(
+                        if (on) item.selectedIcon else item.icon,
+                        contentDescription = if (labels) null else item.label,
+                        tint = fg,
+                        modifier = Modifier.size(24.dp),
+                    )
+                    if (labels) {
+                        Text(
+                            item.label,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = fg,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+            }
+        }
+    }
     }
 }
 
@@ -269,8 +286,13 @@ fun Sheet(onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
         sheetState = state,
         containerColor = Ddm.colors.raised,
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-        contentWindowInsets = { WindowInsets.navigationBars },
+        // The navigation bar and the keyboard kept clear: the sheet's buttons stay above them;
+        // a sheet taller than the screen scrolls.
+        contentWindowInsets = { WindowInsets.navigationBars.union(WindowInsets.ime) },
     ) {
-        Column(Modifier.fillMaxWidth().padding(bottom = 12.dp), content = content)
+        Column(
+            Modifier.fillMaxWidth().verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(bottom = 12.dp),
+            content = content,
+        )
     }
 }

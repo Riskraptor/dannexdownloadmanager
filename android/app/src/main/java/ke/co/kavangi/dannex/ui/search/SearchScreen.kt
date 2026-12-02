@@ -66,12 +66,17 @@ import ke.co.kavangi.dannex.ui.rememberFormats
 import ke.co.kavangi.dannex.ui.rememberGraph
 import ke.co.kavangi.dannex.ui.theme.Ddm
 
-/** The kinds a search can be held to, as the desktop's index names them. */
-private val TYPES = listOf("" to R.string.search_type_all, "video" to R.string.search_type_video, "audio" to R.string.search_type_audio,
-    "software" to R.string.search_type_software, "book" to R.string.search_type_book, "other" to R.string.search_type_other)
+/** The kinds a search can be held to, as the desktop's index names them (`search::KINDS`). */
+private val TYPES = listOf(
+    "" to R.string.search_type_all, "video" to R.string.search_type_video, "audio" to R.string.search_type_audio,
+    "software" to R.string.search_type_software, "document" to R.string.search_type_document, "image" to R.string.search_type_image,
+    "archive" to R.string.search_type_archive, "other" to R.string.search_type_other,
+)
 
-private val SORTS = listOf("seeders" to R.string.search_sort_seeders, "size" to R.string.search_sort_size,
-    "added" to R.string.search_sort_added, "name" to R.string.search_sort_name)
+private val SORTS = listOf(
+    "relevance" to R.string.search_sort_relevance, "seeds" to R.string.search_sort_seeders, "added" to R.string.search_sort_added,
+    "size" to R.string.search_sort_size, "name" to R.string.search_sort_name,
+)
 
 /** The Search tab: torrents through the paired DDM's index, from home or from anywhere. */
 @Composable
@@ -88,7 +93,12 @@ fun SearchScreen(openResult: (String, String) -> Unit, openTorrent: (String, Boo
 
     LargeTitleScreen(
         title = stringResource(R.string.search_title),
-        subtitle = if (ui.total > 0) pluralStringResource(R.plurals.results_count, ui.total, ui.total) else stringResource(R.string.search_subtitle),
+        subtitle = when {
+            ui.total > 0 -> pluralStringResource(R.plurals.results_count, ui.total.toInt().coerceAtMost(9999), ui.total.toInt())
+            ui.indexed != null -> pluralStringResource(R.plurals.search_indexed, ui.indexed!!.toInt().coerceAtMost(9999), fmt.count(ui.indexed!!)) +
+                if (ui.crawling) " · " + stringResource(R.string.search_crawling) else ""
+            else -> stringResource(R.string.search_subtitle)
+        },
         state = list,
         bottomSpace = FloatingBarSpace,
     ) {
@@ -133,11 +143,25 @@ fun SearchScreen(openResult: (String, String) -> Unit, openTorrent: (String, Boo
                     action = { SoftButton(stringResource(R.string.action_try_again), onClick = vm::search) },
                 )
             }
+            ui.lookup == Lookup.LOOKING -> item(key = "lookup") {
+                EmptyState(stringResource(R.string.search_looking_up_title), stringResource(R.string.search_looking_up_text))
+            }
+            ui.lookup == Lookup.NOT_FOUND -> item(key = "lookup-none") {
+                EmptyState(
+                    stringResource(R.string.search_lookup_failed_title), stringResource(R.string.search_lookup_failed_text),
+                    action = { SoftButton(stringResource(R.string.action_try_again), onClick = vm::search) },
+                )
+            }
             ui.loading && ui.hits.isEmpty() -> items(6) { i -> CardSegment(i, 6) { Skeleton() } }
             ui.hits.isEmpty() && ui.searchedOnce -> item(key = "nothing") {
                 EmptyState(
-                    stringResource(R.string.search_nothing_title), stringResource(R.string.search_nothing_text),
-                    action = { SoftButton(stringResource(R.string.action_search_now), onClick = vm::searchNow) },
+                    stringResource(R.string.search_nothing_title),
+                    ui.lookingMore?.let { pluralStringResource(R.plurals.search_looking_more, it, it) } ?: stringResource(R.string.search_nothing_text),
+                    action = if (ui.lookingMore == null) {
+                        { SoftButton(stringResource(R.string.action_search_now), onClick = vm::lookMore) }
+                    } else {
+                        null
+                    },
                 )
             }
             ui.hits.isEmpty() -> item(key = "hint") {
@@ -193,6 +217,7 @@ private fun Filters(ui: SearchUi, vm: SearchViewModel) {
         Text(stringResource(R.string.search_sort), style = MaterialTheme.typography.labelMedium, color = Ddm.colors.textSecondary)
         Row(Modifier.horizontalScroll(rememberScrollState()).padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             SORTS.forEach { (k, label) -> FilterChip(stringResource(label), ui.sort == k) { vm.setFilters(sort = k) } }
+            FilterChip(stringResource(R.string.search_sort_reversed), ui.reversed) { vm.setFilters(reversed = !ui.reversed) }
         }
         Text(stringResource(R.string.search_size), style = MaterialTheme.typography.labelMedium, color = Ddm.colors.textSecondary)
         Row(Modifier.horizontalScroll(rememberScrollState()).padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -213,18 +238,19 @@ private fun Filters(ui: SearchUi, vm: SearchViewModel) {
 private fun HitRow(h: Hit, fmt: ke.co.kavangi.dannex.core.Formats, onClick: () -> Unit) {
     val c = Ddm.colors
     Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 18.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-        KindIcon(h.name, torrent = h.type == null)
+        KindIcon(h.name, torrent = h.files > 1)
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(h.name, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(8.dp).clip(CircleShape).background(if (h.seeders > 10) c.good else if (h.seeders > 0) c.warn else c.textSecondary))
+                val seeds = h.seeds ?: -1
+                Box(Modifier.size(8.dp).clip(CircleShape).background(if (seeds > 10) c.good else if (seeds > 0) c.warn else c.textSecondary))
                 Spacer(Modifier.width(6.dp))
                 Text(
                     listOfNotNull(
-                        stringResource(R.string.search_seeders, h.seeders, h.leechers),
+                        swarmText(h),
                         if (h.size > 0) fmt.size(h.size) else null,
-                        h.added,
+                        h.added?.let { dateOf(it) },
                     ).joinToString(" · "),
                     style = MaterialTheme.typography.bodySmall,
                     maxLines = 1,
@@ -234,3 +260,11 @@ private fun HitRow(h: Hit, fmt: ke.co.kavangi.dannex.core.Formats, onClick: () -
     }
 }
 
+
+/** A result's swarm as the DHT last estimated it, or that it was never checked. */
+@Composable
+fun swarmText(h: Hit): String =
+    if (h.seeds == null) stringResource(R.string.search_swarm_unknown) else stringResource(R.string.search_seeders, h.seeds, h.peers ?: 0)
+
+/** A date from Unix seconds, as the phone writes short dates. */
+fun dateOf(seconds: Long): String = java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM).format(java.util.Date(seconds * 1000))

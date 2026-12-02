@@ -192,9 +192,23 @@ fun PlayerScreen(
                 modifier = Modifier.align(Alignment.Center).clip(CircleShape).background(Shade).padding(horizontal = 22.dp, vertical = 12.dp),
             )
         }
+        // A computer's file: it says why (moved, not far enough yet, gone from its list).
+        var why by remember(playing) { mutableStateOf<String?>(null) }
+        LaunchedEffect(error, playing) {
+            val (computer, id) = playing?.remote ?: return@LaunchedEffect
+            if (!error) return@LaunchedEffect
+            val g = context.graph
+            why = g.computers.target(computer)?.let { g.client.fileProblem(it, id) }
+        }
         if (error && !inPip) {
             Text(
-                stringResource(if (playing?.remote != null) R.string.player_remote_error else R.string.player_error),
+                when (why) {
+                    "gone" -> stringResource(R.string.player_file_gone)
+                    "not-ready" -> stringResource(R.string.player_file_not_ready)
+                    "no-such-download" -> stringResource(R.string.player_file_no_download)
+                    "unreachable" -> stringResource(R.string.player_file_unreachable)
+                    else -> stringResource(if (playing?.remote != null) R.string.player_remote_error else R.string.player_error)
+                },
                 color = Color.White,
                 style = MaterialTheme.typography.bodyLarge,
                 modifier = Modifier.align(Alignment.Center).clip(CircleShape).background(Shade).padding(horizontal = 22.dp, vertical = 12.dp),

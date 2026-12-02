@@ -78,7 +78,7 @@ object Naming {
                     }
                 }
                 // Anything after the closing quote, up to the next parameter, is not part of it.
-                while (i < rest.length && rest[i++] != ';') Unit
+                while (i < rest.length && rest[i++] != ';') continue
             } else {
                 while (i < rest.length) {
                     val c = rest[i++]

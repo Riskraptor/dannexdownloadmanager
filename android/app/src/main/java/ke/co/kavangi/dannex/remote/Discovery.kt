@@ -29,7 +29,8 @@ import kotlin.coroutines.resume
 class Discovery(context: Context, private val scope: CoroutineScope) {
 
     /** A DDM seen on the local network. */
-    data class Seen(val caSha256: String, val host: String, val port: Int, val name: String, val node: String? = null)
+    /** A DDM heard on the local network: its authority (`ca`), DDM id (`id`, what pairing calls `computer`), where, its name and NodeId. */
+    data class Seen(val caSha256: String, val host: String, val port: Int, val name: String, val node: String? = null, val id: String? = null)
 
     private val nsd = context.getSystemService(Context.NSD_SERVICE) as? NsdManager
     private val _seen = MutableStateFlow<Map<String, Seen>>(emptyMap())
@@ -148,8 +149,9 @@ class Discovery(context: Context, private val scope: CoroutineScope) {
         val address = (addresses.firstOrNull { it is Inet4Address } ?: addresses.firstOrNull())
             ?.hostAddress?.substringBefore('%') ?: return
         if (info.port !in 1..65535) return
-        val node = info.attributes["node"]?.toString(Charsets.UTF_8)?.trim()?.takeIf { it.length in 32..128 }
-        _seen.update { it + (ca to Seen(ca, address, info.port, info.serviceName.orEmpty(), node)) }
+        fun txt(k: String) = info.attributes[k]?.toString(Charsets.UTF_8)?.trim()?.takeIf { it.isNotEmpty() }
+        val node = txt("node")?.lowercase()?.takeIf { Regex("^[0-9a-f]{64}$").matches(it) }
+        _seen.update { it + (ca to Seen(ca, address, info.port, txt("name") ?: info.serviceName.orEmpty(), node, txt("id"))) }
     }
 
     companion object {

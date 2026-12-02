@@ -14,15 +14,14 @@ import androidx.compose.material.icons.outlined.Computer
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.PlayCircle
 import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Computer
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.PlayCircle
 import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.UploadFile
 import androidx.compose.runtime.Composable
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -37,6 +36,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.ui.draw.clip
 import kotlinx.coroutines.launch
 import ke.co.kavangi.dannex.MainActivity
@@ -97,6 +99,7 @@ object Routes {
     fun result(computer: String, hash: String) = "result:$computer:$hash"
     fun send(computer: String? = null) = "send:${computer.orEmpty()}"
     const val ABOUT = "about"
+    const val SETTINGS = "settings"
     const val LICENSES = "licenses"
     fun license(name: String) = "license:$name"
 }
@@ -106,6 +109,8 @@ object Tabs {
     const val SEARCH = 1
     const val COMPUTERS = 2
     const val PLAYER = 3
+
+    /** Settings is a screen opened from the side panel, not a tab; an old link to it opens it. */
     const val SETTINGS = 4
 }
 
@@ -127,7 +132,9 @@ fun AppNav(opening: Opening?, onOpened: () -> Unit) {
             is Opening.Computer -> nav.replaceAll(Routes.computer(o.id))
             is Opening.Pair -> nav.replaceAll(Routes.pair(o.link))
             is Opening.Send -> nav.replaceAll(Routes.send(o.computer))
-            is Opening.Tab -> {
+            is Opening.Tab -> if (o.tab == Tabs.SETTINGS) {
+                nav.replaceAll(Routes.SETTINGS)
+            } else {
                 nav.home()
                 tab = o.tab
             }
@@ -171,6 +178,16 @@ fun AppNav(opening: Opening?, onOpened: () -> Unit) {
                     openTorrent = { hash, play -> nav.open(Routes.torrent(hash, play)) },
                 )
                 "send" -> SendScreen(computer = arg.ifEmpty { null }, onBack = { nav.back() }, openPair = { nav.open(Routes.pair()) })
+                Routes.SETTINGS -> SettingsScreen(
+                    onBack = { nav.back() },
+                    openPair = { nav.open(Routes.pair()) },
+                    openComputers = {
+                        tab = Tabs.COMPUTERS
+                        nav.home()
+                    },
+                    openAbout = { nav.open(Routes.ABOUT) },
+                    openLicenses = { nav.open(Routes.LICENSES) },
+                )
                 Routes.ABOUT -> AboutScreen(
                     onBack = { nav.back() },
                     openLicenses = { nav.open(Routes.LICENSES) },
@@ -203,14 +220,16 @@ private fun MainTabs(
 ) {
     val holder = rememberSaveableStateHolder()
     val width = windowWidth()
+    val paired = rememberGraph().computers.list.collectAsStateWithLifecycle().value.isNotEmpty()
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val drawer = androidx.compose.material3.rememberDrawerState(androidx.compose.material3.DrawerValue.Closed)
+    // Back closes the side panel first (and only it).
+    androidx.activity.compose.BackHandler(enabled = drawer.isOpen) { scope.launch { drawer.close() } }
     val items = listOf(
         NavItem(stringResource(R.string.tab_phone), Icons.Outlined.Download, Icons.Rounded.Download, "tab-phone"),
         NavItem(stringResource(R.string.tab_search), Icons.Outlined.Search, Icons.Rounded.Search, "tab-search"),
         NavItem(stringResource(R.string.tab_computers), Icons.Outlined.Computer, Icons.Rounded.Computer, "tab-computers"),
         NavItem(stringResource(R.string.tab_player), Icons.Outlined.PlayCircle, Icons.Rounded.PlayCircle, "tab-player"),
-        NavItem(stringResource(R.string.tab_settings), Icons.Outlined.Settings, Icons.Rounded.Settings, "tab-settings"),
     )
     fun closeThen(f: () -> Unit) {
         scope.launch { drawer.close() }
@@ -221,10 +240,12 @@ private fun MainTabs(
             items = items,
             selected = tab,
             onTab = { closeThen { onTab(it) } },
-            openComputer = { closeThen { nav.open(Routes.computer(it)) } },
+            openSettings = { closeThen { nav.open(Routes.SETTINGS) } },
             openPair = { closeThen { nav.open(Routes.pair()) } },
             openSend = { closeThen { nav.open(Routes.send()) } },
+            openAbout = { closeThen { nav.open(Routes.ABOUT) } },
             onAdd = { closeThen(onAdd) },
+            withTabBar = width == Width.COMPACT,
         )
     }
     val content: @Composable () -> Unit = {
@@ -237,18 +258,14 @@ private fun MainTabs(
                 when (t) {
                     Tabs.PHONE -> PhoneScreen(
                         focus = focusDownload, onFocused = onFocused, openTorrent = { nav.open(Routes.torrent(it)) }, onAdd = onAdd,
-                        openSettings = { onTab(Tabs.SETTINGS) },
+                        openSettings = { nav.open(Routes.SETTINGS) },
                     )
                     Tabs.SEARCH -> SearchWithResult(width, nav)
                     Tabs.COMPUTERS -> ComputersScreen(
                         openComputer = { nav.open(Routes.computer(it)) }, openPair = { nav.open(Routes.pair()) },
                         openSend = { nav.open(Routes.send()) },
                     )
-                    Tabs.PLAYER -> LibraryScreen(openTorrent = { nav.open(Routes.torrent(it)) })
-                    else -> SettingsScreen(
-                        openPair = { nav.open(Routes.pair()) }, openComputers = { onTab(Tabs.COMPUTERS) },
-                        openAbout = { nav.open(Routes.ABOUT) }, openLicenses = { nav.open(Routes.LICENSES) },
-                    )
+                    else -> LibraryScreen(openTorrent = { nav.open(Routes.torrent(it)) })
                 }
             }
         }
@@ -258,10 +275,12 @@ private fun MainTabs(
         androidx.compose.material3.ModalNavigationDrawer(
             drawerState = drawer,
             gesturesEnabled = drawer.isOpen,
+            // The page behind dimmed well: the panel reads as a layer over it, not beside it.
+            scrimColor = androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.6f),
             drawerContent = {
                 androidx.compose.material3.ModalDrawerSheet(
                     drawerShape = androidx.compose.foundation.shape.RoundedCornerShape(topEnd = 28.dp, bottomEnd = 28.dp),
-                    drawerContainerColor = Ddm.colors.page,
+                    drawerContainerColor = Ddm.colors.card,
                     windowInsets = androidx.compose.foundation.layout.WindowInsets(0, 0, 0, 0),
                 ) { panel() }
             },
@@ -278,8 +297,11 @@ private fun MainTabs(
                             Tabs.PHONE -> {
                                 { FloatingAction(Icons.Rounded.Add, stringResource(R.string.action_add_download), onAdd) }
                             }
-                            Tabs.COMPUTERS -> {
+                            // Sending files needs a computer: none paired, no button (the tab says to pair).
+                            Tabs.COMPUTERS -> if (paired) {
                                 { FloatingAction(Icons.Rounded.UploadFile, stringResource(R.string.action_send_files), { nav.open(Routes.send()) }) }
+                            } else {
+                                null
                             }
                             else -> null
                         },
@@ -288,8 +310,13 @@ private fun MainTabs(
             }
         }
     } else {
-        // Tablets, unfolded phones, landscape: the side panel stays; no bar at the bottom.
-        androidx.compose.foundation.layout.Row(Modifier.fillMaxSize()) {
+        // Tablets, unfolded phones, landscape: the side panel stays; no bar at the bottom. The
+        // side insets (a cutout, three-button navigation at the side) are kept clear.
+        androidx.compose.foundation.layout.Row(
+            Modifier.fillMaxSize().windowInsetsPadding(
+                androidx.compose.foundation.layout.WindowInsets.safeDrawing.only(androidx.compose.foundation.layout.WindowInsetsSides.Horizontal),
+            ),
+        ) {
             panel()
             Box(Modifier.weight(1f).fillMaxHeight()) {
                 ProvidePanel(open = null) { content() }

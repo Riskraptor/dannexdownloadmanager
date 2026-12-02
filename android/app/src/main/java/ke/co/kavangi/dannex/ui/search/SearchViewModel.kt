@@ -8,8 +8,10 @@ import ke.co.kavangi.dannex.remote.Failure
 import ke.co.kavangi.dannex.remote.Hit
 import ke.co.kavangi.dannex.remote.Link
 import ke.co.kavangi.dannex.remote.RemoteResult
+import ke.co.kavangi.dannex.remote.Search
 import ke.co.kavangi.dannex.remote.SearchQuery
 import ke.co.kavangi.dannex.remote.search
+import ke.co.kavangi.dannex.remote.searchDetail
 import ke.co.kavangi.dannex.remote.searchNow
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -18,25 +20,37 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
+/** A magnet link or hash being looked up on the DHT by the computer. */
+enum class Lookup { NONE, LOOKING, NOT_FOUND }
+
 data class SearchUi(
     val query: String = "",
     val type: String = "",
-    val sort: String = "seeders",
+    /** One of [Search.SORTS]. */
+    val sort: String = "relevance",
+    val reversed: Boolean = false,
     val minMb: Long? = null,
     val maxMb: Long? = null,
     val computer: String? = null,
     val hits: List<Hit> = emptyList(),
     val page: Int = 0,
     val pages: Int = 0,
-    val total: Int = 0,
+    val total: Long = 0,
+    /** How many torrents the computer's index holds, and whether it is collecting more now. */
+    val indexed: Long? = null,
+    val crawling: Boolean = false,
     val loading: Boolean = false,
     val failure: Failure? = null,
     val searchedOnce: Boolean = false,
+    val lookup: Lookup = Lookup.NONE,
+    /** "Look for more" started: DDM crawls harder for these minutes. */
+    val lookingMore: Int? = null,
 )
 
 /**
- * Torrent search through a paired computer's DDM (its index): words, a kind, sizes, an order,
- * more pages as the list is scrolled; asked again a little after the person stops typing.
+ * Torrent search through a paired computer's DDM (what it collected from the public DHT): words,
+ * a kind, sizes, an order, more pages as the list is scrolled; asked again a little after the
+ * person stops typing. A magnet link or a hash is looked up at once.
  */
 class SearchViewModel(private val g: Graph, private val saved: SavedStateHandle) : ViewModel() {
     private val _ui = MutableStateFlow(SearchUi(query = saved["q"] ?: ""))
@@ -50,7 +64,7 @@ class SearchViewModel(private val g: Graph, private val saved: SavedStateHandle)
 
     fun setQuery(q: String) {
         saved["q"] = q
-        _ui.value = _ui.value.copy(query = q)
+        _ui.value = _ui.value.copy(query = q, lookup = Lookup.NONE, lookingMore = null)
         job?.cancel()
         if (q.trim().length < 2) {
             _ui.value = _ui.value.copy(hits = emptyList(), failure = null, loading = false, page = 0)
@@ -62,8 +76,14 @@ class SearchViewModel(private val g: Graph, private val saved: SavedStateHandle)
         }
     }
 
-    fun setFilters(type: String = _ui.value.type, sort: String = _ui.value.sort, minMb: Long? = _ui.value.minMb, maxMb: Long? = _ui.value.maxMb) {
-        _ui.value = _ui.value.copy(type = type, sort = sort, minMb = minMb, maxMb = maxMb)
+    fun setFilters(
+        type: String = _ui.value.type,
+        sort: String = _ui.value.sort,
+        reversed: Boolean = _ui.value.reversed,
+        minMb: Long? = _ui.value.minMb,
+        maxMb: Long? = _ui.value.maxMb,
+    ) {
+        _ui.value = _ui.value.copy(type = type, sort = sort, reversed = reversed, minMb = minMb, maxMb = maxMb)
         if (_ui.value.query.trim().length >= 2) search()
     }
 
@@ -83,14 +103,15 @@ class SearchViewModel(private val g: Graph, private val saved: SavedStateHandle)
         job = viewModelScope.launch { run(u.page + 1) }
     }
 
-    /** DDM searches its sources now; the results come in a moment. */
-    fun searchNow() {
+    /** Words: DDM looks at more of the DHT for a while (new matches show in later searches). */
+    fun lookMore() {
         val id = computer() ?: return
         val t = g.computers.target(id) ?: return
         viewModelScope.launch {
-            g.client.searchNow(t, _ui.value.query.trim())
-            delay(1_500)
-            run(1)
+            when (val r = g.client.searchNow(t, _ui.value.query.trim())) {
+                is RemoteResult.Ok -> _ui.value = _ui.value.copy(lookingMore = r.value.minutes ?: 10)
+                is RemoteResult.Err -> _ui.value = _ui.value.copy(failure = r.failure)
+            }
         }
     }
 
@@ -104,15 +125,40 @@ class SearchViewModel(private val g: Graph, private val saved: SavedStateHandle)
         }
         _ui.value = u.copy(loading = true, failure = null, computer = id)
         val q = SearchQuery(
-            q = u.query.trim(), type = u.type, sort = u.sort, page = page,
+            q = u.query.trim(), type = u.type, sort = (if (u.reversed) "-" else "") + u.sort, page = page,
             min = u.minMb?.let { it shl 20 }, max = u.maxMb?.let { it shl 20 },
         )
         when (val r = g.client.search(t, q)) {
-            is RemoteResult.Ok -> _ui.value = _ui.value.copy(
-                hits = if (page == 1) r.value.hits else _ui.value.hits + r.value.hits.filter { h -> _ui.value.hits.none { it.hash == h.hash } },
-                page = r.value.page, pages = r.value.pages, total = r.value.total, loading = false, searchedOnce = true,
-            )
+            is RemoteResult.Ok -> {
+                _ui.value = _ui.value.copy(
+                    hits = if (page == 1) r.value.hits else _ui.value.hits + r.value.hits.filter { h -> _ui.value.hits.none { it.hash == h.hash } },
+                    page = r.value.page, pages = r.value.pages, total = r.value.total, loading = false, searchedOnce = true,
+                    indexed = r.value.indexed, crawling = r.value.crawling,
+                )
+                // A magnet link or a hash the index doesn't know yet: asked of the DHT now.
+                val hash = Search.hashOf(q.q)
+                if (page == 1 && hash != null && r.value.hits.isEmpty()) lookUp(id, hash)
+            }
             is RemoteResult.Err -> _ui.value = _ui.value.copy(loading = false, failure = r.failure, searchedOnce = true)
         }
+    }
+
+    /** `POST /api/search/now` with the magnet or hash, then `GET /api/search/{hash}` until it is found (a minute at most). */
+    private suspend fun lookUp(id: String, hash: String) {
+        val t = g.computers.target(id) ?: return
+        _ui.value = _ui.value.copy(lookup = Lookup.LOOKING)
+        g.client.searchNow(t, _ui.value.query.trim())
+        val until = System.currentTimeMillis() + 60_000
+        while (System.currentTimeMillis() < until) {
+            when (val r = g.client.searchDetail(g.computers.target(id) ?: return, hash)) {
+                is RemoteResult.Ok -> {
+                    _ui.value = _ui.value.copy(hits = listOf(r.value.hit), total = 1, page = 1, pages = 1, lookup = Lookup.NONE)
+                    return
+                }
+                is RemoteResult.Err -> if (r.code == "not-found") break
+            }
+            delay(2_000)
+        }
+        _ui.value = _ui.value.copy(lookup = Lookup.NOT_FOUND)
     }
 }

@@ -31,7 +31,11 @@ data class Target(
     /** The tunnel's local port when the computer is reached from anywhere; 0 on the local network. */
     val tunnelPort: Int = 0,
 ) {
-    val baseUrl get() = PairingLink.baseUrl(host, port)
+    /**
+     * Its address: the home network's, or through the tunnel `https://localhost` (DDM's iroh side
+     * takes TLS for the name `localhost` and `Host: localhost`, the authority pinned as at home).
+     */
+    val baseUrl get() = if (tunnelPort > 0) "https://localhost" else PairingLink.baseUrl(host, port)
 
     override fun equals(other: Any?) = other is Target && other.host == host && other.port == port &&
         other.caSha256 == caSha256 && other.token == token && other.tunnelPort == tunnelPort
@@ -110,10 +114,14 @@ class RemoteClient(base: OkHttpClient? = null) {
         }
     }
 
-    suspend fun pair(host: String, port: Int, ca: Authority, code: String, phoneName: String): RemoteResult<PairAnswer> {
+    suspend fun pair(host: String, port: Int, ca: Authority, code: String, phoneName: String, node: String? = null): RemoteResult<PairAnswer> {
         val t = Target(host, port, ca.der, ca.sha256, null)
-        return call(t, "/api/pair", jsonBody(PairBody.serializer(), PairBody(code, phoneName)), PairAnswer.serializer())
+        return call(t, "/api/pair", jsonBody(PairBody.serializer(), PairBody(code, phoneName, node)), PairAnswer.serializer())
     }
+
+    /** This phone's NodeId, for a computer paired before the phone had one: DDM's own back. */
+    suspend fun registerNode(t: Target, node: String) =
+        call(t, "/api/node", jsonBody(NodeBody.serializer(), NodeBody(node)), NodeAnswer.serializer())
 
     // ---- a paired computer --------------------------------------------------------------------
 
@@ -149,6 +157,21 @@ class RemoteClient(base: OkHttpClient? = null) {
     /** A request with this computer's token, for the player and the phone's downloads. */
     fun authorized(t: Target, url: String): Request.Builder =
         Request.Builder().url(url).apply { t.token?.let { header("Authorization", "Bearer $it") } }
+
+    /**
+     * Why download [id]'s file can't be read now (`GET /api/file/{id}` asked for one byte): `gone`
+     * (moved or deleted), `not-ready` (not far enough yet), `no-such-download`, or null when it can.
+     */
+    suspend fun fileProblem(t: Target, id: Long): String? = withContext(Dispatchers.IO) {
+        val req = authorized(t, "${t.baseUrl}/api/file/$id").header("Range", "bytes=0-0").build()
+        runCatching {
+            clientFor(t).newCall(req).execute().use { res ->
+                if (res.isSuccessful) return@use null
+                val o = runCatching { RemoteJson.parseToJsonElement(res.body.string()) as? JsonObject }.getOrNull()
+                (o?.get("code") as? kotlinx.serialization.json.JsonPrimitive)?.content ?: "http-${res.code}"
+            }
+        }.getOrElse { "unreachable" }
+    }
 
     // ---- plumbing -----------------------------------------------------------------------------
 

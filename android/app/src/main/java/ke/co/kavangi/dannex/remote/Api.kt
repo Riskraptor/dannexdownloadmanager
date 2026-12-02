@@ -16,12 +16,23 @@ val RemoteJson = Json {
     coerceInputValues = true
 }
 
+/** `POST /api/pair`: the code, this phone's name, and its iroh NodeId when the tunnel runs. */
 @Serializable
-data class PairBody(val code: String, val name: String)
+data class PairBody(val code: String, val name: String, val node: String? = null)
 
-/** `POST /api/pair`'s answer: this phone's token, and its id and name on that computer. */
+/**
+ * `POST /api/pair`'s answer: this phone's token, its own id and name on that computer, the
+ * computer's DDM id (its mDNS records' `id`) and its iroh NodeId (reach from anywhere).
+ */
 @Serializable
-data class PairAnswer(val token: String, val id: String, val name: String = "")
+data class PairAnswer(val token: String, val id: String, val name: String = "", val computer: String? = null, val node: String? = null)
+
+/** `POST /api/node`: this phone's NodeId for a computer paired before it had one; answers DDM's. */
+@Serializable
+data class NodeBody(val node: String)
+
+@Serializable
+data class NodeAnswer(val node: String? = null)
 
 /** Every error: `{"error": "…", "code": "…"}` (a wrong code adds `left`). */
 @Serializable
@@ -196,6 +207,8 @@ fun failureOf(code: String?, status: Int): Failure = when (code) {
     "not-a-torrent" -> Failure.NOT_A_TORRENT
     "search-off" -> Failure.SEARCH_OFF
     "no-space" -> Failure.NO_SPACE
+    "too-large" -> Failure.TOO_LARGE
+    "too-many-uploads" -> Failure.BUSY
     else -> when (status) {
         401 -> Failure.NOT_PAIRED
         410 -> Failure.NO_CODE

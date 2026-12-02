@@ -2,11 +2,11 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "5bcb1554a3b1e2df096072577f578eb8",
+    "identityHash": "bc8e8391ee6c2ba18bb117d2946486ea",
     "entities": [
       {
         "tableName": "computers",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`caSha256` TEXT NOT NULL, `name` TEXT NOT NULL, `host` TEXT NOT NULL, `port` INTEGER NOT NULL, `caDer` BLOB NOT NULL, `deviceId` TEXT NOT NULL, `tokenCipher` TEXT NOT NULL, `tokenIv` TEXT NOT NULL, `pairedAt` INTEGER NOT NULL, `lastSeen` INTEGER NOT NULL, `nodeId` TEXT, PRIMARY KEY(`caSha256`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`caSha256` TEXT NOT NULL, `name` TEXT NOT NULL, `host` TEXT NOT NULL, `port` INTEGER NOT NULL, `caDer` BLOB NOT NULL, `deviceId` TEXT NOT NULL, `tokenCipher` TEXT NOT NULL, `tokenIv` TEXT NOT NULL, `pairedAt` INTEGER NOT NULL, `lastSeen` INTEGER NOT NULL, `nodeId` TEXT, `computerId` TEXT, `nodeSent` INTEGER NOT NULL, PRIMARY KEY(`caSha256`))",
         "fields": [
           {
             "fieldPath": "caSha256",
@@ -72,6 +72,17 @@
             "fieldPath": "nodeId",
             "columnName": "nodeId",
             "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "computerId",
+            "columnName": "computerId",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "nodeSent",
+            "columnName": "nodeSent",
+            "affinity": "INTEGER",
+            "notNull": true
           }
         ],
         "primaryKey": {
@@ -431,7 +442,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '5bcb1554a3b1e2df096072577f578eb8')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'bc8e8391ee6c2ba18bb117d2946486ea')"
     ]
   }
 }

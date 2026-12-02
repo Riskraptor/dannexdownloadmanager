@@ -108,7 +108,7 @@ class Downloads(
     private fun canRunNow(item: DownloadEntity): Boolean {
         val n = net.value
         if (!n.connected) return false
-        if (item.computerId != null) return n.local || n.vpn || isLoopback(item.url)
+        if (item.computerId != null) return n.local || n.vpn || isLoopback(item.url) || computers().away(item.computerId)
         if (!inSchedule()) return false
         return !settings.value.wifiOnly || n.unmetered
     }
@@ -194,6 +194,15 @@ class Downloads(
         } else {
             emptyMap()
         }
+        // A computer's file is asked at the computer's address of the moment (its home address,
+        // or through the tunnel), whatever address it had when it was sent.
+        val target = item.computerId?.let { computers().target(it) }
+        val asked = if (target != null) {
+            val path = runCatching { java.net.URI(item.url).rawPath + (java.net.URI(item.url).rawQuery?.let { "?$it" } ?: "") }.getOrNull()
+            if (path != null) item.copy(url = target.baseUrl + path, finalUrl = null) else item
+        } else {
+            item
+        }
         val transfer = Transfer(
             headers = headers,
             http = client,
@@ -208,7 +217,7 @@ class Downloads(
         jobs[item.id] = scope.launch(Dispatchers.IO) {
             dao.setState(item.id, DownloadState.RUNNING)
             val outcome = try {
-                transfer.run(item)
+                transfer.run(asked)
             } finally {
                 jobs.remove(item.id)
                 _live.update { it - item.id }

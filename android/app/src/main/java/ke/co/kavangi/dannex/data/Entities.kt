@@ -28,11 +28,15 @@ data class ComputerEntity(
     val lastSeen: Long,
     /** Its DDM's iroh id (the pairing link's `node`): how it is reached from anywhere. */
     val nodeId: String? = null,
+    /** Its DDM's id (pairing's `computer`, its mDNS records' `id`). */
+    val computerId: String? = null,
+    /** This phone's own NodeId was given to it (pairing or `POST /api/node`): it lets the phone in from anywhere. */
+    val nodeSent: Boolean = false,
 ) {
     override fun equals(other: Any?): Boolean =
         other is ComputerEntity && other.caSha256 == caSha256 && other.name == name && other.host == host &&
             other.port == port && other.deviceId == deviceId && other.tokenCipher == tokenCipher &&
-            other.lastSeen == lastSeen && other.nodeId == nodeId
+            other.lastSeen == lastSeen && other.nodeId == nodeId && other.computerId == computerId && other.nodeSent == nodeSent
 
     override fun hashCode(): Int = caSha256.hashCode()
 }

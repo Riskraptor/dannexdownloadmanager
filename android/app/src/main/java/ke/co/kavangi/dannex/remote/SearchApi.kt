@@ -5,91 +5,115 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
-import kotlinx.serialization.json.buildJsonObject
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 /**
- * Torrent search through a paired DDM's index (`GET /api/search`, `GET /api/search/{infohash}`,
- * `POST /api/search/now`; android/HANDOFF.md). The answers are read leniently (a field's other
- * usual names taken too), so small differences in the desktop's shapes don't break the list.
+ * Torrent search through a paired DDM's index of the public DHT (`GET /api/search`,
+ * `GET /api/search/{hash}`, `POST /api/search/now`), in the shapes `docs/automation-api.schema.json`
+ * gives them (`SearchAnswer`, `SearchResult`, `SearchDetails`, `SearchNowAnswer`).
  */
 data class Hit(
+    /** Its info hash, 40 hex digits (lowercase here). */
     val hash: String,
     val name: String,
     val size: Long,
-    val seeders: Int,
-    val leechers: Int,
-    /** When it was added to the index, as the desktop words it (a date or seconds). */
-    val added: String?,
-    val type: String?,
-    val magnet: String?,
-    val files: Int?,
-    val source: String?,
+    /** The swarm as the DHT last estimated it; null when never checked. */
+    val seeds: Int?,
+    val peers: Int?,
+    /** When DDM found it, and when its swarm was checked: Unix seconds. */
+    val added: Long?,
+    val checked: Long?,
+    /** One of [Search.KINDS]. */
+    val kind: String?,
+    val magnet: String,
+    /** How many files it has. */
+    val files: Int,
 )
 
-data class SearchPage(val hits: List<Hit>, val page: Int, val pages: Int, val total: Int)
+/** One page of results (50 a page, from 1), and the index's size and whether it is growing. */
+data class SearchPage(val hits: List<Hit>, val page: Int, val pages: Int, val total: Long, val indexed: Long, val crawling: Boolean)
 
-data class HitDetail(val hit: Hit, val files: List<Pair<String, Long>>, val trackers: List<String>, val description: String?)
+data class HitDetail(val hit: Hit, val files: List<Pair<String, Long>>, val trackers: List<String>, val verified: Boolean)
 
-/** What a search asks: words, kind, sizes in bytes, order, page (1 first). */
+/** What `POST /api/search/now` started: a lookup of one torrent ([hash]), or more crawling for [minutes]. */
+data class SearchStarted(val lookup: Boolean, val hash: String?, val minutes: Int?)
+
+/** What a search asks: words (or a magnet link or a hash), kind, sizes in bytes, order, page (1 first). */
 data class SearchQuery(
     val q: String,
     val type: String = "",
     val min: Long? = null,
     val max: Long? = null,
-    val sort: String = "seeders",
+    /** One of [Search.SORTS]; a leading `-` reverses it. */
+    val sort: String = "relevance",
     val page: Int = 1,
 )
 
-object SearchParse {
-    private fun JsonObject.str(vararg keys: String): String? =
-        keys.firstNotNullOfOrNull { (this[it] as? JsonPrimitive)?.contentOrNull?.takeIf { s -> s.isNotBlank() } }
+object Search {
+    val KINDS = listOf("video", "audio", "software", "document", "image", "archive", "other")
+    val SORTS = listOf("relevance", "seeds", "added", "size", "name")
 
-    private fun JsonObject.num(vararg keys: String): Long? =
-        keys.firstNotNullOfOrNull { (this[it] as? JsonPrimitive)?.let { p -> p.longOrNull ?: p.contentOrNull?.toDoubleOrNull()?.toLong() } }
+    /** A magnet link or a bare info hash: looked up at once rather than searched for. */
+    fun hashOf(q: String): String? {
+        val t = q.trim()
+        Regex("""(?i)^[0-9a-f]{40}$""").matchEntire(t)?.let { return it.value.lowercase() }
+        return Regex("""(?i)xt=urn:btih:([0-9a-f]{40})""").find(t)?.groupValues?.get(1)?.lowercase()
+    }
+}
+
+object SearchParse {
+    private fun JsonObject.str(k: String): String? = (this[k] as? JsonPrimitive)?.contentOrNull
+    private fun JsonObject.num(k: String): Long? = (this[k] as? JsonPrimitive)?.let { it.longOrNull ?: it.contentOrNull?.toDoubleOrNull()?.toLong() }
 
     fun hit(o: JsonObject): Hit? {
-        val hash = o.str("infohash", "info_hash", "hash", "btih")?.lowercase() ?: return null
-        val files = o["files"]
+        val hash = o.str("hash")?.lowercase()?.takeIf { it.length == 40 } ?: return null
+        val name = o.str("name") ?: hash
         return Hit(
             hash = hash,
-            name = o.str("name", "title") ?: hash,
-            size = o.num("size", "bytes", "length") ?: -1,
-            seeders = (o.num("seeders", "seeds", "seed") ?: 0).toInt(),
-            leechers = (o.num("leechers", "peers", "leech") ?: 0).toInt(),
-            added = o.str("added", "date", "uploaded", "created"),
-            type = o.str("type", "kind", "category"),
-            magnet = o.str("magnet", "magnet_uri", "link")?.takeIf { it.startsWith("magnet:", true) },
-            files = (files as? JsonPrimitive)?.longOrNull?.toInt() ?: (files as? JsonArray)?.size ?: o.num("file_count", "num_files")?.toInt(),
-            source = o.str("source", "site", "from"),
+            name = name,
+            size = o.num("size") ?: -1,
+            seeds = o.num("seeds")?.toInt(),
+            peers = o.num("peers")?.toInt(),
+            added = o.num("added"),
+            checked = o.num("checked"),
+            kind = o.str("kind"),
+            magnet = o.str("magnet")?.takeIf { it.startsWith("magnet:", true) }
+                ?: "magnet:?xt=urn:btih:$hash&dn=" + java.net.URLEncoder.encode(name, "UTF-8"),
+            files = o.num("files")?.toInt() ?: 0,
         )
     }
 
     fun page(e: JsonElement): SearchPage {
-        val o = e as? JsonObject
-        val list = (o?.get("results") ?: o?.get("hits") ?: o?.get("items") ?: e) as? JsonArray ?: JsonArray(emptyList())
-        val hits = list.mapNotNull { (it as? JsonObject)?.let(::hit) }
-        val page = o?.num("page")?.toInt() ?: 1
-        val total = o?.num("total", "count")?.toInt() ?: hits.size
-        val pages = o?.num("pages", "page_count")?.toInt() ?: if (o?.get("more")?.let { (it as? JsonPrimitive)?.booleanOrNull } == true) page + 1 else page
-        return SearchPage(hits, page, pages.coerceAtLeast(page), total)
+        val o = e as? JsonObject ?: JsonObject(emptyMap())
+        val hits = (o["results"] as? JsonArray).orEmpty().mapNotNull { (it as? JsonObject)?.let(::hit) }
+        return SearchPage(
+            hits = hits,
+            page = o.num("page")?.toInt() ?: 1,
+            pages = o.num("pages")?.toInt() ?: 1,
+            total = o.num("total") ?: hits.size.toLong(),
+            indexed = o.num("indexed") ?: 0,
+            crawling = (o["crawling"] as? JsonPrimitive)?.booleanOrNull ?: false,
+        )
     }
 
     fun detail(e: JsonElement): HitDetail? {
         val o = e as? JsonObject ?: return null
-        val hit = hit(o) ?: return null
-        val files = (o["files"] as? JsonArray)?.mapNotNull { f ->
-            when (f) {
-                is JsonObject -> (f.str("path", "name") ?: return@mapNotNull null) to (f.num("size", "length") ?: -1)
-                is JsonPrimitive -> (f.contentOrNull ?: return@mapNotNull null) to -1L
-                else -> null
-            }
-        }.orEmpty()
-        val trackers = (o["trackers"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }.orEmpty()
-        return HitDetail(hit, files, trackers, o.str("description", "comment"))
+        val hit = (o["torrent"] as? JsonObject)?.let(::hit) ?: return null
+        val files = (o["files"] as? JsonArray).orEmpty().mapNotNull { f ->
+            val fo = f as? JsonObject ?: return@mapNotNull null
+            (fo.str("path") ?: return@mapNotNull null) to (fo.num("size") ?: -1)
+        }
+        val trackers = (o["trackers"] as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
+        return HitDetail(hit, files, trackers, (o["verified"] as? JsonPrimitive)?.booleanOrNull ?: false)
+    }
+
+    fun started(e: JsonElement): SearchStarted {
+        val o = e as? JsonObject ?: JsonObject(emptyMap())
+        return SearchStarted(o.str("started") == "lookup", o.str("hash")?.lowercase(), o.num("minutes")?.toInt())
     }
 }
 
@@ -108,12 +132,16 @@ suspend fun RemoteClient.search(t: Target, query: SearchQuery): RemoteResult<Sea
     }
 }
 
+/** One torrent: its files and trackers. Err `not-found`, or `looking` while DDM looks it up. */
 suspend fun RemoteClient.searchDetail(t: Target, hash: String): RemoteResult<HitDetail> =
     when (val r = call(t, "/api/search/$hash", null, JsonElement.serializer(), "GET")) {
         is RemoteResult.Ok -> SearchParse.detail(r.value)?.let { RemoteResult.Ok(it) } ?: RemoteResult.Err(Failure.OTHER, "bad-answer")
         is RemoteResult.Err -> r
     }
 
-/** Ask DDM to search its sources now for [q] (the index answers sooner next time). */
-suspend fun RemoteClient.searchNow(t: Target, q: String): RemoteResult<JsonElement> =
-    call(t, "/api/search/now", jsonBody(JsonObject.serializer(), buildJsonObject { put("q", q) }), JsonElement.serializer())
+/** A magnet link or a hash: looked up on the DHT now; words: DDM crawls harder for a while. */
+suspend fun RemoteClient.searchNow(t: Target, q: String): RemoteResult<SearchStarted> =
+    when (val r = call(t, "/api/search/now", jsonBody(JsonObject.serializer(), buildJsonObject { put("q", q) }), JsonElement.serializer())) {
+        is RemoteResult.Ok -> RemoteResult.Ok(SearchParse.started(r.value))
+        is RemoteResult.Err -> r
+    }

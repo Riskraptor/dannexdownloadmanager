@@ -52,7 +52,6 @@ import ke.co.kavangi.dannex.data.ThemeChoice
 import ke.co.kavangi.dannex.data.VideoQuality
 import ke.co.kavangi.dannex.ui.oneui.Card
 import ke.co.kavangi.dannex.ui.oneui.DialogButton
-import ke.co.kavangi.dannex.ui.oneui.FloatingBarSpace
 import ke.co.kavangi.dannex.ui.oneui.IconBadge
 import ke.co.kavangi.dannex.ui.oneui.LargeTitleScreen
 import ke.co.kavangi.dannex.ui.oneui.NavRow
@@ -78,7 +77,7 @@ private sealed interface Asking {
 
 /** Every setting, in One UI's cards. */
 @Composable
-fun SettingsScreen(openPair: () -> Unit, openComputers: () -> Unit, openAbout: () -> Unit, openLicenses: () -> Unit) {
+fun SettingsScreen(onBack: () -> Unit, openPair: () -> Unit, openComputers: () -> Unit, openAbout: () -> Unit, openLicenses: () -> Unit) {
     val g = rememberGraph()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -99,7 +98,7 @@ fun SettingsScreen(openPair: () -> Unit, openComputers: () -> Unit, openAbout: (
     val off = stringResource(R.string.limit_none)
     val phoneLocale = androidx.core.os.ConfigurationCompat.getLocales(androidx.compose.ui.platform.LocalConfiguration.current)[0] ?: Locale.ROOT
 
-    LargeTitleScreen(title = stringResource(R.string.settings_title), bottomSpace = FloatingBarSpace) {
+    LargeTitleScreen(title = stringResource(R.string.settings_title), navigation = { ke.co.kavangi.dannex.ui.oneui.BackButton(onBack) }) {
         item(key = "folders-h") { SectionHeader(stringResource(R.string.settings_folders)) }
         item(key = "folders") { FoldersCard(s) }
         item(key = "downloads-h") { SectionHeader(stringResource(R.string.settings_downloads)) }
@@ -234,7 +233,6 @@ fun SettingsScreen(openPair: () -> Unit, openComputers: () -> Unit, openAbout: (
                     leading = { IconBadge(Icons.Rounded.Info, Ddm.colors.accent) },
                     onClick = openAbout,
                 )
-                NavRow(stringResource(R.string.licenses_title), null, onClick = openLicenses)
                 SwitchRow(
                     stringResource(R.string.setting_check_updates),
                     s.checkUpdates,
