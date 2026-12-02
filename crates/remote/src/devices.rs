@@ -18,6 +18,10 @@ pub struct Device {
     /// When it paired and when it was last seen, Unix seconds.
     pub added: i64,
     pub seen: i64,
+    /// The address its last request came from (this run only: Options says which network it
+    /// is on).
+    #[serde(skip)]
+    pub addr: Option<std::net::IpAddr>,
     /// SHA-256 of its token, hex.
     hash: String,
 }
@@ -113,6 +117,7 @@ impl Devices {
             name,
             added: now(),
             seen: now(),
+            addr: None,
             hash: hash(&token),
         };
         self.list.push(device.clone());
@@ -120,8 +125,9 @@ impl Devices {
         (device, token)
     }
 
-    /// The device `token` belongs to (its last-seen time brought up to date), if any.
-    pub fn check(&mut self, token: &str) -> Option<Device> {
+    /// The device `token` belongs to (its last-seen time, and the address `from` its request
+    /// came from, brought up to date), if any.
+    pub fn check(&mut self, token: &str, from: Option<std::net::IpAddr>) -> Option<Device> {
         let h = hash(token);
         // Every entry is compared in full, whatever matches (no early exit on a prefix).
         let mut found = None;
@@ -132,6 +138,9 @@ impl Devices {
         }
         let i = found?;
         self.list[i].seen = now();
+        if from.is_some() {
+            self.list[i].addr = from;
+        }
         // Last-seen times are written at most every ten minutes.
         if now() - self.saved_seen > 600 {
             self.save();
@@ -181,9 +190,9 @@ mod tests {
         assert!(!file.contains(&token));
         // Read back by a new start.
         let mut d = Devices::load(Some(path));
-        assert_eq!(d.check(&token).unwrap().id, phone.id);
-        assert!(d.check("wrong").is_none());
+        assert_eq!(d.check(&token, None).unwrap().id, phone.id);
+        assert!(d.check("wrong", None).is_none());
         assert!(d.remove(&phone.id));
-        assert!(d.check(&token).is_none(), "removed: refused");
+        assert!(d.check(&token, None).is_none(), "removed: refused");
     }
 }

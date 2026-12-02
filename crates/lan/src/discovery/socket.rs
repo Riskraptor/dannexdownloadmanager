@@ -63,6 +63,22 @@ impl Targets {
             Targets::Broadcast => broadcasts(&local_v4()),
         }
     }
+
+    /// Where a hello goes: the broadcasts, and each paired DDM's last address directly (a router
+    /// that drops broadcasts may still pass it).
+    fn hello_addresses(&self, inner: &Inner) -> Vec<SocketAddr> {
+        let mut out = self.addresses();
+        if matches!(self, Targets::Broadcast) {
+            let last = inner.peers.lock().unwrap().list();
+            for ip in last.iter().filter_map(|p| p.addr).map(|a| a.ip()) {
+                let to = SocketAddr::new(ip, packet::PORT);
+                if ip.is_ipv4() && mdm_remote::addrs::is_local_network(ip) && !out.contains(&to) {
+                    out.push(to);
+                }
+            }
+        }
+        out
+    }
 }
 
 struct Here {
@@ -107,7 +123,7 @@ impl Here {
         if keys.is_empty() {
             return true;
         }
-        for to in self.targets.addresses() {
+        for to in self.targets.hello_addresses(inner) {
             let nonce = self.own_nonce();
             let bytes = packet::hello(false, port, inner.minute_now(), nonce, &keys);
             self.send(&bytes, to).await;
@@ -212,6 +228,7 @@ pub(super) async fn run(
     let mut last_hello = Instant::now();
     let mut addrs: Vec<IpAddr> = Vec::new();
     let mut addrs_at = Instant::now() - ADDRESSES_EVERY;
+    let mut nearby = super::nearby::Nearby::new();
     loop {
         tokio::select! {
             r = here.sock.recv_from(&mut buf) => {
@@ -231,6 +248,11 @@ pub(super) async fn run(
             _ = tick.tick() => {
                 let Some(inner) = inner.upgrade() else { return };
                 here.pair(&inner).await;
+                // Woken from sleep: a hello at once too.
+                if nearby.tick(&inner) {
+                    owed = true;
+                    addrs_at = Instant::now() - ADDRESSES_EVERY;
+                }
                 if matches!(here.targets, Targets::Broadcast) && addrs_at.elapsed() >= ADDRESSES_EVERY {
                     addrs_at = Instant::now();
                     let now: Vec<IpAddr> = tokio::task::spawn_blocking(local_v4)

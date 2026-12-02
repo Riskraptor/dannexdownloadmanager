@@ -11,7 +11,11 @@
 //! * Every request carries a token of its pair's ([`keys`]); none is in an address or a log.
 //! * Found by quiet announcements on the local network ([`discovery`]) that only paired DDMs can
 //!   read; over a cable straight between two computers too, which is used first while it
-//!   answers (`Inner::announced`).
+//!   answers (`Inner::announced`); by their name (mDNS) on every adapter and IPv6, directly at
+//!   their last address when the router drops the rest, and again at once after sleep
+//!   (`discovery::nearby`). Each one's state says how it is reached, or why not ([`PeerView`]).
+//! * Paired from one computer: the other DDM asks its person by a prompt with the code
+//!   ([`Lan::request`]), approved there too.
 //! * Torrents: a DDM starting one asks its paired DDMs whether they share it now
 //!   ([`Lan::torrent_peers`]), and takes those that do as its first peers, directly (a router
 //!   that drops the local network's own announcements doesn't stand between them).
@@ -37,8 +41,8 @@ use std::sync::{Arc, Mutex, RwLock};
 use std::time::{Duration, Instant};
 
 pub use catalog::Entry;
-pub use pair::limit::{AFTER_BAD, HELLO_EVERY};
-pub use pair::{Found, View as PairView};
+pub use pair::limit::{AFTER_BAD, DECLINED_FOR, HELLO_EVERY};
+pub use pair::{Found, Request as PairRequest, View as PairView};
 
 /// How DDMs find each other.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -76,6 +80,52 @@ pub struct PeerView {
     /// Its clock is this many minutes off this one's, too far for its announcements to be
     /// taken (`discovery::packet::FRESH`), as its own answer said.
     pub clock_off: Option<u64>,
+    /// Where it is reached now (while online), or was last.
+    pub addr: Option<SocketAddr>,
+    /// How it is reached now: None while it isn't.
+    pub link: Option<Link>,
+    /// Why it isn't reached: None while it is.
+    pub problem: Option<Problem>,
+}
+
+/// How a paired DDM is reached.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Link {
+    /// Over a cable straight between the two computers (169.254/16).
+    Cable,
+    /// Over a network: the adapter `PeerView::addr` is on says which (Wi-Fi, Ethernet, a VPN).
+    Network,
+}
+
+/// Why a paired DDM isn't reached.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Problem {
+    /// Not heard on any network this computer is on (off, asleep, away).
+    NotFound,
+    /// Heard at this address (its name, its announcement), but its connection is refused or
+    /// never answered: its firewall keeps DDM out, or the router keeps the two apart.
+    NoAnswer(SocketAddr),
+    /// It answered, but no longer knows this DDM: it removed the pairing.
+    Unpaired,
+    /// Its key can't be read now (the system's keychain is locked).
+    NoKey,
+}
+
+/// What the Pair window says besides the computers it lists: why another one isn't there.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct PairHints {
+    /// DDMs heard by their name with LAN Boost off.
+    pub lan_off: Vec<String>,
+    /// DDM can't look by name on this network (another program holds port 5353).
+    pub no_names: bool,
+}
+
+/// How a check of where a paired DDM is ended (`Inner::check`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Reach {
+    Answered,
+    NoAnswer(SocketAddr),
+    Unpaired,
 }
 
 /// How long a DDM heard from counts as there.
@@ -142,12 +192,18 @@ pub(crate) struct Inner {
     pub(crate) asked: tokio::sync::Notify,
     /// How often each network may start a pairing here.
     pub(crate) hellos: Mutex<pair::limit::Limit>,
-    /// The paired DDMs being asked whether they are where an announcement says.
-    checking: Mutex<std::collections::HashSet<String>>,
+    /// The paired DDMs being asked whether they are where something said, and the addresses
+    /// heard meanwhile, asked next.
+    checking: Mutex<HashMap<String, Vec<(SocketAddr, bool)>>>,
     /// Each paired DDM's clock, as its last answer said.
     clocks: Mutex<HashMap<String, Clock>>,
     /// Seconds added to this computer's clock (tests: a computer whose clock is off).
     clock_shift: AtomicI64,
+    /// How the last check of where each paired DDM is ended, when, and whether it had been heard
+    /// there (an announcement, its name) or was only asked at its last address.
+    reach: Mutex<HashMap<String, (Reach, Instant, bool)>>,
+    /// The DDMs heard by their name with LAN Boost off (the Pair window says so).
+    pub(crate) lan_off: Mutex<Vec<String>>,
 }
 
 /// A paired DDM's clock.
@@ -182,6 +238,8 @@ impl Lan {
         }
         let me = peers::Me::load(Some(dir.join("me.json")));
         let peers = peers::Peers::load(Some(dir.join("peers.json")), keys);
+        // The network knows this DDM by LAN Boost's id (mDNS), as its paired DDMs do.
+        remote.set_identity(&me.id, "");
         Lan {
             inner: Arc::new(Inner {
                 rt,
@@ -199,6 +257,8 @@ impl Lan {
                 checking: Mutex::default(),
                 clocks: Mutex::default(),
                 clock_shift: AtomicI64::new(0),
+                reach: Mutex::default(),
+                lan_off: Mutex::default(),
             }),
         }
     }
@@ -219,13 +279,20 @@ impl Lan {
         if let Some(d) = run.discovery.take() {
             d.stop();
         }
+        self.inner
+            .remote
+            .set_identity(&self.inner.me.id, &config.name);
         if config.on {
             self.inner
                 .remote
                 .set_guest(Some(serve::router(self.inner.clone())));
+            self.inner
+                .remote
+                .set_looking(config.discovery != Discovery::Off);
             run.discovery = discovery::start(&self.inner, &config.discovery);
         } else {
             self.inner.remote.set_guest(None);
+            self.inner.remote.set_looking(false);
             self.inner.pairing.lock().unwrap().close();
         }
         run.config = Some(config);
@@ -295,30 +362,81 @@ impl Lan {
         out
     }
 
-    /// The paired DDMs.
+    /// The paired DDMs, each with how it is reached now or why not.
     pub fn peers(&self) -> Vec<PeerView> {
+        let all = self.inner.peers.lock().unwrap().all();
         let online = self.inner.online.lock().unwrap();
         let clocks = self.inner.clocks.lock().unwrap();
-        self.inner
-            .peers
-            .lock()
-            .unwrap()
-            .all()
-            .into_iter()
-            .map(|p| PeerView {
-                online: online
+        let reach = self.inner.reach.lock().unwrap();
+        all.into_iter()
+            .map(|p| {
+                let now = online
                     .get(&p.id)
-                    .is_some_and(|(_, t)| t.elapsed() < ONLINE_FOR),
-                clock_off: clocks
-                    .get(&p.id)
-                    .filter(|c| c.far)
-                    .map(|c| (c.off.unsigned_abs() + 30) / 60),
-                id: p.id,
-                name: p.name,
-                added: p.added,
-                seen: p.seen,
+                    .filter(|(_, t)| t.elapsed() < ONLINE_FOR)
+                    .map(|(a, _)| *a);
+                let link = now.map(|a| {
+                    if on_cable(a) {
+                        Link::Cable
+                    } else {
+                        Link::Network
+                    }
+                });
+                // Why not: its key, then the last check's answer (a refusal only where it was
+                // heard: a computer that is off doesn't answer at its last address either).
+                let problem = match (now, p.keyed(), reach.get(&p.id)) {
+                    (Some(_), _, _) => None,
+                    (None, false, _) => Some(Problem::NoKey),
+                    (None, true, Some((r, at, sighted))) if at.elapsed() < ONLINE_FOR => match r {
+                        Reach::Unpaired => Some(Problem::Unpaired),
+                        Reach::NoAnswer(a) if *sighted => Some(Problem::NoAnswer(*a)),
+                        _ => Some(Problem::NotFound),
+                    },
+                    _ => Some(Problem::NotFound),
+                };
+                PeerView {
+                    online: now.is_some(),
+                    clock_off: clocks
+                        .get(&p.id)
+                        .filter(|c| c.far)
+                        .map(|c| (c.off.unsigned_abs() + 30) / 60),
+                    addr: now.or(p.addr),
+                    link,
+                    problem,
+                    id: p.id,
+                    name: p.name,
+                    added: p.added,
+                    seen: p.seen,
+                }
             })
             .collect()
+    }
+
+    /// A pairing another DDM asked for while the Pair window is closed: what its prompt shows
+    /// (the app shows it at once: the app is woken).
+    pub fn request(&self) -> Option<PairRequest> {
+        self.inner.pairing.lock().unwrap().request()
+    }
+
+    /// Not now, on the prompt: the request ends without counting, the other DDM is told, and
+    /// its network asks no more for [`DECLINED_FOR`].
+    pub fn decline(&self) {
+        let told = self.inner.pairing.lock().unwrap().decline();
+        if let Some((addr, key)) = told {
+            self.inner
+                .hellos
+                .lock()
+                .unwrap()
+                .decline(addr.ip(), Instant::now());
+            pair::start::cancel(&self.inner, addr, key);
+        }
+    }
+
+    /// Why a DDM may be missing from the Pair window's list.
+    pub fn pair_hints(&self) -> PairHints {
+        PairHints {
+            lan_off: self.inner.lan_off.lock().unwrap().clone(),
+            no_names: self.inner.remote.mdns_status() == Some(mdm_mdns::Status::PortTaken),
+        }
     }
 
     /// Unpair DDM `id`: refused from its next request on.
@@ -392,6 +510,17 @@ impl Lan {
     /// Announce this DDM to its paired DDMs now.
     pub fn announce(&self) {
         self.inner.say(discovery::Say::Hello);
+    }
+
+    /// Look for the paired DDMs again now, every way (a network changed, a cable was plugged
+    /// in): announced, asked by name, and each asked directly where it was reached.
+    pub fn look_now(&self) {
+        if !self.is_on() {
+            return;
+        }
+        self.inner.say(discovery::Say::Hello);
+        self.inner.remote.look_now();
+        self.inner.ask_directly();
     }
 
     /// Where discovery listens, while it does (tests).
@@ -476,7 +605,19 @@ impl Inner {
             return;
         }
         let now = self.online_since(id);
-        self.check(id, ask_order(now, addr));
+        self.check(id, ask_order(now, addr), true);
+    }
+
+    /// Every paired DDM asked directly where it is reached now, or was last (a router that drops
+    /// broadcasts and multicast still passes this): one that went away is no longer taken as
+    /// there, one that came back is; a computer that isn't there doesn't count as refusing.
+    pub(crate) fn ask_directly(self: &Arc<Self>) {
+        let list = self.peers.lock().unwrap().list();
+        for p in list {
+            if let Some(a) = self.addr_of(&p.id) {
+                self.check(&p.id, vec![a], false);
+            }
+        }
     }
 
     /// Where paired DDM `id` was heard from in this run, and how long ago.
@@ -509,7 +650,7 @@ impl Inner {
             }
             c.asked = Some(Instant::now());
         }
-        self.check(id, vec![addr]);
+        self.check(id, vec![addr], true);
     }
 
     /// A fresh announcement of paired DDM `id` was taken: its clock is near enough.
@@ -521,34 +662,90 @@ impl Inner {
 
     /// Asks paired DDM `id` whether it is at each of `addrs` in turn (`/lan/ping`, with the
     /// pair's token, through a connection that trusts its authority alone): there at the first
-    /// one it answers at, its clock noted.
-    fn check(self: &Arc<Self>, id: &str, addrs: Vec<SocketAddr>) {
+    /// one it answers at, its clock noted. How it ended is kept for its state (`sighted`: it was
+    /// heard at the first address, so a refusal there is its firewall's, not its absence).
+    pub(crate) fn check(self: &Arc<Self>, id: &str, addrs: Vec<SocketAddr>, sighted: bool) {
         let Some(peer) = self.peers.lock().unwrap().get(id).cloned() else {
             return;
         };
-        if !self.checking.lock().unwrap().insert(peer.id.clone()) {
+        if addrs.is_empty() {
             return;
+        }
+        // One check at a time for each: what comes meanwhile (a new address heard) is asked
+        // after the addresses under way, not dropped.
+        {
+            let mut checking = self.checking.lock().unwrap();
+            if let Some(queued) = checking.get_mut(&peer.id) {
+                for a in addrs {
+                    if !queued.iter().any(|(q, _)| *q == a) {
+                        queued.push((a, sighted));
+                    }
+                }
+                return;
+            }
+            checking.insert(peer.id.clone(), Vec::new());
         }
         let inner = self.clone();
         self.rt.spawn(async move {
             let mut found = None;
-            for addr in addrs {
-                let answer = match inner.client(&peer) {
-                    Some(c) => c
-                        .get(format!("https://{addr}/lan/ping"))
-                        .headers(finder::headers(&inner, &peer))
-                        .send()
-                        .await
-                        .ok()
-                        .filter(|r| r.status().is_success()),
-                    None => None,
-                };
-                if let Some(r) = answer {
-                    found = Some((addr, r.json::<serve::Pong>().await.map(|p| p.time).ok()));
-                    break;
+            // The answer kept for its state: a refusal where it was heard goes first.
+            let mut outcome: Option<(Reach, bool)> = None;
+            let mut asking: Vec<(SocketAddr, bool)> =
+                addrs.into_iter().map(|a| (a, sighted)).collect();
+            'asking: loop {
+                for (addr, seen_there) in asking.drain(..) {
+                    let answer = match inner.client(&peer) {
+                        Some(c) => c
+                            .get(format!("https://{addr}/lan/ping"))
+                            .headers(finder::headers(&inner, &peer))
+                            .send()
+                            .await
+                            .ok(),
+                        None => None,
+                    };
+                    let failed = match answer {
+                        Some(r) if r.status().is_success() => {
+                            let time = r.json::<serve::Pong>().await.map(|p| p.time).ok();
+                            found = Some((addr, time));
+                            break 'asking;
+                        }
+                        // It answered, and doesn't know this DDM's token any more.
+                        Some(r) if r.status() == reqwest::StatusCode::UNAUTHORIZED => {
+                            Reach::Unpaired
+                        }
+                        _ => Reach::NoAnswer(addr),
+                    };
+                    if outcome.is_none_or(|(_, s)| !s && seen_there) {
+                        outcome = Some((failed, seen_there));
+                    }
+                }
+                let mut checking = inner.checking.lock().unwrap();
+                match checking.get_mut(&peer.id) {
+                    Some(q) if !q.is_empty() => asking = std::mem::take(q),
+                    _ => break,
                 }
             }
             inner.checking.lock().unwrap().remove(&peer.id);
+            let (outcome, sighted) = match (&found, outcome) {
+                (Some(_), _) | (None, None) => (Reach::Answered, sighted),
+                (None, Some(o)) => o,
+            };
+            // Not at the address it was reached at: no longer taken as there (it went away, or
+            // its address changed: its name or its announcement finds it again).
+            if found.is_none() {
+                let mut online = inner.online.lock().unwrap();
+                if online
+                    .get(&peer.id)
+                    .is_some_and(|(a, _)| matches!(outcome, Reach::NoAnswer(x) if x == *a))
+                {
+                    online.remove(&peer.id);
+                }
+            }
+            inner
+                .reach
+                .lock()
+                .unwrap()
+                .insert(peer.id.clone(), (outcome, Instant::now(), sighted));
             if let Some((addr, time)) = found {
                 inner.heard(&peer.id, addr);
                 if let Some(t) = time {

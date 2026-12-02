@@ -115,6 +115,9 @@ pub(crate) async fn run(
             Got::Cmd(None) => return,
             Got::Cmd(Some(Cmd::Stop(done))) => {
                 here.goodbye().await;
+                // The sockets let go before the caller hears it stopped (it may take the same
+                // port again at once).
+                drop(here);
                 let _ = done.send(());
                 return;
             }

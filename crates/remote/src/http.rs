@@ -203,7 +203,11 @@ impl FromRequestParts<Arc<State>> for Paired {
             .and_then(|v| v.strip_prefix("Bearer "))
             .map(str::trim)
             .filter(|t| !t.is_empty() && t.len() <= 128);
-        let device = token.and_then(|t| s.inner.devices.lock().unwrap().check(t));
+        let from = parts
+            .extensions
+            .get::<ConnectInfo<Peer>>()
+            .map(|c| c.0.0.ip());
+        let device = token.and_then(|t| s.inner.devices.lock().unwrap().check(t, from));
         match device {
             Some(d) => Ok(Paired(d.id)),
             None => Err(error(StatusCode::UNAUTHORIZED, "not-paired")),

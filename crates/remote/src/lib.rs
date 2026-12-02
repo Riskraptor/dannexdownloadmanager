@@ -196,6 +196,11 @@ impl Remote {
         Inner::advertise(&self.inner, &st);
     }
 
+    /// Wake the app (it shows what changed now: a pairing's prompt, LAN Boost's).
+    pub fn wake(&self) {
+        self.inner.sink.wake();
+    }
+
     /// This DDM's id as the network and a pairing's answer give it (`computer`).
     pub fn id(&self) -> Option<String> {
         let st = self.inner.state.lock().unwrap();
@@ -525,7 +530,7 @@ impl Inner {
         let mut bound = Vec::new();
         let mut failure = None;
         for ip in &ips {
-            match std::net::TcpListener::bind((*ip, st.config.port)) {
+            match bind((*ip, st.config.port).into()) {
                 Ok(l) => bound.push(l),
                 Err(e) if e.kind() == std::io::ErrorKind::AddrInUse => {
                     failure = Some(Status::PortInUse(st.config.port));
@@ -568,6 +573,21 @@ impl Inner {
             (true, None) => Status::NoAddress,
             (false, _) => Status::Listening(addrs),
         });
+    }
+}
+
+/// A listener at `at`. The one just stopped there (listening again on the same port) may hold
+/// it a moment longer: its task ends at its next turn, so a port in use is tried again briefly.
+fn bind(at: SocketAddr) -> std::io::Result<std::net::TcpListener> {
+    let mut tries = 0;
+    loop {
+        match std::net::TcpListener::bind(at) {
+            Err(e) if e.kind() == std::io::ErrorKind::AddrInUse && at.port() != 0 && tries < 15 => {
+                tries += 1;
+                std::thread::sleep(Duration::from_millis(20));
+            }
+            r => return r,
+        }
     }
 }
 

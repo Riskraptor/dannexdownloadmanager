@@ -39,26 +39,26 @@ enum Where {
 
 /// The app's answer for download `id`: its file's name, size, and where it is; an error answer
 /// (404 with the app's code) when it has nothing to read.
-async fn locate(inner: &Inner, id: u64) -> Result<(String, Option<u64>, Where), Response> {
+async fn locate(inner: &Inner, id: u64) -> Result<(String, Option<u64>, Where), Box<Response>> {
     let cmd = mdm_ipc::Command {
         query: Some("file".into()),
         ids: vec![id],
         ..Default::default()
     };
     let Some(answer) = super::ask_app(inner, cmd).await else {
-        return Err(error(StatusCode::SERVICE_UNAVAILABLE, "no-answer"));
+        return Err(Box::new(error(StatusCode::SERVICE_UNAVAILABLE, "no-answer")));
     };
     match mdm_ipc::api::parse::<mdm_ipc::api::FileAnswer>(&answer) {
         Ok(Ok(f)) => match (f.path, f.part) {
             (Some(p), _) => Ok((f.file, f.size, Where::Finished(p.into()))),
             (None, Some(p)) => Ok((f.file, f.size, Where::Running(p.into()))),
-            (None, None) => Err(error(StatusCode::NOT_FOUND, "not-ready")),
+            (None, None) => Err(Box::new(error(StatusCode::NOT_FOUND, "not-ready"))),
         },
         Ok(Err(e)) => {
             let code = e.code.unwrap_or_else(|| "not-found".into());
-            Err(error(StatusCode::NOT_FOUND, &code))
+            Err(Box::new(error(StatusCode::NOT_FOUND, &code)))
         }
-        Err(_) => Err(error(StatusCode::SERVICE_UNAVAILABLE, "no-answer")),
+        Err(_) => Err(Box::new(error(StatusCode::SERVICE_UNAVAILABLE, "no-answer"))),
     }
 }
 
@@ -73,7 +73,7 @@ pub(super) async fn file(
     };
     let (name, size, at) = match locate(&s.inner, id).await {
         Ok(x) => x,
-        Err(r) => return r,
+        Err(r) => return *r,
     };
     match at {
         Where::Finished(path) => serve(&path, &name, &headers, sent::inline(&name)).await,
@@ -87,7 +87,7 @@ fn part_asked(
     headers: &HeaderMap,
     size: u64,
     current: bool,
-) -> Result<(StatusCode, u64, u64), Response> {
+) -> Result<(StatusCode, u64, u64), Box<Response>> {
     let asked = headers.get(header::RANGE).and_then(|v| v.to_str().ok());
     let range = if current {
         sent::range(asked, size)
@@ -102,7 +102,7 @@ fn part_asked(
             if let Ok(v) = HeaderValue::from_str(&format!("bytes */{size}")) {
                 res.headers_mut().insert(header::CONTENT_RANGE, v);
             }
-            Err(res)
+            Err(Box::new(res))
         }
     }
 }
@@ -162,7 +162,7 @@ pub(super) async fn serve(
         .is_none_or(|v| v.trim() == tag);
     let (status, at, len) = match part_asked(headers, size, current) {
         Ok(x) => x,
-        Err(r) => return r,
+        Err(r) => return *r,
     };
     if at > 0 {
         use tokio::io::AsyncSeekExt;
@@ -211,7 +211,7 @@ fn running(
     }
     let (status, at, len) = match part_asked(headers, size, true) {
         Ok(x) => x,
-        Err(r) => return r,
+        Err(r) => return *r,
     };
     let live = Live {
         inner: s.inner.clone(),

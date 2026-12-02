@@ -4,9 +4,12 @@
 //! announcement every second while it is open. Nothing is sent or listened for while LAN Boost
 //! is off. IPv4 broadcast only (a home network has it; IPv6 has no broadcast): the limited
 //! broadcast and each private address's /24 one, which home routers use, and a cable's
-//! 169.254/16 (two computers wired straight together). Packets from anything but a private,
-//! link-local or loopback address are ignored.
+//! 169.254/16 (two computers wired straight together), and each paired DDM's last address
+//! directly. Packets from anything but a private, link-local or loopback address are ignored.
+//! Beside them (`nearby`): the DDMs heard by their name (mDNS: IPv6 too), the paired ones asked
+//! directly at their last address, and everything again at once after sleep.
 
+mod nearby;
 pub mod packet;
 mod socket;
 
@@ -58,13 +61,22 @@ pub(crate) fn start(inner: &Arc<Inner>, how: &Discovery) -> Option<Running> {
         ),
         Discovery::Fixed { bind, to } => (*bind, Targets::Fixed(to.clone())),
     };
-    let sock = match std::net::UdpSocket::bind(bind) {
-        Ok(s) => s,
-        Err(e) => {
-            tracing::warn!(
-                "LAN Boost: discovery can't listen ({e}); paired DDMs at their last addresses"
-            );
-            return None;
+    let mut tries = 0;
+    let sock = loop {
+        match std::net::UdpSocket::bind(bind) {
+            Ok(s) => break s,
+            // The discovery stopped just before (a setting changed) may hold the port a moment
+            // longer: its task ends at its next turn.
+            Err(e) if e.kind() == std::io::ErrorKind::AddrInUse && tries < 25 => {
+                tries += 1;
+                std::thread::sleep(std::time::Duration::from_millis(20));
+            }
+            Err(e) => {
+                tracing::warn!(
+                    "LAN Boost: discovery can't listen ({e}); paired DDMs at their last addresses"
+                );
+                return None;
+            }
         }
     };
     let ok = sock.set_nonblocking(true).is_ok()

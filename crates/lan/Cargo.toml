@@ -19,6 +19,8 @@ futures.workspace = true
 hex.workspace = true
 mdm-engine.workspace = true
 mdm-ipc.workspace = true
+# Whether DDM can look for the others by their name here (lib.rs `pair_hints`).
+mdm-mdns.workspace = true
 mdm-remote.workspace = true
 reqwest = { workspace = true, features = ["json"] }
 serde.workspace = true

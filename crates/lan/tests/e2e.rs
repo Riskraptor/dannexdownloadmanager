@@ -237,14 +237,20 @@ async fn an_unpaired_computer_gets_nothing() {
         let r = req.send().await.unwrap();
         assert_eq!(r.status(), 401, "{what}");
     }
-    // Pairing only while the Pair window is open.
+    // Pairing with the Pair window closed: the person will be asked (a prompt), and nothing
+    // shows on the screen before the code is there (the reveal), nor is anything given but
+    // what any pairing begins with.
+    tokio::time::sleep(mdm_lan::HELLO_EVERY).await;
     let r = c
         .post(format!("{base}/lan/pair/hello"))
         .json(&serde_json::json!({ "id": "cd".repeat(16), "name": "x", "commit": "00".repeat(32), "port": 1 }))
         .send()
         .await
         .unwrap();
-    assert_eq!(r.status(), 403);
+    assert_eq!(r.status(), 200);
+    let body: serde_json::Value = r.json().await.unwrap();
+    assert_eq!(body["asked"], true);
+    assert!(a.lan.request().is_none(), "no prompt before the code");
     // The phone page isn't served while the remote control is off.
     let r = c.get(format!("{base}/")).send().await.unwrap();
     assert_eq!(r.status(), 404);
