@@ -28,6 +28,9 @@ Tools (the versions this was built and tested with):
 ./gradlew testDebugUnitTest            # unit, fake-DDM and Robolectric tests (Android 7 to 16)
 ./gradlew lintDebug                    # a call newer than Android 6 without its guard fails the build
 ./gradlew connectedDebugAndroidTest    # on a phone: share sheet, pinned TLS, a download, the player
+                                       # (it uninstalls the app after; on a phone someone uses, install
+                                       # app-debug-androidTest.apk and run `am instrument -w
+                                       # ke.co.kavangi.dannex.debug.test/androidx.test.runner.AndroidJUnitRunner`)
 ./gradlew assembleRelease              # R8, one APK per processor and the universal one
 ./gradlew assembleBench                # the release build as ke.co.kavangi.dannex.bench, to measure frame times
 ```

@@ -87,10 +87,13 @@ fun ColumnScope.DownloadDetails(
             when (d.state) {
                 DownloadState.DONE -> {
                     val apk = MediaKinds.isApk(d.fileName)
+                    // A .torrent file: added to the phone's torrents, not opened elsewhere.
+                    val torrentFile = MediaKinds.kind(d.fileName) == MediaKinds.Kind.TORRENT
                     PillButton(
                         stringResource(
                             when {
                                 apk -> R.string.action_install
+                                torrentFile -> R.string.action_add_torrent
                                 MediaKinds.isPlayable(d.fileName) -> R.string.action_play
                                 else -> R.string.action_open
                             },
@@ -102,7 +105,11 @@ fun ColumnScope.DownloadDetails(
                             else -> Icons.AutoMirrored.Rounded.OpenInNew
                         },
                     ) {
-                        if (apk) install(context, d.contentUri) else vm.open(context, d)
+                        when {
+                            apk -> install(context, d.contentUri)
+                            torrentFile -> vm.addTorrent(context, d)
+                            else -> vm.open(context, d)
+                        }
                         onDismiss()
                     }
                     SoftButton(stringResource(R.string.action_share), Modifier.weight(1f), icon = Icons.Rounded.Share) { vm.share(context, d) }

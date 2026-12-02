@@ -285,9 +285,17 @@ private fun MainTabs(
                 ) { panel() }
             },
         ) {
+            val barHidden = androidx.compose.runtime.remember { mutableStateOf(false) }
             ProvidePanel(open = { scope.launch { drawer.open() } }) {
+                androidx.compose.runtime.CompositionLocalProvider(LocalTabBarHidden provides barHidden) {
                 Box(Modifier.fillMaxSize()) {
                     content()
+                    androidx.compose.animation.AnimatedVisibility(
+                        visible = !barHidden.value,
+                        enter = androidx.compose.animation.fadeIn() + androidx.compose.animation.slideInVertically { it / 2 },
+                        exit = androidx.compose.animation.fadeOut() + androidx.compose.animation.slideOutVertically { it / 2 },
+                        modifier = Modifier.align(Alignment.BottomCenter),
+                    ) {
                     FloatingNav(
                         items = items,
                         selected = tab,
@@ -306,6 +314,8 @@ private fun MainTabs(
                             else -> null
                         },
                     )
+                    }
+                }
                 }
             }
         }

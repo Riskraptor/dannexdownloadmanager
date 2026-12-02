@@ -67,6 +67,12 @@ fun windowWidth(): Width {
     }
 }
 
+/**
+ * Set by a tab while it shows its own bar of actions at the bottom (a selection): the tab bar
+ * steps aside meanwhile, so the two are never drawn one over the other.
+ */
+val LocalTabBarHidden = compositionLocalOf<androidx.compose.runtime.MutableState<Boolean>?> { null }
+
 /** Opens the side panel (phones), for the menu button in each tab's bar; null where it stays open. */
 val LocalOpenPanel = compositionLocalOf<(() -> Unit)?> { null }
 

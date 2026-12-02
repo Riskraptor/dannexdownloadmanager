@@ -89,6 +89,12 @@ fun PhoneScreen(focus: Long?, onFocused: () -> Unit, openTorrent: (String) -> Un
     var removing by remember { mutableStateOf<List<Entry>?>(null) }
     var menu by remember { mutableStateOf(false) }
     val banners = rememberBanners(hasItems = ui.all > 0)
+    // A selection's actions take the bottom: the tab bar steps aside meanwhile.
+    val barHidden = ke.co.kavangi.dannex.ui.LocalTabBarHidden.current
+    LaunchedEffect(selected.isNotEmpty()) { barHidden?.value = selected.isNotEmpty() }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { barHidden?.value = false } }
+    // Back leaves the selection first.
+    androidx.activity.compose.BackHandler(enabled = selected.isNotEmpty()) { vm.clearSelection() }
 
     LaunchedEffect(focus) {
         if (focus != null) {

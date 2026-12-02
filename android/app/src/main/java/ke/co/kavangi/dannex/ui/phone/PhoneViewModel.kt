@@ -165,6 +165,22 @@ class PhoneViewModel(private val g: Graph) : ViewModel() {
             .recoverCatching { context.startActivity(Intent.createChooser(view, context.getString(R.string.action_open_with))) }
     }
 
+    /** A .torrent downloaded here: its torrent added on this phone, and its page opened. */
+    fun addTorrent(context: Context, d: DownloadEntity) = viewModelScope.launchIo {
+        val bytes = runCatching {
+            val uri = d.contentUri?.let(Uri::parse)
+            if (uri != null) context.contentResolver.openInputStream(uri)?.use { it.readBytes() } else File(d.dir, d.fileName).readBytes()
+        }.getOrNull() ?: return@launchIo
+        val meta = g.torrents.inspect(bytes) ?: return@launchIo
+        val hash = g.torrents.add(meta)
+        context.startActivity(
+            Intent(context, ke.co.kavangi.dannex.MainActivity::class.java)
+                .setAction(ke.co.kavangi.dannex.MainActivity.ACTION_SHOW)
+                .putExtra(ke.co.kavangi.dannex.MainActivity.EXTRA_TORRENT, hash)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+        )
+    }
+
     fun share(context: Context, d: DownloadEntity) {
         val uri = d.contentUri?.let(Uri::parse) ?: return
         val send = Intent(Intent.ACTION_SEND).apply {
