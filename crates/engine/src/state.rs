@@ -1,4 +1,6 @@
-//! Resume state: `<file>.ddm.json` beside the part file (notes/ENGINE.md §3).
+//! Resume state: `<…>.ddm.json`, where DDM keeps a download's files until it is complete
+//! (`naming::new_state_path`: DDM's temporary folder, or a hidden `.ddm` beside the file; beside
+//! the file before 2.2 and on the command line) (notes/ENGINE.md §3).
 //!
 //! Request headers (cookies, authorization) are deliberately not stored: whoever resumes the
 //! download supplies them again, so no credentials sit in the download folder.
@@ -224,9 +226,26 @@ fn is_strong_date(last_modified: &str, date: Option<&str>) -> bool {
     date >= lm + std::time::Duration::from_secs(1)
 }
 
-/// `<dest>.ddm.json`.
+/// `dest`'s resume state: the one there is, wherever DDM keeps them (DDM's temporary folder, the
+/// hidden `.ddm` in `dest`'s folder, the person's temporary folder, beside `dest` as before 2.2),
+/// else where a new download of `dest` saves it (`naming::new_state_path`).
 pub fn state_path(dest: &Path) -> PathBuf {
-    crate::naming::beside(dest, ".ddm.json")
+    find_state(dest).unwrap_or_else(|| crate::naming::new_state_path(dest))
+}
+
+/// `dest`'s resume state, if there is one in any place DDM keeps them.
+pub fn find_state(dest: &Path) -> Option<PathBuf> {
+    crate::naming::state_paths(dest)
+        .into_iter()
+        .find(|p| p.is_file())
+}
+
+/// Whether `state_file` is a name DDM gives `dest`'s resume state: beside it, in its folder's
+/// hidden `.ddm`, or in a temporary folder under `dest`'s name and the hash of its path (in any
+/// folder: the settings may have changed since). What `resume` checks a state file it is given
+/// against.
+pub fn belongs(dest: &Path, state_file: &Path) -> bool {
+    crate::naming::is_state_of(dest, state_file)
 }
 
 /// A download's state and part files under their former names, newest first: `<dest>.mdm.json`
@@ -259,9 +278,10 @@ pub fn is_legacy_state(dest: &Path, state_file: &Path) -> bool {
 
 /// A download whose files have a former name ([`legacy_pairs`]: `.mdm.json`, `.mdm.part`)
 /// takes today's (`.ddm.json`, `.ddm.part`), so it resumes and nothing on the disk keeps the old
-/// name. Only while today's names are free: a file of either is never replaced. Returns true
-/// when something was renamed. Called wherever a download's state is looked for: the list as it
-/// loads (every unfinished row: one look per former name when there is nothing to rename), a
+/// name. Beside the file, where they are: a download under way keeps its files' place. Only while
+/// today's names are free (anywhere DDM keeps them): a file of either is never replaced. Returns
+/// true when something was renamed. Called wherever a download's state is looked for: the list as
+/// it loads (every unfinished row: one look per former name when there is nothing to rename), a
 /// start, a resume, the helpers' own downloads. A part file without its state can't resume
 /// under any name: it keeps its own (Delete with its files removes it, `legacy_files`).
 pub fn migrate_legacy(dest: &Path) -> bool {
@@ -269,8 +289,9 @@ pub fn migrate_legacy(dest: &Path) -> bool {
         if !old_state.exists() {
             continue;
         }
-        let (new_state, new_part) = (state_path(dest), crate::naming::part_path(dest));
-        if new_state.exists() || new_part.exists() {
+        let new_state = crate::naming::beside(dest, crate::naming::STATE);
+        let new_part = crate::naming::beside_part_path(dest);
+        if find_state(dest).is_some() || new_part.exists() {
             return false;
         }
         // Part first: a state file without its part would be rejected on resume anyway. None

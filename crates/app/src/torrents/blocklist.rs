@@ -76,7 +76,7 @@ pub fn refresh_blocklist(
             Err(e) => tracing::warn!("blocklist: {e}"),
         }
         let _ = std::fs::remove_file(&download);
-        let _ = std::fs::remove_file(mdm_engine::state::state_path(&download));
+        mdm_engine::naming::remove_files_of(&download);
         busy.store(false, Ordering::SeqCst);
     });
 }

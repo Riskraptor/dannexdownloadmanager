@@ -138,6 +138,10 @@ pub struct Options {
     /// More ways to find other servers with the file ([`crate::sources::Finder`]): another
     /// computer's DDM on the home network that has it, say.
     pub finders: Vec<Arc<dyn crate::sources::Finder>>,
+    /// Its part file and resume state beside the file, whatever the temporary folders
+    /// (`naming`'s places): DDM's own downloads into its data folder (its helpers, an update,
+    /// `fetch`), whose files are its own and resumed by their path.
+    pub parts_beside: bool,
     /// Tests: a disk whose flush takes this long and holds every write to the file meanwhile
     /// (as NTFS does, #361). None: the real disk.
     #[doc(hidden)]
@@ -230,6 +234,7 @@ impl Default for Options {
             multi_source: false,
             country: None,
             finders: Vec::new(),
+            parts_beside: false,
             slow_flush: None,
         }
     }

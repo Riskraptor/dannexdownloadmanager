@@ -7,8 +7,10 @@ use std::sync::{Mutex, OnceLock};
 use percent_encoding::percent_decode_str;
 use url::Url;
 
+mod parts;
 mod titles;
 mod types;
+pub use parts::*;
 pub use titles::nice_title;
 pub use types::{ext_of_type, typed};
 
@@ -411,101 +413,10 @@ fn clamp_to(name: &str, max: usize) -> String {
 }
 
 /// `dest` with `suffix` added to its whole name (`a.zip` + `.ddm.part`: `a.zip.ddm.part`).
-pub(crate) fn beside(dest: &Path, suffix: &str) -> PathBuf {
+pub fn beside(dest: &Path, suffix: &str) -> PathBuf {
     let mut s = dest.as_os_str().to_owned();
     s.push(suffix);
     PathBuf::from(s)
-}
-
-/// Options → Save to → Temporary directory: where new downloads write their part files until
-/// they are complete; None (the default), beside their files. Set by the app ([`set_temp_dir`]).
-static TEMP_DIR: std::sync::RwLock<Option<PathBuf>> = std::sync::RwLock::new(None);
-
-/// Keep [`part_path`] on Options' temporary directory (None or empty: beside the files). Cheap
-/// when it didn't change. A download running keeps its part where it opened it; one resumed
-/// after a change brings its part to the new place (download.rs).
-pub fn set_temp_dir(dir: Option<PathBuf>) {
-    let dir = dir.filter(|d| !d.as_os_str().is_empty());
-    if *TEMP_DIR.read().unwrap() != dir {
-        *TEMP_DIR.write().unwrap() = dir;
-    }
-}
-
-/// The part file a download is written to before it is complete: `<dest>.ddm.part` beside its
-/// file, or in the temporary directory when one is set ([`part_path_in`]).
-pub fn part_path(dest: &Path) -> PathBuf {
-    part_path_in(dest, TEMP_DIR.read().unwrap().as_deref())
-}
-
-/// [`part_path`] with `temp` as the temporary directory: there, the file's name with a short hash
-/// of its whole path (two downloads of one name into two folders keep apart),
-/// `a.zip.1f2e3d4c.ddm.part`; beside the file without one, or when that path would be too long.
-pub fn part_path_in(dest: &Path, temp: Option<&Path>) -> PathBuf {
-    let Some(temp) = temp.filter(|t| !t.as_os_str().is_empty()) else {
-        return beside_part_path(dest);
-    };
-    let whole = dest.to_string_lossy();
-    // Paths compared as the system compares them: in any case on Windows.
-    let whole = if cfg!(windows) {
-        whole.to_lowercase()
-    } else {
-        whole.into_owned()
-    };
-    let hash = whole.bytes().fold(0xcbf2_9ce4_8422_2325_u64, |h, b| {
-        (h ^ u64::from(b)).wrapping_mul(0x0100_0000_01b3)
-    });
-    let name = dest.file_name().unwrap_or_default().to_string_lossy();
-    let part = temp.join(format!("{name}.{:08x}.ddm.part", hash as u32));
-    if utf16_len(part.as_os_str()) <= MAX_PATH_LEN {
-        part
-    } else {
-        beside_part_path(dest)
-    }
-}
-
-/// The part file beside its file, `<dest>.ddm.part`, whatever the temporary directory: where a
-/// download started without one keeps it.
-pub fn beside_part_path(dest: &Path) -> PathBuf {
-    beside(dest, ".ddm.part")
-}
-
-/// The places a part file of `dest` may be: in the temporary directory set now, and beside it
-/// (each once). For what removes a download's files.
-pub fn part_paths(dest: &Path) -> Vec<PathBuf> {
-    let (now, beside) = (part_path(dest), beside_part_path(dest));
-    if now == beside {
-        vec![now]
-    } else {
-        vec![now, beside]
-    }
-}
-
-/// Move part file `from` to `to` (the temporary directory changed, or the download completed
-/// into another folder): renamed, or copied then removed when they are on two drives. `to`'s
-/// folder is made.
-pub fn move_part(from: &Path, to: &Path) -> std::io::Result<()> {
-    if let Some(dir) = to.parent() {
-        std::fs::create_dir_all(dir)?;
-    }
-    if std::fs::rename(from, to).is_ok() {
-        return Ok(());
-    }
-    std::fs::copy(from, to)?;
-    std::fs::remove_file(from)
-}
-
-/// The part file's former name, `<dest>.mdm.part` (Dannex up to 0.6.5, and Mister Download
-/// Manager, whose code DDM's is): still DDM's own. A name it holds is taken, Delete with its
-/// files removes it, and it takes today's name when its download goes on
-/// (`state::migrate_legacy`).
-pub fn legacy_part_path(dest: &Path) -> PathBuf {
-    beside(dest, ".mdm.part")
-}
-
-/// Whether a part file of DDM's is at `dest`, under today's name or the former one, beside it or
-/// in the temporary directory.
-pub fn has_part(dest: &Path) -> bool {
-    part_paths(dest).iter().any(|p| p.exists()) || legacy_part_path(dest).exists()
 }
 
 /// `dir/name`, or `dir/stem (N).ext` with the lowest N that is free — IDM's default for a

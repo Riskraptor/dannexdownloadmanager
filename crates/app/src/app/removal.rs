@@ -559,8 +559,9 @@ pub(super) fn remove_path(p: &std::path::Path) -> std::io::Result<()> {
 /// [`delete_files`]): its finished file when it is finished (`complete`), its part and state
 /// files.
 pub(super) fn files_of(dest: &std::path::Path, complete: bool) -> Vec<PathBuf> {
-    // Its part file beside it, or in Options' temporary directory.
-    let mut files = vec![state_path(dest)];
+    // Its state and part file wherever DDM keeps them (its temporary folder, a hidden `.ddm`
+    // beside it, Options' temporary directory, beside it).
+    let mut files = mdm_engine::naming::state_paths(dest);
     files.extend(mdm_engine::naming::part_paths(dest));
     if complete {
         files.insert(0, dest.to_owned());
@@ -584,7 +585,8 @@ pub(super) fn delete_files(files: &[PathBuf], finished: Option<&std::path::Path>
             .ok()
             .and_then(|s| s.part)
         {
-            let _ = std::fs::remove_file(part);
+            let _ = std::fs::remove_file(&part);
+            mdm_engine::naming::tidy_folder_of(&part);
         }
     }
     for f in files {
@@ -603,6 +605,8 @@ pub(super) fn delete_files(files: &[PathBuf], finished: Option<&std::path::Path>
             }
             _ => {}
         }
+        // DDM's hidden `.ddm` folder goes with its last file.
+        mdm_engine::naming::tidy_folder_of(f);
     }
 }
 
@@ -625,7 +629,7 @@ pub(super) fn replacement(items: &[Item], id: u64, yt_dlp: bool) -> Option<Remov
     if item.status == Status::Complete {
         files.push(dest.clone());
     }
-    files.push(state_path(dest));
+    files.extend(mdm_engine::naming::state_paths(dest));
     files.extend(mdm_engine::naming::part_paths(dest));
     // Under their former names too (`.mdm.part`, Dannex up to 0.6.5).
     files.extend(mdm_engine::state::legacy_files(dest));

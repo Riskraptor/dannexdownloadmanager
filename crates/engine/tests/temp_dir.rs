@@ -1,8 +1,7 @@
 //! Options → Save to → Temporary directory (`naming::set_temp_dir`): a download keeps its part
 //! file there until it is complete, then the file lands in its folder and nothing is left behind;
-//! a download paused before the setting changed brings its part there when it resumes. Its own
-//! test program: the setting is the process's, and the other tests' parts stay beside their
-//! files.
+//! a download paused before the setting changed finishes where it was. Its own test program: the
+//! setting is the process's, and the other tests' parts stay beside their files.
 
 use mdm_engine::{Destination, Download, Options, Request};
 use mdm_labserver::{Config, Faults, LabServer, content};
@@ -80,8 +79,10 @@ async fn parts_live_in_the_temporary_directory_until_the_end() {
     assert_eq!(names(&dl_dir), ["first.bin"], "only the finished file");
     assert!(names(&temp).is_empty(), "{:?}", names(&temp));
 
-    // 2. Paused beside its file (no temporary directory then), resumed with one: the part moves
-    //    there, the data on disk is kept, and nothing is left anywhere but the file.
+    // 2. Paused beside its file (no temporary directory then), resumed with one: it goes on and
+    //    finishes where it is (a download under way keeps its place; moving gigabytes to another
+    //    drive before going on was a wait, and could fail half-way), the data on disk is kept,
+    //    and nothing is left anywhere but the file.
     mdm_engine::naming::set_temp_dir(None);
     let faults = s.faults();
     s.set_faults(Faults {
@@ -118,11 +119,15 @@ async fn parts_live_in_the_temporary_directory_until_the_end() {
 
     mdm_engine::naming::set_temp_dir(Some(temp.clone()));
     s.clear_log();
-    let out = Download::resume(state, Default::default(), opts())
-        .unwrap()
-        .wait()
-        .await
-        .unwrap();
+    let dl = Download::resume(state, Default::default(), opts()).unwrap();
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(20);
+    while dl.snapshot().downloaded < 4 << 20 {
+        tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+        assert!(std::time::Instant::now() < deadline, "never went on");
+    }
+    assert!(beside.exists(), "it goes on beside its file");
+    assert!(names(&temp).is_empty(), "{:?}", names(&temp));
+    let out = dl.wait().await.unwrap();
     let mut want = vec![0; 6 << 20];
     content::fill(32, 0, &mut want);
     assert!(std::fs::read(&out.path).unwrap() == want, "content");

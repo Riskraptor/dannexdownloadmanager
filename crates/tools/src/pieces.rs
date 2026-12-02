@@ -262,11 +262,11 @@ pub fn decrypt(data: &[u8], key: &[u8; 16], iv: &[u8; 16]) -> Option<Vec<u8>> {
     Some(buf)
 }
 
-/// Where a stream's pieces wait until they are joined: `<file>.ddm.pieces`.
+/// Where a stream's pieces wait until they are joined: `<…>.ddm.pieces` where DDM keeps a
+/// download's unfinished files (`mdm_engine::naming::pieces_path`: one already there, beside the
+/// file before 2.2, goes on there).
 pub fn folder(path: &Path) -> PathBuf {
-    let mut s = path.as_os_str().to_owned();
-    s.push(".ddm.pieces");
-    PathBuf::from(s)
+    mdm_engine::naming::pieces_path(path)
 }
 
 /// The pieces' folder under its former name, `<file>.mdm.pieces` (Dannex up to 0.6.5): it takes
@@ -414,12 +414,16 @@ pub async fn download(
     shared: Arc<Shared>,
     relist: Relist,
 ) -> Ended {
-    let dir = folder(&path);
+    let mut dir = folder(&path);
     let old = legacy_folder(&path);
     if !dir.exists() && old.is_dir() {
+        // Today's name, where it is (its pieces may be gigabytes).
+        dir = mdm_engine::naming::beside(&path, mdm_engine::naming::PIECES);
         let _ = std::fs::rename(&old, &dir);
     }
-    if let Err(e) = std::fs::create_dir_all(&dir) {
+    if let Err(e) =
+        mdm_engine::naming::make_folder_of(&dir).and_then(|()| std::fs::create_dir_all(&dir))
+    {
         return Ended::Failed(format!("Cannot make the pieces' folder: {e}"));
     }
     let Some(first) = pieces.first() else {
@@ -519,7 +523,9 @@ pub async fn download(
 /// the folder removed. The file's size.
 fn join(dir: &Path, n: usize, path: &Path) -> std::io::Result<u64> {
     use std::io::Write;
-    let part = mdm_engine::naming::part_path(path);
+    // Beside the pieces (DDM's temporary folder, or where they are), then put in place: a rename,
+    // or a checked copy onto another drive.
+    let part = dir.with_extension("part");
     let mut out = std::io::BufWriter::new(std::fs::File::create(&part)?);
     let mut size = 0;
     for i in 0..n {
@@ -530,8 +536,12 @@ fn join(dir: &Path, n: usize, path: &Path) -> std::io::Result<u64> {
     out.into_inner()
         .map_err(std::io::IntoInnerError::into_error)?
         .sync_all()?;
-    std::fs::rename(&part, path)?;
+    if let Err(e) = mdm_engine::naming::place_file(&part, path, &|| false, &|_, _| {}) {
+        let _ = std::fs::remove_file(&part);
+        return Err(e);
+    }
     let _ = std::fs::remove_dir_all(dir);
+    mdm_engine::naming::tidy_folder_of(dir);
     Ok(size)
 }
 

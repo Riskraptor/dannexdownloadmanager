@@ -82,18 +82,30 @@ pub(super) fn yt_dlp_leftover(rest: &str, outputs: bool) -> bool {
 /// `outputs` the finished file and its subtitles. A file not of that shape is left alone.
 pub fn own_files(dir: &Path, stem: &str, outputs: bool) -> Vec<PathBuf> {
     let prefix = format!("{}.", stem.to_lowercase());
-    let Ok(rd) = std::fs::read_dir(dir) else {
-        return Vec::new();
-    };
-    rd.filter_map(Result::ok)
-        .filter(|e| e.file_type().is_ok_and(|t| t.is_file()))
-        .filter(|e| {
-            let name = e.file_name().to_string_lossy().to_lowercase();
-            name.strip_prefix(&prefix)
-                .is_some_and(|rest| yt_dlp_leftover(rest, outputs))
+    let mut files: Vec<PathBuf> = std::fs::read_dir(dir)
+        .map(|rd| {
+            rd.filter_map(Result::ok)
+                .filter(|e| e.file_type().is_ok_and(|t| t.is_file()))
+                .filter(|e| {
+                    let name = e.file_name().to_string_lossy().to_lowercase();
+                    name.strip_prefix(&prefix)
+                        .is_some_and(|rest| yt_dlp_leftover(rest, outputs))
+                })
+                .map(|e| e.path())
+                .collect()
         })
-        .map(|e| e.path())
-        .collect()
+        .unwrap_or_default();
+    // DDM's engine's part files and states for its streams (`<stem>.f<id>.<ext>`) where DDM
+    // keeps unfinished files (its temporary folder, the folder's hidden `.ddm`).
+    files.extend(
+        mdm_engine::naming::files_for_folder(dir, |name| {
+            name.strip_prefix(&prefix)
+                .is_some_and(|rest| yt_dlp_leftover(rest, false))
+        })
+        .into_iter()
+        .filter(|p| p.is_file()),
+    );
+    files
 }
 
 /// The pieces folders DDM's engine left in `dir` for a video saved as `<stem>.%(ext)s` (#769):
@@ -101,8 +113,21 @@ pub fn own_files(dir: &Path, stem: &str, outputs: bool) -> Vec<PathBuf> {
 /// (also under the former `.mdm.pieces`), letter case aside. Any other folder is left alone.
 pub fn own_folders(dir: &Path, stem: &str) -> Vec<PathBuf> {
     let prefix = format!("{}.", stem.to_lowercase());
+    // Where DDM keeps unfinished files (its temporary folder, the folder's hidden `.ddm`).
+    let kept = mdm_engine::naming::files_for_folder(dir, |name| {
+        name.strip_prefix(&prefix).is_some_and(|stream| {
+            let parts: Vec<&str> = stream.split('.').collect();
+            match parts.as_slice() {
+                [ext] => MEDIA.contains(ext),
+                [f, _] => yt_dlp_leftover(stream, false) && f.starts_with('f'),
+                _ => false,
+            }
+        })
+    })
+    .into_iter()
+    .filter(|p| p.is_dir());
     let Ok(rd) = std::fs::read_dir(dir) else {
-        return Vec::new();
+        return kept.collect();
     };
     rd.filter_map(Result::ok)
         .filter(|e| e.file_type().is_ok_and(|t| t.is_dir()))
@@ -123,6 +148,7 @@ pub fn own_folders(dir: &Path, stem: &str) -> Vec<PathBuf> {
                 })
         })
         .map(|e| e.path())
+        .chain(kept)
         .collect()
 }
 

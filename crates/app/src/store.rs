@@ -77,6 +77,19 @@ pub fn path() -> Option<PathBuf> {
     mdm_ipc::data_dir().map(|d| d.join("downloads.json"))
 }
 
+/// DDM's own temporary folder, the data folder's `temp`: where unfinished downloads keep their
+/// part and state files by default, so the download folders show only finished files
+/// (`mdm_engine::naming`'s notes: a folder on another drive keeps them in a hidden `.ddm`).
+pub fn own_temp_dir() -> Option<PathBuf> {
+    mdm_ipc::data_dir().map(|d| d.join("temp"))
+}
+
+/// Set as DDM starts (the window, `--headless`), before the list is read. The command line
+/// keeps its downloads' files beside them, where its `resume` is pointed at.
+pub fn use_own_temp_dir() {
+    mdm_engine::naming::set_own_temp_dir(own_temp_dir());
+}
+
 /// Load the list; a missing file gives an empty list, a damaged one is kept aside.
 pub fn load() -> Loaded {
     let empty = Loaded {
@@ -165,7 +178,8 @@ fn load_from(p: &Path, empty: Loaded) -> Loaded {
                 }
                 if i.status != Status::Complete
                     && i.video.is_none()
-                    && let Ok(st) = ResumeState::load(&state_path(&i.dest))
+                    && let Some(state) = mdm_engine::state::find_state(&i.dest)
+                    && let Ok(st) = ResumeState::load(&state)
                     // A state under this name for another address is another row's (#442).
                     && st.url == i.url
                 {

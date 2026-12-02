@@ -69,8 +69,7 @@ pub fn fetch(
                             "{}its saved progress can't be continued ({e}); starting it again",
                             plan.label(i)
                         ));
-                        let _ = std::fs::remove_file(&state);
-                        let _ = std::fs::remove_file(mdm_engine::naming::part_path(&s.path));
+                        mdm_engine::naming::remove_files_of(&s.path);
                         fresh(page, s, opts)
                     }
                 }

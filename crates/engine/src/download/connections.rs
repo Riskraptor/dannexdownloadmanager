@@ -50,6 +50,9 @@ pub(super) struct Ctx {
     /// How long the first request took to answer (zero when unknown: a resume): what opening a
     /// connection costs (`ramp`).
     pub(super) ttfb: Duration,
+    /// Where its resume state is saved (`naming::new_state_path` for a new download; a resume's
+    /// where it was found).
+    pub(super) state_file: PathBuf,
 }
 
 /// An answer's body coming in: an HTTP response, or an FTP transfer.
@@ -157,6 +160,7 @@ impl Ctx {
             browser: self.browser.clone(),
             lanes: self.lanes.clone(),
             ttfb: self.ttfb,
+            state_file: self.state_file.clone(),
         }
     }
 
@@ -225,7 +229,7 @@ pub(super) async fn segmented(
     mut saved: ResumeState,
     first: Option<Body>,
 ) -> Result<(), Error> {
-    let path = state_path(&saved.dest);
+    let path = ctx.state_file.clone();
     let mut synced = Synced {
         at: std::time::Instant::now(),
         bytes: 0,

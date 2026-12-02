@@ -282,10 +282,11 @@ pub(super) async fn run_fresh(
         .get(header::CONTENT_TYPE)
         .and_then(|v| v.to_str().ok())
         .map(str::to_owned);
-    let (dest, _reservation, file, part) = open_destination(&req.dest, size, &opts, || {
-        name_for(&head.headers, &final_url, unlocked.as_ref())
-    })
-    .await?;
+    let (dest, _reservation, file, part, state_file) =
+        open_destination(&req.dest, size, &opts, || {
+            name_for(&head.headers, &final_url, unlocked.as_ref())
+        })
+        .await?;
     downloading(shared, &dest, size, ranges);
     let file = Arc::new(file);
 
@@ -359,6 +360,7 @@ pub(super) async fn run_fresh(
             browser: browser.clone(),
             lanes: Arc::new(lanes),
             ttfb,
+            state_file: state_file.clone(),
         });
         // Other servers with the same file, looked for beside it (never delaying it).
         let server_name = name_for(&head.headers, &final_url, unlocked.as_ref());
@@ -400,7 +402,16 @@ pub(super) async fn run_fresh(
                 .await?;
                 // Its hold on the part file goes before the rename (`finish` takes it alone).
                 drop(ctx);
-                return finish(shared, file, &part, &dest, size, stamp);
+                return finish(
+                    shared,
+                    file,
+                    (&part, &state_file),
+                    &dest,
+                    size,
+                    stamp,
+                    cancel,
+                )
+                .await;
             }
             // The server ignores ranges and the probe's data can't be kept: start over on
             // one connection.
@@ -438,19 +449,30 @@ pub(super) async fn run_fresh(
     // On one connection (no ranges): a bad piece can only be told, not fetched again.
     let pieces = opts.pieces.as_ref();
     verify_and_repair(shared, &part, size, checksum.as_ref(), pieces, None).await?;
-    finish(shared, file, &part, &dest, size, stamp)
+    finish(
+        shared,
+        file,
+        (&part, &state_file),
+        &dest,
+        size,
+        stamp,
+        cancel,
+    )
+    .await
 }
 
 /// Prepare the destination of a new download of `size` bytes (if known), named `name()` in a
 /// chosen folder: the folder exists, the file fits on the drive, the name is reserved in this
 /// process, and the part file is created (exclusively, for a chosen folder: another program
 /// may have taken the name meanwhile) at its full size, and shown to `opts.on_file_created`.
+/// With where its resume state goes (`naming::new_state_path`); a state of an earlier download
+/// of that name anywhere else is no longer its own and goes.
 pub(super) async fn open_destination(
     dest: &Destination,
     size: Option<u64>,
     opts: &Options,
     name: impl FnOnce() -> String,
-) -> Result<(PathBuf, naming::Reservation, File, PathBuf), Error> {
+) -> Result<(PathBuf, naming::Reservation, File, PathBuf, PathBuf), Error> {
     // The folder must exist: we create it, but a removed drive or offline share can't be.
     let folder = match dest {
         Destination::File(p) | Destination::Free(p) => {
@@ -470,12 +492,13 @@ pub(super) async fn open_destination(
         if let Some(volume) = disk::probe(folder.clone()).await {
             disk::check(&volume, size)?;
         }
-        // Options → Save to → Temporary directory: the part file's drive too, when it is
-        // another folder (it holds the whole file until the end).
-        if let Some(temp) = naming::part_path(&folder.join("x")).parent()
+        // DDM's temporary folder, or the person's (Options → Save to): the part file's drive
+        // too, when it is another folder (it holds the whole file until the end).
+        let part = part_for(&folder.join("x"), opts);
+        if let Some(temp) = part.parent()
             && temp != folder.as_path()
         {
-            std::fs::create_dir_all(temp)
+            naming::make_folder_of(&part)
                 .map_err(|_| Error::DestinationUnavailable(temp.to_owned()))?;
             if let Some(volume) = disk::probe(temp.to_owned()).await {
                 disk::check(&volume, size)?;
@@ -485,11 +508,10 @@ pub(super) async fn open_destination(
     let (dest, reservation, file, part) = match dest {
         Destination::File(p) => {
             let r = naming::reserve(p).ok_or_else(|| Error::InUse(p.clone()))?;
-            let part = naming::part_path(p);
-            if let Some(dir) = part.parent() {
-                std::fs::create_dir_all(dir)
-                    .map_err(|_| Error::DestinationUnavailable(dir.to_owned()))?;
-            }
+            let part = part_for(p, opts);
+            naming::make_folder_of(&part).map_err(|_| {
+                Error::DestinationUnavailable(part.parent().unwrap_or(Path::new("")).to_owned())
+            })?;
             let file = std::fs::OpenOptions::new()
                 .read(true)
                 .write(true)
@@ -503,12 +525,12 @@ pub(super) async fn open_destination(
             // Shortened to fit Windows' path limit; a folder too deep for any name is an error.
             let name =
                 naming::fit_name(dir, &name).ok_or_else(|| Error::PathTooLong(dir.join(&name)))?;
-            claim_free(dir, &name)?
+            claim_free(dir, &name, opts)?
         }
         Destination::Free(p) => {
             let dir = p.parent().unwrap_or(Path::new(""));
             let name = p.file_name().unwrap_or_default().to_string_lossy();
-            claim_free(dir, &name)?
+            claim_free(dir, &name, opts)?
         }
     };
     // Before any data: a mark the hook sets (Mark of the Web, quarantine) is on the file from
@@ -523,25 +545,49 @@ pub(super) async fn open_destination(
         }
         file.set_len(size)?;
     }
-    Ok((dest, reservation, file, part))
+    let state = if opts.parts_beside {
+        naming::beside(&dest, naming::STATE)
+    } else {
+        naming::new_state_path(&dest)
+    };
+    naming::make_folder_of(&state).map_err(|_| {
+        Error::DestinationUnavailable(state.parent().unwrap_or(Path::new("")).to_owned())
+    })?;
+    for stale in naming::state_paths(&dest)
+        .into_iter()
+        .filter(|s| *s != state)
+    {
+        let _ = std::fs::remove_file(stale);
+    }
+    Ok((dest, reservation, file, part, state))
+}
+
+/// Where a new download of `dest` writes its part file: beside it for DDM's own downloads
+/// (`Options::parts_beside`), else where the temporary folders say (`naming::part_path`).
+fn part_for(dest: &Path, opts: &Options) -> PathBuf {
+    if opts.parts_beside {
+        naming::beside_part_path(dest)
+    } else {
+        naming::part_path(dest)
+    }
 }
 
 /// `name` in `dir`, or the next free numbered name (`naming::unique_path`): reserved in this
 /// process, its part file created exclusively (another program may take the name meanwhile).
-/// With the part file's path (`naming::part_path`).
+/// With the part file's path (`part_for`).
 pub(super) fn claim_free(
     dir: &Path,
     name: &str,
+    opts: &Options,
 ) -> Result<(PathBuf, naming::Reservation, File, PathBuf), Error> {
     let mut attempt = 0;
     loop {
         let dest = naming::unique_path(dir, name);
         if let Some(r) = naming::reserve(&dest) {
-            let part = naming::part_path(&dest);
-            if let Some(folder) = part.parent() {
-                std::fs::create_dir_all(folder)
-                    .map_err(|_| Error::DestinationUnavailable(folder.to_owned()))?;
-            }
+            let part = part_for(&dest, opts);
+            naming::make_folder_of(&part).map_err(|_| {
+                Error::DestinationUnavailable(part.parent().unwrap_or(Path::new("")).to_owned())
+            })?;
             // Read too: reconnecting connections re-read their last bytes (overlap check).
             match std::fs::OpenOptions::new()
                 .read(true)
@@ -605,7 +651,7 @@ pub(super) async fn run_fresh_ftp(
         ..Validators::default()
     };
     let stamp = opts.server_time.then_some(facts.modified).flatten();
-    let (dest, _reservation, file, part) =
+    let (dest, _reservation, file, part, state_file) =
         open_destination(&req.dest, size, &opts, || naming::file_name(None, &req.url)).await?;
     downloading(shared, &dest, size, ranges);
     let file = Arc::new(file);
@@ -656,6 +702,7 @@ pub(super) async fn run_fresh_ftp(
             browser: None,
             lanes: Arc::new(Lanes::single(unused)),
             ttfb,
+            state_file: state_file.clone(),
         });
         match segmented(ctx.clone(), saved.clone(), Some(first)).await {
             Ok(()) => {
@@ -668,7 +715,16 @@ pub(super) async fn run_fresh_ftp(
                 verify_and_repair(shared, &part, size, checksum, pieces, Some(repair)).await?;
                 // Its hold on the part file goes before the rename (`finish` takes it alone).
                 drop(ctx);
-                return finish(shared, file, &part, &dest, size, stamp);
+                return finish(
+                    shared,
+                    file,
+                    (&part, &state_file),
+                    &dest,
+                    size,
+                    stamp,
+                    cancel,
+                )
+                .await;
             }
             // REST refused: the probe's data can't be kept; the whole file on one connection.
             Err(Error::NoRanges) => {
@@ -684,5 +740,14 @@ pub(super) async fn run_fresh_ftp(
     };
     let (checksum, pieces) = (opts.checksum.as_ref(), opts.pieces.as_ref());
     verify_and_repair(shared, &part, size, checksum, pieces, None).await?;
-    finish(shared, file, &part, &dest, size, stamp)
+    finish(
+        shared,
+        file,
+        (&part, &state_file),
+        &dest,
+        size,
+        stamp,
+        cancel,
+    )
+    .await
 }

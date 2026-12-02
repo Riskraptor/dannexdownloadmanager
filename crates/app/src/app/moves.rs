@@ -168,12 +168,17 @@ impl App {
 }
 
 /// Move a file: a rename, else a copy and the original deleted (a copy whose original can't go,
-/// in use, is taken back: the file stays in one place).
+/// in use, is taken back: the file stays in one place). A copy cut short (the drive full or
+/// pulled out) is taken back too: never half a file at the new place (`to` is a free name,
+/// `place_in`).
 pub(super) fn move_file(from: &std::path::Path, to: &std::path::Path) -> Result<(), String> {
     if std::fs::rename(from, to).is_ok() {
         return Ok(());
     }
-    std::fs::copy(from, to).map_err(|e| e.to_string())?;
+    if let Err(e) = std::fs::copy(from, to) {
+        let _ = std::fs::remove_file(to);
+        return Err(e.to_string());
+    }
     std::fs::remove_file(from).map_err(|e| {
         let _ = std::fs::remove_file(to);
         e.to_string()

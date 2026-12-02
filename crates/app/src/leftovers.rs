@@ -1,10 +1,13 @@
 //! DDM's own temporary files that no download owns any more (beyond IDM, which leaves them): part
-//! and state files (`<file>.ddm.part`, `<file>.ddm.json`) and the engine's pieces folders
-//! (`<file>.ddm.pieces`, #769), with their former `.mdm.` names, left by a crash, a power cut, a
-//! row removed while its drive was unplugged, or a list restored from an older copy. Found and
-//! removed beside the window (#743): at start (old ones only) and on the user's command
-//! (Downloads → Clean Up Temporary Files). Nothing else is ever touched: never the user's files,
-//! never a browser's or yt-dlp's `.part` file, never inside a folder other than a pieces folder.
+//! and state files (`.ddm.part`, `.ddm.json`) and the engine's pieces folders (`.ddm.pieces`,
+//! #769), with their former `.mdm.` names, left by a crash, a power cut, a row removed while its
+//! drive was unplugged, or a list restored from an older copy. Wherever DDM keeps them
+//! (`mdm_engine::naming`): beside a download's file, in its folder's hidden `.ddm` (which goes
+//! once empty), in DDM's own temporary folder and in Options' temporary folder (there named after
+//! their file and a hash of its path). Found and removed beside the window (#743): at start (old
+//! ones only) and on the user's command (Downloads → Clean Up Temporary Files). Nothing else is
+//! ever touched: never the user's files, never a browser's or yt-dlp's `.part` file, never inside
+//! a folder other than a pieces folder.
 
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -17,12 +20,14 @@ pub struct Owner {
     pub video: bool,
 }
 
-/// Where to look and what is owned: the folders (each looked into, not below), Options'
-/// temporary folder (its part files are named after their file and a hash of its path), every
-/// download in the list, and how old a leftover must be (one being made now is no leftover).
+/// Where to look and what is owned: the download folders (each looked into, and its hidden
+/// `.ddm`, not below), Options' temporary folder and DDM's own (their files are named after
+/// their file and a hash of its path), every download in the list, and how old a leftover must be
+/// (one being made now is no leftover).
 pub struct Plan {
     pub folders: Vec<PathBuf>,
     pub temp: Option<PathBuf>,
+    pub own: Option<PathBuf>,
     pub owners: Vec<Owner>,
     pub older_than: Duration,
 }
@@ -41,26 +46,36 @@ fn key(p: &Path) -> String {
     p.to_string_lossy().to_lowercase()
 }
 
-/// Whether `name` (lowercase) is one of DDM's temporary names: a file's part or state, or a
-/// pieces folder (`dir`).
-fn ddm_name(name: &str, dir: bool) -> bool {
-    if dir {
-        name.ends_with(".ddm.pieces") || name.ends_with(".mdm.pieces")
-    } else {
-        [".ddm.part", ".ddm.json", ".mdm.part", ".mdm.json"]
-            .iter()
-            .any(|s| name.ends_with(s))
-    }
+/// DDM's temporary endings: a file's part or state, a pieces folder (`dir`).
+const FILE_ENDINGS: [&str; 4] = [".ddm.part", ".ddm.json", ".mdm.part", ".mdm.json"];
+const DIR_ENDINGS: [&str; 2] = [".ddm.pieces", ".mdm.pieces"];
+
+/// `name` (lowercase) without DDM's temporary ending, if it has one: a file's part or state, or
+/// a pieces folder (`dir`).
+fn ddm_stem(name: &str, dir: bool) -> Option<&str> {
+    let endings: &[&str] = if dir { &DIR_ENDINGS } else { &FILE_ENDINGS };
+    endings.iter().find_map(|e| name.strip_suffix(e))
+}
+
+/// A folder to look into, and how its DDM files are told to be a download's.
+enum Kind {
+    /// A download folder, or its hidden `.ddm` (`parent`: the download folder): named after
+    /// their file (`<name>.`, a video's `<stem>.` too).
+    Downloads(String),
+    /// A temporary folder of many folders' downloads: named after their file and its path's hash.
+    Temp,
 }
 
 /// The leftovers `plan` finds, each with its size: DDM's temporary names in its folders that no
 /// download owns, older than `plan.older_than`. Reads the disk: beside the window.
 pub fn find(plan: &Plan) -> Vec<(PathBuf, u64)> {
     // Per folder, the names its downloads' temporary files start with (`<name>.`, a video's
-    // `<stem>.` too).
+    // `<stem>.` too); in the temporary folders, the names they have there (`<name>.<hash>`).
     let mut prefixes: HashMap<String, Vec<String>> = HashMap::new();
+    let mut hashed: HashSet<String> = HashSet::new();
     let mut owned: HashSet<String> = HashSet::new();
     for o in &plan.owners {
+        hashed.insert(mdm_engine::naming::hashed_name(&o.dest).to_lowercase());
         let (Some(dir), Some(name)) = (o.dest.parent(), o.dest.file_name()) else {
             continue;
         };
@@ -71,23 +86,27 @@ pub fn find(plan: &Plan) -> Vec<(PathBuf, u64)> {
         {
             list.push(format!("{}.", stem.to_string_lossy().to_lowercase()));
         }
-        if let Some(temp) = &plan.temp {
-            owned.insert(key(&mdm_engine::naming::part_path_in(
-                &o.dest,
-                Some(temp.as_path()),
-            )));
-        }
+    }
+    let mut looked = Vec::new();
+    for folder in &plan.folders {
+        looked.push((folder.clone(), Kind::Downloads(key(folder))));
+        looked.push((
+            folder.join(mdm_engine::naming::HIDDEN),
+            Kind::Downloads(key(folder)),
+        ));
+    }
+    for temp in plan.temp.iter().chain(plan.own.iter()) {
+        looked.push((temp.clone(), Kind::Temp));
     }
     let mut seen = HashSet::new();
     let mut candidates = Vec::new();
-    for folder in plan.folders.iter().chain(plan.temp.iter()) {
+    for (folder, kind) in &looked {
         if !seen.insert(key(folder)) {
             continue;
         }
         let Ok(entries) = std::fs::read_dir(folder) else {
             continue;
         };
-        let mine = prefixes.get(&key(folder));
         for e in entries.flatten() {
             // Never a link: what it points at isn't DDM's to remove.
             let Ok(meta) = std::fs::symlink_metadata(e.path()) else {
@@ -97,12 +116,17 @@ pub fn find(plan: &Plan) -> Vec<(PathBuf, u64)> {
                 continue;
             }
             let name = e.file_name().to_string_lossy().to_lowercase();
-            if !ddm_name(&name, meta.is_dir()) {
+            let Some(stem) = ddm_stem(&name, meta.is_dir()) else {
                 continue;
-            }
+            };
             let path = e.path();
-            let by_name = mine.is_some_and(|m| m.iter().any(|p| name.starts_with(p.as_str())));
-            if by_name || owned.contains(&key(&path)) {
+            let mine = match kind {
+                Kind::Downloads(parent) => prefixes
+                    .get(parent)
+                    .is_some_and(|m| m.iter().any(|p| name.starts_with(p.as_str()))),
+                Kind::Temp => hashed.contains(stem),
+            };
+            if mine || owned.contains(&key(&path)) {
                 // A download's own state says where its part file is (an earlier temporary
                 // folder kept it there).
                 if name.ends_with(".json")
@@ -159,7 +183,8 @@ fn size_of_dir(dir: &Path) -> u64 {
         .unwrap_or(0)
 }
 
-/// Remove the leftovers `plan` finds ([`find`]). Beside the window.
+/// Remove the leftovers `plan` finds ([`find`]), and each hidden `.ddm` left empty. Beside the
+/// window.
 pub fn sweep(plan: &Plan) -> Swept {
     let mut swept = Swept::default();
     for (path, size) in find(plan) {
@@ -180,6 +205,10 @@ pub fn sweep(plan: &Plan) -> Swept {
             }
         }
     }
+    for folder in &plan.folders {
+        // Only an empty one goes (`remove_dir`).
+        let _ = std::fs::remove_dir(folder.join(mdm_engine::naming::HIDDEN));
+    }
     swept
 }
 
@@ -188,6 +217,9 @@ mod tests {
     use super::*;
 
     fn touch(p: &Path, bytes: usize) {
+        if let Some(dir) = p.parent() {
+            std::fs::create_dir_all(dir).unwrap();
+        }
         std::fs::write(p, vec![0u8; bytes]).unwrap();
     }
 
@@ -222,6 +254,7 @@ mod tests {
         let plan = |older_than| Plan {
             folders: vec![d.to_owned(), d.to_owned()],
             temp: Some(temp.clone()),
+            own: None,
             owners: vec![
                 Owner {
                     dest: d.join("paused.zip"),
@@ -268,6 +301,60 @@ mod tests {
         );
     }
 
+    /// DDM's own temporary folder and a download folder's hidden `.ddm`: a listed download's
+    /// files there stay (by its name and path's hash, by its name in its folder's `.ddm`); the
+    /// others go, and so does the `.ddm` once empty. A file of another program's in DDM's folder
+    /// (not a DDM name) stays.
+    #[test]
+    fn ddms_own_folders_are_swept_too() {
+        let dir = tempfile::tempdir().unwrap();
+        let (d, own) = (dir.path().join("dl"), dir.path().join("data").join("temp"));
+        let kept = d.join("kept.iso");
+        let in_own = |dest: &Path, ending: &str| {
+            own.join(format!("{}{ending}", mdm_engine::naming::hashed_name(dest)))
+        };
+        touch(&in_own(&kept, ".ddm.part"), 3);
+        touch(&in_own(&kept, ".ddm.json"), 2);
+        let hidden = d.join(".ddm");
+        touch(&hidden.join("Other.MKV.ddm.part"), 4);
+        // Leftovers: a removed row's files in DDM's folder (the same name, another folder: its
+        // hash differs) and in the hidden folder.
+        touch(
+            &in_own(&dir.path().join("elsewhere").join("kept.iso"), ".ddm.part"),
+            50,
+        );
+        touch(&in_own(&d.join("gone.zip"), ".ddm.json"), 5);
+        touch(&hidden.join("gone.zip.ddm.part"), 9);
+        touch(&own.join("notes.txt"), 1);
+        let owners = |all: bool| {
+            let mut o = vec![Owner {
+                dest: kept.clone(),
+                video: false,
+            }];
+            if all {
+                o.push(Owner {
+                    dest: d.join("other.mkv"),
+                    video: false,
+                });
+            }
+            o
+        };
+        let plan = |all| Plan {
+            folders: vec![d.clone()],
+            temp: None,
+            own: Some(own.clone()),
+            owners: owners(all),
+            older_than: Duration::ZERO,
+        };
+        assert_eq!(sweep(&plan(true)).count, 3);
+        assert!(in_own(&kept, ".ddm.part").exists() && in_own(&kept, ".ddm.json").exists());
+        assert!(hidden.join("Other.MKV.ddm.part").exists());
+        assert!(own.join("notes.txt").exists());
+        // Its row removed: the hidden folder's last file goes, and the folder with it.
+        assert_eq!(sweep(&plan(false)).count, 1);
+        assert!(!hidden.exists());
+    }
+
     /// A part file kept in an earlier temporary folder is its download's while the state beside
     /// the file says so.
     #[test]
@@ -292,6 +379,7 @@ mod tests {
         let plan = Plan {
             folders: vec![d.to_owned()],
             temp: Some(temp),
+            own: None,
             owners: vec![Owner { dest, video: false }],
             older_than: Duration::ZERO,
         };

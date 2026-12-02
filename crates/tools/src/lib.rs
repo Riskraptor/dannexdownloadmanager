@@ -244,11 +244,9 @@ pub(crate) async fn fetch_verified(
         }
     })
     .await;
-    let state = mdm_engine::state::state_path(path);
     let forget = || {
         let _ = std::fs::remove_file(path);
-        let _ = std::fs::remove_file(mdm_engine::naming::part_path(path));
-        let _ = std::fs::remove_file(&state);
+        mdm_engine::naming::remove_files_of(path);
     };
     match got {
         Ok(_) if sha256_of(path)? == expected => Ok(()),
