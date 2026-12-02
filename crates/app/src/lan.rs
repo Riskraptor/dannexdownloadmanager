@@ -97,6 +97,25 @@ fn test_discovery() -> Option<mdm_lan::Discovery> {
         .then_some(mdm_lan::Discovery::Fixed { bind, to })
 }
 
+/// The name of this computer's adapter a device at `ip` is reached over ("Wi-Fi", "Ethernet"),
+/// the interfaces looked up at most every few seconds (Options draws it at every frame).
+pub fn adapter_of(ip: std::net::IpAddr) -> Option<String> {
+    use std::time::{Duration, Instant};
+    type Seen = Option<(Instant, Vec<mdm_mdns::net::Iface>)>;
+    static SEEN: std::sync::Mutex<Seen> = std::sync::Mutex::new(None);
+    let mut seen = SEEN.lock().unwrap();
+    if seen
+        .as_ref()
+        .is_none_or(|(t, _)| t.elapsed() > Duration::from_secs(5))
+    {
+        *seen = Some((Instant::now(), mdm_mdns::net::interfaces()));
+    }
+    let list = &seen.as_ref()?.1;
+    list.iter()
+        .find(|i| i.holds(ip) || i.on_link(ip))
+        .map(|i| i.name.clone())
+}
+
 /// This computer's name as people know it (the other DDMs show it): Windows' computer name, the
 /// host name elsewhere (`MDM_LAN_NAME` instead, for tests and screenshots).
 pub fn computer_name() -> String {

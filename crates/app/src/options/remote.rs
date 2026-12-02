@@ -233,28 +233,23 @@ impl OptionsDialog {
                 .map(|t| crate::regional::short_date_time(t.naive_local()))
                 .unwrap_or_default()
         };
+        // Last seen says how each is connected now (the cable, the adapter), or when it was seen;
+        // a paired DDM's, why it isn't reached (remote_state).
         let mut rows: Vec<Vec<String>> = devices
             .iter()
-            .map(|d| vec![d.name.clone(), when(d.added), when(d.seen)])
+            .map(|d| {
+                vec![
+                    d.name.clone(),
+                    when(d.added),
+                    super::remote_state::device_column(d, when),
+                ]
+            })
             .collect();
-        // A paired DDM by its computer's name (its Last seen says Online while it is, or that its
-        // clock is too far off for it to be found).
         rows.extend(peers.iter().map(|d| {
             vec![
                 crate::i18n::isolate(&d.name),
                 when(d.added),
-                if let Some(n) = d.clock_off {
-                    crate::i18n::fmt(
-                        // i18n: Options → Remote → Paired devices, Last seen column: a paired DDM's computer clock is {n} minutes off this one's, too far for it to be found on the network (short)
-                        crate::i18n::t("Clock off by {n} min"),
-                        &[("n", &n.to_string())],
-                    )
-                } else if d.online {
-                    // i18n: Options → Remote → Paired devices, Last seen column: a paired DDM is on the network now
-                    crate::i18n::t("Online").to_owned()
-                } else {
-                    when(d.seen)
-                },
+                super::remote_state::peer_column(d, when),
             ]
         }));
         let (_, del_key) = report(
@@ -341,18 +336,34 @@ impl OptionsDialog {
             }
             self.device_rows.selected = None;
         }
-        winui::paragraph(
-            &p,
-            o.x + 21.0,
-            o.y + 438.0,
-            // i18n: Options → Remote, at the bottom of the page
-            crate::i18n::t(
-                "Only paired devices see or change anything. The first time, the phone's browser warns about DDM's own certificate: its fingerprint is the one above.",
+        // Under the list: the selected DDM's state with the fix; else what keeps every device
+        // out (the firewall here), when something does; else how pairing is kept safe.
+        let selected_peer = sel
+            .and_then(|i| i.checked_sub(devices.len()))
+            .and_then(|k| peers.get(k));
+        let firewall = (self.s.remote_on || self.s.lan_boost)
+            .then(super::remote_state::firewall_warning)
+            .flatten();
+        let (bottom, ink) = match (selected_peer, firewall) {
+            (Some(d), _) => (
+                super::remote_state::peer_detail(d),
+                if d.online {
+                    LIGHT_TEXT()
+                } else {
+                    crate::theme::colors().error_strong
+                },
             ),
-            LIGHT_TEXT(),
-            o.x + 406.0,
-            13.0,
-        );
+            (None, Some(w)) => (w.to_owned(), crate::theme::colors().error_strong),
+            (None, None) => (
+                // i18n: Options → Remote, at the bottom of the page
+                crate::i18n::t(
+                    "Only paired devices see or change anything. The first time, the phone's browser warns about DDM's own certificate: its fingerprint is the one above.",
+                )
+                .to_owned(),
+                LIGHT_TEXT(),
+            ),
+        };
+        winui::paragraph(&p, o.x + 21.0, o.y + 438.0, &bottom, ink, o.x + 406.0, 13.0);
     }
 
     /// Remote → Pair a device...: the address (and a QR code of it), the code, and the device

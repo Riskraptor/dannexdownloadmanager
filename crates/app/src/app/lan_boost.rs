@@ -1,6 +1,7 @@
 //! LAN Boost's side in the main window's work (crate::lan, crates/lan): the download list handed
 //! over as what the paired DDMs may get, and the torrents shared now with the torrent session's
-//! port, once a second while LAN Boost is on.
+//! port, once a second while LAN Boost is on; and the prompt when another computer's DDM asks to
+//! pair (`dialogs::PairAsk`).
 
 use super::*;
 
@@ -28,5 +29,22 @@ impl App {
             .filter(|i| i.live.is_some())
             .filter_map(|i| i.torrent.as_ref().map(|t| t.hash.clone()));
         lan.set_torrents(port, running);
+    }
+
+    /// Another computer's DDM asks to pair while no Pair with DDM window is open here: its
+    /// prompt, until it is answered or the request ends (LAN Boost wakes the app when one comes).
+    pub(super) fn lan_prompt(&mut self, ctx: &egui::Context) {
+        let Some(lan) = self.lan.clone() else { return };
+        if self.lan_ask.is_none() {
+            if !lan.is_on() || lan.request().is_none() {
+                return;
+            }
+            self.lan_ask = Some(dialogs::PairAsk::default());
+        }
+        if let Some(d) = &mut self.lan_ask
+            && !matches!(d.show(ctx, &lan), Outcome::Open)
+        {
+            self.lan_ask = None;
+        }
     }
 }

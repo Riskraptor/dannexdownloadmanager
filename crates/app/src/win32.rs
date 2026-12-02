@@ -28,6 +28,7 @@ use windows_sys::Win32::UI::WindowsAndMessaging::{
 
 mod caption;
 mod drag_out;
+mod firewall;
 mod frame;
 mod icons;
 mod keychain;
@@ -48,6 +49,7 @@ mod tray;
 
 pub use self::caption::*;
 pub use self::drag_out::*;
+pub use self::firewall::*;
 pub use self::frame::*;
 pub use self::icons::*;
 pub use self::keychain::*;

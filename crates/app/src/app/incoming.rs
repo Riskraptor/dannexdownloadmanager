@@ -254,7 +254,9 @@ impl App {
     /// downloads ([`App::act`]) — only while it is on.
     ///
     /// A paired device's command (the remote control, #141) is answered while Options → Remote
-    /// is on, whatever the automation API's switch: it may list, add and act, nothing else.
+    /// is on, whatever the automation API's switch: it may list, add and act, and ask where a
+    /// download's file is (`file`: the remote control streams it, never saying where), nothing
+    /// else.
     pub(super) fn answer(&mut self, cmd: &ipc::Command) -> String {
         use ipc::api::{ApiAnswer, DownloadInfo, ErrorAnswer, ListAnswer, line};
         // The browser's quality menu (its native host asks): whatever the automation API's
@@ -385,6 +387,7 @@ impl App {
                     free: self.free_space(),
                 })
             }
+            Some("file") => file_answer::file_answer(&self.items, cmd.ids.first().copied()),
             other => line(&ErrorAnswer {
                 error: format!("unknown query {other:?}"),
                 code: None,

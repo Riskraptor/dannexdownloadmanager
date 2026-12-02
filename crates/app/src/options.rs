@@ -28,6 +28,7 @@ mod logins;
 mod proxy;
 mod regional;
 mod remote;
+mod remote_state;
 mod safety;
 mod save_to;
 mod sounds;

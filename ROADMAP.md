@@ -119,6 +119,15 @@ These ship in a later version, when they're ready.
   hover; a torrent's start says how many peers it waits for
 - ✅ Dannex Player for any video or music on the computer: Open with, the default player (Windows'
   Default apps, Linux at once), Tasks → Play a file, the rest of the folder after it
+- ✅ Finding your other DDMs and phones on the network at once: DDM says where it is by its name
+  (mDNS, `_ddm._tcp`, no Bonjour needed), on every adapter and over IPv6 too, follows a changed
+  address, and asks your paired DDMs directly when the router drops the rest; it looks again
+  after sleep and when a cable is plugged in
+- ✅ Pairing two DDMs from one computer: the other one asks with the code, one click there; each
+  paired device says how it is connected (the cable, Wi-Fi) or why not, with the fix (Windows
+  Defender Firewall's private and public networks)
+- ✅ The phone app plays your downloads from the computer, a finished file or one still
+  downloading, seeking anywhere (`/api/file`)
 
 ### Being built
 
@@ -127,8 +136,6 @@ These ship in a later version, when they're ready.
   qualities when it appears
 - 📋 DDM for Android: pairs with a QR code, sends links and files both ways, downloads and plays
   torrents on the phone
-- 📋 Finding your other DDMs and phones on the network at once, and connecting without a step on
-  each
 
 ### Planned
 

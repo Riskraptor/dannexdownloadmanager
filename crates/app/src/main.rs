@@ -26,6 +26,7 @@ mod extension;
 mod extractq;
 mod fileicons;
 mod find;
+mod firewall;
 mod framestats;
 mod gallerydlg;
 mod grabber;

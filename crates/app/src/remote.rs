@@ -17,8 +17,26 @@ pub fn start(
     let dir = mdm_ipc::data_dir()?.join("remote");
     let texts: mdm_remote::Texts = Arc::new(|langs: &str| page_texts(langs));
     let remote = mdm_remote::Remote::new(rt.clone(), dir, sink, texts);
+    if let Some(t) = test_mdns() {
+        remote.set_mdns(t);
+    }
     remote.apply(config(settings));
     Some(remote)
+}
+
+/// Tests and screenshots: `MDM_MDNS=127.0.0.1:41011>127.0.0.1:41012` has two copies of DDM on
+/// this computer find each other by name there (from the first address, to the others), never
+/// on the network.
+fn test_mdns() -> Option<mdm_mdns::Transport> {
+    let v = std::env::var("MDM_MDNS").ok()?;
+    let (bind, to) = v.split_once('>')?;
+    let bind: std::net::SocketAddr = bind.trim().parse().ok()?;
+    let peers: Vec<std::net::SocketAddr> = to
+        .split(',')
+        .filter_map(|a| a.trim().parse().ok())
+        .collect();
+    (bind.ip().is_loopback() && peers.iter().all(|a| a.ip().is_loopback()))
+        .then_some(mdm_mdns::Transport::Unicast { bind, peers })
 }
 
 /// The page's address as people open it (`DDM_REMOTE_URL`, #157): a container's own address

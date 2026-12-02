@@ -38,6 +38,7 @@ impl App {
             self.limit_notice = None;
         }
         self.network_dialogs(ctx);
+        self.lan_prompt(ctx);
         if std::mem::take(&mut self.exit_requested) {
             ctx.send_viewport_cmd(egui::ViewportCommand::Close);
         }

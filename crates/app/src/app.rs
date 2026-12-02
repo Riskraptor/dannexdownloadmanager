@@ -66,6 +66,7 @@ mod after_cmds;
 // The windows and their answers, what comes in from outside, queues, the tray and the watches.
 mod answers;
 mod beside;
+mod file_answer;
 mod import_export;
 mod incoming;
 mod lan_boost;
