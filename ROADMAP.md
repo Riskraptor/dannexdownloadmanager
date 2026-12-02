@@ -119,6 +119,14 @@ These ship in a later version, when they're ready.
   hover; a torrent's start says how many peers it waits for
 - ✅ Dannex Player for any video or music on the computer: Open with, the default player (Windows'
   Default apps, Linux at once), Tasks → Play a file, the rest of the folder after it
+- ✅ Videos a page's player streams (HLS, DASH): DDM reads the stream itself and downloads it
+  without yt-dlp; the button's menu has its qualities at once, and says when a picture and its
+  sound are joined
+- ✅ Streams that never give up: the network waited for, pieces named or served as pictures taken
+  by what they hold, a resume that goes on with the stream it had, a page that's gone said
+  plainly with every piece kept for Refresh download address; every failure in plain words
+- ✅ Keys that take only the file a click leads to (a file host's button), set in Options or on the
+  extension's options page
 
 ### Being built
 

@@ -4,13 +4,13 @@
 
 use super::*;
 
-/// How long the browser's quality menu's look-up may take: a stream's playlists
-/// (`crate::manifest`, 5 s), yt-dlp's look-up and its second one without the cookies
+/// How long the browser's quality menu's look-up may take: DDM's own reading of a stream
+/// (`crate::direct`, 5 s), yt-dlp's look-up and its second one without the cookies
 /// (`proc::look_up`, 90 s each), and a little more. The download chosen there waits for it that
 /// long at most, and a second click shares a look-up still running that long (the app's
 /// videolookup.rs).
 pub const LOOKUP_WAIT: Duration = Duration::from_secs(
-    crate::manifest::BUDGET.as_secs() + 2 * crate::resolve::LOOK_UP_TIMEOUT.as_secs() + 5,
+    crate::direct::READ_BUDGET.as_secs() + 2 * crate::resolve::LOOK_UP_TIMEOUT.as_secs() + 5,
 );
 
 /// The largest look-up kept for the download (a page's is a few hundred KB, YouTube's a few MB):
@@ -330,4 +330,14 @@ pub(super) fn relink(
     crate::streams::format_of(&chosen, id)
         .cloned()
         .ok_or_else(|| format!("the page no longer offers format {id}"))
+}
+
+/// The page's video information from yt-dlp ([`look_up`]), for a stream DDM read itself whose
+/// manifest died (`crate::direct::relink`).
+pub(crate) fn look_up_page(
+    exe: &Path,
+    url: &str,
+    browser: &[String],
+) -> Result<(serde_json::Value, bool), String> {
+    look_up(exe, url, browser)
 }

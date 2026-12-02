@@ -256,6 +256,7 @@ fn the_quality_menus_requests_want_answers() {
             title: Some("A talk".into()),
             store_id: Some("firefox-container-1".into()),
             prefetch: true,
+            stream: true,
         }),
         referer: Some("https://videos.test/watch".into()),
         private: true,

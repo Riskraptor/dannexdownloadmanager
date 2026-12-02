@@ -163,7 +163,11 @@ impl App {
             item.video = Some(model::VideoSpec {
                 selector: add.selector,
                 subs: add.subs,
+                // A stream DDM read itself: its download is DDM's own, with no yt-dlp.
+                direct: add.direct.as_ref().map(|_| item.url.to_string()),
+                ..Default::default()
             });
+            item.direct_read = add.direct.map(|r| (r, Instant::now()));
             // Its page is its own address (`Item::web_page`): the browser's Referer is the page
             // that led to it (a search), not where the video is.
             item.page = None;
@@ -326,6 +330,7 @@ impl App {
                 item.video = Some(model::VideoSpec {
                     selector: add.selector.clone(),
                     subs: Default::default(),
+                    ..Default::default()
                 });
             }
             ids.push(id);
@@ -360,9 +365,15 @@ impl App {
             }
             return;
         };
+        // A stream DDM reads itself: no yt-dlp to wait for.
+        let direct = self
+            .items
+            .iter()
+            .find(|i| i.id == id)
+            .is_some_and(|i| i.video.as_ref().is_some_and(|v| v.direct.is_some()));
         // No yt-dlp yet, and DDM is getting it by itself (autohelpers.rs): the video waits,
         // "Waiting" in the list, and starts once it is there (`poll_tools_wait`).
-        if tool.is_none() && crate::autohelpers::gets_ytdlp() {
+        if !direct && tool.is_none() && crate::autohelpers::gets_ytdlp() {
             let new = !self.tools_wait.iter().any(|(i, _)| *i == id);
             if new {
                 self.tools_wait.push((id, show));
@@ -398,6 +409,9 @@ impl App {
         let Some(spec) = item.video.clone() else {
             return;
         };
+        if let (true, Some(engine)) = (spec.direct.is_some(), engine.clone()) {
+            return self.start_direct_video(id, show, spec, engine, ffmpeg, tool);
+        }
         let Some(tool) = tool else {
             item.status = Status::Error;
             item.error = Some(
@@ -419,7 +433,8 @@ impl App {
             .preloaded
             .take()
             .filter(|p| p.slot.born().elapsed() < crate::videolookup::TTL);
-        let started = mdm_tools::video::VideoJob::begin(
+        // What its last run began in pieces: gone on with first, the page not asked again.
+        let started = mdm_tools::video::VideoJob::begin_saved(
             &tool.exe,
             item.url.as_str(),
             &spec.selector,
@@ -431,6 +446,7 @@ impl App {
             &spec.subs,
             preloaded,
             engine,
+            spec.saved.clone(),
         );
         match started {
             Ok(job) => {

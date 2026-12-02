@@ -1,0 +1,126 @@
+//! Why a video's download failed, for the person: the app says it in their language
+//! (`Progress::failure`), while the English words, with the details, go to the download's log.
+
+/// Why a video's download failed.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Failure {
+    /// The network stayed down longer than DDM waits for it ([`crate::pieces::PATIENCE`]); every
+    /// piece is kept.
+    Network,
+    /// A server kept answering with an error (its status, when it gave one).
+    Server(Option<u16>),
+    /// The stream's addresses expired, and the page it came from is gone (it answered this
+    /// status: a page that works once, a removed video); every piece is kept.
+    PageGone(Option<u16>),
+    /// The stream's addresses expired, and new ones couldn't be had (no page to ask); every piece
+    /// is kept.
+    Expired,
+    /// The disk refused (full, removed, no permission).
+    Disk,
+    /// ffmpeg couldn't join the picture and the sound, or convert the sound.
+    Merge,
+    /// yt-dlp's own error (its words).
+    Tool(String),
+}
+
+/// The HTTP status yt-dlp's or DDM's words name (`HTTP Error 404`, `answered 404`).
+fn status_in(lower: &str) -> Option<u16> {
+    for mark in ["http error ", "answered ", "status "] {
+        let mut from = 0;
+        while let Some(at) = lower[from..].find(mark) {
+            let rest = &lower[from + at + mark.len()..];
+            let digits: String = rest.chars().take_while(char::is_ascii_digit).collect();
+            if digits.len() == 3
+                && let Ok(n) = digits.parse()
+            {
+                return Some(n);
+            }
+            from += at + mark.len();
+        }
+    }
+    None
+}
+
+/// What failed, from a failure's English words (yt-dlp's, or the engine's and the pieces').
+pub fn failure_of(text: &str) -> Failure {
+    let lower = text.to_ascii_lowercase();
+    let status = status_in(&lower);
+    // The page (or the stream asked for again from it) is gone: 404, 410.
+    if (lower.contains("unable to download webpage")
+        || lower.contains("the page answered")
+        || lower.contains("[generic]")
+        || lower.contains("page is gone"))
+        && matches!(status, Some(404 | 410))
+    {
+        return Failure::PageGone(status);
+    }
+    if lower.contains("no network for")
+        || lower.contains("network failed")
+        || lower.contains("error sending request")
+        || lower.contains("can't connect")
+        || lower.contains("connection dropped")
+    {
+        return Failure::Network;
+    }
+    if lower.contains("the stream's addresses expired") {
+        return Failure::Expired;
+    }
+    if lower.contains("cannot join the pieces")
+        || lower.contains("can't be saved")
+        || lower.contains("pieces' folder")
+        || lower.contains("no space")
+        || lower.contains("disk is full")
+    {
+        return Failure::Disk;
+    }
+    if lower.contains("ffmpeg") || lower.contains("postprocessing") || lower.contains("merg") {
+        return Failure::Merge;
+    }
+    if (lower.contains("the server answered") || lower.contains("the piece:"))
+        && !lower.starts_with("yt-dlp")
+    {
+        return Failure::Server(status);
+    }
+    Failure::Tool(text.to_owned())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn failures_are_told_apart_by_their_words() {
+        assert_eq!(
+            failure_of(
+                "yt-dlp failed: [generic] Unable to download webpage: HTTP Error 404: Not Found (caused by <HTTPError 404: Not Found>)"
+            ),
+            Failure::PageGone(Some(404))
+        );
+        assert_eq!(
+            failure_of("the stream's addresses expired: the page answered 410"),
+            Failure::PageGone(Some(410))
+        );
+        assert_eq!(
+            failure_of("piece 201: error sending request (no network for 30 minutes)"),
+            Failure::Network
+        );
+        assert_eq!(
+            failure_of("piece 3: the piece: the server answered 503"),
+            Failure::Server(Some(503))
+        );
+        assert_eq!(
+            failure_of(
+                "yt-dlp failed: Postprocessing: Error opening output files: Invalid argument"
+            ),
+            Failure::Merge
+        );
+        assert_eq!(
+            failure_of("the stream's addresses expired, and there is no page to ask"),
+            Failure::Expired
+        );
+        assert!(matches!(
+            failure_of("yt-dlp failed: Something new"),
+            Failure::Tool(_)
+        ));
+    }
+}

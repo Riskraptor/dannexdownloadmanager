@@ -4,6 +4,10 @@
 //  - a link clicked with Options' keys to force it held (Ctrl+Alt unless changed; Command+Option on
 //    a Mac) goes to DDM whatever its type, as Download with DDM in the right-click menu does: the
 //    page and the browser do nothing else with the click (message `force`);
+//  - a link clicked with Options' keys to take the file it leads to (none unless chosen) is
+//    followed as usual (a file host's page, its countdown), and the first file the click leads to
+//    is DDM's whatever its type, and only that one (message `take`: the background watches the
+//    tab for it); the page itself, its scripts, styles and pictures never are;
 //  - Safari only: it has no downloads API, so background.js can't take a download from the
 //    browser. The click on a link to a file type Options lists is held here instead and offered
 //    to the app (message `link`); if the app doesn't take it, the click goes on as if never held.
@@ -39,15 +43,16 @@
 
   // The combinations Options offers (mdm_ipc::capture::KEY_CHOICES), "" none.
   const KEY_CHOICES = ["", "alt", "ctrl", "shift", "ctrl+alt", "alt+shift", "ctrl+shift", "ctrl+alt+shift"];
-  // {prevent, force}: before the rules are known (or from an app before Keys...), Alt leaves a link
-  // to the browser, as it always did, and nothing forces one.
-  let keys = { prevent: "alt", force: "" };
+  // {prevent, force, take}: before the rules are known (or from an app before Keys...), Alt leaves
+  // a link to the browser, as it always did, and nothing forces or takes one.
+  let keys = { prevent: "alt", force: "", take: "" };
   let patterns = [];
   const learn = (rules) => {
     const k = rules && rules.keys && typeof rules.keys === "object" ? rules.keys : null;
     const choice = (c) => (KEY_CHOICES.includes(c) ? c : "");
-    keys = k ? { prevent: choice(k.prevent), force: choice(k.force) } : { prevent: "alt", force: "" };
+    keys = k ? { prevent: choice(k.prevent), force: choice(k.force), take: choice(k.take) } : { prevent: "alt", force: "", take: "" };
     if (keys.force === keys.prevent) keys.force = "";
+    if (keys.take === keys.prevent || keys.take === keys.force) keys.take = "";
     // As background.js typePatterns reads the list: names separated by spaces, `*` any run.
     patterns =
       SAFARI && rules && rules.capture
@@ -132,6 +137,23 @@
       return force(e, a);
     }
     if (!/^https?:/i.test(a.href)) return;
+    // The file this click leads to is DDM's: the tab is watched for it first, then the click goes
+    // on as a plain one (the page's own handling, the browser's), without the keys the browser
+    // would act on (Alt's download of the link itself, Shift's window, Ctrl's tab); the
+    // background takes the first file it leads to.
+    if (keys.take && k === keys.take && e.type === "click" && e.button === 0) {
+      e.preventDefault();
+      e.stopPropagation();
+      const target = e.target;
+      tell({ type: "take", url: a.href }).then(() => {
+        try {
+          target.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, button: 0, view: globalThis.window }));
+        } catch {
+          a.click();
+        }
+      });
+      return;
+    }
     if (keys.prevent && k === keys.prevent) {
       tell({ type: "bypass", url: a.href });
       return;

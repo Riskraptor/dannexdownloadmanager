@@ -5,9 +5,12 @@
 //! it and the look-up's own browser context.
 //!
 //! Faster than a look-up and a download each running yt-dlp on the page:
-//! - an HLS stream's playlist DDM can read exactly as yt-dlp would is read by DDM itself
-//!   (`mdm_tools::manifest`), and its qualities offered a second and more sooner; yt-dlp looks
-//!   it up at the same time, for the download;
+//! - a stream the page's player loaded itself (an HLS or DASH manifest, `VideoLookup::stream`)
+//!   is read by DDM itself (`mdm_tools::direct`), and offered at once with no yt-dlp at all (no
+//!   Python started, no second reading of the page): the download chosen from it is DDM's own
+//!   too. yt-dlp starts only when DDM can't read it (a live stream, DRM, not a manifest after
+//!   all), or alongside once DDM's reading has taken [`HEAD_START`], the first answer taking the
+//!   menu (DDM's stopping yt-dlp);
 //! - yt-dlp's look-up is kept as it answered (`InfoSlot`), and the download chosen from it
 //!   starts from it instead of reading the page again (`mdm_tools::video::Preloaded`);
 //! - a second click on the same video, with exactly the same browser context, shares the first
@@ -45,6 +48,12 @@ pub const RUNNING: usize = 3;
 pub const AHEAD_PLACES: usize = RUNNING - 1;
 /// Choices offered at most (a page has a handful; the browser's messages are capped at 1 MB).
 const CHOICES: usize = 64;
+/// How long DDM's own reading of a stream goes alone before yt-dlp starts beside it.
+pub const HEAD_START: Duration = Duration::from_millis(2000);
+
+/// The stream DDM read for a look-up, when the look-up's answer is that reading (no yt-dlp): its
+/// choice is downloaded by DDM from it.
+pub type Direct = Arc<Mutex<Option<Arc<mdm_tools::direct::Read>>>>;
 /// The longest title and message sent to the browser.
 const TITLE_MAX: usize = 300;
 const MESSAGE_MAX: usize = 2000;
@@ -104,6 +113,8 @@ struct Search {
     stop: Arc<AtomicBool>,
     /// The look-up was asked ahead of a click (`VideoLookup::prefetch`).
     ahead: bool,
+    /// The stream DDM read, when the answer is its own.
+    direct: Direct,
 }
 
 /// What makes two clicks one look-up ([`Lookups::share`]): the address looked up and everything
@@ -145,6 +156,7 @@ struct Recent {
     info: InfoSlot,
     stop: Arc<AtomicBool>,
     ahead: bool,
+    direct: Direct,
 }
 
 /// A running look-up's place among the [`RUNNING`]: given back when dropped, however its
@@ -172,6 +184,9 @@ pub struct Job {
     pub stop: Arc<AtomicBool>,
     /// Asked ahead of a click (`VideoLookup::prefetch`): said so in its time's log line.
     pub ahead: bool,
+    /// The address is the page's player's own stream (`VideoLookup::stream`): DDM reads it.
+    pub stream: bool,
+    pub direct: Direct,
 }
 
 /// A choice made in the browser that fits its look-up.
@@ -184,6 +199,8 @@ pub struct Picked {
     /// yt-dlp's look-up, for the download (its `Debug` shows nothing of it).
     pub info: InfoSlot,
     pub merge: bool,
+    /// The stream DDM read, when the choice is DDM's own to download (no yt-dlp).
+    pub direct: Option<Arc<mdm_tools::direct::Read>>,
 }
 
 /// The look-ups the browser's quality menu asked for (`App::lookups`).
@@ -256,11 +273,12 @@ impl Lookups {
                     Found::List | Found::Failed(_) => false,
                 }
         })?;
-        let (found, info, stop, ahead) = (
+        let (found, info, stop, ahead, direct) = (
             earlier.found.clone(),
             earlier.info.clone(),
             earlier.stop.clone(),
             earlier.ahead,
+            earlier.direct.clone(),
         );
         self.make_room();
         let token = mdm_ipc::random_token();
@@ -276,6 +294,7 @@ impl Lookups {
                 merge,
                 stop,
                 ahead,
+                direct,
             },
         );
         Some(token)
@@ -311,6 +330,7 @@ impl Lookups {
         let found = Shared::default();
         let info = InfoSlot::new(now);
         let stop = Arc::new(AtomicBool::new(false));
+        let direct = Direct::default();
         let job = Job {
             token: token.clone(),
             address: address.clone(),
@@ -321,6 +341,8 @@ impl Lookups {
             running,
             stop: stop.clone(),
             ahead: ask.prefetch,
+            stream: ask.stream || stream_address(&address),
+            direct: direct.clone(),
         };
         // The one a later click shares, in place of any earlier one of the same thing.
         let key = Key::of(&context, &store_id, merge);
@@ -335,6 +357,7 @@ impl Lookups {
             info: info.clone(),
             stop: stop.clone(),
             ahead: ask.prefetch,
+            direct: direct.clone(),
         });
         self.searches.insert(
             token,
@@ -348,6 +371,7 @@ impl Lookups {
                 merge,
                 stop,
                 ahead: ask.prefetch,
+                direct,
             },
         );
         Some(job)
@@ -421,6 +445,7 @@ impl Lookups {
             _ => return None,
         };
         let s = self.searches.remove(&pick.token)?;
+        let direct = lock_direct(&s.direct).clone();
         Some(Picked {
             address: s.address,
             context: s.context,
@@ -428,6 +453,7 @@ impl Lookups {
             choice,
             info: s.info,
             merge: s.merge,
+            direct,
         })
     }
 
@@ -439,6 +465,20 @@ impl Lookups {
         self.recent
             .retain(|r| now.saturating_duration_since(r.started) < TTL);
     }
+}
+
+/// The direct slot, even when a thread panicked holding it.
+fn lock_direct(d: &Direct) -> MutexGuard<'_, Option<Arc<mdm_tools::direct::Read>>> {
+    d.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+/// An address that names a stream by itself (an HLS playlist's, a DASH manifest's), what an
+/// older browser host sends without saying it is the player's own.
+pub fn stream_address(address: &str) -> bool {
+    url::Url::parse(address).is_ok_and(|u| {
+        let p = u.path().to_ascii_lowercase();
+        p.ends_with(".m3u8") || p.ends_with(".mpd")
+    })
 }
 
 /// A cookie store's name, none when blank.
@@ -507,6 +547,7 @@ fn answer(token: &str, s: &Search) -> VideoLookupAnswer {
                     approx: c.approx && c.size.is_some(),
                     audio: mdm_tools::resolve::is_audio(c),
                     key: c.key(),
+                    joins: mdm_tools::resolve::joins(v, c, s.merge),
                 })
                 .collect(),
             merge: Some(s.merge),
@@ -522,7 +563,7 @@ fn answer(token: &str, s: &Search) -> VideoLookupAnswer {
                 .as_deref()
                 .is_some_and(|c| !c.trim().is_empty());
             let store = (!sent).then(mdm_tools::proc::browser_cookies).flatten();
-            let message = crate::videodlg::lookup_error_at(e, sent, store.as_ref(), &s.address);
+            let message = crate::videodlg::plain_lookup_error(e, sent, store.as_ref(), &s.address);
             VideoLookupAnswer::failed(lookup::ERROR, Some(cut(&message, MESSAGE_MAX)))
         }
     }
@@ -562,6 +603,7 @@ type Kept = (Result<Looked, String>, Option<mdm_tools::proc::LookedUp>);
 /// server never holds it up) and kept for the download either way (`info`). An answer once
 /// written stays (the browser may be showing its choices, and picks by place in them); a
 /// failure of yt-dlp's waits for DDM's reading, which may still bring the video.
+#[cfg(test)]
 fn settle(
     found: &Shared,
     info: &InfoSlot,
@@ -570,13 +612,56 @@ fn settle(
     fast: impl std::future::Future<Output = Option<Video>> + Send + 'static,
     slow: impl FnOnce() -> Kept,
 ) {
-    let mine = found.clone();
+    let fast = async move { fast.await.map(Fast::Video) };
+    settle_with(found, &Direct::default(), None, info, merge, rt, fast, slow);
+}
+
+/// What DDM's own reading found: a video's qualities as yt-dlp lists them (a page's), or a
+/// stream it downloads itself.
+enum Fast {
+    #[cfg(test)]
+    Video(Video),
+    Direct(Arc<mdm_tools::direct::Read>),
+}
+
+/// `found` (and `direct`) from DDM's own reading.
+fn take_fast(found: &Shared, direct: &Direct, f: Fast, merge: bool) -> bool {
+    let mut found = lock(found);
+    if !matches!(*found, Found::Looking) {
+        return false;
+    }
+    *found = match f {
+        #[cfg(test)]
+        Fast::Video(v) => Found::of(Ok(Looked::Video(v)), merge),
+        Fast::Direct(r) => {
+            *lock_direct(direct) = Some(r.clone());
+            Found::Video(r.video(), r.choices(merge))
+        }
+    };
+    true
+}
+
+/// [`settle`], DDM's reading a stream it downloads itself (`direct` holds it when its answer
+/// takes the menu, and yt-dlp is stopped then: `stop`).
+#[allow(clippy::too_many_arguments)]
+fn settle_with(
+    found: &Shared,
+    direct: &Direct,
+    stop: Option<Arc<AtomicBool>>,
+    info: &InfoSlot,
+    merge: bool,
+    rt: &tokio::runtime::Handle,
+    fast: impl std::future::Future<Output = Option<Fast>> + Send + 'static,
+    slow: impl FnOnce() -> Kept,
+) {
+    let (mine, slot) = (found.clone(), direct.clone());
     let reading = rt.spawn(async move {
-        if let Some(v) = fast.await {
-            let mut found = lock(&mine);
-            if matches!(*found, Found::Looking) {
-                *found = Found::of(Ok(Looked::Video(v)), merge);
-            }
+        if let Some(f) = fast.await
+            && take_fast(&mine, &slot, f, merge)
+            && let Some(stop) = stop
+        {
+            // DDM's own reading took the menu: yt-dlp is no longer needed.
+            stop.store(true, Ordering::SeqCst);
         }
     });
     let (res, kept) = slow();
@@ -612,6 +697,8 @@ pub fn run(job: Job, exe: PathBuf, rt: tokio::runtime::Handle) -> std::io::Resul
                 running,
                 stop,
                 ahead,
+                stream,
+                direct,
                 ..
             } = job;
             let _ended = Ended {
@@ -619,18 +706,50 @@ pub fn run(job: Job, exe: PathBuf, rt: tokio::runtime::Handle) -> std::io::Resul
                 info: info.clone(),
             };
             let began = Instant::now();
-            // A stream's playlist DDM reads exactly as yt-dlp would (as Options' proxy and the
-            // browser's request for it); none for anything else.
-            let fast = {
-                let (address, browser) = (address.clone(), browser.clone());
+            // The page's player's own stream: DDM reads it itself, alone for a moment.
+            let mut reading = None;
+            if stream && let Ok(url) = url::Url::parse(&address) {
+                let asked = mdm_tools::direct::Asked::of(&browser);
                 let opts = crate::settings::own_net();
-                async move { mdm_tools::manifest::fetch(&address, &browser, &opts).await }
+                let mut task = rt
+                    .spawn(async move { mdm_tools::direct::read(&url, &asked, &opts).await.ok() });
+                // The timer made inside the runtime (a `Sleep` needs its reactor).
+                match rt.block_on(async { tokio::time::timeout(HEAD_START, &mut task).await }) {
+                    Ok(Ok(Some(read))) => {
+                        take_fast(&found, &direct, Fast::Direct(Arc::new(read)), merge);
+                        info.fail();
+                        tracing::info!(
+                            "start time: video: read by DDM in {} ms, no yt-dlp{}",
+                            crate::starttime::ms(began),
+                            if ahead { " (asked ahead)" } else { "" }
+                        );
+                        drop(running);
+                        return;
+                    }
+                    // Not a stream DDM reads (live, protected, a page or a file after all).
+                    Ok(_) => {}
+                    Err(_) => reading = Some(task),
+                }
+            }
+            // Still reading: the first of the two answers takes the menu.
+            let fast = async move {
+                match reading {
+                    Some(t) => t.await.ok().flatten().map(|r| Fast::Direct(Arc::new(r))),
+                    None => None,
+                }
             };
-            // yt-dlp's look-up all the same (the click asked for the video): kept for the
-            // download, and the menu's answer when DDM can't read the stream.
-            settle(&found, &info, merge, &rt, fast, || {
-                crate::videodlg::look_up_kept(&exe, &address, &browser, &rt, Some(&stop))
-            });
+            // yt-dlp's look-up (the click asked for the video): kept for the download, and the
+            // menu's answer when DDM can't read the stream.
+            settle_with(
+                &found,
+                &direct,
+                Some(stop.clone()),
+                &info,
+                merge,
+                &rt,
+                fast,
+                || crate::videodlg::look_up_kept(&exe, &address, &browser, &rt, Some(&stop)),
+            );
             // yt-dlp's part of the time from a click to the menu's qualities (#3); one asked
             // ahead of the click (its time hidden before it) says so.
             tracing::info!(

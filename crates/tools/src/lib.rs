@@ -6,10 +6,10 @@
 
 pub mod chosen;
 pub mod convert;
+pub mod direct;
 pub mod ffmpeg;
 mod folder;
 pub mod gallery;
-pub mod manifest;
 pub mod mpv;
 pub mod needed;
 mod openpgp;

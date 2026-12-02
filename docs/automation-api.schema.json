@@ -114,6 +114,24 @@
       ],
       "type": "object"
     },
+    "ClickKeys": {
+      "description": "Options → General → Keys..., as the extension's options page sets them\n([`Command::click_keys`]): each one of `capture::KEY_CHOICES` (\"\" none).",
+      "properties": {
+        "force": {
+          "default": "",
+          "type": "string"
+        },
+        "prevent": {
+          "default": "",
+          "type": "string"
+        },
+        "take": {
+          "default": "",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
     "DownloadInfo": {
       "description": "One download of the list.",
       "properties": {
@@ -350,6 +368,17 @@
             "string",
             "null"
           ]
+        },
+        "click_keys": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ClickKeys"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The extension's options page: Options → General → Keys... set there (the keys that leave\na clicked link to the browser, have DDM take it, have DDM take the file it leads to)."
         },
         "cookie_jar": {
           "description": "From the browser: the same cookies, each with the domain, path and flags the browser\nkeeps for it, for yt-dlp's cookie file. yt-dlp may ask another host than the page's (a\nYouTube Music page is looked up on www.youtube.com), and a cookie of `.youtube.com` goes\nthere too. An older extension sends `cookies` only.",
@@ -678,6 +707,10 @@
           "description": "The file's type (`mp4`, `mp3`).",
           "type": "string"
         },
+        "joins": {
+          "description": "Its picture and its sound come as two streams, which ffmpeg joins (the menu says so).\nAbsent (false) for one stream, and from an older app.",
+          "type": "boolean"
+        },
         "key": {
           "description": "What the quality is, whatever the label's language: `v<height>` (a resolution), `audio`\n(the sound as the site has it), `mp3-<kbps>` (`mp3-0`: its best variable bitrate),\n`opus`, `flac`; none for a format offered by its ID. The menu matches the qualities it\nread from the page with these, row for row.",
           "type": [
@@ -723,6 +756,11 @@
             "string",
             "null"
           ]
+        },
+        "stream": {
+          "default": false,
+          "description": "`address` is what the page's player loaded itself (its stream's manifest, its own file),\nnot the page: DDM reads a stream itself, with no yt-dlp, when it can.",
+          "type": "boolean"
         },
         "title": {
           "default": null,

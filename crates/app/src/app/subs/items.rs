@@ -205,6 +205,7 @@ impl App {
                                 Some(model::VideoSpec {
                                     selector,
                                     subs: subtitles,
+                                    ..Default::default()
                                 }),
                                 ext.to_owned(),
                             )

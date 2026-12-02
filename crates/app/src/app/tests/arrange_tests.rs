@@ -21,6 +21,7 @@ fn the_arrange_orders_without_a_column_sort_by_their_text() {
     v.video = Some(model::VideoSpec {
         selector: "best".into(),
         subs: Default::default(),
+        ..Default::default()
     });
     let key = |i: &Item, col| sort_key(i, col, false).1;
     assert!(key(&v, list::BY_SAVE_PATH) < key(&a, list::BY_SAVE_PATH));

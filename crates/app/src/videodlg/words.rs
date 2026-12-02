@@ -17,6 +17,36 @@ pub fn browser_label(name: &str) -> &'static str {
     }
 }
 
+/// [`lookup_error_at`], never a helper's raw words, as the window, the browser's quality menu
+/// and the download list say a failure: a page that is gone (404, 410) said so, anything else
+/// DDM has no plain words for in a general sentence. The raw words go to DDM's log (and a
+/// download's to its own log).
+pub(crate) fn plain_lookup_error(
+    e: &str,
+    sent: bool,
+    store: Option<&mdm_tools::proc::BrowserCookies>,
+    page: &str,
+) -> String {
+    let said = lookup_error_at(e, sent, store, page);
+    if said != e {
+        return said;
+    }
+    tracing::info!("video: a failure said in general words: {e}");
+    let lower = e.to_ascii_lowercase();
+    if lower.contains("http error 404") || lower.contains("http error 410") {
+        // i18n: the Download video window, the browser's quality menu and a video's download: the video's page answered "not found" (it was removed, or it was a page that works only once)
+        return crate::i18n::t(
+            "The video's page is gone (it answered \"not found\"). Open it again in your browser and use the Download video button over the video.",
+        )
+        .to_owned();
+    }
+    // i18n: the Download video window, the browser's quality menu and a video's download: a failure DDM can't put in plain words; DDM's log (and the download's own) has the details
+    crate::i18n::t(
+        "DDM couldn't read this video. Try again later, or from the Download video button over the video in your browser; the log has the details.",
+    )
+    .to_owned()
+}
+
 /// [`lookup_error`] for a look-up of `page`: a site that refused yt-dlp outright (HTTP 403
 /// Forbidden, 429 Too Many Requests), not through a bot check it names nor for want of a
 /// sign-in, is named. TikTok does that to an address for a while after many requests: the

@@ -266,6 +266,38 @@ pub fn adapter(e: &mdm_engine::NetError) -> String {
     }
 }
 
+/// Why a video's download failed (`mdm_tools::video::Failure`), in the interface language: what
+/// happened and the one thing to do, never a helper's raw words (those are in the download's
+/// log). `url`: the download's address, whose site some of the words name.
+pub fn video(f: &mdm_tools::video::Failure, url: &url::Url) -> String {
+    use mdm_tools::video::Failure as F;
+    match f {
+        // i18n: a video's download failed: the network stayed down longer than DDM waits for it; every piece downloaded so far is kept
+        F::Network => t("The network stayed down too long. Every piece is kept: Resume goes on from them once you're online.").to_owned(),
+        F::Server(Some(status)) => fmt(
+            // i18n: a video's download failed: the video's server kept answering with an error; {status} = its HTTP status number
+            t("The video's server kept refusing (HTTP {status}). Try again later: Resume goes on from what came."),
+            &[("status", &status.to_string())],
+        ),
+        // i18n: a video's download failed: the video's server kept answering with errors
+        F::Server(None) => t("The video's server kept refusing. Try again later: Resume goes on from what came.").to_owned(),
+        F::PageGone(Some(status)) => fmt(
+            // i18n: a video's download failed: its stream's addresses expired, and the page it came from is gone (a page that works once, a removed video); {status} = the HTTP status it answered (404); every piece is kept; Refresh download address is the right-click menu's command, where a new page or stream link is pasted
+            t("The page this video came from is gone (HTTP {status}), and its stream's addresses expired. Every piece is kept: open the video's page again and give its link to Refresh download address (right-click) to go on."),
+            &[("status", &status.to_string())],
+        ),
+        // i18n: a video's download failed: its stream's addresses expired, and the page it came from is gone; every piece is kept; Refresh download address is the right-click menu's command
+        F::PageGone(None) => t("The page this video came from is gone, and its stream's addresses expired. Every piece is kept: open the video's page again and give its link to Refresh download address (right-click) to go on.").to_owned(),
+        // i18n: a video's download failed: its stream's addresses expired and there was no way to get new ones; every piece is kept; Refresh download address is the right-click menu's command, where a new page or stream link is pasted
+        F::Expired => t("The video's stream addresses expired. Every piece is kept: open the video's page again and give its link (or the stream's) to Refresh download address (right-click) to go on.").to_owned(),
+        // i18n: a video's download failed: the disk refused its pieces (full, removed, no permission)
+        F::Disk => t("The disk refused the video's pieces (full, or the drive removed?). Make room, then Resume.").to_owned(),
+        // i18n: a video's download failed at its end: ffmpeg couldn't join the picture and the sound, or convert the sound (MP3…); the streams are kept
+        F::Merge => t("The picture and the sound couldn't be joined (or the sound converted). Its streams are kept: Resume tries again; another quality may do.").to_owned(),
+        F::Tool(e) => crate::videodlg::plain_lookup_error(e, false, None, url.as_str()),
+    }
+}
+
 /// Why yt-dlp or ffmpeg couldn't be installed, in the interface language (mdm-tools words its
 /// errors in English, for the command line). File and build names stay as they are.
 pub fn tools(e: &mdm_tools::Error) -> String {
@@ -361,6 +393,41 @@ fn os_text(s: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A video's failures in plain words, never a helper's (#owner: "yt-dlp failed: [generic]…
+    /// HTTP Error 404" in the list): each kind says what to do, the page's status where it has one.
+    #[test]
+    fn a_videos_failures_are_said_plainly() {
+        use mdm_tools::video::{Failure as F, failure_of};
+        let url = url::Url::parse("https://tube.test/_stream?id=1").unwrap();
+        let owner = failure_of(
+            "the stream's addresses expired: the piece: the server answered 403; asked again: yt-dlp failed: [generic] Unable to download webpage: HTTP Error 404: Not Found",
+        );
+        assert_eq!(owner, F::PageGone(Some(404)));
+        let said = video(&owner, &url);
+        assert!(
+            said.contains("404") && said.contains("Refresh download address"),
+            "{said}"
+        );
+        for f in [
+            F::Network,
+            F::Server(Some(503)),
+            F::Server(None),
+            F::PageGone(None),
+            F::Expired,
+            F::Disk,
+            F::Merge,
+            F::Tool("yt-dlp failed: [generic] something nobody has seen".into()),
+            F::Tool("yt-dlp failed: Postprocessing: Error opening output files".into()),
+        ] {
+            let said = video(&f, &url);
+            assert!(
+                !said.is_empty() && !said.contains("yt-dlp") && !said.contains("[generic]"),
+                "{f:?}: {said}"
+            );
+        }
+        assert!(video(&F::Server(Some(503)), &url).contains("503"));
+    }
 
     #[test]
     fn messages_carry_their_data() {

@@ -66,7 +66,9 @@ function answerFile(d) {
   const mime = get("content-type").split(";")[0].trim().toLowerCase();
   const cd = get("content-disposition");
   const attachment = /^attachment/i.test(cd);
-  const opened = !attachment && openedTypes.some((m) => mime.startsWith(m));
+  // A click with the take keys led here: anything but a page is the file it leads to.
+  const taking = takes.has(d.tabId) && mime && !pageType(mime) && !/^text\/plain/.test(mime);
+  const opened = !attachment && (taking || openedTypes.some((m) => mime.startsWith(m)));
   // No type: the browser guesses from the bytes (a page, mostly); a download it becomes is
   // still seen by onCreated.
   if (!attachment && !opened && (!mime || SHOWN.test(mime))) return null;
@@ -107,6 +109,7 @@ async function closeDownloadTab(tabId, urls) {
 async function headersReceived(d) {
   if (d.method !== "GET" && d.method !== "POST") return {};
   await openedReady;
+  await takesBack;
   const file = answerFile(d);
   if (!file) return {};
   const ref = referrers.get(d.requestId);
@@ -128,13 +131,13 @@ async function headersReceived(d) {
   forget(decided, 120000);
   decided.set(d.url, { at: Date.now() });
   decided.set(first, { at: Date.now() });
-  const c = await candidate(item, d.url).catch(() => null);
+  const c = await candidate(item, d.url, d.tabId).catch(() => null);
   if (!c || c.left) {
     // A file the browser opens stays a page: there is no download to say anything about.
     if (!file.opened) leftAlone(c, item, d.url);
     return {};
   }
-  const taken = await offer(item, d.url, c.name).catch(() => false);
+  const taken = await offer(item, d.url, c.name, Boolean(c.forced)).catch(() => false);
   if (!taken) return {};
   closeDownloadTab(d.tabId, [first, d.url]).catch(() => {});
   return { cancel: true };

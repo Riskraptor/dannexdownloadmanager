@@ -24,6 +24,9 @@ pub(super) fn routes(shared: &Arc<Shared>) -> Router {
         .route("/hls2/config", get(streams::hls2_config))
         .route("/dash2/manifest", get(streams::dash2_manifest))
         .route("/dash2/{rep}/{file}", get(streams::dash_file))
+        // A streaming site's one-time page and its disguised stream (`tube`).
+        .route("/tube/_stream", get(tube::page))
+        .route("/tube/{id}/{file}", get(tube::file))
         // A small web site for the site grabber's tests (`site`).
         .route("/robots.txt", get(crate::site::robots))
         .route("/site/", get(crate::site::index))

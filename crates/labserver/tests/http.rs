@@ -830,3 +830,42 @@ async fn a_stall_holds_a_byte_back_until_lifted() {
     assert_eq!(s.log().len(), 2);
     assert!(s.log().iter().all(|e| e.outcome == "complete"));
 }
+
+/// The tube's pieces (`tube`): named and typed as pictures, a PNG's header before the MPEG-TS,
+/// and "the network down" from the first time piece N is asked for, its answers dropped and
+/// logged as such (`fault:network-down`), the pieces before it whole.
+#[tokio::test]
+async fn the_tubes_pieces_lie_and_the_network_goes() {
+    let s = server("").await;
+    let c = reqwest::Client::new();
+    let q = "pieces=4&ext=jpg&prefix=png&outage=2:30";
+    let first = c
+        .get(s.url(&format!("/tube/http1/s_0.jpg?{q}")))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(first.status(), 200);
+    assert_eq!(first.headers()["content-type"], "image/jpeg");
+    let body = first.bytes().await.unwrap();
+    assert!(
+        body.starts_with(b"\x89PNG\r\n\x1a\n"),
+        "a PNG's header first"
+    );
+    // The 67 bytes of a 1×1 PNG, then the piece's MPEG-TS packets.
+    assert_eq!(body.len(), 67 + 188 * 32);
+    assert_eq!(body[67], 0x47, "the MPEG-TS right after it");
+    // A dropped answer: the connection goes before or after its head.
+    let dropped = async |url: String| match c.get(url).send().await {
+        Ok(r) => r.bytes().await.is_err(),
+        Err(_) => true,
+    };
+    assert!(dropped(s.url(&format!("/tube/http1/s_2.jpg?{q}"))).await);
+    // Down for every piece from then on, one before it too.
+    assert!(dropped(s.url(&format!("/tube/http1/s_1.jpg?{q}"))).await);
+    let log = wait_log(&s, 3).await;
+    let outcomes: Vec<&str> = log.iter().map(|e| e.outcome.as_str()).collect();
+    assert_eq!(
+        outcomes,
+        ["complete", "fault:network-down", "fault:network-down"]
+    );
+}

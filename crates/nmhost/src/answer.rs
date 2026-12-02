@@ -17,7 +17,7 @@ pub(super) const LINK_TEXT_MAX: usize = 200;
 pub(super) fn answer(m: Message, rules: &mdm_ipc::capture::CaptureRules) -> Reply {
     let browser = browser(&m);
     if m.rules || m.hello {
-        let (prevent, force) = rules.click_keys();
+        let (prevent, force, take) = rules.click_keys();
         return Reply {
             ok: true,
             version: Some(env!("CARGO_PKG_VERSION")),
@@ -29,7 +29,11 @@ pub(super) fn answer(m: Message, rules: &mdm_ipc::capture::CaptureRules) -> Repl
             min_kb: Some(rules.capture_min_kb),
             capture_off: rules.capture_off(browser).map(|d| d.code()),
             video_lookup: Some(true),
-            keys: Some(ClickKeys { prevent, force }),
+            keys: Some(ClickKeys {
+                prevent,
+                force,
+                take,
+            }),
             menu: Some(rules.menu_shown()),
             store: mdm_ipc::extension::store_page(),
             ..Default::default()
@@ -65,6 +69,17 @@ pub(super) fn answer(m: Message, rules: &mdm_ipc::capture::CaptureRules) -> Repl
     let panel_cmd = if let Some(host) = hide {
         Some(mdm_ipc::Command {
             panel_hide_site: Some(host.to_owned()),
+            ..Default::default()
+        })
+    } else if let Some(k) = &m.set_keys {
+        // Only names Options offers; anything else is none.
+        let pick = |s: &str| mdm_ipc::capture::key_choice(s).to_owned();
+        Some(mdm_ipc::Command {
+            click_keys: Some(mdm_ipc::ClickKeys {
+                prevent: pick(&k.prevent),
+                force: pick(&k.force),
+                take: pick(&k.take),
+            }),
             ..Default::default()
         })
     } else if m.open_options {

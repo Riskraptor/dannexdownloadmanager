@@ -277,6 +277,14 @@
     "message": "Starting as soon as DDM is ready…",
     "description": "read out by screen readers in the menu of qualities under the download button over a video, after the user picked a quality while the app is still looking the video up: the download starts by itself once the app has finished; keep the short name DDM as it is"
   },
+  "video_joins": {
+    "message": "joined",
+    "description": "a small tag on a quality in the menu of qualities under the download button over a video: the video's picture and its sound come apart, and the app joins them into one file; keep it very short"
+  },
+  "video_joins_title": {
+    "message": "Its picture and its sound come apart: they are joined into one file",
+    "description": "tooltip of a quality in the menu of qualities under the download button over a video, explaining its tag \"joined\": the picture and the sound are downloaded apart and the app joins them into one file"
+  },
   "video_pick_gone": {
     "message": "That quality isn't available: choose another",
     "description": "in the menu of qualities under the download button over a video: the user picked a quality from the list the page gave, and the app's own look-up of the video doesn't offer it, so nothing was downloaded; the app's list is shown under it"
@@ -404,6 +412,30 @@
   "options_what_to_do": {
     "message": "See what to do",
     "description": "link on the extension's options page, after a line saying what is wrong: opens the extension's status page"
+  },
+  "options_keys": {
+    "message": "Keys held while clicking a link",
+    "description": "the extension's options page: title over three lists of keyboard keys (Alt, Ctrl, Shift…) held while clicking a link in a page; the same setting as Dannex Download Manager's Options → General → Keys..."
+  },
+  "options_key_prevent": {
+    "message": "Let the browser download it",
+    "description": "the extension's options page: label of a list of keys; holding them while clicking a link leaves the download to the browser instead of Dannex Download Manager"
+  },
+  "options_key_force": {
+    "message": "Download it with DDM, whatever it is",
+    "description": "the extension's options page: label of a list of keys; holding them while clicking a link sends that link to Dannex Download Manager whatever its type; keep the short name DDM as it is"
+  },
+  "options_key_take": {
+    "message": "Download only the file it leads to with DDM",
+    "description": "the extension's options page: label of a list of keys; holding them while clicking a link lets the click go on as usual (a file host's page, its countdown), and the first file it leads to is downloaded by Dannex Download Manager, and only that file (never the page, its pictures or scripts); keep the short name DDM as it is"
+  },
+  "options_key_none": {
+    "message": "None",
+    "description": "the extension's options page: the choice in a list of keyboard keys that turns it off"
+  },
+  "options_keys_note": {
+    "message": "The same as Keys... in Dannex Download Manager's Options. A key chosen for one list leaves the others.",
+    "description": "the extension's options page: a note under the three lists of keys held while clicking a link"
   },
   "options_more": {
     "message": "More",

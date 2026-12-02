@@ -315,7 +315,7 @@ impl OptionsDialog {
                     "opt-keys",
                     // i18n: window title: the keys that force or prevent downloading with DDM
                     "Keys",
-                    [440.0, 246.0],
+                    [440.0, 318.0],
                     false,
                     LIGHT_BG(),
                     |ui, o| keys_dialog(ui, o, &mut e),

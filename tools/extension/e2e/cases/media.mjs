@@ -124,6 +124,7 @@ export const MEDIA_CASES = {
       }
       // Video's folder there, as a person's is: else the window asks to make it first.
       fs.mkdirSync(path.join(downloads, "Video"), { recursive: true });
+      const startedAt = Date.now();
       if (!fileInfoReady(pid, true)) throw new Error("Start Download couldn't be pressed");
       // Its Start Download downloads the stream's manifest, in the quality picked, with only the
       // download's progress window.
@@ -132,8 +133,16 @@ export const MEDIA_CASES = {
       const opened = await until("the download's progress window", 15000, () => progress(appWindows(pid)));
       const after = appWindows(pid);
       if (main(after).length) throw new Error(`the main window showed (${after.join(", ")})`);
+      // The whole video in: Start Download to the file in place, and whether yt-dlp was run for
+      // it (a stream DDM reads itself needs none).
+      const done = await until("the video downloaded", 60000, async () => {
+        const d = (await mdmList()).find((x) => x.id === item.id);
+        if (d && d.status === "Error") throw new Error(`the video's download failed ${Date.now() - startedAt} ms after Start Download: ${d.error} (click to first rows ${firstRowsMs} ms, to DDM's ${rowsMs} ms)`);
+        return d && d.status === "Complete" ? d : null;
+      });
+      const doneMs = Date.now() - startedAt;
       const list = (rs) => rs.map((r) => `${r.name}${r.size ? ` ${r.size}` : ""}`).join(", ");
-      return `${looked ? "looking, then " : ""}Video tab ${pictures.rows.length} (${list(pictures.rows)}), Audio tab ${sounds.rows.length} (${list(sounds.rows)}); "${row.name}" picked: Download File Info ready in ${windowMs} ms, then ${item.file} (${item.status}) with its progress window "${opened}", the main window hidden; click to first rows ${firstRowsMs} ms, to DDM's ${rowsMs} ms`;
+      return `${looked ? "looking, then " : ""}Video tab ${pictures.rows.length} (${list(pictures.rows)}), Audio tab ${sounds.rows.length} (${list(sounds.rows)}); "${row.name}" picked: Download File Info ready in ${windowMs} ms, then ${item.file} (${item.status}) with its progress window "${opened}", the main window hidden, complete as ${path.basename(done.path)} ${doneMs} ms after Start Download; click to first rows ${firstRowsMs} ms, to DDM's ${rowsMs} ms`;
     } finally {
       // The next case starts DDM as usual.
       await stopApp();

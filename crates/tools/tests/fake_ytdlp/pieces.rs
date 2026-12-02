@@ -167,7 +167,7 @@ pub(super) fn pieces_checks(
         assert_eq!(refused, 1, "{log:?}");
         assert_eq!(
             log.iter()
-                .filter(|t| t.ends_with("Asking yt-dlp for the pieces' new addresses"))
+                .filter(|t| t.ends_with("Asking for the pieces' new addresses"))
                 .count(),
             1,
             "{log:?}"
@@ -243,7 +243,118 @@ pub(super) fn pieces_checks(
     );
     assert!(
         log.iter()
-            .any(|t| t == "Stream 1 of 2: Asking yt-dlp for the pieces' new addresses"),
+            .any(|t| t == "Stream 1 of 2: Asking for the pieces' new addresses"),
+        "{log:?}"
+    );
+
+    kept_streams_go_on(me, rt, lab, engine);
+}
+
+/// #owner: a stream yt-dlp found on a page that works once, stopped mid-way: the next run goes
+/// on with the streams the first one kept (`Progress::saved`, which the app keeps with the
+/// download), from the pieces on disk, with no look-up of the page (the fake counts them), and
+/// makes the file itself (one stream: named for what it holds).
+fn kept_streams_go_on(
+    me: &Path,
+    rt: &tokio::runtime::Runtime,
+    lab: &mdm_labserver::LabServer,
+    engine: &dyn Fn(u32) -> mdm_tools::streams::Engine,
+) {
+    let (tools, out) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
+    let q = "pieces=40&slow_ms=60&ext=jpg";
+    let playlist = lab.url(&format!("/tube/kept/video.m3u8?{q}"));
+    std::fs::write(
+        tools.path().join("page.json"),
+        format!(
+            r#"{{"id": "kept", "title": "Kept", "ext": "mp4", "formats": [
+            {{"format_id": "hls-720p", "ext": "mp4", "protocol": "m3u8_native", "height": 720,
+              "vcodec": "avc1", "acodec": "mp4a", "url": "{playlist}"}}]}}"#
+        ),
+    )
+    .unwrap();
+    let exe = fake_in(me, tools.path());
+    let looked = || {
+        std::fs::read_to_string(tools.path().join("looked.txt"))
+            .ok()
+            .and_then(|t| t.trim().parse::<u32>().ok())
+            .unwrap_or(0)
+    };
+    let dest = out.path().join("Kept.mp4");
+    let start = |saved: Option<mdm_tools::direct::Saved>| {
+        let dest = dest.clone();
+        VideoJob::begin_saved(
+            &exe,
+            "https://video.example/once",
+            "b",
+            move || dest,
+            None,
+            None,
+            None,
+            &Default::default(),
+            &Subs::default(),
+            None,
+            Some(engine(2)),
+            saved,
+        )
+        .expect("started")
+    };
+    let job = start(None);
+    let end = Instant::now() + Duration::from_secs(60);
+    while job.progress().downloaded < 8 * 188 * 32 {
+        assert!(
+            Instant::now() < end,
+            "no pieces: {:?}",
+            log_of(&job.progress())
+        );
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    job.stop();
+    let p = loop {
+        let p = job.progress();
+        if p.state != State::Running {
+            break p;
+        }
+        std::thread::sleep(Duration::from_millis(20));
+    };
+    assert_eq!(p.state, State::Stopped);
+    let saved = p.saved.clone().expect("its streams kept");
+    let before = looked();
+    let job = start(Some(saved));
+    let end = Instant::now() + Duration::from_secs(120);
+    let p = loop {
+        let p = job.progress();
+        if p.state != State::Running {
+            break p;
+        }
+        assert!(Instant::now() < end, "still running: {:?}", log_of(&p));
+        std::thread::sleep(Duration::from_millis(50));
+    };
+    let log = log_of(&p);
+    let State::Done(file) = &p.state else {
+        panic!("{:?}: {log:?}", p.state);
+    };
+    assert_eq!(looked(), before, "the page wasn't looked up again: {log:?}");
+    let want: Vec<u8> = rt.block_on(async {
+        let mut all = Vec::new();
+        for i in 0..40 {
+            let b = reqwest::get(lab.url(&format!("/tube/kept/s_{i}.ts?pieces=40&ext=ts")))
+                .await
+                .unwrap()
+                .bytes()
+                .await
+                .unwrap();
+            all.extend_from_slice(&b);
+        }
+        all
+    });
+    assert!(
+        std::fs::read(file).unwrap() == want,
+        "the stream's bytes: {log:?}"
+    );
+    assert_eq!(file.extension().unwrap(), "ts", "named for what it holds");
+    assert!(
+        log.iter()
+            .any(|l| l.contains("Going on with the streams it had")),
         "{log:?}"
     );
 }

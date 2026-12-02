@@ -26,7 +26,7 @@
 // preview the page stopped as the pointer went to it, #503), steady (the video button keeping one place over
 // a preview that grows and shows its own buttons while hovered, #560), csp (the video button
 // under a strict CSP), hls (the stream a player loaded), streams (HLS and DASH players handed over
-// by the button and the right-click menu, and read by yt-dlp; #155; also with no .m3u8 or .mpd,
+// by the button and the right-click menu, and read by DDM itself; #155; also with no .m3u8 or .mpd,
 // served as text/plain or octet-stream, #171), sniffed (#171 without yt-dlp: such streams found
 // only when asked, by the button, a text decoy never),
 // qualities (the button's menu: a stream's qualities looked up by DDM, with their sizes; the one

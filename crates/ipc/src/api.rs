@@ -188,6 +188,10 @@ pub struct VideoChoice {
     /// read from the page with these, row for row.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub key: Option<String>,
+    /// Its picture and its sound come as two streams, which ffmpeg joins (the menu says so).
+    /// Absent (false) for one stream, and from an older app.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub joins: bool,
 }
 
 /// [`VideoLookupAnswer::state`]'s values, and [`VideoLookupAnswer::reason`]'s.
@@ -365,6 +369,7 @@ mod tests {
                     approx: false,
                     audio: false,
                     key: Some("v720".into()),
+                    joins: true,
                 },
                 VideoChoice {
                     label: "Audio only mp3".into(),
@@ -373,6 +378,7 @@ mod tests {
                     approx: false,
                     audio: true,
                     key: None,
+                    joins: false,
                 },
             ],
             merge: Some(true),
@@ -381,7 +387,7 @@ mod tests {
         let json = line(&ready);
         assert_eq!(
             json,
-            r#"{"state":"ready","token":"abc","title":"A talk","choices":[{"label":"720p mp4","ext":"mp4","size":187500000,"audio":false,"key":"v720"},{"label":"Audio only mp3","ext":"mp3","size":null,"audio":true}],"merge":true}"#
+            r#"{"state":"ready","token":"abc","title":"A talk","choices":[{"label":"720p mp4","ext":"mp4","size":187500000,"audio":false,"key":"v720","joins":true},{"label":"Audio only mp3","ext":"mp3","size":null,"audio":true}],"merge":true}"#
         );
         assert_eq!(
             serde_json::from_str::<VideoLookupAnswer>(&json).unwrap(),

@@ -132,6 +132,7 @@ impl Shared {
             authorization: header_str(headers, header::AUTHORIZATION)
                 .map(|a| a.chars().take(11).collect::<String>() + "…"),
             referer: header_str(headers, header::REFERER),
+            origin: header_str(headers, header::ORIGIN),
             sec_fetch_mode: header_str(headers, header::HeaderName::from_static("sec-fetch-mode")),
             accept_encoding: header_str(headers, header::ACCEPT_ENCODING),
             browser_tls: self.browser_tls.lock().unwrap().get(&peer).copied(),

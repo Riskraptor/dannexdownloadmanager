@@ -6,10 +6,32 @@ use super::*;
 enum Unlisted {
     /// It is yt-dlp's to download.
     Helper(Helper),
+    /// The playlist's address is dead (401, 403, 404, 410).
+    Dead(String),
+    /// The network failed (no connection, one dropped): worth waiting for.
+    Network(String),
     Failed(String),
 }
 
-/// The pieces of stream `s` (an HLS playlist fetched and read, DASH's as yt-dlp listed them).
+impl Unlisted {
+    fn text(self) -> String {
+        match self {
+            Unlisted::Dead(e) | Unlisted::Network(e) | Unlisted::Failed(e) => e,
+            Unlisted::Helper(h) => h.english(),
+        }
+    }
+}
+
+/// How long the pieces wait for the network ([`crate::pieces::PATIENCE`]; the tests' runs take
+/// `MDM_PIECES_PATIENCE_S` seconds instead).
+pub(crate) fn patience() -> Duration {
+    std::env::var("MDM_PIECES_PATIENCE_S")
+        .ok()
+        .and_then(|s| s.trim().parse::<u64>().ok())
+        .map_or(crate::pieces::PATIENCE, Duration::from_secs)
+}
+
+/// The pieces of stream `s` (an HLS playlist fetched and read, DASH's as listed).
 async fn list_pieces(
     s: &Stream,
     opts: &mdm_engine::Options,
@@ -27,13 +49,22 @@ async fn list_pieces(
         .headers(header_map(&s.headers))
         .send()
         .await
-        .map_err(|e| failed(e.to_string()))?;
+        .map_err(|e| Unlisted::Network(format!("the playlist: {e}")))?;
+    let status = resp.status().as_u16();
+    if matches!(status, 401 | 403 | 404 | 410) {
+        return Err(Unlisted::Dead(format!(
+            "the playlist: the server answered {status}"
+        )));
+    }
     if !resp.status().is_success() {
-        return Err(failed(format!("the server answered {}", resp.status())));
+        return Err(failed(format!("the server answered {status}")));
     }
     // Its pieces' addresses are taken from where it ended up, as hlsnative takes them.
     let base = resp.url().clone();
-    let text = resp.text().await.map_err(|e| failed(e.to_string()))?;
+    let text = resp
+        .text()
+        .await
+        .map_err(|e| Unlisted::Network(format!("the playlist: {e}")))?;
     crate::pieces::hls(&text, &base, extra, extra_key).map_err(|e| match e {
         U::Live => Unlisted::Helper(Helper::Live),
         U::Protected(_) => Unlisted::Helper(Helper::Protected),
@@ -41,9 +72,42 @@ async fn list_pieces(
     })
 }
 
-/// Stream `i` of `plan`, in pieces: listed, downloaded several at once into its pieces' folder
-/// (a stop keeps the pieces whole), joined into its file. A piece refused has the stream asked of
-/// yt-dlp again (`relink`) for today's list.
+/// [`list_pieces`], tried again while the network is down (up to [`patience`]) or until `stop`.
+fn list_waiting(
+    s: &Stream,
+    engine: &Engine,
+    report: &dyn Report,
+    label: &str,
+) -> Result<Vec<crate::pieces::Piece>, Unlisted> {
+    let began = std::time::Instant::now();
+    let mut failures = 0u32;
+    loop {
+        match engine.handle.block_on(list_pieces(s, &engine.opts)) {
+            Err(Unlisted::Network(e)) if began.elapsed() < patience() => {
+                failures += 1;
+                if failures == 1 {
+                    report.note(format!("{label}{e}; waiting for the network to come back"));
+                }
+                let wait = (engine.opts.retry_delay * 2u32.saturating_pow(failures.min(10) - 1))
+                    .min(crate::pieces::MAX_WAIT);
+                let end = std::time::Instant::now() + wait;
+                while std::time::Instant::now() < end {
+                    if report.stopped() {
+                        return Err(Unlisted::Failed("stopped".into()));
+                    }
+                    std::thread::sleep(Duration::from_millis(100));
+                }
+            }
+            other => return other,
+        }
+    }
+}
+
+/// Stream `i` of `plan`, in pieces: listed (the list its pieces on disk came from when there is
+/// one, else the playlist read), downloaded several at once into its pieces' folder (a stop keeps
+/// the pieces whole), joined into its file. A refused piece has the list asked for again: the
+/// playlist read again first, and when that gives no new addresses, the stream asked for again
+/// (`relink`: yt-dlp, or DDM's own reading of the stream).
 pub(super) fn fetch_pieces(
     plan: &Plan,
     i: usize,
@@ -54,45 +118,98 @@ pub(super) fn fetch_pieces(
     report: &dyn Report,
 ) -> Fetched {
     let s = &plan.streams[i];
-    let list = match engine.handle.block_on(list_pieces(s, &engine.opts)) {
-        Ok(l) => l,
-        Err(Unlisted::Helper(why)) => return Fetched::Helper(why),
-        Err(Unlisted::Failed(e)) => return Fetched::Failed(e),
+    let label = plan.label(i);
+    let relink_list = {
+        let (relink, id, opts) = (relink.clone(), s.format_id.clone(), engine.opts.clone());
+        let handle = engine.handle.clone();
+        move || -> Result<Vec<crate::pieces::Piece>, String> {
+            let f = relink(&id)?;
+            let s = stream_of(&f).ok_or_else(|| format!("no address for format {id}"))?;
+            handle
+                .block_on(list_pieces(&s, &opts))
+                .map_err(Unlisted::text)
+        }
+    };
+    // The list the pieces on disk came from: taken as it is (the pieces' module reads it).
+    let list = match crate::pieces::saved_for(&s.path) {
+        Some(saved) => saved.pieces,
+        None => match list_waiting(s, engine, report, &label) {
+            Ok(l) => l,
+            Err(Unlisted::Helper(why)) => return Fetched::Helper(why),
+            _ if report.stopped() => return Fetched::Stopped,
+            // The playlist's address died before a piece came: the stream asked for again.
+            Err(Unlisted::Dead(e)) => {
+                report.note(format!("{label}{e}; asking for the stream again"));
+                match relink_list() {
+                    Ok(l) => l,
+                    Err(e) => {
+                        return Fetched::Failed(format!("the stream's addresses expired: {e}"));
+                    }
+                }
+            }
+            Err(Unlisted::Network(e)) => {
+                return Fetched::Failed(format!(
+                    "{e} (no network for {} minutes)",
+                    patience().as_secs() / 60
+                ));
+            }
+            Err(Unlisted::Failed(e)) => return Fetched::Failed(e),
+        },
+    };
+    // A kept stream whose pieces aren't listed yet (a DASH stream not begun): asked for again.
+    let list = if list.is_empty() {
+        match relink_list() {
+            Ok(l) => l,
+            Err(e) => return Fetched::Failed(format!("the stream's addresses expired: {e}")),
+        }
+    } else {
+        list
     };
     let n = list.len();
     let relist: crate::pieces::Relist = {
-        let (relink, id, opts) = (relink.clone(), s.format_id.clone(), engine.opts.clone());
-        let handle = engine.handle.clone();
+        let (opts, handle) = (engine.opts.clone(), engine.handle.clone());
+        let stream = s.clone();
+        let last = Mutex::new(list.clone());
         Arc::new(move || {
-            let f = relink(&id)?;
-            let s =
-                stream_of(&f).ok_or_else(|| format!("yt-dlp gave no address for format {id}"))?;
-            handle
-                .block_on(list_pieces(&s, &opts))
-                .map_err(|e| match e {
-                    Unlisted::Failed(e) => e,
-                    Unlisted::Helper(h) => h.english(),
-                })
+            // The playlist again: its pieces' addresses may be fresh (a signed playlist that
+            // lives longer than its pieces').
+            if matches!(stream.kind, Kind::Hls { .. })
+                && let Ok(new) = handle.block_on(list_pieces(&stream, &opts))
+            {
+                let mut last = last.lock().unwrap();
+                if *last != new {
+                    *last = new.clone();
+                    return Ok(new);
+                }
+            }
+            let new = relink_list()?;
+            *last.lock().unwrap() = new.clone();
+            Ok(new)
         })
     };
     let token = CancellationToken::new();
     *current.pieces.lock().unwrap() = Some(token.clone());
     current.busy.store(true, Ordering::Release);
     let shared = Arc::new(crate::pieces::Shared::default());
-    let task = engine.handle.spawn(crate::pieces::download(
-        list,
-        s.path.clone(),
-        header_map(&s.headers),
-        engine.opts.clone(),
-        current.limiter.clone(),
-        token.clone(),
-        shared.clone(),
-        relist,
-    ));
+    let task = engine
+        .handle
+        .spawn(crate::pieces::download(crate::pieces::Job {
+            pieces: list,
+            path: s.path.clone(),
+            headers: header_map(&s.headers),
+            cookie_host: s.url.host_str().map(str::to_owned),
+            opts: engine.opts.clone(),
+            limiter: current.limiter.clone(),
+            cancel: token.clone(),
+            shared: shared.clone(),
+            relist,
+            source: matches!(s.kind, Kind::Hls { .. }).then(|| s.url.clone()),
+            patience: patience(),
+        }));
     let mut cancelled = false;
     while !task.is_finished() {
         for note in shared.take_notes() {
-            report.note(format!("{}{note}", plan.label(i)));
+            report.note(format!("{label}{note}"));
         }
         known[i] = shared.total(n, s.size);
         let sizes = sizes(plan, known);
@@ -120,23 +237,25 @@ pub(super) fn fetch_pieces(
     }
     let ended = engine.handle.block_on(task);
     for note in shared.take_notes() {
-        report.note(format!("{}{note}", plan.label(i)));
+        report.note(format!("{label}{note}"));
     }
     *current.pieces.lock().unwrap() = None;
     current.busy.store(false, Ordering::Release);
+    use crate::pieces::Ended as E;
     match ended {
-        Ok(crate::pieces::Ended::Done(size)) => {
+        Ok(E::Done(size)) => {
             known[i] = Some(size);
             report.note(format!(
-                "{}{n} pieces joined into {}",
-                plan.label(i),
+                "{label}{n} pieces joined into {}",
                 s.path.display()
             ));
             Fetched::Done
         }
-        Ok(crate::pieces::Ended::Stopped) => Fetched::Stopped,
-        Ok(crate::pieces::Ended::Failed(e)) => Fetched::Failed(e),
-        Ok(crate::pieces::Ended::KeyRefused(_)) => Fetched::Helper(Helper::KeyRefused),
+        Ok(E::Stopped) => Fetched::Stopped,
+        Ok(E::Failed(e)) => Fetched::Failed(e),
+        Ok(E::Network(e)) => Fetched::Failed(e),
+        Ok(E::Gone(e)) => Fetched::Failed(format!("the stream's addresses expired: {e}")),
+        Ok(E::KeyRefused(_)) => Fetched::Helper(Helper::KeyRefused),
         Err(_) => Fetched::Failed("the pieces stopped on an internal error".into()),
     }
 }

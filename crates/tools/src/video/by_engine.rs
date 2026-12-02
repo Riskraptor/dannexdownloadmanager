@@ -9,6 +9,8 @@ pub(crate) struct ByEngine {
     pub(super) engine: crate::streams::Engine,
     pub(super) choose: Vec<String>,
     pub(super) current: Arc<crate::streams::Current>,
+    /// The choice's conversion (an MP3's selector), kept with its streams.
+    pub(super) convert: Option<String>,
 }
 
 /// How the engine's part of a run ended.
@@ -82,6 +84,11 @@ impl ByEngine {
         {
             let mut p = progress.lock().unwrap();
             p.helper = None;
+            // Kept with the download: a later run goes on with these streams.
+            p.saved = Some(crate::direct::Saved::of_plan(
+                &plan,
+                self.convert.as_deref(),
+            ));
             if let Some(total) = plan.total() {
                 p.total = Some(total);
                 p.exact = Some(plan.streams.iter().all(|s| s.exact));

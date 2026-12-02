@@ -633,6 +633,7 @@ mod tests {
         video.video = Some(VideoSpec {
             selector: "18".into(),
             subs: Default::default(),
+            ..Default::default()
         });
         assert_eq!(
             server_line(&video),

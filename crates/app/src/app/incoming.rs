@@ -61,6 +61,22 @@ impl App {
             self.open_video_page(page, cmd);
             return;
         }
+        // The extension's options page: Options → General → Keys... set there. Keys given twice
+        // keep their first meaning (leave the link to the browser first).
+        if let Some(k) = &cmd.click_keys {
+            let rules = mdm_ipc::capture::CaptureRules {
+                key_prevent: k.prevent.clone(),
+                key_force: k.force.clone(),
+                key_take: k.take.clone(),
+                ..Default::default()
+            };
+            let (prevent, force, take) = rules.click_keys();
+            self.settings.key_prevent = prevent.into();
+            self.settings.key_force = force.into();
+            self.settings.key_take = take.into();
+            self.dirty = true;
+            return;
+        }
         // Its menu: never on this site.
         if let Some(host) = cmd.panel_hide_site.as_deref() {
             self.settings.video_panel_sites =

@@ -365,6 +365,10 @@ pub(super) fn supervise(
     let mut p = progress.lock().unwrap();
     if p.state != State::Stopped {
         p.speed = 0.0;
+        p.failure = Some(failure_of(&last));
+        // Its words, details and all, in the download's log; the person reads plain words.
+        p.events
+            .push((std::time::SystemTime::now(), format!("Failed: {last}")));
         p.state = State::Failed(last);
     }
 }
@@ -768,6 +772,7 @@ pub(super) fn run_job(
         let mut p = progress.lock().unwrap_or_else(|e| e.into_inner());
         if p.state == State::Running {
             p.speed = 0.0;
+            p.failure = Some(Failure::Tool("internal error".into()));
             p.state = State::Failed("the video download stopped on an internal error".into());
         }
     }

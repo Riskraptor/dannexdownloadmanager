@@ -4940,6 +4940,7 @@ dependencies = [
  "mdm-labserver",
  "percent-encoding",
  "reqwest 0.13.5",
+ "roxmltree",
  "serde",
  "serde_json",
  "sha2",

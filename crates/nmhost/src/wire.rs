@@ -56,6 +56,8 @@ pub(super) struct Message {
     pub(super) title: Option<String>,
     /// The button's menu: keep it off this site (a host name).
     pub(super) hide_site: Option<String>,
+    /// The extension's options page: Options → General → Keys... set there (`KEY_CHOICES`' names).
+    pub(super) set_keys: Option<SetKeys>,
     /// The button's menu: open its settings in Options (`page`: the status page asks for
     /// `general`, when DDM's Options take nothing from the browser).
     pub(super) open_options: bool,
@@ -119,6 +121,15 @@ pub(super) struct PickAsk {
     pub(super) token: String,
     pub(super) choice: usize,
     pub(super) store_id: Option<String>,
+}
+
+/// The extension's options page: Options → General → Keys... (`KEY_CHOICES`' names, "" none).
+#[derive(Debug, Default, Deserialize, PartialEq)]
+#[serde(default)]
+pub(super) struct SetKeys {
+    pub(super) prevent: String,
+    pub(super) force: String,
+    pub(super) take: String,
 }
 
 /// A download the extension left to the browser: why (a `Declined` code, or `site-access`:
@@ -201,6 +212,8 @@ pub(super) struct Reply {
 pub(super) struct ClickKeys {
     pub(super) prevent: &'static str,
     pub(super) force: &'static str,
+    /// The keys that have DDM take the file the click leads to, only that one.
+    pub(super) take: &'static str,
 }
 
 /// Download panels: over videos, over sound players, not over media shorter than `min_seconds`

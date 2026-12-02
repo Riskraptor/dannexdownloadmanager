@@ -91,7 +91,7 @@ fn rules_say_everything_the_extension_needs() {
     assert!(json.contains("\"excludedSites\"") && json.contains("\"capture\":false"));
     // Options → General → Keys... and the right-click items: as saved, the defaults first.
     assert!(
-        json.contains(r#""keys":{"prevent":"alt","force":"ctrl+alt"}"#),
+        json.contains(r#""keys":{"prevent":"alt","force":"ctrl+alt","take":""}"#),
         "{json}"
     );
     assert!(
@@ -106,7 +106,8 @@ fn rules_say_everything_the_extension_needs() {
         r.keys,
         Some(ClickKeys {
             prevent: "shift",
-            force: ""
+            force: "",
+            take: ""
         })
     );
     assert_eq!(r.menu, Some(vec!["link", "selected", "all"]));

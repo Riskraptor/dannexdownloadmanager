@@ -79,6 +79,7 @@ fn a_video_leaves_a_stem_another_row_holds() {
     video.video = Some(crate::model::VideoSpec {
         selector: "b".into(),
         subs: Default::default(),
+        ..Default::default()
     });
     let items = [row(1, &d.join("Master.webm"), Status::Stopped, 9), video];
     assert_eq!(

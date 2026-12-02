@@ -148,6 +148,17 @@ fn the_video_button_asks_the_rules() {
     let m: Message =
         serde_json::from_str(r#"{"hideSite":"tube.test","openOptions":false}"#).unwrap();
     assert_eq!(m.hide_site.as_deref(), Some("tube.test"));
+    // The extension's options page: the keys set there, for the app's Options.
+    let m: Message =
+        serde_json::from_str(r#"{"setKeys":{"prevent":"alt","force":"","take":"Shift"}}"#).unwrap();
+    assert_eq!(
+        m.set_keys,
+        Some(SetKeys {
+            prevent: "alt".into(),
+            force: String::new(),
+            take: "Shift".into(),
+        })
+    );
 }
 
 /// `hello` and `rules` say the host and its app have the quality menu; nothing else does.
@@ -209,6 +220,7 @@ fn the_quality_menus_messages_become_the_apps_questions() {
             title: Some("A talk about download managers".into()),
             store_id: Some("firefox-container-2".into()),
             prefetch: false,
+            stream: true,
         }),
         "the video's own stream, with its page's title"
     );

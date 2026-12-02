@@ -17,6 +17,7 @@ mod podcast;
 mod server;
 mod site;
 mod streams;
+pub mod tube;
 pub mod web;
 
 pub use faults::Faults;

@@ -155,6 +155,10 @@ pub struct Item {
     /// (taken then); memory only, never written (its links are signed).
     #[serde(skip)]
     pub preloaded: Option<mdm_tools::video::Preloaded>,
+    /// A stream DDM read itself (the quality menu's reading, or Download video's) and when, for
+    /// its download's first run while fresh; memory only.
+    #[serde(skip)]
+    pub direct_read: Option<(std::sync::Arc<mdm_tools::direct::Read>, std::time::Instant)>,
     /// Finished video / subtitle / gallery paths waiting to be marked as downloaded from the
     /// web once any deferred rename in `App::poll` has moved them to their final names.
     #[serde(skip)]
@@ -324,6 +328,7 @@ impl Item {
             page: None,
             notices: Vec::new(),
             preloaded: None,
+            direct_read: None,
             pending_mark: None,
             written_files: None,
             made_dir: None,

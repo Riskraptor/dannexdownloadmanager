@@ -59,6 +59,8 @@ impl VideoDialog {
             clip: Default::default(),
             preloaded: None,
             single: false,
+            direct: None,
+            direct_found: Default::default(),
         }
     }
 
@@ -108,6 +110,7 @@ impl VideoDialog {
         let found = found_tools(None);
         d.tools_seen = found.clone();
         d.tools = found;
+        d.direct = p.direct.clone();
         d.set_video_with(p.video, p.merge);
         let at = d.video.as_ref().and_then(|(_, choices)| {
             choices
@@ -120,7 +123,8 @@ impl VideoDialog {
             d.rows.show_row(i, 8);
             d.name_from_choice();
         }
-        d.preloaded = Some(Preloaded {
+        // yt-dlp's look-up, for its download's first run; a stream DDM read has none.
+        d.preloaded = p.direct.is_none().then(|| Preloaded {
             slot: p.info,
             selector: p.choice.selector,
             label: p.choice.label,
@@ -154,7 +158,11 @@ impl VideoDialog {
         {
             v.title = title.to_owned();
         }
-        let choices = mdm_tools::resolve::choices(&v, merge);
+        // A stream DDM read: its own choices (a TS stream named as one).
+        let choices = match &self.direct {
+            Some(r) => r.choices(merge),
+            None => mdm_tools::resolve::choices(&v, merge),
+        };
         self.chosen = 0;
         self.rows = Default::default();
         self.error = choices
@@ -251,6 +259,7 @@ impl VideoDialog {
         let looked = self.lookup.as_ref().and_then(|s| s.lock().unwrap().take());
         if let Some(res) = looked {
             self.lookup = None;
+            self.direct = self.direct_found.lock().unwrap().take();
             match res {
                 Ok(Looked::Video(v)) => self.set_video(v),
                 Ok(Looked::List(l)) => {
@@ -270,7 +279,12 @@ impl VideoDialog {
                         b.cookies.as_deref().is_some_and(|c| !c.trim().is_empty())
                     });
                     let store = (!sent).then(mdm_tools::proc::browser_cookies).flatten();
-                    self.error = Some(lookup_error_at(&e, sent, store.as_ref(), &self.looked_up));
+                    self.error = Some(plain_lookup_error(
+                        &e,
+                        sent,
+                        store.as_ref(),
+                        &self.looked_up,
+                    ));
                 }
             }
         }
@@ -395,6 +409,11 @@ impl VideoDialog {
                     label: p.label.clone(),
                     merge: p.merge,
                 }),
+            // The stream DDM read, while the address is still the one it read.
+            direct: self
+                .direct
+                .clone()
+                .filter(|_| self.page.trim() == self.looked_up),
         }))
     }
 

@@ -250,7 +250,11 @@ assert.equal(rowText({ label: "720p", size: 187500000, approx: "yes" }, "en").si
   assert.equal(source.split('"video-lookup"').length, 2, "one lookup message");
   assert.equal(source.split("askLookup(").length - 1, 3, "asked by the click, again when the app forgot what was asked ahead, and ahead");
   assert.ok(fn("download").includes("askLookup(j.asked)") && fn("relook").includes("askLookup(j.asked)"));
-  assert.ok(fn("askAhead").includes("askLookup(asked, true)"), "ahead: said so");
+  assert.ok(fn("askAhead").includes('askLookup(asked, why === "stream" ? "stream" : true)'), "ahead: said so");
+  // A stream the player plays (which the app reads itself, no yt-dlp): asked as the button shows
+  // and as it plays, anywhere; one that plays none is not asked so again for a while.
+  assert.ok(fn("show").includes('askAhead(v, "stream")'), "a stream: asked as the button shows");
+  assert.ok(fn("askAhead").includes('if (why === "stream" && streamless.key === key && Date.now() - streamless.at < STREAMLESS_MS) return;'), "a video with no stream: not asked again at once");
   assert.ok(/if \(ctx\.aheadOff \|\| privateWindow \|\| ctx\.never \|\| ctx\.allowed !== true/.test(fn("askAhead")), "never from a private window, nor where the button is off");
   assert.ok(fn("askAhead").includes('why === "rest" && !asksAhead('), "resting over a video: on its own page only");
   assert.ok(/if \(ctx\.aheadJob && !ctx\.aheadJob\.reply\) return;/.test(fn("askAhead")), "one at a time");

@@ -111,6 +111,35 @@ pub(crate) fn look_up_kept(
     (res, kept)
 }
 
+/// The stream at `page`, read by DDM itself when it is one (an address that names an HLS
+/// playlist or a DASH manifest), with the browser's context; None for anything else, or a
+/// stream DDM doesn't read (yt-dlp looks it up then).
+pub(crate) fn read_stream(
+    page: &str,
+    browser: &mdm_tools::proc::FromBrowser,
+    rt: &tokio::runtime::Handle,
+) -> Option<mdm_tools::direct::Read> {
+    if !crate::videolookup::stream_address(page) {
+        return None;
+    }
+    let url = url::Url::parse(page).ok()?;
+    let asked = mdm_tools::direct::Asked::of(browser);
+    let begun = std::time::Instant::now();
+    let read = rt.block_on(mdm_tools::direct::read(
+        &url,
+        &asked,
+        &crate::settings::own_net(),
+    ));
+    match &read {
+        Ok(_) => tracing::info!(
+            "start time: Download video: read by DDM in {} ms, no yt-dlp",
+            begun.elapsed().as_millis()
+        ),
+        Err(e) => tracing::info!("Download video: not a stream DDM reads ({e:?}); yt-dlp reads it"),
+    }
+    read.ok()
+}
+
 /// yt-dlp's view of the browser's request context.
 pub fn from_browser(c: &mdm_ipc::Command) -> mdm_tools::proc::FromBrowser {
     mdm_tools::proc::FromBrowser {

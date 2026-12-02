@@ -123,6 +123,19 @@
         b.dataset.row = String(i);
         b.dataset.key = row.key;
         b.firstElementChild.textContent = name;
+        // Its picture and its sound come apart: ffmpeg joins them (said on the row, and why in
+        // its tooltip).
+        let joins = b.querySelector(".joins");
+        if (row.joins && !joins) {
+          joins = document.createElement("span");
+          joins.className = "joins";
+          joins.textContent = t("video_joins");
+          b.firstElementChild.after(joins);
+        } else if (!row.joins && joins) {
+          joins.remove();
+        }
+        if (row.joins) b.title = t("video_joins_title");
+        else b.removeAttribute("title");
         let z = b.querySelector(".size");
         if (size && !z) {
           z = document.createElement("span");

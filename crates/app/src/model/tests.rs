@@ -79,6 +79,7 @@ fn video_item(size: Option<u64>, downloaded: u64, status: Status) -> Item {
     it.video = Some(VideoSpec {
         selector: "18".into(),
         subs: Default::default(),
+        ..Default::default()
     });
     it
 }
@@ -261,6 +262,7 @@ mod page_tests {
         video.video = Some(VideoSpec {
             selector: "18".into(),
             subs: Default::default(),
+            ..Default::default()
         });
         // The browser's Referer was the search that led there, not the video's page.
         video.context.referer = Some("https://www.google.com/".into());

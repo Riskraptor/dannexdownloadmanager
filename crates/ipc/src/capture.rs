@@ -78,10 +78,14 @@ pub struct CaptureRules {
     /// icon); 0 takes any size. Only when the browser knows the size.
     pub capture_min_kb: u64,
     /// Options → General → Keys...: the keys that, held while clicking a link, leave it to the
-    /// browser (`key_prevent`) or have DDM take it whatever its type (`key_force`); one of
+    /// browser (`key_prevent`) or have DDM take it whatever its type (`key_force`), and those
+    /// that have DDM take the file the click leads to, only that one (`key_take`: a file host's
+    /// button that leads to its file through a page, never the page itself); one of
     /// `KEY_CHOICES` each ("" none).
     pub key_prevent: String,
     pub key_force: String,
+    #[serde(default)]
+    pub key_take: String,
     /// Options → General → Customize DDM menu items...: the right-click items the browsers
     /// don't show (`MENU_ITEMS` names). The ones it lists are off; an item added later shows.
     pub browser_menu_hidden: Vec<String>,
@@ -106,6 +110,7 @@ impl Default for CaptureRules {
             capture_min_kb: 0,
             key_prevent: DEFAULT_KEY_PREVENT.into(),
             key_force: DEFAULT_KEY_FORCE.into(),
+            key_take: String::new(),
             browser_menu_hidden: Vec::new(),
         }
     }
@@ -321,13 +326,20 @@ impl CaptureRules {
 }
 
 impl CaptureRules {
-    /// The keys page.js goes by: (leave the link to the browser, have DDM take it), each one of
-    /// `KEY_CHOICES`. The same keys for both (a settings file edited by hand) only leave the
-    /// link to the browser, as Alt always did.
-    pub fn click_keys(&self) -> (&'static str, &'static str) {
+    /// The keys page.js goes by: (leave the link to the browser, have DDM take it, have DDM take
+    /// the file the click leads to), each one of `KEY_CHOICES`. Keys given twice (a settings file
+    /// edited by hand) keep the first meaning: leaving the link to the browser, as Alt always did.
+    pub fn click_keys(&self) -> (&'static str, &'static str, &'static str) {
         let prevent = key_choice(&self.key_prevent);
         let force = key_choice(&self.key_force);
-        (prevent, if force == prevent { "" } else { force })
+        let force = if force == prevent { "" } else { force };
+        let take = key_choice(&self.key_take);
+        let take = if take == prevent || take == force {
+            ""
+        } else {
+            take
+        };
+        (prevent, force, take)
     }
 
     /// The right-click items the browsers show (`MENU_ITEMS`' names, in its order).

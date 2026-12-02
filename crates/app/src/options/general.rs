@@ -73,6 +73,7 @@ pub(super) const CORNER_LABELS: [&str; 4] = [
 pub(super) struct KeysEdit {
     pub(super) prevent: usize,
     pub(super) force: usize,
+    pub(super) take: usize,
     pub(super) opened: bool,
 }
 
@@ -88,18 +89,23 @@ impl KeysEdit {
         KeysEdit {
             prevent: at(&s.key_prevent),
             force: at(&s.key_force),
+            take: at(&s.key_take),
             opened: s.capture_opened,
         }
     }
 
-    /// The two differ, or one of them is None.
+    /// The three differ, but for None.
     pub(super) fn valid(&self) -> bool {
-        self.prevent != self.force || self.prevent == 0
+        let differ = |a: usize, b: usize| a != b || a == 0;
+        differ(self.prevent, self.force)
+            && differ(self.prevent, self.take)
+            && differ(self.force, self.take)
     }
 
     pub(super) fn save(self, s: &mut Settings) {
         s.key_prevent = mdm_ipc::capture::KEY_CHOICES[self.prevent].into();
         s.key_force = mdm_ipc::capture::KEY_CHOICES[self.force].into();
+        s.key_take = mdm_ipc::capture::KEY_CHOICES[self.take].into();
         s.capture_opened = self.opened;
     }
 }
@@ -736,14 +742,38 @@ pub(super) fn keys_dialog(ui: &mut Ui, o: Pos2, e: &mut KeysEdit) -> Outcome<()>
     ) {
         e.force = i;
     }
+    y += 21.0 + 22.0;
+    let lines = winui::paragraph(
+        &p,
+        o.x + 14.0,
+        o.y + y,
+        // i18n: Options → General → Keys...: over the list of keys (none by default) that have DDM take only the file a clicked link leads to: the link is followed as usual (a file host's page, its countdown), and the first file it leads to is DDM's, whatever its type; the page itself, its pictures and scripts never
+        crate::i18n::t(
+            "Hold these keys while clicking a link to have Dannex Download Manager take the file it leads to, and only that file:",
+        ),
+        LIGHT_TEXT(),
+        o.x + 426.0,
+        14.0,
+    );
+    y += 14.0 * lines.saturating_sub(1) as f32 + 8.0;
+    if let Some(i) = winui::combo_light(
+        ui,
+        r(o, 14.0, y, 160.0, 21.0),
+        &shown,
+        e.take,
+        true,
+        "opt-keys-take",
+    ) {
+        e.take = i;
+    }
     if !e.valid() {
         winui::text_in_window(
             ui,
             &p,
             o.x + 182.0,
             o.y + y + 15.0,
-            // i18n: Options → General → Keys...: the same keys were chosen for both lists
-            crate::i18n::t("Choose different keys for the two."),
+            // i18n: Options → General → Keys...: the same keys were chosen for two of the lists
+            crate::i18n::t("Choose different keys for each."),
             winui::ERROR(),
         );
     }
@@ -754,7 +784,7 @@ pub(super) fn keys_dialog(ui: &mut Ui, o: Pos2, e: &mut KeysEdit) -> Outcome<()>
         "Also take files the browser would open (PDF, music, video)",
         true,
     );
-    ok_cancel(ui, o, 272.0, 213.0, e.valid())
+    ok_cancel(ui, o, 272.0, y + 70.0, e.valid())
 }
 
 /// General → Customize DDM menu items → Edit...: which commands the browsers' right-click menu

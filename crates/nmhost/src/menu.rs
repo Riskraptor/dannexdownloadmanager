@@ -122,6 +122,7 @@ pub(super) fn menu_command(
                 .map(|t| t.chars().take(TITLE_MAX).collect());
             mdm_ipc::Command {
                 video_lookup: Some(mdm_ipc::VideoLookup {
+                    stream: src.is_some(),
                     address: src.unwrap_or_else(|| l.page.clone()),
                     title,
                     store_id: store(&l.store_id),

@@ -154,6 +154,14 @@ GET /hls2/playlist?id=ID  the HLS stream again with no .m3u8 anywhere, all text/
 GET /dash2/manifest?id=ID  the DASH manifest as application/octet-stream, no .mpd; segments
     /dash2/{720p,360p,audio}/init.mp4 and seg1..3.m4s
 GET /hls2/config?id=ID  {"autoplay":false,"volume":0.8} as text/plain: not a manifest
+GET /tube/_stream?id=ID&PARAMS   a streaming site's player page, answered once (then 404), whose
+    HLS stream (/tube/ID/index.m3u8 or index.png, video.m3u8, key.bin) has its pieces on the
+    other loopback name (localhost / 127.0.0.1) as s_N.jpg|png|html, typed as their names say.
+    PARAMS (each of the stream's addresses carries them): pieces=K (12, at most 2000),
+    ext=jpg|png|html|ts, prefix=png|jpg (a picture's header before each piece), outage=N:SECS
+    (from the first ask for piece N, SECS s of dropped answers, logged fault:network-down),
+    bad=N (piece N's first answer an HTML page), expire=SECS (pieces' addresses 403 after),
+    once=0, manifest_once=1, aes=1, key_once=1, slow_ms=N (src/tube.rs)
 
 GOOGLE DRIVE  a fake one for the engine's tests, on Google's host names (resolve
     drive.google.com, drive.usercontent.google.com, docs.google.com, accounts.google.com and

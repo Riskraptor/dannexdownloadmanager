@@ -20,9 +20,7 @@ struct RawVideo {
 }
 
 /// The size of `duration` seconds at `tbr` kbit/s (kbit/s × 125 = bytes/s), as yt-dlp's
-/// `filesize_from_tbr` reckons it: the same operations in the same order, so a stream's variants
-/// come out the same whether yt-dlp listed them or DDM read the stream itself
-/// (`crate::manifest`).
+/// `filesize_from_tbr` reckons it: the same operations in the same order.
 pub(crate) fn estimate(duration: f64, tbr: f64) -> u64 {
     (duration * tbr * 125.0) as u64
 }

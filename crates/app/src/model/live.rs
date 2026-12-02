@@ -116,6 +116,14 @@ impl Item {
                 crate::starttime::ms(at)
             );
         }
+        // A video's streams as its run takes them, kept with it: a later run goes on with them
+        // (from the pieces on the disk, asking nothing again until their addresses are dead).
+        if let (Job::Video { job, .. }, Some(spec)) = (&live.dl, self.video.as_mut())
+            && let Some(saved) = job.saved()
+            && spec.saved.as_ref() != Some(&saved)
+        {
+            spec.saved = Some(saved);
+        }
         // The service's id for a torrent sent to it (#44), kept to continue after a restart.
         if let (Job::Remote(r), Some(spec)) = (&live.dl, self.remote.as_mut())
             && spec.transfer.is_none()
