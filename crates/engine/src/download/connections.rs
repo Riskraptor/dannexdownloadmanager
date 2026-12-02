@@ -290,16 +290,94 @@ pub(super) async fn segmented(
     result
 }
 
+/// The connections running, each answering with its number.
+pub(super) type Workers = JoinSet<(WorkerId, Result<(), Error>)>;
+
+/// Start connection `id` in `set`.
+fn spawn_worker(set: &mut Workers, ctx: &Arc<Ctx>, id: WorkerId, first: Option<Body>) {
+    let ctx = ctx.clone();
+    set.spawn(async move { (id, worker(ctx, id, first).await) });
+}
+
+/// How soon a connection that ended before the download (its retries spent on a network blip, a
+/// server that cut it off, an extra one turned away) is opened again, doubled each time the last
+/// ones opened so got nothing, up to [`REFILL_MOST`].
+pub(super) const REFILL_FIRST: Duration = Duration::from_secs(2);
+pub(super) const REFILL_MOST: Duration = Duration::from_secs(120);
+
+/// Connections opened again after others ended before the download did (`supervise`): when the
+/// next are, those opened last, how long the wait after them is, and how many a round opens
+/// above what the server is known to allow.
+struct Refill {
+    at: Option<tokio::time::Instant>,
+    wait: Duration,
+    opened: Vec<WorkerId>,
+    step: u32,
+}
+
+impl Default for Refill {
+    fn default() -> Self {
+        Refill {
+            at: None,
+            wait: REFILL_FIRST,
+            opened: Vec::new(),
+            step: 1,
+        }
+    }
+}
+
+impl Refill {
+    /// A connection ended with `status` while the download goes on: one in its place after the
+    /// wait, unless it ended with nothing left to take.
+    fn ended(&mut self, status: &ConnStatus) {
+        if !matches!(status, ConnStatus::Finished) && self.at.is_none() {
+            self.at = Some(tokio::time::Instant::now() + self.wait);
+        }
+    }
+
+    /// The next round after this one: when the connections opened last round got data, soon, and
+    /// twice as many above the server's known limit (a server that takes them all again has them
+    /// back in a few rounds); when none did (a real limit turned them away), one, after twice the
+    /// wait (up to [`REFILL_MOST`]).
+    fn learn(&mut self, got: impl Fn(WorkerId) -> u64) {
+        if self.opened.is_empty() {
+            return;
+        }
+        if self.opened.iter().any(|id| got(*id) > 0) {
+            self.wait = REFILL_FIRST;
+            self.step = (self.step * 2).min(64);
+        } else {
+            self.wait = (self.wait * 2).min(REFILL_MOST);
+            self.step = 1;
+        }
+        self.opened.clear();
+    }
+}
+
+/// How many connections the download should have now: those it wants (`wanted`, with its other
+/// servers'), no more than the server is known to allow, plus `step` above that when it was
+/// learned (a cap learned while the server was busy, or a server whose limit went up, comes back;
+/// a real limit refuses them again, and the next try waits longer).
+fn refill_target(ctx: &Ctx, wanted: u32, step: u32) -> u32 {
+    let host = ctx.target().url.host_str().unwrap_or("").to_owned();
+    match ctx.host_limits().cap(&host) {
+        Some(cap) if cap < wanted => (cap + step).min(wanted),
+        _ => wanted,
+    }
+}
+
 /// Run connections until the planner is complete. Respawns a connection when work is left
-/// and none is running (e.g. the others retired).
+/// and none is running (e.g. the others retired), and opens again those that ended before the
+/// download (`Refill`): a network blip, a server that cut connections or turned extra ones away
+/// for a while never leaves the rest of the download on fewer connections.
 pub(super) async fn supervise(ctx: Arc<Ctx>, first: Option<Body>) -> Result<(), Error> {
-    let mut set = JoinSet::new();
+    let mut set = Workers::new();
     let mut next_id: WorkerId = 0;
     if let Some(body) = first {
         // The probe's body is byte 0 onward: reserve that segment for connection 0 before any
         // other connection can split or take it.
         ctx.shared.with_planner(|p| p.assign(0, None));
-        set.spawn(worker(ctx.clone(), 0, Some(body)));
+        spawn_worker(&mut set, &ctx, 0, Some(body));
         next_id = 1;
     }
     // No more connections than the host is known to allow.
@@ -347,10 +425,11 @@ pub(super) async fn supervise(ctx: Arc<Ctx>, first: Option<Body>) -> Result<(), 
         (false, None) => max,
     };
     while next_id < first_count {
-        set.spawn(worker(ctx.clone(), next_id, None));
+        spawn_worker(&mut set, &ctx, next_id, None);
         next_id += 1;
     }
     let mut last_err = None;
+    let mut refill = Refill::default();
     loop {
         let far = started + Duration::from_secs(86_400);
         let joined = tokio::select! {
@@ -361,7 +440,7 @@ pub(super) async fn supervise(ctx: Arc<Ctx>, first: Option<Body>) -> Result<(), 
             () = ctx.range_answered.notified(), if held => {
                 held = false;
                 while next_id < max {
-                    set.spawn(worker(ctx.clone(), next_id, None));
+                    spawn_worker(&mut set, &ctx, next_id, None);
                     next_id += 1;
                 }
                 continue;
@@ -377,7 +456,7 @@ pub(super) async fn supervise(ctx: Arc<Ctx>, first: Option<Body>) -> Result<(), 
                     );
                 }
                 while next_id < want {
-                    set.spawn(worker(ctx.clone(), next_id, None));
+                    spawn_worker(&mut set, &ctx, next_id, None);
                     next_id += 1;
                 }
                 continue;
@@ -387,14 +466,47 @@ pub(super) async fn supervise(ctx: Arc<Ctx>, first: Option<Body>) -> Result<(), 
                 max = max.max(wanted_now(&ctx));
                 if ramp_at.is_none() {
                     while (set.len() as u32) < max {
-                        set.spawn(worker(ctx.clone(), next_id, None));
+                        spawn_worker(&mut set, &ctx, next_id, None);
                         next_id += 1;
                     }
                 }
                 continue;
             }
+            // Connections that ended before the download, opened again (`Refill`).
+            () = tokio::time::sleep_until(refill.at.unwrap_or(far)),
+                if refill.at.is_some() && !held && ramp_at.is_none() =>
+            {
+                refill.at = None;
+                refill.learn(|id| {
+                    let mut got = 0;
+                    ctx.shared.conn(id, |c| got = c.downloaded);
+                    got
+                });
+                let wanted = if ctx.sources.is_multi() {
+                    wanted_now(&ctx)
+                } else {
+                    wanted.min(by_size).max(1)
+                };
+                let room = refill_target(&ctx, wanted, refill.step)
+                    .saturating_sub(set.len() as u32);
+                if room > 0 && !ctx.shared.with_planner(|p| p.is_complete()) {
+                    ctx.shared.event(format!("Opening {room} connection(s) again"));
+                    for _ in 0..room {
+                        refill.opened.push(next_id);
+                        spawn_worker(&mut set, &ctx, next_id, None);
+                        next_id += 1;
+                    }
+                }
+                // Fewer than it wants: another round after the wait (more above a learned cap each
+                // time they are taken, until the server's real limit or what it wants).
+                if (set.len() as u32) < wanted {
+                    refill.at = Some(tokio::time::Instant::now() + refill.wait);
+                }
+                continue;
+            }
         };
-        match joined.expect("worker panicked") {
+        let (id, ended) = joined.expect("worker panicked");
+        match ended {
             Err(e) if e.is_fatal() => {
                 stop_connections(&ctx, &mut set).await;
                 return Err(e);
@@ -414,8 +526,14 @@ pub(super) async fn supervise(ctx: Arc<Ctx>, first: Option<Body>) -> Result<(), 
             if let Some(e) = last_err.take() {
                 return Err(e); // the last connection exhausted its retries
             }
-            set.spawn(worker(ctx.clone(), next_id, None));
+            spawn_worker(&mut set, &ctx, next_id, None);
             next_id += 1;
+        } else {
+            // It ended while others go on: one in its place later, unless it ended with nothing
+            // left to take.
+            let mut status = ConnStatus::Finished;
+            ctx.shared.conn(id, |c| status = c.status.clone());
+            refill.ended(&status);
         }
     }
     Ok(())
@@ -453,7 +571,7 @@ pub(super) fn ramp(ctx: &Ctx, max: u32, looked: Duration) -> u32 {
 /// still taken (#201: a connection taken over in its overlap check, on a busy machine), and a
 /// stopped one went on writing after it had returned. Every wait of a connection ends on its
 /// token, and a blocking call only takes as long as one read or write.
-pub(super) async fn stop_connections(ctx: &Ctx, set: &mut JoinSet<Result<(), Error>>) {
+pub(super) async fn stop_connections(ctx: &Ctx, set: &mut Workers) {
     ctx.cancel.cancel();
     while set.join_next().await.is_some() {}
 }

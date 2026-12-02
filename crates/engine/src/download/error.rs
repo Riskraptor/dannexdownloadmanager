@@ -168,17 +168,36 @@ impl Error {
     }
 
     /// A server turning this connection away while others work: its connection limit. FTP
-    /// servers say it at login, with 421 or (vsftpd, ProFTPD) 530.
+    /// servers say it at login, with 421 or (vsftpd, ProFTPD) 530. A connection that couldn't be
+    /// made counts only when the server refused it (a firewall's per-address limit): one that
+    /// timed out, a name that didn't resolve or a network unreachable is the network's blip,
+    /// and taught a cap the rest of the download kept (connections retired for good).
     pub(super) fn refused(&self) -> bool {
         match self {
             Error::Throttled(..) => true,
             Error::Status(s) => s.as_u16() == 403,
-            Error::Http(h) => h.is_connect(),
+            Error::Http(h) => h.is_connect() && actively_refused(h),
             Error::FtpReply { code, .. } => matches!(code, 421 | 530),
             Error::Net { kind, .. } => *kind == NetKind::Connect,
             _ => false,
         }
     }
+}
+
+/// Whether a connection's failure is the server's refusal (`ConnectionRefused`, or reset while
+/// it was being made), from the system's error under reqwest's.
+fn actively_refused(e: &reqwest::Error) -> bool {
+    let mut source = std::error::Error::source(e);
+    while let Some(s) = source {
+        if let Some(io) = s.downcast_ref::<io::Error>() {
+            return matches!(
+                io.kind(),
+                io::ErrorKind::ConnectionRefused | io::ErrorKind::ConnectionReset
+            );
+        }
+        source = s.source();
+    }
+    false
 }
 
 impl From<io::Error> for Error {

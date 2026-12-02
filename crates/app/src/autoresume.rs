@@ -1,16 +1,29 @@
 //! Downloads that failed because the network did (no connection, one gone quiet or broken off)
-//! start again by themselves: soon at first, then less often, while the network stays away.
-//! A download that got bytes since its last failure starts counting again. Stopped by hand,
-//! finished or removed: forgotten. Downloads in a running queue are the queue's to retry.
+//! start again by themselves: soon at first, then every half minute, and after an hour of
+//! failures every few minutes, for as long as the network stays away (a night, a trip): nobody
+//! has to come back and press Resume. The moment the network is back (`App::route_changed`: an
+//! adapter has an address again) every waiting download goes on at once. A download that got
+//! bytes since its last failure starts counting again. Stopped by hand, finished or removed:
+//! forgotten. Downloads in a running queue are the queue's to retry.
 
 use std::collections::HashMap;
 use std::time::{Duration, Instant};
 
 /// The first wait; doubled after each failure up to [`MOST`].
 const FIRST: Duration = Duration::from_secs(5);
-const MOST: Duration = Duration::from_secs(60);
-/// Failures in a row (with no bytes between them) before it gives up: about an hour.
-pub const TRIES: u32 = 64;
+const MOST: Duration = Duration::from_secs(30);
+/// Failures in a row (with no bytes between them) for about an hour; after them the waits are
+/// [`LATER`].
+pub const TRIES: u32 = 120;
+const LATER: Duration = Duration::from_secs(120);
+
+/// When a download that failed on the network starts again.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Retry {
+    pub wait: Duration,
+    /// This failure is the one after which the waits grow long ([`LATER`]): said once.
+    pub slowing: bool,
+}
 
 #[derive(Default)]
 pub struct AutoResume {
@@ -21,21 +34,28 @@ pub struct AutoResume {
 }
 
 impl AutoResume {
-    /// Download `id` failed on the network with `downloaded` bytes: when it starts again, or
-    /// None when it has tried long enough.
-    pub fn failed(&mut self, id: u64, downloaded: u64, now: Instant) -> Option<Duration> {
+    /// Download `id` failed on the network with `downloaded` bytes: when it starts again.
+    pub fn failed(&mut self, id: u64, downloaded: u64, now: Instant) -> Retry {
         let (tries, before) = self
             .running
             .remove(&id)
             .or_else(|| self.waiting.remove(&id).map(|(_, t, b)| (t, b)))
             .unwrap_or((0, downloaded));
-        let tries = if downloaded > before { 1 } else { tries + 1 };
-        if tries > TRIES {
-            return None;
-        }
-        let wait = (FIRST * 2u32.pow((tries - 1).min(8))).min(MOST);
+        let tries = if downloaded > before {
+            1
+        } else {
+            tries.saturating_add(1)
+        };
+        let wait = if tries > TRIES {
+            LATER
+        } else {
+            (FIRST * 2u32.pow((tries - 1).min(8))).min(MOST)
+        };
         self.waiting.insert(id, (now + wait, tries, downloaded));
-        Some(wait)
+        Retry {
+            wait,
+            slowing: tries == TRIES + 1,
+        }
     }
 
     /// The downloads whose wait is over, now counted as started again.
@@ -54,6 +74,14 @@ impl AutoResume {
         due
     }
 
+    /// The network is back: every waiting download's wait is over now (its count of failures
+    /// kept: one that fails again waits as it would have).
+    pub fn network_back(&mut self, now: Instant) {
+        for (at, ..) in self.waiting.values_mut() {
+            *at = (*at).min(now);
+        }
+    }
+
     /// Finished, stopped by hand, removed, or failed some other way: not started again.
     pub fn forget(&mut self, id: u64) {
         self.waiting.remove(&id);
@@ -69,23 +97,51 @@ impl AutoResume {
 mod tests {
     use super::*;
 
+    /// Soon at first, every half minute, then every two minutes after about an hour: never
+    /// given up (a night without the network needs nobody at the computer in the morning).
     #[test]
-    fn waits_grow_then_hold_and_give_up() {
+    fn waits_grow_then_hold_and_never_give_up() {
         let mut a = AutoResume::default();
         let t = Instant::now();
         let mut waits = Vec::new();
         for _ in 0..6 {
-            waits.push(a.failed(1, 100, t).unwrap().as_secs());
+            let r = a.failed(1, 100, t);
+            assert!(!r.slowing);
+            waits.push(r.wait.as_secs());
             assert!(a.due(t).is_empty(), "not before its wait");
             assert_eq!(a.due(t + MOST), vec![1]);
         }
-        assert_eq!(waits, [5, 10, 20, 40, 60, 60]);
+        assert_eq!(waits, [5, 10, 20, 30, 30, 30]);
+        let mut total = waits.iter().sum::<u64>();
         for _ in 6..TRIES {
-            a.failed(1, 100, t).unwrap();
-            a.due(t + MOST);
+            total += a.failed(1, 100, t).wait.as_secs();
+            a.due(t + LATER);
         }
-        assert_eq!(a.failed(1, 100, t), None, "gives up after {TRIES}");
-        assert!(!a.is_waiting());
+        assert!(
+            (3000..=4000).contains(&total),
+            "about an hour of tries: {total} s"
+        );
+        let r = a.failed(1, 100, t);
+        assert_eq!(
+            r,
+            Retry {
+                wait: LATER,
+                slowing: true
+            },
+            "said once"
+        );
+        a.due(t + LATER);
+        for _ in 0..1000 {
+            let r = a.failed(1, 100, t);
+            assert_eq!(
+                r,
+                Retry {
+                    wait: LATER,
+                    slowing: false
+                }
+            );
+            assert_eq!(a.due(t + LATER), vec![1]);
+        }
     }
 
     #[test]
@@ -96,7 +152,7 @@ mod tests {
             a.failed(7, 10, t);
             a.due(t + MOST);
         }
-        assert_eq!(a.failed(7, 500, t), Some(FIRST));
+        assert_eq!(a.failed(7, 500, t).wait, FIRST);
     }
 
     #[test]
@@ -106,6 +162,25 @@ mod tests {
         a.failed(3, 0, t);
         a.forget(3);
         assert!(a.due(t + MOST).is_empty());
-        assert_eq!(a.failed(3, 0, t), Some(FIRST), "counted from the start");
+        assert_eq!(a.failed(3, 0, t).wait, FIRST, "counted from the start");
+    }
+
+    /// The network back: every waiting download goes on now, its count kept.
+    #[test]
+    fn the_network_back_starts_every_waiting_download_at_once() {
+        let mut a = AutoResume::default();
+        let t = Instant::now();
+        for _ in 0..5 {
+            a.failed(1, 0, t);
+            a.due(t + MOST);
+        }
+        a.failed(1, 0, t);
+        a.failed(2, 0, t);
+        assert!(a.due(t + Duration::from_secs(1)).is_empty());
+        a.network_back(t + Duration::from_secs(1));
+        let mut due = a.due(t + Duration::from_secs(1));
+        due.sort();
+        assert_eq!(due, [1, 2]);
+        assert_eq!(a.failed(1, 0, t).wait, MOST, "its count kept");
     }
 }
