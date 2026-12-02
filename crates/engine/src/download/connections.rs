@@ -575,3 +575,37 @@ pub(super) async fn stop_connections(ctx: &Ctx, set: &mut Workers) {
     ctx.cancel.cancel();
     while set.join_next().await.is_some() {}
 }
+
+#[cfg(test)]
+mod refill_tests {
+    use super::*;
+
+    /// A connection that ended with nothing left to take has none in its place; one that failed
+    /// has, after the wait. While those opened again are taken, the rounds come soon and open
+    /// twice as many; while a real limit turns them away, one at a time, ever more slowly.
+    #[test]
+    fn rounds_grow_while_taken_and_slow_down_while_refused() {
+        let mut r = Refill::default();
+        r.ended(&ConnStatus::Finished);
+        assert!(r.at.is_none(), "nothing left to take");
+        r.ended(&ConnStatus::Failed(Error::ShortBody));
+        assert!(r.at.is_some(), "a failed one is opened again");
+        r.opened = vec![5];
+        r.learn(|_| 1000);
+        assert_eq!((r.step, r.wait), (2, REFILL_FIRST));
+        r.opened = vec![6, 7];
+        r.learn(|id| if id == 7 { 10 } else { 0 });
+        assert_eq!((r.step, r.wait), (4, REFILL_FIRST), "one taken is enough");
+        r.opened = vec![8];
+        r.learn(|_| 0);
+        assert_eq!((r.step, r.wait), (1, REFILL_FIRST * 2));
+        for n in 9..20 {
+            r.opened = vec![n];
+            r.learn(|_| 0);
+        }
+        assert_eq!((r.step, r.wait), (1, REFILL_MOST));
+        // Nothing opened this round: nothing learnt.
+        r.learn(|_| 1000);
+        assert_eq!((r.step, r.wait), (1, REFILL_MOST));
+    }
+}

@@ -2,8 +2,8 @@
 //! download's part and state wait there, never in its folder, and the finished file arrives by a
 //! rename; downloads from before (their files beside them) go on and finish where they are; a
 //! download folder deleted meanwhile is made again; a copy that was putting the file in place
-//! when DDM ended completes without a second copy. Its own test program: the setting is the
-//! process's, and the other tests' files stay beside theirs.
+//! when DDM ended completes without a second copy; DDM's own fetches keep theirs beside them. Its
+//! own test program: the setting is the process's, and the other tests' files stay beside theirs.
 
 use mdm_engine::planner::SavedSegment;
 use mdm_engine::state::{ResumeState, Validators};
@@ -228,7 +228,31 @@ async fn unfinished_downloads_wait_in_ddms_own_folder() {
     assert!(!part.exists() && !state.exists());
     assert!(names(&own).is_empty(), "{:?}", names(&own));
 
-    // 7. A download folder on another drive (DDM_TEST_OTHER_DRIVE names a folder there): its
+    // 7. DDM's own fetches (its helpers, an update: `mdm_engine::fetch`) keep their part and state
+    //    beside their file in its data folder, whatever the temporary folders.
+    let faults = s.faults();
+    s.set_faults(Faults {
+        stall_at: Some(1 << 20),
+        ..faults.clone()
+    });
+    let path = root.path().join("data").join("tools").join("helper.bin");
+    let url: url::Url = s.url("/gen/2M/helper.bin?seed=59").parse().unwrap();
+    let fetching = {
+        let path = path.clone();
+        tokio::spawn(async move { mdm_engine::fetch(url, &path, opts(), |_, _| {}).await })
+    };
+    let deadline = Instant::now() + Duration::from_secs(20);
+    while !mdm_engine::naming::beside_part_path(&path).exists() {
+        assert!(Instant::now() < deadline, "no part file beside it");
+        tokio::time::sleep(Duration::from_millis(50)).await;
+    }
+    assert!(names(&own).is_empty(), "{:?}", names(&own));
+    s.set_faults(faults);
+    let out = fetching.await.unwrap().unwrap();
+    assert!(std::fs::read(&out.path).unwrap() == want(59, 2 << 20));
+    assert_eq!(names(path.parent().unwrap()), ["helper.bin"]);
+
+    // 8. A download folder on another drive (DDM_TEST_OTHER_DRIVE names a folder there): its
     //    files wait in a hidden `.ddm` beside it, so finishing is a rename; the `.ddm` goes at
     //    the end.
     if let Some(other) = std::env::var_os("DDM_TEST_OTHER_DRIVE") {
