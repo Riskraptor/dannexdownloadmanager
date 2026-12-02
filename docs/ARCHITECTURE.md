@@ -39,16 +39,36 @@ Download
  │                       is (planner.rs, tested by random simulation)
  ├─ Worker × N           one TCP connection each (its own client, a lane: HTTP/1.1, or
  │                       HTTP/2 when the server offers it), reused across segments; slow
- │                       or stalled ones reconnect for the rest of their part
- │    └─ writes at its offset into <name>.ddm.part (created sparse)
+ │                       or stalled ones reconnect for the rest of their part; those that
+ │                       end before the download (a blip, a busy server) are opened again
+ │    └─ writes at its offset into its part file (created sparse; naming/parts.rs)
  ├─ HostLimits           learns how many connections each server accepts
  ├─ Limiter (shared)     per-download and global token buckets
  ├─ State                segment table saved atomically (craft-atomic) for crash-safe resume
  └─ events → channel     Progress, Done, Failed
 ```
 
-When every segment is done, the part file is checked against the expected size and renamed into
+When every segment is done, the part file is checked against the expected size and put in
 place; the file's date can follow the server's.
+
+Where an unfinished download's files wait (`naming/parts.rs`): the app gives the engine DDM's own
+temporary folder (the data folder's `temp`, `naming::set_own_temp_dir`), where the part file and
+the resume state go, named after the file and a hash of its path (`a.zip.1f2e3d4c.ddm.part`), when
+it is on the download's drive; a download to another drive keeps them in a hidden `.ddm` folder
+in its own folder, so that finishing is always a rename. Options → Save to → Temporary directory
+(`naming::set_temp_dir`) holds the part files instead (the state stays in DDM's place); finishing
+from there onto another drive copies the file under its part name beside it, flushes and checks it
+(its length and sampled windows against the part's), renames it into place, and only then removes
+the part (`naming::place_file`): never a half file under the final name. A resume finds the state
+in any of these places (`state::state_path`, also beside the file, where DDM up to 2.1 and the
+command line keep it) and goes on where the state says its part is: downloads under way finish
+where they started whatever the settings since. The connections ended before the download (their
+retries spent in a network blip, a server busy for a while) are opened again by the supervisor
+after a short wait (`connections.rs`, `Refill`), above a learned cap by one, then twice as many
+each round while they are taken, so a cap learned while the server was busy rises again as it
+takes them (a real limit refuses them, and the rounds slow down to one in two minutes); a
+connection that timed out or
+couldn't resolve the name never counts as the server's refusal (`Error::refused`).
 
 Each connection has its own HTTP client (`Lanes`, `download/clients.rs`): hyper's pool sends every
 request to a host over one HTTP/2 connection, so a shared client would turn an HTTP/2 server's
@@ -131,7 +151,14 @@ into actions. Each dialog is its own module and returns an
 `Outcome` (open, closed, done with a value). A window that comes up by itself (Download
 complete, a message DDM tells, a question while DDM isn't the program in front) shows above the
 others without taking the keyboard from the program being typed in (`dialogs/viewport.rs`, `Kind`); those
-the person asked for take it. The windows handed over one after another (Download File Info, Add
+the person asked for take it. DDM's windows stay with DDM: a question, and Download complete until
+it is seen, stay above DDM's other windows only while the person works in DDM (topmost while one of
+DDM's windows has the keyboard; on Windows dropped to just under the program in front when the
+person goes there, never above it, `win32::keep_above_ddm`), and when the main window is activated
+its progress windows and dialogs on the screen come back above it (`win32::raise_own_windows`;
+Linux and macOS leave that to the window manager, which raises an app's windows together). Only
+the player's **Always on top**, which the person turns on, keeps a window above other programs.
+The windows handed over one after another (Download File Info, Add
 torrent, Download video) and Download complete boxes show one at a time, in one place, the next
 when one closes. Windows-only calls are confined to `win32.rs` (and its modules in
 `win32/`) and their Linux and macOS counterparts to `unix.rs` (and its modules in `unix/`: starting with the session, the browsers' host,
@@ -173,8 +200,8 @@ text's note says where it shows wherever its code sits.
 | `crates/app/src/palette.rs` (a theme) | `roles` (`Palette`, `Metrics`, the segment bar), `controls` (`Controls`, `IconStyle`), `tests` |
 | `crates/app/src/themefile.rs` (theme files) | `parse` (a file's values onto the theme it inherits), `export`, `add` (a file copied into the themes folder), `tests` |
 | `crates/app/src/themeicons.rs` (a theme's icons) | `sets` (the built-in sets and a theme folder's own), `recolour` (one-colour icons inked), `tests` |
-| `crates/app/src/win32.rs` (Windows' calls) | `own_windows`, `frame`, `caption`, `tray`, `icons`, `popup`, `drag_out`, `system`, `taskbar`, `registry`, `shell`, `startup`, `process`, `keychain`, `power`, `text`, `ole`, `netcost` (the connection's cost, the gateways and DNS servers) |
-| `crates/app/src/unix.rs` (Linux's and macOS's calls) | `startup`, `process`, `player`, `browser_host` (the browsers' native host registered), `browsers` (the default one, those installed), `shell`, `files` (where a download came from, the Trash, renames that never replace), `tray`, `own_windows`, `window_system` (Linux: X11 or Wayland, the libraries they need), `look` (the desktop's dark or light, accent and contrast), `theme_settings` (Linux: the theme settings when the portal can't say), `icons`, `system`, `keychain`, `power`, `netcost` |
+| `crates/app/src/win32.rs` (Windows' calls) | `own_windows`, `frame`, `caption`, `tray`, `icons`, `popup`, `drag_out`, `system`, `taskbar`, `registry`, `shell`, `startup`, `process`, `keychain`, `power`, `text`, `ole`, `netcost` (the connection's cost, the gateways and DNS servers), `wifi` (the Wi-Fi's signal and link rate, "Why is it slow?") |
+| `crates/app/src/unix.rs` (Linux's and macOS's calls) | `startup`, `process`, `player`, `browser_host` (the browsers' native host registered), `browsers` (the default one, those installed), `shell`, `files` (where a download came from, the Trash, renames that never replace), `tray`, `own_windows`, `window_system` (Linux: X11 or Wayland, the libraries they need), `look` (the desktop's dark or light, accent and contrast), `theme_settings` (Linux: the theme settings when the portal can't say), `icons`, `system`, `keychain`, `power`, `netcost`, `wifi` (Linux: the kernel's wireless table) |
 | `crates/engine/src/download.rs` (one download) | the API: `options`, `error`, `events`, `handle`, `probing`; how it runs: `clients`, `connections`, `first` (the first request), `plan` (a fresh download to the planner), `mirrors` (its sources), `multi` (other servers: the search, moves, the end's checks), `resume`, `repair` (verification and repair), `transfer` (one connection's work), `pages`; `tests` |
 | `crates/engine/src/sources.rs` (other servers with the same file) | `links` (headers), `networks` (mirror networks' lists, hash files), `known` (this DDM's other downloads), `fetch` (redirects walked again, small texts), `probe`, `proof`, `schedule`, `discover` (one download's search, and the candidates named later), `live` (for the progress window); `crates/engine/src/sharing.rs` (a running download's file as another DDM reads it), `planner/within.rs` (work inside what a server holds, and around it) |
 | `crates/lan/src/lib.rs` (LAN Boost) | `pair` (`protocol`, `answer`: the responder, `start`: the initiator, `limit`: each network's hellos), `discovery` (`packet`, `socket`), `serve` (`find`, `have`, `file`), `finder` (and `Watch`: a peer's parts), `catalog` (what is offered, matching), `peers`, `keys`, `ranges` |
