@@ -208,6 +208,7 @@
     <string name="player_title">Pemain</string>
     <string name="open_file_summary">Video atau bunyi pada telefon ini</string>
     <string name="library_continue">Teruskan</string>
+    <string name="library_forget">Alih keluar %1$s daripada Teruskan</string>
     <string name="library_left_at">Pada %1$s daripada %2$s</string>
     <string name="library_phone">Pada telefon ini</string>
     <string name="library_torrents">Daripada torrent</string>

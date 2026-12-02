@@ -208,6 +208,7 @@
     <string name="player_title">ເຄື່ອງຫຼິ້ນ</string>
     <string name="open_file_summary">ວິດີໂອ ຫຼື ສຽງໃນໂທລະສັບເຄື່ອງນີ້</string>
     <string name="library_continue">ສືບຕໍ່</string>
+    <string name="library_forget">ລຶບ %1$s ອອກຈາກສືບຕໍ່</string>
     <string name="library_left_at">ຢູ່ທີ່ %1$s ຈາກ %2$s</string>
     <string name="library_phone">ໃນໂທລະສັບເຄື່ອງນີ້</string>
     <string name="library_torrents">ຈາກ torrent</string>

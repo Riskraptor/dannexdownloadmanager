@@ -211,6 +211,7 @@
     <string name="player_title">Плеєр</string>
     <string name="open_file_summary">Відео або звук на цьому телефоні</string>
     <string name="library_continue">Продовжити</string>
+    <string name="library_forget">Вилучити «%1$s» зі списку «Продовжити»</string>
     <string name="library_left_at">На %1$s із %2$s</string>
     <string name="library_phone">На цьому телефоні</string>
     <string name="library_torrents">З торрентів</string>

@@ -208,6 +208,7 @@
     <string name="player_title">ម៉ាស៊ីនចាក់</string>
     <string name="open_file_summary">វីដេអូ ឬសំឡេងនៅលើទូរស័ព្ទនេះ</string>
     <string name="library_continue">បន្តមើល</string>
+    <string name="library_forget">លុប %1$s ចេញពីបន្ត</string>
     <string name="library_left_at">នៅ %1$s នៃ %2$s</string>
     <string name="library_phone">នៅលើទូរស័ព្ទនេះ</string>
     <string name="library_torrents">ពី torrent</string>

@@ -210,6 +210,7 @@
     <string name="player_title">נגן</string>
     <string name="open_file_summary">סרטון או צליל במכשיר הזה</string>
     <string name="library_continue">המשך</string>
+    <string name="library_forget">הסר את %1$s מ״המשך צפייה״</string>
     <string name="library_left_at">בשנייה %1$s מתוך %2$s</string>
     <string name="library_phone">במכשיר הזה</string>
     <string name="library_torrents">מטורנטים</string>

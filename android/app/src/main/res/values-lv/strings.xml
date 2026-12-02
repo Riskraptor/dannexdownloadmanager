@@ -210,6 +210,7 @@
     <string name="player_title">Atskaņotājs</string>
     <string name="open_file_summary">Video vai skaņa šajā tālrunī</string>
     <string name="library_continue">Turpināt</string>
+    <string name="library_forget">Noņemt %1$s no sadaļas Turpināt</string>
     <string name="library_left_at">%1$s no %2$s</string>
     <string name="library_phone">Šajā tālrunī</string>
     <string name="library_torrents">No torrentiem</string>

@@ -211,6 +211,7 @@
     <string name="player_title">Плеер</string>
     <string name="open_file_summary">Видео или звук на этом телефоне</string>
     <string name="library_continue">Продолжить</string>
+    <string name="library_forget">Удалить %1$s из раздела «Продолжить»</string>
     <string name="library_left_at">На %1$s из %2$s</string>
     <string name="library_phone">На этом телефоне</string>
     <string name="library_torrents">Из торрентов</string>

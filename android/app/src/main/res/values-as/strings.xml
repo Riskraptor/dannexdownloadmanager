@@ -209,6 +209,7 @@
     <string name="player_title">প্লেয়াৰ</string>
     <string name="open_file_summary">এই ফোনত থকা ভিডিঅ\' বা শব্দ</string>
     <string name="library_continue">চলাই ৰাখক</string>
+    <string name="library_forget">%1$s-ক Continue-ৰ পৰা আঁতৰাওক</string>
     <string name="library_left_at">%2$sৰ %1$sত</string>
     <string name="library_phone">এই ফোনত</string>
     <string name="library_torrents">টৰেণ্টৰ পৰা</string>

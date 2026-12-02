@@ -208,6 +208,7 @@
     <string name="player_title">Trình phát</string>
     <string name="open_file_summary">Video hoặc âm thanh trên điện thoại này</string>
     <string name="library_continue">Tiếp tục</string>
+    <string name="library_forget">Xóa %1$s khỏi Tiếp tục</string>
     <string name="library_left_at">Đến %1$s trên %2$s</string>
     <string name="library_phone">Trên điện thoại này</string>
     <string name="library_torrents">Từ torrent</string>

@@ -209,6 +209,7 @@
     <string name="player_title">Soitin</string>
     <string name="open_file_summary">Video tai ääni tällä puhelimella</string>
     <string name="library_continue">Jatka</string>
+    <string name="library_forget">Poista %1$s Jatka-listalta</string>
     <string name="library_left_at">Kohdassa %1$s / %2$s</string>
     <string name="library_phone">Tällä puhelimella</string>
     <string name="library_torrents">Torrenteista</string>

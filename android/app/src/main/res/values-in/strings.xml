@@ -208,6 +208,7 @@
     <string name="player_title">Pemutar</string>
     <string name="open_file_summary">Video atau audio di ponsel ini</string>
     <string name="library_continue">Lanjutkan</string>
+    <string name="library_forget">Hapus %1$s dari Lanjutkan</string>
     <string name="library_left_at">Di %1$s dari %2$s</string>
     <string name="library_phone">Di ponsel ini</string>
     <string name="library_torrents">Dari torrent</string>

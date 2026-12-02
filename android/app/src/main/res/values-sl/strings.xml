@@ -211,6 +211,7 @@
     <string name="player_title">Predvajalnik</string>
     <string name="open_file_summary">Video ali zvok v tem telefonu</string>
     <string name="library_continue">Nadaljuj</string>
+    <string name="library_forget">Odstrani »%1$s« iz Nadaljuj</string>
     <string name="library_left_at">Pri %1$s od %2$s</string>
     <string name="library_phone">V tem telefonu</string>
     <string name="library_torrents">Iz torrentov</string>

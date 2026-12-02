@@ -209,6 +209,7 @@
     <string name="player_title">ማጫወቻ</string>
     <string name="open_file_summary">በዚህ ስልክ ላይ ያለ ቪዲዮ ወይም ድምፅ</string>
     <string name="library_continue">ቀጥል</string>
+    <string name="library_forget">%1$s ን ከ“ቀጥል” ዝርዝር አስወግድ</string>
     <string name="library_left_at">%1$s ላይ ከ%2$s</string>
     <string name="library_phone">በዚህ ስልክ ላይ</string>
     <string name="library_torrents">ከቶረንቶች</string>

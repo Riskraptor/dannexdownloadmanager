@@ -211,6 +211,7 @@
     <string name="player_title">Плэер</string>
     <string name="open_file_summary">Відэа або гук на гэтай прыладзе</string>
     <string name="library_continue">Працягнуць</string>
+    <string name="library_forget">Выдаліць %1$s са спісу «Працягнуць»</string>
     <string name="library_left_at">На %1$s з %2$s</string>
     <string name="library_phone">На гэтай прыладзе</string>
     <string name="library_torrents">З торэнтаў</string>

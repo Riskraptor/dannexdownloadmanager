@@ -209,6 +209,7 @@
     <string name="player_title">ფლეიერი</string>
     <string name="open_file_summary">ვიდეო ან ხმა ამ ტელეფონში</string>
     <string name="library_continue">გაგრძელება</string>
+    <string name="library_forget">წაიშალოს %1$s „გაგრძელებიდან“</string>
     <string name="library_left_at">%1$s-ზე %2$s-დან</string>
     <string name="library_phone">ამ ტელეფონზე</string>
     <string name="library_torrents">ტორენტებიდან</string>

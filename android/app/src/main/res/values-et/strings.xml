@@ -209,6 +209,7 @@
     <string name="player_title">Mängija</string>
     <string name="open_file_summary">Video või heli sellest telefonist</string>
     <string name="library_continue">Jätka</string>
+    <string name="library_forget">Eemalda %1$s jätkamise loendist</string>
     <string name="library_left_at">%1$s / %2$s</string>
     <string name="library_phone">Selles telefonis</string>
     <string name="library_torrents">Torrentitest</string>

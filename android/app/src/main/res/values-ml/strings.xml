@@ -209,6 +209,7 @@
     <string name="player_title">പ്ലെയർ</string>
     <string name="open_file_summary">ഈ ഫോണിലുള്ള ഒരു വീഡിയോ അല്ലെങ്കിൽ ശബ്ദം</string>
     <string name="library_continue">തുടരുക</string>
+    <string name="library_forget">%1$s തുടരുന്നതിൽനിന്ന് നീക്കം ചെയ്യുക</string>
     <string name="library_left_at">%2$s-ൽ %1$s-ൽ നിർത്തി</string>
     <string name="library_phone">ഈ ഫോണിൽ</string>
     <string name="library_torrents">ടോറന്റുകളിൽ നിന്ന്</string>

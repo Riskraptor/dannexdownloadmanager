@@ -211,6 +211,7 @@
     <string name="player_title">Grotuvas</string>
     <string name="open_file_summary">Vaizdo ar garso įrašas šiame telefone</string>
     <string name="library_continue">Tęsti</string>
+    <string name="library_forget">Pašalinti „%1$s“ iš tęsimo</string>
     <string name="library_left_at">Sustota %1$s iš %2$s</string>
     <string name="library_phone">Šiame telefone</string>
     <string name="library_torrents">Iš torentų</string>

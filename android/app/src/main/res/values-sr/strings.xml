@@ -210,6 +210,7 @@
     <string name="player_title">Плејер</string>
     <string name="open_file_summary">Видео или звук на овом телефону</string>
     <string name="library_continue">Настави</string>
+    <string name="library_forget">Уклони %1$s из Настави</string>
     <string name="library_left_at">На %1$s од %2$s</string>
     <string name="library_phone">На овом телефону</string>
     <string name="library_torrents">Из торента</string>

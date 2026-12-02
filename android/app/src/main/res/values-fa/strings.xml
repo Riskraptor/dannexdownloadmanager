@@ -209,6 +209,7 @@
     <string name="player_title">پخش‌کننده</string>
     <string name="open_file_summary">یک ویدیو یا صدا روی این تلفن</string>
     <string name="library_continue">ادامه</string>
+    <string name="library_forget">حذف %1$s از «ادامه دادن»</string>
     <string name="library_left_at">در %1$s از %2$s</string>
     <string name="library_phone">روی این تلفن</string>
     <string name="library_torrents">از تورنت‌ها</string>

@@ -209,6 +209,7 @@
     <string name="player_title">Player</string>
     <string name="open_file_summary">E Video oder e Ton op dësem Telefon</string>
     <string name="library_continue">Weiderfueren</string>
+    <string name="library_forget">%1$s vun „Weiderkucken“ ewechhuelen</string>
     <string name="library_left_at">Bei %1$s vun %2$s</string>
     <string name="library_phone">Op dësem Telefon</string>
     <string name="library_torrents">Aus Torrents</string>

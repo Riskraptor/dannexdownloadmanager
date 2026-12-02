@@ -211,6 +211,7 @@
     <string name="player_title">Odtwarzacz</string>
     <string name="open_file_summary">Wideo lub dźwięk zapisany na tym telefonie</string>
     <string name="library_continue">Kontynuuj</string>
+    <string name="library_forget">Usuń „%1$s” z listy Kontynuuj</string>
     <string name="library_left_at">Na %1$s z %2$s</string>
     <string name="library_phone">Na tym telefonie</string>
     <string name="library_torrents">Z torrentów</string>

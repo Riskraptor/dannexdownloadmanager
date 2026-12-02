@@ -212,6 +212,7 @@
     <string name="player_title">Seinnteoir</string>
     <string name="open_file_summary">Físeán nó fuaim ar an bhfón seo</string>
     <string name="library_continue">Lean ar aghaidh</string>
+    <string name="library_forget">Bain %1$s as Lean ar aghaidh</string>
     <string name="library_left_at">Ag %1$s de %2$s</string>
     <string name="library_phone">Ar an bhfón seo</string>
     <string name="library_torrents">Ó thorrenta</string>

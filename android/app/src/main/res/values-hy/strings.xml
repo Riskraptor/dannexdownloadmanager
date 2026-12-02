@@ -209,6 +209,7 @@
     <string name="player_title">Նվագարկիչ</string>
     <string name="open_file_summary">Տեսանյութ կամ ձայն այս հեռախոսում</string>
     <string name="library_continue">Շարունակել</string>
+    <string name="library_forget">Հեռացնել «%1$s»-ը «Շարունակել» ցանկից</string>
     <string name="library_left_at">%1$s-ից %2$s</string>
     <string name="library_phone">Այս հեռախոսում</string>
     <string name="library_torrents">Տորենտներից</string>

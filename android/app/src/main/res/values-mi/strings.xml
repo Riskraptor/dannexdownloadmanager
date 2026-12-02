@@ -208,6 +208,7 @@
     <string name="player_title">Kaitākaro</string>
     <string name="open_file_summary">He ataata, he oro rānei i tēnei waea</string>
     <string name="library_continue">Haere tonu</string>
+    <string name="library_forget">Tangohia %1$s i Haere tonu</string>
     <string name="library_left_at">Kei %1$s o %2$s</string>
     <string name="library_phone">I tēnei waea</string>
     <string name="library_torrents">Nō ngā torrent</string>

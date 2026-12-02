@@ -208,6 +208,7 @@
     <string name="player_title">プレーヤー</string>
     <string name="open_file_summary">このスマートフォン上の動画または音声</string>
     <string name="library_continue">続きから再生</string>
+    <string name="library_forget">「%1$s」を[続きから]から削除</string>
     <string name="library_left_at">%2$s のうち %1$s の位置</string>
     <string name="library_phone">このスマートフォン内</string>
     <string name="library_torrents">トレントから</string>

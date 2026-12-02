@@ -208,6 +208,7 @@
     <string name="player_title">播放器</string>
     <string name="open_file_summary">此手機上的影片或音訊</string>
     <string name="library_continue">繼續播放</string>
+    <string name="library_forget">從「繼續觀看」中移除 %1$s</string>
     <string name="library_left_at">已播放至 %1$s／%2$s</string>
     <string name="library_phone">此手機</string>
     <string name="library_torrents">來自 torrent</string>

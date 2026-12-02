@@ -209,6 +209,7 @@
     <string name="player_title">प्लेयर</string>
     <string name="open_file_summary">ह्या फोनार आशिल्लीं विडिओ वा आवाज</string>
     <string name="library_continue">पुढें चालू करात</string>
+    <string name="library_forget">%1$s हें ‘पुढें चालू दवरात’ मदल्यान काडात</string>
     <string name="library_left_at">%2$sपैकी %1$s वेळार</string>
     <string name="library_phone">ह्या फोनार</string>
     <string name="library_torrents">टॉरेंटांकडल्यान</string>

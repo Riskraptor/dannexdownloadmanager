@@ -208,6 +208,7 @@
     <string name="player_title">เครื่องเล่น</string>
     <string name="open_file_summary">วิดีโอหรือเสียงในโทรศัพท์เครื่องนี้</string>
     <string name="library_continue">เล่นต่อ</string>
+    <string name="library_forget">นำ %1$s ออกจากรายการดูต่อ</string>
     <string name="library_left_at">ถึง %1$s จาก %2$s</string>
     <string name="library_phone">ในโทรศัพท์เครื่องนี้</string>
     <string name="library_torrents">จากทอร์เรนต์</string>

@@ -209,6 +209,7 @@
     <string name="player_title">Erreproduktorea</string>
     <string name="open_file_summary">Bideo edo soinu bat telefono honetan</string>
     <string name="library_continue">Jarraitu</string>
+    <string name="library_forget">Kendu %1$s Jarraitu zerrendatik</string>
     <string name="library_left_at">%1$s, %2$s-tik</string>
     <string name="library_phone">Telefono honetan</string>
     <string name="library_torrents">Torrentetatik</string>

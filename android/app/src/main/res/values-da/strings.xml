@@ -209,6 +209,7 @@
     <string name="player_title">Afspiller</string>
     <string name="open_file_summary">En video eller lyd på denne telefon</string>
     <string name="library_continue">Fortsæt</string>
+    <string name="library_forget">Fjern %1$s fra Fortsæt</string>
     <string name="library_left_at">Ved %1$s af %2$s</string>
     <string name="library_phone">På denne telefon</string>
     <string name="library_torrents">Fra torrents</string>

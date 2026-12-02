@@ -209,6 +209,7 @@
     <string name="player_title">Spilari</string>
     <string name="open_file_summary">Myndskeið eða hljóð í þessum síma</string>
     <string name="library_continue">Halda áfram</string>
+    <string name="library_forget">Fjarlægja %1$s úr Halda áfram</string>
     <string name="library_left_at">Við %1$s af %2$s</string>
     <string name="library_phone">Í símanum</string>
     <string name="library_torrents">Úr torrentum</string>

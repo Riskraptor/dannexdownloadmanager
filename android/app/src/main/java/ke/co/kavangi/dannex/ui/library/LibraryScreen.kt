@@ -8,12 +8,16 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.FolderOpen
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -39,6 +43,7 @@ import ke.co.kavangi.dannex.ui.rememberFormats
 import ke.co.kavangi.dannex.ui.rememberGraph
 import ke.co.kavangi.dannex.ui.theme.Ddm
 import java.io.File
+import kotlinx.coroutines.launch
 
 private data class Playable(val key: String, val title: String, val name: String, val summary: String, val play: () -> Unit)
 
@@ -48,6 +53,7 @@ fun LibraryScreen(openTorrent: (String) -> Unit) {
     val g = rememberGraph()
     val context = LocalContext.current
     val fmt = rememberFormats()
+    val scope = rememberCoroutineScope()
     val downloads by g.downloads.items.collectAsStateWithLifecycle()
     val torrents by g.torrents.torrents.collectAsStateWithLifecycle()
     val states by g.computers.states.collectAsStateWithLifecycle()
@@ -109,6 +115,12 @@ fun LibraryScreen(openTorrent: (String) -> Unit) {
                         titleMaxLines = 1,
                         summary = stringResource(R.string.library_left_at, fmt.clock(p.positionMs), fmt.clock(p.durationMs)),
                         leading = { KindIcon(p.title) },
+                        // Off the list at once: its place in the video is forgotten, the file stays.
+                        trailing = {
+                            IconButton(onClick = { scope.launch { g.db.playback().forget(p.key) } }) {
+                                Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.library_forget, p.title), tint = Ddm.colors.textSecondary)
+                            }
+                        },
                         onClick = { PlayerActivity.play(context, Uri.parse(p.key), p.title) },
                     )
                     Progress(p.positionMs.toFloat() / p.durationMs, Modifier.padding(start = 80.dp, end = 20.dp, bottom = 10.dp))

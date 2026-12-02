@@ -209,6 +209,7 @@
     <string name="player_title">ప్లేయర్</string>
     <string name="open_file_summary">ఈ ఫోన్‌లోని వీడియో లేదా సౌండ్</string>
     <string name="library_continue">కొనసాగించు</string>
+    <string name="library_forget">%1$s ను కొనసాగించు జాబితా నుండి తీసివేయండి</string>
     <string name="library_left_at">%2$s లో %1$s వద్ద</string>
     <string name="library_phone">ఈ ఫోన్‌లో</string>
     <string name="library_torrents">టోరెంట్‌ల నుండి</string>

@@ -208,6 +208,7 @@
     <string name="player_title">Pukllachiq</string>
     <string name="open_file_summary">Kay telefonpi videu utaq takiy</string>
     <string name="library_continue">Tawqamanta chayay</string>
+    <string name="library_forget">%1$s qhawarinamanta qichuy</string>
     <string name="library_left_at">%2$s ukhupi, %1$s kaqpi</string>
     <string name="library_phone">Kay telefonpi</string>
     <string name="library_torrents">Torrentmanta</string>

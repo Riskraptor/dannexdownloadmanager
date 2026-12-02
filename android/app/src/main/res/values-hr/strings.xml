@@ -210,6 +210,7 @@
     <string name="player_title">Player</string>
     <string name="open_file_summary">Videozapis ili zvuk na ovom telefonu</string>
     <string name="library_continue">Nastavi</string>
+    <string name="library_forget">Ukloni %1$s iz Nastavi</string>
     <string name="library_left_at">Na %1$s od %2$s</string>
     <string name="library_phone">Na ovom telefonu</string>
     <string name="library_torrents">Iz torrenata</string>

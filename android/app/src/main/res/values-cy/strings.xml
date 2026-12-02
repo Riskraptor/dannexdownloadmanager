@@ -213,6 +213,7 @@
     <string name="player_title">Chwaraewr</string>
     <string name="open_file_summary">Fideo neu sain ar y ffôn hwn</string>
     <string name="library_continue">Parhau</string>
+    <string name="library_forget">Tynnu %1$s o Parhau</string>
     <string name="library_left_at">Ar %1$s o %2$s</string>
     <string name="library_phone">Ar y ffôn hwn</string>
     <string name="library_torrents">O torentau</string>

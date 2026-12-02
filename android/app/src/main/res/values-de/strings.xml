@@ -209,6 +209,7 @@
     <string name="player_title">Player</string>
     <string name="open_file_summary">Ein Video oder ein Lied auf diesem Telefon</string>
     <string name="library_continue">Weiterschauen</string>
+    <string name="library_forget">%1$s aus „Weiter“ entfernen</string>
     <string name="library_left_at">Bei %1$s von %2$s</string>
     <string name="library_phone">Auf diesem Telefon</string>
     <string name="library_torrents">Aus Torrents</string>

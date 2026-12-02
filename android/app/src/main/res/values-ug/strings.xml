@@ -209,6 +209,7 @@
     <string name="player_title">پլեير</string>
     <string name="open_file_summary">بۇ تېلېفوندىكى ۋىدېئو ياكі ئاۋاز</string>
     <string name="library_continue">داۋاملاشتۇرۇش</string>
+    <string name="library_forget">%1$s نى «داۋاملاشتۇرۇش» تىزىمىدىن ئۆچۈرۈڭ</string>
     <string name="library_left_at">%2$s ئىچىدىن %1$s دە</string>
     <string name="library_phone">بۇ تېلېفوندا</string>
     <string name="library_torrents">تورېنتلاردىن</string>

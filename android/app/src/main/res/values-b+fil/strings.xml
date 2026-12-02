@@ -209,6 +209,7 @@
     <string name="player_title">Player</string>
     <string name="open_file_summary">Isang video o tunog sa telepono na ito</string>
     <string name="library_continue">Ipagpatuloy</string>
+    <string name="library_forget">Alisin ang %1$s sa Ipagpatuloy</string>
     <string name="library_left_at">Nasa %1$s ng %2$s</string>
     <string name="library_phone">Sa telepono na ito</string>
     <string name="library_torrents">Mula sa torrent</string>

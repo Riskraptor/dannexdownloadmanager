@@ -211,6 +211,7 @@
     <string name="player_title">Cluich</string>
     <string name="open_file_summary">Bhidio no fuaim air an fhòn seo</string>
     <string name="library_continue">Lean air adhart</string>
+    <string name="library_forget">Thoir %1$s air falbh bho Lean air adhart</string>
     <string name="library_left_at">Aig %1$s à %2$s</string>
     <string name="library_phone">Air an fhòn seo</string>
     <string name="library_torrents">Bho torrent</string>

@@ -209,6 +209,7 @@
     <string name="player_title">Speler</string>
     <string name="open_file_summary">Een video of geluid op deze telefoon</string>
     <string name="library_continue">Verder kijken</string>
+    <string name="library_forget">%1$s uit Doorgaan verwijderen</string>
     <string name="library_left_at">Bij %1$s van %2$s</string>
     <string name="library_phone">Op deze telefoon</string>
     <string name="library_torrents">Uit torrents</string>

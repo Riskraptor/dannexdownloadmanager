@@ -210,6 +210,7 @@
     <string name="player_title">Leitor</string>
     <string name="open_file_summary">Um vídeo ou um som neste telemóvel</string>
     <string name="library_continue">Continuar</string>
+    <string name="library_forget">Remover %1$s de Continuar</string>
     <string name="library_left_at">Em %1$s de %2$s</string>
     <string name="library_phone">Neste telemóvel</string>
     <string name="library_torrents">De torrents</string>

@@ -209,6 +209,7 @@
     <string name="player_title">प्लेयर</string>
     <string name="open_file_summary">या फोनवरील व्हिडिओ किंवा आवाज</string>
     <string name="library_continue">पुढे सुरू ठेवा</string>
+    <string name="library_forget">%1$s हे “पुढे सुरू ठेवा” मधून काढा</string>
     <string name="library_left_at">%2$s पैकी %1$s वर</string>
     <string name="library_phone">या फोनवर</string>
     <string name="library_torrents">टॉरंटमधून</string>

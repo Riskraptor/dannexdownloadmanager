@@ -209,6 +209,7 @@
     <string name="player_title">Oynatıcı</string>
     <string name="open_file_summary">Bu telefondaki bir video veya ses</string>
     <string name="library_continue">Devam et</string>
+    <string name="library_forget">%1$s dosyasını Devam Et listesinden kaldır</string>
     <string name="library_left_at">%2$s içinde %1$s</string>
     <string name="library_phone">Bu telefonda</string>
     <string name="library_torrents">Torrent’lerden</string>

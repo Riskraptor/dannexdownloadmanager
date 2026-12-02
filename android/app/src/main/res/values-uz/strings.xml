@@ -209,6 +209,7 @@
     <string name="player_title">Pleyer</string>
     <string name="open_file_summary">Ushbu telefondagi video yoki audio</string>
     <string name="library_continue">Davom etish</string>
+    <string name="library_forget">%1$s ni Davom etish ro‘yxatidan olib tashlash</string>
     <string name="library_left_at">%2$s dan %1$s da</string>
     <string name="library_phone">Telefonda</string>
     <string name="library_torrents">Torrentlardan</string>

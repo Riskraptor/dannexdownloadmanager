@@ -209,6 +209,7 @@
     <string name="player_title">ପ୍ଲେୟାର୍</string>
     <string name="open_file_summary">ଏହି ଫୋନ୍‌ରେ ଥିବା ଗୋଟିଏ ଭିଡିଓ ବା ଶବ୍ଦ</string>
     <string name="library_continue">ଜାରି ରଖନ୍ତୁ</string>
+    <string name="library_forget">%1$s କୁ ଜାରି ରଖୁନରୁ ହଟାନ୍ତୁ</string>
     <string name="library_left_at">%2$s ମଧ୍ୟରୁ %1$s ରେ</string>
     <string name="library_phone">ଏହି ଫୋନ୍‌ରେ</string>
     <string name="library_torrents">ଟରେଣ୍ଟରୁ</string>

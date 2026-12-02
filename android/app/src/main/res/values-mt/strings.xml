@@ -212,6 +212,7 @@
     <string name="player_title">Player</string>
     <string name="open_file_summary">Video jew leħen minn dan it-telefon</string>
     <string name="library_continue">Kompli</string>
+    <string name="library_forget">Neħħi %1$s minn Kompli</string>
     <string name="library_left_at">F’%1$s minn %2$s</string>
     <string name="library_phone">Fuq dan it-telefon</string>
     <string name="library_torrents">Mit-torrents</string>

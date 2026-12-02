@@ -209,6 +209,7 @@
     <string name="player_title">প্লেয়ার</string>
     <string name="open_file_summary">এই ফোনের একটি ভিডিও বা শব্দ</string>
     <string name="library_continue">চালিয়ে যান</string>
+    <string name="library_forget">%1$s-কে “চালিয়ে যান” থেকে সরান</string>
     <string name="library_left_at">%1$s / %2$s</string>
     <string name="library_phone">এই ফোনে</string>
     <string name="library_torrents">টরেন্ট থেকে</string>

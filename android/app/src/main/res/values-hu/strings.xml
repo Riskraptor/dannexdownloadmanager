@@ -209,6 +209,7 @@
     <string name="player_title">Lejátszó</string>
     <string name="open_file_summary">Videó vagy hang ezen a telefonon</string>
     <string name="library_continue">Folytatás</string>
+    <string name="library_forget">Eltávolítás a Folytatás listából: %1$s</string>
     <string name="library_left_at">%1$s / %2$s</string>
     <string name="library_phone">Ezen a telefonon</string>
     <string name="library_torrents">Torrentekből</string>

@@ -209,6 +209,7 @@
     <string name="player_title">Spelare</string>
     <string name="open_file_summary">En video eller ett ljud på den här telefonen</string>
     <string name="library_continue">Fortsätt</string>
+    <string name="library_forget">Ta bort %1$s från Fortsätt</string>
     <string name="library_left_at">Vid %1$s av %2$s</string>
     <string name="library_phone">På den här telefonen</string>
     <string name="library_torrents">Från torrents</string>

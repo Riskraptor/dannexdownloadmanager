@@ -209,6 +209,7 @@
     <string name="player_title">ᏩᏍᏗᏱ</string>
     <string name="open_file_summary">ᎠᏂᏍᎦᏯ ᏗᏆᏛᎾ ᎾᏍᎩ ᏗᏁᏍᏗ ᏥᏍᎩ ᎢᏳ</string>
     <string name="library_continue">ᏗᏓᏁᏗ</string>
+    <string name="library_forget">ᏧᏬᏍᏗ %1$s ᎾᏍᎩ Continue ᏗᏓᎴᏅᏛ</string>
     <string name="library_left_at">ᏥᏍᎩ %1$s ᎾᏍᎩ %2$s</string>
     <string name="library_phone">ᏗᏆᏛᎾ ᎠᏂᏍᎦᏯ</string>
     <string name="library_torrents">ᏗᏂᏁᏗ ᎠᏂᏍᎦᏯ</string>

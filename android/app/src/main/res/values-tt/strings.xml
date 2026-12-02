@@ -208,6 +208,7 @@
     <string name="player_title">Плеер</string>
     <string name="open_file_summary">Бу телефондагы видео яки аудио</string>
     <string name="library_continue">Дәвам итү</string>
+    <string name="library_forget">%1$s «Дәвам итү»дән алыру</string>
     <string name="library_left_at">%1$s / %2$s урында</string>
     <string name="library_phone">Бу телефонда</string>
     <string name="library_torrents">Торрентлардан</string>

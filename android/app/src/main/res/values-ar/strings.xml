@@ -213,6 +213,7 @@
     <string name="player_title">المشغل</string>
     <string name="open_file_summary">فيديو أو صوت على هذا الهاتف</string>
     <string name="library_continue">متابعة</string>
+    <string name="library_forget">إزالة %1$s من «متابعة»</string>
     <string name="library_left_at">عند %1$s من %2$s</string>
     <string name="library_phone">على هذا الهاتف</string>
     <string name="library_torrents">من التورنتات</string>

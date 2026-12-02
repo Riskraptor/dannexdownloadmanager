@@ -209,6 +209,7 @@
     <string name="player_title">प्लेयर</string>
     <string name="open_file_summary">इस फ़ोन पर मौजूद कोई वीडियो या ध्वनि</string>
     <string name="library_continue">जारी रखें</string>
+    <string name="library_forget">%1$s को जारी रखें से हटाएँ</string>
     <string name="library_left_at">%2$s में से %1$s पर</string>
     <string name="library_phone">इस फ़ोन पर</string>
     <string name="library_torrents">टॉरेंट से</string>

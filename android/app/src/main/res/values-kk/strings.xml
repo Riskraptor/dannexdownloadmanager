@@ -209,6 +209,7 @@
     <string name="player_title">Ойнatқыш</string>
     <string name="open_file_summary">Осы телефондағы бейне немесе дыбыс</string>
     <string name="library_continue">Жалғастыру</string>
+    <string name="library_forget">«%1$s» файлын Жалғастыру тізімінен алып тастау</string>
     <string name="library_left_at">%2$s ішінен %1$s</string>
     <string name="library_phone">Осы телефонда</string>
     <string name="library_torrents">Торренттерден</string>

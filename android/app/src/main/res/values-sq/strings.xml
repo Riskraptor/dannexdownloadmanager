@@ -209,6 +209,7 @@
     <string name="player_title">Luajtësi</string>
     <string name="open_file_summary">Një video ose tingull në këtë telefon</string>
     <string name="library_continue">Vazhdo</string>
+    <string name="library_forget">Hiq %1$s nga “Vazhdo”</string>
     <string name="library_left_at">Te %1$s nga %2$s</string>
     <string name="library_phone">Në këtë telefon</string>
     <string name="library_torrents">Nga torrentët</string>

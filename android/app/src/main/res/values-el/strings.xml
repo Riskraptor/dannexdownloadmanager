@@ -209,6 +209,7 @@
     <string name="player_title">Αναπαραγωγή</string>
     <string name="open_file_summary">Ένα βίντεο ή ένα ηχητικό αρχείο σε αυτό το τηλέφωνο</string>
     <string name="library_continue">Συνέχεια</string>
+    <string name="library_forget">Αφαίρεση του %1$s από τη Συνέχεια</string>
     <string name="library_left_at">Στο %1$s από %2$s</string>
     <string name="library_phone">Σε αυτό το τηλέφωνο</string>
     <string name="library_torrents">Από torrent</string>

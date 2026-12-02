@@ -438,6 +438,8 @@
     <string name="open_file_summary">A video or a sound on this phone</string>
     <!-- The Player tab: where the person left off. -->
     <string name="library_continue">Continue</string>
+    <!-- The Player tab, Continue: the button that takes a video off the list (its place in it is forgotten, the file stays), for screen readers; %1$s its name. -->
+    <string name="library_forget">Remove %1$s from Continue</string>
     <!-- Under a file left part way: %1$s where, %2$s its length. -->
     <string name="library_left_at">At %1$s of %2$s</string>
     <!-- The Player tab: files on this phone. -->

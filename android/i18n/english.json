@@ -206,6 +206,7 @@
  "player_title": "Player",
  "open_file_summary": "A video or a sound on this phone",
  "library_continue": "Continue",
+ "library_forget": "Remove %1$s from Continue",
  "library_left_at": "At %1$s of %2$s",
  "library_phone": "On this phone",
  "library_torrents": "From torrents",
