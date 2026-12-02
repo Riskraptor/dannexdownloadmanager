@@ -387,7 +387,9 @@
     var uad = navigator.userAgentData;
     var platform = ((uad && uad.platform) || navigator.platform || "").toLowerCase();
     var ua = (navigator.userAgent || "").toLowerCase();
-    if (/android|iphone|ipad|ipod|mobile/.test(ua) || (uad && uad.mobile)) return "mobile";
+    // Android has DDM's own app; other phones see that DDM is a program for a computer.
+    if (/android/.test(ua) || platform === "android") return "android";
+    if (/iphone|ipad|ipod|mobile/.test(ua) || (uad && uad.mobile)) return "mobile";
     // iPadOS reports a Mac; a touch screen gives it away.
     if (platform.indexOf("mac") === 0 && navigator.maxTouchPoints > 1) return "mobile";
     if (platform.indexOf("win") === 0 || ua.indexOf("windows") >= 0) return "windows";
@@ -400,6 +402,11 @@
   if (os === "mobile") {
     each("[data-mobile-note]", function (el) { el.hidden = false; });
     return;
+  }
+  // On Android: its own steps are on the app's page; the computer's (Run it...) go.
+  if (os === "android") {
+    each("[data-android-note]", function (el) { el.hidden = false; });
+    each("[data-computer-steps]", function (el) { el.hidden = true; });
   }
   var card = document.querySelector('.os-card[data-os="' + os + '"]');
   each(".os-card", function (el) { el.classList.toggle("current", el === card); });

@@ -14,15 +14,6 @@ DDM downloads BitTorrent files from magnet links and `.torrent` files. Torrents 
 6. To watch a video while it downloads, tick **Download in order** (see [Download in order](#download-in-order)).
 7. Click **Download Now**, or **Later** to add it to the list without starting.
 
-### Long file names
-
-The window is wide, and the names get most of it. A name that is still too long is cut in its middle, so you see its start and its end (an episode's number, the extension), and it shows whole, with its folders, when you point at it.
-
-- **Widen the names:** drag the line between **Name** and **Type** in the list's header. Double-click it to fit the names shown. Each Add torrent you open afterwards keeps that width until DDM closes.
-- **See a whole name:** click a file. Its whole path in the torrent shows under the list, with its size and what it is, on two lines if it needs them. Right-click it to copy it.
-
-A torrent of thousands of files opens in a moment: DDM builds its tree once and draws only the rows you see.
-
 <!-- steps -->
 
 1. ![Add torrent with a torrent's files as a folder tree, the folder they go to, and Download Now](images/help/torrent-add.webp)
@@ -43,6 +34,15 @@ Only the files you tick are downloaded. A torrent comes in pieces, and a piece c
 If some of the torrent's files are already in the folder, DDM asks before using them. **Yes** keeps them for the torrent: DDM checks them, keeps what matches the torrent and downloads the rest, which is how you continue a download started elsewhere or share files you already have. **No** (the default) goes back, so you can choose another folder and nothing of yours is overwritten.
 
 DDM refuses a torrent with file names your system can't write safely, says which name, and writes nothing. What others can see, the network switches in **Torrent settings**, blocklists and proxies: [Torrents and your security](torrent-security.md).
+
+### Long file names
+
+The window is wide, and the names get most of it. A name that is still too long is cut in its middle, so you see its start and its end (an episode's number, the extension), and it shows whole, with its folders, when you point at it.
+
+- **Widen the names:** drag the line between **Name** and **Type** in the list's header. Double-click it to fit the names shown. Each Add torrent you open afterwards keeps that width until DDM closes.
+- **See a whole name:** click a file. Its whole path in the torrent shows under the list, with its size and what it is, on two lines if it needs them. Right-click it to copy it.
+
+A torrent of thousands of files opens in a moment: DDM builds its tree once and draws only the rows you see.
 
 ## While it downloads
 

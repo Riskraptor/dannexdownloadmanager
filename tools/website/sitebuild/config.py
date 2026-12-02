@@ -146,6 +146,9 @@ FILES = {
     "chromium": f"{RELEASE}-extension-chromium.zip",
     "firefox": f"{RELEASE}-extension-firefox.xpi",
     "sums": f"{REPO}/releases/download/v{VERSION}/SHA256SUMS.txt",
+    # The phone app: one name on every release, so the latest's link always finds it (as the app's
+    # own updates do).
+    "apk": f"{REPO}/releases/latest/download/dannex-android.apk",
 }
 
 # Every page built, for the sitemap: (path, priority).

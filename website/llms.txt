@@ -17,6 +17,7 @@ Key facts:
 ## Pages
 
 - [Download](https://dannex.kavangi.co.ke/download.html): Windows installer and portable zip, macOS .dmg, Linux AppImage/.deb/.rpm/.tar.gz, browser extension, checksums
+- [DDM for Android](https://dannex.kavangi.co.ke/android.html): the phone app (Android 6 and later): downloads, torrents and Dannex Player on the phone, and the computer's DDM from anywhere
 - [Free IDM alternative](https://dannex.kavangi.co.ke/idm-alternative.html): Dannex Download Manager as a free, open-source alternative to Internet Download Manager, compared side by side with IDM and with nine other free download managers (Free Download Manager, AB Download Manager, Motrix, Neat Download Manager, Prism, JDownloader 2, Xtreme Download Manager, Gopeed, DOWNitUP)
 - [What it does](https://dannex.kavangi.co.ke/features/): a page for each feature, with its window, where it is in the app and what it can't do yet
 - [Themes](https://dannex.kavangi.co.ke/themes.html): every built-in theme, light and dark, and how to make your own

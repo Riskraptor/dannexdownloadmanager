@@ -8,7 +8,7 @@
 
 <p align="center">
   <b>The download manager you already know how to use</b>, with a player, a library, mirrors and
-  your other computers working for you. Windows, Linux and macOS. Open source.
+  your other computers working for you. Windows, Linux, macOS and Android. Open source.
 </p>
 
 <p align="center">⬇️ <a href="https://github.com/Riskraptor/dannexdownloadmanager/releases/latest"><b>Download the latest release</b></a> · 📖 <a href="https://dannex.kavangi.co.ke/help/"><b>User guide</b></a> · 🌐 <a href="https://dannex.kavangi.co.ke/"><b>Website</b></a> · 📰 <a href="CHANGELOG.md"><b>What's new</b></a></p>
@@ -17,6 +17,7 @@
   <a href="https://github.com/Riskraptor/dannexdownloadmanager/releases/latest"><img src="https://img.shields.io/badge/Download%20for-Windows-2a78d6?style=flat-square&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0id2hpdGUiPjxwYXRoIGQ9Ik0yIDMuNWw4LjUtMS4ydjguMkgyek0xMS41IDIuMkwyMiAuOHY5LjdIMTEuNXpNMiAxMS41aDguNXY4LjJMMiAxOC41ek0xMS41IDExLjVIMjJ2OS43bC0xMC41LTEuNHoiLz48L3N2Zz4%3D" alt="Download for Windows" height="34"></a>
   <a href="https://github.com/Riskraptor/dannexdownloadmanager/releases/latest"><img src="https://img.shields.io/badge/Download%20for-macOS-2a78d6?style=flat-square&logo=apple&logoColor=white" alt="Download for macOS" height="34"></a>
   <a href="https://github.com/Riskraptor/dannexdownloadmanager/releases/latest"><img src="https://img.shields.io/badge/Download%20for-Linux-2a78d6?style=flat-square&logo=linux&logoColor=white" alt="Download for Linux" height="34"></a>
+  <a href="https://dannex.kavangi.co.ke/android.html"><img src="https://img.shields.io/badge/Get%20it%20for-Android-2a78d6?style=flat-square&logo=android&logoColor=white" alt="Get it for Android" height="34"></a>
 </p>
 
 <p align="center">
@@ -58,45 +59,36 @@
   <a href="LICENSE"><img src="https://img.shields.io/github/license/Riskraptor/dannexdownloadmanager" alt="GPL-3.0 license"></a>
 </p>
 
-| 🚀 [Download](#download) | ✨ [New in 2.1](#new-in-21) | ⚡ [Why switch](#why-switch-from-idm) | 🧰 [Everything it does](#everything-it-does) | 🖼️ [Screenshots](#screenshots) | 📜 [Help](docs/README.md) |
+| 🚀 [Download](#download) | ✨ [New in 2.2](#new-in-22) | ⚡ [Why switch](#why-switch-from-idm) | 🧰 [Everything it does](#everything-it-does) | 🖼️ [Screenshots](#screenshots) | 📜 [Help](docs/README.md) |
 | --- | --- | --- | --- | --- | --- |
 
-## New in 2.1
+## New in 2.2
 
-The biggest release yet: DDM now plays what it downloads, finds faster sources on its own, and
-gets your other computers and your phone to help.
+DDM comes to your phone, and reaches your computer from anywhere.
 
 <table>
   <tr>
-    <td width="50%" valign="top">🎬 <b>Dannex Player</b><br>Watch a torrent while it downloads, or without keeping it at all (<b>Watch now</b>). Subtitles in your language, the next episode at once, every file where you left it.</td>
-    <td width="50%" valign="top">📚 <b>Library</b><br><b>Continue watching</b>, your series by season with the next episode ready, movies and music, with thumbnails. One click plays.</td>
+    <td width="50%" valign="top">📱 <b>DDM for Android</b><br>Downloads, torrents that play while they download, and Dannex Player on the phone, for every Android from 6. Share a link to DDM from any app. (<a href="https://dannex.kavangi.co.ke/android.html">Get it</a>)</td>
+    <td width="50%" valign="top">🌍 <b>Your computer, from anywhere</b><br>A paired phone reaches DDM at home or on mobile data, behind any router, with nothing to set up: add downloads, search torrents, play the computer's videos.</td>
   </tr>
   <tr>
-    <td valign="top">🚀 <b>Mirrors, all at once</b><br>DDM finds other servers with the same file, proves each one has exactly it, and downloads from all of them: up to <b>7× faster</b> from a slow server.</td>
-    <td valign="top">🏠 <b>LAN Boost</b><br>Your computers share their downloads at home-network speed: a file one already has reaches the other in seconds, checked piece by piece.</td>
+    <td valign="top">🔁 <b>Files both ways</b><br>The phone sends files to the computer, into the folder you pick, resumed after a drop. The computer sends files and links back, delivered when the phone returns.</td>
+    <td valign="top">🔗 <b>Refresh download address, as IDM and more</b><br>DDM looks for the new link on the download's page by itself. Else you click it there once, and the same download goes on.</td>
   </tr>
   <tr>
-    <td valign="top">📺 <b>YouTube, instantly</b><br>The button before the video plays, every quality about a second after the click, whole playlists, and stereo sound instead of 5.1 at three times the size.</td>
-    <td valign="top">🔔 <b>Subscriptions</b><br>Channels, playlists and podcasts whose new episodes download by themselves, never twice.</td>
+    <td valign="top">🧲 <b>Torrent search</b><br>Torrents DDM finds on the BitTorrent network, searched on your computer as you type. <b>Add torrent</b> or <b>Watch now</b> in a click. Off until you turn it on.</td>
+    <td valign="top">🎞️ <b>Streams without yt-dlp</b><br>DDM reads a page player's stream (HLS, DASH) and downloads it itself, and a stream that drops goes on where it was.</td>
   </tr>
   <tr>
-    <td valign="top">📱 <b>Share from your phone</b><br><b>Share → Dannex</b> in any app sends the link home, and finished files go back to the phone.</td>
-    <td valign="top">🎵 <b>Convert and send</b><br>MP3, M4A, an MP4 for phones or a smaller video, then to OneDrive, Google Drive, Dropbox or iCloud Drive: by itself, per category.</td>
-  </tr>
-  <tr>
-    <td valign="top">📶 <b>Smart on any network</b><br>Waits on metered data, makes room for your calls and games, keeps to your data plan, and <b>Why is it slow?</b> names the cause with a one-click fix.</td>
-    <td valign="top">🛡️ <b>Safe by default</b><br>Every file marked with where it came from, its SHA-256 at hand, VirusTotal with your own key, and a warning before a program dressed as a document opens.</td>
-  </tr>
-  <tr>
-    <td valign="top">🔗 <b>Link grabber, rebuilt</b><br>One clean list, as in IDM: every file under its real name and size, split archives grouped, dead links and pages left out.</td>
-    <td valign="top">💬 <b>Find subtitles</b><br>In your language, synced to your exact file, loaded into the player at once.</td>
+    <td valign="top">📂 <b>A temporary folder of its own</b><br>Unfinished downloads wait in DDM's own folder, as in IDM: your folders show only finished files.</td>
+    <td valign="top">🧩 <b>One click on the extension</b><br>The toolbar button turns DDM off or on, like IDM's. The page's video and all its links are on its right-click menu.</td>
   </tr>
 </table>
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/images/player.webp" alt="The Dannex Player playing Sintel, with its control bar and subtitle tracks"><br><sub><b>Dannex Player</b>: a torrent playing while it downloads, with nine subtitle languages.</sub></td>
-    <td width="50%"><img src="docs/images/link-grabber.webp" alt="The Link grabber: a page's links in one list with real names, sizes and a split archive grouped"><br><sub><b>Link grabber</b>: a page's files in one list, each under its real name and size.</sub></td>
+    <td width="70%"><img src="docs/images/refresh-address.webp" alt="Two downloads whose links expired, each waiting for a new address, with Paste a link instead and Cancel"><br><sub><b>Refresh download address</b>: two expired links waiting for the new one, clicked in the browser or pasted.</sub></td>
+    <td width="30%"><img src="docs/images/android-share.webp" alt="DDM for Android's Download with DDM sheet over its Downloads tab"><br><sub><b>DDM for Android</b>: Share → DDM in any app.</sub></td>
   </tr>
 </table>
 
@@ -142,6 +134,7 @@ programs at their default settings ([how we measured](#the-benchmark-in-detail))
   <a href="https://github.com/Riskraptor/dannexdownloadmanager/releases/latest"><img src="https://img.shields.io/badge/Download%20for-Windows-2a78d6?style=flat-square&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0id2hpdGUiPjxwYXRoIGQ9Ik0yIDMuNWw4LjUtMS4ydjguMkgyek0xMS41IDIuMkwyMiAuOHY5LjdIMTEuNXpNMiAxMS41aDguNXY4LjJMMiAxOC41ek0xMS41IDExLjVIMjJ2OS43bC0xMC41LTEuNHoiLz48L3N2Zz4%3D" alt="Download for Windows" height="34"></a>
   <a href="https://github.com/Riskraptor/dannexdownloadmanager/releases/latest"><img src="https://img.shields.io/badge/Download%20for-macOS-2a78d6?style=flat-square&logo=apple&logoColor=white" alt="Download for macOS" height="34"></a>
   <a href="https://github.com/Riskraptor/dannexdownloadmanager/releases/latest"><img src="https://img.shields.io/badge/Download%20for-Linux-2a78d6?style=flat-square&logo=linux&logoColor=white" alt="Download for Linux" height="34"></a>
+  <a href="https://dannex.kavangi.co.ke/android.html"><img src="https://img.shields.io/badge/Get%20it%20for-Android-2a78d6?style=flat-square&logo=android&logoColor=white" alt="Get it for Android" height="34"></a>
 </p>
 
 On the [download page](https://github.com/Riskraptor/dannexdownloadmanager/releases/latest), pick
@@ -153,6 +146,7 @@ one:
 | `...-portable.zip` | You want DDM on a USB stick or without installing: unzip and run. Everything stays in its folder. |
 | `...-x64.zip` | You want the plain programs without an installer. |
 | `...-extension-chromium.zip` | You want to add the browser extension by hand (Chrome, Edge, Brave, Opera, Vivaldi). ([how](docs/guide-catch-browser-downloads.md)) |
+| `dannex-android.apk` | You want DDM on your phone (Android 6 and later). ([how](https://dannex.kavangi.co.ke/android.html)) |
 
 > [!NOTE]
 > Windows may say *"Windows protected your PC"* the first time, because this early version isn't
@@ -313,7 +307,9 @@ right-to-left window.
 - **Catches downloads** from Firefox, Chrome, Edge, Brave, Opera, Vivaldi and Helium, and gives
   them back to the browser when DDM isn't running.
 - **Link grabber** for a page's thousands of links, archives extracted when they're in.
-- **Your phone:** share links to DDM from any app, get files back, or control DDM remotely.
+- **Your phone:** [DDM for Android](https://dannex.kavangi.co.ke/android.html) downloads on the
+  phone and reaches your computer from anywhere: add downloads, search torrents, send files both
+  ways, watch.
 - **On a server:** run DDM without a window on a NAS (Docker, Unraid) ([how](docs/server.md)).
 - **Debrid accounts** (Real-Debrid, AllDebrid, Premiumize, TorBox; experimental) for file-host links.
 
@@ -349,6 +345,10 @@ Step by step: [your first download](docs/guide-first-download.md) ·
 ## Screenshots
 
 <table>
+  <tr>
+    <td width="50%"><img src="docs/images/player.webp" alt="The Dannex Player playing Sintel, with its control bar and subtitle tracks"><br><sub><b>Dannex Player</b>: a torrent playing while it downloads, with nine subtitle languages.</sub></td>
+    <td width="50%"><img src="docs/images/link-grabber.webp" alt="The Link grabber: a page's links in one list with real names, sizes and a split archive grouped"><br><sub><b>Link grabber</b>: a page's files in one list, each under its real name and size.</sub></td>
+  </tr>
   <tr>
     <td width="50%"><img src="docs/images/video-button-youtube.webp" alt="The Download video button over a YouTube video in Chrome"><br><sub><b>One click on YouTube</b>: the Download video button appears over the video.</sub></td>
     <td width="50%"><img src="docs/images/video-button-page.webp" alt="The Download video button over a video file playing in Chrome"><br><sub><b>Any video on any page</b>: drag the button where you like, it stays there.</sub></td>

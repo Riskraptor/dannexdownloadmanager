@@ -3,7 +3,7 @@ name: Remote control
 title: Control your downloads from your phone
 headline: Add a download from the couch.
 line: Paste a link on your phone and the computer downloads it. Watch and pause from anywhere at home.
-lede: Your phone opens a small page that DDM itself serves on your home network. Paste a link, a magnet link or a torrent file, and watch it download on the computer. Nothing to install on the phone, and no outside service.
+lede: Your phone opens a small page that DDM itself serves on your home network. Paste a link, a magnet link or a torrent file, and watch it download on the computer. Nothing to install on the phone, and no outside service. On Android, DDM's own app does more, from anywhere.
 description: Control Dannex Download Manager from your phone on your home network: add links and torrents, pause and start downloads, run queues. Paired devices only.
 group: network
 order: 230
@@ -49,9 +49,14 @@ windows on the computer or see your folders.
 
 ## Away from home
 
-Don't open it to the internet through your router. To reach it while you're away, use a VPN to
-your home network, such as WireGuard or Tailscale; with Tailscale, choose its address under
-**Listen on**. The first time, Windows may ask whether DDM may use the network: allow it on
+[DDM for Android](/android.html) reaches your computer from anywhere, on mobile data or another
+network, with nothing to set up: directly when it can, else through a relay that passes only
+encrypted data along (**Options → Remote → Files and reach...**). It also searches the computer's
+torrents, plays its downloads and sends files both ways.
+
+The page in a phone's browser stays on your home network. Don't open it to the internet through
+your router: to reach it while you're away, use a VPN to your home network, such as WireGuard or
+Tailscale; with Tailscale, choose its address under **Listen on**. The first time, Windows may ask whether DDM may use the network: allow it on
 private networks, or the phone can't reach DDM.
 
 To run DDM on a home server instead, see [Server mode](/features/server.html).

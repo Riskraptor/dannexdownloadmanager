@@ -42,12 +42,13 @@
           <p class="ticket-meta" data-os-meta>setup.exe · {{SETUP_SIZE}} · Windows 10 and 11, 64-bit</p>
           <p class="ticket-ver">Version {{VERSION}} · <a href="/news.html">what's new</a> · <a href="#all-files">other systems and files</a></p>
           <p class="fine" data-mobile-note hidden>It's a program for your computer: open this page there to download it.</p>
+          <p class="fine" data-android-note hidden>The app for your phone: <a href="/android.html">how to install it and pair your computer</a>.</p>
         </div>
       </div>
       <!--@os-data-->
     </section>
 
-    <section class="sec then" aria-labelledby="then-title">
+    <section class="sec then" aria-labelledby="then-title" data-computer-steps>
       <div class="wrap">
         <h2 id="then-title" class="sr-only">Then</h2>
         <ol class="three" role="list">
@@ -91,6 +92,12 @@
               <li><b>First start</b><span>Not notarized by Apple yet: right-click the app and choose Open (macOS 15 and later: System Settings → Privacy &amp; Security → Open Anyway).</span></li>
             </ul>
           </section>
+          <section class="tt-group" id="android" aria-labelledby="tt-android">
+            <h3 id="tt-android"><svg class="os-ico" aria-hidden="true"><use href="#os-android"/></svg>Android <small>6 and later</small></h3>
+            <ul role="list">
+              <li><a href="{{FILE_APK}}">The phone app <small translate="no">dannex-android.apk</small></a><span>Downloads, torrents and Dannex Player on the phone, and your computer's DDM from anywhere (<a href="/android.html">how to install it</a>).</span></li>
+            </ul>
+          </section>
           <section class="tt-group" id="extension" aria-labelledby="tt-ext">
             <h3 id="tt-ext"><img src="/assets/browsers/chrome.svg" width="20" height="20" alt="">Browser extension</h3>
             <ul role="list">
@@ -113,6 +120,7 @@
         <li><b>Windows 10 or 11</b>, 64-bit, and about 100 MB of disk space.</li>
         <li><b>Linux</b> on x86-64 with a desktop session, X11 or Wayland.</li>
         <li><b>macOS 11</b> or later, on Apple Silicon or Intel (experimental).</li>
+        <li><b>Android 6</b> or later for the phone app.</li>
         <li>For video pages, DDM downloads yt-dlp (and ffmpeg if you want merged qualities) the first time you need them.</li>
       </ul>
 
