@@ -15,6 +15,14 @@ pub struct Torrents {
     api: Api,
     /// Through a proxy: UDP trackers are dropped (`trackers::allowed`).
     proxied: bool,
+    /// Tests (`Config::offline`): a magnet link's peers on this computer are asked too
+    /// (`magnet::peers`), and its trackers are scraped there (`scrape`).
+    pub(crate) local: bool,
+    /// DDM's own requests' HTTP client (`crate::http`: the session's proxy and adapter), for
+    /// trackers' scrapes; None when it couldn't be built.
+    http: Option<reqwest::Client>,
+    /// The address the session is held to (`Config::bind`): a scrape's UDP leaves from it.
+    bind_ip: Option<std::net::IpAddr>,
     /// One add at a time: librqbit gives a new torrent the saved ids' highest plus one, so two
     /// adds at once both took id 0, and the second was answered "already managed" with the
     /// first one's handle: it was never added (two torrents started together, #39).
@@ -33,7 +41,17 @@ pub struct Torrents {
     pause_after_check: Arc<std::sync::Mutex<std::collections::HashSet<String>>>,
     /// Each torrent's chosen files, for its storage: unticked files never reach its folder.
     parking: Arc<parking::Registry>,
+    /// Each torrent's files and piece size by info hash, read from its metadata once
+    /// ([`Torrents::seen_files_shared`]).
+    files_cache: FilesCache,
 }
+
+/// A torrent's files (as in `Meta::files`), shared; which are chosen (None: all); its piece size
+/// ([`Torrents::seen_files_shared`]).
+pub type SeenFiles = (Arc<Vec<FileEntry>>, Option<Vec<usize>>, u32);
+
+/// Each torrent's files and piece size, by info hash.
+type FilesCache = std::sync::Mutex<std::collections::HashMap<String, (Arc<Vec<FileEntry>>, u32)>>;
 
 pub(crate) type Handle = Arc<librqbit::ManagedTorrent>;
 

@@ -10,8 +10,10 @@
 //!
 //! What it takes: the session listening (Torrent settings → accept connections from peers, on
 //! by default; never through a proxy, where librqbit doesn't listen). A web seed on this
-//! computer or the local network is never asked (`trackers::allowed`, as for trackers). Not
-//! served: BEP 17 (`httpseeds`, Hoffman-style server scripts), and a magnet link's `ws=`.
+//! computer or the local network is never asked (`trackers::allowed`, as for trackers). A magnet
+//! link's web seeds (`ws=`) are served the same way: its metadata's .torrent carries them as
+//! its `url-list` (`Torrents::metadata`). Not served: BEP 17 (`httpseeds`, Hoffman-style server
+//! scripts).
 
 use std::collections::{HashMap, VecDeque};
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr};
@@ -237,35 +239,11 @@ pub(crate) fn start(session: &Arc<Session>, cfg: &crate::Config) {
     });
 }
 
-/// How web seeds are asked: through the session's adapter (`Config::bind`), with DDM's TLS
-/// setup (`mdm_engine::tls`) and the session's client name. A redirect is followed only to an
-/// address a web seed could have (`usable`: never into this computer or the local network,
+/// How web seeds are asked (`crate::http`): through the session's adapter, a redirect followed
+/// only to an address a web seed could have (never into this computer or the local network,
 /// unless `local`).
 fn client(cfg: &crate::Config, local: bool) -> Option<reqwest::Client> {
-    let redirects = reqwest::redirect::Policy::custom(move |attempt| {
-        let to = attempt.url().as_str().to_owned();
-        if attempt.previous().len() >= 10 || usable(&[to], local).is_empty() {
-            attempt.stop()
-        } else {
-            attempt.follow()
-        }
-    });
-    let mut b = reqwest::Client::builder()
-        .user_agent(format!(
-            "DannexDownloadManager/{}.{}",
-            env!("CARGO_PKG_VERSION_MAJOR"),
-            env!("CARGO_PKG_VERSION_MINOR")
-        ))
-        .redirect(redirects)
-        .connect_timeout(Duration::from_secs(10))
-        .read_timeout(Duration::from_secs(30));
-    match &cfg.bind {
-        Some(crate::Bind::Address(ip)) => b = b.local_address(*ip),
-        #[cfg(any(target_os = "linux", target_os = "macos"))]
-        Some(crate::Bind::Device { name, .. }) => b = b.interface(name),
-        _ => {}
-    }
-    mdm_engine::tls::configure(b).build().ok()
+    crate::http::client(cfg, local, false)
 }
 
 /// Each torrent's web seeds as last read (by info hash), and each web seed being served or

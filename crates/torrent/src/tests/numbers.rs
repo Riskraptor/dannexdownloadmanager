@@ -255,3 +255,45 @@ async fn a_torrents_own_limit_holds_it_back() {
     seeder.stop().await;
     leecher.stop().await;
 }
+
+/// A peer's speeds are told from how its counts grow between readings: nothing at the first
+/// reading, then its bytes over the time since, smoothed; a connection made again starts over,
+/// and a peer gone is forgotten.
+#[test]
+fn a_peers_speeds_follow_its_counts() {
+    let rates = PeerRates::default();
+    let peer = |fetched: u64, uploaded: u64| Peer {
+        addr: "203.0.113.5:6881".into(),
+        client: None,
+        fetched,
+        uploaded,
+        kind: Some("tcp".into()),
+        down_speed: 0.0,
+        up_speed: 0.0,
+    };
+    let t0 = std::time::Instant::now();
+    let mut now = vec![peer(1_000, 0)];
+    rates.speeds("h", &mut now, t0);
+    assert_eq!((now[0].down_speed, now[0].up_speed), (0.0, 0.0));
+    // A reading too soon after changes nothing yet.
+    let mut soon = vec![peer(2_000, 0)];
+    rates.speeds("h", &mut soon, t0 + Duration::from_millis(200));
+    assert_eq!(soon[0].down_speed, 0.0);
+    // 1 s later: 100,000 bytes in, 10,000 out; half of that at once (smoothed from 0).
+    let mut later = vec![peer(101_000, 10_000)];
+    rates.speeds("h", &mut later, t0 + Duration::from_secs(1));
+    assert_eq!(later[0].down_speed, 50_000.0);
+    assert_eq!(later[0].up_speed, 5_000.0);
+    let mut steady = vec![peer(201_000, 20_000)];
+    rates.speeds("h", &mut steady, t0 + Duration::from_secs(2));
+    assert_eq!(steady[0].down_speed, 75_000.0);
+    // Connected again: its counts start at 0, and so does its speed.
+    let mut again = vec![peer(500, 0)];
+    rates.speeds("h", &mut again, t0 + Duration::from_secs(3));
+    assert_eq!(again[0].down_speed, 0.0);
+    // Gone: forgotten (a new peer at that address starts from nothing).
+    rates.speeds("h", &mut [], t0 + Duration::from_secs(4));
+    let mut back = vec![peer(900_000, 0)];
+    rates.speeds("h", &mut back, t0 + Duration::from_secs(5));
+    assert_eq!(back[0].down_speed, 0.0);
+}

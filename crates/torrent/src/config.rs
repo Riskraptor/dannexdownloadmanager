@@ -13,6 +13,13 @@ pub struct Config {
     pub upnp: bool,
     /// The port to listen on; None: one picked at each start.
     pub port: Option<u16>,
+    /// uTP (BEP 29) besides TCP: peers reached and accepted over UDP on the same port, as most
+    /// of the swarm's clients prefer (it yields to the rest of the network's traffic). It needs
+    /// the session listening: librqbit's uTP connections go out from the listener's socket.
+    pub utp: bool,
+    /// Connect to peers over TCP. Tests turn it off to prove a transfer over uTP alone; people
+    /// have no switch for it.
+    pub tcp: bool,
     /// The address to listen on; None: every address of the computer (IPv4 and IPv6), as
     /// BitTorrent clients do. Tests and test tools set 127.0.0.1: a listener on every address
     /// makes Windows Firewall ask about each new program (each new test build is one).
@@ -69,6 +76,8 @@ impl Config {
             listen: true,
             upnp: true,
             port: None,
+            utp: true,
+            tcp: true,
             listen_ip: None,
             dht: true,
             lsd: true,

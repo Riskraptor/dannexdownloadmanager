@@ -114,7 +114,8 @@ impl Torrents {
             }
             h.wait_until_initialized().await.map_err(engine)?;
         }
-        let before = h.only_files();
+        // A set: asked of every file (tens of thousands in some torrents).
+        let before: Option<HashSet<usize>> = h.only_files().map(|b| b.into_iter().collect());
         let was = |i: usize| before.as_ref().is_none_or(|b| b.contains(&i));
         let ticked: Vec<usize> = list.iter().copied().filter(|i| !was(*i)).collect();
         if !ticked.is_empty() {

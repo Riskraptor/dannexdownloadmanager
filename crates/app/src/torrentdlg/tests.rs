@@ -156,6 +156,8 @@ fn meta(paths: &[(&str, u64)]) -> Meta {
         piece_length: 16384,
         torrent: Vec::new(),
         peers: Vec::new(),
+        private: false,
+        selected: None,
     }
 }
 

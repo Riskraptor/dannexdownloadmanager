@@ -46,6 +46,16 @@ pub(crate) fn bootstrap_nodes(cfg: &Config) -> Vec<String> {
         .unwrap_or_else(|| DHT_BOOTSTRAP.iter().map(|a| (*a).to_owned()).collect())
 }
 
+/// How the listener takes peers: TCP and uTP (BEP 29) on the same port, TCP alone when uTP is
+/// off, uTP alone in a test that turned TCP off.
+pub(crate) fn transport(cfg: &Config) -> librqbit::ListenerMode {
+    match (cfg.tcp, cfg.utp) {
+        (_, false) => librqbit::ListenerMode::TcpOnly,
+        (true, true) => librqbit::ListenerMode::TcpAndUtp,
+        (false, true) => librqbit::ListenerMode::UtpOnly,
+    }
+}
+
 /// The nodes the DHT knows once it is usable: a lookup asks the 8 closest to a torrent.
 pub(crate) const DHT_READY_NODES: usize = 8;
 
@@ -109,13 +119,18 @@ pub(crate) fn saved_port(state_dir: &Path) -> Option<u16> {
 /// Where the session listens, in DDM's log (#650): a listener on every address is one IPv6
 /// socket that takes IPv4 too, which Windows' `netstat -p tcp` (IPv4 only) doesn't list.
 /// `saved_nodes`: the DHT started from the nodes the last session saved (`dht.json`).
-pub(crate) fn log_network(session: &Session, saved_nodes: bool) {
+pub(crate) fn log_network(session: &Session, saved_nodes: bool, mode: librqbit::ListenerMode) {
+    let on = match mode {
+        librqbit::ListenerMode::TcpOnly => "TCP",
+        librqbit::ListenerMode::UtpOnly => "uTP (UDP)",
+        librqbit::ListenerMode::TcpAndUtp => "TCP and uTP (UDP)",
+    };
     match session.listen_addr() {
         Some(a) if a.ip().is_unspecified() && a.is_ipv6() => tracing::info!(
-            "torrents: listening for peers on TCP port {} (every address, IPv4 and IPv6: {a})",
+            "torrents: listening for peers on {on} port {} (every address, IPv4 and IPv6: {a})",
             a.port()
         ),
-        Some(a) => tracing::info!("torrents: listening for peers on TCP {a}"),
+        Some(a) => tracing::info!("torrents: listening for peers on {on} {a}"),
         None => tracing::info!("torrents: not listening for peers (Torrent settings or a proxy)"),
     }
     if let Some(dht) = session.get_dht() {
@@ -233,6 +248,9 @@ impl Torrents {
             None
         };
         let listen = |port: u16| ListenerOptions {
+            // uTP (BEP 29) on the same port as TCP: libtorrent's and µTorrent's peers try it
+            // first. librqbit's outgoing uTP connections leave from this listener's socket.
+            mode: transport(&cfg),
             listen_addr: match ip {
                 Some(ip) => (ip, port).into(),
                 None => {
@@ -264,11 +282,12 @@ impl Torrents {
             // Through a proxy, its own handshake comes first: librqbit's timeout then.
             connect: Some(ConnectionOptions {
                 proxy_url: cfg.proxy.clone(),
+                // TCP off only where uTP can carry the connections (a test of uTP alone).
+                enable_tcp: cfg.tcp || !listening || !cfg.utp,
                 peer_opts: Some(PeerConnectionOptions {
                     connect_timeout: (!proxied).then_some(PEER_CONNECT_TIMEOUT),
                     ..Default::default()
                 }),
-                ..Default::default()
             }),
             concurrent_init_limit: Some(CONCURRENT_CHECKS),
             runtime_worker_threads: Some(BLOCKING_PERMITS),
@@ -332,7 +351,7 @@ impl Torrents {
         // With its causes: "error starting listeners: error binding: …" says why (an adapter's
         // address gone, #143).
         .map_err(|e| engine(format!("{e:#}")))?;
-        log_network(&session, saved_nodes);
+        log_network(&session, saved_nodes, transport(&cfg));
         watch_dht(&session);
         // The torrents' web seeds (BEP 19), served to the session as peers of DDM's own.
         webseed::start(&session, &cfg);
@@ -343,24 +362,30 @@ impl Torrents {
         }
         let api = Api::new(session.clone(), None);
         let checks: Arc<Checks> = Default::default();
+        let rates: Arc<PeerRates> = Default::default();
         // The first reading here, so the torrents restored are known from the start.
-        let first = read_all(&session, &api, &checks, &HashSet::new());
+        let first = read_all(&session, &api, &checks, &rates, &HashSet::new());
         let watch = {
             let (session, api, checks) = (session.clone(), api.clone(), checks.clone());
             watch::Watch::start(first, watch::EVERY, move |wanted| {
-                read_all(&session, &api, &checks, wanted)
+                read_all(&session, &api, &checks, &rates, wanted)
             })
         };
         Ok(Torrents {
             session,
             api,
             proxied,
+            local: cfg.offline,
+            http: crate::http::client(&cfg, cfg.offline, true),
+            // A set listen address (tests, on loopback) is where UDP goes from too.
+            bind_ip: bind_ip.or(cfg.listen_ip),
             adding: tokio::sync::Mutex::new(()),
             session_dir: cfg.state_dir.join("session"),
             checks,
             watch,
             pause_after_check: Default::default(),
             parking,
+            files_cache: Default::default(),
         })
     }
 }

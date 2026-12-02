@@ -25,7 +25,7 @@ pub fn read_file(path: &Path) -> std::io::Result<Vec<u8>> {
 
 /// A .torrent file's bytes: a torrent, whose names are safe for this system (`names`).
 pub(crate) fn check_bytes(torrent: &[u8]) -> Result<(), TorrentError> {
-    let meta = librqbit::torrent_from_bytes(torrent).map_err(|_| TorrentError::NotATorrent)?;
+    let meta = librqbit::torrent_from_bytes(torrent).map_err(|_| not_a_torrent(torrent))?;
     safe_names(
         meta.info
             .data
@@ -33,6 +33,22 @@ pub(crate) fn check_bytes(torrent: &[u8]) -> Result<(), TorrentError> {
             .map_err(engine)?
             .iter_file_details(),
     )
+}
+
+/// Why librqbit can't read `torrent`: a v2-only torrent says so (`V2Only`); anything else isn't
+/// a torrent.
+pub(crate) fn not_a_torrent(torrent: &[u8]) -> TorrentError {
+    if crate::magnet::torrent_v2_only(torrent) {
+        TorrentError::V2Only
+    } else {
+        TorrentError::NotATorrent
+    }
+}
+
+/// Whether a .torrent is private (BEP 27): its peers come from its trackers only (librqbit asks
+/// neither the DHT nor the local network for it, nor trades peers with them).
+pub fn is_private(torrent: &[u8]) -> bool {
+    librqbit::torrent_from_bytes(torrent).is_ok_and(|m| m.info.data.private)
 }
 
 /// A magnet link for a .torrent: its hash, its name and its trackers (`trackers::listed`).
@@ -115,8 +131,13 @@ pub struct Meta {
     /// A .torrent file for it (for a magnet: built from the metadata the peers sent), kept by the
     /// app so the torrent can be added again without asking the swarm.
     pub torrent: Vec<u8>,
-    /// Peers already met while fetching the metadata.
+    /// Peers already met while fetching the metadata, and those a magnet link names (`x.pe`).
     pub peers: Vec<SocketAddr>,
+    /// Private (BEP 27): peers from its trackers only.
+    pub private: bool,
+    /// The files a magnet link selects (`so=`, BEP 53): Add torrent ticks these alone. None:
+    /// all.
+    pub selected: Option<Vec<usize>>,
 }
 
 impl Meta {

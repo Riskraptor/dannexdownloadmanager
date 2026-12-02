@@ -237,10 +237,61 @@ fn episode_key(e: Episode) -> (u32, u32, u32) {
     )
 }
 
+/// A file's place in [`file_order`], read from its path once: sorting by it orders as
+/// `file_order` does, without reading each name again at every comparison (a torrent of tens of
+/// thousands of files took seconds).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct OrderKey {
+    extra: bool,
+    episode: Option<(u32, u32, u32)>,
+    not_video: bool,
+    name: String,
+}
+
+impl OrderKey {
+    pub fn of(path: &Path) -> OrderKey {
+        let k = kind(path);
+        let ep = if k == Kind::Subtitle {
+            subtitle_episode(path)
+        } else {
+            episode(path)
+        };
+        OrderKey {
+            extra: is_extra(path),
+            episode: ep.map(episode_key),
+            not_video: k != Kind::Video,
+            name: path.to_string_lossy().into_owned(),
+        }
+    }
+}
+
+impl Ord for OrderKey {
+    fn cmp(&self, o: &Self) -> Ordering {
+        self.extra
+            .cmp(&o.extra)
+            .then_with(|| match (self.episode, o.episode) {
+                (Some(x), Some(y)) => x
+                    .cmp(&y)
+                    .then_with(|| self.not_video.cmp(&o.not_video))
+                    .then_with(|| natural_cmp(&self.name, &o.name)),
+                (Some(_), None) => Ordering::Less,
+                (None, Some(_)) => Ordering::Greater,
+                (None, None) => natural_cmp(&self.name, &o.name),
+            })
+    }
+}
+
+impl PartialOrd for OrderKey {
+    fn partial_cmp(&self, o: &Self) -> Option<Ordering> {
+        Some(self.cmp(o))
+    }
+}
+
 /// `a` before `b` among a torrent's files (their paths in it): episodes in order (specials
 /// last), before the names without one, those as people sort them; samples and extras after
 /// the rest ("Show.S01E01.sample.mkv" after the episodes); a subtitle right after its episode's
-/// video, its folder naming the episode ("Subs/Show.S01E01/2_English.srt").
+/// video, its folder naming the episode ("Subs/Show.S01E01/2_English.srt"). Sorting many:
+/// [`OrderKey`].
 pub fn file_order(a: &Path, b: &Path) -> Ordering {
     let extra = is_extra(a).cmp(&is_extra(b));
     if extra != Ordering::Equal {
