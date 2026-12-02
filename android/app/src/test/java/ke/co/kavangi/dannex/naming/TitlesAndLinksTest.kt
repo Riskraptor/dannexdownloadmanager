@@ -1,0 +1,108 @@
+package ke.co.kavangi.dannex.naming
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** `nice_title` and `pick_link`'s desktop tests, ported, and the video pages' rules. */
+class TitlesAndLinksTest {
+    private val boomplay = "https://www.boomplay.com/search/default/SAMBA%20LAZARO"
+
+    @Test
+    fun a_pages_words_and_its_sites_name_come_off() {
+        assertEquals("SAMBA LAZARO", Titles.niceTitle("Search: SAMBA LAZARO | Boomplay Music", boomplay))
+        assertEquals(
+            "Samba Lazaro - Jiwe Limebingirishwa",
+            Titles.niceTitle("Samba Lazaro - Jiwe Limebingirishwa MP3 Download & Lyrics", boomplay),
+        )
+        assertEquals("Samba Lazaro", Titles.niceTitle("Samba Lazaro Songs MP3 Download, New Songs & Albums | Boomplay", boomplay))
+        val yt = "https://www.youtube.com/watch?v=x"
+        assertEquals(
+            "Diamond Platnumz - Jeje (Official Video)",
+            Titles.niceTitle("Diamond Platnumz - Jeje (Official Video) - YouTube", yt),
+        )
+        assertEquals(
+            "Jeje by Diamond",
+            Titles.niceTitle("Stream Jeje by Diamond | Listen online for free on SoundCloud", "https://soundcloud.com/a/b"),
+        )
+        assertEquals("News at Ten", Titles.niceTitle("News at Ten - BBC News", "https://www.bbc.co.uk/news/x"))
+        assertEquals("Song", Titles.niceTitle("Song | Audiomack", null))
+    }
+
+    @Test
+    fun a_title_is_kept_where_it_is_the_song() {
+        assertEquals("Samba Lazaro - Jiwe", Titles.niceTitle("Samba Lazaro - Jiwe", boomplay))
+        assertEquals("YouTube", Titles.niceTitle("YouTube", "https://youtube.com/"))
+        assertEquals("Watch Me", Titles.niceTitle("Watch Me", boomplay))
+        assertEquals("Download Festival 2026 Live", Titles.niceTitle("Download Festival 2026 Live", null))
+        assertEquals("Ngoma ya Kale", Titles.niceTitle("Ngoma ya Kale", null))
+    }
+
+    @Test
+    fun refused_characters_become_readable() {
+        assertEquals("Artist - Song", Titles.niceTitle("Artist: Song", null))
+        assertEquals("AC-DC - Thunderstruck", Titles.niceTitle("AC/DC - Thunderstruck", null))
+        assertEquals("What Why now", Titles.niceTitle("What? Why* <now>", null))
+        assertEquals("He said 'hi'", Titles.niceTitle("He said \"hi\"", null))
+        assertEquals("Live at 12-30", Titles.niceTitle("Live at 12:30", null))
+        assertEquals("download", Titles.niceTitle("  ", null))
+    }
+
+    @Test
+    fun the_address_field_first() {
+        assertEquals("https://youtu.be/abc", Links.pick("A video", "watch this", "https://youtu.be/abc"))
+        assertEquals("https://x.test/a.zip", Links.pick("", "https://x.test/a.zip", "content://media/1"))
+    }
+
+    @Test
+    fun links_inside_messages() {
+        assertEquals("https://youtu.be/dQw4w9WgXcQ?si=Ab_c", Links.pick("", "https://youtu.be/dQw4w9WgXcQ?si=Ab_c", ""))
+        assertEquals("https://x.test/file.pdf", Links.pick("", "Look at this: https://x.test/file.pdf. Nice?", ""))
+        assertEquals("https://x.test/a", Links.pick("", "(see https://x.test/a)", ""))
+        assertEquals("https://en.wikipedia.org/wiki/Rust_(language)", Links.pick("", "https://en.wikipedia.org/wiki/Rust_(language)", ""))
+        assertEquals("https://soundcloud.com/a/b", Links.pick("Song – https://soundcloud.com/a/b", "hello", ""))
+        assertEquals("magnet:?xt=urn:btih:abc&dn=x", Links.pick("", "magnet:?xt=urn:btih:abc&dn=x", ""))
+        assertEquals("https://www.x.test/page", Links.pick("", "go to www.x.test/page now", ""))
+        assertEquals("https://x.test/q", Links.pick("", "“https://x.test/q”", ""))
+        assertEquals("https://x.test/a?b=1&c=2", Links.pick("", "<https://x.test/a?b=1&c=2>", ""))
+        // TikTok's share: words, then its short link.
+        assertEquals(
+            "https://vm.tiktok.com/ZMabc123/",
+            Links.pick(null, "Check out this video on TikTok! https://vm.tiktok.com/ZMabc123/", null),
+        )
+    }
+
+    @Test
+    fun nothing_to_download() {
+        assertNull(Links.pick("", "", ""))
+        assertNull(Links.pick("Hello", "just words", ""))
+        assertNull(Links.pick("", "file:///etc/passwd javascript:alert(1)", ""))
+        assertNull(Links.pick("", "https:// nothing", ""))
+        assertNull(Links.pick("", "xhttps://x.test/a", ""))
+        assertNull(Links.pick("", "https://x.test/" + "a".repeat(9000), ""))
+    }
+
+    @Test
+    fun magnet_links_name_and_hash() {
+        val m = "magnet:?xt=urn:btih:08ADA5A7A6183AAE1E09D831DF6748D566095A10&dn=Sintel+2010&tr=udp%3A%2F%2Ft"
+        assertEquals("Sintel 2010", Links.magnetName(m))
+        assertEquals("08ada5a7a6183aae1e09d831df6748d566095a10", Links.magnetHash(m))
+        assertTrue(Links.isMagnet(m))
+        assertFalse(Links.isHttp(m))
+    }
+
+    @Test
+    fun video_pages_are_told_from_files() {
+        assertTrue(VideoPages.isVideoPage("https://www.youtube.com/watch?v=abc"))
+        assertTrue(VideoPages.isVideoPage("https://youtu.be/abc"))
+        assertTrue(VideoPages.isVideoPage("https://www.tiktok.com/@someone/video/7312345678901234567"))
+        assertTrue(VideoPages.isVideoPage("https://vm.tiktok.com/ZMabc123/"))
+        assertTrue(VideoPages.isVideoPage("https://www.instagram.com/reel/Cabc/"))
+        assertTrue(VideoPages.isShortLink("https://vt.tiktok.com/ZSabc/"))
+        assertFalse(VideoPages.isVideoPage("https://x.test/movie.mp4"))
+        assertFalse(VideoPages.isVideoPage("https://www.youtube.com/"))
+        assertFalse(VideoPages.isShortLink("https://www.tiktok.com/@someone/video/1"))
+    }
+}

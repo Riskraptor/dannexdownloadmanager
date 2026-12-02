@@ -1,51 +1,101 @@
-# DDM Android Handoff
+# The phone and DDM on the computer: the contract the app follows
 
-## 1. Desktop Integration & Protocol Requirements
+The Android app talks to the remote control of DDM on the computer (`crates/remote`): HTTPS
+under the computer's own certificate authority (pinned at pairing), `Authorization: Bearer
+<token>`, no `Origin` header. This file is what the phone sends and expects, matched to the
+desktop's final contract (`docs/remote-control.md`, `docs/automation-api.schema.json`). The
+fake DDM in `app/src/test/java/ke/co/kavangi/dannex/remote/` (`FakeDdm.kt`,
+`RemoteClientTest.kt`, `TransfersApiTest.kt`) answers in these shapes: it is the contract in
+code.
 
-The Android app talks to the desktop remote HTTPS server (`crates/remote`) using single-CA pinning (`GET /ca.crt`), `Authorization: Bearer <token>`, and no `Origin` header. Two optional/new desktop capabilities are designed with clean fallbacks:
+Errors: a status that isn't 2xx with `{"code": "..."}` or `{"why": "..."}`. An `error` key in a
+200 answer is an error too (DDM 2.1's `ErrorAnswer`). 404, 405 and 501 on a route the phone
+doesn't know read as "this DDM is older": the phone says to update it, never that it failed.
 
-### A. mDNS / DNS-SD Advertisement (`_ddm._tcp.`)
+## Finding the computer: mDNS `_ddm._tcp.local.`
 
-- **Service type**: `_ddm._tcp.`
-- **Port**: Desktop remote HTTPS port (e.g. `8463`).
-- **TXT records**:
-  - `ca=<64-char lowercase hex SHA-256 of CA DER>`: Primary matcher used by `NsdDiscoveryManager` to match a paired computer even if its display name was edited on the phone.
-  - `id=<computer_id>`: Secondary matcher matching the `id` returned by `POST /api/pair`.
-- **Why**: When DHCP or switching between Wi-Fi and Ethernet changes the desktop's LAN IP, Android automatically resolves `_ddm._tcp.` and updates the computer's stored `host`/`port` in Room without requiring re-pairing.
-- **Fallback**: If `_ddm._tcp.` is not advertised yet, `DesktopRepository` marks the computer unreachable after exponential backoff (`2, 4, 8, 16, 32, 60s`) and prompts the user to re-scan if needed.
+- The SRV port is the remote control's HTTPS port.
+- TXT: `ca` (SHA-256 hex of the authority), `id` (DDM's own id), `v`, `name`, `api`, `lan`,
+  `node` (its iroh NodeId, 64 hex, while reach is on).
+- The phone matches a paired computer by `id` (pairing's `computer`), or by `ca`; it follows
+  the computer to its new address and takes `node` when it changes.
 
-### B. Streaming Completed Desktop Media into Dannex Player
+## Pairing
 
-- **Method & Path**: `GET /api/file/{id}` (where `{id}` is `DownloadInfo.id` from `GET /api/list`)
-- **Request Headers**:
-  - `Authorization: Bearer <token>`
-  - `Range: bytes=<start>-<end>` (optional; standard HTTP byte-range for seeking)
-- **Response**:
-  - `200 OK` or `206 Partial Content` with `Content-Type`, `Content-Length`, `Accept-Ranges: bytes`, and `Content-Range` when ranged.
-  - `404 Not Found` if the file was moved/deleted on disk; `401 {"code":"not-paired"}` if unpaired.
-- **Why**: Lets Dannex Player (`OkHttpDataSource.Factory` with the computer's pinned CA client and Bearer token) stream completed video/audio files directly from the paired computer without duplicating them to the phone first.
-- **Fallback**: If the desktop returns `404` or `501`, ExoPlayer surfaces a clean playback error without crashing, and the user can still use Desktop → "Send to phone" (`/get/{id}/{key}/{name}`).
+- The QR code and link: `https://HOST:PORT/#pair=CODE&ca=PIN&node=NODEID`.
+- `GET /ca.crt` on a one-off connection, checked against the pin and the server's chain.
+- `POST /api/pair {"code","name","node"}` (`node`: this phone's NodeId, when its tunnel
+  started) answers `{"token","id","name","computer","node"}`: `id` is this phone's own device
+  id (what `/api/forget` removes), `computer` the DDM's id (the TXT `id`), `node` DDM's NodeId.
+- `POST /api/node {"node"}` (Bearer) for a phone paired before it had a NodeId: sent once, on
+  the home network, after a successful list; the answer `{"node"}` is DDM's.
 
-## 2. Implemented & Verified
+## Reaching the computer from anywhere (iroh)
 
-- **Clean-room & FOSS-only**: Zero proprietary SDKs (Firebase, Google Play services, ML Kit, analytics removed). Only Apache-2.0, MIT, BSD, and SIL OFL 1.1 libraries bundled.
-- **Branding & Localization**: App name `"Dannex Download Manager"`, launcher label `"DDM"`, `applicationId = "ke.co.kavangi.dannex"`, About screen shows `"Copyright © 2026 Riskraptor"` and `GPL-3.0-or-later`. Every user-visible string resides in `res/values/strings.xml` with translator comments and `<plurals>`.
-- **Pairing & Security**:
-  - `PairingLink`: Parses `https://HOST:PORT/#pair=CODE&ca=SHA256` and legacy links without `&ca=`, plus manual `host:port` + 8-digit code.
-  - `TrustFactory`: One-off bootstrap client for `GET /ca.crt`, constant-time SHA-256 verification, single-CA `X509TrustManager`, and SAN IP/DNS `HostnameVerifier` supporting leaf cert rotation under the same CA.
-  - `TokenVault`: Android Keystore AES-256-GCM encrypted token storage.
-  - CameraX + ZXing QR scanner (`PairComputerScreen`) with torch toggle and paste-link shortcut.
-- **Phone Download Engine**:
-  - Multi-connection HTTP/HTTPS range splitting (`DownloadPlanner`), persistent per-segment byte offsets in Room for crash/reboot resume, cooperative `SpeedLimiter`, Wi-Fi-only gating, Battery Saver awareness, exponential retry backoff, `MediaStore.Downloads` scoped storage + SAF tree support, and APK install prompt (`REQUEST_INSTALL_PACKAGES`).
-- **Torrents & Dannex Player**:
-  - `LibtorrentController` (`libtorrent4j`) with magnet/.torrent intake, file selection, mobile-data port gating (off by default), upload limit, seeding toggle, and `TorrentStreamPlanner` + `TorrentStreamDataSource` for sequential streaming (first + last pieces prioritized first).
-  - Media3 `DannexPlayerScreen` + `PlaybackService` with gestures (horizontal seek, left brightness, right volume, double-tap ±10s), buffered seek bar, sidecar `.srt`/`.vtt`/`.ass` subtitles (preferred language first), audio tracks, playback speed, resume position, next episode, and Picture-in-Picture.
-- **Tests**:
-  - `NamingAndPlannerTest`: Unit tests for `FileTypes`, `TitleFormatter`, `PairingLink`, `DownloadPlanner`, `TorrentStreamPlanner`, `SidecarSubtitleFinder`.
-  - `FakeDdmServerTest`: OkHttp `MockWebServer` + `okhttp-tls` end-to-end TLS CA tests covering pairing, `wrong-code`/`no-code`/`too-soon`/`not-paired`/`no-answer`, leaf cert rotation under the same CA, `/api/list`, `/api/add`, `/api/torrent`, `/api/act`, `/api/queue`, `/api/share`, `/api/sent/done`, and `/api/forget`.
-  - `ExampleRobolectricTest`: Robolectric Compose UI tests verifying branding, About copyright/GPL notice, and Licenses screen.
+- The phone's tunnel (`tunnel/`, Rust, iroh 1.5) dials DDM's NodeId with ALPN `ddm/remote/1`;
+  the NodeId alone is enough (DDM publishes where it is reached; n0's relays when no direct path).
+- One bidirectional stream per HTTP connection: the app's HTTP client connects to a local port
+  on 127.0.0.1, the tunnel carries it.
+- Inside: TLS with the server name **`localhost`**, trusting only the pinned authority, and
+  HTTP/1.1 with **`Host: localhost`** and this phone's token (the app asks for
+  `https://localhost/...` through the tunnel's port).
+- A NodeId DDM doesn't know is closed with code 403, `not-paired`: the phone then pairs again or
+  sends its NodeId from home.
+- The home network is tried first (every 30 s while away); the Computers screen says how each
+  computer is reached: home network, from anywhere (direct), from anywhere (relayed).
 
-## 3. Environment Notes / Known Gaps
+## Playing a computer's download: `GET /api/file/{id}`
 
-- This cloud build environment does not contain the desktop Rust workspace (`crates/`) or a live Android Emulator / ADB device, so desktop-side integration tests (`cargo build` + `adb reverse` + device `screencap`) must be executed on the local Windows workstation with `D:\Projects\Dannex Download Manager`.
-- Because `minSdk` is `26` and `compileSdk` / `targetSdk` match the AI Studio Gradle toolchain (`36`), verify `assembleRelease` APK size and run `androidTest` instrumented screenshot capture on the local headless emulator after placing this project under `android\`.
+- `Range` answered `206`; past the end `416`; a running download streams as it comes.
+- `404` with `code` `gone` (moved or deleted), `not-ready` (not far enough yet) or
+  `no-such-download`: the player says which (it asks with one byte when playback fails).
+
+## Torrent search (the Search tab)
+
+- `GET /api/search?q=&type=&min=&max=&sort=&page=` → `{"results","total","page","pages",
+  "indexed","crawling"}`, 50 a page from 1. A result: `{"hash","name","size","files","kind",
+  "seeds","peers","added","checked","magnet"}`; `seeds`/`peers` may be null (not checked yet);
+  `added`/`checked` Unix seconds.
+- `type`: `video|audio|software|document|image|archive|other`; `min`/`max` bytes; `sort`:
+  `relevance|name|size|seeds|added`, a leading `-` reverses it.
+- A magnet link or a hash as `q` returns that torrent alone; when the index doesn't have it the
+  phone asks `POST /api/search/now {"q"}` (`{"started":"lookup","hash"}`) and polls
+  `GET /api/search/{hash}` (404 `looking` while it runs, `not-found` when it gave up).
+- Words with nothing found: "Look for more" sends `POST /api/search/now` (`{"started":
+  "look-more","minutes":10}`), and the phone says to search again then.
+- `GET /api/search/{hash}` → `{"torrent","files":[{"path","size"}],"trackers","verified"}`.
+- `409 {"why":"search-off"}`: "Turn on torrent search in DDM (Search → settings)"; `400`: bad
+  parameters.
+- The phone shows `indexed` and `crawling`, and says that it searches what DDM collected from
+  the public DHT. A result goes to the computer (`POST /api/add` with its `magnet`), to the
+  phone's own torrent engine, or plays at once while it downloads on the phone.
+
+## Files to the computer
+
+- `POST /api/upload {"name","size","mime"}` → `UploadStatus {"id","name","size","have",
+  "complete","saved_in"}`; posting the same file again finds it again.
+- `have`: the parts the computer holds, `a-b` inclusive, comma separated. The phone sends only
+  the missing parts, in order, in 4 MB pieces: `PUT /api/upload/{id}` with `Content-Range:
+  bytes a-b/size`, each answered with the `UploadStatus`.
+- When `complete`: "Saved on <computer> in <saved_in>" (a folder's name, never a path), in the
+  list and in the notification.
+- Errors: `507 {"why":"no-space","need","free"}` (the phone says how much is needed and free),
+  `413 too-large`, `429 too-many-uploads` (it waits and tries again), `416 bad-range`, `400
+  cut-short` / `longer-than-its-range` (it asks `GET /api/upload/{id}` and sends what is
+  missing), `404 no-such-upload` (it posts the file again).
+- `DELETE /api/upload/{id}` when the person cancels.
+
+## Files and links from the computer: the outbox
+
+- `GET /api/outbox` → `[{"id","name","kind":"file"|"link","size","mime","url"}]`.
+- A file: `GET /api/outbox/{id}` with ranges, saved in the received files' folder (multi-part
+  and resumable as any phone download), then `DELETE /api/outbox/{id}`.
+- A link: downloaded by the phone itself, then acknowledged the same way.
+
+## Events: `GET /api/events` (Server-Sent Events)
+
+- `outbox` (at once, then on each change), `list` (at most once a second), `upload` (an upload
+  became complete), `ping` (every 15 s).
+- While the app is in front the phone listens and reconnects after a drop; without events it
+  asks for the list and the outbox every 15 s (every 30 s in the background, and every 15
+  minutes with the app closed, for files sent to it).

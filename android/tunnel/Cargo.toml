@@ -1,0 +1,30 @@
+[package]
+name = "ddm-tunnel"
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+publish = false
+description = "DDM for Android: reach a paired computer's DDM from anywhere, over iroh (QUIC, hole punching, relays)."
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+# Without metrics and Apple's datapath (nothing on a phone reads them): a smaller library.
+iroh = { version = "1.5", default-features = false, features = ["portmapper", "tls-ring"] }
+tokio = { version = "1", features = ["rt-multi-thread", "net", "io-util", "macros", "sync", "time"] }
+jni = { version = "0.21", default-features = false }
+anyhow = "1"
+
+[dev-dependencies]
+tokio = { version = "1", features = ["rt-multi-thread", "net", "io-util", "macros", "sync", "time", "test-util", "signal"] }
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true
+
+
+# Its own workspace: built for Android by cargo-ndk, apart from the desktop's.
+[workspace]

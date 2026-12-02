@@ -1,25 +1,126 @@
-# Dannex Download Manager (Android)
+# Dannex Download Manager for Android
 
-Standalone Kotlin + Jetpack Compose companion and standalone download manager for **Dannex Download Manager (DDM)**, licensed under **GPL-3.0-or-later**.
+DDM on the phone: a download manager of its own (several connections per file, resume after a
+kill or a restart, Wi-Fi only, a schedule, folders per kind of file, torrents with streaming,
+a player) and the remote for the DDMs on your computers (their lists, adding to them, sending
+files both ways, torrent search through them), at home and from anywhere.
 
-## Build & Test
+Kotlin, Jetpack Compose (One UI's look: large titles, rounded cards, a floating tab bar, the
+side panel), Media3, OkHttp, Room, WorkManager, libtorrent4j, and a small Rust library for iroh.
+GPL-3.0-or-later, as the rest of DDM. Nothing leaves the phone but the downloads themselves, the
+requests to your own computers, and (when allowed in Settings) one look a day at DDM's releases
+page on GitHub for a newer version: no analytics, no Google services, no proprietary SDK.
 
-```bash
-# Compile debug APK and run all unit & Robolectric tests
-gradle assembleDebug testDebugUnitTest
+## Build
 
-# Run Android Lint
-gradle lintDebug
+Tools (the versions this was built and tested with):
 
-# Build R8-minified release APK (debug-signed in local workspace; sign with release key for distribution)
-gradle assembleRelease
+| | |
+|---|---|
+| JDK | 21 |
+| Android SDK | platform 37, build-tools 36, NDK 28.2.13676358 |
+| Gradle / AGP / Kotlin | 9.6.0 (wrapper) / 9.4.1 / 2.4.21 |
+| Rust | stable, targets `aarch64-linux-android armv7-linux-androideabi x86_64-linux-android i686-linux-android` |
+| cargo-ndk | 4.1.2 (`cargo install cargo-ndk --version 4.1.2 --locked`) |
+
+```sh
+./gradlew assembleDebug                # build/outputs/apk/debug: ke.co.kavangi.dannex.debug, beside a release
+./gradlew testDebugUnitTest            # unit, fake-DDM and Robolectric tests (Android 7 to 16)
+./gradlew lintDebug                    # a call newer than Android 6 without its guard fails the build
+./gradlew connectedDebugAndroidTest    # on a phone: share sheet, pinned TLS, a download, the player
+                                       # (it uninstalls the app after; on a phone someone uses, install
+                                       # app-debug-androidTest.apk and run `am instrument -w
+                                       # ke.co.kavangi.dannex.debug.test/androidx.test.runner.AndroidJUnitRunner`)
+./gradlew assembleRelease              # R8, one APK per processor and the universal one
+./gradlew assembleBench                # the release build as ke.co.kavangi.dannex.bench, to measure frame times
 ```
 
-## Architecture
+`assemble*` builds `tunnel/` (iroh) for the four processors first; `-PddmTunnel=false` leaves it
+out (the app then reaches computers on the home network only, and says so).
+`-PddmAbiSplits=false` builds the universal APK alone.
 
-- `com.example.naming`: `FileTypes` (`typed`, `extOfType`, `Content-Disposition`) and `TitleFormatter` (`niceTitle`).
-- `com.example.remote`: `PairingLink`, `TrustFactory` (single-CA pinning + SAN IP/DNS verification), `TokenVault` (Android Keystore AES-256-GCM), `DesktopRemoteClient`, `NsdDiscoveryManager` (`_ddm._tcp.`), `DesktopRepository`.
-- `com.example.downloads`: `PhoneDownloadManager`, `PhoneDownloadWorker` (WorkManager + `dataSync` foreground service, multi-connection ranges, MediaStore scoped storage), `DownloadPlanner`, `SpeedLimiter`, `NotificationHelper`.
-- `com.example.torrent`: `LibtorrentController` (`libtorrent4j`), `TorrentStreamPlanner` (header + footer + sequential lookahead pieces).
-- `com.example.player`: `PlaybackService` (`MediaSessionService`), `TorrentStreamDataSource`, `SidecarSubtitleFinder`, `DannexPlayerScreen` (Media3).
-- `com.example.ui`: Material 3 DDM theme (`#60CDFF` dark / `#0078D4` light), adaptive `NavigationBar`/`NavigationRail`, Phone, Computers, Pair, Share sheet, Player, Settings, About, and Licenses screens.
+The iroh tunnel's own tests: `cd tunnel && cargo test` (two endpoints on one computer, a TCP
+connection through, a megabyte both ways).
+
+## Releases
+
+One universal APK (arm64-v8a, armeabi-v7a, x86_64, x86; native libraries 16 KB aligned for
+Android 15's 16 KB-page phones), published as `dannex-android.apk` on each GitHub release, so
+this address always gives the newest:
+
+    https://github.com/Riskraptor/dannexdownloadmanager/releases/latest/download/dannex-android.apk
+
+The app looks there once a day (Settings → About, "Look for updates") and offers the new one.
+
+Sizes of 2.1.0's release build: the universal APK 42.6 MB; one per processor 12.9 MB
+(armeabi-v7a) to 14.8 MB (x86). Most of it is native: libtorrent (13 to 16 MB a processor)
+and the iroh tunnel (5.5 to 10.5 MB), compressed in the APK and unpacked at install for the
+phone's own processor only.
+
+Screens, taken on a Galaxy S23 Ultra (Android 17, One UI 9): on the website's
+[Android page](https://dannex.kavangi.co.ke/android.html).
+
+### The signing key (the owner's, made once, kept off the repository)
+
+Android installs an update only when it is signed with the same key as the installed app, so
+this key is made once and kept safe for good (a backup somewhere other than the release machine):
+
+```sh
+keytool -genkeypair -v -keystore dannex-release.jks -alias dannex -keyalg RSA -keysize 4096 -validity 36500 \
+  -dname "CN=Riskraptor, O=Dannex Download Manager"
+```
+
+On the machine that builds releases, before `./gradlew assembleRelease`:
+
+| Variable | |
+|---|---|
+| `DDM_ANDROID_KEYSTORE` | the `.jks` file's path |
+| `DDM_ANDROID_KEYSTORE_PASSWORD` | its password |
+| `DDM_ANDROID_KEY_ALIAS` | `dannex` (the default) |
+| `DDM_ANDROID_KEY_PASSWORD` | the key's password, when it differs from the store's |
+
+In GitHub Actions: the `.jks` base64-encoded in a secret, written to a file at the start of the
+job, and the passwords as secrets. Without the variables the release APK is left unsigned
+(`-PddmDebugSigned=true` signs a test build with this computer's debug key).
+
+## Which Androids
+
+`minSdk 23` (Android 6.0) to `targetSdk 36` (Android 16), compiled against 37. 23 is the floor
+of the AndroidX libraries the app is made of: core 1.19, activity 1.13, lifecycle 2.11, Compose
+UI 1.12, Room 2.8, WorkManager 2.11, DataStore 1.2, CameraX 1.6 and Media3 1.11 all declare
+`minSdkVersion 23` (Navigation Compose 2.10 asks for 24, so the app has its own small navigator
+instead). Every newer call is guarded by its version (lint's `NewApi` stops the build), and the
+Robolectric tests run on Android 7, 8, 9, 10, 12, 13, 14, 15 and 16 (Robolectric has no Android 6;
+lint covers it):
+
+| What differs | How |
+|---|---|
+| The Download folder | Android 6 to 10: storage asked once, at the first download (else DDM's own folder); 11 and later: no permission |
+| Notifications | 13 and later: asked once, at the first download; Settings shows when Android has them off |
+| Notification channels | 8 and later |
+| Picture in picture | 8 and later |
+| Following the network | 7 and later: the default network; 6: every network, the active one read again |
+| Open by default (torrents) | 12 and later: its own page; older: the app's page |
+| Themed icon | 13 and later (monochrome layer); 8 and later adaptive; older a picture |
+| Quick Settings tile | 7 and later |
+| Foreground service types | 10 and later (dataSync, mediaPlayback) |
+
+## Code
+
+```
+app/src/main/java/ke/co/kavangi/dannex/
+  core/        formats, network, the schedule, Android's settings pages, widget, tile, updates
+  naming/      file names and types, titles, links: ports of the desktop's naming
+  data/        Room (downloads, torrents, computers, uploads, playback), settings (DataStore)
+  downloads/   the phone's engine: segments, transfers, storage, notifications, the service
+  torrent/     libtorrent4j: add, choose files, seed, stream while downloading
+  player/      Media3: the player screen, gestures, subtitles, episodes, PiP, background
+  remote/      pairing, the pinned authority, the API, discovery, the iroh tunnel, search, transfers
+  share/       the share sheet's entry
+  transfer/    files to the computers (resumable)
+  ui/          One UI's parts, each tab and screen, the side panel and navigation
+tunnel/        Rust: the iroh tunnel (JNI), its tests and a test peer (examples/testpeer.rs)
+tools/         make_icon.py: the launcher icon and the notification icon from the Comet's geometry
+```
+
+What the desktop DDM needs for the parts it doesn't have yet: [HANDOFF.md](HANDOFF.md).

@@ -175,14 +175,18 @@ These ship in a later version, when they're ready.
   by itself; else the page opens in its browser and the download waits ("Waiting for a new
   address"), and the link you click there (or copy, or give Add URL or your phone) takes its place
   and it goes on, with no second download; offered right on an expired link's error
+- ✅ DDM for Android (6 and later), one APK for every phone: its own downloads (several
+  connections, resume after a restart, Wi-Fi only, a schedule, folders per kind of file),
+  torrents that play while they download, Dannex Player with gestures, subtitles and picture in
+  picture; pairs with your computers by QR code, sends them links and videos from any app's
+  Share, and saves the files they send; reaches them from anywhere, searches their torrents,
+  sends them files and plays their videos; a widget, a Quick Settings tile, updates from GitHub
 
 ### Being built
 
 - 🔄 Dannex Player's own settings, and a Start menu entry of its own
 - 🔄 Every action measured and made faster; the download button over videos ready with its
   qualities when it appears
-- 📋 DDM for Android: pairs with a QR code, sends links and files both ways, downloads and plays
-  torrents on the phone
 
 ### Planned
 

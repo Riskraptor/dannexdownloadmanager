@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The status bar's icon. Written by android/tools/make_icon.py from the desktop's Comet (tools/icon/comet_logo.py): change the script, not this file. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M2,2 L11.25,16.66 L11.28,16.31 L11.33,15.97 L11.4,15.63 L11.49,15.29 L11.6,14.96 L11.74,14.64 L11.89,14.32 L12.06,14.02 L12.25,13.72 L12.46,13.44 L12.68,13.17 L12.92,12.92 L13.17,12.68 L13.44,12.46 L13.72,12.25 L14.02,12.06 L14.32,11.89 L14.64,11.74 L14.96,11.6 L15.29,11.49 L15.63,11.4 L15.97,11.33 L16.31,11.28 L16.66,11.25 Z M21.79,11.18 L21.9,11.32 L21.98,11.5 L22,11.68 L21.98,11.87 L21.9,12.04 L21.79,12.19 L21.64,12.3 L21.47,12.38 L21.28,12.4 L21.1,12.38 L20.92,12.3 L20.77,12.19 L11.7,2.1 Z M12.19,20.77 L12.3,20.92 L12.38,21.1 L12.4,21.28 L12.38,21.47 L12.3,21.64 L12.19,21.79 L12.04,21.9 L11.87,21.98 L11.68,22 L11.5,21.98 L11.32,21.9 L11.18,21.79 L4.19,13.79 Z M12.3,16.98 A4.68,4.68 0 1 1 21.66,16.98 A4.68,4.68 0 1 1 12.3,16.98 Z"
+        android:fillColor="#FFFFFFFF" />
+</vector>

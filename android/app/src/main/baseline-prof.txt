@@ -1,0 +1,6 @@
+# DDM's own code compiled ahead of time when the app is installed (Android 7 and later, through
+# androidx.profileinstaller, which Compose brings): the first start and the first scroll of each
+# list don't wait for the just-in-time compiler. The libraries (Compose, Media3, Room, OkHttp)
+# ship their own profiles; AGP merges them with this one.
+HSPLke/co/kavangi/dannex/**->**(**)**
+Lke/co/kavangi/dannex/**;

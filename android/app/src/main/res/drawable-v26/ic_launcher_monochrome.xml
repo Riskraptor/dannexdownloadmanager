@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The themed icon's mark. Written by android/tools/make_icon.py from the desktop's Comet (tools/icon/comet_logo.py): change the script, not this file. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:pathData="M31,31 L52.27,64.72 L52.33,63.92 L52.45,63.13 L52.62,62.34 L52.83,61.57 L53.09,60.81 L53.39,60.06 L53.74,59.34 L54.14,58.64 L54.57,57.96 L55.05,57.32 L55.56,56.7 L56.11,56.11 L56.7,55.56 L57.32,55.05 L57.96,54.57 L58.64,54.14 L59.34,53.74 L60.06,53.39 L60.81,53.09 L61.57,52.83 L62.34,52.62 L63.13,52.45 L63.92,52.33 L64.72,52.27 Z M76.52,52.1 L76.78,52.45 L76.94,52.84 L77,53.27 L76.94,53.7 L76.78,54.1 L76.52,54.44 L76.17,54.7 L75.78,54.87 L75.35,54.92 L74.92,54.87 L74.52,54.7 L74.18,54.44 L53.3,31.22 Z M54.44,74.18 L54.7,74.52 L54.87,74.92 L54.92,75.35 L54.87,75.78 L54.7,76.17 L54.44,76.52 L54.1,76.78 L53.7,76.94 L53.27,77 L52.84,76.94 L52.45,76.78 L52.1,76.52 L36.05,58.12 Z M54.69,65.45 A10.77,10.77 0 1 1 76.22,65.45 A10.77,10.77 0 1 1 54.69,65.45 Z"
+        android:fillColor="#FFFFFFFF" />
+</vector>

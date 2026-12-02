@@ -1,0 +1,254 @@
+package ke.co.kavangi.dannex.ui.share
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.slideInVertically
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.Upload
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import ke.co.kavangi.dannex.R
+import ke.co.kavangi.dannex.data.ShareTarget
+import ke.co.kavangi.dannex.data.VideoQuality
+import ke.co.kavangi.dannex.naming.VideoPages
+import ke.co.kavangi.dannex.remote.Failure
+import ke.co.kavangi.dannex.share.Payload
+import ke.co.kavangi.dannex.share.Sender
+import ke.co.kavangi.dannex.share.Sent
+import ke.co.kavangi.dannex.ui.oneui.PillButton
+import ke.co.kavangi.dannex.ui.oneui.SoftButton
+import ke.co.kavangi.dannex.ui.rememberGraph
+import ke.co.kavangi.dannex.ui.theme.Ddm
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+
+/** The share sheet: what came, where it goes, how it went. */
+@Composable
+fun ShareScreen(payload: Payload?, onClose: () -> Unit, openApp: (torrent: String?, download: Long?) -> Unit) {
+    val g = rememberGraph()
+    val scope = rememberCoroutineScope()
+    val settings by g.settings.flow.collectAsStateWithLifecycle()
+    val computers by g.computers.list.collectAsStateWithLifecycle()
+    val states by g.computers.states.collectAsStateWithLifecycle()
+    val sender = remember { Sender(g) }
+    val link = payload?.link
+    val videoPage = link != null && VideoPages.isVideoPage(link)
+    // A video page can't be saved by the phone itself (it is a page, not a file): a computer's
+    // DDM finds the video in it.
+    val files = payload?.isFiles == true
+    val phoneOk = payload != null && !files && (payload.torrent != null || (link != null && !videoPage))
+    // Each kind of thing shared remembers its own place (a video page the computer, a file the phone…).
+    val kind = when {
+        files -> ShareTarget.KIND_FILES
+        payload?.isTorrent == true -> ShareTarget.KIND_TORRENT
+        videoPage -> ShareTarget.KIND_VIDEO
+        else -> ShareTarget.KIND_LINK
+    }
+    val remembered = settings.targetFor(kind).takeIf { t ->
+        (t == ShareTarget.PHONE && phoneOk) || computers.any { it.caSha256 == t }
+    }
+    var target by remember(remembered, computers.size) {
+        mutableStateOf(remembered ?: if (phoneOk) ShareTarget.PHONE else computers.firstOrNull()?.caSha256 ?: ShareTarget.PHONE)
+    }
+    var remember by remember { mutableStateOf(false) }
+    var always by remember { mutableStateOf(false) }
+    var busy by remember { mutableStateOf(false) }
+    var result by remember { mutableStateOf<Sent?>(null) }
+    var shown by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { shown = true }
+
+    val asks = ke.co.kavangi.dannex.ui.rememberPhoneAsks()
+
+    fun go(quality: VideoQuality?) {
+        if (payload == null || busy) return
+        busy = true
+        scope.launch {
+            if (remember) g.settings.setTargetFor(kind, target)
+            if (files) {
+                val n = g.uploads.send(target, payload.files, fromShare = true)
+                busy = false
+                result = if (n > 0) Sent.OnComputer(computers.firstOrNull { it.caSha256 == target }?.name.orEmpty())
+                else Sent.Failed(ke.co.kavangi.dannex.remote.Failure.OTHER)
+                if (n > 0) {
+                    delay(1_500)
+                    onClose()
+                }
+                return@launch
+            }
+            if (always && quality != null && quality != VideoQuality.ON_COMPUTER) g.settings.setVideoQuality(quality)
+            val r = if (target == ShareTarget.PHONE) sender.toPhone(payload)
+            else sender.toComputer(target, payload, quality = (quality ?: settings.videoQuality).wire.takeIf { it.isNotEmpty() })
+            busy = false
+            result = r
+            when (r) {
+                is Sent.OnComputer, is Sent.Waiting -> {
+                    delay(1_500)
+                    onClose()
+                }
+                is Sent.OnPhone -> {
+                    delay(1_200)
+                    if (r.hash != null) openApp(r.hash, null) else onClose()
+                }
+                else -> Unit
+            }
+        }
+    }
+
+    fun send(quality: VideoQuality? = null) {
+        if (target == ShareTarget.PHONE && !files) asks { go(quality) } else go(quality)
+    }
+
+    // One tap: the remembered choice is used at once.
+    LaunchedEffect(remembered, payload) {
+        if (remembered != null && payload != null && result == null) send()
+    }
+
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(Color(0x66000000))
+            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClose)
+            .testTag("share-scrim"),
+        contentAlignment = Alignment.BottomCenter,
+    ) {
+        AnimatedVisibility(shown, enter = slideInVertically(tween(260)) { it / 3 } + fadeIn(tween(200))) {
+            Column(
+                Modifier
+                    .windowInsetsPadding(WindowInsets.navigationBars)
+                    .padding(10.dp)
+                    .widthIn(max = 560.dp)
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(28.dp))
+                    .background(Ddm.colors.raised)
+                    .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
+                    .verticalScroll(rememberScrollState())
+                    .padding(vertical = 18.dp)
+                    .testTag("share-sheet"),
+            ) {
+                Row(Modifier.padding(horizontal = 22.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Image(painterResource(R.drawable.ddm_comet_tile), contentDescription = null, modifier = Modifier.size(36.dp))
+                    Spacer(Modifier.size(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(if (files) R.string.share_files_title else R.string.share_title), style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            if (files) androidx.compose.ui.res.pluralStringResource(R.plurals.share_files_count, payload.files.size, payload.files.size)
+                            else payload?.title?.takeIf { it.isNotBlank() } ?: payload?.torrentName ?: link ?: stringResource(R.string.fail_no_link),
+                            style = MaterialTheme.typography.bodySmall,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+                if (link != null && payload.title != null) {
+                    Text(link, style = MaterialTheme.typography.bodySmall, color = Ddm.colors.accent, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(horizontal = 22.dp, vertical = 4.dp))
+                }
+                Spacer(Modifier.height(14.dp))
+                val r = result
+                when {
+                    payload == null || (link == null && payload.torrent == null && !files) -> SentCard(Sent.Failed(Failure.NO_LINK))
+                    files && computers.isEmpty() -> Text(
+                        stringResource(R.string.send_needs_computer), style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.padding(horizontal = 22.dp, vertical = 8.dp),
+                    )
+                    r == Sent.NeedsQuality -> QualityList(always, { always = it }) { q -> result = null; send(q) }
+                    r != null -> {
+                        SentCard(r)
+                        if (r is Sent.Failed) {
+                            Spacer(Modifier.height(12.dp))
+                            SoftButton(stringResource(R.string.action_try_again), Modifier.padding(horizontal = 20.dp)) { result = null }
+                        }
+                    }
+                    busy -> Unit
+                    else -> {
+                        if (computers.isEmpty() && !phoneOk) {
+                            Text(stringResource(R.string.share_needs_computer), style = MaterialTheme.typography.bodyMedium,
+                                modifier = Modifier.padding(horizontal = 22.dp, vertical = 8.dp))
+                        } else {
+                            TargetList(
+                                computers = computers.mapNotNull { states[it.caSha256] },
+                                selected = target,
+                                onSelect = { target = it },
+                                phoneEnabled = phoneOk,
+                                phoneNote = if (videoPage) stringResource(R.string.share_video_on_computer) else null,
+                                showPhone = !files,
+                            )
+                            Row(
+                                Modifier.fillMaxWidth().clickable { remember = !remember }.padding(horizontal = 12.dp, vertical = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Checkbox(
+                                    checked = remember,
+                                    onCheckedChange = { remember = it },
+                                    colors = CheckboxDefaults.colors(checkedColor = Ddm.colors.accent, checkmarkColor = Ddm.colors.onAccent),
+                                )
+                                Text(stringResource(R.string.share_remember), style = MaterialTheme.typography.bodyMedium)
+                            }
+                            PillButton(
+                                stringResource(if (files) R.string.action_send else R.string.action_download),
+                                Modifier.fillMaxWidth().padding(horizontal = 20.dp).testTag("share-go"),
+                                enabled = !busy && (target != ShareTarget.PHONE || phoneOk),
+                                icon = if (files) Icons.Rounded.Upload else Icons.Rounded.Download,
+                            ) { send() }
+                        }
+                    }
+                }
+                if (busy) {
+                    Text(stringResource(R.string.sending), style = MaterialTheme.typography.bodyMedium, color = Ddm.colors.textSecondary,
+                        modifier = Modifier.padding(horizontal = 22.dp, vertical = 8.dp))
+                }
+                Spacer(Modifier.height(8.dp))
+                Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), horizontalArrangement = Arrangement.End) {
+                    Text(
+                        stringResource(R.string.action_close),
+                        color = Ddm.colors.accent,
+                        style = MaterialTheme.typography.labelLarge,
+                        modifier = Modifier.clip(RoundedCornerShape(20.dp)).clickable(onClick = onClose).padding(horizontal = 16.dp, vertical = 10.dp),
+                    )
+                }
+            }
+        }
+    }
+}

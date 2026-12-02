@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- What other apps may be handed (to open, share or install a finished download). -->
 <paths>
-    <files-path name="downloads_internal" path="downloads/" />
-    <cache-path name="shared_cache" path="." />
-    <external-files-path name="external_downloads" path="Download/" />
+    <external-path name="storage" path="." />
+    <external-files-path name="own" path="." />
+    <files-path name="internal" path="." />
 </paths>
