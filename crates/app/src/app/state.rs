@@ -301,6 +301,8 @@ pub struct App {
     pub(super) players: super::player_cmds::player_side::Players,
     /// The Library (crate::library, app/library_cmds.rs).
     pub(super) library: crate::library::Library,
+    /// Torrent search (crate::search, app/search_cmds.rs).
+    pub(super) search: crate::search::Search,
     /// A finished queue asked to turn the computer off: the countdown, cancellable.
     pub(super) turn_off: Option<dialogs::TurnOffCountdown>,
     /// A finished queue asked to exit.
@@ -473,6 +475,8 @@ impl Drop for App {
         player::shutdown();
         // Torrents stop with their pieces saved, so the next start goes on from them.
         self.torrent_host.shutdown(&self.rt);
+        // Torrent search's crawl stops, its DHT nodes saved for the next start.
+        self.search.stop();
         // No wake for a queue DDM won't be there to start (Linux's alarm would outlive it).
         self.wake.clear();
         self.keep_unseen();
@@ -818,6 +822,7 @@ impl App {
             torrent_checks: Vec::new(),
             players: Default::default(),
             library: Default::default(),
+            search: Default::default(),
             turn_off: None,
             exit_requested: false,
             global: std::sync::Arc::new(mdm_engine::limiter::Limiter::new(None)),

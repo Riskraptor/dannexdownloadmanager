@@ -1,0 +1,267 @@
+//! The Search's app side: its settings (off, their keys, their limits), why the crawl waits,
+//! magnet links, the words, and the service answering searches from an index on the disk
+//! without asking the network anything while the crawl is off. Legal content only.
+
+use std::time::{Duration, Instant};
+
+use mdm_search::{File, Filters, Id, Index, Order, Torrent};
+
+use super::service::{Config, Service};
+use super::*;
+
+#[test]
+fn it_is_off_until_turned_on_and_its_keys_are_its_own() {
+    let s = SearchSettings::default();
+    assert!(!s.on && !s.adult && !s.with_downloads);
+    assert_eq!(s.rate(), DEFAULT_RATE_KB * 1024);
+    let json = serde_json::to_value(crate::settings::Settings::default()).unwrap();
+    for key in [
+        "search_on",
+        "search_rate_kb",
+        "search_disk_mb",
+        "search_with_downloads",
+        "search_adult",
+    ] {
+        assert!(json.get(key).is_some(), "{key}");
+    }
+    // A DDM from before saved none: it reads as off.
+    let old: crate::settings::Settings = serde_json::from_str("{}").unwrap();
+    assert_eq!(old.search, SearchSettings::default());
+    // Limits hold whatever the file says.
+    let wild = SearchSettings {
+        rate_kb: 0,
+        disk_mb: u64::MAX,
+        ..SearchSettings::default()
+    };
+    assert_eq!(wild.rate(), MIN_RATE_KB * 1024);
+    assert_eq!(wild.max_disk(), MAX_DISK_MB << 20);
+}
+
+#[test]
+fn the_crawl_waits_on_a_metered_line_and_for_downloads() {
+    assert_eq!(pause_for(true, false, true, false), Some(Pause::Metered));
+    assert_eq!(pause_for(false, true, true, false), Some(Pause::DataPlan));
+    assert_eq!(pause_for(false, false, false, true), Some(Pause::Downloads));
+    assert_eq!(
+        pause_for(false, false, true, true),
+        None,
+        "the person lets it go on beside them"
+    );
+    assert_eq!(pause_for(false, false, false, false), None);
+}
+
+#[test]
+fn a_results_magnet_link_names_it() {
+    let hash = Id::from_hex("08ada5a7a6183aae1e09d831df6748d566095a10").unwrap();
+    let link = menu::magnet(&hash, "Sintel (2010) & friends");
+    assert_eq!(
+        link,
+        "magnet:?xt=urn:btih:08ada5a7a6183aae1e09d831df6748d566095a10&dn=Sintel%20%282010%29%20%26%20friends"
+    );
+    assert!(mdm_torrent::Source::magnet(&link).is_some());
+}
+
+#[test]
+fn how_long_ago_in_words() {
+    let now = 10_000_000;
+    assert_eq!(words::ago(now - 5, now), "just now");
+    assert_eq!(words::ago(now - 300, now), "5 min ago");
+    assert_eq!(words::ago(now - 3 * 3600, now), "3 hours ago");
+    assert_eq!(words::ago(now - 86_400, now), "1 day ago");
+    assert!(!words::ago(now - 90 * 86_400, now).is_empty(), "a date");
+    assert_eq!(
+        words::swarm(Some(12), Some(40)).as_deref(),
+        Some("12 seeds, 40 peers")
+    );
+    assert_eq!(words::swarm(None, Some(3)), None);
+}
+
+fn torrent(name: &str, files: &[(&str, u64)]) -> Torrent {
+    Torrent {
+        name: name.into(),
+        size: files.iter().map(|f| f.1).sum(),
+        files: files
+            .iter()
+            .map(|(p, s)| File {
+                path: (*p).into(),
+                size: *s,
+            })
+            .collect(),
+        file_count: files.len() as u64,
+    }
+}
+
+/// The service, its crawl off, answers searches from the index on the disk; nothing goes to
+/// the network.
+#[test]
+fn the_service_answers_from_the_index_and_asks_the_network_nothing_while_off() {
+    let tmp = tempfile::tempdir().unwrap();
+    let dir = tmp.path().join("search");
+    {
+        let ix = Index::open(&dir.join("index.sqlite")).unwrap();
+        ix.add(
+            &Id([1; 20]),
+            &torrent("Sintel (2010) 1080p", &[("Sintel.mkv", 1 << 30)]),
+            true,
+            100,
+            Some((12, 40)),
+        )
+        .unwrap();
+        ix.add(
+            &Id([2; 20]),
+            &torrent(
+                "Night of the Living Dead (1968)",
+                &[("notld.avi", 700 << 20)],
+            ),
+            true,
+            100,
+            None,
+        )
+        .unwrap();
+    }
+    let rt = tokio::runtime::Builder::new_multi_thread()
+        .worker_threads(2)
+        .enable_all()
+        .build()
+        .unwrap();
+    let ctx = egui::Context::default();
+    let svc = Service::start(rt.handle(), &ctx, dir);
+    svc.configure(Config {
+        on: false,
+        rate: 16 * 1024,
+        max_disk: 64 << 20,
+        pause: None,
+    });
+    svc.search(1, "sintel", Filters::default(), Order::Relevance, false);
+    let deadline = Instant::now() + Duration::from_secs(20);
+    let answer = loop {
+        if let Some(a) = svc.read(|s| s.answer.clone()) {
+            break a;
+        }
+        assert!(Instant::now() < deadline, "no answer");
+        std::thread::sleep(Duration::from_millis(20));
+    };
+    assert_eq!(answer.generation, 1);
+    assert_eq!(answer.results.hits.len(), 1);
+    assert_eq!(answer.results.hits[0].seeds, Some(12));
+    // Its details, files and all.
+    svc.details(Id([1; 20]));
+    let deadline = Instant::now() + Duration::from_secs(20);
+    while svc.read(|s| s.details.is_none()) {
+        assert!(Instant::now() < deadline, "no details");
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    assert_eq!(svc.read(|s| s.details.as_ref().unwrap().files.len()), 1);
+    // A paired device's question: the same results, by page, with magnet links.
+    let ask = |a: service::RemoteAsk| {
+        let (tx, rx) = std::sync::mpsc::sync_channel(1);
+        svc.remote(a, tx);
+        rx.recv_timeout(Duration::from_secs(20)).unwrap()
+    };
+    let q = mdm_ipc::api::SearchQuery {
+        q: "living dead".into(),
+        page: 1,
+        ..Default::default()
+    };
+    let a: mdm_ipc::api::SearchAnswer =
+        serde_json::from_str(&ask(service::RemoteAsk::Search(q, false))).unwrap();
+    assert_eq!((a.total, a.pages, a.indexed), (1, 1, 2));
+    assert_eq!(a.results[0].name, "Night of the Living Dead (1968)");
+    assert_eq!(a.results[0].kind, "video");
+    assert!(a.results[0].magnet.starts_with("magnet:?xt=urn:btih:0202"));
+    let q = mdm_ipc::api::SearchQuery {
+        q: "sintel".into(),
+        kind: Some("audio".into()),
+        page: 1,
+        ..Default::default()
+    };
+    let a: mdm_ipc::api::SearchAnswer =
+        serde_json::from_str(&ask(service::RemoteAsk::Search(q, false))).unwrap();
+    assert_eq!(a.total, 0, "the type filter applies");
+    let d: mdm_ipc::api::SearchDetails =
+        serde_json::from_str(&ask(service::RemoteAsk::Details(Id([1; 20])))).unwrap();
+    assert_eq!(d.files.len(), 1);
+    assert!(d.trackers.is_empty() && d.verified);
+    assert_eq!(d.torrent.seeds, Some(12));
+    let gone = ask(service::RemoteAsk::Details(Id([9; 20])));
+    assert!(gone.contains(mdm_ipc::api::search::NOT_FOUND), "{gone}");
+    // A few of its seconds pass: still off, nothing sent or received, the index counted.
+    std::thread::sleep(Duration::from_millis(2_500));
+    let (state, bytes, torrents) = svc.read(|s| (s.state, s.counters.bytes(), s.totals.torrents));
+    assert_eq!(state, service::State::Off);
+    assert_eq!(bytes, 0, "nothing asked of the network while off");
+    assert_eq!(torrents, 2);
+    svc.quit();
+    rt.shutdown_timeout(Duration::from_secs(5));
+}
+
+/// A paired device asks while torrent search is off: told so, for the phone to say where to
+/// turn it on; nothing is started.
+#[test]
+fn a_question_while_search_is_off_says_so() {
+    let rt = tokio::runtime::Runtime::new().unwrap();
+    let mut s = Search::default();
+    for cmd in [
+        mdm_ipc::Command {
+            search: Some(mdm_ipc::api::SearchQuery {
+                q: "sintel".into(),
+                page: 1,
+                ..Default::default()
+            }),
+            ..Default::default()
+        },
+        mdm_ipc::Command {
+            search_now: Some("sintel".into()),
+            ..Default::default()
+        },
+    ] {
+        assert!(cmd.wants_reply() && cmd.asks_search());
+        let (tx, rx) = std::sync::mpsc::sync_channel(1);
+        s.answer_remote(
+            &cmd,
+            &SearchSettings::default(),
+            rt.handle(),
+            &egui::Context::default(),
+            tx,
+        );
+        let a: mdm_ipc::api::ErrorAnswer = serde_json::from_str(&rx.recv().unwrap()).unwrap();
+        assert_eq!(a.code.as_deref(), Some(mdm_ipc::api::search::OFF));
+    }
+    assert!(s.service.is_none(), "nothing started");
+}
+
+#[test]
+fn a_damaged_index_is_set_aside_and_a_new_one_started() {
+    let tmp = tempfile::tempdir().unwrap();
+    let path = tmp.path().join("index.sqlite");
+    std::fs::write(
+        &path,
+        b"not a database, a file cut by a power failure".repeat(100),
+    )
+    .unwrap();
+    let ix = service::open_or_set_aside(&path).unwrap();
+    ix.add(
+        &Id([7; 20]),
+        &torrent("Elephants Dream", &[("ed.ogv", 1)]),
+        true,
+        1,
+        None,
+    )
+    .unwrap();
+    assert!(ix.has(&Id([7; 20])));
+    assert!(
+        tmp.path().join("index.sqlite.damaged").exists(),
+        "kept aside, not deleted"
+    );
+}
+
+#[test]
+fn the_sample_holds_legal_results_only() {
+    let s = sample::results();
+    assert!(!s.hits.is_empty());
+    for h in &s.hits {
+        assert!(!h.adult);
+        assert!(h.name.contains("Big Buck Bunny"));
+    }
+    assert_eq!(s.hits.len(), s.details.len());
+}

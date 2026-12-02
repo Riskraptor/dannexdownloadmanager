@@ -343,7 +343,7 @@ impl TorrentDialog {
                     .iter()
                     .any(|f| !f.padding && crate::app::player::playable(&f.path))
             });
-        if winui::button(
+        let pressed = winui::button(
             ui,
             r(o, watch_at.0, BOTTOM_Y, watch_at.1, 21.0),
             // i18n: Add torrent's button: play the torrent at once in the Dannex Player without saving it (it goes when the player closes, unless kept)
@@ -352,9 +352,14 @@ impl TorrentDialog {
             false,
             None,
         )
-        .clicked()
-            && watchable
-        {
+        .clicked();
+        // Chosen before the window opened (torrent search's Watch now): pressed once it can be;
+        // forgotten when the files came and none plays (the person chooses then).
+        let asked_before = self.watch_ready && watchable;
+        if asked_before || (self.watch_ready && has && !busy && !watchable) {
+            self.watch_ready = false;
+        }
+        if (pressed || asked_before) && watchable {
             crate::app::player::ask_watch_now(ui.ctx());
             self.start_now = Some(true);
             return Outcome::Done(());

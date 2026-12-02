@@ -617,6 +617,8 @@ impl App {
         // The Library (crate::library) in the list's place, else the download list.
         if self.view == View::Library {
             self.library_paint(ui, outer, (o, w, h), &mut chosen);
+        } else if self.view == View::Search {
+            self.search_paint(ui, outer, (o, w, h), &mut chosen);
         } else {
             self.paint_list(ui, outer, (o, w, h), &mut chosen);
         }

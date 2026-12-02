@@ -139,6 +139,9 @@ pub struct TorrentDialog {
     clip: crate::clipboard::Prefill,
     /// The folder's drive: whether what is ticked fits there.
     space: space::Space,
+    /// Watch now chosen before it opened (a torrent search result's Watch now): pressed by
+    /// itself once the files are there and one plays.
+    watch_ready: bool,
 }
 
 /// The category of a torrent: its largest file's.

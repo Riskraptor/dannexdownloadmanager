@@ -131,6 +131,7 @@ PLACES = {
     "quota.rs": "the Scheduler's download limits",
     "regional.rs": "the dates and times (the Scheduler window, the download list, Statistics)",
     "scheduler.rs": "the Scheduler window",
+    "search.rs": "torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)",
     "settings.rs": "the settings",
     "sitegrabdlg.rs": "the Site grabber window (Tasks → Run site grabber)",
     "speedgraph.rs": "the speed graphs (a download's progress window, the main window's status bar)",

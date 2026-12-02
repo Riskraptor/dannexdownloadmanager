@@ -199,6 +199,10 @@ pub(super) enum Cmd {
     GrabProject(sitegrab::GrabAct),
     /// The Library's commands (its node's menu, its view: app/library_cmds.rs).
     Library(crate::library::LibCmd),
+    /// Torrent search's view asked for something (what, `Search::take_asked`: app/search_cmds.rs).
+    Search,
+    /// Torrent search's node's right-click menu.
+    SearchNode(crate::search::NodeCmd),
     /// Downloads → Find (Ctrl-F) / Find Next (F3).
     Find,
     FindNext,
@@ -847,6 +851,12 @@ impl App {
             Cmd::SiteGrabber => self.grab_cmd(None, ctx),
             Cmd::GrabProject(act) => self.grab_cmd(Some(act), ctx),
             Cmd::Library(c) => self.library_cmd(c),
+            Cmd::Search => {
+                for c in self.search.take_asked() {
+                    self.search_cmd(c, ctx);
+                }
+            }
+            Cmd::SearchNode(c) => self.search_node_cmd(c),
             Cmd::LinkGrabber => {
                 self.show_import(Vec::new(), String::new());
                 dialogs::raise(ctx, dialogs::dialog_viewport("grabber"));

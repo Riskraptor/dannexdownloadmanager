@@ -160,6 +160,18 @@ pub struct Command {
     /// From the browser's toolbar button: leave this site's downloads (a host name) to the
     /// browser from now on (Options → File types → excluded sites).
     pub exclude_site: Option<String>,
+    /// Torrent search's index asked, as the Search view asks it; answered with
+    /// [`api::SearchAnswer`] (the remote control's `GET /api/search`).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub search: Option<api::SearchQuery>,
+    /// One torrent of the index by its info hash: its files and trackers
+    /// ([`api::SearchDetails`], `GET /api/search/{hash}`).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub search_details: Option<String>,
+    /// Ask the DHT now: a magnet link or a hash is looked up, words make DDM look at more of
+    /// the DHT for a while ([`api::SearchNowAnswer`], `POST /api/search/now`).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub search_now: Option<String>,
 }
 
 /// One cookie as the browser keeps it (`cookies.getAll`'s fields, under the extension's names
@@ -224,6 +236,13 @@ impl Command {
             || self.video_poll.is_some()
             || self.video_pick.is_some()
             || self.video_cancel.is_some()
+            || self.asks_search()
+    }
+
+    /// A torrent search question (`search`, `search_details`, `search_now`): answered off the
+    /// window's thread, by the search itself.
+    pub fn asks_search(&self) -> bool {
+        self.search.is_some() || self.search_details.is_some() || self.search_now.is_some()
     }
 }
 

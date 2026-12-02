@@ -21,6 +21,7 @@ use crate::pairing::Check;
 
 mod assets;
 mod offered;
+mod search;
 mod shared;
 
 /// The largest .torrent file taken (as the app's own limit, mdm_torrent::MAX_TORRENT_FILE).
@@ -92,6 +93,9 @@ fn pages(state: Arc<State>) -> Router {
         .route("/api/act", post(act))
         .route("/api/queue", post(queue))
         .route("/api/forget", post(forget))
+        .route("/api/search", get(search::search))
+        .route("/api/search/now", post(search::now))
+        .route("/api/search/{hash}", get(search::details))
         .route("/api/sent/done", post(offered::done))
         .route("/get/{id}/{key}/{name}", get(offered::file))
         .layer(DefaultBodyLimit::max(MAX_BODY))
@@ -210,17 +214,22 @@ impl FromRequestParts<Arc<State>> for Paired {
 }
 
 /// Hand `cmd` (marked remote) to the app and answer with what it says.
-pub(super) async fn ask(s: &State, mut cmd: mdm_ipc::Command) -> Response {
-    cmd.remote = true;
-    let sink = s.inner.sink.clone();
-    let answer = tokio::task::spawn_blocking(move || sink.ask(cmd, ANSWER_WAIT))
-        .await
-        .ok()
-        .flatten();
-    match answer {
+pub(super) async fn ask(s: &State, cmd: mdm_ipc::Command) -> Response {
+    match ask_line(s, cmd).await {
         Some(a) => json(a),
         None => error(StatusCode::SERVICE_UNAVAILABLE, "no-answer"),
     }
+}
+
+/// Hand `cmd` (marked remote) to the app: its answer's line, or None when it didn't answer in
+/// time.
+pub(super) async fn ask_line(s: &State, mut cmd: mdm_ipc::Command) -> Option<String> {
+    cmd.remote = true;
+    let sink = s.inner.sink.clone();
+    tokio::task::spawn_blocking(move || sink.ask(cmd, ANSWER_WAIT))
+        .await
+        .ok()
+        .flatten()
 }
 
 #[derive(Deserialize)]

@@ -144,6 +144,9 @@ These ship in a later version, when they're ready.
   used; the Trackers tab shows each tracker's seeds, peers and finished downloads; the Peers tab
   shows each peer's country, speeds and connection; private torrents say so; a BitTorrent v2-only
   torrent says why it can't be downloaded
+- ✅ Torrent search: torrents DDM finds on the BitTorrent DHT, kept and searched on your computer,
+  results as you type with filters and details, Add torrent or Watch now in one click; off until
+  you turn it on, within the speed and disk room you set, waiting on metered connections
 
 ### Being built
 

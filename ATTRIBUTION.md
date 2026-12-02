@@ -49,6 +49,15 @@ unRAR restriction for its RAR code), run as a separate program when the user has
 It is neither bundled nor linked: UnRAR's licence doesn't allow its code in a GPL program, and a
 built-in 7z decoder made DDM about 1 MB larger.
 
+## Torrent search
+
+The index of torrent search (`crates/search`) is [SQLite](https://sqlite.org/)'s full-text search
+(FTS5), built into the program: SQLite is in the public domain, and the Rust libraries that build
+and call it, [rusqlite](https://crates.io/crates/rusqlite) and
+[libsqlite3-sys](https://crates.io/crates/libsqlite3-sys), are MIT. The DHT client, the metadata
+exchange and the ranking are DDM's own. The Search node's magnifying glass
+(`crates/app/assets/icons/app/search.svg`) was drawn for DDM.
+
 ## Dannex Player
 
 The Dannex Player (Play, Watch now) is [mpv](https://mpv.io/), by the mpv, MPlayer and mplayer2

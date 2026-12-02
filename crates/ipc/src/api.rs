@@ -257,6 +257,118 @@ impl VideoLookupAnswer {
     }
 }
 
+/// `search`: torrent search's index asked (the app's Search view, the same results): the
+/// words, filters, order and page. The remote control's `GET /api/search`.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(default)]
+pub struct SearchQuery {
+    /// The words, as typed in the Search view ("phrases" and -words too); a magnet link or an
+    /// info hash asks for that torrent alone.
+    pub q: String,
+    /// Only this type: one of [`search::KINDS`].
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub kind: Option<String>,
+    /// Sizes in bytes, at least and at most.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub min: Option<u64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub max: Option<u64>,
+    /// One of [`search::SORTS`], each in its natural order (the best match, names A to Z, the
+    /// biggest, the most seeds, the newest first); a leading `-` turns it around.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sort: Option<String>,
+    /// The page, from 1, of [`search::PAGE`] results.
+    pub page: u32,
+}
+
+/// One torrent of torrent search's results.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct SearchResult {
+    /// Its info hash, 40 hex digits: what `GET /api/search/{hash}` takes.
+    pub hash: String,
+    pub name: String,
+    /// Bytes, every file together.
+    pub size: u64,
+    pub files: u64,
+    /// One of [`search::KINDS`].
+    pub kind: String,
+    /// The swarm as the DHT last estimated it (BEP 33); null when never checked.
+    pub seeds: Option<u32>,
+    pub peers: Option<u32>,
+    /// When DDM found it on the DHT, and when that swarm was checked (Unix seconds).
+    pub added: i64,
+    pub checked: Option<i64>,
+    /// Its magnet link (its hash and name; the DHT finds its peers): what the add routes take.
+    pub magnet: String,
+}
+
+/// `search`'s answer.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct SearchAnswer {
+    pub results: Vec<SearchResult>,
+    /// Every match (the pages are cut from the first 500).
+    pub total: u64,
+    pub page: u32,
+    pub pages: u32,
+    /// The torrents the index holds, and whether DDM is looking for more now.
+    pub indexed: u64,
+    pub crawling: bool,
+}
+
+/// One file of a torrent.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct SearchFile {
+    /// Its path inside the torrent, parts joined by "/".
+    pub path: String,
+    pub size: u64,
+}
+
+/// `search_details`: one torrent of the index, its files and trackers. `GET /api/search/{hash}`.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct SearchDetails {
+    pub torrent: SearchResult,
+    /// Its first files (the index keeps up to 1,000; `files` counts them all).
+    pub files: Vec<SearchFile>,
+    /// None for a torrent found on the DHT: its peers come from the DHT.
+    pub trackers: Vec<String>,
+    /// Its names were checked against its hash.
+    pub verified: bool,
+}
+
+/// `search_now`: what DDM started. `POST /api/search/now`.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct SearchNowAnswer {
+    /// [`search::LOOKUP`] (a magnet link or hash: asked of the DHT now; `GET
+    /// /api/search/{hash}` answers once found) or [`search::LOOK_MORE`] (words: DDM looks at
+    /// more of the DHT for `minutes`, and a search asked again shows what it found).
+    pub started: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub hash: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub minutes: Option<u32>,
+}
+
+/// Torrent search's words in the API.
+pub mod search {
+    /// The types a torrent has.
+    pub const KINDS: [&str; 7] = [
+        "video", "audio", "software", "document", "image", "archive", "other",
+    ];
+    /// The orders.
+    pub const SORTS: [&str; 5] = ["relevance", "name", "size", "seeds", "added"];
+    /// Results per page.
+    pub const PAGE: u32 = 50;
+    /// [`super::ErrorAnswer::code`]s: torrent search is off in DDM (the remote control answers
+    /// 409); a torrent not in the index (404), still looked up; a bad question (400).
+    pub const OFF: &str = "search-off";
+    pub const NOT_FOUND: &str = "not-found";
+    pub const LOOKING: &str = "looking";
+    pub const BAD: &str = "bad-search";
+    /// [`super::SearchNowAnswer::started`]'s values.
+    pub const LOOKUP: &str = "lookup";
+    pub const LOOK_MORE: &str = "look-more";
+}
+
 /// An answer as its line.
 pub fn line<T: Serialize>(answer: &T) -> String {
     serde_json::to_string(answer).unwrap_or_default()
@@ -285,6 +397,9 @@ pub fn schema() -> serde_json::Value {
     let _ = generator.subschema_for::<PairAnswer>();
     let _ = generator.subschema_for::<ErrorAnswer>();
     let _ = generator.subschema_for::<VideoLookupAnswer>();
+    let _ = generator.subschema_for::<SearchAnswer>();
+    let _ = generator.subschema_for::<SearchDetails>();
+    let _ = generator.subschema_for::<SearchNowAnswer>();
     let defs = generator.take_definitions(true);
     serde_json::json!({
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -298,7 +413,10 @@ pub fn schema() -> serde_json::Value {
             (`browser_waits`, sent by its native host) whose address the user just chose to \
             download with the browser is answered `handed-back`. The browser's quality menu \
             (`video_lookup`, `video_poll`, `video_pick`, `video_cancel`, sent by its native \
-            host) is answered with a `VideoLookupAnswer`. \
+            host) is answered with a `VideoLookupAnswer`. Torrent search (`search`, \
+            `search_details`, `search_now`) is answered with a `SearchAnswer`, a \
+            `SearchDetails` or a `SearchNowAnswer`, or an `ErrorAnswer` whose code is \
+            `search-off` while it is off in DDM. \
             Guide: https://github.com/Riskraptor/dannexdownloadmanager/blob/main/docs/command-line.md#the-automation-api",
         "$ref": request.get("$ref").cloned().unwrap_or(serde_json::Value::Null),
         "$defs": defs,

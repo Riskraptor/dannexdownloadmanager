@@ -66,6 +66,10 @@ impl ShellIcons {
 
 /// The embedded Silk icons (XP-era look, like IDM's tree icons).
 pub(super) fn silk(name: &str) -> Option<egui::ImageSource<'static>> {
+    // DDM's own, in Silk's manner: the Search node's magnifying glass.
+    if name == "search" {
+        return Some(egui::include_image!("../../assets/icons/app/search.svg"));
+    }
     macro_rules! icons {
         ($($n:literal),*) => {
             match name {

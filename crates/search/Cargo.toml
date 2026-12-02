@@ -1,0 +1,36 @@
+[package]
+name = "mdm-search"
+description = "Dannex Download Manager's torrent search: torrents found on the public BitTorrent DHT (BEP 51 samples, BEP 9 metadata), indexed on this computer and searched there"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[dependencies]
+# A torrent's info dictionary checked against its info hash (BEP 9).
+sha1.workspace = true
+hex.workspace = true
+rand.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true
+tracing.workspace = true
+# The index: SQLite's full-text search (FTS5), built into the program (SQLite is in the public
+# domain, rusqlite and libsqlite3-sys are MIT): one file, written in transactions, so a crash or
+# a power cut leaves it as it was at the last one.
+rusqlite = { version = "0.43.0", features = ["bundled"] }
+
+[dev-dependencies]
+tempfile.workspace = true
+tokio = { workspace = true, features = ["test-util"] }
+# A local DHT of real BitTorrent sessions for the crawler's end-to-end test: librqbit seeds the
+# torrents whose metadata the crawler fetches.
+mdm-torrent.workspace = true
+tracing-subscriber.workspace = true
+
+[lints]
+workspace = true

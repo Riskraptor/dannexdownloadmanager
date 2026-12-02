@@ -102,6 +102,11 @@ The remote control is on in this mode (`DDM_REMOTE=off` turns it off). It stops 
 its list, when the system stops it (`docker stop`, systemd, Ctrl+C). It works on Windows and
 macOS too, the same way.
 
+[Torrent search](torrent-search.md) runs on a server too, for its paired phones' searches: set
+`"search_on": true` in the `settings` of `downloads.json` in the data folder (while DDM is stopped);
+its limits are `search_rate_kb` (16) and `search_disk_mb` (1024). It waits while downloads run
+unless `"search_with_downloads": true`.
+
 The command line talks to it as to a desktop DDM, with the same data folder:
 `DDM_DATA_DIR=~/ddm-server dannexdownloadmanager-cli status` (once `api on`), `pair`, and adding
 an address: `dannexdownloadmanager /d https://example.com/file.zip`.
