@@ -553,7 +553,15 @@ pub fn ddm_in_front(ctx: &egui::Context) -> bool {
 fn above_ddm(ctx: &egui::Context, key: egui::Id, title: &str, on_top: bool) {
     let k = key.with("above-ddm");
     let shown = ctx.data(|d| d.get_temp::<bool>(key.with("shown")).unwrap_or(false));
-    if !shown || ctx.data(|d| d.get_temp::<bool>(k)) == Some(on_top) {
+    let was = ctx.data(|d| d.get_temp::<bool>(k));
+    if !shown || was == Some(on_top) {
+        return;
+    }
+    // Shown while the person works elsewhere: it isn't topmost, and stays where `keep_theme` put
+    // it (lifted above the others once, to be seen); only a later switch away puts it under the
+    // program in front.
+    if was.is_none() && !on_top {
+        ctx.data_mut(|d| d.insert_temp(k, false));
         return;
     }
     // A switch to another program, or back, is a focus change: DDM's windows draw a frame then.

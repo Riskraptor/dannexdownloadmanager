@@ -708,6 +708,50 @@ mod come_forward_tests {
             DestroyWindow(b);
         }
     }
+
+    /// A question kept above DDM's windows while the person works in DDM is topmost; when they go
+    /// to another program it is topmost no more, and never placed above the program in front (no
+    /// test window of ours is in front here: it stays below wherever Windows has it). Hidden,
+    /// off-screen windows.
+    #[test]
+    fn a_question_is_above_ddm_only_while_ddm_is_in_front() {
+        let class: Vec<u16> = "mdm-keep-above-test\0".encode_utf16().collect();
+        let title = format!("mdm keep-above test {}", std::process::id());
+        let wide: Vec<u16> = title.encode_utf16().chain(Some(0)).collect();
+        let topmost = |h: HWND| {
+            // SAFETY: a plain query about our own window.
+            unsafe { GetWindowLongPtrW(h, GWL_EXSTYLE) as u32 & WS_EX_TOPMOST != 0 }
+        };
+        // SAFETY: a class registered with the system's own procedure, and a hidden window of it
+        // on this thread, destroyed below; the strings are NUL-terminated.
+        unsafe {
+            let mut wc: WNDCLASSW = zeroed();
+            wc.lpfnWndProc = Some(DefWindowProcW);
+            wc.lpszClassName = class.as_ptr();
+            RegisterClassW(&wc);
+            let h = CreateWindowExW(
+                0,
+                class.as_ptr(),
+                wide.as_ptr(),
+                0,
+                -20000,
+                -20000,
+                200,
+                100,
+                std::ptr::null_mut(),
+                std::ptr::null_mut(),
+                std::ptr::null_mut(),
+                std::ptr::null(),
+            );
+            assert!(!h.is_null());
+            assert!(keep_above_ddm(&title, true));
+            assert!(topmost(h), "above DDM's windows while DDM is in front");
+            assert!(keep_above_ddm(&title, false));
+            assert!(!topmost(h), "not above another program's");
+            DestroyWindow(h);
+        }
+        assert!(!keep_above_ddm(&title, true), "gone: not found");
+    }
 }
 
 #[cfg(test)]
