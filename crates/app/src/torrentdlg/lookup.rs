@@ -162,6 +162,12 @@ impl TorrentDialog {
         &self.source
     }
 
+    /// Watch now, pressed by itself once the torrent's files are there (torrent search's Watch
+    /// now); a torrent with nothing to play stays open for the person to choose.
+    pub fn watch_when_ready(&mut self) {
+        self.watch_ready = true;
+    }
+
     /// `source`: a magnet link, a .torrent path or a .torrent's web address (`remote`: how to
     /// ask for it) to look up at once, or None (the clipboard's magnet, if any, is offered and
     /// looked up on the frame it comes: the clipboard is read off the window's thread).
@@ -212,6 +218,7 @@ impl TorrentDialog {
             asking_files: Default::default(),
             remote,
             clip,
+            watch_ready: false,
         };
         if !d.source.is_empty() {
             d.look_up(rt, ctx);

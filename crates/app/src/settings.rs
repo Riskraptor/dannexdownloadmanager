@@ -401,4 +401,8 @@ pub struct Settings {
     /// plan (crate::network). Flattened: each of its settings is a key of its own (`net_*`).
     #[serde(flatten)]
     pub network: crate::network::NetSettings,
+    /// Torrent search (beyond IDM, crate::search): the crawl (off), its share of the
+    /// connection, the index's room, whether adult results show. Flattened: `search_*` keys.
+    #[serde(flatten)]
+    pub search: crate::search::SearchSettings,
 }

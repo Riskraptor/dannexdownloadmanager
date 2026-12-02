@@ -1,0 +1,104 @@
+//! What the Search asks the app to do (`SearchCmd`), a result's right-click menu and the
+//! Search node's in the Categories tree.
+
+use mdm_search::Id;
+
+use crate::chrome::MenuEntry;
+
+use super::SearchSettings;
+
+/// A command of the Search's.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum SearchCmd {
+    /// Add torrent with this torrent's magnet link (the existing window).
+    Add(String),
+    /// Watch it now in the Dannex Player (Add torrent opens with it and plays it once it has
+    /// its files, as its Watch now does).
+    Watch(String),
+    /// Copy its magnet link.
+    Copy(String),
+    /// Its settings changed in the view (the crawl turned on or off, its limits).
+    Set(SearchSettings),
+}
+
+/// A torrent's magnet link: its hash and name (BEP 9), no tracker (the DHT finds its peers).
+pub fn magnet(hash: &Id, name: &str) -> String {
+    use percent_encoding::{NON_ALPHANUMERIC, utf8_percent_encode};
+    format!(
+        "magnet:?xt=urn:btih:{}&dn={}",
+        hash.hex(),
+        utf8_percent_encode(name, NON_ALPHANUMERIC)
+    )
+}
+
+/// What a result's right-click menu asks beyond the app's commands.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Pick {
+    App(SearchCmd),
+    /// Ask the DHT how many share it now.
+    Check(Id),
+}
+
+/// A result's right-click menu.
+pub fn entries(hash: &Id, name: &str, playable: bool) -> Vec<MenuEntry<Pick>> {
+    use MenuEntry::{Item as I, Sep};
+    let link = magnet(hash, name);
+    vec![
+        // i18n: Search: a result's right-click menu: opens Add torrent with this torrent
+        I(
+            "&Add torrent...",
+            Pick::App(SearchCmd::Add(link.clone())),
+            true,
+            false,
+        ),
+        // i18n: Search: a result's right-click menu: plays the torrent at once in the Dannex Player without saving it (as Add torrent's Watch now)
+        I(
+            "&Watch now",
+            Pick::App(SearchCmd::Watch(link.clone())),
+            playable,
+            false,
+        ),
+        Sep,
+        I(
+            "Copy magnet link",
+            Pick::App(SearchCmd::Copy(link)),
+            true,
+            false,
+        ),
+        // i18n: Search: a result's right-click menu: asks the DHT now how many computers share the torrent
+        I("&Check seeds now", Pick::Check(*hash), true, false),
+    ]
+}
+
+/// The Search node's commands (its right-click menu): small enough to be one of the main
+/// window's commands as it is.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum NodeCmd {
+    Open,
+    /// The crawl turned on or off.
+    Toggle,
+    Setup,
+}
+
+/// The Search node's right-click menu in the Categories tree: Open Search, and the crawl
+/// turned on or off.
+pub fn node_entries<C: Clone>(
+    s: &SearchSettings,
+    wrap: impl Fn(NodeCmd) -> C,
+) -> Vec<MenuEntry<C>> {
+    use MenuEntry::{Item as I, Sep};
+    vec![
+        // i18n: the Search node's right-click menu in the Categories tree: shows the Search
+        I("&Open Search", wrap(NodeCmd::Open), true, false),
+        Sep,
+        // i18n: the Search node's right-click menu: DDM looks at the DHT for torrents in the background (ticked while it does)
+        I(
+            "&Look for torrents in the background",
+            wrap(NodeCmd::Toggle),
+            true,
+            s.on,
+        ),
+        // i18n: the Search node's right-click menu: opens the Search's settings (its share of the connection, its room on the disk)
+        I("Search &settings...", wrap(NodeCmd::Setup), true, false),
+    ]
+}

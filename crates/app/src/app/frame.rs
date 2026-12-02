@@ -38,6 +38,7 @@ impl App {
         // The Dannex Player: what the players said, torrents waiting to play, Watch now.
         self.player_tick();
         self.library_tick();
+        self.search_tick();
         self.poll_duplicates(ctx);
         self.poll_video_adds();
         self.poll_playlist_adds();
@@ -244,7 +245,8 @@ impl App {
             ],
             // A grabber project's node isn't kept: a DDM from before Site grabber couldn't read
             // the settings with it.
-            Some(self.view).filter(|v| !matches!(v, View::Grabber(_) | View::Library)),
+            Some(self.view)
+                .filter(|v| !matches!(v, View::Grabber(_) | View::Library | View::Search)),
         );
         if (s.show_categories, s.branches, s.view) != pane {
             (s.show_categories, s.branches, s.view) = pane;
@@ -306,6 +308,8 @@ impl App {
         while let Ok(inc) = self.commands.try_recv() {
             handled = true;
             match inc.reply {
+                // Torrent search's questions are answered by the search, off this thread.
+                Some(reply) if inc.cmd.asks_search() => self.answer_search(&inc.cmd, reply),
                 Some(reply) => {
                     opens |= inc.cmd.video_pick.is_some();
                     let _ = reply.send(self.answer(&inc.cmd));

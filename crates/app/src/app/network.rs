@@ -84,7 +84,7 @@ impl App {
     // ---- holding downloads --------------------------------------------------------------
 
     /// The data plan's caps now.
-    fn plan_room(&mut self) -> net::Room {
+    pub(super) fn plan_room(&mut self) -> net::Room {
         let plan = self.settings.network.plan.clone();
         let today = crate::clock::now().date_naive();
         let start = net::cycle_start(today, plan.month_day);

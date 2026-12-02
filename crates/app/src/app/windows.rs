@@ -122,6 +122,8 @@ impl App {
             "subscriptions" => self.subs_show(tab),
             // library:sample (made-up entries), :series, :movies, :music, :show; :play off-screen.
             "library" => self.library_show(tab),
+            // search:sample (made-up results, nothing asked of the network), :setup.
+            "search" => self.search_show(tab),
             // Find subtitles with a made-up film (subtitles:sample, :searching, :done, :none,
             // :account), nothing asked of the network.
             "subtitles" => crate::subfind::show_named(tab, &self.rt, ctx),

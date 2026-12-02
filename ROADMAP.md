@@ -119,6 +119,9 @@ These ship in a later version, when they're ready.
   hover; a torrent's start says how many peers it waits for
 - ✅ Dannex Player for any video or music on the computer: Open with, the default player (Windows'
   Default apps, Linux at once), Tasks → Play a file, the rest of the folder after it
+- ✅ Torrent search: torrents DDM finds on the BitTorrent DHT, kept and searched on your computer,
+  results as you type with filters and details, Add torrent or Watch now in one click; off until
+  you turn it on, within the speed and disk room you set, waiting on metered connections
 
 ### Being built
 

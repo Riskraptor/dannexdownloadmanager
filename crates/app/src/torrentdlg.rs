@@ -115,6 +115,9 @@ pub struct TorrentDialog {
     remote: Option<crate::torrents::Remote>,
     /// The clipboard's magnet link, read off the window's thread (#661).
     clip: crate::clipboard::Prefill,
+    /// Watch now chosen before it opened (a torrent search result's Watch now): pressed by
+    /// itself once the files are there and one plays.
+    watch_ready: bool,
 }
 
 /// The category of a torrent: its largest file's.

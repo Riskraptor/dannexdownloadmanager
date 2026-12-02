@@ -72,6 +72,8 @@ mod scale;
 mod scheduler;
 mod schemes;
 mod scrollbar;
+// Torrent search: torrents found on the BitTorrent DHT, indexed and searched here (search/).
+mod search;
 mod secrets;
 mod selection;
 mod settings;

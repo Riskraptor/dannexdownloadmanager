@@ -179,6 +179,7 @@ impl Default for Settings {
             theme_looks: Vec::new(),
             notify_complete: false,
             network: Default::default(),
+            search: Default::default(),
         }
     }
 }
