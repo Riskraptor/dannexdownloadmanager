@@ -87,6 +87,25 @@ pub struct DownloadInfo {
 /// The statuses [`DownloadInfo::status`] takes.
 pub const STATUSES: [&str; 5] = ["Queued", "Downloading", "Stopped", "Complete", "Error"];
 
+/// `{"query": "file", "ids": [id]}`: where download `id`'s file can be read now. The remote
+/// control asks it for `GET /api/file/{id}` (a paired phone plays the file), and never gives a
+/// path to the phone: only its bytes.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct FileAnswer {
+    /// The file's name (its type is told by it).
+    pub file: String,
+    /// The finished file, when the download is complete and it is one file (not a torrent's
+    /// folder) that is there.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub path: Option<String>,
+    /// The file a download under way writes to (its `.ddm.part`), while it runs: the bytes its
+    /// main server sent can be read as they come.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub part: Option<String>,
+    /// Its size in bytes; null while unknown.
+    pub size: Option<u64>,
+}
+
 /// `{"action": …, "ids": […]}`: what was done, and what was skipped and why.
 #[derive(Clone, Debug, Default, Serialize, Deserialize, JsonSchema)]
 pub struct ActAnswer {
@@ -283,6 +302,7 @@ pub fn schema() -> serde_json::Value {
     let _ = generator.subschema_for::<ApiAnswer>();
     let _ = generator.subschema_for::<AddAnswer>();
     let _ = generator.subschema_for::<PairAnswer>();
+    let _ = generator.subschema_for::<FileAnswer>();
     let _ = generator.subschema_for::<ErrorAnswer>();
     let _ = generator.subschema_for::<VideoLookupAnswer>();
     let defs = generator.take_definitions(true);
@@ -293,7 +313,7 @@ pub fn schema() -> serde_json::Value {
         "description": "One JSON line to the port in ipc.json (on 127.0.0.1), one line back. \
             A request is `Request`. A command (an address to add, start_queue) is answered \
             `ok`; a question is answered with the JSON object for it (`ListAnswer`, \
-            `ActAnswer`, `ApiAnswer`) or an `ErrorAnswer`. A wrong token is answered `denied`, \
+            `FileAnswer`, `ActAnswer`, `ApiAnswer`) or an `ErrorAnswer`. A wrong token is answered `denied`, \
             an app that doesn't answer within 2 seconds `timeout`. A browser's own download \
             (`browser_waits`, sent by its native host) whose address the user just chose to \
             download with the browser is answered `handed-back`. The browser's quality menu \

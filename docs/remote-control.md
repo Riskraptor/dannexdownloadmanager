@@ -111,6 +111,43 @@ Don't make DDM reachable from the internet (a router's port forwarding): the rem
 made for your home network. To reach it while away, use a VPN to your home network instead
 (WireGuard, Tailscale): with Tailscale, choose its address in **Listen on**.
 
+## Found by its name
+
+While it listens on your local network, DDM says so there the way printers and speakers do
+(mDNS / DNS-SD, as a `_ddm._tcp` service), on each address it listens on. DDM's phone app finds
+your computer by it, at its address of the moment: when the computer gets another address (a new
+router, Wi-Fi instead of the cable), the app follows it without pairing again. Your other DDMs
+find it the same way (LAN Boost). Nothing is said while the remote control is off, or listens on
+this computer only, and DDM says goodbye when it stops. DDM speaks it itself: Windows needs no
+Bonjour, and it shares the port with whatever else uses it.
+
+What it says: the computer's name, DDM's version, the port, an id of this DDM and the fingerprint
+of its certificate authority (the one the pairing QR code carries), by which a paired phone or DDM
+recognises it. Nothing about your downloads.
+
+## For programs: the page's API
+
+DDM's own page and its phone app use the same requests, over HTTPS, each with the token the
+device got when it paired (`Authorization: Bearer …`):
+
+| Request | What it does |
+|---|---|
+| `POST /api/pair` `{"code", "name"}` | Pairs: `{"token", "id", "name", "computer"}` (`id` the device's own, `computer` this DDM's, as its mDNS records' `id`) |
+| `GET /api/list` | Every download with its progress, the queues, the categories, the free space |
+| `POST /api/add`, `POST /api/torrent` | Adds an address or a magnet link, or a `.torrent` file's bytes |
+| `POST /api/act`, `POST /api/queue` | Pauses, starts, removes downloads; starts and stops queues |
+| `GET /api/file/{id}` | A download's file (`id` as `/api/list` gives it), to play or save |
+| `POST /api/forget` | Unpairs the device |
+
+`GET /api/file/{id}` gives a finished download's file, or a download still running as far as it
+has come: the rest is sent as it arrives, so a phone plays a video while DDM downloads it. It
+takes one range (`Range: bytes=…`, answered `206` with `Content-Range`), so a player seeks; its
+`Content-Type` follows the file's name. Only the files of downloads in the list are given, by
+their id, never a path, and the answer says nothing of where the file is. `404` with `code`
+`gone` (the file was moved or deleted), `not-ready` (not downloaded far enough to read: paused,
+or a torrent or video still under way) or `no-such-download`; `401` `not-paired` without a
+paired device's token.
+
 ## Security
 
 What keeps the remote control safe, in short:
@@ -131,7 +168,8 @@ What keeps the remote control safe, in short:
 - **Web pages can't use it**: requests must name DDM's own address, come from its own page, and
   carry the token; DDM's page can't be shown inside another site.
 - **Only downloads**: a paired device lists, adds, pauses, starts and removes downloads, and
-  starts and stops queues, and saves the files sent to it. It can't change settings, open
-  windows on the computer, or see folders (the list it gets has no paths).
+  starts and stops queues, and saves the files sent to it and plays the downloads' own files. It
+  can't change settings, open windows on the computer, or see folders (the list it gets has no
+  paths, and a file is asked for by its download's id only).
 
 Found a problem? Please report it privately, as [SECURITY.md](../SECURITY.md) says.

@@ -12,6 +12,8 @@ publish.workspace = true
 # Random tokens and codes from the system's generator (the crypto library rustls brings).
 aws-lc-rs.workspace = true
 axum.workspace = true
+# A running download's bytes streamed to a phone as they come (http/files.rs).
+futures.workspace = true
 hex.workspace = true
 mdm-engine.workspace = true
 mdm-ipc.workspace = true
@@ -32,6 +34,9 @@ tokio-util = { workspace = true, features = ["io"] }
 tracing.workspace = true
 
 [dev-dependencies]
+# A download under way streamed to a phone, from the lab server (tests/files.rs).
+mdm-labserver.workspace = true
+url.workspace = true
 reqwest = { workspace = true, features = ["json"] }
 # Paused time for the idle-connection test (tls.rs).
 tokio = { workspace = true, features = ["test-util"] }

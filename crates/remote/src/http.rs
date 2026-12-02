@@ -20,6 +20,7 @@ use crate::Inner;
 use crate::pairing::Check;
 
 mod assets;
+mod files;
 mod offered;
 mod shared;
 
@@ -93,6 +94,7 @@ fn pages(state: Arc<State>) -> Router {
         .route("/api/queue", post(queue))
         .route("/api/forget", post(forget))
         .route("/api/sent/done", post(offered::done))
+        .route("/api/file/{id}", get(files::file))
         .route("/get/{id}/{key}/{name}", get(offered::file))
         .layer(DefaultBodyLimit::max(MAX_BODY))
         .with_state(state)
@@ -210,17 +212,21 @@ impl FromRequestParts<Arc<State>> for Paired {
 }
 
 /// Hand `cmd` (marked remote) to the app and answer with what it says.
-pub(super) async fn ask(s: &State, mut cmd: mdm_ipc::Command) -> Response {
-    cmd.remote = true;
-    let sink = s.inner.sink.clone();
-    let answer = tokio::task::spawn_blocking(move || sink.ask(cmd, ANSWER_WAIT))
-        .await
-        .ok()
-        .flatten();
-    match answer {
+pub(super) async fn ask(s: &State, cmd: mdm_ipc::Command) -> Response {
+    match ask_app(&s.inner, cmd).await {
         Some(a) => json(a),
         None => error(StatusCode::SERVICE_UNAVAILABLE, "no-answer"),
     }
+}
+
+/// What the app answers `cmd` (marked remote), within [`ANSWER_WAIT`].
+pub(super) async fn ask_app(inner: &Inner, mut cmd: mdm_ipc::Command) -> Option<String> {
+    cmd.remote = true;
+    let sink = inner.sink.clone();
+    tokio::task::spawn_blocking(move || sink.ask(cmd, ANSWER_WAIT))
+        .await
+        .ok()
+        .flatten()
 }
 
 #[derive(Deserialize)]

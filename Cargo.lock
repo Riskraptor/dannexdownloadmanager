@@ -4899,9 +4899,11 @@ version = "2.1.0"
 dependencies = [
  "aws-lc-rs",
  "axum",
+ "futures",
  "hex",
  "mdm-engine",
  "mdm-ipc",
+ "mdm-labserver",
  "mdm-mdns",
  "percent-encoding",
  "rcgen",
@@ -4915,6 +4917,7 @@ dependencies = [
  "tokio-rustls",
  "tokio-util",
  "tracing",
+ "url",
 ]
 
 [[package]]

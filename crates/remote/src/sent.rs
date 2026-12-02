@@ -179,6 +179,17 @@ fn encode_segment(name: &str) -> String {
 
 /// `Content-Disposition` for saving `name`: an ASCII stand-in and the name itself (RFC 6266).
 pub fn disposition(name: &str) -> String {
+    format!("attachment; {}", filename(name))
+}
+
+/// `Content-Disposition` for playing `name` where it is opened (DDM's phone app, a browser's
+/// player), its name kept for saving.
+pub fn inline(name: &str) -> String {
+    format!("inline; {}", filename(name))
+}
+
+/// The `filename` parameters for `name`: an ASCII stand-in and the name itself (RFC 6266).
+fn filename(name: &str) -> String {
     let ascii: String = name
         .chars()
         .map(|c| {
@@ -190,7 +201,7 @@ pub fn disposition(name: &str) -> String {
         })
         .collect();
     format!(
-        "attachment; filename=\"{ascii}\"; filename*=UTF-8''{}",
+        "filename=\"{ascii}\"; filename*=UTF-8''{}",
         encode_segment(name)
     )
 }
@@ -201,19 +212,33 @@ pub fn media_type(name: &str) -> &'static str {
         .extension()
         .map(|e| e.to_string_lossy().to_ascii_lowercase())
         .unwrap_or_default();
+    // A player picks its reader by these (subtitles beside a video too); a page's own types
+    // (HTML, scripts) are never given: such a file is only saved.
     match ext.as_str() {
         "mp4" | "m4v" => "video/mp4",
         "mkv" => "video/x-matroska",
         "webm" => "video/webm",
         "mov" => "video/quicktime",
+        "avi" => "video/x-msvideo",
+        "ts" | "m2ts" | "mts" => "video/mp2t",
+        "3gp" => "video/3gpp",
+        "flv" => "video/x-flv",
+        "wmv" => "video/x-ms-wmv",
+        "mpg" | "mpeg" => "video/mpeg",
         "mp3" => "audio/mpeg",
-        "m4a" => "audio/mp4",
+        "m4a" | "m4b" => "audio/mp4",
         "aac" => "audio/aac",
-        "opus" | "ogg" => "audio/ogg",
+        "opus" | "ogg" | "oga" => "audio/ogg",
         "flac" => "audio/flac",
         "wav" => "audio/wav",
+        "wma" => "audio/x-ms-wma",
+        "srt" => "application/x-subrip",
+        "vtt" => "text/vtt",
+        "ass" | "ssa" => "text/x-ssa",
         "jpg" | "jpeg" => "image/jpeg",
         "png" => "image/png",
+        "gif" => "image/gif",
+        "webp" => "image/webp",
         "pdf" => "application/pdf",
         "zip" => "application/zip",
         "apk" => "application/vnd.android.package-archive",

@@ -76,7 +76,9 @@ pub struct Command {
     /// That proxy asked the browser for a login, which the extension that set it answers with
     /// its own: no other program can have it.
     pub proxy_login: bool,
-    /// Automation API (off by default, beyond IDM): `"list"` asks for every download as JSON.
+    /// Automation API (off by default, beyond IDM): `"list"` asks for every download as JSON;
+    /// `"file"` with one id in `ids`, for where that download's file can be read now (a
+    /// [`api::FileAnswer`]: what the remote control streams to a paired phone, `/api/file/{id}`).
     pub query: Option<String>,
     /// Automation API: turn it on or off.
     pub api: Option<bool>,
