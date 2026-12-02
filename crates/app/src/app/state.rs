@@ -121,6 +121,9 @@ pub struct App {
     pub(super) grabs: sitegrab::Grabs,
     /// When `follow_assistive_technology` last asked (#131).
     pub(super) assistive_checked: Option<Instant>,
+    /// The main window had the keyboard at the last frame: DDM's other windows come back with it
+    /// when it gets it (`App::bring_windows_with_main`).
+    pub(super) main_focused: bool,
     /// Archives extracted when their download completes (#37).
     pub(super) extracts: crate::extractq::Extracts,
     /// After a download: its conversion and sending (crate::after, `after_cmds`).
@@ -732,6 +735,7 @@ impl App {
             theme_picker: None,
             grabs,
             assistive_checked: None,
+            main_focused: false,
             extracts: Default::default(),
             after: Default::default(),
             queue_pick: None,

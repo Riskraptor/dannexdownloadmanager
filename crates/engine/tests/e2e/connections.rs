@@ -471,3 +471,62 @@ async fn respects_server_connection_limit() {
     let (log, _) = fetch(&s, "/gen/4M?seed=3", 3, fast_opts()).await;
     assert!(log.iter().any(|e| e.outcome == "fault:max_conns"));
 }
+
+/// A server that turns extra connections away for a while (busy: 503 beyond two), then takes them
+/// again: the download goes on with the two it takes, then has its connections back, one more at
+/// a time (each tried above the limit it learned) until it has them all. Before, those turned
+/// away retired for the rest of the download: a minute's busy server, or a blip, left a long
+/// download on two connections for good.
+#[tokio::test]
+async fn connections_turned_away_for_a_while_come_back() {
+    let s = server("rate=512K&max_conns=2").await;
+    let limits = std::sync::Arc::new(mdm_engine::hosts::HostLimits::default());
+    let opts = Options {
+        host_limits: Some(limits.clone()),
+        max_connections: 8,
+        ..fast_opts()
+    };
+    let dir = tempfile::tempdir().unwrap();
+    let dl = Download::start(
+        Request {
+            url: s.url("/gen/48M/back.bin?seed=34").parse().unwrap(),
+            headers: Default::default(),
+            dest: Destination::Dir(dir.path().to_owned()),
+        },
+        opts,
+    );
+    let receiving = |dl: &Download| {
+        dl.snapshot()
+            .connections
+            .iter()
+            .filter(|c| matches!(c.status, mdm_engine::download::ConnStatus::Receiving))
+            .count()
+    };
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(20);
+    while limits.cap("127.0.0.1").is_none() {
+        assert!(std::time::Instant::now() < deadline, "no limit learned");
+        tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+    }
+    assert!(receiving(&dl) <= 2);
+    // The server takes every connection again.
+    s.set_faults(Faults::parse("rate=512K").unwrap());
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(40);
+    while receiving(&dl) < 7 {
+        assert!(
+            std::time::Instant::now() < deadline,
+            "{} receiving: {:?}",
+            receiving(&dl),
+            dl.snapshot().events
+        );
+        tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+    }
+    let out = dl.wait().await.expect("download succeeds");
+    let mut want = vec![0; 48 << 20];
+    content::fill(34, 0, &mut want);
+    assert!(std::fs::read(&out.path).unwrap() == want, "content");
+    assert!(
+        limits.cap("127.0.0.1").is_none_or(|c| c >= 7),
+        "{:?}",
+        limits.learned()
+    );
+}

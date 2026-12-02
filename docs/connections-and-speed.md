@@ -78,10 +78,22 @@ DDM splits a file into parts and downloads them over several connections at once
 - Each connection is a connection of its own to the server, also with servers that speak HTTP/2 (GitHub's and Google's, for two), which could otherwise carry all of them over one.
 - When a connection finishes its part, it takes over half of the largest part still left, so no connection sits idle while another one is still working. Near the end, a part so small that it would arrive sooner on the connection that has it than on a new request is left to that connection.
 - A connection that is far slower than the others is dropped and opened again. So is one that stops receiving for a few seconds while the others go on, instead of waiting for the server.
-- Some servers allow only a few connections, and answer the others with *429 Too Many Requests* or *503 Service Unavailable*. DDM notices this and stops asking that server for more. What it has learned shows in **Options → Connection** under **Exceptions**, marked **(auto)**.
+- Some servers allow only a few connections, and answer the others with *429 Too Many Requests* or *503 Service Unavailable*. DDM notices this and stops asking that server for more. What it has learned shows in **Options → Connection** under **Exceptions**, marked **(auto)**. Now and then it tries one more: a server that was only busy for a while gets every connection back, one at a time.
+- Connections that gave up during a network break (a Wi-Fi hiccup, a server restarting) are opened again a few seconds later, so the rest of the download never stays on fewer connections. A break teaches DDM no limit: only a server that answers "too many" or turns a connection away does.
 - You can set a number for a server yourself: **Options → Connection → New**, then type the server's name and the number of connections.
 
-Each connection writes straight into the file's place on disk, in a part file named `<name>.ddm.part` next to the final file. When every part is done, DDM checks the size and renames it. There is no temporary folder and no joining step at the end.
+Each connection writes straight into the file's place in a part file, which waits in DDM's own temporary folder (or the one you chose in **Options → Save to**). When every part is done, DDM checks the size and moves the file into its folder. There is no joining step at the end.
+
+## Why is it slow?
+
+Right-click a running download and choose **Why is it slow?** (also in its progress window, next to the speed). DDM looks at what it measured and says what holds the download back, with a one-click fix where there is one:
+
+- **Its own limits**: the Speed Limiter, the limit for all downloads together, or **Leave room for other apps** while a call or a game uses the line.
+- **The server**: it allows only a few connections, it sends the file over one connection (no parts), it limits each connection (more connections help: **Use 16 connections**), or it gives this download no more however many connections ask.
+- **Your line or your Wi-Fi**: all downloads together get about the most your connection has given lately. On Wi-Fi, DDM also reads the signal and the link's rate: a weak signal, or a link already half used, is named as such.
+- **Finding the server takes long**: looking up the server's address took a second or more, and every new connection waits for it. **DNS settings...** opens the choice of DNS server.
+- **A proxy**: everything goes through your proxy, which may be what holds the speed. **Proxy settings...** opens them.
+- **Your disk**, when the connections spend a quarter of their time or more waiting for it; **few peers** for a torrent; connections that keep dropping.
 
 ## Resuming
 

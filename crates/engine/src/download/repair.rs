@@ -157,18 +157,50 @@ pub(super) fn reopened(ranges: &[(u64, u64)], size: u64) -> Vec<crate::planner::
     segments
 }
 
-/// Flush and rename the part file (`part`) to its final name; copied there when it is on
-/// another drive (Options → Save to → Temporary directory).
-pub(super) fn finish(
-    shared: &Shared,
+/// Flush the part file (`files.0`) and put it in its place as `dest` (`naming::place_file`:
+/// renamed, or copied safely from a temporary folder on another drive), then remove the resume
+/// state (`files.1`) and the hidden `.ddm` folder they were in once empty. Off the async threads.
+/// The folder made again if it went meanwhile; one that can't be (a drive removed, an offline
+/// share) fails the download with its data kept, to finish once it is back. A copy stopped
+/// (`cancel`) leaves the part whole.
+pub(super) async fn finish(
+    shared: &Arc<Shared>,
     file: Arc<File>,
-    part: &Path,
+    files: (&Path, &Path),
     dest: &Path,
     size: u64,
     stamp: Option<std::time::SystemTime>,
+    cancel: &CancellationToken,
 ) -> Result<Outcome, Error> {
     shared.set_state(State::Completing);
     let file = Arc::try_unwrap(file).map_err(|_| io::Error::other("part file still in use"))?;
+    let (part, state_file) = (files.0.to_owned(), files.1.to_owned());
+    let (shared, dest, cancel) = (shared.clone(), dest.to_owned(), cancel.clone());
+    tokio::task::spawn_blocking(move || {
+        put_in_place(
+            &shared,
+            file,
+            (&part, &state_file),
+            &dest,
+            size,
+            stamp,
+            &cancel,
+        )
+    })
+    .await
+    .map_err(|e| Error::Io(Arc::new(io::Error::other(e.to_string()))))?
+}
+
+/// [`finish`]'s work, on a blocking thread.
+fn put_in_place(
+    shared: &Shared,
+    file: File,
+    (part, state_file): (&Path, &Path),
+    dest: &Path,
+    size: u64,
+    stamp: Option<std::time::SystemTime>,
+    cancel: &CancellationToken,
+) -> Result<Outcome, Error> {
     file.set_len(size)?;
     // Every byte is written: a normal file again (nothing left to allocate).
     if size >= sparse::MIN_SIZE {
@@ -186,9 +218,13 @@ pub(super) fn finish(
         let _ = file.set_times(times);
     }
     drop(file);
+    // Its folder, deleted meanwhile, is made again; a drive or share gone can't be.
+    let folder = dest.parent().unwrap_or(Path::new("")).to_owned();
+    if !folder.as_os_str().is_empty() && !folder.is_dir() {
+        std::fs::create_dir_all(&folder).map_err(|_| Error::DestinationUnavailable(folder))?;
+    }
     // Never replace a file that appeared at the destination meanwhile (rename replaces on
     // Windows): take the next free numbered name instead.
-    let original = dest;
     let dest = if dest.exists() {
         let dir = dest.parent().unwrap_or(Path::new("."));
         let name = dest
@@ -199,21 +235,22 @@ pub(super) fn finish(
     } else {
         dest.to_owned()
     };
-    // Antivirus scanners and indexers briefly lock new files on Windows: retry the rename.
-    let renamed = craft_atomic::retry_rename(craft_atomic::RenameRetry::platform(), || {
-        std::fs::rename(part, &dest)
-    });
-    match renamed {
-        Ok(()) => {}
-        // From the temporary directory on another drive: copied over (a rename can't cross
-        // drives), the part removed after.
-        Err(_) if part.parent() != dest.parent() => {
-            shared.event("Copying the file from the temporary directory");
-            naming::move_part(part, &dest)?;
+    let crossing = std::cell::Cell::new(false);
+    naming::place_file(part, &dest, &|| cancel.is_cancelled(), &|_, total| {
+        if !crossing.replace(true) {
+            shared.event(format!(
+                "Copying the file to its folder on another drive ({})",
+                disk::human(total)
+            ));
         }
-        Err(e) => return Err(e.into()),
-    }
+    })
+    .map_err(|e| match e.kind() {
+        io::ErrorKind::Interrupted if cancel.is_cancelled() => Error::Cancelled,
+        _ => Error::from(e),
+    })?;
     // Only now is the resume state obsolete.
-    let _ = std::fs::remove_file(state_path(original));
+    let _ = std::fs::remove_file(state_file);
+    naming::tidy_folder_of(state_file);
+    naming::tidy_folder_of(part);
     Ok(Outcome { path: dest, size })
 }

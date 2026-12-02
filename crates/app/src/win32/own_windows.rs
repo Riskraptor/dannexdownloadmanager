@@ -344,6 +344,106 @@ pub fn dialog_owned_by_main() -> bool {
     }
 }
 
+/// Whether the window in front (the one with the keyboard) is one of this process's: the person
+/// is working in DDM.
+pub fn process_in_front() -> bool {
+    use windows_sys::Win32::UI::WindowsAndMessaging::GetForegroundWindow;
+    // SAFETY: plain queries; no window in front answers null.
+    unsafe {
+        let front = GetForegroundWindow();
+        let mut pid = 0u32;
+        if !front.is_null() {
+            GetWindowThreadProcessId(front, &mut pid);
+        }
+        !front.is_null() && pid == GetCurrentProcessId()
+    }
+}
+
+/// Our window titled `title` kept above DDM's other windows while the person works in DDM
+/// (`on_top`), and not above the other programs' when they work elsewhere: topmost on, or off and
+/// put just under the window in front (turned off alone, Windows would place it above every
+/// window that isn't topmost: above the program the person just went to). False while it isn't
+/// found (ask again later).
+pub fn keep_above_ddm(title: &str, on_top: bool) -> bool {
+    use windows_sys::Win32::UI::WindowsAndMessaging::{
+        GetForegroundWindow, HWND_NOTOPMOST, HWND_TOPMOST, SWP_NOOWNERZORDER, SWP_NOSIZE,
+    };
+    let Some(hwnd) = find_own_window(title) else {
+        return false;
+    };
+    let flags = SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_NOOWNERZORDER;
+    // SAFETY: our own window, on its thread; z-order changes only.
+    unsafe {
+        if on_top {
+            SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0, flags);
+        } else {
+            SetWindowPos(hwnd, HWND_NOTOPMOST, 0, 0, 0, 0, flags);
+            let front = GetForegroundWindow();
+            let mut pid = 0u32;
+            if !front.is_null() {
+                GetWindowThreadProcessId(front, &mut pid);
+            }
+            if !front.is_null() && front != hwnd && pid != GetCurrentProcessId() {
+                SetWindowPos(hwnd, front, 0, 0, 0, 0, flags);
+            }
+        }
+    }
+    true
+}
+
+/// DDM's windows come back with it: once the main window is activated (a click on it or on its
+/// taskbar button, the person coming back to DDM), every other window of this process on the
+/// screen (a progress window, a dialog opened while another program was in front, which the main
+/// window doesn't own) is put back just above it, in the order they were in, without taking the
+/// keyboard from it. Windows raises only the window clicked, so they stayed behind the other
+/// programs' windows. Popup menus (topmost) and hidden or minimized windows are left alone.
+pub fn raise_own_windows() {
+    use windows_sys::Win32::UI::WindowsAndMessaging::{
+        HWND_TOP, IsIconic, IsWindowVisible, SWP_NOOWNERZORDER, SWP_NOSIZE, WS_EX_TOPMOST,
+    };
+    struct Ours {
+        pid: u32,
+        main: HWND,
+        found: Vec<HWND>,
+    }
+    unsafe extern "system" fn cb(hwnd: HWND, lparam: LPARAM) -> windows_sys::core::BOOL {
+        // SAFETY: lparam is the &mut Ours passed to EnumWindows below, alive for the call; plain
+        // queries about the window.
+        unsafe {
+            let ours = &mut *(lparam as *mut Ours);
+            let mut pid = 0u32;
+            GetWindowThreadProcessId(hwnd, &mut pid);
+            if pid == ours.pid
+                && hwnd != ours.main
+                && IsWindowVisible(hwnd) != 0
+                && IsIconic(hwnd) == 0
+                && GetWindowLongPtrW(hwnd, GWL_EXSTYLE) as u32 & WS_EX_TOPMOST == 0
+            {
+                ours.found.push(hwnd);
+            }
+        }
+        1
+    }
+    let main = MAIN_WINDOW.load(std::sync::atomic::Ordering::Relaxed) as HWND;
+    if main.is_null() {
+        return;
+    }
+    let mut ours = Ours {
+        // SAFETY: a plain query.
+        pid: unsafe { GetCurrentProcessId() },
+        main,
+        found: Vec::new(),
+    };
+    // SAFETY: the callback only reads and fills `ours`; EnumWindows walks top to bottom.
+    unsafe { EnumWindows(Some(cb), &mut ours as *mut Ours as LPARAM) };
+    let flags = SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_NOOWNERZORDER;
+    // The lowest first, each to the top: they end in their order, above the main window.
+    for h in ours.found.iter().rev() {
+        // SAFETY: our own windows, on their thread; z-order changes only.
+        unsafe { SetWindowPos(*h, HWND_TOP, 0, 0, 0, 0, flags) };
+    }
+}
+
 /// Is this screen point (a saved window's corner, in points) on a monitor now? A window put
 /// back where a since-removed screen was would open out of sight.
 pub fn on_a_screen(x: i32, y: i32) -> bool {
@@ -607,6 +707,50 @@ mod come_forward_tests {
             DestroyWindow(a);
             DestroyWindow(b);
         }
+    }
+
+    /// A question kept above DDM's windows while the person works in DDM is topmost; when they go
+    /// to another program it is topmost no more, and never placed above the program in front (no
+    /// test window of ours is in front here: it stays below wherever Windows has it). Hidden,
+    /// off-screen windows.
+    #[test]
+    fn a_question_is_above_ddm_only_while_ddm_is_in_front() {
+        let class: Vec<u16> = "mdm-keep-above-test\0".encode_utf16().collect();
+        let title = format!("mdm keep-above test {}", std::process::id());
+        let wide: Vec<u16> = title.encode_utf16().chain(Some(0)).collect();
+        let topmost = |h: HWND| {
+            // SAFETY: a plain query about our own window.
+            unsafe { GetWindowLongPtrW(h, GWL_EXSTYLE) as u32 & WS_EX_TOPMOST != 0 }
+        };
+        // SAFETY: a class registered with the system's own procedure, and a hidden window of it
+        // on this thread, destroyed below; the strings are NUL-terminated.
+        unsafe {
+            let mut wc: WNDCLASSW = zeroed();
+            wc.lpfnWndProc = Some(DefWindowProcW);
+            wc.lpszClassName = class.as_ptr();
+            RegisterClassW(&wc);
+            let h = CreateWindowExW(
+                0,
+                class.as_ptr(),
+                wide.as_ptr(),
+                0,
+                -20000,
+                -20000,
+                200,
+                100,
+                std::ptr::null_mut(),
+                std::ptr::null_mut(),
+                std::ptr::null_mut(),
+                std::ptr::null(),
+            );
+            assert!(!h.is_null());
+            assert!(keep_above_ddm(&title, true));
+            assert!(topmost(h), "above DDM's windows while DDM is in front");
+            assert!(keep_above_ddm(&title, false));
+            assert!(!topmost(h), "not above another program's");
+            DestroyWindow(h);
+        }
+        assert!(!keep_above_ddm(&title, true), "gone: not found");
     }
 }
 

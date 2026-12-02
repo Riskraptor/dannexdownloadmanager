@@ -27,6 +27,9 @@ pub struct Server {
     /// The CDN the answer names (its headers): the address is one of its servers near the
     /// downloader, not the site owner's.
     pub cdn: Option<&'static str>,
+    /// The slowest look-up of the server's name its connections waited for ("Why is it slow?":
+    /// a DNS server that takes seconds holds every new connection up that long).
+    pub dns: Option<Duration>,
 }
 
 /// The download's [`Server`], filled as its connections open and its answers come.
@@ -59,6 +62,14 @@ impl ServerSeen {
         let mut s = self.inner.lock().unwrap();
         if s.quickest.is_none_or(|q| d < q) {
             s.quickest = Some(d);
+        }
+    }
+
+    /// A connection waited `d` for the server's name to be looked up.
+    fn looked_up_in(&self, d: Duration) {
+        let mut s = self.inner.lock().unwrap();
+        if s.server.dns.is_none_or(|w| d > w) {
+            s.server.dns = Some(d);
         }
     }
 
@@ -162,6 +173,9 @@ where
             if res.is_ok() {
                 seen.connected_in(started.elapsed().saturating_sub(dns));
             }
+            if !dns.is_zero() {
+                seen.looked_up_in(dns);
+            }
             res
         })
     }
@@ -199,5 +213,16 @@ mod tests {
         assert_eq!(seen.get().unwrap().rtt, Some(Duration::from_millis(60)));
         seen.inner.lock().unwrap().tls = true;
         assert_eq!(seen.get().unwrap().rtt, Some(Duration::from_millis(30)));
+    }
+
+    /// The slowest name look-up a connection waited for is kept ("Why is it slow?").
+    #[test]
+    fn the_slowest_name_lookup_is_kept() {
+        let seen = ServerSeen::default();
+        seen.connected_in(Duration::from_millis(40));
+        assert_eq!(seen.get().unwrap().dns, None);
+        seen.looked_up_in(Duration::from_millis(1800));
+        seen.looked_up_in(Duration::from_millis(3));
+        assert_eq!(seen.get().unwrap().dns, Some(Duration::from_millis(1800)));
     }
 }

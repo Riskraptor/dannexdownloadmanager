@@ -139,7 +139,8 @@ impl OptionsDialog {
         // i18n: Options → Save to: group box: the folder where unfinished downloads keep their part files
         group(ui, o, 16.0, 334.0, 392.0, 118.0, "Temporary folder");
         // Where downloads keep their part files until they are complete (naming::set_temp_dir);
-        // empty, beside each file (D-004: no copying at the end, the default).
+        // empty, DDM's own temporary folder, or a hidden .ddm beside files on another drive
+        // (mdm_engine::naming's notes: no copying at the end, the default).
         let (browse_x, browse_w) =
             winui::buttons_to_right(&p, 390.0, 0.0, &[("Browse", 73.0)], 160.0)[0];
         winui::edit_light_on(
@@ -177,12 +178,14 @@ impl OptionsDialog {
         }
         // Inside the group box (21..401): from its controls' left edge to their right one, Browse's.
         let note = if self.s.temp_dir.trim().is_empty() {
+            // i18n: Options → Save to, under an empty Temporary folder box: where unfinished downloads wait by default; ".ddm" is a folder's name, kept as is
             crate::i18n::t(
-                "Empty: each download writes into a part file next to its file, which\nbecomes the file when done. A folder here holds the part files instead.\nDDM removes leftover part files by itself (see the Downloads menu).",
+                "Empty: unfinished downloads wait in DDM's own temporary folder (on\nanother drive, in a hidden .ddm folder beside the file), so folders\nshow only finished files. A folder here holds the part files instead.",
             )
         } else {
+            // i18n: Options → Save to, under a Temporary folder the person chose
             crate::i18n::t(
-                "Part files stay here until their downloads complete. On another drive\nthan a download's folder, its file is then copied over. DDM removes\nleftovers by itself. Empty it to write next to each file again.",
+                "Part files stay here until their downloads complete. On another drive\nthan a download's folder, its file is then copied over. DDM removes\nleftovers by itself. Empty it for DDM's own temporary folder again.",
             )
         };
         winui::paragraph(

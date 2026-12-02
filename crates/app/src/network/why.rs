@@ -338,6 +338,12 @@ pub fn title(f: Finding) -> String {
         Finding::ServerTotal(_) => t("The server sends no faster"),
         // i18n: "Why is it slow?" headline
         Finding::Unstable(_) => t("Connections keep dropping"),
+        // i18n: "Why is it slow?" headline: looking up the server's address (DNS) takes long
+        Finding::SlowDns(_) => t("Finding the server takes long"),
+        // i18n: "Why is it slow?" headline: the download goes through a proxy server, which may be what holds it
+        Finding::Proxy(_) => t("It goes through a proxy"),
+        // i18n: "Why is it slow?" headline: the computer's Wi-Fi connection is what holds the speed
+        Finding::Wifi(_) => t("Your Wi-Fi is the limit"),
         // i18n: "Why is it slow?" headline: nothing slows the download
         Finding::Fine(_) => t("Nothing holds it back"),
     }
@@ -440,6 +446,43 @@ pub fn sentence(f: Finding, facts: &Facts) -> String {
             ),
             &[("n", &crate::i18n::integer(n as u64))],
         ),
+        Finding::SlowDns(d) => fmt(
+            // i18n: "Why is it slow?"; {seconds} how long looking up the server's address took (2.4)
+            t(
+                "Looking up the server's address took {seconds} s, and every new connection waits for it. A faster DNS server helps.",
+            ),
+            &[("seconds", &crate::i18n::decimal(d.as_secs_f64(), 1))],
+        ),
+        Finding::Proxy(rate) => fmt(
+            // i18n: "Why is it slow?"; {speed} what the download gets through the proxy server
+            t(
+                "Everything goes through your proxy, which gives it {speed} while your line has room. Another proxy, or none, may be faster.",
+            ),
+            &[("speed", &speed(rate))],
+        ),
+        Finding::Wifi(w) => match w.rate {
+            Some(rate) => fmt(
+                // i18n: "Why is it slow?"; {percent} the Wi-Fi's signal strength, {speed} the rate the Wi-Fi link runs at
+                t(
+                    "Its signal is {percent}, and the link runs at {speed}, about twice what it carries. Nearer the router, or a cable, is faster.",
+                ),
+                &[
+                    (
+                        "percent",
+                        &crate::i18n::percent(f64::from(w.signal) / 100.0, 0),
+                    ),
+                    ("speed", &speed(rate)),
+                ],
+            ),
+            None => fmt(
+                // i18n: "Why is it slow?"; {percent} the Wi-Fi's signal strength
+                t("Its signal is {percent}. Nearer the router, or a cable, is faster."),
+                &[(
+                    "percent",
+                    &crate::i18n::percent(f64::from(w.signal) / 100.0, 0),
+                )],
+            ),
+        },
         Finding::Fine(rate) => fmt(
             // i18n: "Why is it slow?" when nothing slows it; {speed} its speed
             t("It gets {speed}. Your line, the server and DDM all have room."),
@@ -467,6 +510,10 @@ pub fn fix_label(f: Fix) -> String {
         ),
         // i18n: button in "Why is it slow?" of a torrent: opens Add trackers
         Fix::AddTrackers => t("Add trackers..."),
+        // i18n: button in "Why is it slow?": opens Options → Connection → DNS
+        Fix::DnsSettings => t("DNS settings..."),
+        // i18n: button in "Why is it slow?": opens Options → Proxy / Socks
+        Fix::ProxySettings => t("Proxy settings..."),
     }
 }
 

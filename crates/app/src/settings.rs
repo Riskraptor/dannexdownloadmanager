@@ -185,8 +185,8 @@ pub struct Settings {
     pub folder_history: Vec<String>,
     pub set_creation_date: bool,
     /// Save to → Temporary directory: where downloads keep their part files until they are
-    /// complete (mdm_engine::naming::set_temp_dir); empty, beside the file (the default: no
-    /// copying at the end).
+    /// complete (mdm_engine::naming::set_temp_dir); empty (the default), DDM's own temporary
+    /// folder, or a hidden `.ddm` beside files on another drive (no copying at the end).
     pub temp_dir: String,
     /// Downloads → Virus checking settings: check finished files of `virus_types` (space
     /// separated, as File types) with `virus_program`, run with `virus_args` (`[FILE]` the file;

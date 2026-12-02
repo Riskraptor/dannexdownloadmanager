@@ -202,6 +202,8 @@ impl App {
         let plan = leftovers::Plan {
             folders,
             temp,
+            // DDM's own temporary folder, as the engine was given it (store::use_own_temp_dir).
+            own: mdm_engine::naming::places().own,
             owners,
             older_than: Duration::from_secs(if asked { 5 * 60 } else { 24 * 60 * 60 }),
         };

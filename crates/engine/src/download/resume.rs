@@ -39,20 +39,36 @@ impl Synced {
     }
 }
 
-/// Whether a resume state's part file is gone (moved or deleted by another program, #5): in
-/// neither place it can be (beside the file, or Options' temporary directory, as `run_resume`
-/// looks), its folder still there (a removed drive or offline share is no vanished file: the
-/// data is still on it), and the download not already whole (a crash between the final rename
-/// and removing the state, which `run_resume` completes).
-pub(super) fn part_vanished(saved: &ResumeState) -> bool {
-    let was = saved
+/// Where a resume state's part file is: where the state says, beside the file when it says
+/// nothing (DDM up to 2.1 without a temporary folder).
+pub(super) fn part_of(saved: &ResumeState) -> PathBuf {
+    saved
         .part
         .clone()
-        .unwrap_or_else(|| naming::beside_part_path(&saved.dest));
-    let want = naming::part_path(&saved.dest);
+        .unwrap_or_else(|| naming::beside_part_path(&saved.dest))
+}
+
+/// Whether a resume state's part file is gone (moved or deleted by another program, #5): not
+/// where the state says, its folder still there (a removed drive or offline share is no
+/// vanished file: the data is still on it), and the download not already whole (a crash between
+/// the final rename and removing the state, which `run_resume` completes).
+pub(super) fn part_vanished(saved: &ResumeState) -> bool {
+    let was = part_of(saved);
     let folder_there = was.parent().is_none_or(Path::is_dir);
     let whole = std::fs::metadata(&saved.dest).is_ok_and(|m| m.len() == saved.size);
-    folder_there && !was.exists() && !want.exists() && !whole
+    folder_there && !was.exists() && !whole
+}
+
+/// Whether the download is already in its place: all of it on the disk by the state, and its
+/// file there with its length; with the part file still there too (a crash while a copy from
+/// another drive was putting it in place: the copy renamed, the part not yet removed), only when
+/// the two are the same bytes (`naming::same_bytes`), never a file of the person's that merely
+/// has the length.
+pub(super) fn already_in_place(saved: &ResumeState, part: &Path) -> bool {
+    let whole = std::fs::metadata(&saved.dest).is_ok_and(|m| m.len() == saved.size);
+    whole
+        && (!part.exists()
+            || saved.downloaded() == saved.size && naming::same_bytes(part, &saved.dest))
 }
 
 /// The resume state in `state_file`, for `Download::resume` and `Download::begin`. A removed
@@ -94,43 +110,33 @@ pub(super) async fn run_resume(
         state_file
     };
     let bad = |what: &str| Error::BadState(format!("{}: {what}", state_file.display()));
-    if state_file != state_path(&saved.dest) {
+    if !crate::state::belongs(&saved.dest, &state_file) {
         return Err(bad("does not belong to the file it names"));
     }
     let _reservation =
         naming::reserve(&saved.dest).ok_or_else(|| Error::InUse(saved.dest.clone()))?;
-    // Where the part is (beside the file, or where the state says), and where Options → Save to
-    // → Temporary directory wants it now: brought there when that changed, kept where it is
-    // when it can't be moved.
-    let was = saved
-        .part
-        .clone()
-        .unwrap_or_else(|| naming::beside_part_path(&saved.dest));
-    let want = naming::part_path(&saved.dest);
-    let part = if want != was && !want.exists() && was.exists() {
-        let (from, to) = (was.clone(), want.clone());
-        match tokio::task::spawn_blocking(move || naming::move_part(&from, &to))
-            .await
-            .expect("part mover panicked")
-        {
-            Ok(()) => {
-                shared.event("Part file moved to the temporary directory set in Options");
-                want
-            }
-            Err(e) => {
-                shared.event(format!("Part file left where it is ({e})"));
-                was
-            }
-        }
-    } else if want.exists() {
-        want
-    } else {
-        was
-    };
+    // The part goes on where it is (where the state says, else beside the file): a download
+    // under way finishes where it started, whatever the temporary folder set since.
+    let part = part_of(&saved);
     saved.set_part(&part);
+    // Its folder: made again if it was deleted meanwhile; a removed drive or offline share is
+    // said now, not after the whole file has come into a temporary folder.
+    let folder = saved.dest.parent().unwrap_or(Path::new("")).to_owned();
+    if !folder.as_os_str().is_empty() && !folder.is_dir() {
+        std::fs::create_dir_all(&folder).map_err(|_| Error::DestinationUnavailable(folder))?;
+    }
     // A crash between the final rename and removing the state file: the download is complete.
-    if !part.exists() && std::fs::metadata(&saved.dest).is_ok_and(|m| m.len() == saved.size) {
+    if tokio::task::spawn_blocking({
+        let (saved, part) = (saved.clone(), part.clone());
+        move || already_in_place(&saved, &part)
+    })
+    .await
+    .unwrap_or(false)
+    {
+        let _ = std::fs::remove_file(&part);
         let _ = std::fs::remove_file(&state_file);
+        naming::tidy_folder_of(&state_file);
+        naming::tidy_folder_of(&part);
         shared.set_state(State::Completing);
         return Ok(Outcome {
             path: saved.dest.clone(),
@@ -295,6 +301,7 @@ pub(super) async fn run_resume(
         browser,
         lanes: Arc::new(lanes),
         ttfb: Duration::ZERO,
+        state_file: state_file.clone(),
     });
     let stamp = ctx
         .opts
@@ -360,7 +367,16 @@ pub(super) async fn run_resume(
     .await?;
     // Its hold on the part file goes before the rename (`finish` takes it alone).
     drop(ctx);
-    finish(&shared, file, &part, &dest, size, stamp)
+    finish(
+        &shared,
+        file,
+        (&part, &state_file),
+        &dest,
+        size,
+        stamp,
+        &cancel,
+    )
+    .await
 }
 
 /// A resume whose server no longer sends parts of the file (`run_resume`): the file again from

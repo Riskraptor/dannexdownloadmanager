@@ -600,6 +600,16 @@ impl App {
         if look.fresh {
             item.downloaded = 0;
         }
+        // Its server sends no parts of the file (or never said its size): what came before can't
+        // be continued, and it starts again from the beginning. Said as it does, not "Resumed".
+        let restarts = item.resumable == Some(false) && item.downloaded > 0;
+        if restarts {
+            item.downloaded = 0;
+            item.note(crate::i18n::t(
+                // i18n: event log entry: the download's server can't send parts of the file, so a stopped download starts again from its beginning
+                "The server can't resume downloads: starting again from the beginning",
+            ));
+        }
         let _guard = rt.enter();
         let dl = Download::begin(
             item.url.clone(),
@@ -609,13 +619,15 @@ impl App {
             item.downloaded,
             move || look.decide(),
         );
-        item.note(if item.downloaded > 0 {
-            // i18n: event log entry, past tense: the download resumed (just now)
-            crate::i18n::t("Resumed")
-        } else {
-            // i18n: event log entry, past tense: the download started (just now)
-            crate::i18n::t("Started")
-        });
+        if !restarts {
+            item.note(if item.downloaded > 0 {
+                // i18n: event log entry, past tense: the download resumed (just now)
+                crate::i18n::t("Resumed")
+            } else {
+                // i18n: event log entry, past tense: the download started (just now)
+                crate::i18n::t("Started")
+            });
+        }
         item.live = Some(Live::new(model::Job::File(dl), item.downloaded));
         item.status = Status::Downloading;
         item.error = None;

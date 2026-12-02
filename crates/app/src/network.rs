@@ -34,7 +34,7 @@ use serde::{Deserialize, Serialize};
 
 pub use self::asks::{CapAsk, CapNotice};
 pub use self::backoff::{Controller, Input, TARGET_ACTIVE, TARGET_AWAY, Yielding, lower};
-pub use self::diagnose::{Conn, Facts, Fix, Sample, Swarm};
+pub use self::diagnose::{Conn, Facts, Fix, Sample, Swarm, Wifi};
 pub use self::gate::{Item as GateItem, Now as GateNow, Reason, hold};
 pub use self::metered::{CAN_TELL, Known, Watch};
 // A connection's cost, read where DDM can tell it (Windows, Linux: win32/netcost, unix/netcost).
@@ -49,6 +49,30 @@ pub use self::why::{WhyAction, WhyWindow};
 
 #[cfg(test)]
 mod tests;
+
+/// This computer's Wi-Fi as last read (`win32::wifi`, `unix::wifi`): read beside the window at
+/// most every few seconds while "Why is it slow?" asks, the last answer given meanwhile.
+pub fn wifi_now() -> Option<Wifi> {
+    type Read = (Option<std::time::Instant>, Option<Wifi>, bool);
+    static LAST: Mutex<Read> = Mutex::new((None, None, false));
+    let mut last = LAST.lock().unwrap();
+    let stale = last
+        .0
+        .is_none_or(|at| at.elapsed() >= Duration::from_secs(5));
+    if stale && !last.2 {
+        last.2 = true;
+        let _ = std::thread::Builder::new()
+            .name("ddm-wifi".into())
+            .spawn(|| {
+                #[cfg(windows)]
+                let now = crate::win32::wifi();
+                #[cfg(not(windows))]
+                let now = crate::unix::wifi();
+                *LAST.lock().unwrap() = (Some(std::time::Instant::now()), now, false);
+            });
+    }
+    last.1
+}
 
 /// The settings (in `Settings`, flattened: their keys are its own, `net_*`).
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]

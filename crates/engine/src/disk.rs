@@ -45,6 +45,25 @@ pub fn volume_of(path: &Path) -> Option<Volume> {
     imp::volume_of(dir)
 }
 
+/// Whether `a` and `b` are on one volume, so a file renamed from one to the other stays the same
+/// file (no copy): each looked up through the nearest folder of its path that exists, the volume
+/// it really is on (through junctions and mounted folders). None when either can't be told (a
+/// removed drive, no folder of the path there).
+pub fn same_volume(a: &Path, b: &Path) -> Option<bool> {
+    let id = |p: &Path| {
+        let p = std::path::absolute(p).ok()?;
+        imp::volume_id(p.ancestors().find(|d| d.is_dir())?)
+    };
+    Some(id(a)? == id(b)?)
+}
+
+/// Make folder `dir` hidden, as DDM's own folders beside a person's files are (`.ddm`, where
+/// unfinished downloads wait on a drive other than DDM's temporary folder's): Windows' hidden
+/// attribute; on Linux and macOS its name's dot is what hides it.
+pub fn hide(dir: &Path) {
+    imp::hide(dir);
+}
+
 /// [`volume_of`] off the async threads, skipped (None) if it runs for [`PROBE_TIMEOUT`].
 ///
 /// The time counts from when the probe starts, not from when it is asked for: on a starved CPU
@@ -92,8 +111,48 @@ mod imp {
     use std::path::Path;
 
     use windows_sys::Win32::Storage::FileSystem::{
-        FILE_FLAG_BACKUP_SEMANTICS, GetDiskFreeSpaceExW, GetVolumeInformationByHandleW,
+        FILE_ATTRIBUTE_HIDDEN, FILE_FLAG_BACKUP_SEMANTICS, GetDiskFreeSpaceExW, GetFileAttributesW,
+        GetVolumeInformationByHandleW, INVALID_FILE_ATTRIBUTES, SetFileAttributesW,
     };
+
+    /// The serial number of the volume the folder really is on (through junctions and mounted
+    /// folders), from a handle to the folder that asks for no access.
+    pub fn volume_id(dir: &Path) -> Option<u64> {
+        let dir = std::fs::OpenOptions::new()
+            .access_mode(0)
+            .custom_flags(FILE_FLAG_BACKUP_SEMANTICS)
+            .open(dir)
+            .ok()?;
+        let mut serial = 0u32;
+        // SAFETY: `dir` owns the handle and outlives the call; `serial` is a writable u32; every
+        // other output is optional and left null (with size 0).
+        let ok = unsafe {
+            GetVolumeInformationByHandleW(
+                dir.as_raw_handle(),
+                std::ptr::null_mut(),
+                0,
+                &mut serial,
+                std::ptr::null_mut(),
+                std::ptr::null_mut(),
+                std::ptr::null_mut(),
+                0,
+            )
+        };
+        (ok != 0).then_some(u64::from(serial))
+    }
+
+    /// The hidden attribute added to the folder's own (nothing when it can't be read).
+    pub fn hide(dir: &Path) {
+        let mut wide: Vec<u16> = dir.as_os_str().encode_wide().collect();
+        wide.push(0);
+        // SAFETY: `wide` is a NUL-terminated UTF-16 path that outlives both calls.
+        unsafe {
+            let attrs = GetFileAttributesW(wide.as_ptr());
+            if attrs != INVALID_FILE_ATTRIBUTES && attrs & FILE_ATTRIBUTE_HIDDEN == 0 {
+                SetFileAttributesW(wide.as_ptr(), attrs | FILE_ATTRIBUTE_HIDDEN);
+            }
+        }
+    }
 
     pub fn volume_of(dir: &Path) -> Option<super::Volume> {
         // A folder of the volume; a share's root (`\\server\share\`) needs its backslash.
@@ -158,6 +217,15 @@ mod imp {
 #[cfg(unix)]
 mod imp {
     use std::path::Path;
+
+    /// The device the folder is on.
+    pub fn volume_id(dir: &Path) -> Option<u64> {
+        use std::os::unix::fs::MetadataExt;
+        std::fs::metadata(dir).ok().map(|m| m.dev())
+    }
+
+    /// A dot-named folder is hidden by its name.
+    pub fn hide(_: &Path) {}
 
     pub fn volume_of(dir: &Path) -> Option<super::Volume> {
         let st = rustix::fs::statvfs(dir).ok()?;
@@ -315,6 +383,12 @@ mod imp {
     pub fn volume_of(_: &std::path::Path) -> Option<super::Volume> {
         None
     }
+
+    pub fn volume_id(_: &std::path::Path) -> Option<u64> {
+        None
+    }
+
+    pub fn hide(_: &std::path::Path) {}
 }
 
 /// Why a file of `size` bytes can't go on `volume`, if it can't.

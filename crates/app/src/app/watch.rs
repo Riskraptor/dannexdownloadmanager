@@ -96,16 +96,21 @@ impl App {
             self.auto_resume.forget(id);
             return;
         }
-        match self.auto_resume.failed(id, item.downloaded, now) {
-            Some(wait) => item.note(crate::i18n::fmt(
+        let retry = self.auto_resume.failed(id, item.downloaded, now);
+        if retry.slowing {
+            item.note(crate::i18n::fmt(
+                // i18n: event log entry: the download has failed on the network for about an hour; it keeps trying by itself, every {minutes} minutes, and at once when the network is back
+                crate::i18n::t(
+                    "The network has been out for an hour; trying again every {minutes} minutes, and at once when it is back",
+                ),
+                &[("minutes", &(retry.wait.as_secs() / 60).to_string())],
+            ));
+        } else {
+            item.note(crate::i18n::fmt(
                 // i18n: event log entry: the download failed because the network did (no connection, one gone quiet); it starts again by itself after {seconds} seconds
                 crate::i18n::t("The network failed; trying again in {seconds} s"),
-                &[("seconds", &wait.as_secs().to_string())],
-            )),
-            None => item.note(
-                // i18n: event log entry: the download kept failing on the network for about an hour and is no longer started again by itself
-                crate::i18n::t("The network failed too long; no longer trying by itself"),
-            ),
+                &[("seconds", &retry.wait.as_secs().to_string())],
+            ));
         }
         self.dirty = true;
     }
@@ -134,6 +139,13 @@ impl App {
     }
 
     pub(super) fn route_changed(&mut self, before: &mdm_engine::Route) {
+        // The network is back (an adapter has an address again): the downloads it failed go on
+        // now, not at the end of their wait.
+        if matches!(before, mdm_engine::Route::Down { .. })
+            && !matches!(self.route, mdm_engine::Route::Down { .. })
+        {
+            self.auto_resume.network_back(Instant::now());
+        }
         let note = match &self.route {
             mdm_engine::Route::Down { label } => crate::i18n::fmt(
                 // i18n: event log entry: the download stopped because the chosen network adapter (a VPN's, usually) went away; {adapter} its name
@@ -161,6 +173,23 @@ impl App {
             self.torrent_host.stop_now(&self.rt);
         }
         self.dirty = true;
+    }
+
+    /// DDM's windows come back with it (the owner: its panels stay with the app): as the main
+    /// window gets the keyboard, its progress windows and dialogs on the screen are put back above
+    /// it (`win32::raise_own_windows`). Linux and macOS: winit can't raise a window without
+    /// giving it the keyboard; their window managers raise an app's windows together (macOS's
+    /// Dock icon, the desktops' app switchers). Not in off-screen test runs.
+    pub(super) fn bring_windows_with_main(&mut self, ctx: &egui::Context) {
+        let focused = ctx.input_for(egui::ViewportId::ROOT, |i| i.viewport().focused) == Some(true);
+        let came = focused && !self.main_focused;
+        self.main_focused = focused;
+        #[cfg(windows)]
+        if came && !crate::offscreen() {
+            crate::win32::raise_own_windows();
+        }
+        #[cfg(not(windows))]
+        let _ = came;
     }
 
     /// While an assistive technology is listening (a screen reader running, #131), every window

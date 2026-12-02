@@ -339,6 +339,7 @@ impl App {
         );
         if !self.headless {
             self.follow_assistive_technology(ctx);
+            self.bring_windows_with_main(ctx);
         }
         self.network_adapter_tick(ctx);
         // The video helpers DDM gets by itself when one is missing (autohelpers.rs).

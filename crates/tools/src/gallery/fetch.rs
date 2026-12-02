@@ -174,8 +174,7 @@ impl<'a> Fetch<'a> {
                 // A state that can't be read (another release's, damaged): from the start, and
                 // said why.
                 Err(e) => {
-                    let _ = std::fs::remove_file(&state);
-                    let _ = std::fs::remove_file(mdm_engine::naming::part_path(&f.dest));
+                    mdm_engine::naming::remove_files_of(&f.dest);
                     origin = Origin::Restarted(e.to_string());
                 }
             }
@@ -207,8 +206,7 @@ impl<'a> Fetch<'a> {
             match self.engine.handle.block_on(dl.wait()) {
                 Ok(o) => run.shared.lock().unwrap().saved(o.path, o.size, false),
                 Err(e) => {
-                    let _ = std::fs::remove_file(mdm_engine::state::state_path(&file.dest));
-                    let _ = std::fs::remove_file(mdm_engine::naming::part_path(&file.dest));
+                    mdm_engine::naming::remove_files_of(&file.dest);
                     run.leave(file.dest, Why::Refused(e.to_string()));
                 }
             }

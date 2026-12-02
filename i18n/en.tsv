@@ -1667,6 +1667,10 @@
 #. window title in the Options window
 #. window title: the settings of the DNS chosen in Options → Connection
 	DNS settings	DNS settings
+#. text in network.rs
+#. button in "Why is it slow?": opens Options → Connection → DNS
+#. the trailing ... means it is still going on: keep it
+	DNS settings...	DNS settings...
 #. text in the Options window
 	DNS:	DNS:
 #. text in a dialog box
@@ -1916,8 +1920,9 @@
 #. in Download a gallery, after the "Files at most" box
 	Empty: all of them. On most sites the newest come first.	Empty: all of them. On most sites the newest come first.
 #. text in the Options window
+#. Options → Save to, under an empty Temporary folder box: where unfinished downloads wait by default; ".ddm" is a folder's name, kept as is
 #. \\n starts a new line: break lines where they fit the translation
-	Empty: each download writes into a part file next to its file, which\nbecomes the file when done. A folder here holds the part files instead.\nDDM removes leftover part files by itself (see the Downloads menu).	Empty: each download writes into a part file next to its file, which\nbecomes the file when done. A folder here holds the part files instead.\nDDM removes leftover part files by itself (see the Downloads menu).
+	Empty: unfinished downloads wait in DDM's own temporary folder (on\nanother drive, in a hidden .ddm folder beside the file), so folders\nshow only finished files. A folder here holds the part files instead.	Empty: unfinished downloads wait in DDM's own temporary folder (on\nanother drive, in a hidden .ddm folder beside the file), so folders\nshow only finished files. A folder here holds the part files instead.
 #. text in crashui.rs
 #. crash report window button: end the frozen DDM and start it again
 	End and restart DDM	End and restart DDM
@@ -1971,6 +1976,9 @@
 	Every local network address	Every local network address
 #. what a keyboard shortcut does in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 	Everything at its normal size (100%)	Everything at its normal size (100%)
+#. text in network.rs
+#. "Why is it slow?"; {speed} what the download gets through the proxy server
+	Everything goes through your proxy, which gives it {speed} while your line has room. Another proxy, or none, may be faster.	Everything goes through your proxy, which gives it {speed} while your line has room. Another proxy, or none, may be faster.
 #. text in the Options window
 #. label before an example date and time written the chosen way
 	Example:	Example:
@@ -2187,6 +2195,9 @@
 #. progress window, a gallery's line: DDM is finding the files the gallery holds, which it then downloads
 #. the trailing ... means it is still going on: keep it
 	Finding the gallery's files...	Finding the gallery's files...
+#. text in network.rs
+#. "Why is it slow?" headline: looking up the server's address (DNS) takes long
+	Finding the server takes long	Finding the server takes long
 #. item in the Categories tree in the main window; text in remote.rs
 #. adjective: the downloads that are complete
 #. remote control page (on a phone): tab: downloads finished
@@ -2680,6 +2691,9 @@
 #. text in network.rs
 #. "Why is it slow?" when nothing slows it; {speed} its speed
 	It gets {speed}. Your line, the server and DDM all have room.	It gets {speed}. Your line, the server and DDM all have room.
+#. text in network.rs
+#. "Why is it slow?" headline: the download goes through a proxy server, which may be what holds it
+	It goes through a proxy	It goes through a proxy
 #. text in remote.rs
 #. remote control page (on a phone): a link shared while DDM can't be reached (the phone away from home)
 	It goes to DDM as soon as this phone is on the same network as the computer.	It goes to DDM as soon as this phone is on the same network as the computer.
@@ -2743,6 +2757,12 @@
 	Its name hides that it's a program	Its name hides that it's a program
 #. text in errors.rs
 	its release information is not as expected: {detail}	its release information is not as expected: {detail}
+#. text in network.rs
+#. "Why is it slow?"; {percent} the Wi-Fi's signal strength, {speed} the rate the Wi-Fi link runs at
+	Its signal is {percent}, and the link runs at {speed}, about twice what it carries. Nearer the router, or a cable, is faster.	Its signal is {percent}, and the link runs at {speed}, about twice what it carries. Nearer the router, or a cable, is faster.
+#. text in network.rs
+#. "Why is it slow?"; {percent} the Wi-Fi's signal strength
+	Its signal is {percent}. Nearer the router, or a cable, is faster.	Its signal is {percent}. Nearer the router, or a cable, is faster.
 #. text in safety.rs
 #. why a downloaded program gets a warning before it opens: the site's name is written in letters made to look like others (a look-alike of a known site)
 	Its site's name uses look-alike letters	Its site's name uses look-alike letters
@@ -3070,6 +3090,9 @@
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: after exploring, while it asks each file's size; {done} and {total} are numbers
 	Looking up the files' sizes: {done} of {total}	Looking up the files' sizes: {done} of {total}
+#. text in network.rs
+#. "Why is it slow?"; {seconds} how long looking up the server's address took (2.4)
+	Looking up the server's address took {seconds} s, and every new connection waits for it. A faster DNS server helps.	Looking up the server's address took {seconds} s, and every new connection waits for it. A faster DNS server helps.
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Luxembourg	Luxembourg
@@ -3964,8 +3987,9 @@
 #. a country's name (where a download's server is)
 	Paraguay	Paraguay
 #. text in the Options window
+#. Options → Save to, under a Temporary folder the person chose
 #. \\n starts a new line: break lines where they fit the translation
-	Part files stay here until their downloads complete. On another drive\nthan a download's folder, its file is then copied over. DDM removes\nleftovers by itself. Empty it to write next to each file again.	Part files stay here until their downloads complete. On another drive\nthan a download's folder, its file is then copied over. DDM removes\nleftovers by itself. Empty it to write next to each file again.
+	Part files stay here until their downloads complete. On another drive\nthan a download's folder, its file is then copied over. DDM removes\nleftovers by itself. Empty it for DDM's own temporary folder again.	Part files stay here until their downloads complete. On another drive\nthan a download's folder, its file is then copied over. DDM removes\nleftovers by itself. Empty it for DDM's own temporary folder again.
 #. text in the Batch download window; text in a dialog box; text in the Options window; label in the Options window; text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
 #. OpenSubtitles window: label of the box for the person's OpenSubtitles password
 	Password	Password
@@ -4148,6 +4172,10 @@
 	proxy server	proxy server
 #. label in the Options window
 	Proxy server address	Proxy server address
+#. text in network.rs
+#. button in "Why is it slow?": opens Options → Proxy / Socks
+#. the trailing ... means it is still going on: keep it
+	Proxy settings...	Proxy settings...
 #. text in the Subscriptions window (Tasks → Subscriptions...)
 #. Subscriptions window: column title, when an item was published
 	Published	Published
@@ -5335,11 +5363,11 @@
 #. event log entry: a download that waited for the network (metered, cheap hours, a cap) may go on now
 	The network allows it now: going on	The network allows it now: going on
 #. message or event log entry in the main window
-#. event log entry: the download kept failing on the network for about an hour and is no longer started again by itself
-	The network failed too long; no longer trying by itself	The network failed too long; no longer trying by itself
-#. message or event log entry in the main window
 #. event log entry: the download failed because the network did (no connection, one gone quiet); it starts again by itself after {seconds} seconds
 	The network failed; trying again in {seconds} s	The network failed; trying again in {seconds} s
+#. message or event log entry in the main window
+#. event log entry: the download has failed on the network for about an hour; it keeps trying by itself, every {minutes} minutes, and at once when the network is back
+	The network has been out for an hour; trying again every {minutes} minutes, and at once when it is back	The network has been out for an hour; trying again every {minutes} minutes, and at once when it is back
 #. message or event log entry in the main window
 #. a download's log: after its conversion, the original file went to the Recycle Bin (the Trash) and the download is the new file
 	The original went to the Recycle Bin; the download is the new file	The original went to the Recycle Bin; the download is the new file
@@ -5399,6 +5427,9 @@
 	The server answered with error {status}. Check the start address.	The server answered with error {status}. Check the start address.
 #. text in errors.rs
 	the server answered {status}	the server answered {status}
+#. message or event log entry in the main window
+#. event log entry: the download's server can't send parts of the file, so a stopped download starts again from its beginning
+	The server can't resume downloads: starting again from the beginning	The server can't resume downloads: starting again from the beginning
 #. text in errors.rs
 	the server can't send parts of the file, so it can't be resumed	the server can't send parts of the file, so it can't be resumed
 #. text in errors.rs
@@ -6436,6 +6467,9 @@
 #. text in helpers.rs
 #. Video helpers (macOS, Linux): {path} = the system's ffmpeg
 	Your system's: {path}	Your system's: {path}
+#. text in network.rs
+#. "Why is it slow?" headline: the computer's Wi-Fi connection is what holds the speed
+	Your Wi-Fi is the limit	Your Wi-Fi is the limit
 #. message or event log entry in the main window
 	yt-dlp is not installed (Tasks → Download video from a page installs it)	yt-dlp is not installed (Tasks → Download video from a page installs it)
 #. text in the Options window

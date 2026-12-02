@@ -332,9 +332,15 @@ pub async fn fetch(
     opts: Options,
     progress: impl Fn(u64, Option<u64>),
 ) -> Result<Outcome, Error> {
+    // DDM's own files: their part and state beside them, in DDM's data folder, never in a
+    // temporary folder of the downloads' (`Options::parts_beside`).
+    let opts = Options {
+        parts_beside: true,
+        ..opts
+    };
     // An earlier attempt's files under their former names (`.mdm.*`) resume as today's.
     crate::state::migrate_legacy(path);
-    let state = crate::state::state_path(path);
+    let state = crate::naming::beside(path, crate::naming::STATE);
     let fresh = || {
         Download::start(
             Request {

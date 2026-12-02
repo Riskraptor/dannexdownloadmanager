@@ -123,6 +123,15 @@ These ship in a later version, when they're ready.
   in between; this page's video and all its links are on the button's right-click menu
 - ✅ Dannex for Android's card: once after the update, in the main window's corner, a QR code
   that installs the phone app and Pair a phone...; Help → Dannex for Android... shows it again
+- ✅ Unfinished downloads wait in DDM's own temporary folder, as in IDM: your folders show only
+  finished files, finishing is a rename (a hidden `.ddm` folder on another drive), and a file
+  copied from a temporary folder on another drive is checked before it takes its name
+- ✅ Downloads that never give up on the network: after an hour without it they keep trying every
+  two minutes, and go on at once when it is back; connections that gave up in a blip, or that a
+  busy server turned away, are opened again
+- ✅ Why is it slow? names a slow DNS server, a proxy and the Wi-Fi itself, each with its fix
+- ✅ DDM's windows stay with DDM: questions and Download complete no longer float above other
+  programs, and progress windows come back with the main window
 
 ### Being built
 

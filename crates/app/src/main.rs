@@ -533,6 +533,8 @@ fn app() -> eframe::Result {
     let rt = tokio::runtime::Runtime::new().expect("tokio runtime");
     let handle = rt.handle().clone();
     steps.push(("runtime", renderer::started_ms()));
+    // Unfinished downloads' files go in DDM's own temporary folder (mdm_engine::naming's notes).
+    store::use_own_temp_dir();
     // The list and settings, read before the window opens: it comes back where it was left.
     let before_load = renderer::started_ms();
     let loaded = store::load();

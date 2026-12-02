@@ -8,9 +8,11 @@ A download that stopped halfway doesn't have to start over. DDM keeps what it ha
 
 When the connection drops, DDM retries on its own. In the progress window, the connection table shows **Retrying** and the reason. Usually the download goes on by itself once the connection is back.
 
-When the network stays away longer (the Wi-Fi gone, the server restarting), the download shows **Error** and its log says **The network failed; trying again in 5 s**. DDM starts it again by itself, waiting a little longer each time (5, 10, 20, 40 seconds, then every minute, for about an hour), and it goes on from where it stopped. The same happens after the computer wakes from sleep.
+When the network stays away longer (the Wi-Fi gone, the server restarting), the download shows **Error** and its log says **The network failed; trying again in 5 s**. DDM starts it again by itself, waiting a little longer each time (5, 10, 20 seconds, then every half minute), and it goes on from where it stopped. After an hour without the network it tries every two minutes, for as long as it takes: a night without the internet needs nobody at the computer in the morning. The moment the computer has a network again, every waiting download goes on at once. The same happens after the computer wakes from sleep.
 
-If it gives up and shows **Error**:
+A short break doesn't cost speed either: the connections that gave up during it are opened again once the server answers, so the rest of the download has all of them.
+
+To go on at once, without waiting:
 
 1. Select the download in the list.
 2. Click **Resume** on the toolbar (or right-click → **Resume Download**).
@@ -43,13 +45,15 @@ If the site replaced the file with a new version, the parts DDM has don't fit an
 
 ## When resuming isn't possible
 
-Look at **Can resume** in the progress window. **No** means the server can't send a file in parts. DDM then uses one connection, and a download that stops has to start over. For such servers, avoid stopping the download, and avoid a very low speed limit, which can make the server drop the connection.
+Look at **Can resume** in the progress window. **No** means the server can't send a file in parts. DDM then uses one connection, and a download that stops has to start over: **Resume** starts it again from the beginning, and its log says so (**The server can't resume downloads: starting again from the beginning**). For such servers, avoid stopping the download, and avoid a very low speed limit, which can make the server drop the connection.
 
 A server that sent parts of the file before but no longer does (it was set up again, or a different server now answers for it) can't continue what DDM has. DDM then downloads the same file again from the beginning, on one connection, and says so in the download's log: **The server no longer sends parts of the file: downloading it again from the start**. If the file itself changed meanwhile, it stops with **the file changed on the server** instead, and never mixes the two.
 
 ## When the unfinished file was deleted
 
-If another program deleted or moved the unfinished download's part file (`<name>.ddm.part`), there's nothing left to continue. **Resume** then starts it again from the beginning, and its log says why.
+If another program deleted or moved the unfinished download's part file, there's nothing left to continue. **Resume** then starts it again from the beginning, and its log says why.
+
+DDM keeps unfinished downloads in its own temporary folder (see [Options → Save to](options.md#save-to)), so a download's folder can be cleaned up, or even deleted, while it waits: DDM makes the folder again when the file is done. A download on a USB drive or a network folder that is unplugged stops with **the folder … is not available**, keeping what it has; plug it back in and click **Resume**.
 
 ## Next steps
 

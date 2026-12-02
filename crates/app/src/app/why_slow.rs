@@ -9,6 +9,10 @@ use crate::network as net;
 /// connections' disk wait with how many receive.
 type WhyNow = (net::Facts, u64, Option<(Duration, usize)>);
 
+/// Options' Connection and Proxy / Socks pages (as `/show options:connection` opens them).
+const CONNECTION_PAGE: usize = 4;
+const PROXY_PAGE: usize = 5;
+
 impl App {
     // ---- menus and commands ---------------------------------------------------------------
 
@@ -214,6 +218,12 @@ impl App {
                 .running_since
                 .get(&id)
                 .map_or(Duration::ZERO, |t| t.elapsed()),
+            // What its connections met: the name's look-up, a proxy between (the engine's).
+            dns: snap.and_then(|s| s.server.as_ref()).and_then(|s| s.dns),
+            proxied: snap
+                .and_then(|s| s.server.as_ref())
+                .is_some_and(|s| s.proxied),
+            wifi: net::wifi_now(),
         };
         Some((facts, item.downloaded, disk))
     }
@@ -232,7 +242,13 @@ impl App {
                     let id = why.id;
                     self.apply_fix(id, fix, ctx);
                     // Asked again after the fix, to show what it changed.
-                    if !matches!(fix, net::Fix::AllLimitSettings | net::Fix::AddTrackers) {
+                    if !matches!(
+                        fix,
+                        net::Fix::AllLimitSettings
+                            | net::Fix::AddTrackers
+                            | net::Fix::DnsSettings
+                            | net::Fix::ProxySettings
+                    ) {
                         self.open_why(id);
                     }
                 }
@@ -299,7 +315,20 @@ impl App {
                 }
             }
             net::Fix::AddTrackers => self.run(Cmd::TorrentAddTrackers, Some(id), ctx),
+            // Options at its page, with the window that holds the setting.
+            net::Fix::DnsSettings => self.options_at(CONNECTION_PAGE, "dns", ctx),
+            net::Fix::ProxySettings => self.options_at(PROXY_PAGE, "", ctx),
         }
+    }
+
+    /// Options open at `page`, with its window `window` over it ("" none): a fix's settings.
+    fn options_at(&mut self, page: usize, window: &str, ctx: &egui::Context) {
+        self.run(Cmd::Options, None, ctx);
+        self.options = self
+            .options
+            .take()
+            .map(|o| o.on_page(page).with_window(window));
+        self.raise_options = true;
     }
 
     /// `/show` for the network's windows: `why-slow` (the last download's), `why-slow:<case>`
