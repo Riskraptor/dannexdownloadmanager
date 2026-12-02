@@ -6,6 +6,8 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
 import ke.co.kavangi.dannex.core.NetworkMonitor
+import ke.co.kavangi.dannex.core.SelfUpdate
+import ke.co.kavangi.dannex.data.DownloadState
 import ke.co.kavangi.dannex.data.Db
 import ke.co.kavangi.dannex.data.SettingsStore
 import ke.co.kavangi.dannex.downloads.Downloads
@@ -18,10 +20,10 @@ import ke.co.kavangi.dannex.remote.Outbox
 import ke.co.kavangi.dannex.remote.RemoteClient
 import ke.co.kavangi.dannex.remote.TokenVault
 import ke.co.kavangi.dannex.torrent.TorrentEngine
+import ke.co.kavangi.dannex.torrent.TorrentPhase
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -75,17 +77,32 @@ class Graph(val context: Context) {
         TorrentEngine(context, db.torrents(), storage, settings.flow, network.state, notices, keepAlive, scope)
     }
 
-    /** A newer version of the app on DDM's releases page, when the last look found one. */
-    val update = MutableStateFlow<ke.co.kavangi.dannex.core.Updates.Available?>(null)
+    /** Whether one of the app's screens shows (the process's lifecycle, DdmApp). */
+    @Volatile
+    var onScreen = false
 
-    /** Looks for a newer version at most once a day, when the person allows it. */
+    /** The app on screen, a transfer running or a torrent playing: an update waits for it. */
+    fun busy(): Boolean = onScreen ||
+        downloads.items.value.any { it.state == DownloadState.RUNNING } ||
+        uploads.items.value.any { it.state == DownloadState.RUNNING } ||
+        torrents.torrents.value.any { it.streaming != null || it.phase in BUSY_PHASES }
+
+    /** The app's own updates: found, fetched, installed by themselves (core/SelfUpdate.kt). */
+    val selfUpdate: SelfUpdate by lazy { SelfUpdate(context, scope, { network.state.value.unmetered }, ::busy) }
+
+    /** Looks for a newer version at most once a day while the app is used, when the person
+     *  allows it (the background's daily look: SelfUpdate.schedule). */
     fun lookForUpdate(force: Boolean = false) {
         if (!settings.flow.value.checkUpdates && !force) return
         val prefs = context.getSharedPreferences("updates", Context.MODE_PRIVATE)
         val now = System.currentTimeMillis()
         if (!force && now - prefs.getLong("last", 0) < 24 * 3600_000L) return
         prefs.edit().putLong("last", now).apply()
-        scope.launch { update.value = ke.co.kavangi.dannex.core.Updates.check() }
+        scope.launch { ke.co.kavangi.dannex.core.Updates.let { it.check(it.source(context)) }?.let(selfUpdate::found) }
+    }
+
+    private companion object {
+        val BUSY_PHASES = setOf(TorrentPhase.METADATA, TorrentPhase.CHECKING, TorrentPhase.DOWNLOADING)
     }
 }
 
@@ -109,15 +126,25 @@ class DdmApp : Application() {
         }
         ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {
             override fun onStart(owner: LifecycleOwner) {
+                g.onScreen = true
                 g.computers.setPace(Computers.Pace.FOREGROUND)
                 g.lookForUpdate()
             }
 
             override fun onStop(owner: LifecycleOwner) {
+                g.onScreen = false
                 g.computers.setPace(Computers.Pace.BACKGROUND)
                 g.torrents.flush()
+                // An update fetched while the app was in use installs as it leaves, if nothing runs.
+                (g.selfUpdate.state.value as? SelfUpdate.State.Ready)?.let { r ->
+                    if (!g.busy()) g.scope.launch { g.selfUpdate.fetched(r.update)?.let { g.selfUpdate.install(it, r.update.version) } }
+                }
             }
         })
+        // The daily look in the background, while the person allows it.
+        g.scope.launch {
+            g.settings.flow.map { it.checkUpdates }.distinctUntilChanged().collect { SelfUpdate.schedule(this@DdmApp, it) }
+        }
     }
 }
 

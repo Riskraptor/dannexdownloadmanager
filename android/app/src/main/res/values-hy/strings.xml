@@ -93,6 +93,7 @@
     <string name="problem_disk_full">Հեռախոսի հիշողությունը լցված է</string>
     <string name="problem_storage">Պանակում հնարավոր չէ գրել</string>
     <string name="problem_changed">Ֆայլը փոխվեց սերվերում</string>
+    <string name="problem_web_page">Այս հասցեն վեբ էջ է, այլ ոչ թե ֆայլ։ Դրա վրա գտնվող տեսանյութի համար հղումն ուղարկեք ձեր համակարգչի DDM-ին։</string>
     <string name="torrent_metadata">Ստացվում է ֆայլերի ցանկը</string>
     <string name="torrent_checking">Ստուգվում է</string>
     <string name="torrent_seeding">Տարածվում է</string>
@@ -334,8 +335,15 @@
     <string name="action_wifi">Wi-Fi</string>
     <string name="update_available">Հասանելի է տարբերակ %1$s-ը</string>
     <string name="update_download">Հպեք՝ թարմացումը ներբեռնելու և տեղադրելու համար</string>
+    <string name="update_getting">Ներբեռնվում է տարբերակ %1$s…</string>
+    <string name="update_ready">Տարբերակ %1$s-ը պատրաստ է</string>
+    <string name="update_ready_text">Այն ինքնուրույն կտեղադրվի, երբ ոչինչ չի ներբեռնվի։ Հպեք՝ հիմա տեղադրելու համար։</string>
+    <string name="notif_update_ready">DDM %1$s-ը պատրաստ է տեղադրման</string>
+    <string name="notif_update_ready_text">Հպեք՝ տեղադրելու համար։ Այնուհետև ձեր ներբեռնումները կշարունակվեն։</string>
+    <string name="notif_updated">DDM-ը թարմացվել է մինչև %1$s</string>
+    <string name="notif_updated_text">Ձեր ներբեռնումները ինքնուրույն կշարունակվեն։</string>
     <string name="setting_check_updates">Ստուգել թարմացումները</string>
-    <string name="setting_check_updates_summary">Օրը մեկ անգամ, DDM-ի թողարկումների էջում (GitHub)</string>
+    <string name="setting_check_updates_summary">Օրական մեկ անգամ, DDM-ի թողարկումների էջում (GitHub)․ ինքնուրույն կտեղադրվի, երբ ոչինչ չի ներբեռնվի</string>
     <string name="notifications_off_android">Անջատված է Android-ի կարգավորումներում․ հպեք՝ միացնելու համար</string>
     <string name="install_needs_permission">Թույլ տվեք DDM-ին տեղադրել հավելվածներ, ապա նորից հպեք «Տեղադրել» կոճակին։</string>
     <string name="action_free_space">Ազատել տարածք</string>

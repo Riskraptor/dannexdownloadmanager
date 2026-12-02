@@ -93,6 +93,7 @@
     <string name="problem_disk_full">Телефон тулы</string>
     <string name="problem_storage">Папкага язып булмый</string>
     <string name="problem_changed">Сервердагы файл үзгәрде</string>
+    <string name="problem_web_page">Бу адрес файл түгел, веб-бит. Анда видео булса, сылтаманы компьютерыгыздагы DDM\'га жибәрегез.</string>
     <string name="torrent_metadata">Файллар исемлеге алына</string>
     <string name="torrent_checking">Тикшерелә</string>
     <string name="torrent_seeding">Бүлешелә</string>
@@ -333,8 +334,15 @@
     <string name="action_wifi">Wi-Fi</string>
     <string name="update_available">%1$s версиясе бар</string>
     <string name="update_download">Йөкләү һәм урнаштыру өчен басыгыз</string>
+    <string name="update_getting">%1$s версиясе йөкләнә…</string>
+    <string name="update_ready">%1$s версиясе әзер</string>
+    <string name="update_ready_text">Йөкләү булмаганда, ул үзеннән-үзе урнаштырыла. Хәзер урнаштыру өчен басыгыз.</string>
+    <string name="notif_update_ready">DDM %1$s урнаштыруга әзер</string>
+    <string name="notif_update_ready_text">Урнаштыру өчен басыгыз. Аннан соң йөкләүләрегез дәвам итәр.</string>
+    <string name="notif_updated">DDM %1$s версиясенә яңартылды</string>
+    <string name="notif_updated_text">Йөкләүләрегез үзеннән-үзе дәвам итә.</string>
     <string name="setting_check_updates">Яңартмаларны тикшерү</string>
-    <string name="setting_check_updates_summary">көненә бер тапкыр, DDMның чыгарылышлар битендә (GitHub)</string>
+    <string name="setting_check_updates_summary">Көненә бер тапкыр, DDM чыгарылышлары битендә (GitHub); йөкләү булмаганда үзеннән-үзе урнаштырыла</string>
     <string name="notifications_off_android">Android көйләүләрендә сүндерелгән: кабызу өчен басыгыз</string>
     <string name="install_needs_permission">DDMга кушымталар урнаштырырга рөхсәт итегез, аннан Урнаштыру төймәсенә яңадан басыгыз.</string>
     <string name="action_free_space">Урын бушату</string>

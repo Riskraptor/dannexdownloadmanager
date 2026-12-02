@@ -22,3 +22,10 @@ fun rememberFormats(): Formats {
     val context = LocalContext.current
     return androidx.compose.runtime.remember(context) { Formats(context) }
 }
+
+/**
+ * [text] read left to right whatever the language around it (Unicode's left-to-right isolate): an
+ * address, a path or a file name in an Arabic, Persian or Hebrew line keeps its order, where its
+ * first or last "/" would otherwise jump to the other end.
+ */
+fun ltr(text: String): String = "\u2066$text\u2069"

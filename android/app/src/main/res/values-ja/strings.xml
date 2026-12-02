@@ -93,6 +93,7 @@
     <string name="problem_disk_full">端末の空き容量がありません</string>
     <string name="problem_storage">フォルダーに書き込めません</string>
     <string name="problem_changed">サーバー上のファイルが変更されました</string>
+    <string name="problem_web_page">このアドレスはファイルではなくウェブページです。このページ上の動画をダウンロードするには、リンクをパソコン上の DDM に送ってください。</string>
     <string name="torrent_metadata">ファイル一覧を取得しています</string>
     <string name="torrent_checking">確認しています</string>
     <string name="torrent_seeding">共有しています</string>
@@ -333,8 +334,15 @@
     <string name="action_wifi">Wi-Fi</string>
     <string name="update_available">バージョン %1$s が利用可能です</string>
     <string name="update_download">タップしてダウンロードし、インストールします</string>
+    <string name="update_getting">バージョン %1$s をダウンロードしています…</string>
+    <string name="update_ready">バージョン %1$s の準備ができました</string>
+    <string name="update_ready_text">ダウンロード中でないときに自動でインストールされます。タップすると今すぐインストールします。</string>
+    <string name="notif_update_ready">DDM %1$s のインストールの準備ができました</string>
+    <string name="notif_update_ready_text">タップしてインストールします。インストール後もダウンロードは続きます。</string>
+    <string name="notif_updated">DDM が %1$s に更新されました</string>
+    <string name="notif_updated_text">ダウンロードは自動的に続行されます。</string>
     <string name="setting_check_updates">アップデートを確認</string>
-    <string name="setting_check_updates_summary">1 日に 1 回、DDM のリリースページ (GitHub) で確認</string>
+    <string name="setting_check_updates_summary">1 日に 1 回、DDM のリリースページ (GitHub) で確認します。ダウンロード中でないときに自動でインストールされます</string>
     <string name="notifications_off_android">Android の設定でオフになっています。タップしてオンにします</string>
     <string name="install_needs_permission">DDM にアプリのインストールを許可してから、もう一度「インストール」をタップしてください。</string>
     <string name="action_free_space">空き容量を増やす</string>

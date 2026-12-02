@@ -196,6 +196,8 @@
     <string name="problem_storage">The folder can\'t be written to</string>
     <!-- Why a download starts again: the file on the server changed. -->
     <string name="problem_changed">The file changed on the server</string>
+    <!-- A download's error: the address gave a web page (a video's page, a sign-in page), not a file, so nothing was saved. "DDM on your computer" is the desktop app. -->
+    <string name="problem_web_page">This address is a web page, not a file. For a video on it, send the link to DDM on your computer.</string>
 
     <!-- A torrent's state: asking peers for its file list. -->
     <string name="torrent_metadata">Getting the file list</string>
@@ -691,10 +693,24 @@
     <string name="update_available">Version %1$s is available</string>
     <!-- Settings: tap to download the update. -->
     <string name="update_download">Tap to download and install it</string>
+    <!-- The update being downloaded in the background, %1$s its version. -->
+    <string name="update_getting">Downloading version %1$s…</string>
+    <!-- The update is downloaded and checked, %1$s its version. -->
+    <string name="update_ready">Version %1$s is ready</string>
+    <!-- Under "Version … is ready": it installs by itself when the app isn't in use and nothing downloads; a tap installs it now. -->
+    <string name="update_ready_text">It installs by itself when nothing is downloading. Tap to install it now.</string>
+    <!-- Notification: an update is downloaded and Android asks once to install it, %1$s its version. -->
+    <string name="notif_update_ready">DDM %1$s is ready to install</string>
+    <!-- Notification text under it. -->
+    <string name="notif_update_ready_text">Tap to install it. Your downloads go on afterwards.</string>
+    <!-- Notification: the app was just updated, %1$s its new version. -->
+    <string name="notif_updated">DDM is updated to %1$s</string>
+    <!-- Notification text: the downloads went on by themselves after the update. -->
+    <string name="notif_updated_text">Your downloads go on by themselves.</string>
     <!-- Setting: look for updates. -->
     <string name="setting_check_updates">Look for updates</string>
     <!-- Under look for updates. -->
-    <string name="setting_check_updates_summary">Once a day, on DDM\'s releases page (GitHub)</string>
+    <string name="setting_check_updates_summary">Once a day, on DDM\'s releases page (GitHub); installed by itself when nothing is downloading</string>
     <!-- Notifications are off in Android's settings. -->
     <string name="notifications_off_android">Off in Android\'s settings: tap to turn them on</string>
     <!-- Installing an app needs a permission: what to do. -->

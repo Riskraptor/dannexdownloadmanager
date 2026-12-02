@@ -93,6 +93,7 @@
     <string name="problem_disk_full">It-telefon huwa mimli</string>
     <string name="problem_storage">Ma jistax jinkiteb fil-folder</string>
     <string name="problem_changed">Il-fajl inbidel fuq is-server</string>
+    <string name="problem_web_page">Dan l-indirizz huwa paġna tal-web, mhux fajl. Għal vidjo fuqha, ibgħat il-ħolqa lil DDM fuq il-kompjuter tiegħek.</string>
     <string name="torrent_metadata">Qed jinkiseb il-lista tal-fajls</string>
     <string name="torrent_checking">Qed jiġi ċċekkjat</string>
     <string name="torrent_seeding">Qed jitqassam</string>
@@ -337,8 +338,15 @@
     <string name="action_wifi">Wi-Fi</string>
     <string name="update_available">Verżjoni %1$s hija disponibbli</string>
     <string name="update_download">Ikklikkja biex tniżżel u tinstalla din</string>
+    <string name="update_getting">Qed jitniżżel verżjoni %1$s…</string>
+    <string name="update_ready">Verżjoni %1$s lesta</string>
+    <string name="update_ready_text">Tinstalla waħidha meta ma jkunx qed jitniżżel xejn. Ittappja biex tinstallaha issa.</string>
+    <string name="notif_update_ready">DDM %1$s lest biex jiġi installat</string>
+    <string name="notif_update_ready_text">Ittappja biex tinstallah. It-tniżżil tiegħek jibqa’ jmur wara.</string>
+    <string name="notif_updated">DDM ġie aġġornat għal %1$s</string>
+    <string name="notif_updated_text">It-tniżżil tiegħek jibqa’ jmur waħdu.</string>
     <string name="setting_check_updates">Fittex aġġornamenti</string>
-    <string name="setting_check_updates_summary">Darba kuljum, fil-paġna tar-rilaxxi ta’ DDM (GitHub)</string>
+    <string name="setting_check_updates_summary">Darba kull jum, fuq il-paġna tal-verżjonijiet ta’ DDM (GitHub); tiġi installata waħedha meta ma jkunx qed jitniżżel xejn</string>
     <string name="notifications_off_android">Mitfija fis-settings ta’ Android: ikklikkja biex tixgħelhom</string>
     <string name="install_needs_permission">Ikkonsenti lil DDM jinstalla applikazzjonijiet, imbagħad ikklikkja Installa mill-ġdid.</string>
     <string name="action_free_space">Ħelés spazju</string>

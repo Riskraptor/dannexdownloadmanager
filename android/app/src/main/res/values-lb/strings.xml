@@ -93,6 +93,7 @@
     <string name="problem_disk_full">D\'Telefon ass voll</string>
     <string name="problem_storage">An den Dossier kann net geschriwwen ginn</string>
     <string name="problem_changed">D\'Datei um Server huet sech geännert</string>
+    <string name="problem_web_page">Dës Adress ass eng Webssäit, keng Datei. Fir e Video dorënner schéckt de Link un DDM op Ärem Computer.</string>
     <string name="torrent_metadata">Dateiliste gëtt geholl</string>
     <string name="torrent_checking">Gëtt kontrolléiert</string>
     <string name="torrent_seeding">Gëtt gedeelt</string>
@@ -334,8 +335,15 @@
     <string name="action_wifi">Wi-Fi</string>
     <string name="update_available">Version %1$s ass verfügbar</string>
     <string name="update_download">Tippen fir se erofzelueden an z\'installéieren</string>
+    <string name="update_getting">Versioun %1$s gëtt erofgelueden…</string>
+    <string name="update_ready">Versioun %1$s ass prett</string>
+    <string name="update_ready_text">Se gëtt vun alleng installéiert, wann näischt erofgelueden gëtt. Tippt, fir se elo ze installéieren.</string>
+    <string name="notif_update_ready">DDM %1$s ass prett fir installéiert ze ginn</string>
+    <string name="notif_update_ready_text">Tippt, fir se z\'installéieren. Ären Downloads ginn duerno weider.</string>
+    <string name="notif_updated">DDM gouf op %1$s aktualiséiert</string>
+    <string name="notif_updated_text">Ären Downloads ginn vun alleng weider.</string>
     <string name="setting_check_updates">No Updates sichen</string>
-    <string name="setting_check_updates_summary">Eemol den Dag, op der Verëffentlechungssäit vun DDM (GitHub)</string>
+    <string name="setting_check_updates_summary">Eemol am Dag, op der Versiounssäit vu DDM (GitHub); gëtt vun alleng installéiert, wann näischt erofgelueden gëtt</string>
     <string name="notifications_off_android">An den Androide-Astellungen ausgeschalt: tippen fir se anzeschalten</string>
     <string name="install_needs_permission">Erlaabt DDM Apps z\'installéieren, a tippt dann nach eng Kéier op Installéieren.</string>
     <string name="action_free_space">Späicher fräimaachen</string>

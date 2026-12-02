@@ -93,6 +93,7 @@
     <string name="problem_disk_full">Tha an fòn làn</string>
     <string name="problem_storage">Chan urrainn dhuinn sgrìobhadh don phasgan</string>
     <string name="problem_changed">Dh’atharraich am faidhle air an fhrithealaiche</string>
+    <string name="problem_web_page">Chan e faidhle a th’ anns an t-seòladh seo, ach duilleag-lìn. Airson bhidio a tha air, cuir an ceangal gu DDM air a’ choimpiutair agad.</string>
     <string name="torrent_metadata">A’ faighinn liosta nam faidhlichean</string>
     <string name="torrent_checking">A’ sgrùdadh</string>
     <string name="torrent_seeding">A’ co-roinn</string>
@@ -336,8 +337,15 @@
     <string name="action_wifi">Wi-Fi</string>
     <string name="update_available">Tha tionndadh %1$s ri fhaighinn</string>
     <string name="update_download">Thoir tap airson a luchdadh a-nuas is a stàladh</string>
+    <string name="update_getting">A’ luchdadh a-nuas tionndadh %1$s…</string>
+    <string name="update_ready">Tha tionndadh %1$s deiseil</string>
+    <string name="update_ready_text">Stallaichidh e e fhèin nuair nach eil rud sam bith a’ luchdadh a-nuas. Thoir tap air a stàladh a-nis.</string>
+    <string name="notif_update_ready">Tha DDM %1$s deiseil airson a stàladh</string>
+    <string name="notif_update_ready_text">Thoir tap air a stàladh. Leanaidh na luchdaidhean agad an dèidh sin.</string>
+    <string name="notif_updated">Chaidh DDM ùrachadh gu %1$s</string>
+    <string name="notif_updated_text">Leanaidh na luchdaidhean agad orra leotha fhèin.</string>
     <string name="setting_check_updates">Lorg ùrachaidhean</string>
-    <string name="setting_check_updates_summary">Uair san latha, air duilleag nan leigheasan aig DDM (GitHub)</string>
+    <string name="setting_check_updates_summary">Uair san latha, air duilleag nan sgaoilidhean aig DDM (GitHub); stàlaichidh e e fhèin nuair nach eil rud sam bith a’ luchdadh a-nuas</string>
     <string name="notifications_off_android">Dheth ann an roghainnean Android: thoir tap airson an cur air</string>
     <string name="install_needs_permission">Ceadaich do DDM aplacaidean a stàladh, agus thoir tap air Stàlaich a-rithist.</string>
     <string name="action_free_space">Saor àite</string>

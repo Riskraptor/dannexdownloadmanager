@@ -93,6 +93,7 @@
     <string name="problem_disk_full">फ़ोन में जगह नहीं है</string>
     <string name="problem_storage">फ़ोल्डर में लिखा नहीं जा सकता</string>
     <string name="problem_changed">सर्वर पर फ़ाइल बदल गई</string>
+    <string name="problem_web_page">यह पता एक वेब पेज है, फ़ाइल नहीं। इस पर मौजूद वीडियो के लिए, लिंक को अपने कंप्यूटर पर DDM को भेजें।</string>
     <string name="torrent_metadata">फ़ाइल सूची प्राप्त की जा रही है</string>
     <string name="torrent_checking">जाँच हो रही है</string>
     <string name="torrent_seeding">साझा किया जा रहा है</string>
@@ -334,8 +335,15 @@
     <string name="action_wifi">Wi-Fi</string>
     <string name="update_available">संस्करण %1$s उपलब्ध है</string>
     <string name="update_download">डाउनलोड और इंस्टॉल करने के लिए टैप करें</string>
+    <string name="update_getting">संस्करण %1$s डाउनलोड हो रहा है…</string>
+    <string name="update_ready">संस्करण %1$s तैयार है</string>
+    <string name="update_ready_text">कोई डाउनलोड न होने पर यह अपने आप इंस्टॉल हो जाता है। अभी इंस्टॉल करने के लिए टैप करें।</string>
+    <string name="notif_update_ready">DDM %1$s इंस्टॉल के लिए तैयार है</string>
+    <string name="notif_update_ready_text">इंस्टॉल करने के लिए टैप करें। उसके बाद आपके डाउनलोड जारी रहेंगे।</string>
+    <string name="notif_updated">DDM को %1$s में अपडेट किया गया है</string>
+    <string name="notif_updated_text">आपके डाउनलोड अपने आप जारी रहेंगे।</string>
     <string name="setting_check_updates">अपडेट खोजें</string>
-    <string name="setting_check_updates_summary">रोज़ एक बार, DDM के रिलीज़ पेज पर (GitHub)</string>
+    <string name="setting_check_updates_summary">हर दिन एक बार, DDM के रिलीज़ पेज (GitHub) पर; कोई डाउनलोड न होने पर अपने आप इंस्टॉल हो जाता है</string>
     <string name="notifications_off_android">Android की सेटिंग्स में बंद है: चालू करने के लिए टैप करें</string>
     <string name="install_needs_permission">DDM को ऐप्स इंस्टॉल करने की अनुमति दें, फिर से इंस्टॉल करें पर टैप करें।</string>
     <string name="action_free_space">जगह खाली करें</string>

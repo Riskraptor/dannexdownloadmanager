@@ -94,7 +94,7 @@ fun SettingsScreen(onBack: () -> Unit, openPair: () -> Unit, openComputers: () -
         notifyAllowed = ok
         scope.launch { g.settings.setNotifications(true) }
     }
-    val update by g.update.collectAsStateWithLifecycle()
+    val update by g.selfUpdate.state.collectAsStateWithLifecycle()
     val off = stringResource(R.string.limit_none)
     val phoneLocale = androidx.core.os.ConfigurationCompat.getLocales(androidx.compose.ui.platform.LocalConfiguration.current)[0] ?: Locale.ROOT
 
@@ -242,11 +242,14 @@ fun SettingsScreen(onBack: () -> Unit, openPair: () -> Unit, openComputers: () -
                     },
                     summary = stringResource(R.string.setting_check_updates_summary),
                 )
-                update?.let { u ->
-                    NavRow(stringResource(R.string.update_available, u.version), stringResource(R.string.update_download)) {
-                        scope.launch { g.downloads.add(u.url, startNow = true) }
-                        g.update.value = null
-                    }
+                when (val u = update) {
+                    is ke.co.kavangi.dannex.core.SelfUpdate.State.Found ->
+                        NavRow(stringResource(R.string.update_available, u.update.version), stringResource(R.string.update_download)) { g.selfUpdate.now() }
+                    is ke.co.kavangi.dannex.core.SelfUpdate.State.Ready ->
+                        NavRow(stringResource(R.string.update_ready, u.update.version), stringResource(R.string.update_ready_text)) { g.selfUpdate.now() }
+                    is ke.co.kavangi.dannex.core.SelfUpdate.State.Getting ->
+                        NavRow(stringResource(R.string.update_getting, u.update.version), "") {}
+                    else -> Unit
                 }
             }
         }

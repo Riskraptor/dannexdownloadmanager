@@ -93,6 +93,7 @@
     <string name="problem_disk_full">Telefonda yer kalmadı</string>
     <string name="problem_storage">Klasöre yazılamıyor</string>
     <string name="problem_changed">Dosya sunucuda değişti</string>
+    <string name="problem_web_page">Bu adres bir dosya değil, bir web sayfası. Buradaki bir video için bağlantıyı bilgisayarınızdaki DDM\'ye gönderin.</string>
     <string name="torrent_metadata">Dosya listesi alınıyor</string>
     <string name="torrent_checking">Denetleniyor</string>
     <string name="torrent_seeding">Paylaşılıyor</string>
@@ -334,8 +335,15 @@
     <string name="action_wifi">Wi-Fi</string>
     <string name="update_available">%1$s sürümü kullanılabilir</string>
     <string name="update_download">İndirmek ve yüklemek için dokunun</string>
+    <string name="update_getting">%1$s sürümü indiriliyor…</string>
+    <string name="update_ready">%1$s sürümü hazır</string>
+    <string name="update_ready_text">Hiçbir şey indirilmediğinde kendiliğinden yüklenir. Şimdi yüklemek için dokunun.</string>
+    <string name="notif_update_ready">DDM %1$s yüklemeye hazır</string>
+    <string name="notif_update_ready_text">Yüklemek için dokunun. İndirmeleriniz ardından devam eder.</string>
+    <string name="notif_updated">DDM, %1$s sürümüne güncellendi</string>
+    <string name="notif_updated_text">İndirmeleriniz kendiliğinden devam eder.</string>
     <string name="setting_check_updates">Güncellemeleri denetle</string>
-    <string name="setting_check_updates_summary">Günde bir kez, DDM\'nin sürüm sayfasında (GitHub)</string>
+    <string name="setting_check_updates_summary">Günde bir kez, DDM\'nin sürüm sayfasında (GitHub); hiçbir şey indirilmediğinde kendiliğinden yüklenir</string>
     <string name="notifications_off_android">Android ayarlarında kapalı: açmak için dokunun</string>
     <string name="install_needs_permission">DDM\'nin uygulama yüklemesine izin verin, ardından Yükle\'ye yeniden dokunun.</string>
     <string name="action_free_space">Yer açın</string>

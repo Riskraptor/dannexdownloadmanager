@@ -93,6 +93,7 @@
     <string name="problem_disk_full">Telefonen är full</string>
     <string name="problem_storage">Det går inte att skriva till mappen</string>
     <string name="problem_changed">Filen ändrades på servern</string>
+    <string name="problem_web_page">Den här adressen är en webbsida, inte en fil. För en video på sidan, skicka länken till DDM på din dator.</string>
     <string name="torrent_metadata">Hämtar fillistan</string>
     <string name="torrent_checking">Kontrollerar</string>
     <string name="torrent_seeding">Delar</string>
@@ -334,8 +335,15 @@
     <string name="action_wifi">Wi-Fi</string>
     <string name="update_available">Version %1$s finns tillgänglig</string>
     <string name="update_download">Tryck för att ladda ned och installera den</string>
+    <string name="update_getting">Hämtar version %1$s…</string>
+    <string name="update_ready">Version %1$s är klar</string>
+    <string name="update_ready_text">Den installeras av sig själv när inget hämtas. Tryck för att installera den nu.</string>
+    <string name="notif_update_ready">DDM %1$s är klar att installera</string>
+    <string name="notif_update_ready_text">Tryck för att installera. Dina hämtningar fortsätter sedan.</string>
+    <string name="notif_updated">DDM är uppdaterat till %1$s</string>
+    <string name="notif_updated_text">Dina hämtningar fortsätter av sig själva.</string>
     <string name="setting_check_updates">Leta efter uppdateringar</string>
-    <string name="setting_check_updates_summary">En gång om dagen, på DDM:s sida för utgåvor (GitHub)</string>
+    <string name="setting_check_updates_summary">En gång om dagen, på DDM:s utgivningssida (GitHub); installeras av sig själv när inget hämtas</string>
     <string name="notifications_off_android">Avstängda i Androids inställningar: tryck för att slå på dem</string>
     <string name="install_needs_permission">Tillåt DDM att installera appar och tryck sedan på Installera igen.</string>
     <string name="action_free_space">Frigör utrymme</string>

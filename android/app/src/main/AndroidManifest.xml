@@ -150,6 +150,19 @@
             android:foregroundServiceType="dataSync"
             tools:node="merge" />
 
+        <!-- The app's own updates: the package installer's answer, and the new version's start
+             (its downloads go on, a notification says it was updated). -->
+        <receiver
+            android:name=".core.InstallResult"
+            android:exported="false" />
+        <receiver
+            android:name=".core.Updated"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
         <!-- The notifications' buttons (pause all, retry). -->
         <receiver
             android:name=".core.ActionsReceiver"

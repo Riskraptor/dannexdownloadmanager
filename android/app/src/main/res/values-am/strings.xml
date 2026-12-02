@@ -93,6 +93,7 @@
     <string name="problem_disk_full">ስልኩ ሙሉ ነው</string>
     <string name="problem_storage">ወደ አቃፊው መጻፍ አይቻልም</string>
     <string name="problem_changed">ፋይሉ በሰርቨሩ ላይ ተቀይሯል</string>
+    <string name="problem_web_page">ይህ አድራሻ የድረ-ገጽ እንጂ ፋይል አይደለም። በውስጡ ያለ ቪዲዮ ለማውረድ አገናኙን በኮምፒውተርዎ ላይ ላለው DDM ይላኩ።</string>
     <string name="torrent_metadata">የፋይል ዝርዝር በማግኘት ላይ</string>
     <string name="torrent_checking">በመፈተሽ ላይ</string>
     <string name="torrent_seeding">በማጋራት ላይ</string>
@@ -334,8 +335,15 @@
     <string name="action_wifi">Wi-Fi</string>
     <string name="update_available">ስሪት %1$s ይገኛል</string>
     <string name="update_download">ለማውረድና ለመጫን ይንኩ</string>
+    <string name="update_getting">የስሪት %1$s በማውረድ ላይ…</string>
+    <string name="update_ready">ስሪት %1$s ዝግጁ ነው</string>
+    <string name="update_ready_text">ምንም ነገር በማይወርድበት ጊዜ በራሱ ይጫናል። ለመጫን አሁኑኑ ይንኩ።</string>
+    <string name="notif_update_ready">DDM %1$s ለመጫን ዝግጁ ነው</string>
+    <string name="notif_update_ready_text">ለመጫን ይንኩ። ከዚያ በኋላ ማውረዶችዎ ይቀጥላሉ።</string>
+    <string name="notif_updated">DDM ወደ %1$s ተዘምኗል</string>
+    <string name="notif_updated_text">ማውረዶችዎ በራሳቸው ይቀጥላሉ።</string>
     <string name="setting_check_updates">ዝማኔዎችን ይፈትሹ</string>
-    <string name="setting_check_updates_summary">በቀን አንድ ጊዜ፣ በDDM የልቀቶች ገጽ (GitHub)</string>
+    <string name="setting_check_updates_summary">በቀን አንድ ጊዜ፣ በDDM የልቀት ገጽ (GitHub) ላይ፤ ምንም ነገር በማይወርድበት ጊዜ በራሱ ይጫናል</string>
     <string name="notifications_off_android">በአንድሮይድ ቅንብሮች ጠፍቷል፤ ለማብራት ይንኩ</string>
     <string name="install_needs_permission">DDM መተግበሪያዎችን እንዲጭን ይፍቀዱ፣ ከዚያ እንደገና ጫን የሚለውን ይንኩ።</string>
     <string name="action_free_space">ቦታ ያስለቅቁ</string>

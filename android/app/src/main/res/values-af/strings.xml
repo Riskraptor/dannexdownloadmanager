@@ -93,6 +93,7 @@
     <string name="problem_disk_full">Die foon is vol</string>
     <string name="problem_storage">Die gids kan nie geskryf word nie</string>
     <string name="problem_changed">Die lêer op die bediener het verander</string>
+    <string name="problem_web_page">Hierdie adres is ’n webblad, nie ’n lêer nie. Vir ’n video daarop, stuur die skakel na DDM op jou rekenaar.</string>
     <string name="torrent_metadata">Haal die lêerlys</string>
     <string name="torrent_checking">Kontroleer</string>
     <string name="torrent_seeding">Deel</string>
@@ -334,8 +335,15 @@
     <string name="action_wifi">Wi-Fi</string>
     <string name="update_available">Weergawe %1$s is beskikbaar</string>
     <string name="update_download">Tik om dit af te laai en te installeer</string>
+    <string name="update_getting">Laai weergawe %1$s af…</string>
+    <string name="update_ready">Weergawe %1$s is gereed</string>
+    <string name="update_ready_text">Dit installeer self wanneer niks afgelaai word nie. Tik om dit nou te installeer.</string>
+    <string name="notif_update_ready">DDM %1$s is gereed om te installeer</string>
+    <string name="notif_update_ready_text">Tik om dit te installeer. Jou aflaaie gaan daarna voort.</string>
+    <string name="notif_updated">DDM is opgedateer na %1$s</string>
+    <string name="notif_updated_text">Jou aflaaie gaan self voort.</string>
     <string name="setting_check_updates">Soek na opdaterings</string>
-    <string name="setting_check_updates_summary">Een keer per dag, op DDM se vrystellings-bladsy (GitHub)</string>
+    <string name="setting_check_updates_summary">Een keer per dag, op DDM se vrystellingsbladsy (GitHub); installeer self wanneer niks afgelaai word nie</string>
     <string name="notifications_off_android">Af in Android se instellings: tik om dit aan te skakel</string>
     <string name="install_needs_permission">Staan DDM toe om programme te installeer, en tik dan weer Installeer.</string>
     <string name="action_free_space">Maak spasie vry</string>

@@ -93,6 +93,7 @@
     <string name="problem_disk_full">Телефонът е пълен</string>
     <string name="problem_storage">В папката не може да се записва</string>
     <string name="problem_changed">Файлът на сървъра се промени</string>
+    <string name="problem_web_page">Този адрес е уеб страница, а не файл. За видео на нея изпратете връзката към DDM на вашия компютър.</string>
     <string name="torrent_metadata">Изтегля се списъкът с файлове</string>
     <string name="torrent_checking">Проверява се</string>
     <string name="torrent_seeding">Споделя се</string>
@@ -334,8 +335,15 @@
     <string name="action_wifi">Wi-Fi</string>
     <string name="update_available">Налична е версия %1$s</string>
     <string name="update_download">Докоснете, за да изтеглите и инсталирате версията</string>
+    <string name="update_getting">Изтегляне на версия %1$s…</string>
+    <string name="update_ready">Версия %1$s е готова</string>
+    <string name="update_ready_text">Инсталира се автоматично, когато нищо не се изтегля. Докоснете, за да я инсталирате сега.</string>
+    <string name="notif_update_ready">DDM %1$s е готов за инсталиране</string>
+    <string name="notif_update_ready_text">Докоснете, за да го инсталирате. После изтеглянията ви продължават.</string>
+    <string name="notif_updated">DDM е обновен до %1$s</string>
+    <string name="notif_updated_text">Изтеглянията ви продължават автоматично.</string>
     <string name="setting_check_updates">Проверка за актуализации</string>
-    <string name="setting_check_updates_summary">Веднъж на ден, на страницата с версии на DDM (GitHub)</string>
+    <string name="setting_check_updates_summary">Веднъж на ден, на страницата с версиите на DDM (GitHub); инсталира се автоматично, когато нищо не се изтегля</string>
     <string name="notifications_off_android">Изключени в настройките на Android: докоснете, за да ги включите</string>
     <string name="install_needs_permission">Разрешете на DDM да инсталира приложения, после докоснете отново „Инсталиране“.</string>
     <string name="action_free_space">Освобождаване на място</string>

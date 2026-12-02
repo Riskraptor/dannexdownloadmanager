@@ -93,6 +93,7 @@
     <string name="problem_disk_full">A telefon megtelt</string>
     <string name="problem_storage">A mappába nem lehet írni</string>
     <string name="problem_changed">A fájl megváltozott a kiszolgálón</string>
+    <string name="problem_web_page">Ez a cím weboldal, nem fájl. Ha egy videó van rajta, küldje el a hivatkozást a számítógépén lévő DDM-nek.</string>
     <string name="torrent_metadata">Fájllista lekérése</string>
     <string name="torrent_checking">Ellenőrzés</string>
     <string name="torrent_seeding">Megosztás</string>
@@ -334,8 +335,15 @@
     <string name="action_wifi">Wi-Fi</string>
     <string name="update_available">A(z) %1$s verzió elérhető</string>
     <string name="update_download">Koppintson a letöltéshez és telepítéshez</string>
+    <string name="update_getting">%1$s verzió letöltése…</string>
+    <string name="update_ready">A(z) %1$s verzió készen áll</string>
+    <string name="update_ready_text">Akkor települ magától, amikor nincs letöltés folyamatban. Koppintson a telepítéshez most.</string>
+    <string name="notif_update_ready">A DDM %1$s verziója telepítésre kész</string>
+    <string name="notif_update_ready_text">Koppintson a telepítéshez. A letöltései utána folytatódnak.</string>
+    <string name="notif_updated">A DDM frissítve lett a(z) %1$s verzióra</string>
+    <string name="notif_updated_text">A letöltései magától folytatódnak.</string>
     <string name="setting_check_updates">Frissítések keresése</string>
-    <string name="setting_check_updates_summary">Naponta egyszer, a DDM kiadásainak oldalán (GitHub)</string>
+    <string name="setting_check_updates_summary">Naponta egyszer, a DDM kiadási oldalán (GitHub); magától települ, amikor nincs letöltés folyamatban</string>
     <string name="notifications_off_android">Az Android beállításaiban kikapcsolva: koppintson a bekapcsoláshoz</string>
     <string name="install_needs_permission">Engedélyezze a DDM számára az alkalmazások telepítését, majd koppintson ismét a Telepítés gombra.</string>
     <string name="action_free_space">Tárhely felszabadítása</string>

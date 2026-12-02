@@ -93,6 +93,7 @@
     <string name="problem_disk_full">Η συσκευή είναι γεμάτη</string>
     <string name="problem_storage">Δεν είναι δυνατή η εγγραφή στον φάκελο</string>
     <string name="problem_changed">Το αρχείο άλλαξε στον διακομιστή</string>
+    <string name="problem_web_page">Η διεύθυνση είναι σελίδα web, όχι αρχείο. Για ένα βίντεο που υπάρχει σε αυτήν, στείλτε τον σύνδεσμο στο DDM στον υπολογιστή σας.</string>
     <string name="torrent_metadata">Γίνεται λήψη της λίστας αρχείων</string>
     <string name="torrent_checking">Γίνεται έλεγχος</string>
     <string name="torrent_seeding">Κοινοποίηση</string>
@@ -334,8 +335,15 @@
     <string name="action_wifi">Wi-Fi</string>
     <string name="update_available">Είναι διαθέσιμη η έκδοση %1$s</string>
     <string name="update_download">Πατήστε για λήψη και εγκατάσταση</string>
+    <string name="update_getting">Γίνεται λήψη της έκδοσης %1$s…</string>
+    <string name="update_ready">Η έκδοση %1$s είναι έτοιμη</string>
+    <string name="update_ready_text">Εγκαθίσταται αυτόματα όταν δεν γίνεται λήψη. Πατήστε για εγκατάσταση τώρα.</string>
+    <string name="notif_update_ready">Το DDM %1$s είναι έτοιμο για εγκατάσταση</string>
+    <string name="notif_update_ready_text">Πατήστε για εγκατάσταση. Οι λήψεις σας θα συνεχιστούν στη συνέχεια.</string>
+    <string name="notif_updated">Το DDM ενημερώθηκε στην έκδοση %1$s</string>
+    <string name="notif_updated_text">Οι λήψεις σας συνεχίζονται αυτόματα.</string>
     <string name="setting_check_updates">Έλεγχος για ενημερώσεις</string>
-    <string name="setting_check_updates_summary">Μία φορά την ημέρα, στη σελίδα εκδόσεων του DDM (GitHub)</string>
+    <string name="setting_check_updates_summary">Μία φορά την ημέρα, στη σελίδα εκδόσεων του DDM (GitHub)· εγκαθίσταται αυτόματα όταν δεν γίνεται λήψη</string>
     <string name="notifications_off_android">Απενεργοποιημένες στις ρυθμίσεις του Android: πατήστε για ενεργοποίηση</string>
     <string name="install_needs_permission">Επιτρέψτε στο DDM να εγκαθιστά εφαρμογές και πατήστε ξανά Εγκατάσταση.</string>
     <string name="action_free_space">Ελευθέρωση χώρου</string>

@@ -93,6 +93,7 @@
     <string name="problem_disk_full">ଫୋନ୍ ଭର୍ତ୍ତି ହୋଇଯାଇଛି</string>
     <string name="problem_storage">ଫୋଲ୍ଡରରେ ଲେଖାଯାଇପାରିବ ନାହିଁ</string>
     <string name="problem_changed">ସର୍ଭରରେ ଫାଇଲ୍ ବଦଳି ଯାଇଛି</string>
+    <string name="problem_web_page">ଏହି ଠିକଣା ଏକ ୱେବ୍ ପୃଷ୍ଠା, ଫାଇଲ୍ ନୁହେଁ। ଏଥିରେ ଥିବା ଭିଡିଓ ପାଇଁ ଲିଙ୍କ୍ ଆପଣଙ୍କ କମ୍ପ୍ୟୁଟରର DDM କୁ ପଠାନ୍ତୁ।</string>
     <string name="torrent_metadata">ଫାଇଲ୍ ତାଲିକା ଆଣୁଛି</string>
     <string name="torrent_checking">ଯାଞ୍ଚ କରୁଛି</string>
     <string name="torrent_seeding">ଅଂଶୀଦାର ହେଉଛି</string>
@@ -334,8 +335,15 @@
     <string name="action_wifi">Wi-Fi</string>
     <string name="update_available">ସଂସ୍କରଣ %1$s ଉପଲବ୍ଧ ଅଛି</string>
     <string name="update_download">ଡାଉନଲୋଡ୍ ଓ ଇନଷ୍ଟଲ୍ କରିବା ପାଇଁ ଟ୍ୟାପ୍ କରନ୍ତୁ</string>
+    <string name="update_getting">ସଂସ୍କରଣ %1$s ଡାଉନଲୋଡ୍ ହେଉଛି…</string>
+    <string name="update_ready">ସଂସ୍କରଣ %1$s ପ୍ରସ୍ତୁତ</string>
+    <string name="update_ready_text">କୌଣସି ଡାଉନଲୋଡ୍ ଚାଲୁ ନଥିଲେ ଏହା ନିଜେ ସଂସ୍ଥାପନ ହେବ। ଏବେ ସଂସ୍ଥାପନ କରିବାକୁ ଟ୍ୟାପ୍ କରନ୍ତୁ।</string>
+    <string name="notif_update_ready">DDM %1$s ସଂସ୍ଥାପନ ପାଇଁ ପ୍ରସ୍ତୁତ</string>
+    <string name="notif_update_ready_text">ସଂସ୍ଥାପନ କରିବାକୁ ଟ୍ୟାପ୍ କରନ୍ତୁ। ଏହା ପରେ ଆପଣଙ୍କର ଡାଉନଲୋଡ୍ ଜାରି ରହିବ।</string>
+    <string name="notif_updated">DDM କୁ %1$s ରେ ଅପଡେଟ୍ କରାଯାଇଛି</string>
+    <string name="notif_updated_text">ଆପଣଙ୍କର ଡାଉନଲୋଡ୍ ନିଜେ ନିଜେ ଜାରି ରହିବ।</string>
     <string name="setting_check_updates">ଅପଡେଟ୍ ଖୋଜନ୍ତୁ</string>
-    <string name="setting_check_updates_summary">ଦିନକୁ ଥରେ, DDM ର ରିଲିଜ୍ ପୃଷ୍ଠାରେ (GitHub)</string>
+    <string name="setting_check_updates_summary">ଦିନକୁ ଥରେ, DDM ର ରିଲିଜ୍ ପୃଷ୍ଠାରେ (GitHub); କୌଣସି ଡାଉନଲୋଡ୍ ଚାଲୁ ନଥିଲେ ନିଜେ ସଂସ୍ଥାପନ ହେବ</string>
     <string name="notifications_off_android">Android ସେଟିଂସ୍‌ରେ ବନ୍ଦ ଅଛି: ଚାଲୁ କରିବାକୁ ଟ୍ୟାପ୍ କରନ୍ତୁ</string>
     <string name="install_needs_permission">DDM କୁ ଆପ୍ ଇନଷ୍ଟଲ୍ କରିବାର ଅନୁମତି ଦିଅନ୍ତୁ, ତାପରେ ପୁଣି ଇନଷ୍ଟଲ୍ ଟ୍ୟାପ୍ କରନ୍ତୁ।</string>
     <string name="action_free_space">ଜାଗା ଖାଲି କରନ୍ତୁ</string>

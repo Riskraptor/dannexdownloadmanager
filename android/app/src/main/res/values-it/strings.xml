@@ -93,6 +93,7 @@
     <string name="problem_disk_full">Il telefono è pieno</string>
     <string name="problem_storage">Impossibile scrivere nella cartella</string>
     <string name="problem_changed">Il file è cambiato sul server</string>
+    <string name="problem_web_page">Questo indirizzo è una pagina web, non un file. Per un video presente su di essa, invia il collegamento a DDM sul tuo computer.</string>
     <string name="torrent_metadata">Recupero dell\'elenco dei file</string>
     <string name="torrent_checking">Verifica in corso</string>
     <string name="torrent_seeding">Condivisione in corso</string>
@@ -335,8 +336,15 @@
     <string name="action_wifi">Wi-Fi</string>
     <string name="update_available">È disponibile la versione %1$s</string>
     <string name="update_download">Tocca per scaricare e installare</string>
+    <string name="update_getting">Download della versione %1$s in corso…</string>
+    <string name="update_ready">La versione %1$s è pronta</string>
+    <string name="update_ready_text">Si installa da sola quando non c\'è nessun download in corso. Tocca per installarla subito.</string>
+    <string name="notif_update_ready">DDM %1$s è pronto per l\'installazione</string>
+    <string name="notif_update_ready_text">Tocca per installarlo. I tuoi download proseguono dopo.</string>
+    <string name="notif_updated">DDM è aggiornato alla versione %1$s</string>
+    <string name="notif_updated_text">I tuoi download proseguono da soli.</string>
     <string name="setting_check_updates">Cerca aggiornamenti</string>
-    <string name="setting_check_updates_summary">Una volta al giorno, nella pagina delle release di DDM (GitHub)</string>
+    <string name="setting_check_updates_summary">Una volta al giorno, nella pagina delle release di DDM (GitHub); si installa da sola quando non c\'è nessun download in corso</string>
     <string name="notifications_off_android">Disattivate nelle impostazioni di Android: tocca per attivarle</string>
     <string name="install_needs_permission">Consenti a DDM di installare app, poi tocca di nuovo Installa.</string>
     <string name="action_free_space">Libera spazio</string>

@@ -44,6 +44,7 @@ import ke.co.kavangi.dannex.core.readAtMost
 import ke.co.kavangi.dannex.data.ShareTarget
 import ke.co.kavangi.dannex.data.VideoQuality
 import ke.co.kavangi.dannex.naming.Links
+import ke.co.kavangi.dannex.naming.VideoPages
 import ke.co.kavangi.dannex.remote.RemoteClient
 import ke.co.kavangi.dannex.share.Payload
 import ke.co.kavangi.dannex.share.Sender
@@ -111,6 +112,13 @@ fun AddSheet(onDismiss: () -> Unit, openTorrent: (String) -> Unit, initialTarget
     }
 
     val asks = ke.co.kavangi.dannex.ui.rememberPhoneAsks()
+
+    // A video's page (TikTok, YouTube…) is a page, not a file: the phone would only save its HTML.
+    // DDM on a computer finds the video in it, as the share sheet does, so the computer takes it.
+    val videoPage = torrent == null && VideoPages.isVideoPage(link.trim())
+    LaunchedEffect(videoPage, computers.size) {
+        if (videoPage && target == ShareTarget.PHONE) computers.firstOrNull()?.let { target = it.caSha256 }
+    }
 
     fun go(quality: VideoQuality?) {
         val payload = torrent?.let { Payload(torrent = it.second, torrentName = it.first) } ?: Payload(text = link)
@@ -201,7 +209,17 @@ fun AddSheet(onDismiss: () -> Unit, openTorrent: (String) -> Unit, initialTarget
             computers = computers.mapNotNull { states[it.caSha256] },
             selected = target,
             onSelect = { target = it },
+            phoneEnabled = !videoPage,
+            phoneNote = if (videoPage) stringResource(R.string.share_video_on_computer) else null,
         )
+        if (videoPage && computers.isEmpty()) {
+            Text(
+                stringResource(R.string.share_needs_computer),
+                style = MaterialTheme.typography.bodyMedium,
+                color = Ddm.colors.textSecondary,
+                modifier = Modifier.padding(horizontal = 32.dp, vertical = 8.dp),
+            )
+        }
         if (target == ShareTarget.PHONE && settings.askFolder && torrent == null && !Links.isMagnet(link.trim())) {
             Spacer(Modifier.height(6.dp))
             ke.co.kavangi.dannex.ui.oneui.Card {
@@ -216,7 +234,7 @@ fun AddSheet(onDismiss: () -> Unit, openTorrent: (String) -> Unit, initialTarget
             SentCard(it)
         }
         Spacer(Modifier.height(16.dp))
-        val ready = torrent != null || Links.pick(null, link, null) != null
+        val ready = (torrent != null || Links.pick(null, link, null) != null) && !(videoPage && target == ShareTarget.PHONE)
         PillButton(
             stringResource(if (busy) R.string.adding else R.string.action_download),
             Modifier.fillMaxWidth().padding(horizontal = 20.dp).testTag("add-go"),

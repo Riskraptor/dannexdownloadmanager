@@ -93,6 +93,7 @@
     <string name="problem_disk_full">אין מספיק מקום בטלפון</string>
     <string name="problem_storage">אין אפשרות לכתוב לתיקייה</string>
     <string name="problem_changed">הקובץ בשרת השתנה</string>
+    <string name="problem_web_page">כתובת זו היא דף אינטרנט ולא קובץ. עבור סרטון שנמצא בה, שלח את הקישור אל DDM במחשב שלך.</string>
     <string name="torrent_metadata">מתבצעת קבלת רשימת הקבצים</string>
     <string name="torrent_checking">מתבצעת בדיקה</string>
     <string name="torrent_seeding">משותף</string>
@@ -335,8 +336,15 @@
     <string name="action_wifi">Wi-Fi</string>
     <string name="update_available">גרסה %1$s זמינה</string>
     <string name="update_download">הקש כדי להוריד ולהתקין אותה</string>
+    <string name="update_getting">מורידים את גרסה %1$s…</string>
+    <string name="update_ready">גרסה %1$s מוכנה</string>
+    <string name="update_ready_text">העדכון יותקן מעצמו כשאין הורדות פעילות. הקש כדי להתקין אותו עכשיו.</string>
+    <string name="notif_update_ready">עדכון DDM %1$s מוכן להתקנה</string>
+    <string name="notif_update_ready_text">הקש כדי להתקין אותו. ההורדות שלך ימשיכו לאחר מכן.</string>
+    <string name="notif_updated">DDM עודכן לגרסה %1$s</string>
+    <string name="notif_updated_text">ההורדות שלך ממשיכות מעצמן.</string>
     <string name="setting_check_updates">בדוק אם קיימים עדכונים</string>
-    <string name="setting_check_updates_summary">פעם ביום, בדף הגרסאות של DDM ב-GitHub</string>
+    <string name="setting_check_updates_summary">פעם ביום, מדף הגרסאות של DDM ב-GitHub; מותקן מעצמו כשאין הורדות פעילות</string>
     <string name="notifications_off_android">כבויות בהגדרות של אנדרואיד: הקש כדי להפעיל</string>
     <string name="install_needs_permission">אשר ל-DDM להתקין אפליקציות, ולאחר מכן הקש על התקן שוב.</string>
     <string name="action_free_space">פנה מקום</string>

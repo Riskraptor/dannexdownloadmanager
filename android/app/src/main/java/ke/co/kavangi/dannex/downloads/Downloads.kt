@@ -263,6 +263,7 @@ class Downloads(
             Problem.DISK_FULL -> R.string.problem_disk_full
             Problem.STORAGE -> R.string.problem_storage
             Problem.CHANGED -> R.string.problem_changed
+            Problem.WEB_PAGE -> R.string.problem_web_page
             null -> R.string.problem_network
         },
     )

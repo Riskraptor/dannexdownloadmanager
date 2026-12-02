@@ -93,6 +93,7 @@
     <string name="problem_disk_full">Celularqa hunt\'asqa</string>
     <string name="problem_storage">Waqaychanaman qillqayta atikuchu</string>
     <string name="problem_changed">Khipuqa servidorpi tikrasqa</string>
+    <string name="problem_web_page">Kay chaskiqa web paginam, mana willakuq qillqamanchu. Kaypi video kanman chayqa, DDM computadorapi kaqman linkta kachariy.</string>
     <string name="torrent_metadata">Khipu listata chaskichkan</string>
     <string name="torrent_checking">Qhawachkan</string>
     <string name="torrent_seeding">Rakichkan</string>
@@ -333,8 +334,15 @@
     <string name="action_wifi">Wi-Fi</string>
     <string name="update_available">%1$s versión kachkan</string>
     <string name="update_download">Hapiy hinaspa churay</string>
+    <string name="update_getting">Versión %1$s huraykachichkan…</string>
+    <string name="update_ready">Versión %1$s listo</string>
+    <string name="update_ready_text">Mana imapas uraykachichkaptinqa kikinmanta churakun. Sichus ima churay munankiman chayqa, llapkiy.</string>
+    <string name="notif_update_ready">DDM %1$s churanaman listo</string>
+    <string name="notif_update_ready_text">Churanaman llapkiy. Uraykachisqaykikunaqa qatiqmanmi purinqa.</string>
+    <string name="notif_updated">DDM %1$s kamaman musuqyachisqa</string>
+    <string name="notif_updated_text">Uraykachisqaykikunaqa kikinmanta qatiqmanmi purin.</string>
     <string name="setting_check_updates">Musuq versionkunata maskay</string>
-    <string name="setting_check_updates_summary">Huk p\'unchawmanta huk kuti, DDM-pa GitHub-pi musuq versionkunapi</string>
+    <string name="setting_check_updates_summary">Huk p\'unchaypi huk kutilla, DDM-pa willakuykuna paginapi (GitHub); mana imapas uraykachichkaptinqa kikinmanta churakun</string>
     <string name="notifications_off_android">Android-pa graduchinkunapi wichqasqa: allichanapaq qichuy</string>
     <string name="install_needs_permission">DDM-ta aplikacionkunata churanapaq chaskiy, hinaspa Churay nispa qichuy watiqaq.</string>
     <string name="action_free_space">Wakin espacota kichay</string>

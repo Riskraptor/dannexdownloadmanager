@@ -93,6 +93,7 @@
     <string name="problem_disk_full">Telefonen er fuld</string>
     <string name="problem_storage">Der kan ikke skrives til mappen</string>
     <string name="problem_changed">Filen er ændret på serveren</string>
+    <string name="problem_web_page">Denne adresse er en webside, ikke en fil. Hvis der er en video på siden, skal du sende linket til DDM på din computer.</string>
     <string name="torrent_metadata">Henter fillisten</string>
     <string name="torrent_checking">Kontrollerer</string>
     <string name="torrent_seeding">Deler</string>
@@ -334,8 +335,15 @@
     <string name="action_wifi">Wi-Fi</string>
     <string name="update_available">Version %1$s er tilgængelig</string>
     <string name="update_download">Tryk for at hente og installere den</string>
+    <string name="update_getting">Henter version %1$s…</string>
+    <string name="update_ready">Version %1$s er klar</string>
+    <string name="update_ready_text">Den installeres automatisk, når der ikke hentes noget. Tryk for at installere den nu.</string>
+    <string name="notif_update_ready">DDM %1$s er klar til installation</string>
+    <string name="notif_update_ready_text">Tryk for at installere den. Dine downloads fortsætter bagefter.</string>
+    <string name="notif_updated">DDM er opdateret til %1$s</string>
+    <string name="notif_updated_text">Dine downloads fortsætter af sig selv.</string>
     <string name="setting_check_updates">Søg efter opdateringer</string>
-    <string name="setting_check_updates_summary">Én gang om dagen, på DDM\'s udgivelsesside (GitHub)</string>
+    <string name="setting_check_updates_summary">Én gang om dagen, på DDM\'s udgivelsesside (GitHub); installeres automatisk, når der ikke hentes noget</string>
     <string name="notifications_off_android">Slået fra i Androids indstillinger: tryk for at slå dem til</string>
     <string name="install_needs_permission">Tillad DDM at installere apps, og tryk derefter på Installer igen.</string>
     <string name="action_free_space">Frigør plads</string>

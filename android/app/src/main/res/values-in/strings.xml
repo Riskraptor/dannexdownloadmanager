@@ -93,6 +93,7 @@
     <string name="problem_disk_full">Penyimpanan ponsel penuh</string>
     <string name="problem_storage">Folder tidak dapat ditulisi</string>
     <string name="problem_changed">File di server telah berubah</string>
+    <string name="problem_web_page">Alamat ini adalah halaman web, bukan file. Untuk video di dalamnya, kirim tautannya ke DDM di komputer Anda.</string>
     <string name="torrent_metadata">Mengambil daftar file</string>
     <string name="torrent_checking">Memeriksa</string>
     <string name="torrent_seeding">Membagikan</string>
@@ -333,8 +334,15 @@
     <string name="action_wifi">Wi-Fi</string>
     <string name="update_available">Versi %1$s tersedia</string>
     <string name="update_download">Ketuk untuk mengunduh dan memasangnya</string>
+    <string name="update_getting">Mengunduh versi %1$s…</string>
+    <string name="update_ready">Versi %1$s siap</string>
+    <string name="update_ready_text">Pembaruan dipasang otomatis saat tidak ada unduhan yang berjalan. Ketuk untuk memasangnya sekarang.</string>
+    <string name="notif_update_ready">DDM %1$s siap dipasang</string>
+    <string name="notif_update_ready_text">Ketuk untuk memasangnya. Unduhan Anda akan dilanjutkan setelahnya.</string>
+    <string name="notif_updated">DDM diperbarui ke %1$s</string>
+    <string name="notif_updated_text">Unduhan Anda dilanjutkan secara otomatis.</string>
     <string name="setting_check_updates">Periksa pembaruan</string>
-    <string name="setting_check_updates_summary">Sekali sehari, di halaman rilis DDM (GitHub)</string>
+    <string name="setting_check_updates_summary">Sekali sehari, di halaman rilis DDM (GitHub); dipasang otomatis saat tidak ada unduhan yang berjalan</string>
     <string name="notifications_off_android">Nonaktif di pengaturan Android: ketuk untuk mengaktifkan</string>
     <string name="install_needs_permission">Izinkan DDM memasang aplikasi, lalu ketuk Pasang lagi.</string>
     <string name="action_free_space">Kosongkan ruang</string>

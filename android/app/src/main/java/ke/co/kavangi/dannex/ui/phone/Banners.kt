@@ -33,9 +33,10 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import ke.co.kavangi.dannex.R
+import ke.co.kavangi.dannex.core.SelfUpdate
 import ke.co.kavangi.dannex.core.SystemPages
-import ke.co.kavangi.dannex.core.Updates
 import ke.co.kavangi.dannex.naming.Links
+import ke.co.kavangi.dannex.ui.ltr
 import ke.co.kavangi.dannex.ui.oneui.Card
 import ke.co.kavangi.dannex.ui.oneui.IconBadge
 import ke.co.kavangi.dannex.ui.oneui.OneRow
@@ -51,7 +52,7 @@ class Banners(
     val lostFolders: List<String>,
     val askBattery: Boolean,
     val clipLink: String?,
-    val update: Updates.Available?,
+    val update: SelfUpdate.State,
     val onBatteryAllow: () -> Unit,
     val onBatteryLater: () -> Unit,
     val onClipDismiss: () -> Unit,
@@ -75,7 +76,7 @@ fun rememberBanners(hasItems: Boolean): Banners {
     val scope = rememberCoroutineScope()
     val net by g.network.state.collectAsStateWithLifecycle()
     val settings by g.settings.flow.collectAsStateWithLifecycle()
-    val update by g.update.collectAsStateWithLifecycle()
+    val update by g.selfUpdate.state.collectAsStateWithLifecycle()
     var clip by remember { mutableStateOf<String?>(null) }
     var lost by remember { mutableStateOf(emptyList<String>()) }
     var restricted by remember { mutableStateOf(false) }
@@ -110,11 +111,7 @@ fun rememberBanners(hasItems: Boolean): Banners {
             ClipMemory.offered = clip
             clip = null
         },
-        onUpdate = {
-            val u = update ?: return@Banners
-            scope.launch { g.downloads.add(u.url, startNow = true) }
-            g.update.value = null
-        },
+        onUpdate = { g.selfUpdate.now() },
         openWifi = { SystemPages.wifi(context) },
     )
 }
@@ -159,14 +156,24 @@ private val PAGES = setOf("html", "htm", "xhtml", "php", "asp", "aspx", "jsp", "
 
 /** The banners as list items, above the downloads. */
 fun LazyListScope.phoneBanners(b: Banners, onAdd: () -> Unit, openSettings: () -> Unit) {
-    b.update?.let { u ->
+    val u = b.update
+    if (u !is SelfUpdate.State.Idle) {
         item(key = "update") {
             Card {
                 OneRow(
-                    title = stringResource(R.string.update_available, u.version),
-                    summary = stringResource(R.string.update_download),
+                    title = when (u) {
+                        is SelfUpdate.State.Found -> stringResource(R.string.update_available, u.update.version)
+                        is SelfUpdate.State.Getting -> stringResource(R.string.update_getting, u.update.version)
+                        is SelfUpdate.State.Ready -> stringResource(R.string.update_ready, u.update.version)
+                        SelfUpdate.State.Idle -> ""
+                    },
+                    summary = when (u) {
+                        is SelfUpdate.State.Found -> stringResource(R.string.update_download)
+                        is SelfUpdate.State.Ready -> stringResource(R.string.update_ready_text)
+                        else -> null
+                    },
                     leading = { IconBadge(Icons.Rounded.SystemUpdate, Ddm.colors.accent) },
-                    onClick = b.onUpdate,
+                    onClick = if (u is SelfUpdate.State.Getting) null else b.onUpdate,
                 )
             }
         }
@@ -200,7 +207,7 @@ fun LazyListScope.phoneBanners(b: Banners, onAdd: () -> Unit, openSettings: () -
             Card {
                 OneRow(
                     title = stringResource(R.string.clip_offer_title),
-                    summary = link,
+                    summary = ltr(link),
                     leading = { IconBadge(Icons.Rounded.ContentPaste, Ddm.colors.accent) },
                     titleMaxLines = 2,
                 )

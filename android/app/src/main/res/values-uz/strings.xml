@@ -93,6 +93,7 @@
     <string name="problem_disk_full">Telefonda joy qolmadi</string>
     <string name="problem_storage">Jildga yozib bo‘lmaydi</string>
     <string name="problem_changed">Serverdagi fayl o‘zgargan</string>
+    <string name="problem_web_page">Bu manzil veb-sahifa, fayl emas. Undagi video uchun havolani kompyuteringizdagi DDM’ga yuboring.</string>
     <string name="torrent_metadata">Fayllar ro‘yxati olinmoqda</string>
     <string name="torrent_checking">Tekshirilmoqda</string>
     <string name="torrent_seeding">Ulashilmoqda</string>
@@ -334,8 +335,15 @@
     <string name="action_wifi">Wi-Fi</string>
     <string name="update_available">%1$s versiyasi mavjud</string>
     <string name="update_download">Yuklab olish va o‘rnatish uchun bosing</string>
+    <string name="update_getting">%1$s versiyasi yuklab olinmoqda…</string>
+    <string name="update_ready">%1$s versiyasi tayyor</string>
+    <string name="update_ready_text">Hech narsa yuklab olinmayotganda, u o‘zi o‘rnatiladi. Hozir o‘rnatish uchun bosing.</string>
+    <string name="notif_update_ready">DDM %1$s o‘rnatishga tayyor</string>
+    <string name="notif_update_ready_text">O‘rnatish uchun bosing. Yuklab olishlaringiz keyin davom etadi.</string>
+    <string name="notif_updated">DDM %1$s versiyasiga yangilandi</string>
+    <string name="notif_updated_text">Yuklab olishlaringiz yangilanishdan keyin o‘zi davom etadi.</string>
     <string name="setting_check_updates">Yangilanishlarni tekshirish</string>
-    <string name="setting_check_updates_summary">Kuniga bir marta, DDM’ning relizlar sahifasida (GitHub)</string>
+    <string name="setting_check_updates_summary">Kuniga bir marta, DDM’ning relizlar sahifasida (GitHub); hech narsa yuklab olinmayotganda o‘zi o‘rnatiladi</string>
     <string name="notifications_off_android">Android sozlamalarida o‘chirilgan: yoqish uchun bosing</string>
     <string name="install_needs_permission">DDM’ga ilovalarni o‘rnatishga ruxsat bering, so‘ng yana “O‘rnatish” tugmasini bosing.</string>
     <string name="action_free_space">Joyni bo‘shatish</string>

@@ -93,6 +93,7 @@
     <string name="problem_disk_full">फोन भरलेला आहे</string>
     <string name="problem_storage">फोल्डरमध्ये लिहिता येत नाही</string>
     <string name="problem_changed">सर्व्हरवरील फाइल बदलली आहे</string>
+    <string name="problem_web_page">हा पत्ता वेब पृष्ठ आहे, फाइल नाही. त्यावरील व्हिडिओसाठी दुवा तुमच्या संगणकावरील DDM ला पाठवा।</string>
     <string name="torrent_metadata">फाइल यादी मिळवत आहे</string>
     <string name="torrent_checking">तपासणी सुरू आहे</string>
     <string name="torrent_seeding">शेअर करत आहे</string>
@@ -334,8 +335,15 @@
     <string name="action_wifi">Wi-Fi</string>
     <string name="update_available">आवृत्ती %1$s उपलब्ध आहे</string>
     <string name="update_download">डाउनलोड करून इन्स्टॉल करण्यासाठी टॅप करा</string>
+    <string name="update_getting">आवृत्ती %1$s डाउनलोड होत आहे…</string>
+    <string name="update_ready">आवृत्ती %1$s तयार आहे</string>
+    <string name="update_ready_text">कोणतेही डाउनलोड सुरू नसताना ते आपोआप इंस्टॉल होते. आत्ता इंस्टॉल करण्यासाठी टॅप करा।</string>
+    <string name="notif_update_ready">DDM %1$s इंस्टॉल करण्यासाठी तयार आहे</string>
+    <string name="notif_update_ready_text">इंस्टॉल करण्यासाठी टॅप करा. त्यानंतर तुमचे डाउनलोड सुरू राहतील।</string>
+    <string name="notif_updated">DDM %1$s वर अपडेट झाले</string>
+    <string name="notif_updated_text">तुमचे डाउनलोड आपोआप सुरू राहतात।</string>
     <string name="setting_check_updates">अपडेट शोधा</string>
-    <string name="setting_check_updates_summary">दिवसातून एकदा, DDM च्या रिलीज पृष्ठावर (GitHub)</string>
+    <string name="setting_check_updates_summary">दररोज एकदा, DDM च्या रिलीज पृष्ठावर (GitHub); कोणतेही डाउनलोड सुरू नसताना आपोआप इंस्टॉल होते</string>
     <string name="notifications_off_android">Android च्या सेटिंग्जमध्ये बंद आहेत: चालू करण्यासाठी टॅप करा</string>
     <string name="install_needs_permission">DDM ला ॲप्स इन्स्टॉल करण्याची परवानगी द्या, आणि मग पुन्हा इन्स्टॉल वर टॅप करा।</string>
     <string name="action_free_space">जागा मोकळी करा</string>

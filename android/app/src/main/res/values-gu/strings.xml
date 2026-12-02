@@ -93,6 +93,7 @@
     <string name="problem_disk_full">ફોન ભરાઈ ગયો છે</string>
     <string name="problem_storage">ફોલ્ડરમાં લખી શકાતું નથી</string>
     <string name="problem_changed">સર્વર પરની ફાઇલ બદલાઈ ગઈ છે</string>
+    <string name="problem_web_page">આ સરનામું વેબ પેજ છે, ફાઇલ નથી. તેના પરના વિડિઓ માટે, લિંક તમારા કમ્પ્યુટર પરના DDM પર મોકલો.</string>
     <string name="torrent_metadata">ફાઇલોની યાદી મેળવી રહ્યું છે</string>
     <string name="torrent_checking">તપાસ ચાલી રહી છે</string>
     <string name="torrent_seeding">શેર થઈ રહ્યું છે</string>
@@ -334,8 +335,15 @@
     <string name="action_wifi">Wi-Fi</string>
     <string name="update_available">વર્ઝન %1$s ઉપલબ્ધ છે</string>
     <string name="update_download">ડાઉનલોડ અને ઇન્સ્ટૉલ કરવા માટે ટૅપ કરો</string>
+    <string name="update_getting">સંસ્કરણ %1$s ડાઉનલોડ થઈ રહ્યું છે…</string>
+    <string name="update_ready">સંસ્કરણ %1$s તૈયાર છે</string>
+    <string name="update_ready_text">કોઈ ડાઉનલોડ ચાલતું ન હોય ત્યારે તે આપમેળે ઇન્સ્ટૉલ થશે. હમણાં ઇન્સ્ટૉલ કરવા માટે ટૅપ કરો.</string>
+    <string name="notif_update_ready">DDM %1$s ઇન્સ્ટૉલ કરવા માટે તૈયાર છે</string>
+    <string name="notif_update_ready_text">ઇન્સ્ટૉલ કરવા માટે ટૅપ કરો. પછી તમારા ડાઉનલોડ ચાલુ રહેશે.</string>
+    <string name="notif_updated">DDM %1$s પર અપડેટ થયું છે</string>
+    <string name="notif_updated_text">તમારા ડાઉનલોડ આપમેળે ચાલુ રહે છે.</string>
     <string name="setting_check_updates">અપડેટ તપાસો</string>
-    <string name="setting_check_updates_summary">દિવસમાં એકવાર, DDMના રિલીઝ પેજ પર (GitHub)</string>
+    <string name="setting_check_updates_summary">દિવસમાં એકવાર, DDMના રિલીઝ પેજ પર (GitHub); કોઈ ડાઉનલોડ ચાલતું ન હોય ત્યારે આપમેળે ઇન્સ્ટૉલ થશે</string>
     <string name="notifications_off_android">Androidની સેટિંગ્સમાં બંધ છે: ચાલુ કરવા માટે ટૅપ કરો</string>
     <string name="install_needs_permission">DDM ને ઍપ ઇન્સ્ટૉલ કરવાની મંજૂરી આપો, પછી ફરી ઇન્સ્ટૉલ ટૅપ કરો.</string>
     <string name="action_free_space">જગ્યા ખાલી કરો</string>

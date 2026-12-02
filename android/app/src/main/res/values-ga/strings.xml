@@ -93,6 +93,7 @@
     <string name="problem_disk_full">Tá an fón lán</string>
     <string name="problem_storage">Ní féidir scríobh chuig an bhfillteán</string>
     <string name="problem_changed">Athraíodh an comhad ar an bhfreastalaí</string>
+    <string name="problem_web_page">Is seoladh gréasáin é seo, ní comhad. Maidir le físeán ar an suíomh, seol an nasc chuig DDM ar do ríomhaire.</string>
     <string name="torrent_metadata">Ag faighL liosta na gcomhad</string>
     <string name="torrent_checking">Ag seiceáil</string>
     <string name="torrent_seeding">Ag roinnt</string>
@@ -337,8 +338,15 @@
     <string name="action_wifi">Wi-Fi</string>
     <string name="update_available">Tá leagan %1$s ar fáil</string>
     <string name="update_download">Tapáil chun é a íoslódáil agus a shuiteáil</string>
+    <string name="update_getting">Ag íoslódáil leagan %1$s…</string>
+    <string name="update_ready">Tá leagan %1$s réidh</string>
+    <string name="update_ready_text">Suiteálfar go huathoibríoch é nuair nach bhfuil comhad ar bith á íoslódáil. Tapáil chun é a shuiteáil anois.</string>
+    <string name="notif_update_ready">Tá DDM %1$s réidh le suiteáil</string>
+    <string name="notif_update_ready_text">Tapáil chun é a shuiteáil. Leanfaidh do íoslódálacha ar aghaidh ina dhiaidh sin.</string>
+    <string name="notif_updated">Nuashonraíodh DDM go %1$s</string>
+    <string name="notif_updated_text">Leanann do íoslódálacha ar aghaidh go huathoibríoch.</string>
     <string name="setting_check_updates">Seiceáil le haghaidh nuashonruithe</string>
-    <string name="setting_check_updates_summary">Uair sa lá, ar leathanach eisiúintí DDM (GitHub)</string>
+    <string name="setting_check_updates_summary">Uair sa lá, ar leathanach scaoileadh DDM (GitHub); suiteálfar go huathoibríoch nuair nach bhfuil comhad ar bith á íoslódáil</string>
     <string name="notifications_off_android">As i socruithe Android: tapáil chun iad a chur ar siúl</string>
     <string name="install_needs_permission">Ceadaigh do DDM aipeanna a shuiteáil, agus tapáil Suiteáil arís.</string>
     <string name="action_free_space">Saor spás</string>

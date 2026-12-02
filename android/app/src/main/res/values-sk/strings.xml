@@ -93,6 +93,7 @@
     <string name="problem_disk_full">Telefón je plný</string>
     <string name="problem_storage">Do priečinka sa nedá zapisovať</string>
     <string name="problem_changed">Súbor sa na serveri zmenil</string>
+    <string name="problem_web_page">Táto adresa vedie na webovú stránku, nie na súbor. Ak chcete stiahnuť video z tejto stránky, odošlite odkaz do DDM v počítači.</string>
     <string name="torrent_metadata">Zisťuje sa zoznam súborov</string>
     <string name="torrent_checking">Kontroluje sa</string>
     <string name="torrent_seeding">Zdieľa sa</string>
@@ -336,8 +337,15 @@
     <string name="action_wifi">Wi-Fi</string>
     <string name="update_available">Je dostupná verzia %1$s</string>
     <string name="update_download">Klepnutím ju stiahnete a nainštalujete</string>
+    <string name="update_getting">Sťahuje sa verzia %1$s…</string>
+    <string name="update_ready">Verzia %1$s je pripravená</string>
+    <string name="update_ready_text">Nainštaluje sa automaticky, keď nič nebude stiahnuté. Klepnutím ju nainštalujete hneď.</string>
+    <string name="notif_update_ready">DDM %1$s je pripravený na inštaláciu</string>
+    <string name="notif_update_ready_text">Klepnutím ho nainštalujete. Vaše sťahovanie potom pokračuje.</string>
+    <string name="notif_updated">DDM bol aktualizovaný na verziu %1$s</string>
+    <string name="notif_updated_text">Vaše sťahovanie pokračuje automaticky.</string>
     <string name="setting_check_updates">Vyhľadávať aktualizácie</string>
-    <string name="setting_check_updates_summary">Raz denne na stránke vydaní DDM (GitHub)</string>
+    <string name="setting_check_updates_summary">Raz denne na stránke vydaní DDM (GitHub); nainštaluje sa automaticky, keď nič nebude stiahnuté</string>
     <string name="notifications_off_android">Vypnuté v nastaveniach Androidu: klepnutím ich zapnete</string>
     <string name="install_needs_permission">Povoľte DDM inštalovať aplikácie a potom znova klepnite na Inštalovať.</string>
     <string name="action_free_space">Uvoľniť miesto</string>

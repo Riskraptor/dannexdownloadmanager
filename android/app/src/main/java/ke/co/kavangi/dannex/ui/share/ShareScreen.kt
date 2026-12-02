@@ -57,6 +57,7 @@ import ke.co.kavangi.dannex.remote.Failure
 import ke.co.kavangi.dannex.share.Payload
 import ke.co.kavangi.dannex.share.Sender
 import ke.co.kavangi.dannex.share.Sent
+import ke.co.kavangi.dannex.ui.ltr
 import ke.co.kavangi.dannex.ui.oneui.PillButton
 import ke.co.kavangi.dannex.ui.oneui.SoftButton
 import ke.co.kavangi.dannex.ui.rememberGraph
@@ -182,7 +183,7 @@ fun ShareScreen(payload: Payload?, onClose: () -> Unit, openApp: (torrent: Strin
                     }
                 }
                 if (link != null && payload.title != null) {
-                    Text(link, style = MaterialTheme.typography.bodySmall, color = Ddm.colors.accent, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    Text(ltr(link), style = MaterialTheme.typography.bodySmall, color = Ddm.colors.accent, maxLines = 1, overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.padding(horizontal = 22.dp, vertical = 4.dp))
                 }
                 Spacer(Modifier.height(14.dp))

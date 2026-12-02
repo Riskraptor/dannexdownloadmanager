@@ -93,6 +93,7 @@
     <string name="problem_disk_full">Telefon je poln</string>
     <string name="problem_storage">Mape ni mogoče zapisovati</string>
     <string name="problem_changed">Datoteka na strežniku se je spremenila</string>
+    <string name="problem_web_page">Ta naslov je spletna stran, ne datoteka. Za video na njej pošljite povezavo DDM-u v vašem računalniku.</string>
     <string name="torrent_metadata">Pridobivanje seznama datotek</string>
     <string name="torrent_checking">Preverjanje</string>
     <string name="torrent_seeding">Deljenje</string>
@@ -336,8 +337,15 @@
     <string name="action_wifi">Wi-Fi</string>
     <string name="update_available">Na voljo je različica %1$s</string>
     <string name="update_download">Tapnite za prenos in namestitev</string>
+    <string name="update_getting">Prenašanje različice %1$s …</string>
+    <string name="update_ready">Različica %1$s je pripravljena</string>
+    <string name="update_ready_text">Samodejno se namesti, ko nič ni v prenosu. Dotaknite se, če jo želite namestiti takoj.</string>
+    <string name="notif_update_ready">DDM %1$s je pripravljen za namestitev</string>
+    <string name="notif_update_ready_text">Dotaknite se, če ga želite namestiti. Prenosi se nato nadaljujejo.</string>
+    <string name="notif_updated">DDM je posodobljen na %1$s</string>
+    <string name="notif_updated_text">Prenosi se nadaljujejo samodejno.</string>
     <string name="setting_check_updates">Preveri posodobitve</string>
-    <string name="setting_check_updates_summary">Enkrat na dan, na strani izdaj DDM (GitHub)</string>
+    <string name="setting_check_updates_summary">Enkrat na dan, na strani izdaj DDM-a (GitHub); samodejno se namesti, ko nič ni v prenosu</string>
     <string name="notifications_off_android">Izklopljeno v nastavitvah Androida: tapnite za vklop</string>
     <string name="install_needs_permission">Dovolite DDM namestitev aplikacij, nato znova tapnite Namesti.</string>
     <string name="action_free_space">Sprosti prostor</string>

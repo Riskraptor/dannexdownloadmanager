@@ -93,6 +93,7 @@
     <string name="problem_disk_full">Телефонда бос орын жоқ</string>
     <string name="problem_storage">Қалтаға жазу мүмкін емес</string>
     <string name="problem_changed">Сервердегі файл өзгерді</string>
+    <string name="problem_web_page">Бұл мекенжай файл емес, веб-бет. Онда бейне болса, сілтемені компьютеріңіздегі DDM-ге жіберіңіз.</string>
     <string name="torrent_metadata">Файл тізімі алынуда</string>
     <string name="torrent_checking">Тексерілуде</string>
     <string name="torrent_seeding">Таратылуда</string>
@@ -334,8 +335,15 @@
     <string name="action_wifi">Wi-Fi</string>
     <string name="update_available">%1$s нұсқасы қолжетімді</string>
     <string name="update_download">Жүктеп алу және орнату үшін басыңыз</string>
+    <string name="update_getting">%1$s нұсқасы жүктелуде…</string>
+    <string name="update_ready">%1$s нұсқасы дайын</string>
+    <string name="update_ready_text">Жүктеп алу жоқ кезде ол өздігінен орнатылады. Қазір орнату үшін басыңыз.</string>
+    <string name="notif_update_ready">DDM %1$s орнатуға дайын</string>
+    <string name="notif_update_ready_text">Орнату үшін басыңыз. Одан кейін жүктеп алулар жалғасады.</string>
+    <string name="notif_updated">DDM %1$s нұсқасына жаңартылды</string>
+    <string name="notif_updated_text">Жүктеп алулар өздігінен жалғасады.</string>
     <string name="setting_check_updates">Жаңартуларды тексеру</string>
-    <string name="setting_check_updates_summary">Күніне бір рет, DDM-нің шығарылымдар бетінде (GitHub)</string>
+    <string name="setting_check_updates_summary">Күніне бір рет, DDM-нің шығарылымдар бетінде (GitHub); жүктеп алу жоқ кезде өздігінен орнатылады</string>
     <string name="notifications_off_android">Android параметрлерінде өшірулі: қосу үшін басыңыз</string>
     <string name="install_needs_permission">DDM-ге қолданбаларды орнатуға рұқсат беріңіз, содан кейін Орнату түймесін қайта басыңыз.</string>
     <string name="action_free_space">Орынды босату</string>

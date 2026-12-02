@@ -93,6 +93,7 @@
     <string name="problem_disk_full">Telefonis ei ole ruumi</string>
     <string name="problem_storage">Kausta ei saa kirjutada</string>
     <string name="problem_changed">Fail serveris muutus</string>
+    <string name="problem_web_page">See aadress on veebileht, mitte fail. Video puhul saada link oma arvutis olevale DDM-ile.</string>
     <string name="torrent_metadata">Faililoendi hankimine</string>
     <string name="torrent_checking">Kontrollin</string>
     <string name="torrent_seeding">Jagan</string>
@@ -334,8 +335,15 @@
     <string name="action_wifi">Wi-Fi</string>
     <string name="update_available">Versioon %1$s on saadaval</string>
     <string name="update_download">Puuduta, et see alla laadida ja installida</string>
+    <string name="update_getting">Laadin alla versiooni %1$s…</string>
+    <string name="update_ready">Versioon %1$s on valmis</string>
+    <string name="update_ready_text">Installitakse automaatselt, kui allalaadimisi pole. Puuduta, et installida kohe.</string>
+    <string name="notif_update_ready">DDM %1$s on installimiseks valmis</string>
+    <string name="notif_update_ready_text">Puuduta installimiseks. Allalaadimised jätkuvad pärast seda.</string>
+    <string name="notif_updated">DDM uuendati versioonile %1$s</string>
+    <string name="notif_updated_text">Allalaadimised jätkuvad automaatselt.</string>
     <string name="setting_check_updates">Otsi värskendusi</string>
-    <string name="setting_check_updates_summary">Üks kord päevas DDM-i väljaannete lehel (GitHub)</string>
+    <string name="setting_check_updates_summary">Kord päevas DDM-i väljalasete lehel (GitHub); installitakse automaatselt, kui allalaadimisi pole</string>
     <string name="notifications_off_android">Androidi seadetes välja lülitatud: puuduta, et need sisse lülitada</string>
     <string name="install_needs_permission">Luba DDM-il rakenduste installimine ja puuduta seejärel uuesti „Installi”.</string>
     <string name="action_free_space">Vabasta ruumi</string>

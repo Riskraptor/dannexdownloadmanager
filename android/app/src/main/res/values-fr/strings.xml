@@ -93,6 +93,7 @@
     <string name="problem_disk_full">Le téléphone est plein</string>
     <string name="problem_storage">Impossible d’écrire dans le dossier</string>
     <string name="problem_changed">Le fichier a changé sur le serveur</string>
+    <string name="problem_web_page">Cette adresse est une page web, et non un fichier. Pour une vidéo qui s’y trouve, envoyez le lien à DDM sur votre ordinateur.</string>
     <string name="torrent_metadata">Récupération de la liste des fichiers</string>
     <string name="torrent_checking">Vérification</string>
     <string name="torrent_seeding">Partage</string>
@@ -335,8 +336,15 @@
     <string name="action_wifi">Wi-Fi</string>
     <string name="update_available">La version %1$s est disponible</string>
     <string name="update_download">Appuyez pour la télécharger et l’installer</string>
+    <string name="update_getting">Téléchargement de la version %1$s…</string>
+    <string name="update_ready">La version %1$s est prête</string>
+    <string name="update_ready_text">Elle s’installe automatiquement lorsqu’aucun téléchargement n’est en cours. Touchez pour l’installer maintenant.</string>
+    <string name="notif_update_ready">DDM %1$s est prêt à être installé</string>
+    <string name="notif_update_ready_text">Touchez pour l’installer. Vos téléchargements reprendront ensuite.</string>
+    <string name="notif_updated">DDM a été mis à jour vers la version %1$s</string>
+    <string name="notif_updated_text">Vos téléchargements reprennent automatiquement.</string>
     <string name="setting_check_updates">Rechercher les mises à jour</string>
-    <string name="setting_check_updates_summary">Une fois par jour, sur la page des versions de DDM (GitHub)</string>
+    <string name="setting_check_updates_summary">Une fois par jour, sur la page des versions de DDM (GitHub) ; installée automatiquement lorsqu’aucun téléchargement n’est en cours</string>
     <string name="notifications_off_android">Désactivées dans les paramètres d’Android : appuyez pour les activer</string>
     <string name="install_needs_permission">Autorisez DDM à installer des applications, puis appuyez de nouveau sur Installer.</string>
     <string name="action_free_space">Libérer de l’espace</string>

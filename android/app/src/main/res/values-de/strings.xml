@@ -93,6 +93,7 @@
     <string name="problem_disk_full">Der Speicher des Telefons ist voll</string>
     <string name="problem_storage">In den Ordner kann nicht geschrieben werden</string>
     <string name="problem_changed">Die Datei auf dem Server hat sich geändert</string>
+    <string name="problem_web_page">Diese Adresse ist eine Webseite, keine Datei. Senden Sie den Link für ein Video darauf an DDM auf Ihrem Computer.</string>
     <string name="torrent_metadata">Dateiliste wird abgerufen</string>
     <string name="torrent_checking">Wird überprüft</string>
     <string name="torrent_seeding">Wird geteilt</string>
@@ -334,8 +335,15 @@
     <string name="action_wifi">WLAN</string>
     <string name="update_available">Version %1$s ist verfügbar</string>
     <string name="update_download">Tippen Sie, um sie herunterzuladen und zu installieren</string>
+    <string name="update_getting">Version %1$s wird heruntergeladen…</string>
+    <string name="update_ready">Version %1$s ist bereit</string>
+    <string name="update_ready_text">Die Installation erfolgt automatisch, wenn nichts heruntergeladen wird. Tippen Sie, um sie jetzt zu installieren.</string>
+    <string name="notif_update_ready">DDM %1$s ist zur Installation bereit</string>
+    <string name="notif_update_ready_text">Tippen Sie, um sie zu installieren. Ihre Downloads werden danach fortgesetzt.</string>
+    <string name="notif_updated">DDM wurde auf %1$s aktualisiert</string>
+    <string name="notif_updated_text">Ihre Downloads werden automatisch fortgesetzt.</string>
     <string name="setting_check_updates">Nach Updates suchen</string>
-    <string name="setting_check_updates_summary">Einmal täglich auf der Seite der DDM-Veröffentlichungen (GitHub)</string>
+    <string name="setting_check_updates_summary">Einmal täglich auf der Releases-Seite von DDM (GitHub); wird automatisch installiert, wenn nichts heruntergeladen wird</string>
     <string name="notifications_off_android">In den Android-Einstellungen aus: Tippen Sie, um sie einzuschalten</string>
     <string name="install_needs_permission">Erlauben Sie DDM, Apps zu installieren, und tippen Sie dann erneut auf Installieren.</string>
     <string name="action_free_space">Speicherplatz freigeben</string>

@@ -93,6 +93,7 @@
     <string name="problem_disk_full">ফোনের জায়গা পূর্ণ</string>
     <string name="problem_storage">ফোল্ডারে লেখা যাচ্ছে না</string>
     <string name="problem_changed">সার্ভারে ফাইলটি পরিবর্তিত হয়েছে</string>
+    <string name="problem_web_page">এই ঠিকানাটি একটি ওয়েব পেজ, ফাইল নয়। এতে থাকা ভিডিওর জন্য লিঙ্কটি আপনার কম্পিউটারের DDM-এ পাঠান।</string>
     <string name="torrent_metadata">ফাইলের তালিকা আনা হচ্ছে</string>
     <string name="torrent_checking">যাচাই করা হচ্ছে</string>
     <string name="torrent_seeding">শেয়ার করা হচ্ছে</string>
@@ -334,8 +335,15 @@
     <string name="action_wifi">Wi-Fi</string>
     <string name="update_available">সংস্করণ %1$s পাওয়া যাচ্ছে</string>
     <string name="update_download">ডাউনলোড ও ইনস্টল করতে ট্যাপ করুন</string>
+    <string name="update_getting">সংস্করণ %1$s ডাউনলোড হচ্ছে…</string>
+    <string name="update_ready">সংস্করণ %1$s প্রস্তুত</string>
+    <string name="update_ready_text">কোনো ডাউনলোড না চললে এটি নিজে থেকে ইনস্টল হবে। এখনই ইনস্টল করতে ট্যাপ করুন।</string>
+    <string name="notif_update_ready">DDM %1$s ইনস্টলের জন্য প্রস্তুত</string>
+    <string name="notif_update_ready_text">ইনস্টল করতে ট্যাপ করুন। এরপর আপনার ডাউনলোডগুলো চলতে থাকবে।</string>
+    <string name="notif_updated">DDM %1$s-এ আপডেট হয়েছে</string>
+    <string name="notif_updated_text">আপনার ডাউনলোডগুলো নিজে থেকেই চলতে থাকে।</string>
     <string name="setting_check_updates">আপডেটের জন্য খুঁজুন</string>
-    <string name="setting_check_updates_summary">প্রতিদিন একবার, DDM-এর রিলিজ পাতায় (GitHub)</string>
+    <string name="setting_check_updates_summary">প্রতিদিন একবার, DDM-এর রিলিজ পেজে (GitHub) দেখা হয়; কোনো ডাউনলোড না চললে নিজে থেকে ইনস্টল হয়</string>
     <string name="notifications_off_android">Android-এর সেটিংসে বন্ধ আছে: চালু করতে ট্যাপ করুন</string>
     <string name="install_needs_permission">DDM-কে অ্যাপ ইনস্টল করার অনুমতি দিন, তারপর আবার ইনস্টল-এ ট্যাপ করুন।</string>
     <string name="action_free_space">জায়গা খালি করুন</string>

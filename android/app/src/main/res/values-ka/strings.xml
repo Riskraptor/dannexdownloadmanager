@@ -93,6 +93,7 @@
     <string name="problem_disk_full">ტელეფონი გავსებულია</string>
     <string name="problem_storage">საქაღალდეში ჩაწერა ვერ ხერხდება</string>
     <string name="problem_changed">ფაილი სერვერზე შეიცვალა</string>
+    <string name="problem_web_page">ეს მისამართი ვებგვერდია და არა ფაილი. ვიდეოს შემთხვევაში ბმული გაუგზავნეთ თქვენს კომპიუტერზე არსებულ DDM-ს.</string>
     <string name="torrent_metadata">ფაილების სიის მიღება</string>
     <string name="torrent_checking">მოწმდება</string>
     <string name="torrent_seeding">გავრცელება</string>
@@ -334,8 +335,15 @@
     <string name="action_wifi">Wi-Fi</string>
     <string name="update_available">ხელმისაწვდომია ვერსია %1$s</string>
     <string name="update_download">შეეხეთ მის ჩამოსატვირთად და დასაყენებლად</string>
+    <string name="update_getting">მიმდინარეობს ვერსიის %1$s ჩამოტვირთვა…</string>
+    <string name="update_ready">ვერსია %1$s მზადაა</string>
+    <string name="update_ready_text">ის დამოუკიდებლად დაინსტალირდება, როცა არაფერი იტვირთება. შეეხეთ, რომ ახლავე დააინსტალიროთ.</string>
+    <string name="notif_update_ready">DDM %1$s მზადაა დასაინსტალირებლად</string>
+    <string name="notif_update_ready_text">შეეხეთ დასაინსტალირებლად. შემდეგ თქვენი ჩამოტვირთვები გაგრძელდება.</string>
+    <string name="notif_updated">DDM განახლებულია ვერსიამდე %1$s</string>
+    <string name="notif_updated_text">თქვენი ჩამოტვირთვები დამოუკიდებლად გაგრძელდება.</string>
     <string name="setting_check_updates">განახლებების შემოწმება</string>
-    <string name="setting_check_updates_summary">დღეში ერთხელ, DDM-ის გამოშვებების გვერდზე (GitHub)</string>
+    <string name="setting_check_updates_summary">დღეში ერთხელ, DDM-ის გამოშვებების გვერდზე (GitHub); დამოუკიდებლად დაინსტალირდება, როცა არაფერი იტვირთება</string>
     <string name="notifications_off_android">გამორთულია Android-ის პარამეტრებში: შეეხეთ მათ ჩასართავად</string>
     <string name="install_needs_permission">დართეთ DDM-ს აპების დაყენების უფლება, შემდეგ კი ხელახლა შეეხეთ დაყენებას.</string>
     <string name="action_free_space">მეხსიერების გათავისუფლება</string>

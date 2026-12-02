@@ -93,6 +93,7 @@
     <string name="problem_disk_full">O celular está cheio</string>
     <string name="problem_storage">Não é possível gravar na pasta</string>
     <string name="problem_changed">O arquivo foi alterado no servidor</string>
+    <string name="problem_web_page">Este endereço é uma página da web, não um arquivo. Para um vídeo nele, envie o link para o DDM no seu computador.</string>
     <string name="torrent_metadata">Obtendo a lista de arquivos</string>
     <string name="torrent_checking">Verificando</string>
     <string name="torrent_seeding">Compartilhando</string>
@@ -335,8 +336,15 @@
     <string name="action_wifi">Wi-Fi</string>
     <string name="update_available">A versão %1$s está disponível</string>
     <string name="update_download">Toque para baixar e instalar</string>
+    <string name="update_getting">Baixando a versão %1$s…</string>
+    <string name="update_ready">A versão %1$s está pronta</string>
+    <string name="update_ready_text">Ela é instalada automaticamente quando nenhum download estiver em andamento. Toque para instalar agora.</string>
+    <string name="notif_update_ready">DDM %1$s está pronto para instalar</string>
+    <string name="notif_update_ready_text">Toque para instalar. Seus downloads continuam depois.</string>
+    <string name="notif_updated">DDM atualizado para %1$s</string>
+    <string name="notif_updated_text">Seus downloads continuam automaticamente.</string>
     <string name="setting_check_updates">Verificar atualizações</string>
-    <string name="setting_check_updates_summary">Uma vez por dia, na página de versões do DDM (GitHub)</string>
+    <string name="setting_check_updates_summary">Uma vez por dia, na página de versões do DDM (GitHub); instalada automaticamente quando nenhum download estiver em andamento</string>
     <string name="notifications_off_android">Desativadas nas configurações do Android: toque para ativar</string>
     <string name="install_needs_permission">Permita que o DDM instale apps e toque em Instalar novamente.</string>
     <string name="action_free_space">Liberar espaço</string>

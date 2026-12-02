@@ -93,6 +93,7 @@
     <string name="problem_disk_full">फोन भरिल्लो आसा</string>
     <string name="problem_storage">फोल्डरांत बरोवंक शकना</string>
     <string name="problem_changed">सर्व्हरार फायल बदलल्या</string>
+    <string name="problem_web_page">ही लिंक वेब पानाची आसा, फायल न्हय. तातूंतलो व्हिडिओ घेवचो जाल्यार लिंक तुमच्या कंप्युटरांतल्या DDM त धाडात.</string>
     <string name="torrent_metadata">फायल यादी घेतां</string>
     <string name="torrent_checking">तपासणी चालू आसा</string>
     <string name="torrent_seeding">सामायिक करतां</string>
@@ -334,8 +335,15 @@
     <string name="action_wifi">Wi-Fi</string>
     <string name="update_available">आवृत्ती %1$s उपलब्ध आसा</string>
     <string name="update_download">डाउनलोड करून स्थापित करपाक टॅप करात</string>
+    <string name="update_getting">आवृत्ती %1$s डाउनलोड जाता…</string>
+    <string name="update_ready">आवृत्ती %1$s तयार आसा</string>
+    <string name="update_ready_text">कसलोय डाउनलोड चालू नासतना तो स्वयंचलितपणे स्थापित जातलो. आतांच स्थापित करपाक टॅप करात.</string>
+    <string name="notif_update_ready">DDM %1$s स्थापित करपाक तयार आसा</string>
+    <string name="notif_update_ready_text">स्थापित करपाक टॅप करात. उपरांत तुमचीं डाउनलोडां चालू उरतलीं.</string>
+    <string name="notif_updated">DDM %1$s वर अद्ययावत जालां</string>
+    <string name="notif_updated_text">तुमचीं डाउनलोडां स्वयंचलितपणे चालू उरतात.</string>
     <string name="setting_check_updates">अपडेट तपासात</string>
-    <string name="setting_check_updates_summary">दिसांत एकदा, DDM चे रिलीज पानार (GitHub)</string>
+    <string name="setting_check_updates_summary">दिसाक एकदां, DDM च्या रिलीज पानार (GitHub); कसलोय डाउनलोड चालू नासतना स्वयंचलितपणे स्थापित जातलो</string>
     <string name="notifications_off_android">Android च्या सेटिंग्जांत बंद आसा: चालू करपाक टॅप करात</string>
     <string name="install_needs_permission">DDM ला अॅप्स स्थापित करपाक परवानगी दिवात, आनी मागीर स्थापित करात टॅप करात.</string>
     <string name="action_free_space">जागो मोकळी करात</string>

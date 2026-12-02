@@ -93,6 +93,7 @@
     <string name="problem_disk_full">Telefon je pun</string>
     <string name="problem_storage">Nije moguće pisati u mapu</string>
     <string name="problem_changed">Datoteka na serveru je promijenjena</string>
+    <string name="problem_web_page">Ova adresa je web stranica, a ne datoteka. Za video na njoj pošaljite vezu DDM-u na vašem računaru.</string>
     <string name="torrent_metadata">Preuzimanje liste datoteka</string>
     <string name="torrent_checking">Provjera</string>
     <string name="torrent_seeding">Dijeljenje</string>
@@ -335,8 +336,15 @@
     <string name="action_wifi">Wi-Fi</string>
     <string name="update_available">Dostupna je verzija %1$s</string>
     <string name="update_download">Dodirnite za preuzimanje i instalaciju</string>
+    <string name="update_getting">Preuzimanje verzije %1$s…</string>
+    <string name="update_ready">Verzija %1$s je spremna</string>
+    <string name="update_ready_text">Instalira se sama kada se ništa ne preuzima. Dodirnite da je odmah instalirate.</string>
+    <string name="notif_update_ready">DDM %1$s je spreman za instalaciju</string>
+    <string name="notif_update_ready_text">Dodirnite da ga instalirate. Vaša preuzimanja nastavljaju se nakon toga.</string>
+    <string name="notif_updated">DDM je ažuriran na %1$s</string>
+    <string name="notif_updated_text">Vaša preuzimanja nastavljaju se sama.</string>
     <string name="setting_check_updates">Provjeri ažuriranja</string>
-    <string name="setting_check_updates_summary">Jednom dnevno, na stranici DDM izdanja (GitHub)</string>
+    <string name="setting_check_updates_summary">Jednom dnevno, na stranici izdanja DDM-a (GitHub); instalira se sama kada se ništa ne preuzima</string>
     <string name="notifications_off_android">Isključeno u Android postavkama: dodirnite da ih uključite</string>
     <string name="install_needs_permission">Dozvolite DDM-u instalaciju aplikacija, zatim ponovo dodirnite Instaliraj.</string>
     <string name="action_free_space">Oslobodite prostor</string>

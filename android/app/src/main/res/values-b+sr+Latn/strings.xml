@@ -93,6 +93,7 @@
     <string name="problem_disk_full">Telefon je pun</string>
     <string name="problem_storage">U fasciklu nije moguće upisivati</string>
     <string name="problem_changed">Datoteka je promenjena na serveru</string>
+    <string name="problem_web_page">Ova adresa vodi na veb-stranicu, a ne na datoteku. Za video sa te stranice pošaljite vezu DDM-u na računaru.</string>
     <string name="torrent_metadata">Preuzimanje spiska datoteka</string>
     <string name="torrent_checking">Provera</string>
     <string name="torrent_seeding">Deljenje</string>
@@ -335,8 +336,15 @@
     <string name="action_wifi">Wi-Fi</string>
     <string name="update_available">Verzija %1$s je dostupna</string>
     <string name="update_download">Dodirnite da preuzmete i instalirate</string>
+    <string name="update_getting">Preuzimanje verzije %1$s…</string>
+    <string name="update_ready">Verzija %1$s je spremna</string>
+    <string name="update_ready_text">Instalira se sama kada nijedno preuzimanje nije u toku. Dodirnite da biste je odmah instalirali.</string>
+    <string name="notif_update_ready">DDM %1$s je spreman za instalaciju</string>
+    <string name="notif_update_ready_text">Dodirnite da biste ga instalirali. Preuzimanja će se nastaviti nakon toga.</string>
+    <string name="notif_updated">DDM je ažuriran na verziju %1$s</string>
+    <string name="notif_updated_text">Preuzimanja se nastavljaju sama od sebe.</string>
     <string name="setting_check_updates">Proveri ažuriranja</string>
-    <string name="setting_check_updates_summary">Jednom dnevno, na stranici DDM izdanja (GitHub)</string>
+    <string name="setting_check_updates_summary">Jednom dnevno, na stranici izdanja DDM-a (GitHub); instalira se sama kada nijedno preuzimanje nije u toku</string>
     <string name="notifications_off_android">Isključeno u Android podešavanjima: dodirnite da uključite</string>
     <string name="install_needs_permission">Dozvolite DDM-u da instalira aplikacije, zatim ponovo dodirnite Instaliraj.</string>
     <string name="action_free_space">Oslobodite prostor</string>

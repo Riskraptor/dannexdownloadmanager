@@ -124,18 +124,27 @@ object Updates {
         return false
     }
 
-    suspend fun check(): Available? = withContext(Dispatchers.IO) {
+    /** Where releases are looked for: GitHub's latest release; in a debug build, the address in
+     *  the app's `files/update-source` when there is one (`adb shell run-as`), to try an update
+     *  end to end against a test server. */
+    fun source(context: android.content.Context): String =
+        if (!BuildConfig.DEBUG) LATEST else java.io.File(context.filesDir, "update-source").takeIf { it.exists() }
+            ?.readText()?.trim()?.takeIf { it.startsWith("http") } ?: LATEST
+
+    suspend fun check(latest: String = LATEST): Available? = withContext(Dispatchers.IO) {
         runCatching {
             val client = OkHttpClient.Builder().callTimeout(15, TimeUnit.SECONDS).build()
-            val req = Request.Builder().url(LATEST).header("Accept", "application/vnd.github+json").build()
+            val req = Request.Builder().url(latest).header("Accept", "application/vnd.github+json").build()
             client.newCall(req).execute().use { res ->
                 if (!res.isSuccessful) return@use null
                 val o = kotlinx.serialization.json.Json.parseToJsonElement(res.body.string()) as? JsonObject ?: return@use null
                 val tag = (o["tag_name"] as? JsonPrimitive)?.contentOrNull ?: return@use null
-                val hasApk = (o["assets"] as? JsonArray)?.any { a ->
+                val apk = (o["assets"] as? JsonArray)?.firstOrNull { a ->
                     ((a as? JsonObject)?.get("name") as? JsonPrimitive)?.contentOrNull == "dannex-android.apk"
-                } == true
-                if (hasApk && newer(tag, BuildConfig.VERSION_NAME)) Available(tag.removePrefix("v"), APK) else null
+                } as? JsonObject
+                // The release's own file (its address pinned to that version), else the latest's.
+                val url = (apk?.get("browser_download_url") as? JsonPrimitive)?.contentOrNull ?: APK
+                if (apk != null && newer(tag, BuildConfig.VERSION_NAME)) Available(tag.removePrefix("v"), url) else null
             }
         }.getOrNull()
     }

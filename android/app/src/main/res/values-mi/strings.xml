@@ -93,6 +93,7 @@
     <string name="problem_disk_full">Kua kī katoa te waea</string>
     <string name="problem_storage">Kāore e taea te tuhi ki te kōpaka</string>
     <string name="problem_changed">Kua panoni te kōnae i te tūmau</string>
+    <string name="problem_web_page">Ko tēnei wāhitau he hāngai ipurangi, ehara i te kōnae. Mō tētahi ataata kei runga, tukuna te hononga ki a DDM kei runga i tō rorohiko.</string>
     <string name="torrent_metadata">Kei te tiki rārangi kōnae</string>
     <string name="torrent_checking">Kei te tirotiro</string>
     <string name="torrent_seeding">Kei te tohatoha</string>
@@ -333,8 +334,15 @@
     <string name="action_wifi">Wi-Fi</string>
     <string name="update_available">Kei te wātea te putanga %1$s</string>
     <string name="update_download">Pāwhiria hei tikiake me te whakauru</string>
+    <string name="update_getting">Kei te tikiake i te putanga %1$s…</string>
+    <string name="update_ready">Kua reri te putanga %1$s</string>
+    <string name="update_ready_text">Ka whakauru ia i a ia anō ina kore e tikiake ana tētahi mea. Pāwhiritia kia whakauru inā kē.</string>
+    <string name="notif_update_ready">Kua reri a DDM %1$s hei whakauru</string>
+    <string name="notif_update_ready_text">Pāwhiritia kia whakauru. Ka haere tonu ō tikiake i muri iho.</string>
+    <string name="notif_updated">Kua whakahoutia a DDM ki te %1$s</string>
+    <string name="notif_updated_text">Ka haere tonu ō tikiake ake.</string>
     <string name="setting_check_updates">Rapua ngā whakahou</string>
-    <string name="setting_check_updates_summary">Ia rā, i te whārangi tukunga a DDM (GitHub)</string>
+    <string name="setting_check_updates_summary">Ia rā kotahi, i te whārangi tukunga a DDM (GitHub); ka whakauru ia i a ia anō ina kore e tikiake ana tētahi mea</string>
     <string name="notifications_off_android">Kua aukatia i ngā tautuhinga a Android: pāwhiri hei whakahohe</string>
     <string name="install_needs_permission">Whakaaetia a DDM kia whakauru taupānga, ā, pāwhiria anō a Whakauru.</string>
     <string name="action_free_space">Whakawātea mokowā</string>

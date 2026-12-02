@@ -93,6 +93,7 @@
     <string name="problem_disk_full">Telefonoa beteta dago</string>
     <string name="problem_storage">Ezin da karpetan idatzi</string>
     <string name="problem_changed">Fitxategia aldatu da zerbitzarian</string>
+    <string name="problem_web_page">Helbide hau web orri bat da, ez fitxategi bat. Bertako bideo baterako, bidali esteka zure ordenagailuko DDM-ri.</string>
     <string name="torrent_metadata">Fitxategi-zerrenda lortzen</string>
     <string name="torrent_checking">Egiaztatzen</string>
     <string name="torrent_seeding">Partekatzen</string>
@@ -334,8 +335,15 @@
     <string name="action_wifi">Wi-Fi</string>
     <string name="update_available">%1$s bertsioa eskuragarri dago</string>
     <string name="update_download">Sakatu eguneratzea deskargatu eta instalatzeko</string>
+    <string name="update_getting">%1$s bertsioa deskargatzen…</string>
+    <string name="update_ready">%1$s bertsioa prest dago</string>
+    <string name="update_ready_text">Deskargarik ari ez denean instalatuko da berez. Sakatu orain instalatzeko.</string>
+    <string name="notif_update_ready">DDM %1$s instalatzeko prest dago</string>
+    <string name="notif_update_ready_text">Sakatu instalatzeko. Ondoren, zure deskargek jarraituko dute.</string>
+    <string name="notif_updated">DDM %1$s bertsiora eguneratu da</string>
+    <string name="notif_updated_text">Zure deskargek berez jarraitzen dute.</string>
     <string name="setting_check_updates">Bilatu eguneraketak</string>
-    <string name="setting_check_updates_summary">Egunero behin, DDM-ren argitalpen-orrian (GitHub)</string>
+    <string name="setting_check_updates_summary">Egunean behin, DDM-ren argitalpen orrian (GitHub); deskargarik ari ez denean berez instalatuko da</string>
     <string name="notifications_off_android">Android-en ezarpenetan desaktibatuta: sakatu aktibatzeko</string>
     <string name="install_needs_permission">Baimendu DDM aplikazioak instalatzeko, eta sakatu berriro Instalatu.</string>
     <string name="action_free_space">Libratu espazioa</string>

@@ -93,6 +93,7 @@
     <string name="problem_disk_full">Mae\'r ffôn yn llawn</string>
     <string name="problem_storage">Ni ellir ysgrifennu i\'r ffolder</string>
     <string name="problem_changed">Newidiodd y ffeil ar y gweinydd</string>
+    <string name="problem_web_page">Cyfeiriad gwe yw hwn, nid ffeil. Ar gyfer fideo arno, anfonwch y ddolen at DDM ar eich cyfrifiadur.</string>
     <string name="torrent_metadata">Wrthi\'n cael y rhestr ffeiliau</string>
     <string name="torrent_checking">Wrthi\'n gwirio</string>
     <string name="torrent_seeding">Wrthi\'n rhannu</string>
@@ -338,8 +339,15 @@
     <string name="action_wifi">Wi-Fi</string>
     <string name="update_available">Mae fersiwn %1$s ar gael</string>
     <string name="update_download">Tapiwch i lawrlwytho a gosod</string>
+    <string name="update_getting">Wrthi\'n lawrlwytho fersiwn %1$s…</string>
+    <string name="update_ready">Mae fersiwn %1$s yn barod</string>
+    <string name="update_ready_text">Caiff ei osod yn awtomatig pan nad oes dim yn cael ei lawrlwytho. Tapiwch i\'w osod nawr.</string>
+    <string name="notif_update_ready">Mae DDM %1$s yn barod i\'w osod</string>
+    <string name="notif_update_ready_text">Tapiwch i\'w osod. Bydd eich lawrlwythiadau\'n parhau wedyn.</string>
+    <string name="notif_updated">Mae DDM wedi\'i ddiweddaru i %1$s</string>
+    <string name="notif_updated_text">Bydd eich lawrlwythiadau\'n parhau\'n awtomatig.</string>
     <string name="setting_check_updates">Chwilio am ddiweddariadau</string>
-    <string name="setting_check_updates_summary">Unwaith y dydd, ar dudalen datganiadau DDM (GitHub)</string>
+    <string name="setting_check_updates_summary">Unwaith y dydd, ar dudalen datganiadau DDM (GitHub); caiff ei osod yn awtomatig pan nad oes dim yn cael ei lawrlwytho</string>
     <string name="notifications_off_android">Wedi\'u diffodd yng ngosodiadau Android: tapiwch i\'w troi ymlaen</string>
     <string name="install_needs_permission">Caniatewch i DDM osod apiau, yna tapiwch Gosod eto.</string>
     <string name="action_free_space">Rhyddhau lle</string>

@@ -93,6 +93,7 @@
     <string name="problem_disk_full">Telefoni është plot</string>
     <string name="problem_storage">Dosja nuk mund të shkruhet</string>
     <string name="problem_changed">Skedari ndryshoi në server</string>
+    <string name="problem_web_page">Kjo adresë është një faqe interneti, jo një skedar. Për një video që gjendet aty, dërgoje lidhjen te DDM në kompjuterin tënd.</string>
     <string name="torrent_metadata">Po merret lista e skedarëve</string>
     <string name="torrent_checking">Po kontrollohet</string>
     <string name="torrent_seeding">Po ndahet</string>
@@ -334,8 +335,15 @@
     <string name="action_wifi">Wi-Fi</string>
     <string name="update_available">Версioni %1$s është i disponueshëm</string>
     <string name="update_download">Prek për ta shkarkuar dhe instaluar</string>
+    <string name="update_getting">Po shkarkohet versioni %1$s…</string>
+    <string name="update_ready">Versioni %1$s është gati</string>
+    <string name="update_ready_text">Instalohet vetvetiu kur nuk shkarkohet asgjë. Prek për ta instaluar tani.</string>
+    <string name="notif_update_ready">DDM %1$s është gati për instalim</string>
+    <string name="notif_update_ready_text">Prek për ta instaluar. Shkarkimet e tua do të vazhdojnë më pas.</string>
+    <string name="notif_updated">DDM është përditësuar në %1$s</string>
+    <string name="notif_updated_text">Shkarkimet e tua vazhdojnë vetvetiu.</string>
     <string name="setting_check_updates">Kërko për përditësime</string>
-    <string name="setting_check_updates_summary">Një herë në ditë, në faqen e publikimeve të DDM-së (GitHub)</string>
+    <string name="setting_check_updates_summary">Një herë në ditë, në faqen e versioneve të DDM-së (GitHub); instalohet vetvetiu kur nuk shkarkohet asgjë</string>
     <string name="notifications_off_android">Joaktive në cilësimet e Android: prek për ta aktivizuar</string>
     <string name="install_needs_permission">Lejo DDM-në të instalojë aplikacione, më pas prek sërish Instalo.</string>
     <string name="action_free_space">Liro hapësirë</string>

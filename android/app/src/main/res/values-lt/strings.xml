@@ -93,6 +93,7 @@
     <string name="problem_disk_full">Telefono atmintis pilna</string>
     <string name="problem_storage">Į aplanką negalima įrašyti</string>
     <string name="problem_changed">Failas serveryje pasikeitė</string>
+    <string name="problem_web_page">Šis adresas veda į tinklalapį, o ne į failą. Jei norite atsisiųsti vaizdo įrašą iš jo, nusiųskite nuorodą DDM kompiuteryje.</string>
     <string name="torrent_metadata">Gaunamas failų sąrašas</string>
     <string name="torrent_checking">Tikrinama</string>
     <string name="torrent_seeding">Dalijamasi</string>
@@ -336,8 +337,15 @@
     <string name="action_wifi">Wi-Fi</string>
     <string name="update_available">Pasiekiama versija %1$s</string>
     <string name="update_download">Palieskite, kad atsisiųstumėte ir įdiegtumėte</string>
+    <string name="update_getting">Atsisiunčiama %1$s versija…</string>
+    <string name="update_ready">Versija %1$s paruošta</string>
+    <string name="update_ready_text">Ji įdiegiama automatiškai, kai nieko neatsisiunčiama. Palieskite, kad įdiegtumėte ją dabar.</string>
+    <string name="notif_update_ready">DDM %1$s paruoštas įdiegti</string>
+    <string name="notif_update_ready_text">Palieskite, kad jį įdiegtumėte. Po to atsisiuntimai tęsis.</string>
+    <string name="notif_updated">DDM atnaujintas į %1$s</string>
+    <string name="notif_updated_text">Atsisiuntimai tęsiasi automatiškai.</string>
     <string name="setting_check_updates">Tikrinti, ar yra naujinimų</string>
-    <string name="setting_check_updates_summary">kartą per dieną DDM leidimų puslapyje (GitHub)</string>
+    <string name="setting_check_updates_summary">Kartą per dieną, DDM leidimų puslapyje (GitHub); įdiegiama automatiškai, kai nieko neatsisiunčiama</string>
     <string name="notifications_off_android">Android nustatymuose išjungta: palieskite, kad įjungtumėte</string>
     <string name="install_needs_permission">Leiskite DDM įdiegti programas, tada vėl palieskite Įdiegti.</string>
     <string name="action_free_space">Atlaisvinti vietos</string>

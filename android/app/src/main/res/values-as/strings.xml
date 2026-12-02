@@ -93,6 +93,7 @@
     <string name="problem_disk_full">ফোনটো পূৰ্ণ হৈ আছে</string>
     <string name="problem_storage">ফোল্ডাৰটোত লিখিব নোৱাৰি</string>
     <string name="problem_changed">চাৰ্ভাৰত ফাইলটো সলনি হৈছে</string>
+    <string name="problem_web_page">এই ঠিকনাটো এখন এটা ৱেব পৃষ্ঠা, ফাইল নহয়। ইয়াত থকা ভিডিঅ\'ৰ বাবে লিংকটো আপোনাৰ কম্পিউটাৰৰ DDM-লৈ পঠিয়াওক।</string>
     <string name="torrent_metadata">ফাইলৰ তালিকা আনি আছে</string>
     <string name="torrent_checking">পৰীক্ষা কৰি আছে</string>
     <string name="torrent_seeding">শ্বেয়াৰ কৰি আছে</string>
@@ -334,8 +335,15 @@
     <string name="action_wifi">Wi-Fi</string>
     <string name="update_available">সংস্কৰণ %1$s উপলব্ধ</string>
     <string name="update_download">ডাউনলোড আৰু ইনষ্টল কৰিবলৈ টিপক</string>
+    <string name="update_getting">সংস্কৰণ %1$s ডাউনলোড কৰি আছে…</string>
+    <string name="update_ready">সংস্কৰণ %1$s প্ৰস্তুত</string>
+    <string name="update_ready_text">কোনো ডাউনলোড নচলিলে এইটো নিজে নিজে ইনষ্টল হ’ব। এতিয়াই ইনষ্টল কৰিবলৈ টিপক।</string>
+    <string name="notif_update_ready">DDM %1$s ইনষ্টল কৰিবলৈ প্ৰস্তুত</string>
+    <string name="notif_update_ready_text">ইনষ্টল কৰিবলৈ টিপক। তাৰ পিছত আপোনাৰ ডাউনলোডবোৰ আগবাঢ়ি যাব।</string>
+    <string name="notif_updated">DDM %1$s লৈ আপডেট কৰা হৈছে</string>
+    <string name="notif_updated_text">আপোনাৰ ডাউনলোডবোৰ নিজে নিজে আগবাঢ়ি গৈছে।</string>
     <string name="setting_check_updates">আপডেটৰ বাবে বিচাৰক</string>
-    <string name="setting_check_updates_summary">দিনে এবাৰ, DDM-ৰ ৰিলিজ পৃষ্ঠাত (GitHub)</string>
+    <string name="setting_check_updates_summary">দিনে এবাৰ, DDM-ৰ ৰিলিজ পৃষ্ঠাত (GitHub); কোনো ডাউনলোড নচলিলে নিজে নিজে ইনষ্টল হ’ব</string>
     <string name="notifications_off_android">Android-ৰ ছেটিংছত বন্ধ আছে: অন কৰিবলৈ টিপক</string>
     <string name="install_needs_permission">এপ ইনষ্টল কৰিবলৈ DDM-ক অনুমতি দিয়ক, তাৰ পিছত আকৌ ইনষ্টল টিপক।</string>
     <string name="action_free_space">ঠাই খালী কৰক</string>

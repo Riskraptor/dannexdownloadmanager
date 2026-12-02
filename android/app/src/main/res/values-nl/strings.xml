@@ -93,6 +93,7 @@
     <string name="problem_disk_full">De telefoon is vol</string>
     <string name="problem_storage">In de map kan niet worden geschreven</string>
     <string name="problem_changed">Het bestand op de server is gewijzigd</string>
+    <string name="problem_web_page">Dit adres is een webpagina, geen bestand. Stuur voor een video op de pagina de link naar DDM op uw computer.</string>
     <string name="torrent_metadata">Bestandslijst ophalen</string>
     <string name="torrent_checking">Controleren</string>
     <string name="torrent_seeding">Delen</string>
@@ -334,8 +335,15 @@
     <string name="action_wifi">Wi-Fi</string>
     <string name="update_available">Versie %1$s is beschikbaar</string>
     <string name="update_download">Tik om te downloaden en te installeren</string>
+    <string name="update_getting">Versie %1$s wordt gedownload…</string>
+    <string name="update_ready">Versie %1$s is klaar</string>
+    <string name="update_ready_text">Wordt automatisch geïnstalleerd wanneer er niets wordt gedownload. Tik om nu te installeren.</string>
+    <string name="notif_update_ready">DDM %1$s is klaar om te installeren</string>
+    <string name="notif_update_ready_text">Tik om te installeren. Uw downloads worden daarna voortgezet.</string>
+    <string name="notif_updated">DDM is bijgewerkt naar %1$s</string>
+    <string name="notif_updated_text">Uw downloads worden automatisch voortgezet.</string>
     <string name="setting_check_updates">Controleren op updates</string>
-    <string name="setting_check_updates_summary">Eén keer per dag, op de releasepagina van DDM (GitHub)</string>
+    <string name="setting_check_updates_summary">Eén keer per dag, op de releasepagina van DDM (GitHub); wordt automatisch geïnstalleerd wanneer er niets wordt gedownload</string>
     <string name="notifications_off_android">Uitgeschakeld in de instellingen van Android: tik om ze in te schakelen</string>
     <string name="install_needs_permission">Sta DDM toe om apps te installeren en tik daarna opnieuw op Installeren.</string>
     <string name="action_free_space">Ruimte vrijmaken</string>

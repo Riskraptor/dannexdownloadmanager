@@ -93,6 +93,7 @@
     <string name="problem_disk_full">El telèfon està ple</string>
     <string name="problem_storage">No es pot escriure a la carpeta</string>
     <string name="problem_changed">El fitxer ha canviat al servidor</string>
+    <string name="problem_web_page">Esta adreça és una pàgina web, no un fitxer. Per a un vídeo que hi haja, envia l’enllaç al DDM de l’ordinador.</string>
     <string name="torrent_metadata">S’està obtenint la llista de fitxers</string>
     <string name="torrent_checking">S’està comprovant</string>
     <string name="torrent_seeding">S’està compartint</string>
@@ -335,8 +336,15 @@
     <string name="action_wifi">Wi-Fi</string>
     <string name="update_available">La versió %1$s està disponible</string>
     <string name="update_download">Toca per a baixar-la i instal·lar-la</string>
+    <string name="update_getting">S’està baixant la versió %1$s…</string>
+    <string name="update_ready">La versió %1$s està preparada</string>
+    <string name="update_ready_text">S’instal·la sola quan no hi haja cap baixada en curs. Toca per a instal·lar-la ara.</string>
+    <string name="notif_update_ready">El DDM %1$s està preparat per a instal·lar</string>
+    <string name="notif_update_ready_text">Toca per a instal·lar-lo. Les baixades continuaran després.</string>
+    <string name="notif_updated">El DDM s’ha actualitzat a la versió %1$s</string>
+    <string name="notif_updated_text">Les baixades continuen soles.</string>
     <string name="setting_check_updates">Busca actualitzacions</string>
-    <string name="setting_check_updates_summary">Una vegada al dia, en la pàgina de versions de DDM (GitHub)</string>
+    <string name="setting_check_updates_summary">Una vegada al dia, a la pàgina de versions del DDM (GitHub); s’instal·la sola quan no hi haja cap baixada en curs</string>
     <string name="notifications_off_android">Desactivades en la configuració d’Android: toca per a activar-les</string>
     <string name="install_needs_permission">Permet que DDM instal·le aplicacions i després toca Instal·la de nou.</string>
     <string name="action_free_space">Allibera espai</string>

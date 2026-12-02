@@ -93,6 +93,7 @@
     <string name="problem_disk_full">Telefon je plný</string>
     <string name="problem_storage">Do složky nelze zapisovat</string>
     <string name="problem_changed">Soubor se na serveru změnil</string>
+    <string name="problem_web_page">Tato adresa vede na webovou stránku, ne na soubor. Pro video na ní odešlete odkaz do DDM na počítači.</string>
     <string name="torrent_metadata">Získává se seznam souborů</string>
     <string name="torrent_checking">Kontrola</string>
     <string name="torrent_seeding">Sdílení</string>
@@ -336,8 +337,15 @@
     <string name="action_wifi">Wi-Fi</string>
     <string name="update_available">Je k dispozici verze %1$s</string>
     <string name="update_download">Klepnutím stáhnete a nainstalujete</string>
+    <string name="update_getting">Stahuje se verze %1$s…</string>
+    <string name="update_ready">Verze %1$s je připravena</string>
+    <string name="update_ready_text">Nainstaluje se sama, když nic nestahujete. Klepnutím ji nainstalujete hned.</string>
+    <string name="notif_update_ready">DDM %1$s je připraven k instalaci</string>
+    <string name="notif_update_ready_text">Klepnutím jej nainstalujete. Stahování poté pokračuje.</string>
+    <string name="notif_updated">DDM byl aktualizován na verzi %1$s</string>
+    <string name="notif_updated_text">Stahování pokračuje samo od sebe.</string>
     <string name="setting_check_updates">Hledat aktualizace</string>
-    <string name="setting_check_updates_summary">Jednou denně na stránce vydání DDM (GitHub)</string>
+    <string name="setting_check_updates_summary">Jednou denně na stránce vydání DDM (GitHub); instaluje se sama, když nic nestahujete</string>
     <string name="notifications_off_android">V nastavení Androidu vypnuto: klepnutím zapnete</string>
     <string name="install_needs_permission">Povolte DDM instalovat aplikace a poté znovu klepněte na Instalovat.</string>
     <string name="action_free_space">Uvolnit místo</string>

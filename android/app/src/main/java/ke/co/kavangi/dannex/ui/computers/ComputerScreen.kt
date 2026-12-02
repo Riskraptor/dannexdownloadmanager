@@ -52,6 +52,7 @@ import ke.co.kavangi.dannex.remote.Link
 import ke.co.kavangi.dannex.remote.Status
 import ke.co.kavangi.dannex.ui.failureText
 import ke.co.kavangi.dannex.ui.linkText
+import ke.co.kavangi.dannex.ui.ltr
 import ke.co.kavangi.dannex.ui.oneui.ActionIcon
 import ke.co.kavangi.dannex.ui.oneui.BackButton
 import ke.co.kavangi.dannex.ui.oneui.Card
@@ -250,7 +251,7 @@ fun ComputerScreen(id: String, onBack: () -> Unit, openPair: () -> Unit, openSen
             Text(remoteLine(d, fmt), style = MaterialTheme.typography.bodyMedium, color = Ddm.colors.textSecondary, modifier = Modifier.padding(horizontal = 24.dp))
             d.error?.let { Text(it, color = Ddm.colors.bad, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp)) }
             if (d.url.isNotEmpty()) {
-                Text(d.url, style = MaterialTheme.typography.bodySmall, maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
+                Text(ltr(d.url), style = MaterialTheme.typography.bodySmall, maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
             }
             Spacer(Modifier.height(12.dp))
             Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {

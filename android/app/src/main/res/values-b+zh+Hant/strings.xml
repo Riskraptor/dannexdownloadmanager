@@ -93,6 +93,7 @@
     <string name="problem_disk_full">手機儲存空間已滿</string>
     <string name="problem_storage">無法寫入此資料夾</string>
     <string name="problem_changed">伺服器上的檔案已變更</string>
+    <string name="problem_web_page">這個網址是網頁，不是檔案。若要下載其中的影片，請將連結傳送到您電腦上的 DDM。</string>
     <string name="torrent_metadata">正在取得檔案清單</string>
     <string name="torrent_checking">正在檢查</string>
     <string name="torrent_seeding">分享中</string>
@@ -333,8 +334,15 @@
     <string name="action_wifi">Wi-Fi</string>
     <string name="update_available">有可用的版本 %1$s</string>
     <string name="update_download">輕觸即可下載並安裝</string>
+    <string name="update_getting">正在下載 %1$s 版…</string>
+    <string name="update_ready">%1$s 版已準備就緒</string>
+    <string name="update_ready_text">沒有下載作業時會自動安裝。輕觸即可立即安裝。</string>
+    <string name="notif_update_ready">DDM %1$s 已準備好安裝</string>
+    <string name="notif_update_ready_text">輕觸即可安裝。安裝後，下載作業會繼續進行。</string>
+    <string name="notif_updated">DDM 已更新至 %1$s</string>
+    <string name="notif_updated_text">您的下載作業會自動繼續進行。</string>
     <string name="setting_check_updates">檢查更新</string>
-    <string name="setting_check_updates_summary">每天一次，於 DDM 的發布頁面（GitHub）檢查</string>
+    <string name="setting_check_updates_summary">每天一次，於 DDM 的發行頁面（GitHub）檢查；沒有下載作業時會自動安裝</string>
     <string name="notifications_off_android">已在 Android 設定中關閉：輕觸即可開啟</string>
     <string name="install_needs_permission">請允許 DDM 安裝應用程式，然後再次輕觸「安裝」。</string>
     <string name="action_free_space">釋出空間</string>

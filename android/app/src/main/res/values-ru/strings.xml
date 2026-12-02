@@ -93,6 +93,7 @@
     <string name="problem_disk_full">На телефоне закончилось место</string>
     <string name="problem_storage">В папку нельзя записать данные</string>
     <string name="problem_changed">Файл на сервере изменился</string>
+    <string name="problem_web_page">Этот адрес ведёт на веб-страницу, а не на файл. Чтобы скачать видео с неё, отправьте ссылку в DDM на вашем компьютере.</string>
     <string name="torrent_metadata">Получение списка файлов</string>
     <string name="torrent_checking">Проверка</string>
     <string name="torrent_seeding">Раздача</string>
@@ -336,8 +337,15 @@
     <string name="action_wifi">Wi-Fi</string>
     <string name="update_available">Доступна версия %1$s</string>
     <string name="update_download">Нажмите, чтобы скачать и установить её</string>
+    <string name="update_getting">Загрузка версии %1$s…</string>
+    <string name="update_ready">Версия %1$s готова</string>
+    <string name="update_ready_text">Установится само, когда ничего не загружается. Нажмите, чтобы установить сейчас.</string>
+    <string name="notif_update_ready">DDM %1$s готов к установке</string>
+    <string name="notif_update_ready_text">Нажмите, чтобы установить. Загрузки продолжатся после этого.</string>
+    <string name="notif_updated">DDM обновлён до версии %1$s</string>
+    <string name="notif_updated_text">Загрузки продолжились сами по себе.</string>
     <string name="setting_check_updates">Проверять обновления</string>
-    <string name="setting_check_updates_summary">Раз в день, на странице релизов DDM (GitHub)</string>
+    <string name="setting_check_updates_summary">Раз в день, на странице релизов DDM (GitHub); устанавливается само, когда ничего не загружается</string>
     <string name="notifications_off_android">Выключены в настройках Android: нажмите, чтобы включить</string>
     <string name="install_needs_permission">Разрешите DDM установку приложений, затем нажмите «Установить» снова.</string>
     <string name="action_free_space">Освободить место</string>

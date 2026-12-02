@@ -93,6 +93,7 @@
     <string name="problem_disk_full">ಫೋನ್ ತುಂಬಿದೆ</string>
     <string name="problem_storage">ಫೋಲ್ಡರ್‌ಗೆ ಬರೆಯಲು ಸಾಧ್ಯವಾಗುತ್ತಿಲ್ಲ</string>
     <string name="problem_changed">ಸರ್ವರ್‌ನಲ್ಲಿರುವ ಫೈಲ್ ಬದಲಾಗಿದೆ</string>
+    <string name="problem_web_page">ಈ ವಿಳಾಸವು ಫೈಲ್ ಅಲ್ಲ, ವೆಬ್ ಪುಟ. ಇದರಲ್ಲಿರುವ ವೀಡಿಯೊಗಾಗಿ, ಲಿಂಕ್ ಅನ್ನು ನಿಮ್ಮ ಕಂಪ್ಯೂಟರ್‌ನಲ್ಲಿರುವ DDM ಗೆ ಕಳುಹಿಸಿ.</string>
     <string name="torrent_metadata">ಫೈಲ್ ಪಟ್ಟಿಯನ್ನು ಪಡೆಯಲಾಗುತ್ತಿದೆ</string>
     <string name="torrent_checking">ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ</string>
     <string name="torrent_seeding">ಹಂಚಲಾಗುತ್ತಿದೆ</string>
@@ -334,8 +335,15 @@
     <string name="action_wifi">Wi-Fi</string>
     <string name="update_available">ಆವೃತ್ತಿ %1$s ಲಭ್ಯವಿದೆ</string>
     <string name="update_download">ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ ಸ್ಥಾಪಿಸಲು ಟ್ಯಾಪ್ ಮಾಡಿ</string>
+    <string name="update_getting">ಆವೃತ್ತಿ %1$s ಡೌನ್‌ಲೋಡ್ ಆಗುತ್ತಿದೆ…</string>
+    <string name="update_ready">ಆವೃತ್ತಿ %1$s ಸಿದ್ಧವಾಗಿದೆ</string>
+    <string name="update_ready_text">ಯಾವುದೇ ಡೌನ್‌ಲೋಡ್ ನಡೆಯದಿದ್ದಾಗ ಇದು ತಾನಾಗಿಯೇ ಸ್ಥಾಪನೆಯಾಗುತ್ತದೆ. ಈಗಲೇ ಸ್ಥಾಪಿಸಲು ಟ್ಯಾಪ್ ಮಾಡಿ.</string>
+    <string name="notif_update_ready">DDM %1$s ಸ್ಥಾಪನೆಗೆ ಸಿದ್ಧವಾಗಿದೆ</string>
+    <string name="notif_update_ready_text">ಸ್ಥಾಪಿಸಲು ಟ್ಯಾಪ್ ಮಾಡಿ. ನಂತರ ನಿಮ್ಮ ಡೌನ್‌ಲೋಡ್‌ಗಳು ಮುಂದುವರಿಯುತ್ತವೆ.</string>
+    <string name="notif_updated">DDM ಅನ್ನು %1$s ಆವೃತ್ತಿಗೆ ನವೀಕರಿಸಲಾಗಿದೆ</string>
+    <string name="notif_updated_text">ನಿಮ್ಮ ಡೌನ್‌ಲೋಡ್‌ಗಳು ತಾನಾಗಿಯೇ ಮುಂದುವರಿಯುತ್ತವೆ.</string>
     <string name="setting_check_updates">ನವೀಕರಣಗಳನ್ನು ಪರಿಶೀಲಿಸಿ</string>
-    <string name="setting_check_updates_summary">ದಿನಕ್ಕೊಮ್ಮೆ, DDM ನ ಬಿಡುಗಡೆ ಪುಟದಲ್ಲಿ (GitHub)</string>
+    <string name="setting_check_updates_summary">ದಿನಕ್ಕೊಮ್ಮೆ, DDM ಬಿಡುಗಡೆ ಪುಟದಲ್ಲಿ (GitHub); ಯಾವುದೇ ಡೌನ್‌ಲೋಡ್ ನಡೆಯದಿದ್ದಾಗ ತಾನಾಗಿಯೇ ಸ್ಥಾಪನೆಯಾಗುತ್ತದೆ</string>
     <string name="notifications_off_android">ಆಂಡ್ರಾಯ್ಡ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಆಫ್ ಆಗಿದೆ: ಆನ್ ಮಾಡಲು ಟ್ಯಾಪ್ ಮಾಡಿ</string>
     <string name="install_needs_permission">ಆ್ಯಪ್‌ಗಳನ್ನು ಸ್ಥಾಪಿಸಲು DDM ಗೆ ಅನುಮತಿ ನೀಡಿ, ನಂತರ ಮತ್ತೆ ಸ್ಥಾಪಿಸು ಟ್ಯಾಪ್ ಮಾಡಿ.</string>
     <string name="action_free_space">ಸ್ಥಳಾವಕಾಶ ಖಾಲಿ ಮಾಡಿ</string>

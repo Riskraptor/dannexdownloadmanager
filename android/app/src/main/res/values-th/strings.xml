@@ -93,6 +93,7 @@
     <string name="problem_disk_full">พื้นที่จัดเก็บของโทรศัพท์เต็ม</string>
     <string name="problem_storage">ไม่สามารถเขียนข้อมูลลงโฟลเดอร์นี้ได้</string>
     <string name="problem_changed">ไฟล์บนเซิร์ฟเวอร์มีการเปลี่ยนแปลง</string>
+    <string name="problem_web_page">ที่อยู่นี้เป็นหน้าเว็บ ไม่ใช่ไฟล์ สำหรับวิดีโอในหน้านี้ ให้ส่งลิงก์ไปยัง DDM บนคอมพิวเตอร์ของคุณ</string>
     <string name="torrent_metadata">กำลังรับรายการไฟล์</string>
     <string name="torrent_checking">กำลังตรวจสอบ</string>
     <string name="torrent_seeding">กำลังแชร์</string>
@@ -333,8 +334,15 @@
     <string name="action_wifi">Wi-Fi</string>
     <string name="update_available">มีเวอร์ชัน %1$s แล้ว</string>
     <string name="update_download">แตะเพื่อดาวน์โหลดและติดตั้ง</string>
+    <string name="update_getting">กำลังดาวน์โหลดเวอร์ชัน %1$s…</string>
+    <string name="update_ready">เวอร์ชัน %1$s พร้อมแล้ว</string>
+    <string name="update_ready_text">จะติดตั้งเองเมื่อไม่มีการดาวน์โหลด แตะเพื่อติดตั้งทันที</string>
+    <string name="notif_update_ready">DDM %1$s พร้อมติดตั้ง</string>
+    <string name="notif_update_ready_text">แตะเพื่อติดตั้ง การดาวน์โหลดของคุณจะดำเนินการต่อหลังจากนั้น</string>
+    <string name="notif_updated">อัปเดต DDM เป็น %1$s แล้ว</string>
+    <string name="notif_updated_text">การดาวน์โหลดของคุณดำเนินการต่อเองโดยอัตโนมัติ</string>
     <string name="setting_check_updates">ตรวจหาการอัปเดต</string>
-    <string name="setting_check_updates_summary">วันละครั้ง จากหน้าการเผยแพร่ของ DDM (GitHub)</string>
+    <string name="setting_check_updates_summary">วันละครั้ง จากหน้ารุ่นเผยแพร่ของ DDM (GitHub) จะติดตั้งเองเมื่อไม่มีการดาวน์โหลด</string>
     <string name="notifications_off_android">ปิดอยู่ในการตั้งค่าของ Android: แตะเพื่อเปิด</string>
     <string name="install_needs_permission">อนุญาตให้ DDM ติดตั้งแอป แล้วแตะ ติดตั้ง อีกครั้ง</string>
     <string name="action_free_space">เพิ่มพื้นที่ว่าง</string>

@@ -31,6 +31,8 @@ enum class Problem(val code: String, val retry: Boolean) {
     DISK_FULL("disk-full", false),
     STORAGE("storage", false),
     CHANGED("changed", true),
+    /** A web page came where a file was asked for: a video's page, a sign-in, an expired link's notice. */
+    WEB_PAGE("web-page", false),
     ;
 
     companion object {
@@ -73,6 +75,7 @@ class Transfer(
 
     private class HttpProblem(val status: Int) : IOException("HTTP $status")
     private class Changed : IOException("the file changed on the server")
+    private class WebPage : IOException("a web page, not a file")
 
     private val lock = Any()
     private lateinit var parts: MutableList<Segment>
@@ -127,6 +130,8 @@ class Transfer(
             Outcome.Failed(Problem.CHANGED, item.copy(segments = "[]", done = 0, size = -1, validator = null))
         } catch (e: HttpProblem) {
             Outcome.Failed(Problem.ofStatus(e.status), item)
+        } catch (e: WebPage) {
+            Outcome.Failed(Problem.WEB_PAGE, item)
         } catch (e: IOException) {
             val full = e.message?.contains("ENOSPC") == true || e.message?.contains("No space left", true) == true
             Outcome.Failed(if (full) Problem.DISK_FULL else Problem.NETWORK, item)
@@ -186,6 +191,15 @@ class Transfer(
         val finalUrl = res.request.url.toString()
         // As the desktop: the server's name, else the address's, with its type's extension.
         val serverName = res.header("Content-Disposition")?.let(Naming::dispositionName)
+        // A web page where a file was asked for (a video's page, a sign-in, an expired link's
+        // notice) isn't saved as an .html file: the download stops and says so. A page the address
+        // names (…/page.html) or one the server sends as an attachment is a file like any other.
+        val type = mime?.substringBefore(';')?.trim()?.lowercase()
+        if (serverName == null && (type == "text/html" || type == "application/xhtml+xml") &&
+            !Naming.fileName(null, item.url).lowercase().let { it.endsWith(".html") || it.endsWith(".htm") }
+        ) {
+            throw WebPage()
+        }
         val base = if (serverName != null) Naming.sanitize(serverName.split('/', '\\').last()) else
             item.fileName.takeIf { it.isNotBlank() && it != "download" } ?: Naming.fileName(null, finalUrl)
         val wanted = Types.typed(base, mime)

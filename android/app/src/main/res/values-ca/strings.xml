@@ -93,6 +93,7 @@
     <string name="problem_disk_full">El telèfon és ple</string>
     <string name="problem_storage">No es pot escriure a la carpeta</string>
     <string name="problem_changed">El fitxer ha canviat al servidor</string>
+    <string name="problem_web_page">Aquesta adreça és una pàgina web, no un fitxer. Per baixar un vídeo que hi hagi, envia l’enllaç a DDM al teu ordinador.</string>
     <string name="torrent_metadata">S’està obtenint la llista de fitxers</string>
     <string name="torrent_checking">S’està comprovant</string>
     <string name="torrent_seeding">S’està compartint</string>
@@ -335,8 +336,15 @@
     <string name="action_wifi">Wi-Fi</string>
     <string name="update_available">La versió %1$s està disponible</string>
     <string name="update_download">Toca per baixar-la i instal·lar-la</string>
+    <string name="update_getting">S’està baixant la versió %1$s…</string>
+    <string name="update_ready">La versió %1$s és a punt</string>
+    <string name="update_ready_text">S’instal·la sola quan no s’està baixant res. Toca-ho per instal·lar-la ara.</string>
+    <string name="notif_update_ready">DDM %1$s és a punt per instal·lar-se</string>
+    <string name="notif_update_ready_text">Toca-ho per instal·lar-la. Les baixades continuaran després.</string>
+    <string name="notif_updated">DDM s’ha actualitzat a la versió %1$s</string>
+    <string name="notif_updated_text">Les baixades continuen soles.</string>
     <string name="setting_check_updates">Busca actualitzacions</string>
-    <string name="setting_check_updates_summary">Un cop al dia, a la pàgina de versions de DDM (GitHub)</string>
+    <string name="setting_check_updates_summary">Un cop al dia, a la pàgina de versions de DDM (GitHub); s’instal·la sola quan no s’està baixant res</string>
     <string name="notifications_off_android">Desactivades a la configuració d’Android: toca per activar-les</string>
     <string name="install_needs_permission">Permet que DDM instal·li aplicacions i després toca Instal·la de nou.</string>
     <string name="action_free_space">Allibera espai</string>

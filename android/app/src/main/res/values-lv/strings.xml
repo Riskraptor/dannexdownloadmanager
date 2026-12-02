@@ -93,6 +93,7 @@
     <string name="problem_disk_full">Tālrunis ir pilns</string>
     <string name="problem_storage">Mapē nevar ierakstīt</string>
     <string name="problem_changed">Fails serverī ir mainījies</string>
+    <string name="problem_web_page">Šī adrese ir tīmekļa lapa, nevis fails. Videoklipam šajā lapā nosūtiet saiti uz DDM savā datorā.</string>
     <string name="torrent_metadata">Notiek faila saraksta iegūšana</string>
     <string name="torrent_checking">Notiek pārbaude</string>
     <string name="torrent_seeding">Kopīgošana</string>
@@ -335,8 +336,15 @@
     <string name="action_wifi">Wi-Fi</string>
     <string name="update_available">Pieejama versija %1$s</string>
     <string name="update_download">Pieskarieties, lai lejupielādētu un instalētu to</string>
+    <string name="update_getting">Notiek versijas %1$s lejupielāde…</string>
+    <string name="update_ready">Versija %1$s ir gatava</string>
+    <string name="update_ready_text">Tā instalēsies automātiski, kad nenotiek lejupielāde. Pieskarieties, lai instalētu tagad.</string>
+    <string name="notif_update_ready">DDM %1$s ir gatavs instalēšanai</string>
+    <string name="notif_update_ready_text">Pieskarieties, lai instalētu. Pēc tam lejupielādes turpināsies.</string>
+    <string name="notif_updated">DDM atjaunināts uz versiju %1$s</string>
+    <string name="notif_updated_text">Lejupielādes turpinās automātiski.</string>
     <string name="setting_check_updates">Meklēt atjauninājumus</string>
-    <string name="setting_check_updates_summary">Reizi dienā DDM izlaidumu lapā (GitHub)</string>
+    <string name="setting_check_updates_summary">Reizi dienā DDM izlaidumu lapā (GitHub); instalējas automātiski, kad nenotiek lejupielāde</string>
     <string name="notifications_off_android">Android iestatījumos izslēgts: pieskarieties, lai ieslēgtu</string>
     <string name="install_needs_permission">Atļaujiet DDM instalēt lietotnes un pēc tam vēlreiz pieskarieties Instalēt.</string>
     <string name="action_free_space">Atbrīvot vietu</string>

@@ -163,6 +163,40 @@ class Notices(private val context: Context) {
         )
     }
 
+    /** An update is fetched and Android asks one tap to install it ([ask]: its question). */
+    fun updateReady(version: String, ask: Intent) {
+        if (!allowed()) return
+        nm.notify(
+            UPDATE_ID,
+            NotificationCompat.Builder(context, DONE)
+                .setSmallIcon(R.drawable.ic_stat_ddm)
+                .setColor(ContextCompat.getColor(context, R.color.ddm_accent))
+                .setContentTitle(context.getString(R.string.notif_update_ready, version))
+                .setContentText(context.getString(R.string.notif_update_ready_text))
+                .setAutoCancel(true)
+                .setContentIntent(
+                    PendingIntent.getActivity(context, UPDATE_ID, ask, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT),
+                )
+                .build(),
+        )
+    }
+
+    /** The app was just updated to [version]; its downloads go on by themselves. */
+    fun updated(version: String) {
+        if (!allowed()) return
+        nm.notify(
+            UPDATE_ID,
+            NotificationCompat.Builder(context, DONE)
+                .setSmallIcon(R.drawable.ic_stat_ddm)
+                .setColor(ContextCompat.getColor(context, R.color.ddm_accent))
+                .setContentTitle(context.getString(R.string.notif_updated, version))
+                .setContentText(context.getString(R.string.notif_updated_text))
+                .setAutoCancel(true)
+                .setContentIntent(openApp(request = UPDATE_ID))
+                .build(),
+        )
+    }
+
     /** A file sent to a computer arrived there. */
     fun uploaded(id: Long, name: String, to: String, savedIn: String? = null) {
         if (!allowed()) return
@@ -203,6 +237,7 @@ class Notices(private val context: Context) {
         const val SENT = "sent"
         const val PROBLEMS = "problems"
         const val ACTIVE_ID = 1
+        const val UPDATE_ID = 7
 
         fun notificationId(id: Long) = 1000 + (id % 1_000_000).toInt() * 2
     }

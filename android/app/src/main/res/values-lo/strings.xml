@@ -93,6 +93,7 @@
     <string name="problem_disk_full">ໂທລະສັບເຕັມແລ້ວ</string>
     <string name="problem_storage">ບໍ່ສາມາດຂຽນລົງໂຟນເດີໄດ້</string>
     <string name="problem_changed">ໄຟລ໌ໃນເຊີບເວີມີການປ່ຽນແປງ</string>
+    <string name="problem_web_page">ລິ້ງນີ້ເປັນໜ້າເວັບ ບໍ່ແມ່ນໄຟລ໌. ສຳລັບວິດີໂອໃນໜ້ານີ້ ໃຫ້ສົ່ງລິ້ງໄປຫາ DDM ໃນຄອມພິວເຕີຂອງທ່ານ.</string>
     <string name="torrent_metadata">ກຳລັງດຶງລາຍຊື່ໄຟລ໌</string>
     <string name="torrent_checking">ກຳລັງກວດສອບ</string>
     <string name="torrent_seeding">ກຳລັງແບ່ງປັນ</string>
@@ -333,8 +334,15 @@
     <string name="action_wifi">Wi-Fi</string>
     <string name="update_available">ມີເວີຊັນ %1$s ແລ້ວ</string>
     <string name="update_download">ແຕະເພື່ອດາວໂຫຼດ ແລະ ຕິດຕັ້ງ</string>
+    <string name="update_getting">ກຳລັງດາວໂຫຼດເວີຊັນ %1$s…</string>
+    <string name="update_ready">ເວີຊັນ %1$s ພ້ອມແລ້ວ</string>
+    <string name="update_ready_text">ຈະຕິດຕັ້ງເອງເມື່ອບໍ່ມີການດາວໂຫຼດ. ແຕະເພື່ອຕິດຕັ້ງດຽວນີ້.</string>
+    <string name="notif_update_ready">DDM %1$s ພ້ອມຕິດຕັ້ງແລ້ວ</string>
+    <string name="notif_update_ready_text">ແຕະເພື່ອຕິດຕັ້ງ. ການດາວໂຫຼດຂອງທ່ານຈະດຳເນີນຕໍ່ຫຼັງຈາກນັ້ນ.</string>
+    <string name="notif_updated">DDM ອັບເດດເປັນ %1$s ແລ້ວ</string>
+    <string name="notif_updated_text">ການດາວໂຫຼດຂອງທ່ານຈະດຳເນີນຕໍ່ເອງ.</string>
     <string name="setting_check_updates">ກວດສອບການອັບເດດ</string>
-    <string name="setting_check_updates_summary">ມື້ລະຄັ້ງ, ໃນໜ້າ releases ຂອງ DDM (GitHub)</string>
+    <string name="setting_check_updates_summary">ມື້ລະຄັ້ງ, ໃນໜ້າ releases ຂອງ DDM (GitHub); ຕິດຕັ້ງເອງເມື່ອບໍ່ມີການດາວໂຫຼດ</string>
     <string name="notifications_off_android">ປິດຢູ່ໃນການຕັ້ງຄ່າ Android: ແຕະເພື່ອເປີດ</string>
     <string name="install_needs_permission">ອະນຸຍາດໃຫ້ DDM ຕິດຕັ້ງແອັບ ແລ້ວແຕະ ຕິດຕັ້ງ ອີກຄັ້ງ.</string>
     <string name="action_free_space">ເພີ່ມພື້ນທີ່ວ່າງ</string>

@@ -93,6 +93,7 @@
     <string name="problem_disk_full">Telefonul este plin</string>
     <string name="problem_storage">Nu se poate scrie în dosar</string>
     <string name="problem_changed">Fișierul s-a modificat pe server</string>
+    <string name="problem_web_page">Această adresă este o pagină web, nu un fișier. Pentru un videoclip de pe ea, trimiteți linkul către DDM de pe computer.</string>
     <string name="torrent_metadata">Se obține lista de fișiere</string>
     <string name="torrent_checking">Se verifică</string>
     <string name="torrent_seeding">Se trimite</string>
@@ -335,8 +336,15 @@
     <string name="action_wifi">Wi-Fi</string>
     <string name="update_available">Versiunea %1$s este disponibilă</string>
     <string name="update_download">Atingeți pentru a descărca și instala</string>
+    <string name="update_getting">Se descarcă versiunea %1$s…</string>
+    <string name="update_ready">Versiunea %1$s este pregătită</string>
+    <string name="update_ready_text">Se instalează automat când nu se descarcă nimic. Atingeți pentru a o instala acum.</string>
+    <string name="notif_update_ready">DDM %1$s este pregătit pentru instalare</string>
+    <string name="notif_update_ready_text">Atingeți pentru a-l instala. Descărcările dvs. continuă după aceea.</string>
+    <string name="notif_updated">DDM a fost actualizat la %1$s</string>
+    <string name="notif_updated_text">Descărcările dvs. continuă automat.</string>
     <string name="setting_check_updates">Căutare actualizări</string>
-    <string name="setting_check_updates_summary">O dată pe zi, pe pagina de versiuni a DDM (GitHub)</string>
+    <string name="setting_check_updates_summary">O dată pe zi, de pe pagina de versiuni a DDM (GitHub); se instalează automat când nu se descarcă nimic</string>
     <string name="notifications_off_android">Dezactivate în setările Android: atingeți pentru a le activa</string>
     <string name="install_needs_permission">Permiteți DDM să instaleze aplicații, apoi atingeți din nou Instalare.</string>
     <string name="action_free_space">Eliberare spațiu</string>

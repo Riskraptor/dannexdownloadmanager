@@ -93,6 +93,7 @@
     <string name="problem_disk_full">حافظه گوشی پر است</string>
     <string name="problem_storage">در پوشه نمی‌توان نوشت</string>
     <string name="problem_changed">فایل در سرور تغییر کرد</string>
+    <string name="problem_web_page">این نشانی یک صفحه وب است، نه فایل. برای ویدیوی موجود در آن، پیوند را به DDM روی رایانه خود بفرستید.</string>
     <string name="torrent_metadata">در حال دریافت فهرست فایل‌ها</string>
     <string name="torrent_checking">در حال بررسی</string>
     <string name="torrent_seeding">در حال اشتراک‌گذاری</string>
@@ -334,8 +335,15 @@
     <string name="action_wifi">Wi-Fi</string>
     <string name="update_available">نسخه %1$s موجود است</string>
     <string name="update_download">برای بارگیری و نصب ضربه بزنید</string>
+    <string name="update_getting">در حال بارگیری نسخه %1$s…</string>
+    <string name="update_ready">نسخه %1$s آماده است</string>
+    <string name="update_ready_text">وقتی هیچ بارگیری در جریان نیست، خودبه‌خود نصب می‌شود. برای نصب فوری، ضربه بزنید.</string>
+    <string name="notif_update_ready">DDM %1$s آماده نصب است</string>
+    <string name="notif_update_ready_text">برای نصب ضربه بزنید. بارگیری‌های شما پس از آن ادامه می‌یابد.</string>
+    <string name="notif_updated">DDM به نسخه %1$s به‌روز شد</string>
+    <string name="notif_updated_text">بارگیری‌های شما خودبه‌خود ادامه می‌یابند.</string>
     <string name="setting_check_updates">جست‌وجوی به‌روزرسانی</string>
-    <string name="setting_check_updates_summary">روزانه، در صفحه انتشارهای DDM در GitHub</string>
+    <string name="setting_check_updates_summary">روزی یک بار، در صفحه انتشارهای DDM (GitHub)؛ وقتی هیچ بارگیری در جریان نیست، خودبه‌خود نصب می‌شود</string>
     <string name="notifications_off_android">در تنظیمات اندروید خاموش است؛ برای روشن کردن ضربه بزنید</string>
     <string name="install_needs_permission">به DDM اجازه نصب برنامه را بدهید، سپس دوباره روی «نصب» ضربه بزنید.</string>
     <string name="action_free_space">آزاد کردن فضا</string>
