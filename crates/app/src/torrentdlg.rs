@@ -5,6 +5,9 @@
 //! with their subtitles in one click.
 //! It follows the app's mode (dark or light) like Add URL: glyphs are rendered for the main
 //! window's mode, so a light dialog in dark mode would get heavy text.
+//!
+//! Wide enough for long names (the Name column can be widened further, `tree`), the selected
+//! file's whole path under the list, and whether what is ticked fits where it goes (`space`).
 
 use std::collections::HashSet;
 use std::path::PathBuf;
@@ -25,6 +28,7 @@ mod body;
 mod lookup;
 mod quick;
 mod settings;
+mod space;
 #[cfg(test)]
 mod tests;
 mod trackers;
@@ -40,6 +44,24 @@ use tree::Node;
 pub const METADATA_WAIT: Duration = Duration::from_secs(180);
 
 const ROW: f32 = 17.0;
+
+/// The window's client size, and where its rows are (English px from its origin).
+pub(super) const W: f32 = 780.0;
+pub(super) const H: f32 = 546.0;
+/// The right margin's x: everything ends there.
+pub(super) const RIGHT: f32 = W - 11.0;
+pub(super) const LIST_Y: f32 = 58.0;
+pub(super) const LIST_H: f32 = 320.0;
+/// The selected row's whole path: two lines under the list.
+pub(super) const PATH_Y: f32 = LIST_Y + LIST_H + 15.0;
+/// Select all, Select none, Quick select and what is selected.
+pub(super) const PICK_Y: f32 = PATH_Y + 21.0;
+/// Save to's box.
+pub(super) const SAVE_Y: f32 = PICK_Y + 33.0;
+/// "Files go to", under it.
+pub(super) const GOES_Y: f32 = SAVE_Y + 41.0;
+/// The bottom row's buttons.
+pub(super) const BOTTOM_Y: f32 = H - 32.0;
 
 /// A look-up's outcome: the torrent, or what to say and whether a magnet's peers ran out of
 /// time (its last counts then stay on show, with what may be wrong).
@@ -115,6 +137,8 @@ pub struct TorrentDialog {
     remote: Option<crate::torrents::Remote>,
     /// The clipboard's magnet link, read off the window's thread (#661).
     clip: crate::clipboard::Prefill,
+    /// The folder's drive: whether what is ticked fits there.
+    space: space::Space,
 }
 
 /// The category of a torrent: its largest file's.

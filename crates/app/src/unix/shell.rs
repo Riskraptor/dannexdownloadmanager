@@ -1,5 +1,5 @@
 //! Files and programs through the desktop: sounds, a file shown in its folder, Open with, the
-//! torrent link handler, and a page opened in a chosen browser.
+//! page opened in a chosen browser.
 
 use std::path::Path;
 use std::process::{Command, Stdio};
@@ -131,26 +131,6 @@ fn portal_open_with(path: &Path) -> Result<(), String> {
     )
     .map_err(|e| e.to_string())?;
     Ok(())
-}
-
-/// Options → Downloads → open magnet links and .torrent files with Dannex Download Manager:
-/// Linux records it with xdg-mime for the desktop entry the packages install (turning it off
-/// leaves the choice to the desktop's settings). Not on macOS yet: it hands links to an app as
-/// open-URL events, which the app doesn't receive.
-pub fn set_torrent_handlers(on: bool) {
-    // An off-screen copy is a test's (crate::offscreen): the user's choice is never its to change.
-    if crate::offscreen() {
-        tracing::info!("torrent associations {on}: off-screen, not written");
-        return;
-    }
-    if on && !cfg!(target_os = "macos") {
-        spawn(Command::new("xdg-mime").args([
-            "default",
-            "dannexdownloadmanager.desktop",
-            "x-scheme-handler/magnet",
-            "application/x-bittorrent",
-        ]));
-    }
 }
 
 /// The types the Dannex Player opens (`mdm_ipc::PLAYER_EXTS`'s, as Linux names them).

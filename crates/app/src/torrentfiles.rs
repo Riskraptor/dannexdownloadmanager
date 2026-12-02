@@ -1,4 +1,6 @@
-//! File list for any torrent, including ones no longer held in the torrent session.
+//! File list for any torrent, including ones no longer held in the torrent session: wider than
+//! the progress window's Files tab, so long names show whole more often (cut in their middle
+//! otherwise, whole on hover), its rows made only when shown (tens of thousands of files).
 use std::path::PathBuf;
 
 use crate::{
@@ -21,6 +23,12 @@ pub struct TorrentFiles {
 const SHOWN: usize = 15;
 /// The progress window's table sits at y 273; this window's starts near the top.
 const TABLE_DY: f32 = 36.0 - 273.0;
+/// The window's width, and its table across it.
+const W: f32 = 760.0;
+const TABLE: crate::progress::Frame = crate::progress::Frame {
+    x: 17.0,
+    w: W - 34.0,
+};
 
 impl TorrentFiles {
     pub fn new(item: &Item, host: &crate::torrents::Host) -> Option<Self> {
@@ -47,12 +55,13 @@ impl TorrentFiles {
         // `folder` already holds a torrent of several files' own folder (Meta::folder_in).
         let root = spec.folder.clone();
         let complete = item.status == Status::Complete;
+        let picked = crate::torrents::chosen_set(chosen.as_deref());
         let rows: Vec<_> = files
             .into_iter()
             .enumerate()
             .filter(|(_, f)| !f.padding)
             .map(|(i, f)| {
-                let chosen = chosen.as_ref().is_none_or(|v| v.contains(&i));
+                let chosen = picked.as_ref().is_none_or(|v| v.contains(&i));
                 let done = if complete {
                     f.size
                 } else if let Some(file_done) = &session_done {
@@ -96,7 +105,7 @@ impl TorrentFiles {
             &format!("torrent-files-{}", self.id),
             // i18n: title of the separate window listing a torrent's files
             "Torrent files",
-            [548.0, 430.0],
+            [W, 430.0],
             false,
             LIGHT_BG(),
             |ui, o| {
@@ -107,7 +116,7 @@ impl TorrentFiles {
                     o.y + 24.0,
                     &self.heading,
                     winui::TEXT(),
-                    o.x + 528.0,
+                    o.x + W - 20.0,
                 );
                 winui::copyable(
                     ui,
@@ -136,37 +145,41 @@ impl TorrentFiles {
                         last.2 = true;
                     }
                 }
-                let table_rows: Vec<Vec<String>> = self
-                    .rows
-                    .iter()
-                    .map(|(_, f, on, done)| {
-                        vec![
-                            f.path.display().to_string(),
-                            crate::model::size(f.size),
-                            if !on {
-                                // i18n: status of a torrent file the user chose not to download
-                                crate::i18n::t("Skipped").into()
-                            } else {
-                                crate::i18n::percent(
-                                    if f.size == 0 {
-                                        1.0
-                                    } else {
-                                        *done as f64 / f.size as f64
-                                    },
-                                    1,
-                                )
-                            },
-                        ]
-                    })
-                    .collect();
+                // Each row made only while it is shown.
+                let rows = &self.rows;
+                let table_row = |k: usize| -> Vec<String> {
+                    let Some((_, f, on, done)) = rows.get(k) else {
+                        return vec![String::new(); 3];
+                    };
+                    vec![
+                        f.path.display().to_string(),
+                        crate::model::size(f.size),
+                        if !on {
+                            // i18n: status of a torrent file the user chose not to download
+                            crate::i18n::t("Skipped").into()
+                        } else {
+                            crate::i18n::percent(
+                                if f.size == 0 {
+                                    1.0
+                                } else {
+                                    *done as f64 / f.size as f64
+                                },
+                                1,
+                            )
+                        },
+                    ]
+                };
                 let ticks: Vec<bool> = self.rows.iter().map(|r| r.2).collect();
+                let ticked = |k: usize| ticks.get(k).copied().unwrap_or(false);
                 if let Some(row) = crate::progress::files_table(
                     ui,
                     &p,
                     table_o,
+                    TABLE,
                     "torrent-files",
-                    &table_rows,
-                    &ticks,
+                    self.rows.len(),
+                    &table_row,
+                    &ticked,
                     SHOWN,
                 ) {
                     self.rows[row].2 = !self.rows[row].2;
@@ -183,15 +196,11 @@ impl TorrentFiles {
                 if self.complete
                     && let Some(pos) = double
                 {
-                    let viewport = ui.ctx().viewport_id();
-                    let table_id = egui::Id::unique(("torrent-table", "torrent-files", viewport));
-                    let first = ui
-                        .ctx()
-                        .data(|d| d.get_temp::<usize>(table_id))
-                        .unwrap_or(0);
+                    let first = crate::progress::table_first_row(ui.ctx(), "torrent-files");
                     let row = ((pos.y - body_top) / 17.0).floor() as isize + first as isize;
                     // Past the row's check box and short of the scroll bar.
-                    let on_a_name = pos.x >= o.x + 42.0 && pos.x < o.x + 511.0;
+                    let on_a_name =
+                        pos.x >= o.x + TABLE.x + 25.0 && pos.x < o.x + TABLE.right() - 19.0;
                     if on_a_name
                         && pos.y >= body_top
                         && pos.y < body_bottom
@@ -201,7 +210,7 @@ impl TorrentFiles {
                         dialogs::open_file(&self.base.join(&file.path));
                     }
                 }
-                let (open_at, folder_at, close_at) = (18.0, 380.0, 458.0);
+                let (open_at, folder_at, close_at) = (18.0, W - 168.0, W - 90.0);
                 let open = winui::button(
                     ui,
                     r(o, open_at, 407.0, 75.0, 22.0),

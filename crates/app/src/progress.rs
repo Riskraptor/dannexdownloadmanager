@@ -24,6 +24,7 @@ mod glide;
 mod limits;
 mod rename;
 mod status;
+mod table;
 mod tabs;
 mod torrent;
 mod window;
@@ -33,14 +34,14 @@ pub use self::glide::*;
 // What the parts share (each takes it, and this module's imports, with `use super::*`).
 use self::connections::*;
 use self::status::*;
+use self::table::*;
 use self::tabs::*;
-use self::torrent::*;
 // What the tests check of the window itself.
 #[cfg(test)]
 use self::window::{closing_action, window_title};
 
 // What the torrent's Files window uses too (torrentfiles.rs).
-pub(crate) use self::torrent::{files_table, table_body_height};
+pub(crate) use self::table::{Frame, files_table, table_body_height, table_first_row};
 
 /// Extra height added to the top tab pane for the deferred Rename row on Download status.
 const RENAME_DROP: f32 = 28.0;
@@ -150,6 +151,8 @@ pub struct Progress {
     /// The torrent session (the app's), for a finished torrent still shared without a `Run`:
     /// its tabs read the session directly.
     pub host: Option<crate::torrents::Host>,
+    /// The app's runtime (set by the app): a torrent's Trackers tab asks its trackers on it.
+    pub rt: Option<tokio::runtime::Handle>,
     /// Hidden in the notification area (#63): not shown, its tab and choices kept for when it
     /// comes back (the tray's "Downloads in progress", the row's Show progress, or the download
     /// double-clicked with On Double click → Open).
@@ -248,6 +251,7 @@ impl Progress {
             complete_chosen: false,
             keep_sharing: false,
             host: None,
+            rt: None,
             hidden: false,
             start_minimized: false,
             tray: false,

@@ -48,7 +48,8 @@ pub(crate) struct Registry {
     open: Mutex<HashMap<String, Weak<Shared>>>,
 }
 
-/// A torrent's chosen files (None: all) and its folder (where they are, `Meta::folder_in`).
+/// A torrent's chosen files (None: all; sorted, each once) and its folder (where they are,
+/// `Meta::folder_in`).
 #[derive(Clone, Debug)]
 pub(crate) struct Wanted {
     pub files: Option<Vec<usize>>,
@@ -56,8 +57,12 @@ pub(crate) struct Wanted {
 }
 
 impl Wanted {
+    /// A search in the sorted list: a torrent of tens of thousands of files, all but one ticked,
+    /// asked of each file as it opens, took seconds by scanning the list each time.
     fn chosen(&self, i: usize) -> bool {
-        self.files.as_ref().is_none_or(|f| f.contains(&i))
+        self.files
+            .as_ref()
+            .is_none_or(|f| f.binary_search(&i).is_ok())
     }
 }
 
@@ -72,6 +77,11 @@ impl Registry {
 
     /// `hash`'s files and folder, for the next time its files are opened.
     pub(crate) fn want(&self, hash: &str, files: Option<Vec<usize>>, folder: PathBuf) {
+        let files = files.map(|mut f| {
+            f.sort_unstable();
+            f.dedup();
+            f
+        });
         lock(&self.wanted).insert(hash.to_ascii_lowercase(), Wanted { files, folder });
     }
 

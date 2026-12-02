@@ -141,6 +141,10 @@ $LangKey = "HKCU:\Software\DannexDownloadManagerTestSetup"
 $TorrentClass = "HKCU:\Software\Classes\DannexDownloadManagerTestSetup.torrent"
 $TorrentExt = "HKCU:\Software\Classes\.ddmtestsetuptorrent"
 $MagnetClass = "HKCU:\Software\Classes\ddmtestsetupmagnet"
+# DDM in Default apps for torrents (the test build's names, mdm.iss TorrentCaps and the rest).
+$MagnetProgId = "HKCU:\Software\Classes\DannexDownloadManagerTestSetup.Magnet"
+$TorrentCaps = "HKCU:\Software\DannexDownloadManagerTestSetup\Torrents"
+$RegisteredApps = "HKCU:\Software\RegisteredApplications"
 $HostName = "com.dannexdownloadmanager.testsetup"
 $HostKeys = @("Software\Google\Chrome\NativeMessagingHosts", "Software\Chromium\NativeMessagingHosts",
   "Software\Microsoft\Edge\NativeMessagingHosts", "Software\BraveSoftware\Brave-Browser\NativeMessagingHosts",
@@ -328,9 +332,10 @@ function Reset-Test {
   foreach ($d in $App, $Data, $Programs, $Desktop) {
     if (Test-Path $d) { Remove-Item -LiteralPath $d -Recurse -Force -ErrorAction SilentlyContinue }
   }
-  foreach ($k in $Uninstall, $LangKey, $TorrentClass, $TorrentExt, $MagnetClass) {
+  foreach ($k in $Uninstall, $LangKey, $TorrentClass, $TorrentExt, $MagnetClass, $MagnetProgId, $TorrentCaps) {
     if (Test-Path -LiteralPath $k) { Remove-Item -LiteralPath $k -Recurse -Force }
   }
+  Remove-ItemProperty -LiteralPath $RegisteredApps -Name $AppName -ErrorAction SilentlyContinue
   Remove-ItemProperty -LiteralPath $RunKey -Name $RunValue -ErrorAction SilentlyContinue
   foreach ($k in $HostKeys) {
     $key = "HKCU:\$k\$HostName"
@@ -557,6 +562,12 @@ function Check-Choices([string[]]$on, [switch]$Started) {
         $ext = Get-Value $TorrentExt "(default)"
         $ok = ($cmd -like "*$Exe*") -and ($mag -like "*$Exe*") -and ($ext -eq "DannexDownloadManagerTestSetup.torrent")
         Check ($want -eq $ok) ".torrent files and magnet links open with the test's DDM: $want"
+        # Listed in Default apps for both: its capabilities, named in RegisteredApplications.
+        $caps = Get-Value $RegisteredApps $AppName
+        $assoc = (Get-Value "$TorrentCaps\Capabilities\FileAssociations" ".ddmtestsetuptorrent") -eq "DannexDownloadManagerTestSetup.torrent" -and
+          (Get-Value "$TorrentCaps\Capabilities\URLAssociations" "ddmtestsetupmagnet") -eq "DannexDownloadManagerTestSetup.Magnet" -and
+          ((Get-Value "$MagnetProgId\shell\open\command" "(default)") -like "*$Exe*")
+        Check ($want -eq (($caps -eq "Software\DannexDownloadManagerTestSetup\Torrents\Capabilities") -and $assoc)) "in Default apps for .torrent files and magnet links: $want"
       }
       "startup" {
         $v = Get-Value $RunKey $RunValue
@@ -583,6 +594,7 @@ function Check-Removed {
   Check (-not (Test-Value $RunKey $RunValue)) "startup entry removed"
   Check (-not (Test-Path -LiteralPath $TorrentClass) -and -not (Test-Path -LiteralPath $MagnetClass)) "torrent and magnet classes removed"
   Check ($null -eq (Get-Value $TorrentExt "(default)")) ".torrent extension no longer points at the test's DDM"
+  Check (-not (Test-Path -LiteralPath $MagnetProgId) -and -not (Test-Path -LiteralPath $TorrentCaps) -and -not (Test-Value $RegisteredApps $AppName)) "gone from Default apps"
   Check (@($HostKeys | Where-Object { Test-Path -LiteralPath "HKCU:\$_\$HostName" }).Count -eq 0) "browser host unregistered"
   Check (-not (Test-Path (Join-Path $Programs "$AppName.lnk")) -and -not (Test-Path (Join-Path $Desktop "$AppName.lnk"))) "shortcuts removed"
   Check (-not (Test-Path -LiteralPath $LangKey)) "installer language key removed"

@@ -1,5 +1,6 @@
-//! The window's controls: the torrent's box, its status line, Select all / none and Quick
-//! select, where its files go, and the buttons.
+//! The window's controls: the torrent's box, its status line, the selected file's whole path,
+//! Select all / none and Quick select, what is ticked and whether it fits on the drive, where its
+//! files go, and the buttons.
 
 use super::quick::*;
 use super::*;
@@ -28,7 +29,7 @@ impl TorrentDialog {
         text(&p, o.x + 11.0, o.y + 23.0, source_label, winui::TEXT());
         let edit = winui::edit(
             ui,
-            r(o, fx, 9.0, 480.0 - fx, 21.0),
+            r(o, fx, 9.0, RIGHT - 109.0 - fx, 21.0),
             &mut self.source,
             !busy,
             false,
@@ -39,7 +40,7 @@ impl TorrentDialog {
         }
         let browse = winui::button(
             ui,
-            r(o, 486.0, 9.0, 22.0, 21.0),
+            r(o, RIGHT - 103.0, 9.0, 22.0, 21.0),
             "...",
             kind(!busy, false),
             false,
@@ -65,7 +66,7 @@ impl TorrentDialog {
         // While it looks up, the button stops it (a magnet with no peers took up to 3 minutes).
         let look = winui::button(
             ui,
-            r(o, 514.0, 9.0, 75.0, 21.0),
+            r(o, RIGHT - 75.0, 9.0, 75.0, 21.0),
             // i18n: button: stop looking the torrent up
             if busy {
                 crate::i18n::mark("Stop")
@@ -107,7 +108,7 @@ impl TorrentDialog {
             };
             text(&p, o.x + 31.0, line, &msg, winui::TEXT());
         } else if let Some(e) = &self.error {
-            let (rect, cut) = winui::text_fit(&p, o.x + 11.0, line, e, winui::ERROR(), o.x + 589.0);
+            let (rect, cut) = winui::text_fit(&p, o.x + 11.0, line, e, winui::ERROR(), o.x + RIGHT);
             if cut {
                 winui::full_on_hover(ui, rect, "torrent-error", e);
             }
@@ -132,13 +133,14 @@ impl TorrentDialog {
             };
             crate::fileicons::paint_at(ui, &p, kind, egui::pos2(o.x + 11.0, line - 12.0), 16.0);
             let x = o.x + 11.0 + crate::fileicons::INDENT;
-            let (rect, cut) = winui::text_fit(&p, x, line, &summary, winui::TEXT(), o.x + 589.0);
+            let (rect, cut) = winui::text_fit(&p, x, line, &summary, winui::TEXT(), o.x + RIGHT);
             if cut {
                 winui::full_on_hover(ui, rect, "torrent-name", &summary);
             }
         }
 
-        self.file_list(ui, r(o, 11.0, 58.0, 578.0, 262.0));
+        self.file_list(ui, r(o, 11.0, LIST_Y, W - 22.0, LIST_H));
+        self.selected_path(ui, &p, o);
 
         // Select all / none and Quick select, each as wide as its label in this language (#192),
         // and what is chosen.
@@ -159,7 +161,7 @@ impl TorrentDialog {
         };
         if winui::button(
             ui,
-            r(o, all_at.0, 328.0, all_at.1, 21.0),
+            r(o, all_at.0, PICK_Y, all_at.1, 21.0),
             "Select all",
             kind(has, false),
             false,
@@ -172,7 +174,7 @@ impl TorrentDialog {
         }
         if winui::button(
             ui,
-            r(o, none_at.0, 328.0, none_at.1, 21.0),
+            r(o, none_at.0, PICK_Y, none_at.1, 21.0),
             "Select none",
             kind(has, false),
             false,
@@ -182,7 +184,7 @@ impl TorrentDialog {
         {
             self.chosen.iter_mut().for_each(|c| *c = false);
         }
-        let quick_rect = r(o, quick_at.0, 328.0, quick_at.1, 21.0);
+        let quick_rect = r(o, quick_at.0, PICK_Y, quick_at.1, 21.0);
         let pressed = winui::button(ui, quick_rect, &quick_label, kind(has, false), false, None);
         let quick = winui::opener_click(ui, pressed);
         menu_arrow(&p, quick_rect, has);
@@ -215,31 +217,56 @@ impl TorrentDialog {
             }
         }
         let (count, bytes) = self.selection();
+        let fit = self.fits(ui, rt);
         if has {
-            winui::text_right(
-                &p,
-                o.x + 589.0,
-                o.y + 343.0,
-                &crate::i18n::fmt(
-                    // i18n: the files chosen: {files} = "3 files", {size} = their total size
-                    crate::i18n::t("Selected: {files}, {size}"),
-                    &[
-                        (
-                            "files",
-                            &crate::i18n::tn(count as u64, "{n} file", "{n} files"),
-                        ),
-                        ("size", &crate::dialogs::dialog_size(bytes)),
-                    ],
-                ),
-                winui::TEXT(),
+            let selected = crate::i18n::fmt(
+                // i18n: the files chosen: {files} = "3 files", {size} = their total size
+                crate::i18n::t("Selected: {files}, {size}"),
+                &[
+                    (
+                        "files",
+                        &crate::i18n::tn(count as u64, "{n} file", "{n} files"),
+                    ),
+                    ("size", &crate::dialogs::dialog_size(bytes)),
+                ],
             );
+            let (line, color) = match &fit {
+                space::Fit::Fits(free) => (
+                    crate::i18n::fmt(
+                        // i18n: Add torrent: what is ticked, then the free space on the drive it goes to; {selected} = "Selected: 3 files, 4.20 GB", {free} = a size
+                        crate::i18n::t("{selected}  ·  {free} free"),
+                        &[
+                            ("selected", &selected),
+                            ("free", &crate::dialogs::dialog_size(*free)),
+                        ],
+                    ),
+                    winui::TEXT(),
+                ),
+                space::Fit::Refused(why) => {
+                    (crate::regional::list(&[&selected, why]), winui::ERROR())
+                }
+                space::Fit::Unknown => (selected, winui::TEXT()),
+            };
+            // From the right margin, never over Quick select.
+            let near = o.x + quick_at.0 + quick_at.1 + 12.0;
+            let (rect, cut) =
+                winui::text_right_within(&p, o.x + RIGHT, o.y + PICK_Y + 15.0, &line, color, near);
+            if cut {
+                winui::full_on_hover(ui, rect, "torrent-selected", &line);
+            }
         }
 
         // Where.
-        text(&p, o.x + 11.0, o.y + 375.0, folder_label, winui::TEXT());
+        text(
+            &p,
+            o.x + 11.0,
+            o.y + SAVE_Y + 14.0,
+            folder_label,
+            winui::TEXT(),
+        );
         if winui::edit(
             ui,
-            r(o, fx, 361.0, 561.0 - fx, 21.0),
+            r(o, fx, SAVE_Y, RIGHT - 28.0 - fx, 21.0),
             &mut self.folder,
             true,
             false,
@@ -250,7 +277,7 @@ impl TorrentDialog {
         }
         if winui::button(
             ui,
-            r(o, 567.0, 361.0, 22.0, 21.0),
+            r(o, RIGHT - 22.0, SAVE_Y, 22.0, 21.0),
             "...",
             ButtonKind::Normal,
             false,
@@ -275,7 +302,7 @@ impl TorrentDialog {
                 &[("folder", &crate::i18n::ltr(&goes.display().to_string()))],
             );
             let (rect, cut) =
-                winui::text_fit(&p, o.x + fx, o.y + 402.0, &s, winui::MUTED(), o.x + 589.0);
+                winui::text_fit(&p, o.x + fx, o.y + GOES_Y, &s, winui::MUTED(), o.x + RIGHT);
             if cut {
                 winui::full_on_hover(ui, rect, "torrent-goes", &s);
             }
@@ -284,7 +311,7 @@ impl TorrentDialog {
         // The bottom row, each button as wide as its label in this language (#192).
         let [watch_at, now_at, later_at, cancel_at] = winui::buttons_to_right(
             &p,
-            589.0,
+            RIGHT,
             6.0,
             &[
                 ("Watch now", 91.0),
@@ -300,7 +327,7 @@ impl TorrentDialog {
         // its right-click menu). Its caption stops before the buttons.
         winui::checkbox_until(
             ui,
-            pos2(o.x + 14.0, o.y + 432.0),
+            pos2(o.x + 14.0, o.y + BOTTOM_Y + 4.0),
             &mut self.in_order,
             // i18n: Add torrent, a checkbox: download the files from their start, to watch a video while it downloads
             "Download in order",
@@ -318,7 +345,7 @@ impl TorrentDialog {
             });
         if winui::button(
             ui,
-            r(o, watch_at.0, 428.0, watch_at.1, 21.0),
+            r(o, watch_at.0, BOTTOM_Y, watch_at.1, 21.0),
             // i18n: Add torrent's button: play the torrent at once in the Dannex Player without saving it (it goes when the player closes, unless kept)
             "Watch now",
             kind(watchable, false),
@@ -332,19 +359,27 @@ impl TorrentDialog {
             self.start_now = Some(true);
             return Outcome::Done(());
         }
+        // Not when it can't fit on the drive (Later still adds it: room may be made first).
+        let fits = !matches!(fit, space::Fit::Refused(_));
         let now = winui::button(
             ui,
-            r(o, now_at.0, 428.0, now_at.1, 21.0),
+            r(o, now_at.0, BOTTOM_Y, now_at.1, 21.0),
             "Download Now",
-            kind(ready, true),
+            kind(ready && fits, true),
             false,
             None,
+        );
+        let now = winui::why_disabled(
+            now,
+            ready && !fits,
+            // i18n: why Add torrent's Download Now is greyed: the files ticked don't fit on the drive (the line above says why)
+            "The files ticked don't fit on this drive",
         )
         .clicked()
-            || (ready && winui::enter_pressed(ui));
+            || (ready && fits && winui::enter_pressed(ui));
         let later = winui::button(
             ui,
-            r(o, later_at.0, 428.0, later_at.1, 21.0),
+            r(o, later_at.0, BOTTOM_Y, later_at.1, 21.0),
             // i18n: button: add it now, start downloading later
             "Later",
             kind(ready, false),
@@ -354,7 +389,7 @@ impl TorrentDialog {
         .clicked();
         let cancel = winui::button(
             ui,
-            r(o, cancel_at.0, 428.0, cancel_at.1, 21.0),
+            r(o, cancel_at.0, BOTTOM_Y, cancel_at.1, 21.0),
             "Cancel",
             ButtonKind::Normal,
             false,
@@ -364,11 +399,95 @@ impl TorrentDialog {
         if cancel || winui::escape_pressed(ui) {
             return Outcome::Closed;
         }
-        if ready && (now || later) {
+        if ready && ((now && fits) || later) {
             self.start_now = Some(now);
             return Outcome::Done(());
         }
         Outcome::Open
+    }
+
+    /// The selected row's whole path in the torrent, under the list (two lines at most, cut in
+    /// the middle past that, whole on hover), with its size and what it is: a long name shows
+    /// there whole without a pointer on it.
+    fn selected_path(&self, ui: &Ui, p: &egui::Painter, o: Pos2) {
+        if self.meta.is_none() || self.lookup.is_some() {
+            return;
+        }
+        let rows = super::tree::visible_rows(&self.tree, &self.open);
+        let Some(node) = self
+            .rows
+            .selected
+            .and_then(|k| rows.get(k))
+            .map(|n| &self.tree[*n])
+        else {
+            // i18n: Add torrent, under the file list while no row is selected
+            let hint = crate::i18n::t("Click a file to see its whole name here.");
+            text(p, o.x + 11.0, o.y + PATH_Y, hint, winui::MUTED());
+            return;
+        };
+        let mut about = vec![crate::dialogs::dialog_size(node.size)];
+        if let Some(l) = node.label.map(label_text).filter(|l| !l.is_empty()) {
+            about.push(l);
+        }
+        let about = about.join("  ·  ");
+        // The path's lines, then its size and type after the last.
+        let room = RIGHT - 11.0;
+        let aw = winui::text_width(p, &about) + 16.0;
+        let lines = winui::wrap_lines(p, &node.path, room);
+        let shown: Vec<String> = match lines.as_slice() {
+            [] => vec![String::new()],
+            [one] if winui::text_width(p, one) + aw <= room => vec![one.clone()],
+            [one] => vec![one.clone(), String::new()],
+            [one, two] if winui::text_width(p, two) + aw <= room => {
+                vec![one.clone(), two.clone()]
+            }
+            // Longer: the rest of it cut in its middle on the second line.
+            [one, rest @ ..] => {
+                let rest = rest.concat();
+                let cut = winui::ellipsize_middle(p, &winui::tahoma(), &rest, (room - aw).max(0.0));
+                vec![one.clone(), cut]
+            }
+        };
+        for (k, l) in shown.iter().enumerate() {
+            let y = o.y + PATH_Y + 13.0 * k as f32;
+            text(p, o.x + 11.0, y, &crate::i18n::isolate(l), winui::TEXT());
+        }
+        let y = o.y + PATH_Y + 13.0 * (shown.len() - 1) as f32;
+        // After the path's last line (English x: `text` mirrors it in a right-to-left window).
+        let x = match shown.last() {
+            Some(l) if !l.is_empty() => o.x + 11.0 + winui::text_width(p, l) + 16.0,
+            _ => o.x + 11.0,
+        };
+        text(p, x, y, &about, winui::MUTED());
+        let all = Rect::from_min_max(
+            pos2(o.x + 11.0, o.y + PATH_Y - 11.0),
+            pos2(o.x + RIGHT, o.y + PATH_Y + 15.0),
+        );
+        winui::copyable(ui, winui::rect(all), "torrent-path", &node.path, true);
+    }
+
+    /// Whether what is ticked fits on the folder's drive, as last answered (asked again when the
+    /// folder changes, off the window's thread).
+    fn fits(&mut self, ui: &Ui, rt: &tokio::runtime::Handle) -> space::Fit {
+        let Some(m) = &self.meta else {
+            return space::Fit::Unknown;
+        };
+        let dir = crate::dialogs::resolve_path(&self.folder);
+        if self.folder.trim().is_empty() {
+            return space::Fit::Unknown;
+        }
+        let folder = m.folder_in(&dir);
+        self.space.ask(rt, ui.ctx(), folder.clone());
+        let largest = m
+            .files
+            .iter()
+            .zip(&self.chosen)
+            .filter(|(f, c)| **c && !f.padding)
+            .map(|(f, _)| f.size)
+            .max()
+            .unwrap_or(0);
+        let (_, bytes) = self.selection();
+        self.space.fit(&folder, bytes, largest)
     }
 
     pub(super) fn selection(&self) -> (usize, u64) {

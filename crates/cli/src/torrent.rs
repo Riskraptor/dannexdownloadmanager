@@ -117,6 +117,8 @@ impl TorrentGet {
             );
         }
         let folder = m.folder_in(&output);
+        // None asked for: the files a magnet link selects (`so=`, BEP 53), else all.
+        let files = files.or_else(|| m.selected.clone());
         let hash = t
             .add(&m.torrent, &folder, files, m.peers.clone(), false)
             .await?;

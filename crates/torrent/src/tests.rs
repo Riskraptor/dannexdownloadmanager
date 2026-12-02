@@ -8,6 +8,7 @@ use crate::*;
 mod magnets;
 mod network;
 mod numbers;
+mod protocols;
 mod saved;
 mod transfer;
 
@@ -78,6 +79,37 @@ async fn make_torrent(dir: &Path) -> Vec<u8> {
     .await
     .unwrap();
     made.as_bytes().unwrap().to_vec()
+}
+
+/// A seeding session for `src`'s torrent, its files checked: the session and the info hash.
+async fn seeding(cfg: Config, torrent: &[u8], src: &Path) -> (Torrents, String) {
+    let seeder = Torrents::start(cfg).await.unwrap();
+    let hash = seeder
+        .add(torrent, src, None, Vec::new(), false)
+        .await
+        .unwrap();
+    let deadline = std::time::Instant::now() + Duration::from_secs(20);
+    while seeder.stats(&hash).unwrap().phase != Phase::Finished {
+        assert!(std::time::Instant::now() < deadline, "seeder never checked");
+        tokio::time::sleep(Duration::from_millis(100)).await;
+    }
+    (seeder, hash)
+}
+
+/// Waits until `hash` is finished in `t`, at most `secs`.
+async fn finished(t: &Torrents, hash: &str, secs: u64) -> Stats {
+    let deadline = std::time::Instant::now() + Duration::from_secs(secs);
+    loop {
+        let s = t.stats(hash).unwrap();
+        if s.phase == Phase::Finished {
+            return s;
+        }
+        assert!(
+            std::time::Instant::now() < deadline,
+            "never finished: {s:?}"
+        );
+        tokio::time::sleep(Duration::from_millis(100)).await;
+    }
 }
 
 pub(super) fn offline(state: &Path) -> Config {

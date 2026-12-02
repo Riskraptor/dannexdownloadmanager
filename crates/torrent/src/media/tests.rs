@@ -307,6 +307,94 @@ fn each_video_finds_its_subtitles() {
     assert_eq!(subtitle_language(Path::new("Movie.srt")), None);
 }
 
+/// The key sorts every shape of name as `file_order` does, and a torrent of 40,000 files sorts in
+/// a moment (each name read once, not at every comparison).
+#[test]
+fn the_order_key_agrees_with_file_order_and_is_fast() {
+    let mut names: Vec<String> = Vec::new();
+    for s in 0..4 {
+        for e in (1..12).rev() {
+            names.push(format!(
+                "Show/Season {s}/Show.S{s:02}E{e:02}.Title.1080p.mkv"
+            ));
+            names.push(format!(
+                "Show/Season {s}/Show.S{s:02}E{e:02}.Title.1080p.en.srt"
+            ));
+            names.push(format!("Show/Subs/Show.S{s:02}E{e:02}/2_English.srt"));
+        }
+        names.push(format!("Show/Season {s}/Show.S{s:02}E01E02.mkv"));
+    }
+    for n in [
+        "Show/Sample/sample.mkv",
+        "Show/readme 10.txt",
+        "Show/readme 9.txt",
+        "a.nfo",
+    ] {
+        names.push(n.to_owned());
+    }
+    let f: Vec<FileEntry> = names
+        .iter()
+        .map(|n| FileEntry {
+            path: PathBuf::from(n),
+            size: 1,
+            padding: false,
+        })
+        .collect();
+    let mut by_cmp: Vec<usize> = (0..f.len()).collect();
+    by_cmp.sort_by(|a, b| file_order(&f[*a].path, &f[*b].path));
+    let mut by_key: Vec<usize> = (0..f.len()).collect();
+    by_key.sort_by_cached_key(|i| OrderKey::of(&f[*i].path));
+    assert_eq!(by_key, by_cmp);
+
+    let many: Vec<PathBuf> = (0..40_000u32)
+        .map(|i| {
+            PathBuf::from(format!(
+                "Pack/Part {}/Clip.{:05}.S01E{:02}.mkv",
+                i % 37,
+                i,
+                i % 90
+            ))
+        })
+        .collect();
+    let t = std::time::Instant::now();
+    let mut order: Vec<usize> = (0..many.len()).collect();
+    order.sort_by_cached_key(|i| OrderKey::of(&many[*i]));
+    let took = t.elapsed();
+    assert_eq!(order.len(), 40_000);
+    // An unoptimized test build on a busy machine: about 4 s (compared at each step, as
+    // `order_key_against_the_comparator` measures: about 22 s).
+    assert!(took < std::time::Duration::from_secs(15), "{took:?}");
+    eprintln!("40,000 files sorted in {took:?}");
+}
+
+/// How long sorting 40,000 names takes with `file_order` compared at each step (each name read
+/// again every time) and with `OrderKey` (each read once). A measurement, run by hand:
+/// `cargo test -p mdm-torrent --release -- --ignored order_key_against_the_comparator --nocapture`.
+#[test]
+#[ignore]
+fn order_key_against_the_comparator() {
+    let many: Vec<PathBuf> = (0..40_000u32)
+        .map(|i| {
+            PathBuf::from(format!(
+                "Pack/Part {}/Clip.{:05}.S01E{:02}.mkv",
+                i % 37,
+                i,
+                i % 90
+            ))
+        })
+        .collect();
+    let t = std::time::Instant::now();
+    let mut a: Vec<usize> = (0..many.len()).collect();
+    a.sort_by(|x, y| file_order(&many[*x], &many[*y]));
+    let compared = t.elapsed();
+    let t = std::time::Instant::now();
+    let mut b: Vec<usize> = (0..many.len()).collect();
+    b.sort_by_cached_key(|i| OrderKey::of(&many[*i]));
+    let keyed = t.elapsed();
+    assert_eq!(a, b);
+    eprintln!("40,000 names: compared {compared:?}, keyed {keyed:?}");
+}
+
 #[test]
 fn natural_order() {
     assert_eq!(natural_cmp("Part 2", "Part 10"), Ordering::Less);
@@ -385,6 +473,10 @@ fn a_pack_is_labelled_and_picked_from() {
     let mut order: Vec<usize> = (0..f.len()).collect();
     order.sort_by(|a, b| file_order(&f[*a].path, &f[*b].path));
     assert_eq!(order, vec![0, 3, 1, 2, 4, 8, 7, 6, 5]);
+    // The key read once per file orders the same.
+    let mut keyed: Vec<usize> = (0..f.len()).rev().collect();
+    keyed.sort_by_cached_key(|i| OrderKey::of(&f[*i].path));
+    assert_eq!(keyed, order);
     // An album: "videos only" is its sounds.
     let a = files(&[("01 A.flac", 1), ("02 B.flac", 1), ("cover.jpg", 1)]);
     assert_eq!(on(pick(&a, &[true; 3], Pick::Videos)), vec![0, 1]);

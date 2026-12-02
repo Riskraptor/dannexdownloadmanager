@@ -19,10 +19,15 @@ pub fn allowed(tracker: &str, proxied: bool) -> bool {
         _ => return false,
     }
     match url.host() {
-        Some(url::Host::Domain(d)) => {
-            let d = d.trim_end_matches('.').to_ascii_lowercase();
-            !(d == "localhost" || d.ends_with(".localhost") || d.ends_with(".local"))
-        }
+        // A `udp://` address's host is opaque to the url crate (not a special scheme): an IPv4
+        // address comes as a name, and is checked as the address it is.
+        Some(url::Host::Domain(d)) => match d.parse::<IpAddr>() {
+            Ok(ip) => public(ip),
+            Err(_) => {
+                let d = d.trim_end_matches('.').to_ascii_lowercase();
+                !(d == "localhost" || d.ends_with(".localhost") || d.ends_with(".local"))
+            }
+        },
         Some(url::Host::Ipv4(a)) => public(IpAddr::V4(a)),
         Some(url::Host::Ipv6(a)) => public(IpAddr::V6(a)),
         None => false,
@@ -30,7 +35,7 @@ pub fn allowed(tracker: &str, proxied: bool) -> bool {
 }
 
 /// An address on the internet (not this computer, the local network or a reserved range).
-fn public(ip: IpAddr) -> bool {
+pub(crate) fn public(ip: IpAddr) -> bool {
     match ip {
         IpAddr::V4(a) => {
             !(a.is_loopback()
@@ -304,6 +309,7 @@ mod tests {
             "https://t.example/announce",
             "udp://tracker.opentrackr.org:1337/announce",
             "http://8.8.8.8/announce",
+            "udp://93.184.216.34:6969/announce",
         ] {
             assert!(allowed(ok, false), "{ok}");
         }
@@ -318,6 +324,13 @@ mod tests {
             "http://[::1]/a",
             "http://[fd00::1]/a",
             "http://[::ffff:192.168.0.1]/a",
+            // udp:// hosts are opaque to the url crate: an address there was let through.
+            "udp://127.0.0.1:6969/announce",
+            "udp://192.168.1.1:1337/announce",
+            "udp://10.1.2.3:80",
+            "udp://[::1]:6969/announce",
+            "udp://[fe80::1]:6969/announce",
+            "udp://localhost:6969/announce",
             "file:///etc/passwd",
             "wss://t.example/a",
             "not a url",

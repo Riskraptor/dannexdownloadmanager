@@ -18,6 +18,7 @@ impl Settings {
         Some(mdm_torrent::Config {
             listen: self.torrent_incoming,
             upnp: self.torrent_upnp,
+            utp: self.torrent_utp,
             port: (self.torrent_port != 0).then_some(self.torrent_port),
             dht: self.torrent_dht,
             // LAN Boost on: torrents find each other on the home network too (BitTorrent's local

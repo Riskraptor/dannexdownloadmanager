@@ -31,6 +31,9 @@ impl Torrents {
         }
         // A magnet link, or a .torrent's bytes.
         let add: Result<String, _> = match src {
+            // librqbit fetches v1 torrents only: a v2-only link is refused at once, not after
+            // minutes of asking.
+            Source::Magnet(m) if crate::magnet::v2_only(m) => return Err(TorrentError::V2Only),
             // Only the trackers DDM may contact (#40, `trackers`).
             Source::Magnet(m) => {
                 let m = trackers::filter_magnet(m, self.proxied);
@@ -54,6 +57,11 @@ impl Torrents {
             }
         };
         let magnet = add.is_ok();
+        // The peers the link names (`x.pe`, BEP 9): asked first, every round.
+        let named = match src {
+            Source::Magnet(m) => crate::magnet::peers(m, self.local),
+            Source::File(_) => Vec::new(),
+        };
         // librqbit asks each peer once per lookup, and the trackers once: a peer busy, still
         // getting the file list itself or not reachable yet was never asked again, nor a seed
         // that came after the first answers, and a lookup with no answer waited the whole
@@ -69,6 +77,7 @@ impl Torrents {
             };
             let opts = AddTorrentOptions {
                 list_only: true,
+                initial_peers: (!named.is_empty()).then(|| named.clone()),
                 metadata_progress: Some(lookup.next_round()),
                 peer_opts: (round > 0 && !self.proxied).then(|| PeerConnectionOptions {
                     connect_timeout: Some(RETRY_CONNECT_TIMEOUT),
@@ -115,7 +124,10 @@ impl Torrents {
             .map_err(|e| {
                 let text = format!("{e:#}");
                 if text.contains("decoding torrent") || text.contains("valid magnet") {
-                    TorrentError::NotATorrent
+                    match src {
+                        Source::File(b) => crate::meta::not_a_torrent(b),
+                        Source::Magnet(_) => TorrentError::NotATorrent,
+                    }
                 } else {
                     engine(text)
                 }
@@ -133,7 +145,25 @@ impl Torrents {
                 size: f.len,
                 padding: f.attrs().padding,
             })
-            .collect();
+            .collect::<Vec<FileEntry>>();
+        let mut torrent = r.torrent_bytes.to_vec();
+        let (mut peers, mut selected) = (r.seen_peers, None);
+        if let Source::Magnet(m) = src {
+            // Its web seeds (`ws=`) go into the .torrent built from its metadata, where
+            // `webseed` finds them as it finds a .torrent's own (`url-list`).
+            let seeds = crate::magnet::web_seeds(m);
+            if !seeds.is_empty()
+                && let Some(with) = crate::webseed::with_web_seeds(&torrent, &seeds)
+            {
+                torrent = with;
+            }
+            for p in named {
+                if !peers.contains(&p) {
+                    peers.push(p);
+                }
+            }
+            selected = crate::magnet::selected(m, files.len());
+        }
         Ok(Meta {
             name: r
                 .info
@@ -141,10 +171,12 @@ impl Torrents {
                 .map(|n| n.into_owned())
                 .unwrap_or_else(|| r.info_hash.as_string()),
             info_hash: r.info_hash.as_string(),
+            private: r.info.info().private,
             files,
             piece_length: r.info.lengths().default_piece_length(),
-            torrent: r.torrent_bytes.to_vec(),
-            peers: r.seen_peers,
+            torrent,
+            peers,
+            selected,
         })
     }
 }

@@ -225,6 +225,11 @@ pub fn torrent(e: &mdm_torrent::TorrentError) -> String {
     match e {
         E::NotATorrent => t("this is not a magnet link or a .torrent file").to_owned(),
         E::MetadataTimeout => t("no peer sent the torrent's file list in time").to_owned(),
+        // i18n: error when adding a torrent: a BitTorrent v2-only torrent or magnet link (BEP 52), which DDM's torrent engine doesn't read; a hybrid one (v1 and v2) works
+        E::V2Only => t(
+            "this is a BitTorrent v2-only torrent, which DDM can't download yet (a hybrid v1 and v2 torrent works)",
+        )
+        .to_owned(),
         E::Unknown => t("this torrent is not in the list").to_owned(),
         // i18n: error when adding a torrent; {name} = a file's path inside the torrent
         E::UnsafeName(u) => fmt(

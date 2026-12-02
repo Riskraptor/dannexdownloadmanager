@@ -12,6 +12,12 @@ pub enum TorrentError {
     UnsafeName(UnsafeName),
     #[error("no peer sent the torrent's file list in time")]
     MetadataTimeout,
+    /// A BitTorrent v2-only torrent or magnet link (BEP 52 without its v1 part): librqbit 9.1
+    /// reads v1 torrents and hybrids, not v2 alone.
+    #[error(
+        "this is a BitTorrent v2-only torrent, which DDM can't download yet (a hybrid v1 and v2 torrent works)"
+    )]
+    V2Only,
     #[error("this torrent is not in the list")]
     Unknown,
     #[error("{0}")]

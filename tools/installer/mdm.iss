@@ -55,6 +55,10 @@
   #define TorrentClass "DannexDownloadManagerTestSetup.torrent"
   #define TorrentExt ".ddmtestsetuptorrent"
   #define MagnetClass "ddmtestsetupmagnet"
+  #define TorrentProgId "DannexDownloadManagerTestSetup.Torrent"
+  #define MagnetProgId "DannexDownloadManagerTestSetup.Magnet"
+  #define TorrentCaps "Software\DannexDownloadManagerTestSetup\Torrents"
+  #define TorrentAppName "Dannex Download Manager Setup Test"
   #define HostName "com.dannexdownloadmanager.testsetup"
   #define RunningMutex "DannexDownloadManagerTestSetup.Running"
 #else
@@ -71,6 +75,12 @@
   #define TorrentClass "DannexDownloadManager.torrent"
   #define TorrentExt ".torrent"
   #define MagnetClass "magnet"
+  ; DDM's classes and its place in Default apps for torrents (win32/torrent_assoc.rs writes the
+  ; same for the user when Torrent settings ask).
+  #define TorrentProgId "DannexDownloadManager.Torrent"
+  #define MagnetProgId "DannexDownloadManager.Magnet"
+  #define TorrentCaps "Software\DannexDownloadManager\Torrents"
+  #define TorrentAppName "Dannex Download Manager"
   #define HostName "com.dannexdownloadmanager.host"
   ; Held while DDM runs (win32.rs mark_running): the fallback when Windows can't list programs.
   #define RunningMutex "DannexDownloadManager.Running"
@@ -208,6 +218,24 @@ Root: HKA; Subkey: "Software\Classes\{#MagnetClass}"; ValueType: string; ValueNa
 Root: HKA; Subkey: "Software\Classes\{#MagnetClass}"; ValueType: string; ValueName: "URL Protocol"; ValueData: ""; Tasks: torrents
 Root: HKA; Subkey: "Software\Classes\{#MagnetClass}\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\{#AppExe},0"; Tasks: torrents
 Root: HKA; Subkey: "Software\Classes\{#MagnetClass}\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#AppExe}"" ""%1"""; Tasks: torrents
+; DDM in Default apps for both (where another app was chosen in Windows' settings, the person
+; picks DDM there: Windows lets no program change that choice).
+Root: HKA; Subkey: "Software\Classes\{#MagnetProgId}"; ValueType: string; ValueName: ""; ValueData: "URL:Magnet link"; Flags: uninsdeletekey; Tasks: torrents
+Root: HKA; Subkey: "Software\Classes\{#MagnetProgId}"; ValueType: string; ValueName: "URL Protocol"; ValueData: ""; Tasks: torrents
+Root: HKA; Subkey: "Software\Classes\{#MagnetProgId}\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\{#AppExe},0"; Tasks: torrents
+Root: HKA; Subkey: "Software\Classes\{#MagnetProgId}\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#AppExe}"" ""%1"""; Tasks: torrents
+Root: HKA; Subkey: "{#TorrentCaps}\Capabilities"; ValueType: string; ValueName: "ApplicationName"; ValueData: "{#TorrentAppName}"; Flags: uninsdeletekey; Tasks: torrents
+Root: HKA; Subkey: "{#TorrentCaps}\Capabilities"; ValueType: string; ValueName: "ApplicationDescription"; ValueData: "Downloads torrents and magnet links"; Tasks: torrents
+Root: HKA; Subkey: "{#TorrentCaps}\Capabilities\FileAssociations"; ValueType: string; ValueName: "{#TorrentExt}"; ValueData: "{#TorrentClass}"; Tasks: torrents
+Root: HKA; Subkey: "{#TorrentCaps}\Capabilities\URLAssociations"; ValueType: string; ValueName: "{#MagnetClass}"; ValueData: "{#MagnetProgId}"; Tasks: torrents
+Root: HKA; Subkey: "Software\RegisteredApplications"; ValueType: string; ValueName: "{#TorrentAppName}"; ValueData: "{#TorrentCaps}\Capabilities"; Flags: uninsdeletevalue; Tasks: torrents
+; What Torrent settings write for the user (win32/torrent_assoc.rs): removed with the program,
+; never created here.
+Root: HKCU; Subkey: "Software\Classes\{#TorrentProgId}"; Flags: dontcreatekey uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\{#MagnetProgId}"; Flags: dontcreatekey uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\{#TorrentExt}\OpenWithProgids"; ValueType: none; ValueName: "{#TorrentProgId}"; Flags: dontcreatekey uninsdeletevalue
+Root: HKCU; Subkey: "{#TorrentCaps}"; Flags: dontcreatekey uninsdeletekey
+Root: HKCU; Subkey: "Software\RegisteredApplications"; ValueType: none; ValueName: "{#TorrentAppName}"; Flags: dontcreatekey uninsdeletevalue
 ; The Dannex Player as a video and music player (Tasks -> Make Dannex Player the default player,
 ; win32/open_with.rs writes these for the user): removed with the program, never created here.
 Root: HKCU; Subkey: "Software\Classes\DannexDownloadManager.Media"; Flags: dontcreatekey uninsdeletekey
@@ -527,6 +555,27 @@ begin
   ClosingPage := CreateOutputMarqueeProgressPage(SetupMessage(msgWizardPreparing), S);
 end;
 
+{ The program another torrent client opens .torrent files or magnet links with, when one does:
+  the person's choice in Windows' settings, else the classes' defaults. DDM's own don't count. }
+function TorrentsHeldByAnother(): Boolean;
+var
+  ProgId, Command: String;
+begin
+  Result := False;
+  if RegQueryStringValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\{#TorrentExt}\UserChoice', 'ProgId', ProgId) and (ProgId <> '') and (Pos('dannexdownloadmanager', Lowercase(ProgId)) = 0) then
+    Result := True;
+  if RegQueryStringValue(HKCU, 'Software\Microsoft\Windows\Shell\Associations\UrlAssociations\{#MagnetClass}\UserChoice', 'ProgId', ProgId) and (ProgId <> '') and (Pos('dannexdownloadmanager', Lowercase(ProgId)) = 0) then
+    Result := True;
+  if RegQueryStringValue(HKCR, '{#TorrentExt}', '', ProgId) and (ProgId <> '') and (Pos('dannexdownloadmanager', Lowercase(ProgId)) = 0) then
+    Result := True;
+  if RegQueryStringValue(HKCR, '{#MagnetClass}\shell\open\command', '', Command) and (Command <> '') and (Pos('dannexdownloadmanager', Lowercase(Command)) = 0) then
+    Result := True;
+end;
+
+var
+  { The choices' page was shown (TorrentsHeldByAnother is asked once). }
+  TasksSeen: Boolean;
+
 procedure CurPageChanged(CurPageID: Integer);
 var
   S: String;
@@ -539,6 +588,14 @@ begin
     { The last page before installing (no Ready page): its button installs, and says so. }
     wpSelectTasks:
       begin
+        { Another torrent client opens .torrent files or magnet links: its choice stays unless
+          the person ticks the box (the first time the page shows; a later visit keeps theirs). }
+        if not TasksSeen then
+        begin
+          TasksSeen := True;
+          if TorrentsHeldByAnother() then
+            WizardSelectTasks('!torrents');
+        end;
         WizardForm.PageNameLabel.Caption := CustomMessage('ChoicesTitle');
         WizardForm.PageDescriptionLabel.Caption := CustomMessage('ChoicesDesc');
         WizardForm.NextButton.Caption := SetupMessage(msgButtonInstall);
@@ -578,14 +635,22 @@ end;
 
 { Remove a class key only while it still points at us (another program may have taken over
   magnet links or .torrent files since). }
-procedure ForgetIfOurs(Key, Ours: String);
+procedure ForgetIfOurs(Root: Integer; Key, Ours: String);
 var
   Value: String;
 begin
-  if RegQueryStringValue(HKA, Key + '\shell\open\command', '', Value) and (Pos(Lowercase(Ours), Lowercase(Value)) > 0) then
-    RegDeleteKeyIncludingSubkeys(HKA, Key);
+  if RegQueryStringValue(Root, Key + '\shell\open\command', '', Value) and (Pos(Lowercase(Ours), Lowercase(Value)) > 0) then
+    RegDeleteKeyIncludingSubkeys(Root, Key);
 end;
 
+{ .torrent's default class, only while it is one of DDM's (the setup's or Torrent settings'). }
+procedure ForgetTorrentDefault(Root: Integer);
+var
+  Value: String;
+begin
+  if RegQueryStringValue(Root, 'Software\Classes\{#TorrentExt}', '', Value) and ((CompareText(Value, '{#TorrentClass}') = 0) or (CompareText(Value, '{#TorrentProgId}') = 0)) then
+    RegDeleteValue(Root, 'Software\Classes\{#TorrentExt}', '');
+end;
 { Asked before the files go (the sign-ins are removed by DDM itself), the list and settings
   removed after. A silent uninstall keeps both. }
 var
@@ -605,9 +670,11 @@ begin
     UninstallProgressForm.StatusLabel.Caption := SetupMessage(msgStatusClosingApplications);
     ExitRunningApp(ExpandConstant('{app}\{#AppExe}'), False, nil);
     UninstallProgressForm.StatusLabel.Caption := Status;
-    ForgetIfOurs('Software\Classes\{#MagnetClass}', ExpandConstant('{app}\{#AppExe}'));
-    if RegQueryStringValue(HKA, 'Software\Classes\{#TorrentExt}', '', Value) and (Value = '{#TorrentClass}') then
-      RegDeleteValue(HKA, 'Software\Classes\{#TorrentExt}', '');
+    ForgetIfOurs(HKA, 'Software\Classes\{#MagnetClass}', ExpandConstant('{app}\{#AppExe}'));
+    ForgetTorrentDefault(HKA);
+    { What Torrent settings wrote for the user, when everyone's were the setup's (HKA is HKLM). }
+    ForgetIfOurs(HKCU, 'Software\Classes\{#MagnetClass}', ExpandConstant('{app}\{#AppExe}'));
+    ForgetTorrentDefault(HKCU);
     RemoveData := False;
     if DirExists(Data) and not UninstallSilent() then
       RemoveData := MsgBox(CustomMessage('KeepData'), mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES;

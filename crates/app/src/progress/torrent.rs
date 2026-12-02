@@ -1,16 +1,8 @@
-//! A torrent's details: its pieces (bar, grid and legend) and its files' table, scrolled.
+//! A torrent's details: its files (ticked, cut in their middle), its peers (their country, speeds
+//! and bytes), its trackers (what each says of the swarm, `torrents::scrapes`), its pieces (bar,
+//! grid and legend) and its general facts. The tables are `table.rs`'s.
 
 use super::*;
-
-/// A progress window's table rows (px).
-pub(super) const TABLE_ROW: f32 = 17.0;
-
-/// Where a progress window's table is (px down) and its wheel's glide.
-#[derive(Clone, Copy, Debug, Default)]
-pub(super) struct TableScroll {
-    pub(super) px: f32,
-    pub(super) glide: winui::WheelGlide,
-}
 
 impl Progress {
     /// A torrent's details: a tab strip where the connections caption is, the piece map in
@@ -77,78 +69,31 @@ impl Progress {
         };
         match self.ttab {
             TTab::Files => {
-                let rows: Vec<Vec<String>> = d
-                    .files
-                    .iter()
-                    .map(|(_, f, on, done)| {
-                        let pct = if !on {
-                            // i18n: a torrent file the user chose not to download
-                            crate::i18n::t("Skipped").to_owned()
-                        } else if f.size == 0 {
-                            crate::i18n::percent(1.0, 0)
-                        } else {
-                            crate::i18n::percent(*done as f64 / f.size as f64, 1)
-                        };
-                        vec![f.path.display().to_string(), model::size(f.size), pct]
-                    })
-                    .collect();
-                let ticks: Vec<bool> = d.files.iter().map(|f| f.2).collect();
-                let clicked = files_table(ui, p, o, "t-files", &rows, &ticks, 6);
+                // Each row made only while it is shown: a torrent may have tens of thousands.
+                let row = |k: usize| file_row(d, k);
+                let ticked = |k: usize| d.file(k).is_some_and(|f| f.2);
+                let clicked = files_table(
+                    ui,
+                    p,
+                    o,
+                    PROGRESS_TABLE,
+                    "t-files",
+                    d.len(),
+                    &row,
+                    &ticked,
+                    6,
+                );
                 // A box ticked or unticked (#39): the torrent downloads those files from now
                 // on; the last one ticked can't be unticked (a torrent of nothing).
                 if let Some(row) = clicked {
-                    let mut on: Vec<bool> = ticks.clone();
+                    let mut on: Vec<bool> = d.files().map(|f| f.2).collect();
                     on[row] = !on[row];
                     self.choose_ticked(d, &on);
                 }
                 self.files_quick(ui, p, o, d, tabs_end);
             }
-            TTab::Peers => {
-                let rows: Vec<Vec<String>> = d
-                    .peers
-                    .iter()
-                    .map(|q| {
-                        vec![
-                            q.addr.clone(),
-                            q.client.clone().unwrap_or_default(),
-                            model::size(q.fetched),
-                            model::size(q.uploaded),
-                        ]
-                    })
-                    .collect();
-                table(
-                    ui,
-                    p,
-                    o,
-                    "t-peers",
-                    &[
-                        // i18n: column title: the web address (URL)
-                        (25.0, crate::i18n::mark("Address")),
-                        // i18n: column title: the peer's torrent program
-                        (190.0, crate::i18n::mark("Client")),
-                        // i18n: column title: how much came from the peer
-                        (340.0, crate::i18n::mark("Received")),
-                        // i18n: column title: how much went to the peer
-                        (425.0, crate::i18n::mark("Sent")),
-                    ],
-                    &[185.0, 335.0, 420.0],
-                    &rows,
-                    false,
-                    None,
-                );
-            }
-            TTab::Trackers => {
-                let rows: Vec<Vec<String>> = if d.trackers.is_empty() {
-                    vec![vec![
-                        crate::i18n::t("None: peers come from the DHT and other peers").into(),
-                    ]]
-                } else {
-                    d.trackers.iter().map(|t| vec![t.clone()]).collect()
-                };
-                // i18n: column title: a server that lists the peers
-                let head = [(25.0, crate::i18n::mark("Tracker"))];
-                table(ui, p, o, "t-trackers", &head, &[], &rows, false, None);
-            }
+            TTab::Peers => self.peers_tab(ui, p, o, d),
+            TTab::Trackers => self.trackers_tab(ui, p, o, item, d),
             TTab::Pieces => {
                 let have = pieces.iter().filter(|b| **b).count();
                 let head = crate::i18n::fmt(
@@ -236,6 +181,16 @@ impl Progress {
                     // i18n: label before the folder the torrent is saved in
                     vec![t("Saved in"), folder],
                     vec![
+                        // i18n: a torrent's General tab: whether it is private (peers from its trackers only)
+                        t("Private"),
+                        if d.private {
+                            // i18n: a torrent's General tab, "Private": yes, its peers come from its trackers only (no DHT, no local network, no peer exchange)
+                            t("Yes: peers from its trackers only")
+                        } else {
+                            t("No")
+                        },
+                    ],
+                    vec![
                         // i18n: noun: sharing the torrent with others after it is downloaded
                         t("Sharing"),
                         if self.keep_sharing {
@@ -272,7 +227,7 @@ impl Progress {
         if !on.iter().any(|b| *b) {
             return;
         }
-        let chosen = d.files.iter().zip(on).filter(|(_, b)| **b);
+        let chosen = d.files().zip(on).filter(|(_, b)| **b);
         self.pending_choose = Some(Action::Choose {
             files: chosen.clone().map(|(f, _)| f.0).collect(),
             all: on.iter().all(|b| *b),
@@ -295,7 +250,7 @@ impl Progress {
         let w = winui::button_fit_width(p, &label, 110.0, 170.0);
         let x = 533.0 - w;
         let key = egui::Id::unique(("torrent-files-quick", ui.ctx().viewport_id()));
-        if x < tabs_end + 8.0 || d.files.is_empty() {
+        if x < tabs_end + 8.0 || d.is_empty() {
             ui.ctx().data_mut(|m| m.remove::<bool>(key));
             return;
         }
@@ -308,9 +263,8 @@ impl Progress {
             open = !open;
         }
         if open {
-            let entries: Vec<mdm_torrent::FileEntry> =
-                d.files.iter().map(|f| f.1.clone()).collect();
-            let chosen: Vec<bool> = d.files.iter().map(|f| f.2).collect();
+            let entries: Vec<mdm_torrent::FileEntry> = d.files().map(|f| f.1.clone()).collect();
+            let chosen: Vec<bool> = d.files().map(|f| f.2).collect();
             let menu =
                 crate::torrentdlg::quick_entries(&mdm_torrent::media::contents(&entries), true);
             let at = if winui::rtl() {
@@ -448,212 +402,170 @@ pub(super) fn piece_grid(p: &egui::Painter, o: Pos2, pieces: &[bool]) {
     }
 }
 
-/// The Files tab's table of a torrent's files, ticked or not: the progress window's (`shown`: 6
-/// rows) and the Files window's (torrentfiles.rs, taller). The row whose box was clicked.
-pub(crate) fn files_table(
-    ui: &mut Ui,
-    p: &egui::Painter,
-    o: Pos2,
-    id: &str,
-    rows: &[Vec<String>],
-    checks: &[bool],
-    shown: usize,
-) -> Option<usize> {
-    table_sized(
-        ui,
-        p,
-        o,
-        id,
-        &[
-            (25.0, crate::i18n::mark("File")),
-            (335.0, crate::i18n::mark("Size")),
-            (430.0, crate::i18n::mark("Done")),
-        ],
-        &[330.0, 425.0],
-        rows,
-        true,
-        Some(checks),
-        shown,
-    )
+/// The Files tab's row `k`: its path, size and how much is done ("Skipped" when unticked).
+fn file_row(d: &crate::torrents::Details, k: usize) -> Vec<String> {
+    let Some((_, f, on, done)) = d.file(k) else {
+        return vec![String::new(); 3];
+    };
+    let pct = if !on {
+        // i18n: a torrent file the user chose not to download
+        crate::i18n::t("Skipped").to_owned()
+    } else if f.size == 0 {
+        crate::i18n::percent(1.0, 0)
+    } else {
+        crate::i18n::percent(done as f64 / f.size as f64, 1)
+    };
+    vec![f.path.display().to_string(), model::size(f.size), pct]
 }
 
-/// The height of a [`table_sized`] of `shown` rows' body (the progress window's 6: 100 px).
-pub(crate) fn table_body_height(shown: usize) -> f32 {
-    17.0 * shown as f32 - 2.0
-}
+/// The Peers tab's columns: header x and column lines (English px from the window's origin).
+pub(super) const PEER_HEADS: [(f32, &str); 6] = [
+    // i18n: column title in a torrent's Peers tab: the peer's address (its country's flag before it)
+    (25.0, crate::i18n::mark("Address")),
+    // i18n: column title: the peer's torrent program
+    (170.0, crate::i18n::mark("Client")),
+    // i18n: column title in a torrent's Peers tab: how fast data comes from the peer
+    (290.0, crate::i18n::mark("Down")),
+    // i18n: column title in a torrent's Peers tab: how fast data goes to the peer
+    (355.0, crate::i18n::mark("Up")),
+    // i18n: column title: how much came from the peer
+    (415.0, crate::i18n::mark("Received")),
+    // i18n: column title: how much went to the peer
+    (470.0, crate::i18n::mark("Sent")),
+];
+pub(super) const PEER_SEPS: [f32; 5] = [165.0, 285.0, 350.0, 410.0, 465.0];
 
-/// A table in the connections table's frame: headers at x, column lines at `seps`, rows of
-/// text cut to their column (whole on hover), scrolled by the wheel. `checks`: a check box
-/// before each row's icon, ticked or not (the Files tab); the row whose box was clicked.
-#[allow(clippy::too_many_arguments)]
-pub(super) fn table(
-    ui: &mut Ui,
-    p: &egui::Painter,
-    o: Pos2,
-    id: &str,
-    heads: &[(f32, &str)],
-    seps: &[f32],
-    rows: &[Vec<String>],
-    icons: bool,
-    checks: Option<&[bool]>,
-) -> Option<usize> {
-    table_sized(ui, p, o, id, heads, seps, rows, icons, checks, 6)
-}
-
-/// [`table`] showing `shown` rows: it grows down from the same top.
-#[allow(clippy::too_many_arguments)]
-pub(super) fn table_sized(
-    ui: &mut Ui,
-    p: &egui::Painter,
-    o: Pos2,
-    id: &str,
-    heads: &[(f32, &str)],
-    seps: &[f32],
-    rows: &[Vec<String>],
-    icons: bool,
-    checks: Option<&[bool]>,
-    shown: usize,
-) -> Option<usize> {
-    let mut clicked = None;
-    let body_h = table_body_height(shown);
-    let outer = r(o, 17.0, 273.0, 513.0, body_h + 28.0);
-    winui::solid(p, outer, winui::FIELD_EDGE());
-    let (bg, head, line) = (
-        winui::FIELD(),
-        winui::LIST_HEADER(),
-        crate::theme::colors().header_sep,
-    );
-    fill(
-        p,
-        o.x + 18.0,
-        o.y + 274.0,
-        o.x + 528.0,
-        o.y + 299.0 + body_h,
-        bg,
-    );
-    fill(p, o.x + 19.0, o.y + 275.0, o.x + 527.0, o.y + 298.0, head);
-    for x in seps {
-        fill(p, o.x + x, o.y + 275.0, o.x + x, o.y + 298.0, line);
+/// A peer's client as the Peers tab shows it: its program, and how it is connected when that
+/// isn't plain TCP (uTP, through the proxy).
+pub(super) fn peer_client(q: &mdm_torrent::Peer) -> String {
+    let client = q.client.clone().unwrap_or_default();
+    let via = match q.kind.as_deref() {
+        Some("utp") => "uTP",
+        Some("socks") => "SOCKS5",
+        _ => return client,
+    };
+    if client.is_empty() {
+        via.to_owned()
+    } else {
+        format!("{client} ({via})")
     }
-    for (x, h) in heads {
-        text(p, o.x + x, o.y + 290.0, crate::i18n::t(h), winui::TEXT());
-    }
-    let visible = shown;
-    // Per window: each progress window scrolls its own tables.
-    let key = egui::Id::unique(("torrent-table", id, ui.ctx().viewport_id()));
-    let body = r(o, 19.0, 299.0, 508.0, body_h);
-    let (first, offset) = table_scroll(ui, key, body, rows.len(), visible);
-    let clip = p.with_clip_rect(body);
-    let right_of = |c: usize| seps.get(c).map_or(o.x + 520.0, |x| o.x + x - 4.0);
-    for (k, row) in rows.iter().skip(first).take(visible + 2).enumerate() {
-        let top = o.y + 299.0 + TABLE_ROW * k as f32 - offset;
-        // Only rows wholly shown take a click (not one cut off at an edge while it glides).
-        let whole = top >= body.top() - 0.01
-            && top + TABLE_ROW <= body.top() + TABLE_ROW * visible as f32 + 0.01;
-        for (c, cell) in row.iter().enumerate() {
-            let mut x = heads.get(c).map_or(o.x + 25.0, |h| o.x + h.0);
-            // A table of files (the Files tab): each name after its type's icon, and its
-            // check box first when files can be chosen (#39). Only rows wholly shown take a
-            // click (the one cut off under the frame doesn't).
-            if icons
-                && c == 0
-                && let Some(&ticked) = checks.and_then(|t| t.get(first + k))
-            {
-                let mut on = ticked;
-                let at = egui::pos2(x - 4.0, top + 2.0);
-                if whole && winui::row_check(ui, &clip, at, &mut on, cell, (id, first + k)) {
-                    clicked = Some(first + k);
-                }
-                x += 17.0;
+}
+
+impl Progress {
+    /// The Peers tab: each peer's country (its flag), address, client and how it is connected,
+    /// its speeds and bytes either way; the fastest first.
+    fn peers_tab(&mut self, ui: &mut Ui, p: &egui::Painter, o: Pos2, d: &crate::torrents::Details) {
+        let mut peers: Vec<&mdm_torrent::Peer> = d.peers.iter().collect();
+        peers.sort_by(|a, b| {
+            (b.down_speed + b.up_speed)
+                .total_cmp(&(a.down_speed + a.up_speed))
+                .then(b.fetched.cmp(&a.fetched))
+                .then(a.addr.cmp(&b.addr))
+        });
+        let speed = |bps: f64| {
+            if bps < 1.0 {
+                String::new()
+            } else {
+                model::rate_short(bps)
             }
-            if icons && c == 0 {
-                crate::fileicons::paint_at(
-                    ui,
-                    &clip,
-                    crate::fileicons::Kind::File(cell),
-                    egui::pos2(x - 4.0, top),
-                    16.0,
-                );
-                x += crate::fileicons::INDENT - 4.0;
-            }
-            let (rect, cut) =
-                winui::text_fit(&clip, x, top + 12.0, cell, winui::TEXT(), right_of(c));
-            // Cells hold info hashes, folders, trackers, peers: copyable (whole on hover).
-            winui::copyable(ui, rect.intersect(body), (id, first + k, c), cell, cut);
+        };
+        let rows: Vec<Vec<String>> = peers
+            .iter()
+            .map(|q| {
+                vec![
+                    // Room for the flag before it.
+                    format!("     {}", q.addr),
+                    peer_client(q),
+                    speed(q.down_speed),
+                    speed(q.up_speed),
+                    model::size(q.fetched),
+                    model::size(q.uploaded),
+                ]
+            })
+            .collect();
+        table(
+            ui,
+            p,
+            o,
+            "t-peers",
+            &PEER_HEADS,
+            &PEER_SEPS,
+            &rows,
+            false,
+            None,
+        );
+        // The flags over the room left for them, for the rows shown.
+        let first = table_first_row(ui.ctx(), "t-peers");
+        let body = r(o, 19.0, 299.0, 508.0, table_body_height(6));
+        let clip = p.with_clip_rect(body);
+        for (k, q) in peers.iter().enumerate().skip(first).take(7) {
+            let Some(ip) = q.addr.parse::<std::net::SocketAddr>().ok().map(|a| a.ip()) else {
+                continue;
+            };
+            let baseline = o.y + 299.0 + TABLE_ROW * (k - first) as f32 + 12.0;
+            crate::whereis::peer_flag(ui, &clip, ip, o.x + 24.0, baseline, k);
         }
     }
-    // The shared scroll bar (it was a thumb drawn alone, that couldn't be dragged).
-    table_scroll_bar(
-        ui,
-        key,
-        r(o, 511.0, 275.0, 17.0, body_h + 24.0),
-        rows.len(),
-        visible,
-    );
-    clicked
-}
 
-/// This frame's place of a table of `n` rows, `visible` of them shown in `body`, kept under
-/// `key`: as the download list, the wheel glides it a pixel at a time to where its notches take
-/// it (a touchpad's travel at once), where it jumped whole rows. Gives its first row drawn and
-/// how far that row is above the table's top (px, to the screen pixel so the text stays sharp).
-pub(super) fn table_scroll(
-    ui: &egui::Ui,
-    key: egui::Id,
-    body: egui::Rect,
-    n: usize,
-    visible: usize,
-) -> (usize, f32) {
-    let mut st = ui
-        .ctx()
-        .data(|d| d.get_temp::<TableScroll>(key))
-        .unwrap_or_default();
-    let max = n.saturating_sub(visible) as f32 * TABLE_ROW;
-    let (wheel, direct) = if ui.rect_contains_pointer(body) {
-        winui::wheel_travel(ui, TABLE_ROW, visible as f32)
-    } else {
-        (0.0, 0.0)
-    };
-    st.px += direct * TABLE_ROW;
-    st.glide.step(ui.ctx(), &mut st.px, wheel * TABLE_ROW, max);
-    st.px = st.px.clamp(0.0, max);
-    ui.ctx().data_mut(|d| d.insert_temp(key, st));
-    let first = (st.px / TABLE_ROW + 1e-4).floor() as usize;
-    let ppp = ui.ctx().pixels_per_point();
-    let offset = ((st.px - first as f32 * TABLE_ROW) * ppp).round().max(0.0) / ppp;
-    (first, offset)
-}
-
-/// The scroll bar of a [`table_scroll`] table, when its rows overflow: by whole rows.
-pub(super) fn table_scroll_bar(
-    ui: &mut egui::Ui,
-    key: egui::Id,
-    track: egui::Rect,
-    n: usize,
-    visible: usize,
-) {
-    if n <= visible {
-        return;
-    }
-    let mut st = ui
-        .ctx()
-        .data(|d| d.get_temp::<TableScroll>(key))
-        .unwrap_or_default();
-    let mut pos = st.px / TABLE_ROW;
-    if crate::scrollbar::bar(
-        ui,
-        key.with("bar"),
-        track,
-        true,
-        n as f32,
-        visible as f32,
-        1.0,
-        &mut pos,
+    /// The Trackers tab: each tracker, whether it works, and what it says of the swarm (peers
+    /// that have it all, peers downloading it, downloads it saw finish), asked when the tab shows
+    /// and again every few minutes (`torrents::scrapes`).
+    fn trackers_tab(
+        &mut self,
+        ui: &mut Ui,
+        p: &egui::Painter,
+        o: Pos2,
+        item: &Item,
+        d: &crate::torrents::Details,
     ) {
-        let max = n.saturating_sub(visible) as f32 * TABLE_ROW;
-        st.px = (pos.round() * TABLE_ROW).clamp(0.0, max);
-        st.glide.stop(st.px);
-        ui.ctx().data_mut(|d| d.insert_temp(key, st));
-        ui.ctx().request_repaint();
+        let heads = [
+            // i18n: column title: a server that lists the peers
+            (25.0, crate::i18n::mark("Tracker")),
+            // i18n: column title in a torrent's Trackers tab: whether the tracker answers, or why not
+            (260.0, crate::i18n::mark("Status")),
+            // i18n: column title in a torrent's Trackers tab: peers that have the whole torrent, as the tracker counts them
+            (380.0, crate::i18n::mark("Seeds")),
+            // i18n: column title in a torrent's Trackers tab: peers still downloading the torrent, as the tracker counts them
+            (425.0, crate::i18n::mark("Peers")),
+            // i18n: column title in a torrent's Trackers tab: downloads of the torrent the tracker saw finish
+            (470.0, crate::i18n::mark("Done")),
+        ];
+        let seps = [255.0, 375.0, 420.0, 465.0];
+        if d.trackers.is_empty() {
+            let rows = vec![vec![
+                crate::i18n::t("None: peers come from the DHT and other peers").into(),
+            ]];
+            table(ui, p, o, "t-trackers", &heads[..1], &[], &rows, false, None);
+            return;
+        }
+        let hash = item.torrent.as_ref().map(|t| t.hash.clone());
+        let scraped = match (&self.host, &self.rt, hash) {
+            (Some(h), Some(rt), Some(hash)) => h.scrapes(rt, &hash, ui.ctx()),
+            _ => Default::default(),
+        };
+        let rows: Vec<Vec<String>> = d
+            .trackers
+            .iter()
+            .map(|t| {
+                let said = scraped.trackers.iter().find(|(u, _)| u == t).map(|s| &s.1);
+                let n = |v: u32| crate::i18n::integer(u64::from(v));
+                match said {
+                    Some(s @ mdm_torrent::Scrape::Counts(c)) => vec![
+                        t.clone(),
+                        crate::torrents::scrape_status(s),
+                        n(c.seeds),
+                        n(c.peers),
+                        n(c.downloaded),
+                    ],
+                    Some(s) => vec![t.clone(), crate::torrents::scrape_status(s)],
+                    None if scraped.busy => {
+                        // i18n: a tracker's status in a torrent's Trackers tab while DDM asks it
+                        vec![t.clone(), crate::i18n::t("Asking...").to_owned()]
+                    }
+                    None => vec![t.clone()],
+                }
+            })
+            .collect();
+        table(ui, p, o, "t-trackers", &heads, &seps, &rows, false, None);
     }
 }

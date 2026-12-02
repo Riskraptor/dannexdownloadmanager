@@ -25,11 +25,14 @@ use librqbit::{
 pub mod blocklist;
 mod config;
 mod error;
+mod http;
 mod lookup;
+pub mod magnet;
 pub mod media;
 mod meta;
 mod names;
 mod parking;
+pub mod scrape;
 mod session;
 mod stats;
 pub mod trackers;
@@ -43,11 +46,12 @@ pub use config::{Bind, Config};
 pub use error::TorrentError;
 pub use lookup::{Lookup, LookupStatus};
 pub use meta::{
-    FileEntry, MAX_TORRENT_FILE, Meta, Source, files_from_bytes, magnet_link, read_file,
+    FileEntry, MAX_TORRENT_FILE, Meta, Source, files_from_bytes, is_private, magnet_link, read_file,
 };
 pub use parking::discard_parts;
+pub use scrape::{Counts, Scrape};
 pub use session::start::{BLOCKING_PERMITS, DHT_BOOTSTRAP};
-pub use session::{DetachedTorrent, MIN_RATE, Torrents};
+pub use session::{DetachedTorrent, MIN_RATE, SeenFiles, Torrents};
 pub use stats::{Peer, Phase, Stats, Swarm};
 
 use error::engine;
@@ -56,6 +60,6 @@ use meta::{check_bytes, safe_names};
 use parking::PARTS;
 use session::Handle;
 use stats::{
-    Checks, check_halted, chosen_of, files_of, peers_of, pieces_of, read_all, read_one, stats_of,
-    trackers_of,
+    Checks, PeerRates, check_halted, chosen_of, files_of, peers_of, pieces_of, read_all, read_one,
+    stats_of, trackers_of,
 };

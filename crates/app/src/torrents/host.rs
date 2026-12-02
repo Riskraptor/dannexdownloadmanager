@@ -63,6 +63,8 @@ pub struct Host {
     /// next one waiting (only the latest: a click after a click replaces it). A torrent never
     /// shows busy for it, so the next click isn't refused while one is applied.
     pub(super) choosing: Arc<Mutex<std::collections::HashMap<String, Option<Choice>>>>,
+    /// What each torrent's trackers said when last asked (`scrapes`), by info hash.
+    pub(super) scrapes: Arc<Mutex<std::collections::HashMap<String, super::Scraped>>>,
 }
 
 /// A Files tab choice waiting (`Host::choose`): the torrent as the list has it, its files, and
@@ -114,6 +116,7 @@ impl Host {
             outcomes: Arc::new(Mutex::new(Vec::new())),
             met: Default::default(),
             choosing: Default::default(),
+            scrapes: Default::default(),
         }
     }
 

@@ -132,6 +132,18 @@ These ship in a later version, when they're ready.
 - ✅ Why is it slow? names a slow DNS server, a proxy and the Wi-Fi itself, each with its fix
 - ✅ DDM's windows stay with DDM: questions and Download complete no longer float above other
   programs, and progress windows come back with the main window
+- ✅ Add torrent shows long names: a wider window, a Name column you can widen (double-click fits
+  it), names cut in their middle and whole on hover, the selected file's whole path under the list,
+  and whether what you ticked fits on the drive; torrents of tens of thousands of files open and
+  scroll at once, in Add torrent, the Files tab and the Torrent files window
+- ✅ Opening torrents with DDM only when you choose it: Torrent settings says which program opens
+  .torrent files and magnet links now, and Make DDM the default asks the system (Windows' Default
+  apps, Linux's desktop); DDM never takes them back from another client at its start, and the
+  Windows setup leaves its box unticked when another client has them
+- ✅ Torrents speak uTP besides TCP; a magnet link's own peers, web seeds and selected files are
+  used; the Trackers tab shows each tracker's seeds, peers and finished downloads; the Peers tab
+  shows each peer's country, speeds and connection; private torrents say so; a BitTorrent v2-only
+  torrent says why it can't be downloaded
 
 ### Being built
 

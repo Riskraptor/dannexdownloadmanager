@@ -156,6 +156,8 @@ fn meta(paths: &[(&str, u64)]) -> Meta {
         piece_length: 16384,
         torrent: Vec::new(),
         peers: Vec::new(),
+        private: false,
+        selected: None,
     }
 }
 
@@ -335,5 +337,89 @@ fn categories_without_their_own_folder_follow_general() {
     assert_eq!(
         category_folder(Category::Video, &dl, &both),
         general.join("Video")
+    );
+}
+
+/// A torrent of 50,000 files, most in one folder, builds its tree in a moment (each folder's
+/// children found through a map, each name's place read once) and lists them as before: folders
+/// first, a series' episodes in order, and each node's path in the torrent for its hover.
+#[test]
+fn a_huge_torrent_builds_its_tree_at_once() {
+    let mut paths: Vec<(String, u64)> = Vec::new();
+    for i in 0..50_000u32 {
+        paths.push((
+            format!("Clips/Clip.{:05}.S01E{:02}.mkv", 50_000 - i, i % 90 + 1),
+            1,
+        ));
+    }
+    paths.push(("Clips/Sample/sample.mkv".into(), 1));
+    paths.push(("readme.txt".into(), 1));
+    let refs: Vec<(&str, u64)> = paths.iter().map(|(p, s)| (p.as_str(), *s)).collect();
+    let m = meta(&refs);
+    let t0 = std::time::Instant::now();
+    let t = build_tree(&m);
+    let took = t0.elapsed();
+    // Unoptimized test builds take seconds for this (about 5 s); a release build a fraction of
+    // that. The tree built by scanning each folder's children and comparing names (reading both
+    // again each time) took far longer: this bound catches a return to that.
+    assert!(took < std::time::Duration::from_secs(20), "{took:?}");
+    eprintln!("50,002 files' tree in {took:?}");
+    let clips = t.iter().position(|n| n.name == "Clips").unwrap();
+    assert_eq!(t[clips].files.len(), 50_001);
+    // The folder first, then the files episode by episode.
+    let kids: Vec<&str> = t[clips]
+        .children
+        .iter()
+        .take(3)
+        .map(|c| t[*c].name.as_str())
+        .collect();
+    assert_eq!(kids[0], "Sample");
+    assert!(
+        kids[1].ends_with("S01E01.mkv") && kids[2].ends_with("S01E01.mkv"),
+        "{kids:?}"
+    );
+    let sep = std::path::MAIN_SEPARATOR;
+    let sample = t.iter().find(|n| n.name == "sample.mkv").unwrap();
+    assert_eq!(sample.path, format!("Clips{sep}Sample{sep}sample.mkv"));
+    let open = vec![true; t.len()];
+    let rows = visible_rows(&t, &open);
+    assert_eq!(rows.len(), t.len());
+}
+
+/// The Name column's edge can be dragged anywhere that leaves both columns room.
+#[test]
+fn the_name_columns_edge_keeps_both_columns() {
+    // Rows 740 px wide (the window's list less its scroll bar).
+    assert_eq!(clamp_type_at(TYPE_AT, 740.0), TYPE_AT);
+    // Dragged right to nothing: the Type and Size columns keep their room.
+    assert_eq!(clamp_type_at(0.0, 740.0), SIZE_W + 70.0);
+    // Dragged left past the names: they keep 150 px.
+    assert_eq!(clamp_type_at(700.0, 740.0), 740.0 - 150.0);
+}
+
+/// Whether what is ticked fits: the drive's free space with DDM's margin, and FAT32's 4 GB a
+/// file, said in words.
+#[test]
+fn the_drive_says_whether_the_files_fit() {
+    use super::space::{Fit, fit_on};
+    let vol = |free: u64, fs: &str| mdm_engine::disk::Volume {
+        free,
+        file_system: fs.into(),
+    };
+    assert_eq!(
+        fit_on(&vol(100 << 30, "NTFS"), 10 << 30, 5 << 30),
+        Fit::Fits(100 << 30)
+    );
+    let Fit::Refused(why) = fit_on(&vol(1 << 30, "NTFS"), 10 << 30, 5 << 30) else {
+        panic!("doesn't fit")
+    };
+    assert!(why.contains("not enough disk space"), "{why}");
+    let Fit::Refused(why) = fit_on(&vol(100 << 30, "FAT32"), 10 << 30, 5 << 30) else {
+        panic!("a 5 GB file on FAT32")
+    };
+    assert!(why.contains("FAT32"), "{why}");
+    assert_eq!(
+        fit_on(&vol(100 << 30, "exFAT"), 10 << 30, 5 << 30),
+        Fit::Fits(100 << 30)
     );
 }

@@ -245,3 +245,46 @@ fn torrent_files_are_marked_from_the_internet() {
     );
     assert!(!dir.path().join("gone.bin").exists(), "nothing created");
 }
+
+/// The Files tab's rows come from the torrent's files as shared (no copy each frame): in its
+/// order, padding left out, each one's choice and bytes there; a chosen list of tens of thousands
+/// is a set to ask.
+#[test]
+fn the_files_tabs_rows_are_read_in_place() {
+    use std::sync::Arc;
+    let entry = |p: &str, size: u64, padding: bool| mdm_torrent::FileEntry {
+        path: p.into(),
+        size,
+        padding,
+    };
+    let d = Details {
+        entries: Arc::new(vec![
+            entry("b.mkv", 10, false),
+            entry(".pad/1", 5, true),
+            entry("a.mkv", 20, false),
+        ]),
+        order: Arc::new(vec![2, 0]),
+        chosen: vec![false, false, true],
+        done: vec![3, 0, 99],
+        piece_length: 16384,
+        private: false,
+        peers: Vec::new(),
+        trackers: Vec::new(),
+        pieces: Vec::new(),
+        stats: None,
+    };
+    assert_eq!(d.len(), 2);
+    let (i, f, on, done) = d.file(0).unwrap();
+    assert_eq!(
+        (i, f.path.to_str().unwrap(), on, done),
+        (2, "a.mkv", true, 20)
+    );
+    let (i, _, on, done) = d.file(1).unwrap();
+    assert_eq!((i, on, done), (0, false, 3));
+    assert!(d.file(2).is_none());
+    assert_eq!(d.files().map(|f| f.0).collect::<Vec<_>>(), [2, 0]);
+    let many: Vec<usize> = (0..60_000).collect();
+    let set = chosen_set(Some(&many)).unwrap();
+    assert!(set.contains(&59_999) && !set.contains(&60_000));
+    assert!(chosen_set(None).is_none());
+}

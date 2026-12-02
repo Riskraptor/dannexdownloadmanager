@@ -83,7 +83,7 @@ PAIRS = re.compile(r"const SHORTCUTS: \[\(&str, &str\); \d+\] = \[(.*?)\];", re.
 # rustfmt puts a long pair on its own lines with a trailing comma.
 PAIR = re.compile(r"\(\s*" + LIT + r"\s*,\s*" + LIT + r"\s*,?\s*\)")
 # Units craft-i18n looks up for sizes and speeds (model.rs).
-UNITS = ["{n} KB", "{n} MB", "{n} GB", "{n} KB/sec", "{n} MB/sec"]
+UNITS = ["{n} KB", "{n} MB", "{n} GB", "{n} KB/sec", "{n} MB/sec", "{n} KB/s", "{n} MB/s"]
 
 # What a text given to each call is.
 ROLES = {
@@ -142,6 +142,8 @@ PLACES = {
     "toolbar.rs": "the toolbar and its Customize toolbar window (View → Toolbar)",
     "torrentdlg.rs": "the Add torrent window",
     "torrents.rs": "torrent downloads",
+    "assoc.rs": "Torrent settings (which program opens .torrent files and magnet links)",
+    "torrentfiles.rs": "a torrent's Torrent files window (the list's right-click, Torrent → Files...)",
     "tray.rs": "the tray icon's menu",
     "videodlg.rs": "the Download video window",
     "winui.rs": "standard windows",

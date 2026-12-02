@@ -37,9 +37,40 @@ impl Torrents {
     /// Its files (as in `Meta::files`), which are chosen (None: all), and the piece size, as
     /// last read. Never waits, as [`Self::seen`].
     pub fn seen_files(&self, hash: &str) -> Option<(Vec<FileEntry>, Option<Vec<usize>>, u32)> {
+        let (files, chosen, piece) = self.seen_files_shared(hash)?;
+        Some((files.to_vec(), chosen, piece))
+    }
+
+    /// [`Self::seen_files`] without copying the list: a torrent's files are read from its
+    /// metadata once (they never change), and shared from then on. The progress window asks at
+    /// every frame, and a torrent of tens of thousands of files was read again each time.
+    pub fn seen_files_shared(&self, hash: &str) -> Option<SeenFiles> {
         let seen = self.watch.get(hash)?;
-        let (files, piece) = files_of(seen.handle.as_ref()?)?;
+        let key = hash.to_ascii_lowercase();
+        let cached = self.files_cache.lock().unwrap().get(&key).cloned();
+        let (files, piece) = match cached {
+            Some(c) => c,
+            None => {
+                let (files, piece) = files_of(seen.handle.as_ref()?)?;
+                let made = (Arc::new(files), piece);
+                let mut cache = self.files_cache.lock().unwrap();
+                // Torrents come and go: a few hundred kept at most.
+                if cache.len() > 256 {
+                    cache.clear();
+                }
+                cache.insert(key, made.clone());
+                made
+            }
+        };
         Some((files, seen.chosen.clone(), piece))
+    }
+
+    /// Whether it is private (BEP 27: its peers come from its trackers only), from its metadata.
+    /// Never waits, as [`Self::seen`].
+    pub fn seen_private(&self, hash: &str) -> bool {
+        self.handle(hash)
+            .and_then(|h| h.with_metadata(|m| m.info.info().private).ok())
+            .unwrap_or(false)
     }
 
     /// Its peers, trackers and pieces as last read; asking keeps them read for 2 s more (the
@@ -72,6 +103,40 @@ impl Torrents {
         let h = self.session.get(id(hash).ok()?)?;
         let (files, piece) = files_of(&h)?;
         Some((files, chosen_of(&h), piece))
+    }
+
+    /// What each of its trackers says of its swarm now (`scrape`: seeds, peers, finished
+    /// downloads), asked together, in the order of [`Self::trackers`]. Waits for the slowest, at
+    /// most [`scrape::TIMEOUT`]; never on the window's thread.
+    pub async fn scrape(&self, hash: &str) -> Vec<(String, Scrape)> {
+        let trackers = match id(hash).ok().and_then(|i| self.session.get(i)) {
+            Some(h) => trackers_of(&h),
+            None => return Vec::new(),
+        };
+        let Some(client) = self.http.clone() else {
+            let why = Scrape::Failed("no HTTP client".into());
+            return trackers.into_iter().map(|t| (t, why.clone())).collect();
+        };
+        let mut asks = tokio::task::JoinSet::new();
+        for (k, t) in trackers.iter().enumerate() {
+            let (t, hash, client) = (t.clone(), hash.to_owned(), client.clone());
+            let (proxied, bind, local) = (self.proxied, self.bind_ip, self.local);
+            asks.spawn(async move {
+                (
+                    k,
+                    scrape::ask(&t, &hash, &client, proxied, bind, local).await,
+                )
+            });
+        }
+        let mut got: Vec<Option<Scrape>> = vec![None; trackers.len()];
+        while let Some(Ok((k, s))) = asks.join_next().await {
+            got[k] = Some(s);
+        }
+        trackers
+            .into_iter()
+            .zip(got)
+            .map(|(t, s)| (t, s.unwrap_or(Scrape::Failed("stopped".into()))))
+            .collect()
     }
 
     pub fn trackers(&self, hash: &str) -> Vec<String> {

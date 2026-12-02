@@ -176,3 +176,37 @@ fn switching_tabs_keeps_window_height_constant() {
     p.tab = Tab::Completion;
     assert_eq!(p.status_drop(), RENAME_DROP);
 }
+
+/// A torrent's peers say how they are connected when it isn't plain TCP, after their program.
+#[test]
+fn a_peers_client_says_how_it_is_connected() {
+    let peer = |client: Option<&str>, kind: Option<&str>| mdm_torrent::Peer {
+        addr: "203.0.113.9:51413".into(),
+        client: client.map(str::to_owned),
+        fetched: 0,
+        uploaded: 0,
+        kind: kind.map(str::to_owned),
+        down_speed: 0.0,
+        up_speed: 0.0,
+    };
+    use super::torrent::peer_client;
+    assert_eq!(
+        peer_client(&peer(Some("qBittorrent 5.1.0"), Some("tcp"))),
+        "qBittorrent 5.1.0"
+    );
+    assert_eq!(
+        peer_client(&peer(Some("\u{b5}Torrent 3.6.0"), Some("utp"))),
+        "\u{b5}Torrent 3.6.0 (uTP)"
+    );
+    assert_eq!(peer_client(&peer(None, Some("utp"))), "uTP");
+    assert_eq!(peer_client(&peer(Some("x"), Some("socks"))), "x (SOCKS5)");
+    assert_eq!(peer_client(&peer(None, None)), "");
+}
+
+/// A speed in a narrow column: one decimal for MB/s, none for KB/s.
+#[test]
+fn speeds_in_a_narrow_column() {
+    assert_eq!(model::rate_short(1.5 * 1024.0 * 1024.0), "1.5 MB/s");
+    assert_eq!(model::rate_short(512.0 * 1024.0), "512 KB/s");
+    assert_eq!(model::rate_short(100.0), "0 KB/s");
+}
