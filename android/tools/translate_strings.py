@@ -1,16 +1,19 @@
 """Translate DDM for Android's texts (app/src/main/res/values/strings.xml) into the desktop app's
 languages (i18n/languages.tsv), through the Claude API (tools/i18n/claude.py: the key, the model).
 
-    python android/tools/translate_strings.py --all              # every language, as one batch
+    python android/tools/translate_strings.py --all              # every language, at once
     python android/tools/translate_strings.py --langs de,ar      # some
     python android/tools/translate_strings.py --all --dry-run    # what would be sent
+    python android/tools/translate_strings.py --all --batch      # as one Message Batch: half the
+                                                                 # price, up to an hour
     python android/tools/translate_strings.py --collect          # a batch sent before, read again
 
 Only the texts a language lacks, or whose English changed since they were translated
 (android/i18n/english.json keeps the English each was translated from), and those that kept
-their English last time (kept-english.json), are sent. They go as one
-Message Batch (half the price; most are done within the hour; --live asks at once instead), and
-the batch's id is kept in target/android-i18n/ so --collect reads its answers if this stopped.
+their English last time (kept-english.json), are sent, in parallel at once (the owner's rule: fast,
+on Claude Haiku). --batch sends them as one Message Batch instead (half the price, most done
+within the hour), its id kept in target/android-i18n/ so --collect reads its answers if this
+stopped.
 
 Every answer is checked in plain code before it is written: the format placeholders (%1$s, %d,
 %%) exactly as the English has them, every plural form with the number, and the desktop catalogs'
@@ -290,7 +293,7 @@ def main():
     ap.add_argument("--langs")
     ap.add_argument("--all", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
-    ap.add_argument("--live", action="store_true", help="ask at once instead of in a batch (full price)")
+    ap.add_argument("--batch", action="store_true", help="one Message Batch: half the price, up to an hour")
     ap.add_argument("--collect", action="store_true", help="read the answers of the batch sent last")
     ap.add_argument("--budget", type=float, default=80.0)
     ap.add_argument("--workers", type=int, default=16)
@@ -332,7 +335,7 @@ def main():
     spend = tr.Spend(args.budget)
     WORK.mkdir(parents=True, exist_ok=True)
     answers = {}
-    if not args.live:
+    if args.batch or args.collect:
         from anthropic.types.message_create_params import MessageCreateParamsNonStreaming
         from anthropic.types.messages.batch_create_params import Request
 

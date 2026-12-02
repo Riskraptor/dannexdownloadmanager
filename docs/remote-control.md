@@ -5,6 +5,10 @@ computer where DDM is: paste a link or a magnet link, send a `.torrent` file, se
 its progress, and pause, start or remove downloads. Your phone opens a small page that DDM
 itself serves; nothing is installed on the phone, and no outside service is involved.
 
+On Android, [DDM for Android](https://dannex.kavangi.co.ke/android.html) does more: it downloads on
+the phone too, and reaches your computer from anywhere, not only at home (see [From
+anywhere](#from-anywhere)). It pairs the same way, with the QR code below.
+
 The remote control is **off until you turn it on**, it answers **only phones and computers you
 paired** with a code DDM shows, and it listens **only on your local network** (your Wi-Fi or your
 cable), never on an address the internet can reach.
@@ -66,7 +70,9 @@ Download video window opens there). Tick **Always use this for videos** to stop 
 Send a link from any app on the phone (YouTube, the browser, WhatsApp) straight to DDM: **⋮ →
 Share from other apps** shows the steps for your phone.
 
-- **Android**: DDM installs as an app and appears in the share menu (**Share → Dannex**). Chrome
+- **Android**: [DDM for Android](https://dannex.kavangi.co.ke/android.html) is in the share menu
+  as soon as it's installed (**Share → Download with DDM**). Without it, the page itself installs
+  as an app and appears in the share menu (**Share → Dannex**). Chrome
   installs only a page it trusts, so the first time, let the phone trust your DDM: **Get DDM's
   certificate**, then **Settings → Security → Encryption & credentials → Install a certificate →
   CA certificate**, and choose the file. Open the page again and tap **Install**.

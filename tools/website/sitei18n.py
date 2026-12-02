@@ -22,7 +22,9 @@ import functools
 import hashlib
 import html
 import json
+import os
 import re
+import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -590,7 +592,18 @@ class Catalog:
                "note": "Machine translation of the website (tools/website/translate_site.py); "
                        "fix a row's text to improve it.",
                "segments": rows}
-        self.path.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", "utf-8", newline="\n")
+        # Written beside it, then swapped in: a reader never sees half a catalog. Windows refuses a
+        # file another program (a virus scanner) briefly holds: tried again a few times.
+        tmp = self.path.with_suffix(".json.tmp")
+        tmp.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", "utf-8", newline="\n")
+        for attempt in range(10):
+            try:
+                os.replace(tmp, self.path)
+                return
+            except OSError:
+                if attempt == 9:
+                    raise
+                time.sleep(0.3 * (attempt + 1))
 
 
 def translate_doc(doc: str, cat: Catalog, missing: list[Segment] | None = None) -> str:
