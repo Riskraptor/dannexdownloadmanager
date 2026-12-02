@@ -20,9 +20,14 @@ use crate::Inner;
 use crate::pairing::Check;
 
 mod assets;
+mod files;
 mod offered;
+mod outbox;
 mod search;
 mod shared;
+mod uploads;
+
+pub(crate) use outbox::{outbox_json, tell_outbox};
 
 /// The largest .torrent file taken (as the app's own limit, mdm_torrent::MAX_TORRENT_FILE).
 const MAX_TORRENT: usize = 10 << 20;
@@ -97,6 +102,23 @@ fn pages(state: Arc<State>) -> Router {
         .route("/api/search/now", post(search::now))
         .route("/api/search/{hash}", get(search::details))
         .route("/api/sent/done", post(offered::done))
+        .route("/api/file/{id}", get(files::file))
+        .route("/api/node", post(node))
+        .route("/api/upload", post(uploads::start))
+        .route(
+            "/api/upload/{id}",
+            get(uploads::status)
+                .put(uploads::piece)
+                .delete(uploads::cancel)
+                // A piece is written as it comes: no body limit (its range bounds it).
+                .layer(DefaultBodyLimit::disable()),
+        )
+        .route("/api/outbox", get(outbox::list))
+        .route(
+            "/api/outbox/{id}",
+            get(outbox::file).delete(outbox::received),
+        )
+        .route("/api/events", get(outbox::events))
         .route("/get/{id}/{key}/{name}", get(offered::file))
         .layer(DefaultBodyLimit::max(MAX_BODY))
         .with_state(state)
@@ -205,7 +227,20 @@ impl FromRequestParts<Arc<State>> for Paired {
             .and_then(|v| v.strip_prefix("Bearer "))
             .map(str::trim)
             .filter(|t| !t.is_empty() && t.len() <= 128);
-        let device = token.and_then(|t| s.inner.devices.lock().unwrap().check(t));
+        let from = parts
+            .extensions
+            .get::<ConnectInfo<Peer>>()
+            .map(|c| c.0.0.ip());
+        let device = token.and_then(|t| s.inner.devices.lock().unwrap().check(t, from));
+        // From anywhere (crate::reach): only with the token of the device whose node connected.
+        let over = parts.extensions.get::<crate::reach::ReachNode>();
+        let device = device.filter(|d| {
+            over.is_none_or(|n| {
+                d.node
+                    .as_deref()
+                    .is_some_and(|m| m.eq_ignore_ascii_case(&n.0))
+            })
+        });
         match device {
             Some(d) => Ok(Paired(d.id)),
             None => Err(error(StatusCode::UNAUTHORIZED, "not-paired")),
@@ -215,17 +250,22 @@ impl FromRequestParts<Arc<State>> for Paired {
 
 /// Hand `cmd` (marked remote) to the app and answer with what it says.
 pub(super) async fn ask(s: &State, cmd: mdm_ipc::Command) -> Response {
-    match ask_line(s, cmd).await {
+    match ask_app(&s.inner, cmd).await {
         Some(a) => json(a),
         None => error(StatusCode::SERVICE_UNAVAILABLE, "no-answer"),
     }
 }
 
 /// Hand `cmd` (marked remote) to the app: its answer's line, or None when it didn't answer in
-/// time.
-pub(super) async fn ask_line(s: &State, mut cmd: mdm_ipc::Command) -> Option<String> {
+/// time (the search routes' answers are read from it).
+pub(super) async fn ask_line(s: &State, cmd: mdm_ipc::Command) -> Option<String> {
+    ask_app(&s.inner, cmd).await
+}
+
+/// What the app answers `cmd` (marked remote), within [`ANSWER_WAIT`].
+pub(crate) async fn ask_app(inner: &Inner, mut cmd: mdm_ipc::Command) -> Option<String> {
     cmd.remote = true;
-    let sink = s.inner.sink.clone();
+    let sink = inner.sink.clone();
     tokio::task::spawn_blocking(move || sink.ask(cmd, ANSWER_WAIT))
         .await
         .ok()
@@ -249,6 +289,9 @@ struct PairBody {
     code: String,
     #[serde(default)]
     name: String,
+    /// The device's iroh NodeId: it reaches this DDM from any network with it (crate::reach).
+    #[serde(default)]
+    node: Option<String>,
 }
 
 async fn pair(
@@ -260,13 +303,24 @@ async fn pair(
     match check {
         Check::Right => {
             let (device, token) = s.inner.devices.lock().unwrap().add(&b.name);
+            if let Some(n) = &b.node {
+                s.inner.devices.lock().unwrap().set_node(&device.id, n);
+            }
             s.inner.pairing.lock().unwrap().done(&device.name);
             tracing::info!("remote control: {} paired ({})", device.name, peer.0.ip());
             // The app shows it (Options' list, the pairing window).
             s.inner.sink.wake();
+            // `computer`: this DDM's id, as its mDNS records' `id` says it (crate::advert).
+            let computer = {
+                let st = s.inner.state.lock().unwrap();
+                s.inner.own_id(&st).unwrap_or_default()
+            };
             json(
-                serde_json::json!({ "token": token, "id": device.id, "name": device.name })
-                    .to_string(),
+                serde_json::json!({
+                    "token": token, "id": device.id, "name": device.name, "computer": computer,
+                    "node": s.inner.reach.lock().unwrap().running.as_ref().map(|r| r.node_id()),
+                })
+                .to_string(),
             )
         }
         Check::Wrong { left } => {
@@ -398,6 +452,28 @@ async fn queue(s: S, _: Paired, axum::Json(b): axum::Json<QueueBody>) -> Respons
         },
     )
     .await
+}
+
+#[derive(Deserialize)]
+struct NodeBody {
+    node: String,
+}
+
+/// A paired device gives its iroh NodeId (one paired before reach, or with a new one): it
+/// reaches this DDM from any network from now on. Answered with this DDM's own.
+async fn node(s: S, Paired(id): Paired, axum::Json(b): axum::Json<NodeBody>) -> Response {
+    if !s.inner.devices.lock().unwrap().set_node(&id, &b.node) {
+        return error(StatusCode::BAD_REQUEST, "bad-node");
+    }
+    let own = s
+        .inner
+        .reach
+        .lock()
+        .unwrap()
+        .running
+        .as_ref()
+        .map(|r| r.node_id());
+    json(serde_json::json!({ "node": own }).to_string())
 }
 
 /// The device unpairs itself (the page's Forget this device).

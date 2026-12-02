@@ -1,0 +1,27 @@
+[package]
+name = "mdm-reach"
+description = "Dannex Download Manager reached from anywhere: a paired phone or DDM reaches the remote control's HTTPS on any network, over iroh (QUIC with hole punching, relays as a fallback, end-to-end encrypted)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[dependencies]
+# Peer-to-peer QUIC dialled by public key (MIT OR Apache-2.0): with aws-lc-rs, the crypto library
+# rustls already brings (not ring); its port mapping (UPnP, NAT-PMP, PCP) helps direct paths.
+iroh = { version = "1.5.0", default-features = false, features = ["tls-aws-lc-rs", "portmapper"] }
+mdm-ipc.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+url.workspace = true
+
+[dev-dependencies]
+# A relay server on 127.0.0.1 for the tests (iroh's own test helpers).
+iroh = { version = "1.5.0", default-features = false, features = ["tls-aws-lc-rs", "test-utils"] }
+tempfile.workspace = true
+tokio = { workspace = true, features = ["test-util"] }
+
+[lints]
+workspace = true

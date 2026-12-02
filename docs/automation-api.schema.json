@@ -211,6 +211,42 @@
       ],
       "type": "object"
     },
+    "FileAnswer": {
+      "description": "`{\"query\": \"file\", \"ids\": [id]}`: where download `id`'s file can be read now. The remote\ncontrol asks it for `GET /api/file/{id}` (a paired phone plays the file), and never gives a\npath to the phone: only its bytes.",
+      "properties": {
+        "file": {
+          "description": "The file's name (its type is told by it).",
+          "type": "string"
+        },
+        "part": {
+          "description": "The file a download under way writes to (its `.ddm.part`), while it runs: the bytes its\nmain server sent can be read as they come.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "path": {
+          "description": "The finished file, when the download is complete and it is one file (not a torrent's\nfolder) that is there.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "size": {
+          "description": "Its size in bytes; null while unknown.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "file"
+      ],
+      "type": "object"
+    },
     "ListAnswer": {
       "description": "`{\"query\": \"list\"}`: every download, and the total speed.",
       "properties": {
@@ -256,6 +292,75 @@
       "required": [
         "downloads",
         "speed"
+      ],
+      "type": "object"
+    },
+    "NoSpace": {
+      "description": "`507` when the computer has no room for an upload.",
+      "properties": {
+        "free": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "need": {
+          "description": "Bytes needed, and free where it would go.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "why": {
+          "description": "`no-space`.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "why",
+        "need",
+        "free"
+      ],
+      "type": "object"
+    },
+    "OutboxItem": {
+      "description": "One item the computer sent this phone (`GET /api/outbox`): a file to save, or a link to\ndownload itself.",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "description": "`file` or `link`.",
+          "type": "string"
+        },
+        "mime": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "size": {
+          "description": "A file's size; none for a link.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "url": {
+          "description": "A link's address (the phone downloads it); none for a file, which is\n`GET /api/outbox/{id}`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "kind"
       ],
       "type": "object"
     },
@@ -507,7 +612,7 @@
         },
         "query": {
           "default": null,
-          "description": "Automation API (off by default, beyond IDM): `\"list\"` asks for every download as JSON.",
+          "description": "Automation API (off by default, beyond IDM): `\"list\"` asks for every download as JSON;\n`\"file\"` with one id in `ids`, for where that download's file can be read now (a\n[`api::FileAnswer`]: what the remote control streams to a paired phone, `/api/file/{id}`).",
           "type": [
             "string",
             "null"
@@ -929,6 +1034,73 @@
       ],
       "type": "object"
     },
+    "UploadStart": {
+      "description": "`POST /api/upload`: a file the phone sends this computer.",
+      "properties": {
+        "mime": {
+          "default": null,
+          "description": "Its media type, as the phone knows it.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "name": {
+          "description": "Its name (a name only: any folder in it is dropped).",
+          "type": "string"
+        },
+        "size": {
+          "description": "Its size in bytes.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "name",
+        "size"
+      ],
+      "type": "object"
+    },
+    "UploadStatus": {
+      "description": "An upload as the computer has it (`POST /api/upload`'s answer, `GET /api/upload/{id}`).",
+      "properties": {
+        "complete": {
+          "description": "It is whole and in place: in the list as a finished download.",
+          "type": "boolean"
+        },
+        "have": {
+          "description": "The parts it holds, `start-end` (inclusive) separated by commas: what is left goes in\n`PUT /api/upload/{id}` pieces. Empty: nothing yet.",
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "saved_in": {
+          "description": "Once complete: the name of the folder it is in on the computer (its name only, never a\npath), for \"Saved on <computer> in <folder>\".",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "size": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "size",
+        "have",
+        "complete"
+      ],
+      "type": "object"
+    },
     "VideoChoice": {
       "description": "One quality the browser's quality menu offers.",
       "properties": {
@@ -1086,6 +1258,6 @@
   "$id": "https://dannex.kavangi.co.ke/automation-api.schema.json",
   "$ref": "#/$defs/Request",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "description": "One JSON line to the port in ipc.json (on 127.0.0.1), one line back. A request is `Request`. A command (an address to add, start_queue) is answered `ok`; a question is answered with the JSON object for it (`ListAnswer`, `ActAnswer`, `ApiAnswer`) or an `ErrorAnswer`. A wrong token is answered `denied`, an app that doesn't answer within 2 seconds `timeout`. A browser's own download (`browser_waits`, sent by its native host) whose address the user just chose to download with the browser is answered `handed-back`. The browser's quality menu (`video_lookup`, `video_poll`, `video_pick`, `video_cancel`, sent by its native host) is answered with a `VideoLookupAnswer`. Torrent search (`search`, `search_details`, `search_now`) is answered with a `SearchAnswer`, a `SearchDetails` or a `SearchNowAnswer`, or an `ErrorAnswer` whose code is `search-off` while it is off in DDM. Guide: https://github.com/Riskraptor/dannexdownloadmanager/blob/main/docs/command-line.md#the-automation-api",
+  "description": "One JSON line to the port in ipc.json (on 127.0.0.1), one line back. A request is `Request`. A command (an address to add, start_queue) is answered `ok`; a question is answered with the JSON object for it (`ListAnswer`, `FileAnswer`, `ActAnswer`, `ApiAnswer`) or an `ErrorAnswer`. A wrong token is answered `denied`, an app that doesn't answer within 2 seconds `timeout`. A browser's own download (`browser_waits`, sent by its native host) whose address the user just chose to download with the browser is answered `handed-back`. The browser's quality menu (`video_lookup`, `video_poll`, `video_pick`, `video_cancel`, sent by its native host) is answered with a `VideoLookupAnswer`. Torrent search (`search`, `search_details`, `search_now`) is answered with a `SearchAnswer`, a `SearchDetails` or a `SearchNowAnswer`, or an `ErrorAnswer` whose code is `search-off` while it is off in DDM. Guide: https://github.com/Riskraptor/dannexdownloadmanager/blob/main/docs/command-line.md#the-automation-api",
   "title": "Dannex Download Manager automation API"
 }

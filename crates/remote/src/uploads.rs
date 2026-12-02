@@ -1,0 +1,322 @@
+//! Files a paired device sends this computer (phone → PC, `/api/upload`): started with their
+//! name and size, sent in pieces (`Content-Range`, any order, again after a drop: what came is
+//! kept), each written straight to the disk (memory stays flat whatever the size), into a part
+//! file beside where the file goes (the app says where: its category's folder, numbered as a
+//! download would be). Whole, it takes its name there and the app lists it as a finished download
+//! from that device. Kept in `remote/uploads.json` across restarts; one left unfinished for a week
+//! is dropped with its part. No path ever comes from the device: only a name, cleaned.
+
+use std::path::{Path, PathBuf};
+use std::time::{SystemTime, UNIX_EPOCH};
+
+use serde::{Deserialize, Serialize};
+
+/// The largest file taken (1 TiB), and the most unfinished uploads a device may have at once.
+pub const SIZE_MOST: u64 = 1 << 40;
+pub const OPEN_MOST: usize = 16;
+/// An unfinished upload left this long is dropped.
+const KEPT_SECS: u64 = 7 * 24 * 3600;
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+pub struct Upload {
+    pub id: String,
+    /// The device sending it (its id), and its name as paired.
+    pub device: String,
+    pub device_name: String,
+    pub name: String,
+    pub size: u64,
+    #[serde(default)]
+    pub mime: Option<String>,
+    /// Where it goes, and the part file it is written to meanwhile.
+    pub dest: PathBuf,
+    pub part: PathBuf,
+    /// What came, `[from, to)`, in order, merged.
+    #[serde(default)]
+    pub have: Vec<(u64, u64)>,
+    #[serde(default)]
+    pub complete: bool,
+    /// When it was started or last sent to, seconds since 1970.
+    pub at: u64,
+}
+
+impl Upload {
+    /// Whether every byte came.
+    pub fn whole(&self) -> bool {
+        self.size == 0 || self.have == [(0, self.size)]
+    }
+
+    pub fn status(&self) -> mdm_ipc::phone::UploadStatus {
+        mdm_ipc::phone::UploadStatus {
+            id: self.id.clone(),
+            name: self.name.clone(),
+            size: self.size,
+            have: ranges_text(&self.have),
+            complete: self.complete,
+            saved_in: self
+                .complete
+                .then(|| self.dest.parent()?.file_name())
+                .flatten()
+                .map(|n| n.to_string_lossy().into_owned()),
+        }
+    }
+}
+
+fn now() -> u64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0, |d| d.as_secs())
+}
+
+#[derive(Default)]
+pub struct Uploads {
+    file: Option<PathBuf>,
+    list: Vec<Upload>,
+}
+
+impl Uploads {
+    /// The uploads kept in `file`; the ones left a week dropped with their parts.
+    pub fn load(file: Option<PathBuf>) -> Uploads {
+        let list = file
+            .as_deref()
+            .and_then(|f| std::fs::read(f).ok())
+            .and_then(|b| serde_json::from_slice(&b).ok())
+            .unwrap_or_default();
+        let mut u = Uploads { file, list };
+        u.prune();
+        u
+    }
+
+    fn save(&self) {
+        if let Some(f) = &self.file
+            && let Ok(json) = serde_json::to_vec(&self.list)
+        {
+            let _ = mdm_ipc::private_write(f, &json);
+        }
+    }
+
+    fn prune(&mut self) {
+        let oldest = now().saturating_sub(KEPT_SECS);
+        let (keep, old): (Vec<Upload>, Vec<Upload>) = std::mem::take(&mut self.list)
+            .into_iter()
+            .partition(|u| u.complete || u.at >= oldest);
+        for u in old {
+            let _ = std::fs::remove_file(&u.part);
+        }
+        // Finished ones are kept a day (the phone may ask how it went), then forgotten.
+        let day = now().saturating_sub(24 * 3600);
+        self.list = keep
+            .into_iter()
+            .filter(|u| !u.complete || u.at >= day)
+            .collect();
+    }
+
+    /// The unfinished upload of `name` and `size` from `device`, to go on with.
+    pub fn resumable(&self, device: &str, name: &str, size: u64) -> Option<Upload> {
+        self.list
+            .iter()
+            .find(|u| !u.complete && u.device == device && u.name == name && u.size == size)
+            .cloned()
+    }
+
+    /// How many unfinished uploads `device` has.
+    pub fn open_of(&self, device: &str) -> usize {
+        self.list
+            .iter()
+            .filter(|u| !u.complete && u.device == device)
+            .count()
+    }
+
+    pub fn add(&mut self, u: Upload) {
+        self.prune();
+        self.list.push(u);
+        self.save();
+    }
+
+    /// Upload `id` of `device`.
+    pub fn get(&self, id: &str, device: &str) -> Option<Upload> {
+        self.list
+            .iter()
+            .find(|u| u.id == id && u.device == device)
+            .cloned()
+    }
+
+    /// `[from, to)` of upload `id` came: noted (saved). Its state now.
+    pub fn received(&mut self, id: &str, from: u64, to: u64) -> Option<Upload> {
+        let u = self.list.iter_mut().find(|u| u.id == id)?;
+        if to > from {
+            u.have.push((from, to.min(u.size)));
+            u.have = merged(std::mem::take(&mut u.have));
+        }
+        u.at = now();
+        let u = u.clone();
+        self.save();
+        Some(u)
+    }
+
+    /// Upload `id` is in place at `dest`.
+    pub fn finished(&mut self, id: &str, dest: &Path) {
+        if let Some(u) = self.list.iter_mut().find(|u| u.id == id) {
+            u.complete = true;
+            u.dest = dest.to_owned();
+            u.at = now();
+        }
+        self.save();
+    }
+
+    /// Cancelled: forgotten, its part deleted.
+    pub fn remove(&mut self, id: &str) -> Option<Upload> {
+        let at = self.list.iter().position(|u| u.id == id)?;
+        let u = self.list.remove(at);
+        if !u.complete {
+            let _ = std::fs::remove_file(&u.part);
+        }
+        self.save();
+        Some(u)
+    }
+}
+
+/// `[from, to)` ranges sorted and merged.
+pub fn merged(mut r: Vec<(u64, u64)>) -> Vec<(u64, u64)> {
+    r.retain(|(a, b)| b > a);
+    r.sort_unstable();
+    let mut out: Vec<(u64, u64)> = Vec::new();
+    for (a, b) in r {
+        match out.last_mut() {
+            Some(last) if a <= last.1 => last.1 = last.1.max(b),
+            _ => out.push((a, b)),
+        }
+    }
+    out
+}
+
+/// Ranges as `start-end` (inclusive), separated by commas.
+pub fn ranges_text(r: &[(u64, u64)]) -> String {
+    r.iter()
+        .map(|(a, b)| format!("{a}-{}", b - 1))
+        .collect::<Vec<_>>()
+        .join(",")
+}
+
+/// `Content-Range: bytes a-b/total`: the first and last byte, and the total.
+pub fn content_range(header: &str) -> Option<(u64, u64, u64)> {
+    let spec = header.trim().strip_prefix("bytes")?.trim();
+    let (range, total) = spec.split_once('/')?;
+    let (a, b) = range.trim().split_once('-')?;
+    let (a, b, total): (u64, u64, u64) = (
+        a.trim().parse().ok()?,
+        b.trim().parse().ok()?,
+        total.trim().parse().ok()?,
+    );
+    (a <= b && b < total).then_some((a, b, total))
+}
+
+/// A file name as the device gave it, made safe to save on any system: its last part only (no
+/// folder), no control characters or characters Windows refuses, no dots or spaces at its end,
+/// not a device name Windows keeps (CON, NUL…), at most 200 characters; "file" when nothing is
+/// left.
+pub fn clean_name(name: &str) -> String {
+    let base = name.rsplit(['/', '\\']).next().unwrap_or(name);
+    let mut s: String = base
+        .chars()
+        .map(|c| {
+            if c.is_control() || matches!(c, '<' | '>' | ':' | '"' | '|' | '?' | '*') {
+                '_'
+            } else {
+                c
+            }
+        })
+        .take(200)
+        .collect();
+    while s.ends_with(['.', ' ']) {
+        s.pop();
+    }
+    let s = s.trim_start().to_owned();
+    let stem = s.split('.').next().unwrap_or("").to_ascii_uppercase();
+    let reserved = matches!(stem.as_str(), "CON" | "PRN" | "AUX" | "NUL")
+        || ((stem.starts_with("COM") || stem.starts_with("LPT"))
+            && stem.len() == 4
+            && stem.as_bytes()[3].is_ascii_digit());
+    if s.is_empty() || s == ".." {
+        "file".into()
+    } else if reserved {
+        format!("_{s}")
+    } else {
+        s
+    }
+}
+
+/// The part file an upload to `dest` is written to meanwhile (as a download's: `.ddm.part`).
+pub fn part_of(dest: &Path) -> PathBuf {
+    mdm_engine::naming::part_path(dest)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn names_from_a_phone_are_safe() {
+        assert_eq!(clean_name("../../etc/passwd"), "passwd");
+        assert_eq!(clean_name("C:\\Windows\\a.exe"), "a.exe");
+        assert_eq!(clean_name("photo: \"best\"?.jpg"), "photo_ _best__.jpg");
+        assert_eq!(clean_name("con.txt"), "_con.txt");
+        assert_eq!(clean_name("COM1"), "_COM1");
+        assert_eq!(clean_name("COMMENT.txt"), "COMMENT.txt");
+        assert_eq!(clean_name("x. . "), "x");
+        assert_eq!(clean_name(".."), "file");
+        assert_eq!(clean_name(""), "file");
+        assert_eq!(
+            clean_name("\u{645}\u{644}\u{641}.pdf"),
+            "\u{645}\u{644}\u{641}.pdf"
+        );
+        assert!(clean_name(&"a".repeat(500)).chars().count() <= 200);
+    }
+
+    #[test]
+    fn pieces_add_up() {
+        assert_eq!(
+            merged(vec![(10, 20), (0, 10), (30, 40), (15, 25)]),
+            vec![(0, 25), (30, 40)]
+        );
+        assert_eq!(ranges_text(&[(0, 25), (30, 40)]), "0-24,30-39");
+        assert_eq!(ranges_text(&[]), "");
+        assert_eq!(content_range("bytes 0-99/1000"), Some((0, 99, 1000)));
+        assert_eq!(content_range("bytes 999-999/1000"), Some((999, 999, 1000)));
+        assert_eq!(content_range("bytes 10-5/1000"), None);
+        assert_eq!(content_range("bytes 0-1000/1000"), None, "past the end");
+        assert_eq!(content_range("bytes */1000"), None);
+    }
+
+    #[test]
+    fn kept_resumed_and_cancelled() {
+        let dir = tempfile::tempdir().unwrap();
+        let store = dir.path().join("uploads.json");
+        let part = dir.path().join("a.bin.ddm.part");
+        std::fs::write(&part, b"x").unwrap();
+        let mut u = Uploads::load(Some(store.clone()));
+        u.add(Upload {
+            id: "u1".into(),
+            device: "phone".into(),
+            device_name: "Pixel".into(),
+            name: "a.bin".into(),
+            size: 100,
+            mime: None,
+            dest: dir.path().join("a.bin"),
+            part: part.clone(),
+            have: Vec::new(),
+            complete: false,
+            at: now(),
+        });
+        u.received("u1", 0, 40);
+        u.received("u1", 60, 100);
+        let back = Uploads::load(Some(store.clone()));
+        let got = back.resumable("phone", "a.bin", 100).unwrap();
+        assert_eq!(got.status().have, "0-39,60-99");
+        assert!(back.get("u1", "tablet").is_none(), "another device's");
+        let mut back = back;
+        let done = back.received("u1", 40, 60).unwrap();
+        assert!(done.whole());
+        assert!(back.remove("u1").is_some());
+        assert!(!part.exists(), "cancelled: its part deleted");
+    }
+}

@@ -45,6 +45,9 @@ struct HelloBack {
     name: String,
     key: String,
     ca: String,
+    /// Its Pair window was closed: its person is asked by a prompt (absent from an older DDM).
+    #[serde(default)]
+    asked: bool,
 }
 
 #[derive(Deserialize)]
@@ -164,6 +167,7 @@ async fn exchange(inner: &Arc<Inner>, found: &Found) -> Result<(), Failure> {
         s.agreed = Some(agreed.clone());
         s.peer_ca = their_ca;
         s.peer.name = back.name.clone();
+        s.prompted = back.asked;
     }
     // 3. This side's person approves; then the other's is waited for.
     let mac = hex::encode(protocol::confirmation(&agreed.key, "initiator"));

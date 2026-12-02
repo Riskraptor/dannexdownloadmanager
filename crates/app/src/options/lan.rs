@@ -46,7 +46,7 @@ impl OptionsDialog {
             "opt-lan-pair",
             // i18n: window title: Options → Remote → Pair with DDM... (LAN Boost: pairs this DDM with another computer's DDM on the home network; keep DDM as it is)
             "Pair with DDM",
-            [340.0, 250.0],
+            [340.0, 290.0],
             false,
             LIGHT_BG(),
             |ui, o| {
@@ -55,7 +55,7 @@ impl OptionsDialog {
                 let done = matches!(view, mdm_lan::PairView::Paired(_));
                 let close = winui::button_light(
                     ui,
-                    r(o, 254.0, 217.0, 73.0, 21.0),
+                    r(o, 254.0, 257.0, 73.0, 21.0),
                     if done { "Done" } else { "Close" },
                     if done {
                         ButtonKind::Default
@@ -76,10 +76,33 @@ impl OptionsDialog {
                         };
                         line(
                             24.0,
-                            // i18n: Options → Remote → Pair with DDM: what to do on the other computer; "Pair with DDM" is this window's own title there
-                            crate::i18n::t("Open Pair with DDM on the other computer too."),
+                            // i18n: Options → Remote → Pair with DDM: what to do; the other computer's DDM then asks its person, with the same code
+                            crate::i18n::t("Click the computer to pair with: its DDM asks there."),
                             LIGHT_TEXT(),
                         );
+                        // Why another computer may be missing, and what to do there.
+                        let hints = lan.pair_hints();
+                        let why = if hints.no_names {
+                            // i18n: Options → Remote → Pair with DDM: DDM can't look for the others by name here (another program holds the port mDNS needs); "Pair with DDM" is this window's title on the other computer
+                            crate::i18n::t("Another program holds port 5353 here: only computers whose Pair with DDM window is open are listed.").to_owned()
+                        } else if !hints.lan_off.is_empty() {
+                            let names: Vec<String> = hints
+                                .lan_off
+                                .iter()
+                                .map(|n| crate::i18n::isolate(n))
+                                .collect();
+                            crate::i18n::fmt(
+                                // i18n: Options → Remote → Pair with DDM: these computers have DDM, with LAN Boost off; {devices} = their names; keep "LAN Boost" as it is
+                                crate::i18n::t(
+                                    "LAN Boost is off on {devices}: turn it on there in Options → Remote.",
+                                ),
+                                &[("devices", &names.join(crate::regional::comma()))],
+                            )
+                        } else {
+                            // i18n: Options → Remote → Pair with DDM: what to check when a computer isn't listed; keep "LAN Boost" as it is
+                            crate::i18n::t("Not listed? On it, turn on LAN Boost, and let DDM through its firewall on private networks.").to_owned()
+                        };
+                        line(200.0, &why, LIGHT_DISABLED());
                         if found.is_empty() {
                             line(
                                 62.0,
@@ -118,8 +141,22 @@ impl OptionsDialog {
                         code,
                         here,
                         there,
+                        prompted,
                     } => {
                         let who = crate::i18n::isolate(&name);
+                        if prompted {
+                            line(
+                                184.0,
+                                &crate::i18n::fmt(
+                                    // i18n: Options → Remote → Pair with DDM: the other computer's DDM asks its person to pair, with this code; {device} = its name
+                                    crate::i18n::t(
+                                        "DDM on {device} asks there: Pair on both if the codes match.",
+                                    ),
+                                    &[("device", &who)],
+                                ),
+                                LIGHT_DISABLED(),
+                            );
+                        }
                         line(
                             24.0,
                             &crate::i18n::fmt(

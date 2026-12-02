@@ -68,6 +68,13 @@ impl App {
                 I("&RSS feeds...", Cmd::RssFeeds(false), true, false),
                 // i18n: Tasks menu: the Subscriptions window (channels, playlists and podcasts whose new items download by themselves)
                 I("S&ubscriptions...", Cmd::Subscriptions, true, false),
+                // i18n: Tasks menu: send a file to a paired phone, and see what was sent (Options → Remote → Files and reach)
+                I(
+                    "Send to p&hone...",
+                    Cmd::SendToPhone,
+                    self.remote.is_some(),
+                    false,
+                ),
                 Sep,
                 // i18n: Tasks menu: chooses a video or sound file on the computer and plays it in the Dannex Player (the rest of its folder after it)
                 I(

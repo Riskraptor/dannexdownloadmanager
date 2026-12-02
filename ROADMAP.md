@@ -147,6 +147,22 @@ These ship in a later version, when they're ready.
 - ✅ Torrent search: torrents DDM finds on the BitTorrent DHT, kept and searched on your computer,
   results as you type with filters and details, Add torrent or Watch now in one click; off until
   you turn it on, within the speed and disk room you set, waiting on metered connections
+- ✅ Finding your other DDMs and phones on the network at once: DDM says where it is by its name
+  (mDNS, `_ddm._tcp`, no Bonjour needed), on every adapter and over IPv6 too, follows a changed
+  address, and asks your paired DDMs directly when the router drops the rest; it looks again
+  after sleep and when a cable is plugged in
+- ✅ Pairing two DDMs from one computer: the other one asks with the code, one click there; each
+  paired device says how it is connected (the cable, Wi-Fi) or why not, with the fix (Windows
+  Defender Firewall's private and public networks)
+- ✅ The phone app plays your downloads from the computer, a finished file or one still
+  downloading, seeking anywhere (`/api/file`)
+- ✅ Reach your computer from anywhere: a paired phone reaches DDM on mobile data or any other
+  network, behind any router, with nothing to set up (directly when it can, else through a relay
+  that only passes encrypted data along); Options → Remote → Files and reach
+- ✅ Files both ways between the phone and the computer: the phone sends files that land in the
+  download folder (or a folder you pick, or asked each time, or that phone's own), resumed after a
+  drop; the computer sends files and links to a phone, which gets them when it comes back; each
+  send's state shown, sent again in one click; the phone hears everything as it happens
 
 ### Being built
 
@@ -155,8 +171,6 @@ These ship in a later version, when they're ready.
   qualities when it appears
 - 📋 DDM for Android: pairs with a QR code, sends links and files both ways, downloads and plays
   torrents on the phone
-- 📋 Finding your other DDMs and phones on the network at once, and connecting without a step on
-  each
 
 ### Planned
 

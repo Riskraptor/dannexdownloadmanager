@@ -222,6 +222,36 @@ impl App {
                     self.after_send_or_plan(id, Dest::Phone);
                 }
             }
+            // One phone alone (its outbox: it takes the file when it can, from anywhere).
+            Act::Send(SendTo::PhoneNo(k)) => {
+                let Some(r) = self.remote.clone() else { return };
+                let Some(device) = r.devices().into_iter().nth(usize::from(k)) else {
+                    return;
+                };
+                for id in ids {
+                    let Some(item) = self.item(id) else { continue };
+                    let note = if item.status != Status::Complete {
+                        // i18n: a download's log: Send to a phone was chosen before it finished; send it once it has
+                        crate::i18n::t("Not sent: it isn't finished yet").to_owned()
+                    } else {
+                        match r.offer_to(&item.dest.clone(), &device.id) {
+                            Ok(_) => crate::i18n::fmt(
+                                // i18n: a download's log: its file waits for one paired phone, which takes it when it can; {device} = the phone's name
+                                crate::i18n::t("Sent to {device}: it takes it when it can"),
+                                &[("device", &device.name)],
+                            ),
+                            Err(e) => crate::i18n::fmt(
+                                // i18n: a download's log: Send to a phone failed; {why} = the reason
+                                crate::i18n::t("Not sent: {why}"),
+                                &[("why", &e)],
+                            ),
+                        }
+                    };
+                    if let Some(item) = self.item(id) {
+                        item.note(note);
+                    }
+                }
+            }
             Act::Send(SendTo::Cloud(service)) => {
                 for id in ids {
                     self.after_send_or_plan(id, Dest::Cloud { service });
@@ -321,6 +351,20 @@ impl App {
                 plan.send == Some(Dest::Phone),
             ),
         ];
+        // Each paired phone alone, by its name (the list's order: `SendTo::PhoneNo`).
+        let phones = self
+            .remote
+            .as_ref()
+            .map(|r| r.devices())
+            .unwrap_or_default();
+        for (k, d) in phones.iter().take(16).enumerate() {
+            send.push(I(
+                shown(&crate::i18n::isolate(&d.name)),
+                Cmd::After(Act::Send(SendTo::PhoneNo(k as u8))),
+                !files.is_empty(),
+                false,
+            ));
+        }
         let places = self.after.clouds.places();
         if !places.is_empty() {
             send.push(Sep);

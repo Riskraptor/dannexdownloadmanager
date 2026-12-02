@@ -30,6 +30,7 @@ impl App {
         crate::regional::set(&self.settings.regional);
         // Options → Remote: listening started, stopped or moved.
         if let Some(r) = &self.remote {
+            r.set_reach(crate::remote::reach(&self.settings));
             r.apply(crate::remote::config(&self.settings));
         }
         // LAN Boost: on, off, or found another way (the listener moved).

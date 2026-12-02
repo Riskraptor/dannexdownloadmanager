@@ -449,6 +449,7 @@ fn each_setting_changed() -> Vec<(String, Settings)> {
         "progress_view": "hidden",
         "density": "comfortable",
         "theme_looks": [{ "theme": "luna", "accent": "#107c10", "toolbar": "3d" }],
+        "phone_folders": { "0a1b2c3d": "D:\\Phone" },
     });
     let default = serde_json::to_value(Settings::default()).unwrap();
     let mut out = Vec::new();

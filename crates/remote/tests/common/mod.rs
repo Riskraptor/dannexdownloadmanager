@@ -9,10 +9,26 @@ use std::time::Duration;
 
 use mdm_remote::{Config, Remote, Status};
 
+/// What a stand-in app answers a command with (None: the usual `{"seen": …}`).
+pub type Answers = Arc<dyn Fn(&mdm_ipc::Command) -> Option<String> + Send + Sync>;
+
 /// A remote control on 127.0.0.1, any port, with a stand-in app that answers every command
 /// with `{"seen": …}` and records it.
 pub fn start(
     rt: &tokio::runtime::Runtime,
+) -> (
+    Remote,
+    String,
+    Arc<Mutex<Vec<mdm_ipc::Command>>>,
+    tempfile::TempDir,
+) {
+    start_answering(rt, Arc::new(|_: &mdm_ipc::Command| None))
+}
+
+/// [`start`], the stand-in app answering as `answers` says first.
+pub fn start_answering(
+    rt: &tokio::runtime::Runtime,
+    answers: Answers,
 ) -> (
     Remote,
     String,
@@ -25,12 +41,14 @@ pub fn start(
     let log = seen.clone();
     std::thread::spawn(move || {
         while let Ok(inc) = rx.recv() {
-            let answer = serde_json::json!({
-                "seen": inc.cmd.query.clone().or(inc.cmd.action.clone()).or(inc.cmd.url.clone()),
-                "remote": inc.cmd.remote,
-                "quality": inc.cmd.video_quality,
-            })
-            .to_string();
+            let answer = answers(&inc.cmd).unwrap_or_else(|| {
+                serde_json::json!({
+                    "seen": inc.cmd.query.clone().or(inc.cmd.action.clone()).or(inc.cmd.url.clone()),
+                    "remote": inc.cmd.remote,
+                    "quality": inc.cmd.video_quality,
+                })
+                .to_string()
+            });
             log.lock().unwrap().push(inc.cmd);
             if let Some(r) = inc.reply {
                 let _ = r.send(answer);

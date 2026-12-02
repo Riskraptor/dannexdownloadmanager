@@ -12,9 +12,19 @@ publish.workspace = true
 # Random tokens and codes from the system's generator (the crypto library rustls brings).
 aws-lc-rs.workspace = true
 axum.workspace = true
+# A running download's bytes streamed to a phone as they come (http/files.rs).
+futures.workspace = true
 hex.workspace = true
+# A paired device's stream from anywhere (reach.rs) served as one HTTP connection, as axum's
+# own server does with a TCP one (both already in the tree through axum).
+hyper = { version = "1.12.0", features = ["server", "http1"] }
+hyper-util = { workspace = true, features = ["tokio", "service"] }
 mdm-engine.workspace = true
 mdm-ipc.workspace = true
+# Says where it listens on the local network (_ddm._tcp), and hears the other DDMs (advert.rs).
+mdm-mdns.workspace = true
+# Reached from anywhere by the paired devices (reach.rs).
+mdm-reach.workspace = true
 # Names of files sent to a phone, in their addresses and Content-Disposition.
 percent-encoding.workspace = true
 # DDM's own certificate authority and the certificates it signs (certs.rs).
@@ -30,6 +40,17 @@ tokio-util = { workspace = true, features = ["io"] }
 tracing.workspace = true
 
 [dev-dependencies]
+# A phone's side of reach from anywhere (tests/anywhere.rs): a relay of the test's own, TLS and
+# HTTP/1.1 inside an iroh stream.
+bytes.workspace = true
+http = "1"
+http-body-util = "0.1"
+hyper = { version = "1.12.0", features = ["client", "http1"] }
+mdm-reach = { workspace = true }
+iroh = { version = "1.5.0", default-features = false, features = ["tls-aws-lc-rs", "test-utils"] }
+# A download under way streamed to a phone, from the lab server (tests/files.rs).
+mdm-labserver.workspace = true
+url.workspace = true
 reqwest = { workspace = true, features = ["json"] }
 # Paused time for the idle-connection test (tls.rs).
 tokio = { workspace = true, features = ["test-util"] }

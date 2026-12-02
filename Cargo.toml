@@ -22,6 +22,8 @@ mdm-ipc = { path = "crates/ipc" }
 mdm-labserver = { path = "crates/labserver" }
 mdm-lan = { path = "crates/lan" }
 mdm-mcp = { path = "crates/mcp" }
+mdm-mdns = { path = "crates/mdns" }
+mdm-reach = { path = "crates/reach" }
 mdm-remote = { path = "crates/remote" }
 mdm-search = { path = "crates/search" }
 mdm-sitegrab = { path = "crates/sitegrab" }

@@ -3,8 +3,10 @@
 //! `reveal` (the initiator's values, checked against the commitment in full; both screens show
 //! the code), `confirm` (the initiator's person approved; answered "waiting" until this side's
 //! has too, then "paired"), `cancel` (from the same address, with the pair's key once there is
-//! one). Only while this DDM's Pair window is open and not locked, one pairing at a time, never
-//! while this side is the initiator of its own, as often as `limit` lets each network.
+//! one). While this DDM's Pair window is open, or else asking its person by a prompt (`asked`:
+//! LAN Boost is on, its routes are there), never while locked, one pairing at a time, never while
+//! this side is the initiator of its own, as often as `limit` lets each network (a network whose
+//! request was declined asks no more for a while).
 
 use std::net::IpAddr;
 use std::sync::Arc;
@@ -58,9 +60,6 @@ pub(crate) async fn hello(
         return refuse(StatusCode::BAD_REQUEST, "bad-request");
     }
     let ip = from.0.ip();
-    if !s.pairing.lock().unwrap().is_open() {
-        return refuse(StatusCode::FORBIDDEN, "not-pairing");
-    }
     if !s.hellos.lock().unwrap().hello(ip, Instant::now()) {
         return refuse(StatusCode::TOO_MANY_REQUESTS, "too-soon");
     }
@@ -69,9 +68,8 @@ pub(crate) async fn hello(
     };
     let own_name = s.name();
     let mut p = s.pairing.lock().unwrap();
-    if !p.is_open() {
-        return refuse(StatusCode::FORBIDDEN, "not-pairing");
-    }
+    // The Pair window closed: its person is asked by a prompt (`State::request`).
+    let asked = !p.is_open();
     if p.locked().is_some() {
         return refuse(StatusCode::FORBIDDEN, "locked");
     }
@@ -97,10 +95,14 @@ pub(crate) async fn hello(
         here: false,
         there: false,
         since: Instant::now(),
+        asked,
+        engaged: false,
+        prompted: false,
     });
     drop(p);
     Json(serde_json::json!({
         "id": s.me.id, "name": own_name, "key": key, "ca": b64().encode(own_ca.as_slice()),
+        "asked": asked,
     }))
     .into_response()
 }
@@ -189,7 +191,12 @@ pub(crate) async fn reveal(
     };
     x.agreed = Some(protocol::agree(&shared, &t));
     x.peer_ca = ca;
+    let asked = x.asked;
     drop(p);
+    // The prompt shows now, whatever the app is doing.
+    if asked {
+        s.remote.wake();
+    }
     StatusCode::NO_CONTENT.into_response()
 }
 

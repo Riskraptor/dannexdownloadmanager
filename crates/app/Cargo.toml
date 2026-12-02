@@ -46,6 +46,11 @@ mdm-ipc.workspace = true
 mdm-remote.workspace = true
 # LAN Boost: the paired DDMs on the home network give each other their files.
 mdm-lan.workspace = true
+# Which adapter a paired device is reached over (Options → Remote), and the two copies' mDNS on
+# 127.0.0.1 in tests (MDM_MDNS).
+mdm-mdns.workspace = true
+# Reach from anywhere's settings (remote.rs).
+mdm-reach.workspace = true
 # Site grabber: explores a web site and collects the files it links to (sitegrabdlg.rs).
 mdm-sitegrab.workspace = true
 # Torrent search: torrents found on the BitTorrent DHT, indexed and searched here (search.rs).

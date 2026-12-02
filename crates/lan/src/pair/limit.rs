@@ -16,6 +16,9 @@ pub const HELLO_EVERY: Duration = Duration::from_secs(2);
 pub const AFTER_BAD: Duration = Duration::from_secs(5);
 pub const AFTER_BAD_MOST: Duration = Duration::from_secs(600);
 
+/// A network whose request was declined on its prompt asks no more for this long.
+pub const DECLINED_FOR: Duration = Duration::from_secs(600);
+
 /// The most networks noted at once (more: a new one waits until some are forgotten).
 const MOST: usize = 256;
 
@@ -81,6 +84,18 @@ impl Limit {
         true
     }
 
+    /// A request from `ip` was declined on its prompt (Not now): its network asks no more for
+    /// [`DECLINED_FOR`] (this side may still pick it in its own Pair window).
+    pub(crate) fn decline(&mut self, ip: IpAddr, now: Instant) {
+        let k = self.by.entry(net_of(ip)).or_insert(Knock {
+            last: now,
+            bad: 0,
+            until: now,
+        });
+        k.last = now;
+        k.until = k.until.max(now + DECLINED_FOR);
+    }
+
     /// A reveal from `ip` didn't hold together: its network waits longer for its next hello.
     pub(crate) fn bad(&mut self, ip: IpAddr, now: Instant) {
         let k = self.by.entry(net_of(ip)).or_insert(Knock {
@@ -132,6 +147,19 @@ mod tests {
         }
         assert!(!l.hello(a, at(39.0 + 599.0)));
         assert!(l.hello(a, at(39.0 + 601.0)));
+    }
+
+    /// A declined request holds its network back ten minutes, others not.
+    #[test]
+    fn a_declined_network_waits() {
+        let mut l = Limit::default();
+        let t = Instant::now();
+        let a = ip("192.168.1.20");
+        assert!(l.hello(a, t));
+        l.decline(a, t);
+        assert!(!l.hello(a, t + DECLINED_FOR - Duration::from_secs(1)));
+        assert!(l.hello(ip("192.168.1.21"), t + Duration::from_secs(3)));
+        assert!(l.hello(a, t + DECLINED_FOR + Duration::from_secs(1)));
     }
 
     /// Finding: 256 IPv6 addresses filled the table and every hello was refused. They count as

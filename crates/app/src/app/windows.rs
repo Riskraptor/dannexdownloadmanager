@@ -427,6 +427,7 @@ impl App {
                     "regional" => 9,
                     "remote" | "pair" => 11,
                     t if t.starts_with("lanpair") => 11,
+                    "phones" => 11,
                     _ => 0,
                 };
                 self.run(Cmd::Options, None, ctx);
@@ -444,6 +445,10 @@ impl App {
                 }
                 // Remote → Pair with DDM... (LAN Boost's screenshots).
                 // "lanpair:NAME": the DDM of that name picked once listed.
+                // Remote → Files and reach... (Tasks → Send to phone... opens it too).
+                if tab == "phones" {
+                    self.options = self.options.take().map(|o| o.with_phones());
+                }
                 if let Some(rest) = tab.strip_prefix("lanpair") {
                     let to = rest.strip_prefix(':').map(str::to_owned);
                     self.options = self.options.take().map(|o| o.with_lan_pairing(to));

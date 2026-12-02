@@ -22,19 +22,53 @@ it on private networks.
 
 ## Pair two computers
 
-1. On both computers: **Options → Remote → Pair with DDM...**
-2. Each window lists the other computer by its name. Click it on either one.
-3. Both windows show a six-digit code. Check that it is the same on both, and click **Pair** on
-   both. If they differ, click **Codes differ**: something on the network may be in between.
+1. On one computer: **Options → Remote → Pair with DDM...** It lists the other computers whose
+   DDM has LAN Boost on, by their names. Click the one to pair with.
+2. On the other computer, DDM asks: **WORK-PC asks to pair with this DDM**, with a six-digit
+   code. The window on the first computer shows a code too.
+3. Check that the code is the same on both, and click **Pair** on both. If they differ, click
+   **Codes differ**: something on the network may be in between. **Not now** on the other
+   computer says no (it isn't asked again from there for ten minutes).
+
+A computer whose **Pair with DDM** window is open is listed too, as before (its DDM may be older,
+or not found by its name on this network). Nothing pairs without a click on each computer and
+the same code on both.
 
 After three tries that end without pairing once a code was shown (codes that differ, a code left
 without its clicks), pairing is locked for ten minutes, and the window says so. What another device
-sends before any code is shown never counts: it can't lock you out. The two DDMs are paired for
-good; **Remove** in the Paired devices list unpairs one at once.
+sends before any code is shown never counts, nor a request you say **Not now** to or leave
+unanswered: no one on the network can lock you out. The two DDMs are paired for good; **Remove**
+in the Paired devices list unpairs one at once.
 
-When a paired computer's clock is more than five minutes off this one's, its **Last seen** says
-**Clock off by 12 min** (for example): set the clock right on either computer. Until then, the two
-find each other more slowly.
+## How they find each other, and stay connected
+
+Each DDM finds the others by itself, whichever way the network lets it:
+
+- by its name on the local network (mDNS, as `_ddm._tcp`, over IPv4 and IPv6), which also
+  follows a computer whose address changed;
+- by a short announcement only your paired DDMs can read (broadcast on each network, and sent
+  straight to where each paired DDM was last);
+- and, when a router drops both (some keep Wi-Fi devices apart), by asking each paired DDM
+  directly at its last address, every minute.
+
+It looks again at once after the computer wakes from sleep, when it joins another network, and
+when a cable is plugged in. Every network adapter counts: Wi-Fi, Ethernet, a cable straight to
+the other computer, a VPN.
+
+**Options → Remote → Paired devices** says how each one is now: **Online (cable)**, **Online
+(Wi-Fi)** (the adapter it is reached over), or why not; select it for the details and the fix:
+
+- **Not found**: not on any network this computer is on now (it is off, asleep, or away).
+- **Not answering**: found, but its connection is refused. On that computer, Windows Defender
+  Firewall keeps DDM out: allow Dannex Download Manager there (**Windows Security → Firewall &
+  network protection → Allow an app through firewall**), on **Private** networks, and **Public**
+  ones too for a cable straight between two computers (Windows counts it as public). A router
+  that keeps its Wi-Fi devices apart (often a guest network) does the same: use the main network.
+- **Unpaired there**: the other DDM removed this one; pair again.
+- **Clock off by 12 min** (for example): set the clock right on either computer.
+
+When a paired computer's clock is more than five minutes off this one's, the two find each other
+more slowly until it is set right.
 
 ## What happens then
 
@@ -87,9 +121,14 @@ sends wrong bytes is left out and its parts come again from the internet.
   or a log. The keys are kept in the system's keychain (Windows Credential Manager, the Secret
   Service on Linux, the macOS keychain), or in DDM's own data folder where there is none (a
   portable copy). While the keychain is locked, a DDM whose key is there isn't used.
-- **Quiet.** Nothing is sent before you turn LAN Boost on. Then DDM says "is anyone of mine
-  there?" on the local network now and then, in a form only your paired DDMs can read; and while a
+- **Quiet.** Nothing is sent before you turn LAN Boost (or the remote control) on. Then DDM says
+  "is anyone of mine there?" on the local network now and then, in a form only your paired DDMs
+  can read; it answers by its computer's name to whoever asks for DDMs there (mDNS: the name, the
+  port, its version and its certificate's fingerprint, nothing of your downloads); and while a
   **Pair with DDM** window is open, it says its computer's name.
+- **Asked, never paired by itself.** A request to pair shows on the screen with its code; it
+  pairs only once someone clicks **Pair** on both computers. Requests are held back (one every
+  few seconds from a network, none for ten minutes after **Not now**).
 - **Local only.** DDM listens on your local network's addresses only (or on this computer alone,
   if **Listen on** says so; then no other computer finds it), and LAN Boost answers devices with
   a local network address only, whichever address it listens on. A computer that says it moved

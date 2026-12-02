@@ -1,13 +1,16 @@
-//! Pairing two DDMs, approved on both (`protocol` has the cryptography): Pair… is opened on both
-//! computers, each lists the other (discovery's `pair` announcements), one is picked on either,
-//! both show the same six-digit code, and Pair is clicked on both. One side starts it
-//! (`start`, the initiator), the other answers (`answer`, the responder, on its listener).
+//! Pairing two DDMs, approved on both (`protocol` has the cryptography): Pair… is opened on one
+//! computer, which lists the others (discovery's `pair` announcements, and the DDMs heard by their
+//! name: `discovery::nearby`); one is picked, both show the same six-digit code, and Pair is
+//! clicked on both. One side starts it (`start`, the initiator), the other answers (`answer`, the
+//! responder, on its listener). When the responder's Pair window isn't open, its person is asked
+//! by a prompt with the code ([`State::request`]): Pair, Codes differ, or Not now.
 //!
 //! A try that failed once a code was shown on this screen (Codes differ, cancelled, run out)
 //! counts; after `TRIES` of them within `TRIES_WITHIN` the Pair window locks for `LOCKED_FOR`, and
 //! says so. What another device sends before any code was shown never counts (anyone on the
-//! network could, to lock the person out): a reveal that doesn't hold together holds back that
-//! device's network only (`limit`), and leaves nothing on the screen.
+//! network could, to lock the person out), nor a prompt left unanswered or declined: a reveal
+//! that doesn't hold together, or a declined request, holds back that device's network only
+//! (`limit`), and leaves nothing on the screen.
 
 pub(crate) mod answer;
 pub mod limit;
@@ -62,12 +65,14 @@ pub enum View {
     Looking(Vec<Found>),
     /// Connecting to the one picked.
     Joining(String),
-    /// The code both screens show; whether Pair was clicked here and there.
+    /// The code both screens show; whether Pair was clicked here and there; `prompted`: the
+    /// other DDM's window was closed, so its person is asked by a prompt there.
     Code {
         name: String,
         code: String,
         here: bool,
         there: bool,
+        prompted: bool,
     },
     Paired(String),
     Failed(Failure),
@@ -90,6 +95,24 @@ pub(crate) struct Session {
     pub(crate) here: bool,
     pub(crate) there: bool,
     pub(crate) since: Instant,
+    /// The responder's side: its Pair window wasn't open when the other DDM asked, so its person
+    /// is asked by a prompt; a failure counts only once they answered it (`engaged`).
+    pub(crate) asked: bool,
+    pub(crate) engaged: bool,
+    /// The initiator's side: the other DDM asks its person by a prompt.
+    pub(crate) prompted: bool,
+}
+
+/// A pairing another DDM asked for while this one's Pair window was closed: what its prompt
+/// shows.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Request {
+    /// The other computer's name.
+    pub name: String,
+    pub code: String,
+    /// Pair was clicked here, and there.
+    pub here: bool,
+    pub there: bool,
 }
 
 /// The pairing's state.
@@ -132,9 +155,12 @@ impl State {
         Some(left)
     }
 
+    /// The Pair window opened (a request its prompt shows stays: both show the same pairing).
     pub(crate) fn open(&mut self) {
+        let asked = self.session.take().filter(|s| s.asked && !s.stale());
         *self = State {
             open: true,
+            session: asked,
             recent: self.recent.take(),
             failed: std::mem::take(&mut self.failed),
             locked_until: self.locked_until,
@@ -143,8 +169,19 @@ impl State {
     }
 
     /// Closed: the session's other side and the pair's key, to be told, if one was under way.
-    /// One closed with its code shown counts as a failed try.
+    /// One closed with its code shown counts as a failed try. A request its prompt shows, not
+    /// answered yet, stays (the prompt is a window of its own).
     pub(crate) fn close(&mut self) -> Option<(SocketAddr, Option<[u8; 32]>)> {
+        if self.session.as_ref().is_some_and(|s| s.asked && !s.engaged) {
+            *self = State {
+                session: self.session.take(),
+                recent: self.recent.take(),
+                failed: std::mem::take(&mut self.failed),
+                locked_until: self.locked_until,
+                ..State::default()
+            };
+            return None;
+        }
         let s = self.session.take();
         if s.as_ref().is_some_and(|s| s.agreed.is_some()) {
             self.count_failure();
@@ -207,6 +244,9 @@ impl State {
             here: false,
             there: false,
             since: Instant::now(),
+            asked: false,
+            engaged: false,
+            prompted: false,
         });
         Some(found)
     }
@@ -217,6 +257,7 @@ impl State {
         let s = self.session.as_mut()?;
         s.agreed.as_ref()?;
         s.here = true;
+        s.engaged = true;
         if s.there && !s.initiator {
             return self.finish();
         }
@@ -226,9 +267,35 @@ impl State {
     /// Codes differ, clicked here: the try fails (and counts); the other side and the pair's
     /// key, to be told.
     pub(crate) fn reject(&mut self) -> Option<(SocketAddr, Option<[u8; 32]>)> {
-        let s = self.session.as_ref().filter(|s| s.agreed.is_some())?;
+        let s = self.session.as_mut().filter(|s| s.agreed.is_some())?;
+        s.engaged = true;
         let told = (s.peer.addr, s.agreed.as_ref().map(|a| a.key));
         self.fail(Failure::Mismatch);
+        Some(told)
+    }
+
+    /// What the prompt shows of a pairing another DDM asked for while the Pair window was
+    /// closed, once its code is there (one that ran out ends here, uncounted).
+    pub(crate) fn request(&mut self) -> Option<Request> {
+        if self.session.as_ref().is_some_and(|s| s.asked && s.stale()) {
+            self.fail(Failure::TimedOut);
+        }
+        let s = self.session.as_ref().filter(|s| s.asked)?;
+        let a = s.agreed.as_ref()?;
+        Some(Request {
+            name: s.peer.name.clone(),
+            code: a.code.clone(),
+            here: s.here,
+            there: s.there,
+        })
+    }
+
+    /// Not now, on the prompt: the request ends, uncounted and with nothing on the screen; the
+    /// other side (and the pair's key, once there is one) to be told.
+    pub(crate) fn decline(&mut self) -> Option<(SocketAddr, Option<[u8; 32]>)> {
+        let s = self.session.as_ref().filter(|s| s.asked)?;
+        let told = (s.peer.addr, s.agreed.as_ref().map(|a| a.key));
+        self.session = None;
         Some(told)
     }
 
@@ -244,11 +311,14 @@ impl State {
         Some(peer)
     }
 
-    /// The session ends without pairing; once its code was shown, the try counts. One another
-    /// device started that never got as far as a code leaves nothing on the screen.
+    /// The session ends without pairing; once its code was shown (and, on a prompt, answered),
+    /// the try counts. One another device started that never got as far as that leaves nothing
+    /// on the screen.
     pub(crate) fn fail(&mut self, why: Failure) {
         let s = self.session.take();
-        let shown = s.as_ref().is_some_and(|s| s.agreed.is_some());
+        let shown = s
+            .as_ref()
+            .is_some_and(|s| s.agreed.is_some() && (!s.asked || s.engaged));
         if s.is_some_and(|s| !s.initiator) && !shown {
             return;
         }
@@ -285,6 +355,7 @@ impl State {
                     code: a.code.clone(),
                     here: s.here,
                     there: s.there,
+                    prompted: s.prompted,
                 },
                 None => View::Joining(s.peer.name.clone()),
             };
@@ -356,6 +427,9 @@ mod tests {
             here: false,
             there: false,
             since: Instant::now(),
+            asked: false,
+            engaged: false,
+            prompted: false,
         }
     }
 
@@ -410,6 +484,9 @@ mod tests {
             here: false,
             there: true,
             since: Instant::now(),
+            asked: false,
+            engaged: false,
+            prompted: false,
         });
         let peer = s.approve_here().unwrap();
         assert_eq!(peer.ca(), b"ca");
@@ -497,6 +574,58 @@ mod tests {
         t.session = Some(answering('c'));
         agreed(&mut t);
         assert_eq!(t.begin(&"a".repeat(32), None), None, "a code is shown");
+    }
+
+    /// A pairing another DDM asked for while the window was closed: its prompt shows the code.
+    /// Not now, or no answer until it runs out, ends it uncounted with nothing on the screen,
+    /// however often; Pair pairs; Codes differ on the prompt counts. Opening and closing the
+    /// Pair window meanwhile keeps it.
+    #[test]
+    fn a_request_is_prompted_and_only_an_answer_counts() {
+        fn asked(s: &mut State) {
+            let mut a = answering('c');
+            a.asked = true;
+            s.session = Some(a);
+            agreed(s);
+        }
+        let mut s = State::default();
+        assert!(s.request().is_none());
+        for _ in 0..=TRIES {
+            asked(&mut s);
+            let r = s.request().unwrap();
+            assert_eq!((r.name.as_str(), r.code.as_str()), ("PC-c", "123456"));
+            assert!(!r.here && !r.there);
+            assert!(s.decline().is_some());
+            assert!(s.request().is_none());
+            assert_eq!(s.view(), View::Closed, "nothing on the screen");
+        }
+        for _ in 0..=TRIES {
+            asked(&mut s);
+            s.session.as_mut().unwrap().since = Instant::now() - CODE_TIME - Duration::from_secs(1);
+            assert!(s.request().is_none(), "ran out");
+            assert_eq!(s.view(), View::Closed);
+        }
+        assert!(s.locked().is_none(), "never counted");
+        asked(&mut s);
+        s.open();
+        assert!(matches!(s.view(), View::Code { .. }));
+        assert!(
+            s.close().is_none(),
+            "nothing to tell: the prompt still asks"
+        );
+        assert!(s.request().is_some());
+        // Pair here; the other side's click (its confirm) ends it paired.
+        assert!(s.approve_here().is_none());
+        assert!(s.request().unwrap().here);
+        s.session.as_mut().unwrap().there = true;
+        assert!(s.finish().is_some());
+        assert_eq!(s.view(), View::Paired("PC-c".into()));
+        // Codes differ, answered on the prompt: counted.
+        for _ in 0..TRIES {
+            asked(&mut s);
+            assert!(s.reject().is_some());
+        }
+        assert!(s.locked().is_some());
     }
 
     /// A DDM heard over a cable and over the home network is listed once, at its home network

@@ -30,6 +30,8 @@ pub(super) enum Sub {
     Pair,
     /// Remote → Pair with DDM... (LAN Boost): until it is closed.
     PairLan,
+    /// Remote → Files and reach...: until it is closed.
+    Phones,
     /// General → Add browser...: (the name it is listed by, as typed; its program).
     AddBrowser(String, String),
     /// Proxy / Socks → Advanced / Socks...: the proxy's kind, address and login, as edited.
@@ -50,6 +52,11 @@ impl OptionsDialog {
                     self.sub = Some(Sub::Pair);
                 } else if let Some(r) = &self.remote {
                     r.stop_pairing();
+                }
+            }
+            Sub::Phones => {
+                if self.phones_window(ctx) {
+                    self.sub = Some(Sub::Phones);
                 }
             }
             Sub::PairLan => {

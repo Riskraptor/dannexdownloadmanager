@@ -18,6 +18,14 @@ pub struct Device {
     /// When it paired and when it was last seen, Unix seconds.
     pub added: i64,
     pub seen: i64,
+    /// The address its last request came from (this run only: Options says which network it
+    /// is on).
+    #[serde(skip)]
+    pub addr: Option<std::net::IpAddr>,
+    /// Its iroh NodeId (lowercase hex), given when it paired or later: it reaches DDM from any
+    /// network with it (crate::reach).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub node: Option<String>,
     /// SHA-256 of its token, hex.
     hash: String,
 }
@@ -113,6 +121,8 @@ impl Devices {
             name,
             added: now(),
             seen: now(),
+            addr: None,
+            node: None,
             hash: hash(&token),
         };
         self.list.push(device.clone());
@@ -120,8 +130,9 @@ impl Devices {
         (device, token)
     }
 
-    /// The device `token` belongs to (its last-seen time brought up to date), if any.
-    pub fn check(&mut self, token: &str) -> Option<Device> {
+    /// The device `token` belongs to (its last-seen time, and the address `from` its request
+    /// came from, brought up to date), if any.
+    pub fn check(&mut self, token: &str, from: Option<std::net::IpAddr>) -> Option<Device> {
         let h = hash(token);
         // Every entry is compared in full, whatever matches (no early exit on a prefix).
         let mut found = None;
@@ -132,11 +143,32 @@ impl Devices {
         }
         let i = found?;
         self.list[i].seen = now();
+        if from.is_some() {
+            self.list[i].addr = from;
+        }
         // Last-seen times are written at most every ten minutes.
         if now() - self.saved_seen > 600 {
             self.save();
         }
         Some(self.list[i].clone())
+    }
+
+    /// Device `id` reaches DDM from anywhere as iroh node `node` (64 hex digits; another
+    /// device's is taken from it). False for one that isn't a NodeId.
+    pub fn set_node(&mut self, id: &str, node: &str) -> bool {
+        let node = node.trim().to_ascii_lowercase();
+        if node.len() != 64 || !node.bytes().all(|b| b.is_ascii_hexdigit()) {
+            return false;
+        }
+        for d in &mut self.list {
+            if d.id == id {
+                d.node = Some(node.clone());
+            } else if d.node.as_deref() == Some(node.as_str()) {
+                d.node = None;
+            }
+        }
+        self.save();
+        true
     }
 
     /// Remove device `id`; true when it was there.
@@ -181,9 +213,9 @@ mod tests {
         assert!(!file.contains(&token));
         // Read back by a new start.
         let mut d = Devices::load(Some(path));
-        assert_eq!(d.check(&token).unwrap().id, phone.id);
-        assert!(d.check("wrong").is_none());
+        assert_eq!(d.check(&token, None).unwrap().id, phone.id);
+        assert!(d.check("wrong", None).is_none());
         assert!(d.remove(&phone.id));
-        assert!(d.check(&token).is_none(), "removed: refused");
+        assert!(d.check(&token, None).is_none(), "removed: refused");
     }
 }

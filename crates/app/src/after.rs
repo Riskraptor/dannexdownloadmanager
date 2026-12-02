@@ -102,6 +102,8 @@ pub enum Act {
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum SendTo {
     Phone,
+    /// One paired phone alone, by its place in the remote control's list (its outbox).
+    PhoneNo(u8),
     Cloud(cloud::Service),
     /// Another folder, picked then.
     Folder,

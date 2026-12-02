@@ -701,6 +701,9 @@
 #. text in unix.rs
 #. the Scheduler, under "Wake the computer to run this queue" (Linux): the computer's one wake alarm is already set by something else
 	Another program has set the computer's wake alarm	Another program has set the computer's wake alarm
+#. text in the Options window
+#. Options → Remote → Pair with DDM: DDM can't look for the others by name here (another program holds the port mDNS needs); "Pair with DDM" is this window's title on the other computer
+	Another program holds port 5353 here: only computers whose Pair with DDM window is open are listed.	Another program holds port 5353 here: only computers whose Pair with DDM window is open are listed.
 #. text in errors.rs
 	another program is using {file}	another program is using {file}
 #. text in the Site grabber window (Tasks → Run site grabber)
@@ -773,6 +776,9 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Aruba	Aruba
+#. button in the Options window
+#. Options → Remote → Files and reach: button: this phone's files go where the choice above says
+	As above	As above
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: under the Cookies box: how cookies are written
 	As the browser sends them: name=value; name2=value2	As the browser sends them: name=value; name2=value2
@@ -787,6 +793,9 @@
 #. text in the Scheduler window
 #. Scheduler → Data plan: checkbox; ask before a download whose size would pass a cap starts, and say when a cap is reached
 	Ask before a download would pass a cap	Ask before a download would pass a cap
+#. text in the Options window
+#. Options → Remote → Files and reach → Files from phones go to: DDM asks where to save each file when it came
+	Ask each time	Ask each time
 #. text in remote.rs
 #. remote control page (on a phone): after a video was sent in the quality chosen for every video: ask again next time
 	Ask for the quality next time	Ask for the quality next time
@@ -976,6 +985,7 @@
 #. verb: choose a folder
 	Browse	Browse
 #. button in categories.rs; button in the Options window; text in a download's Properties window; button in the Site grabber window (Tasks → Run site grabber)
+#. Options → Remote → Files and reach: button: choose a folder with the system's folder picker
 #. File Properties of a download not finished: choose another folder for it
 #. the trailing ... means it opens a window: keep it
 	Browse...	Browse...
@@ -1107,6 +1117,10 @@
 #. text in the Scheduler window
 #. link after "Windows' power options don't allow wake timers": opens Power Options' advanced settings, where it can be changed
 	Change	Change
+#. button in a dialog box
+#. the notice of a file from a phone: button: move the file to another folder (chosen with the system's folder picker)
+#. the trailing ... means it opens a window: keep it
+	Change folder...	Change folder...
 #. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
 #. the Dannex Player's right-click menu: the submenu of the video's chapters
 	Chapters	Chapters
@@ -1257,6 +1271,9 @@
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the settings page's button after Clear the index was clicked once: click again to empty it
 	Click again to clear	Click again to clear
+#. text in the Options window
+#. Options → Remote → Pair with DDM: what to do; the other computer's DDM then asks its person, with the same code
+	Click the computer to pair with: its DDM asks there.	Click the computer to pair with: its DDM asks there.
 #. text in a download's progress window
 #. column title: the peer's torrent program
 	Client	Client
@@ -1298,7 +1315,8 @@
 #. text in the Options window
 #. Options → Remote → Pair a device: label before the 8-digit code
 	Code:	Code:
-#. button in the Options window
+#. button in a dialog box; button in the Options window
+#. the pairing prompt: button: the other computer shows another code (stops this pairing)
 #. Options → Remote → Pair with DDM: button: the other computer shows another code (stops this pairing)
 	Codes differ	Codes differ
 #. checkbox in the Site grabber window (Tasks → Run site grabber)
@@ -1652,6 +1670,9 @@
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the settings page, what it does: DDM reads the public BitTorrent DHT (nodes say which torrents they track, peers give their names and files), keeps what it finds on this computer and searches there
 	DDM looks at the public BitTorrent DHT: its nodes say which torrents they track, and their peers give each one's name and files. DDM keeps what it finds on this computer and searches there.	DDM looks at the public BitTorrent DHT: its nodes say which torrents they track, and their peers give each one's name and files. DDM keeps what it finds on this computer and searches there.
+#. text in the Options window
+#. Options → Remote → Pair with DDM: the other computer's DDM asks its person to pair, with this code; {device} = its name
+	DDM on {device} asks there: Pair on both if the codes match.	DDM on {device} asks there: Pair on both if the codes match.
 #. text in remote.rs
 #. remote control page (on a phone): no pairing code is shown in DDM; "Pair a device" is DDM's button
 	DDM shows no code now. Click Pair a device there first.	DDM shows no code now. Click Pair a device there first.
@@ -1800,7 +1821,7 @@
 #. text in a download's progress window
 #. checkbox under "When done, turn off the computer": programs that would hold the shutdown up (asking to save) are closed anyway
 	Don't wait for programs that hold it up	Don't wait for programs that hold it up
-#. text in the Options window; text in a download's progress window; text in remote.rs; text in the Subscriptions window (Tasks → Subscriptions...)
+#. button in a dialog box; text in the Options window; text in a download's progress window; text in remote.rs; text in the Subscriptions window (Tasks → Subscriptions...)
 #. button: close the window (the device is paired)
 #. column title in a torrent's Trackers tab: downloads of the torrent the tracker saw finish
 #. remote control page (on a phone): button closing a window
@@ -2192,6 +2213,9 @@
 #. text in a download's progress window; text in a download's Properties window
 #. noun: a file of no known type
 	File	File
+#. window title in a dialog box
+#. window title: a file a paired phone sent this computer
+	File from a phone	File from a phone
 #. text in the File missing window (a finished download whose file was deleted or moved); text in the download list (sizes, speeds, status); text in a download's progress window
 #. title of the window asking what to do with a finished download whose file was deleted or moved
 #. a download's status: it finished, but its file is no longer on the disk (deleted or moved by another program); right-click → Redownload gets it again
@@ -2231,6 +2255,13 @@
 	files	files
 #. window title in a dialog box
 	Files already there	Files already there
+#. window title in the Options window
+#. window title: Options → Remote → Files and reach... (phones reaching this computer from anywhere, files sent both ways)
+	Files and reach	Files and reach
+#. text in the Options window
+#. Options → Remote: link opening Files and reach (phones reaching this computer from anywhere, files sent both ways)
+#. the trailing ... means it is still going on: keep it
+	Files and reach...	Files and reach...
 #. text in gallerydlg.rs
 #. label before the box for how many of a gallery's files to download at most
 	Files at most	Files at most
@@ -2244,6 +2275,16 @@
 #. Site grabber: how many files it has collected; {n} is a number
 #. {n} = a number (keep the braces as they are)
 	Files found: {n}	Files found: {n}
+#. message or event log entry in the main window
+#. title of the message when the folder chosen for files from phones can't take them
+	Files from phones	Files from phones
+#. message or event log entry in the main window
+#. the folder chosen for files from phones can't be written; {folder} = it, {error} = why; "Options → Remote" names DDM's own page
+#. {error} = an error message (keep the braces as they are)
+	Files from phones can't go to {folder} ({error}): they go to the download folder meanwhile. Choose another folder in Options → Remote, or the default.	Files from phones can't go to {folder} ({error}): they go to the download folder meanwhile. Choose another folder in Options → Remote, or the default.
+#. text in the Options window
+#. Options → Remote → Files and reach: label before where files sent from phones are saved
+	Files from phones go to:	Files from phones go to:
 #. text in the Add Metalink window (a Metalink's files to download); text in the Add torrent window
 #. {folder} = the folder the torrent's files are saved in
 	Files go to: {folder}	Files go to: {folder}
@@ -2330,6 +2371,10 @@
 #. text in safety.rs
 #. a finished download's status in the list: antivirus engines on VirusTotal flag its file
 	Flagged by VirusTotal	Flagged by VirusTotal
+#. button in the Options window
+#. Options → Remote → Files and reach: button: choose this phone's own folder for its files
+#. the trailing ... means it opens a window: keep it
+	Folder...	Folder...
 #. text in categories.rs
 	Folder:	Folder:
 #. checkbox in the Site grabber window (Tasks → Run site grabber)
@@ -2415,6 +2460,8 @@
 #. where a download came from (its Properties): a phone or computer paired in Options → Remote
 	from a paired device	from a paired device
 #. message or event log entry in the main window
+	from a paired phone	from a paired phone
+#. message or event log entry in the main window
 #. where a download came from, in its log: a playlist or channel, by yt-dlp
 #. how a download was added (its log): one video of a playlist or a channel
 	from a playlist	from a playlist
@@ -2439,7 +2486,8 @@
 	from the browser	from the browser
 #. message or event log entry in the main window
 	from the command line	from the command line
-#. text in a download's progress window
+#. message or event log entry in the main window; text in a download's progress window
+#. the Description of a file a paired phone sent this computer; {device} = the phone's name
 #. a connection's state when it receives from another computer's DDM on the home network (LAN Boost): {device} = that computer's name
 	From {device}	From {device}
 #. text in a download's progress window
@@ -2972,6 +3020,9 @@
 #. text in the Add torrent window
 #. Add trackers: under the box
 	Kept with the torrent, after the trackers it has.	Kept with the torrent, after the trackers it has.
+#. text in the Options window
+#. Options → Remote → Paired devices, Last seen column: the pairing's key is in the system's keychain, which is locked now (short)
+	Key locked	Key locked
 #. window title in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 	Keyboard shortcuts	Keyboard shortcuts
 #. window title in the Options window
@@ -3001,6 +3052,9 @@
 #. View → Toolbar: the buttons' icons as thin coloured lines, the default (a style's name)
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 	L&ine style	L&ine style
+#. text in the Options window
+#. Options → Remote → Pair with DDM: these computers have DDM, with LAN Boost off; {devices} = their names; keep "LAN Boost" as it is
+	LAN Boost is off on {devices}: turn it on there in Options → Remote.	LAN Boost is off on {devices}: turn it on there in Options → Remote.
 #. text in the Options window
 #. Options → Remote → Status: only LAN Boost is on (not the remote control); keep "LAN Boost" and DDM as they are
 	LAN Boost is on: only your paired DDMs can reach DDM.	LAN Boost is on: only your paired DDMs can reach DDM.
@@ -3772,6 +3826,9 @@
 #. text in the Subscriptions window (Tasks → Subscriptions...)
 #. a subscription's settings: what was typed as its address isn't a web address
 	Not a web address	Not a web address
+#. text in the Options window
+#. Options → Remote → Paired devices, Last seen column: a paired DDM was found on the network but its connection is refused (a firewall) (short)
+	Not answering	Not answering
 #. text in the Download video window
 #. the Download video window and the browser's quality menu: the site blocks the video in the user's country
 	Not available in your country.	Not available in your country.
@@ -3812,8 +3869,14 @@
 #. Video helpers: no copy of this helper yet
 	Not installed yet	Not installed yet
 #. text in the Options window
+#. Options → Remote → Pair with DDM: what to check when a computer isn't listed; keep "LAN Boost" as it is
+	Not listed? On it, turn on LAN Boost, and let DDM through its firewall on private networks.	Not listed? On it, turn on LAN Boost, and let DDM through its firewall on private networks.
+#. text in the Options window
 #. Options → Connection, after the metered-connection setting: the connection is not metered now
 	not metered now	not metered now
+#. button in a dialog box
+#. the pairing prompt: button: don't pair now (the other computer isn't asked again for a while)
+	Not now	Not now
 #. text in the Options window
 #. Options → General → Download panels: before a number of seconds: the button doesn't show over a video or sound shorter than that (0: any length)
 	Not on media shorter than (seconds):	Not on media shorter than (seconds):
@@ -3826,8 +3889,14 @@
 #. shown briefly on the Dannex Player's picture for a torrent watched without saving it (Add torrent → Watch now): K is the key that keeps it as a normal download
 	Not saved. Press K to keep it.	Not saved. Press K to keep it.
 #. message or event log entry in the main window
+#. a download's log: Send to a phone was chosen before it finished; send it once it has
+	Not sent: it isn't finished yet	Not sent: it isn't finished yet
+#. message or event log entry in the main window
 #. a download's log: Send to phone failed: no phone is paired; "Options" and "Remote" are DDM's window and tab
 	Not sent: pair a phone first (Options, Remote)	Not sent: pair a phone first (Options, Remote)
+#. message or event log entry in the main window
+#. a download's log: Send to a phone failed; {why} = the reason
+	Not sent: {why}	Not sent: {why}
 #. text in debrid.rs
 #. Options → Accounts: the service doesn't take this file host (shouldn't happen when signing in)
 	not supported by this service	not supported by this service
@@ -3873,6 +3942,9 @@
 	Nothing unusual found	Nothing unusual found
 #. text in the Scheduler window
 	Nothing yet	Nothing yet
+#. text in the Options window
+#. Options → Remote → Files and reach: nothing was sent to a phone (how to: a download's right-click, Send to)
+	Nothing yet: right-click a download, Send to, or send a file here.	Nothing yet: right-click a download, Send to, or send a file here.
 #. checkbox in the Subscriptions window (Tasks → Subscriptions...)
 #. Subscriptions window: checkbox, a notification when new items arrive
 	Notify	Notify
@@ -3961,12 +4033,22 @@
 	Once on	Once on
 #. text in the Options window
 	One address per line; * stands for any text: example.com/private/*	One address per line; * stands for any text: example.com/private/*
+#. text in the Options window
+#. Options → Remote → Files and reach → Files from phones go to: one folder (chosen with Browse...)
+#. the trailing ... means it is still going on: keep it
+	One folder...	One folder...
 #. text in after.rs
 #. Send to: the OneDrive of a company or school (Microsoft's name for it); keep "OneDrive"
 	OneDrive for work or school	OneDrive for work or school
 #. text in the Options window
 #. Options → Remote → Paired devices, Last seen column: a paired DDM is on the network now
 	Online	Online
+#. text in the Options window
+#. Options → Remote → Paired devices, Last seen column: a paired DDM is reached now over a network cable straight between the two computers (short)
+	Online (cable)	Online (cable)
+#. text in the Options window
+#. Options → Remote → Paired devices, Last seen column: reached now over this network adapter; {adapter} = its name as Windows shows it ("Wi-Fi", "Ethernet") (short)
+	Online ({adapter})	Online ({adapter})
 #. text in a download's Properties window
 #. tooltip of the greyed Move button in File Properties
 	Only a finished download, or one not started yet, can be moved	Only a finished download, or one not started yet, can be moved
@@ -4008,6 +4090,7 @@
 #. button in a dialog box; text in a dialog box; button in a download's Properties window; button in a torrent's Torrent files window (the list's right-click, Torrent → Files...)
 #. verb: opens the downloaded file
 #. title of the message when a downloaded file can't be opened
+#. the notice of a file from a phone: button: open the file
 #. verb: opens the file
 	Open	Open
 #. button in safety.rs
@@ -4025,9 +4108,6 @@
 #. message or event log entry in the main window
 #. title of the file dialog of Tasks → Open Metalink file
 	Open Metalink file	Open Metalink file
-#. text in the Options window
-#. Options → Remote → Pair with DDM: what to do on the other computer; "Pair with DDM" is this window's own title there
-	Open Pair with DDM on the other computer too.	Open Pair with DDM on the other computer too.
 #. text in extension.rs
 #. step 2 of turning on the Safari extension; Cmd is the Command key
 	Open Safari's settings (Cmd+,).	Open Safari's settings (Cmd+,).
@@ -4133,7 +4213,8 @@
 #. Site grabber: how many pages are still to be read; {n} is a number
 #. {n} = a number (keep the braces as they are)
 	Pages waiting: {n}	Pages waiting: {n}
-#. text in the Options window; text in remote.rs
+#. button in a dialog box; text in the Options window; text in remote.rs
+#. the pairing prompt: button: the codes match, pair the two computers
 #. Options → Remote → Pair with DDM: button: the codes match, pair the two computers
 #. remote control page (on a phone): button: pair this phone with DDM
 	Pair	Pair
@@ -4144,13 +4225,17 @@
 #. Options → Remote button: shows a code (and a QR code) that pairs a phone
 #. the trailing ... means it opens a window: keep it
 	Pair a device...	Pair a device...
+#. text in a dialog box
+#. the pairing prompt: compare the code below with the one the other computer shows; {device} = its name
+	Pair only if {device} shows this code too:	Pair only if {device} shows this code too:
 #. text in remote.rs
 #. remote control page (on a phone): a link shared before this phone was paired
 	Pair this phone with DDM first: the link goes once it is paired.	Pair this phone with DDM first: the link goes once it is paired.
 #. text in remote.rs
 #. remote control page (on a phone): title of the pairing screen
 	Pair with Dannex Download Manager	Pair with Dannex Download Manager
-#. window title in the Options window
+#. window title in a dialog box; window title in the Options window
+#. window title: another computer's DDM asks to pair with this one (LAN Boost); keep DDM as it is
 #. window title: Options → Remote → Pair with DDM... (LAN Boost: pairs this DDM with another computer's DDM on the home network; keep DDM as it is)
 	Pair with DDM	Pair with DDM
 #. button in the Options window
@@ -4163,6 +4248,9 @@
 #. text in the Options window
 #. Options → Remote: label above the list of paired phones and computers
 	Paired devices:	Paired devices:
+#. text in the Options window
+#. Options → Remote → Files and reach: what reach from anywhere does, and what the relays see
+	Paired phones reach DDM on any network. They connect directly when they can, else through a relay, which only passes encrypted data along.	Paired phones reach DDM on any network. They connect directly when they can, else through a relay, which only passes encrypted data along.
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Pakistan	Pakistan
@@ -4421,6 +4509,9 @@
 #. text in the Add torrent window
 #. Add torrent, a button opening a menu of quick choices (a season, the videos only, without samples and extras...)
 	Quick select	Quick select
+#. checkbox in the Options window
+#. Options → Remote → Files and reach: check box (on by default): paired phones reach DDM from any network
+	Reach this computer from anywhere	Reach this computer from anywhere
 #. text in the Options window
 #. Options → Sites Logins → Cookies for video sites: a note under the choices
 	Read on this computer only, and sent only to the video's site.	Read on this computer only, and sent only to the video's site.
@@ -4444,6 +4535,9 @@
 #. text in a download's progress window
 #. column title: how much came from the peer
 	Received	Received
+#. text in the Options window
+#. Options → Remote → Files and reach: the phone has the file sent
+	received	received
 #. text in a download's progress window
 #. the trailing ... means it is still going on: keep it
 	Receiving data...	Receiving data...
@@ -4763,6 +4857,13 @@
 #. the files chosen: {files} = "3 files", {size} = their total size
 #. {size} = a file size such as "4.2 MB" (keep the braces as they are)
 	Selected: {files}, {size}	Selected: {files}, {size}
+#. button in the Options window
+#. Options → Remote → Files and reach: button: choose a file to send to the phone chosen beside it
+#. the trailing ... means it opens a window: keep it
+	Send a file...	Send a file...
+#. button in the Options window
+#. Options → Remote → Files and reach: button: send this again (it failed on the phone)
+	Send again	Send again
 #. text in crashui.rs
 #. crash report window button: open GitHub's crash report form filled in
 	Send on GitHub	Send on GitHub
@@ -4784,6 +4885,9 @@
 #. text in after.rs
 #. a download's status in the list: its file is being copied into a cloud service's folder (OneDrive…) or another folder; {percent} how far, a number
 	Sending {percent}%	Sending {percent}%
+#. text in the Options window
+#. Options → Remote → Files and reach: a file is being sent to the phone; {percent} = how far
+	sending, {percent}%	sending, {percent}%
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Senegal	Senegal
@@ -4794,12 +4898,18 @@
 #. text in remote.rs
 #. remote control page (on a phone): a link shared from another app reached DDM
 	Sent to DDM	Sent to DDM
+#. text in the Options window
+#. Options → Remote → Files and reach: label above what was sent to the phones
+	Sent to phones:	Sent to phones:
 #. message or event log entry in the main window
 #. a download's log: its file is offered to the paired phone, whose DDM page saves it
 	Sent to the paired phone: its DDM page saves it	Sent to the paired phone: its DDM page saves it
 #. text in remote.rs
 #. remote control page (on a phone): heading of the files DDM sent to this phone (right-click → Send to phone on the computer)
 	Sent to this phone	Sent to this phone
+#. message or event log entry in the main window
+#. a download's log: its file waits for one paired phone, which takes it when it can; {device} = the phone's name
+	Sent to {device}: it takes it when it can	Sent to {device}: it takes it when it can
 #. message or event log entry in the main window
 #. a download's log: its file was copied (or moved) into a folder (a cloud service's: OneDrive…); {folder} where
 	Sent to {folder}	Sent to {folder}
@@ -4906,6 +5016,9 @@
 #. View → Tray icon: a check item; the tray icon's tooltip says how many downloads run and how fast, and each one's progress
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 	Show download s&peed in the tray tooltip	Show download s&peed in the tray tooltip
+#. button in a dialog box
+#. the notice of a file from a phone: button: show the file selected in its folder
+	Show in folder	Show in folder
 #. text in extension.rs
 #. button in the browser extension's window: open the tutorial that adds the extension
 	Show me how	Show me how
@@ -5442,7 +5555,8 @@
 #. text in the Options window
 #. Options → Remote → Pair with DDM: Pair wasn't clicked on both computers in time
 	The code ran out.	The code ran out.
-#. text in the Options window
+#. text in a dialog box; text in the Options window
+#. the pairing prompt: Codes differ was clicked; the computers weren't paired
 	The codes differ: not paired.	The codes differ: not paired.
 #. message or event log entry in the main window
 #. in the empty download list, under its title
@@ -5475,6 +5589,9 @@
 	The DHT reached no one. A firewall, a VPN or the network may be blocking UDP, which the DHT and most trackers use.	The DHT reached no one. A firewall, a VPN or the network may be blocking UDP, which the DHT and most trackers use.
 #. text in errors.rs
 	the disk is full	the disk is full
+#. text in the Options window
+#. Options → Remote → Files and reach → Files from phones go to: the default, the download folder sorted into category folders as a download is
+	The download folder, by category	The download folder, by category
 #. tooltip (why a control is greyed) in a download's Properties window
 #. tooltip of the greyed Open button in File Properties
 	The download isn't complete yet	The download isn't complete yet
@@ -5560,6 +5677,9 @@
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the settings page, what to expect: the index starts empty and grows while it is on (a few hundred torrents an hour on a slow line); the DHT can't be asked for words, only for torrents by their hash
 	The index starts empty and grows while this is on: a few hundred torrents an hour on a slow line, more on a fast one. The DHT can't be asked for words, only for a torrent by its hash, so a search finds what DDM has seen so far.	The index starts empty and grows while this is on: a few hundred torrents an hour on a slow line, more on a fast one. The DHT can't be asked for words, only for a torrent by its hash, so a search finds what DDM has seen so far.
+#. text in the Options window
+#. Options → Remote, under the paired devices: the pairing's key is in the system's keychain, which can't be read now; {device} = the DDM's computer's name
+	The key paired with {device} is in the system's keychain, which can't be read now (locked).	The key paired with {device} is in the system's keychain, which can't be read now (locked).
 #. text in network.rs
 #. "Why is it slow?" headline: the limit for all downloads together (Speed Limiter settings)
 	The limit for all downloads holds it	The limit for all downloads holds it
@@ -5617,7 +5737,8 @@
 	The original went to the Recycle Bin; the download is the new file	The original went to the Recycle Bin; the download is the new file
 #. text in the Options window
 	The other computer can't be reached.	The other computer can't be reached.
-#. text in the Options window
+#. text in a dialog box; text in the Options window
+#. the pairing prompt: the other computer cancelled, or its code ran out
 	The other computer cancelled.	The other computer cancelled.
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: what the Whole site template collects
@@ -6276,6 +6397,9 @@
 #. where a download's server is: not known (no address seen)
 #. where a download's server is: an address the location table doesn't place
 	unknown	unknown
+#. text in the Options window
+#. Options → Remote → Paired devices, Last seen column: the other DDM removed this one from its paired devices (short)
+	Unpaired there	Unpaired there
 #. text in the Link grabber window
 #. tooltip of Link grabber's Tick none button
 	Untick every link shown (Ctrl+Shift+A)	Untick every link shown (Ctrl+Shift+A)
@@ -6515,6 +6639,9 @@
 #. Options → Remote → Pair a device: how long the code stays valid; {time} = minutes:seconds ("9:58")
 #. {time} = a time of day (keep the braces as they are)
 	Waiting for the device. The code works for {time}.	Waiting for the device. The code works for {time}.
+#. text in the Options window
+#. Options → Remote → Files and reach: a file sent waits for the phone to take it (it is away, or its app is closed)
+	waiting for the phone	waiting for the phone
 #. text in the Subscriptions window (Tasks → Subscriptions...)
 #. Subscriptions window: a check waits for the video tools DDM is getting
 	Waiting for the video tools	Waiting for the video tools
@@ -6524,7 +6651,8 @@
 #. Check for updates: the system's password prompt is open for the update
 #. the trailing ... means it is still going on: keep it
 	Waiting for your password...	Waiting for your password...
-#. text in the Options window
+#. text in a dialog box; text in the Options window
+#. the pairing prompt: Pair was clicked here; waiting for the other computer's click; {device} = its name
 #. Options → Remote → Pair with DDM: Pair was clicked here; waiting for the other computer's click; {device} = its name
 #. the trailing ... means it is still going on: keep it
 	Waiting for {device}...	Waiting for {device}...
@@ -6641,6 +6769,9 @@
 #. text in the Options window
 #. Options → General → Download panels: before the list of corners the button shows in first (dragged elsewhere on a site, it stays there on that site)
 	Where it shows first:	Where it shows first:
+#. message or event log entry in the main window
+#. title of the folder picker for a file a paired phone sent (Options → Remote → Files from phones: Ask each time); {file} = its name
+	Where should {file} go?	Where should {file} go?
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber, second page's heading
 	Where to save the files	Where to save the files
@@ -6659,6 +6790,15 @@
 #. text in the Options window
 #. Options → Accounts: Windows Credential Manager didn't answer, so the sign-ins stay in DDM's settings, encrypted so that only this Windows account can read them
 	Windows Credential Manager didn't answer, so sign-ins and passwords are kept in DDM's settings, encrypted for your Windows account.	Windows Credential Manager didn't answer, so sign-ins and passwords are kept in DDM's settings, encrypted for your Windows account.
+#. text in the Options window
+#. Options → Remote, at the bottom: Windows Defender Firewall blocks DDM on public networks, which a cable straight between two computers is; the fix; use the names Windows shows in the language
+	Windows Defender Firewall keeps DDM closed on public networks: a cable straight to another computer is one. To use it: Windows Security, Firewall & network protection, Allow an app through firewall, Dannex Download Manager: tick Public.	Windows Defender Firewall keeps DDM closed on public networks: a cable straight to another computer is one. To use it: Windows Security, Firewall & network protection, Allow an app through firewall, Dannex Download Manager: tick Public.
+#. text in the Options window
+#. Options → Remote, at the bottom: Windows Defender Firewall blocks DDM on every kind of network; the fix; use the names Windows shows in the language
+	Windows Defender Firewall keeps phones and computers from reaching DDM. To let them: Windows Security, Firewall & network protection, Allow an app through firewall, Dannex Download Manager: tick Private (and Public for a cable straight to another computer).	Windows Defender Firewall keeps phones and computers from reaching DDM. To let them: Windows Security, Firewall & network protection, Allow an app through firewall, Dannex Download Manager: tick Private (and Public for a cable straight to another computer).
+#. text in the Options window
+#. Options → Remote, at the bottom: Windows Defender Firewall blocks DDM on private (home) networks; the fix; use the names Windows shows in the language
+	Windows Defender Firewall keeps phones and computers on private networks from reaching DDM. To let them: Windows Security, Firewall & network protection, Allow an app through firewall, Dannex Download Manager: tick Private.	Windows Defender Firewall keeps phones and computers on private networks from reaching DDM. To let them: Windows Security, Firewall & network protection, Allow an app through firewall, Dannex Download Manager: tick Private.
 #. text in a dialog box
 #. why the computer could not be put to sleep (fills {error})
 	Windows refused	Windows refused
@@ -6818,18 +6958,48 @@
 #. {count} = "2 downloading"; {speed} = all of them together, like "1.25 MB/sec"
 #. {count} = a number (keep the braces as they are)
 	{count}, {speed}	{count}, {speed}
+#. text in a dialog box
+#. the pairing prompt: another computer's DDM asks to pair with this one, to share downloads (LAN Boost); {device} = its name; keep DDM and LAN Boost as they are
+	{device} asks to pair with this DDM (LAN Boost).	{device} asks to pair with this DDM (LAN Boost).
 #. text in the Options window
+#. Options → Remote, under the paired devices: the selected DDM was heard at {address} but refuses DDM's connection; the fix is on that computer; "Windows Defender Firewall" and the network kinds as Windows names them
+	{device} is on the network ({address}) but doesn't answer: on {device}, let Dannex Download Manager through Windows Defender Firewall on private networks (public ones too, for a cable straight between the computers). A router's guest network keeps devices apart too.	{device} is on the network ({address}) but doesn't answer: on {device}, let Dannex Download Manager through Windows Defender Firewall on private networks (public ones too, for a cable straight between the computers). A router's guest network keeps devices apart too.
+#. text in a dialog box; text in the Options window
+#. the pairing prompt, done: the two DDMs are paired; {device} = the other computer's name
 #. Options → Remote → Pair with DDM: done; {device} = the other computer's name
 	{device} is paired.	{device} is paired.
 #. text in the Options window
 #. Options → Remote → Pair a device: done; {device} = the name it was given
 	{device} is paired. It can control DDM now.	{device} is paired. It can control DDM now.
 #. text in the Options window
+#. Options → Remote, under the paired devices: the selected DDM is reached on the network; {device} = its computer's name, {address} = its address
+	{device} is reached on the network ({address}).	{device} is reached on the network ({address}).
+#. text in the Options window
+#. Options → Remote, under the paired devices: how the selected DDM is reached; {device} = its computer's name, {address} = its address
+	{device} is reached over the cable ({address}): LAN Boost uses it first.	{device} is reached over the cable ({address}): LAN Boost uses it first.
+#. text in a dialog box; text in the Options window
+#. the pairing prompt: the other computer clicked Pair already; {device} = its name
 #. Options → Remote → Pair with DDM: the other computer clicked Pair already; {device} = its name
 	{device} is ready.	{device} is ready.
 #. text in the Options window
+#. Options → Remote, under the paired devices: the selected DDM isn't found on any network this computer is on; {device} = its computer's name
+	{device} isn't on a network this computer is on now: it may be off, asleep or away. DDM finds it again as soon as it is.	{device} isn't on a network this computer is on now: it may be off, asleep or away. DDM finds it again as soon as it is.
+#. text in the Options window
+#. Options → Remote, under the paired devices: the other DDM removed this one; {device} = its computer's name; "Remove" and "Pair with DDM..." are this page's buttons
+#. the trailing ... means it is still going on: keep it
+	{device} no longer knows this DDM: Remove it here, then pair the two again with Pair with DDM....	{device} no longer knows this DDM: Remove it here, then pair the two again with Pair with DDM....
+#. message or event log entry in the main window
+#. a notification's title when a paired phone sent a file; {device} = the phone's name
+	{device} sent you a file	{device} sent you a file
+#. text in a dialog box
+#. a paired phone sent this computer a file; {device} = the phone's name, {file} = the file's name
+	{device} sent you {file}.	{device} sent you {file}.
+#. text in the Options window
 #. Options → Remote → Pair with DDM: compare the code shown with the other computer's; {device} = its name
 	{device} shows this code too:	{device} shows this code too:
+#. text in the Options window
+#. Options → Remote → Files and reach: a phone whose files go where the choice above says; {device} = its name
+	{device}: as above	{device}: as above
 #. text in remote.rs
 #. remote control page (on a phone): progress; {done} and {size} are sizes ("1.2 MB of 7.5 MB")
 #. {size} = a file size such as "4.2 MB" (keep the braces as they are)
@@ -6872,6 +7042,10 @@
 #. text in the Checksum window
 #. {algorithm} = a checksum algorithm such as "SHA-256" (keep the braces as they are)
 	{file}: the file matches its checksum ({algorithm})	{file}: the file matches its checksum ({algorithm})
+#. text in the Options window
+#. Options → Remote → Files and reach: a folder chosen can't take files (missing, read-only, no room); {folder} = it, {error} = why
+#. {error} = an error message (keep the braces as they are)
+	{folder} can't take files ({error}): choose another, or the download folder.	{folder} can't take files ({error}): choose another, or the download folder.
 #. text in a download's progress window
 #. {have} and {total} = numbers of pieces; {size} = one piece's size
 #. {size} = a file size such as "4.2 MB" (keep the braces as they are)
@@ -8253,6 +8427,11 @@ menu	Select &all	Select &all
 #. menu command in the main window
 #. right-click menu of a download: the submenu sending its file to the paired phone or a cloud folder (OneDrive, Google Drive…)
 menu	Send to	Send to
+#. menu command in the main window
+#. Tasks menu: send a file to a paired phone, and see what was sent (Options → Remote → Files and reach)
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#. the trailing ... means it opens a window: keep it
+menu	Send to p&hone...	Send to p&hone...
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 menu	Show &drop target	Show &drop target

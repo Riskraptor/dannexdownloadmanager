@@ -180,6 +180,8 @@ pub(super) enum Cmd {
     Subscriptions,
     /// Tasks → Play a file in the Dannex Player: one chosen, played with its folder.
     PlayFile,
+    /// Tasks → Send to phone...: Options → Remote → Files and reach (a file or what was sent).
+    SendToPhone,
     /// Tasks → Make the Dannex Player the default: registered, the system's page opened.
     PlayerDefault,
     /// Right-click → Refresh download address: open the source page, edit the address.
@@ -686,6 +688,10 @@ impl App {
                 }
             }
             Cmd::Subscriptions => self.subs_open(None),
+            Cmd::SendToPhone => {
+                self.run(Cmd::Options, None, ctx);
+                self.options = self.options.take().map(|o| o.with_phones());
+            }
             Cmd::PlayFile => {
                 // i18n: title of the file dialog of Tasks → Play a file in the Dannex Player
                 let title = crate::i18n::t("Play a file").to_owned();

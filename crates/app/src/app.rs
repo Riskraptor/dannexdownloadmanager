@@ -68,6 +68,9 @@ mod after_cmds;
 // The windows and their answers, what comes in from outside, queues, the tray and the watches.
 mod answers;
 mod beside;
+mod file_answer;
+mod phone_files;
+pub(crate) use self::phone_files::writable as phone_folder_writable;
 mod import_export;
 mod incoming;
 mod lan_boost;
