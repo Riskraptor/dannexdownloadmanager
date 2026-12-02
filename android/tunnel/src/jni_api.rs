@@ -99,3 +99,13 @@ pub extern "system" fn Java_ke_co_kavangi_dannex_remote_Tunnel_path<'l>(
         Some(tunnel()?.path(id) as jint)
     })
 }
+
+/// Why the last forwarded connection failed, or null; cleared once read.
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_ke_co_kavangi_dannex_remote_Tunnel_lastError<'l>(env: JNIEnv<'l>, _class: JClass<'l>) -> jstring {
+    let e = crate::LAST_ERROR.lock().ok().and_then(|mut g| g.take());
+    match e {
+        Some(text) => env.new_string(text).map(|s| s.into_raw()).unwrap_or(std::ptr::null_mut()),
+        None => std::ptr::null_mut(),
+    }
+}

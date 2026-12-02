@@ -27,6 +27,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.Upload
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.MaterialTheme
@@ -226,10 +227,10 @@ fun ShareScreen(payload: Payload?, onClose: () -> Unit, openApp: (torrent: Strin
                                 Text(stringResource(R.string.share_remember), style = MaterialTheme.typography.bodyMedium)
                             }
                             PillButton(
-                                stringResource(R.string.action_download),
+                                stringResource(if (files) R.string.action_send else R.string.action_download),
                                 Modifier.fillMaxWidth().padding(horizontal = 20.dp).testTag("share-go"),
                                 enabled = !busy && (target != ShareTarget.PHONE || phoneOk),
-                                icon = Icons.Rounded.Download,
+                                icon = if (files) Icons.Rounded.Upload else Icons.Rounded.Download,
                             ) { send() }
                         }
                     }

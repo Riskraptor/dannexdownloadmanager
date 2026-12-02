@@ -212,8 +212,13 @@ class Computers(
         val node = c.nodeId
         if (lostAtHome && node != null && n.connected) {
             val port = viaTunnel[id] ?: tunnelPort(node).takeIf { it > 0 }
+            android.util.Log.i("DdmReach", "${c.name}: not at home (${(r as? RemoteResult.Err)?.failure}); tunnel port ${port ?: "none"}")
             if (port != null) {
                 val viaR = client.list(RemoteClient.target(c, token, port))
+                android.util.Log.i(
+                    "DdmReach",
+                    "${c.name}: from anywhere: ${if (viaR is RemoteResult.Ok) "answered (${tunnelWay(node)})" else "$viaR ${Tunnel.error().orEmpty()}"}",
+                )
                 if (viaR is RemoteResult.Ok || r == null || (viaR as RemoteResult.Err).failure !in setOf(Failure.UNREACHABLE, Failure.REFUSED)) {
                     r = viaR
                 }

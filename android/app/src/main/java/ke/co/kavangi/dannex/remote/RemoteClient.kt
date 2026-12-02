@@ -204,6 +204,7 @@ class RemoteClient(base: OkHttpClient? = null) {
                     RemoteResult.Ok(value)
                 }
             } catch (e: IOException) {
+                if (t.tunnelPort > 0) android.util.Log.i("DdmReach", "through the tunnel: $e (${e.cause})")
                 RemoteResult.Err(failureOf(e))
             } catch (e: kotlinx.serialization.SerializationException) {
                 RemoteResult.Err(Failure.OTHER, "bad-answer")

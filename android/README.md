@@ -29,6 +29,7 @@ Tools (the versions this was built and tested with):
 ./gradlew lintDebug                    # a call newer than Android 6 without its guard fails the build
 ./gradlew connectedDebugAndroidTest    # on a phone: share sheet, pinned TLS, a download, the player
 ./gradlew assembleRelease              # R8, one APK per processor and the universal one
+./gradlew assembleBench                # the release build as ke.co.kavangi.dannex.bench, to measure frame times
 ```
 
 `assemble*` builds `tunnel/` (iroh) for the four processors first; `-PddmTunnel=false` leaves it
@@ -47,6 +48,14 @@ this address always gives the newest:
     https://github.com/Riskraptor/dannexdownloadmanager/releases/latest/download/dannex-android.apk
 
 The app looks there once a day (Settings → About, "Look for updates") and offers the new one.
+
+Sizes of 2.1.0's release build: the universal APK 42.6 MB; one per processor 12.9 MB
+(armeabi-v7a) to 14.8 MB (x86). Most of it is native: libtorrent (13 to 16 MB a processor)
+and the iroh tunnel (5.5 to 10.5 MB), compressed in the APK and unpacked at install for the
+phone's own processor only.
+
+Screens, taken on a Galaxy S23 Ultra (Android 17, One UI 9): [docs/shots](docs/shots), dark
+and light, large text, right to left, tablet and 320 dp sizes, the player.
 
 ### The signing key (the owner's, made once, kept off the repository)
 

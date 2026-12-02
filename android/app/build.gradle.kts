@@ -74,6 +74,16 @@ android {
         }
     }
 
+    // The release build as it runs (R8, not debuggable), beside the others on a test phone, to
+    // measure frame times: ke.co.kavangi.dannex.bench, signed with this computer's debug key.
+    buildTypes.create("bench") {
+        initWith(buildTypes.getByName("release"))
+        applicationIdSuffix = ".bench"
+        versionNameSuffix = "-bench"
+        signingConfig = signingConfigs.getByName("debug")
+        matchingFallbacks += listOf("release")
+    }
+
     // One APK per processor for releases (each about a third of the universal one), and the
     // universal one beside them.
     splits {

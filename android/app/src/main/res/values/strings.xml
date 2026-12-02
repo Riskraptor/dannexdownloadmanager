@@ -44,6 +44,8 @@
     <string name="action_delete">Delete</string>
     <!-- A button: start downloading what was typed or shared. -->
     <string name="action_download">Download</string>
+    <!-- A button: send the shared files to the chosen computer. -->
+    <string name="action_send">Send</string>
     <!-- A button: install an app (APK) a computer sent, in Android's own installer. -->
     <string name="action_install">Install</string>
     <!-- Screen reader label of the ⋮ menu button. -->

@@ -34,6 +34,11 @@ object Tunnel {
 
     @JvmStatic private external fun path(node: String): Int
 
+    @JvmStatic private external fun lastError(): String?
+
+    /** Why the tunnel's last connection failed (for the log), or null. */
+    fun error(): String? = if (available && myId != null) runCatching { lastError() }.getOrNull() else null
+
     /** Start this phone's endpoint (its key kept in the app's own files); its id, or null. */
     @Synchronized
     fun ensureStarted(context: Context): String? {
@@ -70,7 +75,8 @@ object Tunnel {
  * while the bytes go through the tunnel's port.
  */
 class TunnelSocketFactory(private val port: Int) : SocketFactory() {
-    private fun local() = InetSocketAddress(InetAddress.getLoopbackAddress(), port)
+    // 127.0.0.1, where the tunnel listens (Android's loopback address of choice is ::1).
+    private fun local() = InetSocketAddress(InetAddress.getByAddress("localhost", byteArrayOf(127, 0, 0, 1)), port)
 
     override fun createSocket(): Socket = object : Socket() {
         override fun connect(endpoint: SocketAddress?, timeout: Int) = super.connect(local(), timeout)

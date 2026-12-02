@@ -96,7 +96,9 @@ impl Tunnel {
             while let Ok((tcp, _)) = listener.accept().await {
                 let (endpoint, addr, slot) = (endpoint.clone(), addr.clone(), slot.clone());
                 tokio::spawn(async move {
-                    let _ = carry(tcp, &endpoint, addr, &slot).await;
+                    if let Err(e) = carry(tcp, &endpoint, addr, &slot).await {
+                        *LAST_ERROR.lock().unwrap() = Some(format!("{e:#}"));
+                    }
                 });
             }
         });
@@ -186,6 +188,9 @@ async fn carry(
     let (a, b) = tokio::join!(up, down);
     a.and(b)
 }
+
+/// Why the last forwarded connection failed (for the app's log), if one did.
+pub static LAST_ERROR: Mutex<Option<String>> = Mutex::new(None);
 
 /// The local address a forwarded port is reached at.
 pub fn local(port: u16) -> SocketAddr {

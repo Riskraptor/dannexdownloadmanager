@@ -18,6 +18,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -70,6 +71,7 @@ class Downloads(
 
     private val jobs = ConcurrentHashMap<Long, Job>()
     private var wake: Job? = null
+    private val receiving = kotlinx.coroutines.sync.Mutex()
 
     /** "Start now" on the schedule's banner: the schedule is set aside until the list is done. */
     @Volatile
@@ -298,7 +300,11 @@ class Downloads(
      * What computer [c] put in its outbox for this phone: a file is saved here (asked with this
      * phone's token), a link downloaded on this phone. Each once, announced at once.
      */
-    suspend fun receiveOutbox(c: ke.co.kavangi.dannex.data.ComputerEntity, t: Target, items: List<ke.co.kavangi.dannex.remote.OutboxItem>) {
+    suspend fun receiveOutbox(c: ke.co.kavangi.dannex.data.ComputerEntity, t: Target, items: List<ke.co.kavangi.dannex.remote.OutboxItem>) =
+        // The outbox heard of twice at once (its event and the list's poll): each item once.
+        receiving.withLock { takeOutbox(c, t, items) }
+
+    private suspend fun takeOutbox(c: ke.co.kavangi.dannex.data.ComputerEntity, t: Target, items: List<ke.co.kavangi.dannex.remote.OutboxItem>) {
         for (o in items) {
             val folder = storage.folder(settings.value, o.name, received = true)
             if (dao.findOutbox(c.caSha256, o.id) != null) continue
@@ -321,7 +327,9 @@ class Downloads(
     }
 
     /** Files computer [c] sent to this phone (Send to → Phone): each saved once, announced at once. */
-    suspend fun receive(c: ke.co.kavangi.dannex.data.ComputerEntity, t: Target, sent: List<SentInfo>) {
+    suspend fun receive(c: ke.co.kavangi.dannex.data.ComputerEntity, t: Target, sent: List<SentInfo>) = receiving.withLock { take(c, t, sent) }
+
+    private suspend fun take(c: ke.co.kavangi.dannex.data.ComputerEntity, t: Target, sent: List<SentInfo>) {
         for (s in sent) {
             val folder = storage.folder(settings.value, s.name, received = true)
             if (dao.findSent(c.caSha256, s.id) != null) continue

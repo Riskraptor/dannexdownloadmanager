@@ -268,6 +268,13 @@ fun ComputerScreen(id: String, onBack: () -> Unit, openPair: () -> Unit, openSen
                         vm.toggle(d)
                         open = null
                     }
+                    // A video still downloading on the computer plays as far as it has come.
+                    if (d.isRunning && MediaKinds.isPlayable(d.file)) {
+                        SoftButton(stringResource(R.string.action_play), Modifier.weight(1f), icon = Icons.Rounded.PlayCircle) {
+                            PlayerActivity.play(context, Media.remote(id, d.id), d.file)
+                            open = null
+                        }
+                    }
                 }
                 SoftButton(stringResource(R.string.action_remove), Modifier.weight(1f), icon = Icons.Rounded.DeleteOutline) {
                     removing = d
