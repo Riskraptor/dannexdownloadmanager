@@ -222,8 +222,11 @@ impl App {
         // hang, and a read that waits for it took the window with it (#418). The reader looks
         // every second by itself while this is on and wakes the window only when the text
         // changed: an idle clipboard costs no frames (it took two a second, MDM_FRAME_STATS).
-        crate::clipboard::monitor(self.settings.clipboard_autostart);
-        if !self.settings.clipboard_autostart {
+        // A download waiting for a new address takes a copied link too (Refresh download
+        // address: "or copy it"), the monitor off or not.
+        let watching = self.settings.clipboard_autostart || self.refreshing.waits.any_open();
+        crate::clipboard::monitor(watching);
+        if !watching {
             self.clip_seen = None;
             self.clip_asked = None;
             return;
@@ -254,11 +257,24 @@ impl App {
         let Some(text) = text else {
             return;
         };
-        if clipboard_catches(&self.settings, &text) {
-            let cmd = ipc::Command {
-                url: Some(text),
-                ..Default::default()
+        let catches = self.settings.clipboard_autostart && clipboard_catches(&self.settings, &text);
+        let cmd = ipc::Command {
+            url: Some(text.clone()),
+            ..Default::default()
+        };
+        // A waiting download's new address, maybe: looked at first; one the monitor wouldn't
+        // take (another type, the monitor off) goes no further when it isn't.
+        if let Ok(url) = url::Url::parse(&text) {
+            let then = if catches {
+                refreshing::Then::Command(Box::new(cmd.clone()))
+            } else {
+                refreshing::Then::Pasted
             };
+            if self.refresh_takes(&url, None, || then, "the clipboard") {
+                return;
+            }
+        }
+        if catches {
             self.handle_command(cmd, ctx);
         }
     }

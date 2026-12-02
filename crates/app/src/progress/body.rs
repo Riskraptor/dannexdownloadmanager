@@ -66,6 +66,8 @@ impl Progress {
         // window's edge. A download the site's bot check refused (#376) has "Download with the
         // browser" between the details and Resume.
         let with_browser = crate::handback::offered(item);
+        // A download whose link expired: Refresh download address, right on the error.
+        let refresh = !with_browser && crate::refresh::offered(item);
         // A running torrent with a video or sound file: the Dannex Player, as the list's
         // right-click menu has it, in the same place. One watched without saving (Watch now)
         // plays already: Keep it there instead.
@@ -93,6 +95,8 @@ impl Progress {
         ];
         if with_browser {
             row.insert(1, ("Download with the browser", 176.0, 127.0));
+        } else if refresh {
+            row.insert(1, ("Refresh download address", 172.0, 131.0));
         } else if playable {
             row.insert(1, ("Play while downloading", 176.0, 127.0));
         } else if keep {
@@ -100,6 +104,7 @@ impl Progress {
         }
         let mut placed = winui::button_row(&p, &row, 8.0, 30.0, 200.0);
         let browser_at = with_browser.then(|| placed.remove(1));
+        let refresh_at = refresh.then(|| placed.remove(1));
         let play_at = playable.then(|| placed.remove(1));
         let keep_at = keep.then(|| placed.remove(1));
         let [details_at, pause_at, cancel_at] = placed[..] else {
@@ -130,6 +135,20 @@ impl Progress {
             .clicked()
         {
             action = Action::WithBrowser;
+        }
+        if let Some(at) = refresh_at
+            && winui::button(
+                ui,
+                r(lower, at.0, 206.0, at.1, 22.0),
+                // i18n: button of a download whose link expired (the server refused it, or no longer has it): DDM looks for a new link to the file and goes on from where it was; the same words as the right-click item
+                "Refresh download address",
+                ButtonKind::Normal,
+                false,
+                None,
+            )
+            .clicked()
+        {
+            action = Action::Refresh;
         }
         if let Some(at) = play_at
             && winui::button(

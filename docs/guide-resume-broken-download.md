@@ -26,18 +26,25 @@ DDM saves each download's progress as it goes, so a Windows crash, a power cut o
 
 ## When the link has expired
 
-Many sites hand out links that only work for a while, or only while you are signed in. Resuming then fails, because the old address no longer answers.
+Many sites hand out links that only work for a while, or only while you are signed in. Resuming then fails, because the old address no longer answers: the server refuses it (**403**), no longer has it (**404**, **410**), sends a web page instead of the file, or the link's own time is up (a signed address that says when it ends). The download's progress window then has a **Refresh download address** button right beside the error.
 
-1. Right-click the download and choose **Refresh download address**.
-2. DDM opens the web page the link came from (when it knows it), and the download's **File Properties**.
-3. On the web page, start the download again, or copy the new download link (right-click → **Copy link**). If the browser hands the new download to DDM, cancel it there: you only need the address.
-4. Paste the new link into **Address** in **File Properties** and click **OK**.
-5. Click **Resume**. The download continues from where it stopped, using the new address.
+1. Click **Refresh download address** (in the progress window, or right-click the download in the list).
+2. DDM first looks by itself: it opens the web page the download came from in the background, with the cookies it has, and looks for a link to a file of the same name. When the server of such a link confirms the same size, DDM takes it and the download goes on from where it stopped. The list says **Looking for a new address...** meanwhile.
+3. When there is none (many sites make the link only when you click), DDM opens that page in the browser the download came from (or your default browser) and the download waits: its **Status** says **Waiting for a new address**, and a notice in the corner of DDM's window says what to do.
+4. On the page, click the download link again (or copy it). DDM takes the new address for the waiting download and goes on from where it stopped: no **Download File Info**, no second download. The new link's cookies and page go with it, and the download's log says **New address taken: resuming** and its name.
 
-The new address has to point at the same file. If it doesn't, DDM stops with **the file changed on the server**.
+Instead of the browser you can also **copy** the new link (DDM looks at copied links while a download waits, even with the clipboard monitor off), give it to **Add URL**, send it from your phone, or click **Paste a link instead...** in the notice and paste it there.
+
+DDM checks each new link before it takes it: the same name as the site gives it, and the same size from the server (and the same version, when the server says which). A link to another file goes on as a new download, as it would have. A link to a file of the same name but another size asks first: **Use it and start again** downloads that file from the beginning; **Keep waiting** leaves the download waiting, and the link becomes a download of its own.
+
+Several downloads can wait at once; each takes the link to its own file. A download waits 15 minutes; then it stops waiting and the notice says so (**Cancel** in the notice stops at once). Choose **Refresh download address** again to try once more.
+
+You can still change the address by hand in the download's **File Properties** (**Address**), then **Resume**. The new address has to point at the same file. If it doesn't, DDM stops with **the file changed on the server**.
 
 ![File Properties with the download's address](images/help/resume-properties.webp)
 *Paste the new link into Address, then resume.*
+
+A video's or a picture gallery's address is its page: **Refresh download address** (or **Resume**) looks the page up again for today's addresses, and a video's stream whose address dies on the way is looked up again by itself.
 
 ## When the file changed on the server
 

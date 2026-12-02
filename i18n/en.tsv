@@ -18,6 +18,9 @@
 #. {n} = a number (keep the braces as they are)
 #. the trailing ... means it is still going on: keep it
 @plural	Connected to {n} peer, getting the file list...|Connected to {n} peers, getting the file list...	Connected to {n} peer, getting the file list...|Connected to {n} peers, getting the file list...
+#. count in the main window
+#. Refresh download address's notice: it waited {minutes} minutes for a new link to {file} and stopped; Refresh download address (the right-click menu's item, same words) starts it again
+@plural	DDM waited {minutes} minute for a new address for {file} and stopped waiting. Choose Refresh download address to try again.|DDM waited {minutes} minutes for a new address for {file} and stopped waiting. Choose Refresh download address to try again.	DDM waited {minutes} minute for a new address for {file} and stopped waiting. Choose Refresh download address to try again.|DDM waited {minutes} minutes for a new address for {file} and stopped waiting. Choose Refresh download address to try again.
 #. count in the Add torrent window
 #. where a magnet's peers came from: the DHT; {n} = the computers it knows now; {peers} = "3 peers"
 #. {n} = a number (keep the braces as they are)
@@ -43,6 +46,9 @@
 #. RSS feeds window, Download rules: how many articles the feeds hold now that the rule matches (it adds only new ones)
 #. {n} = a number (keep the braces as they are)
 @plural	Matches {n} article now (it adds new ones only):|Matches {n} articles now (it adds new ones only):	Matches {n} article now (it adds new ones only):|Matches {n} articles now (it adds new ones only):
+#. count in the main window
+#. event log entry: Refresh download address waited {minutes} minutes for a new link and stopped waiting
+@plural	No new address came within {minutes} minute: no longer waiting|No new address came within {minutes} minutes: no longer waiting	No new address came within {minutes} minute: no longer waiting|No new address came within {minutes} minutes: no longer waiting
 #. count in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
 #. on the Dannex Player's picture while a torrent's video waits for its first pieces: {n} = the computers sharing it that it is connected to
 #. {n} = a number (keep the braces as they are)
@@ -978,7 +984,7 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Canada	Canada
-#. button in after.rs; button in the Batch download window; button in categories.rs; text in the Checksum window; button in a dialog box; button in extracting archives (a download's log, the Archive password window); button in the Find window; button in gallerydlg.rs; button in langpick.rs; button in the Add Metalink window (a Metalink's files to download); text in the File missing window (a finished download whose file was deleted or moved); button in the Options window; button in a download's progress window; text in remote.rs; button in the Scheduler window; button in the Site grabber window (Tasks → Run site grabber); button in the Subscriptions window (Tasks → Subscriptions...); button in the toolbar and its Customize toolbar window (View → Toolbar); button in the Add torrent window; button in the Download video window; text in the Link grabber window; text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
+#. button in after.rs; button in the Batch download window; button in categories.rs; text in the Checksum window; button in a dialog box; button in extracting archives (a download's log, the Archive password window); button in the Find window; button in gallerydlg.rs; button in langpick.rs; button in the Add Metalink window (a Metalink's files to download); text in the File missing window (a finished download whose file was deleted or moved); button in the Options window; button in a download's progress window; button in refresh.rs; text in remote.rs; button in the Scheduler window; button in the Site grabber window (Tasks → Run site grabber); button in the Subscriptions window (Tasks → Subscriptions...); button in the toolbar and its Customize toolbar window (View → Toolbar); button in the Add torrent window; button in the Download video window; text in the Link grabber window; text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. button: stop checking for updates
 #. button: stop downloading the update
 	Cancel	Cancel
@@ -1176,6 +1182,12 @@
 #. message or event log entry in the main window
 #. status strip: a link that turns every column filter off (the list shows all its downloads again)
 	Clear filters	Clear filters
+#. message or event log entry in the main window
+#. Refresh download address's notice in the main window when DDM has no web page to open for the download: the person clicks its download link in the browser again (or copies it) and DDM takes that new link ({file}: the download's name)
+	Click the download link for {file} in your browser again (or copy it). DDM takes the new address and goes on.	Click the download link for {file} in your browser again (or copy it). DDM takes the new address and goes on.
+#. message or event log entry in the main window
+#. Refresh download address's notice in the main window: the web page the download came from just opened in the browser; the person clicks its download link (or copies it) and DDM takes that new link for the waiting download ({file}: its name) and resumes it
+	Click the download link on the page that just opened (or copy it). DDM takes the new address for {file} and goes on.	Click the download link on the page that just opened (or copy it). DDM takes the new address for {file} and goes on.
 #. text in a download's progress window
 #. column title: the peer's torrent program
 	Client	Client
@@ -1554,6 +1566,9 @@
 #. text in remote.rs
 #. remote control page (on a phone): DDM is installed on the phone as an app; "Share" and "Dannex" as the phone shows them
 	DDM is in this phone's share menu: in any app, tap Share, then Dannex.	DDM is in this phone's share menu: in any app, tap Share, then Dannex.
+#. message or event log entry in the main window
+#. Refresh download address's notice in the main window while DDM looks by itself for a new link to the file on the web page the download came from ({file}: its name)
+	DDM is looking for a new link to {file} on the page it came from.	DDM is looking for a new link to {file} on the page it came from.
 #. text in remote.rs
 #. remote control page (on a phone): a magnet link shared was added; DDM reads the torrent's files first
 	DDM is reading the torrent: it joins the list in a moment.	DDM is reading the torrent: it joins the list in a moment.
@@ -2819,6 +2834,9 @@
 #. text in a download's progress window
 #. progress window's Speed Limiter tab: first line of a checkbox's caption (the second: "is stopped and resumed"): this limit stays with the file
 	Keep this limit when the download	Keep this limit when the download
+#. text in refresh.rs
+#. button of the question about a new link whose file has another size: leave the download waiting for another link (the new link is then added as a download of its own)
+	Keep waiting	Keep waiting
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Kenya	Kenya
@@ -3066,6 +3084,10 @@
 #. tooltip (why a control is greyed) in the Download video window
 #. why Download Now is greyed: the page address was changed after the look-up
 	Look up the new address first	Look up the new address first
+#. message or event log entry in the main window; text in refresh.rs
+#. a download's status (Status column) while Refresh download address looks for a new link to its file on the web page it came from
+#. the trailing ... means it is still going on: keep it
+	Looking for a new address...	Looking for a new address...
 #. text in the Options window
 #. Options → Remote → Pair with DDM: no other DDM found yet
 #. the trailing ... means it is still going on: keep it
@@ -3080,6 +3102,9 @@
 #. text in the Options window
 #. the trailing ... means it is still going on: keep it
 	Looking for your default browser...	Looking for your default browser...
+#. message or event log entry in the main window
+#. event log entry: Refresh download address on a video or gallery: its page is looked up again (yt-dlp, gallery-dl) for today's addresses as it starts
+	Looking the page up again for a new address	Looking the page up again for a new address
 #. text in the Download video window
 #. the trailing ... means it is still going on: keep it
 	Looking the page up...	Looking the page up...
@@ -3384,6 +3409,15 @@
 #. button: create a new item
 #. Subscriptions window: column title, how many new items a subscription brought since it was last looked at
 	New	New
+#. text in refresh.rs
+#. "Paste a link instead..." window of Refresh download address: the caption over the box where the new link to the file goes ({file}: the download's file name)
+	New address for {file}:	New address for {file}:
+#. message or event log entry in the main window
+#. event log entry and notice: Refresh download address took a new link whose file has another size, and the download starts again from the beginning ({file}: its name)
+	New address taken: downloading {file} again from the start	New address taken: downloading {file} again from the start
+#. message or event log entry in the main window
+#. event log entry and notice: Refresh download address took a new link for the download, which goes on from where it was ({file}: its name)
+	New address taken: resuming {file}	New address taken: resuming {file}
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	New Caledonia	New Caledonia
@@ -3493,11 +3527,17 @@
 #. text in the Options window
 #. Options → Remote → Status: on, but the computer has no local network address now
 	No local network now: it starts when the computer joins one.	No local network now: it starts when the computer joins one.
+#. message or event log entry in the main window
+#. event log entry: the person cancelled Refresh download address's wait for a new link
+	No longer waiting for a new address	No longer waiting for a new address
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. Tell a friend: Email found no mail program
 	No mail app opened.	No mail app opened.
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 	No mail app: the message is copied, paste it in your mail.	No mail app: the message is copied, paste it in your mail.
+#. message or event log entry in the main window
+#. headline of Refresh download address's notice in the main window once it stopped waiting for a new link (none came in time)
+	No new address came	No new address came
 #. text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
 #. Find subtitles: the person's OpenSubtitles account has no downloads left today
 	No OpenSubtitles downloads left today	No OpenSubtitles downloads left today
@@ -3728,7 +3768,7 @@
 #. text in the Link grabber window
 #. Link grabber, a link's status: the server hasn't the file; {status} is the HTTP code (404)
 	Offline ({status})	Offline ({status})
-#. button in after.rs; button in the Batch download window; button in categories.rs; text in the Checksum window; button in a dialog box; text in extracting archives (a download's log, the Archive password window); button in langpick.rs; button in network.rs; button in the Options window; button in a download's Properties window; button in the Scheduler window; button in the Subscriptions window (Tasks → Subscriptions...); button in the toolbar and its Customize toolbar window (View → Toolbar); button in the Add torrent window; button in the Help menu's windows (About, updates, shortcuts, Tell a friend); text in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in the What's new note a new version shows once after an update
+#. button in after.rs; button in the Batch download window; button in categories.rs; text in the Checksum window; button in a dialog box; text in extracting archives (a download's log, the Archive password window); button in langpick.rs; button in network.rs; button in the Options window; button in a download's Properties window; button in refresh.rs; button in the Scheduler window; button in the Subscriptions window (Tasks → Subscriptions...); button in the toolbar and its Customize toolbar window (View → Toolbar); button in the Add torrent window; button in the Help menu's windows (About, updates, shortcuts, Tell a friend); text in the Help menu's windows (About, updates, shortcuts, Tell a friend); button in the What's new note a new version shows once after an update
 	OK	OK
 #. text in the theme picker (View → Theme → Choose a theme...)
 #. an accent colour's name (View → Theme → Choose a theme...)
@@ -4005,6 +4045,10 @@
 #. text in the Subscriptions window (Tasks → Subscriptions...)
 #. Subscriptions window: shown while there are no subscriptions
 	Paste a channel, playlist or podcast address.	Paste a channel, playlist or podcast address.
+#. message or event log entry in the main window
+#. button of Refresh download address's notice in the main window: opens a small window to paste the download's new link by hand
+#. the trailing ... means it is still going on: keep it
+	Paste a link instead...	Paste a link instead...
 #. text in the Add torrent window
 	Paste a magnet link or choose a .torrent file, then Look up.	Paste a magnet link or choose a .torrent file, then Look up.
 #. text in the Link grabber window
@@ -4270,6 +4314,14 @@
 #. button in rssdlg.rs
 #. RSS feeds window: fetch the selected feed again now
 	Refresh	Refresh
+#. message or event log entry in the main window; button in a download's progress window; window title in refresh.rs
+#. headline of Refresh download address's notice in the main window once a new link was taken: the same words as the right-click menu's item
+#. button of a download whose link expired (the server refused it, or no longer has it): DDM looks for a new link to the file and goes on from where it was; the same words as the right-click item
+#. title of a window that asks about a new link for a download: the same words as the right-click menu's item
+	Refresh download address	Refresh download address
+#. message or event log entry in the main window
+#. event log entry: Refresh download address began: DDM looks for a new link to the file (on the page it came from first)
+	Refresh download address: looking for a new address	Refresh download address: looking for a new address
 #. text in the Subscriptions window (Tasks → Subscriptions...)
 #. Subscriptions window, Last check column: the site refused the check (too many requests, a sign-in)
 	Refused	Refused
@@ -5646,6 +5698,13 @@
 #. text in extension.rs
 #. a check of Test browser integration: a portable copy can't be connected
 	This is the installed copy, not a portable one	This is the installed copy, not a portable one
+#. message or event log entry in the main window
+#. Refresh download address: the link pasted for {file} doesn't work ({error} says why, in English from the server)
+#. {error} = an error message (keep the braces as they are)
+	This link can't be used for {file}: {error}	This link can't be used for {file}: {error}
+#. text in refresh.rs
+#. Refresh download address: a new link reached DDM for a waiting download, its file has the same name but another size ({theirs}: the new link's file, {ours}: the size the download had); keep the question's two choices as the buttons name them
+	This link's file is a different size ({theirs} vs {ours}). Use it and start again, or keep waiting?	This link's file is a different size ({theirs} vs {ours}). Use it and start again, or keep waiting?
 #. text in playlistdlg.rs
 #. in Download video, a playlist or channel that lists no video
 	This list has no videos	This list has no videos
@@ -6053,6 +6112,9 @@
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. Update now failed: what to do (under the headline); "Download page" is the name of the button beside it
 	Use Download page.	Use Download page.
+#. text in refresh.rs
+#. button of the question about a new link whose file has another size: take that link and download the file again from its start
+	Use it and start again	Use it and start again
 #. label in the Options window
 #. Options → Proxy / Socks: over the http and https checkboxes: which addresses go through the proxy
 	Use it for:	Use it for:
@@ -6231,6 +6293,13 @@
 #. a download's status (state it is in, not a command): waiting in a queue
 #. Subscriptions window, Last check column: waiting for the video tools DDM is getting
 	Waiting	Waiting
+#. message or event log entry in the main window; text in refresh.rs
+#. event log entry: Refresh download address waits for a new link to the file (clicked in the browser, copied, or pasted)
+#. a download's status (Status column) while Refresh download address waits for the person to click the download link again in the browser (or copy it): DDM then takes the new address and goes on
+	Waiting for a new address	Waiting for a new address
+#. message or event log entry in the main window
+#. event log entry: Refresh download address found no new link by itself, opened the page the download came from in the browser, and waits for the person to click the download link there
+	Waiting for a new address: its page opened in the browser	Waiting for a new address: its page opened in the browser
 #. text in network.rs
 #. why a download waits; {time} when the data plan's cheap hours start
 #. {time} = a time of day (keep the braces as they are)

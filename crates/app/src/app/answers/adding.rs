@@ -99,17 +99,32 @@ impl App {
                 }
                 Outcome::Done(new) => {
                     self.add_url = None;
-                    let url = new.url.clone();
-                    if self.duplicate_gate(&url, || {
-                        Pending::Url(dialogs::NewUrl {
-                            url: new.url.clone(),
-                            login: new.login.clone(),
-                        })
-                    }) {
-                        self.open_file_info(new, Default::default(), ctx);
-                    }
+                    self.add_url_goes_on(new, ctx);
                 }
             }
+        }
+    }
+
+    /// Add URL's address for a file: looked at first while a download waits for a new address
+    /// (it may be that one's, refreshing.rs); else its duplicate check, then Download File Info.
+    pub(in crate::app) fn add_url_goes_on(&mut self, new: dialogs::NewUrl, ctx: &egui::Context) {
+        let url = new.url.clone();
+        let again = || {
+            refreshing::Then::AddUrl(dialogs::NewUrl {
+                url: new.url.clone(),
+                login: new.login.clone(),
+            })
+        };
+        if self.refresh_takes(&url, None, again, "Add URL") {
+            return;
+        }
+        if self.duplicate_gate(&url, || {
+            Pending::Url(dialogs::NewUrl {
+                url: new.url.clone(),
+                login: new.login.clone(),
+            })
+        }) {
+            self.open_file_info(new, Default::default(), ctx);
         }
     }
 

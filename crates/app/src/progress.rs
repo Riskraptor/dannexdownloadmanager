@@ -202,6 +202,9 @@ pub enum Action {
     /// Download with the browser (#376): a download the site's bot check refused goes to the
     /// browser (crate::handback); the dialog closes.
     WithBrowser,
+    /// Refresh download address: a download whose link expired gets a new one (crate::refresh);
+    /// the dialog stays, and shows it go on.
+    Refresh,
     /// A torrent's video or sound in the Dannex Player while it downloads (crate::app::player).
     Play,
     /// Keep it: a torrent watched without saving (Watch now) becomes a normal download.

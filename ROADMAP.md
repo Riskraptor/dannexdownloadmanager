@@ -132,6 +132,10 @@ These ship in a later version, when they're ready.
 - ✅ Why is it slow? names a slow DNS server, a proxy and the Wi-Fi itself, each with its fix
 - ✅ DDM's windows stay with DDM: questions and Download complete no longer float above other
   programs, and progress windows come back with the main window
+- ✅ Refresh download address, as IDM and more: DDM first looks on the page the download came from
+  by itself; else the page opens in its browser and the download waits ("Waiting for a new
+  address"), and the link you click there (or copy, or give Add URL or your phone) takes its place
+  and it goes on, with no second download; offered right on an expired link's error
 
 ### Being built
 

@@ -110,6 +110,11 @@ pub struct Item {
     /// restart, in the same browser.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub bot_check: Option<crate::handback::BotCheck>,
+    /// Its last run ended on an expired link (crate::refresh::expired): the progress window
+    /// and the error offer Refresh download address. Set and cleared as each run ends; kept, so
+    /// it is still offered after a restart.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub link_expired: bool,
     /// Started early behind Download File Info (Options → Downloads → "Start downloading
     /// immediately while displaying Download File Info"), its answer not given yet: not in the
     /// list (no row, nothing counted, nothing it sets off as it ends) until Start Download or
@@ -315,6 +320,7 @@ impl Item {
             rename_on_complete: None,
             preexisting_folder: false,
             bot_check: None,
+            link_expired: false,
             provisional: false,
             live: None,
             torrent_check: None,

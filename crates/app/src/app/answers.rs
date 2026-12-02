@@ -31,6 +31,7 @@ impl App {
         self.category_answers(ctx);
         self.confirm_answers(ctx);
         self.add_url_answer(ctx);
+        self.refresh_dialogs(ctx);
         self.confirm_delete_answer(ctx);
         if let Some(n) = &mut self.limit_notice
             && !matches!(n.show(ctx), Outcome::Open)

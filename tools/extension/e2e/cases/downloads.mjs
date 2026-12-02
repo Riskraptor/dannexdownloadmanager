@@ -3,7 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { PORT, LAB, PROXY_PORT, PROXY_HOST, proxyLog, sleep, until, Skip, idmRunning } from "../base.mjs";
-import { downloads, mdmList, arrived, requests, brief, clickLink, mdmRequests, sizeOf, keptNothing } from "../app.mjs";
+import { downloads, mdmList, arrived, requests, brief, clickLink, mdmRequests, sizeOf, keptNothing, ipc } from "../app.mjs";
 import { rect } from "../button.mjs";
 import { optionsReach, MENU_HAS } from "../options.mjs";
 import { plainWhileProxied, folderExtension, firefoxVpnExtension, proxyInChromium } from "../proxy.mjs";
@@ -254,6 +254,52 @@ export const DOWNLOAD_CASES = {
     await mdmRequests(`/gen/2M/${file}`);
     await keptNothing(t.dl);
     return "the address clicked kept, the file from its target";
+  },
+
+  // Refresh download address: a link that expires after 1 MB of its 4 MB (403 from then on) fails
+  // DDM's download; Refresh download address (the automation API's action, as the right-click
+  // menu's) finds nothing on the page it came from and waits; on the host's download page, whose
+  // script makes a fresh link, the user clicks it: the extension hands it over, and DDM takes it
+  // for the waiting download (its name, its size), no second download, and goes on from where it
+  // was with the browser's cookie and the page as referrer. The browser keeps nothing.
+  async refresh(t) {
+    await t.session.navigate(`${LAB}/cookie?set=sid=1`);
+    const file = `e2e-refresh-${t.name}.zip`;
+    const path_ = `/gen/4M/${file}`;
+    const guarded = `${path_}?require_cookie=sid%3D1`;
+    await clickLink(t, `${guarded}&budget=1M&link=old&rate=1M`);
+    const failed = await until(`${file} failing on its expired link`, 45000, async () => {
+      const item = (await mdmList().catch(() => [])).find((d) => d.file === file);
+      return item && item.status === "Error" && item;
+    });
+    await keptNothing(t.dl);
+    const asked = JSON.parse(await ipc({ action: "refresh", ids: [failed.id] }));
+    if (!(asked.done || []).includes(failed.id)) throw new Error(`refresh: ${JSON.stringify(asked)}`);
+    // Nothing to find by itself on the page the link was clicked on (its only link is the old one).
+    await sleep(3000);
+    const page = `${LAB}/fresh?file=${encodeURIComponent(guarded)}&budget=16M&script=1`;
+    await t.session.navigate(page);
+    await t.session.evaluate("document.getElementById('download').click()");
+    // It shows Error until the new address is taken: the same row, complete, the file whole.
+    const item = await until(`${file} going on from its new address`, 45000, async () => {
+      const row = (await mdmList().catch(() => [])).find((d) => d.id === failed.id);
+      return row && row.status === "Complete" && fs.existsSync(row.path) && fs.statSync(row.path).size === 4 << 20 && row;
+    });
+    const mine = (await mdmList()).filter((d) => d.file === file || d.file.startsWith(`e2e-refresh-${t.name} (`));
+    if (mine.length !== 1) throw new Error(`DDM has ${mine.length} downloads of it: ${JSON.stringify(mine)}`);
+    if (item.id !== failed.id || !item.url.includes("budget=16M")) throw new Error(`not the waiting download's new address: ${JSON.stringify(item)}`);
+    const fresh = (await requests(path_)).filter((e) => (e.query || "").includes("budget=16M"));
+    // The browser's own request first (cancelled once the extension took it), then DDM's.
+    const ddm = fresh.slice(1).filter((e) => e.range !== "bytes=0-0");
+    if (!ddm.length) throw new Error(`no request of DDM's for the new link: ${fresh.map(brief).join("; ")}`);
+    for (const e of ddm) {
+      if (!/(^|;\s*)sid=1(;|$)/.test(e.cookie || "")) throw new Error(`without the cookie: ${brief(e)}`);
+      if (!(e.referer || "").startsWith(`${LAB}/fresh?`)) throw new Error(`the referrer ${e.referer}, not the download page`);
+    }
+    const rest = ddm.reduce((n, e) => n + e.bytes_sent, 0);
+    if (rest > (3 << 20) + (256 << 10)) throw new Error(`the new link served ${rest} bytes: downloaded again, not resumed`);
+    await keptNothing(t.dl);
+    return `waited, took the clicked link (${ddm.length} request(s), ${rest} bytes: resumed), one download`;
   },
 
   // A page that goes to the file by script (#374): DDM gets the file's address, not the page's.
