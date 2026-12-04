@@ -94,7 +94,13 @@ impl Drops {
 
 pub struct DropTarget {
     drops: Drops,
+    /// Where it is (screen, logical points), followed as it is dragged: saved, and where its menu
+    /// opens.
     pos: Pos2,
+    /// Where its window was told to be: given once, as it opens (and again when DDM moves it,
+    /// `rescale`). The builder gave `pos` every frame before: dragged by Windows, the window was
+    /// put back where it had been a frame earlier, and the box shook under the pointer.
+    placed: Pos2,
     /// The look the window's border was last given (None: not yet), so it's set on a change.
     #[cfg(windows)]
     border_hot: Option<bool>,
@@ -105,9 +111,11 @@ pub struct DropTarget {
 
 impl DropTarget {
     pub fn new(pos: Option<Pos2>) -> Self {
+        let pos = pos.unwrap_or(pos2(200.0, 200.0));
         DropTarget {
             drops: Drops::default(),
-            pos: pos.unwrap_or(pos2(200.0, 200.0)),
+            pos,
+            placed: pos,
             #[cfg(windows)]
             border_hot: None,
             #[cfg(windows)]
@@ -119,10 +127,10 @@ impl DropTarget {
     /// on the screen, its place being in points, and made its size at the new one.
     pub fn rescale(&mut self, ctx: &egui::Context, ratio: f32) {
         self.pos = (self.pos.to_vec2() * ratio).round().to_pos2();
-        ctx.send_viewport_cmd_to(
-            ViewportId::from_hash_of("drop-target"),
-            ViewportCommand::InnerSize(vec2(SIZE, SIZE)),
-        );
+        self.placed = self.pos;
+        let vid = ViewportId::from_hash_of("drop-target");
+        ctx.send_viewport_cmd_to(vid, ViewportCommand::InnerSize(vec2(SIZE, SIZE)));
+        ctx.send_viewport_cmd_to(vid, ViewportCommand::OuterPosition(self.placed));
     }
 
     pub fn show(&mut self, ctx: &egui::Context) -> Vec<Event> {
@@ -149,7 +157,7 @@ impl DropTarget {
             // Windows: our own OLE target takes links and files; elsewhere winit's own
             // (files only: macOS and Linux hand links over no other way here).
             .with_drag_and_drop(!cfg!(windows))
-            .with_position(self.pos)
+            .with_position(self.placed)
             .with_inner_size(vec2(SIZE, SIZE));
         // Off-screen test copies: MDM_TEST_DROP_OVER shows the look with something over it
         // (screenshots of both looks).

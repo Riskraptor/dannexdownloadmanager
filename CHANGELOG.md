@@ -19,6 +19,13 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 - **A link added again no longer makes "name (1)" by default:** the duplicate question starts on
   "Show the finished file, or resume the unfinished one", as IDM's does, and shows the address.
 
+### Drop target
+
+- **Doesn't shake when dragged:** it was put back where it had been a moment earlier while
+  Windows moved it.
+- **More in its right-click menu:** Stop All, the Speed Limiter and Exit, beside Show DDM, Add new
+  download and Hide.
+
 ### Library
 
 - **The Movies row clicks again:** a film in both Recently added and Movies took clicks in one row

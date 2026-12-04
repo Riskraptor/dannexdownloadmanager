@@ -155,7 +155,7 @@ With **Options → General → Offer to download links copied to the clipboard**
 1. Choose **Tasks → Show drop target**. A small night-blue square with DDM's comet appears in the main window's lower-right corner and stays on top of other windows.
 2. Drag a link from your browser onto it: it lights up with an amber frame while something it can take is over it. Let go, and DDM adds the link as if you had used **Add URL**.
 
-You can also drop magnet links, `.torrent` files and Metalink files (`.metalink`, `.meta4`) on it. Drag the box to move it, and double-click it to bring the main window back. Right-click it for **Show DDM**, **Add new download** and **Hide drop target**.
+You can also drop magnet links, `.torrent` files and Metalink files (`.metalink`, `.meta4`) on it. Drag the box to move it, and double-click it to bring the main window back. Right-click it for **Show DDM**, **Add new download**, **Stop All**, the **Speed Limiter** (on, off, its settings), **Hide drop target** and **Exit**.
 
 ## Batch download: many numbered files
 

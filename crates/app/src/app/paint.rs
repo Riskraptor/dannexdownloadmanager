@@ -708,15 +708,38 @@ impl App {
                     None,
                 ),
                 Popup::Node(node) => (self.node_entries(node), None),
-                Popup::DropTarget => (
-                    vec![
-                        MenuEntry::Item("Show DDM", Cmd::ShowMain, true, false),
-                        MenuEntry::Item("&Add new download", Cmd::AddUrl, true, false),
-                        MenuEntry::Sep,
-                        MenuEntry::Item("Hide drop target", Cmd::ToggleDropTarget, true, false),
-                    ],
-                    None,
-                ),
+                // The drop target's menu: beside its own (show, add, hide), what a box kept on
+                // the screen is for, as IDM's tray: stop everything, the speed limiter, exit.
+                Popup::DropTarget => {
+                    let any_running = self.items.iter().any(|i| i.live.is_some() && i.listed());
+                    let limited = self.settings.speed_limit_on;
+                    (
+                        vec![
+                            MenuEntry::Item("Show DDM", Cmd::ShowMain, true, false),
+                            MenuEntry::Item("&Add new download", Cmd::AddUrl, true, false),
+                            MenuEntry::Item("&Stop All", Cmd::StopAll, any_running, false),
+                            MenuEntry::Sub(
+                                "Speed &Limiter",
+                                true,
+                                vec![
+                                    MenuEntry::Item("Turn o&n", Cmd::LimiterOn, true, limited),
+                                    MenuEntry::Item("Turn of&f", Cmd::LimiterOff, true, !limited),
+                                    MenuEntry::Sep,
+                                    MenuEntry::Item(
+                                        "&Settings...",
+                                        Cmd::LimiterSettings,
+                                        true,
+                                        false,
+                                    ),
+                                ],
+                            ),
+                            MenuEntry::Sep,
+                            MenuEntry::Item("Hide drop target", Cmd::ToggleDropTarget, true, false),
+                            MenuEntry::Item("&Exit", Cmd::Exit, true, false),
+                        ],
+                        None,
+                    )
+                }
             };
             // Open says "Enter" only where Enter opens (On Double click → Open); Enter shows
             // Properties otherwise, as Alt+Enter does.
