@@ -21,6 +21,7 @@
 
 pub mod addrs;
 pub mod advert;
+pub mod aria2;
 
 /// The SHA-256 of an authority's DER, lowercase hex: what the pairing QR code pins
 /// (`Remote::pairing_link`).

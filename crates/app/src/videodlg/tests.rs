@@ -690,3 +690,108 @@ fn the_samples_several_subtitles() {
     assert_eq!(s.langs, ["de", "en-orig"]);
     assert!(s.automatic && s.with_uploaders);
 }
+
+/// Save part of a video: From / To start as the whole video, a part typed is checked against the
+/// video, marks the file name (the person's own name kept before the mark), sizes the download by
+/// its share and goes with it; an impossible one adds nothing.
+#[test]
+fn a_part_of_the_video() {
+    let mut d = VideoDialog::blank(PathBuf::from("."));
+    d.show_sample();
+    // The sample is 1830 s long: 0:00 to 30:30, the whole of it.
+    assert_eq!(
+        (d.part_from.as_str(), d.part_to.as_str()),
+        ("0:00", "30:30")
+    );
+    assert_eq!(d.take(), Ok(Default::default()));
+    let Some(VideoOut::One(whole)) = d.added() else {
+        panic!("nothing added")
+    };
+    assert!(whole.take.is_whole());
+    d.show_sample_part("");
+    let take = d.take().unwrap();
+    assert_eq!(take, take_of(60, 150, true));
+    assert!(d.name.ends_with(" (1m00s-2m30s).mp4"), "{}", d.name);
+    // Other times: the mark follows, the rest of the name as the person left it.
+    d.name = format!("My talk{}", &d.name[d.name.find(" (").unwrap()..]);
+    d.part_to = "3:00".into();
+    d.follow_mark();
+    assert_eq!(d.name, "My talk (1m00s-3m00s).mp4");
+    let Some(VideoOut::One(a)) = d.added() else {
+        panic!("nothing added")
+    };
+    assert_eq!(a.take, take_of(60, 180, true));
+    // Its size: its share (120 s of 1830) of the whole choice's, an estimate.
+    let full = whole.size.unwrap();
+    assert_eq!(a.size, Some((full as f64 * 120.0 / 1830.0) as u64));
+    assert!(a.size_approx);
+    // To before From: said, and nothing added.
+    d.show_sample_part("error");
+    assert_eq!(d.take(), Err(mdm_tools::video::SectionError::Order));
+    assert_eq!(
+        part_error_text(mdm_tools::video::SectionError::Order),
+        "To must come after From."
+    );
+    assert!(d.added().is_none());
+    d.part_from = "29:00".into();
+    d.part_to = "31:00".into();
+    assert_eq!(
+        part_error_text(d.take().unwrap_err()),
+        "The video is only 30:30 long."
+    );
+}
+
+fn take_of(start: u64, end: u64, exact: bool) -> mdm_tools::video::Take {
+    mdm_tools::video::Take {
+        section: Some(mdm_tools::video::Section {
+            start,
+            end: Some(end),
+        }),
+        exact,
+        live: None,
+    }
+}
+
+/// A live broadcast: recorded from now unless From the start is chosen, with no size; the next
+/// video looked up starts from now again.
+#[test]
+fn a_live_broadcast_and_where_its_recording_begins() {
+    use mdm_tools::video::LiveFrom;
+    let mut d = VideoDialog::blank(PathBuf::from("."));
+    d.show_sample_live();
+    assert_eq!(d.take().unwrap().live, Some(LiveFrom::Start));
+    d.live_start = false;
+    let Some(VideoOut::One(a)) = d.added() else {
+        panic!("nothing added")
+    };
+    assert_eq!(a.take.live, Some(LiveFrom::Now));
+    assert_eq!(a.size, None);
+    d.show_sample_live();
+    d.show_sample();
+    assert_eq!(d.take().unwrap().live, None);
+    assert!(!d.live_start);
+}
+
+/// The part's mark replaces the last one before the extension, and only that.
+#[test]
+fn the_parts_mark_in_a_name() {
+    let mark = Some(" (1m00s-2m30s)");
+    assert_eq!(remark("Talk.mp4", None, mark), "Talk (1m00s-2m30s).mp4");
+    assert_eq!(
+        remark("Talk (1m00s-2m30s).mp4", mark, Some(" (5s-9s)")),
+        "Talk (5s-9s).mp4"
+    );
+    assert_eq!(
+        remark("Talk (5s-9s).mp4", Some(" (5s-9s)"), None),
+        "Talk.mp4"
+    );
+    // A name changed so the old mark is gone: the new one is added.
+    assert_eq!(
+        remark("Renamed.mkv", Some(" (5s-9s)"), Some(" (1s-2s)")),
+        "Renamed (1s-2s).mkv"
+    );
+    assert_eq!(
+        remark("No extension", None, Some(" (1s-2s)")),
+        "No extension (1s-2s)"
+    );
+}

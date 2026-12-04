@@ -1,0 +1,223 @@
+//! Download video's part of a video (beyond IDM, as Ghost Downloader and others offer): From / To
+//! under the qualities, cut at the nearest keyframes or exactly ("Exact cut (slower)"), the file
+//! name marked with the part; for a live broadcast in their place, where its recording begins
+//! (From the start / From now). yt-dlp downloads either itself (`mdm_tools::video::Take`).
+
+use super::*;
+use mdm_tools::video::{LiveFrom, SectionError, Take};
+
+/// The part's row: how far it moves the rows below it down.
+pub(super) const PART_ROW: f32 = 31.0;
+
+impl VideoDialog {
+    /// What of the video the window's choices take: a live broadcast from its start or now, the
+    /// part From / To say (within the video's length), else the whole video.
+    pub(crate) fn take(&self) -> Result<Take, SectionError> {
+        let Some((v, _)) = &self.video else {
+            return Ok(Take::default());
+        };
+        if v.live {
+            let from = if self.live_start {
+                LiveFrom::Start
+            } else {
+                LiveFrom::Now
+            };
+            return Ok(Take {
+                live: Some(from),
+                ..Default::default()
+            });
+        }
+        // A stream DDM reads itself is saved whole.
+        if self.direct.is_some() {
+            return Ok(Take::default());
+        }
+        let section = mdm_tools::video::section(&self.part_from, &self.part_to, v.duration)?;
+        Ok(Take {
+            exact: self.exact_cut && section.is_some(),
+            section,
+            live: None,
+        })
+    }
+
+    /// From / To as a new video's: its start and its end (the whole of it).
+    pub(super) fn reset_part(&mut self) {
+        let duration = self.video.as_ref().and_then(|(v, _)| v.duration);
+        self.part_from = "0:00".into();
+        self.part_to = duration
+            .filter(|d| d.is_finite() && *d > 0.0)
+            .map(|d| mdm_tools::video::clock(d.ceil() as u64))
+            .unwrap_or_default();
+        self.exact_cut = false;
+        self.mark = None;
+    }
+
+    /// The part's row at the list's foot: From / To and Exact cut, or for a live broadcast
+    /// where its recording begins. Whether it can be used (its label's shade).
+    pub(super) fn part_row(&mut self, ui: &mut Ui, o: Pos2, bx: f32, ffmpeg: bool) -> bool {
+        let p = ui.painter().clone();
+        let live = self.video.as_ref().is_some_and(|(v, _)| v.live);
+        if live {
+            let start = winui::radio_light(
+                ui,
+                pos2(o.x + bx, o.y + 257.0),
+                self.live_start,
+                // i18n: Download video, for a live broadcast: record it from its beginning (as far back as the site keeps it)
+                "From the start",
+                true,
+            );
+            let after = bx + 16.0 + winui::text_width(&p, crate::i18n::t("From the start")) + 18.0;
+            let now = winui::radio_light_until(
+                ui,
+                pos2(o.x + after, o.y + 257.0),
+                !self.live_start,
+                // i18n: Download video, for a live broadcast: record it from this moment on
+                "From now",
+                true,
+                Some(o.x + 489.0),
+            );
+            if start.clicked() {
+                self.live_start = true;
+            }
+            if now.clicked() {
+                self.live_start = false;
+            }
+            return true;
+        }
+        let on = self.video.is_some() && ffmpeg && self.direct.is_none();
+        let from = winui::edit(
+            ui,
+            r(o, bx, 253.0, 64.0, 21.0),
+            &mut self.part_from,
+            on,
+            false,
+        );
+        let why = if self.direct.is_some() {
+            // i18n: why From / To are greyed in Download video: this stream (read by DDM itself) is saved whole
+            Some("This video is saved whole")
+        } else if self.video.is_some() && !ffmpeg {
+            // i18n: why From / To are greyed in Download video: cutting a part needs the video converter (a free helper program DDM gets by itself)
+            Some("This needs the video converter")
+        } else {
+            None
+        };
+        if let Some(why) = why {
+            winui::why_disabled(from, true, why);
+        }
+        // i18n: Download video: label between the part's start time and its end time (From 1:00 To 2:30)
+        let to_label = crate::i18n::t("To");
+        let to_x = bx + 64.0 + 8.0;
+        let shade = if on {
+            winui::TEXT()
+        } else {
+            winui::TEXT_DISABLED()
+        };
+        text(&p, o.x + to_x, o.y + 266.0, to_label, shade);
+        let box_x = to_x + winui::text_width(&p, to_label).ceil() + 6.0;
+        winui::edit(
+            ui,
+            r(o, box_x, 253.0, 64.0, 21.0),
+            &mut self.part_to,
+            on,
+            false,
+        );
+        let part = on && self.take().is_ok_and(|t| t.section.is_some());
+        let mut exact = self.exact_cut && part;
+        let resp = winui::checkbox_until(
+            ui,
+            pos2(o.x + box_x + 64.0 + 12.0, o.y + 257.0),
+            &mut exact,
+            // i18n: checkbox in Download video: cut the part exactly at the times typed (the pictures around the cuts are made again: slower) instead of at the nearest keyframe
+            "Exact cut (slower)",
+            part,
+            Some(o.x + 489.0),
+        );
+        winui::why_disabled(
+            resp,
+            on && !part,
+            // i18n: why "Exact cut (slower)" is greyed: From / To still take the whole video
+            "Type the times of a part first",
+        );
+        if part {
+            self.exact_cut = exact;
+        }
+        self.follow_mark();
+        on
+    }
+
+    /// The file name follows the part (` (1m00s-2m30s)` before its extension), as the name the
+    /// person typed stays theirs before it.
+    pub(super) fn follow_mark(&mut self) {
+        let mark = self.take().ok().and_then(|t| t.name_mark());
+        if mark != self.mark {
+            self.name = remark(&self.name, self.mark.as_deref(), mark.as_deref());
+            self.mark = mark;
+        }
+    }
+
+    /// The sample video with a part chosen, 1:00 to 2:30 cut exactly (`/show video-part`);
+    /// `error`: To before From, as the window says it.
+    pub fn show_sample_part(&mut self, tab: &str) {
+        self.show_sample();
+        if tab == "error" {
+            self.part_from = "2:30".into();
+            self.part_to = "1:00".into();
+        } else {
+            self.part_from = "1:00".into();
+            self.part_to = "2:30".into();
+            self.exact_cut = true;
+        }
+        self.follow_mark();
+    }
+
+    /// A live broadcast looked up, recorded from its start (`/show video-live`).
+    pub fn show_sample_live(&mut self) {
+        const SAMPLE: &str = r#"{"title": "Launch day, live from the pad", "is_live": true,
+            "live_status": "is_live", "formats": [
+            {"format_id": "91", "ext": "mp4", "height": 144, "vcodec": "avc1", "acodec": "mp4a", "protocol": "m3u8_native", "tbr": 290},
+            {"format_id": "95", "ext": "mp4", "height": 720, "vcodec": "avc1", "acodec": "mp4a", "protocol": "m3u8_native", "tbr": 2500},
+            {"format_id": "96", "ext": "mp4", "height": 1080, "vcodec": "avc1", "acodec": "mp4a", "protocol": "m3u8_native", "tbr": 4500}]}"#;
+        if let Some(v) = mdm_tools::resolve::parse(SAMPLE.as_bytes()) {
+            self.page = "https://video.example/launch".into();
+            self.looked_up = self.page.clone();
+            self.auto_look = false;
+            self.set_video(v);
+            self.live_start = true;
+        }
+    }
+}
+
+/// `name` with the part's mark `old` (when it ends its stem) replaced by `new`, before the
+/// extension: `Talk (1m00s-2m30s).mp4`.
+pub(crate) fn remark(name: &str, old: Option<&str>, new: Option<&str>) -> String {
+    let (stem, ext) = match name.rsplit_once('.') {
+        Some((s, e)) if !s.is_empty() && !e.contains(' ') => (s, Some(e)),
+        _ => (name, None),
+    };
+    let stem = old.and_then(|o| stem.strip_suffix(o)).unwrap_or(stem);
+    let stem = format!("{stem}{}", new.unwrap_or(""));
+    match ext {
+        Some(e) => format!("{stem}.{e}"),
+        None => stem,
+    }
+}
+
+/// Why the part's times can't be taken, in the interface language.
+pub(crate) fn part_error_text(e: SectionError) -> String {
+    match e {
+        // i18n: Download video, under From: what was typed there isn't a time
+        SectionError::Start => {
+            crate::i18n::t("From isn't a time: type it as h:mm:ss, m:ss or seconds.").to_owned()
+        }
+        // i18n: Download video, under To: what was typed there isn't a time
+        SectionError::End => {
+            crate::i18n::t("To isn't a time: type it as h:mm:ss, m:ss or seconds.").to_owned()
+        }
+        // i18n: Download video: the part's end time (To) is not after its start time (From)
+        SectionError::Order => crate::i18n::t("To must come after From.").to_owned(),
+        SectionError::PastEnd(length) => crate::i18n::fmt(
+            // i18n: Download video: a time typed in From or To is past the video's end; {length} = the video's length (1:02:03)
+            crate::i18n::t("The video is only {length} long."),
+            &[("length", &mdm_tools::video::clock(length))],
+        ),
+    }
+}

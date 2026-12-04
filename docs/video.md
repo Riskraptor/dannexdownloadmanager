@@ -126,6 +126,35 @@ Each video starts with no subtitles chosen: you choose them for the videos you w
 
 A site may also refuse subtitles when it's asked too often. The video is saved all the same. DDM asks for the subtitles once more after 20 seconds, and if they still don't come, the **Download complete** window and the download's log say which ones are missing and why. Try them again later. When subtitles meant to go inside the video only come on that second try, they're saved beside it instead.
 
+## Save part of a video
+
+Under the qualities, **From** and **To** say which part of the video to save. They start at the video's beginning and its end (the whole video); type other times as `h:mm:ss`, `m:ss` or seconds (`1:02:03`, `2:30`, `90`). Leave **To** empty to save to the end.
+
+![The video window with From 1:00 To 2:30 and Exact cut ticked](images/help/video-part.webp)
+*From 1:00 to 2:30, cut exactly: the file name says which part.*
+
+- The file name gets the part, `My talk (1m00s-2m30s).mp4`, so several parts of one video never take each other's name. Edit the name as you like: the part's mark follows the times.
+- By default the part is cut at the nearest keyframes, which is quick and loses nothing, but may start a second or two before **From**. **Exact cut (slower)** cuts exactly at the times: the pictures around the cuts are made again, which takes longer.
+- Only the part comes down: a two-minute part of a three-hour video is about two minutes' worth. Its size in the list is its share of the whole, an estimate until it's saved.
+- DDM's own downloader brings in whole streams, so a part is yt-dlp's to download, with ffmpeg cutting it as it comes. **From** and **To** are greyed out until ffmpeg is there. A stopped part starts again from its beginning.
+- The window says when a time can't be taken (**To** before **From**, a time past the video's end, something that isn't a time), and **Download Now** waits until it can.
+
+From the command line: `video-get URL --section 1:00-2:30` (add `--exact-cut` to cut exactly; `1:00-` to the end, `-0:45` from the start).
+
+## Record a live broadcast
+
+When the page is a live broadcast going on now, the window offers where its recording begins instead of **From** and **To**:
+
+![The video window for a live broadcast, with From the start chosen](images/help/video-live.webp)
+*A live broadcast: recorded from its start, or from now.*
+
+- **From now** records from the moment you click **Download Now**.
+- **From the start** records the broadcast from its beginning, as far back as the site keeps it (YouTube keeps a live broadcast from its start for a while; on a site that doesn't, it records from now).
+
+While it records, the progress window says so with how long it has been recording ("Recording the live broadcast: 0:12:34"), and the list shows how much has come. It goes on until the broadcast ends, then the file is saved as usual. **Stop** ends the recording whenever you like and keeps what came as a file that plays: with ffmpeg, an MP4; without it, the recording as it came (a `.ts` file, which VLC and MPV play). A recording can't be taken up again where it stopped: start it again and it records anew, under another name. A new speed limit doesn't restart a recording.
+
+From the command line, `video-get URL` records a live broadcast from now, `--live-from-start` from its start; **Ctrl+C** stops it and keeps what came.
+
 ## Playlists and channels
 
 Paste the address of a playlist (`youtube.com/playlist?list=…`) or a channel's videos (`youtube.com/@name/videos`) and click **Look up**. Instead of one video's qualities, the window lists the list's videos, each with its length.

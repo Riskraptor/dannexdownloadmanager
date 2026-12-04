@@ -183,7 +183,8 @@ impl Progress {
             .or_else(|| item.server.clone());
         // A video yt-dlp downloads itself (#769): why, in that row.
         if let Some(why) = item.video_helper() {
-            fit(ui, "helper", 33.0, 161.0, &helper_line(&why), winui::TEXT());
+            let line = helper_line(&why, item.recording_for());
+            fit(ui, "helper", 33.0, 161.0, &line, winui::TEXT());
         } else if let Some(files) = item.gallery_files() {
             // A gallery's files (#769): how many are done.
             fit(

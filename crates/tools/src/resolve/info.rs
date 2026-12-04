@@ -17,6 +17,8 @@ struct RawVideo {
     #[serde(default)]
     direct: bool,
     extractor_key: Option<String>,
+    is_live: Option<bool>,
+    live_status: Option<String>,
 }
 
 /// The size of `duration` seconds at `tbr` kbit/s (kbit/s × 125 = bytes/s), as yt-dlp's
@@ -86,7 +88,9 @@ pub fn parse(json: &[u8]) -> Option<Video> {
         let tbr = tbr.filter(|t| t.is_finite() && *t > 0.0)?;
         Some(estimate(duration?, tbr))
     };
+    let live = raw.is_live == Some(true) || raw.live_status.as_deref() == Some("is_live");
     Some(Video {
+        live,
         title: raw.title.unwrap_or_else(|| "video".into()),
         duration: raw.duration,
         formats: raw

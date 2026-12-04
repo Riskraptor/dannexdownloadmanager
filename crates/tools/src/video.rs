@@ -9,7 +9,8 @@
 //! The bytes come down through DDM's engine (#769, [`crate::streams`]): yt-dlp chooses the
 //! formats, the engine downloads each stream into the file yt-dlp looks for, then yt-dlp merges
 //! them, saves the subtitles and the metadata as after its own download. What the engine can't
-//! download (a live stream, RTMP…) yt-dlp downloads itself, as before.
+//! download (a live stream, RTMP…) yt-dlp downloads itself, as before; so does a part of a video,
+//! and a live broadcast recorded from its start or from now ([`Take`]), which Stop keeps.
 
 use std::io::{BufRead, BufReader};
 use std::path::{Path, PathBuf};
@@ -26,8 +27,10 @@ mod failure;
 mod files;
 mod lookup;
 mod meter;
+mod record;
 mod subtitles;
 mod supervise;
+mod take;
 
 pub use self::direct_run::DirectStart;
 pub use self::failure::*;
@@ -35,11 +38,13 @@ pub use self::files::*;
 pub use self::lookup::*;
 pub use self::subtitles::*;
 pub use self::supervise::*;
+pub use self::take::*;
 
 // What only the parts share (each takes it, and this module's imports, with `use super::*`).
 use self::by_engine::*;
 use self::direct_run::kept_first;
 use self::meter::*;
+use self::record::*;
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum State {
@@ -92,6 +97,8 @@ pub struct VideoJob {
     current: Arc<crate::streams::Current>,
     /// Set by [`VideoJob::stop`]: ffmpeg's joining and converting stop with it.
     stop: Arc<AtomicBool>,
+    /// A live broadcast being recorded ([`Take::live`]): Stop keeps what came.
+    recording: Option<Arc<Recording>>,
 }
 
 impl VideoJob {
@@ -117,12 +124,25 @@ impl VideoJob {
         engine: Option<crate::streams::Engine>,
     ) -> Result<VideoJob, ProcError> {
         Self::start_with(
-            exe, url, selector, dir, stem, rate, ffmpeg, expected, browser, subs, None, engine,
+            exe,
+            url,
+            selector,
+            dir,
+            stem,
+            rate,
+            ffmpeg,
+            expected,
+            browser,
+            subs,
+            None,
+            engine,
+            &Take::default(),
         )
     }
 
     /// [`VideoJob::start`], the first run taking the quality menu's look-up (`preloaded`) when
-    /// it is for this very choice.
+    /// it is for this very choice; `take`: the whole video, a part of it, or a live broadcast
+    /// recorded (yt-dlp's to download then, not the engine's).
     #[allow(clippy::too_many_arguments)]
     pub fn start_with(
         exe: &Path,
@@ -137,10 +157,13 @@ impl VideoJob {
         subs: &Subs,
         preloaded: Option<Preloaded>,
         engine: Option<crate::streams::Engine>,
+        take: &Take,
     ) -> Result<VideoJob, ProcError> {
         proc::safe(url)?;
         let preloaded = preloaded.filter(|p| p.selector == selector);
         let (theirs, cookies) = browser.args(url)?;
+        // A part or a live broadcast: yt-dlp's to download (the engine takes whole streams).
+        let engine = engine.filter(|_| take.is_whole());
         let plan = Plan::new(
             selector,
             dir,
@@ -151,8 +174,12 @@ impl VideoJob {
             subs,
             &theirs,
             engine.is_some(),
+            take,
         )?;
-        let job = VideoJob::running(cookies.is_none(), engine.as_ref());
+        let job = VideoJob::running(cookies.is_none(), engine.as_ref(), take, ffmpeg);
+        if let Some(rec) = &job.recording {
+            rec.set_place(dir, stem);
+        }
         let (exe, url) = (exe.to_owned(), url.to_owned());
         let convert = crate::resolve::audio_conversion(selector).map(|_| selector.to_owned());
         let by_engine = engine.map(|engine| ByEngine {
@@ -162,7 +189,10 @@ impl VideoJob {
             convert,
         });
         let (progress, child) = (job.progress.clone(), job.child.clone());
+        let ran = job.recording.as_ref().map(|r| r.ran());
         std::thread::spawn(move || {
+            // A recording is kept once this run is over (`Recording::keep_on_stop`).
+            let _ran = ran;
             // The cookie file lives as long as the run.
             let _cookies = cookies;
             run_job(
@@ -193,14 +223,25 @@ impl VideoJob {
         engine: Option<crate::streams::Engine>,
     ) -> Result<VideoJob, ProcError> {
         Self::begin_saved(
-            exe, url, selector, place, rate, ffmpeg, expected, browser, subs, preloaded, engine,
+            exe,
+            url,
+            selector,
+            place,
+            rate,
+            ffmpeg,
+            expected,
+            browser,
+            subs,
+            preloaded,
+            engine,
             None,
+            &Take::default(),
         )
     }
 
     /// [`VideoJob::begin`], going on first with what an earlier run kept (`saved`, its streams
     /// begun in pieces on the disk) without looking the page up (`kept_first`): the page is asked
-    /// again only when the streams' addresses are dead.
+    /// again only when the streams' addresses are dead. `take`: as [`VideoJob::start_with`]'s.
     #[allow(clippy::too_many_arguments)]
     pub fn begin_saved(
         exe: &Path,
@@ -215,12 +256,16 @@ impl VideoJob {
         preloaded: Option<Preloaded>,
         engine: Option<crate::streams::Engine>,
         saved: Option<crate::direct::Saved>,
+        take: &Take,
     ) -> Result<VideoJob, ProcError> {
         proc::safe(url)?;
         let preloaded = preloaded.filter(|p| p.selector == selector);
         // The browser's cookie file is written on the job's own thread too (#743).
         let prepared = browser.prepare(url)?;
-        let job = VideoJob::running(!prepared.has_cookies(), engine.as_ref());
+        // A part or a live broadcast: yt-dlp's to download (the engine takes whole streams).
+        let engine = engine.filter(|_| take.is_whole());
+        let job = VideoJob::running(!prepared.has_cookies(), engine.as_ref(), take, ffmpeg);
+        let (take, recording) = (take.clone(), job.recording.clone());
         let (exe, url, selector) = (exe.to_owned(), url.to_owned(), selector.to_owned());
         let (ffmpeg, subs) = (ffmpeg.map(Path::to_owned), subs.clone());
         let (progress, child, current, stop) = (
@@ -230,7 +275,10 @@ impl VideoJob {
             job.stop.clone(),
         );
         let convert = crate::resolve::audio_conversion(&selector).map(|_| selector.clone());
+        let ran = recording.as_ref().map(|r| r.ran());
         std::thread::spawn(move || {
+            // A recording is kept once this run is over (`Recording::keep_on_stop`).
+            let _ran = ran;
             // Kept as long as the run.
             let (theirs, _cookies) = match prepared.write() {
                 Ok(written) => written,
@@ -255,6 +303,9 @@ impl VideoJob {
                 .file_stem()
                 .map_or_else(|| "video".to_owned(), |s| s.to_string_lossy().into_owned());
             progress.lock().unwrap_or_else(|p| p.into_inner()).place = Some(dest);
+            if let Some(rec) = &recording {
+                rec.set_place(&dir, &stem);
+            }
             let _ = std::fs::create_dir_all(&dir);
             let plan = match Plan::new(
                 &selector,
@@ -266,6 +317,7 @@ impl VideoJob {
                 &subs,
                 &theirs,
                 engine.is_some(),
+                &take,
             ) {
                 Ok(plan) => plan,
                 Err(e) => {
@@ -305,8 +357,13 @@ impl VideoJob {
     }
 
     /// A job just started: running, nothing come yet; the log says whose cookies yt-dlp reads
-    /// when the browser gave it none (`given_none`, #229).
-    fn running(given_none: bool, engine: Option<&crate::streams::Engine>) -> VideoJob {
+    /// when the browser gave it none (`given_none`, #229), and what of the video it takes.
+    fn running(
+        given_none: bool,
+        engine: Option<&crate::streams::Engine>,
+        take: &Take,
+        ffmpeg: Option<&Path>,
+    ) -> VideoJob {
         // Whose cookies yt-dlp has, for the log (#229): the browser's name only, never a
         // cookie or the profile (a folder may name the person).
         let events = match proc::browser_cookies() {
@@ -319,7 +376,37 @@ impl VideoJob {
             )],
             _ => Vec::new(),
         };
-        VideoJob {
+        let mut events = events;
+        let now = std::time::SystemTime::now();
+        if let Some(s) = take.section {
+            let to = s.end.map_or_else(|| "the end".to_owned(), clock);
+            let how = if take.exact {
+                "cut exactly"
+            } else {
+                "cut at the nearest keyframes"
+            };
+            events.push((
+                now,
+                format!("Only the part from {} to {to}, {how}", clock(s.start)),
+            ));
+        }
+        match take.live {
+            Some(LiveFrom::Start) => {
+                events.push((now, "Recording the live broadcast from its start".into()))
+            }
+            Some(LiveFrom::Now) => {
+                events.push((now, "Recording the live broadcast from now".into()))
+            }
+            None => {}
+        }
+        // yt-dlp downloads it: said from the start (the window shows a recording as one).
+        let helper = if take.live.is_some() {
+            Some(crate::streams::Helper::Live)
+        } else {
+            take.section.map(|_| crate::streams::Helper::Section)
+        };
+        let recording = take.live.map(|_| Recording::new(ffmpeg));
+        let job = VideoJob {
             child: Arc::new(Mutex::new(None)),
             progress: Arc::new(Mutex::new(Progress {
                 state: State::Running,
@@ -331,7 +418,7 @@ impl VideoJob {
                 side_files: Vec::new(),
                 sub_problems: Vec::new(),
                 engine: None,
-                helper: None,
+                helper,
                 place: None,
                 finishing: false,
                 failure: None,
@@ -341,18 +428,43 @@ impl VideoJob {
                 engine.and_then(|e| e.opts.speed_limit),
             )),
             stop: Arc::new(AtomicBool::new(false)),
+            recording,
+        };
+        if let Some(rec) = &job.recording {
+            rec.follow(job.progress.clone());
         }
+        job
     }
 
     /// Its progress. Stopped only once the engine's download has saved where it stopped: a
-    /// start again before then would find the stream still held.
+    /// start again before then would find the stream still held. A recording stopped is
+    /// finishing until its file is made (then Done).
     pub fn progress(&self) -> Progress {
         let mut p = self.progress.lock().unwrap().clone();
-        if p.state == State::Stopped && self.current.busy() {
+        let keeping = self
+            .recording
+            .as_ref()
+            .is_some_and(|r| r.keeping.load(Ordering::SeqCst));
+        if p.state == State::Stopped && (self.current.busy() || keeping) {
             p.state = State::Running;
             p.speed = 0.0;
+            p.finishing |= keeping;
         }
         p
+    }
+
+    /// It records a live broadcast ([`Take::live`]): stopped, it ends, kept as it is; never
+    /// started again for a new speed limit (that would end the recording).
+    pub fn is_recording(&self) -> bool {
+        self.recording.is_some()
+    }
+
+    /// A live broadcast being recorded: for how long so far (None for any other download, and
+    /// once it has ended or is being kept).
+    pub fn recording_for(&self) -> Option<Duration> {
+        let rec = self.recording.as_ref()?;
+        let p = self.progress.lock().unwrap();
+        (p.state == State::Running && !p.finishing).then(|| rec.since.elapsed())
     }
 
     /// Its streams as this run takes them ([`Progress::saved`]), for the download to keep.
@@ -366,13 +478,22 @@ impl VideoJob {
         self.progress.lock().unwrap().exact
     }
 
-    /// Stop (the partial file stays; starting again continues it).
+    /// Stop (the partial file stays; starting again continues it). A live broadcast being
+    /// recorded ends instead, what came kept as a file that plays (Done with it).
     pub fn stop(&self) {
-        self.progress.lock().unwrap().state = State::Stopped;
+        let running = {
+            let mut p = self.progress.lock().unwrap();
+            let running = p.state == State::Running;
+            p.state = State::Stopped;
+            running
+        };
         self.stop.store(true, Ordering::SeqCst);
         self.current.cancel();
         if let Some(s) = self.child.lock().unwrap().as_mut() {
             s.kill();
+        }
+        if let Some(rec) = self.recording.as_ref().filter(|_| running) {
+            rec.keep_on_stop(self.progress.clone(), self.child.clone());
         }
     }
 

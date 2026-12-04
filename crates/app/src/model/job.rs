@@ -50,8 +50,12 @@ fn tool_snapshot(p: mdm_tools::video::Progress, url: &Url) -> mdm_engine::Snapsh
     // Before it is done, the place its start decided on its own thread (#743, `Progress::place`;
     // a stem of its own when another row had its stem, #442): the row follows it, as a file
     // download's follows the file its start made.
-    // A live broadcast is recorded as it goes on: a stop can't take it up where it was.
-    let resumable = Some(p.helper != Some(mdm_tools::streams::Helper::Live));
+    // A live broadcast is recorded as it goes on: a stop can't take it up where it was. A part of
+    // a video is cut by ffmpeg as it comes: started again, it is cut again from its start.
+    let resumable = Some(!matches!(
+        p.helper,
+        Some(mdm_tools::streams::Helper::Live | mdm_tools::streams::Helper::Section)
+    ));
     let (state, file, error) = match p.state {
         // Its streams in: joined, merged or made an MP3 now.
         V::Running if p.finishing => (State::Completing, p.place, None),
@@ -138,7 +142,8 @@ impl Job {
     /// that can't list them).
     pub fn is_helper(&self) -> bool {
         match self {
-            Job::Video { job, .. } => job.helper().is_some(),
+            // Not a recording: started again, it would end (kept) and record anew.
+            Job::Video { job, .. } => job.helper().is_some() && !job.is_recording(),
             Job::Gallery { job, .. } => job.helper_running(),
             _ => false,
         }
@@ -236,6 +241,10 @@ pub struct VideoSpec {
     /// addresses are dead.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub saved: Option<mdm_tools::direct::Saved>,
+    /// What of the video it takes: the whole of it (none saved), a part, or a live broadcast
+    /// recorded from its start or from now (`mdm_tools::video::Take`).
+    #[serde(default, skip_serializing_if = "mdm_tools::video::Take::is_whole")]
+    pub take: mdm_tools::video::Take,
 }
 
 #[cfg(test)]

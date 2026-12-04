@@ -33,6 +33,9 @@ impl App {
             r.set_reach(crate::remote::reach(&self.settings));
             r.apply(crate::remote::config(&self.settings));
         }
+        // aria2 programs: started, stopped or moved.
+        self.aria2
+            .apply(crate::remote::aria2_config(&self.settings));
         // LAN Boost: on, off, or found another way (the listener moved).
         if let Some(l) = &self.lan {
             l.apply(crate::lan::config(&self.settings));

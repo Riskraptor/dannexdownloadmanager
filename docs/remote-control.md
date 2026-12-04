@@ -171,6 +171,9 @@ recognises it. Nothing about your downloads.
 
 ## For programs: the page's API
 
+(Programs made for aria2, such as AriaNg, speak aria2's own requests to DDM instead: see
+[Programs made for aria2](aria2.md).)
+
 DDM's own page and its phone app use the same requests, over HTTPS, each with the token the
 device got when it paired (`Authorization: Bearer …`):
 

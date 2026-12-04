@@ -12,6 +12,8 @@ publish.workspace = true
 # Random tokens and codes from the system's generator (the crypto library rustls brings).
 aws-lc-rs.workspace = true
 axum.workspace = true
+# aria2's .torrent in base64 (aria2.rs), a WebSocket's handshake (base64 of its SHA-1).
+base64.workspace = true
 # A running download's bytes streamed to a phone as they come (http/files.rs).
 futures.workspace = true
 hex.workspace = true
@@ -32,6 +34,7 @@ rcgen.workspace = true
 rustls.workspace = true
 serde.workspace = true
 serde_json.workspace = true
+sha1.workspace = true
 sha2.workspace = true
 tokio.workspace = true
 tokio-rustls.workspace = true

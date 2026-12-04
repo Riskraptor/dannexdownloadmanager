@@ -104,6 +104,25 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 - **A new look:** a larger Play button, clearer icons that light up under the pointer, the time
   where the pointer is on the seek bar, and a large Play in the picture while paused.
 
+### Videos
+
+- **Save part of a video:** **From** and **To** under the qualities in **Download video** save
+  only that part (`1:02:03`, `2:30` or seconds), cut at the nearest keyframes or, with **Exact
+  cut (slower)**, exactly at the times. The file name gets the part (`Talk (1m00s-2m30s).mp4`),
+  and the window says when a time can't be taken. On the command line: `video-get --section
+  1:00-2:30 [--exact-cut]`.
+- **Record a live broadcast:** for a broadcast going on now, choose **From the start** (as far
+  back as the site keeps it) or **From now**. The progress window shows how long it has been
+  recording, and **Stop** keeps what came as a file that plays. On the command line:
+  `--live-from-start`, and Ctrl+C keeps the recording.
+
+### Remote
+
+- **Programs made for aria2:** AriaNg and aria2's browser add-ons send their downloads to DDM and
+  show its list, as they would aria2's: add, pause, resume and remove, over HTTP or a WebSocket,
+  with aria2's secret. Off by default, on this computer only unless you allow the local network
+  (**Options → Remote → aria2 programs...**). Web pages can't use it behind your back.
+
 ## [2.2.0] - 2026-12-04
 
 ### Dannex for Android

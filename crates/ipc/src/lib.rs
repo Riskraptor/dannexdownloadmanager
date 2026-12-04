@@ -99,6 +99,12 @@ pub struct Command {
     /// from a request line: no window opens for it, and it may only add, list and act.
     #[serde(skip)]
     pub remote: bool,
+    /// Sent by the aria2-compatible endpoint (crates/remote aria2.rs) for a program made for
+    /// aria2 (AriaNg, a browser add-on), never read from a request line: answered while its
+    /// switch is on (Options → Remote → aria2 programs...), whatever the automation API's; it
+    /// may only add, list and act, as the remote control.
+    #[serde(skip)]
+    pub aria2: bool,
     /// The remote control: `url` is a video's page shared from a paired device, downloaded in
     /// this quality (`best`, `1080`, `720`, `480`, `audio`, `mp3`; `ask` opens Download video on
     /// the computer); empty: the phone hasn't chosen yet (never read from a request line).

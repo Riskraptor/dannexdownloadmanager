@@ -295,6 +295,7 @@ fn kept_streams_go_on(
             None,
             Some(engine(2)),
             saved,
+            &Default::default(),
         )
         .expect("started")
     };

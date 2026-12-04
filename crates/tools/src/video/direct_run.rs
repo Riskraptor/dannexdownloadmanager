@@ -35,7 +35,7 @@ impl VideoJob {
         s: DirectStart,
         place: impl FnOnce() -> PathBuf + Send + 'static,
     ) -> VideoJob {
-        let job = VideoJob::running(false, Some(&s.engine));
+        let job = VideoJob::running(false, Some(&s.engine), &Take::default(), None);
         let (progress, current, stop) =
             (job.progress.clone(), job.current.clone(), job.stop.clone());
         progress.lock().unwrap().total = s.expected;

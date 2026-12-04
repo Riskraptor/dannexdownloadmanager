@@ -40,6 +40,9 @@ pub struct Video {
     /// Read by yt-dlp's generic page reader (no reader of its own for the site): its title is
     /// the page's `<title>`, not the video's or the song's, which the browser's player knows.
     pub generic: bool,
+    /// A live broadcast going on now (yt-dlp's `is_live`): recorded, from its start or from now
+    /// (`video::Take::live`), not downloaded to an end it doesn't have yet.
+    pub live: bool,
 }
 
 impl Video {

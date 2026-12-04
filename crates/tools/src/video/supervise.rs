@@ -79,7 +79,15 @@ impl Plan {
         subs: &Subs,
         theirs: &[String],
         engine: bool,
+        take: &Take,
     ) -> Result<Plan, ProcError> {
+        // A part is cut by ffmpeg as it comes: without it, said plainly rather than by yt-dlp.
+        if take.section.is_some() && ffmpeg.is_none() {
+            return Err(ProcError::Failed {
+                tool: "yt-dlp".into(),
+                message: "saving a part of a video needs ffmpeg".into(),
+            });
+        }
         let output = dir.join(format!("{}.%(ext)s", template_text(stem)));
         // An MP3, Opus or FLAC choice (#32, #70): the best sound, converted by ffmpeg.
         let convert = crate::resolve::audio_conversion(selector);
@@ -125,6 +133,8 @@ impl Plan {
             QUALITY.into(),
         ];
         ours.extend(limit_args(rate));
+        // A part of the video, a live broadcast from its start (take.rs).
+        ours.extend(take.args());
         // A subtitles-only second run, for the ones a site refuses (#68): the same output name.
         let mut retry_base: Vec<String> = vec![
             "-o".into(),

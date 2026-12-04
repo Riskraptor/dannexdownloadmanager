@@ -798,6 +798,7 @@ impl App {
                             self.host_limits.learned(),
                         )
                         .with_remote(self.remote.clone())
+                        .with_aria2(Some(self.aria2.clone()))
                         .with_lan(self.lan.clone()),
                     );
                 } else {

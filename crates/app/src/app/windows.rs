@@ -202,6 +202,21 @@ impl App {
                     v.show_sample_adaptive();
                 }
             }
+            // A part of the sample video chosen, 1:00 to 2:30 cut exactly; `video-part:error`: To
+            // before From, as the window says it.
+            "video-part" => {
+                self.run(Cmd::VideoPage, None, ctx);
+                if let Some(v) = &mut self.video_dlg {
+                    v.show_sample_part(tab);
+                }
+            }
+            // A live broadcast looked up, recorded from its start.
+            "video-live" => {
+                self.run(Cmd::VideoPage, None, ctx);
+                if let Some(v) = &mut self.video_dlg {
+                    v.show_sample_live();
+                }
+            }
             // A sample playlist (#69), its quality by its place in the list: `video-playlist:7`.
             "video-playlist" => {
                 self.run(Cmd::VideoPage, None, ctx);
@@ -429,7 +444,7 @@ impl App {
                     "archives" => 10,
                     "sounds" => 8,
                     "regional" => 9,
-                    "remote" | "pair" => 11,
+                    "remote" | "pair" | "aria2" => 11,
                     t if t.starts_with("lanpair") => 11,
                     "phones" => 11,
                     _ => 0,
@@ -452,6 +467,10 @@ impl App {
                 // Remote → Files and reach... (Tasks → Send to phone... opens it too).
                 if tab == "phones" {
                     self.options = self.options.take().map(|o| o.with_phones());
+                }
+                // Remote → aria2 programs...
+                if tab == "aria2" {
+                    self.options = self.options.take().map(|o| o.with_aria2_window());
                 }
                 if let Some(rest) = tab.strip_prefix("lanpair") {
                     let to = rest.strip_prefix(':').map(str::to_owned);
