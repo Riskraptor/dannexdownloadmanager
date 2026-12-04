@@ -65,7 +65,9 @@ cat > "$tree/usr/share/applications/dannexdownloadmanager.desktop" <<EOF
 [Desktop Entry]
 Type=Application
 Name=Dannex Download Manager
+GenericName=Download Manager
 Comment=Download manager
+Keywords=DDM;Dannex;download;downloader;torrent;magnet;video;YouTube;accelerator;
 Exec=dannexdownloadmanager %U
 Icon=dannexdownloadmanager
 Terminal=false

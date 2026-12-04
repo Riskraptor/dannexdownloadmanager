@@ -32,6 +32,9 @@ async function panelOn(page, top) {
   const key = tabSite && tabSite !== site ? `${site} ${tabSite}` : site;
   forget(panelCache, PANEL_KEEP_MS);
   if (panelCache.get(site)?.hidden) return { on: false };
+  // Turned off with the toolbar button: DDM stands aside in this browser, its buttons over videos
+  // and sound players too, not only the downloads it would take.
+  if ((await ext.storage.local.get({ paused: false })).paused) return { on: false };
   const kept = panelCache.get(key);
   if (kept) return kept.answer;
   const reply = await native({ panel: true, url: page, ...(key !== site ? { referrer: top } : {}) });

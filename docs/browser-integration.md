@@ -110,7 +110,7 @@ A PDF, a song or a video that the browser would show or play itself goes to DDM 
 The extension does almost nothing you can see: everything else is set in DDM's own **Options**. A click on its button turns taking downloads off, and another click turns it back on. It is one switch for the whole browser: every tab, and the tabs you open later, go by it.
 
 - **On**: the button is in colour, with no badge, as any button. Its tooltip says *Dannex Download Manager is on. Click to turn it off.*
-- **Off**: the button is grey, with a small **X** in its corner and **OFF** on it. Every download stays with the browser until you click it again. (Right-click → **Download with DDM** and the keys that force a link still send that one link to DDM: you asked for it.)
+- **Off**: the button is grey, with a small **X** in its corner and **OFF** on it. Every download stays with the browser until you click it again, and the **Download video** and **Download audio** buttons leave every page at once, open tabs included. (Right-click → **Download with DDM** and the keys that force a link still send that one link to DDM: you asked for it.)
 - **DDM can't be reached**: the button is grey with a red **!**. A click opens the extension's status page instead of switching anything: in a sentence or two it says what is wrong and the one thing to do, offers DDM's download for your system when DDM isn't installed, and turns into **Dannex Download Manager is installed** by itself once DDM answers. See [The browser and DDM aren't connected](browser-help.md) for every case.
 
 Point at the button: its tooltip says which of these it is, and what a click does.

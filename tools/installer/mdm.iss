@@ -61,8 +61,14 @@
   #define TorrentAppName "Dannex Download Manager Setup Test"
   #define HostName "com.dannexdownloadmanager.testsetup"
   #define RunningMutex "DannexDownloadManagerTestSetup.Running"
+  #define AliasShort "ddmtestsetup.exe"
+  #define AliasLong "dannextestsetup.exe"
 #else
   #define AppName "Dannex Download Manager"
+  ; Windows' names for DDM (App Paths): "ddm" and "dannex" typed in Start, Run (Win+R) or a
+  ; terminal open it, as "idm" finds IDM by its program's name (IDMan.exe).
+  #define AliasShort "ddm.exe"
+  #define AliasLong "dannex.exe"
   ; Never change AppId: upgrades and the uninstaller find the installation by it. Dannex has its
   ; own (not Mister Download Manager's), so the two install side by side.
   #define AppIdValue "{{CF4A5FBF-E3D1-463D-9E89-4E26D222BC75}"
@@ -197,10 +203,16 @@ Source: "{#Root}\ATTRIBUTION.md"; DestDir: "{app}"; DestName: "ATTRIBUTION.txt";
 Type: files; Name: "{app}\extension\mdm-firefox.xpi"
 
 [Icons]
-Name: "{#ProgramsDir}\{#AppName}"; Filename: "{app}\{#AppExe}"
-Name: "{#DesktopDir}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopicon
+; Its description starts with DDM, the short name people search it by.
+Name: "{#ProgramsDir}\{#AppName}"; Filename: "{app}\{#AppExe}"; Comment: "DDM: downloads, torrents and videos"
+Name: "{#DesktopDir}\{#AppName}"; Filename: "{app}\{#AppExe}"; Comment: "DDM: downloads, torrents and videos"; Tasks: desktopicon
 
 [Registry]
+; App Paths: "ddm" and "dannex" open DDM from Start, Run and terminals (AliasShort, above).
+Root: HKA; Subkey: "Software\Microsoft\Windows\CurrentVersion\App Paths\{#AliasShort}"; ValueType: string; ValueName: ""; ValueData: "{app}\{#AppExe}"; Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\Microsoft\Windows\CurrentVersion\App Paths\{#AliasShort}"; ValueType: string; ValueName: "Path"; ValueData: "{app}"
+Root: HKA; Subkey: "Software\Microsoft\Windows\CurrentVersion\App Paths\{#AliasLong}"; ValueType: string; ValueName: ""; ValueData: "{app}\{#AppExe}"; Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\Microsoft\Windows\CurrentVersion\App Paths\{#AliasLong}"; ValueType: string; ValueName: "Path"; ValueData: "{app}"
 ; The language chosen in the wizard ({language}: "lang_" + a languages.tsv code with "_" for "-",
 ; see languages.py inno_name). The app
 ; takes it on its first start, when it has no language setting yet (settings.rs), then deletes it.

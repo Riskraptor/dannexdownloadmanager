@@ -296,7 +296,16 @@ import { ownAsk, ON } from "./helpers.mjs";
   load(away.api, false);
   const opened = await new Promise((r) => away.listeners.message({ type: "options" }, { id: "ours", url: "https://tube.test/", frameId: 0, tab: {} }, (v) => r(JSON.parse(JSON.stringify(v)))));
   assert.deepEqual(opened, { ok: false, why: "not-installed" });
-  ok("Download panels: over what, from what length, which corner; Never on names the site without www.");
+  // Turned off with the toolbar button: the buttons over videos and sound players go too, not
+  // only the downloads; on again, they come back (a fresh answer, nothing kept from before).
+  const paused = fakeApi({ firefox: false, panelLookReply: { video: true } });
+  load(paused.api, false);
+  assert.equal((await ask(paused.listeners, "https://tube.test/v")).on, true);
+  await paused.api.storage.local.set({ paused: true });
+  assert.deepEqual(await ask(paused.listeners, "https://tube.test/other"), { on: false }, "off: no button");
+  await paused.api.storage.local.set({ paused: false });
+  assert.equal((await ask(paused.listeners, "https://tube.test/third")).on, true, "on again: the button");
+  ok("Download panels: over what, from what length, which corner; Never on names the site without www.; off means no button");
 }
 
 // video.js: Download panels' settings read from the answer (as installed when it says none), and

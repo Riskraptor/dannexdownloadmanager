@@ -125,7 +125,7 @@ pub fn show(
             Block::Tiles { from, to, square } => {
                 let tiles = &l.tiles[*from..*to];
                 tiles_row(
-                    ui, &p, area, &l, tiles, *square, snap, thumbs, st, &mut asked,
+                    ui, &p, area, &l, tiles, *from, *square, snap, thumbs, st, &mut asked,
                 );
             }
             Block::Hero => {
@@ -382,6 +382,7 @@ fn tiles_row(
     area: Rect,
     l: &Layout,
     tiles: &[Tile],
+    first: usize,
     square: bool,
     snap: &Snapshot,
     thumbs: &mut Thumbs,
@@ -452,7 +453,10 @@ fn tiles_row(
             }
         };
         let screen = winui::rect(rc);
-        let id = egui::Id::unique(("library-tile", &st.page, *t));
+        // Its place in the page's tiles, not only what it shows: a file in two shelves (Recently
+        // added and Movies) is two tiles, each taking its own clicks (with one id, the second
+        // took none).
+        let id = egui::Id::unique(("library-tile", &st.page, first + k));
         let resp = ui.interact(screen, id, Sense::click());
         winui::expose(
             &resp,

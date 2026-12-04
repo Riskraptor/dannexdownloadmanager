@@ -3,6 +3,20 @@
 Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 `.github/workflows/release.yml`).
 
+## [Unreleased]
+
+### Browser extension
+
+- **Off means off:** the toolbar button's off now also takes away the buttons over videos and
+  sound players, at once in every open tab, not only the downloads.
+- **Quieter quality menu:** "joined" shows only where it tells one quality from another (on
+  YouTube nearly every quality is joined, and the tag said nothing).
+
+### Library
+
+- **The Movies row clicks again:** a film in both Recently added and Movies took clicks in one row
+  only.
+
 ## [2.2.0] - 2026-12-04
 
 ### Dannex for Android

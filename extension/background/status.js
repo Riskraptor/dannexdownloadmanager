@@ -111,6 +111,15 @@ async function setPaused(paused) {
   await ext.storage.local.set({ paused: Boolean(paused) });
   await syncOpenedRule();
   await showStatus();
+  // Open tabs ask again at once: their buttons over videos go (or come back) without a reload.
+  panelCache.clear();
+  try {
+    for (const tab of await ext.tabs.query({})) {
+      if (tab.id != null) Promise.resolve(ext.tabs.sendMessage(tab.id, { type: "ddm-switch" })).catch(() => {});
+    }
+  } catch {
+    // No tabs API here (Safari's limits): the next look at a video asks anyway.
+  }
 }
 
 // A click on the toolbar button: turns taking downloads off or on while DDM is reached; else the

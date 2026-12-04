@@ -809,6 +809,11 @@
   try {
     ext.runtime.onMessage.addListener((m) => {
       if (m && m.type === "ddm-audible") heard(m.on === true, m.media === true);
+      // DDM turned off or on from the toolbar button: asked again now (off: the button goes).
+      if (m && m.type === "ddm-switch") {
+        askedAt = 0;
+        ask();
+      }
     });
   } catch {
     // Cut off from the extension already.
