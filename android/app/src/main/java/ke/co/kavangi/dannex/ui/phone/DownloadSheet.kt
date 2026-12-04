@@ -75,8 +75,19 @@ fun ColumnScope.DownloadDetails(
         }
         Spacer(Modifier.height(8.dp))
         // Its room kept as the speed and time left change: the sheet's top doesn't bob.
+        if (d.state != DownloadState.DONE) {
+            val size = if (d.size > 0) d.size else e.live?.size ?: -1
+            val done = e.live?.done ?: d.done
+            ke.co.kavangi.dannex.ui.oneui.CometProgress(
+                progress = if (size > 0) done.toFloat() / size else if (d.state == DownloadState.RUNNING) null else 0f,
+                flow = flowOf(d.state),
+                height = 8.dp,
+                pace = paceOf(e.live?.speed ?: 0),
+                modifier = Modifier.padding(horizontal = 24.dp, vertical = 6.dp),
+            )
+        }
         Text(
-            line, style = MaterialTheme.typography.bodyMedium, color = tint ?: Ddm.colors.textSecondary,
+            line, style = Ddm.figures.copy(fontSize = MaterialTheme.typography.bodyMedium.fontSize), color = tint ?: Ddm.colors.textSecondary,
             modifier = Modifier.neverShrink(d.id).padding(horizontal = 24.dp),
         )
         Spacer(Modifier.height(12.dp))

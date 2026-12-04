@@ -53,6 +53,7 @@ import ke.co.kavangi.dannex.R
 import ke.co.kavangi.dannex.ui.oneui.NavItem
 import ke.co.kavangi.dannex.ui.oneui.Progress
 import ke.co.kavangi.dannex.ui.theme.Ddm
+import ke.co.kavangi.dannex.ui.theme.skyBrush
 
 /** How wide the window is (Material's window size classes): the layout follows it. */
 enum class Width { COMPACT, MEDIUM, EXPANDED }
@@ -111,10 +112,16 @@ fun SidePanel(
         modifier.fillMaxHeight().width(if (withTabBar) 300.dp else 264.dp).background(if (withTabBar) androidx.compose.ui.graphics.Color.Transparent else c.page).windowInsetsPadding(WindowInsets.safeDrawing)
             .verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 8.dp),
     ) {
-        Row(Modifier.padding(horizontal = 12.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-            Image(painterResource(R.drawable.ddm_comet_tile), contentDescription = null, modifier = Modifier.size(38.dp))
+        // DDM's name on a band of its night sky, the Comet beside it.
+        Row(
+            Modifier.fillMaxWidth().padding(vertical = 8.dp).clip(RoundedCornerShape(22.dp))
+                .background(c.skyBrush())
+                .padding(horizontal = 14.dp, vertical = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Image(painterResource(R.drawable.ddm_comet_tile), contentDescription = null, modifier = Modifier.size(42.dp))
             Spacer(Modifier.width(12.dp))
-            Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleMedium, maxLines = 2)
+            Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineSmall, color = c.onSky, maxLines = 2)
         }
         if (!withTabBar) {
             PanelRow(Icons.Rounded.Add, stringResource(R.string.action_add_download), false, onAdd)

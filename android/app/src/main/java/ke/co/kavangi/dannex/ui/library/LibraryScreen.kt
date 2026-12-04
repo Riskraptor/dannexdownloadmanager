@@ -6,10 +6,19 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.FolderOpen
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.draw.clip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
@@ -111,22 +120,24 @@ fun LibraryScreen(openTorrent: (String) -> Unit) {
         val continuing = recent.filter { it.durationMs > 0 && it.positionMs in 5_000 until it.durationMs - 10_000 }
         if (continuing.isNotEmpty()) {
             item(key = "continue-h") { SectionHeader(stringResource(R.string.library_continue)) }
-            itemsIndexed(continuing, key = { _, p -> "p" + p.key }) { i, p ->
-                CardSegment(i, continuing.size, Modifier.animateItem()) {
-                    OneRow(
-                        title = p.title,
-                        titleMaxLines = 1,
-                        summary = stringResource(R.string.library_left_at, fmt.clock(p.positionMs), fmt.clock(p.durationMs)),
-                        leading = { KindIcon(p.title) },
-                        // Off the list at once: its place in the video is forgotten, the file stays.
-                        trailing = {
-                            IconButton(onClick = { scope.launch { g.db.playback().forget(p.key) } }) {
-                                Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.library_forget, p.title), tint = Ddm.colors.textSecondary)
-                            }
-                        },
-                        onClick = { PlayerActivity.play(context, Uri.parse(p.key), p.title) },
-                    )
-                    Progress(p.positionMs.toFloat() / p.durationMs, Modifier.padding(start = 80.dp, end = 20.dp, bottom = 10.dp))
+            // Where the person left off, as posters in a row: the next thing to play is one tap.
+            item(key = "continue") {
+                androidx.compose.foundation.lazy.LazyRow(
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp),
+                    horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp),
+                    modifier = Modifier.animateItem(),
+                ) {
+                    items(continuing, key = { "p" + it.key }) { p ->
+                        ContinueCard(
+                            title = p.title,
+                            at = stringResource(R.string.library_left_at, fmt.clock(p.positionMs), fmt.clock(p.durationMs)),
+                            progress = p.positionMs.toFloat() / p.durationMs,
+                            forgetLabel = stringResource(R.string.library_forget, p.title),
+                            // Off the list at once: its place in the video is forgotten, the file stays.
+                            onForget = { scope.launch { g.db.playback().forget(p.key) } },
+                            onPlay = { PlayerActivity.play(context, Uri.parse(p.key), p.title) },
+                        )
+                    }
                 }
             }
         }
@@ -134,7 +145,7 @@ fun LibraryScreen(openTorrent: (String) -> Unit) {
         section("torrents", torrentsTitle, fromTorrents)
         section("computers", computersTitle, fromComputers)
         if (phone.isEmpty() && fromTorrents.isEmpty() && fromComputers.isEmpty() && continuing.isEmpty()) {
-            item(key = "empty") { EmptyState(stringResource(R.string.library_empty_title), stringResource(R.string.library_empty_text)) }
+            item(key = "empty") { EmptyState(stringResource(R.string.library_empty_title), stringResource(R.string.library_empty_text), scene = ke.co.kavangi.dannex.ui.oneui.Scene.PLAY) }
         }
     }
 }
@@ -149,9 +160,52 @@ private fun androidx.compose.foundation.lazy.LazyListScope.section(key: String, 
                 titleMaxLines = 2,
                 summary = p.summary,
                 leading = { KindIcon(p.name) },
+                trailing = {
+                    androidx.compose.foundation.layout.Box(
+                        Modifier.size(36.dp).clip(androidx.compose.foundation.shape.CircleShape).background(Ddm.colors.accentSoft),
+                        contentAlignment = androidx.compose.ui.Alignment.Center,
+                    ) { Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = Ddm.colors.accent, modifier = Modifier.size(20.dp)) }
+                },
                 onClick = p.play,
             )
         }
     }
 }
 
+
+/**
+ * Something the person was watching or listening to, as a poster: its kind's colour lit from
+ * above, a play mark, its place as the comet along the bottom, its name and where it stopped.
+ */
+@androidx.compose.runtime.Composable
+fun ContinueCard(title: String, at: String, progress: Float, forgetLabel: String, onForget: () -> Unit, onPlay: () -> Unit) {
+    val c = Ddm.colors
+    val (_, tint) = ke.co.kavangi.dannex.ui.phone.kindLook(title)
+    androidx.compose.foundation.layout.Column(
+        Modifier.width(176.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(20.dp)).background(c.card)
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onPlay),
+    ) {
+        androidx.compose.foundation.layout.Box(
+            Modifier.fillMaxWidth().height(104.dp)
+                .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(tint.copy(alpha = 0.55f), c.sky))),
+        ) {
+            androidx.compose.foundation.layout.Box(
+                Modifier.align(androidx.compose.ui.Alignment.Center).size(44.dp).clip(androidx.compose.foundation.shape.CircleShape).background(c.action),
+                contentAlignment = androidx.compose.ui.Alignment.Center,
+            ) { Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = c.onAction, modifier = Modifier.size(26.dp)) }
+            IconButton(onClick = onForget, modifier = Modifier.align(androidx.compose.ui.Alignment.TopEnd)) {
+                Icon(Icons.Rounded.Close, contentDescription = forgetLabel, tint = c.onSky)
+            }
+            ke.co.kavangi.dannex.ui.oneui.CometProgress(
+                progress, ke.co.kavangi.dannex.ui.oneui.Flow.DONE,
+                Modifier.align(androidx.compose.ui.Alignment.BottomCenter).padding(horizontal = 12.dp, vertical = 10.dp),
+                height = 4.dp, track = c.onSky.copy(alpha = 0.2f),
+            )
+        }
+        androidx.compose.foundation.layout.Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
+            Text(title, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                modifier = Modifier.height(40.dp))
+            Text(at, style = Ddm.figures, maxLines = 1)
+        }
+    }
+}
