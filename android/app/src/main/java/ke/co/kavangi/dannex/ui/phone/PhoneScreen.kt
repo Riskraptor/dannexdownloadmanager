@@ -20,6 +20,7 @@ import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.QrCodeScanner
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material3.Checkbox
@@ -39,6 +40,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -65,6 +67,8 @@ import ke.co.kavangi.dannex.ui.oneui.PillButton
 import ke.co.kavangi.dannex.ui.oneui.Readable
 import ke.co.kavangi.dannex.ui.oneui.SectionHeader
 import ke.co.kavangi.dannex.ui.oneui.heldWhile
+import ke.co.kavangi.dannex.ui.oneui.settled
+import kotlinx.coroutines.launch
 import ke.co.kavangi.dannex.ui.oneui.neverShrink
 import ke.co.kavangi.dannex.ui.rememberFormats
 import ke.co.kavangi.dannex.ui.rememberGraph
@@ -79,12 +83,24 @@ import androidx.compose.foundation.layout.size
 
 /** The Phone tab: downloads and torrents on this phone, the running ones first in mind. */
 @Composable
-fun PhoneScreen(focus: Long?, onFocused: () -> Unit, openTorrent: (String) -> Unit, onAdd: () -> Unit, openSettings: () -> Unit) {
+fun PhoneScreen(
+    focus: Long?,
+    onFocused: () -> Unit,
+    openTorrent: (String) -> Unit,
+    onAdd: () -> Unit,
+    openSettings: () -> Unit,
+    openPair: () -> Unit = {},
+) {
     val g = rememberGraph()
     val vm: PhoneViewModel = viewModel { PhoneViewModel(g) }
     val ui by vm.ui.collectAsStateWithLifecycle()
     val selected by vm.selected.collectAsStateWithLifecycle()
     val computers by g.computers.list.collectAsStateWithLifecycle()
+    val settings by g.settings.flow.collectAsStateWithLifecycle()
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    // Pairing skipped at the first start: a card to come back to it (not for a moment while the
+    // computers are read: settled).
+    val setup = settled(computers.isEmpty() && settings.welcomeDone && !settings.setupHidden, 900) && selected.isEmpty()
     val fmt = rememberFormats()
     val context = LocalContext.current
     val list = rememberLazyListState()
@@ -165,6 +181,11 @@ fun PhoneScreen(focus: Long?, onFocused: () -> Unit, openTorrent: (String) -> Un
             if (ui.all > 0) {
                 item(key = "now", contentType = "now") {
                     NowPanel(ui, fmt, onPauseAll = vm::pauseAll, onResumeAll = vm::resumeAll, modifier = Modifier.animateItem())
+                }
+            }
+            if (setup) {
+                item(key = "setup", contentType = "setup") {
+                    SetupCard(Modifier.animateItem(), onPair = openPair, onHide = { scope.launch { g.settings.setSetupHidden(true) } })
                 }
             }
             phoneBanners(banners, onAdd = onAdd, openSettings = openSettings)
@@ -413,4 +434,29 @@ internal fun byDay(entries: List<Entry>, now: Long = System.currentTimeMillis())
             else -> 2
         }
     }.toSortedMap().map { it.key to it.value }
+}
+
+/**
+ * The card to finish setting up: pairing skipped at the first start is one tap away, until it is
+ * done or hidden (the Computers tab always offers it).
+ */
+@Composable
+fun SetupCard(modifier: Modifier = Modifier, onPair: () -> Unit, onHide: () -> Unit) {
+    Card(modifier.testTag("setup-card")) {
+        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp), verticalAlignment = Alignment.Top) {
+            ke.co.kavangi.dannex.ui.oneui.CometScene(ke.co.kavangi.dannex.ui.oneui.Scene.COMPUTER, size = 64.dp)
+            Spacer(Modifier.size(14.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(stringResource(R.string.setup_title), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.setup_text), style = MaterialTheme.typography.bodySmall)
+            }
+        }
+        Row(
+            Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+        ) {
+            ke.co.kavangi.dannex.ui.oneui.SoftButton(stringResource(R.string.action_hide), onClick = onHide)
+            PillButton(stringResource(R.string.action_pair), icon = androidx.compose.material.icons.Icons.Rounded.QrCodeScanner, onClick = onPair)
+        }
+    }
 }
