@@ -5,20 +5,28 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.automirrored.rounded.InsertDriveFile
+import androidx.compose.material.icons.rounded.CloudOff
+import androidx.compose.material.icons.rounded.Folder
+import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PhotoLibrary
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,35 +39,57 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.documentfile.provider.DocumentFile
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ke.co.kavangi.dannex.R
+import ke.co.kavangi.dannex.core.Formats
 import ke.co.kavangi.dannex.data.DownloadState
 import ke.co.kavangi.dannex.data.UploadEntity
 import ke.co.kavangi.dannex.downloads.Live
+import ke.co.kavangi.dannex.remote.ComputerState
 import ke.co.kavangi.dannex.remote.Failure
+import ke.co.kavangi.dannex.ui.computers.Reach
+import ke.co.kavangi.dannex.ui.computers.awayNow
+import ke.co.kavangi.dannex.ui.computers.lastSeenText
+import ke.co.kavangi.dannex.ui.computers.reachOf
 import ke.co.kavangi.dannex.ui.failureText
+import ke.co.kavangi.dannex.ui.oneui.ActionIcon
 import ke.co.kavangi.dannex.ui.oneui.BackButton
+import ke.co.kavangi.dannex.ui.oneui.Card
 import ke.co.kavangi.dannex.ui.oneui.CardSegment
+import ke.co.kavangi.dannex.ui.oneui.CometProgress
+import ke.co.kavangi.dannex.ui.oneui.DialogButton
 import ke.co.kavangi.dannex.ui.oneui.EmptyState
+import ke.co.kavangi.dannex.ui.oneui.Flow
 import ke.co.kavangi.dannex.ui.oneui.LargeTitleScreen
+import ke.co.kavangi.dannex.ui.oneui.OneDialog
 import ke.co.kavangi.dannex.ui.oneui.PillButton
-import ke.co.kavangi.dannex.ui.oneui.Progress
+import ke.co.kavangi.dannex.ui.oneui.Scene
 import ke.co.kavangi.dannex.ui.oneui.SectionHeader
 import ke.co.kavangi.dannex.ui.oneui.SoftButton
+import ke.co.kavangi.dannex.ui.oneui.StageTrack
+import ke.co.kavangi.dannex.ui.oneui.neverShrink
+import ke.co.kavangi.dannex.ui.oneui.spark
 import ke.co.kavangi.dannex.ui.phone.KindIcon
 import ke.co.kavangi.dannex.ui.phone.RowButton
+import ke.co.kavangi.dannex.ui.phone.paceOf
 import ke.co.kavangi.dannex.ui.rememberFormats
 import ke.co.kavangi.dannex.ui.rememberGraph
 import ke.co.kavangi.dannex.ui.share.TargetList
-import ke.co.kavangi.dannex.ui.oneui.neverShrink
 import ke.co.kavangi.dannex.ui.theme.Ddm
 import kotlinx.coroutines.launch
 
-/** Send files from this phone to a computer: files, photos and videos, a whole folder. */
+/**
+ * Send files from this phone to a computer, as one flow: where to (each computer saying where it
+ * stands), what (photos and videos, files, a folder), a word first when the computer is away
+ * (send when it's back, or not), then the outbox: each file's way as stops on a line, with what
+ * can be done to it (pause, go on, send to another computer, cancel, retry with the reason).
+ */
 @Composable
 fun SendScreen(computer: String?, onBack: () -> Unit, openPair: () -> Unit) {
     val g = rememberGraph()
@@ -71,9 +101,15 @@ fun SendScreen(computer: String?, onBack: () -> Unit, openPair: () -> Unit) {
     val live by g.uploads.live.collectAsStateWithLifecycle()
     val fmt = rememberFormats()
     var target by rememberSaveable { mutableStateOf(computer ?: computers.firstOrNull()?.caSha256) }
+    // Files picked for a computer that is away: held until the person says what to do.
+    var held by remember { mutableStateOf<List<Uri>>(emptyList()) }
+    var moving by remember { mutableStateOf<UploadEntity?>(null) }
+    val targetState = target?.let { states[it] }
     fun send(uris: List<Uri>) {
         val t = target ?: return
-        if (uris.isNotEmpty()) scope.launch { g.uploads.send(t, uris, fromShare = false) }
+        if (uris.isEmpty()) return
+        if (targetState != null && awayNow(targetState)) held = uris
+        else scope.launch { g.uploads.send(t, uris, fromShare = false) }
     }
     val files = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { send(it) }
     val media = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(100)) { send(it) }
@@ -88,11 +124,16 @@ fun SendScreen(computer: String?, onBack: () -> Unit, openPair: () -> Unit) {
             send(all)
         }
     }
+    val names = computers.associate { it.caSha256 to it.name }
 
     LargeTitleScreen(title = stringResource(R.string.send_title), subtitle = stringResource(R.string.send_subtitle), navigation = { BackButton(onBack) }) {
         if (computers.isEmpty()) {
-            item(key = "empty") { EmptyState(stringResource(R.string.computers_empty_title), stringResource(R.string.send_needs_computer),
-                action = { PillButton(stringResource(R.string.action_pair), onClick = openPair) }) }
+            item(key = "empty") {
+                EmptyState(
+                    stringResource(R.string.computers_empty_title), stringResource(R.string.send_needs_computer), scene = Scene.SEND,
+                    action = { PillButton(stringResource(R.string.action_pair), onClick = openPair) },
+                )
+            }
             return@LargeTitleScreen
         }
         item(key = "to") { SectionHeader(stringResource(R.string.send_to)) }
@@ -106,7 +147,7 @@ fun SendScreen(computer: String?, onBack: () -> Unit, openPair: () -> Unit) {
         }
         item(key = "pick") {
             Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                PillButton(stringResource(R.string.send_photos), Modifier.fillMaxWidth(), enabled = target != null, icon = Icons.Rounded.PhotoLibrary) {
+                PillButton(stringResource(R.string.send_photos), Modifier.fillMaxWidth().testTag("send-photos"), enabled = target != null, icon = Icons.Rounded.PhotoLibrary) {
                     media.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo))
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -121,13 +162,78 @@ fun SendScreen(computer: String?, onBack: () -> Unit, openPair: () -> Unit) {
         }
         if (uploads.isNotEmpty()) {
             item(key = "list-h") { SectionHeader(stringResource(R.string.send_list)) }
-            itemsIndexed(uploads, key = { _, u -> u.id }) { i, u ->
-                CardSegment(i, uploads.size, Modifier.animateItem()) {
-                    UploadRow(u, live[u.id], computers.firstOrNull { it.caSha256 == u.computerId }?.name.orEmpty(), fmt,
-                        onToggle = { if (u.state == DownloadState.PAUSED || u.state == DownloadState.ERROR) g.uploads.resume(u.id) else g.uploads.pause(u.id) },
-                        onCancel = { g.uploads.cancel(u.id) })
-                }
-            }
+            outbox(uploads, live, names, fmt, onToggle = { u ->
+                if (u.state == DownloadState.PAUSED || u.state == DownloadState.ERROR) g.uploads.resume(u.id) else g.uploads.pause(u.id)
+            }, onCancel = { g.uploads.cancel(it.id) }, onMove = if (computers.size > 1) ({ moving = it }) else null)
+        }
+    }
+
+    if (held.isNotEmpty() && targetState != null) {
+        AwayQuestion(targetState, held.size, onSend = {
+            val uris = held
+            held = emptyList()
+            target?.let { t -> scope.launch { g.uploads.send(t, uris, fromShare = false) } }
+        }, onCancel = { held = emptyList() })
+    }
+
+    moving?.let { u ->
+        OneDialog(
+            onDismiss = { moving = null },
+            title = stringResource(R.string.action_change_computer),
+            buttons = listOf(DialogButton(stringResource(R.string.action_cancel)) { moving = null }),
+        ) {
+            TargetList(
+                computers = computers.mapNotNull { states[it.caSha256] },
+                selected = u.computerId,
+                onSelect = {
+                    g.uploads.retarget(u.id, it)
+                    moving = null
+                },
+                showPhone = false,
+            )
+        }
+    }
+}
+
+/**
+ * Before sending to a computer that is away: says so (since when), and asks: send when it's back
+ * (the files wait on the phone and go by themselves), or cancel.
+ */
+@Composable
+fun AwayQuestion(s: ComputerState, count: Int, onSend: () -> Unit, onCancel: () -> Unit) {
+    val name = s.computer.name
+    OneDialog(
+        onDismiss = onCancel,
+        title = stringResource(R.string.send_away_title, name),
+        text = if (reachOf(s) == Reach.NEVER) stringResource(R.string.send_away_text_never, name)
+        else stringResource(R.string.send_away_text, lastSeenText(s.computer.lastSeen), name),
+        buttons = listOf(
+            DialogButton(stringResource(R.string.action_cancel), onClick = onCancel),
+            DialogButton(stringResource(R.string.action_send_when_back), onClick = onSend),
+        ),
+    ) {
+        Spacer(Modifier.height(10.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Rounded.CloudOff, contentDescription = null, tint = Ddm.colors.textSecondary, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(pluralStringResource(R.plurals.share_files_count, count, count), style = MaterialTheme.typography.bodyMedium, color = Ddm.colors.textSecondary)
+        }
+    }
+}
+
+/** The outbox's rows, as list items. */
+fun androidx.compose.foundation.lazy.LazyListScope.outbox(
+    uploads: List<UploadEntity>,
+    live: Map<Long, Live>,
+    names: Map<String, String>,
+    fmt: Formats,
+    onToggle: (UploadEntity) -> Unit,
+    onCancel: (UploadEntity) -> Unit,
+    onMove: ((UploadEntity) -> Unit)?,
+) {
+    itemsIndexed(uploads, key = { _, u -> "u${u.id}" }) { i, u ->
+        CardSegment(i, uploads.size, Modifier.animateItem()) {
+            OutboxRow(u, live[u.id], names[u.computerId].orEmpty(), fmt, { onToggle(u) }, { onCancel(u) }, onMove?.let { m -> { m(u) } })
         }
     }
 }
@@ -140,48 +246,120 @@ fun folderOf(path: String): String {
     return if (cut > 0 && last.contains('.')) path.substring(0, cut) else path
 }
 
+/** Where a send is on its way: the stop it is at (0 waiting … 4 every stop passed) and whether it failed there. */
+data class Stage(val at: Int, val failed: Boolean)
+
+fun stageOf(u: UploadEntity, live: Live?): Stage {
+    val sent = live?.done ?: u.sent
+    val some = sent > 0
+    return when (u.state) {
+        DownloadState.DONE -> Stage(4, false)
+        DownloadState.ERROR -> Stage(if (some) 1 else 0, true)
+        DownloadState.PAUSED -> Stage(if (some) 1 else 0, false)
+        DownloadState.RUNNING -> when {
+            u.size > 0 && sent >= u.size -> Stage(2, false)
+            live == null && !some -> Stage(0, false)
+            else -> Stage(1, false)
+        }
+        else -> Stage(0, false)
+    }
+}
+
+/**
+ * One file going to a computer: its kind and name, the words for where it is (Waiting for
+ * Studio PC, 42 % · 1.2 MB/s, Delivered, Saved on Studio PC in Downloads, or why it failed), its
+ * comet while it goes, its stops (Waiting, Sending, Delivered, Saved), and its actions.
+ */
 @Composable
-fun UploadRow(u: UploadEntity, live: Live?, to: String, fmt: ke.co.kavangi.dannex.core.Formats, onToggle: () -> Unit, onCancel: () -> Unit) {
+fun OutboxRow(
+    u: UploadEntity,
+    live: Live?,
+    to: String,
+    fmt: Formats,
+    onToggle: () -> Unit,
+    onCancel: () -> Unit,
+    onMove: (() -> Unit)? = null,
+) {
     val c = Ddm.colors
     val sent = live?.done ?: u.sent
-    val line = when (u.state) {
-        DownloadState.DONE -> u.savedIn?.let { stringResource(R.string.saved_on_in, to, folderOf(it)) } ?: stringResource(R.string.sent_computer, to)
-        DownloadState.ERROR -> when {
+    val stage = stageOf(u, live)
+    val line = when {
+        u.state == DownloadState.DONE -> u.savedIn?.let { stringResource(R.string.saved_on_in, to, folderOf(it)) } ?: stringResource(R.string.sent_computer, to)
+        u.state == DownloadState.ERROR -> when {
             u.error?.startsWith("NO_SPACE:") == true -> u.error.split(':').let { p ->
                 stringResource(R.string.upload_no_space, to, fmt.size(p.getOrNull(1)?.toLongOrNull() ?: 0), fmt.size(p.getOrNull(2)?.toLongOrNull() ?: 0))
             }
             else -> u.error?.let { e -> runCatching { Failure.valueOf(e) }.getOrNull() }?.let { failureText(it) } ?: stringResource(R.string.fail_could_not)
         }
-        DownloadState.PAUSED -> stringResource(R.string.status_paused)
-        // Still only reaching the computer (nothing sent yet): the same words as waiting, so the
-        // row doesn't flicker between them and "0%" while it can't be reached.
-        DownloadState.RUNNING if live == null && sent == 0L -> stringResource(R.string.send_waiting, to)
-        DownloadState.RUNNING -> listOfNotNull(
+        u.state == DownloadState.PAUSED -> stringResource(R.string.status_paused)
+        stage.at == 0 -> stringResource(R.string.send_stage_waiting, to)
+        stage.at == 2 -> stringResource(R.string.send_stage_delivered, to)
+        else -> listOfNotNull(
             if (u.size > 0) fmt.percent(sent, u.size) else null,
             if (u.size > 0) stringResource(R.string.done_of, fmt.size(sent), fmt.size(u.size)) else fmt.size(sent),
             live?.let { fmt.speed(it.speed) },
         ).joinToString(" · ")
-        else -> stringResource(R.string.send_waiting, to)
     }
-    // Its height kept as it goes (its bar and buttons gone once sent, a line that wraps).
+    val shownAs = remember(u.id) { u.state }
+    val landed = shownAs != DownloadState.DONE && u.state == DownloadState.DONE
+    var menu by remember { mutableStateOf(false) }
+    // Its height kept as it goes (its bar and buttons gone once saved, a line that wraps).
     Row(
-        Modifier.fillMaxWidth().neverShrink(u.id).padding(start = 18.dp, end = 8.dp, top = 12.dp, bottom = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        Modifier.fillMaxWidth().neverShrink(u.id).padding(start = 18.dp, end = 4.dp, top = 14.dp, bottom = 14.dp),
+        verticalAlignment = Alignment.Top,
     ) {
-        KindIcon(u.name)
+        Box(Modifier.spark(landed, c.plum)) { KindIcon(u.name) }
         Spacer(Modifier.width(14.dp))
-        Column(Modifier.weight(1f)) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(u.name, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            if (u.state != DownloadState.DONE) Progress(if (u.size > 0) sent.toFloat() / u.size else null, Modifier.padding(vertical = 4.dp))
-            Text(line, style = MaterialTheme.typography.bodySmall, color = if (u.state == DownloadState.ERROR) c.bad else c.textSecondary)
+            Text(
+                line,
+                style = Ddm.figures,
+                color = when {
+                    u.state == DownloadState.ERROR -> c.bad
+                    u.state == DownloadState.DONE -> c.good
+                    else -> c.textSecondary
+                },
+                maxLines = 3,
+            )
+            if (stage.at == 1 && u.state == DownloadState.RUNNING) {
+                CometProgress(if (u.size > 0) sent.toFloat() / u.size else null, Flow.RUNNING, height = 5.dp, pace = paceOf(live?.speed ?: 0))
+            }
+            StageTrack(
+                listOf(
+                    stringResource(R.string.stage_waiting),
+                    stringResource(R.string.stage_sending),
+                    stringResource(R.string.stage_delivered),
+                    stringResource(R.string.stage_saved),
+                ),
+                at = stage.at,
+                failed = stage.failed,
+                modifier = Modifier.padding(top = 2.dp),
+            )
         }
         if (u.state != DownloadState.DONE) {
-            RowButton(
-                if (u.state == DownloadState.PAUSED || u.state == DownloadState.ERROR) Icons.Rounded.PlayArrow else Icons.Rounded.Pause,
-                stringResource(if (u.state == DownloadState.PAUSED || u.state == DownloadState.ERROR) R.string.action_resume else R.string.action_pause),
-                onClick = onToggle,
-            )
-            RowButton(Icons.Rounded.Close, stringResource(R.string.action_cancel), onClick = onCancel)
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                when (u.state) {
+                    DownloadState.ERROR -> RowButton(Icons.Rounded.Refresh, stringResource(R.string.action_retry), tint = c.bad, onClick = onToggle)
+                    DownloadState.PAUSED -> RowButton(Icons.Rounded.PlayArrow, stringResource(R.string.action_resume), strong = true, onClick = onToggle)
+                    else -> RowButton(Icons.Rounded.Pause, stringResource(R.string.action_pause), onClick = onToggle)
+                }
+                Box {
+                    ActionIcon(Icons.Rounded.MoreVert, stringResource(R.string.action_more), tint = c.textSecondary) { menu = true }
+                    DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                        if (onMove != null) {
+                            DropdownMenuItem(text = { Text(stringResource(R.string.action_change_computer)) }, onClick = {
+                                menu = false
+                                onMove()
+                            })
+                        }
+                        DropdownMenuItem(text = { Text(stringResource(R.string.action_cancel), color = c.bad) }, onClick = {
+                            menu = false
+                            onCancel()
+                        })
+                    }
+                }
+            }
         }
     }
 }

@@ -1,6 +1,7 @@
 package ke.co.kavangi.dannex.ui.share
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -36,6 +37,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import ke.co.kavangi.dannex.R
@@ -45,11 +48,16 @@ import ke.co.kavangi.dannex.remote.ComputerState
 import ke.co.kavangi.dannex.remote.Link
 import ke.co.kavangi.dannex.share.Sent
 import ke.co.kavangi.dannex.ui.failureText
-import ke.co.kavangi.dannex.ui.linkText
+import ke.co.kavangi.dannex.ui.computers.ComputerAvatar
+import ke.co.kavangi.dannex.ui.computers.reachText
 import ke.co.kavangi.dannex.ui.qualityText
+import ke.co.kavangi.dannex.ui.oneui.spark
 import ke.co.kavangi.dannex.ui.theme.Ddm
 
-/** Where to send it: this phone, or one of the paired computers (each with how it is reached). */
+/**
+ * Where to send it: this phone, or one of the paired computers, each with its picture and where
+ * it stands (connected, away since…, never reached), so an away computer is chosen knowingly.
+ */
 @Composable
 fun TargetList(
     computers: List<ComputerState>,
@@ -59,27 +67,32 @@ fun TargetList(
     phoneNote: String? = null,
     showPhone: Boolean = true,
 ) {
-    Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp).clip(RoundedCornerShape(22.dp)).background(Ddm.colors.card)) {
+    val c = Ddm.colors
+    Column(
+        Modifier.fillMaxWidth().padding(horizontal = 12.dp).clip(RoundedCornerShape(22.dp)).background(c.card)
+            .then(if (c.dark) Modifier else Modifier.border(0.7.dp, c.divider, RoundedCornerShape(22.dp))),
+    ) {
         if (showPhone) TargetRow(
-            icon = Icons.Rounded.PhoneAndroid,
+            picture = {
+                Box(Modifier.size(42.dp).clip(RoundedCornerShape(14.dp)).background(c.amber.copy(alpha = if (c.dark) 0.22f else 0.16f)), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Rounded.PhoneAndroid, contentDescription = null, tint = if (phoneEnabled) c.amber else c.textSecondary)
+                }
+            },
             title = stringResource(R.string.target_phone),
             summary = phoneNote ?: stringResource(R.string.target_phone_summary),
+            summaryTint = null,
             selected = selected == ShareTarget.PHONE,
             enabled = phoneEnabled,
-            dot = null,
         ) { onSelect(ShareTarget.PHONE) }
         computers.forEach { s ->
+            val (status, tint) = reachText(s)
             TargetRow(
-                icon = Icons.Rounded.Computer,
+                picture = { ComputerAvatar(s, 42.dp) },
                 title = s.computer.name,
-                summary = linkText(s) + if (s.waiting > 0) " · " + pluralStringResource(R.plurals.waiting_links, s.waiting, s.waiting) else "",
+                summary = status + if (s.waiting > 0) " · " + pluralStringResource(R.plurals.waiting_links, s.waiting, s.waiting) else "",
+                summaryTint = tint,
                 selected = selected == s.id,
                 enabled = true,
-                dot = when (s.link) {
-                    Link.CONNECTED -> Ddm.colors.good
-                    Link.CONNECTING, Link.LOOKING -> Ddm.colors.warn
-                    Link.OFFLINE -> Ddm.colors.textSecondary
-                },
             ) { onSelect(s.id) }
         }
     }
@@ -87,34 +100,28 @@ fun TargetList(
 
 @Composable
 private fun TargetRow(
-    icon: ImageVector,
+    picture: @Composable () -> Unit,
     title: String,
     summary: String,
+    summaryTint: Color?,
     selected: Boolean,
     enabled: Boolean,
-    dot: Color?,
     onClick: () -> Unit,
 ) {
     val c = Ddm.colors
     Row(
         Modifier
             .fillMaxWidth()
+            .background(if (selected) c.accentSoft.copy(alpha = 0.5f) else Color.Transparent)
             .selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(40.dp).clip(CircleShape).background(c.accentSoft), contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = null, tint = if (enabled) c.accent else c.textSecondary)
-            if (dot != null) {
-                Box(Modifier.align(Alignment.BottomEnd).size(12.dp).clip(CircleShape).background(c.card).padding(2.dp)) {
-                    Box(Modifier.size(8.dp).clip(CircleShape).background(dot))
-                }
-            }
-        }
+        picture()
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.titleMedium, color = if (enabled) c.text else c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(summary, style = MaterialTheme.typography.bodySmall, maxLines = 2)
+            Text(summary, style = MaterialTheme.typography.bodySmall, color = summaryTint ?: c.textSecondary, maxLines = 2)
         }
         RadioButton(
             selected = selected,
@@ -178,11 +185,17 @@ fun SentCard(sent: Sent) {
         Sent.NeedsQuality -> Triple(Icons.Rounded.HourglassTop, c.accent, "")
     }
     Row(
-        Modifier.fillMaxWidth().padding(horizontal = 12.dp).clip(RoundedCornerShape(22.dp)).background(c.card).padding(18.dp),
+        Modifier.fillMaxWidth().padding(horizontal = 12.dp).clip(RoundedCornerShape(22.dp)).background(c.card).padding(18.dp)
+            .semantics(mergeDescendants = true) { liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(30.dp))
+        Icon(
+            icon, contentDescription = null, tint = tint,
+            modifier = Modifier.size(30.dp).then(
+                if (sent is Sent.OnPhone || sent is Sent.OnComputer) Modifier.spark(true, tint) else Modifier,
+            ),
+        )
         Text(text, style = MaterialTheme.typography.bodyLarge)
     }
 }

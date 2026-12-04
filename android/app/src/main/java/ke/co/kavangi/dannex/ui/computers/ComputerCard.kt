@@ -67,6 +67,9 @@ fun reachOf(s: ComputerState): Reach = when {
     else -> Reach.AWAY
 }
 
+/** It doesn't answer (asked, and no answer came): what is sent to it waits for it. */
+fun awayNow(s: ComputerState): Boolean = s.link == Link.OFFLINE
+
 /** When it last answered: a time today ("15:42"), else a day ("3 Dec"). */
 @Composable
 fun lastSeenText(at: Long): String {

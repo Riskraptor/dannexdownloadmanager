@@ -50,6 +50,9 @@ class Uploads(
     private val keepAlive: () -> Unit,
     private val onDone: (UploadEntity, String) -> Unit,
     private val scope: CoroutineScope,
+    /** A file began to go to its computer (once a send, when the computer took it up): its
+     *  notification ("Sending to …"), which [onDone]'s replaces when it lands. */
+    private val onStarted: (UploadEntity, String) -> Unit = { _, _ -> },
 ) {
     val items: StateFlow<List<UploadEntity>> = dao.observe().stateIn(scope, SharingStarted.Eagerly, emptyList())
 
@@ -65,6 +68,9 @@ class Uploads(
      *  started again before its row says so (or is gone). */
     private val stopping: MutableSet<Long> = java.util.Collections.newSetFromMap(ConcurrentHashMap())
     private val poke = Channel<Unit>(Channel.CONFLATED)
+
+    /** The sends already announced as going (one notification when it goes, one when it lands). */
+    private val announced: MutableSet<Long> = java.util.Collections.newSetFromMap(ConcurrentHashMap())
 
     init {
         scope.launch(Dispatchers.IO) {
@@ -216,6 +222,9 @@ class Uploads(
             dao.update(u)
             saved(u)
         }
+        if (!status.complete && announced.add(u.id)) {
+            onStarted(u, c.list.value.firstOrNull { it.caSha256 == u.computerId }?.name ?: "")
+        }
         if (status.complete) {
             u = u.copy(savedIn = status.savedIn ?: u.savedIn)
             saved(u)
@@ -335,6 +344,36 @@ class Uploads(
     }
 
     fun clearFinished() = scope.launch(Dispatchers.IO) { dao.clearFinished() }
+
+    /**
+     * Send [id] to [computer] instead: stopped where it is, sent again from the start to the new
+     * computer (the old one told to drop what it had of it). A finished send stays as it is.
+     */
+    fun retarget(id: Long, computer: String) = scope.launch(Dispatchers.IO) {
+        stopping += id
+        val old: UploadEntity?
+        try {
+            old = dao.get(id)
+            if (old == null || old.computerId == computer || old.state == DownloadState.DONE) return@launch
+            jobs.remove(id)?.let {
+                it.cancel()
+                it.join()
+            }
+            failures.remove(id)
+            notBefore.remove(id)
+            announced.remove(id)
+            _live.update { it - id }
+            dao.update(old.copy(computerId = computer, remoteId = null, sent = 0, state = DownloadState.QUEUED, error = null, savedIn = null))
+        } finally {
+            stopping -= id
+        }
+        poke()
+        keepAlive()
+        if (old.remoteId != null) {
+            val c = computers()
+            c.target(old.computerId)?.let { c.client.uploadCancel(it, old.remoteId) }
+        }
+    }
 
     companion object {
         /** A piece sent in one request: small enough to lose little when the network drops. */
