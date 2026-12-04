@@ -63,6 +63,7 @@ import ke.co.kavangi.dannex.ui.oneui.OneDialog
 import ke.co.kavangi.dannex.ui.oneui.OneRow
 import ke.co.kavangi.dannex.ui.oneui.PillButton
 import ke.co.kavangi.dannex.ui.oneui.Readable
+import ke.co.kavangi.dannex.ui.oneui.SectionHeader
 import ke.co.kavangi.dannex.ui.oneui.heldWhile
 import ke.co.kavangi.dannex.ui.oneui.neverShrink
 import ke.co.kavangi.dannex.ui.rememberFormats
@@ -160,6 +161,12 @@ fun PhoneScreen(focus: Long?, onFocused: () -> Unit, openTorrent: (String) -> Un
                 }
             },
         ) {
+            // The night band first: what moves, how much is left, the one action that fits.
+            if (ui.all > 0) {
+                item(key = "now", contentType = "now") {
+                    NowPanel(ui, fmt, onPauseAll = vm::pauseAll, onResumeAll = vm::resumeAll, modifier = Modifier.animateItem())
+                }
+            }
             phoneBanners(banners, onAdd = onAdd, openSettings = openSettings)
             if (waitingForWifi) {
                 item(key = "wifi") {
@@ -228,6 +235,7 @@ fun PhoneScreen(focus: Long?, onFocused: () -> Unit, openTorrent: (String) -> Un
                     EmptyState(
                         title = stringResource(if (ui.all == 0) R.string.empty_phone_title else R.string.empty_filter_title),
                         text = stringResource(if (ui.all == 0) R.string.empty_phone_text else R.string.empty_filter_text),
+                        scene = if (ui.all == 0) ke.co.kavangi.dannex.ui.oneui.Scene.PHONE else ke.co.kavangi.dannex.ui.oneui.Scene.SEARCH,
                         action = if (ui.all == 0) {
                             { PillButton(stringResource(R.string.action_add_download), onClick = onAdd) }
                         } else {
@@ -236,9 +244,23 @@ fun PhoneScreen(focus: Long?, onFocused: () -> Unit, openTorrent: (String) -> Un
                     )
                 }
             }
-            itemsIndexed(ui.entries, key = { _, e -> e.key }, contentType = { _, e -> e::class }) { i, e ->
+            // By the day they were added (a row never changes day as it lives, so finishing moves nothing).
+            byDay(ui.entries).forEach { (day, group) ->
+            item(key = "day-$day", contentType = "day") {
+                SectionHeader(
+                    stringResource(
+                        when (day) {
+                            0 -> R.string.day_today
+                            1 -> R.string.day_yesterday
+                            else -> R.string.day_earlier
+                        },
+                    ),
+                    Modifier.animateItem(),
+                )
+            }
+            itemsIndexed(group, key = { _, e -> e.key }, contentType = { _, e -> e::class }) { i, e ->
                 val isSelected = e.key in selected
-                CardSegment(i, ui.entries.size, Modifier.animateItem()) {
+                CardSegment(i, group.size, Modifier.animateItem()) {
                     Box(
                         Modifier
                             .fillMaxWidth()
@@ -273,6 +295,7 @@ fun PhoneScreen(focus: Long?, onFocused: () -> Unit, openTorrent: (String) -> Un
                         }
                     }
                 }
+            }
             }
         }
         // The selection's actions take the tab bar's place as it steps aside, in the same motion.
@@ -367,3 +390,27 @@ fun PhoneScreen(focus: Long?, onFocused: () -> Unit, openTorrent: (String) -> Un
     }
 }
 
+
+/**
+ * [entries] (newest first) by the day they were added: 0 today, 1 yesterday, 2 earlier, in that
+ * order. A row's day never changes while it lives, so nothing moves between groups.
+ */
+internal fun byDay(entries: List<Entry>, now: Long = System.currentTimeMillis()): List<Pair<Int, List<Entry>>> {
+    val cal = java.util.Calendar.getInstance().apply {
+        timeInMillis = now
+        set(java.util.Calendar.HOUR_OF_DAY, 0)
+        set(java.util.Calendar.MINUTE, 0)
+        set(java.util.Calendar.SECOND, 0)
+        set(java.util.Calendar.MILLISECOND, 0)
+    }
+    val today = cal.timeInMillis
+    cal.add(java.util.Calendar.DAY_OF_YEAR, -1)
+    val yesterday = cal.timeInMillis
+    return entries.groupBy { e ->
+        when {
+            e.addedAt >= today -> 0
+            e.addedAt >= yesterday -> 1
+            else -> 2
+        }
+    }.toSortedMap().map { it.key to it.value }
+}

@@ -1023,4 +1023,97 @@
         <item quantity="one">Waiting for the torrent\'s pieces · %1$d peer</item>
         <item quantity="other">Waiting for the torrent\'s pieces · %1$d peers</item>
     </plurals>
+
+    <!-- The Phone tab's Now panel: downloads are moving. -->
+    <string name="now_downloading">Downloading now</string>
+    <!-- The Now panel: unfinished downloads, none moving (paused, queued, waiting). -->
+    <string name="now_waiting">Waiting to go on</string>
+    <!-- The Now panel: every download finished. -->
+    <string name="now_all_done">All done</string>
+    <!-- The Now panel: how much is still to download, %1$s an amount (1.4 GB). -->
+    <string name="now_left">%1$s left</string>
+    <!-- The Now panel: unfinished downloads of unknown size. -->
+    <string name="now_waiting_text">Paused, or waiting for their turn</string>
+    <!-- The Now panel when everything finished. -->
+    <string name="now_done_text">Everything you started is on this phone.</string>
+    <!-- The Phone list's day headings. -->
+    <string name="day_today">Today</string>
+    <string name="day_yesterday">Yesterday</string>
+    <string name="day_earlier">Earlier</string>
+    <!-- The Phone tab, after pairing was skipped at the first start: a card to come back to it. -->
+    <string name="setup_title">Pair your computer to finish setting up</string>
+    <!-- The setup card's text. -->
+    <string name="setup_text">Then send it links and files, get what it sends you, and watch its downloads from here.</string>
+    <!-- A button: hide the setup card (pairing stays in the Computers tab). -->
+    <string name="action_hide">Hide</string>
+    <!-- A button: see every item of a list shown in part. -->
+    <string name="action_see_all">See all</string>
+
+    <!-- The first start: its title. -->
+    <string name="welcome_title">Your downloads, on your phone and your computer</string>
+    <!-- The first start: what the app does on the phone. -->
+    <string name="welcome_point_phone">Download links, videos and torrents on this phone, fast and in parts.</string>
+    <!-- The first start: sending and receiving with the computer. -->
+    <string name="welcome_point_send">Send links and files to DDM on your computer, and get the files it sends you.</string>
+    <!-- The first start: watching the computer. -->
+    <string name="welcome_point_watch">Watch and control your computer\'s downloads, at home or from anywhere.</string>
+    <!-- The first start: the main button, scan the computer's QR code. -->
+    <string name="welcome_pair">Pair with your computer</string>
+    <!-- The first start: the second button. -->
+    <string name="welcome_skip">Skip for now</string>
+    <!-- The first start: under the buttons. -->
+    <string name="welcome_skip_note">You can pair any time, from the Computers tab.</string>
+
+    <!-- A computer that doesn't answer, %1$s when it last did (a time today, or a day). -->
+    <string name="computer_away_since">Away since %1$s</string>
+    <!-- A computer paired but never reached since. -->
+    <string name="computer_never_reached">Not reached since pairing</string>
+    <!-- A computer's figures: its download speed. -->
+    <string name="computer_stat_speed">Speed</string>
+    <!-- A computer's figures: how many downloads run. -->
+    <string name="computer_stat_running">Downloading</string>
+    <!-- A computer's figures: free space where its downloads go. -->
+    <string name="computer_stat_free">Free space</string>
+    <!-- Files being sent to computers (the Computers tab's outbox line). -->
+    <plurals name="sending_count">
+        <item quantity="one">Sending %d file</item>
+        <item quantity="other">Sending %d files</item>
+    </plurals>
+
+    <!-- Sending to a computer that doesn't answer: the question's title, %1$s the computer. -->
+    <string name="send_away_title">%1$s is away</string>
+    <!-- The question's text: %1$s when it was last reached, %2$s the computer. -->
+    <string name="send_away_text">It was last reached %1$s. The files wait on this phone and go by themselves as soon as %2$s answers.</string>
+    <!-- The question's text for a computer never reached since pairing, %1$s the computer. -->
+    <string name="send_away_text_never">The files wait on this phone and go by themselves as soon as %1$s answers.</string>
+    <!-- A button: queue the files for when the computer is back. -->
+    <string name="action_send_when_back">Send when it\'s back</string>
+    <!-- A send's stops, under its line: waiting for the computer, sending, all of it there, saved. -->
+    <string name="stage_waiting">Waiting</string>
+    <string name="stage_sending">Sending</string>
+    <string name="stage_delivered">Delivered</string>
+    <string name="stage_saved">Saved</string>
+    <!-- A send waiting for its computer, %1$s the computer. -->
+    <string name="send_stage_waiting">Waiting for %1$s</string>
+    <!-- Every part sent, the computer finishing the file, %1$s the computer. -->
+    <string name="send_stage_delivered">Delivered to %1$s, saving…</string>
+    <!-- A send's menu: send it to another computer instead. -->
+    <string name="action_change_computer">Send to another computer</string>
+    <!-- The notification while a file goes to a computer, %1$s the computer. -->
+    <string name="notif_uploading">Sending to %1$s</string>
+    <!-- The share sheet: the computer chosen doesn't answer, %1$s the computer. -->
+    <string name="share_away_note">%1$s is away: it gets this as soon as it\'s back.</string>
+    <!-- The share sheet: download every item found or shared, %1$d how many. -->
+    <string name="action_download_all">Download all (%1$d)</string>
+    <!-- The share sheet: send every file shared, %1$d how many. -->
+    <string name="action_send_all">Send all (%1$d)</string>
+    <!-- The share sheet: several items found in a post (a gallery), tick the ones wanted. -->
+    <string name="share_items_title">Found in this post</string>
+    <!-- Pairing done: under "Paired with …". -->
+    <string name="pair_done_text">Send it links and files, and watch its downloads from here.</string>
+    <!-- Downloads unfinished (the Now panel). -->
+    <plurals name="unfinished_count">
+        <item quantity="one">%d unfinished</item>
+        <item quantity="other">%d unfinished</item>
+    </plurals>
 </resources>

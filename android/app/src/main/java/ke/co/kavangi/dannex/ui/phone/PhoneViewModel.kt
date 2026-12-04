@@ -57,6 +57,11 @@ data class PhoneUi(
     val waitingForSchedule: Int? = null,
     val batterySaver: Boolean = false,
     val filter: Filter = Filter.ALL,
+    /** What the unfinished files of known size hold, and have of it (the Now panel's comet). */
+    val activeDone: Long = 0,
+    val activeSize: Long = 0,
+    /** Unfinished downloads and torrents (running, waiting, paused or failed). */
+    val unfinished: Int = 0,
 )
 
 private fun kindOf(e: Entry): MediaKinds.Kind? = when (e) {
@@ -109,7 +114,28 @@ class PhoneViewModel(private val g: Graph) : ViewModel() {
             else -> all.associateBy { it.key }.let { byKey -> fz.keys.mapNotNull { byKey[it] } }
         }
         val waiting = items.any { it.state == DownloadState.WAITING } && s.wifiOnly && net.connected && !net.unmetered
+        val open = all.filter { e -> (e as? Entry.Download)?.finished == false || (e as? Entry.Torrent)?.finished == false }
+        var activeDone = 0L
+        var activeSize = 0L
+        open.forEach { e ->
+            when (e) {
+                is Entry.Download -> {
+                    val size = if (e.d.size > 0) e.d.size else e.live?.size ?: -1
+                    if (size > 0) {
+                        activeSize += size
+                        activeDone += (e.live?.done ?: e.d.done).coerceAtMost(size)
+                    }
+                }
+                is Entry.Torrent -> if (e.t.size > 0) {
+                    activeSize += e.t.size
+                    activeDone += e.t.done.coerceAtMost(e.t.size)
+                }
+            }
+        }
         PhoneUi(
+            activeDone = activeDone,
+            activeSize = activeSize,
+            unfinished = open.size,
             kinds = all.mapNotNull { e -> (e as? Entry.Download)?.let { kindOf(it) } }.toSet(),
             entries = entries,
             all = all.size,

@@ -179,9 +179,9 @@ fun UploadRow(u: UploadEntity, live: Live?, to: String, fmt: ke.co.kavangi.danne
             RowButton(
                 if (u.state == DownloadState.PAUSED || u.state == DownloadState.ERROR) Icons.Rounded.PlayArrow else Icons.Rounded.Pause,
                 stringResource(if (u.state == DownloadState.PAUSED || u.state == DownloadState.ERROR) R.string.action_resume else R.string.action_pause),
-                onToggle,
+                onClick = onToggle,
             )
-            RowButton(Icons.Rounded.Close, stringResource(R.string.action_cancel), onCancel)
+            RowButton(Icons.Rounded.Close, stringResource(R.string.action_cancel), onClick = onCancel)
         }
     }
 }
