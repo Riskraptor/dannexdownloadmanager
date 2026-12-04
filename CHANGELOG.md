@@ -14,6 +14,12 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 
 ### Library
 
+- **Songs are Music, whatever their file:** DDM reads the start of each MP4, M4A, MOV, MKV and
+  WebM file, so a video site's "audio only" download saved as `.webm` or `.mp4` is a song, not a
+  movie. Short clips that aren't films are **Videos**; films stay **Movies**, episodes **Series**.
+- **One All view with a filter:** every video and song once, with a drop-down of All, Movies,
+  Series, Music, Videos and Podcasts (each with how many), an order (newest, by name, longest,
+  biggest), a search box, and a show's episodes or an album's songs on one tile.
 - **The Movies row clicks again:** a film in both Recently added and Movies took clicks in one row
   only.
 

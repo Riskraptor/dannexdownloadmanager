@@ -592,7 +592,7 @@
 #. a country's name (where a download's server is)
 	Algeria	Algeria
 #. text in library.rs; text in remote.rs; text in the Link grabber window
-#. Library: the header's first tab, every shelf at once; keep it short
+#. Library: the filter's first choice and the list's heading: every video and song, each once; keep it short
 #. remote control page (on a phone): tab: every download
 #. Link grabber: the filter button showing links of every kind
 	All	All
@@ -946,6 +946,9 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Bhutan	Bhutan
+#. text in library.rs
+#. Library: the sort drop-down: the biggest files first
+	Biggest first	Biggest first
 #. text in a download's Properties window
 #. File Properties → Server, for a torrent: it comes from the people sharing it, not from one server
 	BitTorrent peers	BitTorrent peers
@@ -1038,6 +1041,9 @@
 	by batch download	by batch download
 #. message or event log entry in the main window
 	by Link grabber	by Link grabber
+#. text in library.rs
+#. Library: the sort drop-down: by title, A to Z
+	By name	By name
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. a download's log: "Added by Site grabber"
 	by Site grabber	by Site grabber
@@ -2619,6 +2625,9 @@
 #. checkbox in the Link grabber window
 #. Link grabber check box: the links shown under a row for each web site they are on
 	Group by site	Group by site
+#. text in library.rs
+#. Library: check box: a show's episodes on one tile, an album's songs on one (off: every file its own tile)
+	Group shows and albums	Group shows and albums
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Guadeloupe	Guadeloupe
@@ -3271,6 +3280,9 @@
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: the box of the site's user name, password and cookies
 	Login and cookies, if the site asks for them	Login and cookies, if the site asks for them
+#. text in library.rs
+#. Library: the sort drop-down: the longest videos and songs first
+	Longest first	Longest first
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the button that looks at more of the DHT now, for ten minutes (new matches show as they come)
 	Look for more	Look for more
@@ -3545,7 +3557,7 @@
 #. event log entry: a kept torrent (watched without saving first) was moved to its folder; {folder} is where it is now
 	Moved to {folder}	Moved to {folder}
 #. text in library.rs
-#. Library: heading and tab of the films (videos that aren't episodes)
+#. Library: the filter's choice and heading of the films (long videos, or named as films: "The.Film.2019.1080p")
 	Movies	Movies
 #. message or event log entry in the main window
 #. the trailing ... means it is still going on: keep it
@@ -3568,7 +3580,7 @@
 #. text in errors.rs
 	much slower than the other connections; reconnecting	much slower than the other connections; reconnecting
 #. text in library.rs; text in the download list (sizes, speeds, status)
-#. Library: heading and tab of the songs, by album
+#. Library: the filter's choice and heading of the songs (sound only, in any file type), by album
 #. category name: audio files
 	Music	Music
 #. text in rssdlg.rs
@@ -3661,6 +3673,9 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	New Zealand	New Zealand
+#. text in library.rs
+#. Library: the sort drop-down: the latest finished downloads first
+	Newest first	Newest first
 #. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
 #. the Dannex Player's controls, a button's name on hover: the file after this one in the list (a series' episode, an album's track)
 	Next	Next
@@ -3972,6 +3987,9 @@
 #. text in network.rs
 #. "Why is it slow?" headline: nothing slows the download
 	Nothing holds it back	Nothing holds it back
+#. text in library.rs
+#. Library: title when no file matches the filter and the words searched
+	Nothing matches	Nothing matches
 #. message or event log entry in the main window
 	Nothing to download in {item}: drop links, a .torrent file, or a list of addresses (.txt, .ef2).	Nothing to download in {item}: drop links, a .torrent file, or a list of addresses (.txt, .ef2).
 #. text in remote.rs
@@ -4442,6 +4460,9 @@
 #. text in the Subscriptions window (Tasks → Subscriptions...)
 #. Subscriptions window, Site column: a podcast or another feed of files
 	Podcast	Podcast
+#. text in library.rs
+#. Library: the filter's choice and heading of the podcasts and audiobooks (long sounds, or named as podcasts)
+	Podcasts	Podcasts
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Poland	Poland
@@ -4594,9 +4615,6 @@
 #. text in a download's progress window
 #. a connection's state when the download comes from several servers: {server} = the server it receives from (a host name)
 	Receiving from {server}	Receiving from {server}
-#. text in library.rs
-#. Library: heading of the latest finished downloads
-	Recently added	Recently added
 #. message or event log entry in the main window
 #. event log entry: Recheck failed, with the reason
 #. {error} = an error message (keep the braces as they are)
@@ -4858,6 +4876,9 @@
 #. text in the Link grabber window
 #. Link grabber: the empty search box's hint (Ctrl+F is its shortcut)
 	Search links (Ctrl+F)	Search links (Ctrl+F)
+#. text in library.rs
+#. Library: the grey hint in the empty search box (titles, file names, shows, albums)
+	Search the Library	Search the Library
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the grey hint in the empty search box (a name, words, or a magnet link)
 	Search torrents by name, or paste a magnet link	Search torrents by name, or paste a magnet link
@@ -4977,7 +4998,7 @@
 #. a country's name (where a download's server is)
 	Serbia	Serbia
 #. text in library.rs
-#. Library: heading and tab of the TV shows (episodes grouped by show and season)
+#. Library: the filter's choice and heading of the TV shows (episodes grouped by show and season)
 	Series	Series
 #. text in a dialog box; text in the Options window; text in a download's progress window
 #. label before where a download's server is (its country and round trip)
@@ -6358,6 +6379,9 @@
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. Update now failed: what to do (under the headline)
 	Try again: the download resumes.	Try again: the download resumes.
+#. text in library.rs
+#. Library: under its title when nothing matches
+	Try other words, or All in the filter.	Try other words, or All in the filter.
 #. text in the Scheduler window
 #. Tuesday, as short as a calendar's column head (two letters in English)
 	Tu	Tu
@@ -6654,7 +6678,8 @@
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: what the All video template collects
 	Video files (MP4, MKV, WebM and more) on the pages up to two links from the start page.	Video files (MP4, MKV, WebM and more) on the pages up to two links from the start page.
-#. text in playlistdlg.rs; text in the Subscriptions window (Tasks → Subscriptions...)
+#. text in library.rs; text in playlistdlg.rs; text in the Subscriptions window (Tasks → Subscriptions...)
+#. Library: the filter's choice and heading of the short videos that aren't films (music videos, clips from video sites)
 #. what a screen reader calls the list of a playlist's videos
 	Videos	Videos
 #. message or event log entry in the main window

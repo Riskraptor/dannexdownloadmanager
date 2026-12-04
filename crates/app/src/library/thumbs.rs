@@ -74,8 +74,8 @@ impl Thumbs {
         self.let_go();
     }
 
-    /// `m`'s thumbnail when it is ready (asked for now otherwise).
-    pub fn get(&mut self, ctx: &egui::Context, m: &Media) -> Option<egui::TextureId> {
+    /// `m`'s thumbnail and its size when it is ready (asked for now otherwise).
+    pub fn get(&mut self, ctx: &egui::Context, m: &Media) -> Option<(egui::TextureId, egui::Vec2)> {
         if self.sample {
             return None;
         }
@@ -83,7 +83,7 @@ impl Thumbs {
         match self.shown.get_mut(&m.id) {
             Some(Thumb::Ready { texture, used }) => {
                 *used = frame;
-                return Some(texture.id());
+                return Some((texture.id(), texture.size_vec2()));
             }
             Some(Thumb::Asked) => return None,
             Some(Thumb::None(at)) if at.elapsed() < AGAIN => return None,

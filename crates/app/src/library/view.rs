@@ -1,5 +1,5 @@
-//! The Library in the list's place: a header of tabs (All, Series, Movies, Music; on a show's
-//! or album's page, the way back), and the page under it, scrolled by the wheel (gliding as the
+//! The Library in the list's place: a header (the All view's filter, order, grouping and
+//! search, [`super::header`]; on a show's or album's page, the way back), and the page under it, scrolled by the wheel (gliding as the
 //! list does) and its bar; only the blocks in view drawn. A click plays a file, opens a show or
 //! an album; a right-click opens its menu. Laid out in English coordinates and mirrored in a
 //! right-to-left interface, as the list is.
@@ -10,15 +10,27 @@ use crate::chrome::{MenuKind, PopupResult};
 use crate::winui;
 
 use super::detail;
-use super::layout::{self, Block, Layout, Page, Tile};
+use super::filter::{self, Query};
+use super::header;
+use super::layout::{self, Block, Heading, Layout, Page, Tile};
 use super::menu::{self, LibCmd, Target};
 use super::shelves::Snapshot;
 use super::thumbs::Thumbs;
 use super::tile::{self, Look};
-use super::words::{self, Shelf};
+use super::words;
 
-/// The header's height (its tabs).
+/// The header's height (its controls).
 const HEADER_H: f32 = 46.0;
+
+/// The All view's list as last made: for which snapshot and choice (made again when either
+/// changes, never at every frame), and how many files each filter lists.
+#[derive(Default)]
+struct Listed {
+    serial: u64,
+    counts: [usize; 6],
+    query: Option<Query>,
+    tiles: Vec<Tile>,
+}
 
 /// The view's own state.
 #[derive(Default)]
@@ -28,7 +40,11 @@ pub struct ViewState {
     history: Vec<Page>,
     scroll: f32,
     glide: winui::WheelGlide,
-    drawn: Option<Page>,
+    /// The page and choice last drawn (another starts at the top).
+    drawn: Option<(Page, Query)>,
+    /// What the All view shows: the filter, order, grouping and words chosen.
+    pub query: Query,
+    listed: Listed,
     popup: Option<(Target, Pos2, u64)>,
     serial: u64,
 }
@@ -72,22 +88,41 @@ pub fn show(
     thumbs.take(&ctx);
     let mut asked = Asked { cmd: None };
 
-    // The header: tabs, or the way back.
+    // The header: the All view's controls, or the way back.
+    if st.listed.serial != snap.serial {
+        st.listed = Listed {
+            serial: snap.serial,
+            counts: filter::counts(snap),
+            ..Listed::default()
+        };
+    }
     let header = Rect::from_min_size(rect.min, vec2(rect.width(), HEADER_H));
-    header_bar(ui, header, snap, st);
+    let counts = st.listed.counts;
+    header::bar(ui, header, st, &counts);
+    if st.listed.query.as_ref() != Some(&st.query) {
+        st.listed.tiles = filter::list(snap, &st.query);
+        st.listed.query = Some(st.query.clone());
+    }
 
     // The page under it.
     let body = Rect::from_min_max(pos2(rect.left(), header.bottom()), rect.max);
     let bar_w = crate::scrollbar::THICK;
-    let mut l = layout::layout(snap, &st.page, body.width() - bar_w);
+    let mut l = layout::layout(
+        snap,
+        &st.page,
+        &st.listed.tiles,
+        &st.query,
+        body.width() - bar_w,
+    );
     if l.fell_back {
         st.page = Page::Home;
         st.history.clear();
     }
-    if st.drawn.as_ref() != Some(&st.page) {
+    let now = (st.page.clone(), st.query.clone());
+    if st.drawn.as_ref() != Some(&now) {
         st.scroll = 0.0;
         st.glide.stop(0.0);
-        st.drawn = Some(st.page.clone());
+        st.drawn = Some(now);
     }
     let max = (l.total - body.height()).max(0.0);
     let screen_body = winui::rect(body);
@@ -117,8 +152,8 @@ pub fn show(
         let area = Rect::from_min_size(pos2(content.left(), top), vec2(content.width(), *h));
         let id = egui::Id::unique(("library-block", k));
         match block {
-            Block::Heading { shelf, count, more } => {
-                if let Some(page) = heading(ui, &p, area, *shelf, *count, more.as_ref(), id) {
+            Block::Heading { title, count, more } => {
+                if let Some(page) = heading(ui, &p, area, *title, *count, more.as_ref(), id) {
                     st.go(page);
                 }
             }
@@ -144,6 +179,7 @@ pub fn show(
                     take(r, snap.media[*at].id, st, &mut asked);
                 }
             }
+            Block::NoMatch => no_match(&p, area),
             Block::Empty => {}
         }
     }
@@ -220,137 +256,13 @@ fn open_menu(st: &mut ViewState, target: Target, at: Pos2) {
     st.popup = Some((target, at, st.serial));
 }
 
-/// The header: the tabs (All and each shelf that holds something), or on a show's or album's
-/// page the way back to the Library.
-fn header_bar(ui: &mut Ui, rc: Rect, snap: &Snapshot, st: &mut ViewState) {
-    let p = ui.painter().clone();
-    let c = crate::theme::colors();
-    let line = winui::rect(Rect::from_min_max(
-        pos2(rc.left(), rc.bottom() - 1.0),
-        rc.max,
-    ));
-    p.rect_filled(line, 0.0, c.grid);
-    let mut x = rc.left() + layout::PAD;
-    let y = rc.top() + (rc.height() - 28.0) / 2.0;
-    if matches!(st.page, Page::Show(_) | Page::Album(_)) {
-        if chip(
-            ui,
-            &p,
-            &mut x,
-            y,
-            words::back(),
-            false,
-            true,
-            "library-back",
-        ) {
-            st.back();
-        }
-        return;
-    }
-    let s = &snap.shelves;
-    let tabs: [(Page, &str, bool); 4] = [
-        (Page::Home, words::all(), true),
-        (
-            Page::Shelf(Shelf::Series),
-            Shelf::Series.title(),
-            !s.series.is_empty(),
-        ),
-        (
-            Page::Shelf(Shelf::Movies),
-            Shelf::Movies.title(),
-            !s.movies.is_empty(),
-        ),
-        (
-            Page::Shelf(Shelf::Music),
-            Shelf::Music.title(),
-            !s.albums.is_empty(),
-        ),
-    ];
-    for (k, (page, label, there)) in tabs.into_iter().enumerate() {
-        if !there {
-            continue;
-        }
-        let on = st.page == page;
-        if chip(
-            ui,
-            &p,
-            &mut x,
-            y,
-            label,
-            on,
-            false,
-            &format!("library-tab-{k}"),
-        ) && !on
-        {
-            st.history.clear();
-            st.page = page;
-        }
-    }
-}
-
-/// A rounded tab at English `x` (moved past it); true when clicked. `back`: the way back, a
-/// chevron before its label.
-#[allow(clippy::too_many_arguments)]
-fn chip(
-    ui: &mut Ui,
-    p: &egui::Painter,
-    x: &mut f32,
-    y: f32,
-    label: &str,
-    on: bool,
-    back: bool,
-    salt: &str,
-) -> bool {
-    let c = crate::theme::colors();
-    let font = winui::tahoma();
-    let lead = if back { 14.0 } else { 0.0 };
-    let w = winui::text_width_font(p, font.clone(), label) + 28.0 + lead;
-    let rc = Rect::from_min_size(pos2(*x, y), vec2(w, 28.0));
-    *x += w + 6.0;
-    let screen = winui::rect(rc);
-    let resp = ui.interact(screen, egui::Id::unique(salt), Sense::click());
-    winui::expose(&resp, egui::Role::Tab, label, true, Some(on));
-    let fill = if on {
-        Some(c.selection)
-    } else if resp.is_pointer_button_down_on() {
-        Some(c.subtle_pressed)
-    } else if resp.hovered() {
-        Some(c.subtle_hot)
-    } else {
-        None
-    };
-    if let Some(f) = fill {
-        p.rect_filled(screen, 14.0, f);
-    } else {
-        p.rect_stroke(
-            screen,
-            14.0,
-            egui::Stroke::new(1.0, c.list_frame),
-            egui::StrokeKind::Inside,
-        );
-    }
-    let ink = if on { c.selection_text } else { c.text };
-    if back {
-        // A chevron pointing back (left, or right in a right-to-left interface).
-        let cx = winui::mx(rc.left() + 16.0);
-        let d = if winui::rtl() { -1.0 } else { 1.0 };
-        let s = egui::Stroke::new(1.5, ink);
-        let cy = rc.center().y;
-        p.line_segment([pos2(cx + 3.0 * d, cy - 5.0), pos2(cx - 2.0 * d, cy)], s);
-        p.line_segment([pos2(cx - 2.0 * d, cy), pos2(cx + 3.0 * d, cy + 5.0)], s);
-    }
-    let baseline = winui::baseline_in(rc.top(), rc.height());
-    winui::text_font(p, font, rc.left() + 14.0 + lead, baseline, label, ink);
-    resp.clicked()
-}
-
-/// A shelf's heading: its name, how many, and "See all" when it shows only part; the page to
-/// go to when that is clicked.
+/// A heading: its name, how many, and "See all" when it shows only part; the page to go to
+/// when that is clicked.
 fn heading(
     ui: &mut Ui,
     p: &egui::Painter,
     rc: Rect,
-    shelf: Shelf,
+    title: Heading,
     count: usize,
     more: Option<&Page>,
     id: egui::Id,
@@ -358,7 +270,7 @@ fn heading(
     let c = crate::theme::colors();
     let baseline = rc.top() + 24.0;
     let bold = winui::tahoma_bold();
-    let title = shelf.title();
+    let title = words::heading(title);
     winui::text_font(p, bold.clone(), rc.left(), baseline, title, c.text);
     let tw = winui::text_width_font(p, bold, title);
     winui::text(
@@ -498,6 +410,15 @@ fn tiles_row(
             open_menu(st, target, at);
         }
     }
+}
+
+/// Nothing matches the filter or the words: a line saying so, under the heading.
+fn no_match(p: &egui::Painter, area: Rect) {
+    let c = crate::theme::colors();
+    let (title, why) = words::no_match();
+    let bold = winui::tahoma_bold();
+    winui::text_font(p, bold, area.left(), area.top() + 28.0, title, c.text);
+    winui::text(p, area.left(), area.top() + 50.0, why, c.muted);
 }
 
 /// The empty Library: a glyph, what is empty, where things come from.
