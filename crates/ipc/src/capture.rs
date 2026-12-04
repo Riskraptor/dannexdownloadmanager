@@ -71,6 +71,10 @@ pub struct CaptureRules {
     /// Download panels: the corner it shows in first (`PANEL_CORNERS`); dragged elsewhere on a
     /// site, it stays there on that site (the extension keeps that).
     pub video_panel_corner: String,
+    /// Download panels: the button's size (`PANEL_SIZES`) and look (`PANEL_LOOKS`: light, dark,
+    /// or the page's own scheme, `prefers-color-scheme`).
+    pub video_panel_size: String,
+    pub video_panel_look: String,
     /// Options → General: also take the listed types the browser would open itself (a PDF in
     /// its viewer, an MP3 in its player), not only what it downloads.
     pub capture_opened: bool,
@@ -106,6 +110,8 @@ impl Default for CaptureRules {
             video_panel_audio: true,
             video_panel_min_s: 0,
             video_panel_corner: PANEL_CORNERS[0].into(),
+            video_panel_size: PANEL_SIZES[1].into(),
+            video_panel_look: PANEL_LOOKS[0].into(),
             capture_opened: true,
             capture_min_kb: 0,
             key_prevent: DEFAULT_KEY_PREVENT.into(),
@@ -171,6 +177,14 @@ pub const MENU_ITEMS: [&str; 5] = ["link", "selected", "all", "images", "media"]
 /// Download panels: the corners the button can show in first, as the extension names them
 /// (video.js), the default first.
 pub const PANEL_CORNERS: [&str; 4] = ["top-right", "top-left", "bottom-left", "bottom-right"];
+
+/// Download panels: the button's sizes, as the extension names them (video.js), "normal" the
+/// default.
+pub const PANEL_SIZES: [&str; 3] = ["small", "normal", "large"];
+
+/// Download panels: the button's looks, as the extension names them; "auto" (the default)
+/// follows the system's light or dark scheme.
+pub const PANEL_LOOKS: [&str; 3] = ["auto", "light", "dark"];
 
 /// Why a download is left to the browser.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -359,6 +373,16 @@ impl CaptureRules {
             .copied()
             .find(|c| *c == self.video_panel_corner)
             .unwrap_or(PANEL_CORNERS[0])
+    }
+
+    /// The button's size (one of `PANEL_SIZES`; anything else is the default).
+    pub fn panel_size(&self) -> &'static str {
+        pick(&PANEL_SIZES, &self.video_panel_size, 1)
+    }
+
+    /// The button's look (one of `PANEL_LOOKS`; anything else is the default).
+    pub fn panel_look(&self) -> &'static str {
+        pick(&PANEL_LOOKS, &self.video_panel_look, 0)
     }
 
     /// May the download button show over videos on `page` (its address) in `browser`?
@@ -593,6 +617,15 @@ fn wildcard(pattern: &str, text: &str) -> bool {
         }
     }
     true
+}
+
+/// `value` when it is one of `names`, else `names[default]`.
+fn pick(names: &[&'static str], value: &str, default: usize) -> &'static str {
+    names
+        .iter()
+        .copied()
+        .find(|n| *n == value)
+        .unwrap_or(names[default])
 }
 
 #[cfg(test)]

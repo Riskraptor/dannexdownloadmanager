@@ -20,7 +20,7 @@ export const ownAsk = (listeners, m, page = "install.html", id = "ours") =>
 
 // What the background answers "may it show here" with when the app says yes and Download panels
 // is as installed (over videos and sound players, any length, top right first).
-export const ON = { on: true, video: true, audio: true, minSeconds: 0, corner: "top-right" };
+export const ON = { on: true, video: true, audio: true, minSeconds: 0, corner: "top-right", size: "normal", look: "auto" };
 
 // An MP4's start as files for the web are made (ftyp, then moov: mvhd's length, a picture track's
 // tkhd with its size), then data. `v1`: 64-bit times (mvhd and tkhd version 1); `mvex`: a

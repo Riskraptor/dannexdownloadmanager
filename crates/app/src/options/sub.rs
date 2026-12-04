@@ -209,7 +209,7 @@ impl OptionsDialog {
                     "opt-panels",
                     // i18n: window title: the download button the extension shows over videos
                     "Download panels",
-                    [400.0, 292.0],
+                    [400.0, 344.0],
                     false,
                     LIGHT_BG(),
                     |ui, o| panels_dialog(ui, o, &mut e),

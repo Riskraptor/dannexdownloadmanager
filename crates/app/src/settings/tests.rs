@@ -108,6 +108,8 @@ fn the_browser_host_reads_what_options_saves() {
         video_panel_audio: true,
         video_panel_min_s: 45,
         video_panel_corner: "bottom-left".into(),
+        video_panel_size: "small".into(),
+        video_panel_look: "dark".into(),
         capture_opened: false,
         capture_min_kb: 12,
         ..Default::default()
@@ -122,6 +124,7 @@ fn the_browser_host_reads_what_options_saves() {
     assert_eq!(r.menu_shown(), vec!["link", "selected", "all", "media"]);
     assert!(!r.video_panel && !r.video_panel_video && r.video_panel_audio);
     assert_eq!((r.video_panel_min_s, r.panel_corner()), (45, "bottom-left"));
+    assert_eq!((r.panel_size(), r.panel_look()), ("small", "dark"));
     assert_eq!(r.video_panel_sites, "tube.test");
     assert!(!r.capture_opened && r.capture_min_kb == 12);
     // The defaults on both sides agree.
@@ -135,9 +138,18 @@ fn the_browser_host_reads_what_options_saves() {
             r.video_panel_video,
             r.video_panel_audio,
             r.video_panel_min_s,
-            r.panel_corner()
+            r.panel_corner(),
+            r.panel_size(),
+            r.panel_look()
         ),
-        (true, true, 0, "top-right")
+        (
+            true,
+            true,
+            0,
+            "top-right",
+            host.panel_size(),
+            host.panel_look()
+        )
     );
 }
 
@@ -442,6 +454,8 @@ fn each_setting_changed() -> Vec<(String, Settings)> {
         "video_cookies": "firefox",
         "theme": "native",
         "video_panel_corner": "bottom-left",
+        "video_panel_size": "large",
+        "video_panel_look": "dark",
         "key_prevent": "shift",
         "key_force": "ctrl+shift",
         "user_agent": "MyAgent/1.0",

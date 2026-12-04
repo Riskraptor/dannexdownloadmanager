@@ -24,16 +24,20 @@ fn the_video_button_asks_the_rules() {
             video: true,
             audio: true,
             min_seconds: 0,
-            corner: "top-right"
+            corner: "top-right",
+            size: "normal",
+            look: "auto"
         })
     );
     rules.video_panel_audio = false;
     rules.video_panel_min_s = 90;
     rules.video_panel_corner = "bottom-left".into();
+    rules.video_panel_size = "small".into();
+    rules.video_panel_look = "dark".into();
     let json = serde_json::to_string(&answer(ask("https://videos.test/watch"), &rules)).unwrap();
     assert!(
         json.contains(
-            r#""panel":{"video":true,"audio":false,"minSeconds":90,"corner":"bottom-left"}"#
+            r#""panel":{"video":true,"audio":false,"minSeconds":90,"corner":"bottom-left","size":"small","look":"dark"}"#
         ),
         "{json}"
     );

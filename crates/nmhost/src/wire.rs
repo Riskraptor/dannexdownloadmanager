@@ -217,7 +217,8 @@ pub(super) struct ClickKeys {
 }
 
 /// Download panels: over videos, over sound players, not over media shorter than `min_seconds`
-/// (0: any), and the corner it shows in first (`mdm_ipc::capture::PANEL_CORNERS`).
+/// (0: any), the corner it shows in first (`mdm_ipc::capture::PANEL_CORNERS`), its size and
+/// look.
 #[derive(Debug, Serialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub(super) struct PanelLook {
@@ -225,6 +226,9 @@ pub(super) struct PanelLook {
     pub(super) audio: bool,
     pub(super) min_seconds: u32,
     pub(super) corner: &'static str,
+    /// The button's size and look (`mdm_ipc::capture::PANEL_SIZES`, `PANEL_LOOKS`).
+    pub(super) size: &'static str,
+    pub(super) look: &'static str,
 }
 
 impl Reply {

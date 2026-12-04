@@ -11,6 +11,8 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
   sound players, at once in every open tab, not only the downloads.
 - **Quieter quality menu:** "joined" shows only where it tells one quality from another (on
   YouTube nearly every quality is joined, and the tag said nothing).
+- **The button over videos, your way:** Options → General → Download panels has **Button size**
+  (small, normal, large) and **Button look** (like the system, light, dark); its menus follow.
 
 ### Windows like IDM's
 

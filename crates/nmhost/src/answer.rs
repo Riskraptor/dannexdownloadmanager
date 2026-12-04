@@ -57,6 +57,8 @@ pub(super) fn answer(m: Message, rules: &mdm_ipc::capture::CaptureRules) -> Repl
                 audio: rules.video_panel_audio,
                 min_seconds: rules.video_panel_min_s,
                 corner: rules.panel_corner(),
+                size: rules.panel_size(),
+                look: rules.panel_look(),
             }),
             ..Default::default()
         };

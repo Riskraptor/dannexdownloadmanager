@@ -274,13 +274,13 @@ import { ownAsk, ON } from "./helpers.mjs";
 }
 
 // Download panels: the app's answer carries what the button shows over (videos, sound players),
-// the least length and its first corner, checked; "Never on" names the site without its www.
+// the least length, its first corner, size and look, checked; "Never on" names the site without its www.
 {
   const ask = (l, url) => new Promise((r) => l.message({ type: "panel" }, { id: "ours", url, frameId: 0, tab: { url } }, (v) => r(JSON.parse(JSON.stringify(v)))));
-  const said = fakeApi({ firefox: false, panelLookReply: { video: false, audio: true, minSeconds: 30, corner: "bottom-left" } });
+  const said = fakeApi({ firefox: false, panelLookReply: { video: false, audio: true, minSeconds: 30, corner: "bottom-left", size: "large", look: "dark" } });
   load(said.api, false);
-  assert.deepEqual(await ask(said.listeners, "https://tube.test/v"), { on: true, video: false, audio: true, minSeconds: 30, corner: "bottom-left" });
-  const odd = fakeApi({ firefox: false, panelLookReply: { video: "no", minSeconds: -5, corner: "<b>x</b>" } });
+  assert.deepEqual(await ask(said.listeners, "https://tube.test/v"), { on: true, video: false, audio: true, minSeconds: 30, corner: "bottom-left", size: "large", look: "dark" });
+  const odd = fakeApi({ firefox: false, panelLookReply: { video: "no", minSeconds: -5, corner: "<b>x</b>", size: "huge", look: "red;}" } });
   load(odd.api, false);
   assert.deepEqual(await ask(odd.listeners, "https://tube.test/v"), ON, "what isn't one of them: as installed");
   const off = fakeApi({ firefox: false, panelOn: false, panelLookReply: { video: true } });
@@ -305,7 +305,7 @@ import { ownAsk, ON } from "./helpers.mjs";
   assert.deepEqual(await ask(paused.listeners, "https://tube.test/other"), { on: false }, "off: no button");
   await paused.api.storage.local.set({ paused: false });
   assert.equal((await ask(paused.listeners, "https://tube.test/third")).on, true, "on again: the button");
-  ok("Download panels: over what, from what length, which corner; Never on names the site without www.; off means no button");
+  ok("Download panels: over what, from what length, which corner, size and look; Never on names the site without www.; off means no button");
 }
 
 // video.js: Download panels' settings read from the answer (as installed when it says none), and
@@ -324,9 +324,10 @@ import { ownAsk, ON } from "./helpers.mjs";
   };
   const { panelLook, longEnough } = new Function(`${fn("panelLook")}\n${fn("longEnough")}\nreturn { panelLook, longEnough };`)();
   const plain = (x) => JSON.parse(JSON.stringify(x));
-  assert.deepEqual(plain(panelLook(null)), { video: true, audio: true, minSeconds: 0, corner: "top-right" });
-  assert.deepEqual(plain(panelLook({ on: true, video: false, audio: true, minSeconds: 45, corner: "bottom-right" })), { video: false, audio: true, minSeconds: 45, corner: "bottom-right" });
-  assert.deepEqual(plain(panelLook({ minSeconds: "9", corner: "middle", audio: 0 })), { video: true, audio: true, minSeconds: 0, corner: "top-right" });
+  const plainDefault = { video: true, audio: true, minSeconds: 0, corner: "top-right", size: "normal", look: "auto" };
+  assert.deepEqual(plain(panelLook(null)), plainDefault);
+  assert.deepEqual(plain(panelLook({ on: true, video: false, audio: true, minSeconds: 45, corner: "bottom-right", size: "small", look: "light" })), { video: false, audio: true, minSeconds: 45, corner: "bottom-right", size: "small", look: "light" });
+  assert.deepEqual(plain(panelLook({ minSeconds: "9", corner: "middle", audio: 0, size: 2, look: "x" })), plainDefault);
   assert.equal(longEnough(10, 0), true, "any length");
   assert.equal(longEnough(10, 30), false);
   assert.equal(longEnough(30, 30), true);
@@ -336,7 +337,13 @@ import { ownAsk, ON } from "./helpers.mjs";
   // unless the button was dragged on the site.
   assert.ok(fn("eligible").includes("if (!(audio ? panelOpts.audio : panelOpts.video)) return false;"));
   assert.ok(fn("eligible").includes("longEnough(v.duration, panelOpts.minSeconds)"));
-  assert.ok(/panelOpts = panelLook\(r\);\s*\/\/[^\n]*\n\s*if \(!chosen\) place = CORNER_SPOTS\[panelOpts\.corner\];/.test(fn("ask")));
+  assert.ok(/panelOpts = panelLook\(r\);\s*\/\/[^\n]*\n\s*if \(!chosen\) place = CORNER_SPOTS\[panelOpts\.corner\];\s*dress\(\);/.test(fn("ask")));
+  // Size and look: classes on the button and both menus, which the sheet styles (dark always, or
+  // with the system's dark scheme for "auto").
+  assert.ok(fn("dress").includes("for (const el of [pill, menu, picks])"));
+  const look = readFileSync(new URL("../../../extension/video/look.js", import.meta.url), "utf8");
+  assert.ok(look.includes('dark(".dark") + `@media (prefers-color-scheme: dark) {${dark(".auto")}}'));
+  assert.ok(/\.pill\.small \{ height: 28px;/.test(look) && /\.pill\.large \{ height: 42px;/.test(look));
   // The whole script parses (a name it declares twice would stop it in every page).
   assert.doesNotThrow(() => new vm.Script(source));
   assert.ok(fn("spot").includes("const order = [ctx.place, ...CORNERS.filter((c) => c !== ctx.place)];"));

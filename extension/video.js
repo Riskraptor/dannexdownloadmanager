@@ -197,6 +197,15 @@
   const listRow = picks.querySelector('[data-act="list"]');
   // Said to a screen reader only (a row picked before the app's list came).
   const live = picks.querySelector(".live");
+  // Options' size and look (`panelOpts`) on the button and its two menus: classes the sheet
+  // (video/look.js) knows; "auto" follows the system's light or dark scheme.
+  function dress() {
+    for (const el of [pill, menu, picks]) {
+      for (const s of ["small", "large"]) el.classList.toggle(s, panelOpts.size === s);
+      for (const l of ["auto", "light", "dark"]) el.classList.toggle(l, panelOpts.look === l);
+    }
+  }
+  dress();
   // Which of the two menus is open (`menuOpen`).
   let panel = menu;
   pill.dir = ext.i18n.getMessage("@@bidi_dir") || "ltr";
@@ -525,6 +534,7 @@
         panelOpts = panelLook(r);
         // Options' corner, unless it was dragged somewhere on this site (below).
         if (!chosen) place = CORNER_SPOTS[panelOpts.corner];
+        dress();
       }
       // Switched off meanwhile: gone now, unless the menu or a drag has it in hand.
       if (!allowed && video && !menuOpen && !dragging) {

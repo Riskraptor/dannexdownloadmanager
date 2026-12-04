@@ -13,8 +13,11 @@
 const PANEL_KEEP_MS = 5000;
 const panelCache = new Map();
 // Download panels (Options): over videos, over sound players, not on media shorter than
-// `minSeconds` (0: any), its first corner. A host before them says none: as before.
+// `minSeconds` (0: any), its first corner, its size and look. A host before them says none: as
+// before.
 const PANEL_CORNERS = ["top-right", "top-left", "bottom-left", "bottom-right"];
+const PANEL_SIZES = ["small", "normal", "large"];
+const PANEL_LOOKS = ["auto", "light", "dark"];
 function panelLook(said) {
   const p = said && typeof said === "object" ? said : {};
   return {
@@ -22,9 +25,11 @@ function panelLook(said) {
     audio: p.audio !== false,
     minSeconds: Number.isInteger(p.minSeconds) && p.minSeconds > 0 ? p.minSeconds : 0,
     corner: PANEL_CORNERS.includes(p.corner) ? p.corner : PANEL_CORNERS[0],
+    size: PANEL_SIZES.includes(p.size) ? p.size : "normal",
+    look: PANEL_LOOKS.includes(p.look) ? p.look : "auto",
   };
 }
-// {on, video, audio, minSeconds, corner}.
+// {on, video, audio, minSeconds, corner, size, look}.
 async function panelOn(page, top) {
   // The host name without a port: as video.js names the site, and as the app matches sites.
   const site = new URL(page).hostname;

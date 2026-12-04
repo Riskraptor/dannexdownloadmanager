@@ -163,6 +163,13 @@ fn the_panels_kinds_and_corner() {
     assert_eq!(r.panel_corner(), "bottom-left");
     r.video_panel_corner = "middle".into();
     assert_eq!(r.panel_corner(), "top-right");
+    assert_eq!((r.panel_size(), r.panel_look()), ("normal", "auto"));
+    r.video_panel_size = "large".into();
+    r.video_panel_look = "dark".into();
+    assert_eq!((r.panel_size(), r.panel_look()), ("large", "dark"));
+    r.video_panel_size = "huge".into();
+    r.video_panel_look = "pink".into();
+    assert_eq!((r.panel_size(), r.panel_look()), ("normal", "auto"));
     r.video_panel_video = false;
     assert!(
         r.panel_on("https://videos.site/", None, CHROME),

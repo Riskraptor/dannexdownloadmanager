@@ -161,6 +161,10 @@ pub struct Settings {
     pub video_panel_audio: bool,
     pub video_panel_min_s: u32,
     pub video_panel_corner: String,
+    /// Download panels: the button's size and look (`mdm_ipc::capture::PANEL_SIZES`,
+    /// `PANEL_LOOKS`).
+    pub video_panel_size: String,
+    pub video_panel_look: String,
     /// General: also take the listed types the browser would open itself (a PDF in its viewer,
     /// an MP3 in its player); holding Alt while clicking leaves one to the browser.
     pub capture_opened: bool,

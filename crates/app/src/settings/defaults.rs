@@ -78,6 +78,8 @@ impl Default for Settings {
             video_panel_audio: true,
             video_panel_min_s: 0,
             video_panel_corner: mdm_ipc::capture::PANEL_CORNERS[0].into(),
+            video_panel_size: mdm_ipc::capture::PANEL_SIZES[1].into(),
+            video_panel_look: mdm_ipc::capture::PANEL_LOOKS[0].into(),
             capture_opened: true,
             capture_min_kb: 0,
             key_prevent: mdm_ipc::capture::DEFAULT_KEY_PREVENT.into(),

@@ -123,7 +123,8 @@ fn rules_hand_off_and_the_status_per_browser() {
         serde_json::json!({
             "auto_types": "ZIP PDF", "capture_min_kb": 50,
             "key_prevent": "shift", "key_force": "alt+ctrl", "browser_menu_hidden": ["media"],
-            "video_panel_audio": false, "video_panel_min_s": 30, "video_panel_corner": "bottom-right"
+            "video_panel_audio": false, "video_panel_min_s": 30, "video_panel_corner": "bottom-right",
+            "video_panel_size": "large", "video_panel_look": "light"
         }),
     );
     let app = fake_app(&dir, "ok");
@@ -157,7 +158,7 @@ fn rules_hand_off_and_the_status_per_browser() {
     );
     assert_eq!(
         replies[2],
-        serde_json::json!({ "ok": true, "panel": { "video": true, "audio": false, "minSeconds": 30, "corner": "bottom-right" } })
+        serde_json::json!({ "ok": true, "panel": { "video": true, "audio": false, "minSeconds": 30, "corner": "bottom-right", "size": "large", "look": "light" } })
     );
     assert_eq!(replies[1]["ok"], true, "{:?}", replies[1]);
     let sent = app.recv_timeout(Duration::from_secs(5)).unwrap();

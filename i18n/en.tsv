@@ -1041,6 +1041,12 @@
 #. text in the Link grabber window
 #. Link grabber, a link's status: the server asked to try later (429, 503)
 	Busy, try later	Busy, try later
+#. text in the Options window
+#. Options → General → Download panels: before the list of the download button's color schemes (like the system, light, dark)
+	Button look:	Button look:
+#. text in the Options window
+#. Options → General → Download panels: before the list of sizes of the download button
+	Button size:	Button size:
 #. text in the toolbar and its Customize toolbar window (View → Toolbar)
 #. in Customize toolbar, above the list of buttons (ticked: shown on the toolbar)
 	Buttons on the toolbar, in their order:	Buttons on the toolbar, in their order:
@@ -1619,7 +1625,8 @@
 #. the Dannex Player window when it couldn't be installed, with the reason
 #. {error} = an error message (keep the braces as they are)
 	Dannex Player couldn't be installed: {error}	Dannex Player couldn't be installed: {error}
-#. text in the theme picker (View → Theme → Choose a theme...)
+#. text in the Options window; text in the theme picker (View → Theme → Choose a theme...)
+#. Options → General → Download panels: the download button's colors: dark
 #. theme picker: the theme's dark side
 	Dark	Dark
 #. text in network.rs; window title in network.rs
@@ -3109,7 +3116,8 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Laos	Laos
-#. text in the theme picker (View → Theme → Choose a theme...)
+#. text in the Options window; text in the theme picker (View → Theme → Choose a theme...)
+#. Options → General → Download panels: the size of the download button over videos
 #. theme picker: the download list's text larger
 	Large	Large
 #. text in the Site grabber window (Tasks → Run site grabber)
@@ -3196,9 +3204,13 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Liechtenstein	Liechtenstein
-#. text in the theme picker (View → Theme → Choose a theme...)
+#. text in the Options window; text in the theme picker (View → Theme → Choose a theme...)
+#. Options → General → Download panels: the download button's colors: light
 #. theme picker: the theme's light side
 	Light	Light
+#. text in the Options window
+#. Options → General → Download panels: the download button's colors follow the system's light or dark setting
+	Like the system	Like the system
 #. text in a dialog box; checkbox in a dialog box
 	Limit all downloads together to	Limit all downloads together to
 #. text in a dialog box
@@ -3862,7 +3874,8 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Norfolk Island	Norfolk Island
-#. text in the theme picker (View → Theme → Choose a theme...); text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. text in the Options window; text in the theme picker (View → Theme → Choose a theme...); text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. Options → General → Download panels: the size of the download button over videos
 #. theme picker: the download list's text at the theme's own size
 #. the Dannex Player's Speed menu, beside 1×: the video's own speed
 	Normal	Normal
@@ -5209,7 +5222,8 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Slovenia	Slovenia
-#. text in the theme picker (View → Theme → Choose a theme...)
+#. text in the Options window; text in the theme picker (View → Theme → Choose a theme...)
+#. Options → General → Download panels: the size of the download button over videos
 #. theme picker: the download list's text smaller than the theme's
 	Small	Small
 #. text in the Site grabber window (Tasks → Run site grabber)
