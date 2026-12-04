@@ -11,7 +11,8 @@ pub const RADIUS: u8 = 6;
 
 /// What a picture shows.
 pub struct Look<'a> {
-    pub texture: Option<egui::TextureId>,
+    /// The thumbnail and its size (cropped to fill the frame: a cover in a video's tile).
+    pub texture: Option<(egui::TextureId, egui::Vec2)>,
     /// A file's name: its type's icon stands in for a missing thumbnail.
     pub file: &'a str,
     /// How far along (0..1), drawn as a thin bar near its foot.
@@ -32,13 +33,30 @@ pub fn mix(a: Color32, b: Color32, t: f32) -> Color32 {
     Color32::from_rgb(m(a.r(), b.r()), m(a.g(), b.g()), m(a.b(), b.b()))
 }
 
+/// The part of a picture of `size` that fills a frame of `frame` (its middle, cut at its sides
+/// or its top and foot), as texture coordinates.
+pub fn fill_uv(size: egui::Vec2, frame: egui::Vec2) -> Rect {
+    let full = Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0));
+    if size.x <= 0.0 || size.y <= 0.0 || frame.x <= 0.0 || frame.y <= 0.0 {
+        return full;
+    }
+    let (pic, room) = (size.x / size.y, frame.x / frame.y);
+    if pic > room {
+        let w = room / pic;
+        Rect::from_min_max(pos2((1.0 - w) / 2.0, 0.0), pos2((1.0 + w) / 2.0, 1.0))
+    } else {
+        let h = pic / room;
+        Rect::from_min_max(pos2(0.0, (1.0 - h) / 2.0), pos2(1.0, (1.0 + h) / 2.0))
+    }
+}
+
 /// Draw `look` in `rc` (on screen) with `p`.
 pub fn picture(ui: &Ui, p: &Painter, rc: Rect, look: &Look) {
     let c = crate::theme::colors();
     let radius = CornerRadius::same(RADIUS);
     match look.texture {
-        Some(tex) => {
-            let uv = Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0));
+        Some((tex, size)) => {
+            let uv = fill_uv(size, rc.size());
             p.add(
                 egui::epaint::RectShape::filled(rc, radius, Color32::WHITE).with_texture(tex, uv),
             );

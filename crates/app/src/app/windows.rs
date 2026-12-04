@@ -120,7 +120,8 @@ impl App {
             "rss" => self.run(Cmd::RssFeeds(tab == "rules"), None, ctx),
             // subscriptions:sample (made-up ones, off-screen), :edit (a new one's settings), :check.
             "subscriptions" => self.subs_show(tab),
-            // library:sample (made-up entries), :series, :movies, :music, :show; :play off-screen.
+            // library:sample (made-up entries); :movies, :series, :music, :videos, :podcasts (the
+            // All view filtered), :resume, :show; :play off-screen.
             "library" => self.library_show(tab),
             // search:sample (made-up results, nothing asked of the network), :setup.
             "search" => self.search_show(tab),

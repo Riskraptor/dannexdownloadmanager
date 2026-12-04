@@ -1,19 +1,35 @@
 # Library
 
 The **Library** node in the categories tree, under **Finished**, shows the videos and music you
-downloaded the way you think of them, in the list's place. Its number is how many wait in
+downloaded in the list's place, sorted by what they really are. Its number is how many wait in
 **Continue watching**.
 
-| Shelf | What it holds |
-|---|---|
-| **Continue watching** | Videos you started and didn't finish, the most recent first, each with a thin bar and how much is left ("23 min left"). |
-| **Series** | Episodes grouped by show and season, read from their names (`Show.S01E02`, `1x02`, `Season 1/05 - Title`). Each show offers its next episode. |
-| **Movies** | The other videos, by title ("The.Film.2019.1080p" shows as *The Film*, 2019). |
-| **Music** | Songs by album (their folder). |
-| **Recently added** | The latest finished downloads. |
+It opens on **All**: a row of **Continue watching** (videos you started and didn't finish, the
+most recent first, each with a thin bar and how much is left, "23 min left"), then every video
+and song you downloaded, each once. Above it:
 
-The tabs at the top (**All**, **Series**, **Movies**, **Music**) show one shelf whole; **See all**
-does the same from a shelf's heading.
+- **The filter** (the first drop-down) shows one kind only, with how many there are of each:
+
+  | Choice | What it holds |
+  |---|---|
+  | **All** | Everything, each file once. |
+  | **Movies** | Films: videos named as films ("The.Film.2019.1080p" shows as *The Film*, 2019), and other videos 20 minutes long or more. |
+  | **Series** | Episodes grouped by show and season, read from their names (`Show.S01E02`, `1x02`, `Season 1/05 - Title`). Each show offers its next episode. |
+  | **Music** | Songs, by album (their folder). A video site's "audio only" download is a song whether it was saved as `.mp3`, `.m4a`, `.webm` or `.mp4`. |
+  | **Videos** | Short videos that aren't films: music videos, clips from video sites. |
+  | **Podcasts** | Podcasts and audiobooks: sounds named as podcasts, or 20 minutes long or more. |
+
+- **The order** (the second drop-down): **Newest first**, **By name**, **Longest first** or
+  **Biggest first**.
+- **Group shows and albums** puts a show's episodes on one tile and an album's songs on another
+  (an album is a named folder of several songs; songs in your downloads folder stand alone).
+  Untick it to see every file on its own tile.
+- **The search box** finds files by their title, file name, show, episode title or album. A
+  search lists the files themselves. **Esc** clears it.
+
+DDM knows what a file really is by reading the start of it: whether an MP4, M4A, MOV, MKV or WebM
+file holds a picture or only sound, and how long it is. Other files go by their name, as before.
+The reading happens once, in the background, when a download is new to the Library.
 
 ## Playing
 
@@ -27,7 +43,8 @@ gets a small tick and leaves Continue watching.
 
 Right-click a video for **Play from the start**, **Mark as watched** or **Mark as unwatched**,
 **Remove from Continue watching** and **Open folder**. Right-click the Library node itself for
-your Continue watching from anywhere in DDM.
+your Continue watching from anywhere in DDM; **See all** after Continue watching's row shows it
+whole.
 
 ## The Dannex Player for every video
 
