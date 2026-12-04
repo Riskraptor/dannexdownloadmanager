@@ -23,8 +23,8 @@ pub(super) enum Kind {
     /// Above the app's windows while the person works in DDM (never above another program's),
     /// taking the focus when it opens (`question`).
     Question,
-    /// Never takes the focus by itself; above DDM's windows while `on_top` and the person works in
-    /// DDM, never kept above another program's (`notice`).
+    /// Never takes the focus by itself; above every program's windows while `on_top`, until it is
+    /// closed, as IDM's Download complete (`notice`).
     Notice {
         on_top: bool,
     },
@@ -283,11 +283,10 @@ pub(crate) fn window<T>(
     dialog_window(ctx, id, title, client, minimize, bg, Kind::Plain, body)
 }
 
-/// A question that must be answered (Yes / No, a countdown): a `window` that stays above the
-/// app's other windows while the person works in DDM and takes the focus when it opens, so a
-/// click on the dialog that asked it, or on the main window, never hides it behind them (on
-/// Windows it is also owned by the main window when asked from it). When the person goes to
-/// another program it stays behind that program's windows: DDM's panels stay with DDM.
+/// A question that must be answered (Yes / No, a countdown): a `window` that stays above every
+/// program's windows until it is answered, as IDM's questions do (measured 2026-12-04), taking
+/// the focus only when it was asked from DDM (`asked_in_ddm`); on Windows it is also owned by the
+/// main window when asked from it.
 pub(crate) fn question<T>(
     ctx: &egui::Context,
     id: &str,
@@ -302,9 +301,8 @@ pub(crate) fn question<T>(
 
 /// News that must not go unseen (Download complete, as IDM shows it): a `window` shown above
 /// the other programs' windows as it comes (Windows lifts it once, `keep_theme`), without taking
-/// the keyboard focus from the one being typed in; kept above DDM's own windows while `on_top`
-/// and the person works in DDM, never above another program's once they go back to it. The
-/// caller drops `on_top` once it has been clicked (`notice_seen`).
+/// the keyboard focus from the one being typed in; kept above every program's windows while
+/// `on_top` (Download complete: until it is closed, as IDM's; What's new: never).
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn notice<T>(
     ctx: &egui::Context,
@@ -326,11 +324,6 @@ pub(crate) fn notice<T>(
         Kind::Notice { on_top },
         body,
     )
-}
-
-/// Whether notice `id` has the keyboard focus (it was clicked, or activated): seen.
-pub(crate) fn notice_seen(ctx: &egui::Context, id: &str) -> bool {
-    ctx.input_for(ViewportId::from_hash_of(id), |i| i.viewport().focused) == Some(true)
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -385,15 +378,12 @@ pub(super) fn dialog_window<T>(
         .with_maximize_button(false);
     // Every dialog carries the app icon: without one Windows draws its generic placeholder.
     builder = crate::quiet(builder.with_icon(crate::app_icon()));
-    // A question (and a notice not yet seen) stays above DDM's other windows while the person
-    // works in DDM, and never above the other programs' when they work elsewhere: the panels stay
-    // with the app (`above_ddm`).
-    let above = match kind {
-        Kind::Question => Some(true),
-        Kind::Notice { on_top } => Some(on_top),
-        Kind::Plain | Kind::Told => None,
-    }
-    .map(|wanted| wanted && ddm_in_front(ctx));
+    // As IDM's (measured from outside, 2026-12-04: its windows' styles and order): a question, a
+    // notice (Download complete) and a message stay above every program's windows until they are
+    // answered or closed, without taking the keyboard from the one being typed in; Download File
+    // Info is above them for its first seconds, then an ordinary window; the progress windows and
+    // the main window are ordinary windows.
+    let above = on_top_like_idm(ctx, kind, id, key);
     // Elsewhere winit's level does it (dropping "above" leaves the window where it is). On Windows
     // `above_ddm` sets it once the window exists: dropped by winit, Windows would put it above
     // every other program's window.
@@ -526,28 +516,54 @@ pub(super) fn dialog_window<T>(
     if let Some(on_top) = above.filter(|_| matches!(out, Outcome::Open)) {
         above_ddm(ctx, key, title, on_top);
     }
+    // Elsewhere the window level, changed when it changes (Download File Info after its first
+    // seconds).
     #[cfg(not(windows))]
-    let _ = above;
+    if let Some(on_top) = above.filter(|_| matches!(out, Outcome::Open)) {
+        let k = key.with("level");
+        if ctx.data(|d| d.get_temp::<bool>(k)) != Some(on_top) {
+            ctx.data_mut(|d| d.insert_temp(k, on_top));
+            let level = if on_top {
+                egui::WindowLevel::AlwaysOnTop
+            } else {
+                egui::WindowLevel::Normal
+            };
+            ctx.send_viewport_cmd_to(vid, egui::ViewportCommand::WindowLevel(level));
+        }
+    }
     if !matches!(out, Outcome::Open) {
         forget_window(ctx, vid, key);
     }
     out
 }
 
-/// Whether one of DDM's windows has the keyboard: the person is working in DDM. Windows asks
-/// which program's window is in front; elsewhere, whether any of DDM's windows has the focus.
-pub fn ddm_in_front(ctx: &egui::Context) -> bool {
-    #[cfg(windows)]
-    {
-        let _ = ctx;
-        crate::win32::process_in_front()
+/// How long Download File Info stays above every program as it opens (IDM's: about five seconds),
+/// for the person to see it come from the browser; then an ordinary window.
+const FILE_INFO_ON_TOP: std::time::Duration = std::time::Duration::from_secs(5);
+
+/// Whether dialog `id` of kind `kind` is kept above every program's windows now (`Some(true)`),
+/// put back among them (`Some(false)`), or left as it is (`None`): IDM's behaviour, one rule for
+/// all of DDM's dialogs (see `dialog_window`).
+fn on_top_like_idm(ctx: &egui::Context, kind: Kind, id: &str, key: egui::Id) -> Option<bool> {
+    match kind {
+        Kind::Question | Kind::Told => Some(true),
+        Kind::Notice { on_top } => Some(on_top),
+        Kind::Plain if id == "file-info" => {
+            let since = ctx
+                .data(|d| d.get_temp::<std::time::Instant>(key.with("asked-at")))
+                .map(|at| at.elapsed());
+            let early = since.is_none_or(|t| t < FILE_INFO_ON_TOP);
+            if early {
+                ctx.request_repaint_after(FILE_INFO_ON_TOP - since.unwrap_or_default());
+            }
+            Some(early)
+        }
+        Kind::Plain => None,
     }
-    #[cfg(not(windows))]
-    ctx.input(|i| i.raw.viewports.values().any(|v| v.focused == Some(true)))
 }
 
-/// Windows: dialog `key` (titled `title`) above DDM's other windows while `on_top`, else not
-/// above the other programs' (`win32::keep_above_ddm`), asked when that changes (or the window
+/// Windows: dialog `key` (titled `title`) above every program's windows while `on_top`, else
+/// not (`win32::keep_above_ddm`), asked when that changes (or the window
 /// wasn't found yet), once it is shown.
 #[cfg(windows)]
 fn above_ddm(ctx: &egui::Context, key: egui::Id, title: &str, on_top: bool) {

@@ -12,6 +12,11 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 - **Quieter quality menu:** "joined" shows only where it tells one quality from another (on
   YouTube nearly every quality is joined, and the tag said nothing).
 
+### Windows like IDM's
+
+- **Download complete stays on top** until you close it, as IDM's does, without taking your
+  typing; questions and messages too. Download File Info is on top for its first five seconds.
+
 ### Library
 
 - **The Movies row clicks again:** a film in both Recently added and Movies took clicks in one row

@@ -15,7 +15,6 @@ pub struct Complete {
     pub notices: Vec<String>,
     /// Clicked (or activated) once: from then on a window like any other, no longer above every
     /// program's (it shows above them until then, as IDM's does: #77).
-    pub seen: bool,
     /// Open was pressed: the file is looked for and handed to its program off the window's
     /// thread (#743); the box closes when it opened, and stays (for Open folder) when it didn't.
     pub opening: Option<crate::launch::Asked<PathBuf, bool>>,
@@ -38,7 +37,6 @@ impl Complete {
             size,
             dont_show: false,
             notices,
-            seen: false,
             opening: None,
             more: 0,
             close_all: false,
@@ -47,7 +45,6 @@ impl Complete {
 
     pub fn show(&mut self, ctx: &egui::Context) -> Outcome<()> {
         let id = format!("complete-{}", self.id);
-        self.seen |= notice_seen(ctx, &id);
         notice(
             ctx,
             &id,
@@ -55,7 +52,8 @@ impl Complete {
             [455.0, 222.0],
             true,
             winui::BG(),
-            !self.seen,
+            // On top until closed, as IDM's (dialogs::notice).
+            true,
             |ui, o| {
                 let p = ui.painter().clone();
                 // The system's open folder (IDM shows one here): the shared file icons'.

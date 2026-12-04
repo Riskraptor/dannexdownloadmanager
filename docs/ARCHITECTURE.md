@@ -154,13 +154,14 @@ into actions. Each dialog is its own module and returns an
 `Outcome` (open, closed, done with a value). A window that comes up by itself (Download
 complete, a message DDM tells, a question while DDM isn't the program in front) shows above the
 others without taking the keyboard from the program being typed in (`dialogs/viewport.rs`, `Kind`); those
-the person asked for take it. DDM's windows stay with DDM: a question, and Download complete until
-it is seen, stay above DDM's other windows only while the person works in DDM (topmost while one of
-DDM's windows has the keyboard; on Windows dropped to just under the program in front when the
-person goes there, never above it, `win32::keep_above_ddm`), and when the main window is activated
-its progress windows and dialogs on the screen come back above it (`win32::raise_own_windows`;
-Linux and macOS leave that to the window manager, which raises an app's windows together). Only
-the player's **Always on top**, which the person turns on, keeps a window above other programs.
+the person asked for take it. The dialogs stack as IDM's do (measured from outside, its windows'
+styles and order: `viewport::on_top_like_idm`): a question, Download complete (and the other
+notices but What's new) and a message stay above every program's windows until answered or
+closed, without taking the keyboard; Download File Info is above them for its first five seconds,
+then an ordinary window; progress windows and the main window are ordinary windows (Windows:
+`win32::keep_above_ddm`; elsewhere winit's window level). When the main window is activated its
+progress windows and dialogs on the screen come back above it (`win32::raise_own_windows`;
+Linux and macOS leave that to the window manager, which raises an app's windows together).
 The windows handed over one after another (Download File Info, Add
 torrent, Download video) and Download complete boxes show one at a time, in one place, the next
 when one closes. Windows-only calls are confined to `win32.rs` (and its modules in

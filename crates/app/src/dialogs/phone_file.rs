@@ -17,7 +17,6 @@ pub struct PhoneFile {
     pub id: u64,
     pub device: String,
     pub name: String,
-    seen: bool,
 }
 
 impl PhoneFile {
@@ -26,13 +25,11 @@ impl PhoneFile {
             id,
             device: device.to_owned(),
             name: name.to_owned(),
-            seen: false,
         }
     }
 
     pub fn show(&mut self, ctx: &egui::Context) -> Outcome<PhoneFileAnswer> {
         let id = format!("phone-file-{}", self.id);
-        self.seen |= notice_seen(ctx, &id);
         notice(
             ctx,
             &id,
@@ -41,7 +38,8 @@ impl PhoneFile {
             [400.0, 112.0],
             false,
             winui::LIGHT_BG(),
-            !self.seen,
+            // On top until closed, as IDM's (dialogs::notice).
+            true,
             |ui, o| {
                 let p = ui.painter().clone();
                 let line = crate::i18n::fmt(
