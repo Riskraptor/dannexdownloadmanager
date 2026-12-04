@@ -14,9 +14,10 @@
 //!
 //! mpv runs with DDM's own settings folder (`player/config`, [`memory::config_dir`]: the person's
 //! own mpv settings never apply), a branded title ("Dannex Player — Sintel.mp4") and DDM's icon,
-//! DDM's own controls (`controls.lua`: a bar whose seek bar shows what has come, the buttons named
-//! on hover in the interface's language), keys most players use, and a cache that reads ahead of
-//! a torrent. DDM hears it
+//! DDM's own controls (`controls/`: a bar whose seek bar shows what has come, the buttons named
+//! on hover in the interface's language, Speed, Subtitles and Sound track menus, a playlist to
+//! play, reorder, trim and add to; what a key did said in their own design, never mpv's bar),
+//! keys most players use, and a cache that reads ahead of a torrent. DDM hears it
 //! over its JSON IPC ([`ipc`]): which file plays, where it is (remembered for next time, with the
 //! volume: [`memory`]), its K key (Watch now's "keep it", [`watch`]).
 //!

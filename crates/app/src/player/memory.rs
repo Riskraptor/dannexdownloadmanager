@@ -217,14 +217,36 @@ fn trim<V>(map: &mut BTreeMap<String, V>, kept: usize, at: impl Fn(&V) -> i64) {
 
 /// The player's own keys, in its settings folder (mpv's input.conf syntax), over mpv's defaults:
 /// the wheel and the arrows up and down change the volume (as most players do), N and P go to the
-/// next and the previous file, K keeps a torrent watched without saving and D finds subtitles
-/// (MPC-HC's key; DDM hears both).
+/// next and the previous file, F8 opens the playlist, K keeps a torrent watched without saving and
+/// D finds subtitles (MPC-HC's key; DDM hears both). What the keys do is said by DDM's controls,
+/// in their own design (`no-osd`: never the player's own words and floating bar).
 const INPUT_CONF: &str = "\
 # Dannex Player's keys (written by Dannex Download Manager; changes are replaced).
-WHEEL_UP add volume 5
-WHEEL_DOWN add volume -5
-UP add volume 5
-DOWN add volume -5
+SPACE no-osd cycle pause
+p no-osd cycle pause
+PLAYPAUSE no-osd cycle pause
+LEFT no-osd seek -5
+RIGHT no-osd seek 5
+Shift+LEFT no-osd seek -1 exact
+Shift+RIGHT no-osd seek 1 exact
+WHEEL_UP no-osd add volume 5
+WHEEL_DOWN no-osd add volume -5
+UP no-osd add volume 5
+DOWN no-osd add volume -5
+9 no-osd add volume -2
+0 no-osd add volume 2
+/ no-osd add volume -2
+* no-osd add volume 2
+m no-osd cycle mute
+[ no-osd multiply speed 1/1.1
+] no-osd multiply speed 1.1
+{ no-osd multiply speed 0.5
+} no-osd multiply speed 2.0
+BS no-osd set speed 1.0
+j no-osd cycle sub
+J no-osd cycle sub down
+SHARP no-osd cycle audio
+F8 script-binding ddm_controls/playlist
 n playlist-next
 N playlist-prev
 PGDWN playlist-next
@@ -300,10 +322,21 @@ fn menu_conf() -> String {
 }
 
 /// The Dannex Player's controls: DDM's own design (a bar at the bottom with a seek bar that
-/// shows what has come, the buttons people look for, each named on hover), a script of the
-/// player's that DDM writes into its settings folder.
-pub const CONTROLS: &str = include_str!("controls.lua");
-pub const CONTROLS_FILE: &str = "ddm-controls.lua";
+/// shows what has come, the buttons people look for, each named on hover, their menus, the
+/// playlist at the right), a script of the player's that DDM writes into its settings folder: a
+/// folder of its own (`scripts/ddm-controls/`, `main.lua` and its parts).
+pub const CONTROLS: &[(&str, &str)] = &[
+    ("main.lua", include_str!("controls/main.lua")),
+    ("draw.lua", include_str!("controls/draw.lua")),
+    ("bar.lua", include_str!("controls/bar.lua")),
+    ("menu.lua", include_str!("controls/menu.lua")),
+    ("panel.lua", include_str!("controls/panel.lua")),
+];
+/// Its folder's name; the player names the script after it, "-" made "_" (`script-binding
+/// ddm_controls/playlist`).
+pub const CONTROLS_DIR: &str = "ddm-controls";
+/// What DDM 2.2 and earlier wrote instead (one file): removed, or both would run.
+const CONTROLS_FORMER: &str = "ddm-controls.lua";
 
 /// The player's settings folder under `dir`, written as DDM wants it (each play: an older DDM's,
 /// or a hand-edited one, is put right; the menu in the interface's language).
@@ -321,10 +354,17 @@ pub fn config_dir(dir: &Path) -> std::io::Result<PathBuf> {
     }
     // DDM's own controls (`controls.lua`), the player's stock ones off (`args::options`).
     let scripts = config.join("scripts");
-    std::fs::create_dir_all(&scripts)?;
-    let controls = scripts.join(CONTROLS_FILE);
-    if std::fs::read_to_string(&controls).ok().as_deref() != Some(CONTROLS) {
-        craft_atomic::atomic_write(&controls, CONTROLS.as_bytes())?;
+    let controls = scripts.join(CONTROLS_DIR);
+    std::fs::create_dir_all(&controls)?;
+    for (name, text) in CONTROLS {
+        let file = controls.join(name);
+        if std::fs::read_to_string(&file).ok().as_deref() != Some(*text) {
+            craft_atomic::atomic_write(&file, text.as_bytes())?;
+        }
+    }
+    let former = scripts.join(CONTROLS_FORMER);
+    if former.exists() {
+        std::fs::remove_file(&former)?;
     }
     // An empty mpv.conf: what the command line says is all there is.
     let conf = config.join("mpv.conf");
@@ -345,15 +385,29 @@ mod tests {
     #[test]
     fn the_controls_are_written_and_kept_as_ddm_wants() {
         let dir = tempfile::tempdir().unwrap();
+        // An older DDM's one file: gone (both would run).
+        let scripts = dir.path().join("config").join("scripts");
+        std::fs::create_dir_all(&scripts).unwrap();
+        std::fs::write(scripts.join(CONTROLS_FORMER), "-- 2.2").unwrap();
         let config = config_dir(dir.path()).unwrap();
-        let script = config.join("scripts").join(CONTROLS_FILE);
-        assert_eq!(std::fs::read_to_string(&script).unwrap(), CONTROLS);
-        std::fs::write(&script, "-- edited").unwrap();
+        assert!(!scripts.join(CONTROLS_FORMER).exists());
+        let folder = config.join("scripts").join(CONTROLS_DIR);
+        for (name, text) in CONTROLS {
+            assert_eq!(std::fs::read_to_string(folder.join(name)).unwrap(), *text);
+        }
+        let main = folder.join("main.lua");
+        std::fs::write(&main, "-- edited").unwrap();
         config_dir(dir.path()).unwrap();
-        assert_eq!(std::fs::read_to_string(&script).unwrap(), CONTROLS);
-        // Its words come from DDM (script-opts `ddm-...`), the defaults English.
-        assert!(CONTROLS.contains(r#"read_options(opts, "ddm")"#));
-        assert!(CONTROLS.contains("ddm-controls-test"));
+        assert_eq!(std::fs::read_to_string(&main).unwrap(), CONTROLS[0].1);
+        // Its words come from DDM (script-opts `ddm-...`), the defaults English; its parts are
+        // found beside it.
+        let main = CONTROLS[0].1;
+        assert!(main.contains(r#"read_options(opts, "ddm")"#));
+        assert!(main.contains("ddm-controls-test"));
+        for (name, _) in &CONTROLS[1..] {
+            let part = name.trim_end_matches(".lua");
+            assert!(main.contains(&format!("require \"{part}\"")), "{part}");
+        }
     }
 
     #[test]

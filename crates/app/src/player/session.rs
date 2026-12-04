@@ -200,6 +200,7 @@ pub(super) async fn session(
         start: plan.start,
     };
     let (argv, kept) = args::build(&entries, &opts);
+    let targets: Vec<String> = entries.iter().map(|e| e.target.clone()).collect();
     if kept.len() < entries.len() {
         tracing::info!(
             "player: {} of {} files in its playlist (the rest is too long for a command line)",
@@ -268,6 +269,8 @@ pub(super) async fn session(
             let mut talk = Talk {
                 plan: &plan,
                 kept: &kept,
+                targets: &targets,
+                added: Vec::new(),
                 subs: &subs,
                 mem: &mut mem,
                 tuning,
@@ -312,10 +315,7 @@ pub(super) async fn session(
         heard.measured.stalled
     );
     // Where it was left.
-    if let Some(key) = heard
-        .current
-        .and_then(|at| plan.entries.get(at))
-        .map(|e| &e.key)
+    if let Some(key) = &heard.key
         && !heard.ended_whole
         && let Some(pos) = heard.pos
     {

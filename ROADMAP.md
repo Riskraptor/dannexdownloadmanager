@@ -121,6 +121,9 @@ These ship in a later version, when they're ready.
   third of the size of its 1080p "Premium" stream
 - ✅ Dannex Player: its own controls, a seek bar that shows what has come, each button named on
   hover; a torrent's start says how many peers it waits for
+- ✅ Dannex Player's controls all answer a click (only the sliders did); a playlist
+  panel (play, reorder, remove, add files), Speed, Subtitles and Sound track menus, its own
+  seek and volume notes instead of the player's floating bar; each control tested end to end
 - ✅ Dannex Player for any video or music on the computer: Open with, the default player (Windows'
   Default apps, Linux at once), Tasks → Play a file, the rest of the folder after it
 - ✅ The browser extension's toolbar button: one click turns DDM off or on again, with no panel
