@@ -184,7 +184,9 @@ mod tests {
             l.acquire(10 * 1024).await; // 200 KB at 400 KB/s ≈ 0.5 s
         }
         let secs = t.elapsed().as_secs_f64();
-        assert!((0.4..0.75).contains(&secs), "{secs:.2}s");
+        // Held to the rate: never quicker. Slower only by the machine's own delays: a shared CI
+        // runner (macOS's) took 0.80 s once, so the ceiling only catches a limiter gone wrong.
+        assert!((0.4..1.5).contains(&secs), "{secs:.2}s");
     }
 
     #[tokio::test]
