@@ -97,7 +97,14 @@ async fn a_magnets_own_peer_gives_its_file_list() {
     let leecher = Torrents::start(offline(&tmp.path().join("s2")))
         .await
         .unwrap();
-    let magnet = format!("magnet:?xt=urn:btih:{hash}&dn=set&x.pe={at}&so=1");
+    // b.bin's place in the torrent: librqbit lists its folder in the platform's order (macOS
+    // puts b.bin first).
+    let b_at = crate::meta::files_from_bytes(&torrent)
+        .unwrap()
+        .iter()
+        .position(|f| f.path.ends_with("b.bin"))
+        .unwrap();
+    let magnet = format!("magnet:?xt=urn:btih:{hash}&dn=set&x.pe={at}&so={b_at}");
     let lookup = Lookup::default();
     let meta = leecher
         .metadata(
@@ -115,8 +122,8 @@ async fn a_magnets_own_peer_gives_its_file_list() {
         .iter()
         .position(|f| f.path.ends_with("b.bin"))
         .unwrap();
-    assert_eq!(meta.selected, Some(vec![1]));
-    assert_eq!(second, 1, "librqbit's file order: so= counts in it");
+    assert_eq!(meta.selected, Some(vec![b_at]));
+    assert_eq!(second, b_at, "librqbit's file order: so= counts in it");
     // The same link without its peer finds nothing (proving the peer came from x.pe): the
     // session has no other way to find one.
     let bare = Source::Magnet(format!("magnet:?xt=urn:btih:{hash}&dn=set"));

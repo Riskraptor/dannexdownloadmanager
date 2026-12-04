@@ -325,11 +325,16 @@ async fn the_crawler_indexes_what_the_dht_tracks_and_finds_it() {
     assert_eq!(album.files.len(), 300);
     assert_eq!(album.hit.kind, mdm_search::Kind::Audio);
     // Found by a file's name too (the first files' names: a torrent of thousands of files
-    // isn't found by every one).
-    let r = index
-        .search("track 010", &f, Order::Relevance, false)
-        .unwrap();
-    assert_eq!(r.hits.len(), 1);
+    // isn't found by every one). Its tenth file's track: the torrent's order of files is the
+    // platform's listing of the folder it was made from (sorted on Windows only).
+    let track = album.files[9]
+        .path
+        .split(" - ")
+        .nth(1)
+        .unwrap()
+        .to_lowercase();
+    let r = index.search(&track, &f, Order::Relevance, false).unwrap();
+    assert_eq!(r.hits.len(), 1, "{track}");
 
     crawler.stop().await;
     let saved = Dht::load(&nodes_file, true);
