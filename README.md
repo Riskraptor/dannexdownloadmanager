@@ -83,6 +83,10 @@ DDM comes to your phone, and reaches your computer from anywhere.
     <td valign="top">📂 <b>A temporary folder of its own</b><br>Unfinished downloads wait in DDM's own folder, as in IDM: your folders show only finished files.</td>
     <td valign="top">🧩 <b>One click on the extension</b><br>The toolbar button turns DDM off or on, like IDM's. The page's video and all its links are on its right-click menu.</td>
   </tr>
+  <tr>
+    <td valign="top">▶️ <b>YouTube faster, a third of the size</b><br>A quality takes the video's own file over several connections, not YouTube's much larger HLS stream: an hour of 1080p is about 640 MB.</td>
+    <td valign="top">💬 <b>Several subtitles at once</b><br>Tick as many languages as you want in <b>Subtitles</b>, the uploader's and automatic ones together.</td>
+  </tr>
 </table>
 
 <table>

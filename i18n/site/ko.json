@@ -1046,6 +1046,10 @@
    "source": "Connection",
    "text": "연결"
   },
+  "0e662e4ceb3c2176": {
+   "source": "<g1>Between your computers:</g1> a torrent asks your paired DDMs first, and LAN Boost also works over a cable straight between two computers.",
+   "text": "<g1>내 컴퓨터끼리 함께:</g1> 토렌트는 먼저 연결된 DDM에 요청합니다. LAN Boost는 두 컴퓨터를 케이블로 직접 연결한 경우에도 작동합니다."
+  },
   "0e703708311ea645": {
    "source": "The thin edge around a country's flag",
    "text": "국기 주변의 얇은 테두리"
@@ -1565,6 +1569,10 @@
   "15d7674516a26804": {
    "source": "<g1>GitHub, to check for updates.</g1> Each time it starts, and once a day while it stays open, DDM asks GitHub's public API for the latest release of DDM (<x2/>). The request carries DDM's version in its User-Agent and nothing else. Turn the check off in <g3>Help → Check for updates</g3> (<g4>Check for updates at every start</g4>). If you choose <g5>Update now</g5>, DDM downloads the new version's file and its signed checksum list from the same GitHub release. GitHub's own privacy statement applies to these requests.",
    "text": "<g1>GitHub, 업데이트 확인.</g1> DDM은 시작할 때마다, 그리고 열려 있는 동안 하루에 한 번 GitHub의 공개 API에 DDM의 최신 릴리스(<x2/>)를 요청합니다. 이 요청에는 DDM 버전이 User-Agent에 포함되며 다른 정보는 포함되지 않습니다. <g3>도움말 → 업데이트 확인</g3>(<g4>시작할 때마다 업데이트 확인</g4>)에서 업데이트 확인을 끌 수 있습니다. <g5>지금 업데이트</g5>를 선택하면 DDM은 동일한 GitHub 릴리스에서 새 버전 파일과 서명된 체크섬 목록을 다운로드합니다. GitHub의 자체 개인정보처리방침이 이러한 요청에 적용됩니다."
+  },
+  "15d7841aa87a3cf7": {
+   "source": "<g1>Better file names:</g1> a link without a name gets its file type's extension, and a page's title loses the site's name (\"Artist - Title\").",
+   "text": "<g1>더 나은 파일 이름:</g1> 이름이 없는 링크에는 파일 형식에 맞는 확장자가 붙습니다. 페이지 제목에서는 사이트 이름이 빠지고 (\"아티스트 - 제목\")처럼 표시됩니다."
   },
   "15d7cb52349dafbe": {
    "source": "Firefox 140 or later is needed. Open <g1>Dannex Download Manager on addons.mozilla.org</g1> (DDM's <g2>Add Dannex Download Manager to your browser</g2> window opens it) and click <g3>Add to Firefox</g3>: it installs for good, and Firefox keeps it updated. Zen and LibreWolf install it from the same page.",
@@ -2277,6 +2285,10 @@
   "1f98be990d8acb5c": {
    "source": "A torrent's progress window on its Pieces tab: a square for each piece, filled once it's here.",
    "text": "토렌트 진행 창의 조각 탭: 각 조각이 다운로드되면 채워지는 사각형으로 표시됩니다."
+  },
+  "1fa4f6c40f58fee5": {
+   "source": "<g1>Torrent search:</g1> torrents DDM finds on the BitTorrent network, kept and searched on your computer, results as you type, <g2>Add torrent</g2> or <g3>Watch now</g3> in one click. Off until you turn it on, within the speed and disk room you set.",
+   "text": "<g1>토렌트 검색:</g1> DDM이 BitTorrent 네트워크에서 찾은 토렌트를 내 컴퓨터에 저장하고 검색합니다. 입력하는 동안 결과가 표시되며, <g2>토렌트 추가</g2> 또는 <g3>바로 시청</g3>을 한 번의 클릭으로 실행할 수 있습니다. 기능을 켜기 전에는 꺼져 있으며, 설정한 속도와 디스크 여유 공간 안에서 작동합니다."
   },
   "1faf210450b3be53": {
    "source": "Right-click a link, a video, a sound or a picture and choose <g1>Download with DDM</g1>. DDM downloads it whatever its type: you asked for it, so the file types list and the excluded sites don't apply here (they only decide which downloads DDM takes over by itself). A video that plays as a stream goes to the <g2>Download video</g2> window with the stream its player loaded (HLS or DASH), as the <g3>button over videos</g3> sends it, with your cookies for the stream's server and the page as the referrer.",
@@ -3170,6 +3182,10 @@
    "source": "A channel is listed 50 videos at a time, newest first. <g1>Load more</g1> lists the next 50.",
    "text": "채널은 최신순으로 50개씩 나열됩니다. <g1>더 로드</g1>를 클릭하면 다음 50개가 나열됩니다."
   },
+  "2cc25a235c31b550": {
+   "source": "setup.exe · Windows 10 and 11, 64-bit",
+   "text": "setup.exe · Windows 10 및 11, 64비트"
+  },
   "2ce984608b61ca9b": {
    "source": "<g1>Browse</g1> — open its folder in Explorer.",
    "text": "<g1>찾아보기</g1> — 탐색기에서 해당 폴더를 엽니다."
@@ -3617,10 +3633,6 @@
   "33af7ad4953498d9": {
    "source": "With <g1>Options → General → Offer to download links copied to the clipboard</g1> ticked (it is, unless you turned it off), when you copy a link to a file type in <g2>Options → File types</g2> (ZIP, EXE, MP4, PDF and many more), <g3>Download File Info</g3> opens with it filled in, ready for <g4>Start Download</g4>. A copied magnet link opens <g5>Add torrent</g5> (while <x6/> is in the list). Links to other pages are left alone. With <g7>Options → Downloads → Show Download File Info first</g7> off, the download starts at once instead. Only links copied while DDM runs are taken, never one that was already there.",
    "text": "<g1>옵션 → 일반 → 클립보드에 복사된 링크 다운로드 제안</g1>이 선택되어 있으면(끄지 않는 한 기본값입니다), <g2>옵션 → 파일 형식</g2>에 있는 형식(ZIP, EXE, MP4, PDF 등 다양함)의 파일 링크를 복사할 때 <g3>파일 정보 다운로드</g3>가 그 링크가 입력된 채로 열리며 <g4>다운로드 시작</g4>만 누르면 됩니다. 복사한 마그넷 링크는 <g5>토렌트 추가</g5>를 엽니다(<x6/>가 목록에 있는 경우). 다른 페이지로 가는 링크는 무시됩니다. <g7>옵션 → 다운로드 → 파일 정보 다운로드를 먼저 표시</g7>가 꺼져 있으면 다운로드가 바로 시작됩니다. DDM이 실행되는 동안 복사한 링크만 사용되며, 이미 복사되어 있던 링크는 사용되지 않습니다."
-  },
-  "33cb6035f72e6370": {
-   "source": "Choose the subtitles; tick Put them into the video to keep them inside the file.",
-   "text": "자막을 선택하고 파일에 자막을 포함하려면 비디오에 포함을 선택하세요."
   },
   "33d6f575341396ad": {
    "source": "<g1>Peers</g1> — the computers you are downloading from and sharing with, the busiest first: each one's country (its flag; point at it for the name), address, program and how it is connected when that isn't plain TCP (<g2>uTP</g2>, or through your proxy), how fast data comes from it and goes to it, and how much you received from it and sent to it.",
@@ -4366,6 +4378,10 @@
    "source": "<g1>Continue</g1> (when the last run stopped early) explores further, from where it stopped.",
    "text": "<g1>계속</g1>(마지막 실행이 일찍 멈춘 경우)은 멈춘 곳에서 더 탐색합니다."
   },
+  "3ec11f2442538565": {
+   "source": "<g1>Refresh download address, as IDM and more:</g1> DDM first looks for the new link itself on the page the download came from. Else it opens that page in its browser and the download waits: the link you click there (or copy, or give Add URL, or send from your phone) takes its place and it goes on, with no second download. It's offered right on an expired link's error.",
+   "text": "<g1>IDM처럼 다운로드 주소 새로 고침:</g1> DDM은 먼저 다운로드를 시작한 페이지에서 새 링크를 직접 찾습니다. 찾지 못하면 그 페이지를 브라우저에서 열고 다운로드를 대기시킵니다. 그곳에서 클릭하거나, 복사하거나, URL 추가에 넣거나, 휴대폰에서 보낸 링크가 기존 링크를 대신하며, 다운로드가 두 번 되지 않고 이어서 진행됩니다. 만료된 링크의 오류 메시지에서 바로 이 기능을 제안합니다."
+  },
   "3ee03edd2cd46743": {
    "source": "Dannex Download Manager news",
    "text": "Dannex Download Manager 소식"
@@ -4758,10 +4774,6 @@
    "source": "Download a file — Dannex Download Manager help",
    "text": "파일 다운로드 — Dannex Download Manager 도움말"
   },
-  "4363fe32b72fa9dd": {
-   "source": "setup.exe · 23.4 MB · Windows 10 and 11, 64-bit",
-   "text": "setup.exe · 23.4 MB · Windows 10 및 11, 64비트"
-  },
   "436bac2c4f3d3f4c": {
    "source": "<g1>Downloads → Start queue</g1> and <g2>Downloads → Stop queue</g2> list them too.",
    "text": "<g1>다운로드 → 큐 시작</g1> 및 <g2>다운로드 → 큐 중지</g2>에도 나열됩니다."
@@ -5098,6 +5110,10 @@
    "source": "The other copy: opens the status page",
    "text": "다른 복사본: 상태 페이지를 엶"
   },
+  "4954879a0dbc8ebc": {
+   "source": "<g1>Get the app:</g1> once after this update, a card in the main window's corner shows a QR code that installs it (also <g2>Help → Dannex for Android...</g2>).",
+   "text": "<g1>앱 받기:</g1> 이번 업데이트 후 한 번만 기본 창 모서리에 카드가 표시됩니다. 이 카드의 QR 코드로 앱을 설치할 수 있습니다(<g2>도움말 → Android용 Dannex...</g2>에서도 가능합니다)."
+  },
   "496824c1c724a940": {
    "source": "is <x1/>, <x2/> or <x3/>. A theme in a folder of its own (<x4/>) can bring its icons in <x5/> and <x6/>, each named for what it shows (<x7/>, <x8/>); <x9/> ones take the theme's text colour.",
    "text": "<x1/>, <x2/> 또는 <x3/>입니다. 자체 폴더(<x4/>)에 있는 테마는 <x5/> 및 <x6/>에 아이콘을 가져올 수 있으며, 각 아이콘은 표시되는 내용(<x7/>, <x8/>)에 따라 이름이 지정됩니다. <x9/> 아이콘은 테마의 텍스트 색상을 따릅니다."
@@ -5281,6 +5297,10 @@
   "4bc7c6a79cbe0420": {
    "source": "Downloads are slow",
    "text": "다운로드가 느립니다"
+  },
+  "4bd25dd6b0b721f6": {
+   "source": "setup.exe · about 20 MB · Windows 10 and 11, 64-bit",
+   "text": "setup.exe · 약 20MB · Windows 10 및 11, 64비트"
   },
   "4bd284ee80f6799e": {
    "source": "<g1>Experimental:</g1> built from each service's public API documentation, not yet confirmed with a real paid account. AllDebrid's answers were also checked against its real API with the public demo key from its documentation, which answers with sample data, not a real file. If something doesn't work with your account, please <g2>open an issue</g2> (never paste your token or key in it).",
@@ -5810,6 +5830,10 @@
    "source": "(which video; its hash from the disk or a torrent's first and last pieces; saved subtitles in a torrent's next play), <x1/> (the search and the pick on the runtime, saved, loaded into the playing player with <x2/>), <x3/>, <x4/> (the person's OpenSubtitles key), <x5/> (<x6/>; the key and password in the keychain), <x7/> (<x8/>), <x9/>; the main window's side is <x10/>, the player's <x11/> and",
    "text": "(어떤 비디오인지. 디스크 또는 토렌트의 처음과 마지막 조각에서 얻은 해시. 토렌트의 다음 재생에서 저장된 자막), <x1/>(런타임에서의 검색과 선택, 저장, <x2/>로 재생 중인 플레이어에 로드), <x3/>, <x4/>(사용자의 OpenSubtitles 키), <x5/>(<x6/>. 키와 암호는 키체인에), <x7/>(<x8/>), <x9/>. 주 창 쪽은 <x10/>, 플레이어 쪽은 <x11/>와"
   },
+  "53b376d65b94fa03": {
+   "source": "<g1>The extension's button:</g1> one click turns DDM off or on, like IDM's, with no panel in between. The page's video and all its links are on its right-click menu.",
+   "text": "<g1>확장 프로그램 버튼:</g1> 한 번 클릭으로 DDM을 끄거나 켤 수 있습니다. IDM과 같으며 중간에 패널이 나타나지 않습니다. 페이지의 동영상과 모든 링크는 마우스 오른쪽 버튼 메뉴에 있습니다."
+  },
   "53bd9608da719237": {
    "source": "<g1>View → Theme</g1> changes DDM's look at once, keeping its layout:",
    "text": "<g1>보기 → 테마</g1>에서 레이아웃은 유지하면서 DDM의 모양을 바로 바꿀 수 있습니다."
@@ -6193,6 +6217,10 @@
   "58bec232807ab18d": {
    "source": "The progress window in detail →",
    "text": "진행 창 자세히 보기 →"
+  },
+  "58d04d32b86c02ec": {
+   "source": "When the video has subtitles, the <g1>Subtitles</g1> list offers them: the uploader's own languages first (and <g2>All the uploader's</g2> when there are several), then the site's automatic captions, marked <g3>automatic</g3>. Tick as many as you want: the list stays open while you tick, and shows the ones ticked once closed. A language ticked twice, the uploader's and the automatic one, comes as the uploader's. Of those, only the ones in the language spoken, in English and in your interface language are listed. The site's machine translations aren't: YouTube refuses them to download programs more often than not, which only slowed the download down and ended with a notice.",
+   "text": "영상에 자막이 있으면 <g1>자막</g1> 목록에 자막이 표시됩니다. 먼저 업로더가 직접 올린 언어의 자막이 나오고(여러 개일 때는 <g2>업로더의 모든 자막</g2>도 함께 나옵니다), 그 다음으로 사이트가 만든 <g3>자동</g3> 자막이 나옵니다. 원하는 만큼 체크할 수 있습니다. 체크하는 동안 목록은 열려 있고, 닫으면 체크한 항목이 표시됩니다. 같은 언어가 업로더 자막과 자동 자막으로 모두 있으면 업로더 자막으로 표시됩니다. 이 중에서 영상에서 사용하는 언어, 영어, 그리고 사용 중인 인터페이스 언어의 자막만 나열됩니다. 사이트의 기계 번역 자막은 나열되지 않습니다. YouTube는 다운로드 프로그램에 이런 자막을 대부분 거부하며, 그 결과 다운로드 속도만 느려지고 결국 알림으로 끝나기 때문입니다."
   },
   "5907394a8d0d09ef": {
    "source": "<g1>Breeze</g1>: KDE Plasma's look: rounded corners, buttons and boxes that take the accent's edge under the pointer or when focused, KDE's check boxes and focus frame, KDE's title bar with the title centred and round buttons (on Windows, where DDM draws it), and KDE's Breeze icons.",
@@ -7514,6 +7542,10 @@
    "source": "Some torrents also name web servers that have their files (a <x1/>, \"web seeds\"): the Internet Archive's torrents, many Linux distributions' and game patches'. DDM downloads from them too, alongside the peers, and a torrent with no peer at all still comes whole from its web seeds. Each web seed shows in the <g2>Peers</g2> tab as a peer on your own computer (<x3/>), and its pieces are checked like any peer's: a server with a damaged copy can't spoil the file, and one that keeps failing is left alone for a while. Web seeds need <g4>Accept incoming connections</g4> in <g5>Torrent settings</g5> (on unless you turned it off) and aren't used through a SOCKS5 proxy. A web seed on your computer or your local network is never contacted, as for trackers. A magnet link's web seeds (<x6/>) are used the same way once its file list has come. Not supported: the older Hoffman-style <x7/> (BEP 17).",
    "text": "일부 토렌트는 파일을 가진 웹 서버도 지정합니다(<x1/>, \"웹 시드\"). 인터넷 아카이브의 토렌트, 여러 Linux 배포판과 게임 패치의 토렌트가 그렇습니다. DDM은 피어와 함께 이 웹 서버에서도 다운로드하며, 피어가 전혀 없는 토렌트도 웹 시드에서 전체를 받을 수 있습니다. 각 웹 시드는 <g2>피어</g2> 탭에 내 컴퓨터의 피어(<x3/>)로 표시되며, 조각은 다른 피어와 같은 방식으로 검사됩니다. 손상된 사본을 가진 서버는 파일을 망가뜨릴 수 없고, 계속 실패하는 서버는 한동안 사용하지 않습니다. 웹 시드를 사용하려면 <g5>토렌트 설정</g5>의 <g4>들어오는 연결 수락</g4>이 켜져 있어야 하며(끄지 않은 경우 기본값으로 켜져 있음), SOCKS5 프록시를 통해서는 사용하지 않습니다. 내 컴퓨터나 로컬 네트워크의 웹 시드는 트래커와 마찬가지로 연결하지 않습니다. 자석 링크의 웹 시드(<x6/>)도 파일 목록을 받은 뒤 같은 방식으로 사용합니다. 지원하지 않는 항목: 이전 방식의 Hoffman 스타일 <x7/>(BEP 17)."
   },
+  "6c283ad5ffdaefcf": {
+   "source": "Want subtitles? Tick one language or more in <g1>Subtitles</g1>. They're saved beside the video, or inside it if you tick <g2>Put them into the video</g2> (see <g3>Subtitles</g3>).",
+   "text": "자막이 필요하신가요? <g1>자막</g1>에서 언어를 하나 이상 선택하세요. 자막은 비디오 옆에 저장되며, <g2>비디오에 포함</g2>을 선택하면 비디오 안에 저장됩니다(<g3>자막</g3> 참고)."
+  },
   "6c3f212815d49846": {
    "source": "Speed, measured by the clock",
    "text": "초시계로 잰 속도"
@@ -7669,6 +7701,10 @@
   "6e7548052a98a59e": {
    "source": "<g1>The video window opens instead:</g1> the address is a video's page. See <g2>Download a video from a page</g2>.",
    "text": "<g1>대신 비디오 창이 열림:</g1> 주소가 비디오 페이지입니다. <g2>페이지에서 비디오 다운로드</g2>를 참조하세요."
+  },
+  "6e811d216d348571": {
+   "source": "<g1>Dannex Player for any file:</g1> Open with, the default player, or <g2>Tasks → Play a file</g2>; its own controls, and a torrent's start says how many peers it waits for.",
+   "text": "<g1>모든 파일용 Dannex Player 플레이어:</g1> 다른 이름으로 열기, 기본 플레이어, 또는 <g2>작업 → 파일 재생</g2>으로 실행합니다. 자체 컨트롤이 있으며, 토렌트를 시작하면 기다리는 피어 수가 표시됩니다."
   },
   "6e889ba993e6995d": {
    "source": "The categories tree's background",
@@ -7933,6 +7969,10 @@
   "728bd7ce41011436": {
    "source": "Android 6 and later, on every processor, phones and tablets. The app is about 43 MB. It isn't on Google Play yet, so Google Play Protect may recommend scanning it first, when you install it and when it updates: choose <g1>Scan app</g1>, then <g2>Install</g2> once it says the app looks safe.",
    "text": "Android 6 이상, 모든 프로세서를 지원하는 휴대폰과 태블릿에서 사용할 수 있습니다. 앱 크기는 약 43MB입니다. 아직 Google Play에는 올라와 있지 않으므로, 설치할 때와 업데이트할 때 Google Play Protect가 먼저 검사하도록 권장할 수 있습니다. 이때 <g1>앱 검사</g1>를 선택한 다음, 앱이 안전해 보인다고 표시되면 <g2>설치</g2>를 누르세요."
+  },
+  "7297ca101de5145e": {
+   "source": "The list couldn't be read from GitHub when this page was built. Everyone is on GitHub meanwhile, in the project's <g1>pull requests</g1> and <g2>issues</g2>.",
+   "text": "이 페이지를 만들 때 GitHub에서 목록을 읽을 수 없었습니다. 그사이 모두 GitHub에서 활동하고 있으며, 프로젝트의 <g1>풀 리퀘스트</g1>와 <g2>이슈</g2>에서 확인할 수 있습니다."
   },
   "729a19fc6ce418f9": {
    "source": "Reporting problems",
@@ -8238,6 +8278,10 @@
    "source": "<g1>Off</g1> (the default) — yt-dlp gets cookies only from the browser's extension, when you use the button over a video.",
    "text": "<g1>끔</g1>(기본값) — 동영상 위에 있는 버튼을 사용할 때 yt-dlp는 브라우저 확장 프로그램에서만 쿠키를 가져옵니다."
   },
+  "76bf9a51928562fa": {
+   "source": "<g1>A temporary folder of its own, as in IDM:</g1> unfinished downloads wait in DDM's own folder, so your folders show only finished files.",
+   "text": "<g1>IDM처럼 임시 폴더 사용:</g1> 완료되지 않은 다운로드는 DDM의 전용 폴더에 저장되므로, 내 폴더에는 완료된 파일만 표시됩니다."
+  },
   "76ce76c1e1586496": {
    "source": "The window freezes or draws wrongly",
    "text": "창이 멈추거나 잘못 그려집니다"
@@ -8309,6 +8353,10 @@
   "77efacf2c131fb24": {
    "source": "Closed to the notification area, DDM gives its memory back to Windows: <g1>Memory</g1> drops to under 10 MB within seconds and stays low while it waits. Downloads, queues and the scheduler go on as before. The list of every language (<g2>View → Language</g2>) loads fonts for every script while it's open; DDM lets them go when it closes.",
    "text": "알림 영역으로 최소화하면 DDM은 메모리를 Windows에 반환합니다. <g1>메모리</g1>는 몇 초 안에 10 MB 미만으로 줄어들고, 대기하는 동안 낮은 상태를 유지합니다. 다운로드, 대기열, 스케줄러는 이전과 같이 계속 작동합니다. 모든 언어 목록(<g2>보기 → 언어</g2>)은 열려 있는 동안 모든 문자 체계의 글꼴을 불러옵니다. DDM은 창을 닫으면 글꼴을 해제합니다."
+  },
+  "77f653bdc1a8d009": {
+   "source": "<g1>Your computers, from anywhere:</g1> pair a phone with the QR code in <g2>Options → Remote</g2>, and it reaches DDM at home or on mobile data, behind any router, with nothing to set up. Add downloads, search torrents, and play the computer's downloads on the phone, even one still downloading.",
+   "text": "<g1>어디서나 내 컴퓨터 연결:</g1> <g2>옵션 → 원격</g2>의 QR 코드로 휴대폰을 연결하면, 집이나 모바일 데이터 환경 어디에서든 어떤 공유기 뒤에 있어도 DDM에 접속할 수 있으며 별도의 설정이 필요 없습니다. 다운로드를 추가하고, 토렌트를 검색하고, 컴퓨터의 다운로드 파일을 휴대폰에서 재생할 수 있습니다. 다운로드 중인 파일도 재생할 수 있습니다."
   },
   "7813c4b8661ca90d": {
    "source": "<g1>Image galleries</g1><g2>Paste a gallery's address and DDM saves all its pictures into a folder of their own.</g2>",
@@ -8658,6 +8706,10 @@
    "source": "Torrents",
    "text": "토렌트"
   },
+  "7c09643f93582a97": {
+   "source": "<g1>Never gives up on the network:</g1> after an hour without it, downloads keep trying every two minutes and go on at once when it's back. Connections that dropped in a blip, or that a busy server turned away, are opened again.",
+   "text": "<g1>네트워크가 끊겨도 계속 시도:</g1> 네트워크가 한 시간 동안 끊기면 다운로드는 2분마다 다시 시도하며, 연결이 복구되면 즉시 이어서 진행됩니다. 순간적으로 끊기거나 서버가 바빠서 거절된 연결도 다시 열립니다."
+  },
   "7c13b99aeb6bd7c5": {
    "source": "A playlist is listed whole, as its videos come in: the line above the list says how far it is (\"Listing the videos: 1,200 of 6,000\"). <g1>Stop listing</g1> keeps the ones listed so far, and <g2>List the rest</g2> carries on from there. If the site stops answering part-way (YouTube may, when it's asked too often), the window says after how many videos and why, and <g3>List the rest</g3> tries again from there.",
    "text": "재생 목록의 비디오는 가져오는 대로 목록에 표시됩니다. 목록 위의 줄에 진행 상황이 표시됩니다(\"동영상 나열 중: 1,200개/6,000개\"). <g1>나열 중지</g1>를 클릭하면 지금까지 나열된 항목이 유지되고, <g2>나머지 나열</g2>을 클릭하면 이어서 진행됩니다. 사이트가 중간에 응답을 멈추면(YouTube는 요청이 너무 많을 때 그럴 수 있습니다) 창에 몇 개의 비디오를 나열한 후 중단되었는지와 이유가 표시됩니다. <g3>나머지 나열</g3>을 클릭하면 이어서 다시 시도합니다."
@@ -8946,6 +8998,10 @@
    "source": "Every download with its progress, the queues, the categories, the free space",
    "text": "모든 다운로드와 진행 상황, 대기열, 분류, 남은 디스크 공간"
   },
+  "804ee450e03b035f": {
+   "source": "<g1>uTP</g1>, a magnet link's own peers, web seeds and files; each tracker's seeds and peers, each peer's country and speeds; private and BitTorrent v2-only torrents say so.",
+   "text": "<g1>uTP</g1>, 자석 링크의 피어, 웹 시드, 파일을 지원합니다. 각 트래커의 시드와 피어, 각 피어의 국가와 속도를 표시합니다. 비공개 토렌트와 BitTorrent v2 전용 토렌트는 이를 알려 줍니다."
+  },
   "806bd0646731ef21": {
    "source": "Fields (besides <x1/>)",
    "text": "필드(<x1/> 제외)"
@@ -9097,6 +9153,10 @@
   "822c4a22d0875eb6": {
    "source": "Network adapter",
    "text": "네트워크 어댑터"
+  },
+  "822cff04e05d6c29": {
+   "source": "Dannex Player and the browser",
+   "text": "Dannex Player와 브라우저"
   },
   "82307048c3a0ae3d": {
    "source": "Wait while DDM looks the page up. The list of qualities appears, best first, with <g1>Audio only</g1> at the end: the sound as the site has it, then as an MP3 at its best variable bitrate or at 320, 256, 192 or 128 kbps. (DDM's video tools, yt-dlp and ffmpeg, came with it. If they haven't arrived yet, because the computer was offline, the window says <g2>Getting ready...</g2> and looks the page up as soon as it can. On Linux and macOS DDM uses the system's ffmpeg: without it, you get the qualities that come with their sound, and no MP3.)",
@@ -9706,6 +9766,10 @@
    "source": "Videos",
    "text": "동영상"
   },
+  "8a43b7f6bf32f446": {
+   "source": "<g1>Firefox:</g1> the extension is on addons.mozilla.org: <g2>Add to Firefox</g2> installs it for good, and Firefox keeps it updated. DDM's window for adding the extension opens its page.",
+   "text": "<g1>Firefox:</g1> 확장 프로그램은 addons.mozilla.org에서 받을 수 있습니다. <g2>Firefox에 추가</g2>를 누르면 설치되며, Firefox가 자동으로 업데이트합니다. DDM에서 확장 프로그램 추가 창을 열면 해당 페이지가 열립니다."
+  },
   "8a44bb004f34a088": {
    "source": "Any other page address that turns out to be a web page, not a file, is offered to the video window too.",
    "text": "파일이 아닌 웹 페이지로 판명된 다른 페이지 주소도 비디오 창에 제공됩니다."
@@ -9861,6 +9925,10 @@
   "8c9a12e93a193e44": {
    "source": "In Firefox",
    "text": "Firefox에서"
+  },
+  "8ca585a5c7dba7ee": {
+   "source": "<g1>Streaming videos without yt-dlp:</g1> DDM reads a page player's stream (HLS, DASH) and downloads it itself. The button's menu has its qualities at once.",
+   "text": "<g1>yt-dlp 없이 동영상 스트리밍 다운로드:</g1> DDM은 웹 페이지 플레이어의 스트림(HLS, DASH)을 읽어 직접 다운로드합니다. 버튼 메뉴에서 바로 화질을 선택할 수 있습니다."
   },
   "8caba3a68088fa00": {
    "source": "Connections per file",
@@ -10077,6 +10145,10 @@
   "90c53d032e28403b": {
    "source": "The checked accent under the pointer",
    "text": "포인터 아래 선택된 강조"
+  },
+  "90ddd08fc85be7c3": {
+   "source": "<g1>Found at once:</g1> DDM finds your phones and other DDMs on the network by its name (mDNS), follows a changed address, and says how each paired device is connected, or why not, with the fix.",
+   "text": "<g1>빠른 기기 찾기:</g1> DDM은 이름(mDNS)으로 네트워크의 휴대폰과 다른 DDM을 찾습니다. 기기 주소가 바뀌어도 따라가며, 연결된 각 기기의 연결 상태를 알려 주고, 연결되지 않으면 이유와 해결 방법을 함께 표시합니다."
   },
   "90e8aa747b236f64": {
    "source": "Can I download without the browser extension? — Dannex Download Manager",
@@ -10942,6 +11014,10 @@
    "source": "(a grab running)",
    "text": "(실행 중인 수집)"
   },
+  "9dfc838f9d27d774": {
+   "source": "<g1>Streams that never give up:</g1> the network is waited for, a resume goes on with the stream it had, and every failure is said in plain words.",
+   "text": "<g1>끊겨도 계속 이어받는 스트림:</g1> 네트워크가 복구될 때까지 기다리며, 이어받기는 기존 스트림을 이어서 진행합니다. 모든 오류는 쉬운 말로 설명합니다."
+  },
   "9e0e5a0d4f9234b3": {
    "source": "Downloads → Find (Ctrl+F).",
    "text": "다운로드 → 찾기(Ctrl+F)."
@@ -11090,6 +11166,10 @@
    "source": "Tooltips' background",
    "text": "도구 설명 배경"
   },
+  "9ff214d4cc8ab379": {
+   "source": "Every new text in all 86 languages, and the phone app in the same languages.",
+   "text": "모든 새 텍스트는 86개 언어로 제공되며, 휴대폰 앱도 같은 언어로 제공됩니다."
+  },
   "9ff6e4c8afc7a630": {
    "source": "With <g1>Send downloads to → Dannex Download Manager on another computer</g1> in its options page (under <g2>More</g2>; off until you pair one with the code that DDM shows), the extension sends the address of each download it takes to that DDM of yours, over HTTPS, with the pairing's token; nothing else, and never to anyone else.",
    "text": "옵션 페이지(<g2>더 보기</g2> 아래. DDM이 보여 주는 코드로 페어링하기 전에는 꺼져 있음)에서 <g1>다운로드 보낼 위치 → 다른 컴퓨터의 Dannex Download Manager</g1>를 선택하면, 확장 프로그램은 가져오는 각 다운로드의 주소를 페어링 토큰과 함께 HTTPS로 사용자의 그 DDM에 보냅니다. 그 밖의 것은 보내지 않으며 다른 누구에게도 보내지 않습니다."
@@ -11105,6 +11185,10 @@
   "a013fbcc8d29e93b": {
    "source": "(the notification-area icon)",
    "text": "(알림 영역 아이콘)"
+  },
+  "a026d56049f5795d": {
+   "source": "<g1>Keys for a click's file:</g1> hold a key you choose (Options, or the extension's options) and DDM takes only the file a click leads to.",
+   "text": "<g1>클릭한 파일만 받는 키:</g1> 선택한 키(옵션 또는 확장 프로그램의 옵션)를 누른 채 클릭하면, DDM은 클릭한 링크의 파일만 다운로드합니다."
   },
   "a04886db62535b92": {
    "source": "A translation longer than the English ends in <g1>...</g1> where it doesn't fit; point at it to read it whole.",
@@ -12798,6 +12882,10 @@
    "source": "<g1>Add</g1>: a download's address or a magnet link, or a <x2/> file from the phone. Pick a <g3>Category</g3> (or let the file's type pick it), and <g4>When</g4>: <g5>Start now</g5>, or wait in a queue. A torrent is added with all its files, once DDM has read them (a magnet link can take a moment).",
    "text": "<g1>추가</g1>: 다운로드 주소 또는 마그넷 링크, 또는 휴대폰의 <x2/> 파일. <g3>범주</g3>를 선택하거나(파일 유형에 따라 선택하도록 허용) <g4>시기</g4>를 선택합니다: <g5>지금 시작</g5>하거나 대기열에서 기다립니다. DDM이 파일을 읽으면(마그넷 링크는 시간이 걸릴 수 있음) 모든 파일과 함께 토렌트가 추가됩니다."
   },
+  "b848e464f71cc666": {
+   "source": "<g1>Long names in Add torrent:</g1> a wider window, a Name column you can widen, names whole on hover, and whether what you ticked fits on the drive. Torrents of tens of thousands of files open at once.",
+   "text": "<g1>토렌트 추가의 긴 이름 표시:</g1> 창이 더 넓어지고, 너비를 조절할 수 있는 이름 열이 생겼으며, 마우스를 올리면 전체 이름이 보입니다. 선택한 항목이 드라이브에 들어가는지도 확인합니다. 수만 개 파일이 든 토렌트도 한 번에 열 수 있습니다."
+  },
   "b84ada2c25ba9d3b": {
    "source": "Install with the setup",
    "text": "설치 프로그램으로 설치"
@@ -12813,6 +12901,10 @@
   "b89df2939f6581e5": {
    "source": "Properties",
    "text": "속성"
+  },
+  "b8bdf9abbf2f2468": {
+   "source": "Dannex for Android",
+   "text": "Android용 Dannex"
   },
   "b8c67bcd89638709": {
    "source": "Downloads → Speed Limiter → Settings...: one speed for all of DDM.",
@@ -13270,6 +13362,10 @@
    "source": "Privacy policy — Dannex Download Manager",
    "text": "개인정보처리방침 — Dannex Download Manager"
   },
+  "c051d532e96e64ec": {
+   "source": "<g1>Your choice of torrent app:</g1> DDM opens .torrent files and magnet links only when you choose it, and never takes them back from another client.",
+   "text": "<g1>원하는 토렌트 앱 선택:</g1> DDM은 .torrent 파일과 자석 링크를 사용자가 선택했을 때만 엽니다. 다른 클라이언트가 이미 맡은 토렌트는 가져가지 않습니다."
+  },
   "c0588cff3fa8dcb7": {
    "source": "Batch download: an address with an asterisk, what replaces it, and the first, second and last file",
    "text": "일괄 다운로드: 별표가 포함된 주소, 별표를 대체할 내용, 첫 번째 파일, 두 번째 파일 및 마지막 파일"
@@ -13433,6 +13529,10 @@
   "c2de271b4bf47c85": {
    "source": "Open a drop-down list",
    "text": "드롭다운 목록 열기"
+  },
+  "c2e6562afe231b42": {
+   "source": "Tick the subtitles you want; tick Put them into the video to keep them inside the file.",
+   "text": "내려받고 싶은 자막을 선택하세요. 자막을 파일 안에 그대로 넣으려면 비디오에 포함을 선택하세요."
   },
   "c2eb0b003ef2cc84": {
    "source": "<g1>Sent to this phone</g1>: files sent from the computer (right-click a download → <g2>Send to</g2> → <g3>Phone</g3>), each with <g4>Save</g4>. A save cut off by the network goes on where it stopped.",
@@ -14206,10 +14306,6 @@
    "source": "Optionally, type a number in <g1>Files at most</g1> to download only the first ones the site lists. On most sites those are the newest. Leave it empty for all of them.",
    "text": "선택적으로, <g1>최대 파일 수</g1>에 숫자를 입력하여 사이트에 나열된 첫 번째 사진만 다운로드할 수 있습니다. 대부분의 사이트에서는 이것이 최신 사진입니다. 모든 사진을 다운로드하려면 비워두세요."
   },
-  "ccf432f5c2c618e6": {
-   "source": "Want subtitles? Pick a language in <g1>Subtitles</g1>. They're saved beside the video, or inside it if you tick <g2>Put them into the video</g2> (see <g3>Subtitles</g3>).",
-   "text": "자막을 받으려면 <g1>자막</g1>에서 언어를 선택하세요. 자막은 비디오와 같은 위치에 저장됩니다. <g2>비디오에 포함</g2>을 선택하면 비디오 안에 저장됩니다(<g3>자막</g3> 참조)."
-  },
   "cd1dd5e661b966c5": {
    "source": "<g1>ffmpeg</g1> (about 80 MB) joins a video and its sound when a site keeps them apart, which most sites do for the higher qualities, and turns the sound into an MP3, Opus or FLAC file. DDM checks it against the checksums its release publishes. On Linux and macOS DDM uses the system's ffmpeg: install it with your package manager (or Homebrew).",
    "text": "<g1>ffmpeg</g1>(약 80 MB)는 사이트가 동영상과 소리를 따로 두는 경우(대부분의 사이트가 높은 화질에서 그렇습니다) 둘을 합치고, 소리를 MP3, Opus, FLAC 파일로 변환합니다. DDM은 그 릴리스가 게시하는 체크섬과 대조합니다. Linux와 macOS에서 DDM은 시스템의 ffmpeg을 사용합니다. 패키지 관리자(또는 Homebrew)로 설치하세요."
@@ -14922,6 +15018,10 @@
    "source": "Yes. When a video has subtitles, the <g1>Subtitles</g1> list in the video window offers them: the uploader's languages and the site's automatic captions. They're saved beside the video as an <x2/> file, or put inside it with <g3>Put them into the video</g3>. See <g4>Subtitles</g4>.",
    "text": "예. 동영상에 자막이 있으면 동영상 창의 <g1>자막</g1> 목록에서 업로더가 제공한 언어와 사이트의 자동 생성 자막을 선택할 수 있습니다. 자막은 동영상 옆에 <x2/> 파일로 저장하거나 <g3>비디오에 포함</g3>을 사용해 동영상에 포함할 수 있습니다. <g4>자막</g4>을 참조하세요."
   },
+  "d797b2824880cc10": {
+   "source": "<g1>\"Finishing...\"</g1> while a video is joined or made an MP3, not a stuck 99.90%. YouTube's machine-translated subtitles are left out, so no video waits for them.",
+   "text": "<g1>\"마무리 중...\"</g1>: 동영상을 합치거나 MP3로 변환하는 동안 표시되며, 99.90%에서 멈춘 것처럼 보이지 않습니다. YouTube의 기계 번역 자막은 제외되므로 동영상이 자막을 기다리지 않습니다."
+  },
   "d7aa270da3e6b03f": {
    "source": "The download list with its columns: File Name, Q, Size, Status, Time left, Transfer rate and more",
    "text": "파일 이름, Q, 크기, 상태, 남은 시간, 전송률 등의 열이 있는 다운로드 목록"
@@ -15041,6 +15141,10 @@
   "d98730d2220f7083": {
    "source": "If DDM says it's up to date, there's nothing for you to do. The extension updates by itself through its store and can get ahead of the app for a while. Everything keeps working, and the message goes away with the next version of DDM.",
    "text": "DDM이 최신 버전이라고 표시되면 별도로 할 일은 없습니다. 확장 프로그램은 스토어를 통해 자동으로 업데이트되며, 앱보다 먼저 업데이트될 수 있습니다. 모든 기능은 계속 작동하며, 다음 DDM 버전에서 메시지가 사라집니다."
+  },
+  "d996d18cb71df28f": {
+   "source": "<g1>Why is it slow?</g1> also names a slow DNS server, a proxy and the Wi-Fi itself, each with its fix.",
+   "text": "<g1>속도가 느린 이유</g1>에서는 느린 DNS 서버, 프록시, Wi-Fi 자체도 알려주며, 각각의 해결 방법을 함께 안내합니다."
   },
   "d9b76e3e6afd2fa9": {
    "source": "<g1><g2>Download a video from a page</g2></g1> — pick a quality and save a video.",
@@ -15257,6 +15361,10 @@
   "dc31fc5af0863e55": {
    "source": "Many years of polish and compatibility fixes. DDM is new; if something you rely on is missing, <g1>ask for it</g1>.",
    "text": "오랜 세월의 다듬기와 호환성 수정이 있습니다. DDM은 새로운 프로그램이므로 의존하던 기능이 없다면 <g1>요청해 주세요</g1>."
+  },
+  "dc48107b231e4f5b": {
+   "source": "<g1>Several subtitles at once:</g1> tick as many languages as you want in <g2>Subtitles</g2>, the uploader's and automatic ones together.",
+   "text": "<g1>자막 여러 개 동시에:</g1> <g2>자막</g2>에서 원하는 언어를 원하는 만큼 선택할 수 있으며, 업로더가 만든 자막과 자동 생성 자막을 함께 받을 수 있습니다."
   },
   "dc75431952fc8673": {
    "source": "Today's files marked <x1/> are for macOS 11 and later, on Apple Silicon or Intel, and for Linux on x86-64: an AppImage for most distributions, a <x2/> for Ubuntu, Debian, Mint and Pop!_OS, an <x3/> for Fedora, openSUSE and RHEL, and a <x4/> of the plain programs. Please <g5>tell us how it went</g5>, good or bad.",
@@ -15970,6 +16078,10 @@
    "source": "Extracting archives",
    "text": "압축 파일 추출"
   },
+  "e62dad46bc36db68": {
+   "source": "<g1>Files both ways:</g1> the phone sends files to the computer (into the download folder, or a folder you pick, or asked each time), resumed after a drop. The computer sends files and links to a phone, which gets them when it is back.",
+   "text": "<g1>양방향 파일 전송:</g1> 휴대폰에서 컴퓨터로 파일을 보낼 수 있으며, 다운로드 폴더, 지정한 폴더 또는 매번 묻는 방식으로 저장할 수 있습니다. 연결이 끊기면 이어서 전송합니다. 컴퓨터에서 휴대폰으로 파일과 링크를 보낼 수 있으며, 휴대폰이 다시 연결되면 전달됩니다."
+  },
   "e644e4fe10f056ce": {
    "source": "Opening a download",
    "text": "다운로드 열기"
@@ -16057,10 +16169,6 @@
   "e796a2910760adb2": {
    "source": "<g1>Web page</g1>: the link leads to a page, not a file. It is unticked (and hidden with <g2>Hide web pages</g2>).",
    "text": "<g1>웹 페이지</g1>: 링크가 파일이 아니라 페이지로 이어집니다. 선택되지 않은 상태가 됩니다(<g2>웹 페이지 숨기기</g2>가 켜져 있으면 숨겨짐)."
-  },
-  "e798cd72cf3568c1": {
-   "source": "When the video has subtitles, the <g1>Subtitles</g1> list offers them: the uploader's own languages first (and <g2>All the uploader's</g2> when there are several), then the site's automatic captions, marked <g3>automatic</g3>. Of those, only the ones in the language spoken, in English and in your interface language are listed. The site's machine translations aren't: YouTube refuses them to download programs more often than not, which only slowed the download down and ended with a notice.",
-   "text": "비디오에 자막이 있으면 <g1>자막</g1> 목록에 자막이 표시됩니다. 먼저 업로더가 제공한 언어가 나오고(여러 개일 때는 <g2>업로더의 모든 자막</g2>도 나옵니다), 그다음에 사이트의 자동 자막이 <g3>자동</g3> 표시와 함께 나옵니다. 자동 자막 중에서는 음성 언어, 영어, 사용 중인 인터페이스 언어의 자막만 표시됩니다. 사이트의 기계 번역 자막은 표시되지 않습니다. YouTube는 대부분 다운로드 프로그램의 기계 번역 자막 요청을 거부하며, 이런 요청은 다운로드 속도만 늦추고 결국 알림으로 끝나기 때문입니다."
   },
   "e7a7f415761a49e1": {
    "source": "IDM's layout, your IDM list imported, free and open source. Compared with nine other free download managers.",
@@ -16233,6 +16341,10 @@
   "ea2dc0b7bc0c7854": {
    "source": "For one download",
    "text": "단일 다운로드에 대해"
+  },
+  "ea5e585b5ed06434": {
+   "source": "<g1>DDM on your phone:</g1> one app for every Android phone and tablet from Android 6, in One UI 9's look. Its own downloads (several connections, resumed after a restart, Wi-Fi only if you like, a schedule, folders per kind of file), torrents that play while they download, and Dannex Player with gestures, subtitles and picture in picture. A widget, a Quick Settings tile, and updates that download by themselves and install with a tap.",
+   "text": "<g1>휴대폰에서 DDM:</g1> Android 6 이상의 모든 Android 휴대폰과 태블릿에서 쓸 수 있는 하나의 앱이며, One UI 9 디자인을 따릅니다. 자체 다운로드 기능(여러 연결, 재시작 후 이어받기, 원하면 Wi-Fi에서만 다운로드, 예약, 파일 종류별 폴더)을 제공하며, 토렌트는 다운로드 중에도 재생됩니다. Dannex Player는 제스처, 자막, PIP(화면 속 화면)를 지원합니다. 위젯, 빠른 설정 타일, 자동으로 다운로드되고 한 번의 탭으로 설치되는 업데이트도 포함됩니다."
   },
   "ea73253f79a248d9": {
    "source": "DDM's Proxy / Socks settings are for web and FTP downloads. Torrents can use a SOCKS5 one too: set a <x1/> proxy in <g2>Options → Proxy / Socks</g2> and turn on <g3>Use the proxy</g3> in Torrent settings. The proxy covers connections to peers and web trackers only, so with it DDM turns off the DHT, local peer discovery, incoming connections and UDP trackers; it opens no UDP socket toward the network at all. If the proxy is gone from Proxy / Socks while that switch is on, torrents don't start rather than go around it.",
@@ -16637,6 +16749,10 @@
   "f09d8616ab007182": {
    "source": "The device's iroh NodeId, for reach from anywhere: <x1/> DDM's own",
    "text": "원격 접속을 위한 기기의 iroh NodeId: <x1/> DDM 자체"
+  },
+  "f0cacf990fa7c8ae": {
+   "source": "<g1>YouTube faster, and a third of the size:</g1> a quality takes the video's own file before its HLS stream. YouTube's HLS formats (its 1080p \"Premium\" among them) are two to three times the size and come as thousands of small pieces: an hour of 1080p is now about 640 MB, where it could be 2 GB, and it comes as one file over several connections.",
+   "text": "<g1>YouTube 다운로드 더 빠르고 용량은 3분의 1로:</g1> 화질을 고르면 HLS 스트림 대신 동영상 원본 파일을 먼저 사용합니다. YouTube의 HLS 형식(1080p \"Premium\" 포함)은 용량이 2~3배 크고 작은 조각 수천 개로 나뉩니다. 1080p 한 시간 분량이 이전에는 2GB였을 수 있었지만, 이제 약 640MB이며 여러 연결을 통해 하나의 파일로 받습니다."
   },
   "f0e933d37db8b9a1": {
    "source": "<g1>Cursor</g1>: the same <x2/> entry as Claude Desktop's, in <x3/> (or add it in Cursor's MCP settings).",
@@ -17185,6 +17301,10 @@
   "f9a2daf6315effed": {
    "source": "Hold the pointer over it: its tip lists each running download with how far it is and how fast it goes (as many as the tip holds, the rest counted).",
    "text": "포인터를 올리면 툴팁에 실행 중인 각 다운로드가 진행률과 속도와 함께 나열됩니다(툴팁에 들어가는 만큼 표시하고 나머지는 개수로 표시)."
+  },
+  "f9a812520be0bf98": {
+   "source": "DDM's questions and <g1>Download complete</g1> no longer float above other programs.",
+   "text": "DDM의 질문 창과 <g1>다운로드 완료</g1> 알림이 다른 프로그램 위에 떠 있지 않습니다."
   },
   "f9ac7972491f9f33": {
    "source": "Replaces the AppImage, or the programs in their folder. In a folder you can't change (<x1/>), your system asks for your password.",

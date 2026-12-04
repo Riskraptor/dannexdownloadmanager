@@ -1046,6 +1046,10 @@
    "source": "Connection",
    "text": "Connessione"
   },
+  "0e662e4ceb3c2176": {
+   "source": "<g1>Between your computers:</g1> a torrent asks your paired DDMs first, and LAN Boost also works over a cable straight between two computers.",
+   "text": "<g1>Tra i tuoi computer:</g1> un torrent chiede prima ai tuoi DDM abbinati, e LAN Boost funziona anche con un cavo diretto tra due computer."
+  },
   "0e703708311ea645": {
    "source": "The thin edge around a country's flag",
    "text": "Il bordo sottile intorno alla bandiera di un paese"
@@ -1565,6 +1569,10 @@
   "15d7674516a26804": {
    "source": "<g1>GitHub, to check for updates.</g1> Each time it starts, and once a day while it stays open, DDM asks GitHub's public API for the latest release of DDM (<x2/>). The request carries DDM's version in its User-Agent and nothing else. Turn the check off in <g3>Help → Check for updates</g3> (<g4>Check for updates at every start</g4>). If you choose <g5>Update now</g5>, DDM downloads the new version's file and its signed checksum list from the same GitHub release. GitHub's own privacy statement applies to these requests.",
    "text": "<g1>GitHub, per la verifica degli aggiornamenti.</g1> Ogni volta che si avvia, e una volta al giorno mentre resta aperto, DDM chiede all'API pubblica di GitHub l'ultima release di DDM (<x2/>). La richiesta contiene la versione di DDM nel suo User-Agent e nient'altro. Disattiva la verifica in <g3>Guida → Verifica aggiornamenti</g3> (<g4>Verifica aggiornamenti a ogni avvio</g4>). Se scegli <g5>Aggiorna ora</g5>, DDM scarica il file della nuova versione e il suo elenco firmato dei checksum dalla stessa release di GitHub. L'informativa sulla privacy di GitHub si applica a queste richieste."
+  },
+  "15d7841aa87a3cf7": {
+   "source": "<g1>Better file names:</g1> a link without a name gets its file type's extension, and a page's title loses the site's name (\"Artist - Title\").",
+   "text": "<g1>Nomi dei file migliori:</g1> un link senza nome riceve l'estensione del suo tipo di file, e il titolo di una pagina perde il nome del sito (\"Artista - Titolo\")."
   },
   "15d7cb52349dafbe": {
    "source": "Firefox 140 or later is needed. Open <g1>Dannex Download Manager on addons.mozilla.org</g1> (DDM's <g2>Add Dannex Download Manager to your browser</g2> window opens it) and click <g3>Add to Firefox</g3>: it installs for good, and Firefox keeps it updated. Zen and LibreWolf install it from the same page.",
@@ -2277,6 +2285,10 @@
   "1f98be990d8acb5c": {
    "source": "A torrent's progress window on its Pieces tab: a square for each piece, filled once it's here.",
    "text": "La finestra di avanzamento di un torrent nella scheda Parti: un quadrato per ogni parte, che si riempie quando la parte è arrivata."
+  },
+  "1fa4f6c40f58fee5": {
+   "source": "<g1>Torrent search:</g1> torrents DDM finds on the BitTorrent network, kept and searched on your computer, results as you type, <g2>Add torrent</g2> or <g3>Watch now</g3> in one click. Off until you turn it on, within the speed and disk room you set.",
+   "text": "<g1>Ricerca torrent:</g1> torrent che DDM trova sulla rete BitTorrent, conservati e cercati sul tuo computer, risultati mentre digiti, <g2>Aggiungi torrent</g2> o <g3>Guarda ora</g3> con un solo clic. Disattivata finché non la attivi, entro la velocità e lo spazio su disco che imposti."
   },
   "1faf210450b3be53": {
    "source": "Right-click a link, a video, a sound or a picture and choose <g1>Download with DDM</g1>. DDM downloads it whatever its type: you asked for it, so the file types list and the excluded sites don't apply here (they only decide which downloads DDM takes over by itself). A video that plays as a stream goes to the <g2>Download video</g2> window with the stream its player loaded (HLS or DASH), as the <g3>button over videos</g3> sends it, with your cookies for the stream's server and the page as the referrer.",
@@ -3170,6 +3182,10 @@
    "source": "A channel is listed 50 videos at a time, newest first. <g1>Load more</g1> lists the next 50.",
    "text": "I video di un canale vengono elencati 50 alla volta, dai più recenti. <g1>Carica altro</g1> elenca i 50 successivi."
   },
+  "2cc25a235c31b550": {
+   "source": "setup.exe · Windows 10 and 11, 64-bit",
+   "text": "setup.exe · Windows 10 e 11, 64 bit"
+  },
   "2ce984608b61ca9b": {
    "source": "<g1>Browse</g1> — open its folder in Explorer.",
    "text": "<g1>Sfoglia</g1>: apri la sua cartella in Esplora file."
@@ -3617,10 +3633,6 @@
   "33af7ad4953498d9": {
    "source": "With <g1>Options → General → Offer to download links copied to the clipboard</g1> ticked (it is, unless you turned it off), when you copy a link to a file type in <g2>Options → File types</g2> (ZIP, EXE, MP4, PDF and many more), <g3>Download File Info</g3> opens with it filled in, ready for <g4>Start Download</g4>. A copied magnet link opens <g5>Add torrent</g5> (while <x6/> is in the list). Links to other pages are left alone. With <g7>Options → Downloads → Show Download File Info first</g7> off, the download starts at once instead. Only links copied while DDM runs are taken, never one that was already there.",
    "text": "Con <g1>Opzioni → Generale → Proponi di scaricare i collegamenti copiati negli Appunti</g1> selezionato (lo è, a meno che tu non l'abbia disattivato), quando copi un link a un tipo di file presente in <g2>Opzioni → Tipi di file</g2> (ZIP, EXE, MP4, PDF e molti altri), si apre <g3>Informazioni sul file da scaricare</g3> con il link già inserito, pronto per <g4>Avvia download</g4>. Un link magnet copiato apre <g5>Aggiungi torrent</g5> (finché <x6/> è nell'elenco). I link ad altre pagine vengono ignorati. Con <g7>Opzioni → Download → Mostra prima Informazioni sul file da scaricare</g7> disattivato, il download parte subito. Vengono presi solo i link copiati mentre DDM è in esecuzione, mai uno che era già presente."
-  },
-  "33cb6035f72e6370": {
-   "source": "Choose the subtitles; tick Put them into the video to keep them inside the file.",
-   "text": "Scegli i sottotitoli; seleziona Incorporali nel video per mantenerli all'interno del file."
   },
   "33d6f575341396ad": {
    "source": "<g1>Peers</g1> — the computers you are downloading from and sharing with, the busiest first: each one's country (its flag; point at it for the name), address, program and how it is connected when that isn't plain TCP (<g2>uTP</g2>, or through your proxy), how fast data comes from it and goes to it, and how much you received from it and sent to it.",
@@ -4366,6 +4378,10 @@
    "source": "<g1>Continue</g1> (when the last run stopped early) explores further, from where it stopped.",
    "text": "<g1>Continua</g1> (quando l'ultima esecuzione si è fermata prima) esplora ancora, da dove si era fermata."
   },
+  "3ec11f2442538565": {
+   "source": "<g1>Refresh download address, as IDM and more:</g1> DDM first looks for the new link itself on the page the download came from. Else it opens that page in its browser and the download waits: the link you click there (or copy, or give Add URL, or send from your phone) takes its place and it goes on, with no second download. It's offered right on an expired link's error.",
+   "text": "<g1>Aggiorna indirizzo del download, come IDM e altro:</g1> DDM cerca prima da solo il nuovo link nella pagina da cui proviene il download. Altrimenti apre quella pagina nel suo browser e il download attende: il link su cui fai clic lì (oppure che copi, o che dai ad Aggiungi URL, o che invii dal telefono) prende il suo posto e il download prosegue, senza un secondo download. L'opzione compare subito nell'errore di un link scaduto."
+  },
   "3ee03edd2cd46743": {
    "source": "Dannex Download Manager news",
    "text": "Notizie su Dannex Download Manager"
@@ -4758,10 +4774,6 @@
    "source": "Download a file — Dannex Download Manager help",
    "text": "Scaricare un file | Guida di Dannex Download Manager"
   },
-  "4363fe32b72fa9dd": {
-   "source": "setup.exe · 23.4 MB · Windows 10 and 11, 64-bit",
-   "text": "setup.exe · 23,4 MB · Windows 10 e 11, 64 bit"
-  },
   "436bac2c4f3d3f4c": {
    "source": "<g1>Downloads → Start queue</g1> and <g2>Downloads → Stop queue</g2> list them too.",
    "text": "<g1>Download → Avvia coda</g1> e <g2>Download → Interrompi coda</g2> elencano anch'essi tutte le code."
@@ -5094,6 +5106,10 @@
    "source": "The other copy: opens the status page",
    "text": "L'altra copia: apre la pagina di stato"
   },
+  "4954879a0dbc8ebc": {
+   "source": "<g1>Get the app:</g1> once after this update, a card in the main window's corner shows a QR code that installs it (also <g2>Help → Dannex for Android...</g2>).",
+   "text": "<g1>Installa l'app:</g1> una sola volta dopo questo aggiornamento, un riquadro nell'angolo della finestra principale mostra un codice QR per installarla (oppure vai su <g2>Guida → Dannex per Android...</g2>)."
+  },
   "496824c1c724a940": {
    "source": "is <x1/>, <x2/> or <x3/>. A theme in a folder of its own (<x4/>) can bring its icons in <x5/> and <x6/>, each named for what it shows (<x7/>, <x8/>); <x9/> ones take the theme's text colour.",
    "text": "è <x1/>, <x2/> o <x3/>. Un tema in una propria cartella (<x4/>) può portare le sue icone in <x5/> e <x6/>, ciascuna nominata per ciò che mostra (<x7/>, <x8/>); quelle <x9/> prendono il colore del testo del tema."
@@ -5277,6 +5293,10 @@
   "4bc7c6a79cbe0420": {
    "source": "Downloads are slow",
    "text": "I download sono lenti"
+  },
+  "4bd25dd6b0b721f6": {
+   "source": "setup.exe · about 20 MB · Windows 10 and 11, 64-bit",
+   "text": "setup.exe · circa 20 MB · Windows 10 e 11, 64 bit"
   },
   "4bd284ee80f6799e": {
    "source": "<g1>Experimental:</g1> built from each service's public API documentation, not yet confirmed with a real paid account. AllDebrid's answers were also checked against its real API with the public demo key from its documentation, which answers with sample data, not a real file. If something doesn't work with your account, please <g2>open an issue</g2> (never paste your token or key in it).",
@@ -5806,6 +5826,10 @@
    "source": "(which video; its hash from the disk or a torrent's first and last pieces; saved subtitles in a torrent's next play), <x1/> (the search and the pick on the runtime, saved, loaded into the playing player with <x2/>), <x3/>, <x4/> (the person's OpenSubtitles key), <x5/> (<x6/>; the key and password in the keychain), <x7/> (<x8/>), <x9/>; the main window's side is <x10/>, the player's <x11/> and",
    "text": "(quale video; il suo hash dal disco o dal primo e dall'ultimo pezzo di un torrent; i sottotitoli salvati alla riproduzione successiva di un torrent), <x1/> (la ricerca e la scelta sul runtime, salvata, caricata nel player in riproduzione con <x2/>), <x3/>, <x4/> (la chiave OpenSubtitles della persona), <x5/> (<x6/>; la chiave e la password nel portachiavi), <x7/> (<x8/>), <x9/>; il lato della finestra principale è <x10/>, quello del player <x11/> e"
   },
+  "53b376d65b94fa03": {
+   "source": "<g1>The extension's button:</g1> one click turns DDM off or on, like IDM's, with no panel in between. The page's video and all its links are on its right-click menu.",
+   "text": "<g1>Il pulsante dell'estensione:</g1> un clic attiva o disattiva DDM, come in IDM, senza pannelli in mezzo. Il video della pagina e tutti i suoi link sono nel menu del clic destro."
+  },
   "53bd9608da719237": {
    "source": "<g1>View → Theme</g1> changes DDM's look at once, keeping its layout:",
    "text": "<g1>Visualizza → Tema</g1> cambia l'aspetto di DDM all'istante, mantenendone il layout:"
@@ -6189,6 +6213,10 @@
   "58bec232807ab18d": {
    "source": "The progress window in detail →",
    "text": "La finestra di avanzamento in dettaglio →"
+  },
+  "58d04d32b86c02ec": {
+   "source": "When the video has subtitles, the <g1>Subtitles</g1> list offers them: the uploader's own languages first (and <g2>All the uploader's</g2> when there are several), then the site's automatic captions, marked <g3>automatic</g3>. Tick as many as you want: the list stays open while you tick, and shows the ones ticked once closed. A language ticked twice, the uploader's and the automatic one, comes as the uploader's. Of those, only the ones in the language spoken, in English and in your interface language are listed. The site's machine translations aren't: YouTube refuses them to download programs more often than not, which only slowed the download down and ended with a notice.",
+   "text": "Quando il video ha dei sottotitoli, l'elenco <g1>Sottotitoli</g1> li propone: prima quelli dell'autore nelle sue lingue (e <g2>Tutti quelli dell'autore</g2> quando sono più di uno), poi i sottotitoli automatici del sito, contrassegnati con <g3>automatici</g3>. Seleziona quanti ne vuoi: l'elenco resta aperto mentre selezioni e mostra quelli selezionati una volta chiuso. Una lingua selezionata due volte, quella dell'autore e quella automatica, viene considerata come quella dell'autore. Di questi, vengono elencati solo quelli nella lingua parlata, in inglese e nella lingua dell'interfaccia. Non vengono elencate le traduzioni automatiche del sito: YouTube, il più delle volte, ne rifiuta il download ai programmi, che quindi rallenterebbero solo il download e terminerebbero con un avviso."
   },
   "5907394a8d0d09ef": {
    "source": "<g1>Breeze</g1>: KDE Plasma's look: rounded corners, buttons and boxes that take the accent's edge under the pointer or when focused, KDE's check boxes and focus frame, KDE's title bar with the title centred and round buttons (on Windows, where DDM draws it), and KDE's Breeze icons.",
@@ -7514,6 +7542,10 @@
    "source": "Some torrents also name web servers that have their files (a <x1/>, \"web seeds\"): the Internet Archive's torrents, many Linux distributions' and game patches'. DDM downloads from them too, alongside the peers, and a torrent with no peer at all still comes whole from its web seeds. Each web seed shows in the <g2>Peers</g2> tab as a peer on your own computer (<x3/>), and its pieces are checked like any peer's: a server with a damaged copy can't spoil the file, and one that keeps failing is left alone for a while. Web seeds need <g4>Accept incoming connections</g4> in <g5>Torrent settings</g5> (on unless you turned it off) and aren't used through a SOCKS5 proxy. A web seed on your computer or your local network is never contacted, as for trackers. A magnet link's web seeds (<x6/>) are used the same way once its file list has come. Not supported: the older Hoffman-style <x7/> (BEP 17).",
    "text": "Alcuni torrent indicano anche server web che hanno i loro file (un <x1/>, \"seeder web\"): i torrent di Internet Archive, quelli di molte distribuzioni Linux e le patch dei giochi. DDM scarica anche da loro, insieme ai peer, e un torrent senza alcun peer arriva comunque intero dai suoi seeder web. Ogni seeder web appare nella scheda <g2>Peer</g2> come un peer sul tuo computer (<x3/>), e le sue parti vengono verificate come quelle di qualsiasi peer: un server con una copia danneggiata non può rovinare il file, e uno che continua a fallire viene lasciato stare per un po'. I seeder web richiedono <g4>Accetta connessioni in ingresso</g4> in <g5>Impostazioni torrent</g5> (attivo, salvo che tu l'abbia disattivato) e non vengono usati tramite un proxy SOCKS5. Un seeder web sul tuo computer o sulla tua rete locale non viene mai contattato, come per i tracker. I seeder web di un link magnet (<x6/>) vengono usati allo stesso modo una volta arrivato il loro elenco di file. Non supportato: il vecchio <x7/> in stile Hoffman (BEP 17)."
   },
+  "6c283ad5ffdaefcf": {
+   "source": "Want subtitles? Tick one language or more in <g1>Subtitles</g1>. They're saved beside the video, or inside it if you tick <g2>Put them into the video</g2> (see <g3>Subtitles</g3>).",
+   "text": "Vuoi i sottotitoli? Seleziona una o più lingue in <g1>Sottotitoli</g1>. Vengono salvati accanto al video oppure al suo interno, se selezioni <g2>Incorporali nel video</g2> (vedi <g3>Sottotitoli</g3>)."
+  },
   "6c3f212815d49846": {
    "source": "Speed, measured by the clock",
    "text": "Velocità, misurata con il cronometro"
@@ -7669,6 +7701,10 @@
   "6e7548052a98a59e": {
    "source": "<g1>The video window opens instead:</g1> the address is a video's page. See <g2>Download a video from a page</g2>.",
    "text": "<g1>Si apre invece la finestra del video:</g1> l'indirizzo è la pagina di un video. Vedi <g2>Scaricare un video da una pagina</g2>."
+  },
+  "6e811d216d348571": {
+   "source": "<g1>Dannex Player for any file:</g1> Open with, the default player, or <g2>Tasks → Play a file</g2>; its own controls, and a torrent's start says how many peers it waits for.",
+   "text": "<g1>Dannex Player per qualsiasi file:</g1> Apri con, il lettore predefinito, oppure <g2>Attività → Avvia un file</g2>; con i propri comandi, e l'avvio di un torrent indica quanti peer attende."
   },
   "6e889ba993e6995d": {
    "source": "The categories tree's background",
@@ -7933,6 +7969,10 @@
   "728bd7ce41011436": {
    "source": "Android 6 and later, on every processor, phones and tablets. The app is about 43 MB. It isn't on Google Play yet, so Google Play Protect may recommend scanning it first, when you install it and when it updates: choose <g1>Scan app</g1>, then <g2>Install</g2> once it says the app looks safe.",
    "text": "Android 6 e versioni successive, su tutti i processori, telefoni e tablet. L'app pesa circa 43 MB. Non è ancora disponibile su Google Play, quindi Google Play Protect potrebbe consigliare di analizzarla prima: quando la installi e quando si aggiorna, scegli <g1>Analizza app</g1>, poi fai clic su <g2>Installa</g2> appena indica che l'app sembra sicura."
+  },
+  "7297ca101de5145e": {
+   "source": "The list couldn't be read from GitHub when this page was built. Everyone is on GitHub meanwhile, in the project's <g1>pull requests</g1> and <g2>issues</g2>.",
+   "text": "Quando è stata creata questa pagina, non era possibile leggere l'elenco da GitHub. Nel frattempo, tutti sono su GitHub, nelle <g1>richieste pull</g1> e nelle <g2>issue</g2> del progetto."
   },
   "729a19fc6ce418f9": {
    "source": "Reporting problems",
@@ -8238,6 +8278,10 @@
    "source": "<g1>Off</g1> (the default) — yt-dlp gets cookies only from the browser's extension, when you use the button over a video.",
    "text": "<g1>Disattivato</g1> (impostazione predefinita): yt-dlp ottiene i cookie solo dall'estensione del browser, quando usi il pulsante sopra un video."
   },
+  "76bf9a51928562fa": {
+   "source": "<g1>A temporary folder of its own, as in IDM:</g1> unfinished downloads wait in DDM's own folder, so your folders show only finished files.",
+   "text": "<g1>Una cartella temporanea propria, come in IDM:</g1> i download non completati attendono nella cartella di DDM, così le tue cartelle mostrano solo i file completati."
+  },
   "76ce76c1e1586496": {
    "source": "The window freezes or draws wrongly",
    "text": "La finestra si blocca o viene visualizzata in modo errato"
@@ -8309,6 +8353,10 @@
   "77efacf2c131fb24": {
    "source": "Closed to the notification area, DDM gives its memory back to Windows: <g1>Memory</g1> drops to under 10 MB within seconds and stays low while it waits. Downloads, queues and the scheduler go on as before. The list of every language (<g2>View → Language</g2>) loads fonts for every script while it's open; DDM lets them go when it closes.",
    "text": "Chiuso nell'area di notifica, DDM restituisce la sua memoria a Windows: <g1>Memoria</g1> scende a meno di 10 MB in pochi secondi e rimane bassa mentre attende. Download, code e Pianificatore continuano come prima. L'elenco di tutte le lingue (<g2>Visualizza → Lingua</g2>) carica i font per ogni sistema di scrittura mentre è aperto; DDM li rilascia quando si chiude."
+  },
+  "77f653bdc1a8d009": {
+   "source": "<g1>Your computers, from anywhere:</g1> pair a phone with the QR code in <g2>Options → Remote</g2>, and it reaches DDM at home or on mobile data, behind any router, with nothing to set up. Add downloads, search torrents, and play the computer's downloads on the phone, even one still downloading.",
+   "text": "<g1>I tuoi computer, da ovunque:</g1> abbina un telefono con il codice QR in <g2>Opzioni → Remoto</g2>: raggiunge DDM a casa o con la rete mobile, dietro qualsiasi router, senza nulla da configurare. Aggiungi download, cerca torrent e riproduci sul telefono i download del computer, anche quelli ancora in corso."
   },
   "7813c4b8661ca90d": {
    "source": "<g1>Image galleries</g1><g2>Paste a gallery's address and DDM saves all its pictures into a folder of their own.</g2>",
@@ -8658,6 +8706,10 @@
    "source": "Torrents",
    "text": "Torrent"
   },
+  "7c09643f93582a97": {
+   "source": "<g1>Never gives up on the network:</g1> after an hour without it, downloads keep trying every two minutes and go on at once when it's back. Connections that dropped in a blip, or that a busy server turned away, are opened again.",
+   "text": "<g1>Non si arrende mai con la rete:</g1> dopo un'ora senza rete, i download continuano a riprovare ogni due minuti e riprendono subito quando la rete torna. Le connessioni cadute per un attimo, o rifiutate da un server occupato, vengono riaperte."
+  },
   "7c13b99aeb6bd7c5": {
    "source": "A playlist is listed whole, as its videos come in: the line above the list says how far it is (\"Listing the videos: 1,200 of 6,000\"). <g1>Stop listing</g1> keeps the ones listed so far, and <g2>List the rest</g2> carries on from there. If the site stops answering part-way (YouTube may, when it's asked too often), the window says after how many videos and why, and <g3>List the rest</g3> tries again from there.",
    "text": "Una playlist viene elencata per intero, man mano che i video vengono caricati: la riga sopra l'elenco indica a che punto si trova (\"Elenco dei video: 1.200 di 6.000\"). <g1>Interrompi l'elenco</g1> mantiene quelli elencati finora, e <g2>Elenca i restanti</g2> riprende da lì. Se il sito smette di rispondere a metà (YouTube potrebbe farlo, se interrogato troppo spesso), la finestra indica dopo quanti video e perché, e <g3>Elenca i restanti</g3> riprova da lì."
@@ -8946,6 +8998,10 @@
    "source": "Every download with its progress, the queues, the categories, the free space",
    "text": "Ogni download con il suo avanzamento, le code, le categorie, lo spazio libero"
   },
+  "804ee450e03b035f": {
+   "source": "<g1>uTP</g1>, a magnet link's own peers, web seeds and files; each tracker's seeds and peers, each peer's country and speeds; private and BitTorrent v2-only torrents say so.",
+   "text": "<g1>uTP</g1>, i peer propri di un link magnet, web seed e file; i seed e i peer di ogni tracker, il paese e le velocità di ogni peer; i torrent privati e quelli solo BitTorrent v2 lo indicano."
+  },
   "806bd0646731ef21": {
    "source": "Fields (besides <x1/>)",
    "text": "Campi (oltre a <x1/>)"
@@ -9097,6 +9153,10 @@
   "822c4a22d0875eb6": {
    "source": "Network adapter",
    "text": "Scheda di rete"
+  },
+  "822cff04e05d6c29": {
+   "source": "Dannex Player and the browser",
+   "text": "Dannex Player e il browser"
   },
   "82307048c3a0ae3d": {
    "source": "Wait while DDM looks the page up. The list of qualities appears, best first, with <g1>Audio only</g1> at the end: the sound as the site has it, then as an MP3 at its best variable bitrate or at 320, 256, 192 or 128 kbps. (DDM's video tools, yt-dlp and ffmpeg, came with it. If they haven't arrived yet, because the computer was offline, the window says <g2>Getting ready...</g2> and looks the page up as soon as it can. On Linux and macOS DDM uses the system's ffmpeg: without it, you get the qualities that come with their sound, and no MP3.)",
@@ -9706,6 +9766,10 @@
    "source": "Videos",
    "text": "Video"
   },
+  "8a43b7f6bf32f446": {
+   "source": "<g1>Firefox:</g1> the extension is on addons.mozilla.org: <g2>Add to Firefox</g2> installs it for good, and Firefox keeps it updated. DDM's window for adding the extension opens its page.",
+   "text": "<g1>Firefox:</g1> l'estensione è su addons.mozilla.org: <g2>Aggiungi a Firefox</g2> la installa in modo permanente, e Firefox la tiene aggiornata. La finestra di DDM per aggiungere l'estensione apre la sua pagina."
+  },
   "8a44bb004f34a088": {
    "source": "Any other page address that turns out to be a web page, not a file, is offered to the video window too.",
    "text": "Anche qualsiasi altro indirizzo che rimanda a una pagina web, anziché a un file, viene proposto nella finestra del video."
@@ -9861,6 +9925,10 @@
   "8c9a12e93a193e44": {
    "source": "In Firefox",
    "text": "In Firefox"
+  },
+  "8ca585a5c7dba7ee": {
+   "source": "<g1>Streaming videos without yt-dlp:</g1> DDM reads a page player's stream (HLS, DASH) and downloads it itself. The button's menu has its qualities at once.",
+   "text": "<g1>Streaming video senza yt-dlp:</g1> DDM legge lo stream del lettore di una pagina (HLS, DASH) e lo scarica da solo. Il menu del pulsante mostra subito le sue qualità."
   },
   "8caba3a68088fa00": {
    "source": "Connections per file",
@@ -10077,6 +10145,10 @@
   "90c53d032e28403b": {
    "source": "The checked accent under the pointer",
    "text": "Il colore principale selezionato, sotto il puntatore"
+  },
+  "90ddd08fc85be7c3": {
+   "source": "<g1>Found at once:</g1> DDM finds your phones and other DDMs on the network by its name (mDNS), follows a changed address, and says how each paired device is connected, or why not, with the fix.",
+   "text": "<g1>Trovati subito:</g1> DDM trova i tuoi telefoni e altri DDM in rete tramite il loro nome (mDNS), segue un indirizzo cambiato e indica come è collegato ogni dispositivo abbinato, o perché non lo è, con la soluzione."
   },
   "90e8aa747b236f64": {
    "source": "Can I download without the browser extension? — Dannex Download Manager",
@@ -10938,6 +11010,10 @@
    "source": "(a grab running)",
    "text": "(un'acquisizione in corso)"
   },
+  "9dfc838f9d27d774": {
+   "source": "<g1>Streams that never give up:</g1> the network is waited for, a resume goes on with the stream it had, and every failure is said in plain words.",
+   "text": "<g1>Stream che non si arrendono mai:</g1> la rete viene attesa, una ripresa prosegue con lo stream che aveva, e ogni errore viene spiegato con parole semplici."
+  },
   "9e0e5a0d4f9234b3": {
    "source": "Downloads → Find (Ctrl+F).",
    "text": "Download → Trova (Ctrl+F)."
@@ -11086,6 +11162,10 @@
    "source": "Tooltips' background",
    "text": "Sfondo delle descrizioni comandi"
   },
+  "9ff214d4cc8ab379": {
+   "source": "Every new text in all 86 languages, and the phone app in the same languages.",
+   "text": "Ogni nuovo testo in tutte le 86 lingue, e l'app per il telefono nelle stesse lingue."
+  },
   "9ff6e4c8afc7a630": {
    "source": "With <g1>Send downloads to → Dannex Download Manager on another computer</g1> in its options page (under <g2>More</g2>; off until you pair one with the code that DDM shows), the extension sends the address of each download it takes to that DDM of yours, over HTTPS, with the pairing's token; nothing else, and never to anyone else.",
    "text": "Con <g1>Invia i download a → Dannex Download Manager su un altro computer</g1> nella sua pagina delle opzioni (in <g2>Altro</g2>; disattivato finché non ne abbini uno con il codice che DDM mostra), l'estensione invia l'indirizzo di ogni download che cattura a quel tuo DDM, tramite HTTPS, con il token dell'abbinamento; nient'altro, e mai a nessun altro."
@@ -11101,6 +11181,10 @@
   "a013fbcc8d29e93b": {
    "source": "(the notification-area icon)",
    "text": "(l'icona nell'area di notifica)"
+  },
+  "a026d56049f5795d": {
+   "source": "<g1>Keys for a click's file:</g1> hold a key you choose (Options, or the extension's options) and DDM takes only the file a click leads to.",
+   "text": "<g1>Tasti per il file di un clic:</g1> tieni premuto un tasto a tua scelta (in Opzioni, oppure nelle opzioni dell'estensione) e DDM prende solo il file a cui porta un clic."
   },
   "a04886db62535b92": {
    "source": "A translation longer than the English ends in <g1>...</g1> where it doesn't fit; point at it to read it whole.",
@@ -12802,6 +12886,10 @@
    "source": "<g1>Add</g1>: a download's address or a magnet link, or a <x2/> file from the phone. Pick a <g3>Category</g3> (or let the file's type pick it), and <g4>When</g4>: <g5>Start now</g5>, or wait in a queue. A torrent is added with all its files, once DDM has read them (a magnet link can take a moment).",
    "text": "<g1>Aggiungi</g1>: l'indirizzo di un download o un link magnet, oppure un file <x2/> dal telefono. Scegli una <g3>Categoria</g3> (o lascia che sia il tipo di file a sceglierla) e <g4>Quando</g4>: <g5>Avvia ora</g5> o l'attesa in una coda. Un torrent viene aggiunto con tutti i suoi file, quando DDM li ha letti (con un link magnet può volerci un momento)."
   },
+  "b848e464f71cc666": {
+   "source": "<g1>Long names in Add torrent:</g1> a wider window, a Name column you can widen, names whole on hover, and whether what you ticked fits on the drive. Torrents of tens of thousands of files open at once.",
+   "text": "<g1>Nomi lunghi in Aggiungi torrent:</g1> una finestra più larga, una colonna Nome che puoi allargare, nomi completi al passaggio del mouse e un controllo se ciò che hai selezionato entra nel disco. I torrent con decine di migliaia di file si aprono subito."
+  },
   "b84ada2c25ba9d3b": {
    "source": "Install with the setup",
    "text": "Installa con il programma di installazione"
@@ -12817,6 +12905,10 @@
   "b89df2939f6581e5": {
    "source": "Properties",
    "text": "Proprietà"
+  },
+  "b8bdf9abbf2f2468": {
+   "source": "Dannex for Android",
+   "text": "Dannex per Android"
   },
   "b8c67bcd89638709": {
    "source": "Downloads → Speed Limiter → Settings...: one speed for all of DDM.",
@@ -13274,6 +13366,10 @@
    "source": "Privacy policy — Dannex Download Manager",
    "text": "Informativa sulla privacy | Dannex Download Manager"
   },
+  "c051d532e96e64ec": {
+   "source": "<g1>Your choice of torrent app:</g1> DDM opens .torrent files and magnet links only when you choose it, and never takes them back from another client.",
+   "text": "<g1>La tua scelta di app per i torrent:</g1> DDM apre i file .torrent e i link magnet solo quando lo scegli, e non li sottrae mai a un altro client."
+  },
   "c0588cff3fa8dcb7": {
    "source": "Batch download: an address with an asterisk, what replaces it, and the first, second and last file",
    "text": "Download in batch: un indirizzo con un asterisco, cosa lo sostituisce, e il primo, il secondo e l'ultimo file"
@@ -13437,6 +13533,10 @@
   "c2de271b4bf47c85": {
    "source": "Open a drop-down list",
    "text": "Apri un menu a discesa"
+  },
+  "c2e6562afe231b42": {
+   "source": "Tick the subtitles you want; tick Put them into the video to keep them inside the file.",
+   "text": "Seleziona i sottotitoli che vuoi; seleziona Incorporali nel video per conservarli dentro il file."
   },
   "c2eb0b003ef2cc84": {
    "source": "<g1>Sent to this phone</g1>: files sent from the computer (right-click a download → <g2>Send to</g2> → <g3>Phone</g3>), each with <g4>Save</g4>. A save cut off by the network goes on where it stopped.",
@@ -14210,10 +14310,6 @@
    "source": "Optionally, type a number in <g1>Files at most</g1> to download only the first ones the site lists. On most sites those are the newest. Leave it empty for all of them.",
    "text": "Se vuoi, digita un numero in <g1>Numero massimo di file</g1> per scaricare solo i primi file elencati dal sito. Sulla maggior parte dei siti sono i più recenti. Lascia il campo vuoto per scaricarli tutti."
   },
-  "ccf432f5c2c618e6": {
-   "source": "Want subtitles? Pick a language in <g1>Subtitles</g1>. They're saved beside the video, or inside it if you tick <g2>Put them into the video</g2> (see <g3>Subtitles</g3>).",
-   "text": "Vuoi i sottotitoli? Scegli una lingua in <g1>Sottotitoli</g1>. Vengono salvati accanto al video, oppure al suo interno se selezioni <g2>Incorporali nel video</g2> (vedi <g3>Sottotitoli</g3>)."
-  },
   "cd1dd5e661b966c5": {
    "source": "<g1>ffmpeg</g1> (about 80 MB) joins a video and its sound when a site keeps them apart, which most sites do for the higher qualities, and turns the sound into an MP3, Opus or FLAC file. DDM checks it against the checksums its release publishes. On Linux and macOS DDM uses the system's ffmpeg: install it with your package manager (or Homebrew).",
    "text": "<g1>ffmpeg</g1> (circa 80 MB) unisce un video e il suo audio quando un sito li tiene separati, come fa la maggior parte dei siti per le qualità più alte, e converte l'audio in un file MP3, Opus o FLAC. DDM lo verifica con i checksum che la sua versione pubblica. Su Linux e macOS DDM usa ffmpeg del sistema: installalo con il gestore di pacchetti (o Homebrew)."
@@ -14926,6 +15022,10 @@
    "source": "Yes. When a video has subtitles, the <g1>Subtitles</g1> list in the video window offers them: the uploader's languages and the site's automatic captions. They're saved beside the video as an <x2/> file, or put inside it with <g3>Put them into the video</g3>. See <g4>Subtitles</g4>.",
    "text": "Sì. Quando un video ha i sottotitoli, l'elenco <g1>Sottotitoli</g1> nella finestra del video li propone: le lingue caricate dall'autore e i sottotitoli automatici del sito. Vengono salvati accanto al video come file <x2/>, oppure incorporati con <g3>Incorporali nel video</g3>. Vedi <g4>Sottotitoli</g4>."
   },
+  "d797b2824880cc10": {
+   "source": "<g1>\"Finishing...\"</g1> while a video is joined or made an MP3, not a stuck 99.90%. YouTube's machine-translated subtitles are left out, so no video waits for them.",
+   "text": "<g1>\"Completamento in corso...\"</g1> mentre un video viene unito o convertito in MP3, invece di un bloccato 99,90%. I sottotitoli tradotti automaticamente da YouTube vengono esclusi, così nessun video attende per loro."
+  },
   "d7aa270da3e6b03f": {
    "source": "The download list with its columns: File Name, Q, Size, Status, Time left, Transfer rate and more",
    "text": "L'elenco dei download con le sue colonne: Nome file, C, Dimensione, Stato, Tempo rimanente, Velocità di trasferimento e altro"
@@ -15045,6 +15145,10 @@
   "d98730d2220f7083": {
    "source": "If DDM says it's up to date, there's nothing for you to do. The extension updates by itself through its store and can get ahead of the app for a while. Everything keeps working, and the message goes away with the next version of DDM.",
    "text": "Se DDM dice che è aggiornato, non devi fare nulla. L'estensione si aggiorna da sola tramite il suo store e può essere più recente dell'applicazione per un po'. Tutto continua a funzionare e il messaggio scomparirà con la prossima versione di DDM."
+  },
+  "d996d18cb71df28f": {
+   "source": "<g1>Why is it slow?</g1> also names a slow DNS server, a proxy and the Wi-Fi itself, each with its fix.",
+   "text": "<g1>Perché è lento?</g1> indica anche un server DNS lento, un proxy e il Wi-Fi stesso, ciascuno con la sua soluzione."
   },
   "d9b76e3e6afd2fa9": {
    "source": "<g1><g2>Download a video from a page</g2></g1> — pick a quality and save a video.",
@@ -15261,6 +15365,10 @@
   "dc31fc5af0863e55": {
    "source": "Many years of polish and compatibility fixes. DDM is new; if something you rely on is missing, <g1>ask for it</g1>.",
    "text": "Molti anni di rifiniture e correzioni di compatibilità. DDM è nuovo; se manca qualcosa su cui fai affidamento, <g1>chiedilo</g1>."
+  },
+  "dc48107b231e4f5b": {
+   "source": "<g1>Several subtitles at once:</g1> tick as many languages as you want in <g2>Subtitles</g2>, the uploader's and automatic ones together.",
+   "text": "<g1>Più sottotitoli insieme:</g1> seleziona quante lingue vuoi in <g2>Sottotitoli</g2>, quelli dell'autore e quelli automatici insieme."
   },
   "dc75431952fc8673": {
    "source": "Today's files marked <x1/> are for macOS 11 and later, on Apple Silicon or Intel, and for Linux on x86-64: an AppImage for most distributions, a <x2/> for Ubuntu, Debian, Mint and Pop!_OS, an <x3/> for Fedora, openSUSE and RHEL, and a <x4/> of the plain programs. Please <g5>tell us how it went</g5>, good or bad.",
@@ -15974,6 +16082,10 @@
    "source": "Extracting archives",
    "text": "Estrazione degli archivi"
   },
+  "e62dad46bc36db68": {
+   "source": "<g1>Files both ways:</g1> the phone sends files to the computer (into the download folder, or a folder you pick, or asked each time), resumed after a drop. The computer sends files and links to a phone, which gets them when it is back.",
+   "text": "<g1>File in entrambe le direzioni:</g1> il telefono invia file al computer (nella cartella dei download, in una cartella che scegli o chiedendo ogni volta), ripresi dopo un'interruzione. Il computer invia file e collegamenti a un telefono, che li riceve quando torna disponibile."
+  },
   "e644e4fe10f056ce": {
    "source": "Opening a download",
    "text": "Aprire un download"
@@ -16061,10 +16173,6 @@
   "e796a2910760adb2": {
    "source": "<g1>Web page</g1>: the link leads to a page, not a file. It is unticked (and hidden with <g2>Hide web pages</g2>).",
    "text": "<g1>Pagina web</g1>: il collegamento porta a una pagina, non a un file. Non è selezionato (e viene nascosto con <g2>Nascondi le pagine web</g2>)."
-  },
-  "e798cd72cf3568c1": {
-   "source": "When the video has subtitles, the <g1>Subtitles</g1> list offers them: the uploader's own languages first (and <g2>All the uploader's</g2> when there are several), then the site's automatic captions, marked <g3>automatic</g3>. Of those, only the ones in the language spoken, in English and in your interface language are listed. The site's machine translations aren't: YouTube refuses them to download programs more often than not, which only slowed the download down and ended with a notice.",
-   "text": "Quando il video ha dei sottotitoli, l'elenco <g1>Sottotitoli</g1> li propone: prima le lingue dell'autore (e <g2>Tutti quelli dell'autore</g2> se sono più di una), poi i sottotitoli automatici del sito, contrassegnati come <g3>automatici</g3>. Tra questi vengono elencati solo quelli nella lingua parlata, in inglese e nella lingua dell'interfaccia. Non vengono elencate le traduzioni automatiche del sito: YouTube, più spesso che no, le blocca per i programmi di download, il che rallentava soltanto lo scaricamento e finiva con un avviso."
   },
   "e7a7f415761a49e1": {
    "source": "IDM's layout, your IDM list imported, free and open source. Compared with nine other free download managers.",
@@ -16237,6 +16345,10 @@
   "ea2dc0b7bc0c7854": {
    "source": "For one download",
    "text": "Per un singolo download"
+  },
+  "ea5e585b5ed06434": {
+   "source": "<g1>DDM on your phone:</g1> one app for every Android phone and tablet from Android 6, in One UI 9's look. Its own downloads (several connections, resumed after a restart, Wi-Fi only if you like, a schedule, folders per kind of file), torrents that play while they download, and Dannex Player with gestures, subtitles and picture in picture. A widget, a Quick Settings tile, and updates that download by themselves and install with a tap.",
+   "text": "<g1>DDM sul telefono:</g1> un'unica app per ogni telefono e tablet Android a partire da Android 6, con l'aspetto di One UI 9. Download propri (più connessioni, ripresi dopo un riavvio, solo Wi-Fi se preferisci, una pianificazione, cartelle per tipo di file), torrent che si riproducono mentre si scaricano e Dannex Player con gesti, sottotitoli e picture in picture. Un widget, un riquadro in Impostazioni rapide e aggiornamenti che si scaricano da soli e si installano con un tocco."
   },
   "ea73253f79a248d9": {
    "source": "DDM's Proxy / Socks settings are for web and FTP downloads. Torrents can use a SOCKS5 one too: set a <x1/> proxy in <g2>Options → Proxy / Socks</g2> and turn on <g3>Use the proxy</g3> in Torrent settings. The proxy covers connections to peers and web trackers only, so with it DDM turns off the DHT, local peer discovery, incoming connections and UDP trackers; it opens no UDP socket toward the network at all. If the proxy is gone from Proxy / Socks while that switch is on, torrents don't start rather than go around it.",
@@ -16641,6 +16753,10 @@
   "f09d8616ab007182": {
    "source": "The device's iroh NodeId, for reach from anywhere: <x1/> DDM's own",
    "text": "NodeId iroh del dispositivo, per il collegamento da ovunque: <x1/> proprio di DDM"
+  },
+  "f0cacf990fa7c8ae": {
+   "source": "<g1>YouTube faster, and a third of the size:</g1> a quality takes the video's own file before its HLS stream. YouTube's HLS formats (its 1080p \"Premium\" among them) are two to three times the size and come as thousands of small pieces: an hour of 1080p is now about 640 MB, where it could be 2 GB, and it comes as one file over several connections.",
+   "text": "<g1>YouTube più veloce e con un terzo delle dimensioni:</g1> una qualità prende il file video proprio prima del suo stream HLS. I formati HLS di YouTube (tra cui il suo 1080p \"Premium\") occupano da due a tre volte lo spazio e arrivano come migliaia di piccole parti: un'ora di 1080p ora è circa 640 MB, mentre prima poteva essere 2 GB, e arriva come un unico file su più connessioni."
   },
   "f0e933d37db8b9a1": {
    "source": "<g1>Cursor</g1>: the same <x2/> entry as Claude Desktop's, in <x3/> (or add it in Cursor's MCP settings).",
@@ -17189,6 +17305,10 @@
   "f9a2daf6315effed": {
    "source": "Hold the pointer over it: its tip lists each running download with how far it is and how fast it goes (as many as the tip holds, the rest counted).",
    "text": "Tieni il puntatore su di essa: il suo suggerimento elenca ogni download in corso con il suo avanzamento e la sua velocità (quanti ne contiene il suggerimento, gli altri vengono contati)."
+  },
+  "f9a812520be0bf98": {
+   "source": "DDM's questions and <g1>Download complete</g1> no longer float above other programs.",
+   "text": "Le domande di DDM e <g1>Download completato</g1> non restano più sopra gli altri programmi."
   },
   "f9ac7972491f9f33": {
    "source": "Replaces the AppImage, or the programs in their folder. In a folder you can't change (<x1/>), your system asks for your password.",

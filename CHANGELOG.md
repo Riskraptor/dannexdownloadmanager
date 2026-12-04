@@ -3,7 +3,7 @@
 Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 `.github/workflows/release.yml`).
 
-## [2.2.0] - 2026-12-02
+## [2.2.0] - 2026-12-04
 
 ### Dannex for Android
 

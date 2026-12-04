@@ -1046,6 +1046,10 @@
    "source": "Connection",
    "text": "Bağlantı"
   },
+  "0e662e4ceb3c2176": {
+   "source": "<g1>Between your computers:</g1> a torrent asks your paired DDMs first, and LAN Boost also works over a cable straight between two computers.",
+   "text": "<g1>Bilgisayarlarınız arasında:</g1> bir torrent önce eşleştirilmiş DDM'lere sorar; LAN Boost iki bilgisayar arasında doğrudan kabloyla bağlıyken de çalışır."
+  },
   "0e703708311ea645": {
    "source": "The thin edge around a country's flag",
    "text": "Bir ülkenin bayrağının etrafındaki ince kenar"
@@ -1565,6 +1569,10 @@
   "15d7674516a26804": {
    "source": "<g1>GitHub, to check for updates.</g1> Each time it starts, and once a day while it stays open, DDM asks GitHub's public API for the latest release of DDM (<x2/>). The request carries DDM's version in its User-Agent and nothing else. Turn the check off in <g3>Help → Check for updates</g3> (<g4>Check for updates at every start</g4>). If you choose <g5>Update now</g5>, DDM downloads the new version's file and its signed checksum list from the same GitHub release. GitHub's own privacy statement applies to these requests.",
    "text": "<g1>Güncelleştirmeleri denetlemek için GitHub.</g1> DDM, her başladığında ve açık kaldığı sürece günde bir kez, DDM'nin en son sürümünü (<x2/>) GitHub'ın genel API'sinden ister. İstek, User-Agent'ında DDM'nin sürümünü taşır ve başka hiçbir şey taşımaz. Denetimi <g3>Yardım → Güncelleştirmeleri denetle</g3> (<g4>Her başlangıçta güncelleştirmeleri denetle</g4>) bölümünden kapatın. <g5>Şimdi güncelle</g5> seçeneğini belirlerseniz, DDM yeni sürümün dosyasını ve imzalı sağlama toplamı listesini aynı GitHub sürümünden indirir. GitHub'ın kendi gizlilik bildirimi bu isteklere uygulanır."
+  },
+  "15d7841aa87a3cf7": {
+   "source": "<g1>Better file names:</g1> a link without a name gets its file type's extension, and a page's title loses the site's name (\"Artist - Title\").",
+   "text": "<g1>Daha iyi dosya adları:</g1> adı olmayan bağlantı, dosya türünün uzantısını alır; bir sayfanın başlığından sitenin adı çıkarılır (“Sanatçı - Başlık”)."
   },
   "15d7cb52349dafbe": {
    "source": "Firefox 140 or later is needed. Open <g1>Dannex Download Manager on addons.mozilla.org</g1> (DDM's <g2>Add Dannex Download Manager to your browser</g2> window opens it) and click <g3>Add to Firefox</g3>: it installs for good, and Firefox keeps it updated. Zen and LibreWolf install it from the same page.",
@@ -2277,6 +2285,10 @@
   "1f98be990d8acb5c": {
    "source": "A torrent's progress window on its Pieces tab: a square for each piece, filled once it's here.",
    "text": "Bir torrent'in Parçalar sekmesindeki ilerleme penceresi: her parça için bir kare, geldiğinde dolar."
+  },
+  "1fa4f6c40f58fee5": {
+   "source": "<g1>Torrent search:</g1> torrents DDM finds on the BitTorrent network, kept and searched on your computer, results as you type, <g2>Add torrent</g2> or <g3>Watch now</g3> in one click. Off until you turn it on, within the speed and disk room you set.",
+   "text": "<g1>Torrent arama:</g1> DDM'nin BitTorrent ağında bulduğu torrentler bilgisayarınızda saklanır ve orada aranır; yazdıkça sonuçlar görünür; <g2>Torrent ekle</g2> ya da <g3>Şimdi izle</g3> tek tıklamayla. Siz açana kadar kapalıdır; ayarladığınız hız ve disk alanı sınırları içinde çalışır."
   },
   "1faf210450b3be53": {
    "source": "Right-click a link, a video, a sound or a picture and choose <g1>Download with DDM</g1>. DDM downloads it whatever its type: you asked for it, so the file types list and the excluded sites don't apply here (they only decide which downloads DDM takes over by itself). A video that plays as a stream goes to the <g2>Download video</g2> window with the stream its player loaded (HLS or DASH), as the <g3>button over videos</g3> sends it, with your cookies for the stream's server and the page as the referrer.",
@@ -3170,6 +3182,10 @@
    "source": "A channel is listed 50 videos at a time, newest first. <g1>Load more</g1> lists the next 50.",
    "text": "Bir kanaldaki videolar en yeniden başlayarak 50'şer tane listelenir. <g1>Daha fazla yükle</g1>, sonraki 50 videoyu listeler."
   },
+  "2cc25a235c31b550": {
+   "source": "setup.exe · Windows 10 and 11, 64-bit",
+   "text": "setup.exe · Windows 10 ve 11, 64 bit"
+  },
   "2ce984608b61ca9b": {
    "source": "<g1>Browse</g1> — open its folder in Explorer.",
    "text": "<g1>Gözat</g1> — kategorinin klasörünü Dosya Gezgini'nde açar."
@@ -3617,10 +3633,6 @@
   "33af7ad4953498d9": {
    "source": "With <g1>Options → General → Offer to download links copied to the clipboard</g1> ticked (it is, unless you turned it off), when you copy a link to a file type in <g2>Options → File types</g2> (ZIP, EXE, MP4, PDF and many more), <g3>Download File Info</g3> opens with it filled in, ready for <g4>Start Download</g4>. A copied magnet link opens <g5>Add torrent</g5> (while <x6/> is in the list). Links to other pages are left alone. With <g7>Options → Downloads → Show Download File Info first</g7> off, the download starts at once instead. Only links copied while DDM runs are taken, never one that was already there.",
    "text": "<g1>Seçenekler → Genel → Panoya kopyalanan bağlantıları indirmeyi öner</g1> işaretliyken (kapatmadıysanız işaretlidir) <g2>Seçenekler → Dosya türleri</g2> bölümündeki bir dosya türüne (ZIP, EXE, MP4, PDF ve daha fazlası) ait bağlantı kopyalandığında <g3>Dosya Bilgilerini İndir</g3> penceresi bağlantı doldurulmuş olarak açılır ve <g4>İndirmeyi Başlat</g4> için hazır olur. Kopyalanan bir magnet bağlantısı <g5>Torrent ekle</g5> penceresini açar (<x6/> listedeyken). Diğer sayfalara giden bağlantılara dokunulmaz. <g7>Seçenekler → İndirilenler → Önce Dosya Bilgilerini İndir penceresini göster</g7> kapalıysa indirme hemen başlar. Yalnızca DDM çalışırken kopyalanan bağlantılar alınır; önceden panoda olan bağlantılar alınmaz."
-  },
-  "33cb6035f72e6370": {
-   "source": "Choose the subtitles; tick Put them into the video to keep them inside the file.",
-   "text": "Altyazıları seçin; dosyanın içine eklemek için Videoya yerleştir seçeneğini işaretleyin."
   },
   "33d6f575341396ad": {
    "source": "<g1>Peers</g1> — the computers you are downloading from and sharing with, the busiest first: each one's country (its flag; point at it for the name), address, program and how it is connected when that isn't plain TCP (<g2>uTP</g2>, or through your proxy), how fast data comes from it and goes to it, and how much you received from it and sent to it.",
@@ -4366,6 +4378,10 @@
    "source": "<g1>Continue</g1> (when the last run stopped early) explores further, from where it stopped.",
    "text": "<g1>Devam et</g1> (son çalıştırma erken durduysa) taramayı kaldığı yerden sürdürür."
   },
+  "3ec11f2442538565": {
+   "source": "<g1>Refresh download address, as IDM and more:</g1> DDM first looks for the new link itself on the page the download came from. Else it opens that page in its browser and the download waits: the link you click there (or copy, or give Add URL, or send from your phone) takes its place and it goes on, with no second download. It's offered right on an expired link's error.",
+   "text": "<g1>İndirme adresini yenileyin, IDM'deki gibi ve daha fazlası:</g1> DDM önce yeni bağlantıyı indirmenin geldiği sayfada kendisi arar. Bulamazsa o sayfayı tarayıcısında açar ve indirme beklemeye alınır: orada tıklayacağınız (ya da kopyalayacağınız, URL Ekle ile vereceğiniz ya da telefonunuzdan göndereceğiniz) bağlantı yerini alır ve indirme ikinci kez indirilmeden devam eder. Süresi dolmuş bir bağlantının hata mesajında hemen önerilir."
+  },
   "3ee03edd2cd46743": {
    "source": "Dannex Download Manager news",
    "text": "Dannex Download Manager haberleri"
@@ -4758,10 +4774,6 @@
    "source": "Download a file — Dannex Download Manager help",
    "text": "Dosya indirme — Dannex Download Manager yardımı"
   },
-  "4363fe32b72fa9dd": {
-   "source": "setup.exe · 23.4 MB · Windows 10 and 11, 64-bit",
-   "text": "setup.exe · 23,4 MB · Windows 10 ve 11, 64 bit"
-  },
   "436bac2c4f3d3f4c": {
    "source": "<g1>Downloads → Start queue</g1> and <g2>Downloads → Stop queue</g2> list them too.",
    "text": "<g1>İndirilenler → Kuyruğu başlat</g1> ve <g2>İndirilenler → Kuyruğu durdur</g2> da bunları listeler."
@@ -5094,6 +5106,10 @@
    "source": "The other copy: opens the status page",
    "text": "Diğer kopya: durum sayfasını açar"
   },
+  "4954879a0dbc8ebc": {
+   "source": "<g1>Get the app:</g1> once after this update, a card in the main window's corner shows a QR code that installs it (also <g2>Help → Dannex for Android...</g2>).",
+   "text": "<g1>Uygulamayı edinin:</g1> bu güncellemeden sonra bir kez, ana pencerenin köşesinde uygulamayı kuran bir QR kodlu kart görünür (ayrıca <g2>Yardım → Android için Dannex...</g2>)."
+  },
   "496824c1c724a940": {
    "source": "is <x1/>, <x2/> or <x3/>. A theme in a folder of its own (<x4/>) can bring its icons in <x5/> and <x6/>, each named for what it shows (<x7/>, <x8/>); <x9/> ones take the theme's text colour.",
    "text": "<x1/>, <x2/> veya <x3/>'tür. Kendi klasöründeki (<x4/>) bir tema, <x5/> ve <x6/>'daki simgelerini, her birini gösterdiği şeye göre adlandırarak (<x7/>, <x8/>) getirebilir; <x9/> olanlar temanın metin rengini alır."
@@ -5277,6 +5293,10 @@
   "4bc7c6a79cbe0420": {
    "source": "Downloads are slow",
    "text": "İndirmeler yavaş"
+  },
+  "4bd25dd6b0b721f6": {
+   "source": "setup.exe · about 20 MB · Windows 10 and 11, 64-bit",
+   "text": "setup.exe · yaklaşık 20 MB · Windows 10 ve 11, 64 bit"
   },
   "4bd284ee80f6799e": {
    "source": "<g1>Experimental:</g1> built from each service's public API documentation, not yet confirmed with a real paid account. AllDebrid's answers were also checked against its real API with the public demo key from its documentation, which answers with sample data, not a real file. If something doesn't work with your account, please <g2>open an issue</g2> (never paste your token or key in it).",
@@ -5806,6 +5826,10 @@
    "source": "(which video; its hash from the disk or a torrent's first and last pieces; saved subtitles in a torrent's next play), <x1/> (the search and the pick on the runtime, saved, loaded into the playing player with <x2/>), <x3/>, <x4/> (the person's OpenSubtitles key), <x5/> (<x6/>; the key and password in the keychain), <x7/> (<x8/>), <x9/>; the main window's side is <x10/>, the player's <x11/> and",
    "text": "(hangi video; diskten veya bir torrentin ilk ve son parçalarından karması; bir torrentin sonraki oynatmasında kayıtlı altyazılar), <x1/> (çalışma zamanında arama ve seçim, kaydedilen, <x2/> ile oynayan oynatıcıya yüklenen), <x3/>, <x4/> (kullanıcının OpenSubtitles anahtarı), <x5/> (<x6/>; anahtar ve parola anahtar zincirinde), <x7/> (<x8/>), <x9/>; ana pencerenin tarafı <x10/>, oynatıcınınki <x11/> ve"
   },
+  "53b376d65b94fa03": {
+   "source": "<g1>The extension's button:</g1> one click turns DDM off or on, like IDM's, with no panel in between. The page's video and all its links are on its right-click menu.",
+   "text": "<g1>Eklentinin düğmesi:</g1> tek tıklamayla DDM'yi IDM'deki gibi kapatır ya da açar; aradaki bir panel yoktur. Sayfadaki video ve tüm bağlantıları sağ tık menüsündedir."
+  },
   "53bd9608da719237": {
    "source": "<g1>View → Theme</g1> changes DDM's look at once, keeping its layout:",
    "text": "<g1>Görünüm → Tema</g1>, DDM'nin düzenini koruyarak görünümünü anında değiştirir:"
@@ -6189,6 +6213,10 @@
   "58bec232807ab18d": {
    "source": "The progress window in detail →",
    "text": "İlerleme penceresi ayrıntılı →"
+  },
+  "58d04d32b86c02ec": {
+   "source": "When the video has subtitles, the <g1>Subtitles</g1> list offers them: the uploader's own languages first (and <g2>All the uploader's</g2> when there are several), then the site's automatic captions, marked <g3>automatic</g3>. Tick as many as you want: the list stays open while you tick, and shows the ones ticked once closed. A language ticked twice, the uploader's and the automatic one, comes as the uploader's. Of those, only the ones in the language spoken, in English and in your interface language are listed. The site's machine translations aren't: YouTube refuses them to download programs more often than not, which only slowed the download down and ended with a notice.",
+   "text": "Video altyazı içeriyorsa <g1>Altyazılar</g1> listesinde bunlar görünür: önce yükleyicinin kendi dilleri (birden fazla dil varsa <g2>Yükleyicinin tüm dilleri</g2> seçeneği de), ardından sitenin otomatik altyazıları, <g3>otomatik</g3> olarak işaretlenmiş biçimde listelenir. İstediğiniz kadar seçebilirsiniz: liste siz seçerken açık kalır ve kapatıldığında seçilen dilleri gösterir. Hem yükleyicinin hem de otomatik altyazısı bulunan bir dil seçilirse, yükleyicinin altyazısı indirilir. Bu listelerde yalnızca konuşulan dil, İngilizce ve arayüz diliniz yer alır. Sitenin makine çevirileri listelenmez: YouTube bu çevirileri çoğu zaman indirme programlarına vermez; bu da indirmeyi yalnızca yavaşlatır ve bir uyarıyla sonuçlanır."
   },
   "5907394a8d0d09ef": {
    "source": "<g1>Breeze</g1>: KDE Plasma's look: rounded corners, buttons and boxes that take the accent's edge under the pointer or when focused, KDE's check boxes and focus frame, KDE's title bar with the title centred and round buttons (on Windows, where DDM draws it), and KDE's Breeze icons.",
@@ -7514,6 +7542,10 @@
    "source": "Some torrents also name web servers that have their files (a <x1/>, \"web seeds\"): the Internet Archive's torrents, many Linux distributions' and game patches'. DDM downloads from them too, alongside the peers, and a torrent with no peer at all still comes whole from its web seeds. Each web seed shows in the <g2>Peers</g2> tab as a peer on your own computer (<x3/>), and its pieces are checked like any peer's: a server with a damaged copy can't spoil the file, and one that keeps failing is left alone for a while. Web seeds need <g4>Accept incoming connections</g4> in <g5>Torrent settings</g5> (on unless you turned it off) and aren't used through a SOCKS5 proxy. A web seed on your computer or your local network is never contacted, as for trackers. A magnet link's web seeds (<x6/>) are used the same way once its file list has come. Not supported: the older Hoffman-style <x7/> (BEP 17).",
    "text": "Bazı torrentler dosyalarını barındıran web sunucularını da belirtir (bir <x1/>, \"web tohumları\"): Internet Archive'ın torrentleri, birçok Linux dağıtımının ve oyun yamalarının torrentleri gibi. DDM bu sunuculardan da eşlerle birlikte indirme yapar; hiç eşi olmayan bir torrent de tamamını web tohumlarından alabilir. Her web tohumu, <g2>Eşler</g2> sekmesinde kendi bilgisayarınızdaki bir eş olarak görünür (<x3/>); parçaları diğer eşler gibi denetlenir. Hasarlı kopya sunan bir sunucu dosyayı bozamaz; sürekli hata veren sunucu bir süre kullanılmaz. Web tohumları için <g5>Torrent ayarları</g5> içindeki <g4>Gelen bağlantıları kabul et</g4> seçeneği açık olmalıdır (kapatmadığınız sürece açıktır). Web tohumları SOCKS5 proxy üzerinden kullanılmaz. Bilgisayarınızdaki veya yerel ağınızdaki bir web tohumuna hiçbir zaman bağlanılmaz; izleyicilerde olduğu gibi. Bir mıknatıs bağlantısının web tohumları (<x6/>) dosya listesi geldikten sonra aynı şekilde kullanılır. Desteklenmeyen: eski Hoffman tipi <x7/> (BEP 17)."
   },
+  "6c283ad5ffdaefcf": {
+   "source": "Want subtitles? Tick one language or more in <g1>Subtitles</g1>. They're saved beside the video, or inside it if you tick <g2>Put them into the video</g2> (see <g3>Subtitles</g3>).",
+   "text": "Altyazı mı istiyorsunuz? <g1>Altyazılar</g1> bölümünde bir veya daha fazla dil seçin. Altyazılar videonun yanına kaydedilir. <g2>Videoya yerleştir</g2> seçeneğini işaretlerseniz altyazılar videonun içine eklenir (bkz. <g3>Altyazılar</g3>)."
+  },
   "6c3f212815d49846": {
    "source": "Speed, measured by the clock",
    "text": "Hız, saatle ölçüldü"
@@ -7669,6 +7701,10 @@
   "6e7548052a98a59e": {
    "source": "<g1>The video window opens instead:</g1> the address is a video's page. See <g2>Download a video from a page</g2>.",
    "text": "<g1>Bunun yerine video penceresi açılıyor:</g1> adres bir video sayfası. <g2>Bir sayfadan video indirme</g2> bölümüne bakın."
+  },
+  "6e811d216d348571": {
+   "source": "<g1>Dannex Player for any file:</g1> Open with, the default player, or <g2>Tasks → Play a file</g2>; its own controls, and a torrent's start says how many peers it waits for.",
+   "text": "<g1>Her dosya için Dannex Player:</g1> Birlikte aç, varsayılan oynatıcı ya da <g2>Görevler → Dosya oynat</g2>; kendi denetimleri vardır ve bir torrentin başlangıcında kaç eş beklediği gösterilir."
   },
   "6e889ba993e6995d": {
    "source": "The categories tree's background",
@@ -7933,6 +7969,10 @@
   "728bd7ce41011436": {
    "source": "Android 6 and later, on every processor, phones and tablets. The app is about 43 MB. It isn't on Google Play yet, so Google Play Protect may recommend scanning it first, when you install it and when it updates: choose <g1>Scan app</g1>, then <g2>Install</g2> once it says the app looks safe.",
    "text": "Android 6 ve üzeri, her işlemcide, telefon ve tabletlerde çalışır. Uygulama yaklaşık 43 MB. Henüz Google Play'de yer almıyor; bu yüzden Google Play Protect, yüklerken ve güncellenirken önce taramayı önerebilir: <g1>Uygulamayı tara</g1> seçeneğini seçin, ardından uygulama güvenli göründüğünde <g2>Yükle</g2> seçeneğine dokunun."
+  },
+  "7297ca101de5145e": {
+   "source": "The list couldn't be read from GitHub when this page was built. Everyone is on GitHub meanwhile, in the project's <g1>pull requests</g1> and <g2>issues</g2>.",
+   "text": "Bu sayfa oluşturulduğunda katkıda bulunanların listesi GitHub'dan okunamadı. Bu arada herkes GitHub'da; proje <g1>çekme isteklerinde</g1> ve <g2>sorunlarda</g2> yer alıyor."
   },
   "729a19fc6ce418f9": {
    "source": "Reporting problems",
@@ -8238,6 +8278,10 @@
    "source": "<g1>Off</g1> (the default) — yt-dlp gets cookies only from the browser's extension, when you use the button over a video.",
    "text": "<g1>Kapalı</g1> (varsayılan) — yt-dlp, çerezleri yalnızca bir video üzerindeki düğmeyi kullandığınızda tarayıcının uzantısından alır."
   },
+  "76bf9a51928562fa": {
+   "source": "<g1>A temporary folder of its own, as in IDM:</g1> unfinished downloads wait in DDM's own folder, so your folders show only finished files.",
+   "text": "<g1>IDM'deki gibi kendi geçici klasörü:</g1> tamamlanmamış indirmeler DDM'nin kendi klasöründe bekler; böylece klasörlerinizde yalnızca tamamlanmış dosyalar görünür."
+  },
   "76ce76c1e1586496": {
    "source": "The window freezes or draws wrongly",
    "text": "Pencere donuyor veya yanlış görüntüleniyor"
@@ -8309,6 +8353,10 @@
   "77efacf2c131fb24": {
    "source": "Closed to the notification area, DDM gives its memory back to Windows: <g1>Memory</g1> drops to under 10 MB within seconds and stays low while it waits. Downloads, queues and the scheduler go on as before. The list of every language (<g2>View → Language</g2>) loads fonts for every script while it's open; DDM lets them go when it closes.",
    "text": "Bildirim alanına küçültüldüğünde DDM, belleğini Windows'a geri verir: <g1>Bellek</g1> saniyeler içinde 10 MB'ın altına düşer ve bekleme sırasında düşük kalır. İndirmeler, kuyruklar ve zamanlayıcı çalışmaya devam eder. Tüm dillerin listesi (<g2>Görünüm → Dil</g2>) açıkken her yazı sistemi için yazı tiplerini yükler; kapatıldığında DDM bu yazı tiplerini serbest bırakır."
+  },
+  "77f653bdc1a8d009": {
+   "source": "<g1>Your computers, from anywhere:</g1> pair a phone with the QR code in <g2>Options → Remote</g2>, and it reaches DDM at home or on mobile data, behind any router, with nothing to set up. Add downloads, search torrents, and play the computer's downloads on the phone, even one still downloading.",
+   "text": "<g1>Bilgisayarlarınız, her yerden:</g1> <g2>Seçenekler → Uzaktan</g2> bölümündeki QR kodla bir telefon eşleştirin. Telefon, evde ya da mobil veride, herhangi bir yönlendirici arkasında olsa da DDM'ye ulaşır; hiçbir kurulum gerekmez. Telefondan indirme ekleyin, torrent arayın ve bilgisayardaki indirmeleri, hâlâ inmekte olanları bile telefonda oynatın."
   },
   "7813c4b8661ca90d": {
    "source": "<g1>Image galleries</g1><g2>Paste a gallery's address and DDM saves all its pictures into a folder of their own.</g2>",
@@ -8658,6 +8706,10 @@
    "source": "Torrents",
    "text": "Torrentler"
   },
+  "7c09643f93582a97": {
+   "source": "<g1>Never gives up on the network:</g1> after an hour without it, downloads keep trying every two minutes and go on at once when it's back. Connections that dropped in a blip, or that a busy server turned away, are opened again.",
+   "text": "<g1>Ağ için asla pes etmez:</g1> bir saat ağ olmadığında, indirmeler her iki dakikada bir denemeye devam eder ve ağ geri geldiğinde hemen devam eder. Kısa bir kesintide kopan ya da meşgul bir sunucunun reddettiği bağlantılar yeniden açılır."
+  },
   "7c13b99aeb6bd7c5": {
    "source": "A playlist is listed whole, as its videos come in: the line above the list says how far it is (\"Listing the videos: 1,200 of 6,000\"). <g1>Stop listing</g1> keeps the ones listed so far, and <g2>List the rest</g2> carries on from there. If the site stops answering part-way (YouTube may, when it's asked too often), the window says after how many videos and why, and <g3>List the rest</g3> tries again from there.",
    "text": "Bir oynatma listesindeki videolar geldikçe tüm liste gösterilir. Listenin üzerindeki satır, listenin ne kadarının yüklendiğini belirtir (\"Videolar listeleniyor: 6.000 videodan 1.200'ü\"). <g1>Listelemeyi durdur</g1>, o ana kadar listelenen videoları tutar. <g2>Kalanı listele</g2> ise kaldığı yerden devam eder. Site listeleme sırasında yanıt vermeyi keserse (YouTube'a çok sık istek gönderildiğinde bu olabilir), pencere kaç videodan sonra ve neden durduğunu belirtir. <g3>Kalanı listele</g3> kaldığı yerden yeniden dener."
@@ -8946,6 +8998,10 @@
    "source": "Every download with its progress, the queues, the categories, the free space",
    "text": "Her indirme ilerlemesiyle birlikte, kuyruklar, kategoriler, boş alan"
   },
+  "804ee450e03b035f": {
+   "source": "<g1>uTP</g1>, a magnet link's own peers, web seeds and files; each tracker's seeds and peers, each peer's country and speeds; private and BitTorrent v2-only torrents say so.",
+   "text": "<g1>uTP</g1>; bir mıknatıs bağlantısının kendi eşleri, web tohumları ve dosyaları; her izleyicinin tohumları ve eşleri, her eşin ülkesi ve hızları; özel torrentler ile yalnızca BitTorrent v2 olan torrentler bunu belirtir."
+  },
   "806bd0646731ef21": {
    "source": "Fields (besides <x1/>)",
    "text": "Alanlar (<x1/> hariç)"
@@ -9097,6 +9153,10 @@
   "822c4a22d0875eb6": {
    "source": "Network adapter",
    "text": "Ağ adaptörü"
+  },
+  "822cff04e05d6c29": {
+   "source": "Dannex Player and the browser",
+   "text": "Dannex Player ve tarayıcı"
   },
   "82307048c3a0ae3d": {
    "source": "Wait while DDM looks the page up. The list of qualities appears, best first, with <g1>Audio only</g1> at the end: the sound as the site has it, then as an MP3 at its best variable bitrate or at 320, 256, 192 or 128 kbps. (DDM's video tools, yt-dlp and ffmpeg, came with it. If they haven't arrived yet, because the computer was offline, the window says <g2>Getting ready...</g2> and looks the page up as soon as it can. On Linux and macOS DDM uses the system's ffmpeg: without it, you get the qualities that come with their sound, and no MP3.)",
@@ -9706,6 +9766,10 @@
    "source": "Videos",
    "text": "Videolar"
   },
+  "8a43b7f6bf32f446": {
+   "source": "<g1>Firefox:</g1> the extension is on addons.mozilla.org: <g2>Add to Firefox</g2> installs it for good, and Firefox keeps it updated. DDM's window for adding the extension opens its page.",
+   "text": "<g1>Firefox:</g1> eklenti addons.mozilla.org adresinde yayındadır: <g2>Firefox'a ekle</g2> onu kalıcı olarak kurar ve Firefox onu güncel tutar. DDM'nin eklentiyi ekleme penceresi bu sayfayı açar."
+  },
   "8a44bb004f34a088": {
    "source": "Any other page address that turns out to be a web page, not a file, is offered to the video window too.",
    "text": "Dosya değil de web sayfası olduğu anlaşılan diğer tüm sayfa adresleri de video penceresinde açılır."
@@ -9861,6 +9925,10 @@
   "8c9a12e93a193e44": {
    "source": "In Firefox",
    "text": "Firefox'ta"
+  },
+  "8ca585a5c7dba7ee": {
+   "source": "<g1>Streaming videos without yt-dlp:</g1> DDM reads a page player's stream (HLS, DASH) and downloads it itself. The button's menu has its qualities at once.",
+   "text": "<g1>yt-dlp olmadan video akışı:</g1> DDM, bir sayfanın oynatıcısındaki akışı (HLS, DASH) okur ve kendisi indirir. Düğmenin menüsünde kaliteler hemen görünür."
   },
   "8caba3a68088fa00": {
    "source": "Connections per file",
@@ -10077,6 +10145,10 @@
   "90c53d032e28403b": {
    "source": "The checked accent under the pointer",
    "text": "İmleç altındaki işaretli vurgu"
+  },
+  "90ddd08fc85be7c3": {
+   "source": "<g1>Found at once:</g1> DDM finds your phones and other DDMs on the network by its name (mDNS), follows a changed address, and says how each paired device is connected, or why not, with the fix.",
+   "text": "<g1>Anında bulunur:</g1> DDM, ağdaki telefonlarınızı ve diğer DDM'leri adlarına göre (mDNS) bulur, değişen adresi izler ve eşleştirilmiş her cihazın nasıl bağlı olduğunu ya da neden bağlı olmadığını, çözüm yolunu da göstererek bildirir."
   },
   "90e8aa747b236f64": {
    "source": "Can I download without the browser extension? — Dannex Download Manager",
@@ -10938,6 +11010,10 @@
    "source": "(a grab running)",
    "text": "(çalışan bir yakalama)"
   },
+  "9dfc838f9d27d774": {
+   "source": "<g1>Streams that never give up:</g1> the network is waited for, a resume goes on with the stream it had, and every failure is said in plain words.",
+   "text": "<g1>Asla pes etmeyen akışlar:</g1> ağ beklenir, devam eden indirme önceki akışla sürer ve her hata sade sözcüklerle açıklanır."
+  },
   "9e0e5a0d4f9234b3": {
    "source": "Downloads → Find (Ctrl+F).",
    "text": "İndirilenler → Bul (Ctrl+F)."
@@ -11086,6 +11162,10 @@
    "source": "Tooltips' background",
    "text": "İpucu arka planı"
   },
+  "9ff214d4cc8ab379": {
+   "source": "Every new text in all 86 languages, and the phone app in the same languages.",
+   "text": "Yeni her metin 86 dilin tamamında ve telefon uygulaması aynı dillerde."
+  },
   "9ff6e4c8afc7a630": {
    "source": "With <g1>Send downloads to → Dannex Download Manager on another computer</g1> in its options page (under <g2>More</g2>; off until you pair one with the code that DDM shows), the extension sends the address of each download it takes to that DDM of yours, over HTTPS, with the pairing's token; nothing else, and never to anyone else.",
    "text": "Eklentinin seçenekler sayfasında (<g2>Daha fazla</g2> altında; DDM'nin gösterdiği kodla eşleştirme yapana kadar kapalıdır) <g1>İndirmeleri şuraya gönder → Başka bir bilgisayardaki Dannex Download Manager</g1> seçeneğiyle, eklenti devraldığı her indirmenin adresini eşleştirmenin belirteciyle birlikte HTTPS üzerinden size ait o DDM'ye gönderir; başka hiçbir şey göndermez ve asla başkasına göndermez."
@@ -11101,6 +11181,10 @@
   "a013fbcc8d29e93b": {
    "source": "(the notification-area icon)",
    "text": "(bildirim alanı simgesi)"
+  },
+  "a026d56049f5795d": {
+   "source": "<g1>Keys for a click's file:</g1> hold a key you choose (Options, or the extension's options) and DDM takes only the file a click leads to.",
+   "text": "<g1>Tıklamanın dosyası için tuşlar:</g1> seçtiğiniz bir tuşu basılı tutun (Seçenekler ya da eklentinin seçenekleri) ve DDM yalnızca tıklamanın işaret ettiği dosyayı alır."
   },
   "a04886db62535b92": {
    "source": "A translation longer than the English ends in <g1>...</g1> where it doesn't fit; point at it to read it whole.",
@@ -12802,6 +12886,10 @@
    "source": "<g1>Add</g1>: a download's address or a magnet link, or a <x2/> file from the phone. Pick a <g3>Category</g3> (or let the file's type pick it), and <g4>When</g4>: <g5>Start now</g5>, or wait in a queue. A torrent is added with all its files, once DDM has read them (a magnet link can take a moment).",
    "text": "<g1>Ekle</g1>: bir indirme adresi veya bir mıknatıs bağlantısı ya da telefondan bir <x2/> dosyası. Bir <g3>Kategori</g3> seçin (veya dosya türünün seçmesine izin verin) ve <g4>Ne zaman</g4>: <g5>Şimdi başlat</g5> veya bir kuyrukta bekletin. Bir torrent, DDM onları okuduktan sonra tüm dosyalarıyla birlikte eklenir (bir mıknatıs bağlantısı biraz zaman alabilir)."
   },
+  "b848e464f71cc666": {
+   "source": "<g1>Long names in Add torrent:</g1> a wider window, a Name column you can widen, names whole on hover, and whether what you ticked fits on the drive. Torrents of tens of thousands of files open at once.",
+   "text": "<g1>Torrent Ekle'de uzun adlar:</g1> daha geniş bir pencere, genişletilebilen bir Ad sütunu, fareyle üzerine gelindiğinde tam görünen adlar ve seçtiklerinizin sürücüye sığıp sığmadığı. On binlerce dosyalı torrentler tek seferde açılır."
+  },
   "b84ada2c25ba9d3b": {
    "source": "Install with the setup",
    "text": "Kurulum ile yükle"
@@ -12817,6 +12905,10 @@
   "b89df2939f6581e5": {
    "source": "Properties",
    "text": "Özellikler"
+  },
+  "b8bdf9abbf2f2468": {
+   "source": "Dannex for Android",
+   "text": "Android için Dannex"
   },
   "b8c67bcd89638709": {
    "source": "Downloads → Speed Limiter → Settings...: one speed for all of DDM.",
@@ -13274,6 +13366,10 @@
    "source": "Privacy policy — Dannex Download Manager",
    "text": "Gizlilik politikası — Dannex Download Manager"
   },
+  "c051d532e96e64ec": {
+   "source": "<g1>Your choice of torrent app:</g1> DDM opens .torrent files and magnet links only when you choose it, and never takes them back from another client.",
+   "text": "<g1>Torrent uygulamasını siz seçin:</g1> DDM .torrent dosyalarını ve mıknatıs bağlantılarını yalnızca siz seçtiğinizde açar; bunları hiçbir zaman başka bir istemciden geri almaz."
+  },
   "c0588cff3fa8dcb7": {
    "source": "Batch download: an address with an asterisk, what replaces it, and the first, second and last file",
    "text": "Toplu indirme: yıldız işaretli bir adres, yıldız işaretinin yerine geçecek değer ve ilk, ikinci ve son dosya"
@@ -13437,6 +13533,10 @@
   "c2de271b4bf47c85": {
    "source": "Open a drop-down list",
    "text": "Bir açılır listeyi aç"
+  },
+  "c2e6562afe231b42": {
+   "source": "Tick the subtitles you want; tick Put them into the video to keep them inside the file.",
+   "text": "İstediğiniz altyazıları işaretleyin; dosyanın içinde tutmak için seçeneğini işaretleyin."
   },
   "c2eb0b003ef2cc84": {
    "source": "<g1>Sent to this phone</g1>: files sent from the computer (right-click a download → <g2>Send to</g2> → <g3>Phone</g3>), each with <g4>Save</g4>. A save cut off by the network goes on where it stopped.",
@@ -14210,10 +14310,6 @@
    "source": "Optionally, type a number in <g1>Files at most</g1> to download only the first ones the site lists. On most sites those are the newest. Leave it empty for all of them.",
    "text": "İsteğe bağlı olarak, sitenin listelediği ilk resimleri indirmek için <g1>En fazla dosya</g1> alanına bir sayı yazın. Çoğu sitede bunlar en yenileridir. Hepsini indirmek için boş bırakın."
   },
-  "ccf432f5c2c618e6": {
-   "source": "Want subtitles? Pick a language in <g1>Subtitles</g1>. They're saved beside the video, or inside it if you tick <g2>Put them into the video</g2> (see <g3>Subtitles</g3>).",
-   "text": "Altyazı istiyorsanız <g1>Altyazılar</g1> bölümünden bir dil seçin. Altyazılar videonun yanına kaydedilir; <g2>Videoya yerleştir</g2> seçeneğini işaretlerseniz videonun içine eklenir (bkz. <g3>Altyazılar</g3>)."
-  },
   "cd1dd5e661b966c5": {
    "source": "<g1>ffmpeg</g1> (about 80 MB) joins a video and its sound when a site keeps them apart, which most sites do for the higher qualities, and turns the sound into an MP3, Opus or FLAC file. DDM checks it against the checksums its release publishes. On Linux and macOS DDM uses the system's ffmpeg: install it with your package manager (or Homebrew).",
    "text": "<g1>ffmpeg</g1> (yaklaşık 80 MB), bir site videoyu ve sesini ayrı tuttuğunda ikisini birleştirir; çoğu site yüksek kaliteler için böyle yapar; ayrıca sesi MP3, Opus veya FLAC dosyasına dönüştürür. DDM bunu sürümünün yayımladığı sağlama toplamlarıyla denetler. Linux ve macOS'ta DDM sistemin ffmpeg'ini kullanır: paket yöneticinizle (veya Homebrew ile) kurun."
@@ -14926,6 +15022,10 @@
    "source": "Yes. When a video has subtitles, the <g1>Subtitles</g1> list in the video window offers them: the uploader's languages and the site's automatic captions. They're saved beside the video as an <x2/> file, or put inside it with <g3>Put them into the video</g3>. See <g4>Subtitles</g4>.",
    "text": "Evet. Bir videoda altyazı varsa, video penceresindeki <g1>Altyazılar</g1> listesinde yükleyicinin dilleri ve sitenin otomatik altyazıları bulunur. Altyazılar videonun yanına <x2/> dosyası olarak kaydedilebilir veya <g3>Videoya yerleştir</g3> seçeneğiyle videonun içine eklenebilir. Bkz. <g4>Altyazılar</g4>."
   },
+  "d797b2824880cc10": {
+   "source": "<g1>\"Finishing...\"</g1> while a video is joined or made an MP3, not a stuck 99.90%. YouTube's machine-translated subtitles are left out, so no video waits for them.",
+   "text": "<g1>\"Tamamlanıyor…\"</g1> yazısı, bir video birleştirilirken ya da MP3'e dönüştürülürken gösterilir; %99,90'da takılı kalmaz. YouTube'un makine çevirisi altyazıları dışarıda bırakılır; böylece hiçbir video onları beklemez."
+  },
   "d7aa270da3e6b03f": {
    "source": "The download list with its columns: File Name, Q, Size, Status, Time left, Transfer rate and more",
    "text": "İndirme listesi ve sütunları: Dosya Adı, S, Boyut, Durum, Kalan süre, Aktarım hızı ve daha fazlası"
@@ -15045,6 +15145,10 @@
   "d98730d2220f7083": {
    "source": "If DDM says it's up to date, there's nothing for you to do. The extension updates by itself through its store and can get ahead of the app for a while. Everything keeps working, and the message goes away with the next version of DDM.",
    "text": "DDM güncel olduğunu belirtiyorsa yapmanız gereken bir şey yoktur. Uzantı mağazası aracılığıyla kendini günceller ve bir süre uygulama sürümünün önüne geçebilir. Her şey çalışmaya devam eder ve mesaj DDM'nin bir sonraki sürümüyle kaybolur."
+  },
+  "d996d18cb71df28f": {
+   "source": "<g1>Why is it slow?</g1> also names a slow DNS server, a proxy and the Wi-Fi itself, each with its fix.",
+   "text": "<g1>Neden yavaş?</g1> ayrıca yavaş bir DNS sunucusunu, bir proxy'yi ve Wi-Fi'nin kendisini de adlandırır; her birinin çözüm yolu da gösterilir."
   },
   "d9b76e3e6afd2fa9": {
    "source": "<g1><g2>Download a video from a page</g2></g1> — pick a quality and save a video.",
@@ -15261,6 +15365,10 @@
   "dc31fc5af0863e55": {
    "source": "Many years of polish and compatibility fixes. DDM is new; if something you rely on is missing, <g1>ask for it</g1>.",
    "text": "Yılların cilası ve uyumluluk düzeltmeleri. DDM yeni; güvendiğiniz bir şey eksikse <g1>isteyin</g1>."
+  },
+  "dc48107b231e4f5b": {
+   "source": "<g1>Several subtitles at once:</g1> tick as many languages as you want in <g2>Subtitles</g2>, the uploader's and automatic ones together.",
+   "text": "<g1>Aynı anda birden çok altyazı:</g1> <g2>Altyazılar</g2> bölümünde istediğiniz kadar dil işaretleyin; yükleyicinin ve otomatik altyazılar birlikte gelir."
   },
   "dc75431952fc8673": {
    "source": "Today's files marked <x1/> are for macOS 11 and later, on Apple Silicon or Intel, and for Linux on x86-64: an AppImage for most distributions, a <x2/> for Ubuntu, Debian, Mint and Pop!_OS, an <x3/> for Fedora, openSUSE and RHEL, and a <x4/> of the plain programs. Please <g5>tell us how it went</g5>, good or bad.",
@@ -15974,6 +16082,10 @@
    "source": "Extracting archives",
    "text": "Arşivleri çıkarma"
   },
+  "e62dad46bc36db68": {
+   "source": "<g1>Files both ways:</g1> the phone sends files to the computer (into the download folder, or a folder you pick, or asked each time), resumed after a drop. The computer sends files and links to a phone, which gets them when it is back.",
+   "text": "<g1>Her iki yönde dosyalar:</g1> telefon dosyaları bilgisayara gönderir (indirme klasörüne, sizin seçtiğiniz bir klasöre ya da her seferinde sorularak); bağlantı kesilirse kaldığı yerden devam eder. Bilgisayar dosya ve bağlantıları telefona gönderir; telefon çevrimiçi olduğunda bunları alır."
+  },
   "e644e4fe10f056ce": {
    "source": "Opening a download",
    "text": "İndirmeyi açma"
@@ -16061,10 +16173,6 @@
   "e796a2910760adb2": {
    "source": "<g1>Web page</g1>: the link leads to a page, not a file. It is unticked (and hidden with <g2>Hide web pages</g2>).",
    "text": "<g1>Web sayfası</g1>: bağlantı bir dosyaya değil bir sayfaya götürür. İşareti kaldırılır (ve <g2>Web sayfalarını gizle</g2> ile gizlenir)."
-  },
-  "e798cd72cf3568c1": {
-   "source": "When the video has subtitles, the <g1>Subtitles</g1> list offers them: the uploader's own languages first (and <g2>All the uploader's</g2> when there are several), then the site's automatic captions, marked <g3>automatic</g3>. Of those, only the ones in the language spoken, in English and in your interface language are listed. The site's machine translations aren't: YouTube refuses them to download programs more often than not, which only slowed the download down and ended with a notice.",
-   "text": "Videonun altyazıları varsa <g1>Altyazılar</g1> listesinde sunulur: önce yükleyicinin kendi dilleri (birden fazlaysa <g2>Yükleyicinin tüm dilleri</g2>), ardından sitenin <g3>otomatik</g3> olarak işaretlenmiş otomatik altyazıları. Bunlardan yalnızca konuşulan dilde, İngilizce ve arayüz dilinizdeki olanlar listelenir. Sitenin makine çevirileri listelenmez: YouTube bunları çoğu zaman indirme programlarına vermez; bu yalnızca indirmeyi yavaşlatır ve bir bildirimle sonuçlanırdı."
   },
   "e7a7f415761a49e1": {
    "source": "IDM's layout, your IDM list imported, free and open source. Compared with nine other free download managers.",
@@ -16237,6 +16345,10 @@
   "ea2dc0b7bc0c7854": {
    "source": "For one download",
    "text": "Tek bir indirme için"
+  },
+  "ea5e585b5ed06434": {
+   "source": "<g1>DDM on your phone:</g1> one app for every Android phone and tablet from Android 6, in One UI 9's look. Its own downloads (several connections, resumed after a restart, Wi-Fi only if you like, a schedule, folders per kind of file), torrents that play while they download, and Dannex Player with gestures, subtitles and picture in picture. A widget, a Quick Settings tile, and updates that download by themselves and install with a tap.",
+   "text": "<g1>Telefonunuzda DDM:</g1> Android 6 ve üzeri tüm Android telefon ve tabletler için tek uygulama; One UI 9 görünümünde. Kendi indirmeleri (birden çok bağlantı, yeniden başlatmadan sonra devam, isterseniz yalnızca Wi-Fi, zamanlama, dosya türüne göre klasörler), indirilirken oynatılabilen torrentler ve hareketler, altyazılar ve resim içinde resim özellikli Dannex Player. Bir pencere öğesi, bir Hızlı Ayarlar kutucuğu ve tek dokunuşla kurulan kendiliğinden inen güncellemeler."
   },
   "ea73253f79a248d9": {
    "source": "DDM's Proxy / Socks settings are for web and FTP downloads. Torrents can use a SOCKS5 one too: set a <x1/> proxy in <g2>Options → Proxy / Socks</g2> and turn on <g3>Use the proxy</g3> in Torrent settings. The proxy covers connections to peers and web trackers only, so with it DDM turns off the DHT, local peer discovery, incoming connections and UDP trackers; it opens no UDP socket toward the network at all. If the proxy is gone from Proxy / Socks while that switch is on, torrents don't start rather than go around it.",
@@ -16641,6 +16753,10 @@
   "f09d8616ab007182": {
    "source": "The device's iroh NodeId, for reach from anywhere: <x1/> DDM's own",
    "text": "Cihazın iroh NodeId’si, her yerden erişim için: <x1/> DDM’nin kendisi"
+  },
+  "f0cacf990fa7c8ae": {
+   "source": "<g1>YouTube faster, and a third of the size:</g1> a quality takes the video's own file before its HLS stream. YouTube's HLS formats (its 1080p \"Premium\" among them) are two to three times the size and come as thousands of small pieces: an hour of 1080p is now about 640 MB, where it could be 2 GB, and it comes as one file over several connections.",
+   "text": "<g1>YouTube daha hızlı ve boyutu üçte bir:</g1> bir kalite, HLS akışından önce videonun kendi dosyasını alır. YouTube'un HLS biçimleri (arasında 1080p “Premium” da var) iki ila üç kat büyüktür ve binlerce küçük parça halinde gelir: bir saatlik 1080p artık yaklaşık 640 MB'tır; oysa 2 GB olabilirdi ve birden çok bağlantıyla tek dosya olarak gelir."
   },
   "f0e933d37db8b9a1": {
    "source": "<g1>Cursor</g1>: the same <x2/> entry as Claude Desktop's, in <x3/> (or add it in Cursor's MCP settings).",
@@ -17189,6 +17305,10 @@
   "f9a2daf6315effed": {
    "source": "Hold the pointer over it: its tip lists each running download with how far it is and how fast it goes (as many as the tip holds, the rest counted).",
    "text": "İşaretçiyi üzerinde tutun: ipucu çalışan her indirmeyi ne kadar ilerlediği ve ne kadar hızlı gittiğiyle listeler (ipucunun aldığı kadar, gerisi sayılarak)."
+  },
+  "f9a812520be0bf98": {
+   "source": "DDM's questions and <g1>Download complete</g1> no longer float above other programs.",
+   "text": "DDM'nin soruları ve <g1>İndirme tamamlandı</g1> bildirimi artık diğer programların üstünde açılmaz."
   },
   "f9ac7972491f9f33": {
    "source": "Replaces the AppImage, or the programs in their folder. In a folder you can't change (<x1/>), your system asks for your password.",

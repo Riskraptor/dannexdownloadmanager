@@ -1046,6 +1046,10 @@
    "source": "Connection",
    "text": "कनेक्शन"
   },
+  "0e662e4ceb3c2176": {
+   "source": "<g1>Between your computers:</g1> a torrent asks your paired DDMs first, and LAN Boost also works over a cable straight between two computers.",
+   "text": "<g1>आपके कंप्यूटरों के बीच:</g1> टॉरेंट पहले आपके जोड़े हुए DDM से पूछता है, और LAN Boost दो कंप्यूटरों के बीच सीधे केबल से भी काम करता है।"
+  },
   "0e703708311ea645": {
    "source": "The thin edge around a country's flag",
    "text": "देश के झंडे के चारों ओर पतला किनारा"
@@ -1565,6 +1569,10 @@
   "15d7674516a26804": {
    "source": "<g1>GitHub, to check for updates.</g1> Each time it starts, and once a day while it stays open, DDM asks GitHub's public API for the latest release of DDM (<x2/>). The request carries DDM's version in its User-Agent and nothing else. Turn the check off in <g3>Help → Check for updates</g3> (<g4>Check for updates at every start</g4>). If you choose <g5>Update now</g5>, DDM downloads the new version's file and its signed checksum list from the same GitHub release. GitHub's own privacy statement applies to these requests.",
    "text": "<g1>GitHub, अपडेट की जाँच करने के लिए।</g1> हर बार जब यह शुरू होता है, और जब तक यह खुला रहता है तब दिन में एक बार, DDM GitHub के सार्वजनिक API से DDM के नवीनतम रिलीज़ के लिए पूछता है (<x2/>)। अनुरोध अपने User-Agent में DDM का संस्करण ले जाता है और कुछ नहीं। <g3>सहायता → अपडेट के लिए जाँच करें</g3> (<g4>हर शुरुआत में अपडेट के लिए जांच करें</g4>) में जाँच बंद करें। यदि आप <g5>अभी अपडेट करें</g5> चुनते हैं, तो DDM उसी GitHub रिलीज़ से नए संस्करण की फ़ाइल और उसकी हस्ताक्षरित चेकसम सूची डाउनलोड करता है। GitHub का अपना गोपनीयता कथन इन अनुरोधों पर लागू होता है।"
+  },
+  "15d7841aa87a3cf7": {
+   "source": "<g1>Better file names:</g1> a link without a name gets its file type's extension, and a page's title loses the site's name (\"Artist - Title\").",
+   "text": "<g1>बेहतर फ़ाइल नाम:</g1> बिना नाम वाली लिंक को उसकी फ़ाइल प्रकार का एक्सटेंशन मिलता है, और पेज के शीर्षक से साइट का नाम हट जाता है (\"Artist - Title\")।"
   },
   "15d7cb52349dafbe": {
    "source": "Firefox 140 or later is needed. Open <g1>Dannex Download Manager on addons.mozilla.org</g1> (DDM's <g2>Add Dannex Download Manager to your browser</g2> window opens it) and click <g3>Add to Firefox</g3>: it installs for good, and Firefox keeps it updated. Zen and LibreWolf install it from the same page.",
@@ -2277,6 +2285,10 @@
   "1f98be990d8acb5c": {
    "source": "A torrent's progress window on its Pieces tab: a square for each piece, filled once it's here.",
    "text": "टोरेंट की प्रगति विंडो उसके भाग टैब पर: हर भाग के लिए एक वर्ग, जो यहाँ आने पर भर जाता है।"
+  },
+  "1fa4f6c40f58fee5": {
+   "source": "<g1>Torrent search:</g1> torrents DDM finds on the BitTorrent network, kept and searched on your computer, results as you type, <g2>Add torrent</g2> or <g3>Watch now</g3> in one click. Off until you turn it on, within the speed and disk room you set.",
+   "text": "<g1>टॉरेंट खोज:</g1> BitTorrent नेटवर्क पर DDM द्वारा मिले टॉरेंट, आपके कंप्यूटर पर रखे और खोजे जाते हैं, टाइप करते ही परिणाम, एक क्लिक में <g2>टॉरेंट जोड़ें</g2> या <g3>अभी देखें</g3>। आप इसे चालू न करें तब तक बंद रहता है, और आपके सेट की गई गति और डिस्क स्थान की सीमा के भीतर रहता है।"
   },
   "1faf210450b3be53": {
    "source": "Right-click a link, a video, a sound or a picture and choose <g1>Download with DDM</g1>. DDM downloads it whatever its type: you asked for it, so the file types list and the excluded sites don't apply here (they only decide which downloads DDM takes over by itself). A video that plays as a stream goes to the <g2>Download video</g2> window with the stream its player loaded (HLS or DASH), as the <g3>button over videos</g3> sends it, with your cookies for the stream's server and the page as the referrer.",
@@ -3170,6 +3182,10 @@
    "source": "A channel is listed 50 videos at a time, newest first. <g1>Load more</g1> lists the next 50.",
    "text": "चैनल के वीडियो एक बार में 50 की संख्या में सूचीबद्ध होते हैं, सबसे नए पहले। <g1>और लोड करें</g1> अगले 50 वीडियो सूचीबद्ध करता है।"
   },
+  "2cc25a235c31b550": {
+   "source": "setup.exe · Windows 10 and 11, 64-bit",
+   "text": "setup.exe · Windows 10 और 11, 64-bit"
+  },
   "2ce984608b61ca9b": {
    "source": "<g1>Browse</g1> — open its folder in Explorer.",
    "text": "<g1>ब्राउज़ करें</g1> — एक्सप्लोरर में उसका फ़ोल्डर खोलें।"
@@ -3617,10 +3633,6 @@
   "33af7ad4953498d9": {
    "source": "With <g1>Options → General → Offer to download links copied to the clipboard</g1> ticked (it is, unless you turned it off), when you copy a link to a file type in <g2>Options → File types</g2> (ZIP, EXE, MP4, PDF and many more), <g3>Download File Info</g3> opens with it filled in, ready for <g4>Start Download</g4>. A copied magnet link opens <g5>Add torrent</g5> (while <x6/> is in the list). Links to other pages are left alone. With <g7>Options → Downloads → Show Download File Info first</g7> off, the download starts at once instead. Only links copied while DDM runs are taken, never one that was already there.",
    "text": "<g1>विकल्प → सामान्य → क्लिपबोर्ड पर कॉपी किए गए लिंक डाउनलोड करने की पेशकश करें</g1> पर टिक होने पर (जब तक आपने इसे बंद न किया हो, यह है), जब आप <g2>विकल्प → फ़ाइल प्रकार</g2> के किसी फ़ाइल प्रकार (ZIP, EXE, MP4, PDF और कई अन्य) का लिंक कॉपी करते हैं, तो <g3>फ़ाइल जानकारी डाउनलोड करें</g3> उसके भरे हुए रूप में खुलता है, <g4>डाउनलोड प्रारंभ करें</g4> के लिए तैयार। कॉपी किया गया मैग्नेट लिंक <g5>टॉरेंट जोड़ें</g5> खोलता है (जब सूची में <x6/> हो)। अन्य पेजों के लिंक छोड़ दिए जाते हैं। <g7>विकल्प → डाउनलोड → पहले “फ़ाइल जानकारी डाउनलोड करें” दिखाएँ</g7> बंद होने पर डाउनलोड तुरंत शुरू हो जाता है। केवल वही लिंक लिए जाते हैं जो DDM के चलते समय कॉपी किए गए हों, पहले से मौजूद नहीं।"
-  },
-  "33cb6035f72e6370": {
-   "source": "Choose the subtitles; tick Put them into the video to keep them inside the file.",
-   "text": "उपशीर्षक चुनें। उन्हें फ़ाइल में रखने के लिए “उन्हें वीडियो में डालें” चुनें।"
   },
   "33d6f575341396ad": {
    "source": "<g1>Peers</g1> — the computers you are downloading from and sharing with, the busiest first: each one's country (its flag; point at it for the name), address, program and how it is connected when that isn't plain TCP (<g2>uTP</g2>, or through your proxy), how fast data comes from it and goes to it, and how much you received from it and sent to it.",
@@ -4366,6 +4378,10 @@
    "source": "<g1>Continue</g1> (when the last run stopped early) explores further, from where it stopped.",
    "text": "<g1>जारी रखें</g1> (जब पिछला रन जल्दी रुका हो) जहाँ वह रुका था वहाँ से आगे खंगालता है।"
   },
+  "3ec11f2442538565": {
+   "source": "<g1>Refresh download address, as IDM and more:</g1> DDM first looks for the new link itself on the page the download came from. Else it opens that page in its browser and the download waits: the link you click there (or copy, or give Add URL, or send from your phone) takes its place and it goes on, with no second download. It's offered right on an expired link's error.",
+   "text": "<g1>डाउनलोड का पता ताज़ा करें, जैसे IDM और अधिक में:</g1> DDM पहले उस पेज पर, जहाँ से डाउनलोड आया था, नई लिंक खुद ढूँढता है। नहीं मिलने पर वह उस पेज को अपने ब्राउज़र में खोलता है और डाउनलोड प्रतीक्षा करता है: वहाँ आप जो लिंक क्लिक करते हैं (या कॉपी करते हैं, या URL जोड़ें में देते हैं, या अपने फ़ोन से भेजते हैं) वह उसकी जगह लेता है और डाउनलोड बिना दूसरी बार डाउनलोड हुए आगे बढ़ता है। समाप्त हो चुकी लिंक की त्रुटि पर यह सीधे पेश किया जाता है।"
+  },
   "3ee03edd2cd46743": {
    "source": "Dannex Download Manager news",
    "text": "Dannex Download Manager समाचार"
@@ -4758,10 +4774,6 @@
    "source": "Download a file — Dannex Download Manager help",
    "text": "फ़ाइल डाउनलोड करें — Dannex Download Manager सहायता"
   },
-  "4363fe32b72fa9dd": {
-   "source": "setup.exe · 23.4 MB · Windows 10 and 11, 64-bit",
-   "text": "setup.exe · 23.4 MB · Windows 10 और 11, 64-bit"
-  },
   "436bac2c4f3d3f4c": {
    "source": "<g1>Downloads → Start queue</g1> and <g2>Downloads → Stop queue</g2> list them too.",
    "text": "<g1>डाउनलोड → कतार शुरू करें</g1> और <g2>डाउनलोड → कतार रोकें</g2> भी उन्हें सूचीबद्ध करते हैं।"
@@ -5094,6 +5106,10 @@
    "source": "The other copy: opens the status page",
    "text": "दूसरी प्रति: स्टेटस पेज खोलता है"
   },
+  "4954879a0dbc8ebc": {
+   "source": "<g1>Get the app:</g1> once after this update, a card in the main window's corner shows a QR code that installs it (also <g2>Help → Dannex for Android...</g2>).",
+   "text": "<g1>ऐप प्राप्त करें:</g1> इस अपडेट के बाद एक बार, मुख्य विंडो के कोने में एक कार्ड QR कोड दिखाता है, जिससे ऐप इंस्टॉल होता है (या <g2>सहायता → Android के लिए Dannex...</g2> से भी)।"
+  },
   "496824c1c724a940": {
    "source": "is <x1/>, <x2/> or <x3/>. A theme in a folder of its own (<x4/>) can bring its icons in <x5/> and <x6/>, each named for what it shows (<x7/>, <x8/>); <x9/> ones take the theme's text colour.",
    "text": "<x1/>, <x2/> या <x3/> है। अपने फ़ोल्डर (<x4/>) में एक थीम <x5/> और <x6/> में अपने आइकन ला सकती है, प्रत्येक का नाम वही होता है जो वह दिखाता है (<x7/>, <x8/>); <x9/> वाले थीम का टेक्स्ट रंग लेते हैं।"
@@ -5277,6 +5293,10 @@
   "4bc7c6a79cbe0420": {
    "source": "Downloads are slow",
    "text": "डाउनलोड धीमे हैं"
+  },
+  "4bd25dd6b0b721f6": {
+   "source": "setup.exe · about 20 MB · Windows 10 and 11, 64-bit",
+   "text": "setup.exe · लगभग 20 MB · Windows 10 और 11, 64-bit"
   },
   "4bd284ee80f6799e": {
    "source": "<g1>Experimental:</g1> built from each service's public API documentation, not yet confirmed with a real paid account. AllDebrid's answers were also checked against its real API with the public demo key from its documentation, which answers with sample data, not a real file. If something doesn't work with your account, please <g2>open an issue</g2> (never paste your token or key in it).",
@@ -5806,6 +5826,10 @@
    "source": "(which video; its hash from the disk or a torrent's first and last pieces; saved subtitles in a torrent's next play), <x1/> (the search and the pick on the runtime, saved, loaded into the playing player with <x2/>), <x3/>, <x4/> (the person's OpenSubtitles key), <x5/> (<x6/>; the key and password in the keychain), <x7/> (<x8/>), <x9/>; the main window's side is <x10/>, the player's <x11/> and",
    "text": "(कौन-सा वीडियो; डिस्क से या टॉरेंट के पहले और आख़िरी पीस से उसकी हैश; टॉरेंट के अगले प्ले में सहेजे उपशीर्षक), <x1/> (रनटाइम पर खोज और चुनाव, सहेजा गया, <x2/> के साथ चल रहे प्लेयर में लोड किया गया), <x3/>, <x4/> (व्यक्ति की OpenSubtitles कुंजी), <x5/> (<x6/>; कुंजी और पासवर्ड कीचेन में), <x7/> (<x8/>), <x9/>; मुख्य विंडो का हिस्सा <x10/> है, प्लेयर का <x11/> और"
   },
+  "53b376d65b94fa03": {
+   "source": "<g1>The extension's button:</g1> one click turns DDM off or on, like IDM's, with no panel in between. The page's video and all its links are on its right-click menu.",
+   "text": "<g1>एक्सटेंशन का बटन:</g1> एक क्लिक में DDM बंद या चालू होता है, IDM की तरह, बीच में कोई पैनल नहीं। पेज का वीडियो और उसके सभी लिंक उसके राइट-क्लिक मेनू में हैं।"
+  },
   "53bd9608da719237": {
    "source": "<g1>View → Theme</g1> changes DDM's look at once, keeping its layout:",
    "text": "<g1>देखें → थीम</g1> से DDM का लेआउट बदले बिना उसका रूप तुरंत बदलता है:"
@@ -6189,6 +6213,10 @@
   "58bec232807ab18d": {
    "source": "The progress window in detail →",
    "text": "प्रगति विंडो विस्तार से →"
+  },
+  "58d04d32b86c02ec": {
+   "source": "When the video has subtitles, the <g1>Subtitles</g1> list offers them: the uploader's own languages first (and <g2>All the uploader's</g2> when there are several), then the site's automatic captions, marked <g3>automatic</g3>. Tick as many as you want: the list stays open while you tick, and shows the ones ticked once closed. A language ticked twice, the uploader's and the automatic one, comes as the uploader's. Of those, only the ones in the language spoken, in English and in your interface language are listed. The site's machine translations aren't: YouTube refuses them to download programs more often than not, which only slowed the download down and ended with a notice.",
+   "text": "वीडियो में उपशीर्षक हों, तो <g1>उपशीर्षक</g1> सूची उन्हें दिखाती है: पहले अपलोडर की अपनी भाषाएँ (और कई होने पर <g2>अपलोडर के सभी</g2>), फिर साइट के स्वचालित कैप्शन, जिन पर <g3>स्वचालित</g3> लिखा होता है। जितने चाहें उतने चुनें: चुनते समय सूची खुली रहती है, और बंद होने पर चुने हुए उपशीर्षक दिखते हैं। जो भाषा दो बार चुनी गई हो, अपलोडर वाली और स्वचालित दोनों, तो वह अपलोडर वाली के रूप में आती है। इनमें से केवल वही भाषाएँ सूचीबद्ध होती हैं जो बोली जाती हैं, अंग्रेज़ी में हैं, और आपकी इंटरफ़ेस भाषा में हैं। साइट के मशीन अनुवाद सूची में नहीं आते: YouTube अक्सर प्रोग्राम को उन्हें डाउनलोड करने से मना कर देता है, जिससे डाउनलोड केवल धीमा होता है और अंत में एक सूचना आ जाती है।"
   },
   "5907394a8d0d09ef": {
    "source": "<g1>Breeze</g1>: KDE Plasma's look: rounded corners, buttons and boxes that take the accent's edge under the pointer or when focused, KDE's check boxes and focus frame, KDE's title bar with the title centred and round buttons (on Windows, where DDM draws it), and KDE's Breeze icons.",
@@ -7514,6 +7542,10 @@
    "source": "Some torrents also name web servers that have their files (a <x1/>, \"web seeds\"): the Internet Archive's torrents, many Linux distributions' and game patches'. DDM downloads from them too, alongside the peers, and a torrent with no peer at all still comes whole from its web seeds. Each web seed shows in the <g2>Peers</g2> tab as a peer on your own computer (<x3/>), and its pieces are checked like any peer's: a server with a damaged copy can't spoil the file, and one that keeps failing is left alone for a while. Web seeds need <g4>Accept incoming connections</g4> in <g5>Torrent settings</g5> (on unless you turned it off) and aren't used through a SOCKS5 proxy. A web seed on your computer or your local network is never contacted, as for trackers. A magnet link's web seeds (<x6/>) are used the same way once its file list has come. Not supported: the older Hoffman-style <x7/> (BEP 17).",
    "text": "कुछ टॉरेंट ऐसे वेब सर्वर भी बताते हैं जिनके पास उनकी फ़ाइलें होती हैं (एक <x1/>, \"वेब सीड्स\")। जैसे इंटरनेट आर्काइव के टॉरेंट, कई Linux डिस्ट्रीब्यूशन और गेम पैच के टॉरेंट। DDM पीयर के साथ-साथ इनसे भी डाउनलोड करता है, और जिस टॉरेंट में कोई पीयर न हो, वह भी अपने वेब सीड्स से पूरा आ जाता है। हर वेब सीड <g2>पीयर</g2> टैब में आपके अपने कंप्यूटर के पीयर (<x3/>) के रूप में दिखता है, और उसके पीस भी किसी भी पीयर की तरह जाँचे जाते हैं: खराब प्रति वाला सर्वर फ़ाइल नहीं बिगाड़ सकता, और जो बार-बार विफल होता है उसे कुछ समय के लिए छोड़ दिया जाता है। वेब सीड्स के लिए <g4>टॉरेंट सेटिंग्स</g4> में <g5>आने वाले कनेक्शन स्वीकार करें</g5> चालू होना चाहिए (जब तक आपने उसे बंद न किया हो), और SOCKS5 प्रॉक्सी के ज़रिए इनका उपयोग नहीं होता। आपके कंप्यूटर या स्थानीय नेटवर्क पर मौजूद वेब सीड से कभी संपर्क नहीं किया जाता, जैसे ट्रैकर के मामले में। मैग्नेट लिंक के वेब सीड्स (<x6/>) उसकी फ़ाइल सूची आने के बाद उसी तरह उपयोग होते हैं। समर्थित नहीं: पुराना Hoffman-शैली का <x7/> (BEP 17)।"
   },
+  "6c283ad5ffdaefcf": {
+   "source": "Want subtitles? Tick one language or more in <g1>Subtitles</g1>. They're saved beside the video, or inside it if you tick <g2>Put them into the video</g2> (see <g3>Subtitles</g3>).",
+   "text": "उपशीर्षक चाहिए? <g1>उपशीर्षक</g1> में एक या अधिक भाषाएँ चुनें। ये वीडियो के साथ अलग फ़ाइल में सहेजे जाते हैं, या अगर आप <g2>उन्हें वीडियो में डालें</g2> चुनते हैं, तो वीडियो के अंदर सहेजे जाते हैं (देखें <g3>उपशीर्षक</g3>)।"
+  },
   "6c3f212815d49846": {
    "source": "Speed, measured by the clock",
    "text": "गति, घड़ी से मापी हुई"
@@ -7669,6 +7701,10 @@
   "6e7548052a98a59e": {
    "source": "<g1>The video window opens instead:</g1> the address is a video's page. See <g2>Download a video from a page</g2>.",
    "text": "<g1>इसके बजाय वीडियो विंडो खुलती है:</g1> पता एक वीडियो का पृष्ठ है। <g2>एक पृष्ठ से वीडियो डाउनलोड करें</g2> देखें।"
+  },
+  "6e811d216d348571": {
+   "source": "<g1>Dannex Player for any file:</g1> Open with, the default player, or <g2>Tasks → Play a file</g2>; its own controls, and a torrent's start says how many peers it waits for.",
+   "text": "<g1>किसी भी फ़ाइल के लिए Dannex प्लेयर:</g1> इसके साथ खोलें, डिफ़ॉल्ट प्लेयर, या <g2>कार्य → फ़ाइल चलाएँ</g2>; इसके अपने नियंत्रण, और टॉरेंट की शुरुआत बताती है कि वह कितने पीयर का इंतज़ार कर रहा है।"
   },
   "6e889ba993e6995d": {
    "source": "The categories tree's background",
@@ -7933,6 +7969,10 @@
   "728bd7ce41011436": {
    "source": "Android 6 and later, on every processor, phones and tablets. The app is about 43 MB. It isn't on Google Play yet, so Google Play Protect may recommend scanning it first, when you install it and when it updates: choose <g1>Scan app</g1>, then <g2>Install</g2> once it says the app looks safe.",
    "text": "Android 6 और उसके बाद के संस्करण, हर प्रोसेसर पर, फ़ोन और टैबलेट दोनों पर। ऐप का आकार लगभग 43 MB है। यह अभी Google Play पर उपलब्ध नहीं है, इसलिए इसे इंस्टॉल करते समय और अपडेट होते समय Google Play Protect पहले जाँच करने की सलाह दे सकता है: <g1>Scan app</g1> चुनें, फिर ऐप सुरक्षित लगने का संदेश आने पर <g2>इंस्टॉल करें</g2> दबाएँ।"
+  },
+  "7297ca101de5145e": {
+   "source": "The list couldn't be read from GitHub when this page was built. Everyone is on GitHub meanwhile, in the project's <g1>pull requests</g1> and <g2>issues</g2>.",
+   "text": "इस पेज के बनने के समय GitHub से सूची पढ़ी नहीं जा सकी। इस बीच सभी लोग GitHub पर हैं, प्रोजेक्ट के <g1>पुल रिक्वेस्ट</g1> और <g2>इश्यू</g2> में।"
   },
   "729a19fc6ce418f9": {
    "source": "Reporting problems",
@@ -8238,6 +8278,10 @@
    "source": "<g1>Off</g1> (the default) — yt-dlp gets cookies only from the browser's extension, when you use the button over a video.",
    "text": "<g1>बंद</g1> (डिफ़ॉल्ट) — yt-dlp कुकीज़ केवल ब्राउज़र के एक्सटेंशन से प्राप्त करता है, जब आप किसी वीडियो पर बटन का उपयोग करते हैं।"
   },
+  "76bf9a51928562fa": {
+   "source": "<g1>A temporary folder of its own, as in IDM:</g1> unfinished downloads wait in DDM's own folder, so your folders show only finished files.",
+   "text": "<g1>अपना अस्थायी फ़ोल्डर, जैसे IDM में:</g1> अधूरे डाउनलोड DDM के अपने फ़ोल्डर में रहते हैं, ताकि आपके फ़ोल्डरों में केवल पूरी हो चुकी फ़ाइलें दिखें।"
+  },
   "76ce76c1e1586496": {
    "source": "The window freezes or draws wrongly",
    "text": "विंडो फ्रीज हो जाती है या गलत तरीके से दिखती है"
@@ -8309,6 +8353,10 @@
   "77efacf2c131fb24": {
    "source": "Closed to the notification area, DDM gives its memory back to Windows: <g1>Memory</g1> drops to under 10 MB within seconds and stays low while it waits. Downloads, queues and the scheduler go on as before. The list of every language (<g2>View → Language</g2>) loads fonts for every script while it's open; DDM lets them go when it closes.",
    "text": "DDM को नोटिफ़िकेशन एरिया में छोटा करने पर, वह अपनी मेमोरी Windows को लौटा देता है: <g1>मेमोरी</g1> कुछ ही सेकंड में 10 MB से कम हो जाती है और प्रतीक्षा के दौरान कम ही रहती है। डाउनलोड, कतारें और शेड्यूलर पहले की तरह चलते रहते हैं। सभी भाषाओं की सूची (<g2>देखें → भाषा</g2>) खुली रहने पर हर लिपि के फ़ॉन्ट लोड करती है। बंद करने पर DDM उन फ़ॉन्ट को छोड़ देता है।"
+  },
+  "77f653bdc1a8d009": {
+   "source": "<g1>Your computers, from anywhere:</g1> pair a phone with the QR code in <g2>Options → Remote</g2>, and it reaches DDM at home or on mobile data, behind any router, with nothing to set up. Add downloads, search torrents, and play the computer's downloads on the phone, even one still downloading.",
+   "text": "<g1>आपके कंप्यूटर, कहीं से भी:</g1> <g2>विकल्प → रिमोट</g2> में QR कोड से फ़ोन को जोड़ें, और वह घर पर या मोबाइल डेटा पर, किसी भी राउटर के पीछे से भी DDM तक पहुँचता है, बिना किसी सेटअप के। डाउनलोड जोड़ें, टॉरेंट खोजें, और कंप्यूटर के डाउनलोड फ़ोन पर चलाएँ, यहाँ तक कि वे भी जो अभी डाउनलोड हो रहे हों।"
   },
   "7813c4b8661ca90d": {
    "source": "<g1>Image galleries</g1><g2>Paste a gallery's address and DDM saves all its pictures into a folder of their own.</g2>",
@@ -8658,6 +8706,10 @@
    "source": "Torrents",
    "text": "टॉरेंट"
   },
+  "7c09643f93582a97": {
+   "source": "<g1>Never gives up on the network:</g1> after an hour without it, downloads keep trying every two minutes and go on at once when it's back. Connections that dropped in a blip, or that a busy server turned away, are opened again.",
+   "text": "<g1>नेटवर्क के लिए कभी हार नहीं मानता:</g1> एक घंटे तक नेटवर्क न मिलने पर डाउनलोड हर दो मिनट में कोशिश करते रहते हैं और नेटवर्क वापस आते ही तुरंत आगे बढ़ते हैं। थोड़ी देर की रुकावट में टूटे कनेक्शन, या व्यस्त सर्वर द्वारा लौटाए गए कनेक्शन, फिर से खोले जाते हैं।"
+  },
   "7c13b99aeb6bd7c5": {
    "source": "A playlist is listed whole, as its videos come in: the line above the list says how far it is (\"Listing the videos: 1,200 of 6,000\"). <g1>Stop listing</g1> keeps the ones listed so far, and <g2>List the rest</g2> carries on from there. If the site stops answering part-way (YouTube may, when it's asked too often), the window says after how many videos and why, and <g3>List the rest</g3> tries again from there.",
    "text": "प्लेलिस्ट की पूरी सूची उसके वीडियो के साथ बनाई जाती है: सूची के ऊपर की पंक्ति बताती है कि कितना काम पूरा हुआ है (\"वीडियो सूचीबद्ध किए जा रहे हैं: 6,000 में से 1,200\")। <g1>सूचीकरण रोकें</g1> अब तक सूचीबद्ध किए गए वीडियो रखता है, और <g2>बाकी सूचीबद्ध करें</g2> वहीं से आगे बढ़ता है। अगर साइट बीच में जवाब देना बंद कर देती है (YouTube बहुत बार अनुरोध किए जाने पर ऐसा कर सकता है), तो विंडो बताती है कि कितने वीडियो सूचीबद्ध करने के बाद ऐसा हुआ और क्यों। <g3>बाकी सूचीबद्ध करें</g3> वहीं से फिर कोशिश करता है।"
@@ -8946,6 +8998,10 @@
    "source": "Every download with its progress, the queues, the categories, the free space",
    "text": "हर डाउनलोड उसकी प्रगति, कतारें, श्रेणियाँ, खाली जगह के साथ"
   },
+  "804ee450e03b035f": {
+   "source": "<g1>uTP</g1>, a magnet link's own peers, web seeds and files; each tracker's seeds and peers, each peer's country and speeds; private and BitTorrent v2-only torrents say so.",
+   "text": "<g1>uTP</g1>, मैग्नेट लिंक के अपने पीयर, वेब सीड और फ़ाइलें; हर ट्रैकर के सीड और पीयर, हर पीयर का देश और गति; निजी और केवल BitTorrent v2 वाले टॉरेंट यह बताते हैं।"
+  },
   "806bd0646731ef21": {
    "source": "Fields (besides <x1/>)",
    "text": "फ़ील्ड (<x1/> के अलावा)"
@@ -9097,6 +9153,10 @@
   "822c4a22d0875eb6": {
    "source": "Network adapter",
    "text": "नेटवर्क एडाप्टर"
+  },
+  "822cff04e05d6c29": {
+   "source": "Dannex Player and the browser",
+   "text": "Dannex प्लेयर और ब्राउज़र"
   },
   "82307048c3a0ae3d": {
    "source": "Wait while DDM looks the page up. The list of qualities appears, best first, with <g1>Audio only</g1> at the end: the sound as the site has it, then as an MP3 at its best variable bitrate or at 320, 256, 192 or 128 kbps. (DDM's video tools, yt-dlp and ffmpeg, came with it. If they haven't arrived yet, because the computer was offline, the window says <g2>Getting ready...</g2> and looks the page up as soon as it can. On Linux and macOS DDM uses the system's ffmpeg: without it, you get the qualities that come with their sound, and no MP3.)",
@@ -9706,6 +9766,10 @@
    "source": "Videos",
    "text": "वीडियो"
   },
+  "8a43b7f6bf32f446": {
+   "source": "<g1>Firefox:</g1> the extension is on addons.mozilla.org: <g2>Add to Firefox</g2> installs it for good, and Firefox keeps it updated. DDM's window for adding the extension opens its page.",
+   "text": "<g1>Firefox:</g1> एक्सटेंशन addons.mozilla.org पर है: <g2>Firefox में जोड़ें</g2> उसे स्थायी रूप से इंस्टॉल करता है, और Firefox उसे अपडेट रखता है। एक्सटेंशन जोड़ने की DDM की विंडो उसका पेज खोलती है।"
+  },
   "8a44bb004f34a088": {
    "source": "Any other page address that turns out to be a web page, not a file, is offered to the video window too.",
    "text": "अगर कोई अन्य पेज पता फ़ाइल के बजाय वेब पेज का निकले, तो उसे भी वीडियो विंडो में खोलने का विकल्प दिया जाता है।"
@@ -9861,6 +9925,10 @@
   "8c9a12e93a193e44": {
    "source": "In Firefox",
    "text": "Firefox में"
+  },
+  "8ca585a5c7dba7ee": {
+   "source": "<g1>Streaming videos without yt-dlp:</g1> DDM reads a page player's stream (HLS, DASH) and downloads it itself. The button's menu has its qualities at once.",
+   "text": "<g1>yt-dlp के बिना वीडियो स्ट्रीमिंग:</g1> DDM पेज के प्लेयर की स्ट्रीम (HLS, DASH) पढ़ता है और उसे खुद डाउनलोड करता है। बटन के मेनू में उसकी गुणवत्ताएँ तुरंत मिल जाती हैं।"
   },
   "8caba3a68088fa00": {
    "source": "Connections per file",
@@ -10077,6 +10145,10 @@
   "90c53d032e28403b": {
    "source": "The checked accent under the pointer",
    "text": "पॉइंटर के नीचे चेक किया गया एक्सेंट"
+  },
+  "90ddd08fc85be7c3": {
+   "source": "<g1>Found at once:</g1> DDM finds your phones and other DDMs on the network by its name (mDNS), follows a changed address, and says how each paired device is connected, or why not, with the fix.",
+   "text": "<g1>तुरंत मिल जाते हैं:</g1> DDM नेटवर्क पर आपके फ़ोन और अन्य DDM को उनके नाम से ढूँढता है (mDNS), बदले हुए पते का पीछा करता है, और बताता है कि हर जोड़ा गया डिवाइस कैसे जुड़ा है, या क्यों नहीं जुड़ा, साथ में उसका समाधान भी।"
   },
   "90e8aa747b236f64": {
    "source": "Can I download without the browser extension? — Dannex Download Manager",
@@ -10938,6 +11010,10 @@
    "source": "(a grab running)",
    "text": "(चल रहा ग्रैब)"
   },
+  "9dfc838f9d27d774": {
+   "source": "<g1>Streams that never give up:</g1> the network is waited for, a resume goes on with the stream it had, and every failure is said in plain words.",
+   "text": "<g1>स्ट्रीम जो कभी हार नहीं मानतीं:</g1> नेटवर्क का इंतज़ार किया जाता है, पुनः शुरू होने पर स्ट्रीम वहीं से जारी रहती है जहाँ पहले थी, और हर विफलता सरल शब्दों में बताई जाती है।"
+  },
   "9e0e5a0d4f9234b3": {
    "source": "Downloads → Find (Ctrl+F).",
    "text": "डाउनलोड → ढूंढें (Ctrl+F)।"
@@ -11086,6 +11162,10 @@
    "source": "Tooltips' background",
    "text": "टूलटिप्स की पृष्ठभूमि"
   },
+  "9ff214d4cc8ab379": {
+   "source": "Every new text in all 86 languages, and the phone app in the same languages.",
+   "text": "सभी 86 भाषाओं में हर नया पाठ, और उन्हीं भाषाओं में फ़ोन ऐप।"
+  },
   "9ff6e4c8afc7a630": {
    "source": "With <g1>Send downloads to → Dannex Download Manager on another computer</g1> in its options page (under <g2>More</g2>; off until you pair one with the code that DDM shows), the extension sends the address of each download it takes to that DDM of yours, over HTTPS, with the pairing's token; nothing else, and never to anyone else.",
    "text": "इसके विकल्प पेज पर <g1>डाउनलोड यहां भेजें → दूसरे कंप्यूटर पर Dannex Download Manager</g1> के साथ (<g2>अधिक</g2> के अंतर्गत; तब तक बंद जब तक आप DDM के दिखाए कोड से कोई पेयर न करें), एक्सटेंशन हर लिए गए डाउनलोड का पता आपके उस DDM को HTTPS से, पेयरिंग के टोकन के साथ भेजता है; और कुछ नहीं, और कभी किसी और को नहीं।"
@@ -11101,6 +11181,10 @@
   "a013fbcc8d29e93b": {
    "source": "(the notification-area icon)",
    "text": "(नोटिफ़िकेशन एरिया का आइकन)"
+  },
+  "a026d56049f5795d": {
+   "source": "<g1>Keys for a click's file:</g1> hold a key you choose (Options, or the extension's options) and DDM takes only the file a click leads to.",
+   "text": "<g1>क्लिक की फ़ाइल के लिए कुंजियाँ:</g1> एक कुंजी चुनें जिसे दबाए रखें (विकल्प में, या एक्सटेंशन के विकल्पों में), और DDM केवल वही फ़ाइल लेता है जिस पर क्लिक ले जाता है।"
   },
   "a04886db62535b92": {
    "source": "A translation longer than the English ends in <g1>...</g1> where it doesn't fit; point at it to read it whole.",
@@ -12802,6 +12886,10 @@
    "source": "<g1>Add</g1>: a download's address or a magnet link, or a <x2/> file from the phone. Pick a <g3>Category</g3> (or let the file's type pick it), and <g4>When</g4>: <g5>Start now</g5>, or wait in a queue. A torrent is added with all its files, once DDM has read them (a magnet link can take a moment).",
    "text": "<g1>जोड़ें</g1>: एक डाउनलोड का पता या एक मैग्नेट लिंक, या फ़ोन से एक <x2/> फ़ाइल। एक <g3>श्रेणी</g3> चुनें (या फ़ाइल के प्रकार को इसे चुनने दें), और <g4>कब</g4>: <g5>अभी शुरू करें</g5>, या कतार में प्रतीक्षा करें। एक टोरेंट को उसकी सभी फ़ाइलों के साथ जोड़ा जाता है, एक बार जब DDM उन्हें पढ़ लेता है (एक मैग्नेट लिंक में थोड़ा समय लग सकता है)।"
   },
+  "b848e464f71cc666": {
+   "source": "<g1>Long names in Add torrent:</g1> a wider window, a Name column you can widen, names whole on hover, and whether what you ticked fits on the drive. Torrents of tens of thousands of files open at once.",
+   "text": "<g1>टॉरेंट जोड़ें में लंबे नाम:</g1> एक चौड़ी विंडो, एक नाम कॉलम जिसे आप चौड़ा कर सकते हैं, होवर करने पर पूरे नाम, और यह कि आपने जो चुना वह ड्राइव में आता है या नहीं। दसियों हज़ार फ़ाइलों वाले टॉरेंट एक साथ खुल जाते हैं।"
+  },
   "b84ada2c25ba9d3b": {
    "source": "Install with the setup",
    "text": "सेटअप के साथ इंस्टॉल करें"
@@ -12817,6 +12905,10 @@
   "b89df2939f6581e5": {
    "source": "Properties",
    "text": "गुण"
+  },
+  "b8bdf9abbf2f2468": {
+   "source": "Dannex for Android",
+   "text": "Android के लिए Dannex"
   },
   "b8c67bcd89638709": {
    "source": "Downloads → Speed Limiter → Settings...: one speed for all of DDM.",
@@ -13274,6 +13366,10 @@
    "source": "Privacy policy — Dannex Download Manager",
    "text": "गोपनीयता नीति — Dannex Download Manager"
   },
+  "c051d532e96e64ec": {
+   "source": "<g1>Your choice of torrent app:</g1> DDM opens .torrent files and magnet links only when you choose it, and never takes them back from another client.",
+   "text": "<g1>टॉरेंट ऐप का आपका चुनाव:</g1> DDM .torrent फ़ाइलें और मैग्नेट लिंक केवल तभी खोलता है जब आप चुनें, और उन्हें किसी दूसरे क्लाइंट से कभी नहीं छीनता।"
+  },
   "c0588cff3fa8dcb7": {
    "source": "Batch download: an address with an asterisk, what replaces it, and the first, second and last file",
    "text": "बैच डाउनलोड: एक तारांकन वाला पता, जो उसकी जगह लेता है, और पहली, दूसरी और आखिरी फ़ाइल"
@@ -13437,6 +13533,10 @@
   "c2de271b4bf47c85": {
    "source": "Open a drop-down list",
    "text": "एक ड्रॉप-डाउन सूची खोलें"
+  },
+  "c2e6562afe231b42": {
+   "source": "Tick the subtitles you want; tick Put them into the video to keep them inside the file.",
+   "text": "जो उपशीर्षक चाहिए उन्हें चुनें; फ़ाइल के अंदर रखने के लिए चुनें।"
   },
   "c2eb0b003ef2cc84": {
    "source": "<g1>Sent to this phone</g1>: files sent from the computer (right-click a download → <g2>Send to</g2> → <g3>Phone</g3>), each with <g4>Save</g4>. A save cut off by the network goes on where it stopped.",
@@ -14210,10 +14310,6 @@
    "source": "Optionally, type a number in <g1>Files at most</g1> to download only the first ones the site lists. On most sites those are the newest. Leave it empty for all of them.",
    "text": "साइट पर सूचीबद्ध शुरुआती फ़ाइलों में से केवल कुछ डाउनलोड करने के लिए, चाहें तो <g1>अधिकतम फ़ाइलें</g1> में संख्या डालें। ज़्यादातर साइटों पर ये सबसे नई फ़ाइलें होती हैं। सभी फ़ाइलें डाउनलोड करने के लिए इसे खाली छोड़ दें।"
   },
-  "ccf432f5c2c618e6": {
-   "source": "Want subtitles? Pick a language in <g1>Subtitles</g1>. They're saved beside the video, or inside it if you tick <g2>Put them into the video</g2> (see <g3>Subtitles</g3>).",
-   "text": "उपशीर्षक चाहिए? <g1>उपशीर्षक</g1> में कोई भाषा चुनें। उपशीर्षक वीडियो के साथ वाली जगह पर सहेजे जाते हैं, या अगर <g2>उन्हें वीडियो में डालें</g2> चुनें, तो वीडियो के अंदर (देखें <g3>उपशीर्षक</g3>)।"
-  },
   "cd1dd5e661b966c5": {
    "source": "<g1>ffmpeg</g1> (about 80 MB) joins a video and its sound when a site keeps them apart, which most sites do for the higher qualities, and turns the sound into an MP3, Opus or FLAC file. DDM checks it against the checksums its release publishes. On Linux and macOS DDM uses the system's ffmpeg: install it with your package manager (or Homebrew).",
    "text": "<g1>ffmpeg</g1> (लगभग 80 MB) वीडियो और उसकी आवाज़ को जोड़ता है जब कोई साइट उन्हें अलग रखती है, जो ज़्यादातर साइटें ऊँची क्वालिटी के लिए करती हैं, और आवाज़ को MP3, Opus या FLAC फ़ाइल में बदलता है। DDM इसे उन चेकसम से जाँचता है जो उसकी रिलीज़ प्रकाशित करती है। Linux और macOS पर DDM सिस्टम का ffmpeg इस्तेमाल करता है: इसे अपने पैकेज मैनेजर (या Homebrew) से इंस्टॉल करें।"
@@ -14926,6 +15022,10 @@
    "source": "Yes. When a video has subtitles, the <g1>Subtitles</g1> list in the video window offers them: the uploader's languages and the site's automatic captions. They're saved beside the video as an <x2/> file, or put inside it with <g3>Put them into the video</g3>. See <g4>Subtitles</g4>.",
    "text": "हाँ। वीडियो में उपशीर्षक उपलब्ध होने पर, वीडियो विंडो की <g1>उपशीर्षक</g1> सूची में अपलोडर की भाषाओं के उपशीर्षक और साइट के अपने-आप बनाए गए कैप्शन दिखते हैं। ये वीडियो के साथ वाली <x2/> फ़ाइल में सहेजे जाते हैं, या <g3>उन्हें वीडियो में डालें</g3> से वीडियो में जोड़े जाते हैं। <g4>उपशीर्षक</g4> देखें।"
   },
+  "d797b2824880cc10": {
+   "source": "<g1>\"Finishing...\"</g1> while a video is joined or made an MP3, not a stuck 99.90%. YouTube's machine-translated subtitles are left out, so no video waits for them.",
+   "text": "<g1>\"समाप्त हो रहा है...\"</g1> तब दिखता है जब वीडियो जोड़ा जा रहा हो या MP3 बनाया जा रहा हो, न कि 99.90% पर अटका हुआ। YouTube के मशीन-अनुवादित उपशीर्षक छोड़ दिए जाते हैं, इसलिए कोई वीडियो उनके लिए इंतज़ार नहीं करता।"
+  },
   "d7aa270da3e6b03f": {
    "source": "The download list with its columns: File Name, Q, Size, Status, Time left, Transfer rate and more",
    "text": "डाउनलोड सूची अपने कॉलम के साथ: फ़ाइल का नाम, Q, आकार, स्थिति, शेष समय, स्थानांतरण दर और बहुत कुछ"
@@ -15045,6 +15145,10 @@
   "d98730d2220f7083": {
    "source": "If DDM says it's up to date, there's nothing for you to do. The extension updates by itself through its store and can get ahead of the app for a while. Everything keeps working, and the message goes away with the next version of DDM.",
    "text": "यदि DDM कहता है कि यह अद्यतित है, तो आपको कुछ भी करने की आवश्यकता नहीं है। एक्सटेंशन अपने स्टोर के माध्यम से स्वयं अपडेट होता है और कुछ समय के लिए ऐप से आगे निकल सकता है। सब कुछ काम करता रहता है, और DDM के अगले संस्करण के साथ संदेश चला जाता है।"
+  },
+  "d996d18cb71df28f": {
+   "source": "<g1>Why is it slow?</g1> also names a slow DNS server, a proxy and the Wi-Fi itself, each with its fix.",
+   "text": "<g1>यह धीमा क्यों है?</g1> धीमे DNS सर्वर, प्रॉक्सी और Wi-Fi को भी बताता है, हर एक के साथ उसका समाधान।"
   },
   "d9b76e3e6afd2fa9": {
    "source": "<g1><g2>Download a video from a page</g2></g1> — pick a quality and save a video.",
@@ -15261,6 +15365,10 @@
   "dc31fc5af0863e55": {
    "source": "Many years of polish and compatibility fixes. DDM is new; if something you rely on is missing, <g1>ask for it</g1>.",
    "text": "कई सालों की निखार और संगतता के सुधार। DDM नया है; अगर आप जिस पर निर्भर हैं वह कुछ कम है, तो <g1>उसे माँगें</g1>।"
+  },
+  "dc48107b231e4f5b": {
+   "source": "<g1>Several subtitles at once:</g1> tick as many languages as you want in <g2>Subtitles</g2>, the uploader's and automatic ones together.",
+   "text": "<g1>एक साथ कई उपशीर्षक:</g1> <g2>उपशीर्षक</g2> में जितनी चाहें उतनी भाषाएँ चुनें, अपलोडर के और स्वचालित दोनों एक साथ।"
   },
   "dc75431952fc8673": {
    "source": "Today's files marked <x1/> are for macOS 11 and later, on Apple Silicon or Intel, and for Linux on x86-64: an AppImage for most distributions, a <x2/> for Ubuntu, Debian, Mint and Pop!_OS, an <x3/> for Fedora, openSUSE and RHEL, and a <x4/> of the plain programs. Please <g5>tell us how it went</g5>, good or bad.",
@@ -15974,6 +16082,10 @@
    "source": "Extracting archives",
    "text": "संग्रह निकालना"
   },
+  "e62dad46bc36db68": {
+   "source": "<g1>Files both ways:</g1> the phone sends files to the computer (into the download folder, or a folder you pick, or asked each time), resumed after a drop. The computer sends files and links to a phone, which gets them when it is back.",
+   "text": "<g1>दोनों तरफ़ फ़ाइलें:</g1> फ़ोन फ़ाइलें कंप्यूटर को भेजता है (डाउनलोड फ़ोल्डर में, या आपके चुने हुए फ़ोल्डर में, या हर बार पूछकर), कनेक्शन टूटने के बाद जारी रहती हैं। कंप्यूटर फ़ाइलें और लिंक फ़ोन को भेजता है, जो फ़ोन वापस आने पर उन्हें प्राप्त करता है।"
+  },
   "e644e4fe10f056ce": {
    "source": "Opening a download",
    "text": "एक डाउनलोड खोलना"
@@ -16061,10 +16173,6 @@
   "e796a2910760adb2": {
    "source": "<g1>Web page</g1>: the link leads to a page, not a file. It is unticked (and hidden with <g2>Hide web pages</g2>).",
    "text": "<g1>वेब पेज</g1>: लिंक किसी पेज तक ले जाता है, फ़ाइल तक नहीं। उस पर निशान नहीं लगता (और <g2>वेब पेज छिपाएँ</g2> से वह छिप जाता है)।"
-  },
-  "e798cd72cf3568c1": {
-   "source": "When the video has subtitles, the <g1>Subtitles</g1> list offers them: the uploader's own languages first (and <g2>All the uploader's</g2> when there are several), then the site's automatic captions, marked <g3>automatic</g3>. Of those, only the ones in the language spoken, in English and in your interface language are listed. The site's machine translations aren't: YouTube refuses them to download programs more often than not, which only slowed the download down and ended with a notice.",
-   "text": "जब वीडियो में उपशीर्षक हों, तो <g1>उपशीर्षक</g1> सूची उन्हें दिखाती है: पहले अपलोडर की अपनी भाषाएँ (और कई हों तो <g2>अपलोडर के सभी</g2>), फिर साइट के स्वचालित कैप्शन, जो <g3>automatic</g3> चिह्नित होते हैं। इनमें से केवल वही सूचीबद्ध होते हैं जो बोली गई भाषा में, अंग्रेज़ी में और आपकी इंटरफ़ेस भाषा में हों। साइट के मशीन अनुवाद सूची में नहीं आते: YouTube अक्सर डाउनलोड प्रोग्रामों को उन्हें देने से मना करता है, जिससे डाउनलोड केवल धीमा होता और सूचना के साथ खत्म होता।"
   },
   "e7a7f415761a49e1": {
    "source": "IDM's layout, your IDM list imported, free and open source. Compared with nine other free download managers.",
@@ -16237,6 +16345,10 @@
   "ea2dc0b7bc0c7854": {
    "source": "For one download",
    "text": "एक डाउनलोड के लिए"
+  },
+  "ea5e585b5ed06434": {
+   "source": "<g1>DDM on your phone:</g1> one app for every Android phone and tablet from Android 6, in One UI 9's look. Its own downloads (several connections, resumed after a restart, Wi-Fi only if you like, a schedule, folders per kind of file), torrents that play while they download, and Dannex Player with gestures, subtitles and picture in picture. A widget, a Quick Settings tile, and updates that download by themselves and install with a tap.",
+   "text": "<g1>आपके फ़ोन पर DDM:</g1> Android 6 और उसके बाद के हर Android फ़ोन और टैबलेट के लिए एक ही ऐप, One UI 9 के रूप में। इसके अपने डाउनलोड (कई कनेक्शन, पुनः चालू होने पर जारी, चाहें तो केवल Wi-Fi पर, शेड्यूल, फ़ाइल के प्रकार के अनुसार फ़ोल्डर), टॉरेंट जो डाउनलोड होते समय ही चलते हैं, और इशारों, उपशीर्षकों और पिक्चर इन पिक्चर वाला Dannex प्लेयर। एक विजेट, एक Quick Settings टाइल, और अपने आप डाउनलोड होने वाले तथा एक टैप से इंस्टॉल होने वाले अपडेट।"
   },
   "ea73253f79a248d9": {
    "source": "DDM's Proxy / Socks settings are for web and FTP downloads. Torrents can use a SOCKS5 one too: set a <x1/> proxy in <g2>Options → Proxy / Socks</g2> and turn on <g3>Use the proxy</g3> in Torrent settings. The proxy covers connections to peers and web trackers only, so with it DDM turns off the DHT, local peer discovery, incoming connections and UDP trackers; it opens no UDP socket toward the network at all. If the proxy is gone from Proxy / Socks while that switch is on, torrents don't start rather than go around it.",
@@ -16641,6 +16753,10 @@
   "f09d8616ab007182": {
    "source": "The device's iroh NodeId, for reach from anywhere: <x1/> DDM's own",
    "text": "डिवाइस का iroh NodeId, कहीं से भी पहुँच के लिए: <x1/> DDM का अपना"
+  },
+  "f0cacf990fa7c8ae": {
+   "source": "<g1>YouTube faster, and a third of the size:</g1> a quality takes the video's own file before its HLS stream. YouTube's HLS formats (its 1080p \"Premium\" among them) are two to three times the size and come as thousands of small pieces: an hour of 1080p is now about 640 MB, where it could be 2 GB, and it comes as one file over several connections.",
+   "text": "<g1>YouTube तेज़, और आकार एक-तिहाई:</g1> किसी गुणवत्ता के लिए उसके HLS स्ट्रीम से पहले वीडियो की अपनी फ़ाइल ली जाती है। YouTube के HLS फ़ॉर्मेट (जिनमें उसका 1080p \"Premium\" भी शामिल है) दो से तीन गुना बड़े होते हैं और हज़ारों छोटे टुकड़ों में आते हैं: 1080p का एक घंटा अब लगभग 640 MB का है, जबकि पहले यह 2 GB तक हो सकता था, और यह कई कनेक्शन पर एक ही फ़ाइल के रूप में आता है।"
   },
   "f0e933d37db8b9a1": {
    "source": "<g1>Cursor</g1>: the same <x2/> entry as Claude Desktop's, in <x3/> (or add it in Cursor's MCP settings).",
@@ -17189,6 +17305,10 @@
   "f9a2daf6315effed": {
    "source": "Hold the pointer over it: its tip lists each running download with how far it is and how fast it goes (as many as the tip holds, the rest counted).",
    "text": "उस पर पॉइंटर रखें: उसका टिप हर चलते डाउनलोड को बताता है कि वह कहाँ तक पहुँचा और कितनी तेज़ी से चल रहा है (जितने टिप में समाएँ, बाक़ी गिनकर)।"
+  },
+  "f9a812520be0bf98": {
+   "source": "DDM's questions and <g1>Download complete</g1> no longer float above other programs.",
+   "text": "DDM के सवाल और <g1>डाउनलोड पूरा</g1> अब दूसरे प्रोग्रामों के ऊपर नहीं तैरते।"
   },
   "f9ac7972491f9f33": {
    "source": "Replaces the AppImage, or the programs in their folder. In a folder you can't change (<x1/>), your system asks for your password.",
