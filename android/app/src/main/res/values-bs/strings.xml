@@ -395,7 +395,6 @@
     <string name="search_filters">Filteri</string>
     <string name="search_needs_computer_title">Pretraga zahtijeva vaš računar</string>
     <string name="search_needs_computer_text">DDM na vašem računaru čuva indeks torenata u kojem se ova kartica pretražuje, kod kuće ili bilo gdje. Najprije ga upari.</string>
-    <string name="search_off_title">Pretraga torenata je isključena u DDM-u</string>
     <string name="search_off_text">Uključite pretragu torenata u DDM-u (Pretraga → postavke), zatim ponovo pretražite.</string>
     <string name="search_old_title">Ažurirajte DDM na računaru</string>
     <string name="search_old_text">DDM na ovom računaru još ne pretražuje torente. Novija verzija to omogućava.</string>

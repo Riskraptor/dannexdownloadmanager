@@ -86,6 +86,37 @@ class TransfersApiTest {
     }
 
     @Test
+    fun the_computer_is_asked_to_turn_search_on_and_says_how_it_grows() = runBlocking {
+        val t = target()
+        ddm.route = { r ->
+            when (r.url.encodedPath) {
+                "/api/search/ask-on" -> json(200, """{"started":"asked"}""")
+                "/api/search" -> json(
+                    200,
+                    """{"results":[],"total":0,"page":1,"pages":0,"indexed":0,"crawling":false,"state":"waiting-downloads","per_hour":640}""",
+                )
+                else -> null
+            }
+        }
+        assertEquals("asked", (client.searchAskOn(t) as RemoteResult.Ok).value)
+        assertEquals("POST", ddm.requests.last { it.url.encodedPath == "/api/search/ask-on" }.method)
+        val page = (client.search(t, SearchQuery("ubuntu")) as RemoteResult.Ok).value
+        assertEquals("waiting-downloads", page.state)
+        assertEquals(640, page.perHour)
+        // An older DDM says neither: empty and 0, never a failure.
+        assertEquals("", SearchParse.page(RemoteJson.parseToJsonElement("""{"results":[],"indexed":3}""")).state)
+    }
+
+    @Test
+    fun base32_magnets_are_looked_up_by_their_hash() {
+        val hex = "08ada5a7a6183aae1e09d831df6748d566095a10"
+        assertEquals(hex, Search.hashOf("magnet:?xt=urn:btih:BCW2LJ5GDA5K4HQJ3AY56Z2I2VTASWQQ&dn=Sintel"))
+        assertEquals(hex, Search.hashOf("BCW2LJ5GDA5K4HQJ3AY56Z2I2VTASWQQ"))
+        assertEquals(hex, Search.hashOf(hex.uppercase()))
+        assertNull(Search.hashOf("sintel 2010"))
+    }
+
+    @Test
     fun an_older_ddm_without_search_is_not_supported() = runBlocking {
         val t = target()
         val r = client.search(t, SearchQuery("x"))

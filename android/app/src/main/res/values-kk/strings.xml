@@ -394,7 +394,6 @@
     <string name="search_filters">Сүзгілер</string>
     <string name="search_needs_computer_title">Іздеу үшін компьютеріңіз керек</string>
     <string name="search_needs_computer_text">Компьютеріңіздегі DDM осы қойындының іздейтін торрент индексін үйде де, басқа жерде де сақтайды. Алдымен оны жалғаңыз.</string>
-    <string name="search_off_title">DDM-де торрент іздеу өшірулі</string>
     <string name="search_off_text">DDM-де торрент іздеуді қосыңыз (Іздеу → параметрлер), содан кейін қайта іздеңіз.</string>
     <string name="search_old_title">Компьютердегі DDM-ді жаңартыңыз</string>
     <string name="search_old_text">Бұл компьютердегі DDM әлі торренттерді іздей алмайды. Жаңа нұсқа бұл мүмкіндікті қолдайды.</string>

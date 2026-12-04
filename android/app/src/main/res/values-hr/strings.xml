@@ -395,7 +395,6 @@
     <string name="search_filters">Filtri</string>
     <string name="search_needs_computer_title">Pretraga zahtijeva vaše računalo</string>
     <string name="search_needs_computer_text">DDM na vašem računalu čuva indeks torrenata koji ova kartica pretražuje, kod kuće ili bilo gdje. Najprije ga upoprite.</string>
-    <string name="search_off_title">Pretraga torrenata isključena je u DDM-u</string>
     <string name="search_off_text">Uključite pretragu torrenata u DDM-u (Pretraga → postavke), zatim ponovno pretražite.</string>
     <string name="search_old_title">Ažurirajte DDM na računalu</string>
     <string name="search_old_text">DDM na ovom računalu još ne pretražuje torrente. Novija verzija to može.</string>

@@ -1,12 +1,15 @@
-//! The crawler's own DHT client (BEP 5), read-only (BEP 43): it asks nodes for samples of the
-//! torrents they track (BEP 51) and for a torrent's peers, and answers no one. librqbit's DHT
-//! (which DDM's torrents use) can't ask for samples, and a crawler's thousands of short-lived
-//! nodes don't belong in a torrent session's routing table.
+//! The crawler's own DHT node (BEP 5): it asks nodes for samples of the torrents they track
+//! (BEP 51) and for a torrent's peers; while the crawl runs it also answers other nodes as any
+//! BitTorrent client's node does (`serve`), so the DHT's own traffic passes by it and the
+//! torrents nodes ask for and announce are heard. A lookup alone (a magnet link typed) asks
+//! read-only (BEP 43). librqbit's DHT (which DDM's torrents use) can't ask for samples, and a
+//! crawler's thousands of short-lived nodes don't belong in a torrent session's routing table.
 //!
 //! * [`rpc`]: the socket, queries and their answers.
 //! * [`table`]: the nodes known, which to sample next, the closest to a hash.
 //! * [`walk`]: the walk that samples node after node.
 //! * [`lookup`]: a torrent's peers and swarm size (BEP 33).
+//! * [`serve`]: other nodes' queries answered, the torrents they name heard.
 
 use std::cmp::Reverse;
 use std::collections::{BinaryHeap, HashMap, HashSet, VecDeque};
@@ -28,11 +31,13 @@ use crate::stats::Counters;
 
 pub mod lookup;
 pub mod rpc;
+pub mod serve;
 pub mod table;
 pub mod walk;
 
 pub use lookup::{Peers, get_peers};
 pub use rpc::{QueryError, Rpc};
+pub use serve::{Heard, Server};
 pub use table::Table;
 
 /// The public routers BitTorrent clients start from (the same ones as DDM's torrents,
@@ -48,16 +53,51 @@ pub const BOOTSTRAP: &[&str] = &[
 pub struct Dht {
     pub rpc: Arc<Rpc>,
     pub table: Arc<Mutex<Table>>,
+    /// The answers to other nodes, and the torrents heard in their queries.
+    pub server: Arc<Server>,
     bootstrap: Vec<String>,
+}
+
+/// Our node as kept between runs (`node.json`): its id and its port, so the nodes that keep it
+/// in their tables find it again.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Myself {
+    pub id: Id,
+    pub port: u16,
 }
 
 impl Dht {
     pub fn new(rpc: Arc<Rpc>, table: Table, bootstrap: Vec<String>) -> Dht {
         Dht {
+            server: Arc::new(Server::new(rpc.me())),
             rpc,
             table: Arc::new(Mutex::new(table)),
             bootstrap,
         }
+    }
+
+    /// Answers other nodes from now on (the crawl runs), or no longer (read-only again).
+    pub fn serve(&self, on: bool) {
+        self.rpc
+            .serve(on.then(|| (self.server.clone(), self.table.clone())));
+    }
+
+    /// Our node, for [`Dht::load_myself`] at the next start.
+    pub fn save_myself(&self, path: &Path) {
+        let port = self.rpc.local_addr().map_or(0, |a| a.port());
+        let json = serde_json::json!({ "id": self.rpc.me().hex(), "port": port });
+        let tmp = path.with_extension("tmp");
+        if std::fs::write(&tmp, json.to_string()).is_ok() {
+            let _ = std::fs::rename(&tmp, path);
+        }
+    }
+
+    pub fn load_myself(path: &Path) -> Option<Myself> {
+        let v: serde_json::Value = serde_json::from_slice(&std::fs::read(path).ok()?).ok()?;
+        Some(Myself {
+            id: Id::from_hex(v.get("id")?.as_str()?)?,
+            port: u16::try_from(v.get("port")?.as_u64()?).ok()?,
+        })
     }
 
     pub fn nodes(&self) -> usize {

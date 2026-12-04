@@ -1,6 +1,7 @@
 //! The crawler's UDP socket: queries sent within the budget, their answers matched by
 //! transaction id and by the address they were sent to (an answer from anywhere else is
-//! dropped), the rest ignored (a read-only node answers nothing, BEP 43).
+//! dropped). Other nodes' queries are answered while it serves ([`Rpc::serve`], `serve.rs`),
+//! within the budget too; else ignored (a read-only node answers nothing, BEP 43).
 
 use super::*;
 
@@ -34,6 +35,9 @@ struct Pending {
     tx: oneshot::Sender<Answer>,
 }
 
+/// What answering other nodes needs: the answers, and the table they come from.
+type Serving = (Arc<Server>, Arc<Mutex<Table>>);
+
 pub struct Rpc {
     sock: UdpSocket,
     me: Id,
@@ -44,6 +48,16 @@ pub struct Rpc {
     /// Tests on this computer: loopback and private addresses are nodes too.
     local: bool,
     stop: CancellationToken,
+    serving: Mutex<Option<Serving>>,
+}
+
+/// What a packet received was.
+enum Got {
+    /// The answer to one of our queries.
+    Ours,
+    /// Another node's query.
+    Asked(krpc::Asked, SocketAddrV4),
+    Other,
 }
 
 impl Rpc {
@@ -54,16 +68,29 @@ impl Rpc {
         local: bool,
         stop: CancellationToken,
     ) -> std::io::Result<Arc<Rpc>> {
+        Rpc::bind_as(addr, Id::random(), counters, budget, local, stop).await
+    }
+
+    /// [`Rpc::bind`] with this node id (the one kept from the last run).
+    pub async fn bind_as(
+        addr: SocketAddr,
+        me: Id,
+        counters: Arc<Counters>,
+        budget: Arc<Budget>,
+        local: bool,
+        stop: CancellationToken,
+    ) -> std::io::Result<Arc<Rpc>> {
         let sock = UdpSocket::bind(addr).await?;
         let rpc = Arc::new(Rpc {
             sock,
-            me: Id::random(),
+            me,
             pending: Mutex::new(HashMap::new()),
             next_tid: AtomicU16::new(rand::random()),
             counters,
             budget,
             local,
             stop,
+            serving: Mutex::new(None),
         });
         tokio::spawn(rpc.clone().receive());
         Ok(rpc)
@@ -77,13 +104,28 @@ impl Rpc {
         self.local
     }
 
+    /// Our node id.
+    pub fn me(&self) -> Id {
+        self.me
+    }
+
+    /// Answers other nodes' queries from now on (`server`, with the nodes of `table`), or no
+    /// longer (None: read-only again).
+    pub fn serve(&self, serving: Option<Serving>) {
+        *self.serving.lock().unwrap() = serving;
+    }
+
+    pub fn serving(&self) -> bool {
+        self.serving.lock().unwrap().is_some()
+    }
+
     /// Sends `q` to `to` and waits for its answer.
     pub async fn query(&self, to: SocketAddrV4, q: Query) -> Answer {
         if self.stop.is_cancelled() {
             return Err(QueryError::Stopped);
         }
         let (tid, rx) = self.register(to);
-        let packet = krpc::encode_query(tid, &self.me, &q);
+        let packet = krpc::encode_query(tid, &self.me, &q, !self.serving());
         let cost = packet.len() as u64 + UDP_OVERHEAD;
         // The reply paid for as guessed; the difference when it comes (`receive`).
         self.budget.take(cost + REPLY_GUESS).await;
@@ -124,29 +166,58 @@ impl Rpc {
         }
     }
 
-    /// Hands a packet to the query it answers; false when it answers none of ours.
-    fn answer(&self, packet: &[u8], from: SocketAddr) -> bool {
+    /// Hands a packet to the query it answers, or says it is another node's query.
+    fn answer(&self, packet: &[u8], from: SocketAddr) -> Got {
         let Some(from) = krpc::v4(from) else {
-            return false;
+            return Got::Other;
         };
         let (tid, answer) = match krpc::decode(packet, self.local) {
             Some(Incoming::Reply { tid, reply }) => (tid, Ok(reply)),
             Some(Incoming::Error { tid, code }) => (tid, Err(QueryError::Refused(code))),
-            Some(Incoming::Query) | None => return false,
+            Some(Incoming::Query(asked)) => return Got::Asked(asked, from),
+            None => return Got::Other,
         };
         let Ok(tid) = <[u8; 2]>::try_from(tid.as_slice()) else {
-            return false;
+            return Got::Other;
         };
         let mut pending = self.pending.lock().unwrap();
         // Only from where the query went: anyone can send a packet with a guessed id.
         if !pending.get(&tid).is_some_and(|p| p.to == from) {
-            return false;
+            return Got::Other;
         }
         let p = pending.remove(&tid).expect("checked");
         drop(pending);
         Counters::add(&self.counters.replies, 1);
         let _ = p.tx.send(answer);
-        true
+        Got::Ours
+    }
+
+    /// Another node's query answered, while serving, if this second and the budget have room
+    /// (else dropped: the node asks another).
+    async fn answer_query(&self, asked: krpc::Asked, from: SocketAddrV4) {
+        if !krpc::routable(&from, self.local) {
+            return;
+        }
+        let Some((server, table)) = self.serving.lock().unwrap().clone() else {
+            return;
+        };
+        match &asked.ask {
+            krpc::Ask::GetPeers(_) => Counters::add(&self.counters.heard_get_peers, 1),
+            krpc::Ask::AnnouncePeer { .. } => Counters::add(&self.counters.heard_announces, 1),
+            _ => {}
+        }
+        if self.budget.over(2.0) || !server.room() {
+            Counters::add(&self.counters.not_answered, 1);
+            return;
+        }
+        let Some(packet) = server.answer(&asked, from, &table) else {
+            return;
+        };
+        let cost = packet.len() as u64 + UDP_OVERHEAD;
+        self.budget.charge(cost);
+        Counters::add(&self.counters.udp_out, cost);
+        Counters::add(&self.counters.answered, 1);
+        let _ = self.sock.send_to(&packet, from).await;
     }
 
     async fn receive(self: Arc<Self>) {
@@ -166,9 +237,13 @@ impl Rpc {
             Counters::add(&self.counters.udp_in, wire);
             match self.answer(&buf[..n], from) {
                 // Paid as guessed when its query went: the difference now.
-                true if wire >= REPLY_GUESS => self.budget.charge(wire - REPLY_GUESS),
-                true => self.budget.charge_back(REPLY_GUESS - wire),
-                false => self.budget.charge(wire),
+                Got::Ours if wire >= REPLY_GUESS => self.budget.charge(wire - REPLY_GUESS),
+                Got::Ours => self.budget.charge_back(REPLY_GUESS - wire),
+                Got::Asked(asked, from) => {
+                    self.budget.charge(wire);
+                    self.answer_query(asked, from).await;
+                }
+                Got::Other => self.budget.charge(wire),
             }
         }
         // Whoever waits learns that it stopped.

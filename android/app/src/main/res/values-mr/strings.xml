@@ -394,7 +394,6 @@
     <string name="search_filters">फिल्टर</string>
     <string name="search_needs_computer_title">शोधण्यासाठी तुमचा संगणक हवा</string>
     <string name="search_needs_computer_text">तुमच्या संगणकावरील DDM हा टॉरंट निर्देशांक ठेवतो, जो हा टॅब घरून किंवा कुठूनही शोधतो. आधी त्याची जोडणी करा.</string>
-    <string name="search_off_title">DDM मध्ये टॉरंट शोध बंद आहे</string>
     <string name="search_off_text">DDM मध्ये टॉरंट शोध चालू करा (शोध → सेटिंग्ज), आणि मग पुन्हा शोधा.</string>
     <string name="search_old_title">संगणकावरील DDM अद्यतनित करा</string>
     <string name="search_old_text">या संगणकावरील DDM अद्याप टॉरंट शोधत नाही. नवीन आवृत्ती शोधू शकते.</string>

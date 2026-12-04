@@ -393,7 +393,6 @@
     <string name="search_filters">Penapis</string>
     <string name="search_needs_computer_title">Carian memerlukan komputer anda</string>
     <string name="search_needs_computer_text">DDM pada komputer anda menyimpan indeks torrent yang dicari oleh tab ini, dari rumah atau dari mana-mana sahaja. Padankan dahulu.</string>
-    <string name="search_off_title">Carian torrent dimatikan dalam DDM</string>
     <string name="search_off_text">Hidupkan carian torrent dalam DDM (Carian → Tetapan), kemudian cari semula.</string>
     <string name="search_old_title">Kemas kini DDM pada komputer</string>
     <string name="search_old_text">DDM pada komputer ini belum boleh mencari torrent. Versi yang lebih baharu boleh.</string>

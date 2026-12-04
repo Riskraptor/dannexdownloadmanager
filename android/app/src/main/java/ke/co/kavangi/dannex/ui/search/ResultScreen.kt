@@ -70,8 +70,10 @@ fun ResultScreen(computer: String, hash: String, onBack: () -> Unit, openTorrent
     val magnet = d?.hit?.magnet ?: "magnet:?xt=urn:btih:$hash"
     val computers by g.computers.list.collectAsStateWithLifecycle()
     val name = computers.firstOrNull { it.caSha256 == computer }?.name.orEmpty()
-    val sent = stringResource(R.string.sent_computer, name)
+    val sent = stringResource(R.string.search_sent_to, name)
     val failed = stringResource(R.string.fail_could_not)
+    // What came of "Download on <computer>": said on the screen, not only in a passing toast.
+    var sentNote by remember { mutableStateOf<String?>(null) }
     LargeTitleScreen(
         title = d?.hit?.name ?: stringResource(R.string.search_result_title),
         subtitle = d?.hit?.let { h ->
@@ -92,9 +94,12 @@ fun ResultScreen(computer: String, hash: String, onBack: () -> Unit, openTorrent
                 PillButton(stringResource(R.string.search_on_computer, name), Modifier.fillMaxWidth(), icon = Icons.Rounded.Computer) {
                     scope.launch {
                         val r = g.computers.add(computer, magnet)
-                        Toast.makeText(context, if (r is RemoteResult.Ok) sent else failed, Toast.LENGTH_SHORT).show()
+                        val note = if (r is RemoteResult.Ok) sent else failed
+                        sentNote = note
+                        Toast.makeText(context, note, Toast.LENGTH_SHORT).show()
                     }
                 }
+                sentNote?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = Ddm.colors.textSecondary) }
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     SoftButton(stringResource(R.string.search_on_phone), Modifier.weight(1f), icon = Icons.Rounded.PhoneAndroid) {
                         scope.launch { g.torrents.addMagnet(magnet)?.let { openTorrent(it, false) } }

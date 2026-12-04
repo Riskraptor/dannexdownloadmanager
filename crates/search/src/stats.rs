@@ -42,11 +42,33 @@ pub struct Counters {
     pub metadata_bytes: AtomicU64,
     pub metadata_whole: AtomicU64,
     pub indexed: AtomicU64,
+    /// Other nodes' queries answered, and those left unanswered (the share or the second
+    /// full); the `get_peers` and `announce_peer` among them (torrents heard of as they pass).
+    pub answered: AtomicU64,
+    pub not_answered: AtomicU64,
+    pub heard_get_peers: AtomicU64,
+    pub heard_announces: AtomicU64,
+    /// Fetches given up (no peer gave the metadata), and those tried again later.
+    pub fetch_failed: AtomicU64,
+    pub retried: AtomicU64,
+    /// Metadata got from a peer that announced the torrent to us (no DHT question asked).
+    pub peers_from_announce: AtomicU64,
+    /// Lookups not made: the node that tracks the torrent said its swarm is empty.
+    pub dead_skipped: AtomicU64,
 }
 
 /// The counters at one moment (`Counters::snapshot`), serializable for the measurements.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
 pub struct Snapshot {
+    pub answered: u64,
+    pub not_answered: u64,
+    pub heard_get_peers: u64,
+    pub heard_announces: u64,
+    pub fetch_failed: u64,
+    pub retried: u64,
+    pub peers_from_announce: u64,
+    pub dead_skipped: u64,
     pub udp_out: u64,
     pub udp_in: u64,
     pub tcp_out: u64,
@@ -114,6 +136,14 @@ impl Counters {
             metadata_bytes: g(&self.metadata_bytes),
             metadata_whole: g(&self.metadata_whole),
             indexed: g(&self.indexed),
+            answered: g(&self.answered),
+            not_answered: g(&self.not_answered),
+            heard_get_peers: g(&self.heard_get_peers),
+            heard_announces: g(&self.heard_announces),
+            fetch_failed: g(&self.fetch_failed),
+            retried: g(&self.retried),
+            peers_from_announce: g(&self.peers_from_announce),
+            dead_skipped: g(&self.dead_skipped),
         }
     }
 }

@@ -394,7 +394,6 @@
     <string name="search_filters">फ़िल्टर</string>
     <string name="search_needs_computer_title">खोज के लिए आपके कंप्यूटर की ज़रूरत है</string>
     <string name="search_needs_computer_text">आपके कंप्यूटर पर DDM वह टॉरेंट इंडेक्स रखता है जिसमें यह टैब खोजता है, घर से या कहीं से भी। पहले इसे जोड़ें।</string>
-    <string name="search_off_title">DDM में टॉरेंट खोज बंद है</string>
     <string name="search_off_text">DDM में टॉरेंट खोज चालू करें (खोजें → सेटिंग्स), फिर दोबारा खोजें।</string>
     <string name="search_old_title">कंप्यूटर पर DDM अपडेट करें</string>
     <string name="search_old_text">इस कंप्यूटर का DDM अभी टॉरेंट नहीं खोजता। नया संस्करण खोजता है।</string>

@@ -393,7 +393,6 @@
     <string name="search_filters">Bộ lọc</string>
     <string name="search_needs_computer_title">Tìm kiếm cần máy tính của bạn</string>
     <string name="search_needs_computer_text">DDM trên máy tính của bạn lưu chỉ mục torrent mà tab này tìm kiếm, dù ở nhà hay ở bất cứ đâu. Hãy ghép đôi với máy tính trước.</string>
-    <string name="search_off_title">Tìm kiếm torrent đang tắt trong DDM</string>
     <string name="search_off_text">Bật tìm kiếm torrent trong DDM (Tìm kiếm → Cài đặt), rồi tìm kiếm lại.</string>
     <string name="search_old_title">Cập nhật DDM trên máy tính</string>
     <string name="search_old_text">DDM trên máy tính này chưa hỗ trợ tìm kiếm torrent. Phiên bản mới hơn thì có.</string>

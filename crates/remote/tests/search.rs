@@ -57,6 +57,8 @@ fn start(
                         pages: 1,
                         indexed: 12_345,
                         crawling: true,
+                        state: "crawling".into(),
+                        per_hour: 640,
                     })
                 }
             } else if let Some(h) = &c.search_details {
@@ -78,6 +80,12 @@ fn start(
                     started: api::search::LOOK_MORE.into(),
                     hash: None,
                     minutes: Some(10),
+                })
+            } else if c.search_ask_on.is_some() {
+                api::line(&SearchNowAnswer {
+                    started: api::search::ASKED.into(),
+                    hash: None,
+                    minutes: None,
                 })
             } else {
                 "{}".into()
@@ -225,6 +233,34 @@ fn a_paired_device_searches_reads_a_torrent_and_asks_the_dht_now() {
             seen.lock().unwrap().last().unwrap().search_now.as_deref(),
             Some("big buck bunny")
         );
+
+        // Asking for search to be turned on: the app hears it with the phone's name and asks
+        // the person; nothing is turned on from the request itself.
+        let r = c
+            .post(format!("{base}api/search/ask-on"))
+            .bearer_auth(&token)
+            .send()
+            .await
+            .unwrap();
+        assert_eq!(r.status(), 200);
+        let n: SearchNowAnswer = r.json().await.unwrap();
+        assert_eq!(n.started, api::search::ASKED);
+        let asked = seen.lock().unwrap().last().unwrap().clone();
+        assert!(asked.remote);
+        assert!(
+            asked
+                .search_ask_on
+                .as_deref()
+                .is_some_and(|name| !name.is_empty()),
+            "{asked:?}"
+        );
+        // Not without pairing.
+        let r = c
+            .post(format!("{base}api/search/ask-on"))
+            .send()
+            .await
+            .unwrap();
+        assert_eq!(r.status(), 401);
     });
     remote.stop();
 }

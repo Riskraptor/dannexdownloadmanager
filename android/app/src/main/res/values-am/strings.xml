@@ -394,7 +394,6 @@
     <string name="search_filters">ማጣሪያዎች</string>
     <string name="search_needs_computer_title">ፍለጋ ኮምፒውተርዎን ይፈልጋል</string>
     <string name="search_needs_computer_text">በኮምፒውተርዎ ያለው DDM ይህ ትር የሚፈልገውን የቶረንት ማውጫ ይይዛል፣ ከቤት ወይም ከየትኛውም ቦታ። መጀመሪያ ያገናኙት።</string>
-    <string name="search_off_title">በ DDM ውስጥ ቶረንት ፍለጋ ጠፍቷል</string>
     <string name="search_off_text">በ DDM ውስጥ የቶረንት ፍለጋን ያብሩ (ፈልግ → ቅንብሮች)፣ ከዚያ እንደገና ይፈልጉ።</string>
     <string name="search_old_title">በኮምፒውተሩ ላይ DDM ን ያዘምኑ</string>
     <string name="search_old_text">የዚህ ኮምፒውተር DDM ቶረንቶችን እስካሁን አይፈልግም። አዲስ ስሪት ይህን ያደርጋል።</string>

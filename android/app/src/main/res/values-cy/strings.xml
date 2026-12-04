@@ -398,7 +398,6 @@
     <string name="search_filters">Hidlyddion</string>
     <string name="search_needs_computer_title">Mae angen eich cyfrifiadur ar gyfer chwilio</string>
     <string name="search_needs_computer_text">Mae DDM ar eich cyfrifiadur yn cadw\'r mynegai torrents y mae\'r tab hwn yn chwilio ynddo, o gartref neu o unrhyw le. Paru ag ef yn gyntaf.</string>
-    <string name="search_off_title">Mae chwilio torrents i ffwrdd yn DDM</string>
     <string name="search_off_text">Trowch on chwilio torrents yn DDM (Chwilio → gosodiadau), yna chwiliwch eto.</string>
     <string name="search_old_title">Diweddarwch DDM ar y cyfrifiadur</string>
     <string name="search_old_text">Nid yw DDM ar y cyfrifiadur hwn yn chwilio torrents eto. Mae fersiwn mwy newydd yn gwneud hynny.</string>

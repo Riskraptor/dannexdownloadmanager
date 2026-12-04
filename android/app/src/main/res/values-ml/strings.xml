@@ -394,7 +394,6 @@
     <string name="search_filters">ഫിൽട്ടറുകൾ</string>
     <string name="search_needs_computer_title">തിരയാൻ നിങ്ങളുടെ കമ്പ്യൂട്ടർ വേണം</string>
     <string name="search_needs_computer_text">ഈ ടാബ് തിരയുന്ന ടോറന്റ് ഇൻഡെക്‌സ് നിങ്ങളുടെ കമ്പ്യൂട്ടറിലെ DDM സൂക്ഷിക്കുന്നു; വീട്ടിൽ നിന്നോ എവിടെ നിന്നുമോ. ആദ്യം ഇത് ജോടിയാക്കുക.</string>
-    <string name="search_off_title">DDM-ൽ ടോറന്റ് തിരയൽ ഓഫാണ്</string>
     <string name="search_off_text">DDM-ൽ ടോറന്റ് തിരയൽ ഓണാക്കുക (തിരയുക → ക്രമീകരണങ്ങൾ), തുടർന്ന് വീണ്ടും തിരയുക.</string>
     <string name="search_old_title">കമ്പ്യൂട്ടറിലെ DDM അപ്‌ഡേറ്റ് ചെയ്യുക</string>
     <string name="search_old_text">ഈ കമ്പ്യൂട്ടറിലെ DDM ഇതുവരെ ടോറന്റുകൾ തിരയുന്നില്ല. പുതിയ പതിപ്പിൽ ഈ സൗകര്യമുണ്ട്.</string>

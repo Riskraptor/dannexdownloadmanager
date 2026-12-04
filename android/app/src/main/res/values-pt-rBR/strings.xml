@@ -395,7 +395,6 @@
     <string name="search_filters">Filtros</string>
     <string name="search_needs_computer_title">A pesquisa precisa do seu computador</string>
     <string name="search_needs_computer_text">O DDM do seu computador mantém o índice de torrents que esta aba pesquisa, em casa ou de qualquer lugar. Emparelhe-o primeiro.</string>
-    <string name="search_off_title">A pesquisa de torrents está desativada no DDM</string>
     <string name="search_off_text">Ative a pesquisa de torrents no DDM (Pesquisar → configurações) e pesquise novamente.</string>
     <string name="search_old_title">Atualize o DDM no computador</string>
     <string name="search_old_text">O DDM deste computador ainda não pesquisa torrents. Uma versão mais recente faz isso.</string>

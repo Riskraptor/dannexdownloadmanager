@@ -394,7 +394,6 @@
     <string name="search_filters">Filters</string>
     <string name="search_needs_computer_title">Zoeken vereist uw computer</string>
     <string name="search_needs_computer_text">De DDM op uw computer beheert de torrentindex waarin dit tabblad zoekt, thuis of onderweg. Koppel eerst uw computer.</string>
-    <string name="search_off_title">Torrentzoeken is uitgeschakeld in DDM</string>
     <string name="search_off_text">Schakel torrentzoeken in DDM in (Zoeken → instellingen) en zoek daarna opnieuw.</string>
     <string name="search_old_title">Werk DDM op de computer bij</string>
     <string name="search_old_text">De DDM op deze computer kan nog geen torrents zoeken. Een nieuwere versie wel.</string>

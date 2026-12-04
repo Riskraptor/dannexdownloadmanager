@@ -394,7 +394,6 @@
     <string name="search_filters">Филтри</string>
     <string name="search_needs_computer_title">За пребарување ви е потребен компјутер</string>
     <string name="search_needs_computer_text">DDM на вашиот компјутер го чува индексот на торенти што го пребарува овој таб, дома или од било каде. Прво поврзете го.</string>
-    <string name="search_off_title">Пребарувањето торенти е исклучено во DDM</string>
     <string name="search_off_text">Вклучете го пребарувањето торенти во DDM (Пребарување → поставки), па пребарајте повторно.</string>
     <string name="search_old_title">Ажурирајте го DDM на компјутерот</string>
     <string name="search_old_text">DDM на овој компјутер сè уште не пребарува торенти. Новата верзија може.</string>

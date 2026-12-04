@@ -394,7 +394,6 @@
     <string name="search_filters">Filtreler</string>
     <string name="search_needs_computer_title">Arama için bilgisayarınız gerekli</string>
     <string name="search_needs_computer_text">Bu sekmenin aradığı torrent dizinini, bilgisayarınızdaki DDM evden ya da dışarıdan tutar. Önce eşleştirin.</string>
-    <string name="search_off_title">DDM\'de torrent araması kapalı</string>
     <string name="search_off_text">DDM\'de torrent aramasını açın (Ara → ayarlar), sonra yeniden arayın.</string>
     <string name="search_old_title">Bilgisayardaki DDM\'yi güncelleyin</string>
     <string name="search_old_text">Bu bilgisayardaki DDM henüz torrent aramıyor. Daha yeni bir sürüm bunu yapabilir.</string>

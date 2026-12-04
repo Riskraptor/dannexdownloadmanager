@@ -395,7 +395,6 @@
     <string name="search_filters">Filtres</string>
     <string name="search_needs_computer_title">La recherche nécessite votre ordinateur</string>
     <string name="search_needs_computer_text">DDM sur votre ordinateur conserve l’index des torrents que cet onglet consulte, à la maison ou ailleurs. Jumelez-le d’abord.</string>
-    <string name="search_off_title">La recherche de torrents est désactivée dans DDM</string>
     <string name="search_off_text">Activez la recherche de torrents dans DDM (Recherche → paramètres), puis recherchez à nouveau.</string>
     <string name="search_old_title">Mettez DDM à jour sur l’ordinateur</string>
     <string name="search_old_text">Le DDM de cet ordinateur ne permet pas encore de rechercher des torrents. Une version plus récente le permet.</string>

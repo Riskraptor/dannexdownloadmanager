@@ -394,7 +394,6 @@
     <string name="search_filters">फिल्टरहरू</string>
     <string name="search_needs_computer_title">खोजका लागि तपाईंको कम्प्युटर चाहिन्छ</string>
     <string name="search_needs_computer_text">तपाईंको कम्प्युटरमा रहेको DDM ले यो ट्याबले खोज्ने टोरेन्ट सूची घरबाट वा जहाँबाटपनि राख्छ। पहिले यसलाई जोड्नुहोस्।</string>
-    <string name="search_off_title">DDM मा टोरेन्ट खोज बन्द छ</string>
     <string name="search_off_text">DDM मा टोरेन्ट खोज सक्रिय गर्नुहोस् (खोज → सेटिङ), त्यसपछि फेरि खोज्नुहोस्।</string>
     <string name="search_old_title">कम्प्युटरमा DDM अद्यावधिक गर्नुहोस्</string>
     <string name="search_old_text">यस कम्प्युटरको DDM ले अहिलेसम्म टोरेन्ट खोज्दैन। नयाँ संस्करणले खोज्छ।</string>

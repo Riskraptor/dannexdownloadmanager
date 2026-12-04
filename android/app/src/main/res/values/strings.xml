@@ -817,10 +817,50 @@
     <string name="search_needs_computer_title">Search needs your computer</string>
     <!-- Search with no computer paired: text. -->
     <string name="search_needs_computer_text">DDM on your computer keeps the torrent index this tab searches, from home or from anywhere. Pair it first.</string>
-    <!-- Search is off in DDM: headline. -->
-    <string name="search_off_title">Torrent search is off in DDM</string>
     <!-- Search is off in DDM: what to do. -->
     <string name="search_off_text">Turn on torrent search in DDM (Search → settings), then search again.</string>
+    <!-- Under the Search tab's title: which computer is searched (%1$s its name). -->
+    <string name="search_on_which">On %1$s</string>
+    <!-- The computer's name when it isn't known yet. -->
+    <string name="search_your_computer">your computer</string>
+    <!-- Search is off on the computer: headline (%1$s the computer's name). -->
+    <string name="search_off_on">Torrent search is off on %1$s</string>
+    <!-- Search is off on the computer: what asking does (%1$s the computer's name). -->
+    <string name="search_off_ask_text">%1$s keeps the index this tab searches. Ask it to turn torrent search on: DDM asks there, on its screen; this phone can\'t turn it on by itself.</string>
+    <!-- Search is off: the steps on the computer (%1$s its name). -->
+    <string name="search_off_steps">Or on %1$s: DDM → Search (in the categories) → Settings… → Turn on.</string>
+    <!-- A button: ask the computer to turn its torrent search on (%1$s its name). -->
+    <string name="search_ask_on">Ask %1$s to turn it on</string>
+    <!-- After asking: the computer shows the question (%1$s its name). -->
+    <string name="search_off_asked">Asked: answer Turn on on %1$s\'s screen. This tab searches again by itself.</string>
+    <!-- A button: ask the computer again. -->
+    <string name="search_ask_again">Ask again</string>
+    <!-- Asked, but it was on already (%1$s the computer's name). -->
+    <string name="search_off_already_on">Torrent search is on on %1$s now: searching again…</string>
+    <!-- Asking failed (an older DDM, the computer away) (%1$s its name). -->
+    <string name="search_off_ask_failed">%1$s didn\'t take the question (an older DDM, or it is away now).</string>
+    <!-- The computer can't be reached for a search: headline (%1$s its name). -->
+    <string name="search_away_title">%1$s doesn\'t answer</string>
+    <!-- The computer's index is still empty: headline (%1$s its name). -->
+    <string name="search_empty_title">%1$s hasn\'t found torrents yet</string>
+    <!-- The index is empty and DDM joins the DHT (%1$s the computer's name). -->
+    <string name="search_state_starting">%1$s is joining the DHT. Torrents come in within minutes, a few hundred an hour on a slow line.</string>
+    <!-- The index is empty and DDM looks for torrents (%1$s the computer's name). -->
+    <string name="search_state_crawling">%1$s is looking for torrents on the DHT; they come in as it finds them, a few hundred an hour on a slow line.</string>
+    <!-- The index is empty and DDM waits: metered connection (%1$s the computer's name). -->
+    <string name="search_state_metered">%1$s waits: its connection is metered. Torrents come in once it isn\'t.</string>
+    <!-- The index is empty and DDM waits: data plan's cap (%1$s the computer's name). -->
+    <string name="search_state_plan">%1$s waits: its data plan\'s cap is reached (Scheduler → Data plan).</string>
+    <!-- The index is empty and DDM waits for downloads (%1$s the computer's name). -->
+    <string name="search_state_downloads">%1$s waits while its downloads run. In DDM there: Search → Settings… → Go on while downloads run.</string>
+    <!-- The index is empty and no DHT node answers (%1$s the computer's name). -->
+    <string name="search_state_no_network">No DHT node answers %1$s: no internet there, or a firewall blocks BitTorrent\'s UDP traffic.</string>
+    <!-- The index is empty, any other state (%1$s the computer's name). -->
+    <string name="search_state_other">The index on %1$s grows while its torrent search is on.</string>
+    <!-- Nothing found while the computer's search is off: the index doesn't grow. -->
+    <string name="search_nothing_off">Torrent search is off on the computer: its index doesn\'t grow until it is turned on there.</string>
+    <!-- A result sent to the computer: what happens there (%1$s its name). -->
+    <string name="search_sent_to">Sent to %1$s: it opens there in Add torrent.</string>
     <!-- The computer's DDM has no search yet: headline. -->
     <string name="search_old_title">Update DDM on the computer</string>
     <!-- The computer's DDM has no search yet: text. -->
@@ -1012,6 +1052,11 @@
     <plurals name="search_indexed">
         <item quantity="one">%1$s torrent known</item>
         <item quantity="other">%1$s torrents known</item>
+    </plurals>
+    <!-- Nothing found: how many torrents the computer's index holds (%1$s) and how many it finds an hour (%2$s). -->
+    <plurals name="search_growing">
+        <item quantity="one">%1$s torrent known so far, about %2$s more an hour.</item>
+        <item quantity="other">%1$s torrents known so far, about %2$s more an hour.</item>
     </plurals>
     <!-- After "Look for more": DDM looks harder for %1$d minutes. -->
     <plurals name="search_looking_more">

@@ -66,7 +66,7 @@
 #. {n} = a number (keep the braces as they are)
 @plural	There is {n} more download waiting. Cancel it too?|There are {n} more downloads waiting. Cancel them too?	There is {n} more download waiting. Cancel it too?|There are {n} more downloads waiting. Cancel them too?
 #. count in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the last line of a torrent's file list when it holds more files than DDM keeps; {n} how many more
+#. Search: the last line of a torrent's file list when only its first files are known; {n} how many more
 #. {n} = a number (keep the braces as they are)
 @plural	and {n} more file|and {n} more files	and {n} more file|and {n} more files
 #. count in a dialog box
@@ -194,6 +194,7 @@
 #. {n} = a number (keep the braces as they are)
 @plural	{n} program or archive inside, nothing flagged|{n} programs and archives inside, nothing flagged	{n} program or archive inside, nothing flagged|{n} programs and archives inside, nothing flagged
 #. count in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: what a source gave for the search; {n} results
 #. Search: how many results matched; {n} a number
 #. {n} = a number (keep the braces as they are)
 @plural	{n} result|{n} results	{n} result|{n} results
@@ -389,6 +390,9 @@
 #. text in rssdlg.rs
 #. RSS feeds window, Download rules: shown when there are no rules yet
 	A rule adds the new articles whose titles it matches, as they come.	A rule adds the new articles whose titles it matches, as they come.
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the empty view: where results come from; a magnet link pasted is looked up by itself
+	A search finds what DDM has seen so far. A magnet link pasted here is looked up by itself.	A search finds what DDM has seen so far. A magnet link pasted here is looked up by itself.
 #. text in errors.rs
 #. an error: a server on this computer redirected the download to the internet, which would not go through the chosen network adapter; {adapter} its name
 	a server on this computer sent the download elsewhere, which would not go through {adapter}	a server on this computer sent the download elsewhere, which would not go through {adapter}
@@ -468,6 +472,9 @@
 #. button in rssdlg.rs
 #. RSS feeds window: button that subscribes to the feed whose address is typed
 	Add feed	Add feed
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); button in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page's button: adds the Torznab indexer typed above
+	Add indexer	Add indexer
 #. text in the Options window
 #. Options → Downloads: an address already in the list added again: added as a new download that replaces the file
 	Add it again, replacing the file	Add it again, replacing the file
@@ -647,11 +654,16 @@
 #. text in crashui.rs
 #. crash report window: the same problem has an issue on GitHub already; {number} and {title} are the issue's
 	Already reported as issue #{number}: {title}	Already reported as issue #{number}: {title}
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the sources asked beside the index; {list} "Internet Archive (3 results), Jackett (failed: no answer)"
+	Also asked: {list}	Also asked: {list}
 #. checkbox in crashui.rs
 #. crash report window: checkbox; the .dmp file holds what DDM had in memory
 	Also attach the crash data (.dmp): it may hold addresses, cookies and passwords	Also attach the crash data (.dmp): it may hold addresses, cookies and passwords
 #. text in a dialog box
 	Also delete the file from disk	Also delete the file from disk
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+	Also search	Also search
 #. checkbox in the Options window
 	Also take files the browser would open (PDF, music, video)	Also take files the browser would open (PDF, music, video)
 #. option (radio button) in the Subscriptions window (Tasks → Subscriptions...); checkbox in the Subscriptions window (Tasks → Subscriptions...)
@@ -739,15 +751,17 @@
 #. text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
 #. OpenSubtitles window: label of the box for the person's own OpenSubtitles API key
 	API key	API key
-#. text in the Options window
+#. text in the Options window; text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Options → Virus checking: label before the user's own VirusTotal API key
+#. Search: the settings page: an indexer's API key (a box follows; kept in the system's keychain)
 	API key:	API key:
 #. text in the theme picker (View → Theme → Choose a theme...)
 #. theme picker: the box with light or dark and the accent colour
 	Appearance	Appearance
 #. text in the dates and times (the Scheduler window, the download list, Statistics)
 	April	April
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 	Arabic	Arabic
 #. text in the Add torrent window
 #. a torrent's file: an archive (zip, rar, 7z, a disc image...)
@@ -816,6 +830,9 @@
 #. text in the Options window
 #. Options → Downloads: what DDM does when an address already in the list is added again: ask each time
 	Ask what to do	Ask what to do
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page: what the sources beside the DHT are (the Internet Archive's legal torrents, the person's own indexers); DDM only asks them, shares nothing
+	Asked beside the index when you search, off until you choose them. DDM only asks them what you typed.	Asked beside the index when you search, off until you choose them. DDM only asks them what you typed.
 #. message or event log entry in the main window
 #. event log entry: the torrent's trackers were asked for peers again (Reannounce)
 	Asked the trackers for peers again	Asked the trackers for peers again
@@ -843,6 +860,10 @@
 #. a tracker's status in a torrent's Trackers tab while DDM asks it
 #. the trailing ... means it is still going on: keep it
 	Asking...	Asking...
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: a source (an indexer, the Internet Archive) still being asked
+#. the trailing ... means it is still going on: keep it
+	asking...	asking...
 #. text in the Scheduler's download limits
 #. {mb} and {hours} are input boxes, drawn where they stand in the translation; keep the one line break: the second line sits under the first box
 #. {mb} = a number of megabytes; {hours} = a number of hours (keep the braces as they are)
@@ -952,6 +973,9 @@
 #. text in the Add torrent window
 #. Torrent settings: the address of an IP blocklist (empty: none)
 	Block the addresses in this list (P2P or eMule format):	Block the addresses in this list (P2P or eMule format):
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: a tag in the details pane: the torrent was made from a Blu-ray disc
+	Blu-ray	Blu-ray
 #. text in the theme picker (View → Theme → Choose a theme...)
 #. an accent colour's name (View → Theme → Choose a theme...)
 	Blue	Blue
@@ -1044,6 +1068,9 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Cabo Verde	Cabo Verde
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: a torrent filmed with a camera in a cinema (its picture and sound are poor)
+	Cam copy	Cam copy
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Cambodia	Cambodia
@@ -1156,7 +1183,6 @@
 #. check box in the update window: look for a new version every time DDM starts
 	Check for updates at every start	Check for updates at every start
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); button in the Subscriptions window (Tasks → Subscriptions...)
-#. Search: the details pane's link: asks the DHT now how many share the torrent
 #. Subscriptions window: button that checks the selected subscription (or all of them, none selected) for new items now
 	Check now	Check now
 #. button in safety.rs
@@ -1205,7 +1231,8 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	China	China
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 	Chinese	Chinese
 #. text in remote.rs
 #. remote control page (on a phone): what the ".torrent file" button does (screen readers)
@@ -1686,6 +1713,9 @@
 #. remote control page (on a phone): a magnet link shared was added; DDM reads the torrent's files first
 	DDM is reading the torrent: it joins the list in a moment.	DDM is reading the torrent: it joins the list in a moment.
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: no DHT node answers: what may help
+	DDM keeps asking. Check that this computer is online; a firewall or the network may block BitTorrent's UDP traffic. The torrents found before can still be searched.	DDM keeps asking. Check that this computer is online; a firewall or the network may block BitTorrent's UDP traffic. The torrents found before can still be searched.
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the settings page, what it does: DDM reads the public BitTorrent DHT (nodes say which torrents they track, peers give their names and files), keeps what it finds on this computer and searches there
 	DDM looks at the public BitTorrent DHT: its nodes say which torrents they track, and their peers give each one's name and files. DDM keeps what it finds on this computer and searches there.	DDM looks at the public BitTorrent DHT: its nodes say which torrents they track, and their peers give each one's name and files. DDM keeps what it finds on this computer and searches there.
 #. text in the Options window
@@ -2012,6 +2042,9 @@
 	Duplicate download link	Duplicate download link
 #. text in the Add torrent window
 	Dutch	Dutch
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: a tag in the details pane: the torrent was made from a DVD
+	DVD	DVD
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: the category choice that lists each file under its type's category
 	Each by its file type	Each by its file type
@@ -2197,6 +2230,9 @@
 #. text in the Subscriptions window (Tasks → Subscriptions...)
 #. Subscriptions window, Last check column: the last check failed
 	Failed	Failed
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: a source gave nothing; {why} what it said ("no answer", "HTTP 401")
+	failed: {why}	failed: {why}
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Falkland Islands	Falkland Islands
@@ -2210,8 +2246,9 @@
 	Fast downloads with powerful control, automatic resume and browser integration. Free and open source under the GNU GPL, version 3 or later.	Fast downloads with powerful control, automatic resume and browser integration. Free and open source under the GNU GPL, version 3 or later.
 #. text in the dates and times (the Scheduler window, the download list, Statistics)
 	February	February
-#. text in rssdlg.rs
+#. text in rssdlg.rs; text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. RSS feeds window: label before the box where a feed's web address is typed
+#. Search: the settings page: an indexer's Torznab feed address (a box follows)
 	Feed address:	Feed address:
 #. text in rssdlg.rs
 #. RSS feeds window: the tab of the feeds and their articles
@@ -2452,7 +2489,8 @@
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. Update now failed: what to do (under the headline)
 	Free some space and try again.	Free some space and try again.
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 	French	French
 #. text in countries.rs
 #. a country's name (where a download's server is)
@@ -2512,6 +2550,9 @@
 #. progress window, connections table header: the download comes from this many servers at once ({n}: 2 or more)
 #. {n} = a number (keep the braces as they are)
 	From {n} server	From {n} server
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the details pane: a result from a source beside the index ({origin}: an indexer the person added, "Internet Archive"), and its date there ({when})
+	From {origin}, {when}	From {origin}, {when}
 #. text in safety.rs
 #. the warning before a downloaded program opens: the site it was downloaded from; {site} its name ("downloads.example")
 #. {site} = a web site's name such as "example.com" (keep the braces as they are)
@@ -2542,7 +2583,8 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Georgia	Georgia
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 	German	German
 #. text in countries.rs
 #. a country's name (where a download's server is)
@@ -2572,6 +2614,10 @@
 #. still going on; {n} = the seconds it has taken so far ("s" = seconds)
 #. {n} = a number (keep the braces as they are)
 	Getting the file list from peers...  {n} s	Getting the file list from peers...  {n} s
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the details pane while the whole list of a torrent's files comes from its peers (the index keeps only its first files)
+#. the trailing ... means it is still going on: keep it
+	Getting the whole list from its peers...	Getting the whole list from its peers...
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Ghana	Ghana
@@ -2683,7 +2729,8 @@
 #. checkbox in the Options window; checkbox in the Link grabber window; text in the Link grabber window
 #. Link grabber check box: links to web pages (HTML files) are not shown
 	Hide web pages	Hide web pages
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 	Hindi	Hindi
 #. text in the Options window
 #. Options → General → Keys...: over the list of keys (Ctrl+Alt by default) that have DDM download a clicked link whatever its type, as the browser's right-click command "Download with DDM" does
@@ -2933,7 +2980,8 @@
 #. text in network.rs
 #. "Why is it slow?" headline: the download waits for the network (metered, cheap hours, a cap)
 	It's waiting	It's waiting
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 	Italian	Italian
 #. text in countries.rs
 #. a country's name (where a download's server is)
@@ -2949,12 +2997,18 @@
 #. text in errors.rs
 #. {error} = an error message (keep the braces as they are)
 	its files could not be written: {error}	its files could not be written: {error}
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the details pane: a source's result whose files show once Add torrent has its metadata
+	Its files show in Add torrent.	Its files show in Add torrent.
 #. text in safety.rs
 #. why a downloaded program gets a warning before it opens: its name is made to look like a document's or a video's ("invoice.pdf.exe")
 	Its name hides that it's a program	Its name hides that it's a program
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: while a pasted magnet link is looked up: what DDM does
 	Its peers are found on the DHT, and one of them gives its name and files.	Its peers are found on the DHT, and one of them gives its name and files.
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the details pane: no peer gave the whole list of files now; the first files show
+	Its peers didn't answer: its first files.	Its peers didn't answer: its first files.
 #. text in errors.rs
 	its release information is not as expected: {detail}	its release information is not as expected: {detail}
 #. text in network.rs
@@ -2974,7 +3028,8 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Japan	Japan
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 	Japanese	Japanese
 #. text in countries.rs
 #. a country's name (where a download's server is)
@@ -3061,7 +3116,8 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Kiribati	Kiribati
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 	Korean	Korean
 #. text in countries.rs
 #. a country's name (where a download's server is)
@@ -3274,7 +3330,7 @@
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the button that looks at more of the DHT now, for ten minutes (new matches show as they come)
 	Look for more	Look for more
-#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); button in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the button that asks the DHT for a pasted magnet link's torrent now
 	Look it up	Look it up
 #. checkbox in the Options window
@@ -3310,10 +3366,12 @@
 #. Search: status line: the background look at the DHT is off
 	Looking for torrents is off	Looking for torrents is off
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: beside Turn on, when nothing matched while the look for torrents is off
+	Looking for torrents is off: the index doesn't grow.	Looking for torrents is off: the index doesn't grow.
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: status line: DDM is looking at the DHT for torrents in the background
 	Looking for torrents on the DHT	Looking for torrents on the DHT
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the empty view while DDM looks for its first torrents
 #. the trailing ... means it is still going on: keep it
 	Looking for torrents...	Looking for torrents...
 #. text in the Options window
@@ -3594,8 +3652,9 @@
 #. text in the Scheduler window
 #. Scheduler → New queue: the line over the name box
 	Name of the new queue:	Name of the new queue:
-#. text in categories.rs; text in the Options window; text in rssdlg.rs; text in the Subscriptions window (Tasks → Subscriptions...)
+#. text in categories.rs; text in the Options window; text in rssdlg.rs; text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Subscriptions window (Tasks → Subscriptions...)
 #. RSS feeds window, Download rules: the rule's name
+#. Search: the settings page: the name shown beside an indexer's results (a box follows)
 #. a subscription's settings: its name
 	Name:	Name:
 #. text in the Options window
@@ -3922,6 +3981,7 @@
 	not metered now	not metered now
 #. button in a dialog box
 #. the pairing prompt: button: don't pair now (the other computer isn't asked again for a while)
+#. the notice of a phone asking for torrent search: button: leaves it off
 	Not now	Not now
 #. text in the Options window
 #. Options → General → Download panels: before a number of seconds: the button doesn't show over a video or sound shorter than that (0: any length)
@@ -4445,7 +4505,8 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Poland	Poland
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 	Polish	Polish
 #. label in the Options window
 	Port	Port
@@ -4459,7 +4520,8 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Portugal	Portugal
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 	Portuguese	Portuguese
 #. text in debrid.rs
 #. Options → Accounts: a debrid account with premium (no end date given)
@@ -4652,10 +4714,11 @@
 #. text in the Options window
 #. Options page title: control DDM from a phone or another computer on the local network
 	Remote control	Remote control
-#. button in the Options window; text in remote.rs; button in rssdlg.rs; button in the Subscriptions window (Tasks → Subscriptions...)
+#. button in the Options window; text in remote.rs; button in rssdlg.rs; text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); button in the Subscriptions window (Tasks → Subscriptions...)
 #. verb: remove the item
 #. remote control page (on a phone): button: remove a download from the list
 #. RSS feeds window: unsubscribe from the selected feed
+#. Search: the settings page's link beside an indexer: removes it (its API key too)
 	Remove	Remove
 #. text in the Options window
 #. Options → General: button that takes the selected browser the user added off the list
@@ -4706,9 +4769,6 @@
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: what a screen reader calls the list of results
 	Results	Results
-#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the empty view: where results come from (the torrents DDM found on the DHT, kept on this computer)
-	Results come from the torrents DDM found on the DHT, kept on this computer. A magnet link pasted here is looked up by itself.	Results come from the torrents DDM found on the DHT, kept on this computer. A magnet link pasted here is looked up by itself.
 #. text in a download's progress window; text in the Subscriptions window (Tasks → Subscriptions...)
 #. verb: continue the download
 #. Subscriptions window: button that resumes the selected subscription (checks and downloads again)
@@ -4748,7 +4808,8 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Russia	Russia
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 	Russian	Russian
 #. text in countries.rs
 #. a country's name (where a download's server is)
@@ -5015,6 +5076,9 @@
 #. tray menu → Speed Limiter: opens its settings (the speed for one file, for all downloads)
 #. the trailing ... means it opens a window: keep it
 	Settings...	Settings...
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: a tag in the details pane: the torrent has several languages
+	Several languages	Several languages
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Seychelles	Seychelles
@@ -5074,6 +5138,9 @@
 #. View → Tray icon: a check item; the tray icon's tooltip says how many downloads run and how fast, and each one's progress
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 	Show download s&peed in the tray tooltip	Show download s&peed in the tray tooltip
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the button that clears the type, size and date filters
+	Show everything	Show everything
 #. button in a dialog box
 #. the notice of a file from a phone: button: show the file selected in its folder
 	Show in folder	Show in folder
@@ -5258,7 +5325,8 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Spain	Spain
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 	Spanish	Spanish
 #. text in the Add torrent window
 #. a torrent's file: a series' special episode (not in a season); {episode} = its number
@@ -5430,7 +5498,8 @@
 #. text in the Subscriptions window (Tasks → Subscriptions...)
 #. window title (Tasks → Subscriptions…): channels, playlists and podcasts whose new items download by themselves
 	Subscriptions	Subscriptions
-#. text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player); checkbox in the Subscriptions window (Tasks → Subscriptions...); text in the Add torrent window; text in the Download video window; text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player); checkbox in the Subscriptions window (Tasks → Subscriptions...); text in the Add torrent window; text in the Download video window; text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. Search: a tag in the details pane: the torrent's name says it has subtitles
 #. a subscription's settings: the subtitles chosen in Download video saved with each video
 #. a torrent's file: subtitles whose language its name doesn't say
 #. label before the list of a video's subtitle languages
@@ -5732,15 +5801,21 @@
 #. a check of Test browser integration: the browsers are set up, but the small helper program they start (dannexdownloadmanager-nmhost) is gone
 	The helper program the browsers start is missing	The helper program the browsers start is missing
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: why nothing matched: the index holds only what DDM has found so far ({torrents}: "12,345 torrents"); the DHT can't be asked for words
-	The index holds {torrents} found so far, and grows while DDM looks at the DHT. The DHT can't be asked for words, so DDM looks at more of it and shows new matches here as they come.	The index holds {torrents} found so far, and grows while DDM looks at the DHT. The DHT can't be asked for words, so DDM looks at more of it and shows new matches here as they come.
+#. Search: the look for torrents is off: what the index holds ({torrents} "12,345 torrents", found before) and what turning it on does
+	The index holds {torrents} found before; type to search them. Turn it on and DDM looks at the DHT for more, within the share set in Settings.	The index holds {torrents} found before; type to search them. Turn it on and DDM looks at the DHT for more, within the share set in Settings.
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the settings page: what the index on this computer holds: {torrents} ("12,345 torrents"), {size} its room on the disk ("35.20 MB")
+#. Search: why nothing matched: the index holds only what DDM has found so far ({torrents}: "12,345 torrents"); the DHT can't be asked for words
+	The index holds {torrents} found so far; the DHT can't be asked for words, so a search finds only what DDM has seen.	The index holds {torrents} found so far; the DHT can't be asked for words, so a search finds only what DDM has seen.
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page: what the index on this computer holds and the room left: {torrents} ("12,345 torrents"), {size} its room on the disk ("35.20 MB"), {max} its most ("256 MB"), {more} about how many more fit ("700,000")
 #. {size} = a file size such as "4.2 MB" (keep the braces as they are)
-	The index holds {torrents} in {size}.	The index holds {torrents} in {size}.
+	The index holds {torrents} in {size} of {max}: room for about {more} more. When it is full, dead and stale torrents make room first.	The index holds {torrents} in {size} of {max}: room for about {more} more. When it is full, dead and stale torrents make room first.
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the settings page, what to expect: the index starts empty and grows while it is on (a few hundred torrents an hour on a slow line); the DHT can't be asked for words, only for torrents by their hash
 	The index starts empty and grows while this is on: a few hundred torrents an hour on a slow line, more on a fast one. The DHT can't be asked for words, only for a torrent by its hash, so a search finds what DDM has seen so far.	The index starts empty and grows while this is on: a few hundred torrents an hour on a slow line, more on a fast one. The DHT can't be asked for words, only for a torrent by its hash, so a search finds what DDM has seen so far.
+#. checkbox in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page's checkbox: the Internet Archive's public search is asked too (films, music, books and programs there, all with torrents)
+	The Internet Archive (public domain and open works)	The Internet Archive (public domain and open works)
 #. text in the Options window
 #. Options → Remote, under the paired devices: the pairing's key is in the system's keychain, which can't be read now; {device} = the DDM's computer's name
 	The key paired with {device} is in the system's keychain, which can't be read now (locked).	The key paired with {device} is in the system's keychain, which can't be read now (locked).
@@ -6305,6 +6380,9 @@
 #. the kind of file the Open dialog lists
 #. title of the separate window listing a torrent's files
 	Torrent files	Torrent files
+#. window title in a dialog box
+#. window title: a paired phone asks this computer to turn torrent search on
+	Torrent search	Torrent search
 #. window title in the Add torrent window
 	Torrent settings	Torrent settings
 #. text in torrent downloads
@@ -6320,7 +6398,7 @@
 	torrents could not start: {error}	torrents could not start: {error}
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the empty view while the index is still empty: what happens next
-	Torrents found on the DHT come into the index as DDM finds them. Type a search to look in what it has found.	Torrents found on the DHT come into the index as DDM finds them. Type a search to look in what it has found.
+	Torrents found on the DHT come into the index as DDM finds them, a few hundred an hour on a slow line. Type a search to look in what it has found.	Torrents found on the DHT come into the index as DDM finds them, a few hundred an hour on a slow line. Type a search to look in what it has found.
 #. text in a download's progress window
 #. column title: a server that lists the peers
 	Tracker	Tracker
@@ -6358,6 +6436,12 @@
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. Update now failed: what to do (under the headline)
 	Try again: the download resumes.	Try again: the download resumes.
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: nothing matched: what to try
+	Try fewer or shorter words, or another spelling; a magnet link finds its torrent at once.	Try fewer or shorter words, or another spelling; a magnet link finds its torrent at once.
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: nothing matched with filters on: what to try
+	Try without the filters, with fewer or shorter words, or another spelling.	Try without the filters, with fewer or shorter words, or another spelling.
 #. text in the Scheduler window
 #. Tuesday, as short as a calendar's column head (two letters in English)
 	Tu	Tu
@@ -6366,7 +6450,8 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Tunisia	Tunisia
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 	Turkish	Turkish
 #. text in countries.rs
 #. a country's name (where a download's server is)
@@ -6383,7 +6468,10 @@
 	Turn off computer	Turn off computer
 #. button in a dialog box
 	Turn off now	Turn off now
-#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the tray icon's menu
+#. button in a dialog box; text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the tray icon's menu
+#. the notice of a phone asking for torrent search: button: turns it on
+#. Search: the button that turns the look for torrents on (from the empty view)
+#. Search: the button that turns the look for torrents on (nothing found while it is off)
 #. Search: the settings page's button: starts looking for torrents in the background
 #. verb: turn the Speed Limiter on
 	Turn on	Turn on
@@ -6413,6 +6501,12 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Tuvalu	Tuvalu
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: a tag in the details pane: the torrent was recorded from television
+	TV recording	TV recording
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: a tag in the details pane: the torrent has two soundtracks in two languages
+	Two languages	Two languages
 #. text in the Site grabber window (Tasks → Run site grabber); text in the Add torrent window
 #. column title: Site grabber: a file's type (its extension: JPG, PDF…)
 #. column title in Add torrent's file list: what each file is (an episode, a sample, subtitles...)
@@ -6424,7 +6518,6 @@
 #. why Batch download's OK is greyed
 	Type a letter in From and in To	Type a letter in From and in To
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the empty view before a search is typed
 	Type a name to search	Type a name to search
 #. text in the Batch download window
 #. why Batch download's OK is greyed
@@ -6505,6 +6598,14 @@
 #. text in playlistdlg.rs
 #. a quality in Download video for a whole playlist: each video at this height or the nearest below; {height} is a number (1080)
 	Up to {height}p	Up to {height}p
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: status line: the search's share of the connection; {rate} "16 KB/s"
+#. {rate} = a speed such as "1.2 MB/sec" (keep the braces as they are)
+	up to {rate}	up to {rate}
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: status line: the search's share of the connection grew while no download runs; {rate} "64 KB/s"
+#. {rate} = a speed such as "1.2 MB/sec" (keep the braces as they are)
+	up to {rate} while the line is idle	up to {rate} while the line is idle
 #. text in the Subscriptions window (Tasks → Subscriptions...)
 #. Subscriptions window, State column: a live stream not over, or a premiere to come
 	Upcoming	Upcoming
@@ -6578,6 +6679,10 @@
 #. text in rssdlg.rs
 #. RSS feeds window, Download rules: the rule is on
 	Use this rule	Use this rule
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page's checkbox: the search's share of the connection grows while no download runs (up to {n} times the share set) and falls back when one starts
+#. {n} = a number (keep the braces as they are)
+	Use up to {n} times as much while the line is idle	Use up to {n} times as much while the line is idle
 #. text in the Add torrent window
 #. Torrent settings: uTP, the protocol most torrent programs prefer (it yields to your other traffic), besides TCP
 	Use uTP too (it yields to your other traffic)	Use uTP too (it yields to your other traffic)
@@ -6811,8 +6916,9 @@
 #. text in the Scheduler window
 #. Wednesday, as short as a calendar's column head (two letters in English)
 	We	We
-#. value in a column's filter list in the download list
+#. value in a column's filter list in the download list; text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. where a download comes from: Web (web or FTP server) or Torrent (BitTorrent)
+#. Search: a tag in the details pane: the torrent was made from a streaming service on the web
 	Web	Web
 #. text in the Link grabber window
 #. Link grabber, in a link's Size column: the link leads to a web page, not a file
@@ -6994,6 +7100,9 @@
 #. Video helpers: {path} = the program the person chose, {version} = its version
 #. {version} = a version number (keep the braces as they are)
 	Your own program: {path} ({version})	Your own program: {path} ({version})
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page: how to add a Torznab indexer the person runs (Jackett's "Copy Torznab Feed", Prowlarr's feed address) with its API key
+	Your own Torznab indexer (Jackett, Prowlarr): its feed's address and its API key, as Jackett's “Copy Torznab Feed” gives them.	Your own Torznab indexer (Jackett, Prowlarr): its feed's address and its API key, as Jackett's “Copy Torznab Feed” gives them.
 #. text in the theme picker (View → Theme → Choose a theme...)
 #. theme picker: a label before the box where an accent colour is typed (#rrggbb)
 	Your own:	Your own:
@@ -7066,6 +7175,9 @@
 #. text in a dialog box
 #. the pairing prompt: another computer's DDM asks to pair with this one, to share downloads (LAN Boost); {device} = its name; keep DDM and LAN Boost as they are
 	{device} asks to pair with this DDM (LAN Boost).	{device} asks to pair with this DDM (LAN Boost).
+#. text in a dialog box
+#. a paired phone asks this computer to turn torrent search on; {device} = the phone's name
+	{device} asks to turn on torrent search. DDM then looks at the DHT for torrents in the background, within the share set in Search's settings.	{device} asks to turn on torrent search. DDM then looks at the DHT for torrents in the background, within the share set in Search's settings.
 #. text in the Options window
 #. Options → Remote, under the paired devices: the selected DDM was heard at {address} but refuses DDM's connection; the fix is on that computer; "Windows Defender Firewall" and the network kinds as Windows names them
 	{device} is on the network ({address}) but doesn't answer: on {device}, let Dannex Download Manager through Windows Defender Firewall on private networks (public ones too, for a cable straight between the computers). A router's guest network keeps devices apart too.	{device} is on the network ({address}) but doesn't answer: on {device}, let Dannex Download Manager through Windows Defender Firewall on private networks (public ones too, for a cable straight between the computers). A router's guest network keeps devices apart too.
@@ -7338,6 +7450,9 @@
 #. text in errors.rs
 #. {size} = a file size such as "4.2 MB" (keep the braces as they are)
 	{size} is too big for this {file_system} drive (files up to 4 GB)	{size} is too big for this {file_system} drive (files up to 4 GB)
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the details pane: a torrent's swarm and when it was checked; {swarm} "12 seeds, 40 peers", {when} "5 min ago"
+	{swarm}, checked {when}	{swarm}, checked {when}
 #. text in the download list (sizes, speeds, status)
 #. {s} = seconds (keep the braces as they are)
 	{s} sec	{s} sec
@@ -7360,8 +7475,12 @@
 #. {error} = an error message (keep the braces as they are)
 	{title}: not added: {error}	{title}: not added: {error}
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the empty view: how many torrents can be searched now; {torrents} "12,345 torrents"
-	{torrents} on this computer.	{torrents} on this computer.
+#. Search: how the index grows: {torrents} "12,345 torrents" found so far, {rate} "640 found an hour"
+#. {rate} = a speed such as "1.2 MB/sec" (keep the braces as they are)
+	{torrents} on this computer so far, {rate}.	{torrents} on this computer so far, {rate}.
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: how many torrents the index holds; {torrents} "12,345 torrents"
+	{torrents} on this computer so far.	{torrents} on this computer so far.
 #. text in the Scheduler window
 #. Scheduler → Data plan: this month's total against its cap, "12.4 GB of 20 GB"
 	{used} of {limit}	{used} of {limit}
@@ -7371,6 +7490,9 @@
 #. text in gallerydlg.rs
 #. {error} = an error message (keep the braces as they are)
 	{what} could not be installed: {error}	{what} could not be installed: {error}
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the index is empty and the look for torrents waits; {why} the reason ("Waiting while downloads run")
+	{why}. Torrents come into the index once it goes on.	{why}. Torrents come into the index once it goes on.
 #. text in the download list (sizes, speeds, status)
 #. a size that is only an estimate (a video sized from its bitrate and length, before it downloads), e.g. "~1.20 GB"; {size} is the size with its unit
 #. {size} = a file size such as "4.2 MB" (keep the braces as they are)

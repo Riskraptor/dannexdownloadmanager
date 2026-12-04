@@ -394,7 +394,6 @@
     <string name="search_filters">Filtrat</string>
     <string name="search_needs_computer_title">Kërkimi kërkon kompjuterin tënd</string>
     <string name="search_needs_computer_text">DDM-i në kompjuterin tënd mban indeksin e torrenteve që kërkon ky skedë, qoftë nga shtëpia qoftë nga kudo. Çifto së pari kompjuterin.</string>
-    <string name="search_off_title">Kërkimi i torrenteve është i çaktivizuar në DDM</string>
     <string name="search_off_text">Aktivizo kërkimin e torrenteve në DDM (Kërko → cilësimet), pastaj kërko përsëri.</string>
     <string name="search_old_title">Përditëso DDM-in në kompjuter</string>
     <string name="search_old_text">DDM-i i këtij kompjuteri nuk kërkon ende torrente. Një version më i ri e bën.</string>

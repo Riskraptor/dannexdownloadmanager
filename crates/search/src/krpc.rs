@@ -1,6 +1,7 @@
-//! The DHT's messages (KRPC, BEP 5): the queries the crawler sends, read-only (BEP 43), and the
-//! answers it reads: nodes, peers, a node's sample of the torrents it tracks (BEP 51), a
-//! swarm's size (BEP 33), and the address the node saw us at (BEP 42).
+//! The DHT's messages (KRPC, BEP 5): the queries the crawler sends (read-only, BEP 43, unless it
+//! answers too) and the answers it reads: nodes, peers, a node's sample of the torrents it tracks
+//! (BEP 51), a swarm's size (BEP 33), and the address the node saw us at (BEP 42). And, while it
+//! answers as any BitTorrent client's node does, the queries other nodes send it and its answers.
 
 use std::net::{Ipv4Addr, SocketAddr, SocketAddrV4};
 
@@ -32,9 +33,9 @@ impl Query {
     }
 }
 
-/// A query's bytes. Read-only (BEP 43, `ro`): the crawler never answers queries, so nodes
-/// shouldn't put it in their routing tables and send it traffic.
-pub fn encode_query(tid: [u8; 2], me: &Id, q: &Query) -> Vec<u8> {
+/// A query's bytes. `read_only` (BEP 43, `ro`): a node that answers no queries says so, and
+/// nodes don't put it in their routing tables nor send it traffic.
+pub fn encode_query(tid: [u8; 2], me: &Id, q: &Query, read_only: bool) -> Vec<u8> {
     let mut args = vec![("id", Out::bytes(me.0))];
     match q {
         Query::Ping => {}
@@ -51,14 +52,146 @@ pub fn encode_query(tid: [u8; 2], me: &Id, q: &Query) -> Vec<u8> {
             .map(|(k, v)| (k.as_bytes().to_vec(), v))
             .collect(),
     );
-    Out::dict([
+    let mut msg = vec![
         ("a", args),
         ("q", Out::bytes(q.method())),
-        ("ro", Out::Int(1)),
         ("t", Out::bytes(tid)),
         ("y", Out::bytes("q")),
+    ];
+    if read_only {
+        msg.push(("ro", Out::Int(1)));
+    }
+    dict_of(msg).encode()
+}
+
+fn dict_of(pairs: Vec<(&str, Out)>) -> Out {
+    Out::Dict(
+        pairs
+            .into_iter()
+            .map(|(k, v)| (k.as_bytes().to_vec(), v))
+            .collect(),
+    )
+}
+
+/// Another node's query, as a node that answers reads it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Asked {
+    pub tid: Vec<u8>,
+    /// The asking node's id.
+    pub id: Id,
+    pub ask: Ask,
+    /// It says it answers no queries (BEP 43): not a node to keep.
+    pub read_only: bool,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Ask {
+    Ping,
+    FindNode(Id),
+    /// Someone wants this torrent's peers.
+    GetPeers(Id),
+    /// Someone has (or downloads) this torrent and listens on `port` (or on the port the query
+    /// came from, `implied_port`); `token` is the one our `get_peers` answer gave it.
+    AnnouncePeer {
+        info_hash: Id,
+        port: u16,
+        implied_port: bool,
+        token: Vec<u8>,
+    },
+    SampleInfohashes(Id),
+    /// A method this node doesn't know (answered with error 204).
+    Unknown,
+}
+
+/// What an answer to another node's query carries.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Answer {
+    pub nodes: Vec<Node>,
+    /// `get_peers`: the token for a later `announce_peer`, and the peers known.
+    pub token: Option<Vec<u8>>,
+    pub values: Vec<SocketAddrV4>,
+    /// `sample_infohashes` (BEP 51): a few of the torrents known, how many in all, the seconds
+    /// before asking again.
+    pub samples: Option<(Vec<Id>, u64, u64)>,
+}
+
+/// An answer's bytes, with the address the query came from (BEP 42's `ip`).
+pub fn encode_reply(tid: &[u8], me: &Id, a: &Answer, to: &SocketAddrV4) -> Vec<u8> {
+    let mut r = vec![("id", Out::bytes(me.0))];
+    if !a.nodes.is_empty() {
+        let mut compact = Vec::with_capacity(a.nodes.len() * 26);
+        for n in &a.nodes {
+            compact.extend(n.id.0);
+            compact.extend(compact_v4_bytes(&n.addr));
+        }
+        r.push(("nodes", Out::Bytes(compact)));
+    }
+    if let Some(t) = &a.token {
+        r.push(("token", Out::bytes(t)));
+    }
+    if !a.values.is_empty() {
+        let values = a
+            .values
+            .iter()
+            .map(|v| Out::Bytes(compact_v4_bytes(v).to_vec()))
+            .collect();
+        r.push(("values", Out::List(values)));
+    }
+    if let Some((samples, num, interval)) = &a.samples {
+        r.push(("interval", Out::Int(*interval as i64)));
+        r.push(("num", Out::Int(*num as i64)));
+        let bytes = samples.iter().flat_map(|h| h.0).collect();
+        r.push(("samples", Out::Bytes(bytes)));
+    }
+    Out::dict([
+        ("ip", Out::bytes(compact_v4_bytes(to))),
+        ("r", dict_of(r)),
+        ("t", Out::bytes(tid)),
+        ("y", Out::bytes("r")),
     ])
     .encode()
+}
+
+/// An error answer's bytes (BEP 5: 201 generic, 203 protocol, 204 method unknown).
+pub fn encode_error(tid: &[u8], code: i64, why: &str) -> Vec<u8> {
+    Out::dict([
+        ("e", Out::List(vec![Out::Int(code), Out::bytes(why)])),
+        ("t", Out::bytes(tid)),
+        ("y", Out::bytes("e")),
+    ])
+    .encode()
+}
+
+/// BEP 5's error for a bad query (a wrong token).
+pub const PROTOCOL_ERROR: i64 = 203;
+
+fn asked_of(msg: &Value, tid: Vec<u8>) -> Option<Asked> {
+    let a = msg.get(b"a")?;
+    let id = Id::from_slice(a.get(b"id").and_then(Value::bytes)?)?;
+    let id20 = |k: &[u8]| a.get(k).and_then(Value::bytes).and_then(Id::from_slice);
+    let ask = match msg.get(b"q").and_then(Value::bytes)? {
+        b"ping" => Ask::Ping,
+        b"find_node" => Ask::FindNode(id20(b"target")?),
+        b"get_peers" => Ask::GetPeers(id20(b"info_hash")?),
+        b"announce_peer" => Ask::AnnouncePeer {
+            info_hash: id20(b"info_hash")?,
+            port: a
+                .get(b"port")
+                .and_then(Value::int)
+                .and_then(|p| u16::try_from(p).ok())
+                .unwrap_or(0),
+            implied_port: a.get(b"implied_port").and_then(Value::int) == Some(1),
+            token: a.get(b"token").and_then(Value::bytes)?.to_vec(),
+        },
+        b"sample_infohashes" => Ask::SampleInfohashes(id20(b"target")?),
+        _ => Ask::Unknown,
+    };
+    Some(Asked {
+        tid,
+        id,
+        ask,
+        read_only: msg.get(b"ro").and_then(Value::int) == Some(1),
+    })
 }
 
 /// A node: its id and where it answers.
@@ -98,8 +231,8 @@ pub enum Incoming {
         tid: Vec<u8>,
         code: i64,
     },
-    /// Someone's query: a read-only node doesn't answer (BEP 43).
-    Query,
+    /// Another node's query (a read-only node answers none, BEP 43).
+    Query(Asked),
 }
 
 /// BEP 51's error for a node that doesn't know `sample_infohashes` (also BEP 5's "method
@@ -185,7 +318,7 @@ pub fn decode(bytes: &[u8], local: bool) -> Option<Incoming> {
                 .unwrap_or(0);
             Some(Incoming::Error { tid, code })
         }
-        b"q" => Some(Incoming::Query),
+        b"q" => asked_of(&msg, tid).map(Incoming::Query),
         _ => None,
     }
 }
@@ -245,6 +378,7 @@ mod tests {
                 info_hash: Id([2; 20]),
                 scrape: true,
             },
+            true,
         );
         let v = bencode::decode(&q).unwrap();
         assert_eq!(v.get(b"ro").and_then(Value::int), Some(1));
@@ -256,6 +390,75 @@ mod tests {
             Some(&[2u8; 20][..])
         );
         assert!(q.starts_with(b"d1:ad2:id20:"));
+        // A node that answers says nothing of the kind.
+        let q = encode_query(*b"xy", &Id([1; 20]), &Query::Ping, false);
+        assert_eq!(bencode::decode(&q).unwrap().get(b"ro"), None);
+    }
+
+    #[test]
+    fn queries_are_read_and_answered() {
+        let q = encode_query(*b"zz", &Id([1; 20]), &Query::FindNode(Id([7; 20])), false);
+        let Some(Incoming::Query(asked)) = decode(&q, false) else {
+            panic!("a query")
+        };
+        assert_eq!(asked.ask, Ask::FindNode(Id([7; 20])));
+        assert_eq!((asked.id, asked.read_only), (Id([1; 20]), false));
+        let announce = Out::dict([
+            (
+                "a",
+                Out::dict([
+                    ("id", Out::bytes([3u8; 20])),
+                    ("implied_port", Out::Int(1)),
+                    ("info_hash", Out::bytes([4u8; 20])),
+                    ("port", Out::Int(6881)),
+                    ("token", Out::bytes("tok")),
+                ]),
+            ),
+            ("q", Out::bytes("announce_peer")),
+            ("t", Out::bytes("aa")),
+            ("y", Out::bytes("q")),
+        ])
+        .encode();
+        let Some(Incoming::Query(a)) = decode(&announce, false) else {
+            panic!("an announce")
+        };
+        assert_eq!(
+            a.ask,
+            Ask::AnnouncePeer {
+                info_hash: Id([4; 20]),
+                port: 6881,
+                implied_port: true,
+                token: b"tok".to_vec()
+            }
+        );
+        // The answer reads back as the reply it is.
+        let to: SocketAddrV4 = "1.2.3.4:5".parse().unwrap();
+        let answer = Answer {
+            nodes: vec![Node {
+                id: Id([9; 20]),
+                addr: "8.8.8.8:6881".parse().unwrap(),
+            }],
+            token: Some(b"tk".to_vec()),
+            values: vec!["9.9.9.9:1000".parse().unwrap()],
+            samples: Some((vec![Id([5; 20])], 1, 21600)),
+        };
+        let bytes = encode_reply(b"aa", &Id([2; 20]), &answer, &to);
+        let Some(Incoming::Reply { tid, reply }) = decode(&bytes, false) else {
+            panic!("a reply")
+        };
+        assert_eq!(tid, b"aa");
+        assert_eq!(reply.nodes, answer.nodes);
+        assert_eq!(reply.peers, answer.values);
+        assert_eq!(reply.samples, vec![Id([5; 20])]);
+        assert_eq!(reply.seen_as, Some(to));
+        let e = encode_error(b"aa", PROTOCOL_ERROR, "bad token");
+        assert_eq!(
+            decode(&e, false),
+            Some(Incoming::Error {
+                tid: b"aa".to_vec(),
+                code: PROTOCOL_ERROR
+            })
+        );
     }
 
     #[test]
@@ -303,8 +506,15 @@ mod tests {
                 code: METHOD_UNKNOWN
             })
         );
-        let q = encode_query(*b"zz", &Id([1; 20]), &Query::Ping);
-        assert_eq!(decode(&q, false), Some(Incoming::Query));
+        let q = encode_query(*b"zz", &Id([1; 20]), &Query::Ping, true);
+        assert!(matches!(
+            decode(&q, false),
+            Some(Incoming::Query(Asked {
+                ask: Ask::Ping,
+                read_only: true,
+                ..
+            }))
+        ));
         assert_eq!(decode(b"junk", false), None);
     }
 

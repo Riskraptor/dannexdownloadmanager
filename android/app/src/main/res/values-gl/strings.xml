@@ -394,7 +394,6 @@
     <string name="search_filters">Filtros</string>
     <string name="search_needs_computer_title">A busca necesita o teu ordenador</string>
     <string name="search_needs_computer_text">O DDM do teu ordenador mantén o índice de torrents que esta lapela busca, desde a casa ou desde calquera lugar. Vincúlao primeiro.</string>
-    <string name="search_off_title">A busca de torrents está desactivada no DDM</string>
     <string name="search_off_text">Activa a busca de torrents no DDM (Buscar → configuración) e busca de novo.</string>
     <string name="search_old_title">Actualiza o DDM do ordenador</string>
     <string name="search_old_text">O DDM deste ordenador aínda non busca torrents. Unha versión máis nova si o fai.</string>

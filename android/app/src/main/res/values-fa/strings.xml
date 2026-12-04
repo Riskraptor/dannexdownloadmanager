@@ -394,7 +394,6 @@
     <string name="search_filters">فیلترها</string>
     <string name="search_needs_computer_title">جستجو به رایانه شما نیاز دارد</string>
     <string name="search_needs_computer_text">DDM روی رایانه شما فهرست تورنت‌هایی را نگه می‌دارد که این بخش در آن جستجو می‌کند؛ چه در خانه و چه از هر جای دیگر. ابتدا آن را جفت کنید.</string>
-    <string name="search_off_title">جستجوی تورنت در DDM خاموش است</string>
     <string name="search_off_text">جستجوی تورنت را در DDM روشن کنید (جستجو ← تنظیمات)، سپس دوباره جستجو کنید.</string>
     <string name="search_old_title">DDM رایانه را به‌روز کنید</string>
     <string name="search_old_text">DDM این رایانه هنوز تورنت‌ها را جستجو نمی‌کند. نسخه جدیدتر این قابلیت را دارد.</string>

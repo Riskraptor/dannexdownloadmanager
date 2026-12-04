@@ -393,7 +393,6 @@
     <string name="search_filters">篩選</string>
     <string name="search_needs_computer_title">搜尋需要您的電腦</string>
     <string name="search_needs_computer_text">電腦上的 DDM 會保存此分頁所搜尋的種子索引，無論您在家或在外都能使用。請先配對。</string>
-    <string name="search_off_title">DDM 已關閉種子搜尋</string>
     <string name="search_off_text">請在 DDM 中開啟種子搜尋（搜尋 → 設定），然後再搜尋。</string>
     <string name="search_old_title">請更新電腦上的 DDM</string>
     <string name="search_old_text">此電腦上的 DDM 尚不支援種子搜尋。較新的版本才支援。</string>

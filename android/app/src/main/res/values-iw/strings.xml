@@ -395,7 +395,6 @@
     <string name="search_filters">מסננים</string>
     <string name="search_needs_computer_title">החיפוש דורש מחשב</string>
     <string name="search_needs_computer_text">DDM במחשב שלך שומר את אינדקס הטורנטים שהלשונית הזו מחפשת, בבית או מכל מקום. יש לצרף אותו קודם.</string>
-    <string name="search_off_title">החיפוש בטורנטים כבוי ב-DDM</string>
     <string name="search_off_text">הפעל את חיפוש הטורנטים ב-DDM (חיפוש ← הגדרות), ואז חפש שוב.</string>
     <string name="search_old_title">עדכן את DDM במחשב</string>
     <string name="search_old_text">ה-DDM במחשב הזה עדיין לא מחפש טורנטים. גרסה חדשה יותר כן.</string>

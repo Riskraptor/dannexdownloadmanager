@@ -396,7 +396,6 @@
     <string name="search_filters">Filtri</string>
     <string name="search_needs_computer_title">Za iskanje potrebujete računalnik</string>
     <string name="search_needs_computer_text">DDM na vašem računalniku hrani kazalo torrentov, v katerem ta zavihek išče, doma ali od koder koli. Najprej ga povežite.</string>
-    <string name="search_off_title">Iskanje torrentov je v DDM izklopljeno</string>
     <string name="search_off_text">V DDM vklopite iskanje torrentov (Iskanje → nastavitve) in nato znova poiščite.</string>
     <string name="search_old_title">Posodobite DDM v računalniku</string>
     <string name="search_old_text">DDM na tem računalniku še ne išče torrentov. Iskanje je na voljo v novejši različici.</string>

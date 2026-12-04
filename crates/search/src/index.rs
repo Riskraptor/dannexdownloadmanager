@@ -1,9 +1,10 @@
 //! The index on this computer (`search/index.sqlite` in DDM's data folder): every torrent the
-//! crawler got the metadata of, its files, when it was found and last seen in the DHT, its
-//! swarm's size when last checked; SQLite's full-text search (FTS5) over the names and the
-//! files' names. One writer (the crawler) and one reader (the searches), in WAL mode so a
-//! search never waits for a write. Kept under the size the person allows: the torrents seen
-//! longest ago go first.
+//! crawler got the metadata of, its first files, when it was found and last seen in the DHT,
+//! its swarm's size when last checked; SQLite's full-text search (FTS5) over the names and the
+//! files' names. A few hundred bytes a torrent, so a million take a few hundred megabytes
+//! (`schema`, `bench`). One writer (the crawler) and one reader (the searches), in WAL mode so
+//! a search never waits for a write. Kept under the size the person allows: dead and stale
+//! torrents go first.
 //!
 //! * [`schema`]: the tables, made or upgraded when opened.
 //! * [`write`]: a torrent added, seen again, its swarm checked; the size kept down.
@@ -24,6 +25,10 @@ pub mod schema;
 pub mod search;
 pub mod write;
 
+#[cfg(test)]
+mod bench;
+#[cfg(test)]
+pub(crate) mod synth;
 #[cfg(test)]
 mod tests;
 
@@ -47,7 +52,16 @@ pub struct Index {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Details {
     pub hit: Hit,
+    /// Its first files (the index keeps the first few; `hit.files` counts them all), or all of
+    /// them once its whole metadata came from its peers.
     pub files: Vec<File>,
+}
+
+impl Details {
+    /// Whether the index holds only its first files (the rest come from its peers).
+    pub fn partial(&self) -> bool {
+        (self.files.len() as u64) < self.hit.files
+    }
 }
 
 /// What the index holds.
@@ -58,6 +72,13 @@ pub struct Totals {
     pub bytes: u64,
 }
 
+impl Totals {
+    /// Bytes a torrent takes, as measured on this index (None while it holds too few to say).
+    pub fn per_torrent(&self) -> Option<u64> {
+        (self.torrents >= 1_000).then(|| self.bytes / self.torrents)
+    }
+}
+
 impl Index {
     pub fn open(path: &Path) -> Result<Index, IndexError> {
         if let Some(dir) = path.parent() {
@@ -65,7 +86,9 @@ impl Index {
         }
         let writer = Connection::open(path)?;
         schema::prepare(&writer)?;
+        schema::tune(&writer)?;
         let reader = Connection::open(path)?;
+        schema::tune(&reader)?;
         reader.pragma_update(None, "query_only", true)?;
         Ok(Index {
             path: path.to_owned(),
@@ -98,23 +121,17 @@ impl Index {
 
     pub fn has(&self, hash: &Id) -> bool {
         let r = self.reader.lock().unwrap();
-        r.prepare_cached("SELECT 1 FROM torrents WHERE hash = ?1")
-            .and_then(|mut s| {
-                s.query_row(params![hash.0.as_slice()], |_| Ok(()))
-                    .optional()
-            })
-            .ok()
-            .flatten()
-            .is_some()
+        write::id_of(&r, hash).ok().flatten().is_some()
     }
 
     pub fn totals(&self) -> Totals {
         let r = self.reader.lock().unwrap();
         let torrents = r
-            .query_row("SELECT COUNT(*) FROM torrents", [], |row| {
+            .query_row("SELECT COUNT(*) FROM torrent", [], |row| {
                 row.get::<_, i64>(0)
             })
             .unwrap_or(0) as u64;
+        drop(r);
         Totals {
             torrents,
             bytes: self.disk_bytes(),
@@ -138,34 +155,27 @@ impl Index {
             .sum()
     }
 
-    /// One torrent and its files.
+    /// One torrent and its first files.
     pub fn details(&self, hash: &Id) -> Option<Details> {
         let r = self.reader.lock().unwrap();
-        let hit = r
-            .query_row(
-                &format!(
-                    "SELECT {} FROM torrents t WHERE t.hash = ?1",
-                    search::COLUMNS
-                ),
-                params![hash.0.as_slice()],
-                |row| search::hit_of(row, 0.0),
-            )
-            .optional()
-            .ok()
-            .flatten()?;
-        let mut s = r
-            .prepare_cached("SELECT path, size FROM files WHERE torrent = ?1 ORDER BY n")
-            .ok()?;
-        let files = s
-            .query_map(params![hit.id], |row| {
-                Ok(File {
-                    path: row.get(0)?,
-                    size: row.get::<_, i64>(1)? as u64,
-                })
-            })
-            .ok()?
-            .filter_map(Result::ok)
-            .collect();
-        Some(Details { hit, files })
+        let (id, _) = write::id_of(&r, hash).ok().flatten()?;
+        r.query_row(
+            &format!(
+                "SELECT {}, t.sizes FROM torrent t WHERE t.id = ?1",
+                search::COLUMNS
+            ),
+            params![id],
+            |row| {
+                let hit = search::hit_of(row)?;
+                let paths: String = row.get(12)?;
+                let sizes: Option<Vec<u8>> = row.get(13)?;
+                let files =
+                    write::unpack_files(&hit.name, hit.size, &paths, &sizes.unwrap_or_default());
+                Ok(Details { hit, files })
+            },
+        )
+        .optional()
+        .ok()
+        .flatten()
     }
 }

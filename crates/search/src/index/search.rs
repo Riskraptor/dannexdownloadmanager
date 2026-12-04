@@ -1,19 +1,30 @@
-//! A search: the torrents whose names or files' names hold every word, as filtered, ranked by
-//! how well they match (the name counts four times a file's name), how often they were seen in
-//! the DHT and how big their swarm was, then sorted as the person asks.
+//! A search: the torrents whose names or first files' names hold every word, filtered, ranked
+//! by how well the name matches (every word in it, in the order typed), how often the DHT named
+//! the torrent and how big its swarm was, then sorted as the person asks.
+//!
+//! Fast at millions of rows: the full-text index gives the matching rows' ids; when they are a
+//! few thousand, each is read and ranked; when they are more (a very common word), the most
+//! seen torrents are read first, through their own index, until enough candidates are found.
 
 use super::*;
 
-/// The candidates read from the full-text index before ranking: the best matches by words
-/// alone, enough for any page of results.
-const CANDIDATES: i64 = 2_000;
+/// The matches read and ranked one by one at most; past this, the most seen first.
+const DIRECT: i64 = 4_000;
+
+/// The candidates read, most seen first, when the matches are more than [`DIRECT`].
+const POPULAR: i64 = 800;
+
+/// Matches this share of the index (percent) or more: the newest [`NEWEST`] matches are ranked,
+/// instead of gathering every match first.
+const DENSE_PERCENT: i64 = 3;
+const NEWEST: i64 = 2_000;
 
 /// The results handed back.
 pub const MAX_RESULTS: usize = 500;
 
 /// The columns a result is read from (`hit_of`).
-pub(crate) const COLUMNS: &str = "t.id, t.hash, t.name, t.size, t.files, t.kind, t.adult, \
-     t.verified, t.added, t.seen, t.times_seen, t.seeds, t.leechers, t.checked";
+pub(crate) const COLUMNS: &str = "t.id, t.hash, t.name, t.size, t.files, t.flags, t.added, \
+     t.seen, t.times_seen, t.seeds, t.leechers, t.checked, t.paths";
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Hit {
@@ -36,28 +47,37 @@ pub struct Hit {
     pub checked: Option<i64>,
     /// How well it matches, higher better (the ranking's, before any sort).
     pub score: f64,
+    /// Where it came from beyond this computer's index (an indexer the person added, the
+    /// Internet Archive): its name. None for the index's own.
+    pub source: Option<String>,
+    /// Its link when it isn't the magnet of its hash alone (an indexer's magnet with its
+    /// trackers, a .torrent's address).
+    pub link: Option<String>,
 }
 
 impl Eq for Hit {}
 
-pub(crate) fn hit_of(r: &rusqlite::Row, score: f64) -> rusqlite::Result<Hit> {
+pub(crate) fn hit_of(r: &rusqlite::Row) -> rusqlite::Result<Hit> {
     let hash: Vec<u8> = r.get(1)?;
+    let (kind, adult, verified) = write::unflag(r.get(5)?);
     Ok(Hit {
         id: r.get(0)?,
         hash: Id::from_slice(&hash).unwrap_or_default(),
         name: r.get(2)?,
         size: r.get::<_, i64>(3)?.max(0) as u64,
         files: r.get::<_, i64>(4)?.max(0) as u64,
-        kind: Kind::from_code(r.get(5)?),
-        adult: r.get(6)?,
-        verified: r.get(7)?,
-        added: r.get(8)?,
-        seen: r.get(9)?,
-        times_seen: r.get::<_, i64>(10)?.clamp(0, u32::MAX as i64) as u32,
-        seeds: r.get(11)?,
-        leechers: r.get(12)?,
-        checked: r.get(13)?,
-        score,
+        kind,
+        adult,
+        verified,
+        added: r.get(6)?,
+        seen: r.get(7)?,
+        times_seen: r.get::<_, i64>(8)?.clamp(0, u32::MAX as i64) as u32,
+        seeds: r.get(9)?,
+        leechers: r.get(10)?,
+        checked: r.get(11)?,
+        score: 0.0,
+        source: None,
+        link: None,
     })
 }
 
@@ -86,6 +106,17 @@ impl Default for Filters {
     }
 }
 
+impl Filters {
+    /// Whether `h` passes (the sources' results are filtered as the index's).
+    pub fn pass(&self, h: &Hit) -> bool {
+        (self.kinds.is_empty() || self.kinds.contains(&h.kind))
+            && h.size >= self.min_size
+            && h.size <= self.max_size
+            && h.added >= self.since
+            && (self.adult || !h.adult)
+    }
+}
+
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Order {
     /// The best match first.
@@ -102,7 +133,8 @@ pub enum Order {
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Results {
     pub hits: Vec<Hit>,
-    /// All the matches, before the results were cut at [`MAX_RESULTS`].
+    /// All the matches, before the results were cut at [`MAX_RESULTS`] (for a very common
+    /// word, the full-text index's count: before the filters).
     pub total: usize,
 }
 
@@ -119,27 +151,51 @@ impl Index {
             return Ok(Results::default());
         }
         let r = self.reader.lock().unwrap();
-        let mut hits = match &q.fts {
-            Some(fts) => by_words(&r, fts, filters)?,
-            None => Vec::new(),
+        let (mut hits, mut total) = match &q.fts {
+            Some(fts) => by_words(&r, fts, filters, !q.phrases.is_empty())?,
+            None => (Vec::new(), 0),
         };
         if !q.inside.is_empty() {
             let inside = by_text(&r, &q.inside, filters)?;
             if q.fts.is_some() {
                 // Both: the word matches that also hold the text.
-                let keep: std::collections::HashSet<i64> = inside.iter().map(|h| h.id).collect();
-                hits.retain(|h| keep.contains(&h.id));
+                let keep: std::collections::HashSet<i64> = inside.iter().map(|h| h.0.id).collect();
+                hits.retain(|h| keep.contains(&h.0.id));
             } else {
                 hits = inside;
             }
+            total = hits.len();
         }
         drop(r);
+        // Phrases: their words next to each other, in the name or a file's name.
+        if !q.phrases.is_empty() {
+            hits.retain(|(h, paths)| {
+                let text = format!(" {} {} ", normalized(&h.name), normalized(paths));
+                q.phrases
+                    .iter()
+                    .all(|p| text.contains(&format!(" {} ", p.join(" "))))
+            });
+            if total as i64 <= DIRECT {
+                total = hits.len();
+            }
+        }
+        let mut hits: Vec<Hit> = hits.into_iter().map(|(h, _)| h).collect();
         rank(&mut hits, &q.words);
         sort(&mut hits, order, descending);
-        let total = hits.len();
+        let total = total.max(hits.len());
         hits.truncate(MAX_RESULTS);
         Ok(Results { hits, total })
     }
+}
+
+/// Lower case, each run of letters and digits a word, one space between: as the full-text
+/// index cuts words.
+fn normalized(s: &str) -> String {
+    s.split(|c: char| !c.is_alphanumeric())
+        .filter(|w| !w.is_empty())
+        .map(str::to_lowercase)
+        .collect::<Vec<_>>()
+        .join(" ")
 }
 
 /// The filters as SQL, after `?1` (the query); their values in order.
@@ -149,7 +205,7 @@ fn filter_sql(f: &Filters) -> (String, Vec<rusqlite::types::Value>) {
     let mut vals: Vec<V> = Vec::new();
     if !f.kinds.is_empty() {
         let codes: Vec<String> = f.kinds.iter().map(|k| k.code().to_string()).collect();
-        sql.push_str(&format!(" AND t.kind IN ({})", codes.join(",")));
+        sql.push_str(&format!(" AND (t.flags & 7) IN ({})", codes.join(",")));
     }
     if f.min_size > 0 {
         vals.push(V::Integer(f.min_size.min(i64::MAX as u64) as i64));
@@ -164,81 +220,169 @@ fn filter_sql(f: &Filters) -> (String, Vec<rusqlite::types::Value>) {
         sql.push_str(&format!(" AND t.added >= ?{}", vals.len() + 1));
     }
     if !f.adult {
-        sql.push_str(" AND t.adult = 0");
+        sql.push_str(" AND (t.flags & 8) = 0");
     }
     (sql, vals)
 }
 
-fn by_words(c: &Connection, fts: &str, f: &Filters) -> Result<Vec<Hit>, IndexError> {
-    let (filters, vals) = filter_sql(f);
-    let sql = format!(
-        "SELECT {COLUMNS}, bm25(words, 4.0, 1.0) AS score FROM words
-         JOIN torrents t ON t.id = words.rowid
-         WHERE words MATCH ?1{filters} ORDER BY score LIMIT {CANDIDATES}"
-    );
-    let mut s = c.prepare_cached(&sql)?;
-    let mut params: Vec<rusqlite::types::Value> = vec![fts.to_owned().into()];
+type Candidate = (Hit, String);
+
+fn read(
+    c: &Connection,
+    sql: &str,
+    first: rusqlite::types::Value,
+    vals: Vec<rusqlite::types::Value>,
+) -> Result<Vec<Candidate>, IndexError> {
+    let mut s = c.prepare_cached(sql)?;
+    let mut params = vec![first];
     params.extend(vals);
     let rows = s.query_map(rusqlite::params_from_iter(params), |row| {
-        // bm25 is lower for better matches: turned around.
-        let bm25: f64 = row.get(14)?;
-        hit_of(row, -bm25)
+        Ok((hit_of(row)?, row.get::<_, String>(12)?))
     })?;
     Ok(rows.filter_map(Result::ok).collect())
 }
 
-/// Names that hold each piece of text (scripts without spaces, which FTS5's words can't cut).
-fn by_text(c: &Connection, inside: &[String], f: &Filters) -> Result<Vec<Hit>, IndexError> {
+/// How many torrents match, without reading them all: counted up to [`DIRECT`] (exact when
+/// fewer), else from how many ids the first [`DIRECT`] matches spread over (their share of
+/// the index, the full-text index giving them in the order of their ids).
+fn estimate(c: &Connection, fts: &str, rows: i64) -> Result<i64, IndexError> {
+    let (first, last): (i64, Option<i64>) = c
+        .prepare_cached(&format!(
+            "SELECT count(*), max(rowid) FROM (SELECT rowid FROM torrent_words
+                 WHERE torrent_words MATCH ?1 LIMIT {})",
+            DIRECT + 1
+        ))?
+        .query_row(params![fts], |r| Ok((r.get(0)?, r.get(1)?)))?;
+    if first <= DIRECT {
+        return Ok(first);
+    }
+    let lowest: i64 = c
+        .prepare_cached("SELECT coalesce(min(id), 0) FROM torrent")?
+        .query_row([], |r| r.get(0))?;
+    let spread = (last.unwrap_or(rows) - lowest + 1).max(1);
+    let span = (rows - lowest + 1).max(1);
+    Ok((first * span / spread).max(first))
+}
+
+/// The torrents matching the words, and how many match in all (past [`DIRECT`], about how
+/// many).
+fn by_words(
+    c: &Connection,
+    fts: &str,
+    f: &Filters,
+    with_paths: bool,
+) -> Result<(Vec<Candidate>, usize), IndexError> {
+    let rows: i64 = c
+        .prepare_cached("SELECT coalesce(max(id), 0) FROM torrent")?
+        .query_row([], |r| r.get(0))?;
+    let est = estimate(c, fts, rows)?;
+    let (filters, vals) = filter_sql(f);
+    let columns = columns(with_paths);
+    if est <= DIRECT {
+        // Each match read by its id as the full-text index gives them.
+        let sql = format!(
+            "SELECT {columns} FROM torrent_words w JOIN torrent t ON t.id = w.rowid
+             WHERE torrent_words MATCH ?1{filters}"
+        );
+        let hits = read(c, &sql, fts.to_owned().into(), vals)?;
+        let n = hits.len();
+        return Ok((hits, n));
+    }
+    let sql = if est * 100 >= rows * DENSE_PERCENT {
+        // A word in a good share of the index ("1080p"): the matches among the newest
+        // torrents (the full-text index seeks to the first id asked, reads no further than
+        // needed), ranked; gathering every match would cost more than the search is worth.
+        // The newest ids holding about twice the matches wanted, by the word's share.
+        let window = (NEWEST * 2 * rows / est.max(1)).max(NEWEST);
+        let from = (rows - window).max(0);
+        format!(
+            "SELECT {columns} FROM (SELECT rowid AS id FROM torrent_words
+                 WHERE torrent_words MATCH ?1 AND rowid >= {from} LIMIT {NEWEST}) m
+             JOIN torrent t ON t.id = m.id WHERE 1{filters}"
+        )
+    } else {
+        // A common word: the most seen torrents first, read through their index until enough
+        // match (the matches' ids gathered once into a set).
+        format!(
+            "SELECT {columns} FROM torrent t INDEXED BY torrent_seen
+             WHERE t.id IN (SELECT rowid FROM torrent_words WHERE torrent_words MATCH ?1){filters}
+             ORDER BY t.times_seen DESC LIMIT {POPULAR}"
+        )
+    };
+    let hits = read(c, &sql, fts.to_owned().into(), vals)?;
+    Ok((hits, est as usize))
+}
+
+/// The columns read: the files' names only when a phrase is checked against them.
+fn columns(with_paths: bool) -> String {
+    COLUMNS.replace("t.paths", if with_paths { "t.paths" } else { "''" })
+}
+
+/// Names that hold each piece of text (scripts without spaces, which the words can't cut): the
+/// most seen torrents first.
+fn by_text(c: &Connection, inside: &[String], f: &Filters) -> Result<Vec<Candidate>, IndexError> {
     let (filters, vals) = filter_sql(f);
     let n = vals.len();
     let likes: Vec<String> = (0..inside.len())
         .map(|i| format!(" AND t.name LIKE ?{} ESCAPE '\\'", n + 2 + i))
         .collect();
     let sql = format!(
-        "SELECT {COLUMNS} FROM torrents t WHERE ?1 = ?1{filters}{} LIMIT {CANDIDATES}",
+        "SELECT {COLUMNS} FROM torrent t INDEXED BY torrent_seen WHERE ?1 = ?1{filters}{}
+         ORDER BY t.times_seen DESC LIMIT {POPULAR}",
         likes.concat()
     );
-    let mut params: Vec<rusqlite::types::Value> = vec![0i64.into()];
-    params.extend(vals);
+    let mut vals = vals;
     for t in inside {
         let escaped = t
             .replace('\\', "\\\\")
             .replace('%', "\\%")
             .replace('_', "\\_");
-        params.push(format!("%{escaped}%").into());
+        vals.push(format!("%{escaped}%").into());
     }
-    let mut s = c.prepare_cached(&sql)?;
-    let rows = s.query_map(rusqlite::params_from_iter(params), |row| hit_of(row, 1.0))?;
-    Ok(rows.filter_map(Result::ok).collect())
+    read(c, &sql, 0i64.into(), vals)
 }
 
-/// The ranking: the words' match, raised for a name that holds every word (a file's name
-/// matching is weaker), for a torrent seen often in the DHT and for a big swarm.
-fn rank(hits: &mut [Hit], words: &[String]) {
+/// The ranking (also of the sources' results, `rank_text`): a name holding every word counts
+/// four times one whose files hold some, more when the words come in the order typed and the
+/// name starts with the first, a little more for a short name; then how often the DHT named it
+/// and how big its swarm was.
+pub fn rank(hits: &mut [Hit], words: &[String]) {
+    let phrase = words.join(" ");
     for h in hits.iter_mut() {
-        let name = h.name.to_lowercase();
-        let name_words: Vec<&str> = name.split(|c: char| !c.is_alphanumeric()).collect();
+        let name = normalized(&h.name);
+        let name_words: Vec<&str> = name.split(' ').filter(|w| !w.is_empty()).collect();
         let in_name = words
             .iter()
             .filter(|w| name_words.iter().any(|n| n.starts_with(w.as_str())))
             .count();
-        let all_in_name = !words.is_empty() && in_name == words.len();
-        let mut score = h.score.max(0.01);
-        if all_in_name {
-            score *= 2.0;
-            // The words in the order typed, next to each other: the name itself.
-            if name.contains(&words.join(" ")) || name.contains(&words.join(".")) {
-                score *= 1.3;
-            }
+        let mut score = 1.0;
+        if !words.is_empty() {
+            score *= 1.0 + 3.0 * in_name as f64 / words.len() as f64;
         }
+        if words.len() > 1 && name.contains(&phrase) {
+            score *= 1.5;
+        }
+        if words.first().is_some_and(|w| {
+            name_words
+                .first()
+                .is_some_and(|n| n.starts_with(w.as_str()))
+        }) {
+            score *= 1.2;
+        }
+        score *= 1.0 + 4.0 / (4.0 + name_words.len() as f64);
         let popularity = 1.0
-            + 0.15 * (h.times_seen as f64).ln_1p()
-            + 0.10 * (h.seeds.unwrap_or(0) as f64).ln_1p();
+            + 0.25 * (h.times_seen as f64).ln_1p()
+            + 0.15 * (h.seeds.unwrap_or(0) as f64).ln_1p();
         h.score = score * popularity;
     }
 }
 
-fn sort(hits: &mut [Hit], order: Order, descending: bool) {
+/// [`rank`] for what the person typed.
+pub fn rank_text(hits: &mut [Hit], text: &str) {
+    rank(hits, &query::parse(text).words);
+}
+
+pub fn sort(hits: &mut [Hit], order: Order, descending: bool) {
     use std::cmp::Ordering;
     let by: fn(&Hit, &Hit) -> Ordering = match order {
         Order::Relevance => |a, b| b.score.total_cmp(&a.score),

@@ -393,7 +393,6 @@
     <string name="search_filters">ตัวกรอง</string>
     <string name="search_needs_computer_title">การค้นหาต้องใช้คอมพิวเตอร์ของคุณ</string>
     <string name="search_needs_computer_text">DDM บนคอมพิวเตอร์เก็บดัชนีทอร์เรนต์ที่แท็บนี้ใช้ค้นหา ไม่ว่าจะอยู่ที่บ้านหรือที่ไหนก็ตาม จับคู่กับคอมพิวเตอร์ก่อน</string>
-    <string name="search_off_title">การค้นหาทอร์เรนต์ปิดอยู่ใน DDM</string>
     <string name="search_off_text">เปิดการค้นหาทอร์เรนต์ใน DDM (ค้นหา → การตั้งค่า) แล้วค้นหาอีกครั้ง</string>
     <string name="search_old_title">อัปเดต DDM บนคอมพิวเตอร์</string>
     <string name="search_old_text">DDM บนคอมพิวเตอร์เครื่องนี้ยังไม่รองรับการค้นหาทอร์เรนต์ รุ่นใหม่กว่ารองรับ</string>

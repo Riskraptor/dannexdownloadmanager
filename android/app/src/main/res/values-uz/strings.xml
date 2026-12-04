@@ -394,7 +394,6 @@
     <string name="search_filters">Filtrlar</string>
     <string name="search_needs_computer_title">Qidiruv uchun kompyuter kerak</string>
     <string name="search_needs_computer_text">Kompyuteringizdagi DDM bu yerda qidiriladigan torrent indeksini uyda yoki istalgan joydan saqlaydi. Avval uni ulang.</string>
-    <string name="search_off_title">DDM’da torrent qidiruvi o‘chirilgan</string>
     <string name="search_off_text">DDM’da torrent qidiruvini yoqing (Qidiruv → sozlamalar), so‘ngra qayta qidiring.</string>
     <string name="search_old_title">Kompyuterdagi DDM’ni yangilang</string>
     <string name="search_old_text">Bu kompyuterdagi DDM hali torrentlarni qidира olmaydi. Yangi versiyada bu imkoniyat bor.</string>

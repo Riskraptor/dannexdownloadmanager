@@ -81,6 +81,11 @@ async fn main() {
     let lookup: u32 = arg(&args, "--lookup")
         .and_then(|m| m.parse().ok())
         .unwrap_or(0);
+    // `--walkers 2 --serve 0`: the crawl as DDM 2.2 ran it (two walkers, read-only), to compare.
+    let walkers: usize = arg(&args, "--walkers")
+        .and_then(|m| m.parse().ok())
+        .unwrap_or(mdm_search::crawler::WALKERS);
+    let serve = arg(&args, "--serve").as_deref() != Some("0");
     let want = match arg(&args, "--want").as_deref() {
         Some("whole") => Want::Whole,
         _ => Want::Names,
@@ -91,7 +96,8 @@ async fn main() {
     emit(
         "{}",
         serde_json::json!({"pid": std::process::id(), "minutes": minutes, "rate": rate,
-            "want": format!("{want:?}"), "fetchers": fetchers, "lookup": lookup}),
+            "want": format!("{want:?}"), "fetchers": fetchers, "lookup": lookup,
+            "walkers": walkers, "serve": serve}),
     );
 
     let stop = CancellationToken::new();
@@ -129,10 +135,17 @@ async fn main() {
             want,
             fetchers,
             lookup,
+            walkers,
+            serve,
             nodes_file: Some(nodes_file),
         },
         stop.clone(),
     );
+    // As the app does: as many fetches at once as the share keeps busy (`--fetchers` the most;
+    // `--fixed` keeps them all, as DDM 2.2 did).
+    if !args.iter().any(|a| a == "--fixed") {
+        crawler.set_rate(rate);
+    }
     let mut first_hit: Vec<Option<f64>> = vec![None; PROBES.len()];
     let end = t0 + Duration::from_secs(minutes * 60);
     while Instant::now() < end {

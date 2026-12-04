@@ -394,7 +394,6 @@
     <string name="search_filters">Ֆիլտրեր</string>
     <string name="search_needs_computer_title">Որոնման համար անհրաժեշտ է ձեր համակարգիչը</string>
     <string name="search_needs_computer_text">Ձեր համակարգչի DDM-ը պահում է այս ներդիրի կողմից որոնվող torrent-ների ինդեքսը՝ տնից կամ ցանկացած վայրից։ Նախ զուգավորեք այն։</string>
-    <string name="search_off_title">Torrent-ների որոնումն անջատված է DDM-ում</string>
     <string name="search_off_text">Միացրեք torrent-ների որոնումը DDM-ում (Որոնում → կարգավորումներ), ապա նորից փնտրեք։</string>
     <string name="search_old_title">Թարմացրեք DDM-ը համակարգչում</string>
     <string name="search_old_text">Այս համակարգչի DDM-ը դեռ չի որոնում torrent-ներ։ Ավելի նոր տարբերակը կարող է։</string>

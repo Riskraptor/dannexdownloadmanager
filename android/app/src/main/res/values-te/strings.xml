@@ -394,7 +394,6 @@
     <string name="search_filters">ఫిల్టర్‌లు</string>
     <string name="search_needs_computer_title">శోధనకు మీ కంప్యూటర్ అవసరం</string>
     <string name="search_needs_computer_text">ఈ ట్యాబ్ శోధించే టొరెంట్ ఇండెక్స్‌ను మీ కంప్యూటర్‌లోని DDM ఇంటి నుండి లేదా ఎక్కడి నుండైనా నిర్వహిస్తుంది. ముందుగా దానితో జత చేయండి.</string>
-    <string name="search_off_title">DDMలో టొరెంట్ శోధన ఆఫ్‌లో ఉంది</string>
     <string name="search_off_text">DDMలో టొరెంట్ శోధనను ఆన్ చేయండి (శోధన → సెట్టింగ్‌లు), ఆపై మళ్లీ వెతకండి.</string>
     <string name="search_old_title">కంప్యూటర్‌లో DDMను నవీకరించండి</string>
     <string name="search_old_text">ఈ కంప్యూటర్‌లోని DDMకు ఇంకా టొరెంట్ శోధన లేదు. కొత్త వెర్షన్‌లో ఉంటుంది.</string>

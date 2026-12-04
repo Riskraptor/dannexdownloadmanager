@@ -394,7 +394,6 @@
     <string name="search_filters">Filters</string>
     <string name="search_needs_computer_title">Soek het jou rekenaar nodig</string>
     <string name="search_needs_computer_text">DDM op jou rekenaar hou die torrent-indeks wat hierdie oortjie deursoek, by die huis of van enige plek af. Koppel eers ’n rekenaar.</string>
-    <string name="search_off_title">Torrentsoektog is af in DDM</string>
     <string name="search_off_text">Skakel torrentsoektog in DDM aan (Soek → instellings), en soek dan weer.</string>
     <string name="search_old_title">Werk DDM op die rekenaar by</string>
     <string name="search_old_text">DDM op hierdie rekenaar soek nog nie torrents nie. ’n Nuwer weergawe doen dit.</string>

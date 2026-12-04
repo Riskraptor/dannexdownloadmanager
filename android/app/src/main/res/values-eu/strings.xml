@@ -394,7 +394,6 @@
     <string name="search_filters">Iragazkiak</string>
     <string name="search_needs_computer_title">Bilaketak zure ordenagailua behar du</string>
     <string name="search_needs_computer_text">Ordenagailuko DDMak torrenten indizea gordetzen du, etxetik edo edonondik bilatzeko. Lehenik parekatu.</string>
-    <string name="search_off_title">Torrenten bilaketa desaktibatuta dago DDMn</string>
     <string name="search_off_text">Aktibatu torrenten bilaketa DDMn (Bilatu → ezarpenak), eta bilatu berriro.</string>
     <string name="search_old_title">Eguneratu ordenagailuko DDMa</string>
     <string name="search_old_text">Ordenagailu honetako DDMak ez du oraindik torrenten bilaketarik egiten. Bertsio berriago batek egiten du.</string>

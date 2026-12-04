@@ -398,7 +398,6 @@
     <string name="search_filters">عوامل التصفية</string>
     <string name="search_needs_computer_title">يحتاج البحث إلى كمبيوترك</string>
     <string name="search_needs_computer_text">يحتفظ DDM على كمبيوترك بفهرس التورنتات الذي يبحث فيه هذا التبويب، من المنزل أو من أي مكان. اقرن الكمبيوتر أولا.</string>
-    <string name="search_off_title">البحث عن التورنتات متوقف في DDM</string>
     <string name="search_off_text">فعل البحث عن التورنتات في DDM (البحث ← الإعدادات)، ثم ابحث مجددا.</string>
     <string name="search_old_title">حدث DDM على الكمبيوتر</string>
     <string name="search_old_text">لا يدعم DDM على هذا الكمبيوتر البحث عن التورنتات بعد. تدعمه نسخة أحدث.</string>

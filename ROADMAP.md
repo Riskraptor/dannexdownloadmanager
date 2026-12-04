@@ -153,6 +153,11 @@ These ship in a later version, when they're ready.
 - ✅ Torrent search: torrents DDM finds on the BitTorrent DHT, kept and searched on your computer,
   results as you type with filters and details, Add torrent or Watch now in one click; off until
   you turn it on, within the speed and disk room you set, waiting on metered connections
+- ✅ Torrent search at millions: a DHT node that answers as a client's does and hears what
+  passes, more while the line is idle; under 400 bytes a torrent, a million searched in
+  milliseconds; states that say what to do (Turn on, Look for more, what to try), details with
+  quality and languages and the files as a tree; your own Torznab indexer and the Internet
+  Archive if you like; the phone says which computer it searches and can ask it to turn search on
 - ✅ Finding your other DDMs and phones on the network at once: DDM says where it is by its name
   (mDNS, `_ddm._tcp`, no Bonjour needed), on every adapter and over IPv6 too, follows a changed
   address, and asks your paired DDMs directly when the router drops the rest; it looks again

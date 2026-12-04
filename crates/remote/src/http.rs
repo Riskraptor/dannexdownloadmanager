@@ -100,6 +100,7 @@ fn pages(state: Arc<State>) -> Router {
         .route("/api/forget", post(forget))
         .route("/api/search", get(search::search))
         .route("/api/search/now", post(search::now))
+        .route("/api/search/ask-on", post(search::ask_on))
         .route("/api/search/{hash}", get(search::details))
         .route("/api/sent/done", post(offered::done))
         .route("/api/file/{id}", get(files::file))

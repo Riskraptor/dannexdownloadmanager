@@ -396,7 +396,6 @@
     <string name="search_filters">Filtrai</string>
     <string name="search_needs_computer_title">Paieškai reikia jūsų kompiuterio</string>
     <string name="search_needs_computer_text">Kompiuteryje veikiantis DDM saugo torrentų indeksą, kuriame šis skirtukas ieško, nesvarbu, ar esate namuose, ar kitur. Pirmiausia susiekite jį.</string>
-    <string name="search_off_title">DDM torrentų paieška išjungta</string>
     <string name="search_off_text">Įjunkite torrentų paiešką DDM (Paieška → nustatymai), tada ieškokite dar kartą.</string>
     <string name="search_old_title">Atnaujinkite DDM kompiuteryje</string>
     <string name="search_old_text">Šio kompiuterio DDM dar neieško torrentų. Ieškoti gali naujesnė versija.</string>

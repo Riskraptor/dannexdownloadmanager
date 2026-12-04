@@ -394,7 +394,6 @@
     <string name="search_filters">فلٹرز</string>
     <string name="search_needs_computer_title">تلاش کے لیے آپ کے کمپیوٹر کی ضرورت ہے</string>
     <string name="search_needs_computer_text">آپ کے کمپیوٹر پر DDM وہ ٹورینٹ انڈیکس رکھتا ہے جسے یہ ٹیب تلاش کرتا ہے، گھر سے یا کہیں سے بھی۔ پہلے اسے جوڑیں۔</string>
-    <string name="search_off_title">DDM میں ٹورینٹ تلاش بند ہے</string>
     <string name="search_off_text">DDM میں ٹورینٹ تلاش آن کریں (تلاش ← ترتیبات)، پھر دوبارہ تلاش کریں۔</string>
     <string name="search_old_title">کمپیوٹر پر DDM اپ ڈیٹ کریں</string>
     <string name="search_old_text">اس کمپیوٹر کا DDM ابھی ٹورینٹس تلاش نہیں کرتا۔ نیا ورژن یہ کر سکتا ہے۔</string>

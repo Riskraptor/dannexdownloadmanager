@@ -394,7 +394,6 @@
     <string name="search_filters">Filter</string>
     <string name="search_needs_computer_title">Für die Suche wird Ihr Computer benötigt</string>
     <string name="search_needs_computer_text">Das DDM auf Ihrem Computer hält den Torrent-Index bereit, den dieser Reiter durchsucht, zu Hause oder von unterwegs. Koppeln Sie ihn zuerst.</string>
-    <string name="search_off_title">Torrent-Suche ist im DDM ausgeschaltet</string>
     <string name="search_off_text">Schalten Sie die Torrent-Suche im DDM ein (Suche → Einstellungen) und suchen Sie dann erneut.</string>
     <string name="search_old_title">Aktualisieren Sie das DDM auf dem Computer</string>
     <string name="search_old_text">Das DDM auf diesem Computer kann noch keine Torrents suchen. Eine neuere Version kann das.</string>

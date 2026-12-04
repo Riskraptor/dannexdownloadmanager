@@ -396,7 +396,6 @@
     <string name="search_filters">Фільтры</string>
     <string name="search_needs_computer_title">Для пошуку патрэбны камп’ютар</string>
     <string name="search_needs_computer_text">DDM на вашым камп’ютары захоўвае індэкс торэнтаў, па якім вядзецца пошук на гэтай укладцы, дома ці дзе заўгодна. Спачатку звяжыце камп’ютар.</string>
-    <string name="search_off_title">Пошук торэнтаў выключаны ў DDM</string>
     <string name="search_off_text">Уключыце пошук торэнтаў у DDM (Пошук → налады), а затым шукайце зноў.</string>
     <string name="search_old_title">Абнавіце DDM на камп’ютары</string>
     <string name="search_old_text">DDM на гэтым камп’ютары пакуль не шукае торэнты. Гэту функцыю маюць новыя версіі.</string>

@@ -1,16 +1,22 @@
-//! The details pane beside the results: the selected torrent's name, type, size and files,
-//! its swarm as the DHT last said (and Check now), when it was found and how often seen, Add
-//! torrent and Watch now, its magnet link, and its files.
+//! The details pane beside the results, readable at a glance: the selected torrent's name, then
+//! Add torrent, Watch now and its magnet link (always in reach, above whatever follows), its
+//! type, size and file count, what its name says (quality, source, languages: `release`), its
+//! swarm as last checked (seeds in colour, how fresh, Check now), when it was found and where
+//! from, and its files as a tree with the folders' sizes; the whole list asked of its peers when
+//! the index keeps only the first files, with a line saying so while it comes.
 
-use egui::{FontId, Rect, Ui, pos2};
-use mdm_search::{Details, Hit};
+use std::collections::HashSet;
+
+use egui::{FontId, Rect, Ui, pos2, vec2};
+use mdm_search::{Details, File, Hit, Kind};
 
 use crate::winui::{self, ButtonKind};
 
-use super::{results, words};
+use super::service::Files;
+use super::{release, results, tree, words};
 
 /// The pane's width (English), the results get the rest.
-pub const WIDTH: f32 = 320.0;
+pub const WIDTH: f32 = 340.0;
 const PAD: f32 = 14.0;
 const LINE: f32 = 18.0;
 
@@ -23,25 +29,64 @@ pub struct Asked {
     pub check: bool,
 }
 
+/// The pane's own state: the folders closed in the tree, the list's scroll and selection.
+#[derive(Default)]
+pub struct PaneState {
+    pub closed: HashSet<String>,
+    pub rows: winui::RowList,
+}
+
 /// Whether a torrent has a file the Dannex Player plays (Watch now).
 pub fn playable(d: &Details) -> bool {
-    d.files
+    playable_files(&d.files)
+}
+
+fn playable_files(files: &[File]) -> bool {
+    files
         .iter()
         .any(|f| crate::app::player::playable(std::path::Path::new(&f.path)))
 }
 
-/// The pane in `rc` (English) for `hit`, with its files once read (`details`).
-#[allow(clippy::too_many_arguments)]
-pub fn show(
-    ui: &mut Ui,
-    rc: Rect,
-    hit: &Hit,
-    details: Option<&Details>,
-    checking: bool,
-    files: &mut winui::RowList,
-    now: i64,
-) -> Asked {
+/// What the pane shows of `hit`: its files (the index's first ones, or all of them from its
+/// peers) and whether more are coming.
+pub struct Shown<'a> {
+    pub hit: &'a Hit,
+    pub details: Option<&'a Details>,
+    /// The whole list asked of its peers, when it was.
+    pub files: Option<&'a Files>,
+    pub checking: bool,
+    pub now: i64,
+}
+
+/// A small tag (quality, language) at `x`; where the next one goes.
+fn tag(
+    p: &egui::Painter,
+    x: f32,
+    y: f32,
+    text: &str,
+    ink: egui::Color32,
+    right: f32,
+) -> Option<f32> {
+    let c = crate::theme::colors();
+    let w = winui::text_width(p, text) + 12.0;
+    if x + w > right {
+        return None;
+    }
+    let r = Rect::from_min_size(pos2(x, y - 13.0), vec2(w, 18.0));
+    p.rect_stroke(
+        winui::rect(r),
+        4.0,
+        egui::Stroke::new(1.0, c.field_border),
+        egui::StrokeKind::Inside,
+    );
+    winui::text(p, x + 6.0, y, text, ink);
+    Some(x + w + 6.0)
+}
+
+/// The pane in `rc` (English).
+pub fn show(ui: &mut Ui, rc: Rect, s: Shown, st: &mut PaneState) -> Asked {
     let mut asked = Asked::default();
+    let hit = s.hit;
     let p = ui.painter().clone();
     let c = crate::theme::colors();
     p.rect_filled(winui::rect(rc), 0.0, c.list);
@@ -69,7 +114,6 @@ pub fn show(
             c.text,
         );
     }
-    y += 6.0;
 
     // Type, size, files.
     let files_n = crate::i18n::tn(
@@ -78,68 +122,33 @@ pub fn show(
         "{n} file",
         "{n} files",
     );
-    let facts = format!(
-        "{} \u{00b7} {} \u{00b7} {}",
-        words::kind(hit.kind),
-        crate::model::size(hit.size),
-        files_n
-    );
-    y += LINE;
-    winui::text_fit(&p, left, y, &facts, c.muted, right);
-
-    // The swarm, and Check now.
-    y += LINE;
-    let swarm = match (checking, words::swarm(hit.seeds, hit.leechers)) {
-        // i18n: Search: the details pane while DDM asks the DHT how many share the torrent
-        (true, _) => crate::i18n::t("Asking the DHT...").to_owned(),
-        (false, Some(s)) => match hit.checked {
-            Some(at) => format!("{s} \u{00b7} {}", words::ago(at, now)),
-            None => s,
-        },
-        // i18n: Search: the details pane: how many share the torrent isn't known yet
-        (false, None) => crate::i18n::t("Seeds not known yet").to_owned(),
-    };
-    // i18n: Search: the details pane's link: asks the DHT now how many share the torrent
-    let check = crate::i18n::t("Check now");
-    let link_w = winui::text_width(&p, check);
-    winui::text_fit(&p, left, y, &swarm, c.muted, right - link_w - 10.0);
-    if !checking {
-        let x = (left + winui::text_width(&p, &swarm) + 10.0).min(right - link_w);
-        if winui::link(ui, &p, x, y, check, "search-check") {
-            asked.check = true;
-        }
+    let mut facts = vec![words::kind(hit.kind).to_owned()];
+    if hit.size > 0 {
+        facts.push(crate::model::size(hit.size));
     }
+    if hit.files > 0 {
+        facts.push(files_n);
+    }
+    y += LINE + 2.0;
+    winui::text_fit(&p, left, y, &facts.join(" \u{00b7} "), c.muted, right);
 
-    // When it was found, and how often the DHT named it since.
-    y += LINE;
-    let found = crate::i18n::fmt(
-        // i18n: Search: the details pane: when DDM found the torrent on the DHT ({when}: "5 min ago", a date) and how many times nodes named it since ({times}: a number)
-        crate::i18n::t("Found {when}, named {times} times"),
-        &[
-            ("when", &words::ago(hit.added, now)),
-            ("times", &crate::i18n::integer(hit.times_seen.into())),
-        ],
-    );
-    winui::text_fit(&p, left, y, &found, c.muted, right);
-    y += LINE;
-    // Trackers: the DHT's torrents carry none; their peers come from the DHT.
-    let source = if hit.verified {
-        // i18n: Search: the details pane: where the torrent's peers come from (a torrent found on the DHT names no tracker), and that its names were checked against its hash
-        crate::i18n::t("No tracker: peers come from the DHT. Names checked.")
-    } else {
-        // i18n: Search: the details pane: where the torrent's peers come from (no tracker), its names as a peer gave them, not checked yet
-        crate::i18n::t("No tracker: peers come from the DHT.")
+    // Add torrent, Watch now, its magnet link: in reach before anything long.
+    y += 12.0;
+    let files_known: Vec<File> = match (s.files, s.details) {
+        (Some(Files::Got(all)), _) => all.clone(),
+        (_, Some(d)) => d.files.clone(),
+        _ => Vec::new(),
     };
-    winui::text_fit(&p, left, y, source, c.muted, right);
-
-    // Add torrent, Watch now.
-    y += 14.0;
-    let watchable = details.is_some_and(playable);
+    let watchable = if files_known.is_empty() {
+        matches!(hit.kind, Kind::Video | Kind::Audio)
+    } else {
+        playable_files(&files_known)
+    };
     let add_w = winui::button_width(&p, "Add torrent...", 96.0);
     let watch_w = winui::button_width(&p, "Watch now", 84.0);
     if winui::button_light(
         ui,
-        winui::rect(Rect::from_min_size(pos2(left, y), egui::vec2(add_w, 25.0))),
+        winui::rect(Rect::from_min_size(pos2(left, y), vec2(add_w, 25.0))),
         // i18n: Search: the details pane's button: opens Add torrent with this torrent
         "Add torrent...",
         ButtonKind::Default,
@@ -153,7 +162,7 @@ pub fn show(
         ui,
         winui::rect(Rect::from_min_size(
             pos2(left + add_w + 8.0, y),
-            egui::vec2(watch_w, 25.0),
+            vec2(watch_w, 25.0),
         )),
         // i18n: Search: the details pane's button: plays the torrent at once in the Dannex Player without saving it (as Add torrent's Watch now)
         "Watch now",
@@ -169,7 +178,6 @@ pub fn show(
     {
         asked.watch = true;
     }
-    // Its magnet link, after the buttons when it fits there, else under them.
     let copy = crate::i18n::t("Copy magnet link");
     let after = left + add_w + 8.0 + watch_w + 12.0;
     let (cx, cy) = if after + winui::text_width(&p, copy) <= right {
@@ -181,10 +189,118 @@ pub fn show(
     if winui::link(ui, &p, cx, cy, copy, "search-copy") {
         asked.copy = true;
     }
-    y += 25.0;
+    y += 25.0 + 8.0;
 
-    // Its files.
-    y += 26.0;
+    // What its name says: quality, source, codec, languages, episode.
+    let r = release::of(&hit.name);
+    let mut tags: Vec<(String, egui::Color32)> = Vec::new();
+    if r.poor() {
+        // i18n: Search: a torrent filmed with a camera in a cinema (its picture and sound are poor)
+        tags.push((crate::i18n::t("Cam copy").to_owned(), c.warning));
+    }
+    for q in [r.quality, r.codec].into_iter().flatten() {
+        tags.push((q.to_owned(), c.text));
+    }
+    if let Some(src) = r.source.filter(|_| !r.poor()) {
+        tags.push((words::release_source(src).to_owned(), c.text));
+    }
+    if r.hdr {
+        tags.push(("HDR".to_owned(), c.text));
+    }
+    if let Some(e) = &r.episode {
+        tags.push((e.clone(), c.text));
+    }
+    for a in &r.audio {
+        tags.push(((*a).to_owned(), c.muted));
+    }
+    for l in &r.languages {
+        tags.push((words::release_language(l).to_owned(), c.text));
+    }
+    if r.subtitles {
+        // i18n: Search: a tag in the details pane: the torrent's name says it has subtitles
+        tags.push((crate::i18n::t("Subtitles").to_owned(), c.muted));
+    }
+    if !tags.is_empty() {
+        y += LINE - 2.0;
+        let mut x = left;
+        for (t, ink) in &tags {
+            match tag(&p, x, y, t, *ink, right) {
+                Some(next) => x = next,
+                None => break,
+            }
+        }
+        y += 6.0;
+    }
+
+    // The swarm: seeds in colour, how fresh, Check now.
+    y += LINE;
+    let dot = match hit.seeds {
+        Some(n) if n >= 10 => c.success,
+        Some(n) if n > 0 => c.warning,
+        _ => c.muted,
+    };
+    p.circle_filled(pos2(winui::mx(left + 4.0), y - 4.0), 4.0, dot);
+    let swarm = match (s.checking, words::swarm(hit.seeds, hit.leechers)) {
+        // i18n: Search: the details pane while DDM asks the DHT how many share the torrent
+        (true, _) => crate::i18n::t("Asking the DHT...").to_owned(),
+        (false, Some(sw)) => match hit.checked {
+            Some(at) => crate::i18n::fmt(
+                // i18n: Search: the details pane: a torrent's swarm and when it was checked; {swarm} "12 seeds, 40 peers", {when} "5 min ago"
+                crate::i18n::t("{swarm}, checked {when}"),
+                &[("swarm", &sw), ("when", &words::ago(at, s.now))],
+            ),
+            None => sw,
+        },
+        // i18n: Search: the details pane: how many share the torrent isn't known yet
+        (false, None) => crate::i18n::t("Seeds not known yet").to_owned(),
+    };
+    let check = crate::i18n::t("Check now");
+    let link_w = winui::text_width(&p, check);
+    let sx = left + 14.0;
+    winui::text_fit(&p, sx, y, &swarm, c.text, right - link_w - 10.0);
+    if !s.checking && hit.source.is_none() {
+        let x = (sx + winui::text_width(&p, &swarm) + 10.0).min(right - link_w);
+        // i18n: Search: the details pane's link: asks the DHT now how many share the torrent
+        if winui::link(ui, &p, x, y, check, "search-check") {
+            asked.check = true;
+        }
+    }
+
+    // When it was found, and where from.
+    y += LINE;
+    let found = match &hit.source {
+        Some(src) => crate::i18n::fmt(
+            // i18n: Search: the details pane: a result from a source beside the index ({origin}: an indexer the person added, "Internet Archive"), and its date there ({when})
+            crate::i18n::t("From {origin}, {when}"),
+            &[
+                ("origin", &crate::i18n::isolate(src)),
+                ("when", &words::ago(hit.added, s.now)),
+            ],
+        ),
+        None => crate::i18n::fmt(
+            // i18n: Search: the details pane: when DDM found the torrent on the DHT ({when}: "5 min ago", a date) and how many times nodes named it since ({times}: a number)
+            crate::i18n::t("Found {when}, named {times} times"),
+            &[
+                ("when", &words::ago(hit.added, s.now)),
+                ("times", &crate::i18n::integer(hit.times_seen.into())),
+            ],
+        ),
+    };
+    winui::text_fit(&p, left, y, &found, c.muted, right);
+    if hit.source.is_none() {
+        y += LINE;
+        let source = if hit.verified {
+            // i18n: Search: the details pane: where the torrent's peers come from (a torrent found on the DHT names no tracker), and that its names were checked against its hash
+            crate::i18n::t("No tracker: peers come from the DHT. Names checked.")
+        } else {
+            // i18n: Search: the details pane: where the torrent's peers come from (no tracker), its names as a peer gave them, not checked yet
+            crate::i18n::t("No tracker: peers come from the DHT.")
+        };
+        winui::text_fit(&p, left, y, source, c.muted, right);
+    }
+
+    // Its files, as a tree.
+    y += 30.0;
     // i18n: Search: the details pane's heading over the torrent's files
     winui::text_font(
         &p,
@@ -194,40 +310,56 @@ pub fn show(
         crate::i18n::t("Files"),
         c.text,
     );
+    let note = match s.files {
+        // i18n: Search: the details pane while the whole list of a torrent's files comes from its peers (the index keeps only its first files)
+        Some(Files::Loading) => Some(crate::i18n::t("Getting the whole list from its peers...")),
+        // i18n: Search: the details pane: no peer gave the whole list of files now; the first files show
+        Some(Files::Failed) => Some(crate::i18n::t("Its peers didn't answer: its first files.")),
+        _ => None,
+    };
+    if let Some(n) = note {
+        let hx =
+            left + winui::text_width_font(&p, winui::tahoma_bold(), crate::i18n::t("Files")) + 10.0;
+        winui::text_fit(&p, hx, y, n, c.muted, right);
+    }
     y += 8.0;
     let list = Rect::from_min_max(pos2(left, y), pos2(right, rc.bottom() - 8.0));
-    if list.height() < results::ROW_H {
+    if list.height() < results::ROW_H || files_known.is_empty() {
+        if files_known.is_empty() && hit.source.is_some() {
+            // i18n: Search: the details pane: a source's result whose files show once Add torrent has its metadata
+            let why = crate::i18n::t("Its files show in Add torrent.");
+            winui::text_fit(&p, left, y + 18.0, why, c.muted, right);
+        }
         return asked;
     }
-    let Some(d) = details else {
-        return asked;
-    };
-    files.name = crate::i18n::t("Files");
-    let all = d.files.len();
-    let more = hit.files.saturating_sub(all as u64);
-    let n = all + usize::from(more > 0);
+    let lines = tree::lines(&files_known, &st.closed);
+    let more = hit.files.saturating_sub(files_known.len() as u64);
+    let n = lines.len() + usize::from(more > 0);
+    st.rows.name = crate::i18n::t("Files");
+    let mut toggle: Option<String> = None;
     winui::row_list(
         ui,
         "search-files",
         winui::rect(list),
         n,
         22.0,
-        files,
+        &mut st.rows,
         |ui, clip, i, row, look| {
             let base = row.top() + 15.0;
-            if i == all {
+            if i == lines.len() {
                 let s = crate::i18n::tn(
                     more,
-                    // i18n: Search: the last line of a torrent's file list when it holds more files than DDM keeps; {n} how many more
+                    // i18n: Search: the last line of a torrent's file list when only its first files are known; {n} how many more
                     "and {n} more file",
                     "and {n} more files",
                 );
                 winui::text_fit(clip, row.left() + 6.0, base, &s, c.muted, row.right() - 6.0);
                 return;
             }
-            let f = &d.files[i];
-            look.name = format!("{}, {}", f.path, crate::model::size(f.size));
-            let size = crate::model::size(f.size);
+            let l = &lines[i];
+            let indent = 14.0 * l.depth as f32;
+            look.name = format!("{}, {}", l.name, crate::model::size(l.size));
+            let size = crate::model::size(l.size);
             let (sw, _) = winui::text_right(
                 clip,
                 row.right() - 6.0,
@@ -235,23 +367,60 @@ pub fn show(
                 &size,
                 if look.selected { look.ink } else { c.muted },
             );
-            crate::fileicons::paint_at(
-                ui,
-                clip,
-                crate::fileicons::Kind::File(&f.path),
-                pos2(row.left() + 4.0, row.top() + 3.0),
-                16.0,
-            );
-            winui::text_fit(
-                clip,
-                row.left() + 4.0 + crate::fileicons::INDENT,
-                base,
-                &crate::i18n::isolate(&f.path),
-                look.ink,
-                row.right() - 12.0 - sw.width(),
-            );
+            let x = row.left() + 4.0 + indent;
+            match &l.folder {
+                Some((path, _)) => {
+                    let sign = if l.closed { "\u{25b8}" } else { "\u{25be}" };
+                    winui::text(clip, x, base, sign, look.ink);
+                    crate::fileicons::paint_at(
+                        ui,
+                        clip,
+                        crate::fileicons::Kind::Folder,
+                        pos2(x + 12.0, row.top() + 3.0),
+                        16.0,
+                    );
+                    if ui.input(|inp| inp.pointer.primary_clicked())
+                        && ui.rect_contains_pointer(winui::rect(Rect::from_min_size(
+                            pos2(x, row.top()),
+                            vec2(28.0, row.height()),
+                        )))
+                    {
+                        toggle = Some(path.clone());
+                    }
+                    winui::text_fit(
+                        clip,
+                        x + 12.0 + crate::fileicons::INDENT,
+                        base,
+                        &crate::i18n::isolate(&l.name),
+                        look.ink,
+                        row.right() - 12.0 - sw.width(),
+                    );
+                }
+                None => {
+                    crate::fileicons::paint_at(
+                        ui,
+                        clip,
+                        crate::fileicons::Kind::File(&l.path),
+                        pos2(x, row.top() + 3.0),
+                        16.0,
+                    );
+                    winui::text_fit(
+                        clip,
+                        x + crate::fileicons::INDENT,
+                        base,
+                        &crate::i18n::isolate(&l.name),
+                        look.ink,
+                        row.right() - 12.0 - sw.width(),
+                    );
+                }
+            }
         },
     );
+    if let Some(path) = toggle
+        && !st.closed.remove(&path)
+    {
+        st.closed.insert(path);
+    }
     asked
 }
 

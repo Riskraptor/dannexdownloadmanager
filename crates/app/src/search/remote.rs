@@ -71,16 +71,17 @@ pub fn result_of(h: &Hit) -> SearchResult {
 
 /// The service's answer to `ask`, from the index.
 pub fn answer(ix: &Index, shared: &Arc<Mutex<Shared>>, ask: RemoteAsk) -> String {
-    let (indexed, crawling, lookups) = {
+    let (indexed, state, per_hour, lookups) = {
         let s = shared.lock().unwrap();
-        (
-            s.totals.torrents,
-            s.state == State::Crawling,
-            s.lookups.clone(),
-        )
+        (s.totals.torrents, s.state, s.per_hour, s.lookups.clone())
     };
     match ask {
-        RemoteAsk::Search(q, adult) => line(&search(ix, &q, adult, indexed, crawling)),
+        RemoteAsk::Search(q, adult) => {
+            let mut a = search(ix, &q, adult, indexed, state == State::Crawling);
+            a.state = state_key(state).to_owned();
+            a.per_hour = per_hour.round().clamp(0.0, u32::MAX as f64) as u32;
+            line(&a)
+        }
         RemoteAsk::Details(hash) => match ix.details(&hash) {
             Some(d) => line(&SearchDetails {
                 torrent: result_of(&d.hit),
@@ -106,6 +107,20 @@ pub fn answer(ix: &Index, shared: &Arc<Mutex<Shared>>, ask: RemoteAsk) -> String
             }
             None => error(api::search::NOT_FOUND, "this torrent isn't in the index"),
         },
+    }
+}
+
+/// The crawl's state as the API names it ([`api::search::STATES`]).
+pub fn state_key(s: State) -> &'static str {
+    use super::service::Pause;
+    match s {
+        State::Crawling => "crawling",
+        State::Starting => "starting",
+        State::Waiting(Pause::Metered) => "waiting-metered",
+        State::Waiting(Pause::DataPlan) => "waiting-plan",
+        State::Waiting(Pause::Downloads) => "waiting-downloads",
+        State::NoNetwork => "no-network",
+        State::Off => "off",
     }
 }
 
@@ -190,6 +205,18 @@ mod tests {
         }
         for s in api::search::SORTS {
             assert!(s == "relevance" || order_of(Some(s)).0 != Order::Relevance);
+        }
+        use super::super::service::Pause;
+        for s in [
+            State::Crawling,
+            State::Starting,
+            State::Waiting(Pause::Metered),
+            State::Waiting(Pause::DataPlan),
+            State::Waiting(Pause::Downloads),
+            State::NoNetwork,
+            State::Off,
+        ] {
+            assert!(api::search::STATES.contains(&state_key(s)));
         }
     }
 }

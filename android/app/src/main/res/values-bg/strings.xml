@@ -394,7 +394,6 @@
     <string name="search_filters">Филтри</string>
     <string name="search_needs_computer_title">За търсенето е нужен вашият компютър</string>
     <string name="search_needs_computer_text">DDM на вашия компютър съхранява индекса с торенти, в който търси този раздел, у дома или от всяко място. Първо го свържете.</string>
-    <string name="search_off_title">Търсенето на торенти е изключено в DDM</string>
     <string name="search_off_text">Включете търсенето на торенти в DDM (Търсене → настройки), после търсете отново.</string>
     <string name="search_old_title">Актуализирайте DDM на компютъра</string>
     <string name="search_old_text">DDM на този компютър все още не търси торенти. По-нова версия може.</string>

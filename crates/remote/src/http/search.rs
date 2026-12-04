@@ -97,6 +97,28 @@ pub(super) async fn now(s: S, _: Paired, axum::Json(b): axum::Json<NowBody>) -> 
     answer(ask_line(&s, cmd).await)
 }
 
+/// `POST /api/search/ask-on`: the phone asks for torrent search to be turned on. The computer
+/// asks the person (a notice on its screen, with the phone's name); nothing is turned on from
+/// here. Answered `{"started": "asked"}`, or `"already-on"`.
+pub(super) async fn ask_on(s: S, Paired(device): Paired) -> Response {
+    let name = s
+        .inner
+        .devices
+        .lock()
+        .unwrap()
+        .list()
+        .into_iter()
+        .find(|d| d.id == device)
+        .map(|d| d.name)
+        .filter(|n| !n.trim().is_empty())
+        .unwrap_or_else(|| "A phone".to_owned());
+    let cmd = mdm_ipc::Command {
+        search_ask_on: Some(name.chars().take(80).collect()),
+        ..Default::default()
+    };
+    answer(ask_line(&s, cmd).await)
+}
+
 /// The app's answer as the HTTP answer: its error codes as their statuses (409 while search is
 /// off, with `why` for the phone).
 fn answer(line: Option<String>) -> Response {

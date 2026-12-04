@@ -394,7 +394,6 @@
     <string name="search_filters">ফিল্টাৰ</string>
     <string name="search_needs_computer_title">সন্ধানৰ বাবে আপোনাৰ কম্পিউটাৰ লাগে</string>
     <string name="search_needs_computer_text">আপোনাৰ কম্পিউটাৰৰ DDMএ এই টেবে সন্ধান কৰা টৰেণ্ট সূচী ৰাখে, ঘৰৰ পৰা বা যিকোনো ঠাইৰ পৰা। প্ৰথমে ইয়াক যোৰা লগাওক।</string>
-    <string name="search_off_title">DDMত টৰেণ্ট সন্ধান বন্ধ হৈ আছে</string>
     <string name="search_off_text">DDMত টৰেণ্ট সন্ধান অন কৰক (সন্ধান → ছেটিংছ), তাৰ পিছত আকৌ সন্ধান কৰক।</string>
     <string name="search_old_title">কম্পিউটাৰৰ DDM আপডেট কৰক</string>
     <string name="search_old_text">এই কম্পিউটাৰৰ DDMএ এতিয়াও টৰেণ্ট সন্ধান কৰিব নোৱাৰে। নতুন সংস্কৰণে কৰিব পাৰে।</string>
