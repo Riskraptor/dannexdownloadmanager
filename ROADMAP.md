@@ -105,6 +105,12 @@ These ship in a later version, when they're ready.
 
 ### Done for the next version
 
+- ✅ Save part of a video: From / To under the qualities in Download video (and `video-get
+  --section`), cut at the keyframes or exactly, the file name marked with the part
+- ✅ Live broadcasts recorded from their start or from now, the progress window showing how long;
+  Stop keeps what was recorded as a file that plays
+- ✅ Programs made for aria2 (AriaNg, browser add-ons) send downloads to DDM and see its list over
+  aria2's JSON-RPC, off by default (Options → Remote → aria2 programs...)
 - ✅ LAN Boost over a network cable plugged straight between two computers, used first while it
   answers; the Pair window lists a computer once
 - ✅ Torrents between your paired computers: a torrent you add asks your other DDMs whether they

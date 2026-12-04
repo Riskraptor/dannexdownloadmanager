@@ -1,5 +1,6 @@
-//! Download video drawn for a page: its address, the look-up, the qualities, the subtitles,
-//! Save to and the name, Download Now / Later; a playlist's list.
+//! Download video drawn for a page: its address, the look-up, the qualities, the part of the video
+//! (From / To) or a live broadcast's start, the subtitles, Save to and the name, Download Now /
+//! Later; a playlist's list.
 
 use super::*;
 
@@ -264,11 +265,19 @@ impl VideoDialog {
                 .error
                 .as_ref()
                 .is_some_and(|e| winui::text_width(&p, e) > 478.0);
+        // The part's times, as typed: why they can't be taken, in the message line.
+        let part_error = self.take().err().map(part_error_text);
         if let Some(e) = self.error.as_ref().filter(|_| !error_in_list) {
             let (rect, cut) =
                 winui::text_fit(&p, o.x + 11.0, o.y + 86.0, e, winui::ERROR(), o.x + 489.0);
             if cut {
                 winui::full_on_hover(ui, rect, "video-error", e);
+            }
+        } else if let Some(e) = &part_error {
+            let (rect, cut) =
+                winui::text_fit(&p, o.x + 11.0, o.y + 86.0, e, winui::ERROR(), o.x + 489.0);
+            if cut {
+                winui::full_on_hover(ui, rect, "video-part-error", e);
             }
         } else if self
             .video
@@ -371,6 +380,9 @@ impl VideoDialog {
         // The labels before the boxes: a column as wide as the longest of them in this
         // language (German's "Speichern unter" is past the English 59 px), up to 150 px, the
         // boxes after it; longer still, a label is cut and shown whole on hover.
+        // The rows below the list move down by the part's row (a playlist has none).
+        let dy = if self.list.is_some() { 0.0 } else { PART_ROW };
+        let live = self.video.as_ref().is_some_and(|(v, _)| v.live);
         let labels = [
             crate::i18n::t("Save to"),
             if self.list.is_some() {
@@ -381,6 +393,13 @@ impl VideoDialog {
             },
             // i18n: label before the list of a video's subtitle languages
             crate::i18n::t("Subtitles"),
+            if live {
+                // i18n: Download video: label before the choice of where a live broadcast's recording begins (From the start / From now)
+                crate::i18n::t("Record")
+            } else {
+                // i18n: Download video: label before the time the part of the video to save starts at (h:mm:ss); "To" and the end time follow
+                crate::i18n::t("From")
+            },
         ];
         let widest = labels
             .iter()
@@ -399,17 +418,26 @@ impl VideoDialog {
                 ("video-label", y as i32),
             );
         };
-        label(ui, 266.0, labels[0], winui::TEXT());
+        if self.list.is_none() {
+            let on = self.part_row(ui, o, bx, ffmpeg.is_some());
+            let shade = if on {
+                winui::TEXT()
+            } else {
+                winui::TEXT_DISABLED()
+            };
+            label(ui, 266.0, labels[3], shade);
+        }
+        label(ui, 266.0 + dy, labels[0], winui::TEXT());
         winui::edit(
             ui,
-            r(o, bx, 253.0, 459.0 - bx, 21.0),
+            r(o, bx, 253.0 + dy, 459.0 - bx, 21.0),
             &mut self.folder,
             true,
             false,
         );
         if winui::button(
             ui,
-            r(o, 467.0, 253.0, 22.0, 21.0),
+            r(o, 467.0, 253.0 + dy, 22.0, 21.0),
             "...",
             ButtonKind::Normal,
             false,
@@ -425,25 +453,25 @@ impl VideoDialog {
         if let Some(d) = winui::picked(ui.ctx(), "video-folder") {
             self.folder = d.display().to_string();
         }
-        label(ui, 297.0, labels[1], winui::TEXT());
+        label(ui, 297.0 + dy, labels[1], winui::TEXT());
         if let Some(list) = &mut self.list {
             // One quality for every video; their names are their titles (no subtitles).
             list.quality_row(ui, r(o, bx, 284.0, 489.0 - bx, 21.0), ffmpeg.is_some());
         } else {
             winui::edit(
                 ui,
-                r(o, bx, 284.0, 489.0 - bx, 21.0),
+                r(o, bx, 284.0 + dy, 489.0 - bx, 21.0),
                 &mut self.name,
                 true,
                 false,
             );
-            let on = self.subtitles_row(ui, o, bx, ffmpeg.is_some());
+            let on = self.subtitles_row(ui, pos2(o.x, o.y + dy), bx, ffmpeg.is_some());
             let shade = if on {
                 winui::TEXT()
             } else {
                 winui::TEXT_DISABLED()
             };
-            label(ui, 328.0, labels[2], shade);
+            label(ui, 328.0 + dy, labels[2], shade);
         }
 
         // The choices belong to the address looked up: an edited address is looked up first
@@ -458,7 +486,7 @@ impl VideoDialog {
                     && !self.name.trim().is_empty()
             }
         };
-        let ready = chosen && !busy && !stale;
+        let ready = chosen && !busy && !stale && part_error.is_none();
         let kind = |default: bool| match (ready, default) {
             (false, _) => ButtonKind::Disabled,
             (true, true) => ButtonKind::Default,
@@ -485,7 +513,7 @@ impl VideoDialog {
         // Where yt-dlp and ffmpeg come from: DDM's own copies or the person's (#51).
         if winui::button(
             ui,
-            r(o, helpers_at.0, 358.0, helpers_at.1, 21.0),
+            r(o, helpers_at.0, 358.0 + dy, helpers_at.1, 21.0),
             // i18n: button in Download video: where DDM takes yt-dlp and ffmpeg from
             "Helpers...",
             ButtonKind::Normal,
@@ -498,12 +526,17 @@ impl VideoDialog {
         }
         let now = winui::button(
             ui,
-            r(o, now_at.0, 358.0, now_at.1, 21.0),
+            r(o, now_at.0, 358.0 + dy, now_at.1, 21.0),
             "Download Now",
             kind(true),
             false,
             None,
         );
+        // Why it is greyed: the part's times (said above the list too).
+        let now = match &part_error {
+            Some(e) if chosen && !busy && !stale => winui::why_disabled(now, true, e),
+            _ => now,
+        };
         // i18n: why Download Now is greyed: the page address was changed after the look-up
         let now = winui::why_disabled(now, stale, "Look up the new address first");
         // i18n: why Download Now is greyed: a playlist's videos are still being listed
@@ -511,7 +544,7 @@ impl VideoDialog {
             || (ready && winui::enter_pressed(ui));
         let later = winui::button(
             ui,
-            r(o, later_at.0, 358.0, later_at.1, 21.0),
+            r(o, later_at.0, 358.0 + dy, later_at.1, 21.0),
             // i18n: button: add it now, start downloading later
             "Later",
             kind(false),
@@ -521,7 +554,7 @@ impl VideoDialog {
         .clicked();
         let cancel = winui::button(
             ui,
-            r(o, cancel_at.0, 358.0, cancel_at.1, 21.0),
+            r(o, cancel_at.0, 358.0 + dy, cancel_at.1, 21.0),
             "Cancel",
             ButtonKind::Normal,
             false,

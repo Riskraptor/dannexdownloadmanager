@@ -32,6 +32,8 @@ pub(super) enum Sub {
     PairLan,
     /// Remote → Files and reach...: until it is closed.
     Phones,
+    /// Remote → aria2 programs...: until it is closed.
+    Aria2,
     /// General → Add browser...: (the name it is listed by, as typed; its program).
     AddBrowser(String, String),
     /// Proxy / Socks → Advanced / Socks...: the proxy's kind, address and login, as edited.
@@ -57,6 +59,11 @@ impl OptionsDialog {
             Sub::Phones => {
                 if self.phones_window(ctx) {
                     self.sub = Some(Sub::Phones);
+                }
+            }
+            Sub::Aria2 => {
+                if self.aria2_window(ctx) {
+                    self.sub = Some(Sub::Aria2);
                 }
             }
             Sub::PairLan => {

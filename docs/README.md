@@ -19,6 +19,7 @@ These pages explain each part of the program. The tutorials walk through the thi
 - **[Browser integration](browser-integration.md)** — the extension for Chrome, Edge, Brave, Opera, Vivaldi and Helium (from the Chrome Web Store) and Firefox (it comes with DDM), which downloads it takes, and what happens when DDM isn't running.
 - **[Run DDM on a server](server.md)** — DDM without a window on a home server or NAS (Docker, Unraid), downloading into its folders; send it downloads from your phone or browser.
 - **[Control DDM from your phone](remote-control.md)** — add links, magnets and torrents from a phone or another computer, and watch and control the list; with DDM for Android, from anywhere, with files both ways.
+- **[Programs made for aria2](aria2.md)** — AriaNg and aria2's browser add-ons send their downloads to DDM and show its list, over aria2's JSON-RPC.
 
 ## Organising
 

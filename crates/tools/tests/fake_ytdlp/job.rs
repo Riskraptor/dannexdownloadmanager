@@ -163,6 +163,7 @@ pub(super) fn preloaded_checks(me: &Path) {
             &Subs::default(),
             preloaded,
             None,
+            &Default::default(),
         )
         .expect("started");
         let end = Instant::now() + Duration::from_secs(120);

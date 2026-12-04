@@ -652,6 +652,9 @@
 	Also attach the crash data (.dmp): it may hold addresses, cookies and passwords	Also attach the crash data (.dmp): it may hold addresses, cookies and passwords
 #. text in a dialog box
 	Also delete the file from disk	Also delete the file from disk
+#. text in the Options window
+#. Options → Remote → aria2 programs: check box (off by default): accept them from other devices on the local network too, not only this computer
+	Also from other devices on the local network	Also from other devices on the local network
 #. checkbox in the Options window
 	Also take files the browser would open (PDF, music, video)	Also take files the browser would open (PDF, music, video)
 #. option (radio button) in the Subscriptions window (Tasks → Subscriptions...); checkbox in the Subscriptions window (Tasks → Subscriptions...)
@@ -774,6 +777,16 @@
 #. text in the Options window
 #. Options → Virus checking: label before the antivirus program's arguments; [FILE] is written as is (it stands for the downloaded file)
 	Arguments ([FILE] is the downloaded file):	Arguments ([FILE] is the downloaded file):
+#. window title in the Options window
+#. window title: Options → Remote → aria2 programs... (AriaNg and the browser add-ons made for the aria2 download program send downloads to DDM); keep "aria2" as it is
+	aria2 programs	aria2 programs
+#. text in the Options window
+#. Options → Remote: link opening aria2 programs (AriaNg and aria2's browser add-ons send downloads to DDM); keep "aria2" as it is
+#. the trailing ... means it is still going on: keep it
+	aria2 programs...	aria2 programs...
+#. text in the Options window
+#. Options → Remote → aria2 programs: what it does; keep "AriaNg" and "aria2" as they are
+	AriaNg and aria2's browser add-ons connect to DDM as they would to aria2: give them this address and the secret below.	AriaNg and aria2's browser add-ons connect to DDM as they would to aria2: give them this address and the secret below.
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Armenia	Armenia
@@ -1970,6 +1983,9 @@
 #. text in gallerydlg.rs
 #. in Download a gallery, on macOS and Linux other than x86-64 (no build to install)
 	Downloading galleries needs the free helper program gallery-dl: install it with your system's packages (Homebrew, pip), then choose it in Helpers.	Downloading galleries needs the free helper program gallery-dl: install it with your system's packages (Homebrew, pip), then choose it in Helpers.
+#. text in a download's progress window
+#. progress window, a video's line: only the part of the video chosen (From / To in Download video) is downloaded and cut
+	Downloading the chosen part of the video	Downloading the chosen part of the video
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. Check for updates, while Update now downloads; {percent} like "42%"
 	Downloading the update... {percent}	Downloading the update... {percent}
@@ -2121,6 +2137,9 @@
 #. text in network.rs
 #. "Why is it slow?"; {speed} what the download gets through the proxy server
 	Everything goes through your proxy, which gives it {speed} while your line has room. Another proxy, or none, may be faster.	Everything goes through your proxy, which gives it {speed} while your line has room. Another proxy, or none, may be faster.
+#. checkbox in the Download video window
+#. checkbox in Download video: cut the part exactly at the times typed (the pictures around the cuts are made again: slower) instead of at the nearest keyframe
+	Exact cut (slower)	Exact cut (slower)
 #. text in the Options window
 #. label before an example date and time written the chosen way
 	Example:	Example:
@@ -2465,6 +2484,9 @@
 	French Southern Territories	French Southern Territories
 #. text in the dates and times (the Scheduler window, the download list, Statistics)
 	Friday	Friday
+#. text in the Download video window
+#. Download video: label before the time the part of the video to save starts at (h:mm:ss); "To" and the end time follow
+	From	From
 #. message or event log entry in the main window
 #. where a download came from, in its log: an image gallery, by gallery-dl
 #. how a download was added (its log): an image gallery's files
@@ -2491,19 +2513,30 @@
 #. message or event log entry in the main window
 #. how a download was added (its log: "Added from a video page"): a video from a web page
 	from a video page	from a video page
+#. message or event log entry in the main window
+#. where a download came from (its Properties): a program made for the aria2 download program (AriaNg, a browser add-on) sent it; keep "aria2" as it is
+	from an aria2 program	from an aria2 program
 #. option (radio button) in the Options window
 #. Options → Sites Logins → Cookies for video sites: read the cookies of the browser chosen in the list after it
 	From browser:	From browser:
 #. text in the Scheduler window
 #. Scheduler → Data plan: before a number box, the day of the month the monthly cap starts again (a billing day)
 	from day	from day
+#. text in the Download video window
+	From isn't a time: type it as h:mm:ss, m:ss or seconds.	From isn't a time: type it as h:mm:ss, m:ss or seconds.
 #. text in the Batch download window
 #. why Batch download's OK is greyed
 	From must come before To	From must come before To
+#. text in the Download video window
+#. Download video, for a live broadcast: record it from this moment on
+	From now	From now
 #. message or event log entry in the main window
 	from the browser	from the browser
 #. message or event log entry in the main window
 	from the command line	from the command line
+#. text in the Download video window
+#. Download video, for a live broadcast: record it from its beginning (as far back as the site keeps it)
+	From the start	From the start
 #. message or event log entry in the main window; text in a download's progress window
 #. the Description of a file a paired phone sent this computer; {device} = the phone's name
 #. a connection's state when it receives from another computer's DDM on the home network (LAN Boost): {device} = that computer's name
@@ -3156,6 +3189,9 @@
 #. Options → Remote check box (off by default)
 	Let phones and computers on the local network control DDM	Let phones and computers on the local network control DDM
 #. checkbox in the Options window
+#. Options → Remote → aria2 programs: check box (off by default): programs made for the aria2 download program send downloads to DDM instead; keep "aria2" as it is
+	Let programs made for aria2 send downloads to DDM	Let programs made for aria2 send downloads to DDM
+#. checkbox in the Options window
 #. Options → Advanced / Socks: a SOCKS proxy looks the servers' names up itself (DNS through the proxy: SOCKS 4a, SOCKS 5 with remote names)
 	Let the proxy look up the servers' names (DNS through the proxy)	Let the proxy look up the servers' names (DNS through the proxy)
 #. text in remote.rs
@@ -3626,6 +3662,7 @@
 #. text in the Options window
 	Never show it on these sites:	Never show it on these sites:
 #. button in the Options window; text in the Subscriptions window (Tasks → Subscriptions...)
+#. Options → Remote → aria2 programs: button: make a new random secret
 #. button: create a new item
 #. Subscriptions window: column title, how many new items a subscription brought since it was last looked at
 	New	New
@@ -4020,6 +4057,9 @@
 	October	October
 #. option (radio button) in the Options window
 	Off	Off
+#. text in the Options window
+#. Options → Remote → aria2 programs → Status: it is off
+	Off.	Off.
 #. text in the Add torrent window
 	Off: a finished torrent stops, like any download.	Off: a finished torrent stops, like any download.
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
@@ -4069,6 +4109,9 @@
 #. text in the Options window
 #. Options → Sites Logins → Cookies for video sites, a Chrome-like browser chosen on Windows
 	On Windows, Chrome, Edge and Brave may lock their cookies. Firefox works.	On Windows, Chrome, Edge and Brave may lock their cookies. Firefox works.
+#. text in the Options window
+#. Options → Remote → aria2 programs → Status: on; {address} = where it listens (127.0.0.1:6800)
+	On, at {address}.	On, at {address}.
 #. text in the Options window
 #. Options → Remote → Status: on; the address follows in a box below
 	On. On the phone, open this address:	On. On the phone, open this address:
@@ -4453,6 +4496,7 @@
 #. Options → Remote → Status: another program uses the port; {port} = its number
 	Port {port} is used by another program: choose another.	Port {port} is used by another program: choose another.
 #. text in the Options window; text in the Add torrent window
+#. Options → Remote → aria2 programs: label before the port number box
 #. Options → Remote: label before the port number box
 #. Torrent settings: the port to listen on (empty: any)
 	Port:	Port:
@@ -4601,9 +4645,16 @@
 #. event log entry: Recheck failed, with the reason
 #. {error} = an error message (keep the braces as they are)
 	Recheck failed: {error}	Recheck failed: {error}
+#. text in the Download video window
+#. Download video: label before the choice of where a live broadcast's recording begins (From the start / From now)
+	Record	Record
 #. text in a download's progress window
 #. progress window, a video's line: the video is a live broadcast, recorded as it goes on
 	Recording the live broadcast	Recording the live broadcast
+#. text in a download's progress window
+#. progress window, a video's line while a live broadcast is recorded: {time} = for how long so far (1:02:03); Stop ends the recording and keeps the file
+#. {time} = a time of day (keep the braces as they are)
+	Recording the live broadcast: {time}. Stop keeps the recording.	Recording the live broadcast: {time}. Stop keeps the recording.
 #. text in the theme picker (View → Theme → Choose a theme...)
 #. an accent colour's name (View → Theme → Choose a theme...)
 	Red	Red
@@ -4877,6 +4928,9 @@
 	Season {n}	Season {n}
 #. text in the Batch download window
 	Second file:	Second file:
+#. text in the Options window
+#. Options → Remote → aria2 programs: label before aria2's secret (the password its programs send with each request; aria2 calls it the RPC secret)
+	Secret:	Secret:
 #. text in library.rs
 #. Library: link after a shelf's heading that shows all of it on its own page
 	See all	See all
@@ -5996,6 +6050,9 @@
 #. {version} = a version number (keep the braces as they are)
 	The update to {to} didn't finish. You still have {version}.	The update to {to} didn't finish. You still have {version}.
 #. text in the Download video window
+#. Download video: a time typed in From or To is past the video's end; {length} = the video's length (1:02:03)
+	The video is only {length} long.	The video is only {length} long.
+#. text in the Download video window
 #. the Download video window, the browser's quality menu and a video's download: the video's page answered "not found" (it was removed, or it was a page that works only once)
 	The video's page is gone (it answered "not found"). Open it again in your browser and use the Download video button over the video.	The video's page is gone (it answered "not found"). Open it again in your browser and use the Download video button over the video.
 #. text in errors.rs
@@ -6129,8 +6186,9 @@
 #. text in a download's progress window
 #. reason shown on the Rename box when the entered name is a reserved device name on Windows (CON, NUL, COM1…)
 	This name is reserved by Windows	This name is reserved by Windows
-#. tooltip (why a control is greyed) in the Download video window
+#. tooltip (why a control is greyed) in the Download video window; text in the Download video window
 #. why "Put them into the video" is greyed: the video converter (a free helper program, offered above) is not installed
+#. why From / To are greyed in Download video: cutting a part needs the video converter (a free helper program DDM gets by itself)
 	This needs the video converter	This needs the video converter
 #. text in the Options window
 #. Options → Accounts: a portable copy (it writes nothing outside its folder) keeps the sign-ins in its own settings, encrypted so that only this Windows account can read them
@@ -6177,6 +6235,9 @@
 #. text in the Download video window
 #. the Download video window: the page's video is copy-protected
 	This video is protected (DRM): no tool can save it.	This video is protected (DRM): no tool can save it.
+#. text in the Download video window
+#. why From / To are greyed in Download video: this stream (read by DDM itself) is saved whole
+	This video is saved whole	This video is saved whole
 #. text in the Download video window
 #. the Download video window and the browser's quality menu: the site says only that the video isn't available
 	This video isn't available (removed, private or blocked where you are).	This video isn't available (removed, private or blocked where you are).
@@ -6245,12 +6306,20 @@
 	Timor-Leste	Timor-Leste
 #. text in the Subscriptions window (Tasks → Subscriptions...)
 	Title	Title
+#. text in the Download video window
+#. Download video: label between the part's start time and its end time (From 1:00 To 2:30)
+	To	To
 #. text in the Scheduler window
 #. Scheduler → Data plan: between the two times of the cheap hours (from … to …)
 	to	to
 #. text in unix.rs
 #. Linux, after a missing library's name: {command} = the terminal command that installs it ("sudo apt install libxkbcommon-x11-0"), left as it is
 	To install what's missing: {command}	To install what's missing: {command}
+#. text in the Download video window
+	To isn't a time: type it as h:mm:ss, m:ss or seconds.	To isn't a time: type it as h:mm:ss, m:ss or seconds.
+#. text in the Download video window
+#. Download video: the part's end time (To) is not after its start time (From)
+	To must come after From.	To must come after From.
 #. text in the Batch download window
 	To:	To:
 #. text in the Scheduler window; text in the Statistics window (Downloads → Statistics)
@@ -6429,6 +6498,9 @@
 #. text in the Batch download window
 #. why Batch download's OK is greyed
 	Type a number in From and in To	Type a number in From and in To
+#. tooltip (why a control is greyed) in the Options window
+#. why "Also from other devices on the local network" is greyed: it needs a secret
+	Type a secret first.	Type a secret first.
 #. text in the settings
 #. Options → DNS: no server address was typed
 	Type at least one server address.	Type at least one server address.
@@ -6444,6 +6516,9 @@
 #. text in the Scheduler window
 #. why OK is greyed when naming a new queue
 	Type the queue's name	Type the queue's name
+#. tooltip (why a control is greyed) in the Download video window
+#. why "Exact cut (slower)" is greyed: From / To still take the whole video
+	Type the times of a part first	Type the times of a part first
 #. text in the Options window
 #. Options → Add an account: waiting while the user types the code at the service's page; {page} its address, {time} minutes:seconds left
 #. {time} = a time of day (keep the braces as they are)
@@ -6919,6 +6994,9 @@
 #. text in the Add torrent window
 #. Torrent settings, under "Use the proxy"
 	With it, incoming connections, the DHT and local peers are off.	With it, incoming connections, the DHT and local peers are off.
+#. text in the Options window
+#. Options → Remote → aria2 programs, at the bottom: why a secret matters
+	Without a secret, web pages could send downloads too: only programs on this computer and browser add-ons are let in then.	Without a secret, web pages could send downloads too: only programs on this computer and browser add-ons are let in then.
 #. text in rssdlg.rs
 #. RSS feeds window, Download rules: under the boxes; | separates alternatives, * and ? are wildcards, 1x2 is season 1 episode 2
 	Words: all of them; | between alternatives; * and ?. Episodes: 1x2;1x5-8;2x1-. Each episode once.	Words: all of them; | between alternatives; * and ?. Episodes: 1x2;1x5-8;2x1-. Each episode once.

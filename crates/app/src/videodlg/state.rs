@@ -62,6 +62,11 @@ impl VideoDialog {
             single: false,
             direct: None,
             direct_found: Default::default(),
+            part_from: String::new(),
+            part_to: String::new(),
+            exact_cut: false,
+            mark: None,
+            live_start: false,
         }
     }
 
@@ -172,6 +177,9 @@ impl VideoDialog {
         self.subs = mdm_tools::resolve::sub_choices(&v, crate::i18n::code());
         self.sub_picks = picks_for(&self.subs, &self.pref);
         self.video = Some((v, choices));
+        // A new video: From / To are its start and end, a live one records from now.
+        self.reset_part();
+        self.live_start = false;
         self.name_from_choice();
     }
 
@@ -332,7 +340,11 @@ impl VideoDialog {
                 ctx,
                 "video-page",
                 "Download video from a page",
-                [500.0, 391.0],
+                // The part's row under the list (none for a playlist).
+                [
+                    500.0,
+                    391.0 + if self.list.is_some() { 0.0 } else { PART_ROW },
+                ],
                 false,
                 winui::BG(),
                 |ui, o| self.body(ui, o, rt),
@@ -377,10 +389,24 @@ impl VideoDialog {
         if merge(&self.tools) != before
             && let Some((v, _)) = self.video.take()
         {
-            // The same video: the subtitles stay ticked as the person left them.
+            // The same video: the subtitles stay ticked, and the part or the live broadcast's
+            // start as chosen, as the person left them.
             let picks = std::mem::take(&mut self.sub_picks);
+            let part = (
+                std::mem::take(&mut self.part_from),
+                std::mem::take(&mut self.part_to),
+                self.exact_cut,
+                self.live_start,
+            );
             self.set_video(v);
             self.sub_picks = picks;
+            (
+                self.part_from,
+                self.part_to,
+                self.exact_cut,
+                self.live_start,
+            ) = part;
+            self.follow_mark();
         }
     }
 
@@ -391,13 +417,13 @@ impl VideoDialog {
         let start_now = self.start_now.unwrap_or(true);
         if let Some(list) = &self.list {
             let merge = self.tools.as_ref().is_some_and(|t| t.2.is_some());
-            return Some(VideoOut::Many(list.add(
+            return Some(VideoOut::Many(Box::new(list.add(
                 &folder,
                 merge,
                 start_now,
                 &self.context(),
                 self.category(),
-            )));
+            ))));
         }
         let (Some((_, choices)), Ok(page)) = (&self.video, url::Url::parse(self.page.trim()))
         else {
@@ -406,13 +432,27 @@ impl VideoDialog {
         let c = choices.get(self.chosen.min(choices.len().checked_sub(1)?))?;
         let name = mdm_engine::naming::sanitize(self.name.trim());
         let chosen = self.chosen_subs();
-        Some(VideoOut::One(VideoAdd {
+        // Download Now is greyed while the part's times can't be taken.
+        let take = self.take().ok()?;
+        // A part's size: its share of the whole (as long as the video's length is known).
+        let duration = self.video.as_ref().and_then(|(v, _)| v.duration);
+        let size = match (take.section, duration) {
+            (Some(s), Some(d)) if d > 0.0 => c.size.map(|n| {
+                let end = s.end.map_or(d, |e| e as f64);
+                (n as f64 * ((end - s.start as f64) / d).clamp(0.0, 1.0)) as u64
+            }),
+            // A live broadcast has no size yet.
+            _ if take.live.is_some() => None,
+            _ => c.size,
+        };
+        Some(VideoOut::One(Box::new(VideoAdd {
             page,
             selector: c.selector.clone(),
             dest: folder.join(name),
             category: self.category(),
-            size: c.size,
-            size_approx: c.approx && c.size.is_some(),
+            size,
+            // A part's size is its share of the whole: an estimate.
+            size_approx: (c.approx || take.section.is_some()) && size.is_some(),
             start_now,
             context: self.context(),
             subs: subs_for_choice(c, &chosen),
@@ -433,7 +473,8 @@ impl VideoDialog {
                 .direct
                 .clone()
                 .filter(|_| self.page.trim() == self.looked_up),
-        }))
+            take,
+        })))
     }
 
     /// Chooses the quality on row `row`, as a click on it does.
@@ -504,6 +545,8 @@ impl VideoDialog {
             && let Some(c) = choices.get(self.chosen)
         {
             self.name = file_name(&v.title, &self.page, c);
+            // The part's mark goes on the new name (`follow_mark`).
+            self.mark = None;
         }
         self.follow_sound();
     }

@@ -25,6 +25,28 @@ pub fn start(
     Some(remote)
 }
 
+/// The aria2-compatible endpoint for `settings` (Options → Remote → aria2 programs...), started
+/// or not as they say.
+pub fn start_aria2(
+    rt: &tokio::runtime::Handle,
+    sink: mdm_ipc::Sink,
+    settings: &Settings,
+) -> mdm_remote::aria2::Aria2 {
+    let aria2 = mdm_remote::aria2::Aria2::new(rt.clone(), Arc::new(sink));
+    aria2.apply(aria2_config(settings));
+    aria2
+}
+
+/// Where and whether the aria2 endpoint listens, as `settings` say.
+pub fn aria2_config(settings: &Settings) -> mdm_remote::aria2::Config {
+    mdm_remote::aria2::Config {
+        on: settings.aria2_on,
+        port: settings.aria2_port,
+        secret: settings.aria2_secret.clone(),
+        lan: settings.aria2_lan,
+    }
+}
+
 /// Reach from anywhere as `settings` say: on or off, iroh's public relays or the user's own
 /// (`remote_relay`). `MDM_REACH=loopback` (tests, off-screen copies): on 127.0.0.1 only, no
 /// relay, nothing published, so nothing reaches the network.

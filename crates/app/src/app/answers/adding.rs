@@ -208,9 +208,9 @@ impl App {
                     self.video_dlg = None;
                     match out {
                         crate::videodlg::VideoOut::One(add) => {
-                            self.add_video_checked(add);
+                            self.add_video_checked(*add);
                         }
-                        crate::videodlg::VideoOut::Many(add) => self.add_playlist(add),
+                        crate::videodlg::VideoOut::Many(add) => self.add_playlist(*add),
                     }
                 }
             }

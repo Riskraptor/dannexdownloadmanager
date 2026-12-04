@@ -396,6 +396,18 @@ impl Item {
         }
     }
 
+    /// A live broadcast this download records: for how long so far (none for any other, and
+    /// once it is being kept).
+    pub fn recording_for(&self) -> Option<std::time::Duration> {
+        match &self.live {
+            Some(Live {
+                dl: Job::Video { job, .. },
+                ..
+            }) => job.recording_for(),
+            _ => None,
+        }
+    }
+
     /// How far this running gallery is by its files (#769): listed by gallery-dl, done, and
     /// those gallery-dl downloads itself.
     pub fn gallery_files(&self) -> Option<mdm_tools::gallery::Files> {

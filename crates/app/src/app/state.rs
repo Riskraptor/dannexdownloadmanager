@@ -216,6 +216,8 @@ pub struct App {
     pub(super) torrent_host: crate::torrents::Host,
     /// The remote control (#141): paired phones and computers on the local network.
     pub remote: Option<mdm_remote::Remote>,
+    /// The aria2-compatible endpoint: AriaNg and aria2's browser add-ons.
+    pub aria2: mdm_remote::aria2::Aria2,
     /// LAN Boost: the paired DDMs on the home network, on the remote control's listener; and
     /// when the download list was last handed to it (`lan_catalog`).
     pub lan: Option<mdm_lan::Lan>,
@@ -676,6 +678,8 @@ impl App {
         };
         let show_categories = settings.show_categories;
         // The remote control (#141): off unless Options → Remote turned it on.
+        // The aria2-compatible endpoint: off unless Options → Remote → aria2 programs... is on.
+        let aria2 = crate::remote::start_aria2(&rt, sink.clone(), &settings);
         let remote = crate::remote::start(&rt, sink, &settings);
         // LAN Boost: off unless Options → Remote turned it on.
         let lan = crate::lan::start(&rt, remote.as_ref(), &settings);
@@ -798,6 +802,7 @@ impl App {
             torrents_started: false,
             torrent_host: crate::torrents::Host::new(),
             remote,
+            aria2,
             lan,
             lan_handed: Instant::now(),
             lan_ask: None,

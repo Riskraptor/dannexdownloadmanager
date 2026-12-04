@@ -285,6 +285,15 @@ pub struct Settings {
     pub remote_on: bool,
     /// Its port.
     pub remote_port: u16,
+    /// Options → Remote → aria2 programs... (beyond IDM): AriaNg and aria2's browser add-ons
+    /// send downloads to DDM over aria2's JSON-RPC (crates/remote aria2.rs). Off by default.
+    pub aria2_on: bool,
+    /// Its port (aria2's own, 6800, by default).
+    pub aria2_port: u16,
+    /// aria2's secret its programs send first in each call; made when it is turned on.
+    pub aria2_secret: String,
+    /// Also from other devices on the local network (with a secret only).
+    pub aria2_lan: bool,
     /// Where it listens: "" every local network address, `127.0.0.1` this computer only, or
     /// one address (`mdm_remote::addrs::chosen`).
     pub remote_listen: String,

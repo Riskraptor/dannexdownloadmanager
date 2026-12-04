@@ -5559,6 +5559,7 @@ version = "2.2.0"
 dependencies = [
  "aws-lc-rs",
  "axum",
+ "base64 0.23.1",
  "bytes",
  "futures",
  "hex",
@@ -5578,6 +5579,7 @@ dependencies = [
  "rustls",
  "serde",
  "serde_json",
+ "sha1",
  "sha2",
  "tempfile",
  "tokio",

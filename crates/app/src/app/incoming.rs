@@ -300,10 +300,22 @@ impl App {
         {
             return line(&self.quality_menu(cmd));
         }
-        if cmd.pair && !cmd.remote {
+        if cmd.pair && !cmd.remote && !cmd.aria2 {
             return self.pair_answer();
         }
-        if cmd.remote {
+        // An aria2 program's (crates/remote aria2.rs): while Options → Remote → aria2
+        // programs... is on, whatever the automation API's switch; it adds, lists and acts.
+        if cmd.aria2 {
+            if !self.settings.aria2_on {
+                return line(&ErrorAnswer {
+                    error: "aria2 programs are turned off in DDM".into(),
+                    code: Some("aria2-off".into()),
+                });
+            }
+            if cmd.url.is_some() || cmd.torrent_file.is_some() {
+                return self.remote_add(cmd.clone());
+            }
+        } else if cmd.remote {
             if !self.settings.remote_on {
                 return line(&ErrorAnswer {
                     error: "the remote control is off".into(),
@@ -332,7 +344,8 @@ impl App {
         }
         // Open folder shows a window on this computer, Refresh download address may open a page
         // in its browser: never for a paired device.
-        if cmd.remote && matches!(cmd.action.as_deref(), Some("folder" | "refresh")) {
+        if (cmd.remote || cmd.aria2) && matches!(cmd.action.as_deref(), Some("folder" | "refresh"))
+        {
             return line(&ErrorAnswer {
                 error: format!(
                     "unknown action {:?}",
@@ -564,6 +577,8 @@ impl App {
         // A download waits for a new address: this one is looked at first (refreshing.rs).
         let from = if cmd.remote {
             "a paired device"
+        } else if cmd.aria2 {
+            "an aria2 program"
         } else if cmd.referer.is_some() || cmd.cookies.is_some() {
             "the browser"
         } else {
@@ -607,24 +622,38 @@ impl App {
                 _ => {}
             }
         }
-        let name = mdm_engine::naming::sanitize(&mdm_engine::naming::file_name(None, &url));
+        // An aria2 program may say where and as what (aria2's `dir` and `out`), on this computer.
+        let given_name = cmd
+            .name
+            .as_deref()
+            .filter(|_| cmd.aria2)
+            .map(mdm_engine::naming::sanitize)
+            .filter(|n| !n.is_empty());
+        let given_dir = cmd
+            .dir
+            .as_deref()
+            .filter(|d| cmd.aria2 && std::path::Path::new(d).is_absolute())
+            .map(PathBuf::from);
+        let guessed = given_name.is_none();
+        let name = given_name.unwrap_or_else(|| {
+            mdm_engine::naming::sanitize(&mdm_engine::naming::file_name(None, &url))
+        });
         let category = category.unwrap_or_else(|| Category::of(&name));
-        let dir = self.settings.category_dir(category, &self.downloads);
+        let dir =
+            given_dir.unwrap_or_else(|| self.settings.category_dir(category, &self.downloads));
         // Its folder isn't looked at here (#743): `number_beside`.
         let dest = mdm_engine::naming::guess(&dir, &name);
-        cmd.remote = false;
-        let id = self.push_item(
-            url,
-            dest,
-            category,
-            String::new(),
-            None,
-            None,
-            cmd,
+        let how = if cmd.aria2 {
+            // i18n: where a download came from (its Properties): a program made for the aria2 download program (AriaNg, a browser add-on) sent it; keep "aria2" as it is
+            crate::i18n::mark("from an aria2 program")
+        } else {
             // i18n: where a download came from (its Properties): a phone or computer paired in Options → Remote
-            crate::i18n::mark("from a paired device"),
-        );
-        self.name_guessed(id, true);
+            crate::i18n::mark("from a paired device")
+        };
+        cmd.remote = false;
+        cmd.aria2 = false;
+        let id = self.push_item(url, dest, category, String::new(), None, None, cmd, how);
+        self.name_guessed(id, guessed);
         self.number_beside_after(&[id], removal);
         match queue {
             Some(q) => self.queues[q].items.push(id),

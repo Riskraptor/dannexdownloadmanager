@@ -19,6 +19,7 @@ use crate::winui::{
 // The pages, one module each (General … Remote).
 mod accounts;
 mod archives;
+mod aria2;
 mod connection;
 mod downloads;
 mod file_types;
@@ -103,6 +104,9 @@ pub struct OptionsDialog {
     remote: Option<mdm_remote::Remote>,
     port: String,
     device_rows: winui::RowList,
+    /// Remote → aria2 programs...: the running endpoint (its state) and its port as typed.
+    aria2: Option<mdm_remote::aria2::Aria2>,
+    aria2_port: String,
     /// LAN Boost (Remote page): its paired DDMs and its Pair window, and the DDM that window
     /// picks once listed (`/show options:lanpair:NAME`).
     lan: Option<mdm_lan::Lan>,
@@ -234,6 +238,8 @@ impl OptionsDialog {
             remote: None,
             port: settings.remote_port.to_string(),
             device_rows: Default::default(),
+            aria2: None,
+            aria2_port: settings.aria2_port.to_string(),
             lan: None,
             lan_pair_to: None,
             phone_folder_for: None,
@@ -374,6 +380,7 @@ impl OptionsDialog {
                 s.limits_hours = self.hours.parse().unwrap_or(5).max(1);
                 s.network.metered_mb = self.metered_mb.parse().unwrap_or(100).max(1);
                 s.remote_port = self.remote_port();
+                s.aria2_port = self.aria2_port();
                 Outcome::Done(s)
             }
             Outcome::Closed => Outcome::Closed,
