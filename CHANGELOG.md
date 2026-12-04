@@ -51,6 +51,12 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
   machine-translated subtitles are left out, so no video waits for them.
 - **Keys for a click's file:** hold a key you choose (Options, or the extension's options) and
   DDM takes only the file a click leads to.
+- **YouTube faster, and a third of the size:** a quality takes the video's own file before its
+  HLS stream. YouTube's HLS formats (its 1080p "Premium" among them) are two to three times the
+  size and come as thousands of small pieces: an hour of 1080p is now about 640 MB, where it
+  could be 2 GB, and it comes as one file over several connections.
+- **Several subtitles at once:** tick as many languages as you want in **Subtitles**, the
+  uploader's and automatic ones together.
 
 ### Torrents
 

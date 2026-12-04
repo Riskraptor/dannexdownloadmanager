@@ -115,6 +115,10 @@ These ship in a later version, when they're ready.
   "Finishing..." while a video is joined or made an MP3, not a stuck 99.90%
 - ✅ YouTube subtitles chosen per video, never the site's machine translations, so no video waits
   for them
+- ✅ Several subtitle languages at once in Download video, the uploader's and automatic ones
+  together
+- ✅ A video's file before its HLS stream: on YouTube, full speed over several connections and a
+  third of the size of its 1080p "Premium" stream
 - ✅ Dannex Player: its own controls, a seek bar that shows what has come, each button named on
   hover; a torrent's start says how many peers it waits for
 - ✅ Dannex Player for any video or music on the computer: Open with, the default player (Windows'

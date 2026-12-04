@@ -9,7 +9,9 @@ use super::*;
 fn a_missing_quality_falls_back_to_the_nearest_below() {
     assert_eq!(
         relaxed("bv*[height=1080]+ba/b[height=1080]").as_deref(),
-        Some("bv*[height<=1080]+ba/b[height<=1080]/bv*+ba[audio_channels<=?2]/bv*+ba/bv*")
+        Some(
+            "bv*[height<=1080]+ba/b[height<=1080]/bv*[protocol!*=m3u8]+ba[audio_channels<=?2]/bv*[protocol!*=m3u8]+ba/bv*+ba[audio_channels<=?2]/bv*+ba/bv*"
+        )
     );
     assert_eq!(relaxed("ba/b"), None);
     assert_eq!(relaxed("b"), None);

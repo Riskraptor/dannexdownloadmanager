@@ -53,7 +53,8 @@ impl VideoDialog {
             asking: Default::default(),
             helpers: None,
             subs: Vec::new(),
-            sub_pick: 0,
+            sub_picks: Vec::new(),
+            open_subs: false,
             embed: false,
             pref: Subs::default(),
             clip: Default::default(),
@@ -169,14 +170,14 @@ impl VideoDialog {
             .is_empty()
             .then(|| crate::i18n::t("No video this can download on that page").into());
         self.subs = mdm_tools::resolve::sub_choices(&v, crate::i18n::code());
-        self.sub_pick = pick_for(&self.subs, &self.pref);
+        self.sub_picks = picks_for(&self.subs, &self.pref);
         self.video = Some((v, choices));
         self.name_from_choice();
     }
 
     /// The Subtitles list's choice as yt-dlp is asked for it.
     pub(super) fn chosen_subs(&self) -> Subs {
-        subs_at(&self.subs, self.sub_pick, self.embed)
+        subs_at(&self.subs, &self.sub_picks, self.embed)
     }
 
     /// A looked-up video with subtitles in four languages, without yt-dlp or the network
@@ -242,6 +243,21 @@ impl VideoDialog {
             self.rows.show_row(i, 8);
             self.name_from_choice();
         }
+    }
+
+    /// The sample's German and English (Original) subtitles ticked and the Subtitles list open
+    /// (`/show video-subs:several`: a screenshot of several languages at once).
+    pub fn tick_sample_subs(&mut self) {
+        let all = all_offered(&self.subs);
+        let first = 1 + usize::from(all);
+        self.sub_picks = self
+            .subs
+            .iter()
+            .enumerate()
+            .filter(|(_, s)| s.code == "de" || s.code == "en-orig")
+            .map(|(i, _)| i + first)
+            .collect();
+        self.open_subs = true;
     }
 
     /// Helpers..., as its button does (`/show video-helpers`).
@@ -361,7 +377,10 @@ impl VideoDialog {
         if merge(&self.tools) != before
             && let Some((v, _)) = self.video.take()
         {
+            // The same video: the subtitles stay ticked as the person left them.
+            let picks = std::mem::take(&mut self.sub_picks);
             self.set_video(v);
+            self.sub_picks = picks;
         }
     }
 

@@ -11,6 +11,7 @@ fn subtitle_arguments() {
     let subs = |langs: &[&str], automatic: bool, embed: bool| Subs {
         langs: langs.iter().map(|l| l.to_string()).collect(),
         automatic,
+        with_uploaders: false,
         embed,
     };
     let s = |v: Vec<String>| v.join(" ");
@@ -35,6 +36,20 @@ fn subtitle_arguments() {
     assert_eq!(
         s(subtitle_args(&subs(&["de", "fr"], false, true), false)),
         "--write-subs --sub-langs de,fr --sub-format srt/vtt/best --ignore-errors"
+    );
+    // Several languages, the uploader's and automatic ones: both asked for (embedding asks for
+    // the uploader's itself).
+    let both = |embed: bool| Subs {
+        with_uploaders: true,
+        ..subs(&["de", "hr"], true, embed)
+    };
+    assert_eq!(
+        s(subtitle_args(&both(false), true)),
+        "--write-auto-subs --write-subs --sub-langs de,hr --sub-format srt/best --convert-subs srt --ignore-errors"
+    );
+    assert_eq!(
+        s(subtitle_args(&both(true), true)),
+        "--write-auto-subs --sub-langs de,hr --sub-format srt/best --convert-subs srt --embed-subs --ignore-errors"
     );
 }
 
@@ -64,6 +79,7 @@ fn refused_subtitles_from_the_warnings() {
     // The retry fetches only those, beside the video, never into it.
     let r = SubsRetry {
         automatic: true,
+        with_uploaders: false,
         embed: true,
         ffmpeg: true,
         base: vec!["-o".into(), "x.%(ext)s".into()],

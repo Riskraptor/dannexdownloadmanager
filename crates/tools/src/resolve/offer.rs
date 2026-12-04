@@ -1,5 +1,5 @@
 //! The choices a page offers, best first, and the format selectors they ask yt-dlp for: merged or
-//! not, without ffmpeg, stereo first.
+//! not, a file before a stream of pieces, stereo first.
 
 use super::*;
 
@@ -17,7 +17,7 @@ pub fn joins(v: &Video, c: &Choice, merge: bool) -> bool {
     };
     merge
         && v.formats.iter().any(|f| f.audio && !f.video)
-        && picked(&v.formats, false, |f| f.video && f.height == Some(h)).is_some_and(|f| !f.audio)
+        && picked(&v.formats, |f| f.video && f.height == Some(h)).is_some_and(|f| !f.audio)
 }
 
 /// Would merging (ffmpeg) bring a better video than the ones already carrying their sound (#351)?
@@ -34,13 +34,25 @@ pub fn needs_merging(v: &Video) -> bool {
     best(true) > best(false)
 }
 
-/// A format selector for yt-dlp without ffmpeg (#569): each of its "best" picks (`ba`,
-/// `b[height=720]`) tried first among the formats that come as a file, then as it was. An HLS
-/// stream's pieces are joined as they come: without ffmpeg to put them into the container they
-/// were named for, YouTube's HLS sound is raw AAC under an `.mp4` name, which no player opens
-/// as one. A merge (`bv*+ba`, which needs ffmpeg anyway) and a format named by its ID (the one
-/// asked for) are left as they are.
-pub fn without_remuxing(selector: &str) -> String {
+/// What [`files_first`] adds to a pick: the formats that come as a file, not as HLS pieces.
+const FILE: &str = "[protocol!*=m3u8]";
+
+/// `selector` with each of its "best" picks (`ba`, `b[height=720]`, a merge's picture:
+/// `bv*[height=1080]+ba`) tried first among the formats that come as a file ([`FILE`]), then
+/// as it was: a site with HLS alone still gets its video. Every download's selector goes
+/// through it on its way to yt-dlp (video/supervise.rs), the saved ones of older versions too:
+/// - an HLS stream comes as thousands of small pieces, each a request of its own, where a file
+///   comes as one, over several connections at once. On YouTube it is the larger too: its 1080p
+///   "Premium" and H.264 HLS formats (616, 270) are two to three times the size of its 1080p
+///   files (399, 248, 137), and yt-dlp's own order takes them first (onehack.st, 2026-12-03: a
+///   1080p video three to four times slower than IDM, a larger file, and a failure at its end);
+/// - without ffmpeg (#569), HLS pieces are joined as they come: YouTube's HLS sound is then raw
+///   AAC under an `.mp4` name, which no player opens as one.
+///
+/// A merge's sound is left as it is (on YouTube `ba` is a file anyway, and a site whose sound
+/// is HLS alone still merges), and so are a format named by its ID (the one asked for) and a
+/// pick that chooses its protocol already.
+pub fn files_first(selector: &str) -> String {
     const BEST: [&str; 10] = [
         "b",
         "ba",
@@ -55,12 +67,20 @@ pub fn without_remuxing(selector: &str) -> String {
     ];
     selector
         .split('/')
-        .map(|alt| {
-            let base = alt.split('[').next().unwrap_or(alt).trim();
-            if BEST.contains(&base) && !alt.contains('+') && !alt.contains("protocol") {
-                format!("{alt}[protocol!*=m3u8]/{alt}")
+        .flat_map(|alt| {
+            let (pick, sound) = match alt.split_once('+') {
+                Some((pick, sound)) => (pick, Some(sound)),
+                None => (alt, None),
+            };
+            let base = pick.split('[').next().unwrap_or(pick).trim();
+            if BEST.contains(&base) && !pick.contains("protocol") {
+                let first = match sound {
+                    Some(sound) => format!("{pick}{FILE}+{sound}"),
+                    None => format!("{pick}{FILE}"),
+                };
+                vec![first, alt.to_owned()]
             } else {
-                alt.to_owned()
+                vec![alt.to_owned()]
             }
         })
         .collect::<Vec<_>>()
@@ -109,16 +129,11 @@ pub fn stereo_first(selector: &str) -> String {
 /// The format yt-dlp's "best" of those `wanted` takes (`b`, `bv*`, `ba` with their filters):
 /// the last of them in its list, which it gives worst first, sorted by its own preferences (the
 /// site's, the resolution, the frame rate, the codecs, the size…: on YouTube a 1080p AV1 or VP9
-/// before the larger H.264, its "Premium" format before them all). Without ffmpeg (`files`),
-/// first among those that come as a file ([`without_remuxing`]'s `[protocol!*=m3u8]`), as the
-/// download's selector asks.
-fn picked(formats: &[Format], files: bool, wanted: impl Fn(&Format) -> bool) -> Option<&Format> {
+/// before the larger H.264, its "Premium" HLS format before them all), first among those that
+/// come as a file, as the download's selector asks ([`files_first`]).
+fn picked(formats: &[Format], wanted: impl Fn(&Format) -> bool) -> Option<&Format> {
     let last = |ok: &dyn Fn(&Format) -> bool| formats.iter().rev().find(|f| wanted(f) && ok(f));
-    if files {
-        last(&|f| !f.hls).or_else(|| last(&|_| true))
-    } else {
-        last(&|_| true)
-    }
+    last(&|f| !f.hls).or_else(|| last(&|_| true))
 }
 
 /// The choices, best first: each resolution (merged with the best audio when ffmpeg is there,
@@ -135,25 +150,22 @@ pub fn choices(v: &Video, can_merge: bool) -> Vec<Choice> {
         .collect();
     heights.sort_unstable_by(|a, b| b.cmp(a));
     heights.dedup();
-    // `ba`: the best sound alone, in stereo first ([`stereo_first`]). Without ffmpeg a sound
-    // that comes as a file first (#569): an HLS one stays its raw pieces. In the order the
-    // download's selector tries them: `without_remuxing`'s alternatives, each stereo first.
+    // `ba`, the best sound alone, in the order the download's selector tries it: a file first
+    // ([`files_first`]), each in stereo first ([`stereo_first`]).
     let sound = |f: &Format| f.audio && !f.video;
     let last = |ok: &dyn Fn(&Format) -> bool| v.formats.iter().rev().find(|f| ok(f));
-    let best_audio = if can_merge {
-        last(&|f| sound(f) && stereo(f)).or_else(|| last(&sound))
-    } else {
-        last(&|f| sound(f) && !f.hls && stereo(f))
-            .or_else(|| last(&|f| sound(f) && !f.hls))
-            .or_else(|| last(&|f| sound(f) && stereo(f)))
-            .or_else(|| last(&sound))
-    };
+    let best_audio = last(&|f| sound(f) && !f.hls && stereo(f))
+        .or_else(|| last(&|f| sound(f) && !f.hls))
+        .or_else(|| last(&|f| sound(f) && stereo(f)))
+        .or_else(|| last(&sound));
+    // A merge's sound (`+ba`): in stereo first, whatever its protocol.
+    let merged_audio = last(&|f| sound(f) && stereo(f)).or_else(|| last(&sound));
     let mut out: Vec<Choice> = heights
         .into_iter()
         .map(|h| {
             // `bv*[height=h]` (with ffmpeg) or `b[height=h]`: the format of that height yt-dlp
             // takes stands for its size and its frame rate.
-            let best = picked(&v.formats, !can_merge, |f| {
+            let best = picked(&v.formats, |f| {
                 f.video && f.height == Some(h) && (can_merge || f.audio)
             });
             let fps = best
@@ -163,7 +175,7 @@ pub fn choices(v: &Video, can_merge: bool) -> Vec<Choice> {
                 .unwrap_or_default();
             let (selector, ext, size, approx) = if can_merge {
                 // `+ba` only when the video has no sound of its own (yt-dlp drops a second one).
-                let audio = best.filter(|f| !f.audio).and(best_audio);
+                let audio = best.filter(|f| !f.audio).and(merged_audio);
                 let approx = best.is_some_and(|f| !f.exact)
                     || audio.is_some_and(|a| !a.exact || a.size.is_none());
                 (

@@ -112,10 +112,13 @@ pub struct VideoDialog {
     asking: crate::dialogs::FolderGate<()>,
     /// Helpers...: where yt-dlp and ffmpeg come from (#51).
     helpers: Option<crate::helpers::Programs>,
-    /// The looked-up video's subtitle languages (#68) and the one chosen in the Subtitles list
-    /// (0: none, then "All the uploader's" when offered, then `subs` in order).
+    /// The looked-up video's subtitle languages (#68) and the entries ticked in the Subtitles
+    /// list, in order (none: none; 1, "All the uploader's" when offered, alone; else languages,
+    /// `subs` in order after them).
     subs: Vec<SubChoice>,
-    sub_pick: usize,
+    sub_picks: Vec<usize>,
+    /// Open the Subtitles list at the next frame (`/show video-subs:several`).
+    open_subs: bool,
     /// Put the subtitles into the video rather than beside it.
     embed: bool,
     /// The last video's choice (settings.video_subs), applied to each video looked up.

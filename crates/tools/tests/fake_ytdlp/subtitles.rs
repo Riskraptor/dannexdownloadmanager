@@ -7,6 +7,7 @@ pub(super) fn checks(me: &Path) {
     let subs = |langs: &[&str], embed: bool| Subs {
         langs: langs.iter().map(|l| l.to_string()).collect(),
         automatic: true,
+        with_uploaders: false,
         embed,
     };
 
@@ -62,6 +63,7 @@ pub(super) fn translation_checks(me: &Path) {
     let english = Subs {
         langs: vec!["en".into()],
         automatic: true,
+        with_uploaders: false,
         embed: false,
     };
     let page = "https://video.example/translated";

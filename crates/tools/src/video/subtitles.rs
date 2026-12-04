@@ -45,6 +45,7 @@ pub(super) struct Original {
 #[derive(Clone, Debug)]
 pub(super) struct SubsRetry {
     pub(super) automatic: bool,
+    pub(super) with_uploaders: bool,
     pub(super) embed: bool,
     pub(super) ffmpeg: bool,
     pub(super) base: Vec<String>,
@@ -57,6 +58,7 @@ impl SubsRetry {
         let again = Subs {
             langs: codes.to_vec(),
             automatic: self.automatic,
+            with_uploaders: self.with_uploaders,
             embed: false,
         };
         let mut out = self.base.clone();
@@ -74,6 +76,11 @@ pub struct Subs {
     pub langs: Vec<String>,
     /// The site's automatic captions rather than the uploader's.
     pub automatic: bool,
+    /// With `automatic`: the uploader's subtitles too, several languages chosen, some of them
+    /// the uploader's and some automatic (onehack.st, 2026-12-03). yt-dlp takes a language's
+    /// uploader's subtitles before its automatic captions.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub with_uploaders: bool,
     /// Put into the video file instead of beside it (needs ffmpeg; otherwise beside it).
     pub embed: bool,
 }
@@ -258,6 +265,10 @@ pub(super) fn subtitle_args(subs: &Subs, ffmpeg: bool) -> Vec<String> {
         (true, _) => out.push("--write-auto-subs".into()),
         (false, false) => out.push("--write-subs".into()),
         (false, true) => {}
+    }
+    // The uploader's beside automatic ones (`--embed-subs` asks for them itself).
+    if subs.automatic && subs.with_uploaders && !embed {
+        out.push("--write-subs".into());
     }
     out.extend(["--sub-langs".into(), langs]);
     if ffmpeg {

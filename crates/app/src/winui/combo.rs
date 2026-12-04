@@ -457,6 +457,129 @@ pub fn combo_light(
     chosen
 }
 
+/// [`combo_light`] for several choices at once (Download video's Subtitles): each item a check
+/// in the list, which stays open while they are ticked (Escape or a click away closes it); the
+/// face shows `face`, the choices' names. Returns the item clicked: the caller ticks or unticks
+/// it (and what goes with it).
+pub fn combo_checks(
+    ui: &mut Ui,
+    rc: Rect,
+    items: &[&str],
+    checked: &[bool],
+    face: &str,
+    enabled: bool,
+    id: &str,
+) -> Option<usize> {
+    let key = widget_id(ui, ("combo-checks", id));
+    let sense = if enabled {
+        Sense::click()
+    } else {
+        Sense::hover()
+    };
+    let resp = ui.interact(rc, key.with("button"), sense);
+    pass_focus_on(ui, &resp, enabled);
+    let resp = opener_click(ui, resp);
+    focus_on_press(&resp);
+    keep_keys(ui, &resp, false, true, false);
+    let mut open = ui.data(|d| d.get_temp::<bool>(key).unwrap_or(false)) && enabled;
+    let popup_id = format!("combo-checks-{}", key.short_debug_format());
+    let mut clicked = None;
+    // egui clicks a focused control on Enter too: on a closed one Enter is the dialog's default
+    // button, not an opener.
+    let enter = ui.input(|i| i.key_pressed(egui::Key::Enter));
+    if resp.clicked() && !enter {
+        open = !open;
+    }
+    // Closed, the keys open it (its items are checks, not one choice the arrows step through).
+    if resp.has_focus() && enabled && !items.is_empty() && !open {
+        let opener = ui.input_mut(|i| {
+            i.consume_key(egui::Modifiers::ALT, egui::Key::ArrowDown)
+                || i.consume_key(egui::Modifiers::NONE, egui::Key::F4)
+                || i.consume_key(egui::Modifiers::NONE, egui::Key::ArrowDown)
+        });
+        if opener {
+            open = true;
+            let first = checked.iter().position(|c| *c).unwrap_or(0);
+            crate::chrome::start_at(ui.ctx(), &popup_id, first);
+        }
+    }
+    let p = ui.painter().clone();
+    dropdown_frame_light(&p, rc, State::of(&resp, enabled).open_if(open));
+    let color = if enabled {
+        LIGHT_TEXT()
+    } else {
+        LIGHT_DISABLED()
+    };
+    expose_value(&resp, egui::Role::ComboBox, face, enabled);
+    // Cut with "..." before the chevron when too long (several languages), whole on hover.
+    let label = ellipsize(&p, &tahoma(), face, rc.width() - 5.0 - 19.0);
+    let drawn = text_start(
+        &p,
+        tahoma(),
+        lead(rc) + 5.0 * fwd(),
+        rc.top() + 13.0,
+        &label,
+        color,
+    );
+    if label != face && !open {
+        full_on_hover(ui, drawn, ("combo-checks-label", id), face);
+    }
+    let chevron_x = if rtl() {
+        rc.left() + 5.0
+    } else {
+        rc.right() - 13.0
+    };
+    chevron_light(&p, pos2(chevron_x, rc.top() + 8.0), enabled);
+    show_focus(ui, &resp, rc.shrink(3.0));
+    if open {
+        use crate::chrome::{MenuEntry, PopupResult, label as menu_label};
+        let entries: Vec<MenuEntry<usize>> = items
+            .iter()
+            .enumerate()
+            .map(|(i, s)| {
+                let shown = crate::i18n::t(s).replace('&', "&&");
+                let on = checked.get(i).copied().unwrap_or(false);
+                MenuEntry::Item(menu_label(&shown), i, true, on)
+            })
+            .collect();
+        let at = if rtl() {
+            rc.right_bottom()
+        } else {
+            rc.left_bottom()
+        };
+        match crate::chrome::popup(
+            ui.ctx(),
+            crate::chrome::MenuKind::List,
+            &popup_id,
+            at,
+            &entries,
+            &|_| None,
+        ) {
+            PopupResult::Chosen(i) => {
+                // Ticked or unticked, the list stays open on that item for the next.
+                clicked = Some(i);
+                crate::chrome::start_at(ui.ctx(), &popup_id, i);
+                ui.ctx().request_repaint();
+            }
+            PopupResult::Dismissed => {
+                open = false;
+                resp.request_focus();
+            }
+            PopupResult::Open | PopupResult::Neighbor(_) => {}
+        }
+        // The keys went to the list: the dialog's default button doesn't take Enter too.
+        take_key(ui, egui::Key::Enter);
+    }
+    ui.data_mut(|d| d.insert_temp(key, open));
+    clicked
+}
+
+/// [`combo_checks`] `id` open, as a click opens it (`/show` for screenshots).
+pub fn open_combo_checks(ui: &mut Ui, id: &str) {
+    let key = widget_id(ui, ("combo-checks", id));
+    ui.data_mut(|d| d.insert_temp(key, true));
+}
+
 /// A spin box's arrows in `zone` ([`spin_zone`]): up and down halves inside the box, without
 /// borders of their own, tinted under the pointer and pressed as the box's other parts are.
 /// Returns +1 / −1 for a click (held: repeats), 0 otherwise.

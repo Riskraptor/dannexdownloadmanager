@@ -243,6 +243,7 @@ fn subs_arg(langs: &str, automatic: bool, embed: bool) -> mdm_tools::video::Subs
     mdm_tools::video::Subs {
         langs,
         automatic,
+        with_uploaders: false,
         embed,
     }
 }

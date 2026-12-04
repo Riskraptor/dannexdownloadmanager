@@ -205,10 +205,10 @@ impl VideoDialog {
 }
 
 impl VideoDialog {
-    /// Subtitles (#68): a language the video has, from the uploader or the site's automatic
-    /// captions, saved beside the video (`<name>.<language>.srt`) or put into it (ffmpeg).
-    /// The list starts at `bx`, after the labels' column; true when it can be chosen from (its
-    /// label is greyed otherwise).
+    /// Subtitles (#68): the languages the video has, from the uploader or the site's automatic
+    /// captions, as many as are ticked (onehack.st, 2026-12-03), saved beside the video
+    /// (`<name>.<language>.srt`) or put into it (ffmpeg). The list starts at `bx`, after the
+    /// labels' column; true when it can be chosen from (its label is greyed otherwise).
     pub(super) fn subtitles_row(&mut self, ui: &mut Ui, o: Pos2, bx: f32, ffmpeg: bool) -> bool {
         let choice = self
             .video
@@ -219,18 +219,25 @@ impl VideoDialog {
         let on = !self.subs.is_empty() && !audio;
         let items = sub_items(&self.subs, self.video.is_some());
         let shown: Vec<&str> = items.iter().map(String::as_str).collect();
-        let pick = if on { self.sub_pick } else { 0 };
-        if let Some(i) = winui::combo_light(
+        if std::mem::take(&mut self.open_subs) {
+            winui::open_combo_checks(ui, "video-subs");
+        }
+        let picks: &[usize] = if on { &self.sub_picks } else { &[] };
+        let checked: Vec<bool> = (0..shown.len())
+            .map(|i| picks.contains(&i) || (picks.is_empty() && i == 0))
+            .collect();
+        if let Some(i) = winui::combo_checks(
             ui,
             r(o, bx, 315.0, 200.0, 21.0),
             &shown,
-            pick.min(shown.len().saturating_sub(1)),
+            &checked,
+            &sub_face(&shown, picks),
             on,
             "video-subs",
         ) {
-            self.sub_pick = i;
+            self.sub_picks = toggled(&self.sub_picks, i, all_offered(&self.subs));
         }
-        let chosen = on && self.sub_pick > 0;
+        let chosen = on && !self.sub_picks.is_empty();
         let holds = choice
             .as_ref()
             .is_some_and(mdm_tools::resolve::holds_subtitles);
@@ -302,57 +309,113 @@ pub(super) fn sub_items(subs: &[SubChoice], looked_up: bool) -> Vec<String> {
     out
 }
 
-/// The entry of the Subtitles list that `pref` (the last video's choice) stands for in this
-/// video's: the same language (the uploader's before the automatic one, then any variant of
-/// it: `pt` for `pt-BR`), every uploader's language again, or none.
-pub(super) fn pick_for(subs: &[SubChoice], pref: &Subs) -> usize {
+/// The entries of the Subtitles list that `pref` (the last video's choice) stands for in this
+/// video's: each of its languages found (the uploader's before the automatic one, unless only
+/// automatic ones were chosen, then any variant of it: `pt` for `pt-BR`), every uploader's
+/// language again, or none.
+pub(super) fn picks_for(subs: &[SubChoice], pref: &Subs) -> Vec<usize> {
     let all = all_offered(subs);
     let first = 1 + usize::from(all);
-    let Some(want) = pref.langs.first() else {
-        return 0;
-    };
-    if want == ALL_UPLOADERS {
+    if pref.langs.first().is_some_and(|l| l == ALL_UPLOADERS) {
         return if all {
-            1
+            vec![1]
         } else {
             subs.iter()
                 .position(|s| !s.automatic)
-                .map_or(0, |i| i + first)
+                .map(|i| vec![i + first])
+                .unwrap_or_default()
         };
     }
     let base = |c: &str| c.split(['-', '_']).next().unwrap_or(c).to_ascii_lowercase();
-    subs.iter()
-        .position(|s| s.code == *want && s.automatic == pref.automatic)
-        .or_else(|| subs.iter().position(|s| s.code == *want))
-        .or_else(|| subs.iter().position(|s| base(&s.code) == base(want)))
-        .map_or(0, |i| i + first)
+    let automatic = pref.automatic && !pref.with_uploaders;
+    let mut out: Vec<usize> = Vec::new();
+    for want in &pref.langs {
+        let at = subs
+            .iter()
+            .position(|s| s.code == *want && s.automatic == automatic)
+            .or_else(|| subs.iter().position(|s| s.code == *want))
+            .or_else(|| subs.iter().position(|s| base(&s.code) == base(want)));
+        if let Some(i) = at.map(|i| i + first)
+            && !out.contains(&i)
+        {
+            out.push(i);
+        }
+    }
+    out.sort_unstable();
+    out
 }
 
-/// What the Subtitles list's entry `pick` asks yt-dlp for (0: none, then "All the uploader's"
-/// when offered, then `subs` in order), put into the video when `embed`.
-pub(super) fn subs_at(subs: &[SubChoice], pick: usize, embed: bool) -> Subs {
+/// The Subtitles list's ticks once its entry `i` is clicked: None unticks every language; All
+/// the uploader's (entry 1, when offered: `all`) stands alone; a language is ticked or unticked
+/// beside the others.
+pub(super) fn toggled(picks: &[usize], i: usize, all: bool) -> Vec<usize> {
+    if i == 0 {
+        return Vec::new();
+    }
+    if all && i == 1 {
+        return if picks == [1] { Vec::new() } else { vec![1] };
+    }
+    let mut out: Vec<usize> = picks
+        .iter()
+        .copied()
+        .filter(|p| !(all && *p == 1))
+        .collect();
+    match out.iter().position(|p| *p == i) {
+        Some(at) => {
+            out.remove(at);
+        }
+        None => {
+            out.push(i);
+            out.sort_unstable();
+        }
+    }
+    out
+}
+
+/// What the closed Subtitles list shows: the entries ticked (None when none), one after
+/// another.
+pub(super) fn sub_face(items: &[&str], picks: &[usize]) -> String {
+    if picks.is_empty() {
+        return crate::i18n::t(items.first().copied().unwrap_or("")).to_owned();
+    }
+    picks
+        .iter()
+        .filter_map(|i| items.get(*i))
+        .map(|s| crate::i18n::t(s))
+        .collect::<Vec<_>>()
+        .join(", ")
+}
+
+/// What the Subtitles list's ticked entries `picks` ask yt-dlp for (none: none; then "All the
+/// uploader's" when offered, then `subs` in order), put into the video when `embed`. Languages of
+/// both kinds ask for both: a language's uploader's subtitles are then yt-dlp's choice over its
+/// automatic captions.
+pub(super) fn subs_at(subs: &[SubChoice], picks: &[usize], embed: bool) -> Subs {
     let all = all_offered(subs);
-    match pick {
-        0 => Subs {
+    if all && picks.contains(&1) {
+        return Subs {
+            langs: vec![ALL_UPLOADERS.into()],
             embed,
             ..Default::default()
-        },
-        1 if all => Subs {
-            langs: vec![ALL_UPLOADERS.into()],
-            automatic: false,
-            embed,
-        },
-        i => match subs.get(i - 1 - usize::from(all)) {
-            Some(c) => Subs {
-                langs: vec![c.code.clone()],
-                automatic: c.automatic,
-                embed,
-            },
-            None => Subs {
-                embed,
-                ..Default::default()
-            },
-        },
+        };
+    }
+    let first = 1 + usize::from(all);
+    let chosen: Vec<&SubChoice> = picks
+        .iter()
+        .filter_map(|i| i.checked_sub(first).and_then(|i| subs.get(i)))
+        .collect();
+    let mut langs: Vec<String> = Vec::new();
+    for c in &chosen {
+        if !langs.contains(&c.code) {
+            langs.push(c.code.clone());
+        }
+    }
+    let automatic = chosen.iter().any(|c| c.automatic);
+    Subs {
+        langs,
+        automatic,
+        with_uploaders: automatic && chosen.iter().any(|c| !c.automatic),
+        embed,
     }
 }
 

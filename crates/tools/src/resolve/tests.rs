@@ -325,19 +325,21 @@ fn without_ffmpeg_a_sound_that_comes_as_a_file() {
     // With ffmpeg, `ba` as yt-dlp takes it: the last of its list (it sorts 140, a file,
     // after the HLS 233), not the larger.
     assert_eq!(choices(&v, true)[0].size, Some(900));
-    assert_eq!(without_remuxing("ba"), "ba[protocol!*=m3u8]/ba");
+    assert_eq!(files_first("ba"), "ba[protocol!*=m3u8]/ba");
     assert_eq!(
-        without_remuxing("b[height=360]"),
+        files_first("b[height=360]"),
         "b[height=360][protocol!*=m3u8]/b[height=360]"
     );
+    // A merge's picture too (its sound as it is).
     assert_eq!(
-        without_remuxing("bv*[height=720]+ba/b[height=720]"),
-        "bv*[height=720]+ba/b[height=720][protocol!*=m3u8]/b[height=720]"
+        files_first("bv*[height=720]+ba/b[height=720]"),
+        "bv*[height=720][protocol!*=m3u8]+ba/bv*[height=720]+ba/b[height=720][protocol!*=m3u8]/b[height=720]"
     );
     // A format by its ID, and one already choosing its way, as they are.
-    assert_eq!(without_remuxing("hls-1280"), "hls-1280");
-    assert_eq!(without_remuxing("18"), "18");
-    assert_eq!(without_remuxing("ba[protocol=https]"), "ba[protocol=https]");
+    assert_eq!(files_first("hls-1280"), "hls-1280");
+    assert_eq!(files_first("18"), "18");
+    assert_eq!(files_first("137+140"), "137+140");
+    assert_eq!(files_first("ba[protocol=https]"), "ba[protocol=https]");
     // Only HLS sound: still offered (it is saved for what it is, video.rs).
     let hls_only = r#"{"title": "T", "formats": [
             {"format_id": "233", "ext": "mp4", "vcodec": "none", "acodec": "mp4a.40.2", "protocol": "m3u8_native"}]}"#;
@@ -383,7 +385,7 @@ fn the_sound_in_stereo_first() {
     );
     // Without ffmpeg: a file first, then stereo, as `choices` sizes it.
     assert_eq!(
-        stereo_first(&without_remuxing("ba")),
+        stereo_first(&files_first("ba")),
         "ba[protocol!*=m3u8][audio_channels<=?2]/ba[protocol!*=m3u8]/ba[audio_channels<=?2]/ba"
     );
     // A picture alone, a format by its ID, and a selector already choosing, as they are.
@@ -515,4 +517,30 @@ fn subtitle_languages_worth_offering() {
 #[test]
 fn junk_is_not_a_video() {
     assert!(parse(b"not json").is_none());
+}
+
+/// onehack.st, 2026-12-03 (a 1080p video three to four times slower than IDM, and larger):
+/// YouTube's 1080p as yt-dlp 2026.10.26 lists it for one video, worst first. Its HLS formats,
+/// "Premium" 616 the last, which yt-dlp's own order takes, are two to three times the size of its
+/// files and come as pieces, one after another. The choice's size is the file's yt-dlp takes
+/// first (AV1, 399), as the download asks for it ([`files_first`]), and HLS alone still counts.
+#[test]
+fn a_file_before_youtubes_hls() {
+    let json = r#"{"title": "T", "duration": 1800, "formats": [
+            {"format_id": "251", "ext": "webm", "vcodec": "none", "acodec": "opus", "audio_channels": 2, "protocol": "https", "filesize": 30000000},
+            {"format_id": "137", "ext": "mp4", "height": 1080, "vcodec": "avc1.640028", "acodec": "none", "protocol": "https", "filesize": 684268000},
+            {"format_id": "270", "ext": "mp4", "height": 1080, "vcodec": "avc1.640028", "acodec": "none", "protocol": "m3u8_native", "filesize_approx": 2126000000},
+            {"format_id": "614", "ext": "mp4", "height": 1080, "vcodec": "vp09.00.40.08", "acodec": "none", "protocol": "m3u8_native", "filesize_approx": 1578000000},
+            {"format_id": "248", "ext": "webm", "height": 1080, "vcodec": "vp9", "acodec": "none", "protocol": "https", "filesize": 641390000},
+            {"format_id": "399", "ext": "mp4", "height": 1080, "vcodec": "av01.0.08M.08", "acodec": "none", "protocol": "https", "filesize": 608290000},
+            {"format_id": "616", "ext": "mp4", "height": 1080, "vcodec": "vp09.00.40.08", "acodec": "none", "protocol": "m3u8_native", "format_note": "Premium", "filesize_approx": 2147000000}]}"#;
+    let v = parse(json.as_bytes()).unwrap();
+    let c = &choices(&v, true)[0];
+    assert_eq!((c.label.as_str(), c.size), ("1080p MP4", Some(638_290_000)));
+    assert!(joins(&v, c, true));
+    let hls_only = r#"{"title": "T", "formats": [
+            {"format_id": "251", "ext": "webm", "vcodec": "none", "acodec": "opus", "protocol": "https", "filesize": 30000000},
+            {"format_id": "616", "ext": "mp4", "height": 1080, "vcodec": "vp09", "acodec": "none", "protocol": "m3u8_native", "filesize_approx": 2147000000}]}"#;
+    let only = choices(&parse(hls_only.as_bytes()).unwrap(), true);
+    assert_eq!(only[0].size, Some(2_177_000_000));
 }

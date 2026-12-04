@@ -2,10 +2,10 @@ use super::*;
 
 /// The subtitles the window would save with choice `c` of video `v` as it opens, untouched:
 /// the last video's choice (`pref`, settings.video_subs) where this video has that language
-/// ([`pick_for`]), else none.
+/// ([`picks_for`]), else none.
 fn default_subs(v: &Video, c: &Choice, pref: &Subs) -> Subs {
     let subs = mdm_tools::resolve::sub_choices(v, crate::i18n::code());
-    subs_for_choice(c, &subs_at(&subs, pick_for(&subs, pref), pref.embed))
+    subs_for_choice(c, &subs_at(&subs, &picks_for(&subs, pref), pref.embed))
 }
 
 /// #359: a Dailymotion player embedded in another site is looked up at the video's own page,
@@ -252,7 +252,7 @@ fn want(langs: &[&str], automatic: bool) -> Subs {
     Subs {
         langs: langs.iter().map(|l| l.to_string()).collect(),
         automatic,
-        embed: false,
+        ..Default::default()
     }
 }
 
@@ -275,19 +275,55 @@ fn subtitle_list_entries() {
 #[test]
 fn the_last_choice_is_offered_again() {
     let subs = [sub("de", false), sub("pt-BR", false), sub("en", true)];
-    assert_eq!(pick_for(&subs, &Subs::default()), 0);
-    assert_eq!(pick_for(&subs, &want(&[ALL_UPLOADERS], false)), 1);
-    assert_eq!(pick_for(&subs, &want(&["de"], false)), 2);
-    assert_eq!(pick_for(&subs, &want(&["pt"], false)), 3, "pt for pt-BR");
+    let none: Vec<usize> = Vec::new();
+    assert_eq!(picks_for(&subs, &Subs::default()), none);
+    assert_eq!(picks_for(&subs, &want(&[ALL_UPLOADERS], false)), [1]);
+    assert_eq!(picks_for(&subs, &want(&["de"], false)), [2]);
+    assert_eq!(picks_for(&subs, &want(&["pt"], false)), [3], "pt for pt-BR");
     assert_eq!(
-        pick_for(&subs, &want(&["en"], false)),
-        4,
+        picks_for(&subs, &want(&["en"], false)),
+        [4],
         "the automatic one"
     );
-    assert_eq!(pick_for(&subs, &want(&["ja"], false)), 0);
+    assert_eq!(picks_for(&subs, &want(&["ja"], false)), none);
+    // Several: each found, in the list's order; one missing, the others still.
+    assert_eq!(picks_for(&subs, &want(&["en", "ja", "de"], true)), [2, 4]);
     // One uploader's language only: "all" stands for it.
     let one = [sub("fr", false), sub("en", true)];
-    assert_eq!(pick_for(&one, &want(&[ALL_UPLOADERS], false)), 1);
+    assert_eq!(picks_for(&one, &want(&[ALL_UPLOADERS], false)), [1]);
+}
+
+/// onehack.st, 2026-12-03: several subtitles at once. A language is ticked beside the others,
+/// None unticks them all, All the uploader's stands alone; uploader's and automatic languages
+/// together ask for both kinds, and the next video finds them again.
+#[test]
+fn several_subtitles_at_once() {
+    let subs = [sub("de", false), sub("fr", false), sub("en", true)];
+    // None, All the uploader's, de, fr, en (automatic).
+    let mut picks: Vec<usize> = Vec::new();
+    for i in [2, 4, 3] {
+        picks = toggled(&picks, i, true);
+    }
+    assert_eq!(picks, [2, 3, 4]);
+    assert_eq!(toggled(&picks, 3, true), [2, 4], "unticked");
+    assert_eq!(toggled(&picks, 1, true), [1], "All the uploader's alone");
+    assert_eq!(toggled(&[1], 3, true), [3], "a language unticks it");
+    assert_eq!(toggled(&[1], 1, true), Vec::<usize>::new());
+    assert_eq!(toggled(&picks, 0, true), Vec::<usize>::new(), "None");
+    // Without All the uploader's, entry 1 is a language.
+    assert_eq!(toggled(&[2], 1, false), [1, 2]);
+    let items = ["None", "All the uploader's", "de", "fr", "en, automatic"];
+    assert_eq!(sub_face(&items, &[2, 4]), "de, en, automatic");
+    assert_eq!(sub_face(&items, &[]), "None");
+    let both = subs_at(&subs, &[2, 4], true);
+    assert_eq!(both.langs, ["de", "en"]);
+    assert!(both.automatic && both.with_uploaders && both.embed);
+    let theirs = subs_at(&subs, &[2, 3], false);
+    assert_eq!(theirs.langs, ["de", "fr"]);
+    assert!(!theirs.automatic && !theirs.with_uploaders);
+    assert_eq!(subs_at(&subs, &[1, 3], false).langs, [ALL_UPLOADERS]);
+    assert_eq!(picks_for(&subs, &both), [2, 4]);
+    assert_eq!(picks_for(&subs, &theirs), [2, 3]);
 }
 
 /// Each entry stands for what yt-dlp is asked.
@@ -297,7 +333,7 @@ fn entries_ask_for_their_subtitles() {
     d.subs = vec![sub("de", false), sub("fr", false), sub("en-orig", true)];
     d.embed = true;
     let mut at = |i: usize| {
-        d.sub_pick = i;
+        d.sub_picks = if i == 0 { Vec::new() } else { vec![i] };
         d.chosen_subs()
     };
     assert!(at(0).langs.is_empty());
@@ -381,7 +417,7 @@ fn the_quality_menu_adds_what_the_window_would() {
                 assert_eq!(page_title(&context, &v, page), None);
                 d.video = Some((v.clone(), choices.clone()));
                 d.subs = mdm_tools::resolve::sub_choices(&v, crate::i18n::code());
-                d.sub_pick = pick_for(&d.subs, &d.pref);
+                d.sub_picks = picks_for(&d.subs, &d.pref);
                 for (i, c) in choices.iter().enumerate() {
                     d.chosen = i;
                     d.name_from_choice();
@@ -641,4 +677,16 @@ fn the_window_reads_the_stream_a_player_loaded_whatever_its_address() {
     assert!(d.context().video_src);
     d.page = page.clone();
     assert!(!d.context().video_src, "another address typed in");
+}
+
+/// `/show video-subs:several` (screenshots): the sample's German and English (Original)
+/// subtitles ticked.
+#[test]
+fn the_samples_several_subtitles() {
+    let mut d = VideoDialog::blank(PathBuf::from("."));
+    d.show_sample();
+    d.tick_sample_subs();
+    let s = d.chosen_subs();
+    assert_eq!(s.langs, ["de", "en-orig"]);
+    assert!(s.automatic && s.with_uploaders);
 }

@@ -783,8 +783,7 @@ fn the_choice_opens_download_video_with_its_quality() {
     let folder = std::env::temp_dir().join("ddm-pick-test").join("Video");
     let de = Subs {
         langs: vec!["de".into()],
-        automatic: false,
-        embed: false,
+        ..Default::default()
     };
     let open = |p: Picked, pref: &Subs| {
         VideoDialog::for_page(folder.clone(), &p.address, p.context.clone())

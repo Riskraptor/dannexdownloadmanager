@@ -11,7 +11,7 @@ Save a video from YouTube, Vimeo, TikTok and many other sites, in the quality yo
 3. Wait while DDM looks the page up. The list of qualities appears, best first, with **Audio only** at the end: the sound as the site has it, then as an MP3 at its best variable bitrate or at 320, 256, 192 or 128 kbps. (DDM's video tools, yt-dlp and ffmpeg, came with it. If they haven't arrived yet, because the computer was offline, the window says **Getting ready...** and looks the page up as soon as it can. On Linux and macOS DDM uses the system's ffmpeg: without it, you get the qualities that come with their sound, and no MP3.)
 4. Pick a quality.
 5. Check **Save to** and **File name**. The name comes from the video's title; change it if you like.
-6. Want subtitles? Pick a language in **Subtitles**. They're saved beside the video, or inside it if you tick **Put them into the video** (see [Subtitles](video.md#subtitles)).
+6. Want subtitles? Tick one language or more in **Subtitles**. They're saved beside the video, or inside it if you tick **Put them into the video** (see [Subtitles](video.md#subtitles)).
 7. Click **Download Now**, or **Later** to add it to the list without starting.
 
 The video appears in the list and downloads like any other file.

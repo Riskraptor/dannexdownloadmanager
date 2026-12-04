@@ -83,15 +83,11 @@ impl Plan {
         let output = dir.join(format!("{}.%(ext)s", template_text(stem)));
         // An MP3, Opus or FLAC choice (#32, #70): the best sound, converted by ffmpeg.
         let convert = crate::resolve::audio_conversion(selector);
-        let format = if convert.is_some() {
-            "ba/b".to_owned()
-        } else if ffmpeg.is_none() {
-            // A format that comes as a file first (#569): without ffmpeg an HLS stream stays
-            // its raw pieces.
-            crate::resolve::without_remuxing(selector)
-        } else {
-            selector.to_owned()
-        };
+        let format = if convert.is_some() { "ba/b" } else { selector };
+        // A format that comes as a file before an HLS stream: one request, not thousands of
+        // small ones, on YouTube a third of the size, and without ffmpeg the only one saved as
+        // a proper file (#569).
+        let format = crate::resolve::files_first(format);
         // The sound in stereo when the site has it, not its 5.1 at two to three times the size.
         let format = crate::resolve::stereo_first(&format);
         // What comes down is the sound as the site has it, not the file the choice's size
@@ -172,6 +168,7 @@ impl Plan {
         }
         let retry = with_subs.then(|| SubsRetry {
             automatic: subs.automatic,
+            with_uploaders: subs.with_uploaders,
             embed: subs.embed && ffmpeg.is_some(),
             ffmpeg: ffmpeg.is_some(),
             base: retry_base,
@@ -232,7 +229,7 @@ pub(super) fn with_selector(ours: &[String], selector: &str) -> Vec<String> {
 pub(super) fn relaxed(selector: &str) -> Option<String> {
     selector.contains("[height=").then(|| {
         let below = selector.replace("[height=", "[height<=");
-        let any = crate::resolve::stereo_first("bv*+ba");
+        let any = crate::resolve::stereo_first(&crate::resolve::files_first("bv*+ba"));
         format!("{below}/{any}/bv*")
     })
 }
