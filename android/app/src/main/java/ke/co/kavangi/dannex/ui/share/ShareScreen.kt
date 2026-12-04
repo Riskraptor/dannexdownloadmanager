@@ -100,6 +100,25 @@ fun ShareScreen(payload: Payload?, onClose: () -> Unit, openApp: (torrent: Strin
     var result by remember { mutableStateOf<Sent?>(null) }
     var shown by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { shown = true }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    // What came, as items: each shared file, or the link (a post's several media, later).
+    val items = remember(payload) {
+        when {
+            payload == null -> emptyList()
+            files -> {
+                val fmt = ke.co.kavangi.dannex.core.Formats(context)
+                payload.files.mapIndexed { i, u ->
+                    val (name, size) = describeShared(context, u)
+                    ShareItem("f$i", name, if (size > 0) fmt.size(size) else null, name)
+                }
+            }
+            link != null -> listOf(linkItem(link, payload.title, payload.torrentName))
+            payload.torrent != null -> listOf(ShareItem("link", payload.torrentName ?: "", null, payload.torrentName ?: "", torrent = true))
+            else -> emptyList()
+        }
+    }
+    var ticked by remember(items) { mutableStateOf(items.map { it.key }.toSet()) }
+    fun awayAt(t: String) = t != ShareTarget.PHONE && states[t]?.let { ke.co.kavangi.dannex.ui.computers.awayNow(it) } == true
 
     val asks = ke.co.kavangi.dannex.ui.rememberPhoneAsks()
 
@@ -109,7 +128,8 @@ fun ShareScreen(payload: Payload?, onClose: () -> Unit, openApp: (torrent: Strin
         scope.launch {
             if (remember) g.settings.setTargetFor(kind, target)
             if (files) {
-                val n = g.uploads.send(target, payload.files, fromShare = true)
+                val chosen = payload.files.filterIndexed { i, _ -> "f$i" in ticked }
+                val n = g.uploads.send(target, chosen, fromShare = true)
                 busy = false
                 result = if (n > 0) Sent.OnComputer(computers.firstOrNull { it.caSha256 == target }?.name.orEmpty())
                 else Sent.Failed(ke.co.kavangi.dannex.remote.Failure.OTHER)
@@ -144,7 +164,8 @@ fun ShareScreen(payload: Payload?, onClose: () -> Unit, openApp: (torrent: Strin
 
     // One tap: the remembered choice is used at once.
     LaunchedEffect(remembered, payload) {
-        if (remembered != null && payload != null && result == null) send()
+        // A computer that doesn't answer is said first (send when it's back, or cancel).
+        if (remembered != null && payload != null && result == null && !awayAt(remembered)) send()
     }
 
     Box(
@@ -185,11 +206,15 @@ fun ShareScreen(payload: Payload?, onClose: () -> Unit, openApp: (torrent: Strin
                         )
                     }
                 }
-                if (link != null && payload.title != null) {
-                    Text(ltr(link), style = MaterialTheme.typography.bodySmall, color = Ddm.colors.accent, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(horizontal = 22.dp, vertical = 4.dp))
-                }
                 Spacer(Modifier.height(14.dp))
+                if (result == null && !busy && items.isNotEmpty()) {
+                    ShareItems(
+                        items, ticked,
+                        onTick = { k, on -> ticked = if (on) ticked + k else ticked - k },
+                        title = if (files) null else stringResource(R.string.share_items_title),
+                    )
+                    Spacer(Modifier.height(12.dp))
+                }
                 val r = result
                 when {
                     payload == null || (link == null && payload.torrent == null && !files) -> SentCard(Sent.Failed(Failure.NO_LINK))
@@ -219,6 +244,8 @@ fun ShareScreen(payload: Payload?, onClose: () -> Unit, openApp: (torrent: Strin
                                 phoneNote = if (videoPage) stringResource(R.string.share_video_on_computer) else null,
                                 showPhone = !files,
                             )
+                            val away = awayAt(target)
+                            if (away) AwayNote(computers.firstOrNull { it.caSha256 == target }?.name.orEmpty())
                             Row(
                                 Modifier.fillMaxWidth().clickable { remember = !remember }.padding(horizontal = 12.dp, vertical = 4.dp),
                                 verticalAlignment = Alignment.CenterVertically,
@@ -231,9 +258,15 @@ fun ShareScreen(payload: Payload?, onClose: () -> Unit, openApp: (torrent: Strin
                                 Text(stringResource(R.string.share_remember), style = MaterialTheme.typography.bodyMedium)
                             }
                             PillButton(
-                                stringResource(if (files) R.string.action_send else R.string.action_download),
+                                when {
+                                    away -> stringResource(R.string.action_send_when_back)
+                                    ticked.size > 1 && files -> stringResource(R.string.action_send_all, ticked.size)
+                                    ticked.size > 1 -> stringResource(R.string.action_download_all, ticked.size)
+                                    files -> stringResource(R.string.action_send)
+                                    else -> stringResource(R.string.action_download)
+                                },
                                 Modifier.fillMaxWidth().padding(horizontal = 20.dp).testTag("share-go"),
-                                enabled = !busy && (target != ShareTarget.PHONE || phoneOk),
+                                enabled = !busy && ticked.isNotEmpty() && (target != ShareTarget.PHONE || phoneOk),
                                 icon = if (files) Icons.Rounded.Upload else Icons.Rounded.Download,
                             ) { send() }
                         }

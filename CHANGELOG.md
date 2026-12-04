@@ -54,6 +54,30 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
   done. Rows keep their height as their speed and time left change, notices above the list slide
   in instead of pushing it, a computer that misses one answer doesn't flash its offline card, and
   ticking a torrent's files, typing a link to add, or sharing to DDM no longer makes things hop.
+- **A new look, DDM's own:** the app leaves the stock phone look for DDM's world, the one of its
+  icon and the website: a night sky (deep indigo in the dark theme, a pale page with night bands
+  in the light one), screen titles in a bold condensed face, and the comet that moves. A
+  download's progress is a comet crossing its bar, faster as the download goes faster; a file
+  that finishes, arrives or reaches your computer gets a small spark; empty screens show a small
+  night scene; lists that load show the shape of what is coming instead of a blank. Light and
+  dark, large text and right to left; Android's "Remove animations" stops the motion.
+- **The Phone tab's Now panel:** the speed large, how much is left and for how long, everything
+  unfinished as one comet, and Pause all or Resume all. Downloads are grouped by the day they were
+  added; each shows its speed and time left at the end of its line, and who sent it.
+- **Computers say where they stand, and the fix:** Connected, **Away since 15:42**, or **Not
+  reached since pairing**; while connected their speed, downloads and free space at a glance;
+  while away, why and what to do (join its Wi-Fi, try again, pair again).
+- **Sending to a computer, as one clear flow:** a computer that is away is said before anything
+  goes, with **Send when it's back** or Cancel. Each file shows its way: Waiting for Studio PC,
+  Sending, Delivered, **Saved on Studio PC in Downloads**, or why it failed with Retry; it can be
+  paused, sent to another computer instead, or cancelled. One notification when it goes, one when
+  it lands.
+- **Sharing to DDM:** several shared files show as a list, each ticked, and **Send all**; a
+  computer that is away is said before sending, even when it is the one remembered.
+- **First start:** the app offers to pair with your computer (scan its QR code) or to skip; skipped,
+  a card on the Phone tab brings pairing back until it's done or hidden. Pairing done is a moment
+  of its own.
+- **The Player tab** shows what you were watching as posters to continue.
 
 ### Downloads
 

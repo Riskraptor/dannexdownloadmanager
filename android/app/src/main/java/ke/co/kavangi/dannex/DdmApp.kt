@@ -68,6 +68,7 @@ class Graph(val context: Context) {
             context, db.uploads(), { computers }, keepAlive,
             onDone = { u, to -> if (settings.flow.value.notifications) notices.uploaded(u.id, u.name, to, u.savedIn) },
             scope = scope,
+            onStarted = { u, to -> if (settings.flow.value.notifications) notices.uploading(u.id, u.name, to) },
         )
     }
 

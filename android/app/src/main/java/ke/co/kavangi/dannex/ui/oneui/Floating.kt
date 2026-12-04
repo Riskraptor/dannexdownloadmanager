@@ -66,8 +66,9 @@ val FloatingBarSpace = 96.dp
 val FloatingBarActionSpace = 174.dp
 
 /**
- * One UI's floating tab bar: a capsule low on the screen, each tab its icon over its name, the
- * chosen one on a lighter pill; beside it, a round button for the screen's main action.
+ * The floating tab bar: a capsule of night sky low on the screen (in both themes, DDM's mark on
+ * every tab), each tab its icon over its name, the chosen one lit by the comet (an amber pill,
+ * cream words); above it at the end, a round button for the screen's main action.
  */
 @Composable
 fun FloatingNav(
@@ -106,17 +107,17 @@ fun FloatingNav(
         Row(
             Modifier
                 .width(barWidth)
-                .shadow(18.dp, CircleShape, ambientColor = Color.Black, spotColor = Color.Black)
+                .shadow(16.dp, CircleShape, ambientColor = c.sky, spotColor = c.sky)
                 .clip(CircleShape)
                 .background(c.navBar)
-                .border(0.7.dp, c.divider.copy(alpha = 0.6f), CircleShape)
+                .border(0.7.dp, c.onSky.copy(alpha = 0.10f), CircleShape)
                 .padding(4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             items.forEachIndexed { i, item ->
                 val on = i == selected
-                val bg by animateColorAsState(if (on) c.accentSoft else Color.Transparent, label = "tab")
-                val fg by animateColorAsState(if (on) c.accent else c.text, label = "tab-text")
+                val bg by animateColorAsState(if (on) c.onSky.copy(alpha = 0.13f) else Color.Transparent, label = "tab")
+                val fg by animateColorAsState(if (on) c.head else c.onSkySecondary, label = "tab-text")
                 Column(
                     Modifier
                         .weight(1f)
@@ -132,7 +133,7 @@ fun FloatingNav(
                     Icon(
                         if (on) item.selectedIcon else item.icon,
                         contentDescription = if (labels) null else item.label,
-                        tint = fg,
+                        tint = if (on) c.amber else fg,
                         modifier = Modifier.size(24.dp),
                     )
                     if (labels) {
@@ -151,7 +152,7 @@ fun FloatingNav(
     }
 }
 
-/** The round action button beside the tab bar. */
+/** The round action button above the tab bar: the comet's head, ink on it, a warm glow under it. */
 @Composable
 fun FloatingAction(icon: ImageVector, label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val c = Ddm.colors
@@ -161,14 +162,14 @@ fun FloatingAction(icon: ImageVector, label: String, onClick: () -> Unit, modifi
     Box(
         modifier
             .scale(scale)
-            .size(66.dp)
-            .shadow(18.dp, CircleShape)
+            .size(64.dp)
+            .shadow(14.dp, CircleShape, ambientColor = c.ember, spotColor = c.amber)
             .clip(CircleShape)
-            .background(c.accent)
+            .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(c.head, c.action)))
             .clickable(interactionSource = source, indication = null, role = Role.Button, onClickLabel = label, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(icon, contentDescription = label, tint = c.onAccent, modifier = Modifier.size(30.dp))
+        Icon(icon, contentDescription = label, tint = c.onAction, modifier = Modifier.size(30.dp))
     }
 }
 
@@ -186,10 +187,10 @@ fun ActionCapsule(actions: List<BarAction>, modifier: Modifier = Modifier) {
         Row(
             Modifier
                 .widthIn(max = 520.dp)
-                .shadow(18.dp, CircleShape)
+                .shadow(16.dp, CircleShape, ambientColor = c.sky, spotColor = c.sky)
                 .clip(CircleShape)
                 .background(c.navBar)
-                .border(0.7.dp, c.divider.copy(alpha = 0.6f), CircleShape)
+                .border(0.7.dp, c.onSky.copy(alpha = 0.10f), CircleShape)
                 .padding(horizontal = 8.dp, vertical = 6.dp),
         ) {
             actions.forEach { a ->
@@ -203,7 +204,7 @@ fun ActionCapsule(actions: List<BarAction>, modifier: Modifier = Modifier) {
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
-                    val tint = if (a.enabled) c.text else c.textSecondary.copy(alpha = 0.5f)
+                    val tint = if (a.enabled) c.onSky else c.onSkySecondary.copy(alpha = 0.5f)
                     Icon(a.icon, contentDescription = null, tint = tint, modifier = Modifier.size(22.dp))
                     Text(a.label, style = MaterialTheme.typography.labelSmall, color = tint, maxLines = 1)
                 }
@@ -227,49 +228,61 @@ fun OneDialog(
     buttons: List<DialogButton> = emptyList(),
     content: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
-    val c = Ddm.colors
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Box(
             Modifier.fillMaxSize().clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onDismiss)
                 .windowInsetsPadding(WindowInsets.navigationBars),
             contentAlignment = Alignment.BottomCenter,
         ) {
-            Column(
-                Modifier
-                    .padding(12.dp)
-                    .widthIn(max = 560.dp)
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(26.dp))
-                    .background(c.raised)
-                    .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
-                    .padding(top = 24.dp, bottom = 8.dp),
-            ) {
-                if (title != null) {
-                    Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 24.dp))
-                    Spacer(Modifier.height(10.dp))
-                }
-                Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp)) {
-                    if (text != null) Text(text, style = MaterialTheme.typography.bodyLarge, color = c.textSecondary)
-                    content?.invoke(this)
-                }
-                if (buttons.isNotEmpty()) {
-                    Spacer(Modifier.height(12.dp))
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        buttons.forEachIndexed { i, b ->
-                            if (i > 0) Box(Modifier.width(0.7.dp).height(20.dp).background(c.divider))
-                            Text(
-                                b.label,
-                                style = MaterialTheme.typography.labelLarge,
-                                color = if (b.destructive) c.bad else c.accent,
-                                textAlign = TextAlign.Center,
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .clip(CircleShape)
-                                    .clickable(role = Role.Button, onClick = b.onClick)
-                                    .padding(vertical = 14.dp),
-                            )
-                        }
-                    }
+            DialogCard(title, text, buttons, content)
+        }
+    }
+}
+
+/** A dialog's card itself (its title, words, content and buttons), drawn where it is placed. */
+@Composable
+fun DialogCard(
+    title: String? = null,
+    text: String? = null,
+    buttons: List<DialogButton> = emptyList(),
+    content: (@Composable ColumnScope.() -> Unit)? = null,
+) {
+    val c = Ddm.colors
+    Column(
+        Modifier
+            .padding(12.dp)
+            .widthIn(max = 560.dp)
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(28.dp))
+            .background(c.raised)
+            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
+            .padding(top = 24.dp, bottom = 8.dp),
+    ) {
+        if (title != null) {
+            Text(title, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(horizontal = 24.dp))
+            Spacer(Modifier.height(10.dp))
+        }
+        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp)) {
+            if (text != null) Text(text, style = MaterialTheme.typography.bodyLarge, color = c.textSecondary)
+            content?.invoke(this)
+        }
+        if (buttons.isNotEmpty()) {
+            Spacer(Modifier.height(12.dp))
+            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                buttons.forEachIndexed { i, b ->
+                    if (i > 0) Box(Modifier.width(0.7.dp).height(20.dp).background(c.divider))
+                    Text(
+                        b.label,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = if (b.destructive) c.bad else c.accent,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(CircleShape)
+                            .clickable(role = Role.Button, onClick = b.onClick)
+                            .heightIn(min = 48.dp)
+                            .padding(vertical = 14.dp),
+                    )
                 }
             }
         }
@@ -285,7 +298,7 @@ fun Sheet(onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
         onDismissRequest = onDismiss,
         sheetState = state,
         containerColor = Ddm.colors.raised,
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        shape = RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp),
         // The navigation bar and the keyboard kept clear: the sheet's buttons stay above them;
         // a sheet taller than the screen scrolls.
         contentWindowInsets = { WindowInsets.navigationBars.union(WindowInsets.ime) },

@@ -192,6 +192,10 @@ These ship in a later version, when they're ready.
   sends them files and plays their videos; a widget, a Quick Settings tile, updates from GitHub
 - ✅ Redownload replaces the finished file under the same name, as in IDM (not "name (1)"), once
   the new copy is complete; a redownload that fails or is stopped keeps the old file
+- ✅ The phone app's new look, DDM's own (the Comet's night sky, a download's progress as a
+  comet): the Now panel, computers that say where they stand and the fix, sending as one flow
+  (away first, then each file's stops: waiting, sending, delivered, saved), shared files ticked,
+  a first start that offers pairing and keeps it waiting if skipped
 
 ### Being built
 

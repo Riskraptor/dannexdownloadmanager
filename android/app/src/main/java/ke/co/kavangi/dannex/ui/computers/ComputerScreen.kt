@@ -120,9 +120,6 @@ fun ComputerScreen(id: String, onBack: () -> Unit, openPair: () -> Unit, openSen
         return
     }
     val l = st.list
-    // The notice that it doesn't answer, once that lasts: a missed answer (or the first, while the
-    // screen opens) doesn't push the list down and back.
-    val notAnswering = settled(st.link != Link.CONNECTED)
     LargeTitleScreen(
         title = st.computer.name,
         subtitle = buildList {
@@ -154,32 +151,20 @@ fun ComputerScreen(id: String, onBack: () -> Unit, openPair: () -> Unit, openSen
             }
         },
     ) {
-        if (notAnswering) {
-            item(key = "offline") {
-                Card(Modifier.animateItem()) {
-                    Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text(linkText(st), style = MaterialTheme.typography.titleMedium)
-                        Text(
-                            stringResource(
-                                when {
-                                    st.failure == Failure.NOT_PAIRED -> R.string.offline_forgotten_help
-                                    st.noLocalNetwork -> R.string.offline_wifi_help
-                                    else -> R.string.offline_help
-                                },
-                            ),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = Ddm.colors.textSecondary,
-                        )
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            if (st.failure == Failure.NOT_PAIRED || st.failure == Failure.UNTRUSTED) {
-                                PillButton(stringResource(R.string.action_pair_again), onClick = openPair)
-                            } else {
-                                SoftButton(stringResource(R.string.action_try_again)) { vm.retry() }
-                                SoftButton(stringResource(R.string.action_scan_again), onClick = openPair)
-                            }
-                        }
+        // Where it stands, large: connected with its figures, or away with the fix.
+        item(key = "overview") {
+            Card(Modifier.animateItem().neverShrink("overview")) {
+                Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    ComputerAvatar(st, 60.dp)
+                    Spacer(Modifier.width(14.dp))
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        val (status, tint) = reachText(st)
+                        Text(status, style = MaterialTheme.typography.titleMedium, color = tint)
+                        if (st.link == Link.OFFLINE) Text(linkText(st), style = MaterialTheme.typography.bodySmall)
                     }
                 }
+                if (st.link == Link.CONNECTED) ComputerFigures(st, fmt, downloads = 0) else ComputerFix(st, onRetry = { vm.retry() }, onPair = openPair)
+                Spacer(Modifier.height(16.dp))
             }
         }
         if (l == null) return@LargeTitleScreen
@@ -211,7 +196,7 @@ fun ComputerScreen(id: String, onBack: () -> Unit, openPair: () -> Unit, openSen
         }
         val shown = vm.shown(l.downloads, filter)
         if (shown.isEmpty()) {
-            item(key = "empty") { EmptyState(stringResource(R.string.computer_empty_title), stringResource(R.string.computer_empty_text)) }
+            item(key = "empty") { EmptyState(stringResource(R.string.computer_empty_title), stringResource(R.string.computer_empty_text), scene = ke.co.kavangi.dannex.ui.oneui.Scene.COMPUTER) }
         }
         itemsIndexed(shown, key = { _, d -> d.id }) { i, d ->
             CardSegment(i, shown.size, Modifier.animateItem()) {
@@ -225,9 +210,15 @@ fun ComputerScreen(id: String, onBack: () -> Unit, openPair: () -> Unit, openSen
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                         Text(d.file, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         if (!d.isDone) {
-                            Progress(
+                            ke.co.kavangi.dannex.ui.oneui.CometProgress(
                                 d.size?.takeIf { it > 0 }?.let { d.downloaded.toFloat() / it } ?: if (d.isRunning) null else 0f,
-                                color = if (d.status == Status.ERROR) Ddm.colors.bad else if (d.isRunning) Ddm.colors.accent else Ddm.colors.textSecondary,
+                                flow = when {
+                                    d.status == Status.ERROR -> ke.co.kavangi.dannex.ui.oneui.Flow.ERROR
+                                    d.isRunning -> ke.co.kavangi.dannex.ui.oneui.Flow.RUNNING
+                                    d.status == Status.QUEUED -> ke.co.kavangi.dannex.ui.oneui.Flow.WAITING
+                                    else -> ke.co.kavangi.dannex.ui.oneui.Flow.PAUSED
+                                },
+                                pace = ke.co.kavangi.dannex.ui.phone.paceOf(d.speed),
                             )
                         }
                         Text(

@@ -109,6 +109,15 @@ android {
         unitTests {
             isIncludeAndroidResources = true
             isReturnDefaultValues = true
+            // The screens' pictures (src/test/.../ui/shots): -PddmShots=<folder> draws them
+            // there; without it those tests are skipped, so the everyday run stays fast.
+            val shots = providers.gradleProperty("ddmShots").orNull
+            all { test ->
+                if (shots != null) {
+                    test.systemProperty("ddm.shots", file(shots).absolutePath)
+                    test.outputs.upToDateWhen { false }
+                }
+            }
         }
     }
 

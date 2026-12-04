@@ -1,10 +1,8 @@
 package ke.co.kavangi.dannex.ui.oneui
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -46,10 +44,11 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
@@ -63,13 +62,15 @@ import ke.co.kavangi.dannex.ui.theme.Ddm
 /** Cards and rows keep to a readable width on tablets and in landscape. */
 val Readable = Modifier.widthIn(max = 720.dp).fillMaxWidth()
 
-/** A card holding rows, as One UI groups its settings. */
+/** A card holding rows: a step above the page (a hairline round it on the light page). */
 @Composable
 fun Card(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    val c = Ddm.colors
     Column(
         Readable.then(modifier).padding(horizontal = 12.dp, vertical = 6.dp)
             .clip(CardShape)
-            .background(Ddm.colors.card),
+            .background(c.card)
+            .then(if (c.dark) Modifier else Modifier.border(0.7.dp, c.divider, CardShape)),
         content = content,
     )
 }
@@ -80,7 +81,8 @@ fun Card(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> U
  */
 @Composable
 fun CardSegment(index: Int, count: Int, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    val r = 26.dp
+    val r = 22.dp
+    val c = Ddm.colors
     val shape = RoundedCornerShape(
         topStart = if (index == 0) r else 0.dp, topEnd = if (index == 0) r else 0.dp,
         bottomStart = if (index == count - 1) r else 0.dp, bottomEnd = if (index == count - 1) r else 0.dp,
@@ -89,7 +91,7 @@ fun CardSegment(index: Int, count: Int, modifier: Modifier = Modifier, content: 
         Readable.then(modifier)
             .padding(start = 12.dp, end = 12.dp, top = if (index == 0) 6.dp else 0.dp, bottom = if (index == count - 1) 6.dp else 0.dp)
             .clip(shape)
-            .background(Ddm.colors.card),
+            .background(c.card),
     ) {
         content()
         if (index < count - 1) Divider()
@@ -101,22 +103,32 @@ fun Divider(modifier: Modifier = Modifier) {
     Box(modifier.fillMaxWidth().padding(horizontal = 20.dp).height(0.7.dp).background(Ddm.colors.divider))
 }
 
-/** A section's name above its card, small and quiet. */
+/** A section's name above its card: more room above it than below, a heading for TalkBack. */
 @Composable
-fun SectionHeader(text: String, modifier: Modifier = Modifier) {
-    Text(
-        text,
-        style = MaterialTheme.typography.labelMedium,
-        color = Ddm.colors.textSecondary,
-        modifier = Readable.then(modifier).padding(start = 32.dp, end = 32.dp, top = 18.dp, bottom = 2.dp),
-    )
+fun SectionHeader(text: String, modifier: Modifier = Modifier, trailing: (@Composable () -> Unit)? = null) {
+    Row(
+        Readable.then(modifier).padding(start = 28.dp, end = 20.dp, top = 22.dp, bottom = 4.dp).heightIn(min = 24.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text,
+            style = MaterialTheme.typography.titleSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
+            color = Ddm.colors.textSecondary,
+            modifier = Modifier.weight(1f).semantics { heading() },
+        )
+        trailing?.invoke()
+    }
 }
 
-/** A colored round badge with an icon, as One UI's settings rows lead with. */
+/** A coloured tile with an icon, as a settings row or a notice leads with: lit from above. */
 @Composable
-fun IconBadge(icon: ImageVector, tint: Color, size: Dp = 34.dp) {
-    Box(Modifier.size(size).clip(CircleShape).background(tint), contentAlignment = Alignment.Center) {
-        Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(size * 0.58f))
+fun IconBadge(icon: ImageVector, tint: Color, size: Dp = 36.dp) {
+    Box(
+        Modifier.size(size).clip(RoundedCornerShape(size * 0.34f))
+            .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(lerp(tint, Color.White, 0.18f), tint))),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(size * 0.56f))
     }
 }
 
@@ -249,13 +261,13 @@ fun DdmSwitch(checked: Boolean, onChange: ((Boolean) -> Unit)?, enabled: Boolean
     )
 }
 
-/** A thin rounded progress bar; indeterminate when [progress] is null. */
+/** A calm rounded progress bar (a place in a video, free space); indeterminate when [progress] is null. */
 @Composable
-fun Progress(progress: Float?, modifier: Modifier = Modifier, color: Color = Ddm.colors.accent) {
+fun Progress(progress: Float?, modifier: Modifier = Modifier, color: Color = Ddm.colors.amber) {
     val c = Ddm.colors
     if (progress == null) {
         LinearProgressIndicator(
-            modifier = modifier.fillMaxWidth().height(4.dp).clip(CircleShape),
+            modifier = modifier.fillMaxWidth().height(5.dp).clip(CircleShape),
             color = color,
             trackColor = c.track,
             strokeCap = StrokeCap.Round,
@@ -264,7 +276,7 @@ fun Progress(progress: Float?, modifier: Modifier = Modifier, color: Color = Ddm
         val p by animateFloatAsState(progress.coerceIn(0f, 1f), spring(stiffness = 300f), label = "progress")
         LinearProgressIndicator(
             progress = { p },
-            modifier = modifier.fillMaxWidth().height(4.dp).clip(CircleShape),
+            modifier = modifier.fillMaxWidth().height(5.dp).clip(CircleShape),
             color = color,
             trackColor = c.track,
             strokeCap = StrokeCap.Round,
@@ -290,17 +302,23 @@ fun ActionIcon(icon: ImageVector, label: String, enabled: Boolean = true, tint: 
     }
 }
 
-/** A large, quiet page for an empty list: the Comet, what is missing, what to do. */
+/** An empty list's page: a small night scene ([scene]), what is missing, what to do. */
 @Composable
-fun EmptyState(title: String, text: String, modifier: Modifier = Modifier, action: (@Composable () -> Unit)? = null) {
+fun EmptyState(
+    title: String,
+    text: String,
+    modifier: Modifier = Modifier,
+    scene: Scene = Scene.PHONE,
+    action: (@Composable () -> Unit)? = null,
+) {
     Column(
-        Readable.then(modifier).padding(horizontal = 36.dp, vertical = 28.dp),
+        Readable.then(modifier).padding(horizontal = 32.dp, vertical = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Image(painterResource(R.drawable.ddm_comet_tile), contentDescription = null, modifier = Modifier.size(88.dp))
-        Spacer(Modifier.height(4.dp))
-        Text(title, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
+        CometScene(scene, size = 156.dp)
+        Spacer(Modifier.height(2.dp))
+        Text(title, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
         Text(text, style = MaterialTheme.typography.bodyMedium, color = Ddm.colors.textSecondary, textAlign = TextAlign.Center)
         if (action != null) {
             Spacer(Modifier.height(6.dp))
@@ -309,35 +327,11 @@ fun EmptyState(title: String, text: String, modifier: Modifier = Modifier, actio
     }
 }
 
-/**
- * A placeholder row while data comes (no spinner): grey shapes where the icon and the text
- * will be, softly pulsing.
- */
+/** A placeholder row while data comes (no spinner): the row's own shape, a light sweeping over it. */
 @Composable
-fun Skeleton(modifier: Modifier = Modifier) {
-    val c = Ddm.colors
-    val pulse = androidx.compose.animation.core.rememberInfiniteTransition(label = "skeleton")
-    val alpha by pulse.animateFloat(
-        initialValue = 0.45f,
-        targetValue = 0.9f,
-        animationSpec =
-        androidx.compose.animation.core.infiniteRepeatable(
-            androidx.compose.animation.core.tween<Float>(800),
-            androidx.compose.animation.core.RepeatMode.Reverse,
-        ),
-        label = "skeleton-alpha",
-    )
-    Row(modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(c.track.copy(alpha = alpha)))
-        Spacer(Modifier.width(14.dp))
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Box(Modifier.fillMaxWidth(0.8f).height(12.dp).clip(CircleShape).background(c.track.copy(alpha = alpha)))
-            Box(Modifier.fillMaxWidth(0.5f).height(10.dp).clip(CircleShape).background(c.track.copy(alpha = alpha)))
-        }
-    }
-}
+fun Skeleton(modifier: Modifier = Modifier) = SkeletonRow(modifier, bar = false)
 
-/** One UI's filled, rounded button: the screen's main action. */
+/** The screen's main action: the comet's amber, ink on it. */
 @Composable
 fun PillButton(text: String, modifier: Modifier = Modifier, enabled: Boolean = true, icon: ImageVector? = null, onClick: () -> Unit) {
     val c = Ddm.colors
@@ -349,17 +343,17 @@ fun PillButton(text: String, modifier: Modifier = Modifier, enabled: Boolean = t
             .scale(scale)
             .heightIn(min = 52.dp)
             .clip(CircleShape)
-            .background(if (enabled) c.accent else c.track)
+            .background(if (enabled) c.action else c.track)
             .clickable(interactionSource = source, indication = null, enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(horizontal = 28.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
     ) {
         if (icon != null) {
-            Icon(icon, contentDescription = null, tint = if (enabled) c.onAccent else c.textSecondary, modifier = Modifier.size(20.dp))
+            Icon(icon, contentDescription = null, tint = if (enabled) c.onAction else c.textSecondary, modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(8.dp))
         }
-        Text(text, style = MaterialTheme.typography.labelLarge, color = if (enabled) c.onAccent else c.textSecondary)
+        Text(text, style = MaterialTheme.typography.labelLarge, color = if (enabled) c.onAction else c.textSecondary, textAlign = TextAlign.Center)
     }
 }
 
@@ -381,7 +375,7 @@ fun SoftButton(text: String, modifier: Modifier = Modifier, enabled: Boolean = t
             Icon(icon, contentDescription = null, tint = c.accent, modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(8.dp))
         }
-        Text(text, style = MaterialTheme.typography.labelLarge, color = if (enabled) c.accent else c.textSecondary)
+        Text(text, style = MaterialTheme.typography.labelLarge, color = if (enabled) c.accent else c.textSecondary, textAlign = TextAlign.Center)
     }
 }
 
@@ -401,6 +395,7 @@ fun FilterChip(text: String, selected: Boolean, onClick: () -> Unit) {
             .then(if (selected) Modifier else Modifier.border(0.7.dp, c.divider, CircleShape))
             .clickable(role = Role.Tab, onClick = onClick)
             .semantics { contentDescription = text }
-            .padding(horizontal = 16.dp, vertical = 9.dp),
+            .heightIn(min = 40.dp)
+            .padding(horizontal = 16.dp, vertical = 10.dp),
     )
 }
