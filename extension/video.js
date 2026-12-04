@@ -174,7 +174,9 @@
     style.textContent = CSS;
     shadow.appendChild(style);
   }
-  shadow.innerHTML += MARKUP;
+  // Parsed and added, never assigned as HTML: the markup is a constant (video/look.js), and
+  // addons.mozilla.org's review accepts innerHTML of a literal only.
+  shadow.append(...new DOMParser().parseFromString(MARKUP, "text/html").body.childNodes);
   shadow.querySelector(".go img").src = LOGO;
   const pill = shadow.querySelector(".pill");
   const go = shadow.querySelector(".go");
