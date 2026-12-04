@@ -159,6 +159,7 @@ cp -a "$system/." %{buildroot}/
 /usr/bin/dannexdownloadmanager-cli
 /usr/bin/dannexdownloadmanager-mcp
 /usr/share/applications/dannexdownloadmanager.desktop
+/usr/share/applications/dannex-player.desktop
 /usr/share/icons/hicolor/256x256/apps/dannexdownloadmanager.png
 /usr/share/dannexdownloadmanager
 /usr/share/doc/dannexdownloadmanager
