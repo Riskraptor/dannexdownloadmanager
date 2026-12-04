@@ -121,6 +121,8 @@ These ship in a later version, when they're ready.
   Default apps, Linux at once), Tasks → Play a file, the rest of the folder after it
 - ✅ The browser extension's toolbar button: one click turns DDM off or on again, with no panel
   in between; this page's video and all its links are on the button's right-click menu
+- ✅ The extension on Firefox Add-ons (addons.mozilla.org): Add to Firefox installs it for good, and
+  Firefox keeps it updated; DDM's window for adding the extension opens its page
 - ✅ Dannex for Android's card: once after the update, in the main window's corner, a QR code
   that installs the phone app and Pair a phone...; Help → Dannex for Android... shows it again
 - ✅ Unfinished downloads wait in DDM's own temporary folder, as in IDM: your folders show only
@@ -268,6 +270,6 @@ person who reported it can make.
 
 ### Waiting on outside accounts
 
-- 📋 The extension in Firefox Add-ons and Microsoft Edge Add-ons: one form per store
+- 📋 The extension in Microsoft Edge Add-ons: one form for its store
   ([PUBLISHING.md](PUBLISHING.md)); Edge already installs it from the Chrome Web Store
 - 📋 The Safari extension and the Mac version signed with an Apple Developer ID

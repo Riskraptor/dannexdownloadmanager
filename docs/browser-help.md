@@ -97,7 +97,7 @@ Downloads still work. DDM came with a newer extension, and the status page says 
 
 - **From the Chrome Web Store:** the browser updates it by itself within a few hours. **Check for updates** on the status page asks now.
 - **Loaded from DDM's folder:** DDM's update replaced the files there, but the browser runs the copy it loaded until you reload it. **Reload the extension** on the status page does that (or the reload arrow on the browser's extensions page).
-- **Firefox:** install the new `extension\ddm-firefox.xpi` from DDM's folder as you installed this one, until Firefox installs it from addons.mozilla.org and updates it itself.
+- **Firefox:** from addons.mozilla.org, Firefox updates it by itself. A copy installed from DDM's folder (`extension\ddm-firefox.xpi`) doesn't: remove it in `about:addons` and add it from [its page](https://addons.mozilla.org/firefox/addon/dannex-download-manager/) instead.
 
 ## Two copies of the extension in one browser {#two-copies}
 
@@ -143,7 +143,7 @@ In Chrome, Edge and Brave you can limit an extension to some sites (right-click 
 
 ## Firefox forgets the extension after a restart {#firefox-temporary}
 
-An add-on loaded with **Load Temporary Add-on** (from `about:debugging`) is removed when Firefox closes; its status page says so. Until Dannex's add-on is on addons.mozilla.org (on its way), Firefox Developer Edition, Nightly and ESR can keep it: set `xpinstall.signatures.required` to `false` in `about:config` and install `extension\ddm-firefox.xpi` with **Install Add-on From File…** in `about:addons` ([Browser integration](browser-integration.md#firefox)). Once it is listed there, install it from its page instead: Firefox keeps that one, and updates it.
+An add-on loaded with **Load Temporary Add-on** (from `about:debugging`) is removed when Firefox closes; its status page says so. Add it from [its page on addons.mozilla.org](https://addons.mozilla.org/firefox/addon/dannex-download-manager/) instead (**Add to Firefox**): Firefox keeps that one, and updates it ([Browser integration](browser-integration.md#firefox)).
 
 ## Linux: Flatpak and Snap browsers {#linux-sandbox}
 

@@ -92,7 +92,7 @@ Browser integration is set up by DDM itself at each start (the browsers installe
 
 If DDM is already running, the setup has it save and close by itself: nothing to close by hand. To update, use **Help → Check for updates → Update now**, or run the setup of the new version; your list and settings stay.
 
-Browser integration needs one more step in each browser: adding the extension. In Chrome, Edge, Brave, Opera and Vivaldi it comes from the Chrome Web Store: DDM's **Add Dannex Download Manager to your browser** window opens its page, where **Add to Chrome** installs it, and the browser keeps it up to date. Firefox takes it as a file from DDM's `extension` folder until addons.mozilla.org lists it (on its way). [Browser integration](browser-integration.md) shows how.
+Browser integration needs one more step in each browser: adding the extension. In Chrome, Edge, Brave, Opera and Vivaldi it comes from the Chrome Web Store: DDM's **Add Dannex Download Manager to your browser** window opens its page, where **Add to Chrome** installs it, and the browser keeps it up to date. Firefox takes it from addons.mozilla.org, the same way (**Add to Firefox**). [Browser integration](browser-integration.md) shows how.
 
 ### Uninstall
 

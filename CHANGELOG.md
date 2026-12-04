@@ -11,7 +11,7 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
   look. Its own downloads (several connections, resumed after a restart, Wi-Fi only if you like, a
   schedule, folders per kind of file), torrents that play while they download, and Dannex Player
   with gestures, subtitles and picture in picture. A widget, a Quick Settings tile, and updates
-  from GitHub.
+  that download by themselves and install with a tap.
 - **Your computers, from anywhere:** pair a phone with the QR code in **Options → Remote**, and it
   reaches DDM at home or on mobile data, behind any router, with nothing to set up. Add downloads,
   search torrents, and play the computer's downloads on the phone, even one still downloading.
@@ -73,6 +73,8 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
   own controls, and a torrent's start says how many peers it waits for.
 - **The extension's button:** one click turns DDM off or on, like IDM's, with no panel in
   between. The page's video and all its links are on its right-click menu.
+- **Firefox:** the extension is on addons.mozilla.org: **Add to Firefox** installs it for good,
+  and Firefox keeps it updated. DDM's window for adding the extension opens its page.
 
 ### Languages
 

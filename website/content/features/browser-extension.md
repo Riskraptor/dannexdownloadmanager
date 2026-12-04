@@ -46,8 +46,8 @@ off in **Options**.
 Install DDM with its setup and keep **Set up browser integration** ticked. Then add the
 extension: Chrome, Edge, Brave, Opera and Vivaldi take it from the Chrome Web Store, and the
 browser keeps it updated; DDM's **Add Dannex Download Manager to your browser** window opens
-its page in each. Firefox 140 or later takes the copy that comes with DDM, until
-addons.mozilla.org lists it.
+its page in each. Firefox 140 or later takes it from addons.mozilla.org, and keeps it
+updated too.
 
 Some limits, plainly: the portable copy can't connect to a browser, since it writes nothing
 outside its folder.

@@ -55,11 +55,11 @@ Open Windows **Settings → Apps**, find Dannex Download Manager and choose Unin
 
 ### Which browsers does it work with? {#browsers}
 
-Firefox, Google Chrome, Microsoft Edge, Brave, Opera and Vivaldi, through the DDM browser extension (from the Chrome Web Store; for Firefox it comes with DDM, until addons.mozilla.org lists it), and browsers built on them: Zen and LibreWolf, Helium. The extension hands downloads to DDM with their cookies and referrer, so files behind a sign-in still work, and it adds **Download with DDM** to the right-click menu and a **Download video** button over videos. See [Browser integration](/help/browser-integration.html).
+Firefox, Google Chrome, Microsoft Edge, Brave, Opera and Vivaldi, through the DDM browser extension (from the Chrome Web Store, and for Firefox from addons.mozilla.org), and browsers built on them: Zen and LibreWolf, Helium. The extension hands downloads to DDM with their cookies and referrer, so files behind a sign-in still work, and it adds **Download with DDM** to the right-click menu and a **Download video** button over videos. See [Browser integration](/help/browser-integration.html).
 
 ### How do I install the browser extension? {#install-extension}
 
-Install DDM with the setup and keep **Set up browser integration** ticked. In Chrome, Edge, Brave, Opera and Vivaldi, add the extension from the Chrome Web Store: DDM's **Add Dannex Download Manager to your browser** window opens its page, where **Add to Chrome** installs it, and the browser keeps it up to date. Firefox installs only add-ons Mozilla has signed, so until Dannex's is on addons.mozilla.org it takes the file `extension\ddm-firefox.xpi` in Firefox Developer Edition, Nightly or ESR, or until Firefox closes in any Firefox. The [tutorial](/help/guide-catch-browser-downloads.html) walks through each.
+Install DDM with the setup and keep **Set up browser integration** ticked. In Chrome, Edge, Brave, Opera and Vivaldi, add the extension from the Chrome Web Store: DDM's **Add Dannex Download Manager to your browser** window opens its page, where **Add to Chrome** installs it, and the browser keeps it up to date. In Firefox, add it from addons.mozilla.org (**Add to Firefox**); Firefox keeps it up to date too. The [tutorial](/help/guide-catch-browser-downloads.html) walks through each.
 
 ### Why doesn't DDM take over my download? {#not-catching}
 

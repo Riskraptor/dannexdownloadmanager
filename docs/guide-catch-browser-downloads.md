@@ -44,10 +44,7 @@ That copy updates with DDM: a new DDM replaces its files, and the browser uses t
 
 ## In Firefox
 
-Firefox installs only add-ons signed by Mozilla, and Dannex's add-on isn't listed on addons.mozilla.org yet. Until it is:
-
-- **Firefox Developer Edition, Nightly or ESR:** open `about:config`, set `xpinstall.signatures.required` to `false`, then open `about:addons`, click the gear, **Install Add-on From File…**, and choose `extension\ddm-firefox.xpi` in DDM's folder.
-- **Any Firefox, until it closes:** open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on…** and choose the same `extension\ddm-firefox.xpi`.
+Open [Dannex Download Manager on addons.mozilla.org](https://addons.mozilla.org/firefox/addon/dannex-download-manager/) (DDM's **Add Dannex Download Manager to your browser** window opens it) and click **Add to Firefox**, then **Add** when Firefox asks. Firefox keeps it up to date from then on.
 
 Then click a download link, for example a ZIP or an EXE: DDM opens **Download File Info**. Click **Start Download**.
 

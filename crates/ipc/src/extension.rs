@@ -17,9 +17,9 @@ pub const STORE_LISTED: bool = true;
 /// Its IDs in Microsoft Edge Add-ons and Opera add-ons, which give their own; placeholders until
 /// listed there, never served then (`valid_id`).
 pub const OTHER_STORE_IDS: [&str; 2] = ["EDGE_ADDONS_ID_PENDING", "OPERA_ADDONS_ID_PENDING"];
-/// The Firefox add-on's page on addons.mozilla.org, once it is listed there (Firefox then installs
-/// and updates it from there); empty until then, and [`firefox_page`] is `None`.
-pub const FIREFOX_PAGE: &str = "";
+/// The Firefox add-on's page on addons.mozilla.org: listed since 2.1.0's review (Firefox installs
+/// and updates it from there). Empty would mean not listed, and [`firefox_page`] `None`.
+pub const FIREFOX_PAGE: &str = "https://addons.mozilla.org/firefox/addon/dannex-download-manager/";
 
 /// The Firefox add-on's page, once listed.
 pub fn firefox_page() -> Option<&'static str> {
