@@ -31,7 +31,8 @@
       const og = location.href === landedAt ? document.querySelector('meta[property="og:title"]')?.content : "";
       // A sound: what its player says it plays (its Media Session), which names it best on a music
       // site, whose page is often a list or the site's home.
-      const track = v && ctx.isAudio(v) ? ctx.sessionTitle() : "";
+      // Else what its player's bar names it (the track's own link there), for a sound on a bar.
+      const track = v && ctx.isAudio(v) ? ctx.sessionTitle() || (v === ctx.DOCK ? ctx.barTitle() : "") : "";
       const title = (track || og || document.title || "").trim();
       const duration = v && Number.isFinite(v.duration) && v.duration > 0 ? v.duration : 0;
       const poster = v && /^https?:/i.test(v.poster || "") ? v.poster : "";

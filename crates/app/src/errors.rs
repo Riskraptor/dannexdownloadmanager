@@ -299,6 +299,8 @@ pub fn video(f: &mdm_tools::video::Failure, url: &url::Url) -> String {
         F::Disk => t("The disk refused the video's pieces (full, or the drive removed?). Make room, then Resume.").to_owned(),
         // i18n: a video's download failed at its end: ffmpeg couldn't join the picture and the sound, or convert the sound (MP3…); the streams are kept
         F::Merge => t("The picture and the sound couldn't be joined (or the sound converted). Its streams are kept: Resume tries again; another quality may do.").to_owned(),
+        // i18n: a video's or song's download failed: the server that gives the stream's key (which unlocks its pieces) refused DDM; DDM's button is the one the browser extension shows over the player
+        F::KeyRefused => t("The stream's key was refused to DDM. Play it again in the browser and use DDM's button over the player: the page hands its key over.").to_owned(),
         F::Tool(e) => crate::videodlg::plain_lookup_error(e, false, None, url.as_str()),
     }
 }

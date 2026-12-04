@@ -105,6 +105,10 @@ These ship in a later version, when they're ready.
 
 ### Done for the next version
 
+- ✅ Streams locked with a key (Boomplay's songs and other music sites): the key asked for as the
+  page asks and handed to DDM, each request with the cookies the browser keeps for its own site,
+  songs named by their own title, progress honest to the end; a public list of the sites checked
+  (docs/sites-checked.md)
 - ✅ LAN Boost over a network cable plugged straight between two computers, used first while it
   answers; the Pair window lists a computer once
 - ✅ Torrents between your paired computers: a torrent you add asks your other DDMs whether they

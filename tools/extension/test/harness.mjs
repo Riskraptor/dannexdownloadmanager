@@ -224,7 +224,7 @@ export function fakeApi({
       onAuthRequired: event("authRequired"),
     },
     scripting: {
-      executeScript: async ({ func, args }) => {
+      executeScript: async ({ func, args, target }) => {
         if (func && func.name === "playingAt") {
           if (playing === undefined) throw new Error("Cannot access contents of the page");
           return [{ result: playing }];
@@ -236,6 +236,11 @@ export function fakeApi({
         // The files' headers, read by the extension's own function (as in the page) from `served`.
         if (func && func.name === "mediaHead") {
           calls.push(["mediaHead", args[0]]);
+          return [{ result: await func(...args) }];
+        }
+        // A stream's keys, asked for in the player's frame (`target`), from `served`.
+        if (func && func.name === "pageKeys") {
+          calls.push(["pageKeys", args[0], target]);
           return [{ result: await func(...args) }];
         }
         return func ? [{ result: ["https://x/1.zip", "https://x/2.zip"] }] : [];
@@ -302,7 +307,7 @@ async function fakeFetch(url, opts) {
       r.read += 1024;
     },
   });
-  return { ok: (r.status || 200) < 300, status: r.status || 200, headers: { get: () => null }, body, text: async () => r.body, json: async () => JSON.parse(r.body) };
+  return { ok: (r.status || 200) < 300, status: r.status || 200, url: r.url || String(url), headers: { get: () => null }, body, text: async () => r.body, json: async () => JSON.parse(r.body), arrayBuffer: async () => bytes.slice().buffer };
 }
 
 // What background.js wrote to the console as an error or a warning (#42: none, granted or not).

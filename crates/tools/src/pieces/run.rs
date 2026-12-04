@@ -14,6 +14,9 @@ pub struct Job {
     /// The host the stream's cookie is for (its playlist's): pieces and keys on another host
     /// get none, as the browser's would.
     pub cookie_host: Option<String>,
+    /// The browser that played the stream: each request gets the cookies it keeps for that
+    /// request's host (over `headers`' one cookie), as its own requests would.
+    pub browser: Option<Browser>,
     /// The engine's options: its client, the limit for all downloads, the connections, retries.
     pub opts: mdm_engine::Options,
     /// The download's own speed limit.
@@ -72,6 +75,8 @@ struct Run {
     headers: HeaderMap,
     /// The stream's cookie and the host it goes to.
     cookie: Option<(String, HeaderValue)>,
+    /// The browser's cookies, for each request's host.
+    browser: Option<Browser>,
     pieces: Mutex<Vec<Piece>>,
     source: Mutex<Option<Url>>,
     /// Bumped when the list is asked again: a piece of an older list asks again with the new.
@@ -100,15 +105,44 @@ struct Run {
 }
 
 impl Run {
-    /// The headers for a request to `url`: the cookie only to its own host.
+    /// The headers for a request to `url`: the cookies the browser keeps for its host (from its
+    /// jar), else the stream's cookie, only to its own host.
     fn headers_for(&self, url: &Url) -> HeaderMap {
         let mut h = self.headers.clone();
-        if let Some((host, c)) = &self.cookie
+        let jar = self
+            .browser
+            .as_ref()
+            .filter(|b| !b.jar.is_empty())
+            .and_then(|b| b.cookie_for(url))
+            .and_then(|c| HeaderValue::from_str(&c).ok());
+        if let Some(c) = jar {
+            h.insert(reqwest::header::COOKIE, c);
+        } else if let Some((host, c)) = &self.cookie
             && url.host_str().is_some_and(|u| u.eq_ignore_ascii_case(host))
         {
             h.insert(reqwest::header::COOKIE, c.clone());
         }
         h
+    }
+
+    /// What a request to `url` carried, for a refusal's line: "with the page's Referer and 2
+    /// cookies".
+    fn carried(&self, url: &Url) -> String {
+        let h = self.headers_for(url);
+        let mut what = Vec::new();
+        if h.contains_key(reqwest::header::REFERER) {
+            what.push("the page's Referer".to_owned());
+        }
+        let cookies = h
+            .get(reqwest::header::COOKIE)
+            .and_then(|c| c.to_str().ok())
+            .map_or(0, |c| c.split(';').filter(|p| p.contains('=')).count());
+        what.push(match cookies {
+            0 => "no cookie".to_owned(),
+            1 => "1 cookie".to_owned(),
+            n => format!("{n} cookies"),
+        });
+        format!("asked with {}", what.join(" and "))
     }
 
     /// The list and its keys as they are, kept with the pieces.
@@ -175,6 +209,7 @@ pub async fn download(job: Job) -> Ended {
         path,
         mut headers,
         cookie_host,
+        browser,
         opts,
         limiter,
         cancel,
@@ -256,6 +291,7 @@ pub async fn download(job: Job) -> Ended {
         client,
         headers,
         cookie,
+        browser,
         pieces: Mutex::new(pieces),
         source: Mutex::new(source),
         generation: AtomicU64::new(0),
@@ -561,6 +597,16 @@ async fn key_of(run: &Run, uri: &Url) -> Result<[u8; 16], PieceError> {
         Some(Err(e)) => return Err(PieceError::KeyRefused(e.clone())),
         None => {}
     }
+    // The key as the browser's page got it: nothing to ask.
+    if let Some(k) = given(uri) {
+        run.shared.note(format!(
+            "The key from {}: the browser's, as its page got it",
+            uri.host_str().unwrap_or("?")
+        ));
+        keys.insert(uri.clone(), Ok(k));
+        run.keep(&keys);
+        return Ok(k);
+    }
     let resp = run
         .client
         .get(uri.clone())
@@ -572,6 +618,11 @@ async fn key_of(run: &Run, uri: &Url) -> Result<[u8; 16], PieceError> {
     if !status.is_success() {
         return Err(match refused(&resp, "the key") {
             PieceError::Dead(e) => {
+                let e = format!(
+                    "{e} ({}, {})",
+                    uri.host_str().unwrap_or("?"),
+                    run.carried(uri)
+                );
                 keys.insert(uri.clone(), Err(e.clone()));
                 PieceError::KeyRefused(e)
             }
@@ -753,5 +804,7 @@ async fn fetch_piece(run: &Run, c: usize, i: usize, piece: &Piece) -> Result<(),
     // decrypted) is what the stream's size is made of.
     run.shared.whole_bytes.fetch_add(size, Ordering::Relaxed);
     run.shared.whole.fetch_add(1, Ordering::Relaxed);
+    // Whole: nothing more to come of it (a server that gave no length says so now).
+    run.shared.each.lock().unwrap()[i] = (got, Some(got));
     Ok(())
 }

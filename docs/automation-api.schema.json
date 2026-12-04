@@ -721,6 +721,13 @@
           "description": "`/startup` (beyond IDM): started with the session (Options → General → Launch on\nstartup, or the installer's \"Start when Windows starts\", #226), or by the browser's native\nhost for a download it hands over: DDM starts in the notification area, its window hidden.\nChanges nothing in a running app.",
           "type": "boolean"
         },
+        "stream_keys": {
+          "description": "From the browser: the AES-128 keys of the stream handed over, as its page got them\n(asked as the page, with its session and its bot check's cookie): DDM's pieces take them\ninstead of asking a key server that may refuse a program. An older extension sends none.",
+          "items": {
+            "$ref": "#/$defs/StreamKey"
+          },
+          "type": "array"
+        },
         "token": {
           "description": "The `token` from ipc.json (it changes at every start of the app).",
           "type": "string"
@@ -1066,6 +1073,20 @@
         "id",
         "why"
       ],
+      "type": "object"
+    },
+    "StreamKey": {
+      "description": "A stream's key as the browser's page got it ([`Command::stream_keys`]): its address (as the\nplaylist names it, resolved) and its 16 bytes in hex.",
+      "properties": {
+        "key": {
+          "default": "",
+          "type": "string"
+        },
+        "url": {
+          "default": "",
+          "type": "string"
+        }
+      },
       "type": "object"
     },
     "UploadStart": {

@@ -5937,6 +5937,9 @@
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: the start page gave nothing
 	The start page could not be read.	The start page could not be read.
+#. text in errors.rs
+#. a video's or song's download failed: the server that gives the stream's key (which unlocks its pieces) refused DDM; DDM's button is the one the browser extension shows over the player
+	The stream's key was refused to DDM. Play it again in the browser and use DDM's button over the player: the page hands its key over.	The stream's key was refused to DDM. Play it again in the browser and use DDM's button over the player: the page hands its key over.
 #. text in crashui.rs
 #. crash report window: the symbols couldn't be downloaded; the report still works
 	The symbols couldn't be fetched: some lines of the report show addresses instead of names (the developers can still read them).	The symbols couldn't be fetched: some lines of the report show addresses instead of names (the developers can still read them).

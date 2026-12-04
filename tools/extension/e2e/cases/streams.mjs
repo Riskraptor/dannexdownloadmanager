@@ -147,4 +147,53 @@ export const STREAM_CASES = {
     if (!/started, read by DDM itself \(no yt-dlp\)/.test(log)) throw new Error("the download wasn't DDM's own (its log line is missing)");
     return `click to DDM's rows ${rowsMs} ms (${m.rows.map((r) => r.name).join(", ")}); "${row.name}" picked; ${pieces} pieces as pictures from the other host, ${dropped} answers dropped while the network was gone, complete ${doneMs} ms after Start Download as ${path.basename(done.path)} (${size} bytes, the stream's own); the one-time page asked once (the browser's), no yt-dlp`;
   },
+
+  // A song's stream locked with AES-128 whose key server answers only the page (#owner,
+  // Boomplay: "the key: the server answered 403"): the key wants the site's session cookie (set
+  // by the page) and a browser's request (Sec-Fetch-Mode: a bot check that lets no program
+  // through). The extension asks for the key in the player's frame, as the page does, and hands it
+  // over with the stream; DDM's pieces take it and ask no key server: the download completes,
+  // decrypted.
+  async tubekey(t) {
+    if (!WIN) throw new Skip(NO_UIA);
+    const s = t.session;
+    const id = `e2ekey${t.name}${Date.now() % 1000000}`;
+    const pieces = 30;
+    const q = `pieces=${pieces}&ext=ts&aes=1&key_cookie=1&key_browser=1&once=0`;
+    await clearLog();
+    const logAt = logFrom().length;
+    await s.navigate(`${LAB}/tube/_stream?id=${id}&${q}`);
+    const state = await until("the tube's player", 15000, () => s.evaluate("document.body.dataset.stream || ''"));
+    if (state !== "done") throw new Error(`the page's player: ${state}`);
+    const v = await rect(s, "#player");
+    const b = await hover(s, v);
+    if (!b) throw new Error("no button over the tube's player");
+    const before = new Set((await mdmList()).map((d) => d.id));
+    await s.mouse(await mainPart(s, b), (b.t + b.b) / 2, "click");
+    const m = await until("the stream's qualities in the menu", 30000, async () => {
+      const p = await s.picks("row");
+      if (p && !p.busy && !p.rows.length) throw new Error(`the menu shows no qualities: "${p.note}"`);
+      return p && p.rows.length && !p.busy ? p : null;
+    });
+    const row = m.rows.find((r) => /\b720p\b/.test(r.name)) || m.rows[0];
+    await sleep(400);
+    const pid = appPid();
+    await s.mouse(row.x, row.y, "click");
+    fs.mkdirSync(path.join(downloads, "Video"), { recursive: true });
+    await until("Download File Info", 15000, () => fileInfoReady(pid) === true);
+    if (!fileInfoReady(pid, true)) throw new Error("Start Download couldn't be pressed");
+    const item = await until("the song in DDM's list", 15000, async () => (await mdmList()).find((d) => !before.has(d.id)));
+    const done = await until("the song downloaded", 60000, async () => {
+      const d = (await mdmList()).find((x) => x.id === item.id);
+      if (d && d.status === "Error") throw new Error(`failed: ${d.error}`);
+      return d && d.status === "Complete" ? d : null;
+    });
+    const size = fs.statSync(done.path).size;
+    if (size !== pieces * PIECE_LEN) throw new Error(`${done.path}: ${size} bytes, not the stream's ${pieces * PIECE_LEN} decrypted`);
+    const keys = (await (await fetch(`${LAB}/_log`)).json()).filter((e) => e.path === `/tube/${id}/key.bin`);
+    if (!keys.some((e) => e.status === 200)) throw new Error("the page's own request for the key never got it");
+    const log = logFrom(logAt);
+    if (!/handed over 1 stream key/.test(log)) throw new Error("the app was handed no key (its log line is missing)");
+    return `the key asked ${keys.length} time(s) (${keys.map((e) => e.status).join(", ")}): the page's own request got it and the extension handed it over; ${pieces} encrypted pieces decrypted into ${path.basename(done.path)} (${size} bytes)`;
+  },
 };

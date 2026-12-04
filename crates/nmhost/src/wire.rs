@@ -19,6 +19,9 @@ pub(super) struct Message {
     /// The same cookies with their domains and flags (`mdm_ipc::Command::cookie_jar`); an older
     /// extension sends none.
     pub(super) cookie_jar: Vec<mdm_ipc::BrowserCookie>,
+    /// The stream's keys as its page got them (`mdm_ipc::Command::stream_keys`); an older
+    /// extension sends none.
+    pub(super) stream_keys: Vec<mdm_ipc::StreamKey>,
     pub(super) user_agent: Option<String>,
     /// `navigator.userAgentData` brands: Brave and Opera name themselves there, not in the
     /// User-Agent; Firefox's forks add the name `runtime.getBrowserInfo` gives ("Zen").

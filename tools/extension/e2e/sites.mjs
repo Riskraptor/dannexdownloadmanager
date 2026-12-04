@@ -30,6 +30,13 @@ export const SITES = [
   { name: "youtube-music", url: "https://music.youtube.com/watch?v=aqz-KE-bpKQ", audio: true },
   { name: "soundcloud", url: "https://soundcloud.com/forss/flickermood", play: [".fullHero__playButton .sc-button-play", ".sound__header .sc-button-play", ".sc-button-play", '[class*="playButton"]', 'button[title="Play"]'], audio: true },
   { name: "boomplay", url: "https://www.boomplay.com/", find: 'a[href*="/songs/"]', play: [".playBtn", ".btn_play", 'button[class*="play" i]', '[class*="play" i][role="button"]'], audio: true },
+  { name: "bandcamp", url: "https://bandcamp.com/discover", find: 'a[href*=".bandcamp.com/album/"], a[href*=".bandcamp.com/track/"]', play: [".playbutton", ".play-btn", 'button[aria-label*="Play" i]'], audio: true },
+  { name: "mixcloud", url: "https://www.mixcloud.com/discover/", find: 'a[href^="https://www.mixcloud.com/"][href*="/"][data-testid*="title" i], main a[href^="/"][href$="/"]', audio: true },
+  { name: "audiomack", url: "https://audiomack.com/trending-now", find: 'a[href*="/song/"]', play: ['button[aria-label*="Play" i]', '[class*="play" i] button', 'button[class*="play" i]'], audio: true },
+  { name: "archive-audio", url: "https://archive.org/details/MLKDream", play: [".jw-icon-display", 'button[aria-label*="Play" i]', ".iconochive-play"], audio: true },
+  // A player of a stream locked with AES-128 (a plain key, as Boomplay's songs; hls.js's own demo
+  // page, its public test stream).
+  { name: "hlsjs-aes", url: "https://hlsjs.video-dev.org/demo/?src=https%3A%2F%2Fplayertest.longtailvideo.com%2Fadaptive%2Foceans_aes%2Foceans_aes.m3u8" },
   { name: "vimeo", url: "https://vimeo.com/76979871" },
   // Its video pages hold the player in a frame of another site, which this case can't look into: the
   // player's own page instead (frames themselves: the lab's iframe pages, the video case).
@@ -44,6 +51,7 @@ export const SITES = [
   { name: "videojs", url: "https://videojs.com/advanced/" },
   { name: "jwplayer", url: "https://www.jwplayer.com/developers/web-player-demos/" },
   { name: "dw-news", url: "https://www.dw.com/en/live-tv/s-100825" },
+  { name: "nhk-world", url: "https://www3.nhk.or.jp/nhkworld/en/live/" },
   { name: "npr-podcast", url: "https://www.npr.org/podcasts/510289/planet-money", play: ['[class*="audio-module-listen"]', 'button[aria-label^="Play" i]', ".audio-module-controls-play", 'button[data-metrics-action*="play" i]'], audio: true },
   { name: "somafm-radio", url: "https://somafm.com/player/#/now-playing/groovesalad", play: ['button[aria-label*="Play" i]', ".play-button", 'button[title*="Play" i]'], audio: true },
   { name: "w3s-video", url: "https://www.w3schools.com/html/html5_video.asp" },
@@ -120,6 +128,17 @@ export async function oneSite(s, site, r) {
     }
   };
   await sleep(3000);
+  // A bot check in place of the page (Cloudflare's "Just a moment...", a CAPTCHA): a person's
+  // browser passes it; a headless one is stopped, and nothing here tries to get past it.
+  // (Its title, or the page's first words: Vimeo's keeps its own title over "Verify to continue".)
+  const blocked = async () =>
+    /^(just a moment|attention required|verify you are human|access denied)/i.test(String(await s.evaluate("document.title").catch(() => "")).trim()) ||
+    /\b(verify to continue|confirm that you('|’)re a human|verify you are human|checking if the site connection is secure)\b/i.test(String(await s.evaluate("document.body ? document.body.innerText.slice(0, 2000) : ''").catch(() => "")));
+  if (await blocked()) {
+    r.notes.push("the site's bot check stops a headless browser (not passed: check it in a person's browser)");
+    r.blocked = true;
+    return;
+  }
   await decline();
   if (site.find) {
     const href = await until(`a link ${site.find}`, 12000, () => s.evaluate(`(() => { const a = [...document.querySelectorAll(${JSON.stringify(site.find)})].find((a) => a.getBoundingClientRect().width > 0); return a ? a.href : ""; })()`)).catch(() => "");

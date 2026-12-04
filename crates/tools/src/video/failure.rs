@@ -19,6 +19,9 @@ pub enum Failure {
     Disk,
     /// ffmpeg couldn't join the picture and the sound, or convert the sound.
     Merge,
+    /// The stream's key was refused to DDM (its server wants what only the browser's page has),
+    /// even after a fresh list.
+    KeyRefused,
     /// yt-dlp's own error (its words).
     Tool(String),
 }
@@ -61,6 +64,9 @@ pub fn failure_of(text: &str) -> Failure {
         || lower.contains("connection dropped")
     {
         return Failure::Network;
+    }
+    if lower.contains("key was refused") || lower.starts_with("the key:") {
+        return Failure::KeyRefused;
     }
     if lower.contains("the stream's addresses expired") {
         return Failure::Expired;

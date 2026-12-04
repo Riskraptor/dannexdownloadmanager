@@ -523,3 +523,134 @@ function isoSeconds(d) {
   const m = /P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:([\d.]+)S)?/.exec(d || "") || [];
   return (+m[1] || 0) * 86400 + (+m[2] || 0) * 3600 + (+m[3] || 0) * 60 + (+m[4] || 0);
 }
+
+// ---- a stream's keys, as its page gets them -----------------------------------------------------
+
+// An HLS stream locked with AES-128 (a plain key, not DRM) has its key on a server that may answer
+// only the page's own requests: behind the site's session, its bot check's cookie, a key address
+// signed for a moment, or one that answers once. The keys the stream's playlists name are asked
+// for in the player's own frame, as its player asks for them (the page's origin, its cookies, the
+// browser's cache: a key the player just got comes from there, as it got it), and go to the app
+// with the stream (`streamKeys`), which then needs to ask no key server. Bounded: the master
+// playlist's first STREAM_VARIANTS variants and renditions, STREAM_KEYS keys.
+const STREAM_VARIANTS = 6;
+const STREAM_KEYS = 8;
+const streamKeysKept = new Map(); // stream address -> {at, urls}
+const KEYS_KEPT_MS = 60000;
+
+// Is `src` an HLS stream: its address says so, or the tab loaded it as one (a playlist served
+// without .m3u8). A file or a DASH manifest is never read for keys.
+function hlsStream(tabId, src) {
+  if (!/^https?:/i.test(src || "")) return false;
+  if (/\.m3u8(?:[?#]|$)/i.test(src)) return true;
+  const tab = media.get(tabId);
+  return Boolean(tab && tab.items.some((it) => it.url === src && it.kind === "hls"));
+}
+
+// The text of the playlist at `url` and where it ended up (its keys and variants are relative to
+// that), or null.
+async function playlistAt(url) {
+  try {
+    const r = await withTimeout(fetch(url, { credentials: "include" }), 3000);
+    if (!r.ok || Number(r.headers.get("content-length")) > MANIFEST_MAX) return null;
+    const text = await withTimeout(r.text(), 3000);
+    return text.length > MANIFEST_MAX || manifestKind(text) !== "hls" ? null : { text, at: r.url || url };
+  } catch {
+    return null;
+  }
+}
+
+// What an HLS playlist's text names: its AES-128 keys' addresses (`keys`) and, a master
+// playlist's, its variants' and renditions' (`lists`), each resolved against `base`.
+function hlsNames(text, base) {
+  const keys = [];
+  const lists = [];
+  const resolve = (u) => {
+    try {
+      const a = new URL(u, base);
+      return /^https?:$/.test(a.protocol) ? a.href : "";
+    } catch {
+      return "";
+    }
+  };
+  const lines = String(text).split(/\r?\n/).map((l) => l.trim());
+  lines.forEach((l, i) => {
+    const key = /^#EXT-X-(?:SESSION-)?KEY:(.*)$/.exec(l);
+    if (key) {
+      const a = hlsAttrs(key[1]);
+      if ((a.METHOD || "").toUpperCase() === "AES-128" && !drmKey(a) && a.URI) keys.push(resolve(a.URI));
+      return;
+    }
+    if (l.startsWith("#EXT-X-MEDIA:")) {
+      const a = hlsAttrs(l.slice(13));
+      if (a.URI) lists.push(resolve(a.URI));
+      return;
+    }
+    if (l.startsWith("#EXT-X-STREAM-INF:")) {
+      const next = lines.slice(i + 1).find((x) => x && !x.startsWith("#"));
+      if (next) lists.push(resolve(next));
+    }
+  });
+  const unique = (list) => list.filter((u, k) => u && list.indexOf(u) === k);
+  return { keys: unique(keys), lists: unique(lists) };
+}
+
+// The AES-128 keys' addresses of stream `src` (an HLS playlist, master or media), kept a minute
+// (the button's look-up ahead and its click ask the same). [] when it names none, or isn't HLS.
+async function streamKeyUrls(src) {
+  const kept = streamKeysKept.get(src);
+  if (kept && Date.now() - kept.at < KEYS_KEPT_MS) return kept.urls;
+  let urls = [];
+  const top = /^https?:/i.test(src || "") ? await playlistAt(src) : null;
+  if (top) {
+    const named = hlsNames(top.text, top.at);
+    urls = named.keys;
+    const lists = await Promise.all(named.lists.slice(0, STREAM_VARIANTS).map(playlistAt));
+    for (const l of lists) if (l) urls.push(...hlsNames(l.text, l.at).keys);
+    urls = urls.filter((u, k) => urls.indexOf(u) === k).slice(0, STREAM_KEYS);
+  }
+  streamKeysKept.set(src, { at: Date.now(), urls });
+  for (const k of streamKeysKept.keys()) {
+    if (streamKeysKept.size <= 50) break;
+    streamKeysKept.delete(k);
+  }
+  return urls;
+}
+
+// Run in the player's frame: each key at `urls` asked for as the page asks (its origin, its
+// cookies, the browser's cache first), [{url, key}] of those that came as 16 bytes (hex).
+async function pageKeys(urls) {
+  const hex = (b) => [...b].map((x) => x.toString(16).padStart(2, "0")).join("");
+  const one = async (url) => {
+    try {
+      const r = await fetch(url, { credentials: "include", cache: "force-cache" });
+      if (!r.ok) return null;
+      const b = new Uint8Array(await r.arrayBuffer());
+      return b.length === 16 ? { url, key: hex(b) } : null;
+    } catch {
+      return null;
+    }
+  };
+  return (await Promise.all(urls.map(one))).filter(Boolean);
+}
+
+// The keys of stream `src` as the page in frame `frameId` of tab `tabId` gets them; those its
+// frame couldn't get, asked from here (the site's cookies, no page around them). [] for a stream
+// with no AES-128 key.
+async function streamKeys(src, tabId, frameId, urls) {
+  const wanted = urls || (await streamKeyUrls(src).catch(() => []));
+  if (!wanted.length || tabId === undefined || tabId === null || tabId < 0) return [];
+  let got = [];
+  try {
+    const [res] = await withTimeout(
+      ext.scripting.executeScript({ target: { tabId, frameIds: [frameId || 0] }, func: pageKeys, args: [wanted] }),
+      4000,
+    );
+    got = (res && Array.isArray(res.result) && res.result) || [];
+  } catch {
+    got = [];
+  }
+  const missing = wanted.filter((u) => !got.some((g) => g.url === u));
+  if (missing.length) got.push(...(await withTimeout(pageKeys(missing), 4000).catch(() => [])));
+  return got.filter((g) => g && typeof g.url === "string" && /^[0-9a-f]{32}$/.test(g.key)).slice(0, STREAM_KEYS);
+}

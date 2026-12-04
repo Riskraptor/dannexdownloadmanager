@@ -256,8 +256,9 @@ async function videoTarget(m, page, sender, seen) {
     src,
     title: typeof m.title === "string" && !post && !feed && !list ? m.title.slice(0, 300) : "",
     referrer: tab.url && tab.url !== own ? tab.url : "",
-    // The cookies of what yt-dlp is given (the app files them under its host): the stream's
-    // own server may not be the page's, and the page's cookies are not for it.
-    ...(await videoCookies(src || own, { incognito: tab.incognito, storeId: tab.cookieStoreId })),
+    // The cookies of what yt-dlp is given (the app files them under its host), and of the page,
+    // each under its own domain: the stream's own server may not be the page's, and its key may
+    // be on the page's, behind the site's session.
+    ...(await videoCookies(src || own, { incognito: tab.incognito, storeId: tab.cookieStoreId }, src ? [tab.url || page] : [])),
   };
 }
