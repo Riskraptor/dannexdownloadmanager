@@ -86,6 +86,7 @@ fun LargeTitleScreen(
         val sub = subScreen
         // One UI's viewing area, kept modest: about a fifth of the screen, so the content starts
         // high (a big empty band above a list is what the person sees first otherwise).
+        val readable = Modifier.widthIn(max = 720.dp).fillMaxWidth()
         val expanded = if (tall) (maxHeight * 0.2f).coerceIn(120.dp, 190.dp) else ToolbarHeight
         val travel = with(density) { (expanded - ToolbarHeight).toPx() }.coerceAtLeast(1f)
         val fraction by remember(travel) {
@@ -107,7 +108,6 @@ fun LargeTitleScreen(
                 }
             }
         }
-        val readable = Modifier.widthIn(max = 720.dp).fillMaxWidth()
         LazyColumn(
             state = state,
             modifier = Modifier.fillMaxSize(),
@@ -122,18 +122,20 @@ fun LargeTitleScreen(
                     if (tall) {
                         // Its height kept when the subtitle goes or wraps (a selection's count in
                         // its place): the title doesn't step down.
+                        // The title at the reading start, in the marquee's condensed voice, its
+                        // subtitle under it: a sign over the list rather than a centred caption.
                         Column(
-                            Modifier
+                            readable
                                 .neverShrink()
-                                .padding(start = 24.dp, end = 24.dp, bottom = 18.dp)
+                                .padding(start = 26.dp, end = 26.dp, bottom = 16.dp)
                                 .graphicsLayer { alpha = (1f - fraction * 1.6f).coerceIn(0f, 1f) },
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                            horizontalAlignment = Alignment.Start,
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
                             Text(
                                 title,
                                 style = MaterialTheme.typography.displaySmall,
-                                textAlign = TextAlign.Center,
+                                textAlign = TextAlign.Start,
                                 maxLines = 2,
                                 overflow = TextOverflow.Ellipsis,
                                 modifier = Modifier.semantics { heading() },
@@ -141,9 +143,9 @@ fun LargeTitleScreen(
                             if (!subtitle.isNullOrEmpty()) {
                                 Text(
                                     subtitle,
-                                    style = MaterialTheme.typography.bodyMedium,
+                                    style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
                                     color = c.textSecondary,
-                                    textAlign = TextAlign.Center,
+                                    textAlign = TextAlign.Start,
                                     maxLines = 2,
                                 )
                             }
