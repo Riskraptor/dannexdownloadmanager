@@ -78,6 +78,9 @@ class Downloads(
     var ignoreSchedule = false
         private set
     private val notBefore = ConcurrentHashMap<Long, Long>()
+    /** Being paused or removed: the queue leaves it alone meanwhile (its transfer, stopping, saves
+     *  its row as running one last time, and must not be started again from it). */
+    private val stopping: MutableSet<Long> = java.util.Collections.newSetFromMap(ConcurrentHashMap())
     private val poke = Channel<Unit>(Channel.CONFLATED)
     private val userAgent by lazy { userAgentOf(context) }
 
@@ -144,7 +147,7 @@ class Downloads(
         var slots = s.filesAtOnce - jobs.size
         var later = Long.MAX_VALUE
         for (item in runnable) {
-            if (jobs.containsKey(item.id)) continue
+            if (jobs.containsKey(item.id) || item.id in stopping) continue
             if (!canRunNow(item)) {
                 if (item.state != DownloadState.WAITING) dao.setState(item.id, DownloadState.WAITING)
                 continue
@@ -352,15 +355,21 @@ class Downloads(
     }
 
     fun pause(id: Long) = scope.launch(Dispatchers.IO) {
-        jobs.remove(id)?.let {
-            it.cancel()
-            it.join()
+        stopping += id
+        try {
+            jobs.remove(id)?.let {
+                it.cancel()
+                it.join()
+            }
+            dao.setState(id, DownloadState.PAUSED)
+        } finally {
+            stopping -= id
         }
-        dao.setState(id, DownloadState.PAUSED)
         poke()
     }
 
     fun resume(id: Long) = scope.launch(Dispatchers.IO) {
+        stopping -= id
         val d = dao.get(id) ?: return@launch
         if (d.state == DownloadState.DONE) return@launch
         notBefore.remove(id)
@@ -382,6 +391,7 @@ class Downloads(
      * a computer sent, removed before it was saved, isn't offered again.
      */
     fun remove(id: Long, deleteFile: Boolean) = scope.launch(Dispatchers.IO) {
+        stopping += id
         jobs.remove(id)?.let {
             it.cancel()
             it.join()
@@ -397,15 +407,18 @@ class Downloads(
                 d.contentUri?.let { runCatching<Int> { context.contentResolver.delete(android.net.Uri.parse(it), null, null) } }
             }
         }
+        // Off the list at once; the computer that sent it is told afterwards (it may be out of
+        // reach for a while, and the row mustn't wait for it).
+        dao.delete(id)
+        notices.cancel(id)
+        notBefore.remove(id)
+        poke()
         if (d.state != DownloadState.DONE && d.computerId != null && d.sentId != null) {
             runCatching<Unit> { computers().sentDone(d.computerId, d.sentId) }
         }
         if (d.state != DownloadState.DONE && d.computerId != null && d.outboxId != null) {
             runCatching<Unit> { computers().outboxDone(d.computerId, d.outboxId) }
         }
-        dao.delete(id)
-        notices.cancel(id)
-        poke()
     }
 
     fun clearFinished() = scope.launch(Dispatchers.IO) { dao.clearFinished() }
