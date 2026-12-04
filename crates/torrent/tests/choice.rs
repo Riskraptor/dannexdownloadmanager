@@ -199,12 +199,16 @@ async fn only_the_ticked_files_reach_the_folder() {
     })
     .await;
     assert_eq!(s.total, size(e2) + size(e3));
+    // In order (the torrent's order of files is the platform's listing of its folder: macOS
+    // lists episode 3 before episode 2).
+    let mut both = vec![ix(e2), ix(e3)];
+    both.sort_unstable();
     let (_, chosen, _) = leecher.files(&hash).unwrap();
-    assert_eq!(chosen, Some(vec![ix(e2), ix(e3)]));
+    assert_eq!(chosen, Some(both.clone()));
     // Add trackers (added again, its pieces kept): the same.
     leecher.readd(&hash, &pack.torrent, false).await.unwrap();
     let (_, chosen, _) = leecher.files(&hash).unwrap();
-    assert_eq!(chosen, Some(vec![ix(e2), ix(e3)]));
+    assert_eq!(chosen, Some(both));
     for n in [e1, sample, nfo] {
         assert!(!out.join(n).exists(), "{n} still isn't in the folder");
     }
@@ -275,8 +279,10 @@ async fn files_unticked_before_anything_came_leave_the_folder() {
 }
 
 /// A torrent DDM 2.0 started: librqbit made every file, the unticked ones empty. Opened again,
-/// the empty unticked files leave the folder; one with something in it stays (it may be the
-/// person's, or hold a shared piece's part).
+/// the empty unticked files leave the folder (and a folder only they were in); one of the
+/// person's with something in it stays as it was, even sharing a piece with the ticked file
+/// (it is episode 2's neighbour in the torrent, whose order of files is the platform's listing
+/// of its folder: on Linux the release notes followed episode 2, and got its piece's bytes).
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn empty_unticked_files_left_by_an_older_version_go() {
     let pack = pack().await;
@@ -291,12 +297,20 @@ async fn empty_unticked_files_left_by_an_older_version_go() {
         .await
         .unwrap();
     let out = meta.folder_in(&tmp.path().join("got"));
-    std::fs::create_dir_all(out.join("Season 1")).unwrap();
-    std::fs::create_dir_all(out.join("Sample")).unwrap();
-    std::fs::write(out.join("Season 1/Show.S01E01.mkv"), b"").unwrap();
-    std::fs::write(out.join("Sample/show.sample.mkv"), b"").unwrap();
-    std::fs::write(out.join("Show.nfo"), b"mine").unwrap();
     let e2 = index(&meta, "Season 1/Show.S01E02.mkv");
+    // Sizes straddle the pieces: the file after episode 2 (before it, when it is last) starts in
+    // its last piece.
+    let mine = if e2 + 1 < meta.files.len() {
+        e2 + 1
+    } else {
+        e2 - 1
+    };
+    for (i, f) in meta.files.iter().enumerate().filter(|(i, _)| *i != e2) {
+        let p = out.join(&f.path);
+        std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+        let had: &[u8] = if i == mine { b"mine" } else { b"" };
+        std::fs::write(&p, had).unwrap();
+    }
     let hash = leecher
         .add(
             &pack.torrent,
@@ -308,9 +322,25 @@ async fn empty_unticked_files_left_by_an_older_version_go() {
         .await
         .unwrap();
     wait(&leecher, &hash, "episode 2", |s| s.phase == Phase::Finished).await;
-    assert!(!out.join("Season 1/Show.S01E01.mkv").exists());
-    assert!(!out.join("Sample").exists(), "its folder went with it");
-    assert_eq!(std::fs::read(out.join("Show.nfo")).unwrap(), b"mine");
+    let mine = &meta.files[mine].path;
+    for (_, f) in meta.files.iter().enumerate().filter(|(i, _)| *i != e2) {
+        if f.path != *mine {
+            assert!(
+                !out.join(&f.path).exists(),
+                "{} (empty) went",
+                f.path.display()
+            );
+        }
+    }
+    if !mine.starts_with("Sample") {
+        assert!(!out.join("Sample").exists(), "its folder went with it");
+    }
+    assert_eq!(
+        std::fs::read(out.join(mine)).unwrap(),
+        b"mine",
+        "{} isn't written",
+        mine.display()
+    );
     assert!(whole(&out, &pack, "Season 1/Show.S01E02.mkv"));
     leecher.stop().await;
     pack.seeder.stop().await;

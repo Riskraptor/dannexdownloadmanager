@@ -66,6 +66,9 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 - **Long names in Add torrent:** a wider window, a Name column you can widen, names whole on
   hover, and whether what you ticked fits on the drive. Torrents of tens of thousands of files
   open at once.
+- **Your own files stay yours:** a file of yours in a torrent's folder that you didn't tick is
+  never written, even where it shares a piece with a file you ticked (on Linux and macOS it
+  could get that piece's bytes).
 - **uTP**, a magnet link's own peers, web seeds and files; each tracker's seeds and peers, each
   peer's country and speeds; private and BitTorrent v2-only torrents say so.
 - **Your choice of torrent app:** DDM opens .torrent files and magnet links only when you choose

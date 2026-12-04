@@ -7,8 +7,11 @@
 //! the file isn't created, nor a folder only unticked files are in. Ticked later, the file is
 //! made and what was kept goes into it; unticked once nothing but what its neighbours share is
 //! in it (none of its own pieces downloaded), a file DDM made leaves the folder again. An
-//! unticked file already there with something in it (an earlier choice's download, or the
-//! person's own file Add torrent asked about) is opened as before; an empty one (DDM 2.0 made
+//! unticked file already there with something in it is opened as before when DDM made it (an
+//! earlier choice's download); anyone else's (the person's own, or one DDM 2.0 made) is never
+//! written, its shared parts kept aside like any unticked file's: a piece it shared with a ticked
+//! neighbour wrote that piece's bytes over the person's file (seen on Linux, whose order of a
+//! folder's files put the release notes after a ticked episode). An empty one (DDM 2.0 made
 //! them) is taken away.
 //!
 //! What is kept of a file: its first piece's part ("head", from its start to the end of the piece
@@ -511,6 +514,7 @@ impl TorrentStorage for Storage {
         metadata: &TorrentMetadata,
     ) -> anyhow::Result<()> {
         let wanted = self.registry.wanted(&self.hash);
+        let made_before = lock(&self.shared.made).clone();
         let n = metadata.file_infos.len();
         let mut kind = vec![Route::Real; n];
         let mut absent = vec![false; n];
@@ -526,9 +530,12 @@ impl TorrentStorage for Storage {
                     continue;
                 }
                 kind[i] = match there {
-                    // Unticked, with something in it: an earlier choice's download, or a file
-                    // that was there and the person chose to use (Add torrent asks): kept open.
-                    Some(m) if m.len() > 0 => Route::Real,
+                    // Unticked, with something in it that DDM put there (an earlier choice's
+                    // download): kept open.
+                    Some(m) if m.len() > 0 && made_before.contains(&i) => Route::Real,
+                    // Someone else's (the person's own file, or one DDM 2.0 made): never
+                    // written; what it shares with ticked files is kept aside.
+                    Some(m) if m.len() > 0 => Route::Parked,
                     // Empty: what librqbit made of an unticked file before (DDM 2.0): taken away.
                     Some(_) => {
                         if std::fs::remove_file(&path).is_ok() {
