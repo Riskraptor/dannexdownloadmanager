@@ -21,13 +21,13 @@
     function onControl(b, media, videoRect) {
       const area = (x) => Math.max(0, x.width) * Math.max(0, x.height);
       const small = (el) => area(el.getBoundingClientRect()) < area(videoRect) / 5;
-      const points = [
-        [(b.left + b.right) / 2, (b.top + b.bottom) / 2],
-        [b.left + 4, b.top + 4],
-        [b.right - 4, b.top + 4],
-        [b.left + 4, b.bottom - 4],
-        [b.right - 4, b.bottom - 4],
-      ];
+      // Along the whole button, every 24 px across its top, middle and bottom: a page's small
+      // button (a preview's 40 px sound button) between its corners and its middle is under it too.
+      const points = [];
+      const across = Math.max(2, Math.ceil((b.right - b.left - 8) / 24) + 1);
+      for (const y of [b.top + 4, (b.top + b.bottom) / 2, b.bottom - 4]) {
+        for (let i = 0; i < across; i++) points.push([b.left + 4 + ((b.right - b.left - 8) * i) / (across - 1), y]);
+      }
       for (const [x, y] of points) {
         for (const el of document.elementsFromPoint(x, y)) {
           if (el === root) continue;
