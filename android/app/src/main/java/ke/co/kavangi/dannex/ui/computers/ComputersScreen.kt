@@ -17,6 +17,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Computer
 import androidx.compose.material.icons.rounded.QrCodeScanner
+import androidx.compose.material.icons.rounded.Upload
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -56,6 +57,7 @@ fun ComputersScreen(openComputer: (String) -> Unit, openPair: () -> Unit, openSe
     val g = rememberGraph()
     val list by g.computers.list.collectAsStateWithLifecycle()
     val states by g.computers.states.collectAsStateWithLifecycle()
+    val uploads by g.uploads.items.collectAsStateWithLifecycle()
     val fmt = rememberFormats()
     // Shown: every computer's list asked every second.
     DisposableEffect(Unit) {
@@ -74,6 +76,7 @@ fun ComputersScreen(openComputer: (String) -> Unit, openPair: () -> Unit, openSe
                 EmptyState(
                     title = stringResource(R.string.computers_empty_title),
                     text = stringResource(R.string.computers_empty_text),
+                    scene = ke.co.kavangi.dannex.ui.oneui.Scene.COMPUTER,
                     action = { PillButton(stringResource(R.string.action_pair), icon = Icons.Rounded.QrCodeScanner, onClick = openPair) },
                 )
             }
@@ -81,15 +84,37 @@ fun ComputersScreen(openComputer: (String) -> Unit, openPair: () -> Unit, openSe
             return@LargeTitleScreen
         }
         items(list, key = { it.caSha256 }) { c ->
-            val s = states[c.caSha256] ?: return@items
-            ComputerCard(s, fmt) { openComputer(c.caSha256) }
+            val s = states[c.caSha256]
+            if (s == null) {
+                // Not asked yet: its card's shape, not a blank.
+                ke.co.kavangi.dannex.ui.oneui.SkeletonComputer(Modifier.animateItem())
+                return@items
+            }
+            Box(Modifier.animateItem()) {
+                ComputerCard(s, fmt, onOpen = { openComputer(c.caSha256) }, onRetry = { g.computers.refresh(c.caSha256) }, onPair = openPair)
+            }
+        }
+        // The outbox: what goes to the computers now, one line, to the full list.
+        val sending = uploads.count { it.state != ke.co.kavangi.dannex.data.DownloadState.DONE }
+        if (sending > 0) {
+            item(key = "outbox") {
+                Card(Modifier.animateItem()) {
+                    OneRow(
+                        title = pluralStringResource(R.plurals.sending_count, sending, sending),
+                        summary = uploads.firstOrNull { it.state != ke.co.kavangi.dannex.data.DownloadState.DONE }?.name,
+                        leading = { PlumBadge(Icons.Rounded.Upload) },
+                        trailing = { Text(stringResource(R.string.action_see_all), style = MaterialTheme.typography.labelLarge, color = Ddm.colors.accent) },
+                        onClick = openSend,
+                    )
+                }
+            }
         }
         item(key = "pair") {
             Card {
                 OneRow(
                     title = stringResource(R.string.action_send_files),
                     summary = stringResource(R.string.send_subtitle),
-                    leading = { IconBadge(Icons.Rounded.Computer, Ddm.colors.good) },
+                    leading = { IconBadge(Icons.Rounded.Upload, Ddm.colors.plum) },
                     onClick = openSend,
                 )
                 OneRow(
@@ -97,55 +122,6 @@ fun ComputersScreen(openComputer: (String) -> Unit, openPair: () -> Unit, openSe
                     leading = { IconBadge(Icons.Rounded.Add, Ddm.colors.accent) },
                     onClick = openPair,
                 )
-            }
-        }
-    }
-}
-
-@Composable
-private fun ComputerCard(s: ComputerState, fmt: ke.co.kavangi.dannex.core.Formats, onClick: () -> Unit) {
-    val c = Ddm.colors
-    val l = s.list
-    val running = l?.downloads?.count { it.isRunning } ?: 0
-    Card {
-        OneRow(
-            title = s.computer.name,
-            titleMaxLines = 1,
-            // Its summary changes every second (speed, state): the cards below stay put.
-            modifier = Modifier.neverShrink(s.id),
-            summary = buildList {
-                add(linkText(s))
-                if (s.link == Link.CONNECTED && l != null) {
-                    if (running > 0) add(pluralStringResource(R.plurals.downloading_count, running, running) + " · " + fmt.speed(l.speed))
-                    l.free?.let { add(stringResource(R.string.free_space, fmt.size(it))) }
-                }
-                if (s.waiting > 0) add(pluralStringResource(R.plurals.waiting_links, s.waiting, s.waiting))
-            }.joinToString(" · "),
-            leading = {
-                Box(Modifier.size(46.dp).clip(RoundedCornerShape(15.dp)).background(c.accentSoft), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Rounded.Computer, contentDescription = null, tint = c.accent)
-                    Box(
-                        Modifier.align(Alignment.BottomEnd).size(14.dp).clip(CircleShape).background(c.card).padding(2.dp),
-                    ) {
-                        Box(
-                            Modifier.size(10.dp).clip(CircleShape).background(
-                                when (s.link) {
-                                    Link.CONNECTED -> c.good
-                                    Link.CONNECTING, Link.LOOKING -> c.warn
-                                    Link.OFFLINE -> c.textSecondary
-                                },
-                            ),
-                        )
-                    }
-                }
-            },
-            onClick = onClick,
-        )
-        // The running downloads at a glance.
-        l?.downloads?.filter { it.isRunning }?.take(3)?.forEach { d ->
-            Column(Modifier.fillMaxWidth().padding(start = 82.dp, end = 20.dp, bottom = 12.dp)) {
-                Text(d.file, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Progress(d.size?.takeIf { it > 0 }?.let { d.downloaded.toFloat() / it }, Modifier.padding(top = 4.dp))
             }
         }
     }
@@ -159,9 +135,9 @@ fun PairSteps() {
         listOf(R.string.pair_step_1, R.string.pair_step_2, R.string.pair_step_3).forEachIndexed { i, s ->
             Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp), verticalAlignment = Alignment.Top) {
                 Box(
-                    Modifier.size(26.dp).clip(CircleShape).background(Ddm.colors.accentSoft),
+                    Modifier.size(28.dp).clip(CircleShape).background(Ddm.colors.sky),
                     contentAlignment = Alignment.Center,
-                ) { Text("${i + 1}", style = MaterialTheme.typography.labelMedium, color = Ddm.colors.accent) }
+                ) { Text(rememberFormats().count((i + 1).toLong()), style = MaterialTheme.typography.labelMedium, color = Ddm.colors.amber) }
                 Spacer(Modifier.width(14.dp))
                 Text(stringResource(s), style = MaterialTheme.typography.bodyMedium)
             }
