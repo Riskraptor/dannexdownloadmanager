@@ -586,6 +586,9 @@ impl App {
             .item(id)
             .and_then(|i| i.pieces.clone())
             .map(std::sync::Arc::new);
+        // Redownload's new copy takes its finished file's place once whole: given at every
+        // start, a resume after a stop or a restart too.
+        opts.replaces = self.item(id).and_then(|i| i.replaces.clone());
         // What the disk has to say (a resume state there, a place another row holds, its folder
         // there or not) is asked beside the window as the download starts (`StartLook`, #743): a
         // sleeping hard disk, a USB drive or a network folder holds up no frame, and the row
@@ -732,7 +735,8 @@ impl App {
     }
 
     /// Download again from the start: the partial state goes; a finished file is replaced when
-    /// the new download completes.
+    /// the new download completes, under the same name (`Item::replaces`), and stays as it was
+    /// if the new one fails or is stopped.
     pub(super) fn redownload(&mut self, id: u64) {
         if !self.can_redownload(id) {
             return;
@@ -756,9 +760,8 @@ impl App {
             self.clearing.insert(id, clearing);
         }
         let Some(item) = self.item(id) else { return };
-        item.downloaded = 0;
-        item.status = Status::Stopped;
-        item.error = None;
+        // A finished file is replaced by the new copy once it is whole, under its own name.
+        item.start_over();
         item.note(crate::i18n::t("Downloading again from the start"));
         self.dirty = true;
         self.start(id, true);

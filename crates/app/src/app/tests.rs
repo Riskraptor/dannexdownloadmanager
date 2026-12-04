@@ -13,6 +13,7 @@ mod made_folder_tests;
 mod mark_finished_tests;
 mod move_many_tests;
 mod page_data_tests;
+mod redownload_tests;
 mod referrer_tests;
 mod same_name_tests;
 mod start_look_tests;

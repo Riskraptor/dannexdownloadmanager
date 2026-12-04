@@ -10,6 +10,7 @@ mod disk;
 mod links;
 mod ranges;
 mod redirects;
+mod redownload;
 mod resume;
 mod speed;
 

@@ -142,6 +142,13 @@ pub struct Options {
     /// (`naming`'s places): DDM's own downloads into its data folder (its helpers, an update,
     /// `fetch`), whose files are its own and resumed by their path.
     pub parts_beside: bool,
+    /// The file this download is a new copy of (the app's Redownload of a finished download):
+    /// once the new one is complete, it takes this file's place, replacing it, instead of the
+    /// next free numbered name beside it. Until then the old file is not touched, so a download
+    /// that fails or is stopped leaves it as it was. Any other file found at the destination is
+    /// never replaced ([`Options::may_replace`]). Not in the resume state (like the headers):
+    /// whoever resumes gives it again.
+    pub replaces: Option<PathBuf>,
     /// Tests: a disk whose flush takes this long and holds every write to the file meanwhile
     /// (as NTFS does, #361). None: the real disk.
     #[doc(hidden)]
@@ -235,6 +242,7 @@ impl Default for Options {
             country: None,
             finders: Vec::new(),
             parts_beside: false,
+            replaces: None,
             slow_flush: None,
         }
     }
@@ -257,6 +265,12 @@ impl Options {
     /// `1..=MAX_CONNECTIONS_UNLOCKED` (a hand-edited setting can hold anything).
     pub fn connections(&self) -> u32 {
         self.max_connections.clamp(1, MAX_CONNECTIONS_UNLOCKED)
+    }
+
+    /// Whether the finished file may replace a file already at `dest`: only the very file
+    /// [`Options::replaces`] names (Redownload's), never another program's or download's.
+    pub fn may_replace(&self, dest: &Path) -> bool {
+        self.replaces.as_deref() == Some(dest)
     }
 
     /// `request_cap`, when it applies: some bytes, without a form's POST.

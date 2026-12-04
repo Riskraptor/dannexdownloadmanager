@@ -187,6 +187,8 @@ These ship in a later version, when they're ready.
   picture; pairs with your computers by QR code, sends them links and videos from any app's
   Share, and saves the files they send; reaches them from anywhere, searches their torrents,
   sends them files and plays their videos; a widget, a Quick Settings tile, updates from GitHub
+- ✅ Redownload replaces the finished file under the same name, as in IDM (not "name (1)"), once
+  the new copy is complete; a redownload that fails or is stopped keeps the old file
 
 ### Being built
 
