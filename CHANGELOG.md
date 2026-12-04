@@ -3,6 +3,31 @@
 Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 `.github/workflows/release.yml`).
 
+## [Unreleased]
+
+### Your phone and the computer
+
+- **A file from your phone never looks stuck:** its own window, like a download's, names each
+  moment: waiting for the phone to start, receiving (how far, how fast, how long left, and whether
+  it comes over your local network, directly over the internet or through a relay), checking,
+  saved, with Open, Show in folder and Change folder. The tray says when one starts and when it is
+  in.
+- **When the bytes stop, DDM says why:** "No bytes from Pixel for 40 sec", what is likely (the
+  phone's screen off, DDM asleep on it, another network, out of range), what to do, and that it
+  goes on by itself when the phone is back: nothing is lost.
+- **Phones, in the Categories tree:** your paired phones (here, or away since when), what is
+  coming from them, what you sent them, and everything each phone sent, with Open, Show in folder
+  and Send back.
+- **Sending is a flow:** Send to a phone that is away says so first ("it gets the file when it's
+  back") with Send anyway or Cancel, or offers to turn the remote control on. Each file sent shows
+  Waiting for the phone, Sending, Delivered and Saved on the phone, with Cancel and Send again.
+  Send several files, or a folder as a folder.
+- **Safer, deeper transfers:** each file from a phone is checked (SHA-256) and one that came damaged
+  is sent again; folders keep their folders; DDM asks before a very large file or one that would
+  nearly fill the drive; files can go to a folder per phone.
+- **Fixed:** a file from the phone could be refused at its start ("can't be written") while DDM
+  kept unfinished files in its own temporary folder and that folder wasn't made yet.
+
 ## [2.2.0] - 2026-12-04
 
 ### Dannex for Android

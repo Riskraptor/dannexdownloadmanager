@@ -187,6 +187,12 @@ These ship in a later version, when they're ready.
   picture; pairs with your computers by QR code, sends them links and videos from any app's
   Share, and saves the files they send; reaches them from anywhere, searches their torrents,
   sends them files and plays their videos; a widget, a Quick Settings tile, updates from GitHub
+- ✅ Files between the phone and the computer as one flow that never looks stuck: each moment
+  named in a window like a download's (waiting, receiving with speed, time left and the path,
+  stalled with why and what to do, checking, saved); a Phones node with what comes, what goes
+  (waiting, sending, delivered, saved on the phone, cancellable) and what each phone sent (Send
+  back); asked before sending to a phone that is away; checksums checked, folders as folders,
+  asked before a very large file, a folder per phone
 
 ### Being built
 

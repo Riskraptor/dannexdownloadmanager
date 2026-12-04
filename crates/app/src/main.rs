@@ -58,6 +58,7 @@ mod notify;
 mod options;
 mod pacfetch;
 mod palette;
+mod phones;
 mod playlistdlg;
 mod progress;
 mod properties;

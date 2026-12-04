@@ -141,6 +141,7 @@ impl Default for Settings {
             phone_files: String::new(),
             phone_files_last: String::new(),
             phone_folders: Default::default(),
+            phone_ask_big: true,
             after: Default::default(),
             torrent_keep_sharing: false,
             torrent_associations: false,

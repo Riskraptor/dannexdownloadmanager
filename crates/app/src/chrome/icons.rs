@@ -70,6 +70,10 @@ pub(super) fn silk(name: &str) -> Option<egui::ImageSource<'static>> {
     if name == "search" {
         return Some(egui::include_image!("../../assets/icons/app/search.svg"));
     }
+    // And the Phones node's phone.
+    if name == "phone" {
+        return Some(egui::include_image!("../../assets/icons/app/phone.svg"));
+    }
     macro_rules! icons {
         ($($n:literal),*) => {
             match name {

@@ -248,6 +248,21 @@ impl FromRequestParts<Arc<State>> for Paired {
     }
 }
 
+/// How a request came: over the local network, or from anywhere directly or through a relay.
+pub struct HowCame(pub(super) crate::receiving::Via);
+
+impl FromRequestParts<Arc<State>> for HowCame {
+    type Rejection = std::convert::Infallible;
+
+    async fn from_request_parts(
+        parts: &mut Parts,
+        s: &Arc<State>,
+    ) -> Result<Self, std::convert::Infallible> {
+        let over = parts.extensions.get::<crate::reach::ReachNode>();
+        Ok(HowCame(s.inner.via(over)))
+    }
+}
+
 /// Hand `cmd` (marked remote) to the app and answer with what it says.
 pub(super) async fn ask(s: &State, cmd: mdm_ipc::Command) -> Response {
     match ask_app(&s.inner, cmd).await {

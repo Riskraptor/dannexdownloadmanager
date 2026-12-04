@@ -174,7 +174,13 @@ fn builder(config: &Config, key: SecretKey) -> Result<iroh::endpoint::Builder, S
 pub struct Reach {
     endpoint: Endpoint,
     task: tokio::task::JoinHandle<()>,
+    /// Each connected device's path now (its NodeId → relayed or not): the remote control
+    /// says how a file comes ("directly", "through a relay").
+    paths: Paths,
 }
+
+/// Each connected device's path now: its NodeId → relayed (true) or direct (false).
+type Paths = Arc<std::sync::Mutex<std::collections::HashMap<String, bool>>>;
 
 impl Reach {
     /// Starts the node with `key`, taking the paired devices (`allowed`) and serving their
@@ -192,9 +198,12 @@ impl Reach {
             .await
             .map_err(|e| e.to_string())?;
         let ep = endpoint.clone();
+        let paths = Paths::default();
+        let all = paths.clone();
         let task = tokio::spawn(async move {
             while let Some(incoming) = ep.accept().await {
                 let serve = serve.clone();
+                let paths = all.clone();
                 tokio::spawn(async move {
                     let Ok(accepting) = incoming.accept() else {
                         return;
@@ -202,11 +211,25 @@ impl Reach {
                     let Ok(conn) = accepting.await else {
                         return;
                     };
-                    connection(conn, serve).await;
+                    connection(conn, serve, paths).await;
                 });
             }
         });
-        Ok(Reach { endpoint, task })
+        Ok(Reach {
+            endpoint,
+            task,
+            paths,
+        })
+    }
+
+    /// Whether device `node` (its NodeId) comes through a relay now (false: directly); None
+    /// while it isn't connected, or has no path yet.
+    pub fn relayed(&self, node: &str) -> Option<bool> {
+        self.paths
+            .lock()
+            .unwrap()
+            .get(&node.to_ascii_lowercase())
+            .copied()
     }
 
     /// Its NodeId (lowercase hex).
@@ -236,20 +259,31 @@ impl Reach {
 
 /// A paired device's connection: each bi-directional stream served, its path logged as it
 /// changes.
-async fn connection(conn: Connection, serve: Serve) {
+async fn connection(conn: Connection, serve: Serve, paths: Paths) {
     let who = node_id(&conn.remote_id());
     let short: String = who.chars().take(8).collect();
     tracing::info!("reach: device {short}… connected ({})", path_of(&conn));
+    let note = {
+        let paths = paths.clone();
+        let who = who.clone();
+        move |conn: &Connection| {
+            if let Some(relayed) = relayed_now(conn) {
+                paths.lock().unwrap().insert(who.clone(), relayed);
+            }
+        }
+    };
+    note(&conn);
     let watch = {
         let conn = conn.clone();
         let short = short.clone();
         tokio::spawn(async move {
             let mut last = String::new();
             loop {
-                tokio::time::sleep(Duration::from_secs(5)).await;
+                tokio::time::sleep(Duration::from_secs(2)).await;
                 if conn.close_reason().is_some() {
                     return;
                 }
+                note(&conn);
                 let now = path_of(&conn);
                 let kind = now.split(',').next().unwrap_or_default().to_owned();
                 if kind != last {
@@ -265,7 +299,16 @@ async fn connection(conn: Connection, serve: Serve) {
         tokio::spawn(async move { serve(tokio::io::join(recv, send), who).await });
     }
     watch.abort();
+    paths.lock().unwrap().remove(&who);
     tracing::info!("reach: device {short}… disconnected");
+}
+
+/// Whether a connection's path now goes through a relay; None before it has one.
+pub fn relayed_now(conn: &Connection) -> Option<bool> {
+    conn.paths()
+        .iter()
+        .find(|p| p.is_selected())
+        .map(|p| p.is_relay())
 }
 
 /// The path a connection uses now: direct or relayed, and its round trip.

@@ -1,12 +1,13 @@
 //! Options → Remote → Files and reach...: reach this computer from anywhere (crates/reach), where
-//! files from phones go (the download folder by category, one folder with Browse..., or ask each
-//! time; each phone's own folder), and what was sent to the phones (waiting, sending, received),
-//! with Send again, a file or a link to send. Tasks → Send to phone... opens it too.
+//! files from phones go (the download folder by category, a folder per phone, one folder with
+//! Browse..., or ask each time; each phone's own folder), whether to ask before a very large file
+//! or a nearly full drive, and what was sent to the phones (waiting for the phone, sending,
+//! delivered, saved on the phone), with Send again, a file or a link to send. Tasks → Send to
+//! phone... opens it too.
 
 use super::*;
 
-/// The Files from phones choices' values: by category (""), ask each time, a folder.
-const ASK: &str = "ask";
+use crate::app::{PHONE_ASK as ASK, PHONE_PER_PHONE as PER_PHONE};
 
 impl OptionsDialog {
     /// With Remote → Files and reach... open (`/show options:phones`, Tasks → Send to phone...).
@@ -45,7 +46,7 @@ impl OptionsDialog {
             "opt-phones",
             // i18n: window title: Options → Remote → Files and reach... (phones reaching this computer from anywhere, files sent both ways)
             "Files and reach",
-            [440.0, 430.0],
+            [440.0, 452.0],
             false,
             LIGHT_BG(),
             |ui, o| {
@@ -84,7 +85,9 @@ impl OptionsDialog {
                     crate::i18n::t("The download folder, by category").to_owned(),
                     // i18n: Options → Remote → Files and reach → Files from phones go to: DDM asks where to save each file when it came
                     crate::i18n::t("Ask each time").to_owned(),
-                    if folder.is_empty() || folder == ASK {
+                    // i18n: Options → Remote → Files and reach → Files from phones go to: the download folder, in a folder named after each phone
+                    crate::i18n::t("The download folder, a folder per phone").to_owned(),
+                    if folder.is_empty() || folder == ASK || folder == PER_PHONE {
                         // i18n: Options → Remote → Files and reach → Files from phones go to: one folder (chosen with Browse...)
                         crate::i18n::t("One folder...").to_owned()
                     } else {
@@ -94,7 +97,8 @@ impl OptionsDialog {
                 let at = match folder.as_str() {
                     "" => 0,
                     ASK => 1,
-                    _ => 2,
+                    PER_PHONE => 2,
+                    _ => 3,
                 };
                 let shown: Vec<&str> = labels.iter().map(String::as_str).collect();
                 if let Some(i) = winui::combo_light(
@@ -108,7 +112,8 @@ impl OptionsDialog {
                     match i {
                         0 => self.s.phone_files.clear(),
                         1 => self.s.phone_files = ASK.into(),
-                        _ if at != 2 => self.pick_phone_folder(ui.ctx(), None),
+                        2 => self.s.phone_files = PER_PHONE.into(),
+                        _ if at != 3 => self.pick_phone_folder(ui.ctx(), None),
                         _ => {}
                     }
                 }
@@ -124,6 +129,14 @@ impl OptionsDialog {
                 {
                     self.pick_phone_folder(ui.ctx(), None);
                 }
+                winui::checkbox_light(
+                    ui,
+                    o + vec2(14.0, 120.0),
+                    &mut self.s.phone_ask_big,
+                    // i18n: Options → Remote → Files and reach: check box (on by default): DDM asks before taking a very large file from a phone, or one that would nearly fill the drive
+                    "Ask before a file over 4 GB or one that nearly fills the drive",
+                    true,
+                );
                 if let Some((f, e)) = &self.phone_folder_problem {
                     let line = crate::i18n::fmt(
                         // i18n: Options → Remote → Files and reach: a folder chosen can't take files (missing, read-only, no room); {folder} = it, {error} = why
@@ -135,7 +148,7 @@ impl OptionsDialog {
                     winui::paragraph(
                         &p,
                         o.x + 14.0,
-                        o.y + 120.0,
+                        o.y + 154.0,
                         &line,
                         crate::theme::colors().error_strong,
                         o.x + 426.0,
@@ -145,7 +158,7 @@ impl OptionsDialog {
                 // Each phone: its own folder, or the one above.
                 let devices = remote.as_ref().map(|r| r.devices()).unwrap_or_default();
                 for (k, d) in devices.iter().take(4).enumerate() {
-                    let y = 150.0 + 26.0 * k as f32;
+                    let y = 172.0 + 26.0 * k as f32;
                     let own = self
                         .s
                         .phone_folders
@@ -206,7 +219,7 @@ impl OptionsDialog {
                 text(
                     &p,
                     o.x + 14.0,
-                    o.y + 268.0,
+                    o.y + 290.0,
                     // i18n: Options → Remote → Files and reach: label above what was sent to the phones
                     crate::i18n::t("Sent to phones:"),
                     LIGHT_TEXT(),
@@ -216,7 +229,7 @@ impl OptionsDialog {
                     winui::paragraph(
                         &p,
                         o.x + 14.0,
-                        o.y + 284.0,
+                        o.y + 306.0,
                         crate::i18n::t(
                             // i18n: Options → Remote → Files and reach: nothing was sent to a phone (how to: a download's right-click, Send to)
                             "Nothing yet: right-click a download, Send to, or send a file here.",
@@ -227,25 +240,13 @@ impl OptionsDialog {
                     );
                 }
                 for (k, s) in sends.iter().take(4).enumerate() {
-                    let y = 276.0 + 24.0 * k as f32;
+                    let y = 298.0 + 24.0 * k as f32;
                     let who = devices
                         .iter()
                         .find(|d| d.id == s.device)
                         .map(|d| d.name.clone())
                         .unwrap_or_default();
-                    let state = match s.going {
-                        mdm_remote::sent::Going::Waiting => {
-                            // i18n: Options → Remote → Files and reach: a file sent waits for the phone to take it (it is away, or its app is closed)
-                            crate::i18n::t("waiting for the phone").to_owned()
-                        }
-                        mdm_remote::sent::Going::Sending(done, size) => crate::i18n::fmt(
-                            // i18n: Options → Remote → Files and reach: a file is being sent to the phone; {percent} = how far
-                            crate::i18n::t("sending, {percent}%"),
-                            &[("percent", &(done * 100 / size.max(1)).to_string())],
-                        ),
-                        // i18n: Options → Remote → Files and reach: the phone has the file sent
-                        mdm_remote::sent::Going::Received => crate::i18n::t("received").to_owned(),
-                    };
+                    let state = crate::phones::send_stage(&s.going, &who);
                     let line = format!(
                         "{} \u{2192} {}: {state}",
                         crate::i18n::isolate(&s.name),
@@ -291,7 +292,7 @@ impl OptionsDialog {
                     let at = devices.iter().position(|d| d.id == to).unwrap_or(0);
                     if let Some(i) = winui::combo_light(
                         ui,
-                        r(o, 14.0, 372.0, 200.0, 21.0),
+                        r(o, 14.0, 394.0, 200.0, 21.0),
                         &shown,
                         at,
                         true,
@@ -302,7 +303,7 @@ impl OptionsDialog {
                     // i18n: Options → Remote → Files and reach: button: choose a file to send to the phone chosen beside it
                     if winui::button_light(
                         ui,
-                        r(o, 222.0, 372.0, 110.0, 21.0),
+                        r(o, 222.0, 394.0, 110.0, 21.0),
                         "Send a file...",
                         ButtonKind::Normal,
                         false,
@@ -316,7 +317,7 @@ impl OptionsDialog {
                 }
                 let close = winui::button_light(
                     ui,
-                    r(o, 354.0, 400.0, 73.0, 21.0),
+                    r(o, 354.0, 422.0, 73.0, 21.0),
                     "Close",
                     ButtonKind::Default,
                     false,

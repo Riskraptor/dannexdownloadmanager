@@ -225,8 +225,8 @@ pub struct App {
     /// Files from phones whose folder is asked for (Ask each time), and the one asked now.
     pub(super) phone_file_asks: Vec<u64>,
     pub(super) phone_file_asking: Option<u64>,
-    /// Files from phones just come: their notices, one at a time.
-    pub(super) phone_file_notices: Vec<dialogs::PhoneFile>,
+    /// Files between the phones and this computer: their windows, questions and the Phones view.
+    pub(super) phones: super::phone_transfers::PhoneState,
     /// Torrents a paired device sent, their files being looked up (`remote::poll_torrents`).
     pub remote_torrents: Vec<crate::remote::Lookup>,
     /// Free space where downloads go, and when it was last looked up (`free_space`).
@@ -803,7 +803,7 @@ impl App {
             lan_ask: None,
             phone_file_asks: Vec::new(),
             phone_file_asking: None,
-            phone_file_notices: Vec::new(),
+            phones: Default::default(),
             remote_torrents: Vec::new(),
             free_space: Default::default(),
             netwatch: Default::default(),
