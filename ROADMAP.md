@@ -202,6 +202,10 @@ These ship in a later version, when they're ready.
   comet): the Now panel, computers that say where they stand and the fix, sending as one flow
   (away first, then each file's stops: waiting, sending, delivered, saved), shared files ticked,
   a first start that offers pairing and keeps it waiting if skipped
+- ✅ The website for 2.3 and the phone: the lab's running time against IDM beside Download, what's
+  new on the home page, every lab test on its board, an Android page with the real phone screens
+  and an Android door in the menu, a page for the Library and Dannex Player, Add to Firefox beside
+  Add to Chrome, and answers on speed, the phone app and Redownload
 
 ### Being built
 

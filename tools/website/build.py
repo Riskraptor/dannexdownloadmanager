@@ -51,7 +51,7 @@ def main() -> None:
     build_templated("index.html", "/", "home", "1.0")
     build_templated("download.html", "/download.html", "download", "0.9")
     # The page the app's QR code opens on a phone (crates/app/src/app/phone_card.rs).
-    build_templated("android.html", "/android.html", "download", "0.8")
+    build_templated("android.html", "/android.html", "android", "0.8")
     build_templated("benchmark.html", "/benchmark.html", "bench", "0.8")
     build_templated("idm-alternative.html", "/idm-alternative.html", "compare", "0.9")
     build_templated("404.html", "/404.html", "", "0")

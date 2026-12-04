@@ -33,7 +33,11 @@ DDM is made by its contributors on [GitHub]({{REPO}}). It is free software under
 
 ### Which systems does it run on? {#systems}
 
-Windows 10 and 11, 64-bit, is the main platform. Builds for Linux (AppImage, .deb, .rpm and .tar.gz) and macOS (.dmg) come with every release too; today's are marked experimental. Linux is checked on GNOME, KDE Plasma, Xfce and Cinnamon, in Wayland sessions too, and its packages in clean Ubuntu, Debian and Fedora systems. Still to come there: the Flatpak Firefox isn't checked yet, and screen readers (Orca) don't read DDM's windows yet. macOS stays experimental. See [Windows, Mac and Linux](/features/systems.html) and [Download](/download.html).
+Windows 10 and 11, 64-bit, is the main platform. Builds for Linux (AppImage, .deb, .rpm and .tar.gz) and macOS (.dmg) come with every release too; today's are marked experimental. Linux is checked on GNOME, KDE Plasma, Xfce and Cinnamon, in Wayland sessions too, and its packages in clean Ubuntu, Debian and Fedora systems. Still to come there: the Flatpak Firefox isn't checked yet, and screen readers (Orca) don't read DDM's windows yet. macOS stays experimental. Phones and tablets have [DDM for Android](/android.html). See [Windows, Mac and Linux](/features/systems.html) and [Download](/download.html).
+
+### Is there a phone app? {#android}
+
+Yes: DDM for Android, free, for phones and tablets with Android 6 or later. It downloads on the phone (several connections, resume, Wi-Fi only if you like, a schedule), plays torrents while they download in Dannex Player, and, once paired with the DDM on your computer by scanning a QR code, adds downloads to the computer, plays its files and sends files both ways, at home or away. It isn't on Google Play yet: get it from [DDM for Android](/android.html).
 
 ### Does it run on Windows 7 or 8? {#windows-7}
 
@@ -75,9 +79,17 @@ Yes. Copy a link to a file and DDM offers to download it at once (**Options → 
 
 A browser fetches a file over one connection. DDM asks the server for several parts of the file at once, up to 32 connections (128 if you allow it), and keeps re-splitting: when a connection finishes its part, it takes over half of the biggest part still left, so no slow connection holds up the end. It also remembers servers that refuse extra connections and stops asking them. See [Connections and speed](/help/connections-and-speed.html).
 
+### Is DDM really faster than IDM? {#faster-than-idm}
+
+In our lab, yes, in all seven tests we ran: IDM 6.42 and DDM at their defaults, on the same PC, downloading the same files from the same test server in turns. A 1 GiB download over a fast link took DDM 1.0 s and IDM 5.5 s, 5.4 times faster; where a server allows only two connections DDM was 1.3 times faster. Much of IDM's extra time is the three seconds it takes before the first byte. Your line, the server and the file decide how much of that you see. Every run, the PC and the raw data are in [the report](/benchmark.html#report).
+
 ### How many connections does it use? {#connections}
 
 Eight per download by default, and up to 32 if you choose in **Options → Connection**, or 128 after ticking **Allow more than 32 connections** there. DDM uses fewer when a server allows fewer, and only one when a server can't send parts of a file at all.
+
+### What happens when I download a finished file again? {#redownload}
+
+**Redownload** replaces it under the same name, as IDM does, instead of saving a second copy as "name (1)". The old file stays as it is until the new copy is complete, so if the new download fails or you stop it, you still have the old one. A new download whose name is already taken in the folder still gets the next free name. See [The download list](/help/download-list.html#opening-a-download).
 
 ### Can it resume broken downloads? {#resume}
 
@@ -107,7 +119,7 @@ Point at the video in your browser and click the **Download video** button that 
 
 ### Can it download a video's subtitles? {#subtitles}
 
-Yes. When a video has subtitles, the **Subtitles** list in the video window offers them: the uploader's languages and the site's automatic captions. They're saved beside the video as an `.srt` file, or put inside it with **Put them into the video**. See [Subtitles](/help/video.html#subtitles).
+Yes, in as many languages as you like. When a video has subtitles, the **Subtitles** list in the video window offers them: tick the uploader's languages and the site's automatic captions together (never the site's machine translations). They're saved beside the video as `.srt` files, or put inside it with **Put them into the video**. See [Subtitles](/help/video.html#subtitles).
 
 ### Can it download from Netflix or other paid streaming services? {#drm}
 

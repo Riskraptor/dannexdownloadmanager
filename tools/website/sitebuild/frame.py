@@ -143,11 +143,12 @@ ICONS = """<svg width="0" height="0" class="defs" aria-hidden="true">
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></symbol>
 </svg>"""
 
-# The canopy's lit rail: four doors into the site (the Download button stands apart). The FAQ
+# The canopy's lit rail: five doors into the site (the Download button stands apart). The FAQ
 # and the news are under Help.
 NAV = [
     ("What it does", "/features/", "features"),
     ("Speed", "/benchmark.html", "bench"),
+    ("Android", "/android.html", "android"),
     ("Themes", "/themes.html", "themes"),
     ("Help", "/help/", "help"),
 ]
@@ -245,7 +246,7 @@ def store_buttons() -> str:
 
 
 def header(section: str = "") -> str:
-    """The canopy: the house's name at the start, its four doors on a lit rail, then the
+    """The canopy: the house's name at the start, its five doors on a lit rail, then the
     language, light and dark, GitHub and Download. Under 1100px (or sooner, HEADER_FIT) the rail
     goes into the menu."""
     section = NAV_SECTION.get(section, section)
@@ -299,12 +300,12 @@ def header(section: str = "") -> str:
 
 # Right after the header, before the first paint: the header gives up, one step at a time, what
 # doesn't fit its row in this language at this width (the Sponsor heart, then some spacing, then
-# the links for the menu, then the language's name beside its flag), so no language runs past the
-# page (#168). The media queries in styles.css are the floor, and all there is without scripts.
+# the links for the menu, then the language's name beside its flag, then GitHub), so no language
+# runs past the page (#168). The media queries in styles.css are the floor, and all there is without scripts.
 HEADER_FIT = """<script>
     (function () {
       var top = document.currentScript.previousElementSibling, row = top.firstElementChild;
-      var steps = ['fit-sponsor', 'fit-tight', 'fit-menu', 'fit-flag'];
+      var steps = ['fit-sponsor', 'fit-tight', 'fit-menu', 'fit-flag', 'fit-gh'];
       // Its pieces, end to end, against the row's content box (overflow into the padding counts).
       function over() {
         var s = getComputedStyle(row), lo = Infinity, hi = -Infinity;
@@ -338,6 +339,7 @@ def footer() -> str:
             <li><a href="/download.html#windows">Windows</a></li>
             <li><a href="/download.html#linux">Linux</a></li>
             <li><a href="/download.html#macos">macOS</a></li>
+            <li><a href="/android.html">Android</a></li>
             {store}"""),
         ("See it", """<li><a href="/features/">What it does</a></li>
             <li><a href="/benchmark.html">Speed</a></li>
@@ -368,7 +370,7 @@ def footer() -> str:
     return f"""<footer class="foot">
     <div class="wrap foot-inner">
       <a class="foot-brand" href="/"><img src="/assets/logo-64.png" width="48" height="48" alt=""><span>{NAME}</span></a>
-      <p class="foot-tag">A free download manager for Windows, Linux and Mac. Open source, written from scratch in Rust.</p>
+      <p class="foot-tag">A free download manager for Windows, Linux, Mac and Android. Open source, written from scratch in Rust.</p>
       <div class="roll">
         {rows}
       </div>
