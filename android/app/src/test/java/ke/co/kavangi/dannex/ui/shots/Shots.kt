@@ -19,6 +19,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
@@ -60,7 +61,14 @@ data class Look(val suffix: String, val dark: Boolean, val language: String = "e
  * folder. Time is moved on by hand ([settleMs]) so endless animations (a download's comet) are
  * pictured mid-flight instead of keeping the test waiting.
  */
-fun ComposeContentTestRule.shoot(sub: String, name: String, looks: List<Look> = Look.ALL, settleMs: Long = 1_600, content: @Composable () -> Unit) {
+fun ComposeContentTestRule.shoot(
+    sub: String,
+    name: String,
+    looks: List<Look> = Look.ALL,
+    settleMs: Long = 1_600,
+    capture: ComposeContentTestRule.() -> SemanticsNodeInteraction = { onRoot() },
+    content: @Composable () -> Unit,
+) {
     val out = File(Shots.dir ?: return, sub).apply { mkdirs() }
     var look by mutableStateOf(looks.first())
     mainClock.autoAdvance = false
@@ -75,7 +83,7 @@ fun ComposeContentTestRule.shoot(sub: String, name: String, looks: List<Look> = 
         mainClock.advanceTimeBy(settleMs)
         mainClock.advanceTimeByFrame()
         waitForIdle()
-        val img = onRoot().captureToImage().asAndroidBitmap()
+        val img = capture().captureToImage().asAndroidBitmap()
         File(out, "$name-${l.suffix}.png").outputStream().use { img.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 }

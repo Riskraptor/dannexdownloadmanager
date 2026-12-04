@@ -19,7 +19,6 @@ import androidx.compose.material.icons.rounded.Android
 import androidx.compose.material.icons.rounded.Archive
 import androidx.compose.material.icons.rounded.AudioFile
 import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Computer
 import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.Hub
@@ -362,10 +361,4 @@ fun InfoLine(label: String, value: String) {
         Spacer(Modifier.height(2.dp))
         Text(value, style = MaterialTheme.typography.bodyMedium)
     }
-}
-
-/** A done mark (a check on green) for a finished item. */
-@Composable
-fun DoneMark(modifier: Modifier = Modifier) {
-    Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = Ddm.colors.good, modifier = modifier.size(18.dp))
 }

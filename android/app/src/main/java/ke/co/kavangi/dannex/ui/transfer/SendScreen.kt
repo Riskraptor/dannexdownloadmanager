@@ -200,18 +200,16 @@ fun SendScreen(computer: String?, onBack: () -> Unit, openPair: () -> Unit) {
  * (the files wait on the phone and go by themselves), or cancel.
  */
 @Composable
-fun AwayQuestion(s: ComputerState, count: Int, onSend: () -> Unit, onCancel: () -> Unit) {
+fun AwayQuestion(s: ComputerState, count: Int, onSend: () -> Unit, onCancel: () -> Unit, inDialog: Boolean = true) {
     val name = s.computer.name
-    OneDialog(
-        onDismiss = onCancel,
-        title = stringResource(R.string.send_away_title, name),
-        text = if (reachOf(s) == Reach.NEVER) stringResource(R.string.send_away_text_never, name)
-        else stringResource(R.string.send_away_text, lastSeenText(s.computer.lastSeen), name),
-        buttons = listOf(
-            DialogButton(stringResource(R.string.action_cancel), onClick = onCancel),
-            DialogButton(stringResource(R.string.action_send_when_back), onClick = onSend),
-        ),
-    ) {
+    val title = stringResource(R.string.send_away_title, name)
+    val text = if (reachOf(s) == Reach.NEVER) stringResource(R.string.send_away_text_never, name)
+    else stringResource(R.string.send_away_text, lastSeenText(s.computer.lastSeen), name)
+    val buttons = listOf(
+        DialogButton(stringResource(R.string.action_cancel), onClick = onCancel),
+        DialogButton(stringResource(R.string.action_send_when_back), onClick = onSend),
+    )
+    val files: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit = {
         Spacer(Modifier.height(10.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Rounded.CloudOff, contentDescription = null, tint = Ddm.colors.textSecondary, modifier = Modifier.size(18.dp))
@@ -219,6 +217,8 @@ fun AwayQuestion(s: ComputerState, count: Int, onSend: () -> Unit, onCancel: () 
             Text(pluralStringResource(R.plurals.share_files_count, count, count), style = MaterialTheme.typography.bodyMedium, color = Ddm.colors.textSecondary)
         }
     }
+    if (inDialog) OneDialog(onDismiss = onCancel, title = title, text = text, buttons = buttons, content = files)
+    else ke.co.kavangi.dannex.ui.oneui.DialogCard(title, text, buttons, files)
 }
 
 /** The outbox's rows, as list items. */

@@ -228,49 +228,61 @@ fun OneDialog(
     buttons: List<DialogButton> = emptyList(),
     content: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
-    val c = Ddm.colors
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Box(
             Modifier.fillMaxSize().clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onDismiss)
                 .windowInsetsPadding(WindowInsets.navigationBars),
             contentAlignment = Alignment.BottomCenter,
         ) {
-            Column(
-                Modifier
-                    .padding(12.dp)
-                    .widthIn(max = 560.dp)
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(28.dp))
-                    .background(c.raised)
-                    .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
-                    .padding(top = 24.dp, bottom = 8.dp),
-            ) {
-                if (title != null) {
-                    Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 24.dp))
-                    Spacer(Modifier.height(10.dp))
-                }
-                Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp)) {
-                    if (text != null) Text(text, style = MaterialTheme.typography.bodyLarge, color = c.textSecondary)
-                    content?.invoke(this)
-                }
-                if (buttons.isNotEmpty()) {
-                    Spacer(Modifier.height(12.dp))
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        buttons.forEachIndexed { i, b ->
-                            if (i > 0) Box(Modifier.width(0.7.dp).height(20.dp).background(c.divider))
-                            Text(
-                                b.label,
-                                style = MaterialTheme.typography.labelLarge,
-                                color = if (b.destructive) c.bad else c.accent,
-                                textAlign = TextAlign.Center,
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .clip(CircleShape)
-                                    .clickable(role = Role.Button, onClick = b.onClick)
-                                    .padding(vertical = 14.dp),
-                            )
-                        }
-                    }
+            DialogCard(title, text, buttons, content)
+        }
+    }
+}
+
+/** A dialog's card itself (its title, words, content and buttons), drawn where it is placed. */
+@Composable
+fun DialogCard(
+    title: String? = null,
+    text: String? = null,
+    buttons: List<DialogButton> = emptyList(),
+    content: (@Composable ColumnScope.() -> Unit)? = null,
+) {
+    val c = Ddm.colors
+    Column(
+        Modifier
+            .padding(12.dp)
+            .widthIn(max = 560.dp)
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(28.dp))
+            .background(c.raised)
+            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
+            .padding(top = 24.dp, bottom = 8.dp),
+    ) {
+        if (title != null) {
+            Text(title, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(horizontal = 24.dp))
+            Spacer(Modifier.height(10.dp))
+        }
+        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp)) {
+            if (text != null) Text(text, style = MaterialTheme.typography.bodyLarge, color = c.textSecondary)
+            content?.invoke(this)
+        }
+        if (buttons.isNotEmpty()) {
+            Spacer(Modifier.height(12.dp))
+            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                buttons.forEachIndexed { i, b ->
+                    if (i > 0) Box(Modifier.width(0.7.dp).height(20.dp).background(c.divider))
+                    Text(
+                        b.label,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = if (b.destructive) c.bad else c.accent,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(CircleShape)
+                            .clickable(role = Role.Button, onClick = b.onClick)
+                            .heightIn(min = 48.dp)
+                            .padding(vertical = 14.dp),
+                    )
                 }
             }
         }

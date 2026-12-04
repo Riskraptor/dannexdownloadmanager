@@ -112,7 +112,7 @@ private fun TargetRow(
     Row(
         Modifier
             .fillMaxWidth()
-            .background(if (selected) c.accentSoft.copy(alpha = 0.5f) else Color.Transparent)
+            .background(if (selected) c.accentSoft else Color.Transparent)
             .selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
