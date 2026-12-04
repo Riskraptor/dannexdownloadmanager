@@ -131,12 +131,20 @@ it from DDM list of downloads?",
 /// choice, numbered as Options lists them (1 numbered name, 2 overwrite, 3 open or resume).
 pub struct Duplicate {
     pub(super) name: String,
+    /// The address added again, shown above its file's name as IDM shows it.
+    pub(super) url: String,
     pub(super) choice: usize,
 }
 
 impl Duplicate {
-    pub fn new(name: String) -> Self {
-        Duplicate { name, choice: 1 }
+    /// Ready on "Show the finished file, or resume the unfinished one", as IDM's question is: OK
+    /// on a link added again never makes a numbered copy ("name (1)") unless that is chosen.
+    pub fn new(name: String, url: String) -> Self {
+        Duplicate {
+            name,
+            url,
+            choice: 3,
+        }
     }
 
     pub fn show(&mut self, ctx: &egui::Context) -> Outcome<usize> {
@@ -144,7 +152,7 @@ impl Duplicate {
             ctx,
             "duplicate",
             "Duplicate download link",
-            [460.0, 156.0],
+            [460.0, 174.0],
             false,
             winui::LIGHT_BG(),
             |ui, o| {
@@ -157,15 +165,22 @@ impl Duplicate {
                     crate::i18n::t("This address is already in the list of downloads:"),
                     ink,
                 );
+                // The address (cut to fit, whole on hover), then its file's name.
+                let url = crate::i18n::isolate(&self.url);
+                let (rect, cut) =
+                    winui::text_fit(&p, o.x + 11.0, o.y + 39.0, &url, ink, o.x + 449.0);
+                if cut {
+                    winui::full_on_hover(ui, rect, "duplicate-url", &self.url);
+                }
                 let name = crate::i18n::isolate(&self.name);
                 let (rect, cut) =
-                    winui::text_fit(&p, o.x + 11.0, o.y + 39.0, &name, ink, o.x + 449.0);
+                    winui::text_fit(&p, o.x + 11.0, o.y + 57.0, &name, ink, o.x + 449.0);
                 if cut {
                     winui::full_on_hover(ui, rect, "duplicate-name", &self.name);
                 }
                 let mut group = Vec::new();
                 for (k, label) in crate::options::DUPLICATE.iter().enumerate().skip(1) {
-                    let y = 52.0 + 20.0 * (k - 1) as f32;
+                    let y = 70.0 + 20.0 * (k - 1) as f32;
                     let resp =
                         winui::radio_light(ui, o + vec2(14.0, y), self.choice == k, label, true);
                     if resp.clicked() {
@@ -178,7 +193,7 @@ impl Duplicate {
                 }
                 let ok = winui::button_light(
                     ui,
-                    r(o, 295.0, 124.0, 73.0, 21.0),
+                    r(o, 295.0, 142.0, 73.0, 21.0),
                     "OK",
                     ButtonKind::Default,
                     false,
@@ -186,7 +201,7 @@ impl Duplicate {
                 .clicked();
                 let cancel = winui::button_light(
                     ui,
-                    r(o, 376.0, 124.0, 73.0, 21.0),
+                    r(o, 376.0, 142.0, 73.0, 21.0),
                     "Cancel",
                     ButtonKind::Normal,
                     false,

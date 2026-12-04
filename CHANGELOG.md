@@ -16,6 +16,8 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 
 - **Download complete stays on top** until you close it, as IDM's does, without taking your
   typing; questions and messages too. Download File Info is on top for its first five seconds.
+- **A link added again no longer makes "name (1)" by default:** the duplicate question starts on
+  "Show the finished file, or resume the unfinished one", as IDM's does, and shows the address.
 
 ### Library
 

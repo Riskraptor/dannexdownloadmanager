@@ -143,13 +143,13 @@ impl App {
     /// "Duplicate download link" about `dup`, for `pending`. One question at a time; the others
     /// wait their turn (a second link while the first was asked was dropped).
     pub(super) fn ask_duplicate(&mut self, dup: u64, pending: Pending) {
-        let name = self
+        let (name, url) = self
             .items
             .iter()
             .find(|i| i.id == dup)
-            .map(|i| i.file_name.clone())
+            .map(|i| (i.file_name.clone(), i.url.to_string()))
             .unwrap_or_default();
-        let ask = (dup, pending, dialogs::Duplicate::new(name));
+        let ask = (dup, pending, dialogs::Duplicate::new(name, url));
         if self.duplicate.is_none() {
             self.duplicate = Some(ask);
         } else {
