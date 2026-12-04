@@ -63,6 +63,8 @@ import ke.co.kavangi.dannex.ui.oneui.OneDialog
 import ke.co.kavangi.dannex.ui.oneui.OneRow
 import ke.co.kavangi.dannex.ui.oneui.PillButton
 import ke.co.kavangi.dannex.ui.oneui.Readable
+import ke.co.kavangi.dannex.ui.oneui.heldWhile
+import ke.co.kavangi.dannex.ui.oneui.neverShrink
 import ke.co.kavangi.dannex.ui.rememberFormats
 import ke.co.kavangi.dannex.ui.rememberGraph
 import ke.co.kavangi.dannex.ui.Width
@@ -88,7 +90,13 @@ fun PhoneScreen(focus: Long?, onFocused: () -> Unit, openTorrent: (String) -> Un
     var details by rememberSaveable { mutableStateOf<Long?>(null) }
     var removing by remember { mutableStateOf<List<Entry>?>(null) }
     var menu by remember { mutableStateOf(false) }
-    val banners = rememberBanners(hasItems = ui.all > 0)
+    val selecting = selected.isNotEmpty()
+    // While rows are ticked, nothing new comes in above them: the notices wait for the
+    // selection to close (the rows themselves are held by the view model).
+    val banners = heldWhile(selecting, rememberBanners(hasItems = ui.all > 0))
+    val waitingForWifi = heldWhile(selecting, ui.waitingForWifi)
+    val waitingForSchedule = heldWhile(selecting, ui.waitingForSchedule)
+    val batterySaver = heldWhile(selecting, ui.batterySaver)
     // A selection's actions take the bottom: the tab bar steps aside meanwhile.
     val barHidden = ke.co.kavangi.dannex.ui.LocalTabBarHidden.current
     LaunchedEffect(selected.isNotEmpty()) { barHidden?.value = selected.isNotEmpty() }
@@ -119,7 +127,12 @@ fun PhoneScreen(focus: Long?, onFocused: () -> Unit, openTorrent: (String) -> Un
                 pluralStringResource(R.plurals.selected_count, selected.size, selected.size),
             subtitle = if (selected.isEmpty()) subtitle else null,
             state = list,
+            // The same room at the bottom whether the tab bar or a selection's actions float
+            // there (both over the list): the list doesn't resize when the first row is ticked.
             bottomSpace = ke.co.kavangi.dannex.ui.oneui.FloatingBarActionSpace,
+            // Still a tab while selecting: its large title stays (a sub-screen's small header
+            // would move every row up).
+            subScreen = false,
             navigation = if (selected.isNotEmpty()) {
                 { ActionIcon(Icons.Rounded.Close, stringResource(R.string.action_cancel_selection)) { vm.clearSelection() } }
             } else {
@@ -148,9 +161,9 @@ fun PhoneScreen(focus: Long?, onFocused: () -> Unit, openTorrent: (String) -> Un
             },
         ) {
             phoneBanners(banners, onAdd = onAdd, openSettings = openSettings)
-            if (ui.waitingForWifi) {
+            if (waitingForWifi) {
                 item(key = "wifi") {
-                    Card {
+                    Card(Modifier.animateItem()) {
                         OneRow(
                             title = stringResource(R.string.banner_wifi_title),
                             summary = stringResource(R.string.banner_wifi_text),
@@ -161,10 +174,10 @@ fun PhoneScreen(focus: Long?, onFocused: () -> Unit, openTorrent: (String) -> Un
                     }
                 }
             }
-            ui.waitingForSchedule?.let { start ->
+            waitingForSchedule?.let { start ->
                 item(key = "schedule") {
                     val at = rememberFormats().timeOfDay(start)
-                    Card {
+                    Card(Modifier.animateItem()) {
                         OneRow(
                             title = stringResource(R.string.banner_schedule_title, at),
                             summary = stringResource(R.string.banner_schedule_text),
@@ -175,9 +188,9 @@ fun PhoneScreen(focus: Long?, onFocused: () -> Unit, openTorrent: (String) -> Un
                     }
                 }
             }
-            if (ui.batterySaver) {
+            if (batterySaver) {
                 item(key = "saver") {
-                    Card {
+                    Card(Modifier.animateItem()) {
                         OneRow(
                             title = stringResource(R.string.banner_saver_title),
                             summary = stringResource(R.string.banner_saver_text),
@@ -229,6 +242,8 @@ fun PhoneScreen(focus: Long?, onFocused: () -> Unit, openTorrent: (String) -> Un
                     Box(
                         Modifier
                             .fillMaxWidth()
+                            // Its height kept as it lives (a line that wraps, a bar gone when done).
+                            .neverShrink(e.key)
                             .background(if (isSelected) Ddm.colors.accentSoft else Color.Transparent)
                             .combinedClickable(
                                 onClick = {
@@ -260,7 +275,13 @@ fun PhoneScreen(focus: Long?, onFocused: () -> Unit, openTorrent: (String) -> Un
                 }
             }
         }
-        if (selected.isNotEmpty()) {
+        // The selection's actions take the tab bar's place as it steps aside, in the same motion.
+        androidx.compose.animation.AnimatedVisibility(
+            visible = selecting,
+            enter = androidx.compose.animation.fadeIn() + androidx.compose.animation.slideInVertically { it / 2 },
+            exit = androidx.compose.animation.fadeOut() + androidx.compose.animation.slideOutVertically { it / 2 },
+            modifier = Modifier.align(Alignment.BottomCenter),
+        ) {
             ActionCapsule(
                 listOf(
                     BarAction(stringResource(R.string.action_pause), Icons.Rounded.Pause) { vm.forSelection { vm.pause(it) } },
@@ -269,7 +290,6 @@ fun PhoneScreen(focus: Long?, onFocused: () -> Unit, openTorrent: (String) -> Un
                         removing = ui.entries.filter { it.key in selected }
                     },
                 ),
-                modifier = Modifier.align(Alignment.BottomCenter),
             )
         }
     }

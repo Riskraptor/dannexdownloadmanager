@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -47,6 +48,7 @@ import ke.co.kavangi.dannex.ui.oneui.SectionHeader
 import ke.co.kavangi.dannex.ui.oneui.SoftButton
 import ke.co.kavangi.dannex.ui.rememberFormats
 import ke.co.kavangi.dannex.ui.rememberGraph
+import ke.co.kavangi.dannex.ui.oneui.neverShrink
 import ke.co.kavangi.dannex.ui.theme.Ddm
 
 /** A torrent: its progress and peers, its files (each chosen or not), any video played as it comes. */
@@ -76,11 +78,12 @@ fun TorrentScreen(hash: String, autoplay: Boolean = false, onBack: () -> Unit) {
         navigation = { BackButton(onBack) },
     ) {
         if (t == null) {
-            item { EmptyState(stringResource(R.string.torrent_gone_title), stringResource(R.string.torrent_gone_text)) }
+            item(key = "gone") { EmptyState(stringResource(R.string.torrent_gone_title), stringResource(R.string.torrent_gone_text)) }
             return@LargeTitleScreen
         }
         item(key = "progress") {
-            Card {
+            // Its speeds and peers change every second: the files below don't bob with them.
+            Card(Modifier.neverShrink(hash)) {
                 Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Progress(
                         if (t.phase == TorrentPhase.METADATA) null else t.progress,
@@ -124,13 +127,13 @@ fun TorrentScreen(hash: String, autoplay: Boolean = false, onBack: () -> Unit) {
             }
         }
         if (t.files.isEmpty()) {
-            item { Text(stringResource(R.string.torrent_metadata_wait), style = MaterialTheme.typography.bodyMedium, color = Ddm.colors.textSecondary, modifier = Modifier.padding(32.dp)) }
+            item(key = "metadata") { Text(stringResource(R.string.torrent_metadata_wait), style = MaterialTheme.typography.bodyMedium, color = Ddm.colors.textSecondary, modifier = Modifier.padding(32.dp)) }
         } else {
             item(key = "files-header") { SectionHeader(pluralStringResource(R.plurals.files_count, t.files.size, t.files.size)) }
             itemsIndexed(t.files, key = { _, f -> "f${f.index}" }) { i, f ->
                 CardSegment(i, t.files.size) {
                     Row(
-                        Modifier.fillMaxWidth().clickable {
+                        Modifier.fillMaxWidth().neverShrink(f.index).clickable {
                             g.torrents.setWanted(hash, t.files.map { if (it.index == f.index) !f.wanted else it.wanted })
                         }.padding(start = 8.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -146,7 +149,11 @@ fun TorrentScreen(hash: String, autoplay: Boolean = false, onBack: () -> Unit) {
                                 if (f.size > 0) "${fmt.percent(f.done, f.size)} · ${fmt.size(f.size)}" else fmt.size(f.size),
                                 style = MaterialTheme.typography.bodySmall,
                             )
-                            if (f.wanted && f.done < f.size) Progress(f.done.toFloat() / f.size.coerceAtLeast(1), Modifier.padding(top = 4.dp))
+                            // Its bar's room kept while it isn't wanted: ticking a file doesn't move the rows.
+                            if (f.done < f.size) {
+                                if (f.wanted) Progress(f.done.toFloat() / f.size.coerceAtLeast(1), Modifier.padding(top = 4.dp))
+                                else Spacer(Modifier.height(8.dp))
+                            }
                         }
                         if (f.playable) {
                             Spacer(Modifier.width(6.dp))

@@ -75,6 +75,8 @@ import ke.co.kavangi.dannex.ui.phone.KindIcon
 import ke.co.kavangi.dannex.ui.phone.RowButton
 import ke.co.kavangi.dannex.ui.rememberFormats
 import ke.co.kavangi.dannex.ui.rememberGraph
+import ke.co.kavangi.dannex.ui.oneui.neverShrink
+import ke.co.kavangi.dannex.ui.oneui.settled
 import ke.co.kavangi.dannex.ui.theme.Ddm
 
 /** The status as DDM's own list shows it (the desktop's words). */
@@ -118,6 +120,9 @@ fun ComputerScreen(id: String, onBack: () -> Unit, openPair: () -> Unit, openSen
         return
     }
     val l = st.list
+    // The notice that it doesn't answer, once that lasts: a missed answer (or the first, while the
+    // screen opens) doesn't push the list down and back.
+    val notAnswering = settled(st.link != Link.CONNECTED)
     LargeTitleScreen(
         title = st.computer.name,
         subtitle = buildList {
@@ -149,9 +154,9 @@ fun ComputerScreen(id: String, onBack: () -> Unit, openPair: () -> Unit, openSen
             }
         },
     ) {
-        if (st.link != Link.CONNECTED) {
+        if (notAnswering) {
             item(key = "offline") {
-                Card {
+                Card(Modifier.animateItem()) {
                     Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text(linkText(st), style = MaterialTheme.typography.titleMedium)
                         Text(
@@ -211,7 +216,8 @@ fun ComputerScreen(id: String, onBack: () -> Unit, openPair: () -> Unit, openSen
         itemsIndexed(shown, key = { _, d -> d.id }) { i, d ->
             CardSegment(i, shown.size, Modifier.animateItem()) {
                 Row(
-                    Modifier.fillMaxWidth().clickable { open = d }.padding(start = 18.dp, end = 8.dp, top = 12.dp, bottom = 12.dp),
+                    // Its height kept as it lives (a line that wraps, a bar gone when done).
+                    Modifier.fillMaxWidth().neverShrink(d.id).clickable { open = d }.padding(start = 18.dp, end = 8.dp, top = 12.dp, bottom = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     KindIcon(d.file)

@@ -35,6 +35,7 @@ import ke.co.kavangi.dannex.naming.MediaKinds
 import ke.co.kavangi.dannex.ui.oneui.PillButton
 import ke.co.kavangi.dannex.ui.oneui.Sheet
 import ke.co.kavangi.dannex.ui.oneui.SoftButton
+import ke.co.kavangi.dannex.ui.oneui.neverShrink
 import ke.co.kavangi.dannex.ui.theme.Ddm
 import java.text.DateFormat
 import java.util.Date
@@ -73,7 +74,11 @@ fun ColumnScope.DownloadDetails(
             Text(d.fileName, style = MaterialTheme.typography.titleMedium, maxLines = 3, overflow = TextOverflow.Ellipsis)
         }
         Spacer(Modifier.height(8.dp))
-        Text(line, style = MaterialTheme.typography.bodyMedium, color = tint ?: Ddm.colors.textSecondary, modifier = Modifier.padding(horizontal = 24.dp))
+        // Its room kept as the speed and time left change: the sheet's top doesn't bob.
+        Text(
+            line, style = MaterialTheme.typography.bodyMedium, color = tint ?: Ddm.colors.textSecondary,
+            modifier = Modifier.neverShrink(d.id).padding(horizontal = 24.dp),
+        )
         Spacer(Modifier.height(12.dp))
         if (from != null) InfoLine(stringResource(R.string.info_sent_by), from)
         InfoLine(stringResource(R.string.info_saved_in), savedIn(d.dir, d.treeUri))

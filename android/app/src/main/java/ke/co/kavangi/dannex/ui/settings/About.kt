@@ -134,7 +134,7 @@ fun LicenseTextScreen(license: String, onBack: () -> Unit) {
     LargeTitleScreen(title = license, navigation = { BackButton(onBack) }) {
         // Long texts read better as paragraphs: each its own item, so the list scrolls smoothly.
         val paragraphs = text.split(Regex("\n\\s*\n"))
-        itemsIndexed(paragraphs) { _, p ->
+        itemsIndexed(paragraphs, key = { i, _ -> "p$i" }) { _, p ->
             Text(
                 p.trim(),
                 style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace, fontSize = 12.sp),

@@ -58,7 +58,7 @@ class Graph(val context: Context) {
 
     val downloads: Downloads by lazy {
         Downloads(
-            context, db.downloads(), storage, settings.flow, network.state, network.batterySaver, notices,
+            context, db.downloads(), db.taken(), storage, settings.flow, network.state, network.batterySaver, notices,
             { computers }, keepAlive, scope,
         )
     }

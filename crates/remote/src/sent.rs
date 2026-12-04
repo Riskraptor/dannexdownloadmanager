@@ -78,6 +78,9 @@ pub struct Sent {
     offers: Vec<Offer>,
     /// How far each (offer, device) got, and when its bytes last moved (this run only).
     moved: std::collections::HashMap<(String, String), (u64, std::time::Instant)>,
+    /// The devices that take their outbox (DDM's phone app), this run: their list doesn't show
+    /// the files offered too ([`Sent::shown_to`]).
+    apps: std::collections::HashSet<String>,
 }
 
 fn now() -> u64 {
@@ -114,6 +117,7 @@ impl Sent {
             file,
             offers,
             moved: Default::default(),
+            apps: Default::default(),
         };
         s.prune();
         s
@@ -272,8 +276,20 @@ impl Sent {
         out
     }
 
-    /// The offers `device` hasn't saved or dismissed, newest first.
+    /// Device `device` takes its outbox (it asked for it, or for its events): DDM's phone app.
+    pub fn takes_outbox(&mut self, device: &str) {
+        if !self.apps.contains(device) {
+            self.apps.insert(device.to_owned());
+        }
+    }
+
+    /// The offers `device` hasn't saved or dismissed, newest first. None for a device that takes
+    /// its outbox: each file is there under the same id, and a phone app that took both lists
+    /// saved it twice.
     pub fn shown_to(&mut self, device: &str) -> Vec<Shown> {
+        if self.apps.contains(device) {
+            return Vec::new();
+        }
         self.prune();
         // The page saves files; links are the phone app's.
         self.for_device(device)
@@ -501,6 +517,25 @@ mod tests {
         std::fs::remove_file(&file).unwrap();
         assert!(again.shown_to("tablet").is_empty());
         assert!(again.get(&id, &key).is_none());
+    }
+
+    #[test]
+    fn a_device_that_takes_its_outbox_is_not_offered_the_same_files_in_its_list() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("clip.mp4");
+        std::fs::write(&file, b"0123456789").unwrap();
+        let mut s = Sent::load(None);
+        let id = s.add_to(&file, "clip.mp4", Some("phone")).unwrap();
+        // One send, in both lists under one id: the page's list and the app's outbox.
+        assert_eq!(s.shown_to("phone")[0].id, id);
+        assert_eq!(s.outbox("phone")[0].id, id);
+        // The phone app asks for its outbox: from then on it has it there alone.
+        s.takes_outbox("phone");
+        assert!(s.shown_to("phone").is_empty());
+        assert_eq!(s.outbox("phone").len(), 1);
+        // Another device (a browser's page) still sees what is sent to every device in its list.
+        s.add(&file, "clip.mp4").unwrap();
+        assert_eq!(s.shown_to("browser").len(), 1);
     }
 
     #[test]

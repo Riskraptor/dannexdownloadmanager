@@ -55,6 +55,7 @@ import ke.co.kavangi.dannex.ui.phone.RowButton
 import ke.co.kavangi.dannex.ui.rememberFormats
 import ke.co.kavangi.dannex.ui.rememberGraph
 import ke.co.kavangi.dannex.ui.share.TargetList
+import ke.co.kavangi.dannex.ui.oneui.neverShrink
 import ke.co.kavangi.dannex.ui.theme.Ddm
 import kotlinx.coroutines.launch
 
@@ -90,7 +91,7 @@ fun SendScreen(computer: String?, onBack: () -> Unit, openPair: () -> Unit) {
 
     LargeTitleScreen(title = stringResource(R.string.send_title), subtitle = stringResource(R.string.send_subtitle), navigation = { BackButton(onBack) }) {
         if (computers.isEmpty()) {
-            item { EmptyState(stringResource(R.string.computers_empty_title), stringResource(R.string.send_needs_computer),
+            item(key = "empty") { EmptyState(stringResource(R.string.computers_empty_title), stringResource(R.string.send_needs_computer),
                 action = { PillButton(stringResource(R.string.action_pair), onClick = openPair) }) }
             return@LargeTitleScreen
         }
@@ -121,7 +122,7 @@ fun SendScreen(computer: String?, onBack: () -> Unit, openPair: () -> Unit) {
         if (uploads.isNotEmpty()) {
             item(key = "list-h") { SectionHeader(stringResource(R.string.send_list)) }
             itemsIndexed(uploads, key = { _, u -> u.id }) { i, u ->
-                CardSegment(i, uploads.size) {
+                CardSegment(i, uploads.size, Modifier.animateItem()) {
                     UploadRow(u, live[u.id], computers.firstOrNull { it.caSha256 == u.computerId }?.name.orEmpty(), fmt,
                         onToggle = { if (u.state == DownloadState.PAUSED || u.state == DownloadState.ERROR) g.uploads.resume(u.id) else g.uploads.pause(u.id) },
                         onCancel = { g.uploads.cancel(u.id) })
@@ -162,7 +163,11 @@ fun UploadRow(u: UploadEntity, live: Live?, to: String, fmt: ke.co.kavangi.danne
         ).joinToString(" · ")
         else -> stringResource(R.string.send_waiting, to)
     }
-    Row(Modifier.fillMaxWidth().padding(start = 18.dp, end = 8.dp, top = 12.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+    // Its height kept as it goes (its bar and buttons gone once sent, a line that wraps).
+    Row(
+        Modifier.fillMaxWidth().neverShrink(u.id).padding(start = 18.dp, end = 8.dp, top = 12.dp, bottom = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         KindIcon(u.name)
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {

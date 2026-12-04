@@ -166,3 +166,17 @@ data class UploadEntity(
     /** Where the computer saved it, when it said (shown as "Saved on <PC> in <folder>"). */
     val savedIn: String? = null,
 )
+
+/**
+ * An item a paired computer's outbox offered this phone, once taken (a file saved, a link handed
+ * to the downloads, a file removed before it was saved): never taken again while the computer
+ * still lists it (its "received" was lost, or the computer offers it again before hearing it).
+ */
+@Entity(tableName = "taken", primaryKeys = ["computer", "item"])
+data class TakenEntity(
+    /** The computer's authority (`ComputerEntity.caSha256`). */
+    val computer: String,
+    /** The item's id in the computer's outbox. */
+    val item: String,
+    val at: Long,
+)

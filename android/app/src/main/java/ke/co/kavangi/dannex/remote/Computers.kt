@@ -66,7 +66,8 @@ data class ComputerState(
  * The paired computers and what they are doing: each one's list asked every second while a
  * screen shows it, every few seconds otherwise while the app is used, rarely in the background,
  * and when it doesn't answer, after 2, 4, 8… up to 60 s, looking for it on the local network
- * meanwhile. Files a computer sends show in its list (`sent`) and are handed to [onSent].
+ * meanwhile. What a computer sends this phone is in its outbox, handed to [onOutbox]; a DDM
+ * without one lists its files in its list (`sent`), handed to [onSent].
  */
 class Computers(
     private val dao: ComputerDao,
@@ -243,10 +244,13 @@ class Computers(
                     )
                 }
                 if (System.currentTimeMillis() - c.lastSeen > 60_000) dao.seen(id, System.currentTimeMillis())
-                if (r.value.sent.isNotEmpty()) onSent(c, t, r.value.sent)
                 sendNode(c, t)
                 flushOutbox(c, t)
+                // The outbox first: a DDM that has one lists each file there and in the list's
+                // `sent` too (for its web page), under the same id. The phone takes them from the
+                // outbox alone; the list's are for a DDM without one.
                 checkOutbox(c, t, force = false)
+                if (r.value.sent.isNotEmpty() && id in noOutbox) onSent(c, t, r.value.sent)
                 listen(c)
                 return true
             }
@@ -292,7 +296,8 @@ class Computers(
         if (!force && now - (outboxAt[id] ?: 0) < 15_000) return
         outboxAt[id] = now
         when (val r = client.outbox(t)) {
-            is RemoteResult.Ok -> if (r.value.isNotEmpty()) onOutbox(c, t, r.value)
+            // Empty too: what it no longer lists was received there.
+            is RemoteResult.Ok -> onOutbox(c, t, r.value)
             is RemoteResult.Err -> if (r.failure == Failure.NOT_SUPPORTED) noOutbox += id
         }
     }

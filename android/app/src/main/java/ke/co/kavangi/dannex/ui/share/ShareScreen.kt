@@ -1,6 +1,7 @@
 package ke.co.kavangi.dannex.ui.share
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
@@ -164,6 +165,8 @@ fun ShareScreen(payload: Payload?, onClose: () -> Unit, openApp: (torrent: Strin
                     .clip(RoundedCornerShape(28.dp))
                     .background(Ddm.colors.raised)
                     .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
+                    // Its choices giving way to "Sending" and to the answer: it changes size softly.
+                    .animateContentSize()
                     .verticalScroll(rememberScrollState())
                     .padding(vertical = 18.dp)
                     .testTag("share-sheet"),

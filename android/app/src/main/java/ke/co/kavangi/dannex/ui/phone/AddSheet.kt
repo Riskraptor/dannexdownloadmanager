@@ -5,6 +5,7 @@ import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -56,6 +57,7 @@ import ke.co.kavangi.dannex.ui.rememberGraph
 import ke.co.kavangi.dannex.ui.share.QualityList
 import ke.co.kavangi.dannex.ui.share.SentCard
 import ke.co.kavangi.dannex.ui.share.TargetList
+import ke.co.kavangi.dannex.ui.oneui.neverShrink
 import ke.co.kavangi.dannex.ui.theme.Ddm
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -205,33 +207,38 @@ fun AddSheet(onDismiss: () -> Unit, openTorrent: (String) -> Unit, initialTarget
             color = Ddm.colors.textSecondary,
             modifier = Modifier.padding(horizontal = 32.dp, vertical = 4.dp),
         )
-        TargetList(
-            computers = computers.mapNotNull { states[it.caSha256] },
-            selected = target,
-            onSelect = { target = it },
-            phoneEnabled = !videoPage,
-            phoneNote = if (videoPage) stringResource(R.string.share_video_on_computer) else null,
-        )
-        if (videoPage && computers.isEmpty()) {
-            Text(
-                stringResource(R.string.share_needs_computer),
-                style = MaterialTheme.typography.bodyMedium,
-                color = Ddm.colors.textSecondary,
-                modifier = Modifier.padding(horizontal = 32.dp, vertical = 8.dp),
+        // What follows the link changes as it is typed (a video's page, a magnet, the folder):
+        // its room grows softly and isn't given back, so the field being typed in doesn't bob
+        // over the keyboard.
+        androidx.compose.foundation.layout.Column(Modifier.fillMaxWidth().neverShrink().animateContentSize()) {
+            TargetList(
+                computers = computers.mapNotNull { states[it.caSha256] },
+                selected = target,
+                onSelect = { target = it },
+                phoneEnabled = !videoPage,
+                phoneNote = if (videoPage) stringResource(R.string.share_video_on_computer) else null,
             )
-        }
-        if (target == ShareTarget.PHONE && settings.askFolder && torrent == null && !Links.isMagnet(link.trim())) {
-            Spacer(Modifier.height(6.dp))
-            ke.co.kavangi.dannex.ui.oneui.Card {
-                ke.co.kavangi.dannex.ui.oneui.NavRow(
-                    stringResource(R.string.add_folder),
-                    folder?.second ?: stringResource(R.string.folder_use_default),
-                ) { pickFolder.launch(null) }
+            if (videoPage && computers.isEmpty()) {
+                Text(
+                    stringResource(R.string.share_needs_computer),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Ddm.colors.textSecondary,
+                    modifier = Modifier.padding(horizontal = 32.dp, vertical = 8.dp),
+                )
             }
-        }
-        result?.let {
-            Spacer(Modifier.height(12.dp))
-            SentCard(it)
+            if (target == ShareTarget.PHONE && settings.askFolder && torrent == null && !Links.isMagnet(link.trim())) {
+                Spacer(Modifier.height(6.dp))
+                ke.co.kavangi.dannex.ui.oneui.Card {
+                    ke.co.kavangi.dannex.ui.oneui.NavRow(
+                        stringResource(R.string.add_folder),
+                        folder?.second ?: stringResource(R.string.folder_use_default),
+                    ) { pickFolder.launch(null) }
+                }
+            }
+            result?.let {
+                Spacer(Modifier.height(12.dp))
+                SentCard(it)
+            }
         }
         Spacer(Modifier.height(16.dp))
         val ready = (torrent != null || Links.pick(null, link, null) != null) && !(videoPage && target == ShareTarget.PHONE)
