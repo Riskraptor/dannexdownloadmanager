@@ -468,6 +468,13 @@
 #. button in rssdlg.rs
 #. RSS feeds window: button that subscribes to the feed whose address is typed
 	Add feed	Add feed
+#. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. the title of the file picker the Dannex Player's playlist opens (its Add files... button)
+	Add files to the playlist	Add files to the playlist
+#. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. the Dannex Player's playlist, its button: adds video or sound files to the list (the system's file picker opens)
+#. the trailing ... means it is still going on: keep it
+	Add files...	Add files...
 #. text in the Options window
 #. Options → Downloads: an address already in the list added again: added as a new download that replaces the file
 	Add it again, replacing the file	Add it again, replacing the file
@@ -2348,6 +2355,7 @@
 #. window title: subtitles looked for on subtitle sites for a video (the list's right-click, D in the Dannex Player)
 	Find subtitles	Find subtitles
 #. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. the Dannex Player's Subtitles menu: finds subtitles for the video on subtitle sites and shows them (the D key)
 #. the Dannex Player's right-click menu: finds subtitles for the video on subtitle sites and shows them (the D key)
 #. the trailing ... means it is still going on: keep it
 	Find subtitles...	Find subtitles...
@@ -3529,9 +3537,10 @@
 	Move a page up / down	Move a page up / down
 #. what a keyboard shortcut does in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 	Move between the categories and the download list	Move between the categories and the download list
-#. button in the Choose columns window (View → Choose columns); text in the Scheduler window; button in the toolbar and its Customize toolbar window (View → Toolbar)
+#. button in the Choose columns window (View → Choose columns); text in the Scheduler window; button in the toolbar and its Customize toolbar window (View → Toolbar); text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
 #. button: moves the selected column one place down the list (towards the list's end)
 #. button in Customize toolbar: the selected button one place later on the toolbar
+#. the Dannex Player's playlist, a file's button on hover: moves it one place down the list
 	Move down	Move down
 #. text in a dialog box
 #. choice in Delete category: what happens to the category's downloads
@@ -3545,9 +3554,10 @@
 	Move to folder	Move to folder
 #. message or event log entry in the main window
 	Move to queue	Move to queue
-#. button in the Choose columns window (View → Choose columns); text in the Scheduler window; button in the toolbar and its Customize toolbar window (View → Toolbar)
+#. button in the Choose columns window (View → Choose columns); text in the Scheduler window; button in the toolbar and its Customize toolbar window (View → Toolbar); text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
 #. button: moves the selected column one place up the list (towards the list's start)
 #. button in Customize toolbar: the selected button one place earlier on the toolbar
+#. the Dannex Player's playlist, a file's button on hover: moves it one place up the list
 	Move up	Move up
 #. what a keyboard shortcut does in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 	Move without changing the selection	Move without changing the selection
@@ -3852,8 +3862,9 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Norfolk Island	Norfolk Island
-#. text in the theme picker (View → Theme → Choose a theme...)
+#. text in the theme picker (View → Theme → Choose a theme...); text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
 #. theme picker: the download list's text at the theme's own size
+#. the Dannex Player's Speed menu, beside 1×: the video's own speed
 	Normal	Normal
 #. text in the Options window
 #. how a download's progress window opens: on the screen, as usual (the default)
@@ -4036,7 +4047,8 @@
 	Numbers	Numbers
 #. text in the dates and times (the Scheduler window, the download list, Statistics)
 	October	October
-#. option (radio button) in the Options window
+#. option (radio button) in the Options window; text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. the Dannex Player's Subtitles menu: no subtitles shown
 	Off	Off
 #. text in the Add torrent window
 	Off: a finished torrent stops, like any download.	Off: a finished torrent stops, like any download.
@@ -4678,6 +4690,9 @@
 #. text in the Options window
 #. Options → General: button that takes the selected browser the user added off the list
 	Remove browser	Remove browser
+#. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. the Dannex Player's playlist, a file's button on hover: takes it off the list (the file stays on the disk)
+	Remove from the list	Remove from the list
 #. text in the Scheduler window
 	Remove from the queue	Remove from the queue
 #. text in a dialog box
@@ -6342,6 +6357,9 @@
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the empty view while the index is still empty: what happens next
 	Torrents found on the DHT come into the index as DDM finds them. Type a search to look in what it has found.	Torrents found on the DHT come into the index as DDM finds them. Type a search to look in what it has found.
+#. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. the Dannex Player's Subtitles and Sound track menus: a track without a name or a language, with its number after ("Track 2")
+	Track	Track
 #. text in a download's progress window
 #. column title: a server that lists the peers
 	Tracker	Tracker

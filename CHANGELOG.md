@@ -61,6 +61,23 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
   name, as in IDM, instead of saving it as "name (1)". The old file stays until the new copy is
   complete, so a redownload that fails or is stopped loses nothing.
 
+### Dannex Player
+
+- **Every button works:** Pause, Play, Previous, Next, Back and Forward 10 s, Mute, Speed, Full
+  screen and On top did nothing when clicked (only the seek bar and the volume slider answered). A click now lands every time: right after the video starts, the moment the
+  bar comes back, with a long press, at any window size or display scaling. A double click on the
+  bar never fills the screen, and the window is never dragged from it.
+- **No more floating bar:** seeking with a button, the arrow keys or the wheel showed the player's
+  own bar floating over the picture. Now the controls show where it is, and a small note says how
+  far it went ("+10 s"); the volume, the speed and the tracks are said the same way.
+- **A playlist you can use:** the playlist button (or F8) opens the list of every episode, track
+  or file at the right. What plays is marked; click a file to play it, move it up or down, take it
+  off the list, or add more files. Where you left an added file is remembered too.
+- **Menus that work:** Speed, Subtitles (with Off and Find subtitles...) and Sound track open
+  menus of their own; the one in use is ticked. Esc or a click elsewhere closes them.
+- **A new look:** a larger Play button, clearer icons that light up under the pointer, the time
+  where the pointer is on the seek bar, and a large Play in the picture while paused.
+
 ## [2.2.0] - 2026-12-04
 
 ### Dannex for Android

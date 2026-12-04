@@ -6,8 +6,10 @@ use super::*;
 /// What DDM heard from a player.
 #[derive(Default)]
 pub(super) struct Heard {
-    /// The entry playing (an index into the plan's entries).
+    /// The entry playing (an index into the plan's entries, then the files added in the player).
     pub(super) current: Option<usize>,
+    /// What its place is remembered by.
+    pub(super) key: Option<String>,
     /// Where it is in it, and its length, seconds.
     pub(super) pos: Option<f64>,
     pub(super) len: Option<f64>,
@@ -18,8 +20,9 @@ pub(super) struct Heard {
     pub(super) measured: Measured,
 }
 
-/// The ids of what DDM observes.
-const PLAYLIST_POS: u64 = 1;
+/// The ids of what DDM observes. What plays is known by its path (the address or the file it was
+/// given), not its place in the list: the person reorders, removes and adds files in the player.
+const PLAYING: u64 = 1;
 const VOLUME: u64 = 2;
 const DURATION: u64 = 3;
 const PAUSED_FOR_CACHE: u64 = 4;
@@ -41,6 +44,10 @@ const WAITS: [f64; 4] = [2.0, 4.0, 8.0, 15.0];
 pub(super) struct Talk<'a> {
     pub(super) plan: &'a Plan,
     pub(super) kept: &'a [usize],
+    /// What the player was given for each of the plan's entries (an address or a path).
+    pub(super) targets: &'a [String],
+    /// Files added in the player (its playlist's Add files...), after the plan's entries.
+    pub(super) added: Vec<Entry>,
     /// Each entry's subtitle files (by index into the plan's entries).
     pub(super) subs: &'a [Vec<SubTrack>],
     pub(super) mem: &'a mut memory::Memory,
@@ -62,9 +69,38 @@ enum Waiting {
 }
 
 impl Talk<'_> {
+    /// Entry `at`: the plan's, then the files added in the player.
+    pub(super) fn entry(&self, at: usize) -> Option<&Entry> {
+        let n = self.plan.entries.len();
+        if at < n {
+            self.plan.entries.get(at)
+        } else {
+            self.added.get(at - n)
+        }
+    }
+
+    /// The entry the player plays by `path` (what it was given): one of the plan's, one added
+    /// before, or a file on the disk added now (Add files...). None: nothing DDM knows.
+    fn entry_at(&mut self, path: &str) -> Option<usize> {
+        if let Some(i) = self.targets.iter().position(|t| t == path) {
+            return Some(i);
+        }
+        let n = self.plan.entries.len();
+        let file = Path::new(path);
+        let key = memory::file_key(file);
+        if let Some(i) = self.added.iter().position(|e| e.key == key) {
+            return Some(n + i);
+        }
+        if !file.is_absolute() || !media::playable(file) {
+            return None;
+        }
+        self.added.push(file_entry(file));
+        Some(n + self.added.len() - 1)
+    }
+
     /// The torrent file entry `at` plays from, if streamed.
     fn torrent_file(&self, at: Option<usize>) -> Option<(&Streamed, usize)> {
-        let e = self.plan.entries.get(at?)?;
+        let e = self.entry(at?)?;
         match (&e.from, &self.plan.torrent) {
             (From::Torrent(i), Some(t)) => Some((t, *i)),
             _ => None,
@@ -121,7 +157,7 @@ impl Talk<'_> {
             return None;
         }
         let list = self.subs.get(at)?;
-        let there = self.plan.entries.get(at).is_none_or(|e| {
+        let there = self.entry(at).is_none_or(|e| {
             e.subs.iter().all(|s| match (&s.from, &self.plan.torrent) {
                 (From::Torrent(i), Some(t)) => whole(t, *i),
                 _ => true,
@@ -152,7 +188,7 @@ impl Talk<'_> {
 
     /// D, or Find subtitles... for this download: the app is told which file plays.
     fn find_subs(&self) {
-        if let Some(e) = self.heard.current.and_then(|c| self.plan.entries.get(c)) {
+        if let Some(e) = self.heard.current.and_then(|c| self.entry(c)) {
             tell(Event::FindSubs {
                 item: self.plan.item,
                 from: e.from.clone(),
@@ -169,7 +205,7 @@ impl Talk<'_> {
         title: &str,
         said: &str,
     ) -> Option<String> {
-        let playing = self.heard.current.and_then(|c| self.plan.entries.get(c));
+        let playing = self.heard.current.and_then(|c| self.entry(c));
         if playing.map(|e| &e.from) != Some(from) {
             return None;
         }
@@ -249,7 +285,7 @@ impl Talk<'_> {
             ipc::command(&[json!("observe_property"), json!(id), json!(name)], None)
         };
         let mut out = vec![
-            observe(PLAYLIST_POS, "playlist-pos"),
+            observe(PLAYING, "path"),
             observe(VOLUME, "volume"),
             observe(DURATION, "duration"),
             observe(PAUSED_FOR_CACHE, "paused-for-cache"),
@@ -277,8 +313,23 @@ impl Talk<'_> {
         let mut entry_since = std::time::Instant::now();
         let mut is_kept = false;
         let mut buffering: Option<f64> = None;
+        // The files chosen with the playlist's Add files... (the system's picker, beside).
+        let (pick_tx, mut picks) = tokio::sync::mpsc::unbounded_channel::<Vec<PathBuf>>();
         loop {
             let msg = tokio::select! {
+                Some(files) = picks.recv() => {
+                    let mut add = String::new();
+                    for f in files {
+                        add.push_str(&ipc::command(
+                            &[json!("loadfile"), json!(f.display().to_string()), json!("append")],
+                            None,
+                        ));
+                    }
+                    if !add.is_empty() && write.write_all(add.as_bytes()).await.is_err() {
+                        break;
+                    }
+                    continue;
+                }
                 line = lines.next_line() => match line {
                     Ok(Some(l)) => {
                         tracing::trace!("player: said {l}");
@@ -351,23 +402,20 @@ impl Talk<'_> {
             let Some(msg) = msg else { continue };
             let mut reply: Option<String> = None;
             match msg {
-                ipc::Msg::Property(PLAYLIST_POS, v) => {
-                    let at = v.as_u64().and_then(|p| self.kept.get(p as usize).copied());
+                ipc::Msg::Property(PLAYING, v) => {
+                    let at = v.as_str().and_then(|p| self.entry_at(p));
                     if at != self.heard.current {
                         // The file before was left where it was.
-                        if let Some(key) = self
-                            .heard
-                            .current
-                            .and_then(|c| self.plan.entries.get(c))
-                            .map(|e| &e.key)
+                        if let Some(key) = self.heard.key.take()
                             && !self.heard.ended_whole
                             && let Some(pos) = self.heard.pos
                         {
                             self.mem
-                                .left(key, pos, self.heard.len.unwrap_or(0.0), now());
+                                .left(&key, pos, self.heard.len.unwrap_or(0.0), now());
                             tracing::debug!("player: left {key} at {pos:.1} s");
                         }
                         self.heard.current = at;
+                        self.heard.key = at.and_then(|a| self.entry(a)).map(|e| e.key.clone());
                         entry_since = std::time::Instant::now();
                         self.heard.pos = None;
                         self.heard.len = None;
@@ -465,8 +513,8 @@ impl Talk<'_> {
                 ipc::Msg::EndFile { reason, error } => {
                     if reason == "eof" {
                         self.heard.ended_whole = true;
-                        if let Some(e) = self.heard.current.and_then(|c| self.plan.entries.get(c)) {
-                            self.mem.finished(&e.key, now());
+                        if let Some(key) = &self.heard.key {
+                            self.mem.finished(key, now());
                         }
                     } else if reason == "error" {
                         tracing::warn!(
@@ -480,6 +528,14 @@ impl Talk<'_> {
                     if words.first().is_some_and(|w| w == "ddm-find-subs") =>
                 {
                     self.find_subs();
+                }
+                ipc::Msg::ClientMessage(words)
+                    if words.first().is_some_and(|w| w == "ddm-add-files") =>
+                {
+                    let tx = pick_tx.clone();
+                    tokio::task::spawn_blocking(move || {
+                        let _ = tx.send(pick_media());
+                    });
                 }
                 ipc::Msg::ClientMessage(words)
                     if words.first().is_some_and(|w| w == "ddm-keep")
@@ -504,6 +560,30 @@ impl Talk<'_> {
             self.heard.measured.stalled += since.elapsed();
         }
     }
+}
+
+/// What the end-to-end tests choose in the picker, in place of a person.
+#[cfg(test)]
+pub(super) static PICKED: std::sync::Mutex<Option<Vec<PathBuf>>> = std::sync::Mutex::new(None);
+
+/// The playlist's Add files...: the system's picker, the videos and sounds chosen in it.
+fn pick_media() -> Vec<PathBuf> {
+    #[cfg(test)]
+    if let Some(files) = PICKED
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+        .take()
+    {
+        return files;
+    }
+    rfd::FileDialog::new()
+        // i18n: the title of the file picker the Dannex Player's playlist opens (its Add files... button)
+        .set_title(crate::i18n::t("Add files to the playlist"))
+        .pick_files()
+        .unwrap_or_default()
+        .into_iter()
+        .filter(|p| media::playable(p))
+        .collect()
 }
 
 /// "Buffering... 45%" while the player waits for data in the middle of a file.
