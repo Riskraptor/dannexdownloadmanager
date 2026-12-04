@@ -157,9 +157,11 @@ pub(super) fn reopened(ranges: &[(u64, u64)], size: u64) -> Vec<crate::planner::
     segments
 }
 
-/// Flush the part file (`files.0`) and put it in its place as `dest` (`naming::place_file`:
+/// Flush the part file (`files.0`) and put it in its place as `dest.0` (`naming::place_file`:
 /// renamed, or copied safely from a temporary folder on another drive), then remove the resume
 /// state (`files.1`) and the hidden `.ddm` folder they were in once empty. Off the async threads.
+/// A file already at `dest.0` is replaced only when `dest.1` says it may be (`Options::may_replace`:
+/// Redownload's own earlier copy); any other takes the next free numbered name.
 /// The folder made again if it went meanwhile; one that can't be (a drive removed, an offline
 /// share) fails the download with its data kept, to finish once it is back. A copy stopped
 /// (`cancel`) leaves the part whole.
@@ -167,7 +169,7 @@ pub(super) async fn finish(
     shared: &Arc<Shared>,
     file: Arc<File>,
     files: (&Path, &Path),
-    dest: &Path,
+    (dest, replace): (&Path, bool),
     size: u64,
     stamp: Option<std::time::SystemTime>,
     cancel: &CancellationToken,
@@ -181,7 +183,7 @@ pub(super) async fn finish(
             &shared,
             file,
             (&part, &state_file),
-            &dest,
+            (&dest, replace),
             size,
             stamp,
             &cancel,
@@ -196,7 +198,7 @@ fn put_in_place(
     shared: &Shared,
     file: File,
     (part, state_file): (&Path, &Path),
-    dest: &Path,
+    (dest, replace): (&Path, bool),
     size: u64,
     stamp: Option<std::time::SystemTime>,
     cancel: &CancellationToken,
@@ -224,8 +226,10 @@ fn put_in_place(
         std::fs::create_dir_all(&folder).map_err(|_| Error::DestinationUnavailable(folder))?;
     }
     // Never replace a file that appeared at the destination meanwhile (rename replaces on
-    // Windows): take the next free numbered name instead.
-    let dest = if dest.exists() {
+    // Windows): take the next free numbered name instead. Only Redownload's own earlier copy
+    // is replaced (`replace`), now that the new one is whole: the rename swaps it in one step,
+    // and a rename refused (the old file open in a player) fails with the new data kept.
+    let dest = if dest.exists() && !replace {
         let dir = dest.parent().unwrap_or(Path::new("."));
         let name = dest
             .file_name()

@@ -115,6 +115,14 @@ pub struct Item {
     /// it is still offered after a restart.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub link_expired: bool,
+    /// Redownload of a finished download, under way: the finished file it replaces (its `dest`
+    /// then). The new copy takes that file's place once it is whole (`mdm_engine::Options::
+    /// replaces`), instead of a numbered name beside it; until then the old file stays, so a
+    /// redownload that fails or is stopped loses nothing. Kept, so a resume after a restart
+    /// still replaces it; cleared once complete. A row moved elsewhere meanwhile replaces
+    /// nothing there (the engine replaces only this very path).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub replaces: Option<PathBuf>,
     /// Started early behind Download File Info (Options → Downloads → "Start downloading
     /// immediately while displaying Download File Info"), its answer not given yet: not in the
     /// list (no row, nothing counted, nothing it sets off as it ends) until Start Download or
@@ -325,6 +333,7 @@ impl Item {
             preexisting_folder: false,
             bot_check: None,
             link_expired: false,
+            replaces: None,
             provisional: false,
             live: None,
             torrent_check: None,
@@ -406,6 +415,20 @@ impl Item {
             }) => Some(job.files()),
             _ => None,
         }
+    }
+
+    /// Redownload: from the start again. A finished row's file is the one its new copy replaces
+    /// once whole, under the same name ([`Item::replaces`]); a row already being redownloaded
+    /// (stopped, or failed) keeps replacing the same file. Any other row replaces nothing: a
+    /// file at its place isn't its own (the engine writes it there only once complete). A
+    /// gallery's or a debrid torrent's folder isn't one file: theirs fetch what isn't there.
+    pub fn start_over(&mut self) {
+        if self.status == Status::Complete && self.gallery.is_none() && self.remote.is_none() {
+            self.replaces = Some(self.dest.clone());
+        }
+        self.downloaded = 0;
+        self.status = Status::Stopped;
+        self.error = None;
     }
 
     /// Resume / Download Now may start it: not running, and not finished (a gallery finished

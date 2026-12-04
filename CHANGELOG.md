@@ -38,6 +38,12 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
   in instead of pushing it, a computer that misses one answer doesn't flash its offline card, and
   ticking a torrent's files, typing a link to add, or sharing to DDM no longer makes things hop.
 
+### Downloads
+
+- **Redownload replaces the file:** downloading a finished file again replaces it under the same
+  name, as in IDM, instead of saving it as "name (1)". The old file stays until the new copy is
+  complete, so a redownload that fails or is stopped loses nothing.
+
 ## [2.2.0] - 2026-12-04
 
 ### Dannex for Android
