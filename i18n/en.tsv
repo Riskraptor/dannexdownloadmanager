@@ -8419,8 +8419,8 @@ menu	High contrast	High contrast
 #. View → Draw with: a greyed note under "… didn't start here"; why: another error, written in DDM's log
 menu	It couldn't start: the log says why	It couldn't start: the log says why
 #. menu command in the main window
-#. View → Draw with: a greyed note under "… didn't start here"; why: the window stayed empty, so DDM started again with OpenGL
-menu	Its first frame didn't show within 10 seconds	Its first frame didn't show within 10 seconds
+#. View → Draw with: a greyed note under "… didn't start here"; why: the window stayed empty (10 seconds, longer while the computer was very busy), so DDM started again with OpenGL
+menu	Its first frame didn't show in time	Its first frame didn't show in time
 #. menu command in the main window
 #. View → Draw with: a greyed note under "… didn't start here"; why: DDM crashed or was closed while starting with it
 menu	Its last start ended before its first frame	Its last start ended before its first frame

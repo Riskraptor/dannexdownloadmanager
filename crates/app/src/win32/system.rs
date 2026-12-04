@@ -344,6 +344,25 @@ pub fn windows_version() -> String {
     format!("{product}{release} (build {build})")
 }
 
+/// The whole computer's processor time so far, (idle, total), in 100 ns units (GetSystemTimes:
+/// the kernel's time includes the idle time). Two readings give how busy the computer was
+/// between them (renderer's first-frame watch: a machine too busy to draw is not a broken
+/// graphics driver).
+pub fn cpu_times() -> Option<(u64, u64)> {
+    use windows_sys::Win32::Foundation::FILETIME;
+    use windows_sys::Win32::System::Threading::GetSystemTimes;
+    let mut idle = FILETIME {
+        dwLowDateTime: 0,
+        dwHighDateTime: 0,
+    };
+    let mut kernel = idle;
+    let mut user = idle;
+    let n = |f: &FILETIME| (u64::from(f.dwHighDateTime) << 32) | u64::from(f.dwLowDateTime);
+    // SAFETY: three FILETIMEs of ours for the call to fill.
+    let ok = unsafe { GetSystemTimes(&mut idle, &mut kernel, &mut user) } != 0;
+    ok.then(|| (n(&idle), n(&kernel) + n(&user)))
+}
+
 #[cfg(test)]
 mod install_language_tests {
     #[test]

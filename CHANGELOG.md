@@ -19,6 +19,12 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 - **A link added again no longer makes "name (1)" by default:** the duplicate question starts on
   "Show the finished file, or resume the unfinished one", as IDM's does, and shows the address.
 
+### Drawing
+
+- **A busy computer no longer switches DDM to OpenGL for good:** when other programs keep the
+  processors busy as DDM starts, its first frame is waited for longer (up to a minute) instead of
+  Direct3D being taken for broken.
+
 ### Drop target
 
 - **Doesn't shake when dragged:** it was put back where it had been a moment earlier while
