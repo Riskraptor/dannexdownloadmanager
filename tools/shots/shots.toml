@@ -252,7 +252,7 @@ take = "video-subs"
 crop = [0, 268, 0, 100]
 ring = [[71, 340, 199, 21]]
 alt = "The Subtitles list of the video window, with Put them into the video"
-caption = "Choose the subtitles; tick Put them into the video to keep them inside the file."
+caption = "Tick the subtitles you want; tick Put them into the video to keep them inside the file."
 
 [[shot]]
 id = "video-playlist"
