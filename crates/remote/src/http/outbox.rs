@@ -38,6 +38,8 @@ pub(crate) fn tell_outbox(inner: &Inner, to: Option<&str>) {
 }
 
 pub(super) async fn list(s: S, Paired(device): Paired) -> Response {
+    // The phone app: it takes its files here, not from its list's `sent` too.
+    s.inner.sent.lock().unwrap().takes_outbox(&device);
     json(outbox_json(&s.inner, &device))
 }
 
@@ -86,5 +88,6 @@ pub(super) async fn received(s: S, Paired(device): Paired, Path(id): Path<String
 }
 
 pub(super) async fn events(s: S, Paired(device): Paired) -> Response {
+    s.inner.sent.lock().unwrap().takes_outbox(&device);
     crate::events::stream(s.inner.clone(), device)
 }

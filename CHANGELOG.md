@@ -24,6 +24,20 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 - **The Movies row clicks again:** a film in both Recently added and Movies took clicks in one row
   only.
 
+### Dannex for Android
+
+- **Files sent from the computer arrive once:** a file sent with **Send to → Phone** was sometimes
+  saved twice on the phone, and a link sent to it could be downloaded again. Each is now taken
+  once, even when the phone hears of it twice or the computer didn't hear that it arrived. DDM on
+  the computer no longer offers the phone app the same file twice either, so phones with the
+  previous app get it once too.
+- **Nothing on screen jumps:** ticking downloads to delete them no longer moves the list (the
+  title stays where it was, and the selection's buttons take the tab bar's place smoothly).
+  While you select, rows keep their place: a download that finishes or arrives waits until you're
+  done. Rows keep their height as their speed and time left change, notices above the list slide
+  in instead of pushing it, a computer that misses one answer doesn't flash its offline card, and
+  ticking a torrent's files, typing a link to add, or sharing to DDM no longer makes things hop.
+
 ## [2.2.0] - 2026-12-04
 
 ### Dannex for Android

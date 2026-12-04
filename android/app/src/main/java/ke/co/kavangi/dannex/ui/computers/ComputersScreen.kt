@@ -47,6 +47,7 @@ import ke.co.kavangi.dannex.ui.oneui.Progress
 import ke.co.kavangi.dannex.ui.oneui.SectionHeader
 import ke.co.kavangi.dannex.ui.rememberFormats
 import ke.co.kavangi.dannex.ui.rememberGraph
+import ke.co.kavangi.dannex.ui.oneui.neverShrink
 import ke.co.kavangi.dannex.ui.theme.Ddm
 
 /** The Computers tab: each paired computer, how it is reached, what it is doing. */
@@ -110,6 +111,8 @@ private fun ComputerCard(s: ComputerState, fmt: ke.co.kavangi.dannex.core.Format
         OneRow(
             title = s.computer.name,
             titleMaxLines = 1,
+            // Its summary changes every second (speed, state): the cards below stay put.
+            modifier = Modifier.neverShrink(s.id),
             summary = buildList {
                 add(linkText(s))
                 if (s.link == Link.CONNECTED && l != null) {

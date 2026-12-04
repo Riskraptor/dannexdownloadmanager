@@ -91,6 +91,12 @@ doesn't know read as "this DDM is older": the phone says to update it, never tha
 - A file: `GET /api/outbox/{id}` with ranges, saved in the received files' folder (multi-part
   and resumable as any phone download), then `DELETE /api/outbox/{id}`.
 - A link: downloaded by the phone itself, then acknowledged the same way.
+- One send, one item: the list's `sent` (for the web page) has the same files under the same ids.
+  The phone takes them from the outbox alone (from `sent` only for a DDM without an outbox), finds
+  a file by its id from either (`DownloadDao.findFrom`), and keeps each outbox item it took
+  (table `taken`) while the computer still lists it: an acknowledgement that got lost is said
+  again, never taken twice (`downloads/Intake.kt`). DDM itself stops offering `sent` to a device
+  once it asks for its outbox or its events.
 
 ## Events: `GET /api/events` (Server-Sent Events)
 

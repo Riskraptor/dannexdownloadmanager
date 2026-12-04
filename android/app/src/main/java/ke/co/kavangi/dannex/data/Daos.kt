@@ -62,6 +62,10 @@ interface DownloadDao {
     @Query("SELECT * FROM downloads WHERE computerId = :computer AND outboxId = :item LIMIT 1")
     suspend fun findOutbox(computer: String, item: String): DownloadEntity?
 
+    /** A file computer [computer] sent, by its id: one id in its outbox and in its Send to → Phone list alike. */
+    @Query("SELECT * FROM downloads WHERE computerId = :computer AND (sentId = :id OR outboxId = :id) LIMIT 1")
+    suspend fun findFrom(computer: String, id: String): DownloadEntity?
+
     @Query("SELECT fileName FROM downloads WHERE dir = :dir AND state != 'DONE'")
     suspend fun namesInUse(dir: String): List<String>
 
@@ -164,4 +168,16 @@ interface UploadDao {
 
     @Query("DELETE FROM uploads WHERE state = 'DONE'")
     suspend fun clearFinished()
+}
+
+@Dao
+interface TakenDao {
+    @Query("SELECT * FROM taken WHERE computer = :computer")
+    suspend fun of(computer: String): List<TakenEntity>
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun add(t: TakenEntity)
+
+    @Query("DELETE FROM taken WHERE computer = :computer AND item = :item")
+    suspend fun forget(computer: String, item: String)
 }

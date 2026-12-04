@@ -4,13 +4,17 @@ import android.content.Context
 import ke.co.kavangi.dannex.R
 import ke.co.kavangi.dannex.core.Backoff
 import ke.co.kavangi.dannex.core.NetState
+import ke.co.kavangi.dannex.data.ComputerEntity
 import ke.co.kavangi.dannex.data.DownloadDao
 import ke.co.kavangi.dannex.data.DownloadEntity
 import ke.co.kavangi.dannex.data.DownloadState
 import ke.co.kavangi.dannex.data.Settings
+import ke.co.kavangi.dannex.data.TakenDao
+import ke.co.kavangi.dannex.data.TakenEntity
 import ke.co.kavangi.dannex.naming.Naming
 import ke.co.kavangi.dannex.naming.Titles
 import ke.co.kavangi.dannex.remote.Computers
+import ke.co.kavangi.dannex.remote.OutboxItem
 import ke.co.kavangi.dannex.remote.SentInfo
 import ke.co.kavangi.dannex.remote.Target
 import kotlinx.coroutines.CoroutineScope
@@ -18,7 +22,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -43,6 +46,7 @@ import java.util.concurrent.TimeUnit
 class Downloads(
     private val context: Context,
     private val dao: DownloadDao,
+    private val takenDao: TakenDao,
     private val storage: Storage,
     private val settings: StateFlow<Settings>,
     private val net: StateFlow<NetState>,
@@ -71,7 +75,6 @@ class Downloads(
 
     private val jobs = ConcurrentHashMap<Long, Job>()
     private var wake: Job? = null
-    private val receiving = kotlinx.coroutines.sync.Mutex()
 
     /** "Start now" on the schedule's banner: the schedule is set aside until the list is done. */
     @Volatile
@@ -300,58 +303,65 @@ class Downloads(
         return id
     }
 
-    /**
-     * What computer [c] put in its outbox for this phone: a file is saved here (asked with this
-     * phone's token), a link downloaded on this phone. Each once, announced at once.
-     */
-    suspend fun receiveOutbox(c: ke.co.kavangi.dannex.data.ComputerEntity, t: Target, items: List<ke.co.kavangi.dannex.remote.OutboxItem>) =
-        // The outbox heard of twice at once (its event and the list's poll): each item once.
-        receiving.withLock { takeOutbox(c, t, items) }
+    /** Each send of the computers taken once, from either of their lists ([Intake]). */
+    private val intake = Intake(
+        book = object : Intake.Book {
+            override suspend fun download(computer: String, id: String) = dao.findFrom(computer, id)?.state
 
-    private suspend fun takeOutbox(c: ke.co.kavangi.dannex.data.ComputerEntity, t: Target, items: List<ke.co.kavangi.dannex.remote.OutboxItem>) {
-        for (o in items) {
-            val folder = storage.folder(settings.value, o.name, received = true)
-            if (dao.findOutbox(c.caSha256, o.id) != null) continue
-            if (o.isLink) {
-                val url = o.url ?: continue
-                add(url, title = o.name.takeIf { it.isNotBlank() })
-                computers().outboxDone(c.caSha256, o.id)
-                continue
+            override suspend fun taken(computer: String) = takenDao.of(computer).associate { it.item to it.at }
+
+            override suspend fun take(computer: String, id: String, at: Long) = takenDao.add(TakenEntity(computer, id, at))
+
+            override suspend fun forget(computer: String, id: String) = takenDao.forget(computer, id)
+        },
+        hands = object : Intake.Hands {
+            override suspend fun saveFile(c: ComputerEntity, t: Target, o: OutboxItem) {
+                val folder = storage.folder(settings.value, o.name, received = true)
+                val name = storage.uniqueName(folder.dir, Naming.sanitize(o.name), dao.namesInUse(folder.dir.path).map { it.lowercase() }.toSet())
+                val id = dao.insert(
+                    DownloadEntity(
+                        url = t.baseUrl + "/api/outbox/" + o.id, fileName = name, dir = folder.dir.path, treeUri = folder.treeUri,
+                        size = o.size, computerId = c.caSha256, outboxId = o.id, mime = o.mime,
+                    ),
+                )
+                if (settings.value.notifications) notices.receiving(id, name, c.name)
             }
-            val name = storage.uniqueName(folder.dir, Naming.sanitize(o.name), dao.namesInUse(folder.dir.path).map { it.lowercase() }.toSet())
-            val id = dao.insert(
-                DownloadEntity(
-                    url = t.baseUrl + "/api/outbox/" + o.id, fileName = name, dir = folder.dir.path, treeUri = folder.treeUri,
-                    size = o.size, computerId = c.caSha256, outboxId = o.id, mime = o.mime,
-                ),
-            )
-            if (settings.value.notifications) notices.receiving(id, name, c.name)
-        }
-        poke()
+
+            override suspend fun downloadLink(c: ComputerEntity, o: OutboxItem, url: String) {
+                add(url, title = o.name.takeIf { it.isNotBlank() })
+            }
+
+            override suspend fun saveSent(c: ComputerEntity, t: Target, s: SentInfo) {
+                val folder = storage.folder(settings.value, s.name, received = true)
+                val name = storage.uniqueName(folder.dir, Naming.sanitize(s.name), dao.namesInUse(folder.dir.path).map { it.lowercase() }.toSet())
+                val url = if (s.url.startsWith("http")) s.url else t.baseUrl + (if (s.url.startsWith('/')) s.url else "/${s.url}")
+                val id = dao.insert(
+                    DownloadEntity(
+                        url = url, fileName = name, dir = folder.dir.path, treeUri = folder.treeUri,
+                        size = if (s.size > 0) s.size else -1, computerId = c.caSha256, sentId = s.id,
+                    ),
+                )
+                if (settings.value.notifications) notices.receiving(id, name, c.name)
+            }
+
+            override suspend fun received(computer: String, id: String) {
+                runCatching<Unit> { computers().outboxDone(computer, id) }
+            }
+        },
+    )
+
+    /**
+     * What computer [c] put in its outbox for this phone (its whole outbox, perhaps empty): a file
+     * is saved here (asked with this phone's token), a link downloaded on this phone. Each once,
+     * announced at once.
+     */
+    suspend fun receiveOutbox(c: ComputerEntity, t: Target, items: List<OutboxItem>) {
+        if (intake.outbox(c, t, items) > 0) poke()
     }
 
     /** Files computer [c] sent to this phone (Send to → Phone): each saved once, announced at once. */
-    suspend fun receive(c: ke.co.kavangi.dannex.data.ComputerEntity, t: Target, sent: List<SentInfo>) = receiving.withLock { take(c, t, sent) }
-
-    private suspend fun take(c: ke.co.kavangi.dannex.data.ComputerEntity, t: Target, sent: List<SentInfo>) {
-        for (s in sent) {
-            val folder = storage.folder(settings.value, s.name, received = true)
-            if (dao.findSent(c.caSha256, s.id) != null) continue
-            val name = storage.uniqueName(
-                folder.dir,
-                Naming.sanitize(s.name),
-                dao.namesInUse(folder.dir.path).map { it.lowercase() }.toSet(),
-            )
-            val url = if (s.url.startsWith("http")) s.url else t.baseUrl + (if (s.url.startsWith('/')) s.url else "/${s.url}")
-            val id = dao.insert(
-                DownloadEntity(
-                    url = url, fileName = name, dir = folder.dir.path, treeUri = folder.treeUri,
-                    size = if (s.size > 0) s.size else -1, computerId = c.caSha256, sentId = s.id,
-                ),
-            )
-            if (settings.value.notifications) notices.receiving(id, name, c.name)
-        }
-        poke()
+    suspend fun receive(c: ComputerEntity, t: Target, sent: List<SentInfo>) {
+        if (intake.sent(c, t, sent) > 0) poke()
     }
 
     fun pause(id: Long) = scope.launch(Dispatchers.IO) {
@@ -417,6 +427,8 @@ class Downloads(
             runCatching<Unit> { computers().sentDone(d.computerId, d.sentId) }
         }
         if (d.state != DownloadState.DONE && d.computerId != null && d.outboxId != null) {
+            // Dismissed: not taken again while the computer still lists it (its answer may be lost).
+            takenDao.add(TakenEntity(d.computerId, d.outboxId, System.currentTimeMillis()))
             runCatching<Unit> { computers().outboxDone(d.computerId, d.outboxId) }
         }
     }

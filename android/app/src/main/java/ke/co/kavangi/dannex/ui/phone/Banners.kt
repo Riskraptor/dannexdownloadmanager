@@ -42,6 +42,7 @@ import ke.co.kavangi.dannex.ui.oneui.IconBadge
 import ke.co.kavangi.dannex.ui.oneui.OneRow
 import ke.co.kavangi.dannex.ui.oneui.PillButton
 import ke.co.kavangi.dannex.ui.oneui.SoftButton
+import ke.co.kavangi.dannex.ui.oneui.neverShrink
 import ke.co.kavangi.dannex.ui.rememberGraph
 import ke.co.kavangi.dannex.ui.theme.Ddm
 import kotlinx.coroutines.launch
@@ -154,12 +155,13 @@ internal fun worthOffering(link: String): Boolean {
 
 private val PAGES = setOf("html", "htm", "xhtml", "php", "asp", "aspx", "jsp", "shtml", "cgi", "cfm")
 
-/** The banners as list items, above the downloads. */
+/** The banners as list items, above the downloads: they come and go softly, the rows sliding. */
 fun LazyListScope.phoneBanners(b: Banners, onAdd: () -> Unit, openSettings: () -> Unit) {
     val u = b.update
     if (u !is SelfUpdate.State.Idle) {
         item(key = "update") {
-            Card {
+            // Found, getting, ready: one height (getting has no second line).
+            Card(Modifier.animateItem().neverShrink("update")) {
                 OneRow(
                     title = when (u) {
                         is SelfUpdate.State.Found -> stringResource(R.string.update_available, u.update.version)
@@ -180,7 +182,7 @@ fun LazyListScope.phoneBanners(b: Banners, onAdd: () -> Unit, openSettings: () -
     }
     if (b.offline) {
         item(key = "offline") {
-            Card {
+            Card(Modifier.animateItem()) {
                 OneRow(
                     title = stringResource(R.string.offline_title),
                     summary = stringResource(R.string.offline_text),
@@ -192,7 +194,7 @@ fun LazyListScope.phoneBanners(b: Banners, onAdd: () -> Unit, openSettings: () -
     }
     b.lostFolders.forEach { label ->
         item(key = "lost-$label") {
-            Card {
+            Card(Modifier.animateItem()) {
                 OneRow(
                     title = stringResource(R.string.folder_lost_title, label),
                     summary = stringResource(R.string.folder_lost_text),
@@ -204,7 +206,7 @@ fun LazyListScope.phoneBanners(b: Banners, onAdd: () -> Unit, openSettings: () -
     }
     b.clipLink?.let { link ->
         item(key = "clip") {
-            Card {
+            Card(Modifier.animateItem()) {
                 OneRow(
                     title = stringResource(R.string.clip_offer_title),
                     summary = ltr(link),
@@ -226,7 +228,7 @@ fun LazyListScope.phoneBanners(b: Banners, onAdd: () -> Unit, openSettings: () -
     }
     if (b.askBattery) {
         item(key = "battery") {
-            Card {
+            Card(Modifier.animateItem()) {
                 OneRow(
                     title = stringResource(R.string.battery_title),
                     summary = stringResource(R.string.battery_text),

@@ -216,7 +216,10 @@ the item waits in the device's outbox until the device says it has it. `GET /api
 `{id, name, kind: "file"|"link", size, mime, url}`; a file is `GET /api/outbox/{id}` (ranges, so a
 phone that lost the network goes on where it was); a link is downloaded by the phone itself.
 `DELETE /api/outbox/{id}` acknowledges it: DDM shows it received. Items are kept a week; a phone
-that is away gets them when it comes back, and DDM can send one again.
+that is away gets them when it comes back, and DDM can send one again. The page's list
+(`GET /api/list`'s `sent`) offers the same files under the same ids, for a browser to save; a
+device that asks for its outbox or its events (the phone app) is no longer offered them there, so
+it takes each file once.
 
 **Events.** `GET /api/events` stays open while the app runs (`text/event-stream`): `event:
 outbox` with the device's whole outbox (at once, and when it changes), `event: list` with the

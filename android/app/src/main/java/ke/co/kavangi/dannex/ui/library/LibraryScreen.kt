@@ -57,7 +57,9 @@ fun LibraryScreen(openTorrent: (String) -> Unit) {
     val downloads by g.downloads.items.collectAsStateWithLifecycle()
     val torrents by g.torrents.torrents.collectAsStateWithLifecycle()
     val states by g.computers.states.collectAsStateWithLifecycle()
-    val recent by remember { g.db.playback().recent(8) }.collectAsStateWithLifecycle(emptyList())
+    // Null until read: the list is laid out once with its Continue row, not pushed down by it.
+    val recentOrNull by remember { g.db.playback().recent(8) }.collectAsStateWithLifecycle(null)
+    val recent = recentOrNull.orEmpty()
     val open = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         if (uri != null) {
             runCatching { context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
@@ -105,11 +107,12 @@ fun LibraryScreen(openTorrent: (String) -> Unit) {
                 )
             }
         }
+        if (recentOrNull == null) return@LargeTitleScreen
         val continuing = recent.filter { it.durationMs > 0 && it.positionMs in 5_000 until it.durationMs - 10_000 }
         if (continuing.isNotEmpty()) {
             item(key = "continue-h") { SectionHeader(stringResource(R.string.library_continue)) }
             itemsIndexed(continuing, key = { _, p -> "p" + p.key }) { i, p ->
-                CardSegment(i, continuing.size) {
+                CardSegment(i, continuing.size, Modifier.animateItem()) {
                     OneRow(
                         title = p.title,
                         titleMaxLines = 1,
@@ -140,7 +143,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.section(key: String, 
     if (items.isEmpty()) return
     item(key = "$key-h") { SectionHeader(title) }
     itemsIndexed(items, key = { _, p -> p.key }) { i, p ->
-        CardSegment(i, items.size) {
+        CardSegment(i, items.size, Modifier.animateItem()) {
             OneRow(
                 title = p.title,
                 titleMaxLines = 2,

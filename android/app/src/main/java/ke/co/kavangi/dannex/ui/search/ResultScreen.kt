@@ -80,11 +80,11 @@ fun ResultScreen(computer: String, hash: String, onBack: () -> Unit, openTorrent
         navigation = { BackButton(onBack) },
     ) {
         if (d == null && failure == null) {
-            item { Card { Skeleton(); Skeleton() } }
+            item(key = "loading") { Card { Skeleton(); Skeleton() } }
             return@LargeTitleScreen
         }
         if (d == null) {
-            item { EmptyState(stringResource(R.string.search_failed_title), failureText(failure!!)) }
+            item(key = "failed") { EmptyState(stringResource(R.string.search_failed_title), failureText(failure!!)) }
             return@LargeTitleScreen
         }
         item(key = "actions") {
@@ -119,7 +119,7 @@ fun ResultScreen(computer: String, hash: String, onBack: () -> Unit, openTorrent
         }
         if (d.files.isNotEmpty()) {
             item(key = "files-h") { SectionHeader(stringResource(R.string.search_files)) }
-            itemsIndexed(d.files.take(200)) { i, (path, size) ->
+            itemsIndexed(d.files.take(200), key = { i, _ -> "f$i" }) { i, (path, size) ->
                 CardSegment(i, minOf(d.files.size, 200)) {
                     OneRow(title = path, titleMaxLines = 2, summary = if (size > 0) fmt.size(size) else null, leading = { KindIcon(path) })
                 }
