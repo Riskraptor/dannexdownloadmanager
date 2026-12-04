@@ -7,7 +7,6 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
 import ke.co.kavangi.dannex.core.NetworkMonitor
 import ke.co.kavangi.dannex.core.SelfUpdate
-import ke.co.kavangi.dannex.data.DownloadState
 import ke.co.kavangi.dannex.data.Db
 import ke.co.kavangi.dannex.data.SettingsStore
 import ke.co.kavangi.dannex.downloads.Downloads
@@ -20,7 +19,6 @@ import ke.co.kavangi.dannex.remote.Outbox
 import ke.co.kavangi.dannex.remote.RemoteClient
 import ke.co.kavangi.dannex.remote.TokenVault
 import ke.co.kavangi.dannex.torrent.TorrentEngine
-import ke.co.kavangi.dannex.torrent.TorrentPhase
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -81,14 +79,13 @@ class Graph(val context: Context) {
     @Volatile
     var onScreen = false
 
-    /** The app on screen, a transfer running or a torrent playing: an update waits for it. */
-    fun busy(): Boolean = onScreen ||
-        downloads.items.value.any { it.state == DownloadState.RUNNING } ||
-        uploads.items.value.any { it.state == DownloadState.RUNNING } ||
-        torrents.torrents.value.any { it.streaming != null || it.phase in BUSY_PHASES }
-
-    /** The app's own updates: found, fetched, installed by themselves (core/SelfUpdate.kt). */
-    val selfUpdate: SelfUpdate by lazy { SelfUpdate(context, scope, { network.state.value.unmetered }, ::busy) }
+    /** The app's own updates: found and fetched by themselves, installed with a tap
+     *  (core/SelfUpdate.kt). Fetched while the app is away: a notification says it is ready. */
+    val selfUpdate: SelfUpdate by lazy {
+        SelfUpdate(context, scope, { network.state.value.unmetered }) { u ->
+            if (!onScreen) notices.updateReady(u.version, SelfUpdate.installIntent(context))
+        }
+    }
 
     /** Looks for a newer version at most once a day while the app is used, when the person
      *  allows it (the background's daily look: SelfUpdate.schedule). */
@@ -101,9 +98,6 @@ class Graph(val context: Context) {
         scope.launch { ke.co.kavangi.dannex.core.Updates.let { it.check(it.source(context)) }?.let(selfUpdate::found) }
     }
 
-    private companion object {
-        val BUSY_PHASES = setOf(TorrentPhase.METADATA, TorrentPhase.CHECKING, TorrentPhase.DOWNLOADING)
-    }
 }
 
 class DdmApp : Application() {
@@ -135,10 +129,6 @@ class DdmApp : Application() {
                 g.onScreen = false
                 g.computers.setPace(Computers.Pace.BACKGROUND)
                 g.torrents.flush()
-                // An update fetched while the app was in use installs as it leaves, if nothing runs.
-                (g.selfUpdate.state.value as? SelfUpdate.State.Ready)?.let { r ->
-                    if (!g.busy()) g.scope.launch { g.selfUpdate.fetched(r.update)?.let { g.selfUpdate.install(it, r.update.version) } }
-                }
             }
         })
         // The daily look in the background, while the person allows it.

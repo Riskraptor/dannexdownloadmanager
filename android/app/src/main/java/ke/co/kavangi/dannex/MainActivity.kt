@@ -26,6 +26,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         opening = Opening.of(intent)
+        installIfAsked(intent)
         setContent {
             val settings by graph.settings.flow.collectAsStateWithLifecycle()
             val dark = when (settings.theme) {
@@ -49,6 +50,12 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         opening = Opening.of(intent)
+        installIfAsked(intent)
+    }
+
+    /** Opened from "DDM … is ready to install": the update installs at once (core/SelfUpdate.kt). */
+    private fun installIfAsked(intent: Intent?) {
+        if (intent?.action == ACTION_INSTALL_UPDATE) graph.selfUpdate.now()
     }
 
     companion object {
@@ -57,6 +64,8 @@ class MainActivity : ComponentActivity() {
         const val ACTION_SEND_FILES = "ke.co.kavangi.dannex.SEND_FILES"
         /** Opens the add-a-download sheet (the widget, the Quick Settings tile). */
         const val ACTION_ADD = "ke.co.kavangi.dannex.ADD"
+        /** Installs the update that is ready (its notification). */
+        const val ACTION_INSTALL_UPDATE = "ke.co.kavangi.dannex.INSTALL_UPDATE"
         const val EXTRA_PLAY = "play"
         const val EXTRA_DOWNLOAD = "download"
         const val EXTRA_TORRENT = "torrent"

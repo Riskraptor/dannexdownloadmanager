@@ -338,13 +338,13 @@
     <string name="update_download">Докоснете, за да изтеглите и инсталирате версията</string>
     <string name="update_getting">Изтегляне на версия %1$s…</string>
     <string name="update_ready">Версия %1$s е готова</string>
-    <string name="update_ready_text">Инсталира се автоматично, когато нищо не се изтегля. Докоснете, за да я инсталирате сега.</string>
+    <string name="update_ready_text">Докоснете, за да я инсталирате. Изтеглянията ви ще продължат след това.</string>
     <string name="notif_update_ready">DDM %1$s е готов за инсталиране</string>
     <string name="notif_update_ready_text">Докоснете, за да го инсталирате. После изтеглянията ви продължават.</string>
     <string name="notif_updated">DDM е обновен до %1$s</string>
     <string name="notif_updated_text">Изтеглянията ви продължават автоматично.</string>
     <string name="setting_check_updates">Проверка за актуализации</string>
-    <string name="setting_check_updates_summary">Веднъж на ден, на страницата с версиите на DDM (GitHub); инсталира се автоматично, когато нищо не се изтегля</string>
+    <string name="setting_check_updates_summary">Веднъж на ден, от страницата с версии на DDM в GitHub: изтегля се автоматично през Wi-Fi, инсталира се с докосване</string>
     <string name="notifications_off_android">Изключени в настройките на Android: докоснете, за да ги включите</string>
     <string name="install_needs_permission">Разрешете на DDM да инсталира приложения, после докоснете отново „Инсталиране“.</string>
     <string name="action_free_space">Освобождаване на място</string>

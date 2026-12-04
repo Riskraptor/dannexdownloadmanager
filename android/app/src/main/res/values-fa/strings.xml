@@ -338,13 +338,13 @@
     <string name="update_download">برای بارگیری و نصب ضربه بزنید</string>
     <string name="update_getting">در حال بارگیری نسخه %1$s…</string>
     <string name="update_ready">نسخه %1$s آماده است</string>
-    <string name="update_ready_text">وقتی هیچ بارگیری در جریان نیست، خودبه‌خود نصب می‌شود. برای نصب فوری، ضربه بزنید.</string>
+    <string name="update_ready_text">برای نصب، ضربه بزنید. بارگیری‌های شما پس از آن ادامه می‌یابند.</string>
     <string name="notif_update_ready">DDM %1$s آماده نصب است</string>
     <string name="notif_update_ready_text">برای نصب ضربه بزنید. بارگیری‌های شما پس از آن ادامه می‌یابد.</string>
     <string name="notif_updated">DDM به نسخه %1$s به‌روز شد</string>
     <string name="notif_updated_text">بارگیری‌های شما خودبه‌خود ادامه می‌یابند.</string>
     <string name="setting_check_updates">جست‌وجوی به‌روزرسانی</string>
-    <string name="setting_check_updates_summary">روزی یک بار، در صفحه انتشارهای DDM (GitHub)؛ وقتی هیچ بارگیری در جریان نیست، خودبه‌خود نصب می‌شود</string>
+    <string name="setting_check_updates_summary">روزی یک‌بار، در صفحه انتشارهای DDM (GitHub): دانلود خودکار از طریق Wi-Fi، نصب با ضربه</string>
     <string name="notifications_off_android">در تنظیمات اندروید خاموش است؛ برای روشن کردن ضربه بزنید</string>
     <string name="install_needs_permission">به DDM اجازه نصب برنامه را بدهید، سپس دوباره روی «نصب» ضربه بزنید.</string>
     <string name="action_free_space">آزاد کردن فضا</string>

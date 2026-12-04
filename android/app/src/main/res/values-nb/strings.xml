@@ -338,13 +338,13 @@
     <string name="update_download">Trykk for å laste ned og installere den</string>
     <string name="update_getting">Laster ned versjon %1$s …</string>
     <string name="update_ready">Versjon %1$s er klar</string>
-    <string name="update_ready_text">Den installeres av seg selv når ingenting lastes ned. Trykk for å installere den nå.</string>
+    <string name="update_ready_text">Trykk for å installere den. Nedlastingene fortsetter etterpå.</string>
     <string name="notif_update_ready">DDM %1$s er klar til å installeres</string>
     <string name="notif_update_ready_text">Trykk for å installere. Nedlastingene fortsetter etterpå.</string>
     <string name="notif_updated">DDM er oppdatert til %1$s</string>
     <string name="notif_updated_text">Nedlastingene fortsetter av seg selv.</string>
     <string name="setting_check_updates">Se etter oppdateringer</string>
-    <string name="setting_check_updates_summary">Én gang i døgnet, på DDMs utgivelsessider (GitHub); installeres av seg selv når ingenting lastes ned</string>
+    <string name="setting_check_updates_summary">Én gang i døgnet, på DDMs utgivelsessider (GitHub): lastes ned av seg selv på Wi-Fi, installeres med et trykk</string>
     <string name="notifications_off_android">Av i Androids innstillinger: trykk for å slå på</string>
     <string name="install_needs_permission">Tillat at DDM installerer apper, og trykk deretter på Installer igjen.</string>
     <string name="action_free_space">Frigjør plass</string>

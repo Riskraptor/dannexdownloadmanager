@@ -340,13 +340,13 @@
     <string name="update_download">Націсніце, каб спампаваць і ўсталяваць яе</string>
     <string name="update_getting">Спампоўваецца версія %1$s…</string>
     <string name="update_ready">Версія %1$s гатовая</string>
-    <string name="update_ready_text">Яна ўсталюецца сама, калі нічога не спампоўваецца. Націсніце, каб усталяваць зараз.</string>
+    <string name="update_ready_text">Націсніце, каб усталяваць. Спампоўванне пасля ўсталёўкі працягнецца.</string>
     <string name="notif_update_ready">DDM %1$s гатовы да ўсталявання</string>
     <string name="notif_update_ready_text">Націсніце, каб усталяваць. Спампоўванні працягнуцца пасля гэтага.</string>
     <string name="notif_updated">DDM абноўлены да %1$s</string>
     <string name="notif_updated_text">Спампоўванні працягнуліся самі.</string>
     <string name="setting_check_updates">Шукаць абнаўленні</string>
-    <string name="setting_check_updates_summary">Раз на дзень, на старонцы выпускаў DDM (GitHub); усталёўваецца сама, калі нічога не спампоўваецца</string>
+    <string name="setting_check_updates_summary">Раз на дзень на старонцы выпускаў DDM (GitHub): спампоўваецца аўтаматычна праз Wi-Fi, усталёўваецца націсканнем</string>
     <string name="notifications_off_android">Выключана ў наладах Android: націсніце, каб уключыць</string>
     <string name="install_needs_permission">Дазвольце DDM усталёўваць праграмы, затым націсніце «Усталяваць» яшчэ раз.</string>
     <string name="action_free_space">Вызваліць месца</string>

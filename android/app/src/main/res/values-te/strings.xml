@@ -338,13 +338,13 @@
     <string name="update_download">డౌన్‌లోడ్ చేసి ఇన్‌స్టాల్ చేయడానికి నొక్కండి</string>
     <string name="update_getting">సంస్కరణ %1$s డౌన్‌లోడ్ అవుతోంది…</string>
     <string name="update_ready">సంస్కరణ %1$s సిద్ధంగా ఉంది</string>
-    <string name="update_ready_text">డౌన్‌లోడ్ ఏదీ జరగనప్పుడు ఇది స్వయంగా ఇన్‌స్టాల్ అవుతుంది. ఇప్పుడే ఇన్‌స్టాల్ చేయడానికి నొక్కండి.</string>
+    <string name="update_ready_text">ఇన్‌స్టాల్ చేయడానికి నొక్కండి. ఆ తర్వాత మీ డౌన్‌లోడ్‌లు కొనసాగుతాయి.</string>
     <string name="notif_update_ready">DDM %1$s ఇన్‌స్టాల్ చేయడానికి సిద్ధంగా ఉంది</string>
     <string name="notif_update_ready_text">ఇన్‌స్టాల్ చేయడానికి నొక్కండి. ఆ తర్వాత మీ డౌన్‌లోడ్‌లు కొనసాగుతాయి.</string>
     <string name="notif_updated">DDM %1$s కు నవీకరించబడింది</string>
     <string name="notif_updated_text">మీ డౌన్‌లోడ్‌లు నవీకరణ తర్వాత స్వయంగా కొనసాగాయి.</string>
     <string name="setting_check_updates">నవీకరణల కోసం తనిఖీ చేయండి</string>
-    <string name="setting_check_updates_summary">రోజుకు ఒకసారి, DDM విడుదల పేజీలో (GitHub); డౌన్‌లోడ్ ఏదీ జరగనప్పుడు స్వయంగా ఇన్‌స్టాల్ అవుతుంది</string>
+    <string name="setting_check_updates_summary">రోజుకు ఒకసారి, DDM విడుదల పేజీ (GitHub) నుండి: Wi-Fi లో తనంతట తానే డౌన్‌లోడ్ అవుతుంది, ఒక నొక్కుతో ఇన్‌స్టాల్ అవుతుంది</string>
     <string name="notifications_off_android">Android సెట్టింగ్‌లలో ఆఫ్ చేసి ఉంది: ఆన్ చేయడానికి నొక్కండి</string>
     <string name="install_needs_permission">యాప్‌ను ఇన్‌స్టాల్ చేయడానికి DDMకు అనుమతి ఇవ్వండి, తర్వాత మళ్లీ ఇన్‌స్టాల్ నొక్కండి.</string>
     <string name="action_free_space">స్థలాన్ని ఖాళీ చేయండి</string>

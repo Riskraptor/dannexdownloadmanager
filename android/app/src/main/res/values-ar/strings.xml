@@ -342,13 +342,13 @@
     <string name="update_download">انقر لتنزيل التحديث وتثبيته</string>
     <string name="update_getting">قيد تنزيل الإصدار %1$s…</string>
     <string name="update_ready">الإصدار %1$s جاهز</string>
-    <string name="update_ready_text">يثبت تلقائيا عندما لا يكون هناك أي تنزيل جار. اضغط لتثبيته الآن.</string>
+    <string name="update_ready_text">اضغط للتثبيت. تستأنف تنزيلاتك بعد ذلك.</string>
     <string name="notif_update_ready">DDM %1$s جاهز للتثبيت</string>
     <string name="notif_update_ready_text">اضغط للتثبيت. ستتابع تنزيلاتك بعد ذلك.</string>
     <string name="notif_updated">تم تحديث DDM إلى %1$s</string>
     <string name="notif_updated_text">تتابع تنزيلاتك تلقائيا.</string>
     <string name="setting_check_updates">البحث عن تحديثات</string>
-    <string name="setting_check_updates_summary">مرة واحدة يوميا، من صفحة الإصدارات في DDM على GitHub؛ يثبت تلقائيا عندما لا يكون هناك أي تنزيل جار</string>
+    <string name="setting_check_updates_summary">مرة واحدة يوميا، من صفحة إصدارات DDM على GitHub: ينزل تلقائيا عبر Wi-Fi، ويثبت بالضغط</string>
     <string name="notifications_off_android">متوقفة في إعدادات Android: انقر لتشغيلها</string>
     <string name="install_needs_permission">اسمح لـDDM بتثبيت التطبيقات، ثم انقر «تثبيت» مرة أخرى.</string>
     <string name="action_free_space">تحرير مساحة</string>

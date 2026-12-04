@@ -339,13 +339,13 @@
     <string name="update_download">Appuyez pour la télécharger et l’installer</string>
     <string name="update_getting">Téléchargement de la version %1$s…</string>
     <string name="update_ready">La version %1$s est prête</string>
-    <string name="update_ready_text">Elle s’installe automatiquement lorsqu’aucun téléchargement n’est en cours. Touchez pour l’installer maintenant.</string>
+    <string name="update_ready_text">Touchez pour installer la mise à jour. Vos téléchargements reprendront ensuite.</string>
     <string name="notif_update_ready">DDM %1$s est prêt à être installé</string>
     <string name="notif_update_ready_text">Touchez pour l’installer. Vos téléchargements reprendront ensuite.</string>
     <string name="notif_updated">DDM a été mis à jour vers la version %1$s</string>
     <string name="notif_updated_text">Vos téléchargements reprennent automatiquement.</string>
     <string name="setting_check_updates">Rechercher les mises à jour</string>
-    <string name="setting_check_updates_summary">Une fois par jour, sur la page des versions de DDM (GitHub) ; installée automatiquement lorsqu’aucun téléchargement n’est en cours</string>
+    <string name="setting_check_updates_summary">Une fois par jour, sur la page des versions de DDM (GitHub) : téléchargée automatiquement en Wi-Fi, installée d’une simple pression</string>
     <string name="notifications_off_android">Désactivées dans les paramètres d’Android : appuyez pour les activer</string>
     <string name="install_needs_permission">Autorisez DDM à installer des applications, puis appuyez de nouveau sur Installer.</string>
     <string name="action_free_space">Libérer de l’espace</string>

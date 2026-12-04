@@ -338,13 +338,13 @@
     <string name="update_download">Yükləmək və quraşdırmaq üçün toxunun</string>
     <string name="update_getting">%1$s versiyası endirilir…</string>
     <string name="update_ready">%1$s versiyası hazırdır</string>
-    <string name="update_ready_text">Heç bir fayl endirilmədikdə o, özü quraşdırılır. Hazır olan kimi indi quraşdırmaq üçün toxunun.</string>
+    <string name="update_ready_text">Quraşdırmaq üçün toxunun. Bundan sonra endirmələriniz davam edəcək.</string>
     <string name="notif_update_ready">DDM %1$s quraşdırılmağa hazırdır</string>
     <string name="notif_update_ready_text">Quraşdırmaq üçün toxunun. Sonra endirmələriniz davam edəcək.</string>
     <string name="notif_updated">DDM %1$s versiyasına yeniləndi</string>
     <string name="notif_updated_text">Endirmələriniz özü davam edir.</string>
     <string name="setting_check_updates">Yeniləmələri yoxla</string>
-    <string name="setting_check_updates_summary">Gündə bir dəfə, DDM-in buraxılışlar səhifəsində (GitHub); heç bir fayl endirilmədikdə özü quraşdırılır</string>
+    <string name="setting_check_updates_summary">Gündə bir dəfə, DDM-in buraxılış səhifəsində (GitHub): Wi-Fi-da avtomatik endirilir, toxunmaqla quraşdırılır</string>
     <string name="notifications_off_android">Android-in parametrlərində söndürülüb: yandırmaq üçün toxunun</string>
     <string name="install_needs_permission">DDM-ə tətbiq quraşdırmağa icazə verin, sonra yenidən Quraşdır düyməsinə toxunun.</string>
     <string name="action_free_space">Yer açın</string>

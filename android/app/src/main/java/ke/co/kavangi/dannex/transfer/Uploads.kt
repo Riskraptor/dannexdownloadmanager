@@ -34,6 +34,9 @@ import kotlinx.coroutines.launch
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicLong
+import ke.co.kavangi.dannex.remote.Link
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 
 /**
  * Files this phone sends to its computers: one at a time per computer, in pieces the computer
@@ -55,12 +58,28 @@ class Uploads(
 
     private val jobs = ConcurrentHashMap<Long, Job>()
     private val failures = ConcurrentHashMap<Long, Int>()
+    /** A send that failed (its computer out of reach) isn't tried again before this time: the
+     *  wait grows (Backoff), and the row stays still on "Waiting to go to …" meanwhile. */
+    private val notBefore = ConcurrentHashMap<Long, Long>()
+    /** Being paused or cancelled: the queue leaves it alone, so the send just stopped isn't
+     *  started again before its row says so (or is gone). */
+    private val stopping: MutableSet<Long> = java.util.Collections.newSetFromMap(ConcurrentHashMap())
     private val poke = Channel<Unit>(Channel.CONFLATED)
 
     init {
         scope.launch(Dispatchers.IO) {
             dao.requeueRunning()
             for (u in poke) schedule()
+        }
+        // A computer back in reach: what waits for it goes at once, its wait cut short.
+        scope.launch(Dispatchers.IO) {
+            computers().states
+                .map { all -> all.filterValues { it.link == Link.CONNECTED }.keys }
+                .distinctUntilChanged()
+                .collect { reached ->
+                    val waiting = items.value.filter { it.computerId in reached && notBefore.remove(it.id) != null }
+                    if (waiting.isNotEmpty()) poke()
+                }
         }
     }
 
@@ -124,8 +143,9 @@ class Uploads(
 
     private suspend fun schedule() {
         val busyComputers = jobs.keys.mapNotNull { id -> items.value.firstOrNull { it.id == id }?.computerId }.toSet()
+        val now = System.currentTimeMillis()
         for (u in dao.runnable()) {
-            if (jobs.containsKey(u.id) || u.computerId in busyComputers) continue
+            if (jobs.containsKey(u.id) || u.id in stopping || u.computerId in busyComputers || (notBefore[u.id] ?: 0) > now) continue
             start(u)
             break
         }
@@ -140,22 +160,26 @@ class Uploads(
                 when (outcome) {
                     null -> {
                         val done = u.copy(state = DownloadState.DONE, sent = u.size, finishedAt = System.currentTimeMillis(), error = null)
-                        dao.upsert(done)
+                        dao.update(done)
                         if (done.copy) runCatching { Uri.parse(done.uri).path?.let { File(it).delete() } }
                         failures.remove(u.id)
+                        notBefore.remove(u.id)
                         onDone(done, computers().list.value.firstOrNull { it.caSha256 == done.computerId }?.name ?: "")
                     }
                     Failure.UNREACHABLE, Failure.REFUSED, Failure.BUSY, Failure.OTHER -> {
                         val f = (failures[u.id] ?: 0) + 1
                         failures[u.id] = f
-                        dao.upsert(u.copy(state = DownloadState.QUEUED, error = outcome.name))
+                        // Not again before its wait is over (the poke below, and every other one
+                        // meanwhile, skips it), unless the computer comes back first.
+                        notBefore[u.id] = System.currentTimeMillis() + Backoff.after(f)
+                        dao.update(u.copy(state = DownloadState.QUEUED, error = outcome.name))
                         scope.launch {
                             delay(Backoff.after(f))
                             poke()
                         }
                     }
                     // No room on the computer keeps how much is needed and free, for the row to say.
-                    else -> dao.upsert(
+                    else -> dao.update(
                         u.copy(state = DownloadState.ERROR, error = u.error?.takeIf { outcome == Failure.NO_SPACE && it.startsWith("NO_SPACE:") } ?: outcome.name),
                     )
                 }
@@ -181,7 +205,7 @@ class Uploads(
                 // Not enough room there: how much is needed and free, for the row to say.
                 u = u.copy(error = r.code?.takeIf { it.startsWith("no-space:") }?.let { "NO_SPACE:" + it.removePrefix("no-space:") })
                 if (u.error != null) {
-                    dao.upsert(u)
+                    dao.update(u)
                     saved(u)
                 }
                 return r.failure
@@ -189,7 +213,7 @@ class Uploads(
         }
         if (u.remoteId != status.id) {
             u = u.copy(remoteId = status.id)
-            dao.upsert(u)
+            dao.update(u)
             saved(u)
         }
         if (status.complete) {
@@ -234,14 +258,14 @@ class Uploads(
                         at = from + length
                         if (r is RemoteResult.Err) {
                             u = u.copy(sent = sent.get())
-                            dao.upsert(u)
+                            dao.update(u)
                             saved(u)
                             return r.failure
                         }
                         from += length
                         val answer = (r as RemoteResult.Ok).value
                         u = u.copy(sent = sent.get(), savedIn = answer?.savedIn ?: u.savedIn)
-                        dao.upsert(u)
+                        dao.update(u)
                         saved(u)
                         if (answer?.complete == true) return null
                     }
@@ -264,31 +288,50 @@ class Uploads(
     }
 
     fun pause(id: Long) = scope.launch(Dispatchers.IO) {
-        jobs.remove(id)?.let {
-            it.cancel()
-            it.join()
+        stopping += id
+        try {
+            dao.setState(id, DownloadState.PAUSED)
+            jobs.remove(id)?.let {
+                it.cancel()
+                it.join()
+            }
+            dao.setState(id, DownloadState.PAUSED)
+            notBefore.remove(id)
+        } finally {
+            stopping -= id
         }
-        dao.setState(id, DownloadState.PAUSED)
     }
 
     fun resume(id: Long) = scope.launch(Dispatchers.IO) {
+        stopping -= id
+        notBefore.remove(id)
+        failures.remove(id)
         dao.setState(id, DownloadState.QUEUED)
         failures.remove(id)
         poke()
         keepAlive()
     }
 
-    /** Stop sending [id]; the computer drops what it had of it. */
+    /** Stop sending [id]: off the list at once (the send stopped, never started again), its copy
+     *  deleted; the computer told to drop what it had of it when it can be reached, meanwhile
+     *  (it drops an unfinished one by itself after a while). */
     fun cancel(id: Long) = scope.launch(Dispatchers.IO) {
+        stopping += id
+        val u = dao.get(id)
+        dao.delete(id)
         jobs.remove(id)?.let {
             it.cancel()
             it.join()
         }
-        val u = dao.get(id) ?: return@launch
-        val c = computers()
-        if (u.remoteId != null && u.state != DownloadState.DONE) c.target(u.computerId)?.let { c.client.uploadCancel(it, u.remoteId) }
+        failures.remove(id)
+        notBefore.remove(id)
+        _live.update { it - id }
+        if (u == null) return@launch
         if (u.copy) runCatching { Uri.parse(u.uri).path?.let { File(it).delete() } }
-        dao.delete(id)
+        if (u.remoteId != null && u.state != DownloadState.DONE) {
+            val c = computers()
+            c.target(u.computerId)?.let { c.client.uploadCancel(it, u.remoteId) }
+        }
     }
 
     fun clearFinished() = scope.launch(Dispatchers.IO) { dao.clearFinished() }

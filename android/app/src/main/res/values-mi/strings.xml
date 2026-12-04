@@ -337,13 +337,13 @@
     <string name="update_download">Pāwhiria hei tikiake me te whakauru</string>
     <string name="update_getting">Kei te tikiake i te putanga %1$s…</string>
     <string name="update_ready">Kua reri te putanga %1$s</string>
-    <string name="update_ready_text">Ka whakauru ia i a ia anō ina kore e tikiake ana tētahi mea. Pāwhiritia kia whakauru inā kē.</string>
+    <string name="update_ready_text">Pāwhiria kia whakauruhia. Ka haere tonu ō tikiake i muri iho.</string>
     <string name="notif_update_ready">Kua reri a DDM %1$s hei whakauru</string>
     <string name="notif_update_ready_text">Pāwhiritia kia whakauru. Ka haere tonu ō tikiake i muri iho.</string>
     <string name="notif_updated">Kua whakahoutia a DDM ki te %1$s</string>
     <string name="notif_updated_text">Ka haere tonu ō tikiake ake.</string>
     <string name="setting_check_updates">Rapua ngā whakahou</string>
-    <string name="setting_check_updates_summary">Ia rā kotahi, i te whārangi tukunga a DDM (GitHub); ka whakauru ia i a ia anō ina kore e tikiake ana tētahi mea</string>
+    <string name="setting_check_updates_summary">Ia rā kotahi, i te whārangi tukunga a DDM (GitHub): ka tikiake aunoa i runga i te Wi-Fi, ka whakauruhia mā te pāwhiri</string>
     <string name="notifications_off_android">Kua aukatia i ngā tautuhinga a Android: pāwhiri hei whakahohe</string>
     <string name="install_needs_permission">Whakaaetia a DDM kia whakauru taupānga, ā, pāwhiria anō a Whakauru.</string>
     <string name="action_free_space">Whakawātea mokowā</string>

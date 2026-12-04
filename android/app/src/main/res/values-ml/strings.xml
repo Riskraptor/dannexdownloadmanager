@@ -338,13 +338,13 @@
     <string name="update_download">ഡൗൺലോഡ് ചെയ്ത് ഇൻസ്റ്റാൾ ചെയ്യാൻ ടാപ്പ് ചെയ്യുക</string>
     <string name="update_getting">പതിപ്പ് %1$s ഡൗൺലോഡ് ചെയ്യുന്നു…</string>
     <string name="update_ready">പതിപ്പ് %1$s തയ്യാറായി</string>
-    <string name="update_ready_text">ഡൗൺലോഡ് ഒന്നും നടക്കാത്തപ്പോൾ ഇത് സ്വയം ഇൻസ്റ്റാൾ ചെയ്യും. ഇപ്പോൾ ഇൻസ്റ്റാൾ ചെയ്യാൻ ടാപ്പ് ചെയ്യുക.</string>
+    <string name="update_ready_text">ഇൻസ്റ്റാൾ ചെയ്യാൻ ടാപ്പ് ചെയ്യുക. അതിനുശേഷം നിങ്ങളുടെ ഡൗൺലോഡുകൾ തുടരും.</string>
     <string name="notif_update_ready">DDM %1$s ഇൻസ്റ്റാൾ ചെയ്യാൻ തയ്യാറായി</string>
     <string name="notif_update_ready_text">ഇൻസ്റ്റാൾ ചെയ്യാൻ ടാപ്പ് ചെയ്യുക. അതിനുശേഷം നിങ്ങളുടെ ഡൗൺലോഡുകൾ തുടരും.</string>
     <string name="notif_updated">DDM %1$s-ലേക്ക് അപ്‌ഡേറ്റ് ചെയ്തു</string>
     <string name="notif_updated_text">നിങ്ങളുടെ ഡൗൺലോഡുകൾ സ്വയം തുടരുന്നു.</string>
     <string name="setting_check_updates">അപ്‌ഡേറ്റുകൾ പരിശോധിക്കുക</string>
-    <string name="setting_check_updates_summary">ദിവസത്തിൽ ഒരിക്കൽ, DDM-ന്റെ റിലീസ് പേജിൽ (GitHub); ഡൗൺലോഡ് ഒന്നും നടക്കാത്തപ്പോൾ സ്വയം ഇൻസ്റ്റാൾ ചെയ്യും</string>
+    <string name="setting_check_updates_summary">ദിവസത്തിൽ ഒരിക്കൽ, DDM-ന്റെ റിലീസ് പേജിൽ (GitHub): Wi-Fi വഴി സ്വയം ഡൗൺലോഡ് ചെയ്യും, ടാപ്പ് ചെയ്ത് ഇൻസ്റ്റാൾ ചെയ്യാം</string>
     <string name="notifications_off_android">Android ക്രമീകരണങ്ങളിൽ ഓഫാണ്: ഓണാക്കാൻ ടാപ്പ് ചെയ്യുക</string>
     <string name="install_needs_permission">ആപ്പുകൾ ഇൻസ്റ്റാൾ ചെയ്യാൻ DDM-ന് അനുമതി നൽകുക, തുടർന്ന് വീണ്ടും ഇൻസ്റ്റാൾ ചെയ്യാൻ ടാപ്പ് ചെയ്യുക.</string>
     <string name="action_free_space">സ്ഥലം ഒഴിവാക്കുക</string>

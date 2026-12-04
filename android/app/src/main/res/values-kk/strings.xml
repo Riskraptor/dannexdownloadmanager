@@ -338,13 +338,13 @@
     <string name="update_download">Жүктеп алу және орнату үшін басыңыз</string>
     <string name="update_getting">%1$s нұсқасы жүктелуде…</string>
     <string name="update_ready">%1$s нұсқасы дайын</string>
-    <string name="update_ready_text">Жүктеп алу жоқ кезде ол өздігінен орнатылады. Қазір орнату үшін басыңыз.</string>
+    <string name="update_ready_text">Орнату үшін түртіңіз. Осыдан кейін жүктеп алулар жалғасады.</string>
     <string name="notif_update_ready">DDM %1$s орнатуға дайын</string>
     <string name="notif_update_ready_text">Орнату үшін басыңыз. Одан кейін жүктеп алулар жалғасады.</string>
     <string name="notif_updated">DDM %1$s нұсқасына жаңартылды</string>
     <string name="notif_updated_text">Жүктеп алулар өздігінен жалғасады.</string>
     <string name="setting_check_updates">Жаңартуларды тексеру</string>
-    <string name="setting_check_updates_summary">Күніне бір рет, DDM-нің шығарылымдар бетінде (GitHub); жүктеп алу жоқ кезде өздігінен орнатылады</string>
+    <string name="setting_check_updates_summary">Күн сайын DDM шығарылымдары беттесінде (GitHub): Wi-Fi арқылы өздігінен жүктеліп, түрту арқылы орнатылады</string>
     <string name="notifications_off_android">Android параметрлерінде өшірулі: қосу үшін басыңыз</string>
     <string name="install_needs_permission">DDM-ге қолданбаларды орнатуға рұқсат беріңіз, содан кейін Орнату түймесін қайта басыңыз.</string>
     <string name="action_free_space">Орынды босату</string>

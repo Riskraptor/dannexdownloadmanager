@@ -338,13 +338,13 @@
     <string name="update_download">შეეხეთ მის ჩამოსატვირთად და დასაყენებლად</string>
     <string name="update_getting">მიმდინარეობს ვერსიის %1$s ჩამოტვირთვა…</string>
     <string name="update_ready">ვერსია %1$s მზადაა</string>
-    <string name="update_ready_text">ის დამოუკიდებლად დაინსტალირდება, როცა არაფერი იტვირთება. შეეხეთ, რომ ახლავე დააინსტალიროთ.</string>
+    <string name="update_ready_text">შეხებით დასაყენებლად. ამის შემდეგ ჩამოტვირთვები განაგრძობს მუშაობას.</string>
     <string name="notif_update_ready">DDM %1$s მზადაა დასაინსტალირებლად</string>
     <string name="notif_update_ready_text">შეეხეთ დასაინსტალირებლად. შემდეგ თქვენი ჩამოტვირთვები გაგრძელდება.</string>
     <string name="notif_updated">DDM განახლებულია ვერსიამდე %1$s</string>
     <string name="notif_updated_text">თქვენი ჩამოტვირთვები დამოუკიდებლად გაგრძელდება.</string>
     <string name="setting_check_updates">განახლებების შემოწმება</string>
-    <string name="setting_check_updates_summary">დღეში ერთხელ, DDM-ის გამოშვებების გვერდზე (GitHub); დამოუკიდებლად დაინსტალირდება, როცა არაფერი იტვირთება</string>
+    <string name="setting_check_updates_summary">დღეში ერთხელ, DDM-ის გამოშვებების გვერდზე (GitHub): იტვირთება თავისით Wi-Fi-ზე, ინსტალირდება შეხებით</string>
     <string name="notifications_off_android">გამორთულია Android-ის პარამეტრებში: შეეხეთ მათ ჩასართავად</string>
     <string name="install_needs_permission">დართეთ DDM-ს აპების დაყენების უფლება, შემდეგ კი ხელახლა შეეხეთ დაყენებას.</string>
     <string name="action_free_space">მეხსიერების გათავისუფლება</string>

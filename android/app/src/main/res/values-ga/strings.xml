@@ -341,13 +341,13 @@
     <string name="update_download">Tapáil chun é a íoslódáil agus a shuiteáil</string>
     <string name="update_getting">Ag íoslódáil leagan %1$s…</string>
     <string name="update_ready">Tá leagan %1$s réidh</string>
-    <string name="update_ready_text">Suiteálfar go huathoibríoch é nuair nach bhfuil comhad ar bith á íoslódáil. Tapáil chun é a shuiteáil anois.</string>
+    <string name="update_ready_text">Tapáil chun é a shuiteáil. Leanfaidh do íoslódálacha ar aghaidh ina dhiaidh sin.</string>
     <string name="notif_update_ready">Tá DDM %1$s réidh le suiteáil</string>
     <string name="notif_update_ready_text">Tapáil chun é a shuiteáil. Leanfaidh do íoslódálacha ar aghaidh ina dhiaidh sin.</string>
     <string name="notif_updated">Nuashonraíodh DDM go %1$s</string>
     <string name="notif_updated_text">Leanann do íoslódálacha ar aghaidh go huathoibríoch.</string>
     <string name="setting_check_updates">Seiceáil le haghaidh nuashonruithe</string>
-    <string name="setting_check_updates_summary">Uair sa lá, ar leathanach scaoileadh DDM (GitHub); suiteálfar go huathoibríoch nuair nach bhfuil comhad ar bith á íoslódáil</string>
+    <string name="setting_check_updates_summary">Uair amháin sa lá, ar leathanach eisiúintí DDM (GitHub): íoslódáiltear go huathoibríoch ar Wi-Fi, suiteáiltear le tapáil</string>
     <string name="notifications_off_android">As i socruithe Android: tapáil chun iad a chur ar siúl</string>
     <string name="install_needs_permission">Ceadaigh do DDM aipeanna a shuiteáil, agus tapáil Suiteáil arís.</string>
     <string name="action_free_space">Saor spás</string>

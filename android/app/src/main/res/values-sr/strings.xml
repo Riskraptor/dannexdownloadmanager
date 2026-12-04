@@ -339,13 +339,13 @@
     <string name="update_download">Додирните да преузмете и инсталирате је</string>
     <string name="update_getting">Преузимање верзије %1$s…</string>
     <string name="update_ready">Верзија %1$s је спремна</string>
-    <string name="update_ready_text">Инсталира се сама када ништа није у преузимању. Додирните да бисте је одмах инсталирали.</string>
+    <string name="update_ready_text">Додирните да га инсталирате. Ваша преузимања се настављају после тога.</string>
     <string name="notif_update_ready">DDM %1$s је спреман за инсталацију</string>
     <string name="notif_update_ready_text">Додирните да бисте га инсталирали. Ваша преузимања се настављају после тога.</string>
     <string name="notif_updated">DDM је ажуриран на верзију %1$s</string>
     <string name="notif_updated_text">Ваша преузимања се настављају сама.</string>
     <string name="setting_check_updates">Проверавај ажурирања</string>
-    <string name="setting_check_updates_summary">Једном дневно, на страници издања DDM-а (GitHub); инсталира се сам када ништа није у преузимању</string>
+    <string name="setting_check_updates_summary">Једном дневно, на страници издања DDM-а (GitHub): преузима се самостално преко Wi-Fi-ја, инсталира се додиром</string>
     <string name="notifications_off_android">Искључено у Андроидовим подешавањима: додирните да бисте их укључили</string>
     <string name="install_needs_permission">Дозволите DDM-у да инсталира апликације, па поново додирните Инсталирај.</string>
     <string name="action_free_space">Ослободи простор</string>

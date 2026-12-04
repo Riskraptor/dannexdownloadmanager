@@ -338,13 +338,13 @@
     <string name="update_download">Toca para descargar e instalala</string>
     <string name="update_getting">Descargando a versión %1$s…</string>
     <string name="update_ready">A versión %1$s está lista</string>
-    <string name="update_ready_text">Instálase soa cando non se está descargando nada. Toca para instalala agora.</string>
+    <string name="update_ready_text">Toca para instalala. As túas descargas continuarán despois.</string>
     <string name="notif_update_ready">O DDM %1$s está listo para instalar</string>
     <string name="notif_update_ready_text">Toca para instalalo. As descargas seguirán despois.</string>
     <string name="notif_updated">O DDM actualizouse á versión %1$s</string>
     <string name="notif_updated_text">As descargas seguirán por si soas.</string>
     <string name="setting_check_updates">Buscar actualizacións</string>
-    <string name="setting_check_updates_summary">Unha vez ao día, na páxina de versións do DDM (GitHub); instálase soa cando non se está descargando nada</string>
+    <string name="setting_check_updates_summary">Unha vez ao día, na páxina de publicacións de DDM (GitHub): descárgase automaticamente con Wi-Fi e instálase tocando</string>
     <string name="notifications_off_android">Desactivadas nos axustes de Android: toca para activalas</string>
     <string name="install_needs_permission">Permite que DDM instale aplicacións e logo toca de novo en Instalar.</string>
     <string name="action_free_space">Liberar espazo</string>

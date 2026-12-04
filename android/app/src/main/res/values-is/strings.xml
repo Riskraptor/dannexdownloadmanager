@@ -338,13 +338,13 @@
     <string name="update_download">Ýttu til að sækja og setja upp hana</string>
     <string name="update_getting">Sæki útgáfu %1$s…</string>
     <string name="update_ready">Útgáfa %1$s er tilbúin</string>
-    <string name="update_ready_text">Hún setur sig upp sjálfkrafa þegar ekkert er í niðurhali. Ýttu til að setja hana upp núna.</string>
+    <string name="update_ready_text">Ýttu til að setja það upp. Niðurhölin halda áfram á eftir.</string>
     <string name="notif_update_ready">DDM %1$s er tilbúið til uppsetningar</string>
     <string name="notif_update_ready_text">Ýttu til að setja það upp. Niðurhölin þín halda síðan áfram.</string>
     <string name="notif_updated">DDM hefur verið uppfært í %1$s</string>
     <string name="notif_updated_text">Niðurhölin þín halda áfram sjálfkrafa.</string>
     <string name="setting_check_updates">Leita að uppfærslum</string>
-    <string name="setting_check_updates_summary">Einu sinni á dag, á útgáfusíðu DDM (GitHub); sett upp sjálfkrafa þegar ekkert er í niðurhali</string>
+    <string name="setting_check_updates_summary">Einu sinni á dag, á útgáfusíðu DDM (GitHub): sótt sjálfkrafa yfir Wi-Fi, sett upp með einum smelli</string>
     <string name="notifications_off_android">Slökkt í stillingum Android: ýttu til að kveikja á þeim</string>
     <string name="install_needs_permission">Leyfðu DDM að setja upp forrit og ýttu síðan aftur á Setja upp.</string>
     <string name="action_free_space">Losa um pláss</string>

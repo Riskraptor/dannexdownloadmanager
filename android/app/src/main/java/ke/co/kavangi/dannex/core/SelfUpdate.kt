@@ -34,20 +34,21 @@ import java.util.concurrent.TimeUnit
 /**
  * The app's own updates, as DDM on a computer updates itself: found on DDM's releases page
  * ([Updates]), downloaded in the background (on Wi-Fi, or at once when asked), checked (this app,
- * a newer version, signed with the same key as the one installed), then installed by Android's
- * package installer while nothing is downloading and the app isn't on screen. From Android 12,
- * once DDM installed an update of itself, Android installs the next ones without a question;
- * before that, and on older Androids, it asks with one tap (a notification, or at once when the
- * app is open). Afterwards the new version starts its downloads and torrents by itself
- * ([Updated]): Android lets no app reopen its own screen after replacing itself, so a
- * notification says it was updated.
+ * a newer version, signed with the same key as the one installed), then installed with one tap:
+ * the banner, or the notification that says it is ready, which opens straight into it. Android
+ * asks nothing more once DDM installed itself (Android 12 and later,
+ * UPDATE_PACKAGES_WITHOUT_USER_ACTION), but Google Play Protect asks to scan an app it doesn't
+ * know yet before each install (Scan app, then Install): installing behind the person's back
+ * would put that question over whatever they are doing, so the tap starts it. Afterwards the new
+ * version starts its downloads and torrents by itself ([Updated]) and a notification says so:
+ * Android lets no app reopen its own screen after replacing itself.
  */
 class SelfUpdate(
     private val context: Context,
     private val scope: CoroutineScope,
     private val unmetered: () -> Boolean,
-    /** A transfer runs, or the app is on screen: installing now would stop it. */
-    private val busy: () -> Boolean,
+    /** Fetched and checked while the app isn't on screen: the notification that it is ready. */
+    private val ready: (Updates.Available) -> Unit,
 ) {
     sealed interface State {
         data object Idle : State
@@ -72,12 +73,14 @@ class SelfUpdate(
         if (unmetered()) fetch(u, installNow = false)
     }
 
-    /** The person's tap: get it now, whatever the network, then install it at once. */
+    /** The person's tap (the banner, Settings, the notification): get it now, whatever the
+     *  network, then install it at once; looked for first when this process hasn't yet. */
     fun now() {
         when (val s = state.value) {
             is State.Found -> fetch(s.update, installNow = true)
             is State.Ready -> scope.launch(Dispatchers.IO) { fetched(s.update)?.let { install(it, s.update.version) } }
-            else -> Unit
+            is State.Idle -> scope.launch { Updates.check(Updates.source(context))?.let { fetch(it, installNow = true) } }
+            is State.Getting -> Unit
         }
     }
 
@@ -90,7 +93,7 @@ class SelfUpdate(
                 return@launch
             }
             state.value = State.Ready(u)
-            if (installNow || !busy()) install(file, u.version)
+            if (installNow) install(file, u.version) else ready(u)
         }
     }
 
@@ -166,6 +169,12 @@ class SelfUpdate(
         const val EXTRA_VERSION = "ke.co.kavangi.dannex.UPDATE_VERSION"
         private const val WORK = "ddm-update"
 
+        /** The app, opened straight into installing the update ready (the notification's tap). */
+        fun installIntent(context: Context): Intent =
+            Intent(context, ke.co.kavangi.dannex.MainActivity::class.java)
+                .setAction(ke.co.kavangi.dannex.MainActivity.ACTION_INSTALL_UPDATE)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+
         /** The daily look in the background (on Wi-Fi, the battery not low), or none. */
         fun schedule(context: Context, on: Boolean) {
             val wm = WorkManager.getInstance(context)
@@ -182,16 +191,15 @@ class SelfUpdate(
     }
 }
 
-/** Once a day in the background: look, fetch, and install when nothing runs (else later). */
+/** Once a day in the background (Wi-Fi): look, fetch and check, then say it is ready. */
 class UpdateWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
         val g = applicationContext.graph
         if (!g.settings.flow.value.checkUpdates) return Result.success()
         val u = Updates.check(Updates.source(applicationContext)) ?: return Result.success()
-        val file = g.selfUpdate.fetched(u) ?: return Result.retry()
+        g.selfUpdate.fetched(u) ?: return Result.retry()
         g.selfUpdate.state.value = SelfUpdate.State.Ready(u)
-        if (g.busy()) return Result.retry()
-        g.selfUpdate.install(file, u.version)
+        if (!g.onScreen) g.notices.updateReady(u.version, SelfUpdate.installIntent(applicationContext))
         return Result.success()
     }
 }

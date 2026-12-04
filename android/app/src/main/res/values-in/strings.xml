@@ -337,13 +337,13 @@
     <string name="update_download">Ketuk untuk mengunduh dan memasangnya</string>
     <string name="update_getting">Mengunduh versi %1$s…</string>
     <string name="update_ready">Versi %1$s siap</string>
-    <string name="update_ready_text">Pembaruan dipasang otomatis saat tidak ada unduhan yang berjalan. Ketuk untuk memasangnya sekarang.</string>
+    <string name="update_ready_text">Ketuk untuk memasang. Unduhan Anda akan dilanjutkan setelahnya.</string>
     <string name="notif_update_ready">DDM %1$s siap dipasang</string>
     <string name="notif_update_ready_text">Ketuk untuk memasangnya. Unduhan Anda akan dilanjutkan setelahnya.</string>
     <string name="notif_updated">DDM diperbarui ke %1$s</string>
     <string name="notif_updated_text">Unduhan Anda dilanjutkan secara otomatis.</string>
     <string name="setting_check_updates">Periksa pembaruan</string>
-    <string name="setting_check_updates_summary">Sekali sehari, di halaman rilis DDM (GitHub); dipasang otomatis saat tidak ada unduhan yang berjalan</string>
+    <string name="setting_check_updates_summary">Sekali sehari, di halaman rilis DDM (GitHub): diunduh otomatis melalui Wi-Fi, dipasang dengan ketukan</string>
     <string name="notifications_off_android">Nonaktif di pengaturan Android: ketuk untuk mengaktifkan</string>
     <string name="install_needs_permission">Izinkan DDM memasang aplikasi, lalu ketuk Pasang lagi.</string>
     <string name="action_free_space">Kosongkan ruang</string>

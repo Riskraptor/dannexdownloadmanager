@@ -338,13 +338,13 @@
     <string name="update_download">I-tap para i-download at i-install ito</string>
     <string name="update_getting">Dina-download ang bersyon %1$s…</string>
     <string name="update_ready">Handa na ang bersyon %1$s</string>
-    <string name="update_ready_text">Awtomatikong mag-iinstall kapag walang dina-download. I-tap para i-install ito ngayon.</string>
+    <string name="update_ready_text">I-tap para i-install. Magpapatuloy ang iyong mga download pagkatapos.</string>
     <string name="notif_update_ready">Handa nang i-install ang DDM %1$s</string>
     <string name="notif_update_ready_text">I-tap para i-install. Magpapatuloy ang iyong mga download pagkatapos.</string>
     <string name="notif_updated">Na-update na ang DDM sa %1$s</string>
     <string name="notif_updated_text">Awtomatikong nagpapatuloy ang iyong mga download.</string>
     <string name="setting_check_updates">Maghanap ng update</string>
-    <string name="setting_check_updates_summary">Minsan sa isang araw, sa pahina ng mga release ng DDM (GitHub); awtomatikong mai-install kapag walang dina-download</string>
+    <string name="setting_check_updates_summary">Minsan sa isang araw, sa pahina ng releases ng DDM (GitHub): awtomatikong dina-download sa Wi-Fi, at i-install sa pamamagitan ng pag-tap</string>
     <string name="notifications_off_android">Naka-off sa mga setting ng Android: i-tap para i-on ang mga ito</string>
     <string name="install_needs_permission">Payagan ang DDM na mag-install ng mga app, pagkatapos i-tap muli ang I-install.</string>
     <string name="action_free_space">Magbakante ng espasyo</string>

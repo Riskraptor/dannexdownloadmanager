@@ -338,13 +338,13 @@
     <string name="update_download">ડાઉનલોડ અને ઇન્સ્ટૉલ કરવા માટે ટૅપ કરો</string>
     <string name="update_getting">સંસ્કરણ %1$s ડાઉનલોડ થઈ રહ્યું છે…</string>
     <string name="update_ready">સંસ્કરણ %1$s તૈયાર છે</string>
-    <string name="update_ready_text">કોઈ ડાઉનલોડ ચાલતું ન હોય ત્યારે તે આપમેળે ઇન્સ્ટૉલ થશે. હમણાં ઇન્સ્ટૉલ કરવા માટે ટૅપ કરો.</string>
+    <string name="update_ready_text">ઇન્સ્ટોલ કરવા માટે ટૅપ કરો. તે પછી તમારા ડાઉનલોડ ચાલુ રહેશે.</string>
     <string name="notif_update_ready">DDM %1$s ઇન્સ્ટૉલ કરવા માટે તૈયાર છે</string>
     <string name="notif_update_ready_text">ઇન્સ્ટૉલ કરવા માટે ટૅપ કરો. પછી તમારા ડાઉનલોડ ચાલુ રહેશે.</string>
     <string name="notif_updated">DDM %1$s પર અપડેટ થયું છે</string>
     <string name="notif_updated_text">તમારા ડાઉનલોડ આપમેળે ચાલુ રહે છે.</string>
     <string name="setting_check_updates">અપડેટ તપાસો</string>
-    <string name="setting_check_updates_summary">દિવસમાં એકવાર, DDMના રિલીઝ પેજ પર (GitHub); કોઈ ડાઉનલોડ ચાલતું ન હોય ત્યારે આપમેળે ઇન્સ્ટૉલ થશે</string>
+    <string name="setting_check_updates_summary">દરરોજ એક વાર, DDM ના રિલીઝ પેજ (GitHub) પર તપાસો: Wi-Fi પર આપોઆપ ડાઉનલોડ થાય છે, ટૅપ કરીને ઇન્સ્ટોલ કરો</string>
     <string name="notifications_off_android">Androidની સેટિંગ્સમાં બંધ છે: ચાલુ કરવા માટે ટૅપ કરો</string>
     <string name="install_needs_permission">DDM ને ઍપ ઇન્સ્ટૉલ કરવાની મંજૂરી આપો, પછી ફરી ઇન્સ્ટૉલ ટૅપ કરો.</string>
     <string name="action_free_space">જગ્યા ખાલી કરો</string>

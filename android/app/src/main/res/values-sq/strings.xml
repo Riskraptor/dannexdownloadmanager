@@ -338,13 +338,13 @@
     <string name="update_download">Prek për ta shkarkuar dhe instaluar</string>
     <string name="update_getting">Po shkarkohet versioni %1$s…</string>
     <string name="update_ready">Versioni %1$s është gati</string>
-    <string name="update_ready_text">Instalohet vetvetiu kur nuk shkarkohet asgjë. Prek për ta instaluar tani.</string>
+    <string name="update_ready_text">Prek për ta instaluar. Shkarkimet e tua vazhdojnë më pas.</string>
     <string name="notif_update_ready">DDM %1$s është gati për instalim</string>
     <string name="notif_update_ready_text">Prek për ta instaluar. Shkarkimet e tua do të vazhdojnë më pas.</string>
     <string name="notif_updated">DDM është përditësuar në %1$s</string>
     <string name="notif_updated_text">Shkarkimet e tua vazhdojnë vetvetiu.</string>
     <string name="setting_check_updates">Kërko për përditësime</string>
-    <string name="setting_check_updates_summary">Një herë në ditë, në faqen e versioneve të DDM-së (GitHub); instalohet vetvetiu kur nuk shkarkohet asgjë</string>
+    <string name="setting_check_updates_summary">Një herë në ditë, në faqen e publikimeve të DDM-së (GitHub): shkarkohet vetvetiu në Wi-Fi, instalohet me prekje</string>
     <string name="notifications_off_android">Joaktive në cilësimet e Android: prek për ta aktivizuar</string>
     <string name="install_needs_permission">Lejo DDM-në të instalojë aplikacione, më pas prek sërish Instalo.</string>
     <string name="action_free_space">Liro hapësirë</string>

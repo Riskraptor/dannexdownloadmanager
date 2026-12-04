@@ -338,13 +338,13 @@
     <string name="update_download">ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ ಸ್ಥಾಪಿಸಲು ಟ್ಯಾಪ್ ಮಾಡಿ</string>
     <string name="update_getting">ಆವೃತ್ತಿ %1$s ಡೌನ್‌ಲೋಡ್ ಆಗುತ್ತಿದೆ…</string>
     <string name="update_ready">ಆವೃತ್ತಿ %1$s ಸಿದ್ಧವಾಗಿದೆ</string>
-    <string name="update_ready_text">ಯಾವುದೇ ಡೌನ್‌ಲೋಡ್ ನಡೆಯದಿದ್ದಾಗ ಇದು ತಾನಾಗಿಯೇ ಸ್ಥಾಪನೆಯಾಗುತ್ತದೆ. ಈಗಲೇ ಸ್ಥಾಪಿಸಲು ಟ್ಯಾಪ್ ಮಾಡಿ.</string>
+    <string name="update_ready_text">ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಲು ಟ್ಯಾಪ್ ಮಾಡಿ. ಆ ನಂತರ ನಿಮ್ಮ ಡೌನ್‌ಲೋಡ್‌ಗಳು ಮುಂದುವರಿಯುತ್ತವೆ.</string>
     <string name="notif_update_ready">DDM %1$s ಸ್ಥಾಪನೆಗೆ ಸಿದ್ಧವಾಗಿದೆ</string>
     <string name="notif_update_ready_text">ಸ್ಥಾಪಿಸಲು ಟ್ಯಾಪ್ ಮಾಡಿ. ನಂತರ ನಿಮ್ಮ ಡೌನ್‌ಲೋಡ್‌ಗಳು ಮುಂದುವರಿಯುತ್ತವೆ.</string>
     <string name="notif_updated">DDM ಅನ್ನು %1$s ಆವೃತ್ತಿಗೆ ನವೀಕರಿಸಲಾಗಿದೆ</string>
     <string name="notif_updated_text">ನಿಮ್ಮ ಡೌನ್‌ಲೋಡ್‌ಗಳು ತಾನಾಗಿಯೇ ಮುಂದುವರಿಯುತ್ತವೆ.</string>
     <string name="setting_check_updates">ನವೀಕರಣಗಳನ್ನು ಪರಿಶೀಲಿಸಿ</string>
-    <string name="setting_check_updates_summary">ದಿನಕ್ಕೊಮ್ಮೆ, DDM ಬಿಡುಗಡೆ ಪುಟದಲ್ಲಿ (GitHub); ಯಾವುದೇ ಡೌನ್‌ಲೋಡ್ ನಡೆಯದಿದ್ದಾಗ ತಾನಾಗಿಯೇ ಸ್ಥಾಪನೆಯಾಗುತ್ತದೆ</string>
+    <string name="setting_check_updates_summary">ದಿನಕ್ಕೊಮ್ಮೆ, DDM ನ ಬಿಡುಗಡೆ ಪುಟದಿಂದ (GitHub): ವೈ-ಫೈನಲ್ಲಿ ತಾನಾಗಿಯೇ ಡೌನ್‌ಲೋಡ್ ಆಗುತ್ತದೆ, ಟ್ಯಾಪ್ ಮಾಡಿ ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಬಹುದು</string>
     <string name="notifications_off_android">ಆಂಡ್ರಾಯ್ಡ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಆಫ್ ಆಗಿದೆ: ಆನ್ ಮಾಡಲು ಟ್ಯಾಪ್ ಮಾಡಿ</string>
     <string name="install_needs_permission">ಆ್ಯಪ್‌ಗಳನ್ನು ಸ್ಥಾಪಿಸಲು DDM ಗೆ ಅನುಮತಿ ನೀಡಿ, ನಂತರ ಮತ್ತೆ ಸ್ಥಾಪಿಸು ಟ್ಯಾಪ್ ಮಾಡಿ.</string>
     <string name="action_free_space">ಸ್ಥಳಾವಕಾಶ ಖಾಲಿ ಮಾಡಿ</string>

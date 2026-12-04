@@ -338,13 +338,13 @@
     <string name="update_download">Tik om te downloaden en te installeren</string>
     <string name="update_getting">Versie %1$s wordt gedownload…</string>
     <string name="update_ready">Versie %1$s is klaar</string>
-    <string name="update_ready_text">Wordt automatisch geïnstalleerd wanneer er niets wordt gedownload. Tik om nu te installeren.</string>
+    <string name="update_ready_text">Tik om te installeren. Uw downloads gaan daarna verder.</string>
     <string name="notif_update_ready">DDM %1$s is klaar om te installeren</string>
     <string name="notif_update_ready_text">Tik om te installeren. Uw downloads worden daarna voortgezet.</string>
     <string name="notif_updated">DDM is bijgewerkt naar %1$s</string>
     <string name="notif_updated_text">Uw downloads worden automatisch voortgezet.</string>
     <string name="setting_check_updates">Controleren op updates</string>
-    <string name="setting_check_updates_summary">Eén keer per dag, op de releasepagina van DDM (GitHub); wordt automatisch geïnstalleerd wanneer er niets wordt gedownload</string>
+    <string name="setting_check_updates_summary">Eén keer per dag op de releasepagina van DDM (GitHub): wordt zelf gedownload via Wi-Fi, wordt geïnstalleerd na een tik</string>
     <string name="notifications_off_android">Uitgeschakeld in de instellingen van Android: tik om ze in te schakelen</string>
     <string name="install_needs_permission">Sta DDM toe om apps te installeren en tik daarna opnieuw op Installeren.</string>
     <string name="action_free_space">Ruimte vrijmaken</string>

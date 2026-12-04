@@ -340,13 +340,13 @@
     <string name="update_download">Натисніть, щоб завантажити та встановити її</string>
     <string name="update_getting">Завантаження версії %1$s…</string>
     <string name="update_ready">Версію %1$s готово</string>
-    <string name="update_ready_text">Встановлюється автоматично, коли нічого не завантажується. Натисніть, щоб встановити зараз.</string>
+    <string name="update_ready_text">Натисніть, щоб встановити. Після цього завантаження продовжаться.</string>
     <string name="notif_update_ready">DDM %1$s готово до встановлення</string>
     <string name="notif_update_ready_text">Натисніть, щоб встановити. Завантаження продовжаться після цього.</string>
     <string name="notif_updated">DDM оновлено до %1$s</string>
     <string name="notif_updated_text">Завантаження продовжилися самі.</string>
     <string name="setting_check_updates">Перевіряти оновлення</string>
-    <string name="setting_check_updates_summary">Раз на день, на сторінці випусків DDM (GitHub); встановлюється автоматично, коли нічого не завантажується</string>
+    <string name="setting_check_updates_summary">Раз на добу на сторінці випусків DDM (GitHub): завантажується автоматично через Wi-Fi, встановлюється після натискання</string>
     <string name="notifications_off_android">Вимкнено в налаштуваннях Android: натисніть, щоб увімкнути</string>
     <string name="install_needs_permission">Дозвольте DDM встановлювати застосунки, а потім натисніть «Встановити» ще раз.</string>
     <string name="action_free_space">Звільнити місце</string>

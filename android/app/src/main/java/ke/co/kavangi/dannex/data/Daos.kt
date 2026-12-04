@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Update
 import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 
@@ -147,6 +148,10 @@ interface UploadDao {
 
     @Upsert
     suspend fun upsert(u: UploadEntity)
+
+    /** Its row as it is now, only while it is there: a send cancelled meanwhile stays gone. */
+    @Update
+    suspend fun update(u: UploadEntity): Int
 
     @Query("UPDATE uploads SET state = :state, error = :error WHERE id = :id")
     suspend fun setState(id: Long, state: DownloadState, error: String? = null)

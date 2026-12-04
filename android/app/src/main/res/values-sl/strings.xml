@@ -340,13 +340,13 @@
     <string name="update_download">Tapnite za prenos in namestitev</string>
     <string name="update_getting">Prenašanje različice %1$s …</string>
     <string name="update_ready">Različica %1$s je pripravljena</string>
-    <string name="update_ready_text">Samodejno se namesti, ko nič ni v prenosu. Dotaknite se, če jo želite namestiti takoj.</string>
+    <string name="update_ready_text">Dotaknite se za namestitev. Prenosi se bodo nadaljevali za tem.</string>
     <string name="notif_update_ready">DDM %1$s je pripravljen za namestitev</string>
     <string name="notif_update_ready_text">Dotaknite se, če ga želite namestiti. Prenosi se nato nadaljujejo.</string>
     <string name="notif_updated">DDM je posodobljen na %1$s</string>
     <string name="notif_updated_text">Prenosi se nadaljujejo samodejno.</string>
     <string name="setting_check_updates">Preveri posodobitve</string>
-    <string name="setting_check_updates_summary">Enkrat na dan, na strani izdaj DDM-a (GitHub); samodejno se namesti, ko nič ni v prenosu</string>
+    <string name="setting_check_updates_summary">Enkrat na dan na strani z izdajami programa DDM (GitHub): samodejno prenese prek Wi-Fi, namesti se z dotikom</string>
     <string name="notifications_off_android">Izklopljeno v nastavitvah Androida: tapnite za vklop</string>
     <string name="install_needs_permission">Dovolite DDM namestitev aplikacij, nato znova tapnite Namesti.</string>
     <string name="action_free_space">Sprosti prostor</string>

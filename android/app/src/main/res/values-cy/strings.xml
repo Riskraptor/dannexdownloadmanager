@@ -342,13 +342,13 @@
     <string name="update_download">Tapiwch i lawrlwytho a gosod</string>
     <string name="update_getting">Wrthi\'n lawrlwytho fersiwn %1$s…</string>
     <string name="update_ready">Mae fersiwn %1$s yn barod</string>
-    <string name="update_ready_text">Caiff ei osod yn awtomatig pan nad oes dim yn cael ei lawrlwytho. Tapiwch i\'w osod nawr.</string>
+    <string name="update_ready_text">Tapiwch i\'w osod. Bydd eich lawrlwythiadau\'n parhau wedyn.</string>
     <string name="notif_update_ready">Mae DDM %1$s yn barod i\'w osod</string>
     <string name="notif_update_ready_text">Tapiwch i\'w osod. Bydd eich lawrlwythiadau\'n parhau wedyn.</string>
     <string name="notif_updated">Mae DDM wedi\'i ddiweddaru i %1$s</string>
     <string name="notif_updated_text">Bydd eich lawrlwythiadau\'n parhau\'n awtomatig.</string>
     <string name="setting_check_updates">Chwilio am ddiweddariadau</string>
-    <string name="setting_check_updates_summary">Unwaith y dydd, ar dudalen datganiadau DDM (GitHub); caiff ei osod yn awtomatig pan nad oes dim yn cael ei lawrlwytho</string>
+    <string name="setting_check_updates_summary">Unwaith y dydd, ar dudalen fersiynau DDM (GitHub): yn cael ei lawrlwytho\'n awtomatig dros Wi-Fi, a\'i osod trwy dapio</string>
     <string name="notifications_off_android">Wedi\'u diffodd yng ngosodiadau Android: tapiwch i\'w troi ymlaen</string>
     <string name="install_needs_permission">Caniatewch i DDM osod apiau, yna tapiwch Gosod eto.</string>
     <string name="action_free_space">Rhyddhau lle</string>

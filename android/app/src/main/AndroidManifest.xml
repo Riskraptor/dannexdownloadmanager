@@ -15,6 +15,9 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- An app a paired computer sent: Android's own installer, the person confirming there. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- Its own updates without a question once it installed itself (Android 12 and later;
+         core/SelfUpdate.kt): a normal permission, granted at install. -->
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
     <!-- Asked once, with its reason: long downloads aren't stopped to save the battery. -->
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <!-- Only Android 10 and older need it to save into the Download folder; newer ones don't. -->

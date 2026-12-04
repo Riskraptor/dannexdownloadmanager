@@ -699,8 +699,8 @@
     <string name="update_getting">Downloading version %1$s…</string>
     <!-- The update is downloaded and checked, %1$s its version. -->
     <string name="update_ready">Version %1$s is ready</string>
-    <!-- Under "Version … is ready": it installs by itself when the app isn't in use and nothing downloads; a tap installs it now. -->
-    <string name="update_ready_text">It installs by itself when nothing is downloading. Tap to install it now.</string>
+    <!-- Under "Version … is ready": downloaded and checked; a tap installs it, and the downloads go on afterwards. -->
+    <string name="update_ready_text">Tap to install it. Your downloads go on afterwards.</string>
     <!-- Notification: an update is downloaded and Android asks once to install it, %1$s its version. -->
     <string name="notif_update_ready">DDM %1$s is ready to install</string>
     <!-- Notification text under it. -->
@@ -712,7 +712,7 @@
     <!-- Setting: look for updates. -->
     <string name="setting_check_updates">Look for updates</string>
     <!-- Under look for updates. -->
-    <string name="setting_check_updates_summary">Once a day, on DDM\'s releases page (GitHub); installed by itself when nothing is downloading</string>
+    <string name="setting_check_updates_summary">Once a day, on DDM\'s releases page (GitHub): downloaded by itself on Wi-Fi, installed with a tap</string>
     <!-- Notifications are off in Android's settings. -->
     <string name="notifications_off_android">Off in Android\'s settings: tap to turn them on</string>
     <!-- Installing an app needs a permission: what to do. -->

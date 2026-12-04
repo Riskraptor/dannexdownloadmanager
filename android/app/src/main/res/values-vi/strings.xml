@@ -337,13 +337,13 @@
     <string name="update_download">Chạm để tải xuống và cài đặt</string>
     <string name="update_getting">Đang tải phiên bản %1$s…</string>
     <string name="update_ready">Phiên bản %1$s đã sẵn sàng</string>
-    <string name="update_ready_text">Bản cập nhật tự cài đặt khi không có tệp nào đang tải xuống. Chạm để cài đặt ngay.</string>
+    <string name="update_ready_text">Chạm để cài đặt. Các tệp tải xuống của bạn sẽ tiếp tục sau đó.</string>
     <string name="notif_update_ready">DDM %1$s đã sẵn sàng để cài đặt</string>
     <string name="notif_update_ready_text">Chạm để cài đặt. Sau đó, các tải xuống của bạn sẽ tiếp tục.</string>
     <string name="notif_updated">DDM đã được cập nhật lên %1$s</string>
     <string name="notif_updated_text">Các tải xuống của bạn tự động tiếp tục.</string>
     <string name="setting_check_updates">Kiểm tra bản cập nhật</string>
-    <string name="setting_check_updates_summary">Mỗi ngày một lần, trên trang phát hành của DDM (GitHub); tự động cài đặt khi không có tệp nào đang tải xuống</string>
+    <string name="setting_check_updates_summary">Mỗi ngày một lần, trên trang phát hành của DDM (GitHub): tự động tải về qua Wi-Fi, cài đặt bằng một lần chạm</string>
     <string name="notifications_off_android">Đã tắt trong cài đặt Android: chạm để bật</string>
     <string name="install_needs_permission">Cho phép DDM cài đặt ứng dụng, sau đó chạm Cài đặt lại.</string>
     <string name="action_free_space">Giải phóng dung lượng</string>

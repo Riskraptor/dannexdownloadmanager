@@ -338,13 +338,13 @@
     <string name="update_download">பதிவிறக்கி நிறுவ தட்டவும்</string>
     <string name="update_getting">பதிப்பு %1$s பதிவிறக்கப்படுகிறது…</string>
     <string name="update_ready">பதிப்பு %1$s தயாராக உள்ளது</string>
-    <string name="update_ready_text">எந்தப் பதிவிறக்கமும் நடக்காதபோது இது தானாக நிறுவப்படும். இப்போதே நிறுவ தொடவும்.</string>
+    <string name="update_ready_text">நிறுவ தட்டவும். அதன் பின் உங்கள் பதிவிறக்கங்கள் தொடரும்.</string>
     <string name="notif_update_ready">DDM %1$s நிறுவத் தயாராக உள்ளது</string>
     <string name="notif_update_ready_text">நிறுவ தொடவும். அதன் பிறகு உங்கள் பதிவிறக்கங்கள் தொடரும்.</string>
     <string name="notif_updated">DDM %1$s பதிப்புக்குப் புதுப்பிக்கப்பட்டது</string>
     <string name="notif_updated_text">உங்கள் பதிவிறக்கங்கள் தானாகத் தொடர்ந்தன.</string>
     <string name="setting_check_updates">புதுப்பிப்புகளைத் தேடு</string>
-    <string name="setting_check_updates_summary">நாள்தோறும் ஒருமுறை, DDM வெளியீட்டுப் பக்கத்தில் (GitHub); எந்தப் பதிவிறக்கமும் நடக்காதபோது தானாக நிறுவப்படும்</string>
+    <string name="setting_check_updates_summary">ஒரு நாளுக்கு ஒருமுறை, DDM வெளியீடுகள் பக்கத்தில் (GitHub): Wi-Fi இணைப்பில் தானாகப் பதிவிறக்கப்படும், தட்டுவதன் மூலம் நிறுவப்படும்</string>
     <string name="notifications_off_android">Android அமைப்புகளில் முடக்கப்பட்டுள்ளது: இயக்க தட்டவும்</string>
     <string name="install_needs_permission">பயன்பாடுகளை நிறுவ DDM-க்கு அனுமதி அளிக்கவும், பின்னர் மீண்டும் நிறுவு என்பதைத் தட்டவும்.</string>
     <string name="action_free_space">இடத்தை விடுவிக்கவும்</string>

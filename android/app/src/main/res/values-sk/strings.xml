@@ -340,13 +340,13 @@
     <string name="update_download">Klepnutím ju stiahnete a nainštalujete</string>
     <string name="update_getting">Sťahuje sa verzia %1$s…</string>
     <string name="update_ready">Verzia %1$s je pripravená</string>
-    <string name="update_ready_text">Nainštaluje sa automaticky, keď nič nebude stiahnuté. Klepnutím ju nainštalujete hneď.</string>
+    <string name="update_ready_text">Klepnutím ju nainštalujte. Sťahovanie sa potom pokračuje.</string>
     <string name="notif_update_ready">DDM %1$s je pripravený na inštaláciu</string>
     <string name="notif_update_ready_text">Klepnutím ho nainštalujete. Vaše sťahovanie potom pokračuje.</string>
     <string name="notif_updated">DDM bol aktualizovaný na verziu %1$s</string>
     <string name="notif_updated_text">Vaše sťahovanie pokračuje automaticky.</string>
     <string name="setting_check_updates">Vyhľadávať aktualizácie</string>
-    <string name="setting_check_updates_summary">Raz denne na stránke vydaní DDM (GitHub); nainštaluje sa automaticky, keď nič nebude stiahnuté</string>
+    <string name="setting_check_updates_summary">Raz denne na stránke vydaní DDM (GitHub): sťahuje sa automaticky cez Wi-Fi, inštaluje sa klepnutím</string>
     <string name="notifications_off_android">Vypnuté v nastaveniach Androidu: klepnutím ich zapnete</string>
     <string name="install_needs_permission">Povoľte DDM inštalovať aplikácie a potom znova klepnite na Inštalovať.</string>
     <string name="action_free_space">Uvoľniť miesto</string>

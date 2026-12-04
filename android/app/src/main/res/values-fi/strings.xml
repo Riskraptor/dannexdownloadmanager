@@ -338,13 +338,13 @@
     <string name="update_download">Napauta, niin lataat ja asennat sen</string>
     <string name="update_getting">Ladataan versiota %1$s…</string>
     <string name="update_ready">Versio %1$s on valmis</string>
-    <string name="update_ready_text">Se asentuu itsestään, kun mikään ei lataudu. Asenna se heti napauttamalla.</string>
+    <string name="update_ready_text">Asenna napauttamalla. Lataukset jatkuvat sen jälkeen.</string>
     <string name="notif_update_ready">DDM %1$s on valmis asennettavaksi</string>
     <string name="notif_update_ready_text">Napauta asentaaksesi. Lataukset jatkuvat sen jälkeen.</string>
     <string name="notif_updated">DDM on päivitetty versioon %1$s</string>
     <string name="notif_updated_text">Lataukset jatkuvat itsestään.</string>
     <string name="setting_check_updates">Tarkista päivitykset</string>
-    <string name="setting_check_updates_summary">Kerran päivässä DDM:n julkaisusivulla (GitHub); asentuu itsestään, kun mikään ei lataudu</string>
+    <string name="setting_check_updates_summary">Kerran päivässä DDM:n julkaisusivulta (GitHub): ladataan itsestään Wi-Fi-yhteydellä, asennetaan napauttamalla</string>
     <string name="notifications_off_android">Pois päältä Androidin asetuksissa: napauta, niin otat ilmoitukset käyttöön</string>
     <string name="install_needs_permission">Salli DDM:lle sovellusten asentaminen ja napauta sitten Asenna uudelleen.</string>
     <string name="action_free_space">Vapauta tilaa</string>

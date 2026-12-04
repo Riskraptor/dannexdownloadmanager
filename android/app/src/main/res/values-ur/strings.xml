@@ -338,13 +338,13 @@
     <string name="update_download">ڈاؤن لوڈ اور انسٹال کرنے کے لیے تھپتھپائیں</string>
     <string name="update_getting">ورژن %1$s ڈاؤن لوڈ ہو رہا ہے…</string>
     <string name="update_ready">ورژن %1$s تیار ہے</string>
-    <string name="update_ready_text">کوئی ڈاؤن لوڈ جاری نہ ہو تو یہ خود بخود انسٹال ہو جائے گا۔ ابھی انسٹال کرنے کے لیے ٹیپ کریں۔</string>
+    <string name="update_ready_text">انسٹال کرنے کے لیے ٹیپ کریں۔ اس کے بعد آپ کے ڈاؤن لوڈز جاری رہیں گے۔</string>
     <string name="notif_update_ready">DDM %1$s انسٹال ہونے کے لیے تیار ہے</string>
     <string name="notif_update_ready_text">انسٹال کرنے کے لیے ٹیپ کریں۔ اس کے بعد آپ کے ڈاؤن لوڈز جاری رہیں گے۔</string>
     <string name="notif_updated">DDM کو %1$s تک اپ ڈیٹ کر دیا گیا ہے</string>
     <string name="notif_updated_text">آپ کے ڈاؤن لوڈز خود بخود جاری ہو گئے ہیں۔</string>
     <string name="setting_check_updates">اپ ڈیٹس تلاش کریں</string>
-    <string name="setting_check_updates_summary">روزانہ ایک بار، DDM کے ریلیز صفحے (GitHub) پر؛ کوئی ڈاؤن لوڈ جاری نہ ہو تو خود بخود انسٹال ہو جائے گا</string>
+    <string name="setting_check_updates_summary">روزانہ ایک بار، DDM کے ریلیزز کے صفحے (GitHub) پر: Wi-Fi پر خودکار طور پر ڈاؤن لوڈ ہوتا ہے، ایک ٹیپ سے انسٹال کریں</string>
     <string name="notifications_off_android">Android کی ترتیبات میں بند ہیں: انہیں آن کرنے کے لیے تھپتھپائیں</string>
     <string name="install_needs_permission">DDM کو ایپس انسٹال کرنے کی اجازت دیں، پھر دوبارہ انسٹال پر ٹیپ کریں۔</string>
     <string name="action_free_space">جگہ خالی کریں</string>

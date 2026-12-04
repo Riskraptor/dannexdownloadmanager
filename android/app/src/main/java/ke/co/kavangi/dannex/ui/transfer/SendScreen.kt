@@ -152,6 +152,9 @@ fun UploadRow(u: UploadEntity, live: Live?, to: String, fmt: ke.co.kavangi.danne
             else -> u.error?.let { e -> runCatching { Failure.valueOf(e) }.getOrNull() }?.let { failureText(it) } ?: stringResource(R.string.fail_could_not)
         }
         DownloadState.PAUSED -> stringResource(R.string.status_paused)
+        // Still only reaching the computer (nothing sent yet): the same words as waiting, so the
+        // row doesn't flicker between them and "0%" while it can't be reached.
+        DownloadState.RUNNING if live == null && sent == 0L -> stringResource(R.string.send_waiting, to)
         DownloadState.RUNNING -> listOfNotNull(
             if (u.size > 0) fmt.percent(sent, u.size) else null,
             if (u.size > 0) stringResource(R.string.done_of, fmt.size(sent), fmt.size(u.size)) else fmt.size(sent),

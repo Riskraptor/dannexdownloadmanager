@@ -340,13 +340,13 @@
     <string name="update_download">Palieskite, kad atsisiųstumėte ir įdiegtumėte</string>
     <string name="update_getting">Atsisiunčiama %1$s versija…</string>
     <string name="update_ready">Versija %1$s paruošta</string>
-    <string name="update_ready_text">Ji įdiegiama automatiškai, kai nieko neatsisiunčiama. Palieskite, kad įdiegtumėte ją dabar.</string>
+    <string name="update_ready_text">Palieskite, kad įdiegtumėte. Atsisiuntimai po to tęsis.</string>
     <string name="notif_update_ready">DDM %1$s paruoštas įdiegti</string>
     <string name="notif_update_ready_text">Palieskite, kad jį įdiegtumėte. Po to atsisiuntimai tęsis.</string>
     <string name="notif_updated">DDM atnaujintas į %1$s</string>
     <string name="notif_updated_text">Atsisiuntimai tęsiasi automatiškai.</string>
     <string name="setting_check_updates">Tikrinti, ar yra naujinimų</string>
-    <string name="setting_check_updates_summary">Kartą per dieną, DDM leidimų puslapyje (GitHub); įdiegiama automatiškai, kai nieko neatsisiunčiama</string>
+    <string name="setting_check_updates_summary">Kartą per dieną, DDM leidimų puslapyje (GitHub): atsisiunčiama automatiškai per Wi-Fi, įdiegiama palietus</string>
     <string name="notifications_off_android">Android nustatymuose išjungta: palieskite, kad įjungtumėte</string>
     <string name="install_needs_permission">Leiskite DDM įdiegti programas, tada vėl palieskite Įdiegti.</string>
     <string name="action_free_space">Atlaisvinti vietos</string>

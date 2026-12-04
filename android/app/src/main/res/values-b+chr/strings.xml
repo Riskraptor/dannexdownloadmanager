@@ -338,13 +338,13 @@
     <string name="update_download">ᎤᏲᎢ ᎠᏓᏅᏙ ᎠᎴ ᎠᏂᏂᏍᏗ</string>
     <string name="update_getting">ᏧᎦᏬᏂᏍᏗ ᏗᏂᏲᏟ %1$s…</string>
     <string name="update_ready">ᏗᏂᏲᏟ %1$s ᏥᏯᏅᏒ</string>
-    <string name="update_ready_text">ᏗᏓᎴᏅ ᏧᏬᏰᏂ ᎤᏛᏅ ᏄᏍᏗ ᎾᏍᎩ ᏗᎦᏬᏂᏍᏗ ᏄᏍᏛ. ᏗᏂᏲᏟ ᏧᎦᏬᏂᏍᏗ ᏥᏍᏛᏗ ᎠᏂᏧᏏ ᏦᎢᏁ.</string>
+    <string name="update_ready_text">ᎦᏬᏂ ᏅᏓᏳᏂ ᏗᏆᏓᏅᏛ. ᏗᏓᏅᏙ ᏗᎦᏬᏂ ᎠᏓᏅᏙ ᏗᏥᏃᏁᎢ.</string>
     <string name="notif_update_ready">DDM %1$s ᏥᏯᏅᏒ ᏗᎦᏬᏂᏍᏗ</string>
     <string name="notif_update_ready_text">ᏗᏂᏲᏟ ᏧᎦᏬᏂᏍᏗ ᏦᎢᏁ. ᏗᎦᏬᏂᏍᏗ ᏥᏍᏛᏗ ᎠᏂᏧᏏ ᏗᏃᏤᏍᏗ.</string>
     <string name="notif_updated">DDM ᏥᏯᏅᏒ %1$s</string>
     <string name="notif_updated_text">ᎠᏂᏧᏏ ᏗᏃᏤᏍᏗ ᏗᏂᏲᏟ ᏥᏍᏛᏗ ᎤᏩᏒ.</string>
     <string name="setting_check_updates">ᎤᏓᏅᏘ ᏧᏬᏔᏅ ᎠᏓᏅᏛ</string>
-    <string name="setting_check_updates_summary">ᏅᏙ ᎢᏯᏛ ᏥᏍᏛᏗ, DDM ᏗᏂᏲᏟ ᏧᏬᏰᏂ (GitHub); ᏗᏓᎴᏅ ᏧᏬᏰᏂ ᎤᏛᏅ ᏄᏍᏗ ᎾᏍᎩ ᎤᏪᏥ</string>
+    <string name="setting_check_updates_summary">ᏅᏩᏘ ᏧᏬᏍᏗ, ᏗᏂᏢᏂ DDM ᏣᏙᏓᏆᏍᏗ ᏗᎪᏪᏍᏗ (GitHub): ᏩᏙᏓ ᎠᏓᏅᏙ ᎠᏓᎳᏗ Wi-Fi ᏍᎩ, ᏗᏆᏓᏅᏛ ᎤᏁᎳᏗ ᎠᏓᏅᏙ</string>
     <string name="notifications_off_android">ᎠᏯᏍᏗ ᎢᏳ Android ᏗᏍᎦᏅᏨ: ᎤᏲᎢ ᎠᏓᏅᏙ ᏗᏓᏙᎵᏍᏗ</string>
     <string name="install_needs_permission">ᎤᏲᎢ DDM ᎠᏂᏂᏍᏗ ᏗᏓᏙᎵᏍᏗ, ᎠᎴ ᎤᏲᎢ ᎠᏂᏂᏍᏗ ᏓᏅᏙ ᎠᏓᏅᏛ.</string>
     <string name="action_free_space">ᎤᏁᎳᏅ ᏗᏆᏓ ᏗᏛᏅᏗ</string>

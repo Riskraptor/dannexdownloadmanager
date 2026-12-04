@@ -338,13 +338,13 @@
     <string name="update_download">İndirmek ve yüklemek için dokunun</string>
     <string name="update_getting">%1$s sürümü indiriliyor…</string>
     <string name="update_ready">%1$s sürümü hazır</string>
-    <string name="update_ready_text">Hiçbir şey indirilmediğinde kendiliğinden yüklenir. Şimdi yüklemek için dokunun.</string>
+    <string name="update_ready_text">Yüklemek için dokunun. İndirmeleriniz bundan sonra devam eder.</string>
     <string name="notif_update_ready">DDM %1$s yüklemeye hazır</string>
     <string name="notif_update_ready_text">Yüklemek için dokunun. İndirmeleriniz ardından devam eder.</string>
     <string name="notif_updated">DDM, %1$s sürümüne güncellendi</string>
     <string name="notif_updated_text">İndirmeleriniz kendiliğinden devam eder.</string>
     <string name="setting_check_updates">Güncellemeleri denetle</string>
-    <string name="setting_check_updates_summary">Günde bir kez, DDM\'nin sürüm sayfasında (GitHub); hiçbir şey indirilmediğinde kendiliğinden yüklenir</string>
+    <string name="setting_check_updates_summary">DDM\'nin sürüm sayfasında (GitHub) günde bir kez: Wi-Fi\'de kendiliğinden indirilir, dokunarak yüklenir</string>
     <string name="notifications_off_android">Android ayarlarında kapalı: açmak için dokunun</string>
     <string name="install_needs_permission">DDM\'nin uygulama yüklemesine izin verin, ardından Yükle\'ye yeniden dokunun.</string>
     <string name="action_free_space">Yer açın</string>

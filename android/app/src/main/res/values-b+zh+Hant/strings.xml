@@ -337,13 +337,13 @@
     <string name="update_download">輕觸即可下載並安裝</string>
     <string name="update_getting">正在下載 %1$s 版…</string>
     <string name="update_ready">%1$s 版已準備就緒</string>
-    <string name="update_ready_text">沒有下載作業時會自動安裝。輕觸即可立即安裝。</string>
+    <string name="update_ready_text">輕觸即可安裝。安裝後，您的下載將繼續進行。</string>
     <string name="notif_update_ready">DDM %1$s 已準備好安裝</string>
     <string name="notif_update_ready_text">輕觸即可安裝。安裝後，下載作業會繼續進行。</string>
     <string name="notif_updated">DDM 已更新至 %1$s</string>
     <string name="notif_updated_text">您的下載作業會自動繼續進行。</string>
     <string name="setting_check_updates">檢查更新</string>
-    <string name="setting_check_updates_summary">每天一次，於 DDM 的發行頁面（GitHub）檢查；沒有下載作業時會自動安裝</string>
+    <string name="setting_check_updates_summary">每天一次，於 DDM 發行頁面（GitHub）檢查：在 Wi-Fi 下自動下載，輕觸即可安裝</string>
     <string name="notifications_off_android">已在 Android 設定中關閉：輕觸即可開啟</string>
     <string name="install_needs_permission">請允許 DDM 安裝應用程式，然後再次輕觸「安裝」。</string>
     <string name="action_free_space">釋出空間</string>

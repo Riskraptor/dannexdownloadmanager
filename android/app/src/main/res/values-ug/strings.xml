@@ -338,13 +338,13 @@
     <string name="update_download">چۈشۈرۈش ۋە ئورнатыш ئۈچۈن بېسىڭ</string>
     <string name="update_getting">%1$s نەشرى چۈشۈرۈلۈۋاتىدۇ…</string>
     <string name="update_ready">%1$s نەشرى تەييار</string>
-    <string name="update_ready_text">ھېچنېمە چۈشۈرۈلمىگەندە ئۇ ئاپتوماتىك ئورنىتىلىدۇ. ھازىر ئورنىتىش ئۈچۈن بېسىڭ.</string>
+    <string name="update_ready_text">installs it برای ئورناتش ئۈچۈن بېسىڭ</string>
     <string name="notif_update_ready">DDM %1$s ئورنىتىشقا تەييار</string>
     <string name="notif_update_ready_text">ئورنىتىش ئۈچۈن بېسىڭ. ئاندىن چۈشۈرۈشلىرىڭىز داۋاملىشىدۇ.</string>
     <string name="notif_updated">DDM %1$s گە يېڭىلاندى</string>
     <string name="notif_updated_text">چۈشۈرۈشلىرىڭىز ئۆزلۈكىدىن داۋاملىشىدۇ.</string>
     <string name="setting_check_updates">يېڭىلانمىنى تەكشۈرۈش</string>
-    <string name="setting_check_updates_summary">كۈندە بىر قېتىم، DDM نىڭ نەشر بەتلىرىدە (GitHub)؛ ھېچنېمە چۈشۈرۈلمىگەندە ئۆزلۈكىدىن ئورنىتىلىدۇ</string>
+    <string name="setting_check_updates_summary">ھەر كۈنى بىر قېتىم، DDM نىڭ نەشر بەتلىرىدە (GitHub): ئۆزى Wi-Fi دا چۈشۈرۈلىدۇ، بېسىش ئارقىلىق ئورنىتىلىدۇ</string>
     <string name="notifications_off_android">Android نىڭ تەڭشەكلىرىدە ئۆchۈرۈلگەن: قوزغىتىش ئۈچۈن بېسىڭ</string>
     <string name="install_needs_permission">DDM ئە ئەپلەرنى ئورنىتىشىغا ruxset بېرىڭ، ئاندىن «ئورنىتىش» نى قايتا بېسىڭ.</string>
     <string name="action_free_space">بوش ئورۇن ئاجرىتىش</string>

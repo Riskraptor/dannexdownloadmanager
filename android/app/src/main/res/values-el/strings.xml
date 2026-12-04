@@ -338,13 +338,13 @@
     <string name="update_download">Πατήστε για λήψη και εγκατάσταση</string>
     <string name="update_getting">Γίνεται λήψη της έκδοσης %1$s…</string>
     <string name="update_ready">Η έκδοση %1$s είναι έτοιμη</string>
-    <string name="update_ready_text">Εγκαθίσταται αυτόματα όταν δεν γίνεται λήψη. Πατήστε για εγκατάσταση τώρα.</string>
+    <string name="update_ready_text">Πατήστε για εγκατάσταση. Μετά θα συνεχιστούν οι λήψεις σας.</string>
     <string name="notif_update_ready">Το DDM %1$s είναι έτοιμο για εγκατάσταση</string>
     <string name="notif_update_ready_text">Πατήστε για εγκατάσταση. Οι λήψεις σας θα συνεχιστούν στη συνέχεια.</string>
     <string name="notif_updated">Το DDM ενημερώθηκε στην έκδοση %1$s</string>
     <string name="notif_updated_text">Οι λήψεις σας συνεχίζονται αυτόματα.</string>
     <string name="setting_check_updates">Έλεγχος για ενημερώσεις</string>
-    <string name="setting_check_updates_summary">Μία φορά την ημέρα, στη σελίδα εκδόσεων του DDM (GitHub)· εγκαθίσταται αυτόματα όταν δεν γίνεται λήψη</string>
+    <string name="setting_check_updates_summary">Μία φορά την ημέρα, από τη σελίδα εκδόσεων του DDM (GitHub): λήψη αυτόματα μέσω Wi-Fi, εγκατάσταση με πάτημα</string>
     <string name="notifications_off_android">Απενεργοποιημένες στις ρυθμίσεις του Android: πατήστε για ενεργοποίηση</string>
     <string name="install_needs_permission">Επιτρέψτε στο DDM να εγκαθιστά εφαρμογές και πατήστε ξανά Εγκατάσταση.</string>
     <string name="action_free_space">Ελευθέρωση χώρου</string>
