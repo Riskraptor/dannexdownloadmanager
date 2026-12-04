@@ -1006,6 +1006,10 @@
    "source": "Logos and names belong to their owners and are shown only to identify each product; Dannex Download Manager has no connection to them.",
    "text": "Os logotipos e nomes pertencem a seus respectivos proprietários e são exibidos apenas para identificar cada produto; Dannex Download Manager não tem nenhuma relação com eles."
   },
+  "0dfaac073fc742d7": {
+   "source": "<g1>For Firefox <x2/></g1><g3>The file itself, for a Firefox that can't reach addons.mozilla.org; everyone else: <g4>Add to Firefox</g4>, which keeps it updated.</g3>",
+   "text": "<g1>Para o Firefox <x2/></g1><g3>O próprio arquivo, para um Firefox que não consegue acessar addons.mozilla.org; para os demais: <g4>Adicionar ao Firefox</g4>, que mantém a extensão atualizada.</g3>"
+  },
   "0e16f566e92a2113": {
    "source": "Use <g1>Help → Report a problem</g1> in the app: it opens the bug report form with your version, system, how DDM was installed and its language filled in. The form asks for the same when you open it yourself. Security problems: see <g2>SECURITY.md</g2>.",
    "text": "Use <g1>Ajuda → Relatar um problema</g1> no aplicativo: ele abre o formulário de relatório de bug com sua versão, sistema, como o DDM foi instalado e seu idioma preenchidos. O formulário pede o mesmo quando você o abre por conta própria. Problemas de segurança: consulte <g2>SECURITY.md</g2>."
@@ -1494,6 +1498,10 @@
    "source": "Download for Android",
    "text": "Baixar para Android"
   },
+  "15044bf5faa0592c": {
+   "source": "Browser integration needs one more step in each browser: adding the extension. In Chrome, Edge, Brave, Opera and Vivaldi it comes from the Chrome Web Store: DDM's <g1>Add Dannex Download Manager to your browser</g1> window opens its page, where <g2>Add to Chrome</g2> installs it, and the browser keeps it up to date. Firefox takes it from addons.mozilla.org, the same way (<g3>Add to Firefox</g3>). <g4>Browser integration</g4> shows how.",
+   "text": "A integração com o navegador precisa de mais uma etapa em cada navegador: adicionar a extensão. No Chrome, Edge, Brave, Opera e Vivaldi, ela vem da Chrome Web Store: a janela <g1>Adicionar Dannex Download Manager ao seu navegador</g1> do DDM abre a página da extensão, onde o botão <g2>Adicionar ao Chrome</g2> a instala, e o navegador a mantém atualizada. No Firefox, ela é obtida em addons.mozilla.org, do mesmo jeito (<g3>Adicionar ao Firefox</g3>). A seção <g4>Integração com o navegador</g4> mostra como fazer."
+  },
   "150f2a29232af59e": {
    "source": "The main window in the Adwaita theme",
    "text": "A janela principal no tema Adwaita"
@@ -1557,6 +1565,10 @@
   "15d7674516a26804": {
    "source": "<g1>GitHub, to check for updates.</g1> Each time it starts, and once a day while it stays open, DDM asks GitHub's public API for the latest release of DDM (<x2/>). The request carries DDM's version in its User-Agent and nothing else. Turn the check off in <g3>Help → Check for updates</g3> (<g4>Check for updates at every start</g4>). If you choose <g5>Update now</g5>, DDM downloads the new version's file and its signed checksum list from the same GitHub release. GitHub's own privacy statement applies to these requests.",
    "text": "<g1>GitHub, para verificar atualizações.</g1> Cada vez que inicia, e uma vez por dia enquanto permanece aberto, o DDM consulta a API pública do GitHub para a versão mais recente do DDM (<x2/>). A solicitação leva a versão do DDM em seu User-Agent e nada mais. Desative a verificação em <g3>Ajuda → Verificar atualizações</g3> (<g4>Verificar atualizações a cada inicialização</g4>). Se você escolher <g5>Atualizar agora</g5>, o DDM baixa o arquivo da nova versão e sua lista de checksums assinados da mesma versão do GitHub. A declaração de privacidade do GitHub se aplica a essas solicitações."
+  },
+  "15d7cb52349dafbe": {
+   "source": "Firefox 140 or later is needed. Open <g1>Dannex Download Manager on addons.mozilla.org</g1> (DDM's <g2>Add Dannex Download Manager to your browser</g2> window opens it) and click <g3>Add to Firefox</g3>: it installs for good, and Firefox keeps it updated. Zen and LibreWolf install it from the same page.",
+   "text": "É necessário o Firefox 140 ou posterior. Abra o <g1>Dannex Download Manager em addons.mozilla.org</g1> (a janela <g2>Adicionar Dannex Download Manager ao seu navegador</g2> do DDM também abre essa página) e clique em <g3>Adicionar ao Firefox</g3>. A extensão fica instalada de forma permanente, e o Firefox a mantém atualizada. Zen e LibreWolf instalam a extensão pela mesma página."
   },
   "15dc173670c614b5": {
    "source": "<g1>Explore pages on</g1>: <g2>The same host</g2> (the default; <x3/> or not), <g4>The same domain and its subdomains</g4> (<x5/>, <x6/>), or <g7>Any site</g7>.",
@@ -1946,6 +1958,10 @@
    "source": "JDownloader 2",
    "text": "JDownloader 2"
   },
+  "1b7213153cffad39": {
+   "source": "Install DDM with the setup and keep Set up browser integration ticked. In Chrome, Edge, Brave, Opera and Vivaldi, add the extension from the Chrome Web Store: DDM's Add Dannex Download Manager to your browser window opens its page, where Add to Chrome installs it, and the browser keeps it up to date. In Firefox, add it from addons.mozilla.org (Add to Firefox); Firefox keeps it up to date too. The tutorial walks through each.",
+   "text": "Instale o DDM pelo instalador e mantenha marcada a opção Configurar integração com o navegador. No Chrome, Edge, Brave, Opera e Vivaldi, adicione a extensão pela Chrome Web Store: a janela Adicionar Dannex Download Manager ao seu navegador do DDM abre a página dela, onde o botão Adicionar ao Chrome a instala, e o navegador a mantém atualizada. No Firefox, adicione-a pelo addons.mozilla.org (Adicionar ao Firefox); o Firefox também a mantém atualizada. O tutorial mostra cada passo."
+  },
   "1b87c9c9e4a611b4": {
    "source": "<g1>Alt</g1> + a menu's underlined letter",
    "text": "<g1>Alt</g1> + letra sublinhada de um menu"
@@ -1957,6 +1973,10 @@
   "1ba4809303968480": {
    "source": "Turn a finished video or song into the file you need, and put it where you want it: on your phone, or in OneDrive, Google Drive, Dropbox or iCloud Drive. By hand from the list, or by itself when a download finishes.",
    "text": "Transforme um vídeo ou uma música concluídos no arquivo de que você precisa e coloque-o onde quiser: no celular, ou no OneDrive, Google Drive, Dropbox ou iCloud Drive. Manualmente a partir da lista, ou automaticamente quando um download termina."
+  },
+  "1bab9b3fc09f778c": {
+   "source": "Firefox, Google Chrome, Microsoft Edge, Brave, Opera and Vivaldi, through the DDM browser extension (from the Chrome Web Store, and for Firefox from…",
+   "text": "Firefox, Google Chrome, Microsoft Edge, Brave, Opera e Vivaldi, por meio da extensão do DDM para navegador (da Chrome Web Store e, para o Firefox, do addons.mozilla.org), além de navegadores baseados neles: Zen, LibreWolf e Helium. A extensão envia os downloads para o DDM com os cookies e o referenciador do navegador, então arquivos que exigem login também funcionam. Ela adiciona Baixar com DDM ao menu de clique com o botão direito e um botão Baixar vídeo sobre os vídeos. Veja Integração com o navegador."
   },
   "1bad738cb3cea90f": {
    "source": "Select or unselect the download with the dotted outline",
@@ -2422,10 +2442,6 @@
    "source": "A toolbar button pressed",
    "text": "Um botão da barra de ferramentas pressionado"
   },
-  "21f9763149fa42df": {
-   "source": "Browser integration needs one more step in each browser: adding the extension. In Chrome, Edge, Brave, Opera and Vivaldi it comes from the Chrome Web Store: DDM's <g1>Add Dannex Download Manager to your browser</g1> window opens its page, where <g2>Add to Chrome</g2> installs it, and the browser keeps it up to date. Firefox takes it as a file from DDM's <x3/> folder until addons.mozilla.org lists it (on its way). <g4>Browser integration</g4> shows how.",
-   "text": "A integração com o navegador exige mais um passo em cada navegador: adicionar a extensão. No Chrome, Edge, Brave, Opera e Vivaldi, ela vem da Chrome Web Store: a janela <g1>Adicionar Dannex Download Manager ao seu navegador</g1> do DDM abre a página dela, onde <g2>Adicionar ao Chrome</g2> a instala, e o navegador a mantém atualizada. O Firefox a recebe como um arquivo da pasta <x3/> do DDM até o addons.mozilla.org listá-la (a caminho). <g4>Integração com o navegador</g4> mostra como."
-  },
   "22042069dec095ac": {
    "source": "<g1>Your IDM list</g1><g2>Brought over in one step, addresses and all</g2>",
    "text": "<g1>Sua lista do IDM</g1><g2>Trazida em um só passo, com os endereços e tudo</g2>"
@@ -2842,10 +2858,6 @@
    "source": "<g1>Source</g1>, <g2>Q</g2> and <g3>Status</g3> offer a few values to tick, such as only <g4>Error</g4> under <g5>Status</g5>, or only <g6>Not in a queue</g6> under <g7>Q</g7>.",
    "text": "<g1>Origem</g1>, <g2>F</g2> e <g3>Status</g3> oferecem alguns valores para marcar, como apenas <g4>Erro</g4> em <g5>Status</g5>, ou apenas <g6>Não está em uma fila</g6> em <g7>F</g7>."
   },
-  "27d5718b27436ffe": {
-   "source": "<g1>Firefox Developer Edition, Nightly or ESR:</g1> open <x2/>, set <x3/> to <x4/>, then open <x5/>, click the gear, <g6>Install Add-on From File…</g6>, and choose <x7/> in DDM's folder.",
-   "text": "<g1>Firefox Developer Edition, Nightly ou ESR:</g1> abra <x2/>, defina <x3/> como <x4/>, depois abra <x5/>, clique na engrenagem, em <g6>Instalar extensão a partir de arquivo…</g6>, e escolha <x7/> na pasta do DDM."
-  },
   "280a791cc9585711": {
    "source": "Off (you turned it off)",
    "text": "Desativada (você a desativou)"
@@ -3185,6 +3197,10 @@
   "2d463af63650ae3f": {
    "source": "Get DDM free",
    "text": "Obter o DDM grátis"
+  },
+  "2d47602e8e9e5d73": {
+   "source": "An add-on loaded with <g1>Load Temporary Add-on</g1> (from <x2/>) is removed when Firefox closes; its status page says so. Add it from <g3>its page on addons.mozilla.org</g3> instead (<g4>Add to Firefox</g4>): Firefox keeps that one, and updates it (<g5>Browser integration</g5>).",
+   "text": "Um complemento carregado com <g1>Carregar complemento temporário</g1> (a partir de <x2/>) é removido quando o Firefox é fechado; a página de status informa isso. Em vez disso, adicione-o a partir de <g3>sua página no addons.mozilla.org</g3> (<g4>Adicionar ao Firefox</g4>): o Firefox mantém esse e o atualiza (<g5>Integração com o navegador</g5>)."
   },
   "2d50da445abfcf69": {
    "source": "Is it a copy or a crack of Internet Download Manager?",
@@ -3686,10 +3702,6 @@
    "source": "Dannex Download Manager's link grabber collects a page's links, sorts them into packages, checks which are online and extracts the archives they bring.",
    "text": "O link grabber do Dannex Download Manager coleta os links de uma página, os organiza em pacotes, verifica quais estão online e extrai os arquivos que eles contêm."
   },
-  "34c6faf87239c685": {
-   "source": "Install DDM with the setup and keep <g1>Set up browser integration</g1> ticked. In Chrome, Edge, Brave, Opera and Vivaldi, add the extension from the Chrome Web Store: DDM's <g2>Add Dannex Download Manager to your browser</g2> window opens its page, where <g3>Add to Chrome</g3> installs it, and the browser keeps it up to date. Firefox installs only add-ons Mozilla has signed, so until Dannex's is on addons.mozilla.org it takes the file <x4/> in Firefox Developer Edition, Nightly or ESR, or until Firefox closes in any Firefox. The <g5>tutorial</g5> walks through each.",
-   "text": "Instale o DDM com o instalador e deixe <g1>Set up browser integration</g1> marcado. No Chrome, Edge, Brave, Opera e Vivaldi, adicione a extensão pela Chrome Web Store: a janela <g2>Adicionar Dannex Download Manager ao seu navegador</g2> do DDM abre a página dela, onde <g3>Adicionar ao Chrome</g3> a instala, e o navegador a mantém atualizada. O Firefox só instala complementos assinados pela Mozilla; então, até o da Dannex estar em addons.mozilla.org, ele aceita o arquivo <x4/> no Firefox Developer Edition, no Nightly ou no ESR, ou, em qualquer Firefox, até o Firefox ser fechado. O <g5>tutorial</g5> explica cada caso."
-  },
   "34d051f283b9142f": {
    "source": "Mac and Linux: what you get today",
    "text": "Mac e Linux: o que você encontra hoje"
@@ -3753,10 +3765,6 @@
   "35a4c0860287599b": {
    "source": "Status",
    "text": "Status"
-  },
-  "35e33aa9d8ee3d94": {
-   "source": "The app looks for a new version on GitHub once a day while you use it, if you allow it, and offers to install it. Android installs an update only when it carries the same signature as the app you have.",
-   "text": "O app procura uma nova versão no GitHub uma vez por dia enquanto você o usa, se você permitir, e oferece instalá-la. O Android só instala uma atualização quando ela tem a mesma assinatura do app que você já tem."
   },
   "35e5fe2cc7cc151a": {
    "source": "<g1>Tasks → Make Dannex Player the default player...</g1> makes it what opens your videos and music when you double-click them. On Windows, DDM adds the Dannex Player to <g2>Open with</g2> and opens Windows' <g3>Default apps</g3> on it: Windows lets no program make itself the default, so you click <g4>Set default</g4> there. On Linux, DDM does it at once. On macOS it isn't offered yet: the Finder hands files to an app in a way DDM can't take yet.",
@@ -4230,10 +4238,6 @@
    "source": "Steps",
    "text": "Passos"
   },
-  "3cca55d1adeb4a1b": {
-   "source": "Once it is listed on addons.mozilla.org, <g1>Add to Firefox</g1> on its page installs it for good, and Firefox keeps it updated; Zen and LibreWolf install it from the same page.",
-   "text": "Depois que ela estiver listada em addons.mozilla.org, <g1>Adicionar ao Firefox</g1> na página dela a instala de forma permanente, e o Firefox a mantém atualizada; Zen e LibreWolf a instalam pela mesma página."
-  },
   "3cd839a2cc3afe02": {
    "source": "Two sets of tests, both on a test server whose own log says when each request arrived and when the last byte left, so nothing rests on either program's word: DDM against IDM 6.42, and DDM's new engine against the version before it.",
    "text": "Dois conjuntos de testes, ambos em um servidor de testes cujo próprio registro diz quando cada requisição chegou e quando saiu o último byte, de modo que nada depende da palavra de nenhum dos programas: o DDM contra o IDM 6.42 e o novo mecanismo do DDM contra a versão anterior."
@@ -4549,6 +4553,10 @@
   "40dc8191b16ed145": {
    "source": "Eight per download by default, and up to 32 if you choose in Options → Connection, or 128 after ticking Allow more than 32 connections there. DDM uses fewer…",
    "text": "Oito por download por padrão, e até 32 se você escolher em Opções → Conexão, ou 128 após marcar Permitir mais de 32 conexões lá. O DDM usa menos…"
+  },
+  "40f2f2b0a89ac3dc": {
+   "source": "<g1>Firefox:</g1> from addons.mozilla.org, Firefox updates it by itself. A copy installed from DDM's folder (<x2/>) doesn't: remove it in <x3/> and add it from <g4>its page</g4> instead.",
+   "text": "<g1>Firefox:</g1> no addons.mozilla.org, o Firefox a atualiza automaticamente. Uma cópia instalada a partir da pasta do DDM (<x2/>) não é atualizada: remova-a em <x3/> e adicione-a a partir de <g4>sua página</g4>."
   },
   "40f98941e310ffec": {
    "source": "A greyed text box's border",
@@ -5402,6 +5410,10 @@
    "source": "about 10 MB",
    "text": "cerca de 10 MB"
   },
+  "4df5211a659e2184": {
+   "source": "Firefox, Google Chrome, Microsoft Edge, Brave, Opera and Vivaldi, through the DDM browser extension (from the Chrome Web Store, and for Firefox from addons.mozilla.org), and browsers built on them: Zen and LibreWolf, Helium. The extension hands downloads to DDM with their cookies and referrer, so files behind a sign-in still work, and it adds <g1>Download with DDM</g1> to the right-click menu and a <g2>Download video</g2> button over videos. See <g3>Browser integration</g3>.",
+   "text": "Firefox, Google Chrome, Microsoft Edge, Brave, Opera e Vivaldi, por meio da extensão do DDM para navegador (da Chrome Web Store e, para o Firefox, do addons.mozilla.org), além de navegadores baseados neles: Zen, LibreWolf e Helium. A extensão envia os downloads para o DDM com os cookies e o referenciador do navegador, então arquivos que exigem login também funcionam. Ela adiciona <g1>Baixar com DDM</g1> ao menu de clique com o botão direito e um botão <g2>Baixar vídeo</g2> sobre os vídeos. Veja <g3>Integração com o navegador</g3>."
+  },
   "4e1b5974d69225f9": {
    "source": "Moving from Internet Download Manager? Export your list there and import it in DDM. Every download comes over with its address, referrer and cookies, into a window laid out the way you know.",
    "text": "Saindo do Internet Download Manager? Exporte sua lista de lá e importe-a no DDM. Cada download vem com seu endereço, referenciador e cookies, para uma janela organizada da forma que você já conhece."
@@ -5701,6 +5713,10 @@
   "526c46252e66507b": {
    "source": "<g1>Updates on Linux (.deb and .rpm):</g1> <g2>Update now</g2> installs the new version itself after your system asks for your password, and starts it. It used to hand the file to the system's app store, which on Ubuntu opened and installed nothing.",
    "text": "<g1>Atualizações no Linux (.deb e .rpm):</g1> <g2>Atualizar agora</g2> instala a nova versão sozinho depois que o sistema pede sua senha, e a inicia. Antes, ele entregava o arquivo à loja de aplicativos do sistema, que no Ubuntu abria e não instalava nada."
+  },
+  "52ba85535ea0ae5c": {
+   "source": "The app looks for a new version on GitHub once a day, if you allow it, downloads it by itself on Wi-Fi, and installs it with a tap on its notification; your downloads go on afterwards. Android installs an update only when it carries the same signature as the app you have.",
+   "text": "O app procura uma nova versão no GitHub uma vez por dia, se você permitir, baixa a atualização sozinho pelo Wi-Fi e a instala com um toque na notificação; depois disso, seus downloads continuam. O Android só instala uma atualização quando ela tem a mesma assinatura do app que você já tem."
   },
   "52cad817fc8a7bbb": {
    "source": "Yes: never shown, never written.",
@@ -6398,10 +6414,6 @@
    "source": "A paired phone handles downloads and queues, nothing more: it can't change settings, open windows on the computer or see your folders.",
    "text": "Um celular emparelhado gerencia downloads e filas, nada mais: ele não pode alterar configurações, abrir janelas no computador ou ver suas pastas."
   },
-  "5c61a8ce3792b918": {
-   "source": "<g1>Any Firefox, until it closes:</g1> open <x2/>, click <g3>Load Temporary Add-on…</g3> and choose the same file.",
-   "text": "<g1>Qualquer Firefox, até ser fechado:</g1> abra <x2/>, clique em <g3>Carregar extensão temporária…</g3> e escolha o mesmo arquivo."
-  },
   "5c652dc7ef553fde": {
    "source": "Every window of DDM, its dialogs and menus included, tells a screen reader what each control is, its name and its state. The download list reads each download's name, status and size, so you know what is running and how far it has got without looking.",
    "text": "Todas as janelas do DDM, incluindo seus diálogos e menus, informam ao leitor de tela o que cada controle é, seu nome e seu estado. A lista de downloads lê o nome, status e tamanho de cada download, para que você saiba o que está em execução e o progresso sem precisar olhar."
@@ -6437,10 +6449,6 @@
   "5cecb61d239214cd": {
    "source": "What they do",
    "text": "O que fazem"
-  },
-  "5cfe2b22291aef53": {
-   "source": "Firefox, Google Chrome, Microsoft Edge, Brave, Opera and Vivaldi, through the DDM browser extension (from the Chrome Web Store; for Firefox it comes with…",
-   "text": "Firefox, Google Chrome, Microsoft Edge, Brave, Opera e Vivaldi, pela extensão de navegador do DDM (da Chrome Web Store; no Firefox ela vem com…"
   },
   "5d0a5a5029ff8a77": {
    "source": "Tick <g1>Start Dannex Download Manager with the computer</g1> in <g2>Options → General</g2> and DDM starts when you sign in, hidden, its icon in the notification area. Its downloads, queues, the <g3>Scheduler</g3> and downloads from the browser all run from there. Click the icon, or start DDM again, and the window opens as usual.",
@@ -7922,6 +7930,10 @@
    "source": "Paste a Google Drive link as it is, the one <g1>Share → Copy link</g1> gives:",
    "text": "Cole um link do Google Drive como ele é, aquele que <g1>Compartilhar → Copiar link</g1> fornece:"
   },
+  "728bd7ce41011436": {
+   "source": "Android 6 and later, on every processor, phones and tablets. The app is about 43 MB. It isn't on Google Play yet, so Google Play Protect may recommend scanning it first, when you install it and when it updates: choose <g1>Scan app</g1>, then <g2>Install</g2> once it says the app looks safe.",
+   "text": "Android 6 ou superior, em qualquer processador, em celulares e tablets. O app tem cerca de 43 MB. Ele ainda não está na Google Play, então o Google Play Protect pode recomendar a verificação antes da instalação, na instalação e nas atualizações: escolha <g1>Verificar app</g1> e, quando ele indicar que o app parece seguro, toque em <g2>Instalar</g2>."
+  },
   "729a19fc6ce418f9": {
    "source": "Reporting problems",
    "text": "Relatar problemas"
@@ -8178,6 +8190,10 @@
    "source": "Memory",
    "text": "Memória"
   },
+  "7607f16820ca5b0e": {
+   "source": "Open <g1>Dannex Download Manager on addons.mozilla.org</g1> (DDM's <g2>Add Dannex Download Manager to your browser</g2> window opens it) and click <g3>Add to Firefox</g3>, then <g4>Add</g4> when Firefox asks. Firefox keeps it up to date from then on.",
+   "text": "Abra o <g1>Dannex Download Manager no addons.mozilla.org</g1> (a janela <g2>Adicionar Dannex Download Manager ao seu navegador</g2> do DDM abre a página) e clique em <g3>Adicionar ao Firefox</g3>; depois, clique em <g4>Adicionar</g4> quando o Firefox perguntar. A partir daí, o Firefox mantém a extensão atualizada."
+  },
   "760b83ae1f30d2f2": {
    "source": "<g1>Torrents and magnet links</g1> in the same list. IDM's website doesn't mention BitTorrent.",
    "text": "<g1>Torrents e links magnet</g1> na mesma lista. O site do IDM não menciona BitTorrent."
@@ -8265,10 +8281,6 @@
   "77990b32e22a429d": {
    "source": "Browsers built on Firefox or Chromium, such as Zen, LibreWolf, Floorp, Waterfox and Helium, reach DDM. Flatpak browsers on Linux can't start DDM's helper.",
    "text": "Navegadores baseados em Firefox ou Chromium, como Zen, LibreWolf, Floorp, Waterfox e Helium, alcançam o DDM. Navegadores Flatpak no Linux não conseguem iniciar o auxiliar do DDM."
-  },
-  "779b7a8636b6d838": {
-   "source": "<g1>Firefox Developer Edition, Nightly or ESR:</g1> open <x2/>, set <x3/> to <x4/>, then open <x5/>, click the gear, <g6>Install Add-on From File…</g6>, and choose the file.",
-   "text": "<g1>Firefox Developer Edition, Nightly ou ESR:</g1> abra <x2/>, defina <x3/> como <x4/>, depois abra <x5/>, clique na engrenagem, em <g6>Instalar extensão a partir de arquivo…</g6>, e escolha o arquivo."
   },
   "77cd2d9732c53501": {
    "source": "DDM checks each new link before it takes it: the same name as the site gives it, and the same size from the server (and the same version, when the server says which). A link to another file goes on as a new download, as it would have. A link to a file of the same name but another size asks first: <g1>Use it and start again</g1> downloads that file from the beginning; <g2>Keep waiting</g2> leaves the download waiting, and the link becomes a download of its own.",
@@ -8730,10 +8742,6 @@
    "source": "While it downloads.",
    "text": "Durante o download."
   },
-  "7d7c56f97fe554b4": {
-   "source": "Firefox installs only add-ons signed by Mozilla, and Dannex's add-on isn't listed on addons.mozilla.org yet. Until it is:",
-   "text": "O Firefox só instala extensões assinadas pela Mozilla, e a extensão do Dannex ainda não está listada em addons.mozilla.org. Até estar:"
-  },
   "7d85e3a7a0f5dbf9": {
    "source": "Starts with the computer, without getting in front",
    "text": "Inicia com o computador, sem atrapalhar"
@@ -9009,10 +9017,6 @@
   "8137506a2f982474": {
    "source": "An HTTP Range server with a request log and fault injection, Metalink documents of its files (<x1/>), mirrors as MirrorBrain and mirrorbits serve them (<x2/>, <x3/>, <x4/>), a streaming site as people meet one (<x5/>, <x6/>: a page that answers once, pieces named and served as pictures on another host, the network gone for a while, addresses that expire), and an FTP/FTPS server with its own faults, for tests and benchmarks",
    "text": "Um servidor HTTP Range com registro de requisições e injeção de falhas; documentos Metalink de seus arquivos (<x1/>); espelhos servidos como MirrorBrain e mirrorbits os servem (<x2/>, <x3/>, <x4/>); um site de streaming como as pessoas o encontram (<x5/>, <x6/>: uma página que responde uma única vez, partes nomeadas e servidas como imagens em outro host, a rede caindo por um tempo, endereços que expiram); e um servidor FTP/FTPS com falhas próprias, para testes e benchmarks"
-  },
-  "8145888e61575fe9": {
-   "source": "<g1>Firefox:</g1> install the new <x2/> from DDM's folder as you installed this one, until Firefox installs it from addons.mozilla.org and updates it itself.",
-   "text": "<g1>Firefox:</g1> instale o novo <x2/> da pasta do DDM como você instalou este, até o Firefox instalá-lo a partir de addons.mozilla.org e atualizá-lo sozinho."
   },
   "815293617da6ce99": {
    "source": "A hot toolbar button's edge",
@@ -9397,6 +9401,10 @@
   "860f75d697039fd0": {
    "source": "To run DDM on a home server instead, see <g1>Server mode</g1>.",
    "text": "Para executar o DDM em um servidor doméstico, consulte <g1>Modo servidor</g1>."
+  },
+  "861302b685f9d314": {
+   "source": "Install DDM with the setup and keep <g1>Set up browser integration</g1> ticked. In Chrome, Edge, Brave, Opera and Vivaldi, add the extension from the Chrome Web Store: DDM's <g2>Add Dannex Download Manager to your browser</g2> window opens its page, where <g3>Add to Chrome</g3> installs it, and the browser keeps it up to date. In Firefox, add it from addons.mozilla.org (<g4>Add to Firefox</g4>); Firefox keeps it up to date too. The <g5>tutorial</g5> walks through each.",
+   "text": "Instale o DDM com o instalador e mantenha <g1>Configurar integração com o navegador</g1> marcado. No Chrome, Edge, Brave, Opera e Vivaldi, adicione a extensão pela Chrome Web Store: a janela <g2>Adicionar Dannex Download Manager ao seu navegador</g2> do DDM abre a página dela, onde <g3>Adicionar ao Chrome</g3> faz a instalação, e o navegador a mantém atualizada. No Firefox, adicione-a pelo addons.mozilla.org (<g4>Adicionar ao Firefox</g4>); o Firefox também a mantém atualizada. O <g5>tutorial</g5> mostra cada passo."
   },
   "8618956745436bd6": {
    "source": "<g1>DDM's download button over videos in browsers → Edit...</g1> — the download button over videos on web pages: turn it off; show it over videos, over sound players, or both; leave it off media shorter than so many seconds; choose the corner it shows in first; and list the sites it never shows on (separate them by spaces; a name covers its subdomains, <x2/> too). See <g3>Browser integration</g3>.",
@@ -10790,6 +10798,10 @@
    "source": "DDM is made by its contributors on <g1>GitHub</g1>. It is free software under the GNU GPL, version 3, and open to contributions from anyone. Bug reports, translations and code are all welcome.",
    "text": "O DDM é feito por seus colaboradores no <g1>GitHub</g1>. É software livre sob a GNU GPL, versão 3, e aberto a contribuições de qualquer pessoa. Relatos de bugs, traduções e código são todos bem-vindos."
   },
+  "9c19dd86e1890a9a": {
+   "source": "Firefox, Google Chrome, Microsoft Edge, Brave, Opera and Vivaldi, through the DDM browser extension (from the Chrome Web Store, and for Firefox from addons.mozilla.org), and browsers built on them: Zen and LibreWolf, Helium. The extension hands downloads to DDM with their cookies and referrer, so files behind a sign-in still work, and it adds Download with DDM to the right-click menu and a Download video button over videos. See Browser integration.",
+   "text": "Firefox, Google Chrome, Microsoft Edge, Brave, Opera e Vivaldi, por meio da extensão do DDM para navegador (da Chrome Web Store e, para o Firefox, do addons.mozilla.org), além de navegadores baseados neles: Zen, LibreWolf e Helium. A extensão envia os downloads para o DDM com os cookies e o referenciador do navegador, então arquivos que exigem login também funcionam. Ela adiciona Baixar com DDM ao menu de clique com o botão direito e um botão Baixar vídeo sobre os vídeos. Veja Integração com o navegador."
+  },
   "9c1cda1d769c9ac5": {
    "source": "The keys are the ones Windows users already know. <g1>Ctrl+N</g1> adds a download, <g2>Ctrl+F</g2> finds one, <g3>Enter</g3> opens it and <g4>Alt+Enter</g4> shows its <g5>Properties</g5>. <g6>F10</g6> or <g7>Alt</g7> opens the menus, and the underlined letters run their items. <g8>Shift+F10</g8> or the <g9>Menu</g9> key opens the selected download's menu. <g10>Tab</g10> moves between the <g11>Categories</g11> tree and the list, and the tree answers the arrow keys.",
    "text": "As teclas são as que os usuários do Windows já conhecem. <g1>Ctrl+N</g1> adiciona um download, <g2>Ctrl+F</g2> encontra um, <g3>Enter</g3> o abre e <g4>Alt+Enter</g4> mostra suas <g5>Propriedades</g5>. <g6>F10</g6> ou <g7>Alt</g7> abre os menus, e as letras sublinhadas executam seus itens. <g8>Shift+F10</g8> ou a tecla <g9>Menu</g9> abre o menu do download selecionado. <g10>Tab</g10> move entre a árvore de <g11>Categorias</g11> e a lista, e a árvore responde às teclas de seta."
@@ -10877,10 +10889,6 @@
   "9d98aff073986aca": {
    "source": "Options → Archives",
    "text": "Opções → Arquivos"
-  },
-  "9d9b0077f981e653": {
-   "source": "<g1>For Firefox <x2/></g1><g3>Until it's on addons.mozilla.org: Developer Edition, Nightly or ESR take it, or any Firefox until it closes (<g4>the steps</g4>).</g3>",
-   "text": "<g1>Para o Firefox <x2/></g1><g3>Até estar em addons.mozilla.org: o Developer Edition, o Nightly ou o ESR aceitam, ou qualquer Firefox até ser fechado (<g4>os passos</g4>).</g3>"
   },
   "9d9b6d291dfca165": {
    "source": "<g1>Each download uses up to</g1> — how many connections each download may use, from 1 to 32 (8 by default). Type the number or use the arrows.",
@@ -11097,10 +11105,6 @@
   "a04886db62535b92": {
    "source": "A translation longer than the English ends in <g1>...</g1> where it doesn't fit; point at it to read it whole.",
    "text": "Uma tradução mais longa que o texto em inglês termina em <g1>...</g1> quando não cabe; passe o cursor sobre ela para ler o texto completo."
-  },
-  "a05fbb0dd7fafd42": {
-   "source": "Firefox 140 or later is needed. Firefox installs only add-ons Mozilla has signed, and Dannex's add-on isn't on addons.mozilla.org yet. Until it is, its file is <x1/> in DDM's folder (and <x2/> with every release):",
-   "text": "É preciso o Firefox 140 ou posterior. O Firefox só instala extensões assinadas pela Mozilla, e a extensão do Dannex ainda não está em addons.mozilla.org. Até estar, o arquivo dela é <x1/> na pasta do DDM (e <x2/> em cada versão):"
   },
   "a092abd5090729d1": {
    "source": "Uninstalled DDM on Linux? The .deb and .rpm take their browser files with them; the AppImage's and the tar.gz's stay in your home folder: <g1>remove them</g1>, and the extension too.",
@@ -12142,6 +12146,10 @@
    "source": "<g1>Shift+click</g1> selects every download up to the one you click.",
    "text": "<g1>Shift+clique</g1> seleciona todos os downloads até aquele em que clicar."
   },
+  "aeda31df8e520356": {
+   "source": "Install DDM with its setup and keep <g1>Set up browser integration</g1> ticked. Then add the extension: Chrome, Edge, Brave, Opera and Vivaldi take it from the Chrome Web Store, and the browser keeps it updated; DDM's <g2>Add Dannex Download Manager to your browser</g2> window opens its page in each. Firefox 140 or later takes it from addons.mozilla.org, and keeps it updated too.",
+   "text": "Instale o DDM com o programa de instalação e mantenha <g1>Configurar integração com o navegador</g1> marcado. Em seguida, adicione a extensão: Chrome, Edge, Brave, Opera e Vivaldi a obtêm na Chrome Web Store, e o navegador a mantém atualizada. A janela <g2>Adicionar Dannex Download Manager ao seu navegador</g2> do DDM abre a página da extensão em cada um deles. O Firefox 140 ou superior a obtém em addons.mozilla.org, e também a mantém atualizada."
+  },
   "aee59a6a5bc87cf9": {
    "source": "<g1>A stream sent in many small pieces</g1> (HLS, DASH, as most sites other than YouTube send theirs) comes down that many pieces at once, each kept on disk as it arrives, then joined in order into one file, as yt-dlp joins them. Pieces encrypted with AES-128 are decrypted with the key the stream's playlist names. When their addresses expire, DDM asks yt-dlp for the stream's new list and carries on with the pieces still missing.",
    "text": "<g1>Um fluxo enviado em muitas partes pequenas</g1> (HLS, DASH, como a maioria dos sites, exceto o YouTube, envia os seus) é baixado em várias partes de uma vez, cada uma sendo salva no disco assim que chega, e depois unida em ordem em um único arquivo, como o yt-dlp as une. As partes criptografadas com AES-128 são descriptografadas com a chave que a lista de reprodução do fluxo nomeia. Quando seus endereços expiram, o DDM pede ao yt-dlp a nova lista do fluxo e continua com as partes que ainda faltam."
@@ -12397,10 +12405,6 @@
   "b298f93960114202": {
    "source": ", with or without <x1/>;",
    "text": ", com ou sem <x1/>;"
-  },
-  "b2aa96c8ae8909e2": {
-   "source": "<g1>Any Firefox, until it closes:</g1> open <x2/>, click <g3>Load Temporary Add-on…</g3> and choose the same <x4/>.",
-   "text": "<g1>Qualquer Firefox, até ser fechado:</g1> abra <x2/>, clique em <g3>Carregar extensão temporária…</g3> e escolha o mesmo <x4/>."
   },
   "b2b51df25d862612": {
    "source": "Getting started →",
@@ -12798,6 +12802,10 @@
    "source": "Install with the setup",
    "text": "Instalar com o programa de instalação"
   },
+  "b87b36c868377382": {
+   "source": "If you added it before from DDM's folder (<x1/>), remove that copy in <x2/> and add it from its page instead: only that one updates itself.",
+   "text": "Se você já a adicionou antes pela pasta do DDM (<x1/>), remova essa cópia em <x2/> e adicione a extensão pela página dela. Só a versão instalada pela página se atualiza sozinha."
+  },
   "b88bda5a82ad2252": {
    "source": "Each command's outcome goes into the torrent's event log; hover its <g1>Status</g1> cell in the list to read it.",
    "text": "O resultado de cada comando vai para o log de eventos do torrent; passe o mouse sobre a célula <g1>Status</g1> na lista para lê-lo."
@@ -13114,10 +13122,6 @@
    "source": "runs DDM with its list, categories, queues, Scheduler, speed limits and torrents, but no window. Its folders and port come from flags or the environment. It stops cleanly, saving its list, when the system stops it. It runs on any Linux machine with DDM installed, and on Windows and macOS the same way.",
    "text": "executa o DDM com sua lista, categorias, filas, Agendador, limites de velocidade e torrents, mas sem janela. Suas pastas e porta vêm de flags ou do ambiente. Ele para de forma limpa, salvando sua lista, quando o sistema o interrompe. Ele é executado em qualquer máquina Linux com o DDM instalado, e no Windows e macOS da mesma forma."
   },
-  "bdbc8e0251ce76a9": {
-   "source": "Add the extension to each browser you use, as below. Chrome, Edge, Brave, Opera and Vivaldi take it from the Chrome Web Store. For Firefox (until addons.mozilla.org lists it) and for a browser that can't use its store, it also comes with DDM, in the <x1/> folder where DDM is installed, and as its own download with every release. Until a browser's extension has reached DDM, DDM's <g2>Add Dannex Download Manager to your browser</g2> window opens at each start (and from the setup's last page, <g3>Add Dannex Download Manager to my browser</g3>): it lists the browsers it found, and <g4>Add the extension</g4> opens its page in the store (Firefox: <g5>Show me how</g5> opens these steps). <g6>Don't ask again</g6> stops the window.",
-   "text": "Adicione a extensão a cada navegador que você usa, como abaixo. Chrome, Edge, Brave, Opera e Vivaldi a obtêm pela Chrome Web Store. Para o Firefox (até o addons.mozilla.org listá-la) e para um navegador que não consegue usar a loja dela, ela também vem com o DDM, na pasta <x1/> onde o DDM está instalado, e como download separado em cada versão. Enquanto a extensão de um navegador não tiver chegado ao DDM, a janela <g2>Adicionar Dannex Download Manager ao seu navegador</g2> do DDM abre a cada inicialização (e na última página do instalador, <g3>Add Dannex Download Manager to my browser</g3>): ela lista os navegadores encontrados, e <g4>Adicionar a extensão</g4> abre a página dela na loja (Firefox: <g5>Mostrar como fazer</g5> abre estes passos). <g6>Não perguntar novamente</g6> impede que a janela abra."
-  },
   "bdc9de810562c363": {
    "source": "The MCP server (<x1/>): AI assistants list, add and control the running app's downloads through the automation API",
    "text": "O servidor MCP (<x1/>): assistentes de IA podem listar, adicionar e controlar os downloads do aplicativo em execução por meio da API de automação"
@@ -13249,10 +13253,6 @@
   "bfddd3c4fca8b893": {
    "source": "An option",
    "text": "Uma opção"
-  },
-  "bff6b5c6e5ab99f7": {
-   "source": "Firefox, Google Chrome, Microsoft Edge, Brave, Opera and Vivaldi, through the DDM browser extension (from the Chrome Web Store; for Firefox it comes with DDM, until addons.mozilla.org lists it), and browsers built on them: Zen and LibreWolf, Helium. The extension hands downloads to DDM with their cookies and referrer, so files behind a sign-in still work, and it adds <g1>Download with DDM</g1> to the right-click menu and a <g2>Download video</g2> button over videos. See <g3>Browser integration</g3>.",
-   "text": "Firefox, Google Chrome, Microsoft Edge, Brave, Opera e Vivaldi, pela extensão de navegador do DDM (da Chrome Web Store; no Firefox ela vem com o DDM, até o addons.mozilla.org listá-la), e os navegadores baseados neles: Zen, LibreWolf e Helium. A extensão entrega os downloads ao DDM com seus cookies e referenciador, então arquivos que exigem login também funcionam, e adiciona <g1>Baixar com DDM</g1> ao menu de clique com o botão direito e um botão <g2>Baixar vídeo</g2> sobre os vídeos. Veja <g3>Integração com o navegador</g3>."
   },
   "bffdc103f06c4113": {
    "source": "In the download's progress window, open the <g1>Speed Limiter</g1> tab:",
@@ -15854,10 +15854,6 @@
    "source": "DDM downloads the file itself, as it was uploaded (a video comes in its own format, not the player's copy), with its real name and size, over several connections, and it can resume. For a large file, Drive shows a page that says it <g1>can't scan this file for viruses</g1>; DDM goes past it as <g2>Download anyway</g2> does.",
    "text": "O DDM baixa o próprio arquivo como foi enviado (um vídeo é baixado no formato original, não como a cópia do player), com o nome e o tamanho reais, usando várias conexões. Também é possível retomar o download. Para arquivos grandes, o Drive mostra uma página informando que <g1>não é possível verificar se há vírus neste arquivo</g1>; o DDM continua o download, assim como a opção <g2>Fazer download mesmo assim</g2>."
   },
-  "e51927fb33202c0c": {
-   "source": "Install DDM with its setup and keep <g1>Set up browser integration</g1> ticked. Then add the extension: Chrome, Edge, Brave, Opera and Vivaldi take it from the Chrome Web Store, and the browser keeps it updated; DDM's <g2>Add Dannex Download Manager to your browser</g2> window opens its page in each. Firefox 140 or later takes the copy that comes with DDM, until addons.mozilla.org lists it.",
-   "text": "Instale o DDM com o instalador e deixe <g1>Set up browser integration</g1> marcado. Depois, adicione a extensão: Chrome, Edge, Brave, Opera e Vivaldi a obtêm pela Chrome Web Store, e o navegador a mantém atualizada; a janela <g2>Adicionar Dannex Download Manager ao seu navegador</g2> do DDM abre a página dela em cada um. O Firefox 140 ou posterior aceita a cópia que vem com o DDM, até o addons.mozilla.org listá-la."
-  },
   "e519f7b9ebe9437b": {
    "source": "If the site asks for a user name and password, type them under <g1>Login and cookies</g1>. A site that needs you signed in with its own page takes the <g2>Cookies</g2> your browser sends it, written as the browser sends them: <x3/>. The login and the cookies are sent to the start address's site only, never to another site its pages link to. A login saved in <g4>Options → Sites Logins</g4> for that site is used too.",
    "text": "Se o site exigir nome de usuário e senha, digite-os em <g1>Login e cookies</g1>. Um site que exige que você tenha entrado pela própria página dele aceita os <g2>Cookies</g2> que o seu navegador envia a ele, escritos como o navegador os envia: <x3/>. O login e os cookies são enviados somente ao site do endereço inicial, nunca a outro site para o qual as páginas dele têm links. Um login salvo em <g4>Opções → Logins de Sites</g4> para esse site também é usado."
@@ -16074,10 +16070,6 @@
    "source": "<g1>The portable copy</g1> (<x2/>), which runs from any folder.",
    "text": "<g1>A cópia portátil</g1> (<x2/>), que roda de qualquer pasta."
   },
-  "e7c1cc7c638999e2": {
-   "source": "An add-on loaded with <g1>Load Temporary Add-on</g1> (from <x2/>) is removed when Firefox closes; its status page says so. Until Dannex's add-on is on addons.mozilla.org (on its way), Firefox Developer Edition, Nightly and ESR can keep it: set <x3/> to <x4/> in <x5/> and install <x6/> with <g7>Install Add-on From File…</g7> in <x8/> (<g9>Browser integration</g9>). Once it is listed there, install it from its page instead: Firefox keeps that one, and updates it.",
-   "text": "Um complemento carregado com <g1>Load Temporary Add-on</g1> (de <x2/>) é removido quando o Firefox fecha; a página de status dele avisa isso. Até o complemento do Dannex estar em addons.mozilla.org (a caminho), o Firefox Developer Edition, o Nightly e o ESR podem mantê-lo: defina <x3/> como <x4/> em <x5/> e instale <x6/> com <g7>Instalar complemento a partir de arquivo…</g7> em <x8/> (<g9>Integração do navegador</g9>). Depois que ele estiver listado lá, instale-o pela página dele: o Firefox o mantém e o atualiza."
-  },
   "e7c1fe00134f85f4": {
    "source": "<g1>Download rules</g1> tab: a rule adds the torrents of new articles whose titles it matches, without asking.",
    "text": "Aba <g1>Regras de download</g1>: uma regra adiciona os torrents de novos artigos cujos títulos ela corresponde, sem perguntar."
@@ -16181,10 +16173,6 @@
   "e910473cbdd4ef18": {
    "source": "<g1>Site grabber</g1> explores a web site from a page you give it, follows its links a few levels deep, and lists the files it finds: every picture of a gallery, the PDFs of a documentation site, the recordings of a podcast's pages, or the whole site to read offline. You tick the ones you want and DDM downloads them like any other download, as one batch.",
    "text": "O <g1>Extrator de sites</g1> explora um site da web a partir de uma página que você indica, segue os links dele por alguns níveis e lista os arquivos que encontra: todas as imagens de uma galeria, os PDFs de um site de documentação, as gravações das páginas de um podcast, ou o site inteiro para ler offline. Você marca os que quer e o DDM os baixa como qualquer outro download, em um único lote."
-  },
-  "e929c164dcedda97": {
-   "source": "Firefox, Google Chrome, Microsoft Edge, Brave, Opera and Vivaldi, through the DDM browser extension (from the Chrome Web Store; for Firefox it comes with DDM, until addons.mozilla.org lists it), and browsers built on them: Zen and LibreWolf, Helium. The extension hands downloads to DDM with their cookies and referrer, so files behind a sign-in still work, and it adds Download with DDM to the right-click menu and a Download video button over videos. See Browser integration.",
-   "text": "Firefox, Google Chrome, Microsoft Edge, Brave, Opera e Vivaldi, pela extensão de navegador do DDM (da Chrome Web Store; no Firefox ela vem com o DDM, até o addons.mozilla.org listá-la), e os navegadores baseados neles: Zen, LibreWolf e Helium. A extensão entrega os downloads ao DDM com seus cookies e referenciador, então arquivos que exigem login também funcionam, e adiciona Baixar com DDM ao menu de clique com o botão direito e um botão Baixar vídeo sobre os vídeos. Veja Integração com o navegador."
   },
   "e92ba52ec25d5e48": {
    "source": "The other videos, by title (\"The.Film.2019.1080p\" shows as <g1>The Film</g1>, 2019).",
@@ -16713,14 +16701,6 @@
   "f1a139c4c06b82a9": {
    "source": "Pairs: <x1/> (<x2/> the device's own, <x3/> this DDM's, as its mDNS records' <x4/>)",
    "text": "Pareia: <x1/> (<x2/> o do próprio dispositivo, <x3/> o deste DDM, como o <x4/> dos seus registros mDNS)"
-  },
-  "f1a5eec90d13f5d3": {
-   "source": "Android 6 and later, on every processor, phones and tablets. The app is about 43 MB. It isn't on Google Play yet, so Play Protect may ask before installing it: choose <g1>Install anyway</g1>.",
-   "text": "Android 6 ou posterior, em todos os processadores, celulares e tablets. O app tem cerca de 43 MB. Ele ainda não está na Google Play, então o Play Protect pode pedir confirmação antes da instalação: escolha <g1>Instalar mesmo assim</g1>."
-  },
-  "f1ab20f2531281c0": {
-   "source": "Install DDM with the setup and keep Set up browser integration ticked. In Chrome, Edge, Brave, Opera and Vivaldi, add the extension from the Chrome Web Store: DDM's Add Dannex Download Manager to your browser window opens its page, where Add to Chrome installs it, and the browser keeps it up to date. Firefox installs only add-ons Mozilla has signed, so until Dannex's is on addons.mozilla.org it takes the file extension\\ddm-firefox.xpi in Firefox Developer Edition, Nightly or ESR, or until Firefox closes in any Firefox. The tutorial walks through each.",
-   "text": "Instale o DDM com o instalador e deixe Set up browser integration marcado. No Chrome, Edge, Brave, Opera e Vivaldi, adicione a extensão pela Chrome Web Store: a janela Adicionar Dannex Download Manager ao seu navegador do DDM abre a página dela, onde Adicionar ao Chrome a instala, e o navegador a mantém atualizada. O Firefox só instala complementos assinados pela Mozilla; então, até o da Dannex estar em addons.mozilla.org, ele aceita o arquivo extension\\ddm-firefox.xpi no Firefox Developer Edition, no Nightly ou no ESR, ou, em qualquer Firefox, até o Firefox ser fechado. O tutorial explica cada caso."
   },
   "f1b78c765ed86557": {
    "source": "FTP downloads work like web downloads: several connections at once, pause and resume, and the same progress window.",

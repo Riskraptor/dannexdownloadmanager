@@ -1006,6 +1006,10 @@
    "source": "Logos and names belong to their owners and are shown only to identify each product; Dannex Download Manager has no connection to them.",
    "text": "로고와 이름의 소유권은 해당 소유자에게 있으며, 각 제품을 식별하는 목적으로만 표시됩니다. Dannex Download Manager는 해당 제품과 아무런 관련이 없습니다."
   },
+  "0dfaac073fc742d7": {
+   "source": "<g1>For Firefox <x2/></g1><g3>The file itself, for a Firefox that can't reach addons.mozilla.org; everyone else: <g4>Add to Firefox</g4>, which keeps it updated.</g3>",
+   "text": "<g1>Firefox용 <x2/></g1><g3>addons.mozilla.org에 접속할 수 없는 Firefox를 위한 파일입니다. 그 외 사용자는 <g4>Firefox에 추가</g4>를 선택하세요. 이 방법은 확장 기능을 자동으로 최신 상태로 유지합니다.</g3>"
+  },
   "0e16f566e92a2113": {
    "source": "Use <g1>Help → Report a problem</g1> in the app: it opens the bug report form with your version, system, how DDM was installed and its language filled in. The form asks for the same when you open it yourself. Security problems: see <g2>SECURITY.md</g2>.",
    "text": "앱에서 <g1>도움말 → 문제 보고</g1>를 사용하세요. 그러면 DDM 버전, 시스템, 설치 방법 및 언어가 미리 채워진 버그 보고서 양식이 열립니다. 직접 양식을 열면 동일한 정보를 요청합니다. 보안 문제: <g2>SECURITY.md</g2>를 참조하세요."
@@ -1494,6 +1498,10 @@
    "source": "Download for Android",
    "text": "Android용 다운로드"
   },
+  "15044bf5faa0592c": {
+   "source": "Browser integration needs one more step in each browser: adding the extension. In Chrome, Edge, Brave, Opera and Vivaldi it comes from the Chrome Web Store: DDM's <g1>Add Dannex Download Manager to your browser</g1> window opens its page, where <g2>Add to Chrome</g2> installs it, and the browser keeps it up to date. Firefox takes it from addons.mozilla.org, the same way (<g3>Add to Firefox</g3>). <g4>Browser integration</g4> shows how.",
+   "text": "브라우저 연동을 위해서는 각 브라우저에서 확장 프로그램을 추가하는 단계가 하나 더 필요합니다. Chrome, Edge, Brave, Opera, Vivaldi에서는 Chrome 웨브 스토어에서 받을 수 있습니다. DDM의 <g1>브라우저에 Dannex Download Manager 추가</g1> 창을 열면 해당 페이지가 열리며, 여기서 <g2>Chrome에 추가</g2>를 누르면 설치됩니다. 이후 브라우저가 확장 프로그램을 자동으로 최신 상태로 유지합니다. Firefox는 addons.mozilla.org에서 같은 방식으로 받을 수 있습니다(<g3>Firefox에 추가</g3>). 자세한 방법은 <g4>브라우저 연동</g4>에서 확인할 수 있습니다."
+  },
   "150f2a29232af59e": {
    "source": "The main window in the Adwaita theme",
    "text": "Adwaita 테마의 메인 창"
@@ -1557,6 +1565,10 @@
   "15d7674516a26804": {
    "source": "<g1>GitHub, to check for updates.</g1> Each time it starts, and once a day while it stays open, DDM asks GitHub's public API for the latest release of DDM (<x2/>). The request carries DDM's version in its User-Agent and nothing else. Turn the check off in <g3>Help → Check for updates</g3> (<g4>Check for updates at every start</g4>). If you choose <g5>Update now</g5>, DDM downloads the new version's file and its signed checksum list from the same GitHub release. GitHub's own privacy statement applies to these requests.",
    "text": "<g1>GitHub, 업데이트 확인.</g1> DDM은 시작할 때마다, 그리고 열려 있는 동안 하루에 한 번 GitHub의 공개 API에 DDM의 최신 릴리스(<x2/>)를 요청합니다. 이 요청에는 DDM 버전이 User-Agent에 포함되며 다른 정보는 포함되지 않습니다. <g3>도움말 → 업데이트 확인</g3>(<g4>시작할 때마다 업데이트 확인</g4>)에서 업데이트 확인을 끌 수 있습니다. <g5>지금 업데이트</g5>를 선택하면 DDM은 동일한 GitHub 릴리스에서 새 버전 파일과 서명된 체크섬 목록을 다운로드합니다. GitHub의 자체 개인정보처리방침이 이러한 요청에 적용됩니다."
+  },
+  "15d7cb52349dafbe": {
+   "source": "Firefox 140 or later is needed. Open <g1>Dannex Download Manager on addons.mozilla.org</g1> (DDM's <g2>Add Dannex Download Manager to your browser</g2> window opens it) and click <g3>Add to Firefox</g3>: it installs for good, and Firefox keeps it updated. Zen and LibreWolf install it from the same page.",
+   "text": "Firefox 140 이상이 필요합니다. <g1>addons.mozilla.org의 Dannex Download Manager</g1> 페이지를 여세요(DDM의 <g2>브라우저에 Dannex Download Manager 추가</g2> 창에서도 열 수 있습니다). 그다음 <g3>Firefox에 추가</g3>를 클릭하면 설치되며, Firefox가 자동으로 업데이트를 유지합니다. Zen과 LibreWolf도 같은 페이지에서 설치할 수 있습니다."
   },
   "15dc173670c614b5": {
    "source": "<g1>Explore pages on</g1>: <g2>The same host</g2> (the default; <x3/> or not), <g4>The same domain and its subdomains</g4> (<x5/>, <x6/>), or <g7>Any site</g7>.",
@@ -1946,6 +1958,10 @@
    "source": "JDownloader 2",
    "text": "JDownloader 2"
   },
+  "1b7213153cffad39": {
+   "source": "Install DDM with the setup and keep Set up browser integration ticked. In Chrome, Edge, Brave, Opera and Vivaldi, add the extension from the Chrome Web Store: DDM's Add Dannex Download Manager to your browser window opens its page, where Add to Chrome installs it, and the browser keeps it up to date. In Firefox, add it from addons.mozilla.org (Add to Firefox); Firefox keeps it up to date too. The tutorial walks through each.",
+   "text": "설치 프로그램으로 DDM을 설치할 때 ‘브라우저 통합 설정’을 선택된 상태로 두세요. Chrome, Edge, Brave, Opera, Vivaldi에서는 Chrome 웹 스토어에서 확장 프로그램을 추가합니다. DDM의 ‘브라우저에 Dannex Download Manager 추가’ 창이 열리면 해당 페이지에서 ‘Chrome에 추가’를 눌러 설치할 수 있으며, 이후 브라우저가 자동으로 업데이트합니다. Firefox에서는 addons.mozilla.org에서 ‘Firefox에 추가’를 눌러 추가합니다. Firefox도 자동으로 업데이트합니다. 각 단계는 튜토리얼에서 자세히 확인할 수 있습니다."
+  },
   "1b87c9c9e4a611b4": {
    "source": "<g1>Alt</g1> + a menu's underlined letter",
    "text": "<g1>Alt</g1> + 메뉴의 밑줄 친 글자"
@@ -1957,6 +1973,10 @@
   "1ba4809303968480": {
    "source": "Turn a finished video or song into the file you need, and put it where you want it: on your phone, or in OneDrive, Google Drive, Dropbox or iCloud Drive. By hand from the list, or by itself when a download finishes.",
    "text": "완료된 비디오나 노래를 필요한 파일로 변환하고, 원하는 곳으로 보냅니다. 휴대폰이나 OneDrive, Google Drive, Dropbox, iCloud Drive로 보낼 수 있습니다. 목록에서 직접 실행하거나, 다운로드가 끝날 때 자동으로 실행할 수 있습니다."
+  },
+  "1bab9b3fc09f778c": {
+   "source": "Firefox, Google Chrome, Microsoft Edge, Brave, Opera and Vivaldi, through the DDM browser extension (from the Chrome Web Store, and for Firefox from…",
+   "text": "Firefox, Google Chrome, Microsoft Edge, Brave, Opera, Vivaldi 등은 DDM 브라우저 확장 프로그램을 통해 지원합니다(Chrome 웹 스토어에서 설치하고, Firefox용은 addons.mozilla.org에서 설치합니다). 또한 이들을 기반으로 한 브라우저인 Zen, LibreWolf, Helium도 지원합니다. 이 확장 프로그램은 쿠키와 리퍼러 정보를 함께 DDM에 전달하므로 로그인이 필요한 파일도 다운로드할 수 있습니다. 또한 마우스 오른쪽 버튼 메뉴에 DDM으로 다운로드를 추가하고, 동영상 위에 비디오 다운로드 버튼을 표시합니다. 자세한 내용은 브라우저 연동을 참고하세요."
   },
   "1bad738cb3cea90f": {
    "source": "Select or unselect the download with the dotted outline",
@@ -2422,10 +2442,6 @@
    "source": "A toolbar button pressed",
    "text": "눌린 도구 모음 버튼"
   },
-  "21f9763149fa42df": {
-   "source": "Browser integration needs one more step in each browser: adding the extension. In Chrome, Edge, Brave, Opera and Vivaldi it comes from the Chrome Web Store: DDM's <g1>Add Dannex Download Manager to your browser</g1> window opens its page, where <g2>Add to Chrome</g2> installs it, and the browser keeps it up to date. Firefox takes it as a file from DDM's <x3/> folder until addons.mozilla.org lists it (on its way). <g4>Browser integration</g4> shows how.",
-   "text": "브라우저 통합에는 브라우저마다 한 단계가 더 필요합니다. 바로 확장 프로그램 추가입니다. Chrome, Edge, Brave, Opera, Vivaldi는 Chrome 웹 스토어에서 받습니다. DDM의 <g1>브라우저에 Dannex Download Manager 추가</g1> 창이 해당 페이지를 열어 주며, 거기서 <g2>Chrome에 추가</g2>를 누르면 설치되고 이후에는 브라우저가 최신 상태로 유지합니다. Firefox는 addons.mozilla.org에 올라가기 전까지(준비 중) DDM의 <x3/> 폴더에 있는 파일을 사용합니다. 방법은 <g4>브라우저 통합</g4>에 나와 있습니다."
-  },
   "22042069dec095ac": {
    "source": "<g1>Your IDM list</g1><g2>Brought over in one step, addresses and all</g2>",
    "text": "<g1>내 IDM 목록</g1><g2>주소까지 한 번에 가져옵니다</g2>"
@@ -2842,10 +2858,6 @@
    "source": "<g1>Source</g1>, <g2>Q</g2> and <g3>Status</g3> offer a few values to tick, such as only <g4>Error</g4> under <g5>Status</g5>, or only <g6>Not in a queue</g6> under <g7>Q</g7>.",
    "text": "<g1>소스</g1>, <g2>큐</g2>, <g3>상태</g3>는 <g5>상태</g5> 아래의 <g4>오류</g4>만, 또는 <g7>큐</g7> 아래의 <g6>큐에 없음</g6>만과 같이 몇 가지 값을 선택할 수 있습니다."
   },
-  "27d5718b27436ffe": {
-   "source": "<g1>Firefox Developer Edition, Nightly or ESR:</g1> open <x2/>, set <x3/> to <x4/>, then open <x5/>, click the gear, <g6>Install Add-on From File…</g6>, and choose <x7/> in DDM's folder.",
-   "text": "<g1>Firefox Developer Edition, Nightly, ESR:</g1> <x2/> 페이지를 열고 <x3/> 값을 <x4/> 값으로 설정한 다음 <x5/> 페이지를 열어 톱니바퀴를 클릭하고 <g6>파일에서 부가 기능 설치…</g6>를 선택한 뒤 DDM 폴더의 <x7/> 파일을 고르세요."
-  },
   "280a791cc9585711": {
    "source": "Off (you turned it off)",
    "text": "꺼짐(사용자가 끔)"
@@ -3185,6 +3197,10 @@
   "2d463af63650ae3f": {
    "source": "Get DDM free",
    "text": "DDM 무료로 받기"
+  },
+  "2d47602e8e9e5d73": {
+   "source": "An add-on loaded with <g1>Load Temporary Add-on</g1> (from <x2/>) is removed when Firefox closes; its status page says so. Add it from <g3>its page on addons.mozilla.org</g3> instead (<g4>Add to Firefox</g4>): Firefox keeps that one, and updates it (<g5>Browser integration</g5>).",
+   "text": "<x2/>에서 <g1>임시 부가 기능 로드</g1>로 추가한 부가 기능은 Firefox를 닫으면 제거됩니다. 상태 페이지에도 이 내용이 표시됩니다. 대신 <g3>addons.mozilla.org의 해당 페이지</g3>에서 추가하세요(<g4>Firefox에 추가</g4>). 이렇게 추가하면 Firefox가 부가 기능을 유지하고 업데이트합니다(<g5>브라우저 연동</g5>)."
   },
   "2d50da445abfcf69": {
    "source": "Is it a copy or a crack of Internet Download Manager?",
@@ -3686,10 +3702,6 @@
    "source": "Dannex Download Manager's link grabber collects a page's links, sorts them into packages, checks which are online and extracts the archives they bring.",
    "text": "Dannex Download Manager의 링크 그래버는 페이지의 링크를 수집하고, 패키지로 분류하며, 온라인 상태를 확인하고, 가져온 압축 파일을 추출합니다."
   },
-  "34c6faf87239c685": {
-   "source": "Install DDM with the setup and keep <g1>Set up browser integration</g1> ticked. In Chrome, Edge, Brave, Opera and Vivaldi, add the extension from the Chrome Web Store: DDM's <g2>Add Dannex Download Manager to your browser</g2> window opens its page, where <g3>Add to Chrome</g3> installs it, and the browser keeps it up to date. Firefox installs only add-ons Mozilla has signed, so until Dannex's is on addons.mozilla.org it takes the file <x4/> in Firefox Developer Edition, Nightly or ESR, or until Firefox closes in any Firefox. The <g5>tutorial</g5> walks through each.",
-   "text": "설치 프로그램으로 DDM을 설치하고 <g1>브라우저 통합 설정</g1>을 선택한 상태로 두세요. Chrome, Edge, Brave, Opera, Vivaldi에서는 Chrome 웹 스토어에서 확장 프로그램을 추가합니다. DDM의 <g2>브라우저에 Dannex Download Manager 추가</g2> 창이 해당 페이지를 열어 주며, 거기서 <g3>Chrome에 추가</g3>를 누르면 설치되고 이후에는 브라우저가 최신 상태로 유지합니다. Firefox는 Mozilla가 서명한 추가 기능만 설치하므로, Dannex의 확장 프로그램이 addons.mozilla.org에 올라가기 전까지는 Firefox Developer Edition, Nightly, ESR에서 파일 <x4/>를 쓰거나, 아무 Firefox에서나 Firefox를 닫을 때까지 사용할 수 있습니다. <g5>튜토리얼</g5>에서 각각의 방법을 안내합니다."
-  },
   "34d051f283b9142f": {
    "source": "Mac and Linux: what you get today",
    "text": "Mac 및 Linux: 현재 제공되는 기능"
@@ -3753,10 +3765,6 @@
   "35a4c0860287599b": {
    "source": "Status",
    "text": "상태"
-  },
-  "35e33aa9d8ee3d94": {
-   "source": "The app looks for a new version on GitHub once a day while you use it, if you allow it, and offers to install it. Android installs an update only when it carries the same signature as the app you have.",
-   "text": "앱은 사용 중일 때 하루에 한 번 GitHub에서 새 버전을 확인하며, 허용하면 설치를 제안합니다. Android는 현재 앱과 같은 서명을 가진 업데이트만 설치합니다."
   },
   "35e5fe2cc7cc151a": {
    "source": "<g1>Tasks → Make Dannex Player the default player...</g1> makes it what opens your videos and music when you double-click them. On Windows, DDM adds the Dannex Player to <g2>Open with</g2> and opens Windows' <g3>Default apps</g3> on it: Windows lets no program make itself the default, so you click <g4>Set default</g4> there. On Linux, DDM does it at once. On macOS it isn't offered yet: the Finder hands files to an app in a way DDM can't take yet.",
@@ -4230,10 +4238,6 @@
    "source": "Steps",
    "text": "단계"
   },
-  "3cca55d1adeb4a1b": {
-   "source": "Once it is listed on addons.mozilla.org, <g1>Add to Firefox</g1> on its page installs it for good, and Firefox keeps it updated; Zen and LibreWolf install it from the same page.",
-   "text": "addons.mozilla.org에 등록되면 해당 페이지의 <g1>Firefox에 추가</g1>로 계속 사용할 수 있게 설치되고 Firefox가 업데이트를 유지합니다. Zen과 LibreWolf도 같은 페이지에서 설치합니다."
-  },
   "3cd839a2cc3afe02": {
    "source": "Two sets of tests, both on a test server whose own log says when each request arrived and when the last byte left, so nothing rests on either program's word: DDM against IDM 6.42, and DDM's new engine against the version before it.",
    "text": "두 가지 테스트를 진행했습니다. 모두 각 요청이 언제 도착했고 마지막 바이트가 언제 나갔는지 테스트 서버 자체의 로그에 기록되므로, 어느 프로그램의 말도 믿을 필요가 없습니다. DDM과 IDM 6.42의 비교, 그리고 DDM의 새 엔진과 이전 버전의 비교입니다."
@@ -4549,6 +4553,10 @@
   "40dc8191b16ed145": {
    "source": "Eight per download by default, and up to 32 if you choose in Options → Connection, or 128 after ticking Allow more than 32 connections there. DDM uses fewer…",
    "text": "기본적으로 다운로드당 8개의 연결을 사용하며, 옵션 → 연결에서 선택하면 최대 32개, 32개 이상의 연결 허용을 선택하면 128개까지 사용할 수 있습니다. DDM은 더 적게 사용합니다…"
+  },
+  "40f2f2b0a89ac3dc": {
+   "source": "<g1>Firefox:</g1> from addons.mozilla.org, Firefox updates it by itself. A copy installed from DDM's folder (<x2/>) doesn't: remove it in <x3/> and add it from <g4>its page</g4> instead.",
+   "text": "<g1>Firefox:</g1> addons.mozilla.org에서 설치한 경우 Firefox가 자동으로 업데이트합니다. DDM 폴더(<x2/>)에서 설치한 복사본은 자동으로 업데이트되지 않습니다. 이 경우 <x3/>에서 제거한 후 <g4>해당 페이지</g4>에서 다시 추가하세요."
   },
   "40f98941e310ffec": {
    "source": "A greyed text box's border",
@@ -5406,6 +5414,10 @@
    "source": "about 10 MB",
    "text": "약 10MB"
   },
+  "4df5211a659e2184": {
+   "source": "Firefox, Google Chrome, Microsoft Edge, Brave, Opera and Vivaldi, through the DDM browser extension (from the Chrome Web Store, and for Firefox from addons.mozilla.org), and browsers built on them: Zen and LibreWolf, Helium. The extension hands downloads to DDM with their cookies and referrer, so files behind a sign-in still work, and it adds <g1>Download with DDM</g1> to the right-click menu and a <g2>Download video</g2> button over videos. See <g3>Browser integration</g3>.",
+   "text": "Firefox, Google Chrome, Microsoft Edge, Brave, Opera, Vivaldi 등은 DDM 브라우저 확장 프로그램을 통해 지원합니다(Chrome 웹 스토어에서 설치하고, Firefox용은 addons.mozilla.org에서 설치합니다). 또한 이들을 기반으로 한 브라우저인 Zen, LibreWolf, Helium도 지원합니다. 이 확장 프로그램은 쿠키와 리퍼러 정보를 함께 DDM에 전달하므로 로그인이 필요한 파일도 다운로드할 수 있습니다. 또한 마우스 오른쪽 버튼 메뉴에 <g1>DDM으로 다운로드</g1>를 추가하고, 동영상 위에 <g2>비디오 다운로드</g2> 버튼을 표시합니다. 자세한 내용은 <g3>브라우저 연동</g3>을 참고하세요."
+  },
   "4e1b5974d69225f9": {
    "source": "Moving from Internet Download Manager? Export your list there and import it in DDM. Every download comes over with its address, referrer and cookies, into a window laid out the way you know.",
    "text": "Internet Download Manager에서 전환하시나요? 거기서 목록을 내보내고 DDM으로 가져오세요. 모든 다운로드는 주소, 리퍼러, 쿠키와 함께 익숙한 방식의 창으로 가져와집니다."
@@ -5705,6 +5717,10 @@
   "526c46252e66507b": {
    "source": "<g1>Updates on Linux (.deb and .rpm):</g1> <g2>Update now</g2> installs the new version itself after your system asks for your password, and starts it. It used to hand the file to the system's app store, which on Ubuntu opened and installed nothing.",
    "text": "<g1>Linux에서의 업데이트(.deb 및 .rpm):</g1> 시스템에서 암호를 요청하면 <g2>지금 업데이트</g2>가 새 버전을 직접 설치하고 실행합니다. 이전에는 파일을 시스템 앱 스토어에 넘겼는데, Ubuntu에서는 앱 스토어가 열리기만 하고 아무것도 설치되지 않았습니다."
+  },
+  "52ba85535ea0ae5c": {
+   "source": "The app looks for a new version on GitHub once a day, if you allow it, downloads it by itself on Wi-Fi, and installs it with a tap on its notification; your downloads go on afterwards. Android installs an update only when it carries the same signature as the app you have.",
+   "text": "앱은 허용하면 하루에 한 번 GitHub에서 새 버전을 확인합니다. 와이파이에서는 업데이트를 자동으로 내려받고, 알림을 누르면 설치합니다. 그 후에도 다운로드는 계속 진행됩니다. Android는 현재 설치된 앱과 같은 서명을 가진 업데이트만 설치합니다."
   },
   "52cad817fc8a7bbb": {
    "source": "Yes: never shown, never written.",
@@ -6402,10 +6418,6 @@
    "source": "A paired phone handles downloads and queues, nothing more: it can't change settings, open windows on the computer or see your folders.",
    "text": "페어링된 휴대폰은 다운로드 및 대기열만 처리하며, 그 이상은 할 수 없습니다. 설정을 변경하거나, 컴퓨터에서 창을 열거나, 폴더를 볼 수 없습니다."
   },
-  "5c61a8ce3792b918": {
-   "source": "<g1>Any Firefox, until it closes:</g1> open <x2/>, click <g3>Load Temporary Add-on…</g3> and choose the same file.",
-   "text": "<g1>일반 Firefox, 종료될 때까지:</g1> <x2/> 페이지를 열고 <g3>임시 부가 기능 로드…</g3>를 클릭해 같은 파일을 고르세요."
-  },
   "5c652dc7ef553fde": {
    "source": "Every window of DDM, its dialogs and menus included, tells a screen reader what each control is, its name and its state. The download list reads each download's name, status and size, so you know what is running and how far it has got without looking.",
    "text": "DDM의 모든 창, 대화 상자 및 메뉴는 화면 판독기에 각 컨트롤의 기능, 이름 및 상태를 알려줍니다. 다운로드 목록은 각 다운로드의 이름, 상태 및 크기를 읽어주므로, 보지 않고도 어떤 작업이 실행 중이고 얼마나 진행되었는지 알 수 있습니다."
@@ -6441,10 +6453,6 @@
   "5cecb61d239214cd": {
    "source": "What they do",
    "text": "기능"
-  },
-  "5cfe2b22291aef53": {
-   "source": "Firefox, Google Chrome, Microsoft Edge, Brave, Opera and Vivaldi, through the DDM browser extension (from the Chrome Web Store; for Firefox it comes with…",
-   "text": "Firefox, Google Chrome, Microsoft Edge, Brave, Opera, Vivaldi에서 DDM 브라우저 확장 프로그램(Chrome 웹 스토어에서 받으며, Firefox용은 DDM에 포함…"
   },
   "5d0a5a5029ff8a77": {
    "source": "Tick <g1>Start Dannex Download Manager with the computer</g1> in <g2>Options → General</g2> and DDM starts when you sign in, hidden, its icon in the notification area. Its downloads, queues, the <g3>Scheduler</g3> and downloads from the browser all run from there. Click the icon, or start DDM again, and the window opens as usual.",
@@ -7922,6 +7930,10 @@
    "source": "Paste a Google Drive link as it is, the one <g1>Share → Copy link</g1> gives:",
    "text": "Google Drive 링크를 <g1>공유 → 링크 복사</g1>에서 제공하는 그대로 붙여넣으세요."
   },
+  "728bd7ce41011436": {
+   "source": "Android 6 and later, on every processor, phones and tablets. The app is about 43 MB. It isn't on Google Play yet, so Google Play Protect may recommend scanning it first, when you install it and when it updates: choose <g1>Scan app</g1>, then <g2>Install</g2> once it says the app looks safe.",
+   "text": "Android 6 이상, 모든 프로세서를 지원하는 휴대폰과 태블릿에서 사용할 수 있습니다. 앱 크기는 약 43MB입니다. 아직 Google Play에는 올라와 있지 않으므로, 설치할 때와 업데이트할 때 Google Play Protect가 먼저 검사하도록 권장할 수 있습니다. 이때 <g1>앱 검사</g1>를 선택한 다음, 앱이 안전해 보인다고 표시되면 <g2>설치</g2>를 누르세요."
+  },
   "729a19fc6ce418f9": {
    "source": "Reporting problems",
    "text": "문제 보고"
@@ -8178,6 +8190,10 @@
    "source": "Memory",
    "text": "메모리"
   },
+  "7607f16820ca5b0e": {
+   "source": "Open <g1>Dannex Download Manager on addons.mozilla.org</g1> (DDM's <g2>Add Dannex Download Manager to your browser</g2> window opens it) and click <g3>Add to Firefox</g3>, then <g4>Add</g4> when Firefox asks. Firefox keeps it up to date from then on.",
+   "text": "<g1>addons.mozilla.org의 Dannex Download Manager</g1>를 엽니다(DDM의 <g2>브라우저에 Dannex Download Manager 추가</g2> 창에서 열 수 있습니다). 그다음 <g3>Firefox에 추가</g3>를 클릭하고, Firefox가 물으면 <g4>추가</g4>를 클릭합니다. 이후로 Firefox가 이 확장 기능을 최신 상태로 유지합니다."
+  },
   "760b83ae1f30d2f2": {
    "source": "<g1>Torrents and magnet links</g1> in the same list. IDM's website doesn't mention BitTorrent.",
    "text": "<g1>토렌트와 마그넷 링크</g1>가 같은 목록에 있습니다. IDM의 웹 사이트에는 BitTorrent 언급이 없습니다."
@@ -8265,10 +8281,6 @@
   "77990b32e22a429d": {
    "source": "Browsers built on Firefox or Chromium, such as Zen, LibreWolf, Floorp, Waterfox and Helium, reach DDM. Flatpak browsers on Linux can't start DDM's helper.",
    "text": "Zen, LibreWolf, Floorp, Waterfox, Helium과 같이 Firefox 또는 Chromium 기반으로 빌드된 브라우저는 DDM에 연결됩니다. Linux의 Flatpak 브라우저는 DDM의 도우미를 시작할 수 없습니다."
-  },
-  "779b7a8636b6d838": {
-   "source": "<g1>Firefox Developer Edition, Nightly or ESR:</g1> open <x2/>, set <x3/> to <x4/>, then open <x5/>, click the gear, <g6>Install Add-on From File…</g6>, and choose the file.",
-   "text": "<g1>Firefox Developer Edition, Nightly, ESR:</g1> <x2/> 페이지를 열고 <x3/> 값을 <x4/> 값으로 설정한 다음 <x5/> 페이지를 열어 톱니바퀴를 클릭하고 <g6>파일에서 부가 기능 설치…</g6>를 선택한 뒤 파일을 고르세요."
   },
   "77cd2d9732c53501": {
    "source": "DDM checks each new link before it takes it: the same name as the site gives it, and the same size from the server (and the same version, when the server says which). A link to another file goes on as a new download, as it would have. A link to a file of the same name but another size asks first: <g1>Use it and start again</g1> downloads that file from the beginning; <g2>Keep waiting</g2> leaves the download waiting, and the link becomes a download of its own.",
@@ -8730,10 +8742,6 @@
    "source": "While it downloads.",
    "text": "다운로드 중일 때 표시됩니다."
   },
-  "7d7c56f97fe554b4": {
-   "source": "Firefox installs only add-ons signed by Mozilla, and Dannex's add-on isn't listed on addons.mozilla.org yet. Until it is:",
-   "text": "Firefox는 Mozilla가 서명한 부가 기능만 설치하는데, Dannex의 부가 기능은 아직 addons.mozilla.org에 없습니다. 등록되기 전까지는:"
-  },
   "7d85e3a7a0f5dbf9": {
    "source": "Starts with the computer, without getting in front",
    "text": "방해 없이 컴퓨터 시작 시 실행"
@@ -9009,10 +9017,6 @@
   "8137506a2f982474": {
    "source": "An HTTP Range server with a request log and fault injection, Metalink documents of its files (<x1/>), mirrors as MirrorBrain and mirrorbits serve them (<x2/>, <x3/>, <x4/>), a streaming site as people meet one (<x5/>, <x6/>: a page that answers once, pieces named and served as pictures on another host, the network gone for a while, addresses that expire), and an FTP/FTPS server with its own faults, for tests and benchmarks",
    "text": "HTTP 범위 요청 서버(요청 기록과 장애 주입 기능 포함), 파일의 Metalink 문서(<x1/>), MirrorBrain과 mirrorbits가 제공하는 미러(<x2/>, <x3/>, <x4/>), 사용자가 마주치는 스트리밍 사이트(<x5/>, <x6/>: 한 번만 응답하는 페이지, 다른 호스트에서 그림으로 제공되는 이름 붙은 조각, 일정 시간 동안 끊긴 네트워크, 만료되는 주소)를 흉내 냅니다. 또한 자체 장애를 가진 FTP/FTPS 서버를 포함하며, 테스트와 성능 측정에 사용합니다."
-  },
-  "8145888e61575fe9": {
-   "source": "<g1>Firefox:</g1> install the new <x2/> from DDM's folder as you installed this one, until Firefox installs it from addons.mozilla.org and updates it itself.",
-   "text": "<g1>Firefox:</g1> Firefox가 addons.mozilla.org에서 설치하고 직접 업데이트할 때까지는, 이것을 설치했을 때처럼 DDM 폴더에서 새 <x2/>를 설치하세요."
   },
   "815293617da6ce99": {
    "source": "A hot toolbar button's edge",
@@ -9397,6 +9401,10 @@
   "860f75d697039fd0": {
    "source": "To run DDM on a home server instead, see <g1>Server mode</g1>.",
    "text": "대신 홈 서버에서 DDM을 실행하려면 <g1>서버 모드</g1>를 참조하세요."
+  },
+  "861302b685f9d314": {
+   "source": "Install DDM with the setup and keep <g1>Set up browser integration</g1> ticked. In Chrome, Edge, Brave, Opera and Vivaldi, add the extension from the Chrome Web Store: DDM's <g2>Add Dannex Download Manager to your browser</g2> window opens its page, where <g3>Add to Chrome</g3> installs it, and the browser keeps it up to date. In Firefox, add it from addons.mozilla.org (<g4>Add to Firefox</g4>); Firefox keeps it up to date too. The <g5>tutorial</g5> walks through each.",
+   "text": "DDM을 설치할 때 <g1>브라우저 연동 설정</g1>을 선택된 상태로 두세요. Chrome, Edge, Brave, Opera, Vivaldi에서는 Chrome 웹 스토어에서 확장 프로그램을 추가합니다. DDM의 <g2>브라우저에 Dannex Download Manager 추가</g2> 창에서 페이지가 열리면 <g3>Chrome에 추가</g3>를 누르세요. 그러면 브라우저가 확장 프로그램을 자동으로 최신 상태로 유지합니다. Firefox에서는 addons.mozilla.org에서 추가합니다(<g4>Firefox에 추가</g4>). Firefox도 확장 프로그램을 최신 상태로 유지합니다. 각 단계는 <g5>튜토리얼</g5>에서 자세히 확인할 수 있습니다."
   },
   "8618956745436bd6": {
    "source": "<g1>DDM's download button over videos in browsers → Edit...</g1> — the download button over videos on web pages: turn it off; show it over videos, over sound players, or both; leave it off media shorter than so many seconds; choose the corner it shows in first; and list the sites it never shows on (separate them by spaces; a name covers its subdomains, <x2/> too). See <g3>Browser integration</g3>.",
@@ -10794,6 +10802,10 @@
    "source": "DDM is made by its contributors on <g1>GitHub</g1>. It is free software under the GNU GPL, version 3, and open to contributions from anyone. Bug reports, translations and code are all welcome.",
    "text": "DDM은 <g1>GitHub</g1>에서 기여자들이 만듭니다. GNU GPL 버전 3에 따른 무료 소프트웨어이며, 누구나 기여할 수 있습니다. 버그 보고, 번역, 코드를 모두 환영합니다."
   },
+  "9c19dd86e1890a9a": {
+   "source": "Firefox, Google Chrome, Microsoft Edge, Brave, Opera and Vivaldi, through the DDM browser extension (from the Chrome Web Store, and for Firefox from addons.mozilla.org), and browsers built on them: Zen and LibreWolf, Helium. The extension hands downloads to DDM with their cookies and referrer, so files behind a sign-in still work, and it adds Download with DDM to the right-click menu and a Download video button over videos. See Browser integration.",
+   "text": "Firefox, Google Chrome, Microsoft Edge, Brave, Opera, Vivaldi 등은 DDM 브라우저 확장 프로그램을 통해 지원합니다(Chrome 웹 스토어에서 설치하고, Firefox용은 addons.mozilla.org에서 설치합니다). 또한 이들을 기반으로 한 브라우저인 Zen, LibreWolf, Helium도 지원합니다. 이 확장 프로그램은 쿠키와 리퍼러 정보를 함께 DDM에 전달하므로 로그인이 필요한 파일도 다운로드할 수 있습니다. 또한 마우스 오른쪽 버튼 메뉴에 DDM으로 다운로드를 추가하고, 동영상 위에 비디오 다운로드 버튼을 표시합니다. 자세한 내용은 브라우저 연동을 참고하세요."
+  },
   "9c1cda1d769c9ac5": {
    "source": "The keys are the ones Windows users already know. <g1>Ctrl+N</g1> adds a download, <g2>Ctrl+F</g2> finds one, <g3>Enter</g3> opens it and <g4>Alt+Enter</g4> shows its <g5>Properties</g5>. <g6>F10</g6> or <g7>Alt</g7> opens the menus, and the underlined letters run their items. <g8>Shift+F10</g8> or the <g9>Menu</g9> key opens the selected download's menu. <g10>Tab</g10> moves between the <g11>Categories</g11> tree and the list, and the tree answers the arrow keys.",
    "text": "키는 Windows 사용자가 이미 알고 있는 키입니다. <g1>Ctrl+N</g1>은 다운로드를 추가하고, <g2>Ctrl+F</g2>는 다운로드를 찾고, <g3>Enter</g3>는 다운로드를 열고, <g4>Alt+Enter</g4>는 <g5>속성</g5>을 표시합니다. <g6>F10</g6> 또는 <g7>Alt</g7>는 메뉴를 열고, 밑줄이 그어진 글자는 해당 항목을 실행합니다. <g8>Shift+F10</g8> 또는 <g9>메뉴</g9> 키는 선택한 다운로드의 메뉴를 엽니다. <g10>Tab</g10>은 <g11>범주</g11> 트리와 목록 사이를 이동하며, 트리는 화살표 키에 반응합니다."
@@ -10881,10 +10893,6 @@
   "9d98aff073986aca": {
    "source": "Options → Archives",
    "text": "옵션 → 압축 파일"
-  },
-  "9d9b0077f981e653": {
-   "source": "<g1>For Firefox <x2/></g1><g3>Until it's on addons.mozilla.org: Developer Edition, Nightly or ESR take it, or any Firefox until it closes (<g4>the steps</g4>).</g3>",
-   "text": "<g1>Firefox용 <x2/></g1><g3>addons.mozilla.org에 올라가기 전까지는 Developer Edition, Nightly, ESR에서 설치할 수 있고, 다른 Firefox에서는 닫기 전까지 사용할 수 있습니다(<g4>단계 보기</g4>).</g3>"
   },
   "9d9b6d291dfca165": {
    "source": "<g1>Each download uses up to</g1> — how many connections each download may use, from 1 to 32 (8 by default). Type the number or use the arrows.",
@@ -11101,10 +11109,6 @@
   "a04886db62535b92": {
    "source": "A translation longer than the English ends in <g1>...</g1> where it doesn't fit; point at it to read it whole.",
    "text": "영어보다 긴 번역은 공간이 부족하면 <g1>...</g1>로 끝납니다. 전체 내용을 보려면 해당 항목에 마우스를 올리세요."
-  },
-  "a05fbb0dd7fafd42": {
-   "source": "Firefox 140 or later is needed. Firefox installs only add-ons Mozilla has signed, and Dannex's add-on isn't on addons.mozilla.org yet. Until it is, its file is <x1/> in DDM's folder (and <x2/> with every release):",
-   "text": "Firefox 140 이상이 필요합니다. Firefox는 Mozilla가 서명한 부가 기능만 설치하는데, Dannex의 부가 기능은 아직 addons.mozilla.org에 없습니다. 등록되기 전까지 해당 파일은 다음과 같습니다. DDM 폴더의 <x1/> (모든 릴리스에는 <x2/>):"
   },
   "a092abd5090729d1": {
    "source": "Uninstalled DDM on Linux? The .deb and .rpm take their browser files with them; the AppImage's and the tar.gz's stay in your home folder: <g1>remove them</g1>, and the extension too.",
@@ -12142,6 +12146,10 @@
    "source": "<g1>Shift+click</g1> selects every download up to the one you click.",
    "text": "<g1>Shift+클릭</g1>으로 클릭한 다운로드까지 모두 선택합니다."
   },
+  "aeda31df8e520356": {
+   "source": "Install DDM with its setup and keep <g1>Set up browser integration</g1> ticked. Then add the extension: Chrome, Edge, Brave, Opera and Vivaldi take it from the Chrome Web Store, and the browser keeps it updated; DDM's <g2>Add Dannex Download Manager to your browser</g2> window opens its page in each. Firefox 140 or later takes it from addons.mozilla.org, and keeps it updated too.",
+   "text": "DDM 설치 프로그램으로 설치하면서 <g1>브라우저 연동 설정</g1>을 선택된 상태로 둡니다. 그런 다음 확장 프로그램을 추가합니다. Chrome, Edge, Brave, Opera, Vivaldi는 Chrome 웹 스토어에서 설치하며, 브라우저가 자동으로 업데이트합니다. DDM의 <g2>브라우저에 Dannex Download Manager 추가</g2> 창을 열면 각 브라우저의 설치 페이지가 열립니다. Firefox 140 이상은 addons.mozilla.org에서 설치하며, 이 역시 자동으로 업데이트됩니다."
+  },
   "aee59a6a5bc87cf9": {
    "source": "<g1>A stream sent in many small pieces</g1> (HLS, DASH, as most sites other than YouTube send theirs) comes down that many pieces at once, each kept on disk as it arrives, then joined in order into one file, as yt-dlp joins them. Pieces encrypted with AES-128 are decrypted with the key the stream's playlist names. When their addresses expire, DDM asks yt-dlp for the stream's new list and carries on with the pieces still missing.",
    "text": "<g1>여러 개의 작은 조각으로 전송되는 스트림</g1>(대부분의 YouTube 외 사이트에서 사용하는 HLS, DASH 등)은 여러 조각이 동시에 다운로드되며, 각 조각은 도착하는 대로 디스크에 저장된 후 yt-dlp가 조각들을 합치듯이 하나의 파일로 순서대로 합쳐집니다. AES-128로 암호화된 조각은 스트림의 재생 목록에 명시된 키로 해독됩니다. 조각의 주소가 만료되면 DDM은 yt-dlp에 스트림의 새 목록을 요청하고 누락된 조각들을 계속 다운로드합니다."
@@ -12397,10 +12405,6 @@
   "b298f93960114202": {
    "source": ", with or without <x1/>;",
    "text": ", <x1/> 포함 또는 미포함;"
-  },
-  "b2aa96c8ae8909e2": {
-   "source": "<g1>Any Firefox, until it closes:</g1> open <x2/>, click <g3>Load Temporary Add-on…</g3> and choose the same <x4/>.",
-   "text": "<g1>일반 Firefox, 종료될 때까지:</g1> <x2/> 페이지를 열고 <g3>임시 부가 기능 로드…</g3>를 클릭해 같은 <x4/> 파일을 고르세요."
   },
   "b2b51df25d862612": {
    "source": "Getting started →",
@@ -12798,6 +12802,10 @@
    "source": "Install with the setup",
    "text": "설치 프로그램으로 설치"
   },
+  "b87b36c868377382": {
+   "source": "If you added it before from DDM's folder (<x1/>), remove that copy in <x2/> and add it from its page instead: only that one updates itself.",
+   "text": "이전에 DDM 폴더(<x1/>)에서 확장 프로그램을 추가했다면, <x2/>에서 그 사본을 제거하고 해당 페이지에서 다시 추가하세요. 페이지에서 설치한 확장 프로그램만 자동으로 업데이트됩니다."
+  },
   "b88bda5a82ad2252": {
    "source": "Each command's outcome goes into the torrent's event log; hover its <g1>Status</g1> cell in the list to read it.",
    "text": "각 명령의 결과는 토렌트의 이벤트 로그에 기록됩니다. 목록에서 <g1>상태</g1> 셀 위에 마우스를 올리면 읽을 수 있습니다."
@@ -13114,10 +13122,6 @@
    "source": "runs DDM with its list, categories, queues, Scheduler, speed limits and torrents, but no window. Its folders and port come from flags or the environment. It stops cleanly, saving its list, when the system stops it. It runs on any Linux machine with DDM installed, and on Windows and macOS the same way.",
    "text": "DDM을 목록, 카테고리, 대기열, 예약 관리자, 속도 제한 및 토렌트와 함께 실행하지만 창은 없습니다. 폴더와 포트는 플래그 또는 환경에서 가져옵니다. 시스템이 중지하면 목록을 저장하고 깔끔하게 중지됩니다. DDM이 설치된 모든 Linux 머신과 Windows 및 macOS에서 동일하게 실행됩니다."
   },
-  "bdbc8e0251ce76a9": {
-   "source": "Add the extension to each browser you use, as below. Chrome, Edge, Brave, Opera and Vivaldi take it from the Chrome Web Store. For Firefox (until addons.mozilla.org lists it) and for a browser that can't use its store, it also comes with DDM, in the <x1/> folder where DDM is installed, and as its own download with every release. Until a browser's extension has reached DDM, DDM's <g2>Add Dannex Download Manager to your browser</g2> window opens at each start (and from the setup's last page, <g3>Add Dannex Download Manager to my browser</g3>): it lists the browsers it found, and <g4>Add the extension</g4> opens its page in the store (Firefox: <g5>Show me how</g5> opens these steps). <g6>Don't ask again</g6> stops the window.",
-   "text": "사용하는 브라우저마다 아래와 같이 확장 프로그램을 추가하세요. Chrome, Edge, Brave, Opera, Vivaldi는 Chrome 웹 스토어에서 받습니다. Firefox(addons.mozilla.org에 올라가기 전까지)와 스토어를 쓸 수 없는 브라우저를 위해서는 DDM에도 포함되어 있으며, DDM이 설치된 곳의 <x1/> 폴더에 있고 릴리스마다 별도 다운로드로도 제공됩니다. 브라우저의 확장 프로그램이 DDM에 도달하기 전까지는 DDM의 <g2>브라우저에 Dannex Download Manager 추가</g2> 창이 시작할 때마다 열립니다(설치 프로그램의 마지막 페이지에 있는 <g3>내 브라우저에 Dannex Download Manager 추가</g3>에서도 열립니다). 찾은 브라우저가 나열되며 <g4>확장 프로그램 추가</g4>를 누르면 스토어의 해당 페이지가 열립니다(Firefox는 <g5>방법 보기</g5>가 이 단계를 엽니다). <g6>다시 묻지 않음</g6>을 누르면 이 창이 더 이상 열리지 않습니다."
-  },
   "bdc9de810562c363": {
    "source": "The MCP server (<x1/>): AI assistants list, add and control the running app's downloads through the automation API",
    "text": "MCP 서버(<x1/>): AI 비서가 자동화 API를 통해 앱에서 실행 중인 다운로드를 조회하고, 추가하고, 제어합니다."
@@ -13249,10 +13253,6 @@
   "bfddd3c4fca8b893": {
    "source": "An option",
    "text": "옵션으로 제공"
-  },
-  "bff6b5c6e5ab99f7": {
-   "source": "Firefox, Google Chrome, Microsoft Edge, Brave, Opera and Vivaldi, through the DDM browser extension (from the Chrome Web Store; for Firefox it comes with DDM, until addons.mozilla.org lists it), and browsers built on them: Zen and LibreWolf, Helium. The extension hands downloads to DDM with their cookies and referrer, so files behind a sign-in still work, and it adds <g1>Download with DDM</g1> to the right-click menu and a <g2>Download video</g2> button over videos. See <g3>Browser integration</g3>.",
-   "text": "Firefox, Google Chrome, Microsoft Edge, Brave, Opera, Vivaldi에서 DDM 브라우저 확장 프로그램(Chrome 웹 스토어에서 받으며, Firefox용은 addons.mozilla.org에 올라가기 전까지 DDM에 포함되어 있습니다)으로 사용할 수 있고, 이들을 기반으로 한 브라우저인 Zen, LibreWolf, Helium에서도 사용할 수 있습니다. 확장 프로그램이 다운로드를 쿠키와 참조 페이지와 함께 DDM에 넘기므로 로그인이 필요한 파일도 그대로 받을 수 있고, 마우스 오른쪽 단추 메뉴에 <g1>DDM으로 다운로드</g1>를, 동영상 위에 <g2>비디오 다운로드</g2> 단추를 추가합니다. <g3>브라우저 통합</g3>을 참조하세요."
   },
   "bffdc103f06c4113": {
    "source": "In the download's progress window, open the <g1>Speed Limiter</g1> tab:",
@@ -15854,10 +15854,6 @@
    "source": "DDM downloads the file itself, as it was uploaded (a video comes in its own format, not the player's copy), with its real name and size, over several connections, and it can resume. For a large file, Drive shows a page that says it <g1>can't scan this file for viruses</g1>; DDM goes past it as <g2>Download anyway</g2> does.",
    "text": "DDM은 파일을 업로드된 그대로 (비디오는 플레이어의 사본이 아닌 자체 형식으로), 실제 이름과 크기로, 여러 연결을 통해 다운로드하며, 다시 시작할 수 있습니다. 큰 파일의 경우 Drive는 <g1>이 파일을 바이러스 검사할 수 없습니다</g1>라는 페이지를 표시하지만, DDM은 <g2>그래도 다운로드</g2>와 같이 이를 통과합니다."
   },
-  "e51927fb33202c0c": {
-   "source": "Install DDM with its setup and keep <g1>Set up browser integration</g1> ticked. Then add the extension: Chrome, Edge, Brave, Opera and Vivaldi take it from the Chrome Web Store, and the browser keeps it updated; DDM's <g2>Add Dannex Download Manager to your browser</g2> window opens its page in each. Firefox 140 or later takes the copy that comes with DDM, until addons.mozilla.org lists it.",
-   "text": "설치 프로그램으로 DDM을 설치하고 <g1>브라우저 통합 설정</g1>을 선택한 상태로 두세요. 그다음 확장 프로그램을 추가합니다. Chrome, Edge, Brave, Opera, Vivaldi는 Chrome 웹 스토어에서 받고 브라우저가 최신 상태로 유지합니다. DDM의 <g2>브라우저에 Dannex Download Manager 추가</g2> 창이 각 브라우저에서 해당 페이지를 열어 줍니다. Firefox 140 이상은 addons.mozilla.org에 올라가기 전까지 DDM에 포함된 사본을 사용합니다."
-  },
   "e519f7b9ebe9437b": {
    "source": "If the site asks for a user name and password, type them under <g1>Login and cookies</g1>. A site that needs you signed in with its own page takes the <g2>Cookies</g2> your browser sends it, written as the browser sends them: <x3/>. The login and the cookies are sent to the start address's site only, never to another site its pages link to. A login saved in <g4>Options → Sites Logins</g4> for that site is used too.",
    "text": "사이트가 사용자 이름과 암호를 요구하면 <g1>로그인 및 쿠키</g1>에 입력합니다. 자체 페이지에서 로그인해야 하는 사이트는 브라우저가 보내는 <g2>쿠키</g2>를 브라우저가 보내는 형식 그대로 적어서 사용합니다: <x3/>. 로그인과 쿠키는 시작 주소의 사이트에만 전송되며, 그 페이지가 링크하는 다른 사이트에는 절대 보내지 않습니다. 그 사이트에 대해 <g4>옵션 → 사이트 로그인</g4>에 저장된 로그인도 사용됩니다."
@@ -16074,10 +16070,6 @@
    "source": "<g1>The portable copy</g1> (<x2/>), which runs from any folder.",
    "text": "<g1>휴대용 복사본</g1>(<x2/>): 어떤 폴더에서든 실행됩니다."
   },
-  "e7c1cc7c638999e2": {
-   "source": "An add-on loaded with <g1>Load Temporary Add-on</g1> (from <x2/>) is removed when Firefox closes; its status page says so. Until Dannex's add-on is on addons.mozilla.org (on its way), Firefox Developer Edition, Nightly and ESR can keep it: set <x3/> to <x4/> in <x5/> and install <x6/> with <g7>Install Add-on From File…</g7> in <x8/> (<g9>Browser integration</g9>). Once it is listed there, install it from its page instead: Firefox keeps that one, and updates it.",
-   "text": "<g1>임시 추가 기능 로드</g1>(<x2/>에서)로 로드한 추가 기능은 Firefox가 닫힐 때 제거되며, 상태 페이지에도 그렇게 표시됩니다. Dannex의 추가 기능이 addons.mozilla.org에 등록될 때까지(곧 등록 예정) Firefox Developer Edition, Nightly, ESR은 이를 유지할 수 있습니다. <x5/>에서 <x3/>을 <x4/>로 설정하고 <x8/>(<g9>브라우저 통합</g9>)의 <g7>파일에서 추가 기능 설치…</g7>로 <x6/>을 설치하세요. 그곳에 등록되면 대신 그 페이지에서 설치하세요. Firefox가 그것을 유지하고 업데이트합니다."
-  },
   "e7c1fe00134f85f4": {
    "source": "<g1>Download rules</g1> tab: a rule adds the torrents of new articles whose titles it matches, without asking.",
    "text": "<g1>다운로드 규칙</g1> 탭: 규칙은 제목이 일치하는 새 기사의 토렌트를 묻지 않고 추가합니다."
@@ -16181,10 +16173,6 @@
   "e910473cbdd4ef18": {
    "source": "<g1>Site grabber</g1> explores a web site from a page you give it, follows its links a few levels deep, and lists the files it finds: every picture of a gallery, the PDFs of a documentation site, the recordings of a podcast's pages, or the whole site to read offline. You tick the ones you want and DDM downloads them like any other download, as one batch.",
    "text": "<g1>사이트 그래버</g1>는 지정한 페이지에서 웹 사이트를 탐색하고, 링크를 몇 단계 깊이까지 따라가서 찾은 파일을 나열합니다. 갤러리의 모든 그림, 문서 사이트의 PDF, 팟캐스트 페이지의 녹음, 또는 오프라인으로 읽을 사이트 전체입니다. 원하는 것을 선택하면 DDM이 다른 다운로드와 똑같이 하나의 일괄 작업으로 다운로드합니다."
-  },
-  "e929c164dcedda97": {
-   "source": "Firefox, Google Chrome, Microsoft Edge, Brave, Opera and Vivaldi, through the DDM browser extension (from the Chrome Web Store; for Firefox it comes with DDM, until addons.mozilla.org lists it), and browsers built on them: Zen and LibreWolf, Helium. The extension hands downloads to DDM with their cookies and referrer, so files behind a sign-in still work, and it adds Download with DDM to the right-click menu and a Download video button over videos. See Browser integration.",
-   "text": "Firefox, Google Chrome, Microsoft Edge, Brave, Opera, Vivaldi에서 DDM 브라우저 확장 프로그램(Chrome 웹 스토어에서 받으며, Firefox용은 addons.mozilla.org에 올라가기 전까지 DDM에 포함되어 있습니다)으로 사용할 수 있고, 이들을 기반으로 한 브라우저인 Zen, LibreWolf, Helium에서도 사용할 수 있습니다. 확장 프로그램이 다운로드를 쿠키와 참조 페이지와 함께 DDM에 넘기므로 로그인이 필요한 파일도 그대로 받을 수 있고, 마우스 오른쪽 단추 메뉴에 DDM으로 다운로드를, 동영상 위에 비디오 다운로드 단추를 추가합니다. 브라우저 통합을 참조하세요."
   },
   "e92ba52ec25d5e48": {
    "source": "The other videos, by title (\"The.Film.2019.1080p\" shows as <g1>The Film</g1>, 2019).",
@@ -16713,14 +16701,6 @@
   "f1a139c4c06b82a9": {
    "source": "Pairs: <x1/> (<x2/> the device's own, <x3/> this DDM's, as its mDNS records' <x4/>)",
    "text": "연결: <x1/>(<x2/>는 기기 자신의 정보, <x3/>는 이 DDM의 정보이며, mDNS 레코드의 <x4/>로 제공)"
-  },
-  "f1a5eec90d13f5d3": {
-   "source": "Android 6 and later, on every processor, phones and tablets. The app is about 43 MB. It isn't on Google Play yet, so Play Protect may ask before installing it: choose <g1>Install anyway</g1>.",
-   "text": "Android 6 이상, 모든 프로세서의 휴대폰 및 태블릿을 지원합니다. 앱 크기는 약 43MB입니다. 아직 Google Play에 없으므로 설치 전에 Play 프로텍트가 확인을 요청할 수 있습니다. 그럴 때는 <g1>그래도 설치</g1>를 선택하세요."
-  },
-  "f1ab20f2531281c0": {
-   "source": "Install DDM with the setup and keep Set up browser integration ticked. In Chrome, Edge, Brave, Opera and Vivaldi, add the extension from the Chrome Web Store: DDM's Add Dannex Download Manager to your browser window opens its page, where Add to Chrome installs it, and the browser keeps it up to date. Firefox installs only add-ons Mozilla has signed, so until Dannex's is on addons.mozilla.org it takes the file extension\\ddm-firefox.xpi in Firefox Developer Edition, Nightly or ESR, or until Firefox closes in any Firefox. The tutorial walks through each.",
-   "text": "설치 프로그램으로 DDM을 설치하고 브라우저 통합 설정을 선택한 상태로 두세요. Chrome, Edge, Brave, Opera, Vivaldi에서는 Chrome 웹 스토어에서 확장 프로그램을 추가합니다. DDM의 브라우저에 Dannex Download Manager 추가 창이 해당 페이지를 열어 주며, 거기서 Chrome에 추가를 누르면 설치되고 이후에는 브라우저가 최신 상태로 유지합니다. Firefox는 Mozilla가 서명한 추가 기능만 설치하므로, Dannex의 확장 프로그램이 addons.mozilla.org에 올라가기 전까지는 Firefox Developer Edition, Nightly, ESR에서 파일 extension\\ddm-firefox.xpi를 쓰거나, 아무 Firefox에서나 Firefox를 닫을 때까지 사용할 수 있습니다. 튜토리얼에서 각각의 방법을 안내합니다."
   },
   "f1b78c765ed86557": {
    "source": "FTP downloads work like web downloads: several connections at once, pause and resume, and the same progress window.",

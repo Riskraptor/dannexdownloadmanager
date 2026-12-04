@@ -1006,6 +1006,10 @@
    "source": "Logos and names belong to their owners and are shown only to identify each product; Dannex Download Manager has no connection to them.",
    "text": "โลโก้และชื่อเป็นของเจ้าของและแสดงเพื่อระบุผลิตภัณฑ์แต่ละรายการเท่านั้น Dannex Download Manager ไม่มีความเกี่ยวข้องกับผลิตภัณฑ์เหล่านั้น"
   },
+  "0dfaac073fc742d7": {
+   "source": "<g1>For Firefox <x2/></g1><g3>The file itself, for a Firefox that can't reach addons.mozilla.org; everyone else: <g4>Add to Firefox</g4>, which keeps it updated.</g3>",
+   "text": "<g1>สำหรับ Firefox <x2/></g1><g3>ไฟล์นี้เองสำหรับ Firefox ที่เข้า addons.mozilla.org ไม่ได้ ผู้ใช้อื่นให้ใช้ <g4>เพิ่มใน Firefox</g4> ซึ่งจะอัปเดตให้อัตโนมัติ</g3>"
+  },
   "0e16f566e92a2113": {
    "source": "Use <g1>Help → Report a problem</g1> in the app: it opens the bug report form with your version, system, how DDM was installed and its language filled in. The form asks for the same when you open it yourself. Security problems: see <g2>SECURITY.md</g2>.",
    "text": "ใช้ <g1>วิธีใช้ → รายงานปัญหา</g1> ในแอป: จะเปิดแบบฟอร์มรายงานข้อผิดพลาดพร้อมกับเวอร์ชัน, ระบบ, วิธีการติดตั้ง DDM และภาษาที่กรอกไว้ แบบฟอร์มจะขอข้อมูลเดียวกันเมื่อคุณเปิดเอง ปัญหาด้านความปลอดภัย: ดู <g2>SECURITY.md</g2>"
@@ -1494,6 +1498,10 @@
    "source": "Download for Android",
    "text": "ดาวน์โหลดสำหรับ Android"
   },
+  "15044bf5faa0592c": {
+   "source": "Browser integration needs one more step in each browser: adding the extension. In Chrome, Edge, Brave, Opera and Vivaldi it comes from the Chrome Web Store: DDM's <g1>Add Dannex Download Manager to your browser</g1> window opens its page, where <g2>Add to Chrome</g2> installs it, and the browser keeps it up to date. Firefox takes it from addons.mozilla.org, the same way (<g3>Add to Firefox</g3>). <g4>Browser integration</g4> shows how.",
+   "text": "การเชื่อมต่อกับเบราว์เซอร์ต้องทำอีกหนึ่งขั้นตอนในแต่ละเบราว์เซอร์ คือการเพิ่มส่วนขยาย ใน Chrome, Edge, Brave, Opera และ Vivaldi ส่วนขยายมาจาก Chrome Web Store หน้าต่าง <g1>เพิ่ม Dannex Download Manager ไปยังเบราว์เซอร์ของคุณ</g1> ใน DDM จะเปิดหน้าดังกล่าว จากนั้นกด <g2>เพิ่มไปยัง Chrome</g2> เพื่อติดตั้ง และเบราว์เซอร์จะอัปเดตให้โดยอัตโนมัติ Firefox ใช้วิธีเดียวกัน โดยดาวน์โหลดจาก addons.mozilla.org (<g3>เพิ่มไปยัง Firefox</g3>) <g4>การเชื่อมต่อกับเบราว์เซอร์</g4> อธิบายขั้นตอนไว้"
+  },
   "150f2a29232af59e": {
    "source": "The main window in the Adwaita theme",
    "text": "หน้าต่างหลักในธีม Adwaita"
@@ -1557,6 +1565,10 @@
   "15d7674516a26804": {
    "source": "<g1>GitHub, to check for updates.</g1> Each time it starts, and once a day while it stays open, DDM asks GitHub's public API for the latest release of DDM (<x2/>). The request carries DDM's version in its User-Agent and nothing else. Turn the check off in <g3>Help → Check for updates</g3> (<g4>Check for updates at every start</g4>). If you choose <g5>Update now</g5>, DDM downloads the new version's file and its signed checksum list from the same GitHub release. GitHub's own privacy statement applies to these requests.",
    "text": "<g1>GitHub เพื่อตรวจสอบการอัปเดต</g1> ทุกครั้งที่เริ่มต้น และวันละครั้งในขณะที่เปิดอยู่ DDM จะสอบถาม API สาธารณะของ GitHub สำหรับรุ่นล่าสุดของ DDM (<x2/>) คำขอจะส่งเวอร์ชันของ DDM ใน User-Agent และไม่มีอะไรอื่น ปิดการตรวจสอบได้ใน <g3>วิธีใช้ → ตรวจหาการอัปเดต</g3> (<g4>ตรวจสอบการอัปเดตทุกครั้งที่เริ่มต้น</g4>) หากคุณเลือก <g5>อัปเดตเดี๋ยวนี้</g5> DDM จะดาวน์โหลดไฟล์เวอร์ชันใหม่และรายการ SHA-256 ที่ลงชื่อจาก GitHub release เดียวกัน ข้อกำหนดความเป็นส่วนตัวของ GitHub เองมีผลกับคำขอเหล่านี้"
+  },
+  "15d7cb52349dafbe": {
+   "source": "Firefox 140 or later is needed. Open <g1>Dannex Download Manager on addons.mozilla.org</g1> (DDM's <g2>Add Dannex Download Manager to your browser</g2> window opens it) and click <g3>Add to Firefox</g3>: it installs for good, and Firefox keeps it updated. Zen and LibreWolf install it from the same page.",
+   "text": "ต้องใช้ Firefox 140 ขึ้นไป เปิด <g1>Dannex Download Manager บน addons.mozilla.org</g1> (หน้าต่าง <g2>เพิ่ม Dannex Download Manager ไปยังเบราว์เซอร์ของคุณ</g2> ของ DDM จะเปิดหน้านี้ให้) แล้วคลิก <g3>Add to Firefox</g3> ส่วนขยายจะติดตั้งถาวร และ Firefox จะอัปเดตให้อัตโนมัติ Zen และ LibreWolf ติดตั้งได้จากหน้าเดียวกัน"
   },
   "15dc173670c614b5": {
    "source": "<g1>Explore pages on</g1>: <g2>The same host</g2> (the default; <x3/> or not), <g4>The same domain and its subdomains</g4> (<x5/>, <x6/>), or <g7>Any site</g7>.",
@@ -1946,6 +1958,10 @@
    "source": "JDownloader 2",
    "text": "JDownloader 2"
   },
+  "1b7213153cffad39": {
+   "source": "Install DDM with the setup and keep Set up browser integration ticked. In Chrome, Edge, Brave, Opera and Vivaldi, add the extension from the Chrome Web Store: DDM's Add Dannex Download Manager to your browser window opens its page, where Add to Chrome installs it, and the browser keeps it up to date. In Firefox, add it from addons.mozilla.org (Add to Firefox); Firefox keeps it up to date too. The tutorial walks through each.",
+   "text": "ติดตั้ง DDM ด้วยตัวติดตั้งและคงการเลือก ตั้งค่าการเชื่อมต่อกับเบราว์เซอร์ ไว้ให้ติ๊กถูก ในเบราว์เซอร์ Chrome, Edge, Brave, Opera และ Vivaldi ให้เพิ่มส่วนขยายจาก Chrome Web Store โดยหน้าต่าง เพิ่ม Dannex Download Manager ไปยังเบราว์เซอร์ของคุณ ของ DDM จะเปิดหน้าของส่วนขยาย ซึ่งคลิก เพิ่ม ไปยัง Chrome เพื่อติดตั้ง และเบราว์เซอร์จะอัปเดตให้โดยอัตโนมัติ ใน Firefox ให้เพิ่มจาก addons.mozilla.org (เพิ่ม ไปยัง Firefox) Firefox ก็จะอัปเดตให้เช่นกัน บทแนะนำจะอธิบายแต่ละขั้นตอน"
+  },
   "1b87c9c9e4a611b4": {
    "source": "<g1>Alt</g1> + a menu's underlined letter",
    "text": "<g1>Alt</g1> + ตัวอักษรขีดเส้นใต้ของเมนู"
@@ -1957,6 +1973,10 @@
   "1ba4809303968480": {
    "source": "Turn a finished video or song into the file you need, and put it where you want it: on your phone, or in OneDrive, Google Drive, Dropbox or iCloud Drive. By hand from the list, or by itself when a download finishes.",
    "text": "เปลี่ยนวิดีโอหรือเพลงที่ดาวน์โหลดเสร็จแล้วเป็นไฟล์ที่ต้องการ และนำไปไว้ที่ที่ต้องการ: บนโทรศัพท์ หรือใน OneDrive, Google Drive, Dropbox หรือ iCloud Drive ทำด้วยมือจากรายการ หรือให้ทำเองเมื่อการดาวน์โหลดเสร็จ"
+  },
+  "1bab9b3fc09f778c": {
+   "source": "Firefox, Google Chrome, Microsoft Edge, Brave, Opera and Vivaldi, through the DDM browser extension (from the Chrome Web Store, and for Firefox from…",
+   "text": "ใช้ได้กับ Firefox, Google Chrome, Microsoft Edge, Brave, Opera และ Vivaldi ผ่านส่วนขยายเบราว์เซอร์ DDM (ติดตั้งจาก Chrome Web Store และสำหรับ Firefox จาก addons.mozilla.org)…"
   },
   "1bad738cb3cea90f": {
    "source": "Select or unselect the download with the dotted outline",
@@ -2422,10 +2442,6 @@
    "source": "A toolbar button pressed",
    "text": "ปุ่มแถบเครื่องมือที่ถูกกด"
   },
-  "21f9763149fa42df": {
-   "source": "Browser integration needs one more step in each browser: adding the extension. In Chrome, Edge, Brave, Opera and Vivaldi it comes from the Chrome Web Store: DDM's <g1>Add Dannex Download Manager to your browser</g1> window opens its page, where <g2>Add to Chrome</g2> installs it, and the browser keeps it up to date. Firefox takes it as a file from DDM's <x3/> folder until addons.mozilla.org lists it (on its way). <g4>Browser integration</g4> shows how.",
-   "text": "การเชื่อมต่อกับเบราว์เซอร์ต้องการอีกหนึ่งขั้นตอนในแต่ละเบราว์เซอร์: เพิ่มส่วนขยาย ใน Chrome, Edge, Brave, Opera และ Vivaldi ส่วนขยายมาจาก Chrome Web Store: หน้าต่าง<g1>เพิ่ม Dannex Download Manager ไปยังเบราว์เซอร์ของคุณ</g1>ของ DDM เปิดหน้าของส่วนขยาย ซึ่ง<g2>เพิ่มไปยัง Chrome</g2>จะติดตั้งให้ และเบราว์เซอร์จะอัปเดตให้อยู่เสมอ Firefox รับเป็นไฟล์จากโฟลเดอร์ <x3/> ของ DDM จนกว่า addons.mozilla.org จะแสดงรายการ (กำลังดำเนินการ) <g4>การเชื่อมต่อกับเบราว์เซอร์</g4>แสดงวิธีทำ"
-  },
   "22042069dec095ac": {
    "source": "<g1>Your IDM list</g1><g2>Brought over in one step, addresses and all</g2>",
    "text": "<g1>รายการ IDM ของคุณ</g1><g2>นำมาในขั้นตอนเดียว พร้อมที่อยู่ทั้งหมด</g2>"
@@ -2842,10 +2858,6 @@
    "source": "<g1>Source</g1>, <g2>Q</g2> and <g3>Status</g3> offer a few values to tick, such as only <g4>Error</g4> under <g5>Status</g5>, or only <g6>Not in a queue</g6> under <g7>Q</g7>.",
    "text": "<g1>แหล่งที่มา</g1>, <g2>คิว</g2> และ <g3>สถานะ</g3> มีค่าให้เลือกทำเครื่องหมาย เช่น เลือกเฉพาะ <g4>ข้อผิดพลาด</g4> ใน <g5>สถานะ</g5> หรือเฉพาะ <g6>ไม่ได้อยู่ในคิว</g6> ใน <g7>คิว</g7>"
   },
-  "27d5718b27436ffe": {
-   "source": "<g1>Firefox Developer Edition, Nightly or ESR:</g1> open <x2/>, set <x3/> to <x4/>, then open <x5/>, click the gear, <g6>Install Add-on From File…</g6>, and choose <x7/> in DDM's folder.",
-   "text": "<g1>Firefox Developer Edition, Nightly หรือ ESR:</g1> เปิด <x2/> ตั้ง <x3/> เป็น <x4/> จากนั้นเปิด <x5/> คลิกรูปเฟือง เลือก <g6>Install Add-on From File…</g6> แล้วเลือก <x7/> ในโฟลเดอร์ของ DDM"
-  },
   "280a791cc9585711": {
    "source": "Off (you turned it off)",
    "text": "ปิด (ปิดด้วยตนเอง)"
@@ -3185,6 +3197,10 @@
   "2d463af63650ae3f": {
    "source": "Get DDM free",
    "text": "รับ DDM ฟรี"
+  },
+  "2d47602e8e9e5d73": {
+   "source": "An add-on loaded with <g1>Load Temporary Add-on</g1> (from <x2/>) is removed when Firefox closes; its status page says so. Add it from <g3>its page on addons.mozilla.org</g3> instead (<g4>Add to Firefox</g4>): Firefox keeps that one, and updates it (<g5>Browser integration</g5>).",
+   "text": "ส่วนเสริมที่โหลดด้วย <g1>Load Temporary Add-on</g1> (จาก <x2/>) จะถูกลบเมื่อปิด Firefox และหน้าสถานะของส่วนเสริมจะแจ้งไว้ ให้เพิ่มจาก<g3>หน้าของส่วนเสริมบน addons.mozilla.org</g3>แทน โดยกด <g4>Add to Firefox</g4> Firefox จะเก็บส่วนเสริมนี้ไว้และอัปเดตให้ (<g5>การเชื่อมต่อกับเบราว์เซอร์</g5>)"
   },
   "2d50da445abfcf69": {
    "source": "Is it a copy or a crack of Internet Download Manager?",
@@ -3686,10 +3702,6 @@
    "source": "Dannex Download Manager's link grabber collects a page's links, sorts them into packages, checks which are online and extracts the archives they bring.",
    "text": "ตัวดึงลิงก์ของ Dannex Download Manager จะรวบรวมลิงก์ของหน้าเว็บ จัดเรียงเป็นแพ็กเกจ ตรวจสอบว่าลิงก์ใดออนไลน์ และแตกไฟล์เก็บถาวรที่นำมา"
   },
-  "34c6faf87239c685": {
-   "source": "Install DDM with the setup and keep <g1>Set up browser integration</g1> ticked. In Chrome, Edge, Brave, Opera and Vivaldi, add the extension from the Chrome Web Store: DDM's <g2>Add Dannex Download Manager to your browser</g2> window opens its page, where <g3>Add to Chrome</g3> installs it, and the browser keeps it up to date. Firefox installs only add-ons Mozilla has signed, so until Dannex's is on addons.mozilla.org it takes the file <x4/> in Firefox Developer Edition, Nightly or ESR, or until Firefox closes in any Firefox. The <g5>tutorial</g5> walks through each.",
-   "text": "ติดตั้ง DDM ด้วยตัวติดตั้ง และเลือก<g1>ตั้งค่าการเชื่อมต่อกับเบราว์เซอร์</g1>ไว้ ใน Chrome, Edge, Brave, Opera และ Vivaldi ให้เพิ่มส่วนขยายจาก Chrome Web Store: หน้าต่าง<g2>เพิ่ม Dannex Download Manager ไปยังเบราว์เซอร์ของคุณ</g2>ของ DDM จะเปิดหน้าของส่วนขยาย ซึ่ง<g3>เพิ่มไปยัง Chrome</g3>จะติดตั้งให้ และเบราว์เซอร์จะอัปเดตให้อยู่เสมอ Firefox ติดตั้งเฉพาะส่วนเสริมที่ Mozilla ลงนามแล้ว ดังนั้นจนกว่าส่วนเสริมของ Dannex จะอยู่บน addons.mozilla.org Firefox จึงรับไฟล์ <x4/> ใน Firefox Developer Edition, Nightly หรือ ESR หรือใน Firefox ใดก็ได้จนกว่าจะปิด <g5>บทช่วยสอน</g5>อธิบายแต่ละวิธี"
-  },
   "34d051f283b9142f": {
    "source": "Mac and Linux: what you get today",
    "text": "Mac และ Linux: สิ่งที่คุณจะได้รับวันนี้"
@@ -3753,10 +3765,6 @@
   "35a4c0860287599b": {
    "source": "Status",
    "text": "สถานะ"
-  },
-  "35e33aa9d8ee3d94": {
-   "source": "The app looks for a new version on GitHub once a day while you use it, if you allow it, and offers to install it. Android installs an update only when it carries the same signature as the app you have.",
-   "text": "แอปจะตรวจหาเวอร์ชันใหม่บน GitHub วันละครั้งขณะใช้งาน หากคุณอนุญาต และจะเสนอให้ติดตั้ง Android จะติดตั้งการอัปเดตเฉพาะเมื่อมีลายเซ็นเดียวกับแอปที่คุณติดตั้งอยู่"
   },
   "35e5fe2cc7cc151a": {
    "source": "<g1>Tasks → Make Dannex Player the default player...</g1> makes it what opens your videos and music when you double-click them. On Windows, DDM adds the Dannex Player to <g2>Open with</g2> and opens Windows' <g3>Default apps</g3> on it: Windows lets no program make itself the default, so you click <g4>Set default</g4> there. On Linux, DDM does it at once. On macOS it isn't offered yet: the Finder hands files to an app in a way DDM can't take yet.",
@@ -4230,10 +4238,6 @@
    "source": "Steps",
    "text": "ขั้นตอน"
   },
-  "3cca55d1adeb4a1b": {
-   "source": "Once it is listed on addons.mozilla.org, <g1>Add to Firefox</g1> on its page installs it for good, and Firefox keeps it updated; Zen and LibreWolf install it from the same page.",
-   "text": "เมื่อมีรายการบน addons.mozilla.org แล้ว <g1>Add to Firefox</g1> บนหน้าของส่วนเสริมจะติดตั้งแบบถาวร และ Firefox จะอัปเดตให้ Zen และ LibreWolf ติดตั้งจากหน้าเดียวกัน"
-  },
   "3cd839a2cc3afe02": {
    "source": "Two sets of tests, both on a test server whose own log says when each request arrived and when the last byte left, so nothing rests on either program's word: DDM against IDM 6.42, and DDM's new engine against the version before it.",
    "text": "ชุดการทดสอบสองชุด ทั้งสองชุดรันบนเซิร์ฟเวอร์ทดสอบที่มีล็อกของตัวเองบันทึกว่าแต่ละคำขอมาถึงเมื่อใดและไบต์สุดท้ายออกไปเมื่อใด จึงไม่มีผลใดที่ต้องเชื่อคำของโปรแกรมใดเลย: DDM เทียบกับ IDM 6.42 และเอนจินใหม่ของ DDM เทียบกับเวอร์ชันก่อนหน้า"
@@ -4549,6 +4553,10 @@
   "40dc8191b16ed145": {
    "source": "Eight per download by default, and up to 32 if you choose in Options → Connection, or 128 after ticking Allow more than 32 connections there. DDM uses fewer…",
    "text": "โดยค่าเริ่มต้น ใช้แปดการเชื่อมต่อต่อการดาวน์โหลด และสูงสุด 32 การเชื่อมต่อ หากคุณเลือกใน ตัวเลือก → การเชื่อมต่อ หรือ 128 การเชื่อมต่อ หลังจากทำเครื่องหมาย อนุญาตให้มีการเชื่อมต่อมากกว่า 32 การเชื่อมต่อ ที่นั่น DDM จะใช้การเชื่อมต่อน้อยลง…"
+  },
+  "40f2f2b0a89ac3dc": {
+   "source": "<g1>Firefox:</g1> from addons.mozilla.org, Firefox updates it by itself. A copy installed from DDM's folder (<x2/>) doesn't: remove it in <x3/> and add it from <g4>its page</g4> instead.",
+   "text": "<g1>Firefox:</g1> ถ้าติดตั้งจาก addons.mozilla.org Firefox จะอัปเดตให้เอง ส่วนสำเนาที่ติดตั้งจากโฟลเดอร์ของ DDM (<x2/>) จะไม่อัปเดต ให้ลบออกใน <x3/> แล้วเพิ่มใหม่จาก<g4>หน้าของส่วนเสริม</g4>แทน"
   },
   "40f98941e310ffec": {
    "source": "A greyed text box's border",
@@ -5402,6 +5410,10 @@
    "source": "about 10 MB",
    "text": "ประมาณ 10 MB"
   },
+  "4df5211a659e2184": {
+   "source": "Firefox, Google Chrome, Microsoft Edge, Brave, Opera and Vivaldi, through the DDM browser extension (from the Chrome Web Store, and for Firefox from addons.mozilla.org), and browsers built on them: Zen and LibreWolf, Helium. The extension hands downloads to DDM with their cookies and referrer, so files behind a sign-in still work, and it adds <g1>Download with DDM</g1> to the right-click menu and a <g2>Download video</g2> button over videos. See <g3>Browser integration</g3>.",
+   "text": "ใช้ได้กับ Firefox, Google Chrome, Microsoft Edge, Brave, Opera และ Vivaldi ผ่านส่วนขยายเบราว์เซอร์ DDM (ติดตั้งจาก Chrome Web Store และสำหรับ Firefox จาก addons.mozilla.org) รวมทั้งเบราว์เซอร์ที่พัฒนาต่อจากเบราว์เซอร์เหล่านี้ ได้แก่ Zen, LibreWolf และ Helium ส่วนขยายจะส่งการดาวน์โหลดไปยัง DDM พร้อมคุกกี้และ referrer ของเบราว์เซอร์ ทำให้ไฟล์ที่ต้องเข้าสู่ระบบยังดาวน์โหลดได้ และเพิ่ม <g1>ดาวน์โหลดด้วย DDM</g1> ในเมนูคลิกขวา พร้อมปุ่ม <g2>ดาวน์โหลดวิดีโอ</g2> บนวิดีโอ ดูเพิ่มเติมที่ <g3>การเชื่อมต่อกับเบราว์เซอร์</g3>"
+  },
   "4e1b5974d69225f9": {
    "source": "Moving from Internet Download Manager? Export your list there and import it in DDM. Every download comes over with its address, referrer and cookies, into a window laid out the way you know.",
    "text": "กำลังย้ายจาก Internet Download Manager ใช่หรือไม่? ส่งออกรายการของคุณจากที่นั่น แล้วนำเข้ามาใน DDM การดาวน์โหลดทุกรายการจะถูกย้ายมาพร้อมกับที่อยู่, ตัวอ้างอิง และคุกกี้ ในหน้าต่างที่จัดวางในแบบที่คุณคุ้นเคย"
@@ -5701,6 +5713,10 @@
   "526c46252e66507b": {
    "source": "<g1>Updates on Linux (.deb and .rpm):</g1> <g2>Update now</g2> installs the new version itself after your system asks for your password, and starts it. It used to hand the file to the system's app store, which on Ubuntu opened and installed nothing.",
    "text": "<g1>การอัปเดตบน Linux (.deb และ .rpm):</g1> <g2>อัปเดตเดี๋ยวนี้</g2> จะติดตั้งเวอร์ชันใหม่เองหลังจากระบบขอรหัสผ่าน แล้วเปิดใช้งานทันที ก่อนหน้านี้จะส่งไฟล์ให้แอปสโตร์ของระบบ ซึ่งบน Ubuntu ไม่เปิดและไม่ติดตั้งอะไรเลย"
+  },
+  "52ba85535ea0ae5c": {
+   "source": "The app looks for a new version on GitHub once a day, if you allow it, downloads it by itself on Wi-Fi, and installs it with a tap on its notification; your downloads go on afterwards. Android installs an update only when it carries the same signature as the app you have.",
+   "text": "แอปจะตรวจหาเวอร์ชันใหม่บน GitHub วันละครั้ง หากอนุญาตไว้ และดาวน์โหลดเองเมื่อเชื่อมต่อ Wi-Fi จากนั้นติดตั้งโดยแตะที่การแจ้งเตือน หลังจากนั้นการดาวน์โหลดของคุณจะดำเนินต่อไป Android จะติดตั้งการอัปเดตได้เฉพาะเมื่อมีลายเซ็นเดียวกับแอปที่ติดตั้งอยู่"
   },
   "52cad817fc8a7bbb": {
    "source": "Yes: never shown, never written.",
@@ -6398,10 +6414,6 @@
    "source": "A paired phone handles downloads and queues, nothing more: it can't change settings, open windows on the computer or see your folders.",
    "text": "โทรศัพท์ที่จับคู่จะจัดการการดาวน์โหลดและคิวเท่านั้น ไม่มีอะไรเพิ่มเติม: ไม่สามารถเปลี่ยนการตั้งค่า, เปิดหน้าต่างบนคอมพิวเตอร์ หรือดูโฟลเดอร์ของคุณได้"
   },
-  "5c61a8ce3792b918": {
-   "source": "<g1>Any Firefox, until it closes:</g1> open <x2/>, click <g3>Load Temporary Add-on…</g3> and choose the same file.",
-   "text": "<g1>Firefox ทุกรุ่น จนกว่าจะปิด:</g1> เปิด <x2/> คลิก <g3>Load Temporary Add-on…</g3> แล้วเลือกไฟล์เดียวกัน"
-  },
   "5c652dc7ef553fde": {
    "source": "Every window of DDM, its dialogs and menus included, tells a screen reader what each control is, its name and its state. The download list reads each download's name, status and size, so you know what is running and how far it has got without looking.",
    "text": "ทุกหน้าต่างของ DDM รวมถึงกล่องโต้ตอบและเมนู จะบอกโปรแกรมอ่านหน้าจอว่าแต่ละส่วนควบคุมคืออะไร ชื่ออะไร และสถานะเป็นอย่างไร รายการดาวน์โหลดจะอ่านชื่อ สถานะ และขนาดของการดาวน์โหลดแต่ละรายการ เพื่อให้คุณรู้ว่ากำลังทำงานอะไรอยู่และไปถึงไหนแล้วโดยไม่ต้องมอง"
@@ -6437,10 +6449,6 @@
   "5cecb61d239214cd": {
    "source": "What they do",
    "text": "สิ่งที่ทำ"
-  },
-  "5cfe2b22291aef53": {
-   "source": "Firefox, Google Chrome, Microsoft Edge, Brave, Opera and Vivaldi, through the DDM browser extension (from the Chrome Web Store; for Firefox it comes with…",
-   "text": "Firefox, Google Chrome, Microsoft Edge, Brave, Opera และ Vivaldi ผ่านส่วนขยายเบราว์เซอร์ของ DDM (จาก Chrome Web Store ส่วน Firefox ส่วนขยายมาพร้อมกับ…"
   },
   "5d0a5a5029ff8a77": {
    "source": "Tick <g1>Start Dannex Download Manager with the computer</g1> in <g2>Options → General</g2> and DDM starts when you sign in, hidden, its icon in the notification area. Its downloads, queues, the <g3>Scheduler</g3> and downloads from the browser all run from there. Click the icon, or start DDM again, and the window opens as usual.",
@@ -7922,6 +7930,10 @@
    "source": "Paste a Google Drive link as it is, the one <g1>Share → Copy link</g1> gives:",
    "text": "วางลิงก์ Google Drive ตามที่ได้จาก <g1>แชร์ → คัดลอกลิงก์</g1>:"
   },
+  "728bd7ce41011436": {
+   "source": "Android 6 and later, on every processor, phones and tablets. The app is about 43 MB. It isn't on Google Play yet, so Google Play Protect may recommend scanning it first, when you install it and when it updates: choose <g1>Scan app</g1>, then <g2>Install</g2> once it says the app looks safe.",
+   "text": "Android 6 ขึ้นไป ใช้ได้กับทุกชนิดของโปรเซสเซอร์ ทั้งโทรศัพท์และแท็บเล็ต แอปมีขนาดประมาณ 43 MB แอปยังไม่อยู่บน Google Play Google Play Protect จึงอาจแนะนำให้สแกนก่อนเมื่อติดตั้ง และทุกครั้งที่มีการอัปเดต ให้เลือก <g1>สแกนแอป</g1> จากนั้นเลือก <g2>ติดตั้ง</g2> เมื่อระบบแจ้งว่าแอปดูปลอดภัย"
+  },
   "729a19fc6ce418f9": {
    "source": "Reporting problems",
    "text": "การรายงานปัญหา"
@@ -8178,6 +8190,10 @@
    "source": "Memory",
    "text": "หน่วยความจำ"
   },
+  "7607f16820ca5b0e": {
+   "source": "Open <g1>Dannex Download Manager on addons.mozilla.org</g1> (DDM's <g2>Add Dannex Download Manager to your browser</g2> window opens it) and click <g3>Add to Firefox</g3>, then <g4>Add</g4> when Firefox asks. Firefox keeps it up to date from then on.",
+   "text": "เปิด <g1>Dannex Download Manager บน addons.mozilla.org</g1> (หน้าต่าง <g2>เพิ่ม Dannex Download Manager ไปยังเบราว์เซอร์ของคุณ</g2> ของ DDM จะเปิดหน้านี้ให้) แล้วคลิก <g3>Add to Firefox</g3> จากนั้นคลิก <g4>เพิ่ม</g4> เมื่อ Firefox ถาม หลังจากนั้น Firefox จะอัปเดตให้โดยอัตโนมัติ"
+  },
   "760b83ae1f30d2f2": {
    "source": "<g1>Torrents and magnet links</g1> in the same list. IDM's website doesn't mention BitTorrent.",
    "text": "<g1>ทอร์เรนต์และลิงก์แมกเน็ต</g1>ในรายการเดียวกัน เว็บไซต์ของ IDM ไม่ได้กล่าวถึง BitTorrent"
@@ -8265,10 +8281,6 @@
   "77990b32e22a429d": {
    "source": "Browsers built on Firefox or Chromium, such as Zen, LibreWolf, Floorp, Waterfox and Helium, reach DDM. Flatpak browsers on Linux can't start DDM's helper.",
    "text": "เบราว์เซอร์ที่สร้างขึ้นบน Firefox หรือ Chromium เช่น Zen, LibreWolf, Floorp, Waterfox และ Helium สามารถเข้าถึง DDM ได้ เบราว์เซอร์ Flatpak บน Linux ไม่สามารถเริ่มตัวช่วยของ DDM ได้"
-  },
-  "779b7a8636b6d838": {
-   "source": "<g1>Firefox Developer Edition, Nightly or ESR:</g1> open <x2/>, set <x3/> to <x4/>, then open <x5/>, click the gear, <g6>Install Add-on From File…</g6>, and choose the file.",
-   "text": "<g1>Firefox Developer Edition, Nightly หรือ ESR:</g1> เปิด <x2/> ตั้ง <x3/> เป็น <x4/> จากนั้นเปิด <x5/> คลิกรูปเฟือง เลือก <g6>Install Add-on From File…</g6> แล้วเลือกไฟล์"
   },
   "77cd2d9732c53501": {
    "source": "DDM checks each new link before it takes it: the same name as the site gives it, and the same size from the server (and the same version, when the server says which). A link to another file goes on as a new download, as it would have. A link to a file of the same name but another size asks first: <g1>Use it and start again</g1> downloads that file from the beginning; <g2>Keep waiting</g2> leaves the download waiting, and the link becomes a download of its own.",
@@ -8730,10 +8742,6 @@
    "source": "While it downloads.",
    "text": "ระหว่างดาวน์โหลด"
   },
-  "7d7c56f97fe554b4": {
-   "source": "Firefox installs only add-ons signed by Mozilla, and Dannex's add-on isn't listed on addons.mozilla.org yet. Until it is:",
-   "text": "Firefox ติดตั้งได้เฉพาะส่วนเสริมที่ Mozilla ลงนาม และส่วนเสริมของ Dannex ยังไม่อยู่บน addons.mozilla.org จนกว่าจะมี:"
-  },
   "7d85e3a7a0f5dbf9": {
    "source": "Starts with the computer, without getting in front",
    "text": "เริ่มพร้อมคอมพิวเตอร์ โดยไม่แสดงหน้าต่าง"
@@ -9009,10 +9017,6 @@
   "8137506a2f982474": {
    "source": "An HTTP Range server with a request log and fault injection, Metalink documents of its files (<x1/>), mirrors as MirrorBrain and mirrorbits serve them (<x2/>, <x3/>, <x4/>), a streaming site as people meet one (<x5/>, <x6/>: a page that answers once, pieces named and served as pictures on another host, the network gone for a while, addresses that expire), and an FTP/FTPS server with its own faults, for tests and benchmarks",
    "text": "เซิร์ฟเวอร์ HTTP Range พร้อมบันทึกคำขอและการจำลองความผิดพลาด เอกสาร Metalink ของไฟล์ (<x1/>) มิเรอร์ที่ให้บริการโดย MirrorBrain และ mirrorbits (<x2/>, <x3/>, <x4/>) เว็บสตรีมมิงตามที่ผู้ใช้พบเจอ (<x5/>, <x6/>: หน้าที่ตอบกลับเพียงครั้งเดียว ชิ้นส่วนที่มีชื่อและถูกให้บริการเป็นภาพบนอีกโฮสต์ เครือข่ายหลุดไปช่วงหนึ่ง และที่อยู่ที่หมดอายุ) และเซิร์ฟเวอร์ FTP/FTPS พร้อมความผิดพลาดของตนเอง สำหรับการทดสอบและวัดประสิทธิภาพ"
-  },
-  "8145888e61575fe9": {
-   "source": "<g1>Firefox:</g1> install the new <x2/> from DDM's folder as you installed this one, until Firefox installs it from addons.mozilla.org and updates it itself.",
-   "text": "<g1>Firefox:</g1> ติดตั้ง <x2/> ใหม่จากโฟลเดอร์ของ DDM เหมือนที่ติดตั้งตัวนี้ จนกว่า Firefox จะติดตั้งจาก addons.mozilla.org และอัปเดตเอง"
   },
   "815293617da6ce99": {
    "source": "A hot toolbar button's edge",
@@ -9397,6 +9401,10 @@
   "860f75d697039fd0": {
    "source": "To run DDM on a home server instead, see <g1>Server mode</g1>.",
    "text": "หากต้องการเรียกใช้ DDM บนเซิร์ฟเวอร์ภายในบ้านแทน โปรดดู <g1>โหมดเซิร์ฟเวอร์</g1>"
+  },
+  "861302b685f9d314": {
+   "source": "Install DDM with the setup and keep <g1>Set up browser integration</g1> ticked. In Chrome, Edge, Brave, Opera and Vivaldi, add the extension from the Chrome Web Store: DDM's <g2>Add Dannex Download Manager to your browser</g2> window opens its page, where <g3>Add to Chrome</g3> installs it, and the browser keeps it up to date. In Firefox, add it from addons.mozilla.org (<g4>Add to Firefox</g4>); Firefox keeps it up to date too. The <g5>tutorial</g5> walks through each.",
+   "text": "ติดตั้ง DDM ด้วยตัวติดตั้ง และคงการเลือก <g1>ตั้งค่าการเชื่อมต่อกับเบราว์เซอร์</g1> ไว้ สำหรับ Chrome, Edge, Brave, Opera และ Vivaldi ให้เพิ่มส่วนขยายจาก Chrome Web Store หน้าต่าง <g2>เพิ่ม Dannex Download Manager ไปยังเบราว์เซอร์ของคุณ</g2> ของ DDM จะเปิดหน้าของส่วนขยาย ซึ่งกด <g3>เพิ่มไปยัง Chrome</g3> เพื่อติดตั้ง และเบราว์เซอร์จะอัปเดตให้โดยอัตโนมัติ สำหรับ Firefox ให้เพิ่มจาก addons.mozilla.org (<g4>เพิ่มไปยัง Firefox</g4>) Firefox จะอัปเดตให้โดยอัตโนมัติเช่นกัน <g5>บทแนะนำ</g5> อธิบายแต่ละขั้นตอน"
   },
   "8618956745436bd6": {
    "source": "<g1>DDM's download button over videos in browsers → Edit...</g1> — the download button over videos on web pages: turn it off; show it over videos, over sound players, or both; leave it off media shorter than so many seconds; choose the corner it shows in first; and list the sites it never shows on (separate them by spaces; a name covers its subdomains, <x2/> too). See <g3>Browser integration</g3>.",
@@ -10790,6 +10798,10 @@
    "source": "DDM is made by its contributors on <g1>GitHub</g1>. It is free software under the GNU GPL, version 3, and open to contributions from anyone. Bug reports, translations and code are all welcome.",
    "text": "DDM จัดทำโดยผู้ร่วมพัฒนาบน <g1>GitHub</g1> เป็นซอฟต์แวร์เสรีภายใต้ GNU GPL เวอร์ชัน 3 และเปิดรับการมีส่วนร่วมจากทุกคน ยินดีรับทั้งรายงานข้อบกพร่อง งานแปล และโค้ด"
   },
+  "9c19dd86e1890a9a": {
+   "source": "Firefox, Google Chrome, Microsoft Edge, Brave, Opera and Vivaldi, through the DDM browser extension (from the Chrome Web Store, and for Firefox from addons.mozilla.org), and browsers built on them: Zen and LibreWolf, Helium. The extension hands downloads to DDM with their cookies and referrer, so files behind a sign-in still work, and it adds Download with DDM to the right-click menu and a Download video button over videos. See Browser integration.",
+   "text": "ใช้ได้กับ Firefox, Google Chrome, Microsoft Edge, Brave, Opera และ Vivaldi ผ่านส่วนขยายเบราว์เซอร์ DDM (ติดตั้งจาก Chrome Web Store และสำหรับ Firefox จาก addons.mozilla.org) รวมทั้งเบราว์เซอร์ที่พัฒนาต่อจากเบราว์เซอร์เหล่านี้ ได้แก่ Zen, LibreWolf และ Helium ส่วนขยายจะส่งการดาวน์โหลดไปยัง DDM พร้อมคุกกี้และ referrer ของเบราว์เซอร์ ทำให้ไฟล์ที่ต้องเข้าสู่ระบบยังดาวน์โหลดได้ และเพิ่มดาวน์โหลดด้วย DDM ในเมนูคลิกขวา พร้อมปุ่มดาวน์โหลดวิดีโอบนวิดีโอ ดูเพิ่มเติมที่การเชื่อมต่อกับเบราว์เซอร์"
+  },
   "9c1cda1d769c9ac5": {
    "source": "The keys are the ones Windows users already know. <g1>Ctrl+N</g1> adds a download, <g2>Ctrl+F</g2> finds one, <g3>Enter</g3> opens it and <g4>Alt+Enter</g4> shows its <g5>Properties</g5>. <g6>F10</g6> or <g7>Alt</g7> opens the menus, and the underlined letters run their items. <g8>Shift+F10</g8> or the <g9>Menu</g9> key opens the selected download's menu. <g10>Tab</g10> moves between the <g11>Categories</g11> tree and the list, and the tree answers the arrow keys.",
    "text": "ปุ่มต่างๆ เป็นปุ่มที่ผู้ใช้ Windows คุ้นเคยอยู่แล้ว <g1>Ctrl+N</g1> เพิ่มการดาวน์โหลด, <g2>Ctrl+F</g2> ค้นหา, <g3>Enter</g3> เปิด และ <g4>Alt+Enter</g4> แสดง<g5>คุณสมบัติ</g5> <g6>F10</g6> หรือ <g7>Alt</g7> เปิดเมนู และตัวอักษรที่ขีดเส้นใต้จะเรียกใช้รายการในเมนู <g8>Shift+F10</g8> หรือปุ่ม <g9>Menu</g9> เปิดเมนูของการดาวน์โหลดที่เลือก <g10>Tab</g10> ย้ายระหว่างโครงสร้าง<g11>หมวดหมู่</g11>และรายการ และโครงสร้างจะตอบสนองต่อปุ่มลูกศร"
@@ -10877,10 +10889,6 @@
   "9d98aff073986aca": {
    "source": "Options → Archives",
    "text": "ตัวเลือก → ไฟล์เก็บถาวร"
-  },
-  "9d9b0077f981e653": {
-   "source": "<g1>For Firefox <x2/></g1><g3>Until it's on addons.mozilla.org: Developer Edition, Nightly or ESR take it, or any Firefox until it closes (<g4>the steps</g4>).</g3>",
-   "text": "<g1>สำหรับ Firefox <x2/></g1><g3>จนกว่าจะอยู่บน addons.mozilla.org: Developer Edition, Nightly หรือ ESR ติดตั้งได้ หรือ Firefox ใดก็ได้จนกว่าจะปิด (<g4>ขั้นตอน</g4>)</g3>"
   },
   "9d9b6d291dfca165": {
    "source": "<g1>Each download uses up to</g1> — how many connections each download may use, from 1 to 32 (8 by default). Type the number or use the arrows.",
@@ -11097,10 +11105,6 @@
   "a04886db62535b92": {
    "source": "A translation longer than the English ends in <g1>...</g1> where it doesn't fit; point at it to read it whole.",
    "text": "คำแปลที่ยาวกว่าภาษาอังกฤษจะลงท้ายด้วย <g1>...</g1> หากไม่พอดี; ชี้ไปที่คำแปลนั้นเพื่ออ่านทั้งหมด"
-  },
-  "a05fbb0dd7fafd42": {
-   "source": "Firefox 140 or later is needed. Firefox installs only add-ons Mozilla has signed, and Dannex's add-on isn't on addons.mozilla.org yet. Until it is, its file is <x1/> in DDM's folder (and <x2/> with every release):",
-   "text": "ต้องใช้ Firefox 140 ขึ้นไป Firefox ติดตั้งได้เฉพาะส่วนเสริมที่ Mozilla ลงนามแล้ว และส่วนเสริมของ Dannex ยังไม่อยู่บน addons.mozilla.org จนกว่าจะมี ไฟล์ของส่วนเสริมคือ <x1/> ในโฟลเดอร์ของ DDM (และ <x2/> ในทุกรุ่นที่เผยแพร่):"
   },
   "a092abd5090729d1": {
    "source": "Uninstalled DDM on Linux? The .deb and .rpm take their browser files with them; the AppImage's and the tar.gz's stay in your home folder: <g1>remove them</g1>, and the extension too.",
@@ -12142,6 +12146,10 @@
    "source": "<g1>Shift+click</g1> selects every download up to the one you click.",
    "text": "<g1>Shift+คลิก</g1> เลือกรายการดาวน์โหลดทั้งหมดจนถึงรายการที่คุณคลิก"
   },
+  "aeda31df8e520356": {
+   "source": "Install DDM with its setup and keep <g1>Set up browser integration</g1> ticked. Then add the extension: Chrome, Edge, Brave, Opera and Vivaldi take it from the Chrome Web Store, and the browser keeps it updated; DDM's <g2>Add Dannex Download Manager to your browser</g2> window opens its page in each. Firefox 140 or later takes it from addons.mozilla.org, and keeps it updated too.",
+   "text": "ติดตั้ง DDM ด้วยตัวติดตั้ง และคงการเลือก <g1>ตั้งค่าการเชื่อมต่อกับเบราว์เซอร์</g1> ไว้ จากนั้นเพิ่มส่วนขยาย Chrome, Edge, Brave, Opera และ Vivaldi ดาวน์โหลดจาก Chrome Web Store และเบราว์เซอร์จะอัปเดตให้อัตโนมัติ หน้าต่าง <g2>เพิ่ม Dannex Download Manager ไปยังเบราว์เซอร์ของคุณ</g2> ของ DDM จะเปิดหน้าส่วนขยายในแต่ละเบราว์เซอร์ Firefox 140 ขึ้นไปดาวน์โหลดจาก addons.mozilla.org และจะอัปเดตให้อัตโนมัติเช่นกัน"
+  },
   "aee59a6a5bc87cf9": {
    "source": "<g1>A stream sent in many small pieces</g1> (HLS, DASH, as most sites other than YouTube send theirs) comes down that many pieces at once, each kept on disk as it arrives, then joined in order into one file, as yt-dlp joins them. Pieces encrypted with AES-128 are decrypted with the key the stream's playlist names. When their addresses expire, DDM asks yt-dlp for the stream's new list and carries on with the pieces still missing.",
    "text": "<g1>สตรีมที่ส่งมาเป็นชิ้นเล็ก ๆ หลายชิ้น</g1> (HLS, DASH ซึ่งเว็บไซต์ส่วนใหญ่ที่ไม่ใช่ YouTube ใช้) จะถูกดาวน์โหลดพร้อมกันหลายชิ้น โดยแต่ละชิ้นจะถูกบันทึกลงดิสก์เมื่อมาถึง จากนั้นจะนำมารวมกันตามลำดับเป็นไฟล์เดียว เช่นเดียวกับที่ yt-dlp ทำ ชิ้นส่วนที่เข้ารหัสด้วย AES-128 จะถูกถอดรหัสด้วยคีย์ที่ระบุในเพลย์ลิสต์ของสตรีม เมื่อที่อยู่ของชิ้นส่วนหมดอายุ DDM จะขอรายการสตรีมใหม่จาก yt-dlp และดำเนินการดาวน์โหลดชิ้นส่วนที่ยังขาดอยู่ต่อไป"
@@ -12397,10 +12405,6 @@
   "b298f93960114202": {
    "source": ", with or without <x1/>;",
    "text": "พร้อมหรือไม่พร้อม <x1/>;"
-  },
-  "b2aa96c8ae8909e2": {
-   "source": "<g1>Any Firefox, until it closes:</g1> open <x2/>, click <g3>Load Temporary Add-on…</g3> and choose the same <x4/>.",
-   "text": "<g1>Firefox ทุกรุ่น จนกว่าจะปิด:</g1> เปิด <x2/> คลิก <g3>Load Temporary Add-on…</g3> แล้วเลือก <x4/> ไฟล์เดียวกัน"
   },
   "b2b51df25d862612": {
    "source": "Getting started →",
@@ -12798,6 +12802,10 @@
    "source": "Install with the setup",
    "text": "ติดตั้งด้วยตัวติดตั้ง"
   },
+  "b87b36c868377382": {
+   "source": "If you added it before from DDM's folder (<x1/>), remove that copy in <x2/> and add it from its page instead: only that one updates itself.",
+   "text": "หากคุณเคยเพิ่มส่วนขยายจากโฟลเดอร์ของ DDM (<x1/>) มาก่อน ให้ลบสำเนานั้นใน <x2/> แล้วเพิ่มจากหน้าของส่วนขยายแทน เพราะมีเพียงส่วนขยายจากหน้านั้นเท่านั้นที่อัปเดตตัวเองได้"
+  },
   "b88bda5a82ad2252": {
    "source": "Each command's outcome goes into the torrent's event log; hover its <g1>Status</g1> cell in the list to read it.",
    "text": "ผลลัพธ์ของแต่ละคำสั่งจะอยู่ในบันทึกเหตุการณ์ของทอร์เรนต์; วางเมาส์เหนือเซลล์ <g1>สถานะ</g1> ในรายการเพื่ออ่าน"
@@ -13114,10 +13122,6 @@
    "source": "runs DDM with its list, categories, queues, Scheduler, speed limits and torrents, but no window. Its folders and port come from flags or the environment. It stops cleanly, saving its list, when the system stops it. It runs on any Linux machine with DDM installed, and on Windows and macOS the same way.",
    "text": "เรียกใช้ DDM พร้อมรายการ, หมวดหมู่, คิว, ตัวจัดกำหนดการ, การจำกัดความเร็ว และทอร์เรนต์ แต่ไม่มีหน้าต่าง โฟลเดอร์และพอร์ตมาจากแฟล็กหรือสภาพแวดล้อม มันจะหยุดทำงานอย่างสะอาดตา โดยบันทึกรายการไว้เมื่อระบบหยุดทำงาน มันทำงานบนเครื่อง Linux ใด ๆ ที่ติดตั้ง DDM และบน Windows และ macOS ในลักษณะเดียวกัน"
   },
-  "bdbc8e0251ce76a9": {
-   "source": "Add the extension to each browser you use, as below. Chrome, Edge, Brave, Opera and Vivaldi take it from the Chrome Web Store. For Firefox (until addons.mozilla.org lists it) and for a browser that can't use its store, it also comes with DDM, in the <x1/> folder where DDM is installed, and as its own download with every release. Until a browser's extension has reached DDM, DDM's <g2>Add Dannex Download Manager to your browser</g2> window opens at each start (and from the setup's last page, <g3>Add Dannex Download Manager to my browser</g3>): it lists the browsers it found, and <g4>Add the extension</g4> opens its page in the store (Firefox: <g5>Show me how</g5> opens these steps). <g6>Don't ask again</g6> stops the window.",
-   "text": "เพิ่มส่วนขยายในแต่ละเบราว์เซอร์ที่คุณใช้ ตามด้านล่าง Chrome, Edge, Brave, Opera และ Vivaldi รับจาก Chrome Web Store สำหรับ Firefox (จนกว่า addons.mozilla.org จะแสดงรายการ) และเบราว์เซอร์ที่ใช้ร้านค้าของมันไม่ได้ ส่วนขยายยังมาพร้อมกับ DDM ในโฟลเดอร์ <x1/> ที่ติดตั้ง DDM และเป็นดาวน์โหลดแยกในทุกรุ่น จนกว่าส่วนขยายของเบราว์เซอร์จะติดต่อ DDM ได้ หน้าต่าง<g2>เพิ่ม Dannex Download Manager ไปยังเบราว์เซอร์ของคุณ</g2>ของ DDM จะเปิดทุกครั้งที่เริ่มต้น (และจากหน้าสุดท้ายของตัวติดตั้ง <g3>เพิ่ม Dannex Download Manager ไปยังเบราว์เซอร์ของฉัน</g3>): หน้าต่างนี้แสดงรายการเบราว์เซอร์ที่พบ และ<g4>เพิ่มส่วนขยาย</g4>เปิดหน้าของส่วนขยายในร้านค้า (Firefox: <g5>แสดงวิธีให้ฉันดู</g5>เปิดขั้นตอนเหล่านี้) <g6>ไม่ต้องถามอีก</g6>หยุดหน้าต่างนี้"
-  },
   "bdc9de810562c363": {
    "source": "The MCP server (<x1/>): AI assistants list, add and control the running app's downloads through the automation API",
    "text": "เซิร์ฟเวอร์ MCP (<x1/>): ผู้ช่วย AI แสดงรายการ เพิ่ม และควบคุมการดาวน์โหลดของแอปที่กำลังทำงานอยู่ผ่าน API ระบบอัตโนมัติ"
@@ -13249,10 +13253,6 @@
   "bfddd3c4fca8b893": {
    "source": "An option",
    "text": "เป็นตัวเลือกหนึ่ง"
-  },
-  "bff6b5c6e5ab99f7": {
-   "source": "Firefox, Google Chrome, Microsoft Edge, Brave, Opera and Vivaldi, through the DDM browser extension (from the Chrome Web Store; for Firefox it comes with DDM, until addons.mozilla.org lists it), and browsers built on them: Zen and LibreWolf, Helium. The extension hands downloads to DDM with their cookies and referrer, so files behind a sign-in still work, and it adds <g1>Download with DDM</g1> to the right-click menu and a <g2>Download video</g2> button over videos. See <g3>Browser integration</g3>.",
-   "text": "Firefox, Google Chrome, Microsoft Edge, Brave, Opera และ Vivaldi ผ่านส่วนขยายเบราว์เซอร์ของ DDM (จาก Chrome Web Store ส่วน Firefox ส่วนขยายมาพร้อมกับ DDM จนกว่า addons.mozilla.org จะแสดงรายการ) และเบราว์เซอร์ที่สร้างบนเบราว์เซอร์เหล่านี้: Zen, LibreWolf และ Helium ส่วนขยายส่งการดาวน์โหลดให้ DDM พร้อมคุกกี้และรีเฟอเรอร์ ไฟล์ที่อยู่หลังหน้าลงชื่อเข้าใช้จึงยังดาวน์โหลดได้ และเพิ่ม<g1>ดาวน์โหลดด้วย DDM</g1>ในเมนูคลิกขวา กับปุ่ม<g2>ดาวน์โหลดวิดีโอ</g2>บนวิดีโอ ดู<g3>การเชื่อมต่อกับเบราว์เซอร์</g3>"
   },
   "bffdc103f06c4113": {
    "source": "In the download's progress window, open the <g1>Speed Limiter</g1> tab:",
@@ -15854,10 +15854,6 @@
    "source": "DDM downloads the file itself, as it was uploaded (a video comes in its own format, not the player's copy), with its real name and size, over several connections, and it can resume. For a large file, Drive shows a page that says it <g1>can't scan this file for viruses</g1>; DDM goes past it as <g2>Download anyway</g2> does.",
    "text": "DDM จะดาวน์โหลดไฟล์นั้น ๆ ตามที่อัปโหลดไว้ (วิดีโอจะมาในรูปแบบดั้งเดิม ไม่ใช่สำเนาของโปรแกรมเล่น) พร้อมชื่อและขนาดจริง โดยใช้การเชื่อมต่อหลายครั้ง และสามารถดาวน์โหลดต่อได้ สำหรับไฟล์ขนาดใหญ่ Drive จะแสดงหน้าเว็บที่ระบุว่า <g1>ไม่สามารถสแกนไฟล์นี้เพื่อหาวิดีโอได้</g1> DDM จะข้ามหน้านี้ไปเหมือนกับที่ปุ่ม <g2>ดาวน์โหลดต่อไป</g2> ทำ"
   },
-  "e51927fb33202c0c": {
-   "source": "Install DDM with its setup and keep <g1>Set up browser integration</g1> ticked. Then add the extension: Chrome, Edge, Brave, Opera and Vivaldi take it from the Chrome Web Store, and the browser keeps it updated; DDM's <g2>Add Dannex Download Manager to your browser</g2> window opens its page in each. Firefox 140 or later takes the copy that comes with DDM, until addons.mozilla.org lists it.",
-   "text": "ติดตั้ง DDM ด้วยตัวติดตั้ง และเลือก<g1>ตั้งค่าการเชื่อมต่อกับเบราว์เซอร์</g1>ไว้ จากนั้นเพิ่มส่วนขยาย: Chrome, Edge, Brave, Opera และ Vivaldi รับส่วนขยายจาก Chrome Web Store และเบราว์เซอร์จะอัปเดตให้อยู่เสมอ หน้าต่าง<g2>เพิ่ม Dannex Download Manager ไปยังเบราว์เซอร์ของคุณ</g2>ของ DDM จะเปิดหน้าของส่วนขยายในแต่ละเบราว์เซอร์ Firefox 140 ขึ้นไปใช้สำเนาที่มาพร้อมกับ DDM จนกว่า addons.mozilla.org จะแสดงรายการ"
-  },
   "e519f7b9ebe9437b": {
    "source": "If the site asks for a user name and password, type them under <g1>Login and cookies</g1>. A site that needs you signed in with its own page takes the <g2>Cookies</g2> your browser sends it, written as the browser sends them: <x3/>. The login and the cookies are sent to the start address's site only, never to another site its pages link to. A login saved in <g4>Options → Sites Logins</g4> for that site is used too.",
    "text": "หากไซต์ต้องใช้ชื่อผู้ใช้และรหัสผ่าน ให้พิมพ์ใต้ <g1>การเข้าสู่ระบบและคุกกี้</g1> ไซต์ที่ต้องลงชื่อเข้าใช้ด้วยหน้าของตนเองใช้ <g2>คุกกี้</g2> ที่เบราว์เซอร์ส่งให้ เขียนตามที่เบราว์เซอร์ส่ง: <x3/> การเข้าสู่ระบบและคุกกี้จะส่งไปยังไซต์ของที่อยู่เริ่มต้นเท่านั้น ไม่ส่งไปยังไซต์อื่นที่หน้าของไซต์ลิงก์ไป การเข้าสู่ระบบที่บันทึกไว้ใน <g4>ตัวเลือก → การเข้าสู่ระบบไซต์</g4> สำหรับไซต์นั้นก็ใช้ด้วย"
@@ -16074,10 +16070,6 @@
    "source": "<g1>The portable copy</g1> (<x2/>), which runs from any folder.",
    "text": "<g1>แบบพกพา</g1> (<x2/>) ซึ่งสามารถเรียกใช้จากโฟลเดอร์ใดก็ได้"
   },
-  "e7c1cc7c638999e2": {
-   "source": "An add-on loaded with <g1>Load Temporary Add-on</g1> (from <x2/>) is removed when Firefox closes; its status page says so. Until Dannex's add-on is on addons.mozilla.org (on its way), Firefox Developer Edition, Nightly and ESR can keep it: set <x3/> to <x4/> in <x5/> and install <x6/> with <g7>Install Add-on From File…</g7> in <x8/> (<g9>Browser integration</g9>). Once it is listed there, install it from its page instead: Firefox keeps that one, and updates it.",
-   "text": "ส่วนเสริมที่โหลดด้วย <g1>โหลดส่วนเสริมชั่วคราว</g1> (จาก <x2/>) จะถูกลบเมื่อ Firefox ปิด หน้าสถานะก็บอกเช่นนั้น จนกว่าส่วนเสริมของ Dannex จะอยู่บน addons.mozilla.org (กำลังจะมาเร็ว ๆ นี้) Firefox Developer Edition, Nightly และ ESR เก็บไว้ได้: ตั้ง <x3/> เป็น <x4/> ใน <x5/> และติดตั้ง <x6/> ด้วย <g7>ติดตั้งส่วนเสริมจากไฟล์…</g7> ใน <x8/> (<g9>การรวมเบราว์เซอร์</g9>) เมื่อมีรายการที่นั่นแล้ว ให้ติดตั้งจากหน้านั้นแทน: Firefox จะเก็บชุดนั้นไว้และอัปเดตให้"
-  },
   "e7c1fe00134f85f4": {
    "source": "<g1>Download rules</g1> tab: a rule adds the torrents of new articles whose titles it matches, without asking.",
    "text": "แท็บ <g1>กฎการดาวน์โหลด</g1>: กฎจะเพิ่มทอร์เรนต์จากบทความใหม่ที่ชื่อตรงกับเงื่อนไขโดยอัตโนมัติ โดยไม่ถาม"
@@ -16181,10 +16173,6 @@
   "e910473cbdd4ef18": {
    "source": "<g1>Site grabber</g1> explores a web site from a page you give it, follows its links a few levels deep, and lists the files it finds: every picture of a gallery, the PDFs of a documentation site, the recordings of a podcast's pages, or the whole site to read offline. You tick the ones you want and DDM downloads them like any other download, as one batch.",
    "text": "<g1>ตัวดึงเว็บไซต์</g1> สำรวจเว็บไซต์จากหน้าที่ระบุ ตามลิงก์ลงไปหลายระดับ และแสดงรายการไฟล์ที่พบ: ทุกภาพของแกลเลอรี ไฟล์ PDF ของไซต์เอกสาร การบันทึกเสียงจากหน้าของพอดแคสต์ หรือทั้งไซต์เพื่ออ่านแบบออฟไลน์ เลือกไฟล์ที่ต้องการ แล้ว DDM จะดาวน์โหลดเหมือนการดาวน์โหลดอื่น ๆ เป็นชุดเดียว"
-  },
-  "e929c164dcedda97": {
-   "source": "Firefox, Google Chrome, Microsoft Edge, Brave, Opera and Vivaldi, through the DDM browser extension (from the Chrome Web Store; for Firefox it comes with DDM, until addons.mozilla.org lists it), and browsers built on them: Zen and LibreWolf, Helium. The extension hands downloads to DDM with their cookies and referrer, so files behind a sign-in still work, and it adds Download with DDM to the right-click menu and a Download video button over videos. See Browser integration.",
-   "text": "Firefox, Google Chrome, Microsoft Edge, Brave, Opera และ Vivaldi ผ่านส่วนขยายเบราว์เซอร์ของ DDM (จาก Chrome Web Store ส่วน Firefox ส่วนขยายมาพร้อมกับ DDM จนกว่า addons.mozilla.org จะแสดงรายการ) และเบราว์เซอร์ที่สร้างบนเบราว์เซอร์เหล่านี้: Zen, LibreWolf และ Helium ส่วนขยายส่งการดาวน์โหลดให้ DDM พร้อมคุกกี้และรีเฟอเรอร์ ไฟล์ที่อยู่หลังหน้าลงชื่อเข้าใช้จึงยังดาวน์โหลดได้ และเพิ่มดาวน์โหลดด้วย DDM ในเมนูคลิกขวา กับปุ่มดาวน์โหลดวิดีโอบนวิดีโอ ดูการเชื่อมต่อกับเบราว์เซอร์"
   },
   "e92ba52ec25d5e48": {
    "source": "The other videos, by title (\"The.Film.2019.1080p\" shows as <g1>The Film</g1>, 2019).",
@@ -16713,14 +16701,6 @@
   "f1a139c4c06b82a9": {
    "source": "Pairs: <x1/> (<x2/> the device's own, <x3/> this DDM's, as its mDNS records' <x4/>)",
    "text": "จับคู่: <x1/> (<x2/> ของอุปกรณ์เอง, <x3/> ของ DDM นี้ เป็น <x4/> ในระเบียน mDNS)"
-  },
-  "f1a5eec90d13f5d3": {
-   "source": "Android 6 and later, on every processor, phones and tablets. The app is about 43 MB. It isn't on Google Play yet, so Play Protect may ask before installing it: choose <g1>Install anyway</g1>.",
-   "text": "Android 6 ขึ้นไป ใช้ได้กับโปรเซสเซอร์ทุกรุ่น สำหรับโทรศัพท์และแท็บเล็ต แอปมีขนาดประมาณ 43 MB ยังไม่อยู่บน Google Play Play Protect อาจขอให้ยืนยันก่อนติดตั้ง ให้เลือก <g1>ติดตั้งต่อไป</g1>"
-  },
-  "f1ab20f2531281c0": {
-   "source": "Install DDM with the setup and keep Set up browser integration ticked. In Chrome, Edge, Brave, Opera and Vivaldi, add the extension from the Chrome Web Store: DDM's Add Dannex Download Manager to your browser window opens its page, where Add to Chrome installs it, and the browser keeps it up to date. Firefox installs only add-ons Mozilla has signed, so until Dannex's is on addons.mozilla.org it takes the file extension\\ddm-firefox.xpi in Firefox Developer Edition, Nightly or ESR, or until Firefox closes in any Firefox. The tutorial walks through each.",
-   "text": "ติดตั้ง DDM ด้วยตัวติดตั้ง และเลือกตั้งค่าการเชื่อมต่อกับเบราว์เซอร์ไว้ ใน Chrome, Edge, Brave, Opera และ Vivaldi ให้เพิ่มส่วนขยายจาก Chrome Web Store: หน้าต่างเพิ่ม Dannex Download Manager ไปยังเบราว์เซอร์ของคุณของ DDM จะเปิดหน้าของส่วนขยาย ซึ่งเพิ่มไปยัง Chrome จะติดตั้งให้ และเบราว์เซอร์จะอัปเดตให้อยู่เสมอ Firefox ติดตั้งเฉพาะส่วนเสริมที่ Mozilla ลงนามแล้ว ดังนั้นจนกว่าส่วนเสริมของ Dannex จะอยู่บน addons.mozilla.org Firefox จึงรับไฟล์ extension\\ddm-firefox.xpi ใน Firefox Developer Edition, Nightly หรือ ESR หรือใน Firefox ใดก็ได้จนกว่าจะปิด บทช่วยสอนอธิบายแต่ละวิธี"
   },
   "f1b78c765ed86557": {
    "source": "FTP downloads work like web downloads: several connections at once, pause and resume, and the same progress window.",

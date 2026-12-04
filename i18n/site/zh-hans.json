@@ -1006,6 +1006,10 @@
    "source": "Logos and names belong to their owners and are shown only to identify each product; Dannex Download Manager has no connection to them.",
    "text": "徽标和名称归其所有者所有，仅用于识别各产品；Dannex Download Manager 与它们无任何关联。"
   },
+  "0dfaac073fc742d7": {
+   "source": "<g1>For Firefox <x2/></g1><g3>The file itself, for a Firefox that can't reach addons.mozilla.org; everyone else: <g4>Add to Firefox</g4>, which keeps it updated.</g3>",
+   "text": "<g1>适用于 Firefox <x2/></g1><g3>直接使用此文件，适用于无法访问 addons.mozilla.org 的 Firefox；其他用户请点击<g4>添加到 Firefox</g4>，这样可以保持自动更新。</g3>"
+  },
   "0e16f566e92a2113": {
    "source": "Use <g1>Help → Report a problem</g1> in the app: it opens the bug report form with your version, system, how DDM was installed and its language filled in. The form asks for the same when you open it yourself. Security problems: see <g2>SECURITY.md</g2>.",
    "text": "在应用中使用<g1>帮助 → 报告问题</g1>：这会打开错误报告表单，并自动填入您的版本、系统、DDM 的安装方式和界面语言。手动打开表单时，也会要求提供这些信息。安全问题：请参阅<g2>SECURITY.md</g2>。"
@@ -1494,6 +1498,10 @@
    "source": "Download for Android",
    "text": "下载安卓版"
   },
+  "15044bf5faa0592c": {
+   "source": "Browser integration needs one more step in each browser: adding the extension. In Chrome, Edge, Brave, Opera and Vivaldi it comes from the Chrome Web Store: DDM's <g1>Add Dannex Download Manager to your browser</g1> window opens its page, where <g2>Add to Chrome</g2> installs it, and the browser keeps it up to date. Firefox takes it from addons.mozilla.org, the same way (<g3>Add to Firefox</g3>). <g4>Browser integration</g4> shows how.",
+   "text": "浏览器集成还需要在每个浏览器中完成一步：添加扩展程序。在 Chrome、Edge、Brave、Opera 和 Vivaldi 中，扩展程序来自 Chrome 网上应用店：DDM 的<g1>将 Dannex Download Manager 添加到您的浏览器</g1>窗口会打开其页面，在那里点击<g2>添加到 Chrome</g2>即可安装，浏览器会自动保持其更新。Firefox 则以同样的方式从 addons.mozilla.org 获取（<g3>添加到 Firefox</g3>）。<g4>浏览器集成</g4>中说明了具体操作方法。"
+  },
   "150f2a29232af59e": {
    "source": "The main window in the Adwaita theme",
    "text": "Adwaita 主题下的主窗口"
@@ -1557,6 +1565,10 @@
   "15d7674516a26804": {
    "source": "<g1>GitHub, to check for updates.</g1> Each time it starts, and once a day while it stays open, DDM asks GitHub's public API for the latest release of DDM (<x2/>). The request carries DDM's version in its User-Agent and nothing else. Turn the check off in <g3>Help → Check for updates</g3> (<g4>Check for updates at every start</g4>). If you choose <g5>Update now</g5>, DDM downloads the new version's file and its signed checksum list from the same GitHub release. GitHub's own privacy statement applies to these requests.",
    "text": "<g1>GitHub，用于检查更新。</g1>每次启动时，以及在DDM保持打开状态下每天一次，DDM会向GitHub的公共API请求DDM的最新版本（<x2/>）。此请求在其User-Agent中携带DDM的版本信息，不包含其他任何内容。您可以在<g3>帮助 → 检查更新</g3>中关闭此检查（<g4>每次启动时检查更新</g4>）。如果您选择<g5>立即更新</g5>，DDM会从同一个GitHub发布中下载新版本的文件及其签名的校验和列表。GitHub自己的隐私声明适用于这些请求。"
+  },
+  "15d7cb52349dafbe": {
+   "source": "Firefox 140 or later is needed. Open <g1>Dannex Download Manager on addons.mozilla.org</g1> (DDM's <g2>Add Dannex Download Manager to your browser</g2> window opens it) and click <g3>Add to Firefox</g3>: it installs for good, and Firefox keeps it updated. Zen and LibreWolf install it from the same page.",
+   "text": "需要 Firefox 140 或更高版本。打开 <g1>addons.mozilla.org 上的 Dannex Download Manager</g1>（DDM 的<g2>将 Dannex Download Manager 添加到您的浏览器</g2>窗口会自动打开该页面），然后点击<g3>添加至 Firefox</g3>：扩展将永久安装，并由 Firefox 保持更新。Zen 和 LibreWolf 也可通过同一页面安装。"
   },
   "15dc173670c614b5": {
    "source": "<g1>Explore pages on</g1>: <g2>The same host</g2> (the default; <x3/> or not), <g4>The same domain and its subdomains</g4> (<x5/>, <x6/>), or <g7>Any site</g7>.",
@@ -1946,6 +1958,10 @@
    "source": "JDownloader 2",
    "text": "JDownloader 2"
   },
+  "1b7213153cffad39": {
+   "source": "Install DDM with the setup and keep Set up browser integration ticked. In Chrome, Edge, Brave, Opera and Vivaldi, add the extension from the Chrome Web Store: DDM's Add Dannex Download Manager to your browser window opens its page, where Add to Chrome installs it, and the browser keeps it up to date. In Firefox, add it from addons.mozilla.org (Add to Firefox); Firefox keeps it up to date too. The tutorial walks through each.",
+   "text": "安装 DDM 时，请保持勾选“设置浏览器集成”。在 Chrome、Edge、Brave、Opera 和 Vivaldi 中，可从 Chrome 网上应用店添加扩展：在 DDM 的“将 Dannex Download Manager 添加到您的浏览器”窗口中打开其页面，点击“添加到 Chrome”即可安装，浏览器会自动保持其更新。在 Firefox 中，可从 addons.mozilla.org 添加（点击“Add to Firefox”）；Firefox 同样会自动保持其更新。教程会逐一说明各步骤。"
+  },
   "1b87c9c9e4a611b4": {
    "source": "<g1>Alt</g1> + a menu's underlined letter",
    "text": "<g1>Alt</g1> + 菜单带下划线的字母"
@@ -1957,6 +1973,10 @@
   "1ba4809303968480": {
    "source": "Turn a finished video or song into the file you need, and put it where you want it: on your phone, or in OneDrive, Google Drive, Dropbox or iCloud Drive. By hand from the list, or by itself when a download finishes.",
    "text": "把已下载完成的视频或歌曲转成您需要的文件，并放到您想要的位置：手机上，或 OneDrive、Google Drive、Dropbox 或 iCloud Drive 中。可在列表中手动进行，也可在下载完成时自动进行。"
+  },
+  "1bab9b3fc09f778c": {
+   "source": "Firefox, Google Chrome, Microsoft Edge, Brave, Opera and Vivaldi, through the DDM browser extension (from the Chrome Web Store, and for Firefox from…",
+   "text": "通过 DDM 浏览器扩展支持 Firefox、Google Chrome、Microsoft Edge、Brave、Opera 和 Vivaldi（Chrome 版扩展可从 Chrome 网上应用店获取，Firefox 版可从…"
   },
   "1bad738cb3cea90f": {
    "source": "Select or unselect the download with the dotted outline",
@@ -2422,10 +2442,6 @@
    "source": "A toolbar button pressed",
    "text": "已按下的工具栏按钮"
   },
-  "21f9763149fa42df": {
-   "source": "Browser integration needs one more step in each browser: adding the extension. In Chrome, Edge, Brave, Opera and Vivaldi it comes from the Chrome Web Store: DDM's <g1>Add Dannex Download Manager to your browser</g1> window opens its page, where <g2>Add to Chrome</g2> installs it, and the browser keeps it up to date. Firefox takes it as a file from DDM's <x3/> folder until addons.mozilla.org lists it (on its way). <g4>Browser integration</g4> shows how.",
-   "text": "浏览器集成还需要在每个浏览器中再做一步：添加扩展。Chrome、Edge、Brave、Opera 和 Vivaldi 从 Chrome 网上应用店获取：DDM 的<g1>将 Dannex Download Manager 添加到您的浏览器</g1>窗口会打开它的页面，点击<g2>添加至 Chrome</g2>即可安装，之后由浏览器负责更新。在 addons.mozilla.org 上架之前（正在进行中），Firefox 使用 DDM 的 <x3/> 文件夹中的文件。<g4>浏览器集成</g4>介绍了具体做法。"
-  },
   "22042069dec095ac": {
    "source": "<g1>Your IDM list</g1><g2>Brought over in one step, addresses and all</g2>",
    "text": "<g1>您的 IDM 列表</g1><g2>一步导入，地址一并带过来</g2>"
@@ -2842,10 +2858,6 @@
    "source": "<g1>Source</g1>, <g2>Q</g2> and <g3>Status</g3> offer a few values to tick, such as only <g4>Error</g4> under <g5>Status</g5>, or only <g6>Not in a queue</g6> under <g7>Q</g7>.",
    "text": "<g1>源</g1>、<g2>队列</g2>和<g3>状态</g3>可供选择一些值，例如只显示<g5>状态</g5>为<g4>错误</g4>的项目，或只显示<g7>队列</g7>为<g6>不在队列中</g6>的项目。"
   },
-  "27d5718b27436ffe": {
-   "source": "<g1>Firefox Developer Edition, Nightly or ESR:</g1> open <x2/>, set <x3/> to <x4/>, then open <x5/>, click the gear, <g6>Install Add-on From File…</g6>, and choose <x7/> in DDM's folder.",
-   "text": "<g1>Firefox Developer Edition、Nightly 或 ESR：</g1>打开 <x2/>，把 <x3/> 设为 <x4/>，再打开 <x5/>，点击齿轮图标，选择<g6>从文件安装附加组件…</g6>，然后选择 DDM 文件夹中的 <x7/>。"
-  },
   "280a791cc9585711": {
    "source": "Off (you turned it off)",
    "text": "关闭（您已将其关闭）"
@@ -3185,6 +3197,10 @@
   "2d463af63650ae3f": {
    "source": "Get DDM free",
    "text": "免费获取 DDM"
+  },
+  "2d47602e8e9e5d73": {
+   "source": "An add-on loaded with <g1>Load Temporary Add-on</g1> (from <x2/>) is removed when Firefox closes; its status page says so. Add it from <g3>its page on addons.mozilla.org</g3> instead (<g4>Add to Firefox</g4>): Firefox keeps that one, and updates it (<g5>Browser integration</g5>).",
+   "text": "通过<g1>临时加载附加组件</g1>（来自 <x2/>）加载的附加组件会在 Firefox 关闭时被移除，其状态页面也会注明此情况。请改从 addons.mozilla.org 上的<g3>其页面</g3>添加（点击<g4>添加到 Firefox</g4>）。这样 Firefox 会保留该附加组件，并自动更新（<g5>浏览器集成</g5>）。"
   },
   "2d50da445abfcf69": {
    "source": "Is it a copy or a crack of Internet Download Manager?",
@@ -3686,10 +3702,6 @@
    "source": "Dannex Download Manager's link grabber collects a page's links, sorts them into packages, checks which are online and extracts the archives they bring.",
    "text": "Dannex Download Manager 的链接抓取器可以收集页面上的链接，将其分类打包，检查哪些在线，并提取它们带来的压缩包。"
   },
-  "34c6faf87239c685": {
-   "source": "Install DDM with the setup and keep <g1>Set up browser integration</g1> ticked. In Chrome, Edge, Brave, Opera and Vivaldi, add the extension from the Chrome Web Store: DDM's <g2>Add Dannex Download Manager to your browser</g2> window opens its page, where <g3>Add to Chrome</g3> installs it, and the browser keeps it up to date. Firefox installs only add-ons Mozilla has signed, so until Dannex's is on addons.mozilla.org it takes the file <x4/> in Firefox Developer Edition, Nightly or ESR, or until Firefox closes in any Firefox. The <g5>tutorial</g5> walks through each.",
-   "text": "用安装程序安装 DDM，并保持勾选<g1>设置浏览器集成</g1>。在 Chrome、Edge、Brave、Opera 和 Vivaldi 中，从 Chrome 网上应用店添加扩展：DDM 的<g2>将 Dannex Download Manager 添加到您的浏览器</g2>窗口会打开扩展页面，点击<g3>添加至 Chrome</g3>即可安装，之后由浏览器负责更新。Firefox 只安装经 Mozilla 签名的附加组件，所以在 Dannex 的扩展登上 addons.mozilla.org 之前，需要在 Firefox Developer Edition、Nightly 或 ESR 中安装文件 <x4/>，或者在任何 Firefox 中安装，直到 Firefox 关闭为止。<g5>教程</g5>会逐一带您操作。"
-  },
   "34d051f283b9142f": {
    "source": "Mac and Linux: what you get today",
    "text": "Mac 和 Linux：当前版本"
@@ -3753,10 +3765,6 @@
   "35a4c0860287599b": {
    "source": "Status",
    "text": "状态"
-  },
-  "35e33aa9d8ee3d94": {
-   "source": "The app looks for a new version on GitHub once a day while you use it, if you allow it, and offers to install it. Android installs an update only when it carries the same signature as the app you have.",
-   "text": "如您允许，应用在使用期间每天会检查一次 GitHub 上是否有新版本，并提示您安装。Android 只会安装与当前应用签名相同的更新。"
   },
   "35e5fe2cc7cc151a": {
    "source": "<g1>Tasks → Make Dannex Player the default player...</g1> makes it what opens your videos and music when you double-click them. On Windows, DDM adds the Dannex Player to <g2>Open with</g2> and opens Windows' <g3>Default apps</g3> on it: Windows lets no program make itself the default, so you click <g4>Set default</g4> there. On Linux, DDM does it at once. On macOS it isn't offered yet: the Finder hands files to an app in a way DDM can't take yet.",
@@ -4230,10 +4238,6 @@
    "source": "Steps",
    "text": "步骤"
   },
-  "3cca55d1adeb4a1b": {
-   "source": "Once it is listed on addons.mozilla.org, <g1>Add to Firefox</g1> on its page installs it for good, and Firefox keeps it updated; Zen and LibreWolf install it from the same page.",
-   "text": "上架 addons.mozilla.org 之后，在其页面上点击<g1>添加到 Firefox</g1>即可永久安装，Firefox 会保持其更新；Zen 和 LibreWolf 也从同一页面安装。"
-  },
   "3cd839a2cc3afe02": {
    "source": "Two sets of tests, both on a test server whose own log says when each request arrived and when the last byte left, so nothing rests on either program's word: DDM against IDM 6.42, and DDM's new engine against the version before it.",
    "text": "两组测试，都在测试服务器上进行，由服务器自己的日志记录每个请求何时到达、最后一个字节何时发出，因此不必相信任何一方程序的说法：一组是 DDM 对比 IDM 6.42，另一组是 DDM 的新引擎对比它之前的版本。"
@@ -4549,6 +4553,10 @@
   "40dc8191b16ed145": {
    "source": "Eight per download by default, and up to 32 if you choose in Options → Connection, or 128 after ticking Allow more than 32 connections there. DDM uses fewer…",
    "text": "默认情况下，每个下载使用八个连接。如果您在选项 → 连接中选择，最多可达32个；勾选允许超过32个连接后，可达128个。当服务器允许的连接数较少时，DDM会使用较少的连接…"
+  },
+  "40f2f2b0a89ac3dc": {
+   "source": "<g1>Firefox:</g1> from addons.mozilla.org, Firefox updates it by itself. A copy installed from DDM's folder (<x2/>) doesn't: remove it in <x3/> and add it from <g4>its page</g4> instead.",
+   "text": "<g1>Firefox：</g1>从 addons.mozilla.org 安装的版本由 Firefox 自动更新。从 DDM 文件夹（<x2/>）安装的副本则不会更新：请在 <x3/> 中将其移除，然后改从<g4>其页面</g4>重新添加。"
   },
   "40f98941e310ffec": {
    "source": "A greyed text box's border",
@@ -5402,6 +5410,10 @@
    "source": "about 10 MB",
    "text": "约 10 MB"
   },
+  "4df5211a659e2184": {
+   "source": "Firefox, Google Chrome, Microsoft Edge, Brave, Opera and Vivaldi, through the DDM browser extension (from the Chrome Web Store, and for Firefox from addons.mozilla.org), and browsers built on them: Zen and LibreWolf, Helium. The extension hands downloads to DDM with their cookies and referrer, so files behind a sign-in still work, and it adds <g1>Download with DDM</g1> to the right-click menu and a <g2>Download video</g2> button over videos. See <g3>Browser integration</g3>.",
+   "text": "通过 DDM 浏览器扩展支持 Firefox、Google Chrome、Microsoft Edge、Brave、Opera 和 Vivaldi（Chrome 版扩展可从 Chrome 网上应用店获取，Firefox 版可从 addons.mozilla.org 获取），也支持基于这些浏览器构建的 Zen、LibreWolf 和 Helium。扩展会将下载交给 DDM，并携带 Cookie 和来源页信息，因此需要登录才能访问的文件也能正常下载。扩展还会在右键菜单中添加<g1>使用 DDM 下载</g1>，并在视频上显示<g2>下载视频</g2>按钮。详见<g3>浏览器集成</g3>。"
+  },
   "4e1b5974d69225f9": {
    "source": "Moving from Internet Download Manager? Export your list there and import it in DDM. Every download comes over with its address, referrer and cookies, into a window laid out the way you know.",
    "text": "要从 Internet Download Manager 切换过来吗？在 IDM 中导出您的列表，然后导入到 DDM。每个下载任务都会带着地址、来源和 Cookie，导入到您熟悉的界面中。"
@@ -5701,6 +5713,10 @@
   "526c46252e66507b": {
    "source": "<g1>Updates on Linux (.deb and .rpm):</g1> <g2>Update now</g2> installs the new version itself after your system asks for your password, and starts it. It used to hand the file to the system's app store, which on Ubuntu opened and installed nothing.",
    "text": "<g1>Linux 上的更新（.deb 和 .rpm）：</g1>系统要求输入密码后，<g2>立即更新</g2>会自行安装新版本并启动它。以前它会把文件交给系统的应用商店，而在 Ubuntu 上应用商店打开后什么也没安装。"
+  },
+  "52ba85535ea0ae5c": {
+   "source": "The app looks for a new version on GitHub once a day, if you allow it, downloads it by itself on Wi-Fi, and installs it with a tap on its notification; your downloads go on afterwards. Android installs an update only when it carries the same signature as the app you have.",
+   "text": "如果您允许，应用每天会在 GitHub 上查找一次新版本，并在使用 Wi-Fi 时自行下载；您可以点击通知即可安装，下载任务会在之后继续进行。Android 仅在更新版本与当前应用的签名相同时才会安装。"
   },
   "52cad817fc8a7bbb": {
    "source": "Yes: never shown, never written.",
@@ -6398,10 +6414,6 @@
    "source": "A paired phone handles downloads and queues, nothing more: it can't change settings, open windows on the computer or see your folders.",
    "text": "已配对的手机只能处理下载和队列，仅此而已：它无法更改设置、在电脑上打开窗口或查看您的文件夹。"
   },
-  "5c61a8ce3792b918": {
-   "source": "<g1>Any Firefox, until it closes:</g1> open <x2/>, click <g3>Load Temporary Add-on…</g3> and choose the same file.",
-   "text": "<g1>任意 Firefox，到关闭为止：</g1>打开 <x2/>，点击<g3>临时载入附加组件…</g3>，然后选择同一个文件。"
-  },
   "5c652dc7ef553fde": {
    "source": "Every window of DDM, its dialogs and menus included, tells a screen reader what each control is, its name and its state. The download list reads each download's name, status and size, so you know what is running and how far it has got without looking.",
    "text": "DDM 的每个窗口，包括其对话框和菜单，都会告知屏幕阅读器每个控件的类型、名称和状态。下载列表会朗读每个下载的名称、状态和大小，因此您无需查看即可了解正在运行的任务及其进度。"
@@ -6437,10 +6449,6 @@
   "5cecb61d239214cd": {
    "source": "What they do",
    "text": "功能"
-  },
-  "5cfe2b22291aef53": {
-   "source": "Firefox, Google Chrome, Microsoft Edge, Brave, Opera and Vivaldi, through the DDM browser extension (from the Chrome Web Store; for Firefox it comes with…",
-   "text": "Firefox、Google Chrome、Microsoft Edge、Brave、Opera 和 Vivaldi，通过 DDM 浏览器扩展使用（Chrome 版来自 Chrome 网上应用店；Firefox 版随 DDM 一起提供…"
   },
   "5d0a5a5029ff8a77": {
    "source": "Tick <g1>Start Dannex Download Manager with the computer</g1> in <g2>Options → General</g2> and DDM starts when you sign in, hidden, its icon in the notification area. Its downloads, queues, the <g3>Scheduler</g3> and downloads from the browser all run from there. Click the icon, or start DDM again, and the window opens as usual.",
@@ -7922,6 +7930,10 @@
    "source": "Paste a Google Drive link as it is, the one <g1>Share → Copy link</g1> gives:",
    "text": "直接粘贴 Google Drive 链接，即<g1>分享 → 复制链接</g1>生成的链接："
   },
+  "728bd7ce41011436": {
+   "source": "Android 6 and later, on every processor, phones and tablets. The app is about 43 MB. It isn't on Google Play yet, so Google Play Protect may recommend scanning it first, when you install it and when it updates: choose <g1>Scan app</g1>, then <g2>Install</g2> once it says the app looks safe.",
+   "text": "Android 6 及更高版本，适用于所有处理器的手机和平板。应用约 43 MB。该应用尚未上架 Google Play，因此在安装时、以及更新时，Google Play Protect 可能会建议先扫描它：选择<g1>扫描应用</g1>，待其提示应用看起来安全后，再点击<g2>安装</g2>。"
+  },
   "729a19fc6ce418f9": {
    "source": "Reporting problems",
    "text": "报告问题"
@@ -8178,6 +8190,10 @@
    "source": "Memory",
    "text": "内存"
   },
+  "7607f16820ca5b0e": {
+   "source": "Open <g1>Dannex Download Manager on addons.mozilla.org</g1> (DDM's <g2>Add Dannex Download Manager to your browser</g2> window opens it) and click <g3>Add to Firefox</g3>, then <g4>Add</g4> when Firefox asks. Firefox keeps it up to date from then on.",
+   "text": "在 <g1>addons.mozilla.org</g1> 上打开 Dannex Download Manager（也可以在 DDM 的 <g2>将 Dannex Download Manager 添加到您的浏览器</g2> 窗口中打开），点击 <g3>添加到 Firefox</g3>，然后在 Firefox 提示时点击 <g4>添加</g4>。此后 Firefox 会自动保持其更新。"
+  },
   "760b83ae1f30d2f2": {
    "source": "<g1>Torrents and magnet links</g1> in the same list. IDM's website doesn't mention BitTorrent.",
    "text": "<g1>种子和磁力链接</g1>在同一个列表里。IDM 的网站没有提到 BitTorrent。"
@@ -8265,10 +8281,6 @@
   "77990b32e22a429d": {
    "source": "Browsers built on Firefox or Chromium, such as Zen, LibreWolf, Floorp, Waterfox and Helium, reach DDM. Flatpak browsers on Linux can't start DDM's helper.",
    "text": "基于 Firefox 或 Chromium 构建的浏览器，例如 Zen、LibreWolf、Floorp、Waterfox 和 Helium，都可以连接到 DDM。Linux 上的 Flatpak 浏览器无法启动 DDM 的助手。"
-  },
-  "779b7a8636b6d838": {
-   "source": "<g1>Firefox Developer Edition, Nightly or ESR:</g1> open <x2/>, set <x3/> to <x4/>, then open <x5/>, click the gear, <g6>Install Add-on From File…</g6>, and choose the file.",
-   "text": "<g1>Firefox Developer Edition、Nightly 或 ESR：</g1>打开 <x2/>，把 <x3/> 设为 <x4/>，再打开 <x5/>，点击齿轮图标，选择<g6>从文件安装附加组件…</g6>，然后选择该文件。"
   },
   "77cd2d9732c53501": {
    "source": "DDM checks each new link before it takes it: the same name as the site gives it, and the same size from the server (and the same version, when the server says which). A link to another file goes on as a new download, as it would have. A link to a file of the same name but another size asks first: <g1>Use it and start again</g1> downloads that file from the beginning; <g2>Keep waiting</g2> leaves the download waiting, and the link becomes a download of its own.",
@@ -8730,10 +8742,6 @@
    "source": "While it downloads.",
    "text": "下载过程中显示。"
   },
-  "7d7c56f97fe554b4": {
-   "source": "Firefox installs only add-ons signed by Mozilla, and Dannex's add-on isn't listed on addons.mozilla.org yet. Until it is:",
-   "text": "Firefox 只安装 Mozilla 签名的附加组件，而 Dannex 的附加组件尚未列在 addons.mozilla.org 上。在此之前："
-  },
   "7d85e3a7a0f5dbf9": {
    "source": "Starts with the computer, without getting in front",
    "text": "随电脑启动，不显眼"
@@ -9009,10 +9017,6 @@
   "8137506a2f982474": {
    "source": "An HTTP Range server with a request log and fault injection, Metalink documents of its files (<x1/>), mirrors as MirrorBrain and mirrorbits serve them (<x2/>, <x3/>, <x4/>), a streaming site as people meet one (<x5/>, <x6/>: a page that answers once, pieces named and served as pictures on another host, the network gone for a while, addresses that expire), and an FTP/FTPS server with its own faults, for tests and benchmarks",
    "text": "HTTP Range 服务器，带有请求日志和故障注入功能；为其文件提供 Metalink 文档（<x1/>）；镜像站点按 MirrorBrain 和 mirrorbits 的方式提供文件（<x2/>、<x3/>、<x4/>）；以及按用户实际遇到的情况模拟的流媒体站点（<x5/>、<x6/>：页面只响应一次，分块在另一台主机上以图片形式命名并提供，网络会中断一段时间，地址会过期）。此外还有一个 FTP/FTPS 服务器，可模拟其自身故障。这些都用于测试和基准测试。"
-  },
-  "8145888e61575fe9": {
-   "source": "<g1>Firefox:</g1> install the new <x2/> from DDM's folder as you installed this one, until Firefox installs it from addons.mozilla.org and updates it itself.",
-   "text": "<g1>Firefox：</g1>请像安装此扩展一样，从 DDM 文件夹安装新的 <x2/>，直到 Firefox 从 addons.mozilla.org 安装并自行更新它。"
   },
   "815293617da6ce99": {
    "source": "A hot toolbar button's edge",
@@ -9397,6 +9401,10 @@
   "860f75d697039fd0": {
    "source": "To run DDM on a home server instead, see <g1>Server mode</g1>.",
    "text": "要在家庭服务器上运行 DDM，请参阅<g1>服务器模式</g1>。"
+  },
+  "861302b685f9d314": {
+   "source": "Install DDM with the setup and keep <g1>Set up browser integration</g1> ticked. In Chrome, Edge, Brave, Opera and Vivaldi, add the extension from the Chrome Web Store: DDM's <g2>Add Dannex Download Manager to your browser</g2> window opens its page, where <g3>Add to Chrome</g3> installs it, and the browser keeps it up to date. In Firefox, add it from addons.mozilla.org (<g4>Add to Firefox</g4>); Firefox keeps it up to date too. The <g5>tutorial</g5> walks through each.",
+   "text": "安装 DDM 时，请保持勾选<g1>设置浏览器集成</g1>。在 Chrome、Edge、Brave、Opera 和 Vivaldi 中，从 Chrome 网上应用店添加扩展程序：DDM 的<g2>将 Dannex Download Manager 添加到您的浏览器</g2>窗口会打开其页面，点击<g3>添加至 Chrome</g3>即可安装，浏览器会保持其更新。在 Firefox 中，从 addons.mozilla.org 添加（<g4>添加到 Firefox</g4>）；Firefox 同样会保持其更新。<g5>教程</g5>逐步介绍了每个方法。"
   },
   "8618956745436bd6": {
    "source": "<g1>DDM's download button over videos in browsers → Edit...</g1> — the download button over videos on web pages: turn it off; show it over videos, over sound players, or both; leave it off media shorter than so many seconds; choose the corner it shows in first; and list the sites it never shows on (separate them by spaces; a name covers its subdomains, <x2/> too). See <g3>Browser integration</g3>.",
@@ -10790,6 +10798,10 @@
    "source": "DDM is made by its contributors on <g1>GitHub</g1>. It is free software under the GNU GPL, version 3, and open to contributions from anyone. Bug reports, translations and code are all welcome.",
    "text": "DDM 由贡献者在 <g1>GitHub</g1> 上共同开发。它是遵循 GNU GPL 第 3 版的自由软件，欢迎任何人参与贡献。无论是错误报告、翻译还是代码，我们都欢迎。"
   },
+  "9c19dd86e1890a9a": {
+   "source": "Firefox, Google Chrome, Microsoft Edge, Brave, Opera and Vivaldi, through the DDM browser extension (from the Chrome Web Store, and for Firefox from addons.mozilla.org), and browsers built on them: Zen and LibreWolf, Helium. The extension hands downloads to DDM with their cookies and referrer, so files behind a sign-in still work, and it adds Download with DDM to the right-click menu and a Download video button over videos. See Browser integration.",
+   "text": "通过 DDM 浏览器扩展支持 Firefox、Google Chrome、Microsoft Edge、Brave、Opera 和 Vivaldi（Chrome 版扩展可从 Chrome 网上应用店获取，Firefox 版可从 addons.mozilla.org 获取），也支持基于这些浏览器构建的 Zen、LibreWolf 和 Helium。扩展会将下载交给 DDM，并携带 Cookie 和来源页信息，因此需要登录才能访问的文件也能正常下载。扩展还会在右键菜单中添加使用 DDM 下载，并在视频上显示下载视频按钮。详见浏览器集成。"
+  },
   "9c1cda1d769c9ac5": {
    "source": "The keys are the ones Windows users already know. <g1>Ctrl+N</g1> adds a download, <g2>Ctrl+F</g2> finds one, <g3>Enter</g3> opens it and <g4>Alt+Enter</g4> shows its <g5>Properties</g5>. <g6>F10</g6> or <g7>Alt</g7> opens the menus, and the underlined letters run their items. <g8>Shift+F10</g8> or the <g9>Menu</g9> key opens the selected download's menu. <g10>Tab</g10> moves between the <g11>Categories</g11> tree and the list, and the tree answers the arrow keys.",
    "text": "按键是 Windows 用户已经熟悉的。<g1>Ctrl+N</g1> 添加下载，<g2>Ctrl+F</g2> 查找下载，<g3>Enter</g3> 打开下载，<g4>Alt+Enter</g4> 显示其<g5>属性</g5>。<g6>F10</g6> 或 <g7>Alt</g7> 打开菜单，带下划线的字母执行其项目。<g8>Shift+F10</g8> 或 <g9>菜单</g9> 键打开所选下载的菜单。<g10>Tab</g10> 在<g11>类别</g11>树和列表之间移动，树形视图响应方向键。"
@@ -10877,10 +10889,6 @@
   "9d98aff073986aca": {
    "source": "Options → Archives",
    "text": "选项 → 压缩包"
-  },
-  "9d9b0077f981e653": {
-   "source": "<g1>For Firefox <x2/></g1><g3>Until it's on addons.mozilla.org: Developer Edition, Nightly or ESR take it, or any Firefox until it closes (<g4>the steps</g4>).</g3>",
-   "text": "<g1>适用于 Firefox <x2/></g1><g3>在登上 addons.mozilla.org 之前：Developer Edition、Nightly 或 ESR 可直接安装，其他 Firefox 也可临时安装，直到关闭为止（<g4>操作步骤</g4>）。</g3>"
   },
   "9d9b6d291dfca165": {
    "source": "<g1>Each download uses up to</g1> — how many connections each download may use, from 1 to 32 (8 by default). Type the number or use the arrows.",
@@ -11097,10 +11105,6 @@
   "a04886db62535b92": {
    "source": "A translation longer than the English ends in <g1>...</g1> where it doesn't fit; point at it to read it whole.",
    "text": "翻译比英文长、无法完整显示时，会以<g1>...</g1>结尾；将指针移到上面即可查看全文。"
-  },
-  "a05fbb0dd7fafd42": {
-   "source": "Firefox 140 or later is needed. Firefox installs only add-ons Mozilla has signed, and Dannex's add-on isn't on addons.mozilla.org yet. Until it is, its file is <x1/> in DDM's folder (and <x2/> with every release):",
-   "text": "需要 Firefox 140 或更高版本。Firefox 只安装 Mozilla 已签名的附加组件，而 Dannex 的附加组件尚未登陆 addons.mozilla.org。在此之前，它的文件是 DDM 文件夹中的 <x1/>（每个版本也附带 <x2/>）："
   },
   "a092abd5090729d1": {
    "source": "Uninstalled DDM on Linux? The .deb and .rpm take their browser files with them; the AppImage's and the tar.gz's stay in your home folder: <g1>remove them</g1>, and the extension too.",
@@ -12142,6 +12146,10 @@
    "source": "<g1>Shift+click</g1> selects every download up to the one you click.",
    "text": "按住 <g1>Shift</g1> 并单击，可选中列表中从当前项到所单击项之间的所有下载。"
   },
+  "aeda31df8e520356": {
+   "source": "Install DDM with its setup and keep <g1>Set up browser integration</g1> ticked. Then add the extension: Chrome, Edge, Brave, Opera and Vivaldi take it from the Chrome Web Store, and the browser keeps it updated; DDM's <g2>Add Dannex Download Manager to your browser</g2> window opens its page in each. Firefox 140 or later takes it from addons.mozilla.org, and keeps it updated too.",
+   "text": "安装 DDM 时，请保持勾选<g1>设置浏览器集成</g1>。然后添加扩展程序：Chrome、Edge、Brave、Opera 和 Vivaldi 从 Chrome 网上应用店获取，浏览器会自动保持其更新；DDM 的<g2>将 Dannex Download Manager 添加到您的浏览器</g2>窗口会在每个浏览器中打开其页面。Firefox 140 或更高版本从 addons.mozilla.org 获取，同样会自动保持更新。"
+  },
   "aee59a6a5bc87cf9": {
    "source": "<g1>A stream sent in many small pieces</g1> (HLS, DASH, as most sites other than YouTube send theirs) comes down that many pieces at once, each kept on disk as it arrives, then joined in order into one file, as yt-dlp joins them. Pieces encrypted with AES-128 are decrypted with the key the stream's playlist names. When their addresses expire, DDM asks yt-dlp for the stream's new list and carries on with the pieces still missing.",
    "text": "<g1>以许多小分块发送的流</g1>（HLS、DASH，大多数网站（YouTube 除外）都采用这种方式）会同时下载许多分块，每个分块在到达时都保存在磁盘上，然后按顺序合并成一个文件，就像 yt-dlp 合并它们一样。用 AES-128 加密的分块会用流播放列表指定的密钥解密。当它们的地址过期时，DDM 会向 yt-dlp 请求流的新列表，并继续下载仍缺失的分块。"
@@ -12398,9 +12406,9 @@
    "source": ", with or without <x1/>;",
    "text": "带或不带<x1/>；"
   },
-  "b2aa96c8ae8909e2": {
-   "source": "<g1>Any Firefox, until it closes:</g1> open <x2/>, click <g3>Load Temporary Add-on…</g3> and choose the same <x4/>.",
-   "text": "<g1>任意 Firefox，到关闭为止：</g1>打开 <x2/>，点击<g3>临时载入附加组件…</g3>，然后选择同一个 <x4/>。"
+  "b2a3375d294a25aa": {
+   "source": "Add the extension to each browser you use, as below. Chrome, Edge, Brave, Opera and Vivaldi take it from the Chrome Web Store, Firefox from addons.mozilla.org. For a browser that can't use its store, it also comes with DDM, in the <x1/> folder where DDM is installed, and as its own download with every release. Until a browser's extension has reached DDM, DDM's <g2>Add Dannex Download Manager to your browser</g2> window opens at each start (and from the setup's last page, <g3>Add Dannex Download Manager to my browser</g3>): it lists the browsers it found, and <g4>Add the extension</g4> opens its page in the store (Firefox: on addons.mozilla.org). <g5>Don't ask again</g5> stops the window.",
+   "text": "在您使用的每个浏览器中添加此扩展，方法如下。Chrome、Edge、Brave、Opera 和 Vivaldi 从 Chrome 网上应用店获取扩展，Firefox 则从 addons.mozilla.org 获取。对于无法使用其应用商店的浏览器，扩展也随 DDM 一同提供，位于 DDM 安装目录中的 <x1/> 文件夹内，并在每个版本发布时作为单独的下载提供。在某个浏览器的扩展尚未送达 DDM 之前，每次启动时都会打开 DDM 的<g2>将 Dannex Download Manager 添加到您的浏览器</g2>窗口（在安装程序的最后一页也可通过<g3>将 Dannex Download Manager 添加到我的浏览器</g3>打开）。该窗口会列出检测到的浏览器，点击<g4>添加扩展</g4>即可在应用商店中打开其页面（Firefox 则为 addons.mozilla.org）。点击<g5>不再询问</g5>可关闭该窗口。"
   },
   "b2b51df25d862612": {
    "source": "Getting started →",
@@ -12798,6 +12806,10 @@
    "source": "Install with the setup",
    "text": "通过安装程序安装"
   },
+  "b87b36c868377382": {
+   "source": "If you added it before from DDM's folder (<x1/>), remove that copy in <x2/> and add it from its page instead: only that one updates itself.",
+   "text": "如果您之前从 DDM 文件夹（<x1/>）添加过扩展，请在 <x2/> 中删除该副本，然后改从其页面添加。只有从页面安装的扩展才会自动更新。"
+  },
   "b88bda5a82ad2252": {
    "source": "Each command's outcome goes into the torrent's event log; hover its <g1>Status</g1> cell in the list to read it.",
    "text": "每条命令的执行结果都会记录在种子的事件日志中；将鼠标悬停在列表中的<g1>状态</g1>单元格上即可查看。"
@@ -13114,10 +13126,6 @@
    "source": "runs DDM with its list, categories, queues, Scheduler, speed limits and torrents, but no window. Its folders and port come from flags or the environment. It stops cleanly, saving its list, when the system stops it. It runs on any Linux machine with DDM installed, and on Windows and macOS the same way.",
    "text": "运行 DDM 时，它会保留下载列表、分类、队列、计划程序、速度限制和种子功能，但不会显示窗口。其文件夹和端口由标志或环境变量决定。当系统停止它时，它会干净地停止并保存其列表。它可以在任何安装了 DDM 的 Linux 机器上运行，在 Windows 和 macOS 上也以同样的方式运行。"
   },
-  "bdbc8e0251ce76a9": {
-   "source": "Add the extension to each browser you use, as below. Chrome, Edge, Brave, Opera and Vivaldi take it from the Chrome Web Store. For Firefox (until addons.mozilla.org lists it) and for a browser that can't use its store, it also comes with DDM, in the <x1/> folder where DDM is installed, and as its own download with every release. Until a browser's extension has reached DDM, DDM's <g2>Add Dannex Download Manager to your browser</g2> window opens at each start (and from the setup's last page, <g3>Add Dannex Download Manager to my browser</g3>): it lists the browsers it found, and <g4>Add the extension</g4> opens its page in the store (Firefox: <g5>Show me how</g5> opens these steps). <g6>Don't ask again</g6> stops the window.",
-   "text": "请为您使用的每个浏览器添加扩展，步骤见下。Chrome、Edge、Brave、Opera 和 Vivaldi 从 Chrome 网上应用店获取。Firefox（在 addons.mozilla.org 上架之前）以及无法使用其商店的浏览器，可使用随 DDM 提供的扩展：它位于 DDM 安装位置的 <x1/> 文件夹中，每个版本也单独提供下载。在某个浏览器的扩展连上 DDM 之前，DDM 的<g2>将 Dannex Download Manager 添加到您的浏览器</g2>窗口会在每次启动时打开（也会出现在安装程序的最后一页，<g3>将 Dannex Download Manager 添加到我的浏览器</g3>）：它列出找到的浏览器，<g4>添加扩展</g4>会在该浏览器中打开扩展在商店里的页面（Firefox：<g5>向我展示如何操作</g5>会打开这些步骤）。<g6>不再询问</g6>可停止弹出该窗口。"
-  },
   "bdc9de810562c363": {
    "source": "The MCP server (<x1/>): AI assistants list, add and control the running app's downloads through the automation API",
    "text": "MCP 服务器（<x1/>）：AI 助手通过自动化 API 列出、添加和控制正在运行的应用的下载"
@@ -13249,10 +13257,6 @@
   "bfddd3c4fca8b893": {
    "source": "An option",
    "text": "可选"
-  },
-  "bff6b5c6e5ab99f7": {
-   "source": "Firefox, Google Chrome, Microsoft Edge, Brave, Opera and Vivaldi, through the DDM browser extension (from the Chrome Web Store; for Firefox it comes with DDM, until addons.mozilla.org lists it), and browsers built on them: Zen and LibreWolf, Helium. The extension hands downloads to DDM with their cookies and referrer, so files behind a sign-in still work, and it adds <g1>Download with DDM</g1> to the right-click menu and a <g2>Download video</g2> button over videos. See <g3>Browser integration</g3>.",
-   "text": "Firefox、Google Chrome、Microsoft Edge、Brave、Opera 和 Vivaldi，通过 DDM 浏览器扩展使用（Chrome 版来自 Chrome 网上应用店；Firefox 版随 DDM 一起提供，直到 addons.mozilla.org 上架），以及基于它们的浏览器：Zen、LibreWolf 和 Helium。扩展会把下载连同 Cookie 和来源页一起交给 DDM，所以需要登录才能下载的文件也能正常下载；它还会在右键菜单中加入<g1>使用 DDM 下载</g1>，并在视频上方加入<g2>下载视频</g2>按钮。参见<g3>浏览器集成</g3>。"
   },
   "bffdc103f06c4113": {
    "source": "In the download's progress window, open the <g1>Speed Limiter</g1> tab:",
@@ -15854,10 +15858,6 @@
    "source": "DDM downloads the file itself, as it was uploaded (a video comes in its own format, not the player's copy), with its real name and size, over several connections, and it can resume. For a large file, Drive shows a page that says it <g1>can't scan this file for viruses</g1>; DDM goes past it as <g2>Download anyway</g2> does.",
    "text": "DDM 会下载文件本身，也就是上传时的文件（视频会以自身格式下载，而不是播放器中的副本），并使用文件的实际名称和大小。下载会通过多个连接进行，也可以恢复。对于大文件，Drive 会显示“<g1>无法扫描此文件是否含有病毒</g1>”的提示页面；DDM 会像点击<g2>仍然下载</g2>一样跳过此页面。"
   },
-  "e51927fb33202c0c": {
-   "source": "Install DDM with its setup and keep <g1>Set up browser integration</g1> ticked. Then add the extension: Chrome, Edge, Brave, Opera and Vivaldi take it from the Chrome Web Store, and the browser keeps it updated; DDM's <g2>Add Dannex Download Manager to your browser</g2> window opens its page in each. Firefox 140 or later takes the copy that comes with DDM, until addons.mozilla.org lists it.",
-   "text": "用安装程序安装 DDM，并保持勾选<g1>设置浏览器集成</g1>。然后添加扩展：Chrome、Edge、Brave、Opera 和 Vivaldi 从 Chrome 网上应用店获取，由浏览器负责更新；DDM 的<g2>将 Dannex Download Manager 添加到您的浏览器</g2>窗口会在各浏览器中打开对应页面。Firefox 140 或更高版本使用随 DDM 提供的副本，直到 addons.mozilla.org 上架。"
-  },
   "e519f7b9ebe9437b": {
    "source": "If the site asks for a user name and password, type them under <g1>Login and cookies</g1>. A site that needs you signed in with its own page takes the <g2>Cookies</g2> your browser sends it, written as the browser sends them: <x3/>. The login and the cookies are sent to the start address's site only, never to another site its pages link to. A login saved in <g4>Options → Sites Logins</g4> for that site is used too.",
    "text": "如果站点要求用户名和密码，请在<g1>登录信息和 Cookie</g1>下输入。需要您通过其自己的页面登录的站点，会使用您的浏览器发送给它的 <g2>Cookie</g2>，其写法与浏览器发送时相同：<x3/>。登录信息和 Cookie 仅发送到起始地址所在的站点，绝不会发送到其页面链接指向的其他站点。在<g4>选项 → 站点登录</g4>中为该站点保存的登录信息也会被使用。"
@@ -16074,10 +16074,6 @@
    "source": "<g1>The portable copy</g1> (<x2/>), which runs from any folder.",
    "text": "<g1>便携版</g1> (<x2/>)，可从任何文件夹运行。"
   },
-  "e7c1cc7c638999e2": {
-   "source": "An add-on loaded with <g1>Load Temporary Add-on</g1> (from <x2/>) is removed when Firefox closes; its status page says so. Until Dannex's add-on is on addons.mozilla.org (on its way), Firefox Developer Edition, Nightly and ESR can keep it: set <x3/> to <x4/> in <x5/> and install <x6/> with <g7>Install Add-on From File…</g7> in <x8/> (<g9>Browser integration</g9>). Once it is listed there, install it from its page instead: Firefox keeps that one, and updates it.",
-   "text": "通过<g1>临时载入附加组件</g1>（来自 <x2/>）加载的附加组件会在 Firefox 关闭时被移除；其状态页对此有说明。在 Dannex 的附加组件上架 addons.mozilla.org（即将上线）之前，Firefox Developer Edition、Nightly 和 ESR 可以保留它：在 <x5/> 中将 <x3/> 设为 <x4/>，并在 <x8/>（<g9>浏览器集成</g9>）中使用<g7>从文件安装附加组件…</g7>安装 <x6/>。上架之后，请改为从其页面安装：Firefox 会保留该版本并自行更新。"
-  },
   "e7c1fe00134f85f4": {
    "source": "<g1>Download rules</g1> tab: a rule adds the torrents of new articles whose titles it matches, without asking.",
    "text": "<g1>下载规则</g1>选项卡：规则会自动添加标题符合条件的新文章中的种子，无需确认。"
@@ -16181,10 +16177,6 @@
   "e910473cbdd4ef18": {
    "source": "<g1>Site grabber</g1> explores a web site from a page you give it, follows its links a few levels deep, and lists the files it finds: every picture of a gallery, the PDFs of a documentation site, the recordings of a podcast's pages, or the whole site to read offline. You tick the ones you want and DDM downloads them like any other download, as one batch.",
    "text": "<g1>站点抓取器</g1>会从您给定的页面开始探索网站，沿其链接向下探索几层，并列出找到的文件：图库的每一张图片、文档网站的 PDF、播客页面的录音，或整个网站以供离线阅读。您勾选想要的文件，DDM 会像任何其他下载一样，将它们作为一批下载。"
-  },
-  "e929c164dcedda97": {
-   "source": "Firefox, Google Chrome, Microsoft Edge, Brave, Opera and Vivaldi, through the DDM browser extension (from the Chrome Web Store; for Firefox it comes with DDM, until addons.mozilla.org lists it), and browsers built on them: Zen and LibreWolf, Helium. The extension hands downloads to DDM with their cookies and referrer, so files behind a sign-in still work, and it adds Download with DDM to the right-click menu and a Download video button over videos. See Browser integration.",
-   "text": "Firefox、Google Chrome、Microsoft Edge、Brave、Opera 和 Vivaldi，通过 DDM 浏览器扩展使用（Chrome 版来自 Chrome 网上应用店；Firefox 版随 DDM 一起提供，直到 addons.mozilla.org 上架），以及基于它们的浏览器：Zen、LibreWolf 和 Helium。扩展会把下载连同 Cookie 和来源页一起交给 DDM，所以需要登录才能下载的文件也能正常下载；它还会在右键菜单中加入使用 DDM 下载，并在视频上方加入下载视频按钮。参见浏览器集成。"
   },
   "e92ba52ec25d5e48": {
    "source": "The other videos, by title (\"The.Film.2019.1080p\" shows as <g1>The Film</g1>, 2019).",
@@ -16713,14 +16705,6 @@
   "f1a139c4c06b82a9": {
    "source": "Pairs: <x1/> (<x2/> the device's own, <x3/> this DDM's, as its mDNS records' <x4/>)",
    "text": "配对：<x1/>（<x2/> 为设备自身信息，<x3/> 为此 DDM 的信息，即其 mDNS 记录中的 <x4/>）"
-  },
-  "f1a5eec90d13f5d3": {
-   "source": "Android 6 and later, on every processor, phones and tablets. The app is about 43 MB. It isn't on Google Play yet, so Play Protect may ask before installing it: choose <g1>Install anyway</g1>.",
-   "text": "适用于所有处理器的 Android 6 及更高版本手机和平板。应用约 43 MB。目前尚未上架 Google Play，因此安装前 Play 保护可能会提示，此时请选择<g1>仍然安装</g1>。"
-  },
-  "f1ab20f2531281c0": {
-   "source": "Install DDM with the setup and keep Set up browser integration ticked. In Chrome, Edge, Brave, Opera and Vivaldi, add the extension from the Chrome Web Store: DDM's Add Dannex Download Manager to your browser window opens its page, where Add to Chrome installs it, and the browser keeps it up to date. Firefox installs only add-ons Mozilla has signed, so until Dannex's is on addons.mozilla.org it takes the file extension\\ddm-firefox.xpi in Firefox Developer Edition, Nightly or ESR, or until Firefox closes in any Firefox. The tutorial walks through each.",
-   "text": "用安装程序安装 DDM，并保持勾选设置浏览器集成。在 Chrome、Edge、Brave、Opera 和 Vivaldi 中，从 Chrome 网上应用店添加扩展：DDM 的将 Dannex Download Manager 添加到您的浏览器窗口会打开扩展页面，点击添加至 Chrome即可安装，之后由浏览器负责更新。Firefox 只安装经 Mozilla 签名的附加组件，所以在 Dannex 的扩展登上 addons.mozilla.org 之前，需要在 Firefox Developer Edition、Nightly 或 ESR 中安装文件 extension\\ddm-firefox.xpi，或者在任何 Firefox 中安装，直到 Firefox 关闭为止。教程会逐一带您操作。"
   },
   "f1b78c765ed86557": {
    "source": "FTP downloads work like web downloads: several connections at once, pause and resume, and the same progress window.",
