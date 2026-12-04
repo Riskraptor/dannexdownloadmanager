@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Dannex Download Manager — download anything at full speed, free</title>
-  <meta name="description" content="A free, open-source download manager for Windows, Linux and Mac. Files, videos, music and torrents, caught from your browser and fetched over several connections at once. No ads, no trial, no sign-up.">
+  <title>Dannex Download Manager — download anything at full speed, free, 5× faster than IDM in our lab</title>
+  <meta name="description" content="A free, open-source download manager for Windows, Linux, Mac and Android. Files, videos, music and torrents, caught from your browser and fetched over several connections at once: five times faster than IDM on a 1 GiB download in our lab. No ads, no trial, no sign-up.">
   <meta name="theme-color" content="#111842">
   <meta name="color-scheme" content="light dark">
   <link rel="canonical" href="{{SITE}}/">
@@ -12,7 +12,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Dannex Download Manager">
   <meta property="og:title" content="Dannex Download Manager — download anything at full speed">
-  <meta property="og:description" content="Files, videos, music and torrents, faster and free. A browser extension in the Chrome Web Store, ten themes, {{LANGS}} languages.">
+  <meta property="og:description" content="Files, videos, music and torrents, faster and free, on your computer and your Android phone. Browser extensions for Chrome and Firefox, ten themes, {{LANGS}} languages.">
   <meta property="og:url" content="{{SITE}}/">
   <meta property="og:image" content="{{SITE}}/assets/social.png">
   <meta property="og:image:width" content="1280">
@@ -45,13 +45,23 @@
           <h1 class="rails" id="hero-title"><span class="rail">Download anything</span> <span class="rail">at full speed</span></h1>
         </div>
         <div class="box-office">
-          <p class="facade-sub">Files, videos, music and torrents, caught from your browser and fetched over several connections at once. Free, with no ads, no trial and no sign-up.</p>
+          <p class="facade-sub">Files, videos, music and torrents, caught from your browser and fetched over several connections at once, on your computer and now on your Android phone. Free, with no ads, no trial and no sign-up.</p>
           <div class="office-act">
             <!--@split-->
             <!--@if-cws--><a class="btn btn-store" href="{{CWS}}"><img src="/assets/browsers/chrome.svg" width="22" height="22" alt=""> Add to Chrome</a><!--@else--><a class="btn btn-store" href="/download.html#extension"><img src="/assets/browsers/chrome.svg" width="22" height="22" alt=""> Get the browser extension</a><!--/@if-cws-->
           </div>
-          <p class="facade-fine">Windows 10 and 11 · <a href="/download.html#linux">Linux</a> · <a href="/download.html#macos">Mac</a> to try · version {{VERSION}}</p>
+          <p class="facade-fine">Windows 10 and 11 · <a href="/download.html#linux">Linux</a> · <a href="/android.html">Android</a> · <a href="/download.html#macos">Mac</a> to try · version {{VERSION}}</p>
           <p class="fine" data-mobile-note hidden>It's a program for your computer: open this page there to download it.</p>
+          <!-- The running time that proves it, on a small felt board with its source line. -->
+          <figure class="clock">
+            <figcaption class="clock-cap">1 GiB over a fast link, on the clock</figcaption>
+            <ol class="clock-runs" role="list">
+              <li class="clock-run ours"><b>DDM</b><span class="clock-bar" style="--t: .185"></span><span class="clock-time">1.0 s</span></li>
+              <li class="clock-run"><b translate="no">IDM 6.42</b><span class="clock-bar" style="--t: 1"></span><span class="clock-time">5.5 s</span></li>
+            </ol>
+            <p class="clock-x"><b><bdi>5.4×</bdi></b> <span>faster than IDM</span></p>
+            <p class="clock-src">Median of alternating runs, both at their defaults, October 2026. Faster in all seven tests: <a href="/benchmark.html#report">the report</a></p>
+          </figure>
         </div>
         <figure class="screen" data-lightbox>
           <div class="screen-frame">
@@ -65,8 +75,47 @@
       <!--@os-data-->
     </section>
 
+    <!-- Premieres: what just opened. The phone app on its own one-sheet, the new version's
+         features on a night playbill. A 2.3 picture can take a .bill-art figure in its entry. -->
+    <section class="lobby premieres" id="new" aria-labelledby="new-title">
+      <div class="wrap">
+        <header class="sec-head">
+          <h2 id="new-title">New this season</h2>
+          <p>DDM on your phone, and version 2.3 on your computer. Here is what just opened.</p>
+        </header>
+        <div class="premiere-grid">
+          <article class="poster poster-phone" aria-labelledby="p-phone">
+            <h3 class="poster-title" id="p-phone">DDM in your pocket</h3>
+            <p class="poster-line">The Android app downloads on the phone, plays torrents as they arrive, and reaches your computer's DDM from anywhere. Pair the two with one scan.</p>
+            <figure class="phones" data-lightbox>
+              <img src="/assets/screens/android-share.webp" width="468" height="987" loading="lazy" alt="Share, then Download with DDM, from another app: a video's link, saved to Download/Dannex on this phone.">
+              <img src="/assets/screens/android-downloads.webp" width="468" height="987" loading="lazy" alt="DDM for Android's Downloads: a video downloading at 1.3 MB/s with 36 seconds left.">
+              <img src="/assets/screens/android-computers.webp" width="468" height="987" loading="lazy" alt="The Computers tab in dark mode: Pair a computer, with the three steps to take on the computer.">
+            </figure>
+            <p class="credits"><span class="credits-role">Android 6 and later</span> <b>phones and tablets</b> <span class="credits-role">free, no account</span></p>
+            <a class="poster-more" href="/android.html">DDM for Android</a>
+          </article>
+
+          <div class="playbill">
+            <h3 class="playbill-title">Opening in 2.3</h3>
+            <ul class="bill" role="list">
+              <li><h4><a href="/help/video.html#how-a-video-comes-down">YouTube at full speed</a></h4><p>DDM takes a video's own file before its stream: several connections at once, and about a third of the size of YouTube's 1080p "Premium" stream.</p></li>
+              <li><h4><a href="/help/video.html#subtitles">Several subtitles at once</a></h4><p>Tick every language you want, the uploader's and the automatic ones together, never the site's machine translations.</p></li>
+              <li><h4><a href="/help/library.html">The Library, all in one view</a></h4><p>Every video and song once, with a filter for movies, series, music, videos and podcasts, an order and a search box.</p></li>
+              <li><h4><a href="/help/library.html#the-dannex-player-for-every-video">Dannex Player, rebuilt</a></h4><p>Every button answers, a playlist at the side (F8), menus for speed, subtitles and sound tracks, and a larger Play.</p></li>
+              <li><h4><a href="/help/download-list.html#opening-a-download">Redownload replaces</a></h4><p>A finished file downloaded again takes its own name back, as in IDM. The old one stays until the new copy is complete.</p></li>
+              <li><h4><a href="/help/adding-downloads.html#when-the-address-is-already-in-the-list">Windows the way IDM has them</a></h4><p>Download complete stays on top until you close it, without taking your typing. A link added twice offers the file you have.</p></li>
+              <li><h4><a href="/help/adding-downloads.html#drag-and-drop">A steadier drop target</a></h4><p>It no longer shakes as you drag it, comes in three sizes, and has Stop All, the Speed Limiter and Exit in its menu.</p></li>
+              <li><h4><a href="/help/browser-integration.html">Off means off</a></h4><p>Turn the extension off and the buttons over videos and players go too, at once, in every open tab.</p></li>
+            </ul>
+            <a class="poster-more playbill-more" href="/news.html">Everything that changed, version by version</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- The lobby: what is showing, as one-sheets in their light boxes. -->
-    <section class="lobby" id="whats-on" aria-labelledby="bill-title">
+    <section class="lobby lobby-main" id="whats-on" aria-labelledby="bill-title">
       <div class="wrap">
         <header class="sec-head">
           <h2 id="bill-title">Everything you download, in one place</h2>
@@ -81,7 +130,7 @@
               <img class="for-dark" src="/help/images/help/video-qualities-dark.webp" width="625" height="520" loading="lazy" alt="Download video from a page: a page's qualities, a 360p MP4 and the sound alone as M4A, with their sizes.">
             </figure>
             <p class="credits"><span class="credits-role">Works on</span> <b translate="no">YouTube</b> <b translate="no">YouTube Music</b> <b translate="no">Vimeo</b> <b translate="no">SoundCloud</b> <b translate="no">Bandcamp</b> <b translate="no">Mixcloud</b> <span class="credits-role">and thousands of other sites</span></p>
-            <p class="poster-note">TikTok, X and internet radio join them, and music players get a button of their own.</p>
+            <p class="poster-note">TikTok, X and internet radio join them, music players get a button of their own, and subtitles come in as many languages as you tick.</p>
             <p class="poster-note">Copy-protected music and films, such as Spotify's or Netflix's, can't be saved, and DDM says so.</p>
             <a class="poster-more" href="/features/video.html">How video downloads work</a>
           </article>
@@ -130,7 +179,7 @@
             <li><a href="/features/scheduler.html"><b>Downloads overnight</b><span>Queues that start at 2 a.m. and switch the computer off when they're done</span></a></li>
             <li><a href="/features/speed-limiter.html"><b>A speed limit</b><span>Leave room on the line for everything else</span></a></li>
             <li><a href="/features/import-idm.html"><b>Your IDM list</b><span>Brought over in one step, addresses and all</span></a></li>
-            <li><a href="/android.html"><b>DDM for Android</b><span>Downloads on your phone, and your computer's DDM from anywhere</span></a></li>
+            <li><a href="/help/library.html"><b>Your Library</b><span>Films, series and music sorted for you, with Continue watching</span></a></li>
             <li><a href="/features/languages.html"><b>{{LANGS}} languages</b><span>Every one Windows 11 offers, right to left too</span></a></li>
             <li><a href="/features/acceleration.html"><b>Resume after a crash</b><span>A dropped line or a restart picks up where it stopped</span></a></li>
           </ul>
@@ -147,8 +196,8 @@
             <img class="arch-logo" src="/assets/browsers/chrome.svg" width="56" height="56" alt="">
             <h2 id="ext-title">Add DDM to your browser</h2>
             <p>The extension hands your browser's downloads to DDM, adds Download with DDM to the right-click menu, and puts the Download button on videos and music.</p>
-            <!--@if-cws--><a class="btn btn-store btn-big" href="{{CWS}}"><img src="/assets/browsers/chrome.svg" width="24" height="24" alt=""> Add to Chrome, free</a>
-            <p class="arch-fine">From the Chrome Web Store, for Chrome, Edge, Brave, Opera and Vivaldi. Firefox: the add-on comes with the app (<a href="/help/browser-integration.html#firefox">how</a>).</p><!--@else--><a class="btn btn-store btn-big" href="/download.html#extension"><img src="/assets/browsers/chrome.svg" width="24" height="24" alt=""> Get the extension</a>
+            <!--@if-cws--><div class="arch-acts"><a class="btn btn-store btn-big" href="{{CWS}}"><img src="/assets/browsers/chrome.svg" width="24" height="24" alt=""> Add to Chrome, free</a><!--@if-amo--><a class="btn btn-store btn-big" href="{{AMO}}"><img src="/assets/browsers/firefox.svg" width="24" height="24" alt=""> Add to Firefox, free</a><!--/@if-amo--></div>
+            <p class="arch-fine">From the Chrome Web Store for Chrome, Edge, Brave, Opera and Vivaldi<!--@if-amo-->, and from Firefox Add-ons for Firefox<!--/@if-amo-->. Your browser keeps it up to date.</p><!--@else--><a class="btn btn-store btn-big" href="/download.html#extension"><img src="/assets/browsers/chrome.svg" width="24" height="24" alt=""> Get the extension</a>
             <p class="arch-fine">It comes with the app, for Chrome, Edge, Brave, Opera, Vivaldi and Firefox (<a href="/help/guide-catch-browser-downloads.html">how to add it</a>).</p><!--/@if-cws-->
             <ul class="browser-row" role="list" translate="no">
               <li><img src="/assets/browsers/chrome.svg" width="26" height="26" alt="">Chrome</li>
@@ -167,21 +216,25 @@
     <section class="speed" id="speed" aria-labelledby="speed-title">
       <div class="wrap">
         <header class="sec-head">
-          <h2 id="speed-title">Clocked against IDM 6.42</h2>
-          <p>Both programs on the same PC, the same download from the same test server, in turns. DDM finished first in every test we ran.</p>
+          <h2 id="speed-title">Faster than IDM in all seven tests</h2>
+          <p>IDM 6.42 and DDM at their defaults, on the same PC, downloading the same files from the same test server, in turns. A gigabyte took DDM one second and IDM five and a half.</p>
         </header>
         <div class="boards">
-          <figure class="board">
+          <figure class="board board-race" id="against-idm">
             <table>
-              <caption>Against IDM 6.42 · October 2026</caption>
-              <thead><tr><th scope="col">The download</th><th scope="col">DDM</th><th scope="col" translate="no">IDM</th></tr></thead>
+              <caption>IDM 6.42 against DDM · October 2026</caption>
+              <thead><tr><th scope="col">The download</th><th scope="col">DDM</th><th scope="col" translate="no">IDM</th><th scope="col">Faster</th></tr></thead>
               <tbody>
-                <tr><th scope="row">1 GiB over a fast link</th><td class="ours">1.0 s</td><td>5.5 s</td></tr>
-                <tr><th scope="row">A 256 KiB file</th><td class="ours">0.03 s</td><td>3.1 s</td></tr>
-                <tr><th scope="row">A server that allows 2 connections</th><td class="ours">12.6 s <small>on 2 connections</small></td><td>15.9 s <small>after opening 480</small></td></tr>
+                <tr><th scope="row">1 GiB over a fast link</th><td class="ours">1.0 s</td><td>5.5 s</td><td class="x"><bdi>5.4×</bdi></td></tr>
+                <tr><th scope="row">50 MiB, every second connection cut</th><td class="ours">1.6 s</td><td>5.4 s</td><td class="x"><bdi>3.3×</bdi></td></tr>
+                <tr><th scope="row">32 MiB, one connection in three crawls</th><td class="ours">3.4 s</td><td>7.2 s</td><td class="x"><bdi>2.1×</bdi></td></tr>
+                <tr><th scope="row">100 MiB from a server 150 ms away</th><td class="ours">3.8 s</td><td>7.6 s</td><td class="x"><bdi>2.0×</bdi></td></tr>
+                <tr><th scope="row">100 MiB at 2 MB/s a connection</th><td class="ours">6.3 s</td><td>10.2 s</td><td class="x"><bdi>1.6×</bdi></td></tr>
+                <tr><th scope="row">50 MiB, a server that allows 2 connections</th><td class="ours">12.6 s</td><td>15.9 s</td><td class="x"><bdi>1.3×</bdi></td></tr>
+                <tr><th scope="row">A 256 KiB file</th><td class="ours">0.03 s</td><td>3.1 s</td><td class="x"><bdi>106×</bdi></td></tr>
               </tbody>
             </table>
-            <figcaption>Medians of alternating runs, measured on the server's own log. <a href="/benchmark.html">Every run and the raw data</a></figcaption>
+            <figcaption>Medians of alternating runs on one Windows 11 PC, timed on the test server's own log. Much of IDM's extra time is its start, about three seconds before the first byte. <a href="/benchmark.html#report">The full report: every run, the PC, the raw data</a></figcaption>
           </figure>
           <figure class="board board-new">
             <table>
@@ -218,6 +271,7 @@
               <tr><th scope="row">Tracking</th><td>None in the app</td></tr>
               <tr><th scope="row">Source code</th><td><a href="{{REPO}}">Open, on GitHub</a></td></tr>
               <tr><th scope="row">Languages</th><td>{{LANGS}}, right to left too</td></tr>
+              <tr><th scope="row">Phone app</th><td>Free too, <a href="/android.html">for Android</a></td></tr>
             </tbody>
           </table>
           <figcaption>Licence: GNU GPL 3.0. Every file is built by GitHub Actions and listed with its <a href="/download.html#check-your-download">SHA-256 checksum</a>.</figcaption>
@@ -234,7 +288,7 @@
         <div class="booth">
           <div class="booth-window">
             <!--@split-->
-            <p class="booth-fine">Version {{VERSION}} · Windows 10 and 11, Linux, and Mac to try · free, nothing to sign</p>
+            <p class="booth-fine">Version {{VERSION}} · Windows 10 and 11, Linux, Android, and Mac to try · free, nothing to sign</p>
           </div>
         </div>
         <ul class="finale-links" role="list">

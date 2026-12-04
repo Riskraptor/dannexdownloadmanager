@@ -27,20 +27,27 @@
 <body>
   <!--@header-->
   <main id="main">
-    <!-- The box office for the phone: the app's file, then how to install it and pair it. -->
-    <section class="page-head office-head">
-      <div class="wrap">
-        <ol class="crumbs" aria-label="Breadcrumb"><li><a href="/">Home</a></li><li><a href="/download.html">Download</a></li><li aria-current="page">Android</li></ol>
-        <h1>DDM for Android</h1>
-        <p class="lede">Downloads, torrents and Dannex Player on your phone, and your computer's DDM from anywhere. Free: no ads, no sign-up.</p>
-        <div class="ticket-window">
-          <a class="btn btn-go btn-huge" href="{{FILE_APK}}">
-            <svg class="os-ico" aria-hidden="true"><use href="#os-android"/></svg>
-            <span>Download for Android</span>
-          </a>
-          <p class="ticket-meta">dannex-android.apk · Android 6 and later, phones and tablets</p>
-          <p class="ticket-ver">Version {{VERSION}} · <a href="/news.html">what's new</a> · <a href="/download.html">DDM for your computer</a></p>
+    <!-- The box office for the phone: the app's file beside the real phone screens. -->
+    <section class="page-head office-head phone-head">
+      <div class="wrap phone-head-inner">
+        <div class="phone-head-text">
+          <ol class="crumbs" aria-label="Breadcrumb"><li><a href="/">Home</a></li><li><a href="/download.html">Download</a></li><li aria-current="page">Android</li></ol>
+          <h1>DDM for Android</h1>
+          <p class="lede">Downloads, torrents and Dannex Player on your phone, and your computer's DDM from anywhere. Free: no ads, no sign-up.</p>
+          <div class="ticket-window">
+            <a class="btn btn-go btn-huge" href="{{FILE_APK}}">
+              <svg class="os-ico" aria-hidden="true"><use href="#os-android"/></svg>
+              <span>Download for Android</span>
+            </a>
+            <p class="ticket-meta">dannex-android.apk · Android 6 and later, phones and tablets</p>
+            <p class="ticket-ver">Version {{VERSION}} · <a href="/news.html">what's new</a> · <a href="/download.html">DDM for your computer</a></p>
+          </div>
         </div>
+        <figure class="phones phones-head" data-lightbox>
+          <img src="/assets/screens/android-share.webp" width="468" height="987" alt="Share, then Download with DDM, from another app: a video's link, saved to Download/Dannex on this phone.">
+          <img src="/assets/screens/android-downloads.webp" width="468" height="987" alt="DDM for Android's Downloads tab: a video downloading at 1.3 MB/s with 36 seconds left, and another whose file is gone.">
+          <img src="/assets/screens/android-computers.webp" width="468" height="987" alt="The Computers tab in dark mode: Pair a computer, with the three steps to take on the computer.">
+        </figure>
       </div>
     </section>
 
@@ -55,29 +62,52 @@
       </div>
     </section>
 
+    <!-- What plays on the phone, and what opens in 2.3: two playbills side by side. -->
+    <section class="sec" id="on-the-phone" aria-labelledby="phone-title">
+      <div class="wrap">
+        <header class="sec-head">
+          <h2 id="phone-title">A download manager in your pocket</h2>
+          <p>Everything DDM does on the phone itself, and everything it does with the DDM on your computer.</p>
+        </header>
+        <div class="phone-bills">
+          <div class="playbill">
+            <h3 class="playbill-title">Now playing</h3>
+            <ul class="bill bill-one" role="list">
+              <li><h4>Downloads on the phone</h4><p>Several connections each, resumed after a restart, on Wi-Fi only if you like, on a schedule, into a folder for each kind of file.</p></li>
+              <li><h4>Torrents that play</h4><p>A film starts in Dannex Player while the rest comes in, with gestures, subtitles and picture in picture.</p></li>
+              <li><h4>Share → DDM in any app</h4><p>Your browser, YouTube, TikTok: download it on the phone, or send it to your computer.</p></li>
+              <li><h4>Your computer, from anywhere</h4><p>Add downloads to it, search its torrents and play its downloads, at home or on mobile data, with nothing to set up.</p></li>
+              <li><h4>Files both ways</h4><p>The phone sends files to the computer, resumed after a drop; the computer sends files and links to the phone, which gets them when it's back.</p></li>
+              <li><h4>A widget and a tile</h4><p>A home screen widget, a Quick Settings tile, and updates that download by themselves and install with a tap.</p></li>
+            </ul>
+          </div>
+          <div class="playbill">
+            <h3 class="playbill-title">Opening in 2.3</h3>
+            <ul class="bill bill-one" role="list">
+              <li><h4>A look of its own</h4><p>A night sky, titles in DDM's own lettering, and a comet that crosses a download's bar, faster as it goes faster. Light and dark, large text, right to left. (The pictures on this page show the app before it.)</p></li>
+              <li><h4>The Now panel</h4><p>The speed large, how much is left and for how long, and Pause all or Resume all, above downloads grouped by day.</p></li>
+              <li><h4>Sending as one clear flow</h4><p>A computer that is away is said before anything goes, with Send when it's back. Each file says where it is, down to "Saved on Studio PC in Downloads".</p></li>
+              <li><h4>Computers say where they stand</h4><p>Connected, away since a time, or not reached since pairing, and the fix: join its Wi-Fi, try again, pair again.</p></li>
+              <li><h4>Files arrive once</h4><p>A file or a link sent from the computer is saved once, even when the phone hears of it twice.</p></li>
+              <li><h4>Nothing jumps</h4><p>Rows keep their place and height while you tick, delete or share, and notices slide in instead of pushing the list.</p></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <div class="wrap narrow prose page-body">
-      <ul class="pics" role="list">
-        <li><figure class="shot"><img src="/assets/screens/android-downloads.webp" width="468" height="987" loading="lazy" alt="DDM for Android's Downloads tab: a video downloading at 1.3 MB/s with 36 seconds left, and another whose file is gone."><figcaption>Downloads on the phone, with their speed and time left.</figcaption></figure></li>
-        <li><figure class="shot"><img src="/assets/screens/android-share.webp" width="468" height="987" loading="lazy" alt="The Download with DDM sheet from another app's Share: a video's link, saved to Download/Dannex on this phone."><figcaption>Share → DDM in any app: on this phone, or on your computer.</figcaption></figure></li>
-        <li><figure class="shot"><img src="/assets/screens/android-computers.webp" width="468" height="987" loading="lazy" alt="The Computers tab in dark mode: Pair a computer, with the three steps to take on the computer."><figcaption>Pairing a computer: three steps there, one scan here.</figcaption></figure></li>
-      </ul>
-
-      <h2>What it does</h2>
-      <ul>
-        <li><b>Downloads on the phone</b>: several connections each, resumed after a restart, on Wi-Fi only if you like, on a schedule, into a folder for each kind of file.</li>
-        <li><b>Torrents</b> that play while they download, in <b>Dannex Player</b>: gestures, subtitles, picture in picture.</li>
-        <li><b>Share → DDM</b> in any app (your browser, YouTube, TikTok): download it on the phone, or send it to your computer.</li>
-        <li><b>Your computer, from anywhere</b>: add downloads to it, search its torrents, play its downloads, and send files both ways, at home or on mobile data, with nothing to set up.</li>
-      </ul>
-
-      <h2>Which phones</h2>
+      <h2 id="which-phones">Which phones</h2>
       <p>Android 6 and later, on every processor, phones and tablets. The app is about 43 MB. It isn't on Google Play yet, so Google Play Protect may recommend scanning it first, when you install it and when it updates: choose <b>Scan app</b>, then <b>Install</b> once it says the app looks safe.</p>
 
-      <h2>Updates</h2>
+      <h2 id="updates">Updates</h2>
       <p>The app looks for a new version on GitHub once a day, if you allow it, downloads it by itself on Wi-Fi, and installs it with a tap on its notification; your downloads go on afterwards. Android installs an update only when it carries the same signature as the app you have.</p>
 
-      <h2>Your files stay yours</h2>
+      <h2 id="privacy">Your files stay yours</h2>
       <p>The phone talks only to the computers you pair. Away from home it reaches them directly when it can, else through a relay that passes only encrypted data along. There's no account to make.</p>
+
+      <h2 id="pairing">Pairing, step by step</h2>
+      <p>The help's <a href="/help/remote-control.html">Remote control</a> page shows each step, what the phone can do with a paired computer, and what to do when it can't reach it.</p>
 
       <div class="cta-band"><p>Something not working? We'd like to know.</p><a class="btn btn-line" href="{{REPO}}/issues">Report a problem</a></div>
     </div>

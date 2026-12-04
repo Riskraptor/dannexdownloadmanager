@@ -103,7 +103,7 @@
 
 /* Night surfaces: everything inside takes the lit inks, so no component needs a night variant of
    its own. A new night surface joins this list. */
-.top, .facade, .page-head, .poster, .board, .arch, .finale, .foot, .feature-credits, .lang-head, .prog-name, .lost, .timetable {
+.top, .facade, .page-head, .poster, .board, .arch, .finale, .foot, .feature-credits, .lang-head, .prog-name, .lost, .timetable, .clock, .playbill {
   --ink: var(--on-night); --ink-2: var(--on-night-2); --ink-3: var(--on-night-3);
   --line: var(--night-line); --rule: var(--amber); --link: var(--amber); --focus: var(--amber);
   --paper: var(--night); --paper-2: #27357a;

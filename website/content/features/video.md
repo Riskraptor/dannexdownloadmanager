@@ -26,6 +26,10 @@ The list shows each quality with its size, best first, and the sound alone at th
 **Save to** and **File name**, then click **Download Now**, or **Later** to put it in the list
 for later. The video gets its own row and progress window, like any other download.
 
+Where a site offers a video both as a file and as a stream, DDM takes the file: on YouTube that
+means full speed over several connections, and about a third of the size of its 1080p "Premium"
+stream.
+
 ## Two helpers, checked before use
 
 DDM doesn't do this alone, and doesn't pretend to. **yt-dlp** reads the page and downloads the
@@ -56,8 +60,9 @@ newest one at once.
 - **Playlists and channels**: paste a playlist's or a channel's address and the window lists its
   videos, all ticked. One quality applies to all of them, and they go into a folder named after
   the list. A channel is listed 50 videos at a time, with **Load more**.
-- **Subtitles**: the uploader's languages first, then the site's automatic captions. They are
-  saved beside the video, or put inside an MP4 or MKV file with ffmpeg.
+- **Subtitles**: tick as many languages as you want, the uploader's and the site's automatic
+  captions together, never the site's machine translations. They are saved beside the video, or
+  put inside an MP4 or MKV file with ffmpeg.
 - **The sound alone**: **Audio only MP3** at its best variable bitrate or at 320, 256, 192 or
   128 kbps, **Audio only OPUS**, and **Audio only FLAC**, with an honest note that FLAC can't
   add quality the site's sound doesn't have.
