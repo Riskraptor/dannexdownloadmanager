@@ -167,6 +167,7 @@ impl Default for Settings {
             builtin_categories: Vec::new(),
             drop_target: false,
             drop_target_pos: None,
+            drop_target_size: 1,
             toolbar_small: false,
             toolbar_labels: true,
             toolbar_buttons: Vec::new(),

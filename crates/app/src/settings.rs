@@ -357,6 +357,8 @@ pub struct Settings {
     /// Tasks → Show drop target: shown, and where (screen, logical points).
     pub drop_target: bool,
     pub drop_target_pos: Option<(i32, i32)>,
+    /// Its size from its right-click menu: 0 small, 1 medium (as before), 2 large.
+    pub drop_target_size: u8,
     /// View → Toolbar: small buttons (16-point icons, a lower band) rather than the large ones
     /// (32-point icons, the default).
     pub toolbar_small: bool,

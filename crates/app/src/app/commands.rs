@@ -36,6 +36,8 @@ pub(super) enum Cmd {
     /// Queue right-click → Edit queue (its files) / Schedule; Delete; Create new queue.
     /// Tasks → Show drop target (shown / hidden); the drop target's Show main window.
     ToggleDropTarget,
+    /// The drop target's menu → Size: 0 small, 1 medium, 2 large.
+    DropTargetSize(u8),
     ShowMain,
     /// Tasks → Export / Import (D-021): IDM's export file (.ef2) or a text file.
     Export {
@@ -841,6 +843,13 @@ impl App {
             Cmd::DeleteCategory(_) => {}
             Cmd::ToggleDropTarget => {
                 self.settings.drop_target = !self.settings.drop_target;
+                self.dirty = true;
+            }
+            Cmd::DropTargetSize(n) => {
+                self.settings.drop_target_size = n.min(2);
+                if let Some(d) = &mut self.drop_target {
+                    d.set_size(ctx, self.settings.drop_target_size);
+                }
                 self.dirty = true;
             }
             Cmd::ShowMain => self.show_window(ctx),

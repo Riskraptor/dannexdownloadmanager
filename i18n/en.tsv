@@ -8034,6 +8034,7 @@ menu	&Keyboard shortcuts	&Keyboard shortcuts
 #. the trailing ... means it opens a window: keep it
 menu	&Language...	&Language...
 #. menu command in the main window
+#. the drop target's menu → Size: its size on the screen
 #. View → Font: the download list's text larger, its rows taller
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 menu	&Large	&Large
@@ -8050,6 +8051,10 @@ menu	&Link grabber...	&Link grabber...
 #. the Search node's right-click menu: DDM looks at the DHT for torrents in the background (ticked while it does)
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 menu	&Look for torrents in the background	&Look for torrents in the background
+#. menu command in the main window
+#. the drop target's menu → Size: its size on the screen
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+menu	&Medium	&Medium
 #. menu command in the main window
 #. View → Font: the download list's text at the theme's own size (the default)
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
@@ -8115,6 +8120,7 @@ menu	&Settings...	&Settings...
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 menu	&Show hidden tabs	&Show hidden tabs
 #. menu command in the main window
+#. the drop target's menu → Size: its size on the screen
 #. View → Font: the download list's text smaller than the theme's
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 menu	&Small	&Small
@@ -8581,6 +8587,9 @@ menu	Show progress on the &taskbar button	Show progress on the &taskbar button
 #. View → Toolbar: a check item; each button's name shown with its icon (off: icons only, each named by its tooltip)
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 menu	Show text &labels	Show text &labels
+#. menu command in the main window
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+menu	Si&ze	Si&ze
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 menu	Speed &Limiter	Speed &Limiter

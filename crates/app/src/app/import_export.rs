@@ -149,9 +149,10 @@ impl App {
                 ctx.input(|i| i.viewport().outer_rect)
                     .map(|r| pos2(r.right() - 56.0 - 40.0, r.bottom() - 56.0 - 56.0))
             });
+        let size = self.settings.drop_target_size;
         let dt = self
             .drop_target
-            .get_or_insert_with(|| crate::droptarget::DropTarget::new(pos));
+            .get_or_insert_with(|| crate::droptarget::DropTarget::new(pos, size));
         for ev in dt.show(ctx) {
             use crate::droptarget::Event;
             match ev {

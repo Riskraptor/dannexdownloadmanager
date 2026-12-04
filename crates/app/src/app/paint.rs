@@ -733,6 +733,33 @@ impl App {
                                     ),
                                 ],
                             ),
+                            MenuEntry::Sub(
+                                "Si&ze",
+                                true,
+                                vec![
+                                    // i18n: the drop target's menu → Size: its size on the screen
+                                    MenuEntry::Radio(
+                                        "&Small",
+                                        Cmd::DropTargetSize(0),
+                                        true,
+                                        self.settings.drop_target_size == 0,
+                                    ),
+                                    // i18n: the drop target's menu → Size: its size on the screen
+                                    MenuEntry::Radio(
+                                        "&Medium",
+                                        Cmd::DropTargetSize(1),
+                                        true,
+                                        self.settings.drop_target_size == 1,
+                                    ),
+                                    // i18n: the drop target's menu → Size: its size on the screen
+                                    MenuEntry::Radio(
+                                        "&Large",
+                                        Cmd::DropTargetSize(2),
+                                        true,
+                                        self.settings.drop_target_size == 2,
+                                    ),
+                                ],
+                            ),
                             MenuEntry::Sep,
                             MenuEntry::Item("Hide drop target", Cmd::ToggleDropTarget, true, false),
                             MenuEntry::Item("&Exit", Cmd::Exit, true, false),
