@@ -28,6 +28,11 @@ pub(super) struct Message {
     /// The stream's manifest and playlists as its page read them (`mdm_ipc::Command::manifests`);
     /// an older extension sends none.
     pub(super) manifests: Vec<mdm_ipc::StreamManifest>,
+    /// The streams the page's own data named for the video (`mdm_ipc::Command::page_streams`),
+    /// and what YouTube's watch page knew as it played it (`mdm_ipc::Command::youtube`); an older
+    /// extension sends neither.
+    pub(super) page_streams: Vec<mdm_ipc::page::PageStream>,
+    pub(super) youtube: Option<mdm_ipc::page::YouTubeFacts>,
     pub(super) user_agent: Option<String>,
     /// `navigator.userAgentData` brands: Brave and Opera name themselves there, not in the
     /// User-Agent; Firefox's forks add the name `runtime.getBrowserInfo` gives ("Zen").
@@ -213,6 +218,11 @@ pub(super) struct Reply {
     /// so nothing shows.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(super) store: Option<String>,
+    /// For `hello` and `rules`: the sites whose own API answers the extension reads for the
+    /// streams they name (`mdm_ipc::page::sites`), those where the button over videos shows;
+    /// absent from an older host, so nothing is read.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(super) page_data: Option<Vec<mdm_ipc::page::PageDataSite>>,
 }
 
 /// Options → General → Keys...: the keys that leave a clicked link to the browser, and those

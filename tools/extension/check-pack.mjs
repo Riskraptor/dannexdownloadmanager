@@ -54,6 +54,10 @@ for (const kind of ["chromium", "chrome-store", "firefox", "safari"]) {
     "icons/icon-off-32.png",
   ].filter(Boolean);
   for (const f of files) assert.ok(existsSync(new URL(f, dir)), `${kind}: ${f} is there`);
+  // What background/page-data.js registers on the sites the app lists (none in Safari).
+  for (const f of ["pagedata/hook.js", "pagedata/find.js", "pagedata/read.js"]) {
+    assert.equal(existsSync(new URL(f, dir)), kind !== "safari", `${kind}: ${f} ${kind === "safari" ? "left out" : "is there"}`);
+  }
   // The background's parts, in this order everywhere: Chromium's service worker (background.js)
   // imports them, Firefox's and Safari's manifests list them.
   if (m.background.service_worker) {

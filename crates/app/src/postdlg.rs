@@ -91,7 +91,8 @@ impl PostDialog {
         video: PathBuf,
     ) -> Self {
         let browser = crate::videodlg::from_browser(&context);
-        let looking = Looking::start(rt, page, browser, Some(ctx.clone()));
+        let named = mdm_tools::post::page_items(&context.page_streams, page);
+        let looking = Looking::start(rt, page, browser, named, Some(ctx.clone()));
         let folder = general.display().to_string();
         PostDialog {
             rt: rt.clone(),
@@ -279,10 +280,12 @@ impl PostDialog {
         if self.list_buttons(ui, o) && !self.sample {
             self.post = None;
             let browser = crate::videodlg::from_browser(&self.context);
+            let named = mdm_tools::post::page_items(&self.context.page_streams, &self.page);
             self.looking = Some(Looking::start(
                 &self.rt,
                 &self.page,
                 browser,
+                named,
                 Some(ui.ctx().clone()),
             ));
         }

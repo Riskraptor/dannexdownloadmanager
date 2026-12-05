@@ -14,6 +14,7 @@ mod media;
 mod metalinks;
 mod mirrors;
 mod paced;
+mod pagedata;
 mod pages;
 mod podcast;
 mod server;

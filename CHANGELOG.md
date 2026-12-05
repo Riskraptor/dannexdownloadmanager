@@ -43,6 +43,20 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
   script starts follows the keys you hold as you press it, as a link's does.
 - **A page your browser prepares in the background** no longer replaces what the visible page's
   players loaded.
+- **Social posts, from the page's own data:** on Facebook, Instagram, TikTok, X, SoundCloud and
+  Vimeo, the extension reads a copy of the answers the page gets from the site itself (JSON only,
+  2 MB at most, the page's own left as it was) and keeps the files and streams they name in the
+  browser's memory. Your click on the button over a post's video hands them to DDM beside its own
+  lookup: the menu offers the post's files at once, DDM reads the stream they name while yt-dlp
+  looks, and **Download a post** uses them when neither helper finds the video. Not on sites
+  where you turned the button off; nothing is sent before you click.
+- **"Whole playlist…"** shows in the quality menu only on a YouTube video played from a playlist,
+  no longer in every menu.
+- **YouTube without guesswork:** the watch page's visitor data, sign-in state, player version and
+  the tokens its requests carry go to yt-dlp with DDM's lookup of that video only, kept in memory
+  and passed on yt-dlp's standard input. The lookup starts as soon as the player starts loading,
+  not when you point at it. A video YouTube offers only through its own streaming (SABR) is said
+  so plainly when yt-dlp can't download it.
 
 ### Windows like IDM's
 

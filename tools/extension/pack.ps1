@@ -35,6 +35,9 @@ foreach ($kind in "chromium", "firefox", "safari") {
   }
   # The video button's parts, which the manifests load in order before video.js.
   Copy-Item (Join-Path $src "video") (Join-Path $dir "video") -Recurse
+  # What reads a listed site's own API answers (background/page-data.js registers them; not in
+  # Safari, which runs no script in a page's own world).
+  if ($kind -ne "safari") { Copy-Item (Join-Path $src "pagedata") (Join-Path $dir "pagedata") -Recurse }
   # The background's parts: Chromium's service worker is background.js, which imports them;
   # Firefox's and Safari's manifests list them themselves.
   Copy-Item (Join-Path $src "background") (Join-Path $dir "background") -Recurse

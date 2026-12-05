@@ -469,6 +469,19 @@ fn the_quality_menu_adds_what_the_window_would() {
         page_title(&mdm_ipc::Command::default(), &hashed, page),
         None
     );
+    // A stream DDM read itself, named by the page's data rather than looked up at its own
+    // address: its title is the stream's name (`master`), and the page's title names it.
+    let read = mdm_tools::direct::Read {
+        manifest: url::Url::parse("https://cdn.test/v/master.m3u8").unwrap(),
+        kind: mdm_tools::direct::Kind::Hls,
+        title: "master".into(),
+        duration: None,
+        formats: Vec::new(),
+    };
+    assert_eq!(
+        page_title(&with_title, &read.video(), page),
+        Some("The page's title")
+    );
 }
 
 /// #661: a page's address from the clipboard comes a frame or more after the window opens:
@@ -793,5 +806,45 @@ fn the_parts_mark_in_a_name() {
     assert_eq!(
         remark("No extension", None, Some(" (1s-2s)")),
         "No extension (1s-2s)"
+    );
+}
+
+/// A YouTube page whose player was offered only SABR, and a yt-dlp that found no format: said in
+/// plain words; any other failure, or a page that said nothing of SABR, as before.
+#[test]
+fn only_sabr_offered_is_said_plainly() {
+    let facts = |sabr| mdm_ipc::page::YouTubeFacts {
+        video: "aqz-KE-bpKQ".into(),
+        sabr,
+        ..Default::default()
+    };
+    let none = "ERROR: [youtube] aqz-KE-bpKQ: Requested format is not available";
+    assert!(sabr_lookup_error(none, Some(&facts(true))).is_some_and(|w| w.contains("SABR")));
+    assert!(sabr_lookup_error("ERROR: no video formats found", Some(&facts(true))).is_some());
+    assert_eq!(sabr_lookup_error(none, Some(&facts(false))), None);
+    assert_eq!(sabr_lookup_error(none, None), None);
+    let other = "ERROR: [youtube] aqz-KE-bpKQ: Video unavailable";
+    assert_eq!(sabr_lookup_error(other, Some(&facts(true))), None);
+}
+
+/// The stream read beside yt-dlp's look-up: the first HLS or DASH stream the page's own data
+/// named, never a file (the menu lists those at once).
+#[test]
+fn the_page_named_stream_read_beside_yt_dlp() {
+    let s = |url: &str, kind: &str| mdm_ipc::page::PageStream {
+        url: url.into(),
+        kind: kind.into(),
+        ..Default::default()
+    };
+    let mut cmd = mdm_ipc::Command::default();
+    assert_eq!(crate::videolookup::page_stream_of(&cmd), None);
+    cmd.page_streams = vec![s("https://cdn.test/a.mp4", "file")];
+    assert_eq!(crate::videolookup::page_stream_of(&cmd), None);
+    cmd.page_streams
+        .push(s("https://social.test/p#ddm-dash-1", "dash"));
+    cmd.page_streams.push(s("https://cdn.test/b.m3u8", "hls"));
+    assert_eq!(
+        crate::videolookup::page_stream_of(&cmd).as_deref(),
+        Some("https://social.test/p#ddm-dash-1")
     );
 }

@@ -13,6 +13,29 @@ pub(super) const PAC_MAX: usize = 256 * 1024;
 /// The longest link text handed on, in characters (the rest ends in "…").
 pub(super) const LINK_TEXT_MAX: usize = 200;
 
+/// The sites whose own API answers the extension reads (`mdm_ipc::page::sites`): those where the
+/// button over videos shows in this browser (its pages are read only to give the button streams).
+pub(super) fn page_data(
+    rules: &mdm_ipc::capture::CaptureRules,
+    browser: &str,
+) -> Vec<mdm_ipc::page::PageDataSite> {
+    let mut sites = mdm_ipc::page::sites();
+    // The extension's tests' own site (tools/extension/e2e: the lab server's pages).
+    if std::env::var_os("MDM_PAGE_DATA_LAB").is_some() {
+        sites.push(mdm_ipc::page::lab_site());
+    }
+    sites
+        .into_iter()
+        // Off on the site's own address or its www. one (Options' list): not read there at all.
+        .filter(|s| {
+            s.hosts.iter().all(|h| {
+                rules.panel_on(&format!("https://{h}/"), None, browser)
+                    && rules.panel_on(&format!("https://www.{h}/"), None, browser)
+            })
+        })
+        .collect()
+}
+
 /// The answer to one message, under `rules` (the app's saved Options).
 pub(super) fn answer(m: Message, rules: &mdm_ipc::capture::CaptureRules) -> Reply {
     let browser = browser(&m);
@@ -36,6 +59,7 @@ pub(super) fn answer(m: Message, rules: &mdm_ipc::capture::CaptureRules) -> Repl
             }),
             menu: Some(rules.menu_shown()),
             store: mdm_ipc::extension::store_page(),
+            page_data: Some(page_data(rules, browser)),
             ..Default::default()
         };
     }

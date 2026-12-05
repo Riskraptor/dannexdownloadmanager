@@ -9,6 +9,7 @@ pub mod browsers;
 pub mod capture;
 mod exit;
 pub mod extension;
+pub mod page;
 pub mod phone;
 mod sent;
 
@@ -21,7 +22,7 @@ use std::time::Duration;
 use serde::{Deserialize, Serialize};
 
 pub use exit::exit_signal_name;
-pub use sent::{BrowserHeader, StreamManifest};
+pub use sent::{BrowserCookie, BrowserHeader, StreamKey, StreamManifest};
 
 /// A request to the running app.
 #[derive(Clone, Debug, Default, Serialize, Deserialize, schemars::JsonSchema)]
@@ -65,6 +66,17 @@ pub struct Command {
     /// none.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub manifests: Vec<StreamManifest>,
+    /// From the browser: the streams the page's own data named for the video clicked (its API
+    /// answers, read on the sites [`page::sites`] lists), for DDM to read beside yt-dlp's look-up
+    /// of the page; a manifest the data held whole has its text in `manifests`. In memory only.
+    /// An older extension sends none.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub page_streams: Vec<page::PageStream>,
+    /// From the browser: what YouTube's watch page knew as it played the video (its visitor
+    /// data, the proof-of-origin tokens its requests carried, whether signed in, its player's
+    /// version), for yt-dlp's look-up of it. In memory only, never logged.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub youtube: Option<page::YouTubeFacts>,
     pub user_agent: Option<String>,
     /// From the browser: which one, by the names Options lists (`capture::browser_named`:
     /// "Mozilla Firefox", "Brave Browser"), so "Download with the browser" (#376) opens the same
@@ -223,35 +235,6 @@ pub struct Command {
     /// the computer asks the person (never read from a request line).
     #[serde(skip)]
     pub search_ask_on: Option<String>,
-}
-
-/// A stream's key as the browser's page got it ([`Command::stream_keys`]): its address (as the
-/// playlist names it, resolved) and its 16 bytes in hex.
-#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
-#[serde(default)]
-pub struct StreamKey {
-    pub url: String,
-    pub key: String,
-}
-
-/// One cookie as the browser keeps it (`cookies.getAll`'s fields, under the extension's names
-/// too: `hostOnly`, `expirationDate`).
-#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
-#[serde(default)]
-pub struct BrowserCookie {
-    pub name: String,
-    pub value: String,
-    /// `.youtube.com` (sent to its subdomains too) or a host name.
-    pub domain: String,
-    /// Sent to `domain` itself only, never its subdomains.
-    #[serde(alias = "hostOnly")]
-    pub host_only: bool,
-    pub path: String,
-    /// Sent over HTTPS only.
-    pub secure: bool,
-    /// When it expires, in seconds since 1970; none: when the browser closes.
-    #[serde(alias = "expirationDate")]
-    pub expires: Option<f64>,
 }
 
 /// Options → General → Keys..., as the extension's options page sets them

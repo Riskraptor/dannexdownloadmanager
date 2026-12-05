@@ -20,6 +20,9 @@ pub struct FromBrowser {
     /// on a command line.
     pub headers: Vec<mdm_ipc::BrowserHeader>,
     pub headers_for: Option<String>,
+    /// What YouTube's watch page knew as it played the video (`mdm_ipc::Command::youtube`), for
+    /// yt-dlp's look-up of that video only, through its standard input (`proc::youtube`).
+    pub youtube: Option<mdm_ipc::page::YouTubeFacts>,
 }
 
 /// A private cookie file in the Netscape format yt-dlp's `--cookies` reads, removed when

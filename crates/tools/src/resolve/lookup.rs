@@ -45,7 +45,14 @@ pub fn look_up_kept_until(
     // Kept until yt-dlp has answered.
     let (theirs, _cookies) = browser.args(url)?;
     args.extend(theirs);
-    let mut out = proc::look_up_until(exe, &args, url, LOOK_UP_TIMEOUT, stop)?;
+    let mut out = proc::look_up_with(
+        exe,
+        &args,
+        url,
+        LOOK_UP_TIMEOUT,
+        stop,
+        browser.youtube.as_ref(),
+    )?;
     // One video of a post of several (`post::item_page`): that video, not a list of one.
     out.json = crate::post::only_item_json(url, std::mem::take(&mut out.json));
     let looked = parse_looked(&out.json).ok_or_else(|| ProcError::Failed {

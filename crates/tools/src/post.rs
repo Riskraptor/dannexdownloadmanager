@@ -26,6 +26,7 @@ mod gallery_items;
 mod item;
 mod look;
 mod merge;
+mod page_items;
 mod share;
 #[cfg(test)]
 mod tests;
@@ -35,6 +36,7 @@ pub use self::gallery_items::*;
 pub use self::item::*;
 pub use self::look::*;
 pub use self::merge::*;
+pub use self::page_items::*;
 pub use self::share::*;
 pub use self::video_items::*;
 

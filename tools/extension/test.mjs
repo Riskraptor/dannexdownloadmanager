@@ -17,6 +17,7 @@ const AREAS = [
   "catching",
   "video-page",
   "video-menu",
+  "page-data",
   "proxy",
   "refusals",
   "page-scripts",

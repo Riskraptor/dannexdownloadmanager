@@ -156,7 +156,8 @@ impl App {
         context: ipc::Command,
     ) {
         let browser = crate::videodlg::from_browser(&context);
-        let looking = Looking::start(&self.rt, page, browser, Some(self.ui_ctx.clone()));
+        let named = mdm_tools::post::page_items(&context.page_streams, page);
+        let looking = Looking::start(&self.rt, page, browser, named, Some(self.ui_ctx.clone()));
         self.post_looks.push(QuietPost {
             looking,
             quality,

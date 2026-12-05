@@ -117,6 +117,11 @@ const SITE_MEDIA = `(() => {
 })()`;
 
 // One site (SITES' entry), its findings in `r` (see the sites case).
+// E2E_SITES_SOON=1: the button clicked as soon as it shows (none of a person's pauses before),
+// for the time from a page's start to its menu's qualities.
+const SOON = process.env.E2E_SITES_SOON === "1";
+const pause = (ms) => (SOON ? Promise.resolve() : sleep(ms));
+
 export async function oneSite(s, site, r) {
   let at = await s.navigate(site.url, { loose: true });
   const decline = async () => {
@@ -161,7 +166,7 @@ export async function oneSite(s, site, r) {
   // What the page shows then (target/e2e/sites/NAME-played.png), for the report.
   const shot = (what) => s.screenshot(path.join(work, "sites", `${site.name}-${what}.png`)).catch(() => {});
   fs.mkdirSync(path.join(work, "sites"), { recursive: true });
-  await sleep(1500);
+  await pause(1500);
   // `next`: the page moves in place to another video first (YouTube's next video, a link of its
   // own clicked: no new document), the button then has to be about that one.
   if (site.next) {
@@ -182,7 +187,7 @@ export async function oneSite(s, site, r) {
   r.notes.push(`${media.count || 0} media (${media.playing || 0} playing)${media.best && media.best.drm ? ", MediaKeys" : ""}`);
   // It may have scrolled the player into view: where the button is now.
   if (b) {
-    await sleep(400);
+    await pause(400);
     b = (await rect(s, "ddm-video-button")) || (media.best && media.best.w >= 200 ? await hover(s, media.best) : null);
   }
   if (!b && media.best && media.best.w >= 200) b = await hover(s, media.best);
@@ -201,7 +206,7 @@ export async function oneSite(s, site, r) {
   // Pointed at first, as a person does (the button comes out of its faded look and settles).
   if (media.best && media.best.w >= 200) {
     await s.mouse((media.best.l + media.best.r) / 2, (media.best.t + media.best.b) / 2);
-    await sleep(500);
+    await pause(500);
     b = (await rect(s, "ddm-video-button")) || b;
   }
   // The click: the menu's first rows, then DDM's own.
@@ -265,8 +270,15 @@ export async function oneSite(s, site, r) {
   for (const sub of ["Music", "Video", "Compressed", "Documents"]) fs.mkdirSync(path.join(downloads, sub), { recursive: true });
   await sleep(400);
   await s.mouse(row.x, row.y, "click");
+  const pickedAt = Date.now();
   r.picked = row.name;
   const got = await until("Download File Info, or the download", 20000, async () => (WIN && fileInfoReady(pid) === true ? "window" : (await mdmList()).some((d) => !before.has(d.id)) ? "list" : null)).catch(() => null);
+  // From the pick to DDM taking it (its window, or the download in its list), and from the
+  // button's click to then (the menu's wait and this script's own pauses included).
+  if (got) {
+    r.pickToDdmMs = Date.now() - pickedAt;
+    r.clickToStartMs = Date.now() - clicked;
+  }
   if (!got) {
     const l = JSON.parse(JSON.stringify((await s.pill(PILL_LABEL)) || {}));
     r.download = `nothing reached DDM ("${l.text}")`;

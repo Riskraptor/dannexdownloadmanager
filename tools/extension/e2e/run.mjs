@@ -14,6 +14,7 @@ import { MEDIA_CASES } from "./cases/media.mjs";
 import { EXTENSION_CASES } from "./cases/extension.mjs";
 import { STREAM_CASES } from "./cases/streams.mjs";
 import { CATCH_CASES } from "./cases/catching.mjs";
+import { PAGEDATA_CASES } from "./cases/pagedata.mjs";
 import { HOST, regSnapshot, regRestore, testHost } from "./host.mjs";
 
 // Known product bugs: a case listed here still runs, and its failure is reported as BUG (with
@@ -23,7 +24,7 @@ import { HOST, regSnapshot, regRestore, testHost } from "./host.mjs";
 const KNOWN_BUGS = {};
 
 // Every case, in the order they run.
-const CASES = { ...DOWNLOAD_CASES, ...PLAYER_CASES, ...MEDIA_CASES, ...STREAM_CASES, ...CATCH_CASES, ...EXTENSION_CASES };
+const CASES = { ...DOWNLOAD_CASES, ...PLAYER_CASES, ...MEDIA_CASES, ...STREAM_CASES, ...CATCH_CASES, ...PAGEDATA_CASES, ...EXTENSION_CASES };
 
 export async function run() {
   const args = process.argv.slice(2);
@@ -109,6 +110,8 @@ export async function run() {
   // The browsers pass these on to the host, and the host to an app it starts.
   process.env.MDM_DATA_DIR = data;
   process.env.MDM_OFFSCREEN = "1";
+  // The host lists the lab as a site whose API answers the extension reads (the pagedata case).
+  process.env.MDM_PAGE_DATA_LAB = "1";
 
   setBefore(new Set(appProcesses().map(([pid]) => pid)));
   const server = spawn(exe("labserver"), ["--bind", `127.0.0.1:${PORT}`], { stdio: "ignore", windowsHide: true });

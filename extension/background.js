@@ -40,6 +40,8 @@ importScripts(
   "background/start.js",
   "background/messages.js",
   "background/lookup.js",
+  "background/youtube.js",
+  "background/page-data.js",
   "background/played.js",
   "background/toolbar.js",
   "background/main.js",

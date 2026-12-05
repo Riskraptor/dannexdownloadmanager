@@ -268,6 +268,11 @@ These ship in a later version, when they're ready.
   downloads; a service worker's requests counted for their tab; players in inline and `blob:`
   frames; the button shown from the page's start; Alt and Ctrl+Alt for a button's or a script's
   download; a page prepared in the background no longer replaces the visible page's streams
+- ✅ Social posts and YouTube from what the page itself knows: on Facebook, Instagram, TikTok, X,
+  SoundCloud and Vimeo the extension reads the site's own answers to the page and hands the post's
+  files and streams to DDM with the click (the menu at once, DDM's own reading beside yt-dlp,
+  Download a post); a YouTube watch page's session, player version and tokens go to yt-dlp, the
+  lookup starts with the player, and a video offered only through SABR is said so
 
 ### Being built
 

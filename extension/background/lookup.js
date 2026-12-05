@@ -242,8 +242,16 @@ async function videoLookup(m, page, sender) {
   const v = await videoTarget(m, page, sender, seen);
   if (streamOnly && !(v && v.src && loadedStream(tab.id, v.src))) return { skipped: true };
   if (!v) return { ok: false, why: isYouTube(page) ? "unnamed" : "feed" };
+  // What a YouTube page knows as it plays (youtube.js), and the streams another site's own data
+  // named for the video (page-data.js): the app reads them beside yt-dlp's look-up.
+  const youtube = isYouTube(page) ? youTubeFacts(tab.id, v.own) : null;
+  const named = youtube ? null : pageStreamsFor(tab.id, m, v.own);
+  // What the page's own answers named goes to the app only with a click: nothing is asked ahead
+  // for such a video (the click's look-up reads that stream at once, and a look-up asked ahead
+  // would be shared by the click without it).
   const key = `${v.own} ${v.src}`;
   if (prefetch) cancelAhead(tab.id, key);
+  if (prefetch && named) return { skipped: true };
   // The page's own word on the qualities, read while the app is asked.
   const pageSays = seen.id ? Promise.resolve(ytFormats(seen.player, seen.id)) : v.src ? streamFormats(tab.id, v.src, m.duration, sender.frameId) : Promise.resolve(null);
   // The stream's playlists as its frame read them (in-frame.js), a moment at most: the app reads
@@ -263,7 +271,9 @@ async function videoLookup(m, page, sender) {
     cookies: v.cookies,
     cookieJar: v.cookieJar,
     ...(v.headers && v.headers.length ? { headers: v.headers } : {}),
-    ...(manifests.length ? { manifests } : {}),
+    ...(manifests.length || (named && named.manifests.length) ? { manifests: [...manifests, ...((named && named.manifests) || [])] } : {}),
+    ...(named && named.streams.length ? { pageStreams: named.streams } : {}),
+    ...(youtube ? { youtube } : {}),
     private: Boolean(tab.incognito),
   });
   // The page's word is waited for only a moment past the app's answer: the menu never waits for

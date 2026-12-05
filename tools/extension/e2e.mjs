@@ -51,7 +51,9 @@
 // worker, which have no tab), srcdoc (a player in an inline frame, about:srcdoc), scripted (a
 // button's script starting a download, Options' keys held: Ctrl+Alt to DDM, Alt to the browser),
 // showtime (how soon the button shows, from the start of the navigation; E2E_SHOWTIME_SITES=
-// youtube,videojs adds public pages),
+// youtube,videojs adds public pages), pagedata (a social post's API answers read beside its page:
+// the menu offers the files the post's answer names, DDM reads the stream it names beside yt-dlp,
+// the file picked downloads),
 // sites (real sites, only with E2E_SITES=all or some names: each played once, timed, one choice
 // downloaded; target/e2e/sites.jsonl).
 //

@@ -7616,6 +7616,8 @@
 #. text in network.rs
 #. "Why is it slow?" headline: the computer's Wi-Fi connection is what holds the speed
 	Your Wi-Fi is the limit	Your Wi-Fi is the limit
+#. text in the Download video window
+	YouTube offers this video only through its own way of streaming (SABR), which yt-dlp can't download yet. Try again later: DDM keeps yt-dlp up to date.	YouTube offers this video only through its own way of streaming (SABR), which yt-dlp can't download yet. Try again later: DDM keeps yt-dlp up to date.
 #. message or event log entry in the main window
 	yt-dlp is not installed (Tasks → Download video from a page installs it)	yt-dlp is not installed (Tasks → Download video from a page installs it)
 #. text in the Options window

@@ -17,6 +17,35 @@ pub fn browser_label(name: &str) -> &'static str {
     }
 }
 
+/// A YouTube look-up's failure `e` said plainly when the watch page found the video offered
+/// only through YouTube's own streaming protocol (SABR, `YouTubeFacts::sabr`) and yt-dlp found
+/// no format it could download: what it is, not a general "couldn't read". None for any other
+/// failure (a sign-in, a bot check, a page gone), said as usual.
+pub(crate) fn sabr_lookup_error(
+    e: &str,
+    youtube: Option<&mdm_ipc::page::YouTubeFacts>,
+) -> Option<String> {
+    if !youtube.is_some_and(|y| y.sabr) {
+        return None;
+    }
+    let lower = e.to_ascii_lowercase();
+    let no_format = mdm_tools::servers::format_unavailable(e)
+        || lower.contains("no video formats found")
+        || lower.contains("only images are available")
+        || lower.contains("forcing sabr");
+    if !no_format {
+        return None;
+    }
+    tracing::info!("video: YouTube offers it only through SABR, and yt-dlp found no format: {e}");
+    // i18n: the Download video window and the browser's quality menu over a YouTube video: the page plays the video only through YouTube's own streaming protocol (SABR), which yt-dlp couldn't download
+    Some(
+        crate::i18n::t(
+            "YouTube offers this video only through its own way of streaming (SABR), which yt-dlp can't download yet. Try again later: DDM keeps yt-dlp up to date.",
+        )
+        .to_owned(),
+    )
+}
+
 /// [`lookup_error_at`], never a helper's raw words, as the window, the browser's quality menu
 /// and the download list say a failure: a page that is gone (404, 410) said so, anything else
 /// DDM has no plain words for in a general sentence. The raw words go to DDM's log (and a

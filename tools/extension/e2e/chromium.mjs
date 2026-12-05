@@ -37,8 +37,8 @@ export const PICKS = (reveal = "") => `function () {
     // key: what the row is to video.js (file-N: a file the page played, which reads as any row).
     rows: [...m.querySelectorAll(".rows .pick")].map((b) => ({ name: b.querySelector(".name").textContent, size: (b.querySelector(".size") || {}).textContent || "", key: b.dataset.key || "", ...at(b) })),
     open: { text: open.textContent, ...at(open) },
-    // "Whole playlist…", when shown (a watch page played from a playlist).
-    list: (() => { const l = m.querySelector('[data-act="list"]'); return l && !l.hidden ? l.textContent : ""; })(),
+    // "Whole playlist…", when shown (a watch page played from a playlist): drawn, not only unhidden.
+    list: (() => { const l = m.querySelector('[data-act="list"]'); return l && l.getClientRects().length ? l.textContent : ""; })(),
   });
 }`;
 

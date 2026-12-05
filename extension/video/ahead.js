@@ -129,6 +129,10 @@
         feed: inFeed(v) || FEED_PATH.test(location.pathname),
         settled: !v.paused && v.currentTime >= SETTLE_S,
       };
+      // YouTube's own player: what it plays is never a stream of the tab's (the app reads the
+      // video's page), so its stream coming (or its first data) asks for the page's video at once,
+      // as resting over it would a moment later (the click's wait was the rest's moment).
+      if (why === "stream" && own.main && asksAhead(location.href, d.url, own)) why = "rest";
       if (why === "rest" && !asksAhead(location.href, d.url, own)) return;
       const asked = askedOf(d, v);
       const key = aheadKey(v, asked);

@@ -132,7 +132,8 @@ button:focus-visible { outline: 2px solid #2a78d6; outline-offset: -2px; }
 .pick .joins { align-self: center; font-size: 11px; line-height: 15px; color: #4a6681; border: 1px solid #c3d1df; border-radius: 4px; padding: 0 4px; white-space: nowrap; }
 /* Video / Audio tabs over the rows, when the video has both. */
 .tabs { display: flex; gap: 4px; padding: 0 0 4px; }
-.tabs[hidden] { display: none; }
+/* Hidden ones stay hidden: "Whole playlist…" is a button, which the rule above shows. */
+.tabs[hidden], .menu button[hidden] { display: none; }
 .menu .tab { flex: 1 1 0; width: auto; text-align: center; font-weight: 600; color: #3b5876; border-radius: 6px 6px 0 0; border-bottom: 2px solid transparent; }
 .menu .tab[aria-selected="true"] { color: #17324d; border-bottom-color: #2a78d6; }
 .note { padding: 8px 12px; color: #3b5876; overflow-wrap: anywhere; }

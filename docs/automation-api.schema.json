@@ -403,6 +403,101 @@
       ],
       "type": "object"
     },
+    "PageStream": {
+      "description": "A stream the page's own data named for the video clicked\n([`Command::page_streams`](crate::Command::page_streams)): a file (`kind` `file`), an HLS\nplaylist (`hls`) or a DASH manifest (`dash`); a manifest the page's data held whole\n(Facebook's) has an address of the page's that names it, its text under that address in\n`Command::manifests`.",
+      "properties": {
+        "audio": {
+          "default": false,
+          "description": "A file of sound only.",
+          "type": "boolean"
+        },
+        "bitrate": {
+          "default": null,
+          "description": "Bits per second.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "duration": {
+          "default": null,
+          "description": "Seconds.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "height": {
+          "default": null,
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "kind": {
+          "default": "",
+          "type": "string"
+        },
+        "mime": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "size": {
+          "default": null,
+          "description": "Bytes.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "thumbnail": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "title": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "url": {
+          "default": "",
+          "type": "string"
+        },
+        "video": {
+          "default": null,
+          "description": "Which video of the page's data it is (the data's id for it): a video's qualities share\none.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "width": {
+          "default": null,
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
     "PairAnswer": {
       "description": "`{\"pair\": true}` (#157): a new pairing code for the remote control, while it is on.",
       "properties": {
@@ -433,6 +528,36 @@
         "urls",
         "qr"
       ],
+      "type": "object"
+    },
+    "PlayerScript": {
+      "description": "The YouTube player script a page runs: its signature timestamp and its version (the hash in\nits address); yt-dlp's `player_js_version` (`STS@HASH`).",
+      "properties": {
+        "hash": {
+          "default": "",
+          "type": "string"
+        },
+        "sts": {
+          "default": 0,
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "PoToken": {
+      "description": "A proof-of-origin token a YouTube page's request carried, for what (`gvs`: its media\nrequests', `player`: its player request's, `subs`: its subtitles').",
+      "properties": {
+        "context": {
+          "default": "",
+          "type": "string"
+        },
+        "token": {
+          "default": "",
+          "type": "string"
+        }
+      },
       "type": "object"
     },
     "QueueInfo": {
@@ -613,6 +738,13 @@
             "string",
             "null"
           ]
+        },
+        "page_streams": {
+          "description": "From the browser: the streams the page's own data named for the video clicked (its API\nanswers, read on the sites [`page::sites`] lists), for DDM to read beside yt-dlp's look-up\nof the page; a manifest the data held whole has its text in `manifests`. In memory only.\nAn older extension sends none.",
+          "items": {
+            "$ref": "#/$defs/PageStream"
+          },
+          "type": "array"
         },
         "pair": {
           "default": false,
@@ -842,6 +974,17 @@
             "string",
             "null"
           ]
+        },
+        "youtube": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/YouTubeFacts"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "From the browser: what YouTube's watch page knew as it played the video (its visitor\ndata, the proof-of-origin tokens its requests carried, whether signed in, its player's\nversion), for yt-dlp's look-up of it. In memory only, never logged."
         }
       },
       "required": [
@@ -1122,7 +1265,7 @@
       "type": "object"
     },
     "StreamKey": {
-      "description": "A stream's key as the browser's page got it ([`Command::stream_keys`]): its address (as the\nplaylist names it, resolved) and its 16 bytes in hex.",
+      "description": "A stream's key as the browser's page got it\n([`Command::stream_keys`](crate::Command::stream_keys)): its address (as the playlist names\nit, resolved) and its 16 bytes in hex.",
       "properties": {
         "key": {
           "default": "",
@@ -1443,6 +1586,59 @@
           "default": "",
           "description": "The look-up's token.",
           "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "YouTubeFacts": {
+      "description": "What a YouTube watch page knew as it played video `video`\n([`Command::youtube`](crate::Command::youtube)), for yt-dlp's look-up of it through its\nYouTube extractor's arguments: the page's visitor data, whether it is signed in, the InnerTube\nclient it plays as (`WEB`, `MWEB`, ...), the proof-of-origin tokens its own requests carried,\nits player script's version, and whether it is offered only through YouTube's own streaming\nprotocol (SABR).",
+      "properties": {
+        "client": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "player": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PlayerScript"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "sabr": {
+          "default": false,
+          "type": "boolean"
+        },
+        "signedIn": {
+          "default": null,
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "tokens": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/PoToken"
+          },
+          "type": "array"
+        },
+        "video": {
+          "default": "",
+          "type": "string"
+        },
+        "visitorData": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
         }
       },
       "type": "object"
