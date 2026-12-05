@@ -143,6 +143,26 @@ const tabs = { 9: { id: 9, url: PAGE } };
   ok("G6: a stream's playlists read in its frame, from the browser's cache first, and handed over");
 }
 
+// G6: a read that got nothing (the frame too slow, or gone) isn't kept: the next question reads
+// again, and the stream's keys are looked for again too.
+{
+  serve({});
+  serveFrame({});
+  const { api, listeners } = fakeApi({ firefox: false, tabs });
+  const g = load(api, false);
+  listeners.tabUpdated(9, { url: PAGE });
+  await settle();
+  const late = "https://cdn.test/late/master.m3u8";
+  assert.equal((await g.streamTexts(late, 9, 0)).length, 0, "nothing read yet");
+  assert.equal((await g.streamKeyUrls(late, 9, 0)).length, 0);
+  await settle();
+  serveFrame({ [late]: { body: '#EXTM3U\n#EXT-X-KEY:METHOD=AES-128,URI="key.bin"\n#EXTINF:6,\ns0.ts\n#EXT-X-ENDLIST\n' } });
+  assert.equal((await g.streamTexts(late, 9, 0)).length, 1, "read again, not the empty answer kept");
+  assert.deepEqual([...(await g.streamKeyUrls(late, 9, 0))], ["https://cdn.test/late/key.bin"], "its key found then");
+  serveFrame({});
+  ok("G6: a frame's read that got nothing isn't kept, nor its keys' absence");
+}
+
 // G7: a stream first seen for a frame: its button's answer asked now and kept for the site, and
 // the frame told (`ddm-stream`) once per document; the frame's question then needs no app.
 {

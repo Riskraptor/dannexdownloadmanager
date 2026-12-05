@@ -646,6 +646,8 @@ async function streamKeyUrls(src, tabId, frameId) {
   const texts = tabId >= 0 ? await streamTexts(src, tabId, frameId) : await playlistsAt(src);
   for (const t of texts) if (manifestKind(t.text) === "hls") urls.push(...hlsNames(t.text, t.at).keys);
   urls = urls.filter((u, k) => urls.indexOf(u) === k).slice(0, STREAM_KEYS);
+  // Its playlists unread (the frame too slow): the next question reads them again.
+  if (!texts.length) return urls;
   streamKeysKept.set(src, { at: Date.now(), urls });
   for (const k of streamKeysKept.keys()) {
     if (streamKeysKept.size <= 50) break;

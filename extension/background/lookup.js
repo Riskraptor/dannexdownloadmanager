@@ -306,8 +306,9 @@ async function videoCancel(m, sender) {
 // How long past the app's answer the page's own qualities are waited for.
 const PAGE_GRACE_MS = 200;
 // How long a look-up waits for its stream's playlists as the page's frame reads them (from the
-// browser's cache, a few milliseconds).
-const LOOKUP_TEXTS_MS = 600;
+// browser's cache, a few milliseconds; on a busy computer, longer: a playlist its server answers
+// once can't be had any other way). The page's own qualities had as long before (1.5 s).
+const LOOKUP_TEXTS_MS = 1500;
 
 // The token is the app's, from the lookup's answer; it means nothing to anyone else.
 const lookupToken = (token) => typeof token === "string" && token.length > 0 && token.length <= 200;

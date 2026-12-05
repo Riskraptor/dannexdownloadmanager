@@ -8,7 +8,8 @@
 // player just got, as it got it), and from here only when the frame can't (no script of ours
 // there, the frame gone). The texts serve the button's qualities, length and keys, and go to the
 // app with the stream (`manifests`: the app reads them rather than ask their server again).
-// Kept FRAME_TEXTS_MS per stream: the look-up ahead, the menu and the click read once.
+// Kept FRAME_TEXTS_MS per stream: the look-up ahead, the menu and the click read once (a read
+// that got nothing isn't kept).
 
 const FRAME_TEXTS_MS = 60000;
 // What one hand-over carries at most (a native message is 1 MB): the master and its variants'
@@ -99,7 +100,12 @@ function streamTexts(src, tabId, frameId) {
     return out;
   })().catch(() => []);
   frameTextsKept.delete(src);
-  frameTextsKept.set(src, { at: Date.now(), texts });
+  const entry = { at: Date.now(), texts };
+  frameTextsKept.set(src, entry);
+  // Nothing read (the frame too slow, or gone): not kept, the next question reads again.
+  texts.then((t) => {
+    if (!t.length && frameTextsKept.get(src) === entry) frameTextsKept.delete(src);
+  });
   forget(frameTextsKept, FRAME_TEXTS_MS);
   for (const k of frameTextsKept.keys()) {
     if (frameTextsKept.size <= 30) break;
