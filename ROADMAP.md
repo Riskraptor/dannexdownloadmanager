@@ -187,6 +187,12 @@ These ship in a later version, when they're ready.
   picture; pairs with your computers by QR code, sends them links and videos from any app's
   Share, and saves the files they send; reaches them from anywhere, searches their torrents,
   sends them files and plays their videos; a widget, a Quick Settings tile, updates from GitHub
+- ✅ Faster from busy servers: one that turns a request away now and then keeps all its
+  connections; small files started a while after Download file info's look get all their
+  connections; how IDM downloads,
+  seen from the server, beside DDM's speed in the same hour
+  ([docs/bench/idm-behaviour.md](docs/bench/idm-behaviour.md),
+  [docs/bench/speed-2026-12-05.md](docs/bench/speed-2026-12-05.md))
 
 ### Being built
 
