@@ -177,9 +177,15 @@ pub fn fetch(
             }
             // Neither this server nor any other of the stream's takes a connection: the network
             // is down. Waited for, as the engine waits, rather than every server tried in vain.
+            // All asked at once: a server that can't be reached takes its whole time to say so.
             let up = || {
-                crate::servers::alive(&host)
-                    || alternatives.iter().any(|a| crate::servers::alive(a))
+                std::thread::scope(|sc| {
+                    let checks: Vec<_> = std::iter::once(&host)
+                        .chain(&alternatives)
+                        .map(|h| sc.spawn(move || crate::servers::alive(h)))
+                        .collect();
+                    checks.into_iter().any(|c| c.join().unwrap_or(false))
+                })
             };
             if !early && !up() {
                 report.note(format!(
