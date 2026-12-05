@@ -307,6 +307,14 @@ The first release.
 
 These ship in a later version, when they're ready.
 
+### Done, in the next version
+
+- ✅ Your own cookies for a site (Options → Sites Logins): a `cookies.txt` file or a pasted
+  Cookie header, kept like the passwords, sent only where they belong, for downloads, video
+  downloads and refreshing an address
+- ✅ The browser extension on Firefox for Android points to Dannex for Android instead of
+  offering a download for a computer
+
 ### Being built
 
 - 🔄 Dannex Player's own settings, and a Start menu entry of its own

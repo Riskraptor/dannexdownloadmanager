@@ -184,6 +184,7 @@ impl Ctx {
             &self.target().client,
             origin,
             headers,
+            self.opts.cookies.as_deref(),
             self.opts.post.as_ref(),
             self.opts.site_agent(),
             self.size,

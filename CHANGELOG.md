@@ -22,6 +22,23 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 - **Wide videos open in landscape** (Settings → Player, off): turns the player sideways once
   when a wide video starts, as before, for those who like it.
 
+### Sites Logins
+
+- **Your own cookies for a site:** in Options → Sites Logins, a site can sign in by cookies
+  instead of a password: import a `cookies.txt` file exported from your browser, paste a Cookie
+  header, or both. Handy where the browser locks its cookies (Chrome, Edge and Brave on Windows).
+  They are kept like the passwords, shown masked with how many there are and until when, and
+  removed with the site.
+- DDM sends them only where they belong (the cookie's own site, path and HTTPS rule), for
+  downloads, video downloads and refreshing a download's address. Cookies your browser hands
+  over with a download still win.
+
+### Browser extension
+
+- **Firefox for Android:** the extension says plainly that DDM runs on Windows, Linux and macOS,
+  and offers Dannex for Android instead, on its status and options pages and its button. No
+  broken buttons over videos there.
+
 ## [2.3.0] - 2026-12-05
 
 ### eD2k links

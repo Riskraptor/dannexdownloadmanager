@@ -11,6 +11,8 @@ $("help").href = HELP;
 $("support").href = SUPPORT;
 
 let storePage = "";
+// Firefox for Android (`ANDROID`, pages.js), once known.
+let onPhone = false;
 // The background's last answer, kept to draw the page again from a change in storage alone.
 let last = null;
 
@@ -22,6 +24,8 @@ async function show() {
 // text}, or null while DDM takes this browser's downloads as it should (the switch says it all).
 function statusLine(s) {
   if (s.duplicate) return { kind: "warn", text: t("status_duplicate") };
+  // Firefox for Android: its own card says it (DDM runs on computers; Dannex for Android).
+  if (onPhone && !s.remote) return null;
   if (!s.connected) return { kind: "bad", text: t(`status_${String(s.why || "not_installed").replace(/-/g, "_")}`) };
   if (s.captureOff) return { kind: "warn", text: t("status_off_in_app") };
   if (s.remote) return { kind: "ok", text: t("status_remote", s.remote) };
@@ -42,6 +46,10 @@ function render(s) {
     $("status-page").hidden = line.kind === "ok";
   }
   $("version").textContent = s.version ? `${t("name")} ${s.version}` : "";
+  // On a phone: DDM runs on computers, Dannex for Android is the phone's (unless downloads go to
+  // another DDM, #157, which works from here).
+  $("android").hidden = !(onPhone && !s.remote);
+  $("android-get").href = ANDROID_PAGE;
   // The copy from DDM's folder, once the Chrome Web Store lists the extension: its page, once.
   storePage = s.store || "";
   $("store").hidden = !storePage;
@@ -189,4 +197,7 @@ $("store-open").addEventListener("click", () => {
 });
 $("store-remove").addEventListener("click", () => removeThisCopy());
 
-show();
+ANDROID.then((android) => {
+  onPhone = android;
+  show();
+});

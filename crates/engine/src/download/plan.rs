@@ -430,6 +430,7 @@ pub(super) async fn run_fresh(
                             &client0,
                             final_url,
                             headers,
+                            opts.cookies.as_deref(),
                             post.as_ref(),
                             agent,
                             expects,

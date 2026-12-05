@@ -264,3 +264,53 @@ async fn cookies_are_sent_to_their_own_host() {
             .all(|e| e.cookie.as_deref() == Some("sid=secret"))
     );
 }
+
+/// The person's own cookies (Options → Sites Logins, `mdm_engine::cookies`) go to the hosts they
+/// belong to only: a redirect from 127.0.0.1 to localhost is followed with localhost's (reqwest
+/// alone would have sent none there), never with 127.0.0.1's, and every connection to localhost
+/// carries them. Path, secure and expiry rules hold.
+#[tokio::test]
+async fn own_cookies_go_only_to_their_hosts() {
+    let s = server("").await;
+    let port = s.addr().port();
+    let target = format!("http://localhost:{port}/gen/4M/r.bin?seed=5&rate=2M");
+    let jar = mdm_engine::cookies::Jar::new(mdm_engine::cookies::parse_netscape(
+        "localhost\tFALSE\t/gen\tFALSE\t0\tsid\tmine\n\
+         127.0.0.1\tFALSE\t/\tFALSE\t0\tfirst\tfor-127\n\
+         localhost\tFALSE\t/elsewhere\tFALSE\t0\tpath\tnot-here\n\
+         localhost\tFALSE\t/\tTRUE\t0\tsecure\thttps-only\n\
+         localhost\tFALSE\t/\tFALSE\t1000\told\texpired\n",
+    ));
+    let dir = tempfile::tempdir().unwrap();
+    let req = Request {
+        url: s.url(&redirect_path(&target)).parse().unwrap(),
+        headers: reqwest::header::HeaderMap::new(),
+        dest: Destination::Dir(dir.path().to_owned()),
+    };
+    let opts = Options {
+        cookies: Some(std::sync::Arc::new(jar)),
+        ..fast_opts()
+    };
+    let out = Download::start(req, opts).wait().await.unwrap();
+    let mut want = vec![0; 4 << 20];
+    content::fill(5, 0, &mut want);
+    assert!(
+        std::fs::read(&out.path).unwrap() == want,
+        "content mismatch"
+    );
+    tokio::time::sleep(std::time::Duration::from_millis(300)).await;
+    let log = s.log();
+    let at = |host: &str| -> Vec<Option<String>> {
+        log.iter()
+            .filter(|e| e.host.as_deref().is_some_and(|h| h.starts_with(host)))
+            .map(|e| e.cookie.clone())
+            .collect()
+    };
+    // The redirect itself isn't in the server's log (`Jar::header_for` covers 127.0.0.1's own);
+    // every request to localhost is, the first one included: localhost's cookie only.
+    let file = at("localhost");
+    assert!(
+        file.len() > 1 && file.iter().all(|c| c.as_deref() == Some("sid=mine")),
+        "{file:?}"
+    );
+}

@@ -18,6 +18,7 @@ mod own_net;
 mod proxy;
 pub(crate) mod sealed;
 mod sealed_logins;
+mod site_cookies;
 #[cfg(test)]
 pub(crate) mod tests;
 mod torrents;
@@ -29,6 +30,7 @@ pub use self::dns::*;
 pub use self::history::*;
 use self::migrate::automatic_agent;
 pub use self::own_net::*;
+pub use self::site_cookies::*;
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
@@ -272,6 +274,10 @@ pub struct Settings {
     /// Windows account (`sealed_logins`).
     #[serde(with = "sealed_logins")]
     pub site_logins: Vec<(String, String, String)>,
+    /// Sites Logins by cookies: the person's own sign-in to a site, from a cookies.txt file or a
+    /// pasted Cookie header (`site_cookies`), sealed as the passwords are. Listed after the
+    /// passwords on the page.
+    pub site_cookies: Vec<SiteCookies>,
     /// Options → Accounts (#44): debrid service accounts, in the order they are asked.
     pub debrid_accounts: Vec<DebridAccount>,
     /// "Download supported file-host links through these accounts".

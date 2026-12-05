@@ -60,6 +60,28 @@ pub fn browser_cookies() -> Option<BrowserCookies> {
     BROWSER_COOKIES.read().unwrap().clone()
 }
 
+/// The person's own cookies (Options → Sites Logins by cookies), as the app shares them
+/// ([`set_site_cookies`]): a run whose browser passed none gets its site's in its cookie file
+/// (`FromBrowser::prepare`).
+static SITE_COOKIES: std::sync::RwLock<Option<std::sync::Arc<mdm_engine::cookies::Jar>>> =
+    std::sync::RwLock::new(None);
+
+/// Options → Sites Logins' cookies (the app's settings; None: none given).
+pub fn set_site_cookies(jar: Option<std::sync::Arc<mdm_engine::cookies::Jar>>) {
+    let same = match (&*SITE_COOKIES.read().unwrap(), &jar) {
+        (Some(a), Some(b)) => std::sync::Arc::ptr_eq(a, b),
+        (None, None) => true,
+        _ => false,
+    };
+    if !same {
+        *SITE_COOKIES.write().unwrap() = jar;
+    }
+}
+
+pub fn site_cookies() -> Option<std::sync::Arc<mdm_engine::cookies::Jar>> {
+    SITE_COOKIES.read().unwrap().clone()
+}
+
 /// The cookies a yt-dlp run with arguments `args` gets from the chosen browser: none when the
 /// run has cookies already, else `--cookies-from-browser BROWSER[:PROFILE]`.
 ///

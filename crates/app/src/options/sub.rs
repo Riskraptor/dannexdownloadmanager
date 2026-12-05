@@ -5,8 +5,8 @@ use super::*;
 
 /// A small entry dialog opened from a page.
 pub(super) enum Sub {
-    /// Sites Logins → New / Edit: (row being edited, site/path, user, password).
-    Login(Option<usize>, String, String, String),
+    /// Sites Logins → New / Edit: the login as edited (`logins::edit`).
+    Login(Box<LoginEdit>),
     /// Connection → New / Edit exception: (row, server, number).
     Exception(Option<usize>, String, String),
     /// General → Download panels → Edit...: the button over videos, as edited.
@@ -73,72 +73,9 @@ impl OptionsDialog {
                     l.close_pairing();
                 }
             }
-            Sub::Login(row, mut site, mut user, mut pass) => {
-                let title = if row.is_some() {
-                    crate::i18n::mark("Edit login")
-                } else {
-                    crate::i18n::mark("New login")
-                };
-                let out = window(
-                    ctx,
-                    "opt-login",
-                    title,
-                    [300.0, 150.0],
-                    false,
-                    LIGHT_BG(),
-                    |ui, o| {
-                        let p = ui.painter().clone();
-                        // i18n: label before a web address (site and folder)
-                        winui::text_right(
-                            &p,
-                            o.x + 70.0,
-                            o.y + 26.0,
-                            crate::i18n::t("Site/path:"),
-                            LIGHT_TEXT(),
-                        );
-                        winui::edit_light(
-                            ui,
-                            r(o, 78.0, 12.0, 210.0, 23.0),
-                            &mut site,
-                            true,
-                            false,
-                        );
-                        // i18n: noun: label before the user name
-                        winui::text_right(
-                            &p,
-                            o.x + 70.0,
-                            o.y + 57.0,
-                            crate::i18n::t("User:"),
-                            LIGHT_TEXT(),
-                        );
-                        winui::edit_light(
-                            ui,
-                            r(o, 78.0, 43.0, 210.0, 23.0),
-                            &mut user,
-                            true,
-                            false,
-                        );
-                        winui::text_right(
-                            &p,
-                            o.x + 70.0,
-                            o.y + 88.0,
-                            crate::i18n::t("Password:"),
-                            LIGHT_TEXT(),
-                        );
-                        password(ui, r(o, 78.0, 74.0, 210.0, 23.0), &mut pass, true);
-                        ok_cancel(ui, o, 136.0, 117.0, !site.trim().is_empty())
-                    },
-                );
-                match out {
-                    Outcome::Open => self.sub = Some(Sub::Login(row, site, user, pass)),
-                    Outcome::Done(()) => {
-                        let entry = (site.trim().to_owned(), user, pass);
-                        match row {
-                            Some(i) => self.s.site_logins[i] = entry,
-                            None => self.s.site_logins.push(entry),
-                        }
-                    }
-                    Outcome::Closed => {}
+            Sub::Login(e) => {
+                if let Some(e) = self.login_window(ctx, *e) {
+                    self.sub = Some(Sub::Login(Box::new(e)));
                 }
             }
             Sub::Exception(row, mut server, mut number) => {
