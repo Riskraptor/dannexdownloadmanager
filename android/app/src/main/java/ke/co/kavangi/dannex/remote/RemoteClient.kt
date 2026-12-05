@@ -2,15 +2,19 @@ package ke.co.kavangi.dannex.remote
 
 import ke.co.kavangi.dannex.data.ComputerEntity
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.json.JsonObject
+import okhttp3.Call
+import okhttp3.Callback
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
+import okhttp3.Response
 import java.io.IOException
 import java.net.ConnectException
 import java.net.NoRouteToHostException
@@ -19,6 +23,8 @@ import java.net.UnknownHostException
 import java.security.cert.X509Certificate
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
 import javax.net.ssl.SSLException
 
 /** A computer to talk to: where it is, what to trust for it, and the token it gave this phone. */
@@ -184,8 +190,21 @@ class RemoteClient(base: OkHttpClient? = null) {
     internal fun <T> jsonBody(s: KSerializer<T>, v: T): RequestBody =
         RemoteJson.encodeToString(s, v).toRequestBody(JSON)
 
-    /** [path] (with its query) on [t]; a POST with [body] when given; [s] decodes the answer. */
-    internal suspend fun <T> call(t: Target, path: String, body: RequestBody?, s: KSerializer<T>?, method: String? = null): RemoteResult<T> =
+    /**
+     * [path] (with its query) on [t]; a POST with [body] when given; [s] decodes the answer.
+     * [deadlineMs] (a question, never an action): the whole request answered within it, else
+     * [Failure.UNREACHABLE]; and dropped the moment its coroutine is cancelled (a newer search,
+     * the screen gone), its connection closed, rather than left to run out in the background
+     * while the next one waits.
+     */
+    internal suspend fun <T> call(
+        t: Target,
+        path: String,
+        body: RequestBody?,
+        s: KSerializer<T>?,
+        method: String? = null,
+        deadlineMs: Long = 0,
+    ): RemoteResult<T> =
         withContext(Dispatchers.IO) {
             val req = authorized(t, t.baseUrl + path).apply {
                 when {
@@ -194,7 +213,14 @@ class RemoteClient(base: OkHttpClient? = null) {
                 }
             }.build()
             try {
-                clientFor(t).newCall(req).execute().use { res ->
+                val call = clientFor(t).newCall(req)
+                val response = if (deadlineMs > 0) {
+                    call.timeout().timeout(deadlineMs, TimeUnit.MILLISECONDS)
+                    call.await()
+                } else {
+                    call.execute()
+                }
+                response.use { res ->
                     val text = res.body.string()
                     val element = runCatching { RemoteJson.parseToJsonElement(text) }.getOrNull()
                     val obj = element as? JsonObject
@@ -218,6 +244,20 @@ class RemoteClient(base: OkHttpClient? = null) {
                 RemoteResult.Err(Failure.OTHER, "bad-answer")
             }
         }
+
+    /** The call, its coroutine suspended meanwhile; cancelling the coroutine cancels the call. */
+    private suspend fun Call.await(): Response = suspendCancellableCoroutine { cont ->
+        cont.invokeOnCancellation { cancel() }
+        enqueue(object : Callback {
+            override fun onFailure(call: Call, e: IOException) {
+                if (cont.isActive) cont.resumeWithException(e)
+            }
+
+            override fun onResponse(call: Call, response: Response) {
+                cont.resume(response) { _, r, _ -> r.close() }
+            }
+        })
+    }
 
     companion object {
         /** The largest .torrent DDM takes (`crates/remote/src/http.rs` MAX_TORRENT). */
