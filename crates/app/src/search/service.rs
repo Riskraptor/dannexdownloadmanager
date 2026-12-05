@@ -6,6 +6,7 @@
 use std::collections::HashSet;
 use std::net::{Ipv4Addr, SocketAddr};
 use std::path::PathBuf;
+use std::sync::atomic::Ordering;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
@@ -363,6 +364,8 @@ async fn run(
         let totals = index.totals();
         shared.lock().unwrap().totals = totals;
     };
+    // The totals being counted now (at most one count at a time).
+    let counting = Arc::new(std::sync::atomic::AtomicBool::new(false));
     {
         let ix = index.clone();
         let sh = shared.clone();
@@ -429,6 +432,9 @@ async fn run(
                 let (ix, sh, cx) = (index.clone(), shared.clone(), ctx.clone());
                 let indexed = counters.snapshot().indexed;
                 latest.fetch_max(generation, std::sync::atomic::Ordering::Relaxed);
+                // The search still running for an earlier key stops where it is: the newest
+                // one never waits for an answer that would be thrown away.
+                index.stop_older(generation);
                 let newest = latest.clone();
                 tokio::task::spawn_blocking(move || {
                     // A newer search came meanwhile (the next key): this one's answer would
@@ -437,9 +443,23 @@ async fn run(
                         return;
                     }
                     let t = Instant::now();
-                    let results = ix
-                        .search(&text, &filters, order, descending)
-                        .unwrap_or_default();
+                    let results = match ix.search_as(generation, &text, &filters, order, descending)
+                    {
+                        Ok(r) => r,
+                        // Stopped for a newer one: its answer comes instead.
+                        Err(mdm_search::index::IndexError::Stopped) => return,
+                        Err(e) => {
+                            tracing::warn!("search: {e}");
+                            Default::default()
+                        }
+                    };
+                    if t.elapsed() > Duration::from_millis(250) {
+                        tracing::info!(
+                            "search: {} ms for {} words",
+                            t.elapsed().as_millis(),
+                            text.split_whitespace().count()
+                        );
+                    }
                     let mut s = sh.lock().unwrap();
                     // An older search answered after a newer one: dropped.
                     if s.answer.as_ref().is_none_or(|a| a.generation <= generation) {
@@ -718,9 +738,14 @@ async fn run(
                     s.rate = rate;
                     s.per_hour = per_hour;
                 }
-                if ticks.is_multiple_of(5) {
-                    let (ix, sh) = (index.clone(), shared.clone());
-                    let _ = tokio::task::spawn_blocking(move || refresh(&sh, &ix)).await;
+                // The totals counted beside the loop (a million rows take a while, and the
+                // index may be busy keeping its size): a search asked meanwhile never waits.
+                if ticks.is_multiple_of(5) && !counting.swap(true, Ordering::Relaxed) {
+                    let (ix, sh, busy) = (index.clone(), shared.clone(), counting.clone());
+                    tokio::task::spawn_blocking(move || {
+                        refresh(&sh, &ix);
+                        busy.store(false, Ordering::Relaxed);
+                    });
                 }
                 if running.is_some() || ticks.is_multiple_of(5) {
                     ctx.request_repaint();

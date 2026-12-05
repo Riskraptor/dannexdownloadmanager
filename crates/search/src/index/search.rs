@@ -146,17 +146,46 @@ impl Index {
         order: Order,
         descending: bool,
     ) -> Result<Results, IndexError> {
+        self.search_as(0, text, filters, order, descending)
+    }
+
+    /// [`Index::search`] as search `generation` (from 1; 0: one that can't be stopped, a
+    /// phone's): [`Index::stop_older`] stops it where it is when a newer one comes, so the
+    /// newest search never waits for one whose answer would be thrown away.
+    pub fn search_as(
+        &self,
+        generation: u64,
+        text: &str,
+        filters: &Filters,
+        order: Order,
+        descending: bool,
+    ) -> Result<Results, IndexError> {
         let q = query::parse(text);
         if q.fts.is_none() && q.inside.is_empty() {
             return Ok(Results::default());
         }
         let r = self.reader.lock().unwrap();
-        let (mut hits, mut total) = match &q.fts {
-            Some(fts) => by_words(&r, fts, filters, !q.phrases.is_empty())?,
-            None => (Vec::new(), 0),
-        };
-        if !q.inside.is_empty() {
-            let inside = by_text(&r, &q.inside, filters)?;
+        *self.running.lock().unwrap() = generation;
+        let found = (|| {
+            let (hits, total) = match &q.fts {
+                Some(fts) => by_words(&r, fts, filters, !q.phrases.is_empty())?,
+                None => (Vec::new(), 0),
+            };
+            let inside = if q.inside.is_empty() {
+                None
+            } else {
+                Some(by_text(&r, &q.inside, filters)?)
+            };
+            Ok::<_, IndexError>((hits, total, inside))
+        })();
+        // Cleared before the reader is let go: a stop asked from now on finds none running.
+        *self.running.lock().unwrap() = 0;
+        drop(r);
+        let (mut hits, mut total, inside) = found.map_err(|e| match e {
+            IndexError::Sql(s) if interrupted(&s) => IndexError::Stopped,
+            e => e,
+        })?;
+        if let Some(inside) = inside {
             if q.fts.is_some() {
                 // Both: the word matches that also hold the text.
                 let keep: std::collections::HashSet<i64> = inside.iter().map(|h| h.0.id).collect();
@@ -166,7 +195,6 @@ impl Index {
             }
             total = hits.len();
         }
-        drop(r);
         // Phrases: their words next to each other, in the name or a file's name.
         if !q.phrases.is_empty() {
             hits.retain(|(h, paths)| {
@@ -186,6 +214,24 @@ impl Index {
         hits.truncate(MAX_RESULTS);
         Ok(Results { hits, total })
     }
+
+    /// Stops the search the reader runs if it is older than `generation` (its answer would
+    /// be replaced at once): it ends with [`IndexError::Stopped`]. Nothing else the reader runs
+    /// is ever stopped.
+    pub fn stop_older(&self, generation: u64) {
+        let running = self.running.lock().unwrap();
+        if *running != 0 && *running < generation {
+            self.interrupt.interrupt();
+        }
+    }
+}
+
+/// Whether `e` is SQLite's "interrupted" (a search stopped by [`Index::stop_older`]).
+fn interrupted(e: &rusqlite::Error) -> bool {
+    matches!(
+        e,
+        rusqlite::Error::SqliteFailure(f, _) if f.code == rusqlite::ErrorCode::OperationInterrupted
+    )
 }
 
 /// Lower case, each run of letters and digits a word, one space between: as the full-text
@@ -239,7 +285,17 @@ fn read(
     let rows = s.query_map(rusqlite::params_from_iter(params), |row| {
         Ok((hit_of(row)?, row.get::<_, String>(12)?))
     })?;
-    Ok(rows.filter_map(Result::ok).collect())
+    // A row that can't be read is left out; a search stopped ends here (its rows so far are
+    // only part of the answer).
+    let mut out = Vec::new();
+    for r in rows {
+        match r {
+            Ok(c) => out.push(c),
+            Err(e) if interrupted(&e) => return Err(IndexError::Stopped),
+            Err(_) => {}
+        }
+    }
+    Ok(out)
 }
 
 /// How many torrents match, without reading them all: counted up to [`DIRECT`] (exact when

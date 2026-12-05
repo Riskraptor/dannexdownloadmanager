@@ -2,9 +2,11 @@
 //! crawler got the metadata of, its first files, when it was found and last seen in the DHT,
 //! its swarm's size when last checked; SQLite's full-text search (FTS5) over the names and the
 //! files' names. A few hundred bytes a torrent, so a million take a few hundred megabytes
-//! (`schema`, `bench`). One writer (the crawler) and one reader (the searches), in WAL mode so
-//! a search never waits for a write. Kept under the size the person allows: dead and stale
-//! torrents go first.
+//! (`schema`, `bench`). One writer (the crawler, and its own questions: whether a torrent is
+//! known, the totals) and one reader (the searches and the details), in WAL mode so a search
+//! never waits for a write nor for the crawl's questions; a search a newer one replaces is
+//! stopped where it is ([`Index::search_as`]). Kept under the size the person allows: dead and
+//! stale torrents go first.
 //!
 //! * [`schema`]: the tables, made or upgraded when opened.
 //! * [`write`]: a torrent added, seen again, its swarm checked; the size kept down.
@@ -40,12 +42,21 @@ pub enum IndexError {
     Sql(#[from] rusqlite::Error),
     #[error("the index's folder: {0}")]
     Io(#[from] std::io::Error),
+    /// A search a newer one replaced, stopped where it was (`Index::stop_older`).
+    #[error("stopped for a newer search")]
+    Stopped,
 }
 
 pub struct Index {
     path: PathBuf,
     writer: Mutex<Connection>,
     reader: Mutex<Connection>,
+    /// Stops what the reader runs (a search a newer one replaces).
+    interrupt: rusqlite::InterruptHandle,
+    /// The search the reader runs now, by its generation (0: none, or one that can't be
+    /// stopped): set and cleared while the reader is held, so stopping it never stops another
+    /// question.
+    running: Mutex<u64>,
 }
 
 /// One torrent as the details pane shows it.
@@ -93,7 +104,9 @@ impl Index {
         Ok(Index {
             path: path.to_owned(),
             writer: Mutex::new(writer),
+            interrupt: reader.get_interrupt_handle(),
             reader: Mutex::new(reader),
+            running: Mutex::new(0),
         })
     }
 
@@ -111,7 +124,9 @@ impl Index {
         Ok(Index {
             path: PathBuf::new(),
             writer: Mutex::new(writer),
+            interrupt: reader.get_interrupt_handle(),
             reader: Mutex::new(reader),
+            running: Mutex::new(0),
         })
     }
 
@@ -119,13 +134,17 @@ impl Index {
         &self.path
     }
 
+    /// Whether the index has this torrent (the crawler asks for each hash it hears: on the
+    /// writer's connection, so a search never waits behind thousands of these).
     pub fn has(&self, hash: &Id) -> bool {
-        let r = self.reader.lock().unwrap();
-        write::id_of(&r, hash).ok().flatten().is_some()
+        let w = self.writer.lock().unwrap();
+        write::id_of(&w, hash).ok().flatten().is_some()
     }
 
+    /// How many torrents and how many bytes. Counting a million rows takes a while: on the
+    /// writer's connection, so a search typed meanwhile doesn't wait for it.
     pub fn totals(&self) -> Totals {
-        let r = self.reader.lock().unwrap();
+        let r = self.writer.lock().unwrap();
         let torrents = r
             .query_row("SELECT COUNT(*) FROM torrent", [], |row| {
                 row.get::<_, i64>(0)

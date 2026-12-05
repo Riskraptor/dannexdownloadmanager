@@ -395,3 +395,44 @@ fn an_index_survives_being_opened_again() {
     assert!(ix.has(&id(1)));
     assert_eq!(ix.totals().torrents, 1);
 }
+
+/// A search stopped for a newer one ends as stopped, never with part of its answer; a stop
+/// asked while no search runs stops nothing (the next question is answered whole).
+#[test]
+fn a_search_stopped_for_a_newer_one_never_answers_in_part() {
+    let ix = std::sync::Arc::new(Index::in_memory().unwrap());
+    let mut synth = super::synth::Synth::new(3);
+    let batch: Vec<_> = (0..20_000)
+        .map(|n| {
+            let (id, t) = synth.next_torrent();
+            (id, t, 1_700_000_000 + n)
+        })
+        .collect();
+    ix.add_batch(&batch).unwrap();
+    let word = synth.word_at(0).to_owned();
+    let any = || Filters::default();
+    let whole = ix.search(&word, &any(), Order::Relevance, false).unwrap();
+    assert!(whole.total > 0);
+    // Nothing running: stops nothing.
+    ix.stop_older(u64::MAX);
+    let again = ix.search(&word, &any(), Order::Relevance, false).unwrap();
+    assert_eq!(again, whole);
+    // Stopped while it runs (or done before the stop came): never a part.
+    let (ix2, w2) = (ix.clone(), word.clone());
+    let t = std::thread::spawn(move || {
+        ix2.search_as(1, &w2, &Filters::default(), Order::Relevance, false)
+    });
+    while !t.is_finished() {
+        ix.stop_older(2);
+        std::thread::yield_now();
+    }
+    match t.join().unwrap() {
+        Err(IndexError::Stopped) => {}
+        Ok(r) => assert_eq!(r, whole),
+        Err(e) => panic!("{e}"),
+    }
+    // A search that can't be stopped (a phone's) isn't, and the reader answers on.
+    ix.stop_older(u64::MAX);
+    let phone = ix.search_as(0, &word, &any(), Order::Relevance, false);
+    assert_eq!(phone.unwrap(), whole);
+}
