@@ -206,18 +206,11 @@ pub struct Preloaded {
     pub merge: bool,
 }
 
-/// How a run tells whether a media server can be reached and serves a stream, in place of
-/// `servers::reachable` and `servers::Prober` (which ask the servers): set by tests only
-/// (tests/fake_ytdlp.rs), whose servers must never be asked.
-pub(super) type ServerChecks = (fn(&str) -> bool, fn(&str) -> bool);
-
-pub(super) static SERVER_CHECKS: std::sync::RwLock<Option<ServerChecks>> =
-    std::sync::RwLock::new(None);
-
-/// Tests only: media servers `alive` says are reachable, serving every stream `serves` says.
+/// Tests only (tests/fake_ytdlp.rs, whose servers must never be asked): media servers `alive`
+/// says are reachable, serving every stream `serves` says ([`servers::CHECKS`]).
 #[doc(hidden)]
 pub fn check_servers_with(alive: fn(&str) -> bool, serves: fn(&str) -> bool) {
-    *SERVER_CHECKS.write().unwrap_or_else(|e| e.into_inner()) = Some((alive, serves));
+    *servers::CHECKS.write().unwrap_or_else(|e| e.into_inner()) = Some((alive, serves));
 }
 
 /// yt-dlp's look-up `json` as a run's page, when it offers `selector` under `label` among its
@@ -245,6 +238,46 @@ pub(super) fn info_file() -> PathBuf {
         std::process::id(),
         N.fetch_add(1, Ordering::Relaxed)
     ))
+}
+
+/// The page as a run has it, in its private file ([`info_file`]) only once yt-dlp is to read it
+/// (DDM chooses the formats and downloads them without: writing a few MB is no step before the
+/// first bytes); written again after the page changed (its servers moved). Removed with it.
+pub(super) struct InfoFile {
+    path: PathBuf,
+    written: bool,
+}
+
+impl InfoFile {
+    pub(super) fn new() -> InfoFile {
+        InfoFile {
+            path: info_file(),
+            written: false,
+        }
+    }
+
+    /// The file holding `info`, written now if it isn't yet.
+    pub(super) fn of(&mut self, info: &Value) -> Result<PathBuf, String> {
+        if !self.written {
+            std::fs::write(&self.path, info.to_string())
+                .map_err(|e| format!("Cannot write the video information: {e}"))?;
+            self.written = true;
+        }
+        Ok(self.path.clone())
+    }
+
+    /// The page changed: written again when next asked for.
+    pub(super) fn changed(&mut self) {
+        self.written = false;
+    }
+}
+
+impl Drop for InfoFile {
+    fn drop(&mut self) {
+        if self.written {
+            let _ = std::fs::remove_file(&self.path);
+        }
+    }
 }
 
 /// The page's video information from yt-dlp (one video, not a playlist), asked as the browser
@@ -299,7 +332,7 @@ pub(super) fn moved(
     dead: &std::collections::BTreeSet<String>,
     reroute: bool,
 ) -> servers::Rerouted {
-    let checks = *SERVER_CHECKS.read().unwrap_or_else(|e| e.into_inner());
+    let checks = *servers::CHECKS.read().unwrap_or_else(|e| e.into_inner());
     if let (true, Some((alive, serves))) = (reroute, checks) {
         servers::reroute(info, |h| !dead.contains(h) && alive(h), |l, _| serves(l))
     } else if reroute {
@@ -316,23 +349,29 @@ pub(super) fn moved(
 
 /// Format `id` on the page as yt-dlp gives it today (its address, headers, pieces): looked up
 /// again (as the browser asked, `browser`), its servers moved as the run moved them, and chosen
-/// with `-f <id>`.
+/// with `-f <id>` (by DDM, [`chosen`]; yt-dlp only for what DDM leaves to it).
+#[allow(clippy::too_many_arguments)]
 pub(super) fn relink(
     exe: &Path,
     url: &str,
     browser: &[String],
     choose_args: &[String],
+    pick: &Pick,
     dead: &std::collections::BTreeSet<String>,
     reroute: bool,
     id: &str,
 ) -> Result<serde_json::Value, String> {
     let (mut info, _) = look_up(exe, url, browser)?;
     moved(&mut info, dead, reroute);
-    let file = info_file();
-    std::fs::write(&file, info.to_string())
-        .map_err(|e| format!("Cannot write the video information: {e}"))?;
-    let _cleanup = Remove(file.clone());
-    let chosen = choose(exe, &with_selector(choose_args, id), &file)?;
+    let mut file = InfoFile::new();
+    let chosen = chosen(
+        exe,
+        &with_selector(choose_args, id),
+        &pick.with(id),
+        &info,
+        &mut file,
+    )
+    .map_err(|_| format!("the page no longer offers format {id}"))?;
     crate::streams::format_of(&chosen, id)
         .cloned()
         .ok_or_else(|| format!("the page no longer offers format {id}"))

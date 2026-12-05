@@ -80,7 +80,13 @@ fn ddm_chooses_as_the_helper_did() {
             ));
         }
     }
-    assert!(wrong.is_empty(), "{} of {}:\n{}", wrong.len(), rows.len(), wrong.join("\n"));
+    assert!(
+        wrong.is_empty(),
+        "{} of {}:\n{}",
+        wrong.len(),
+        rows.len(),
+        wrong.join("\n")
+    );
 }
 
 /// The choices the browser's quality menu offers, each chosen by DDM as the download asks for it
@@ -90,12 +96,21 @@ fn ddm_chooses_as_the_helper_did() {
 fn the_menus_choices_on_youtube() {
     let yt = page("youtube");
     let ask = |s: &str| {
-        select(&yt, &crate::resolve::stereo_first(&crate::resolve::files_first(s)))
-            .unwrap()
-            .ids()
+        select(
+            &yt,
+            &crate::resolve::stereo_first(&crate::resolve::files_first(s)),
+        )
+        .unwrap()
+        .ids()
     };
-    assert_eq!(ask("bv*[height=1080]+ba/b[height=1080]").as_deref(), Some("399+251"));
-    assert_eq!(ask("bv*[height=360]+ba/b[height=360]").as_deref(), Some("396+251"));
+    assert_eq!(
+        ask("bv*[height=1080]+ba/b[height=1080]").as_deref(),
+        Some("399+251")
+    );
+    assert_eq!(
+        ask("bv*[height=360]+ba/b[height=360]").as_deref(),
+        Some("396+251")
+    );
     assert_eq!(ask("b[height=360]").as_deref(), Some("18"));
     assert_eq!(ask("ba").as_deref(), Some("251"));
     // Not offered: nothing (the run then tries the nearest quality below).
@@ -103,7 +118,10 @@ fn the_menus_choices_on_youtube() {
     // The menu's sizes are those of the very formats the download takes.
     let v = crate::resolve::parse(yt.to_string().as_bytes()).unwrap();
     let c = crate::resolve::choices(&v, true);
-    let hd = c.iter().find(|c| c.selector.contains("height=1080")).unwrap();
+    let hd = c
+        .iter()
+        .find(|c| c.selector.contains("height=1080"))
+        .unwrap();
     let size = |id: &str| {
         yt["formats"]
             .as_array()
@@ -188,7 +206,9 @@ fn helper_agrees() {
         }
         let out = cmd.output().expect("the helper ran");
         let said = String::from_utf8_lossy(&out.stdout).trim().to_owned();
-        let helper = said.split_once(' ').map(|(i, e)| (i.to_owned(), e.to_owned()));
+        let helper = said
+            .split_once(' ')
+            .map(|(i, e)| (i.to_owned(), e.to_owned()));
         let p = page(&r.page);
         let ddm = select(&p, &r.selector).map(|s| s.ids());
         let same = match (&helper, &ddm) {

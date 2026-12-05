@@ -75,7 +75,11 @@ struct Filter {
 #[derive(Clone, Debug, PartialEq)]
 enum Op {
     Number(NumOp, f64),
-    Text { op: TextOp, negated: bool, value: String },
+    Text {
+        op: TextOp,
+        negated: bool,
+        value: String,
+    },
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -186,7 +190,9 @@ fn kind(name: &str) -> Result<Kind, Undecided> {
     };
     let nth = match rest.strip_prefix('.') {
         None if rest.is_empty() => 1,
-        Some(n) if !n.starts_with('0') && !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()) => {
+        Some(n)
+            if !n.starts_with('0') && !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()) =>
+        {
             n.parse().unwrap_or(usize::MAX)
         }
         // Not best/worst after all (`bad`, `w2`): a format's id.
@@ -282,11 +288,7 @@ fn filter(spec: &str) -> Result<Filter, Undecided> {
     };
     Ok(Filter {
         key,
-        op: Op::Text {
-            op,
-            negated,
-            value,
-        },
+        op: Op::Text { op, negated, value },
         or_missing,
     })
 }
@@ -461,7 +463,9 @@ pub fn select<'a>(page: &'a Value, selector: &str) -> Result<Selected<'a>, Undec
     for f in all {
         match f.get("has_drm") {
             // yt-dlp tests such a format over the network before it takes it.
-            Some(Value::String(s)) if s == "maybe" => return undecided("a format that may be protected"),
+            Some(Value::String(s)) if s == "maybe" => {
+                return undecided("a format that may be protected");
+            }
             Some(Value::Bool(true)) => continue,
             _ => {}
         }

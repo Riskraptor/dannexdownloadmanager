@@ -29,6 +29,22 @@ pub fn reachable(host: &str) -> bool {
         .any(|a| mdm_engine::net::tcp_connect_blocking(&route, a, CONNECT).is_ok())
 }
 
+/// How DDM tells whether a media server can be reached and serves a stream, in place of
+/// [`reachable`] and [`Prober`] (which ask the servers): set by tests only
+/// (`crate::video::check_servers_with`), whose servers must never be asked.
+pub(crate) type Checks = (fn(&str) -> bool, fn(&str) -> bool);
+
+pub(crate) static CHECKS: std::sync::RwLock<Option<Checks>> = std::sync::RwLock::new(None);
+
+/// Whether `host` can be reached: the tests' check when they set one ([`CHECKS`]), else a
+/// connection to it ([`reachable`]).
+pub(crate) fn alive(host: &str) -> bool {
+    match *CHECKS.read().unwrap_or_else(|e| e.into_inner()) {
+        Some((alive, _)) => alive(host),
+        None => reachable(host),
+    }
+}
+
 /// Every string in `v` (links sit in `formats[].url`, `requested_formats`, fragments…).
 fn strings_mut(v: &mut Value, f: &mut impl FnMut(&mut String)) {
     match v {
@@ -57,6 +73,14 @@ fn alternatives(host: &str, link: &Url) -> Vec<String> {
                 .map(|n| format!("{prefix}---{n}.{domain}"))
                 .collect()
         })
+        .unwrap_or_default()
+}
+
+/// The servers a stream's link could come from instead of its own ([`alternatives`] of its
+/// host): none for a link without an `mn` list.
+pub fn alternatives_of(link: &Url) -> Vec<String> {
+    link.host_str()
+        .map(|h| alternatives(h, link))
         .unwrap_or_default()
 }
 
@@ -274,8 +298,12 @@ pub fn reroute(
     for (i, host, to) in moves {
         match to {
             Some(alt) => {
-                if let Some(Value::String(u)) = formats[i].get_mut("url") {
-                    *u = u.replacen(&format!("://{host}/"), &format!("://{alt}/"), 1);
+                // The host itself, whatever follows it (a port too).
+                if let Some(Value::String(u)) = formats[i].get_mut("url")
+                    && let Ok(mut link) = Url::parse(u)
+                    && link.set_host(Some(&alt)).is_ok()
+                {
+                    *u = link.into();
                 }
                 if !swaps.iter().any(|(d, a)| *d == host && *a == alt) {
                     swaps.push((host, alt));

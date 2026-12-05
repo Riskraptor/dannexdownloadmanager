@@ -30,6 +30,8 @@ sha2.workspace = true
 thiserror.workspace = true
 tokio.workspace = true
 tokio-util.workspace = true
+# DDM's log: each step's time from a pick to its first bytes ("start time:").
+tracing.workspace = true
 url.workspace = true
 percent-encoding.workspace = true
 # DDM's own reading of a DASH manifest (src/direct/dash.rs).

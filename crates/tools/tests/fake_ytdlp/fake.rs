@@ -64,6 +64,20 @@ pub(super) fn fake_ytdlp() -> ExitCode {
     if args.first().map(String::as_str) == Some("--linger") {
         return linger(Path::new(&args[1]));
     }
+    // Every run of the fake, one line each, beside it: which ones a download needed.
+    if let Some(dir) = std::env::current_exe()
+        .ok()
+        .and_then(|e| e.parent().map(Path::to_owned))
+    {
+        use std::io::Write;
+        if let Ok(mut f) = std::fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(dir.join("runs.txt"))
+        {
+            let _ = writeln!(f, "{}", args.join(" "));
+        }
+    }
     let after = |flag: &str| {
         args.iter()
             .position(|a| a == flag)
