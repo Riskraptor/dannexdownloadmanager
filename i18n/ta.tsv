@@ -82,7 +82,7 @@
 #, machine
 @plural	There is {n} more download waiting. Cancel it too?|There are {n} more downloads waiting. Cancel them too?	இன்னும் {n} பதிவிறக்கம் காத்திருக்கிறது. அதையும் ரத்து செய்ய வேண்டுமா?|இன்னும் {n} பதிவிறக்கங்கள் காத்திருக்கின்றன. அவற்றையும் ரத்து செய்ய வேண்டுமா?
 #. count in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the last line of a torrent's file list when it holds more files than DDM keeps; {n} how many more
+#. Search: the last line of a torrent's file list when only its first files are known; {n} how many more
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	and {n} more file|and {n} more files	மேலும் {n} கோப்பு|மேலும் {n} கோப்புகள்
@@ -151,8 +151,9 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	{n} episode|{n} episodes	{n} அத்தியாயம்|{n} அத்தியாயங்கள்
-#. count in the Batch download window; count in the Add Metalink window (a Metalink's files to download); count in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); count in the Add torrent window; count in a torrent's Torrent files window (the list's right-click, Torrent → Files...); count in the Link grabber window
+#. count in the Batch download window; count in a dialog box; count in the Add Metalink window (a Metalink's files to download); count in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); count in the Add torrent window; count in a torrent's Torrent files window (the list's right-click, Torrent → Files...); count in the Link grabber window
 #. how many files the pattern gives in all
+#. Preview of a ZIP: how many files it holds
 #. Search: how many files a torrent holds; {n} a number
 #. Link grabber: a package's row: {n} is its number of links
 #. {n} = a number (keep the braces as they are)
@@ -178,6 +179,11 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	{n} file so far|{n} files so far	இதுவரை {n} கோப்பு|இதுவரை {n} கோப்புகள்
+#. count in a dialog box
+#. Preview of a ZIP: in how many folders its files are
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	{n} folder|{n} folders	{n} கோப்புறை|{n} கோப்புறைகள்
 #. count in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
 #. Find subtitles window: how many subtitles were found
 #. {n} = a number (keep the braces as they are)
@@ -207,6 +213,11 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	{n} new item|{n} new items	{n} புதிய உருப்படி|{n} புதிய உருப்படிகள்
+#. count in the Options window
+#. Options → eD2k, after Update: {n} servers of the server list's {total} were new and added
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	{n} new server added (of {total} in the list).|{n} new servers added (of {total} in the list).	{total} பட்டியலில் {n} புதிய சேவையகம் சேர்க்கப்பட்டது.|{total} பட்டியலில் {n} புதிய சேவையகங்கள் சேர்க்கப்பட்டன.
 #. count in the Link grabber window
 #. Link grabber: after the ticked links' size: {n} of them have no size known (yet)
 #. {n} = a number (keep the braces as they are)
@@ -237,12 +248,23 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	{n} peer was found, but it didn't answer.|{n} peers were found, but none answered.	{n} பியர் கண்டறியப்பட்டது, ஆனால் அது பதிலளிக்கவில்லை.|{n} பியர்கள் கண்டறியப்பட்டன, ஆனால் எதுவும் பதிலளிக்கவில்லை.
+#. count in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. in Download a post: how many photos it holds
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	{n} photo|{n} photos	{n} புகைப்படம்|{n} புகைப்படங்கள்
 #. count in safety.rs
 #. File Properties → Safety, for a folder download (a torrent): {n} programs and archives in it were checked and none is flagged
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	{n} program or archive inside, nothing flagged|{n} programs and archives inside, nothing flagged	உள்ளே {n} நிரல் அல்லது காப்பகம், எதுவும் குறிக்கப்படவில்லை|உள்ளே {n} நிரல்கள் மற்றும் காப்பகங்கள், எதுவும் குறிக்கப்படவில்லை
+#. count in a dialog box
+#. Preview of a ZIP: how many of its files a password opens
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	{n} protected by a password|{n} protected by a password	{n} கடவுச்சொல்லால் பாதுகாக்கப்பட்டது|{n} கடவுச்சொல்லால் பாதுகாக்கப்பட்டவை
 #. count in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: what a source gave for the search; {n} results
 #. Search: how many results matched; {n} a number
 #. {n} = a number (keep the braces as they are)
 #, machine
@@ -255,6 +277,11 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	{n} selected|{n} selected	{n} தேர்ந்தெடுக்கப்பட்டது|{n} தேர்ந்தெடுக்கப்பட்டது
+#. count in the main window
+#. after an eD2k server's link (or a server list's): {n} servers were added to the list in Options → eD2k
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	{n} server added to Options → eD2k.|{n} servers added to Options → eD2k.	விருப்பங்கள் → eD2k இல் {n} சேவையகம் சேர்க்கப்பட்டது.|விருப்பங்கள் → eD2k இல் {n} சேவையகங்கள் சேர்க்கப்பட்டன.
 #. count in the Options window
 #. {n} = a number (keep the braces as they are)
 #, machine
@@ -263,6 +290,11 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	{n} site saved to the file.|{n} sites saved to the file.	{n} தளம் கோப்பில் சேமிக்கப்பட்டது.|{n} தளங்கள் கோப்பில் சேமிக்கப்பட்டன.
+#. count in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. in Download a post: how many sounds it holds (a TikTok photo slideshow's music)
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	{n} sound|{n} sounds	{n} ஒலி|{n} ஒலிகள்
 #. count in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: how many torrents the index on this computer holds; {n} a number
 #. {n} = a number (keep the braces as they are)
@@ -282,6 +314,11 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	{n} tracker: {peers}|{n} trackers: {peers}	{n} டிராக்கர்: {peers}|{n} டிராக்கர்கள்: {peers}
+#. count in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. in Download a post: how many videos it holds
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	{n} video|{n} videos	{n} காணொளி|{n} காணொளிகள்
 #. count in library.rs
 #. {n} = a number (keep the braces as they are)
 #, machine
@@ -492,6 +529,10 @@
 #. Options → Downloads → Customize "Download progress" dialog: a note under the choices
 #, machine
 	A queue's downloads start with theirs hidden. Show progress in a download's right-click menu, or the tray icon's Downloads in progress, opens one.	வரிசையின் பதிவிறக்கங்கள் தங்கள் சாளரத்தை மறைத்தபடி தொடங்கும். பதிவிறக்கத்தின் வலது-கிளிக் மெனுவில் முன்னேற்றத்தைக் காட்டு, அல்லது தட்டு ஐகானின் நடப்பில் உள்ள பதிவிறக்கங்கள் ஒன்றைத் திறக்கும்.
+#. text in the Options window
+#. tooltip of Options → Remote → Files and reach → Relay server; keep "iroh-relay" (the relay server's program) and "iroh" (the library DDM connects with) as they are
+#, machine
+	A relay server of your own (iroh-relay), by its web address. Empty, iroh's public relays are used. A relay only passes encrypted data along.	உங்கள் சொந்த ரிலே சேவையகம் (iroh-relay), அதன் இணைய முகவரியுடன். காலியாக விட்டால், iroh-இன் பொது ரிலேக்கள் பயன்படுத்தப்படும். ரிலே குறியாக்கப்பட்ட தரவை மட்டுமே அனுப்பும்.
 #. text in crashui.rs
 #. crash report window: what the report is and what Send does
 #, machine
@@ -500,10 +541,18 @@
 #. RSS feeds window, Download rules: shown when there are no rules yet
 #, machine
 	A rule adds the new articles whose titles it matches, as they come.	ஒரு விதி, வரும் புதிய கட்டுரைகளின் தலைப்புகள் பொருந்தினால் அவற்றைச் சேர்க்கும்.
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the empty view: where results come from; a magnet link pasted is looked up by itself
+#, machine
+	A search finds what DDM has seen so far. A magnet link pasted here is looked up by itself.	DDM இதுவரை கண்டறிந்தவற்றில் தேடல் நடைபெறும். இங்கே ஒட்டப்படும் magnet இணைப்பு தானாகவே தேடப்படும்.
 #. text in errors.rs
 #. an error: a server on this computer redirected the download to the internet, which would not go through the chosen network adapter; {adapter} its name
 #, machine
 	a server on this computer sent the download elsewhere, which would not go through {adapter}	இந்தக் கணினியில் உள்ள ஒரு சேவையகம் பதிவிறக்கத்தை வேறு இடத்திற்கு அனுப்பியது; அது {adapter} வழியாகச் செல்லாது
+#. text in the Options window
+#. Options → eD2k: the tooltip of the box where a server is typed
+#, machine
+	A server's address and port, as host:port (203.0.113.5:4661).	சேவையகத்தின் முகவரியும் போர்ட்டும், host:port வடிவத்தில் (203.0.113.5:4661).
 #. message or event log entry in the main window
 #. tooltip on the disabled Rename box for a single-file torrent
 #, machine
@@ -559,7 +608,8 @@
 #. tab title: the user's debrid service accounts (Real-Debrid…)
 #, machine
 	Accounts	கணக்குகள்
-#. text in remote.rs
+#. button in the Options window; text in remote.rs
+#. button: add the server typed to the list
 #. remote control page (on a phone): button: add the download
 #, machine
 	Add	சேர்
@@ -606,6 +656,19 @@
 #. RSS feeds window: button that subscribes to the feed whose address is typed
 #, machine
 	Add feed	ஊட்டத்தைச் சேர்
+#. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. the title of the file picker the Dannex Player's playlist opens (its Add files... button)
+#, machine
+	Add files to the playlist	பிளேலிஸ்ட்டில் கோப்புகளைச் சேர்க்கவும்
+#. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. the Dannex Player's playlist, its button: adds video or sound files to the list (the system's file picker opens)
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Add files...	கோப்புகளைச் சேர்க்கவும்...
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); button in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page's button: adds the Torznab indexer typed above
+#, machine
+	Add indexer	குறியீட்டைச் சேர்க்கவும்
 #. text in the Options window
 #. Options → Downloads: an address already in the list added again: added as a new download that replaces the file
 #, machine
@@ -641,6 +704,10 @@
 #. text in extension.rs
 #, machine
 	Add the free extension: files you download in your browser come here, and videos get a Download button.	இலவச நீட்டிப்பைச் சேர்க்கவும்: உங்கள் உலாவியில் பதிவிறக்கும் கோப்புகள் இங்கே வரும், மேலும் வீடியோக்களுக்கு பதிவிறக்கப் பொத்தான் கிடைக்கும்.
+#. text in the Options window
+#. Options → eD2k: label above the box for a server list's web address (a server.met file)
+#, machine
+	Add the servers of a server list (server.met) at:	சேவையகப் பட்டியலின் (server.met) சேவையகங்களை இந்த முகவரியிலிருந்து சேர்க்கவும்:
 #. text in rssdlg.rs
 #. RSS feeds window, Download rules: add the torrents to the list without starting them
 #, machine
@@ -769,7 +836,7 @@
 #, machine
 	Algeria	அல்ஜீரியா
 #. text in library.rs; text in remote.rs; text in the Link grabber window
-#. Library: the header's first tab, every shelf at once; keep it short
+#. Library: the filter's first choice and the list's heading: every video and song, each once; keep it short
 #. remote control page (on a phone): tab: every download
 #. Link grabber: the filter button showing links of every kind
 #, machine
@@ -842,6 +909,10 @@
 #. crash report window: the same problem has an issue on GitHub already; {number} and {title} are the issue's
 #, machine
 	Already reported as issue #{number}: {title}	#{number}: {title} என்ற சிக்கலாக ஏற்கனவே புகாரளிக்கப்பட்டது
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the sources asked beside the index; {list} "Internet Archive (3 results), Jackett (failed: no answer)"
+#, machine
+	Also asked: {list}	கேட்கப்பட்டவை: {list}
 #. checkbox in crashui.rs
 #. crash report window: checkbox; the .dmp file holds what DDM had in memory
 #, machine
@@ -849,6 +920,13 @@
 #. text in a dialog box
 #, machine
 	Also delete the file from disk	வட்டில் இருந்து கோப்பையும் நீக்கவும்
+#. text in the Options window
+#. Options → Remote → aria2 programs: check box (off by default): accept them from other devices on the local network too, not only this computer
+#, machine
+	Also from other devices on the local network	உள்ளூர் பிணையத்தில் உள்ள பிற சாதனங்களிலிருந்தும்
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#, machine
+	Also search	தேடலும் கேட்கவும்
 #. checkbox in the Options window
 #, machine
 	Also take files the browser would open (PDF, music, video)	உலாவி திறக்கும் கோப்புகளையும் (PDF, இசை, வீடியோ) எடுக்கவும்
@@ -965,8 +1043,9 @@
 #. OpenSubtitles window: label of the box for the person's own OpenSubtitles API key
 #, machine
 	API key	API விசை
-#. text in the Options window
+#. text in the Options window; text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Options → Virus checking: label before the user's own VirusTotal API key
+#. Search: the settings page: an indexer's API key (a box follows; kept in the system's keychain)
 #, machine
 	API key:	API விசை:
 #. text in the theme picker (View → Theme → Choose a theme...)
@@ -976,7 +1055,8 @@
 #. text in the dates and times (the Scheduler window, the download list, Statistics)
 #, machine
 	April	ஏப்ரல்
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 #, machine
 	Arabic	அரபு
 #. text in the Add torrent window
@@ -1011,6 +1091,19 @@
 #. Options → Virus checking: label before the antivirus program's arguments; [FILE] is written as is (it stands for the downloaded file)
 #, machine
 	Arguments ([FILE] is the downloaded file):	வாதங்கள் ([FILE] என்பது பதிவிறக்கிய கோப்பு):
+#. window title in the Options window
+#. window title: Options → Remote → aria2 programs... (AriaNg and the browser add-ons made for the aria2 download program send downloads to DDM); keep "aria2" as it is
+#, machine
+	aria2 programs	aria2 நிரல்கள்
+#. text in the Options window
+#. Options → Remote: link opening aria2 programs (AriaNg and aria2's browser add-ons send downloads to DDM); keep "aria2" as it is
+#. the trailing ... means it is still going on: keep it
+#, machine
+	aria2 programs...	aria2 நிரல்களை அமைக்கவும்...
+#. text in the Options window
+#. Options → Remote → aria2 programs: what it does; keep "AriaNg" and "aria2" as they are
+#, machine
+	AriaNg and aria2's browser add-ons connect to DDM as they would to aria2: give them this address and the secret below.	AriaNg மற்றும் aria2-இன் உலாவி நீட்சிகள் aria2 போலவே DDM-உடன் இணையும்: அவற்றுக்கு இந்த முகவரியையும் கீழுள்ள ரகசியத்தையும் கொடுக்கவும்.
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -1046,6 +1139,10 @@
 #, machine
 	Ask before a download would pass a cap	பதிவிறக்கம் வரம்பைக் கடக்கும் முன் கேட்கவும்
 #. text in the Options window
+#. Options → Remote → Files and reach: check box (on by default): DDM asks before taking a very large file from a phone, or one that would nearly fill the drive
+#, machine
+	Ask before a file over 4 GB or one that nearly fills the drive	4 GB-ஐ விடப் பெரிய கோப்பு அல்லது இயக்ககத்தை almost நிரப்பும் கோப்பு எனில் கேட்கவும்
+#. text in the Options window
 #. Options → Remote → Files and reach → Files from phones go to: DDM asks where to save each file when it came
 #, machine
 	Ask each time	ஒவ்வொரு முறையும் கேட்கவும்
@@ -1068,6 +1165,10 @@
 #. Options → Downloads: what DDM does when an address already in the list is added again: ask each time
 #, machine
 	Ask what to do	என்ன செய்வது என்று கேள்
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page: what the sources beside the DHT are (the Internet Archive's legal torrents, the person's own indexers); DDM only asks them, shares nothing
+#, machine
+	Asked beside the index when you search, off until you choose them. DDM only asks them what you typed.	தேடும்போது குறியீட்டின் அருகில் கேட்கப்படும்; நீங்கள் தேர்ந்தெடுக்கும் வரை முடக்கத்தில் இருக்கும். நீங்கள் தட்டச்சு செய்ததை மட்டுமே DDM கேட்கும்.
 #. message or event log entry in the main window
 #. event log entry: the torrent's trackers were asked for peers again (Reannounce)
 #, machine
@@ -1096,12 +1197,21 @@
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Asking VirusTotal...	VirusTotal இடம் கேட்கிறது...
+#. text in phones.rs
+#. a file from a phone: DDM asks the person whether to take it (a very large file, a nearly full drive); {device} = the phone's name
+#, machine
+	Asking whether to take it from {device}	{device} சாதனத்திலிருந்து எடுக்கலாமா என்று கேட்கப்படுகிறது
 #. text in the Options window; text in a download's progress window
 #. Options → DNS settings: the test is running
 #. a tracker's status in a torrent's Trackers tab while DDM asks it
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Asking...	கேட்கிறது...
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: a source (an indexer, the Internet Archive) still being asked
+#. the trailing ... means it is still going on: keep it
+#, machine
+	asking...	கேட்கப்படுகிறது...
 #. text in the Scheduler's download limits
 #. {mb} and {hours} are input boxes, drawn where they stand in the translation; keep the one line break: the second line sits under the first box
 #. {mb} = a number of megabytes; {hours} = a number of hours (keep the braces as they are)
@@ -1163,6 +1273,10 @@
 #. remote control page (on a phone): category choice: the category follows the file's type
 #, machine
 	Automatic (by file type)	தானியங்கு (கோப்பு வகையின்படி)
+#. text in the Options window
+#. Options → Remote check box (off by default): the automation API, programs on this computer (scripts, the command line, AI assistants) list and control the downloads; keep "API" and DDM as they are
+#, machine
+	Automation API: let programs on this computer control DDM	தானியங்கி API: இந்தக் கணினியிலுள்ள நிரல்கள் DDM-ஐக் கட்டுப்படுத்த அனுமதிக்கவும்
 #. text in the speed graphs (a download's progress window, the main window's status bar)
 #. progress window, under the speed graph: label before its average speed while it ran
 #, machine
@@ -1171,6 +1285,11 @@
 #. Statistics, row title: the average speed while downloads were receiving data
 #, machine
 	Average speed	சராசரி வேகம்
+#. text in phones.rs
+#. a paired phone isn't reachable; {time} = when it was last seen (a date and time)
+#. {time} = a time of day (keep the braces as they are)
+#, machine
+	away since {time}	{time} முதல் இல்லை
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -1238,6 +1357,10 @@
 #. a country's name (where a download's server is)
 #, machine
 	Bhutan	பூட்டான்
+#. text in library.rs
+#. Library: the sort drop-down: the biggest files first
+#, machine
+	Biggest first	பெரிய கோப்புகள் முதலில்
 #. text in a download's Properties window
 #. File Properties → Server, for a torrent: it comes from the people sharing it, not from one server
 #, machine
@@ -1246,6 +1369,10 @@
 #. Torrent settings: the address of an IP blocklist (empty: none)
 #, machine
 	Block the addresses in this list (P2P or eMule format):	இந்த பட்டியலில் உள்ள முகவரிகளைத் தடுக்கவும் (P2P அல்லது eMule வடிவம்):
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: a tag in the details pane: the torrent was made from a Blu-ray disc
+#, machine
+	Blu-ray	ப்ளூ-ரே
 #. text in the theme picker (View → Theme → Choose a theme...)
 #. an accent colour's name (View → Theme → Choose a theme...)
 #, machine
@@ -1351,6 +1478,14 @@
 #. Link grabber, a link's status: the server asked to try later (429, 503)
 #, machine
 	Busy, try later	சேவையகம் பிஸியாக உள்ளது, பிறகு முயற்சிக்கவும்
+#. text in the Options window
+#. Options → General → Download panels: before the list of the download button's color schemes (like the system, light, dark)
+#, machine
+	Button look:	பொத்தான் தோற்றம்:
+#. text in the Options window
+#. Options → General → Download panels: before the list of sizes of the download button
+#, machine
+	Button size:	பொத்தான் அளவு:
 #. text in the toolbar and its Customize toolbar window (View → Toolbar)
 #. in Customize toolbar, above the list of buttons (ticked: shown on the toolbar)
 #, machine
@@ -1361,6 +1496,10 @@
 #. message or event log entry in the main window
 #, machine
 	by Link grabber	இணைப்பு கிராப்பர் மூலம்
+#. text in library.rs
+#. Library: the sort drop-down: by title, A to Z
+#, machine
+	By name	பெயர்ப்படி
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. a download's log: "Added by Site grabber"
 #, machine
@@ -1369,6 +1508,10 @@
 #. a country's name (where a download's server is)
 #, machine
 	Cabo Verde	கேப் வெர்டே
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: a torrent filmed with a camera in a cinema (its picture and sound are poor)
+#, machine
+	Cam copy	Cam நகல்
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -1397,7 +1540,9 @@
 #. a country's name (where a download's server is)
 #, machine
 	Canada	கனடா
-#. button in after.rs; button in the Batch download window; button in categories.rs; text in the Checksum window; button in a dialog box; button in extracting archives (a download's log, the Archive password window); button in the Find window; button in gallerydlg.rs; button in langpick.rs; button in the Add Metalink window (a Metalink's files to download); text in the File missing window (a finished download whose file was deleted or moved); button in the Options window; button in a download's progress window; button in refresh.rs; text in remote.rs; button in the Scheduler window; button in the Site grabber window (Tasks → Run site grabber); button in the Subscriptions window (Tasks → Subscriptions...); button in the toolbar and its Customize toolbar window (View → Toolbar); button in the Add torrent window; button in the Download video window; text in the Link grabber window; text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
+#. button in after.rs; button in the main window; button in the Batch download window; button in categories.rs; text in the Checksum window; button in a dialog box; button in extracting archives (a download's log, the Archive password window); button in the Find window; button in gallerydlg.rs; button in langpick.rs; button in the Add Metalink window (a Metalink's files to download); text in the File missing window (a finished download whose file was deleted or moved); button in the Options window; button in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...); button in a download's progress window; button in refresh.rs; text in remote.rs; button in the Scheduler window; button in the Site grabber window (Tasks → Run site grabber); button in the Subscriptions window (Tasks → Subscriptions...); button in the toolbar and its Customize toolbar window (View → Toolbar); button in the Add torrent window; button in the Download video window; text in the Link grabber window; text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
+#. the Phones view: button: stop sending this to that phone
+#. the window of a file coming from a phone: button: stop receiving it (what came is deleted)
 #. button: stop checking for updates
 #. button: stop downloading the update
 #, machine
@@ -1476,7 +1621,7 @@
 #, machine
 	Change	மாற்று
 #. button in a dialog box
-#. the notice of a file from a phone: button: move the file to another folder (chosen with the system's folder picker)
+#. the window of a file from a phone: button: move the file to another folder (chosen with the system's folder picker)
 #. the trailing ... means it opens a window: keep it
 #, machine
 	Change folder...	கோப்புறையை மாற்றவும்...
@@ -1518,7 +1663,6 @@
 #, machine
 	Check for updates at every start	ஒவ்வொரு தொடக்கத்திலும் புதுப்பிப்புகளைச் சரிபார்க்கவும்
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); button in the Subscriptions window (Tasks → Subscriptions...)
-#. Search: the details pane's link: asks the DHT now how many share the torrent
 #. Subscriptions window: button that checks the selected subscription (or all of them, none selected) for new items now
 #, machine
 	Check now	இப்போது சரிபார்க்கவும்
@@ -1526,10 +1670,18 @@
 #. File Properties: button that opens the file's page on VirusTotal's site by its SHA-256 (nothing is uploaded); VirusTotal is a name
 #, machine
 	Check on VirusTotal	VirusTotal இல் சரிபார்க்கவும்
+#. text in phones.rs
+#. a file from a phone was checked against the phone's own checksum: it is the same file
+#, machine
+	checked	சரிபார்க்கப்பட்டது
 #. text in the Options window
 #. tooltip of the close-setting: checked keeps DDM running when the window closes, in the notification area when available or else the taskbar; downloads continue; unchecked closing quits
 #, machine
 	Checked, closing the window keeps DDM running: it hides in the notification area when available, or minimizes to the taskbar otherwise, and downloads continue; unchecked, closing quits DDM	தேர்வு செய்யப்பட்டால், சாளரத்தை மூடும்போது DDM இயங்கிக்கொண்டே இருக்கும்: அது அறிவிப்புப் பகுதியில் மறைந்துவிடும் (கிடைத்தால்), அல்லது பணிப்பட்டியில் சிறிதாக்கப்படும்; பதிவிறக்கங்கள் தொடரும். தேர்வு செய்யப்படாவிட்டால், மூடும்போது DDM வெளியேறும்
+#. text in the Options window
+#. tooltip of Options → Remote → "Automation API: let programs on this computer control DDM"; keep "dannexdownloadmanager-cli", MCP and DDM as they are
+#, machine
+	Checked, scripts, dannexdownloadmanager-cli and AI assistants (through DDM's MCP server) can list and search your downloads, start, pause and delete them, and start or stop queues. Adding a link works either way.	சரிபார்க்கப்பட்டது. ஸ்கிரிப்டுகள், dannexdownloadmanager-cli மற்றும் AI உதவியாளர்கள் (DDM-இன் MCP சேவையகம் வழியாக) உங்கள் பதிவிறக்கங்களைப் பட்டியலிடவும் தேடவும், தொடங்கவும், இடைநிறுத்தவும், நீக்கவும், வரிசைகளைத் தொடங்கவோ நிறுத்தவோ முடியும். இணைப்பைச் சேர்ப்பது இரு வழிகளிலும் வேலை செய்கிறது.
 #. message or event log entry in the main window
 #. event log entry after Recheck: {have} and {total} are sizes ("1.2 GB of 4 GB there")
 #, machine
@@ -1543,7 +1695,7 @@
 #, machine
 	Checking for updates...	புதுப்பிப்புகளைச் சரிபார்க்கிறது...
 #. text in gallerydlg.rs
-#. in Download a gallery, while gallery-dl checks the address (offline)
+#. in Download a gallery, while DDM checks the address (offline)
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Checking the address...	முகவரியைச் சரிபார்க்கிறது...
@@ -1566,8 +1718,9 @@
 #. a torrent's status while its files are read and checked; {percent} is how much is checked, e.g. "42%"
 #, machine
 	Checking {percent}	{percent} சரிபார்க்கிறது
-#. text in the Checksum window; text in a dialog box; text in safety.rs; text in the Subscriptions window (Tasks → Subscriptions...); text in the Link grabber window
+#. text in the Checksum window; text in a dialog box; text in phones.rs; text in safety.rs; text in the Subscriptions window (Tasks → Subscriptions...); text in the Link grabber window
 #. Download File Info, where the file's size will show: DDM is asking the server for the file's name and size (short: the column is about 90 pixels wide)
+#. a file from a phone: every byte came; its checksum is being checked before it takes its name
 #. File Properties → Safety, while the finished file is being looked at
 #. Subscriptions window, Last check column: being checked now
 #. the trailing ... means it is still going on: keep it
@@ -1581,7 +1734,8 @@
 #. a country's name (where a download's server is)
 #, machine
 	China	சீனா
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 #, machine
 	Chinese	சீனம்
 #. text in remote.rs
@@ -1591,6 +1745,10 @@
 #. text in langpick.rs
 #, machine
 	Choose a language	ஒரு மொழியைத் தேர்வுசெய்யவும்
+#. text in helpers.rs
+#. Helpers: file picker title: a program of the person's for one line; {what} = the line's name (Videos from pages, Joining and converting, Galleries)
+#, machine
+	Choose a program: {what}	நிரலைத் தேர்ந்தெடுக்கவும்: {what}
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber, first page's explanation
 #, machine
@@ -1646,10 +1804,6 @@
 #. tooltip of the arrow beside the toolbar's Stop Queue button: a menu of the queues to stop
 #, machine
 	Choose the queue to stop	நிறுத்த வேண்டிய வரிசையைத் தேர்ந்தெடுக்கவும்
-#. text in helpers.rs
-#. {name} = a file name (keep the braces as they are)
-#, machine
-	Choose {name}	{name} என்பதைத் தேர்வுசெய்யவும்
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -1769,6 +1923,10 @@
 #. theme picker: the lists' rows taller, with more room around their text
 #, machine
 	Comfortable	விசாலமானது
+#. message or event log entry in the main window
+#. the Phones view's heading: files coming from the phones now (and those saved today)
+#, machine
+	Coming from the phones	தொலைபேசிகளிலிருந்து வருபவை
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -1813,6 +1971,11 @@
 #. a country's name (where a download's server is)
 #, machine
 	Congo	காங்கோ
+#. text in ed2k.rs
+#. File Properties → Server: DDM is logging in to an eD2k server
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Connecting to an eD2k server...	eD2k சேவையகத்துடன் இணைக்கப்படுகிறது...
 #. text in the Options window
 #. Options → Remote → Pair with DDM: connecting to the computer picked; {device} = its name
 #. the trailing ... means it is still going on: keep it
@@ -1827,8 +1990,9 @@
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Connecting...	இணைக்கிறது...
-#. text in the Options window
+#. text in the Options window; group box title in the Options window
 #. tab title: connection settings
+#. Options → eD2k: group box title
 #, machine
 	Connection	இணைப்பு
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
@@ -1880,7 +2044,7 @@
 #, machine
 	Converted to {target}: {file}	{target} ஆக மாற்றப்பட்டது: {file}
 #. text in after.rs
-#. a conversion can't run on Linux and macOS without the system's ffmpeg
+#. a conversion can't run on Linux and macOS without the system's converting package (keep its name as written)
 #, machine
 	Converting needs ffmpeg: install it with your system's package manager	மாற்றுவதற்கு ffmpeg தேவை: உங்கள் கணினியின் தொகுப்பு மேலாளர் மூலம் நிறுவவும்
 #. text in after.rs
@@ -1897,7 +2061,7 @@
 #, machine
 	Cook Islands	குக் தீவுகள்
 #. group box title in the Options window
-#. Options → Sites Logins: group box title: yt-dlp signs in to video sites with a browser's cookies
+#. Options → Sites Logins: group box title: DDM signs in to video sites with a browser's cookies
 #, machine
 	Cookies for video sites	வீடியோ தளங்களுக்கான குக்கீகள்
 #. text in the Site grabber window (Tasks → Run site grabber)
@@ -2076,6 +2240,7 @@
 #, machine
 	Dannex Download Manager is running the queue "{queue}"	Dannex Download Manager "{queue}" வரிசையை இயக்குகிறது
 #. text in Torrent settings (which program opens .torrent files and magnet links)
+#. Options → eD2k, under "Open eD2k links with Dannex Download Manager": the system does so now
 #. Torrent settings, under "Open magnet links and .torrent files with Dannex Download Manager": the system does so now
 #, machine
 	Dannex Download Manager opens them now.	Dannex Download Manager இப்போது அவற்றைத் திறக்கும்.
@@ -2113,7 +2278,8 @@
 #. {error} = an error message (keep the braces as they are)
 #, machine
 	Dannex Player couldn't be installed: {error}	Dannex Player (பிளேயர்) ஐ நிறுவ முடியவில்லை: {error}
-#. text in the theme picker (View → Theme → Choose a theme...)
+#. text in the Options window; text in the theme picker (View → Theme → Choose a theme...)
+#. Options → General → Download panels: the download button's colors: dark
 #. theme picker: the theme's dark side
 #, machine
 	Dark	இருண்டது
@@ -2150,13 +2316,25 @@
 #. Update now failed (headline); {folder} is DDM's folder, like "C:\\Program Files\\Dannex Download Manager"
 #, machine
 	DDM can't change its folder ({folder}).	DDM தனது கோப்புறையை ({folder}) மாற்ற முடியவில்லை.
+#. message or event log entry in the main window
+#. a gallery download's error: DDM hasn't got the helper program for galleries yet; Add URL with a gallery's address gets it
+#, machine
+	DDM can't download galleries yet (Add URL with a gallery's address sets it up)	DDM இன்னும் கேலரிகளைப் பதிவிறக்க முடியாது (கேலரியின் முகவரியுடன் URL சேர்க்கவும் என்பதன் மூலம் அமைக்கலாம்)
+#. message or event log entry in the main window
+#. a video download's error: DDM hasn't got the helper program for videos yet; Tasks → Download video from a page gets it
+#, machine
+	DDM can't download videos yet (Tasks → Download video from a page sets it up)	DDM இன்னும் காணொளிகளைப் பதிவிறக்க முடியாது (பணிகள் → பக்கத்திலிருந்து காணொளியைப் பதிவிறக்கவும் என்பதன் மூலம் அமைக்கலாம்)
 #. text in gallerydlg.rs
 #, machine
 	DDM can't read this address as a gallery. Add it as a file instead (Add URL).	இந்த முகவரியை கேலரியாக DDM படிக்க முடியாது. அதற்குப் பதிலாக கோப்பாகச் சேர்க்கவும் (URL ஐச் சேர்க்கவும்).
 #. text in the Download video window
-#. the Download video window: yt-dlp couldn't read the cookies of the browser chosen in Options (Chrome, Edge...), which holds them while it runs; {browser} = its name
+#. the Download video window: DDM couldn't read the cookies of the browser chosen in Options (Chrome, Edge...), which holds them while it runs; {browser} = its name
 #, machine
 	DDM can't read {browser}'s cookies while {browser} is open. Close {browser} and look the page up again, or choose Firefox in Options → Sites Logins.	{browser} திறந்திருக்கும்போது {browser} இன் குக்கீகளை DDM படிக்க முடியாது. {browser} ஐ மூடி, பக்கத்தை மீண்டும் தேடவும்; அல்லது விருப்பங்கள் → தள உள்நுழைவுகள் என்பதில் Firefox ஐத் தேர்ந்தெடுக்கவும்.
+#. text in errors.rs
+#. Helpers: error: the program the person chose for this line doesn't answer as DDM needs
+#, machine
+	DDM can't use this program for that	அந்தச் செயலுக்கு DDM இந்த நிரலைப் பயன்படுத்த முடியவில்லை
 #. text in remote.rs
 #. remote control page (on a phone): the address typed isn't one DDM downloads (not http, https, ftp or magnet)
 #, machine
@@ -2182,7 +2360,7 @@
 #, machine
 	DDM couldn't read this video. Try again later, or from the Download video button over the video in your browser; the log has the details.	DDM இந்த வீடியோவைப் படிக்க முடியவில்லை. பின்னர் மீண்டும் முயலவும், அல்லது உங்கள் உலாவியில் வீடியோவின் மேல் உள்ள "வீடியோவைப் பதிவிறக்கவும்" பொத்தானிலிருந்து முயலவும்; விவரங்கள் பதிவுப் பட்டியலில் உள்ளன.
 #. text in the Download video window
-#. the Download video window: yt-dlp couldn't read the cookies of the browser chosen in Options; {browser} = its name, {error} = yt-dlp's words
+#. the Download video window: DDM couldn't read the cookies of the browser chosen in Options; {browser} = its name, {error} = why, in English
 #. {error} = an error message (keep the braces as they are)
 #, machine
 	DDM couldn't read {browser}'s cookies: {error}	{browser} குக்கீகளை DDM படிக்க முடியவில்லை: {error}
@@ -2203,10 +2381,18 @@
 #. remote control page (on a phone): what was shared holds no address DDM downloads
 #, machine
 	DDM found no link in what was shared.	பகிரப்பட்டதில் DDM எந்த இணைப்பையும் காணவில்லை.
+#. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. in Download a post: neither a photo nor a video was found at its address
+#, machine
+	DDM found no photo or video at this address. The post may have been deleted, or be private.	DDM இந்த முகவரியில் எந்தப் புகைப்படத்தையோ வீடியோவையோ கண்டறியவில்லை. பதிவு நீக்கப்பட்டிருக்கலாம், அல்லது தனிப்பட்டதாக இருக்கலாம்.
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the settings page: DDM hosts nothing, shares no index, shows what is on the DHT; downloading is the person's choice and responsibility (some things may be unlawful where they live)
 #, machine
 	DDM hosts nothing and shares nothing: it shows what the DHT has. Some of it may be unlawful to download where you live; what you download is your choice.	DDM எதையும் வழங்குவதில்லை, எதையும் பகிர்வதில்லை: DHT-இல் உள்ளதை மட்டுமே காட்டுகிறது. உங்கள் பகுதியில் சில பொருட்களைப் பதிவிறக்குவது சட்டவிரோதமாக இருக்கலாம்; எதைப் பதிவிறக்குவது என்பது உங்கள் தேர்வு.
+#. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. in Download a post, before DDM has its helper programs (it gets them by itself, in the background)
+#, machine
+	DDM is getting ready to read posts. Try again in a moment.	பதிவுகளைப் படிக்கத் DDM தயாராகிக்கொண்டிருக்கிறது. சிறிது நேரத்தில் மீண்டும் முயற்சிக்கவும்.
 #. text in remote.rs
 #. remote control page (on a phone): DDM is installed on the phone as an app; "Share" and "Dannex" as the phone shows them
 #, machine
@@ -2220,6 +2406,10 @@
 #, machine
 	DDM is reading the torrent: it joins the list in a moment.	DDM டொரண்டைப் படிக்கிறது: சிறிது நேரத்தில் அது பட்டியலில் சேரும்.
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: no DHT node answers: what may help
+#, machine
+	DDM keeps asking. Check that this computer is online; a firewall or the network may block BitTorrent's UDP traffic. The torrents found before can still be searched.	DDM தொடர்ந்து தேடுகிறது. இந்தக் கணினி இணையத்துடன் இணைந்துள்ளதா எனச் சரிபார்க்கவும்; ஃபயர்வால் அல்லது பிணையம் BitTorrent-இன் UDP போக்குவரத்தைத் தடுக்கலாம். முன்பு கண்டறியப்பட்ட டொரண்ட்களில் இன்னும் தேடலாம்.
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the settings page, what it does: DDM reads the public BitTorrent DHT (nodes say which torrents they track, peers give their names and files), keeps what it finds on this computer and searches there
 #, machine
 	DDM looks at the public BitTorrent DHT: its nodes say which torrents they track, and their peers give each one's name and files. DDM keeps what it finds on this computer and searches there.	DDM பொது BitTorrent DHT-ஐப் பார்க்கிறது: அதன் முனைகள் எந்த torrent-களைக் கண்காணிக்கின்றன என்பதைச் சொல்கின்றன, அவற்றின் peer-கள் ஒவ்வொன்றின் பெயரையும் கோப்புகளையும் தருகின்றன. DDM கண்டறிந்தவற்றை இந்தக் கணினியில் வைத்துக்கொண்டு அங்கேயே தேடுகிறது.
@@ -2231,10 +2421,17 @@
 #. remote control page (on a phone): no pairing code is shown in DDM; "Pair a device" is DDM's button
 #, machine
 	DDM shows no code now. Click Pair a device there first.	DDM இப்போது குறியீடு எதையும் காட்டவில்லை. முதலில் அங்குள்ள சாதனத்தை இணை என்பதைக் கிளிக் செய்யவும்.
+#. text in the Options window
+#. Options → Sites Logins → Cookies for video sites: the tooltip of its choices
+#, machine
+	DDM signs in to video sites with this browser's cookies, read from its files on this computer only. Used when the browser's extension didn't pass the page's own: a pasted address, a playlist.	இந்த உலாவியின் குக்கீகளைப் பயன்படுத்தி DDM வீடியோ தளங்களில் உள்நுழைகிறது. அவை இந்தக் கணினியில் உள்ள கோப்புகளிலிருந்து மட்டுமே படிக்கப்படும். உலாவி நீட்சி பக்கத்தின் சொந்தக் குக்கீகளை அனுப்பாதபோது பயன்படுத்தப்படும்: ஒட்டப்பட்ட முகவரி, பிளேலிஸ்ட்.
 #. text in extension.rs
 #. a check of Test browser integration: Options → General → Take downloads from web browsers is ticked
 #, machine
 	DDM takes downloads from web browsers	DDM இணைய உலாவிகளிலிருந்து பதிவிறக்கங்களை எடுக்கிறது
+#. message or event log entry in the main window
+#, machine
+	DDM takes links to files, servers and server lists	DDM கோப்புகளுக்கான, சேவையகங்களுக்கான மற்றும் சேவையக பட்டியல்களுக்கான இணைப்புகளை ஏற்கிறது
 #. message or event log entry in the main window
 #. the kind of file View → Theme → Export this theme writes
 #, machine
@@ -2315,6 +2512,10 @@
 #. Subscriptions window, State column: deleted to keep the subscription's last files
 #, machine
 	Deleted	நீக்கப்பட்டது
+#. text in phones.rs
+#. a file sent to a phone: every byte went; the phone hasn't said it saved it yet
+#, machine
+	Delivered	வழங்கப்பட்டது
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -2348,6 +2549,10 @@
 #. Batch download: label before a number box: how many digits each number has, with zeros in front (3: 001, 002...)
 #, machine
 	Digits	இலக்கங்கள்
+#. text in phones.rs
+#. how a file comes from a phone away from home: straight between the two over the internet, no relay
+#, machine
+	directly over the internet	இணையம் வழியாக நேரடியாக
 #. text in errors.rs
 #. {error} = an error message (keep the braces as they are)
 #, machine
@@ -2453,9 +2658,13 @@
 #, machine
 	Download "{name}" again from the start? A finished file is replaced when the new download completes.	"{name}" என்பதை மீண்டும் முதலில் இருந்து பதிவிறக்கவா? புதிய பதிவிறக்கம் முடிந்ததும் முடிக்கப்பட்ட கோப்பு மாற்றப்படும்.
 #. window title in gallerydlg.rs
-#. window title: download an image gallery's files (gallery-dl)
+#. window title: download an image gallery's files
 #, machine
 	Download a gallery	ஒரு கேலரியைப் பதிவிறக்கு
+#. window title in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. window title: download every photo and video of a social site's post (Facebook, Instagram, X, TikTok…)
+#, machine
+	Download a post	பதிவைப் பதிவிறக்கவும்
 #. button in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber button: add every file found to the download list
 #, machine
@@ -2500,7 +2709,7 @@
 #. the Scheduler's page (and checkbox) that caps how much is downloaded in a time
 #, machine
 	Download limits	பதிவிறக்க வரம்புகள்
-#. button in gallerydlg.rs; button in the Add Metalink window (a Metalink's files to download); button in the Add torrent window; button in the Download video window
+#. button in gallerydlg.rs; button in the Add Metalink window (a Metalink's files to download); button in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...); button in the Add torrent window; button in the Download video window
 #, machine
 	Download Now	இப்போது பதிவிறக்கு
 #. text in the Link grabber window
@@ -2589,18 +2798,22 @@
 #, machine
 	Downloading and verifying the gallery helper...	கேலரி உதவி நிரலைப் பதிவிறக்கி சரிபார்க்கிறது...
 #. text in helpers.rs
-#. Video helpers: DDM's own yt-dlp is being downloaded
+#. Video helpers: DDM's own copy of this helper is being downloaded
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Downloading DDM's own copy...	DDM இன் நகலைப் பதிவிறக்குகிறது...
 #. text in gallerydlg.rs
-#. in Download a gallery, before gallery-dl is installed
+#. in Download a gallery, before the gallery helper is installed
 #, machine
 	Downloading galleries needs a free helper program (about 23 MB, checked against its signature).	கேலரிகளைப் பதிவிறக்க இலவச உதவி நிரல் தேவை (சுமார் 23 MB, அதன் கையொப்பத்துடன் சரிபார்க்கப்பட்டது).
 #. text in gallerydlg.rs
 #. in Download a gallery, on macOS and Linux other than x86-64 (no build to install)
 #, machine
 	Downloading galleries needs the free helper program gallery-dl: install it with your system's packages (Homebrew, pip), then choose it in Helpers.	கேலரிகளைப் பதிவிறக்க இலவச உதவி நிரலான gallery-dl தேவை: உங்கள் கணினியின் தொகுப்புகள் (Homebrew, pip) மூலம் அதை நிறுவி, பிறகு உதவியாளர்கள் பிரிவில் தேர்ந்தெடுக்கவும்.
+#. text in a download's progress window
+#. progress window, a video's line: only the part of the video chosen (From / To in Download video) is downloaded and cut
+#, machine
+	Downloading the chosen part of the video	வீடியோவின் தேர்ந்தெடுக்கப்பட்ட பகுதியைப் பதிவிறக்குகிறது
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. Check for updates, while Update now downloads; {percent} like "42%"
 #, machine
@@ -2686,6 +2899,31 @@
 #. a country's name (where a download's server is)
 #, machine
 	Ecuador	ஈக்வடார்
+#. text in the Options window
+#. tab title: the eD2k network (eD2k links' downloads: servers, port, sharing)
+#, machine
+	eD2k	eD2k
+#. text in the Options window
+#. Options → eD2k: the tooltip of the upload limit
+#, machine
+	eD2k clients send faster to those who share: the parts of a file DDM has are shared while it downloads, at most this fast.	eD2k கிளையண்டுகள் பகிர்பவர்களுக்கு வேகமாக அனுப்புகின்றன: DDM வைத்திருக்கும் கோப்பின் பகுதிகள் பதிவிறக்கத்தின்போது பகிரப்படுகின்றன, அதிகபட்சம் இந்த வேகத்தில்.
+#. message or event log entry in the main window
+#. title of the message about an eD2k link DDM couldn't use
+#, machine
+	eD2k link	eD2k இணைப்பு
+#. group box title in the Options window
+#. Options → eD2k: group box title
+#, machine
+	eD2k links	eD2k இணைப்புகள்
+#. text in ed2k.rs; page title in the Options window
+#. File Properties → Server, for an eD2k download that isn't running: it comes from the eD2k network's clients, not from one server
+#. Options page title: the eD2k network (eMule's, the server and client protocols DDM downloads eD2k links with)
+#, machine
+	eD2k network	eD2k பிணையம்
+#. message or event log entry in the main window
+#. title of the message after an eD2k server's or server list's link
+#, machine
+	eD2k servers	eD2k சேவையகங்கள்
 #. button in the Options window
 #. verb: edit the item
 #, machine
@@ -2804,6 +3042,10 @@
 #. "Why is it slow?"; {speed} what the download gets through the proxy server
 #, machine
 	Everything goes through your proxy, which gives it {speed} while your line has room. Another proxy, or none, may be faster.	எல்லாம் உங்கள் proxy வழியாகச் செல்கிறது; உங்கள் இணைப்பில் இடம் இருக்கும்போது அது {speed} வேகத்தைத் தருகிறது. வேறொரு proxy, அல்லது proxy இல்லாமல் இருந்தால் வேகமாக இருக்கலாம்.
+#. checkbox in the Download video window
+#. checkbox in Download video: cut the part exactly at the times typed (the pictures around the cuts are made again: slower) instead of at the nearest keyframe
+#, machine
+	Exact cut (slower)	துல்லியமான வெட்டு (மெதுவாக)
 #. text in the Options window
 #. label before an example date and time written the chosen way
 #, machine
@@ -2905,6 +3147,10 @@
 #. Subscriptions window, Last check column: the last check failed
 #, machine
 	Failed	தோல்வி
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: a source gave nothing; {why} what it said ("no answer", "HTTP 401")
+#, machine
+	failed: {why}	தோல்வி: {why}
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -2923,8 +3169,9 @@
 #. text in the dates and times (the Scheduler window, the download list, Statistics)
 #, machine
 	February	பிப்ரவரி
-#. text in rssdlg.rs
+#. text in rssdlg.rs; text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. RSS feeds window: label before the box where a feed's web address is typed
+#. Search: the settings page: an indexer's Torznab feed address (a box follows)
 #, machine
 	Feed address:	ஊட்ட முகவரி:
 #. text in rssdlg.rs
@@ -2939,6 +3186,10 @@
 #. Torrent settings, at the bottom
 #, machine
 	Fetched again every 7 days. Changes apply when no torrent is running.	ஒவ்வொரு 7 நாட்களுக்கும் மீண்டும் பெறப்படும். எந்த டோரண்டும் இயங்காதபோது மாற்றங்கள் பொருந்தும்.
+#. text in the Options window
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Fetching the server list...	சேவையகப் பட்டியலைப் பெறுகிறது...
 #. text in network.rs
 #. "Why is it slow?" headline of a torrent
 #, machine
@@ -2952,7 +3203,7 @@
 #, machine
 	File	கோப்பு
 #. window title in a dialog box
-#. window title: a file a paired phone sent this computer
+#. window title: a file (or files) a paired phone sends this computer
 #, machine
 	File from a phone	தொலைபேசியிலிருந்து கோப்பு
 #. text in the File missing window (a finished download whose file was deleted or moved); text in the download list (sizes, speeds, status); text in a download's progress window
@@ -2997,7 +3248,8 @@
 #. Site grabber: before the file types to collect
 #, machine
 	File types:	கோப்பு வகைகள்:
-#. text in the Add Metalink window (a Metalink's files to download); text in a download's progress window; text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Site grabber window (Tasks → Run site grabber); text in the Add torrent window
+#. text in a dialog box; text in the Add Metalink window (a Metalink's files to download); text in a download's progress window; text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Site grabber window (Tasks → Run site grabber); text in the Add torrent window
+#. what a screen reader calls the list of a ZIP archive's files in Preview
 #. tab title: the torrent's files
 #. what a screen reader calls Site grabber's list of files found
 #, machine
@@ -3099,6 +3351,7 @@
 #, machine
 	Find subtitles	வசனங்களைக் கண்டறியவும்
 #. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. the Dannex Player's Subtitles menu: finds subtitles for the video on subtitle sites and shows them (the D key)
 #. the Dannex Player's right-click menu: finds subtitles for the video on subtitle sites and shows them (the D key)
 #. the trailing ... means it is still going on: keep it
 #, machine
@@ -3246,7 +3499,8 @@
 #. Update now failed: what to do (under the headline)
 #, machine
 	Free some space and try again.	சிறிது இடத்தை விடுவித்து மீண்டும் முயலவும்.
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 #, machine
 	French	பிரெஞ்சு
 #. text in countries.rs
@@ -3264,8 +3518,12 @@
 #. text in the dates and times (the Scheduler window, the download list, Statistics)
 #, machine
 	Friday	வெள்ளி
+#. text in the Download video window
+#. Download video: label before the time the part of the video to save starts at (h:mm:ss); "To" and the end time follow
+#, machine
+	From	தொடக்கம்
 #. message or event log entry in the main window
-#. where a download came from, in its log: an image gallery, by gallery-dl
+#. where a download came from, in its log: an image gallery, by DDM's gallery helper
 #. how a download was added (its log): an image gallery's files
 #, machine
 	from a gallery	ஒரு கேலரியிலிருந்து
@@ -3284,10 +3542,14 @@
 #, machine
 	from a paired phone	இணைக்கப்பட்ட தொலைபேசியிலிருந்து
 #. message or event log entry in the main window
-#. where a download came from, in its log: a playlist or channel, by yt-dlp
+#. where a download came from, in its log: a playlist or channel, by DDM's video helper
 #. how a download was added (its log): one video of a playlist or a channel
 #, machine
 	from a playlist	ஒரு பிளேலிஸ்ட்டிலிருந்து
+#. message or event log entry in the main window
+#. how a download was added (its log): one photo or video of a social site's post
+#, machine
+	from a post	ஒரு பதிவிலிருந்து
 #. message or event log entry in the main window
 #. how a download was added (its log: "Added from a subscription"): a channel's, playlist's or podcast's new item
 #, machine
@@ -3299,6 +3561,10 @@
 #. how a download was added (its log: "Added from a video page"): a video from a web page
 #, machine
 	from a video page	ஒரு வீடியோ பக்கத்திலிருந்து
+#. message or event log entry in the main window
+#. where a download came from (its Properties): a program made for the aria2 download program (AriaNg, a browser add-on) sent it; keep "aria2" as it is
+#, machine
+	from an aria2 program	aria2 நிரலிலிருந்து
 #. option (radio button) in the Options window
 #. Options → Sites Logins → Cookies for video sites: read the cookies of the browser chosen in the list after it
 #, machine
@@ -3307,16 +3573,27 @@
 #. Scheduler → Data plan: before a number box, the day of the month the monthly cap starts again (a billing day)
 #, machine
 	from day	நாளிலிருந்து
+#. text in the Download video window
+#, machine
+	From isn't a time: type it as h:mm:ss, m:ss or seconds.	தொடக்கம் ஒரு நேரம் அல்ல: h:mm:ss, m:ss அல்லது விநாடிகளில் உள்ளிடவும்.
 #. text in the Batch download window
 #. why Batch download's OK is greyed
 #, machine
 	From must come before To	தொடக்க மதிப்பு முடிவு மதிப்புக்கு முன் வர வேண்டும்
+#. text in the Download video window
+#. Download video, for a live broadcast: record it from this moment on
+#, machine
+	From now	இப்போதிலிருந்து
 #. message or event log entry in the main window
 #, machine
 	from the browser	உலாவியிலிருந்து
 #. message or event log entry in the main window
 #, machine
 	from the command line	கட்டளை வரியிலிருந்து
+#. text in the Download video window
+#. Download video, for a live broadcast: record it from its beginning (as far back as the site keeps it)
+#, machine
+	From the start	தொடக்கத்திலிருந்து
 #. message or event log entry in the main window; text in a download's progress window
 #. the Description of a file a paired phone sent this computer; {device} = the phone's name
 #. a connection's state when it receives from another computer's DDM on the home network (LAN Boost): {device} = that computer's name
@@ -3327,6 +3604,10 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 	From {n} server	{n} சேவையகங்களிலிருந்து
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the details pane: a result from a source beside the index ({origin}: an indexer the person added, "Internet Archive"), and its date there ({when})
+#, machine
+	From {origin}, {when}	{origin}, {when} இலிருந்து
 #. text in safety.rs
 #. the warning before a downloaded program opens: the site it was downloaded from; {site} its name ("downloads.example")
 #. {site} = a web site's name such as "example.com" (keep the braces as they are)
@@ -3344,10 +3625,10 @@
 #. a country's name (where a download's server is)
 #, machine
 	Gabon	காபோன்
-#. message or event log entry in the main window
-#. a gallery download's error: the helper program it needs is missing
+#. text in helpers.rs
+#. Helpers: the line of the helper program that downloads image galleries
 #, machine
-	gallery-dl is not installed (Add URL with a gallery's address installs it)	gallery-dl நிறுவப்படவில்லை (கேலரியின் முகவரியுடன் URL சேர் என்பதை நிறுவுகிறது)
+	Galleries	கேலரிகள்
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -3366,7 +3647,8 @@
 #. a country's name (where a download's server is)
 #, machine
 	Georgia	ஜார்ஜியா
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 #, machine
 	German	ஜெர்மன்
 #. text in countries.rs
@@ -3392,8 +3674,9 @@
 #. button in the Options window
 #, machine
 	Get System	கணினியைப் பெறு
-#. text in after.rs; text in autohelpers.rs; text in the Download video window
+#. text in after.rs; text in autohelpers.rs; text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...); text in the Download video window
 #. Download video, while DDM gets what it needs for videos by itself (in the background, after an offline start); a percentage may follow
+#. in Download a post, while DDM gets the helper it reads posts' photos with (generic, as the status strip says it)
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Getting ready...	தயாராகிறது...
@@ -3406,6 +3689,11 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 	Getting the file list from peers...  {n} s	பியர்களிடமிருந்து கோப்புப் பட்டியலைப் பெறுகிறது... {n} வி
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the details pane while the whole list of a torrent's files comes from its peers (the index keeps only its first files)
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Getting the whole list from its peers...	அதன் சகாக்களிடமிருந்து முழுப் பட்டியலைப் பெறுகிறது...
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -3469,6 +3757,10 @@
 #. Link grabber check box: the links shown under a row for each web site they are on
 #, machine
 	Group by site	தளத்தின்படி தொகுக்கவும்
+#. text in library.rs
+#. Library: check box: a show's episodes on one tile, an album's songs on one (off: every file its own tile)
+#, machine
+	Group shows and albums	தொடர்களையும் ஆல்பங்களையும் குழுவாக்கு
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -3517,14 +3809,18 @@
 #, machine
 	Help	உதவி
 #. window title in helpers.rs
-#. window title: where DDM takes its helper programs (yt-dlp, ffmpeg, gallery-dl) from
+#. window title: where DDM takes its helper programs from (its own copies, or the person's)
 #, machine
 	Helpers	உதவியாளர்கள்
-#. button in gallerydlg.rs; button in the Download video window
-#. button in Download video: where DDM takes yt-dlp and ffmpeg from
+#. button in gallerydlg.rs; button in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...); button in the Download video window
+#. button in Download video: where DDM takes its helper programs from
 #. the trailing ... means it opens a window: keep it
 #, machine
 	Helpers...	உதவிகள்...
+#. text in phones.rs
+#. a paired phone is reachable now (DDM is open on it): it takes what is sent at once
+#, machine
+	here	இங்கே
 #. text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
 #. Find subtitles window: a short mark beside a subtitle's language: made for the hearing impaired (sound descriptions); keep it two or three letters
 #, machine
@@ -3536,6 +3832,10 @@
 #. text in the Options window
 #, machine
 	Hidden in the notification area	அறிவிப்புப் பகுதியில் மறைக்கப்பட்டது
+#. button in a dialog box
+#. the window of a file coming from a phone: button: hide the window (the file keeps coming; the Phones view shows it)
+#, machine
+	Hide	மறை
 #. message or event log entry in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
@@ -3555,7 +3855,8 @@
 #. Link grabber check box: links to web pages (HTML files) are not shown
 #, machine
 	Hide web pages	வலைப்பக்கங்களை மறைத்தல்
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 #, machine
 	Hindi	இந்தி
 #. text in the Options window
@@ -3772,6 +4073,10 @@
 #. Options → Archives: where extracted files go
 #, machine
 	Into a folder named after it, when it holds several things	பல விஷயங்களை வைத்திருக்கும் போது, அதன் பெயரிடப்பட்ட கோப்புறையில்
+#. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. in Download a post, under Save to: the folder made there for its files; {folder} is the post's name
+#, machine
+	Into a folder of its own: {folder}	தனிக் கோப்புறைக்குள்: {folder}
 #. text in a dialog box
 #, machine
 	Invalid address	தவறான முகவரி
@@ -3795,6 +4100,10 @@
 #. a country's name (where a download's server is)
 #, machine
 	Ireland	அயர்லாந்து
+#. text in the Options window
+#. Options → Remote → Files and reach: grey hint in the empty Relay server box: the relays used while no address is typed; keep "iroh" (the library DDM connects with) as it is
+#, machine
+	iroh's public relays	iroh-இன் பொது ரிலேக்கள்
 #. text in a download's progress window
 #. progress window's Speed Limiter tab: second line of the caption that starts "Keep this limit when the download"
 #, machine
@@ -3807,6 +4116,10 @@
 #. a country's name (where a download's server is)
 #, machine
 	Israel	இஸ்ரேல்
+#. text in phones.rs
+#. a file from a phone came damaged (its checksum differs from the phone's): what came was dropped and the phone sends it again; {device} = the phone's name
+#, machine
+	It came damaged: {device} sends it again	இது சேதமடைந்து வந்தது: {device} மீண்டும் அனுப்புகிறது
 #. text in safety.rs
 #. why a downloaded program gets a warning before it opens: its address is a bare IP address on the internet, not a site's name
 #, machine
@@ -3823,10 +4136,18 @@
 #. text in network.rs
 #, machine
 	It doesn't send the file in parts, so more connections can't help.	இது கோப்பைப் பகுதிகளாக அனுப்புவதில்லை, எனவே கூடுதல் இணைப்புகள் உதவாது.
+#. text in a dialog box
+#. before sending to a phone that isn't reachable: what happens if sent anyway
+#, machine
+	It gets the file when it's back (DDM open on it, on any network): DDM keeps it for a week.	சாதனம் மீண்டும் வரும்போது கோப்பைப் பெறும் (அதில் DDM திறந்திருக்க வேண்டும், எந்த பிணையத்திலும்): DDM ஒரு வாரத்திற்கு வைத்திருக்கும்.
 #. text in network.rs
 #. "Why is it slow?" when nothing slows it; {speed} its speed
 #, machine
 	It gets {speed}. Your line, the server and DDM all have room.	இது {speed} பெறுகிறது. உங்கள் இணைப்பு, சேவையகம், DDM ஆகிய அனைத்திலும் இடம் உள்ளது.
+#. text in phones.rs
+#. a stalled file from a phone: nothing needs doing on the computer; what came is kept
+#, machine
+	It goes on by itself when the phone is back: nothing is lost.	தொலைபேசி மீண்டும் வரும்போது தானாகவே தொடரும்: எதுவும் இழக்கப்படவில்லை.
 #. text in network.rs
 #. "Why is it slow?" headline: the download goes through a proxy server, which may be what holds it
 #, machine
@@ -3835,10 +4156,18 @@
 #. remote control page (on a phone): a link shared while DDM can't be reached (the phone away from home)
 #, machine
 	It goes to DDM as soon as this phone is on the same network as the computer.	இந்தத் தொலைபேசி கணினியின் அதே பிணையத்தில் இணைந்ததும் இது DDM க்குச் செல்லும்.
+#. text in ed2k.rs
+#. an error: the server list (server.met) fetched has no server in it, or isn't one
+#, machine
+	it holds no server	இதில் எந்தச் சேவையகமும் இல்லை
 #. text in extracting archives (a download's log, the Archive password window)
 #. why an archive wasn't extracted (after "Couldn't extract {name}: ")
 #, machine
 	it holds too many files or folders	இது அதிக கோப்புகள் அல்லது கோப்புறைகளை வைத்திருக்கிறது
+#. text in phones.rs
+#. why DDM asks before taking a file from a phone: it is very large; {folder} = the folder it would go to
+#, machine
+	It is a very large file. It goes to {folder}.	இது மிகப் பெரிய கோப்பு. இது {folder} க்குச் செல்லும்.
 #. text in extracting archives (a download's log, the Archive password window)
 #. why an archive wasn't extracted (after "Couldn't extract {name}: ")
 #, machine
@@ -3847,10 +4176,18 @@
 #. in the empty download list of a grabber project's node, while it explores its site
 #, machine
 	It is exploring its site now. Open it to see how far it is.	அது இப்போது தன் தளத்தை ஆராய்கிறது. எவ்வளவு ஆனது என்று பார்க்க அதைத் திறக்கவும்.
+#. message or event log entry in the main window
+#. why an eD2k link can't be used: it is cut or mistyped (its name, size or hash is missing or wrong)
+#, machine
+	it is incomplete or mistyped	இது முழுமையற்றது அல்லது தவறாக உள்ளிடப்பட்டது
 #. text in extracting archives (a download's log, the Archive password window)
 #. why an archive wasn't extracted (after "Couldn't extract {name}: ")
 #, machine
 	it is not an archive DDM extracts	இது DDM பிரித்தெடுக்கும் காப்பகம் இல்லை
+#. text in ed2k.rs
+#. an error: the server list (server.met) is far bigger than one can be
+#, machine
+	it is too big	இது மிகப் பெரியது
 #. text in network.rs
 #. "Why is it slow?" headline
 #, machine
@@ -3878,6 +4215,10 @@
 #. why an archive wasn't extracted (after "Couldn't extract {name}: ")
 #, machine
 	it was stopped	இது நிறுத்தப்பட்டது
+#. text in phones.rs
+#. why DDM asks before taking a file from a phone: its drive would be nearly full; {folder} = the folder it would go to, {free} = the space left after it
+#, machine
+	It would leave {free} free on the drive of {folder}.	அது {folder} இன் இயக்ககத்தில் {free} இடத்தை மட்டுமே விட்டுவிடும்.
 #. text in extracting archives (a download's log, the Archive password window)
 #. why an archive wasn't extracted (after "Couldn't extract {name}: "); sizes like "4.00 GB"
 #. {size} = a file size such as "4.2 MB" (keep the braces as they are)
@@ -3891,7 +4232,8 @@
 #. "Why is it slow?" headline: the download waits for the network (metered, cheap hours, a cap)
 #, machine
 	It's waiting	இது காத்திருக்கிறது
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 #, machine
 	Italian	இத்தாலியன்
 #. text in countries.rs
@@ -3906,6 +4248,10 @@
 #, machine
 	Its connections spent {percent} of their time waiting for the disk. A faster drive, or fewer programs writing to it, helps.	இதன் இணைப்புகள் தங்கள் நேரத்தில் {percent} ஐ வட்டுக்காகக் காத்திருப்பதில் செலவிட்டன. வேகமான வட்டு அல்லது அதில் எழுதும் குறைவான நிரல்கள் உதவும்.
 #. message or event log entry in the main window
+#. an error: the eD2k link kept with the download can't be read
+#, machine
+	its eD2k link isn't valid	அதன் eD2k இணைப்பு செல்லுபடியாகாது
+#. message or event log entry in the main window
 #. message when Play finds none of the finished torrent's video or sound files on the disk
 #, machine
 	Its files are gone.	இதன் கோப்புகள் இல்லை.
@@ -3913,6 +4259,10 @@
 #. {error} = an error message (keep the braces as they are)
 #, machine
 	its files could not be written: {error}	அதன் கோப்புகளை எழுத முடியவில்லை: {error}
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the details pane: a source's result whose files show once Add torrent has its metadata
+#, machine
+	Its files show in Add torrent.	அதன் கோப்புகள் Add torrent இல் தோன்றும்.
 #. text in safety.rs
 #. why a downloaded program gets a warning before it opens: its name is made to look like a document's or a video's ("invoice.pdf.exe")
 #, machine
@@ -3921,9 +4271,17 @@
 #. Search: while a pasted magnet link is looked up: what DDM does
 #, machine
 	Its peers are found on the DHT, and one of them gives its name and files.	இதன் peer-கள் DHT-இல் கண்டறியப்படுகின்றன; அவற்றில் ஒன்று அதன் பெயரையும் கோப்புகளையும் தருகிறது.
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the details pane: no peer gave the whole list of files now; the first files show
+#, machine
+	Its peers didn't answer: its first files.	அதன் சக பயனர்கள் பதிலளிக்கவில்லை: அதன் முதல் கோப்புகள்.
 #. text in errors.rs
 #, machine
 	its release information is not as expected: {detail}	அதன் வெளியீட்டுத் தகவல் எதிர்பார்த்தபடி இல்லை: {detail}
+#. message or event log entry in the main window
+#. after an eD2k server's link (or a server list's): every server it names was already in Options → eD2k
+#, machine
+	Its servers are already in Options → eD2k.	அதன் சேவையகங்கள் ஏற்கனவே Options → eD2k இல் உள்ளன.
 #. text in network.rs
 #. "Why is it slow?"; {percent} the Wi-Fi's signal strength, {speed} the rate the Wi-Fi link runs at
 #, machine
@@ -3947,13 +4305,18 @@
 #. a country's name (where a download's server is)
 #, machine
 	Japan	ஜப்பான்
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 #, machine
 	Japanese	ஜப்பானியம்
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
 	Jersey	ஜெர்சி
+#. text in helpers.rs
+#. Helpers: the line of the helper program that joins a video's picture and sound, and converts files
+#, machine
+	Joining and converting	இணைத்தலும் மாற்றுதலும்
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: status line: DDM is finding its first DHT nodes
 #. the trailing ... means it is still going on: keep it
@@ -4065,7 +4428,8 @@
 #. a country's name (where a download's server is)
 #, machine
 	Kiribati	கிரிபாட்டி
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 #, machine
 	Korean	கொரியன்
 #. text in countries.rs
@@ -4106,7 +4470,8 @@
 #. a country's name (where a download's server is)
 #, machine
 	Laos	லாவோஸ்
-#. text in the theme picker (View → Theme → Choose a theme...)
+#. text in the Options window; text in the theme picker (View → Theme → Choose a theme...)
+#. Options → General → Download panels: the size of the download button over videos
 #. theme picker: the download list's text larger
 #, machine
 	Large	பெரியது
@@ -4133,7 +4498,7 @@
 #. {last} = the date and time of the last attempt to download
 #, machine
 	Last try  {last}	கடைசி முயற்சி {last}
-#. button in gallerydlg.rs; button in the Add Metalink window (a Metalink's files to download); text in the Add torrent window; text in the Download video window; text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
+#. button in gallerydlg.rs; button in the Add Metalink window (a Metalink's files to download); button in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...); text in the Add torrent window; text in the Download video window; text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. button: add it now, start downloading later
 #. button: not now (download the update later)
 #, machine
@@ -4191,6 +4556,10 @@
 #, machine
 	Let phones and computers on the local network control DDM	உள்ளூர் பிணையத்திலுள்ள தொலைபேசிகள் மற்றும் கணினிகள் DDM-ஐக் கட்டுப்படுத்த அனுமதிக்கவும்
 #. checkbox in the Options window
+#. Options → Remote → aria2 programs: check box (off by default): programs made for the aria2 download program send downloads to DDM instead; keep "aria2" as it is
+#, machine
+	Let programs made for aria2 send downloads to DDM	aria2க்காக உருவாக்கப்பட்ட நிரல்கள் பதிவிறக்கங்களை DDM க்கு அனுப்ப அனுமதிக்கவும்
+#. checkbox in the Options window
 #. Options → Advanced / Socks: a SOCKS proxy looks the servers' names up itself (DNS through the proxy: SOCKS 4a, SOCKS 5 with remote names)
 #, machine
 	Let the proxy look up the servers' names (DNS through the proxy)	சேவையகங்களின் பெயர்களை ப்ராக்ஸி தேடட்டும் (ப்ராக்ஸி வழியாக DNS)
@@ -4222,10 +4591,15 @@
 #. a country's name (where a download's server is)
 #, machine
 	Liechtenstein	லீக்டன்ஸ்டைன்
-#. text in the theme picker (View → Theme → Choose a theme...)
+#. text in the Options window; text in the theme picker (View → Theme → Choose a theme...)
+#. Options → General → Download panels: the download button's colors: light
 #. theme picker: the theme's light side
 #, machine
 	Light	ஒளி
+#. text in the Options window
+#. Options → General → Download panels: the download button's colors follow the system's light or dark setting
+#, machine
+	Like the system	கணினியைப் போல
 #. text in a dialog box; checkbox in a dialog box
 #, machine
 	Limit all downloads together to	அனைத்து பதிவிறக்கங்களையும் ஒன்றாக வரம்பிடவும்
@@ -4287,7 +4661,7 @@
 #, machine
 	Listen on:	இதில் கேட்கவும்:
 #. text in playlistdlg.rs
-#. in Download video, yt-dlp stopped part-way through a playlist; {n} = how many were listed, {error} = why
+#. in Download video, DDM stopped part-way through a playlist; {n} = how many were listed, {error} = why
 #. {n} = a number; {error} = an error message (keep the braces as they are)
 #, machine
 	Listing stopped after {n} videos: {error}	{n} வீடியோக்களுக்குப் பிறகு பட்டியலிடுதல் நிறுத்தப்பட்டது: {error}
@@ -4343,11 +4717,15 @@
 #. Site grabber: the box of the site's user name, password and cookies
 #, machine
 	Login and cookies, if the site asks for them	தளம் கேட்டால் உள்நுழைவும் குக்கீகளும்
+#. text in library.rs
+#. Library: the sort drop-down: the longest videos and songs first
+#, machine
+	Longest first	நீளமானவை முதலில்
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the button that looks at more of the DHT now, for ten minutes (new matches show as they come)
 #, machine
 	Look for more	மேலும் தேடு
-#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); button in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the button that asks the DHT for a pasted magnet link's torrent now
 #, machine
 	Look it up	தேடு
@@ -4385,6 +4763,11 @@
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Looking for peers...	பியர்களைத் தேடுகிறது...
+#. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. in Download a post, while DDM looks for every photo and video in the post
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Looking for the post's photos and videos...	பதிவின் புகைப்படங்களையும் வீடியோக்களையும் தேடுகிறது...
 #. text in crashui.rs
 #. crash report window: looking on GitHub for an issue about the same problem
 #, machine
@@ -4394,11 +4777,14 @@
 #, machine
 	Looking for torrents is off	டொரண்ட்டுகளைத் தேடுதல் முடக்கப்பட்டுள்ளது
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: beside Turn on, when nothing matched while the look for torrents is off
+#, machine
+	Looking for torrents is off: the index doesn't grow.	torrent தேடல் முடக்கத்தில் உள்ளது: குறியீடு வளராது.
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: status line: DDM is looking at the DHT for torrents in the background
 #, machine
 	Looking for torrents on the DHT	DHT-இல் டொரண்ட்டுகளைத் தேடுகிறது
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the empty view while DDM looks for its first torrents
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Looking for torrents...	டோரண்ட்களைத் தேடுகிறது...
@@ -4406,8 +4792,8 @@
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Looking for your default browser...	உங்கள் இயல்புநிலை உலாவியைத் தேடுகிறது...
-#. message or event log entry in the main window
-#. event log entry: Refresh download address on a video or gallery: its page is looked up again (yt-dlp, gallery-dl) for today's addresses as it starts
+#. message or event log entry in the main window; text in the download list (sizes, speeds, status)
+#. event log entry: Refresh download address on a video or gallery: its page is looked up again by DDM's helpers for today's addresses as it starts
 #, machine
 	Looking the page up again for a new address	புதிய முகவரிக்காகப் பக்கம் மீண்டும் தேடப்படுகிறது
 #. text in the Download video window
@@ -4611,6 +4997,10 @@
 #. Monday, as short as a calendar's column head (two letters in English)
 #, machine
 	Mo	தி
+#. text in a dialog box
+#. column title: when a file was last changed
+#, machine
+	Modified	மாற்றியமைக்கப்பட்டது
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -4672,9 +5062,10 @@
 #. what a keyboard shortcut does in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
 	Move between the categories and the download list	வகைகளுக்கும் பதிவிறக்கப் பட்டியலுக்கும் இடையில் நகர்த்தவும்
-#. button in the Choose columns window (View → Choose columns); text in the Scheduler window; button in the toolbar and its Customize toolbar window (View → Toolbar)
+#. button in the Choose columns window (View → Choose columns); text in the Scheduler window; button in the toolbar and its Customize toolbar window (View → Toolbar); text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
 #. button: moves the selected column one place down the list (towards the list's end)
 #. button in Customize toolbar: the selected button one place later on the toolbar
+#. the Dannex Player's playlist, a file's button on hover: moves it one place down the list
 #, machine
 	Move down	கீழே நகர்த்து
 #. text in a dialog box
@@ -4694,9 +5085,10 @@
 #. message or event log entry in the main window
 #, machine
 	Move to queue	வரிசைக்கு நகர்த்தவும்
-#. button in the Choose columns window (View → Choose columns); text in the Scheduler window; button in the toolbar and its Customize toolbar window (View → Toolbar)
+#. button in the Choose columns window (View → Choose columns); text in the Scheduler window; button in the toolbar and its Customize toolbar window (View → Toolbar); text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
 #. button: moves the selected column one place up the list (towards the list's start)
 #. button in Customize toolbar: the selected button one place earlier on the toolbar
+#. the Dannex Player's playlist, a file's button on hover: moves it one place up the list
 #, machine
 	Move up	மேலே நகர்த்தவும்
 #. what a keyboard shortcut does in the Help menu's windows (About, updates, shortcuts, Tell a friend)
@@ -4710,7 +5102,7 @@
 #, machine
 	Moved to {folder}	{folder} க்கு நகர்த்தப்பட்டது
 #. text in library.rs
-#. Library: heading and tab of the films (videos that aren't episodes)
+#. Library: the filter's choice and heading of the films (long videos, or named as films: "The.Film.2019.1080p")
 #, machine
 	Movies	திரைப்படங்கள்
 #. message or event log entry in the main window
@@ -4741,7 +5133,7 @@
 #, machine
 	much slower than the other connections; reconnecting	மற்ற இணைப்புகளை விட மிக மெதுவாக உள்ளது; மீண்டும் இணைக்கிறது
 #. text in library.rs; text in the download list (sizes, speeds, status)
-#. Library: heading and tab of the songs, by album
+#. Library: the filter's choice and heading of the songs (sound only, in any file type), by album
 #. category name: audio files
 #, machine
 	Music	இசை
@@ -4768,7 +5160,7 @@
 #. column title: connection number (abbreviation of Number)
 #, machine
 	N.	எண்.
-#. text in the Add Metalink window (a Metalink's files to download); text in the Site grabber window (Tasks → Run site grabber); text in the Subscriptions window (Tasks → Subscriptions...); text in the Add torrent window; text in the Link grabber window
+#. text in a dialog box; text in the Add Metalink window (a Metalink's files to download); text in the Site grabber window (Tasks → Run site grabber); text in the Subscriptions window (Tasks → Subscriptions...); text in the Add torrent window; text in the Link grabber window
 #. column title: file name
 #, machine
 	Name	பெயர்
@@ -4776,8 +5168,9 @@
 #. Scheduler → New queue: the line over the name box
 #, machine
 	Name of the new queue:	புதிய வரிசையின் பெயர்:
-#. text in categories.rs; text in the Options window; text in rssdlg.rs; text in the Subscriptions window (Tasks → Subscriptions...)
+#. text in categories.rs; text in the Options window; text in rssdlg.rs; text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Subscriptions window (Tasks → Subscriptions...)
 #. RSS feeds window, Download rules: the rule's name
+#. Search: the settings page: the name shown beside an indexer's results (a box follows)
 #. a subscription's settings: its name
 #, machine
 	Name:	பெயர்:
@@ -4819,6 +5212,7 @@
 #, machine
 	Never show it on these sites:	இந்தத் தளங்களில் ஒருபோதும் காட்ட வேண்டாம்:
 #. button in the Options window; text in the Subscriptions window (Tasks → Subscriptions...)
+#. Options → Remote → aria2 programs: button: make a new random secret
 #. button: create a new item
 #. Subscriptions window: column title, how many new items a subscription brought since it was last looked at
 #, machine
@@ -4866,6 +5260,10 @@
 #. a country's name (where a download's server is)
 #, machine
 	New Zealand	நியூசிலாந்து
+#. text in library.rs
+#. Library: the sort drop-down: the latest finished downloads first
+#, machine
+	Newest first	புதியவை முதலில்
 #. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
 #. the Dannex Player's controls, a button's name on hover: the file after this one in the list (a series' episode, an album's track)
 #, machine
@@ -4912,6 +5310,11 @@
 #. a check of Test browser integration: no browser's extension has reached DDM
 #, machine
 	No browser's extension has connected yet	உலாவி நீட்டிப்பு எதுவும் இன்னும் இணைக்கப்படவில்லை
+#. text in phones.rs
+#. a file from a phone: nothing came for a while; {device} = the phone's name, {time} = how long ("40 sec", "2 min 5 sec")
+#. {time} = a time of day (keep the braces as they are)
+#, machine
+	No bytes from {device} for {time}	{time} ஆக {device} இலிருந்து எந்தத் தரவும் வரவில்லை
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. Check for updates: why it couldn't check: no connection to the update server
 #, machine
@@ -4952,6 +5355,15 @@
 #. title in the empty download list when there are no downloads at all
 #, machine
 	No downloads yet	இன்னும் பதிவிறக்கங்கள் இல்லை
+#. text in ed2k.rs
+#. an eD2k download's status: no eD2k server is set (Options → eD2k) and its link names no source, so nothing can be found
+#. File Properties → Server: no eD2k server is set (Options → eD2k) or reached
+#, machine
+	No eD2k server	eD2k சேவையகம் இல்லை
+#. message or event log entry in the main window
+#. the Phones view: no file came from a phone yet
+#, machine
+	No file came from a phone yet.	தொலைபேசியிலிருந்து இதுவரை கோப்பு எதுவும் வரவில்லை.
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: the list of files found, when the filter hides them all
 #, machine
@@ -4985,6 +5397,10 @@
 #. Link grabber, when no link is found by the search or shown by the kind chosen
 #, machine
 	No links match the search or the kind of file chosen.	தேடலுக்கோ தேர்ந்தெடுத்த கோப்பு வகைக்கோ பொருந்தும் இணைப்புகள் இல்லை.
+#. text in a dialog box
+#. Preview of a ZIP: its list couldn't be read (the reason is shown below)
+#, machine
+	No list of files	கோப்புகளின் பட்டியல் இல்லை
 #. text in the Options window
 #. Options → Remote → Status: on, but the computer has no local network address now
 #, machine
@@ -5026,6 +5442,11 @@
 #. text in errors.rs
 #, machine
 	no permission to change {folder}	{folder} ஐ மாற்ற அனுமதி இல்லை
+#. message or event log entry in the main window
+#. the Phones view: no phone is paired yet ("Pair a phone..." is the node's right-click command, and Options → Remote's)
+#. the trailing ... means it is still going on: keep it
+#, machine
+	No phone is paired: right-click Phones, Pair a phone...	தொலைபேசி இணைக்கப்படவில்லை: Phones மீது வலது-கிளிக் செய்து, Pair a phone... என்பதைத் தேர்ந்தெடுக்கவும்...
 #. text in the Options window
 #, machine
 	No proxy	ப்ராக்ஸி இல்லை
@@ -5038,6 +5459,10 @@
 #. File Properties → Safety: VirusTotal knows the file and none of the {total} antivirus engines flag it
 #, machine
 	No security vendor flags it (0 of {total})	எந்தப் பாதுகாப்பு நிறுவனமும் இதைக் குறிப்பிடவில்லை ({total} இல் 0)
+#. text in the Options window
+#. Options → eD2k: under the servers, when the list is empty
+#, machine
+	No server yet: add one, or a server list's.	இன்னும் சேவையகம் இல்லை: ஒன்றைச் சேர்க்கவும், அல்லது சேவையகப் பட்டியலைச் சேர்க்கவும்.
 #. text in the speed graphs (a download's progress window, the main window's status bar)
 #. progress window: inside the empty speed graph, before the download has sent anything in this session
 #, machine
@@ -5067,7 +5492,7 @@
 #, machine
 	No trackers	டிராக்கர்கள் இல்லை
 #. text in the Download video window
-#. the Download video window: yt-dlp found no video on the page
+#. the Download video window: DDM found no video on the page
 #, machine
 	No video found on this page. Play the video, then use the Download video button over it.	இந்தப் பக்கத்தில் வீடியோ எதுவும் காணப்படவில்லை. வீடியோவை இயக்கவும், பின்னர் அதன் மேல் உள்ள வீடியோவைப் பதிவிறக்கு பொத்தானைப் பயன்படுத்தவும்.
 #. text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
@@ -5104,8 +5529,10 @@
 #. a country's name (where a download's server is)
 #, machine
 	Norfolk Island	நார்ஃபோக் தீவு
-#. text in the theme picker (View → Theme → Choose a theme...)
+#. text in the Options window; text in the theme picker (View → Theme → Choose a theme...); text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. Options → General → Download panels: the size of the download button over videos
 #. theme picker: the download list's text at the theme's own size
+#. the Dannex Player's Speed menu, beside 1×: the video's own speed
 #, machine
 	Normal	இயல்பு
 #. text in the Options window
@@ -5139,6 +5566,10 @@
 #. {error} = an error message (keep the braces as they are)
 #, machine
 	Not a regular expression: {error}	சரியான வழக்கமான வெளிப்பாடு அல்ல: {error}
+#. text in the Options window
+#. tooltip of Options → Remote → Files and reach → Relay server when what is typed isn't a web address; keep "https" and "iroh" (the library DDM connects with) as they are
+#, machine
+	Not a relay's address: type its web address, starting with https. Until then, iroh's public relays are used.	ரிலேயின் முகவரி இல்லை: https உடன் தொடங்கும் அதன் இணைய முகவரியை உள்ளிடவும். அதுவரை iroh-இன் பொது ரிலேக்கள் பயன்படுத்தப்படும்.
 #. text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
 #. Find subtitles: what the site sent isn't a subtitle file DDM keeps (SRT, ASS, VTT)
 #, machine
@@ -5151,6 +5582,10 @@
 #. a subscription's settings: what was typed as its address isn't a web address
 #, machine
 	Not a web address	இணைய முகவரி அல்ல
+#. text in ed2k.rs
+#. an error: the server list's address (Options → eD2k, or an eD2k server list link) isn't a web address
+#, machine
+	not a web address	இணைய முகவரி இல்லை
 #. text in the Options window
 #. Options → Remote → Paired devices, Last seen column: a paired DDM was found on the network but its connection is refused (a firewall) (short)
 #, machine
@@ -5218,6 +5653,7 @@
 	not metered now	இப்போது அளவிடப்படாதது
 #. button in a dialog box
 #. the pairing prompt: button: don't pair now (the other computer isn't asked again for a while)
+#. the notice of a phone asking for torrent search: button: leaves it off
 #, machine
 	Not now	இப்போது வேண்டாம்
 #. text in the Options window
@@ -5231,6 +5667,10 @@
 #. tooltip of the greyed "Only while I'm using the computer" (Speed Limiter settings) on Linux and macOS
 #, machine
 	Not on this system yet: DDM can't tell here whether you are using the computer, so the limit applies all the time	இந்தக் கணினியில் இன்னும் இல்லை: நீங்கள் கணினியைப் பயன்படுத்துகிறீர்களா என்பதை DDM இங்கே அறிய முடியாது, எனவே வரம்பு எப்போதும் பொருந்தும்
+#. text in the Options window
+#. Options → eD2k, on macOS: DDM can't be made what opens eD2k links there yet
+#, machine
+	Not possible on this system yet.	இந்த அமைப்பில் இன்னும் சாத்தியமில்லை.
 #. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
 #. shown briefly on the Dannex Player's picture for a torrent watched without saving it (Add torrent → Watch now): K is the key that keeps it as a normal download
 #, machine
@@ -5287,6 +5727,18 @@
 #, machine
 	Nothing holds it back	எதுவும் இதைத் தடுக்கவில்லை
 #. message or event log entry in the main window
+#. the Phones view: nothing is coming from a phone (how to send: DDM's phone app's Send to computer)
+#, machine
+	Nothing is coming now. On the phone, share a file to DDM, or use Send to computer in DDM's app.	இப்போது எதுவும் வரவில்லை. தொலைபேசியில், ஒரு கோப்பை DDM உடன் பகிரவும், அல்லது DDM செயலியில் Send to computer ஐப் பயன்படுத்தவும்.
+#. text in library.rs
+#. Library: title when no file matches the filter and the words searched
+#, machine
+	Nothing matches	எதுவும் பொருந்தவில்லை
+#. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. in Download a post: neither a photo nor a video can be downloaded from it (why is said below)
+#, machine
+	Nothing to download in this post	இந்தப் பதிவில் பதிவிறக்க எதுவும் இல்லை
+#. message or event log entry in the main window
 #, machine
 	Nothing to download in {item}: drop links, a .torrent file, or a list of addresses (.txt, .ef2).	{item} இல் பதிவிறக்க எதுவும் இல்லை: இணைப்புகள், .torrent கோப்பு அல்லது முகவரிகளின் பட்டியல் (.txt, .ef2) ஆகியவற்றை இழுக்கவும்.
 #. text in remote.rs
@@ -5312,6 +5764,10 @@
 #. Options → Remote → Files and reach: nothing was sent to a phone (how to: a download's right-click, Send to)
 #, machine
 	Nothing yet: right-click a download, Send to, or send a file here.	இன்னும் எதுவும் இல்லை: பதிவிறக்கத்தில் வலது கிளிக் செய்து, அனுப்பு, அல்லது கோப்பை இங்கே அனுப்பவும்.
+#. message or event log entry in the main window
+#. the Phones view: nothing was sent to a phone (how to: a download's right-click, Send to, or Send files... above)
+#, machine
+	Nothing yet: right-click a download, Send to, or Send files... above.	இன்னும் எதுவும் அனுப்பப்படவில்லை: ஒரு பதிவிறக்கத்தில் வலது-கிளிக் செய்து, Send to அல்லது மேலே உள்ள Send files... ஐத் தேர்ந்தெடுக்கவும்.
 #. checkbox in the Subscriptions window (Tasks → Subscriptions...)
 #. Subscriptions window: checkbox, a notification when new items arrive
 #, machine
@@ -5349,9 +5805,14 @@
 #. text in the dates and times (the Scheduler window, the download list, Statistics)
 #, machine
 	October	அக்டோபர்
-#. option (radio button) in the Options window
+#. option (radio button) in the Options window; text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. the Dannex Player's Subtitles menu: no subtitles shown
 #, machine
 	Off	ஆஃப்
+#. text in the Options window
+#. Options → Remote → aria2 programs → Status: it is off
+#, machine
+	Off.	முடக்கத்தில்.
 #. text in the Add torrent window
 #, machine
 	Off: a finished torrent stops, like any download.	முடக்கு: முடிந்த டாரன்ட், எந்த பதிவிறக்கத்தையும் போல நின்றுவிடும்.
@@ -5418,6 +5879,10 @@
 #. Options → Sites Logins → Cookies for video sites, a Chrome-like browser chosen on Windows
 #, machine
 	On Windows, Chrome, Edge and Brave may lock their cookies. Firefox works.	Windows இல், Chrome, Edge மற்றும் Brave அவற்றின் குக்கீகளைப் பூட்டலாம். Firefox வேலை செய்யும்.
+#. text in the Options window
+#. Options → Remote → aria2 programs → Status: on; {address} = where it listens (127.0.0.1:6800)
+#, machine
+	On, at {address}.	இயக்கத்தில், {address} இல்.
 #. text in the Options window
 #. Options → Remote → Status: on; the address follows in a box below
 #, machine
@@ -5507,7 +5972,7 @@
 #. button in a dialog box; text in a dialog box; button in a download's Properties window; button in a torrent's Torrent files window (the list's right-click, Torrent → Files...)
 #. verb: opens the downloaded file
 #. title of the message when a downloaded file can't be opened
-#. the notice of a file from a phone: button: open the file
+#. the window of a file from a phone: button: open the file
 #. verb: opens the file
 #, machine
 	Open	திற
@@ -5518,6 +5983,14 @@
 #. text in the tray icon's menu
 #, machine
 	Open DDM	DDM ஐத் திற
+#. text in phones.rs
+#. what to do when a file from a phone stalled
+#, machine
+	Open DDM on the phone and keep it open until the file is in.	தொலைபேசியில் DDM ஐத் திறந்து, கோப்பு முழுவதும் வரும்வரை திறந்தே வைக்கவும்.
+#. checkbox in the Options window
+#. Options → eD2k check box: make DDM the program that opens ed2k:// links (asks the system on OK)
+#, machine
+	Open eD2k links with Dannex Download Manager	eD2k இணைப்புகளை Dannex Download Manager மூலம் திறக்கவும்
 #. button in crashui.rs; button in a dialog box; text in the File missing window (a finished download whose file was deleted or moved); button in a torrent's Torrent files window (the list's right-click, Torrent → Files...)
 #. crash report window button: show the report's file in its folder
 #. button in File missing: open the folder the file was saved in
@@ -5609,6 +6082,10 @@
 #. plural noun: opens the Options window (settings)
 #, machine
 	Options	விருப்பங்கள்
+#. text in a dialog box
+#. Duplicate download link: under "Remember my choice": where the remembered choice is changed later
+#, machine
+	Options → Downloads changes it later.	Options → Downloads இல் பின்னர் மாற்றலாம்.
 #. text in remote.rs
 #. remote control page (on an iPhone): the other way to send a link; "Paste" is the page's button
 #, machine
@@ -5626,6 +6103,10 @@
 #. Link grabber: a filter button: links to any other kind of file
 #, machine
 	Other	மற்றவை
+#. text in the Options window
+#. Options → eD2k: the tooltip of "Take incoming connections"
+#, machine
+	Other clients can then connect to DDM, and many more can be downloaded from. Windows may ask to let DDM through its firewall.	அதன்பின் பிற கிளையண்டுகள் DDM உடன் இணைக்கலாம், மேலும் பல மூலங்களிலிருந்து பதிவிறக்கலாம். Windows, DDM ஐ அதன் firewall வழியாக அனுமதிக்குமாறு கேட்கலாம்.
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: the Type drop-down's choice for the files of no type listed
 #, machine
@@ -5650,6 +6131,10 @@
 #. Options → General → Download panels: the button shows over a page's sound players (with controls)
 #, machine
 	Over sound players	ஒலி பிளேயர்களின் மேல்
+#. text in phones.rs
+#. how a file comes from a phone: the phone and the computer are on the same network (Wi-Fi or cable)
+#, machine
+	over the local network	உள்ளூர் பிணையத்தின் வழியாக
 #. checkbox in the Options window
 #. Options → General → Download panels: the button shows over videos (<video> players)
 #, machine
@@ -5716,6 +6201,10 @@
 #. Options → Remote: label above the list of paired phones and computers
 #, machine
 	Paired devices:	இணைக்கப்பட்ட சாதனங்கள்:
+#. message or event log entry in the main window
+#. the Phones view's heading: the paired phones
+#, machine
+	Paired phones	இணைக்கப்பட்ட தொலைபேசிகள்
 #. text in the Options window
 #. Options → Remote → Files and reach: what reach from anywhere does, and what the relays see
 #, machine
@@ -5847,6 +6336,22 @@
 #. text in after.rs
 #, machine
 	Phone	தொலைபேசி
+#. message or event log entry in the main window
+#. the Categories tree's node of files between the paired phones and this computer (coming, going, sent before); keep it short
+#, machine
+	Phones	தொலைபேசிகள்
+#. text in a dialog box
+#. before sending to a phone while the remote control is off
+#, machine
+	Phones can't reach DDM while the remote control is off.	தொலைநிலைக் கட்டுப்பாடு முடக்கத்தில் இருக்கும்போது தொலைபேசிகளால் DDM ஐ அடைய முடியாது.
+#. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. in Download a post's list: the item is a photo
+#, machine
+	Photo	புகைப்படம்
+#. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. what a screen reader calls the list of a post's photos and videos
+#, machine
+	Photos and videos	புகைப்படங்களும் வீடியோக்களும்
 #. text in the Add torrent window
 #. a torrent's file: a picture (a cover, a poster)
 #, machine
@@ -5911,11 +6416,16 @@
 #. Subscriptions window, Site column: a podcast or another feed of files
 #, machine
 	Podcast	பாட்காஸ்ட்
+#. text in library.rs
+#. Library: the filter's choice and heading of the podcasts and audiobooks (long sounds, or named as podcasts)
+#, machine
+	Podcasts	பாட்காஸ்ட்கள்
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
 	Poland	போலந்து
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 #, machine
 	Polish	போலிஷ்
 #. label in the Options window
@@ -5926,6 +6436,8 @@
 #, machine
 	Port {port} is used by another program: choose another.	போர்ட் {port} மற்றொரு நிரலால் பயன்படுத்தப்படுகிறது: வேறொன்றைத் தேர்ந்தெடுக்கவும்.
 #. text in the Options window; text in the Add torrent window
+#. Options → Remote → aria2 programs: label before the port number box
+#. Options → eD2k: label before the TCP port number told to other eD2k clients
 #. Options → Remote: label before the port number box
 #. Torrent settings: the port to listen on (empty: any)
 #, machine
@@ -5934,9 +6446,14 @@
 #. a country's name (where a download's server is)
 #, machine
 	Portugal	போர்ச்சுகல்
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 #, machine
 	Portuguese	போர்ச்சுகீசியம்
+#. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. in Download a post, above the post's address
+#, machine
+	Post address	இடுகையின் முகவரி
 #. text in debrid.rs
 #. Options → Accounts: a debrid account with premium (no end date given)
 #, machine
@@ -5950,6 +6467,10 @@
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Preparing the update...	புதுப்பிப்பைத் தயாரிக்கிறது...
+#. window title in a dialog box
+#. title of the window listing a ZIP archive's files before it downloads (Download File Info's Preview button)
+#, machine
+	Preview	முன்னோட்டம்
 #. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
 #. the Dannex Player's controls, a button's name on hover: the file before this one in the list (a series' episode, an album's track)
 #, machine
@@ -6052,11 +6573,16 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 	Queue # {n}	வரிசை # {n}
-#. text in remote.rs; text in the Subscriptions window (Tasks → Subscriptions...)
+#. text in ed2k.rs; text in remote.rs; text in the Subscriptions window (Tasks → Subscriptions...)
+#. an eD2k download's status: waiting in the upload queues of the clients that have the file
 #. remote control page (on a phone): a download's state: added, waiting to start
 #. Subscriptions window, State column: waiting in the queue
 #, machine
 	Queued	வரிசையில் உள்ளது
+#. text in ed2k.rs
+#. an eD2k download's status: waiting in another client's upload queue; {rank} = its place there (1 is next)
+#, machine
+	Queued #{rank}	வரிசையில் #{rank}
 #. item in the Categories tree in the main window; text in the Scheduler window
 #. plural noun: the download queues
 #. plural noun: label above the list of queues
@@ -6074,6 +6600,11 @@
 #. Options → Sites Logins → Cookies for video sites: a note under the choices
 #, machine
 	Read on this computer only, and sent only to the video's site.	இந்தக் கணினியில் மட்டுமே படிக்கப்பட்டு, வீடியோவின் தளத்திற்கு மட்டுமே அனுப்பப்படும்.
+#. text in a dialog box
+#. Preview of a ZIP: while its list of files is asked of the server
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Reading the archive's list of files...	காப்பகத்தின் கோப்புகளின் பட்டியலைப் படிக்கிறது...
 #. text in crashui.rs
 #. crash report window: shown while the crash dump is being read
 #, machine
@@ -6100,31 +6631,36 @@
 #. column title: how much came from the peer
 #, machine
 	Received	பெறப்பட்டது
-#. text in the Options window
-#. Options → Remote → Files and reach: the phone has the file sent
-#, machine
-	received	பெறப்பட்டது
 #. text in a download's progress window
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Receiving data...	தரவைப் பெறுகிறது...
+#. text in phones.rs
+#. a file from a phone: its bytes are coming; {device} = the phone's name
+#, machine
+	Receiving from {device}	{device} சாதனத்திலிருந்து பெறுகிறது
 #. text in a download's progress window
 #. a connection's state when the download comes from several servers: {server} = the server it receives from (a host name)
 #, machine
 	Receiving from {server}	{server} இலிருந்து பெறுகிறது
-#. text in library.rs
-#. Library: heading of the latest finished downloads
-#, machine
-	Recently added	சமீபத்தில் சேர்க்கப்பட்டவை
 #. message or event log entry in the main window
 #. event log entry: Recheck failed, with the reason
 #. {error} = an error message (keep the braces as they are)
 #, machine
 	Recheck failed: {error}	மீண்டும் சரிபார்த்தல் தோல்வியடைந்தது: {error}
+#. text in the Download video window
+#. Download video: label before the choice of where a live broadcast's recording begins (From the start / From now)
+#, machine
+	Record	பதிவு
 #. text in a download's progress window
 #. progress window, a video's line: the video is a live broadcast, recorded as it goes on
 #, machine
 	Recording the live broadcast	நேரலை ஒளிபரப்பைப் பதிவு செய்கிறது
+#. text in a download's progress window
+#. progress window, a video's line while a live broadcast is recorded: {time} = for how long so far (1:02:03); Stop ends the recording and keeps the file
+#. {time} = a time of day (keep the braces as they are)
+#, machine
+	Recording the live broadcast: {time}. Stop keeps the recording.	நேரலை ஒளிபரப்பு பதிவாகிறது: {time}. நிறுத்தினால் பதிவு சேமிக்கப்படும்.
 #. text in the theme picker (View → Theme → Choose a theme...)
 #. an accent colour's name (View → Theme → Choose a theme...)
 #, machine
@@ -6151,6 +6687,10 @@
 #. event log entry: Refresh download address began: DDM looks for a new link to the file (on the page it came from first)
 #, machine
 	Refresh download address: looking for a new address	பதிவிறக்க முகவரியைப் புதுப்பிக்கிறது: புதிய முகவரியைத் தேடுகிறது
+#. button in the main window; button in a dialog box
+#. the question before taking a file from a phone: button: refuse the file (the phone is told)
+#, machine
+	Refuse	நிராகரிக்கவும்
 #. text in the Subscriptions window (Tasks → Subscriptions...)
 #. Subscriptions window, Last check column: the site refused the check (too many requests, a sign-in)
 #, machine
@@ -6167,6 +6707,10 @@
 #. Update now failed: what to do (under the headline); "Download page" is the name of the button beside it
 #, machine
 	Reinstall from Download page. Your downloads and settings are kept.	பதிவிறக்கப் பக்கத்திலிருந்து மீண்டும் நிறுவவும். உங்கள் பதிவிறக்கங்களும் அமைப்புகளும் அப்படியே இருக்கும்.
+#. label in the Options window
+#. Options → Remote → Files and reach: label before the box for the address of a relay server of the user's own (a relay passes the phone's encrypted data along when no direct path works)
+#, machine
+	Relay server:	ரிலே சேவையகம்:
 #. text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
 #. Find subtitles window: column title, the release (copy of the video) a subtitle was made for
 #, machine
@@ -6175,6 +6719,10 @@
 #. Check for updates, under the new version's headline: when it came out; {date} like "2026-12-01"
 #, machine
 	Released {date}	{date} அன்று வெளியிடப்பட்டது
+#. text in a dialog box
+#. Duplicate download link: check box; the choice made becomes Options → Downloads' answer, and the question isn't asked again
+#, machine
+	Remember my choice and don't ask again	எனது தேர்வை நினைவில் வைத்து, மீண்டும் கேட்க வேண்டாம்
 #. text in the Options window
 #. Options → Save to: checkbox; a folder chosen in Download File Info becomes this category's folder; {category} is its name
 #. {category} = a category name such as "Music" (keep the braces as they are)
@@ -6188,16 +6736,21 @@
 #. Options page title: control DDM from a phone or another computer on the local network
 #, machine
 	Remote control	ரிமோட் கட்டுப்பாடு
-#. button in the Options window; text in remote.rs; button in rssdlg.rs; button in the Subscriptions window (Tasks → Subscriptions...)
+#. button in the Options window; text in remote.rs; button in rssdlg.rs; text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); button in the Subscriptions window (Tasks → Subscriptions...)
 #. verb: remove the item
 #. remote control page (on a phone): button: remove a download from the list
 #. RSS feeds window: unsubscribe from the selected feed
+#. Search: the settings page's link beside an indexer: removes it (its API key too)
 #, machine
 	Remove	அகற்று
 #. text in the Options window
 #. Options → General: button that takes the selected browser the user added off the list
 #, machine
 	Remove browser	உலாவியை அகற்று
+#. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. the Dannex Player's playlist, a file's button on hover: takes it off the list (the file stays on the disk)
+#, machine
+	Remove from the list	பட்டியலிலிருந்து அகற்றவும்
 #. text in the Scheduler window
 #, machine
 	Remove from the queue	வரிசையில் இருந்து அகற்று
@@ -6259,10 +6812,6 @@
 #. Search: what a screen reader calls the list of results
 #, machine
 	Results	முடிவுகள்
-#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the empty view: where results come from (the torrents DDM found on the DHT, kept on this computer)
-#, machine
-	Results come from the torrents DDM found on the DHT, kept on this computer. A magnet link pasted here is looked up by itself.	DDM DHT-இல் கண்டறிந்த, இந்தக் கணினியில் சேமிக்கப்பட்ட torrent-களிலிருந்து முடிவுகள் வருகின்றன. இங்கே ஒட்டப்படும் magnet இணைப்பு தானாகவே தேடப்படும்.
 #. text in a download's progress window; text in the Subscriptions window (Tasks → Subscriptions...)
 #. verb: continue the download
 #. Subscriptions window: button that resumes the selected subscription (checks and downloads again)
@@ -6315,7 +6864,8 @@
 #. a country's name (where a download's server is)
 #, machine
 	Russia	ரஷ்யா
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 #, machine
 	Russian	ரஷ்யன்
 #. text in countries.rs
@@ -6408,7 +6958,7 @@
 #. text in a dialog box
 #, machine
 	Save As	இவ்வாறு சேமிக்கவும்
-#. text in gallerydlg.rs; text in the Add Metalink window (a Metalink's files to download); text in the Options window; text in the Add torrent window; text in the Download video window
+#. text in gallerydlg.rs; text in the Add Metalink window (a Metalink's files to download); text in the Options window; text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...); text in the Add torrent window; text in the Download video window
 #. tab title: where downloads are saved
 #, machine
 	Save to	சேமிக்க வேண்டிய இடம்
@@ -6433,6 +6983,14 @@
 #. label before the folder the torrent is saved in
 #, machine
 	Saved in	சேமிக்கப்பட்ட இடம்
+#. text in phones.rs
+#. a file from a phone is saved; {folder} = the name of the folder it is in
+#, machine
+	Saved in {folder}	{folder} கோப்புறையில் சேமிக்கப்பட்டது
+#. text in phones.rs
+#. a file sent to a phone: the phone said it saved it
+#, machine
+	Saved on the phone	தொலைபேசியில் சேமிக்கப்பட்டது
 #. text in a dialog box
 #. Download complete: label before the saved file's path
 #, machine
@@ -6462,6 +7020,10 @@
 #. Link grabber: the empty search box's hint (Ctrl+F is its shortcut)
 #, machine
 	Search links (Ctrl+F)	இணைப்புகளைத் தேடவும் (Ctrl+F)
+#. text in library.rs
+#. Library: the grey hint in the empty search box (titles, file names, shows, albums)
+#, machine
+	Search the Library	நூலகத்தில் தேடு
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the grey hint in the empty search box (a name, words, or a magnet link)
 #, machine
@@ -6473,7 +7035,8 @@
 #. text in langpick.rs
 #, machine
 	Search:	தேடு:
-#. text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
+#. text in ed2k.rs; text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
+#. an eD2k download's status: looking for clients that have the file (asking the server, trying the clients it named)
 #. Find subtitles window, while the subtitle sites are asked
 #. the trailing ... means it is still going on: keep it
 #, machine
@@ -6487,10 +7050,18 @@
 #. text in the Batch download window
 #, machine
 	Second file:	இரண்டாவது கோப்பு:
+#. text in the Options window
+#. Options → Remote → aria2 programs: label before aria2's secret (the password its programs send with each request; aria2 calls it the RPC secret)
+#, machine
+	Secret:	இரகசியக் குறியீடு:
 #. text in library.rs
 #. Library: link after a shelf's heading that shows all of it on its own page
 #, machine
 	See all	அனைத்தையும் காண்க
+#. text in a dialog box
+#. Download File Info: tooltip of Preview
+#, machine
+	See the files in this archive before downloading it	பதிவிறக்குவதற்கு முன் இந்தக் காப்பகத்தின் கோப்புகளைப் பார்க்கவும்
 #. text in a download's progress window
 #. column title in a torrent's Trackers tab: peers that have the whole torrent, as the tracker counts them
 #, machine
@@ -6503,7 +7074,7 @@
 #. title of the folder picker
 #, machine
 	Select a folder	ஒரு கோப்புறையைத் தேர்ந்தெடுக்கவும்
-#. button in the Add Metalink window (a Metalink's files to download); button in playlistdlg.rs; button in the Site grabber window (Tasks → Run site grabber); button in the Add torrent window; text in a torrent's Torrent files window (the list's right-click, Torrent → Files...)
+#. button in the Add Metalink window (a Metalink's files to download); button in playlistdlg.rs; button in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...); button in the Site grabber window (Tasks → Run site grabber); button in the Add torrent window; text in a torrent's Torrent files window (the list's right-click, Torrent → Files...)
 #. button in Download video for a playlist: tick every video
 #. Site grabber button: tick every file the filter shows
 #, machine
@@ -6514,7 +7085,7 @@
 #. what a keyboard shortcut does in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
 	Select every download up to this one	இதுவரை உள்ள அனைத்து பதிவிறக்கங்களையும் தேர்ந்தெடுக்கவும்
-#. button in the Add Metalink window (a Metalink's files to download); button in playlistdlg.rs; button in the Site grabber window (Tasks → Run site grabber); button in the Add torrent window
+#. button in the Add Metalink window (a Metalink's files to download); button in playlistdlg.rs; button in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...); button in the Site grabber window (Tasks → Run site grabber); button in the Add torrent window
 #. button in Download video for a playlist: untick every video
 #. Site grabber button: untick every file the filter shows
 #, machine
@@ -6544,10 +7115,25 @@
 #. the trailing ... means it opens a window: keep it
 #, machine
 	Send a file...	கோப்பை அனுப்பவும்...
-#. button in the Options window
+#. button in the main window
+#. the Phones view: button: choose a folder to send, as a folder, to the phone chosen beside it
+#. the trailing ... means it opens a window: keep it
+#, machine
+	Send a folder...	கோப்புறையை அனுப்பவும்...
+#. button in the main window; button in the Options window
+#. the Phones view: button: send this again (it failed on the phone, or ran out)
 #. Options → Remote → Files and reach: button: send this again (it failed on the phone)
 #, machine
 	Send again	மீண்டும் அனுப்பவும்
+#. text in a dialog box
+#. before sending to a phone that isn't reachable: button: send it all the same (it waits for the phone)
+#, machine
+	Send anyway	எப்படியும் அனுப்பவும்
+#. button in the main window
+#. the Phones view: button: choose files to send to the phone chosen beside it
+#. the trailing ... means it opens a window: keep it
+#, machine
+	Send files...	கோப்புகளை அனுப்பவும்...
 #. text in crashui.rs
 #. crash report window button: open GitHub's crash report form filled in
 #, machine
@@ -6559,6 +7145,10 @@
 #. Convert and send: column heading: where the file is sent
 #, machine
 	Send to	இதற்கு அனுப்பவும்
+#. window title in a dialog box
+#. window title: before sending a file to a phone that can't take it now
+#, machine
+	Send to phone	தொலைபேசிக்கு அனுப்பு
 #. text in the Options window
 #. Options → Accounts: checkbox: magnet links and .torrent files go to the first account's service, which downloads them; DDM then downloads the files from it (no connections to peers)
 #, machine
@@ -6576,10 +7166,10 @@
 #. a download's status in the list: its file is being copied into a cloud service's folder (OneDrive…) or another folder; {percent} how far, a number
 #, machine
 	Sending {percent}%	அனுப்புகிறது {percent}%
-#. text in the Options window
-#. Options → Remote → Files and reach: a file is being sent to the phone; {percent} = how far
+#. text in phones.rs
+#. a file is being sent to a phone; {percent} = how far ("45.00%")
 #, machine
-	sending, {percent}%	அனுப்பப்படுகிறது, {percent}%
+	Sending, {percent}	அனுப்புகிறது, {percent}
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -6601,6 +7191,10 @@
 #. a download's log: its file is offered to the paired phone, whose DDM page saves it
 #, machine
 	Sent to the paired phone: its DDM page saves it	இணைக்கப்பட்ட தொலைபேசிக்கு அனுப்பப்பட்டது: அதன் DDM பக்கம் அதைச் சேமிக்கும்
+#. message or event log entry in the main window
+#. the Phones view's heading: files and links sent to the phones and how each is going
+#, machine
+	Sent to the phones	தொலைபேசிகளுக்கு அனுப்பப்பட்டது
 #. text in remote.rs
 #. remote control page (on a phone): heading of the files DDM sent to this phone (right-click → Send to phone on the computer)
 #, machine
@@ -6621,16 +7215,24 @@
 #, machine
 	Serbia	செர்பியா
 #. text in library.rs
-#. Library: heading and tab of the TV shows (episodes grouped by show and season)
+#. Library: the filter's choice and heading of the TV shows (episodes grouped by show and season)
 #, machine
 	Series	தொடர்கள்
 #. text in a dialog box; text in the Options window; text in a download's progress window
 #. label before where a download's server is (its country and round trip)
 #, machine
 	Server	சேவையகம்
+#. text in the Options window
+#. column title: an eD2k server's address and port (host:port), tried in this order
+#, machine
+	Server (tried in this order)	சேவையகம் (இந்த வரிசையில்)
 #. text in the Options window; text in a download's Properties window
 #, machine
 	Server:	சேவையகம்:
+#. group box title in the Options window
+#. Options → eD2k: group box title: the eD2k servers DDM asks for a file's sources
+#, machine
+	Servers	சேவையகங்கள்
 #. text in the Options window
 #. Options → DNS settings: label before the DNS servers' addresses, as IP addresses
 #, machine
@@ -6671,6 +7273,10 @@
 #. the trailing ... means it opens a window: keep it
 #, machine
 	Settings...	அமைப்புகள்...
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: a tag in the details pane: the torrent has several languages
+#, machine
+	Several languages	பல மொழிகள்
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -6750,8 +7356,12 @@
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
 	Show download s&peed in the tray tooltip	தட்டு ஐகானின் உதவிக்குறிப்பில் பதிவிறக்க &வேகத்தைக் காட்டுதல்
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the button that clears the type, size and date filters
+#, machine
+	Show everything	அனைத்தையும் காட்டவும்
 #. button in a dialog box
-#. the notice of a file from a phone: button: show the file selected in its folder
+#. the window of a file from a phone: button: show the file selected in its folder
 #, machine
 	Show in folder	கோப்புறையில் காட்டவும்
 #. text in extension.rs
@@ -6855,9 +7465,9 @@
 #. Options → Sites Logins: the page's title
 #, machine
 	Sites that need a login	உள்நுழைவு தேவைப்படும் தளங்கள்
-#. text in the Add Metalink window (a Metalink's files to download); text in a download's progress window; text in the Scheduler window; text in the Site grabber window (Tasks → Run site grabber); text in the Add torrent window; text in the Link grabber window
-#. column title: the file's size
+#. text in a dialog box; text in the Add Metalink window (a Metalink's files to download); text in a download's progress window; text in the Scheduler window; text in the Site grabber window (Tasks → Run site grabber); text in the Add torrent window; text in the Link grabber window
 #. column title: file size
+#. column title: the file's size
 #, machine
 	Size	அளவு
 #. text in the Download video window
@@ -6883,7 +7493,8 @@
 #. a country's name (where a download's server is)
 #, machine
 	Slovenia	ஸ்லோவேனியா
-#. text in the theme picker (View → Theme → Choose a theme...)
+#. text in the Options window; text in the theme picker (View → Theme → Choose a theme...)
+#. Options → General → Download panels: the size of the download button over videos
 #. theme picker: the download list's text smaller than the theme's
 #, machine
 	Small	சிறியது
@@ -6922,7 +7533,8 @@
 #. text in a dialog box
 #, machine
 	Some of the torrent's files are already in this folder:	டொரண்டின் சில கோப்புகள் ஏற்கனவே இந்தக் கோப்புறையில் உள்ளன:
-#. text in the Add torrent window
+#. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...); text in the Add torrent window
+#. in Download a post's list: the item is a sound (a slideshow's music)
 #. a torrent's file: music or other sound
 #, machine
 	Sound	ஒலி
@@ -6997,7 +7609,8 @@
 #. a country's name (where a download's server is)
 #, machine
 	Spain	ஸ்பெயின்
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 #, machine
 	Spanish	ஸ்பானிஷ்
 #. text in the Add torrent window
@@ -7225,7 +7838,8 @@
 #. window title (Tasks → Subscriptions…): channels, playlists and podcasts whose new items download by themselves
 #, machine
 	Subscriptions	சந்தாக்கள்
-#. text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player); checkbox in the Subscriptions window (Tasks → Subscriptions...); text in the Add torrent window; text in the Download video window; text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player); checkbox in the Subscriptions window (Tasks → Subscriptions...); text in the Add torrent window; text in the Download video window; text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. Search: a tag in the details pane: the torrent's name says it has subtitles
 #. a subscription's settings: the subtitles chosen in Download video saved with each video
 #. a torrent's file: subtitles whose language its name doesn't say
 #. label before the list of a video's subtitle languages
@@ -7355,10 +7969,27 @@
 #. Options → General: checkbox; downloads started in web browsers are handed to DDM (off: the browsers keep them all)
 #, machine
 	Take downloads from web browsers	இணைய உலாவிகளிலிருந்து பதிவிறக்கங்களை எடு
+#. checkbox in the Options window
+#. Options → eD2k check box: take connections from other eD2k clients (a "high ID": more clients can be downloaded from)
+#, machine
+	Take incoming connections (high ID)	உள்வரும் இணைப்புகளை ஏற்கும் (உயர் ID)
+#. button in the main window; button in a dialog box
+#. the question before taking a file from a phone: button: take the file
+#, machine
+	Take it	ஏற்கவும்
 #. text in the Options window
 #. Options → File types: over the list of file extensions DDM takes from the browsers
 #, machine
 	Take these file types from the browsers:	உலாவிகளிலிருந்து இந்தக் கோப்பு வகைகளை எடு:
+#. message or event log entry in the main window
+#. the Phones view's heading: files a phone wants to send that DDM asks about first (very large, or a nearly full drive)
+#, machine
+	Take these files?	இந்தக் கோப்புகளை ஏற்க வேண்டுமா?
+#. message or event log entry in the main window; window title in a dialog box
+#. a notification's title: DDM asks whether to take a file a phone wants to send
+#. window title: DDM asks whether to take a file a paired phone wants to send (a very large one, or one that would nearly fill the drive)
+#, machine
+	Take this file?	இந்தக் கோப்பை ஏற்க வேண்டுமா?
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -7425,6 +8056,10 @@
 #. an error: the copy of the .torrent file the app keeps is missing
 #, machine
 	the .torrent file kept for it is gone	அதற்காக வைக்கப்பட்ட .torrent கோப்பு இல்லை
+#. text in a dialog box
+#. Download File Info: why Preview is greyed when the address didn't answer
+#, machine
+	The address didn't answer	முகவரி பதிலளிக்கவில்லை
 #. text in a download's Properties window
 #, machine
 	The address must be an http(s) or ftp(s) address	முகவரி http(s) அல்லது ftp(s) முகவரியாக இருக்க வேண்டும்
@@ -7525,6 +8160,10 @@
 #, machine
 	The disk refused the video's pieces (full, or the drive removed?). Make room, then Resume.	வட்டு வீடியோவின் பகுதிகளை ஏற்கவில்லை (நிரம்பியுள்ளது, அல்லது இயக்ககம் அகற்றப்பட்டதா?). இடம் உருவாக்கிவிட்டு, தொடரவும்.
 #. text in the Options window
+#. Options → Remote → Files and reach → Files from phones go to: the download folder, in a folder named after each phone
+#, machine
+	The download folder, a folder per phone	பதிவிறக்கக் கோப்புறை, ஒவ்வொரு தொலைபேசிக்கும் ஒரு கோப்புறை
+#. text in the Options window
 #. Options → Remote → Files and reach → Files from phones go to: the default, the download folder sorted into category folders as a download is
 #, machine
 	The download folder, by category	பதிவிறக்கக் கோப்புறை, வகைவாரியாக
@@ -7573,6 +8212,11 @@
 #. {error} = an error message (keep the braces as they are)
 #, machine
 	The file could not be read: {error}	கோப்பை படிக்க முடியவில்லை: {error}
+#. text in ed2k.rs
+#. an eD2k download failed writing or reading its file on the disk; {error} = the system's reason
+#. {error} = an error message (keep the braces as they are)
+#, machine
+	the file couldn't be written: {error}	கோப்பை எழுத முடியவில்லை: {error}
 #. text in the Checksum window
 #. {algorithm} = a checksum algorithm such as "SHA-256" (keep the braces as they are)
 #, machine
@@ -7596,6 +8240,10 @@
 #. text in the download list (sizes, speeds, status)
 #, machine
 	The file types that are not listed in any other category	மற்ற எந்த வகையிலும் பட்டியலிடப்படாத கோப்பு வகைகள்
+#. text in ed2k.rs
+#. an eD2k download failed: the finished file isn't the one its link names (its hash differs), and no part could be found wrong to download again
+#, machine
+	the file's eD2k hash isn't the link's	கோப்பின் eD2k ஹாஷ் இணைப்பின் ஹாஷுடன் பொருந்தவில்லை
 #. text in the Checksum window
 #. tooltip of the box showing the checksum the file really has
 #, machine
@@ -7627,23 +8275,36 @@
 #. {code} is the FTP server's reply number (such as 550), {reply} the words it sent with it (left as sent)
 #, machine
 	the FTP server answered {code} {reply}	FTP சேவையகம் {code} {reply} எனப் பதிலளித்தது
+#. text in gallerydlg.rs
+#. in Download a gallery, the helper program DDM downloads for galleries couldn't be installed; {error} = why
+#. {error} = an error message (keep the braces as they are)
+#, machine
+	The helper program for galleries could not be installed: {error}	படத்தொகுப்புகளுக்கான உதவி நிரலை நிறுவ முடியவில்லை: {error}
 #. text in extension.rs
 #. a check of Test browser integration: the browsers are set up, but the small helper program they start (dannexdownloadmanager-nmhost) is gone
 #, machine
 	The helper program the browsers start is missing	உலாவி தொடங்கும் உதவி நிரல் இல்லை
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the look for torrents is off: what the index holds ({torrents} "12,345 torrents", found before) and what turning it on does
+#, machine
+	The index holds {torrents} found before; type to search them. Turn it on and DDM looks at the DHT for more, within the share set in Settings.	குறியீட்டில் முன்பு கண்டறியப்பட்ட {torrents} உள்ளன; தட்டச்சு செய்து அவற்றில் தேடவும். இதை இயக்கினால், அமைப்புகளில் உள்ள பகிர்வுத் தொகுப்பிற்குள் மேலும் தேட DDM DHT-ஐப் பார்க்கும்.
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: why nothing matched: the index holds only what DDM has found so far ({torrents}: "12,345 torrents"); the DHT can't be asked for words
 #, machine
-	The index holds {torrents} found so far, and grows while DDM looks at the DHT. The DHT can't be asked for words, so DDM looks at more of it and shows new matches here as they come.	குறியீட்டில் இதுவரை கண்டறியப்பட்ட {torrents} மட்டுமே உள்ளன. DDM DHT-ஐ ஆராயும்போது இது வளர்கிறது. DHT-இல் சொற்களால் தேட முடியாது, எனவே DDM அதில் மேலும் பகுதியை ஆராய்ந்து, புதிய பொருத்தங்களை வரும்போது இங்கே காட்டும்.
+	The index holds {torrents} found so far; the DHT can't be asked for words, so a search finds only what DDM has seen.	குறியீட்டில் இதுவரை கண்டறியப்பட்ட {torrents} உள்ளன; DHT-யிடம் சொற்களைக் கேட்க முடியாது, எனவே DDM பார்த்தவற்றை மட்டுமே தேடலால் கண்டறிய முடியும்.
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the settings page: what the index on this computer holds: {torrents} ("12,345 torrents"), {size} its room on the disk ("35.20 MB")
+#. Search: the settings page: what the index on this computer holds and the room left: {torrents} ("12,345 torrents"), {size} its room on the disk ("35.20 MB"), {max} its most ("256 MB"), {more} about how many more fit ("700,000")
 #. {size} = a file size such as "4.2 MB" (keep the braces as they are)
 #, machine
-	The index holds {torrents} in {size}.	குறியீட்டில் {size} அளவில் {torrents} உள்ளன.
+	The index holds {torrents} in {size} of {max}: room for about {more} more. When it is full, dead and stale torrents make room first.	இந்தக் கணினியில் உள்ள குறியீட்டில் {torrents} உள்ளன; அதன் அளவு {size}, அதிகபட்சம் {max}; இன்னும் சுமார் {more} சேர்க்க இடம் உள்ளது. நிரம்பும்போது, செயலற்ற மற்றும் பழைய டொரண்டுகள் முதலில் இடத்தை விடுவிக்கும்.
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the settings page, what to expect: the index starts empty and grows while it is on (a few hundred torrents an hour on a slow line); the DHT can't be asked for words, only for torrents by their hash
 #, machine
 	The index starts empty and grows while this is on: a few hundred torrents an hour on a slow line, more on a fast one. The DHT can't be asked for words, only for a torrent by its hash, so a search finds what DDM has seen so far.	இது இயக்கத்தில் இருக்கும்போது குறியீடு காலியாகத் தொடங்கி வளரும்: மெதுவான இணைப்பில் ஒரு மணி நேரத்திற்கு சில நூறு torrent-கள், வேகமான இணைப்பில் அதிகம். DHT-இல் சொற்களால் தேட முடியாது, hash மூலம் மட்டுமே torrent-களைத் தேட முடியும், எனவே தேடல் DDM இதுவரை பார்த்தவற்றை மட்டுமே கண்டறியும்.
+#. checkbox in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page's checkbox: the Internet Archive's public search is asked too (films, music, books and programs there, all with torrents)
+#, machine
+	The Internet Archive (public domain and open works)	இணைய காப்பகம் (பொது உரிமை மற்றும் திறந்த படைப்புகள்)
 #. text in the Options window
 #. Options → Remote, under the paired devices: the pairing's key is in the system's keychain, which can't be read now; {device} = the DDM's computer's name
 #, machine
@@ -7701,7 +8362,7 @@
 #. the network as a whole (no adapter has an address); shown as {adapter} in "Stopped: {adapter} is not connected; it goes on when it is back"
 #, machine
 	the network	நெட்வொர்க்
-#. text in errors.rs; text in torrent downloads
+#. text in errors.rs; text in the settings; text in torrent downloads
 #. an error: the network adapter chosen in Options (a VPN's, usually) is off or gone; {adapter} its name
 #, machine
 	the network adapter {adapter} is not connected	{adapter} நெட்வொர்க் அடாப்டர் இணைக்கப்படவில்லை
@@ -7760,7 +8421,7 @@
 #, machine
 	The peers that answered may not have the file list yet. Look up again later, when more people share this torrent.	பதிலளித்த பியர்களிடம் இன்னும் கோப்புப் பட்டியல் இல்லாமல் இருக்கலாம். அதிகமானோர் இந்த டொரன்ட்டைப் பகிரும்போது மீண்டும் தேடவும்.
 #. text in errors.rs
-#. a video's download failed at its end: ffmpeg couldn't join the picture and the sound, or convert the sound (MP3…); the streams are kept
+#. a video's download failed at its end: DDM couldn't join the picture and the sound, or convert the sound (MP3…); the streams are kept
 #, machine
 	The picture and the sound couldn't be joined (or the sound converted). Its streams are kept: Resume tries again; another quality may do.	படமும் ஒலியும் இணைக்க முடியவில்லை (அல்லது ஒலியை மாற்ற முடியவில்லை). அதன் ஸ்ட்ரீம்கள் வைக்கப்பட்டுள்ளன: மீண்டும் தொடர்க என்பதால் மீண்டும் முயற்சிக்கலாம்; வேறு தரம் பயன்படலாம்.
 #. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
@@ -7776,9 +8437,13 @@
 #, machine
 	The proxy's kind, now {kind}: HTTP, HTTPS or SOCKS	ப்ராக்ஸியின் வகை, இப்போது {kind}: HTTP, HTTPS அல்லது SOCKS
 #. text in errors.rs
-#. error installing yt-dlp or ffmpeg; {what} = what its release lacks (a file name, or e.g. "LGPL Windows build")
+#. error installing one of DDM's helper programs; {what} = what its release lacks (a file name, or e.g. "LGPL Windows build")
 #, machine
 	the release has no {what}	வெளியீட்டில் {what} இல்லை
+#. text in errors.rs
+#. error installing one of DDM's helper programs: its release lacks one of the files DDM downloads
+#, machine
+	the release lacks a file DDM needs	வெளியீட்டில் DDM-க்குத் தேவையான ஒரு கோப்பு இல்லை
 #. text in errors.rs
 #, machine
 	the release's checksum list is not signed by its publisher's key	வெளியீட்டின் சரிபார்ப்புத் தொகை பட்டியல் அதன் வெளியீட்டாளரின் விசையால் கையொப்பமிடப்படவில்லை
@@ -7844,6 +8509,14 @@
 #. "Why is it slow?" headline
 #, machine
 	The server limits each connection	சேவையகம் ஒவ்வோர் இணைப்பையும் கட்டுப்படுத்துகிறது
+#. message or event log entry in the main window
+#. an eD2k server list (server.met) couldn't be fetched or read; {address} = its web address, {reason} = why
+#, machine
+	The server list at {address} couldn't be read: {reason}.	{address} முகவரியிலுள்ள சேவையகப் பட்டியலைப் படிக்க முடியவில்லை: {reason}.
+#. text in the Options window
+#. Options → eD2k, after Update: the server list couldn't be fetched or read; {reason} = why
+#, machine
+	The server list couldn't be read: {reason}.	சேவையகப் பட்டியலைப் படிக்க முடியவில்லை: {reason}.
 #. text in network.rs
 #. "Why is it slow?" headline: the server doesn't split the file into parts (no ranges)
 #, machine
@@ -7863,7 +8536,7 @@
 #, machine
 	The service's page opens in your browser, and a code shows here: type it there and allow DDM.	சேவையின் பக்கம் உங்கள் உலாவியில் திறக்கும், இங்கே ஒரு குறியீடு காட்டப்படும்: அதை அங்கே உள்ளிட்டு DDM ஐ அனுமதிக்கவும்.
 #. text in the Download video window
-#. the Download video window and the browser's quality menu: the site changed and DDM's video tools (yt-dlp) can't read the video yet, even after updating themselves
+#. the Download video window and the browser's quality menu: the site changed and DDM's video tools can't read the video yet, even after updating themselves
 #, machine
 	The site changed and DDM can't read this video yet. Try again later.	தளம் மாறிவிட்டது, DDM ஆல் இந்தக் காணொளியை இன்னும் படிக்க முடியவில்லை. பிறகு மீண்டும் முயலவும்.
 #. text in the Subscriptions window (Tasks → Subscriptions...)
@@ -7873,24 +8546,28 @@
 #. {time} = a time of day (keep the braces as they are)
 #, machine
 	The site refused. Next try {time}.	தளம் நிராகரித்தது. அடுத்த முயற்சி {time}.
+#. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. in Download a post: the site shows this post only to people signed in; "Options → Sites Logins → Cookies for video sites" names the setting, "Try again" the button under it
+#, machine
+	The site shows this post only to people signed in. Sign in to it in your browser, choose that browser in Options → Sites Logins → Cookies for video sites, then click Try again.	இந்தப் பதிவை உள்நுழைந்தவர்களுக்கு மட்டுமே தளம் காட்டுகிறது. உங்கள் உலாவியில் உள்நுழைந்து, விருப்பங்கள் → தள உள்நுழைவுகள் → வீடியோ தளங்களுக்கான குக்கீகள் என்பதில் அந்த உலாவியைத் தேர்ந்தெடுத்து, பின்னர் மீண்டும் முயற்சிக்கவும் என்பதைச் சொடுக்கவும்.
 #. text in the Download video window
 #. the Download video window: the site asked for a sign-in although the browser's extension passed the page's cookies
 #, machine
 	The site wants you signed in, even with your browser's cookies for this page. Sign in to it in your browser, then try again.	இந்தப் பக்கத்திற்கான உங்கள் உலாவியின் குக்கீகள் இருந்தாலும், தளம் உங்களை உள்நுழையச் சொல்கிறது. உங்கள் உலாவியில் அந்தத் தளத்தில் உள்நுழைந்து, மீண்டும் முயற்சிக்கவும்.
 #. text in the Download video window
-#. the Download video window: the site asked for a sign-in although yt-dlp had the cookies of the browser chosen in Options; {browser} = its name
+#. the Download video window: the site asked for a sign-in although DDM had the cookies of the browser chosen in Options; {browser} = its name
 #, machine
 	The site wants you signed in, even with {browser}'s cookies. Sign in to it in {browser}, then look the page up again.	{browser} இன் குக்கீகள் இருந்தாலும், தளம் உங்களை உள்நுழையச் சொல்கிறது. {browser} இல் அந்தத் தளத்தில் உள்நுழைந்து, பின்னர் பக்கத்தை மீண்டும் தேடவும்.
 #. text in the Download video window
-#. the Download video window: the site's bot check (Cloudflare) turned yt-dlp away though the browser's extension passed the page's cookies
+#. the Download video window: the site's bot check (Cloudflare) turned DDM away though the browser's extension passed the page's cookies
 #, machine
 	The site's bot check (Cloudflare) refused DDM, even with your browser's cookies for this page. Try again later, or from another browser.	தளத்தின் பாட் சரிபார்ப்பு (Cloudflare), இந்தப் பக்கத்திற்கான உங்கள் உலாவியின் குக்கீகளுடன் கூட DDM ஐ மறுத்தது. பிறகு மீண்டும் முயலவும், அல்லது வேறு உலாவியிலிருந்து முயலவும்.
 #. text in the Download video window
-#. the Download video window: the site's bot check (Cloudflare) turned yt-dlp away though it had the cookies of the browser chosen in Options; {browser} = its name
+#. the Download video window: the site's bot check (Cloudflare) turned DDM away though it had the cookies of the browser chosen in Options; {browser} = its name
 #, machine
 	The site's bot check (Cloudflare) refused DDM, even with {browser}'s cookies. Use the Download video button over the video in {browser}, or try the page again later.	தளத்தின் பாட் சரிபார்ப்பு (Cloudflare), {browser} இன் குக்கீகளுடன் கூட DDM ஐ மறுத்தது. {browser} இல் உள்ள வீடியோவின் மேலுள்ள வீடியோவைப் பதிவிறக்கவும் பொத்தானைப் பயன்படுத்தவும், அல்லது பிறகு பக்கத்தை மீண்டும் முயலவும்.
 #. text in the Download video window
-#. the Download video window: the site's bot check (Cloudflare) turned yt-dlp away and no browser cookies were used
+#. the Download video window: the site's bot check (Cloudflare) turned DDM away and no browser cookies were used
 #, machine
 	The site's bot check (Cloudflare) refused DDM. If the page opens in your browser, choose that browser in Options → Sites Logins → Cookies for video sites and look the page up again, or use the Download video button over the video.	தளத்தின் பாட் சரிபார்ப்பு (Cloudflare) DDM ஐ மறுத்தது. பக்கம் உங்கள் உலாவியில் திறந்தால், விருப்பங்கள் → தள உள்நுழைவுகள் → வீடியோ தளங்களுக்கான குக்கீகள் என்பதில் அந்த உலாவியைத் தேர்ந்தெடுத்து பக்கத்தை மீண்டும் தேடவும், அல்லது வீடியோவின் மேலுள்ள வீடியோவைப் பதிவிறக்கவும் பொத்தானைப் பயன்படுத்தவும்.
 #. text in the Site grabber window (Tasks → Run site grabber)
@@ -7909,6 +8586,10 @@
 #. Site grabber: the start page gave nothing
 #, machine
 	The start page could not be read.	தொடக்கப் பக்கத்தைப் படிக்க முடியவில்லை.
+#. text in errors.rs
+#. a video's or song's download failed: the server that gives the stream's key (which unlocks its pieces) refused DDM; DDM's button is the one the browser extension shows over the player
+#, machine
+	The stream's key was refused to DDM. Play it again in the browser and use DDM's button over the player: the page hands its key over.	இந்த ஸ்ட்ரீமின் விசையை DDM பெற மறுத்துவிட்டது. உலாவியில் மீண்டும் இயக்கி, பிளேயருக்கு மேலுள்ள DDM பொத்தானைப் பயன்படுத்தவும்: பக்கம் அதன் விசையை ஒப்படைக்கும்.
 #. text in crashui.rs
 #. crash report window: the symbols couldn't be downloaded; the report still works
 #, machine
@@ -7987,6 +8668,10 @@
 #, machine
 	The update to {to} didn't finish. You still have {version}.	{to} க்கான புதுப்பிப்பு முடியவில்லை. உங்களிடம் இன்னும் {version} உள்ளது.
 #. text in the Download video window
+#. Download video: a time typed in From or To is past the video's end; {length} = the video's length (1:02:03)
+#, machine
+	The video is only {length} long.	வீடியோ {length} நீளம் மட்டுமே கொண்டது.
+#. text in the Download video window
 #. the Download video window, the browser's quality menu and a video's download: the video's page answered "not found" (it was removed, or it was a page that works only once)
 #, machine
 	The video's page is gone (it answered "not found"). Open it again in your browser and use the Download video button over the video.	வீடியோவின் பக்கம் இல்லை (“கிடைக்கவில்லை” என்று பதிலளித்தது). உங்கள் உலாவியில் அதை மீண்டும் திறந்து, வீடியோவின் மேல் உள்ள பதிவிறக்க வீடியோ பொத்தானைப் பயன்படுத்தவும்.
@@ -8030,11 +8715,21 @@
 #, machine
 	These apply only while "Show the Download complete window" is off	"பதிவிறக்கம் முடிந்தது சாளரத்தைக் காட்டு" முடக்கப்பட்டிருக்கும்போது மட்டுமே இவை பொருந்தும்
 #. text in a dialog box
+#. Duplicate download link: under the address added again; {name} is the file the download already in the list has
+#. {name} = a file name (keep the braces as they are)
 #, machine
-	This address is already in the list of downloads:	இந்த முகவரி ஏற்கனவே பதிவிறக்கப் பட்டியலில் உள்ளது:
+	This address is already in the list of downloads, as {name}. Choose what to do, or press Cancel to leave this one out.	இந்த முகவரி ஏற்கனவே பதிவிறக்கப் பட்டியலில் {name} என உள்ளது. என்ன செய்வது என்பதைத் தேர்ந்தெடுக்கவும், அல்லது இதைத் தவிர்க்க ரத்துசெய் என்பதை அழுத்தவும்.
 #. text in the Subscriptions window (Tasks → Subscriptions...)
 #, machine
 	This address no longer works. Edit or remove it.	இந்த முகவரி இனி செயல்படாது. இதைத் திருத்தவும் அல்லது நீக்கவும்.
+#. text in a dialog box
+#. Preview of a ZIP before it downloads: an archive in several parts (.z01, .z02...)
+#, machine
+	This archive is in several parts: its list of files is in the last part.	இந்தக் காப்பகம் பல பகுதிகளாக உள்ளது: அதன் கோப்புப் பட்டியல் கடைசிப் பகுதியில் உள்ளது.
+#. text in a dialog box
+#. Preview of a ZIP before it downloads: its list of files is too large to show
+#, machine
+	This archive's list of files is too large to show.	இந்தக் காப்பகத்தின் கோப்புப் பட்டியல் காட்டுவதற்கு மிகப் பெரியதாக உள்ளது.
 #. message or event log entry in the main window
 #. in the empty download list, under its title
 #, machine
@@ -8082,6 +8777,10 @@
 #, machine
 	This download's speed over the last two minutes	கடந்த இரண்டு நிமிடங்களில் இந்தப் பதிவிறக்கத்தின் வேகம்
 #. message or event log entry in the main window
+#. an eD2k link handed to DDM can't be used; {reason} = why
+#, machine
+	This eD2k link can't be used: {reason}.	இந்த eD2k இணைப்பைப் பயன்படுத்த முடியாது: {reason}.
+#. message or event log entry in the main window
 #. {error} is why, in English (a file that isn't a theme or a colour scheme, a colour missing)
 #. {error} = an error message (keep the braces as they are)
 #, machine
@@ -8094,14 +8793,22 @@
 #. why a file couldn't be converted to MP3 or M4A: it holds no sound
 #, machine
 	This file has no sound	இந்தக் கோப்பில் ஒலி இல்லை
+#. text in a dialog box
+#. Preview of a ZIP: tooltip on a file a password opens
+#, machine
+	This file is protected by a password	இந்தக் கோப்பு கடவுச்சொல்லால் பாதுகாக்கப்பட்டுள்ளது
 #. text in remote.rs
 #. remote control page (on a phone): the file chosen is too large for a .torrent file
 #, machine
 	This file is too large to be a torrent.	இந்தக் கோப்பு ஒரு டோரண்டாக இருக்க முடியாத அளவுக்குப் பெரியது.
 #. text in after.rs
-#. why a file couldn't be converted: it isn't a video or sound file ffmpeg reads (damaged, or another kind)
+#. why a file couldn't be converted: it isn't a video or sound file DDM reads (damaged, or another kind)
 #, machine
 	This file isn't a video or sound file DDM can read	இந்தக் கோப்பு DDM படிக்கக்கூடிய காணொளி அல்லது ஒலிக் கோப்பு அல்ல
+#. text in a dialog box
+#. Preview of a ZIP before it downloads: what the server sent isn't a ZIP archive
+#, machine
+	This file isn't a ZIP archive, or it is damaged: its list of files can't be read.	இது ZIP காப்பகம் அல்ல, அல்லது சேதமடைந்துள்ளது: அதன் கோப்புப் பட்டியலைப் படிக்க முடியவில்லை.
 #. text in a dialog box
 #, machine
 	This folder does not exist:	இந்தக் கோப்புறை இல்லை:
@@ -8166,8 +8873,9 @@
 #. reason shown on the Rename box when the entered name is a reserved device name on Windows (CON, NUL, COM1…)
 #, machine
 	This name is reserved by Windows	இந்தப் பெயர் Windows ஆல் ஒதுக்கப்பட்டுள்ளது
-#. tooltip (why a control is greyed) in the Download video window
+#. tooltip (why a control is greyed) in the Download video window; text in the Download video window
 #. why "Put them into the video" is greyed: the video converter (a free helper program, offered above) is not installed
+#. why From / To are greyed in Download video: cutting a part needs the video converter (a free helper program DDM gets by itself)
 #, machine
 	This needs the video converter	இதற்கு வீடியோ மாற்றி தேவை
 #. text in the Options window
@@ -8178,15 +8886,18 @@
 #. Options → Accounts: a portable copy (it writes nothing outside its folder) keeps the sign-ins in its own settings folder, which only the user's account may read
 #, machine
 	This portable copy keeps sign-ins and passwords in its own settings, which only you can read.	இந்தக் கையடக்க நகல் உள்நுழைவுகளையும் கடவுச்சொற்களையும் அதன் சொந்த அமைப்புகளில் சேமிக்கிறது; அவற்றை நீங்கள் மட்டுமே படிக்க முடியும்.
-#. text in errors.rs
-#. error: a program chosen as yt-dlp or ffmpeg didn't answer as one; {name} = yt-dlp or ffmpeg
-#. {name} = a file name (keep the braces as they are)
+#. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. in Download a post: the site shows this post only to people signed in (what to do is said below)
 #, machine
-	this program isn't {name}	இந்த நிரல் {name} அல்ல
+	This post needs signing in	இந்தப் பதிவுக்கு உள்நுழைவு தேவை
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. Update now failed (headline): the new version's release lacks this copy's file
 #, machine
 	This release has no file for your copy of DDM.	இந்த வெளியீட்டில் உங்கள் DDM நகலுக்கான கோப்பு இல்லை.
+#. text in a dialog box
+#. Preview of a ZIP before it downloads: the server can't send part of the file
+#, machine
+	This server only sends the whole file, so the archive's list of files can't be read before it downloads.	இந்தச் சேவையகம் முழுக் கோப்பை மட்டுமே அனுப்புகிறது, எனவே பதிவிறக்கத்திற்கு முன் காப்பகத்தின் கோப்புப் பட்டியலைப் படிக்க முடியாது.
 #. text in errors.rs
 #. why a download failed: the site's bot check (Cloudflare) lets browsers through, not programs. Alt+click: the link clicked with the Alt key held, which leaves the download to the browser
 #, machine
@@ -8232,6 +8943,10 @@
 #, machine
 	This video is protected (DRM): no tool can save it.	இந்த வீடியோ பாதுகாக்கப்பட்டுள்ளது (DRM): எந்தக் கருவியாலும் இதைச் சேமிக்க முடியாது.
 #. text in the Download video window
+#. why From / To are greyed in Download video: this stream (read by DDM itself) is saved whole
+#, machine
+	This video is saved whole	இந்த வீடியோ முழுவதுமாகச் சேமிக்கப்படுகிறது
+#. text in the Download video window
 #. the Download video window and the browser's quality menu: the site says only that the video isn't available
 #, machine
 	This video isn't available (removed, private or blocked where you are).	இந்தக் காணொளி கிடைக்கவில்லை (நீக்கப்பட்டது, தனிப்பட்டது அல்லது உங்கள் இடத்தில் தடுக்கப்பட்டது).
@@ -8264,6 +8979,10 @@
 #. where a download's server is, when a proxy carries it: {country} is the proxy's country
 #, machine
 	through a proxy in {country}	{country} இல் உள்ள ஒரு ப்ராக்ஸி வழியாக
+#. text in phones.rs
+#. how a file comes from a phone away from home: through a relay server that only passes encrypted data along
+#, machine
+	through a relay	ஒரு ரிலே சேவையகம் வழியாக
 #. text in a download's Properties window
 #. File Properties: a check box beside the login, ticked when the download goes through the user's debrid account; {service} the service, "Real-Debrid". Unticked: downloaded directly
 #, machine
@@ -8322,6 +9041,10 @@
 #. text in the Subscriptions window (Tasks → Subscriptions...)
 #, machine
 	Title	தலைப்பு
+#. text in the Download video window
+#. Download video: label between the part's start time and its end time (From 1:00 To 2:30)
+#, machine
+	To	முடிவு
 #. text in the Scheduler window
 #. Scheduler → Data plan: between the two times of the cheap hours (from … to …)
 #, machine
@@ -8330,6 +9053,13 @@
 #. Linux, after a missing library's name: {command} = the terminal command that installs it ("sudo apt install libxkbcommon-x11-0"), left as it is
 #, machine
 	To install what's missing: {command}	விடுபட்டவற்றை நிறுவ: {command}
+#. text in the Download video window
+#, machine
+	To isn't a time: type it as h:mm:ss, m:ss or seconds.	முடிவு ஒரு நேரம் அல்ல: h:mm:ss, m:ss அல்லது வினாடிகளில் தட்டச்சு செய்யவும்.
+#. text in the Download video window
+#. Download video: the part's end time (To) is not after its start time (From)
+#, machine
+	To must come after From.	முடிவு நேரம் தொடக்க நேரத்திற்குப் பிறகு இருக்க வேண்டும்.
 #. text in the Batch download window
 #, machine
 	To:	க்கு:
@@ -8402,6 +9132,10 @@
 #. title of the separate window listing a torrent's files
 #, machine
 	Torrent files	டோரண்ட் கோப்புகள்
+#. window title in a dialog box
+#. window title: a paired phone asks this computer to turn torrent search on
+#, machine
+	Torrent search	டொரண்ட் தேடல்
 #. window title in the Add torrent window
 #, machine
 	Torrent settings	டோரண்ட் அமைப்புகள்
@@ -8422,7 +9156,11 @@
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the empty view while the index is still empty: what happens next
 #, machine
-	Torrents found on the DHT come into the index as DDM finds them. Type a search to look in what it has found.	DHT-இல் கண்டறியப்படும் டொரண்ட்கள், DDM கண்டறியும்போதே குறியீட்டில் சேர்க்கப்படும். அதில் கண்டறிந்தவற்றில் தேட ஒரு தேடலை உள்ளிடவும்.
+	Torrents found on the DHT come into the index as DDM finds them, a few hundred an hour on a slow line. Type a search to look in what it has found.	DHT-இல் கண்டறியப்படும் டொரண்டுகள் DDM அவற்றைக் கண்டறியும்போது குறியீட்டில் சேரும், மெதுவான இணைப்பில் மணிக்கு சில நூறு. தேடல் சொல்லை உள்ளிட்டு அது கண்டறிந்தவற்றில் தேடவும்.
+#. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. the Dannex Player's Subtitles and Sound track menus: a track without a name or a language, with its number after ("Track 2")
+#, machine
+	Track	தடம்
 #. text in a download's progress window
 #. column title: a server that lists the peers
 #, machine
@@ -8443,8 +9181,9 @@
 #. a country's name (where a download's server is)
 #, machine
 	Trinidad and Tobago	டிரினிடாட் மற்றும் டொபாகோ
-#. button in the Options window; button in the Download video window; text in the Help menu's windows (About, updates, shortcuts, Tell a friend); text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. button in the Options window; text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...); button in the Download video window; text in the Help menu's windows (About, updates, shortcuts, Tell a friend); text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
 #. Options → Remote → Pair with DDM: button: start pairing again
+#. button in Download a post: look the post up again (after signing in, say)
 #. button in Download video: try at once to get what it needs for videos (it was offline)
 #. button: try the update again after it failed
 #. button of the Dannex Player window: install it again after a failure
@@ -8471,6 +9210,18 @@
 #. Update now failed: what to do (under the headline)
 #, machine
 	Try again: the download resumes.	மீண்டும் முயலவும்: பதிவிறக்கம் தொடரும்.
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: nothing matched: what to try
+#, machine
+	Try fewer or shorter words, or another spelling; a magnet link finds its torrent at once.	குறைவான அல்லது குறுகிய சொற்களையோ, வேறு எழுத்துப்பிழையையோ முயற்சிக்கவும்; மேக்னட் இணைப்பு அதன் டொரண்டை உடனடியாகக் கண்டறியும்.
+#. text in library.rs
+#. Library: under its title when nothing matches
+#, machine
+	Try other words, or All in the filter.	வேறு சொற்களை முயற்சிக்கவும், அல்லது வடிகட்டியில் அனைத்தும் என்பதைத் தேர்ந்தெடுக்கவும்.
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: nothing matched with filters on: what to try
+#, machine
+	Try without the filters, with fewer or shorter words, or another spelling.	வடிகட்டிகள் இல்லாமல், குறைவான அல்லது குறுகிய சொற்களுடன், அல்லது வேறு எழுத்துப்பிழையுடன் முயற்சிக்கவும்.
 #. text in the Scheduler window
 #. Tuesday, as short as a calendar's column head (two letters in English)
 #, machine
@@ -8482,7 +9233,8 @@
 #. a country's name (where a download's server is)
 #, machine
 	Tunisia	துனிசியா
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 #, machine
 	Turkish	துருக்கியம்
 #. text in countries.rs
@@ -8493,6 +9245,10 @@
 #. a country's name (where a download's server is)
 #, machine
 	Turks and Caicos Islands	டர்க்ஸ் மற்றும் கெய்கோஸ் தீவுகள்
+#. text in a dialog box
+#. before sending to a phone while the remote control is off: what the button does; {device} = the phone's name
+#, machine
+	Turn it on to send to {device}.	{device} சாதனத்திற்கு அனுப்ப இதை இயக்கவும்.
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the tray icon's menu
 #. Search: the settings page's button: stops looking for torrents in the background
 #. verb: turn the Speed Limiter off
@@ -8505,7 +9261,10 @@
 #. button in a dialog box
 #, machine
 	Turn off now	இப்போது அணைக்கவும்
-#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the tray icon's menu
+#. button in a dialog box; text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the tray icon's menu
+#. the notice of a phone asking for torrent search: button: turns it on
+#. Search: the button that turns the look for torrents on (from the empty view)
+#. Search: the button that turns the look for torrents on (nothing found while it is off)
 #. Search: the settings page's button: starts looking for torrents in the background
 #. verb: turn the Speed Limiter on
 #, machine
@@ -8522,6 +9281,10 @@
 #. step 4 of turning on the Safari extension; the quoted switch name is what Safari's settings show in this language: use Apple's own words for it, or keep the English name when unsure
 #, machine
 	Turn on "Show features for web developers".	"Show features for web developers" என்பதை இயக்கவும்.
+#. text in a dialog box
+#. before sending to a phone while the remote control is off: button: turn the remote control on, then send
+#, machine
+	Turn on and send	இயக்கி அனுப்பவும்
 #. tooltip (why a control is greyed) in the Options window
 #. why Options → Remote → Pair with DDM... is greyed; keep "LAN Boost" as it is
 #, machine
@@ -8545,6 +9308,14 @@
 #. a country's name (where a download's server is)
 #, machine
 	Tuvalu	துவாலு
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: a tag in the details pane: the torrent was recorded from television
+#, machine
+	TV recording	TV பதிவு
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: a tag in the details pane: the torrent has two soundtracks in two languages
+#, machine
+	Two languages	இரண்டு மொழிகள்
 #. text in the Site grabber window (Tasks → Run site grabber); text in the Add torrent window
 #. column title: Site grabber: a file's type (its extension: JPG, PDF…)
 #. column title in Add torrent's file list: what each file is (an episode, a sample, subtitles...)
@@ -8559,13 +9330,16 @@
 #, machine
 	Type a letter in From and in To	From மற்றும் To இல் ஒரு எழுத்தை தட்டச்சு செய்யவும்
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the empty view before a search is typed
 #, machine
 	Type a name to search	தேட ஒரு பெயரை உள்ளிடவும்
 #. text in the Batch download window
 #. why Batch download's OK is greyed
 #, machine
 	Type a number in From and in To	From மற்றும் To இல் ஒரு எண்ணை தட்டச்சு செய்யவும்
+#. tooltip (why a control is greyed) in the Options window
+#. why "Also from other devices on the local network" is greyed: it needs a secret
+#, machine
+	Type a secret first.	முதலில் ஒரு ரகசியக் குறியீட்டை உள்ளிடவும்.
 #. text in the settings
 #. Options → DNS: no server address was typed
 #, machine
@@ -8586,6 +9360,10 @@
 #. why OK is greyed when naming a new queue
 #, machine
 	Type the queue's name	வரிசையின் பெயரைத் தட்டச்சு செய்க
+#. tooltip (why a control is greyed) in the Download video window
+#. why "Exact cut (slower)" is greyed: From / To still take the whole video
+#, machine
+	Type the times of a part first	முதலில் பகுதியின் நேரங்களை உள்ளிடவும்
 #. text in the Options window
 #. Options → Add an account: waiting while the user types the code at the service's page; {page} its address, {time} minutes:seconds left
 #. {time} = a time of day (keep the braces as they are)
@@ -8644,7 +9422,6 @@
 #, machine
 	Unknown	அறியப்படாதது
 #. text in a dialog box; text in the Add Metalink window (a Metalink's files to download); text in a download's progress window; text in whereis.rs
-#. the reason a download failed is not known
 #. where a download's server is: not known (no address seen)
 #. where a download's server is: an address the location table doesn't place
 #, machine
@@ -8666,10 +9443,24 @@
 #. a quality in Download video for a whole playlist: each video at this height or the nearest below; {height} is a number (1080)
 #, machine
 	Up to {height}p	{height}p வரை
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: status line: the search's share of the connection; {rate} "16 KB/s"
+#. {rate} = a speed such as "1.2 MB/sec" (keep the braces as they are)
+#, machine
+	up to {rate}	{rate} வரை
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: status line: the search's share of the connection grew while no download runs; {rate} "64 KB/s"
+#. {rate} = a speed such as "1.2 MB/sec" (keep the braces as they are)
+#, machine
+	up to {rate} while the line is idle	இணைப்பு காலியாக இருக்கும்போது {rate} வரை
 #. text in the Subscriptions window (Tasks → Subscriptions...)
 #. Subscriptions window, State column: a live stream not over, or a premiere to come
 #, machine
 	Upcoming	வரவிருப்பது
+#. button in the Options window
+#. button: fetch the server list (server.met) at the address typed and add its servers
+#, machine
+	Update	புதுப்பி
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. button: download and install the new version, then restart
 #, machine
@@ -8682,6 +9473,10 @@
 #. under the headline of What's new (shown once after an update); {from} the version it replaced, like "2.0.1"
 #, machine
 	Updated from {from}	{from} இலிருந்து புதுப்பிக்கப்பட்டது
+#. text in the Options window
+#. Options → eD2k: label before the upload limit for every eD2k upload together
+#, machine
+	Upload limit (KB/s, 0 = share nothing):	பதிவேற்ற வரம்பு (KB/s, 0 = எதுவும் பகிர வேண்டாம்):
 #. text in a dialog box; text in the Download video window
 #, machine
 	URL	URL
@@ -8698,7 +9493,7 @@
 #, machine
 	Use a configuration script	உள்ளமைவு ஸ்கிரிப்டைப் பயன்படுத்து
 #. button in helpers.rs
-#. Video helpers: button: pick a program (yt-dlp or ffmpeg) already on the computer
+#. Video helpers: button: pick a program for this line already on the computer
 #. the trailing ... means it opens a window: keep it
 #, machine
 	Use another program...	மற்றொரு நிரலைப் பயன்படுத்தவும்...
@@ -8764,6 +9559,11 @@
 #. RSS feeds window, Download rules: the rule is on
 #, machine
 	Use this rule	இந்த விதியைப் பயன்படுத்து
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page's checkbox: the search's share of the connection grows while no download runs (up to {n} times the share set) and falls back when one starts
+#. {n} = a number (keep the braces as they are)
+#, machine
+	Use up to {n} times as much while the line is idle	இணைப்பு காலியாக இருக்கும்போது {n} மடங்கு வரை அதிகமாகப் பயன்படுத்தவும்
 #. text in the Add torrent window
 #. Torrent settings: uTP, the protocol most torrent programs prefer (it yields to your other traffic), besides TCP
 #, machine
@@ -8851,8 +9651,9 @@
 #. {version} = a version number (keep the braces as they are)
 #, machine
 	Version {version} ({date})	பதிப்பு {version} ({date})
-#. text in the download list (sizes, speeds, status); text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Site grabber window (Tasks → Run site grabber); text in the Subscriptions window (Tasks → Subscriptions...); text in the Add torrent window; text in the Link grabber window
+#. text in the download list (sizes, speeds, status); text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...); text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Site grabber window (Tasks → Run site grabber); text in the Subscriptions window (Tasks → Subscriptions...); text in the Add torrent window; text in the Link grabber window
 #. category name: video files
+#. in Download a post's list: the item is a video
 #. Search: a torrent's type (mostly video files); also a choice of the Type filter
 #. Site grabber: a file type to collect
 #. a subscription's settings, Format: the videos themselves
@@ -8864,7 +9665,12 @@
 #. Site grabber: what the All video template collects
 #, machine
 	Video files (MP4, MKV, WebM and more) on the pages up to two links from the start page.	தொடக்கப் பக்கத்திலிருந்து இரண்டு இணைப்புகள் தொலைவு வரையிலான பக்கங்களில் உள்ள வீடியோ கோப்புகள் (MP4, MKV, WebM மற்றும் பல).
-#. text in playlistdlg.rs; text in the Subscriptions window (Tasks → Subscriptions...)
+#. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. in Download a post, before the quality its videos are downloaded in
+#, machine
+	Video quality	வீடியோத் தரம்
+#. text in library.rs; text in playlistdlg.rs; text in the Subscriptions window (Tasks → Subscriptions...)
+#. Library: the filter's choice and heading of the short videos that aren't films (music videos, clips from video sites)
 #. what a screen reader calls the list of a playlist's videos
 #, machine
 	Videos	வீடியோக்கள்
@@ -8872,6 +9678,10 @@
 #. the kind of file Tasks → Play a file shows in its file dialog
 #, machine
 	Videos and music	வீடியோக்களும் இசையும்
+#. text in helpers.rs
+#. Helpers: the line of the helper program that reads videos from their pages
+#, machine
+	Videos from pages	பக்கங்களிலிருந்து வீடியோக்கள்
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -8981,10 +9791,10 @@
 #. {time} = a time of day (keep the braces as they are)
 #, machine
 	Waiting for the device. The code works for {time}.	சாதனத்திற்காகக் காத்திருக்கிறது. குறியீடு {time} வரை செயல்படும்.
-#. text in the Options window
-#. Options → Remote → Files and reach: a file sent waits for the phone to take it (it is away, or its app is closed)
+#. text in a dialog box
+#. Download File Info: why Preview is greyed while the address is asked
 #, machine
-	waiting for the phone	தொலைபேசிக்காகக் காத்திருக்கிறது
+	Waiting for the server's answer	சேவையகத்தின் பதிலுக்காகக் காத்திருக்கிறது
 #. text in the Subscriptions window (Tasks → Subscriptions...)
 #. Subscriptions window: a check waits for the video tools DDM is getting
 #, machine
@@ -8997,12 +9807,24 @@
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Waiting for your password...	உங்கள் கடவுச்சொல்லுக்காகக் காத்திருக்கிறது...
+#. text in phones.rs
+#. a file sent to a phone waits for it (it is away, or DDM is closed on it); {device} = the phone's name
+#, machine
+	Waiting for {device}	{device} வருகைக்காகக் காத்திருக்கிறது
+#. text in phones.rs
+#. a file from a phone: it was announced but its first bytes haven't come yet; {device} = the phone's name
+#, machine
+	Waiting for {device} to start	{device} தொடங்குவதற்காகக் காத்திருக்கிறது
 #. text in a dialog box; text in the Options window
 #. the pairing prompt: Pair was clicked here; waiting for the other computer's click; {device} = its name
 #. Options → Remote → Pair with DDM: Pair was clicked here; waiting for the other computer's click; {device} = its name
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Waiting for {device}...	{device} க்காகக் காத்திருக்கிறது...
+#. text in a download's progress window
+#. an eD2k source's state: DDM waits in that client's upload queue; {rank} = its place in the queue (1 is next)
+#, machine
+	Waiting in its queue: #{rank}	வரிசையில் காத்திருக்கிறது: #{rank}
 #. text in after.rs
 #. a download's status in the list: its conversion waits for the one before it
 #, machine
@@ -9070,8 +9892,9 @@
 #. Wednesday, as short as a calendar's column head (two letters in English)
 #, machine
 	We	பு
-#. value in a column's filter list in the download list
+#. value in a column's filter list in the download list; text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. where a download comes from: Web (web or FTP server) or Torrent (BitTorrent)
+#. Search: a tag in the details pane: the torrent was made from a streaming service on the web
 #, machine
 	Web	வலை
 #. text in the Link grabber window
@@ -9097,6 +9920,10 @@
 #. Options → Archives: a label before the list of where extracted files go
 #, machine
 	What an archive holds goes:	ஒரு காப்பகம் வைத்திருப்பது செல்கிறது:
+#. message or event log entry in the main window
+#. the Phones view's heading: every file the phones sent this computer, newest first
+#, machine
+	What the phones sent	தொலைபேசிகள் அனுப்பியவை
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber, third page's heading
 #, machine
@@ -9215,6 +10042,10 @@
 #. Torrent settings, under "Use the proxy"
 #, machine
 	With it, incoming connections, the DHT and local peers are off.	இதன் மூலம், உள்வரும் இணைப்புகள், DHT மற்றும் உள்ளூர் பியர்கள் முடக்கப்படும்.
+#. text in the Options window
+#. Options → Remote → aria2 programs, at the bottom: why a secret matters
+#, machine
+	Without a secret, web pages could send downloads too: only programs on this computer and browser add-ons are let in then.	கடவுச்சொல் இல்லாவிட்டால், இணையப் பக்கங்களும் பதிவிறக்கங்களை அனுப்பக்கூடும்; அப்போது இந்தக் கணினியில் உள்ள நிரல்களும் உலாவி நீட்சிகளும் மட்டுமே அனுமதிக்கப்படும்.
 #. text in rssdlg.rs
 #. RSS feeds window, Download rules: under the boxes; | separates alternatives, * and ? are wildcards, 1x2 is season 1 episode 2
 #, machine
@@ -9304,8 +10135,8 @@
 #. "Why is it slow?"; {speed} what this server gives the download
 #, machine
 	Your line has room, but this server gives it {speed} however many connections ask.	உங்கள் இணைப்பில் இடம் உள்ளது, ஆனால் எத்தனை இணைப்புகள் கேட்டாலும் இந்தச் சேவையகம் {speed} மட்டுமே தருகிறது.
-#. text in helpers.rs
-#. Video helpers: the person's own gallery-dl is too old and not used; {version} = its version, {oldest} = the oldest DDM can use
+#. text in errors.rs; text in helpers.rs
+#. Video helpers: the person's own program for this line is too old and not used; {version} = its version, {oldest} = the oldest DDM can use
 #. {version} = a version number (keep the braces as they are)
 #, machine
 	Your own program ({version}) is too old: DDM needs {oldest} or newer	உங்கள் சொந்த நிரல் ({version}) மிகவும் பழையது: DDM-க்கு {oldest} அல்லது புதியது தேவை
@@ -9314,25 +10145,25 @@
 #. {version} = a version number (keep the braces as they are)
 #, machine
 	Your own program: {path} ({version})	உங்கள் சொந்த நிரல்: {path} ({version})
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page: how to add a Torznab indexer the person runs (Jackett's "Copy Torznab Feed", Prowlarr's feed address) with its API key
+#, machine
+	Your own Torznab indexer (Jackett, Prowlarr): its feed's address and its API key, as Jackett's “Copy Torznab Feed” gives them.	உங்கள் சொந்த Torznab குறியீட்டு சேவை (Jackett, Prowlarr): அதன் ஊட்ட முகவரியும் API விசையும், Jackett வழங்கும் “Copy Torznab Feed” வடிவில்.
 #. text in the theme picker (View → Theme → Choose a theme...)
 #. theme picker: a label before the box where an accent colour is typed (#rrggbb)
 #, machine
 	Your own:	சொந்த நிறம்:
 #. text in helpers.rs
-#. Video helpers (macOS, Linux): {path} = the system's ffmpeg
+#. Video helpers (macOS, Linux): {path} = the system's program for this line
 #, machine
 	Your system's: {path}	உங்கள் சிஸ்டத்தின்: {path}
 #. text in network.rs
 #. "Why is it slow?" headline: the computer's Wi-Fi connection is what holds the speed
 #, machine
 	Your Wi-Fi is the limit	உங்கள் Wi-Fi தான் வேகத்தைக் கட்டுப்படுத்துகிறது
-#. message or event log entry in the main window
+#. text in the Download video window
 #, machine
-	yt-dlp is not installed (Tasks → Download video from a page installs it)	yt-dlp நிறுவப்படவில்லை (பணிகள் → ஒரு பக்கத்திலிருந்து வீடியோவைப் பதிவிறக்கு என்பதை நிறுவவும்)
-#. text in the Options window
-#. Options → Sites Logins → Cookies for video sites: the tooltip of its choices
-#, machine
-	yt-dlp signs in to video sites with this browser's cookies, read from its files on this computer only. Used when the browser's extension didn't pass the page's own: a pasted address, a playlist.	yt-dlp இந்த உலாவியின் குக்கீகளைக் கொண்டு வீடியோ தளங்களில் உள்நுழைகிறது, இது இந்தக் கணினியில் உள்ள அதன் கோப்புகளிலிருந்து மட்டுமே படிக்கப்படுகிறது. உலாவியின் நீட்டிப்பு பக்கத்தின் சொந்த குக்கீகளை அனுப்பாதபோது பயன்படுத்தப்படுகிறது: ஒட்டப்பட்ட முகவரி, ஒரு பிளேலிஸ்ட்.
+	YouTube offers this video only through its own way of streaming (SABR), which DDM can't download yet. Try again later: DDM keeps its video tools up to date.	இந்த வீடியோவை YouTube அதன் சொந்த ஸ்ட்ரீமிங் முறையில் (SABR) மட்டுமே வழங்குகிறது; இதை DDM இன்னும் பதிவிறக்க முடியாது. பின்னர் மீண்டும் முயற்சிக்கவும்: DDM தனது வீடியோ கருவிகளைப் புதுப்பித்துக்கொண்டே இருக்கும்.
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -9409,6 +10240,19 @@
 #. the pairing prompt: another computer's DDM asks to pair with this one, to share downloads (LAN Boost); {device} = its name; keep DDM and LAN Boost as they are
 #, machine
 	{device} asks to pair with this DDM (LAN Boost).	{device} இந்த DDM-உடன் (LAN Boost) இணைய கேட்கிறது.
+#. text in a dialog box
+#. a paired phone asks this computer to turn torrent search on; {device} = the phone's name
+#, machine
+	{device} asks to turn on torrent search. DDM then looks at the DHT for torrents in the background, within the share set in Search's settings.	{device} torrent தேடலை இயக்கக் கேட்கிறது. Search அமைப்புகளில் குறிப்பிட்ட பங்கு வரம்புக்குள், DDM பின்னணியில் DHT-இல் torrent களைத் தேடும்.
+#. text in phones.rs
+#. a file from a phone stalled before its first byte; {device} = the phone's name
+#, machine
+	{device} hasn't started sending yet.	{device} இன்னும் அனுப்பத் தொடங்கவில்லை.
+#. text in a dialog box
+#. before sending to a phone that isn't reachable; {device} = its name, {time} = when it was last seen
+#. {time} = a time of day (keep the braces as they are)
+#, machine
+	{device} is away since {time}.	{device} {time} முதல் வெளியில் உள்ளது.
 #. text in the Options window
 #. Options → Remote, under the paired devices: the selected DDM was heard at {address} but refuses DDM's connection; the fix is on that computer; "Windows Defender Firewall" and the network kinds as Windows names them
 #, machine
@@ -9435,10 +10279,18 @@
 #. Options → Remote → Pair with DDM: the other computer clicked Pair already; {device} = its name
 #, machine
 	{device} is ready.	{device} தயாராக உள்ளது.
+#. message or event log entry in the main window
+#. a notification's title when a paired phone starts sending a file; {device} = the phone's name
+#, machine
+	{device} is sending you a file	{device} உங்களுக்கு ஒரு கோப்பை அனுப்புகிறது
 #. text in the Options window
 #. Options → Remote, under the paired devices: the selected DDM isn't found on any network this computer is on; {device} = its computer's name
 #, machine
 	{device} isn't on a network this computer is on now: it may be off, asleep or away. DDM finds it again as soon as it is.	{device} இப்போது இந்தக் கணினி இணைந்துள்ள எந்த நெட்வொர்க்கிலும் இல்லை: அது அணைந்திருக்கலாம், தூங்கிக்கொண்டிருக்கலாம் அல்லது தொலைவில் இருக்கலாம். அது மீண்டும் கிடைத்ததும் DDM அதைக் கண்டறியும்.
+#. text in phones.rs
+#. why a file from a phone away from home stalled; {device} = the phone's name
+#, machine
+	{device} may have lost its connection or changed network (Wi-Fi to mobile data), or DDM is asleep on it.	{device} இணைப்பை இழந்திருக்கலாம் அல்லது பிணையத்தை மாற்றியிருக்கலாம் (Wi-Fi இலிருந்து மொபைல் தரவுக்கு), அல்லது அதில் DDM உறக்கநிலையில் உள்ளது.
 #. text in the Options window
 #. Options → Remote, under the paired devices: the other DDM removed this one; {device} = its computer's name; "Remove" and "Pair with DDM..." are this page's buttons
 #. the trailing ... means it is still going on: keep it
@@ -9449,18 +10301,32 @@
 #, machine
 	{device} sent you a file	{device} உங்களுக்கு ஒரு கோப்பை அனுப்பியது
 #. text in a dialog box
-#. a paired phone sent this computer a file; {device} = the phone's name, {file} = the file's name
+#. every file sent together from a phone is saved; {device} = the phone's name, {folder} = the folder they are in
 #, machine
-	{device} sent you {file}.	{device} உங்களுக்கு {file} கோப்பை அனுப்பியது.
+	{device} sent you these files. Saved in {folder}	{device} உங்களுக்கு இந்தக் கோப்புகளை அனுப்பியுள்ளது. {folder} இல் சேமிக்கப்பட்டது
 #. text in the Options window
 #. Options → Remote → Pair with DDM: compare the code shown with the other computer's; {device} = its name
 #, machine
 	{device} shows this code too:	{device} இந்தக் குறியீட்டையும் காட்டுகிறது:
+#. text in phones.rs
+#. DDM asks before taking a file from a phone; {device} = the phone's name, {file} = its name, {size} = its size
+#. {size} = a file size such as "4.2 MB" (keep the braces as they are)
+#, machine
+	{device} wants to send you {file} ({size}).	{device} உங்களுக்கு {file} ({size}) அனுப்ப விரும்புகிறது.
+#. text in phones.rs
+#. why a file from a phone on the same network stalled; {device} = the phone's name
+#, machine
+	{device}'s screen may be off or DDM asleep on it, or it left the Wi-Fi or is out of range.	{device} திரை அணைந்திருக்கலாம் அல்லது அதில் DDM உறக்கநிலையில் உள்ளது, அல்லது அது Wi-Fi இலிருந்து விலகியது அல்லது வரம்புக்கு வெளியே உள்ளது.
 #. text in the Options window
 #. Options → Remote → Files and reach: a phone whose files go where the choice above says; {device} = its name
 #, machine
 	{device}: as above	{device}: மேலே உள்ளபடியே
-#. text in remote.rs
+#. text in a dialog box
+#. the window of files sent together from a phone; {done} = how many are saved, {files} = how many in all, {file} = the one shown
+#, machine
+	{done} of {files} files — {file}	{files} இல் {done} கோப்புகள் — {file}
+#. text in phones.rs; text in remote.rs
+#. how much of a file came; {done} and {size} are sizes ("1.20 MB of 7.50 MB")
 #. remote control page (on a phone): progress; {done} and {size} are sizes ("1.2 MB of 7.5 MB")
 #. {size} = a file size such as "4.2 MB" (keep the braces as they are)
 #, machine
@@ -9483,6 +10349,15 @@
 #, machine
 	{ext} File	{ext} கோப்பு
 #. message or event log entry in the main window
+#. a notification's text when a paired phone starts sending several files at once; {files} = how many
+#, machine
+	{files} files	{files} கோப்புகள்
+#. text in a dialog box
+#. Preview of a ZIP's summary line: {files} "12 files", {folders} "3 folders", {size} unpacked, {packed} the archive's own size
+#. {size} = a file size such as "4.2 MB" (keep the braces as they are)
+#, machine
+	{files} in {folders}, {size} unpacked ({packed} to download)	{folders} கோப்புறைகளில் {files}, பிரித்தெடுத்த பின் {size} ({packed} பதிவிறக்கம் செய்ய வேண்டும்)
+#. message or event log entry in the main window
 #. {error} = an error message (keep the braces as they are)
 #, machine
 	{file} could not be deleted from the disk: {error}	{file} ஐ வட்டிலிருந்து நீக்க முடியவில்லை: {error}
@@ -9493,6 +10368,10 @@
 #. text in the Checksum window
 #, machine
 	{file} could not be read to check it	{file} ஐச் சரிபார்க்கப் படிக்க முடியவில்லை
+#. message or event log entry in the main window
+#. the Phones view: a file and the phone it comes from; {file} = its name, {device} = the phone's name
+#, machine
+	{file} from {device}	{device} இலிருந்து {file}
 #. text in the Add Metalink window (a Metalink's files to download)
 #. why a Metalink can't be used: one of its files has no address DDM downloads from; {file} = that file's name
 #, machine
@@ -9548,6 +10427,10 @@
 #. Subscriptions window: when the selected subscription was checked, and when it will be next; {items} is "12 items", {last} and {next} a time of day (14:30) or a day
 #, machine
 	{items} · checked {last} · next {next}	{items} · சரிபார்த்தது {last} · அடுத்து {next}
+#. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. {size} = a file size such as "4.2 MB" (keep the braces as they are)
+#, machine
+	{kind}, {size}	{kind}, {size}
 #. text in the Download video window
 #. in the Subtitles list of Download video: {language} = a language's name; the site made these subtitles automatically (speech recognition)
 #, machine
@@ -9611,11 +10494,6 @@
 #. {name} = a file name (keep the braces as they are)
 #, machine
 	{name} isn't offered as {how}.	{name} {how} முறையில் கிடைக்காது.
-#. text in errors.rs
-#. error: a program chosen as a helper is too old; {name} = gallery-dl, {version} = its version, {oldest} = the oldest one DDM can use
-#. {name} = a file name; {version} = a version number (keep the braces as they are)
-#, machine
-	{name} {version} is too old: DDM needs {oldest} or newer	{name} {version} மிகவும் பழையது: DDM-க்கு {oldest} அல்லது புதியது தேவை
 #. text in the Options window
 #. a number of connections the app learned by itself for a server
 #. {n} = a number (keep the braces as they are)
@@ -9626,8 +10504,9 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 	{n} more download complete	மேலும் {n} பதிவிறக்கம் முடிந்தது
-#. text in playlistdlg.rs; text in the Site grabber window (Tasks → Run site grabber)
+#. text in playlistdlg.rs; text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...); text in the Site grabber window (Tasks → Run site grabber)
 #. in Download video for a playlist: how many videos are ticked, of how many
+#. in Download a post: how many of its photos and videos are ticked, of how many
 #. Site grabber: how many files are ticked, of how many found
 #. {n} = a number (keep the braces as they are)
 #, machine
@@ -9645,6 +10524,10 @@
 #. Statistics, in a tooltip: {percent} = a site's or a kind of file's share, like "12.5%"
 #, machine
 	{percent} of everything downloaded	பதிவிறக்கிய அனைத்திலும் {percent}
+#. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. in Download a post: the post's name ("NASA - Webb's new picture"), then what it holds ("3 photos, 1 video")
+#, machine
+	{post}: {what}	{post}: {what}
 #. text in errors.rs
 #, machine
 	{problem} ({cause})	{problem} ({cause})
@@ -9656,6 +10539,14 @@
 #. Add torrent: what is ticked, then the free space on the drive it goes to; {selected} = "Selected: 3 files, 4.20 GB", {free} = a size
 #, machine
 	{selected}  ·  {free} free	{selected}  ·  {free} காலி
+#. text in ed2k.rs
+#. File Properties → Server: the eD2k server DDM is logged in to, with a "low ID" (other clients can't connect to DDM); {server} = its name and address
+#, machine
+	{server}, low ID	{server}, குறைந்த ID
+#. text in ed2k.rs
+#. File Properties → Server, for an eD2k download: {server} = the eD2k server (or that there is none); {sources} = the clients known to have the file; {peers} = how many DDM is connected to now
+#, machine
+	{server}; {sources} sources, {peers} connected	{server}; {sources} மூலங்கள், {peers} இணைக்கப்பட்டவை
 #. text in errors.rs
 #. a debrid service's error: too many requests; DDM waits and retries
 #, machine
@@ -9737,20 +10628,15 @@
 #, machine
 	{site} refused its automatic translation into {language}: the subtitles in {original} were saved instead.	{site} {language} க்கான அதன் தானியங்கு மொழிபெயர்ப்பை மறுத்தது: அதற்குப் பதிலாக {original} வசனங்கள் சேமிக்கப்பட்டன.
 #. text in the Download video window
-#. the Download video window and the browser's quality menu: the video's site refused yt-dlp's connection (HTTP 403 Forbidden), as TikTok does to an address for a while after many requests; {site} = the site's name (tiktok.com)
+#. the Download video window and the browser's quality menu: the video's site refused DDM's connection (HTTP 403 Forbidden), as TikTok does to an address for a while after many requests; {site} = the site's name (tiktok.com)
 #. {site} = a web site's name such as "example.com" (keep the braces as they are)
 #, machine
 	{site} refused the connection (HTTP 403 Forbidden). It may turn this address away for a while: try again in a few minutes. A video playing in your browser can still be saved from the Download video button over it.	{site} இணைப்பை மறுத்தது (HTTP 403 Forbidden). சிறிது நேரம் இந்த முகவரியை அது மறுக்கலாம்: சில நிமிடங்களில் மீண்டும் முயலவும். உலாவியில் இயங்கும் வீடியோவை அதன் மேலுள்ள வீடியோவைப் பதிவிறக்கவும் பொத்தானால் இன்னும் சேமிக்கலாம்.
 #. text in the Download video window
-#. the Download video window and the browser's quality menu: the video's site answered yt-dlp "too many requests" (HTTP 429); {site} = the site's name (tiktok.com)
+#. the Download video window and the browser's quality menu: the video's site answered DDM "too many requests" (HTTP 429); {site} = the site's name (tiktok.com)
 #. {site} = a web site's name such as "example.com" (keep the braces as they are)
 #, machine
 	{site} says it was asked too often (HTTP 429 Too Many Requests). Try again in a few minutes. A video playing in your browser can still be saved from the Download video button over it.	{site} மிக அதிகமுறை கேட்கப்பட்டதாகக் கூறுகிறது (HTTP 429 Too Many Requests). சில நிமிடங்களில் மீண்டும் முயலவும். உலாவியில் இயங்கும் வீடியோவை அதன் மேலுள்ள வீடியோவைப் பதிவிறக்கவும் பொத்தானால் இன்னும் சேமிக்கலாம்.
-#. text in a download's Properties window
-#. File Properties → Server, for a video or a gallery: {site} the site's name ("youtube.com"), {tool} the program that looks the page up ("yt-dlp", "gallery-dl"; names, not translated)
-#. {site} = a web site's name such as "example.com" (keep the braces as they are)
-#, machine
-	{site}, through {tool}	{site}, {tool} வழியாக
 #. text in a download's Properties window
 #. {size} = a file size such as "4.2 MB"; {bytes} = a number of bytes (keep the braces as they are)
 #, machine
@@ -9764,12 +10650,17 @@
 #. {size} = a file size such as "4.2 MB" (keep the braces as they are)
 #, machine
 	{size} is too big for this {file_system} drive (files up to 4 GB)	இந்த {file_system} இயக்ககத்துக்கு {size} மிகப் பெரியது (4 GB வரை கோப்புகள்)
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the details pane: a torrent's swarm and when it was checked; {swarm} "12 seeds, 40 peers", {when} "5 min ago"
+#, machine
+	{swarm}, checked {when}	{swarm}, {when} சரிபார்க்கப்பட்டது
 #. text in the download list (sizes, speeds, status)
 #. {s} = seconds (keep the braces as they are)
 #, machine
 	{s} sec	{s} வினாடி
-#. text in library.rs; text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
+#. text in library.rs; text in phones.rs; text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. Library: how much of a video is left to watch; {time} is "23 min" or "1 h 5 min"
+#. how long a file from a phone still takes at its speed; {time} = "12 sec", "1 min 22 sec"
 #. time until the update's download ends; {time} like "1 min 22 sec"
 #. {time} = a time of day (keep the braces as they are)
 #, machine
@@ -9792,21 +10683,26 @@
 #, machine
 	{title}: not added: {error}	{title}: சேர்க்கப்படவில்லை: {error}
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the empty view: how many torrents can be searched now; {torrents} "12,345 torrents"
+#. Search: how the index grows: {torrents} "12,345 torrents" found so far, {rate} "640 found an hour"
+#. {rate} = a speed such as "1.2 MB/sec" (keep the braces as they are)
 #, machine
-	{torrents} on this computer.	இந்தக் கணினியில் {torrents}.
+	{torrents} on this computer so far, {rate}.	இதுவரை இந்தக் கணினியில் {torrents}, {rate}.
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: how many torrents the index holds; {torrents} "12,345 torrents"
+#, machine
+	{torrents} on this computer so far.	இதுவரை இந்தக் கணினியில் {torrents}.
 #. text in the Scheduler window
 #. Scheduler → Data plan: this month's total against its cap, "12.4 GB of 20 GB"
 #, machine
 	{used} of {limit}	{limit} இல் {used}
 #. text in errors.rs
-#. an error: {what} (e.g. "ftps://", "Video pages (yt-dlp)") can't be held to the chosen network adapter yet, so it isn't sent; {adapter} its name
+#. an error: {what} (e.g. "ftps://") can't be held to the chosen network adapter yet, so it isn't sent; {adapter} its name
 #, machine
 	{what} can't go through a chosen network adapter ({adapter}) yet	{what} தேர்ந்தெடுக்கப்பட்ட நெட்வொர்க் அடாப்டர் ({adapter}) வழியாக இன்னும் செல்ல முடியாது
-#. text in gallerydlg.rs
-#. {error} = an error message (keep the braces as they are)
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the index is empty and the look for torrents waits; {why} the reason ("Waiting while downloads run")
 #, machine
-	{what} could not be installed: {error}	{what} ஐ நிறுவ முடியவில்லை: {error}
+	{why}. Torrents come into the index once it goes on.	{why}. இது தொடங்கியதும் torrent கள் குறியீட்டில் சேரும்.
 #. text in the download list (sizes, speeds, status)
 #. a size that is only an estimate (a video sized from its bitrate and length, before it downloads), e.g. "~1.20 GB"; {size} is the size with its unit
 #. {size} = a file size such as "4.2 MB" (keep the braces as they are)
@@ -10683,6 +11579,7 @@ menu	&Keyboard shortcuts	விசைப்பலகை குறுக்கு
 #, machine
 menu	&Language...	&மொழி...
 #. menu command in the main window
+#. the drop target's menu → Size: its size on the screen
 #. View → Font: the download list's text larger, its rows taller
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
@@ -10703,6 +11600,11 @@ menu	&Link grabber...	இணைப்பு &கிராபர்...
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
 menu	&Look for torrents in the background	Torrent-களை பின்னணியில் &தேடவும்
+#. menu command in the main window
+#. the drop target's menu → Size: its size on the screen
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#, machine
+menu	&Medium	நடுத்தரம்(&M)
 #. menu command in the main window
 #. View → Font: the download list's text at the theme's own size (the default)
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
@@ -10774,12 +11676,18 @@ menu	&Scheduler and queues	திட்டமிடுபவர் மற்ற�
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
 menu	&Season	பருவம் (&S)
+#. menu command in the main window
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#. the trailing ... means it opens a window: keep it
+#, machine
+menu	&Settings...	அமைப்புகள்(&S)...
 #. menu command in a download's progress window
 #. right-click menu of a download window's tab row: bring back the tabs taken off with "Hide tab"
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
 menu	&Show hidden tabs	மறைக்கப்பட்ட தாவல்களைக் &காட்டு
 #. menu command in the main window
+#. the drop target's menu → Size: its size on the screen
 #. View → Font: the download list's text smaller than the theme's
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
@@ -11136,9 +12044,9 @@ menu	High contrast	உயர் மாறுபாடு
 #, machine
 menu	It couldn't start: the log says why	தொடங்க முடியவில்லை: பதிவில் காரணம் குறிப்பிடப்பட்டுள்ளது
 #. menu command in the main window
-#. View → Draw with: a greyed note under "… didn't start here"; why: the window stayed empty, so DDM started again with OpenGL
+#. View → Draw with: a greyed note under "… didn't start here"; why: the window stayed empty (10 seconds, longer while the computer was very busy), so DDM started again with OpenGL
 #, machine
-menu	Its first frame didn't show within 10 seconds	அதன் முதல் சட்டம் 10 வினாடிகளுக்குள் காட்டப்படவில்லை
+menu	Its first frame didn't show in time	அதன் முதல் சட்டகம் நேரத்திற்குள் காட்டப்படவில்லை
 #. menu command in the main window
 #. View → Draw with: a greyed note under "… didn't start here"; why: DDM crashed or was closed while starting with it
 #, machine
@@ -11249,6 +12157,11 @@ menu	options:pair	விருப்பங்கள்:இணை
 #. the trailing ... means it opens a window: keep it
 #, machine
 menu	Other folder...	பிற கோப்புறை...
+#. menu command in the main window
+#. the Phones node's right-click menu: opens Options → Remote's pairing window
+#. the trailing ... means it opens a window: keep it
+#, machine
+menu	Pair a phone...	தொலைபேசியை இணைக்கவும்...
 #. menu command in the main window
 #. Send to: the phones paired with DDM (Options → Remote), whose page offers the file to save
 #, machine
@@ -11387,6 +12300,10 @@ menu	Show progress on the &taskbar button	பணிப்பட்டிப் �
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
 menu	Show text &labels	உரை லேபிள்களைக் காட்டு(&L)
+#. menu command in the main window
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#, machine
+menu	Si&ze	அளவு(&Z)
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine

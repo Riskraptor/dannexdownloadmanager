@@ -82,7 +82,7 @@
 #, machine
 @plural	There is {n} more download waiting. Cancel it too?|There are {n} more downloads waiting. Cancel them too?	Adakah anda mahu membatalkan {n} lagi muat turun yang sedang menunggu?
 #. count in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the last line of a torrent's file list when it holds more files than DDM keeps; {n} how many more
+#. Search: the last line of a torrent's file list when only its first files are known; {n} how many more
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	and {n} more file|and {n} more files	dan {n} fail lagi
@@ -151,8 +151,9 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	{n} episode|{n} episodes	{n} episod
-#. count in the Batch download window; count in the Add Metalink window (a Metalink's files to download); count in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); count in the Add torrent window; count in a torrent's Torrent files window (the list's right-click, Torrent → Files...); count in the Link grabber window
+#. count in the Batch download window; count in a dialog box; count in the Add Metalink window (a Metalink's files to download); count in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); count in the Add torrent window; count in a torrent's Torrent files window (the list's right-click, Torrent → Files...); count in the Link grabber window
 #. how many files the pattern gives in all
+#. Preview of a ZIP: how many files it holds
 #. Search: how many files a torrent holds; {n} a number
 #. Link grabber: a package's row: {n} is its number of links
 #. {n} = a number (keep the braces as they are)
@@ -178,6 +179,11 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	{n} file so far|{n} files so far	{n} fail setakat ini
+#. count in a dialog box
+#. Preview of a ZIP: in how many folders its files are
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	{n} folder|{n} folders	{n} folder
 #. count in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
 #. Find subtitles window: how many subtitles were found
 #. {n} = a number (keep the braces as they are)
@@ -207,6 +213,11 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	{n} new item|{n} new items	{n} item baharu
+#. count in the Options window
+#. Options → eD2k, after Update: {n} servers of the server list's {total} were new and added
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	{n} new server added (of {total} in the list).|{n} new servers added (of {total} in the list).	{n} pelayan baharu ditambah (daripada {total} dalam senarai).
 #. count in the Link grabber window
 #. Link grabber: after the ticked links' size: {n} of them have no size known (yet)
 #. {n} = a number (keep the braces as they are)
@@ -237,12 +248,23 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	{n} peer was found, but it didn't answer.|{n} peers were found, but none answered.	{n} rakan ditemui, tetapi tiada yang menjawab.
+#. count in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. in Download a post: how many photos it holds
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	{n} photo|{n} photos	{n} foto
 #. count in safety.rs
 #. File Properties → Safety, for a folder download (a torrent): {n} programs and archives in it were checked and none is flagged
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	{n} program or archive inside, nothing flagged|{n} programs and archives inside, nothing flagged	{n} program atau arkib di dalamnya, tiada yang ditandakan
+#. count in a dialog box
+#. Preview of a ZIP: how many of its files a password opens
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	{n} protected by a password|{n} protected by a password	{n} dilindungi kata laluan
 #. count in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: what a source gave for the search; {n} results
 #. Search: how many results matched; {n} a number
 #. {n} = a number (keep the braces as they are)
 #, machine
@@ -255,6 +277,11 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	{n} selected|{n} selected	{n} dipilih
+#. count in the main window
+#. after an eD2k server's link (or a server list's): {n} servers were added to the list in Options → eD2k
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	{n} server added to Options → eD2k.|{n} servers added to Options → eD2k.	{n} pelayan ditambah pada Pilihan → eD2k.
 #. count in the Options window
 #. {n} = a number (keep the braces as they are)
 #, machine
@@ -263,6 +290,11 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	{n} site saved to the file.|{n} sites saved to the file.	{n} tapak disimpan ke fail.
+#. count in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. in Download a post: how many sounds it holds (a TikTok photo slideshow's music)
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	{n} sound|{n} sounds	{n} bunyi
 #. count in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: how many torrents the index on this computer holds; {n} a number
 #. {n} = a number (keep the braces as they are)
@@ -282,6 +314,11 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	{n} tracker: {peers}|{n} trackers: {peers}	{n} penjejak: {peers}
+#. count in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. in Download a post: how many videos it holds
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	{n} video|{n} videos	{n} video
 #. count in library.rs
 #. {n} = a number (keep the braces as they are)
 #, machine
@@ -492,6 +529,10 @@
 #. Options → Downloads → Customize "Download progress" dialog: a note under the choices
 #, machine
 	A queue's downloads start with theirs hidden. Show progress in a download's right-click menu, or the tray icon's Downloads in progress, opens one.	Muat turun dalam baris gilir bermula dengan tetingkap kemajuan tersembunyi. Pilih Tunjuk kemajuan dalam menu klik kanan muat turun, atau Muat turun sedang berjalan pada ikon dulang, untuk membukanya.
+#. text in the Options window
+#. tooltip of Options → Remote → Files and reach → Relay server; keep "iroh-relay" (the relay server's program) and "iroh" (the library DDM connects with) as they are
+#, machine
+	A relay server of your own (iroh-relay), by its web address. Empty, iroh's public relays are used. A relay only passes encrypted data along.	Pelayan geganti anda sendiri (iroh-relay), mengikut alamat webnya. Jika dibiarkan kosong, geganti awam iroh digunakan. Geganti hanya menghantar data disulitkan.
 #. text in crashui.rs
 #. crash report window: what the report is and what Send does
 #, machine
@@ -500,10 +541,18 @@
 #. RSS feeds window, Download rules: shown when there are no rules yet
 #, machine
 	A rule adds the new articles whose titles it matches, as they come.	Peraturan menambah artikel baharu yang sepadan dengan tajuknya, apabila ia tiba.
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the empty view: where results come from; a magnet link pasted is looked up by itself
+#, machine
+	A search finds what DDM has seen so far. A magnet link pasted here is looked up by itself.	Carian memaparkan perkara yang telah DDM temui setakat ini. Pautan magnet yang ditampal di sini dicari secara sendiri.
 #. text in errors.rs
 #. an error: a server on this computer redirected the download to the internet, which would not go through the chosen network adapter; {adapter} its name
 #, machine
 	a server on this computer sent the download elsewhere, which would not go through {adapter}	pelayan pada komputer ini menghantar muat turun ke tempat lain, yang tidak akan melalui {adapter}
+#. text in the Options window
+#. Options → eD2k: the tooltip of the box where a server is typed
+#, machine
+	A server's address and port, as host:port (203.0.113.5:4661).	Alamat dan port pelayan, dalam bentuk hos:port (203.0.113.5:4661).
 #. message or event log entry in the main window
 #. tooltip on the disabled Rename box for a single-file torrent
 #, machine
@@ -559,7 +608,8 @@
 #. tab title: the user's debrid service accounts (Real-Debrid…)
 #, machine
 	Accounts	Akaun
-#. text in remote.rs
+#. button in the Options window; text in remote.rs
+#. button: add the server typed to the list
 #. remote control page (on a phone): button: add the download
 #, machine
 	Add	Tambah
@@ -606,6 +656,19 @@
 #. RSS feeds window: button that subscribes to the feed whose address is typed
 #, machine
 	Add feed	Tambah suapan
+#. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. the title of the file picker the Dannex Player's playlist opens (its Add files... button)
+#, machine
+	Add files to the playlist	Tambah fail ke senarai main
+#. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. the Dannex Player's playlist, its button: adds video or sound files to the list (the system's file picker opens)
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Add files...	Tambah fail...
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); button in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page's button: adds the Torznab indexer typed above
+#, machine
+	Add indexer	Tambah pengindeks
 #. text in the Options window
 #. Options → Downloads: an address already in the list added again: added as a new download that replaces the file
 #, machine
@@ -641,6 +704,10 @@
 #. text in extension.rs
 #, machine
 	Add the free extension: files you download in your browser come here, and videos get a Download button.	Tambah sambungan percuma: fail yang anda muat turun dalam pelayar anda akan datang ke sini, dan video akan mendapat butang Muat turun.
+#. text in the Options window
+#. Options → eD2k: label above the box for a server list's web address (a server.met file)
+#, machine
+	Add the servers of a server list (server.met) at:	Tambah pelayan dalam senarai pelayan (server.met) di:
 #. text in rssdlg.rs
 #. RSS feeds window, Download rules: add the torrents to the list without starting them
 #, machine
@@ -769,7 +836,7 @@
 #, machine
 	Algeria	Algeria
 #. text in library.rs; text in remote.rs; text in the Link grabber window
-#. Library: the header's first tab, every shelf at once; keep it short
+#. Library: the filter's first choice and the list's heading: every video and song, each once; keep it short
 #. remote control page (on a phone): tab: every download
 #. Link grabber: the filter button showing links of every kind
 #, machine
@@ -842,6 +909,10 @@
 #. crash report window: the same problem has an issue on GitHub already; {number} and {title} are the issue's
 #, machine
 	Already reported as issue #{number}: {title}	Telah dilaporkan sebagai isu #{number}: {title}
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the sources asked beside the index; {list} "Internet Archive (3 results), Jackett (failed: no answer)"
+#, machine
+	Also asked: {list}	Turut ditanya: {list}
 #. checkbox in crashui.rs
 #. crash report window: checkbox; the .dmp file holds what DDM had in memory
 #, machine
@@ -849,6 +920,13 @@
 #. text in a dialog box
 #, machine
 	Also delete the file from disk	Padamkan juga fail daripada cakera
+#. text in the Options window
+#. Options → Remote → aria2 programs: check box (off by default): accept them from other devices on the local network too, not only this computer
+#, machine
+	Also from other devices on the local network	Turut daripada peranti lain dalam rangkaian setempat
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#, machine
+	Also search	Turut cari
 #. checkbox in the Options window
 #, machine
 	Also take files the browser would open (PDF, music, video)	Ambil alih juga fail yang akan dibuka oleh penyemak imbas (PDF, muzik, video)
@@ -965,8 +1043,9 @@
 #. OpenSubtitles window: label of the box for the person's own OpenSubtitles API key
 #, machine
 	API key	Kunci API
-#. text in the Options window
+#. text in the Options window; text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Options → Virus checking: label before the user's own VirusTotal API key
+#. Search: the settings page: an indexer's API key (a box follows; kept in the system's keychain)
 #, machine
 	API key:	Kunci API:
 #. text in the theme picker (View → Theme → Choose a theme...)
@@ -976,7 +1055,8 @@
 #. text in the dates and times (the Scheduler window, the download list, Statistics)
 #, machine
 	April	April
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 #, machine
 	Arabic	Arab
 #. text in the Add torrent window
@@ -1011,6 +1091,19 @@
 #. Options → Virus checking: label before the antivirus program's arguments; [FILE] is written as is (it stands for the downloaded file)
 #, machine
 	Arguments ([FILE] is the downloaded file):	Argumen ([FILE] ialah fail yang dimuat turun):
+#. window title in the Options window
+#. window title: Options → Remote → aria2 programs... (AriaNg and the browser add-ons made for the aria2 download program send downloads to DDM); keep "aria2" as it is
+#, machine
+	aria2 programs	Program aria2
+#. text in the Options window
+#. Options → Remote: link opening aria2 programs (AriaNg and aria2's browser add-ons send downloads to DDM); keep "aria2" as it is
+#. the trailing ... means it is still going on: keep it
+#, machine
+	aria2 programs...	Program aria2...
+#. text in the Options window
+#. Options → Remote → aria2 programs: what it does; keep "AriaNg" and "aria2" as they are
+#, machine
+	AriaNg and aria2's browser add-ons connect to DDM as they would to aria2: give them this address and the secret below.	AriaNg dan sambungan pelayar aria2 disambungkan ke DDM seperti kepada aria2: berikan alamat ini dan rahsia di bawah.
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -1046,6 +1139,10 @@
 #, machine
 	Ask before a download would pass a cap	Tanya sebelum muat turun melepasi had
 #. text in the Options window
+#. Options → Remote → Files and reach: check box (on by default): DDM asks before taking a very large file from a phone, or one that would nearly fill the drive
+#, machine
+	Ask before a file over 4 GB or one that nearly fills the drive	Tanya sebelum fail melebihi 4 GB atau fail yang hampir memenuhi pemacu
+#. text in the Options window
 #. Options → Remote → Files and reach → Files from phones go to: DDM asks where to save each file when it came
 #, machine
 	Ask each time	Tanya setiap kali
@@ -1068,6 +1165,10 @@
 #. Options → Downloads: what DDM does when an address already in the list is added again: ask each time
 #, machine
 	Ask what to do	Tanya apa yang perlu dilakukan
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page: what the sources beside the DHT are (the Internet Archive's legal torrents, the person's own indexers); DDM only asks them, shares nothing
+#, machine
+	Asked beside the index when you search, off until you choose them. DDM only asks them what you typed.	Ditanya di sebelah indeks apabila anda mencari, dimatikan sehingga anda memilihnya. DDM hanya bertanya apa yang anda taip.
 #. message or event log entry in the main window
 #. event log entry: the torrent's trackers were asked for peers again (Reannounce)
 #, machine
@@ -1096,12 +1197,21 @@
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Asking VirusTotal...	Bertanya kepada VirusTotal...
+#. text in phones.rs
+#. a file from a phone: DDM asks the person whether to take it (a very large file, a nearly full drive); {device} = the phone's name
+#, machine
+	Asking whether to take it from {device}	Bertanya sama ada hendak menerima daripada {device}
 #. text in the Options window; text in a download's progress window
 #. Options → DNS settings: the test is running
 #. a tracker's status in a torrent's Trackers tab while DDM asks it
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Asking...	Bertanya...
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: a source (an indexer, the Internet Archive) still being asked
+#. the trailing ... means it is still going on: keep it
+#, machine
+	asking...	sedang bertanya...
 #. text in the Scheduler's download limits
 #. {mb} and {hours} are input boxes, drawn where they stand in the translation; keep the one line break: the second line sits under the first box
 #. {mb} = a number of megabytes; {hours} = a number of hours (keep the braces as they are)
@@ -1163,6 +1273,10 @@
 #. remote control page (on a phone): category choice: the category follows the file's type
 #, machine
 	Automatic (by file type)	Automatik (mengikut jenis fail)
+#. text in the Options window
+#. Options → Remote check box (off by default): the automation API, programs on this computer (scripts, the command line, AI assistants) list and control the downloads; keep "API" and DDM as they are
+#, machine
+	Automation API: let programs on this computer control DDM	API automasi: benarkan program pada komputer ini mengawal DDM
 #. text in the speed graphs (a download's progress window, the main window's status bar)
 #. progress window, under the speed graph: label before its average speed while it ran
 #, machine
@@ -1171,6 +1285,11 @@
 #. Statistics, row title: the average speed while downloads were receiving data
 #, machine
 	Average speed	Kelajuan purata
+#. text in phones.rs
+#. a paired phone isn't reachable; {time} = when it was last seen (a date and time)
+#. {time} = a time of day (keep the braces as they are)
+#, machine
+	away since {time}	tidak tersambung sejak {time}
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -1238,6 +1357,10 @@
 #. a country's name (where a download's server is)
 #, machine
 	Bhutan	Bhutan
+#. text in library.rs
+#. Library: the sort drop-down: the biggest files first
+#, machine
+	Biggest first	Terbesar dahulu
 #. text in a download's Properties window
 #. File Properties → Server, for a torrent: it comes from the people sharing it, not from one server
 #, machine
@@ -1246,6 +1369,10 @@
 #. Torrent settings: the address of an IP blocklist (empty: none)
 #, machine
 	Block the addresses in this list (P2P or eMule format):	Sekat alamat dalam senarai ini (format P2P atau eMule):
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: a tag in the details pane: the torrent was made from a Blu-ray disc
+#, machine
+	Blu-ray	Blu-ray
 #. text in the theme picker (View → Theme → Choose a theme...)
 #. an accent colour's name (View → Theme → Choose a theme...)
 #, machine
@@ -1351,6 +1478,14 @@
 #. Link grabber, a link's status: the server asked to try later (429, 503)
 #, machine
 	Busy, try later	Sibuk, cuba kemudian
+#. text in the Options window
+#. Options → General → Download panels: before the list of the download button's color schemes (like the system, light, dark)
+#, machine
+	Button look:	Gaya butang:
+#. text in the Options window
+#. Options → General → Download panels: before the list of sizes of the download button
+#, machine
+	Button size:	Saiz butang:
 #. text in the toolbar and its Customize toolbar window (View → Toolbar)
 #. in Customize toolbar, above the list of buttons (ticked: shown on the toolbar)
 #, machine
@@ -1361,6 +1496,10 @@
 #. message or event log entry in the main window
 #, machine
 	by Link grabber	melalui Pengambil pautan
+#. text in library.rs
+#. Library: the sort drop-down: by title, A to Z
+#, machine
+	By name	Mengikut nama
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. a download's log: "Added by Site grabber"
 #, machine
@@ -1369,6 +1508,10 @@
 #. a country's name (where a download's server is)
 #, machine
 	Cabo Verde	Cabo Verde
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: a torrent filmed with a camera in a cinema (its picture and sound are poor)
+#, machine
+	Cam copy	Salinan kamera
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -1397,7 +1540,9 @@
 #. a country's name (where a download's server is)
 #, machine
 	Canada	Kanada
-#. button in after.rs; button in the Batch download window; button in categories.rs; text in the Checksum window; button in a dialog box; button in extracting archives (a download's log, the Archive password window); button in the Find window; button in gallerydlg.rs; button in langpick.rs; button in the Add Metalink window (a Metalink's files to download); text in the File missing window (a finished download whose file was deleted or moved); button in the Options window; button in a download's progress window; button in refresh.rs; text in remote.rs; button in the Scheduler window; button in the Site grabber window (Tasks → Run site grabber); button in the Subscriptions window (Tasks → Subscriptions...); button in the toolbar and its Customize toolbar window (View → Toolbar); button in the Add torrent window; button in the Download video window; text in the Link grabber window; text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
+#. button in after.rs; button in the main window; button in the Batch download window; button in categories.rs; text in the Checksum window; button in a dialog box; button in extracting archives (a download's log, the Archive password window); button in the Find window; button in gallerydlg.rs; button in langpick.rs; button in the Add Metalink window (a Metalink's files to download); text in the File missing window (a finished download whose file was deleted or moved); button in the Options window; button in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...); button in a download's progress window; button in refresh.rs; text in remote.rs; button in the Scheduler window; button in the Site grabber window (Tasks → Run site grabber); button in the Subscriptions window (Tasks → Subscriptions...); button in the toolbar and its Customize toolbar window (View → Toolbar); button in the Add torrent window; button in the Download video window; text in the Link grabber window; text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
+#. the Phones view: button: stop sending this to that phone
+#. the window of a file coming from a phone: button: stop receiving it (what came is deleted)
 #. button: stop checking for updates
 #. button: stop downloading the update
 #, machine
@@ -1476,7 +1621,7 @@
 #, machine
 	Change	Ubah
 #. button in a dialog box
-#. the notice of a file from a phone: button: move the file to another folder (chosen with the system's folder picker)
+#. the window of a file from a phone: button: move the file to another folder (chosen with the system's folder picker)
 #. the trailing ... means it opens a window: keep it
 #, machine
 	Change folder...	Tukar folder...
@@ -1518,7 +1663,6 @@
 #, machine
 	Check for updates at every start	Semak kemas kini pada setiap permulaan
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); button in the Subscriptions window (Tasks → Subscriptions...)
-#. Search: the details pane's link: asks the DHT now how many share the torrent
 #. Subscriptions window: button that checks the selected subscription (or all of them, none selected) for new items now
 #, machine
 	Check now	Semak sekarang
@@ -1526,10 +1670,18 @@
 #. File Properties: button that opens the file's page on VirusTotal's site by its SHA-256 (nothing is uploaded); VirusTotal is a name
 #, machine
 	Check on VirusTotal	Semak di VirusTotal
+#. text in phones.rs
+#. a file from a phone was checked against the phone's own checksum: it is the same file
+#, machine
+	checked	disemak
 #. text in the Options window
 #. tooltip of the close-setting: checked keeps DDM running when the window closes, in the notification area when available or else the taskbar; downloads continue; unchecked closing quits
 #, machine
 	Checked, closing the window keeps DDM running: it hides in the notification area when available, or minimizes to the taskbar otherwise, and downloads continue; unchecked, closing quits DDM	Jika ditandai, DDM terus berjalan apabila tetingkap ditutup: DDM disembunyikan di kawasan pemberitahuan jika tersedia, atau diminimumkan ke bar tugas jika tidak, dan muat turun diteruskan; jika tidak ditandai, DDM akan ditutup
+#. text in the Options window
+#. tooltip of Options → Remote → "Automation API: let programs on this computer control DDM"; keep "dannexdownloadmanager-cli", MCP and DDM as they are
+#, machine
+	Checked, scripts, dannexdownloadmanager-cli and AI assistants (through DDM's MCP server) can list and search your downloads, start, pause and delete them, and start or stop queues. Adding a link works either way.	Skrip, dannexdownloadmanager-cli dan pembantu AI (melalui pelayan MCP DDM) boleh menyenaraikan dan mencari muat turun anda, memulakan, menjeda dan memadamkannya, serta memulakan atau menghentikan baris gilir. Menambah pautan berfungsi dalam kedua-dua keadaan.
 #. message or event log entry in the main window
 #. event log entry after Recheck: {have} and {total} are sizes ("1.2 GB of 4 GB there")
 #, machine
@@ -1543,7 +1695,7 @@
 #, machine
 	Checking for updates...	Menyemak kemas kini...
 #. text in gallerydlg.rs
-#. in Download a gallery, while gallery-dl checks the address (offline)
+#. in Download a gallery, while DDM checks the address (offline)
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Checking the address...	Menyemak alamat...
@@ -1566,8 +1718,9 @@
 #. a torrent's status while its files are read and checked; {percent} is how much is checked, e.g. "42%"
 #, machine
 	Checking {percent}	Sedang menyemak {percent}
-#. text in the Checksum window; text in a dialog box; text in safety.rs; text in the Subscriptions window (Tasks → Subscriptions...); text in the Link grabber window
+#. text in the Checksum window; text in a dialog box; text in phones.rs; text in safety.rs; text in the Subscriptions window (Tasks → Subscriptions...); text in the Link grabber window
 #. Download File Info, where the file's size will show: DDM is asking the server for the file's name and size (short: the column is about 90 pixels wide)
+#. a file from a phone: every byte came; its checksum is being checked before it takes its name
 #. File Properties → Safety, while the finished file is being looked at
 #. Subscriptions window, Last check column: being checked now
 #. the trailing ... means it is still going on: keep it
@@ -1581,7 +1734,8 @@
 #. a country's name (where a download's server is)
 #, machine
 	China	China
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 #, machine
 	Chinese	Cina
 #. text in remote.rs
@@ -1591,6 +1745,10 @@
 #. text in langpick.rs
 #, machine
 	Choose a language	Pilih bahasa
+#. text in helpers.rs
+#. Helpers: file picker title: a program of the person's for one line; {what} = the line's name (Videos from pages, Joining and converting, Galleries)
+#, machine
+	Choose a program: {what}	Pilih program: {what}
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber, first page's explanation
 #, machine
@@ -1646,10 +1804,6 @@
 #. tooltip of the arrow beside the toolbar's Stop Queue button: a menu of the queues to stop
 #, machine
 	Choose the queue to stop	Pilih baris gilir untuk dihentikan
-#. text in helpers.rs
-#. {name} = a file name (keep the braces as they are)
-#, machine
-	Choose {name}	Pilih {name}
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -1769,6 +1923,10 @@
 #. theme picker: the lists' rows taller, with more room around their text
 #, machine
 	Comfortable	Selesa
+#. message or event log entry in the main window
+#. the Phones view's heading: files coming from the phones now (and those saved today)
+#, machine
+	Coming from the phones	Datang daripada peranti
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -1813,6 +1971,11 @@
 #. a country's name (where a download's server is)
 #, machine
 	Congo	Congo
+#. text in ed2k.rs
+#. File Properties → Server: DDM is logging in to an eD2k server
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Connecting to an eD2k server...	Menyambung ke pelayan eD2k...
 #. text in the Options window
 #. Options → Remote → Pair with DDM: connecting to the computer picked; {device} = its name
 #. the trailing ... means it is still going on: keep it
@@ -1827,8 +1990,9 @@
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Connecting...	Sedang menyambung...
-#. text in the Options window
+#. text in the Options window; group box title in the Options window
 #. tab title: connection settings
+#. Options → eD2k: group box title
 #, machine
 	Connection	Sambungan
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
@@ -1880,7 +2044,7 @@
 #, machine
 	Converted to {target}: {file}	Ditukar kepada {target}: {file}
 #. text in after.rs
-#. a conversion can't run on Linux and macOS without the system's ffmpeg
+#. a conversion can't run on Linux and macOS without the system's converting package (keep its name as written)
 #, machine
 	Converting needs ffmpeg: install it with your system's package manager	Penukaran memerlukan ffmpeg: pasangnya dengan pengurus pakej sistem anda
 #. text in after.rs
@@ -1897,7 +2061,7 @@
 #, machine
 	Cook Islands	Kepulauan Cook
 #. group box title in the Options window
-#. Options → Sites Logins: group box title: yt-dlp signs in to video sites with a browser's cookies
+#. Options → Sites Logins: group box title: DDM signs in to video sites with a browser's cookies
 #, machine
 	Cookies for video sites	Kuki untuk tapak video
 #. text in the Site grabber window (Tasks → Run site grabber)
@@ -2076,6 +2240,7 @@
 #, machine
 	Dannex Download Manager is running the queue "{queue}"	Dannex Download Manager sedang menjalankan baris gilir "{queue}"
 #. text in Torrent settings (which program opens .torrent files and magnet links)
+#. Options → eD2k, under "Open eD2k links with Dannex Download Manager": the system does so now
 #. Torrent settings, under "Open magnet links and .torrent files with Dannex Download Manager": the system does so now
 #, machine
 	Dannex Download Manager opens them now.	Dannex Download Manager membukanya sekarang.
@@ -2113,7 +2278,8 @@
 #. {error} = an error message (keep the braces as they are)
 #, machine
 	Dannex Player couldn't be installed: {error}	Dannex Player tidak dapat dipasang: {error}
-#. text in the theme picker (View → Theme → Choose a theme...)
+#. text in the Options window; text in the theme picker (View → Theme → Choose a theme...)
+#. Options → General → Download panels: the download button's colors: dark
 #. theme picker: the theme's dark side
 #, machine
 	Dark	Gelap
@@ -2150,13 +2316,25 @@
 #. Update now failed (headline); {folder} is DDM's folder, like "C:\\Program Files\\Dannex Download Manager"
 #, machine
 	DDM can't change its folder ({folder}).	DDM tidak dapat mengubah folder miliknya ({folder}).
+#. message or event log entry in the main window
+#. a gallery download's error: DDM hasn't got the helper program for galleries yet; Add URL with a gallery's address gets it
+#, machine
+	DDM can't download galleries yet (Add URL with a gallery's address sets it up)	DDM belum dapat memuat turun galeri (Tambah URL dengan alamat galeri akan menyediakannya)
+#. message or event log entry in the main window
+#. a video download's error: DDM hasn't got the helper program for videos yet; Tasks → Download video from a page gets it
+#, machine
+	DDM can't download videos yet (Tasks → Download video from a page sets it up)	DDM belum dapat memuat turun video (Tugas → Muat turun video daripada halaman akan menyediakannya)
 #. text in gallerydlg.rs
 #, machine
 	DDM can't read this address as a gallery. Add it as a file instead (Add URL).	DDM tidak dapat membaca alamat ini sebagai galeri. Tambahkan sebagai fail (Tambah URL).
 #. text in the Download video window
-#. the Download video window: yt-dlp couldn't read the cookies of the browser chosen in Options (Chrome, Edge...), which holds them while it runs; {browser} = its name
+#. the Download video window: DDM couldn't read the cookies of the browser chosen in Options (Chrome, Edge...), which holds them while it runs; {browser} = its name
 #, machine
 	DDM can't read {browser}'s cookies while {browser} is open. Close {browser} and look the page up again, or choose Firefox in Options → Sites Logins.	DDM tidak dapat membaca kuki {browser} semasa {browser} dibuka. Tutup {browser} dan cari halaman itu semula, atau pilih Firefox dalam Pilihan → Log Masuk Tapak.
+#. text in errors.rs
+#. Helpers: error: the program the person chose for this line doesn't answer as DDM needs
+#, machine
+	DDM can't use this program for that	DDM tidak dapat menggunakan program ini untuk tujuan itu
 #. text in remote.rs
 #. remote control page (on a phone): the address typed isn't one DDM downloads (not http, https, ftp or magnet)
 #, machine
@@ -2182,7 +2360,7 @@
 #, machine
 	DDM couldn't read this video. Try again later, or from the Download video button over the video in your browser; the log has the details.	DDM tidak dapat membaca video ini. Cuba lagi kemudian, atau daripada butang Muat turun video di atas video dalam pelayar anda; log mengandungi butiran.
 #. text in the Download video window
-#. the Download video window: yt-dlp couldn't read the cookies of the browser chosen in Options; {browser} = its name, {error} = yt-dlp's words
+#. the Download video window: DDM couldn't read the cookies of the browser chosen in Options; {browser} = its name, {error} = why, in English
 #. {error} = an error message (keep the braces as they are)
 #, machine
 	DDM couldn't read {browser}'s cookies: {error}	DDM tidak dapat membaca kuki {browser}: {error}
@@ -2203,10 +2381,18 @@
 #. remote control page (on a phone): what was shared holds no address DDM downloads
 #, machine
 	DDM found no link in what was shared.	DDM tidak menemui pautan dalam yang dikongsi.
+#. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. in Download a post: neither a photo nor a video was found at its address
+#, machine
+	DDM found no photo or video at this address. The post may have been deleted, or be private.	DDM tidak menemui foto atau video di alamat ini. Catatan itu mungkin telah dipadam atau bersifat persendirian.
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the settings page: DDM hosts nothing, shares no index, shows what is on the DHT; downloading is the person's choice and responsibility (some things may be unlawful where they live)
 #, machine
 	DDM hosts nothing and shares nothing: it shows what the DHT has. Some of it may be unlawful to download where you live; what you download is your choice.	DDM tidak menjadi hos dan tidak berkongsi apa-apa: ia memaparkan apa yang ada dalam DHT. Sebahagiannya mungkin menyalahi undang-undang untuk dimuat turun di tempat anda; apa yang anda muat turun ialah pilihan anda.
+#. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. in Download a post, before DDM has its helper programs (it gets them by itself, in the background)
+#, machine
+	DDM is getting ready to read posts. Try again in a moment.	DDM sedang bersedia untuk membaca catatan. Cuba lagi sebentar.
 #. text in remote.rs
 #. remote control page (on a phone): DDM is installed on the phone as an app; "Share" and "Dannex" as the phone shows them
 #, machine
@@ -2220,6 +2406,10 @@
 #, machine
 	DDM is reading the torrent: it joins the list in a moment.	DDM sedang membaca torrent: ia akan masuk ke senarai sebentar lagi.
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: no DHT node answers: what may help
+#, machine
+	DDM keeps asking. Check that this computer is online; a firewall or the network may block BitTorrent's UDP traffic. The torrents found before can still be searched.	DDM terus mencuba. Semak sama ada komputer ini bersambung ke Internet; tembok api atau rangkaian mungkin menyekat trafik UDP BitTorrent. Torrent yang ditemui sebelum ini masih boleh dicari.
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the settings page, what it does: DDM reads the public BitTorrent DHT (nodes say which torrents they track, peers give their names and files), keeps what it finds on this computer and searches there
 #, machine
 	DDM looks at the public BitTorrent DHT: its nodes say which torrents they track, and their peers give each one's name and files. DDM keeps what it finds on this computer and searches there.	DDM melihat DHT BitTorrent awam: nod-nodnya menyatakan torrent yang dijejakinya, dan rakan sebayanya memberikan nama dan fail setiap torrent. DDM menyimpan apa yang ditemuinya pada komputer ini dan mencari di situ.
@@ -2231,10 +2421,17 @@
 #. remote control page (on a phone): no pairing code is shown in DDM; "Pair a device" is DDM's button
 #, machine
 	DDM shows no code now. Click Pair a device there first.	DDM tidak menunjukkan kod sekarang. Klik Pasangkan peranti di sana dahulu.
+#. text in the Options window
+#. Options → Sites Logins → Cookies for video sites: the tooltip of its choices
+#, machine
+	DDM signs in to video sites with this browser's cookies, read from its files on this computer only. Used when the browser's extension didn't pass the page's own: a pasted address, a playlist.	DDM log masuk ke laman video menggunakan kuki pelayar ini, dibaca daripada fail pelayar pada komputer ini sahaja. Digunakan apabila sambungan pelayar tidak menghantar kuki halaman itu: alamat yang ditampal, senarai main.
 #. text in extension.rs
 #. a check of Test browser integration: Options → General → Take downloads from web browsers is ticked
 #, machine
 	DDM takes downloads from web browsers	DDM mengambil muat turun daripada pelayar web
+#. message or event log entry in the main window
+#, machine
+	DDM takes links to files, servers and server lists	DDM menerima pautan kepada fail, pelayan dan senarai pelayan
 #. message or event log entry in the main window
 #. the kind of file View → Theme → Export this theme writes
 #, machine
@@ -2315,6 +2512,10 @@
 #. Subscriptions window, State column: deleted to keep the subscription's last files
 #, machine
 	Deleted	Dipadam
+#. text in phones.rs
+#. a file sent to a phone: every byte went; the phone hasn't said it saved it yet
+#, machine
+	Delivered	Dihantar
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -2348,6 +2549,10 @@
 #. Batch download: label before a number box: how many digits each number has, with zeros in front (3: 001, 002...)
 #, machine
 	Digits	Digit
+#. text in phones.rs
+#. how a file comes from a phone away from home: straight between the two over the internet, no relay
+#, machine
+	directly over the internet	secara langsung melalui Internet
 #. text in errors.rs
 #. {error} = an error message (keep the braces as they are)
 #, machine
@@ -2453,9 +2658,13 @@
 #, machine
 	Download "{name}" again from the start? A finished file is replaced when the new download completes.	Muat turun "{name}" sekali lagi dari awal? Fail yang telah selesai digantikan apabila muat turun baharu selesai.
 #. window title in gallerydlg.rs
-#. window title: download an image gallery's files (gallery-dl)
+#. window title: download an image gallery's files
 #, machine
 	Download a gallery	Muat turun galeri
+#. window title in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. window title: download every photo and video of a social site's post (Facebook, Instagram, X, TikTok…)
+#, machine
+	Download a post	Muat turun catatan
 #. button in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber button: add every file found to the download list
 #, machine
@@ -2500,7 +2709,7 @@
 #. the Scheduler's page (and checkbox) that caps how much is downloaded in a time
 #, machine
 	Download limits	Had muat turun
-#. button in gallerydlg.rs; button in the Add Metalink window (a Metalink's files to download); button in the Add torrent window; button in the Download video window
+#. button in gallerydlg.rs; button in the Add Metalink window (a Metalink's files to download); button in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...); button in the Add torrent window; button in the Download video window
 #, machine
 	Download Now	Muat Turun Sekarang
 #. text in the Link grabber window
@@ -2589,18 +2798,22 @@
 #, machine
 	Downloading and verifying the gallery helper...	Memuat turun dan mengesahkan pembantu galeri...
 #. text in helpers.rs
-#. Video helpers: DDM's own yt-dlp is being downloaded
+#. Video helpers: DDM's own copy of this helper is being downloaded
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Downloading DDM's own copy...	Sedang memuat turun salinan DDM sendiri...
 #. text in gallerydlg.rs
-#. in Download a gallery, before gallery-dl is installed
+#. in Download a gallery, before the gallery helper is installed
 #, machine
 	Downloading galleries needs a free helper program (about 23 MB, checked against its signature).	Memuat turun galeri memerlukan program pembantu percuma (kira-kira 23 MB, disemak berdasarkan tandatangannya).
 #. text in gallerydlg.rs
 #. in Download a gallery, on macOS and Linux other than x86-64 (no build to install)
 #, machine
 	Downloading galleries needs the free helper program gallery-dl: install it with your system's packages (Homebrew, pip), then choose it in Helpers.	Memuat turun galeri memerlukan program pembantu percuma gallery-dl: pasang dengan pakej sistem anda (Homebrew, pip), kemudian pilihnya dalam Pembantu.
+#. text in a download's progress window
+#. progress window, a video's line: only the part of the video chosen (From / To in Download video) is downloaded and cut
+#, machine
+	Downloading the chosen part of the video	Memuat turun bahagian video yang dipilih
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. Check for updates, while Update now downloads; {percent} like "42%"
 #, machine
@@ -2658,6 +2871,10 @@
 #. text in the Add torrent window
 #, machine
 	Dutch	Belanda
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: a tag in the details pane: the torrent was made from a DVD
+#, machine
+	DVD	DVD
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: the category choice that lists each file under its type's category
 #, machine
@@ -2686,6 +2903,31 @@
 #. a country's name (where a download's server is)
 #, machine
 	Ecuador	Ecuador
+#. text in the Options window
+#. tab title: the eD2k network (eD2k links' downloads: servers, port, sharing)
+#, machine
+	eD2k	eD2k
+#. text in the Options window
+#. Options → eD2k: the tooltip of the upload limit
+#, machine
+	eD2k clients send faster to those who share: the parts of a file DDM has are shared while it downloads, at most this fast.	Klien eD2k menghantar lebih pantas kepada mereka yang berkongsi: bahagian fail yang dimiliki DDM dikongsi semasa muat turun, pada kelajuan maksimum ini.
+#. message or event log entry in the main window
+#. title of the message about an eD2k link DDM couldn't use
+#, machine
+	eD2k link	Pautan eD2k
+#. group box title in the Options window
+#. Options → eD2k: group box title
+#, machine
+	eD2k links	Pautan eD2k
+#. text in ed2k.rs; page title in the Options window
+#. File Properties → Server, for an eD2k download that isn't running: it comes from the eD2k network's clients, not from one server
+#. Options page title: the eD2k network (eMule's, the server and client protocols DDM downloads eD2k links with)
+#, machine
+	eD2k network	Rangkaian eD2k
+#. message or event log entry in the main window
+#. title of the message after an eD2k server's or server list's link
+#, machine
+	eD2k servers	Pelayan eD2k
 #. button in the Options window
 #. verb: edit the item
 #, machine
@@ -2804,6 +3046,10 @@
 #. "Why is it slow?"; {speed} what the download gets through the proxy server
 #, machine
 	Everything goes through your proxy, which gives it {speed} while your line has room. Another proxy, or none, may be faster.	Semua trafik melalui proksi anda, yang memberikannya {speed} selagi talian anda mempunyai ruang. Proksi lain, atau tiada proksi, mungkin lebih pantas.
+#. checkbox in the Download video window
+#. checkbox in Download video: cut the part exactly at the times typed (the pictures around the cuts are made again: slower) instead of at the nearest keyframe
+#, machine
+	Exact cut (slower)	Pemotongan tepat (lebih perlahan)
 #. text in the Options window
 #. label before an example date and time written the chosen way
 #, machine
@@ -2905,6 +3151,10 @@
 #. Subscriptions window, Last check column: the last check failed
 #, machine
 	Failed	Gagal
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: a source gave nothing; {why} what it said ("no answer", "HTTP 401")
+#, machine
+	failed: {why}	gagal: {why}
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -2923,8 +3173,9 @@
 #. text in the dates and times (the Scheduler window, the download list, Statistics)
 #, machine
 	February	Februari
-#. text in rssdlg.rs
+#. text in rssdlg.rs; text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. RSS feeds window: label before the box where a feed's web address is typed
+#. Search: the settings page: an indexer's Torznab feed address (a box follows)
 #, machine
 	Feed address:	Alamat suapan:
 #. text in rssdlg.rs
@@ -2939,6 +3190,10 @@
 #. Torrent settings, at the bottom
 #, machine
 	Fetched again every 7 days. Changes apply when no torrent is running.	Diambil semula setiap 7 hari. Perubahan akan digunakan apabila tiada torrent berjalan.
+#. text in the Options window
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Fetching the server list...	Mengambil senarai pelayan...
 #. text in network.rs
 #. "Why is it slow?" headline of a torrent
 #, machine
@@ -2952,7 +3207,7 @@
 #, machine
 	File	Fail
 #. window title in a dialog box
-#. window title: a file a paired phone sent this computer
+#. window title: a file (or files) a paired phone sends this computer
 #, machine
 	File from a phone	Fail daripada telefon
 #. text in the File missing window (a finished download whose file was deleted or moved); text in the download list (sizes, speeds, status); text in a download's progress window
@@ -2997,7 +3252,8 @@
 #. Site grabber: before the file types to collect
 #, machine
 	File types:	Jenis fail:
-#. text in the Add Metalink window (a Metalink's files to download); text in a download's progress window; text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Site grabber window (Tasks → Run site grabber); text in the Add torrent window
+#. text in a dialog box; text in the Add Metalink window (a Metalink's files to download); text in a download's progress window; text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Site grabber window (Tasks → Run site grabber); text in the Add torrent window
+#. what a screen reader calls the list of a ZIP archive's files in Preview
 #. tab title: the torrent's files
 #. what a screen reader calls Site grabber's list of files found
 #, machine
@@ -3099,6 +3355,7 @@
 #, machine
 	Find subtitles	Cari sari kata
 #. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. the Dannex Player's Subtitles menu: finds subtitles for the video on subtitle sites and shows them (the D key)
 #. the Dannex Player's right-click menu: finds subtitles for the video on subtitle sites and shows them (the D key)
 #. the trailing ... means it is still going on: keep it
 #, machine
@@ -3246,7 +3503,8 @@
 #. Update now failed: what to do (under the headline)
 #, machine
 	Free some space and try again.	Kosongkan sedikit ruang dan cuba lagi.
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 #, machine
 	French	Perancis
 #. text in countries.rs
@@ -3264,8 +3522,12 @@
 #. text in the dates and times (the Scheduler window, the download list, Statistics)
 #, machine
 	Friday	Jumaat
+#. text in the Download video window
+#. Download video: label before the time the part of the video to save starts at (h:mm:ss); "To" and the end time follow
+#, machine
+	From	Dari
 #. message or event log entry in the main window
-#. where a download came from, in its log: an image gallery, by gallery-dl
+#. where a download came from, in its log: an image gallery, by DDM's gallery helper
 #. how a download was added (its log): an image gallery's files
 #, machine
 	from a gallery	daripada galeri
@@ -3284,10 +3546,14 @@
 #, machine
 	from a paired phone	daripada telefon yang telah dipasangkan
 #. message or event log entry in the main window
-#. where a download came from, in its log: a playlist or channel, by yt-dlp
+#. where a download came from, in its log: a playlist or channel, by DDM's video helper
 #. how a download was added (its log): one video of a playlist or a channel
 #, machine
 	from a playlist	daripada senarai main
+#. message or event log entry in the main window
+#. how a download was added (its log): one photo or video of a social site's post
+#, machine
+	from a post	daripada catatan
 #. message or event log entry in the main window
 #. how a download was added (its log: "Added from a subscription"): a channel's, playlist's or podcast's new item
 #, machine
@@ -3299,6 +3565,10 @@
 #. how a download was added (its log: "Added from a video page"): a video from a web page
 #, machine
 	from a video page	daripada halaman video
+#. message or event log entry in the main window
+#. where a download came from (its Properties): a program made for the aria2 download program (AriaNg, a browser add-on) sent it; keep "aria2" as it is
+#, machine
+	from an aria2 program	daripada program aria2
 #. option (radio button) in the Options window
 #. Options → Sites Logins → Cookies for video sites: read the cookies of the browser chosen in the list after it
 #, machine
@@ -3307,16 +3577,27 @@
 #. Scheduler → Data plan: before a number box, the day of the month the monthly cap starts again (a billing day)
 #, machine
 	from day	dari hari
+#. text in the Download video window
+#, machine
+	From isn't a time: type it as h:mm:ss, m:ss or seconds.	Dari bukan masa; taipkan dalam format j:mm:ss, m:ss atau saat.
 #. text in the Batch download window
 #. why Batch download's OK is greyed
 #, machine
 	From must come before To	Dari mesti datang sebelum Ke
+#. text in the Download video window
+#. Download video, for a live broadcast: record it from this moment on
+#, machine
+	From now	Dari sekarang
 #. message or event log entry in the main window
 #, machine
 	from the browser	daripada pelayar
 #. message or event log entry in the main window
 #, machine
 	from the command line	daripada baris perintah
+#. text in the Download video window
+#. Download video, for a live broadcast: record it from its beginning (as far back as the site keeps it)
+#, machine
+	From the start	Dari permulaan
 #. message or event log entry in the main window; text in a download's progress window
 #. the Description of a file a paired phone sent this computer; {device} = the phone's name
 #. a connection's state when it receives from another computer's DDM on the home network (LAN Boost): {device} = that computer's name
@@ -3327,6 +3608,10 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 	From {n} server	Daripada {n} pelayan
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the details pane: a result from a source beside the index ({origin}: an indexer the person added, "Internet Archive"), and its date there ({when})
+#, machine
+	From {origin}, {when}	Dari {origin}, {when}
 #. text in safety.rs
 #. the warning before a downloaded program opens: the site it was downloaded from; {site} its name ("downloads.example")
 #. {site} = a web site's name such as "example.com" (keep the braces as they are)
@@ -3344,10 +3629,10 @@
 #. a country's name (where a download's server is)
 #, machine
 	Gabon	Gabon
-#. message or event log entry in the main window
-#. a gallery download's error: the helper program it needs is missing
+#. text in helpers.rs
+#. Helpers: the line of the helper program that downloads image galleries
 #, machine
-	gallery-dl is not installed (Add URL with a gallery's address installs it)	gallery-dl tidak dipasang (Tambah URL dengan alamat galeri akan memasangnya)
+	Galleries	Galeri
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -3366,7 +3651,8 @@
 #. a country's name (where a download's server is)
 #, machine
 	Georgia	Georgia
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 #, machine
 	German	Jerman
 #. text in countries.rs
@@ -3392,8 +3678,9 @@
 #. button in the Options window
 #, machine
 	Get System	Dapatkan Sistem
-#. text in after.rs; text in autohelpers.rs; text in the Download video window
+#. text in after.rs; text in autohelpers.rs; text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...); text in the Download video window
 #. Download video, while DDM gets what it needs for videos by itself (in the background, after an offline start); a percentage may follow
+#. in Download a post, while DDM gets the helper it reads posts' photos with (generic, as the status strip says it)
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Getting ready...	Sedang bersedia...
@@ -3406,6 +3693,11 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 	Getting the file list from peers...  {n} s	Mendapatkan senarai fail daripada rakan kongsi... {n} s
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the details pane while the whole list of a torrent's files comes from its peers (the index keeps only its first files)
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Getting the whole list from its peers...	Mendapatkan senarai lengkap daripada rakan sebayanya...
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -3469,6 +3761,10 @@
 #. Link grabber check box: the links shown under a row for each web site they are on
 #, machine
 	Group by site	Kumpulkan mengikut tapak
+#. text in library.rs
+#. Library: check box: a show's episodes on one tile, an album's songs on one (off: every file its own tile)
+#, machine
+	Group shows and albums	Kumpulkan rancangan dan album
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -3517,14 +3813,18 @@
 #, machine
 	Help	Bantuan
 #. window title in helpers.rs
-#. window title: where DDM takes its helper programs (yt-dlp, ffmpeg, gallery-dl) from
+#. window title: where DDM takes its helper programs from (its own copies, or the person's)
 #, machine
 	Helpers	Pembantu
-#. button in gallerydlg.rs; button in the Download video window
-#. button in Download video: where DDM takes yt-dlp and ffmpeg from
+#. button in gallerydlg.rs; button in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...); button in the Download video window
+#. button in Download video: where DDM takes its helper programs from
 #. the trailing ... means it opens a window: keep it
 #, machine
 	Helpers...	Pembantu...
+#. text in phones.rs
+#. a paired phone is reachable now (DDM is open on it): it takes what is sent at once
+#, machine
+	here	di sini
 #. text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
 #. Find subtitles window: a short mark beside a subtitle's language: made for the hearing impaired (sound descriptions); keep it two or three letters
 #, machine
@@ -3536,6 +3836,10 @@
 #. text in the Options window
 #, machine
 	Hidden in the notification area	Tersembunyi dalam kawasan pemberitahuan
+#. button in a dialog box
+#. the window of a file coming from a phone: button: hide the window (the file keeps coming; the Phones view shows it)
+#, machine
+	Hide	Sembunyi
 #. message or event log entry in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
@@ -3555,7 +3859,8 @@
 #. Link grabber check box: links to web pages (HTML files) are not shown
 #, machine
 	Hide web pages	Sembunyikan halaman web
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 #, machine
 	Hindi	Hindi
 #. text in the Options window
@@ -3772,6 +4077,10 @@
 #. Options → Archives: where extracted files go
 #, machine
 	Into a folder named after it, when it holds several things	Ke dalam folder yang dinamakan sempena namanya, apabila ia mengandungi beberapa perkara
+#. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. in Download a post, under Save to: the folder made there for its files; {folder} is the post's name
+#, machine
+	Into a folder of its own: {folder}	Ke dalam folder sendiri: {folder}
 #. text in a dialog box
 #, machine
 	Invalid address	Alamat tidak sah
@@ -3795,6 +4104,10 @@
 #. a country's name (where a download's server is)
 #, machine
 	Ireland	Ireland
+#. text in the Options window
+#. Options → Remote → Files and reach: grey hint in the empty Relay server box: the relays used while no address is typed; keep "iroh" (the library DDM connects with) as it is
+#, machine
+	iroh's public relays	Geganti awam iroh
 #. text in a download's progress window
 #. progress window's Speed Limiter tab: second line of the caption that starts "Keep this limit when the download"
 #, machine
@@ -3807,6 +4120,10 @@
 #. a country's name (where a download's server is)
 #, machine
 	Israel	Israel
+#. text in phones.rs
+#. a file from a phone came damaged (its checksum differs from the phone's): what came was dropped and the phone sends it again; {device} = the phone's name
+#, machine
+	It came damaged: {device} sends it again	Fail rosak: {device} menghantarnya semula
 #. text in safety.rs
 #. why a downloaded program gets a warning before it opens: its address is a bare IP address on the internet, not a site's name
 #, machine
@@ -3823,10 +4140,18 @@
 #. text in network.rs
 #, machine
 	It doesn't send the file in parts, so more connections can't help.	Ia tidak menghantar fail secara berbahagian, jadi lebih banyak sambungan tidak membantu.
+#. text in a dialog box
+#. before sending to a phone that isn't reachable: what happens if sent anyway
+#, machine
+	It gets the file when it's back (DDM open on it, on any network): DDM keeps it for a week.	Fail akan diterima apabila telefon kembali dalam talian (DDM dibuka padanya, pada mana-mana rangkaian): DDM menyimpannya selama seminggu.
 #. text in network.rs
 #. "Why is it slow?" when nothing slows it; {speed} its speed
 #, machine
 	It gets {speed}. Your line, the server and DDM all have room.	Ia mendapat {speed}. Talian anda, pelayan dan DDM semuanya ada ruang.
+#. text in phones.rs
+#. a stalled file from a phone: nothing needs doing on the computer; what came is kept
+#, machine
+	It goes on by itself when the phone is back: nothing is lost.	Ia akan diteruskan secara automatik apabila telefon kembali dalam talian: tiada apa yang hilang.
 #. text in network.rs
 #. "Why is it slow?" headline: the download goes through a proxy server, which may be what holds it
 #, machine
@@ -3835,10 +4160,18 @@
 #. remote control page (on a phone): a link shared while DDM can't be reached (the phone away from home)
 #, machine
 	It goes to DDM as soon as this phone is on the same network as the computer.	Ia pergi ke DDM sebaik sahaja telefon ini berada pada rangkaian yang sama dengan komputer.
+#. text in ed2k.rs
+#. an error: the server list (server.met) fetched has no server in it, or isn't one
+#, machine
+	it holds no server	tidak mengandungi sebarang pelayan
 #. text in extracting archives (a download's log, the Archive password window)
 #. why an archive wasn't extracted (after "Couldn't extract {name}: ")
 #, machine
 	it holds too many files or folders	ia mengandungi terlalu banyak fail atau folder
+#. text in phones.rs
+#. why DDM asks before taking a file from a phone: it is very large; {folder} = the folder it would go to
+#, machine
+	It is a very large file. It goes to {folder}.	Ini fail yang sangat besar. Fail akan disimpan ke {folder}.
 #. text in extracting archives (a download's log, the Archive password window)
 #. why an archive wasn't extracted (after "Couldn't extract {name}: ")
 #, machine
@@ -3847,10 +4180,18 @@
 #. in the empty download list of a grabber project's node, while it explores its site
 #, machine
 	It is exploring its site now. Open it to see how far it is.	Ia sedang meneroka tapaknya. Buka untuk melihat sejauh mana kemajuannya.
+#. message or event log entry in the main window
+#. why an eD2k link can't be used: it is cut or mistyped (its name, size or hash is missing or wrong)
+#, machine
+	it is incomplete or mistyped	tidak lengkap atau salah taip
 #. text in extracting archives (a download's log, the Archive password window)
 #. why an archive wasn't extracted (after "Couldn't extract {name}: ")
 #, machine
 	it is not an archive DDM extracts	ia bukan jenis arkib yang boleh diekstrak oleh DDM
+#. text in ed2k.rs
+#. an error: the server list (server.met) is far bigger than one can be
+#, machine
+	it is too big	terlalu besar
 #. text in network.rs
 #. "Why is it slow?" headline
 #, machine
@@ -3878,6 +4219,10 @@
 #. why an archive wasn't extracted (after "Couldn't extract {name}: ")
 #, machine
 	it was stopped	ia telah dihentikan
+#. text in phones.rs
+#. why DDM asks before taking a file from a phone: its drive would be nearly full; {folder} = the folder it would go to, {free} = the space left after it
+#, machine
+	It would leave {free} free on the drive of {folder}.	Ini akan meninggalkan {free} ruang kosong pada pemacu {folder}.
 #. text in extracting archives (a download's log, the Archive password window)
 #. why an archive wasn't extracted (after "Couldn't extract {name}: "); sizes like "4.00 GB"
 #. {size} = a file size such as "4.2 MB" (keep the braces as they are)
@@ -3891,7 +4236,8 @@
 #. "Why is it slow?" headline: the download waits for the network (metered, cheap hours, a cap)
 #, machine
 	It's waiting	Ia sedang menunggu
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 #, machine
 	Italian	Itali
 #. text in countries.rs
@@ -3906,6 +4252,10 @@
 #, machine
 	Its connections spent {percent} of their time waiting for the disk. A faster drive, or fewer programs writing to it, helps.	Sambungannya menghabiskan {percent} masa menunggu cakera. Pemacu yang lebih pantas, atau lebih sedikit program menulis kepadanya, membantu.
 #. message or event log entry in the main window
+#. an error: the eD2k link kept with the download can't be read
+#, machine
+	its eD2k link isn't valid	pautannya eD2k tidak sah
+#. message or event log entry in the main window
 #. message when Play finds none of the finished torrent's video or sound files on the disk
 #, machine
 	Its files are gone.	Failnya sudah tiada.
@@ -3913,6 +4263,10 @@
 #. {error} = an error message (keep the braces as they are)
 #, machine
 	its files could not be written: {error}	Fail-failnya tidak dapat ditulis: {error}
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the details pane: a source's result whose files show once Add torrent has its metadata
+#, machine
+	Its files show in Add torrent.	Fail-failnya ditunjukkan dalam Tambah torrent.
 #. text in safety.rs
 #. why a downloaded program gets a warning before it opens: its name is made to look like a document's or a video's ("invoice.pdf.exe")
 #, machine
@@ -3921,9 +4275,17 @@
 #. Search: while a pasted magnet link is looked up: what DDM does
 #, machine
 	Its peers are found on the DHT, and one of them gives its name and files.	Rakan sebayanya ditemui melalui DHT, dan salah seorang daripadanya memberikan nama dan fail.
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the details pane: no peer gave the whole list of files now; the first files show
+#, machine
+	Its peers didn't answer: its first files.	Rakan sebaya tidak memberi jawapan: fail pertamanya.
 #. text in errors.rs
 #, machine
 	its release information is not as expected: {detail}	maklumat keluarannya tidak seperti yang dijangkakan: {detail}
+#. message or event log entry in the main window
+#. after an eD2k server's link (or a server list's): every server it names was already in Options → eD2k
+#, machine
+	Its servers are already in Options → eD2k.	Pelayannya sudah ada dalam Pilihan → eD2k.
 #. text in network.rs
 #. "Why is it slow?"; {percent} the Wi-Fi's signal strength, {speed} the rate the Wi-Fi link runs at
 #, machine
@@ -3947,13 +4309,18 @@
 #. a country's name (where a download's server is)
 #, machine
 	Japan	Jepun
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 #, machine
 	Japanese	Jepun
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
 	Jersey	Jersey
+#. text in helpers.rs
+#. Helpers: the line of the helper program that joins a video's picture and sound, and converts files
+#, machine
+	Joining and converting	Menggabung dan menukar
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: status line: DDM is finding its first DHT nodes
 #. the trailing ... means it is still going on: keep it
@@ -4065,7 +4432,8 @@
 #. a country's name (where a download's server is)
 #, machine
 	Kiribati	Kiribati
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 #, machine
 	Korean	Korea
 #. text in countries.rs
@@ -4106,7 +4474,8 @@
 #. a country's name (where a download's server is)
 #, machine
 	Laos	Laos
-#. text in the theme picker (View → Theme → Choose a theme...)
+#. text in the Options window; text in the theme picker (View → Theme → Choose a theme...)
+#. Options → General → Download panels: the size of the download button over videos
 #. theme picker: the download list's text larger
 #, machine
 	Large	Besar
@@ -4133,7 +4502,7 @@
 #. {last} = the date and time of the last attempt to download
 #, machine
 	Last try  {last}	Percubaan terakhir {last}
-#. button in gallerydlg.rs; button in the Add Metalink window (a Metalink's files to download); text in the Add torrent window; text in the Download video window; text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
+#. button in gallerydlg.rs; button in the Add Metalink window (a Metalink's files to download); button in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...); text in the Add torrent window; text in the Download video window; text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. button: add it now, start downloading later
 #. button: not now (download the update later)
 #, machine
@@ -4191,6 +4560,10 @@
 #, machine
 	Let phones and computers on the local network control DDM	Benarkan telefon dan komputer pada rangkaian tempatan mengawal DDM
 #. checkbox in the Options window
+#. Options → Remote → aria2 programs: check box (off by default): programs made for the aria2 download program send downloads to DDM instead; keep "aria2" as it is
+#, machine
+	Let programs made for aria2 send downloads to DDM	Benarkan program yang dibuat untuk aria2 menghantar muat turun ke DDM
+#. checkbox in the Options window
 #. Options → Advanced / Socks: a SOCKS proxy looks the servers' names up itself (DNS through the proxy: SOCKS 4a, SOCKS 5 with remote names)
 #, machine
 	Let the proxy look up the servers' names (DNS through the proxy)	Biarkan proksi mencari nama pelayan (DNS melalui proksi)
@@ -4222,10 +4595,15 @@
 #. a country's name (where a download's server is)
 #, machine
 	Liechtenstein	Liechtenstein
-#. text in the theme picker (View → Theme → Choose a theme...)
+#. text in the Options window; text in the theme picker (View → Theme → Choose a theme...)
+#. Options → General → Download panels: the download button's colors: light
 #. theme picker: the theme's light side
 #, machine
 	Light	Cerah
+#. text in the Options window
+#. Options → General → Download panels: the download button's colors follow the system's light or dark setting
+#, machine
+	Like the system	Mengikut sistem
 #. text in a dialog box; checkbox in a dialog box
 #, machine
 	Limit all downloads together to	Hadkan semua muat turun bersama kepada
@@ -4287,7 +4665,7 @@
 #, machine
 	Listen on:	Dengar pada:
 #. text in playlistdlg.rs
-#. in Download video, yt-dlp stopped part-way through a playlist; {n} = how many were listed, {error} = why
+#. in Download video, DDM stopped part-way through a playlist; {n} = how many were listed, {error} = why
 #. {n} = a number; {error} = an error message (keep the braces as they are)
 #, machine
 	Listing stopped after {n} videos: {error}	Penyenaraian dihentikan selepas {n} video: {error}
@@ -4343,11 +4721,15 @@
 #. Site grabber: the box of the site's user name, password and cookies
 #, machine
 	Login and cookies, if the site asks for them	Log masuk dan kuki, jika tapak memintanya
+#. text in library.rs
+#. Library: the sort drop-down: the longest videos and songs first
+#, machine
+	Longest first	Terpanjang dahulu
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the button that looks at more of the DHT now, for ten minutes (new matches show as they come)
 #, machine
 	Look for more	Cari lagi
-#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); button in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the button that asks the DHT for a pasted magnet link's torrent now
 #, machine
 	Look it up	Cari
@@ -4385,6 +4767,11 @@
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Looking for peers...	Mencari rakan...
+#. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. in Download a post, while DDM looks for every photo and video in the post
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Looking for the post's photos and videos...	Mencari foto dan video siaran...
 #. text in crashui.rs
 #. crash report window: looking on GitHub for an issue about the same problem
 #, machine
@@ -4394,11 +4781,14 @@
 #, machine
 	Looking for torrents is off	Carian torrent dimatikan
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: beside Turn on, when nothing matched while the look for torrents is off
+#, machine
+	Looking for torrents is off: the index doesn't grow.	Carian torrent dimatikan: indeks tidak bertambah.
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: status line: DDM is looking at the DHT for torrents in the background
 #, machine
 	Looking for torrents on the DHT	Mencari torrent pada DHT
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the empty view while DDM looks for its first torrents
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Looking for torrents...	Mencari torrent...
@@ -4406,8 +4796,8 @@
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Looking for your default browser...	Sedang mencari pelayar lalai anda...
-#. message or event log entry in the main window
-#. event log entry: Refresh download address on a video or gallery: its page is looked up again (yt-dlp, gallery-dl) for today's addresses as it starts
+#. message or event log entry in the main window; text in the download list (sizes, speeds, status)
+#. event log entry: Refresh download address on a video or gallery: its page is looked up again by DDM's helpers for today's addresses as it starts
 #, machine
 	Looking the page up again for a new address	Mencari semula halaman untuk alamat baharu
 #. text in the Download video window
@@ -4611,6 +5001,10 @@
 #. Monday, as short as a calendar's column head (two letters in English)
 #, machine
 	Mo	Is
+#. text in a dialog box
+#. column title: when a file was last changed
+#, machine
+	Modified	Diubah suai
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -4672,9 +5066,10 @@
 #. what a keyboard shortcut does in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
 	Move between the categories and the download list	Bergerak antara kategori dan senarai muat turun
-#. button in the Choose columns window (View → Choose columns); text in the Scheduler window; button in the toolbar and its Customize toolbar window (View → Toolbar)
+#. button in the Choose columns window (View → Choose columns); text in the Scheduler window; button in the toolbar and its Customize toolbar window (View → Toolbar); text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
 #. button: moves the selected column one place down the list (towards the list's end)
 #. button in Customize toolbar: the selected button one place later on the toolbar
+#. the Dannex Player's playlist, a file's button on hover: moves it one place down the list
 #, machine
 	Move down	Alih ke bawah
 #. text in a dialog box
@@ -4694,9 +5089,10 @@
 #. message or event log entry in the main window
 #, machine
 	Move to queue	Alih ke baris gilir
-#. button in the Choose columns window (View → Choose columns); text in the Scheduler window; button in the toolbar and its Customize toolbar window (View → Toolbar)
+#. button in the Choose columns window (View → Choose columns); text in the Scheduler window; button in the toolbar and its Customize toolbar window (View → Toolbar); text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
 #. button: moves the selected column one place up the list (towards the list's start)
 #. button in Customize toolbar: the selected button one place earlier on the toolbar
+#. the Dannex Player's playlist, a file's button on hover: moves it one place up the list
 #, machine
 	Move up	Alih ke atas
 #. what a keyboard shortcut does in the Help menu's windows (About, updates, shortcuts, Tell a friend)
@@ -4710,7 +5106,7 @@
 #, machine
 	Moved to {folder}	Dipindahkan ke {folder}
 #. text in library.rs
-#. Library: heading and tab of the films (videos that aren't episodes)
+#. Library: the filter's choice and heading of the films (long videos, or named as films: "The.Film.2019.1080p")
 #, machine
 	Movies	Filem
 #. message or event log entry in the main window
@@ -4741,7 +5137,7 @@
 #, machine
 	much slower than the other connections; reconnecting	lebih perlahan daripada sambungan lain; menyambung semula
 #. text in library.rs; text in the download list (sizes, speeds, status)
-#. Library: heading and tab of the songs, by album
+#. Library: the filter's choice and heading of the songs (sound only, in any file type), by album
 #. category name: audio files
 #, machine
 	Music	Muzik
@@ -4768,7 +5164,7 @@
 #. column title: connection number (abbreviation of Number)
 #, machine
 	N.	N.
-#. text in the Add Metalink window (a Metalink's files to download); text in the Site grabber window (Tasks → Run site grabber); text in the Subscriptions window (Tasks → Subscriptions...); text in the Add torrent window; text in the Link grabber window
+#. text in a dialog box; text in the Add Metalink window (a Metalink's files to download); text in the Site grabber window (Tasks → Run site grabber); text in the Subscriptions window (Tasks → Subscriptions...); text in the Add torrent window; text in the Link grabber window
 #. column title: file name
 #, machine
 	Name	Nama
@@ -4776,8 +5172,9 @@
 #. Scheduler → New queue: the line over the name box
 #, machine
 	Name of the new queue:	Nama baris gilir baharu:
-#. text in categories.rs; text in the Options window; text in rssdlg.rs; text in the Subscriptions window (Tasks → Subscriptions...)
+#. text in categories.rs; text in the Options window; text in rssdlg.rs; text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Subscriptions window (Tasks → Subscriptions...)
 #. RSS feeds window, Download rules: the rule's name
+#. Search: the settings page: the name shown beside an indexer's results (a box follows)
 #. a subscription's settings: its name
 #, machine
 	Name:	Nama:
@@ -4819,6 +5216,7 @@
 #, machine
 	Never show it on these sites:	Jangan sekali-kali tunjukkannya di tapak ini:
 #. button in the Options window; text in the Subscriptions window (Tasks → Subscriptions...)
+#. Options → Remote → aria2 programs: button: make a new random secret
 #. button: create a new item
 #. Subscriptions window: column title, how many new items a subscription brought since it was last looked at
 #, machine
@@ -4866,6 +5264,10 @@
 #. a country's name (where a download's server is)
 #, machine
 	New Zealand	New Zealand
+#. text in library.rs
+#. Library: the sort drop-down: the latest finished downloads first
+#, machine
+	Newest first	Terbaharu dahulu
 #. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
 #. the Dannex Player's controls, a button's name on hover: the file after this one in the list (a series' episode, an album's track)
 #, machine
@@ -4912,6 +5314,11 @@
 #. a check of Test browser integration: no browser's extension has reached DDM
 #, machine
 	No browser's extension has connected yet	Tiada sambungan sambungan penyemak imbas lagi
+#. text in phones.rs
+#. a file from a phone: nothing came for a while; {device} = the phone's name, {time} = how long ("40 sec", "2 min 5 sec")
+#. {time} = a time of day (keep the braces as they are)
+#, machine
+	No bytes from {device} for {time}	Tiada bait daripada {device} selama {time}
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. Check for updates: why it couldn't check: no connection to the update server
 #, machine
@@ -4952,6 +5359,15 @@
 #. title in the empty download list when there are no downloads at all
 #, machine
 	No downloads yet	Tiada muat turun lagi
+#. text in ed2k.rs
+#. an eD2k download's status: no eD2k server is set (Options → eD2k) and its link names no source, so nothing can be found
+#. File Properties → Server: no eD2k server is set (Options → eD2k) or reached
+#, machine
+	No eD2k server	Tiada pelayan eD2k
+#. message or event log entry in the main window
+#. the Phones view: no file came from a phone yet
+#, machine
+	No file came from a phone yet.	Belum ada fail yang diterima daripada telefon.
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: the list of files found, when the filter hides them all
 #, machine
@@ -4985,6 +5401,10 @@
 #. Link grabber, when no link is found by the search or shown by the kind chosen
 #, machine
 	No links match the search or the kind of file chosen.	Tiada pautan yang sepadan dengan carian atau jenis fail yang dipilih.
+#. text in a dialog box
+#. Preview of a ZIP: its list couldn't be read (the reason is shown below)
+#, machine
+	No list of files	Tiada senarai fail
 #. text in the Options window
 #. Options → Remote → Status: on, but the computer has no local network address now
 #, machine
@@ -5026,6 +5446,11 @@
 #. text in errors.rs
 #, machine
 	no permission to change {folder}	tiada kebenaran untuk mengubah {folder}
+#. message or event log entry in the main window
+#. the Phones view: no phone is paired yet ("Pair a phone..." is the node's right-click command, and Options → Remote's)
+#. the trailing ... means it is still going on: keep it
+#, machine
+	No phone is paired: right-click Phones, Pair a phone...	Tiada telefon dipasangkan: klik kanan Telefon, Pasangkan telefon...
 #. text in the Options window
 #, machine
 	No proxy	Tiada proksi
@@ -5038,6 +5463,10 @@
 #. File Properties → Safety: VirusTotal knows the file and none of the {total} antivirus engines flag it
 #, machine
 	No security vendor flags it (0 of {total})	Tiada vendor keselamatan yang menandainya (0 daripada {total})
+#. text in the Options window
+#. Options → eD2k: under the servers, when the list is empty
+#, machine
+	No server yet: add one, or a server list's.	Belum ada pelayan: tambahkan satu, atau senarai pelayan.
 #. text in the speed graphs (a download's progress window, the main window's status bar)
 #. progress window: inside the empty speed graph, before the download has sent anything in this session
 #, machine
@@ -5067,7 +5496,7 @@
 #, machine
 	No trackers	Tiada penjejak
 #. text in the Download video window
-#. the Download video window: yt-dlp found no video on the page
+#. the Download video window: DDM found no video on the page
 #, machine
 	No video found on this page. Play the video, then use the Download video button over it.	Tiada video ditemui pada halaman ini. Mainkan video, kemudian gunakan butang Muat turun video di atasnya.
 #. text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
@@ -5104,8 +5533,10 @@
 #. a country's name (where a download's server is)
 #, machine
 	Norfolk Island	Pulau Norfolk
-#. text in the theme picker (View → Theme → Choose a theme...)
+#. text in the Options window; text in the theme picker (View → Theme → Choose a theme...); text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. Options → General → Download panels: the size of the download button over videos
 #. theme picker: the download list's text at the theme's own size
+#. the Dannex Player's Speed menu, beside 1×: the video's own speed
 #, machine
 	Normal	Biasa
 #. text in the Options window
@@ -5139,6 +5570,10 @@
 #. {error} = an error message (keep the braces as they are)
 #, machine
 	Not a regular expression: {error}	Bukan ungkapan nalar: {error}
+#. text in the Options window
+#. tooltip of Options → Remote → Files and reach → Relay server when what is typed isn't a web address; keep "https" and "iroh" (the library DDM connects with) as they are
+#, machine
+	Not a relay's address: type its web address, starting with https. Until then, iroh's public relays are used.	Bukan alamat geganti: taip alamat web anda, bermula dengan https. Sehingga itu, geganti awam iroh akan digunakan.
 #. text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
 #. Find subtitles: what the site sent isn't a subtitle file DDM keeps (SRT, ASS, VTT)
 #, machine
@@ -5151,6 +5586,10 @@
 #. a subscription's settings: what was typed as its address isn't a web address
 #, machine
 	Not a web address	Bukan alamat web
+#. text in ed2k.rs
+#. an error: the server list's address (Options → eD2k, or an eD2k server list link) isn't a web address
+#, machine
+	not a web address	bukan alamat web
 #. text in the Options window
 #. Options → Remote → Paired devices, Last seen column: a paired DDM was found on the network but its connection is refused (a firewall) (short)
 #, machine
@@ -5218,6 +5657,7 @@
 	not metered now	tidak bermeter sekarang
 #. button in a dialog box
 #. the pairing prompt: button: don't pair now (the other computer isn't asked again for a while)
+#. the notice of a phone asking for torrent search: button: leaves it off
 #, machine
 	Not now	Bukan sekarang
 #. text in the Options window
@@ -5231,6 +5671,10 @@
 #. tooltip of the greyed "Only while I'm using the computer" (Speed Limiter settings) on Linux and macOS
 #, machine
 	Not on this system yet: DDM can't tell here whether you are using the computer, so the limit applies all the time	Belum tersedia pada sistem ini: DDM tidak dapat mengetahui di sini sama ada anda sedang menggunakan komputer, jadi had dikenakan sepanjang masa
+#. text in the Options window
+#. Options → eD2k, on macOS: DDM can't be made what opens eD2k links there yet
+#, machine
+	Not possible on this system yet.	Belum disokong pada sistem ini.
 #. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
 #. shown briefly on the Dannex Player's picture for a torrent watched without saving it (Add torrent → Watch now): K is the key that keeps it as a normal download
 #, machine
@@ -5287,6 +5731,18 @@
 #, machine
 	Nothing holds it back	Tiada yang menghalangnya
 #. message or event log entry in the main window
+#. the Phones view: nothing is coming from a phone (how to send: DDM's phone app's Send to computer)
+#, machine
+	Nothing is coming now. On the phone, share a file to DDM, or use Send to computer in DDM's app.	Belum ada apa-apa yang diterima. Pada telefon, kongsikan fail ke DDM, atau gunakan Hantar ke komputer dalam aplikasi DDM.
+#. text in library.rs
+#. Library: title when no file matches the filter and the words searched
+#, machine
+	Nothing matches	Tiada padanan
+#. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. in Download a post: neither a photo nor a video can be downloaded from it (why is said below)
+#, machine
+	Nothing to download in this post	Tiada apa untuk dimuat turun dalam siaran ini
+#. message or event log entry in the main window
 #, machine
 	Nothing to download in {item}: drop links, a .torrent file, or a list of addresses (.txt, .ef2).	Tiada apa-apa untuk dimuat turun dalam {item}: seret dan lepaskan pautan, fail .torrent, atau senarai alamat (.txt, .ef2).
 #. text in remote.rs
@@ -5312,6 +5768,10 @@
 #. Options → Remote → Files and reach: nothing was sent to a phone (how to: a download's right-click, Send to)
 #, machine
 	Nothing yet: right-click a download, Send to, or send a file here.	Belum ada apa-apa: klik kanan muat turun, Hantar ke, atau hantar fail ke sini.
+#. message or event log entry in the main window
+#. the Phones view: nothing was sent to a phone (how to: a download's right-click, Send to, or Send files... above)
+#, machine
+	Nothing yet: right-click a download, Send to, or Send files... above.	Belum ada apa-apa dihantar: klik kanan muat turun, Hantar ke, atau Hantar fail... di atas.
 #. checkbox in the Subscriptions window (Tasks → Subscriptions...)
 #. Subscriptions window: checkbox, a notification when new items arrive
 #, machine
@@ -5349,9 +5809,14 @@
 #. text in the dates and times (the Scheduler window, the download list, Statistics)
 #, machine
 	October	Oktober
-#. option (radio button) in the Options window
+#. option (radio button) in the Options window; text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. the Dannex Player's Subtitles menu: no subtitles shown
 #, machine
 	Off	Mati
+#. text in the Options window
+#. Options → Remote → aria2 programs → Status: it is off
+#, machine
+	Off.	Mati.
 #. text in the Add torrent window
 #, machine
 	Off: a finished torrent stops, like any download.	Mati: torrent yang selesai berhenti, seperti mana-mana muat turun.
@@ -5418,6 +5883,10 @@
 #. Options → Sites Logins → Cookies for video sites, a Chrome-like browser chosen on Windows
 #, machine
 	On Windows, Chrome, Edge and Brave may lock their cookies. Firefox works.	Pada Windows, Chrome, Edge dan Brave mungkin mengunci kuki mereka. Firefox berfungsi.
+#. text in the Options window
+#. Options → Remote → aria2 programs → Status: on; {address} = where it listens (127.0.0.1:6800)
+#, machine
+	On, at {address}.	Hidup, pada {address}.
 #. text in the Options window
 #. Options → Remote → Status: on; the address follows in a box below
 #, machine
@@ -5507,7 +5976,7 @@
 #. button in a dialog box; text in a dialog box; button in a download's Properties window; button in a torrent's Torrent files window (the list's right-click, Torrent → Files...)
 #. verb: opens the downloaded file
 #. title of the message when a downloaded file can't be opened
-#. the notice of a file from a phone: button: open the file
+#. the window of a file from a phone: button: open the file
 #. verb: opens the file
 #, machine
 	Open	Buka
@@ -5518,6 +5987,14 @@
 #. text in the tray icon's menu
 #, machine
 	Open DDM	Buka DDM
+#. text in phones.rs
+#. what to do when a file from a phone stalled
+#, machine
+	Open DDM on the phone and keep it open until the file is in.	Buka DDM pada telefon dan biarkan terbuka sehingga fail selesai diterima.
+#. checkbox in the Options window
+#. Options → eD2k check box: make DDM the program that opens ed2k:// links (asks the system on OK)
+#, machine
+	Open eD2k links with Dannex Download Manager	Buka pautan eD2k dengan Dannex Download Manager
 #. button in crashui.rs; button in a dialog box; text in the File missing window (a finished download whose file was deleted or moved); button in a torrent's Torrent files window (the list's right-click, Torrent → Files...)
 #. crash report window button: show the report's file in its folder
 #. button in File missing: open the folder the file was saved in
@@ -5609,6 +6086,10 @@
 #. plural noun: opens the Options window (settings)
 #, machine
 	Options	Pilihan
+#. text in a dialog box
+#. Duplicate download link: under "Remember my choice": where the remembered choice is changed later
+#, machine
+	Options → Downloads changes it later.	Pilihan → Muat turun akan mengubahnya kemudian.
 #. text in remote.rs
 #. remote control page (on an iPhone): the other way to send a link; "Paste" is the page's button
 #, machine
@@ -5626,6 +6107,10 @@
 #. Link grabber: a filter button: links to any other kind of file
 #, machine
 	Other	Lain-lain
+#. text in the Options window
+#. Options → eD2k: the tooltip of "Take incoming connections"
+#, machine
+	Other clients can then connect to DDM, and many more can be downloaded from. Windows may ask to let DDM through its firewall.	Klien lain kemudian boleh menyambung ke DDM, dan muat turun daripada lebih ramai pihak. Windows mungkin meminta anda membenarkan DDM melalui tembok apinya.
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: the Type drop-down's choice for the files of no type listed
 #, machine
@@ -5650,6 +6135,10 @@
 #. Options → General → Download panels: the button shows over a page's sound players (with controls)
 #, machine
 	Over sound players	Pada pemain bunyi
+#. text in phones.rs
+#. how a file comes from a phone: the phone and the computer are on the same network (Wi-Fi or cable)
+#, machine
+	over the local network	melalui rangkaian setempat
 #. checkbox in the Options window
 #. Options → General → Download panels: the button shows over videos (<video> players)
 #, machine
@@ -5716,6 +6205,10 @@
 #. Options → Remote: label above the list of paired phones and computers
 #, machine
 	Paired devices:	Peranti digandingkan:
+#. message or event log entry in the main window
+#. the Phones view's heading: the paired phones
+#, machine
+	Paired phones	Telefon yang dipasangkan
 #. text in the Options window
 #. Options → Remote → Files and reach: what reach from anywhere does, and what the relays see
 #, machine
@@ -5847,6 +6340,22 @@
 #. text in after.rs
 #, machine
 	Phone	Telefon
+#. message or event log entry in the main window
+#. the Categories tree's node of files between the paired phones and this computer (coming, going, sent before); keep it short
+#, machine
+	Phones	Telefon
+#. text in a dialog box
+#. before sending to a phone while the remote control is off
+#, machine
+	Phones can't reach DDM while the remote control is off.	Telefon tidak dapat mencapai DDM semasa kawalan jauh dimatikan.
+#. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. in Download a post's list: the item is a photo
+#, machine
+	Photo	Foto
+#. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. what a screen reader calls the list of a post's photos and videos
+#, machine
+	Photos and videos	Foto dan video
 #. text in the Add torrent window
 #. a torrent's file: a picture (a cover, a poster)
 #, machine
@@ -5911,11 +6420,16 @@
 #. Subscriptions window, Site column: a podcast or another feed of files
 #, machine
 	Podcast	Podcast (siar web)
+#. text in library.rs
+#. Library: the filter's choice and heading of the podcasts and audiobooks (long sounds, or named as podcasts)
+#, machine
+	Podcasts	Podcast
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
 	Poland	Poland
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 #, machine
 	Polish	Poland
 #. label in the Options window
@@ -5926,6 +6440,8 @@
 #, machine
 	Port {port} is used by another program: choose another.	Port {port} digunakan oleh program lain: pilih yang lain.
 #. text in the Options window; text in the Add torrent window
+#. Options → Remote → aria2 programs: label before the port number box
+#. Options → eD2k: label before the TCP port number told to other eD2k clients
 #. Options → Remote: label before the port number box
 #. Torrent settings: the port to listen on (empty: any)
 #, machine
@@ -5934,9 +6450,14 @@
 #. a country's name (where a download's server is)
 #, machine
 	Portugal	Portugal
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 #, machine
 	Portuguese	Portugis
+#. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. in Download a post, above the post's address
+#, machine
+	Post address	Alamat hantaran
 #. text in debrid.rs
 #. Options → Accounts: a debrid account with premium (no end date given)
 #, machine
@@ -5950,6 +6471,10 @@
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Preparing the update...	Menyediakan kemas kini...
+#. window title in a dialog box
+#. title of the window listing a ZIP archive's files before it downloads (Download File Info's Preview button)
+#, machine
+	Preview	Pratonton
 #. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
 #. the Dannex Player's controls, a button's name on hover: the file before this one in the list (a series' episode, an album's track)
 #, machine
@@ -6052,11 +6577,16 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 	Queue # {n}	Baris gilir # {n}
-#. text in remote.rs; text in the Subscriptions window (Tasks → Subscriptions...)
+#. text in ed2k.rs; text in remote.rs; text in the Subscriptions window (Tasks → Subscriptions...)
+#. an eD2k download's status: waiting in the upload queues of the clients that have the file
 #. remote control page (on a phone): a download's state: added, waiting to start
 #. Subscriptions window, State column: waiting in the queue
 #, machine
 	Queued	Beratur
+#. text in ed2k.rs
+#. an eD2k download's status: waiting in another client's upload queue; {rank} = its place there (1 is next)
+#, machine
+	Queued #{rank}	Dalam baris ke-{rank}
 #. item in the Categories tree in the main window; text in the Scheduler window
 #. plural noun: the download queues
 #. plural noun: label above the list of queues
@@ -6074,6 +6604,11 @@
 #. Options → Sites Logins → Cookies for video sites: a note under the choices
 #, machine
 	Read on this computer only, and sent only to the video's site.	Dibaca pada komputer ini sahaja dan dihantar hanya ke tapak video.
+#. text in a dialog box
+#. Preview of a ZIP: while its list of files is asked of the server
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Reading the archive's list of files...	Membaca senarai fail arkib...
 #. text in crashui.rs
 #. crash report window: shown while the crash dump is being read
 #, machine
@@ -6100,31 +6635,36 @@
 #. column title: how much came from the peer
 #, machine
 	Received	Diterima
-#. text in the Options window
-#. Options → Remote → Files and reach: the phone has the file sent
-#, machine
-	received	diterima
 #. text in a download's progress window
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Receiving data...	Sedang menerima data...
+#. text in phones.rs
+#. a file from a phone: its bytes are coming; {device} = the phone's name
+#, machine
+	Receiving from {device}	Menerima daripada {device}
 #. text in a download's progress window
 #. a connection's state when the download comes from several servers: {server} = the server it receives from (a host name)
 #, machine
 	Receiving from {server}	Menerima daripada {server}
-#. text in library.rs
-#. Library: heading of the latest finished downloads
-#, machine
-	Recently added	Baru ditambah
 #. message or event log entry in the main window
 #. event log entry: Recheck failed, with the reason
 #. {error} = an error message (keep the braces as they are)
 #, machine
 	Recheck failed: {error}	Semakan semula gagal: {error}
+#. text in the Download video window
+#. Download video: label before the choice of where a live broadcast's recording begins (From the start / From now)
+#, machine
+	Record	Rakam
 #. text in a download's progress window
 #. progress window, a video's line: the video is a live broadcast, recorded as it goes on
 #, machine
 	Recording the live broadcast	Merakam siaran langsung
+#. text in a download's progress window
+#. progress window, a video's line while a live broadcast is recorded: {time} = for how long so far (1:02:03); Stop ends the recording and keeps the file
+#. {time} = a time of day (keep the braces as they are)
+#, machine
+	Recording the live broadcast: {time}. Stop keeps the recording.	Merakam siaran langsung: {time}. Henti menamatkan rakaman dan menyimpan fail.
 #. text in the theme picker (View → Theme → Choose a theme...)
 #. an accent colour's name (View → Theme → Choose a theme...)
 #, machine
@@ -6151,6 +6691,10 @@
 #. event log entry: Refresh download address began: DDM looks for a new link to the file (on the page it came from first)
 #, machine
 	Refresh download address: looking for a new address	Rujuk semula alamat muat turun: mencari alamat baharu
+#. button in the main window; button in a dialog box
+#. the question before taking a file from a phone: button: refuse the file (the phone is told)
+#, machine
+	Refuse	Tolak
 #. text in the Subscriptions window (Tasks → Subscriptions...)
 #. Subscriptions window, Last check column: the site refused the check (too many requests, a sign-in)
 #, machine
@@ -6167,6 +6711,10 @@
 #. Update now failed: what to do (under the headline); "Download page" is the name of the button beside it
 #, machine
 	Reinstall from Download page. Your downloads and settings are kept.	Pasang semula daripada Halaman muat turun. Muat turun dan tetapan anda dikekalkan.
+#. label in the Options window
+#. Options → Remote → Files and reach: label before the box for the address of a relay server of the user's own (a relay passes the phone's encrypted data along when no direct path works)
+#, machine
+	Relay server:	Pelayan geganti:
 #. text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
 #. Find subtitles window: column title, the release (copy of the video) a subtitle was made for
 #, machine
@@ -6175,6 +6723,10 @@
 #. Check for updates, under the new version's headline: when it came out; {date} like "2026-12-01"
 #, machine
 	Released {date}	Dikeluarkan {date}
+#. text in a dialog box
+#. Duplicate download link: check box; the choice made becomes Options → Downloads' answer, and the question isn't asked again
+#, machine
+	Remember my choice and don't ask again	Ingat pilihan saya dan jangan tanya lagi
 #. text in the Options window
 #. Options → Save to: checkbox; a folder chosen in Download File Info becomes this category's folder; {category} is its name
 #. {category} = a category name such as "Music" (keep the braces as they are)
@@ -6188,16 +6740,21 @@
 #. Options page title: control DDM from a phone or another computer on the local network
 #, machine
 	Remote control	Kawalan jauh
-#. button in the Options window; text in remote.rs; button in rssdlg.rs; button in the Subscriptions window (Tasks → Subscriptions...)
+#. button in the Options window; text in remote.rs; button in rssdlg.rs; text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); button in the Subscriptions window (Tasks → Subscriptions...)
 #. verb: remove the item
 #. remote control page (on a phone): button: remove a download from the list
 #. RSS feeds window: unsubscribe from the selected feed
+#. Search: the settings page's link beside an indexer: removes it (its API key too)
 #, machine
 	Remove	Alih keluar
 #. text in the Options window
 #. Options → General: button that takes the selected browser the user added off the list
 #, machine
 	Remove browser	Alih keluar pelayar
+#. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. the Dannex Player's playlist, a file's button on hover: takes it off the list (the file stays on the disk)
+#, machine
+	Remove from the list	Alih keluar daripada senarai
 #. text in the Scheduler window
 #, machine
 	Remove from the queue	Alih keluar daripada baris gilir
@@ -6259,10 +6816,6 @@
 #. Search: what a screen reader calls the list of results
 #, machine
 	Results	Keputusan
-#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the empty view: where results come from (the torrents DDM found on the DHT, kept on this computer)
-#, machine
-	Results come from the torrents DDM found on the DHT, kept on this computer. A magnet link pasted here is looked up by itself.	Keputusan datang daripada torrent yang DDM temui di DHT dan disimpan pada komputer ini. Pautan magnet yang ditampal di sini dicari secara automatik.
 #. text in a download's progress window; text in the Subscriptions window (Tasks → Subscriptions...)
 #. verb: continue the download
 #. Subscriptions window: button that resumes the selected subscription (checks and downloads again)
@@ -6315,7 +6868,8 @@
 #. a country's name (where a download's server is)
 #, machine
 	Russia	Rusia
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 #, machine
 	Russian	Rusia
 #. text in countries.rs
@@ -6408,7 +6962,7 @@
 #. text in a dialog box
 #, machine
 	Save As	Simpan Sebagai
-#. text in gallerydlg.rs; text in the Add Metalink window (a Metalink's files to download); text in the Options window; text in the Add torrent window; text in the Download video window
+#. text in gallerydlg.rs; text in the Add Metalink window (a Metalink's files to download); text in the Options window; text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...); text in the Add torrent window; text in the Download video window
 #. tab title: where downloads are saved
 #, machine
 	Save to	Simpan ke
@@ -6433,6 +6987,14 @@
 #. label before the folder the torrent is saved in
 #, machine
 	Saved in	Disimpan dalam
+#. text in phones.rs
+#. a file from a phone is saved; {folder} = the name of the folder it is in
+#, machine
+	Saved in {folder}	Disimpan dalam {folder}
+#. text in phones.rs
+#. a file sent to a phone: the phone said it saved it
+#, machine
+	Saved on the phone	Disimpan pada telefon
 #. text in a dialog box
 #. Download complete: label before the saved file's path
 #, machine
@@ -6462,6 +7024,10 @@
 #. Link grabber: the empty search box's hint (Ctrl+F is its shortcut)
 #, machine
 	Search links (Ctrl+F)	Cari pautan (Ctrl+F)
+#. text in library.rs
+#. Library: the grey hint in the empty search box (titles, file names, shows, albums)
+#, machine
+	Search the Library	Cari dalam Perpustakaan
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the grey hint in the empty search box (a name, words, or a magnet link)
 #, machine
@@ -6473,7 +7039,8 @@
 #. text in langpick.rs
 #, machine
 	Search:	Cari:
-#. text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
+#. text in ed2k.rs; text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
+#. an eD2k download's status: looking for clients that have the file (asking the server, trying the clients it named)
 #. Find subtitles window, while the subtitle sites are asked
 #. the trailing ... means it is still going on: keep it
 #, machine
@@ -6487,10 +7054,18 @@
 #. text in the Batch download window
 #, machine
 	Second file:	Fail kedua:
+#. text in the Options window
+#. Options → Remote → aria2 programs: label before aria2's secret (the password its programs send with each request; aria2 calls it the RPC secret)
+#, machine
+	Secret:	Rahsia:
 #. text in library.rs
 #. Library: link after a shelf's heading that shows all of it on its own page
 #, machine
 	See all	Lihat semua
+#. text in a dialog box
+#. Download File Info: tooltip of Preview
+#, machine
+	See the files in this archive before downloading it	Lihat fail dalam arkib ini sebelum memuat turunnya
 #. text in a download's progress window
 #. column title in a torrent's Trackers tab: peers that have the whole torrent, as the tracker counts them
 #, machine
@@ -6503,7 +7078,7 @@
 #. title of the folder picker
 #, machine
 	Select a folder	Pilih folder
-#. button in the Add Metalink window (a Metalink's files to download); button in playlistdlg.rs; button in the Site grabber window (Tasks → Run site grabber); button in the Add torrent window; text in a torrent's Torrent files window (the list's right-click, Torrent → Files...)
+#. button in the Add Metalink window (a Metalink's files to download); button in playlistdlg.rs; button in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...); button in the Site grabber window (Tasks → Run site grabber); button in the Add torrent window; text in a torrent's Torrent files window (the list's right-click, Torrent → Files...)
 #. button in Download video for a playlist: tick every video
 #. Site grabber button: tick every file the filter shows
 #, machine
@@ -6514,7 +7089,7 @@
 #. what a keyboard shortcut does in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
 	Select every download up to this one	Pilih setiap muat turun sehingga yang ini
-#. button in the Add Metalink window (a Metalink's files to download); button in playlistdlg.rs; button in the Site grabber window (Tasks → Run site grabber); button in the Add torrent window
+#. button in the Add Metalink window (a Metalink's files to download); button in playlistdlg.rs; button in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...); button in the Site grabber window (Tasks → Run site grabber); button in the Add torrent window
 #. button in Download video for a playlist: untick every video
 #. Site grabber button: untick every file the filter shows
 #, machine
@@ -6544,10 +7119,25 @@
 #. the trailing ... means it opens a window: keep it
 #, machine
 	Send a file...	Hantar fail...
-#. button in the Options window
+#. button in the main window
+#. the Phones view: button: choose a folder to send, as a folder, to the phone chosen beside it
+#. the trailing ... means it opens a window: keep it
+#, machine
+	Send a folder...	Hantar folder...
+#. button in the main window; button in the Options window
+#. the Phones view: button: send this again (it failed on the phone, or ran out)
 #. Options → Remote → Files and reach: button: send this again (it failed on the phone)
 #, machine
 	Send again	Hantar semula
+#. text in a dialog box
+#. before sending to a phone that isn't reachable: button: send it all the same (it waits for the phone)
+#, machine
+	Send anyway	Hantar juga
+#. button in the main window
+#. the Phones view: button: choose files to send to the phone chosen beside it
+#. the trailing ... means it opens a window: keep it
+#, machine
+	Send files...	Hantar fail...
 #. text in crashui.rs
 #. crash report window button: open GitHub's crash report form filled in
 #, machine
@@ -6559,6 +7149,10 @@
 #. Convert and send: column heading: where the file is sent
 #, machine
 	Send to	Hantar ke
+#. window title in a dialog box
+#. window title: before sending a file to a phone that can't take it now
+#, machine
+	Send to phone	Hantar ke telefon
 #. text in the Options window
 #. Options → Accounts: checkbox: magnet links and .torrent files go to the first account's service, which downloads them; DDM then downloads the files from it (no connections to peers)
 #, machine
@@ -6576,10 +7170,10 @@
 #. a download's status in the list: its file is being copied into a cloud service's folder (OneDrive…) or another folder; {percent} how far, a number
 #, machine
 	Sending {percent}%	Menghantar {percent}%
-#. text in the Options window
-#. Options → Remote → Files and reach: a file is being sent to the phone; {percent} = how far
+#. text in phones.rs
+#. a file is being sent to a phone; {percent} = how far ("45.00%")
 #, machine
-	sending, {percent}%	menghantar, {percent}%
+	Sending, {percent}	Menghantar, {percent}
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -6601,6 +7195,10 @@
 #. a download's log: its file is offered to the paired phone, whose DDM page saves it
 #, machine
 	Sent to the paired phone: its DDM page saves it	Dihantar ke telefon berpasangan: halaman DDM-nya menyimpannya
+#. message or event log entry in the main window
+#. the Phones view's heading: files and links sent to the phones and how each is going
+#, machine
+	Sent to the phones	Dihantar ke telefon
 #. text in remote.rs
 #. remote control page (on a phone): heading of the files DDM sent to this phone (right-click → Send to phone on the computer)
 #, machine
@@ -6621,16 +7219,24 @@
 #, machine
 	Serbia	Serbia
 #. text in library.rs
-#. Library: heading and tab of the TV shows (episodes grouped by show and season)
+#. Library: the filter's choice and heading of the TV shows (episodes grouped by show and season)
 #, machine
 	Series	Siri
 #. text in a dialog box; text in the Options window; text in a download's progress window
 #. label before where a download's server is (its country and round trip)
 #, machine
 	Server	Pelayan
+#. text in the Options window
+#. column title: an eD2k server's address and port (host:port), tried in this order
+#, machine
+	Server (tried in this order)	Pelayan (dicuba mengikut susunan ini)
 #. text in the Options window; text in a download's Properties window
 #, machine
 	Server:	Pelayan:
+#. group box title in the Options window
+#. Options → eD2k: group box title: the eD2k servers DDM asks for a file's sources
+#, machine
+	Servers	Pelayan
 #. text in the Options window
 #. Options → DNS settings: label before the DNS servers' addresses, as IP addresses
 #, machine
@@ -6671,6 +7277,10 @@
 #. the trailing ... means it opens a window: keep it
 #, machine
 	Settings...	Tetapan...
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: a tag in the details pane: the torrent has several languages
+#, machine
+	Several languages	Beberapa bahasa
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -6750,8 +7360,12 @@
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
 	Show download s&peed in the tray tooltip	Tunjukkan kela&ju muat turun dalam tip alat dulang
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the button that clears the type, size and date filters
+#, machine
+	Show everything	Tunjuk semua
 #. button in a dialog box
-#. the notice of a file from a phone: button: show the file selected in its folder
+#. the window of a file from a phone: button: show the file selected in its folder
 #, machine
 	Show in folder	Tunjukkan dalam folder
 #. text in extension.rs
@@ -6855,9 +7469,9 @@
 #. Options → Sites Logins: the page's title
 #, machine
 	Sites that need a login	Tapak yang memerlukan log masuk
-#. text in the Add Metalink window (a Metalink's files to download); text in a download's progress window; text in the Scheduler window; text in the Site grabber window (Tasks → Run site grabber); text in the Add torrent window; text in the Link grabber window
-#. column title: the file's size
+#. text in a dialog box; text in the Add Metalink window (a Metalink's files to download); text in a download's progress window; text in the Scheduler window; text in the Site grabber window (Tasks → Run site grabber); text in the Add torrent window; text in the Link grabber window
 #. column title: file size
+#. column title: the file's size
 #, machine
 	Size	Saiz
 #. text in the Download video window
@@ -6883,7 +7497,8 @@
 #. a country's name (where a download's server is)
 #, machine
 	Slovenia	Slovenia
-#. text in the theme picker (View → Theme → Choose a theme...)
+#. text in the Options window; text in the theme picker (View → Theme → Choose a theme...)
+#. Options → General → Download panels: the size of the download button over videos
 #. theme picker: the download list's text smaller than the theme's
 #, machine
 	Small	Kecil
@@ -6922,7 +7537,8 @@
 #. text in a dialog box
 #, machine
 	Some of the torrent's files are already in this folder:	Beberapa fail torrent sudah ada dalam folder ini:
-#. text in the Add torrent window
+#. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...); text in the Add torrent window
+#. in Download a post's list: the item is a sound (a slideshow's music)
 #. a torrent's file: music or other sound
 #, machine
 	Sound	Bunyi
@@ -6997,7 +7613,8 @@
 #. a country's name (where a download's server is)
 #, machine
 	Spain	Sepanyol
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 #, machine
 	Spanish	Sepanyol
 #. text in the Add torrent window
@@ -7225,7 +7842,8 @@
 #. window title (Tasks → Subscriptions…): channels, playlists and podcasts whose new items download by themselves
 #, machine
 	Subscriptions	Langganan
-#. text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player); checkbox in the Subscriptions window (Tasks → Subscriptions...); text in the Add torrent window; text in the Download video window; text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player); checkbox in the Subscriptions window (Tasks → Subscriptions...); text in the Add torrent window; text in the Download video window; text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. Search: a tag in the details pane: the torrent's name says it has subtitles
 #. a subscription's settings: the subtitles chosen in Download video saved with each video
 #. a torrent's file: subtitles whose language its name doesn't say
 #. label before the list of a video's subtitle languages
@@ -7355,10 +7973,27 @@
 #. Options → General: checkbox; downloads started in web browsers are handed to DDM (off: the browsers keep them all)
 #, machine
 	Take downloads from web browsers	Ambil muat turun daripada pelayar web
+#. checkbox in the Options window
+#. Options → eD2k check box: take connections from other eD2k clients (a "high ID": more clients can be downloaded from)
+#, machine
+	Take incoming connections (high ID)	Terima sambungan masuk (ID tinggi)
+#. button in the main window; button in a dialog box
+#. the question before taking a file from a phone: button: take the file
+#, machine
+	Take it	Terima
 #. text in the Options window
 #. Options → File types: over the list of file extensions DDM takes from the browsers
 #, machine
 	Take these file types from the browsers:	Ambil jenis fail ini daripada pelayar:
+#. message or event log entry in the main window
+#. the Phones view's heading: files a phone wants to send that DDM asks about first (very large, or a nearly full drive)
+#, machine
+	Take these files?	Terima fail ini?
+#. message or event log entry in the main window; window title in a dialog box
+#. a notification's title: DDM asks whether to take a file a phone wants to send
+#. window title: DDM asks whether to take a file a paired phone wants to send (a very large one, or one that would nearly fill the drive)
+#, machine
+	Take this file?	Terima fail ini?
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -7425,6 +8060,10 @@
 #. an error: the copy of the .torrent file the app keeps is missing
 #, machine
 	the .torrent file kept for it is gone	fail .torrent yang disimpan untuk muat turun ini tiada
+#. text in a dialog box
+#. Download File Info: why Preview is greyed when the address didn't answer
+#, machine
+	The address didn't answer	Alamat tidak memberi jawapan
 #. text in a download's Properties window
 #, machine
 	The address must be an http(s) or ftp(s) address	Alamat mestilah alamat http(s) atau ftp(s)
@@ -7525,6 +8164,10 @@
 #, machine
 	The disk refused the video's pieces (full, or the drive removed?). Make room, then Resume.	Cakera menolak cebisan video (penuh, atau pemacu dialih keluar?). Kosongkan ruang, kemudian pilih Sambung semula.
 #. text in the Options window
+#. Options → Remote → Files and reach → Files from phones go to: the download folder, in a folder named after each phone
+#, machine
+	The download folder, a folder per phone	Folder muat turun, satu folder bagi setiap telefon
+#. text in the Options window
 #. Options → Remote → Files and reach → Files from phones go to: the default, the download folder sorted into category folders as a download is
 #, machine
 	The download folder, by category	Folder muat turun, mengikut kategori
@@ -7573,6 +8216,11 @@
 #. {error} = an error message (keep the braces as they are)
 #, machine
 	The file could not be read: {error}	Fail tidak dapat dibaca: {error}
+#. text in ed2k.rs
+#. an eD2k download failed writing or reading its file on the disk; {error} = the system's reason
+#. {error} = an error message (keep the braces as they are)
+#, machine
+	the file couldn't be written: {error}	fail tidak dapat ditulis: {error}
 #. text in the Checksum window
 #. {algorithm} = a checksum algorithm such as "SHA-256" (keep the braces as they are)
 #, machine
@@ -7596,6 +8244,10 @@
 #. text in the download list (sizes, speeds, status)
 #, machine
 	The file types that are not listed in any other category	Jenis fail yang tidak disenaraikan dalam mana-mana kategori lain
+#. text in ed2k.rs
+#. an eD2k download failed: the finished file isn't the one its link names (its hash differs), and no part could be found wrong to download again
+#, machine
+	the file's eD2k hash isn't the link's	hash eD2K fail tidak sepadan dengan pautan
 #. text in the Checksum window
 #. tooltip of the box showing the checksum the file really has
 #, machine
@@ -7627,23 +8279,36 @@
 #. {code} is the FTP server's reply number (such as 550), {reply} the words it sent with it (left as sent)
 #, machine
 	the FTP server answered {code} {reply}	pelayan FTP menjawab {code} {reply}
+#. text in gallerydlg.rs
+#. in Download a gallery, the helper program DDM downloads for galleries couldn't be installed; {error} = why
+#. {error} = an error message (keep the braces as they are)
+#, machine
+	The helper program for galleries could not be installed: {error}	Program pembantu untuk galeri tidak dapat dipasang: {error}
 #. text in extension.rs
 #. a check of Test browser integration: the browsers are set up, but the small helper program they start (dannexdownloadmanager-nmhost) is gone
 #, machine
 	The helper program the browsers start is missing	Program pembantu yang dimulakan oleh pelayar tiada
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the look for torrents is off: what the index holds ({torrents} "12,345 torrents", found before) and what turning it on does
+#, machine
+	The index holds {torrents} found before; type to search them. Turn it on and DDM looks at the DHT for more, within the share set in Settings.	Indeks mengandungi {torrents} yang ditemui sebelum ini; taip untuk mencarinya. Hidupkannya dan DDM akan melihat DHT untuk mendapatkan lebih banyak, dalam had perkongsian dalam Tetapan.
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: why nothing matched: the index holds only what DDM has found so far ({torrents}: "12,345 torrents"); the DHT can't be asked for words
 #, machine
-	The index holds {torrents} found so far, and grows while DDM looks at the DHT. The DHT can't be asked for words, so DDM looks at more of it and shows new matches here as they come.	Indeks mengandungi {torrents} yang ditemui setakat ini, dan bertambah semasa DDM memeriksa DHT. DHT tidak boleh ditanya dengan perkataan, jadi DDM memeriksa lebih banyak daripadanya dan menunjukkan padanan baharu di sini apabila ditemui.
+	The index holds {torrents} found so far; the DHT can't be asked for words, so a search finds only what DDM has seen.	Indeks mengandungi {torrents} yang ditemui setakat ini; DHT tidak boleh ditanya dengan perkataan, jadi carian hanya mencari apa yang telah dilihat DDM.
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the settings page: what the index on this computer holds: {torrents} ("12,345 torrents"), {size} its room on the disk ("35.20 MB")
+#. Search: the settings page: what the index on this computer holds and the room left: {torrents} ("12,345 torrents"), {size} its room on the disk ("35.20 MB"), {max} its most ("256 MB"), {more} about how many more fit ("700,000")
 #. {size} = a file size such as "4.2 MB" (keep the braces as they are)
 #, machine
-	The index holds {torrents} in {size}.	Indeks mengandungi {torrents} dalam {size}.
+	The index holds {torrents} in {size} of {max}: room for about {more} more. When it is full, dead and stale torrents make room first.	Indeks mengandungi {torrents} dalam {size} daripada {max}: ruang untuk kira-kira {more} lagi. Apabila penuh, torrent mati dan lapuk dikeluarkan dahulu.
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the settings page, what to expect: the index starts empty and grows while it is on (a few hundred torrents an hour on a slow line); the DHT can't be asked for words, only for torrents by their hash
 #, machine
 	The index starts empty and grows while this is on: a few hundred torrents an hour on a slow line, more on a fast one. The DHT can't be asked for words, only for a torrent by its hash, so a search finds what DDM has seen so far.	Indeks bermula kosong dan bertambah semasa ciri ini dihidupkan: beberapa ratus torrent sejam pada talian perlahan, lebih banyak pada talian pantas. DHT tidak boleh ditanya dengan perkataan, hanya dengan cincang torrent, jadi carian hanya mencari apa yang DDM telah lihat setakat ini.
+#. checkbox in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page's checkbox: the Internet Archive's public search is asked too (films, music, books and programs there, all with torrents)
+#, machine
+	The Internet Archive (public domain and open works)	Arkib Internet (domain awam dan karya terbuka)
 #. text in the Options window
 #. Options → Remote, under the paired devices: the pairing's key is in the system's keychain, which can't be read now; {device} = the DDM's computer's name
 #, machine
@@ -7701,7 +8366,7 @@
 #. the network as a whole (no adapter has an address); shown as {adapter} in "Stopped: {adapter} is not connected; it goes on when it is back"
 #, machine
 	the network	rangkaian
-#. text in errors.rs; text in torrent downloads
+#. text in errors.rs; text in the settings; text in torrent downloads
 #. an error: the network adapter chosen in Options (a VPN's, usually) is off or gone; {adapter} its name
 #, machine
 	the network adapter {adapter} is not connected	penyesuai rangkaian {adapter} tidak disambungkan
@@ -7760,7 +8425,7 @@
 #, machine
 	The peers that answered may not have the file list yet. Look up again later, when more people share this torrent.	Rakan yang menjawab mungkin belum mempunyai senarai fail. Cari semula kemudian, apabila lebih ramai orang berkongsi torrent ini.
 #. text in errors.rs
-#. a video's download failed at its end: ffmpeg couldn't join the picture and the sound, or convert the sound (MP3…); the streams are kept
+#. a video's download failed at its end: DDM couldn't join the picture and the sound, or convert the sound (MP3…); the streams are kept
 #, machine
 	The picture and the sound couldn't be joined (or the sound converted). Its streams are kept: Resume tries again; another quality may do.	Video dan bunyi tidak dapat dicantumkan (atau bunyi tidak dapat ditukar). Strimnya dikekalkan: Sambung semula akan mencuba lagi; kualiti lain mungkin berjaya.
 #. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
@@ -7776,9 +8441,13 @@
 #, machine
 	The proxy's kind, now {kind}: HTTP, HTTPS or SOCKS	Jenis proksi, kini {kind}: HTTP, HTTPS atau SOCKS
 #. text in errors.rs
-#. error installing yt-dlp or ffmpeg; {what} = what its release lacks (a file name, or e.g. "LGPL Windows build")
+#. error installing one of DDM's helper programs; {what} = what its release lacks (a file name, or e.g. "LGPL Windows build")
 #, machine
 	the release has no {what}	keluaran tidak mempunyai {what}
+#. text in errors.rs
+#. error installing one of DDM's helper programs: its release lacks one of the files DDM downloads
+#, machine
+	the release lacks a file DDM needs	keluaran itu tidak mempunyai fail yang diperlukan DDM
 #. text in errors.rs
 #, machine
 	the release's checksum list is not signed by its publisher's key	senarai jumlah semak keluaran tidak ditandatangani oleh kunci penerbitnya
@@ -7844,6 +8513,14 @@
 #. "Why is it slow?" headline
 #, machine
 	The server limits each connection	Pelayan mengehadkan setiap sambungan
+#. message or event log entry in the main window
+#. an eD2k server list (server.met) couldn't be fetched or read; {address} = its web address, {reason} = why
+#, machine
+	The server list at {address} couldn't be read: {reason}.	Senarai pelayan di {address} tidak dapat dibaca: {reason}.
+#. text in the Options window
+#. Options → eD2k, after Update: the server list couldn't be fetched or read; {reason} = why
+#, machine
+	The server list couldn't be read: {reason}.	Senarai pelayan tidak dapat dibaca: {reason}.
 #. text in network.rs
 #. "Why is it slow?" headline: the server doesn't split the file into parts (no ranges)
 #, machine
@@ -7863,7 +8540,7 @@
 #, machine
 	The service's page opens in your browser, and a code shows here: type it there and allow DDM.	Halaman perkhidmatan dibuka dalam pelayar anda, dan kod dipaparkan di sini: taip kod itu di sana dan benarkan DDM.
 #. text in the Download video window
-#. the Download video window and the browser's quality menu: the site changed and DDM's video tools (yt-dlp) can't read the video yet, even after updating themselves
+#. the Download video window and the browser's quality menu: the site changed and DDM's video tools can't read the video yet, even after updating themselves
 #, machine
 	The site changed and DDM can't read this video yet. Try again later.	Tapak telah berubah dan DDM belum dapat membaca video ini. Cuba lagi nanti.
 #. text in the Subscriptions window (Tasks → Subscriptions...)
@@ -7873,24 +8550,28 @@
 #. {time} = a time of day (keep the braces as they are)
 #, machine
 	The site refused. Next try {time}.	Tapak menolak. Percubaan seterusnya {time}.
+#. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. in Download a post: the site shows this post only to people signed in; "Options → Sites Logins → Cookies for video sites" names the setting, "Try again" the button under it
+#, machine
+	The site shows this post only to people signed in. Sign in to it in your browser, choose that browser in Options → Sites Logins → Cookies for video sites, then click Try again.	Tapak ini hanya memaparkan siaran ini kepada orang yang telah log masuk. Log masuk ke tapak tersebut dalam pelayar anda, pilih pelayar itu dalam Pilihan → Log Masuk Tapak → Kuki untuk tapak video, kemudian klik Cuba lagi.
 #. text in the Download video window
 #. the Download video window: the site asked for a sign-in although the browser's extension passed the page's cookies
 #, machine
 	The site wants you signed in, even with your browser's cookies for this page. Sign in to it in your browser, then try again.	Tapak tersebut memerlukan anda log masuk walaupun pelayar anda mempunyai kuki untuk halaman ini. Log masuk ke tapak tersebut dalam pelayar anda, kemudian cuba lagi.
 #. text in the Download video window
-#. the Download video window: the site asked for a sign-in although yt-dlp had the cookies of the browser chosen in Options; {browser} = its name
+#. the Download video window: the site asked for a sign-in although DDM had the cookies of the browser chosen in Options; {browser} = its name
 #, machine
 	The site wants you signed in, even with {browser}'s cookies. Sign in to it in {browser}, then look the page up again.	Tapak tersebut mahu anda log masuk, walaupun dengan kuki {browser}. Log masuk ke dalamnya dalam {browser}, kemudian cari halaman itu lagi.
 #. text in the Download video window
-#. the Download video window: the site's bot check (Cloudflare) turned yt-dlp away though the browser's extension passed the page's cookies
+#. the Download video window: the site's bot check (Cloudflare) turned DDM away though the browser's extension passed the page's cookies
 #, machine
 	The site's bot check (Cloudflare) refused DDM, even with your browser's cookies for this page. Try again later, or from another browser.	Semakan bot tapak (Cloudflare) menolak DDM, walaupun dengan kuki pelayar anda untuk halaman ini. Cuba lagi kemudian, atau daripada pelayar lain.
 #. text in the Download video window
-#. the Download video window: the site's bot check (Cloudflare) turned yt-dlp away though it had the cookies of the browser chosen in Options; {browser} = its name
+#. the Download video window: the site's bot check (Cloudflare) turned DDM away though it had the cookies of the browser chosen in Options; {browser} = its name
 #, machine
 	The site's bot check (Cloudflare) refused DDM, even with {browser}'s cookies. Use the Download video button over the video in {browser}, or try the page again later.	Semakan bot tapak (Cloudflare) menolak DDM, walaupun dengan kuki {browser}. Gunakan butang “Muat turun video” di atas video dalam {browser}, atau cuba halaman itu lagi kemudian.
 #. text in the Download video window
-#. the Download video window: the site's bot check (Cloudflare) turned yt-dlp away and no browser cookies were used
+#. the Download video window: the site's bot check (Cloudflare) turned DDM away and no browser cookies were used
 #, machine
 	The site's bot check (Cloudflare) refused DDM. If the page opens in your browser, choose that browser in Options → Sites Logins → Cookies for video sites and look the page up again, or use the Download video button over the video.	Semakan bot tapak (Cloudflare) menolak DDM. Jika halaman itu terbuka dalam pelayar anda, pilih pelayar itu dalam Pilihan → Log Masuk Tapak → Kuki untuk tapak video dan cari halaman itu semula, atau gunakan butang “Muat turun video” di atas video.
 #. text in the Site grabber window (Tasks → Run site grabber)
@@ -7909,6 +8590,10 @@
 #. Site grabber: the start page gave nothing
 #, machine
 	The start page could not be read.	Halaman mula tidak dapat dibaca.
+#. text in errors.rs
+#. a video's or song's download failed: the server that gives the stream's key (which unlocks its pieces) refused DDM; DDM's button is the one the browser extension shows over the player
+#, machine
+	The stream's key was refused to DDM. Play it again in the browser and use DDM's button over the player: the page hands its key over.	Kunci strim telah ditolak oleh DDM. Mainkan semula dalam pelayar dan gunakan butang DDM di atas pemain: halaman akan menyerahkan kuncinya.
 #. text in crashui.rs
 #. crash report window: the symbols couldn't be downloaded; the report still works
 #, machine
@@ -7987,6 +8672,10 @@
 #, machine
 	The update to {to} didn't finish. You still have {version}.	Kemas kini kepada {to} tidak selesai. Anda masih menggunakan {version}.
 #. text in the Download video window
+#. Download video: a time typed in From or To is past the video's end; {length} = the video's length (1:02:03)
+#, machine
+	The video is only {length} long.	Video ini hanya {length} panjang.
+#. text in the Download video window
 #. the Download video window, the browser's quality menu and a video's download: the video's page answered "not found" (it was removed, or it was a page that works only once)
 #, machine
 	The video's page is gone (it answered "not found"). Open it again in your browser and use the Download video button over the video.	Halaman video telah tiada (ia menjawab “tidak dijumpai”). Buka semula dalam pelayar anda dan gunakan butang Muat turun video di atas video.
@@ -8030,11 +8719,21 @@
 #, machine
 	These apply only while "Show the Download complete window" is off	Ini hanya terpakai apabila "Tunjuk tetingkap Muat turun selesai" dimatikan
 #. text in a dialog box
+#. Duplicate download link: under the address added again; {name} is the file the download already in the list has
+#. {name} = a file name (keep the braces as they are)
 #, machine
-	This address is already in the list of downloads:	Alamat ini sudah ada dalam senarai muat turun:
+	This address is already in the list of downloads, as {name}. Choose what to do, or press Cancel to leave this one out.	Alamat ini sudah wujud dalam senarai muat turun, sebagai {name}. Pilih tindakan yang anda mahu, atau tekan Batal untuk tidak memasukkannya.
 #. text in the Subscriptions window (Tasks → Subscriptions...)
 #, machine
 	This address no longer works. Edit or remove it.	Alamat ini tidak lagi berfungsi. Edit atau alih keluarkannya.
+#. text in a dialog box
+#. Preview of a ZIP before it downloads: an archive in several parts (.z01, .z02...)
+#, machine
+	This archive is in several parts: its list of files is in the last part.	Arkib ini terdiri daripada beberapa bahagian: senarai failnya terdapat pada bahagian terakhir.
+#. text in a dialog box
+#. Preview of a ZIP before it downloads: its list of files is too large to show
+#, machine
+	This archive's list of files is too large to show.	Senarai fail arkib ini terlalu besar untuk dipaparkan.
 #. message or event log entry in the main window
 #. in the empty download list, under its title
 #, machine
@@ -8082,6 +8781,10 @@
 #, machine
 	This download's speed over the last two minutes	Kelajuan muat turun ini sepanjang dua minit terakhir
 #. message or event log entry in the main window
+#. an eD2k link handed to DDM can't be used; {reason} = why
+#, machine
+	This eD2k link can't be used: {reason}.	Pautan eD2k ini tidak boleh digunakan: {reason}.
+#. message or event log entry in the main window
 #. {error} is why, in English (a file that isn't a theme or a colour scheme, a colour missing)
 #. {error} = an error message (keep the braces as they are)
 #, machine
@@ -8094,14 +8797,22 @@
 #. why a file couldn't be converted to MP3 or M4A: it holds no sound
 #, machine
 	This file has no sound	Fail ini tiada bunyi
+#. text in a dialog box
+#. Preview of a ZIP: tooltip on a file a password opens
+#, machine
+	This file is protected by a password	Fail ini dilindungi kata laluan
 #. text in remote.rs
 #. remote control page (on a phone): the file chosen is too large for a .torrent file
 #, machine
 	This file is too large to be a torrent.	Fail ini terlalu besar untuk menjadi torrent.
 #. text in after.rs
-#. why a file couldn't be converted: it isn't a video or sound file ffmpeg reads (damaged, or another kind)
+#. why a file couldn't be converted: it isn't a video or sound file DDM reads (damaged, or another kind)
 #, machine
 	This file isn't a video or sound file DDM can read	Fail ini bukan fail video atau bunyi yang dapat dibaca DDM
+#. text in a dialog box
+#. Preview of a ZIP before it downloads: what the server sent isn't a ZIP archive
+#, machine
+	This file isn't a ZIP archive, or it is damaged: its list of files can't be read.	Fail ini bukan arkib ZIP, atau telah rosak: senarai failnya tidak dapat dibaca.
 #. text in a dialog box
 #, machine
 	This folder does not exist:	Folder ini tidak wujud:
@@ -8166,8 +8877,9 @@
 #. reason shown on the Rename box when the entered name is a reserved device name on Windows (CON, NUL, COM1…)
 #, machine
 	This name is reserved by Windows	Nama ini ditempah oleh Windows
-#. tooltip (why a control is greyed) in the Download video window
+#. tooltip (why a control is greyed) in the Download video window; text in the Download video window
 #. why "Put them into the video" is greyed: the video converter (a free helper program, offered above) is not installed
+#. why From / To are greyed in Download video: cutting a part needs the video converter (a free helper program DDM gets by itself)
 #, machine
 	This needs the video converter	Ini memerlukan penukar video
 #. text in the Options window
@@ -8178,15 +8890,18 @@
 #. Options → Accounts: a portable copy (it writes nothing outside its folder) keeps the sign-ins in its own settings folder, which only the user's account may read
 #, machine
 	This portable copy keeps sign-ins and passwords in its own settings, which only you can read.	Salinan mudah alih ini menyimpan log masuk dan kata laluan dalam tetapannya sendiri, yang hanya anda boleh baca.
-#. text in errors.rs
-#. error: a program chosen as yt-dlp or ffmpeg didn't answer as one; {name} = yt-dlp or ffmpeg
-#. {name} = a file name (keep the braces as they are)
+#. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. in Download a post: the site shows this post only to people signed in (what to do is said below)
 #, machine
-	this program isn't {name}	program ini bukan {name}
+	This post needs signing in	Siaran ini memerlukan log masuk
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. Update now failed (headline): the new version's release lacks this copy's file
 #, machine
 	This release has no file for your copy of DDM.	Keluaran ini tiada fail untuk salinan DDM anda.
+#. text in a dialog box
+#. Preview of a ZIP before it downloads: the server can't send part of the file
+#, machine
+	This server only sends the whole file, so the archive's list of files can't be read before it downloads.	Pelayan ini hanya menghantar keseluruhan fail, jadi senarai fail arkib tidak dapat dibaca sebelum dimuat turun.
 #. text in errors.rs
 #. why a download failed: the site's bot check (Cloudflare) lets browsers through, not programs. Alt+click: the link clicked with the Alt key held, which leaves the download to the browser
 #, machine
@@ -8232,6 +8947,10 @@
 #, machine
 	This video is protected (DRM): no tool can save it.	Video ini dilindungi (DRM): tiada alat yang boleh menyimpannya.
 #. text in the Download video window
+#. why From / To are greyed in Download video: this stream (read by DDM itself) is saved whole
+#, machine
+	This video is saved whole	Video ini disimpan secara keseluruhan
+#. text in the Download video window
 #. the Download video window and the browser's quality menu: the site says only that the video isn't available
 #, machine
 	This video isn't available (removed, private or blocked where you are).	Video ini tidak tersedia (dialih keluar, peribadi atau disekat di tempat anda).
@@ -8264,6 +8983,10 @@
 #. where a download's server is, when a proxy carries it: {country} is the proxy's country
 #, machine
 	through a proxy in {country}	melalui proksi di {country}
+#. text in phones.rs
+#. how a file comes from a phone away from home: through a relay server that only passes encrypted data along
+#, machine
+	through a relay	melalui geganti
 #. text in a download's Properties window
 #. File Properties: a check box beside the login, ticked when the download goes through the user's debrid account; {service} the service, "Real-Debrid". Unticked: downloaded directly
 #, machine
@@ -8322,6 +9045,10 @@
 #. text in the Subscriptions window (Tasks → Subscriptions...)
 #, machine
 	Title	Tajuk
+#. text in the Download video window
+#. Download video: label between the part's start time and its end time (From 1:00 To 2:30)
+#, machine
+	To	Hingga
 #. text in the Scheduler window
 #. Scheduler → Data plan: between the two times of the cheap hours (from … to …)
 #, machine
@@ -8330,6 +9057,13 @@
 #. Linux, after a missing library's name: {command} = the terminal command that installs it ("sudo apt install libxkbcommon-x11-0"), left as it is
 #, machine
 	To install what's missing: {command}	Untuk memasang apa yang tiada: {command}
+#. text in the Download video window
+#, machine
+	To isn't a time: type it as h:mm:ss, m:ss or seconds.	Hingga bukan masa: taip dalam format h:mm:ss, m:ss atau saat.
+#. text in the Download video window
+#. Download video: the part's end time (To) is not after its start time (From)
+#, machine
+	To must come after From.	Hingga mesti selepas Dari.
 #. text in the Batch download window
 #, machine
 	To:	Kepada:
@@ -8402,6 +9136,10 @@
 #. title of the separate window listing a torrent's files
 #, machine
 	Torrent files	Fail torrent
+#. window title in a dialog box
+#. window title: a paired phone asks this computer to turn torrent search on
+#, machine
+	Torrent search	Carian torrent
 #. window title in the Add torrent window
 #, machine
 	Torrent settings	Tetapan torrent
@@ -8422,7 +9160,11 @@
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the empty view while the index is still empty: what happens next
 #, machine
-	Torrents found on the DHT come into the index as DDM finds them. Type a search to look in what it has found.	Torrent yang ditemui pada DHT akan masuk ke dalam indeks apabila DDM menemuinya. Taip carian untuk mencari dalam apa yang telah ditemui.
+	Torrents found on the DHT come into the index as DDM finds them, a few hundred an hour on a slow line. Type a search to look in what it has found.	Torrent yang ditemui pada DHT akan dimasukkan ke dalam indeks apabila DDM menemuinya, beberapa ratus sejam pada talian perlahan. Taip carian untuk mencari dalam apa yang telah ditemui.
+#. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. the Dannex Player's Subtitles and Sound track menus: a track without a name or a language, with its number after ("Track 2")
+#, machine
+	Track	Trek
 #. text in a download's progress window
 #. column title: a server that lists the peers
 #, machine
@@ -8443,8 +9185,9 @@
 #. a country's name (where a download's server is)
 #, machine
 	Trinidad and Tobago	Trinidad dan Tobago
-#. button in the Options window; button in the Download video window; text in the Help menu's windows (About, updates, shortcuts, Tell a friend); text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. button in the Options window; text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...); button in the Download video window; text in the Help menu's windows (About, updates, shortcuts, Tell a friend); text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
 #. Options → Remote → Pair with DDM: button: start pairing again
+#. button in Download a post: look the post up again (after signing in, say)
 #. button in Download video: try at once to get what it needs for videos (it was offline)
 #. button: try the update again after it failed
 #. button of the Dannex Player window: install it again after a failure
@@ -8471,6 +9214,18 @@
 #. Update now failed: what to do (under the headline)
 #, machine
 	Try again: the download resumes.	Cuba lagi: muat turun akan disambung semula.
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: nothing matched: what to try
+#, machine
+	Try fewer or shorter words, or another spelling; a magnet link finds its torrent at once.	Cuba gunakan lebih sedikit atau lebih pendek perkataan, atau ejaan lain; pautan magnet akan terus mencari torrentnya.
+#. text in library.rs
+#. Library: under its title when nothing matches
+#, machine
+	Try other words, or All in the filter.	Cuba perkataan lain, atau pilih Semua dalam penapis.
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: nothing matched with filters on: what to try
+#, machine
+	Try without the filters, with fewer or shorter words, or another spelling.	Cuba tanpa penapis, dengan perkataan yang lebih sedikit atau lebih pendek, atau ejaan lain.
 #. text in the Scheduler window
 #. Tuesday, as short as a calendar's column head (two letters in English)
 #, machine
@@ -8482,7 +9237,8 @@
 #. a country's name (where a download's server is)
 #, machine
 	Tunisia	Tunisia
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 #, machine
 	Turkish	Turki
 #. text in countries.rs
@@ -8493,6 +9249,10 @@
 #. a country's name (where a download's server is)
 #, machine
 	Turks and Caicos Islands	Kepulauan Turks dan Caicos
+#. text in a dialog box
+#. before sending to a phone while the remote control is off: what the button does; {device} = the phone's name
+#, machine
+	Turn it on to send to {device}.	Hidupkan untuk menghantar ke {device}.
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the tray icon's menu
 #. Search: the settings page's button: stops looking for torrents in the background
 #. verb: turn the Speed Limiter off
@@ -8505,7 +9265,10 @@
 #. button in a dialog box
 #, machine
 	Turn off now	Matikan sekarang
-#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the tray icon's menu
+#. button in a dialog box; text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the tray icon's menu
+#. the notice of a phone asking for torrent search: button: turns it on
+#. Search: the button that turns the look for torrents on (from the empty view)
+#. Search: the button that turns the look for torrents on (nothing found while it is off)
 #. Search: the settings page's button: starts looking for torrents in the background
 #. verb: turn the Speed Limiter on
 #, machine
@@ -8522,6 +9285,10 @@
 #. step 4 of turning on the Safari extension; the quoted switch name is what Safari's settings show in this language: use Apple's own words for it, or keep the English name when unsure
 #, machine
 	Turn on "Show features for web developers".	Hidupkan "Tunjukkan ciri untuk pembangun web".
+#. text in a dialog box
+#. before sending to a phone while the remote control is off: button: turn the remote control on, then send
+#, machine
+	Turn on and send	Hidupkan dan hantar
 #. tooltip (why a control is greyed) in the Options window
 #. why Options → Remote → Pair with DDM... is greyed; keep "LAN Boost" as it is
 #, machine
@@ -8545,6 +9312,14 @@
 #. a country's name (where a download's server is)
 #, machine
 	Tuvalu	Tuvalu
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: a tag in the details pane: the torrent was recorded from television
+#, machine
+	TV recording	Rakaman TV
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: a tag in the details pane: the torrent has two soundtracks in two languages
+#, machine
+	Two languages	Dua bahasa
 #. text in the Site grabber window (Tasks → Run site grabber); text in the Add torrent window
 #. column title: Site grabber: a file's type (its extension: JPG, PDF…)
 #. column title in Add torrent's file list: what each file is (an episode, a sample, subtitles...)
@@ -8559,13 +9334,16 @@
 #, machine
 	Type a letter in From and in To	Taip huruf dalam Dari dan dalam Ke
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the empty view before a search is typed
 #, machine
 	Type a name to search	Taip nama untuk mencari
 #. text in the Batch download window
 #. why Batch download's OK is greyed
 #, machine
 	Type a number in From and in To	Taip nombor dalam Dari dan dalam Ke
+#. tooltip (why a control is greyed) in the Options window
+#. why "Also from other devices on the local network" is greyed: it needs a secret
+#, machine
+	Type a secret first.	Taip rahsia dahulu.
 #. text in the settings
 #. Options → DNS: no server address was typed
 #, machine
@@ -8586,6 +9364,10 @@
 #. why OK is greyed when naming a new queue
 #, machine
 	Type the queue's name	Taip nama baris gilir
+#. tooltip (why a control is greyed) in the Download video window
+#. why "Exact cut (slower)" is greyed: From / To still take the whole video
+#, machine
+	Type the times of a part first	Taip masa bahagian dahulu
 #. text in the Options window
 #. Options → Add an account: waiting while the user types the code at the service's page; {page} its address, {time} minutes:seconds left
 #. {time} = a time of day (keep the braces as they are)
@@ -8644,7 +9426,6 @@
 #, machine
 	Unknown	Tidak diketahui
 #. text in a dialog box; text in the Add Metalink window (a Metalink's files to download); text in a download's progress window; text in whereis.rs
-#. the reason a download failed is not known
 #. where a download's server is: not known (no address seen)
 #. where a download's server is: an address the location table doesn't place
 #, machine
@@ -8666,10 +9447,24 @@
 #. a quality in Download video for a whole playlist: each video at this height or the nearest below; {height} is a number (1080)
 #, machine
 	Up to {height}p	Sehingga {height}p
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: status line: the search's share of the connection; {rate} "16 KB/s"
+#. {rate} = a speed such as "1.2 MB/sec" (keep the braces as they are)
+#, machine
+	up to {rate}	sehingga {rate}
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: status line: the search's share of the connection grew while no download runs; {rate} "64 KB/s"
+#. {rate} = a speed such as "1.2 MB/sec" (keep the braces as they are)
+#, machine
+	up to {rate} while the line is idle	sehingga {rate} apabila talian tidak digunakan
 #. text in the Subscriptions window (Tasks → Subscriptions...)
 #. Subscriptions window, State column: a live stream not over, or a premiere to come
 #, machine
 	Upcoming	Akan datang
+#. button in the Options window
+#. button: fetch the server list (server.met) at the address typed and add its servers
+#, machine
+	Update	Kemas kini
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. button: download and install the new version, then restart
 #, machine
@@ -8682,6 +9477,10 @@
 #. under the headline of What's new (shown once after an update); {from} the version it replaced, like "2.0.1"
 #, machine
 	Updated from {from}	Dikemas kini daripada {from}
+#. text in the Options window
+#. Options → eD2k: label before the upload limit for every eD2k upload together
+#, machine
+	Upload limit (KB/s, 0 = share nothing):	Had muat naik (KB/s, 0 = tidak kongsi apa-apa):
 #. text in a dialog box; text in the Download video window
 #, machine
 	URL	URL
@@ -8698,7 +9497,7 @@
 #, machine
 	Use a configuration script	Gunakan skrip konfigurasi
 #. button in helpers.rs
-#. Video helpers: button: pick a program (yt-dlp or ffmpeg) already on the computer
+#. Video helpers: button: pick a program for this line already on the computer
 #. the trailing ... means it opens a window: keep it
 #, machine
 	Use another program...	Gunakan program lain...
@@ -8764,6 +9563,11 @@
 #. RSS feeds window, Download rules: the rule is on
 #, machine
 	Use this rule	Gunakan peraturan ini
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page's checkbox: the search's share of the connection grows while no download runs (up to {n} times the share set) and falls back when one starts
+#. {n} = a number (keep the braces as they are)
+#, machine
+	Use up to {n} times as much while the line is idle	Gunakan sehingga {n} kali lebih banyak apabila talian tidak digunakan
 #. text in the Add torrent window
 #. Torrent settings: uTP, the protocol most torrent programs prefer (it yields to your other traffic), besides TCP
 #, machine
@@ -8851,8 +9655,9 @@
 #. {version} = a version number (keep the braces as they are)
 #, machine
 	Version {version} ({date})	Versi {version} ({date})
-#. text in the download list (sizes, speeds, status); text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Site grabber window (Tasks → Run site grabber); text in the Subscriptions window (Tasks → Subscriptions...); text in the Add torrent window; text in the Link grabber window
+#. text in the download list (sizes, speeds, status); text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...); text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Site grabber window (Tasks → Run site grabber); text in the Subscriptions window (Tasks → Subscriptions...); text in the Add torrent window; text in the Link grabber window
 #. category name: video files
+#. in Download a post's list: the item is a video
 #. Search: a torrent's type (mostly video files); also a choice of the Type filter
 #. Site grabber: a file type to collect
 #. a subscription's settings, Format: the videos themselves
@@ -8864,7 +9669,12 @@
 #. Site grabber: what the All video template collects
 #, machine
 	Video files (MP4, MKV, WebM and more) on the pages up to two links from the start page.	Fail video (MP4, MKV, WebM dan banyak lagi) pada halaman sehingga dua pautan dari halaman mula.
-#. text in playlistdlg.rs; text in the Subscriptions window (Tasks → Subscriptions...)
+#. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. in Download a post, before the quality its videos are downloaded in
+#, machine
+	Video quality	Kualiti video
+#. text in library.rs; text in playlistdlg.rs; text in the Subscriptions window (Tasks → Subscriptions...)
+#. Library: the filter's choice and heading of the short videos that aren't films (music videos, clips from video sites)
 #. what a screen reader calls the list of a playlist's videos
 #, machine
 	Videos	Video
@@ -8872,6 +9682,10 @@
 #. the kind of file Tasks → Play a file shows in its file dialog
 #, machine
 	Videos and music	Video dan muzik
+#. text in helpers.rs
+#. Helpers: the line of the helper program that reads videos from their pages
+#, machine
+	Videos from pages	Video daripada halaman
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -8981,10 +9795,10 @@
 #. {time} = a time of day (keep the braces as they are)
 #, machine
 	Waiting for the device. The code works for {time}.	Menunggu peranti. Kod berfungsi selama {time}.
-#. text in the Options window
-#. Options → Remote → Files and reach: a file sent waits for the phone to take it (it is away, or its app is closed)
+#. text in a dialog box
+#. Download File Info: why Preview is greyed while the address is asked
 #, machine
-	waiting for the phone	menunggu telefon
+	Waiting for the server's answer	Menunggu jawapan pelayan
 #. text in the Subscriptions window (Tasks → Subscriptions...)
 #. Subscriptions window: a check waits for the video tools DDM is getting
 #, machine
@@ -8997,12 +9811,24 @@
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Waiting for your password...	Menunggu kata laluan anda...
+#. text in phones.rs
+#. a file sent to a phone waits for it (it is away, or DDM is closed on it); {device} = the phone's name
+#, machine
+	Waiting for {device}	Menunggu {device}
+#. text in phones.rs
+#. a file from a phone: it was announced but its first bytes haven't come yet; {device} = the phone's name
+#, machine
+	Waiting for {device} to start	Menunggu {device} mula
 #. text in a dialog box; text in the Options window
 #. the pairing prompt: Pair was clicked here; waiting for the other computer's click; {device} = its name
 #. Options → Remote → Pair with DDM: Pair was clicked here; waiting for the other computer's click; {device} = its name
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Waiting for {device}...	Menunggu {device}...
+#. text in a download's progress window
+#. an eD2k source's state: DDM waits in that client's upload queue; {rank} = its place in the queue (1 is next)
+#, machine
+	Waiting in its queue: #{rank}	Dalam baris gilir: #{rank}
 #. text in after.rs
 #. a download's status in the list: its conversion waits for the one before it
 #, machine
@@ -9070,8 +9896,9 @@
 #. Wednesday, as short as a calendar's column head (two letters in English)
 #, machine
 	We	Ra
-#. value in a column's filter list in the download list
+#. value in a column's filter list in the download list; text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. where a download comes from: Web (web or FTP server) or Torrent (BitTorrent)
+#. Search: a tag in the details pane: the torrent was made from a streaming service on the web
 #, machine
 	Web	Web
 #. text in the Link grabber window
@@ -9097,6 +9924,10 @@
 #. Options → Archives: a label before the list of where extracted files go
 #, machine
 	What an archive holds goes:	Kandungan arkib pergi:
+#. message or event log entry in the main window
+#. the Phones view's heading: every file the phones sent this computer, newest first
+#, machine
+	What the phones sent	Apa yang dihantar oleh telefon
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber, third page's heading
 #, machine
@@ -9215,6 +10046,10 @@
 #. Torrent settings, under "Use the proxy"
 #, machine
 	With it, incoming connections, the DHT and local peers are off.	Dengan pilihan ini, sambungan masuk, DHT dan rakan setempat dimatikan.
+#. text in the Options window
+#. Options → Remote → aria2 programs, at the bottom: why a secret matters
+#, machine
+	Without a secret, web pages could send downloads too: only programs on this computer and browser add-ons are let in then.	Tanpa rahsia, laman web juga boleh menghantar muat turun: hanya program di komputer ini dan pelanjut pelayar yang dibenarkan.
 #. text in rssdlg.rs
 #. RSS feeds window, Download rules: under the boxes; | separates alternatives, * and ? are wildcards, 1x2 is season 1 episode 2
 #, machine
@@ -9304,8 +10139,8 @@
 #. "Why is it slow?"; {speed} what this server gives the download
 #, machine
 	Your line has room, but this server gives it {speed} however many connections ask.	Talian anda ada ruang, tetapi pelayan ini memberikan {speed} walau berapa banyak sambungan yang meminta.
-#. text in helpers.rs
-#. Video helpers: the person's own gallery-dl is too old and not used; {version} = its version, {oldest} = the oldest DDM can use
+#. text in errors.rs; text in helpers.rs
+#. Video helpers: the person's own program for this line is too old and not used; {version} = its version, {oldest} = the oldest DDM can use
 #. {version} = a version number (keep the braces as they are)
 #, machine
 	Your own program ({version}) is too old: DDM needs {oldest} or newer	Program anda sendiri ({version}) terlalu lama: DDM memerlukan {oldest} atau yang lebih baharu
@@ -9314,25 +10149,25 @@
 #. {version} = a version number (keep the braces as they are)
 #, machine
 	Your own program: {path} ({version})	Program anda sendiri: {path} ({version})
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page: how to add a Torznab indexer the person runs (Jackett's "Copy Torznab Feed", Prowlarr's feed address) with its API key
+#, machine
+	Your own Torznab indexer (Jackett, Prowlarr): its feed's address and its API key, as Jackett's “Copy Torznab Feed” gives them.	Pengindeks Torznab anda sendiri (Jackett, Prowlarr): alamat suapannya dan kunci API, seperti yang diberikan oleh “Copy Torznab Feed” Jackett.
 #. text in the theme picker (View → Theme → Choose a theme...)
 #. theme picker: a label before the box where an accent colour is typed (#rrggbb)
 #, machine
 	Your own:	Anda sendiri:
 #. text in helpers.rs
-#. Video helpers (macOS, Linux): {path} = the system's ffmpeg
+#. Video helpers (macOS, Linux): {path} = the system's program for this line
 #, machine
 	Your system's: {path}	Pada sistem anda: {path}
 #. text in network.rs
 #. "Why is it slow?" headline: the computer's Wi-Fi connection is what holds the speed
 #, machine
 	Your Wi-Fi is the limit	Wi-Fi anda ialah had
-#. message or event log entry in the main window
+#. text in the Download video window
 #, machine
-	yt-dlp is not installed (Tasks → Download video from a page installs it)	yt-dlp tidak dipasang (Tugas → Muat turun video daripada halaman memasangnya)
-#. text in the Options window
-#. Options → Sites Logins → Cookies for video sites: the tooltip of its choices
-#, machine
-	yt-dlp signs in to video sites with this browser's cookies, read from its files on this computer only. Used when the browser's extension didn't pass the page's own: a pasted address, a playlist.	yt-dlp log masuk ke tapak video dengan kuki pelayar ini, dibaca daripada failnya pada komputer ini sahaja. Digunakan apabila sambungan pelayar tidak menghantar kuki halaman itu sendiri: alamat yang ditampal, senarai main.
+	YouTube offers this video only through its own way of streaming (SABR), which DDM can't download yet. Try again later: DDM keeps its video tools up to date.	YouTube hanya menawarkan video ini melalui cara penstriman sendiri (SABR), yang belum dapat dimuat turun oleh DDM. Cuba lagi kemudian: DDM sentiasa mengemas kini alat videonya.
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -9409,6 +10244,19 @@
 #. the pairing prompt: another computer's DDM asks to pair with this one, to share downloads (LAN Boost); {device} = its name; keep DDM and LAN Boost as they are
 #, machine
 	{device} asks to pair with this DDM (LAN Boost).	{device} meminta untuk dipasangkan dengan DDM ini (LAN Boost).
+#. text in a dialog box
+#. a paired phone asks this computer to turn torrent search on; {device} = the phone's name
+#, machine
+	{device} asks to turn on torrent search. DDM then looks at the DHT for torrents in the background, within the share set in Search's settings.	{device} meminta untuk menghidupkan carian torrent. DDM kemudian mencari torrent dalam DHT di latar belakang, dalam had kongsi yang ditetapkan dalam tetapan Carian.
+#. text in phones.rs
+#. a file from a phone stalled before its first byte; {device} = the phone's name
+#, machine
+	{device} hasn't started sending yet.	{device} belum mula menghantar.
+#. text in a dialog box
+#. before sending to a phone that isn't reachable; {device} = its name, {time} = when it was last seen
+#. {time} = a time of day (keep the braces as they are)
+#, machine
+	{device} is away since {time}.	{device} tidak aktif sejak {time}.
 #. text in the Options window
 #. Options → Remote, under the paired devices: the selected DDM was heard at {address} but refuses DDM's connection; the fix is on that computer; "Windows Defender Firewall" and the network kinds as Windows names them
 #, machine
@@ -9435,10 +10283,18 @@
 #. Options → Remote → Pair with DDM: the other computer clicked Pair already; {device} = its name
 #, machine
 	{device} is ready.	{device} sudah sedia.
+#. message or event log entry in the main window
+#. a notification's title when a paired phone starts sending a file; {device} = the phone's name
+#, machine
+	{device} is sending you a file	{device} sedang menghantar fail kepada anda
 #. text in the Options window
 #. Options → Remote, under the paired devices: the selected DDM isn't found on any network this computer is on; {device} = its computer's name
 #, machine
 	{device} isn't on a network this computer is on now: it may be off, asleep or away. DDM finds it again as soon as it is.	{device} tidak berada dalam rangkaian yang disambungkan oleh komputer ini sekarang: ia mungkin dimatikan, dalam mod tidur atau berada di luar jangkauan. DDM akan mencarinya semula sebaik sahaja ia tersedia.
+#. text in phones.rs
+#. why a file from a phone away from home stalled; {device} = the phone's name
+#, machine
+	{device} may have lost its connection or changed network (Wi-Fi to mobile data), or DDM is asleep on it.	{device} mungkin telah kehilangan sambungan atau menukar rangkaian (Wi-Fi ke data mudah alih), atau DDM sedang tidur padanya.
 #. text in the Options window
 #. Options → Remote, under the paired devices: the other DDM removed this one; {device} = its computer's name; "Remove" and "Pair with DDM..." are this page's buttons
 #. the trailing ... means it is still going on: keep it
@@ -9449,18 +10305,32 @@
 #, machine
 	{device} sent you a file	{device} menghantar fail kepada anda
 #. text in a dialog box
-#. a paired phone sent this computer a file; {device} = the phone's name, {file} = the file's name
+#. every file sent together from a phone is saved; {device} = the phone's name, {folder} = the folder they are in
 #, machine
-	{device} sent you {file}.	{device} menghantar {file} kepada anda.
+	{device} sent you these files. Saved in {folder}	{device} telah menghantar fail-fail ini kepada anda. Disimpan dalam {folder}
 #. text in the Options window
 #. Options → Remote → Pair with DDM: compare the code shown with the other computer's; {device} = its name
 #, machine
 	{device} shows this code too:	{device} juga menunjukkan kod ini:
+#. text in phones.rs
+#. DDM asks before taking a file from a phone; {device} = the phone's name, {file} = its name, {size} = its size
+#. {size} = a file size such as "4.2 MB" (keep the braces as they are)
+#, machine
+	{device} wants to send you {file} ({size}).	{device} mahu menghantar {file} ({size}) kepada anda.
+#. text in phones.rs
+#. why a file from a phone on the same network stalled; {device} = the phone's name
+#, machine
+	{device}'s screen may be off or DDM asleep on it, or it left the Wi-Fi or is out of range.	Skrin {device} mungkin dimatikan atau DDM sedang tidur padanya, atau peranti itu keluar dari Wi-Fi atau di luar jangkauan.
 #. text in the Options window
 #. Options → Remote → Files and reach: a phone whose files go where the choice above says; {device} = its name
 #, machine
 	{device}: as above	{device}: seperti di atas
-#. text in remote.rs
+#. text in a dialog box
+#. the window of files sent together from a phone; {done} = how many are saved, {files} = how many in all, {file} = the one shown
+#, machine
+	{done} of {files} files — {file}	{done} daripada {files} fail — {file}
+#. text in phones.rs; text in remote.rs
+#. how much of a file came; {done} and {size} are sizes ("1.20 MB of 7.50 MB")
 #. remote control page (on a phone): progress; {done} and {size} are sizes ("1.2 MB of 7.5 MB")
 #. {size} = a file size such as "4.2 MB" (keep the braces as they are)
 #, machine
@@ -9483,6 +10353,15 @@
 #, machine
 	{ext} File	Fail {ext}
 #. message or event log entry in the main window
+#. a notification's text when a paired phone starts sending several files at once; {files} = how many
+#, machine
+	{files} files	{files} fail
+#. text in a dialog box
+#. Preview of a ZIP's summary line: {files} "12 files", {folders} "3 folders", {size} unpacked, {packed} the archive's own size
+#. {size} = a file size such as "4.2 MB" (keep the braces as they are)
+#, machine
+	{files} in {folders}, {size} unpacked ({packed} to download)	{files} dalam {folders}, {size} selepas dinyahmampat ({packed} untuk dimuat turun)
+#. message or event log entry in the main window
 #. {error} = an error message (keep the braces as they are)
 #, machine
 	{file} could not be deleted from the disk: {error}	{file} tidak dapat dipadamkan daripada cakera: {error}
@@ -9493,6 +10372,10 @@
 #. text in the Checksum window
 #, machine
 	{file} could not be read to check it	{file} tidak dapat dibaca untuk menyemaknya
+#. message or event log entry in the main window
+#. the Phones view: a file and the phone it comes from; {file} = its name, {device} = the phone's name
+#, machine
+	{file} from {device}	{file} daripada {device}
 #. text in the Add Metalink window (a Metalink's files to download)
 #. why a Metalink can't be used: one of its files has no address DDM downloads from; {file} = that file's name
 #, machine
@@ -9548,6 +10431,10 @@
 #. Subscriptions window: when the selected subscription was checked, and when it will be next; {items} is "12 items", {last} and {next} a time of day (14:30) or a day
 #, machine
 	{items} · checked {last} · next {next}	{items} · disemak {last} · seterusnya {next}
+#. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. {size} = a file size such as "4.2 MB" (keep the braces as they are)
+#, machine
+	{kind}, {size}	{kind}, {size}
 #. text in the Download video window
 #. in the Subtitles list of Download video: {language} = a language's name; the site made these subtitles automatically (speech recognition)
 #, machine
@@ -9611,11 +10498,6 @@
 #. {name} = a file name (keep the braces as they are)
 #, machine
 	{name} isn't offered as {how}.	{name} tidak ditawarkan sebagai {how}.
-#. text in errors.rs
-#. error: a program chosen as a helper is too old; {name} = gallery-dl, {version} = its version, {oldest} = the oldest one DDM can use
-#. {name} = a file name; {version} = a version number (keep the braces as they are)
-#, machine
-	{name} {version} is too old: DDM needs {oldest} or newer	{name} {version} terlalu lama: DDM memerlukan {oldest} atau yang lebih baharu
 #. text in the Options window
 #. a number of connections the app learned by itself for a server
 #. {n} = a number (keep the braces as they are)
@@ -9626,8 +10508,9 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 	{n} more download complete	{n} lagi muat turun selesai
-#. text in playlistdlg.rs; text in the Site grabber window (Tasks → Run site grabber)
+#. text in playlistdlg.rs; text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...); text in the Site grabber window (Tasks → Run site grabber)
 #. in Download video for a playlist: how many videos are ticked, of how many
+#. in Download a post: how many of its photos and videos are ticked, of how many
 #. Site grabber: how many files are ticked, of how many found
 #. {n} = a number (keep the braces as they are)
 #, machine
@@ -9645,6 +10528,10 @@
 #. Statistics, in a tooltip: {percent} = a site's or a kind of file's share, like "12.5%"
 #, machine
 	{percent} of everything downloaded	{percent} daripada semua yang dimuat turun
+#. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. in Download a post: the post's name ("NASA - Webb's new picture"), then what it holds ("3 photos, 1 video")
+#, machine
+	{post}: {what}	{post}: {what}
 #. text in errors.rs
 #, machine
 	{problem} ({cause})	{problem} ({cause})
@@ -9656,6 +10543,14 @@
 #. Add torrent: what is ticked, then the free space on the drive it goes to; {selected} = "Selected: 3 files, 4.20 GB", {free} = a size
 #, machine
 	{selected}  ·  {free} free	{selected}  ·  {free} kosong
+#. text in ed2k.rs
+#. File Properties → Server: the eD2k server DDM is logged in to, with a "low ID" (other clients can't connect to DDM); {server} = its name and address
+#, machine
+	{server}, low ID	{server}, ID rendah
+#. text in ed2k.rs
+#. File Properties → Server, for an eD2k download: {server} = the eD2k server (or that there is none); {sources} = the clients known to have the file; {peers} = how many DDM is connected to now
+#, machine
+	{server}; {sources} sources, {peers} connected	{server}; {sources} sumber, {peers} bersambung
 #. text in errors.rs
 #. a debrid service's error: too many requests; DDM waits and retries
 #, machine
@@ -9737,20 +10632,15 @@
 #, machine
 	{site} refused its automatic translation into {language}: the subtitles in {original} were saved instead.	{site} menolak terjemahan automatiknya ke dalam {language}: sarikata dalam {original} disimpan sebagai ganti.
 #. text in the Download video window
-#. the Download video window and the browser's quality menu: the video's site refused yt-dlp's connection (HTTP 403 Forbidden), as TikTok does to an address for a while after many requests; {site} = the site's name (tiktok.com)
+#. the Download video window and the browser's quality menu: the video's site refused DDM's connection (HTTP 403 Forbidden), as TikTok does to an address for a while after many requests; {site} = the site's name (tiktok.com)
 #. {site} = a web site's name such as "example.com" (keep the braces as they are)
 #, machine
 	{site} refused the connection (HTTP 403 Forbidden). It may turn this address away for a while: try again in a few minutes. A video playing in your browser can still be saved from the Download video button over it.	{site} menolak sambungan (HTTP 403 Forbidden). Ia mungkin menolak alamat ini seketika: cuba lagi dalam beberapa minit. Video yang dimainkan dalam pelayar anda masih boleh disimpan dengan butang “Muat turun video” di atasnya.
 #. text in the Download video window
-#. the Download video window and the browser's quality menu: the video's site answered yt-dlp "too many requests" (HTTP 429); {site} = the site's name (tiktok.com)
+#. the Download video window and the browser's quality menu: the video's site answered DDM "too many requests" (HTTP 429); {site} = the site's name (tiktok.com)
 #. {site} = a web site's name such as "example.com" (keep the braces as they are)
 #, machine
 	{site} says it was asked too often (HTTP 429 Too Many Requests). Try again in a few minutes. A video playing in your browser can still be saved from the Download video button over it.	{site} menyatakan ia diminta terlalu kerap (HTTP 429 Too Many Requests). Cuba lagi dalam beberapa minit. Video yang dimainkan dalam pelayar anda masih boleh disimpan dengan butang “Muat turun video” di atasnya.
-#. text in a download's Properties window
-#. File Properties → Server, for a video or a gallery: {site} the site's name ("youtube.com"), {tool} the program that looks the page up ("yt-dlp", "gallery-dl"; names, not translated)
-#. {site} = a web site's name such as "example.com" (keep the braces as they are)
-#, machine
-	{site}, through {tool}	{site}, melalui {tool}
 #. text in a download's Properties window
 #. {size} = a file size such as "4.2 MB"; {bytes} = a number of bytes (keep the braces as they are)
 #, machine
@@ -9764,12 +10654,17 @@
 #. {size} = a file size such as "4.2 MB" (keep the braces as they are)
 #, machine
 	{size} is too big for this {file_system} drive (files up to 4 GB)	{size} terlalu besar untuk pemacu {file_system} ini (fail sehingga 4 GB)
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the details pane: a torrent's swarm and when it was checked; {swarm} "12 seeds, 40 peers", {when} "5 min ago"
+#, machine
+	{swarm}, checked {when}	{swarm}, disemak {when}
 #. text in the download list (sizes, speeds, status)
 #. {s} = seconds (keep the braces as they are)
 #, machine
 	{s} sec	{s} saat
-#. text in library.rs; text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
+#. text in library.rs; text in phones.rs; text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. Library: how much of a video is left to watch; {time} is "23 min" or "1 h 5 min"
+#. how long a file from a phone still takes at its speed; {time} = "12 sec", "1 min 22 sec"
 #. time until the update's download ends; {time} like "1 min 22 sec"
 #. {time} = a time of day (keep the braces as they are)
 #, machine
@@ -9792,21 +10687,26 @@
 #, machine
 	{title}: not added: {error}	{title}: tidak ditambah: {error}
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the empty view: how many torrents can be searched now; {torrents} "12,345 torrents"
+#. Search: how the index grows: {torrents} "12,345 torrents" found so far, {rate} "640 found an hour"
+#. {rate} = a speed such as "1.2 MB/sec" (keep the braces as they are)
 #, machine
-	{torrents} on this computer.	{torrents} di komputer ini.
+	{torrents} on this computer so far, {rate}.	{torrents} di komputer ini setakat ini, {rate}.
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: how many torrents the index holds; {torrents} "12,345 torrents"
+#, machine
+	{torrents} on this computer so far.	{torrents} di komputer ini setakat ini.
 #. text in the Scheduler window
 #. Scheduler → Data plan: this month's total against its cap, "12.4 GB of 20 GB"
 #, machine
 	{used} of {limit}	{used} daripada {limit}
 #. text in errors.rs
-#. an error: {what} (e.g. "ftps://", "Video pages (yt-dlp)") can't be held to the chosen network adapter yet, so it isn't sent; {adapter} its name
+#. an error: {what} (e.g. "ftps://") can't be held to the chosen network adapter yet, so it isn't sent; {adapter} its name
 #, machine
 	{what} can't go through a chosen network adapter ({adapter}) yet	{what} tidak boleh melalui penyesuai rangkaian yang dipilih ({adapter}) lagi
-#. text in gallerydlg.rs
-#. {error} = an error message (keep the braces as they are)
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the index is empty and the look for torrents waits; {why} the reason ("Waiting while downloads run")
 #, machine
-	{what} could not be installed: {error}	{what} tidak dapat dipasang: {error}
+	{why}. Torrents come into the index once it goes on.	{why}. Torrent akan masuk ke indeks apabila ia diteruskan.
 #. text in the download list (sizes, speeds, status)
 #. a size that is only an estimate (a video sized from its bitrate and length, before it downloads), e.g. "~1.20 GB"; {size} is the size with its unit
 #. {size} = a file size such as "4.2 MB" (keep the braces as they are)
@@ -10660,6 +11560,7 @@ menu	&Keyboard shortcuts	Pintasan &papan kekunci
 #. the trailing ... means it opens a window: keep it
 menu	&Language...	&Bahasa...
 #. menu command in the main window
+#. the drop target's menu → Size: its size on the screen
 #. View → Font: the download list's text larger, its rows taller
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
@@ -10679,6 +11580,11 @@ menu	&Link grabber...	Pengambil &Pautan...
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
 menu	&Look for torrents in the background	&Cari torrent di latar belakang
+#. menu command in the main window
+#. the drop target's menu → Size: its size on the screen
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#, machine
+menu	&Medium	&Sederhana
 #. menu command in the main window
 #. View → Font: the download list's text at the theme's own size (the default)
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
@@ -10742,12 +11648,18 @@ menu	&Scheduler and queues	&Penjadual dan baris gilir
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
 menu	&Season	&Musim
+#. menu command in the main window
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#. the trailing ... means it opens a window: keep it
+#, machine
+menu	&Settings...	&Tetapan...
 #. menu command in a download's progress window
 #. right-click menu of a download window's tab row: bring back the tabs taken off with "Hide tab"
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
 menu	&Show hidden tabs	Tunjuk tab ter&sembunyi
 #. menu command in the main window
+#. the drop target's menu → Size: its size on the screen
 #. View → Font: the download list's text smaller than the theme's
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
@@ -11048,8 +11960,9 @@ menu	High contrast	Kontras tinggi
 #. View → Draw with: a greyed note under "… didn't start here"; why: another error, written in DDM's log
 menu	It couldn't start: the log says why	Ia tidak dapat dimulakan: log menyatakan sebabnya
 #. menu command in the main window
-#. View → Draw with: a greyed note under "… didn't start here"; why: the window stayed empty, so DDM started again with OpenGL
-menu	Its first frame didn't show within 10 seconds	Bingkai pertamanya tidak muncul dalam 10 saat
+#. View → Draw with: a greyed note under "… didn't start here"; why: the window stayed empty (10 seconds, longer while the computer was very busy), so DDM started again with OpenGL
+#, machine
+menu	Its first frame didn't show in time	Bingkai pertamanya tidak dipaparkan dalam masa yang ditetapkan
 #. menu command in the main window
 #. View → Draw with: a greyed note under "… didn't start here"; why: DDM crashed or was closed while starting with it
 menu	Its last start ended before its first frame	Permulaan terakhirnya berakhir sebelum bingkai pertamanya
@@ -11145,6 +12058,11 @@ menu	options:pair	pilihan:gandingan
 #. the trailing ... means it opens a window: keep it
 #, machine
 menu	Other folder...	Folder lain...
+#. menu command in the main window
+#. the Phones node's right-click menu: opens Options → Remote's pairing window
+#. the trailing ... means it opens a window: keep it
+#, machine
+menu	Pair a phone...	Gandingkan telefon...
 #. menu command in the main window
 #. Send to: the phones paired with DDM (Options → Remote), whose page offers the file to save
 #, machine
@@ -11265,6 +12183,10 @@ menu	Show progress on the &taskbar button	Tunjukkan kemajuan pada butang &bar tu
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
 menu	Show text &labels	Tunjukkan &label teks
+#. menu command in the main window
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#, machine
+menu	Si&ze	Sa&iz
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 menu	Speed &Limiter	Pengehad &Kelajuan

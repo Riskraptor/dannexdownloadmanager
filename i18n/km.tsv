@@ -82,7 +82,7 @@
 #, machine
 @plural	There is {n} more download waiting. Cancel it too?|There are {n} more downloads waiting. Cancel them too?	មានការទាញយក {n} ទៀតកំពុងរង់ចាំ។ តើត្រូវលុបចោលដែរឬទេ?
 #. count in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the last line of a torrent's file list when it holds more files than DDM keeps; {n} how many more
+#. Search: the last line of a torrent's file list when only its first files are known; {n} how many more
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	and {n} more file|and {n} more files	និងឯកសារបន្ថែមទៀត {n}
@@ -151,8 +151,9 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	{n} episode|{n} episodes	ភាគ {n}
-#. count in the Batch download window; count in the Add Metalink window (a Metalink's files to download); count in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); count in the Add torrent window; count in a torrent's Torrent files window (the list's right-click, Torrent → Files...); count in the Link grabber window
+#. count in the Batch download window; count in a dialog box; count in the Add Metalink window (a Metalink's files to download); count in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); count in the Add torrent window; count in a torrent's Torrent files window (the list's right-click, Torrent → Files...); count in the Link grabber window
 #. how many files the pattern gives in all
+#. Preview of a ZIP: how many files it holds
 #. Search: how many files a torrent holds; {n} a number
 #. Link grabber: a package's row: {n} is its number of links
 #. {n} = a number (keep the braces as they are)
@@ -178,6 +179,11 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	{n} file so far|{n} files so far	{n} ឯកសារ រហូតមកដល់ពេលនេះ
+#. count in a dialog box
+#. Preview of a ZIP: in how many folders its files are
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	{n} folder|{n} folders	{n} ថត
 #. count in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
 #. Find subtitles window: how many subtitles were found
 #. {n} = a number (keep the braces as they are)
@@ -207,6 +213,11 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	{n} new item|{n} new items	ធាតុថ្មី {n}
+#. count in the Options window
+#. Options → eD2k, after Update: {n} servers of the server list's {total} were new and added
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	{n} new server added (of {total} in the list).|{n} new servers added (of {total} in the list).	បានបន្ថែមម៉ាស៊ីនមេថ្មី {n} (នៃ {total} ក្នុងបញ្ជី)។
 #. count in the Link grabber window
 #. Link grabber: after the ticked links' size: {n} of them have no size known (yet)
 #. {n} = a number (keep the braces as they are)
@@ -237,12 +248,23 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	{n} peer was found, but it didn't answer.|{n} peers were found, but none answered.	បានរកឃើញមិត្តរួមចំនួន {n} ប៉ុន្តែមិនបានឆ្លើយតបទេ។
+#. count in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. in Download a post: how many photos it holds
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	{n} photo|{n} photos	{n} រូបថត
 #. count in safety.rs
 #. File Properties → Safety, for a folder download (a torrent): {n} programs and archives in it were checked and none is flagged
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	{n} program or archive inside, nothing flagged|{n} programs and archives inside, nothing flagged	កម្មវិធី ឬបណ្ណសារ {n} នៅខាងក្នុង គ្មានអ្វីត្រូវបានដាក់ទង់
+#. count in a dialog box
+#. Preview of a ZIP: how many of its files a password opens
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	{n} protected by a password|{n} protected by a password	{n} ត្រូវបានការពារដោយពាក្យសម្ងាត់
 #. count in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: what a source gave for the search; {n} results
 #. Search: how many results matched; {n} a number
 #. {n} = a number (keep the braces as they are)
 #, machine
@@ -255,6 +277,11 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	{n} selected|{n} selected	{n} បានជ្រើសរើស
+#. count in the main window
+#. after an eD2k server's link (or a server list's): {n} servers were added to the list in Options → eD2k
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	{n} server added to Options → eD2k.|{n} servers added to Options → eD2k.	ម៉ាស៊ីនមេ {n} ត្រូវបានបន្ថែមទៅ ជម្រើស → eD2k។
 #. count in the Options window
 #. {n} = a number (keep the braces as they are)
 #, machine
@@ -263,6 +290,11 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	{n} site saved to the file.|{n} sites saved to the file.	បានរក្សាទុកគេហទំព័រ {n} ទៅឯកសារ។
+#. count in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. in Download a post: how many sounds it holds (a TikTok photo slideshow's music)
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	{n} sound|{n} sounds	{n} សំឡេង
 #. count in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: how many torrents the index on this computer holds; {n} a number
 #. {n} = a number (keep the braces as they are)
@@ -282,6 +314,11 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	{n} tracker: {peers}|{n} trackers: {peers}	{n} ត្រេគឃ័រ: {peers}
+#. count in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. in Download a post: how many videos it holds
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	{n} video|{n} videos	{n} វីដេអូ
 #. count in library.rs
 #. {n} = a number (keep the braces as they are)
 #, machine
@@ -492,6 +529,10 @@
 #. Options → Downloads → Customize "Download progress" dialog: a note under the choices
 #, machine
 	A queue's downloads start with theirs hidden. Show progress in a download's right-click menu, or the tray icon's Downloads in progress, opens one.	ការទាញយកក្នុងជួរចាប់ផ្តើមដោយលាក់បង្អួចវឌ្ឍនភាពរបស់វា។ ជ្រើសរើស បង្ហាញវឌ្ឍនភាព ក្នុងម៉ឺនុយចុចខាងស្តាំនៃការទាញយក ឬ ការទាញយកដែលកំពុងដំណើរការ នៅលើរូបតំណាងថាសប្រព័ន្ធ ដើម្បីបើកវា។
+#. text in the Options window
+#. tooltip of Options → Remote → Files and reach → Relay server; keep "iroh-relay" (the relay server's program) and "iroh" (the library DDM connects with) as they are
+#, machine
+	A relay server of your own (iroh-relay), by its web address. Empty, iroh's public relays are used. A relay only passes encrypted data along.	ម៉ាស៊ីនមេបន្តសញ្ញាផ្ទាល់ខ្លួន (iroh-relay) តាមអាសយដ្ឋានបណ្តាញរបស់វា។ ប្រសិនបើទុកទទេ នឹងប្រើម៉ាស៊ីនមេបន្តសាធារណៈរបស់ iroh។ ម៉ាស៊ីនមេបន្តគ្រាន់តែបញ្ជូនទិន្នន័យដែលបានអ៊ិនគ្រីបតទៅមុខប៉ុណ្ណោះ។
 #. text in crashui.rs
 #. crash report window: what the report is and what Send does
 #, machine
@@ -500,10 +541,18 @@
 #. RSS feeds window, Download rules: shown when there are no rules yet
 #, machine
 	A rule adds the new articles whose titles it matches, as they come.	ច្បាប់មួយបន្ថែមអត្ថបទថ្មីដែលចំណងជើងរបស់វាត្រូវគ្នា នៅពេលដែលពួកវាចូលមក។
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the empty view: where results come from; a magnet link pasted is looked up by itself
+#, machine
+	A search finds what DDM has seen so far. A magnet link pasted here is looked up by itself.	ការស្វែងរកបង្ហាញអ្វីដែល DDM បានឃើញរហូតមកដល់ឥឡូវនេះ។ តំណម៉ាញ់ដែលបិទភ្ជាប់នៅទីនេះនឹងត្រូវស្វែងរកដោយខ្លួនឯង។
 #. text in errors.rs
 #. an error: a server on this computer redirected the download to the internet, which would not go through the chosen network adapter; {adapter} its name
 #, machine
 	a server on this computer sent the download elsewhere, which would not go through {adapter}	ម៉ាស៊ីនមេនៅលើកុំព្យូទ័រនេះបានផ្ញើការទាញយកទៅកន្លែងផ្សេង ដែលនឹងមិនឆ្លងកាត់ {adapter} ទេ។
+#. text in the Options window
+#. Options → eD2k: the tooltip of the box where a server is typed
+#, machine
+	A server's address and port, as host:port (203.0.113.5:4661).	អាសយដ្ឋាន និងច្រករបស់ម៉ាស៊ីនមេ ក្នុងទម្រង់ host:port (203.0.113.5:4661)។
 #. message or event log entry in the main window
 #. tooltip on the disabled Rename box for a single-file torrent
 #, machine
@@ -559,7 +608,8 @@
 #. tab title: the user's debrid service accounts (Real-Debrid…)
 #, machine
 	Accounts	គណនី
-#. text in remote.rs
+#. button in the Options window; text in remote.rs
+#. button: add the server typed to the list
 #. remote control page (on a phone): button: add the download
 #, machine
 	Add	បន្ថែម
@@ -606,6 +656,19 @@
 #. RSS feeds window: button that subscribes to the feed whose address is typed
 #, machine
 	Add feed	បន្ថែម​មតិព័ត៌មាន
+#. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. the title of the file picker the Dannex Player's playlist opens (its Add files... button)
+#, machine
+	Add files to the playlist	បញ្ចូលឯកសារទៅក្នុងបញ្ជីចាក់
+#. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. the Dannex Player's playlist, its button: adds video or sound files to the list (the system's file picker opens)
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Add files...	បញ្ចូលឯកសារ...
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); button in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page's button: adds the Torznab indexer typed above
+#, machine
+	Add indexer	បន្ថែមអ្នកផ្តល់ឃ្លាំងទិន្នន័យ
 #. text in the Options window
 #. Options → Downloads: an address already in the list added again: added as a new download that replaces the file
 #, machine
@@ -641,6 +704,10 @@
 #. text in extension.rs
 #, machine
 	Add the free extension: files you download in your browser come here, and videos get a Download button.	បន្ថែមផ្នែកបន្ថែមឥតគិតថ្លៃ៖ ឯកសារដែលអ្នកទាញយកនៅក្នុងកម្មវិធីរុករករបស់អ្នកនឹងមកទីនេះ ហើយវីដេអូនឹងទទួលបានប៊ូតុងទាញយក។
+#. text in the Options window
+#. Options → eD2k: label above the box for a server list's web address (a server.met file)
+#, machine
+	Add the servers of a server list (server.met) at:	បន្ថែមបញ្ជីម៉ាស៊ីនមេ (server.met) តាមអាសយដ្ឋាន៖
 #. text in rssdlg.rs
 #. RSS feeds window, Download rules: add the torrents to the list without starting them
 #, machine
@@ -769,7 +836,7 @@
 #, machine
 	Algeria	អាល់ហ្សេរី
 #. text in library.rs; text in remote.rs; text in the Link grabber window
-#. Library: the header's first tab, every shelf at once; keep it short
+#. Library: the filter's first choice and the list's heading: every video and song, each once; keep it short
 #. remote control page (on a phone): tab: every download
 #. Link grabber: the filter button showing links of every kind
 #, machine
@@ -842,6 +909,10 @@
 #. crash report window: the same problem has an issue on GitHub already; {number} and {title} are the issue's
 #, machine
 	Already reported as issue #{number}: {title}	បានរាយការណ៍រួចហើយជាបញ្ហា #{number}៖ {title}
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the sources asked beside the index; {list} "Internet Archive (3 results), Jackett (failed: no answer)"
+#, machine
+	Also asked: {list}	ក៏បានសួរ៖ {list}
 #. checkbox in crashui.rs
 #. crash report window: checkbox; the .dmp file holds what DDM had in memory
 #, machine
@@ -849,6 +920,13 @@
 #. text in a dialog box
 #, machine
 	Also delete the file from disk	ក៏លុបឯកសារចេញពីថាសផងដែរ
+#. text in the Options window
+#. Options → Remote → aria2 programs: check box (off by default): accept them from other devices on the local network too, not only this computer
+#, machine
+	Also from other devices on the local network	ក៏ពីឧបករណ៍ផ្សេងទៀតនៅលើបណ្តាញមូលដ្ឋានផងដែរ
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#, machine
+	Also search	ក៏ស្វែងរក
 #. checkbox in the Options window
 #, machine
 	Also take files the browser would open (PDF, music, video)	យកឯកសារដែលកម្មវិធីរុករកនឹងបើកផងដែរ (PDF, តន្ត្រី, វីដេអូ)
@@ -965,8 +1043,9 @@
 #. OpenSubtitles window: label of the box for the person's own OpenSubtitles API key
 #, machine
 	API key	កូនសោ API
-#. text in the Options window
+#. text in the Options window; text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Options → Virus checking: label before the user's own VirusTotal API key
+#. Search: the settings page: an indexer's API key (a box follows; kept in the system's keychain)
 #, machine
 	API key:	កូនសោ API:
 #. text in the theme picker (View → Theme → Choose a theme...)
@@ -976,7 +1055,8 @@
 #. text in the dates and times (the Scheduler window, the download list, Statistics)
 #, machine
 	April	មេសា
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 #, machine
 	Arabic	អារ៉ាប់
 #. text in the Add torrent window
@@ -1011,6 +1091,19 @@
 #. Options → Virus checking: label before the antivirus program's arguments; [FILE] is written as is (it stands for the downloaded file)
 #, machine
 	Arguments ([FILE] is the downloaded file):	អាគុយម៉ង់ ([FILE] គឺជាឯកសារដែលបានទាញយក)៖
+#. window title in the Options window
+#. window title: Options → Remote → aria2 programs... (AriaNg and the browser add-ons made for the aria2 download program send downloads to DDM); keep "aria2" as it is
+#, machine
+	aria2 programs	កម្មវិធី aria2
+#. text in the Options window
+#. Options → Remote: link opening aria2 programs (AriaNg and aria2's browser add-ons send downloads to DDM); keep "aria2" as it is
+#. the trailing ... means it is still going on: keep it
+#, machine
+	aria2 programs...	កម្មវិធី aria2...
+#. text in the Options window
+#. Options → Remote → aria2 programs: what it does; keep "AriaNg" and "aria2" as they are
+#, machine
+	AriaNg and aria2's browser add-ons connect to DDM as they would to aria2: give them this address and the secret below.	AriaNg និងផ្នែកបន្ថែមកម្មវិធីរុករករបស់ aria2 ភ្ជាប់ទៅ DDM ដូចទៅ aria2៖ ផ្តល់ឱ្យពួកវានូវអាសយដ្ឋាននេះ និងលេខសម្ងាត់ខាងក្រោម។
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -1046,6 +1139,10 @@
 #, machine
 	Ask before a download would pass a cap	សួរមុនពេលការទាញយកលើសកម្រិត
 #. text in the Options window
+#. Options → Remote → Files and reach: check box (on by default): DDM asks before taking a very large file from a phone, or one that would nearly fill the drive
+#, machine
+	Ask before a file over 4 GB or one that nearly fills the drive	សួរមុនទាញយកឯកសារលើស 4 GB ឬឯកសារដែលស្ទើរតែពេញថាសខ្ទុកទិន្នន័យ
+#. text in the Options window
 #. Options → Remote → Files and reach → Files from phones go to: DDM asks where to save each file when it came
 #, machine
 	Ask each time	សួររាល់ពេល
@@ -1068,6 +1165,10 @@
 #. Options → Downloads: what DDM does when an address already in the list is added again: ask each time
 #, machine
 	Ask what to do	សួរថាត្រូវធ្វើអ្វី
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page: what the sources beside the DHT are (the Internet Archive's legal torrents, the person's own indexers); DDM only asks them, shares nothing
+#, machine
+	Asked beside the index when you search, off until you choose them. DDM only asks them what you typed.	សួរនៅក្បែរលទ្ធផលពេលអ្នកស្វែងរក ដែលមិនដំណើរការរហូតដល់អ្នកជ្រើសរើសវា។ DDM គ្រាន់តែសួរពួកវាអំពីអ្វីដែលអ្នកបានវាយប៉ុណ្ណោះ។
 #. message or event log entry in the main window
 #. event log entry: the torrent's trackers were asked for peers again (Reannounce)
 #, machine
@@ -1096,12 +1197,21 @@
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Asking VirusTotal...	កំពុងសួរ VirusTotal...
+#. text in phones.rs
+#. a file from a phone: DDM asks the person whether to take it (a very large file, a nearly full drive); {device} = the phone's name
+#, machine
+	Asking whether to take it from {device}	កំពុងសួរថាតើទទួលយកពី {device} ឬទេ
 #. text in the Options window; text in a download's progress window
 #. Options → DNS settings: the test is running
 #. a tracker's status in a torrent's Trackers tab while DDM asks it
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Asking...	កំពុងសួរ...
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: a source (an indexer, the Internet Archive) still being asked
+#. the trailing ... means it is still going on: keep it
+#, machine
+	asking...	កំពុងសួរ...
 #. text in the Scheduler's download limits
 #. {mb} and {hours} are input boxes, drawn where they stand in the translation; keep the one line break: the second line sits under the first box
 #. {mb} = a number of megabytes; {hours} = a number of hours (keep the braces as they are)
@@ -1163,6 +1273,10 @@
 #. remote control page (on a phone): category choice: the category follows the file's type
 #, machine
 	Automatic (by file type)	ស្វ័យប្រវត្តិ (តាមប្រភេទឯកសារ)
+#. text in the Options window
+#. Options → Remote check box (off by default): the automation API, programs on this computer (scripts, the command line, AI assistants) list and control the downloads; keep "API" and DDM as they are
+#, machine
+	Automation API: let programs on this computer control DDM	API ស្វ័យប្រវត្តិកម្ម៖ អនុញ្ញាតឱ្យកម្មវិធីនៅលើកុំព្យូទ័រនេះគ្រប់គ្រង DDM
 #. text in the speed graphs (a download's progress window, the main window's status bar)
 #. progress window, under the speed graph: label before its average speed while it ran
 #, machine
@@ -1171,6 +1285,11 @@
 #. Statistics, row title: the average speed while downloads were receiving data
 #, machine
 	Average speed	ល្បឿនមធ្យម
+#. text in phones.rs
+#. a paired phone isn't reachable; {time} = when it was last seen (a date and time)
+#. {time} = a time of day (keep the braces as they are)
+#, machine
+	away since {time}	មិនស្ថិតនៅតាំងពី {time}
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -1238,6 +1357,10 @@
 #. a country's name (where a download's server is)
 #, machine
 	Bhutan	ប៊ូតាន
+#. text in library.rs
+#. Library: the sort drop-down: the biggest files first
+#, machine
+	Biggest first	ធំបំផុតមុន
 #. text in a download's Properties window
 #. File Properties → Server, for a torrent: it comes from the people sharing it, not from one server
 #, machine
@@ -1246,6 +1369,10 @@
 #. Torrent settings: the address of an IP blocklist (empty: none)
 #, machine
 	Block the addresses in this list (P2P or eMule format):	ទប់ស្កាត់អាសយដ្ឋាននៅក្នុងបញ្ជីនេះ (ទម្រង់ P2P ឬ eMule):
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: a tag in the details pane: the torrent was made from a Blu-ray disc
+#, machine
+	Blu-ray	ប្លូរ៉េ
 #. text in the theme picker (View → Theme → Choose a theme...)
 #. an accent colour's name (View → Theme → Choose a theme...)
 #, machine
@@ -1351,6 +1478,14 @@
 #. Link grabber, a link's status: the server asked to try later (429, 503)
 #, machine
 	Busy, try later	រវល់ សូមព្យាយាមនៅពេលក្រោយ
+#. text in the Options window
+#. Options → General → Download panels: before the list of the download button's color schemes (like the system, light, dark)
+#, machine
+	Button look:	រូបរាងប៊ូតុង៖
+#. text in the Options window
+#. Options → General → Download panels: before the list of sizes of the download button
+#, machine
+	Button size:	ទំហំប៊ូតុង៖
 #. text in the toolbar and its Customize toolbar window (View → Toolbar)
 #. in Customize toolbar, above the list of buttons (ticked: shown on the toolbar)
 #, machine
@@ -1361,6 +1496,10 @@
 #. message or event log entry in the main window
 #, machine
 	by Link grabber	តាមរយៈ Link grabber
+#. text in library.rs
+#. Library: the sort drop-down: by title, A to Z
+#, machine
+	By name	តាមឈ្មោះ
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. a download's log: "Added by Site grabber"
 #, machine
@@ -1369,6 +1508,10 @@
 #. a country's name (where a download's server is)
 #, machine
 	Cabo Verde	កាបូវែរ
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: a torrent filmed with a camera in a cinema (its picture and sound are poor)
+#, machine
+	Cam copy	ច្បាប់ចម្លងពីរោងភាពយន្ត
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -1397,7 +1540,9 @@
 #. a country's name (where a download's server is)
 #, machine
 	Canada	កាណាដា
-#. button in after.rs; button in the Batch download window; button in categories.rs; text in the Checksum window; button in a dialog box; button in extracting archives (a download's log, the Archive password window); button in the Find window; button in gallerydlg.rs; button in langpick.rs; button in the Add Metalink window (a Metalink's files to download); text in the File missing window (a finished download whose file was deleted or moved); button in the Options window; button in a download's progress window; button in refresh.rs; text in remote.rs; button in the Scheduler window; button in the Site grabber window (Tasks → Run site grabber); button in the Subscriptions window (Tasks → Subscriptions...); button in the toolbar and its Customize toolbar window (View → Toolbar); button in the Add torrent window; button in the Download video window; text in the Link grabber window; text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
+#. button in after.rs; button in the main window; button in the Batch download window; button in categories.rs; text in the Checksum window; button in a dialog box; button in extracting archives (a download's log, the Archive password window); button in the Find window; button in gallerydlg.rs; button in langpick.rs; button in the Add Metalink window (a Metalink's files to download); text in the File missing window (a finished download whose file was deleted or moved); button in the Options window; button in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...); button in a download's progress window; button in refresh.rs; text in remote.rs; button in the Scheduler window; button in the Site grabber window (Tasks → Run site grabber); button in the Subscriptions window (Tasks → Subscriptions...); button in the toolbar and its Customize toolbar window (View → Toolbar); button in the Add torrent window; button in the Download video window; text in the Link grabber window; text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
+#. the Phones view: button: stop sending this to that phone
+#. the window of a file coming from a phone: button: stop receiving it (what came is deleted)
 #. button: stop checking for updates
 #. button: stop downloading the update
 #, machine
@@ -1476,7 +1621,7 @@
 #, machine
 	Change	ផ្លាស់ប្ដូរ
 #. button in a dialog box
-#. the notice of a file from a phone: button: move the file to another folder (chosen with the system's folder picker)
+#. the window of a file from a phone: button: move the file to another folder (chosen with the system's folder picker)
 #. the trailing ... means it opens a window: keep it
 #, machine
 	Change folder...	ផ្លាស់ប្តូរថតឯកសារ...
@@ -1518,7 +1663,6 @@
 #, machine
 	Check for updates at every start	ពិនិត្យមើលបច្ចុប្បន្នភាពរាល់ពេលចាប់ផ្ដើម
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); button in the Subscriptions window (Tasks → Subscriptions...)
-#. Search: the details pane's link: asks the DHT now how many share the torrent
 #. Subscriptions window: button that checks the selected subscription (or all of them, none selected) for new items now
 #, machine
 	Check now	ពិនិត្យឥឡូវនេះ
@@ -1526,10 +1670,18 @@
 #. File Properties: button that opens the file's page on VirusTotal's site by its SHA-256 (nothing is uploaded); VirusTotal is a name
 #, machine
 	Check on VirusTotal	ពិនិត្យនៅលើ VirusTotal
+#. text in phones.rs
+#. a file from a phone was checked against the phone's own checksum: it is the same file
+#, machine
+	checked	បានពិនិត្យ
 #. text in the Options window
 #. tooltip of the close-setting: checked keeps DDM running when the window closes, in the notification area when available or else the taskbar; downloads continue; unchecked closing quits
 #, machine
 	Checked, closing the window keeps DDM running: it hides in the notification area when available, or minimizes to the taskbar otherwise, and downloads continue; unchecked, closing quits DDM	នៅពេលធីក ការបិទបង្អួចនឹងរក្សា DDM ឱ្យដំណើរការ៖ វានឹងលាក់នៅក្នុងតំបន់ជូនដំណឹង ប្រសិនបើមាន ឬបង្រួមទៅរបារភារកិច្ច បើមិនដូច្នោះទេ ហើយការទាញយកនឹងបន្ត។ នៅពេលមិនធីក ការបិទបង្អួចនឹងចេញពី DDM។
+#. text in the Options window
+#. tooltip of Options → Remote → "Automation API: let programs on this computer control DDM"; keep "dannexdownloadmanager-cli", MCP and DDM as they are
+#, machine
+	Checked, scripts, dannexdownloadmanager-cli and AI assistants (through DDM's MCP server) can list and search your downloads, start, pause and delete them, and start or stop queues. Adding a link works either way.	បានពិនិត្យ សគ្រីប dannexdownloadmanager-cli និងជំនួយការ AI (តាមរយៈម៉ាស៊ីនមេ MCP របស់ DDM) អាចរាយការណ៍ និងស្វែងរកការទាញយករបស់អ្នក ចាប់ផ្តើម បញ្ឈប់ និងលុបវា ហើយចាប់ផ្តើម ឬបញ្ឈប់បញ្ជីជាប់គ្នា។ ការបន្ថែមតំណអាចធ្វើបានក្នុងទាំងពីរវិធី។
 #. message or event log entry in the main window
 #. event log entry after Recheck: {have} and {total} are sizes ("1.2 GB of 4 GB there")
 #, machine
@@ -1543,7 +1695,7 @@
 #, machine
 	Checking for updates...	កំពុងពិនិត្យមើលបច្ចុប្បន្នភាព...
 #. text in gallerydlg.rs
-#. in Download a gallery, while gallery-dl checks the address (offline)
+#. in Download a gallery, while DDM checks the address (offline)
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Checking the address...	កំពុងពិនិត្យអាសយដ្ឋាន...
@@ -1566,8 +1718,9 @@
 #. a torrent's status while its files are read and checked; {percent} is how much is checked, e.g. "42%"
 #, machine
 	Checking {percent}	កំពុងពិនិត្យ {percent}
-#. text in the Checksum window; text in a dialog box; text in safety.rs; text in the Subscriptions window (Tasks → Subscriptions...); text in the Link grabber window
+#. text in the Checksum window; text in a dialog box; text in phones.rs; text in safety.rs; text in the Subscriptions window (Tasks → Subscriptions...); text in the Link grabber window
 #. Download File Info, where the file's size will show: DDM is asking the server for the file's name and size (short: the column is about 90 pixels wide)
+#. a file from a phone: every byte came; its checksum is being checked before it takes its name
 #. File Properties → Safety, while the finished file is being looked at
 #. Subscriptions window, Last check column: being checked now
 #. the trailing ... means it is still going on: keep it
@@ -1581,7 +1734,8 @@
 #. a country's name (where a download's server is)
 #, machine
 	China	ចិន
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 #, machine
 	Chinese	ចិន
 #. text in remote.rs
@@ -1591,6 +1745,10 @@
 #. text in langpick.rs
 #, machine
 	Choose a language	ជ្រើសរើសភាសា
+#. text in helpers.rs
+#. Helpers: file picker title: a program of the person's for one line; {what} = the line's name (Videos from pages, Joining and converting, Galleries)
+#, machine
+	Choose a program: {what}	ជ្រើសរើសកម្មវិធី៖ {what}
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber, first page's explanation
 #, machine
@@ -1646,10 +1804,6 @@
 #. tooltip of the arrow beside the toolbar's Stop Queue button: a menu of the queues to stop
 #, machine
 	Choose the queue to stop	ជ្រើសរើសជួរដែលត្រូវបញ្ឈប់
-#. text in helpers.rs
-#. {name} = a file name (keep the braces as they are)
-#, machine
-	Choose {name}	ជ្រើសរើស {name}
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -1769,6 +1923,10 @@
 #. theme picker: the lists' rows taller, with more room around their text
 #, machine
 	Comfortable	ទូលាយ
+#. message or event log entry in the main window
+#. the Phones view's heading: files coming from the phones now (and those saved today)
+#, machine
+	Coming from the phones	មកពីទូរស័ព្ទ
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -1813,6 +1971,11 @@
 #. a country's name (where a download's server is)
 #, machine
 	Congo	កុងហ្គោ
+#. text in ed2k.rs
+#. File Properties → Server: DDM is logging in to an eD2k server
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Connecting to an eD2k server...	កំពុងភ្ជាប់ទៅម៉ាស៊ីនមេ eD2k...
 #. text in the Options window
 #. Options → Remote → Pair with DDM: connecting to the computer picked; {device} = its name
 #. the trailing ... means it is still going on: keep it
@@ -1827,8 +1990,9 @@
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Connecting...	កំពុងភ្ជាប់...
-#. text in the Options window
+#. text in the Options window; group box title in the Options window
 #. tab title: connection settings
+#. Options → eD2k: group box title
 #, machine
 	Connection	ការតភ្ជាប់
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
@@ -1880,7 +2044,7 @@
 #, machine
 	Converted to {target}: {file}	បានបម្លែងទៅជា {target}៖ {file}
 #. text in after.rs
-#. a conversion can't run on Linux and macOS without the system's ffmpeg
+#. a conversion can't run on Linux and macOS without the system's converting package (keep its name as written)
 #, machine
 	Converting needs ffmpeg: install it with your system's package manager	ការបម្លែងត្រូវការ ffmpeg៖ សូមដំឡើងវាដោយកម្មវិធីគ្រប់គ្រងកញ្ចប់នៃប្រព័ន្ធរបស់អ្នក
 #. text in after.rs
@@ -1897,7 +2061,7 @@
 #, machine
 	Cook Islands	កោះឃុក
 #. group box title in the Options window
-#. Options → Sites Logins: group box title: yt-dlp signs in to video sites with a browser's cookies
+#. Options → Sites Logins: group box title: DDM signs in to video sites with a browser's cookies
 #, machine
 	Cookies for video sites	ខូគីសម្រាប់គេហទំព័រវីដេអូ
 #. text in the Site grabber window (Tasks → Run site grabber)
@@ -2076,6 +2240,7 @@
 #, machine
 	Dannex Download Manager is running the queue "{queue}"	Dannex Download Manager កំពុងដំណើរការជួរ «{queue}»
 #. text in Torrent settings (which program opens .torrent files and magnet links)
+#. Options → eD2k, under "Open eD2k links with Dannex Download Manager": the system does so now
 #. Torrent settings, under "Open magnet links and .torrent files with Dannex Download Manager": the system does so now
 #, machine
 	Dannex Download Manager opens them now.	Dannex Download Manager បានបើកវាឥឡូវនេះ។
@@ -2113,7 +2278,8 @@
 #. {error} = an error message (keep the braces as they are)
 #, machine
 	Dannex Player couldn't be installed: {error}	មិនអាចដំឡើង Dannex Player (កម្មវិធីចាក់) បានទេ៖ {error}
-#. text in the theme picker (View → Theme → Choose a theme...)
+#. text in the Options window; text in the theme picker (View → Theme → Choose a theme...)
+#. Options → General → Download panels: the download button's colors: dark
 #. theme picker: the theme's dark side
 #, machine
 	Dark	ងងឹត
@@ -2150,13 +2316,25 @@
 #. Update now failed (headline); {folder} is DDM's folder, like "C:\\Program Files\\Dannex Download Manager"
 #, machine
 	DDM can't change its folder ({folder}).	DDM មិនអាចផ្លាស់ប្តូរថតរបស់វា ({folder}) បានទេ។
+#. message or event log entry in the main window
+#. a gallery download's error: DDM hasn't got the helper program for galleries yet; Add URL with a gallery's address gets it
+#, machine
+	DDM can't download galleries yet (Add URL with a gallery's address sets it up)	DDM មិនទាន់អាចទាញយកវិចិត្រសាលបានទេ (បន្ថែម URL ជាមួយអាសយដ្ឋានវិចិត្រសាល ដើម្បីដំឡើងវា)
+#. message or event log entry in the main window
+#. a video download's error: DDM hasn't got the helper program for videos yet; Tasks → Download video from a page gets it
+#, machine
+	DDM can't download videos yet (Tasks → Download video from a page sets it up)	DDM មិនទាន់អាចទាញយកវីដេអូបានទេ (ភារកិច្ច → ទាញយកវីដេអូពីទំព័រ ដើម្បីដំឡើងវា)
 #. text in gallerydlg.rs
 #, machine
 	DDM can't read this address as a gallery. Add it as a file instead (Add URL).	DDM មិនអាចអានអាសយដ្ឋាននេះជាវិចិត្រសាលបានទេ។ សូមបន្ថែមវាជាឯកសារជំនួស (បន្ថែម URL)។
 #. text in the Download video window
-#. the Download video window: yt-dlp couldn't read the cookies of the browser chosen in Options (Chrome, Edge...), which holds them while it runs; {browser} = its name
+#. the Download video window: DDM couldn't read the cookies of the browser chosen in Options (Chrome, Edge...), which holds them while it runs; {browser} = its name
 #, machine
 	DDM can't read {browser}'s cookies while {browser} is open. Close {browser} and look the page up again, or choose Firefox in Options → Sites Logins.	DDM មិនអាចអានខូគីរបស់ {browser} បានទេ ខណៈពេល {browser} កំពុងបើក។ សូមបិទ {browser} ហើយរកទំព័រម្តងទៀត ឬជ្រើសរើស Firefox នៅក្នុង ជម្រើស → ការចូលគេហទំព័រ។
+#. text in errors.rs
+#. Helpers: error: the program the person chose for this line doesn't answer as DDM needs
+#, machine
+	DDM can't use this program for that	DDM មិនអាចប្រើកម្មវិធីនេះសម្រាប់ការនោះបានទេ
 #. text in remote.rs
 #. remote control page (on a phone): the address typed isn't one DDM downloads (not http, https, ftp or magnet)
 #, machine
@@ -2182,7 +2360,7 @@
 #, machine
 	DDM couldn't read this video. Try again later, or from the Download video button over the video in your browser; the log has the details.	DDM មិនអាចអានវីដេអូនេះបានទេ។ សូមព្យាយាមម្តងទៀតនៅពេលក្រោយ ឬពីប៊ូតុង ទាញយកវីដេអូ លើវីដេអូនៅក្នុងកម្មវិធីរុករករបស់អ្នក។ កំណត់ហេតុមានព័ត៌មានលម្អិត។
 #. text in the Download video window
-#. the Download video window: yt-dlp couldn't read the cookies of the browser chosen in Options; {browser} = its name, {error} = yt-dlp's words
+#. the Download video window: DDM couldn't read the cookies of the browser chosen in Options; {browser} = its name, {error} = why, in English
 #. {error} = an error message (keep the braces as they are)
 #, machine
 	DDM couldn't read {browser}'s cookies: {error}	DDM មិនអាចអានខូគីរបស់ {browser} បានទេ៖ {error}
@@ -2203,10 +2381,18 @@
 #. remote control page (on a phone): what was shared holds no address DDM downloads
 #, machine
 	DDM found no link in what was shared.	DDM រកមិនឃើញតំណក្នុងអ្វីដែលបានចែករំលែកទេ។
+#. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. in Download a post: neither a photo nor a video was found at its address
+#, machine
+	DDM found no photo or video at this address. The post may have been deleted, or be private.	DDM រកមិនឃើញរូបថត ឬវីដេអូនៅអាសយដ្ឋាននេះទេ។ ប្រហែលជាប្រកាសនេះត្រូវបានលុប ឬជាប្រកាសឯកជន។
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the settings page: DDM hosts nothing, shares no index, shows what is on the DHT; downloading is the person's choice and responsibility (some things may be unlawful where they live)
 #, machine
 	DDM hosts nothing and shares nothing: it shows what the DHT has. Some of it may be unlawful to download where you live; what you download is your choice.	DDM មិនផ្ទុក និងមិនចែករំលែកអ្វីទេ៖ វាបង្ហាញអ្វីដែល DHT មាន។ ខ្លះអាចខុសច្បាប់ក្នុងការទាញយកនៅកន្លែងរបស់អ្នក ហើយអ្វីដែលអ្នកទាញយកគឺជាជម្រើសរបស់អ្នក។
+#. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. in Download a post, before DDM has its helper programs (it gets them by itself, in the background)
+#, machine
+	DDM is getting ready to read posts. Try again in a moment.	DDM កំពុងរៀបចំអានប្រកាស។ សូមព្យាយាមម្តងទៀតបន្តិចក្រោយ។
 #. text in remote.rs
 #. remote control page (on a phone): DDM is installed on the phone as an app; "Share" and "Dannex" as the phone shows them
 #, machine
@@ -2220,6 +2406,10 @@
 #, machine
 	DDM is reading the torrent: it joins the list in a moment.	DDM កំពុងអានថូរ៉ង់៖ វានឹងចូលបញ្ជីក្នុងពេលបន្តិចទៀត។
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: no DHT node answers: what may help
+#, machine
+	DDM keeps asking. Check that this computer is online; a firewall or the network may block BitTorrent's UDP traffic. The torrents found before can still be searched.	DDM កំពុងបន្តសាកល្បង។ សូមពិនិត្យថាកុំព្យូទ័រនេះភ្ជាប់អ៊ីនធឺណិត; ភ្លើងការពារ ឬបណ្តាញអាចទប់ស្កាត់ចរាចរ UDP របស់ BitTorrent។ ធារណៈដែលបានរកឃើញមុនហើយ នៅតែអាចស្វែងរកបាន។
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the settings page, what it does: DDM reads the public BitTorrent DHT (nodes say which torrents they track, peers give their names and files), keeps what it finds on this computer and searches there
 #, machine
 	DDM looks at the public BitTorrent DHT: its nodes say which torrents they track, and their peers give each one's name and files. DDM keeps what it finds on this computer and searches there.	DDM មើលទៅ DHT សាធារណៈរបស់ BitTorrent៖ ថ្នាំងរបស់វាប្រាប់ថាតើ torrent ណាខ្លះដែលពួកគេតាមដាន ហើយ peer របស់ពួកគេផ្តល់ឈ្មោះ និងឯកសាររបស់ torrent នីមួយៗ។ DDM រក្សាទុកអ្វីដែលវារកឃើញនៅលើកុំព្យូទ័រនេះ ហើយស្វែងរកនៅទីនោះ។
@@ -2231,10 +2421,17 @@
 #. remote control page (on a phone): no pairing code is shown in DDM; "Pair a device" is DDM's button
 #, machine
 	DDM shows no code now. Click Pair a device there first.	DDM មិនបង្ហាញលេខកូដឥឡូវនេះទេ។ សូមចុច ផ្គូផ្គងឧបករណ៍ នៅទីនោះជាមុនសិន។
+#. text in the Options window
+#. Options → Sites Logins → Cookies for video sites: the tooltip of its choices
+#, machine
+	DDM signs in to video sites with this browser's cookies, read from its files on this computer only. Used when the browser's extension didn't pass the page's own: a pasted address, a playlist.	DDM ចូលគណនីនៅគេហទំព័រវីដេអូដោយប្រើខូឃីរបស់កម្មវិធីរុករកនេះ ដែលអានពីឯកសាររបស់វានៅលើកុំព្យូទ័រនេះតែប៉ុណ្ណោះ។ ប្រើនៅពេលផ្នែកបន្ថែមរបស់កម្មវិធីរុករកមិនបានផ្ញើទំព័របច្ចុប្បន្ន ដូចជាអាសយដ្ឋានដែលបានបិទភ្ជាប់ ឬបញ្ជីចាក់។
 #. text in extension.rs
 #. a check of Test browser integration: Options → General → Take downloads from web browsers is ticked
 #, machine
 	DDM takes downloads from web browsers	DDM ទទួលការទាញយកពីកម្មវិធីរុករកគេហទំព័រ
+#. message or event log entry in the main window
+#, machine
+	DDM takes links to files, servers and server lists	DDM ទទួលតំណភ្ជាប់ទៅឯកសារ ម៉ាស៊ីនមេ និងបញ្ជីម៉ាស៊ីនមេ
 #. message or event log entry in the main window
 #. the kind of file View → Theme → Export this theme writes
 #, machine
@@ -2315,6 +2512,10 @@
 #. Subscriptions window, State column: deleted to keep the subscription's last files
 #, machine
 	Deleted	បានលុប
+#. text in phones.rs
+#. a file sent to a phone: every byte went; the phone hasn't said it saved it yet
+#, machine
+	Delivered	បានបញ្ជូន
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -2348,6 +2549,10 @@
 #. Batch download: label before a number box: how many digits each number has, with zeros in front (3: 001, 002...)
 #, machine
 	Digits	ខ្ទង់
+#. text in phones.rs
+#. how a file comes from a phone away from home: straight between the two over the internet, no relay
+#, machine
+	directly over the internet	តាមអ៊ីនធឺណិតដោយផ្ទាល់
 #. text in errors.rs
 #. {error} = an error message (keep the braces as they are)
 #, machine
@@ -2453,9 +2658,13 @@
 #, machine
 	Download "{name}" again from the start? A finished file is replaced when the new download completes.	ទាញយក "{name}" ម្តងទៀតពីដំបូង? ឯកសារដែលបានបញ្ចប់នឹងត្រូវបានជំនួសនៅពេលការទាញយកថ្មីបានបញ្ចប់។
 #. window title in gallerydlg.rs
-#. window title: download an image gallery's files (gallery-dl)
+#. window title: download an image gallery's files
 #, machine
 	Download a gallery	ទាញយកវិចិត្រសាល
+#. window title in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. window title: download every photo and video of a social site's post (Facebook, Instagram, X, TikTok…)
+#, machine
+	Download a post	ទាញយកប្រកាស
 #. button in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber button: add every file found to the download list
 #, machine
@@ -2500,7 +2709,7 @@
 #. the Scheduler's page (and checkbox) that caps how much is downloaded in a time
 #, machine
 	Download limits	ដែនកំណត់ការទាញយក
-#. button in gallerydlg.rs; button in the Add Metalink window (a Metalink's files to download); button in the Add torrent window; button in the Download video window
+#. button in gallerydlg.rs; button in the Add Metalink window (a Metalink's files to download); button in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...); button in the Add torrent window; button in the Download video window
 #, machine
 	Download Now	ទាញយកឥឡូវ
 #. text in the Link grabber window
@@ -2589,18 +2798,22 @@
 #, machine
 	Downloading and verifying the gallery helper...	កំពុងទាញយក និងផ្ទៀងផ្ទាត់កម្មវិធីជំនួយវិចិត្រសាល...
 #. text in helpers.rs
-#. Video helpers: DDM's own yt-dlp is being downloaded
+#. Video helpers: DDM's own copy of this helper is being downloaded
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Downloading DDM's own copy...	កំពុងទាញយកច្បាប់ចម្លងរបស់ DDM...
 #. text in gallerydlg.rs
-#. in Download a gallery, before gallery-dl is installed
+#. in Download a gallery, before the gallery helper is installed
 #, machine
 	Downloading galleries needs a free helper program (about 23 MB, checked against its signature).	ការទាញយកវិចិត្រសាលត្រូវការកម្មវិធីជំនួយឥតគិតថ្លៃ (ប្រហែល 23 MB ដែលត្រូវបានពិនិត្យជាមួយហត្ថលេខារបស់វា)។
 #. text in gallerydlg.rs
 #. in Download a gallery, on macOS and Linux other than x86-64 (no build to install)
 #, machine
 	Downloading galleries needs the free helper program gallery-dl: install it with your system's packages (Homebrew, pip), then choose it in Helpers.	ការទាញយកវិចិត្រសាលត្រូវការកម្មវិធីជំនួយឥតគិតថ្លៃ gallery-dl៖ សូមដំឡើងវាតាមកញ្ចប់របស់ប្រព័ន្ធរបស់អ្នក (Homebrew, pip) រួចជ្រើសរើសវានៅក្នុង កម្មវិធីជំនួយ។
+#. text in a download's progress window
+#. progress window, a video's line: only the part of the video chosen (From / To in Download video) is downloaded and cut
+#, machine
+	Downloading the chosen part of the video	កំពុងទាញយកផ្នែកវីដេអូដែលបានជ្រើស
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. Check for updates, while Update now downloads; {percent} like "42%"
 #, machine
@@ -2686,6 +2899,31 @@
 #. a country's name (where a download's server is)
 #, machine
 	Ecuador	អេក្វាឌ័រ
+#. text in the Options window
+#. tab title: the eD2k network (eD2k links' downloads: servers, port, sharing)
+#, machine
+	eD2k	eD2k
+#. text in the Options window
+#. Options → eD2k: the tooltip of the upload limit
+#, machine
+	eD2k clients send faster to those who share: the parts of a file DDM has are shared while it downloads, at most this fast.	ម៉ាស៊ីនភ្ញៀវ eD2k ផ្ញើលឿនជាងដល់អ្នកដែលចែករំលែក៖ ផ្នែកនៃឯកសារដែល DDM មាន ត្រូវបានចែករំលែកខណៈពេលទាញយក ក្នុងល្បឿនអតិបរមាតាមនេះ។
+#. message or event log entry in the main window
+#. title of the message about an eD2k link DDM couldn't use
+#, machine
+	eD2k link	តំណ eD2k
+#. group box title in the Options window
+#. Options → eD2k: group box title
+#, machine
+	eD2k links	តំណ eD2k
+#. text in ed2k.rs; page title in the Options window
+#. File Properties → Server, for an eD2k download that isn't running: it comes from the eD2k network's clients, not from one server
+#. Options page title: the eD2k network (eMule's, the server and client protocols DDM downloads eD2k links with)
+#, machine
+	eD2k network	បណ្តាញ eD2k
+#. message or event log entry in the main window
+#. title of the message after an eD2k server's or server list's link
+#, machine
+	eD2k servers	ម៉ាស៊ីនមេ eD2k
 #. button in the Options window
 #. verb: edit the item
 #, machine
@@ -2804,6 +3042,10 @@
 #. "Why is it slow?"; {speed} what the download gets through the proxy server
 #, machine
 	Everything goes through your proxy, which gives it {speed} while your line has room. Another proxy, or none, may be faster.	ទិន្នន័យទាំងអស់ឆ្លងកាត់ proxy របស់អ្នក ដែលផ្តល់ {speed} នៅពេលខ្សែរបស់អ្នកមានទំហំទំនេរ។ Proxy ផ្សេង ឬគ្មាន proxy អាចលឿនជាង។
+#. checkbox in the Download video window
+#. checkbox in Download video: cut the part exactly at the times typed (the pictures around the cuts are made again: slower) instead of at the nearest keyframe
+#, machine
+	Exact cut (slower)	កាត់ពិតប្រាកដ (យឺតជាង)
 #. text in the Options window
 #. label before an example date and time written the chosen way
 #, machine
@@ -2905,6 +3147,10 @@
 #. Subscriptions window, Last check column: the last check failed
 #, machine
 	Failed	បរាជ័យ
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: a source gave nothing; {why} what it said ("no answer", "HTTP 401")
+#, machine
+	failed: {why}	បរាជ័យ៖ {why}
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -2923,8 +3169,9 @@
 #. text in the dates and times (the Scheduler window, the download list, Statistics)
 #, machine
 	February	ខែកុម្ភៈ
-#. text in rssdlg.rs
+#. text in rssdlg.rs; text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. RSS feeds window: label before the box where a feed's web address is typed
+#. Search: the settings page: an indexer's Torznab feed address (a box follows)
 #, machine
 	Feed address:	អាសយដ្ឋានមតិព័ត៌មាន៖
 #. text in rssdlg.rs
@@ -2939,6 +3186,10 @@
 #. Torrent settings, at the bottom
 #, machine
 	Fetched again every 7 days. Changes apply when no torrent is running.	ទាញយកម្ដងទៀតរៀងរាល់ 7 ថ្ងៃ។ ការផ្លាស់ប្ដូរនឹងអនុវត្តនៅពេលដែលគ្មាន torrent កំពុងដំណើរការ។
+#. text in the Options window
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Fetching the server list...	កំពុងទាញយកបញ្ជីម៉ាស៊ីនមេ...
 #. text in network.rs
 #. "Why is it slow?" headline of a torrent
 #, machine
@@ -2952,7 +3203,7 @@
 #, machine
 	File	ឯកសារ
 #. window title in a dialog box
-#. window title: a file a paired phone sent this computer
+#. window title: a file (or files) a paired phone sends this computer
 #, machine
 	File from a phone	ឯកសារពីទូរស័ព្ទ
 #. text in the File missing window (a finished download whose file was deleted or moved); text in the download list (sizes, speeds, status); text in a download's progress window
@@ -2997,7 +3248,8 @@
 #. Site grabber: before the file types to collect
 #, machine
 	File types:	ប្រភេទឯកសារ៖
-#. text in the Add Metalink window (a Metalink's files to download); text in a download's progress window; text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Site grabber window (Tasks → Run site grabber); text in the Add torrent window
+#. text in a dialog box; text in the Add Metalink window (a Metalink's files to download); text in a download's progress window; text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Site grabber window (Tasks → Run site grabber); text in the Add torrent window
+#. what a screen reader calls the list of a ZIP archive's files in Preview
 #. tab title: the torrent's files
 #. what a screen reader calls Site grabber's list of files found
 #, machine
@@ -3099,6 +3351,7 @@
 #, machine
 	Find subtitles	រកចំណងជើងរង
 #. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. the Dannex Player's Subtitles menu: finds subtitles for the video on subtitle sites and shows them (the D key)
 #. the Dannex Player's right-click menu: finds subtitles for the video on subtitle sites and shows them (the D key)
 #. the trailing ... means it is still going on: keep it
 #, machine
@@ -3246,7 +3499,8 @@
 #. Update now failed: what to do (under the headline)
 #, machine
 	Free some space and try again.	សូមបង្កើតទំហំទំនេរ ហើយព្យាយាមម្តងទៀត។
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 #, machine
 	French	បារាំង
 #. text in countries.rs
@@ -3264,8 +3518,12 @@
 #. text in the dates and times (the Scheduler window, the download list, Statistics)
 #, machine
 	Friday	ថ្ងៃសុក្រ
+#. text in the Download video window
+#. Download video: label before the time the part of the video to save starts at (h:mm:ss); "To" and the end time follow
+#, machine
+	From	ចាប់ពី
 #. message or event log entry in the main window
-#. where a download came from, in its log: an image gallery, by gallery-dl
+#. where a download came from, in its log: an image gallery, by DDM's gallery helper
 #. how a download was added (its log): an image gallery's files
 #, machine
 	from a gallery	ពីវិចិត្រសាល
@@ -3284,10 +3542,14 @@
 #, machine
 	from a paired phone	ពីទូរស័ព្ទដែលបានផ្គូផ្គង
 #. message or event log entry in the main window
-#. where a download came from, in its log: a playlist or channel, by yt-dlp
+#. where a download came from, in its log: a playlist or channel, by DDM's video helper
 #. how a download was added (its log): one video of a playlist or a channel
 #, machine
 	from a playlist	ពីបញ្ជីចាក់
+#. message or event log entry in the main window
+#. how a download was added (its log): one photo or video of a social site's post
+#, machine
+	from a post	ពីប្រកាស
 #. message or event log entry in the main window
 #. how a download was added (its log: "Added from a subscription"): a channel's, playlist's or podcast's new item
 #, machine
@@ -3299,6 +3561,10 @@
 #. how a download was added (its log: "Added from a video page"): a video from a web page
 #, machine
 	from a video page	ពីទំព័រវីដេអូ
+#. message or event log entry in the main window
+#. where a download came from (its Properties): a program made for the aria2 download program (AriaNg, a browser add-on) sent it; keep "aria2" as it is
+#, machine
+	from an aria2 program	ពីកម្មវិធី aria2
 #. option (radio button) in the Options window
 #. Options → Sites Logins → Cookies for video sites: read the cookies of the browser chosen in the list after it
 #, machine
@@ -3307,16 +3573,27 @@
 #. Scheduler → Data plan: before a number box, the day of the month the monthly cap starts again (a billing day)
 #, machine
 	from day	ពីថ្ងៃទី
+#. text in the Download video window
+#, machine
+	From isn't a time: type it as h:mm:ss, m:ss or seconds.	«ចាប់ពី» មិនមែនជាពេលវេលាទេ។ សូមបញ្ចូលជាទម្រង់ h:mm:ss, m:ss ឬវិនាទី។
 #. text in the Batch download window
 #. why Batch download's OK is greyed
 #, machine
 	From must come before To	ពីត្រូវតែនៅមុនទៅ
+#. text in the Download video window
+#. Download video, for a live broadcast: record it from this moment on
+#, machine
+	From now	ចាប់ពីឥឡូវនេះ
 #. message or event log entry in the main window
 #, machine
 	from the browser	ពីកម្មវិធីរុករក
 #. message or event log entry in the main window
 #, machine
 	from the command line	ពីបន្ទាត់ពាក្យបញ្ជា
+#. text in the Download video window
+#. Download video, for a live broadcast: record it from its beginning (as far back as the site keeps it)
+#, machine
+	From the start	ចាប់ពីការចាប់ផ្តើម
 #. message or event log entry in the main window; text in a download's progress window
 #. the Description of a file a paired phone sent this computer; {device} = the phone's name
 #. a connection's state when it receives from another computer's DDM on the home network (LAN Boost): {device} = that computer's name
@@ -3327,6 +3604,10 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 	From {n} server	ពីម៉ាស៊ីនមេ {n}
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the details pane: a result from a source beside the index ({origin}: an indexer the person added, "Internet Archive"), and its date there ({when})
+#, machine
+	From {origin}, {when}	ពី {origin}, {when}
 #. text in safety.rs
 #. the warning before a downloaded program opens: the site it was downloaded from; {site} its name ("downloads.example")
 #. {site} = a web site's name such as "example.com" (keep the braces as they are)
@@ -3344,10 +3625,10 @@
 #. a country's name (where a download's server is)
 #, machine
 	Gabon	ហ្គាបុង
-#. message or event log entry in the main window
-#. a gallery download's error: the helper program it needs is missing
+#. text in helpers.rs
+#. Helpers: the line of the helper program that downloads image galleries
 #, machine
-	gallery-dl is not installed (Add URL with a gallery's address installs it)	gallery-dl មិនត្រូវបានដំឡើងទេ (បន្ថែម URL ជាមួយអាសយដ្ឋានវិចិត្រសាលនឹងដំឡើងវា)
+	Galleries	វិចិត្រសាល
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -3366,7 +3647,8 @@
 #. a country's name (where a download's server is)
 #, machine
 	Georgia	ហ្សកហ្ស៊ី
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 #, machine
 	German	អាល្លឺម៉ង់
 #. text in countries.rs
@@ -3392,8 +3674,9 @@
 #. button in the Options window
 #, machine
 	Get System	ទទួលយកប្រព័ន្ធ
-#. text in after.rs; text in autohelpers.rs; text in the Download video window
+#. text in after.rs; text in autohelpers.rs; text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...); text in the Download video window
 #. Download video, while DDM gets what it needs for videos by itself (in the background, after an offline start); a percentage may follow
+#. in Download a post, while DDM gets the helper it reads posts' photos with (generic, as the status strip says it)
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Getting ready...	កំពុងរៀបចំ...
@@ -3406,6 +3689,11 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 	Getting the file list from peers...  {n} s	កំពុងទទួលយកបញ្ជីឯកសារពីមិត្តរួម... {n} វិនាទី
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the details pane while the whole list of a torrent's files comes from its peers (the index keeps only its first files)
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Getting the whole list from its peers...	កំពុងទាញយកបញ្ជីឯកសារទាំងមូលពីភ្ញៀវ...
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -3469,6 +3757,10 @@
 #. Link grabber check box: the links shown under a row for each web site they are on
 #, machine
 	Group by site	ដាក់ជាក្រុមតាមគេហទំព័រ
+#. text in library.rs
+#. Library: check box: a show's episodes on one tile, an album's songs on one (off: every file its own tile)
+#, machine
+	Group shows and albums	ដាក់ជាក្រុមរបស់ផ្នែកភាពយន្ត និងអាល់ប៊ុម
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -3517,14 +3809,18 @@
 #, machine
 	Help	ជំនួយ
 #. window title in helpers.rs
-#. window title: where DDM takes its helper programs (yt-dlp, ffmpeg, gallery-dl) from
+#. window title: where DDM takes its helper programs from (its own copies, or the person's)
 #, machine
 	Helpers	កម្មវិធីជំនួយ
-#. button in gallerydlg.rs; button in the Download video window
-#. button in Download video: where DDM takes yt-dlp and ffmpeg from
+#. button in gallerydlg.rs; button in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...); button in the Download video window
+#. button in Download video: where DDM takes its helper programs from
 #. the trailing ... means it opens a window: keep it
 #, machine
 	Helpers...	កម្មវិធីជំនួយ...
+#. text in phones.rs
+#. a paired phone is reachable now (DDM is open on it): it takes what is sent at once
+#, machine
+	here	នៅទីនេះ
 #. text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
 #. Find subtitles window: a short mark beside a subtitle's language: made for the hearing impaired (sound descriptions); keep it two or three letters
 #, machine
@@ -3536,6 +3832,10 @@
 #. text in the Options window
 #, machine
 	Hidden in the notification area	លាក់ក្នុងតំបន់ជូនដំណឹង
+#. button in a dialog box
+#. the window of a file coming from a phone: button: hide the window (the file keeps coming; the Phones view shows it)
+#, machine
+	Hide	លាក់
 #. message or event log entry in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
@@ -3555,7 +3855,8 @@
 #. Link grabber check box: links to web pages (HTML files) are not shown
 #, machine
 	Hide web pages	លាក់ទំព័រគេហទំព័រ
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 #, machine
 	Hindi	ហិណ្ឌី
 #. text in the Options window
@@ -3772,6 +4073,10 @@
 #. Options → Archives: where extracted files go
 #, machine
 	Into a folder named after it, when it holds several things	ចូលទៅក្នុងថតឯកសារដែលមានឈ្មោះតាមវា នៅពេលវាមានរបស់ជាច្រើន
+#. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. in Download a post, under Save to: the folder made there for its files; {folder} is the post's name
+#, machine
+	Into a folder of its own: {folder}	ចូលទៅក្នុងថតផ្ទាល់ខ្លួន៖ {folder}
 #. text in a dialog box
 #, machine
 	Invalid address	អាសយដ្ឋានមិនត្រឹមត្រូវ
@@ -3795,6 +4100,10 @@
 #. a country's name (where a download's server is)
 #, machine
 	Ireland	អៀរឡង់
+#. text in the Options window
+#. Options → Remote → Files and reach: grey hint in the empty Relay server box: the relays used while no address is typed; keep "iroh" (the library DDM connects with) as it is
+#, machine
+	iroh's public relays	ឧបករណ៍បញ្ជូនបន្តសាធារណៈរបស់ iroh
 #. text in a download's progress window
 #. progress window's Speed Limiter tab: second line of the caption that starts "Keep this limit when the download"
 #, machine
@@ -3807,6 +4116,10 @@
 #. a country's name (where a download's server is)
 #, machine
 	Israel	អ៊ីស្រាអែល
+#. text in phones.rs
+#. a file from a phone came damaged (its checksum differs from the phone's): what came was dropped and the phone sends it again; {device} = the phone's name
+#, machine
+	It came damaged: {device} sends it again	វាមកខូច៖ {device} ផ្ញើម្តងទៀត
 #. text in safety.rs
 #. why a downloaded program gets a warning before it opens: its address is a bare IP address on the internet, not a site's name
 #, machine
@@ -3823,10 +4136,18 @@
 #. text in network.rs
 #, machine
 	It doesn't send the file in parts, so more connections can't help.	វាមិនផ្ញើឯកសារជាផ្នែកទេ ដូច្នេះការតភ្ជាប់ច្រើនជាងនេះមិនអាចជួយបានទេ។
+#. text in a dialog box
+#. before sending to a phone that isn't reachable: what happens if sent anyway
+#, machine
+	It gets the file when it's back (DDM open on it, on any network): DDM keeps it for a week.	វានឹងទទួលឯកសារនៅពេលវាត្រឡប់មកវិញ (DDM បើកនៅលើវា នៅបណ្តាញណាមួយ)។ DDM រក្សាទុកវារយៈពេលមួយសប្តាហ៍។
 #. text in network.rs
 #. "Why is it slow?" when nothing slows it; {speed} its speed
 #, machine
 	It gets {speed}. Your line, the server and DDM all have room.	វាទទួលបាន {speed}។ ខ្សែរបស់អ្នក ម៉ាស៊ីនមេ និង DDM សុទ្ធតែមានកន្លែងទំនេរ។
+#. text in phones.rs
+#. a stalled file from a phone: nothing needs doing on the computer; what came is kept
+#, machine
+	It goes on by itself when the phone is back: nothing is lost.	វានឹងបន្តដោយខ្លួនឯងនៅពេលទូរសព្ទត្រឡប់មកវិញ៖ គ្មានអ្វីបាត់បង់ឡើយ។
 #. text in network.rs
 #. "Why is it slow?" headline: the download goes through a proxy server, which may be what holds it
 #, machine
@@ -3835,10 +4156,18 @@
 #. remote control page (on a phone): a link shared while DDM can't be reached (the phone away from home)
 #, machine
 	It goes to DDM as soon as this phone is on the same network as the computer.	វានឹងទៅ DDM ភ្លាមៗនៅពេលទូរសព្ទនេះនៅលើបណ្តាញដូចគ្នានឹងកុំព្យូទ័រ។
+#. text in ed2k.rs
+#. an error: the server list (server.met) fetched has no server in it, or isn't one
+#, machine
+	it holds no server	វាមិនមានម៉ាស៊ីនមេណាមួយទេ
 #. text in extracting archives (a download's log, the Archive password window)
 #. why an archive wasn't extracted (after "Couldn't extract {name}: ")
 #, machine
 	it holds too many files or folders	វាមានឯកសារ ឬថតឯកសារច្រើនពេក
+#. text in phones.rs
+#. why DDM asks before taking a file from a phone: it is very large; {folder} = the folder it would go to
+#, machine
+	It is a very large file. It goes to {folder}.	នេះជាឯកសារធំណាស់។ វានឹងទៅថត {folder}។
 #. text in extracting archives (a download's log, the Archive password window)
 #. why an archive wasn't extracted (after "Couldn't extract {name}: ")
 #, machine
@@ -3847,10 +4176,18 @@
 #. in the empty download list of a grabber project's node, while it explores its site
 #, machine
 	It is exploring its site now. Open it to see how far it is.	វាកំពុងស្វែងរកគេហទំព័ររបស់វា។ បើកវាដើម្បីមើលថាដល់ណាហើយ។
+#. message or event log entry in the main window
+#. why an eD2k link can't be used: it is cut or mistyped (its name, size or hash is missing or wrong)
+#, machine
+	it is incomplete or mistyped	វាមិនពេញលេញ ឬបានវាយខុស
 #. text in extracting archives (a download's log, the Archive password window)
 #. why an archive wasn't extracted (after "Couldn't extract {name}: ")
 #, machine
 	it is not an archive DDM extracts	វាមិនមែនជាបណ្ណសារដែល DDM ពន្លាបានទេ
+#. text in ed2k.rs
+#. an error: the server list (server.met) is far bigger than one can be
+#, machine
+	it is too big	វាធំពេក
 #. text in network.rs
 #. "Why is it slow?" headline
 #, machine
@@ -3878,6 +4215,10 @@
 #. why an archive wasn't extracted (after "Couldn't extract {name}: ")
 #, machine
 	it was stopped	វាត្រូវបានបញ្ឈប់
+#. text in phones.rs
+#. why DDM asks before taking a file from a phone: its drive would be nearly full; {folder} = the folder it would go to, {free} = the space left after it
+#, machine
+	It would leave {free} free on the drive of {folder}.	ដកចេញ {free} ទំនេរនៅលើឌ្រាយ៍វ {folder}។
 #. text in extracting archives (a download's log, the Archive password window)
 #. why an archive wasn't extracted (after "Couldn't extract {name}: "); sizes like "4.00 GB"
 #. {size} = a file size such as "4.2 MB" (keep the braces as they are)
@@ -3891,7 +4232,8 @@
 #. "Why is it slow?" headline: the download waits for the network (metered, cheap hours, a cap)
 #, machine
 	It's waiting	វាកំពុងរង់ចាំ
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 #, machine
 	Italian	អ៊ីតាលី
 #. text in countries.rs
@@ -3906,6 +4248,10 @@
 #, machine
 	Its connections spent {percent} of their time waiting for the disk. A faster drive, or fewer programs writing to it, helps.	ការតភ្ជាប់របស់វាបានចំណាយ {percent} នៃពេលវេលារង់ចាំថាស។ ថាសលឿនជាង ឬកម្មវិធីដែលសរសេរលើវាតិចជាងនឹងជួយ។
 #. message or event log entry in the main window
+#. an error: the eD2k link kept with the download can't be read
+#, machine
+	its eD2k link isn't valid	តំណ eD2k របស់វាមិនត្រឹមត្រូវទេ
+#. message or event log entry in the main window
 #. message when Play finds none of the finished torrent's video or sound files on the disk
 #, machine
 	Its files are gone.	ឯកសាររបស់វាបាត់ហើយ។
@@ -3913,6 +4259,10 @@
 #. {error} = an error message (keep the braces as they are)
 #, machine
 	its files could not be written: {error}	មិនអាចសរសេរឯកសាររបស់វាបានទេ៖ {error}
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the details pane: a source's result whose files show once Add torrent has its metadata
+#, machine
+	Its files show in Add torrent.	ឯកសាររបស់វាបង្ហាញនៅក្នុង Add torrent។
 #. text in safety.rs
 #. why a downloaded program gets a warning before it opens: its name is made to look like a document's or a video's ("invoice.pdf.exe")
 #, machine
@@ -3921,9 +4271,17 @@
 #. Search: while a pasted magnet link is looked up: what DDM does
 #, machine
 	Its peers are found on the DHT, and one of them gives its name and files.	Peer របស់វាត្រូវបានរកឃើញនៅលើ DHT ហើយមួយក្នុងចំណោមពួកវាផ្តល់ឈ្មោះ និងឯកសាររបស់វា។
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the details pane: no peer gave the whole list of files now; the first files show
+#, machine
+	Its peers didn't answer: its first files.	អ្នកផ្តល់របស់វាមិនបានឆ្លើយតបទេ៖ ឯកសារដំបូងរបស់វាបង្ហាញ។
 #. text in errors.rs
 #, machine
 	its release information is not as expected: {detail}	ព័ត៌មានចេញផ្សាយរបស់វាមិនដូចការរំពឹងទុកទេ៖ {detail}
+#. message or event log entry in the main window
+#. after an eD2k server's link (or a server list's): every server it names was already in Options → eD2k
+#, machine
+	Its servers are already in Options → eD2k.	ម៉ាស៊ីនមេរបស់វាមាននៅក្នុង Options → eD2k រួចហើយ។
 #. text in network.rs
 #. "Why is it slow?"; {percent} the Wi-Fi's signal strength, {speed} the rate the Wi-Fi link runs at
 #, machine
@@ -3947,13 +4305,18 @@
 #. a country's name (where a download's server is)
 #, machine
 	Japan	ជប៉ុន
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 #, machine
 	Japanese	ជប៉ុន
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
 	Jersey	ជឺស៊ី
+#. text in helpers.rs
+#. Helpers: the line of the helper program that joins a video's picture and sound, and converts files
+#, machine
+	Joining and converting	ការបញ្ចូលគ្នា និងការបម្លែង
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: status line: DDM is finding its first DHT nodes
 #. the trailing ... means it is still going on: keep it
@@ -4065,7 +4428,8 @@
 #. a country's name (where a download's server is)
 #, machine
 	Kiribati	គីរីបាទី
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 #, machine
 	Korean	កូរ៉េ
 #. text in countries.rs
@@ -4106,7 +4470,8 @@
 #. a country's name (where a download's server is)
 #, machine
 	Laos	ឡាវ
-#. text in the theme picker (View → Theme → Choose a theme...)
+#. text in the Options window; text in the theme picker (View → Theme → Choose a theme...)
+#. Options → General → Download panels: the size of the download button over videos
 #. theme picker: the download list's text larger
 #, machine
 	Large	ធំ
@@ -4133,7 +4498,7 @@
 #. {last} = the date and time of the last attempt to download
 #, machine
 	Last try  {last}	ការប៉ុនប៉ងចុងក្រោយ {last}
-#. button in gallerydlg.rs; button in the Add Metalink window (a Metalink's files to download); text in the Add torrent window; text in the Download video window; text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
+#. button in gallerydlg.rs; button in the Add Metalink window (a Metalink's files to download); button in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...); text in the Add torrent window; text in the Download video window; text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. button: add it now, start downloading later
 #. button: not now (download the update later)
 #, machine
@@ -4191,6 +4556,10 @@
 #, machine
 	Let phones and computers on the local network control DDM	អនុញ្ញាតឱ្យទូរសព្ទ និងកុំព្យូទ័រនៅលើបណ្ដាញមូលដ្ឋានគ្រប់គ្រង DDM
 #. checkbox in the Options window
+#. Options → Remote → aria2 programs: check box (off by default): programs made for the aria2 download program send downloads to DDM instead; keep "aria2" as it is
+#, machine
+	Let programs made for aria2 send downloads to DDM	អនុញ្ញាតឱ្យកម្មវិធីដែលបានបង្កើតសម្រាប់ aria2 ផ្ញើការទាញយកទៅ DDM
+#. checkbox in the Options window
 #. Options → Advanced / Socks: a SOCKS proxy looks the servers' names up itself (DNS through the proxy: SOCKS 4a, SOCKS 5 with remote names)
 #, machine
 	Let the proxy look up the servers' names (DNS through the proxy)	អនុញ្ញាតឱ្យប្រូកស៊ីរកឈ្មោះម៉ាស៊ីនមេ (DNS តាមរយៈប្រូកស៊ី)
@@ -4222,10 +4591,15 @@
 #. a country's name (where a download's server is)
 #, machine
 	Liechtenstein	លីចតេនស្តាញ
-#. text in the theme picker (View → Theme → Choose a theme...)
+#. text in the Options window; text in the theme picker (View → Theme → Choose a theme...)
+#. Options → General → Download panels: the download button's colors: light
 #. theme picker: the theme's light side
 #, machine
 	Light	ភ្លឺ
+#. text in the Options window
+#. Options → General → Download panels: the download button's colors follow the system's light or dark setting
+#, machine
+	Like the system	ដូចប្រព័ន្ធ
 #. text in a dialog box; checkbox in a dialog box
 #, machine
 	Limit all downloads together to	កំណត់ការទាញយកទាំងអស់រួមគ្នាត្រឹម
@@ -4287,7 +4661,7 @@
 #, machine
 	Listen on:	ស្ដាប់នៅលើ៖
 #. text in playlistdlg.rs
-#. in Download video, yt-dlp stopped part-way through a playlist; {n} = how many were listed, {error} = why
+#. in Download video, DDM stopped part-way through a playlist; {n} = how many were listed, {error} = why
 #. {n} = a number; {error} = an error message (keep the braces as they are)
 #, machine
 	Listing stopped after {n} videos: {error}	ការរាយបញ្ជីបានឈប់បន្ទាប់ពីវីដេអូ {n}៖ {error}
@@ -4343,11 +4717,15 @@
 #. Site grabber: the box of the site's user name, password and cookies
 #, machine
 	Login and cookies, if the site asks for them	ការចូល និងខូគី ប្រសិនបើគេហទំព័រស្នើសុំ
+#. text in library.rs
+#. Library: the sort drop-down: the longest videos and songs first
+#, machine
+	Longest first	វែងបំផុតមុន
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the button that looks at more of the DHT now, for ten minutes (new matches show as they come)
 #, machine
 	Look for more	ស្វែងរកបន្ថែម
-#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); button in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the button that asks the DHT for a pasted magnet link's torrent now
 #, machine
 	Look it up	ស្វែងរកឥឡូវនេះ
@@ -4385,6 +4763,11 @@
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Looking for peers...	កំពុងស្វែងរកភីអ៊ែរ...
+#. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. in Download a post, while DDM looks for every photo and video in the post
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Looking for the post's photos and videos...	កំពុងរករូបថត និងវីដេអូនៃផុស...
 #. text in crashui.rs
 #. crash report window: looking on GitHub for an issue about the same problem
 #, machine
@@ -4394,11 +4777,14 @@
 #, machine
 	Looking for torrents is off	ការស្វែងរកធនធានទឹកហូរត្រូវបានបិទ
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: beside Turn on, when nothing matched while the look for torrents is off
+#, machine
+	Looking for torrents is off: the index doesn't grow.	ការរកមើល torrent ត្រូវបានបិទ៖ បញ្ជីមិនកើនឡើងទេ។
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: status line: DDM is looking at the DHT for torrents in the background
 #, machine
 	Looking for torrents on the DHT	កំពុងស្វែងរកធនធានទឹកហូរនៅ DHT
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the empty view while DDM looks for its first torrents
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Looking for torrents...	កំពុងស្វែងរកធនធានទឹកហូរ...
@@ -4406,8 +4792,8 @@
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Looking for your default browser...	កំពុងស្វែងរកកម្មវិធីរុករកលំនាំដើមរបស់អ្នក...
-#. message or event log entry in the main window
-#. event log entry: Refresh download address on a video or gallery: its page is looked up again (yt-dlp, gallery-dl) for today's addresses as it starts
+#. message or event log entry in the main window; text in the download list (sizes, speeds, status)
+#. event log entry: Refresh download address on a video or gallery: its page is looked up again by DDM's helpers for today's addresses as it starts
 #, machine
 	Looking the page up again for a new address	កំពុងស្វែងរកទំព័រឡើងវិញសម្រាប់អាសយដ្ឋានថ្មី
 #. text in the Download video window
@@ -4611,6 +4997,10 @@
 #. Monday, as short as a calendar's column head (two letters in English)
 #, machine
 	Mo	ច.
+#. text in a dialog box
+#. column title: when a file was last changed
+#, machine
+	Modified	បានកែប្រែ
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -4672,9 +5062,10 @@
 #. what a keyboard shortcut does in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
 	Move between the categories and the download list	ផ្លាស់ទីរវាងប្រភេទ និងបញ្ជីទាញយក
-#. button in the Choose columns window (View → Choose columns); text in the Scheduler window; button in the toolbar and its Customize toolbar window (View → Toolbar)
+#. button in the Choose columns window (View → Choose columns); text in the Scheduler window; button in the toolbar and its Customize toolbar window (View → Toolbar); text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
 #. button: moves the selected column one place down the list (towards the list's end)
 #. button in Customize toolbar: the selected button one place later on the toolbar
+#. the Dannex Player's playlist, a file's button on hover: moves it one place down the list
 #, machine
 	Move down	ផ្លាស់ទីចុះក្រោម
 #. text in a dialog box
@@ -4694,9 +5085,10 @@
 #. message or event log entry in the main window
 #, machine
 	Move to queue	ផ្លាស់ទីទៅជួរ
-#. button in the Choose columns window (View → Choose columns); text in the Scheduler window; button in the toolbar and its Customize toolbar window (View → Toolbar)
+#. button in the Choose columns window (View → Choose columns); text in the Scheduler window; button in the toolbar and its Customize toolbar window (View → Toolbar); text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
 #. button: moves the selected column one place up the list (towards the list's start)
 #. button in Customize toolbar: the selected button one place earlier on the toolbar
+#. the Dannex Player's playlist, a file's button on hover: moves it one place up the list
 #, machine
 	Move up	ផ្លាស់ទីឡើងលើ
 #. what a keyboard shortcut does in the Help menu's windows (About, updates, shortcuts, Tell a friend)
@@ -4710,7 +5102,7 @@
 #, machine
 	Moved to {folder}	បានផ្លាស់ទីទៅ {folder}
 #. text in library.rs
-#. Library: heading and tab of the films (videos that aren't episodes)
+#. Library: the filter's choice and heading of the films (long videos, or named as films: "The.Film.2019.1080p")
 #, machine
 	Movies	ភាពយន្ត
 #. message or event log entry in the main window
@@ -4741,7 +5133,7 @@
 #, machine
 	much slower than the other connections; reconnecting	យឺតជាងការតភ្ជាប់ផ្សេងទៀតច្រើន។ កំពុងភ្ជាប់ឡើងវិញ
 #. text in library.rs; text in the download list (sizes, speeds, status)
-#. Library: heading and tab of the songs, by album
+#. Library: the filter's choice and heading of the songs (sound only, in any file type), by album
 #. category name: audio files
 #, machine
 	Music	តន្ត្រី
@@ -4768,7 +5160,7 @@
 #. column title: connection number (abbreviation of Number)
 #, machine
 	N.	ល.រ.
-#. text in the Add Metalink window (a Metalink's files to download); text in the Site grabber window (Tasks → Run site grabber); text in the Subscriptions window (Tasks → Subscriptions...); text in the Add torrent window; text in the Link grabber window
+#. text in a dialog box; text in the Add Metalink window (a Metalink's files to download); text in the Site grabber window (Tasks → Run site grabber); text in the Subscriptions window (Tasks → Subscriptions...); text in the Add torrent window; text in the Link grabber window
 #. column title: file name
 #, machine
 	Name	ឈ្មោះ
@@ -4776,8 +5168,9 @@
 #. Scheduler → New queue: the line over the name box
 #, machine
 	Name of the new queue:	ឈ្មោះនៃជួរថ្មី៖
-#. text in categories.rs; text in the Options window; text in rssdlg.rs; text in the Subscriptions window (Tasks → Subscriptions...)
+#. text in categories.rs; text in the Options window; text in rssdlg.rs; text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Subscriptions window (Tasks → Subscriptions...)
 #. RSS feeds window, Download rules: the rule's name
+#. Search: the settings page: the name shown beside an indexer's results (a box follows)
 #. a subscription's settings: its name
 #, machine
 	Name:	ឈ្មោះ៖
@@ -4819,6 +5212,7 @@
 #, machine
 	Never show it on these sites:	កុំបង្ហាញវានៅលើគេហទំព័រទាំងនេះ៖
 #. button in the Options window; text in the Subscriptions window (Tasks → Subscriptions...)
+#. Options → Remote → aria2 programs: button: make a new random secret
 #. button: create a new item
 #. Subscriptions window: column title, how many new items a subscription brought since it was last looked at
 #, machine
@@ -4866,6 +5260,10 @@
 #. a country's name (where a download's server is)
 #, machine
 	New Zealand	នូវែលសេឡង់
+#. text in library.rs
+#. Library: the sort drop-down: the latest finished downloads first
+#, machine
+	Newest first	ថ្មីបំផុតមុន
 #. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
 #. the Dannex Player's controls, a button's name on hover: the file after this one in the list (a series' episode, an album's track)
 #, machine
@@ -4912,6 +5310,11 @@
 #. a check of Test browser integration: no browser's extension has reached DDM
 #, machine
 	No browser's extension has connected yet	គ្មានផ្នែកបន្ថែមកម្មវិធីរុករកណាមួយបានភ្ជាប់នៅឡើយទេ
+#. text in phones.rs
+#. a file from a phone: nothing came for a while; {device} = the phone's name, {time} = how long ("40 sec", "2 min 5 sec")
+#. {time} = a time of day (keep the braces as they are)
+#, machine
+	No bytes from {device} for {time}	គ្មានបៃពី {device} រយៈពេល {time}
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. Check for updates: why it couldn't check: no connection to the update server
 #, machine
@@ -4952,6 +5355,15 @@
 #. title in the empty download list when there are no downloads at all
 #, machine
 	No downloads yet	មិនទាន់មានការទាញយកនៅឡើយទេ
+#. text in ed2k.rs
+#. an eD2k download's status: no eD2k server is set (Options → eD2k) and its link names no source, so nothing can be found
+#. File Properties → Server: no eD2k server is set (Options → eD2k) or reached
+#, machine
+	No eD2k server	គ្មានម៉ាស៊ីនមេ eD2k
+#. message or event log entry in the main window
+#. the Phones view: no file came from a phone yet
+#, machine
+	No file came from a phone yet.	មិនទាន់មានឯកសារណាមកពីទូរស័ព្ទទេ។
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: the list of files found, when the filter hides them all
 #, machine
@@ -4985,6 +5397,10 @@
 #. Link grabber, when no link is found by the search or shown by the kind chosen
 #, machine
 	No links match the search or the kind of file chosen.	គ្មានតំណត្រូវនឹងការស្វែងរក ឬប្រភេទឯកសារដែលបានជ្រើសរើសទេ។
+#. text in a dialog box
+#. Preview of a ZIP: its list couldn't be read (the reason is shown below)
+#, machine
+	No list of files	គ្មានបញ្ជីឯកសារ
 #. text in the Options window
 #. Options → Remote → Status: on, but the computer has no local network address now
 #, machine
@@ -5026,6 +5442,11 @@
 #. text in errors.rs
 #, machine
 	no permission to change {folder}	គ្មានសិទ្ធិផ្លាស់ប្តូរ {folder}
+#. message or event log entry in the main window
+#. the Phones view: no phone is paired yet ("Pair a phone..." is the node's right-click command, and Options → Remote's)
+#. the trailing ... means it is still going on: keep it
+#, machine
+	No phone is paired: right-click Phones, Pair a phone...	មិនទាន់ផ្គូផ្គងទូរស័ព្ទណាមួយទេ៖ ចុចខាងស្តាំលើ Phones ហើយជ្រើស Pair a phone...
 #. text in the Options window
 #, machine
 	No proxy	គ្មានប្រូកស៊ី
@@ -5038,6 +5459,10 @@
 #. File Properties → Safety: VirusTotal knows the file and none of the {total} antivirus engines flag it
 #, machine
 	No security vendor flags it (0 of {total})	គ្មានអ្នកលក់សុវត្ថិភាពណាដាក់ទង់វាទេ (0 ក្នុងចំណោម {total})
+#. text in the Options window
+#. Options → eD2k: under the servers, when the list is empty
+#, machine
+	No server yet: add one, or a server list's.	មិនទាន់មានម៉ាស៊ីនមេទេ៖ បន្ថែមមួយ ឬបញ្ជីម៉ាស៊ីនមេ។
 #. text in the speed graphs (a download's progress window, the main window's status bar)
 #. progress window: inside the empty speed graph, before the download has sent anything in this session
 #, machine
@@ -5067,7 +5492,7 @@
 #, machine
 	No trackers	គ្មានឧបករណ៍តាមដាន
 #. text in the Download video window
-#. the Download video window: yt-dlp found no video on the page
+#. the Download video window: DDM found no video on the page
 #, machine
 	No video found on this page. Play the video, then use the Download video button over it.	រកមិនឃើញវីដេអូនៅលើទំព័រនេះទេ។ សូមចាក់វីដេអូ បន្ទាប់មកប្រើប៊ូតុងទាញយកវីដេអូនៅពីលើវា។
 #. text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
@@ -5104,8 +5529,10 @@
 #. a country's name (where a download's server is)
 #, machine
 	Norfolk Island	កោះណ័រហ្វូល
-#. text in the theme picker (View → Theme → Choose a theme...)
+#. text in the Options window; text in the theme picker (View → Theme → Choose a theme...); text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. Options → General → Download panels: the size of the download button over videos
 #. theme picker: the download list's text at the theme's own size
+#. the Dannex Player's Speed menu, beside 1×: the video's own speed
 #, machine
 	Normal	ធម្មតា
 #. text in the Options window
@@ -5139,6 +5566,10 @@
 #. {error} = an error message (keep the braces as they are)
 #, machine
 	Not a regular expression: {error}	មិនមែនជាកន្សោមធម្មតាទេ៖ {error}
+#. text in the Options window
+#. tooltip of Options → Remote → Files and reach → Relay server when what is typed isn't a web address; keep "https" and "iroh" (the library DDM connects with) as they are
+#, machine
+	Not a relay's address: type its web address, starting with https. Until then, iroh's public relays are used.	មិនមែនជាអាសយដ្ឋានឈើញទេ៖ វាយអាសយដ្ឋានវេបរបស់វា ដែលចាប់ផ្តើមដោយ https។ រហូតដល់ពេលនោះ ប្រើឈើញសាធារណៈរបស់ iroh។
 #. text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
 #. Find subtitles: what the site sent isn't a subtitle file DDM keeps (SRT, ASS, VTT)
 #, machine
@@ -5151,6 +5582,10 @@
 #. a subscription's settings: what was typed as its address isn't a web address
 #, machine
 	Not a web address	មិនមែនជាអាសយដ្ឋានគេហទំព័រទេ
+#. text in ed2k.rs
+#. an error: the server list's address (Options → eD2k, or an eD2k server list link) isn't a web address
+#, machine
+	not a web address	មិនមែនជាអាសយដ្ឋានវេបទេ
 #. text in the Options window
 #. Options → Remote → Paired devices, Last seen column: a paired DDM was found on the network but its connection is refused (a firewall) (short)
 #, machine
@@ -5218,6 +5653,7 @@
 	not metered now	មិនគិតតាមទិន្នន័យឥឡូវនេះ
 #. button in a dialog box
 #. the pairing prompt: button: don't pair now (the other computer isn't asked again for a while)
+#. the notice of a phone asking for torrent search: button: leaves it off
 #, machine
 	Not now	មិនឥឡូវនេះ
 #. text in the Options window
@@ -5231,6 +5667,10 @@
 #. tooltip of the greyed "Only while I'm using the computer" (Speed Limiter settings) on Linux and macOS
 #, machine
 	Not on this system yet: DDM can't tell here whether you are using the computer, so the limit applies all the time	មិនទាន់មានលើប្រព័ន្ធនេះទេ៖ DDM មិនអាចដឹងនៅទីនេះថាតើអ្នកកំពុងប្រើកុំព្យូទ័រឬអត់ ដូច្នេះដែនកំណត់ត្រូវបានអនុវត្តគ្រប់ពេល
+#. text in the Options window
+#. Options → eD2k, on macOS: DDM can't be made what opens eD2k links there yet
+#, machine
+	Not possible on this system yet.	មិនអាចធ្វើបានលើប្រព័ន្ធនេះនៅឡើយទេ។
 #. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
 #. shown briefly on the Dannex Player's picture for a torrent watched without saving it (Add torrent → Watch now): K is the key that keeps it as a normal download
 #, machine
@@ -5287,6 +5727,18 @@
 #, machine
 	Nothing holds it back	គ្មានអ្វីរារាំងវាទេ
 #. message or event log entry in the main window
+#. the Phones view: nothing is coming from a phone (how to send: DDM's phone app's Send to computer)
+#, machine
+	Nothing is coming now. On the phone, share a file to DDM, or use Send to computer in DDM's app.	មិនមានអ្វីមកទេឥឡូវនេះ។ នៅលើទូរស័ព្ទ សូមចែករំលែកឯកសារទៅ DDM ឬប្រើ Send to computer នៅក្នុងកម្មវិធី DDM។
+#. text in library.rs
+#. Library: title when no file matches the filter and the words searched
+#, machine
+	Nothing matches	គ្មានអ្វីត្រូវគ្នាទេ
+#. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. in Download a post: neither a photo nor a video can be downloaded from it (why is said below)
+#, machine
+	Nothing to download in this post	គ្មានអ្វីអាចទាញយកពីផុតនេះបានទេ
+#. message or event log entry in the main window
 #, machine
 	Nothing to download in {item}: drop links, a .torrent file, or a list of addresses (.txt, .ef2).	គ្មានអ្វីត្រូវទាញយកនៅក្នុង {item} ទេ៖ ទម្លាក់តំណ ឯកសារ .torrent ឬបញ្ជីអាសយដ្ឋាន (.txt, .ef2)។
 #. text in remote.rs
@@ -5312,6 +5764,10 @@
 #. Options → Remote → Files and reach: nothing was sent to a phone (how to: a download's right-click, Send to)
 #, machine
 	Nothing yet: right-click a download, Send to, or send a file here.	នៅមិនទាន់មានអ្វីទេ៖ ចុចខាងស្តាំលើការទាញយក ជ្រើសរើសផ្ញើទៅ ឬផ្ញើឯកសារមកទីនេះ។
+#. message or event log entry in the main window
+#. the Phones view: nothing was sent to a phone (how to: a download's right-click, Send to, or Send files... above)
+#, machine
+	Nothing yet: right-click a download, Send to, or Send files... above.	មិនទាន់មានអ្វីផ្ញើទៅទូរស័ព្ទទេ៖ ចុចខាងស្តាំលើការទាញយក ជ្រើស Send to ឬ Send files... ខាងលើ។
 #. checkbox in the Subscriptions window (Tasks → Subscriptions...)
 #. Subscriptions window: checkbox, a notification when new items arrive
 #, machine
@@ -5349,9 +5805,14 @@
 #. text in the dates and times (the Scheduler window, the download list, Statistics)
 #, machine
 	October	តុលា
-#. option (radio button) in the Options window
+#. option (radio button) in the Options window; text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. the Dannex Player's Subtitles menu: no subtitles shown
 #, machine
 	Off	បិទ
+#. text in the Options window
+#. Options → Remote → aria2 programs → Status: it is off
+#, machine
+	Off.	បិទ។
 #. text in the Add torrent window
 #, machine
 	Off: a finished torrent stops, like any download.	បិទ៖ torrent ដែលបានបញ្ចប់ឈប់ ដូចជាការទាញយកផ្សេងទៀត។
@@ -5418,6 +5879,10 @@
 #. Options → Sites Logins → Cookies for video sites, a Chrome-like browser chosen on Windows
 #, machine
 	On Windows, Chrome, Edge and Brave may lock their cookies. Firefox works.	នៅលើ Windows, Chrome, Edge និង Brave អាចចាក់សោខូគីរបស់ពួកគេ។ Firefox ដំណើរការ។
+#. text in the Options window
+#. Options → Remote → aria2 programs → Status: on; {address} = where it listens (127.0.0.1:6800)
+#, machine
+	On, at {address}.	បើក នៅ {address}។
 #. text in the Options window
 #. Options → Remote → Status: on; the address follows in a box below
 #, machine
@@ -5507,7 +5972,7 @@
 #. button in a dialog box; text in a dialog box; button in a download's Properties window; button in a torrent's Torrent files window (the list's right-click, Torrent → Files...)
 #. verb: opens the downloaded file
 #. title of the message when a downloaded file can't be opened
-#. the notice of a file from a phone: button: open the file
+#. the window of a file from a phone: button: open the file
 #. verb: opens the file
 #, machine
 	Open	បើក
@@ -5518,6 +5983,14 @@
 #. text in the tray icon's menu
 #, machine
 	Open DDM	បើក DDM
+#. text in phones.rs
+#. what to do when a file from a phone stalled
+#, machine
+	Open DDM on the phone and keep it open until the file is in.	បើក DDM នៅលើទូរស័ព្ទ ហើយបើកវាទុករហូតដល់ឯកសារចូលរួចរាល់។
+#. checkbox in the Options window
+#. Options → eD2k check box: make DDM the program that opens ed2k:// links (asks the system on OK)
+#, machine
+	Open eD2k links with Dannex Download Manager	បើកតំណ eD2k ជាមួយ Dannex Download Manager
 #. button in crashui.rs; button in a dialog box; text in the File missing window (a finished download whose file was deleted or moved); button in a torrent's Torrent files window (the list's right-click, Torrent → Files...)
 #. crash report window button: show the report's file in its folder
 #. button in File missing: open the folder the file was saved in
@@ -5609,6 +6082,10 @@
 #. plural noun: opens the Options window (settings)
 #, machine
 	Options	ជម្រើស
+#. text in a dialog box
+#. Duplicate download link: under "Remember my choice": where the remembered choice is changed later
+#, machine
+	Options → Downloads changes it later.	Options → Downloads នឹងផ្លាស់ប្តូរវាពេលក្រោយ។
 #. text in remote.rs
 #. remote control page (on an iPhone): the other way to send a link; "Paste" is the page's button
 #, machine
@@ -5626,6 +6103,10 @@
 #. Link grabber: a filter button: links to any other kind of file
 #, machine
 	Other	ផ្សេងទៀត
+#. text in the Options window
+#. Options → eD2k: the tooltip of "Take incoming connections"
+#, machine
+	Other clients can then connect to DDM, and many more can be downloaded from. Windows may ask to let DDM through its firewall.	ពេលនោះ កម្មវិធីផ្សេងទៀតអាចភ្ជាប់ទៅ DDM ហើយអាចទាញយកពីច្រើនទៀត។ Windows អាចសួរឱ្យអនុញ្ញាត DDM ឆ្លងកាត់ firewall របស់វា។
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: the Type drop-down's choice for the files of no type listed
 #, machine
@@ -5650,6 +6131,10 @@
 #. Options → General → Download panels: the button shows over a page's sound players (with controls)
 #, machine
 	Over sound players	លើកម្មវិធីចាក់សំឡេង
+#. text in phones.rs
+#. how a file comes from a phone: the phone and the computer are on the same network (Wi-Fi or cable)
+#, machine
+	over the local network	តាមបណ្តាញមូលដ្ឋាន
 #. checkbox in the Options window
 #. Options → General → Download panels: the button shows over videos (<video> players)
 #, machine
@@ -5716,6 +6201,10 @@
 #. Options → Remote: label above the list of paired phones and computers
 #, machine
 	Paired devices:	ឧបករណ៍ដែលបានផ្គូផ្គង៖
+#. message or event log entry in the main window
+#. the Phones view's heading: the paired phones
+#, machine
+	Paired phones	ទូរស័ព្ទដែលបានផ្គូផ្គង
 #. text in the Options window
 #. Options → Remote → Files and reach: what reach from anywhere does, and what the relays see
 #, machine
@@ -5847,6 +6336,22 @@
 #. text in after.rs
 #, machine
 	Phone	ទូរសព្ទ
+#. message or event log entry in the main window
+#. the Categories tree's node of files between the paired phones and this computer (coming, going, sent before); keep it short
+#, machine
+	Phones	ទូរស័ព្ទ
+#. text in a dialog box
+#. before sending to a phone while the remote control is off
+#, machine
+	Phones can't reach DDM while the remote control is off.	ទូរស័ព្ទមិនអាចទៅដល់ DDM បានទេ ខណៈការគ្រប់គ្រងពីចម្ងាយត្រូវបានបិទ។
+#. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. in Download a post's list: the item is a photo
+#, machine
+	Photo	រូបថត
+#. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. what a screen reader calls the list of a post's photos and videos
+#, machine
+	Photos and videos	រូបថត និងវីដេអូ
 #. text in the Add torrent window
 #. a torrent's file: a picture (a cover, a poster)
 #, machine
@@ -5911,11 +6416,16 @@
 #. Subscriptions window, Site column: a podcast or another feed of files
 #, machine
 	Podcast	ផតខាស
+#. text in library.rs
+#. Library: the filter's choice and heading of the podcasts and audiobooks (long sounds, or named as podcasts)
+#, machine
+	Podcasts	ផតខាស្ត
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
 	Poland	ប៉ូឡូញ
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 #, machine
 	Polish	ប៉ូឡូញ
 #. label in the Options window
@@ -5926,6 +6436,8 @@
 #, machine
 	Port {port} is used by another program: choose another.	ច្រក {port} ត្រូវបានប្រើដោយកម្មវិធីផ្សេងទៀត៖ សូមជ្រើសរើសច្រកផ្សេង។
 #. text in the Options window; text in the Add torrent window
+#. Options → Remote → aria2 programs: label before the port number box
+#. Options → eD2k: label before the TCP port number told to other eD2k clients
 #. Options → Remote: label before the port number box
 #. Torrent settings: the port to listen on (empty: any)
 #, machine
@@ -5934,9 +6446,14 @@
 #. a country's name (where a download's server is)
 #, machine
 	Portugal	ព័រទុយហ្គាល់
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 #, machine
 	Portuguese	ព័រទុយហ្គាល់
+#. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. in Download a post, above the post's address
+#, machine
+	Post address	អាសយដ្ឋានប្រកាស
 #. text in debrid.rs
 #. Options → Accounts: a debrid account with premium (no end date given)
 #, machine
@@ -5950,6 +6467,10 @@
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Preparing the update...	កំពុងរៀបចំបច្ចុប្បន្នភាព...
+#. window title in a dialog box
+#. title of the window listing a ZIP archive's files before it downloads (Download File Info's Preview button)
+#, machine
+	Preview	មើលជាមុន
 #. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
 #. the Dannex Player's controls, a button's name on hover: the file before this one in the list (a series' episode, an album's track)
 #, machine
@@ -6052,11 +6573,16 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 	Queue # {n}	ជួរ # {n}
-#. text in remote.rs; text in the Subscriptions window (Tasks → Subscriptions...)
+#. text in ed2k.rs; text in remote.rs; text in the Subscriptions window (Tasks → Subscriptions...)
+#. an eD2k download's status: waiting in the upload queues of the clients that have the file
 #. remote control page (on a phone): a download's state: added, waiting to start
 #. Subscriptions window, State column: waiting in the queue
 #, machine
 	Queued	បានដាក់ជួរ
+#. text in ed2k.rs
+#. an eD2k download's status: waiting in another client's upload queue; {rank} = its place there (1 is next)
+#, machine
+	Queued #{rank}	ស្ថិតក្នុងជួរទី {rank}
 #. item in the Categories tree in the main window; text in the Scheduler window
 #. plural noun: the download queues
 #. plural noun: label above the list of queues
@@ -6074,6 +6600,11 @@
 #. Options → Sites Logins → Cookies for video sites: a note under the choices
 #, machine
 	Read on this computer only, and sent only to the video's site.	អានតែនៅលើកុំព្យូទ័រនេះប៉ុណ្ណោះ ហើយផ្ញើទៅកាន់គេហទំព័រវីដេអូប៉ុណ្ណោះ។
+#. text in a dialog box
+#. Preview of a ZIP: while its list of files is asked of the server
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Reading the archive's list of files...	កំពុងអានបញ្ជីឯកសារក្នុងបណ្ណសារ...
 #. text in crashui.rs
 #. crash report window: shown while the crash dump is being read
 #, machine
@@ -6100,31 +6631,36 @@
 #. column title: how much came from the peer
 #, machine
 	Received	បានទទួល
-#. text in the Options window
-#. Options → Remote → Files and reach: the phone has the file sent
-#, machine
-	received	បានទទួល
 #. text in a download's progress window
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Receiving data...	កំពុងទទួលទិន្នន័យ...
+#. text in phones.rs
+#. a file from a phone: its bytes are coming; {device} = the phone's name
+#, machine
+	Receiving from {device}	កំពុងទទួលពី {device}
 #. text in a download's progress window
 #. a connection's state when the download comes from several servers: {server} = the server it receives from (a host name)
 #, machine
 	Receiving from {server}	កំពុងទទួលពី {server}
-#. text in library.rs
-#. Library: heading of the latest finished downloads
-#, machine
-	Recently added	បានបន្ថែមថ្មីៗ
 #. message or event log entry in the main window
 #. event log entry: Recheck failed, with the reason
 #. {error} = an error message (keep the braces as they are)
 #, machine
 	Recheck failed: {error}	ការ​ពិនិត្យ​ឡើងវិញ​បាន​បរាជ័យ៖ {error}
+#. text in the Download video window
+#. Download video: label before the choice of where a live broadcast's recording begins (From the start / From now)
+#, machine
+	Record	កត់ត្រា
 #. text in a download's progress window
 #. progress window, a video's line: the video is a live broadcast, recorded as it goes on
 #, machine
 	Recording the live broadcast	កំពុងថតការផ្សាយផ្ទាល់
+#. text in a download's progress window
+#. progress window, a video's line while a live broadcast is recorded: {time} = for how long so far (1:02:03); Stop ends the recording and keeps the file
+#. {time} = a time of day (keep the braces as they are)
+#, machine
+	Recording the live broadcast: {time}. Stop keeps the recording.	កំពុងកត់ត្រាការផ្សាយផ្ទាល់៖ {time}។ បញ្ឈប់ដើម្បីរក្សាទុកការកត់ត្រា។
 #. text in the theme picker (View → Theme → Choose a theme...)
 #. an accent colour's name (View → Theme → Choose a theme...)
 #, machine
@@ -6151,6 +6687,10 @@
 #. event log entry: Refresh download address began: DDM looks for a new link to the file (on the page it came from first)
 #, machine
 	Refresh download address: looking for a new address	ធ្វើឱ្យអាសយដ្ឋានទាញយកថ្មី៖ កំពុងស្វែងរកអាសយដ្ឋានថ្មី
+#. button in the main window; button in a dialog box
+#. the question before taking a file from a phone: button: refuse the file (the phone is told)
+#, machine
+	Refuse	បដិសេធ
 #. text in the Subscriptions window (Tasks → Subscriptions...)
 #. Subscriptions window, Last check column: the site refused the check (too many requests, a sign-in)
 #, machine
@@ -6167,6 +6707,10 @@
 #. Update now failed: what to do (under the headline); "Download page" is the name of the button beside it
 #, machine
 	Reinstall from Download page. Your downloads and settings are kept.	ដំឡើងឡើងវិញពី ទំព័រទាញយក។ ការទាញយក និងការកំណត់របស់អ្នកត្រូវបានរក្សាទុក។
+#. label in the Options window
+#. Options → Remote → Files and reach: label before the box for the address of a relay server of the user's own (a relay passes the phone's encrypted data along when no direct path works)
+#, machine
+	Relay server:	ម៉ាស៊ីនមេបន្ទាប់បន្ត៖
 #. text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
 #. Find subtitles window: column title, the release (copy of the video) a subtitle was made for
 #, machine
@@ -6175,6 +6719,10 @@
 #. Check for updates, under the new version's headline: when it came out; {date} like "2026-12-01"
 #, machine
 	Released {date}	បានចេញផ្សាយ {date}
+#. text in a dialog box
+#. Duplicate download link: check box; the choice made becomes Options → Downloads' answer, and the question isn't asked again
+#, machine
+	Remember my choice and don't ask again	ចងចាំជម្រើសរបស់ខ្ញុំ ហើយកុំសួរម្តងទៀត
 #. text in the Options window
 #. Options → Save to: checkbox; a folder chosen in Download File Info becomes this category's folder; {category} is its name
 #. {category} = a category name such as "Music" (keep the braces as they are)
@@ -6188,16 +6736,21 @@
 #. Options page title: control DDM from a phone or another computer on the local network
 #, machine
 	Remote control	ការគ្រប់គ្រងពីចម្ងាយ
-#. button in the Options window; text in remote.rs; button in rssdlg.rs; button in the Subscriptions window (Tasks → Subscriptions...)
+#. button in the Options window; text in remote.rs; button in rssdlg.rs; text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); button in the Subscriptions window (Tasks → Subscriptions...)
 #. verb: remove the item
 #. remote control page (on a phone): button: remove a download from the list
 #. RSS feeds window: unsubscribe from the selected feed
+#. Search: the settings page's link beside an indexer: removes it (its API key too)
 #, machine
 	Remove	លុបចេញ
 #. text in the Options window
 #. Options → General: button that takes the selected browser the user added off the list
 #, machine
 	Remove browser	លុបកម្មវិធីរុករកចេញ
+#. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. the Dannex Player's playlist, a file's button on hover: takes it off the list (the file stays on the disk)
+#, machine
+	Remove from the list	លុបចេញពីបញ្ជី
 #. text in the Scheduler window
 #, machine
 	Remove from the queue	លុបចេញពីជួរ
@@ -6259,10 +6812,6 @@
 #. Search: what a screen reader calls the list of results
 #, machine
 	Results	លទ្ធផល
-#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the empty view: where results come from (the torrents DDM found on the DHT, kept on this computer)
-#, machine
-	Results come from the torrents DDM found on the DHT, kept on this computer. A magnet link pasted here is looked up by itself.	លទ្ធផលមកពីទորren្តដែល DDM បានរកឃើញនៅលើ DHT ហើយរក្សាទុកនៅកុំព្យូទ័រនេះ។ តំណម៉ាញេតដែលបិទភ្ជាប់នៅទីនេះនឹងត្រូវស្វែងរកដោយខ្លួនឯង។
 #. text in a download's progress window; text in the Subscriptions window (Tasks → Subscriptions...)
 #. verb: continue the download
 #. Subscriptions window: button that resumes the selected subscription (checks and downloads again)
@@ -6315,7 +6864,8 @@
 #. a country's name (where a download's server is)
 #, machine
 	Russia	រុស្ស៊ី
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 #, machine
 	Russian	រុស្ស៊ី
 #. text in countries.rs
@@ -6408,7 +6958,7 @@
 #. text in a dialog box
 #, machine
 	Save As	រក្សាទុកជា
-#. text in gallerydlg.rs; text in the Add Metalink window (a Metalink's files to download); text in the Options window; text in the Add torrent window; text in the Download video window
+#. text in gallerydlg.rs; text in the Add Metalink window (a Metalink's files to download); text in the Options window; text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...); text in the Add torrent window; text in the Download video window
 #. tab title: where downloads are saved
 #, machine
 	Save to	រក្សាទុកទៅ
@@ -6433,6 +6983,14 @@
 #. label before the folder the torrent is saved in
 #, machine
 	Saved in	បានរក្សាទុកក្នុង
+#. text in phones.rs
+#. a file from a phone is saved; {folder} = the name of the folder it is in
+#, machine
+	Saved in {folder}	បានរក្សាទុកក្នុង {folder}
+#. text in phones.rs
+#. a file sent to a phone: the phone said it saved it
+#, machine
+	Saved on the phone	បានរក្សាទុកនៅលើទូរស័ព្ទ
 #. text in a dialog box
 #. Download complete: label before the saved file's path
 #, machine
@@ -6462,6 +7020,10 @@
 #. Link grabber: the empty search box's hint (Ctrl+F is its shortcut)
 #, machine
 	Search links (Ctrl+F)	ស្វែងរកតំណ (Ctrl+F)
+#. text in library.rs
+#. Library: the grey hint in the empty search box (titles, file names, shows, albums)
+#, machine
+	Search the Library	ស្វែងរកក្នុងបណ្ណាល័យ
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the grey hint in the empty search box (a name, words, or a magnet link)
 #, machine
@@ -6473,7 +7035,8 @@
 #. text in langpick.rs
 #, machine
 	Search:	ស្វែងរក៖
-#. text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
+#. text in ed2k.rs; text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
+#. an eD2k download's status: looking for clients that have the file (asking the server, trying the clients it named)
 #. Find subtitles window, while the subtitle sites are asked
 #. the trailing ... means it is still going on: keep it
 #, machine
@@ -6487,10 +7050,18 @@
 #. text in the Batch download window
 #, machine
 	Second file:	ឯកសារទីពីរ៖
+#. text in the Options window
+#. Options → Remote → aria2 programs: label before aria2's secret (the password its programs send with each request; aria2 calls it the RPC secret)
+#, machine
+	Secret:	កូដសម្ងាត់៖
 #. text in library.rs
 #. Library: link after a shelf's heading that shows all of it on its own page
 #, machine
 	See all	មើលទាំងអស់
+#. text in a dialog box
+#. Download File Info: tooltip of Preview
+#, machine
+	See the files in this archive before downloading it	មើលឯកសារក្នុងបណ្ណសារនេះមុនពេលទាញយក
 #. text in a download's progress window
 #. column title in a torrent's Trackers tab: peers that have the whole torrent, as the tracker counts them
 #, machine
@@ -6503,7 +7074,7 @@
 #. title of the folder picker
 #, machine
 	Select a folder	ជ្រើសរើសថតឯកសារ
-#. button in the Add Metalink window (a Metalink's files to download); button in playlistdlg.rs; button in the Site grabber window (Tasks → Run site grabber); button in the Add torrent window; text in a torrent's Torrent files window (the list's right-click, Torrent → Files...)
+#. button in the Add Metalink window (a Metalink's files to download); button in playlistdlg.rs; button in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...); button in the Site grabber window (Tasks → Run site grabber); button in the Add torrent window; text in a torrent's Torrent files window (the list's right-click, Torrent → Files...)
 #. button in Download video for a playlist: tick every video
 #. Site grabber button: tick every file the filter shows
 #, machine
@@ -6514,7 +7085,7 @@
 #. what a keyboard shortcut does in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
 	Select every download up to this one	ជ្រើសរើសរាល់ការទាញយកទាំងអស់រហូតដល់ឯកសារនេះ
-#. button in the Add Metalink window (a Metalink's files to download); button in playlistdlg.rs; button in the Site grabber window (Tasks → Run site grabber); button in the Add torrent window
+#. button in the Add Metalink window (a Metalink's files to download); button in playlistdlg.rs; button in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...); button in the Site grabber window (Tasks → Run site grabber); button in the Add torrent window
 #. button in Download video for a playlist: untick every video
 #. Site grabber button: untick every file the filter shows
 #, machine
@@ -6544,10 +7115,25 @@
 #. the trailing ... means it opens a window: keep it
 #, machine
 	Send a file...	ផ្ញើឯកសារ...
-#. button in the Options window
+#. button in the main window
+#. the Phones view: button: choose a folder to send, as a folder, to the phone chosen beside it
+#. the trailing ... means it opens a window: keep it
+#, machine
+	Send a folder...	ផ្ញើថតឯកសារ...
+#. button in the main window; button in the Options window
+#. the Phones view: button: send this again (it failed on the phone, or ran out)
 #. Options → Remote → Files and reach: button: send this again (it failed on the phone)
 #, machine
 	Send again	ផ្ញើម្ដងទៀត
+#. text in a dialog box
+#. before sending to a phone that isn't reachable: button: send it all the same (it waits for the phone)
+#, machine
+	Send anyway	ផ្ញើទោះជាយ៉ាងណា
+#. button in the main window
+#. the Phones view: button: choose files to send to the phone chosen beside it
+#. the trailing ... means it opens a window: keep it
+#, machine
+	Send files...	ផ្ញើឯកសារ...
 #. text in crashui.rs
 #. crash report window button: open GitHub's crash report form filled in
 #, machine
@@ -6559,6 +7145,10 @@
 #. Convert and send: column heading: where the file is sent
 #, machine
 	Send to	ផ្ញើទៅ
+#. window title in a dialog box
+#. window title: before sending a file to a phone that can't take it now
+#, machine
+	Send to phone	ផ្ញើទៅទូរស័ព្ទ
 #. text in the Options window
 #. Options → Accounts: checkbox: magnet links and .torrent files go to the first account's service, which downloads them; DDM then downloads the files from it (no connections to peers)
 #, machine
@@ -6576,10 +7166,10 @@
 #. a download's status in the list: its file is being copied into a cloud service's folder (OneDrive…) or another folder; {percent} how far, a number
 #, machine
 	Sending {percent}%	កំពុងផ្ញើ {percent}%
-#. text in the Options window
-#. Options → Remote → Files and reach: a file is being sent to the phone; {percent} = how far
+#. text in phones.rs
+#. a file is being sent to a phone; {percent} = how far ("45.00%")
 #, machine
-	sending, {percent}%	កំពុងផ្ញើ {percent}%
+	Sending, {percent}	កំពុងផ្ញើ {percent}
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -6601,6 +7191,10 @@
 #. a download's log: its file is offered to the paired phone, whose DDM page saves it
 #, machine
 	Sent to the paired phone: its DDM page saves it	បានផ្ញើទៅទូរសព្ទដែលបានផ្គូផ្គង៖ ទំព័រ DDM របស់វារក្សាទុកវា
+#. message or event log entry in the main window
+#. the Phones view's heading: files and links sent to the phones and how each is going
+#, machine
+	Sent to the phones	បានផ្ញើទៅទូរស័ព្ទ
 #. text in remote.rs
 #. remote control page (on a phone): heading of the files DDM sent to this phone (right-click → Send to phone on the computer)
 #, machine
@@ -6621,16 +7215,24 @@
 #, machine
 	Serbia	ស៊ែប៊ី
 #. text in library.rs
-#. Library: heading and tab of the TV shows (episodes grouped by show and season)
+#. Library: the filter's choice and heading of the TV shows (episodes grouped by show and season)
 #, machine
 	Series	ស៊េរី
 #. text in a dialog box; text in the Options window; text in a download's progress window
 #. label before where a download's server is (its country and round trip)
 #, machine
 	Server	ម៉ាស៊ីនមេ
+#. text in the Options window
+#. column title: an eD2k server's address and port (host:port), tried in this order
+#, machine
+	Server (tried in this order)	ម៉ាស៊ីនមេ (សាកល្បងតាមលំដាប់នេះ)
 #. text in the Options window; text in a download's Properties window
 #, machine
 	Server:	ម៉ាស៊ីនមេ៖
+#. group box title in the Options window
+#. Options → eD2k: group box title: the eD2k servers DDM asks for a file's sources
+#, machine
+	Servers	ម៉ាស៊ីនមេ
 #. text in the Options window
 #. Options → DNS settings: label before the DNS servers' addresses, as IP addresses
 #, machine
@@ -6671,6 +7273,10 @@
 #. the trailing ... means it opens a window: keep it
 #, machine
 	Settings...	ការកំណត់...
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: a tag in the details pane: the torrent has several languages
+#, machine
+	Several languages	ភាសាច្រើន
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -6750,8 +7356,12 @@
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
 	Show download s&peed in the tray tooltip	បង្ហាញល្បឿនទាញយកក្នុងព័ត៌មានជំនួយរបស់ថាស(&P)
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the button that clears the type, size and date filters
+#, machine
+	Show everything	បង្ហាញទាំងអស់
 #. button in a dialog box
-#. the notice of a file from a phone: button: show the file selected in its folder
+#. the window of a file from a phone: button: show the file selected in its folder
 #, machine
 	Show in folder	បង្ហាញក្នុងថត
 #. text in extension.rs
@@ -6855,9 +7465,9 @@
 #. Options → Sites Logins: the page's title
 #, machine
 	Sites that need a login	គេហទំព័រដែលត្រូវការចូល
-#. text in the Add Metalink window (a Metalink's files to download); text in a download's progress window; text in the Scheduler window; text in the Site grabber window (Tasks → Run site grabber); text in the Add torrent window; text in the Link grabber window
-#. column title: the file's size
+#. text in a dialog box; text in the Add Metalink window (a Metalink's files to download); text in a download's progress window; text in the Scheduler window; text in the Site grabber window (Tasks → Run site grabber); text in the Add torrent window; text in the Link grabber window
 #. column title: file size
+#. column title: the file's size
 #, machine
 	Size	ទំហំ
 #. text in the Download video window
@@ -6883,7 +7493,8 @@
 #. a country's name (where a download's server is)
 #, machine
 	Slovenia	ស្លូវេនី
-#. text in the theme picker (View → Theme → Choose a theme...)
+#. text in the Options window; text in the theme picker (View → Theme → Choose a theme...)
+#. Options → General → Download panels: the size of the download button over videos
 #. theme picker: the download list's text smaller than the theme's
 #, machine
 	Small	តូច
@@ -6922,7 +7533,8 @@
 #. text in a dialog box
 #, machine
 	Some of the torrent's files are already in this folder:	ឯកសារតូរ៉ិនមួយចំនួនមានស្រាប់នៅក្នុងថតឯកសារនេះ៖
-#. text in the Add torrent window
+#. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...); text in the Add torrent window
+#. in Download a post's list: the item is a sound (a slideshow's music)
 #. a torrent's file: music or other sound
 #, machine
 	Sound	សំឡេង
@@ -6997,7 +7609,8 @@
 #. a country's name (where a download's server is)
 #, machine
 	Spain	អេស្ប៉ាញ
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 #, machine
 	Spanish	អេស្ប៉ាញ
 #. text in the Add torrent window
@@ -7225,7 +7838,8 @@
 #. window title (Tasks → Subscriptions…): channels, playlists and podcasts whose new items download by themselves
 #, machine
 	Subscriptions	ការជាវ
-#. text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player); checkbox in the Subscriptions window (Tasks → Subscriptions...); text in the Add torrent window; text in the Download video window; text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player); checkbox in the Subscriptions window (Tasks → Subscriptions...); text in the Add torrent window; text in the Download video window; text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. Search: a tag in the details pane: the torrent's name says it has subtitles
 #. a subscription's settings: the subtitles chosen in Download video saved with each video
 #. a torrent's file: subtitles whose language its name doesn't say
 #. label before the list of a video's subtitle languages
@@ -7355,10 +7969,27 @@
 #. Options → General: checkbox; downloads started in web browsers are handed to DDM (off: the browsers keep them all)
 #, machine
 	Take downloads from web browsers	ទទួលការទាញយកពីកម្មវិធីរុករកគេហទំព័រ
+#. checkbox in the Options window
+#. Options → eD2k check box: take connections from other eD2k clients (a "high ID": more clients can be downloaded from)
+#, machine
+	Take incoming connections (high ID)	ទទួលការភ្ជាប់ចូល (ID ខ្ពស់)
+#. button in the main window; button in a dialog box
+#. the question before taking a file from a phone: button: take the file
+#, machine
+	Take it	ទទួលយក
 #. text in the Options window
 #. Options → File types: over the list of file extensions DDM takes from the browsers
 #, machine
 	Take these file types from the browsers:	ទទួលប្រភេទឯកសារទាំងនេះពីកម្មវិធីរុករក៖
+#. message or event log entry in the main window
+#. the Phones view's heading: files a phone wants to send that DDM asks about first (very large, or a nearly full drive)
+#, machine
+	Take these files?	ទទួលយកឯកសារទាំងនេះឬ?
+#. message or event log entry in the main window; window title in a dialog box
+#. a notification's title: DDM asks whether to take a file a phone wants to send
+#. window title: DDM asks whether to take a file a paired phone wants to send (a very large one, or one that would nearly fill the drive)
+#, machine
+	Take this file?	ទទួលយកឯកសារនេះឬ?
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -7425,6 +8056,10 @@
 #. an error: the copy of the .torrent file the app keeps is missing
 #, machine
 	the .torrent file kept for it is gone	ឯកសារ .torrent ដែលបានរក្សាទុកសម្រាប់វាបាត់
+#. text in a dialog box
+#. Download File Info: why Preview is greyed when the address didn't answer
+#, machine
+	The address didn't answer	អាសយដ្ឋានមិនបានឆ្លើយតប
 #. text in a download's Properties window
 #, machine
 	The address must be an http(s) or ftp(s) address	អាសយដ្ឋានត្រូវតែជាអាសយដ្ឋាន http(s) ឬ ftp(s)
@@ -7525,6 +8160,10 @@
 #, machine
 	The disk refused the video's pieces (full, or the drive removed?). Make room, then Resume.	ឌីសមិនអាចទទួលផ្នែកវីដេអូបានទេ (ពេញ ឬឌ្រាយ៍ត្រូវបានដកចេញ?)។ សូមបង្កើតទំហំទំនេរ ហើយបន្ទាប់មកបន្តទាញយក។
 #. text in the Options window
+#. Options → Remote → Files and reach → Files from phones go to: the download folder, in a folder named after each phone
+#, machine
+	The download folder, a folder per phone	ថតទាញយក ថតមួយសម្រាប់ទូរស័ព្ទនីមួយៗ
+#. text in the Options window
 #. Options → Remote → Files and reach → Files from phones go to: the default, the download folder sorted into category folders as a download is
 #, machine
 	The download folder, by category	ថតទាញយក តាមប្រភេទ
@@ -7573,6 +8212,11 @@
 #. {error} = an error message (keep the braces as they are)
 #, machine
 	The file could not be read: {error}	មិនអាចអានឯកសារបានទេ៖ {error}
+#. text in ed2k.rs
+#. an eD2k download failed writing or reading its file on the disk; {error} = the system's reason
+#. {error} = an error message (keep the braces as they are)
+#, machine
+	the file couldn't be written: {error}	មិនអាចសរសេរឯកសារបានទេ៖ {error}
 #. text in the Checksum window
 #. {algorithm} = a checksum algorithm such as "SHA-256" (keep the braces as they are)
 #, machine
@@ -7596,6 +8240,10 @@
 #. text in the download list (sizes, speeds, status)
 #, machine
 	The file types that are not listed in any other category	ប្រភេទឯកសារដែលមិនស្ថិតក្នុងប្រភេទផ្សេងទៀត
+#. text in ed2k.rs
+#. an eD2k download failed: the finished file isn't the one its link names (its hash differs), and no part could be found wrong to download again
+#, machine
+	the file's eD2k hash isn't the link's	ហាស eD2k របស់ឯកសារមិនដូចហាសរបស់តំណទេ
 #. text in the Checksum window
 #. tooltip of the box showing the checksum the file really has
 #, machine
@@ -7627,23 +8275,36 @@
 #. {code} is the FTP server's reply number (such as 550), {reply} the words it sent with it (left as sent)
 #, machine
 	the FTP server answered {code} {reply}	ម៉ាស៊ីនមេ FTP បានឆ្លើយតប {code} {reply}
+#. text in gallerydlg.rs
+#. in Download a gallery, the helper program DDM downloads for galleries couldn't be installed; {error} = why
+#. {error} = an error message (keep the braces as they are)
+#, machine
+	The helper program for galleries could not be installed: {error}	មិនអាចដំឡើងកម្មវិធីជំនួយសម្រាប់ប្រមូលគ្រឿងបានទេ៖ {error}
 #. text in extension.rs
 #. a check of Test browser integration: the browsers are set up, but the small helper program they start (dannexdownloadmanager-nmhost) is gone
 #, machine
 	The helper program the browsers start is missing	កម្មវិធីជំនួយដែលកម្មវិធីរុករកចាប់ផ្ដើមបាត់
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the look for torrents is off: what the index holds ({torrents} "12,345 torrents", found before) and what turning it on does
+#, machine
+	The index holds {torrents} found before; type to search them. Turn it on and DDM looks at the DHT for more, within the share set in Settings.	សន្ទស្សន៍មាន {torrents} ដែលបានរកឃើញពីមុន; វាយដើម្បីស្វែងរកក្នុងចំណោមទាំងនោះ។ បើកវា ហើយ DDM នឹងពិនិត្យ DHT ដើម្បីរកបន្ថែម ក្នុងដែនកំណត់ការចែករំលែកក្នុងការកំណត់។
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: why nothing matched: the index holds only what DDM has found so far ({torrents}: "12,345 torrents"); the DHT can't be asked for words
 #, machine
-	The index holds {torrents} found so far, and grows while DDM looks at the DHT. The DHT can't be asked for words, so DDM looks at more of it and shows new matches here as they come.	សន្ទស្សន៍មាន {torrents} ដែលបានរកឃើញរហូតមកដល់ពេលនេះ ហើយកើនឡើងខណៈ DDM ស្វែងរកនៅលើ DHT។ DHT មិនអាចស្វែងរកតាមពាក្យបានទេ ដូច្នេះ DDM ពិនិត្យបន្ថែម ហើយបង្ហាញការផ្គូផ្គងថ្មីនៅទីនេះនៅពេលវាមកដល់។
+	The index holds {torrents} found so far; the DHT can't be asked for words, so a search finds only what DDM has seen.	សន្ទស្សន៍មាន {torrents} ដែលរកឃើញរហូតមកដល់ឥឡូវនេះ; DHT មិនអាចស្នើសុំតាមពាក្យបានទេ ដូច្នេះការស្វែងរកអាចរកឃើញតែអ្វីដែល DDM បានឃើញប៉ុណ្ណោះ។
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the settings page: what the index on this computer holds: {torrents} ("12,345 torrents"), {size} its room on the disk ("35.20 MB")
+#. Search: the settings page: what the index on this computer holds and the room left: {torrents} ("12,345 torrents"), {size} its room on the disk ("35.20 MB"), {max} its most ("256 MB"), {more} about how many more fit ("700,000")
 #. {size} = a file size such as "4.2 MB" (keep the braces as they are)
 #, machine
-	The index holds {torrents} in {size}.	សន្ទស្សន៍មាន {torrents} ក្នុងទំហំ {size}។
+	The index holds {torrents} in {size} of {max}: room for about {more} more. When it is full, dead and stale torrents make room first.	សន្ទស្សន៍មាន {torrents} ក្នុង {size} នៃ {max}៖ នៅសល់ប្រហែល {more} ទៀត។ នៅពេលពេញ torrent ដែលស្លាប់ និងចាស់នឹងត្រូវលុបចេញមុនគេ។
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the settings page, what to expect: the index starts empty and grows while it is on (a few hundred torrents an hour on a slow line); the DHT can't be asked for words, only for torrents by their hash
 #, machine
 	The index starts empty and grows while this is on: a few hundred torrents an hour on a slow line, more on a fast one. The DHT can't be asked for words, only for a torrent by its hash, so a search finds what DDM has seen so far.	សន្ទស្សន៍ចាប់ផ្តើមទទេ ហើយកើនឡើងនៅពេលបើក៖ ទorren្តរាប់រយក្នុងមួយម៉ោងនៅលើបណ្ដាញយឺត ច្រើនជាងនេះនៅលើបណ្ដាញលឿន។ DHT មិនអាចស្វែងរកតាមពាក្យបានទេ មានតែតាមហាសដែលបានរកឃើញ ដូច្នេះការស្វែងរកឃើញតែអ្វីដែល DDM បានឃើញរហូតមកដល់ពេលនេះ។
+#. checkbox in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page's checkbox: the Internet Archive's public search is asked too (films, music, books and programs there, all with torrents)
+#, machine
+	The Internet Archive (public domain and open works)	Internet Archive (ស្នាដៃសាធារណៈ និងបើកចំហ)
 #. text in the Options window
 #. Options → Remote, under the paired devices: the pairing's key is in the system's keychain, which can't be read now; {device} = the DDM's computer's name
 #, machine
@@ -7701,7 +8362,7 @@
 #. the network as a whole (no adapter has an address); shown as {adapter} in "Stopped: {adapter} is not connected; it goes on when it is back"
 #, machine
 	the network	បណ្តាញ
-#. text in errors.rs; text in torrent downloads
+#. text in errors.rs; text in the settings; text in torrent downloads
 #. an error: the network adapter chosen in Options (a VPN's, usually) is off or gone; {adapter} its name
 #, machine
 	the network adapter {adapter} is not connected	អាដាប់ទ័របណ្ដាញ {adapter} មិនបានភ្ជាប់ទេ
@@ -7760,7 +8421,7 @@
 #, machine
 	The peers that answered may not have the file list yet. Look up again later, when more people share this torrent.	មិត្តរួមដែលបានឆ្លើយតបប្រហែលជាមិនទាន់មានបញ្ជីឯកសារទេ។ សូមស្វែងរកម្តងទៀតនៅពេលក្រោយ នៅពេលមានមនុស្សចែករំលែក torrent នេះកាន់តែច្រើន។
 #. text in errors.rs
-#. a video's download failed at its end: ffmpeg couldn't join the picture and the sound, or convert the sound (MP3…); the streams are kept
+#. a video's download failed at its end: DDM couldn't join the picture and the sound, or convert the sound (MP3…); the streams are kept
 #, machine
 	The picture and the sound couldn't be joined (or the sound converted). Its streams are kept: Resume tries again; another quality may do.	មិនអាចផ្សំរូបភាព និងសំឡេងបានទេ (ឬបម្លែងសំឡេង)។ ស្ទ្រីមរបស់វាត្រូវបានរក្សាទុក៖ Resume នឹងព្យាយាមម្តងទៀត; គុណភាពផ្សេងអាចនឹងដំណើរការ។
 #. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
@@ -7776,9 +8437,13 @@
 #, machine
 	The proxy's kind, now {kind}: HTTP, HTTPS or SOCKS	ប្រភេទប្រូកស៊ី ឥឡូវនេះ {kind}៖ HTTP, HTTPS ឬ SOCKS
 #. text in errors.rs
-#. error installing yt-dlp or ffmpeg; {what} = what its release lacks (a file name, or e.g. "LGPL Windows build")
+#. error installing one of DDM's helper programs; {what} = what its release lacks (a file name, or e.g. "LGPL Windows build")
 #, machine
 	the release has no {what}	ការចេញផ្សាយមិនមាន {what} ទេ
+#. text in errors.rs
+#. error installing one of DDM's helper programs: its release lacks one of the files DDM downloads
+#, machine
+	the release lacks a file DDM needs	កំណែនេះខ្វះឯកសារមួយដែល DDM ត្រូវការ
 #. text in errors.rs
 #, machine
 	the release's checksum list is not signed by its publisher's key	បញ្ជីលេខត្រួតពិនិត្យនៃការចេញផ្សាយមិនត្រូវបានចុះហត្ថលេខាដោយសោរបស់អ្នកបោះពុម្ពផ្សាយរបស់វាទេ
@@ -7844,6 +8509,14 @@
 #. "Why is it slow?" headline
 #, machine
 	The server limits each connection	ម៉ាស៊ីនមេកំណត់ការតភ្ជាប់នីមួយៗ
+#. message or event log entry in the main window
+#. an eD2k server list (server.met) couldn't be fetched or read; {address} = its web address, {reason} = why
+#, machine
+	The server list at {address} couldn't be read: {reason}.	មិនអាចអានបញ្ជីម៉ាស៊ីនមេនៅ {address} បានទេ៖ {reason}។
+#. text in the Options window
+#. Options → eD2k, after Update: the server list couldn't be fetched or read; {reason} = why
+#, machine
+	The server list couldn't be read: {reason}.	មិនអាចអានបញ្ជីម៉ាស៊ីនមេបានទេ៖ {reason}។
 #. text in network.rs
 #. "Why is it slow?" headline: the server doesn't split the file into parts (no ranges)
 #, machine
@@ -7863,7 +8536,7 @@
 #, machine
 	The service's page opens in your browser, and a code shows here: type it there and allow DDM.	ទំព័ររបស់សេវាកម្មបើកក្នុងកម្មវិធីរុករករបស់អ្នក ហើយកូដមួយបង្ហាញនៅទីនេះ៖ វាយវានៅទីនោះ ហើយអនុញ្ញាត DDM។
 #. text in the Download video window
-#. the Download video window and the browser's quality menu: the site changed and DDM's video tools (yt-dlp) can't read the video yet, even after updating themselves
+#. the Download video window and the browser's quality menu: the site changed and DDM's video tools can't read the video yet, even after updating themselves
 #, machine
 	The site changed and DDM can't read this video yet. Try again later.	គេហទំព័របានផ្លាស់ប្តូរ ហើយ DDM មិនទាន់អាចអានវីដេអូនេះបានទេ។ សូមព្យាយាមម្តងទៀតនៅពេលក្រោយ។
 #. text in the Subscriptions window (Tasks → Subscriptions...)
@@ -7873,24 +8546,28 @@
 #. {time} = a time of day (keep the braces as they are)
 #, machine
 	The site refused. Next try {time}.	គេហទំព័របានបដិសេធ។ ព្យាយាមបន្ទាប់ {time}។
+#. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. in Download a post: the site shows this post only to people signed in; "Options → Sites Logins → Cookies for video sites" names the setting, "Try again" the button under it
+#, machine
+	The site shows this post only to people signed in. Sign in to it in your browser, choose that browser in Options → Sites Logins → Cookies for video sites, then click Try again.	គេហទំព័រនេះបង្ហាញប្រកាសនេះតែដល់អ្នកដែលបានចូលគណនីប៉ុណ្ណោះ។ ចូលគណនីនៅក្នុងកម្មវិធីរុករករបស់អ្នក ជ្រើសកម្មវិធីរុករកនោះក្នុង ជម្រើស → ការចូលគេហទំព័រ → ខូគី សម្រាប់គេហទំព័រវីដេអូ ហើយចុច ព្យាយាមម្ដងទៀត។
 #. text in the Download video window
 #. the Download video window: the site asked for a sign-in although the browser's extension passed the page's cookies
 #, machine
 	The site wants you signed in, even with your browser's cookies for this page. Sign in to it in your browser, then try again.	គេហទំព័រនេះចង់ឱ្យអ្នកចូល ទោះបីជាមានខូគីរបស់កម្មវិធីរុករករបស់អ្នកសម្រាប់ទំព័រនេះក៏ដោយ។ សូមចូលទៅក្នុងកម្មវិធីរុករករបស់អ្នក រួចព្យាយាមម្ដងទៀត។
 #. text in the Download video window
-#. the Download video window: the site asked for a sign-in although yt-dlp had the cookies of the browser chosen in Options; {browser} = its name
+#. the Download video window: the site asked for a sign-in although DDM had the cookies of the browser chosen in Options; {browser} = its name
 #, machine
 	The site wants you signed in, even with {browser}'s cookies. Sign in to it in {browser}, then look the page up again.	គេហទំព័រនេះចង់ឱ្យអ្នកចូល ទោះបីជាមានខូគីរបស់ {browser} ក៏ដោយ។ សូមចូលទៅក្នុង {browser} រួចស្វែងរកទំព័រនោះម្ដងទៀត។
 #. text in the Download video window
-#. the Download video window: the site's bot check (Cloudflare) turned yt-dlp away though the browser's extension passed the page's cookies
+#. the Download video window: the site's bot check (Cloudflare) turned DDM away though the browser's extension passed the page's cookies
 #, machine
 	The site's bot check (Cloudflare) refused DDM, even with your browser's cookies for this page. Try again later, or from another browser.	ការត្រួតពិនិត្យរូបយន្តរបស់គេហទំព័រ (Cloudflare) បានបដិសេធ DDM ទោះបីជាមានខូគីរបស់កម្មវិធីរុករកសម្រាប់ទំព័រនេះក៏ដោយ។ សូមព្យាយាមម្តងទៀតនៅពេលក្រោយ ឬពីកម្មវិធីរុករកផ្សេង។
 #. text in the Download video window
-#. the Download video window: the site's bot check (Cloudflare) turned yt-dlp away though it had the cookies of the browser chosen in Options; {browser} = its name
+#. the Download video window: the site's bot check (Cloudflare) turned DDM away though it had the cookies of the browser chosen in Options; {browser} = its name
 #, machine
 	The site's bot check (Cloudflare) refused DDM, even with {browser}'s cookies. Use the Download video button over the video in {browser}, or try the page again later.	ការត្រួតពិនិត្យរូបយន្តរបស់គេហទំព័រ (Cloudflare) បានបដិសេធ DDM ទោះបីជាមានខូគីរបស់ {browser} ក៏ដោយ។ សូមប្រើប៊ូតុង ទាញយកវីដេអូ ពីលើវីដេអូក្នុង {browser} ឬព្យាយាមទំព័រម្តងទៀតនៅពេលក្រោយ។
 #. text in the Download video window
-#. the Download video window: the site's bot check (Cloudflare) turned yt-dlp away and no browser cookies were used
+#. the Download video window: the site's bot check (Cloudflare) turned DDM away and no browser cookies were used
 #, machine
 	The site's bot check (Cloudflare) refused DDM. If the page opens in your browser, choose that browser in Options → Sites Logins → Cookies for video sites and look the page up again, or use the Download video button over the video.	ការត្រួតពិនិត្យរូបយន្តរបស់គេហទំព័រ (Cloudflare) បានបដិសេធ DDM។ ប្រសិនបើទំព័របើកក្នុងកម្មវិធីរុករករបស់អ្នក សូមជ្រើសរើសកម្មវិធីរុករកនោះក្នុង ជម្រើស → ការចូលគេហទំព័រ → ខូគីសម្រាប់គេហទំព័រវីដេអូ ហើយរកទំព័រម្តងទៀត ឬប្រើប៊ូតុង ទាញយកវីដេអូ ពីលើវីដេអូ។
 #. text in the Site grabber window (Tasks → Run site grabber)
@@ -7909,6 +8586,10 @@
 #. Site grabber: the start page gave nothing
 #, machine
 	The start page could not be read.	មិនអាចអានទំព័រចាប់ផ្ដើមបានទេ។
+#. text in errors.rs
+#. a video's or song's download failed: the server that gives the stream's key (which unlocks its pieces) refused DDM; DDM's button is the one the browser extension shows over the player
+#, machine
+	The stream's key was refused to DDM. Play it again in the browser and use DDM's button over the player: the page hands its key over.	គន្លឹះស្ទ្រីមត្រូវបានបដិសេធចំពោះ DDM។ សូមចាក់វាម្ដងទៀតក្នុងកម្មវិធីរុករក ហើយប្រើប៊ូតុងរបស់ DDM នៅលើម្ចាស់ការចាក់ ដើម្បីឱ្យទំព័របញ្ជូនគន្លឹះរបស់វា។
 #. text in crashui.rs
 #. crash report window: the symbols couldn't be downloaded; the report still works
 #, machine
@@ -7987,6 +8668,10 @@
 #, machine
 	The update to {to} didn't finish. You still have {version}.	បច្ចុប្បន្នភាពទៅ {to} មិនបានបញ្ចប់ទេ។ អ្នកនៅតែមាន {version}។
 #. text in the Download video window
+#. Download video: a time typed in From or To is past the video's end; {length} = the video's length (1:02:03)
+#, machine
+	The video is only {length} long.	វីដេអូនេះវែងតែ {length} ប៉ុណ្ណោះ។
+#. text in the Download video window
 #. the Download video window, the browser's quality menu and a video's download: the video's page answered "not found" (it was removed, or it was a page that works only once)
 #, machine
 	The video's page is gone (it answered "not found"). Open it again in your browser and use the Download video button over the video.	ទំព័រវីដេអូនេះបាត់ទៅហើយ (ឆ្លើយតបថា «not found»)។ សូមបើកវានៅក្នុងកម្មវិធីរុករករបស់អ្នកម្តងទៀត ហើយប្រើប៊ូតុង Download video នៅលើវីដេអូ។
@@ -8030,11 +8715,21 @@
 #, machine
 	These apply only while "Show the Download complete window" is off	ទាំងនេះអនុវត្តតែនៅពេល «បង្ហាញបង្អួចការទាញយករួចរាល់» បិទប៉ុណ្ណោះ
 #. text in a dialog box
+#. Duplicate download link: under the address added again; {name} is the file the download already in the list has
+#. {name} = a file name (keep the braces as they are)
 #, machine
-	This address is already in the list of downloads:	អាសយដ្ឋាននេះមានរួចហើយនៅក្នុងបញ្ជីនៃការទាញយក៖
+	This address is already in the list of downloads, as {name}. Choose what to do, or press Cancel to leave this one out.	អាសយដ្ឋាននេះមានរួចក្នុងបញ្ជីទាញយករួចហើយជា {name}។ សូមជ្រើសរើសអ្វីដែលត្រូវធ្វើ ឬចុចបោះបង់ដើម្បីដកចេញ។
 #. text in the Subscriptions window (Tasks → Subscriptions...)
 #, machine
 	This address no longer works. Edit or remove it.	អាសយដ្ឋាននេះលែងដំណើរការហើយ។ សូមកែសម្រួល ឬលុបវា។
+#. text in a dialog box
+#. Preview of a ZIP before it downloads: an archive in several parts (.z01, .z02...)
+#, machine
+	This archive is in several parts: its list of files is in the last part.	ប័ណ្ណសារនេះមានច្រើនផ្នែក៖ បញ្ជីឯកសាររបស់វានៅផ្នែកចុងក្រោយ។
+#. text in a dialog box
+#. Preview of a ZIP before it downloads: its list of files is too large to show
+#, machine
+	This archive's list of files is too large to show.	បញ្ជីឯកសាររបស់ប័ណ្ណសារនេះធំពេកដើម្បីបង្ហាញ។
 #. message or event log entry in the main window
 #. in the empty download list, under its title
 #, machine
@@ -8082,6 +8777,10 @@
 #, machine
 	This download's speed over the last two minutes	ល្បឿននៃការទាញយកនេះក្នុងរយៈពេលពីរនាទីចុងក្រោយ
 #. message or event log entry in the main window
+#. an eD2k link handed to DDM can't be used; {reason} = why
+#, machine
+	This eD2k link can't be used: {reason}.	តំណ eD2k នេះមិនអាចប្រើបានទេ៖ {reason}។
+#. message or event log entry in the main window
 #. {error} is why, in English (a file that isn't a theme or a colour scheme, a colour missing)
 #. {error} = an error message (keep the braces as they are)
 #, machine
@@ -8094,14 +8793,22 @@
 #. why a file couldn't be converted to MP3 or M4A: it holds no sound
 #, machine
 	This file has no sound	ឯកសារនេះគ្មានសំឡេងទេ
+#. text in a dialog box
+#. Preview of a ZIP: tooltip on a file a password opens
+#, machine
+	This file is protected by a password	ឯកសារនេះត្រូវបានការពារដោយពាក្យសម្ងាត់
 #. text in remote.rs
 #. remote control page (on a phone): the file chosen is too large for a .torrent file
 #, machine
 	This file is too large to be a torrent.	ឯកសារនេះធំពេកមិនមែនជា torrent ទេ។
 #. text in after.rs
-#. why a file couldn't be converted: it isn't a video or sound file ffmpeg reads (damaged, or another kind)
+#. why a file couldn't be converted: it isn't a video or sound file DDM reads (damaged, or another kind)
 #, machine
 	This file isn't a video or sound file DDM can read	នេះមិនមែនជាឯកសារវីដេអូ ឬសំឡេងដែល DDM អានបានទេ
+#. text in a dialog box
+#. Preview of a ZIP before it downloads: what the server sent isn't a ZIP archive
+#, machine
+	This file isn't a ZIP archive, or it is damaged: its list of files can't be read.	ឯកសារនេះមិនមែនជាប័ណ្ណសារ ZIP ទេ ឬវាខូច៖ មិនអាចអានបញ្ជីឯកសាររបស់វាបានទេ។
 #. text in a dialog box
 #, machine
 	This folder does not exist:	ថតឯកសារនេះមិនមានទេ៖
@@ -8166,8 +8873,9 @@
 #. reason shown on the Rename box when the entered name is a reserved device name on Windows (CON, NUL, COM1…)
 #, machine
 	This name is reserved by Windows	ឈ្មោះនេះត្រូវបានបម្រុងទុកដោយ Windows
-#. tooltip (why a control is greyed) in the Download video window
+#. tooltip (why a control is greyed) in the Download video window; text in the Download video window
 #. why "Put them into the video" is greyed: the video converter (a free helper program, offered above) is not installed
+#. why From / To are greyed in Download video: cutting a part needs the video converter (a free helper program DDM gets by itself)
 #, machine
 	This needs the video converter	នេះត្រូវការកម្មវិធីបម្លែងវីដេអូ
 #. text in the Options window
@@ -8178,15 +8886,18 @@
 #. Options → Accounts: a portable copy (it writes nothing outside its folder) keeps the sign-ins in its own settings folder, which only the user's account may read
 #, machine
 	This portable copy keeps sign-ins and passwords in its own settings, which only you can read.	ច្បាប់ចម្លងចល័តនេះរក្សាទុកការចូល និងពាក្យសម្ងាត់នៅក្នុងការកំណត់របស់វា ដែលមានតែអ្នកប៉ុណ្ណោះដែលអាចអានបាន។
-#. text in errors.rs
-#. error: a program chosen as yt-dlp or ffmpeg didn't answer as one; {name} = yt-dlp or ffmpeg
-#. {name} = a file name (keep the braces as they are)
+#. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. in Download a post: the site shows this post only to people signed in (what to do is said below)
 #, machine
-	this program isn't {name}	កម្មវិធីនេះមិនមែនជា {name} ទេ
+	This post needs signing in	ប្រកាសនេះត្រូវការចូលគណនី
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. Update now failed (headline): the new version's release lacks this copy's file
 #, machine
 	This release has no file for your copy of DDM.	ការចេញផ្សាយនេះគ្មានឯកសារសម្រាប់ច្បាប់ចម្លង DDM របស់អ្នកទេ។
+#. text in a dialog box
+#. Preview of a ZIP before it downloads: the server can't send part of the file
+#, machine
+	This server only sends the whole file, so the archive's list of files can't be read before it downloads.	ម៉ាស៊ីនមេនេះផ្ញើតែឯកសារទាំងមូលប៉ុណ្ណោះ ដូច្នេះមិនអាចអានបញ្ជីឯកសាររបស់ប័ណ្ណសារមុនទាញយកបានទេ។
 #. text in errors.rs
 #. why a download failed: the site's bot check (Cloudflare) lets browsers through, not programs. Alt+click: the link clicked with the Alt key held, which leaves the download to the browser
 #, machine
@@ -8232,6 +8943,10 @@
 #, machine
 	This video is protected (DRM): no tool can save it.	វីដេអូនេះត្រូវបានការពារ (DRM)៖ គ្មានឧបករណ៍ណាមួយអាចរក្សាទុកវាបានទេ។
 #. text in the Download video window
+#. why From / To are greyed in Download video: this stream (read by DDM itself) is saved whole
+#, machine
+	This video is saved whole	វីដេអូនេះត្រូវបានរក្សាទុកទាំងមូល
+#. text in the Download video window
 #. the Download video window and the browser's quality menu: the site says only that the video isn't available
 #, machine
 	This video isn't available (removed, private or blocked where you are).	វីដេអូនេះមិនមាន (ត្រូវបានលុប ជាឯកជន ឬត្រូវបានទប់ស្កាត់នៅកន្លែងរបស់អ្នក)។
@@ -8264,6 +8979,10 @@
 #. where a download's server is, when a proxy carries it: {country} is the proxy's country
 #, machine
 	through a proxy in {country}	តាមរយៈប្រូកស៊ីនៅក្នុង {country}
+#. text in phones.rs
+#. how a file comes from a phone away from home: through a relay server that only passes encrypted data along
+#, machine
+	through a relay	តាមរយៈ​ឧបករណ៍បញ្ជូនបន្ត
 #. text in a download's Properties window
 #. File Properties: a check box beside the login, ticked when the download goes through the user's debrid account; {service} the service, "Real-Debrid". Unticked: downloaded directly
 #, machine
@@ -8322,6 +9041,10 @@
 #. text in the Subscriptions window (Tasks → Subscriptions...)
 #, machine
 	Title	ចំណងជើង
+#. text in the Download video window
+#. Download video: label between the part's start time and its end time (From 1:00 To 2:30)
+#, machine
+	To	ដល់
 #. text in the Scheduler window
 #. Scheduler → Data plan: between the two times of the cheap hours (from … to …)
 #, machine
@@ -8330,6 +9053,13 @@
 #. Linux, after a missing library's name: {command} = the terminal command that installs it ("sudo apt install libxkbcommon-x11-0"), left as it is
 #, machine
 	To install what's missing: {command}	ដើម្បីដំឡើងអ្វីដែលបាត់៖ {command}
+#. text in the Download video window
+#, machine
+	To isn't a time: type it as h:mm:ss, m:ss or seconds.	ដល់មិនមែនជាពេលវេលាទេ។ សូមវាយជាទម្រង់ h:mm:ss, m:ss ឬវិនាទី។
+#. text in the Download video window
+#. Download video: the part's end time (To) is not after its start time (From)
+#, machine
+	To must come after From.	ដល់ត្រូវតែនៅក្រោយពីពេលចាប់ផ្តើម។
 #. text in the Batch download window
 #, machine
 	To:	ទៅ៖
@@ -8402,6 +9132,10 @@
 #. title of the separate window listing a torrent's files
 #, machine
 	Torrent files	ឯកសារ Torrent
+#. window title in a dialog box
+#. window title: a paired phone asks this computer to turn torrent search on
+#, machine
+	Torrent search	ការស្វែងរកតូរ៉ង់
 #. window title in the Add torrent window
 #, machine
 	Torrent settings	ការកំណត់ Torrent
@@ -8422,7 +9156,11 @@
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the empty view while the index is still empty: what happens next
 #, machine
-	Torrents found on the DHT come into the index as DDM finds them. Type a search to look in what it has found.	Torrent ដែលរកឃើញតាម DHT នឹងចូលទៅក្នុងសន្ទស្សន៍ នៅពេល DDM រកឃើញ។ សូមវាយឈ្មោះដើម្បីស្វែងរកក្នុងអ្វីដែលវាបានរកឃើញ។
+	Torrents found on the DHT come into the index as DDM finds them, a few hundred an hour on a slow line. Type a search to look in what it has found.	តូរ៉ង់ដែលរកឃើញនៅ DHT នឹងចូលក្នុងសូចនាករ ខណៈ DDM រកឃើញវា ប្រហែលជាប៉ុន្មានរយក្នុងមួយម៉ោងនៅលើខ្សែយឺត។ វាយការស្វែងរកដើម្បីមើលក្នុងអ្វីដែលវាបានរកឃើញ។
+#. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. the Dannex Player's Subtitles and Sound track menus: a track without a name or a language, with its number after ("Track 2")
+#, machine
+	Track	ផ្លូវ
 #. text in a download's progress window
 #. column title: a server that lists the peers
 #, machine
@@ -8443,8 +9181,9 @@
 #. a country's name (where a download's server is)
 #, machine
 	Trinidad and Tobago	ទ្រីនីដាដ និងតូបាហ្គោ
-#. button in the Options window; button in the Download video window; text in the Help menu's windows (About, updates, shortcuts, Tell a friend); text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. button in the Options window; text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...); button in the Download video window; text in the Help menu's windows (About, updates, shortcuts, Tell a friend); text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
 #. Options → Remote → Pair with DDM: button: start pairing again
+#. button in Download a post: look the post up again (after signing in, say)
 #. button in Download video: try at once to get what it needs for videos (it was offline)
 #. button: try the update again after it failed
 #. button of the Dannex Player window: install it again after a failure
@@ -8471,6 +9210,18 @@
 #. Update now failed: what to do (under the headline)
 #, machine
 	Try again: the download resumes.	សូមព្យាយាមម្តងទៀត៖ ការទាញយកនឹងបន្ត។
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: nothing matched: what to try
+#, machine
+	Try fewer or shorter words, or another spelling; a magnet link finds its torrent at once.	សូមសាកល្បងពាក្យតិច ឬខ្លីជាង ឬក្រាហ្វថ្មី ឬតំណម៉ាញេត នឹងរកតូរ៉ង់របស់វាភ្លាម។
+#. text in library.rs
+#. Library: under its title when nothing matches
+#, machine
+	Try other words, or All in the filter.	សូមសាកល្បងពាក្យផ្សេង ឬជ្រើស ទាំងអស់ ក្នុងតម្រង។
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: nothing matched with filters on: what to try
+#, machine
+	Try without the filters, with fewer or shorter words, or another spelling.	សូមសាកល្បងដោយមិនប្រើតម្រង ជាមួយពាក្យតិច ឬខ្លីជាង ឬក្រាហ្វថ្មី។
 #. text in the Scheduler window
 #. Tuesday, as short as a calendar's column head (two letters in English)
 #, machine
@@ -8482,7 +9233,8 @@
 #. a country's name (where a download's server is)
 #, machine
 	Tunisia	ទុយនីស៊ី
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 #, machine
 	Turkish	ទួរគី
 #. text in countries.rs
@@ -8493,6 +9245,10 @@
 #. a country's name (where a download's server is)
 #, machine
 	Turks and Caicos Islands	កោះទួក និងកៃកូស
+#. text in a dialog box
+#. before sending to a phone while the remote control is off: what the button does; {device} = the phone's name
+#, machine
+	Turn it on to send to {device}.	បើកវាដើម្បីផ្ញើទៅ {device}។
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the tray icon's menu
 #. Search: the settings page's button: stops looking for torrents in the background
 #. verb: turn the Speed Limiter off
@@ -8505,7 +9261,10 @@
 #. button in a dialog box
 #, machine
 	Turn off now	បិទឥឡូវនេះ
-#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the tray icon's menu
+#. button in a dialog box; text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the tray icon's menu
+#. the notice of a phone asking for torrent search: button: turns it on
+#. Search: the button that turns the look for torrents on (from the empty view)
+#. Search: the button that turns the look for torrents on (nothing found while it is off)
 #. Search: the settings page's button: starts looking for torrents in the background
 #. verb: turn the Speed Limiter on
 #, machine
@@ -8522,6 +9281,10 @@
 #. step 4 of turning on the Safari extension; the quoted switch name is what Safari's settings show in this language: use Apple's own words for it, or keep the English name when unsure
 #, machine
 	Turn on "Show features for web developers".	បើក «Show features for web developers»។
+#. text in a dialog box
+#. before sending to a phone while the remote control is off: button: turn the remote control on, then send
+#, machine
+	Turn on and send	បើក និងផ្ញើ
 #. tooltip (why a control is greyed) in the Options window
 #. why Options → Remote → Pair with DDM... is greyed; keep "LAN Boost" as it is
 #, machine
@@ -8545,6 +9308,14 @@
 #. a country's name (where a download's server is)
 #, machine
 	Tuvalu	ទូវ៉ាលូ
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: a tag in the details pane: the torrent was recorded from television
+#, machine
+	TV recording	កម្មវិធីទូរទស្សន៍ថត
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: a tag in the details pane: the torrent has two soundtracks in two languages
+#, machine
+	Two languages	ពីរភាសា
 #. text in the Site grabber window (Tasks → Run site grabber); text in the Add torrent window
 #. column title: Site grabber: a file's type (its extension: JPG, PDF…)
 #. column title in Add torrent's file list: what each file is (an episode, a sample, subtitles...)
@@ -8559,13 +9330,16 @@
 #, machine
 	Type a letter in From and in To	វាយអក្សរនៅក្នុង ពី និង ទៅ
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the empty view before a search is typed
 #, machine
 	Type a name to search	វាយឈ្មោះដើម្បីស្វែងរក
 #. text in the Batch download window
 #. why Batch download's OK is greyed
 #, machine
 	Type a number in From and in To	វាយលេខនៅក្នុង ពី និង ទៅ
+#. tooltip (why a control is greyed) in the Options window
+#. why "Also from other devices on the local network" is greyed: it needs a secret
+#, machine
+	Type a secret first.	សូមវាយសម្ងាត់ជាមុនសិន។
 #. text in the settings
 #. Options → DNS: no server address was typed
 #, machine
@@ -8586,6 +9360,10 @@
 #. why OK is greyed when naming a new queue
 #, machine
 	Type the queue's name	វាយឈ្មោះជួរ
+#. tooltip (why a control is greyed) in the Download video window
+#. why "Exact cut (slower)" is greyed: From / To still take the whole video
+#, machine
+	Type the times of a part first	សូមវាយពេលវេលានៃផ្នែកជាមុនសិន
 #. text in the Options window
 #. Options → Add an account: waiting while the user types the code at the service's page; {page} its address, {time} minutes:seconds left
 #. {time} = a time of day (keep the braces as they are)
@@ -8644,7 +9422,6 @@
 #, machine
 	Unknown	មិនស្គាល់
 #. text in a dialog box; text in the Add Metalink window (a Metalink's files to download); text in a download's progress window; text in whereis.rs
-#. the reason a download failed is not known
 #. where a download's server is: not known (no address seen)
 #. where a download's server is: an address the location table doesn't place
 #, machine
@@ -8666,10 +9443,24 @@
 #. a quality in Download video for a whole playlist: each video at this height or the nearest below; {height} is a number (1080)
 #, machine
 	Up to {height}p	រហូតដល់ {height}p
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: status line: the search's share of the connection; {rate} "16 KB/s"
+#. {rate} = a speed such as "1.2 MB/sec" (keep the braces as they are)
+#, machine
+	up to {rate}	រហូតដល់ {rate}
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: status line: the search's share of the connection grew while no download runs; {rate} "64 KB/s"
+#. {rate} = a speed such as "1.2 MB/sec" (keep the braces as they are)
+#, machine
+	up to {rate} while the line is idle	រហូតដល់ {rate} ខណៈខ្សែទំនេរ
 #. text in the Subscriptions window (Tasks → Subscriptions...)
 #. Subscriptions window, State column: a live stream not over, or a premiere to come
 #, machine
 	Upcoming	ខាងមុខ
+#. button in the Options window
+#. button: fetch the server list (server.met) at the address typed and add its servers
+#, machine
+	Update	ធ្វើបច្ចុប្បន្នភាព
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. button: download and install the new version, then restart
 #, machine
@@ -8682,6 +9473,10 @@
 #. under the headline of What's new (shown once after an update); {from} the version it replaced, like "2.0.1"
 #, machine
 	Updated from {from}	បានធ្វើបច្ចុប្បន្នភាពពី {from}
+#. text in the Options window
+#. Options → eD2k: label before the upload limit for every eD2k upload together
+#, machine
+	Upload limit (KB/s, 0 = share nothing):	កម្រិតផ្ទុកឡើង (KB/s, 0 = មិនចែករំលែកអ្វីឡើយ)៖
 #. text in a dialog box; text in the Download video window
 #, machine
 	URL	URL
@@ -8698,7 +9493,7 @@
 #, machine
 	Use a configuration script	ប្រើស្គ្រីបកំណត់រចនាសម្ព័ន្ធ
 #. button in helpers.rs
-#. Video helpers: button: pick a program (yt-dlp or ffmpeg) already on the computer
+#. Video helpers: button: pick a program for this line already on the computer
 #. the trailing ... means it opens a window: keep it
 #, machine
 	Use another program...	ប្រើកម្មវិធីផ្សេង...
@@ -8764,6 +9559,11 @@
 #. RSS feeds window, Download rules: the rule is on
 #, machine
 	Use this rule	ប្រើច្បាប់នេះ
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page's checkbox: the search's share of the connection grows while no download runs (up to {n} times the share set) and falls back when one starts
+#. {n} = a number (keep the braces as they are)
+#, machine
+	Use up to {n} times as much while the line is idle	ប្រើរហូតដល់ {n} ដងច្រើនជាង ខណៈខ្សែទំនេរ
 #. text in the Add torrent window
 #. Torrent settings: uTP, the protocol most torrent programs prefer (it yields to your other traffic), besides TCP
 #, machine
@@ -8851,8 +9651,9 @@
 #. {version} = a version number (keep the braces as they are)
 #, machine
 	Version {version} ({date})	កំណែ {version} ({date})
-#. text in the download list (sizes, speeds, status); text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Site grabber window (Tasks → Run site grabber); text in the Subscriptions window (Tasks → Subscriptions...); text in the Add torrent window; text in the Link grabber window
+#. text in the download list (sizes, speeds, status); text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...); text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Site grabber window (Tasks → Run site grabber); text in the Subscriptions window (Tasks → Subscriptions...); text in the Add torrent window; text in the Link grabber window
 #. category name: video files
+#. in Download a post's list: the item is a video
 #. Search: a torrent's type (mostly video files); also a choice of the Type filter
 #. Site grabber: a file type to collect
 #. a subscription's settings, Format: the videos themselves
@@ -8864,7 +9665,12 @@
 #. Site grabber: what the All video template collects
 #, machine
 	Video files (MP4, MKV, WebM and more) on the pages up to two links from the start page.	ឯកសារវីដេអូ (MP4, MKV, WebM និងផ្សេងទៀត) នៅលើទំព័រដែលនៅឆ្ងាយពីទំព័រចាប់ផ្ដើមមិនលើសពីរតំណ។
-#. text in playlistdlg.rs; text in the Subscriptions window (Tasks → Subscriptions...)
+#. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. in Download a post, before the quality its videos are downloaded in
+#, machine
+	Video quality	គុណភាពវីដេអូ
+#. text in library.rs; text in playlistdlg.rs; text in the Subscriptions window (Tasks → Subscriptions...)
+#. Library: the filter's choice and heading of the short videos that aren't films (music videos, clips from video sites)
 #. what a screen reader calls the list of a playlist's videos
 #, machine
 	Videos	វីដេអូ
@@ -8872,6 +9678,10 @@
 #. the kind of file Tasks → Play a file shows in its file dialog
 #, machine
 	Videos and music	វីដេអូ និងសំឡេង
+#. text in helpers.rs
+#. Helpers: the line of the helper program that reads videos from their pages
+#, machine
+	Videos from pages	វីដេអូពីទំព័រ
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -8981,10 +9791,10 @@
 #. {time} = a time of day (keep the braces as they are)
 #, machine
 	Waiting for the device. The code works for {time}.	កំពុងរង់ចាំឧបករណ៍។ លេខកូដនេះដំណើរការសម្រាប់ {time}។
-#. text in the Options window
-#. Options → Remote → Files and reach: a file sent waits for the phone to take it (it is away, or its app is closed)
+#. text in a dialog box
+#. Download File Info: why Preview is greyed while the address is asked
 #, machine
-	waiting for the phone	កំពុងរង់ចាំទូរស័ព្ទ
+	Waiting for the server's answer	កំពុងរង់ចាំចម្លើយពីម៉ាស៊ីនមេ
 #. text in the Subscriptions window (Tasks → Subscriptions...)
 #. Subscriptions window: a check waits for the video tools DDM is getting
 #, machine
@@ -8997,12 +9807,24 @@
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Waiting for your password...	កំពុងរង់ចាំពាក្យសម្ងាត់របស់អ្នក...
+#. text in phones.rs
+#. a file sent to a phone waits for it (it is away, or DDM is closed on it); {device} = the phone's name
+#, machine
+	Waiting for {device}	កំពុងរង់ចាំ {device}
+#. text in phones.rs
+#. a file from a phone: it was announced but its first bytes haven't come yet; {device} = the phone's name
+#, machine
+	Waiting for {device} to start	កំពុងរង់ចាំ {device} ចាប់ផ្តើម
 #. text in a dialog box; text in the Options window
 #. the pairing prompt: Pair was clicked here; waiting for the other computer's click; {device} = its name
 #. Options → Remote → Pair with DDM: Pair was clicked here; waiting for the other computer's click; {device} = its name
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Waiting for {device}...	កំពុងរង់ចាំ {device}...
+#. text in a download's progress window
+#. an eD2k source's state: DDM waits in that client's upload queue; {rank} = its place in the queue (1 is next)
+#, machine
+	Waiting in its queue: #{rank}	កន្លែងរង់ចាំក្នុងជួររបស់វា៖ លេខ {rank}
 #. text in after.rs
 #. a download's status in the list: its conversion waits for the one before it
 #, machine
@@ -9070,8 +9892,9 @@
 #. Wednesday, as short as a calendar's column head (two letters in English)
 #, machine
 	We	ពុធ
-#. value in a column's filter list in the download list
+#. value in a column's filter list in the download list; text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. where a download comes from: Web (web or FTP server) or Torrent (BitTorrent)
+#. Search: a tag in the details pane: the torrent was made from a streaming service on the web
 #, machine
 	Web	គេហទំព័រ
 #. text in the Link grabber window
@@ -9097,6 +9920,10 @@
 #. Options → Archives: a label before the list of where extracted files go
 #, machine
 	What an archive holds goes:	អ្វីដែលបណ្ណសារមានគឺ៖
+#. message or event log entry in the main window
+#. the Phones view's heading: every file the phones sent this computer, newest first
+#, machine
+	What the phones sent	អ្វីដែលទូរស័ព្ទបានផ្ញើមក
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber, third page's heading
 #, machine
@@ -9215,6 +10042,10 @@
 #. Torrent settings, under "Use the proxy"
 #, machine
 	With it, incoming connections, the DHT and local peers are off.	ជាមួយវា ការតភ្ជាប់ចូល DHT និងមិត្តភក្ដិមូលដ្ឋានត្រូវបានបិទ។
+#. text in the Options window
+#. Options → Remote → aria2 programs, at the bottom: why a secret matters
+#, machine
+	Without a secret, web pages could send downloads too: only programs on this computer and browser add-ons are let in then.	បើគ្មានពាក្យសម្ងាត់ទេ គេហទំព័រក៏អាចផ្ញើការទាញយកបានដែរ៖ មានតែកម្មវិធីនៅលើកុំព្យូទ័រនេះ និងផ្នែកបន្ថែមនៃកម្មវិធីរុករកទើបត្រូវបានអនុញ្ញាតចូល។
 #. text in rssdlg.rs
 #. RSS feeds window, Download rules: under the boxes; | separates alternatives, * and ? are wildcards, 1x2 is season 1 episode 2
 #, machine
@@ -9304,8 +10135,8 @@
 #. "Why is it slow?"; {speed} what this server gives the download
 #, machine
 	Your line has room, but this server gives it {speed} however many connections ask.	ខ្សែរបស់អ្នកមានកន្លែងទំនេរ ប៉ុន្តែម៉ាស៊ីនមេនេះផ្តល់ {speed} ទោះបីមានការតភ្ជាប់ប៉ុន្មានក៏ដោយ។
-#. text in helpers.rs
-#. Video helpers: the person's own gallery-dl is too old and not used; {version} = its version, {oldest} = the oldest DDM can use
+#. text in errors.rs; text in helpers.rs
+#. Video helpers: the person's own program for this line is too old and not used; {version} = its version, {oldest} = the oldest DDM can use
 #. {version} = a version number (keep the braces as they are)
 #, machine
 	Your own program ({version}) is too old: DDM needs {oldest} or newer	កម្មវិធីរបស់អ្នក ({version}) ចាស់ពេកហើយ៖ DDM ត្រូវការ {oldest} ឬថ្មីជាងនេះ
@@ -9314,25 +10145,25 @@
 #. {version} = a version number (keep the braces as they are)
 #, machine
 	Your own program: {path} ({version})	កម្មវិធីផ្ទាល់ខ្លួនរបស់អ្នក៖ {path} ({version})
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page: how to add a Torznab indexer the person runs (Jackett's "Copy Torznab Feed", Prowlarr's feed address) with its API key
+#, machine
+	Your own Torznab indexer (Jackett, Prowlarr): its feed's address and its API key, as Jackett's “Copy Torznab Feed” gives them.	Indexer Torznab របស់អ្នកផ្ទាល់ (Jackett, Prowlarr)៖ អាសយដ្ឋាន feed និង API key របស់វា ដូចដែល Jackett ផ្តល់ជូនតាមរយៈ «Copy Torznab Feed»។
 #. text in the theme picker (View → Theme → Choose a theme...)
 #. theme picker: a label before the box where an accent colour is typed (#rrggbb)
 #, machine
 	Your own:	របស់អ្នកផ្ទាល់៖
 #. text in helpers.rs
-#. Video helpers (macOS, Linux): {path} = the system's ffmpeg
+#. Video helpers (macOS, Linux): {path} = the system's program for this line
 #, machine
 	Your system's: {path}	ប្រព័ន្ធរបស់អ្នក៖ {path}
 #. text in network.rs
 #. "Why is it slow?" headline: the computer's Wi-Fi connection is what holds the speed
 #, machine
 	Your Wi-Fi is the limit	Wi-Fi របស់អ្នកជាកម្រិតកំណត់
-#. message or event log entry in the main window
+#. text in the Download video window
 #, machine
-	yt-dlp is not installed (Tasks → Download video from a page installs it)	yt-dlp មិនត្រូវបានដំឡើងទេ (ភារកិច្ច → ទាញយកវីដេអូពីទំព័រដំឡើងវា)
-#. text in the Options window
-#. Options → Sites Logins → Cookies for video sites: the tooltip of its choices
-#, machine
-	yt-dlp signs in to video sites with this browser's cookies, read from its files on this computer only. Used when the browser's extension didn't pass the page's own: a pasted address, a playlist.	yt-dlp ចូលទៅគេហទំព័រវីដេអូដោយប្រើខូគីរបស់កម្មវិធីរុករកនេះ ដែលបានអានពីឯកសាររបស់វានៅលើកុំព្យូទ័រនេះតែប៉ុណ្ណោះ។ ប្រើនៅពេលដែលផ្នែកបន្ថែមរបស់កម្មវិធីរុករកមិនបានបញ្ជូនខូគីរបស់ទំព័រនោះទេ៖ អាសយដ្ឋានដែលបានបិទភ្ជាប់ បញ្ជីចាក់។
+	YouTube offers this video only through its own way of streaming (SABR), which DDM can't download yet. Try again later: DDM keeps its video tools up to date.	YouTube ផ្តល់វីដេអូនេះតែតាមរយៈវិធីស្ទ្រីមផ្ទាល់ខ្លួនរបស់ខ្លួន (SABR) ដែល DDM មិនទាន់អាចទាញយកបាននៅឡើយ។ សូមព្យាយាមម្តងទៀតនៅពេលក្រោយ៖ DDM រក្សាឧបករណ៍វីដេអូរបស់វាឱ្យទាន់សម័យជានិច្ច។
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -9409,6 +10240,19 @@
 #. the pairing prompt: another computer's DDM asks to pair with this one, to share downloads (LAN Boost); {device} = its name; keep DDM and LAN Boost as they are
 #, machine
 	{device} asks to pair with this DDM (LAN Boost).	{device} ស្នើភ្ជាប់ជាមួយ DDM នេះ (LAN Boost)។
+#. text in a dialog box
+#. a paired phone asks this computer to turn torrent search on; {device} = the phone's name
+#, machine
+	{device} asks to turn on torrent search. DDM then looks at the DHT for torrents in the background, within the share set in Search's settings.	{device} សុំបើកការស្វែងរកទារង់ថ្មី។ បន្ទាប់មក DDM នឹងពិនិត្យរកទារង់នៅ DHT នៅផ្ទៃខាងក្រោយ ក្នុងដែនកំណត់ដែលកំណត់នៅក្នុងការកំណត់ការស្វែងរក។
+#. text in phones.rs
+#. a file from a phone stalled before its first byte; {device} = the phone's name
+#, machine
+	{device} hasn't started sending yet.	{device} មិនទាន់ចាប់ផ្តើមផ្ញើទេ។
+#. text in a dialog box
+#. before sending to a phone that isn't reachable; {device} = its name, {time} = when it was last seen
+#. {time} = a time of day (keep the braces as they are)
+#, machine
+	{device} is away since {time}.	{device} មិននៅទីនេះតាំងពី {time}។
 #. text in the Options window
 #. Options → Remote, under the paired devices: the selected DDM was heard at {address} but refuses DDM's connection; the fix is on that computer; "Windows Defender Firewall" and the network kinds as Windows names them
 #, machine
@@ -9435,10 +10279,18 @@
 #. Options → Remote → Pair with DDM: the other computer clicked Pair already; {device} = its name
 #, machine
 	{device} is ready.	{device} រួចរាល់។
+#. message or event log entry in the main window
+#. a notification's title when a paired phone starts sending a file; {device} = the phone's name
+#, machine
+	{device} is sending you a file	{device} កំពុងផ្ញើឯកសារមួយមកអ្នក
 #. text in the Options window
 #. Options → Remote, under the paired devices: the selected DDM isn't found on any network this computer is on; {device} = its computer's name
 #, machine
 	{device} isn't on a network this computer is on now: it may be off, asleep or away. DDM finds it again as soon as it is.	{device} មិនស្ថិតនៅលើបណ្តាញដែលកុំព្យូទ័រនេះភ្ជាប់ក្នុងពេលនេះទេ៖ វាអាចនឹងបិទ ដេក ឬនៅឆ្ងាយ។ DDM នឹងរកវាឃើញម្តងទៀតភ្លាមៗពេលវាត្រឡប់មក។
+#. text in phones.rs
+#. why a file from a phone away from home stalled; {device} = the phone's name
+#, machine
+	{device} may have lost its connection or changed network (Wi-Fi to mobile data), or DDM is asleep on it.	{device} ប្រហែលជាបាត់បណ្តាញ ឬបានប្តូរបណ្តាញ (ពី Wi-Fi ទៅទិន្នន័យទូរស័ព្ទ) ឬ DDM ត្រូវបានផ្អាកនៅលើវា។
 #. text in the Options window
 #. Options → Remote, under the paired devices: the other DDM removed this one; {device} = its computer's name; "Remove" and "Pair with DDM..." are this page's buttons
 #. the trailing ... means it is still going on: keep it
@@ -9449,18 +10301,32 @@
 #, machine
 	{device} sent you a file	{device} បានផ្ញើឯកសារមកអ្នក
 #. text in a dialog box
-#. a paired phone sent this computer a file; {device} = the phone's name, {file} = the file's name
+#. every file sent together from a phone is saved; {device} = the phone's name, {folder} = the folder they are in
 #, machine
-	{device} sent you {file}.	{device} បានផ្ញើ {file} មកអ្នក។
+	{device} sent you these files. Saved in {folder}	{device} បានផ្ញើឯកសារទាំងនេះមកអ្នក។ បានរក្សាទុកក្នុង {folder}
 #. text in the Options window
 #. Options → Remote → Pair with DDM: compare the code shown with the other computer's; {device} = its name
 #, machine
 	{device} shows this code too:	{device} បង្ហាញកូដនេះដែរ:
+#. text in phones.rs
+#. DDM asks before taking a file from a phone; {device} = the phone's name, {file} = its name, {size} = its size
+#. {size} = a file size such as "4.2 MB" (keep the braces as they are)
+#, machine
+	{device} wants to send you {file} ({size}).	{device} ចង់ផ្ញើ {file} ({size}) មកអ្នក។
+#. text in phones.rs
+#. why a file from a phone on the same network stalled; {device} = the phone's name
+#, machine
+	{device}'s screen may be off or DDM asleep on it, or it left the Wi-Fi or is out of range.	អេក្រង់របស់ {device} ប្រហែលជាបិទ ឬ DDM ត្រូវបានផ្អាកនៅលើវា ឬវាបានចេញពី Wi-Fi ឬនៅក្រៅជួរ។
 #. text in the Options window
 #. Options → Remote → Files and reach: a phone whose files go where the choice above says; {device} = its name
 #, machine
 	{device}: as above	{device}៖ ដូចខាងលើ
-#. text in remote.rs
+#. text in a dialog box
+#. the window of files sent together from a phone; {done} = how many are saved, {files} = how many in all, {file} = the one shown
+#, machine
+	{done} of {files} files — {file}	ឯកសារ {done} នៃ {files} — {file}
+#. text in phones.rs; text in remote.rs
+#. how much of a file came; {done} and {size} are sizes ("1.20 MB of 7.50 MB")
 #. remote control page (on a phone): progress; {done} and {size} are sizes ("1.2 MB of 7.5 MB")
 #. {size} = a file size such as "4.2 MB" (keep the braces as they are)
 #, machine
@@ -9483,6 +10349,15 @@
 #, machine
 	{ext} File	ឯកសារ {ext}
 #. message or event log entry in the main window
+#. a notification's text when a paired phone starts sending several files at once; {files} = how many
+#, machine
+	{files} files	ឯកសារចំនួន {files}
+#. text in a dialog box
+#. Preview of a ZIP's summary line: {files} "12 files", {folders} "3 folders", {size} unpacked, {packed} the archive's own size
+#. {size} = a file size such as "4.2 MB" (keep the braces as they are)
+#, machine
+	{files} in {folders}, {size} unpacked ({packed} to download)	{files} ក្នុង {folders} ទំហំ {size} នៅពេលពន្លាត ({packed} សម្រាប់ទាញយក)
+#. message or event log entry in the main window
 #. {error} = an error message (keep the braces as they are)
 #, machine
 	{file} could not be deleted from the disk: {error}	{file} មិនអាចលុបចេញពីថាសបានទេ៖ {error}
@@ -9493,6 +10368,10 @@
 #. text in the Checksum window
 #, machine
 	{file} could not be read to check it	មិនអាចអាន {file} ដើម្បីពិនិត្យមើលបានទេ
+#. message or event log entry in the main window
+#. the Phones view: a file and the phone it comes from; {file} = its name, {device} = the phone's name
+#, machine
+	{file} from {device}	{file} ពី {device}
 #. text in the Add Metalink window (a Metalink's files to download)
 #. why a Metalink can't be used: one of its files has no address DDM downloads from; {file} = that file's name
 #, machine
@@ -9548,6 +10427,10 @@
 #. Subscriptions window: when the selected subscription was checked, and when it will be next; {items} is "12 items", {last} and {next} a time of day (14:30) or a day
 #, machine
 	{items} · checked {last} · next {next}	{items} · បានពិនិត្យ {last} · បន្ទាប់ {next}
+#. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. {size} = a file size such as "4.2 MB" (keep the braces as they are)
+#, machine
+	{kind}, {size}	{kind}, {size}
 #. text in the Download video window
 #. in the Subtitles list of Download video: {language} = a language's name; the site made these subtitles automatically (speech recognition)
 #, machine
@@ -9611,11 +10494,6 @@
 #. {name} = a file name (keep the braces as they are)
 #, machine
 	{name} isn't offered as {how}.	មិនមាន {name} ជា {how} ទេ។
-#. text in errors.rs
-#. error: a program chosen as a helper is too old; {name} = gallery-dl, {version} = its version, {oldest} = the oldest one DDM can use
-#. {name} = a file name; {version} = a version number (keep the braces as they are)
-#, machine
-	{name} {version} is too old: DDM needs {oldest} or newer	{name} {version} ចាស់ពេកហើយ៖ DDM ត្រូវការ {oldest} ឬថ្មីជាងនេះ
 #. text in the Options window
 #. a number of connections the app learned by itself for a server
 #. {n} = a number (keep the braces as they are)
@@ -9626,8 +10504,9 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 	{n} more download complete	ការទាញយកផ្សេងទៀតចំនួន {n} បានរួចរាល់
-#. text in playlistdlg.rs; text in the Site grabber window (Tasks → Run site grabber)
+#. text in playlistdlg.rs; text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...); text in the Site grabber window (Tasks → Run site grabber)
 #. in Download video for a playlist: how many videos are ticked, of how many
+#. in Download a post: how many of its photos and videos are ticked, of how many
 #. Site grabber: how many files are ticked, of how many found
 #. {n} = a number (keep the braces as they are)
 #, machine
@@ -9645,6 +10524,10 @@
 #. Statistics, in a tooltip: {percent} = a site's or a kind of file's share, like "12.5%"
 #, machine
 	{percent} of everything downloaded	{percent} នៃអ្វីៗទាំងអស់ដែលបានទាញយក
+#. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. in Download a post: the post's name ("NASA - Webb's new picture"), then what it holds ("3 photos, 1 video")
+#, machine
+	{post}: {what}	{post}: {what}
 #. text in errors.rs
 #, machine
 	{problem} ({cause})	{problem} ({cause})
@@ -9656,6 +10539,14 @@
 #. Add torrent: what is ticked, then the free space on the drive it goes to; {selected} = "Selected: 3 files, 4.20 GB", {free} = a size
 #, machine
 	{selected}  ·  {free} free	{selected}  ·  ទំនេរ {free}
+#. text in ed2k.rs
+#. File Properties → Server: the eD2k server DDM is logged in to, with a "low ID" (other clients can't connect to DDM); {server} = its name and address
+#, machine
+	{server}, low ID	{server} លេខ ID ទាប
+#. text in ed2k.rs
+#. File Properties → Server, for an eD2k download: {server} = the eD2k server (or that there is none); {sources} = the clients known to have the file; {peers} = how many DDM is connected to now
+#, machine
+	{server}; {sources} sources, {peers} connected	{server}; ប្រភព {sources}, បានភ្ជាប់ {peers}
 #. text in errors.rs
 #. a debrid service's error: too many requests; DDM waits and retries
 #, machine
@@ -9737,20 +10628,15 @@
 #, machine
 	{site} refused its automatic translation into {language}: the subtitles in {original} were saved instead.	{site} បដិសេធការបកប្រែដោយស្វ័យប្រវត្តិទៅជាភាសា {language}៖ ចំណងជើងរងជាភាសា {original} ត្រូវបានរក្សាទុកជំនួសវិញ។
 #. text in the Download video window
-#. the Download video window and the browser's quality menu: the video's site refused yt-dlp's connection (HTTP 403 Forbidden), as TikTok does to an address for a while after many requests; {site} = the site's name (tiktok.com)
+#. the Download video window and the browser's quality menu: the video's site refused DDM's connection (HTTP 403 Forbidden), as TikTok does to an address for a while after many requests; {site} = the site's name (tiktok.com)
 #. {site} = a web site's name such as "example.com" (keep the braces as they are)
 #, machine
 	{site} refused the connection (HTTP 403 Forbidden). It may turn this address away for a while: try again in a few minutes. A video playing in your browser can still be saved from the Download video button over it.	{site} បានបដិសេធការតភ្ជាប់ (HTTP 403 Forbidden)។ វាអាចបដិសេធអាសយដ្ឋាននេះមួយរយៈ៖ សូមព្យាយាមម្តងទៀតក្នុងរយៈពេលពីរបីនាទី។ វីដេអូដែលកំពុងចាក់ក្នុងកម្មវិធីរុករករបស់អ្នកនៅតែអាចរក្សាទុកបានពីប៊ូតុង ទាញយកវីដេអូ ពីលើវា។
 #. text in the Download video window
-#. the Download video window and the browser's quality menu: the video's site answered yt-dlp "too many requests" (HTTP 429); {site} = the site's name (tiktok.com)
+#. the Download video window and the browser's quality menu: the video's site answered DDM "too many requests" (HTTP 429); {site} = the site's name (tiktok.com)
 #. {site} = a web site's name such as "example.com" (keep the braces as they are)
 #, machine
 	{site} says it was asked too often (HTTP 429 Too Many Requests). Try again in a few minutes. A video playing in your browser can still be saved from the Download video button over it.	{site} និយាយថាវាត្រូវបានស្នើញឹកញាប់ពេក (HTTP 429 Too Many Requests)។ សូមព្យាយាមម្តងទៀតក្នុងរយៈពេលពីរបីនាទី។ វីដេអូដែលកំពុងចាក់ក្នុងកម្មវិធីរុករករបស់អ្នកនៅតែអាចរក្សាទុកបានពីប៊ូតុង ទាញយកវីដេអូ ពីលើវា។
-#. text in a download's Properties window
-#. File Properties → Server, for a video or a gallery: {site} the site's name ("youtube.com"), {tool} the program that looks the page up ("yt-dlp", "gallery-dl"; names, not translated)
-#. {site} = a web site's name such as "example.com" (keep the braces as they are)
-#, machine
-	{site}, through {tool}	{site} តាមរយៈ {tool}
 #. text in a download's Properties window
 #. {size} = a file size such as "4.2 MB"; {bytes} = a number of bytes (keep the braces as they are)
 #, machine
@@ -9764,12 +10650,17 @@
 #. {size} = a file size such as "4.2 MB" (keep the braces as they are)
 #, machine
 	{size} is too big for this {file_system} drive (files up to 4 GB)	{size} ធំពេកសម្រាប់ដ្រាយ {file_system} នេះ (ឯកសាររហូតដល់ 4 GB)
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the details pane: a torrent's swarm and when it was checked; {swarm} "12 seeds, 40 peers", {when} "5 min ago"
+#, machine
+	{swarm}, checked {when}	{swarm}, បានពិនិត្យ {when}
 #. text in the download list (sizes, speeds, status)
 #. {s} = seconds (keep the braces as they are)
 #, machine
 	{s} sec	{s} វិនាទី
-#. text in library.rs; text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
+#. text in library.rs; text in phones.rs; text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. Library: how much of a video is left to watch; {time} is "23 min" or "1 h 5 min"
+#. how long a file from a phone still takes at its speed; {time} = "12 sec", "1 min 22 sec"
 #. time until the update's download ends; {time} like "1 min 22 sec"
 #. {time} = a time of day (keep the braces as they are)
 #, machine
@@ -9792,21 +10683,26 @@
 #, machine
 	{title}: not added: {error}	{title}៖ មិនបានបន្ថែម៖ {error}
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the empty view: how many torrents can be searched now; {torrents} "12,345 torrents"
+#. Search: how the index grows: {torrents} "12,345 torrents" found so far, {rate} "640 found an hour"
+#. {rate} = a speed such as "1.2 MB/sec" (keep the braces as they are)
 #, machine
-	{torrents} on this computer.	{torrents} នៅលើកុំព្យូទ័រនេះ។
+	{torrents} on this computer so far, {rate}.	{torrents} នៅលើកុំព្យូទ័រនេះមកដល់ឥឡូវ {rate}។
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: how many torrents the index holds; {torrents} "12,345 torrents"
+#, machine
+	{torrents} on this computer so far.	{torrents} នៅលើកុំព្យូទ័រនេះមកដល់ឥឡូវ។
 #. text in the Scheduler window
 #. Scheduler → Data plan: this month's total against its cap, "12.4 GB of 20 GB"
 #, machine
 	{used} of {limit}	{used} ក្នុងចំណោម {limit}
 #. text in errors.rs
-#. an error: {what} (e.g. "ftps://", "Video pages (yt-dlp)") can't be held to the chosen network adapter yet, so it isn't sent; {adapter} its name
+#. an error: {what} (e.g. "ftps://") can't be held to the chosen network adapter yet, so it isn't sent; {adapter} its name
 #, machine
 	{what} can't go through a chosen network adapter ({adapter}) yet	{what} មិនអាចឆ្លងកាត់អាដាប់ទ័របណ្ដាញដែលបានជ្រើសរើស ({adapter}) បាននៅឡើយទេ
-#. text in gallerydlg.rs
-#. {error} = an error message (keep the braces as they are)
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the index is empty and the look for torrents waits; {why} the reason ("Waiting while downloads run")
 #, machine
-	{what} could not be installed: {error}	{what} មិនអាចដំឡើងបានទេ៖ {error}
+	{why}. Torrents come into the index once it goes on.	{why}។ ទារង់នឹងចូលក្នុងសូចនាករនៅពេលវាចាប់ផ្តើមដំណើរការ។
 #. text in the download list (sizes, speeds, status)
 #. a size that is only an estimate (a video sized from its bitrate and length, before it downloads), e.g. "~1.20 GB"; {size} is the size with its unit
 #. {size} = a file size such as "4.2 MB" (keep the braces as they are)
@@ -10683,6 +11579,7 @@ menu	&Keyboard shortcuts	ផ្លូវកាត់ក្ដារចុច(&K)
 #, machine
 menu	&Language...	ភាសា(&L)...
 #. menu command in the main window
+#. the drop target's menu → Size: its size on the screen
 #. View → Font: the download list's text larger, its rows taller
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
@@ -10703,6 +11600,11 @@ menu	&Link grabber...	ឧបករណ៍ចាប់តំណ(&L)...
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
 menu	&Look for torrents in the background	&ស្វែងរក torrent នៅផ្ទៃខាងក្រោយ
+#. menu command in the main window
+#. the drop target's menu → Size: its size on the screen
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#, machine
+menu	&Medium	&មធ្យម
 #. menu command in the main window
 #. View → Font: the download list's text at the theme's own size (the default)
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
@@ -10774,12 +11676,18 @@ menu	&Scheduler and queues	កម្មវិធីកំណត់ពេល ន�
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
 menu	&Season	&រដូវកាល
+#. menu command in the main window
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#. the trailing ... means it opens a window: keep it
+#, machine
+menu	&Settings...	&ការកំណត់...
 #. menu command in a download's progress window
 #. right-click menu of a download window's tab row: bring back the tabs taken off with "Hide tab"
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
 menu	&Show hidden tabs	បង្ហាញផ្ទាំងដែលបាន &លាក់
 #. menu command in the main window
+#. the drop target's menu → Size: its size on the screen
 #. View → Font: the download list's text smaller than the theme's
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
@@ -11136,9 +12044,9 @@ menu	High contrast	កម្រិតពណ៌ខ្ពស់
 #, machine
 menu	It couldn't start: the log says why	មិនអាចចាប់ផ្ដើមបានទេ៖ កំណត់ហេតុប្រាប់ពីមូលហេតុ
 #. menu command in the main window
-#. View → Draw with: a greyed note under "… didn't start here"; why: the window stayed empty, so DDM started again with OpenGL
+#. View → Draw with: a greyed note under "… didn't start here"; why: the window stayed empty (10 seconds, longer while the computer was very busy), so DDM started again with OpenGL
 #, machine
-menu	Its first frame didn't show within 10 seconds	ស៊ុមដំបូងរបស់វាមិនបានបង្ហាញក្នុងរយៈពេល 10 វិនាទី
+menu	Its first frame didn't show in time	ហ្វ្រេមដំបូងរបស់វាមិនបានបង្ហាញទាន់ពេល
 #. menu command in the main window
 #. View → Draw with: a greyed note under "… didn't start here"; why: DDM crashed or was closed while starting with it
 #, machine
@@ -11249,6 +12157,11 @@ menu	options:pair	ជម្រើស:ភ្ជាប់
 #. the trailing ... means it opens a window: keep it
 #, machine
 menu	Other folder...	ថតផ្សេងទៀត...
+#. menu command in the main window
+#. the Phones node's right-click menu: opens Options → Remote's pairing window
+#. the trailing ... means it opens a window: keep it
+#, machine
+menu	Pair a phone...	ផ្គូផ្គងទូរស័ព្ទ...
 #. menu command in the main window
 #. Send to: the phones paired with DDM (Options → Remote), whose page offers the file to save
 #, machine
@@ -11387,6 +12300,10 @@ menu	Show progress on the &taskbar button	បង្ហាញវឌ្ឍនភ�
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
 menu	Show text &labels	បង្ហាញស្លាកអត្ថបទ(&L)
+#. menu command in the main window
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#, machine
+menu	Si&ze	&ទំហំ
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine

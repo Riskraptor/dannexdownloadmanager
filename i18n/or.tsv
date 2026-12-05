@@ -82,7 +82,7 @@
 #, machine
 @plural	There is {n} more download waiting. Cancel it too?|There are {n} more downloads waiting. Cancel them too?	ଆଉ {n}ଟି ଡାଉନଲୋଡ୍ ଅପେକ୍ଷା କରିଛି। ଏହାକୁ ମଧ୍ୟ ବାତିଲ୍ କରିବେ କି?|ଆଉ {n}ଟି ଡାଉନଲୋଡ୍ ଅପେକ୍ଷା କରିଛନ୍ତି। ଏଗୁଡ଼ିକୁ ମଧ୍ୟ ବାତିଲ୍ କରିବେ କି?
 #. count in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the last line of a torrent's file list when it holds more files than DDM keeps; {n} how many more
+#. Search: the last line of a torrent's file list when only its first files are known; {n} how many more
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	and {n} more file|and {n} more files	ଆଉ {n} ଟି ଫାଇଲ୍|ଆଉ {n} ଟି ଫାଇଲ୍
@@ -151,8 +151,9 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	{n} episode|{n} episodes	{n}ଟି ଏପିସୋଡ୍|{n}ଟି ଏପିସୋଡ୍
-#. count in the Batch download window; count in the Add Metalink window (a Metalink's files to download); count in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); count in the Add torrent window; count in a torrent's Torrent files window (the list's right-click, Torrent → Files...); count in the Link grabber window
+#. count in the Batch download window; count in a dialog box; count in the Add Metalink window (a Metalink's files to download); count in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); count in the Add torrent window; count in a torrent's Torrent files window (the list's right-click, Torrent → Files...); count in the Link grabber window
 #. how many files the pattern gives in all
+#. Preview of a ZIP: how many files it holds
 #. Search: how many files a torrent holds; {n} a number
 #. Link grabber: a package's row: {n} is its number of links
 #. {n} = a number (keep the braces as they are)
@@ -178,6 +179,11 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	{n} file so far|{n} files so far	{n}ଟି ଫାଇଲ୍ ଏପର୍ଯ୍ୟନ୍ତ|{n}ଟି ଫାଇଲ୍ ଏପର୍ଯ୍ୟନ୍ତ
+#. count in a dialog box
+#. Preview of a ZIP: in how many folders its files are
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	{n} folder|{n} folders	{n} ଫୋଲ୍ଡର୍|{n} ଫୋଲ୍ଡର୍
 #. count in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
 #. Find subtitles window: how many subtitles were found
 #. {n} = a number (keep the braces as they are)
@@ -207,6 +213,11 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	{n} new item|{n} new items	{n}ଟି ନୂଆ ଆଇଟମ୍|{n}ଟି ନୂଆ ଆଇଟମ୍
+#. count in the Options window
+#. Options → eD2k, after Update: {n} servers of the server list's {total} were new and added
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	{n} new server added (of {total} in the list).|{n} new servers added (of {total} in the list).	ତାଲିକାରେ {total}ଟିରୁ {n}ଟି ନୂଆ ସର୍ଭର୍ ଯୋଡ଼ାଗଲା।|ତାଲିକାରେ {total}ଟିରୁ {n}ଟି ନୂଆ ସର୍ଭର୍ ଯୋଡ଼ାଗଲା।
 #. count in the Link grabber window
 #. Link grabber: after the ticked links' size: {n} of them have no size known (yet)
 #. {n} = a number (keep the braces as they are)
@@ -237,12 +248,23 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	{n} peer was found, but it didn't answer.|{n} peers were found, but none answered.	{n} ପିୟର ମିଳିଲା, କିନ୍ତୁ ସେ ଉତ୍ତର ଦେଲା ନାହିଁ।|{n} ପିୟର ମିଳିଲେ, କିନ୍ତୁ କେହି ଉତ୍ତର ଦେଲେ ନାହିଁ।
+#. count in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. in Download a post: how many photos it holds
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	{n} photo|{n} photos	{n}ଟି ଫଟୋ|{n}ଟି ଫଟୋ
 #. count in safety.rs
 #. File Properties → Safety, for a folder download (a torrent): {n} programs and archives in it were checked and none is flagged
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	{n} program or archive inside, nothing flagged|{n} programs and archives inside, nothing flagged	ଭିତରେ {n}ଟି ପ୍ରୋଗ୍ରାମ୍ କିମ୍ବା ଆର୍କାଇଭ୍, କିଛି ଚିହ୍ନିତ ହୋଇନାହିଁ|ଭିତରେ {n}ଟି ପ୍ରୋଗ୍ରାମ୍ ଓ ଆର୍କାଇଭ୍, କିଛି ଚିହ୍ନିତ ହୋଇନାହିଁ
+#. count in a dialog box
+#. Preview of a ZIP: how many of its files a password opens
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	{n} protected by a password|{n} protected by a password	{n}ଟି ପାସୱାର୍ଡ ଦ୍ୱାରା ସୁରକ୍ଷିତ|{n}ଟି ପାସୱାର୍ଡ ଦ୍ୱାରା ସୁରକ୍ଷିତ
 #. count in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: what a source gave for the search; {n} results
 #. Search: how many results matched; {n} a number
 #. {n} = a number (keep the braces as they are)
 #, machine
@@ -255,6 +277,11 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	{n} selected|{n} selected	{n}ଟି ଚୟନ କରାଯାଇଛି|{n}ଟି ଚୟନ କରାଯାଇଛି
+#. count in the main window
+#. after an eD2k server's link (or a server list's): {n} servers were added to the list in Options → eD2k
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	{n} server added to Options → eD2k.|{n} servers added to Options → eD2k.	ଅପ୍ସନ୍ → eD2k ରେ {n}ଟି ସର୍ଭର୍ ଯୋଡ଼ାଗଲା।|ଅପ୍ସନ୍ → eD2k ରେ {n}ଟି ସର୍ଭର୍ ଯୋଡ଼ାଗଲା।
 #. count in the Options window
 #. {n} = a number (keep the braces as they are)
 #, machine
@@ -263,6 +290,11 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	{n} site saved to the file.|{n} sites saved to the file.	ଫାଇଲରେ {n}ଟି ସାଇଟ୍ ସେଭ୍ ହେଲା।|ଫାଇଲରେ {n}ଟି ସାଇଟ୍ ସେଭ୍ ହେଲା।
+#. count in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. in Download a post: how many sounds it holds (a TikTok photo slideshow's music)
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	{n} sound|{n} sounds	{n}ଟି ସାଉଣ୍ଡ୍|{n}ଟି ସାଉଣ୍ଡ୍
 #. count in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: how many torrents the index on this computer holds; {n} a number
 #. {n} = a number (keep the braces as they are)
@@ -282,6 +314,11 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	{n} tracker: {peers}|{n} trackers: {peers}	{n}ଟି ଟ୍ରାକର୍: {peers}|{n}ଟି ଟ୍ରାକର୍: {peers}
+#. count in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. in Download a post: how many videos it holds
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	{n} video|{n} videos	{n}ଟି ଭିଡିଓ|{n}ଟି ଭିଡିଓ
 #. count in library.rs
 #. {n} = a number (keep the braces as they are)
 #, machine
@@ -492,6 +529,10 @@
 #. Options → Downloads → Customize "Download progress" dialog: a note under the choices
 #, machine
 	A queue's downloads start with theirs hidden. Show progress in a download's right-click menu, or the tray icon's Downloads in progress, opens one.	ଧାଡ଼ିର ଡାଉନଲୋଡ୍ ସେମାନଙ୍କ ୱିଣ୍ଡୋ ଲୁଚାଇ ଆରମ୍ଭ ହୁଏ। ଡାଉନଲୋଡ୍ର ଡାହାଣ-କ୍ଲିକ୍ ମେନୁର ପ୍ରଗତି ଦେଖାନ୍ତୁ, କିମ୍ବା ଟ୍ରେ ଆଇକନ୍ର ଚାଲିଥିବା ଡାଉନଲୋଡ୍ ଗୋଟିଏ ଖୋଲେ।
+#. text in the Options window
+#. tooltip of Options → Remote → Files and reach → Relay server; keep "iroh-relay" (the relay server's program) and "iroh" (the library DDM connects with) as they are
+#, machine
+	A relay server of your own (iroh-relay), by its web address. Empty, iroh's public relays are used. A relay only passes encrypted data along.	ଆପଣଙ୍କର ନିଜସ୍ୱ ରିଲେ ସର୍ଭର୍ (iroh-relay), ଏହାର ୱେବ୍ ଠିକଣା ଦିଅନ୍ତୁ। ଖାଲି ଛାଡ଼ିଲେ iroh ର ସାର୍ବଜନୀନ ରିଲେ ବ୍ୟବହୃତ ହେବ। ରିଲେ କେବଳ ଏନକ୍ରିପ୍ଟ ହୋଇଥିବା ଡାଟା ପଠାଏ।
 #. text in crashui.rs
 #. crash report window: what the report is and what Send does
 #, machine
@@ -500,10 +541,18 @@
 #. RSS feeds window, Download rules: shown when there are no rules yet
 #, machine
 	A rule adds the new articles whose titles it matches, as they come.	ଏକ ନିୟମ ତାହାର ଶୀର୍ଷକ ସହ ମେଳ ଖାଉଥିବା ନୂଆ ପ୍ରବନ୍ଧଗୁଡ଼ିକ ଆସିବା ସମୟରେ ଯୋଡ଼େ।
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the empty view: where results come from; a magnet link pasted is looked up by itself
+#, machine
+	A search finds what DDM has seen so far. A magnet link pasted here is looked up by itself.	ଖୋଜ DDM ଏପର୍ଯ୍ୟନ୍ତ ଦେଖିଥିବା ଜିନିଷ ପାଇଥାଏ। ଏଠାରେ ଆଂଶିକ ମ୍ୟାଗ୍ନେଟ୍ ଲିଙ୍କ୍ ଲଗାଇଲେ ତାହା ନିଜେ ଖୋଜାଯାଏ।
 #. text in errors.rs
 #. an error: a server on this computer redirected the download to the internet, which would not go through the chosen network adapter; {adapter} its name
 #, machine
 	a server on this computer sent the download elsewhere, which would not go through {adapter}	ଏହି କମ୍ପ୍ୟୁଟରରେ ଥିବା ଏକ ସର୍ଭର୍ ଡାଉନଲୋଡ୍‌କୁ ଅନ୍ୟତ୍ର ପଠାଇଛି, ଯାହା {adapter} ଦେଇ ଯିବ ନାହିଁ
+#. text in the Options window
+#. Options → eD2k: the tooltip of the box where a server is typed
+#, machine
+	A server's address and port, as host:port (203.0.113.5:4661).	ସର୍ଭରର ଠିକଣା ଓ ପୋର୍ଟ, host:port ରୂପରେ (203.0.113.5:4661)।
 #. message or event log entry in the main window
 #. tooltip on the disabled Rename box for a single-file torrent
 #, machine
@@ -559,7 +608,8 @@
 #. tab title: the user's debrid service accounts (Real-Debrid…)
 #, machine
 	Accounts	ଆକାଉଣ୍ଟ୍
-#. text in remote.rs
+#. button in the Options window; text in remote.rs
+#. button: add the server typed to the list
 #. remote control page (on a phone): button: add the download
 #, machine
 	Add	ଯୋଗ କରନ୍ତୁ
@@ -606,6 +656,19 @@
 #. RSS feeds window: button that subscribes to the feed whose address is typed
 #, machine
 	Add feed	ଫିଡ୍ ଯୋଡ଼ନ୍ତୁ
+#. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. the title of the file picker the Dannex Player's playlist opens (its Add files... button)
+#, machine
+	Add files to the playlist	ପ୍ଲେଲିଷ୍ଟରେ ଫାଇଲ୍ ଯୋଡ଼ନ୍ତୁ
+#. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. the Dannex Player's playlist, its button: adds video or sound files to the list (the system's file picker opens)
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Add files...	ଫାଇଲ୍ ଯୋଡ଼ନ୍ତୁ...
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); button in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page's button: adds the Torznab indexer typed above
+#, machine
+	Add indexer	ଇଣ୍ଡେକ୍ସର ଯୋଡ଼ନ୍ତୁ
 #. text in the Options window
 #. Options → Downloads: an address already in the list added again: added as a new download that replaces the file
 #, machine
@@ -641,6 +704,10 @@
 #. text in extension.rs
 #, machine
 	Add the free extension: files you download in your browser come here, and videos get a Download button.	ମାଗଣା ଏକ୍ସଟେନସନ୍ ଯୋଡ଼ନ୍ତୁ: ଆପଣଙ୍କ ବ୍ରାଉଜର୍‌ରେ ଡାଉନଲୋଡ୍ ହୋଇଥିବା ଫାଇଲ୍‌ଗୁଡ଼ିକ ଏଠାକୁ ଆସେ ଏବଂ ଭିଡିଓଗୁଡ଼ିକରେ ଡାଉନଲୋଡ୍ ବଟନ୍ ଦେଖାଯାଏ।
+#. text in the Options window
+#. Options → eD2k: label above the box for a server list's web address (a server.met file)
+#, machine
+	Add the servers of a server list (server.met) at:	ଏଠାରୁ ସର୍ଭର୍ ତାଲିକା (server.met) ର ସର୍ଭର୍ ଯୋଡ଼ନ୍ତୁ:
 #. text in rssdlg.rs
 #. RSS feeds window, Download rules: add the torrents to the list without starting them
 #, machine
@@ -769,7 +836,7 @@
 #, machine
 	Algeria	ଆଲଜେରିଆ
 #. text in library.rs; text in remote.rs; text in the Link grabber window
-#. Library: the header's first tab, every shelf at once; keep it short
+#. Library: the filter's first choice and the list's heading: every video and song, each once; keep it short
 #. remote control page (on a phone): tab: every download
 #. Link grabber: the filter button showing links of every kind
 #, machine
@@ -842,6 +909,10 @@
 #. crash report window: the same problem has an issue on GitHub already; {number} and {title} are the issue's
 #, machine
 	Already reported as issue #{number}: {title}	ଇସ୍ୟୁ #{number}: {title} ଭାବରେ ପୂର୍ବରୁ ରିପୋର୍ଟ କରାଯାଇଛି
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the sources asked beside the index; {list} "Internet Archive (3 results), Jackett (failed: no answer)"
+#, machine
+	Also asked: {list}	ଅନ୍ୟ ଉତ୍ସରୁ ମଧ୍ୟ ପଚରାଗଲା: {list}
 #. checkbox in crashui.rs
 #. crash report window: checkbox; the .dmp file holds what DDM had in memory
 #, machine
@@ -849,6 +920,13 @@
 #. text in a dialog box
 #, machine
 	Also delete the file from disk	ଡିସ୍କରୁ ଫାଇଲ୍ ମଧ୍ୟ ଡିଲିଟ୍ କରନ୍ତୁ
+#. text in the Options window
+#. Options → Remote → aria2 programs: check box (off by default): accept them from other devices on the local network too, not only this computer
+#, machine
+	Also from other devices on the local network	ଏହି କମ୍ପ୍ୟୁଟର୍ ବ୍ୟତୀତ ସ୍ଥାନୀୟ ନେଟୱର୍କର ଅନ୍ୟ ଡିଭାଇସ୍ ଠାରୁ ମଧ୍ୟ ଗ୍ରହଣ କରନ୍ତୁ
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#, machine
+	Also search	ଏହା ମଧ୍ୟ ଖୋଜନ୍ତୁ
 #. checkbox in the Options window
 #, machine
 	Also take files the browser would open (PDF, music, video)	ବ୍ରାଉଜର୍ ଖୋଲିବାକୁ ଥିବା ଫାଇଲ୍‌ଗୁଡ଼ିକୁ ମଧ୍ୟ ନିଅନ୍ତୁ (PDF, ସଙ୍ଗୀତ, ଭିଡିଓ)
@@ -965,8 +1043,9 @@
 #. OpenSubtitles window: label of the box for the person's own OpenSubtitles API key
 #, machine
 	API key	API କି
-#. text in the Options window
+#. text in the Options window; text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Options → Virus checking: label before the user's own VirusTotal API key
+#. Search: the settings page: an indexer's API key (a box follows; kept in the system's keychain)
 #, machine
 	API key:	API କି:
 #. text in the theme picker (View → Theme → Choose a theme...)
@@ -976,7 +1055,8 @@
 #. text in the dates and times (the Scheduler window, the download list, Statistics)
 #, machine
 	April	ଏପ୍ରିଲ୍
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 #, machine
 	Arabic	ଆରବୀ
 #. text in the Add torrent window
@@ -1011,6 +1091,19 @@
 #. Options → Virus checking: label before the antivirus program's arguments; [FILE] is written as is (it stands for the downloaded file)
 #, machine
 	Arguments ([FILE] is the downloaded file):	ଆର୍ଗୁମେଣ୍ଟ ([FILE] ହେଉଛି ଡାଉନଲୋଡ୍ ହୋଇଥିବା ଫାଇଲ):
+#. window title in the Options window
+#. window title: Options → Remote → aria2 programs... (AriaNg and the browser add-ons made for the aria2 download program send downloads to DDM); keep "aria2" as it is
+#, machine
+	aria2 programs	aria2 ପ୍ରୋଗ୍ରାମ୍
+#. text in the Options window
+#. Options → Remote: link opening aria2 programs (AriaNg and aria2's browser add-ons send downloads to DDM); keep "aria2" as it is
+#. the trailing ... means it is still going on: keep it
+#, machine
+	aria2 programs...	aria2 ପ୍ରୋଗ୍ରାମ୍...
+#. text in the Options window
+#. Options → Remote → aria2 programs: what it does; keep "AriaNg" and "aria2" as they are
+#, machine
+	AriaNg and aria2's browser add-ons connect to DDM as they would to aria2: give them this address and the secret below.	AriaNg ଓ aria2ର ବ୍ରାଉଜର୍ ଆଡ୍-ଅନ୍ ଗୁଡ଼ିକ aria2 ପରି DDM ସହ ସଂଯୁକ୍ତ ହୁଅନ୍ତି: ସେମାନଙ୍କୁ ଏହି ଠିକଣା ଓ ନିମ୍ନରେ ଥିବା ସିକ୍ରେଟ୍ ଦିଅନ୍ତୁ।
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -1046,6 +1139,10 @@
 #, machine
 	Ask before a download would pass a cap	ଡାଉନଲୋଡ୍ ସୀମା ଅତିକ୍ରମ କରିବା ପୂର୍ବରୁ ପଚାରନ୍ତୁ
 #. text in the Options window
+#. Options → Remote → Files and reach: check box (on by default): DDM asks before taking a very large file from a phone, or one that would nearly fill the drive
+#, machine
+	Ask before a file over 4 GB or one that nearly fills the drive	4 GB ରୁ ବଡ଼ ଫାଇଲ୍ ବା ଡ୍ରାଇଭ୍ ପ୍ରାୟ ପୂରଣ କରୁଥିବା ଫାଇଲ୍ ପାଇଁ ପଚାରନ୍ତୁ
+#. text in the Options window
 #. Options → Remote → Files and reach → Files from phones go to: DDM asks where to save each file when it came
 #, machine
 	Ask each time	ପ୍ରତିଥର ପଚାରନ୍ତୁ
@@ -1068,6 +1165,10 @@
 #. Options → Downloads: what DDM does when an address already in the list is added again: ask each time
 #, machine
 	Ask what to do	କ'ଣ କରିବେ ପଚାରନ୍ତୁ
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page: what the sources beside the DHT are (the Internet Archive's legal torrents, the person's own indexers); DDM only asks them, shares nothing
+#, machine
+	Asked beside the index when you search, off until you choose them. DDM only asks them what you typed.	ଖୋଜିବା ସମୟରେ ଇଣ୍ଡେକ୍ସ ପାଖରେ ପଚରାଯାଏ, ଆପଣ ବାଛିବା ପର୍ଯ୍ୟନ୍ତ ବନ୍ଦ ରହେ। DDM କେବଳ ଆପଣ ଟାଇପ୍ କରିଥିବା ଶବ୍ଦ ସେମାନଙ୍କୁ ପଚାରେ।
 #. message or event log entry in the main window
 #. event log entry: the torrent's trackers were asked for peers again (Reannounce)
 #, machine
@@ -1096,12 +1197,21 @@
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Asking VirusTotal...	VirusTotal ଯାଞ୍ଚ ସେବାକୁ ପଚାରୁଛି...
+#. text in phones.rs
+#. a file from a phone: DDM asks the person whether to take it (a very large file, a nearly full drive); {device} = the phone's name
+#, machine
+	Asking whether to take it from {device}	{device} ଠାରୁ ଏହା ଗ୍ରହଣ କରିବେ କି ବୋଲି ପଚରାଯାଉଛି
 #. text in the Options window; text in a download's progress window
 #. Options → DNS settings: the test is running
 #. a tracker's status in a torrent's Trackers tab while DDM asks it
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Asking...	ପଚରାଯାଉଛି...
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: a source (an indexer, the Internet Archive) still being asked
+#. the trailing ... means it is still going on: keep it
+#, machine
+	asking...	ପଚରାଯାଉଛି...
 #. text in the Scheduler's download limits
 #. {mb} and {hours} are input boxes, drawn where they stand in the translation; keep the one line break: the second line sits under the first box
 #. {mb} = a number of megabytes; {hours} = a number of hours (keep the braces as they are)
@@ -1163,6 +1273,10 @@
 #. remote control page (on a phone): category choice: the category follows the file's type
 #, machine
 	Automatic (by file type)	ସ୍ୱୟଂଚାଳିତ (ଫାଇଲ୍ ପ୍ରକାର ଅନୁଯାୟୀ)
+#. text in the Options window
+#. Options → Remote check box (off by default): the automation API, programs on this computer (scripts, the command line, AI assistants) list and control the downloads; keep "API" and DDM as they are
+#, machine
+	Automation API: let programs on this computer control DDM	ସ୍ୱଚାଳିତ API: ଏହି କମ୍ପ୍ୟୁଟରର ପ୍ରୋଗ୍ରାମ୍ ଦ୍ୱାରା DDM ନିୟନ୍ତ୍ରଣ କରିବାର ଅନୁମତି ଦିଅନ୍ତୁ
 #. text in the speed graphs (a download's progress window, the main window's status bar)
 #. progress window, under the speed graph: label before its average speed while it ran
 #, machine
@@ -1171,6 +1285,11 @@
 #. Statistics, row title: the average speed while downloads were receiving data
 #, machine
 	Average speed	ହାରାହାରି ବେଗ
+#. text in phones.rs
+#. a paired phone isn't reachable; {time} = when it was last seen (a date and time)
+#. {time} = a time of day (keep the braces as they are)
+#, machine
+	away since {time}	{time} ଠାରୁ ଅନୁପସ୍ଥିତ
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -1238,6 +1357,10 @@
 #. a country's name (where a download's server is)
 #, machine
 	Bhutan	ଭୁଟାନ
+#. text in library.rs
+#. Library: the sort drop-down: the biggest files first
+#, machine
+	Biggest first	ବଡ଼ ଫାଇଲ୍ ଆଗରେ
 #. text in a download's Properties window
 #. File Properties → Server, for a torrent: it comes from the people sharing it, not from one server
 #, machine
@@ -1246,6 +1369,10 @@
 #. Torrent settings: the address of an IP blocklist (empty: none)
 #, machine
 	Block the addresses in this list (P2P or eMule format):	ଏହି ତାଲିକାରେ ଥିବା ଠିକଣାଗୁଡ଼ିକୁ ଅବରୋଧ କରନ୍ତୁ (P2P କିମ୍ବା eMule ଫର୍ମାଟ୍):
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: a tag in the details pane: the torrent was made from a Blu-ray disc
+#, machine
+	Blu-ray	ବ୍ଲୁ-ରେ
 #. text in the theme picker (View → Theme → Choose a theme...)
 #. an accent colour's name (View → Theme → Choose a theme...)
 #, machine
@@ -1351,6 +1478,14 @@
 #. Link grabber, a link's status: the server asked to try later (429, 503)
 #, machine
 	Busy, try later	ବ୍ୟସ୍ତ ଅଛି, ପରେ ଚେଷ୍ଟା କରନ୍ତୁ
+#. text in the Options window
+#. Options → General → Download panels: before the list of the download button's color schemes (like the system, light, dark)
+#, machine
+	Button look:	ବଟନ୍ ରୂପ:
+#. text in the Options window
+#. Options → General → Download panels: before the list of sizes of the download button
+#, machine
+	Button size:	ବଟନ୍ ଆକାର:
 #. text in the toolbar and its Customize toolbar window (View → Toolbar)
 #. in Customize toolbar, above the list of buttons (ticked: shown on the toolbar)
 #, machine
@@ -1361,6 +1496,10 @@
 #. message or event log entry in the main window
 #, machine
 	by Link grabber	ଲିଙ୍କ୍ ଗ୍ରାବର୍ ଦ୍ୱାରା
+#. text in library.rs
+#. Library: the sort drop-down: by title, A to Z
+#, machine
+	By name	ନାମ ଅନୁଯାୟୀ
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. a download's log: "Added by Site grabber"
 #, machine
@@ -1369,6 +1508,10 @@
 #. a country's name (where a download's server is)
 #, machine
 	Cabo Verde	କାବୋ ଭର୍ଡେ
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: a torrent filmed with a camera in a cinema (its picture and sound are poor)
+#, machine
+	Cam copy	କ୍ୟାମ୍ କପି
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -1397,7 +1540,9 @@
 #. a country's name (where a download's server is)
 #, machine
 	Canada	କାନାଡା
-#. button in after.rs; button in the Batch download window; button in categories.rs; text in the Checksum window; button in a dialog box; button in extracting archives (a download's log, the Archive password window); button in the Find window; button in gallerydlg.rs; button in langpick.rs; button in the Add Metalink window (a Metalink's files to download); text in the File missing window (a finished download whose file was deleted or moved); button in the Options window; button in a download's progress window; button in refresh.rs; text in remote.rs; button in the Scheduler window; button in the Site grabber window (Tasks → Run site grabber); button in the Subscriptions window (Tasks → Subscriptions...); button in the toolbar and its Customize toolbar window (View → Toolbar); button in the Add torrent window; button in the Download video window; text in the Link grabber window; text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
+#. button in after.rs; button in the main window; button in the Batch download window; button in categories.rs; text in the Checksum window; button in a dialog box; button in extracting archives (a download's log, the Archive password window); button in the Find window; button in gallerydlg.rs; button in langpick.rs; button in the Add Metalink window (a Metalink's files to download); text in the File missing window (a finished download whose file was deleted or moved); button in the Options window; button in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...); button in a download's progress window; button in refresh.rs; text in remote.rs; button in the Scheduler window; button in the Site grabber window (Tasks → Run site grabber); button in the Subscriptions window (Tasks → Subscriptions...); button in the toolbar and its Customize toolbar window (View → Toolbar); button in the Add torrent window; button in the Download video window; text in the Link grabber window; text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
+#. the Phones view: button: stop sending this to that phone
+#. the window of a file coming from a phone: button: stop receiving it (what came is deleted)
 #. button: stop checking for updates
 #. button: stop downloading the update
 #, machine
@@ -1476,7 +1621,7 @@
 #, machine
 	Change	ପରିବର୍ତ୍ତନ କରନ୍ତୁ
 #. button in a dialog box
-#. the notice of a file from a phone: button: move the file to another folder (chosen with the system's folder picker)
+#. the window of a file from a phone: button: move the file to another folder (chosen with the system's folder picker)
 #. the trailing ... means it opens a window: keep it
 #, machine
 	Change folder...	ଫୋଲ୍ଡର୍ ବଦଳାନ୍ତୁ...
@@ -1518,7 +1663,6 @@
 #, machine
 	Check for updates at every start	ପ୍ରତ୍ୟେକ ଆରମ୍ଭରେ ଅପଡେଟ୍‌ଗୁଡ଼ିକ ଯାଞ୍ଚ କରନ୍ତୁ
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); button in the Subscriptions window (Tasks → Subscriptions...)
-#. Search: the details pane's link: asks the DHT now how many share the torrent
 #. Subscriptions window: button that checks the selected subscription (or all of them, none selected) for new items now
 #, machine
 	Check now	ବର୍ତ୍ତମାନ ଯାଞ୍ଚ କରନ୍ତୁ
@@ -1526,10 +1670,18 @@
 #. File Properties: button that opens the file's page on VirusTotal's site by its SHA-256 (nothing is uploaded); VirusTotal is a name
 #, machine
 	Check on VirusTotal	VirusTotal ସେବାରେ ଯାଞ୍ଚ କରନ୍ତୁ
+#. text in phones.rs
+#. a file from a phone was checked against the phone's own checksum: it is the same file
+#, machine
+	checked	ଯାଞ୍ଚ ହୋଇଛି
 #. text in the Options window
 #. tooltip of the close-setting: checked keeps DDM running when the window closes, in the notification area when available or else the taskbar; downloads continue; unchecked closing quits
 #, machine
 	Checked, closing the window keeps DDM running: it hides in the notification area when available, or minimizes to the taskbar otherwise, and downloads continue; unchecked, closing quits DDM	ଚିହ୍ନିତ ଥିଲେ, ୱିଣ୍ଡୋ ବନ୍ଦ କଲେ DDM ଚାଲୁ ରହେ: ଏହା ଉପଲବ୍ଧ ଥିଲେ ନୋଟିଫିକେସନ୍ ଏରିଆରେ ଲୁଚିଯାଏ, ନଚେତ୍ ଟାସ୍କବାରକୁ ଛୋଟ ହୋଇଯାଏ, ଏବଂ ଡାଉନଲୋଡ୍ ଜାରି ରହେ; ଅଚିହ୍ନିତ ଥିଲେ, ବନ୍ଦ କଲେ DDM ବାହାରିଯାଏ।
+#. text in the Options window
+#. tooltip of Options → Remote → "Automation API: let programs on this computer control DDM"; keep "dannexdownloadmanager-cli", MCP and DDM as they are
+#, machine
+	Checked, scripts, dannexdownloadmanager-cli and AI assistants (through DDM's MCP server) can list and search your downloads, start, pause and delete them, and start or stop queues. Adding a link works either way.	ଯାଞ୍ଚ ହୋଇଛି। ସ୍କ୍ରିପ୍ଟ, dannexdownloadmanager-cli ଏବଂ AI ସହାୟକ (DDM ର MCP ସର୍ଭର୍ ମାଧ୍ୟମରେ) ଆପଣଙ୍କ ଡାଉନଲୋଡ୍ ତାଲିକାଭୁକ୍ତ ଓ ଖୋଜିପାରନ୍ତି, ଆରମ୍ଭ, ବିରାମ ଓ ମୁଛିପାରନ୍ତି, ଏବଂ ଘୋଷାଗୁଡ଼ିକ ଆରମ୍ଭ ବା ବନ୍ଦ କରିପାରନ୍ତି। ଦୁଇ ଉପାୟରେ ଲିଙ୍କ୍ ଯୋଡ଼ିହୁଏ।
 #. message or event log entry in the main window
 #. event log entry after Recheck: {have} and {total} are sizes ("1.2 GB of 4 GB there")
 #, machine
@@ -1543,7 +1695,7 @@
 #, machine
 	Checking for updates...	ଅପଡେଟ୍‍ଗୁଡ଼ିକ ପାଇଁ ଯାଞ୍ଚ କରାଯାଉଛି...
 #. text in gallerydlg.rs
-#. in Download a gallery, while gallery-dl checks the address (offline)
+#. in Download a gallery, while DDM checks the address (offline)
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Checking the address...	ଠିକଣା ଯାଞ୍ଚ ହେଉଛି...
@@ -1566,8 +1718,9 @@
 #. a torrent's status while its files are read and checked; {percent} is how much is checked, e.g. "42%"
 #, machine
 	Checking {percent}	{percent} ଯାଞ୍ଚ କରୁଛି
-#. text in the Checksum window; text in a dialog box; text in safety.rs; text in the Subscriptions window (Tasks → Subscriptions...); text in the Link grabber window
+#. text in the Checksum window; text in a dialog box; text in phones.rs; text in safety.rs; text in the Subscriptions window (Tasks → Subscriptions...); text in the Link grabber window
 #. Download File Info, where the file's size will show: DDM is asking the server for the file's name and size (short: the column is about 90 pixels wide)
+#. a file from a phone: every byte came; its checksum is being checked before it takes its name
 #. File Properties → Safety, while the finished file is being looked at
 #. Subscriptions window, Last check column: being checked now
 #. the trailing ... means it is still going on: keep it
@@ -1581,7 +1734,8 @@
 #. a country's name (where a download's server is)
 #, machine
 	China	ଚୀନ
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 #, machine
 	Chinese	ଚୀନା
 #. text in remote.rs
@@ -1591,6 +1745,10 @@
 #. text in langpick.rs
 #, machine
 	Choose a language	ଏକ ଭାଷା ବାଛନ୍ତୁ
+#. text in helpers.rs
+#. Helpers: file picker title: a program of the person's for one line; {what} = the line's name (Videos from pages, Joining and converting, Galleries)
+#, machine
+	Choose a program: {what}	ଏକ ପ୍ରୋଗ୍ରାମ୍ ବାଛନ୍ତୁ: {what}
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber, first page's explanation
 #, machine
@@ -1646,10 +1804,6 @@
 #. tooltip of the arrow beside the toolbar's Stop Queue button: a menu of the queues to stop
 #, machine
 	Choose the queue to stop	ବନ୍ଦ କରିବାକୁ ଧାଡ଼ି ବାଛନ୍ତୁ
-#. text in helpers.rs
-#. {name} = a file name (keep the braces as they are)
-#, machine
-	Choose {name}	{name} ବାଛନ୍ତୁ
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -1769,6 +1923,10 @@
 #. theme picker: the lists' rows taller, with more room around their text
 #, machine
 	Comfortable	ଆରାମଦାୟକ
+#. message or event log entry in the main window
+#. the Phones view's heading: files coming from the phones now (and those saved today)
+#, machine
+	Coming from the phones	ଫୋନ୍‌ରୁ ଆସୁଛି
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -1813,6 +1971,11 @@
 #. a country's name (where a download's server is)
 #, machine
 	Congo	କଙ୍ଗୋ
+#. text in ed2k.rs
+#. File Properties → Server: DDM is logging in to an eD2k server
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Connecting to an eD2k server...	eD2k ସର୍ଭର୍ ସହ ସଂଯୋଗ ହେଉଛି...
 #. text in the Options window
 #. Options → Remote → Pair with DDM: connecting to the computer picked; {device} = its name
 #. the trailing ... means it is still going on: keep it
@@ -1827,8 +1990,9 @@
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Connecting...	ସଂଯୋଗ ହେଉଛି...
-#. text in the Options window
+#. text in the Options window; group box title in the Options window
 #. tab title: connection settings
+#. Options → eD2k: group box title
 #, machine
 	Connection	ସଂଯୋଗ
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
@@ -1880,7 +2044,7 @@
 #, machine
 	Converted to {target}: {file}	{target}ରେ ରୂପାନ୍ତରିତ: {file}
 #. text in after.rs
-#. a conversion can't run on Linux and macOS without the system's ffmpeg
+#. a conversion can't run on Linux and macOS without the system's converting package (keep its name as written)
 #, machine
 	Converting needs ffmpeg: install it with your system's package manager	ରୂପାନ୍ତରଣ ପାଇଁ ffmpeg ଆବଶ୍ୟକ: ଆପଣଙ୍କ ସିଷ୍ଟମ୍‌ର ପ୍ୟାକେଜ୍ ମ୍ୟାନେଜର୍ ଦ୍ୱାରା ଏହାକୁ ଇନ୍‌ଷ୍ଟଲ୍ କରନ୍ତୁ
 #. text in after.rs
@@ -1897,7 +2061,7 @@
 #, machine
 	Cook Islands	କୁକ୍ ଦ୍ୱୀପପୁଞ୍ଜ
 #. group box title in the Options window
-#. Options → Sites Logins: group box title: yt-dlp signs in to video sites with a browser's cookies
+#. Options → Sites Logins: group box title: DDM signs in to video sites with a browser's cookies
 #, machine
 	Cookies for video sites	ଭିଡିଓ ସାଇଟ୍‌ଗୁଡ଼ିକ ପାଇଁ କୁକିଜ୍
 #. text in the Site grabber window (Tasks → Run site grabber)
@@ -2076,6 +2240,7 @@
 #, machine
 	Dannex Download Manager is running the queue "{queue}"	Dannex Download Manager "{queue}" କ୍ୟୁ ଚଲାଉଛି
 #. text in Torrent settings (which program opens .torrent files and magnet links)
+#. Options → eD2k, under "Open eD2k links with Dannex Download Manager": the system does so now
 #. Torrent settings, under "Open magnet links and .torrent files with Dannex Download Manager": the system does so now
 #, machine
 	Dannex Download Manager opens them now.	Dannex Download Manager ଏଗୁଡ଼ିକୁ ଏବେ ଖୋଲେ।
@@ -2113,7 +2278,8 @@
 #. {error} = an error message (keep the braces as they are)
 #, machine
 	Dannex Player couldn't be installed: {error}	Dannex Player ପ୍ଲେୟାର୍ ଇନ୍‌ଷ୍ଟଲ୍ କରାଯାଇପାରିଲା ନାହିଁ: {error}
-#. text in the theme picker (View → Theme → Choose a theme...)
+#. text in the Options window; text in the theme picker (View → Theme → Choose a theme...)
+#. Options → General → Download panels: the download button's colors: dark
 #. theme picker: the theme's dark side
 #, machine
 	Dark	ଗାଢ଼
@@ -2150,13 +2316,25 @@
 #. Update now failed (headline); {folder} is DDM's folder, like "C:\\Program Files\\Dannex Download Manager"
 #, machine
 	DDM can't change its folder ({folder}).	DDM ଏହାର ଫୋଲ୍ଡର୍ ({folder}) ବଦଳାଇପାରୁନାହିଁ।
+#. message or event log entry in the main window
+#. a gallery download's error: DDM hasn't got the helper program for galleries yet; Add URL with a gallery's address gets it
+#, machine
+	DDM can't download galleries yet (Add URL with a gallery's address sets it up)	DDM ଏପର୍ଯ୍ୟନ୍ତ ଗ୍ୟାଲେରୀ ଡାଉନଲୋଡ୍ କରିପାରିବ ନାହିଁ (ଗ୍ୟାଲେରୀ ଠିକଣା ସହ URL ଯୋଡ଼ିଲେ ଏହା ସେଟ୍ ହୁଏ)
+#. message or event log entry in the main window
+#. a video download's error: DDM hasn't got the helper program for videos yet; Tasks → Download video from a page gets it
+#, machine
+	DDM can't download videos yet (Tasks → Download video from a page sets it up)	DDM ଏପର୍ଯ୍ୟନ୍ତ ଭିଡିଓ ଡାଉନଲୋଡ୍ କରିପାରିବ ନାହିଁ (କାର୍ଯ୍ୟ → ପୃଷ୍ଠାରୁ ଭିଡିଓ ଡାଉନଲୋଡ୍ କରନ୍ତୁ ଦ୍ୱାରା ଏହା ସେଟ୍ ହୁଏ)
 #. text in gallerydlg.rs
 #, machine
 	DDM can't read this address as a gallery. Add it as a file instead (Add URL).	DDM ଏହି ଠିକଣାକୁ ଗ୍ୟାଲେରୀ ଭାବେ ପଢ଼ିପାରୁନାହିଁ। ବରଂ ଏହାକୁ ଫାଇଲ୍ ଭାବେ ଯୋଡ଼ନ୍ତୁ (URL ଯୋଡ଼ନ୍ତୁ)।
 #. text in the Download video window
-#. the Download video window: yt-dlp couldn't read the cookies of the browser chosen in Options (Chrome, Edge...), which holds them while it runs; {browser} = its name
+#. the Download video window: DDM couldn't read the cookies of the browser chosen in Options (Chrome, Edge...), which holds them while it runs; {browser} = its name
 #, machine
 	DDM can't read {browser}'s cookies while {browser} is open. Close {browser} and look the page up again, or choose Firefox in Options → Sites Logins.	DDM {browser} ଖୋଲା ଥିବା ସମୟରେ {browser}ର କୁକିଜ ପଢ଼ିପାରୁନାହିଁ। {browser} ବନ୍ଦ କରି ପୃଷ୍ଠାକୁ ପୁଣି ଖୋଜନ୍ତୁ, ଅଥବା ବିକଳ୍ପ → ସାଇଟ୍ ଲଗଇନରେ Firefox ବାଛନ୍ତୁ।
+#. text in errors.rs
+#. Helpers: error: the program the person chose for this line doesn't answer as DDM needs
+#, machine
+	DDM can't use this program for that	DDM ଏହି ପ୍ରୋଗ୍ରାମ୍ ଏଥିପାଇଁ ବ୍ୟବହାର କରିପାରିବ ନାହିଁ
 #. text in remote.rs
 #. remote control page (on a phone): the address typed isn't one DDM downloads (not http, https, ftp or magnet)
 #, machine
@@ -2182,7 +2360,7 @@
 #, machine
 	DDM couldn't read this video. Try again later, or from the Download video button over the video in your browser; the log has the details.	DDM ଏହି ଭିଡିଓ ପଢ଼ି ପାରିଲା ନାହିଁ। ପରେ ପୁନର୍ବାର ଚେଷ୍ଟା କରନ୍ତୁ, କିମ୍ବା ଆପଣଙ୍କ ବ୍ରାଉଜରରେ ଭିଡିଓ ଉପରେ ଥିବା ଭିଡିଓ ଡାଉନଲୋଡ୍ ବଟନ୍‌ରୁ ଚେଷ୍ଟା କରନ୍ତୁ; ଲଗ୍‌ରେ ବିବରଣୀ ଅଛି।
 #. text in the Download video window
-#. the Download video window: yt-dlp couldn't read the cookies of the browser chosen in Options; {browser} = its name, {error} = yt-dlp's words
+#. the Download video window: DDM couldn't read the cookies of the browser chosen in Options; {browser} = its name, {error} = why, in English
 #. {error} = an error message (keep the braces as they are)
 #, machine
 	DDM couldn't read {browser}'s cookies: {error}	DDM {browser}ର କୁକିଜ ପଢ଼ିପାରିଲା ନାହିଁ: {error}
@@ -2203,10 +2381,18 @@
 #. remote control page (on a phone): what was shared holds no address DDM downloads
 #, machine
 	DDM found no link in what was shared.	ଅଂଶୀଦାର ହୋଇଥିବା ବିଷୟବସ୍ତୁରେ DDM କୌଣସି ଲିଙ୍କ୍ ପାଇଲା ନାହିଁ।
+#. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. in Download a post: neither a photo nor a video was found at its address
+#, machine
+	DDM found no photo or video at this address. The post may have been deleted, or be private.	DDM ଏହି ଠିକଣାରେ କୌଣସି ଫଟୋ କିମ୍ବା ଭିଡ଼ିଓ ପାଇଲା ନାହିଁ। ପୋଷ୍ଟଟି ହୟତ ମୋଛା ଯାଇଛି, କିମ୍ବା ଏହା ବ୍ୟକ୍ତିଗତ ହୋଇପାରେ।
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the settings page: DDM hosts nothing, shares no index, shows what is on the DHT; downloading is the person's choice and responsibility (some things may be unlawful where they live)
 #, machine
 	DDM hosts nothing and shares nothing: it shows what the DHT has. Some of it may be unlawful to download where you live; what you download is your choice.	DDM କିଛି ହୋଷ୍ଟ କରେ ନାହିଁ ଓ କିଛି ସେୟାର୍ କରେ ନାହିଁ: ଏହା DHT ରେ ଥିବା ଜିନିଷ ଦେଖାଏ। ଆପଣ ଯେଉଁଠି ଥାଆନ୍ତି, ସେଠାରେ କିଛି ଡାଉନଲୋଡ୍ ବେଆଇନ୍ ହୋଇପାରେ; ଆପଣ କ'ଣ ଡାଉନଲୋଡ୍ କରନ୍ତି ତାହା ଆପଣଙ୍କ ପସନ୍ଦ।
+#. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. in Download a post, before DDM has its helper programs (it gets them by itself, in the background)
+#, machine
+	DDM is getting ready to read posts. Try again in a moment.	DDM ପୋଷ୍ଟ ପଢ଼ିବା ପାଇଁ ପ୍ରସ୍ତୁତ ହେଉଛି। କିଛି ସମୟ ପରେ ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।
 #. text in remote.rs
 #. remote control page (on a phone): DDM is installed on the phone as an app; "Share" and "Dannex" as the phone shows them
 #, machine
@@ -2220,6 +2406,10 @@
 #, machine
 	DDM is reading the torrent: it joins the list in a moment.	DDM ଟୋରେଣ୍ଟ୍ ପଢ଼ୁଛି: ଏହା କିଛି ସମୟରେ ତାଲିକାରେ ଯୋଡ଼ାଯିବ।
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: no DHT node answers: what may help
+#, machine
+	DDM keeps asking. Check that this computer is online; a firewall or the network may block BitTorrent's UDP traffic. The torrents found before can still be searched.	DDM ଚେଷ୍ଟା ଜାରି ରଖିଛି। ଏହି କମ୍ପ୍ୟୁଟର୍ ଅନଲାଇନ୍ ଅଛି କି ନାହିଁ ଯାଞ୍ଚ କରନ୍ତୁ; ଫାୟାରୱାଲ୍ କିମ୍ବା ନେଟୱାର୍କ BitTorrent ର UDP ଟ୍ରାଫିକ୍ ଅବରୋଧ କରିପାରେ। ପୂର୍ବରୁ ମିଳିଥିବା ଟରେଣ୍ଟ୍‌ଗୁଡ଼ିକ ଏବେ ମଧ୍ୟ ଖୋଜାଯାଇପାରିବ।
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the settings page, what it does: DDM reads the public BitTorrent DHT (nodes say which torrents they track, peers give their names and files), keeps what it finds on this computer and searches there
 #, machine
 	DDM looks at the public BitTorrent DHT: its nodes say which torrents they track, and their peers give each one's name and files. DDM keeps what it finds on this computer and searches there.	DDM ସାର୍ବଜନୀନ BitTorrent DHT ଦେଖେ: ଏହାର ନୋଡ୍‌ଗୁଡ଼ିକ କେଉଁ ଟରେଣ୍ଟ୍ ଟ୍ରାକ୍ କରେ ତାହା କହେ, ଏବଂ ପିୟର୍‌ମାନେ ପ୍ରତ୍ୟେକର ନାମ ଓ ଫାଇଲ୍ ଦିଅନ୍ତି। DDM ଯାହା ପାଏ ତାହା ଏହି କମ୍ପ୍ୟୁଟରରେ ରଖେ ଏବଂ ସେଠାରେ ଖୋଜେ।
@@ -2231,10 +2421,17 @@
 #. remote control page (on a phone): no pairing code is shown in DDM; "Pair a device" is DDM's button
 #, machine
 	DDM shows no code now. Click Pair a device there first.	DDM ବର୍ତ୍ତମାନ କୌଣସି କୋଡ୍ ଦେଖାଉ ନାହିଁ। ପ୍ରଥମେ ସେଠାରେ ଏକ ଡିଭାଇସ୍ ଯୋଡ଼ନ୍ତୁ କ୍ଲିକ୍ କରନ୍ତୁ।
+#. text in the Options window
+#. Options → Sites Logins → Cookies for video sites: the tooltip of its choices
+#, machine
+	DDM signs in to video sites with this browser's cookies, read from its files on this computer only. Used when the browser's extension didn't pass the page's own: a pasted address, a playlist.	DDM ଏହି ବ୍ରାଉଜରର କୁକିଜ୍ ସହ ଭିଡ଼ିଓ ସାଇଟ୍‌ରେ ସାଇନ୍ ଇନ୍ କରେ; ଏହା କେବଳ ଏହି କମ୍ପ୍ୟୁଟରରେ ଥିବା ଫାଇଲ୍‌ରୁ ପଢ଼ାଯାଏ। ବ୍ରାଉଜର୍ ଏକ୍ସଟେନସନ୍ ପୃଷ୍ଠାର ନିଜସ୍ୱ କୁକିଜ୍ ପଠାଇ ନଥିଲେ, ଯେପରିକି ଏକ ଲିଙ୍କ୍ ବା ପ୍ଲେଲିଷ୍ଟ୍ ପେଷ୍ଟ୍ କଲେ ଏହା ବ୍ୟବହୃତ ହୁଏ।
 #. text in extension.rs
 #. a check of Test browser integration: Options → General → Take downloads from web browsers is ticked
 #, machine
 	DDM takes downloads from web browsers	DDM ୱେବ୍ ବ୍ରାଉଜରରୁ ଡାଉନଲୋଡ୍ ନିଏ
+#. message or event log entry in the main window
+#, machine
+	DDM takes links to files, servers and server lists	DDM ଫାଇଲ, ସର୍ଭର ଓ ସର୍ଭର ତାଲିକାର ଲିଙ୍କ୍ ଗ୍ରହଣ କରେ
 #. message or event log entry in the main window
 #. the kind of file View → Theme → Export this theme writes
 #, machine
@@ -2315,6 +2512,10 @@
 #. Subscriptions window, State column: deleted to keep the subscription's last files
 #, machine
 	Deleted	ବିଲୋପିତ
+#. text in phones.rs
+#. a file sent to a phone: every byte went; the phone hasn't said it saved it yet
+#, machine
+	Delivered	ପଠାଯାଇଛି
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -2348,6 +2549,10 @@
 #. Batch download: label before a number box: how many digits each number has, with zeros in front (3: 001, 002...)
 #, machine
 	Digits	ଅଙ୍କ
+#. text in phones.rs
+#. how a file comes from a phone away from home: straight between the two over the internet, no relay
+#, machine
+	directly over the internet	ଇଣ୍ଟରନେଟ୍ ଦେଇ ସିଧାସଳଖ
 #. text in errors.rs
 #. {error} = an error message (keep the braces as they are)
 #, machine
@@ -2453,9 +2658,13 @@
 #, machine
 	Download "{name}" again from the start? A finished file is replaced when the new download completes.	ପୁଣିଥରେ ଆରମ୍ଭରୁ "{name}" ଡାଉନଲୋଡ୍ କରିବେ କି? ନୂଆ ଡାଉନଲୋଡ୍ ସରିବା ପରେ ଏକ ସରିଥିବା ଫାଇଲ୍ ବଦଳାଯାଏ।
 #. window title in gallerydlg.rs
-#. window title: download an image gallery's files (gallery-dl)
+#. window title: download an image gallery's files
 #, machine
 	Download a gallery	ଏକ ଗ୍ୟାଲେରୀ ଡାଉନଲୋଡ୍ କରନ୍ତୁ
+#. window title in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. window title: download every photo and video of a social site's post (Facebook, Instagram, X, TikTok…)
+#, machine
+	Download a post	ପୋଷ୍ଟ ଡାଉନଲୋଡ୍ କରନ୍ତୁ
 #. button in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber button: add every file found to the download list
 #, machine
@@ -2500,7 +2709,7 @@
 #. the Scheduler's page (and checkbox) that caps how much is downloaded in a time
 #, machine
 	Download limits	ଡାଉନଲୋଡ୍ ସୀମା
-#. button in gallerydlg.rs; button in the Add Metalink window (a Metalink's files to download); button in the Add torrent window; button in the Download video window
+#. button in gallerydlg.rs; button in the Add Metalink window (a Metalink's files to download); button in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...); button in the Add torrent window; button in the Download video window
 #, machine
 	Download Now	ଏବେ ଡାଉନଲୋଡ୍ କରନ୍ତୁ
 #. text in the Link grabber window
@@ -2589,18 +2798,22 @@
 #, machine
 	Downloading and verifying the gallery helper...	ଗ୍ୟାଲେରୀ ସହାୟକ ଡାଉନଲୋଡ୍ ଓ ଯାଞ୍ଚ ହେଉଛି...
 #. text in helpers.rs
-#. Video helpers: DDM's own yt-dlp is being downloaded
+#. Video helpers: DDM's own copy of this helper is being downloaded
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Downloading DDM's own copy...	DDMର ନିଜସ୍ୱ କପି ଡାଉନଲୋଡ୍ କରୁଛି...
 #. text in gallerydlg.rs
-#. in Download a gallery, before gallery-dl is installed
+#. in Download a gallery, before the gallery helper is installed
 #, machine
 	Downloading galleries needs a free helper program (about 23 MB, checked against its signature).	ଗ୍ୟାଲେରୀ ଡାଉନଲୋଡ୍ ପାଇଁ ଏକ ମାଗଣା ସହାୟକ ପ୍ରୋଗ୍ରାମ୍ ଆବଶ୍ୟକ (ପ୍ରାୟ 23 MB, ଏହାର ଦସ୍ତଖତ ସହ ଯାଞ୍ଚିତ)।
 #. text in gallerydlg.rs
 #. in Download a gallery, on macOS and Linux other than x86-64 (no build to install)
 #, machine
 	Downloading galleries needs the free helper program gallery-dl: install it with your system's packages (Homebrew, pip), then choose it in Helpers.	ଗ୍ୟାଲେରୀ ଡାଉନଲୋଡ୍ ପାଇଁ ମାଗଣା ସହାୟକ ପ୍ରୋଗ୍ରାମ୍ gallery-dl ଆବଶ୍ୟକ: ଆପଣଙ୍କ ସିଷ୍ଟମର ପ୍ୟାକେଜ୍ (Homebrew, pip) ଦ୍ୱାରା ଏହାକୁ ଇନଷ୍ଟଲ୍ କରନ୍ତୁ, ତା’ପରେ “ସହାୟକମାନେ” ବିଭାଗରେ ଏହାକୁ ବାଛନ୍ତୁ।
+#. text in a download's progress window
+#. progress window, a video's line: only the part of the video chosen (From / To in Download video) is downloaded and cut
+#, machine
+	Downloading the chosen part of the video	ଭିଡ଼ିଓର ବାଛିଥିବା ଅଂଶ ଡାଉନଲୋଡ୍ ହେଉଛି
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. Check for updates, while Update now downloads; {percent} like "42%"
 #, machine
@@ -2658,6 +2871,10 @@
 #. text in the Add torrent window
 #, machine
 	Dutch	ଡଚ୍
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: a tag in the details pane: the torrent was made from a DVD
+#, machine
+	DVD	ଡିଭିଡି
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: the category choice that lists each file under its type's category
 #, machine
@@ -2686,6 +2903,31 @@
 #. a country's name (where a download's server is)
 #, machine
 	Ecuador	ଇକ୍ୱାଡର୍
+#. text in the Options window
+#. tab title: the eD2k network (eD2k links' downloads: servers, port, sharing)
+#, machine
+	eD2k	eD2k
+#. text in the Options window
+#. Options → eD2k: the tooltip of the upload limit
+#, machine
+	eD2k clients send faster to those who share: the parts of a file DDM has are shared while it downloads, at most this fast.	eD2k କ୍ଲାଏଣ୍ଟ୍‌ମାନେ ଯେଉଁମାନେ ଅଂଶୀଦାର କରନ୍ତି ସେମାନଙ୍କୁ ଦ୍ରୁତ ପଠାନ୍ତି: DDM ପାଖରେ ଥିବା ଫାଇଲ୍‌ର ଅଂଶ ଡାଉନଲୋଡ୍ ସମୟରେ ଅଂଶୀଦାର ହୁଏ, ଏହାଠାରୁ ଅଧିକ ଦ୍ରୁତ ନୁହେଁ।
+#. message or event log entry in the main window
+#. title of the message about an eD2k link DDM couldn't use
+#, machine
+	eD2k link	eD2k ଲିଙ୍କ୍
+#. group box title in the Options window
+#. Options → eD2k: group box title
+#, machine
+	eD2k links	eD2k ଲିଙ୍କ୍‌ସ୍
+#. text in ed2k.rs; page title in the Options window
+#. File Properties → Server, for an eD2k download that isn't running: it comes from the eD2k network's clients, not from one server
+#. Options page title: the eD2k network (eMule's, the server and client protocols DDM downloads eD2k links with)
+#, machine
+	eD2k network	eD2k ନେଟୱାର୍କ୍
+#. message or event log entry in the main window
+#. title of the message after an eD2k server's or server list's link
+#, machine
+	eD2k servers	eD2k ସର୍ଭର୍‌ସ୍
 #. button in the Options window
 #. verb: edit the item
 #, machine
@@ -2804,6 +3046,10 @@
 #. "Why is it slow?"; {speed} what the download gets through the proxy server
 #, machine
 	Everything goes through your proxy, which gives it {speed} while your line has room. Another proxy, or none, may be faster.	ସବୁକିଛି ଆପଣଙ୍କ ପ୍ରକ୍ସି ଦେଇ ଯାଏ, ଯାହା ଲାଇନରେ ଜାଗା ଥିବାବେଳେ ଏହାକୁ {speed} ଦିଏ। ଅନ୍ୟ ଏକ ପ୍ରକ୍ସି, କିମ୍ବା କୌଣସି ପ୍ରକ୍ସି ନଥିଲେ, ଅଧିକ ଦ୍ରୁତ ହୋଇପାରେ।
+#. checkbox in the Download video window
+#. checkbox in Download video: cut the part exactly at the times typed (the pictures around the cuts are made again: slower) instead of at the nearest keyframe
+#, machine
+	Exact cut (slower)	ସଠିକ୍ କଟା (ଧୀର)
 #. text in the Options window
 #. label before an example date and time written the chosen way
 #, machine
@@ -2905,6 +3151,10 @@
 #. Subscriptions window, Last check column: the last check failed
 #, machine
 	Failed	ବିଫଳ
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: a source gave nothing; {why} what it said ("no answer", "HTTP 401")
+#, machine
+	failed: {why}	ବିଫଳ: {why}
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -2923,8 +3173,9 @@
 #. text in the dates and times (the Scheduler window, the download list, Statistics)
 #, machine
 	February	ଫେବୃଆରୀ
-#. text in rssdlg.rs
+#. text in rssdlg.rs; text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. RSS feeds window: label before the box where a feed's web address is typed
+#. Search: the settings page: an indexer's Torznab feed address (a box follows)
 #, machine
 	Feed address:	ଫିଡ୍ ଠିକଣା:
 #. text in rssdlg.rs
@@ -2939,6 +3190,10 @@
 #. Torrent settings, at the bottom
 #, machine
 	Fetched again every 7 days. Changes apply when no torrent is running.	ପ୍ରତି 7 ଦିନରେ ପୁନଃ ପ୍ରାପ୍ତ ହୁଏ। କୌଣସି ଟୋରେଣ୍ଟ ଚାଲୁ ନଥିବାବେଳେ ପରିବର୍ତ୍ତନଗୁଡ଼ିକ ପ୍ରଯୁଜ୍ୟ ହୁଏ।
+#. text in the Options window
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Fetching the server list...	ସର୍ଭର୍ ତାଲିକା ଆଣୁଛି...
 #. text in network.rs
 #. "Why is it slow?" headline of a torrent
 #, machine
@@ -2952,7 +3207,7 @@
 #, machine
 	File	ଫାଇଲ୍
 #. window title in a dialog box
-#. window title: a file a paired phone sent this computer
+#. window title: a file (or files) a paired phone sends this computer
 #, machine
 	File from a phone	ଫୋନ୍‌ରୁ ଫାଇଲ୍
 #. text in the File missing window (a finished download whose file was deleted or moved); text in the download list (sizes, speeds, status); text in a download's progress window
@@ -2997,7 +3252,8 @@
 #. Site grabber: before the file types to collect
 #, machine
 	File types:	ଫାଇଲ୍ ପ୍ରକାରଗୁଡ଼ିକ:
-#. text in the Add Metalink window (a Metalink's files to download); text in a download's progress window; text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Site grabber window (Tasks → Run site grabber); text in the Add torrent window
+#. text in a dialog box; text in the Add Metalink window (a Metalink's files to download); text in a download's progress window; text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Site grabber window (Tasks → Run site grabber); text in the Add torrent window
+#. what a screen reader calls the list of a ZIP archive's files in Preview
 #. tab title: the torrent's files
 #. what a screen reader calls Site grabber's list of files found
 #, machine
@@ -3099,6 +3355,7 @@
 #, machine
 	Find subtitles	ସବ୍‌ଟାଇଟଲ୍ ଖୋଜନ୍ତୁ
 #. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. the Dannex Player's Subtitles menu: finds subtitles for the video on subtitle sites and shows them (the D key)
 #. the Dannex Player's right-click menu: finds subtitles for the video on subtitle sites and shows them (the D key)
 #. the trailing ... means it is still going on: keep it
 #, machine
@@ -3246,7 +3503,8 @@
 #. Update now failed: what to do (under the headline)
 #, machine
 	Free some space and try again.	କିଛି ସ୍ଥାନ ଖାଲି କରି ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 #, machine
 	French	ଫ୍ରେଞ୍ଚ
 #. text in countries.rs
@@ -3264,8 +3522,12 @@
 #. text in the dates and times (the Scheduler window, the download list, Statistics)
 #, machine
 	Friday	ଶୁକ୍ରବାର
+#. text in the Download video window
+#. Download video: label before the time the part of the video to save starts at (h:mm:ss); "To" and the end time follow
+#, machine
+	From	ଆରମ୍ଭ
 #. message or event log entry in the main window
-#. where a download came from, in its log: an image gallery, by gallery-dl
+#. where a download came from, in its log: an image gallery, by DDM's gallery helper
 #. how a download was added (its log): an image gallery's files
 #, machine
 	from a gallery	ଏକ ଗ୍ୟାଲେରୀରୁ
@@ -3284,10 +3546,14 @@
 #, machine
 	from a paired phone	ଯୋଡ଼ାଯାଇଥିବା ଫୋନ୍‌ରୁ
 #. message or event log entry in the main window
-#. where a download came from, in its log: a playlist or channel, by yt-dlp
+#. where a download came from, in its log: a playlist or channel, by DDM's video helper
 #. how a download was added (its log): one video of a playlist or a channel
 #, machine
 	from a playlist	ଏକ ପ୍ଲେଲିଷ୍ଟରୁ
+#. message or event log entry in the main window
+#. how a download was added (its log): one photo or video of a social site's post
+#, machine
+	from a post	ଏକ ପୋଷ୍ଟ ଠାରୁ
 #. message or event log entry in the main window
 #. how a download was added (its log: "Added from a subscription"): a channel's, playlist's or podcast's new item
 #, machine
@@ -3299,6 +3565,10 @@
 #. how a download was added (its log: "Added from a video page"): a video from a web page
 #, machine
 	from a video page	ଏକ ଭିଡିଓ ପୃଷ୍ଠାରୁ
+#. message or event log entry in the main window
+#. where a download came from (its Properties): a program made for the aria2 download program (AriaNg, a browser add-on) sent it; keep "aria2" as it is
+#, machine
+	from an aria2 program	aria2 ପ୍ରୋଗ୍ରାମ୍ ଠାରୁ
 #. option (radio button) in the Options window
 #. Options → Sites Logins → Cookies for video sites: read the cookies of the browser chosen in the list after it
 #, machine
@@ -3307,16 +3577,27 @@
 #. Scheduler → Data plan: before a number box, the day of the month the monthly cap starts again (a billing day)
 #, machine
 	from day	ଦିନରୁ
+#. text in the Download video window
+#, machine
+	From isn't a time: type it as h:mm:ss, m:ss or seconds.	ଆରମ୍ଭ ଏକ ସମୟ ନୁହେଁ: ଏହାକୁ h:mm:ss, m:ss ବା ସେକେଣ୍ଡରେ ଲେଖନ୍ତୁ।
 #. text in the Batch download window
 #. why Batch download's OK is greyed
 #, machine
 	From must come before To	‘From’ ‘To’ ପୂର୍ବରୁ ଆସିବା ଆବଶ୍ୟକ
+#. text in the Download video window
+#. Download video, for a live broadcast: record it from this moment on
+#, machine
+	From now	ବର୍ତ୍ତମାନଠାରୁ
 #. message or event log entry in the main window
 #, machine
 	from the browser	ବ୍ରାଉଜର୍ ରୁ
 #. message or event log entry in the main window
 #, machine
 	from the command line	କମାଣ୍ଡ୍ ଲାଇନ୍ ରୁ
+#. text in the Download video window
+#. Download video, for a live broadcast: record it from its beginning (as far back as the site keeps it)
+#, machine
+	From the start	ଆରମ୍ଭରୁ
 #. message or event log entry in the main window; text in a download's progress window
 #. the Description of a file a paired phone sent this computer; {device} = the phone's name
 #. a connection's state when it receives from another computer's DDM on the home network (LAN Boost): {device} = that computer's name
@@ -3327,6 +3608,10 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 	From {n} server	{n}ଟି ସର୍ଭରରୁ
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the details pane: a result from a source beside the index ({origin}: an indexer the person added, "Internet Archive"), and its date there ({when})
+#, machine
+	From {origin}, {when}	{origin} ଠାରୁ, {when}
 #. text in safety.rs
 #. the warning before a downloaded program opens: the site it was downloaded from; {site} its name ("downloads.example")
 #. {site} = a web site's name such as "example.com" (keep the braces as they are)
@@ -3344,10 +3629,10 @@
 #. a country's name (where a download's server is)
 #, machine
 	Gabon	ଗାବନ୍
-#. message or event log entry in the main window
-#. a gallery download's error: the helper program it needs is missing
+#. text in helpers.rs
+#. Helpers: the line of the helper program that downloads image galleries
 #, machine
-	gallery-dl is not installed (Add URL with a gallery's address installs it)	gallery-dl ସ୍ଥାପିତ ହୋଇନାହିଁ (ଗ୍ୟାଲେରୀର ଠିକଣା ସହ URL ଯୋଡ଼ିଲେ ଏହା ସ୍ଥାପିତ ହେବ)
+	Galleries	ଗ୍ୟାଲେରୀ
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -3366,7 +3651,8 @@
 #. a country's name (where a download's server is)
 #, machine
 	Georgia	ଜର୍ଜିଆ
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 #, machine
 	German	ଜର୍ମାନ୍
 #. text in countries.rs
@@ -3392,8 +3678,9 @@
 #. button in the Options window
 #, machine
 	Get System	ସିଷ୍ଟମ୍ ପାଆନ୍ତୁ
-#. text in after.rs; text in autohelpers.rs; text in the Download video window
+#. text in after.rs; text in autohelpers.rs; text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...); text in the Download video window
 #. Download video, while DDM gets what it needs for videos by itself (in the background, after an offline start); a percentage may follow
+#. in Download a post, while DDM gets the helper it reads posts' photos with (generic, as the status strip says it)
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Getting ready...	ପ୍ରସ୍ତୁତ ହେଉଛି...
@@ -3406,6 +3693,11 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 	Getting the file list from peers...  {n} s	ପିଅର୍ସରୁ ଫାଇଲ୍ ତାଲିକା ପାଉଛି... {n} s
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the details pane while the whole list of a torrent's files comes from its peers (the index keeps only its first files)
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Getting the whole list from its peers...	ସାଥୀମାନଙ୍କଠାରୁ ସମ୍ପୂର୍ଣ୍ଣ ତାଲିକା ଆଣୁଛି...
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -3469,6 +3761,10 @@
 #. Link grabber check box: the links shown under a row for each web site they are on
 #, machine
 	Group by site	ସାଇଟ୍ ଅନୁସାରେ ଗୋଷ୍ଠୀବଦ୍ଧ କରନ୍ତୁ
+#. text in library.rs
+#. Library: check box: a show's episodes on one tile, an album's songs on one (off: every file its own tile)
+#, machine
+	Group shows and albums	ଶୋ ଓ ଆଲବମ୍ ଗୋଷ୍ଠୀ କରନ୍ତୁ
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -3517,14 +3813,18 @@
 #, machine
 	Help	ସାହାଯ୍ୟ
 #. window title in helpers.rs
-#. window title: where DDM takes its helper programs (yt-dlp, ffmpeg, gallery-dl) from
+#. window title: where DDM takes its helper programs from (its own copies, or the person's)
 #, machine
 	Helpers	ସହାୟକମାନେ
-#. button in gallerydlg.rs; button in the Download video window
-#. button in Download video: where DDM takes yt-dlp and ffmpeg from
+#. button in gallerydlg.rs; button in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...); button in the Download video window
+#. button in Download video: where DDM takes its helper programs from
 #. the trailing ... means it opens a window: keep it
 #, machine
 	Helpers...	ସହାୟକ...
+#. text in phones.rs
+#. a paired phone is reachable now (DDM is open on it): it takes what is sent at once
+#, machine
+	here	ଏଠାରେ
 #. text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
 #. Find subtitles window: a short mark beside a subtitle's language: made for the hearing impaired (sound descriptions); keep it two or three letters
 #, machine
@@ -3536,6 +3836,10 @@
 #. text in the Options window
 #, machine
 	Hidden in the notification area	ବିଜ୍ଞପ୍ତି କ୍ଷେତ୍ରରେ ଲୁଚାଯାଇଛି
+#. button in a dialog box
+#. the window of a file coming from a phone: button: hide the window (the file keeps coming; the Phones view shows it)
+#, machine
+	Hide	ଲୁଚାନ୍ତୁ
 #. message or event log entry in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
@@ -3555,7 +3859,8 @@
 #. Link grabber check box: links to web pages (HTML files) are not shown
 #, machine
 	Hide web pages	ୱେବ୍ ପୃଷ୍ଠାଗୁଡ଼ିକୁ ଲୁଚାନ୍ତୁ
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 #, machine
 	Hindi	ହିନ୍ଦୀ
 #. text in the Options window
@@ -3772,6 +4077,10 @@
 #. Options → Archives: where extracted files go
 #, machine
 	Into a folder named after it, when it holds several things	ଏଥିରେ ଅନେକ ଜିନିଷ ଥିଲେ, ଏହାର ନାମରେ ଏକ ଫୋଲ୍ଡର୍‌ରେ
+#. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. in Download a post, under Save to: the folder made there for its files; {folder} is the post's name
+#, machine
+	Into a folder of its own: {folder}	ଏକ ନିଜସ୍ୱ ଫୋଲ୍ଡରରେ: {folder}
 #. text in a dialog box
 #, machine
 	Invalid address	ଅବୈଧ ଠିକଣା
@@ -3795,6 +4104,10 @@
 #. a country's name (where a download's server is)
 #, machine
 	Ireland	ଆୟର୍ଲାଣ୍ଡ
+#. text in the Options window
+#. Options → Remote → Files and reach: grey hint in the empty Relay server box: the relays used while no address is typed; keep "iroh" (the library DDM connects with) as it is
+#, machine
+	iroh's public relays	iroh ର ସାଧାରଣ ରିଲେ
 #. text in a download's progress window
 #. progress window's Speed Limiter tab: second line of the caption that starts "Keep this limit when the download"
 #, machine
@@ -3807,6 +4120,10 @@
 #. a country's name (where a download's server is)
 #, machine
 	Israel	ଇସ୍ରାଏଲ୍
+#. text in phones.rs
+#. a file from a phone came damaged (its checksum differs from the phone's): what came was dropped and the phone sends it again; {device} = the phone's name
+#, machine
+	It came damaged: {device} sends it again	ଏହା କ୍ଷତିଗ୍ରସ୍ତ ଭାବେ ଆସିଲା: {device} ପୁଣି ପଠାଉଛି
 #. text in safety.rs
 #. why a downloaded program gets a warning before it opens: its address is a bare IP address on the internet, not a site's name
 #, machine
@@ -3823,10 +4140,18 @@
 #. text in network.rs
 #, machine
 	It doesn't send the file in parts, so more connections can't help.	ଏହା ଫାଇଲ୍‌କୁ ଅଂଶ ଅଂଶ କରି ପଠାଏ ନାହିଁ, ତେଣୁ ଅଧିକ ସଂଯୋଗ ସାହାଯ୍ୟ କରିପାରିବ ନାହିଁ।
+#. text in a dialog box
+#. before sending to a phone that isn't reachable: what happens if sent anyway
+#, machine
+	It gets the file when it's back (DDM open on it, on any network): DDM keeps it for a week.	ଫୋନ୍ ଫେରିଲେ ଏହା ଫାଇଲ୍ ପାଇବ (ଯେକୌଣସି ନେଟୱାର୍କରେ DDM ଖୋଲା ଥିବାବେଳେ)। DDM ଏହାକୁ ଏକ ସପ୍ତାହ ପାଇଁ ରଖିବ।
 #. text in network.rs
 #. "Why is it slow?" when nothing slows it; {speed} its speed
 #, machine
 	It gets {speed}. Your line, the server and DDM all have room.	ଏହା {speed} ପାଉଛି। ଆପଣଙ୍କ ଲାଇନ୍, ସର୍ଭର୍ ଓ DDM ସମସ୍ତଙ୍କ ପାଖରେ ସ୍ଥାନ ଅଛି।
+#. text in phones.rs
+#. a stalled file from a phone: nothing needs doing on the computer; what came is kept
+#, machine
+	It goes on by itself when the phone is back: nothing is lost.	ଫୋନ୍ ଫେରିଲେ ଏହା ନିଜେ ଚାଲିବ: କିଛି ହରାଯିବ ନାହିଁ।
 #. text in network.rs
 #. "Why is it slow?" headline: the download goes through a proxy server, which may be what holds it
 #, machine
@@ -3835,10 +4160,18 @@
 #. remote control page (on a phone): a link shared while DDM can't be reached (the phone away from home)
 #, machine
 	It goes to DDM as soon as this phone is on the same network as the computer.	ଏହି ଫୋନ୍ କମ୍ପ୍ୟୁଟର୍ ସହ ସମାନ ନେଟୱାର୍କରେ ଥିବା ମାତ୍ରେ ଏହା DDMକୁ ଯିବ।
+#. text in ed2k.rs
+#. an error: the server list (server.met) fetched has no server in it, or isn't one
+#, machine
+	it holds no server	ଏଥିରେ କୌଣସି ସର୍ଭର୍ ନାହିଁ
 #. text in extracting archives (a download's log, the Archive password window)
 #. why an archive wasn't extracted (after "Couldn't extract {name}: ")
 #, machine
 	it holds too many files or folders	ଏଥିରେ ଅନେକ ଫାଇଲ୍ କିମ୍ବା ଫୋଲ୍ଡର ଅଛି
+#. text in phones.rs
+#. why DDM asks before taking a file from a phone: it is very large; {folder} = the folder it would go to
+#, machine
+	It is a very large file. It goes to {folder}.	ଏହା ଅତି ବଡ଼ ଫାଇଲ୍। ଏହା {folder} କୁ ଯିବ।
 #. text in extracting archives (a download's log, the Archive password window)
 #. why an archive wasn't extracted (after "Couldn't extract {name}: ")
 #, machine
@@ -3847,10 +4180,18 @@
 #. in the empty download list of a grabber project's node, while it explores its site
 #, machine
 	It is exploring its site now. Open it to see how far it is.	ଏହା ବର୍ତ୍ତମାନ ନିଜ ସାଇଟ୍ ଅନୁସନ୍ଧାନ କରୁଛି। କେତେ ହେଲା ଦେଖିବାକୁ ଏହାକୁ ଖୋଲନ୍ତୁ।
+#. message or event log entry in the main window
+#. why an eD2k link can't be used: it is cut or mistyped (its name, size or hash is missing or wrong)
+#, machine
+	it is incomplete or mistyped	ଏହା ଅସମ୍ପୂର୍ଣ୍ଣ କିମ୍ବା ଭୁଲ ଭାବେ ଲେଖାଯାଇଛି
 #. text in extracting archives (a download's log, the Archive password window)
 #. why an archive wasn't extracted (after "Couldn't extract {name}: ")
 #, machine
 	it is not an archive DDM extracts	ଏହା ଏକ ଆର୍କାଇଭ୍ ନୁହେଁ ଯାହାକୁ DDM ଏକ୍ସଟ୍ରାକ୍ଟ କରେ
+#. text in ed2k.rs
+#. an error: the server list (server.met) is far bigger than one can be
+#, machine
+	it is too big	ଏହା ଅତ୍ୟଧିକ ବଡ଼
 #. text in network.rs
 #. "Why is it slow?" headline
 #, machine
@@ -3878,6 +4219,10 @@
 #. why an archive wasn't extracted (after "Couldn't extract {name}: ")
 #, machine
 	it was stopped	ଏହା ବନ୍ଦ ହୋଇଥିଲା
+#. text in phones.rs
+#. why DDM asks before taking a file from a phone: its drive would be nearly full; {folder} = the folder it would go to, {free} = the space left after it
+#, machine
+	It would leave {free} free on the drive of {folder}.	ଏହା {folder} ଡ୍ରାଇଭରେ {free} ଖାଲି ଛାଡ଼ିଦେବ।
 #. text in extracting archives (a download's log, the Archive password window)
 #. why an archive wasn't extracted (after "Couldn't extract {name}: "); sizes like "4.00 GB"
 #. {size} = a file size such as "4.2 MB" (keep the braces as they are)
@@ -3891,7 +4236,8 @@
 #. "Why is it slow?" headline: the download waits for the network (metered, cheap hours, a cap)
 #, machine
 	It's waiting	ଅପେକ୍ଷା କରୁଛି
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 #, machine
 	Italian	ଇଟାଲୀୟ
 #. text in countries.rs
@@ -3906,6 +4252,10 @@
 #, machine
 	Its connections spent {percent} of their time waiting for the disk. A faster drive, or fewer programs writing to it, helps.	ଏହାର ସଂଯୋଗ ସେମାନଙ୍କ ସମୟର {percent} ଡିସ୍କ ପାଇଁ ଅପେକ୍ଷାରେ କଟାଇଲେ। ଏକ ଦ୍ରୁତତର ଡ୍ରାଇଭ୍, କିମ୍ବା ଏଥିରେ ଲେଖୁଥିବା କମ୍ ପ୍ରୋଗ୍ରାମ୍, ସାହାଯ୍ୟ କରେ।
 #. message or event log entry in the main window
+#. an error: the eD2k link kept with the download can't be read
+#, machine
+	its eD2k link isn't valid	ଏହାର eD2k ଲିଙ୍କ୍ ବୈଧ ନୁହେଁ
+#. message or event log entry in the main window
 #. message when Play finds none of the finished torrent's video or sound files on the disk
 #, machine
 	Its files are gone.	ଏହାର ଫାଇଲ୍ ନାହିଁ।
@@ -3913,6 +4263,10 @@
 #. {error} = an error message (keep the braces as they are)
 #, machine
 	its files could not be written: {error}	ଏହାର ଫାଇଲଗୁଡ଼ିକୁ ଲେଖାଯାଇପାରିଲା ନାହିଁ: {error}
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the details pane: a source's result whose files show once Add torrent has its metadata
+#, machine
+	Its files show in Add torrent.	ଏହାର ଫାଇଲଗୁଡ଼ିକ ‘ଟରେଣ୍ଟ୍ ଯୋଡ଼ନ୍ତୁ’ରେ ଦେଖାଯିବ।
 #. text in safety.rs
 #. why a downloaded program gets a warning before it opens: its name is made to look like a document's or a video's ("invoice.pdf.exe")
 #, machine
@@ -3921,9 +4275,17 @@
 #. Search: while a pasted magnet link is looked up: what DDM does
 #, machine
 	Its peers are found on the DHT, and one of them gives its name and files.	ଏହାର ପିୟର୍‌ମାନେ DHT ରେ ମିଳନ୍ତି, ଏବଂ ସେମାନଙ୍କ ମଧ୍ୟରୁ ଜଣେ ନିଜ ନାମ ଓ ଫାଇଲ୍ ଦିଏ।
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the details pane: no peer gave the whole list of files now; the first files show
+#, machine
+	Its peers didn't answer: its first files.	ଏହାର ପିଅର୍‌ମାନେ ଉତ୍ତର ଦେଲେ ନାହିଁ: ପ୍ରଥମ ଫାଇଲଗୁଡ଼ିକ।
 #. text in errors.rs
 #, machine
 	its release information is not as expected: {detail}	ଏହାର ରିଲିଜ୍ ସୂଚନା ଆଶା କରାଯାଉଥିବା ଭଳି ନୁହେଁ: {detail}
+#. message or event log entry in the main window
+#. after an eD2k server's link (or a server list's): every server it names was already in Options → eD2k
+#, machine
+	Its servers are already in Options → eD2k.	ଏହାର ସର୍ଭରଗୁଡ଼ିକ ଆଗରୁ ସେଟିଂସ୍ → eD2k ରେ ଅଛି।
 #. text in network.rs
 #. "Why is it slow?"; {percent} the Wi-Fi's signal strength, {speed} the rate the Wi-Fi link runs at
 #, machine
@@ -3947,13 +4309,18 @@
 #. a country's name (where a download's server is)
 #, machine
 	Japan	ଜାପାନ
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 #, machine
 	Japanese	ଜାପାନୀ
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
 	Jersey	ଜର୍ସି
+#. text in helpers.rs
+#. Helpers: the line of the helper program that joins a video's picture and sound, and converts files
+#, machine
+	Joining and converting	ଯୋଡ଼ିବା ଓ ରୂପାନ୍ତର କରିବା
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: status line: DDM is finding its first DHT nodes
 #. the trailing ... means it is still going on: keep it
@@ -4065,7 +4432,8 @@
 #. a country's name (where a download's server is)
 #, machine
 	Kiribati	କିରିବାତି
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 #, machine
 	Korean	କୋରିଆନ୍
 #. text in countries.rs
@@ -4106,7 +4474,8 @@
 #. a country's name (where a download's server is)
 #, machine
 	Laos	ଲାଓସ୍
-#. text in the theme picker (View → Theme → Choose a theme...)
+#. text in the Options window; text in the theme picker (View → Theme → Choose a theme...)
+#. Options → General → Download panels: the size of the download button over videos
 #. theme picker: the download list's text larger
 #, machine
 	Large	ବଡ଼
@@ -4133,7 +4502,7 @@
 #. {last} = the date and time of the last attempt to download
 #, machine
 	Last try  {last}	ଶେଷ ଚେଷ୍ଟା {last}
-#. button in gallerydlg.rs; button in the Add Metalink window (a Metalink's files to download); text in the Add torrent window; text in the Download video window; text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
+#. button in gallerydlg.rs; button in the Add Metalink window (a Metalink's files to download); button in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...); text in the Add torrent window; text in the Download video window; text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. button: add it now, start downloading later
 #. button: not now (download the update later)
 #, machine
@@ -4191,6 +4560,10 @@
 #, machine
 	Let phones and computers on the local network control DDM	ସ୍ଥାନୀୟ ନେଟୱର୍କରେ ଥିବା ଫୋନ୍ ଏବଂ କମ୍ପ୍ୟୁଟରଗୁଡ଼ିକୁ DDM ନିୟନ୍ତ୍ରଣ କରିବାକୁ ଦିଅନ୍ତୁ
 #. checkbox in the Options window
+#. Options → Remote → aria2 programs: check box (off by default): programs made for the aria2 download program send downloads to DDM instead; keep "aria2" as it is
+#, machine
+	Let programs made for aria2 send downloads to DDM	aria2 ପାଇଁ ତିଆରି ପ୍ରୋଗ୍ରାମଗୁଡ଼ିକୁ DDM କୁ ଡାଉନଲୋଡ୍ ପଠାଇବାକୁ ଦିଅନ୍ତୁ
+#. checkbox in the Options window
 #. Options → Advanced / Socks: a SOCKS proxy looks the servers' names up itself (DNS through the proxy: SOCKS 4a, SOCKS 5 with remote names)
 #, machine
 	Let the proxy look up the servers' names (DNS through the proxy)	ପ୍ରକ୍ସିକୁ ସର୍ଭରର ନାମ ଖୋଜିବାକୁ ଦିଅନ୍ତୁ (ପ୍ରକ୍ସି ମାଧ୍ୟମରେ DNS)
@@ -4222,10 +4595,15 @@
 #. a country's name (where a download's server is)
 #, machine
 	Liechtenstein	ଲିଚେନଷ୍ଟାଇନ୍
-#. text in the theme picker (View → Theme → Choose a theme...)
+#. text in the Options window; text in the theme picker (View → Theme → Choose a theme...)
+#. Options → General → Download panels: the download button's colors: light
 #. theme picker: the theme's light side
 #, machine
 	Light	ହାଲୁକା
+#. text in the Options window
+#. Options → General → Download panels: the download button's colors follow the system's light or dark setting
+#, machine
+	Like the system	ସିଷ୍ଟମ ପରି
 #. text in a dialog box; checkbox in a dialog box
 #, machine
 	Limit all downloads together to	ସମସ୍ତ ଡାଉନଲୋଡ୍‌କୁ ଏକାଠି ସୀମିତ କରନ୍ତୁ
@@ -4287,7 +4665,7 @@
 #, machine
 	Listen on:	ଏଥିରେ ଶୁଣନ୍ତୁ:
 #. text in playlistdlg.rs
-#. in Download video, yt-dlp stopped part-way through a playlist; {n} = how many were listed, {error} = why
+#. in Download video, DDM stopped part-way through a playlist; {n} = how many were listed, {error} = why
 #. {n} = a number; {error} = an error message (keep the braces as they are)
 #, machine
 	Listing stopped after {n} videos: {error}	{n} ଭିଡିଓ ପରେ ତାଲିକାଭୁକ୍ତ କରିବା ବନ୍ଦ ହେଲା: {error}
@@ -4343,11 +4721,15 @@
 #. Site grabber: the box of the site's user name, password and cookies
 #, machine
 	Login and cookies, if the site asks for them	ସାଇଟ୍ ମାଗିଲେ ଲଗଇନ୍ ଏବଂ କୁକିଜ୍
+#. text in library.rs
+#. Library: the sort drop-down: the longest videos and songs first
+#, machine
+	Longest first	ଦୀର୍ଘତମ ପ୍ରଥମେ
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the button that looks at more of the DHT now, for ten minutes (new matches show as they come)
 #, machine
 	Look for more	ଆହୁରି ଖୋଜନ୍ତୁ
-#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); button in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the button that asks the DHT for a pasted magnet link's torrent now
 #, machine
 	Look it up	ଖୋଜି ଦେଖନ୍ତୁ
@@ -4385,6 +4767,11 @@
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Looking for peers...	ପିଅର୍‌ଗୁଡ଼ିକୁ ଖୋଜାଯାଉଛି...
+#. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. in Download a post, while DDM looks for every photo and video in the post
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Looking for the post's photos and videos...	ପୋଷ୍ଟର ଫଟୋ ଓ ଭିଡ଼ିଓ ଖୋଜାଯାଉଛି...
 #. text in crashui.rs
 #. crash report window: looking on GitHub for an issue about the same problem
 #, machine
@@ -4394,11 +4781,14 @@
 #, machine
 	Looking for torrents is off	ଟୋରେଣ୍ଟ ଖୋଜା ବନ୍ଦ ଅଛି
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: beside Turn on, when nothing matched while the look for torrents is off
+#, machine
+	Looking for torrents is off: the index doesn't grow.	ଟରେଣ୍ଟ ଖୋଜା ବନ୍ଦ ଅଛି: ସୂଚୀ ବଢ଼ୁ ନାହିଁ।
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: status line: DDM is looking at the DHT for torrents in the background
 #, machine
 	Looking for torrents on the DHT	DHTରେ ଟୋରେଣ୍ଟ ଖୋଜାଯାଉଛି
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the empty view while DDM looks for its first torrents
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Looking for torrents...	ଟୋରେଣ୍ଟ ଖୋଜାଯାଉଛି...
@@ -4406,8 +4796,8 @@
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Looking for your default browser...	ଆପଣଙ୍କର ଡିଫଲ୍ଟ ବ୍ରାଉଜର୍ ଖୋଜୁଛି...
-#. message or event log entry in the main window
-#. event log entry: Refresh download address on a video or gallery: its page is looked up again (yt-dlp, gallery-dl) for today's addresses as it starts
+#. message or event log entry in the main window; text in the download list (sizes, speeds, status)
+#. event log entry: Refresh download address on a video or gallery: its page is looked up again by DDM's helpers for today's addresses as it starts
 #, machine
 	Looking the page up again for a new address	ନୂଆ ଠିକଣା ପାଇଁ ପୃଷ୍ଠାଟି ପୁଣି ଖୋଜାଯାଉଛି
 #. text in the Download video window
@@ -4611,6 +5001,10 @@
 #. Monday, as short as a calendar's column head (two letters in English)
 #, machine
 	Mo	ସୋ
+#. text in a dialog box
+#. column title: when a file was last changed
+#, machine
+	Modified	ସଂଶୋଧିତ
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -4672,9 +5066,10 @@
 #. what a keyboard shortcut does in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
 	Move between the categories and the download list	ବର୍ଗଗୁଡ଼ିକ ଏବଂ ଡାଉନଲୋଡ୍ ତାଲିକା ମଧ୍ୟରେ ସ୍ଥାନାନ୍ତର କରନ୍ତୁ
-#. button in the Choose columns window (View → Choose columns); text in the Scheduler window; button in the toolbar and its Customize toolbar window (View → Toolbar)
+#. button in the Choose columns window (View → Choose columns); text in the Scheduler window; button in the toolbar and its Customize toolbar window (View → Toolbar); text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
 #. button: moves the selected column one place down the list (towards the list's end)
 #. button in Customize toolbar: the selected button one place later on the toolbar
+#. the Dannex Player's playlist, a file's button on hover: moves it one place down the list
 #, machine
 	Move down	ତଳକୁ ଘୁଞ୍ଚାନ୍ତୁ
 #. text in a dialog box
@@ -4694,9 +5089,10 @@
 #. message or event log entry in the main window
 #, machine
 	Move to queue	ଧାଡ଼ିକୁ ସ୍ଥାନାନ୍ତର କରନ୍ତୁ
-#. button in the Choose columns window (View → Choose columns); text in the Scheduler window; button in the toolbar and its Customize toolbar window (View → Toolbar)
+#. button in the Choose columns window (View → Choose columns); text in the Scheduler window; button in the toolbar and its Customize toolbar window (View → Toolbar); text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
 #. button: moves the selected column one place up the list (towards the list's start)
 #. button in Customize toolbar: the selected button one place earlier on the toolbar
+#. the Dannex Player's playlist, a file's button on hover: moves it one place up the list
 #, machine
 	Move up	ଉପରକୁ ଘୁଞ୍ଚାନ୍ତୁ
 #. what a keyboard shortcut does in the Help menu's windows (About, updates, shortcuts, Tell a friend)
@@ -4710,7 +5106,7 @@
 #, machine
 	Moved to {folder}	{folder}କୁ ଘୁଞ୍ଚାଗଲା
 #. text in library.rs
-#. Library: heading and tab of the films (videos that aren't episodes)
+#. Library: the filter's choice and heading of the films (long videos, or named as films: "The.Film.2019.1080p")
 #, machine
 	Movies	ସିନେମା
 #. message or event log entry in the main window
@@ -4741,7 +5137,7 @@
 #, machine
 	much slower than the other connections; reconnecting	ଅନ୍ୟ ସଂଯୋଗଗୁଡ଼ିକ ଅପେକ୍ଷା ବହୁତ ଧୀର; ପୁନଃସଂଯୋଗ କରୁଛି
 #. text in library.rs; text in the download list (sizes, speeds, status)
-#. Library: heading and tab of the songs, by album
+#. Library: the filter's choice and heading of the songs (sound only, in any file type), by album
 #. category name: audio files
 #, machine
 	Music	ସଙ୍ଗୀତ
@@ -4768,7 +5164,7 @@
 #. column title: connection number (abbreviation of Number)
 #, machine
 	N.	ନଂ.
-#. text in the Add Metalink window (a Metalink's files to download); text in the Site grabber window (Tasks → Run site grabber); text in the Subscriptions window (Tasks → Subscriptions...); text in the Add torrent window; text in the Link grabber window
+#. text in a dialog box; text in the Add Metalink window (a Metalink's files to download); text in the Site grabber window (Tasks → Run site grabber); text in the Subscriptions window (Tasks → Subscriptions...); text in the Add torrent window; text in the Link grabber window
 #. column title: file name
 #, machine
 	Name	ନାମ
@@ -4776,8 +5172,9 @@
 #. Scheduler → New queue: the line over the name box
 #, machine
 	Name of the new queue:	ନୂଆ ଧାଡ଼ିର ନାମ:
-#. text in categories.rs; text in the Options window; text in rssdlg.rs; text in the Subscriptions window (Tasks → Subscriptions...)
+#. text in categories.rs; text in the Options window; text in rssdlg.rs; text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Subscriptions window (Tasks → Subscriptions...)
 #. RSS feeds window, Download rules: the rule's name
+#. Search: the settings page: the name shown beside an indexer's results (a box follows)
 #. a subscription's settings: its name
 #, machine
 	Name:	ନାମ:
@@ -4819,6 +5216,7 @@
 #, machine
 	Never show it on these sites:	ଏହି ସାଇଟଗୁଡ଼ିକରେ ଏହାକୁ କେବେବି ଦେଖାନ୍ତୁ ନାହିଁ:
 #. button in the Options window; text in the Subscriptions window (Tasks → Subscriptions...)
+#. Options → Remote → aria2 programs: button: make a new random secret
 #. button: create a new item
 #. Subscriptions window: column title, how many new items a subscription brought since it was last looked at
 #, machine
@@ -4866,6 +5264,10 @@
 #. a country's name (where a download's server is)
 #, machine
 	New Zealand	ନ୍ୟୁଜିଲ୍ୟାଣ୍ଡ
+#. text in library.rs
+#. Library: the sort drop-down: the latest finished downloads first
+#, machine
+	Newest first	ନୂଆତମ ପ୍ରଥମେ
 #. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
 #. the Dannex Player's controls, a button's name on hover: the file after this one in the list (a series' episode, an album's track)
 #, machine
@@ -4912,6 +5314,11 @@
 #. a check of Test browser integration: no browser's extension has reached DDM
 #, machine
 	No browser's extension has connected yet	କୌଣସି ବ୍ରାଉଜର୍‌ର ଏକ୍ସଟେନ୍ସନ୍ ଏପର୍ଯ୍ୟନ୍ତ ସଂଯୋଗ ହୋଇନାହିଁ
+#. text in phones.rs
+#. a file from a phone: nothing came for a while; {device} = the phone's name, {time} = how long ("40 sec", "2 min 5 sec")
+#. {time} = a time of day (keep the braces as they are)
+#, machine
+	No bytes from {device} for {time}	{device} ଠାରୁ {time} ଧରି କୌଣସି ବାଇଟ୍ ଆସିଲା ନାହିଁ
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. Check for updates: why it couldn't check: no connection to the update server
 #, machine
@@ -4952,6 +5359,15 @@
 #. title in the empty download list when there are no downloads at all
 #, machine
 	No downloads yet	ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ଡାଉନଲୋଡ୍ ନାହିଁ
+#. text in ed2k.rs
+#. an eD2k download's status: no eD2k server is set (Options → eD2k) and its link names no source, so nothing can be found
+#. File Properties → Server: no eD2k server is set (Options → eD2k) or reached
+#, machine
+	No eD2k server	କୌଣସି eD2k ସର୍ଭର ନାହିଁ
+#. message or event log entry in the main window
+#. the Phones view: no file came from a phone yet
+#, machine
+	No file came from a phone yet.	ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ଫାଇଲ୍ ଫୋନ୍‌ରୁ ଆସିନାହିଁ।
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: the list of files found, when the filter hides them all
 #, machine
@@ -4985,6 +5401,10 @@
 #. Link grabber, when no link is found by the search or shown by the kind chosen
 #, machine
 	No links match the search or the kind of file chosen.	ସନ୍ଧାନ ବା ବଛା ଯାଇଥିବା ଫାଇଲ୍ ପ୍ରକାର ସହ କୌଣସି ଲିଙ୍କ୍ ମେଳ ଖାଉନାହିଁ।
+#. text in a dialog box
+#. Preview of a ZIP: its list couldn't be read (the reason is shown below)
+#, machine
+	No list of files	କୌଣସି ଫାଇଲ୍ ତାଲିକା ନାହିଁ
 #. text in the Options window
 #. Options → Remote → Status: on, but the computer has no local network address now
 #, machine
@@ -5026,6 +5446,11 @@
 #. text in errors.rs
 #, machine
 	no permission to change {folder}	{folder} ବଦଳାଇବାକୁ ଅନୁମତି ନାହିଁ
+#. message or event log entry in the main window
+#. the Phones view: no phone is paired yet ("Pair a phone..." is the node's right-click command, and Options → Remote's)
+#. the trailing ... means it is still going on: keep it
+#, machine
+	No phone is paired: right-click Phones, Pair a phone...	କୌଣସି ଫୋନ୍ ଯୋଡ଼ା ହୋଇନାହିଁ: ‘ଫୋନ୍’ରେ ଡାହାଣ କ୍ଲିକ୍ କରନ୍ତୁ, ଫୋନ୍ ଯୋଡ଼ନ୍ତୁ...
 #. text in the Options window
 #, machine
 	No proxy	ପ୍ରକ୍ସି ନାହିଁ
@@ -5038,6 +5463,10 @@
 #. File Properties → Safety: VirusTotal knows the file and none of the {total} antivirus engines flag it
 #, machine
 	No security vendor flags it (0 of {total})	କୌଣସି ସୁରକ୍ଷା ପ୍ରଦାତା ଏହାକୁ ଚିହ୍ନିତ କରୁନାହାଁନ୍ତି ({total}ରୁ 0)
+#. text in the Options window
+#. Options → eD2k: under the servers, when the list is empty
+#, machine
+	No server yet: add one, or a server list's.	ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ସର୍ଭର ନାହିଁ: ଗୋଟିଏ ଯୋଡ଼ନ୍ତୁ, କିମ୍ବା ସର୍ଭର ତାଲିକା ଯୋଡ଼ନ୍ତୁ।
 #. text in the speed graphs (a download's progress window, the main window's status bar)
 #. progress window: inside the empty speed graph, before the download has sent anything in this session
 #, machine
@@ -5067,7 +5496,7 @@
 #, machine
 	No trackers	କୌଣସି ଟ୍ରାକର୍ ନାହିଁ
 #. text in the Download video window
-#. the Download video window: yt-dlp found no video on the page
+#. the Download video window: DDM found no video on the page
 #, machine
 	No video found on this page. Play the video, then use the Download video button over it.	ଏହି ପୃଷ୍ଠାରେ କୌଣସି ଭିଡିଓ ମିଳିଲା ନାହିଁ। ଭିଡିଓ ଚଲାନ୍ତୁ, ତା’ପରେ ଏହା ଉପରେ ଥିବା ଡାଉନଲୋଡ୍ ଭିଡିଓ ବଟନ୍ ବ୍ୟବହାର କରନ୍ତୁ।
 #. text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
@@ -5104,8 +5533,10 @@
 #. a country's name (where a download's server is)
 #, machine
 	Norfolk Island	ନରଫୋକ୍ ଦ୍ୱୀପ
-#. text in the theme picker (View → Theme → Choose a theme...)
+#. text in the Options window; text in the theme picker (View → Theme → Choose a theme...); text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. Options → General → Download panels: the size of the download button over videos
 #. theme picker: the download list's text at the theme's own size
+#. the Dannex Player's Speed menu, beside 1×: the video's own speed
 #, machine
 	Normal	ସାଧାରଣ
 #. text in the Options window
@@ -5139,6 +5570,10 @@
 #. {error} = an error message (keep the braces as they are)
 #, machine
 	Not a regular expression: {error}	ନିୟମିତ ଅଭିବ୍ୟକ୍ତି ନୁହେଁ: {error}
+#. text in the Options window
+#. tooltip of Options → Remote → Files and reach → Relay server when what is typed isn't a web address; keep "https" and "iroh" (the library DDM connects with) as they are
+#, machine
+	Not a relay's address: type its web address, starting with https. Until then, iroh's public relays are used.	ରିଲେ ଠିକଣା ନୁହେଁ: ଏହାର ୱେବ୍ ଠିକଣା ଲେଖନ୍ତୁ, https ରେ ଆରମ୍ଭ କରି। ତାବଧି iroh ର ସାଧାରଣ ରିଲେ ବ୍ୟବହୃତ ହେବ।
 #. text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
 #. Find subtitles: what the site sent isn't a subtitle file DDM keeps (SRT, ASS, VTT)
 #, machine
@@ -5151,6 +5586,10 @@
 #. a subscription's settings: what was typed as its address isn't a web address
 #, machine
 	Not a web address	ୱେବ୍ ଠିକଣା ନୁହେଁ
+#. text in ed2k.rs
+#. an error: the server list's address (Options → eD2k, or an eD2k server list link) isn't a web address
+#, machine
+	not a web address	ୱେବ୍ ଠିକଣା ନୁହେଁ
 #. text in the Options window
 #. Options → Remote → Paired devices, Last seen column: a paired DDM was found on the network but its connection is refused (a firewall) (short)
 #, machine
@@ -5218,6 +5657,7 @@
 	not metered now	ବର୍ତ୍ତମାନ ମାପଯୁକ୍ତ ନୁହେଁ
 #. button in a dialog box
 #. the pairing prompt: button: don't pair now (the other computer isn't asked again for a while)
+#. the notice of a phone asking for torrent search: button: leaves it off
 #, machine
 	Not now	ଏବେ ନୁହେଁ
 #. text in the Options window
@@ -5231,6 +5671,10 @@
 #. tooltip of the greyed "Only while I'm using the computer" (Speed Limiter settings) on Linux and macOS
 #, machine
 	Not on this system yet: DDM can't tell here whether you are using the computer, so the limit applies all the time	ଏହି ସିଷ୍ଟମରେ ଏପର୍ଯ୍ୟନ୍ତ ନାହିଁ: ଆପଣ କମ୍ପ୍ୟୁଟର ବ୍ୟବହାର କରୁଛନ୍ତି କି ନାହିଁ DDM ଏଠାରେ ଜାଣିପାରେ ନାହିଁ, ତେଣୁ ସୀମା ସବୁବେଳେ ଲାଗୁ ହୁଏ
+#. text in the Options window
+#. Options → eD2k, on macOS: DDM can't be made what opens eD2k links there yet
+#, machine
+	Not possible on this system yet.	ଏହି ସିଷ୍ଟମରେ ଏପର୍ଯ୍ୟନ୍ତ ସମ୍ଭବ ନୁହେଁ।
 #. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
 #. shown briefly on the Dannex Player's picture for a torrent watched without saving it (Add torrent → Watch now): K is the key that keeps it as a normal download
 #, machine
@@ -5287,6 +5731,18 @@
 #, machine
 	Nothing holds it back	କିଛି ଏହାକୁ ଅଟକାଉନାହିଁ
 #. message or event log entry in the main window
+#. the Phones view: nothing is coming from a phone (how to send: DDM's phone app's Send to computer)
+#, machine
+	Nothing is coming now. On the phone, share a file to DDM, or use Send to computer in DDM's app.	ଏବେ କିଛି ଆସୁନାହିଁ। ଫୋନ୍‌ରେ ଏକ ଫାଇଲ୍ DDM କୁ ସେୟାର କରନ୍ତୁ, କିମ୍ବା DDM ଆପ୍‌ରେ କମ୍ପ୍ୟୁଟରକୁ ପଠାନ୍ତୁ ବ୍ୟବହାର କରନ୍ତୁ।
+#. text in library.rs
+#. Library: title when no file matches the filter and the words searched
+#, machine
+	Nothing matches	କିଛି ମେଳ ଖାଉନାହିଁ
+#. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. in Download a post: neither a photo nor a video can be downloaded from it (why is said below)
+#, machine
+	Nothing to download in this post	ଏହି ପୋଷ୍ଟରେ ଡାଉନଲୋଡ୍ କରିବାକୁ କିଛି ନାହିଁ
+#. message or event log entry in the main window
 #, machine
 	Nothing to download in {item}: drop links, a .torrent file, or a list of addresses (.txt, .ef2).	{item} ରେ ଡାଉନଲୋଡ୍ କରିବାକୁ କିଛି ନାହିଁ: ଲିଙ୍କ୍, ଏକ .torrent ଫାଇଲ୍, କିମ୍ବା ଠିକଣା ତାଲିକା (.txt, .ef2) ଡ୍ରପ୍ କରନ୍ତୁ।
 #. text in remote.rs
@@ -5312,6 +5768,10 @@
 #. Options → Remote → Files and reach: nothing was sent to a phone (how to: a download's right-click, Send to)
 #, machine
 	Nothing yet: right-click a download, Send to, or send a file here.	ଏପର୍ଯ୍ୟନ୍ତ କିଛି ପଠାଯାଇନାହିଁ: ଗୋଟିଏ ଡାଉନଲୋଡ୍ ଉପରେ ଡାହାଣ କ୍ଲିକ୍ କରନ୍ତୁ, ପଠାନ୍ତୁ ବାଛନ୍ତୁ, ନଚେତ୍ ଏଠାକୁ ଗୋଟିଏ ଫାଇଲ୍ ପଠାନ୍ତୁ।
+#. message or event log entry in the main window
+#. the Phones view: nothing was sent to a phone (how to: a download's right-click, Send to, or Send files... above)
+#, machine
+	Nothing yet: right-click a download, Send to, or Send files... above.	ଏପର୍ଯ୍ୟନ୍ତ କିଛି ନାହିଁ: ଡାଉନଲୋଡ୍ ଉପରେ ଡାହାଣ କ୍ଲିକ୍ କରନ୍ତୁ, ପଠାନ୍ତୁ, କିମ୍ବା ଉପରେ ଫାଇଲ୍ ପଠାନ୍ତୁ...।
 #. checkbox in the Subscriptions window (Tasks → Subscriptions...)
 #. Subscriptions window: checkbox, a notification when new items arrive
 #, machine
@@ -5349,9 +5809,14 @@
 #. text in the dates and times (the Scheduler window, the download list, Statistics)
 #, machine
 	October	ଅକ୍ଟୋବର
-#. option (radio button) in the Options window
+#. option (radio button) in the Options window; text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. the Dannex Player's Subtitles menu: no subtitles shown
 #, machine
 	Off	ବନ୍ଦ
+#. text in the Options window
+#. Options → Remote → aria2 programs → Status: it is off
+#, machine
+	Off.	ବନ୍ଦ।
 #. text in the Add torrent window
 #, machine
 	Off: a finished torrent stops, like any download.	ବନ୍ଦ: ଏକ ସମାପ୍ତ ଟରେଣ୍ଟ ଅନ୍ୟ କୌଣସି ଡାଉନଲୋଡ୍ ପରି ବନ୍ଦ ହୋଇଯାଏ।
@@ -5418,6 +5883,10 @@
 #. Options → Sites Logins → Cookies for video sites, a Chrome-like browser chosen on Windows
 #, machine
 	On Windows, Chrome, Edge and Brave may lock their cookies. Firefox works.	Windowsରେ, Chrome, Edge ଏବଂ Brave ସେମାନଙ୍କ କୁକିଜ୍ ଲକ୍ କରିପାରନ୍ତି। Firefox କାମ କରେ।
+#. text in the Options window
+#. Options → Remote → aria2 programs → Status: on; {address} = where it listens (127.0.0.1:6800)
+#, machine
+	On, at {address}.	{address} ରେ ଚାଲୁଛି।
 #. text in the Options window
 #. Options → Remote → Status: on; the address follows in a box below
 #, machine
@@ -5507,7 +5976,7 @@
 #. button in a dialog box; text in a dialog box; button in a download's Properties window; button in a torrent's Torrent files window (the list's right-click, Torrent → Files...)
 #. verb: opens the downloaded file
 #. title of the message when a downloaded file can't be opened
-#. the notice of a file from a phone: button: open the file
+#. the window of a file from a phone: button: open the file
 #. verb: opens the file
 #, machine
 	Open	ଖୋଲନ୍ତୁ
@@ -5518,6 +5987,14 @@
 #. text in the tray icon's menu
 #, machine
 	Open DDM	DDM ଖୋଲନ୍ତୁ
+#. text in phones.rs
+#. what to do when a file from a phone stalled
+#, machine
+	Open DDM on the phone and keep it open until the file is in.	ଫୋନ୍‌ରେ DDM ଖୋଲନ୍ତୁ ଏବଂ ଫାଇଲ୍ ପହଞ୍ଚିବା ପର୍ଯ୍ୟନ୍ତ ଖୋଲା ରଖନ୍ତୁ।
+#. checkbox in the Options window
+#. Options → eD2k check box: make DDM the program that opens ed2k:// links (asks the system on OK)
+#, machine
+	Open eD2k links with Dannex Download Manager	Dannex Download Manager ସହ eD2k ଲିଙ୍କ୍ ଖୋଲନ୍ତୁ
 #. button in crashui.rs; button in a dialog box; text in the File missing window (a finished download whose file was deleted or moved); button in a torrent's Torrent files window (the list's right-click, Torrent → Files...)
 #. crash report window button: show the report's file in its folder
 #. button in File missing: open the folder the file was saved in
@@ -5609,6 +6086,10 @@
 #. plural noun: opens the Options window (settings)
 #, machine
 	Options	ବିକଳ୍ପ
+#. text in a dialog box
+#. Duplicate download link: under "Remember my choice": where the remembered choice is changed later
+#, machine
+	Options → Downloads changes it later.	ପରିବର୍ତ୍ତନ ପାଇଁ ସେଟିଂସ୍ → ଡାଉନଲୋଡ୍ ଖୋଲନ୍ତୁ।
 #. text in remote.rs
 #. remote control page (on an iPhone): the other way to send a link; "Paste" is the page's button
 #, machine
@@ -5626,6 +6107,10 @@
 #. Link grabber: a filter button: links to any other kind of file
 #, machine
 	Other	ଅନ୍ୟାନ୍ୟ
+#. text in the Options window
+#. Options → eD2k: the tooltip of "Take incoming connections"
+#, machine
+	Other clients can then connect to DDM, and many more can be downloaded from. Windows may ask to let DDM through its firewall.	ଏହା ପରେ ଅନ୍ୟ କ୍ଲାଏଣ୍ଟ୍ DDM ସହ ସଂଯୋଗ କରିପାରିବେ, ଏବଂ ଅନେକ ଅଧିକ ଡାଉନଲୋଡ୍ ହୋଇପାରିବ। Windows ଫାଏରୱାଲ୍ ଦେଇ DDM କୁ ଅନୁମତି ଦେବାକୁ ପଚାରିପାରେ।
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: the Type drop-down's choice for the files of no type listed
 #, machine
@@ -5650,6 +6135,10 @@
 #. Options → General → Download panels: the button shows over a page's sound players (with controls)
 #, machine
 	Over sound players	ସାଉଣ୍ଡ ପ୍ଲେୟାର୍ ଉପରେ
+#. text in phones.rs
+#. how a file comes from a phone: the phone and the computer are on the same network (Wi-Fi or cable)
+#, machine
+	over the local network	ସ୍ଥାନୀୟ ନେଟୱର୍କ ଜରିଆରେ
 #. checkbox in the Options window
 #. Options → General → Download panels: the button shows over videos (<video> players)
 #, machine
@@ -5716,6 +6205,10 @@
 #. Options → Remote: label above the list of paired phones and computers
 #, machine
 	Paired devices:	ଯୋଡ଼ାଯାଇଥିବା ଡିଭାଇସ୍‌ଗୁଡ଼ିକ:
+#. message or event log entry in the main window
+#. the Phones view's heading: the paired phones
+#, machine
+	Paired phones	ଯୋଡ଼ାଯାଇଥିବା ଫୋନ୍‌ଗୁଡ଼ିକ
 #. text in the Options window
 #. Options → Remote → Files and reach: what reach from anywhere does, and what the relays see
 #, machine
@@ -5847,6 +6340,22 @@
 #. text in after.rs
 #, machine
 	Phone	ଫୋନ୍
+#. message or event log entry in the main window
+#. the Categories tree's node of files between the paired phones and this computer (coming, going, sent before); keep it short
+#, machine
+	Phones	ଫୋନ୍
+#. text in a dialog box
+#. before sending to a phone while the remote control is off
+#, machine
+	Phones can't reach DDM while the remote control is off.	ରିମୋଟ୍ କଣ୍ଟ୍ରୋଲ୍ ବନ୍ଦ ଥିବାରୁ ଫୋନ୍‌ଗୁଡ଼ିକ DDM ସହ ସଂଯୋଗ କରିପାରିବେ ନାହିଁ।
+#. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. in Download a post's list: the item is a photo
+#, machine
+	Photo	ଫଟୋ
+#. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. what a screen reader calls the list of a post's photos and videos
+#, machine
+	Photos and videos	ଫଟୋ ଓ ଭିଡ଼ିଓ
 #. text in the Add torrent window
 #. a torrent's file: a picture (a cover, a poster)
 #, machine
@@ -5911,11 +6420,16 @@
 #. Subscriptions window, Site column: a podcast or another feed of files
 #, machine
 	Podcast	ପଡ୍‌କାଷ୍ଟ୍
+#. text in library.rs
+#. Library: the filter's choice and heading of the podcasts and audiobooks (long sounds, or named as podcasts)
+#, machine
+	Podcasts	ପଡ଼କାଷ୍ଟ
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
 	Poland	ପୋଲାଣ୍ଡ
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 #, machine
 	Polish	ପୋଲିସ୍
 #. label in the Options window
@@ -5926,6 +6440,8 @@
 #, machine
 	Port {port} is used by another program: choose another.	ପୋର୍ଟ {port} ଅନ୍ୟ ଏକ ପ୍ରୋଗ୍ରାମ୍ ଦ୍ୱାରା ବ୍ୟବହୃତ ହେଉଛି: ଅନ୍ୟ ଏକ ପୋର୍ଟ ବାଛନ୍ତୁ।
 #. text in the Options window; text in the Add torrent window
+#. Options → Remote → aria2 programs: label before the port number box
+#. Options → eD2k: label before the TCP port number told to other eD2k clients
 #. Options → Remote: label before the port number box
 #. Torrent settings: the port to listen on (empty: any)
 #, machine
@@ -5934,9 +6450,14 @@
 #. a country's name (where a download's server is)
 #, machine
 	Portugal	ପର୍ତ୍ତୁଗାଲ
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 #, machine
 	Portuguese	ପର୍ତ୍ତୁଗୀଜ୍
+#. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. in Download a post, above the post's address
+#, machine
+	Post address	ପୋଷ୍ଟର ଠିକଣା
 #. text in debrid.rs
 #. Options → Accounts: a debrid account with premium (no end date given)
 #, machine
@@ -5950,6 +6471,10 @@
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Preparing the update...	ଅପଡେଟ୍ ପ୍ରସ୍ତୁତ କରୁଛି...
+#. window title in a dialog box
+#. title of the window listing a ZIP archive's files before it downloads (Download File Info's Preview button)
+#, machine
+	Preview	ପୂର୍ବାବଲୋକନ
 #. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
 #. the Dannex Player's controls, a button's name on hover: the file before this one in the list (a series' episode, an album's track)
 #, machine
@@ -6052,11 +6577,16 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 	Queue # {n}	ଧାଡ଼ି # {n}
-#. text in remote.rs; text in the Subscriptions window (Tasks → Subscriptions...)
+#. text in ed2k.rs; text in remote.rs; text in the Subscriptions window (Tasks → Subscriptions...)
+#. an eD2k download's status: waiting in the upload queues of the clients that have the file
 #. remote control page (on a phone): a download's state: added, waiting to start
 #. Subscriptions window, State column: waiting in the queue
 #, machine
 	Queued	ଧାଡ଼ିରେ ଅଛି
+#. text in ed2k.rs
+#. an eD2k download's status: waiting in another client's upload queue; {rank} = its place there (1 is next)
+#, machine
+	Queued #{rank}	ଧାଡ଼ିରେ #{rank}
 #. item in the Categories tree in the main window; text in the Scheduler window
 #. plural noun: the download queues
 #. plural noun: label above the list of queues
@@ -6074,6 +6604,11 @@
 #. Options → Sites Logins → Cookies for video sites: a note under the choices
 #, machine
 	Read on this computer only, and sent only to the video's site.	କେବଳ ଏହି କମ୍ପ୍ୟୁଟରରେ ପଢ଼ନ୍ତୁ, ଏବଂ କେବଳ ଭିଡିଓର ସାଇଟ୍‌କୁ ପଠାନ୍ତୁ।
+#. text in a dialog box
+#. Preview of a ZIP: while its list of files is asked of the server
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Reading the archive's list of files...	ଆର୍କାଇଭର ଫାଇଲ୍ ତାଲିକା ପଢ଼ୁଛି...
 #. text in crashui.rs
 #. crash report window: shown while the crash dump is being read
 #, machine
@@ -6100,31 +6635,36 @@
 #. column title: how much came from the peer
 #, machine
 	Received	ପ୍ରାପ୍ତ ହୋଇଛି
-#. text in the Options window
-#. Options → Remote → Files and reach: the phone has the file sent
-#, machine
-	received	ପ୍ରାପ୍ତ
 #. text in a download's progress window
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Receiving data...	ଡାଟା ଗ୍ରହଣ କରାଯାଉଛି...
+#. text in phones.rs
+#. a file from a phone: its bytes are coming; {device} = the phone's name
+#, machine
+	Receiving from {device}	{device} ଠାରୁ ପ୍ରାପ୍ତ ହେଉଛି
 #. text in a download's progress window
 #. a connection's state when the download comes from several servers: {server} = the server it receives from (a host name)
 #, machine
 	Receiving from {server}	{server}ରୁ ପାଉଛି
-#. text in library.rs
-#. Library: heading of the latest finished downloads
-#, machine
-	Recently added	ସମ୍ପ୍ରତି ଯୋଡ଼ାଗଲା
 #. message or event log entry in the main window
 #. event log entry: Recheck failed, with the reason
 #. {error} = an error message (keep the braces as they are)
 #, machine
 	Recheck failed: {error}	ପୁନଃଯାଞ୍ଚ ବିଫଳ ହେଲା: {error}
+#. text in the Download video window
+#. Download video: label before the choice of where a live broadcast's recording begins (From the start / From now)
+#, machine
+	Record	ରେକର୍ଡ୍
 #. text in a download's progress window
 #. progress window, a video's line: the video is a live broadcast, recorded as it goes on
 #, machine
 	Recording the live broadcast	ସିଧା ପ୍ରସାରଣ ରେକର୍ଡ ହେଉଛି
+#. text in a download's progress window
+#. progress window, a video's line while a live broadcast is recorded: {time} = for how long so far (1:02:03); Stop ends the recording and keeps the file
+#. {time} = a time of day (keep the braces as they are)
+#, machine
+	Recording the live broadcast: {time}. Stop keeps the recording.	ଲାଇଭ୍ ପ୍ରସାରଣ ରେକର୍ଡ୍ ହେଉଛି: {time}। ବନ୍ଦ କରିବାରେ ରେକର୍ଡିଂ ରଖାଯିବ।
 #. text in the theme picker (View → Theme → Choose a theme...)
 #. an accent colour's name (View → Theme → Choose a theme...)
 #, machine
@@ -6151,6 +6691,10 @@
 #. event log entry: Refresh download address began: DDM looks for a new link to the file (on the page it came from first)
 #, machine
 	Refresh download address: looking for a new address	ଡାଉନଲୋଡ୍ ଠିକଣା ରିଫ୍ରେଶ୍: ନୂଆ ଠିକଣା ଖୋଜାଯାଉଛି
+#. button in the main window; button in a dialog box
+#. the question before taking a file from a phone: button: refuse the file (the phone is told)
+#, machine
+	Refuse	ପ୍ରତ୍ୟାଖ୍ୟାନ କରନ୍ତୁ
 #. text in the Subscriptions window (Tasks → Subscriptions...)
 #. Subscriptions window, Last check column: the site refused the check (too many requests, a sign-in)
 #, machine
@@ -6167,6 +6711,10 @@
 #. Update now failed: what to do (under the headline); "Download page" is the name of the button beside it
 #, machine
 	Reinstall from Download page. Your downloads and settings are kept.	ଡାଉନଲୋଡ୍ ପୃଷ୍ଠାରୁ ପୁନଃଇନ୍‌ଷ୍ଟଲ୍ କରନ୍ତୁ। ଆପଣଙ୍କ ଡାଉନଲୋଡ୍ ଓ ସେଟିଂସ୍ ରହିବ।
+#. label in the Options window
+#. Options → Remote → Files and reach: label before the box for the address of a relay server of the user's own (a relay passes the phone's encrypted data along when no direct path works)
+#, machine
+	Relay server:	ରିଲେ ସର୍ଭର୍:
 #. text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
 #. Find subtitles window: column title, the release (copy of the video) a subtitle was made for
 #, machine
@@ -6175,6 +6723,10 @@
 #. Check for updates, under the new version's headline: when it came out; {date} like "2026-12-01"
 #, machine
 	Released {date}	{date}ରେ ପ୍ରକାଶିତ
+#. text in a dialog box
+#. Duplicate download link: check box; the choice made becomes Options → Downloads' answer, and the question isn't asked again
+#, machine
+	Remember my choice and don't ask again	ମୋ ପସନ୍ଦ ମନେ ରଖନ୍ତୁ ଏବଂ ଆଉ ନ ପଚାରନ୍ତୁ
 #. text in the Options window
 #. Options → Save to: checkbox; a folder chosen in Download File Info becomes this category's folder; {category} is its name
 #. {category} = a category name such as "Music" (keep the braces as they are)
@@ -6188,16 +6740,21 @@
 #. Options page title: control DDM from a phone or another computer on the local network
 #, machine
 	Remote control	ରିମୋଟ୍ ନିୟନ୍ତ୍ରଣ
-#. button in the Options window; text in remote.rs; button in rssdlg.rs; button in the Subscriptions window (Tasks → Subscriptions...)
+#. button in the Options window; text in remote.rs; button in rssdlg.rs; text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); button in the Subscriptions window (Tasks → Subscriptions...)
 #. verb: remove the item
 #. remote control page (on a phone): button: remove a download from the list
 #. RSS feeds window: unsubscribe from the selected feed
+#. Search: the settings page's link beside an indexer: removes it (its API key too)
 #, machine
 	Remove	ଅପସାରଣ କରନ୍ତୁ
 #. text in the Options window
 #. Options → General: button that takes the selected browser the user added off the list
 #, machine
 	Remove browser	ବ୍ରାଉଜର ହଟାନ୍ତୁ
+#. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. the Dannex Player's playlist, a file's button on hover: takes it off the list (the file stays on the disk)
+#, machine
+	Remove from the list	ତାଲିକାରୁ କାଢ଼ନ୍ତୁ
 #. text in the Scheduler window
 #, machine
 	Remove from the queue	କ୍ୟୁରୁ ବାହାର କରନ୍ତୁ
@@ -6259,10 +6816,6 @@
 #. Search: what a screen reader calls the list of results
 #, machine
 	Results	ଫଳାଫଳ
-#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the empty view: where results come from (the torrents DDM found on the DHT, kept on this computer)
-#, machine
-	Results come from the torrents DDM found on the DHT, kept on this computer. A magnet link pasted here is looked up by itself.	ଫଳାଫଳଗୁଡ଼ିକ DDM ଦ୍ୱାରା DHT ରେ ପାଇଥିବା ଏବଂ ଏହି କମ୍ପ୍ୟୁଟରରେ ସଂରକ୍ଷିତ ଟୋରେଣ୍ଟରୁ ଆସେ। ଏଠାରେ ପେଷ୍ଟ କରାଯାଇଥିବା ମ୍ୟାଗ୍ନେଟ୍ ଲିଙ୍କ୍ ନିଜେ ଖୋଜାଯାଏ।
 #. text in a download's progress window; text in the Subscriptions window (Tasks → Subscriptions...)
 #. verb: continue the download
 #. Subscriptions window: button that resumes the selected subscription (checks and downloads again)
@@ -6315,7 +6868,8 @@
 #. a country's name (where a download's server is)
 #, machine
 	Russia	ରୁଷିଆ
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 #, machine
 	Russian	ରୁଷୀୟ
 #. text in countries.rs
@@ -6408,7 +6962,7 @@
 #. text in a dialog box
 #, machine
 	Save As	ଏହିପରି ସେଭ୍ କରନ୍ତୁ
-#. text in gallerydlg.rs; text in the Add Metalink window (a Metalink's files to download); text in the Options window; text in the Add torrent window; text in the Download video window
+#. text in gallerydlg.rs; text in the Add Metalink window (a Metalink's files to download); text in the Options window; text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...); text in the Add torrent window; text in the Download video window
 #. tab title: where downloads are saved
 #, machine
 	Save to	ଏଥିରେ ସେଭ୍ କରନ୍ତୁ
@@ -6433,6 +6987,14 @@
 #. label before the folder the torrent is saved in
 #, machine
 	Saved in	ଏଥିରେ ସେଭ୍ ହୋଇଛି
+#. text in phones.rs
+#. a file from a phone is saved; {folder} = the name of the folder it is in
+#, machine
+	Saved in {folder}	{folder} ରେ ସଞ୍ଚିତ ହେଲା
+#. text in phones.rs
+#. a file sent to a phone: the phone said it saved it
+#, machine
+	Saved on the phone	ଫୋନ୍‌ରେ ସଞ୍ଚିତ ହେଲା
 #. text in a dialog box
 #. Download complete: label before the saved file's path
 #, machine
@@ -6462,6 +7024,10 @@
 #. Link grabber: the empty search box's hint (Ctrl+F is its shortcut)
 #, machine
 	Search links (Ctrl+F)	ଲିଙ୍କ୍ ଖୋଜନ୍ତୁ (Ctrl+F)
+#. text in library.rs
+#. Library: the grey hint in the empty search box (titles, file names, shows, albums)
+#, machine
+	Search the Library	ଲାଇବ୍ରେରୀ ଖୋଜନ୍ତୁ
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the grey hint in the empty search box (a name, words, or a magnet link)
 #, machine
@@ -6473,7 +7039,8 @@
 #. text in langpick.rs
 #, machine
 	Search:	ସନ୍ଧାନ:
-#. text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
+#. text in ed2k.rs; text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
+#. an eD2k download's status: looking for clients that have the file (asking the server, trying the clients it named)
 #. Find subtitles window, while the subtitle sites are asked
 #. the trailing ... means it is still going on: keep it
 #, machine
@@ -6487,10 +7054,18 @@
 #. text in the Batch download window
 #, machine
 	Second file:	ଦ୍ୱିତୀୟ ଫାଇଲ୍:
+#. text in the Options window
+#. Options → Remote → aria2 programs: label before aria2's secret (the password its programs send with each request; aria2 calls it the RPC secret)
+#, machine
+	Secret:	ଗୁପ୍ତ କୀ:
 #. text in library.rs
 #. Library: link after a shelf's heading that shows all of it on its own page
 #, machine
 	See all	ସବୁ ଦେଖନ୍ତୁ
+#. text in a dialog box
+#. Download File Info: tooltip of Preview
+#, machine
+	See the files in this archive before downloading it	ଡାଉନଲୋଡ୍ ପୂର୍ବରୁ ଏହି ଆର୍କାଇଭର ଫାଇଲ୍‌ଗୁଡ଼ିକ ଦେଖନ୍ତୁ
 #. text in a download's progress window
 #. column title in a torrent's Trackers tab: peers that have the whole torrent, as the tracker counts them
 #, machine
@@ -6503,7 +7078,7 @@
 #. title of the folder picker
 #, machine
 	Select a folder	ଏକ ଫୋଲ୍ଡର୍‍ ବାଛନ୍ତୁ
-#. button in the Add Metalink window (a Metalink's files to download); button in playlistdlg.rs; button in the Site grabber window (Tasks → Run site grabber); button in the Add torrent window; text in a torrent's Torrent files window (the list's right-click, Torrent → Files...)
+#. button in the Add Metalink window (a Metalink's files to download); button in playlistdlg.rs; button in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...); button in the Site grabber window (Tasks → Run site grabber); button in the Add torrent window; text in a torrent's Torrent files window (the list's right-click, Torrent → Files...)
 #. button in Download video for a playlist: tick every video
 #. Site grabber button: tick every file the filter shows
 #, machine
@@ -6514,7 +7089,7 @@
 #. what a keyboard shortcut does in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
 	Select every download up to this one	ଏହି ପର୍ଯ୍ୟନ୍ତ ପ୍ରତ୍ୟେକ ଡାଉନଲୋଡ୍ ଚୟନ କରନ୍ତୁ
-#. button in the Add Metalink window (a Metalink's files to download); button in playlistdlg.rs; button in the Site grabber window (Tasks → Run site grabber); button in the Add torrent window
+#. button in the Add Metalink window (a Metalink's files to download); button in playlistdlg.rs; button in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...); button in the Site grabber window (Tasks → Run site grabber); button in the Add torrent window
 #. button in Download video for a playlist: untick every video
 #. Site grabber button: untick every file the filter shows
 #, machine
@@ -6544,10 +7119,25 @@
 #. the trailing ... means it opens a window: keep it
 #, machine
 	Send a file...	ଗୋଟିଏ ଫାଇଲ ପଠାନ୍ତୁ...
-#. button in the Options window
+#. button in the main window
+#. the Phones view: button: choose a folder to send, as a folder, to the phone chosen beside it
+#. the trailing ... means it opens a window: keep it
+#, machine
+	Send a folder...	ଫୋଲ୍ଡର୍ ପଠାନ୍ତୁ...
+#. button in the main window; button in the Options window
+#. the Phones view: button: send this again (it failed on the phone, or ran out)
 #. Options → Remote → Files and reach: button: send this again (it failed on the phone)
 #, machine
 	Send again	ପୁଣି ପଠାନ୍ତୁ
+#. text in a dialog box
+#. before sending to a phone that isn't reachable: button: send it all the same (it waits for the phone)
+#, machine
+	Send anyway	ତଥାପି ପଠାନ୍ତୁ
+#. button in the main window
+#. the Phones view: button: choose files to send to the phone chosen beside it
+#. the trailing ... means it opens a window: keep it
+#, machine
+	Send files...	ଫାଇଲ୍ ପଠାନ୍ତୁ...
 #. text in crashui.rs
 #. crash report window button: open GitHub's crash report form filled in
 #, machine
@@ -6559,6 +7149,10 @@
 #. Convert and send: column heading: where the file is sent
 #, machine
 	Send to	ଏଠାକୁ ପଠାନ୍ତୁ
+#. window title in a dialog box
+#. window title: before sending a file to a phone that can't take it now
+#, machine
+	Send to phone	ଫୋନ୍‌କୁ ପଠାନ୍ତୁ
 #. text in the Options window
 #. Options → Accounts: checkbox: magnet links and .torrent files go to the first account's service, which downloads them; DDM then downloads the files from it (no connections to peers)
 #, machine
@@ -6576,10 +7170,10 @@
 #. a download's status in the list: its file is being copied into a cloud service's folder (OneDrive…) or another folder; {percent} how far, a number
 #, machine
 	Sending {percent}%	ପଠାଉଛି {percent}%
-#. text in the Options window
-#. Options → Remote → Files and reach: a file is being sent to the phone; {percent} = how far
+#. text in phones.rs
+#. a file is being sent to a phone; {percent} = how far ("45.00%")
 #, machine
-	sending, {percent}%	ପଠାଯାଉଛି, {percent}%
+	Sending, {percent}	ପଠାଯାଉଛି, {percent}
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -6601,6 +7195,10 @@
 #. a download's log: its file is offered to the paired phone, whose DDM page saves it
 #, machine
 	Sent to the paired phone: its DDM page saves it	ଯୋଡ଼ିହୋଇଥିବା ଫୋନ୍‌କୁ ପଠାଗଲା: ତାହାର DDM ପୃଷ୍ଠା ଏହାକୁ ସେଭ୍ କରେ
+#. message or event log entry in the main window
+#. the Phones view's heading: files and links sent to the phones and how each is going
+#, machine
+	Sent to the phones	ଫୋନ୍‌କୁ ପଠାଯାଇଛି
 #. text in remote.rs
 #. remote control page (on a phone): heading of the files DDM sent to this phone (right-click → Send to phone on the computer)
 #, machine
@@ -6621,16 +7219,24 @@
 #, machine
 	Serbia	ସର୍ବିଆ
 #. text in library.rs
-#. Library: heading and tab of the TV shows (episodes grouped by show and season)
+#. Library: the filter's choice and heading of the TV shows (episodes grouped by show and season)
 #, machine
 	Series	ସିରିଜ୍
 #. text in a dialog box; text in the Options window; text in a download's progress window
 #. label before where a download's server is (its country and round trip)
 #, machine
 	Server	ସର୍ଭର
+#. text in the Options window
+#. column title: an eD2k server's address and port (host:port), tried in this order
+#, machine
+	Server (tried in this order)	ସର୍ଭର୍ (ଏହି କ୍ରମରେ ଚେଷ୍ଟା ହେବ)
 #. text in the Options window; text in a download's Properties window
 #, machine
 	Server:	ସର୍ଭର:
+#. group box title in the Options window
+#. Options → eD2k: group box title: the eD2k servers DDM asks for a file's sources
+#, machine
+	Servers	ସର୍ଭର୍
 #. text in the Options window
 #. Options → DNS settings: label before the DNS servers' addresses, as IP addresses
 #, machine
@@ -6671,6 +7277,10 @@
 #. the trailing ... means it opens a window: keep it
 #, machine
 	Settings...	ସେଟିଙ୍ଗ୍ସ...
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: a tag in the details pane: the torrent has several languages
+#, machine
+	Several languages	ଅନେକ ଭାଷା
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -6750,8 +7360,12 @@
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
 	Show download s&peed in the tray tooltip	ଟ୍ରେ ଟୁଲଟିପରେ ଡାଉନଲୋଡ୍ ଗତି ଦେଖାନ୍ତୁ(&P)
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the button that clears the type, size and date filters
+#, machine
+	Show everything	ସବୁ ଦେଖାନ୍ତୁ
 #. button in a dialog box
-#. the notice of a file from a phone: button: show the file selected in its folder
+#. the window of a file from a phone: button: show the file selected in its folder
 #, machine
 	Show in folder	ଫୋଲ୍ଡରରେ ଦେଖାନ୍ତୁ
 #. text in extension.rs
@@ -6855,9 +7469,9 @@
 #. Options → Sites Logins: the page's title
 #, machine
 	Sites that need a login	ଲଗଇନ୍ ଆବଶ୍ୟକ ଥିବା ସାଇଟ୍
-#. text in the Add Metalink window (a Metalink's files to download); text in a download's progress window; text in the Scheduler window; text in the Site grabber window (Tasks → Run site grabber); text in the Add torrent window; text in the Link grabber window
-#. column title: the file's size
+#. text in a dialog box; text in the Add Metalink window (a Metalink's files to download); text in a download's progress window; text in the Scheduler window; text in the Site grabber window (Tasks → Run site grabber); text in the Add torrent window; text in the Link grabber window
 #. column title: file size
+#. column title: the file's size
 #, machine
 	Size	ଆକାର
 #. text in the Download video window
@@ -6883,7 +7497,8 @@
 #. a country's name (where a download's server is)
 #, machine
 	Slovenia	ସ୍ଲୋଭେନିଆ
-#. text in the theme picker (View → Theme → Choose a theme...)
+#. text in the Options window; text in the theme picker (View → Theme → Choose a theme...)
+#. Options → General → Download panels: the size of the download button over videos
 #. theme picker: the download list's text smaller than the theme's
 #, machine
 	Small	ଛୋଟ
@@ -6922,7 +7537,8 @@
 #. text in a dialog box
 #, machine
 	Some of the torrent's files are already in this folder:	ଟୋରେଣ୍ଟର କିଛି ଫାଇଲ୍ ଏହି ଫୋଲ୍ଡରରେ ପୂର୍ବରୁ ଅଛି:
-#. text in the Add torrent window
+#. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...); text in the Add torrent window
+#. in Download a post's list: the item is a sound (a slideshow's music)
 #. a torrent's file: music or other sound
 #, machine
 	Sound	ଧ୍ୱନି
@@ -6997,7 +7613,8 @@
 #. a country's name (where a download's server is)
 #, machine
 	Spain	ସ୍ପେନ୍
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 #, machine
 	Spanish	ସ୍ପାନିସ୍
 #. text in the Add torrent window
@@ -7225,7 +7842,8 @@
 #. window title (Tasks → Subscriptions…): channels, playlists and podcasts whose new items download by themselves
 #, machine
 	Subscriptions	ସବ୍‌ସ୍କ୍ରିପ୍ସନ୍
-#. text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player); checkbox in the Subscriptions window (Tasks → Subscriptions...); text in the Add torrent window; text in the Download video window; text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player); checkbox in the Subscriptions window (Tasks → Subscriptions...); text in the Add torrent window; text in the Download video window; text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. Search: a tag in the details pane: the torrent's name says it has subtitles
 #. a subscription's settings: the subtitles chosen in Download video saved with each video
 #. a torrent's file: subtitles whose language its name doesn't say
 #. label before the list of a video's subtitle languages
@@ -7355,10 +7973,27 @@
 #. Options → General: checkbox; downloads started in web browsers are handed to DDM (off: the browsers keep them all)
 #, machine
 	Take downloads from web browsers	ୱେବ୍ ବ୍ରାଉଜରରୁ ଡାଉନଲୋଡ୍ ନିଅନ୍ତୁ
+#. checkbox in the Options window
+#. Options → eD2k check box: take connections from other eD2k clients (a "high ID": more clients can be downloaded from)
+#, machine
+	Take incoming connections (high ID)	ଇନକମିଂ ସଂଯୋଗ ଗ୍ରହଣ କରନ୍ତୁ (ଉଚ୍ଚ ID)
+#. button in the main window; button in a dialog box
+#. the question before taking a file from a phone: button: take the file
+#, machine
+	Take it	ଗ୍ରହଣ କରନ୍ତୁ
 #. text in the Options window
 #. Options → File types: over the list of file extensions DDM takes from the browsers
 #, machine
 	Take these file types from the browsers:	ବ୍ରାଉଜରରୁ ଏହି ଫାଇଲ ପ୍ରକାର ନିଅନ୍ତୁ:
+#. message or event log entry in the main window
+#. the Phones view's heading: files a phone wants to send that DDM asks about first (very large, or a nearly full drive)
+#, machine
+	Take these files?	ଏହି ଫାଇଲ୍‌ଗୁଡ଼ିକ ଗ୍ରହଣ କରିବେ କି?
+#. message or event log entry in the main window; window title in a dialog box
+#. a notification's title: DDM asks whether to take a file a phone wants to send
+#. window title: DDM asks whether to take a file a paired phone wants to send (a very large one, or one that would nearly fill the drive)
+#, machine
+	Take this file?	ଏହି ଫାଇଲ୍ ଗ୍ରହଣ କରିବେ କି?
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -7425,6 +8060,10 @@
 #. an error: the copy of the .torrent file the app keeps is missing
 #, machine
 	the .torrent file kept for it is gone	ଏଥିପାଇଁ ରଖାଯାଇଥିବା .torrent ଫାଇଲ୍ ମିଳୁନାହିଁ
+#. text in a dialog box
+#. Download File Info: why Preview is greyed when the address didn't answer
+#, machine
+	The address didn't answer	ଠିକଣା ଉତ୍ତର ଦେଲା ନାହିଁ
 #. text in a download's Properties window
 #, machine
 	The address must be an http(s) or ftp(s) address	ଠିକଣାଟି http(s) କିମ୍ବା ftp(s) ଠିକଣା ହେବା ଆବଶ୍ୟକ
@@ -7525,6 +8164,10 @@
 #, machine
 	The disk refused the video's pieces (full, or the drive removed?). Make room, then Resume.	ଡିସ୍କ ଭିଡିଓର ଅଂଶ ଗ୍ରହଣ କରିଲା ନାହିଁ (ଭର୍ତ୍ତି, ନଚେତ୍ ଡ୍ରାଇଭ୍ କାଢ଼ିଦିଆଗଲା?)। ସ୍ଥାନ ଖାଲି କରନ୍ତୁ, ତା'ପରେ ଜାରି ରଖନ୍ତୁ।
 #. text in the Options window
+#. Options → Remote → Files and reach → Files from phones go to: the download folder, in a folder named after each phone
+#, machine
+	The download folder, a folder per phone	ଡାଉନଲୋଡ୍ ଫୋଲ୍ଡର୍, ପ୍ରତ୍ୟେକ ଫୋନ୍ ପାଇଁ ଗୋଟିଏ ଫୋଲ୍ଡର୍
+#. text in the Options window
 #. Options → Remote → Files and reach → Files from phones go to: the default, the download folder sorted into category folders as a download is
 #, machine
 	The download folder, by category	ଶ୍ରେଣୀ ଅନୁସାରେ ଡାଉନଲୋଡ୍ ଫୋଲ୍ଡର୍
@@ -7573,6 +8216,11 @@
 #. {error} = an error message (keep the braces as they are)
 #, machine
 	The file could not be read: {error}	ଫାଇଲ୍‌ ପଢ଼ାଯାଇପାରିଲା ନାହିଁ: {error}
+#. text in ed2k.rs
+#. an eD2k download failed writing or reading its file on the disk; {error} = the system's reason
+#. {error} = an error message (keep the braces as they are)
+#, machine
+	the file couldn't be written: {error}	ଫାଇଲ୍ ଲେଖାଯାଇପାରିଲା ନାହିଁ: {error}
 #. text in the Checksum window
 #. {algorithm} = a checksum algorithm such as "SHA-256" (keep the braces as they are)
 #, machine
@@ -7596,6 +8244,10 @@
 #. text in the download list (sizes, speeds, status)
 #, machine
 	The file types that are not listed in any other category	ଅନ୍ୟ କୌଣସି ଶ୍ରେଣୀରେ ତାଲିକାଭୁକ୍ତ ନ ଥିବା ଫାଇଲ୍‌ ପ୍ରକାରଗୁଡ଼ିକ
+#. text in ed2k.rs
+#. an eD2k download failed: the finished file isn't the one its link names (its hash differs), and no part could be found wrong to download again
+#, machine
+	the file's eD2k hash isn't the link's	ଫାଇଲ୍‌ର eD2k ହ୍ୟାଶ୍ ଲିଙ୍କ୍‌ର ସହ ମେଳ ଖାଉନାହିଁ
 #. text in the Checksum window
 #. tooltip of the box showing the checksum the file really has
 #, machine
@@ -7627,23 +8279,36 @@
 #. {code} is the FTP server's reply number (such as 550), {reply} the words it sent with it (left as sent)
 #, machine
 	the FTP server answered {code} {reply}	FTP ସର୍ଭର {code} {reply} ଉତ୍ତର ଦେଇଛି
+#. text in gallerydlg.rs
+#. in Download a gallery, the helper program DDM downloads for galleries couldn't be installed; {error} = why
+#. {error} = an error message (keep the braces as they are)
+#, machine
+	The helper program for galleries could not be installed: {error}	ଗ୍ୟାଲେରୀ ପାଇଁ ସହାୟକ ପ୍ରୋଗ୍ରାମ ସଂସ୍ଥାପନ କରାଯାଇପାରିଲା ନାହିଁ: {error}
 #. text in extension.rs
 #. a check of Test browser integration: the browsers are set up, but the small helper program they start (dannexdownloadmanager-nmhost) is gone
 #, machine
 	The helper program the browsers start is missing	ବ୍ରାଉଜର୍‌ଗୁଡ଼ିକ ଆରମ୍ଭ କରୁଥିବା ସହାୟକ ପ୍ରୋଗ୍ରାମ୍ ମିଳୁନାହିଁ
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the look for torrents is off: what the index holds ({torrents} "12,345 torrents", found before) and what turning it on does
+#, machine
+	The index holds {torrents} found before; type to search them. Turn it on and DDM looks at the DHT for more, within the share set in Settings.	ଇଣ୍ଡେକ୍ସରେ ପୂର୍ବରୁ ମିଳିଥିବା {torrents} ଅଛି; ଖୋଜିବା ପାଇଁ ଟାଇପ୍ କରନ୍ତୁ। ଏହାକୁ ଚାଲୁ କରିଲେ DDM ସେଟିଂସ୍‌ରେ ଥିବା ଶେୟାର୍ ସେଟ୍ ଭିତରେ DHT ରେ ଅଧିକ ଖୋଜିବ।
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: why nothing matched: the index holds only what DDM has found so far ({torrents}: "12,345 torrents"); the DHT can't be asked for words
 #, machine
-	The index holds {torrents} found so far, and grows while DDM looks at the DHT. The DHT can't be asked for words, so DDM looks at more of it and shows new matches here as they come.	ସୂଚକରେ ଏପର୍ଯ୍ୟନ୍ତ ପାଇଥିବା {torrents} ଅଛି, ଏବଂ DHT କୁ ଦେଖିବା ସମୟରେ ବଢ଼େ। DHT କୁ ଶବ୍ଦ ଦ୍ୱାରା ପଚରାଯାଇ ନପାରେ, ତେଣୁ DDM ଅଧିକ ଅଂଶ ଦେଖେ ଏବଂ ନୂଆ ମେଳ ଆସିଲେ ଏଠାରେ ଦେଖାଏ।
+	The index holds {torrents} found so far; the DHT can't be asked for words, so a search finds only what DDM has seen.	ଇଣ୍ଡେକ୍ସରେ ଏପର୍ଯ୍ୟନ୍ତ ମିଳିଥିବା {torrents} ଅଛି; DHT କୁ ଶବ୍ଦ ଦ୍ୱାରା ପଚାରିହେଉ ନାହିଁ, ତେଣୁ DDM ଦେଖିଥିବା ଜିନିଷ ହିଁ ଖୋଜା ଯାଏ।
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the settings page: what the index on this computer holds: {torrents} ("12,345 torrents"), {size} its room on the disk ("35.20 MB")
+#. Search: the settings page: what the index on this computer holds and the room left: {torrents} ("12,345 torrents"), {size} its room on the disk ("35.20 MB"), {max} its most ("256 MB"), {more} about how many more fit ("700,000")
 #. {size} = a file size such as "4.2 MB" (keep the braces as they are)
 #, machine
-	The index holds {torrents} in {size}.	ସୂଚକରେ {size} ରେ {torrents} ଅଛି।
+	The index holds {torrents} in {size} of {max}: room for about {more} more. When it is full, dead and stale torrents make room first.	ଏହି କମ୍ପ୍ୟୁଟରର ଇଣ୍ଡେକ୍ସରେ {size} ରେ {torrents} ଅଛି, ସର୍ବାଧିକ {max} ମଧ୍ୟରୁ; ପ୍ରାୟ {more} ଅଧିକ ପାଇଁ ଜାଗା ଅଛି। ଭରିଗଲେ ମୃତ ଓ ପୁରୁଣା ଟୋରେଣ୍ଟ୍ ପ୍ରଥମେ ହଟାଯିବ।
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the settings page, what to expect: the index starts empty and grows while it is on (a few hundred torrents an hour on a slow line); the DHT can't be asked for words, only for torrents by their hash
 #, machine
 	The index starts empty and grows while this is on: a few hundred torrents an hour on a slow line, more on a fast one. The DHT can't be asked for words, only for a torrent by its hash, so a search finds what DDM has seen so far.	ସୂଚକ ଖାଲି ଭାବେ ଆରମ୍ଭ ହୁଏ ଏବଂ ଏହା ଚାଲୁ ଥିବାବେଳେ ବଢ଼େ: ଧୀର ଲାଇନରେ ଘଣ୍ଟାକୁ ଶହେ ଟୋରେଣ୍ଟ, ଦ୍ରୁତ ଲାଇନରେ ଅଧିକ। DHT କୁ ଶବ୍ଦ ଦ୍ୱାରା ପଚରାଯାଇ ନପାରେ, କେବଳ ହ୍ୟାଶ୍ ଦ୍ୱାରା ଟୋରେଣ୍ଟ ପଚରାଯାଏ, ତେଣୁ ଖୋଜ କେବଳ DDM ଏପର୍ଯ୍ୟନ୍ତ ଦେଖିଥିବା ଜିନିଷ ଖୋଜେ।
+#. checkbox in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page's checkbox: the Internet Archive's public search is asked too (films, music, books and programs there, all with torrents)
+#, machine
+	The Internet Archive (public domain and open works)	ଇଣ୍ଟରନେଟ୍ ଆର୍କାଇଭ୍ (ସାର୍ବଜନୀନ ଡୋମେନ୍ ଏବଂ ମୁକ୍ତ କାମ)
 #. text in the Options window
 #. Options → Remote, under the paired devices: the pairing's key is in the system's keychain, which can't be read now; {device} = the DDM's computer's name
 #, machine
@@ -7701,7 +8366,7 @@
 #. the network as a whole (no adapter has an address); shown as {adapter} in "Stopped: {adapter} is not connected; it goes on when it is back"
 #, machine
 	the network	ନେଟୱାର୍କ
-#. text in errors.rs; text in torrent downloads
+#. text in errors.rs; text in the settings; text in torrent downloads
 #. an error: the network adapter chosen in Options (a VPN's, usually) is off or gone; {adapter} its name
 #, machine
 	the network adapter {adapter} is not connected	ନେଟୱର୍କ ଆଡାପ୍ଟର {adapter} ସଂଯୁକ୍ତ ନୁହେଁ
@@ -7760,7 +8425,7 @@
 #, machine
 	The peers that answered may not have the file list yet. Look up again later, when more people share this torrent.	ଉତ୍ତର ଦେଇଥିବା ପିୟରମାନଙ୍କ ପାଖରେ ଏପର୍ଯ୍ୟନ୍ତ ଫାଇଲ ତାଲିକା ନଥାଇପାରେ। ଅଧିକ ଲୋକ ଏହି ଟୋରେଣ୍ଟ ସେୟାର୍ କଲେ ପୁଣି ଖୋଜନ୍ତୁ।
 #. text in errors.rs
-#. a video's download failed at its end: ffmpeg couldn't join the picture and the sound, or convert the sound (MP3…); the streams are kept
+#. a video's download failed at its end: DDM couldn't join the picture and the sound, or convert the sound (MP3…); the streams are kept
 #, machine
 	The picture and the sound couldn't be joined (or the sound converted). Its streams are kept: Resume tries again; another quality may do.	ଚିତ୍ର ଓ ଶବ୍ଦ ଯୋଡ଼ି ହେଲା ନାହିଁ (କିମ୍ବା ଶବ୍ଦ ରୂପାନ୍ତର ହେଲା ନାହିଁ)। ଏହାର ଷ୍ଟ୍ରିମ୍‌ଗୁଡ଼ିକ ସଂରକ୍ଷିତ ଅଛି: ପୁନରାରମ୍ଭ କରନ୍ତୁ ଆଉ ଥରେ ଚେଷ୍ଟା କରିବ; ଅନ୍ୟ ଗୁଣବତ୍ତା ଭଲ କାମ କରିପାରେ
 #. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
@@ -7776,9 +8441,13 @@
 #, machine
 	The proxy's kind, now {kind}: HTTP, HTTPS or SOCKS	ପ୍ରକ୍ସିର ପ୍ରକାର, ବର୍ତ୍ତମାନ {kind}: HTTP, HTTPS କିମ୍ବା SOCKS
 #. text in errors.rs
-#. error installing yt-dlp or ffmpeg; {what} = what its release lacks (a file name, or e.g. "LGPL Windows build")
+#. error installing one of DDM's helper programs; {what} = what its release lacks (a file name, or e.g. "LGPL Windows build")
 #, machine
 	the release has no {what}	ରିଲିଜ୍‌ରେ {what} ନାହିଁ
+#. text in errors.rs
+#. error installing one of DDM's helper programs: its release lacks one of the files DDM downloads
+#, machine
+	the release lacks a file DDM needs	ରିଲିଜ୍‌ରେ DDM ଆବଶ୍ୟକ ଏକ ଫାଇଲ୍ ନାହିଁ
 #. text in errors.rs
 #, machine
 	the release's checksum list is not signed by its publisher's key	ରିଲିଜ୍‌ର ଚେକସମ୍ ତାଲିକା ଏହାର ପ୍ରକାଶକଙ୍କ କି’ ଦ୍ୱାରା ସାଇନ୍ ହୋଇନାହିଁ
@@ -7844,6 +8513,14 @@
 #. "Why is it slow?" headline
 #, machine
 	The server limits each connection	ସର୍ଭର୍ ପ୍ରତ୍ୟେକ ସଂଯୋଗକୁ ସୀମିତ କରେ
+#. message or event log entry in the main window
+#. an eD2k server list (server.met) couldn't be fetched or read; {address} = its web address, {reason} = why
+#, machine
+	The server list at {address} couldn't be read: {reason}.	{address} ଠାରେ ଥିବା ସର୍ଭର ତାଲିକା ପଢ଼ା ଯାଇପାରିଲା ନାହିଁ: {reason}।
+#. text in the Options window
+#. Options → eD2k, after Update: the server list couldn't be fetched or read; {reason} = why
+#, machine
+	The server list couldn't be read: {reason}.	ସର୍ଭର ତାଲିକା ପଢ଼ା ଯାଇପାରିଲା ନାହିଁ: {reason}।
 #. text in network.rs
 #. "Why is it slow?" headline: the server doesn't split the file into parts (no ranges)
 #, machine
@@ -7863,7 +8540,7 @@
 #, machine
 	The service's page opens in your browser, and a code shows here: type it there and allow DDM.	ସେବାର ପୃଷ୍ଠା ଆପଣଙ୍କ ବ୍ରାଉଜରରେ ଖୋଲେ, ଏବଂ ଏଠାରେ ଏକ କୋଡ୍ ଦେଖାଯାଏ: ତାହା ସେଠାରେ ଟାଇପ୍ କରି DDM କୁ ଅନୁମତି ଦିଅନ୍ତୁ।
 #. text in the Download video window
-#. the Download video window and the browser's quality menu: the site changed and DDM's video tools (yt-dlp) can't read the video yet, even after updating themselves
+#. the Download video window and the browser's quality menu: the site changed and DDM's video tools can't read the video yet, even after updating themselves
 #, machine
 	The site changed and DDM can't read this video yet. Try again later.	ସାଇଟ୍ ବଦଳିଛି ଏବଂ DDM ଏହି ଭିଡିଓ ଏପର୍ଯ୍ୟନ୍ତ ପଢ଼ିପାରୁନାହିଁ। ପରେ ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।
 #. text in the Subscriptions window (Tasks → Subscriptions...)
@@ -7873,24 +8550,28 @@
 #. {time} = a time of day (keep the braces as they are)
 #, machine
 	The site refused. Next try {time}.	ସାଇଟ୍ ପ୍ରତ୍ୟାଖ୍ୟାନ କଲା। ପରବର୍ତ୍ତୀ ଚେଷ୍ଟା {time}।
+#. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. in Download a post: the site shows this post only to people signed in; "Options → Sites Logins → Cookies for video sites" names the setting, "Try again" the button under it
+#, machine
+	The site shows this post only to people signed in. Sign in to it in your browser, choose that browser in Options → Sites Logins → Cookies for video sites, then click Try again.	ସାଇଟଟି ଏହି ପୋଷ୍ଟ କେବଳ ସାଇନ୍ ଇନ୍ କରିଥିବା ଲୋକଙ୍କୁ ଦେଖାଉଛି। ଆପଣଙ୍କ ବ୍ରାଉଜରରେ ସାଇନ୍ ଇନ୍ କରନ୍ତୁ, ବିକଳ୍ପ → ସାଇଟ୍ ଲଗ୍ଇନ୍ → ଭିଡିଓ ସାଇଟ୍ ପାଇଁ କୁକିଜ୍‌ରେ ସେହି ବ୍ରାଉଜର ବାଛନ୍ତୁ, ଏବଂ ତାପରେ ପୁନର୍ବାର ଚେଷ୍ଟା କରନ୍ତୁ ଉପରେ କ୍ଲିକ୍ କରନ୍ତୁ।
 #. text in the Download video window
 #. the Download video window: the site asked for a sign-in although the browser's extension passed the page's cookies
 #, machine
 	The site wants you signed in, even with your browser's cookies for this page. Sign in to it in your browser, then try again.	ଏହି ପୃଷ୍ଠା ପାଇଁ ଆପଣଙ୍କ ବ୍ରାଉଜରର କୁକିଜ୍ ସହିତ ମଧ୍ୟ ସାଇଟ୍ ଆପଣଙ୍କୁ ସାଇନ୍ ଇନ୍ କରିବାକୁ ଚାହୁଁଛି। ଆପଣଙ୍କ ବ୍ରାଉଜରରେ ଏଥିରେ ସାଇନ୍ ଇନ୍ କରନ୍ତୁ, ତାପରେ ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।
 #. text in the Download video window
-#. the Download video window: the site asked for a sign-in although yt-dlp had the cookies of the browser chosen in Options; {browser} = its name
+#. the Download video window: the site asked for a sign-in although DDM had the cookies of the browser chosen in Options; {browser} = its name
 #, machine
 	The site wants you signed in, even with {browser}'s cookies. Sign in to it in {browser}, then look the page up again.	ସାଇଟ୍ ଆପଣଙ୍କୁ ସାଇନ୍ ଇନ୍ କରିବାକୁ ଚାହୁଁଛି, {browser}ର କୁକିଜ୍ ସହିତ ମଧ୍ୟ। {browser}ରେ ଏଥିରେ ସାଇନ୍ ଇନ୍ କରନ୍ତୁ, ତାପରେ ପୃଷ୍ଠାକୁ ପୁଣି ଖୋଜନ୍ତୁ।
 #. text in the Download video window
-#. the Download video window: the site's bot check (Cloudflare) turned yt-dlp away though the browser's extension passed the page's cookies
+#. the Download video window: the site's bot check (Cloudflare) turned DDM away though the browser's extension passed the page's cookies
 #, machine
 	The site's bot check (Cloudflare) refused DDM, even with your browser's cookies for this page. Try again later, or from another browser.	ସାଇଟର ବଟ୍ ଯାଞ୍ଚ (Cloudflare) ଏହି ପୃଷ୍ଠା ପାଇଁ ଆପଣଙ୍କ ବ୍ରାଉଜରର କୁକିଜ ଥିଲେ ମଧ୍ୟ DDMକୁ ପ୍ରତ୍ୟାଖ୍ୟାନ କଲା। ପରେ ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ, ଅଥବା ଅନ୍ୟ ବ୍ରାଉଜରରୁ ଚେଷ୍ଟା କରନ୍ତୁ।
 #. text in the Download video window
-#. the Download video window: the site's bot check (Cloudflare) turned yt-dlp away though it had the cookies of the browser chosen in Options; {browser} = its name
+#. the Download video window: the site's bot check (Cloudflare) turned DDM away though it had the cookies of the browser chosen in Options; {browser} = its name
 #, machine
 	The site's bot check (Cloudflare) refused DDM, even with {browser}'s cookies. Use the Download video button over the video in {browser}, or try the page again later.	ସାଇଟର ବଟ୍ ଯାଞ୍ଚ (Cloudflare) {browser}ର କୁକିଜ ଥିଲେ ମଧ୍ୟ DDMକୁ ପ୍ରତ୍ୟାଖ୍ୟାନ କଲା। {browser}ରେ ଭିଡିଓ ଉପରେ ଥିବା “ଭିଡିଓ ଡାଉନଲୋଡ୍ କରନ୍ତୁ” ବଟନ୍ ବ୍ୟବହାର କରନ୍ତୁ, ଅଥବା ପରେ ପୃଷ୍ଠାକୁ ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।
 #. text in the Download video window
-#. the Download video window: the site's bot check (Cloudflare) turned yt-dlp away and no browser cookies were used
+#. the Download video window: the site's bot check (Cloudflare) turned DDM away and no browser cookies were used
 #, machine
 	The site's bot check (Cloudflare) refused DDM. If the page opens in your browser, choose that browser in Options → Sites Logins → Cookies for video sites and look the page up again, or use the Download video button over the video.	ସାଇଟର ବଟ୍ ଯାଞ୍ଚ (Cloudflare) DDMକୁ ପ୍ରତ୍ୟାଖ୍ୟାନ କଲା। ପୃଷ୍ଠାଟି ଆପଣଙ୍କ ବ୍ରାଉଜରରେ ଖୋଲୁଥିଲେ, ବିକଳ୍ପ → ସାଇଟ୍ ଲଗଇନ → ଭିଡିଓ ସାଇଟ୍ ପାଇଁ କୁକିଜ ରେ ସେହି ବ୍ରାଉଜର ବାଛି ପୃଷ୍ଠାକୁ ପୁଣି ଖୋଜନ୍ତୁ, ଅଥବା ଭିଡିଓ ଉପରେ ଥିବା “ଭିଡିଓ ଡାଉନଲୋଡ୍ କରନ୍ତୁ” ବଟନ୍ ବ୍ୟବହାର କରନ୍ତୁ।
 #. text in the Site grabber window (Tasks → Run site grabber)
@@ -7909,6 +8590,10 @@
 #. Site grabber: the start page gave nothing
 #, machine
 	The start page could not be read.	ଆରମ୍ଭ ପୃଷ୍ଠା ପଢ଼ିହେଲା ନାହିଁ।
+#. text in errors.rs
+#. a video's or song's download failed: the server that gives the stream's key (which unlocks its pieces) refused DDM; DDM's button is the one the browser extension shows over the player
+#, machine
+	The stream's key was refused to DDM. Play it again in the browser and use DDM's button over the player: the page hands its key over.	ଷ୍ଟ୍ରିମ୍‌ର କୀ DDM କୁ ଦିଆଯାଇନାହିଁ। ବ୍ରାଉଜରରେ ପୁନର୍ବାର ଚଲାନ୍ତୁ ଏବଂ ପ୍ଲେୟରର ଉପରେ DDM ବଟନ୍ ବ୍ୟବହାର କରନ୍ତୁ: ପୃଷ୍ଠା ନିଜର କୀ ହସ୍ତାନ୍ତର କରିବ।
 #. text in crashui.rs
 #. crash report window: the symbols couldn't be downloaded; the report still works
 #, machine
@@ -7987,6 +8672,10 @@
 #, machine
 	The update to {to} didn't finish. You still have {version}.	{to} ପର୍ଯ୍ୟନ୍ତ ଅପଡେଟ୍ ସମାପ୍ତ ହେଲା ନାହିଁ। ଆପଣଙ୍କ ପାଖରେ ଏବେ ବି {version} ଅଛି।
 #. text in the Download video window
+#. Download video: a time typed in From or To is past the video's end; {length} = the video's length (1:02:03)
+#, machine
+	The video is only {length} long.	ଭିଡିଓଟି କେବଳ {length} ଲମ୍ବା।
+#. text in the Download video window
 #. the Download video window, the browser's quality menu and a video's download: the video's page answered "not found" (it was removed, or it was a page that works only once)
 #, machine
 	The video's page is gone (it answered "not found"). Open it again in your browser and use the Download video button over the video.	ଭିଡିଓର ପୃଷ୍ଠାଟି ନାହିଁ (ଏହା "ମିଳିଲା ନାହିଁ" ଉତ୍ତର ଦେଲା)। ଆପଣଙ୍କ ବ୍ରାଉଜରରେ ପୁଣି ଖୋଲନ୍ତୁ ଏବଂ ଭିଡିଓ ଉପରେ ଥିବା ଭିଡିଓ ଡାଉନଲୋଡ୍ ବଟନ୍ ବ୍ୟବହାର କରନ୍ତୁ
@@ -8030,11 +8719,21 @@
 #, machine
 	These apply only while "Show the Download complete window" is off	"ଡାଉନଲୋଡ୍ ସମ୍ପୂର୍ଣ୍ଣ ୱିଣ୍ଡୋ ଦେଖାନ୍ତୁ" ବନ୍ଦ ଥିବା ବେଳେ କେବଳ ଏସବୁ ଲାଗୁ ହୁଏ
 #. text in a dialog box
+#. Duplicate download link: under the address added again; {name} is the file the download already in the list has
+#. {name} = a file name (keep the braces as they are)
 #, machine
-	This address is already in the list of downloads:	ଏହି ଠିକଣାଟି ଡାଉନଲୋଡ୍‌ ତାଲିକାରେ ପୂର୍ବରୁ ଅଛି:
+	This address is already in the list of downloads, as {name}. Choose what to do, or press Cancel to leave this one out.	ଏହି ଠିକଣା ଡାଉନଲୋଡ୍ ତାଲିକାରେ ପୂର୍ବରୁ ଅଛି, {name} ଭାବେ। କ’ଣ କରିବେ ବାଛନ୍ତୁ, କିମ୍ବା ଏହାକୁ ବାଦ ଦେବାକୁ ବାତିଲ୍ ଦାବନ୍ତୁ।
 #. text in the Subscriptions window (Tasks → Subscriptions...)
 #, machine
 	This address no longer works. Edit or remove it.	ଏହି ଠିକଣା ଆଉ କାମ କରୁନାହିଁ। ଏହାକୁ ସମ୍ପାଦନ କରନ୍ତୁ କିମ୍ବା ହଟାନ୍ତୁ।
+#. text in a dialog box
+#. Preview of a ZIP before it downloads: an archive in several parts (.z01, .z02...)
+#, machine
+	This archive is in several parts: its list of files is in the last part.	ଏହି ଆର୍କାଇଭ୍ କ‘ଣ ଅନେକ ଭାଗରେ ଅଛି: ଫାଇଲ୍ ତାଲିକା ଶେଷ ଭାଗରେ ଅଛି।
+#. text in a dialog box
+#. Preview of a ZIP before it downloads: its list of files is too large to show
+#, machine
+	This archive's list of files is too large to show.	ଏହି ଆର୍କାଇଭ୍‌ର ଫାଇଲ୍ ତାଲିକା ଦେଖାଇବା ପାଇଁ ବହୁତ ବଡ଼।
 #. message or event log entry in the main window
 #. in the empty download list, under its title
 #, machine
@@ -8082,6 +8781,10 @@
 #, machine
 	This download's speed over the last two minutes	ଶେଷ ଦୁଇ ମିନିଟରେ ଏହି ଡାଉନଲୋଡର ବେଗ
 #. message or event log entry in the main window
+#. an eD2k link handed to DDM can't be used; {reason} = why
+#, machine
+	This eD2k link can't be used: {reason}.	ଏହି eD2k ଲିଙ୍କ୍ ବ୍ୟବହାର କରାଯାଇପାରିବ ନାହିଁ: {reason}।
+#. message or event log entry in the main window
 #. {error} is why, in English (a file that isn't a theme or a colour scheme, a colour missing)
 #. {error} = an error message (keep the braces as they are)
 #, machine
@@ -8094,14 +8797,22 @@
 #. why a file couldn't be converted to MP3 or M4A: it holds no sound
 #, machine
 	This file has no sound	ଏହି ଫାଇଲ୍‌ରେ କୌଣସି ଧ୍ୱନି ନାହିଁ
+#. text in a dialog box
+#. Preview of a ZIP: tooltip on a file a password opens
+#, machine
+	This file is protected by a password	ଏହି ଫାଇଲ୍ ପାସୱାର୍ଡ ଦ୍ୱାରା ସୁରକ୍ଷିତ
 #. text in remote.rs
 #. remote control page (on a phone): the file chosen is too large for a .torrent file
 #, machine
 	This file is too large to be a torrent.	ଏହି ଫାଇଲ୍ ଏକ ଟୋରେଣ୍ଟ୍ ହେବା ପାଇଁ ବହୁତ ବଡ଼।
 #. text in after.rs
-#. why a file couldn't be converted: it isn't a video or sound file ffmpeg reads (damaged, or another kind)
+#. why a file couldn't be converted: it isn't a video or sound file DDM reads (damaged, or another kind)
 #, machine
 	This file isn't a video or sound file DDM can read	ଏହି ଫାଇଲ୍ DDM ପଢ଼ିପାରୁଥିବା ଭିଡିଓ କିମ୍ବା ଧ୍ୱନି ଫାଇଲ୍ ନୁହେଁ
+#. text in a dialog box
+#. Preview of a ZIP before it downloads: what the server sent isn't a ZIP archive
+#, machine
+	This file isn't a ZIP archive, or it is damaged: its list of files can't be read.	ଏହି ଫାଇଲ୍ ZIP ଆର୍କାଇଭ୍ ନୁହେଁ, କିମ୍ବା ଏହା କ୍ଷତିଗ୍ରସ୍ତ: ଫାଇଲ୍ ତାଲିକା ପଢ଼ା ଯାଇପାରିବ ନାହିଁ।
 #. text in a dialog box
 #, machine
 	This folder does not exist:	ଏହି ଫୋଲ୍ଡର୍‌ ବିଦ୍ୟମାନ ନାହିଁ:
@@ -8166,8 +8877,9 @@
 #. reason shown on the Rename box when the entered name is a reserved device name on Windows (CON, NUL, COM1…)
 #, machine
 	This name is reserved by Windows	ଏହି ନାମଟି Windows ଦ୍ୱାରା ସଂରକ୍ଷିତ
-#. tooltip (why a control is greyed) in the Download video window
+#. tooltip (why a control is greyed) in the Download video window; text in the Download video window
 #. why "Put them into the video" is greyed: the video converter (a free helper program, offered above) is not installed
+#. why From / To are greyed in Download video: cutting a part needs the video converter (a free helper program DDM gets by itself)
 #, machine
 	This needs the video converter	ଏଥିପାଇଁ ଭିଡିଓ କନଭର୍ଟର୍ ଆବଶ୍ୟକ
 #. text in the Options window
@@ -8178,15 +8890,18 @@
 #. Options → Accounts: a portable copy (it writes nothing outside its folder) keeps the sign-ins in its own settings folder, which only the user's account may read
 #, machine
 	This portable copy keeps sign-ins and passwords in its own settings, which only you can read.	ଏହି ପୋର୍ଟେବଲ୍ କପି ସାଇନ୍-ଇନ୍ ଏବଂ ପାସୱାର୍ଡଗୁଡ଼ିକୁ ଏହାର ନିଜସ୍ୱ ସେଟିଙ୍ଗ୍ସରେ ରଖେ, ଯାହାକୁ କେବଳ ଆପଣ ପଢ଼ିପାରିବେ।
-#. text in errors.rs
-#. error: a program chosen as yt-dlp or ffmpeg didn't answer as one; {name} = yt-dlp or ffmpeg
-#. {name} = a file name (keep the braces as they are)
+#. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. in Download a post: the site shows this post only to people signed in (what to do is said below)
 #, machine
-	this program isn't {name}	ଏହି ପ୍ରୋଗ୍ରାମ {name} ନୁହେଁ
+	This post needs signing in	ଏହି ପୋଷ୍ଟ ପାଇଁ ସାଇନ୍ ଇନ୍ ଆବଶ୍ୟକ
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. Update now failed (headline): the new version's release lacks this copy's file
 #, machine
 	This release has no file for your copy of DDM.	ଏହି ରିଲିଜ୍‌ରେ ଆପଣଙ୍କ DDM କପି ପାଇଁ କୌଣସି ଫାଇଲ୍ ନାହିଁ।
+#. text in a dialog box
+#. Preview of a ZIP before it downloads: the server can't send part of the file
+#, machine
+	This server only sends the whole file, so the archive's list of files can't be read before it downloads.	ଏହି ସର୍ଭର କେବଳ ପୂରା ଫାଇଲ୍ ପଠାଏ, ତେଣୁ ଡାଉନଲୋଡ୍ ପୂର୍ବରୁ ଆର୍କାଇଭ୍‌ର ଫାଇଲ୍ ତାଲିକା ପଢ଼ା ଯାଇପାରିବ ନାହିଁ।
 #. text in errors.rs
 #. why a download failed: the site's bot check (Cloudflare) lets browsers through, not programs. Alt+click: the link clicked with the Alt key held, which leaves the download to the browser
 #, machine
@@ -8232,6 +8947,10 @@
 #, machine
 	This video is protected (DRM): no tool can save it.	ଏହି ଭିଡିଓ ସୁରକ୍ଷିତ (DRM): କୌଣସି ଉପକରଣ ଏହାକୁ ସେଭ୍ କରିପାରିବ ନାହିଁ।
 #. text in the Download video window
+#. why From / To are greyed in Download video: this stream (read by DDM itself) is saved whole
+#, machine
+	This video is saved whole	ଏହି ଭିଡିଓ ପୂରା ଭାବେ ସଞ୍ଚୟ ହେବ
+#. text in the Download video window
 #. the Download video window and the browser's quality menu: the site says only that the video isn't available
 #, machine
 	This video isn't available (removed, private or blocked where you are).	ଏହି ଭିଡିଓ ଉପଲବ୍ଧ ନାହିଁ (ହଟାଯାଇଛି, ବ୍ୟକ୍ତିଗତ କିମ୍ବା ଆପଣଙ୍କ ସ୍ଥାନରେ ଅବରୋଧିତ)।
@@ -8264,6 +8983,10 @@
 #. where a download's server is, when a proxy carries it: {country} is the proxy's country
 #, machine
 	through a proxy in {country}	{country} ରେ ଏକ ପ୍ରକ୍ସି ମାଧ୍ୟମରେ
+#. text in phones.rs
+#. how a file comes from a phone away from home: through a relay server that only passes encrypted data along
+#, machine
+	through a relay	ରିଲେ ମାଧ୍ୟମରେ
 #. text in a download's Properties window
 #. File Properties: a check box beside the login, ticked when the download goes through the user's debrid account; {service} the service, "Real-Debrid". Unticked: downloaded directly
 #, machine
@@ -8322,6 +9045,10 @@
 #. text in the Subscriptions window (Tasks → Subscriptions...)
 #, machine
 	Title	ଶୀର୍ଷକ
+#. text in the Download video window
+#. Download video: label between the part's start time and its end time (From 1:00 To 2:30)
+#, machine
+	To	ପର୍ଯ୍ୟନ୍ତ
 #. text in the Scheduler window
 #. Scheduler → Data plan: between the two times of the cheap hours (from … to …)
 #, machine
@@ -8330,6 +9057,13 @@
 #. Linux, after a missing library's name: {command} = the terminal command that installs it ("sudo apt install libxkbcommon-x11-0"), left as it is
 #, machine
 	To install what's missing: {command}	ଯାହା ନାହିଁ ତାହା ଇନ୍‌ଷ୍ଟଲ୍ କରିବା ପାଇଁ: {command}
+#. text in the Download video window
+#, machine
+	To isn't a time: type it as h:mm:ss, m:ss or seconds.	ପର୍ଯ୍ୟନ୍ତ ଏକ ସମୟ ନୁହେଁ: ଏହାକୁ h:mm:ss, m:ss ବା ସେକେଣ୍ଡ ଭାବେ ଲେଖନ୍ତୁ।
+#. text in the Download video window
+#. Download video: the part's end time (To) is not after its start time (From)
+#, machine
+	To must come after From.	ପର୍ଯ୍ୟନ୍ତ ସମୟ ଆରମ୍ଭ ସମୟ ପରେ ହେବା ଆବଶ୍ୟକ।
 #. text in the Batch download window
 #, machine
 	To:	ଏଥିପାଇଁ:
@@ -8402,6 +9136,10 @@
 #. title of the separate window listing a torrent's files
 #, machine
 	Torrent files	ଟରେଣ୍ଟ ଫାଇଲ୍‌ଗୁଡ଼ିକ
+#. window title in a dialog box
+#. window title: a paired phone asks this computer to turn torrent search on
+#, machine
+	Torrent search	ଟରେଣ୍ଟ୍ ଖୋଜ
 #. window title in the Add torrent window
 #, machine
 	Torrent settings	ଟରେଣ୍ଟ ସେଟିଙ୍ଗ୍‌ଗୁଡ଼ିକ
@@ -8422,7 +9160,11 @@
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the empty view while the index is still empty: what happens next
 #, machine
-	Torrents found on the DHT come into the index as DDM finds them. Type a search to look in what it has found.	DHT ରେ ମିଳୁଥିବା ଟୋରେଣ୍ଟ DDM ଖୋଜିବା ସମୟରେ ସୂଚୀରେ ଯୋଗ ହେବ। ଯାହା ମିଳିଛି ତାହାରେ ଖୋଜିବା ପାଇଁ ଏକ ନାମ ଟାଇପ୍ କରନ୍ତୁ
+	Torrents found on the DHT come into the index as DDM finds them, a few hundred an hour on a slow line. Type a search to look in what it has found.	DHT ରେ ମିଳିଥିବା ଟରେଣ୍ଟ୍‌ଗୁଡ଼ିକ DDM ସେଗୁଡ଼ିକୁ ପାଇବା ସମୟରେ ସୂଚୀରେ ଆସିବ, ଧୀର ଲାଇନରେ ଘଣ୍ଟାକୁ କିଛି ଶହେ। ସୂଚୀରେ ଥିବା ଜିନିଷ ଖୋଜିବା ପାଇଁ କିଛି ଲେଖନ୍ତୁ।
+#. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. the Dannex Player's Subtitles and Sound track menus: a track without a name or a language, with its number after ("Track 2")
+#, machine
+	Track	ଟ୍ରାକ୍
 #. text in a download's progress window
 #. column title: a server that lists the peers
 #, machine
@@ -8443,8 +9185,9 @@
 #. a country's name (where a download's server is)
 #, machine
 	Trinidad and Tobago	ତ୍ରିନିଦାଦ ଏବଂ ଟୋବାଗୋ
-#. button in the Options window; button in the Download video window; text in the Help menu's windows (About, updates, shortcuts, Tell a friend); text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. button in the Options window; text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...); button in the Download video window; text in the Help menu's windows (About, updates, shortcuts, Tell a friend); text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
 #. Options → Remote → Pair with DDM: button: start pairing again
+#. button in Download a post: look the post up again (after signing in, say)
 #. button in Download video: try at once to get what it needs for videos (it was offline)
 #. button: try the update again after it failed
 #. button of the Dannex Player window: install it again after a failure
@@ -8471,6 +9214,18 @@
 #. Update now failed: what to do (under the headline)
 #, machine
 	Try again: the download resumes.	ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ: ଡାଉନଲୋଡ୍ ପୁନଃଆରମ୍ଭ ହେବ।
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: nothing matched: what to try
+#, machine
+	Try fewer or shorter words, or another spelling; a magnet link finds its torrent at once.	କମ୍ ବା ଛୋଟ ଶବ୍ଦ, କିମ୍ବା ଅନ୍ୟ ବନାନ ଚେଷ୍ଟା କରନ୍ତୁ; ମ୍ୟାଗ୍ନେଟ୍ ଲିଙ୍କ୍ ଟରେଣ୍ଟ୍ ତୁରନ୍ତ ଖୋଜିପାରେ।
+#. text in library.rs
+#. Library: under its title when nothing matches
+#, machine
+	Try other words, or All in the filter.	ଅନ୍ୟ ଶବ୍ଦ ଚେଷ୍ଟା କରନ୍ତୁ, କିମ୍ବା ଫିଲ୍ଟରରେ ସବୁ ବାଛନ୍ତୁ।
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: nothing matched with filters on: what to try
+#, machine
+	Try without the filters, with fewer or shorter words, or another spelling.	ଫିଲ୍ଟର ବିନା, କମ୍ ବା ଛୋଟ ଶବ୍ଦ, କିମ୍ବା ଅନ୍ୟ ବନାନ ଚେଷ୍ଟା କରନ୍ତୁ।
 #. text in the Scheduler window
 #. Tuesday, as short as a calendar's column head (two letters in English)
 #, machine
@@ -8482,7 +9237,8 @@
 #. a country's name (where a download's server is)
 #, machine
 	Tunisia	ଟ୍ୟୁନିସିଆ
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 #, machine
 	Turkish	ତୁର୍କୀ
 #. text in countries.rs
@@ -8493,6 +9249,10 @@
 #. a country's name (where a download's server is)
 #, machine
 	Turks and Caicos Islands	ତୁର୍କସ୍ ଏବଂ କାଇକୋସ୍ ଦ୍ୱୀପପୁଞ୍ଜ
+#. text in a dialog box
+#. before sending to a phone while the remote control is off: what the button does; {device} = the phone's name
+#, machine
+	Turn it on to send to {device}.	{device} କୁ ପଠାଇବା ପାଇଁ ଏହାକୁ ଚାଲୁ କରନ୍ତୁ।
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the tray icon's menu
 #. Search: the settings page's button: stops looking for torrents in the background
 #. verb: turn the Speed Limiter off
@@ -8505,7 +9265,10 @@
 #. button in a dialog box
 #, machine
 	Turn off now	ଏବେ ବନ୍ଦ କରନ୍ତୁ
-#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the tray icon's menu
+#. button in a dialog box; text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the tray icon's menu
+#. the notice of a phone asking for torrent search: button: turns it on
+#. Search: the button that turns the look for torrents on (from the empty view)
+#. Search: the button that turns the look for torrents on (nothing found while it is off)
 #. Search: the settings page's button: starts looking for torrents in the background
 #. verb: turn the Speed Limiter on
 #, machine
@@ -8522,6 +9285,10 @@
 #. step 4 of turning on the Safari extension; the quoted switch name is what Safari's settings show in this language: use Apple's own words for it, or keep the English name when unsure
 #, machine
 	Turn on "Show features for web developers".	"Show features for web developers" ଚାଲୁ କରନ୍ତୁ।
+#. text in a dialog box
+#. before sending to a phone while the remote control is off: button: turn the remote control on, then send
+#, machine
+	Turn on and send	ଚାଲୁ କରି ପଠାନ୍ତୁ
 #. tooltip (why a control is greyed) in the Options window
 #. why Options → Remote → Pair with DDM... is greyed; keep "LAN Boost" as it is
 #, machine
@@ -8545,6 +9312,14 @@
 #. a country's name (where a download's server is)
 #, machine
 	Tuvalu	ତୁଭାଲୁ
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: a tag in the details pane: the torrent was recorded from television
+#, machine
+	TV recording	TV ରେକର୍ଡିଂ
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: a tag in the details pane: the torrent has two soundtracks in two languages
+#, machine
+	Two languages	ଦୁଇ ଭାଷା
 #. text in the Site grabber window (Tasks → Run site grabber); text in the Add torrent window
 #. column title: Site grabber: a file's type (its extension: JPG, PDF…)
 #. column title in Add torrent's file list: what each file is (an episode, a sample, subtitles...)
@@ -8559,13 +9334,16 @@
 #, machine
 	Type a letter in From and in To	From ଏବଂ To ରେ ଏକ ଅକ୍ଷର ଟାଇପ୍ କରନ୍ତୁ
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the empty view before a search is typed
 #, machine
 	Type a name to search	ଖୋଜିବା ପାଇଁ ଏକ ନାମ ଟାଇପ୍ କରନ୍ତୁ
 #. text in the Batch download window
 #. why Batch download's OK is greyed
 #, machine
 	Type a number in From and in To	From ଏବଂ To ରେ ଏକ ସଂଖ୍ୟା ଟାଇପ୍ କରନ୍ତୁ
+#. tooltip (why a control is greyed) in the Options window
+#. why "Also from other devices on the local network" is greyed: it needs a secret
+#, machine
+	Type a secret first.	ପ୍ରଥମେ ଏକ ଗୋପନୀୟ କୋଡ୍ ଲେଖନ୍ତୁ।
 #. text in the settings
 #. Options → DNS: no server address was typed
 #, machine
@@ -8586,6 +9364,10 @@
 #. why OK is greyed when naming a new queue
 #, machine
 	Type the queue's name	ଧାଡ଼ିର ନାମ ଟାଇପ୍ କରନ୍ତୁ
+#. tooltip (why a control is greyed) in the Download video window
+#. why "Exact cut (slower)" is greyed: From / To still take the whole video
+#, machine
+	Type the times of a part first	ପ୍ରଥମେ ଅଂଶର ସମୟ ଲେଖନ୍ତୁ
 #. text in the Options window
 #. Options → Add an account: waiting while the user types the code at the service's page; {page} its address, {time} minutes:seconds left
 #. {time} = a time of day (keep the braces as they are)
@@ -8644,7 +9426,6 @@
 #, machine
 	Unknown	ଅଜ୍ଞାତ
 #. text in a dialog box; text in the Add Metalink window (a Metalink's files to download); text in a download's progress window; text in whereis.rs
-#. the reason a download failed is not known
 #. where a download's server is: not known (no address seen)
 #. where a download's server is: an address the location table doesn't place
 #, machine
@@ -8666,10 +9447,24 @@
 #. a quality in Download video for a whole playlist: each video at this height or the nearest below; {height} is a number (1080)
 #, machine
 	Up to {height}p	{height}p ପର୍ଯ୍ୟନ୍ତ
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: status line: the search's share of the connection; {rate} "16 KB/s"
+#. {rate} = a speed such as "1.2 MB/sec" (keep the braces as they are)
+#, machine
+	up to {rate}	{rate} ପର୍ଯ୍ୟନ୍ତ
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: status line: the search's share of the connection grew while no download runs; {rate} "64 KB/s"
+#. {rate} = a speed such as "1.2 MB/sec" (keep the braces as they are)
+#, machine
+	up to {rate} while the line is idle	ଲାଇନ୍ ଖାଲି ଥିବାବେଳେ {rate} ପର୍ଯ୍ୟନ୍ତ
 #. text in the Subscriptions window (Tasks → Subscriptions...)
 #. Subscriptions window, State column: a live stream not over, or a premiere to come
 #, machine
 	Upcoming	ଆସୁଛି
+#. button in the Options window
+#. button: fetch the server list (server.met) at the address typed and add its servers
+#, machine
+	Update	ଅଦ୍ୟତନ କରନ୍ତୁ
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. button: download and install the new version, then restart
 #, machine
@@ -8682,6 +9477,10 @@
 #. under the headline of What's new (shown once after an update); {from} the version it replaced, like "2.0.1"
 #, machine
 	Updated from {from}	{from}ରୁ ଅପଡେଟ୍ ହୋଇଛି
+#. text in the Options window
+#. Options → eD2k: label before the upload limit for every eD2k upload together
+#, machine
+	Upload limit (KB/s, 0 = share nothing):	ଅପଲୋଡ୍ ସୀମା (KB/s, 0 = କିଛି ଶେୟାର୍ ନାହିଁ):
 #. text in a dialog box; text in the Download video window
 #, machine
 	URL	URL
@@ -8698,7 +9497,7 @@
 #, machine
 	Use a configuration script	ଏକ କନଫିଗରେସନ୍ ସ୍କ୍ରିପ୍ଟ ବ୍ୟବହାର କରନ୍ତୁ
 #. button in helpers.rs
-#. Video helpers: button: pick a program (yt-dlp or ffmpeg) already on the computer
+#. Video helpers: button: pick a program for this line already on the computer
 #. the trailing ... means it opens a window: keep it
 #, machine
 	Use another program...	ଅନ୍ୟ ଏକ ପ୍ରୋଗ୍ରାମ ବ୍ୟବହାର କରନ୍ତୁ...
@@ -8764,6 +9563,11 @@
 #. RSS feeds window, Download rules: the rule is on
 #, machine
 	Use this rule	ଏହି ନିୟମ ବ୍ୟବହାର କରନ୍ତୁ
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page's checkbox: the search's share of the connection grows while no download runs (up to {n} times the share set) and falls back when one starts
+#. {n} = a number (keep the braces as they are)
+#, machine
+	Use up to {n} times as much while the line is idle	ଲାଇନ୍ ଖାଲି ଥିବାବେଳେ {n} ଗୁଣ ପର୍ଯ୍ୟନ୍ତ ଅଧିକ ବ୍ୟବହାର କରନ୍ତୁ
 #. text in the Add torrent window
 #. Torrent settings: uTP, the protocol most torrent programs prefer (it yields to your other traffic), besides TCP
 #, machine
@@ -8851,8 +9655,9 @@
 #. {version} = a version number (keep the braces as they are)
 #, machine
 	Version {version} ({date})	ସଂସ୍କରଣ {version} ({date})
-#. text in the download list (sizes, speeds, status); text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Site grabber window (Tasks → Run site grabber); text in the Subscriptions window (Tasks → Subscriptions...); text in the Add torrent window; text in the Link grabber window
+#. text in the download list (sizes, speeds, status); text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...); text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Site grabber window (Tasks → Run site grabber); text in the Subscriptions window (Tasks → Subscriptions...); text in the Add torrent window; text in the Link grabber window
 #. category name: video files
+#. in Download a post's list: the item is a video
 #. Search: a torrent's type (mostly video files); also a choice of the Type filter
 #. Site grabber: a file type to collect
 #. a subscription's settings, Format: the videos themselves
@@ -8864,7 +9669,12 @@
 #. Site grabber: what the All video template collects
 #, machine
 	Video files (MP4, MKV, WebM and more) on the pages up to two links from the start page.	ଆରମ୍ଭ ପୃଷ୍ଠାଠାରୁ ସର୍ବାଧିକ ଦୁଇଟି ଲିଙ୍କ୍ ଦୂରରେ ଥିବା ପୃଷ୍ଠାଗୁଡ଼ିକର ଭିଡିଓ ଫାଇଲ୍ (MP4, MKV, WebM ଏବଂ ଅଧିକ)।
-#. text in playlistdlg.rs; text in the Subscriptions window (Tasks → Subscriptions...)
+#. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. in Download a post, before the quality its videos are downloaded in
+#, machine
+	Video quality	ଭିଡିଓ ଗୁଣବତ୍ତା
+#. text in library.rs; text in playlistdlg.rs; text in the Subscriptions window (Tasks → Subscriptions...)
+#. Library: the filter's choice and heading of the short videos that aren't films (music videos, clips from video sites)
 #. what a screen reader calls the list of a playlist's videos
 #, machine
 	Videos	ଭିଡିଓଗୁଡ଼ିକ
@@ -8872,6 +9682,10 @@
 #. the kind of file Tasks → Play a file shows in its file dialog
 #, machine
 	Videos and music	ଭିଡିଓ ଓ ସଙ୍ଗୀତ
+#. text in helpers.rs
+#. Helpers: the line of the helper program that reads videos from their pages
+#, machine
+	Videos from pages	ପୃଷ୍ଠାରୁ ଭିଡିଓ
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -8981,10 +9795,10 @@
 #. {time} = a time of day (keep the braces as they are)
 #, machine
 	Waiting for the device. The code works for {time}.	ଡିଭାଇସ୍‌ ପାଇଁ ଅପେକ୍ଷା କରାଯାଉଛି। କୋଡ୍ {time} ପାଇଁ କାର୍ଯ୍ୟ କରେ।
-#. text in the Options window
-#. Options → Remote → Files and reach: a file sent waits for the phone to take it (it is away, or its app is closed)
+#. text in a dialog box
+#. Download File Info: why Preview is greyed while the address is asked
 #, machine
-	waiting for the phone	ଫୋନ୍ ପାଇଁ ଅପେକ୍ଷା
+	Waiting for the server's answer	ସର୍ଭରର ଉତ୍ତରର ଅପେକ୍ଷା
 #. text in the Subscriptions window (Tasks → Subscriptions...)
 #. Subscriptions window: a check waits for the video tools DDM is getting
 #, machine
@@ -8997,12 +9811,24 @@
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Waiting for your password...	ଆପଣଙ୍କ ପାସୱାର୍ଡ ପାଇଁ ଅପେକ୍ଷା କରୁଛି...
+#. text in phones.rs
+#. a file sent to a phone waits for it (it is away, or DDM is closed on it); {device} = the phone's name
+#, machine
+	Waiting for {device}	{device} ପାଇଁ ଅପେକ୍ଷା
+#. text in phones.rs
+#. a file from a phone: it was announced but its first bytes haven't come yet; {device} = the phone's name
+#, machine
+	Waiting for {device} to start	{device} ଆରମ୍ଭ ହେବା ପାଇଁ ଅପେକ୍ଷା
 #. text in a dialog box; text in the Options window
 #. the pairing prompt: Pair was clicked here; waiting for the other computer's click; {device} = its name
 #. Options → Remote → Pair with DDM: Pair was clicked here; waiting for the other computer's click; {device} = its name
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Waiting for {device}...	{device} ପାଇଁ ଅପେକ୍ଷା କରୁଛି...
+#. text in a download's progress window
+#. an eD2k source's state: DDM waits in that client's upload queue; {rank} = its place in the queue (1 is next)
+#, machine
+	Waiting in its queue: #{rank}	ଏହି କ୍ଲାଏଣ୍ଟରେ ଅପେକ୍ଷା କରୁଛି: #{rank}
 #. text in after.rs
 #. a download's status in the list: its conversion waits for the one before it
 #, machine
@@ -9070,8 +9896,9 @@
 #. Wednesday, as short as a calendar's column head (two letters in English)
 #, machine
 	We	ବୁଧ
-#. value in a column's filter list in the download list
+#. value in a column's filter list in the download list; text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. where a download comes from: Web (web or FTP server) or Torrent (BitTorrent)
+#. Search: a tag in the details pane: the torrent was made from a streaming service on the web
 #, machine
 	Web	ୱେବ୍
 #. text in the Link grabber window
@@ -9097,6 +9924,10 @@
 #. Options → Archives: a label before the list of where extracted files go
 #, machine
 	What an archive holds goes:	ଆର୍କାଇଭ୍‌ରେ ଥିବା ଫାଇଲ୍‌ଗୁଡ଼ିକ ଯିବେ:
+#. message or event log entry in the main window
+#. the Phones view's heading: every file the phones sent this computer, newest first
+#, machine
+	What the phones sent	ଫୋନ୍‌ଗୁଡ଼ିକ ଯାହା ପଠାଇଲା
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber, third page's heading
 #, machine
@@ -9215,6 +10046,10 @@
 #. Torrent settings, under "Use the proxy"
 #, machine
 	With it, incoming connections, the DHT and local peers are off.	ଏହା ବ୍ୟବହାର କଲେ ଆସୁଥିବା ସଂଯୋଗ, DHT ଏବଂ ସ୍ଥାନୀୟ ପିଅର୍‌ଗୁଡ଼ିକ ବନ୍ଦ ହୋଇଯାଆନ୍ତି।
+#. text in the Options window
+#. Options → Remote → aria2 programs, at the bottom: why a secret matters
+#, machine
+	Without a secret, web pages could send downloads too: only programs on this computer and browser add-ons are let in then.	ଗୋପନ ସଙ୍କେତ ବିନା, ୱେବ୍ ପୃଷ୍ଠାଗୁଡ଼ିକ ମଧ୍ୟ ଡାଉନଲୋଡ୍ ପଠାଇପାରେ; ସେତେବେଳେ କେବଳ ଏହି କମ୍ପ୍ୟୁଟରର ପ୍ରୋଗ୍ରାମ ଓ ବ୍ରାଉଜର୍ ଏକ୍ସଟେନ୍ସନ୍‌ଗୁଡ଼ିକୁ ଅନୁମତି ଦିଆଯିବ।
 #. text in rssdlg.rs
 #. RSS feeds window, Download rules: under the boxes; | separates alternatives, * and ? are wildcards, 1x2 is season 1 episode 2
 #, machine
@@ -9304,8 +10139,8 @@
 #. "Why is it slow?"; {speed} what this server gives the download
 #, machine
 	Your line has room, but this server gives it {speed} however many connections ask.	ଆପଣଙ୍କ ଲାଇନ୍‌ରେ ସ୍ଥାନ ଅଛି, କିନ୍ତୁ କେତେ ସଂଯୋଗ ମାଗିଲେ ବି ଏହି ସର୍ଭର୍ ଏହାକୁ {speed} ଦିଏ।
-#. text in helpers.rs
-#. Video helpers: the person's own gallery-dl is too old and not used; {version} = its version, {oldest} = the oldest DDM can use
+#. text in errors.rs; text in helpers.rs
+#. Video helpers: the person's own program for this line is too old and not used; {version} = its version, {oldest} = the oldest DDM can use
 #. {version} = a version number (keep the braces as they are)
 #, machine
 	Your own program ({version}) is too old: DDM needs {oldest} or newer	ଆପଣଙ୍କ ନିଜ ପ୍ରୋଗ୍ରାମ ({version}) ବହୁତ ପୁରୁଣା: DDM କୁ {oldest} କିମ୍ବା ନୂଆ ଆବଶ୍ୟକ
@@ -9314,25 +10149,25 @@
 #. {version} = a version number (keep the braces as they are)
 #, machine
 	Your own program: {path} ({version})	ଆପଣଙ୍କ ନିଜସ୍ୱ ପ୍ରୋଗ୍ରାମ: {path} ({version})
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page: how to add a Torznab indexer the person runs (Jackett's "Copy Torznab Feed", Prowlarr's feed address) with its API key
+#, machine
+	Your own Torznab indexer (Jackett, Prowlarr): its feed's address and its API key, as Jackett's “Copy Torznab Feed” gives them.	ଆପଣଙ୍କର ନିଜର Torznab ଇଣ୍ଡେକ୍ସର (Jackett, Prowlarr): ଏହାର ଫିଡ୍ ଠିକଣା ଓ API କି, ଯେପରି Jackett ର “Copy Torznab Feed” ଦିଏ ସେପରି।
 #. text in the theme picker (View → Theme → Choose a theme...)
 #. theme picker: a label before the box where an accent colour is typed (#rrggbb)
 #, machine
 	Your own:	ଆପଣଙ୍କର ନିଜର:
 #. text in helpers.rs
-#. Video helpers (macOS, Linux): {path} = the system's ffmpeg
+#. Video helpers (macOS, Linux): {path} = the system's program for this line
 #, machine
 	Your system's: {path}	ଆପଣଙ୍କ ସିଷ୍ଟମର: {path}
 #. text in network.rs
 #. "Why is it slow?" headline: the computer's Wi-Fi connection is what holds the speed
 #, machine
 	Your Wi-Fi is the limit	ଆପଣଙ୍କ Wi-Fi ହିଁ ସୀମା
-#. message or event log entry in the main window
+#. text in the Download video window
 #, machine
-	yt-dlp is not installed (Tasks → Download video from a page installs it)	yt-dlp ସ୍ଥାପିତ ହୋଇନାହିଁ (କାର୍ଯ୍ୟଗୁଡ଼ିକ → ଏକ ପୃଷ୍ଠାରୁ ଭିଡିଓ ଡାଉନଲୋଡ୍ କରନ୍ତୁ ଏହାକୁ ସ୍ଥାପନ କରେ)
-#. text in the Options window
-#. Options → Sites Logins → Cookies for video sites: the tooltip of its choices
-#, machine
-	yt-dlp signs in to video sites with this browser's cookies, read from its files on this computer only. Used when the browser's extension didn't pass the page's own: a pasted address, a playlist.	yt-dlp ଏହି ବ୍ରାଉଜରର କୁକିଜ୍ ବ୍ୟବହାର କରି ଭିଡିଓ ସାଇଟ୍‌ଗୁଡ଼ିକରେ ସାଇନ୍ ଇନ୍ କରେ; କୁକିଜ୍‌ଗୁଡ଼ିକ କେବଳ ଏହି କମ୍ପ୍ୟୁଟରରେ ଥିବା ବ୍ରାଉଜରର ଫାଇଲ୍‌ରୁ ପଢ଼ାଯାଏ। ବ୍ରାଉଜରର ଏକ୍ସଟେନ୍ସନ୍ ପୃଷ୍ଠାର ଠିକଣା ନପଠାଇଲେ ଏହା ବ୍ୟବହୃତ ହୁଏ: ପେଷ୍ଟ୍ କରାଯାଇଥିବା ଠିକଣା, ପ୍ଲେଲିଷ୍ଟ।
+	YouTube offers this video only through its own way of streaming (SABR), which DDM can't download yet. Try again later: DDM keeps its video tools up to date.	YouTube ଏହି ଭିଡିଓ କେବଳ ନିଜର ଷ୍ଟ୍ରିମିଂ ପଦ୍ଧତି (SABR) ମାଧ୍ୟମରେ ଦିଏ, ଯାହା DDM ଏପର୍ଯ୍ୟନ୍ତ ଡାଉନଲୋଡ୍ କରିପାରେ ନାହିଁ। ପରେ ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ: DDM ଏହାର ଭିଡିଓ ସରଞ୍ଜାମ ଅଦ୍ୟତନ ରଖେ।
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -9409,6 +10244,19 @@
 #. the pairing prompt: another computer's DDM asks to pair with this one, to share downloads (LAN Boost); {device} = its name; keep DDM and LAN Boost as they are
 #, machine
 	{device} asks to pair with this DDM (LAN Boost).	{device} ଏହି DDM ସହ ଯୋଡ଼ା ହେବାକୁ ଅନୁରୋଧ କରୁଛି (LAN Boost)।
+#. text in a dialog box
+#. a paired phone asks this computer to turn torrent search on; {device} = the phone's name
+#, machine
+	{device} asks to turn on torrent search. DDM then looks at the DHT for torrents in the background, within the share set in Search's settings.	{device} ଟୋରେଣ୍ଟ୍ ସନ୍ଧାନ ଚାଲୁ କରିବାକୁ ଅନୁରୋଧ କରୁଛି। ତା'ପରେ DDM, ସନ୍ଧାନର ସେଟିଂସ୍‌ରେ ଥିବା ସୀମା ଭିତରେ, ପୃଷ୍ଠଭୂମିରେ DHT ରେ ଟୋରେଣ୍ଟ ଖୋଜିବ।
+#. text in phones.rs
+#. a file from a phone stalled before its first byte; {device} = the phone's name
+#, machine
+	{device} hasn't started sending yet.	{device} ଏପର୍ଯ୍ୟନ୍ତ ପଠାଇବା ଆରମ୍ଭ କରିନାହିଁ।
+#. text in a dialog box
+#. before sending to a phone that isn't reachable; {device} = its name, {time} = when it was last seen
+#. {time} = a time of day (keep the braces as they are)
+#, machine
+	{device} is away since {time}.	{device} {time} ଠାରୁ ଦୂରରେ ଅଛନ୍ତି।
 #. text in the Options window
 #. Options → Remote, under the paired devices: the selected DDM was heard at {address} but refuses DDM's connection; the fix is on that computer; "Windows Defender Firewall" and the network kinds as Windows names them
 #, machine
@@ -9435,10 +10283,18 @@
 #. Options → Remote → Pair with DDM: the other computer clicked Pair already; {device} = its name
 #, machine
 	{device} is ready.	{device} ପ୍ରସ୍ତୁତ।
+#. message or event log entry in the main window
+#. a notification's title when a paired phone starts sending a file; {device} = the phone's name
+#, machine
+	{device} is sending you a file	{device} ଆପଣଙ୍କୁ ଏକ ଫାଇଲ୍ ପଠାଉଛି
 #. text in the Options window
 #. Options → Remote, under the paired devices: the selected DDM isn't found on any network this computer is on; {device} = its computer's name
 #, machine
 	{device} isn't on a network this computer is on now: it may be off, asleep or away. DDM finds it again as soon as it is.	{device} ଏବେ ଏହି କମ୍ପ୍ୟୁଟରର ଜାଲରେ ନାହିଁ: ଏହା ବନ୍ଦ, ନିଦ୍ରିତ ବା ଦୂରରେ ଥାଇପାରେ। ଏହା ଫେରିଲେ DDM ଏହାକୁ ପୁଣି ଖୋଜି ପାଇବ।
+#. text in phones.rs
+#. why a file from a phone away from home stalled; {device} = the phone's name
+#, machine
+	{device} may have lost its connection or changed network (Wi-Fi to mobile data), or DDM is asleep on it.	{device} ର ସଂଯୋଗ ହଜିଯାଇଥାଇପାରେ ବା ନେଟୱାର୍କ ବଦଳିଥାଇପାରେ (Wi-Fi ରୁ ମୋବାଇଲ୍ ଡାଟା), ନଚେତ୍ ସେଥିରେ DDM ନିଦରେ ଅଛି।
 #. text in the Options window
 #. Options → Remote, under the paired devices: the other DDM removed this one; {device} = its computer's name; "Remove" and "Pair with DDM..." are this page's buttons
 #. the trailing ... means it is still going on: keep it
@@ -9449,18 +10305,32 @@
 #, machine
 	{device} sent you a file	{device} ଆପଣଙ୍କୁ ଏକ ଫାଇଲ୍ ପଠାଇଛି
 #. text in a dialog box
-#. a paired phone sent this computer a file; {device} = the phone's name, {file} = the file's name
+#. every file sent together from a phone is saved; {device} = the phone's name, {folder} = the folder they are in
 #, machine
-	{device} sent you {file}.	{device} ଆପଣଙ୍କୁ {file} ପଠାଇଛି।
+	{device} sent you these files. Saved in {folder}	{device} ଆପଣଙ୍କୁ ଏହି ଫାଇଲ୍‌ଗୁଡ଼ିକ ପଠାଇଛି। {folder} ରେ ସଞ୍ଚିତ ହେଲା
 #. text in the Options window
 #. Options → Remote → Pair with DDM: compare the code shown with the other computer's; {device} = its name
 #, machine
 	{device} shows this code too:	{device} ମଧ୍ୟ ଏହି କୋଡ୍ ଦେଖାଉଛି:
+#. text in phones.rs
+#. DDM asks before taking a file from a phone; {device} = the phone's name, {file} = its name, {size} = its size
+#. {size} = a file size such as "4.2 MB" (keep the braces as they are)
+#, machine
+	{device} wants to send you {file} ({size}).	{device} ଆପଣଙ୍କୁ {file} ({size}) ପଠାଇବାକୁ ଚାହୁଁଛି।
+#. text in phones.rs
+#. why a file from a phone on the same network stalled; {device} = the phone's name
+#, machine
+	{device}'s screen may be off or DDM asleep on it, or it left the Wi-Fi or is out of range.	{device} ର ସ୍କ୍ରିନ୍ ବନ୍ଦ ଥାଇପାରେ ବା ସେଥିରେ DDM ନିଦରେ ଅଛି, ନଚେତ୍ ସେ Wi-Fi ଛାଡ଼ିଛି ବା ପରିସର ବାହାରେ ଅଛି।
 #. text in the Options window
 #. Options → Remote → Files and reach: a phone whose files go where the choice above says; {device} = its name
 #, machine
 	{device}: as above	{device}: ଉପରେ ଥିବା ଭଳି
-#. text in remote.rs
+#. text in a dialog box
+#. the window of files sent together from a phone; {done} = how many are saved, {files} = how many in all, {file} = the one shown
+#, machine
+	{done} of {files} files — {file}	{files} ମଧ୍ୟରୁ {done}ଟି ଫାଇଲ୍ — {file}
+#. text in phones.rs; text in remote.rs
+#. how much of a file came; {done} and {size} are sizes ("1.20 MB of 7.50 MB")
 #. remote control page (on a phone): progress; {done} and {size} are sizes ("1.2 MB of 7.5 MB")
 #. {size} = a file size such as "4.2 MB" (keep the braces as they are)
 #, machine
@@ -9483,6 +10353,15 @@
 #, machine
 	{ext} File	{ext} ଫାଇଲ୍
 #. message or event log entry in the main window
+#. a notification's text when a paired phone starts sending several files at once; {files} = how many
+#, machine
+	{files} files	{files}ଟି ଫାଇଲ୍
+#. text in a dialog box
+#. Preview of a ZIP's summary line: {files} "12 files", {folders} "3 folders", {size} unpacked, {packed} the archive's own size
+#. {size} = a file size such as "4.2 MB" (keep the braces as they are)
+#, machine
+	{files} in {folders}, {size} unpacked ({packed} to download)	{folders} ଫୋଲ୍ଡରରେ {files}, ଖୋଲିବା ପରେ {size} ({packed} ଡାଉନଲୋଡ୍ କରିବାକୁ)
+#. message or event log entry in the main window
 #. {error} = an error message (keep the braces as they are)
 #, machine
 	{file} could not be deleted from the disk: {error}	ଡିସ୍କରୁ {file} ଡିଲିଟ୍ ହୋଇପାରିଲା ନାହିଁ: {error}
@@ -9493,6 +10372,10 @@
 #. text in the Checksum window
 #, machine
 	{file} could not be read to check it	{file} ଯାଞ୍ଚ କରିବାକୁ ପଢ଼ାଯାଇପାରିଲା ନାହିଁ
+#. message or event log entry in the main window
+#. the Phones view: a file and the phone it comes from; {file} = its name, {device} = the phone's name
+#, machine
+	{file} from {device}	{device} ଠାରୁ {file}
 #. text in the Add Metalink window (a Metalink's files to download)
 #. why a Metalink can't be used: one of its files has no address DDM downloads from; {file} = that file's name
 #, machine
@@ -9548,6 +10431,10 @@
 #. Subscriptions window: when the selected subscription was checked, and when it will be next; {items} is "12 items", {last} and {next} a time of day (14:30) or a day
 #, machine
 	{items} · checked {last} · next {next}	{items} · ଯାଞ୍ଚ {last} · ପରବର୍ତ୍ତୀ {next}
+#. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. {size} = a file size such as "4.2 MB" (keep the braces as they are)
+#, machine
+	{kind}, {size}	{kind}, {size}
 #. text in the Download video window
 #. in the Subtitles list of Download video: {language} = a language's name; the site made these subtitles automatically (speech recognition)
 #, machine
@@ -9611,11 +10498,6 @@
 #. {name} = a file name (keep the braces as they are)
 #, machine
 	{name} isn't offered as {how}.	{name} {how} ଭାବରେ ପ୍ରଦାନ କରାଯାଇ ନାହିଁ।
-#. text in errors.rs
-#. error: a program chosen as a helper is too old; {name} = gallery-dl, {version} = its version, {oldest} = the oldest one DDM can use
-#. {name} = a file name; {version} = a version number (keep the braces as they are)
-#, machine
-	{name} {version} is too old: DDM needs {oldest} or newer	{name} {version} ବହୁତ ପୁରୁଣା: DDM କୁ {oldest} କିମ୍ବା ନୂଆ ଆବଶ୍ୟକ
 #. text in the Options window
 #. a number of connections the app learned by itself for a server
 #. {n} = a number (keep the braces as they are)
@@ -9626,8 +10508,9 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 	{n} more download complete	ଆଉ {n} ଡାଉନଲୋଡ୍ ସମ୍ପୂର୍ଣ୍ଣ
-#. text in playlistdlg.rs; text in the Site grabber window (Tasks → Run site grabber)
+#. text in playlistdlg.rs; text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...); text in the Site grabber window (Tasks → Run site grabber)
 #. in Download video for a playlist: how many videos are ticked, of how many
+#. in Download a post: how many of its photos and videos are ticked, of how many
 #. Site grabber: how many files are ticked, of how many found
 #. {n} = a number (keep the braces as they are)
 #, machine
@@ -9645,6 +10528,10 @@
 #. Statistics, in a tooltip: {percent} = a site's or a kind of file's share, like "12.5%"
 #, machine
 	{percent} of everything downloaded	ସମସ୍ତ ଡାଉନଲୋଡ୍ ହୋଇଥିବାର {percent}
+#. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. in Download a post: the post's name ("NASA - Webb's new picture"), then what it holds ("3 photos, 1 video")
+#, machine
+	{post}: {what}	{post}: {what}
 #. text in errors.rs
 #, machine
 	{problem} ({cause})	{problem} ({cause})
@@ -9656,6 +10543,14 @@
 #. Add torrent: what is ticked, then the free space on the drive it goes to; {selected} = "Selected: 3 files, 4.20 GB", {free} = a size
 #, machine
 	{selected}  ·  {free} free	{selected}  ·  {free} ଖାଲି
+#. text in ed2k.rs
+#. File Properties → Server: the eD2k server DDM is logged in to, with a "low ID" (other clients can't connect to DDM); {server} = its name and address
+#, machine
+	{server}, low ID	{server}, ନିମ୍ନ ଆଇଡି
+#. text in ed2k.rs
+#. File Properties → Server, for an eD2k download: {server} = the eD2k server (or that there is none); {sources} = the clients known to have the file; {peers} = how many DDM is connected to now
+#, machine
+	{server}; {sources} sources, {peers} connected	{server}; {sources}ଟି ଉତ୍ସ, {peers}ଟି ସଂଯୁକ୍ତ
 #. text in errors.rs
 #. a debrid service's error: too many requests; DDM waits and retries
 #, machine
@@ -9737,20 +10632,15 @@
 #, machine
 	{site} refused its automatic translation into {language}: the subtitles in {original} were saved instead.	{site} {language} ରେ ଏହାର ସ୍ୱୟଂଚାଳିତ ଅନୁବାଦ ପ୍ରତ୍ୟାଖ୍ୟାନ କଲା: ବଦଳରେ {original} ରେ ଥିବା ଉପଶୀର୍ଷକ ସାଇଭ୍ ହେଲା।
 #. text in the Download video window
-#. the Download video window and the browser's quality menu: the video's site refused yt-dlp's connection (HTTP 403 Forbidden), as TikTok does to an address for a while after many requests; {site} = the site's name (tiktok.com)
+#. the Download video window and the browser's quality menu: the video's site refused DDM's connection (HTTP 403 Forbidden), as TikTok does to an address for a while after many requests; {site} = the site's name (tiktok.com)
 #. {site} = a web site's name such as "example.com" (keep the braces as they are)
 #, machine
 	{site} refused the connection (HTTP 403 Forbidden). It may turn this address away for a while: try again in a few minutes. A video playing in your browser can still be saved from the Download video button over it.	{site} ସଂଯୋଗକୁ ପ୍ରତ୍ୟାଖ୍ୟାନ କଲା (HTTP 403 Forbidden)। ଏହା କିଛି ସମୟ ପାଇଁ ଏହି ଠିକଣାକୁ ପ୍ରତ୍ୟାଖ୍ୟାନ କରିପାରେ: କିଛି ମିନିଟ୍ ପରେ ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ। ଆପଣଙ୍କ ବ୍ରାଉଜରରେ ଚାଲୁଥିବା ଭିଡିଓକୁ ତା ଉପରେ ଥିବା “ଭିଡିଓ ଡାଉନଲୋଡ୍ କରନ୍ତୁ” ବଟନ୍ ଦ୍ୱାରା ଏବେ ବି ସେଭ୍ କରିହେବ।
 #. text in the Download video window
-#. the Download video window and the browser's quality menu: the video's site answered yt-dlp "too many requests" (HTTP 429); {site} = the site's name (tiktok.com)
+#. the Download video window and the browser's quality menu: the video's site answered DDM "too many requests" (HTTP 429); {site} = the site's name (tiktok.com)
 #. {site} = a web site's name such as "example.com" (keep the braces as they are)
 #, machine
 	{site} says it was asked too often (HTTP 429 Too Many Requests). Try again in a few minutes. A video playing in your browser can still be saved from the Download video button over it.	{site} କହୁଛି ଯେ ଏହାକୁ ବହୁତ ଥର ଅନୁରୋଧ କରାଯାଇଛି (HTTP 429 Too Many Requests)। କିଛି ମିନିଟ୍ ପରେ ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ। ଆପଣଙ୍କ ବ୍ରାଉଜରରେ ଚାଲୁଥିବା ଭିଡିଓକୁ ତା ଉପରେ ଥିବା “ଭିଡିଓ ଡାଉନଲୋଡ୍ କରନ୍ତୁ” ବଟନ୍ ଦ୍ୱାରା ଏବେ ବି ସେଭ୍ କରିହେବ।
-#. text in a download's Properties window
-#. File Properties → Server, for a video or a gallery: {site} the site's name ("youtube.com"), {tool} the program that looks the page up ("yt-dlp", "gallery-dl"; names, not translated)
-#. {site} = a web site's name such as "example.com" (keep the braces as they are)
-#, machine
-	{site}, through {tool}	{site}, {tool} ମାଧ୍ୟମରେ
 #. text in a download's Properties window
 #. {size} = a file size such as "4.2 MB"; {bytes} = a number of bytes (keep the braces as they are)
 #, machine
@@ -9764,12 +10654,17 @@
 #. {size} = a file size such as "4.2 MB" (keep the braces as they are)
 #, machine
 	{size} is too big for this {file_system} drive (files up to 4 GB)	ଏହି {file_system} ଡ୍ରାଇଭ୍ ପାଇଁ {size} ବହୁତ ବଡ଼ (4 GB ପର୍ଯ୍ୟନ୍ତ ଫାଇଲ୍)
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the details pane: a torrent's swarm and when it was checked; {swarm} "12 seeds, 40 peers", {when} "5 min ago"
+#, machine
+	{swarm}, checked {when}	{swarm}, {when} ରେ ଯାଞ୍ଚ ହୋଇଛି
 #. text in the download list (sizes, speeds, status)
 #. {s} = seconds (keep the braces as they are)
 #, machine
 	{s} sec	{s} ସେକେଣ୍ଡ
-#. text in library.rs; text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
+#. text in library.rs; text in phones.rs; text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. Library: how much of a video is left to watch; {time} is "23 min" or "1 h 5 min"
+#. how long a file from a phone still takes at its speed; {time} = "12 sec", "1 min 22 sec"
 #. time until the update's download ends; {time} like "1 min 22 sec"
 #. {time} = a time of day (keep the braces as they are)
 #, machine
@@ -9792,21 +10687,26 @@
 #, machine
 	{title}: not added: {error}	{title}: ଯୋଡ଼ାଯାଇନାହିଁ: {error}
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the empty view: how many torrents can be searched now; {torrents} "12,345 torrents"
+#. Search: how the index grows: {torrents} "12,345 torrents" found so far, {rate} "640 found an hour"
+#. {rate} = a speed such as "1.2 MB/sec" (keep the braces as they are)
 #, machine
-	{torrents} on this computer.	ଏହି କମ୍ପ୍ୟୁଟରରେ {torrents}।
+	{torrents} on this computer so far, {rate}.	ଏହି କମ୍ପ୍ୟୁଟରରେ ଏପର୍ଯ୍ୟନ୍ତ {torrents}। {rate}।
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: how many torrents the index holds; {torrents} "12,345 torrents"
+#, machine
+	{torrents} on this computer so far.	ଏହି କମ୍ପ୍ୟୁଟରରେ ଏପର୍ଯ୍ୟନ୍ତ {torrents}।
 #. text in the Scheduler window
 #. Scheduler → Data plan: this month's total against its cap, "12.4 GB of 20 GB"
 #, machine
 	{used} of {limit}	{limit}ରୁ {used}
 #. text in errors.rs
-#. an error: {what} (e.g. "ftps://", "Video pages (yt-dlp)") can't be held to the chosen network adapter yet, so it isn't sent; {adapter} its name
+#. an error: {what} (e.g. "ftps://") can't be held to the chosen network adapter yet, so it isn't sent; {adapter} its name
 #, machine
 	{what} can't go through a chosen network adapter ({adapter}) yet	{what} ଏପର୍ଯ୍ୟନ୍ତ ଏକ ଚୟନିତ ନେଟୱର୍କ ଆଡାପ୍ଟର ({adapter}) ମାଧ୍ୟମରେ ଯାଇପାରିବ ନାହିଁ
-#. text in gallerydlg.rs
-#. {error} = an error message (keep the braces as they are)
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the index is empty and the look for torrents waits; {why} the reason ("Waiting while downloads run")
 #, machine
-	{what} could not be installed: {error}	{what} ସ୍ଥାପିତ ହୋଇପାରିଲା ନାହିଁ: {error}
+	{why}. Torrents come into the index once it goes on.	{why}। ଏହା ଆରମ୍ଭ ହେଲେ ଟୋରେଣ୍ଟ୍ ଇଣ୍ଡେକ୍ସରେ ଯୋଡ଼ାଯିବ।
 #. text in the download list (sizes, speeds, status)
 #. a size that is only an estimate (a video sized from its bitrate and length, before it downloads), e.g. "~1.20 GB"; {size} is the size with its unit
 #. {size} = a file size such as "4.2 MB" (keep the braces as they are)
@@ -10683,6 +11583,7 @@ menu	&Keyboard shortcuts	କୀବୋର୍ଡ୍ ସର୍ଟକଟ୍(&K)
 #, machine
 menu	&Language...	ଭାଷା(&L)...
 #. menu command in the main window
+#. the drop target's menu → Size: its size on the screen
 #. View → Font: the download list's text larger, its rows taller
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
@@ -10703,6 +11604,11 @@ menu	&Link grabber...	ଲିଙ୍କ୍ &ଗ୍ରାବର୍...
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
 menu	&Look for torrents in the background	ପୃଷ୍ଠଭୂମିରେ ଟର୍ରେଣ୍ଟ୍ &ଖୋଜନ୍ତୁ
+#. menu command in the main window
+#. the drop target's menu → Size: its size on the screen
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#, machine
+menu	&Medium	ମଧ୍ୟମ(&M)
 #. menu command in the main window
 #. View → Font: the download list's text at the theme's own size (the default)
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
@@ -10774,12 +11680,18 @@ menu	&Scheduler and queues	ସିଡ୍ୟୁଲର୍ ଏବଂ କ୍ୟୁ(&S
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
 menu	&Season	&ସିଜନ୍
+#. menu command in the main window
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#. the trailing ... means it opens a window: keep it
+#, machine
+menu	&Settings...	ସେଟିଂସ୍(&S)...
 #. menu command in a download's progress window
 #. right-click menu of a download window's tab row: bring back the tabs taken off with "Hide tab"
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
 menu	&Show hidden tabs	ଲୁକ୍କାୟିତ ଟାବ୍‍ଗୁଡ଼ିକୁ ଦେଖାନ୍ତୁ(&S)
 #. menu command in the main window
+#. the drop target's menu → Size: its size on the screen
 #. View → Font: the download list's text smaller than the theme's
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
@@ -11136,9 +12048,9 @@ menu	High contrast	ଉଚ୍ଚ କଣ୍ଟ୍ରାଷ୍ଟ
 #, machine
 menu	It couldn't start: the log says why	ଏହା ଆରମ୍ଭ ହୋଇପାରିଲା ନାହିଁ: ଲଗ୍ କହୁଛି କାହିଁକି
 #. menu command in the main window
-#. View → Draw with: a greyed note under "… didn't start here"; why: the window stayed empty, so DDM started again with OpenGL
+#. View → Draw with: a greyed note under "… didn't start here"; why: the window stayed empty (10 seconds, longer while the computer was very busy), so DDM started again with OpenGL
 #, machine
-menu	Its first frame didn't show within 10 seconds	ଏହାର ପ୍ରଥମ ଫ୍ରେମ୍ 10 ସେକେଣ୍ଡ ମଧ୍ୟରେ ଦେଖାଗଲା ନାହିଁ
+menu	Its first frame didn't show in time	ଏହାର ପ୍ରଥମ ଫ୍ରେମ୍ ସମୟରେ ଦେଖାଗଲା ନାହିଁ
 #. menu command in the main window
 #. View → Draw with: a greyed note under "… didn't start here"; why: DDM crashed or was closed while starting with it
 #, machine
@@ -11249,6 +12161,11 @@ menu	options:pair	ଓପ୍ସନ୍ସ:ଯୋଡ଼ନ୍ତୁ
 #. the trailing ... means it opens a window: keep it
 #, machine
 menu	Other folder...	ଅନ୍ୟ ଫୋଲ୍ଡର୍...
+#. menu command in the main window
+#. the Phones node's right-click menu: opens Options → Remote's pairing window
+#. the trailing ... means it opens a window: keep it
+#, machine
+menu	Pair a phone...	ଏକ ଫୋନ୍ ଯୋଡ଼ନ୍ତୁ...
 #. menu command in the main window
 #. Send to: the phones paired with DDM (Options → Remote), whose page offers the file to save
 #, machine
@@ -11387,6 +12304,10 @@ menu	Show progress on the &taskbar button	&ଟାସ୍କବାର୍ ବଟନ
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
 menu	Show text &labels	ଟେକ୍ସଟ୍ &ଲେବଲ୍ ଦେଖାନ୍ତୁ
+#. menu command in the main window
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#, machine
+menu	Si&ze	ଆକାର(&Z)
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
