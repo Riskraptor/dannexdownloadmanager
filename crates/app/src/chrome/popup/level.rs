@@ -47,6 +47,7 @@ pub(in crate::chrome) fn popup_level<C: Clone>(
     // menu's window is created visible.)
     let mut styled = false;
     ctx.show_viewport_immediate(vid, builder, |ui, _| {
+        crate::instant::input_in(ui);
         // Made a menu window in its own pass, before anything is drawn in it (style_popup).
         styled = style_popup(&title, PopupLook::Menu);
         // What happens in this window, for popup() and keyboard(), which run in the parent's

@@ -327,6 +327,7 @@ fn encode(
         #[serde(skip_serializing_if = "Vec::is_empty")]
         unanswered: Vec<PathBuf>,
     }
+    crate::instant::slow("the download list encoded");
     // The secrets as the disk keeps them: keychain references, or sealed (secrets.rs, #44).
     let settings = &settings.for_disk();
     crate::secrets::prepared(|| {

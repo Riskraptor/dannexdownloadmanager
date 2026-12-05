@@ -310,7 +310,7 @@ impl SiteGrabDlg {
         };
         let running = self.running && !matches!(s.phase, Phase::Ended(_));
         let x = if running {
-            crate::torrentdlg::spinner(ui, pos2(winui::mx(o.x + 20.0), o.y + 76.0), 6.0);
+            crate::loading::spinner(ui, pos2(winui::mx(o.x + 20.0), o.y + 76.0), 6.0);
             34.0
         } else {
             14.0

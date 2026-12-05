@@ -1,6 +1,6 @@
-//! The desktop's look: dark or light, its accent colour and higher contrast. Linux: the
-//! freedesktop portal, followed on threads of their own, with the theme settings
-//! (`theme_settings`) when it can't say; macOS: System Settings' accent colour.
+//! The desktop's look: dark or light, its accent colour, higher contrast and less motion. Linux:
+//! the freedesktop portal, followed on threads of their own, with the theme settings
+//! (`theme_settings`) when it can't say; macOS: System Settings' accent colour and Reduce motion.
 
 #[cfg(target_os = "macos")]
 use std::process::Command;
@@ -267,6 +267,118 @@ fn mac_accent_color(n: Option<i32>) -> egui::Color32 {
     }
 }
 
+/// `win32::animation_effects`: whether the windows' insides may move, false when the desktop asks
+/// for less motion (crate::loading). Linux: the freedesktop portal's `reduced-motion` where it
+/// has one, and the desktops' own settings it passes on (GNOME's `enable-animations`, KDE's
+/// `AnimationDurationFactor` at 0), read on a thread of their own that follows their changes;
+/// on until the portal answers. macOS: System Settings → Accessibility → Display → Reduce motion
+/// (`defaults read com.apple.universalaccess reduceMotion`), asked on a thread of its own every
+/// 2 s (crate::launch::Asked), on until it answers.
+pub fn animation_effects() -> bool {
+    #[cfg(target_os = "linux")]
+    {
+        use std::sync::atomic::Ordering;
+        static WATCH: std::sync::Once = std::sync::Once::new();
+        WATCH.call_once(|| {
+            let _ = std::thread::Builder::new()
+                .name("desktop-motion".into())
+                .spawn(watch_motion);
+        });
+        !REDUCED_MOTION.load(Ordering::Relaxed)
+    }
+    #[cfg(target_os = "macos")]
+    {
+        use std::time::Duration;
+        static SAID: std::sync::LazyLock<crate::launch::Asked<(), bool>> =
+            std::sync::LazyLock::new(Default::default);
+        let reduced = SAID.get(&(), Duration::from_secs(2), Duration::ZERO, None, |_| {
+            crate::launch::output_within(
+                Command::new("defaults").args(["read", "com.apple.universalaccess", "reduceMotion"]),
+                Duration::from_secs(2),
+            )
+            .is_some_and(|out| String::from_utf8_lossy(&out.stdout).trim() == "1")
+        });
+        !reduced.unwrap_or(false)
+    }
+    #[cfg(not(any(target_os = "linux", target_os = "macos")))]
+    {
+        true
+    }
+}
+
+/// The desktop asks for less motion (the portal's answers, [`animation_effects`]).
+#[cfg(target_os = "linux")]
+static REDUCED_MOTION: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// The settings that say less motion, as the portal passes them on: (namespace, key).
+#[cfg(target_os = "linux")]
+const MOTION_KEYS: [(&str, &str); 3] = [
+    ("org.freedesktop.appearance", "reduced-motion"),
+    ("org.gnome.desktop.interface", "enable-animations"),
+    ("org.kde.kdeglobals.KDE", "AnimationDurationFactor"),
+];
+
+/// Reads the motion settings from the portal and follows their changes (its thread's body).
+#[cfg(target_os = "linux")]
+fn watch_motion() {
+    use std::sync::atomic::Ordering;
+    let mut said = [false; MOTION_KEYS.len()];
+    let mut set = |at: usize, v: &zbus::zvariant::Value| {
+        said[at] = motion_reduced(MOTION_KEYS[at].1, v);
+        REDUCED_MOTION.store(said.iter().any(|s| *s), Ordering::Relaxed);
+    };
+    let mut watch = || -> zbus::Result<()> {
+        let conn = zbus::blocking::Connection::session()?;
+        let portal = zbus::blocking::Proxy::new(
+            &conn,
+            "org.freedesktop.portal.Desktop",
+            "/org/freedesktop/portal/desktop",
+            "org.freedesktop.portal.Settings",
+        )?;
+        let changes = portal.receive_signal("SettingChanged")?;
+        for (at, key) in MOTION_KEYS.iter().enumerate() {
+            let now: zbus::Result<zbus::zvariant::OwnedValue> = portal
+                .call("ReadOne", key)
+                .or_else(|_| portal.call("Read", key));
+            if let Ok(now) = now {
+                set(at, &now);
+            }
+        }
+        for change in changes {
+            let (namespace, name, value): (String, String, zbus::zvariant::OwnedValue) =
+                change.body().deserialize()?;
+            if let Some(at) = MOTION_KEYS
+                .iter()
+                .position(|(n, k)| *n == namespace && *k == name)
+            {
+                set(at, &value);
+            }
+        }
+        Ok(())
+    };
+    if let Err(e) = watch() {
+        tracing::info!("desktop motion: no answer from the portal ({e})");
+    }
+}
+
+/// Whether a motion setting's value (`key` of [`MOTION_KEYS`]) asks for less motion, unwrapped
+/// from the variants `Read` adds: `reduced-motion` 1, `enable-animations` false, a duration
+/// factor of 0 (KDE passes it as text).
+#[cfg(target_os = "linux")]
+fn motion_reduced(key: &str, v: &zbus::zvariant::Value) -> bool {
+    use zbus::zvariant::Value;
+    match v {
+        Value::Value(inner) => motion_reduced(key, inner),
+        Value::Bool(on) => key == "enable-animations" && !on,
+        Value::U32(n) => key == "reduced-motion" && *n == 1,
+        Value::F64(f) => key == "AnimationDurationFactor" && *f <= 0.0,
+        Value::Str(s) => {
+            key == "AnimationDurationFactor" && s.trim().parse::<f64>().is_ok_and(|f| f <= 0.0)
+        }
+        _ => false,
+    }
+}
+
 /// The portal's `color-scheme` number (0 no preference, 1 dark, 2 light), unwrapped from the
 /// variants `Read` adds around it.
 #[cfg(target_os = "linux")]
@@ -291,5 +403,22 @@ mod tests {
             Some(2)
         );
         assert_eq!(super::color_scheme(&Value::Str("dark".into())), None);
+    }
+
+    /// Less motion as each desktop says it, wrapped or not; anything else is motion as usual.
+    #[test]
+    fn motion_settings_say_less_motion() {
+        use super::motion_reduced;
+        assert!(motion_reduced("reduced-motion", &Value::U32(1)));
+        assert!(!motion_reduced("reduced-motion", &Value::U32(0)));
+        assert!(motion_reduced(
+            "enable-animations",
+            &Value::Value(Box::new(Value::Bool(false)))
+        ));
+        assert!(!motion_reduced("enable-animations", &Value::Bool(true)));
+        assert!(motion_reduced("AnimationDurationFactor", &Value::Str("0".into())));
+        assert!(motion_reduced("AnimationDurationFactor", &Value::F64(0.0)));
+        assert!(!motion_reduced("AnimationDurationFactor", &Value::Str("0.5".into())));
+        assert!(!motion_reduced("enable-animations", &Value::U32(0)));
     }
 }

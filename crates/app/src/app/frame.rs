@@ -13,6 +13,9 @@ impl eframe::App for App {
     fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         // DDM's own work: not counted as the graphics API's time to its first frame (#280).
         crate::renderer::own_work_begin();
+        // A click or a key in this pass is an action, timed until its result shows (instant.rs).
+        crate::instant::pass_begin(ctx);
+        let _pass = crate::instant::WindowPass::enter();
         let stats = crate::framestats::begin();
         self.tick(ctx);
         crate::framestats::logic_done(stats);
@@ -321,6 +324,7 @@ impl App {
                 None => {
                     opens = true;
                     crate::starttime::taken(&inc.cmd, inc.at);
+                    crate::instant::command(&inc.cmd, inc.at);
                     self.handle_command(inc.cmd, ctx);
                 }
             }

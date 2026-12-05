@@ -168,6 +168,7 @@ pub fn keep_theme(
     if sent.is_some() && !shown {
         ctx.send_viewport_cmd_to(vid, egui::ViewportCommand::Visible(true));
         ctx.data_mut(|d| d.insert_temp(shown_key, true));
+        crate::instant::window_shown(title);
         // A dialog's: how long from being asked for to being shown (#3: a download handed over
         // shows Download File Info at once).
         if let Some(at) = ctx.data(|d| d.get_temp::<std::time::Instant>(key.with("asked-at"))) {
@@ -409,6 +410,7 @@ pub(super) fn dialog_window<T>(
     }
     crate::crash::window(id);
     let out = ctx.show_viewport_immediate(vid, builder, |ui, _| {
+        crate::instant::input_in(ui);
         // Painted in the pass that closes it too (see close_requested).
         let close = close_requested(ui);
         let out = egui::CentralPanel::no_frame()

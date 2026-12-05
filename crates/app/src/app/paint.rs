@@ -849,6 +849,7 @@ impl App {
     pub(super) fn paint_frame(&mut self, ui: &mut Ui, _frame: &mut eframe::Frame) {
         // The freeze watchdog times every frame's drawing, as it times its logic (crash.rs).
         crate::crash::frame_begin();
+        let _pass = crate::instant::WindowPass::enter();
         // MDM_FRAME_STATS: what this pass costs and why it came (framestats.rs).
         let stats = crate::framestats::begin();
         // A lost graphics device is noticed before this frame paints (renderer.rs).
@@ -937,6 +938,7 @@ impl App {
         self.dialogs(&ctx);
         drop(_dialogs);
         crate::framestats::pass_done(&ctx, stats);
+        crate::instant::pass_end();
         crate::crash::frame_end();
         crate::renderer::frame_done(&ctx);
     }

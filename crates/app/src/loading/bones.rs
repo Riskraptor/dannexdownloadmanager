@@ -1,0 +1,254 @@
+//! Bones: the places of what is coming, in a quiet fill, with the sheen that sweeps across them
+//! from the reading edge and rests (one sheen for the whole window, so every bone in it moves
+//! together).
+
+use std::time::Duration;
+
+use egui::{Color32, Painter, Rect, Ui, pos2};
+
+use super::{FRAME, reduced};
+
+/// One sweep of the sheen across the window (seconds), then its rest.
+const SWEEP: f64 = 1.2;
+const REST: f64 = 0.7;
+/// The sheen's half width: its glow fades out over this many points on each side.
+const HALF: f32 = 110.0;
+/// How much of the text colour a bone takes into its surface's, and the sheen's middle.
+const BONE: f32 = 0.085;
+const GLOW: f32 = 0.17;
+/// Rows a skeleton list draws at most (the ones below would only be the same again).
+const MOST_ROWS: usize = 14;
+
+/// `a` with `t` of `b` mixed in.
+fn mix(a: Color32, b: Color32, t: f32) -> Color32 {
+    let m = |x: u8, y: u8| (x as f32 + (y as f32 - x as f32) * t).round() as u8;
+    Color32::from_rgb(m(a.r(), b.r()), m(a.g(), b.g()), m(a.b(), b.b()))
+}
+
+/// A bone's fill on `surface` (the Library's empty pictures share it).
+pub fn bone_fill(surface: Color32) -> Color32 {
+    mix(surface, crate::theme::colors().text, BONE)
+}
+
+/// How far the sheen is through its sweep at `time` (seconds), eased in and out; None while it
+/// rests.
+pub(super) fn sweep_at(time: f64) -> Option<f32> {
+    let t = time.rem_euclid(SWEEP + REST);
+    if t >= SWEEP {
+        return None;
+    }
+    let p = (t / SWEEP) as f32;
+    Some(p * p * (3.0 - 2.0 * p))
+}
+
+/// Where the sheen's middle is now (a screen x), None while it rests or with less motion; asks
+/// for the frame that moves it (the end of its rest while it rests).
+fn sheen(ui: &Ui) -> Option<f32> {
+    if reduced() {
+        return None;
+    }
+    let time = ui.input(|i| i.time);
+    let Some(p) = sweep_at(time) else {
+        let left = (SWEEP + REST) - time.rem_euclid(SWEEP + REST);
+        ui.ctx()
+            .request_repaint_after(Duration::from_secs_f64(left.max(0.0)).max(FRAME));
+        return None;
+    };
+    ui.ctx().request_repaint_after(FRAME);
+    let area = ui.ctx().content_rect();
+    let span = area.width() + 2.0 * HALF;
+    Some(if crate::i18n::rtl() {
+        area.right() + HALF - p * span
+    } else {
+        area.left() - HALF + p * span
+    })
+}
+
+/// Draws bones (screen rects) on `surface`, faded in by `alpha` (0 to 1, `loading::shown`),
+/// with the sheen across them.
+pub fn bones(
+    ui: &Ui,
+    p: &Painter,
+    surface: Color32,
+    alpha: f32,
+    rects: impl IntoIterator<Item = Rect>,
+) {
+    let text = crate::theme::colors().text;
+    let alpha = alpha.clamp(0.0, 1.0);
+    let base = mix(surface, mix(surface, text, BONE), alpha);
+    let glow = mix(surface, mix(surface, text, GLOW), alpha);
+    let sheen = sheen(ui);
+    for rc in rects {
+        paint(p, rc, base, glow, sheen);
+    }
+}
+
+/// A bone's corners: a line of text's round ends, an icon's small corners, a picture's as the
+/// Library rounds its own.
+fn radius(h: f32) -> f32 {
+    if h <= 12.0 {
+        h / 2.0
+    } else if h <= 24.0 {
+        3.0
+    } else {
+        6.0
+    }
+}
+
+/// One bone, and the sheen over it where it passes (inside its rounded ends).
+fn paint(p: &Painter, rc: Rect, base: Color32, glow: Color32, sheen: Option<f32>) {
+    let radius = radius(rc.height());
+    p.rect_filled(rc, radius, base);
+    let Some(s) = sheen else { return };
+    let (l, r) = (
+        (rc.left() + radius).max(s - HALF),
+        (rc.right() - radius).min(s + HALF),
+    );
+    if r <= l {
+        return;
+    }
+    const STEPS: u32 = 8;
+    let mut mesh = egui::Mesh::default();
+    for k in 0..=STEPS {
+        let x = l + (r - l) * k as f32 / STEPS as f32;
+        let d = ((x - s) / HALF).clamp(-1.0, 1.0);
+        let g = 0.5 * (1.0 + (std::f32::consts::PI * d).cos());
+        let c = mix(base, glow, g);
+        mesh.colored_vertex(pos2(x, rc.top()), c);
+        mesh.colored_vertex(pos2(x, rc.bottom()), c);
+        if k > 0 {
+            let i = 2 * k;
+            mesh.add_triangle(i - 2, i - 1, i);
+            mesh.add_triangle(i - 1, i, i + 1);
+        }
+    }
+    p.add(egui::Shape::mesh(mesh));
+}
+
+/// A column of a skeleton row ([`rows`]).
+#[derive(Clone, Copy, Debug)]
+pub struct Col {
+    /// From the row's leading edge (its trailing edge with `from_end`) to the bone.
+    at: f32,
+    /// The bone's width (at most, for a line of text: it varies from row to row).
+    w: f32,
+    /// Its height; 0: a line of text's, from the row's height.
+    h: f32,
+    from_end: bool,
+    vary: bool,
+}
+
+impl Col {
+    /// A line of text at most `w` wide, `x` from the row's leading edge; its width varies from
+    /// row to row, as names do.
+    pub const fn text(x: f32, w: f32) -> Col {
+        Col {
+            at: x,
+            w,
+            h: 0.0,
+            from_end: false,
+            vary: true,
+        }
+    }
+
+    /// An icon's square, `size` wide, `x` from the row's leading edge.
+    pub const fn icon(x: f32, size: f32) -> Col {
+        Col {
+            at: x,
+            w: size,
+            h: size,
+            from_end: false,
+            vary: false,
+        }
+    }
+
+    /// A short value (a size, a count) `w` wide, ending `inset` before the row's trailing edge.
+    pub const fn end(inset: f32, w: f32) -> Col {
+        Col {
+            at: inset,
+            w,
+            h: 0.0,
+            from_end: true,
+            vary: false,
+        }
+    }
+}
+
+/// How much of its width a line of text takes in row `i`, column `c`: a fixed pattern, so the
+/// rows look like names of different lengths and stay put from frame to frame.
+fn varied(i: usize, c: usize) -> f32 {
+    const PATTERN: [f32; 8] = [0.82, 0.55, 0.7, 0.92, 0.62, 0.76, 0.5, 0.88];
+    PATTERN[(i + c * 3) % PATTERN.len()]
+}
+
+/// The bones of skeleton rows filling `area` (a screen rect; rows `row_h` apart from its top),
+/// each with `cols`, and how strong each row is: the rows fade towards the bottom (more of the
+/// same coming). `rtl`: leading edges on the right.
+pub(super) fn row_bones(
+    area: Rect,
+    row_h: f32,
+    cols: &[Col],
+    rtl: bool,
+) -> Vec<(Rect, f32)> {
+    if row_h <= 0.0 || area.width() <= 0.0 {
+        return Vec::new();
+    }
+    let n = ((area.height() / row_h).floor() as usize).min(MOST_ROWS);
+    let text_h = (row_h * 0.4).clamp(6.0, 10.0).round();
+    let mut out = Vec::with_capacity(n * cols.len());
+    for i in 0..n {
+        let strength = 1.0 - 0.55 * i as f32 / (n.max(2) - 1) as f32;
+        let mid = area.top() + i as f32 * row_h + row_h / 2.0;
+        for (c, col) in cols.iter().enumerate() {
+            let h = if col.h > 0.0 { col.h } else { text_h };
+            let w = if col.vary {
+                (col.w * varied(i, c)).round()
+            } else {
+                col.w
+            };
+            // English: from the left edge (or to the right one); mirrored in RTL.
+            let left = if col.from_end {
+                area.width() - col.at - w
+            } else {
+                col.at
+            };
+            let x = if rtl {
+                area.right() - left - w
+            } else {
+                area.left() + left
+            };
+            let rc = Rect::from_min_max(
+                pos2(x, (mid - h / 2.0).round()),
+                pos2(x + w, (mid - h / 2.0).round() + h),
+            )
+            .intersect(area);
+            if rc.width() > 0.0 && rc.height() > 0.0 {
+                out.push((rc, strength));
+            }
+        }
+    }
+    out
+}
+
+/// Skeleton rows filling `area` (a screen rect, the list's inside): each row `row_h` tall with
+/// the bones of `cols`, on `surface`, faded in by `alpha`.
+pub fn rows(
+    ui: &Ui,
+    p: &Painter,
+    area: Rect,
+    row_h: f32,
+    cols: &[Col],
+    surface: Color32,
+    alpha: f32,
+) {
+    let text = crate::theme::colors().text;
+    let alpha = alpha.clamp(0.0, 1.0);
+    let sheen = sheen(ui);
+    let p = p.with_clip_rect(p.clip_rect().intersect(area));
+    for (rc, strength) in row_bones(area, row_h, cols, crate::i18n::rtl()) {
+        let a = alpha * strength;
+        let base = mix(surface, mix(surface, text, BONE), a);
+        let glow = mix(surface, mix(surface, text, GLOW), a);
+        paint(&p, rc, base, glow, sheen);
+    }
+}

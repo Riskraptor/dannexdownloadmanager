@@ -55,7 +55,11 @@ impl App {
         if let Some(c) = self.library.paint(ui, outer) {
             *chosen = Some((Cmd::Library(c), None));
         }
-        let downloads = self.library.snapshot().downloads;
+        let snap = self.library.snapshot();
+        if !snap.media.is_empty() {
+            crate::instant::result_once("the Library's tiles drawn");
+        }
+        let downloads = snap.downloads;
         if self.status_strip(ui, o, w, h, downloads) {
             *chosen = Some((Cmd::ClearFilters, None));
         }

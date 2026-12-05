@@ -332,7 +332,7 @@ impl PlaylistView {
         let line_y = o.y + 70.0;
         let n = self.entries.len();
         let status = if self.listing.is_some() {
-            crate::torrentdlg::spinner(ui, pos2(o.x + 18.0, line_y - 4.0), 6.0);
+            crate::loading::spinner(ui, pos2(o.x + 18.0, line_y - 4.0), 6.0);
             match self.total {
                 Some(t) => crate::i18n::fmt(
                     // i18n: in Download video, while a playlist is listed: {n} videos listed so far, {total} in all

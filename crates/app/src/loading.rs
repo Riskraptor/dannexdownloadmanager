@@ -1,0 +1,203 @@
+//! Loading, shown (2.3, item 27): what a window draws while something it asked for is on its way,
+//! in one calm motion for all of them.
+//!
+//! - A wait whose shape is known (a list's rows, the Library's tiles, a panel's lines) draws
+//!   **bones**: the places of what is coming, in a quiet fill, with a soft sheen that sweeps
+//!   across them from the reading edge and rests ([`bones`], [`rows`]).
+//! - A wait whose progress is known draws a bar that glides to it ([`glide`]); one with neither,
+//!   the moving bar (`winui::progress_bar` with no fraction) or the small ring ([`spinner`]).
+//! - What arrives after a wait fades in ([`arrived`]); what was there already doesn't.
+//! - A wait shorter than [`SHOW_AFTER`] shows nothing ([`shown`]): an answer that comes at once
+//!   never flashes a sign.
+//! - The system's ask for less motion ([`reduced`]: Windows' "Animation effects" off, GNOME's,
+//!   KDE's or macOS's own): the bones stand still, the ring stops turning, nothing fades or
+//!   glides, and no frame is asked for to move them. What each sign means stays.
+//! - A frame is asked for only while a moving sign is drawn, [`FRAME`] apart: a window that
+//!   waits for nothing draws nothing more.
+
+mod bones;
+
+use std::sync::{Mutex, OnceLock};
+use std::time::{Duration, Instant};
+
+use egui::{Id, Ui};
+
+pub use self::bones::{Col, bone_fill, bones, rows};
+
+/// Frames a moving sign asks for: 30 a second. A calm sweep needs no more, and a window that
+/// waits costs half the frames of a free-running one.
+pub const FRAME: Duration = Duration::from_millis(33);
+
+/// A wait shorter than this shows nothing.
+pub const SHOW_AFTER: Duration = Duration::from_millis(150);
+
+/// A sign that shows, and content that arrives, fades in over this long.
+pub const FADE_IN: Duration = Duration::from_millis(180);
+
+/// A known progress glides to its new value over this long (seconds).
+const GLIDE: f32 = 0.25;
+
+/// The system asks for less motion. Asked of it again every 2 s (a switch in Settings is
+/// followed); `MDM_REDUCE_MOTION=1` (or `0`) says so instead, for the tests and screenshots.
+pub fn reduced() -> bool {
+    static FORCED: OnceLock<Option<bool>> = OnceLock::new();
+    let forced = *FORCED.get_or_init(|| {
+        std::env::var("MDM_REDUCE_MOTION")
+            .ok()
+            .map(|v| !v.is_empty() && v != "0")
+    });
+    if let Some(f) = forced {
+        return f;
+    }
+    static LAST: Mutex<Option<(Instant, bool)>> = Mutex::new(None);
+    let mut last = LAST
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    if let Some((at, v)) = *last
+        && at.elapsed() < Duration::from_secs(2)
+    {
+        return v;
+    }
+    #[cfg(windows)]
+    let animates = crate::win32::animation_effects();
+    #[cfg(unix)]
+    let animates = crate::unix::animation_effects();
+    *last = Some((Instant::now(), !animates));
+    !animates
+}
+
+/// Keeps a moving sign moving: its next frame asked for, [`FRAME`] from now (none with less
+/// motion: it stands).
+pub fn keep_moving(ui: &Ui) {
+    if !reduced() {
+        ui.ctx().request_repaint_after(FRAME);
+    }
+}
+
+/// When a wait began, and the pass it was last drawn in (a wait not drawn for a pass is over:
+/// the next one starts from nothing).
+#[derive(Clone, Copy)]
+struct Since {
+    at: Instant,
+    pass: u64,
+}
+
+/// A wait, shown: None while it is younger than [`SHOW_AFTER`] (nothing drawn; a frame is asked
+/// for when it would show), then how far its signs have faded in, 0 to 1 over [`FADE_IN`] (1
+/// at once with less motion). `waiting` false ends it; so does a pass that doesn't ask.
+pub fn shown(ui: &Ui, id: Id, waiting: bool) -> Option<f32> {
+    let ctx = ui.ctx();
+    let key = id.with("loading-since");
+    if !waiting {
+        ctx.data_mut(|d| d.remove::<Since>(key));
+        return None;
+    }
+    let now = Instant::now();
+    let pass = ctx.cumulative_pass_nr();
+    let since = ctx.data_mut(|d| {
+        let s = d.get_temp_mut_or_insert_with(key, || Since { at: now, pass });
+        if s.pass + 1 < pass {
+            s.at = now;
+        }
+        s.pass = pass;
+        s.at
+    });
+    let waited = now.saturating_duration_since(since);
+    shown_after(waited, reduced()).or_else(|| {
+        ctx.request_repaint_after(SHOW_AFTER.saturating_sub(waited));
+        None
+    })
+}
+
+/// [`shown`]'s answer for a wait `waited` long.
+fn shown_after(waited: Duration, reduced: bool) -> Option<f32> {
+    if waited < SHOW_AFTER {
+        return None;
+    }
+    if reduced {
+        return Some(1.0);
+    }
+    Some(((waited - SHOW_AFTER).as_secs_f32() / FADE_IN.as_secs_f32()).min(1.0))
+}
+
+/// Content `id` drawn now, `ready` or still on its way: how much of it shows, 0 to 1. Content
+/// that was waited for (drawn while not ready before) fades in over [`FADE_IN`] from the pass it
+/// came; content ready the first time it is drawn shows at once, as with less motion.
+pub fn arrived(ui: &Ui, id: Id, ready: bool) -> f32 {
+    #[derive(Clone, Copy)]
+    enum Seen {
+        Waiting,
+        Came(Instant),
+    }
+    let ctx = ui.ctx();
+    let key = id.with("loading-arrived");
+    if !ready {
+        ctx.data_mut(|d| d.insert_temp(key, Seen::Waiting));
+        return 0.0;
+    }
+    let seen = ctx.data_mut(|d| d.get_temp::<Seen>(key));
+    let came = match seen {
+        None => return 1.0,
+        Some(Seen::Waiting) => {
+            if reduced() {
+                ctx.data_mut(|d| d.remove::<Seen>(key));
+                return 1.0;
+            }
+            let now = Instant::now();
+            ctx.data_mut(|d| d.insert_temp(key, Seen::Came(now)));
+            now
+        }
+        Some(Seen::Came(at)) => at,
+    };
+    let t = came.elapsed().as_secs_f32() / FADE_IN.as_secs_f32();
+    if t >= 1.0 {
+        ctx.data_mut(|d| d.remove::<Seen>(key));
+        return 1.0;
+    }
+    ctx.request_repaint_after(FRAME);
+    t
+}
+
+/// A known progress (`target`, 0 to 1), as its bar draws it now: gliding to a new value over
+/// [`GLIDE`], or there at once with less motion (and when it goes back: a new transfer).
+pub fn glide(ui: &Ui, id: Id, target: f32) -> f32 {
+    let target = target.clamp(0.0, 1.0);
+    let ctx = ui.ctx();
+    let key = id.with("loading-glide");
+    let now = ctx.animate_value_with_time(key, target, if reduced() { 0.0 } else { GLIDE });
+    if now > target {
+        return ctx.animate_value_with_time(key, target, 0.0);
+    }
+    now
+}
+
+/// A small turning ring at `center`: a wait with neither a shape nor a progress to show (a
+/// status line's). Turns at [`FRAME`]s; stands still with less motion.
+pub fn spinner(ui: &Ui, center: egui::Pos2, radius: f32) {
+    use egui::{Stroke, pos2};
+    let still = reduced();
+    let t = if still {
+        0.0
+    } else {
+        ui.input(|i| i.time) as f32
+    };
+    let start = t * 5.0 - std::f32::consts::FRAC_PI_2;
+    let n = 24;
+    let points: Vec<egui::Pos2> = (0..=n)
+        .map(|k| {
+            let a = start + k as f32 / n as f32 * std::f32::consts::PI * 1.5;
+            pos2(center.x + radius * a.cos(), center.y + radius * a.sin())
+        })
+        .collect();
+    let p = ui.painter();
+    p.circle_stroke(
+        center,
+        radius,
+        Stroke::new(2.0, crate::theme::colors().table_line),
+    );
+    p.line(points, Stroke::new(2.0, crate::winui::accent()));
+    keep_moving(ui);
+}
+
+#[cfg(test)]
+mod tests;

@@ -87,6 +87,7 @@ impl App {
             &mut self.icons,
             &tip,
         );
+        crate::instant::rows_drawn(&ids);
         if self.list.has_keys() {
             self.tree_keys = false;
         }

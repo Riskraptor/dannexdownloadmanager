@@ -261,6 +261,16 @@ pub fn show(
         }
     }
 
+    // The answer to the text searched now is drawn below: the search's result (instant.rs).
+    if let (Some(sh), Some(_)) = (&shared, &st.searched)
+        && sh
+            .shared
+            .answer
+            .as_ref()
+            .is_some_and(|a| a.generation == st.generation)
+    {
+        crate::instant::result_once("the search's answer drawn");
+    }
     // The body: the results and the selected one's details, or what to do.
     let status = Rect::from_min_max(pos2(rect.left(), rect.bottom() - STATUS_H), rect.max);
     let body = Rect::from_min_max(

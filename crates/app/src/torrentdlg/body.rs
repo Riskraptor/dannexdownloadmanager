@@ -95,7 +95,7 @@ impl TorrentDialog {
         // Status: looking up (with a spinner and the seconds) / name and size / what went wrong.
         let line = o.y + 50.0;
         if busy {
-            spinner(ui, pos2(o.x + 18.0, line - 4.0), 6.0);
+            crate::loading::spinner(ui, pos2(o.x + 18.0, line - 4.0), 6.0);
             let secs = self.started.map_or(0, |s| s.elapsed().as_secs());
             let msg = if self.from_magnet {
                 crate::i18n::fmt(

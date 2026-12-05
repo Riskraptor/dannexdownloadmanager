@@ -108,7 +108,7 @@ impl TorrentDialog {
             };
             let progress = self.progress.as_ref().filter(|_| self.from_magnet);
             let Some(progress) = progress else {
-                spinner(ui, pos2(c.x, c.y - 14.0), 12.0);
+                crate::loading::spinner(ui, pos2(c.x, c.y - 14.0), 12.0);
                 centred(
                     crate::i18n::t("Reading the file list..."),
                     c.y + 22.0,
@@ -118,7 +118,7 @@ impl TorrentDialog {
             };
             // A magnet (#92): what is happening, where the peers come from, and after a while
             // without one, what may be wrong.
-            spinner(ui, pos2(c.x, c.y - 34.0), 12.0);
+            crate::loading::spinner(ui, pos2(c.x, c.y - 34.0), 12.0);
             let secs = self.started.map_or(0, |s| s.elapsed().as_secs());
             let (now, sources, hint) = lookup_lines(&progress.status(), secs);
             centred(&now, c.y + 2.0, winui::TEXT());
