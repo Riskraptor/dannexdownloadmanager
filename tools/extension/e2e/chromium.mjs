@@ -95,7 +95,7 @@ export async function chromium(bin, profile, dl, page, ready) {
     await ready();
     let trace = async () => "";
     if (process.env.E2E_DEBUG) {
-      // Every downloads / native call the extension makes, with its result (E2E_DEBUG).
+      // Every downloads / host call the extension makes, with its result (E2E_DEBUG).
       const { sessionId: s } = await cdp.send("Target.attachToTarget", { targetId: sw.targetId, flatten: true });
       await cdp.send("Runtime.evaluate", { expression: `
         globalThis.trace = []; const t0 = Date.now();
@@ -107,6 +107,20 @@ export async function chromium(bin, profile, dl, page, ready) {
                                      e => { trace.push([Date.now() - t0, n + " err", e.message]); throw e; }); };
           }
         }
+        // The host's messages on the open port too (port.js), what it says by itself, and the
+        // port closing.
+        if (typeof hostMessage === "function") {
+          const hostAsk = hostMessage;
+          hostMessage = (sent, ms) => { trace.push([Date.now() - t0, "host", JSON.stringify(sent).slice(0, 300)]);
+            return hostAsk(sent, ms).then(r => { trace.push([Date.now() - t0, "host ok", JSON.stringify(r).slice(0, 80)]); return r; },
+                                          e => { trace.push([Date.now() - t0, "host err", e.message]); throw e; }); };
+          const heard = portMessage;
+          portMessage = (m) => { if (m && m.push) trace.push([Date.now() - t0, "push", JSON.stringify(m).slice(0, 140)]); return heard(m); };
+          const dropped = portDropped;
+          portDropped = (p, e) => { trace.push([Date.now() - t0, "port closed", (e && e.message) || "", portBye]); return dropped(p, e); };
+        }
+        // What the pages (video.js, page.js) ask the background.
+        chrome.runtime.onMessage.addListener((m, from) => void trace.push([Date.now() - t0, "page", JSON.stringify(m).slice(0, 160), from.frameId]));
         chrome.downloads.onCreated.addListener(d => trace.push([Date.now() - t0, "created", d.url, d.filename]));
         chrome.downloads.onChanged.addListener(d => trace.push([Date.now() - t0, "changed", JSON.stringify(d).slice(0, 140)]));
         "ok"` }, s);
@@ -247,7 +261,13 @@ export async function chromium(bin, profile, dl, page, ready) {
         if (r.exceptionDetails) throw new Error(`evaluate: ${r.exceptionDetails.text} ${expression}`);
         return r.result.value;
       };
-      return { evaluate: ev, close: () => cdp.send("Target.closeTarget", { targetId: tid }).catch(() => {}) };
+      // Closed once the browser no longer lists it: `pages` right after (keys counts the tabs
+      // before a click) doesn't count a tab still closing.
+      const close = async () => {
+        await cdp.send("Target.closeTarget", { targetId: tid }).catch(() => {});
+        await until("the tab closed", 5000, async () => !(await cdp.send("Target.getTargets")).targetInfos.some((x) => x.targetId === tid)).catch(() => {});
+      };
+      return { evaluate: ev, close };
     };
     // The tab's requests to `hosts` (http and https) answered here, never by the network:
     // `respond(url)` gives { status, type, body }, or null for the network's own answer.

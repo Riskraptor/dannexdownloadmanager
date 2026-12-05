@@ -94,6 +94,16 @@ pub(super) struct Message {
     pub(super) video_pick: Option<PickAsk>,
     /// The quality menu: a look-up asked ahead is no longer wanted (its page was left).
     pub(super) video_cancel: Option<PollAsk>,
+    /// The extension's open port (`runtime.connectNative`, port.rs): each message has an `id`,
+    /// which its answer carries back (answers come in any order). The first says `port` (the
+    /// version of the port's messages it speaks, port.rs' `PORT_VERSION`); an older extension sends
+    /// one message per host, without either.
+    pub(super) id: Option<u64>,
+    pub(super) port: Option<u32>,
+    /// The extension's answer to the app's ask `re` (the browser's cookies for an address:
+    /// this message's `cookies` and `cookieJar`, or why it has none, `error`).
+    pub(super) re: Option<u64>,
+    pub(super) error: Option<String>,
     /// The host's own: the name of the browser the user added (Options → General → Add
     /// browser...) that started this host, found by its program (`custom_browser`); never sent.
     #[serde(skip)]

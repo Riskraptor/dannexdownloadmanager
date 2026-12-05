@@ -43,6 +43,11 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
   script starts follows the keys you hold as you press it, as a link's does.
 - **A page your browser prepares in the background** no longer replaces what the visible page's
   players loaded.
+- **The browser talks to DDM over one open line:** buttons and downloads answer faster, and a
+  change in Options reaches the pages you have open at once.
+- **A sign-in that ran out mid-download:** Refresh download address asks the browser the download
+  came from for its cookies for the site now, and goes on with the same link when that's all it
+  needed.
 
 ### Windows like IDM's
 

@@ -72,6 +72,8 @@ mod after_cmds;
 // The windows and their answers, what comes in from outside, queues, the tray and the watches.
 mod answers;
 mod beside;
+// The browsers' open lines: Options' rules pushed to them, and DDM's quitting told.
+mod browser_link;
 mod file_answer;
 mod phone_files;
 mod phone_transfers;

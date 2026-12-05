@@ -488,6 +488,8 @@ pub(super) type Unseen = (url::Url, Option<(String, String)>, ipc::Command);
 
 impl Drop for App {
     fn drop(&mut self) {
+        // The browsers' hosts end now, not when the process does (the setup replaces them).
+        super::browser_link::bye();
         // Let any in-flight deferred rename (a file's beside the window, #743, a torrent folder's)
         // finish and update `item.dest` before saving.
         for (id, from, rx) in std::mem::take(&mut self.renaming) {

@@ -52,6 +52,8 @@
 // button's script starting a download, Options' keys held: Ctrl+Alt to DDM, Alt to the browser),
 // showtime (how soon the button shows, from the start of the navigation; E2E_SHOWTIME_SITES=
 // youtube,videojs adds public pages),
+// line (the open line timed: the button's question, a hand-off and a look-up's progress question,
+// each by itself as before and on the extension's open port to the host),
 // sites (real sites, only with E2E_SITES=all or some names: each played once, timed, one choice
 // downloaded; target/e2e/sites.jsonl).
 //

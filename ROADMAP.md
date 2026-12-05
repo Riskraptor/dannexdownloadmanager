@@ -268,6 +268,9 @@ These ship in a later version, when they're ready.
   downloads; a service worker's requests counted for their tab; players in inline and `blob:`
   frames; the button shown from the page's start; Alt and Ctrl+Alt for a button's or a script's
   download; a page prepared in the background no longer replaces the visible page's streams
+- ✅ The browser talks to DDM over one open line: the button over videos and downloads answer
+  faster, a change in Options reaches open pages at once, and Refresh download address tries the
+  link again with the browser's cookies for it now, for a sign-in that ran out mid-download
 
 ### Being built
 

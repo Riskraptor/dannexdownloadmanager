@@ -23,6 +23,7 @@
 importScripts(
   "background/core.js",
   "background/native.js",
+  "background/port.js",
   "background/remote.js",
   "background/status.js",
   "background/copies.js",

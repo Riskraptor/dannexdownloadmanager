@@ -38,12 +38,18 @@ pub(super) struct Candidate {
 }
 
 /// A refresh's own look as it begins: its resume state's version and size (read beside the
-/// window), and a new link found on its page.
+/// window), and a new link found on its page, or its own again with the browser's cookies for
+/// it now (`cookies`, which it takes then).
 struct Looked {
     validators: Option<mdm_engine::state::Validators>,
     size: Option<u64>,
     link: Option<(url::Url, Probed)>,
+    cookies: Option<ipc::session::BrowserCookies>,
 }
+
+/// How long a refresh waits for a browser's cookies for its address (asked on the browser's open
+/// line, mdm_ipc::session) before it looks without them.
+const BROWSER_COOKIES_WAIT: Duration = Duration::from_secs(3);
 
 /// A new link of another size, asked about (`refresh::SizeQuestion`).
 pub(super) struct SizeAsk {
@@ -127,6 +133,10 @@ impl App {
         let dest = item.dest.clone();
         let download = item.url.clone();
         let parts = self.request_parts(&item.url, item.login.as_ref(), &item.context, true);
+        // A browser's download: that browser is asked for its cookies for it now (a session
+        // that ran out mid-download is the browser's again), on its open line.
+        let from_browser = (item.context.cookies.is_some() || item.context.from_browser.is_some())
+            .then(|| (item.context.private, wait.browser.clone()));
         let known = wait.known();
         tracing::info!(
             "refresh: {}: looking for a new address ({})",
@@ -167,17 +177,44 @@ impl App {
                 known.validators = s.validators.clone();
                 known.size = known.size.or(Some(s.size).filter(|n| *n > 0));
             }
-            let link = match page {
-                Some(page) => {
-                    refresh::look_on_page(page, download, known.clone(), parts.headers, parts.opts)
-                        .await
+            let mut headers = parts.headers;
+            let cookies = match from_browser {
+                Some((private, browser)) if ipc::session::Hub::global().lines() > 0 => {
+                    let url = download.to_string();
+                    tokio::task::spawn_blocking(move || {
+                        let b = browser.as_deref();
+                        ipc::session::browser_cookies(&url, private, b, BROWSER_COOKIES_WAIT)
+                    })
+                    .await
+                    .ok()
+                    .flatten()
+                    .filter(|c| !c.header.is_empty())
                 }
-                None => None,
+                _ => None,
             };
+            let fresh = cookies
+                .as_ref()
+                .and_then(|c| reqwest::header::HeaderValue::from_str(&c.header).ok());
+            // Its own address first, with them: only its session may have run out.
+            let mut link = None;
+            if let Some(v) = fresh {
+                headers.insert(reqwest::header::COOKIE, v);
+                let (again, h) = (download.clone(), headers.clone());
+                link = refresh::same_link(again.clone(), known.clone(), h, parts.opts.clone())
+                    .await
+                    .map(|found| (again, found));
+            }
+            if link.is_none()
+                && let Some(page) = page
+            {
+                link =
+                    refresh::look_on_page(page, download, known.clone(), headers, parts.opts).await;
+            }
             *out.lock().unwrap() = Some(Looked {
                 validators: Some(known.validators),
                 size: known.size,
                 link,
+                cookies,
             });
         });
         self.refreshing.looks.push((id, slot));
@@ -360,12 +397,35 @@ impl App {
             return;
         }
         if let Some((url, found)) = looked.link {
+            let item = self.items.iter().find(|i| i.id == id);
+            let again = item.is_some_and(|i| i.url == url);
             tracing::info!(
-                "refresh: {}: a new link on its page ({} bytes)",
+                "refresh: {}: {} ({} bytes)",
                 wait.file,
+                if again {
+                    "its own link again, with the browser's cookies for it now"
+                } else {
+                    "a new link on its page"
+                },
                 found.size.map_or("?".into(), |s| s.to_string())
             );
-            self.take_address(id, url, None, false, "its page");
+            // The browser's cookies for its site now go with it (never to another site).
+            let context = looked
+                .cookies
+                .filter(|_| item.is_some_and(|i| refresh::same_site(&url, &i.url)))
+                .and_then(|c| {
+                    let mut context = item?.context.clone();
+                    context.cookies = Some(c.header);
+                    context.cookie_jar = c.jar;
+                    context.final_url = None;
+                    Some(context)
+                });
+            let from = if again {
+                "the browser's cookies"
+            } else {
+                "its page"
+            };
+            self.take_address(id, url, context, false, from);
             return;
         }
         let (page, browser) = (wait.page.clone(), wait.browser.clone());

@@ -15,7 +15,7 @@ How Dannex Download Manager's pieces fit together.
 | `crates/mdns` | `mdm-mdns` | DDM's own Multicast DNS and DNS-SD (no system service): a responder that probes for its name, announces, answers each network with its own addresses and says goodbye, and a browser whose records are kept for their TTL (`message`: DNS messages read with every length checked, `records`, `cache`, `net`: interfaces and the multicast sockets, `run`: the task); its tests speak it on 127.0.0.1 only |
 | `crates/lan` | `mdm-lan` | LAN Boost: paired DDMs on the home network give each other the files in their lists, finished or still downloading, through the engine's multi-source downloads (`finder`: a `sources::Finder`); pairing approved on both (`pair`: an X25519 exchange whose initiator commits to all of its values first, a six-digit code over everything both sent, a lock after three failed tries with a code shown, `limit`: how often a network may try; the keys in the system's keychain through the app), discovery that only paired DDMs can read (`discovery`; over a cable straight between two computers too, 169.254/16, asked first while it answers: `Inner::announced`; beside it `discovery/nearby`: the paired DDMs heard by their name (mDNS), asked directly at their last address when the router drops the rest, all again after sleep), a pairing another DDM asks for while this one's window is closed shown as a prompt (`State::request`), each paired DDM's state (`PeerView`: the cable or another adapter, or why not), the `/lan/` routes on the remote control's listener (`serve`) |
 | `crates/nmhost` | `mdm-nmhost` | The browser's native messaging host: takes captured downloads from the extension and hands them to the app |
-| `crates/ipc` | `mdm-ipc` | The single-instance channel (a token-protected local socket), the data folder, and the capture rules shared by the app and the host |
+| `crates/ipc` | `mdm-ipc` | The single-instance channel (a token-protected local socket), the browsers' open lines to the app (`session`), the data folder, and the capture rules shared by the app and the host |
 | `crates/debrid` | `mdm-debrid` | Debrid accounts (#44): the services' official APIs (Real-Debrid, AllDebrid, Premiumize, TorBox) turn a file host's link into a direct one the engine downloads |
 | `crates/extract` | `mdm-extract` | Archive extraction (#37): zip, tar, gz and xz in process; 7z and RAR through an installed 7-Zip, run as its own program |
 | `crates/geo` | `mdm-geo` | Where a download's server is (#140): an IP-to-country range table built from DB-IP's Lite data (`tools/geo/build.py`), looked up on this computer only, and the countries' flags |
@@ -186,7 +186,7 @@ text's note says where it shows wherever its code sits.
 
 | Module | Its parts |
 |---|---|
-| `crates/app/src/app.rs` (the main window) | `state` (the `App` struct, `new`, `Drop`), `frame` (what runs at every frame, saving), `commands` (`Cmd`, `run`); the window drawn: `list_view`, `tree`, `paint`, `menus`, `view_menu`; file downloads: `downloads`, `duplicates`, `disk`, `moves`, `renames`, `removal`, `speed`; `video_cmds`, `torrent_cmds`, `rss_feeds`, `library_cmds`; the windows: `windows` (opening them), `answers` (their outcomes, in the order they are taken; by area: `help`, `adding`, `list_windows`, `settings_windows`, `torrent_windows`, `progress_windows`); `import_export`, `incoming` (the command line, the host, the automation API, paired devices), `beside` (the disk asked beside the window), `options_apply`, `queues`, `tray_icon`, `watch`, `sitegrab`; `tests/`. Each is an `impl App` block with the types and helpers that go with it |
+| `crates/app/src/app.rs` (the main window) | `state` (the `App` struct, `new`, `Drop`), `frame` (what runs at every frame, saving), `commands` (`Cmd`, `run`); the window drawn: `list_view`, `tree`, `paint`, `menus`, `view_menu`; file downloads: `downloads`, `duplicates`, `disk`, `moves`, `renames`, `removal`, `speed`; `video_cmds`, `torrent_cmds`, `rss_feeds`, `library_cmds`; the windows: `windows` (opening them), `answers` (their outcomes, in the order they are taken; by area: `help`, `adding`, `list_windows`, `settings_windows`, `torrent_windows`, `progress_windows`); `import_export`, `incoming` (the command line, the host, the automation API, paired devices), `beside` (the disk asked beside the window), `browser_link` (Options pushed to the browsers' open lines, DDM's bye), `options_apply`, `queues`, `tray_icon`, `watch`, `sitegrab`; `tests/`. Each is an `impl App` block with the types and helpers that go with it |
 | `crates/app/src/winui.rs` (the controls) | `fonts`, `surface` (right to left), `paint`, `text`, `paragraph`, `bars`, `rows`, `edit`, `combo`, `buttons`, `checks`, `keys`, `a11y`, `wheel`, `pick`, `tabs`, `caption`, `tests` (`rtl`, `layout`, `lists`, `controls`, `sentences`, `source`: the checks over the app's source files); the theme's colours stay in `winui.rs` |
 | `crates/app/src/chrome.rs` (the main window's chrome) | `icons`, `menu_bar`, `popup` (popup menus: `labels`, `keys`, `window` (a menu's own window, its size and place), `level` (one level drawn and answered)), `toolbar`, `categories`, `tests` |
 | `crates/app/src/progress.rs` (a download's progress window) | `window` (the window itself: its viewport, title bar and frame, what its ×, Minimize and Escape do), `body` (under the title bar: the tab page, the bar, the buttons, the details), `tabs` (the tab strip, the tabs hidden and shown again), `glide` (the bar's glide), `status`, `rename` (the deferred rename's state), `limits` (Speed Limiter, on completion), `torrent` (a torrent's tabs), `table` (their tables, rows made only when shown; the Torrent files window's too), `connections`, `tests` |
@@ -227,7 +227,7 @@ text's note says where it shows wherever its code sits.
 | `crates/app/src/search.rs` (torrent search, crates/search) | `service` (the index, the DHT and the crawl on the runtime: started, paused for a metered line, the data plan's cap or downloads, stopped; searches, lookups and swarm checks answered; the window reads what it last said), `view` (the search box searched as typed, the results kept live), `filters`, `results`, `details`, `setup` (its page: the switch, its limits, Clear), `menu`, `words`, `sample`, `tests`; the main window's side is `app/search_cmds.rs` (its tree node, its view in the list's place, Add torrent and Watch now with a result, its traffic in the data plan's usage) |
 | `crates/app/src/subfind.rs` (Find subtitles…: the list's right-click, D in the Dannex Player) | `target` (which video; its hash from the disk or a torrent's first and last pieces; saved subtitles in a torrent's next play), `job` (the search and the pick on the runtime, saved, loaded into the playing player with `sub-add`), `window`, `account` (the person's OpenSubtitles key), `prefs` (`subtitles/subtitles.json`; the key and password in the keychain), `sample` (`/show subtitles:sample`), `tests`; the main window's side is `app/subfind_cmds.rs`, the player's `Event::FindSubs` and `Order::AddSub` |
 | `crates/app/src/videodlg.rs` (Download video) | `state` (opening it, the video and its choices, what it adds), `body` (the page's form), `single` (the browser's one choice, subtitles), `lookup` (yt-dlp's look-up, keeping yt-dlp current), `words` (failures in plain words, labels), `tests` |
-| `crates/nmhost/src/main.rs` (the native host) | `wire` (the messages), `caller`, `answer`, `menu` (the video button's menu), `deliver` (to the app), `register`, `tests` (with `tests/video`, the video button's questions, and `tests/messages`) |
+| `crates/nmhost/src/main.rs` (the native host) | `wire` (the messages), `caller`, `answer`, `menu` (the video button's menu), `deliver` (to the app), `port` (the extension's open port: messages by id), `link` (the open line to the app, its pushes, or a connection per command for an older app), `register`, `tests` (with `tests/video`, the video button's questions, and `tests/messages`; `crates/nmhost/tests/port.rs` runs the host against a fake app) |
 | `crates/debrid/src/lib.rs` (debrid accounts) | the services' modules, `http` (the client, each service's budget; `Http` re-exported), `session` (an account signed in: its token, its calls), `signin` (sign-in by code) |
 | `crates/sitegrab/src/crawl.rs` (a grab running) | `fetch` (the context its requests share, a job fetched), `explore` (pages level by level, links followed or collected, the files' sizes); `offline.rs`, `crates/ipc/src/browsers.rs` and `capture.rs` keep their tests in `<module>/tests.rs` |
 | `crates/engine/tests/e2e/main.rs` (the end-to-end test, `--test e2e`) | the shared helpers in `main.rs`; the tests by subject: `connections`, `checksums`, `ranges`, `resume`, `redirects`, `disk`, `speed`, `links` |
@@ -352,8 +352,28 @@ release job builds the table again from the month's data (`tools/geo/build.py --
 ## Browser integration
 
 ```
-page ──► extension ──native messaging──► mdm-nmhost ──ipc──► app
+page ──► extension ══native messaging (one open port)══► mdm-nmhost ══ipc (one open line)══► app
 ```
+
+The extension keeps one port to the host for as long as the browser keeps its background
+(`background/port.js`, `runtime.connectNative`; Chromium keeps its service worker running while
+a native port is open), and the host keeps one line to the app (`mdm_ipc::session`, opened by a
+request with `session`; `crates/nmhost/src/port.rs` and `link.rs`). Each message carries an `id`
+that its answer brings back, so many are in flight at once and a hand-off waiting for DDM to start
+holds up nothing else. The app also says things by itself: Options' rules when they change
+(`push: rules`, from `app/browser_link.rs`), a look-up that moved on (the quality menu's progress
+question is answered then instead of asking the app every 25 ms), DDM quitting (`bye`: the host
+ends, the extension sends what wasn't answered again on a new port, and otherwise opens one at
+its next message, never meanwhile: DDM's setup may be replacing the host's program); and it asks
+a browser for its cookies for an address (`session::browser_cookies`: Refresh download address
+tries the download's own link with them first, for a sign-in that ran out mid-download). A port
+the host dropped is opened again after a second, twice as long each time it drops again soon, up
+to a minute; a host without an app for 5 s ends, as a host for each message did, and the next
+message starts another. Older parts keep working: the host answers a message without an `id` by
+itself, as it always has (an older extension); an extension whose first message comes back
+without its `id` (an older host) sends each message by itself (`runtime.sendNativeMessage`), as
+Safari always does; and a host whose app answers the line's opening with `ok` (an older app) opens
+a connection per command and reads Options from the saved settings when the file changes.
 
 The extension asks the host which file types to take, checks each download against them, and
 cancels the browser's download only after the app has accepted it; otherwise the browser keeps
@@ -364,8 +384,11 @@ leave a link to the browser or force it to the app) and the right-click items to
 the background makes its menu anew when they change, `background/menus.js`); the answer to whether the video button may
 show carries Download panels' settings (`panel`: over videos or sound players, the least length,
 the first corner). Their names and defaults are `mdm_ipc::capture`'s, read from the settings the
-app saves. The extension asks again when the browser's window gets the focus back (a few seconds
-after it last asked), when a page starts (15 s), and at a download (a minute).
+app saves (or pushed by it on the open line). On the open port the extension asks again when the
+app says they changed and when the port opens, and the video button's answers it keeps are
+forgotten when the port closes too (DDM quit: its Options may change before it's back); without one (Safari, an older host) it asks again
+when the browser's window gets the focus back (a few seconds after it last asked), when a page
+starts (15 s), and at a download (a minute).
 
 The extension shows almost nothing of its own, as users of other download managers expect: a
 click on its toolbar button turns taking downloads off and on (no panel opens: the manifests

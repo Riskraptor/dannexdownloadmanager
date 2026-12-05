@@ -8,11 +8,12 @@
 // for the site (the page's frames ask together, its next pages too, and each page asks again when
 // its answer is older: video.js ASK_MS), PANEL_KEEP_MS at most, and forgotten whenever Options may
 // have changed (`panelForget`: the browser's window back in front, which is how one comes back
-// from DDM's Options, the rules asked again, the toolbar's switch), so a change in Options
-// reaches the pages already open (#532) and a page's button shows without a round trip to the
-// app. A failure to reach it isn't kept. `top`: the tab's address, when the frame asking is
-// another page's (a player embedded from another site): the button stays off there too when the
-// tab's site is listed. A site hidden ("Never on this site") stays off until it is too old.
+// from DDM's Options, the rules asked again, the toolbar's switch, DDM saying so on the open
+// port: port.js), so a change in Options reaches the pages already open (#532) and a page's
+// button shows without a round trip to the app. A failure to reach it isn't kept. `top`: the
+// tab's address, when the frame asking is another page's (a player embedded from another site):
+// the button stays off there too when the tab's site is listed. A site hidden ("Never on this
+// site") stays off until it is too old.
 const PANEL_KEEP_MS = 60000;
 const panelCache = new Map();
 function panelForget() {
@@ -22,6 +23,11 @@ if (ext.windows && ext.windows.onFocusChanged) ext.windows.onFocusChanged.addLis
 ext.storage.onChanged.addListener((changes, area) => {
   if (area === "local" && (changes.rules || changes.paused)) panelForget();
 });
+// Options changed in DDM; the port closed (DDM quit: its Options may change before it's back, and
+// nothing would say so) or opened again.
+onPortPush("rules", panelForget);
+onPortClose(panelForget);
+onPortOpen(panelForget);
 // Download panels (Options): over videos, over sound players, not on media shorter than
 // `minSeconds` (0: any), its first corner, its size and look. A host before them says none: as
 // before.

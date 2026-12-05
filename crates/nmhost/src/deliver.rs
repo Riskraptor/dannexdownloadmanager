@@ -64,7 +64,7 @@ pub(super) fn deliver(cmd: &mdm_ipc::Command) -> Result<(), Undelivered> {
     if let Some(pid) = mdm_ipc::app_pid() {
         win32::allow_foreground(pid);
     }
-    match mdm_ipc::send(cmd) {
+    match link::send(cmd) {
         Ok(()) => return Ok(()),
         Err(mdm_ipc::SendError::Refused(e)) => return Err(Undelivered::Refused(e)),
         Err(mdm_ipc::SendError::NotRunning(_)) => {}
@@ -107,7 +107,7 @@ pub(super) fn deliver(cmd: &mdm_ipc::Command) -> Result<(), Undelivered> {
         // its channel file and a refused connection on this computer, a millisecond (#3: every
         // 100 ms, the download waited up to that much longer than the app's start).
         std::thread::sleep(START_POLL);
-        match mdm_ipc::send(cmd) {
+        match link::send(cmd) {
             Ok(()) => return Ok(()),
             Err(mdm_ipc::SendError::Refused(e)) => return Err(Undelivered::Refused(e)),
             Err(mdm_ipc::SendError::NotRunning(_)) => {}
@@ -195,54 +195,64 @@ pub(super) fn handed_line(waited_ms: u128, rules_ms: u128, total_ms: u128) -> St
 }
 
 /// Serve the browser's messages for the copy of the extension that started this host
-/// ([`copy_of`]: Test browser integration in the app names it).
+/// ([`copy_of`]: Test browser integration in the app names it): one at a time and answered in
+/// turn when the browser starts a host for each, or all on an open port (port.rs).
 pub(super) fn serve(copy: &str) -> io::Result<()> {
     let mut stdin = io::stdin().lock();
-    let mut stdout = io::stdout().lock();
+    let out: port::Out = std::sync::Arc::new(std::sync::Mutex::new(io::stdout()));
+    let mut open: Option<std::sync::Arc<port::Port>> = None;
     while let Some(raw) = read_message(&mut stdin)? {
         let raw = match raw {
             Ok(raw) => raw,
             Err(len) => {
                 let reply = Reply::failed("too-large", format!("a message of {len} bytes"));
-                write_message(
-                    &mut stdout,
-                    &serde_json::to_vec(&reply).map_err(io::Error::other)?,
-                )?;
+                port::write(&out, &reply)?;
                 continue;
             }
         };
         let read = std::time::Instant::now();
-        let reply = match serde_json::from_slice::<Message>(&raw) {
-            // The rules as saved now: a change in Options applies to the next download.
-            Ok(mut m) => {
-                let rules = mdm_ipc::capture::CaptureRules::load();
-                let rules_ms = read.elapsed().as_millis();
-                m.named = custom_browser(&rules);
-                // This browser has the extension: the app stops offering it (extension.rs).
-                mdm_ipc::extension::mark_seen(
-                    browser(&m),
-                    m.v.as_deref().unwrap_or_default(),
-                    copy,
-                );
-                let hands = hands_over(&m);
-                let reply = answer(m, &rules);
-                // The host's part of the time from a click to the download (#3), for DDM's log:
-                // never the address or the file's name. One left to the browser has its own line.
-                if hands && reply.ok {
-                    log_line(&handed_line(
-                        read.duration_since(started()).as_millis(),
-                        rules_ms,
-                        read.elapsed().as_millis(),
-                    ));
-                }
-                reply
+        let m = match serde_json::from_slice::<Message>(&raw) {
+            Ok(m) => m,
+            Err(e) => {
+                port::write(&out, &Reply::failed("refused", e.to_string()))?;
+                continue;
             }
-            Err(e) => Reply::failed("refused", e.to_string()),
         };
-        write_message(
-            &mut stdout,
-            &serde_json::to_vec(&reply).map_err(io::Error::other)?,
-        )?;
+        if let Some(id) = m.id {
+            let p = open.get_or_insert_with(|| port::Port::open(&m, copy, out.clone()));
+            p.request(id, m, read);
+            continue;
+        }
+        if let Some(p) = open.as_ref().filter(|_| m.re.is_some()) {
+            p.answered(&m);
+            continue;
+        }
+        port::write(&out, &serve_one(m, copy, read))?;
+    }
+    if let Some(p) = open {
+        p.close();
     }
     Ok(())
+}
+
+/// The answer to one message read at `read`, under Options as saved now (a change in Options
+/// applies to the next download), as a host started for it gives it.
+fn serve_one(mut m: Message, copy: &str, read: std::time::Instant) -> Reply {
+    let rules = mdm_ipc::capture::CaptureRules::load();
+    let rules_ms = read.elapsed().as_millis();
+    m.named = custom_browser(&rules);
+    // This browser has the extension: the app stops offering it (extension.rs).
+    mdm_ipc::extension::mark_seen(browser(&m), m.v.as_deref().unwrap_or_default(), copy);
+    let hands = hands_over(&m);
+    let reply = answer(m, &rules);
+    // The host's part of the time from a click to the download (#3), for DDM's log: never the
+    // address or the file's name. One left to the browser has its own line.
+    if hands && reply.ok {
+        log_line(&handed_line(
+            read.duration_since(started()).as_millis(),
+            rules_ms,
+            read.elapsed().as_millis(),
+        ));
+    }
+    reply
 }

@@ -45,7 +45,8 @@ async function native(message, ms = HOST_WAIT) {
   const brands = app ? [...BRANDS, app] : BRANDS;
   const sent = { ...message, userAgent: navigator.userAgent, brands, v: VERSION };
   try {
-    const reply = (await withTimeout(ext.runtime.sendNativeMessage(HOST, sent), ms)) || {};
+    // On the open port when it can (port.js), else by itself.
+    const reply = (await hostMessage(sent, ms)) || {};
     if (reply.version) {
       await noteStatus(older(reply.version, VERSION) ? "update-app" : null, reply.version);
       // The answer to `rules` also says whether the app looks videos up for the button.

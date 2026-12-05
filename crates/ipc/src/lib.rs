@@ -5,12 +5,14 @@
 //! Only connections from 127.0.0.1 with the right token are accepted.
 
 pub mod api;
+mod args;
 pub mod browsers;
 pub mod capture;
 mod exit;
 pub mod extension;
 pub mod phone;
 mod sent;
+pub mod session;
 
 use std::io::{BufRead, BufReader, Write};
 use std::net::{Ipv4Addr, SocketAddr, TcpListener, TcpStream};
@@ -20,6 +22,7 @@ use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
 
+pub use args::{PLAYER_EXTS, STARTUP, parse_args};
 pub use exit::exit_signal_name;
 pub use sent::{BrowserHeader, StreamManifest};
 
@@ -219,6 +222,13 @@ pub struct Command {
     /// the DHT for a while ([`api::SearchNowAnswer`], `POST /api/search/now`).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub search_now: Option<String>,
+    /// The browser's native host opens a line that stays open ([`session`]): answered
+    /// `{"session": 1, …}` and kept by an app that has them. Sent with `startup`, which an older
+    /// app takes for its startup entry's command (nothing changes) and answers `ok`. The host's
+    /// own, not the automation API's.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[schemars(skip)]
+    pub session: Option<session::Open>,
     /// The remote control: a paired phone (this name) asks for torrent search to be turned on;
     /// the computer asks the person (never read from a request line).
     #[serde(skip)]
@@ -596,7 +606,11 @@ impl std::fmt::Display for SendError {
 
 /// Send `cmd` to a running Dannex Download Manager.
 pub fn send(cmd: &Command) -> Result<(), SendError> {
-    let ack = exchange(cmd, ANSWER_WAIT)?;
+    acked(exchange(cmd, ANSWER_WAIT)?)
+}
+
+/// A command's answer line: `ok`, or why the app didn't take it.
+fn acked(ack: String) -> Result<(), SendError> {
     if ack.trim() == "ok" {
         Ok(())
     } else {
@@ -614,7 +628,7 @@ pub fn send(cmd: &Command) -> Result<(), SendError> {
 /// connecting: Windows takes two seconds to refuse a port nobody listens on (the connection's
 /// 500 ms limit cut it short), which every start while DDM wasn't running paid, the browser's
 /// hand-over and the command line too, for the ipc.json a closed DDM leaves behind.
-fn instance_running() -> bool {
+pub fn instance_running() -> bool {
     data_dir().is_some_and(|dir| instance_running_in(&dir))
 }
 
@@ -636,15 +650,24 @@ fn instance_running_in(dir: &std::path::Path) -> bool {
 
 /// One request line out, one answer line back (read for up to `wait`).
 fn exchange(cmd: &Command, wait: Duration) -> Result<String, SendError> {
+    let (s, _) = request_line(cmd, wait)?;
+    let mut ack = String::new();
+    BufReader::new(s)
+        .read_line(&mut ack)
+        .map_err(|e| SendError::Refused(e.to_string()))?;
+    Ok(ack.trim_end().to_owned())
+}
+
+/// A connection to the running app with `cmd`'s request line sent (its answer read for up to
+/// `wait`), and the channel file it was read from.
+fn request_line(cmd: &Command, wait: Duration) -> Result<(TcpStream, Vec<u8>), SendError> {
     let not_running = |e: String| SendError::NotRunning(e);
-    let refused = |e: std::io::Error| SendError::Refused(e.to_string());
     if !instance_running() {
         return Err(not_running("no copy holds the instance lock".into()));
     }
     let path = endpoint_path().ok_or_else(|| not_running("no data dir".into()))?;
-    let ep: Endpoint =
-        serde_json::from_slice(&std::fs::read(&path).map_err(|e| not_running(e.to_string()))?)
-            .map_err(|e| not_running(e.to_string()))?;
+    let file = std::fs::read(&path).map_err(|e| not_running(e.to_string()))?;
+    let ep: Endpoint = serde_json::from_slice(&file).map_err(|e| not_running(e.to_string()))?;
     let addr = SocketAddr::from((Ipv4Addr::LOCALHOST, ep.port));
     let mut s = TcpStream::connect_timeout(&addr, Duration::from_millis(500))
         .map_err(|e| not_running(e.to_string()))?;
@@ -655,10 +678,8 @@ fn exchange(cmd: &Command, wait: Duration) -> Result<String, SendError> {
     })
     .map_err(|e| SendError::Refused(e.to_string()))?;
     s.write_all(format!("{line}\n").as_bytes())
-        .map_err(refused)?;
-    let mut ack = String::new();
-    BufReader::new(s).read_line(&mut ack).map_err(refused)?;
-    Ok(ack.trim_end().to_owned())
+        .map_err(|e| SendError::Refused(e.to_string()))?;
+    Ok((s, file))
 }
 
 /// Start listening; commands arrive on `tx` and `wake` is called for each (repaint the UI).
@@ -688,9 +709,10 @@ pub fn serve_gated(
         .map_err(std::io::Error::other)?;
         private_write(&path, &json)?;
     }
+    let hub = session::Hub::global();
     std::thread::Builder::new()
         .name("ddm-ipc".into())
-        .spawn(move || accept_loop(listener, token, tx, wake, gate))?;
+        .spawn(move || accept_loop(listener, token, tx, wake, gate, hub))?;
     Ok(())
 }
 
@@ -698,17 +720,20 @@ pub fn serve_gated(
 const MAX_IN_FLIGHT: usize = 8;
 
 /// Each loopback connection on its own thread (a slow or hostile client can't hold up a real
-/// command), at most `MAX_IN_FLIGHT` at a time.
+/// command), at most `MAX_IN_FLIGHT` at a time; an open line ([`session`]) leaves its place to
+/// the others once it is open.
 fn accept_loop(
     listener: TcpListener,
     token: String,
     tx: Sender<Incoming>,
     wake: impl Fn() + Send + Sync + 'static,
     gate: Option<Gate>,
+    hub: std::sync::Arc<session::Hub>,
 ) {
     use std::sync::Arc;
     use std::sync::atomic::{AtomicUsize, Ordering};
-    let (token, wake) = (Arc::new(token), Arc::new(wake));
+    let token = Arc::new(token);
+    let wake: Arc<dyn Fn() + Send + Sync> = Arc::new(wake);
     let in_flight = Arc::new(AtomicUsize::new(0));
     for conn in listener.incoming().flatten() {
         if !conn.peer_addr().is_ok_and(|a| a.ip().is_loopback()) {
@@ -719,12 +744,24 @@ fn accept_loop(
             continue; // dropped: closes the connection
         }
         let (token, wake, tx, slot) = (token.clone(), wake.clone(), tx.clone(), in_flight.clone());
-        let gate = gate.clone();
+        let (gate, hub) = (gate.clone(), hub.clone());
         let spawned = std::thread::Builder::new()
             .name("ddm-ipc-conn".into())
             .spawn(move || {
-                handle(&conn, &token, &tx, &*wake, gate.as_ref());
+                let line = handle(&conn, &token, &tx, &*wake, gate.as_ref());
                 slot.fetch_sub(1, Ordering::SeqCst);
+                if let Some(open) = line {
+                    session::serve(
+                        conn,
+                        open,
+                        session::Served {
+                            tx,
+                            wake,
+                            gate,
+                            hub,
+                        },
+                    );
+                }
             });
         if spawned.is_err() {
             in_flight.fetch_sub(1, Ordering::SeqCst);
@@ -732,70 +769,75 @@ fn accept_loop(
     }
 }
 
+/// One connection's request answered; `Some`: it opens a line ([`session`]), served by the
+/// caller once its place among the connections is given back.
 fn handle(
     conn: &TcpStream,
     token: &str,
     tx: &Sender<Incoming>,
     wake: &dyn Fn(),
     gate: Option<&Gate>,
-) {
+) -> Option<session::Open> {
     let line = match read_request(conn) {
         Ok(line) => line,
         // Said so, so the browser's host doesn't take silence for an app that isn't there.
         Err(Some(TooLarge)) => {
             let _ = (&*conn).write_all(b"too-large\n");
             linger_close(conn);
-            return;
+            return None;
         }
-        Err(None) => return,
+        Err(None) => return None,
     };
     // A web page reaching the port (fetch / form post): no answer at all.
     if looks_like_http(&line) {
-        return;
+        return None;
     }
     let reply = match serde_json::from_str::<Envelope>(&line) {
         Ok(env) if same_secret(&env.token, token) => {
-            if env.cmd.wants_reply() {
-                // The app answers on its next frame (woken now); a stuck app means no answer.
-                // `timeout` therefore always means the app has the command and will act on it
-                // (the browser's host counts on that: a quality menu's choice is then `sent`);
-                // an app that is quitting never gets it, and says `gone`, as for a command.
-                let (rtx, rrx) = std::sync::mpsc::sync_channel(1);
-                if tx
-                    .send(Incoming {
-                        cmd: env.cmd,
-                        reply: Some(rtx),
-                        at: std::time::Instant::now(),
-                    })
-                    .is_err()
-                {
-                    let _ = (&*conn).write_all(b"gone\n");
-                    return;
-                }
-                wake();
-                let answer = rrx
-                    .recv_timeout(REPLY_WAIT)
-                    .unwrap_or_else(|_| "timeout".into());
-                let _ = (&*conn).write_all(format!("{answer}\n").as_bytes());
-                return;
+            if let Some(open) = env.cmd.session {
+                return Some(open);
             }
-            // Left to whoever sent it, unseen by the app (a browser's download handed back to
-            // it, #376): answered here at once.
-            if let Some(code) = gate.and_then(|g| g(&env.cmd)) {
-                let _ = (&*conn).write_all(format!("{code}\n").as_bytes());
-                return;
-            }
-            // The app is quitting (its receiver gone): the command would be lost.
-            if tx.send(Incoming::new(env.cmd)).is_err() {
-                "gone\n"
-            } else {
-                wake();
-                "ok\n"
-            }
+            process(env.cmd, tx, wake, gate)
         }
-        _ => "denied\n",
+        _ => "denied".into(),
     };
-    let _ = (&*conn).write_all(reply.as_bytes());
+    let _ = (&*conn).write_all(format!("{reply}\n").as_bytes());
+    None
+}
+
+/// The answer line (without its end) to a command whose sender is known: asked of the app when
+/// it wants an answer, else handed to it (or to `gate`).
+fn process(cmd: Command, tx: &Sender<Incoming>, wake: &dyn Fn(), gate: Option<&Gate>) -> String {
+    if cmd.wants_reply() {
+        // The app answers on its next frame (woken now); a stuck app means no answer.
+        // `timeout` therefore always means the app has the command and will act on it (the
+        // browser's host counts on that: a quality menu's choice is then `sent`); an app that is
+        // quitting never gets it, and says `gone`, as for a command.
+        let (rtx, rrx) = std::sync::mpsc::sync_channel(1);
+        let incoming = Incoming {
+            cmd,
+            reply: Some(rtx),
+            at: std::time::Instant::now(),
+        };
+        if tx.send(incoming).is_err() {
+            return "gone".into();
+        }
+        wake();
+        return rrx
+            .recv_timeout(REPLY_WAIT)
+            .unwrap_or_else(|_| "timeout".into());
+    }
+    // Left to whoever sent it, unseen by the app (a browser's download handed back to it,
+    // #376): answered here at once.
+    if let Some(code) = gate.and_then(|g| g(&cmd)) {
+        return code.into();
+    }
+    // The app is quitting (its receiver gone): the command would be lost.
+    if tx.send(Incoming::new(cmd)).is_err() {
+        return "gone".into();
+    }
+    wake();
+    "ok".into()
 }
 
 /// Close after an answer given before the request was read to its end: no more writing, then
@@ -905,85 +947,6 @@ pub fn random_token() -> String {
             format!("{:016x}", h.finish())
         })
         .collect()
-}
-
-/// The argument every startup entry passes (the Run key, the XDG autostart entry, the
-/// LaunchAgent, the installer's), and the browser's native host when it starts DDM: DDM starts in
-/// the notification area ([`Command::startup`]).
-pub const STARTUP: &str = "/startup";
-
-/// The video and sound files the Dannex Player opens from the system: what a bare file on the
-/// command line is played as ("Open with", the default player), and the types DDM offers to open
-/// (Windows' Default apps, Linux's desktop entry).
-pub const PLAYER_EXTS: [&str; 25] = [
-    "mp4", "m4v", "mkv", "webm", "avi", "mov", "wmv", "flv", "mpg", "mpeg", "ts", "m2ts", "mts",
-    "3gp", "ogv", "mp3", "m4a", "aac", "flac", "ogg", "oga", "opus", "wav", "wma", "mka",
-];
-
-/// Whether `a` names a file the Dannex Player opens (`PLAYER_EXTS`).
-fn player_file(a: &str) -> bool {
-    std::path::Path::new(a)
-        .extension()
-        .and_then(|e| e.to_str())
-        .is_some_and(|e| PLAYER_EXTS.iter().any(|x| x.eq_ignore_ascii_case(e)))
-}
-
-/// The switches [`parse_args`] knows: what ends `/play`'s files (a Linux path starts with `/`
-/// too, and is never one of these).
-const SWITCHES: [&str; 13] = [
-    "d", "p", "f", "a", "n", "s", "q", "h", "exit", "startup", "show", "play", "updated",
-];
-
-fn switch(a: &str) -> bool {
-    a.starts_with(['/', '-'])
-        && SWITCHES
-            .iter()
-            .any(|s| a.trim_start_matches(['/', '-']).eq_ignore_ascii_case(s))
-}
-
-/// Parse IDM's command line: `/d URL [/p dir] [/f name] [/a] [/n] [/q] [/s]` (case-insensitive;
-/// `-d` also accepted), and DDM's `/play <file>...`. Returns None when there is nothing to do.
-pub fn parse_args(args: &[String]) -> Option<Command> {
-    let mut cmd = Command::default();
-    let mut it = args.iter().peekable();
-    let mut any = false;
-    while let Some(a) = it.next() {
-        let flag = a.trim_start_matches(['/', '-']).to_ascii_lowercase();
-        match flag.as_str() {
-            "play" if switch(a) => {
-                while let Some(f) = it.next_if(|f| !switch(f)) {
-                    cmd.play.push(f.clone());
-                }
-            }
-            "d" => cmd.url = it.next().cloned(),
-            "p" => cmd.dir = it.next().cloned(),
-            "f" => cmd.name = it.next().cloned(),
-            "a" => cmd.later = true,
-            "n" => cmd.silent = true,
-            "s" => cmd.start_queue = true,
-            "q" | "h" => {}
-            "exit" => cmd.exit = true,
-            "startup" => cmd.startup = true,
-            "show" => cmd.show = it.next().map(|w| w.to_ascii_lowercase()),
-            // A bare magnet link, eD2k link, .torrent file or Metalink file (what Windows passes
-            // for an association, or "Open with").
-            _ if a
-                .get(..7)
-                .is_some_and(|s| s.eq_ignore_ascii_case("magnet:"))
-                || a.get(..5).is_some_and(|s| s.eq_ignore_ascii_case("ed2k:"))
-                || [".torrent", ".metalink", ".meta4"]
-                    .iter()
-                    .any(|ext| a.to_ascii_lowercase().ends_with(ext)) =>
-            {
-                cmd.url = Some(a.clone());
-            }
-            // A video or sound file (what the system passes "Open with" or the default player).
-            _ if player_file(a) => cmd.play.push(a.clone()),
-            _ => continue,
-        }
-        any = true;
-    }
-    any.then_some(cmd)
 }
 
 #[cfg(test)]
