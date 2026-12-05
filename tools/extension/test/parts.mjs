@@ -29,7 +29,7 @@ assert.ok(VIDEO_PARTS.every((f) => extensionText(f).split("\n").length <= 1000),
   const button = extensionText("video.js");
   const taken = [...button.matchAll(/const \{([^}]*)\} = (?:ctx|parts\.\w+);/g)].flatMap((m) => m[1].split(",").map((s) => s.trim()).filter(Boolean));
   for (const n of taken) assert.ok(given.has(n), `video.js takes ${n}, which a part gives`);
-  for (const p of ["dock", "place", "ahead", "picks"]) assert.match(extensionText(`video/${p}.js`), new RegExp(`parts\\.${p} = \\(ctx\\) => \\{`), `video/${p}.js is made with the button's context`);
+  for (const p of ["dock", "place", "ahead", "picks", "soon"]) assert.match(extensionText(`video/${p}.js`), new RegExp(`parts\\.${p} = \\(ctx\\) => \\{`), `video/${p}.js is made with the button's context`);
 }
 
 // The background's parts: the same scripts in the same order for every browser, and every script

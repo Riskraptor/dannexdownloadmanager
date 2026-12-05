@@ -4,14 +4,24 @@
 // ---- messages from the page (video.js, page.js) and the extension's own pages ---------------
 
 // The download button over videos asks: may it show on this page, the button was clicked, its
-// menu. The app decides through the native host, from Options as saved now; its answer for a
-// site is kept a few seconds (the page's frames ask together, and each page asks again when its
-// answer is older: video.js ASK_MS), so a change in Options reaches the pages already open
-// (#532: it was kept a minute, and by the page for good). A failure to reach it isn't kept.
-// `top`: the tab's address, when the frame asking is another page's (a player embedded from
-// another site): the button stays off there too when the tab's site is listed.
-const PANEL_KEEP_MS = 5000;
+// menu. The app decides through the native host, from Options as saved now; its answer is kept
+// for the site (the page's frames ask together, its next pages too, and each page asks again when
+// its answer is older: video.js ASK_MS), PANEL_KEEP_MS at most, and forgotten whenever Options may
+// have changed (`panelForget`: the browser's window back in front, which is how one comes back
+// from DDM's Options, the rules asked again, the toolbar's switch), so a change in Options
+// reaches the pages already open (#532) and a page's button shows without a round trip to the
+// app. A failure to reach it isn't kept. `top`: the tab's address, when the frame asking is
+// another page's (a player embedded from another site): the button stays off there too when the
+// tab's site is listed. A site hidden ("Never on this site") stays off until it is too old.
+const PANEL_KEEP_MS = 60000;
 const panelCache = new Map();
+function panelForget() {
+  for (const [k, v] of panelCache) if (!v.hidden) panelCache.delete(k);
+}
+if (ext.windows && ext.windows.onFocusChanged) ext.windows.onFocusChanged.addListener(() => panelForget());
+ext.storage.onChanged.addListener((changes, area) => {
+  if (area === "local" && (changes.rules || changes.paused)) panelForget();
+});
 // Download panels (Options): over videos, over sound players, not on media shorter than
 // `minSeconds` (0: any), its first corner, its size and look. A host before them says none: as
 // before.
@@ -42,21 +52,72 @@ async function panelOn(page, top) {
   if ((await ext.storage.local.get({ paused: false })).paused) return { on: false };
   const kept = panelCache.get(key);
   if (kept) return kept.answer;
-  const reply = await native({ panel: true, url: page, ...(key !== site ? { referrer: top } : {}) });
-  const answer = reply.ok ? { on: true, ...panelLook(reply.panel) } : { on: false };
-  if (reply.ok || !reply.why) panelCache.set(key, { answer, at: Date.now() });
-  return answer;
+  // The frames of a page ask together: one question to the app.
+  if (!panelAsking.has(key)) {
+    const asking = native({ panel: true, url: page, ...(key !== site ? { referrer: top } : {}) }).then((reply) => {
+      const answer = reply.ok ? { on: true, ...panelLook(reply.panel) } : { on: false };
+      if (reply.ok || !reply.why) panelCache.set(key, { answer, at: Date.now() });
+      return answer;
+    });
+    panelAsking.set(key, asking);
+    asking.finally(() => panelAsking.delete(key)).catch(() => {});
+  }
+  return panelAsking.get(key);
 }
+const panelAsking = new Map();
+
+// A stream (or a player's file) first seen in frame `frameId` of tab `tabId` (tab-media.js
+// noteMedia): the frame's button may show at once over its player (video/soon.js), its answer
+// asked now (kept: `panelOn`), not when the player starts playing. Once a frame and document.
+const announced = new Map(); // tab id -> Set of "frame page"
+async function streamSeen(tabId, frameId) {
+  if (!(tabId >= 0) || !ext.tabs.sendMessage) return;
+  let tab;
+  try {
+    tab = await ext.tabs.get(tabId);
+  } catch {
+    return;
+  }
+  const top = /^https?:/i.test(tab.url || "") ? tab.url : "";
+  const doc = (docs.get(tabId) || []).find((x) => x.frameId === frameId);
+  const page = frameId === 0 ? top : (doc && doc.url) || "";
+  if (!page) return;
+  const seen = announced.get(tabId) || new Set();
+  const key = `${frameId} ${page}`;
+  if (seen.has(key)) return;
+  seen.add(key);
+  announced.set(tabId, seen);
+  if ((await copyState()).dormant) return;
+  const answer = await panelOn(page, top).catch(() => ({ on: false }));
+  if (!answer.on) return;
+  try {
+    Promise.resolve(ext.tabs.sendMessage(tabId, { type: "ddm-stream", ...answer }, { frameId })).catch(() => {});
+  } catch {
+    // No script of ours in that frame.
+  }
+}
+ext.tabs.onRemoved.addListener((id) => announced.delete(id));
+ext.tabs.onUpdated.addListener((id, change) => {
+  if (change.url) announced.delete(id);
+});
 
 // The page the message came from, as the browser knows it (never what the page says). The top
 // frame's is its tab's address, which follows a page that moves in place (history.pushState:
 // YouTube, most video sites). `sender.url` is the document's and goes stale there: in Chromium it
 // stays the address the document loaded at, in Firefox it lags a navigation behind, so the button
 // sent the video watched before this one.
+// A blank, inline (srcdoc) or blob: frame (a player a page writes into a frame of its own) has no
+// web address: it is its maker's page's, the tab's when of the same origin, else that origin.
 function senderPage(sender) {
   const top = sender.frameId === 0 && sender.tab && sender.tab.url;
   const u = top || sender.url || (sender.tab && sender.tab.url) || "";
-  return /^https?:/i.test(u) ? u : null;
+  if (/^https?:/i.test(u)) return u;
+  const tabUrl = (sender.tab && sender.tab.url) || "";
+  const blob = /^blob:(https?:\/\/[^/]+)/i.exec(u);
+  const origin = (typeof sender.origin === "string" && /^https?:\/\/[^/]+$/i.test(sender.origin) ? sender.origin : "") || (blob ? blob[1] : "");
+  if (!/^(about|blob):/i.test(u)) return null;
+  if (origin) return /^https?:/i.test(tabUrl) && new URL(tabUrl).origin === origin ? tabUrl : `${origin}/`;
+  return /^https?:/i.test(tabUrl) ? tabUrl : null;
 }
 
 // A YouTube page's player, asked for what it plays. In the page's own world, the only place its
@@ -266,7 +327,8 @@ async function videoTarget(m, page, sender, seen) {
     referrer: tab.url && tab.url !== own ? tab.url : "",
     // The cookies of what yt-dlp is given (the app files them under its host), and of the page,
     // each under its own domain: the stream's own server may not be the page's, and its key may
-    // be on the page's, behind the site's session.
-    ...(await videoCookies(src || own, { incognito: tab.incognito, storeId: tab.cookieStoreId }, src ? [tab.url || page] : [])),
+    // be on the page's, behind the site's session. A stream's: with what the player's request
+    // for it carried (sent.js withSent: its Cookie header as sent, its other headers).
+    ...withSent(await videoCookies(src || own, { incognito: tab.incognito, storeId: tab.cookieStoreId }, src ? [tab.url || page] : []), src),
   };
 }

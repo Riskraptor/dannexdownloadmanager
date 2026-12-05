@@ -5,17 +5,22 @@
 // `explicit`: the user asked for this one (the right-click item), so Options' automatic-capture
 // rules (file types, excluded sites) don't apply; the host checks them for everything else.
 async function handOff(d) {
+  // What the browser's own request for the file carried (sent.js): its Cookie header as sent,
+  // the site's own headers, a script's POST body. The app asks as the browser did.
+  const sent = sentFor(d.url);
+  const post = d.post || (sent && sent.post) || null;
   const message = {
     url: d.url,
     finalUrl: d.finalUrl && d.finalUrl !== d.url ? d.finalUrl : "",
     referrer: d.referrer || "",
-    cookies: await cookieHeader(d.url, d),
+    cookies: cookiesAsSent(sent && sent.cookie, await cookieHeader(d.url, d)),
     filename: d.filename || "",
     // A player's file named after its title: the app names it as it names a video.
     ...(d.title ? { title: d.title } : {}),
     ...(d.size > 0 ? { size: d.size } : {}),
     ...(d.mime ? { mime: d.mime } : {}),
-    ...(d.post ? { post: d.post.body, postType: d.post.type || "" } : {}),
+    ...(post ? { post: post.body, postType: post.type || "" } : {}),
+    ...(sent && sent.headers.length ? { headers: sent.headers } : {}),
     ...(d.incognito ? { private: true } : {}),
     ...(d.explicit ? { explicit: true } : {}),
     // Through the browser's proxy too (#42): the one its own request for the file took.
@@ -162,13 +167,16 @@ async function candidate(item, url, tabId) {
     for (const u of held) bypass.delete(u);
     return null;
   }
+  // A button's, a form's or a script's download with Options' keys (requests.js heldFor).
+  const keyed = heldFor();
+  if (keyed === "prevent") return null;
   if (postOf(first) === null) return null; // a form not to post again
   if (colabRuntimeProxy(first, url)) return null;
   const r = await currentRules();
   if (!r) return null;
   const name = (item.filename || "").split(/[\\/]/).pop() || url.split(/[?#]/)[0].split("/").pop() || "";
   // The file a click with the take keys led to: DDM's, whatever its type, size or site.
-  if (await takenBy(item, tabId)) return { name, forced: true };
+  if (keyed || (await takenBy(item, tabId))) return { name, forced: true };
   const left = (why) => ({ left: why, name });
   if (!r.capture) return left(r.captureOff || "browser");
   const by = excludedBy(r, first) || excludedBy(r, url);

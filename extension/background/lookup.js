@@ -173,21 +173,22 @@ function dashFormats(text) {
   return { duration, formats };
 }
 
-// The qualities of the stream `src` the tab loaded (an HLS or DASH manifest it noted), fetched
-// again as `probe` does, 1.5 s at most (the app's answer doesn't wait longer for them); null when
+// The qualities of the stream `src` the tab loaded (an HLS or DASH manifest it noted), read again
+// in the frame that loaded it (`frameId` when the tab didn't note it), the app's answer waiting
+// PAGE_GRACE_MS past its own for them; null when
 // it isn't one or doesn't say, or is copy-protected (then kept so, and never sent as the video's
 // stream: #drm; a site may serve the same video clear another way, which yt-dlp finds).
 // `duration`: the player's length (an HLS master playlist has none).
-async function streamFormats(tabId, src, duration) {
+async function streamFormats(tabId, src, duration, frameId) {
   const item = ((media.get(tabId) || { items: [] }).items || []).find((it) => it.url === src && isStream(it));
   const kind = item ? item.kind : /\.m3u8(\?|$)/i.test(src) ? "hls" : /\.mpd(\?|$)/i.test(src) ? "dash" : "";
   if (kind !== "hls" && kind !== "dash") return null;
   if (item && item.drm) return null;
   try {
-    const r = await withTimeout(fetch(src, { credentials: "include" }), 1500);
-    if (!r.ok || Number(r.headers.get("content-length")) > MANIFEST_MAX) return null;
-    const text = await withTimeout(r.text(), 1500);
-    if (text.length > MANIFEST_MAX) return null;
+    // As the player's frame read it (in-frame.js; the same reading goes to the app with it).
+    const [top] = await withTimeout(streamTexts(src, tabId, item ? item.frameId : frameId), 3000);
+    const text = top ? top.text : "";
+    if (!text) return null;
     if (manifestProtected(text)) {
       if (item) item.drm = true;
       return null;
@@ -244,7 +245,10 @@ async function videoLookup(m, page, sender) {
   const key = `${v.own} ${v.src}`;
   if (prefetch) cancelAhead(tab.id, key);
   // The page's own word on the qualities, read while the app is asked.
-  const pageSays = seen.id ? Promise.resolve(ytFormats(seen.player, seen.id)) : v.src ? streamFormats(tab.id, v.src, m.duration) : Promise.resolve(null);
+  const pageSays = seen.id ? Promise.resolve(ytFormats(seen.player, seen.id)) : v.src ? streamFormats(tab.id, v.src, m.duration, sender.frameId) : Promise.resolve(null);
+  // The stream's playlists as its frame read them (in-frame.js), a moment at most: the app reads
+  // them rather than ask their server again.
+  const manifests = v.src ? await manifestsFor(v.src, tab.id, sender.frameId, LOOKUP_TEXTS_MS) : [];
   const asking = native({
     videoLookup: {
       page: v.own,
@@ -258,6 +262,8 @@ async function videoLookup(m, page, sender) {
     },
     cookies: v.cookies,
     cookieJar: v.cookieJar,
+    ...(v.headers && v.headers.length ? { headers: v.headers } : {}),
+    ...(manifests.length ? { manifests } : {}),
     private: Boolean(tab.incognito),
   });
   // The page's word is waited for only a moment past the app's answer: the menu never waits for
@@ -299,6 +305,9 @@ async function videoCancel(m, sender) {
 
 // How long past the app's answer the page's own qualities are waited for.
 const PAGE_GRACE_MS = 200;
+// How long a look-up waits for its stream's playlists as the page's frame reads them (from the
+// browser's cache, a few milliseconds).
+const LOOKUP_TEXTS_MS = 600;
 
 // The token is the app's, from the lookup's answer; it means nothing to anyone else.
 const lookupToken = (token) => typeof token === "string" && token.length > 0 && token.length <= 200;

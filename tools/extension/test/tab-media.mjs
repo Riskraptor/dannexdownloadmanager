@@ -81,8 +81,9 @@ const MPD = (protect) => `<?xml version="1.0"?>
   );
   assert.equal(await streamSent(listeners, calls, 9, 0, "https://watch.test/v/1"), "https://cdn.test/v/master.m3u8", "the frame's first stream, its master");
   assert.equal(await streamSent(listeners, calls, 9, 3, "https://player.test/embed/7"), "https://locked.test/l/master.m3u8", "an embedded player's own");
-  // (Each sent HLS master is read for its AES-128 keys, to hand them over with it: nothing else.)
-  assert.deepEqual(fetched.map(([u]) => u), ["https://cdn.test/v/master.m3u8", "https://locked.test/l/master.m3u8"], "streams known by their type: nothing sniffed");
+  // (Each sent HLS master is read for its AES-128 keys and handed over with it: nothing else. Not
+  // served here, it is asked for in its frame, then from the background: in-frame.js.)
+  assert.deepEqual([...new Set(fetched.map(([u]) => u))], ["https://cdn.test/v/master.m3u8", "https://locked.test/l/master.m3u8"], "streams known by their type: nothing sniffed");
   ok("media a tab loaded: the button's stream, the files it played");
 
   // A move within the page keeps them; another page clears them; so does closing the tab.
@@ -258,8 +259,9 @@ const MPD = (protect) => `<?xml version="1.0"?>
     await settle();
     assert.equal(await streamSent(listeners, calls, 9, 0, "https://watch.test/v/5"), OK_HLS);
     assert.equal(await streamSent(listeners, calls, 9, 1, "https://player.test/e/5"), TXT_MPD);
-    // (The HLS one is read for its keys once sent, not to be believed.)
-    assert.deepEqual(fetched.map(([u]) => u), [OK_HLS], "not read to be believed");
+    // (Each is read once sent, its playlists to go with it and the HLS one's keys, in its frame
+    // then from here: in-frame.js; not to be believed.)
+    assert.deepEqual([...new Set(fetched.map(([u]) => u))], [OK_HLS, TXT_MPD], "not read to be believed");
     fetched.length = 0;
     listeners.tabUpdated(9, { url: "https://watch.test/v/6" });
     await settle();
