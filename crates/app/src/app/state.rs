@@ -359,6 +359,9 @@ pub struct App {
     /// Run without a window (`--headless`, #157): nothing is shown or asked; what arrives is
     /// added as the remote control adds it.
     pub(super) headless: bool,
+    /// That run's own settings' values in the list, put back as it is saved
+    /// (`settings_to_save`).
+    pub(super) headless_kept: Option<crate::headless::Overrides>,
     /// Clipboard watching (Options → General): the text last seen (outer None: not looked
     /// yet).
     pub(super) clip_seen: Option<Option<String>>,
@@ -509,7 +512,7 @@ impl Drop for App {
             self.next_id,
             &self.items,
             &self.list.layout(),
-            &self.settings,
+            &self.settings_to_save(),
             &self.queues,
         );
     }
@@ -518,8 +521,15 @@ impl Drop for App {
 impl App {
     /// For a run without a window (#157): downloads go to `downloads` when given (a server's
     /// share), and nothing waits for an answer from someone at the computer.
-    pub fn headless(mut self, downloads: Option<PathBuf>) -> Self {
+    /// `kept`: the list's own values of the settings that run takes for itself, which the list it
+    /// saves keeps.
+    pub fn headless(
+        mut self,
+        downloads: Option<PathBuf>,
+        kept: crate::headless::Overrides,
+    ) -> Self {
         self.headless = true;
+        self.headless_kept = Some(kept);
         if let Some(d) = downloads {
             self.downloads = d;
         }
@@ -868,6 +878,7 @@ impl App {
             at_login_checked: None,
             exiting: false,
             headless: false,
+            headless_kept: None,
             confirm_delete: None,
             confirm_queue_delete: None,
             confirm_redownload: None,

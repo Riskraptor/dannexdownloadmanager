@@ -188,7 +188,7 @@ impl App {
                 self.next_id,
                 &self.items,
                 &self.list.layout(),
-                &self.settings,
+                &self.settings_to_save(),
                 &self.queues,
             ) {
                 self.report_save(Err(e.to_string()));

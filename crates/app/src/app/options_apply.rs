@@ -44,6 +44,19 @@ impl App {
         self.dirty = true;
     }
 
+    /// The settings as the list saves them: a run without a window's own values replaced by the
+    /// list's (crate::headless::Overrides); else as they are.
+    pub(super) fn settings_to_save(&self) -> std::borrow::Cow<'_, Settings> {
+        match &self.headless_kept {
+            Some(kept) => {
+                let mut s = self.settings.clone();
+                kept.restore(&mut s);
+                std::borrow::Cow::Owned(s)
+            }
+            None => std::borrow::Cow::Borrowed(&self.settings),
+        }
+    }
+
     /// Options → Sounds: play the sound for event `i` (complete, failed, queue started,
     /// queue stopped/finished) when it is on.
     pub(super) fn sound(&self, i: usize) {
