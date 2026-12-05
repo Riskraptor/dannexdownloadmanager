@@ -393,7 +393,6 @@
     <string name="search_filters">Сүзгеләр</string>
     <string name="search_needs_computer_title">Эзләү өчен компьютер кирәк</string>
     <string name="search_needs_computer_text">Компьютердагы DDM бу бүлек эзли торган торрентлар индексын саклый, өйдән яки теләсә каяннан. Башта аны парлаштырыгыз.</string>
-    <string name="search_off_title">DDM-да торрент эзләү сүндерелгән</string>
     <string name="search_off_text">DDM-да торрент эзләүне кабызыгыз (Эзләү → көйләүләр), аннан соң яңадан эзләгез.</string>
     <string name="search_old_title">Компьютердагы DDM-ны яңартыгыз</string>
     <string name="search_old_text">Бу компьютердагы DDM әле торрентларны эзли алмый. Яңа версия эзли.</string>

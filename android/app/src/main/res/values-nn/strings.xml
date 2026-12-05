@@ -394,7 +394,6 @@
     <string name="search_filters">Filter</string>
     <string name="search_needs_computer_title">Søk krev datamaskinen din</string>
     <string name="search_needs_computer_text">DDM på datamaskinen din held torrentregisteret som denne fana søkjer i, heime eller andre stader. Koble til datamaskinen først.</string>
-    <string name="search_off_title">Torrentsøk er av i DDM</string>
     <string name="search_off_text">Slå på torrentsøk i DDM (Søk → innstillingar), og søk på nytt.</string>
     <string name="search_old_title">Oppdater DDM på datamaskinen</string>
     <string name="search_old_text">DDM på denne datamaskinen søkjer ikkje i torrentar enno. Ei nyare utgåve gjer det.</string>

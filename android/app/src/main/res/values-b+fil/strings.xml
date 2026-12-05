@@ -394,7 +394,6 @@
     <string name="search_filters">Mga filter</string>
     <string name="search_needs_computer_title">Kailangan ng paghahanap ang iyong computer</string>
     <string name="search_needs_computer_text">Itinatago ng DDM sa iyong computer ang torrent index na hinahanap ng tab na ito, mula sa bahay o kahit saan. Ipares muna ito.</string>
-    <string name="search_off_title">Naka-off ang paghahanap ng torrent sa DDM</string>
     <string name="search_off_text">I-on ang paghahanap ng torrent sa DDM (Search → mga setting), saka maghanap muli.</string>
     <string name="search_old_title">I-update ang DDM sa computer</string>
     <string name="search_old_text">Hindi pa naghahanap ng torrent ang DDM sa computer na ito. Ang mas bagong bersyon ay may ganitong kakayahan.</string>

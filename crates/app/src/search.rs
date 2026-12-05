@@ -6,17 +6,25 @@
 //!
 //! Its parts: `service` (the crawler, the index and the searches on the app's runtime: the
 //! window only reads what they last said), `view` (the view in the list's place: the search
-//! bar, `filters`, `results`, `details`, the status line), `setup` (turning it on, its limits),
-//! `menu` (its commands), `words`, `sample` (made-up results for the screenshots), `tests`.
+//! bar, `filters`, `results`, `details` and `tree` beside them, `states`: what shows when
+//! there are no results, the status line), `setup` (turning it on, its limits, `setup_sources`),
+//! `sources` (the person's own Torznab indexers, the Internet Archive), `release` (what a name
+//! says: quality, languages), `menu` (its commands), `words`, `sample` (made-up results for the
+//! screenshots), `tests`.
 
 mod details;
 mod filters;
 mod menu;
+mod release;
 mod remote;
 mod results;
 mod sample;
 mod service;
 mod setup;
+mod setup_sources;
+pub mod sources;
+mod states;
+mod tree;
 mod view;
 mod words;
 
@@ -50,15 +58,30 @@ pub struct SearchSettings {
     /// Results include adult content (off: names that plainly say so are left out).
     #[serde(rename = "search_adult")]
     pub adult: bool,
+    /// Its share grows while the line is idle (no download for a while, not metered), up to
+    /// [`IDLE_GROWTH`] times the share set, and falls back at once when a download starts. On.
+    #[serde(rename = "search_grow_idle")]
+    pub grow_idle: bool,
+    /// The Internet Archive's public search asked beside the index (legal torrents). Off.
+    #[serde(rename = "search_archive")]
+    pub archive: bool,
+    /// The person's own Torznab indexers (Jackett, Prowlarr), asked beside the index while on.
+    #[serde(rename = "search_indexers")]
+    pub indexers: Vec<sources::Indexer>,
 }
 
 /// The share of the line it takes unless the person says otherwise: a sixth of a slow line.
 pub const DEFAULT_RATE_KB: u64 = 16;
 pub const MIN_RATE_KB: u64 = 4;
 pub const MAX_RATE_KB: u64 = 1024;
-pub const DEFAULT_DISK_MB: u64 = 1024;
+/// A quarter of a gigabyte: about 700,000 torrents (measured: under 400 bytes each).
+pub const DEFAULT_DISK_MB: u64 = 256;
 pub const MIN_DISK_MB: u64 = 64;
 pub const MAX_DISK_MB: u64 = 64 * 1024;
+/// While the line is idle the share grows to this many times the share set.
+pub const IDLE_GROWTH: u64 = 4;
+/// The line counts as idle after this long without a download.
+const IDLE_AFTER: Duration = Duration::from_secs(120);
 
 impl Default for SearchSettings {
     fn default() -> Self {
@@ -68,6 +91,9 @@ impl Default for SearchSettings {
             disk_mb: DEFAULT_DISK_MB,
             with_downloads: false,
             adult: false,
+            grow_idle: true,
+            archive: false,
+            indexers: Vec::new(),
         }
     }
 }
@@ -79,6 +105,33 @@ impl SearchSettings {
 
     pub fn max_disk(&self) -> u64 {
         self.disk_mb.clamp(MIN_DISK_MB, MAX_DISK_MB) << 20
+    }
+
+    /// The share now: the one set, grown while the line has been idle `idle_for` (a minute
+    /// more for each step, up to [`IDLE_GROWTH`] times), never past the most allowed.
+    pub fn rate_now(&self, idle_for: Option<Duration>) -> u64 {
+        let set = self.rate();
+        let Some(idle) = idle_for.filter(|_| self.grow_idle) else {
+            return set;
+        };
+        let Some(over) = idle.checked_sub(IDLE_AFTER) else {
+            return set;
+        };
+        let steps = 1 + over.as_secs() / 60;
+        (set * (1 + steps).min(IDLE_GROWTH)).min(MAX_RATE_KB * 1024)
+    }
+
+    /// The sources asked beside the index.
+    pub fn sources(&self) -> service::Sources {
+        service::Sources {
+            indexers: self
+                .indexers
+                .iter()
+                .filter(|i| i.on && !i.url.trim().is_empty())
+                .cloned()
+                .collect(),
+            archive: self.archive,
+        }
     }
 }
 
@@ -118,21 +171,32 @@ pub struct Search {
     counted: u64,
     /// What the view asked of the app, waiting for the app's command to take it.
     asked: Vec<SearchCmd>,
+    /// Since when no download runs and nothing holds the crawl (its share grows meanwhile).
+    idle_since: Option<Instant>,
+    /// A paired phone asked for the search to be turned on: its name, until the person
+    /// answers the notice (`dialogs::SearchAsk`).
+    pub asked_on_by: Option<String>,
 }
 
 impl Search {
     /// At every tick: the service started while it is needed (the crawl on, the view shown
-    /// lately), told the settings and why it must wait; stopped when it isn't.
+    /// lately), told the settings, its share now and why it must wait; stopped when it isn't.
     pub fn tick(
         &mut self,
         rt: &tokio::runtime::Handle,
         ctx: &egui::Context,
         s: &SearchSettings,
         pause: Option<Pause>,
+        downloading: bool,
         shown: bool,
     ) {
         if shown {
             self.shown_at = Some(Instant::now());
+        }
+        if downloading || pause.is_some() {
+            self.idle_since = None;
+        } else if self.idle_since.is_none() {
+            self.idle_since = Some(Instant::now());
         }
         if self.sample {
             return;
@@ -152,9 +216,11 @@ impl Search {
         if let Some(svc) = &self.service {
             svc.configure(service::Config {
                 on: s.on,
-                rate: s.rate(),
+                rate: s.rate_now(self.idle_since.map(|t| t.elapsed())),
+                set_rate: s.rate(),
                 max_disk: s.max_disk(),
                 pause,
+                sources: s.sources(),
             });
         }
     }
@@ -178,6 +244,23 @@ impl Search {
         reply: std::sync::mpsc::SyncSender<String>,
     ) {
         use mdm_ipc::api::search as codes;
+        // A phone asks for it to be turned on: the computer asks the person (a notice); the
+        // phone never turns it on itself.
+        if let Some(device) = &cmd.search_ask_on {
+            let started = if s.on {
+                codes::ALREADY_ON
+            } else {
+                self.asked_on_by = Some(device.clone());
+                ctx.request_repaint();
+                codes::ASKED
+            };
+            let _ = reply.send(mdm_ipc::api::line(&mdm_ipc::api::SearchNowAnswer {
+                started: started.into(),
+                hash: None,
+                minutes: None,
+            }));
+            return;
+        }
         if !s.on {
             let _ = reply.send(remote::error(codes::OFF, "torrent search is off in DDM"));
             return;

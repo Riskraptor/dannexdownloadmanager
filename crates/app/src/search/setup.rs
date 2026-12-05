@@ -1,20 +1,29 @@
 //! The Search's page about itself: what it does and doesn't (it reads the public DHT; DDM shows
-//! what is there and hosts nothing), what it costs, the switch, its limits, and the index's
-//! size with a way to empty it. Shown in the view's place before it was ever turned on, and
-//! from its Settings link.
+//! what is there and hosts nothing), what it costs, the switch, its limits, the index's size
+//! (what it uses, what room is left) with a way to empty it, and the sources beside the DHT
+//! (`setup_sources`). Shown in the view's place before it was ever turned on, and from its
+//! Settings link.
 
 use egui::{Rect, Ui, pos2, vec2};
 
 use crate::winui::{self, ButtonKind};
 
 use super::service::Shared;
-use super::{MAX_DISK_MB, MAX_RATE_KB, MIN_DISK_MB, MIN_RATE_KB, SearchSettings, words};
+use super::{
+    IDLE_GROWTH, MAX_DISK_MB, MAX_RATE_KB, MIN_DISK_MB, MIN_RATE_KB, SearchSettings, setup_sources,
+    words,
+};
+
+/// What a torrent takes in the index until this one has enough to say (measured: under 400
+/// bytes each with the first files' names).
+const BYTES_PER_TORRENT: u64 = 400;
 
 /// The page's own state: the number boxes as typed.
 #[derive(Default)]
 pub struct SetupState {
     rate: Option<String>,
     disk: Option<String>,
+    adding: setup_sources::Adding,
     /// Clear asked once: the second click empties.
     clear_armed: bool,
     /// How far the page is scrolled, and how tall it was last drawn (a small window, a long
@@ -229,6 +238,15 @@ pub fn show(
         );
     }
     y += 24.0;
+    if inside(check_row(y)) {
+        let label = crate::i18n::fmt(
+            // i18n: Search: the settings page's checkbox: the search's share of the connection grows while no download runs (up to {n} times the share set) and falls back when one starts
+            crate::i18n::t("Use up to {n} times as much while the line is idle"),
+            &[("n", &IDLE_GROWTH.to_string())],
+        );
+        winui::checkbox_light(ui, pos2(left, y), &mut next.grow_idle, &label, true);
+    }
+    y += 24.0;
     let day = crate::i18n::fmt(
         // i18n: Search: the settings page: the most data the look at the DHT can use in a day at the speed set ({size}: "1.32 GB"), and that it waits on a metered connection or when the data plan's cap is reached (and counts in the data plan)
         crate::i18n::t(
@@ -239,18 +257,24 @@ pub fn show(
     let n = winui::paragraph(&p, left, y + 12.0, &day, c.muted, right, LINE);
     y += 22.0 + LINE * n as f32;
 
-    // The index: its size, and Clear.
+    // The index: what it uses, the room left, and Clear.
     if let Some(sh) = shared {
+        let per = sh.totals.per_torrent().unwrap_or(BYTES_PER_TORRENT).max(1);
+        let room = s.max_disk().saturating_sub(sh.totals.bytes) / per;
         let held = crate::i18n::fmt(
-            // i18n: Search: the settings page: what the index on this computer holds: {torrents} ("12,345 torrents"), {size} its room on the disk ("35.20 MB")
-            crate::i18n::t("The index holds {torrents} in {size}."),
+            // i18n: Search: the settings page: what the index on this computer holds and the room left: {torrents} ("12,345 torrents"), {size} its room on the disk ("35.20 MB"), {max} its most ("256 MB"), {more} about how many more fit ("700,000")
+            crate::i18n::t(
+                "The index holds {torrents} in {size} of {max}: room for about {more} more. When it is full, dead and stale torrents make room first.",
+            ),
             &[
                 ("torrents", &words::torrents(sh.totals.torrents)),
                 ("size", &crate::model::size(sh.totals.bytes)),
+                ("max", &crate::model::size(s.max_disk())),
+                ("more", &crate::i18n::integer(room)),
             ],
         );
-        winui::text_fit(&p, left, y + 15.0, &held, c.text, right);
-        y += 26.0;
+        let n = winui::paragraph(&p, left, y + 15.0, &held, c.text, right, LINE);
+        y += 8.0 + LINE * n as f32;
         let label = if st.clear_armed {
             // i18n: Search: the settings page's button after Clear the index was clicked once: click again to empty it
             "Click again to clear"
@@ -285,6 +309,7 @@ pub fn show(
         }
         y += 40.0;
     }
+    y = setup_sources::show(ui, &p, left, right, y, &inside, &mut next, &mut st.adding);
     if !first {
         let w = winui::button_width(&p, "Back to search", 96.0);
         let back = Rect::from_min_size(pos2(left, y), vec2(w, 23.0));

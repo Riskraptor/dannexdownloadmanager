@@ -394,7 +394,6 @@
     <string name="search_filters">ფილტრები</string>
     <string name="search_needs_computer_title">ძებნისთვის საჭიროა კომპიუტერი</string>
     <string name="search_needs_computer_text">თქვენს კომპიუტერზე მდგომი DDM ინახავს ტორენტების ინდექსს, რომელშიც ეს ჩანართი ეძებს, სახლიდანაც და სხვაგანაც. ჯერ დააწყვილეთ იგი.</string>
-    <string name="search_off_title">ტორენტების ძებნა გამორთულია DDM-ში</string>
     <string name="search_off_text">ჩართეთ ტორენტების ძებნა DDM-ში (ძებნა → პარამეტრები), შემდეგ ხელახლა მოძებნეთ.</string>
     <string name="search_old_title">განაახლეთ DDM კომპიუტერზე</string>
     <string name="search_old_text">ამ კომპიუტერის DDM ჯერ არ ეძებს ტორენტებს. ახალი ვერსია ეძებს.</string>

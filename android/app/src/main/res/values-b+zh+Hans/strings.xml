@@ -393,7 +393,6 @@
     <string name="search_filters">筛选</string>
     <string name="search_needs_computer_title">搜索需要电脑</string>
     <string name="search_needs_computer_text">电脑上的 DDM 保存着此标签页所搜索的种子索引，在家中或外出时均可使用。请先完成配对。</string>
-    <string name="search_off_title">DDM 中的种子搜索已关闭</string>
     <string name="search_off_text">在 DDM 中开启种子搜索（搜索 → 设置），然后重新搜索。</string>
     <string name="search_old_title">更新电脑上的 DDM</string>
     <string name="search_old_text">这台电脑上的 DDM 尚不支持搜索种子，较新的版本支持。</string>

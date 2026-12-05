@@ -394,7 +394,6 @@
     <string name="search_filters">फिल्टर</string>
     <string name="search_needs_computer_title">शोधाक तुमचो संगणक गरजेचो</string>
     <string name="search_needs_computer_text">तुमच्या संगणकावरचो DDM हो टॅब शोदीत तो टॉरेंट इंडेक्स ठेवटा, घरांतल्यान वा कुठूनय. प्रथम जोडात.</string>
-    <string name="search_off_title">DDM त टॉरेंट शोध बंद आसा</string>
     <string name="search_off_text">DDM त टॉरेंट शोध चालू करात (शोध → सेटिंग्ज), उपरांत परत शोदात.</string>
     <string name="search_old_title">संगणकावरचो DDM अपडेट करात</string>
     <string name="search_old_text">हे संगणकावरचो DDM अजून टॉरेंट शोदना. नवी आवृत्ती ती करता.</string>

@@ -81,6 +81,13 @@ impl Budget {
         b.tokens = (b.tokens + n as f64).min(rate * BURST_SECS);
     }
 
+    /// Whether the bucket owes more than `secs` seconds' worth (what isn't needed waits then:
+    /// answers to other nodes).
+    pub fn over(&self, secs: f64) -> bool {
+        let rate = self.rate() as f64;
+        rate > 0.0 && self.bucket.lock().unwrap().tokens < -rate * secs
+    }
+
     /// Pays for bytes that came without asking (a reply, a peer's message).
     pub fn charge(&self, n: u64) {
         if self.rate() == 0 {

@@ -49,7 +49,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.createSavedStateHandle
 import ke.co.kavangi.dannex.R
-import ke.co.kavangi.dannex.remote.Failure
 import ke.co.kavangi.dannex.remote.Hit
 import ke.co.kavangi.dannex.ui.failureText
 import ke.co.kavangi.dannex.ui.oneui.CardSegment
@@ -91,18 +90,28 @@ fun SearchScreen(openResult: (String, String) -> Unit, openTorrent: (String, Boo
     val nearEnd by remember { derivedStateOf { list.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0 >= list.layoutInfo.totalItemsCount - 4 } }
     LaunchedEffect(nearEnd) { if (nearEnd) vm.more() }
 
+    val shownNow = shown(ui, computers.isNotEmpty())
+    val name = ui.computerName ?: stringResource(R.string.search_your_computer)
+    // Which computer is searched: named in the subtitle whatever the state.
+    val where = (ui.computerName ?: computers.firstOrNull { it.caSha256 == vm.computer() }?.name)
+        ?.let { stringResource(R.string.search_on_which, it) }
     LargeTitleScreen(
         title = stringResource(R.string.search_title),
-        subtitle = when {
-            ui.total > 0 -> pluralStringResource(R.plurals.results_count, ui.total.toInt().coerceAtMost(9999), ui.total.toInt())
-            ui.indexed != null -> pluralStringResource(R.plurals.search_indexed, ui.indexed!!.toInt().coerceAtMost(9999), fmt.count(ui.indexed!!)) +
-                if (ui.crawling) " · " + stringResource(R.string.search_crawling) else ""
-            else -> stringResource(R.string.search_subtitle)
-        },
+        subtitle = listOfNotNull(
+            where,
+            when {
+                ui.total > 0 && shownNow == Shown.Results ->
+                    pluralStringResource(R.plurals.results_count, ui.total.toInt().coerceAtMost(9999), ui.total.toInt())
+                ui.indexed != null -> pluralStringResource(R.plurals.search_indexed, ui.indexed!!.toInt().coerceAtMost(9999), fmt.count(ui.indexed!!)) +
+                    if (ui.crawling) " · " + stringResource(R.string.search_crawling) else ""
+                where == null -> stringResource(R.string.search_subtitle)
+                else -> null
+            },
+        ).joinToString(" · "),
         state = list,
         bottomSpace = FloatingBarSpace,
     ) {
-        if (computers.isEmpty()) {
+        if (shownNow == Shown.NoComputer) {
             item(key = "none") {
                 EmptyState(
                     stringResource(R.string.search_needs_computer_title),
@@ -130,41 +139,58 @@ fun SearchScreen(openResult: (String, String) -> Unit, openTorrent: (String, Boo
         if (filters) {
             item(key = "filters") { Filters(ui, vm) }
         }
-        when {
-            ui.failure == Failure.SEARCH_OFF -> item(key = "off") {
-                EmptyState(stringResource(R.string.search_off_title), stringResource(R.string.search_off_text))
-            }
-            ui.failure == Failure.NOT_SUPPORTED -> item(key = "old") {
+        when (val s = shownNow) {
+            Shown.NoComputer, Shown.Results -> {}
+            is Shown.Off -> item(key = "off") { OffState(s.asked, name, vm::askOn) }
+            Shown.Old -> item(key = "old") {
                 EmptyState(stringResource(R.string.search_old_title), stringResource(R.string.search_old_text))
             }
-            ui.failure != null -> item(key = "fail") {
+            is Shown.Away -> item(key = "away") {
                 EmptyState(
-                    stringResource(R.string.search_failed_title), failureText(ui.failure!!),
+                    stringResource(R.string.search_away_title, name), failureText(s.failure),
                     action = { SoftButton(stringResource(R.string.action_try_again), onClick = vm::search) },
                 )
             }
-            ui.lookup == Lookup.LOOKING -> item(key = "lookup") {
+            is Shown.Failed -> item(key = "fail") {
+                EmptyState(
+                    stringResource(R.string.search_failed_title), failureText(s.failure),
+                    action = { SoftButton(stringResource(R.string.action_try_again), onClick = vm::search) },
+                )
+            }
+            Shown.LookingUp -> item(key = "lookup") {
                 EmptyState(stringResource(R.string.search_looking_up_title), stringResource(R.string.search_looking_up_text))
             }
-            ui.lookup == Lookup.NOT_FOUND -> item(key = "lookup-none") {
+            Shown.LookupFailed -> item(key = "lookup-none") {
                 EmptyState(
                     stringResource(R.string.search_lookup_failed_title), stringResource(R.string.search_lookup_failed_text),
                     action = { SoftButton(stringResource(R.string.action_try_again), onClick = vm::search) },
                 )
             }
-            ui.loading && ui.hits.isEmpty() -> items(6) { i -> CardSegment(i, 6) { Skeleton() } }
-            ui.hits.isEmpty() && ui.searchedOnce -> item(key = "nothing") {
+            Shown.Loading -> items(6) { i -> CardSegment(i, 6) { Skeleton() } }
+            is Shown.Empty -> item(key = "empty") {
+                EmptyState(stringResource(R.string.search_empty_title, name), stateText(s.state, name))
+            }
+            is Shown.Nothing -> item(key = "nothing") {
+                val growth = if (s.perHour > 0) {
+                    pluralStringResource(R.plurals.search_growing, s.indexed.toInt().coerceAtMost(9999), fmt.count(s.indexed), fmt.count(s.perHour.toLong()))
+                } else {
+                    pluralStringResource(R.plurals.search_indexed, s.indexed.toInt().coerceAtMost(9999), fmt.count(s.indexed))
+                }
                 EmptyState(
                     stringResource(R.string.search_nothing_title),
-                    ui.lookingMore?.let { pluralStringResource(R.plurals.search_looking_more, it, it) } ?: stringResource(R.string.search_nothing_text),
-                    action = if (ui.lookingMore == null) {
+                    listOf(
+                        growth,
+                        s.lookingMore?.let { pluralStringResource(R.plurals.search_looking_more, it, it) } ?: stringResource(R.string.search_nothing_text),
+                        if (s.state == "off") stringResource(R.string.search_nothing_off) else "",
+                    ).filter { it.isNotEmpty() }.joinToString("\n\n"),
+                    action = if (s.lookingMore == null) {
                         { SoftButton(stringResource(R.string.action_search_now), onClick = vm::lookMore) }
                     } else {
                         null
                     },
                 )
             }
-            ui.hits.isEmpty() -> item(key = "hint") {
+            Shown.Hint -> item(key = "hint") {
                 EmptyState(stringResource(R.string.search_hint_title), stringResource(R.string.search_hint_text))
             }
         }
@@ -268,3 +294,43 @@ fun swarmText(h: Hit): String =
 
 /** A date from Unix seconds, as the phone writes short dates. */
 fun dateOf(seconds: Long): String = java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM).format(java.util.Date(seconds * 1000))
+
+/**
+ * Torrent search off on the computer: ask it to turn it on (the computer asks the person on its
+ * screen; this phone never turns it on itself), and the steps to do it there.
+ */
+@Composable
+private fun OffState(asked: AskOn, name: String, askOn: () -> Unit) {
+    val steps = stringResource(R.string.search_off_steps, name)
+    val text = when (asked) {
+        AskOn.NOT_ASKED, AskOn.ASKING -> stringResource(R.string.search_off_ask_text, name) + "\n\n" + steps
+        AskOn.ASKED -> stringResource(R.string.search_off_asked, name)
+        AskOn.ALREADY_ON -> stringResource(R.string.search_off_already_on, name)
+        AskOn.FAILED -> stringResource(R.string.search_off_ask_failed, name) + "\n\n" + steps
+    }
+    EmptyState(
+        stringResource(R.string.search_off_on, name),
+        text,
+        action = when (asked) {
+            AskOn.NOT_ASKED, AskOn.FAILED -> {
+                { PillButton(stringResource(R.string.search_ask_on, name), onClick = askOn) }
+            }
+            AskOn.ASKED -> {
+                { SoftButton(stringResource(R.string.search_ask_again), onClick = askOn) }
+            }
+            AskOn.ASKING, AskOn.ALREADY_ON -> null
+        },
+    )
+}
+
+/** What the computer's look for torrents does now, for an index that holds nothing yet. */
+@Composable
+private fun stateText(state: String, name: String): String = when (state) {
+    "starting" -> stringResource(R.string.search_state_starting, name)
+    "crawling" -> stringResource(R.string.search_state_crawling, name)
+    "waiting-metered" -> stringResource(R.string.search_state_metered, name)
+    "waiting-plan" -> stringResource(R.string.search_state_plan, name)
+    "waiting-downloads" -> stringResource(R.string.search_state_downloads, name)
+    "no-network" -> stringResource(R.string.search_state_no_network, name)
+    else -> stringResource(R.string.search_state_other, name)
+}

@@ -393,7 +393,6 @@
     <string name="search_filters">Filter</string>
     <string name="search_needs_computer_title">Pencarian memerlukan komputer Anda</string>
     <string name="search_needs_computer_text">DDM di komputer Anda menyimpan indeks torrent yang dicari tab ini, baik dari rumah maupun dari mana saja. Pasangkan terlebih dahulu.</string>
-    <string name="search_off_title">Pencarian torrent nonaktif di DDM</string>
     <string name="search_off_text">Aktifkan pencarian torrent di DDM (Pencarian → pengaturan), lalu cari lagi.</string>
     <string name="search_old_title">Perbarui DDM di komputer</string>
     <string name="search_old_text">DDM di komputer ini belum dapat mencari torrent. Versi yang lebih baru dapat.</string>

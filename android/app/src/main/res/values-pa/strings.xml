@@ -394,7 +394,6 @@
     <string name="search_filters">ਫ਼ਿਲਟਰ</string>
     <string name="search_needs_computer_title">ਖੋਜ ਲਈ ਤੁਹਾਡੇ ਕੰਪਿਊਟਰ ਦੀ ਲੋੜ ਹੈ</string>
     <string name="search_needs_computer_text">ਤੁਹਾਡੇ ਕੰਪਿਊਟਰ ਉੱਤੇ DDM ਉਹ ਟੋਰੈਂਟ ਇੰਡੈਕਸ ਰੱਖਦਾ ਹੈ ਜਿਸ ਵਿੱਚ ਇਹ ਟੈਬ ਖੋਜਦੀ ਹੈ, ਘਰੋਂ ਜਾਂ ਕਿਤੋਂ ਵੀ। ਪਹਿਲਾਂ ਇਸ ਨੂੰ ਜੋੜੋ।</string>
-    <string name="search_off_title">DDM ਵਿੱਚ ਟੋਰੈਂਟ ਖੋਜ ਬੰਦ ਹੈ</string>
     <string name="search_off_text">DDM ਵਿੱਚ ਟੋਰੈਂਟ ਖੋਜ ਚਾਲੂ ਕਰੋ (ਖੋਜ → ਸੈਟਿੰਗਾਂ), ਫਿਰ ਦੁਬਾਰਾ ਖੋਜੋ।</string>
     <string name="search_old_title">ਕੰਪਿਊਟਰ ਉੱਤੇ DDM ਅੱਪਡੇਟ ਕਰੋ</string>
     <string name="search_old_text">ਇਸ ਕੰਪਿਊਟਰ ਦਾ DDM ਅਜੇ ਟੋਰੈਂਟ ਨਹੀਂ ਖੋਜਦਾ। ਨਵਾਂ ਵਰਜ਼ਨ ਇਹ ਕਰ ਸਕਦਾ ਹੈ।</string>

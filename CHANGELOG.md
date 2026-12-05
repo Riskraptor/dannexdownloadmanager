@@ -123,6 +123,43 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
   with aria2's secret. Off by default, on this computer only unless you allow the local network
   (**Options → Remote → aria2 programs...**). Web pages can't use it behind your back.
 
+### Torrent search
+
+- **Finds far more, politely:** while it looks, DDM's DHT node answers other nodes as any
+  BitTorrent client's does, so the torrents they ask for and announce reach it as they pass; eight
+  nodes are asked at once, those that track the most torrents first; torrents announced to it are
+  fetched straight from their peer; a torrent no peer gave is tried again later, a peer that
+  can't be reached isn't asked again for half an hour. One node, its own id, within the share
+  you set, never more than 60 answers a second.
+- **More while the line is idle:** with no download for two minutes, its share grows step by
+  step to four times the one set, and falls back the moment a download starts (Settings: on).
+  The torrents fetched at once follow the share, so all of it is used: on a slow line, about
+  1,600 torrents an hour while idle, where 2.2 found about 550.
+- **Millions in little room:** under 400 bytes a torrent instead of about 3,100 (a million
+  torrents in some 394 MB): each keeps its first files' names, and the whole list comes from its
+  peers when you open it. The index's room is 256 MB at first; Settings says what it holds and
+  how many more fit, and dead and stale torrents make room first. An index from 2.2 is moved to
+  the new form at its first start.
+- **Answers in milliseconds:** a search of a million torrents takes 1 to 30 ms, where a common
+  word took 300 ms at 200,000.
+- **States that explain themselves:** off, it says what the index holds and has **Turn on**;
+  growing, how many so far and how many an hour, with **Look for more**; nothing found, what to
+  try (fewer words, **Show everything** when filters hide results) and what the other sources
+  said.
+- **Details at a glance:** Add torrent, Watch now and the magnet link at the top; the quality,
+  source, codec, HDR, languages and episode read from the name; seeds in colour with how fresh
+  they are; the files as a tree with each folder's size.
+- **Your own sources, if you like:** Torznab indexers you run (Jackett, Prowlarr: the feed's
+  address and API key, the key kept in the system's keychain) and the Internet Archive's legal
+  torrents, asked beside the index and marked in the results. Both off until you add them.
+
+### Dannex for Android
+
+- **Search says what happens:** which computer is searched; search off there, **Ask it to turn
+  it on** (the computer asks you on its screen) or the exact steps; an index still growing, how
+  many and how fast; a computer away, asked again by itself. Every answer shows something.
+- **Old magnet links:** a magnet link with a base32 hash is looked up as one.
+
 ## [2.2.0] - 2026-12-04
 
 ### Dannex for Android

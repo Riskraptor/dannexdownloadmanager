@@ -393,7 +393,6 @@
     <string name="search_filters">ຕົວກรอง</string>
     <string name="search_needs_computer_title">ການຄົ້ນຫາຕ້ອງໃຊ້ຄອມພິວເຕີ</string>
     <string name="search_needs_computer_text">DDM บนຄອມພິວເຕີຂອງທ່ານເກັບດັດຊະນີທໍເຣນໂຕທີ່ແທັບນີ້ຄົ້ນຫາ ບໍ່ວ່າຈະຢູ່ເຮືອນຫຼືບ່ອນໃດກໍຕາມ ໃຫ້ເຊື່ອມຕໍ່ກ່ອນ.</string>
-    <string name="search_off_title">ການຄົ້ນຫາທໍເຣນໂຕປິດຢູ່ໃນ DDM</string>
     <string name="search_off_text">ເປີດການຄົ້ນຫາທໍເຣນໂຕໃນ DDM (ຄົ້ນຫາ → ການຕັ້ງຄ່າ) ແລ້ວຄົ້ນຫາອີກຄັ້ງ.</string>
     <string name="search_old_title">ອັບເດດ DDM ເທິງຄອມພິວເຕີ</string>
     <string name="search_old_text">DDM ຂອງຄອມພິວເຕີນີ້ຍັງບໍ່ຮອງຮັບການຄົ້ນຫາທໍເຣນໂຕ ເວີຊັນໃໝ່ຮອງຮັບ.</string>

@@ -58,8 +58,10 @@ async fn node(id: Id) -> (SocketAddrV4, Arc<Mutex<Behaviour>>) {
                 .unwrap_or_default()
                 .to_vec();
             let args = q.get(b"a");
-            let ro = q.get(b"ro").and_then(Value::int) == Some(1);
-            assert!(ro, "the crawler's queries say it is read-only");
+            // An answer (to the ping below) isn't a query.
+            if q.get(b"y").and_then(Value::bytes) != Some(&b"q"[..]) {
+                continue;
+            }
             let b = behaviour.lock().unwrap().clone();
             let compact: Vec<u8> = b
                 .nodes
@@ -302,6 +304,44 @@ async fn the_crawler_indexes_what_the_dht_tracks_and_finds_it() {
         "the hashes nobody has aren't indexed: {snap:?}"
     );
 
+    // While it crawls it answers other nodes as a BitTorrent client's node does: a ping, and a
+    // get_peers whose torrent it then hears of.
+    {
+        let asker = tokio::net::UdpSocket::bind((Ipv4Addr::LOCALHOST, 0))
+            .await
+            .unwrap();
+        let ours = dht.rpc.local_addr().unwrap();
+        let ours = SocketAddr::from((Ipv4Addr::LOCALHOST, ours.port()));
+        let wanted = Id::random();
+        let get_peers = Out::dict([
+            (
+                "a",
+                Out::dict([
+                    ("id", Out::bytes([7u8; 20])),
+                    ("info_hash", Out::bytes(wanted.0)),
+                ]),
+            ),
+            ("q", Out::bytes("get_peers")),
+            ("t", Out::bytes("zz")),
+            ("y", Out::bytes("q")),
+        ]);
+        asker.send_to(&get_peers.encode(), ours).await.unwrap();
+        let mut buf = [0u8; 1500];
+        let (n, _) = tokio::time::timeout(Duration::from_secs(5), asker.recv_from(&mut buf))
+            .await
+            .expect("an answer")
+            .unwrap();
+        let answer = bencode::decode(&buf[..n]).unwrap();
+        assert_eq!(answer.get(b"y").and_then(Value::bytes), Some(&b"r"[..]));
+        let r = answer.get(b"r").unwrap();
+        assert!(r.get(b"token").is_some(), "a token for a later announce");
+        let deadline = std::time::Instant::now() + Duration::from_secs(5);
+        while counters.snapshot().heard_get_peers == 0 {
+            assert!(std::time::Instant::now() < deadline, "heard nothing");
+            tokio::time::sleep(Duration::from_millis(50)).await;
+        }
+    }
+
     // Each found by its words, its files with it.
     let f = Filters::default();
     let r = index.search("sintel", &f, Order::Relevance, false).unwrap();
@@ -316,18 +356,25 @@ async fn the_crawler_indexes_what_the_dht_tracks_and_finds_it() {
         .search("buck bunny", &f, Order::Relevance, false)
         .unwrap();
     assert_eq!(r.hits.len(), 1);
-    // The album's names run past the first metadata piece: all of them came.
+    // The album's names run past the first metadata piece: all of them came (its kind is of
+    // all its files), and the index keeps the first ones (the rest come from its peers when it
+    // is opened).
     let r = index
         .search("beethoven symphonies", &f, Order::Relevance, false)
         .unwrap();
     let album = index.details(&r.hits[0].hash).unwrap();
     assert_eq!(album.hit.files, 300);
-    assert_eq!(album.files.len(), 300);
+    assert!(
+        (5..=12).contains(&album.files.len()),
+        "{}",
+        album.files.len()
+    );
+    assert!(album.partial());
     assert_eq!(album.hit.kind, mdm_search::Kind::Audio);
     // Found by a file's name too (the first files' names: a torrent of thousands of files
-    // isn't found by every one). Its tenth file's track: the torrent's order of files is the
-    // platform's listing of the folder it was made from (sorted on Windows only).
-    let track = album.files[9]
+    // isn't found by every one). The last kept file's track: the torrent's order of files is
+    // the platform's listing of the folder it was made from (sorted on Windows only).
+    let track = album.files[album.files.len() - 1]
         .path
         .split(" - ")
         .nth(1)

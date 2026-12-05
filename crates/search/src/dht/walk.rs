@@ -5,11 +5,33 @@
 
 use super::*;
 
-/// An info hash a node said it tracks: that node has its peers.
+/// A torrent to get the metadata of: a node said it tracks it (that node has its peers), or
+/// another node asked us for it or announced it (`serve`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Sample {
     pub hash: Id,
-    pub from: SocketAddrV4,
+    /// The node that sampled it.
+    pub from: Option<SocketAddrV4>,
+    /// A peer of it: the node that announced it to us.
+    pub peer: Option<SocketAddrV4>,
+}
+
+impl Sample {
+    pub fn sampled(hash: Id, from: SocketAddrV4) -> Sample {
+        Sample {
+            hash,
+            from: Some(from),
+            peer: None,
+        }
+    }
+
+    pub fn heard(h: Heard) -> Sample {
+        Sample {
+            hash: h.hash,
+            from: None,
+            peer: h.peer,
+        }
+    }
 }
 
 /// One step: the next node asked; its samples. None when no node was waiting (the caller
@@ -55,7 +77,8 @@ fn take_reply(dht: &Dht, addr: SocketAddrV4, reply: Reply) -> Vec<Sample> {
             .interval
             .map(Duration::from_secs)
             .unwrap_or(table::DEFAULT_INTERVAL);
-        t.sampled(addr, interval);
+        let num = reply.num.unwrap_or(reply.samples.len() as u64);
+        t.sampled(addr, interval, num);
         Counters::add(&dht.rpc.counters.sampling_nodes, 1);
     } else {
         t.no_sampling(addr);
@@ -66,6 +89,6 @@ fn take_reply(dht: &Dht, addr: SocketAddrV4, reply: Reply) -> Vec<Sample> {
     reply
         .samples
         .into_iter()
-        .map(|hash| Sample { hash, from: addr })
+        .map(|hash| Sample::sampled(hash, addr))
         .collect()
 }

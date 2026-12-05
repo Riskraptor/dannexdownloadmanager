@@ -394,7 +394,6 @@
     <string name="search_filters">Filtrid</string>
     <string name="search_needs_computer_title">Otsing vajab sinu arvutit</string>
     <string name="search_needs_computer_text">Arvutis olev DDM hoiab torrentiindeksit, mida see vahekaart otsib, nii kodus kui ka mujal. Seo see kõigepealt.</string>
-    <string name="search_off_title">Torrentiotsing on DDM-is välja lülitatud</string>
     <string name="search_off_text">Lülita DDM-is sisse torrentiotsing (Otsing → sätted) ja otsi siis uuesti.</string>
     <string name="search_old_title">Uuenda arvutis olevat DDM-i</string>
     <string name="search_old_text">Selle arvuti DDM ei otsi veel torrente. Uuem versioon oskab.</string>

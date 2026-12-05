@@ -13,10 +13,15 @@ pub struct Parsed {
     pub words: Vec<String>,
     /// Pieces of text to look for inside names (scripts without spaces).
     pub inside: Vec<String>,
+    /// Phrases: their words must come next to each other (the full-text index keeps no
+    /// positions; the candidates are checked).
+    pub phrases: Vec<Vec<String>>,
+    /// The last of `words` is being typed: it matches as the start of a word.
+    pub prefix_last: bool,
 }
 
 /// Whether a character belongs to a script written without spaces between words.
-fn unspaced(c: char) -> bool {
+pub(crate) fn unspaced(c: char) -> bool {
     matches!(c as u32,
         0x3040..=0x30FF   // Hiragana, Katakana
         | 0x3400..=0x4DBF // CJK Extension A
@@ -57,7 +62,10 @@ pub fn parse(text: &str) -> Parsed {
                 if ws.iter().any(|w| w.chars().any(unspaced)) {
                     out.inside.push(phrase.trim().to_lowercase());
                 } else {
-                    must.push(quoted(&ws.join(" ")));
+                    must.extend(ws.iter().map(|w| quoted(w)));
+                    if ws.len() > 1 {
+                        out.phrases.push(ws.clone());
+                    }
                 }
                 out.words.extend(ws);
             }
@@ -92,6 +100,7 @@ pub fn parse(text: &str) -> Parsed {
         // Only when it is the query's last term.
         if i + 1 == must.len() {
             must[i].push('*');
+            out.prefix_last = true;
         }
     }
     if !must.is_empty() {
@@ -160,8 +169,9 @@ mod tests {
         let p = parse("\"tears of steel\" -trailer 1080p.mkv");
         assert_eq!(
             p.fts.as_deref(),
-            Some("(\"tears of steel\" \"1080p\" \"mkv\"*) NOT \"trailer\"")
+            Some("(\"tears\" \"of\" \"steel\" \"1080p\" \"mkv\"*) NOT \"trailer\"")
         );
+        assert_eq!(p.phrases, [["tears", "of", "steel"]]);
         assert_eq!(
             parse("-only -not").fts,
             None,

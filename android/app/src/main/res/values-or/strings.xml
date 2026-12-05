@@ -394,7 +394,6 @@
     <string name="search_filters">ଫିଲ୍ଟର୍</string>
     <string name="search_needs_computer_title">ଖୋଜିବା ପାଇଁ ଆପଣଙ୍କ କମ୍ପ୍ୟୁଟର ଦରକାର</string>
     <string name="search_needs_computer_text">ଆପଣଙ୍କ କମ୍ପ୍ୟୁଟରର DDM ଏହି ଟ୍ୟାବ୍ ଖୋଜୁଥିବା ଟୋରେଣ୍ଟ୍ ସୂଚୀ ରଖେ, ଘରୁ ହେଉ କି ଯେକୌଣସି ସ୍ଥାନରୁ। ପ୍ରଥମେ ଏହାକୁ ଯୋଡ଼ନ୍ତୁ।</string>
-    <string name="search_off_title">DDM ରେ ଟୋରେଣ୍ଟ୍ ଖୋଜା ବନ୍ଦ ଅଛି</string>
     <string name="search_off_text">DDM ରେ ଟୋରେଣ୍ଟ୍ ଖୋଜା ଚାଲୁ କରନ୍ତୁ (ଖୋଜନ୍ତୁ → ସେଟିଂସ୍), ତା\'ପରେ ପୁନର୍ବାର ଖୋଜନ୍ତୁ।</string>
     <string name="search_old_title">କମ୍ପ୍ୟୁଟରରେ DDM ଅପଡେଟ୍ କରନ୍ତୁ</string>
     <string name="search_old_text">ଏହି କମ୍ପ୍ୟୁଟରର DDM ଏପର୍ଯ୍ୟନ୍ତ ଟୋରେଣ୍ଟ୍ ଖୋଜିପାରେ ନାହିଁ। ଏକ ନୂତନ ସଂସ୍କରଣ ଏହା କରିପାରେ।</string>

@@ -393,7 +393,6 @@
     <string name="search_filters">តម្រង</string>
     <string name="search_needs_computer_title">ការស្វែងរកត្រូវការកុំព្យូទ័ររបស់អ្នក</string>
     <string name="search_needs_computer_text">DDM នៅលើកុំព្យូទ័ររបស់អ្នករក្សាបញ្ជី torrent ដែលផ្ទាំងនេះស្វែងរក ទោះនៅផ្ទះ ឬនៅទីណាក៏ដោយ។ សូមផ្គូផ្គងវាជាមុនសិន។</string>
-    <string name="search_off_title">ការស្វែងរក torrent ត្រូវបានបិទនៅ DDM</string>
     <string name="search_off_text">បើកការស្វែងរក torrent នៅ DDM (ស្វែងរក → ការកំណត់) ហើយស្វែងរកម្តងទៀត។</string>
     <string name="search_old_title">សូមអាប់ដេត DDM នៅលើកុំព្យូទ័រ</string>
     <string name="search_old_text">DDM នៅលើកុំព្យូទ័រនេះមិនទាន់អាចស្វែងរក torrent បានទេ។ កំណែថ្មីអាចធ្វើបាន។</string>

@@ -51,6 +51,14 @@ impl Settings {
                 &a.secret,
             );
         }
+        // Torrent search's own indexers' API keys (crate::search::sources).
+        for (ix, d) in self.search.indexers.iter().zip(&mut disk.search.indexers) {
+            d.key = kept(
+                format!("torznab/{:016x}", fnv(&ix.url)),
+                &|| format!("Dannex Download Manager: Torznab {} ({})", ix.name, ix.url),
+                &ix.key,
+            );
+        }
         for ((site, user, pw), d) in self.site_logins.iter().zip(&mut disk.site_logins) {
             d.2 = kept(
                 format!(

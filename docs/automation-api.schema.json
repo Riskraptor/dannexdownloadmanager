@@ -829,11 +829,22 @@
           "minimum": 0,
           "type": "integer"
         },
+        "per_hour": {
+          "default": 0,
+          "description": "Torrents found an hour lately, while it looks (0: not known yet).",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
         "results": {
           "items": {
             "$ref": "#/$defs/SearchResult"
           },
           "type": "array"
+        },
+        "state": {
+          "description": "What the look for more torrents does now: one of [`search::STATES`] (empty from an\nolder DDM).",
+          "type": "string"
         },
         "total": {
           "description": "Every match (the pages are cut from the first 500).",

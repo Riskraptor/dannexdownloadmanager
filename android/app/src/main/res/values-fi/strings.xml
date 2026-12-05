@@ -394,7 +394,6 @@
     <string name="search_filters">Suodattimet</string>
     <string name="search_needs_computer_title">Haku edellyttää tietokonetta</string>
     <string name="search_needs_computer_text">Tietokoneesi DDM ylläpitää torrenttihakemistoa, jota tämä välilehti käyttää kotoa tai muualta. Yhdistä se ensin.</string>
-    <string name="search_off_title">Torrenthaku on pois päältä DDM:ssä</string>
     <string name="search_off_text">Ota torrenthaku käyttöön DDM:ssä (Haku → Asetukset) ja hae sitten uudelleen.</string>
     <string name="search_old_title">Päivitä DDM tietokoneella</string>
     <string name="search_old_text">Tämän tietokoneen DDM ei vielä hae torrentteja. Uudempi versio hakee.</string>

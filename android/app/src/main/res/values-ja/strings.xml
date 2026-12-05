@@ -393,7 +393,6 @@
     <string name="search_filters">フィルター</string>
     <string name="search_needs_computer_title">検索にはコンピューターが必要です</string>
     <string name="search_needs_computer_text">このタブが検索するトレントの索引は、コンピューター上の DDM が保持しています。自宅からでも外出先からでも利用できます。先にペアリングしてください。</string>
-    <string name="search_off_title">DDM でトレント検索がオフになっています</string>
     <string name="search_off_text">DDM で トレント検索をオンにしてから (検索 → 設定)、もう一度検索してください。</string>
     <string name="search_old_title">コンピューターの DDM を更新してください</string>
     <string name="search_old_text">このコンピューターの DDM はまだトレントを検索できません。新しいバージョンでは検索できます。</string>

@@ -396,7 +396,6 @@
     <string name="search_filters">Filtry</string>
     <string name="search_needs_computer_title">Do wyszukiwania potrzebny jest komputer</string>
     <string name="search_needs_computer_text">DDM na komputerze przechowuje indeks torrentów, w którym szuka ta karta, zarówno w domu, jak i z dowolnego miejsca. Najpierw sparuj komputer.</string>
-    <string name="search_off_title">Wyszukiwanie torrentów jest wyłączone w DDM</string>
     <string name="search_off_text">Włącz wyszukiwanie torrentów w DDM (Szukaj → ustawienia), a następnie wyszukaj ponownie.</string>
     <string name="search_old_title">Zaktualizuj DDM na komputerze</string>
     <string name="search_old_text">DDM na tym komputerze nie wyszukuje jeszcze torrentów. Nowsza wersja już to potrafi.</string>

@@ -336,6 +336,13 @@ pub struct SearchAnswer {
     /// The torrents the index holds, and whether DDM is looking for more now.
     pub indexed: u64,
     pub crawling: bool,
+    /// What the look for more torrents does now: one of [`search::STATES`] (empty from an
+    /// older DDM).
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub state: String,
+    /// Torrents found an hour lately, while it looks (0: not known yet).
+    #[serde(default)]
+    pub per_hour: u32,
 }
 
 /// One file of a torrent.
@@ -387,9 +394,23 @@ pub mod search {
     pub const NOT_FOUND: &str = "not-found";
     pub const LOOKING: &str = "looking";
     pub const BAD: &str = "bad-search";
-    /// [`super::SearchNowAnswer::started`]'s values.
+    /// [`super::SearchNowAnswer::started`]'s values: also, for `POST /api/search/ask-on`, the
+    /// person was asked on the computer's screen, or it was on already.
     pub const LOOKUP: &str = "lookup";
     pub const LOOK_MORE: &str = "look-more";
+    pub const ASKED: &str = "asked";
+    pub const ALREADY_ON: &str = "already-on";
+    /// [`super::SearchAnswer::state`]'s values: looking for more, joining the DHT, waiting (a
+    /// metered connection, the data plan's cap, downloads running), no DHT node answers, off.
+    pub const STATES: [&str; 7] = [
+        "crawling",
+        "starting",
+        "waiting-metered",
+        "waiting-plan",
+        "waiting-downloads",
+        "no-network",
+        "off",
+    ];
 }
 
 /// An answer as its line.

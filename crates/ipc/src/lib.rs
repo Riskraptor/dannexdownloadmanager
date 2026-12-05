@@ -199,6 +199,10 @@ pub struct Command {
     /// the DHT for a while ([`api::SearchNowAnswer`], `POST /api/search/now`).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub search_now: Option<String>,
+    /// The remote control: a paired phone (this name) asks for torrent search to be turned on;
+    /// the computer asks the person (never read from a request line).
+    #[serde(skip)]
+    pub search_ask_on: Option<String>,
 }
 
 /// One cookie as the browser keeps it (`cookies.getAll`'s fields, under the extension's names
@@ -282,7 +286,10 @@ impl Command {
     /// A torrent search question (`search`, `search_details`, `search_now`): answered off the
     /// window's thread, by the search itself.
     pub fn asks_search(&self) -> bool {
-        self.search.is_some() || self.search_details.is_some() || self.search_now.is_some()
+        self.search.is_some()
+            || self.search_details.is_some()
+            || self.search_now.is_some()
+            || self.search_ask_on.is_some()
     }
 }
 

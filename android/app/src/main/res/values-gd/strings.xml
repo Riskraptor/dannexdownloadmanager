@@ -396,7 +396,6 @@
     <string name="search_filters">Criathragan</string>
     <string name="search_needs_computer_title">Feumaidh tu coimpiutair airson lorg</string>
     <string name="search_needs_computer_text">Bidh DDM air a choimpiutair agad a’ cumail an clàr-amais torrent a bhios an taba seo a’ lorg, bho dhachaigh no bho àite sam bith. Càirich e an toiseach.</string>
-    <string name="search_off_title">Tha lorg torrent dheth ann an DDM</string>
     <string name="search_off_text">Cuir lorg torrent air ann an DDM (Lorg → roghainnean), agus lorg a-rithist.</string>
     <string name="search_old_title">Ùraich DDM air a’ choimpiutair</string>
     <string name="search_old_text">Cha lorg DDM air a’ choimpiutair seo torrents fhathast. Tha dreach nas ùire a’ dèanamh sin.</string>

@@ -397,7 +397,6 @@
     <string name="search_filters">Filtri</string>
     <string name="search_needs_computer_title">It-tfittix jeħtieġ il-kompjuter tiegħek</string>
     <string name="search_needs_computer_text">Id-DDM fuq il-kompjuter tiegħek iżomm l-indiċi tat-torrents li dan it-tab ifittex, mid-dar jew minn kull fejn. Qabbadha l-ewwel.</string>
-    <string name="search_off_title">It-tfittix tat-torrents huwa mitfi fid-DDM</string>
     <string name="search_off_text">Ixgħel it-tfittix tat-torrents fid-DDM (Fittex → settings), imbagħad fittex mill-ġdid.</string>
     <string name="search_old_title">Aġġorna d-DDM fuq il-kompjuter</string>
     <string name="search_old_text">Id-DDM ta’ dan il-kompjuter ma jfittixx torrents għadu. Verżjoni aktar ġdida tagħmel dan.</string>

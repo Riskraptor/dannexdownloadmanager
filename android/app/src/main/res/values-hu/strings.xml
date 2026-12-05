@@ -394,7 +394,6 @@
     <string name="search_filters">Szűrők</string>
     <string name="search_needs_computer_title">A kereséshez számítógép szükséges</string>
     <string name="search_needs_computer_text">A számítógépen futó DDM tárolja a torrentindexet, amelyben ez a fül keres, otthonról vagy bárhonnan. Előbb párosítsa.</string>
-    <string name="search_off_title">A torrentkeresés ki van kapcsolva a DDM-ben</string>
     <string name="search_off_text">Kapcsolja be a torrentkeresést a DDM-ben (Keresés → beállítások), majd keressen újra.</string>
     <string name="search_old_title">Frissítse a DDM-et a számítógépen</string>
     <string name="search_old_text">A számítógépen futó DDM még nem tud torrenteket keresni. Az újabb verzió már tud.</string>

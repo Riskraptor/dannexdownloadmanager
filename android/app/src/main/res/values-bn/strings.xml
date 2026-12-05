@@ -394,7 +394,6 @@
     <string name="search_filters">ফিল্টার</string>
     <string name="search_needs_computer_title">খোঁজার জন্য আপনার কম্পিউটার প্রয়োজন</string>
     <string name="search_needs_computer_text">আপনার কম্পিউটারের DDM এই ট্যাবে খোঁজা টরেন্ট সূচি রাখে, বাসা থেকে হোক বা যেকোনো জায়গা থেকে। আগে এটি যুক্ত করুন।</string>
-    <string name="search_off_title">DDM-এ টরেন্ট খোঁজা বন্ধ আছে</string>
     <string name="search_off_text">DDM-এ টরেন্ট খোঁজা চালু করুন (খুঁজুন → সেটিংস), তারপর আবার খুঁজুন।</string>
     <string name="search_old_title">কম্পিউটারের DDM হালনাগাদ করুন</string>
     <string name="search_old_text">এই কম্পিউটারের DDM এখনো টরেন্ট খুঁজতে পারে না। একটি নতুন সংস্করণে এই সুবিধা আছে।</string>

@@ -395,7 +395,6 @@
     <string name="search_filters">Filtre</string>
     <string name="search_needs_computer_title">Căutarea necesită computerul dvs.</string>
     <string name="search_needs_computer_text">DDM de pe computerul dvs. păstrează indexul de torrente în care caută această filă, de acasă sau de oriunde. Asociați mai întâi computerul.</string>
-    <string name="search_off_title">Căutarea de torrente este dezactivată în DDM</string>
     <string name="search_off_text">Activați căutarea de torrente în DDM (Căutare → setări), apoi căutați din nou.</string>
     <string name="search_old_title">Actualizați DDM de pe computer</string>
     <string name="search_old_text">DDM de pe acest computer nu poate căuta torrente încă. O versiune mai nouă poate.</string>

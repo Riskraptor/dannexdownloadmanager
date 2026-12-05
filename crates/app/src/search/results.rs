@@ -170,13 +170,21 @@ pub fn show(
                 pos2(row.left() + 6.0, row.top() + 4.0),
                 16.0,
             );
+            // A source's result says where it came from, at the end of its name's place.
+            let mut name_room = name_end - 8.0;
+            if let Some(src) = &h.source {
+                let tag = crate::i18n::isolate(src);
+                winui::text_right(clip, name_end - 8.0, base, &tag, dim(c.muted));
+                // In English coordinates (the drawn rect is the screen's, mirrored in RTL).
+                name_room = name_end - 8.0 - winui::text_width(clip, &tag) - 10.0;
+            }
             winui::text_fit(
                 clip,
                 row.left() + 6.0 + crate::fileicons::INDENT,
                 base,
                 &crate::i18n::isolate(&h.name),
                 look.ink,
-                name_end - 8.0,
+                name_room,
             );
             for (o, a, b) in &edges {
                 let text = match o {

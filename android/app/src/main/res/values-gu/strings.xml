@@ -394,7 +394,6 @@
     <string name="search_filters">ફિલ્ટર</string>
     <string name="search_needs_computer_title">શોધ માટે તમારા કમ્પ્યુટરની જરૂર છે</string>
     <string name="search_needs_computer_text">તમારા કમ્પ્યુટર પરનું DDM આ ટૅબ જે ટોરેન્ટ ઇન્ડેક્સ શોધે છે તે રાખે છે, ઘરેથી કે ગમે ત્યાંથી. પહેલા તેને જોડો.</string>
-    <string name="search_off_title">DDM માં ટોરેન્ટ શોધ બંધ છે</string>
     <string name="search_off_text">DDM માં ટોરેન્ટ શોધ ચાલુ કરો (શોધ → સેટિંગ્સ), પછી ફરી શોધો.</string>
     <string name="search_old_title">કમ્પ્યુટર પરનું DDM અપડેટ કરો</string>
     <string name="search_old_text">આ કમ્પ્યુટરનું DDM હજી ટોરેન્ટ શોધી શકતું નથી. નવી આવૃત્તિમાં આ સુવિધા છે.</string>

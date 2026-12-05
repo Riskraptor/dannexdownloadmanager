@@ -396,7 +396,6 @@
     <string name="search_filters">Filtre</string>
     <string name="search_needs_computer_title">Na hľadanie potrebujete počítač</string>
     <string name="search_needs_computer_text">DDM vo vašom počítači uchováva index torrentov, v ktorom táto karta vyhľadáva, a to z domova aj odkiaľkoľvek. Najprv ho spárujte.</string>
-    <string name="search_off_title">Vyhľadávanie torrentov je v DDM vypnuté</string>
     <string name="search_off_text">Zapnite vyhľadávanie torrentov v DDM (Hľadať → nastavenia) a potom hľadajte znova.</string>
     <string name="search_old_title">Aktualizujte DDM v počítači</string>
     <string name="search_old_text">DDM v tomto počítači zatiaľ nevyhľadáva torrenty. Novšia verzia to už umožňuje.</string>

@@ -393,7 +393,6 @@
     <string name="search_filters">Akllaykuna</string>
     <string name="search_needs_computer_title">Maskaypaq computerniykin munan</string>
     <string name="search_needs_computer_text">Computerniykipi DDM-qa kay maskana torrent registrukunata waqaychan, wasipi utaq maypipas. Ñawpaqta paredichiy.</string>
-    <string name="search_off_title">DDM-pi torrent maskay pakasqa</string>
     <string name="search_off_text">DDM-pi torrent maskayta kicharichiy (Maskay → graduskuna), chaymanta aswanta maskay.</string>
     <string name="search_old_title">Computerpi DDM-ta musuqyachiy</string>
     <string name="search_old_text">Kay computerpi DDM-qa mana torrentkunata maskanchu. Musuq version maskan.</string>

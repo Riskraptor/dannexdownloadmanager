@@ -394,7 +394,6 @@
     <string name="search_filters">Filter</string>
     <string name="search_needs_computer_title">Sökning kräver din dator</string>
     <string name="search_needs_computer_text">DDM på din dator håller torrentindexet som den här fliken söker i, hemma eller var du än är. Parkoppla den först.</string>
-    <string name="search_off_title">Torrentsökning är av i DDM</string>
     <string name="search_off_text">Slå på torrentsökning i DDM (Sök → inställningar) och sök igen.</string>
     <string name="search_old_title">Uppdatera DDM på datorn</string>
     <string name="search_old_text">DDM på den här datorn kan inte söka efter torrents än. En nyare version kan det.</string>

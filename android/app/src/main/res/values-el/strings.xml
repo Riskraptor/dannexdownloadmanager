@@ -394,7 +394,6 @@
     <string name="search_filters">Φίλτρα</string>
     <string name="search_needs_computer_title">Η αναζήτηση χρειάζεται τον υπολογιστή σας</string>
     <string name="search_needs_computer_text">Το DDM στον υπολογιστή σας διατηρεί το ευρετήριο torrent που αναζητά αυτή η καρτέλα, από το σπίτι ή από οπουδήποτε. Συνδέστε πρώτα τον υπολογιστή.</string>
-    <string name="search_off_title">Η αναζήτηση torrent είναι απενεργοποιημένη στο DDM</string>
     <string name="search_off_text">Ενεργοποιήστε την αναζήτηση torrent στο DDM (Αναζήτηση → ρυθμίσεις) και έπειτα αναζητήστε ξανά.</string>
     <string name="search_old_title">Ενημερώστε το DDM στον υπολογιστή</string>
     <string name="search_old_text">Το DDM αυτού του υπολογιστή δεν αναζητά ακόμη torrent. Μια νεότερη έκδοση το κάνει.</string>

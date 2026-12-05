@@ -394,7 +394,6 @@
     <string name="search_filters">வடிகட்டிகள்</string>
     <string name="search_needs_computer_title">தேடலுக்கு உங்கள் கணினி தேவை</string>
     <string name="search_needs_computer_text">உங்கள் கணினியில் உள்ள DDM, இந்தத் தாவல் தேடும் டொரன்ட் குறியீட்டை வீட்டிலிருந்தோ எங்கிருந்தோ வைத்திருக்கிறது. முதலில் இணைக்கவும்.</string>
-    <string name="search_off_title">DDM இல் டொரன்ட் தேடல் முடக்கப்பட்டுள்ளது</string>
     <string name="search_off_text">DDM இல் டொரன்ட் தேடலை இயக்கவும் (தேடல் → அமைப்புகள்), பின்னர் மீண்டும் தேடவும்.</string>
     <string name="search_old_title">கணினியில் DDM ஐப் புதுப்பிக்கவும்</string>
     <string name="search_old_text">இந்தக் கணினியின் DDM இன்னும் டொரன்ட்களைத் தேடாது. புதிய பதிப்பு தேடும்.</string>

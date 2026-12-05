@@ -394,7 +394,6 @@
     <string name="search_filters">سۈزگۈچلەر</string>
     <string name="search_needs_computer_title">ئىزدەش ئۈچۈن كومپيۇتېرىڭىز لازىم</string>
     <string name="search_needs_computer_text">كومپيۇتېرىڭиздىكى DDM بۇ بەتنىڭ ئىزدەيدىغان توررېنت ئىندېكسىنى ساقلايدۇ، ئۆيدىن ياكى ھەرقەيەردىن ئىشلىتىشكە بولىدۇ. ئاۋال ئۇلاڭ.</string>
-    <string name="search_off_title">DDM دا توررېنت ئىزدەش ئۆچۈرۈلگەن</string>
     <string name="search_off_text">DDM دا توررېنت ئىزدەشنى قوزغىتىڭ (ئىزدەش ← تەڭشەكلەر)، ئاندىن قايتا ئىزدەڭ.</string>
     <string name="search_old_title">كومپيۇتېردىكى DDM نى يېڭىلاڭ</string>
     <string name="search_old_text">بۇ كومپيۇتېردىكى DDM تېخى توررېنت ئىزدىمەيدۇ. يېڭى نەشرى بۇنى قىلالايدۇ.</string>

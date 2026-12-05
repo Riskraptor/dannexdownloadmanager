@@ -1,8 +1,9 @@
 //! The Search in the list's place: the search box (searched as it is typed), the filters and
-//! the count, the results with the selected one's details beside them, and the status line
-//! (what the crawl does, the index's size, Settings). Before it was ever turned on, and from
-//! Settings, its own page (`setup`) instead. Laid out in English coordinates and mirrored in a
-//! right-to-left interface, as the list is.
+//! the count, the results (the index's and the sources', merged) with the selected one's
+//! details beside them, what shows instead when there are none (`states`), and the status line
+//! (what the crawl does, the index's size, its share, Settings). Before it was ever turned on,
+//! and from Settings, its own page (`setup`) instead. Laid out in English coordinates and
+//! mirrored in a right-to-left interface, as the list is.
 
 use std::time::{Duration, Instant};
 
@@ -11,12 +12,12 @@ use mdm_search::index::query;
 use mdm_search::{Details, Hit, Id, Order};
 
 use crate::chrome::{MenuKind, PopupResult};
-use crate::winui::{self, ButtonKind};
+use crate::winui;
 
 use super::menu::{self, Pick, SearchCmd};
 use super::sample::Sample;
-use super::service::{Lookup, Service, Shared, State};
-use super::{SearchSettings, details, filters, results, setup, words};
+use super::service::{Files, Service, Shared, State};
+use super::{SearchSettings, details, filters, results, setup, states, words};
 
 /// How long typing rests before the search runs.
 const TYPED_REST: Duration = Duration::from_millis(200);
@@ -47,9 +48,12 @@ pub struct ViewState {
     order: Order,
     descending: bool,
     rows: winui::RowList,
-    files: winui::RowList,
+    pane: details::PaneState,
     selected: Option<Id>,
     details_asked: Option<Id>,
+    /// The result whose whole list of files was asked of its peers.
+    files_asked: Option<Id>,
+    /// The right-click menu: the result's hash and link, where, its serial, playable.
     popup: Option<(Id, String, Pos2, u64, bool)>,
     serial: u64,
     pub page: Page,
@@ -203,7 +207,7 @@ pub fn show(
         _ => None,
     };
     let by_hash = st.searched.as_deref().and_then(query::hash_of);
-    let hits: Vec<Hit> = match (by_hash, &shared) {
+    let mut hits: Vec<Hit> = match (by_hash, &shared) {
         (Some(h), Some(sh)) => sh
             .shared
             .details
@@ -213,7 +217,22 @@ pub fn show(
             .collect(),
         _ => answer.as_ref().map(|a| a.0.clone()).unwrap_or_default(),
     };
-    let total = answer.as_ref().map_or(hits.len(), |a| a.1.max(hits.len()));
+    // The sources' results join the index's (a torrent both have shows once, the index's),
+    // all in the order asked.
+    let mut total = answer.as_ref().map_or(hits.len(), |a| a.1.max(hits.len()));
+    if let (Some(sh), None, true) = (&shared, by_hash, st.searched.is_some())
+        && let Some(e) = &sh.shared.extra
+        && !e.hits.is_empty()
+    {
+        let before = hits.len();
+        for h in &e.hits {
+            if !hits.iter().any(|x| x.hash == h.hash) {
+                hits.push(h.clone());
+            }
+        }
+        total += hits.len() - before;
+        mdm_search::index::search::sort(&mut hits, st.order, st.descending);
+    }
     // The selected torrent stays selected when the results come again in another order.
     if let Some(h) = st.selected
         && let Some(i) = hits.iter().position(|x| x.hash == h)
@@ -264,9 +283,33 @@ pub fn show(
             18.0,
         );
     } else if st.searched.is_none() {
-        idle(&p, body, shared.as_ref(), s);
+        states::idle(
+            ui,
+            &p,
+            body,
+            shared.as_ref().map(|x| &x.shared),
+            s,
+            svc,
+            &mut out,
+        );
     } else if hits.is_empty() {
-        nothing(ui, &p, body, st, shared.as_ref(), svc, by_hash, &mut out);
+        let filtered = st.chosen != filters::Chosen::default();
+        let asked = states::nothing(
+            ui,
+            &p,
+            body,
+            st.searched.as_deref().unwrap_or_default(),
+            filtered,
+            shared.as_ref().map(|x| &x.shared),
+            s,
+            svc,
+            by_hash,
+            &mut out,
+        );
+        if asked.clear_filters {
+            st.chosen = filters::Chosen::default();
+            st.ask(svc, s);
+        }
     } else {
         let wide = body.width() >= 720.0;
         let selected_hit = st
@@ -307,33 +350,64 @@ pub fn show(
         if let Some(i) = ev.open
             && let Some(h) = hits.get(i)
         {
-            out.push(SearchCmd::Add(menu::magnet(&h.hash, &h.name)));
+            out.push(SearchCmd::Add(menu::link_of(h)));
         }
         if let Some((i, at)) = ev.context
             && let Some(h) = hits.get(i)
         {
             st.selected = Some(h.hash);
             st.serial += 1;
-            let playable = details_of(h).is_some_and(|d| details::playable(&d));
-            st.popup = Some((h.hash, h.name.clone(), at, st.serial, playable));
+            let playable = details_of(h).map_or(
+                matches!(h.kind, mdm_search::Kind::Video | mdm_search::Kind::Audio),
+                |d| details::playable(&d),
+            );
+            st.popup = Some((h.hash, menu::link_of(h), at, st.serial, playable));
         }
-        // The selected one's files asked for once.
-        if let (Some(h), Some(svc)) = (st.selected, svc)
-            && st.details_asked != Some(h)
+        // The selected one's details asked for once (a source's result has none here).
+        let selected_local = selected_hit.as_ref().filter(|h| h.source.is_none());
+        if let (Some(h), Some(svc)) = (selected_local, svc)
+            && st.details_asked != Some(h.hash)
         {
-            st.details_asked = Some(h);
-            st.files = winui::RowList::default();
-            svc.details(h);
+            st.details_asked = Some(h.hash);
+            st.pane = details::PaneState::default();
+            svc.details(h.hash);
         }
         if let (Some(pane), Some(h)) = (pane, selected_hit) {
             let d = details_of(&h);
+            // The index keeps its first files only: the whole list asked of its peers, once.
+            if let (Some(d), Some(svc)) = (&d, svc)
+                && d.partial()
+                && st.files_asked != Some(h.hash)
+            {
+                st.files_asked = Some(h.hash);
+                svc.files(h.hash);
+            }
             // The index's newer word on it (a swarm just checked) over the search's.
             let hit = d.as_ref().map_or(h.clone(), |d| d.hit.clone());
+            let hit = Hit {
+                source: h.source.clone(),
+                link: h.link.clone(),
+                ..hit
+            };
             let checking = shared
                 .as_ref()
                 .is_some_and(|sh| sh.shared.checking.contains(&h.hash));
-            let a = details::show(ui, pane, &hit, d.as_ref(), checking, &mut st.files, now);
-            let link = menu::magnet(&h.hash, &h.name);
+            let files: Option<Files> = shared.as_ref().and_then(|sh| {
+                sh.shared
+                    .files
+                    .as_ref()
+                    .filter(|(x, _)| *x == h.hash)
+                    .map(|(_, f)| f.clone())
+            });
+            let shown = details::Shown {
+                hit: &hit,
+                details: d.as_ref(),
+                files: files.as_ref(),
+                checking,
+                now,
+            };
+            let a = details::show(ui, pane, shown, &mut st.pane);
+            let link = menu::link_of(&h);
             if a.add {
                 out.push(SearchCmd::Add(link.clone()));
             }
@@ -352,8 +426,8 @@ pub fn show(
     }
 
     // A result's right-click menu.
-    if let Some((hash, name, at, serial, playable)) = st.popup.clone() {
-        let entries = menu::entries(&hash, &name, playable);
+    if let Some((hash, link, at, serial, playable)) = st.popup.clone() {
+        let entries = menu::entries(&hash, &link, playable);
         match crate::chrome::popup(
             ui.ctx(),
             MenuKind::Context,
@@ -380,192 +454,6 @@ pub fn show(
     // The status line.
     status_line(ui, &p, status, shared.as_ref(), sample.as_ref(), s, st);
     out
-}
-
-/// The body before anything is searched: what the index holds, what to type.
-fn idle(p: &egui::Painter, body: Rect, shared: Option<&Snap>, s: &SearchSettings) {
-    let c = crate::theme::colors();
-    let n = shared.map_or(0, |x| x.shared.totals.torrents);
-    let (head, line) = if n == 0 && s.on {
-        (
-            // i18n: Search: the empty view while DDM looks for its first torrents
-            crate::i18n::t("Looking for torrents..."),
-            // i18n: Search: the empty view while the index is still empty: what happens next
-            crate::i18n::t(
-                "Torrents found on the DHT come into the index as DDM finds them. Type a search to look in what it has found.",
-            ),
-        )
-    } else {
-        (
-            // i18n: Search: the empty view before a search is typed
-            crate::i18n::t("Type a name to search"),
-            // i18n: Search: the empty view: where results come from (the torrents DDM found on the DHT, kept on this computer)
-            crate::i18n::t(
-                "Results come from the torrents DDM found on the DHT, kept on this computer. A magnet link pasted here is looked up by itself.",
-            ),
-        )
-    };
-    let x = body.left() + 24.0;
-    let y = body.top() + 56.0;
-    winui::text_font(p, winui::tahoma_bold(), x, y, head, c.text);
-    winui::paragraph(
-        p,
-        x,
-        y + 24.0,
-        line,
-        c.muted,
-        (x + 560.0).min(body.right() - 24.0),
-        18.0,
-    );
-    if n > 0 {
-        let held = crate::i18n::fmt(
-            // i18n: Search: the empty view: how many torrents can be searched now; {torrents} "12,345 torrents"
-            crate::i18n::t("{torrents} on this computer."),
-            &[("torrents", &words::torrents(n))],
-        );
-        winui::text(p, x, y + 82.0, &held, c.muted);
-    }
-}
-
-/// The body when nothing matched: why, and Look for more (or a hash's lookup).
-#[allow(clippy::too_many_arguments)]
-fn nothing(
-    ui: &mut Ui,
-    p: &egui::Painter,
-    body: Rect,
-    st: &ViewState,
-    shared: Option<&Snap>,
-    svc: Option<&Service>,
-    by_hash: Option<Id>,
-    out: &mut Vec<SearchCmd>,
-) {
-    let c = crate::theme::colors();
-    let x = body.left() + 24.0;
-    let right = (x + 600.0).min(body.right() - 24.0);
-    let mut y = body.top() + 56.0;
-    if let Some(hash) = by_hash {
-        let state = shared.and_then(|sh| {
-            sh.shared
-                .lookups
-                .iter()
-                .find(|(h, _)| *h == hash)
-                .map(|(_, l)| l.clone())
-        });
-        let (head, line) = match state {
-            Some(Lookup::Running) => (
-                // i18n: Search: a magnet link pasted in the search: DDM asks the DHT for its peers and its files now
-                crate::i18n::t("Asking the DHT for this torrent..."),
-                // i18n: Search: while a pasted magnet link is looked up: what DDM does
-                crate::i18n::t(
-                    "Its peers are found on the DHT, and one of them gives its name and files.",
-                ),
-            ),
-            Some(Lookup::NotFound) => (
-                // i18n: Search: a pasted magnet link's lookup found no peer that gave its files
-                crate::i18n::t("No peer gave this torrent's files"),
-                // i18n: Search: after a pasted magnet link's lookup failed: what may help
-                crate::i18n::t(
-                    "It may have no peers now. Add torrent keeps asking for longer, and its trackers too.",
-                ),
-            ),
-            _ => (
-                // i18n: Search: a magnet link pasted in the search that the index doesn't hold
-                crate::i18n::t("This torrent isn't in the index"),
-                // i18n: Search: a pasted magnet link not in the index: what Look it up does
-                crate::i18n::t(
-                    "DDM can ask the DHT for it now: its peers give its name and files.",
-                ),
-            ),
-        };
-        winui::text_font(p, winui::tahoma_bold(), x, y, head, c.text);
-        let n = winui::paragraph(p, x, y + 24.0, line, c.muted, right, 18.0);
-        y += 24.0 + 18.0 * n as f32 + 12.0;
-        let running = matches!(state, Some(Lookup::Running));
-        let w = winui::button_width(p, "Look it up", 96.0);
-        if !running
-            && winui::button_light(
-                ui,
-                winui::rect(Rect::from_min_size(pos2(x, y), vec2(w, 25.0))),
-                // i18n: Search: the button that asks the DHT for a pasted magnet link's torrent now
-                "Look it up",
-                ButtonKind::Default,
-                false,
-            )
-            .clicked()
-            && let Some(svc) = svc
-        {
-            svc.fetch(hash);
-        }
-        let w2 = winui::button_width(p, "Add torrent...", 96.0);
-        if winui::button_light(
-            ui,
-            winui::rect(Rect::from_min_size(
-                pos2(x + if running { 0.0 } else { w + 8.0 }, y),
-                vec2(w2, 25.0),
-            )),
-            "Add torrent...",
-            ButtonKind::Normal,
-            false,
-        )
-        .clicked()
-        {
-            out.push(SearchCmd::Add(st.searched.clone().unwrap_or_default()));
-        }
-        return;
-    }
-    let what = crate::i18n::fmt(
-        // i18n: Search: no result for the words typed; {words} what was typed
-        crate::i18n::t("Nothing found for \u{201c}{words}\u{201d} yet"),
-        &[("words", st.searched.as_deref().unwrap_or_default())],
-    );
-    winui::text_font(p, winui::tahoma_bold(), x, y, &what, c.text);
-    let n = shared.map_or(0, |sh| sh.shared.totals.torrents);
-    let line = crate::i18n::fmt(
-        // i18n: Search: why nothing matched: the index holds only what DDM has found so far ({torrents}: "12,345 torrents"); the DHT can't be asked for words
-        crate::i18n::t(
-            "The index holds {torrents} found so far, and grows while DDM looks at the DHT. The DHT can't be asked for words, so DDM looks at more of it and shows new matches here as they come.",
-        ),
-        &[("torrents", &words::torrents(n))],
-    );
-    let lines = winui::paragraph(p, x, y + 24.0, &line, c.muted, right, 18.0);
-    y += 24.0 + 18.0 * lines as f32 + 12.0;
-    let burst = shared
-        .and_then(|sh| sh.shared.burst_until)
-        .filter(|t| Instant::now() < *t);
-    match burst {
-        Some(until) => {
-            let mins = until
-                .saturating_duration_since(Instant::now())
-                .as_secs()
-                .div_ceil(60);
-            let s = crate::i18n::tn(
-                mins,
-                // i18n: Search: Look for more runs: DDM looks at more of the DHT; {n} minutes left
-                "Looking for more: {n} minute left",
-                "Looking for more: {n} minutes left",
-            );
-            winui::text(p, x, y + 16.0, &s, c.text);
-        }
-        None => {
-            let w = winui::button_width(p, "Look for more", 110.0);
-            if winui::button_light(
-                ui,
-                winui::rect(Rect::from_min_size(pos2(x, y), vec2(w, 25.0))),
-                // i18n: Search: the button that looks at more of the DHT now, for ten minutes (new matches show as they come)
-                "Look for more",
-                ButtonKind::Default,
-                false,
-            )
-            .clicked()
-                && let Some(svc) = svc
-            {
-                svc.look_more();
-            }
-            // i18n: Search: beside Look for more: how long it looks and what it uses
-            let note = crate::i18n::t("For ten minutes, within the speed set in Settings.");
-            winui::text_fit(p, x + w + 12.0, y + 17.0, note, c.muted, right);
-        }
-    }
 }
 
 /// The status line: what the crawl does, the index, the speed, and Settings.
@@ -613,6 +501,9 @@ fn status_line(
         parts.push(crate::model::rate(rate));
         if per_hour > 0.0 {
             parts.push(words::per_hour(per_hour));
+        }
+        if let Some(sh) = shared.filter(|x| x.shared.rate_now > 0) {
+            parts.push(words::share(sh.shared.rate_now, sh.shared.set_rate));
         }
     }
     let line = parts.join(" \u{00b7} ");

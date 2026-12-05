@@ -396,7 +396,6 @@
     <string name="search_filters">Фильтры</string>
     <string name="search_needs_computer_title">Для поиска нужен компьютер</string>
     <string name="search_needs_computer_text">DDM на вашем компьютере хранит индекс торрентов, по которому работает этот раздел, дома или из любой точки. Сначала подключите его.</string>
-    <string name="search_off_title">Поиск торрентов выключен в DDM</string>
     <string name="search_off_text">Включите поиск торрентов в DDM (Поиск → Параметры), затем повторите поиск.</string>
     <string name="search_old_title">Обновите DDM на компьютере</string>
     <string name="search_old_text">DDM на этом компьютере пока не умеет искать торренты. Это умеет более новая версия.</string>

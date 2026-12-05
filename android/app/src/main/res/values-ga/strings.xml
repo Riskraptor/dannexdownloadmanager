@@ -397,7 +397,6 @@
     <string name="search_filters">Scagairí</string>
     <string name="search_needs_computer_title">Tá ríomhaire ag teastáil don chuardach</string>
     <string name="search_needs_computer_text">Coinníonn DDM ar do ríomhaire an innéacs torrent a chuardaíonn an cluaisín seo, ón mbaile nó ó áit ar bith. Péireáil é ar dtús.</string>
-    <string name="search_off_title">Tá cuardach torrent as díchumas i DDM</string>
     <string name="search_off_text">Cas ar chuardach torrent i DDM (Cuardach → socruithe), agus cuardaigh arís.</string>
     <string name="search_old_title">Nuashonraigh DDM ar an ríomhaire</string>
     <string name="search_old_text">Ní chuardaíonn DDM an ríomhaire seo torrents fós. Tá leagan níos nuaí ann a dhéanann.</string>

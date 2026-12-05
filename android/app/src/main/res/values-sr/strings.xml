@@ -395,7 +395,6 @@
     <string name="search_filters">Филтери</string>
     <string name="search_needs_computer_title">Претрага захтева ваш рачунар</string>
     <string name="search_needs_computer_text">DDM на вашем рачунару чува индекс торента који ова картица претражује, од куће или са било ког места. Прво га повежите.</string>
-    <string name="search_off_title">Претрага торента је искључена у DDM-у</string>
     <string name="search_off_text">Укључите претрагу торента у DDM-у (Претрага → подешавања), па поново претражите.</string>
     <string name="search_old_title">Ажурирајте DDM на рачунару</string>
     <string name="search_old_text">DDM на овом рачунару још не претражује торенте. Новија верзија то може.</string>

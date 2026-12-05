@@ -393,7 +393,6 @@
     <string name="search_filters">Tātari</string>
     <string name="search_needs_computer_title">Me whai rorohiko te rapu</string>
     <string name="search_needs_computer_text">Ka tiaki te DDM i tō rorohiko i te rārangi torrent e rapua ana e tēnei wāhanga, i te kāinga, i ngā wāhi katoa rānei. Hono tuatahi.</string>
-    <string name="search_off_title">Kua pakaru te rapu torrent i te DDM</string>
     <string name="search_off_text">Whakaohongia te rapu torrent i te DDM (Rapu → tautuhinga), ka rapu anō.</string>
     <string name="search_old_title">Whakahoutia te DDM i te rorohiko</string>
     <string name="search_old_text">Kāore anō te DDM o tēnei rorohiko e rapu torrent. Ka rapu te putanga hou.</string>

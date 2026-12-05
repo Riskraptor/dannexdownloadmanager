@@ -395,7 +395,6 @@
     <string name="search_filters">Filtres</string>
     <string name="search_needs_computer_title">La cerca necessita el teu ordinador</string>
     <string name="search_needs_computer_text">El DDM del teu ordinador manté l’índex de torrents en què cerca esta pestanya, des de casa o des de qualsevol lloc. Primer, vincula’l.</string>
-    <string name="search_off_title">La cerca de torrents està desactivada al DDM</string>
     <string name="search_off_text">Activa la cerca de torrents al DDM (Cerca → configuració) i després torna a cercar.</string>
     <string name="search_old_title">Actualitza el DDM de l’ordinador</string>
     <string name="search_old_text">El DDM d’este ordinador encara no cerca torrents. Una versió més nova sí que ho fa.</string>

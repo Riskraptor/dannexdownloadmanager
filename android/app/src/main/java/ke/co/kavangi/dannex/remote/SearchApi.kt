@@ -34,8 +34,21 @@ data class Hit(
     val files: Int,
 )
 
-/** One page of results (50 a page, from 1), and the index's size and whether it is growing. */
-data class SearchPage(val hits: List<Hit>, val page: Int, val pages: Int, val total: Long, val indexed: Long, val crawling: Boolean)
+/**
+ * One page of results (50 a page, from 1), and the index's size and whether it is growing:
+ * [state] what the computer's look for torrents does (one of [Search.STATES]; empty from an
+ * older DDM), [perHour] torrents found an hour lately (0: not known).
+ */
+data class SearchPage(
+    val hits: List<Hit>,
+    val page: Int,
+    val pages: Int,
+    val total: Long,
+    val indexed: Long,
+    val crawling: Boolean,
+    val state: String = "",
+    val perHour: Int = 0,
+)
 
 data class HitDetail(val hit: Hit, val files: List<Pair<String, Long>>, val trackers: List<String>, val verified: Boolean)
 
@@ -57,11 +70,39 @@ object Search {
     val KINDS = listOf("video", "audio", "software", "document", "image", "archive", "other")
     val SORTS = listOf("relevance", "seeds", "added", "size", "name")
 
-    /** A magnet link or a bare info hash: looked up at once rather than searched for. */
+    /** `SearchAnswer.state`'s values (`mdm_ipc::api::search::STATES`). */
+    val STATES = listOf("crawling", "starting", "waiting-metered", "waiting-plan", "waiting-downloads", "no-network", "off")
+
+    /** A magnet link or a bare info hash (40 hex digits, or 32 base32 letters): looked up at once rather than searched for. */
     fun hashOf(q: String): String? {
         val t = q.trim()
         Regex("""(?i)^[0-9a-f]{40}$""").matchEntire(t)?.let { return it.value.lowercase() }
-        return Regex("""(?i)xt=urn:btih:([0-9a-f]{40})""").find(t)?.groupValues?.get(1)?.lowercase()
+        Regex("""(?i)xt=urn:btih:([0-9a-f]{40})""").find(t)?.let { return it.groupValues[1].lowercase() }
+        val b32 = Regex("""(?i)xt=urn:btih:([a-z2-7]{32})(?:&|$)""").find(t)?.groupValues?.get(1)
+            ?: Regex("""(?i)^[a-z2-7]{32}$""").matchEntire(t)?.value
+        return b32?.let(::base32Hex)
+    }
+
+    /** RFC 4648 base32 (old magnet links' hashes) as hex. */
+    private fun base32Hex(s: String): String? {
+        var bits = 0L
+        var n = 0
+        val out = StringBuilder()
+        for (c in s.uppercase()) {
+            val v = when (c) {
+                in 'A'..'Z' -> c - 'A'
+                in '2'..'7' -> c - '2' + 26
+                else -> return null
+            }
+            bits = (bits shl 5) or v.toLong()
+            n += 5
+            if (n >= 8) {
+                n -= 8
+                out.append("%02x".format(((bits shr n) and 0xff).toInt()))
+                bits = bits and ((1L shl n) - 1)
+            }
+        }
+        return out.toString().takeIf { it.length == 40 }
     }
 }
 
@@ -97,6 +138,8 @@ object SearchParse {
             total = o.num("total") ?: hits.size.toLong(),
             indexed = o.num("indexed") ?: 0,
             crawling = (o["crawling"] as? JsonPrimitive)?.booleanOrNull ?: false,
+            state = o.str("state").orEmpty(),
+            perHour = o.num("per_hour")?.toInt() ?: 0,
         )
     }
 
@@ -136,6 +179,16 @@ suspend fun RemoteClient.search(t: Target, query: SearchQuery): RemoteResult<Sea
 suspend fun RemoteClient.searchDetail(t: Target, hash: String): RemoteResult<HitDetail> =
     when (val r = call(t, "/api/search/$hash", null, JsonElement.serializer(), "GET")) {
         is RemoteResult.Ok -> SearchParse.detail(r.value)?.let { RemoteResult.Ok(it) } ?: RemoteResult.Err(Failure.OTHER, "bad-answer")
+        is RemoteResult.Err -> r
+    }
+
+/**
+ * Ask the computer to turn torrent search on (`POST /api/search/ask-on`): it asks the person on
+ * its screen, the phone never turns it on itself. Ok `asked`, or `already-on`.
+ */
+suspend fun RemoteClient.searchAskOn(t: Target): RemoteResult<String> =
+    when (val r = call(t, "/api/search/ask-on", jsonBody(JsonObject.serializer(), buildJsonObject { }), JsonElement.serializer())) {
+        is RemoteResult.Ok -> RemoteResult.Ok(((r.value as? JsonObject)?.get("started") as? JsonPrimitive)?.contentOrNull ?: "asked")
         is RemoteResult.Err -> r
     }
 
