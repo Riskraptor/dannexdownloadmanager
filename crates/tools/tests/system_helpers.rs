@@ -1,7 +1,23 @@
 //! System helpers (#452): discovery, precedence and updates, with a PATH private to a child.
 
+/// Asked to list its tests (`--list --format terse`, as cargo-nextest asks; with `--ignored`, the
+/// ignored ones): this whole program is one test. Anything else runs the checks.
+fn listed() -> bool {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    if !args.iter().any(|a| a == "--list") {
+        return false;
+    }
+    if !args.iter().any(|a| a == "--ignored") {
+        println!("system_helpers: test");
+    }
+    true
+}
+
 #[cfg(windows)]
 fn main() {
+    if listed() {
+        return;
+    }
     println!("system_helpers: Unix-only system discovery");
 }
 
@@ -15,6 +31,9 @@ fn main() {
     if let Some(root) = std::env::var_os(ROOT) {
         check(Path::new(&root));
         println!("system_helpers: ok");
+        return;
+    }
+    if listed() {
         return;
     }
 

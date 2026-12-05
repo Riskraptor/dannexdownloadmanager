@@ -18,6 +18,15 @@ fn main() {
         eprintln!("an error");
         std::process::exit(7);
     }
+    // Asked to list its tests (`--list --format terse`, as cargo-nextest asks; with `--ignored`,
+    // the ignored ones): this whole program is one test.
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    if args.iter().any(|a| a == "--list") {
+        if !args.iter().any(|a| a == "--ignored") {
+            println!("launcher: test");
+        }
+        return;
+    }
 
     let dir = tempfile::tempdir().unwrap();
     let exe = std::env::consts::EXE_SUFFIX;

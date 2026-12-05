@@ -43,6 +43,9 @@ fn main() -> ExitCode {
     if name.as_deref() == Some("fake-ytdlp") {
         return fake_ytdlp();
     }
+    if listed("fake_ytdlp") {
+        return ExitCode::SUCCESS;
+    }
     if std::env::var_os("MDM_SUBS_RETRY_SECS").is_some() {
         checks(&me);
         translation_checks(&me);

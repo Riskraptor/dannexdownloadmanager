@@ -88,3 +88,16 @@ fn download_from(
 pub(super) fn log_of(p: &mdm_tools::video::Progress) -> Vec<String> {
     p.events.iter().map(|(_, t)| t.clone()).collect()
 }
+
+/// Asked to list its tests (`--list --format terse`, as cargo-nextest asks; with `--ignored`, the
+/// ignored ones): this whole program is one test, `name`. Anything else runs the checks.
+pub(super) fn listed(name: &str) -> bool {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    if !args.iter().any(|a| a == "--list") {
+        return false;
+    }
+    if !args.iter().any(|a| a == "--ignored") {
+        println!("{name}: test");
+    }
+    true
+}

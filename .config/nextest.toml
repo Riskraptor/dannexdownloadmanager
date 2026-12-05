@@ -1,0 +1,42 @@
+# cargo-nextest (https://nexte.st): CI's test runner (ci.yml), and tools/dev/check.ps1 / check.sh
+# when it is installed. Every test in its own process, all test programs at once: `cargo test`
+# runs the programs one after another (Windows spent 7 of its 24 minutes there). `cargo test`
+# still runs the same tests the same way; nextest doesn't run doc tests, so CI runs
+# `cargo test --doc` beside it.
+#
+# The four programs with a main of their own (harness = false: tools' fake_ytdlp, fake_gallery_dl
+# and system_helpers, cli's launcher) answer nextest's listing as one test each.
+
+[profile.default]
+# Report a test still running after a minute; a test hung for 10 minutes is ended and fails.
+slow-timeout = { period = "60s", terminate-after = 10 }
+
+# Tests that give another process a few seconds (crash reports: the monitor must listen within 5
+# s; an update's try is stopped after 1 s of quiet) run alone: beside a full set of other tests
+# they missed their window (each passes alone; cargo test runs one test program at a time).
+[[profile.default.overrides]]
+filter = 'binary_id(mdm-crash::e2e) | test(=update::download::tests::a_try_gone_quiet_is_stopped_and_the_next_resumes)'
+threads-required = "num-test-threads"
+
+# Transfers against lab servers that count connections or wait on a clock (the engine's FTP, POST,
+# server and end-to-end tests; the LAN's; the remote's playing while downloading): on a machine
+# busy with other builds, beside a full set of other test processes, a few of them saw one
+# connection or missed a window (4 to 7 of 1910 a run, a different few each time; each passes
+# alone and under cargo test). Two more tries each; a pass on a retry shows as FLAKY.
+[[profile.default.overrides]]
+filter = 'binary_id(mdm-engine::e2e) | binary_id(mdm-engine::ftp) | binary_id(mdm-engine::post) | binary_id(mdm-engine::server) | binary_id(mdm-lan::e2e) | binary_id(mdm-lan::reach) | binary_id(mdm-remote::files)'
+retries = 2
+
+[profile.ci]
+# Every failure in one run, not just the first.
+fail-fast = false
+# What a failed test printed, at the end too, where the log is read first.
+failure-output = "immediate-final"
+
+# Timing against throttled lab servers on GitHub's slowest runner (macOS, experimental: its
+# failures don't fail the run): a busy runner, not DDM, failed them there (CI on 2026-12-04).
+# One more try each, on macOS only; a pass on the second try shows as FLAKY in the summary.
+[[profile.ci.overrides]]
+platform = 'cfg(target_os = "macos")'
+filter = 'test(=a_mirror_that_dies_midway_is_left_out) | test(=a_silent_peer_runs_out_of_time)'
+retries = 1
