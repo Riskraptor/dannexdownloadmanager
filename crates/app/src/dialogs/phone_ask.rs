@@ -10,18 +10,16 @@ use super::*;
 /// The question about a file a phone wants to send (client 420 × 128).
 pub struct PhoneAsk {
     pub ask: mdm_remote::asks::Ask,
-    seen: bool,
 }
 
 impl PhoneAsk {
     pub fn new(ask: mdm_remote::asks::Ask) -> PhoneAsk {
-        PhoneAsk { ask, seen: false }
+        PhoneAsk { ask }
     }
 
     /// `Done(true)`: take it; `Done(false)`: refuse it; `Closed`: not answered (asked again).
     pub fn show(&mut self, ctx: &egui::Context) -> Outcome<bool> {
         let id = format!("phone-ask-{}", self.ask.id);
-        self.seen |= notice_seen(ctx, &id);
         let (first, why) = crate::phones::ask_text(&self.ask);
         notice(
             ctx,
@@ -31,7 +29,8 @@ impl PhoneAsk {
             [420.0, 128.0],
             false,
             winui::LIGHT_BG(),
-            !self.seen,
+            // A question: on top until answered, as IDM's (dialogs::notice).
+            true,
             |ui, o| {
                 let p = ui.painter().clone();
                 let n = winui::paragraph(
