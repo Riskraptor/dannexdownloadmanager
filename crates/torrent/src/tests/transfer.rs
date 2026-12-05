@@ -298,6 +298,19 @@ async fn readd_keeps_or_rechecks_the_pieces() {
     t.reannounce(&hash).await.unwrap();
     assert_eq!(settled(Phase::Finished).await.done, 420_000);
 
+    // The piece map on disk behind the session (librqbit writes it on a task of its own, a
+    // moment later: read just after a recheck, it lacked pieces the check had found). Added
+    // again, it keeps the pieces the session has, not the file's.
+    let map = tmp
+        .path()
+        .join("s")
+        .join("session")
+        .join(format!("{}.bitv", hash.to_ascii_lowercase()));
+    let len = std::fs::metadata(&map).expect("the piece map").len() as usize;
+    std::fs::write(&map, vec![0u8; len]).unwrap();
+    t.readd(&hash, &more, false).await.unwrap();
+    assert_eq!(settled(Phase::Finished).await.done, 420_000);
+
     // A piece damaged on disk: Recheck finds it (and fetches nothing offline).
     let mut damaged = a.clone();
     damaged[100_000..100_100].fill(0xff);

@@ -224,6 +224,10 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
   Download file info left open, or on a busy computer, what the server had sent meanwhile came
   at once and passed for its speed, and a file from a slow server stayed on one connection (4 MiB
   at 512 KB/s from a server a second slow to answer: 6 s, now 3).
+- **Torrents keep their pieces when added again:** Add trackers just after a Recheck, or moving
+  a torrent's folder, could bring it back without some of the pieces it had, and a downloaded
+  file unticked then was taken out of the folder as if nothing of it had come. What the torrent
+  has is now taken from the torrent itself, not from its saved copy, which lags behind.
 ### Dannex Player
 
 - **Every button works:** Pause, Play, Previous, Next, Back and Forward 10 s, Mute, Speed, Full

@@ -138,6 +138,10 @@
    "source": "DDM downloads BitTorrent files from magnet links and .torrent files. Torrents appear in the same list as other downloads, marked Torrent in the Source…",
    "text": "DDM tải xuống các tệp BitTorrent từ liên kết magnet và tệp .torrent. Các torrent xuất hiện trong cùng một danh sách với các bản tải xuống khác, được đánh dấu Torrent trong Nguồn…"
   },
+  "017d6dbb0262e7e4": {
+   "source": "<g1>Duplicate download link, clearer:</g1> the address in a box of its own, which download it already is, and <g2>Remember my choice</g2> so the question isn't asked again (<g3>Options → Downloads</g3> changes it).",
+   "text": "<g1>Liên kết tải xuống trùng lặp, rõ ràng hơn:</g1> địa chỉ nằm trong một ô riêng, cho biết đó là tải xuống nào đã có, và <g2>Ghi nhớ lựa chọn của tôi</g2> để không hỏi lại (<g3>Tùy chọn → Tải xuống</g3> sẽ thay đổi tùy chọn này)."
+  },
   "01a5af37d6b72ce7": {
    "source": "The numbers in full",
    "text": "Toàn bộ số liệu"
@@ -169,6 +173,10 @@
   "01e8f0b4acca66a4": {
    "source": "<g1>Start Download</g1> (or <g2>Enter</g2>) — download now. The progress window opens.",
    "text": "<g1>Bắt đầu tải xuống</g1> (hoặc <g2>Enter</g2>) — tải xuống ngay. Cửa sổ tiến trình sẽ mở."
+  },
+  "01fe10ff0583d253": {
+   "source": "<g1>Songs are Music, whatever their file:</g1> DDM reads the start of each MP4, M4A, MOV, MKV and WebM file, so a video site's \"audio only\" download saved as <x2/> or <x3/> is a song, not a movie. Short clips that aren't films are <g4>Videos</g4>; films stay <g5>Movies</g5>, episodes <g6>Series</g6>.",
+   "text": "<g1>Các bài hát được xếp vào Nhạc, bất kể tệp của chúng là gì:</g1> DDM đọc phần đầu của mỗi tệp MP4, M4A, MOV, MKV và WebM, vì vậy tệp “chỉ âm thanh” tải từ trang video được lưu dưới dạng <x2/> hoặc <x3/> sẽ là một bài hát, không phải phim. Các đoạn ngắn không phải phim được xếp vào <g4>Video</g4>; phim vẫn ở <g5>Phim</g5>, còn các tập phim bộ ở <g6>Phim bộ</g6>."
   },
   "02134bd4a394a140": {
    "source": "Torrents and magnet links, in the list you already use.",
@@ -309,6 +317,10 @@
   "03b1ad40625d83e8": {
    "source": "Yes, completely. Dannex Download Manager (DDM) is free and open-source software under the GNU General Public License, version 3. There is no trial period…",
    "text": "Có, hoàn toàn miễn phí. Dannex Download Manager (DDM) là phần mềm miễn phí và mã nguồn mở theo Giấy phép Công cộng GNU, phiên bản 3. Không có thời gian dùng thử…"
+  },
+  "03b6def94403f591": {
+   "source": "<g1>First start:</g1> the app offers to pair with your computer (scan its QR code) or to skip; skipped, a card on the Phone tab brings pairing back until it's done or hidden. Pairing done is a moment of its own.",
+   "text": "<g1>Lần khởi động đầu tiên:</g1> ứng dụng đề nghị ghép nối với máy tính của bạn (quét mã QR của máy) hoặc bỏ qua; nếu bỏ qua, một thẻ trên tab Điện thoại sẽ nhắc ghép nối lại cho đến khi hoàn tất hoặc được ẩn. Khi ghép nối xong sẽ có một thông báo riêng."
   },
   "03c0d4a7540da82c": {
    "source": "A download's progress window can go there as well, with its Minimize, with <g1>Esc</g1>, or with its <g2>Hide to the notification area</g2> button: a short dash with an arrow down to the corner. The download goes on. (Its close box <g3>×</g3> stops the download instead, as <g4>Cancel</g4> does.)",
@@ -526,6 +538,10 @@
    "source": "<g1><g2>Not listed</g2></g1><g3>not stated</g3>",
    "text": "<g1><g2>Không liệt kê</g2></g1><g3>không nêu rõ</g3>"
   },
+  "06a5bef9accf3d66": {
+   "source": "<g1>A song on a player bar is named by its own title:</g1> when the player doesn't say what it plays, the bar's link to the song names it, never the artist's or the list's page.",
+   "text": "<g1>Bài hát trên thanh trình phát được đặt tên theo tiêu đề riêng của nó:</g1> khi trình phát không cho biết đang phát gì, liên kết bài hát trên thanh sẽ dùng để đặt tên, chứ không dùng trang của nghệ sĩ hoặc trang danh sách."
+  },
   "06b404cfc795c9e9": {
    "source": "The downloads join the <g1>Main download queue</g1>, ready to start (<g2>Start</g2> starts it too). <g3>Tasks → Import → From an IDM list (.ef2)</g3> reads a list exported from IDM, with each download's referrer and cookies.",
    "text": "Các bản tải xuống nhập vào <g1>Hàng đợi tải xuống chính</g1>, sẵn sàng để bắt đầu (<g2>Bắt đầu</g2> cũng khởi động nó). <g3>Tác vụ → Nhập → Từ danh sách IDM (.ef2)</g3> đọc danh sách xuất từ IDM, cùng referrer và cookie của từng bản tải xuống."
@@ -545,6 +561,10 @@
   "06d93a023180f29b": {
    "source": "<g1>Timing.</g1> End to end: from issuing the command to the finished file under its final name, polled every millisecond on a monotonic clock. DDM renames its finished file into place; IDM creates the final file early and fills it, so for IDM the moment it reaches full size counts. Transfer: the server's first request to its last byte, read on the same clock through a calibration request before each run.",
    "text": "<g1>Thời gian.</g1> Thời gian từ đầu đến cuối: tính từ lúc chạy lệnh đến khi tệp hoàn tất với tên cuối cùng, kiểm tra mỗi mili giây bằng đồng hồ đơn điệu. DDM đổi tên tệp sau khi tải xong; IDM tạo tệp cuối cùng từ sớm rồi ghi dữ liệu vào đó, vì vậy thời điểm tệp đạt kích thước đầy đủ được tính cho IDM. Thời gian truyền: tính từ yêu cầu đầu tiên của máy chủ đến byte cuối cùng, đo bằng cùng đồng hồ và hiệu chuẩn qua một yêu cầu trước mỗi lần chạy."
+  },
+  "06dcaed578a1a44d": {
+   "source": "<g1>A freeze inside the graphics driver says so:</g1> when the window stops answering, or DDM crashes, inside the graphics card's driver (a night left open, the display waking), the report now names the driver, says it is most likely not a bug in DDM and suggests a newer driver. Before, it was filed under a part of DDM that only passes Windows' messages on.",
+   "text": "<g1>Treo bên trong trình điều khiển đồ họa được ghi nhận rõ:</g1> khi cửa sổ ngừng phản hồi, hoặc DDM gặp sự cố, bên trong trình điều khiển của card đồ họa (để máy qua đêm, hoặc màn hình thức dậy), báo cáo giờ nêu tên trình điều khiển, cho biết rất có thể không phải lỗi của DDM và gợi ý cài trình điều khiển mới hơn. Trước đây, lỗi này bị xếp vào một phần của DDM chỉ chuyển tiếp thông báo của Windows."
   },
   "06e245ea1e3d8bbb": {
    "source": "Its permissions, and why: <g1>downloads</g1> to see and hand over downloads; <g2>cookies</g2> so signed-in downloads work in DDM; <g3>nativeMessaging</g3> to talk to DDM; <g4>contextMenus</g4> for the right-click items; <g5>storage</g5> for its settings; <g6>webRequest</g6> to see forms submitted and video streams loaded (it changes nothing); <g7>declarativeNetRequestWithHostAccess</g7> (Chrome, Edge and other Chromium browsers) to have the files the browser would open (a PDF) downloaded instead, for the types DDM takes; in Firefox, <g8>webRequestBlocking</g8> does that; <g9>scripting</g9> to read a page's links when you ask, and to add the video button to pages already open when the extension is installed; <g10>proxy</g10> to read which proxy the browser uses, so downloads taken from a browser behind a VPN or proxy extension go through it too, only while you have that switched on in its options page (it never changes the browser's proxy; in Firefox it is optional, asked for when you switch it on; Chrome and the other Chromium browsers can't make it optional, and count it under the access to all sites); access to all sites because downloads and videos can come from any site.",
@@ -770,6 +790,10 @@
    "source": "Menu bar.",
    "text": "Thanh menu."
   },
+  "09cd505bdf8658f6": {
+   "source": "<g1>Phones, in the Categories tree:</g1> your paired phones (here, or away since when), what is coming from them, what you sent them, and everything each phone sent, with Open, Show in folder and Send back.",
+   "text": "<g1>Điện thoại, trong cây Danh mục:</g1> các điện thoại đã ghép nối (đang kết nối, hoặc đã ngoại tuyến từ lúc nào), những gì đang nhận từ chúng, những gì bạn đã gửi cho chúng, và mọi thứ mỗi điện thoại đã gửi, kèm các nút Mở, Hiển thị trong thư mục và Gửi lại."
+  },
   "09ed0ce9ab24b091": {
    "source": "The assistant starts the server itself; you only tell the assistant where it is, once. The server passes each request to the app through its <g1>automation API</g1>, on this computer only.",
    "text": "Trợ lý tự khởi động máy chủ; bạn chỉ cần cho trợ lý biết vị trí của máy chủ một lần. Máy chủ chuyển từng yêu cầu đến ứng dụng thông qua <g1>API tự động hóa</g1>, chỉ trên máy tính này."
@@ -877,6 +901,10 @@
   "0b60549b3aaf5aea": {
    "source": "A portable copy. The download list and settings stay in a <x1/> folder next to the program, and nothing is written to the registry. Browser integration needs the installer. See <g2>Portable mode</g2>.",
    "text": "Bản sao di động. Danh sách tải xuống và cài đặt nằm trong thư mục <x1/> bên cạnh chương trình, và không có gì được ghi vào registry. Tích hợp trình duyệt cần trình cài đặt. Xem <g2>Chế độ di động</g2>."
+  },
+  "0b6c1e2961ed5dc5": {
+   "source": "<g1>Millions in little room:</g1> under 400 bytes a torrent instead of about 3,100 (a million torrents in some 394 MB): each keeps its first files' names, and the whole list comes from its peers when you open it. The index's room is 256 MB at first; Settings says what it holds and how many more fit, and dead and stale torrents make room first. An index from 2.2 is moved to the new form at its first start.",
+   "text": "<g1>Nhiều torrent trong ít dung lượng:</g1> mỗi torrent chỉ chiếm dưới 400 byte thay vì khoảng 3.100 byte (một triệu torrent chiếm khoảng 394 MB). Mỗi torrent giữ tên của vài tệp đầu tiên, còn toàn bộ danh sách được lấy từ các máy ngang hàng khi bạn mở nó. Dung lượng của chỉ mục ban đầu là 256 MB; Cài đặt cho biết chỉ mục đang chứa gì và còn chứa thêm được bao nhiêu. Các torrent đã chết hoặc đã cũ sẽ được xóa trước để nhường chỗ. Chỉ mục từ bản 2.2 sẽ được chuyển sang định dạng mới ngay lần khởi động đầu tiên."
   },
   "0b74cce589048a96": {
    "source": "Open the <g1>Files in the queue</g1> tab.",
@@ -1145,6 +1173,10 @@
   "0f29f54b016e9c48": {
    "source": "Download a video; <x1/> takes a quality's selector from <x2/> (<x3/> = the best single file; <x4/> = the sound alone as the site has it, not converted; <x5/>, <x6/>, <x7/> or <x8/> = the sound as an MP3 at that bitrate, <x9/> at its best variable one; <x10/> = as Opus; <x11/> = as FLAC, lossless but no better than the site's sound; conversions need the joining and converting helper). <x12/>: DDM's own downloader brings each stream DDM finds over this many connections (8 by default, 1 to 128), a stream in pieces (HLS, DASH) this many pieces at once. <x13/> saves subtitles beside it: language codes from <x14/> (<x15/>), or <x16/> for every one the uploader gave; <x17/> takes the site's automatic captions instead; <x18/> puts them into the video (needs the joining and converting helper, MP4 or MKV). <x19/> sends all the download's connections, the helpers' too, through one network adapter, as for <x20/>; when it isn't connected, nothing starts. <x21/> saves only that part (<x22/>, <x23/> or seconds; <x24/> to the end, <x25/> from the start; needs the joining and converting helper), its file name marked with it (<x26/>); <x27/> cuts exactly at the times instead of the nearest keyframes (slower). A live broadcast is recorded from now, or from its start with <x28/>; Ctrl+C stops the recording and keeps what came (<g29>Record a live broadcast</g29>).",
    "text": "Tải một video; <x1/> nhận bộ chọn chất lượng từ <x2/> (<x3/> = tệp đơn tốt nhất; <x4/> = chỉ âm thanh như trên trang, không chuyển đổi; <x5/>, <x6/>, <x7/> hoặc <x8/> = âm thanh dạng MP3 với tốc độ bit đó, <x9/> với tốc độ biến thiên tốt nhất; <x10/> = dạng Opus; <x11/> = dạng FLAC, không mất dữ liệu nhưng không tốt hơn âm thanh của trang; chuyển đổi cần công cụ ghép và chuyển đổi). <x12/>: trình tải của DDM tải từng luồng mà DDM tìm thấy qua số kết nối này (mặc định 8, từ 1 đến 128); luồng chia thành nhiều phần (HLS, DASH) thì tải số phần này cùng lúc. <x13/> lưu phụ đề kèm theo video: mã ngôn ngữ từ <x14/> (<x15/>), hoặc <x16/> để lấy mọi phụ đề người đăng đã cung cấp; <x17/> lấy phụ đề tự động của trang thay thế; <x18/> ghi phụ đề vào video (cần công cụ ghép và chuyển đổi, MP4 hoặc MKV). <x19/> gửi tất cả kết nối của lần tải, kể cả của các công cụ hỗ trợ, qua một bộ điều hợp mạng, như với <x20/>; khi bộ điều hợp không kết nối, không có gì bắt đầu. <x21/> chỉ lưu đoạn đó (<x22/>, <x23/> hoặc tính bằng giây; <x24/> đến cuối, <x25/> từ đầu; cần công cụ ghép và chuyển đổi), tên tệp có đánh dấu đoạn (<x26/>); <x27/> cắt đúng theo thời điểm thay vì khung hình khóa gần nhất (chậm hơn). Buổi phát trực tiếp được ghi từ thời điểm hiện tại, hoặc từ đầu với <x28/>; Ctrl+C dừng ghi và giữ lại những gì đã thu được (<g29>Ghi buổi phát trực tiếp</g29>)."
+  },
+  "0f2d8ac85bcbe465": {
+   "source": "<g1>When the computer asks first, the phone says so:</g1> for a very large file (or one that would nearly fill its drive) the file shows <g2>Waiting for Studio PC to say yes</g2> instead of failing and trying again; the moment they say yes it goes, and if they say no it shows <g3>Studio PC said no</g3> and the file stays on the phone, never sent again by itself.",
+   "text": "<g1>Khi máy tính hỏi trước, điện thoại sẽ cho biết:</g1> với tệp rất lớn (hoặc tệp gần như lấp đầy ổ đĩa), tệp sẽ hiển thị <g2>Đang chờ Studio PC đồng ý</g2> thay vì lỗi rồi thử lại; ngay khi máy tính đồng ý, tệp được gửi đi; nếu từ chối, tệp hiển thị <g3>Studio PC đã từ chối</g3> và ở lại điện thoại, sẽ không tự động gửi lại."
   },
   "0f368e68a87e62fc": {
    "source": "Installed, and <g1>Help → Check for updates...</g1> in DDM",
@@ -1478,6 +1510,10 @@
    "source": "Connections and speed — Dannex Download Manager help",
    "text": "Kết nối và tốc độ — Trợ giúp Dannex Download Manager"
   },
+  "136a2e7bd873c106": {
+   "source": "Windows like IDM's",
+   "text": "Windows như IDM"
+  },
   "137f054646e56457": {
    "source": "Watch a download's connections →",
    "text": "Xem các kết nối của bản tải xuống →"
@@ -1485,6 +1521,10 @@
   "13a23ed86c16cca0": {
    "source": "starts a local test server that serves generated files with whatever trouble you ask for (slow connections, cuts, busy answers, no ranges; <x1/> lists them), so downloads can be tested without the internet.",
    "text": "khởi động một máy chủ thử nghiệm cục bộ phục vụ các tệp được tạo với bất kỳ sự cố nào bạn yêu cầu (kết nối chậm, ngắt kết nối, phản hồi bận, không có phạm vi; <x1/> liệt kê chúng), để các bản tải xuống có thể được kiểm tra mà không cần internet."
+  },
+  "13a30c4b1a7be61f": {
+   "source": "<g1>Save part of a video:</g1> <g2>From</g2> and <g3>To</g3> under the qualities in <g4>Download video</g4> save only that part (<x5/>, <x6/> or seconds), cut at the nearest keyframes or, with <g7>Exact cut (slower)</g7>, exactly at the times. The file name gets the part (<x8/>), and the window says when a time can't be taken. On the command line: <x9/>.",
+   "text": "<g1>Lưu một phần video:</g1> <g2>Từ</g2> và <g3>Đến</g3> bên dưới các chất lượng trong <g4>Tải xuống video</g4> sẽ chỉ lưu phần đó (<x5/>, <x6/> hoặc số giây). Video được cắt tại khung hình khóa gần nhất hoặc, với <g7>Cắt chính xác (chậm hơn)</g7>, cắt đúng theo thời điểm đã chọn. Tên tệp sẽ có thêm phần đã chọn (<x8/>), và cửa sổ sẽ thông báo khi không thể lấy một thời điểm nào đó. Trên dòng lệnh: <x9/>."
   },
   "13adc4b3cd91cb4d": {
    "source": "Found a security issue? Please report it privately on GitHub (<g1>Security → Report a vulnerability</g1>, see <g2>SECURITY.md</g2>) rather than in a public issue.",
@@ -1946,6 +1986,10 @@
    "source": "Path",
    "text": "Đường dẫn"
   },
+  "19843d2b9d4922f7": {
+   "source": "<g1>Your own sources, if you like:</g1> Torznab indexers you run (Jackett, Prowlarr: the feed's address and API key, the key kept in the system's keychain) and the Internet Archive's legal torrents, asked beside the index and marked in the results. Both off until you add them.",
+   "text": "<g1>Nguồn riêng của bạn, nếu muốn:</g1> các bộ chỉ mục Torznab mà bạn tự chạy (Jackett, Prowlarr: địa chỉ nguồn cấp dữ liệu và khóa API, khóa được lưu trong kho khóa của hệ thống) và kho torrent hợp pháp của Internet Archive. Các nguồn này được hỏi cùng với chỉ mục và được đánh dấu trong kết quả. Cả hai đều tắt cho đến khi bạn thêm chúng."
+  },
   "19908b827f4ae2ae": {
    "source": "Sites Logins",
    "text": "Đăng nhập trang web"
@@ -2273,6 +2317,10 @@
   "1d3619526676820b": {
    "source": "<g1>The servers you download from.</g1> To download a file, DDM connects to the server that holds it and sends what any browser would: the request, and the cookies, referrer and browser identification the extension passed along, so downloads that need you to be signed in keep working. Those servers see your IP address, as they would if your browser downloaded the file.",
    "text": "<g1>Các máy chủ lưu trữ tệp bạn tải xuống.</g1> Để tải một tệp, DDM kết nối với máy chủ lưu trữ tệp đó và gửi những thông tin mà bất kỳ trình duyệt nào cũng gửi: yêu cầu, cookie, referrer và thông tin nhận dạng trình duyệt do tiện ích mở rộng chuyển tiếp, để các lượt tải xuống cần đăng nhập vẫn hoạt động. Các máy chủ đó thấy địa chỉ IP của bạn, như khi trình duyệt tải tệp xuống."
+  },
+  "1d3f93d38ef7dbc4": {
+   "source": "Your phone and the computer",
+   "text": "Điện thoại của bạn và máy tính"
   },
   "1d4ee2f96c724f0f": {
    "source": "A torrent: what it sends to peers, while it runs.",
@@ -2666,6 +2714,10 @@
    "source": "Click a download link in the browser: Download File Info opens in DDM.",
    "text": "Nhấp vào liên kết tải xuống trong trình duyệt: Thông tin tệp tải xuống sẽ mở trong DDM."
   },
+  "22b0b918b2079e84": {
+   "source": "<g1>Progress never stops at 99.90% while bytes still come:</g1> a stream's size grows with what is left of it, so the bar and the time left stay honest to the end.",
+   "text": "<g1>Tiến trình không bao giờ dừng ở 99,90% khi vẫn còn dữ liệu đến:</g1> dung lượng của luồng tăng theo phần còn lại của luồng, nên thanh tiến trình và thời gian còn lại luôn chính xác đến cuối."
+  },
   "22b1c6afc644a89a": {
    "source": "Small and quick to set up, with a browser extension that catches video and audio",
    "text": "Nhỏ gọn và cài đặt nhanh chóng, với tiện ích mở rộng trình duyệt giúp bắt video và âm thanh"
@@ -2790,6 +2842,10 @@
    "source": "<g1>Cookies for video sites</g1> — for videos that play only when you're signed in (YouTube's \"Sign in to confirm you're not a bot\"):",
    "text": "<g1>Cookie cho các trang web video</g1> — đối với các video chỉ phát khi bạn đã đăng nhập (ví dụ: YouTube yêu cầu “Đăng nhập để xác nhận bạn không phải là robot”):"
   },
+  "240282cf232e0bf1": {
+   "source": "<g1>A server run</g1> (<x2/>) no longer saves its own choices (the remote control on, its port and address, no windows) into your Options.",
+   "text": "<g1>Chạy ở chế độ máy chủ</g1> (<x2/>) không còn lưu các lựa chọn của nó (điều khiển từ xa đang bật, cổng và địa chỉ, không có cửa sổ) vào Tùy chọn của bạn."
+  },
   "245d1082814730c4": {
    "source": "Is DDM really faster than IDM?",
    "text": "DDM có thật sự nhanh hơn IDM không?"
@@ -2841,6 +2897,10 @@
   "24c00ebf1248106f": {
    "source": "An etched separator's highlight line",
    "text": "Đường nổi bật của bộ phân tách khắc"
+  },
+  "24d0c39e2809b691": {
+   "source": "<g1>The button over videos, your way:</g1> Options → General → Download panels has <g2>Button size</g2> (small, normal, large) and <g3>Button look</g3> (like the system, light, dark); its menus follow.",
+   "text": "<g1>Nút trên video theo ý bạn:</g1> Tùy chọn → Chung → Bảng điều khiển tải xuống có <g2>Kích thước nút</g2> (nhỏ, thường, lớn) và <g3>Kiểu nút</g3> (theo hệ thống, sáng, tối); các menu của nút cũng theo đó."
   },
   "24d1e3612712c5a7": {
    "source": "<g1>Downloads</g1> — <g2>Pause All</g2>, <g3>Stop All</g3>, <g4>Delete All Completed</g4>, <g5>Find</g5>, the <g6>Scheduler</g6>, queues, the <g7>Speed Limiter</g7> and <g8>Options</g8>.",
@@ -3434,6 +3494,10 @@
    "source": "Made something others would like? Open a <g1>pull request</g1> that adds it to <x2/>, with:",
    "text": "Đã tạo một thứ mà người khác sẽ thích? Mở một <g1>yêu cầu kéo</g1> để thêm nó vào <x2/>, với:"
   },
+  "2c6f1a96f32c6ab6": {
+   "source": "<g1>Alt and Ctrl+Alt count for buttons too:</g1> a download that a button, a form or a page's script starts follows the keys you hold as you press it, as a link's does.",
+   "text": "<g1>Alt và Ctrl+Alt cũng áp dụng cho nút:</g1> tải xuống do nút, biểu mẫu hoặc tập lệnh của trang khởi động sẽ theo phím bạn giữ khi nhấn, giống như với liên kết."
+  },
   "2c7829692534192e": {
    "source": "In your browser, right-click the link to the file and choose <g1>Copy link</g1>.",
    "text": "Trong trình duyệt của bạn, nhấp chuột phải vào liên kết đến tệp và chọn <g1>Sao chép liên kết</g1>."
@@ -3862,6 +3926,10 @@
    "source": "(the built-in sets and a theme folder's own), <x1/> (one-colour icons inked),",
    "text": "(các bộ có sẵn và bộ riêng của thư mục giao diện), <x1/> (biểu tượng một màu được tô màu),"
   },
+  "3236dd6e4776eaa6": {
+   "source": "<g1>Every wait is drawn, never a blank or a frozen screen:</g1> a search shows <g2>Asking Studio PC…</g2> over the shape of the results to come; new words keep the results shown, with the comet along the search box, until the new ones arrive; a computer that doesn't answer for a moment is asked again by itself, the comet going round it, instead of flickering between waiting and failed. Pairing shows its steps (Reaching, Checking, Pairing) on a line while the comet circles the computer, and a failure says at which step. A search result, a torrent's page, the Player tab and the lists show the shape of what is coming while they load, and nothing flashes when they load quickly; a computer being reached sends a ring out from its dot; a file checked before it goes fills its bar; a computer's video starting in the player shows the comet round the middle and which computer it comes from; a shared post says what is being done with it. The app opens on the colour it draws in. Android's \"Remove animations\" keeps the shapes and stops the motion.",
+   "text": "<g1>Mọi lúc chờ đều có hình minh họa, không bao giờ hiện màn hình trống hoặc treo:</g1> khi tìm kiếm, <g2>Đang hỏi Studio PC…</g2> hiện trên khung kết quả sắp xuất hiện; khi nhập từ mới, kết quả cũ vẫn được giữ với vòng xoay chạy dọc ô tìm kiếm cho đến khi có kết quả mới; máy tính không phản hồi trong chốc lát sẽ được tự động hỏi lại, vòng xoay chạy quanh biểu tượng máy tính, thay vì nhấp nháy giữa trạng thái chờ và thất bại. Khi ghép nối, các bước (Đang kết nối, Đang kiểm tra, Đang ghép nối) hiện trên một dòng trong lúc vòng xoay quay quanh máy tính, và nếu lỗi xảy ra sẽ cho biết ở bước nào. Kết quả tìm kiếm, trang torrent, thẻ Trình phát và các danh sách đều hiện hình dạng nội dung sắp tải trong lúc chờ, và không có gì nhấp nháy khi tải nhanh. Khi đang kết nối với một máy tính, một vòng sóng lan ra từ chấm của máy đó; tệp được kiểm tra trước khi tải sẽ làm đầy thanh tiến trình; video của máy tính bắt đầu phát trong trình phát sẽ hiện vòng xoay ở giữa và cho biết nó đến từ máy tính nào; bài đăng được chia sẻ sẽ cho biết đang được xử lý thế nào. Ứng dụng mở ra với màu sắc mà nó hiển thị. Tùy chọn “Xóa hiệu ứng động” của Android giữ nguyên hình dạng và dừng chuyển động."
+  },
   "323df686adba4c7f": {
    "source": "A <g1>warning before opening</g1> a program disguised as a document or a picture.",
    "text": "<g1>Cảnh báo trước khi mở</g1> một chương trình được ngụy trang thành tài liệu hoặc hình ảnh."
@@ -4246,6 +4314,10 @@
    "source": "Numbers your language's way, and buttons that fit",
    "text": "Số theo cách ngôn ngữ của bạn, và các nút vừa vặn"
   },
+  "3758350071eb3b8e": {
+   "source": "<g1>A sign-in that ran out mid-download:</g1> Refresh download address asks the browser the download came from for its cookies for the site now, and goes on with the same link when that's all it needed.",
+   "text": "<g1>Đăng nhập hết hạn giữa chừng khi tải xuống:</g1> Làm mới địa chỉ tải xuống sẽ hỏi trình duyệt nơi tải xuống bắt đầu để lấy cookie hiện tại của trang đó, và tiếp tục với cùng liên kết nếu chỉ cần vậy."
+  },
   "376a47aa5154da76": {
    "source": "Moving between computers",
    "text": "Di chuyển giữa các máy tính"
@@ -4285,6 +4357,10 @@
   "380655a5943a3527": {
    "source": "<g1>Open</g1>: its window, on its grab under way, else on the files it found (or its settings, when it hasn't run yet).",
    "text": "<g1>Mở</g1>: cửa sổ của nó, ở lần lấy đang diễn ra, nếu không thì ở các tệp nó tìm thấy (hoặc cài đặt của nó, khi nó chưa chạy)."
+  },
+  "3821f39ebaa1f835": {
+   "source": "<g1>Menus that work:</g1> Speed, Subtitles (with Off and Find subtitles...) and Sound track open menus of their own; the one in use is ticked. Esc or a click elsewhere closes them.",
+   "text": "<g1>Menu hoạt động:</g1> Tốc độ, Phụ đề (có Tắt và Tìm phụ đề...) và Âm thanh mở các menu riêng; mục đang dùng được đánh dấu. Nhấn Esc hoặc nhấp ra ngoài sẽ đóng menu."
   },
   "3839c8fd3657fbc0": {
    "source": "For new downloads:",
@@ -5050,6 +5126,10 @@
    "source": "Firefox's temporary add-on",
    "text": "Tiện ích bổ sung tạm thời của Firefox"
   },
+  "41abc984767d9b96": {
+   "source": "<g1>Options → eD2k:</g1> the servers (typed, or a server list's, with <g2>Update</g2>), the port, incoming connections and the upload limit. A server's or a server list's link adds its servers there. DDM comes with no servers: add one you trust.",
+   "text": "<g1>Tùy chọn → eD2k:</g1> các máy chủ (nhập thủ công hoặc lấy từ danh sách máy chủ, với <g2>Cập nhật</g2>), cổng, kết nối đến và giới hạn tốc độ tải lên. Liên kết máy chủ hoặc liên kết danh sách máy chủ sẽ thêm các máy chủ vào đây. DDM không có sẵn máy chủ nào: hãy thêm máy chủ mà bạn tin cậy."
+  },
   "41afeb3d132bc8d0": {
    "source": "<g1>Density</g1>: <g2>Compact</g2> rows (the theme's own) or <g3>Comfortable</g3> ones, taller with more air around their text, in the download list and Link grabber. Also in <g4>View → Font</g4>.",
    "text": "<g1>Mật độ</g1>: các hàng <g2>Gọn</g2> (của chính chủ đề) hoặc <g3>Thoáng</g3>, cao hơn với nhiều khoảng trống quanh chữ, trong danh sách tải xuống và Trình lấy liên kết. Cũng có trong <g4>Xem → Phông chữ</g4>."
@@ -5250,6 +5330,10 @@
    "source": "<g1>Pause between requests</g1> and <g2>Requests at once</g2>: how gently it reads the site. The defaults (half a second, two at once) are polite to small sites. Each page is read once, however many pages link to it.",
    "text": "<g1>Khoảng dừng giữa các yêu cầu</g1> và <g2>Số yêu cầu cùng lúc</g2>: mức độ nhẹ nhàng khi đọc trang web. Mặc định (nửa giây, hai yêu cầu cùng lúc) thân thiện với các trang web nhỏ. Mỗi trang chỉ được đọc một lần, dù bao nhiêu trang liên kết đến nó."
   },
+  "44b0ae2ba3129deb": {
+   "source": "<g1>Every action measured:</g1> each window, a new download's row, the browser's questions, the Library with 5,000 files, torrent search and the start were timed from the click to what they show, and the slow ones made faster.",
+   "text": "<g1>Đo lường mọi thao tác:</g1> mỗi cửa sổ, dòng của tải xuống mới, các câu hỏi của trình duyệt, Thư viện với 5.000 tệp, tìm kiếm torrent và lúc khởi động đều được đo từ lúc nhấp đến lúc hiển thị kết quả, và các thao tác chậm đã được tăng tốc."
+  },
   "44be10554ef4d67f": {
    "source": "Preliminary results from {date}. A full re-run is under way; these numbers will be replaced when it finishes.",
    "text": "Kết quả sơ bộ ngày {date}. Đang chạy lại toàn bộ; các số liệu này sẽ được thay thế khi hoàn tất."
@@ -5301,6 +5385,10 @@
   "453c036948f0cacb": {
    "source": "The technical policy, with the code each point refers to, is in <g1>SECURITY.md</g1>.",
    "text": "Chính sách kỹ thuật cùng mã nguồn tương ứng với từng điểm được nêu trong <g1>SECURITY.md</g1>."
+  },
+  "455592699cc90dc3": {
+   "source": "<g1>A playlist you can use:</g1> the playlist button (or F8) opens the list of every episode, track or file at the right. What plays is marked; click a file to play it, move it up or down, take it off the list, or add more files. Where you left an added file is remembered too.",
+   "text": "<g1>Danh sách phát dễ sử dụng:</g1> nút danh sách phát (hoặc F8) mở danh sách mọi tập, bản nhạc hoặc tệp ở bên phải. Tệp đang phát được đánh dấu; nhấp vào một tệp để phát, di chuyển lên hoặc xuống, xóa khỏi danh sách, hoặc thêm tệp khác. Vị trí bạn dừng ở tệp đã thêm cũng được ghi nhớ."
   },
   "45634b08bf24e6aa": {
    "source": "What's left: the Flatpak Firefox isn't checked yet; screen readers (Orca) don't read DDM's windows on Linux yet; and native Wayland windows can't place menus, so XWayland stays the default. macOS stays experimental: its builds are made and tested by GitHub Actions, not yet on a Mac of ours.",
@@ -5682,6 +5770,14 @@
    "source": "(Download video)",
    "text": "(Tải xuống video)"
   },
+  "4b1bb8e876c7ec31": {
+   "source": "<g1>A torrent added from a search</g1> no longer shows \"not in the list\" for a moment before its page.",
+   "text": "<g1>Torrent thêm từ tìm kiếm</g1> không còn hiện “không có trong danh sách” trong chốc lát trước khi mở trang của nó."
+  },
+  "4b2dcea2215502f3": {
+   "source": "<g1>Computers say where they stand, and the fix:</g1> Connected, <g2>Away since 15:42</g2>, or <g3>Not reached since pairing</g3>; while connected their speed, downloads and free space at a glance; while away, why and what to do (join its Wi-Fi, try again, pair again).",
+   "text": "<g1>Máy tính cho biết trạng thái và cách khắc phục:</g1> Đã kết nối, <g2>Vắng mặt từ 15:42</g2>, hoặc <g3>Chưa kết nối được kể từ khi ghép nối</g3>; khi đã kết nối, tốc độ, các tải xuống và dung lượng trống hiển thị ngay trước mắt; khi vắng mặt, sẽ có lý do và việc cần làm (tham gia mạng Wi-Fi của máy, thử lại, ghép nối lại)."
+  },
   "4b333999dc14b263": {
    "source": "Audiomack",
    "text": "Audiomack"
@@ -5786,6 +5882,10 @@
    "source": "Right-click a page and choose Download all links. Tick what you want, leave the rest, and it all comes down together.",
    "text": "Bấm chuột phải vào một trang và chọn Tải xuống tất cả liên kết. Đánh dấu những gì bạn muốn, bỏ phần còn lại, và tất cả được tải về cùng nhau."
   },
+  "4c6e13b879b6194f": {
+   "source": "<g1><x2/> and <x3/></g1> download the way the app does: through Options' proxy (a configuration script too), DNS, network adapter and User-Agent. Until now they went direct, with the system's DNS and the default browser's User-Agent. <x4/> and <x5/> still choose for one download.",
+   "text": "<g1><x2/> và <x3/></g1> tải xuống theo cách ứng dụng làm: qua proxy trong Tùy chọn (kể cả tệp cấu hình proxy), DNS, card mạng và User-Agent. Trước đây, các lệnh này tải trực tiếp, dùng DNS của hệ thống và User-Agent của trình duyệt mặc định. <x4/> và <x5/> vẫn chọn riêng cho từng lần tải."
+  },
   "4c75f1e3123da2b1": {
    "source": "— plain FTP.",
    "text": "— FTP thông thường."
@@ -5793,6 +5893,10 @@
   "4c7653455d1907f8": {
    "source": "<g1>Torrent commands</g1> in the right-click menu: <g2>Recheck files</g2>, <g3>Reannounce</g3>, <g4>Add trackers...</g4> and <g5>Copy magnet link</g5>. Files can be ticked and unticked while it runs.",
    "text": "<g1>Lệnh torrent</g1> trong menu chuột phải: <g2>Kiểm tra lại tệp</g2>, <g3>Thông báo lại</g3>, <g4>Thêm trình theo dõi...</g4> và <g5>Sao chép liên kết magnet</g5>. Các tệp có thể được chọn và bỏ chọn trong khi nó đang chạy."
+  },
+  "4c7ca5d3c1d9e87e": {
+   "source": "<g1>States that explain themselves:</g1> off, it says what the index holds and has <g2>Turn on</g2>; growing, how many so far and how many an hour, with <g3>Look for more</g3>; nothing found, what to try (fewer words, <g4>Show everything</g4> when filters hide results) and what the other sources said.",
+   "text": "<g1>Trạng thái tự giải thích:</g1> khi tắt, hiển thị chỉ mục đang chứa gì và nút <g2>Bật</g2>; khi đang tăng, hiển thị số torrent đã có và số torrent thêm mỗi giờ, cùng nút <g3>Tìm thêm</g3>; khi không tìm thấy gì, gợi ý cách thử (dùng ít từ hơn, <g4>Hiển thị tất cả</g4> khi bộ lọc đang ẩn kết quả) và cho biết các nguồn khác đã phản hồi gì."
   },
   "4c7ed07ca86321d9": {
    "source": "A bar in Statistics: a day, a site's or a kind of file's share",
@@ -5898,6 +6002,10 @@
    "source": "The video tools (the video helper, and on Windows the joining and converting helper) live in the data folder's <x1/> and are never asked for (<x2/>). The Windows setup runs the installed program with <x3/>, which gets what is missing with <x4/> and prints its progress line by line for the wizard's bar (<x5/> reads it, under Inno's own \"Finishing installation...\": the windows never name or explain the helpers, only Helpers... and the logs do). Whatever is still missing when the app runs (the setup was offline, a zip copy, Linux and macOS) a background task gets: at once while the network is up (the adapter watch's route), again after a failure with a doubling wait up to 10 minutes, and at once when the route changes. A video started meanwhile waits in the list (\"Waiting\") and starts once the video helper is there; the browser's quality menu sends the click to the Download video window, which says \"Getting ready...\" and looks the page up once it can.",
    "text": "Các công cụ video (trợ giúp video, và trên Windows là trợ giúp nối và chuyển đổi) nằm trong thư mục dữ liệu <x1/> và không bao giờ được hỏi đến (<x2/>). Trình cài đặt Windows chạy chương trình đã cài với <x3/>, chương trình này tải những gì còn thiếu bằng <x4/> và in dòng tiến trình từng dòng cho thanh của trình hướng dẫn (<x5/> đọc dòng này, dưới dòng “Đang hoàn tất cài đặt...” của Inno: các cửa sổ không bao giờ nêu tên hay giải thích các trợ giúp, chỉ có Trợ giúp... và nhật ký mới làm vậy). Bất cứ thứ gì còn thiếu khi ứng dụng chạy (trình cài đặt chạy khi không có mạng, bản sao zip, Linux và macOS) sẽ được một tác vụ nền tải: ngay lập tức khi mạng đang hoạt động (đường đi của bộ theo dõi bộ điều hợp), lặp lại sau một lỗi với thời gian chờ tăng gấp đôi tối đa 10 phút, và ngay lập tức khi đường đi thay đổi. Một video được bắt đầu trong lúc đó sẽ đợi trong danh sách (“Đang chờ”) và bắt đầu khi trợ giúp video đã có mặt; menu chất lượng của trình duyệt chuyển cú nhấp đến cửa sổ Tải xuống video, cửa sổ này hiển thị “Đang chuẩn bị...” và tra cứu trang khi có thể."
   },
+  "4dedf3432daa0a05": {
+   "source": "<g1>DDM can open eD2k links</g1> clicked anywhere, when you ask (off by default), as it does magnet links. See <g2>eD2k links</g2>.",
+   "text": "<g1>DDM có thể mở liên kết eD2k</g1> khi bạn nhấp vào chúng ở bất kỳ đâu, khi bạn yêu cầu (mặc định là tắt), giống như với liên kết magnet. Xem <g2>Liên kết eD2k</g2>."
+  },
   "4df5211a659e2184": {
    "source": "Firefox, Google Chrome, Microsoft Edge, Brave, Opera and Vivaldi, through the DDM browser extension (from the Chrome Web Store, and for Firefox from addons.mozilla.org), and browsers built on them: Zen and LibreWolf, Helium. The extension hands downloads to DDM with their cookies and referrer, so files behind a sign-in still work, and it adds <g1>Download with DDM</g1> to the right-click menu and a <g2>Download video</g2> button over videos. See <g3>Browser integration</g3>.",
    "text": "Firefox, Google Chrome, Microsoft Edge, Brave, Opera và Vivaldi, thông qua tiện ích trình duyệt DDM (từ Chrome Web Store, và với Firefox từ addons.mozilla.org), cùng các trình duyệt được xây dựng trên chúng: Zen, LibreWolf và Helium. Tiện ích chuyển các tệp tải xuống cho DDM kèm theo cookie và referrer của trình duyệt, nên các tệp yêu cầu đăng nhập vẫn tải được. Tiện ích cũng thêm <g1>Tải xuống bằng DDM</g1> vào menu chuột phải và nút <g2>Tải xuống video</g2> trên các video. Xem <g3>Tích hợp trình duyệt</g3>."
@@ -5937,6 +6045,10 @@
   "4e4d590e10d29607": {
    "source": "Scripts welcome. IDM's switches included.",
    "text": "Chào mừng các tập lệnh. Bao gồm các tùy chọn của IDM."
+  },
+  "4e85dbc03fdcd8a6": {
+   "source": "<g1>YouTube without guesswork:</g1> the watch page's visitor data, sign-in state, player version and the tokens its requests carry go with DDM's lookup of that video only, kept in memory and never written to a command line or a file. The lookup starts as soon as the player starts loading, not when you point at it. A video YouTube offers only through its own streaming (SABR) is said so plainly when DDM can't download it.",
+   "text": "<g1>YouTube không còn đoán mò:</g1> dữ liệu khách truy cập của trang xem, trạng thái đăng nhập, phiên bản trình phát và các mã mà yêu cầu của nó mang theo được gửi kèm chỉ cho việc tra cứu video đó của DDM, chỉ giữ trong bộ nhớ và không bao giờ ghi vào dòng lệnh hay tệp. Việc tra cứu bắt đầu ngay khi trình phát bắt đầu tải, không phải khi bạn trỏ chuột vào nó. Video mà YouTube chỉ cung cấp qua luồng phát riêng (SABR) sẽ được thông báo rõ ràng khi DDM không thể tải xuống."
   },
   "4e9230d3c87e173e": {
    "source": "A silent connection reconnects after 3 s instead of waiting 12 (aria2c took 61 s)",
@@ -6089,6 +6201,10 @@
   "50b3194608330c02": {
    "source": "It does <g1>not</g1> contain:",
    "text": "Báo cáo <g1>không</g1> chứa:"
+  },
+  "50c80018844650c4": {
+   "source": "<g1>DDM downloads eD2k links</g1> (<x2/>, eMule's) as it downloads any address: from Add URL, the clipboard, a drop, the browser's <g3>Download with DDM</g3>, the command line (<x4/>) and <x5/>. Each part is checked as it arrives and the whole file at the end; a stopped download goes on from where it was. The list says what it waits for: <g6>Searching...</g6>, or <g7>Queued #12</g7> in other clients' queues.",
+   "text": "<g1>DDM tải xuống liên kết eD2k</g1> (<x2/>, của eMule) như khi tải bất kỳ địa chỉ nào: từ Thêm URL, bảng nhớ tạm, thao tác kéo thả, <g3>Tải xuống bằng DDM</g3> của trình duyệt, dòng lệnh (<x4/>) và <x5/>. Mỗi phần được kiểm tra khi nhận về, và toàn bộ tệp được kiểm tra khi hoàn tất; tải xuống bị dừng sẽ tiếp tục từ chỗ đã dừng. Danh sách cho biết nó đang chờ gì: <g6>Đang tìm kiếm...</g6>, hoặc <g7>Đã xếp hàng #12</g7> trong hàng đợi của các ứng dụng khác."
   },
   "50cb386f15dff5dd": {
    "source": "then signs out and in again. The setting stays after a restart. The computer has one wake alarm: if another program has set it, DDM leaves it alone and says so.",
@@ -6349,6 +6465,10 @@
   "53a2d2512e05a295": {
    "source": "(which video; its hash from the disk or a torrent's first and last pieces; saved subtitles in a torrent's next play), <x1/> (the search and the pick on the runtime, saved, loaded into the playing player with <x2/>), <x3/>, <x4/> (the person's OpenSubtitles key), <x5/> (<x6/>; the key and password in the keychain), <x7/> (<x8/>), <x9/>; the main window's side is <x10/>, the player's <x11/> and",
    "text": "(video nào; mã băm của nó từ đĩa hoặc từ phần đầu và cuối của torrent; phụ đề đã lưu trong lần phát kế tiếp của torrent), <x1/> (việc tìm và chọn trên môi trường chạy, được lưu, nạp vào trình phát đang phát bằng <x2/>), <x3/>, <x4/> (khóa OpenSubtitles của người dùng), <x5/> (<x6/>; khóa và mật khẩu trong chuỗi khóa), <x7/> (<x8/>), <x9/>; phía cửa sổ chính là <x10/>, phía trình phát là <x11/> và"
+  },
+  "53acb617bf96942e": {
+   "source": "<g1>Search says what happens:</g1> which computer is searched; search off there, <g2>Ask it to turn it on</g2> (the computer asks you on its screen) or the exact steps; an index still growing, how many and how fast; a computer away, asked again by itself. Every answer shows something.",
+   "text": "<g1>Tìm kiếm cho biết điều đang xảy ra:</g1> máy tính nào đang được tìm kiếm; nếu tính năng tìm kiếm đang tắt trên máy đó, <g2>Yêu cầu bật</g2> (máy tính sẽ hỏi bạn trên màn hình) hoặc các bước cụ thể; chỉ mục vẫn đang tăng, cho biết số lượng và tốc độ; máy tính đang ngoại tuyến sẽ được tự động hỏi lại. Mỗi phản hồi đều có thông tin hiển thị."
   },
   "53b376d65b94fa03": {
    "source": "<g1>The extension's button:</g1> one click turns DDM off or on, like IDM's, with no panel in between. The page's video and all its links are on its right-click menu.",
@@ -6742,6 +6862,10 @@
    "source": "<g1>86 languages</g1><g2>Every one Windows 11 offers, right to left too</g2>",
    "text": "<g1>86 ngôn ngữ</g1><g2>Mọi ngôn ngữ mà Windows 11 cung cấp, cả ngôn ngữ viết từ phải sang trái</g2>"
   },
+  "57cf336e414d8fc7": {
+   "source": "<g1>\"Whole playlist…\"</g1> shows in the quality menu only on a YouTube video played from a playlist, no longer in every menu.",
+   "text": "<g1>\"Toàn bộ danh sách phát…\"</g1> chỉ hiển thị trong menu chất lượng với video YouTube được phát từ danh sách phát, không còn xuất hiện trong mọi menu."
+  },
   "57d8abd136298ad0": {
    "source": "Windows 10/11 and Linux; macOS to try",
    "text": "Windows 10/11 và Linux; macOS để dùng thử"
@@ -7046,6 +7170,10 @@
    "source": "A button's text pressed",
    "text": "Văn bản của nút được nhấn"
   },
+  "5bd5fec6cacf4069": {
+   "source": "<g1>The browser extension</g1> reads your Options from a settings file an editor saved with a byte-order mark, as DDM does.",
+   "text": "<g1>Tiện ích trình duyệt</g1> đọc Tùy chọn từ tệp cài đặt mà trình soạn thảo lưu với dấu thứ tự byte (BOM), giống cách DDM làm."
+  },
   "5be41ac997ce9c74": {
    "source": "<g1>Options → Remote → Files and reach... → Reach this computer from anywhere</g1> (on by default). The phone and DDM connect directly whenever they can (a hole punched through both routers); when they can't, the traffic goes through a relay. The relays only pass encrypted data along: they can't read it, and DDM's own certificate is still checked inside it, end to end. The relays are those of iroh, the open-source library DDM connects with, unless you set your own in <g2>Files and reach... → Relay server</g2> (a relay's <x3/> address, iroh-relay); it applies when you click OK, and DDM's log names the relay in use. Only devices you paired are let in: any other is refused before anything is said. DDM's log says, for each connection, whether it went directly or through a relay, and its round trip.",
    "text": "<g1>Tùy chọn → Điều khiển từ xa → Tệp và truy cập từ xa... → Cho phép truy cập máy tính này từ bất kỳ đâu</g1> (mặc định là bật). Điện thoại và DDM kết nối trực tiếp bất cứ khi nào có thể (xuyên qua cả hai bộ định tuyến); khi không thể, dữ liệu được chuyển qua máy chủ trung gian. Các máy chủ trung gian chỉ chuyển tiếp dữ liệu đã mã hóa: chúng không thể đọc được, và chứng chỉ của DDM vẫn được kiểm tra bên trong, từ đầu đến cuối. Máy chủ trung gian là của iroh, thư viện mã nguồn mở mà DDM kết nối, trừ khi bạn tự đặt trong <g2>Tệp và truy cập từ xa... → Máy chủ trung gian</g2> (địa chỉ <x3/> của một máy chủ trung gian, iroh-relay); thiết lập này có hiệu lực khi bạn nhấn OK, và nhật ký của DDM ghi tên máy chủ đang dùng. Chỉ các thiết bị bạn đã ghép nối mới được chấp nhận: thiết bị khác bị từ chối trước khi có bất kỳ trao đổi nào. Nhật ký của DDM ghi lại, với mỗi kết nối, là kết nối trực tiếp hay qua máy chủ trung gian, và thời gian khứ hồi."
@@ -7109,6 +7237,10 @@
   "5cc90886ac3d306a": {
    "source": "The toolbar's top line",
    "text": "Đường trên cùng của thanh công cụ"
+  },
+  "5ceb39543e05f8b9": {
+   "source": "Faster, and showing what's coming",
+   "text": "Nhanh hơn, và hiển thị những gì sắp có"
   },
   "5cecb61d239214cd": {
    "source": "What they do",
@@ -7210,6 +7342,10 @@
    "source": "Or select downloads in the list, right-click and choose <g1>Add to queue</g1>, then the queue. A download that is already in a queue shows <g2>Move to queue</g2> instead.",
    "text": "Hoặc chọn các lượt tải xuống trong danh sách, nhấp chuột phải và chọn <g1>Thêm vào hàng đợi</g1>, sau đó chọn hàng đợi. Một lượt tải xuống đã có trong hàng đợi sẽ hiển thị <g2>Di chuyển đến hàng đợi</g2> thay vì thêm vào."
   },
+  "5dfee4de6a11583c": {
+   "source": "<g1>Download complete</g1> keeps the file's name in sight in a long path or address, and its buttons have Alt keys.",
+   "text": "<g1>Tải xuống hoàn tất</g1> giữ tên tệp luôn hiển thị khi đường dẫn hoặc địa chỉ dài, và các nút của nó có phím Alt."
+  },
   "5e12210e521d24bb": {
    "source": "gives a finished download's file, or a download still running as far as it has come: the rest is sent as it arrives, so a phone plays a video while DDM downloads it. It takes one range (<x1/>, answered <x2/> with <x3/>), so a player seeks; its <x4/> follows the file's name. Only the files of downloads in the list are given, by their id, never a path, and the answer says nothing of where the file is. <x5/> with <x6/> <x7/> (the file was moved or deleted), <x8/> (not downloaded far enough to read: paused, or a torrent or video still under way) or <x9/>; <x10/> <x11/> without a paired device's token.",
    "text": "Trả về tệp của một tải xuống đã hoàn tất, hoặc tệp của tải xuống đang chạy cho đến thời điểm hiện tại: phần còn lại được gửi khi nhận được, nên điện thoại có thể phát video trong khi DDM vẫn đang tải. Yêu cầu một phạm vi (<x1/>, được trả lời <x2/> với <x3/>), để trình phát có thể tua; <x4/> của nó theo tên tệp. Chỉ tệp của các tải xuống trong danh sách mới được trả về, theo id của chúng, không bao giờ theo đường dẫn, và câu trả lời không cho biết tệp nằm ở đâu. <x5/> với <x6/> <x7/> (tệp đã bị di chuyển hoặc xóa), <x8/> (chưa tải đủ để đọc: đang tạm dừng, hoặc torrent hay video vẫn đang tiến hành) hoặc <x9/>; <x10/> <x11/> nếu không có mã thông báo của thiết bị đã ghép đôi."
@@ -7237,6 +7373,10 @@
   "5e2f043dafe51361": {
    "source": "<g1>Loaded from DDM's folder:</g1> DDM's update replaced the files there, but the browser runs the copy it loaded until you reload it. <g2>Reload the extension</g2> on the status page does that (or the reload arrow on the browser's extensions page).",
    "text": "<g1>Tải từ thư mục của DDM:</g1> bản cập nhật của DDM đã thay các tệp ở đó, nhưng trình duyệt vẫn chạy bản nó đã tải cho đến khi bạn tải lại. <g2>Tải lại tiện ích mở rộng</g2> trên trang trạng thái làm việc đó (hoặc mũi tên tải lại trên trang tiện ích mở rộng của trình duyệt)."
+  },
+  "5e35944d735f6cd9": {
+   "source": "<g1>A shared post says what came of it:</g1> after you share a post to a computer, the share sheet shows it looking for the photos and videos, then <g2>Downloading 4 photos and 1 video on Studio PC</g2>, or <g3>Nothing to save in this post</g3> with the reason in plain words, <g4>Try again</g4> and <g5>Open post</g5>. Close the sheet and a notification says it instead, with the same two buttons. Needs DDM 2.3 on the computer; with an older one the post is sent as before.",
+   "text": "<g1>Bài đăng được chia sẻ cho biết kết quả:</g1> sau khi bạn chia sẻ một bài đăng đến máy tính, bảng chia sẻ hiển thị trạng thái đang tìm ảnh và video, sau đó là <g2>Đang tải 4 ảnh và 1 video trên Studio PC</g2>, hoặc <g3>Không có gì để lưu trong bài đăng này</g3> kèm lý do bằng lời đơn giản, cùng các nút <g4>Thử lại</g4> và <g5>Mở bài đăng</g5>. Nếu bạn đóng bảng, một thông báo sẽ hiển thị thay thế, với hai nút tương tự. Cần DDM 2.3 trên máy tính; nếu dùng phiên bản cũ hơn, bài đăng vẫn được gửi như trước."
   },
   "5e39c52d46ce47ad": {
    "source": "The speed large, how much is left and for how long, and Pause all or Resume all, above downloads grouped by day.",
@@ -7313,6 +7453,10 @@
   "5ef406f45fdd5c6f": {
    "source": "<g1>What were you doing when it happened?</g1> is optional. A few words, such as \"I opened Add URL\", help a lot.",
    "text": "<g1>Bạn đang làm gì khi sự cố xảy ra?</g1> là mục không bắt buộc. Một vài từ, chẳng hạn như “Tôi đã mở Thêm URL”, sẽ giúp ích rất nhiều."
+  },
+  "5efb9fd21a9186fd": {
+   "source": "<g1>Social posts, from the page's own data:</g1> on Facebook, Instagram, TikTok, X, SoundCloud and Vimeo, the extension reads a copy of the answers the page gets from the site itself (JSON only, 2 MB at most, the page's own left as it was) and keeps the files and streams they name in the browser's memory. Your click on the button over a post's video hands them to DDM beside its own lookup: the menu offers the post's files at once, DDM reads the stream they name while it looks the post up, and <g2>Download a post</g2> uses them when neither helper finds the video. Not on sites where you turned the button off; nothing is sent before you click.",
+   "text": "<g1>Bài đăng mạng xã hội, từ dữ liệu của chính trang:</g1> trên Facebook, Instagram, TikTok, X, SoundCloud và Vimeo, tiện ích đọc một bản sao các phản hồi mà trang nhận được từ chính trang web (chỉ JSON, tối đa 2 MB, phần của trang giữ nguyên) và lưu các tệp và luồng mà chúng nêu tên trong bộ nhớ của trình duyệt. Khi bạn nhấp vào nút trên video của một bài đăng, các thông tin này sẽ được gửi cho DDM cùng với tra cứu riêng của DDM: menu hiển thị ngay các tệp của bài đăng, DDM đọc luồng mà chúng nêu tên trong khi tra cứu bài đăng, và <g2>Tải xuống bài đăng</g2> dùng chúng khi cả hai cách tìm đều không thấy video. Không áp dụng trên các trang mà bạn đã tắt nút; không gửi gì trước khi bạn nhấp."
   },
   "5f01373ed63a7df7": {
    "source": "DDM is made by its contributors on GitHub. It is free software under the GNU GPL, version 3, and open to contributions from anyone. Bug reports, translations and code are all welcome.",
@@ -7506,6 +7650,10 @@
    "source": "Links to a PDF or a video file, which the browser would open itself, go to DDM too when their type is listed. To leave one to the browser, hold <g1>Alt</g1> while clicking it (Firefox opens it; Chrome and Edge download it themselves). Any other link: right-click it and choose <g2>Download with DDM</g2>, which takes any type.",
    "text": "Các liên kết đến tệp PDF hoặc video mà trình duyệt sẽ tự mở cũng sẽ được chuyển đến DDM nếu loại tệp đó được liệt kê. Để trình duyệt tự xử lý một liên kết, hãy giữ phím <g1>Alt</g1> trong khi nhấp vào liên kết đó (Firefox sẽ mở; Chrome và Edge sẽ tự tải xuống). Với bất kỳ liên kết nào khác: nhấp chuột phải vào liên kết đó và chọn <g2>Tải xuống bằng DDM</g2>, tùy chọn này chấp nhận mọi loại tệp."
   },
+  "6125cd5151feb81b": {
+   "source": "<g1>Answers in milliseconds:</g1> a search of a million torrents takes 1 to 30 ms, where a common word took 300 ms at 200,000.",
+   "text": "<g1>Trả kết quả trong vài mili giây:</g1> tìm kiếm trong một triệu torrent mất từ 1 đến 30 ms, trong khi với 200.000 torrent, một từ phổ biến mất 300 ms."
+  },
   "61298c24065d8bad": {
    "source": "A filtered column's funnel turns blue. Right-click a column title and choose <g1>Clear all filters</g1> to see everything again.",
    "text": "Biểu tượng phễu của cột đã lọc sẽ chuyển sang màu xanh lam. Nhấp chuột phải vào tiêu đề cột và chọn <g1>Xóa tất cả bộ lọc</g1> để xem lại mọi thứ."
@@ -7678,6 +7826,10 @@
    "source": "The extension hands your browser's downloads to DDM, adds Download with DDM to the right-click menu, and puts the Download button on videos and music.",
    "text": "Tiện ích chuyển các lượt tải xuống của trình duyệt cho DDM, thêm Tải xuống bằng DDM vào menu chuột phải, và đặt nút Tải xuống lên video và nhạc."
   },
+  "63f132dde75ce09a": {
+   "source": "<g1>Preview a ZIP before it downloads:</g1> <g2>Download File Info</g2> has a <g3>Preview</g3> button under the size that lists the archive's files, their sizes and dates, read from the end of the archive in a moment. A server that only sends whole files says so.",
+   "text": "<g1>Xem trước tệp ZIP trước khi tải xuống:</g1> <g2>Thông tin tệp tải xuống</g2> có nút <g3>Xem trước</g3> dưới kích thước, liệt kê các tệp trong kho nén, kích thước và ngày của chúng, được đọc nhanh từ cuối kho nén. Nếu máy chủ chỉ gửi toàn bộ tệp, DDM sẽ thông báo điều đó."
+  },
   "63f1d2c78982729f": {
    "source": "downloads a gallery into a folder named after it, <x1/> files at once (8 by default). See <g2>Command line and automation</g2>.",
    "text": "tải xuống một thư viện ảnh vào thư mục đặt tên theo thư viện đó, <x1/> tệp cùng lúc (mặc định 8). Xem <g2>Dòng lệnh và tự động hóa</g2>."
@@ -7762,6 +7914,10 @@
    "source": "Before your first eD2k download: add a server",
    "text": "Trước lần tải xuống eD2k đầu tiên: thêm máy chủ"
   },
+  "6500a19379e8c160": {
+   "source": "<g1>Videos and files behind a site's sign-in token:</g1> DDM now asks with what your browser's own request carried: the cookies exactly as sent (also those a site keeps only for a frame in another site's page), the page's origin, the token a site's script adds, a player's posted form. Only to the server they were sent to; kept in the browser's memory for ten minutes at most, never saved, forgotten when the tab closes.",
+   "text": "<g1>Video và tệp nằm sau mã đăng nhập của trang web:</g1> DDM giờ đây yêu cầu kèm theo đúng những gì yêu cầu của trình duyệt đã mang theo: cookie gửi đi đúng như vậy (kể cả những cookie mà trang chỉ giữ cho một khung nằm trong trang của trang web khác), nguồn gốc của trang, mã mà tập lệnh của trang thêm vào, và biểu mẫu mà trình phát đã gửi. Chỉ gửi đến máy chủ mà chúng đã được gửi đến; được giữ trong bộ nhớ của trình duyệt tối đa mười phút, không bao giờ được lưu, và bị quên khi đóng thẻ."
+  },
   "6506f17b28e02b13": {
    "source": "Choose <g1>Help → Report a problem</g1>. It opens the bug report form on GitHub with your DDM version, your system and its version, how DDM was installed and its interface language already filled in. Describe what happened, what you expected and the steps that make it happen. For a download, include the address if you can share it, and the reason shown under <g2>Status</g2>.",
    "text": "Chọn <g1>Trợ giúp → Báo cáo sự cố</g1>. Thao tác này mở biểu mẫu báo cáo lỗi trên GitHub, trong đó phiên bản DDM, hệ thống và phiên bản hệ thống, cách cài đặt DDM và ngôn ngữ giao diện đã được điền sẵn. Mô tả sự việc đã xảy ra, điều bạn mong đợi và các bước để tái hiện sự cố. Với một bản tải xuống, hãy cung cấp địa chỉ nếu có thể chia sẻ và lý do hiển thị bên dưới <g2>Trạng thái</g2>."
@@ -7809,6 +7965,10 @@
   "658d64ec7c41951a": {
    "source": ".dmg · Apple Silicon · experimental",
    "text": ".dmg · Apple Silicon · thử nghiệm"
+  },
+  "659c3c113e4498c9": {
+   "source": "<g1>Each request gets the cookies your browser keeps for its own site:</g1> a stream's key on the site's server gets the site's session, its pieces on another server get that server's, as the browser sends them.",
+   "text": "<g1>Mỗi yêu cầu nhận các cookie mà trình duyệt lưu cho đúng trang web đó:</g1> khóa của luồng trên máy chủ của trang web sẽ nhận phiên đăng nhập của trang web đó, còn các phần dữ liệu trên máy chủ khác sẽ nhận cookie của máy chủ đó, giống cách trình duyệt gửi."
   },
   "65a49e0cab20233d": {
    "source": "Control your downloads from an AI assistant (MCP server) — Dannex Download Manager",
@@ -8786,6 +8946,10 @@
    "source": "The app and the extension hold no personal data about you, so there is nothing for us to show, correct or delete there. The website keeps no visit statistics either. Data that you send to GitHub (an issue, for example) is handled by GitHub and can be edited or deleted there.",
    "text": "Ứng dụng và tiện ích mở rộng không lưu dữ liệu cá nhân nào về bạn, nên chúng tôi không có gì để cho bạn xem, sửa hay xóa ở đó. Trang web cũng không lưu thống kê lượt truy cập. Dữ liệu bạn gửi đến GitHub (ví dụ một issue) do GitHub xử lý và có thể được sửa hoặc xóa tại đó."
   },
+  "72a099951ab95583": {
+   "source": "<g1>A new look, DDM's own:</g1> the app leaves the stock phone look for DDM's world, the one of its icon and the website: a night sky (deep indigo in the dark theme, a pale page with night bands in the light one), screen titles in a bold condensed face, and the comet that moves. A download's progress is a comet crossing its bar, faster as the download goes faster; a file that finishes, arrives or reaches your computer gets a small spark; empty screens show a small night scene; lists that load show the shape of what is coming instead of a blank. Light and dark, large text and right to left; Android's \"Remove animations\" stops the motion.",
+   "text": "<g1>Giao diện mới, riêng của DDM:</g1> ứng dụng không còn giao diện điện thoại mặc định mà chuyển sang phong cách của DDM, giống biểu tượng và trang web: nền bầu trời đêm (màu chàm đậm trong chủ đề tối, trang nhạt với các dải đêm trong chủ đề sáng), tiêu đề màn hình dùng kiểu chữ đậm, hẹp, và sao chổi chuyển động. Tiến trình tải xuống là một sao chổi băng qua thanh tiến trình, và sẽ nhanh hơn khi tải nhanh hơn; tệp vừa hoàn tất, vừa đến hoặc vừa tới máy tính sẽ có một tia lửa nhỏ; màn hình trống hiển thị một cảnh đêm nhỏ; danh sách đang tải hiển thị khung nội dung sắp có thay vì khoảng trống. Hỗ trợ chế độ sáng và tối, chữ cỡ lớn và chữ viết từ phải sang trái; tùy chọn “Xóa hiệu ứng động” của Android sẽ dừng chuyển động."
+  },
   "72ab094e93f2f37d": {
    "source": "Text that opens something",
    "text": "Chữ mở một cái gì đó"
@@ -8857,6 +9021,10 @@
   "732f02c845a1b124": {
    "source": "The eD2k network's settings, for <g1>eD2k links</g1>.",
    "text": "Cài đặt của mạng eD2k, dành cho <g1>liên kết eD2k</g1>."
+  },
+  "732fe9f2d79461f7": {
+   "source": "<g1>Safer, deeper transfers:</g1> each file from a phone is checked (SHA-256) and one that came damaged is sent again; folders keep their folders; DDM asks before a very large file or one that would nearly fill the drive; files can go to a folder per phone.",
+   "text": "<g1>Truyền tệp an toàn và chắc chắn hơn:</g1> mỗi tệp từ điện thoại được kiểm tra bằng SHA-256, và tệp bị hỏng khi truyền sẽ được gửi lại; thư mục giữ nguyên cấu trúc; DDM hỏi trước khi nhận một tệp rất lớn hoặc tệp sẽ gần lấp đầy ổ đĩa; tệp có thể được lưu vào một thư mục riêng cho từng điện thoại."
   },
   "73460447cd841230": {
    "source": "1 GiB over a fast local link",
@@ -9073,6 +9241,10 @@
   "76183f0e11216add": {
    "source": "Does it run on Windows 7 or 8? — Dannex Download Manager",
    "text": "Có chạy được trên Windows 7 hoặc 8 không? — Dannex Download Manager"
+  },
+  "761ddd14636aa340": {
+   "source": "<g1>The Player tab</g1> shows what you were watching as posters to continue.",
+   "text": "<g1>Thẻ Trình phát</g1> hiển thị những nội dung bạn đang xem dưới dạng áp phích để tiếp tục."
   },
   "76215a248670b754": {
    "source": "<g1><g2>Troubleshooting</g2></g1> — what to check when a download fails, the browser doesn't hand over a download, or a schedule doesn't start.",
@@ -9294,6 +9466,10 @@
    "source": "<g1>Derived palettes.</g1> <x2/> makes a whole palette from a few seeds (background, surface, text, accent…), mixing every other role in OKLab and keeping WCAG contrast (4.5:1 for text, 3:1 for edges); High contrast strengthens every edge on top. <x3/> seeds the Native theme from the system's accent and contrast (Windows' settings, the freedesktop portal on Linux, macOS's accent).",
    "text": "<g1>Bảng màu phái sinh.</g1> <x2/> tạo ra một bảng màu hoàn chỉnh từ một vài hạt giống (nền, bề mặt, văn bản, điểm nhấn…), trộn mọi vai trò khác trong OKLab và giữ độ tương phản WCAG (4.5:1 cho văn bản, 3:1 cho các cạnh); Độ tương phản cao tăng cường mọi cạnh lên trên. <x3/> gieo hạt chủ đề Native từ điểm nhấn và độ tương phản của hệ thống (cài đặt của Windows, cổng freedesktop trên Linux, điểm nhấn của macOS)."
   },
+  "78c4f405cf218cdf": {
+   "source": "<g1>Lighter while hidden in the notification area:</g1> DDM no longer builds its main window there every second, and draws nothing at all (on Windows and on Linux with X11 it drew an empty window, unseen, every second): about a fifth of the work while it waits, and the graphics card left alone. A window shown again appears with its content at once.",
+   "text": "<g1>Nhẹ hơn khi ẩn trong khay thông báo:</g1> DDM không còn dựng cửa sổ chính ở đó mỗi giây, và không vẽ gì cả (trên Windows và trên Linux với X11, trước đây nó vẽ một cửa sổ trống, không ai thấy, mỗi giây): khoảng một phần năm khối lượng công việc khi đang chờ, và card đồ họa không bị đụng tới. Cửa sổ được hiển thị lại sẽ xuất hiện ngay với nội dung."
+  },
   "78d1901f870994d6": {
    "source": "Every window, from the keyboard. Read aloud.",
    "text": "Mọi cửa sổ, từ bàn phím. Đọc to."
@@ -9437,6 +9613,10 @@
   "7a10ae909a8694f8": {
    "source": "For your own DNS: the servers' IP addresses, the name their certificate shows (TLS), or the <x1/> address (HTTPS, with its IP addresses if you know them). NextDNS takes your configuration ID.",
    "text": "Đối với DNS của riêng bạn: địa chỉ IP của máy chủ, tên chứng chỉ của chúng hiển thị (TLS), hoặc địa chỉ <x1/> (HTTPS, với địa chỉ IP của nó nếu bạn biết). NextDNS lấy ID cấu hình của bạn."
+  },
+  "7a16a29bfc905a85": {
+   "source": "<g1>Folders as folders, several files as one:</g1> a folder you send arrives on the computer with its folders inside it, and several files sent at once (picked, shared, or a folder) go together: the computer shows \"3 of 12 files\", and the phone's list shows them under the folder's name (or \"12 files\") with <g2>3 of 12 files sent to Studio PC</g2>.",
+   "text": "<g1>Thư mục được giữ nguyên cấu trúc, nhiều tệp được gộp thành một:</g1> một thư mục bạn gửi sẽ đến máy tính cùng các thư mục con bên trong; nhiều tệp gửi cùng lúc (được chọn, chia sẻ, hoặc một thư mục) sẽ được gửi chung: máy tính hiển thị “3 trên 12 tệp”, còn danh sách trên điện thoại hiển thị chúng dưới tên thư mục (hoặc “12 tệp”) với <g2>Đã gửi 3 trên 12 tệp đến Studio PC</g2>."
   },
   "7a30e7bb1c99df22": {
    "source": "Add a download (<g1>Add URL</g1>)",
@@ -9662,6 +9842,10 @@
    "source": "Browser integration is set up by DDM itself at each start (the browsers installed then are found); add the extension as in <g1>Browser integration</g1>.",
    "text": "DDM tự thiết lập tích hợp trình duyệt mỗi khi khởi động (các trình duyệt đã cài đặt sẽ được tìm thấy); thêm tiện ích mở rộng như trong <g1>Tích hợp trình duyệt</g1>."
   },
+  "7c9d8db579c1a9e3": {
+   "source": "<g1>Download complete stays on top</g1> until you close it, as IDM's does, without taking your typing; questions and messages too. Download File Info is on top for its first five seconds.",
+   "text": "<g1>Tải xuống hoàn tất luôn ở trên cùng</g1> cho đến khi bạn đóng, như IDM, và không chiếm quyền nhập liệu của bạn; các câu hỏi và thông báo cũng vậy. Thông tin tệp tải xuống nằm trên cùng trong năm giây đầu tiên."
+  },
   "7ca06640051a11fc": {
    "source": "The tray menu also has <g1>Add new download</g1>, <g2>Add batch download</g2>, the <g3>Speed Limiter</g3>, the <g4>Scheduler</g4>, the main download queue and <g5>Options</g5>.",
    "text": "Menu khay cũng có <g1>Thêm tải xuống mới</g1>, <g2>Thêm tải xuống hàng loạt</g2>, <g3>Giới hạn tốc độ</g3>, <g4>Bộ lập lịch</g4>, hàng đợi tải xuống chính và <g5>Tùy chọn</g5>."
@@ -9790,6 +9974,10 @@
    "source": "Dark",
    "text": "Tối"
   },
+  "7e71a16d90a95b37": {
+   "source": "<g1>More players found:</g1> a player whose page's service worker loads its stream, and a player in an inline frame or a <x2/> frame, get the button with their stream.",
+   "text": "<g1>Tìm thấy thêm trình phát:</g1> trình phát mà trang của nó dùng service worker để tải luồng, và trình phát nằm trong khung nội tuyến hoặc khung <x2/>, giờ cũng có nút hiển thị cùng luồng của chúng."
+  },
   "7e8b714058e3905b": {
    "source": "Not reached: its player didn't start without a click on its own list",
    "text": "Chưa thử được: trình phát không tự chạy nếu không nhấp vào danh sách của nó"
@@ -9817,6 +10005,10 @@
   "7ed1a150972c9f29": {
    "source": "DDM itself extracts zip archives (AES-encrypted and Deflate64 ones too), tar, tar.gz and tar.xz archives, and single <x1/> and <x2/> files.",
    "text": "DDM tự giải nén các tệp lưu trữ zip (kể cả loại được mã hóa AES và Deflate64), tar, tar.gz và tar.xz, cùng các tệp <x1/> và <x2/> riêng lẻ."
+  },
+  "7ee2f228e2d61d85": {
+   "source": "<g1>The Phone tab's Now panel:</g1> the speed large, how much is left and for how long, everything unfinished as one comet, and Pause all or Resume all. Downloads are grouped by the day they were added; each shows its speed and time left at the end of its line, and who sent it.",
+   "text": "<g1>Bảng Bây giờ của thẻ Điện thoại:</g1> tốc độ hiển thị lớn, dung lượng còn lại và thời gian còn lại, mọi mục chưa xong gộp thành một sao chổi, cùng với Tạm dừng tất cả hoặc Tiếp tục tất cả. Các tải xuống được nhóm theo ngày thêm vào; cuối mỗi dòng hiển thị tốc độ, thời gian còn lại và người đã gửi."
   },
   "7ee9063b38514440": {
    "source": "Listed by",
@@ -9962,6 +10154,10 @@
    "source": "Fields (besides <x1/>)",
    "text": "Các trường (ngoài <x1/>)"
   },
+  "807651606074cac4": {
+   "source": "<g1>Fixed:</g1> a file from the phone could be refused at its start (\"can't be written\") while DDM kept unfinished files in its own temporary folder and that folder wasn't made yet.",
+   "text": "<g1>Đã sửa lỗi:</g1> một tệp từ điện thoại có thể bị từ chối ngay khi bắt đầu (“không thể ghi”), trong khi DDM đang giữ các tệp chưa hoàn tất trong thư mục tạm riêng của mình và thư mục đó chưa được tạo."
+  },
   "8078ade2bd863ec3": {
    "source": "To see players a page keeps out of the document, and whether one decrypts, the extension runs one small script in each page's own world as it loads. It notes only those two things, for the button over that page, and changes nothing the page does; nothing of it leaves the browser.",
    "text": "Để thấy các trình phát mà trang giữ ngoài tài liệu, và xem một trình phát có giải mã hay không, tiện ích chạy một đoạn mã nhỏ trong thế giới riêng của mỗi trang khi nó tải. Nó chỉ ghi nhận hai điều đó, cho nút của trang đó, và không thay đổi bất cứ điều gì trang làm; không có gì của nó rời khỏi trình duyệt."
@@ -10013,6 +10209,14 @@
   "80d53760a463b512": {
    "source": "Facebook",
    "text": "Facebook"
+  },
+  "80e377eed33415f5": {
+   "source": "<g1>One All view with a filter:</g1> every video and song once, with a drop-down of All, Movies, Series, Music, Videos and Podcasts (each with how many), an order (newest, by name, longest, biggest), a search box, and a show's episodes or an album's songs on one tile.",
+   "text": "<g1>Một chế độ xem Tất cả có bộ lọc:</g1> mỗi video và bài hát chỉ xuất hiện một lần, với danh sách thả xuống gồm Tất cả, Phim, Phim bộ, Nhạc, Video và Podcast (kèm số lượng của từng mục), thứ tự sắp xếp (mới nhất, theo tên, dài nhất, lớn nhất), ô tìm kiếm, và các tập của một chương trình hoặc các bài hát của một album được gộp trên cùng một ô."
+  },
+  "80e75f8701ceb65c": {
+   "source": "<g1>Torrent search answers as you type:</g1> the index on your computer is asked at each key; the indexers and the Archive are asked once the typing rests.",
+   "text": "<g1>Tìm kiếm torrent trả kết quả khi bạn gõ:</g1> chỉ mục trên máy tính được hỏi sau mỗi phím gõ; các trình tìm kiếm và Kho lưu trữ được hỏi một lần khi bạn ngừng gõ."
   },
   "80f4551af0549cd3": {
    "source": "<g1>Ctrl+A</g1> / <g2>Ctrl+Shift+A</g2>",
@@ -10097,6 +10301,10 @@
   "81ea369617c129d6": {
    "source": "Options → Save to →",
    "text": "Tùy chọn → Lưu vào →"
+  },
+  "81f2005124efe4e5": {
+   "source": "<g1>The download list is saved without holding the window:</g1> with thousands of downloads, writing the list no longer takes a moment from the window each time something changes.",
+   "text": "<g1>Danh sách tải xuống được lưu mà không làm treo cửa sổ:</g1> khi có hàng nghìn tải xuống, việc ghi danh sách không còn làm cửa sổ khựng lại mỗi khi có thay đổi."
   },
   "8207d97d2ab96799": {
    "source": "The file host's link, DDM's download",
@@ -10330,6 +10538,10 @@
    "source": "Add to Chrome",
    "text": "Thêm vào Chrome"
   },
+  "84e3213ea17abaa8": {
+   "source": "<g1>The language window opens at once:</g1> the fonts of the other scripts (Chinese, Japanese, Korean, Indian and others: 75 MB) are read beside it, and their names fade in when they are.",
+   "text": "<g1>Cửa sổ ngôn ngữ mở ngay lập tức:</g1> các phông chữ của những hệ chữ khác (tiếng Trung, tiếng Nhật, tiếng Hàn, tiếng Ấn Độ và các ngôn ngữ khác: 75 MB) được đọc song song, và tên của chúng hiện dần khi đã sẵn sàng."
+  },
   "84e3490abd8eb633": {
    "source": "Right-click: Download with DDM",
    "text": "Nhấp chuột phải: Tải xuống bằng DDM"
@@ -10521,6 +10733,10 @@
   "86e5c2477f430964": {
    "source": "Tutorial: catch downloads from your browser →",
    "text": "Hướng dẫn: bắt tải xuống từ trình duyệt của bạn →"
+  },
+  "86edd3060a75559a": {
+   "source": "<g1>Every download link you click opens its own Download File Info,</g1> as IDM's do: a second link clicked while the first's window is open no longer waits, unseen, behind it. The new window opens a little down and to the right of the first; answer them in any order (up to eight open at once, more wait their turn).",
+   "text": "<g1>Mỗi liên kết tải xuống bạn nhấp sẽ mở cửa sổ Thông tin tệp tải xuống riêng,</g1> như cửa sổ của IDM: liên kết thứ hai được nhấp khi cửa sổ của liên kết đầu tiên đang mở sẽ không còn bị chờ khuất phía sau. Cửa sổ mới mở lệch xuống dưới và sang phải một chút so với cửa sổ đầu tiên; bạn có thể trả lời theo thứ tự nào tùy ý (tối đa tám cửa sổ mở cùng lúc, các cửa sổ khác chờ đến lượt)."
   },
   "87116d65c88aed32": {
    "source": "Streams the site's player asks for",
@@ -11002,6 +11218,10 @@
    "source": "Route",
    "text": "Đường dẫn"
   },
+  "8ccc06484eab1b60": {
+   "source": "<g1>The button over videos shows sooner:</g1> from the moment the page starts, without waiting for the rest of it, and over a smaller player (from 128 × 72) once its stream is known.",
+   "text": "<g1>Nút trên video hiện sớm hơn:</g1> từ lúc trang bắt đầu tải, không cần chờ phần còn lại của trang, và trên trình phát nhỏ hơn (từ 128 × 72) khi đã biết luồng của nó."
+  },
   "8cd2ffd0d81b6320": {
    "source": "<g1>Classic</g1>: DDM's own look, the default.",
    "text": "<g1>Cổ điển</g1>: giao diện riêng của DDM, mặc định."
@@ -11058,6 +11278,10 @@
    "source": "<g1>Over several connections</g1>: as many as <g2>Options → Connection</g2> gives a file. The progress window's connections table shows each one, and the segment map shows the video and then its sound.",
    "text": "<g1>Qua nhiều kết nối</g1>: nhiều như số kết nối <g2>Tùy chọn → Kết nối</g2> cho phép một tệp. Bảng kết nối của cửa sổ tiến trình hiển thị từng kết nối, và bản đồ phân đoạn hiển thị video rồi đến âm thanh của nó."
   },
+  "8dd418a0f00a1b9b": {
+   "source": "<g1>Small files started a while after their first answer get all their connections:</g1> with Download file info left open, or on a busy computer, what the server had sent meanwhile came at once and passed for its speed, and a file from a slow server stayed on one connection (4 MiB at 512 KB/s from a server a second slow to answer: 6 s, now 3).",
+   "text": "<g1>Tệp nhỏ bắt đầu tải sau một lúc vẫn dùng đủ kết nối:</g1> khi đang mở Thông tin tệp tải xuống, hoặc khi máy tính bận, dữ liệu máy chủ gửi trong lúc đó đến cùng lúc và bị tính nhầm thành tốc độ thật, còn tệp từ máy chủ chậm thì bị giữ trên một kết nối (4 MiB với tốc độ 512 KB/s từ máy chủ phản hồi chậm một giây: trước đây mất 6 s, nay còn 3 s)."
+  },
   "8dfb095805a146c6": {
    "source": "<g1>Also delete the file from disk</g1> — tick it to delete the files too. For an unfinished download, this deletes the part downloaded so far. Leave it unticked to take the downloads off the list and keep the files.",
    "text": "<g1>Đồng thời xóa tệp khỏi đĩa</g1> — đánh dấu vào ô này để xóa cả các tệp. Với bản tải xuống chưa hoàn tất, thao tác này sẽ xóa phần đã tải xuống. Bỏ chọn ô này để xóa các bản tải xuống khỏi danh sách nhưng vẫn giữ lại các tệp."
@@ -11109,6 +11333,10 @@
   "8e777a315376e404": {
    "source": "The assistant can list your downloads with their status, size, progress and speed, and filter them by status or by name. It can add an http, https, ftp or ftps address and start it or only queue it, in the folder and under the name you say. A magnet link opens <g1>Add torrent</g1> in DDM, for you to choose the files. It can pause, resume and remove downloads, deleting the files only when asked, and start the main download queue.",
    "text": "Trợ lý có thể liệt kê các bản tải xuống của bạn với trạng thái, kích thước, tiến độ và tốc độ, đồng thời lọc chúng theo trạng thái hoặc tên. Nó có thể thêm địa chỉ http, https, ftp hoặc ftps và bắt đầu hoặc chỉ xếp hàng, vào thư mục và dưới tên bạn chỉ định. Một liên kết magnet sẽ mở <g1>Thêm torrent</g1> trong DDM, để bạn chọn tệp. Nó có thể tạm dừng, tiếp tục và xóa các bản tải xuống, chỉ xóa tệp khi được yêu cầu, và bắt đầu hàng đợi tải xuống chính."
+  },
+  "8e8786577bcb6606": {
+   "source": "<g1>Old magnet links:</g1> a magnet link with a base32 hash is looked up as one.",
+   "text": "<g1>Liên kết magnet cũ:</g1> liên kết magnet có mã băm base32 sẽ được tra cứu bình thường."
   },
   "8e95f03f4a5ac719": {
    "source": "A video played to its end, or closed in its last moments (its credits), counts as watched: it gets a small tick and leaves Continue watching.",
@@ -11234,6 +11462,10 @@
    "source": "Corner radius of egui's own widgets",
    "text": "Bán kính góc của các tiện ích riêng của egui"
   },
+  "904423210285c3c9": {
+   "source": "<g1>Redownload replaces the file:</g1> downloading a finished file again replaces it under the same name, as in IDM, instead of saving it as \"name (1)\". The old file stays until the new copy is complete, so a redownload that fails or is stopped loses nothing.",
+   "text": "<g1>Tải lại sẽ thay thế tệp:</g1> khi tải lại một tệp đã tải xong, tệp cũ sẽ được thay thế bằng tệp mới cùng tên, giống IDM, thay vì lưu thành “tên (1)”. Tệp cũ được giữ cho đến khi bản mới tải xong, nên nếu tải lại bị lỗi hoặc bị dừng, bạn không mất gì."
+  },
   "906060f2c47314ea": {
    "source": "The computer saves every photo and video in the post, its videos in the quality the phone chose (or the phone asks, when it is set to ask each time). <g1>Choose on the computer</g1> opens <g2>Download a post</g2> there instead. A post that can't be read (one that needs signing in, a deleted post) adds nothing; the computer's log says why.",
    "text": "Máy tính sẽ lưu mọi ảnh và video trong bài đăng, các video theo chất lượng điện thoại đã chọn (hoặc điện thoại sẽ hỏi nếu được đặt hỏi mỗi lần). <g1>Chọn trên máy tính</g1> sẽ mở <g2>Tải xuống bài đăng</g2> trên máy tính thay thế. Bài đăng không đọc được (cần đăng nhập, bài đã bị xóa) sẽ không thêm gì; nhật ký của máy tính sẽ cho biết lý do."
@@ -11241,6 +11473,10 @@
   "906061a133fd191c": {
    "source": "DDM saves how far each part has got as it goes. A download picks up where it stopped after you pause it, after the connection drops, or after Windows or DDM itself crashes. A connection that fails is retried on its own, and the table shows <g1>Retrying</g1> with the reason.",
    "text": "DDM lưu lại tiến độ của từng phần khi tải xuống. Một lượt tải xuống sẽ tiếp tục từ nơi đã dừng sau khi bạn tạm dừng, sau khi kết nối bị ngắt, hoặc sau khi Windows hoặc chính DDM gặp sự cố. Một kết nối bị lỗi sẽ được thử lại riêng, và bảng hiển thị <g1>Đang thử lại</g1> cùng với lý do."
+  },
+  "907b7143fd78805a": {
+   "source": "<g1>Sending is a flow:</g1> Send to a phone that is away says so first (\"it gets the file when it's back\") with Send anyway or Cancel, or offers to turn the remote control on. Each file sent shows Waiting for the phone, Sending, Delivered and Saved on the phone, with Cancel and Send again. Send several files, or a folder as a folder.",
+   "text": "<g1>Gửi tệp theo từng bước:</g1> khi gửi đến một điện thoại đang ngoại tuyến, DDM báo trước (“tệp sẽ được gửi khi điện thoại trở lại”) với các nút Vẫn gửi hoặc Hủy, hoặc đề nghị bật điều khiển từ xa. Mỗi tệp được gửi hiển thị các trạng thái Đang chờ điện thoại, Đang gửi, Đã gửi xong và Đã lưu trên điện thoại, kèm các nút Hủy và Gửi lại. Bạn có thể gửi nhiều tệp cùng lúc, hoặc gửi cả một thư mục như một thư mục."
   },
   "908e0cc6bcc8957d": {
    "source": "Dannex Download Manager on GitHub",
@@ -11266,6 +11502,10 @@
    "source": "<g1>Found at once:</g1> DDM finds your phones and other DDMs on the network by its name (mDNS), follows a changed address, and says how each paired device is connected, or why not, with the fix.",
    "text": "<g1>Tìm thấy ngay:</g1> DDM tìm điện thoại và các DDM khác trong mạng theo tên (mDNS), tự nhận địa chỉ mới khi có thay đổi, và cho biết mỗi thiết bị đã ghép được kết nối như thế nào, hoặc vì sao không, kèm cách khắc phục."
   },
+  "90df19e06dc2b66d": {
+   "source": "<g1>Every file is checked:</g1> the phone sends each file's fingerprint (SHA-256) with it, read while a shared file is copied or once before it goes, and the computer checks the whole file against it. A file that arrives damaged is sent again from the start once (\"Sending again\"), and a second time stops with the reason instead of trying forever.",
+   "text": "<g1>Mọi tệp đều được kiểm tra:</g1> điện thoại gửi kèm dấu vân tay SHA-256 của từng tệp, được tính khi tệp dùng chung đang được sao chép hoặc một lần trước khi gửi; máy tính kiểm tra toàn bộ tệp theo dấu vân tay đó. Tệp bị hỏng khi đến nơi sẽ được gửi lại từ đầu một lần (“Đang gửi lại”), và nếu lần thứ hai vẫn lỗi thì quá trình dừng lại và hiển thị lý do thay vì thử mãi."
+  },
   "90e8aa747b236f64": {
    "source": "Can I download without the browser extension? — Dannex Download Manager",
    "text": "Tôi có thể tải xuống mà không cần tiện ích mở rộng của trình duyệt không? — Dannex Download Manager"
@@ -11285,6 +11525,10 @@
   "90f994f09c15f5fa": {
    "source": "With <x1/>, every command prints JSON, one object per line: a progress line every half second while a file downloads, then the path, size and time when it's done. Sizes are in bytes, speeds in bytes per second, and a failure prints an error object, so a script or an AI agent reads the result without parsing text. The <g2>formats</g2> are listed command by command.",
    "text": "Với <x1/>, mọi lệnh in JSON, một đối tượng mỗi dòng: một dòng tiến trình mỗi nửa giây khi tệp đang tải xuống, sau đó là đường dẫn, kích thước và thời gian khi hoàn tất. Kích thước tính bằng byte, tốc độ tính bằng byte mỗi giây, và một lỗi sẽ in một đối tượng lỗi, vì vậy một tập lệnh hoặc tác nhân AI đọc kết quả mà không cần phân tích cú pháp văn bản. Các <g2>định dạng</g2> được liệt kê theo từng lệnh."
+  },
+  "9112b7bd6092d9c9": {
+   "source": "<g1>The browser talks to DDM over one open line:</g1> buttons and downloads answer faster, and a change in Options reaches the pages you have open at once.",
+   "text": "<g1>Trình duyệt giao tiếp với DDM qua một kết nối mở duy nhất:</g1> nút và tải xuống phản hồi nhanh hơn, và thay đổi trong Tùy chọn được áp dụng ngay cho các trang bạn đang mở."
   },
   "911baa1a13bfe282": {
    "source": "The queues are on the left, with <g1>Download limits</g1> below them. The right side shows the selected queue on two tabs, <g2>Schedule</g2> and <g3>Files in the queue</g3>.",
@@ -11373,6 +11617,10 @@
   "921eb4967f2c69f3": {
    "source": "All the numbers",
    "text": "Tất cả các con số"
+  },
+  "9222d3650dc3ade8": {
+   "source": "Videos and music",
+   "text": "Video và nhạc"
   },
   "9234aa60d4155968": {
    "source": "<g1>No telemetry</g1>: see the <g2>privacy policy</g2>.",
@@ -11485,6 +11733,10 @@
   "93ae3b370bb419e2": {
    "source": "A speed graph's line",
    "text": "Đường của biểu đồ tốc độ"
+  },
+  "93dacb1129a77f80": {
+   "source": "<g1>The Link grabber opens twice as fast with thousands of links:</g1> a file's type is worked out once, not again at each frame, and the rows out of view are no longer drawn (5,000 links: from about 280 ms to about 130).",
+   "text": "<g1>Trình lấy liên kết mở nhanh gấp đôi khi có hàng nghìn liên kết:</g1> loại tệp chỉ được xác định một lần, không lặp lại ở mỗi khung hình, và các dòng nằm ngoài màn hình không còn được vẽ (5.000 liên kết: từ khoảng 280 ms xuống khoảng 130 ms)."
   },
   "93e5e70937b50101": {
    "source": "The app's answer, which is JSON already (see below).",
@@ -11614,6 +11866,10 @@
    "source": "A torrent comes from other people's computers, not from one website. That changes what you can trust and what others can see. This page says plainly what…",
    "text": "Torrent đến từ máy tính của những người khác, không phải từ một trang web. Điều đó thay đổi những gì bạn có thể tin tưởng và những gì người khác có thể thấy. Trang này nói rõ những gì…"
   },
+  "9589feba25c8fb3a": {
+   "source": "<g1>Faster from busy servers:</g1> a server that turns a request away now and then (busy for a moment) no longer passes for one that limits connections, so the download keeps all of them (50 MiB from a server refusing every third request: sometimes 7-10 s on 2-3 connections, now 1.7-2.5 s).",
+   "text": "<g1>Tải nhanh hơn từ máy chủ bận:</g1> máy chủ đôi khi từ chối yêu cầu (bận trong chốc lát) không còn bị coi là máy chủ giới hạn số kết nối, nên tệp vẫn tải bằng đủ các kết nối (50 MiB từ máy chủ từ chối cứ ba yêu cầu thì trước đây mất khoảng 7-10 s trên 2-3 kết nối, nay chỉ còn 1,7-2,5 s)."
+  },
   "959a123e68c4106b": {
    "source": "The links are in one list, a row each: its tick box, its file's icon and name, then",
    "text": "Các liên kết nằm trong một danh sách, mỗi liên kết một hàng: ô đánh dấu, biểu tượng và tên tệp của nó, rồi đến"
@@ -11633,6 +11889,10 @@
   "95b8e4a4ea276d5d": {
    "source": "Downloads",
    "text": "Tải xuống"
+  },
+  "95bec659d3a72d74": {
+   "source": "<g1>The browser's buttons answer as fast with thousands of downloads:</g1> the part of DDM that answers the browser reads the download list only up to the settings it needs, not every download in it.",
+   "text": "<g1>Các nút của trình duyệt phản hồi nhanh khi có hàng nghìn tải xuống:</g1> phần của DDM trả lời trình duyệt chỉ đọc danh sách tải xuống ở mức cài đặt cần thiết, không đọc toàn bộ từng tải xuống trong danh sách."
   },
   "95c10421608930fc": {
    "source": "The proxy's password moves to the system's keychain: Windows Credential Manager, the keyring on Linux, the macOS keychain.",
@@ -11730,6 +11990,10 @@
    "source": "<g1>Options → Proxy / Socks → Network adapter</g1> holds DDM's connections to one adapter, usually a VPN's (<g2>Options</g2>). The torrent engine binds every socket to it: peers (TCP, and through a SOCKS proxy), HTTP and UDP trackers, the DHT and the listening port. On Linux and macOS it binds the adapter itself. On Windows it binds the adapter's address (its IPv4 one when it has one), and Windows sends a packet only through the adapter that has its source address. UPnP and local peer discovery are turned off then, because they talk to the local network rather than through the adapter.",
    "text": "<g1>Tùy chọn → Proxy / Socks → Bộ điều hợp mạng</g1> giữ các kết nối của DDM với một bộ điều hợp, thường là của VPN (<g2>Tùy chọn</g2>). Công cụ torrent liên kết mọi socket với nó: các peer (TCP và thông qua proxy SOCKS), các trình theo dõi HTTP và UDP, DHT và cổng nghe. Trên Linux và macOS, nó liên kết chính bộ điều hợp. Trên Windows, nó liên kết địa chỉ của bộ điều hợp (địa chỉ IPv4 của nó nếu có), và Windows chỉ gửi gói tin qua bộ điều hợp có địa chỉ nguồn của nó. UPnP và khám phá peer cục bộ sau đó bị tắt, vì chúng giao tiếp với mạng cục bộ chứ không phải qua bộ điều hợp."
   },
+  "96ec4c1aaf7f24bc": {
+   "source": "<g1>A proxy configuration script</g1> that couldn't be fetched at first (DDM starting before the network) is asked for again every 30 seconds until it comes, and read again every hour; until now downloads used the system's proxy for the whole run. On a busy computer, a script that was kept waiting for the processor is no longer cut off as if it ran too long (DDM then took the system's proxy instead of the script's).",
+   "text": "<g1>Tệp cấu hình proxy</g1> không tải được ngay từ đầu (DDM khởi động trước khi có mạng) sẽ được yêu cầu lại mỗi 30 giây cho đến khi tải được, và được đọc lại mỗi giờ. Trước đây, các tải xuống dùng proxy của hệ thống trong suốt phiên làm việc. Trên máy đang bận, tệp cấu hình đã phải chờ bộ xử lý quá lâu sẽ không còn bị hủy như thể chạy quá thời gian (trước đây DDM dùng proxy của hệ thống thay vì proxy trong tệp cấu hình)."
+  },
   "970430e3defd4e45": {
    "source": "Browser integration →",
    "text": "Tích hợp trình duyệt →"
@@ -11806,6 +12070,10 @@
    "source": "Select the downloads in the box",
    "text": "Chọn các bản tải xuống trong hộp"
   },
+  "97e3a03e6680f29f": {
+   "source": "<g1>Everything says DDM:</g1> the windows, a download's log and its errors no longer name the programs DDM uses behind the scenes for video pages, galleries and conversions. <g2>Helpers</g2> lists them by what they do (<g3>Videos from pages</g3>, <g4>Joining and converting</g4>, <g5>Galleries</g5>), File Properties shows a video's site alone, and their own messages come in DDM's words, without their web pages or command-line options. The help pages and the website say DDM too, and the command line installs them with <x6/>, <x7/> and <x8/> (the old names still work). On Linux and macOS, the notes that say which free package to install still name it.",
+   "text": "<g1>Mọi thứ đều hiển thị DDM:</g1> các cửa sổ, nhật ký tải xuống và thông báo lỗi không còn nêu tên các chương trình mà DDM dùng ngầm để xử lý trang video, thư viện ảnh và chuyển đổi. <g2>Trợ giúp</g2> liệt kê chúng theo chức năng (<g3>Video từ trang web</g3>, <g4>Ghép và chuyển đổi</g4>, <g5>Thư viện ảnh</g5>); Thuộc tính tệp chỉ hiện tên trang web của video, và các thông báo của chúng được trình bày theo cách của DDM, không kèm địa chỉ trang web hay tùy chọn dòng lệnh. Các trang trợ giúp và trang web cũng dùng tên DDM, và dòng lệnh cài đặt chúng bằng <x6/>, <x7/> và <x8/> (tên cũ vẫn dùng được). Trên Linux và macOS, các ghi chú cho biết cần cài gói miễn phí nào vẫn nêu tên gói đó."
+  },
   "97ec4888f860947d": {
    "source": "What other people can see",
    "text": "Những gì người khác có thể thấy"
@@ -11849,6 +12117,10 @@
   "98ba5822f64ea0d2": {
    "source": "Mac OS X's feel: gel buttons round at the ends, a blue focus ring and a blue gel progress bar.",
    "text": "Cảm giác của Mac OS X: nút dạng gel bo tròn ở hai đầu, vòng lấy nét màu xanh lam và thanh tiến trình dạng gel màu xanh lam."
+  },
+  "98bf3c1c57436b7f": {
+   "source": "<g1>Accounts (debrid):</g1> when a service didn't say which file hosts it takes (no network at start), DDM asks again every two minutes, instead of sending no link through it until Options changed.",
+   "text": "<g1>Tài khoản (debrid):</g1> khi một dịch vụ không cho biết nó dùng máy chủ lưu trữ tệp nào (do chưa có mạng lúc khởi động), DDM sẽ hỏi lại mỗi hai phút, thay vì không gửi liên kết qua dịch vụ đó cho đến khi Tùy chọn được thay đổi."
   },
   "98cabd18b288ca1d": {
    "source": "Yes, built in: open a .torrent file or paste a magnet link, tick the files you want in the folder tree, and the torrent downloads in the same list as everything else, with its peers, trackers and pieces one tab away. See Torrents.",
@@ -12161,6 +12433,10 @@
   "9d218a03ea7f9cde": {
    "source": "<g1>Resize a column:</g1> drag the line between two titles; double-click it to fit the column to its contents. A column can't be made narrower than its title's start and \"...\": it stops there.",
    "text": "<g1>Đổi độ rộng cột:</g1> kéo đường giữa hai tiêu đề; nhấp đúp vào nó để vừa cột với nội dung. Cột không thể hẹp hơn phần đầu tiêu đề của nó và “...”: nó dừng ở đó."
+  },
+  "9d3a751c10ef6b5d": {
+   "source": "<g1>Sending to a computer, as one clear flow:</g1> a computer that is away is said before anything goes, with <g2>Send when it's back</g2> or Cancel. Each file shows its way: Waiting for Studio PC, Sending, Delivered, <g3>Saved on Studio PC in Downloads</g3>, or why it failed with Retry; it can be paused, sent to another computer instead, or cancelled. One notification when it goes, one when it lands.",
+   "text": "<g1>Gửi đến máy tính, theo một luồng rõ ràng:</g1> nếu máy tính đang vắng mặt, ứng dụng sẽ thông báo trước khi gửi, kèm <g2>Gửi khi máy hoạt động trở lại</g2> hoặc Hủy. Mỗi tệp hiển thị trạng thái của nó: Đang chờ Studio PC, Đang gửi, Đã gửi xong, <g3>Đã lưu trên Studio PC trong Downloads</g3>, hoặc lý do lỗi kèm nút Thử lại; tệp có thể được tạm dừng, gửi sang máy tính khác hoặc hủy. Khi bắt đầu gửi có một thông báo, và khi đã đến nơi có một thông báo khác."
   },
   "9d3efe276c14a40c": {
    "source": "<g1>One click turns it off or on.</g1> While it takes downloads, its toolbar button shows DDM's icon in colour; turned off, it's grey with an X, and every download stays with the browser until you click it again. If DDM isn't installed or can't be reached, the click opens a page that says what to do, and that page turns green by itself once DDM is ready. Right-click the button to send DDM the video the page plays, or all its links.",
@@ -12610,6 +12886,10 @@
    "source": "<g1>Install it</g1><g2>Open the file. Android asks once to allow apps from your browser: allow it, then choose <g3>Install</g3>.</g2>",
    "text": "<g1>Cài đặt</g1><g2>Mở tệp. Android sẽ hỏi một lần về việc cho phép ứng dụng từ trình duyệt: hãy cho phép, rồi chọn <g3>Cài đặt</g3>.</g2>"
   },
+  "a2b99852e77f6eab": {
+   "source": "<g1>Songs whose stream is locked with a key (Boomplay and other music sites):</g1> the browser extension now asks for the stream's key the way the page itself does and hands it to DDM with your choice, so a key server that answers only the page (its sign-in, its robot check, a link that works once) no longer stops the download with \"the key: the server answered 403\".",
+   "text": "<g1>Bài hát có luồng bị khóa bằng khóa mã hóa (Boomplay và các trang nhạc khác):</g1> tiện ích trình duyệt giờ yêu cầu khóa của luồng theo cách chính trang web làm, rồi chuyển khóa đó cho DDM theo lựa chọn của bạn. Nhờ vậy, máy chủ khóa chỉ phục vụ trang web (đăng nhập, xác minh robot, liên kết chỉ dùng được một lần) không còn làm việc tải xuống dừng lại với thông báo “khóa: máy chủ trả về 403”."
+  },
   "a2ceba74b65417fa": {
    "source": "Use a zip copy",
    "text": "Sử dụng bản sao zip"
@@ -12786,6 +13066,10 @@
    "source": "Add downloads with <g1>Add URL</g1>, the clipboard (<g2>Options → General → Offer to download links copied to the clipboard</g2>) or the drop target (<g3>Tasks → Show drop target</g3>).",
    "text": "Thêm các tệp tải xuống bằng <g1>Thêm URL</g1>, bảng tạm (<g2>Tùy chọn → Chung → Đề xuất tải xuống các liên kết đã sao chép vào bảng tạm</g2>) hoặc mục tiêu kéo thả (<g3>Tác vụ → Hiển thị mục tiêu kéo thả</g3>)."
   },
+  "a5411f6d39b69353": {
+   "source": "<g1>A file from your phone never looks stuck:</g1> its own window, like a download's, names each moment: waiting for the phone to start, receiving (how far, how fast, how long left, and whether it comes over your local network, directly over the internet or through a relay), checking, saved, with Open, Show in folder and Change folder. The tray says when one starts and when it is in.",
+   "text": "<g1>Tệp từ điện thoại không bao giờ trông như bị treo:</g1> cửa sổ riêng, giống cửa sổ tải xuống, hiển thị từng giai đoạn: đang chờ điện thoại bắt đầu; đang nhận (đã nhận bao nhiêu, tốc độ, còn bao lâu, và đang nhận qua mạng cục bộ, trực tiếp qua internet hay qua máy chủ trung gian); đang kiểm tra; đã lưu, kèm các nút Mở, Hiển thị trong thư mục và Đổi thư mục. Khay hệ thống báo khi một tệp bắt đầu và khi tệp đã nhận xong."
+  },
   "a56cf65be39b1d95": {
    "source": "<g1>Add to queue</g1> adds them to the <g2>Main download queue</g2> without starting them, as IDM's import does.",
    "text": "<g1>Thêm vào hàng đợi</g1> thêm các liên kết vào <g2>Hàng đợi tải xuống chính</g2> mà không bắt đầu tải xuống, giống như chức năng nhập của IDM."
@@ -12842,6 +13126,10 @@
    "source": "<g1>An older DDM says nothing of the store's listing</g1>: nothing is offered.",
    "text": "<g1>DDM cũ hơn không biết gì về trang của cửa hàng</g1>: không có gì được cung cấp."
   },
+  "a631b6f2b4fdf6ed": {
+   "source": "<g1>Sharing to DDM:</g1> several shared files show as a list, each ticked, and <g2>Send all</g2>; a computer that is away is said before sending, even when it is the one remembered.",
+   "text": "<g1>Chia sẻ vào DDM:</g1> nhiều tệp được chia sẻ hiển thị dưới dạng danh sách, mỗi tệp được đánh dấu, và có nút <g2>Gửi tất cả</g2>; nếu máy tính đang vắng mặt, ứng dụng sẽ thông báo trước khi gửi, ngay cả khi đó là máy đã được ghi nhớ."
+  },
   "a65e3187925f9f37": {
    "source": "256 KiB file over a fast local link",
    "text": "Tệp 256 KiB qua liên kết cục bộ nhanh"
@@ -12885,6 +13173,10 @@
   "a6c779b98c2f7736": {
    "source": "Sites checked",
    "text": "Các trang đã kiểm tra"
+  },
+  "a6cf067bb28236d7": {
+   "source": "<g1>Nothing on screen jumps:</g1> ticking downloads to delete them no longer moves the list (the title stays where it was, and the selection's buttons take the tab bar's place smoothly). While you select, rows keep their place: a download that finishes or arrives waits until you're done. Rows keep their height as their speed and time left change, notices above the list slide in instead of pushing it, a computer that misses one answer doesn't flash its offline card, and ticking a torrent's files, typing a link to add, or sharing to DDM no longer makes things hop.",
+   "text": "<g1>Không có gì trên màn hình bị nhảy:</g1> việc đánh dấu tải xuống để xóa không còn làm danh sách di chuyển (tiêu đề giữ nguyên vị trí, và các nút của lựa chọn thay thế thanh thẻ một cách mượt mà). Khi đang chọn, các dòng giữ nguyên vị trí: tải xuống vừa hoàn tất hoặc vừa được thêm vào sẽ chờ đến khi bạn chọn xong. Các dòng giữ nguyên chiều cao khi tốc độ và thời gian còn lại thay đổi, thông báo phía trên danh sách trượt vào thay vì đẩy danh sách xuống, máy tính bỏ lỡ một phản hồi sẽ không làm thẻ ngoại tuyến nhấp nháy, và khi đánh dấu tệp của torrent, nhập liên kết để thêm hoặc chia sẻ vào DDM thì mọi thứ không còn bị nhảy."
   },
   "a6d086a0326cc3b7": {
    "source": "\"Dannex Download Manager\", \"DDM\" and the DDM logo identify this project. You may use them to refer to the project, and to name unmodified copies you distribute. If you distribute a changed version, please give it a different name and logo so people aren't confused about who made it; the GPL still applies to the code.",
@@ -13158,6 +13450,10 @@
    "source": "Video site (DDM's video helper)",
    "text": "Trang video (trình hỗ trợ video của DDM)"
   },
+  "a9b6f08d572b5d3b": {
+   "source": "<g1>Programs made for aria2:</g1> AriaNg and aria2's browser add-ons send their downloads to DDM and show its list, as they would aria2's: add, pause, resume and remove, over HTTP or a WebSocket, with aria2's secret. Off by default, on this computer only unless you allow the local network (<g2>Options → Remote → aria2 programs...</g2>). Web pages can't use it behind your back.",
+   "text": "<g1>Chương trình được làm cho aria2:</g1> AriaNg và các tiện ích trình duyệt của aria2 gửi tải xuống đến DDM và hiển thị danh sách của DDM, như thể đang dùng aria2: thêm, tạm dừng, tiếp tục và xóa, qua HTTP hoặc WebSocket, với khóa bí mật của aria2. Tắt theo mặc định, chỉ dùng trên máy tính này trừ khi bạn cho phép mạng cục bộ (<g2>Tùy chọn → Điều khiển từ xa → Chương trình aria2...</g2>). Trang web không thể sử dụng tính năng này mà bạn không biết."
+  },
   "a9c0ebf6a6817e58": {
    "source": "The browser opens PDFs and music instead of sending them",
    "text": "Trình duyệt mở PDF và nhạc thay vì gửi chúng"
@@ -13314,6 +13610,10 @@
    "source": "Select the text and copy it",
    "text": "Chọn văn bản và sao chép"
   },
+  "abd8a37c067275cb": {
+   "source": "<g1>When the bytes stop, DDM says why:</g1> \"No bytes from Pixel for 40 sec\", what is likely (the phone's screen off, DDM asleep on it, another network, out of range), what to do, and that it goes on by itself when the phone is back: nothing is lost.",
+   "text": "<g1>Khi dữ liệu ngừng truyền, DDM cho biết lý do:</g1> “Không nhận được dữ liệu từ Pixel trong 40 giây”, kèm các nguyên nhân có thể (màn hình điện thoại đã tắt, DDM trên điện thoại đang ngủ, khác mạng, ngoài vùng phủ sóng), cách khắc phục, và thông báo rằng quá trình sẽ tự tiếp tục khi điện thoại trở lại: không mất dữ liệu nào."
+  },
   "abda64bdabbe8f6b": {
    "source": "There are several ways to give DDM something to download. Most of them end in the same window, <g1>Download File Info</g1>, where you choose where the file goes.",
    "text": "Có nhiều cách để cung cấp cho DDM nội dung cần tải xuống. Hầu hết đều mở cùng một cửa sổ, <g1>Thông tin tệp tải xuống</g1>, nơi bạn chọn vị trí lưu tệp."
@@ -13357,6 +13657,10 @@
   "ac39ab1235eac5cf": {
    "source": "LAN Boost uses the remote control's address and port (<g1>Listen on</g1>, <g2>Port</g2>), its connection and its certificate. The first time, Windows may ask whether to let DDM communicate on networks: allow it on private networks.",
    "text": "LAN Boost dùng địa chỉ và cổng của điều khiển từ xa (<g1>Lắng nghe trên</g1>, <g2>Cổng</g2>), kết nối và chứng chỉ của nó. Lần đầu, Windows có thể hỏi có cho phép DDM giao tiếp trên các mạng hay không: hãy cho phép trên mạng riêng tư."
+  },
+  "ac3de76b77222005": {
+   "source": "<g1>Every option does what it says:</g1> each setting was followed from where you change it to what it changes, and these now work fully:",
+   "text": "<g1>Mọi tùy chọn đều hoạt động đúng như mô tả:</g1> mỗi cài đặt đã được kiểm tra từ nơi bạn thay đổi đến nơi nó tác động, và giờ các mục sau hoạt động đầy đủ:"
   },
   "ac3e68be8c4b8c8b": {
    "source": "Share used",
@@ -13566,6 +13870,10 @@
    "source": "DDM itself still sends nothing anywhere: the server talks only to the DDM on this computer, over the token-protected local channel. But what the assistant reads, it passes to its own AI service: when it lists your downloads, their file names, addresses and folders go to that service, under that service's privacy terms. Turn the automation API off, or remove the server from the assistant, when you don't want that.",
    "text": "Bản thân DDM không gửi dữ liệu đi đâu cả: máy chủ chỉ giao tiếp với DDM trên máy tính này qua kênh cục bộ được bảo vệ bằng mã thông báo. Nhưng trợ lý sẽ chuyển những gì nó đọc được đến dịch vụ AI của mình. Khi liệt kê các bản tải xuống, trợ lý sẽ gửi tên tệp, địa chỉ và thư mục của chúng đến dịch vụ đó, theo các điều khoản bảo mật của dịch vụ. Tắt API tự động hóa hoặc xóa máy chủ khỏi trợ lý nếu bạn không muốn điều đó."
   },
+  "aeca3de81d29c78d": {
+   "source": "Drop target",
+   "text": "Vùng thả tệp"
+  },
   "aecc92f2f4c56e9d": {
    "source": "<g1>Shift+click</g1> selects every download up to the one you click.",
    "text": "<g1>Shift+nhấp</g1> để chọn tất cả bản tải xuống từ đầu danh sách đến bản bạn nhấp."
@@ -13722,6 +14030,10 @@
    "source": "The Library shows the videos and music you downloaded by what they really are, each once, and remembers where you stopped. One click plays it in the Dannex Player, from where you left it.",
    "text": "Thư viện hiển thị các video và bản nhạc bạn đã tải theo đúng loại của chúng, mỗi tệp chỉ xuất hiện một lần, và ghi nhớ vị trí bạn đã dừng. Chỉ cần nhấp một lần để phát trong Dannex Player, tiếp tục từ chỗ bạn đã dừng."
   },
+  "b0e432b72bdc8dd6": {
+   "source": "<g1>A busy computer no longer switches DDM to OpenGL for good:</g1> when other programs keep the processors busy as DDM starts, its first frame is waited for longer (up to a minute) instead of Direct3D being taken for broken.",
+   "text": "<g1>Máy tính bận không còn khiến DDM chuyển sang OpenGL vĩnh viễn:</g1> khi các chương trình khác làm bộ xử lý bận lúc DDM khởi động, khung hình đầu tiên được chờ lâu hơn (tối đa một phút) thay vì coi Direct3D là bị lỗi."
+  },
   "b0ee9b152e4c0ce7": {
    "source": "marks the keyboard letter of a menu item or button. Keep one <x1/> before a letter of your translation.",
    "text": "Đánh dấu chữ cái dùng làm phím tắt cho một mục menu hoặc nút. Giữ một <x1/> trước chữ cái tương ứng trong bản dịch."
@@ -13845,6 +14157,10 @@
   "b2c14f81bce525c0": {
    "source": "Torrents →",
    "text": "Torrent →"
+  },
+  "b2c6eb1862191302": {
+   "source": "<g1>The Library opens faster with thousands of files:</g1> their headers and sizes are read on several threads at once (5,000 files: from 1.5 s to a fraction of it).",
+   "text": "<g1>Thư viện mở nhanh hơn khi có hàng nghìn tệp:</g1> tiêu đề và kích thước của chúng được đọc trên nhiều luồng cùng lúc (5.000 tệp: từ 1,5 s xuống còn một phần nhỏ của thời gian đó)."
   },
   "b2c85512ef4502f0": {
    "source": "Switches can start with <x1/> or <x2/>, in any case. If DDM is running, the command goes to it; if not, DDM starts and carries it out. For example:",
@@ -14102,6 +14418,10 @@
    "source": "<g1>Calm when many arrive at once:</g1> a queue's downloads run without opening windows, and downloads that finish together share one <g2>Download complete</g2> window.",
    "text": "<g1>Bình tĩnh khi nhiều lượt tải xuống đến cùng lúc:</g1> các lượt tải xuống trong hàng đợi chạy mà không mở cửa sổ, và những lượt hoàn tất cùng lúc dùng chung một cửa sổ <g2>Tải xuống hoàn tất</g2>."
   },
+  "b5ccb41b5b12b329": {
+   "source": "<g1>Automation API, in Options:</g1> <g2>Options → Remote → Automation API: let programs on this computer control DDM</g2> turns it on or off at once, as <x3/> and <x4/> do. When it is off, the command line and AI assistants say where to turn it on.",
+   "text": "<g1>API tự động hóa, trong Tùy chọn:</g1> <g2>Tùy chọn → Điều khiển từ xa → API tự động hóa: cho phép các chương trình trên máy tính này điều khiển DDM</g2> bật hoặc tắt tính năng này ngay lập tức, giống cách <x3/> và <x4/> hoạt động. Khi tắt, dòng lệnh và trợ lý AI sẽ chỉ cho bạn nơi bật lại."
+  },
   "b5d1d2e97ed913ab": {
    "source": "Its controls are at the bottom: the seek bar shows what has come (a torrent's pieces as they arrive) and the chapters, and each button says what it does when you point at it.",
    "text": "Các nút điều khiển nằm ở phía dưới. Thanh tua hiển thị phần đã tải về (các mảnh của torrent khi chúng đến nơi) và các chương. Khi bạn di chuột vào mỗi nút, nút sẽ hiển thị chức năng của nó."
@@ -14110,6 +14430,10 @@
    "source": "Firefox",
    "text": "Firefox"
   },
+  "b5f41532078058ea": {
+   "source": "<g1>Every button works:</g1> Pause, Play, Previous, Next, Back and Forward 10 s, Mute, Speed, Full screen and On top did nothing when clicked (only the seek bar and the volume slider answered). A click now lands every time: right after the video starts, the moment the bar comes back, with a long press, at any window size or display scaling. A double click on the bar never fills the screen, and the window is never dragged from it.",
+   "text": "<g1>Mọi nút đều hoạt động:</g1> Tạm dừng, Phát, Trước, Tiếp, Lùi và Tua tới 10 s, Tắt tiếng, Tốc độ, Toàn màn hình và Luôn ở trên trước đây không có tác dụng khi nhấp (chỉ thanh tua và thanh âm lượng phản hồi). Nay mỗi lần nhấp đều có tác dụng: ngay sau khi video bắt đầu, khi thanh điều khiển vừa hiện lại, khi nhấn giữ, ở mọi kích thước cửa sổ hoặc tỷ lệ hiển thị. Nhấp đúp vào thanh tua không làm phóng to toàn màn hình, và không kéo cửa sổ khi kéo từ thanh đó."
+  },
   "b5f9dfe1d7dbb05e": {
    "source": "<g1>Resume even if the file's date on the server changed</g1> — for servers that report a new date for the same file each time. Without it, such a server makes every resume start over.",
    "text": "<g1>Tiếp tục ngay cả khi ngày của tệp trên máy chủ đã đổi</g1> — cho các máy chủ báo ngày mới cho cùng một tệp mỗi lần. Nếu không bật, máy chủ như vậy khiến mỗi lần tiếp tục phải bắt đầu lại."
@@ -14117,6 +14441,10 @@
   "b5fd935b1b7f9d51": {
    "source": "What it doesn't hold yet",
    "text": "Những gì nó chưa giữ được"
+  },
+  "b605ce61d351ae03": {
+   "source": "<g1>A page your browser prepares in the background</g1> no longer replaces what the visible page's players loaded.",
+   "text": "<g1>Trang do trình duyệt chuẩn bị ở nền</g1> không còn thay thế nội dung mà trình phát của trang đang hiển thị đã tải."
   },
   "b6072b62df3a4f65": {
    "source": "TikTok, X and internet radio join them, music players get a button of their own, and subtitles come in as many languages as you tick.",
@@ -14974,6 +15302,10 @@
    "source": "<g1>Space</g1> ticks or unticks the selected row, <g2>Delete</g2> takes it out of the window, <g3>Ctrl+C</g3> copies its address, and typing a name's first letters goes to it.",
    "text": "<g1>Space</g1> đánh dấu hoặc bỏ đánh dấu hàng đang chọn, <g2>Delete</g2> đưa nó ra khỏi cửa sổ, <g3>Ctrl+C</g3> sao chép địa chỉ của nó, và gõ các chữ cái đầu của một cái tên sẽ nhảy đến nó."
   },
+  "c1f6a96e40d83889": {
+   "source": "<g1>Details at a glance:</g1> Add torrent, Watch now and the magnet link at the top; the quality, source, codec, HDR, languages and episode read from the name; seeds in colour with how fresh they are; the files as a tree with each folder's size.",
+   "text": "<g1>Xem nhanh chi tiết:</g1> nút Thêm torrent, Xem ngay và liên kết magnet hiển thị ở đầu trang; chất lượng, nguồn, codec, HDR, ngôn ngữ và số tập được đọc từ tên; số nguồn seed hiển thị bằng màu, kèm mức độ mới của chúng; các tệp được hiển thị dạng cây, kèm dung lượng của từng thư mục."
+  },
   "c20486b8df788844": {
    "source": "Choose before you add",
    "text": "Chọn trước khi thêm"
@@ -15322,6 +15654,10 @@
    "source": "Convert and send — Dannex Download Manager help",
    "text": "Chuyển đổi và gửi — Trợ giúp Dannex Download Manager"
   },
+  "c60f4cf7eba15557": {
+   "source": "<g1>A new look:</g1> a larger Play button, clearer icons that light up under the pointer, the time where the pointer is on the seek bar, and a large Play in the picture while paused.",
+   "text": "<g1>Giao diện mới:</g1> nút Phát lớn hơn, biểu tượng rõ hơn và sáng lên khi trỏ chuột, thời gian hiện tại khi trỏ chuột trên thanh tua, và nút Phát lớn trên hình khi tạm dừng."
+  },
   "c6177a4c8ce509be": {
    "source": "Was DDM installed with the setup, with <g1>Set up browser integration</g1> ticked? A portable copy can't take browser downloads. Run the setup again to add it.",
    "text": "DDM có được cài đặt bằng trình cài đặt, với <g1>Thiết lập tích hợp trình duyệt</g1> được đánh dấu không? Một bản sao di động không thể nhận các lượt tải xuống của trình duyệt. Chạy lại trình cài đặt để thêm nó."
@@ -15562,6 +15898,10 @@
    "source": "Jump to the download whose name starts with it",
    "text": "Chuyển đến mục tải xuống có tên bắt đầu bằng ký tự đó"
   },
+  "c8b77328caba2dba": {
+   "source": "<g1>Playlists a site answers only once:</g1> the extension reads them again in the player's own frame, from what the browser just got, and hands them to DDM with the stream, so such a video still downloads.",
+   "text": "<g1>Danh sách phát mà trang chỉ trả về một lần:</g1> tiện ích đọc lại chúng trong khung riêng của trình phát, từ dữ liệu trình duyệt vừa nhận được, rồi chuyển cho DDM cùng luồng, nhờ đó video như vậy vẫn tải xuống được."
+  },
   "c8ba363cbc97f3b4": {
    "source": "The macOS builds are fresh and still experimental: we haven't tried them on a Mac ourselves yet, so you'd be among the first. Please <g1>tell us how it went</g1>, good or bad.",
    "text": "Các bản dựng macOS còn mới và đang thử nghiệm: chúng tôi chưa tự mình thử chúng trên máy Mac, vì vậy bạn sẽ là một trong những người đầu tiên. Vui lòng <g1>cho chúng tôi biết kết quả</g1>, dù tốt hay xấu."
@@ -15589,6 +15929,10 @@
   "c8faf12a4c3d4e99": {
    "source": "<g1>Server</g1> — where the server is, and how near. See <g2>Where the server is</g2>.",
    "text": "<g1>Máy chủ</g1> — vị trí máy chủ và khoảng cách đến máy chủ. Xem <g2>Vị trí máy chủ</g2>."
+  },
+  "c91f1d53f5a10ca3": {
+   "source": "<g1>No more floating bar:</g1> seeking with a button, the arrow keys or the wheel showed the player's own bar floating over the picture. Now the controls show where it is, and a small note says how far it went (\"+10 s\"); the volume, the speed and the tracks are said the same way.",
+   "text": "<g1>Không còn thanh nổi:</g1> khi tua bằng nút, phím mũi tên hoặc con lăn chuột, trình phát từng hiện thanh riêng nổi trên hình. Nay các điều khiển cho biết vị trí hiện tại, và một ghi chú nhỏ cho biết đã tua bao nhiêu (“+10 s”); âm lượng, tốc độ và các bản nhạc cũng được thông báo theo cách tương tự."
   },
   "c935398b874dec32": {
    "source": "When it ends, the window lists the files: their name, address, type and size. They are all ticked, except those already in your download list.",
@@ -15669,6 +16013,10 @@
   "c9fa2a6cf3de3aaf": {
    "source": "It no longer shakes as you drag it, comes in three sizes, and has Stop All, the Speed Limiter and Exit in its menu.",
    "text": "Vùng thả không còn rung khi bạn kéo, có ba kích thước, và menu của nó có Dừng tất cả, Giới hạn tốc độ và Thoát."
+  },
+  "ca056b9402c0d36e": {
+   "source": "<g1><x2/> on the command line</g1> (and the automation API's file name) with Download File Info showing: the window still looks the address up and shows the file's size, and keeps the name you gave. Until now it showed no size at all.",
+   "text": "<g1><x2/> trên dòng lệnh</g1> (và tên tệp của API tự động hóa) khi Thông tin tệp tải xuống đang hiển thị: cửa sổ vẫn tra cứu địa chỉ và hiển thị dung lượng tệp, đồng thời giữ tên bạn đã đặt. Trước đây, không có dung lượng nào được hiển thị."
   },
   "ca0c9f5b7f369ce8": {
    "source": "Before continuing, DDM checks that the file on the server is still the same. If it changed, the download stops with <g1>the file changed on the server</g1>. Use <g2>Redownload</g2> to start again from the beginning.",
@@ -15886,6 +16234,10 @@
    "source": "Windows may give the stick another drive letter, such as <x1/> instead of <x2/>. The folders you set, and the downloads already in the list, still point at the old letter. Check <g3>Options → Save to</g3> and change the folders if needed. When DDM is about to save into a folder that doesn't exist, it asks whether to create it.",
    "text": "Windows có thể gán cho USB một ký tự ổ đĩa khác, chẳng hạn như <x1/> thay vì <x2/>. Các thư mục bạn đã đặt và các tệp đã tải xuống trong danh sách vẫn trỏ đến ký tự cũ. Kiểm tra <g3>Tùy chọn → Lưu vào</g3> và thay đổi các thư mục nếu cần. Khi DDM sắp lưu vào một thư mục không tồn tại, nó sẽ hỏi có tạo thư mục đó không."
   },
+  "cc7568ccd8da3c6e": {
+   "source": "<g1>Loading shows what's coming:</g1> while a video's qualities or a post's photos and videos are looked up, torrent search and its details, a torrent's files, the Library and its thumbnails and the player starting show the shape of what will be there, with a calm sheen across it, instead of a blank; nothing shows for waits too short to notice. Pairing codes show the time they have left, joining another computer shows that it is on its way, and sending to a phone and receiving from one show their progress gliding. With Windows' <g2>Animation effects</g2> off (Settings → Accessibility → Visual effects), or less motion asked for on Linux and macOS, they keep still.",
+   "text": "<g1>Khi đang tải, giao diện hiển thị trước nội dung sắp có:</g1> trong lúc tra cứu các chất lượng của video hoặc ảnh và video trong một bài đăng, kết quả tìm kiếm torrent và chi tiết của chúng, các tệp của torrent, Thư viện cùng ảnh thu nhỏ và trình phát khi đang khởi động sẽ hiển thị khung của nội dung sẽ xuất hiện, với hiệu ứng ánh sáng nhẹ lướt qua, thay vì một khoảng trống; các thao tác chờ quá ngắn sẽ không hiển thị gì. Mã ghép nối hiển thị thời gian còn lại, khi tham gia với máy tính khác sẽ hiển thị rằng kết nối đang được thực hiện, và khi gửi đến hoặc nhận từ điện thoại, tiến trình sẽ chạy mượt. Khi tắt <g2>Hiệu ứng hoạt họa</g2> của Windows (Cài đặt → Trợ năng → Hiệu ứng hình ảnh), hoặc khi người dùng yêu cầu giảm chuyển động trên Linux và macOS, các phần này sẽ đứng yên."
+  },
   "cc76835d650cc867": {
    "source": "The installer. Pick this one unless you have a reason not to. It can set up browser integration and open <x1/> files and magnet links with DDM.",
    "text": "Trình cài đặt. Chọn bản này trừ khi bạn có lý do khác. Nó có thể thiết lập tích hợp trình duyệt và mở tệp <x1/> cũng như liên kết magnet bằng DDM."
@@ -16045,6 +16397,10 @@
   "ced045377f9b4ed9": {
    "source": "and, when a router drops both (some keep Wi-Fi devices apart), by asking each paired DDM directly at its last address, every minute.",
    "text": "và khi bộ định tuyến chặn cả hai cách (một số router tách các thiết bị Wi-Fi ra riêng), bằng cách hỏi trực tiếp từng DDM đã ghép nối theo địa chỉ cuối cùng của nó, mỗi phút một lần."
+  },
+  "cede6df365cdf0f2": {
+   "source": "<g1>Off means off:</g1> the toolbar button's off now also takes away the buttons over videos and sound players, at once in every open tab, not only the downloads.",
+   "text": "<g1>Tắt là tắt thật:</g1> giờ đây, khi tắt nút trên thanh công cụ, các nút hiển thị trên video và trình phát âm thanh cũng bị ẩn ngay lập tức trong mọi thẻ đang mở, không chỉ phần tải xuống."
   },
   "cee65b480e0245c9": {
    "source": "When there is one, the window shows its notes, its date and the size of its download. <g1>Update now</g1> downloads it, checks it, puts it in place and restarts DDM; your list, settings and downloads stay as they are:",
@@ -16782,6 +17138,10 @@
    "source": "by a short announcement only your paired DDMs can read (broadcast on each network, and sent straight to where each paired DDM was last);",
    "text": "bằng một thông báo ngắn chỉ các DDM đã ghép nối với bạn mới đọc được (phát quảng bá trên từng mạng, và gửi thẳng đến nơi mỗi DDM đã ghép nối được thấy lần cuối);"
   },
+  "d85b3233774b48cd": {
+   "source": "<g1>A link added again no longer makes \"name (1)\" by default:</g1> the duplicate question starts on \"Show the finished file, or resume the unfinished one\", as IDM's does, and shows the address.",
+   "text": "<g1>Liên kết được thêm lại không còn tạo \"tên (1)\" theo mặc định:</g1> câu hỏi về trùng lặp bắt đầu với \"Hiển thị tệp đã xong, hoặc tiếp tục tệp chưa xong\", như IDM, và hiển thị địa chỉ."
+  },
   "d878d923ca93995a": {
    "source": "Open <x1/> (the codes are in <g2><x3/></g2>).",
    "text": "Mở <x1/> (các mã nằm trong <g2><x3/></g2>)."
@@ -16969,6 +17329,10 @@
   "db1aaf2828bb879a": {
    "source": "Changes to this page",
    "text": "Các thay đổi của trang này"
+  },
+  "db1bc071749e075e": {
+   "source": "<g1>Finds far more, politely:</g1> while it looks, DDM's DHT node answers other nodes as any BitTorrent client's does, so the torrents they ask for and announce reach it as they pass; eight nodes are asked at once, those that track the most torrents first; torrents announced to it are fetched straight from their peer; a torrent no peer gave is tried again later, a peer that can't be reached isn't asked again for half an hour. One node, its own id, within the share you set, never more than 60 answers a second.",
+   "text": "<g1>Tìm được nhiều hơn, một cách lịch sự:</g1> trong khi tìm, nút DHT của DDM trả lời các nút khác như mọi ứng dụng BitTorrent đều làm, nên các torrent mà họ hỏi và thông báo sẽ được ghi nhận khi đi qua; tám nút được hỏi cùng lúc, ưu tiên nút theo dõi nhiều torrent nhất; các torrent được thông báo cho nó sẽ được tải trực tiếp từ nguồn của chúng; torrent không có nguồn nào trả lời sẽ được thử lại sau; nguồn không kết nối được sẽ không được hỏi lại trong nửa giờ. Một nút, với ID riêng, chỉ trả lời trong giới hạn chia sẻ bạn đã đặt, và không bao giờ quá 60 phản hồi mỗi giây."
   },
   "db1d3aacdb01ca65": {
    "source": "Files are only the start. Here is what else DDM brings in, shown in the real windows.",
@@ -17173,6 +17537,10 @@
   "dd4d645dc72b0eec": {
    "source": "3. Tell your assistant",
    "text": "3. Cho trợ lý biết"
+  },
+  "dd4fd046e007f67a": {
+   "source": "<g1>A post shared from your phone:</g1> send it to your computer and every photo and video in it is saved there, its videos in the quality you chose. The phone is told what came of it: <g2>4 photos and 1 video</g2> downloading on Studio PC, or that there is nothing to save and why (only people signed in see it, and where to fix that on the computer; it was deleted; it holds no photo or video; the site turned DDM away for now; the site was too slow), with <g3>Try again</g3> and <g4>Open post</g4>. Before, a post with nothing to save looked sent and then nothing happened.",
+   "text": "<g1>Bài đăng được chia sẻ từ điện thoại:</g1> gửi bài đăng đến máy tính, và mọi ảnh và video trong đó sẽ được lưu tại đó, video theo chất lượng bạn đã chọn. Điện thoại sẽ được thông báo kết quả: <g2>4 ảnh và 1 video</g2> đang tải xuống trên Studio PC, hoặc không có gì để lưu và lý do (chỉ người đã đăng nhập mới xem được, và cách khắc phục trên máy tính; bài đăng đã bị xóa; bài đăng không có ảnh hoặc video nào; trang web tạm thời từ chối DDM; hoặc trang web phản hồi quá chậm), kèm <g3>Thử lại</g3> và <g4>Mở bài đăng</g4>. Trước đây, bài đăng không có gì để lưu vẫn hiện là đã gửi nhưng không có gì xảy ra."
   },
   "dd51eccae63b71c0": {
    "source": "<g1>Categories</g1><g2>Downloads sorted by type into folders of their own, with Finished and Unfinished one click away.</g2>",
@@ -17381,6 +17749,10 @@
   "dffdbe7958a45c24": {
    "source": "Eight per download by default, and up to 32 if you choose in <g1>Options → Connection</g1>, or 128 after ticking <g2>Allow more than 32 connections</g2> there. DDM uses fewer when a server allows fewer, and only one when a server can't send parts of a file at all.",
    "text": "Mặc định là tám kết nối cho mỗi lượt tải xuống, và tối đa 32 nếu bạn chọn trong <g1>Tùy chọn → Kết nối</g1>, hoặc 128 sau khi đánh dấu vào <g2>Cho phép nhiều hơn 32 kết nối</g2> ở đó. DDM sẽ dùng ít hơn nếu máy chủ chỉ cho phép ít hơn, và chỉ dùng một nếu máy chủ không thể gửi từng phần của tệp."
+  },
+  "e004ca529d900877": {
+   "source": "<g1>Files sent from the computer arrive once:</g1> a file sent with <g2>Send to → Phone</g2> was sometimes saved twice on the phone, and a link sent to it could be downloaded again. Each is now taken once, even when the phone hears of it twice or the computer didn't hear that it arrived. DDM on the computer no longer offers the phone app the same file twice either, so phones with the previous app get it once too.",
+   "text": "<g1>Tệp gửi từ máy tính chỉ đến một lần:</g1> tệp được gửi bằng <g2>Gửi đến → Điện thoại</g2> đôi khi bị lưu hai lần trên điện thoại, và liên kết gửi tới có thể được tải lại. Giờ mỗi tệp chỉ được nhận một lần, ngay cả khi điện thoại nhận thông tin về tệp đó hai lần hoặc máy tính không biết rằng tệp đã đến. DDM trên máy tính cũng không còn gửi cùng một tệp cho ứng dụng điện thoại hai lần, vì vậy các điện thoại dùng phiên bản ứng dụng cũ cũng chỉ nhận được tệp một lần."
   },
   "e01bb3ea246cc259": {
    "source": "Your download list and settings stay <g1>on your computer</g1>.",
@@ -17622,6 +17994,10 @@
    "source": "Video downloads",
    "text": "Tải xuống video"
   },
+  "e32148cfa4953e82": {
+   "source": "<g1>More while the line is idle:</g1> with no download for two minutes, its share grows step by step to four times the one set, and falls back the moment a download starts (Settings: on). The torrents fetched at once follow the share, so all of it is used: on a slow line, about 1,600 torrents an hour while idle, where 2.2 found about 550.",
+   "text": "<g1>Tải thêm khi đường truyền rảnh:</g1> khi không có tải xuống nào trong hai phút, phần băng thông dành cho torrent tăng dần từng bước, lên đến bốn lần mức đã đặt, và giảm lại ngay khi có tải xuống bắt đầu (Cài đặt: bật). Các torrent được lấy cùng lúc theo phần băng thông này, nên tận dụng được toàn bộ: trên đường truyền chậm, khoảng 1.600 torrent mỗi giờ khi rảnh, trong khi bản 2.2 tìm được khoảng 550."
+  },
   "e34b2a5559647479": {
    "source": "Torrent search — Dannex Download Manager help",
    "text": "Tìm kiếm torrent – Trợ giúp Dannex Download Manager"
@@ -17641,6 +18017,10 @@
   "e38c452f0cd105a5": {
    "source": "<g1>Downloads go to another Dannex Download Manager</g1>, and its address",
    "text": "<g1>Bản tải xuống chuyển đến Dannex Download Manager khác</g1>, và địa chỉ của nó"
+  },
+  "e3a1d9ac40aae7ae": {
+   "source": "<g1>Quieter quality menu:</g1> \"joined\" shows only where it tells one quality from another (on YouTube nearly every quality is joined, and the tag said nothing).",
+   "text": "<g1>Menu chất lượng gọn hơn:</g1> nhãn \"đã nối\" chỉ hiển thị ở những nơi nó giúp phân biệt chất lượng này với chất lượng khác (trên YouTube, hầu hết các chất lượng đều được nối, nên nhãn không mang thông tin gì)."
   },
   "e3b63392e7342b3e": {
    "source": "DDM median ms (IQR)",
@@ -17710,6 +18090,10 @@
    "source": "A menu's separators",
    "text": "Đường phân cách của menu"
   },
+  "e460d685b1f19c52": {
+   "source": "<g1>More in its right-click menu:</g1> Stop All, the Speed Limiter and Exit, beside Show DDM, Add new download and Hide; and a <g2>Size</g2>: small, medium or large.",
+   "text": "<g1>Thêm trong menu chuột phải:</g1> Dừng tất cả, Giới hạn tốc độ và Thoát, nằm cạnh Hiển thị DDM, Thêm tải xuống mới và Ẩn; và <g2>Kích thước</g2>: nhỏ, vừa hoặc lớn."
+  },
   "e47ed5b2a438380d": {
    "source": "<g1>Playing never stops a torrent:</g1> a player holding several streams open no longer keeps the pieces that arrive from being saved.",
    "text": "<g1>Phát không làm dừng torrent:</g1> khi trình phát mở nhiều luồng cùng lúc, các phần dữ liệu đang về sẽ vẫn được lưu."
@@ -17733,6 +18117,10 @@
   "e4a930ecde97b4e3": {
    "source": "DDM for Android's Downloads tab: a video downloading at 1.3 MB/s with 36 seconds left, and another whose file is gone.",
    "text": "Tab Tải xuống của DDM cho Android: một video đang tải với tốc độ 1.3 MB/s, còn 36 giây, và một video khác có tệp đã mất."
+  },
+  "e4b70f34db55a539": {
+   "source": "<g1>Doesn't shake when dragged:</g1> it was put back where it had been a moment earlier while Windows moved it.",
+   "text": "<g1>Không rung khi kéo:</g1> vùng thả được đặt lại đúng vị trí cũ ngay sau khi Windows di chuyển nó."
   },
   "e4cea97fb84ee033": {
    "source": "The download stays in the list under <g1>Finished</g1>. To get rid of the entry later, select it and press <g2>Delete</g2>; tick <g3>Also delete the file from disk</g3> only if you want the file gone too.",
@@ -17861,6 +18249,10 @@
   "e5d6948eb4c4409c": {
    "source": "The same list is in DDM under Help → Keyboard shortcuts, and the menus show each command's keys beside it. On a Mac, ⌘ (Command) takes the place of Ctrl: ⌘N…",
    "text": "Danh sách tương tự có trong DDM dưới Trợ giúp → Phím tắt, và các menu hiển thị các phím của mỗi lệnh bên cạnh. Trên máy Mac, ⌘ (Command) thay thế Ctrl: ⌘N…"
+  },
+  "e5d9d1b869af1bd6": {
+   "source": "<g1>Every photo and video in a post:</g1> paste or share the link to a Facebook, Instagram, X, TikTok, Reddit, Pinterest, Tumblr or Bluesky post, and DDM saves what is in it. Several items open <g2>Download a post</g2>, every one ticked with its kind and size, and go into a folder named after the post, each file named after it (\"Night Sky Club - Full moon (2 of 5).jpg\"); one video opens the video window as usual, one photo Download File Info. Share links (<x3/>, <x4/>) are followed first. A post that needs signing in says so, and how. On the command line: <x5/> and <x6/>.",
+   "text": "<g1>Mọi ảnh và video trong một bài đăng:</g1> dán hoặc chia sẻ liên kết bài đăng Facebook, Instagram, X, TikTok, Reddit, Pinterest, Tumblr hoặc Bluesky, và DDM sẽ lưu tất cả nội dung trong đó. Nếu có nhiều mục, cửa sổ <g2>Tải xuống bài đăng</g2> sẽ mở ra, mỗi mục được chọn sẵn kèm loại và dung lượng, và các tệp được lưu vào thư mục đặt theo tên bài đăng, mỗi tệp cũng mang tên bài đăng (“Night Sky Club - Full moon (2 of 5).jpg”). Nếu chỉ có một video, cửa sổ tải video sẽ mở như thường lệ; nếu chỉ có một ảnh, sẽ mở Thông tin tệp tải xuống. Liên kết chia sẻ (<x3/>, <x4/>) được xử lý trước. Nếu bài đăng cần đăng nhập, DDM sẽ thông báo và nêu cách đăng nhập. Trên dòng lệnh: <x5/> và <x6/>."
   },
   "e5e06a5a3eb86420": {
    "source": "DDM's own downloader brings in whole streams, so a part is the video helper's to download, with the joining and converting helper cutting it as it comes. <g1>From</g1> and <g2>To</g2> are greyed out until that helper is there. A stopped part starts again from its beginning.",
@@ -18158,6 +18550,10 @@
    "source": "Make one",
    "text": "Tạo một chủ đề"
   },
+  "e9ef29722a56a521": {
+   "source": "<g1>Torrents keep their pieces when added again:</g1> Add trackers just after a Recheck, or moving a torrent's folder, could bring it back without some of the pieces it had, and a downloaded file unticked then was taken out of the folder as if nothing of it had come. What the torrent has is now taken from the torrent itself, not from its saved copy, which lags behind.",
+   "text": "<g1>Torrent giữ lại các phần đã tải khi được thêm lại:</g1> thêm trình theo dõi ngay sau khi Kiểm tra lại, hoặc di chuyển thư mục của torrent, có thể làm torrent mất một số phần đã có; và tệp đã tải bị bỏ chọn sẽ bị xóa khỏi thư mục như thể chưa tải phần nào của nó. Nay trạng thái của torrent được lấy từ chính torrent, không phải từ bản sao đã lưu (bản sao này thường chậm hơn)."
+  },
   "e9ef3458d69447be": {
    "source": "Get DDM <g1>only from this site or the project's GitHub releases</g1>. Copies elsewhere may be altered.",
    "text": "Chỉ tải DDM <g1>từ trang web này hoặc trang phát hành của dự án trên GitHub</g1>. Các bản sao ở nơi khác có thể đã bị chỉnh sửa."
@@ -18237,6 +18633,10 @@
   "eac49c923e9b730a": {
    "source": "Other programs can ask the running app what it is downloading, and pause, start, remove or delete downloads. The API is <g1>off by default</g1>; turn it on in <g2>Options → Remote → Automation API: let programs on this computer control DDM</g2>, or with <x3/> (and off with <x4/>). Either applies at once.",
    "text": "Các chương trình khác có thể hỏi ứng dụng đang chạy đang tải những gì, cũng như tạm dừng, bắt đầu, xóa khỏi danh sách hoặc xóa tệp tải xuống. API này <g1>mặc định tắt</g1>; bật nó trong <g2>Tùy chọn → Điều khiển từ xa → API tự động hóa: cho phép các chương trình trên máy tính này điều khiển DDM</g2>, hoặc bằng <x3/> (và tắt bằng <x4/>). Cả hai cách đều có hiệu lực ngay."
+  },
+  "eacffc6ffca85342": {
+   "source": "A key that is still refused is said once, in plain words, with what to do, instead of a line per piece.",
+   "text": "Khi khóa vẫn bị từ chối, DDM chỉ thông báo một lần, bằng lời dễ hiểu, kèm hướng dẫn cần làm, thay vì hiển thị một dòng cho mỗi phần."
   },
   "eae7f546b700b8c2": {
    "source": "Install or update DDM's gallery helper, for image galleries: its checksum list is checked against its author's signing key, the program against that list (Windows and Linux x86-64; elsewhere install it with your system's packages, as DDM's note says).",
@@ -18441,6 +18841,10 @@
   "edcf801a3b35a5ab": {
    "source": "Test browser integration... says whether the browser reaches DDM.",
    "text": "Kiểm tra tích hợp trình duyệt... cho biết trình duyệt có kết nối được với DDM hay không."
+  },
+  "ede413fdde906b20": {
+   "source": "<g1>Sites checked</g1>: the public music and video sites DDM is tested on, and what each does.",
+   "text": "<g1>Các trang đã kiểm tra</g1>: các trang nhạc và video công khai mà DDM đã thử nghiệm, và mô tả từng trang làm gì."
   },
   "edf623ca80ec79d0": {
    "source": "<g1>Another browser built on Chromium</g1> (Helium, Thorium, ungoogled-chromium...): choose <g2>Chromium</g2> and that browser's profile folder (its <x3/> folder, or <x4/>...; under <x5/> on Linux, <x6/> on Windows). DDM reads the folder, but a browser that keeps its key under its own name in the keyring, or locks its cookies as Chrome does, can't be read this way: use its extension's button.",
@@ -18734,6 +19138,10 @@
    "source": "FTP downloads work like web downloads: several connections at once, pause and resume, and the same progress window.",
    "text": "Tải xuống qua FTP hoạt động giống như tải xuống web: có thể dùng nhiều kết nối cùng lúc, tạm dừng và tiếp tục, với cùng một cửa sổ tiến trình."
   },
+  "f1c913ab42ac4cde": {
+   "source": "Dannex Player",
+   "text": "Trình phát Dannex Player"
+  },
   "f1d48116b4b6e033": {
    "source": "Convert",
    "text": "Chuyển đổi"
@@ -18873,6 +19281,10 @@
   "f3e5893fa6669509": {
    "source": "From command to finished file. The whisker is the 95% interval of the ratio; the scale is logarithmic.",
    "text": "Từ lúc ra lệnh đến khi có tệp hoàn chỉnh. Thanh sai số là khoảng tin cậy 95% của tỷ lệ; thang đo là logarit."
+  },
+  "f40e7b33443ed2bb": {
+   "source": "<g1><x2/> on the command line</g1> (and the automation API's folder and category) holds when Download File Info shows: the file goes to that folder, and the category's own folder stays as it was.",
+   "text": "<g1><x2/> trên dòng lệnh</g1> (và thư mục, danh mục của API tự động hóa) được giữ nguyên khi Thông tin tệp tải xuống hiển thị: tệp được lưu vào thư mục đó, còn thư mục riêng của danh mục vẫn giữ nguyên."
   },
   "f4146f23b743282f": {
    "source": "No. DDM needs Windows 10 or 11, 64-bit. The Rust toolchain it is built with no longer supports Windows 7 and 8, and neither does Microsoft.",
@@ -19137,6 +19549,10 @@
   "f7e4f412acae6b3f": {
    "source": "<g1>6</g1> of 10",
    "text": "<g1>6</g1> trên 10"
+  },
+  "f7e54f831595177d": {
+   "source": "<g1>Your own relay server, in Options:</g1> <g2>Options → Remote → Files and reach... → Relay server</g2> takes the address of a relay you run (iroh-relay) for reaching this computer from anywhere. Empty, iroh's public relays are used, as before. A new address applies when you click OK.",
+   "text": "<g1>Máy chủ trung gian riêng, trong Tùy chọn:</g1> <g2>Tùy chọn → Điều khiển từ xa → Tệp và truy cập từ xa... → Máy chủ trung gian</g2> nhận địa chỉ của máy chủ trung gian (iroh-relay) bạn tự chạy, dùng để truy cập máy tính này từ bất kỳ đâu. Nếu để trống, các máy chủ trung gian công khai của iroh sẽ được dùng như trước. Địa chỉ mới có hiệu lực khi bạn nhấn OK."
   },
   "f7f197a18bb95f86": {
    "source": "Each download is then held to that speed. <g1>Downloads → Speed Limiter → Turn off</g1> gives full speed again. Tick <g2>Turn the limiter on whenever Dannex Download Manager starts</g2> to have it on every time.",
@@ -19449,6 +19865,10 @@
   "fbbaac3b1dd46b41": {
    "source": "Link grabber collects many links at once, from the browser, a text file or the clipboard. It sorts them into packages, shows which ones are really there, and DDM can unpack the archives once they are downloaded.",
    "text": "Trình lấy liên kết thu thập nhiều liên kết cùng lúc, từ trình duyệt, tệp văn bản hoặc khay nhớ tạm. Nó sắp xếp chúng thành các gói, hiển thị những liên kết thực sự tồn tại, và DDM có thể giải nén các tệp lưu trữ sau khi chúng được tải xuống."
+  },
+  "fbbb1cca4366f71f": {
+   "source": "<g1>Record a live broadcast:</g1> for a broadcast going on now, choose <g2>From the start</g2> (as far back as the site keeps it) or <g3>From now</g3>. The progress window shows how long it has been recording, and <g4>Stop</g4> keeps what came as a file that plays. On the command line: <x5/>, and Ctrl+C keeps the recording.",
+   "text": "<g1>Ghi lại buổi phát trực tiếp:</g1> với buổi phát đang diễn ra, chọn <g2>Từ đầu</g2> (lùi về đến mức trang web lưu giữ) hoặc <g3>Từ bây giờ</g3>. Cửa sổ tiến trình hiển thị thời gian đã ghi, và <g4>Dừng</g4> sẽ lưu phần đã ghi thành một tệp có thể phát. Trên dòng lệnh: <x5/>; nhấn Ctrl+C để giữ lại phần đã ghi."
   },
   "fbc5c79e5fad811f": {
    "source": "<g1>VS Code</g1>: in <x2/>, or <g3>MCP: Add Server</g3> in the command palette:",

@@ -67,6 +67,25 @@ impl Torrents {
         }
     }
 
+    /// A torrent's piece map (`<hash>.bitv`'s bytes) as the session has it now, for a torrent
+    /// taken out and added again (Add trackers, a folder moved). The file lags behind (see
+    /// [`Self::save_piece_map`]): read just after a recheck, it held what the check hadn't yet
+    /// reached, the torrent came back without pieces it had, and a file unticked then was
+    /// taken out of the folder as if nothing of it had come. The file only when the session
+    /// has no map for it yet (still checking).
+    pub(crate) fn piece_map_now(&self, hash: &str) -> Option<Vec<u8>> {
+        if let Ok(i) = id(hash)
+            && let Ok((bits, _)) = self.api.api_dump_haves(i)
+        {
+            return Some(bits.as_raw_slice().to_vec());
+        }
+        std::fs::read(
+            self.session_dir
+                .join(format!("{}.bitv", hash.to_ascii_lowercase())),
+        )
+        .ok()
+    }
+
     /// Start it again. One still checking its files (added paused, or restored at start) is
     /// waited for: it is Paused only once checked, and unpausing it before did nothing, so it
     /// stayed paused (seen on Linux, where the check took longer than the call).

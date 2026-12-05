@@ -152,10 +152,9 @@ impl Torrents {
 
     /// Take it out of the session and add it again from `torrent` (its .torrent, perhaps with
     /// trackers added): the same folder, chosen files, paused or not, own limits and piece
-    /// order. With
-    /// `recheck`, every piece is read and checked again (Recheck); without, the pieces it had
-    /// are kept (librqbit's saved piece map, which it checks on a sample) and only the .torrent
-    /// changes (Add trackers).
+    /// order. With `recheck`, every piece is read and checked again (Recheck); without, the
+    /// pieces it had are kept (the session's piece map, which librqbit checks on a sample) and
+    /// only the .torrent changes (Add trackers).
     pub async fn readd(
         &self,
         hash: &str,
@@ -207,7 +206,7 @@ impl Torrents {
         let kept = if recheck {
             None
         } else {
-            std::fs::read(&map).ok()
+            self.piece_map_now(hash)
         };
         self.session
             .delete(id(hash)?, false)
@@ -262,10 +261,7 @@ impl Torrents {
         let limits = self.torrent_limits(hash);
         let order = h.piece_order();
         drop(h);
-        let map = self
-            .session_dir
-            .join(format!("{}.bitv", hash.to_ascii_lowercase()));
-        let piece_map = std::fs::read(&map).ok();
+        let piece_map = self.piece_map_now(hash);
         self.session.delete(tid, false).await.map_err(engine)?;
         Ok(Some(DetachedTorrent {
             files,
