@@ -109,10 +109,11 @@
             </intent-filter>
         </activity>
 
-        <!-- Dannex Player: also opens any video or sound another app opens with it. It turns with
-             the phone (its auto-rotate and rotation lock: "user"); only its rotate button, or
-             the "Wide videos open in landscape" setting, holds a turn (Turning.kt). Its own task,
-             so the app's other screens never take its orientation. -->
+        <!-- Dannex Player: also opens any video or sound another app opens with it. No
+             screenOrientation: it turns with the phone (its auto-rotate and rotation lock), asked
+             as "user" in onCreate; only its rotate button, or the "Wide videos open in landscape"
+             setting, holds a turn (Turning.kt). Its own task, so the app's other screens never
+             take its orientation. -->
         <activity
             android:name=".player.PlayerActivity"
             android:autoRemoveFromRecents="true"
@@ -121,7 +122,6 @@
             android:label="@string/player_name"
             android:launchMode="singleTask"
             android:resizeableActivity="true"
-            android:screenOrientation="user"
             android:supportsPictureInPicture="true"
             android:taskAffinity="${applicationId}.player"
             android:theme="@style/Theme.DDM.Player">

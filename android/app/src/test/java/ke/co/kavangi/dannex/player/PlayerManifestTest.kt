@@ -25,7 +25,11 @@ class PlayerManifestTest {
     @Test
     fun thePlayerStartsFollowingThePhone() {
         val player = info(PlayerActivity::class.java)
-        assertEquals(Turning.requested(Turn.FOLLOW), player.screenOrientation)
+        // Nothing fixed in the manifest (onCreate asks for Turning.requested(FOLLOW), "user").
+        assertTrue(
+            "${player.screenOrientation}",
+            player.screenOrientation == ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED || player.screenOrientation == Turning.requested(Turn.FOLLOW),
+        )
         // It turns without being made again (no flash, nothing reloaded).
         assertTrue(player.configChanges and ActivityInfo.CONFIG_ORIENTATION != 0)
         assertTrue(player.configChanges and ActivityInfo.CONFIG_SCREEN_SIZE != 0)
