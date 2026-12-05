@@ -268,6 +268,20 @@ impl Span {
         let end = (self.offset + self.tail) / piece;
         first as usize..end as usize
     }
+
+    /// Whether something that came for it is in its file, so that unticked it stays: one of its
+    /// own pieces, or, for a file lying in its neighbours' pieces alone (none of its own: short,
+    /// or between two piece edges, as episode 3 of a pack was in macOS's order), all of them
+    /// (it is whole). `have`: the torrent's pieces (empty: not known, and it stays).
+    fn came(&self, piece: u64, have: &[bool]) -> bool {
+        let own = self.own_pieces(piece);
+        if own.is_empty() && self.len > 0 && piece > 0 {
+            let first = (self.offset / piece) as usize;
+            let end = ((self.offset + self.len - 1) / piece) as usize + 1;
+            return have.get(first..end).is_none_or(|p| p.iter().all(|h| *h));
+        }
+        have.get(own).is_none_or(|p| p.iter().any(|h| *h))
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -429,8 +443,7 @@ impl Shared {
             {
                 continue;
             }
-            let own = span.own_pieces(self.piece);
-            if have.get(own).is_none_or(|p| p.iter().any(|h| *h)) {
+            if span.came(self.piece, have) {
                 continue;
             }
             let Some(name) = self.names.get(i) else {
@@ -739,4 +752,33 @@ fn write_all_at(f: &std::fs::File, mut data: &[u8], mut at: u64) -> std::io::Res
         }
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Span;
+
+    const P: u64 = 16_384;
+
+    /// macOS lists the test pack as the notes (900 bytes), episode 3, 2, 1 and the sample:
+    /// episode 3 (900..30,901) lies in pieces 0 and 1, both shared, none its own. Downloaded
+    /// whole and unticked, it was taken out of the folder as if nothing of it had come.
+    #[test]
+    fn a_file_in_shared_pieces_alone_stays_once_whole() {
+        let e3 = Span::new(900, 30_001, P);
+        assert!(e3.own_pieces(P).is_empty());
+        assert!(e3.came(P, &[true, true, false]), "whole: it stays");
+        assert!(
+            !e3.came(P, &[false, true, true]),
+            "only its neighbour's piece: it goes (its parts kept aside)"
+        );
+        assert!(e3.came(P, &[]), "pieces not known: it stays");
+        // Pieces of its own: one there and it stays, whatever its shared ones.
+        let e2 = Span::new(30_901, 50_000, P);
+        assert_eq!(e2.own_pieces(P), 2..4);
+        assert!(e2.came(P, &[false, false, true, false, false]));
+        assert!(!e2.came(P, &[false, true, false, false, true]));
+        // Empty: nothing comes for it, it goes.
+        assert!(!Span::new(900, 0, P).came(P, &[true; 8]));
+    }
 }

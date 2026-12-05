@@ -6886,6 +6886,10 @@
    "source": "<g1>Then move the archives to the Recycle Bin</g1> (off by default; the Trash on macOS and Linux) — after a successful extraction only. This is also the default of a new package's <g2>Delete archives after extracting</g2>.",
    "text": "<g1>Puis déplacer les archives vers la Corbeille</g1> (désactivé par défaut ; la Corbeille sur macOS et Linux) — uniquement après une extraction réussie. C’est aussi le réglage par défaut de l’option <g2>Supprimer les archives après l’extraction</g2> d’un nouveau paquet."
   },
+  "580f79c27bf8bf1c": {
+   "source": "<g1>A short torrent file between two others stays when unticked:</g1> a downloaded file lying wholly in pieces it shares with its neighbours (none of its own) was taken out of the folder when unticked, as if nothing of it had come; it now stays once whole.",
+   "text": "<g1>Un petit fichier torrent situé entre deux autres reste en place lorsqu’on le décoche :</g1> un fichier téléchargé dont toutes les parties sont partagées avec ses voisins (aucune n’étant propre au fichier) était retiré du dossier lorsqu’on le décochait, comme si rien n’en avait été récupéré ; il reste désormais en place une fois complet."
+  },
   "5825a9c27ba24869": {
    "source": "<g1><g2>Keyboard shortcuts</g2></g1> — every key the main window answers, and screen readers.",
    "text": "<g1><g2>Raccourcis clavier</g2></g1> — toutes les touches auxquelles la fenêtre principale répond, et les lecteurs d’écran."

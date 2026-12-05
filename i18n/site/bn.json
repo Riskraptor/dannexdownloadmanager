@@ -6886,6 +6886,10 @@
    "source": "<g1>Then move the archives to the Recycle Bin</g1> (off by default; the Trash on macOS and Linux) — after a successful extraction only. This is also the default of a new package's <g2>Delete archives after extracting</g2>.",
    "text": "<g1>তারপর আর্কাইভগুলি রিসাইকেল বিনে সরান</g1> (ডিফল্টরূপে বন্ধ; macOS ও Linux-এ ট্র্যাশে) — শুধু সফলভাবে এক্সট্র্যাক্ট করার পর। নতুন প্যাকেজের <g2>এক্সট্র্যাক্ট করার পর আর্কাইভগুলো রিসাইকেল বিনে পাঠান</g2> বিকল্পেরও ডিফল্ট এটি।"
   },
+  "580f79c27bf8bf1c": {
+   "source": "<g1>A short torrent file between two others stays when unticked:</g1> a downloaded file lying wholly in pieces it shares with its neighbours (none of its own) was taken out of the folder when unticked, as if nothing of it had come; it now stays once whole.",
+   "text": "<g1>অচেকড করলে একটি ছোট টরেন্ট ফাইল দুটি অন্যটির মাঝে থেকে যায়:</g1> কোনো নিজস্ব অংশ না থাকা, বরং প্রতিবেশী ফাইলের সঙ্গে ভাগ করা অংশে সম্পূর্ণ থাকা একটি ডাউনলোড করা ফাইল অচেক করার সময় ফোল্ডার থেকে মুছে যেত, যেন এর কিছুই আসেনি; এখন এটি সম্পূর্ণ অবস্থায় একবার সংরক্ষিত থাকে।"
+  },
   "5825a9c27ba24869": {
    "source": "<g1><g2>Keyboard shortcuts</g2></g1> — every key the main window answers, and screen readers.",
    "text": "<g1><g2>কিবোর্ড শর্টকাট</g2></g1> — প্রধান উইন্ডো যে প্রতিটি কী-তে সাড়া দেয় এবং স্ক্রিন রিডার।"

@@ -6886,6 +6886,10 @@
    "source": "<g1>Then move the archives to the Recycle Bin</g1> (off by default; the Trash on macOS and Linux) — after a successful extraction only. This is also the default of a new package's <g2>Delete archives after extracting</g2>.",
    "text": "<g1>然后将存档移至回收站</g1>（默认关闭；在 macOS 和 Linux 上移至废纸篓）— 仅在成功提取后移动。这也是新建包的<g2>提取后删除存档</g2>选项的默认设置。"
   },
+  "580f79c27bf8bf1c": {
+   "source": "<g1>A short torrent file between two others stays when unticked:</g1> a downloaded file lying wholly in pieces it shares with its neighbours (none of its own) was taken out of the folder when unticked, as if nothing of it had come; it now stays once whole.",
+   "text": "<g1>未勾选时，夹在两个其他文件之间的短种子文件会保留：</g1>已下载的文件若完全由与相邻文件共享的分块组成（自身没有独立分块），取消勾选时会被从文件夹中删除，仿佛没有下载过任何内容；现在该文件会在完整下载后保留。"
+  },
   "5825a9c27ba24869": {
    "source": "<g1><g2>Keyboard shortcuts</g2></g1> — every key the main window answers, and screen readers.",
    "text": "<g1><g2>键盘快捷方式</g2></g1> — 主窗口响应的每个按键，以及屏幕阅读器。"

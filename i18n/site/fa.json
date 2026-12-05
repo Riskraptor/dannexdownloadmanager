@@ -6886,6 +6886,10 @@
    "source": "<g1>Then move the archives to the Recycle Bin</g1> (off by default; the Trash on macOS and Linux) — after a successful extraction only. This is also the default of a new package's <g2>Delete archives after extracting</g2>.",
    "text": "<g1>سپس بایگانی‌ها را به سطل بازیافت منتقل کنید</g1> (به‌طور پیش‌فرض خاموش است؛ در macOS و Linux به سطل زباله منتقل می‌شوند) — فقط پس از استخراج موفق. این گزینه برای <g2>حذف بایگانی‌ها پس از استخراج</g2> در بسته‌های جدید نیز پیش‌فرض است."
   },
+  "580f79c27bf8bf1c": {
+   "source": "<g1>A short torrent file between two others stays when unticked:</g1> a downloaded file lying wholly in pieces it shares with its neighbours (none of its own) was taken out of the folder when unticked, as if nothing of it had come; it now stays once whole.",
+   "text": "<g1>یک فایل تورنت کوتاه که بین دو فایل دیگر قرار دارد، هنگام برداشتن تیک باقی می‌ماند:</g1> فایلی که کامل دانلود شده و همه بخش‌هایش با همسایگانش مشترک است (و بخش اختصاصی ندارد)، در گذشته هنگام برداشتن تیک از پوشه حذف می‌شد، گویی هیچ‌چیز از آن دریافت نشده است. اکنون پس از کامل بودن، باقی می‌ماند."
+  },
   "5825a9c27ba24869": {
    "source": "<g1><g2>Keyboard shortcuts</g2></g1> — every key the main window answers, and screen readers.",
    "text": "<g1><g2>میانبرهای صفحه‌کلید</g2></g1> — هر کلیدی که پنجره اصلی به آن پاسخ می‌دهد و صفحه‌خوان‌ها."

@@ -6882,6 +6882,10 @@
    "source": "<g1>Then move the archives to the Recycle Bin</g1> (off by default; the Trash on macOS and Linux) — after a successful extraction only. This is also the default of a new package's <g2>Delete archives after extracting</g2>.",
    "text": "<g1>その後、アーカイブをゴミ箱に移動する</g1> (デフォルトではオフ、macOSおよびLinuxではゴミ箱) — 展開が成功した場合のみ。これは、新しいパッケージの<g2>展開後にアーカイブを削除する</g2>のデフォルトでもあります。"
   },
+  "580f79c27bf8bf1c": {
+   "source": "<g1>A short torrent file between two others stays when unticked:</g1> a downloaded file lying wholly in pieces it shares with its neighbours (none of its own) was taken out of the folder when unticked, as if nothing of it had come; it now stays once whole.",
+   "text": "<g1>他の 2 つのファイルの間にある短い トレントファイル は、チェックを外しても残ります:</g1> 隣接するファイルと共有する断片だけで構成され、独自の断片を持たないダウンロード済みファイルは、チェックを外すとフォルダーから削除されていました。何も取得されていないかのような扱いでした。今後は、完全な状態で残るようになります。"
+  },
   "5825a9c27ba24869": {
    "source": "<g1><g2>Keyboard shortcuts</g2></g1> — every key the main window answers, and screen readers.",
    "text": "<g1><g2>キーボード ショートカット</g2></g1> — メイン ウィンドウが応答するすべてのキーとスクリーン リーダー。"
@@ -12429,6 +12433,10 @@
   "9d218a03ea7f9cde": {
    "source": "<g1>Resize a column:</g1> drag the line between two titles; double-click it to fit the column to its contents. A column can't be made narrower than its title's start and \"...\": it stops there.",
    "text": "<g1>列の幅を変更する:</g1> 2 つのタイトルの間の線をドラッグします。ダブルクリックすると、列が内容に合わせた幅になります。列は、タイトルの先頭と「...」より狭くはできません。そこで止まります。"
+  },
+  "9d3a751c10ef6b5d": {
+   "source": "<g1>Sending to a computer, as one clear flow:</g1> a computer that is away is said before anything goes, with <g2>Send when it's back</g2> or Cancel. Each file shows its way: Waiting for Studio PC, Sending, Delivered, <g3>Saved on Studio PC in Downloads</g3>, or why it failed with Retry; it can be paused, sent to another computer instead, or cancelled. One notification when it goes, one when it lands.",
+   "text": "<g1>1 つの分かりやすい流れでコンピューターに送信します:</g1> 離れているコンピューターがある場合は、送信前にそのことを知らせます。<g2>戻ったら送信</g2>または［キャンセル］を選べます。各ファイルには状態が表示されます。「Studio PC を待機中」「送信中」「配信完了」「<g3>Studio PC の ダウンロード に保存済み</g3>」のいずれかです。失敗した場合は理由とともに［再試行］が表示されます。ファイルは一時停止したり、代わりに別のコンピューターへ送ったり、キャンセルしたりできます。送信を開始したときと、届いたときに通知が 1 回ずつ表示されます。"
   },
   "9d3efe276c14a40c": {
    "source": "<g1>One click turns it off or on.</g1> While it takes downloads, its toolbar button shows DDM's icon in colour; turned off, it's grey with an X, and every download stays with the browser until you click it again. If DDM isn't installed or can't be reached, the click opens a page that says what to do, and that page turns green by itself once DDM is ready. Right-click the button to send DDM the video the page plays, or all its links.",

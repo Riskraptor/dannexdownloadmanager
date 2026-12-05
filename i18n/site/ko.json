@@ -6898,6 +6898,10 @@
    "source": "<g1>Then move the archives to the Recycle Bin</g1> (off by default; the Trash on macOS and Linux) — after a successful extraction only. This is also the default of a new package's <g2>Delete archives after extracting</g2>.",
    "text": "<g1>그런 다음 압축 파일을 휴지통으로 이동</g1>(기본적으로 꺼져 있음; macOS 및 Linux에서는 휴지통) — 추출이 성공한 경우에만 이동합니다. 새 패키지의 <g2>추출 후 압축 파일 삭제</g2>도 기본적으로 이 설정을 사용합니다."
   },
+  "580f79c27bf8bf1c": {
+   "source": "<g1>A short torrent file between two others stays when unticked:</g1> a downloaded file lying wholly in pieces it shares with its neighbours (none of its own) was taken out of the folder when unticked, as if nothing of it had come; it now stays once whole.",
+   "text": "<g1>체크를 해제하면 사이에 낀 짧은 토렌트 파일이 사라지는 문제:</g1> 이웃 파일과만 조각을 공유하고 자신만의 조각이 없는 다운로드 파일이, 체크를 해제하면 아무것도 받지 않은 것처럼 폴더에서 삭제되었습니다. 이제 완전한 파일로 한 번 받으면 그대로 남습니다."
+  },
   "5825a9c27ba24869": {
    "source": "<g1><g2>Keyboard shortcuts</g2></g1> — every key the main window answers, and screen readers.",
    "text": "<g1><g2>바로 가기 키</g2></g1> — 주 창에서 사용되는 모든 키보드 단축키 및 화면 판독기 사용법을 설명합니다."
@@ -9973,6 +9977,10 @@
   "7e65341170033bf2": {
    "source": "The user guide and tutorials, this file, the benchmark data; the website makes the guide its help pages, which Help opens",
    "text": "사용자 가이드와 튜토리얼, 이 파일, 벤치마크 데이터. 웹사이트는 가이드를 도움말 페이지로 제공하며, 도움말에서 열 수 있습니다."
+  },
+  "7e6d0c7e738a5fa5": {
+   "source": "DDM reads the page and joins a video's picture and sound with free, open-source helper programs, because most sites keep the two apart for their higher qualities. Both come with DDM: the Windows setup gets them while it installs, and DDM gets any that is missing by itself once it is online, from their official releases, checked against what their publishers sign before it uses them. On Linux and macOS DDM joins them with the system's own media packages.",
+   "text": "DDM은 페이지를 읽고, 대부분의 사이트가 고화질을 위해 영상과 소리를 나눠 제공하므로 무료 오픈소스 보조 프로그램으로 영상과 소리를 합칩니다. 두 프로그램은 모두 DDM에 함께 들어 있습니다. Windows 설치 프로그램은 설치 중에 이를 설치하며, 누락된 프로그램이 있으면 인터넷에 연결되었을 때 DDM이 공식 릴리스에서 직접 받아옵니다. 받은 프로그램은 사용 전에 제작사의 서명으로 검증합니다. Linux와 macOS에서는 DDM이 시스템의 미디어 패키지로 두 프로그램을 연결합니다."
   },
   "7e708632d4e14b4d": {
    "source": "Dark",
@@ -14145,6 +14153,10 @@
   "b298f93960114202": {
    "source": ", with or without <x1/>;",
    "text": ", <x1/> 포함 또는 미포함;"
+  },
+  "b2a3375d294a25aa": {
+   "source": "Add the extension to each browser you use, as below. Chrome, Edge, Brave, Opera and Vivaldi take it from the Chrome Web Store, Firefox from addons.mozilla.org. For a browser that can't use its store, it also comes with DDM, in the <x1/> folder where DDM is installed, and as its own download with every release. Until a browser's extension has reached DDM, DDM's <g2>Add Dannex Download Manager to your browser</g2> window opens at each start (and from the setup's last page, <g3>Add Dannex Download Manager to my browser</g3>): it lists the browsers it found, and <g4>Add the extension</g4> opens its page in the store (Firefox: on addons.mozilla.org). <g5>Don't ask again</g5> stops the window.",
+   "text": "사용하는 브라우저마다 아래와 같이 확장 프로그램을 추가하세요. Chrome, Edge, Brave, Opera, Vivaldi는 Chrome 웹 스토어에서, Firefox는 addons.mozilla.org에서 받습니다. 스토어를 사용할 수 없는 브라우저를 위해 확장 프로그램은 DDM과 함께 제공되며, DDM이 설치된 <x1/> 폴더에 있고, 각 릴리스마다 별도의 다운로드 파일로도 제공됩니다. 브라우저의 확장 프로그램이 DDM에 전달되기 전까지는 DDM을 시작할 때마다 <g2>브라우저에 Dannex Download Manager 추가</g2> 창이 열립니다(설치 마지막 페이지의 <g3>내 브라우저에 Dannex Download Manager 추가</g3>에서도 열 수 있습니다). 이 창에는 찾은 브라우저 목록이 표시되며, <g4>확장 프로그램 추가</g4>를 누르면 스토어의 해당 페이지가 열립니다(Firefox는 addons.mozilla.org). <g5>다시 묻지 않음</g5>을 선택하면 이 창이 더 이상 표시되지 않습니다."
   },
   "b2b51df25d862612": {
    "source": "Getting started →",

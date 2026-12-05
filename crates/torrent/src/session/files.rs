@@ -82,7 +82,8 @@ impl Torrents {
 
     /// Change which files are downloaded, running, paused or checking. A file ticked now gets
     /// its own file with what its neighbours' pieces brought of it; one unticked now leaves the
-    /// folder when DDM made it and none of its own pieces is there (`parking`).
+    /// folder when DDM made it and none of its own pieces is there (one with no piece of its own:
+    /// unless it is whole) (`parking`).
     pub async fn choose(&self, hash: &str, files: &HashSet<usize>) -> Result<(), TorrentError> {
         let res = self.choose_now(hash, files).await;
         self.refresh(hash);

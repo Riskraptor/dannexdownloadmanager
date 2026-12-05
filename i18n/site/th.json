@@ -6882,6 +6882,10 @@
    "source": "<g1>Then move the archives to the Recycle Bin</g1> (off by default; the Trash on macOS and Linux) — after a successful extraction only. This is also the default of a new package's <g2>Delete archives after extracting</g2>.",
    "text": "<g1>จากนั้นย้ายไฟล์เก็บถาวรไปยังถังรีไซเคิล</g1> (ปิดใช้งานโดยค่าเริ่มต้น; ถังขยะบน macOS และ Linux) — หลังจากแตกไฟล์สำเร็จเท่านั้น นี่เป็นค่าเริ่มต้นของ <g2>ลบไฟล์เก็บถาวรหลังจากแตกไฟล์</g2> ของแพ็กเกจใหม่ด้วย"
   },
+  "580f79c27bf8bf1c": {
+   "source": "<g1>A short torrent file between two others stays when unticked:</g1> a downloaded file lying wholly in pieces it shares with its neighbours (none of its own) was taken out of the folder when unticked, as if nothing of it had come; it now stays once whole.",
+   "text": "<g1>ไฟล์ทอร์เรนต์ขนาดเล็กที่อยู่ระหว่างไฟล์อื่นสองไฟล์จะยังคงอยู่เมื่อเอาเครื่องหมายออก:</g1> ไฟล์ที่ดาวน์โหลดแล้วซึ่งทั้งไฟล์อยู่ในชิ้นส่วนที่ใช้ร่วมกับไฟล์ข้างเคียง (ไม่มีชิ้นส่วนของตัวเองเลย) เคยถูกลบออกจากโฟลเดอร์เมื่อเอาเครื่องหมายออก ราวกับว่าไม่เคยมีข้อมูลของไฟล์นั้นเลย ตอนนี้ไฟล์จะยังคงอยู่ทั้งไฟล์"
+  },
   "5825a9c27ba24869": {
    "source": "<g1><g2>Keyboard shortcuts</g2></g1> — every key the main window answers, and screen readers.",
    "text": "<g1><g2>แป้นพิมพ์ลัด</g2></g1> — ทุกปุ่มที่หน้าต่างหลักตอบสนอง และโปรแกรมอ่านหน้าจอ"

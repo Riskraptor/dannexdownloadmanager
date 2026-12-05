@@ -228,6 +228,9 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
   a torrent's folder, could bring it back without some of the pieces it had, and a downloaded
   file unticked then was taken out of the folder as if nothing of it had come. What the torrent
   has is now taken from the torrent itself, not from its saved copy, which lags behind.
+- **A short torrent file between two others stays when unticked:** a downloaded file lying
+  wholly in pieces it shares with its neighbours (none of its own) was taken out of the folder
+  when unticked, as if nothing of it had come; it now stays once whole.
 ### Dannex Player
 
 - **Every button works:** Pause, Play, Previous, Next, Back and Forward 10 s, Mute, Speed, Full
