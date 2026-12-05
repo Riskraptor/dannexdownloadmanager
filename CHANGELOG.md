@@ -3,15 +3,6 @@
 Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 `.github/workflows/release.yml`).
 
-## [Unreleased]
-
-### Fixed
-
-- **No freeze on older Intel graphics while a window opens:** DDM makes each window hidden and
-  shows it a moment later; drawing it while hidden waited for the screen, and some older
-  graphics drivers (Intel HD Graphics 3000) waited there for good, so DDM stopped responding as
-  Download complete opened. A hidden window no longer waits for the screen.
-
 ## [2.3.0] - 2026-12-05
 
 ### eD2k links
@@ -240,6 +231,10 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 - **A short torrent file between two others stays when unticked:** a downloaded file lying
   wholly in pieces it shares with its neighbours (none of its own) was taken out of the folder
   when unticked, as if nothing of it had come; it now stays once whole.
+- **No freeze on older Intel graphics while a window opens:** DDM makes each window hidden and
+  shows it a moment later; drawing it while hidden waited for the screen, and some older
+  graphics drivers (Intel HD Graphics 3000) waited there for good, so DDM stopped responding as
+  Download complete opened. A hidden window no longer waits for the screen.
 ### Dannex Player
 
 - **Every button works:** Pause, Play, Previous, Next, Back and Forward 10 s, Mute, Speed, Full

@@ -1718,6 +1718,10 @@
    "source": "<g1>Better file names:</g1> a link without a name gets its file type's extension, and a page's title loses the site's name (\"Artist - Title\").",
    "text": "<g1>Lepsze nazwy plików:</g1> link bez nazwy dostaje rozszerzenie odpowiadające typowi pliku, a tytuł strony traci nazwę serwisu (\"Wykonawca - Tytuł\")."
   },
+  "15d7cb52349dafbe": {
+   "source": "Firefox 140 or later is needed. Open <g1>Dannex Download Manager on addons.mozilla.org</g1> (DDM's <g2>Add Dannex Download Manager to your browser</g2> window opens it) and click <g3>Add to Firefox</g3>: it installs for good, and Firefox keeps it updated. Zen and LibreWolf install it from the same page.",
+   "text": "Potrzebny jest Firefox 140 lub nowszy. Otwórz <g1>Dannex Download Manager na addons.mozilla.org</g1> (okno DDM <g2>Dodaj Dannex Download Manager do przeglądarki</g2> otwiera tę stronę) i kliknij <g3>Dodaj do Firefoxa</g3>. Rozszerzenie zainstaluje się na stałe, a Firefox będzie je automatycznie aktualizował. Zen i LibreWolf instalują je z tej samej strony."
+  },
   "15dc173670c614b5": {
    "source": "<g1>Explore pages on</g1>: <g2>The same host</g2> (the default; <x3/> or not), <g4>The same domain and its subdomains</g4> (<x5/>, <x6/>), or <g7>Any site</g7>.",
    "text": "<g1>Przeglądaj strony na</g1>: <g2>Ten sam host</g2> (domyślnie; <x3/> lub nie), <g4>Ta sama domena i jej poddomeny</g4> (<x5/>, <x6/>) albo <g7>Dowolna witryna</g7>."
@@ -11677,6 +11681,10 @@
   "92fe9e671a3616e6": {
    "source": "DDM opens <g1>Download a gallery</g1> instead of downloading the page as a file. The first time, click <g2>Install the gallery helper</g2>.",
    "text": "DDM otwiera <g1>Pobierz galerię</g1> zamiast pobierać stronę jako plik. Za pierwszym razem kliknij <g2>Zainstaluj program pomocniczy galerii</g2>."
+  },
+  "930ee0ee3654ba74": {
+   "source": "<g1>No freeze on older Intel graphics while a window opens:</g1> DDM makes each window hidden and shows it a moment later; drawing it while hidden waited for the screen, and some older graphics drivers (Intel HD Graphics 3000) waited there for good, so DDM stopped responding as Download complete opened. A hidden window no longer waits for the screen.",
+   "text": "<g1>Brak zawieszania się na starszych kartach graficznych Intel podczas otwierania okna:</g1> DDM tworzy każde okno jako ukryte i pokazuje je chwilę później. Rysowanie ukrytego okna czekało na ekran, a niektóre starsze sterowniki kart graficznych (Intel HD Graphics 3000) czekały tam bez końca, więc DDM przestawał reagować przy otwieraniu okna Pobieranie zakończone. Ukryte okno już nie czeka na ekran."
   },
   "930feb0e4574a769": {
    "source": "Start a video download",

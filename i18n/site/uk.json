@@ -11682,6 +11682,10 @@
    "source": "DDM opens <g1>Download a gallery</g1> instead of downloading the page as a file. The first time, click <g2>Install the gallery helper</g2>.",
    "text": "DDM відкриває <g1>Завантажити галерею</g1> замість завантаження сторінки як файлу. Уперше натисніть <g2>Установити помічник для галерей</g2>."
   },
+  "930ee0ee3654ba74": {
+   "source": "<g1>No freeze on older Intel graphics while a window opens:</g1> DDM makes each window hidden and shows it a moment later; drawing it while hidden waited for the screen, and some older graphics drivers (Intel HD Graphics 3000) waited there for good, so DDM stopped responding as Download complete opened. A hidden window no longer waits for the screen.",
+   "text": "<g1>Зависання на старій графіці Intel під час відкриття вікна:</g1> DDM створює кожне вікно прихованим і показує його трохи згодом. Малювання прихованого вікна очікувало на екран, а деякі старі драйвери графіки (Intel HD Graphics 3000) чекали там безкінечно, тому DDM переставав відповідати під час відкриття вікна «Завантаження завершено». Приховане вікно більше не чекає на екран."
+  },
   "930feb0e4574a769": {
    "source": "Start a video download",
    "text": "Розпочати завантаження відео"

@@ -11682,6 +11682,10 @@
    "source": "DDM opens <g1>Download a gallery</g1> instead of downloading the page as a file. The first time, click <g2>Install the gallery helper</g2>.",
    "text": "DDM เปิด<g1>ดาวน์โหลดแกลเลอรี</g1>แทนการดาวน์โหลดหน้าเป็นไฟล์ ครั้งแรกให้คลิก<g2>ติดตั้งตัวช่วยแกลเลอรี</g2>"
   },
+  "930ee0ee3654ba74": {
+   "source": "<g1>No freeze on older Intel graphics while a window opens:</g1> DDM makes each window hidden and shows it a moment later; drawing it while hidden waited for the screen, and some older graphics drivers (Intel HD Graphics 3000) waited there for good, so DDM stopped responding as Download complete opened. A hidden window no longer waits for the screen.",
+   "text": "<g1>ไม่ค้างบนกราฟิก Intel รุ่นเก่าขณะเปิดหน้าต่าง:</g1> DDM สร้างหน้าต่างแบบซ่อนไว้ก่อน แล้วค่อยแสดงหน้าต่างในอีกไม่กี่วินาทีต่อมา ก่อนหน้านี้การวาดหน้าต่างที่ซ่อนอยู่ต้องรอหน้าจอ และไดรเวอร์กราฟิกรุ่นเก่าบางรุ่น (Intel HD Graphics 3000) จะรอค้างอยู่ตรงนั้นตลอดไป ทำให้ DDM หยุดตอบสนองขณะเปิด “ดาวน์โหลดเสร็จสมบูรณ์” ตอนนี้หน้าต่างที่ซ่อนอยู่จะไม่รอหน้าจอแล้ว"
+  },
   "930feb0e4574a769": {
    "source": "Start a video download",
    "text": "เริ่มดาวน์โหลดวิดีโอ"

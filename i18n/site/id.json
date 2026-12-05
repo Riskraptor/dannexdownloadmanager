@@ -11686,6 +11686,10 @@
    "source": "DDM opens <g1>Download a gallery</g1> instead of downloading the page as a file. The first time, click <g2>Install the gallery helper</g2>.",
    "text": "DDM membuka <g1>Unduh galeri</g1> alih-alih mengunduh halaman sebagai file. Pada kali pertama, klik <g2>Pasang pembantu galeri</g2>."
   },
+  "930ee0ee3654ba74": {
+   "source": "<g1>No freeze on older Intel graphics while a window opens:</g1> DDM makes each window hidden and shows it a moment later; drawing it while hidden waited for the screen, and some older graphics drivers (Intel HD Graphics 3000) waited there for good, so DDM stopped responding as Download complete opened. A hidden window no longer waits for the screen.",
+   "text": "<g1>Tidak ada pembekuan pada grafis Intel lama saat jendela dibuka:</g1> DDM membuat setiap jendela dalam keadaan tersembunyi lalu menampilkannya sebentar kemudian; menggambar jendela saat tersembunyi menunggu layar, dan beberapa driver grafis lama (Intel HD Graphics 3000) menunggu di sana tanpa henti, sehingga DDM berhenti merespons saat jendela Unduhan selesai dibuka. Jendela tersembunyi tidak lagi menunggu layar."
+  },
   "930feb0e4574a769": {
    "source": "Start a video download",
    "text": "Mulai unduhan video"

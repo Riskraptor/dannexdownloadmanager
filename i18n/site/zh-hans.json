@@ -11686,6 +11686,10 @@
    "source": "DDM opens <g1>Download a gallery</g1> instead of downloading the page as a file. The first time, click <g2>Install the gallery helper</g2>.",
    "text": "DDM 会打开<g1>下载图库</g1>，而不是把页面当作文件下载。第一次使用时，请点击<g2>安装图库帮助程序</g2>。"
   },
+  "930ee0ee3654ba74": {
+   "source": "<g1>No freeze on older Intel graphics while a window opens:</g1> DDM makes each window hidden and shows it a moment later; drawing it while hidden waited for the screen, and some older graphics drivers (Intel HD Graphics 3000) waited there for good, so DDM stopped responding as Download complete opened. A hidden window no longer waits for the screen.",
+   "text": "<g1>旧款 Intel 显卡在打开窗口时会卡死：</g1>DDM 会先隐藏地创建每个窗口，稍后再显示。隐藏状态下绘制窗口时需要等待屏幕，而部分旧款显卡驱动（Intel HD Graphics 3000）会一直等待下去，导致 DDM 在打开“下载完成”窗口时失去响应。隐藏窗口现在不再等待屏幕。"
+  },
   "930feb0e4574a769": {
    "source": "Start a video download",
    "text": "开始视频下载"

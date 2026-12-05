@@ -5422,6 +5422,10 @@
    "source": "<g1>Symbols.</g1> Release builds keep line tables (<x2/>), but no download includes the debug info. CI turns it into <x3/> (<x4/>, using Mozilla's <x5/>), published beside the release's other files. The report window fetches the zip for its own version when a stack shows bare addresses.",
    "text": "<g1>シンボル。</g1> リリースビルドには行テーブル（<x2/>）が含まれますが、デバッグ情報はダウンロードに含まれません。CIはデバッグ情報を<x3/>（<x4/>、Mozillaの<x5/>を使用）に変換し、リリース版の他のファイルとともに公開します。スタックにアドレスだけが表示されている場合、レポートウィンドウはそのバージョン用のzipファイルを取得します。"
   },
+  "45eb4b346fcdf55a": {
+   "source": "Under the switch, DDM says which app opens eD2k links now. When you asked for DDM and another app took them since, <g1>Make DDM the default</g1> asks again. Unticking it gives them back: what points at DDM goes, another program's entries stay. DDM never takes them back from another app by itself.",
+   "text": "スイッチの下には、現在 eD2k リンクを開くアプリが DDM に表示されます。DDM を選んだあとに別のアプリが eD2k リンクを開くようになっている場合は、<g1>DDM を既定に設定</g1>を押すと再び確認されます。チェックを外すと、リンクの割り当てを元に戻せます。DDM の割り当てだけが削除され、他のプログラムの割り当ては残ります。DDM が他のアプリから自動的にリンクを取り戻すことはありません。"
+  },
   "460a4a4a7f6d305e": {
    "source": "DDM keeps Internet Download Manager's compact sizes. On a large or high-resolution screen, choose <g1>View → Interface size</g1> (110 %, 115 %, 120 %, 125 %, 150 %, 175 % or 200 %), or press <g2>Ctrl +</g2> and <g3>Ctrl −</g3> in any DDM window, as in a browser; <g4>Ctrl 0</g4> goes back to 100 %. Every window follows at once, and DDM starts at that size next time. It comes on top of Windows' own display scale (<g5>Settings → System → Display → Scale</g5>).",
    "text": "DDM は Internet Download Manager のコンパクトなサイズを維持しています。大画面または高解像度画面では、<g1>表示 → インターフェイスのサイズ</g1> (110 %、115 %、120 %、125 %、150 %、175 %、または 200 %) を選択するか、ブラウザーと同様に、DDM の任意のウィンドウで <g2>Ctrl +</g2> および <g3>Ctrl −</g3> を押します。<g4>Ctrl 0</g4> で 100 % に戻ります。すべてのウィンドウがすぐに追従し、次回 DDM を起動したときにそのサイズで表示されます。これは、Windows 独自の表示スケール (<g5>設定 → システム → ディスプレイ → 拡大/縮小</g5>) の上に適用されます。"
@@ -11681,6 +11685,10 @@
   "92fe9e671a3616e6": {
    "source": "DDM opens <g1>Download a gallery</g1> instead of downloading the page as a file. The first time, click <g2>Install the gallery helper</g2>.",
    "text": "DDM は、ページをファイルとしてダウンロードする代わりに<g1>ギャラリーをダウンロード</g1>を開きます。初回は<g2>ギャラリー ヘルパーをインストール</g2>をクリックします。"
+  },
+  "930ee0ee3654ba74": {
+   "source": "<g1>No freeze on older Intel graphics while a window opens:</g1> DDM makes each window hidden and shows it a moment later; drawing it while hidden waited for the screen, and some older graphics drivers (Intel HD Graphics 3000) waited there for good, so DDM stopped responding as Download complete opened. A hidden window no longer waits for the screen.",
+   "text": "<g1>古い Intel グラフィックスでウィンドウを開く間に固まる問題を修正:</g1> DDM は各ウィンドウを非表示で作成し、少し後に表示します。非表示のまま描画すると画面の準備を待つ仕様でしたが、一部の古いグラフィックス ドライバー (Intel HD Graphics 3000) ではそこで待ち続けてしまい、「ダウンロード完了」を開いたときに DDM が応答しなくなっていました。非表示のウィンドウは画面の準備を待たないようになりました。"
   },
   "930feb0e4574a769": {
    "source": "Start a video download",

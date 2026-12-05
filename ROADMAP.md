@@ -6,17 +6,12 @@ changes are in [CHANGELOG.md](CHANGELOG.md). Ideas and bug reports are welcome i
 
 ✅ done · 🔄 being built · 📋 planned · 🔍 looking into it
 
-## Next
+## Dannex 2.3.0
 
 ### Done
 
 - ✅ **No freeze on older Intel graphics as a window opens** (#10): a window made hidden no
   longer waits for the screen when it's drawn.
-
-## Dannex 2.3.0
-
-### Done
-
 - ✅ Save part of a video: From / To under the qualities in Download video (and `video-get
   --section`), cut at the keyframes or exactly, the file name marked with the part
 - ✅ Live broadcasts recorded from their start or from now, the progress window showing how long;

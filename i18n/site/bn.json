@@ -11686,6 +11686,10 @@
    "source": "DDM opens <g1>Download a gallery</g1> instead of downloading the page as a file. The first time, click <g2>Install the gallery helper</g2>.",
    "text": "DDM পৃষ্ঠাটি ফাইল হিসেবে ডাউনলোড করার বদলে <g1>একটি গ্যালারি ডাউনলোড করুন</g1> খোলে। প্রথমবার <g2>গ্যালারি সহায়ক ইনস্টল করুন</g2>-এ ক্লিক করুন।"
   },
+  "930ee0ee3654ba74": {
+   "source": "<g1>No freeze on older Intel graphics while a window opens:</g1> DDM makes each window hidden and shows it a moment later; drawing it while hidden waited for the screen, and some older graphics drivers (Intel HD Graphics 3000) waited there for good, so DDM stopped responding as Download complete opened. A hidden window no longer waits for the screen.",
+   "text": "<g1>পুরনো Intel গ্রাফিক্সে উইন্ডো খোলার সময় থেমে যাওয়া বন্ধ:</g1> DDM প্রতিটি উইন্ডো লুকানো অবস্থায় তৈরি করে এবং কিছুক্ষণ পরে দেখায়। লুকানো অবস্থায় উইন্ডো আঁকতে স্ক্রিনের জন্য অপেক্ষা করতে হতো, আর কিছু পুরনো গ্রাফিক্স ড্রাইভার (Intel HD Graphics 3000) সেখানে স্থায়ীভাবে অপেক্ষা করত। ফলে “ডাউনলোড সম্পূর্ণ” খোলার সময় DDM সাড়া দেওয়া বন্ধ করে দিত। এখন লুকানো উইন্ডো আর স্ক্রিনের জন্য অপেক্ষা করে না।"
+  },
   "930feb0e4574a769": {
    "source": "Start a video download",
    "text": "একটি ভিডিও ডাউনলোড শুরু করুন"

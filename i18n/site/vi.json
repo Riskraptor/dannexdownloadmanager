@@ -11686,6 +11686,10 @@
    "source": "DDM opens <g1>Download a gallery</g1> instead of downloading the page as a file. The first time, click <g2>Install the gallery helper</g2>.",
    "text": "DDM mở <g1>Tải xuống thư viện ảnh</g1> thay vì tải trang xuống như một tệp. Lần đầu tiên, hãy bấm <g2>Cài trình trợ giúp thư viện ảnh</g2>."
   },
+  "930ee0ee3654ba74": {
+   "source": "<g1>No freeze on older Intel graphics while a window opens:</g1> DDM makes each window hidden and shows it a moment later; drawing it while hidden waited for the screen, and some older graphics drivers (Intel HD Graphics 3000) waited there for good, so DDM stopped responding as Download complete opened. A hidden window no longer waits for the screen.",
+   "text": "<g1>Không bị treo trên card đồ họa Intel đời cũ khi mở cửa sổ:</g1> DDM tạo từng cửa sổ ở trạng thái ẩn rồi hiển thị sau một lúc ngắn. Việc vẽ cửa sổ khi đang ẩn từng phải chờ màn hình, và một số trình điều khiển đồ họa đời cũ (Intel HD Graphics 3000) chờ mãi ở đó, khiến DDM ngừng phản hồi khi cửa sổ Tải xuống hoàn tất mở ra. Giờ cửa sổ đang ẩn không còn phải chờ màn hình nữa."
+  },
   "930feb0e4574a769": {
    "source": "Start a video download",
    "text": "Bắt đầu tải xuống video"
