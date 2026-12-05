@@ -445,6 +445,7 @@ pub fn schema() -> serde_json::Value {
     let _ = generator.subschema_for::<crate::phone::UploadStatus>();
     let _ = generator.subschema_for::<crate::phone::NoSpace>();
     let _ = generator.subschema_for::<crate::phone::OutboxItem>();
+    let _ = generator.subschema_for::<crate::phone::UploadAnswer>();
     let _ = generator.subschema_for::<ErrorAnswer>();
     let _ = generator.subschema_for::<VideoLookupAnswer>();
     let _ = generator.subschema_for::<SearchAnswer>();

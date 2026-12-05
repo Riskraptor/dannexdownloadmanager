@@ -311,12 +311,16 @@ pub struct Settings {
     /// The relay it uses: "" iroh's public ones, else a relay's URL (one of the user's own).
     pub remote_relay: String,
     /// Where files from paired phones go: "" the download folder sorted into category folders,
-    /// as a download is; "ask" asked each time; else that folder.
+    /// as a download is; "ask" asked each time; "per-phone" the download folder, in a folder of
+    /// each phone's name; else that folder.
     pub phone_files: String,
     /// The folder chosen last when asked.
     pub phone_files_last: String,
     /// A paired device's own folder for its files (its id → the folder), before `phone_files`.
     pub phone_folders: std::collections::BTreeMap<String, String>,
+    /// Ask before taking a file from a phone that is very large (4 GB or more) or would leave its
+    /// drive nearly full (Options → Remote → Files and reach). On by default.
+    pub phone_ask_big: bool,
     /// After a download (beyond IDM, crate::after): what each category's downloads, or one
     /// download, are converted to and sent to once finished, and how.
     pub after: crate::after::Rules,

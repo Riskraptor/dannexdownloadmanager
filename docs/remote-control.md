@@ -65,6 +65,57 @@ A video's page (YouTube, Vimeo, TikTok…) asks which quality: **Best quality**,
 **720p**, **480p**, **Audio (MP3)**, **Audio (original)**, or **Choose on the computer** (DDM's
 Download video window opens there). Tick **Always use this for videos** to stop being asked.
 
+## Files between your phone and the computer
+
+DDM's phone app sends files to the computer (one, several at once, or a folder as a folder), and
+the computer sends files, folders and links to the phone. On the computer, every moment of it is
+named, so nothing ever looks stuck.
+
+**A file coming from the phone** opens its own window, like a download's progress window (above
+your other windows, without taking the keyboard), and the tray says "Pixel is sending you a
+file". The window follows it:
+
+- **Waiting for Pixel to start**: the phone announced it; its first bytes haven't come yet.
+- **Receiving from Pixel**: how far (a bar and a percentage), how fast, how long is left, and how
+  it comes: **over the local network** (the same Wi-Fi or cable, straight to the computer: the
+  fastest, so a phone at home is best sent from there), **directly over the internet**, or
+  **through a relay** (from anywhere, below).
+- **No bytes from Pixel for 40 sec**: and why that is likely: on the same network, the phone's
+  screen is off or DDM asleep on it, or it left the Wi-Fi or went out of range; from anywhere, it
+  lost its connection or changed network (Wi-Fi to mobile data). What to do: open DDM on the phone
+  and keep it open until the file is in. Nothing needs doing on the computer: it goes on by itself
+  when the phone is back, and nothing is lost (what came is kept for a week, even across a
+  restart).
+- **Checking...**: every byte came; DDM checks it (its SHA-256, against the phone's own when the
+  phone gives it: a file that came damaged is dropped, the window says so, and the phone sends it
+  again).
+- **Saved in Video**: with **Open**, **Show in folder** and **Change folder...**. The file is in
+  the list as a finished download "From Pixel", and the tray says so.
+
+**Hide** keeps it coming without its window (it opens again once the file is saved); **Cancel**
+stops it and deletes what came. Files sent together share one window: "3 of 12 files".
+
+**Phones**, in the Categories tree, shows all of it in the list's place: your paired phones, each
+**here** (DDM is open on it) or **away since** when; what is coming from them; what you sent them;
+and **What the phones sent**, every file each phone sent, with **Open**, **Show in folder**, **Send
+back** and **Forget**.
+
+**Where files from phones go**: **Options → Remote → Files and reach**: the download folder sorted
+into category folders (the default), **a folder per phone** (the download folder, in a folder of
+each phone's name), one folder, or asked each time; and each phone may have its own folder. A
+folder sent as a folder keeps its folders there. **Ask before a file over 4 GB or one that nearly
+fills the drive** (on by default): DDM asks "Pixel wants to send you movie.mkv (9 GB)" with **Take
+it** or **Refuse** (in the Phones view too), and the phone waits for the answer. A file that can't
+fit at all is refused at once, with how much room it needs.
+
+**Sending to the phone**: right-click a download → **Send to** → the phone's name (a torrent's or a
+gallery's folder goes as a folder), or **Phones → Send files...** / **Send a folder...**. When the
+phone can't take it now, DDM says so first: "Pixel is away since 14:02. It gets the file when it's
+back: DDM keeps it for a week", with **Send anyway** or **Cancel**; while the remote control is
+off, **Turn on and send**. Each file sent says how it is going: **Waiting for Pixel**, **Sending,
+45%**, **Delivered** (every byte went), **Saved on the phone** (the phone said so), with **Cancel**
+(that phone no longer gets it) and **Send again**.
+
 ## Share from other apps
 
 Send a link from any app on the phone (YouTube, the browser, WhatsApp) straight to DDM: **⋮ →
@@ -185,7 +236,7 @@ device got when it paired (`Authorization: Bearer …`):
 | `POST /api/act`, `POST /api/queue` | Pauses, starts, removes downloads; starts and stops queues |
 | `GET /api/file/{id}` | A download's file (`id` as `/api/list` gives it), to play or save |
 | `POST /api/node` `{"node"}` | The device's iroh NodeId, for reach from anywhere: `{"node"}` DDM's own |
-| `POST /api/upload` `{"name","size","mime"}` | Sends the computer a file: an `UploadStatus` |
+| `POST /api/upload` `{"name","size","mime","folder","batch","batch_files","sha256"}` | Sends the computer a file: an `UploadStatus` (the last four optional) |
 | `PUT /api/upload/{id}` | A piece of it (`Content-Range: bytes a-b/size`), any order |
 | `GET /api/upload/{id}`, `DELETE` | What came (`have`); cancels |
 | `GET /api/outbox` | What the computer sent this device: `[OutboxItem]` |
@@ -194,40 +245,57 @@ device got when it paired (`Authorization: Bearer …`):
 | `POST /api/forget` | Unpairs the device |
 
 The JSON shapes are in [automation-api.schema.json](automation-api.schema.json) (`UploadStart`,
-`UploadStatus`, `NoSpace`, `OutboxItem`, `FileAnswer`).
+`UploadStatus`, `NoSpace`, `OutboxItem`, `UploadAnswer`, `FileAnswer`).
 
 **Files to the computer.** `POST /api/upload` with the file's name (a name only: no folder is
 ever taken from the phone) and size answers an `UploadStatus` (`id`, `have`: the parts it holds,
-`start-end` inclusive, comma separated). Send the rest in `PUT /api/upload/{id}` pieces with
+`start-end` inclusive, comma separated; `via`: how the request came, `local`, `direct` or
+`relay`). Optional: `folder`, the folder it is in when a folder is sent as a folder, relative and
+starting with its name (`Trip/Day 1`; each part is cleaned as a name is, `..` and drives are
+dropped), kept so on the computer; `batch` and `batch_files`, the phone's own id for files sent
+together and how many they are ("3 of 12 files"); `sha256`, the file's SHA-256 in hex, checked
+once it is whole. Send the rest in `PUT /api/upload/{id}` pieces with
 `Content-Range: bytes a-b/size`, in any order, each written to the disk as it comes; after a
 drop, `GET /api/upload/{id}` (or the same `POST` again) says what came, and only the rest is sent.
-The last piece answers `complete: true` and `saved_in` (the name of the folder it is in on the
-computer, never a path: "Saved on WORK-PC in Downloads"); the file is then in the list on the
+The last piece answers `complete: true`, `saved_in` (the name of the folder it is in on the
+computer, never a path: "Saved on WORK-PC in Downloads") and `sha256` (the file's, as the
+computer read it, for the phone to compare); the file is then in the list on the
 computer, as a finished download "From <phone>", and DDM says so (Open, Show in folder, Change
 folder...). It goes where Options → Remote →
 Files and reach says: the download folder sorted into category folders (the default), one
 folder, or asked each time (it waits in the download folder until then), or that device's own
 folder; a folder that can't take it never stops a transfer (the file goes to the download folder,
 and DDM says so). Errors: `507 {"why":"no-space","need","free"}` (not enough room: free some, or
-choose another folder on the computer), `413 too-large` (over 1 TiB), `429 too-many-uploads`
+choose another folder on the computer), `503 waiting-for-ok` with `Retry-After` (a very large file,
+or one that would nearly fill the drive: the person at the computer is asked, and the answer
+waited for 8 s; post again later, or at once on `event: upload-answer`), `403 refused` (they said
+no; for half an hour), `422 checksum-mismatch` (the file came whole but isn't the one whose
+`sha256` was given: what came is dropped, `have` is empty, send it all again), `413 too-large`
+(over 1 TiB), `429 too-many-uploads`
 (16 unfinished from one device), `416 bad-range` (a piece outside the file), `400 cut-short` /
 `longer-than-its-range` (the piece's bytes didn't match its range: what fit is kept), `404
 no-such-upload`. An unfinished upload is kept a week.
 
 **Files and links to the phone.** Right-click a download → Send to → Phone (every paired phone) or a phone by its name, or Tasks → Send to phone...:
 the item waits in the device's outbox until the device says it has it. `GET /api/outbox` lists
-`{id, name, kind: "file"|"link", size, mime, url}`; a file is `GET /api/outbox/{id}` (ranges, so a
+`{id, name, kind: "file"|"link", size, mime, url, folder}` (`folder`: a file of a folder sent as a
+folder, the folder it is in, starting with its name: `Photos/2024`); a file is `GET
+/api/outbox/{id}` (ranges, so a
 phone that lost the network goes on where it was); a link is downloaded by the phone itself.
-`DELETE /api/outbox/{id}` acknowledges it: DDM shows it received. Items are kept a week; a phone
-that is away gets them when it comes back, and DDM can send one again. The page's list
-(`GET /api/list`'s `sent`) offers the same files under the same ids, for a browser to save; a
+`DELETE /api/outbox/{id}` acknowledges it: DDM shows it saved on the phone (once every byte went,
+before that, it shows it delivered). Items are kept a week; a phone that is away gets them when it
+comes back, and DDM can send one again, or take it back (it leaves that phone's outbox). The page's
+list (`GET /api/list`'s `sent`) offers the same files under the same ids, for a browser to save; a
 device that asks for its outbox or its events (the phone app) is no longer offered them there, so
 it takes each file once.
 
 **Events.** `GET /api/events` stays open while the app runs (`text/event-stream`): `event:
 outbox` with the device's whole outbox (at once, and when it changes), `event: list` with the
 list as `GET /api/list` gives it (when it changed, at most once a second), `event: upload` with
-an `UploadStatus` that became complete, and `event: ping` every 15 s. Nothing needs polling.
+an `UploadStatus` that became complete, `event: upload-answer` with an `UploadAnswer` (`{name,
+size, ok}`: the person answered whether to take a file), and `event: ping` every 15 s. Nothing
+needs polling. While it is open the phone counts as here (Send to phone sends at once); once it
+closes, DDM says the phone is away since then.
 
 ### Reach from anywhere: the contract
 

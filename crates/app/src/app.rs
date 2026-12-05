@@ -71,7 +71,10 @@ mod answers;
 mod beside;
 mod file_answer;
 mod phone_files;
+mod phone_transfers;
+mod phones_view;
 pub(crate) use self::phone_files::writable as phone_folder_writable;
+pub(crate) use self::phone_files::{ASK as PHONE_ASK, PER_PHONE as PHONE_PER_PHONE};
 mod import_export;
 mod incoming;
 mod lan_boost;
@@ -137,4 +140,7 @@ pub(crate) enum View {
     Library,
     /// Torrent search (crate::search) in the list's place; never saved, as the Library.
     Search,
+    /// Files between the paired phones and this computer (app/phones_view.rs) in the list's
+    /// place; never saved, as the Library.
+    Phones,
 }

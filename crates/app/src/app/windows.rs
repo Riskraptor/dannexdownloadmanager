@@ -125,6 +125,14 @@ impl App {
             "library" => self.library_show(tab),
             // search:sample (made-up results, nothing asked of the network), :setup.
             "search" => self.search_show(tab),
+            // The Phones view (app/phones_view.rs); phones:send (off the screens) sends
+            // MDM_TEST_SEND_FILES to the first phone that is away, whose question shows.
+            "phones" => {
+                self.view = View::Phones;
+                if tab == "send" && crate::offscreen() {
+                    self.phones_test_send();
+                }
+            }
             // Find subtitles with a made-up film (subtitles:sample, :searching, :done, :none,
             // :account), nothing asked of the network.
             "subtitles" => crate::subfind::show_named(tab, &self.rt, ctx),

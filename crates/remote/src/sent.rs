@@ -4,7 +4,9 @@
 //! file, for a week. The browser's download asks for parts of it (HTTP ranges), so a phone that
 //! loses the network goes on where it was. DDM's phone app gets them as its outbox
 //! (`/api/outbox`): files and links, to every paired device or one, kept until it says it has
-//! them; how each send is going (waiting, sending, received) is what the app shows ([`Sent::sends`]).
+//! them; how each send is going is what the app shows ([`Sent::sends`]): waiting for the phone,
+//! sending (how far), delivered (every byte went), saved on the phone (it said so), each
+//! cancellable per phone. A folder is sent as a folder: each of its files with the folder it is in.
 
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
@@ -15,8 +17,8 @@ use serde::{Deserialize, Serialize};
 pub const KEPT: Duration = Duration::from_secs(7 * 24 * 3600);
 /// A send whose bytes moved this lately is going on.
 const SENDING_FOR: Duration = Duration::from_secs(10);
-/// The most files offered at once (the oldest leave first).
-const MAX_OFFERS: usize = 50;
+/// The most files offered at once (the oldest leave first; a folder's files count one by one).
+const MAX_OFFERS: usize = 2000;
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct Offer {
@@ -37,6 +39,15 @@ pub struct Offer {
     /// A link for the device to download itself (no file then).
     #[serde(default)]
     pub link: Option<String>,
+    /// The devices every byte of it went to (they haven't said they saved it yet).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    delivered: Vec<String>,
+    /// The devices it was taken back from (Cancel): no longer offered to them.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    dropped: Vec<String>,
+    /// A file of a folder sent as a folder: the folder it is in (`Photos/2024`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub folder: Option<String>,
 }
 
 /// How a send to one device is going.
@@ -46,7 +57,9 @@ pub enum Going {
     Waiting,
     /// Its bytes are moving: this far, of its size.
     Sending(u64, u64),
-    /// The device said it has it.
+    /// Every byte went; the device hasn't said it saved it yet.
+    Delivered,
+    /// The device said it has it (saved on the phone).
     Received,
 }
 
@@ -60,6 +73,10 @@ pub struct SendView {
     /// The device's id.
     pub device: String,
     pub going: Going,
+    pub size: u64,
+    pub folder: Option<String>,
+    /// When it was sent (or sent again), Unix seconds.
+    pub at: u64,
 }
 
 /// What a paired device is shown of an offer.
@@ -147,6 +164,17 @@ impl Sent {
 
     /// Offer the file at `path` to device `to` (None: every paired device): its id.
     pub fn add_to(&mut self, path: &Path, name: &str, to: Option<&str>) -> std::io::Result<String> {
+        self.add_in(path, name, to, None)
+    }
+
+    /// Offer the file at `path`, in `folder` of a folder sent as a folder, to device `to`.
+    pub fn add_in(
+        &mut self,
+        path: &Path,
+        name: &str,
+        to: Option<&str>,
+        folder: Option<&str>,
+    ) -> std::io::Result<String> {
         let meta = std::fs::metadata(path)?;
         if !meta.is_file() {
             return Err(std::io::Error::other("not a file"));
@@ -162,6 +190,9 @@ impl Sent {
             done: Vec::new(),
             to: to.map(str::to_owned),
             link: None,
+            delivered: Vec::new(),
+            dropped: Vec::new(),
+            folder: folder.map(str::to_owned),
         });
         self.prune();
         self.save();
@@ -181,6 +212,9 @@ impl Sent {
             done: Vec::new(),
             to: to.map(str::to_owned),
             link: Some(url.chars().take(8192).collect()),
+            delivered: Vec::new(),
+            dropped: Vec::new(),
+            folder: None,
         });
         self.prune();
         self.save();
@@ -192,7 +226,9 @@ impl Sent {
         device: &'a str,
     ) -> impl DoubleEndedIterator<Item = &'a Offer> + 'a {
         self.offers.iter().filter(move |o| {
-            o.to.as_deref().is_none_or(|t| t == device) && !o.done.iter().any(|d| d == device)
+            o.to.as_deref().is_none_or(|t| t == device)
+                && !o.done.iter().any(|d| d == device)
+                && !o.dropped.iter().any(|d| d == device)
         })
     }
 
@@ -208,6 +244,7 @@ impl Sent {
                 size: o.link.is_none().then_some(o.size),
                 mime: o.link.is_none().then(|| media_type(&o.name).to_owned()),
                 url: o.link.clone(),
+                folder: o.folder.clone(),
             })
             .collect()
     }
@@ -220,7 +257,7 @@ impl Sent {
             .map(|o| (o.path.clone(), o.name.clone()))
     }
 
-    /// Offer `id`'s bytes to `device` reached `at`.
+    /// Offer `id`'s bytes to `device` reached `at`; at its end, it is delivered (kept).
     pub fn moved(&mut self, id: &str, device: &str, at: u64) {
         let k = (id.to_owned(), device.to_owned());
         let e = self
@@ -228,12 +265,39 @@ impl Sent {
             .entry(k)
             .or_insert((0, std::time::Instant::now()));
         *e = (e.0.max(at), std::time::Instant::now());
+        if let Some(o) = self.offers.iter_mut().find(|o| o.id == id)
+            && at >= o.size
+            && !o.delivered.iter().any(|d| d == device)
+        {
+            o.delivered.push(device.to_owned());
+            self.save();
+        }
+    }
+
+    /// Take offer `id` back from `device` (Cancel): no longer offered to it; an offer for that
+    /// device alone (or whose every device it was taken back from) goes.
+    pub fn cancel(&mut self, id: &str, device: &str) {
+        if let Some(o) = self.offers.iter_mut().find(|o| o.id == id)
+            && !o.dropped.iter().any(|d| d == device)
+        {
+            o.dropped.push(device.to_owned());
+        }
+        self.offers.retain(|o| {
+            !(o.id == id
+                && o.to
+                    .as_deref()
+                    .is_some_and(|t| o.dropped.iter().any(|d| d == t)))
+        });
+        self.moved.retain(|(i, d), _| !(i == id && d == device));
+        self.save();
     }
 
     /// Send `id` again (it failed on the phone, or ran out): offered anew, to its devices.
     pub fn again(&mut self, id: &str) {
         if let Some(o) = self.offers.iter_mut().find(|o| o.id == id) {
             o.done.clear();
+            o.delivered.clear();
+            o.dropped.clear();
             o.at = now();
         }
         self.moved.retain(|(i, _), _| i != id);
@@ -252,12 +316,13 @@ impl Sent {
         self.prune();
         let mut out = Vec::new();
         for o in self.offers.iter().rev() {
-            for d in devices
-                .iter()
-                .filter(|d| o.to.as_deref().is_none_or(|t| t == *d))
-            {
+            for d in devices.iter().filter(|d| {
+                o.to.as_deref().is_none_or(|t| t == *d) && !o.dropped.iter().any(|x| x == *d)
+            }) {
                 let going = if o.done.iter().any(|x| x == d) {
                     Going::Received
+                } else if o.delivered.iter().any(|x| x == d) {
+                    Going::Delivered
                 } else {
                     match self.moved.get(&(o.id.clone(), d.clone())) {
                         Some((at, t)) if t.elapsed() < SENDING_FOR => Going::Sending(*at, o.size),
@@ -270,6 +335,9 @@ impl Sent {
                     link: o.link.is_some(),
                     device: d.clone(),
                     going,
+                    size: o.size,
+                    folder: o.folder.clone(),
+                    at: o.at,
                 });
             }
         }
@@ -517,6 +585,47 @@ mod tests {
         std::fs::remove_file(&file).unwrap();
         assert!(again.shown_to("tablet").is_empty());
         assert!(again.get(&id, &key).is_none());
+    }
+
+    /// Waiting, sending, delivered (every byte went), saved on the phone; cancelled for one
+    /// phone only; a folder's file says its folder.
+    #[test]
+    fn each_send_has_its_stage() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("a.jpg");
+        std::fs::write(&file, b"0123456789").unwrap();
+        let mut s = Sent::load(Some(dir.path().join("sent.json")));
+        let id = s.add_in(&file, "a.jpg", None, Some("Photos/2024")).unwrap();
+        let both = ["p".to_owned(), "t".to_owned()];
+        let going = |s: &mut Sent, d: &str| {
+            s.sends(&both)
+                .into_iter()
+                .find(|v| v.device == d)
+                .map(|v| v.going)
+        };
+        assert_eq!(going(&mut s, "p"), Some(Going::Waiting));
+        assert_eq!(s.outbox("p")[0].folder.as_deref(), Some("Photos/2024"));
+        s.moved(&id, "p", 4);
+        assert_eq!(going(&mut s, "p"), Some(Going::Sending(4, 10)));
+        s.moved(&id, "p", 10);
+        assert_eq!(going(&mut s, "p"), Some(Going::Delivered));
+        // Delivered is kept across a restart (the bytes went); saved once the phone says so.
+        let mut s = Sent::load(Some(dir.path().join("sent.json")));
+        assert_eq!(going(&mut s, "p"), Some(Going::Delivered));
+        s.done(&id, "p");
+        assert_eq!(going(&mut s, "p"), Some(Going::Received));
+        // Cancelled for the tablet only: no longer in its outbox, still the phone's.
+        s.cancel(&id, "t");
+        assert_eq!(going(&mut s, "t"), None);
+        assert!(s.outbox("t").is_empty());
+        assert_eq!(going(&mut s, "p"), Some(Going::Received));
+        // Sent again: to both, from the start.
+        s.again(&id);
+        assert_eq!(going(&mut s, "t"), Some(Going::Waiting));
+        // One phone's own send, cancelled: gone.
+        let one = s.add_to(&file, "a.jpg", Some("p")).unwrap();
+        s.cancel(&one, "p");
+        assert!(s.all().iter().all(|o| o.id != one));
     }
 
     #[test]

@@ -222,34 +222,28 @@ impl App {
                     self.after_send_or_plan(id, Dest::Phone);
                 }
             }
-            // One phone alone (its outbox: it takes the file when it can, from anywhere).
+            // One phone alone (its outbox: it takes the file when it can, from anywhere); a
+            // torrent's or a gallery's folder as a folder. Asked first when the phone can't take
+            // it now (away, or the remote control off: app/phone_transfers.rs).
             Act::Send(SendTo::PhoneNo(k)) => {
                 let Some(r) = self.remote.clone() else { return };
                 let Some(device) = r.devices().into_iter().nth(usize::from(k)) else {
                     return;
                 };
+                let mut paths = Vec::new();
+                let mut sent = Vec::new();
                 for id in ids {
                     let Some(item) = self.item(id) else { continue };
-                    let note = if item.status != Status::Complete {
+                    if item.status != Status::Complete {
                         // i18n: a download's log: Send to a phone was chosen before it finished; send it once it has
-                        crate::i18n::t("Not sent: it isn't finished yet").to_owned()
-                    } else {
-                        match r.offer_to(&item.dest.clone(), &device.id) {
-                            Ok(_) => crate::i18n::fmt(
-                                // i18n: a download's log: its file waits for one paired phone, which takes it when it can; {device} = the phone's name
-                                crate::i18n::t("Sent to {device}: it takes it when it can"),
-                                &[("device", &device.name)],
-                            ),
-                            Err(e) => crate::i18n::fmt(
-                                // i18n: a download's log: Send to a phone failed; {why} = the reason
-                                crate::i18n::t("Not sent: {why}"),
-                                &[("why", &e)],
-                            ),
-                        }
-                    };
-                    if let Some(item) = self.item(id) {
-                        item.note(note);
+                        item.note(crate::i18n::t("Not sent: it isn't finished yet").to_owned());
+                        continue;
                     }
+                    paths.push(item.dest.clone());
+                    sent.push(id);
+                }
+                if !paths.is_empty() {
+                    self.send_to_phone(&device.id, paths, sent);
                 }
             }
             Act::Send(SendTo::Cloud(service)) => {
@@ -357,11 +351,12 @@ impl App {
             .as_ref()
             .map(|r| r.devices())
             .unwrap_or_default();
+        // A torrent's or a gallery's folder goes as a folder.
         for (k, d) in phones.iter().take(16).enumerate() {
             send.push(I(
                 shown(&crate::i18n::isolate(&d.name)),
                 Cmd::After(Act::Send(SendTo::PhoneNo(k as u8))),
-                !files.is_empty(),
+                !chosen.is_empty(),
                 false,
             ));
         }

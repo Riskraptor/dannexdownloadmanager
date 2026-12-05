@@ -58,7 +58,10 @@ pub(crate) fn stream(inner: Arc<Inner>, device: String) -> Response {
     // task of their own, which ends when the device goes (the channel closes).
     let (tx, out) = tokio::sync::mpsc::channel::<Bytes>(64);
     let first = frame("outbox", &crate::http::outbox_json(&inner, &device));
+    // The device is here while it listens (the app says so before sending it a file).
+    let here = Listening::new(inner.clone(), device.clone());
     tokio::spawn(async move {
+        let _here = here;
         if tx.send(first).await.is_err() {
             return;
         }
@@ -88,6 +91,42 @@ pub(crate) fn stream(inner: Arc<Inner>, device: String) -> Response {
     h.insert(header::CONTENT_TYPE, "text/event-stream".parse().unwrap());
     h.insert("x-accel-buffering", "no".parse().unwrap());
     res.into_response()
+}
+
+/// A device listening (its events open): counted while it lasts (`Inner::listening`), the app
+/// woken as it comes and goes (Send to phone says whether the phone is here or away).
+struct Listening {
+    inner: Arc<Inner>,
+    device: String,
+}
+
+impl Listening {
+    fn new(inner: Arc<Inner>, device: String) -> Listening {
+        *inner
+            .listening
+            .lock()
+            .unwrap()
+            .entry(device.clone())
+            .or_default() += 1;
+        inner.sink.wake();
+        Listening { inner, device }
+    }
+}
+
+impl Drop for Listening {
+    fn drop(&mut self) {
+        let mut l = self.inner.listening.lock().unwrap();
+        if let Some(n) = l.get_mut(&self.device) {
+            *n = n.saturating_sub(1);
+            if *n == 0 {
+                l.remove(&self.device);
+            }
+        }
+        drop(l);
+        // Seen until now: "away since" counts from here.
+        self.inner.devices.lock().unwrap().touch(&self.device);
+        self.inner.sink.wake();
+    }
 }
 
 /// While anyone listens, the app's list is asked once a second and told when it changed.

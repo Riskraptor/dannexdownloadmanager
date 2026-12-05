@@ -215,6 +215,12 @@ These ship in a later version, when they're ready.
   new on the home page, every lab test on its board, an Android page with the real phone screens
   and an Android door in the menu, a page for the Library and Dannex Player, Add to Firefox beside
   Add to Chrome, and answers on speed, the phone app and Redownload
+- ✅ Files between the phone and the computer as one flow that never looks stuck: each moment
+  named in a window like a download's (waiting, receiving with speed, time left and the path,
+  stalled with why and what to do, checking, saved); a Phones node with what comes, what goes
+  (waiting, sending, delivered, saved on the phone, cancellable) and what each phone sent (Send
+  back); asked before sending to a phone that is away; checksums checked, folders as folders,
+  asked before a very large file, a folder per phone
 
 ### Being built
 

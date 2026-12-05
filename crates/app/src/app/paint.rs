@@ -619,6 +619,8 @@ impl App {
             self.library_paint(ui, outer, (o, w, h), &mut chosen);
         } else if self.view == View::Search {
             self.search_paint(ui, outer, (o, w, h), &mut chosen);
+        } else if self.view == View::Phones {
+            self.phones_paint(ui, outer, (o, w, h), &mut chosen);
         } else {
             self.paint_list(ui, outer, (o, w, h), &mut chosen);
         }

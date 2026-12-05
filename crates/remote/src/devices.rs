@@ -153,6 +153,13 @@ impl Devices {
         Some(self.list[i].clone())
     }
 
+    /// Device `id` was seen now (its events stream just ended: "away since" counts from here).
+    pub fn touch(&mut self, id: &str) {
+        if let Some(d) = self.list.iter_mut().find(|d| d.id == id) {
+            d.seen = now();
+        }
+    }
+
     /// Device `id` reaches DDM from anywhere as iroh node `node` (64 hex digits; another
     /// device's is taken from it). False for one that isn't a NodeId.
     pub fn set_node(&mut self, id: &str, node: &str) -> bool {

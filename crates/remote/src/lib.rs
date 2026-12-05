@@ -13,7 +13,10 @@
 //!   ([`certs`]), which a phone may install to trust the page and install it as an app that its
 //!   share sheet sends links to ([`share`]); plain `http://` is redirected ([`tls`]).
 //! * Files sent to the paired devices (Send to phone) are offered on their page, saved from an
-//!   address only they are given, in parts a phone resumes ([`sent`]).
+//!   address only they are given, in parts a phone resumes ([`sent`]); files they send come in
+//!   resumable pieces ([`uploads`]), followed moment by moment ([`receiving`]), asked about first
+//!   when very large ([`asks`]), remembered once saved ([`history`]); the app's side of both is
+//!   [`transfers`]'s.
 //! * Found by its name: while it listens on the local network it says so as a `_ddm._tcp`
 //!   service (mDNS), which DDM's phone app and the other DDMs find it by ([`advert`]).
 //!
@@ -22,6 +25,7 @@
 pub mod addrs;
 pub mod advert;
 pub mod aria2;
+pub mod asks;
 
 /// The SHA-256 of an authority's DER, lowercase hex: what the pairing QR code pins
 /// (`Remote::pairing_link`).
@@ -32,12 +36,15 @@ pub fn authority_pin(der: &[u8]) -> String {
 pub mod certs;
 pub mod devices;
 pub mod events;
+pub mod history;
 mod http;
 pub mod pairing;
 pub mod reach;
+pub mod receiving;
 pub mod sent;
 pub mod share;
 pub mod tls;
+pub mod transfers;
 pub mod uploads;
 
 use std::net::{IpAddr, SocketAddr};
@@ -119,8 +126,14 @@ struct Inner {
     pairing: Mutex<pairing::Pairing>,
     /// Files offered to the paired devices (Send to phone).
     sent: Mutex<sent::Sent>,
-    /// Files the paired devices send this computer.
+    /// Files the paired devices send this computer, how each is going this run, the ones the
+    /// person is asked about, and those saved.
     uploads: Mutex<uploads::Uploads>,
+    tracker: Mutex<receiving::Tracker>,
+    asks: Mutex<asks::Asks>,
+    history: Mutex<history::History>,
+    /// The devices listening to `/api/events` now (their app is open), and how many streams.
+    listening: Mutex<std::collections::HashMap<String, usize>>,
     /// What the devices listening to `/api/events` hear, and whether the list is watched for
     /// them.
     events: tokio::sync::broadcast::Sender<events::Event>,
@@ -173,6 +186,7 @@ impl Remote {
         let devices = devices::Devices::load(Some(dir.join("devices.json")));
         let sent = sent::Sent::load(Some(dir.join("sent.json")));
         let uploads = uploads::Uploads::load(Some(dir.join("uploads.json")));
+        let history = history::History::load(Some(dir.join("received.json")));
         Remote {
             inner: Arc::new(Inner {
                 rt,
@@ -184,6 +198,10 @@ impl Remote {
                 pairing: Mutex::default(),
                 sent: Mutex::new(sent),
                 uploads: Mutex::new(uploads),
+                tracker: Mutex::default(),
+                asks: Mutex::default(),
+                history: Mutex::new(history),
+                listening: Mutex::default(),
                 events: events::channel(),
                 list_watch: Mutex::new(false),
                 reach: Mutex::default(),
@@ -444,6 +462,7 @@ impl Remote {
     /// Unpair device `id`: refused from its next request on.
     pub fn remove(&self, id: &str) {
         self.inner.devices.lock().unwrap().remove(id);
+        self.inner.asks.lock().unwrap().drop_device(id);
     }
 
     /// Show a new pairing code (Pair a device).
@@ -564,6 +583,25 @@ impl Inner {
             matches!(st.status, Some(Status::Listening(_))) && st.config.on,
         );
         Inner::advertise(this, st);
+    }
+
+    /// How a request reached this computer: over the local network, or from anywhere (`over`:
+    /// the NodeId it came over) directly or through a relay.
+    fn via(&self, over: Option<&reach::ReachNode>) -> receiving::Via {
+        let Some(node) = over else {
+            return receiving::Via::Local;
+        };
+        let relayed = self
+            .reach
+            .lock()
+            .unwrap()
+            .running
+            .as_ref()
+            .and_then(|r| r.relayed(&node.0));
+        match relayed {
+            Some(false) => receiving::Via::Direct,
+            _ => receiving::Via::Relay,
+        }
     }
 
     /// This DDM's id: LAN Boost's once given, else the first half of its authority's pin.

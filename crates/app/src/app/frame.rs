@@ -245,8 +245,12 @@ impl App {
             ],
             // A grabber project's node isn't kept: a DDM from before Site grabber couldn't read
             // the settings with it.
-            Some(self.view)
-                .filter(|v| !matches!(v, View::Grabber(_) | View::Library | View::Search)),
+            Some(self.view).filter(|v| {
+                !matches!(
+                    v,
+                    View::Grabber(_) | View::Library | View::Search | View::Phones
+                )
+            }),
         );
         if (s.show_categories, s.branches, s.view) != pane {
             (s.show_categories, s.branches, s.view) = pane;

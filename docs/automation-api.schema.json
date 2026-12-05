@@ -342,6 +342,13 @@
     "OutboxItem": {
       "description": "One item the computer sent this phone (`GET /api/outbox`): a file to save, or a link to\ndownload itself.",
       "properties": {
+        "folder": {
+          "description": "A file of a folder sent as a folder: the folder it is in, relative, starting with the\nfolder's own name (`Photos/2024`), for the phone to keep it so.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "id": {
           "type": "string"
         },
@@ -1100,9 +1107,54 @@
       },
       "type": "object"
     },
+    "UploadAnswer": {
+      "description": "`event: upload-answer`: the person at the computer was asked whether to take a file (a very\nlarge one, or one that would nearly fill its drive) and answered. Taken: post it again now\n(`POST /api/upload` answered `503 waiting-for-ok` meanwhile); refused: it answers\n`403 refused`.",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "ok": {
+          "type": "boolean"
+        },
+        "size": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "name",
+        "size",
+        "ok"
+      ],
+      "type": "object"
+    },
     "UploadStart": {
       "description": "`POST /api/upload`: a file the phone sends this computer.",
       "properties": {
+        "batch": {
+          "description": "The phone's own id for files sent together (several chosen at once, a folder): the\ncomputer shows them as one (\"3 of 12 files from Pixel\").",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "batch_files": {
+          "description": "How many files that batch has, for \"3 of 12\".",
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "folder": {
+          "description": "The folder it is in when a folder is sent as a folder, relative to it and starting with\nits name (`Trip/Day 1`): kept on the computer as it is, under where files from the phone\ngo. Each part is cleaned as a name is; `..` and drive letters are dropped.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "mime": {
           "default": null,
           "description": "Its media type, as the phone knows it.",
@@ -1114,6 +1166,13 @@
         "name": {
           "description": "Its name (a name only: any folder in it is dropped).",
           "type": "string"
+        },
+        "sha256": {
+          "description": "The file's SHA-256 (hex), when the phone knows it: once whole, the computer checks the\nfile against it (`422 checksum-mismatch` when they differ: what came is dropped and the\nphone sends it again).",
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "size": {
           "description": "Its size in bytes.",
@@ -1152,10 +1211,24 @@
             "null"
           ]
         },
+        "sha256": {
+          "description": "Once complete: the file's SHA-256 (lowercase hex) as the computer read it from its disk,\nfor the phone to compare with its own.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "size": {
           "format": "uint64",
           "minimum": 0,
           "type": "integer"
+        },
+        "via": {
+          "description": "How this request reached the computer: `local` (the same network), `direct` (from\nanywhere, straight between the two) or `relay` (from anywhere, through a relay).",
+          "type": [
+            "string",
+            "null"
+          ]
         }
       },
       "required": [
