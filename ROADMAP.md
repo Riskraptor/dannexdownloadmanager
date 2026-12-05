@@ -6,6 +6,16 @@ changes are in [CHANGELOG.md](CHANGELOG.md). Ideas and bug reports are welcome i
 
 ✅ done · 🔄 being built · 📋 planned · 🔍 looking into it
 
+## Dannex 2.4 (being built)
+
+### Done
+
+- ✅ Torrent search, faster and clearer: number boxes take every key (a full one ignored the
+  next), the settings page as four cards with counts written your language's way, a speed limit
+  up to 8 MB/s, the status line's speed labelled, a search never waiting for an older one or for
+  the index's counting, lookups that go past silent nodes (more torrents an hour for the same
+  traffic), and the phone app's loading look while results come
+
 ## Dannex 2.3.0
 
 ### Done

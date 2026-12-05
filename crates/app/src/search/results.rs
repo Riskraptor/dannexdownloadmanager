@@ -219,7 +219,7 @@ pub fn show(
                     Order::Size => crate::model::size(h.size),
                     Order::Seeds => h
                         .seeds
-                        .map(|s| crate::i18n::integer(s.into()))
+                        .map(|s| crate::i18n::count(s.into()))
                         .unwrap_or_else(|| "\u{2014}".to_owned()),
                     Order::Added => words::ago(h.added, now),
                     _ => continue,

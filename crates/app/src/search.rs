@@ -7,8 +7,9 @@
 //! Its parts: `service` (the crawler, the index and the searches on the app's runtime: the
 //! window only reads what they last said), `view` (the view in the list's place: the search
 //! bar, `filters`, `results`, `details` and `tree` beside them, `states`: what shows when
-//! there are no results, the status line), `setup` (turning it on, its limits, `setup_sources`),
-//! `sources` (the person's own Torznab indexers, the Internet Archive), `release` (what a name
+//! there are no results, the status line), `setup` (turning it on, its limits, the index:
+//! `setup_cards`, `setup_sources`), `sources` (the person's own Torznab indexers, the Internet
+//! Archive), `release` (what a name
 //! says: quality, languages), `menu` (its commands), `words`, `sample` (made-up results for the
 //! screenshots), `tests`.
 
@@ -21,6 +22,7 @@ mod results;
 mod sample;
 mod service;
 mod setup;
+mod setup_cards;
 mod setup_sources;
 pub mod sources;
 mod states;
@@ -73,7 +75,10 @@ pub struct SearchSettings {
 /// The share of the line it takes unless the person says otherwise: a sixth of a slow line.
 pub const DEFAULT_RATE_KB: u64 = 16;
 pub const MIN_RATE_KB: u64 = 4;
-pub const MAX_RATE_KB: u64 = 1024;
+/// 8 MB/s: a fast line's share. The look took 1 MB/s at most until 2.4, and its idle growth
+/// stopped there too, so on a fast line both did nothing; what it really uses is shown beside
+/// the limit (the crawl uses far less than its share: it waits on nodes and peers).
+pub const MAX_RATE_KB: u64 = 8 * 1024;
 /// A quarter of a gigabyte: about 700,000 torrents (measured: under 400 bytes each).
 pub const DEFAULT_DISK_MB: u64 = 256;
 pub const MIN_DISK_MB: u64 = 64;
@@ -105,6 +110,16 @@ impl SearchSettings {
 
     pub fn max_disk(&self) -> u64 {
         self.disk_mb.clamp(MIN_DISK_MB, MAX_DISK_MB) << 20
+    }
+
+    /// The most its share can be: the one set, grown while the line is idle when it may grow
+    /// (what a day can cost at most).
+    pub fn most_rate(&self) -> u64 {
+        if self.grow_idle {
+            (self.rate() * IDLE_GROWTH).min(MAX_RATE_KB * 1024)
+        } else {
+            self.rate()
+        }
     }
 
     /// The share now: the one set, grown while the line has been idle `idle_for` (a minute
