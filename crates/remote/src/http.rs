@@ -280,13 +280,28 @@ pub(super) async fn ask_line(s: &State, cmd: mdm_ipc::Command) -> Option<String>
 }
 
 /// What the app answers `cmd` (marked remote), within [`ANSWER_WAIT`].
-pub(crate) async fn ask_app(inner: &Inner, mut cmd: mdm_ipc::Command) -> Option<String> {
+pub(crate) async fn ask_app(inner: &Inner, cmd: mdm_ipc::Command) -> Option<String> {
+    ask_app_holding(inner, cmd, ANSWER_WAIT, ()).await
+}
+
+/// [`ask_app`] within `wait`, `held` kept until the app answered or the wait ended (a search's
+/// place with the app, crate::searches), though the request that asked was dropped meanwhile.
+pub(super) async fn ask_app_holding<H: Send + 'static>(
+    inner: &Inner,
+    mut cmd: mdm_ipc::Command,
+    wait: Duration,
+    held: H,
+) -> Option<String> {
     cmd.remote = true;
     let sink = inner.sink.clone();
-    tokio::task::spawn_blocking(move || sink.ask(cmd, ANSWER_WAIT))
-        .await
-        .ok()
-        .flatten()
+    tokio::task::spawn_blocking(move || {
+        let answer = sink.ask(cmd, wait);
+        drop(held);
+        answer
+    })
+    .await
+    .ok()
+    .flatten()
 }
 
 #[derive(Deserialize)]

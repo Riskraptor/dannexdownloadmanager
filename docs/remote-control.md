@@ -158,12 +158,13 @@ the answers' shapes are `SearchAnswer`, `SearchDetails` and `SearchNowAnswer` in
 
 | Route | What it answers |
 |---|---|
-| `GET /api/search?q=&type=&min=&max=&sort=&page=` | The results, 50 a page from page 1: each torrent's `hash`, `name`, `size`, `files`, `kind`, `seeds` and `peers` (null when not known), `added` and `checked` (Unix seconds), `magnet`; with `total`, `pages`, `indexed` (the index's torrents) and `crawling`. `q` as typed in the Search view (`"a phrase"`, `-word`; a magnet link or a hash asks for that torrent alone). `type`: `video`, `audio`, `software`, `document`, `image`, `archive`, `other`. `min`, `max`: bytes. `sort`: `relevance` (the default), `name`, `size`, `seeds`, `added`, each in its natural order; `-size` turns it around. |
+| `GET /api/search?q=&type=&min=&max=&sort=&page=&n=` | The results, 50 a page from page 1: each torrent's `hash`, `name`, `size`, `files`, `kind`, `seeds` and `peers` (null when not known), `added` and `checked` (Unix seconds), `magnet`; with `total`, `pages`, `indexed` (the index's torrents) and `crawling`. `q` as typed in the Search view (`"a phrase"`, `-word`; a magnet link or a hash asks for that torrent alone). `type`: `video`, `audio`, `software`, `document`, `image`, `archive`, `other`. `min`, `max`: bytes. `sort`: `relevance` (the default), `name`, `size`, `seeds`, `added`, each in its natural order; `-size` turns it around. `n` (optional): your number for this search, higher for each newer one: a device's searches are answered one at a time, the newest first, and one that a newer search replaced before DDM searched for it is answered `503` with `superseded` (without `n`, in the order they arrive). |
 | `GET /api/search/{hash}` | One torrent by its info hash (40 hex digits): `torrent` (as above), its `files` (`path`, `size`; the first 1,000), `trackers` (none for a torrent found on the DHT: its peers come from the DHT) and `verified`. 404 `not-found` when the index hasn't it, `looking` while DDM asks the DHT for it. |
 | `POST /api/search/now` with `{"q": "…"}` | Asks the DHT now: a magnet link or hash is looked up (`{"started": "lookup", "hash": …}`; then `GET /api/search/{hash}` answers once it is found), words make DDM look at more of the DHT for ten minutes (`{"started": "look-more", "minutes": 10}`; search again to see what came). |
 
 While torrent search is off in DDM, each answers `409` with `{"why": "search-off"}`; a bad
-question answers `400`. To add a result, send its `magnet` to `POST /api/add` (or hand it to the
+question answers `400`; a search DDM couldn't answer within five seconds answers `503`
+`no-answer` (ask again). To add a result, send its `magnet` to `POST /api/add` (or hand it to the
 phone's own torrent engine).
 
 ## Your paired devices
