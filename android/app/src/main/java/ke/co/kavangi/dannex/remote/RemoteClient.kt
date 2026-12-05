@@ -131,7 +131,11 @@ class RemoteClient(base: OkHttpClient? = null) {
 
     // ---- a paired computer --------------------------------------------------------------------
 
-    suspend fun list(t: Target) = call(t, "/api/list", null, ListAnswer.serializer())
+    /** The computer's list; [deadlineMs] > 0 bounds it and lets it be cancelled at once. */
+    suspend fun list(t: Target, deadlineMs: Long = 0) = call(t, "/api/list", null, ListAnswer.serializer(), deadlineMs = deadlineMs)
+
+    /** Where the computer is found now (a DDM older than 2.4 answers 404: [Failure.NOT_SUPPORTED]). */
+    suspend fun reach(t: Target) = call(t, "/api/reach", null, ReachAnswer.serializer(), deadlineMs = 10_000)
 
     suspend fun add(t: Target, url: String, category: String?, queue: String?, start: Boolean) =
         call(t, "/api/add", jsonBody(AddBody.serializer(), AddBody(url, category, queue, start)), AddAnswer.serializer())
