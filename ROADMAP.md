@@ -187,6 +187,10 @@ These ship in a later version, when they're ready.
   picture; pairs with your computers by QR code, sends them links and videos from any app's
   Share, and saves the files they send; reaches them from anywhere, searches their torrents,
   sends them files and plays their videos; a widget, a Quick Settings tile, updates from GitHub
+- ✅ Every option works end to end: each setting followed from where it is changed to what reads
+  it, through a restart and to the browser extension; `/p` holds with Download File Info, a proxy
+  configuration script and the debrid services' host lists are asked for again until they come,
+  and a server run keeps its own choices out of Options
 
 ### Being built
 
