@@ -303,6 +303,8 @@ import { ON, mp4 } from "./helpers.mjs";
   served[`${promoted}/pl/jDeo2enqjnKfG4Vo.m3u8?tag=12`] = { body: "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=1,RESOLUTION=480x270\n480x270/v.m3u8\n" };
   served[`${promoted}/pl/480x270/v.m3u8`] = { body: "#EXTM3U\n#EXTINF:139.96,\na.ts\n#EXT-X-ENDLIST\n" };
   const image = "https://pbs.twimg.com/media/HX_L6d4WoAAWOU-?format=jpg&name=medium";
+  // (The lookups above kept for their videos: forgotten here, so this one asks the app anew.)
+  vm.runInContext("keptLookups.clear()", g);
   await ask(listeners, { type: "video-lookup", src: "", url: null, poster: image, duration: 17.67, at: { x: 1, y: 1 } });
   assert.equal(natives(calls).filter((x) => x.videoLookup).pop().videoLookup.src, `${post}/pl/jo77WiVXW4XkHTp-.m3u8?tag=16`, "by its length");
   const before = natives(calls).filter((x) => x.videoLookup).length;

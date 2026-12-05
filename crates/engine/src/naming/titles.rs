@@ -70,7 +70,7 @@ const DANGLING: [&str; 7] = ["songs", "song", "audio", "video", "new", "latest",
 
 /// Letters and digits only, lowercase: how two spellings of a name compare ("Boomplay Music" is
 /// "boomplaymusic").
-fn letters(s: &str) -> String {
+pub(super) fn letters(s: &str) -> String {
     s.chars()
         .filter(|c| c.is_alphanumeric())
         .flat_map(char::to_lowercase)
@@ -108,6 +108,24 @@ fn names_site(p: &str, site: Option<&str>) -> bool {
     }
     let l = letters(p);
     site.is_some_and(|s| l.contains(s)) || KNOWN_SITES.iter().any(|k| l.contains(k))
+}
+
+/// Whether `title` is only a site's name, in one part or several ("Facebook", "YouTube Music",
+/// "Boomplay | Boomplay Music"): `page`'s site's, or a well-known one's.
+pub(super) fn names_only_site(title: &str, page: Option<&str>) -> bool {
+    let site = page.and_then(site_word);
+    let names = |l: &str| {
+        site.iter()
+            .map(String::as_str)
+            .chain(KNOWN_SITES)
+            .any(|s| l.starts_with(s) && l.len() <= s.len() + 6)
+    };
+    let ps = parts(title);
+    ps.iter().any(|(_, p)| !letters(p).is_empty())
+        && ps.iter().all(|(_, p)| {
+            let l = letters(p);
+            l.is_empty() || names(&l)
+        })
 }
 
 /// `title` cut at its separators: its parts, each with the separator before it.

@@ -294,6 +294,13 @@ pub struct VideoPick {
     pub choice: usize,
     /// The cookie store the choice was made in: the look-up's, or it isn't taken.
     pub store_id: Option<String>,
+    /// A quality picked by what it is, from the rows the page itself named while the look-up
+    /// still ran: DDM's key for it ([`api::VideoChoice::key`]: `v1080`, `audio`, `mp3-320`).
+    /// DDM opens the download at once and takes its own choice of that kind when the look-up
+    /// ends; once it has, the key wins over `choice`. Sent only to an app whose answer said it
+    /// takes one ([`api::VideoLookupAnswer::early`]).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub want: Option<String>,
 }
 
 impl Command {

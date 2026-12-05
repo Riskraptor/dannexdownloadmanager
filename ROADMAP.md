@@ -28,6 +28,13 @@ changes are in [CHANGELOG.md](CHANGELOG.md). Ideas and bug reports are welcome i
   downloads and refreshing an address
 - ✅ The browser extension on Firefox for Android points to Dannex for Android instead of
   offering a download for a computer
+- ✅ The download button's quality menu instant: the qualities the page's player knows the moment
+  it opens, DDM's own taking their place; a click on one opens Download File Info at once, which
+  fills in as DDM finds the video; one look-up shared by pointing, opening and clicking
+- ✅ The menu's rows read like a file: the video's title, then "MP4 file, quality 1080p", "M4A
+  file, original audio", "MP3 file, 320 kbps"
+- ✅ Videos found in the browser named after their real title on any site, never a bare number,
+  "videoplayback" or "(3) Facebook"; an embedded player's video after the page it is on
 
 ## Dannex 2.3.0
 
@@ -325,8 +332,6 @@ These ship in a later version, when they're ready.
 ### Being built
 
 - 🔄 Dannex Player's own settings, and a Start menu entry of its own
-- 🔄 The download button over videos ready with its qualities when it appears, its menu showing
-  the qualities' shape while they come
 
 ### Planned
 
