@@ -6,6 +6,14 @@ changes are in [CHANGELOG.md](CHANGELOG.md). Ideas and bug reports are welcome i
 
 ✅ done · 🔄 being built · 📋 planned · 🔍 looking into it
 
+## Next release
+
+### Done
+
+- ✅ The phone's player turns with the phone (its auto-rotate and rotation lock), never by
+  itself; Rotate holds a turn and a second tap lets it go; Wide videos open in landscape is a
+  setting, off
+
 ## Dannex 2.3.0
 
 ### Done

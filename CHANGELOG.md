@@ -11,6 +11,17 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
   the disk showed that reading as its download speed (tens of MB/s with nothing downloaded),
   then fell to nothing. The speed now counts only what comes from peers.
 
+### Phone player
+
+- **The player turns with the phone:** it no longer turns sideways by itself for a wide video,
+  and the phone's auto-rotate and rotation lock decide, as in any other app. Leaving the player
+  returns to the app as you hold it, with nothing jumping.
+- **Rotate holds a turn, and lets it go:** one tap turns the player and holds it there (its icon
+  shows a locked screen); a second tap lets it turn with the phone again. A note over the picture
+  says which: **Held in landscape**, **Held in portrait** or **Turns with the phone**.
+- **Wide videos open in landscape** (Settings → Player, off): turns the player sideways once
+  when a wide video starts, as before, for those who like it.
+
 ## [2.3.0] - 2026-12-05
 
 ### eD2k links
