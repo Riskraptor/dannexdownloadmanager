@@ -617,3 +617,57 @@ fn start_waits_for_the_folder_without_holding_up_a_frame() {
     }
     assert!(matches!(next, Outcome::Done(9)));
 }
+
+/// The command line's `/p folder` (and the automation API's `dir` and `category`) with
+/// Download File Info showing: the dialog opens with that folder, and keeps it when the address
+/// answers with the file's name (a name of another category). Without them, the category's
+/// folder, as before.
+#[test]
+fn download_file_info_opens_in_the_folder_the_command_line_gave() {
+    let rt = tokio::runtime::Runtime::new().unwrap();
+    let ctx = egui::Context::default();
+    let given = tempfile::tempdir().unwrap();
+    let downloads = given.path().join("Downloads");
+    let open = |context: mdm_ipc::Command| {
+        let url = Url::parse("https://example.com/files/report.pdf").unwrap();
+        FileInfo::new(
+            NewUrl { url, login: None },
+            context,
+            crate::app::RequestParts {
+                headers: Default::default(),
+                opts: Default::default(),
+            },
+            Default::default(),
+            downloads.clone(),
+            Vec::new(),
+            rt.handle(),
+            &ctx,
+        )
+    };
+    let named = |dir: Option<String>, category: Option<String>| mdm_ipc::Command {
+        // A name given: nothing is asked of the network.
+        name: Some("report.pdf".into()),
+        dir,
+        category,
+        ..Default::default()
+    };
+    let fi = open(named(Some(given.path().display().to_string()), None));
+    assert_eq!(fi.dest().parent(), Some(given.path()));
+    assert_eq!(fi.dest().file_name().unwrap(), "report.pdf");
+    assert_eq!(fi.category, Category::Documents);
+    // The address answers with another name: still the folder given.
+    assert_eq!(
+        fi.place_of("clip.mp4"),
+        (Category::Video, given.path().to_owned())
+    );
+    // The automation API's category, by its key.
+    let fi = open(named(None, Some(Category::Music.key().into_owned())));
+    assert_eq!(fi.category, Category::Music);
+    let music = crate::model::category_folder(Category::Music, &downloads, &[]);
+    assert_eq!(fi.dest().parent(), Some(music.as_path()));
+    // Neither (an empty folder, an unknown key): the name's category and its folder.
+    let fi = open(named(Some("  ".into()), Some("no-such-category".into())));
+    assert_eq!(fi.category, Category::Documents);
+    let documents = crate::model::category_folder(Category::Documents, &downloads, &[]);
+    assert_eq!(fi.dest().parent(), Some(documents.as_path()));
+}

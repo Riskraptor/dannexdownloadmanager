@@ -490,3 +490,17 @@ fn a_browser_the_user_added_is_known_by_its_program() {
     ));
     assert!(!same_program(Path::new(""), Path::new("")));
 }
+
+/// The host reads the list as the app does: a list an editor saved with a byte-order mark
+/// (which the app reads) gives Options' rules, not the defaults; one that doesn't read, none.
+#[test]
+fn the_host_reads_a_list_with_a_byte_order_mark() {
+    let list = br#"{"settings": {"capture_min_kb": 12, "advanced_integration": false}}"#;
+    let bom = [b"\xef\xbb\xbf".as_slice(), list].concat();
+    for bytes in [list.as_slice(), &bom] {
+        let r = CaptureRules::from_list(bytes).unwrap();
+        assert_eq!(r.capture_min_kb, 12);
+        assert!(!r.advanced_integration);
+    }
+    assert!(CaptureRules::from_list(b"{not json").is_none());
+}

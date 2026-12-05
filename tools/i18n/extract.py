@@ -141,6 +141,7 @@ PLACES = {
     "subscriptions.rs": "the Subscriptions window (Tasks → Subscriptions...)",
     "themepick.rs": "the theme picker (View → Theme → Choose a theme...)",
     "toolbar.rs": "the toolbar and its Customize toolbar window (View → Toolbar)",
+    "postdlg.rs": "the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)",
     "torrentdlg.rs": "the Add torrent window",
     "torrents.rs": "torrent downloads",
     "assoc.rs": "Torrent settings (which program opens .torrent files and magnet links)",

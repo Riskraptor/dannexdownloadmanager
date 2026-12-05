@@ -95,13 +95,16 @@ pub(super) fn layers_with(
 /// `yt-dlp` with arguments in layers: `user` extras, then `ours` (then the chosen browser's
 /// cookies when neither brought any, [`layers`]), then the fixed ones last (so nothing can
 /// switch them off), then `--` and the URL (so a URL starting with `-` is never read as an
-/// option).
+/// option). One video of a post of several (`crate::post::item_page`: the post's address marked
+/// with its place) is the post with `--playlist-items` that place: the mark never reaches the
+/// site.
 pub fn ytdlp(
     exe: &Path,
     user: &[String],
     ours: &[String],
     url: &str,
 ) -> Result<Command, ProcError> {
+    let (url, item) = crate::post::split_item(url);
     let mut cmd = ytdlp_command(exe);
     let route = through_adapter(&mut cmd, Helper::YtDlp, Some(url))?;
     layers(&mut cmd, user, ours)?;
@@ -109,6 +112,9 @@ pub fn ytdlp(
     cmd.args(js_runtime_args());
     cmd.args(UTF8);
     cmd.args(route);
+    if let Some(n) = item {
+        cmd.args(["--playlist-items".to_owned(), n.to_string()]);
+    }
     cmd.arg("--");
     cmd.arg(safe(url)?);
     Ok(cmd)

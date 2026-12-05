@@ -291,6 +291,9 @@ impl App {
                     "https://commons.wikimedia.org/wiki/Category:Sunsets",
                 ));
             }
+            // Download a post, as found (screenshots without the network): a post of several,
+            // `post:looking`, `post:sign-in`, `post:nothing`.
+            "post" => self.show_post_sample(tab),
             "speedlimit" => self.run(Cmd::LimiterSettings, None, ctx),
             "statistics" => self.run(Cmd::Statistics, None, ctx),
             // The first download's, or `properties:<id>` that download's (screenshots of each
@@ -728,7 +731,10 @@ impl App {
             &self.rt,
             ctx,
         );
-        fi.remember = self.settings.change_folder_on_last;
+        // A folder the command line gave (`/p`) is that download's, not the category's from
+        // now on.
+        fi.remember =
+            self.settings.change_folder_on_last && dialogs::given_place(&fi.context).0.is_none();
         fi.folders = self.settings.folder_history.clone();
         if let Some(pick) = pick {
             fi.apply_metalink(pick, ctx);

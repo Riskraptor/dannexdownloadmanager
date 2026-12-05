@@ -98,24 +98,12 @@ pub fn main(args: Vec<String>) -> ExitCode {
 
     let rt = tokio::runtime::Runtime::new().expect("tokio runtime");
     let mut loaded = crate::store::load();
-    let s = &mut loaded.settings;
-    s.remote_on = !mdm_ipc::env_var("REMOTE").is_some_and(|v| v.eq_ignore_ascii_case("off"));
-    if let Some(p) = setting(&args, "port", "REMOTE_PORT") {
-        match p.trim().parse::<u16>() {
-            Ok(p) if p > 0 => s.remote_port = p,
-            _ => {
-                eprintln!("Not a port: {p}");
-                return ExitCode::FAILURE;
-            }
-        }
+    // The list's own settings, put back in the list it saves (`Overrides`).
+    let kept = Overrides::of(&loaded.settings);
+    if let Err(e) = for_server(&args, &mut loaded.settings) {
+        eprintln!("{e}");
+        return ExitCode::FAILURE;
     }
-    if let Some(l) = setting(&args, "listen", "REMOTE_LISTEN") {
-        s.remote_listen = l.trim().to_owned();
-    }
-    // No one to ask: the language is the system's, and nothing opens a window.
-    s.language_asked = true;
-    s.show_start_dialog = false;
-    s.show_complete = false;
     let hosts = setting(&args, "hosts", "REMOTE_HOSTS");
     crate::remote::set_hosts(hosts.as_deref());
     let downloads = setting(&args, "downloads", "DOWNLOADS").map(PathBuf::from);
@@ -153,7 +141,7 @@ pub fn main(args: Vec<String>) -> ExitCode {
         loaded,
         crate::Start::Shown,
     )
-    .headless(downloads);
+    .headless(downloads, kept);
     let mut told = false;
     loop {
         let out = ctx.run_pass(egui::RawInput::default(), |ctx| app.tick(ctx));
@@ -177,6 +165,65 @@ pub fn main(args: Vec<String>) -> ExitCode {
     println!("Stopping: the list is saved.");
     drop(app);
     ExitCode::SUCCESS
+}
+
+/// The settings a run without a window takes for itself, over the list's: the remote control on
+/// (unless `DDM_REMOTE=off`), its port and address from the flags or the environment, and no
+/// one to ask (the system's language, no Download File Info, no Download complete). `Err`: a
+/// flag that can't be used, said in English.
+fn for_server(args: &[String], s: &mut crate::settings::Settings) -> Result<(), String> {
+    s.remote_on = !mdm_ipc::env_var("REMOTE").is_some_and(|v| v.eq_ignore_ascii_case("off"));
+    if let Some(p) = setting(args, "port", "REMOTE_PORT") {
+        match p.trim().parse::<u16>() {
+            Ok(p) if p > 0 => s.remote_port = p,
+            _ => return Err(format!("Not a port: {p}")),
+        }
+    }
+    if let Some(l) = setting(args, "listen", "REMOTE_LISTEN") {
+        s.remote_listen = l.trim().to_owned();
+    }
+    s.language_asked = true;
+    s.show_start_dialog = false;
+    s.show_complete = false;
+    Ok(())
+}
+
+/// The list's own values of the settings [`for_server`] sets, written back into the list each
+/// save: they are this run's, from its flags and environment, not the user's choices. A run
+/// with other flags, or DDM with its window on the same data folder, starts from the user's
+/// own again (Options → Downloads' Show Download File Info first and Download complete, the
+/// remote control's switch, port and address, the first start's language question).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Overrides {
+    remote_on: bool,
+    remote_port: u16,
+    remote_listen: String,
+    language_asked: bool,
+    show_start_dialog: bool,
+    show_complete: bool,
+}
+
+impl Overrides {
+    pub fn of(s: &crate::settings::Settings) -> Self {
+        Overrides {
+            remote_on: s.remote_on,
+            remote_port: s.remote_port,
+            remote_listen: s.remote_listen.clone(),
+            language_asked: s.language_asked,
+            show_start_dialog: s.show_start_dialog,
+            show_complete: s.show_complete,
+        }
+    }
+
+    /// `s` (the settings as this run has them) with the list's own values back.
+    pub fn restore(&self, s: &mut crate::settings::Settings) {
+        s.remote_on = self.remote_on;
+        s.remote_port = self.remote_port;
+        s.remote_listen.clone_from(&self.remote_listen);
+        s.language_asked = self.language_asked;
+        s.show_start_dialog = self.show_start_dialog;
+        s.show_complete = self.show_complete;
+    }
 }
 
 /// The folder, made if it isn't there, and a file written in it: a folder DDM can't write fails
@@ -276,6 +323,46 @@ mod tests {
         // An empty value is no value.
         let empty: Vec<String> = vec!["--downloads".into(), " ".into()];
         assert_eq!(setting(&empty, "downloads", "TEST_UNSET_DL"), None);
+    }
+
+    /// A run without a window takes its own settings (the flags', no one to ask), and the list
+    /// it saves keeps the user's: a later start with the window, or without the flags, finds
+    /// Options as the user left them. What changed during the run (the Speed Limiter, from the
+    /// remote control) is saved.
+    #[test]
+    fn a_server_run_keeps_its_own_settings_out_of_the_list() {
+        let args: Vec<String> = ["--headless", "--port", "9100", "--listen", "127.0.0.1"]
+            .iter()
+            .map(|s| s.to_string())
+            .collect();
+        let users = crate::settings::Settings {
+            remote_port: 8463,
+            remote_listen: String::new(),
+            language_asked: false,
+            show_start_dialog: true,
+            show_complete: true,
+            ..Default::default()
+        };
+        let kept = Overrides::of(&users);
+        let mut run = users.clone();
+        for_server(&args, &mut run).unwrap();
+        assert!(run.remote_on && !run.show_start_dialog && !run.show_complete);
+        assert_eq!(
+            (run.remote_port, run.remote_listen.as_str()),
+            (9100, "127.0.0.1")
+        );
+        run.speed_limit_on = !users.speed_limit_on;
+        let mut saved = run.clone();
+        kept.restore(&mut saved);
+        assert_eq!(
+            saved,
+            crate::settings::Settings {
+                speed_limit_on: run.speed_limit_on,
+                ..users
+            }
+        );
+        let bad: Vec<String> = vec!["--port".into(), "0".into()];
+        assert!(for_server(&bad, &mut run).is_err());
     }
 
     /// A downloads folder is made and written to at start, leaving nothing behind; a folder of

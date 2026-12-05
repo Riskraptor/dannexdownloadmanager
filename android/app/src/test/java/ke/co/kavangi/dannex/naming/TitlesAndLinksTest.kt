@@ -105,4 +105,42 @@ class TitlesAndLinksTest {
         assertFalse(VideoPages.isVideoPage("https://www.youtube.com/"))
         assertFalse(VideoPages.isShortLink("https://www.tiktok.com/@someone/video/1"))
     }
+
+    /** The same posts as the desktop's `posts_are_recognised` (crates/tools/src/pages.rs). */
+    @Test
+    fun posts_are_told_from_other_pages() {
+        for (yes in listOf(
+            "https://www.facebook.com/share/p/1AbCdEfGhI/",
+            "https://m.facebook.com/share/1AbCdEfGhI/",
+            "https://www.facebook.com/NASA/posts/pfbid02abc",
+            "https://www.facebook.com/photo/?fbid=123&set=a.456",
+            "https://www.facebook.com/permalink.php?story_fbid=1&id=2",
+            "https://www.facebook.com/media/set/?set=a.123",
+            "https://www.instagram.com/p/DAbc123xyz/?igsh=abc",
+            "https://www.instagram.com/nasa/p/DAbc123xyz/",
+            "https://x.com/NASA/status/1800000000000000000?s=46",
+            "https://www.tiktok.com/@nasa/photo/7300000000000000000",
+            "https://www.reddit.com/r/space/comments/abc123/a_title/",
+            "https://www.reddit.com/r/space/s/AbCdEf",
+            "https://www.reddit.com/gallery/abc123",
+            "https://uk.pinterest.com/pin/123456789/",
+            "https://www.threads.net/@nasa/post/C1abc",
+            "https://www.tumblr.com/nasa/123456789/a-slug",
+            "https://nasa.tumblr.com/post/123456789/a-slug",
+            "https://bsky.app/profile/nasa.gov/post/3kabc",
+            "https://www.youtube.com/post/UgkxAbC",
+        )) assertTrue(yes, VideoPages.isPostPage(yes))
+        for (no in listOf(
+            "https://www.facebook.com/NASA",
+            "https://www.facebook.com/watch/",
+            "https://www.instagram.com/nasa/",
+            "https://x.com/NASA/status/notanumber",
+            "https://www.tiktok.com/@nasa",
+            "https://www.reddit.com/r/space/",
+            "https://www.pinterest.com/nasa/space-board/",
+            "https://bsky.app/profile/nasa.gov",
+            "https://www.youtube.com/watch?v=abc",
+            "https://example.com/p/abc",
+        )) assertFalse(no, VideoPages.isPostPage(no))
+    }
 }

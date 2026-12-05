@@ -174,6 +174,8 @@ DDM lists at most 20,000 videos of one list.
 
 A page address that points at one video inside a playlist or a mix (for example `watch?v=…&list=…`) downloads that one video, never the whole list.
 
+A post on a social site (Facebook, Instagram, X, TikTok, Reddit...) may hold several photos and videos at once: its address opens **Download a post**, which lists them all ([Posts](posts.md)). A post with one video comes back here.
+
 ## Speed limits
 
 Videos keep to the [Speed Limiter](connections-and-speed.md#speed-limiter): the limit for one file, a video's own limit (the **Speed Limiter** tab of its progress window), and the limit for all downloads together, which they share with every other download. DDM's own downloader brings them in, so a change applies at once, as for a file.

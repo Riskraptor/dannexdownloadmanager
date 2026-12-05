@@ -48,6 +48,8 @@ impl App {
         self.poll_beside(ctx);
         self.poll_tools_wait();
         self.poll_gallery_adds();
+        self.poll_post_looks();
+        self.poll_post_adds();
         self.poll_deferred_renames();
         self.poll_deferred_torrent_renames();
         if !self.moving.is_empty()
@@ -62,6 +64,8 @@ impl App {
             || !self.beside.is_empty()
             || !self.tools_wait.is_empty()
             || !self.gallery_adds.is_empty()
+            || !self.post_looks.is_empty()
+            || !self.post_adds.is_empty()
         {
             ctx.request_repaint_after(Duration::from_millis(200));
         }
@@ -191,7 +195,7 @@ impl App {
                 self.next_id,
                 &self.items,
                 &self.list.layout(),
-                &self.settings,
+                &self.settings_to_save(),
                 &self.queues,
             ) {
                 self.report_save(Err(e.to_string()));
@@ -342,6 +346,11 @@ impl App {
         // runs no `ui`, and the queues, the Scheduler's starts and stops, the download limits,
         // the kill switch, saving the list, the clipboard monitor, the update check, the tray and
         // the taskbar's progress all stood still until the window was restored.
+        // A configuration script that couldn't be had at start (no network yet) is asked for
+        // again, and one that arrived read again now and then (pacfetch.rs).
+        if self.settings.proxy_mode == 2 {
+            crate::pacfetch::tick(&self.settings.proxy_script, &self.rt);
+        }
         crate::settings::share_proxy(self.settings.proxy());
         crate::settings::share_dns(self.settings.dns());
         crate::settings::share_video_cookies(&self.settings);

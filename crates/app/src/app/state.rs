@@ -163,6 +163,18 @@ pub struct App {
     pub(super) lookups: crate::videolookup::Lookups,
     /// Download a gallery (#58).
     pub(super) gallery_dlg: Option<crate::gallerydlg::GalleryDialog>,
+    /// Download a post (every photo and video of a social site's post): one window at a time;
+    /// posts handed over while it is open wait their turn, oldest first.
+    pub(super) post_dlg: Option<crate::postdlg::PostDialog>,
+    pub(super) post_waiting: std::collections::VecDeque<(String, ipc::Command)>,
+    /// Posts looked up with no window (a phone's share, a silent command line, a server's), then
+    /// added whole (`poll_post_looks`).
+    pub(super) post_looks: Vec<QuietPost>,
+    /// Posts being added, their folders read beside the window (#743, `poll_post_adds`).
+    pub(super) post_adds: Vec<(
+        crate::postdlg::PostAdd,
+        std::sync::mpsc::Receiver<Vec<String>>,
+    )>,
     pub(super) torrent_dlg: Option<crate::torrentdlg::TorrentDialog>,
     /// Magnet links and .torrents handed over while Add torrent was open (#507), oldest first:
     /// each opens in Add torrent when the one before it closes.
@@ -240,6 +252,10 @@ pub struct App {
     /// set up from (so they are set up again only when that changes).
     pub(super) debrid: mdm_debrid::Debrid,
     pub(super) debrid_from: u64,
+    /// When the services' host lists were last asked for, and whether that is under way: lists
+    /// not read (no network at start) are asked for again (`debrid_tick`).
+    pub(super) debrid_hosts_asked: Option<Instant>,
+    pub(super) debrid_asking: std::sync::Arc<std::sync::atomic::AtomicBool>,
     pub(super) route: mdm_engine::Route,
     pub(super) adapter_paused: Vec<u64>,
     /// Videos and galleries (#708): yt-dlp and gallery-dl take a speed limit only as they start
@@ -357,6 +373,9 @@ pub struct App {
     /// Run without a window (`--headless`, #157): nothing is shown or asked; what arrives is
     /// added as the remote control adds it.
     pub(super) headless: bool,
+    /// That run's own settings' values in the list, put back as it is saved
+    /// (`settings_to_save`).
+    pub(super) headless_kept: Option<crate::headless::Overrides>,
     /// Clipboard watching (Options → General): the text last seen (outer None: not looked
     /// yet).
     pub(super) clip_seen: Option<Option<String>>,
@@ -507,7 +526,7 @@ impl Drop for App {
             self.next_id,
             &self.items,
             &self.list.layout(),
-            &self.settings,
+            &self.settings_to_save(),
             &self.queues,
         );
     }
@@ -516,8 +535,15 @@ impl Drop for App {
 impl App {
     /// For a run without a window (#157): downloads go to `downloads` when given (a server's
     /// share), and nothing waits for an answer from someone at the computer.
-    pub fn headless(mut self, downloads: Option<PathBuf>) -> Self {
+    /// `kept`: the list's own values of the settings that run takes for itself, which the list it
+    /// saves keeps.
+    pub fn headless(
+        mut self,
+        downloads: Option<PathBuf>,
+        kept: crate::headless::Overrides,
+    ) -> Self {
         self.headless = true;
+        self.headless_kept = Some(kept);
         if let Some(d) = downloads {
             self.downloads = d;
         }
@@ -773,6 +799,10 @@ impl App {
             queue_started: Default::default(),
             lookups: Default::default(),
             gallery_dlg: None,
+            post_dlg: None,
+            post_waiting: Default::default(),
+            post_looks: Vec::new(),
+            post_adds: Vec::new(),
             torrent_dlg: None,
             torrent_waiting: Default::default(),
             torrent_closed: false,
@@ -814,6 +844,8 @@ impl App {
             netwatch: Default::default(),
             debrid: Default::default(),
             debrid_from: 0,
+            debrid_hosts_asked: None,
+            debrid_asking: Default::default(),
             route: mdm_engine::Route::Any,
             adapter_paused: Vec::new(),
             helper_rates: HashMap::new(),
@@ -867,6 +899,7 @@ impl App {
             at_login_checked: None,
             exiting: false,
             headless: false,
+            headless_kept: None,
             confirm_delete: None,
             confirm_queue_delete: None,
             confirm_redownload: None,

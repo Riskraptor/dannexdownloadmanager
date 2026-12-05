@@ -58,8 +58,14 @@ impl App {
         //
         // The browser's download button over a video: the Download video window, looking the
         // page up at once.
+        // A social site's post that may hold several photos and videos: Download a post looks
+        // for each (one video goes on to Download video).
         if let Some(page) = cmd.video_page.clone() {
-            self.open_video_page(page, cmd);
+            if url::Url::parse(&page).is_ok_and(|u| mdm_tools::post::looked_up_first(&u)) {
+                self.open_post(page, cmd);
+            } else {
+                self.open_video_page(page, cmd);
+            }
             return;
         }
         // The extension's options page: Options → General → Keys... set there. Keys given twice
@@ -190,6 +196,26 @@ impl App {
             );
             return;
         }
+        // A social site's post (the browser's "Download with DDM" on a link to one, the command
+        // line): every photo and video in it, in Download a post, or added whole with nothing
+        // asked (`/n`: in 1080p at most, as a server's shared video).
+        match post_goes(&url, &cmd) {
+            Some(PostGoes::Window) => {
+                self.open_post(url.to_string(), cmd);
+                return;
+            }
+            Some(PostGoes::Quiet) => {
+                let start_now = !cmd.later;
+                self.look_post_quietly(
+                    url.as_str(),
+                    crate::postdlg::VideoQuality::named("1080"),
+                    start_now,
+                    cmd,
+                );
+                return;
+            }
+            None => {}
+        }
         // A download waits for a new address (Refresh download address): this one is looked at
         // first, and may be its new address (refreshing.rs).
         let from = if cmd.referer.is_some() || cmd.cookies.is_some() {
@@ -222,22 +248,17 @@ impl App {
                 .clone()
                 .unwrap_or_else(|| mdm_engine::naming::file_name(None, &url));
             let name = mdm_engine::naming::sanitize(&name);
-            // The automation API's `category` (by its key) and `queue` (by name), when given.
-            let category = cmd
-                .category
-                .as_deref()
-                .and_then(|k| Category::all().into_iter().find(|c| c.key() == k))
-                .unwrap_or_else(|| Category::of(&name));
+            // The folder (`/p`) and the automation API's `category` (by its key) and `queue`
+            // (by name), when given: as Download File Info takes them.
+            let (given_dir, given_category) = dialogs::given_place(&cmd);
+            let category = given_category.unwrap_or_else(|| Category::of(&name));
             let queue = cmd
                 .queue
                 .as_deref()
                 .and_then(|n| self.queues.iter().position(|q| q.name == n))
                 .unwrap_or(0);
-            let dir = cmd
-                .dir
-                .clone()
-                .map(PathBuf::from)
-                .unwrap_or_else(|| self.settings.category_dir(category, &self.downloads));
+            let dir =
+                given_dir.unwrap_or_else(|| self.settings.category_dir(category, &self.downloads));
             // Its folder isn't looked at here (#743): `number_beside`.
             let dest = mdm_engine::naming::guess(&dir, &name);
             let later = cmd.later || (skip_dialog && self.settings.only_add_to_queue);
@@ -565,6 +586,11 @@ impl App {
                 id: None,
                 pending: true,
             });
+        }
+        // A social site's post shared from the phone: every photo and video in it, its videos in
+        // the quality the phone chose (post_cmds.rs).
+        if let Some(answer) = self.remote_post(&cmd) {
+            return answer;
         }
         // A video's page shared from the phone: in the quality it chose (after_cmds.rs).
         if let Some(answer) = self.remote_video(&cmd) {

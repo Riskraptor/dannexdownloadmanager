@@ -115,6 +115,9 @@ These ship in a later version, when they're ready.
   page asks and handed to DDM, each request with the cookies the browser keeps for its own site,
   songs named by their own title, progress honest to the end; a public list of the sites checked
   (docs/sites-checked.md)
+- ✅ One link to a social site's post saves every photo and video in it (Facebook, Instagram, X,
+  TikTok, Reddit, Pinterest, Tumblr, Bluesky): Download a post lists several, one goes to the
+  usual window; from Add URL, the browser, the command line and a phone's share alike
 - ✅ LAN Boost over a network cable plugged straight between two computers, used first while it
   answers; the Pair window lists a computer once
 - ✅ Torrents between your paired computers: a torrent you add asks your other DDMs whether they
@@ -230,6 +233,10 @@ These ship in a later version, when they're ready.
 - ✅ Faster checks of every change: all the tests at once, each in its own process; only the
   checks a change needs, on GitHub and on a contributor's computer (`tools/dev/check.ps1`); kept
   builds of the libraries that GitHub no longer throws away
+- ✅ Every option works end to end: each setting followed from where it is changed to what reads
+  it, through a restart and to the browser extension; `/p` holds with Download File Info, a proxy
+  configuration script and the debrid services' host lists are asked for again until they come,
+  and a server run keeps its own choices out of Options
 
 ### Being built
 

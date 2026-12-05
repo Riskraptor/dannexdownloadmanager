@@ -55,6 +55,11 @@ pub struct FileInfo {
     pub(super) downloads: PathBuf,
     /// Options → Save to folders per category (label, folder).
     pub(super) dirs: Vec<(String, String)>,
+    /// The folder and the category the command line (`/p`) or the automation API (`dir`,
+    /// `category`) gave: the file goes there whatever name the address answers with
+    /// ([`given_place`]); choosing another category in the dialog takes that one's folder.
+    pub(super) given_dir: Option<PathBuf>,
+    pub(super) given_category: Option<Category>,
     pub(super) category_open: bool,
     /// Browser request context for the download this dialog adds.
     pub context: mdm_ipc::Command,
@@ -96,6 +101,23 @@ pub struct FileInfo {
     pub(super) preview: Option<Preview>,
 }
 
+/// The folder (`/p`, the automation API's `dir`) and the category (the API's `category`, by its
+/// key) a command gave for its download, as Download File Info opens with them; None each when
+/// not given (an empty folder, an unknown category's key).
+pub fn given_place(context: &mdm_ipc::Command) -> (Option<PathBuf>, Option<Category>) {
+    let dir = context
+        .dir
+        .as_deref()
+        .map(str::trim)
+        .filter(|d| !d.is_empty())
+        .map(PathBuf::from);
+    let category = context
+        .category
+        .as_deref()
+        .and_then(|k| Category::all().into_iter().find(|c| c.key() == k));
+    (dir, category)
+}
+
 pub enum Start {
     Now,
     Later,
@@ -131,8 +153,11 @@ impl FileInfo {
         let name = from_browser
             .clone()
             .unwrap_or_else(|| mdm_engine::naming::file_name(None, &new.url));
-        let category = Category::of(&name);
-        let folder = crate::model::category_folder(category, &downloads, &dirs);
+        let (given_dir, given_category) = given_place(&context);
+        let category = given_category.unwrap_or_else(|| Category::of(&name));
+        let folder = given_dir
+            .clone()
+            .unwrap_or_else(|| crate::model::category_folder(category, &downloads, &dirs));
         let mut place = SaveAsPlace::new(Some(ctx));
         let save_as = place.name_in(&folder, &name);
         let metalink = crate::metalinkdlg::is_metalink_url(
@@ -188,6 +213,8 @@ impl FileInfo {
             edited: false,
             downloads,
             dirs,
+            given_dir,
+            given_category,
             category_open: false,
             context,
             asking: FolderGate::default(),
@@ -289,6 +316,17 @@ impl FileInfo {
         if self.probed() && preview::listable(&self.save_as) {
             self.open_preview(ctx);
         }
+    }
+
+    /// The category and folder for a file named `name` that the address answered with (or
+    /// a new address guessed): the ones the command line gave (`given_place`), else the name's
+    /// category and its folder.
+    pub(super) fn place_of(&self, name: &str) -> (Category, PathBuf) {
+        let category = self.given_category.unwrap_or_else(|| Category::of(name));
+        let folder = self.given_dir.clone().unwrap_or_else(|| {
+            crate::model::category_folder(category, &self.downloads, &self.dirs)
+        });
+        (category, folder)
     }
 
     /// Whether Save As's folder is there, as looked at off the window's thread for the name it
