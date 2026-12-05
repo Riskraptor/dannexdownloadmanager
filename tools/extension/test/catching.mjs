@@ -69,6 +69,26 @@ const tabs = { 9: { id: 9, url: PAGE } };
   ok("G1: a stream's request headers and cookies as the player sent them, handed over with it; a picture's never");
 }
 
+// G1: the browser tells a new page's answer and its player's first requests together (Firefox, on a
+// busy computer): the new page's own are kept, only the last page's go.
+{
+  const { api, listeners } = fakeApi({ firefox: true, tabs });
+  const g = load(api, true);
+  const OLD = "https://cdn.test/old/master.m3u8";
+  listeners.sendHeaders(sent(OLD, [header("Authorization", "Bearer old")]));
+  listeners.responseStarted(res(OLD, "xmlhttprequest", H("application/vnd.apple.mpegurl"), { requestId: OLD }));
+  await settle();
+  await new Promise((r) => setTimeout(r, 5));
+  // In one go, nothing awaited between them.
+  listeners.responseStarted({ requestId: "doc", type: "main_frame", tabId: 9, frameId: 0, statusCode: 200, url: "https://watch.test/v/3", responseHeaders: H("text/html"), timeStamp: Date.now() });
+  listeners.sendHeaders(sent(MASTER, [header("Authorization", "Bearer new")]));
+  listeners.responseStarted(res(MASTER, "xmlhttprequest", H("application/vnd.apple.mpegurl"), { requestId: MASTER }));
+  await settle();
+  assert.equal(g.sentFor(OLD), null, "the last page's: forgotten");
+  assert.deepEqual(g.sentFor(MASTER) && [...g.sentFor(MASTER).headers].map((h) => h.value), ["Bearer new"], "the new page's player's: kept");
+  ok("G1: a new page told together with its player's first requests keeps what they carried");
+}
+
 // G1: a file the browser downloads (a page load answered with an attachment): the hand-off asks
 // as the browser did; the tab closed, nothing is kept.
 {

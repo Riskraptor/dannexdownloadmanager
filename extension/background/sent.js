@@ -281,8 +281,10 @@ if (ext.webRequest && ext.webRequest.onResponseStarted) {
   );
 }
 
-// The tab closed, or a new document in it: what its requests carried goes with it.
-function dropSent(tabId) {
-  for (const [k, s] of sentKept) if (s.tabId === tabId) sentKept.delete(k);
+// The tab closed, or a new document in it, whose answer began at `since` (ms): what its requests
+// carried goes with it, never what the new document's own did (the browser may tell the new page's
+// answer and its player's first ones together, and its own are kept before this runs).
+function dropSent(tabId, since) {
+  for (const [k, s] of sentKept) if (s.tabId === tabId && !(since > 0 && s.at >= since)) sentKept.delete(k);
 }
 ext.tabs.onRemoved.addListener((id) => dropSent(id));

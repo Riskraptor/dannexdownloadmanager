@@ -268,7 +268,7 @@ function noteResponse(d) {
       loadedPages.set(d.url, { at: Date.now() });
       // A new document in the tab: what the last one loaded goes. A prerendered one waits apart.
       if (d.type === "main_frame" && d.tabId >= 0) {
-        mediaBack.then(() => (prerendering(d) ? newDocument(preKey(d.tabId), d.url, d.frameId) : newDocument(d.tabId, d.url)));
+        mediaBack.then(() => (prerendering(d) ? newDocument(preKey(d.tabId), d.url, d.frameId) : newDocument(d.tabId, d.url, undefined, d.timeStamp)));
       }
     }
     return;
@@ -291,11 +291,11 @@ ext.tabs.onRemoved.addListener((id) =>
   }),
 );
 
-// The tab loaded a new document at `url`: nothing of the last one's is kept, nor what its requests
-// carried (sent.js). `frame`: a prerendered page's main frame.
-function newDocument(tabId, url, frame) {
+// The tab loaded a new document at `url`, its answer begun at `since`: nothing of the last one's
+// is kept, nor what its requests carried (sent.js). `frame`: a prerendered page's main frame.
+function newDocument(tabId, url, frame, since) {
   media.set(tabId, { page: url.split("#")[0], items: [], nav: 0, ...(frame ? { frame } : {}) });
-  if (typeof tabId === "number") dropSent(tabId);
+  if (typeof tabId === "number") dropSent(tabId, since);
   keepMedia();
 }
 
