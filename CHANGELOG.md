@@ -3,6 +3,14 @@
 Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 `.github/workflows/release.yml`).
 
+## [Unreleased]
+
+### Torrents
+
+- **No false speed while a torrent checks its files.** A torrent reading the files already on
+  the disk showed that reading as its download speed (tens of MB/s with nothing downloaded),
+  then fell to nothing. The speed now counts only what comes from peers.
+
 ## [2.3.0] - 2026-12-05
 
 ### eD2k links
