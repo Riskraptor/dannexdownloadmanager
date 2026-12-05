@@ -160,7 +160,14 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 - **Redownload replaces the file:** downloading a finished file again replaces it under the same
   name, as in IDM, instead of saving it as "name (1)". The old file stays until the new copy is
   complete, so a redownload that fails or is stopped loses nothing.
-
+- **Faster from busy servers:** a server that turns a request away now and then (busy for a
+  moment) no longer passes for one that limits connections, so the download keeps all of them
+  (50 MiB from a server refusing every third request: sometimes 7-10 s on 2-3 connections, now
+  1.7-2.5 s).
+- **Small files started a while after their first answer get all their connections:** with
+  Download file info left open, or on a busy computer, what the server had sent meanwhile came
+  at once and passed for its speed, and a file from a slow server stayed on one connection (4 MiB
+  at 512 KB/s from a server a second slow to answer: 6 s, now 3).
 ### Dannex Player
 
 - **Every button works:** Pause, Play, Previous, Next, Back and Forward 10 s, Mute, Speed, Full

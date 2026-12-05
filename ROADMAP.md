@@ -256,6 +256,12 @@ These ship in a later version, when they're ready.
   and its thumbnails, the player starting, other languages' names), moving bars where the time is
   known (pairing codes, sending to a phone), one calm motion that Windows' "Animation effects"
   turns off
+- ✅ Faster from busy servers: one that turns a request away now and then keeps all its
+  connections; small files started a while after Download file info's look get all their
+  connections; how IDM downloads,
+  seen from the server, beside DDM's speed in the same hour
+  ([docs/bench/idm-behaviour.md](docs/bench/idm-behaviour.md),
+  [docs/bench/speed-2026-12-05.md](docs/bench/speed-2026-12-05.md))
 
 ### Being built
 

@@ -20,6 +20,17 @@ Each client is driven the way a person would script it, never from inside:
   fdm      Free Download Manager has no documented command line or API that starts a download
            into a given folder and says when it is done, so it can't be timed from outside: it is
            detected and skipped, with the note in the report.
+  idm      Internet Download Manager (Windows), the copy installed and running in the tray: its
+           documented command line `IDMan.exe /d URL /p DIR /f NAME /n`, started one at a time by
+           tools/bench/idm-launcher.ps1, itself started once through `explorer.exe` (a program
+           started from a service's or an agent's shell may not reach the desktop IDM runs on;
+           --idm-launch direct runs IDMan.exe directly). Done when the file has its full size and
+           IDM has let go of it; its "Download complete" boxes and its error boxes about these
+           files are closed from outside, and a trial copy's reminder to register, which holds
+           every download handed over, is answered No. Its files go to C:'s temp folder
+           (`ddm-bench-dl`), and every name starts with `ddm-bench-`: IDM keeps them in its list,
+           from where they can be deleted. Never started, set up or changed by this script.
+           What IDM does on the wire: docs/bench/idm-behaviour.md.
 Download managers that aren't installed are skipped with a note, never installed.
 
 `lab`: every scenario of bench.py on the lab server (one server, faults per URL), clients in a
@@ -50,6 +61,7 @@ import subprocess
 import sys
 import threading
 import time
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -68,7 +80,33 @@ EXTRA_SCENARIOS = [
      "rate=1M&latency_ms=300", 5, 300),
     ("slowanswer-1m", "1.3 MiB, every answer 1.3 s late (a CDN slow to answer), 4 MB/s", "1300K",
      "rate=4M&latency_ms=1300", 5, 120),
+    # From the black-box study of IDM (docs/bench/idm-behaviour.md).
+    ("slowanswer-20m", "20 MiB, every answer 1.3 s late, 4 MB/s per connection", "20M",
+     "rate=4M&latency_ms=1300", 5, 120),
+    ("lat300-8m", "8 MiB, 300 ms latency, fast link", "8M", "latency_ms=300", 5, 60),
+    ("flaky-50m", "50 MiB, every 3rd request answered 503, 4 MB/s per connection", "50M",
+     "rate=4M&fail_every=3", 5, 120),
+    ("busy-32m", "32 MiB, the first 3 requests answered 503 (busy at the start), 4 MB/s", "32M",
+     "rate=4M&fail_first=3", 5, 120),
+    ("cdn-64m", "64 MiB behind a redirect to a signed link that lives 3 s, 2 MB/s per connection",
+     "64M", "rate=2M", 5, 120),
+    ("crawl-64m", "64 MiB, 1 MB/s per connection, every 2nd connection crawls at 64 KB/s", "64M",
+     "rate=1M&slow_every=2&slow_rate=64K", 5, 300),
+    ("small-16x256k", "16 files of 256 KiB at once, fast local link", "256K", "", 5, 60),
 ]
+
+# Behaviour only (the black-box study): run when --only names them, never by default.
+STUDY_SCENARIOS = [
+    ("norange-32m", "32 MiB from a server without ranges, 4 MB/s", "32M", "rate=4M&no_range=1", 1, 60),
+    ("forbidden-1m", "1 MiB whose every request is answered 403", "1M", "refuse=403", 1, 20),
+]
+
+# Scenarios whose address isn't the file's own: a redirect to it (`/redirect`), signed to expire
+# (`ttl_ms`), as CDNs hand out download links. The address the client is given -> what it asks.
+REDIRECTED = {"cdn-64m": "ttl_ms=3000"}
+
+# Scenarios that are several files at once: how many.
+BATCH = {"small-16x256k": 16}
 
 # Real servers, for `internet` (big files; each client stops after --seconds). Tele2's
 # speedtest.tele2.net is left out: unreachable from some networks (2026-11-27: its TCP connections
@@ -144,12 +182,101 @@ if os.name == "nt":
         m.cb = ctypes.sizeof(_PMC)
         ctypes.windll.psapi.GetProcessMemoryInfo(h, ctypes.byref(m), m.cb)
         return t(k) + t(u), m.PeakWorkingSetSize / 2**20
+    _u32 = ctypes.windll.user32
+    _WNDENUMPROC = ctypes.WINFUNCTYPE(wt.BOOL, wt.HWND, wt.LPARAM)
+    _u32.GetWindowTextW.argtypes = [wt.HWND, wt.LPWSTR, ctypes.c_int]
+    _u32.GetWindowThreadProcessId.argtypes = [wt.HWND, ctypes.POINTER(wt.DWORD)]
+    _u32.PostMessageW.argtypes = [wt.HWND, wt.UINT, wt.WPARAM, wt.LPARAM]
+    _k32.CreateFileW.restype = wt.HANDLE
+    _k32.CreateFileW.argtypes = [wt.LPCWSTR, wt.DWORD, wt.DWORD, ctypes.c_void_p, wt.DWORD, wt.DWORD,
+                                 wt.HANDLE]
+
+    def released(path):
+        """Whether no program holds `path` open any more (it opens with no sharing at all)."""
+        h = _k32.CreateFileW(str(path), 0x80000000, 0, None, 3, 0, None)  # GENERIC_READ, OPEN_EXISTING
+        if h in (None, wt.HANDLE(-1).value):
+            return False
+        _k32.CloseHandle(h)
+        return True
+
+    def windows_of(pid):
+        out = []
+
+        def cb(hwnd, _):
+            if _u32.IsWindowVisible(hwnd):
+                p = wt.DWORD()
+                _u32.GetWindowThreadProcessId(hwnd, ctypes.byref(p))
+                if p.value == pid:
+                    buf = ctypes.create_unicode_buffer(256)
+                    _u32.GetWindowTextW(hwnd, buf, 256)
+                    out.append((hwnd, buf.value))
+            return True
+
+        _u32.EnumWindows(_WNDENUMPROC(cb), 0)
+        return out
+
+    def trial_reminder(hwnd):
+        """Whether the dialog `hwnd` is IDM's reminder that the trial ends ("days left")."""
+        texts = []
+
+        def cb(child, _):
+            buf = ctypes.create_unicode_buffer(512)
+            _u32.GetWindowTextW(child, buf, 512)
+            texts.append(buf.value)
+            return True
+
+        _u32.EnumChildWindows(hwnd, _WNDENUMPROC(cb), 0)
+        return any("days left" in t and "register" in t for t in texts)
+
+    class IdmTidy(threading.Thread):
+        """Closes IDM's "Download complete" boxes (WM_CLOSE, as its title bar's X) while the runs
+        last: nothing the timing depends on, only the owner's screen. Its titles, as seen.
+        A trial copy's reminder to register ("You have N days left...", a modal box titled as
+        IDM itself) holds every download handed to IDM until it is answered: it is answered No,
+        as a person using the trial does (the trial goes on counting; nothing is registered)."""
+
+        def __init__(self, pid):
+            super().__init__(daemon=True)
+            self.pid, self.stop, self.titles = pid, False, set()
+
+        def run(self):
+            while not self.stop:
+                for hwnd, title in windows_of(self.pid):
+                    self.titles.add(title)
+                    if title.startswith("Download complete"):
+                        _u32.PostMessageW(hwnd, 0x0010, 0, 0)
+                    elif title.startswith("ddm-bench-") and (ok := _u32.FindWindowExW(hwnd, 0, "Button", "OK")):
+                        # Its error box about one of these downloads (a 403, a file it couldn't
+                        # write): OK, as its owner would.
+                        _u32.PostMessageW(hwnd, 0x0111, _u32.GetDlgCtrlID(ok), ok)
+                    elif title.startswith("Internet Download Manager") and trial_reminder(hwnd):
+                        no = _u32.FindWindowExW(hwnd, 0, "Button", "&No")
+                        if no:
+                            # WM_COMMAND with the button's id: a click, without the mouse.
+                            _u32.PostMessageW(hwnd, 0x0111, _u32.GetDlgCtrlID(no), no)
+                            self.titles.add("(trial reminder answered No)")
+                time.sleep(0.05)
 else:
     def process_usage(pid):
         return None
 
     def read_usage(h):
         return None, None
+
+    def released(path):
+        return True
+
+
+IDM_EXE = Path(os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)")) / "Internet Download Manager" / "IDMan.exe"
+
+
+def idm_pid():
+    if os.name != "nt":
+        return None
+    r = subprocess.run(["tasklist", "/FI", "IMAGENAME eq IDMan.exe", "/FO", "CSV", "/NH"],
+                       capture_output=True, text=True)
+    pids = [int(line.split('","')[1]) for line in r.stdout.splitlines() if line.startswith('"')]
+    return pids[0] if pids else None
 
 
 # ---- clients -------------------------------------------------------------------------------------
@@ -267,9 +394,21 @@ class Clients:
         self.data = Path(args.out) / "ddm-data"
         self.aria2 = None
         self.motrix = None
+        self.idm = None
+        self.idm_launch = getattr(args, "idm_launch", "explorer")
+        self.cmds = Path(args.out) / "idm-cmd"
         self.wanted = []
         for c in wanted:
-            if c == "ddm-before":
+            if c == "idm":
+                pid = idm_pid()
+                if not IDM_EXE.is_file():
+                    self.notes[c] = "Internet Download Manager is not installed"
+                elif not pid:
+                    self.notes[c] = "Internet Download Manager is installed but not running (start it first)"
+                else:
+                    self.idm = pid
+                    self.wanted.append(c)
+            elif c == "ddm-before":
                 if self.ddm_before and self.ddm_before.is_file():
                     self.wanted.append(c)
                 else:
@@ -327,15 +466,59 @@ class Clients:
                                          text=True).stdout.split("\n")[0]
         if self.motrix:
             v["motrix"] = f"aria2 {self.motrix.version} (Motrix's)"
+        if self.idm:
+            v["idm"] = "Internet Download Manager " + subprocess.run(
+                ["powershell", "-NoProfile", "-Command", f"(Get-Item '{IDM_EXE}').VersionInfo.FileVersion"],
+                capture_output=True, text=True).stdout.strip() + " (as installed, its own settings)"
         return v
 
     def start(self):
         if any(c.startswith("aria2c") for c in self.wanted):
             self.aria2 = Aria2.start_private(self.aria2c)
+        self.tidy = None
+        if self.idm and os.name == "nt":
+            self.tidy = IdmTidy(self.idm)
+            self.tidy.start()
+            if self.idm_launch == "explorer":
+                self.start_launcher()
 
     def stop(self):
         if self.aria2:
             self.aria2.stop()
+        if getattr(self, "tidy", None):
+            self.tidy.stop = True
+        if self.idm and self.idm_launch == "explorer":
+            (self.cmds / "stop").touch()
+
+    def idm_start(self, urls, dests):
+        """Hands each address to IDM by its command line, saving it as its destination's name.
+        Returns when the commands are issued (IDM works on its own)."""
+        if self.idm_launch == "direct":
+            for url, dest in zip(urls, dests):
+                subprocess.Popen([str(IDM_EXE), "/d", url, "/p", str(dest.parent), "/f", dest.name, "/n"])
+            return
+        # The launcher (idm-launcher.ps1) starts IDMan.exe from the desktop's session; a request
+        # file is renamed into place whole, so it never reads half of one.
+        tmp = self.cmds / (dests[0].stem + ".tmp")
+        tmp.write_text("".join(f"{u}\t{d.parent}\t{d.name}\n" for u, d in zip(urls, dests)), encoding="utf-8")
+        tmp.replace(self.cmds / (dests[0].stem + ".req"))
+
+    def start_launcher(self):
+        """Starts idm-launcher.ps1 through explorer.exe (once; it serves every run) and waits until
+        it is ready."""
+        self.cmds.mkdir(parents=True, exist_ok=True)
+        for f in ("stop", "ready"):
+            (self.cmds / f).unlink(missing_ok=True)
+        cmd = self.cmds / "launcher.cmd"
+        script = Path(__file__).parent / "idm-launcher.ps1"
+        cmd.write_text(f'@start "" /min powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden '
+                       f'-File "{script}" -Dir "{self.cmds}"\r\n', encoding="ascii")
+        subprocess.Popen(["explorer.exe", str(cmd)])
+        a = time.perf_counter()
+        while not (self.cmds / "ready").exists():
+            if time.perf_counter() - a > 120:
+                raise RuntimeError("IDM's launcher did not start (tools/bench/idm-launcher.ps1)")
+            time.sleep(0.1)
 
     def connections(self, client):
         if client.endswith("-16") or client == "aria2c":
@@ -380,6 +563,8 @@ def run_once(clients, client, url, dest, timeout, expected=None, stop_after=None
     usage = (None, None)
     t0 = time.perf_counter()
     ok, err = False, None
+    if client == "idm":
+        return run_idm(clients, [url], [dest], timeout, expected, t0)
     if clients.endpoint(client) is not None and not client.startswith(("ddm", "curl")):
         ep = clients.endpoint(client)
         gid = ep.add(url, dest, clients.connections(client))
@@ -461,6 +646,68 @@ def run_once(clients, client, url, dest, timeout, expected=None, stop_after=None
     return rec
 
 
+def run_idm(clients, urls, dests, timeout, expected, t0=None):
+    """IDM's downloads of `urls` into `dests`, started at once; done when every file has its full
+    size and IDM has let go of it."""
+    h = process_usage(clients.idm)
+    cpu0 = read_usage(h)[0] if h else None
+    t0 = t0 or time.perf_counter()
+    clients.idm_start(urls, dests)
+    left = list(dests)
+    while left and time.perf_counter() - t0 < timeout:
+        for d in list(left):
+            try:
+                if d.stat().st_size == expected and released(d):
+                    left.remove(d)
+            except OSError:
+                pass
+        time.sleep(0.002)
+    done = time.perf_counter()
+    cpu1 = read_usage(h)[0] if h else None
+    ok = not left
+    size = dests[0].stat().st_size if dests[0].exists() else None
+    return {
+        "client": "idm",
+        "ok": ok,
+        "error": None if ok else f"timeout ({len(left)} of {len(dests)} not complete)",
+        "e2e_ms": round((done - t0) * 1000, 2),
+        "t0_ms": round(t0 * 1000, 3),
+        "done_ms": round(done * 1000, 3),
+        "file_bytes": size,
+        "cpu_ms": round((cpu1 - cpu0) * 1000, 1) if cpu0 is not None else None,
+        "peak_ws_mb": None,
+        "peak_connections": None,
+        "timeline": [],
+    }
+
+
+def run_batch(clients, client, urls, dests, timeout, expected):
+    """Several files at once (`BATCH`): IDM's commands issued together; DDM's command line once per
+    file, the processes side by side. Done when all are complete."""
+    for d in dests:
+        clean(d)
+    t0 = time.perf_counter()
+    if client == "idm":
+        return run_idm(clients, urls, dests, timeout, expected, t0)
+    procs = [subprocess.Popen(clients.command(client, u, d), env=clients.env(client),
+                              stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
+             for u, d in zip(urls, dests)]
+    while any(p.poll() is None for p in procs) and time.perf_counter() - t0 < timeout:
+        time.sleep(0.001)
+    done = time.perf_counter()
+    for p in procs:
+        if p.poll() is None:
+            p.kill()
+    good = all(p.returncode == 0 for p in procs) and all(
+        d.exists() and d.stat().st_size == expected for d in dests)
+    return {
+        "client": client, "ok": good, "error": None if good else "a file failed",
+        "e2e_ms": round((done - t0) * 1000, 2), "t0_ms": round(t0 * 1000, 3),
+        "done_ms": round(done * 1000, 3), "file_bytes": expected if good else None,
+        "cpu_ms": None, "peak_ws_mb": None, "peak_connections": None, "timeline": [],
+    }
+
+
 def environment(clients, extra):
     env = {
         "date": dt.datetime.now().isoformat(timespec="seconds"),
@@ -477,6 +724,20 @@ def environment(clients, extra):
 
 
 # ---- lab -----------------------------------------------------------------------------------------
+def settle(limit=120):
+    """Wait until no closed connection to the lab server lingers in TIME_WAIT (a client that
+    retries a refusing server hundreds of times a second leaves thousands, and new connections
+    then wait for SYN retries: whoever runs next would be timed on that backlog, bench.py)."""
+    if os.name != "nt":
+        return
+    a = time.perf_counter()
+    while time.perf_counter() - a < limit:
+        r = subprocess.run(["netstat", "-an", "-p", "TCP"], capture_output=True, text=True)
+        if sum(1 for line in r.stdout.splitlines() if "TIME_WAIT" in line and f":{PORT} " in line + " ") <= 20:
+            return
+        time.sleep(1)
+
+
 def calibrate(name):
     a = time.perf_counter()
     with urllib.request.urlopen(f"http://127.0.0.1:{PORT}/gen/1/cal-{name}", timeout=5) as r:
@@ -492,8 +753,11 @@ def lab(args):
     lab_exe = find_labserver(args.labserver)
     if not lab_exe:
         sys.exit("the lab server isn't built: cargo build --release -p mdm-labserver")
-    dest_dir = out / "dl"
-    dest_dir.mkdir(exist_ok=True)
+    # IDM keeps its parts in its temporary folder on C: and copies the file to its folder at the
+    # end: every client saves on C: then, so none pays a copy across drives.
+    dest_dir = Path(args.dest) if args.dest else (
+        Path(os.environ["LOCALAPPDATA"]) / "Temp" / "ddm-bench-dl" if "idm" in clients.wanted else out / "dl")
+    dest_dir.mkdir(parents=True, exist_ok=True)
     log = out / "server.jsonl"
     server = subprocess.Popen([str(lab_exe), "--bind", f"127.0.0.1:{PORT}", "--log-file", str(log)],
                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -506,6 +770,7 @@ def lab(args):
     for c, note in clients.notes.items():
         print(f"skipped {c}: {note}", flush=True)
     scen = [s for s in scenarios_portable() if not args.only or s[0] in args.only.split(",")]
+    scen += [s for s in STUDY_SCENARIOS if s[0] in args.only.split(",")]
     runs = []
     try:
         for sid, title, size, faults, n, timeout in scen:
@@ -518,18 +783,30 @@ def lab(args):
                     if (sid, c) in SKIP:
                         continue
                     tag = "w" if i < 0 else f"{i:02d}"
-                    name = f"{sid}-{c}-{tag}.bin"
+                    # ddm-bench-: IDM keeps every download in its list, from where they can go.
+                    name = f"ddm-bench-{sid}-{c}-{tag}.bin"
                     q = f"seed={i + 2}" + (f"&{faults}" if faults else "")
-                    url = f"http://127.0.0.1:{PORT}/gen/{size}/{name}?{q}"
+                    count = BATCH.get(sid, 1)
+                    names = [name] if count == 1 else [f"ddm-bench-{sid}-{c}-{tag}-{k:02d}.bin" for k in range(count)]
+                    urls = [f"http://127.0.0.1:{PORT}/gen/{size}/{n}?{q}" for n in names]
+                    if sid in REDIRECTED:
+                        urls = [f"http://127.0.0.1:{PORT}/redirect?"
+                                + urllib.parse.urlencode({"to": u.split(f":{PORT}", 1)[1]})
+                                + f"&{REDIRECTED[sid]}" for u in urls]
+                    settle()
                     cal = calibrate(name)
-                    r = run_once(clients, c, url, dest_dir / name, timeout, expected=size_bytes(size))
-                    r.update(name=name, cal_ms=cal, scenario=sid, run=i, warmup=i < 0,
-                             expected_bytes=size_bytes(size))
+                    if count == 1:
+                        r = run_once(clients, c, urls[0], dest_dir / name, timeout, expected=size_bytes(size))
+                    else:
+                        r = run_batch(clients, c, urls, [dest_dir / n for n in names], timeout, size_bytes(size))
+                    r.update(name=name, names=names, cal_ms=cal, scenario=sid, run=i, warmup=i < 0,
+                             expected_bytes=size_bytes(size) * count)
                     r.pop("timeline")
                     runs.append(r)
                     print(f"  {tag} {c}: {r['e2e_ms']} ms{'' if r['ok'] else '  FAILED ' + str(r['error'])}",
                           flush=True)
-                    clean(dest_dir / name)
+                    for n in names:
+                        clean(dest_dir / n)
                     # Let the system write back what the run left in its cache before the next
                     # one starts (four clients writing 1 GiB each in a row saturated the disk:
                     # a run then waited 20 s for its own flush, whichever client it was).
@@ -605,7 +882,9 @@ def report(out):
     if (out / "runs.json").exists():
         ran = {(r["scenario"], r["client"]) for r in json.loads((out / "runs.json").read_text())}
         scen = {s for s, _ in ran}
-        skipped += [f"- {c} in {s}: {why}" for (s, c), why in SKIP.items() if s in scen and (s, c) not in ran]
+        who = {c for _, c in ran}
+        skipped += [f"- {c} in {s}: {why}" for (s, c), why in SKIP.items()
+                    if s in scen and c in who and (s, c) not in ran]
     if skipped:
         lines += ["", "Skipped:", "", *skipped]
     if (out / "runs.json").exists():
@@ -629,7 +908,7 @@ def lab_table(out):
     # Without the server's log (a published run keeps only runs.json), the phases worked out
     # before are kept.
     for r in runs if log else []:
-        reqs = [e for e in by_name.get(r["name"], []) if e.get("method") == "GET"]
+        reqs = [e for n in r.get("names", [r["name"]]) for e in by_name.get(n, []) if e.get("method") == "GET"]
         cal = by_name.get("cal-" + r["name"], [])
         r["requests"] = len(reqs)
         r["connections"] = len({e["peer"] for e in reqs})
@@ -646,7 +925,7 @@ def lab_table(out):
         (out / "runs.json").write_text(json.dumps(runs, indent=1))
     clients = list(dict.fromkeys(r["client"] for r in runs))
     scen = list(dict.fromkeys(r["scenario"] for r in runs))
-    titles = {s[0]: s[1] for s in scenarios_portable()}
+    titles = {s[0]: s[1] for s in scenarios_portable() + STUDY_SCENARIOS}
     q = lambda x, p: st.quantiles(x, n=4)[p] if len(x) > 1 else x[0]  # noqa: E731
 
     def cell(xs):
@@ -702,6 +981,43 @@ def internet_table(out):
     return lines
 
 
+def timeline(out, flt, most):
+    """Every download's requests as the lab server logged them (DIR/server.jsonl): when each began
+    and ended (ms from the download's first), on which TCP connection (c0, c1, ... in the order
+    they appeared; rN: its Nth request), the range asked, where the answer began, what it sent and
+    how it ended."""
+    from collections import OrderedDict
+    by = OrderedDict()
+    for line in (out / "server.jsonl").read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        e = json.loads(line)
+        if "/cal-" in e["path"] or flt not in e["path"] + "?" + (e.get("query") or ""):
+            continue
+        by.setdefault(e["path"], []).append(e)
+    for path, es in by.items():
+        es.sort(key=lambda e: (e["t_start_ms"], e["req"]))
+        t0 = es[0]["t_start_ms"]
+        ports = []
+        heads = {k: es[0].get(k) for k in ("user_agent", "accept_encoding", "referer", "cookie")}
+        print(f"== {path}  requests {len(es)}, connections {len({e['peer'] for e in es})}, "
+              f"{max(e['t_end_ms'] for e in es) - t0} ms; {heads}")
+        for e in es[:most]:
+            port = e["peer"].rsplit(":", 1)[1]
+            if port not in ports:
+                ports.append(port)
+            link = ""
+            for part in (e.get("query") or "").split("&"):
+                if part.startswith(("link=", "expires=")):
+                    link += " " + part
+            print(f"  +{e['t_start_ms'] - t0:6d}..{e['t_end_ms'] - t0:6d}  c{ports.index(port):<3d}"
+                  f" r{e['conn_req']:<2d} {e['method']:4s} {e['status']} {(e['range'] or '-'):30s}"
+                  f" from {e['body_start']:>10d} sent {e['bytes_sent']:>10d} {e['outcome']}{link}"
+                  + (f" if-range {e['if_range']}" if e.get("if_range") else ""))
+        if len(es) > most:
+            print(f"  ... {len(es) - most} more")
+
+
 def detect(args):
     clients = Clients(args, ["ddm", "curl", "aria2c", "motrix", "fdm"])
     print("found:", ", ".join(clients.wanted) or "nothing")
@@ -712,6 +1028,7 @@ def detect(args):
 
 
 def main():
+    global PORT
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
     stamp = dt.datetime.now().strftime("%Y%m%d-%H%M")
@@ -726,18 +1043,30 @@ def main():
         p.add_argument("--aria2c")
         p.add_argument("--motrix-rpc", default="http://127.0.0.1:16800/jsonrpc")
         p.add_argument("--motrix-secret", default="")
+        p.add_argument("--idm-launch", choices=["explorer", "direct"], default="explorer",
+                       help="how IDM's command line is run (see idm above)")
         if name == "lab":
             p.add_argument("--runs", type=int, default=0, help="override runs per scenario")
             p.add_argument("--only", default="")
+            p.add_argument("--dest", help="where the files go (default: C:'s temp folder with idm, else DIR/dl)")
+            p.add_argument("--port", type=int, default=PORT)
         if name == "internet":
             p.add_argument("--seconds", type=float, default=15)
             p.add_argument("--rounds", type=int, default=1)
             p.add_argument("--url", action="append")
     p = sub.add_parser("report")
     p.add_argument("dir")
+    p = sub.add_parser("timeline", help="each run's requests from the lab server's log, in order")
+    p.add_argument("dir")
+    p.add_argument("filter", nargs="?", default="")
+    p.add_argument("--max", type=int, default=60)
     args = ap.parse_args()
     if args.cmd == "report":
         return report(args.dir)
+    if args.cmd == "timeline":
+        return timeline(Path(args.dir), args.filter, args.max)
+    if getattr(args, "port", None):
+        PORT = args.port
     return {"detect": detect, "lab": lab, "internet": internet}[args.cmd](args)
 
 

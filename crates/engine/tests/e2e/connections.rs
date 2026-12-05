@@ -410,6 +410,51 @@ async fn a_small_file_from_a_server_slow_to_answer_stays_on_one_connection() {
     assert!(connections.len() >= 4, "{log:#?}");
 }
 
+/// The first answer waits unread while the server goes on sending: the file's information window
+/// kept it open (`probe_kept`), as a slow start on a busy machine does (the file opened, a CI
+/// runner's turn). What piled up comes at once when reading begins: counted as the first
+/// connection's pace, a server slow to answer and slow to send looked fast enough to finish on
+/// one connection before another could start, and the download stayed on one (CI, 2026-12-05).
+#[tokio::test]
+async fn an_answer_read_late_still_gets_its_connections() {
+    // Each answer takes a second to come; then 512 KB/s a connection: 4 MiB takes 8 s on one,
+    // about 2.5 s on eight.
+    let s = server("latency_ms=1000&rate=512K").await;
+    let url: url::Url = s.url("/gen/4M/late.bin?seed=46").parse().unwrap();
+    let (_, kept) = mdm_engine::probe_kept(url.clone(), Default::default(), &fast_opts())
+        .await
+        .unwrap();
+    assert!(kept.is_some(), "a 200 from byte 0 is kept");
+    // The window stays open a while; the server fills what it can meanwhile.
+    tokio::time::sleep(std::time::Duration::from_secs(2)).await;
+    let dir = tempfile::tempdir().unwrap();
+    let req = Request {
+        url,
+        headers: Default::default(),
+        dest: Destination::Dir(dir.path().to_owned()),
+    };
+    let out = Download::start_with(req, fast_opts(), kept)
+        .wait()
+        .await
+        .expect("download succeeds");
+    let data = std::fs::read(&out.path).unwrap();
+    let mut want = vec![0; data.len()];
+    content::fill(46, 0, &mut want);
+    assert!(data == want && data.len() == 4 << 20, "content");
+    tokio::time::timeout(SETTLE, s.settled())
+        .await
+        .expect("every request ends");
+    let log = s.log();
+    let connections: std::collections::HashSet<_> = log
+        .iter()
+        .filter(|e| e.path.ends_with("late.bin"))
+        .map(|e| e.peer)
+        .collect();
+    // Six on a quiet machine, one before; three when the test's own looks came late (three test
+    // runs at once and a build).
+    assert!(connections.len() >= 3, "{log:#?}");
+}
+
 #[tokio::test]
 async fn sockets_are_reused_between_segments() {
     // Every other connection is slow: the fast ones finish early and take over the rest of the
@@ -434,6 +479,30 @@ async fn survives_drops_and_503s() {
     let s = server("rate=8M&drop_after=300K&drop_every=3&fail_every=5").await;
     let (log, _) = fetch(&s, "/gen/6M?seed=2", 2, fast_opts()).await;
     assert!(log.iter().any(|e| e.outcome == "dropped"));
+}
+
+/// A server that answers a request now and then with 503 (every 4th of its requests here: the
+/// first eight, which go out together, meet two of them, however busy the machine) while it
+/// serves the rest: each refused connection's retry is served, so nothing is a connection limit.
+/// A refusal counts toward one only when its retry is refused too: counted at the first, a server
+/// busy now and then taught a cap below what it allows, the refused connections retired and the
+/// download went on with fewer (flaky-50m, 2026-12-05).
+#[tokio::test]
+async fn a_server_refusing_now_and_then_teaches_no_connection_limit() {
+    let s = server("rate=4M&fail_every=4").await;
+    let limits = std::sync::Arc::new(mdm_engine::hosts::HostLimits::default());
+    let opts = Options {
+        host_limits: Some(limits.clone()),
+        ..fast_opts()
+    };
+    let (log, size) = fetch(&s, "/gen/24M/flaky.bin?seed=45", 45, opts).await;
+    assert_eq!(size, 24 << 20);
+    let refused = log
+        .iter()
+        .filter(|e| e.outcome == "fault:fail_every")
+        .count();
+    assert!(refused >= 2, "the fault was there: {refused} refusal(s)");
+    assert_eq!(limits.learned(), vec![], "no connection limit");
 }
 
 /// A server busy when the download starts (its first answers 503): the first request is retried
