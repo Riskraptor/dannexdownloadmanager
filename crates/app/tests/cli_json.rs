@@ -27,11 +27,15 @@ async fn a_download_reports_progress_then_done() {
     .unwrap();
     let dir = tempfile::tempdir().unwrap();
     let dest = dir.path().join("json.bin");
+    // A data folder of its own: the download takes Options' network from its settings, never
+    // from the settings of a DDM installed on this computer.
+    let data = dir.path().to_path_buf();
     let out = tokio::task::spawn_blocking(move || {
         Command::new(APP)
             .arg(mdm_cli::FLAG)
             .args(["--json", "get", &s.url("/gen/3M?seed=5"), "-o"])
             .arg(&dest)
+            .env("MDM_DATA_DIR", &data)
             .output()
             .unwrap()
     })
@@ -72,6 +76,7 @@ fn failures_are_json_with_a_failing_exit_code() {
         .arg(mdm_cli::FLAG)
         .args(["--json", "resume"])
         .arg(dir.path().join("missing.ddm.json"))
+        .env("MDM_DATA_DIR", dir.path())
         .output()
         .unwrap();
     assert!(!out.status.success());

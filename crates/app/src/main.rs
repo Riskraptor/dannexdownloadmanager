@@ -10,6 +10,7 @@ mod categories;
 mod checksum;
 mod chrome;
 mod clipboard;
+mod cliside;
 mod clock;
 mod columnsdlg;
 mod countries;
@@ -361,8 +362,9 @@ fn main() -> std::process::ExitCode {
         // or a pipe. On Linux and macOS the launcher became this process, terminal and all.
         #[cfg(windows)]
         win32::cli_console(cli.launcher);
-        // Downloads go through the debrid accounts of Options → Accounts (#44).
-        return mdm_cli::main_with(cli.args, Some(&debrid::CliAccounts));
+        // Downloads go as the app's own: Options' proxy, DNS, network adapter and User-Agent,
+        // and through the debrid accounts of Options → Accounts (#44).
+        return mdm_cli::main_with(cli.args, Some(&cliside::CliSide));
     }
     // The Windows uninstaller, when the user chose to remove the data too: DDM's sign-ins leave
     // the system's keychain with it (#44).

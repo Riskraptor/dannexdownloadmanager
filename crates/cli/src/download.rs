@@ -1,5 +1,6 @@
-//! `get` and `resume`: one file's download, through the app's debrid accounts unless `--direct`,
-//! with the options the command line gives it.
+//! `get` and `resume`: one file's download as the app's own go (its proxy, DNS, network adapter
+//! and User-Agent; through its debrid accounts unless `--direct`), with the options the command
+//! line gives it over those.
 
 use super::*;
 
@@ -23,17 +24,19 @@ pub(super) struct Get {
     /// optionally named ("sha256:…").
     #[arg(long, value_parser = parse_checksum)]
     checksum: Option<mdm_engine::verify::Hash>,
-    /// The DNS that looks the names up: "system" (the default); a service and how to ask it,
+    /// The DNS that looks the names up: "system"; a service and how to ask it,
     /// "cloudflare-https", "quad9-tls", "google-plain", "adguard-https", "nextdns-tls"; DNS
     /// servers' addresses, "9.9.9.9,149.112.112.112"; or a DNS-over-HTTPS address,
-    /// "https://dns.example/dns-query". No falling back to the system's DNS.
-    #[arg(long, default_value = "system", value_parser = parse_dns)]
-    dns: mdm_engine::DnsChoice,
+    /// "https://dns.example/dns-query". No falling back to the system's DNS. Without it, the
+    /// DNS chosen in the app's Options → Connection (the system's when none is).
+    #[arg(long, value_parser = parse_dns)]
+    pub(super) dns: Option<mdm_engine::DnsChoice>,
     /// The network adapter every connection goes through (#35): its name ("Ethernet",
     /// "wg0") or one of its addresses. When it isn't there or has no address, nothing is
-    /// sent and the download fails.
+    /// sent and the download fails. Without it, the one chosen in the app's Options →
+    /// Proxy / Socks, if any.
     #[arg(long)]
-    adapter: Option<String>,
+    pub(super) adapter: Option<String>,
     /// Download the address itself, never through a debrid account. Without it, a link
     /// from a file host that an account in the app's Options → Accounts takes goes through
     /// that account, as in the app.
@@ -57,11 +60,7 @@ pub(super) struct Get {
 }
 
 impl Get {
-    pub(super) async fn run(
-        self,
-        json: bool,
-        accounts: Option<&dyn Accounts>,
-    ) -> anyhow::Result<()> {
+    pub(super) async fn run(self, json: bool, app: Option<&dyn FromApp>) -> anyhow::Result<()> {
         let Get {
             url,
             output,
@@ -94,17 +93,17 @@ impl Get {
             Destination::File(output)
         };
         let headers = parse_headers(&headers)?;
-        let opts = Options {
-            checksum,
-            dns,
+        let mut opts = app_options(app, &url, connections).await;
+        opts.checksum = checksum;
+        opts.multi_source = !one_server;
+        if let Some(dns) = dns {
+            opts.dns = dns;
+        }
+        if let Some(a) = adapter {
             // Worked out once, as the app does each second (a missing adapter: Down).
-            route: adapter.map_or(mdm_engine::Route::Any, |a| {
-                mdm_engine::net::route_for(&a, &mdm_engine::net::adapters())
-            }),
-            multi_source: !one_server,
-            ..opts(connections)
-        };
-        let opts = through_account(accounts, &url, direct, opts, json).await?;
+            opts.route = mdm_engine::net::route_for(&a, &mdm_engine::net::adapters());
+        }
+        let opts = through_account(app, &url, direct, opts, json).await?;
         let req = Request { url, headers, dest };
         watch(Download::start(req, opts), json).await
     }
@@ -132,11 +131,7 @@ pub(super) struct Resume {
 }
 
 impl Resume {
-    pub(super) async fn run(
-        self,
-        json: bool,
-        accounts: Option<&dyn Accounts>,
-    ) -> anyhow::Result<()> {
+    pub(super) async fn run(self, json: bool, app: Option<&dyn FromApp>) -> anyhow::Result<()> {
         let Resume {
             state,
             connections,
@@ -144,26 +139,44 @@ impl Resume {
             direct,
             one_server,
         } = self;
-        let own = Options {
-            multi_source: !one_server,
-            ..opts(connections)
-        };
-        // Through the account its address goes through (#44): the link a service gave
-        // expires, and the service gives a new one.
         let opts = match mdm_engine::state::ResumeState::load(&state) {
-            Ok(saved) => through_account(accounts, &saved.url, direct, own, json).await?,
+            Ok(saved) => {
+                let mut own = app_options(app, &saved.url, connections).await;
+                own.multi_source = !one_server;
+                // Through the account its address goes through (#44): the link a service gave
+                // expires, and the service gives a new one.
+                through_account(app, &saved.url, direct, own, json).await?
+            }
             // Download::resume says what is wrong with it.
-            Err(_) => own,
+            Err(_) => opts(connections),
         };
         let dl = Download::resume(state, parse_headers(&headers)?, opts)?;
         watch(dl, json).await
     }
 }
 
+/// The options a download of `url` starts with: the app's own downloads' (its proxy, its DNS,
+/// its network adapter and its User-Agent, from its settings), else the engine's defaults
+/// ([`opts`]); `connections` as the command line says.
+pub(super) async fn app_options(
+    app: Option<&dyn FromApp>,
+    url: &url::Url,
+    connections: u32,
+) -> Options {
+    let own = match app {
+        Some(app) => app.options(url).await,
+        None => None,
+    };
+    Options {
+        max_connections: connections,
+        ..own.unwrap_or_else(|| opts(connections))
+    }
+}
+
 /// `opts` with the unlocker for `url` (#44), unless `direct` or there are no accounts; says
 /// which service the download goes through.
 pub(super) async fn through_account(
-    accounts: Option<&dyn Accounts>,
+    accounts: Option<&dyn FromApp>,
     url: &url::Url,
     direct: bool,
     mut opts: Options,

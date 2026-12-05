@@ -58,43 +58,63 @@ pub fn refresh(address: &str, rt: &tokio::runtime::Handle) {
     if address.is_empty() {
         return;
     }
+    asked_now(&address);
+    rt.spawn(ask(address));
+}
+
+/// Fetch the script at `address` now and wait for it (`dannexdownloadmanager-cli`'s one
+/// download starts at once, `crate::cliside`): [`script`] has it after, unless it couldn't be
+/// had (then the system's settings, as in the app until it comes).
+pub async fn fetch_now(address: &str) {
+    let address = address.trim().to_owned();
+    if !address.is_empty() {
+        asked_now(&address);
+        ask(address).await;
+    }
+}
+
+/// `address` was asked for now (before its fetch starts: the next [`tick`] waits for it).
+fn asked_now(address: &str) {
     ASKED
         .lock()
         .unwrap()
         .get_or_insert_with(HashMap::new)
-        .insert(address.clone(), Instant::now());
-    rt.spawn(async move {
-        match fetch(&address).await {
-            Ok(text) => {
-                FAILING.lock().unwrap().retain(|a| *a != address);
-                SCRIPTS
-                    .lock()
-                    .unwrap()
-                    .get_or_insert_with(HashMap::new)
-                    .insert(address, Arc::from(text.as_str()));
-            }
-            Err(_) => {
-                let kept = script(&address).is_some();
-                let mut failing = FAILING.lock().unwrap();
-                if !failing.contains(&address) {
-                    failing.push(address);
-                    // Not its address nor the error's text (an address can carry a token).
-                    if kept {
-                        tracing::warn!(
-                            "the proxy configuration script couldn't be read again; the one \
-                             fetched before is kept"
-                        );
-                    } else {
-                        tracing::warn!(
-                            "the proxy configuration script couldn't be fetched; asked again \
-                             every {} s until it comes",
-                            RETRY.as_secs()
-                        );
-                    }
+        .insert(address.to_owned(), Instant::now());
+}
+
+/// Ask for the script at `address` and keep it when it comes; a failure is said once in the
+/// log.
+async fn ask(address: String) {
+    match fetch(&address).await {
+        Ok(text) => {
+            FAILING.lock().unwrap().retain(|a| *a != address);
+            SCRIPTS
+                .lock()
+                .unwrap()
+                .get_or_insert_with(HashMap::new)
+                .insert(address, Arc::from(text.as_str()));
+        }
+        Err(_) => {
+            let kept = script(&address).is_some();
+            let mut failing = FAILING.lock().unwrap();
+            if !failing.contains(&address) {
+                failing.push(address);
+                // Not its address nor the error's text (an address can carry a token).
+                if kept {
+                    tracing::warn!(
+                        "the proxy configuration script couldn't be read again; the one \
+                         fetched before is kept"
+                    );
+                } else {
+                    tracing::warn!(
+                        "the proxy configuration script couldn't be fetched; asked again \
+                         every {} s until it comes",
+                        RETRY.as_secs()
+                    );
                 }
             }
         }
-    });
+    }
 }
 
 async fn fetch(address: &str) -> Result<String, String> {

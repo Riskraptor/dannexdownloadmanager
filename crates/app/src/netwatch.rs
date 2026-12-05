@@ -51,6 +51,13 @@ impl NetWatch {
     }
 }
 
+/// The route for `wanted` (`Settings::net_adapter`) now, worked out once as the watch works it
+/// out each second: for a run without the watch (`dannexdownloadmanager-cli`'s download,
+/// `crate::cliside`).
+pub fn route_now(wanted: &str) -> Route {
+    compute(wanted)
+}
+
 fn compute(wanted: &str) -> Route {
     if wanted.trim().is_empty() {
         // No adapter chosen: every download stops while no adapter has an address (the cable

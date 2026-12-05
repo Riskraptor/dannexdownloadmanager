@@ -414,25 +414,14 @@ impl App {
             }
         }
         add_browser_headers(&mut headers, &context.headers);
-        // The browser's own User-Agent when it handed the download over, else the one set in
-        // Options, else the automatic one (the default browser's, #668).
-        let own = self.settings.own_user_agent();
-        let given = context.user_agent.as_deref().or(own);
+        // Options' connections, proxy, DNS and User-Agent (the browser's when it handed the
+        // download over), as `dannexdownloadmanager-cli` takes them too.
         let opts = Options {
-            max_connections: self.settings.connections_for(url),
-            proxy: self.settings.proxy_for(context),
-            dns: self.settings.dns(),
             route: self.route.clone(),
             // Through a debrid account when one takes this host (#44).
             unlocker: self.debrid_route().unlocker(url, direct),
             global: Some(self.global.clone()),
             host_limits: Some(self.host_limits.clone()),
-            ignore_mtime: self.settings.ignore_mtime,
-            server_time: self.settings.set_creation_date,
-            ftp_passive: self.settings.ftp_passive,
-            // Other servers with the same file (Options → Connection), the user's country's
-            // first.
-            multi_source: self.settings.multi_source,
             // LAN Boost: the paired DDMs on the home network that have the file (crates/lan).
             finders: self
                 .lan
@@ -440,18 +429,8 @@ impl App {
                 .and_then(|l| l.finder())
                 .into_iter()
                 .collect(),
+            // Other servers with the same file: the user's country's first.
             country: crate::regional::country(),
-            user_agent: given.map_or_else(mdm_engine::agent::automatic, str::to_owned),
-            automatic_agent: given.is_none(),
-            // A browser's User-Agent (handed over, or the automatic one) may be refused on this
-            // connection (#372): the one set in Options, else DDM's former one (Internet
-            // Explorer 11's, which such bot checks let through), is tried once then. One the
-            // user set is the user's choice: no other.
-            agent_fallback: match (context.user_agent.is_some(), own) {
-                (true, Some(own)) => Some(own.to_owned()),
-                (_, None) => Some(mdm_engine::agent::IE11_USER_AGENT.to_owned()),
-                (false, Some(_)) => None,
-            },
             // Where the browser's own download of it ended: asked when the link itself is
             // refused (#630, a one-time or session-bound token the browser already used).
             browser_final: context
@@ -463,7 +442,7 @@ impl App {
             on_file_created: Some(mark_hook(url, context.referer.as_deref())),
             // The browser's own download's type: a web page instead is an error (#533).
             expected_type: context.mime.clone(),
-            ..Options::default()
+            ..self.settings.download_options(url, context)
         };
         RequestParts { headers, opts }
     }

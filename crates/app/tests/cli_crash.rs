@@ -27,6 +27,9 @@ async fn killed_download_resumes_correctly() {
         .arg(mdm_cli::FLAG)
         .args(["get", &s.url("/gen/24M?seed=11"), "-o"])
         .arg(&dest)
+        // A data folder of its own: Options' network comes from its settings, never from those
+        // of a DDM installed on this computer.
+        .env("MDM_DATA_DIR", dir.path())
         .stdout(Stdio::null())
         .spawn()
         .unwrap();
@@ -55,6 +58,7 @@ async fn killed_download_resumes_correctly() {
         .arg(mdm_cli::FLAG)
         .arg("resume")
         .arg(&state)
+        .env("MDM_DATA_DIR", dir.path())
         .stdout(Stdio::null())
         .status()
         .unwrap();
