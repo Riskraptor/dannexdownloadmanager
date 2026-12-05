@@ -12,6 +12,8 @@ use std::time::{Duration, Instant};
 static SCRIPTS: Mutex<Option<HashMap<String, Arc<str>>>> = Mutex::new(None);
 /// When each address was last asked for (its fetch started).
 static ASKED: Mutex<Option<HashMap<String, Instant>>> = Mutex::new(None);
+/// The addresses whose last ask failed: said once in the log, not at every ask.
+static FAILING: Mutex<Vec<String>> = Mutex::new(Vec::new());
 
 /// A script that couldn't be had is asked for again after this long.
 pub const RETRY: Duration = Duration::from_secs(30);
@@ -64,17 +66,33 @@ pub fn refresh(address: &str, rt: &tokio::runtime::Handle) {
     rt.spawn(async move {
         match fetch(&address).await {
             Ok(text) => {
+                FAILING.lock().unwrap().retain(|a| *a != address);
                 SCRIPTS
                     .lock()
                     .unwrap()
                     .get_or_insert_with(HashMap::new)
                     .insert(address, Arc::from(text.as_str()));
             }
-            // Not its address nor the error's text (an address can carry a token).
-            Err(_) => tracing::warn!(
-                "the proxy configuration script couldn't be fetched; asked again in {} s",
-                RETRY.as_secs()
-            ),
+            Err(_) => {
+                let kept = script(&address).is_some();
+                let mut failing = FAILING.lock().unwrap();
+                if !failing.contains(&address) {
+                    failing.push(address);
+                    // Not its address nor the error's text (an address can carry a token).
+                    if kept {
+                        tracing::warn!(
+                            "the proxy configuration script couldn't be read again; the one \
+                             fetched before is kept"
+                        );
+                    } else {
+                        tracing::warn!(
+                            "the proxy configuration script couldn't be fetched; asked again \
+                             every {} s until it comes",
+                            RETRY.as_secs()
+                        );
+                    }
+                }
+            }
         }
     });
 }
