@@ -36,6 +36,9 @@ function systemOf(nav) {
   return "other";
 }
 const SYSTEM = systemOf(navigator);
+// Firefox for Android (`ANDROID`, pages.js), once known: the page says DDM runs on computers and
+// offers Dannex for Android.
+let onPhone = false;
 const DOWNLOAD = { windows: `${DOWNLOADS}#windows`, macos: `${DOWNLOADS}#macos`, linux: `${DOWNLOADS}#linux`, other: DOWNLOADS };
 
 const PROBLEMS = ["not-installed", "not-running", "host-failed", "forbidden", "too-large"];
@@ -174,10 +177,30 @@ async function checkUpdates(b, said) {
   b.disabled = false;
 }
 
+// Firefox for Android: DDM runs on computers; Dannex for Android is the phone's. Nothing else to
+// do or fix here, so nothing else shows.
+function renderPhone(s) {
+  const hero = $("hero");
+  hero.classList.remove("wait", "ok", "off", "bad", "warn");
+  hero.classList.add("off");
+  $("headline").textContent = t("status_android");
+  $("lead").textContent = t("page_lead_android");
+  $("android").hidden = false;
+  $("android-get").href = ANDROID_PAGE;
+  for (const id of ["toggle-row", "get", "steps", "already", "retry", "app-options", "remove", "extensions"]) $(id).hidden = true;
+  once("notes", "android", () => drawNotes([]));
+  $("help").href = HELP;
+  $("version").textContent = s.version ? `${t("name")} ${s.version}` : "";
+  ready();
+}
+
 let last = null;
 function render(s) {
   last = s;
   const state = stateOf(s);
+  // Downloads sent to another DDM (#157) work from a phone too: that page then.
+  if (onPhone && state !== "remote") return renderPhone(s);
+  $("android").hidden = true;
   const working = state === "installed" || state === "remote";
   const hero = $("hero");
   hero.classList.remove("wait", "ok", "off", "bad", "warn");
@@ -249,7 +272,8 @@ async function tick(now = false) {
   busy = false;
   if (s && typeof s.version === "string") render(s);
   else $("hero").classList.remove("wait");
-  timer = setTimeout(tick, last && last.connected && !last.duplicate ? SLOW : FAST);
+  // Nothing to wait for on a phone: asked now and then only (another DDM chosen meanwhile).
+  timer = setTimeout(tick, last && (last.connected || onPhone) && !last.duplicate ? SLOW : FAST);
 }
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible") tick();
@@ -264,4 +288,7 @@ $("app-options").addEventListener("click", () => ask({ type: "open-options" }));
 $("remove").addEventListener("click", () => removeThisCopy());
 $("extensions").addEventListener("click", () => openExtensionsPage());
 
-tick(true);
+ANDROID.then((android) => {
+  onPhone = android;
+  tick(true);
+});
