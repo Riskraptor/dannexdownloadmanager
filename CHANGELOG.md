@@ -3,6 +3,27 @@
 Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 `.github/workflows/release.yml`).
 
+## [Unreleased]
+
+### Browser extension
+
+- **The quality menu is instant:** the qualities the page's own player knows show the moment the
+  menu opens, without waiting for DDM's look-up; DDM's own list takes their place when it comes.
+  One bad or protected format no longer hides the rest, and a live stream shows its qualities
+  (without sizes).
+- **A click on a quality starts at once:** picked before DDM listed its own, the quality goes to
+  DDM straight away and Download File Info opens at once, saying it is getting the video's
+  address, then fills in the quality, size and name.
+- **One look-up per video:** pointing at the button, the menu opening and the click now share the
+  same look-up for five minutes (same window and container), instead of asking again.
+- **Rows that read like a file:** each row shows the video's title, then what the file is ("MP4
+  file, quality 1080p", "M4A file, original audio", "MP3 file, 320 kbps", or a single-quality
+  stream's type and length).
+- **Real file names:** a video found in the browser is named after its real title (the player's,
+  the page's or its heading), never a bare number such as `1459196862990387.mp4`, a server's word
+  such as "videoplayback" or "master", or a page title that is only the site's name ("(3)
+  Facebook"). A video in an embedded player is named after the page it is on.
+
 ## [2.3.0] - 2026-12-05
 
 ### eD2k links
