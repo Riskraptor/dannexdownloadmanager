@@ -14,29 +14,7 @@ impl FileInfo {
         if self.handoff.is_some() {
             return Outcome::Closed;
         }
-        if self.info.is_none()
-            && let Some(res) = self.probe.lock().unwrap().take()
-        {
-            let res = res.map(|(pi, kept)| {
-                self.kept = kept;
-                pi
-            });
-            tracing::info!(
-                "start time: Download File Info: the address answered in {} ms ({})",
-                crate::starttime::ms(self.opened),
-                match &res {
-                    Ok(pi) if pi.size.is_some() => "its size known",
-                    Ok(_) => "no size",
-                    Err(_) => "an error",
-                }
-            );
-            if let (Ok(pi), false) = (&res, self.edited) {
-                let (category, dir) = self.place_of(&pi.file_name);
-                self.category = category;
-                self.save_as = self.place.name_in(&dir, &pi.file_name);
-            }
-            self.info = Some(res);
-        }
+        self.follow_probe();
         // The name numbered in its folder, once the disk has answered (#743).
         self.place.follow(&mut self.save_as);
         self.follow_route(ctx);
