@@ -172,6 +172,7 @@ pub(super) async fn run_resume(
                 &client,
                 &saved.url,
                 &headers,
+                opts.cookies.as_deref(),
                 post,
                 agent,
                 saved.size,
@@ -193,6 +194,10 @@ pub(super) async fn run_resume(
     // Credentials stay with the host they were given for (the refresh's own way there scoped
     // them as it went).
     headers = refreshed_headers.unwrap_or_else(|| scoped_headers(&headers, &saved.url, &url));
+    // The person's own cookies for the address it goes on at (Options → Sites Logins).
+    if let Some(jar) = &opts.cookies {
+        jar.attach(&mut headers, &url);
+    }
     let post = post_for(&opts, final_get, &mut headers);
     let file = std::fs::OpenOptions::new()
         .read(true)
@@ -407,6 +412,7 @@ pub(super) async fn whole_again(
         &target.client,
         target.url.clone(),
         target.headers.clone(),
+        ctx.opts.cookies.as_deref(),
         target.post.as_ref(),
         ctx.opts.site_agent(),
         // A web page in the file's place is refused, as a range answer's would be.
@@ -435,6 +441,7 @@ pub(super) async fn refresh_final_url(
     client: &Client,
     origin: &Url,
     headers: &HeaderMap,
+    jar: Option<&crate::cookies::Jar>,
     post: Option<&Bytes>,
     site_agent: bool,
     size: u64,
@@ -456,7 +463,7 @@ pub(super) async fn refresh_final_url(
         None => (origin.clone(), headers.clone()),
     };
     asked.insert(header::RANGE, HeaderValue::from_static("bytes=0-0"));
-    let (resp, mut headers, _) = get(client, target, asked, post, site_agent, false, cancel)
+    let (resp, mut headers, _) = get(client, target, asked, jar, post, site_agent, false, cancel)
         .await
         .ok()?;
     headers.remove(header::RANGE);

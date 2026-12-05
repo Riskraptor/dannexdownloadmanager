@@ -243,11 +243,16 @@ pub(super) async fn browser_ask(
 /// With the answer, `headers` as the download goes on with them at the address it ended at:
 /// credentials scoped to it (`scoped_headers`), the pages' cookies added; and how long the last
 /// request took to answer (a page's wait and its own request not counted: the time to first byte).
+///
+/// The person's own cookies (`jar`, Options → Sites Logins) go with each request that they apply
+/// to, after the browser's: a redirect to another host they apply to is followed here too
+/// (`jar_hop`), so the site's other hosts get theirs.
 #[allow(clippy::too_many_arguments)]
 pub(super) async fn get(
     client: &Client,
     url: Url,
     headers: HeaderMap,
+    jar: Option<&crate::cookies::Jar>,
     post: Option<&Bytes>,
     site_agent: bool,
     expects: bool,
@@ -274,6 +279,9 @@ pub(super) async fn get(
     // Redirects between a site's own hosts followed here (`get_policy`).
     let mut party_hops = 0;
     loop {
+        if let Some(jar) = jar {
+            jar.attach(&mut headers, &url);
+        }
         let req = build(client, url.clone(), post, &headers, site_agent);
         let asked = std::time::Instant::now();
         let resp = cancellable(cancel, async { Ok(req.send().await?) }).await?;
@@ -286,10 +294,13 @@ pub(super) async fn get(
             && party_hops < MAX_REDIRECTS
             && let Some(next) = header_str(resp.headers(), header::LOCATION)
                 .and_then(|l| from.join(l).ok())
-                .filter(|next| sites::same_party(&from, next))
+                .filter(|next| sites::same_party(&from, next) || jar_hop(jar, &from, next))
         {
             headers = scoped_headers(&scoped_headers(&headers, &url, &from), &from, &next);
-            if !(from.scheme() == "https" && next.scheme() != "https") {
+            // The cookies it sets are its site's (the person's own go by their own rules above).
+            if sites::same_party(&from, &next)
+                && !(from.scheme() == "https" && next.scheme() != "https")
+            {
                 add_cookies(&mut headers, &set_cookies(resp.headers()));
             }
             url = next;
@@ -317,8 +328,12 @@ pub(super) async fn get(
             s if is_bot_check(s, resp.headers()) => return Err(Error::BotCheck),
             s => return Err(Error::Status(s)),
         }
-        // Where the HTTP redirects ended: the headers' credentials follow as reqwest's did.
+        // Where the HTTP redirects ended: the headers' credentials follow as reqwest's did, and
+        // the person's own cookies for that address.
         headers = scoped_headers(&headers, &url, &from);
+        if let Some(jar) = jar {
+            jar.attach(&mut headers, &from);
+        }
         // A site's page, without a file name, where its file was expected: the site talking
         // (a page it changed, a wall), never the file.
         let site_page = post.is_none()
@@ -526,6 +541,7 @@ pub(super) async fn first_get(
             client,
             url.clone(),
             headers.clone(),
+            opts.cookies.as_deref(),
             opts.post.as_ref(),
             opts.site_agent(),
             expects,
