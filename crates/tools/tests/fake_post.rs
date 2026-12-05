@@ -25,9 +25,25 @@ fn main() -> ExitCode {
         Some("fake-gallery-dl") => return fake("gallery"),
         _ => {}
     }
+    if listed("fake_post") {
+        return ExitCode::SUCCESS;
+    }
     checks(&me);
     println!("fake_post: ok");
     ExitCode::SUCCESS
+}
+
+/// Asked to list its tests (`--list --format terse`, as cargo-nextest asks; with `--ignored`, the
+/// ignored ones): this whole program is one test, `name`. Anything else runs the checks.
+fn listed(name: &str) -> bool {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    if !args.iter().any(|a| a == "--list") {
+        return false;
+    }
+    if !args.iter().any(|a| a == "--ignored") {
+        println!("{name}: test");
+    }
+    true
 }
 
 /// A helper as a post's look-up drives it: `post.json` beside it says, for `role`, what it

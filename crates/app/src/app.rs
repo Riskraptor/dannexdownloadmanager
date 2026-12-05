@@ -32,7 +32,8 @@ pub(crate) mod player;
 /// Site grabber's part of the main window (its projects in the tree, the wizard, the files added).
 mod sitegrab;
 
-// The window's state, and what runs at every frame.
+// The window's state, what runs at every frame, and what it does as it closes.
+mod closing;
 mod frame;
 mod state;
 // The main window drawn: the list, the Categories tree, the menus and their commands.
