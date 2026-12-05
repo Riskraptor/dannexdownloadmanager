@@ -229,8 +229,8 @@ debug = "line-tables-only"
 [profile.test.package.mdm-crash]
 debug = "line-tables-only"
 
-# storytold's egui fork (as storytold/craft-libs, D-003) plus DDM's commits on anefzaoui/egui
-# (branch mdm-start-hidden, on mdm-wgpu, on mdm-accesskit-windows): every window created hidden
+# storytold's egui fork (as storytold/craft-libs, D-003) plus DDM's commits on Riskraptor/egui
+# (branch ddm, on mdm-start-hidden, on mdm-wgpu, on mdm-accesskit-windows): every window created hidden
 # gets an AccessKit adapter, with OpenGL (glow) and with Direct3D (wgpu, #89), so screen readers
 # read the dialogs and menus; a dialog opened while the main window is minimized no longer panics
 # (emilk/egui#8470); and a window's first accessibility request is answered with its last tree
@@ -241,7 +241,9 @@ debug = "line-tables-only"
 # window built hidden stays hidden after its first frame (a start with the session waits in the
 # notification area, #226); a monitor that has just gone away has no size instead of a panic (#335); the clipboard used
 # by one thread at a time, egui's copy and paste and DDM's own reads (`egui_winit::clipboard::
-# lock_system_clipboard`, #629). craft-libs can take the same commits to share one egui again.
+# lock_system_clipboard`, #629); a window the app hid is not painted (winit sends no Occluded on
+# Windows and X11: the window itself is asked), its UI pass still runs. craft-libs can take the
+# same commits to share one egui again.
 [patch.crates-io]
 # librqbit 9.1.0 with per-torrent rate limits that change while a torrent runs (#39), and a
 # magnet lookup's progress counted (#92), and every socket bound to one address (`bind_ip`,
@@ -261,14 +263,14 @@ librqbit-peer-protocol = { git = "https://github.com/anefzaoui/rqbit.git", rev =
 librqbit-sha1-wrapper = { git = "https://github.com/anefzaoui/rqbit.git", rev = "694291b61fcfd6a77fef7762541b0ef25773ae31" }
 librqbit-tracker-comms = { git = "https://github.com/anefzaoui/rqbit.git", rev = "694291b61fcfd6a77fef7762541b0ef25773ae31" }
 librqbit-upnp = { git = "https://github.com/anefzaoui/rqbit.git", rev = "694291b61fcfd6a77fef7762541b0ef25773ae31" }
-ecolor = { git = "https://github.com/anefzaoui/egui.git", rev = "4ad60e5365470a6d12166a8075478f8aea44c9f8" }
-emath = { git = "https://github.com/anefzaoui/egui.git", rev = "4ad60e5365470a6d12166a8075478f8aea44c9f8" }
-epaint = { git = "https://github.com/anefzaoui/egui.git", rev = "4ad60e5365470a6d12166a8075478f8aea44c9f8" }
-epaint_default_fonts = { git = "https://github.com/anefzaoui/egui.git", rev = "4ad60e5365470a6d12166a8075478f8aea44c9f8" }
-egui = { git = "https://github.com/anefzaoui/egui.git", rev = "4ad60e5365470a6d12166a8075478f8aea44c9f8" }
-egui-winit = { git = "https://github.com/anefzaoui/egui.git", rev = "4ad60e5365470a6d12166a8075478f8aea44c9f8" }
-egui_glow = { git = "https://github.com/anefzaoui/egui.git", rev = "4ad60e5365470a6d12166a8075478f8aea44c9f8" }
-egui-wgpu = { git = "https://github.com/anefzaoui/egui.git", rev = "4ad60e5365470a6d12166a8075478f8aea44c9f8" }
-egui_extras = { git = "https://github.com/anefzaoui/egui.git", rev = "4ad60e5365470a6d12166a8075478f8aea44c9f8" }
-eframe = { git = "https://github.com/anefzaoui/egui.git", rev = "4ad60e5365470a6d12166a8075478f8aea44c9f8" }
+ecolor = { git = "https://github.com/Riskraptor/egui.git", rev = "70df755affba5c27eee6b0631de33bc40bb6650d" }
+emath = { git = "https://github.com/Riskraptor/egui.git", rev = "70df755affba5c27eee6b0631de33bc40bb6650d" }
+epaint = { git = "https://github.com/Riskraptor/egui.git", rev = "70df755affba5c27eee6b0631de33bc40bb6650d" }
+epaint_default_fonts = { git = "https://github.com/Riskraptor/egui.git", rev = "70df755affba5c27eee6b0631de33bc40bb6650d" }
+egui = { git = "https://github.com/Riskraptor/egui.git", rev = "70df755affba5c27eee6b0631de33bc40bb6650d" }
+egui-winit = { git = "https://github.com/Riskraptor/egui.git", rev = "70df755affba5c27eee6b0631de33bc40bb6650d" }
+egui_glow = { git = "https://github.com/Riskraptor/egui.git", rev = "70df755affba5c27eee6b0631de33bc40bb6650d" }
+egui-wgpu = { git = "https://github.com/Riskraptor/egui.git", rev = "70df755affba5c27eee6b0631de33bc40bb6650d" }
+egui_extras = { git = "https://github.com/Riskraptor/egui.git", rev = "70df755affba5c27eee6b0631de33bc40bb6650d" }
+eframe = { git = "https://github.com/Riskraptor/egui.git", rev = "70df755affba5c27eee6b0631de33bc40bb6650d" }
 winit = { git = "https://github.com/storytold/winit.git", rev = "a517b3846ee8457d84ee4975110bfda6797c44dc" }

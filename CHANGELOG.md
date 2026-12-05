@@ -74,7 +74,9 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
   now names the driver, says it is most likely not a bug in DDM and suggests a newer driver.
   Before, it was filed under a part of DDM that only passes Windows' messages on.
 - **Lighter while hidden in the notification area:** DDM no longer builds its main window there
-  every second (on Windows it was drawn too, unseen): about a fifth of the work while it waits.
+  every second, and draws nothing at all (on Windows and on Linux with X11 it drew an empty window, unseen,
+  every second): about a fifth of the work while it waits, and the graphics card left alone. A
+  window shown again appears with its content at once.
 
 ### Faster, and showing what's coming
 
