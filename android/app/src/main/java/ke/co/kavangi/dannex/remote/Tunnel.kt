@@ -28,7 +28,7 @@ object Tunnel {
 
     @JvmStatic private external fun start(key: ByteArray): String?
 
-    @JvmStatic private external fun forward(node: String): Int
+    @JvmStatic private external fun forward(node: String, known: String?): Int
 
     @JvmStatic private external fun close(port: Int)
 
@@ -52,10 +52,14 @@ object Tunnel {
         return runCatching { start(key) }.getOrNull()?.also { myId = it }
     }
 
-    /** The local port reaching computer [node]; 0 when it can't be opened. */
-    fun portFor(context: Context, node: String): Int {
+    /**
+     * The local port reaching computer [node] at the addresses it last said ([ReachAnswer.known]:
+     * its relay and direct addresses, dialled as given; null: looked up by its id); asked again
+     * with newer ones, the same port dials those from then on. 0 when it can't be opened.
+     */
+    fun portFor(context: Context, node: String, known: String? = null): Int {
         if (ensureStarted(context) == null) return 0
-        return runCatching { forward(node) }.getOrDefault(0)
+        return runCatching { forward(node, known) }.getOrDefault(0)
     }
 
     fun way(node: String): Way = if (!available || myId == null) Way.NONE else when (runCatching { path(node) }.getOrDefault(0)) {

@@ -264,3 +264,86 @@ fn a_paired_device_searches_reads_a_torrent_and_asks_the_dht_now() {
     });
     remote.stop();
 }
+
+/// A phone typing fast: the app answers one search of a device at a time; one still waiting
+/// when a newer one comes is answered 503 `superseded` and never reaches the app; a phone's
+/// numbers put a search that arrived late behind the newer one; another device isn't held up.
+#[test]
+fn a_devices_searches_go_one_at_a_time_and_the_newest_wins() {
+    let rt = tokio::runtime::Runtime::new().unwrap();
+    // A slow index: each search takes 700 ms.
+    let answers: common::Answers = Arc::new(|c: &mdm_ipc::Command| {
+        let q = c.search.as_ref()?;
+        std::thread::sleep(std::time::Duration::from_millis(700));
+        Some(api::line(&SearchAnswer {
+            results: Vec::new(),
+            total: 0,
+            page: q.page,
+            pages: 0,
+            indexed: 1,
+            crawling: false,
+            state: "off".into(),
+            per_hour: 0,
+        }))
+    });
+    let (remote, base, seen, _dir) = common::start_answering(&rt, answers);
+    rt.block_on(async {
+        let c = client();
+        let token = paired(&remote, &base, &c).await;
+        let ask = |q: &'static str, n: Option<u64>| {
+            let (c, base, token) = (c.clone(), base.clone(), token.clone());
+            async move {
+                let n = n.map(|n| format!("&n={n}")).unwrap_or_default();
+                let r = c
+                    .get(format!("{base}api/search?q={q}{n}"))
+                    .bearer_auth(&token)
+                    .send()
+                    .await
+                    .unwrap();
+                let status = r.status().as_u16();
+                let body: serde_json::Value = r.json().await.unwrap();
+                (status, body)
+            }
+        };
+        let pause = || tokio::time::sleep(std::time::Duration::from_millis(150));
+        // "ub" goes to the app; "ubu" waits; "ubun" replaces it.
+        let first = tokio::spawn(ask("ub", None));
+        pause().await;
+        let second = tokio::spawn(ask("ubu", None));
+        pause().await;
+        let third = tokio::spawn(ask("ubun", None));
+        let (s1, _) = first.await.unwrap();
+        let (s2, b2) = second.await.unwrap();
+        let (s3, _) = third.await.unwrap();
+        assert_eq!((s1, s3), (200, 200));
+        assert_eq!(s2, 503);
+        assert_eq!(b2["code"], api::search::SUPERSEDED);
+        let searched: Vec<String> = seen
+            .lock()
+            .unwrap()
+            .iter()
+            .filter_map(|c| c.search.as_ref().map(|q| q.q.clone()))
+            .collect();
+        assert_eq!(searched, ["ub", "ubun"]);
+
+        // Numbered: 12 waits behind 10; 11, arriving after 12, is turned away at once and 12
+        // keeps its place.
+        let first = tokio::spawn(ask("deb", Some(10)));
+        pause().await;
+        let newer = tokio::spawn(ask("debian", Some(12)));
+        pause().await;
+        let (late, body) = ask("debi", Some(11)).await;
+        assert_eq!(late, 503);
+        assert_eq!(body["code"], api::search::SUPERSEDED);
+        assert_eq!(first.await.unwrap().0, 200);
+        assert_eq!(newer.await.unwrap().0, 200);
+        let searched: Vec<String> = seen
+            .lock()
+            .unwrap()
+            .iter()
+            .filter_map(|c| c.search.as_ref().map(|q| q.q.clone()))
+            .collect();
+        assert_eq!(searched, ["ub", "ubun", "deb", "debian"]);
+    });
+    remote.stop();
+}

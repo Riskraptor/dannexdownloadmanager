@@ -395,6 +395,9 @@ pub mod search {
     pub const NOT_FOUND: &str = "not-found";
     pub const LOOKING: &str = "looking";
     pub const BAD: &str = "bad-search";
+    /// The remote control's own (503): a newer search of the same device came before the app
+    /// took this one, which it never sees (the phone shows the newer one's answer).
+    pub const SUPERSEDED: &str = "superseded";
     /// [`super::SearchNowAnswer::started`]'s values: also, for `POST /api/search/ask-on`, the
     /// person was asked on the computer's screen, or it was on already.
     pub const LOOKUP: &str = "lookup";

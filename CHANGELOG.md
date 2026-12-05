@@ -39,6 +39,29 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
   and offers Dannex for Android instead, on its status and options pages and its button. No
   broken buttons over videos there.
 
+### Torrent search on the phone
+
+- **Answers sooner as you type:** each new letter drops the search still under way, on the phone
+  and on the computer, so the words you see are the ones searched; the computer answers a
+  phone's searches one at a time, the newest first, and the phone asks a little sooner after
+  you stop typing.
+- **Never waiting for good:** a search is answered or given up within 10 seconds; a computer that
+  is busy or out of reach is asked again by itself for 20 seconds at most (the way to it looked
+  at again first), then the phone says it doesn't answer, with **Try again**.
+- **A magnet link's lookup stops** as soon as you type other words: its torrent no longer
+  replaces the newer results, and the next page never loads over new words.
+- **A quarter of the bytes:** a page of results reaches the phone compressed, about 3 KB
+  instead of 14, quicker through a slow network or from anywhere.
+- **Straight to the computer, at home and away:** the computer tells the phone where it is found
+  (its relay and its direct addresses), and the phone dials that whole address: on the same
+  network it goes straight there from the first packet instead of through a relay half a second
+  away, and from anywhere it no longer needs the address lookup on the internet, which some
+  networks can't reach for hours. At home, when the computer's address changed, the phone tries
+  its new ones and looks for it on the network even while the relay still works, and moves back
+  to it.
+- **A quieter log:** the failed tries to publish the computer's address on the internet are no
+  longer written every few seconds.
+
 ## [2.3.0] - 2026-12-05
 
 ### eD2k links
