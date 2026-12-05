@@ -56,6 +56,9 @@ class PlayerActivity : ComponentActivity() {
     private var controller by mutableStateOf<MediaController?>(null)
     private var inPip by mutableStateOf(false)
 
+    /** Whether the screen turns with the phone or is held by the person (kept if the activity is made again). */
+    private var turn by mutableStateOf(Turn.FOLLOW)
+
     /** What is played now and what is beside it (for subtitles and the next episode). */
     private var current by mutableStateOf<Playing?>(null)
 
@@ -77,6 +80,10 @@ class PlayerActivity : ComponentActivity() {
         askedAt = android.os.SystemClock.elapsedRealtime()
         enableEdgeToEdge()
         current = playingOf(intent)
+        // Follows the phone unless a turn held before the activity was made again.
+        turn = Turning.of(savedInstanceState?.getString(STATE_TURN))
+        decidedFor = savedInstanceState?.getString(STATE_DECIDED)
+        requestedOrientation = Turning.requested(turn)
         setContent {
             DdmTheme(ThemeChoice.DARK) {
                 PlayerScreen(
@@ -87,6 +94,8 @@ class PlayerActivity : ComponentActivity() {
                     onNext = ::playNext,
                     nextName = current?.let(::nextOf)?.name,
                     enterPip = { enterPip(force = true) },
+                    turn = turn,
+                    onRotate = ::rotate,
                 )
             }
         }
@@ -120,19 +129,38 @@ class PlayerActivity : ComponentActivity() {
     /** When the player was asked for something to play, for the time to its first frame (the log). */
     private var askedAt = 0L
 
-    /** The item whose picture turned the player to landscape already (once each: the person may turn it back). */
-    private var turnedFor: String? = null
+    /** The item whose picture size was seen already (only its first may turn the player: once each). */
+    private var decidedFor: String? = null
+
+    private fun showsLandscape() = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+
+    /** Asks Android for [t]: following the phone, or held upright or sideways. */
+    private fun hold(t: Turn) {
+        turn = t
+        requestedOrientation = Turning.requested(t)
+    }
+
+    /** The rotate button: turned and held, or back to turning with the phone. */
+    private fun rotate(): Turn {
+        decidedFor = current?.key
+        return Turning.tapped(turn, showsLandscape()).also(::hold)
+    }
 
     private val listener = object : Player.Listener {
         override fun onVideoSizeChanged(videoSize: androidx.media3.common.VideoSize) {
-            // A wide video turns the player to landscape (whatever the phone's own rotation lock).
+            // The player turns with the phone; only "Wide videos open in landscape" turns it, once per item.
             val key = current?.key ?: return
-            if (videoSize.width > videoSize.height * 1.15f && turnedFor != key && !inPip &&
-                resources.configuration.orientation != android.content.res.Configuration.ORIENTATION_LANDSCAPE
-            ) {
-                turnedFor = key
-                requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
-            }
+            val next = Turning.forVideo(
+                turn,
+                graph.settings.flow.value.wideLandscape,
+                videoSize.width,
+                videoSize.height,
+                decided = decidedFor == key,
+                inPip = inPip,
+                showsLandscape = showsLandscape(),
+            )
+            if (videoSize.width > 0 && videoSize.height > 0) decidedFor = key
+            if (next != turn) hold(next)
         }
 
         override fun onRenderedFirstFrame() {
@@ -295,6 +323,12 @@ class PlayerActivity : ComponentActivity() {
         if (!isInPictureInPictureMode && lifecycle.currentState == androidx.lifecycle.Lifecycle.State.CREATED) controller?.pause()
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(STATE_TURN, turn.name)
+        outState.putString(STATE_DECIDED, decidedFor)
+    }
+
     override fun onStop() {
         super.onStop()
         savePosition()
@@ -369,6 +403,8 @@ class PlayerActivity : ComponentActivity() {
         private const val EXTRA_TORRENT = "torrent"
         private const val EXTRA_INDEX = "index"
         private const val EXTRA_FOLDER = "folder"
+        private const val STATE_TURN = "turn"
+        private const val STATE_DECIDED = "turn_decided_for"
 
         /** Play [uri] (named [name]); [folder] or [remoteNames] give what is beside it. */
         fun play(context: Context, uri: Uri, name: String, folder: String? = null, remoteNames: List<String>? = null) {
