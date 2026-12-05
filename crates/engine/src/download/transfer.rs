@@ -48,8 +48,9 @@ pub(super) const INITIAL_PIECE: u64 = 64 * 1024;
 /// connections have long enough to pay for their start, and waiting to look only delays them.
 pub(super) const RAMP_SIZE: u64 = 16 << 20;
 
-/// When the first connection's pace is looked at (`ramp`): half its time to first byte, within
-/// these bounds (a short look underestimates the pace, which only opens more connections).
+/// When the first connection's pace is first known (`Ramp`): half its time to first byte, within
+/// these bounds, measured over its second half (a short look underestimates the pace, which only
+/// opens more connections).
 pub(super) const RAMP_LOOK_MIN: Duration = Duration::from_millis(50);
 
 pub(super) const RAMP_LOOK_MAX: Duration = Duration::from_millis(400);
@@ -80,6 +81,8 @@ pub(super) async fn worker(
     let mut failures = 0u32;
     // Bytes this connection had received at its last failure: progress since resets the budget.
     let mut at_last_failure = 0u64;
+    // Its last failure was a refusal (503, 429, a refused connect), with nothing received since.
+    let mut refused_last = false;
     loop {
         if ctx.cancel.is_cancelled() {
             return Err(Error::Cancelled);
@@ -156,6 +159,7 @@ pub(super) async fn worker(
         match result {
             Ok(Some(end)) => {
                 failures = 0;
+                refused_last = false;
                 after = Some(end);
             }
             Ok(None) => {
@@ -198,6 +202,17 @@ pub(super) async fn worker(
                     .shared
                     .with_planner(|p| (p.active_workers(), p.receiving_workers()));
                 let others = working > 0;
+                let mut received = 0;
+                ctx.shared.conn(id, |c| received = c.downloaded);
+                // A refusal retried (a 503, not a 403) counts as the host's limit only when its
+                // retry, sent at once, is refused too: a limit still holds then, while a server
+                // that turns a request away now and then (busy for a moment) takes the retry.
+                // Counted at the first one, a flaky server taught a cap below what it allows and
+                // the download went on with fewer connections (flaky-50m, 2026-12-05: 2-3
+                // connections of 8, and 7-10 s instead of 2 s, in 2 runs of 12).
+                let refused_again =
+                    e.refused() && (e.link_dead() || (refused_last && received == at_last_failure));
+                refused_last = e.refused() && !e.link_dead();
                 // An extra connection refused while others work: the host's connection limit.
                 // Once learned (twice seen), this connection retires instead of retrying — if the
                 // others fill the cap. Below it the server most likely still counts a connection
@@ -206,7 +221,7 @@ pub(super) async fn worker(
                 // Only while others are receiving data (`HostLimits::refused`): with none, the
                 // whole server or the network is gone (#4: a server restarting refused every
                 // connection, and taught a cap of 1 the download then resumed with).
-                if e.refused() && others && receiving > 0 {
+                if refused_again && others && receiving > 0 {
                     let host = ctx.target().url.host_str().unwrap_or("").to_owned();
                     if let Some(cap) = ctx.host_limits().refused(&host, receiving as u32)
                         && working as u32 >= cap
@@ -239,8 +254,6 @@ pub(super) async fn worker(
                         .conn(id, |c| c.status = ConnStatus::Failed(e.clone()));
                     return if others { Ok(()) } else { Err(e) };
                 }
-                let mut received = 0;
-                ctx.shared.conn(id, |c| received = c.downloaded);
                 if received > at_last_failure {
                     failures = 0;
                 }
