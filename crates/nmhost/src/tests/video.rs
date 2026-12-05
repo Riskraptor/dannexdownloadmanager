@@ -564,3 +564,56 @@ fn look_up_log_lines_keep_private_windows_out() {
         "browser integration: Chrome looked up the qualities of a video on www.youtube.com ahead of a click: pending"
     );
 }
+
+/// What the browser's own request carried (a token header, an Authorization, the page's
+/// Origin) goes on with a download and with a player's stream, the browser's own headers left
+/// out; never with a page, which yt-dlp asks its own way.
+#[test]
+fn the_browsers_request_headers_go_with_what_they_were_sent_for() {
+    let rules = mdm_ipc::capture::CaptureRules::default();
+    let headers = r#""headers":[{"name":"Authorization","value":"Bearer t"},{"name":"Origin","value":"https://videos.test"},
+        {"name":"Host","value":"cdn.test"},{"name":"X-Token","value":"a\nb"}]"#;
+    let download: Message = serde_json::from_str(&format!(
+        r#"{{"url":"https://files.test/a.zip","filename":"a.zip",{headers}}}"#
+    ))
+    .unwrap();
+    let names = |c: &mdm_ipc::Command| -> Vec<String> {
+        c.headers.iter().map(|h| h.name.clone()).collect()
+    };
+    let c = to_command(download);
+    assert_eq!(names(&c), ["Authorization", "Origin"]);
+    assert_eq!(c.headers[0].value, "Bearer t");
+    // The button's click on a player's stream, and its quality menu's look-up.
+    let click: Message = serde_json::from_str(&format!(
+        r#"{{"video":true,"url":"https://videos.test/watch","src":"https://cdn.test/m.m3u8",{headers}}}"#
+    ))
+    .unwrap();
+    let c = video_command(&click, &rules, browser(&click)).unwrap();
+    assert_eq!(names(&c), ["Authorization", "Origin"]);
+    let lookup: Message = serde_json::from_str(&format!(
+        r#"{{"videoLookup":{{"page":"https://videos.test/watch","src":"https://cdn.test/m.m3u8"}},{headers}}}"#
+    ))
+    .unwrap();
+    let c = menu_command(MenuAsk::Lookup, &lookup, &rules, browser(&lookup)).unwrap();
+    assert_eq!(names(&c), ["Authorization", "Origin"]);
+    // A page alone (no stream of the player's): none.
+    let page: Message = serde_json::from_str(&format!(
+        r#"{{"video":true,"url":"https://videos.test/watch",{headers}}}"#
+    ))
+    .unwrap();
+    assert!(
+        video_command(&page, &rules, browser(&page))
+            .unwrap()
+            .headers
+            .is_empty()
+    );
+    let page: Message = serde_json::from_str(&format!(
+        r#"{{"videoLookup":{{"page":"https://videos.test/watch","src":"blob:https://videos.test/x"}},{headers}}}"#
+    ))
+    .unwrap();
+    let c = menu_command(MenuAsk::Lookup, &page, &rules, browser(&page)).unwrap();
+    assert!(c.headers.is_empty());
+    // An older extension sends none.
+    let old: Message = serde_json::from_str(r#"{"url":"https://files.test/a.zip"}"#).unwrap();
+    assert!(to_command(old).headers.is_empty());
+}

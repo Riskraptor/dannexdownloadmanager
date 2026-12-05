@@ -96,6 +96,20 @@
       },
       "type": "object"
     },
+    "BrowserHeader": {
+      "description": "A header the browser's own request carried ([`Command::headers`](crate::Command::headers)).\nIts value is never shown (`Debug` hides it): it may sign the person in.",
+      "properties": {
+        "name": {
+          "default": "",
+          "type": "string"
+        },
+        "value": {
+          "default": "",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
     "CategoryInfo": {
       "description": "One category of the list.",
       "properties": {
@@ -543,6 +557,13 @@
             "null"
           ]
         },
+        "headers": {
+          "description": "From the browser: what its own request for the file or the stream carried besides\n(a site's token header, an `Authorization`, the page's `Origin`), as it sent them, for\nDDM's requests to that address's site to carry too ([`BrowserHeader::kept`]: never the\nbrowser's own, which DDM sets itself). In memory only: never written to the list, nor\nlogged. An older extension sends none.",
+          "items": {
+            "$ref": "#/$defs/BrowserHeader"
+          },
+          "type": "array"
+        },
         "ids": {
           "default": [],
           "items": {
@@ -569,6 +590,13 @@
           "description": "From the browser's right-click menu: the links of a page or a selection, offered in the\nlist window to pick from (the browser's `referer` and `cookies` go with them).",
           "items": {
             "type": "string"
+          },
+          "type": "array"
+        },
+        "manifests": {
+          "description": "From the browser: the handed-over stream's manifest and playlists as its page read them\n(in the player's frame, the browser's cache first): DDM reads them instead of asking a\nserver that may answer a playlist only once. In memory only. An older extension sends\nnone.",
+          "items": {
+            "$ref": "#/$defs/StreamManifest"
           },
           "type": "array"
         },
@@ -1097,6 +1125,23 @@
       "description": "A stream's key as the browser's page got it ([`Command::stream_keys`]): its address (as the\nplaylist names it, resolved) and its 16 bytes in hex.",
       "properties": {
         "key": {
+          "default": "",
+          "type": "string"
+        },
+        "url": {
+          "default": "",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "StreamManifest": {
+      "description": "A stream's manifest or playlist as the browser's page read it\n([`Command::manifests`](crate::Command::manifests)): the address asked, where it ended up after\nredirects (`base`, which its own addresses are relative to; empty: the same), and its text.",
+      "properties": {
+        "base": {
+          "type": "string"
+        },
+        "text": {
           "default": "",
           "type": "string"
         },

@@ -22,6 +22,12 @@ pub(super) struct Message {
     /// The stream's keys as its page got them (`mdm_ipc::Command::stream_keys`); an older
     /// extension sends none.
     pub(super) stream_keys: Vec<mdm_ipc::StreamKey>,
+    /// What the browser's own request for `url` (a download's) or `src` (a stream's) carried
+    /// besides (`mdm_ipc::Command::headers`); an older extension sends none.
+    pub(super) headers: Vec<mdm_ipc::BrowserHeader>,
+    /// The stream's manifest and playlists as its page read them (`mdm_ipc::Command::manifests`);
+    /// an older extension sends none.
+    pub(super) manifests: Vec<mdm_ipc::StreamManifest>,
     pub(super) user_agent: Option<String>,
     /// `navigator.userAgentData` brands: Brave and Opera name themselves there, not in the
     /// User-Agent; Firefox's forks add the name `runtime.getBrowserInfo` gives ("Zen").
