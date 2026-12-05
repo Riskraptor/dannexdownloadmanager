@@ -502,6 +502,36 @@ fn options_ok_keeps_every_setting_it_changed() {
     }
 }
 
+/// Options → OK compares the secrets as they are: a password the dialog left alone is not
+/// "changed" by being sealed again (Windows' DPAPI seals the same text differently each time),
+/// so one changed elsewhere meanwhile stays, and one the dialog changed comes through.
+#[test]
+fn options_ok_compares_secrets_as_they_are() {
+    let from = Settings {
+        proxy_pass: "before".into(),
+        vt_key: "key-before".into(),
+        site_logins: vec![("a.test".into(), "me".into(), "pw-before".into())],
+        ..Settings::default()
+    };
+    let live = Settings {
+        proxy_pass: "changed-meanwhile".into(),
+        site_logins: vec![("a.test".into(), "me".into(), "pw-meanwhile".into())],
+        ..from.clone()
+    };
+    // The dialog changed only the VirusTotal key.
+    let to = Settings {
+        vt_key: "key-after".into(),
+        ..from.clone()
+    };
+    let merged = Settings::merge_changes(&live, &from, &to);
+    assert_eq!(merged.vt_key, "key-after", "the dialog's change");
+    assert_eq!(
+        merged.proxy_pass, "changed-meanwhile",
+        "left alone by the dialog"
+    );
+    assert_eq!(merged.site_logins[0].2, "pw-meanwhile");
+}
+
 /// Secrets on disk (`sealed`, `sealed_logins`).
 mod sealed_tests {
     #[test]
