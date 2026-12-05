@@ -62,4 +62,14 @@ class SearchStateTest {
         assertNotEquals(Shown.Hint, shown(off, true))
         assertTrue(Failure.BUSY in AWAY && Failure.UNREACHABLE in AWAY)
     }
+
+    @Test
+    fun a_computer_asked_again_stays_away_while_it_is_asked() {
+        // Asked again on its own: the same "away" page with its comet, never the skeleton then the
+        // failure in turn.
+        val again = typed.copy(failure = Failure.BUSY, loading = true, retrying = true)
+        assertEquals(Shown.Away(Failure.BUSY, retrying = true), shown(again, true))
+        // Given up: still away, the question over.
+        assertEquals(Shown.Away(Failure.BUSY, retrying = false), shown(again.copy(loading = false, retrying = false), true))
+    }
 }

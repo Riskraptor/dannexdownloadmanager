@@ -1187,4 +1187,23 @@
     <string name="notif_upload_said_no">%1$s said no</string>
     <!-- The notification when a file didn't arrive whole twice, %1$s the computer. -->
     <string name="notif_upload_damaged">Not sent to %1$s: it didn\'t arrive whole</string>
+
+    <!-- TalkBack: something is coming (the shapes of rows or a page while they load, the comet going round). -->
+    <string name="loading">Loading…</string>
+    <!-- Search: the computer is being asked, over the rows that are coming, %1$s the computer. -->
+    <string name="search_asking">Asking %1$s…</string>
+    <!-- Search: the computer didn't answer; DDM asks it again by itself in a moment. -->
+    <string name="search_asking_again">Asking it again in a moment…</string>
+    <!-- Pairing, its first step: reaching the computer, %1$s its address. -->
+    <string name="pair_reaching">Reaching %1$s…</string>
+    <!-- Pairing's stops, under its line: reaching the computer, checking it is the one in the code, pairing. -->
+    <string name="pair_stage_reaching">Reaching</string>
+    <string name="pair_stage_checking">Checking</string>
+    <string name="pair_stage_pairing">Pairing</string>
+    <!-- The player while it starts: where what it plays comes from, %1$s the computer. -->
+    <string name="player_from">From %1$s</string>
+    <!-- The share sheet while the computer looks at the shared page for what's in it, %1$s the computer. -->
+    <string name="share_looking">%1$s is looking at the page…</string>
+    <!-- The share sheet while the download starts on this phone. -->
+    <string name="share_starting">Starting on this phone…</string>
 </resources>

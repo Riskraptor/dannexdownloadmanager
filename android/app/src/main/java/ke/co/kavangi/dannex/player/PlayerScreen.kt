@@ -38,7 +38,6 @@ import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.Subtitles
 import androidx.compose.material.icons.rounded.Audiotrack
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -77,12 +76,12 @@ import androidx.media3.ui.PlayerView
 import ke.co.kavangi.dannex.R
 import ke.co.kavangi.dannex.core.Units
 import ke.co.kavangi.dannex.graph
+import ke.co.kavangi.dannex.ui.oneui.CometOrbit
 import kotlinx.coroutines.delay
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
 private val Shade = Color(0x99000000)
-private val Accent = Color(0xFF60CDFF)
 
 /**
  * The player's face: the picture, and over it DDM's own controls (as the desktop's Dannex
@@ -118,6 +117,8 @@ fun PlayerScreen(
     var subSize by rememberSaveable { mutableIntStateOf(1) }
     var subPos by rememberSaveable { mutableIntStateOf(0) }
     var retries by remember(playing) { mutableIntStateOf(0) }
+    // Ready once since this file was opened: until then it is starting (the comet goes round).
+    var everReady by remember(playing) { mutableStateOf(false) }
 
     DisposableEffect(controller) {
         val c = controller ?: return@DisposableEffect onDispose { }
@@ -125,14 +126,17 @@ fun PlayerScreen(
             override fun onEvents(player: Player, events: Player.Events) {
                 isPlaying = player.isPlaying
                 buffering = player.playbackState == Player.STATE_BUFFERING
+                if (player.playbackState == Player.STATE_READY) everReady = true
                 error = player.playerError != null
                 problem = problemOf(player.playerError)
             }
         }
         c.addListener(l)
         isPlaying = c.isPlaying
+        if (c.playbackState == Player.STATE_READY) everReady = true
         onDispose { c.removeListener(l) }
     }
+    val starting = playing != null && !everReady && !error
     // The clock and what has come, four times a second.
     LaunchedEffect(controller, playing) {
         while (true) {
@@ -179,7 +183,11 @@ fun PlayerScreen(
         )
         if (playing != null && !playing.video) {
             Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
-                Image(painterResource(R.drawable.ddm_comet_tile), contentDescription = null, modifier = Modifier.size(160.dp))
+                // Its tile; the comet goes round it while it starts or waits for more.
+                Box(Modifier.size(200.dp), contentAlignment = Alignment.Center) {
+                    if (starting || buffering) CometOrbit(size = 200.dp, track = Color.White.copy(alpha = 0.14f))
+                    Image(painterResource(R.drawable.ddm_comet_tile), contentDescription = null, modifier = Modifier.size(160.dp))
+                }
                 Spacer(Modifier.size(16.dp))
                 Text(playing.title, style = MaterialTheme.typography.titleLarge, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
@@ -195,16 +203,25 @@ fun PlayerScreen(
                 duration = duration,
             )
         }
-        if (buffering) {
-            CircularProgressIndicator(Modifier.align(Alignment.Center).size(56.dp), color = Accent, strokeWidth = 3.dp)
-            // A torrent waits for its pieces: how many peers it has, never a black screen alone.
-            playing?.torrent?.let { (hash, _) ->
+        if (starting || buffering) {
+            // The comet round the middle (round the play button while the controls show); an audio
+            // file's goes round its tile, above.
+            if (playing?.video != false) {
+                CometOrbit(Modifier.align(Alignment.Center), size = if (inPip) 48.dp else 112.dp, track = Color.White.copy(alpha = 0.16f))
+            }
+            val torrent = playing?.torrent
+            if (torrent != null) {
+                // A torrent waits for its pieces: how many peers it has, never a black screen alone.
                 val torrents by context.graph.torrents.torrents.collectAsStateWithLifecycle()
-                val t = torrents.firstOrNull { it.hash == hash }
+                val t = torrents.firstOrNull { it.hash == torrent.first }
                 Pill(
                     pluralStringResource(R.plurals.player_waiting_pieces, t?.peers ?: 0, t?.peers ?: 0),
-                    Modifier.align(Alignment.Center).padding(top = 140.dp),
+                    Modifier.align(Alignment.Center).padding(top = 190.dp),
                 )
+            } else if (starting && !inPip && playing.remote != null && playing.video) {
+                // A computer's file starting: which computer it comes from.
+                val from = remember(playing) { context.graph.computers.list.value.firstOrNull { it.caSha256 == playing.remote.first }?.name }
+                if (from != null) Pill(stringResource(R.string.player_from, from), Modifier.align(Alignment.Center).padding(top = 190.dp))
             }
         }
         // The network dropped (a computer asleep, a tunnel moving): tried again every few seconds,

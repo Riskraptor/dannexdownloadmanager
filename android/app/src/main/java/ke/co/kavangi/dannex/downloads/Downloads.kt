@@ -29,6 +29,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -56,7 +57,15 @@ class Downloads(
     private val keepAlive: () -> Unit,
     private val scope: CoroutineScope,
 ) {
-    val items: StateFlow<List<DownloadEntity>> = dao.observe().stateIn(scope, SharingStarted.Eagerly, emptyList())
+    private val _read = MutableStateFlow<List<DownloadEntity>?>(null)
+
+    /**
+     * The downloads as [items] has them, or null until the database answered once: a screen
+     * then tells "not read yet" (its rows' shapes) from "none" (its empty page).
+     */
+    val read: StateFlow<List<DownloadEntity>?> = _read.asStateFlow()
+
+    val items: StateFlow<List<DownloadEntity>> = dao.observe().onEach { _read.value = it }.stateIn(scope, SharingStarted.Eagerly, emptyList())
 
     private val _live = MutableStateFlow<Map<Long, Live>>(emptyMap())
 

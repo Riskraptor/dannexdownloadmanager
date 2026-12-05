@@ -230,6 +230,11 @@ These ship in a later version, when they're ready.
 - ✅ Faster checks of every change: all the tests at once, each in its own process; only the
   checks a change needs, on GitHub and on a contributor's computer (`tools/dev/check.ps1`); kept
   builds of the libraries that GitHub no longer throws away
+- ✅ Every wait on the phone drawn: the shape of what is coming while a search, a result, a
+  torrent, the Player tab or a list loads (never flashed when it comes quickly); the comet round
+  the computer while pairing (its steps on a line) and while search asks a computer again; a ring
+  from a computer's dot while it is reached; the player's start; Android's "Remove animations"
+  respected and nothing moving off screen
 
 ### Being built
 

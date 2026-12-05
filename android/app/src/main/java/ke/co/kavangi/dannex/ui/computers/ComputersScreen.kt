@@ -56,6 +56,7 @@ import ke.co.kavangi.dannex.ui.theme.Ddm
 fun ComputersScreen(openComputer: (String) -> Unit, openPair: () -> Unit, openSend: () -> Unit = {}) {
     val g = rememberGraph()
     val list by g.computers.list.collectAsStateWithLifecycle()
+    val loaded by g.computers.loaded.collectAsStateWithLifecycle()
     val states by g.computers.states.collectAsStateWithLifecycle()
     val uploads by g.uploads.items.collectAsStateWithLifecycle()
     val fmt = rememberFormats()
@@ -65,12 +66,21 @@ fun ComputersScreen(openComputer: (String) -> Unit, openPair: () -> Unit, openSe
         onDispose { g.computers.setPace(Computers.Pace.FOREGROUND) }
     }
     val connected = states.values.count { it.link == Link.CONNECTED }
+    val slowRead = ke.co.kavangi.dannex.ui.oneui.settled(!loaded, afterMs = 200)
     LargeTitleScreen(
         title = stringResource(R.string.computers_title),
-        subtitle = if (list.isEmpty()) stringResource(R.string.computers_subtitle_none)
-        else pluralStringResource(R.plurals.connected_count, connected, connected),
+        subtitle = when {
+            !loaded -> null
+            list.isEmpty() -> stringResource(R.string.computers_subtitle_none)
+            else -> pluralStringResource(R.plurals.connected_count, connected, connected)
+        },
         bottomSpace = if (list.isEmpty()) FloatingBarSpace else ke.co.kavangi.dannex.ui.oneui.FloatingBarActionSpace,
     ) {
+        if (!loaded) {
+            // The paired computers not read yet: a card's shape if it lasts, never "pair a computer" for a moment.
+            if (slowRead) item(key = "loading") { ke.co.kavangi.dannex.ui.oneui.SkeletonComputer(Modifier.animateItem()) }
+            return@LargeTitleScreen
+        }
         if (list.isEmpty()) {
             item(key = "empty") {
                 EmptyState(

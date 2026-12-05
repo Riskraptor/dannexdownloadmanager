@@ -59,7 +59,12 @@ import ke.co.kavangi.dannex.share.Payload
 import ke.co.kavangi.dannex.share.Sender
 import ke.co.kavangi.dannex.share.Sent
 import ke.co.kavangi.dannex.ui.ltr
+import ke.co.kavangi.dannex.ui.oneui.CometProgress
+import ke.co.kavangi.dannex.ui.oneui.Flow
 import ke.co.kavangi.dannex.ui.oneui.PillButton
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import ke.co.kavangi.dannex.ui.oneui.SoftButton
 import ke.co.kavangi.dannex.ui.rememberGraph
 import ke.co.kavangi.dannex.ui.theme.Ddm
@@ -273,8 +278,14 @@ fun ShareScreen(payload: Payload?, onClose: () -> Unit, openApp: (torrent: Strin
                     }
                 }
                 if (busy) {
-                    Text(stringResource(R.string.sending), style = MaterialTheme.typography.bodyMedium, color = Ddm.colors.textSecondary,
-                        modifier = Modifier.padding(horizontal = 22.dp, vertical = 8.dp))
+                    ShareBusy(
+                        when {
+                            files -> stringResource(R.string.sending)
+                            target == ShareTarget.PHONE -> stringResource(R.string.share_starting)
+                            videoPage -> stringResource(R.string.share_looking, computers.firstOrNull { it.caSha256 == target }?.name.orEmpty())
+                            else -> stringResource(R.string.sending)
+                        },
+                    )
                 }
                 Spacer(Modifier.height(8.dp))
                 Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), horizontalArrangement = Arrangement.End) {
@@ -287,5 +298,19 @@ fun ShareScreen(payload: Payload?, onClose: () -> Unit, openApp: (torrent: Strin
                 }
             }
         }
+    }
+}
+
+/** While it goes (the computer looks at the page, the phone starts it): what happens, the comet crossing under it. */
+@Composable
+internal fun ShareBusy(text: String) {
+    Column(Modifier.padding(horizontal = 22.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(
+            text,
+            style = MaterialTheme.typography.bodyMedium,
+            color = Ddm.colors.textSecondary,
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        )
+        CometProgress(null, Flow.RUNNING, height = 4.dp)
     }
 }

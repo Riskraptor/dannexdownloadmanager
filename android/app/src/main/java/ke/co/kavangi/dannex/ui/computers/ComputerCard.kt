@@ -51,9 +51,20 @@ import ke.co.kavangi.dannex.ui.oneui.Card
 import ke.co.kavangi.dannex.ui.oneui.CometProgress
 import ke.co.kavangi.dannex.ui.oneui.Flow
 import ke.co.kavangi.dannex.ui.oneui.PillButton
+import ke.co.kavangi.dannex.ui.oneui.SkeletonFigures
 import ke.co.kavangi.dannex.ui.oneui.SoftButton
 import ke.co.kavangi.dannex.ui.oneui.neverShrink
+import ke.co.kavangi.dannex.ui.oneui.reducedMotion
 import ke.co.kavangi.dannex.ui.oneui.settled
+import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.composed
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.drawscope.Stroke
 import ke.co.kavangi.dannex.ui.phone.paceOf
 import ke.co.kavangi.dannex.ui.theme.Ddm
 
@@ -92,10 +103,14 @@ fun reachText(s: ComputerState): Pair<String, Color> {
     }
 }
 
-/** A computer's picture: a screen on a plum tile, its state as a dot in the corner. */
+/**
+ * A computer's picture: a screen on a plum tile, its state as a dot in the corner. While it is
+ * being reached or looked for on the network, a calm ring goes out from the dot, again and again.
+ */
 @Composable
 fun ComputerAvatar(s: ComputerState, size: Dp = 52.dp) {
     val c = Ddm.colors
+    val seeking = s.link == Link.CONNECTING || s.link == Link.LOOKING
     val dot = when (s.link) {
         Link.CONNECTED -> c.good
         Link.CONNECTING, Link.LOOKING -> c.warn
@@ -110,8 +125,19 @@ fun ComputerAvatar(s: ComputerState, size: Dp = 52.dp) {
             Icon(Icons.Rounded.Computer, contentDescription = null, tint = c.plum, modifier = Modifier.size(size * 0.5f))
         }
         Box(
-            Modifier.align(Alignment.BottomEnd).size(size * 0.3f).clip(CircleShape).background(c.card).padding(size * 0.05f),
+            Modifier.align(Alignment.BottomEnd).size(size * 0.3f).seekingRing(seeking, dot).clip(CircleShape).background(c.card).padding(size * 0.05f),
         ) { Box(Modifier.matchParentSize().clip(CircleShape).background(dot)) }
+    }
+}
+
+/** A ring going out from what it draws round and fading, every 1.6 s, while [on] (and animations are on). */
+private fun Modifier.seekingRing(on: Boolean, color: Color): Modifier = composed {
+    if (!on || reducedMotion()) return@composed this
+    val t = rememberInfiniteTransition(label = "seeking")
+    val p by t.animateFloat(0f, 1f, infiniteRepeatable(tween(1_600, easing = LinearOutSlowInEasing)), label = "seeking-ring")
+    drawBehind {
+        val r = size.minDimension / 2
+        drawCircle(color.copy(alpha = 0.55f * (1f - p)), r * (1f + 0.9f * p), style = Stroke(1.5.dp.toPx()))
     }
 }
 
@@ -154,10 +180,10 @@ fun ComputerFigures(s: ComputerState, fmt: Formats, downloads: Int = 3) {
  * Shown only once that lasts (a missed answer doesn't bring it and take it away).
  */
 @Composable
-fun ComputerFix(s: ComputerState, onRetry: () -> Unit, onPair: () -> Unit) {
+fun ComputerFix(s: ComputerState, onRetry: () -> Unit, onPair: () -> Unit, lasting: Boolean = settled(s.link != Link.CONNECTED)) {
     val c = Ddm.colors
     val context = LocalContext.current
-    if (!settled(s.link != Link.CONNECTED)) return
+    if (!lasting) return
     val forgotten = s.failure == Failure.NOT_PAIRED || s.failure == Failure.UNTRUSTED
     val (icon, text) = when {
         forgotten -> Icons.Rounded.LinkOff to stringResource(if (s.failure == Failure.NOT_PAIRED) R.string.offline_forgotten_help else R.string.link_untrusted)
@@ -216,7 +242,14 @@ fun ComputerCard(s: ComputerState, fmt: Formats, onOpen: () -> Unit, onRetry: ()
             }
             Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = c.textSecondary)
         }
-        if (s.link == Link.CONNECTED) ComputerFigures(s, fmt) else ComputerFix(s, onRetry, onPair)
+        val lasting = settled(s.link != Link.CONNECTED)
+        when {
+            // A moment without an answer keeps the last figures (no flicker for a missed answer).
+            s.link == Link.CONNECTED || (!lasting && s.list != null) -> ComputerFigures(s, fmt)
+            // Being reached the first time: its figures' shapes until they come.
+            !lasting -> SkeletonFigures(Modifier.padding(horizontal = 16.dp))
+            else -> ComputerFix(s, onRetry, onPair, lasting)
+        }
         Spacer(Modifier.size(16.dp))
     }
 }

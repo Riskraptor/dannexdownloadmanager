@@ -64,6 +64,13 @@ class TorrentEngine(
     private val _torrents = MutableStateFlow<List<TorrentView>>(emptyList())
     val torrents: StateFlow<List<TorrentView>> = _torrents.asStateFlow()
 
+    /**
+     * Whether [torrents] was made once (or there is none to make): before, an empty list means
+     * "not read yet" (a screen shows its rows' shapes), never "no torrent".
+     */
+    private val _listed = MutableStateFlow(false)
+    val listed: StateFlow<Boolean> = _listed.asStateFlow()
+
     /** Whether libtorrent's native library loaded and its session runs. */
     private val _ready = MutableStateFlow(false)
     val ready: StateFlow<Boolean> = _ready.asStateFlow()
@@ -80,9 +87,13 @@ class TorrentEngine(
     init {
         scope.launch(Dispatchers.IO) {
             dao.all().forEach { records[it.infoHash] = it }
-            if (records.isNotEmpty()) ensureSession()
+            // None, or libtorrent couldn't start: nothing will be listed, and nothing is coming.
+            if (records.isEmpty() || ensureSession() == null) _listed.value = true
             while (true) {
-                if (session != null) refresh()
+                if (session != null) {
+                    refresh()
+                    _listed.value = true
+                }
                 delay(1_000)
             }
         }
@@ -288,6 +299,8 @@ class TorrentEngine(
                 setWanted(r.infoHash, wanted)
                 if (startNow) h.resume()
             }
+            // In the list at once: its page opens on it, never on "not in the list" for a second.
+            refresh()
         }
         keepAlive()
         return r.infoHash
@@ -304,7 +317,10 @@ class TorrentEngine(
         )
         records[hash] = r
         dao.upsert(r)
-        if (m != null && handle(hash) == null) restore(m, r)
+        if (m != null) {
+            if (handle(hash) == null) restore(m, r)
+            refresh()
+        }
         keepAlive()
         return hash
     }

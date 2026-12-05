@@ -46,7 +46,12 @@ import ke.co.kavangi.dannex.ui.oneui.IconBadge
 import ke.co.kavangi.dannex.ui.oneui.LargeTitleScreen
 import ke.co.kavangi.dannex.ui.oneui.OneRow
 import ke.co.kavangi.dannex.ui.oneui.Progress
+import ke.co.kavangi.dannex.ui.oneui.Bone
+import ke.co.kavangi.dannex.ui.oneui.Readable
 import ke.co.kavangi.dannex.ui.oneui.SectionHeader
+import ke.co.kavangi.dannex.ui.oneui.SkeletonFile
+import ke.co.kavangi.dannex.ui.oneui.Waiting
+import ke.co.kavangi.dannex.ui.oneui.settled
 import ke.co.kavangi.dannex.ui.phone.KindIcon
 import ke.co.kavangi.dannex.ui.rememberFormats
 import ke.co.kavangi.dannex.ui.rememberGraph
@@ -63,12 +68,19 @@ fun LibraryScreen(openTorrent: (String) -> Unit) {
     val context = LocalContext.current
     val fmt = rememberFormats()
     val scope = rememberCoroutineScope()
-    val downloads by g.downloads.items.collectAsStateWithLifecycle()
+    val read by g.downloads.read.collectAsStateWithLifecycle()
+    val downloads = read.orEmpty()
     val torrents by g.torrents.torrents.collectAsStateWithLifecycle()
+    val listed by g.torrents.listed.collectAsStateWithLifecycle()
     val states by g.computers.states.collectAsStateWithLifecycle()
     // Null until read: the list is laid out once with its Continue row, not pushed down by it.
     val recentOrNull by remember { g.db.playback().recent(8) }.collectAsStateWithLifecycle(null)
     val recent = recentOrNull.orEmpty()
+    // Everything on this phone read; its shapes meanwhile, if that lasts (never "nothing to play" for a moment).
+    val ready = recentOrNull != null && read != null && listed
+    val slowRead = settled(!ready, afterMs = 250)
+    // A computer reached for the first time: its files' shapes until its list comes.
+    val reaching = settled(states.values.any { it.link == Link.CONNECTING && it.list == null }, afterMs = 250)
     val open = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         if (uri != null) {
             runCatching { context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
@@ -116,7 +128,10 @@ fun LibraryScreen(openTorrent: (String) -> Unit) {
                 )
             }
         }
-        if (recentOrNull == null) return@LargeTitleScreen
+        if (!ready) {
+            if (slowRead) item(key = "loading") { LoadingSection(Modifier.animateItem()) }
+            return@LargeTitleScreen
+        }
         val continuing = recent.filter { it.durationMs > 0 && it.positionMs in 5_000 until it.durationMs - 10_000 }
         if (continuing.isNotEmpty()) {
             item(key = "continue-h") { SectionHeader(stringResource(R.string.library_continue)) }
@@ -144,7 +159,9 @@ fun LibraryScreen(openTorrent: (String) -> Unit) {
         section("phone", phoneTitle, phone)
         section("torrents", torrentsTitle, fromTorrents)
         section("computers", computersTitle, fromComputers)
-        if (phone.isEmpty() && fromTorrents.isEmpty() && fromComputers.isEmpty() && continuing.isEmpty()) {
+        if (fromComputers.isEmpty() && reaching) {
+            item(key = "computers-loading") { LoadingSection(Modifier.animateItem(), rows = 2) }
+        } else if (phone.isEmpty() && fromTorrents.isEmpty() && fromComputers.isEmpty() && continuing.isEmpty()) {
             item(key = "empty") { EmptyState(stringResource(R.string.library_empty_title), stringResource(R.string.library_empty_text), scene = ke.co.kavangi.dannex.ui.oneui.Scene.PLAY) }
         }
     }
@@ -207,5 +224,16 @@ fun ContinueCard(title: String, at: String, progress: Float, forgetLabel: String
                 modifier = Modifier.height(40.dp))
             Text(at, style = Ddm.figures, maxLines = 1)
         }
+    }
+}
+
+/** A section while it is read: its header's shape, then its rows' (a file's square, its name, its size). */
+@Composable
+internal fun LoadingSection(modifier: Modifier = Modifier, rows: Int = 3) {
+    Waiting(modifier) {
+        androidx.compose.foundation.layout.Box(Readable.padding(start = 28.dp, top = 28.dp, bottom = 10.dp)) {
+            Bone(Modifier.width(96.dp).height(12.dp))
+        }
+        Card { repeat(rows) { i -> SkeletonFile(index = i) } }
     }
 }
