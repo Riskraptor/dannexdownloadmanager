@@ -76,6 +76,12 @@ impl App {
                     g.many(n);
                 }
             }
+            // Off-screen test copies: Download File Info's Preview pressed (its pictures).
+            "file-info-preview" if crate::offscreen() => {
+                if let Some(fi) = &mut self.file_info {
+                    fi.press_preview(ctx);
+                }
+            }
             "about" => self.run(Cmd::About, None, ctx),
             // Update now's end-to-end tests (feature `test-update`, never in a release): Update
             // now pressed in the window `/show updates` opened (against MDM_UPDATE_FEED).

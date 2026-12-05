@@ -120,8 +120,9 @@
 #. count in library.rs
 #. {n} = a number (keep the braces as they are)
 @plural	{n} episode|{n} episodes	{n} episode|{n} episodes
-#. count in the Batch download window; count in the Add Metalink window (a Metalink's files to download); count in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); count in the Add torrent window; count in a torrent's Torrent files window (the list's right-click, Torrent → Files...); count in the Link grabber window
+#. count in the Batch download window; count in a dialog box; count in the Add Metalink window (a Metalink's files to download); count in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); count in the Add torrent window; count in a torrent's Torrent files window (the list's right-click, Torrent → Files...); count in the Link grabber window
 #. how many files the pattern gives in all
+#. Preview of a ZIP: how many files it holds
 #. Search: how many files a torrent holds; {n} a number
 #. Link grabber: a package's row: {n} is its number of links
 #. {n} = a number (keep the braces as they are)
@@ -142,6 +143,10 @@
 #. progress window, a gallery's line: {n} = its files saved or found already there (how many there are in all isn't known)
 #. {n} = a number (keep the braces as they are)
 @plural	{n} file so far|{n} files so far	{n} file so far|{n} files so far
+#. count in a dialog box
+#. Preview of a ZIP: in how many folders its files are
+#. {n} = a number (keep the braces as they are)
+@plural	{n} folder|{n} folders	{n} folder|{n} folders
 #. count in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
 #. Find subtitles window: how many subtitles were found
 #. {n} = a number (keep the braces as they are)
@@ -193,6 +198,10 @@
 #. File Properties → Safety, for a folder download (a torrent): {n} programs and archives in it were checked and none is flagged
 #. {n} = a number (keep the braces as they are)
 @plural	{n} program or archive inside, nothing flagged|{n} programs and archives inside, nothing flagged	{n} program or archive inside, nothing flagged|{n} programs and archives inside, nothing flagged
+#. count in a dialog box
+#. Preview of a ZIP: how many of its files a password opens
+#. {n} = a number (keep the braces as they are)
+@plural	{n} protected by a password|{n} protected by a password	{n} protected by a password|{n} protected by a password
 #. count in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: what a source gave for the search; {n} results
 #. Search: how many results matched; {n} a number
@@ -2366,7 +2375,8 @@
 #. text in categories.rs; text in the Options window; text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: before the file types to collect
 	File types:	File types:
-#. text in the Add Metalink window (a Metalink's files to download); text in a download's progress window; text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Site grabber window (Tasks → Run site grabber); text in the Add torrent window
+#. text in a dialog box; text in the Add Metalink window (a Metalink's files to download); text in a download's progress window; text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Site grabber window (Tasks → Run site grabber); text in the Add torrent window
+#. what a screen reader calls the list of a ZIP archive's files in Preview
 #. tab title: the torrent's files
 #. what a screen reader calls Site grabber's list of files found
 	Files	Files
@@ -3644,6 +3654,9 @@
 #. text in the Scheduler window
 #. Monday, as short as a calendar's column head (two letters in English)
 	Mo	Mo
+#. text in a dialog box
+#. column title: when a file was last changed
+	Modified	Modified
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Moldova	Moldova
@@ -3762,7 +3775,7 @@
 #. text in a download's progress window
 #. column title: connection number (abbreviation of Number)
 	N.	N.
-#. text in the Add Metalink window (a Metalink's files to download); text in the Site grabber window (Tasks → Run site grabber); text in the Subscriptions window (Tasks → Subscriptions...); text in the Add torrent window; text in the Link grabber window
+#. text in a dialog box; text in the Add Metalink window (a Metalink's files to download); text in the Site grabber window (Tasks → Run site grabber); text in the Subscriptions window (Tasks → Subscriptions...); text in the Add torrent window; text in the Link grabber window
 #. column title: file name
 	Name	Name
 #. text in the Scheduler window
@@ -3935,6 +3948,9 @@
 #. text in the Link grabber window
 #. Link grabber, when no link is found by the search or shown by the kind chosen
 	No links match the search or the kind of file chosen.	No links match the search or the kind of file chosen.
+#. text in a dialog box
+#. Preview of a ZIP: its list couldn't be read (the reason is shown below)
+	No list of files	No list of files
 #. text in the Options window
 #. Options → Remote → Status: on, but the computer has no local network address now
 	No local network now: it starts when the computer joins one.	No local network now: it starts when the computer joins one.
@@ -4424,6 +4440,9 @@
 #. the Options window's title
 #. plural noun: opens the Options window (settings)
 	Options	Options
+#. text in a dialog box
+#. Duplicate download link: under "Remember my choice": where the remembered choice is changed later
+	Options → Downloads changes it later.	Options → Downloads changes it later.
 #. text in remote.rs
 #. remote control page (on an iPhone): the other way to send a link; "Paste" is the page's button
 	Or copy a link in any app, open this page and tap Paste.	Or copy a link in any app, open this page and tap Paste.
@@ -4701,6 +4720,9 @@
 #. Check for updates: unpacking the downloaded update, before anything changes
 #. the trailing ... means it is still going on: keep it
 	Preparing the update...	Preparing the update...
+#. window title in a dialog box
+#. title of the window listing a ZIP archive's files before it downloads (Download File Info's Preview button)
+	Preview	Preview
 #. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
 #. the Dannex Player's controls, a button's name on hover: the file before this one in the list (a series' episode, an album's track)
 	Previous	Previous
@@ -4795,6 +4817,10 @@
 #. text in the Options window
 #. Options → Sites Logins → Cookies for video sites: a note under the choices
 	Read on this computer only, and sent only to the video's site.	Read on this computer only, and sent only to the video's site.
+#. text in a dialog box
+#. Preview of a ZIP: while its list of files is asked of the server
+#. the trailing ... means it is still going on: keep it
+	Reading the archive's list of files...	Reading the archive's list of files...
 #. text in crashui.rs
 #. crash report window: shown while the crash dump is being read
 	Reading the crash data…	Reading the crash data…
@@ -4879,6 +4905,9 @@
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. Check for updates, under the new version's headline: when it came out; {date} like "2026-12-01"
 	Released {date}	Released {date}
+#. text in a dialog box
+#. Duplicate download link: check box; the choice made becomes Options → Downloads' answer, and the question isn't asked again
+	Remember my choice and don't ask again	Remember my choice and don't ask again
 #. text in the Options window
 #. Options → Save to: checkbox; a folder chosen in Download File Info becomes this category's folder; {category} is its name
 #. {category} = a category name such as "Music" (keep the braces as they are)
@@ -5131,6 +5160,9 @@
 #. text in library.rs
 #. Library: link after a shelf's heading that shows all of it on its own page
 	See all	See all
+#. text in a dialog box
+#. Download File Info: tooltip of Preview
+	See the files in this archive before downloading it	See the files in this archive before downloading it
 #. text in a download's progress window
 #. column title in a torrent's Trackers tab: peers that have the whole torrent, as the tracker counts them
 	Seeds	Seeds
@@ -5427,9 +5459,9 @@
 #. page title in the Options window
 #. Options → Sites Logins: the page's title
 	Sites that need a login	Sites that need a login
-#. text in the Add Metalink window (a Metalink's files to download); text in a download's progress window; text in the Scheduler window; text in the Site grabber window (Tasks → Run site grabber); text in the Add torrent window; text in the Link grabber window
-#. column title: the file's size
+#. text in a dialog box; text in the Add Metalink window (a Metalink's files to download); text in a download's progress window; text in the Scheduler window; text in the Site grabber window (Tasks → Run site grabber); text in the Add torrent window; text in the Link grabber window
 #. column title: file size
+#. column title: the file's size
 	Size	Size
 #. text in the Download video window
 	size unknown	size unknown
@@ -5868,6 +5900,9 @@
 #. text in torrent downloads
 #. an error: the copy of the .torrent file the app keeps is missing
 	the .torrent file kept for it is gone	the .torrent file kept for it is gone
+#. text in a dialog box
+#. Download File Info: why Preview is greyed when the address didn't answer
+	The address didn't answer	The address didn't answer
 #. text in a download's Properties window
 	The address must be an http(s) or ftp(s) address	The address must be an http(s) or ftp(s) address
 #. text in extracting archives (a download's log, the Archive password window)
@@ -6331,9 +6366,17 @@
 #. progress window's When done tab: a note above the checkboxes it greys while "Show the Download complete window" is ticked
 	These apply only while "Show the Download complete window" is off	These apply only while "Show the Download complete window" is off
 #. text in a dialog box
-	This address is already in the list of downloads:	This address is already in the list of downloads:
+#. Duplicate download link: under the address added again; {name} is the file the download already in the list has
+#. {name} = a file name (keep the braces as they are)
+	This address is already in the list of downloads, as {name}. Choose what to do, or press Cancel to leave this one out.	This address is already in the list of downloads, as {name}. Choose what to do, or press Cancel to leave this one out.
 #. text in the Subscriptions window (Tasks → Subscriptions...)
 	This address no longer works. Edit or remove it.	This address no longer works. Edit or remove it.
+#. text in a dialog box
+#. Preview of a ZIP before it downloads: an archive in several parts (.z01, .z02...)
+	This archive is in several parts: its list of files is in the last part.	This archive is in several parts: its list of files is in the last part.
+#. text in a dialog box
+#. Preview of a ZIP before it downloads: its list of files is too large to show
+	This archive's list of files is too large to show.	This archive's list of files is too large to show.
 #. message or event log entry in the main window
 #. in the empty download list, under its title
 	This category or queue holds no downloads yet.	This category or queue holds no downloads yet.
@@ -6378,12 +6421,18 @@
 #. text in after.rs
 #. why a file couldn't be converted to MP3 or M4A: it holds no sound
 	This file has no sound	This file has no sound
+#. text in a dialog box
+#. Preview of a ZIP: tooltip on a file a password opens
+	This file is protected by a password	This file is protected by a password
 #. text in remote.rs
 #. remote control page (on a phone): the file chosen is too large for a .torrent file
 	This file is too large to be a torrent.	This file is too large to be a torrent.
 #. text in after.rs
 #. why a file couldn't be converted: it isn't a video or sound file ffmpeg reads (damaged, or another kind)
 	This file isn't a video or sound file DDM can read	This file isn't a video or sound file DDM can read
+#. text in a dialog box
+#. Preview of a ZIP before it downloads: what the server sent isn't a ZIP archive
+	This file isn't a ZIP archive, or it is damaged: its list of files can't be read.	This file isn't a ZIP archive, or it is damaged: its list of files can't be read.
 #. text in a dialog box
 	This folder does not exist:	This folder does not exist:
 #. message or event log entry in the main window
@@ -6449,6 +6498,9 @@
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. Update now failed (headline): the new version's release lacks this copy's file
 	This release has no file for your copy of DDM.	This release has no file for your copy of DDM.
+#. text in a dialog box
+#. Preview of a ZIP before it downloads: the server can't send part of the file
+	This server only sends the whole file, so the archive's list of files can't be read before it downloads.	This server only sends the whole file, so the archive's list of files can't be read before it downloads.
 #. text in errors.rs
 #. why a download failed: the site's bot check (Cloudflare) lets browsers through, not programs. Alt+click: the link clicked with the Alt key held, which leaves the download to the browser
 	this site lets only browsers through; Alt+click the link	this site lets only browsers through; Alt+click the link
@@ -7111,6 +7163,9 @@
 #. Options → Remote → Pair a device: how long the code stays valid; {time} = minutes:seconds ("9:58")
 #. {time} = a time of day (keep the braces as they are)
 	Waiting for the device. The code works for {time}.	Waiting for the device. The code works for {time}.
+#. text in a dialog box
+#. Download File Info: why Preview is greyed while the address is asked
+	Waiting for the server's answer	Waiting for the server's answer
 #. text in the Subscriptions window (Tasks → Subscriptions...)
 #. Subscriptions window: a check waits for the video tools DDM is getting
 	Waiting for the video tools	Waiting for the video tools
@@ -7532,6 +7587,10 @@
 #. message or event log entry in the main window
 #. a notification's text when a paired phone starts sending several files at once; {files} = how many
 	{files} files	{files} files
+#. text in a dialog box
+#. Preview of a ZIP's summary line: {files} "12 files", {folders} "3 folders", {size} unpacked, {packed} the archive's own size
+#. {size} = a file size such as "4.2 MB" (keep the braces as they are)
+	{files} in {folders}, {size} unpacked ({packed} to download)	{files} in {folders}, {size} unpacked ({packed} to download)
 #. message or event log entry in the main window
 #. {error} = an error message (keep the braces as they are)
 	{file} could not be deleted from the disk: {error}	{file} could not be deleted from the disk: {error}

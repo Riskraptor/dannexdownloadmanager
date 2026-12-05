@@ -28,15 +28,20 @@ pub(super) async fn generated(
     serve(shared, entry, &method, &size, name.as_deref(), &query).await
 }
 
-/// `GET /files/{name}`: a real file from `Config::files` (404 without one, or for a name that
-/// leaves that folder), whole or one range of it.
+/// `GET /files/{name}[?no_range=1]`: a real file from `Config::files` (404 without one, or for a
+/// name that leaves that folder), whole or one range of it; `no_range=1`: always whole, no
+/// `Accept-Ranges` (a server that sends no parts, for Download File Info's Preview).
 pub(super) async fn files(
     State(shared): State<Arc<Shared>>,
     ConnectInfo(peer): ConnectInfo<SocketAddr>,
     method: Method,
     Path(name): Path<String>,
+    RawQuery(query): RawQuery,
     headers: HeaderMap,
 ) -> Response {
+    let no_range = query
+        .as_deref()
+        .is_some_and(|q| q.split('&').any(|kv| kv == "no_range=1"));
     let entry = shared.begin(peer, &method, format!("/files/{name}"), None, &headers, &[]);
     let inside = !name
         .split(['/', '\\'])
@@ -53,6 +58,7 @@ pub(super) async fn files(
     let range = entry
         .range
         .as_deref()
+        .filter(|_| !no_range)
         .and_then(|r| http_range_header::parse_range_header(r).ok())
         .and_then(|r| r.validate(size).ok())
         .filter(|v| v.len() == 1)
@@ -64,8 +70,10 @@ pub(super) async fn files(
     let mut builder = Response::builder()
         .status(status)
         .header(header::CONTENT_TYPE, "application/octet-stream")
-        .header(header::CONTENT_LENGTH, end - start)
-        .header(header::ACCEPT_RANGES, "bytes");
+        .header(header::CONTENT_LENGTH, end - start);
+    if !no_range {
+        builder = builder.header(header::ACCEPT_RANGES, "bytes");
+    }
     if status == StatusCode::PARTIAL_CONTENT {
         builder = builder.header(
             header::CONTENT_RANGE,

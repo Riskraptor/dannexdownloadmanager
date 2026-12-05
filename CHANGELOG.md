@@ -16,6 +16,14 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 
 ### Windows like IDM's
 
+- **Preview a ZIP before it downloads:** **Download File Info** has a **Preview** button under the
+  size that lists the archive's files, their sizes and dates, read from the end of the archive
+  in a moment. A server that only sends whole files says so.
+- **Duplicate download link, clearer:** the address in a box of its own, which download it
+  already is, and **Remember my choice** so the question isn't asked again (**Options →
+  Downloads** changes it).
+- **Download complete** keeps the file's name in sight in a long path or address, and its buttons
+  have Alt keys.
 - **Download complete stays on top** until you close it, as IDM's does, without taking your
   typing; questions and messages too. Download File Info is on top for its first five seconds.
 - **A link added again no longer makes "name (1)" by default:** the duplicate question starts on

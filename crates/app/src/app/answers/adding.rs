@@ -23,9 +23,20 @@ impl App {
             match d.show(ctx) {
                 Outcome::Open => {}
                 Outcome::Closed => self.duplicate = None,
-                Outcome::Done(choice) => {
+                Outcome::Done((choice, remember)) => {
+                    // "Remember my choice": Options' answer from then on (no question).
+                    if remember {
+                        self.settings.duplicate_action = choice as u8;
+                        self.dirty = true;
+                    }
                     if let Some((dup, pending, _)) = self.duplicate.take() {
                         self.resolve_duplicate(dup, pending, choice, ctx);
+                    }
+                    // The ones waiting their turn go as it now says, unasked.
+                    if remember {
+                        for (_, pending, _) in std::mem::take(&mut self.duplicates_waiting) {
+                            self.duplicate_again(pending, ctx);
+                        }
                     }
                 }
             }

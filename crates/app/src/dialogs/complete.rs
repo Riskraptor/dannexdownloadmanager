@@ -101,15 +101,9 @@ impl Complete {
                     crate::i18n::t("Address"),
                     winui::TEXT(),
                 );
-                // Read-only and copyable (an editable copy let typing seem to work, then reverted).
-                winui::readonly_field(
-                    ui,
-                    r(o, 11.0, 78.0, 434.0, 23.0),
-                    &self.url,
-                    winui::BG(),
-                    true,
-                    "complete-url",
-                );
+                // Read-only and copyable (an editable copy let typing seem to work, then reverted);
+                // a long one is shortened in the middle, its file's name kept in sight.
+                winui::readonly_path(ui, r(o, 11.0, 78.0, 434.0, 23.0), &self.url, "complete-url");
                 winui::text(
                     &p,
                     o.x + 11.0,
@@ -118,17 +112,17 @@ impl Complete {
                     crate::i18n::t("Saved to"),
                     winui::TEXT(),
                 );
-                winui::readonly_field(
+                // Where it is, the file's name always in sight (IDM's box cuts it off at the end).
+                winui::readonly_path(
                     ui,
                     r(o, 11.0, 124.0, 434.0, 23.0),
                     &display_path(&self.path),
-                    winui::BG(),
-                    true,
                     "complete-saved",
                 );
 
-                let btn = |ui: &mut Ui, (x, w): (f32, f32), label: &str, kind| {
-                    winui::button(ui, r(o, x, 157.0, w, 21.0), label, kind, false, None)
+                // Alt+O, Alt+W, Alt+F, Alt+C press them (the letter underlined while Alt is held).
+                let btn = |ui: &mut Ui, (x, w): (f32, f32), label: &str, kind, key| {
+                    winui::button(ui, r(o, x, 157.0, w, 21.0), label, kind, false, Some(key))
                 };
                 // As wide as their labels in this language (#192): a longer one pushes those
                 // after it right, Close last at the window's edge.
@@ -147,11 +141,11 @@ impl Complete {
                     unreachable!("four buttons")
                 };
                 // i18n: verb: opens the downloaded file
-                let open = btn(ui, open_at, "Open", ButtonKind::Default);
-                let with = btn(ui, with_at, "Open with...", ButtonKind::Normal);
-                let folder = btn(ui, folder_at, "Open folder", ButtonKind::Normal);
+                let open = btn(ui, open_at, "Open", ButtonKind::Default, 0);
+                let with = btn(ui, with_at, "Open with...", ButtonKind::Normal, 5);
+                let folder = btn(ui, folder_at, "Open folder", ButtonKind::Normal, 5);
                 // i18n: verb: closes this window
-                let close = btn(ui, close_at, "Close", ButtonKind::Normal);
+                let close = btn(ui, close_at, "Close", ButtonKind::Normal, 0);
                 // Others waiting behind this one (they show one at a time, at this place): how
                 // many, and Close all, at the row's end before the drag handle.
                 let mut close_all = false;

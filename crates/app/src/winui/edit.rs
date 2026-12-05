@@ -387,7 +387,18 @@ pub fn readonly_field(
 ) -> Response {
     // `fill`: the surface it sits on (kept for its callers; the read-only look has its own).
     let _ = fill;
-    readonly_with_icon(ui, rc, value, ltr, id, None)
+    readonly_with_icon(ui, rc, value, ltr, id, None, false)
+}
+
+/// [`readonly_field`] holding a path or an address: shortened in the middle when it doesn't fit,
+/// so the file's name at its end stays in sight (whole on hover, copyable).
+pub fn readonly_path(
+    ui: &mut Ui,
+    rc: Rect,
+    value: &str,
+    id: impl std::hash::Hash + std::fmt::Debug,
+) -> Response {
+    readonly_with_icon(ui, rc, value, true, id, None, true)
 }
 
 /// [`readonly_field`] holding a file name, after its type's icon (the shared file icons).
@@ -398,7 +409,7 @@ pub fn readonly_file(
     id: impl std::hash::Hash + std::fmt::Debug,
 ) -> Response {
     let icon = (!name.is_empty()).then_some(crate::fileicons::Kind::File(name));
-    readonly_with_icon(ui, rc, name, true, id, icon)
+    readonly_with_icon(ui, rc, name, true, id, icon, false)
 }
 
 pub(super) fn readonly_with_icon(
@@ -408,6 +419,7 @@ pub(super) fn readonly_with_icon(
     ltr: bool,
     id: impl std::hash::Hash + std::fmt::Debug,
     icon: Option<crate::fileicons::Kind>,
+    middle: bool,
 ) -> Response {
     field_frame(ui.painter(), rc, FieldLook::ReadOnly);
     let p = ui.painter().clone();
@@ -418,7 +430,11 @@ pub(super) fn readonly_with_icon(
         crate::fileicons::paint_at(ui, &p, kind, pos2(e.left() + 3.0, top), 16.0);
         e.min.x += crate::fileicons::INDENT - 2.0;
     }
-    let shown = ellipsize(&p, &tahoma(), value, e.width() - 9.0);
+    let shown = if middle {
+        ellipsize_middle(&p, &tahoma(), value, e.width() - 9.0)
+    } else {
+        ellipsize(&p, &tahoma(), value, e.width() - 9.0)
+    };
     let cut = shown != value;
     let shown = if ltr && rtl() {
         crate::i18n::ltr(&shown)

@@ -224,6 +224,9 @@ These ship in a later version, when they're ready.
 - ✅ The phone app's side of that flow: "Waiting for Studio PC to say yes" (going the moment they
   do, "said no" with the file kept on the phone), every file's SHA-256 sent and a damaged one
   sent again once, folders sent as folders and several files as one batch ("3 of 12" on both)
+- ✅ Download dialogs compared with IDM's side by side: Download File Info's Preview lists a ZIP's
+  files before it downloads; Duplicate download link shows the address in a box, which download it
+  is, and remembers a choice; Download complete keeps the file's name in sight and has Alt keys
 
 ### Being built
 

@@ -6,9 +6,14 @@ use super::*;
 mod dialog;
 mod lookups;
 mod place;
+mod preview;
+#[cfg(test)]
+mod tests;
+mod zipdir;
 
 pub(super) use self::lookups::*;
 pub(crate) use self::place::*;
+pub(crate) use self::preview::Preview;
 
 // ---- Download File Info (client 570 × 208) -------------------------------------------------
 
@@ -87,6 +92,8 @@ pub struct FileInfo {
     pub(super) place: SaveAsPlace,
     /// When it opened: the log says how long the address took to answer (#3).
     pub opened: std::time::Instant,
+    /// Preview's window: a ZIP archive's files, read from its end before it downloads.
+    pub(super) preview: Option<Preview>,
 }
 
 pub enum Start {
@@ -195,6 +202,7 @@ impl FileInfo {
             through,
             direct,
             opened: std::time::Instant::now(),
+            preview: None,
         }
     }
 
@@ -275,6 +283,14 @@ impl FileInfo {
         self.save_as = self.place.name_in(&folder, &name);
     }
 
+    /// Preview pressed, as its button does once the address has answered (`/show
+    /// file-info-preview`, the off-screen pictures).
+    pub fn press_preview(&mut self, ctx: &egui::Context) {
+        if self.probed() && preview::listable(&self.save_as) {
+            self.open_preview(ctx);
+        }
+    }
+
     /// Whether Save As's folder is there, as looked at off the window's thread for the name it
     /// shows now (None: not known yet). A name DDM gave has its free numbered name by then.
     pub fn folder_found(&mut self) -> Option<bool> {
@@ -293,6 +309,12 @@ impl FileInfo {
             .map(Path::to_path_buf)
             .unwrap_or_default();
         let out = self.dialog(ctx, icons);
+        // Preview's window, beside the dialog while it is open (it goes with it).
+        if let Some(preview) = &mut self.preview
+            && !preview.show(ctx)
+        {
+            self.preview = None;
+        }
         let out = ensure_folder(ctx, &mut self.asking, out, &folder);
         // #394: more downloads wait their turn behind this one (the browser's selected links):
         // Cancel (the button, Escape, the window's ×) asks whether they are cancelled too.

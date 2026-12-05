@@ -15,6 +15,31 @@ impl FileInfo {
         self.kept = None;
     }
 
+    /// Preview: the archive's list of files asked of the server where the look found the file
+    /// (after its redirects), with the download's own request. The browser's cookie and a login
+    /// go only to the address's own site.
+    pub(in crate::dialogs) fn open_preview(&mut self, ctx: &egui::Context) {
+        let at = match &self.info {
+            Some(Ok(pi)) => pi.final_url.clone(),
+            _ => self.url.clone(),
+        };
+        let mut request = self.request.clone();
+        if at.origin() != self.url.origin() {
+            request.headers.remove(reqwest::header::COOKIE);
+            request.headers.remove(reqwest::header::AUTHORIZATION);
+        }
+        let name = Path::new(&self.save_as)
+            .file_name()
+            .map(|n| n.to_string_lossy().into_owned())
+            .unwrap_or_default();
+        // Pressed again: the window comes back to the front with its list.
+        if self.preview.is_some() {
+            raise(ctx, dialog_viewport("zip-preview"));
+            return;
+        }
+        self.preview = Some(Preview::start(&self.rt, ctx, &at, &request, &name));
+    }
+
     /// Takes a completed Metalink read. One file: its first source is this dialog's address,
     /// looked up as any address is, the others its mirrors, its hashes checked. Several: they
     /// go to Add Metalink (`handoff`; the app closes this dialog and opens that window).
