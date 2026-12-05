@@ -25,10 +25,23 @@ async function cookieHeader(url, ctx) {
 // For yt-dlp, which may ask another host of the site than the page's (a YouTube Music page is
 // looked up on www.youtube.com): each cookie with the domain, path and flags the browser keeps,
 // so the app files `.youtube.com`'s sign-in for every host of it and a host's own cookie for
-// that host alone. The header goes too, for an older app.
-async function videoCookies(url, ctx) {
+// that host alone. The header goes too, for an older app. `more`: other addresses the stream's
+// requests go to (its page, its keys' server: a key behind the site's session), whose cookies join
+// the jar, each under its own domain (the app sends each only where the browser would).
+async function videoCookies(url, ctx, more = []) {
   const list = await cookiesFor(url, ctx);
-  const cookieJar = list.map((c) => ({
+  const seen = new Set(list.map((c) => [c.name, c.domain, c.path].join("|")));
+  const all = [...list];
+  for (const u of more.filter((u, i) => u && u !== url && /^https?:/i.test(u) && more.indexOf(u) === i).slice(0, 10)) {
+    for (const c of await cookiesFor(u, ctx)) {
+      const k = [c.name, c.domain, c.path].join("|");
+      if (!seen.has(k)) {
+        seen.add(k);
+        all.push(c);
+      }
+    }
+  }
+  const cookieJar = all.map((c) => ({
     name: c.name,
     value: c.value,
     domain: c.domain,

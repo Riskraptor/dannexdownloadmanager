@@ -198,6 +198,7 @@ pub(super) fn fetch_pieces(
             path: s.path.clone(),
             headers: header_map(&s.headers),
             cookie_host: s.url.host_str().map(str::to_owned),
+            browser: s.browser.clone(),
             opts: engine.opts.clone(),
             limiter: current.limiter.clone(),
             cancel: token.clone(),

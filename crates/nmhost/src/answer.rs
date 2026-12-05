@@ -314,6 +314,7 @@ pub(super) fn to_command(m: Message) -> mdm_ipc::Command {
         referer: some(m.referrer),
         cookies: some(m.cookies),
         cookie_jar: m.cookie_jar,
+        stream_keys: m.stream_keys,
         user_agent: m.user_agent,
         from_browser,
         browser_waits,

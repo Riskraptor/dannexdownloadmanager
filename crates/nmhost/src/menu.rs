@@ -61,6 +61,7 @@ pub(super) fn video_command(
         referer,
         cookies: m.cookies.clone().filter(|c| !c.is_empty()),
         cookie_jar: m.cookie_jar.clone(),
+        stream_keys: m.stream_keys.clone(),
         user_agent: m.user_agent.clone(),
         private: m.private,
         ..Default::default()
@@ -132,6 +133,7 @@ pub(super) fn menu_command(
                 referer,
                 cookies: m.cookies.clone().filter(|c| !c.is_empty()),
                 cookie_jar: m.cookie_jar.clone(),
+                stream_keys: m.stream_keys.clone(),
                 user_agent: m.user_agent.clone(),
                 private: m.private,
                 ..Default::default()
@@ -152,6 +154,8 @@ pub(super) fn menu_command(
                     choice: p.choice,
                     store_id: store(&p.store_id),
                 }),
+                // The stream's keys as its page got them, asked while the choice was made.
+                stream_keys: m.stream_keys.clone(),
                 private: m.private,
                 ..Default::default()
             }

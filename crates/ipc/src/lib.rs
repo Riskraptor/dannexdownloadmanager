@@ -45,6 +45,11 @@ pub struct Command {
     /// there too. An older extension sends `cookies` only.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub cookie_jar: Vec<BrowserCookie>,
+    /// From the browser: the AES-128 keys of the stream handed over, as its page got them
+    /// (asked as the page, with its session and its bot check's cookie): DDM's pieces take them
+    /// instead of asking a key server that may refuse a program. An older extension sends none.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub stream_keys: Vec<StreamKey>,
     pub user_agent: Option<String>,
     /// From the browser: which one, by the names Options lists (`capture::browser_named`:
     /// "Mozilla Firefox", "Brave Browser"), so "Download with the browser" (#376) opens the same
@@ -203,6 +208,15 @@ pub struct Command {
     /// the computer asks the person (never read from a request line).
     #[serde(skip)]
     pub search_ask_on: Option<String>,
+}
+
+/// A stream's key as the browser's page got it ([`Command::stream_keys`]): its address (as the
+/// playlist names it, resolved) and its 16 bytes in hex.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
+#[serde(default)]
+pub struct StreamKey {
+    pub url: String,
+    pub key: String,
 }
 
 /// One cookie as the browser keeps it (`cookies.getAll`'s fields, under the extension's names

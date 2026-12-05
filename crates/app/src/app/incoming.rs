@@ -8,6 +8,7 @@ impl App {
     /// A command from the command line, a second launch, or the browser (ipc.rs).
     pub(super) fn handle_command(&mut self, mut cmd: ipc::Command, ctx: &egui::Context) {
         name_by_title(&mut cmd);
+        take_stream_keys(&cmd);
         if cmd.exit {
             self.run(Cmd::Exit, None, ctx);
             return;
@@ -290,6 +291,7 @@ impl App {
     /// else.
     pub(super) fn answer(&mut self, cmd: &ipc::Command) -> String {
         use ipc::api::{ApiAnswer, DownloadInfo, ErrorAnswer, ListAnswer, line};
+        take_stream_keys(cmd);
         // The browser's quality menu (its native host asks): whatever the automation API's
         // switch, and never for a paired device.
         if !cmd.remote
@@ -835,6 +837,21 @@ pub(super) fn menu_needs_window(cmd: &ipc::Command, headless: bool) -> bool {
                 })
                 .is_some()
         })
+}
+
+/// A stream's keys as the browser's page got them (`stream_keys`, with the video button's
+/// look-up or a stream handed over): kept for its pieces. Never a paired device's word.
+fn take_stream_keys(cmd: &ipc::Command) {
+    if cmd.stream_keys.is_empty() || cmd.remote {
+        return;
+    }
+    let keys: Vec<(String, String)> = cmd
+        .stream_keys
+        .iter()
+        .map(|k| (k.url.clone(), k.key.clone()))
+        .collect();
+    let kept = mdm_tools::pieces::give_keys(&keys);
+    tracing::info!("The browser handed over {kept} stream key(s)");
 }
 
 #[cfg(test)]

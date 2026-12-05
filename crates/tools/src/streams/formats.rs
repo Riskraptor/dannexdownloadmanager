@@ -196,6 +196,7 @@ fn stream(f: &Value, path: PathBuf) -> Result<Stream, Helper> {
         exact: exact.is_some(),
         url,
         headers: headers_of(f),
+        browser: None,
         kind,
     })
 }

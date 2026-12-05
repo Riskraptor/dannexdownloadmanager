@@ -29,7 +29,8 @@
 // under a strict CSP), hls (the stream a player loaded), streams (HLS and DASH players handed over
 // by the button and the right-click menu, and read by DDM itself; #155; also with no .m3u8 or .mpd,
 // served as text/plain or octet-stream, #171), sniffed (#171 without yt-dlp: such streams found
-// only when asked, by the button, a text decoy never),
+// only when asked, by the button, a text decoy never), tubekey (a stream's AES-128 key that
+// answers only the page's own requests: asked for in the page by the extension and handed over),
 // qualities (the button's menu: a stream's qualities looked up by DDM, with their sizes; the one
 // picked downloads with its progress window only, DDM's main window hidden), video (shown,
 // clicked, dragged, kept; "never on the site" in the last browser; the button's clicks go through

@@ -160,6 +160,24 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
   many and how fast; a computer away, asked again by itself. Every answer shows something.
 - **Old magnet links:** a magnet link with a base32 hash is looked up as one.
 
+### Videos and music
+
+- **Songs whose stream is locked with a key (Boomplay and other music sites):** the browser
+  extension now asks for the stream's key the way the page itself does and hands it to DDM with
+  your choice, so a key server that answers only the page (its sign-in, its robot check, a link
+  that works once) no longer stops the download with "the key: the server answered 403".
+- **Each request gets the cookies your browser keeps for its own site:** a stream's key on the
+  site's server gets the site's session, its pieces on another server get that server's, as the
+  browser sends them.
+- **A song on a player bar is named by its own title:** when the player doesn't say what it plays,
+  the bar's link to the song names it, never the artist's or the list's page.
+- **Progress never stops at 99.90% while bytes still come:** a stream's size grows with what is
+  left of it, so the bar and the time left stay honest to the end.
+- A key that is still refused is said once, in plain words, with what to do, instead of a line per
+  piece.
+- [Sites checked](docs/sites-checked.md): the public music and video sites DDM is tested on, and
+  what each does.
+
 ## [2.2.0] - 2026-12-04
 
 ### Dannex for Android

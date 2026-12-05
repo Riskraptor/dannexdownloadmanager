@@ -81,7 +81,8 @@ const MPD = (protect) => `<?xml version="1.0"?>
   );
   assert.equal(await streamSent(listeners, calls, 9, 0, "https://watch.test/v/1"), "https://cdn.test/v/master.m3u8", "the frame's first stream, its master");
   assert.equal(await streamSent(listeners, calls, 9, 3, "https://player.test/embed/7"), "https://locked.test/l/master.m3u8", "an embedded player's own");
-  assert.equal(fetched.length, 0, "streams known by their type: nothing read");
+  // (Each sent HLS master is read for its AES-128 keys, to hand them over with it: nothing else.)
+  assert.deepEqual(fetched.map(([u]) => u), ["https://cdn.test/v/master.m3u8", "https://locked.test/l/master.m3u8"], "streams known by their type: nothing sniffed");
   ok("media a tab loaded: the button's stream, the files it played");
 
   // A move within the page keeps them; another page clears them; so does closing the tab.
@@ -257,7 +258,9 @@ const MPD = (protect) => `<?xml version="1.0"?>
     await settle();
     assert.equal(await streamSent(listeners, calls, 9, 0, "https://watch.test/v/5"), OK_HLS);
     assert.equal(await streamSent(listeners, calls, 9, 1, "https://player.test/e/5"), TXT_MPD);
-    assert.equal(fetched.length, 0, "not read to be believed");
+    // (The HLS one is read for its keys once sent, not to be believed.)
+    assert.deepEqual(fetched.map(([u]) => u), [OK_HLS], "not read to be believed");
+    fetched.length = 0;
     listeners.tabUpdated(9, { url: "https://watch.test/v/6" });
     await settle();
     listeners.responseStarted(res(ODD, "xmlhttprequest", H("video/mp2t")));
@@ -600,4 +603,43 @@ const MPD = (protect) => `<?xml version="1.0"?>
   const icon = readFileSync(new URL("../../../extension/icons/icon-48.png", import.meta.url)).toString("base64");
   assert.ok(video.includes(`"data:image/png;base64,${icon}"`), "video.js's LOGO is extension/icons/icon-48.png");
   ok("video button logo");
+}
+
+// #owner (Boomplay): a stream locked with AES-128 whose key answers only the page. The keys its
+// playlists name (a master's variants' and renditions', resolved where each playlist ended up;
+// never a DRM key) are asked for in the player's own frame and handed over with the stream
+// (`streamKeys`, 16 bytes in hex); the jar holds the page's and the keys' servers' cookies too,
+// each under its own domain.
+{
+  const MASTER = "https://cdn.song.test/s/master.m3u8";
+  const KEY = "https://www.song.test/api/key?id=7";
+  serve({
+    [MASTER]: { body: '#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=128000\nhi/index.m3u8\n#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="a",URI="aud/index.m3u8"\n' },
+    "https://cdn.song.test/s/hi/index.m3u8": { url: "https://cdn2.song.test/s/hi/index.m3u8", body: `#EXTM3U\n#EXT-X-KEY:METHOD=AES-128,URI="${KEY}"\n#EXTINF:10,\na.ts\n#EXT-X-KEY:METHOD=AES-128,URI="k2.bin"\n#EXTINF:10,\nb.ts\n#EXT-X-ENDLIST\n` },
+    "https://cdn.song.test/s/aud/index.m3u8": { body: '#EXTM3U\n#EXT-X-KEY:METHOD=SAMPLE-AES,URI="skd://x",KEYFORMAT="com.apple.streamingkeydelivery"\n#EXTINF:10,\na.aac\n#EXT-X-ENDLIST\n' },
+    [KEY]: { bytes: new TextEncoder().encode("0123456789abcdef") },
+    "https://cdn2.song.test/s/hi/k2.bin": { bytes: new TextEncoder().encode("short") },
+  });
+  const g = load(fakeApi({ firefox: false }).api, false);
+  const n = g.hlsNames('#EXTM3U\n#EXT-X-KEY:METHOD=AES-128,URI="../k.bin"\n#EXT-X-KEY:METHOD=NONE\n#EXT-X-KEY:METHOD=AES-128,URI="../k.bin"\n#EXTINF:4,\na.ts\n', "https://c.test/a/b/i.m3u8");
+  assert.deepEqual([...n.keys], ["https://c.test/a/k.bin"], "one key, resolved; METHOD=NONE none");
+  assert.deepEqual([...(await g.streamKeyUrls(MASTER))], [KEY, "https://cdn2.song.test/s/hi/k2.bin"], "the variants' AES-128 keys, resolved where each playlist ended up; the FairPlay one never");
+  const page = "https://www.song.test/artist/9";
+  const { api, calls, listeners } = fakeApi({ firefox: false, pageMediaResult: [] });
+  api.cookies.getAll = async ({ url }) => (url.startsWith("https://www.song.test/") ? [{ name: "session", value: "s1", domain: "www.song.test", hostOnly: true, path: "/" }] : [{ name: "cdn", value: "c1", domain: ".song.test", hostOnly: false, path: "/" }]);
+  load(api, false);
+  listeners.tabUpdated(31, { url: page });
+  listeners.responseStarted(res(MASTER, "xmlhttprequest", H("application/vnd.apple.mpegurl"), { tabId: 31, frameId: 2 }));
+  await settle();
+  const sender = { id: "ours", url: page, frameId: 2, tab: { id: 31, url: page } };
+  const before = natives(calls).length;
+  await new Promise((r) => listeners.message({ type: "video", src: "" }, sender, r));
+  const sent = natives(calls).slice(before).find((m) => m.video);
+  assert.equal(sent.src, MASTER);
+  assert.deepEqual(sent.streamKeys, [{ url: KEY, key: Buffer.from("0123456789abcdef").toString("hex") }], "the 16-byte key only, as the page got it");
+  const asked = calls.find((c) => c[0] === "pageKeys");
+  assert.ok(asked && asked[2].tabId === 31 && asked[2].frameIds[0] === 2, "asked in the player's own frame");
+  assert.deepEqual(sent.cookieJar.map((c) => `${c.name}@${c.domain}`).sort(), ["cdn@.song.test", "session@www.song.test"], "the page's and the key server's cookies join the stream's");
+  assert.equal(sent.cookies, "cdn=c1", "the header stays the stream's own");
+  ok("a stream's AES-128 keys asked for as its page asks, and handed over with it; the page's cookies in the jar");
 }

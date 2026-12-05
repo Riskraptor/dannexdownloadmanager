@@ -37,6 +37,14 @@ impl Asked {
         }
     }
 
+    /// The browser's cookies for each host a stream's requests go to (its jar); none when it
+    /// gave only the header for the stream's own address.
+    pub fn browser(&self) -> Option<crate::pieces::Browser> {
+        (!self.jar.is_empty()).then(|| crate::pieces::Browser {
+            jar: self.jar.clone(),
+        })
+    }
+
     /// The page's origin (`https://site.example`), which a player's request for another site's
     /// file carries.
     pub fn origin(&self) -> Option<String> {

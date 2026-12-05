@@ -345,6 +345,8 @@ async function pageMessage(m, sender) {
   if (m.type === "video" && page) {
     const v = await videoTarget(m, page, sender);
     if (!v) return { ok: false, why: isYouTube(page) ? "unnamed" : "feed" };
+    // A stream locked with AES-128: its keys as the player's page gets them, with it.
+    const keys = v.src && hlsStream(tab.id, v.src) ? await streamKeys(v.src, tab.id, sender.frameId).catch(() => []) : [];
     const reply = await native({
       video: true,
       url: v.own,
@@ -353,6 +355,7 @@ async function pageMessage(m, sender) {
       referrer: v.referrer,
       cookies: v.cookies,
       cookieJar: v.cookieJar,
+      ...(keys.length ? { streamKeys: keys } : {}),
       ...(tab.incognito ? { private: true } : {}),
     });
     return { ok: Boolean(reply.ok), why: reply.why };

@@ -96,6 +96,9 @@ pub struct Stream {
     pub url: Url,
     /// yt-dlp's headers for it (`http_headers`) and the cookies it would send (`Cookie`).
     pub headers: Vec<(String, String)>,
+    /// The browser that played it (a stream DDM read from a page): its cookies for each host
+    /// the stream's requests go to (its keys' server's as much as its pieces').
+    pub browser: Option<crate::pieces::Browser>,
     pub kind: Kind,
 }
 

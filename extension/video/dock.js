@@ -4,7 +4,7 @@
   const parts = (globalThis.__ddmVideoParts = globalThis.__ddmVideoParts || {});
   parts.dock = (ctx) => {
     const { CLIP_S, INSET, MIN_AUDIO_H, MIN_W, ask, audios, autoShow, describe, go, idleLabel, inView, isDismissed, label, pill, root, send, shadowVideos, show, showsAsPlayer, t, videos } = ctx;
-    const { linksIn, siteName, upFrom, videoPage } = parts.address;
+    const { siteName, upFrom, videoPage } = parts.address;
     const { longEnough } = parts.qualities;
     // ---- a sound with nothing to point at (#audio) ----------------------------------------------
     // Music and podcast sites and radio stations play their sound from a player they keep out of
@@ -168,21 +168,53 @@
     function dockAddress() {
       const name = siteName(location.hostname);
       if (/^(youtube\.com|youtube-nocookie\.com|youtu\.be)$/.test(name)) return videoPage(DOCK);
+      const track = barTrack();
+      return track.address || videoPage(DOCK);
+    }
+
+    // Addresses that name a track and a person: a site's own words for them in its links.
+    const TRACK_PATH = /\/(songs?|tracks?|episodes?|audio|music|play|listen|clip|recording)s?\b/i;
+    const ARTIST_PATH = /\/(artists?|singers?|users?|profiles?|channels?|authors?|people|creators?|podcasts?|shows?)\b/i;
+
+    // The track the bar is for: the one most specific link of this site on it, its address and its
+    // text (SoundCloud's /artist/track beside /artist); of links as specific (a music site's
+    // /songs/12 beside /artists/34), the one whose address says track. Its title "Artist - Title"
+    // when the artist's link is there too. {} when it names none, or only the page itself.
+    function barTrack() {
       const a = dock && dock.anchor;
-      if (a && a.isConnected) {
-        const here = `${location.origin}${location.pathname}`;
-        let best = [];
-        let depth = 0;
-        for (const { u } of linksIn(a)) {
-          if (siteName(u.hostname) !== name || `${u.origin}${u.pathname}` === here) continue;
-          const d = u.pathname.split("/").filter(Boolean).length;
-          const address = `${u.origin}${u.pathname}${u.search}`;
-          if (d > depth) [depth, best] = [d, [address]];
-          else if (d === depth && !best.includes(address)) best.push(address);
+      if (!a || !a.isConnected) return {};
+      const name = siteName(location.hostname);
+      const here = `${location.origin}${location.pathname}`;
+      const found = [];
+      for (const l of [...(a.localName === "a" ? [a] : []), ...a.querySelectorAll("a[href]")]) {
+        let u;
+        try {
+          u = new URL(l.getAttribute("href"), location.href);
+        } catch {
+          continue;
         }
-        if (depth >= 1 && best.length === 1) return best[0];
+        if (!/^https?:$/.test(u.protocol) || siteName(u.hostname) !== name) continue;
+        const address = `${u.origin}${u.pathname}${u.search}`;
+        const text = String(l.textContent || l.getAttribute("title") || "").replace(/\s+/g, " ").trim().slice(0, 200);
+        if (!found.some((f) => f.address === address)) found.push({ address, text, own: `${u.origin}${u.pathname}` === here, depth: u.pathname.split("/").filter(Boolean).length });
       }
-      return videoPage(DOCK);
+      const others = found.filter((f) => !f.own && f.depth >= 1);
+      const depth = Math.max(0, ...others.map((f) => f.depth));
+      let best = others.filter((f) => f.depth === depth);
+      if (best.length > 1) best = best.filter((f) => TRACK_PATH.test(new URL(f.address).pathname));
+      // The track's own page is the page itself: its title is the page's (og:title), not the bar's.
+      const track = best.length === 1 ? best[0] : null;
+      if (!track) return {};
+      const artist = found.find((f) => f !== track && f.text && ARTIST_PATH.test(new URL(f.address).pathname));
+      const title = track.text && artist && !track.text.toLowerCase().includes(artist.text.toLowerCase()) ? `${artist.text} - ${track.text}` : track.text;
+      return { address: track.address, title };
+    }
+
+    // What the bar names the sound playing (its track's own link, barTrack), when its player says
+    // nothing (no Media Session): never the page's title, which on a list or an artist's page is
+    // every song's. "" when it names none.
+    function barTitle() {
+      return barTrack().title || "";
     }
 
     // What the page's player says it plays (its Media Session: what the system's media keys and
@@ -312,6 +344,7 @@
       dockOn,
       dockAddress,
       sessionTitle,
+      barTitle,
       looseNews,
       heard,
       isProtected,

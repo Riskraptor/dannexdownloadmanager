@@ -265,6 +265,12 @@ async function videoLookup(m, page, sender) {
   const reply = await asking;
   const said = await Promise.race([pageSays.catch(() => null), new Promise((done) => setTimeout(() => done(null), PAGE_GRACE_MS))]);
   if (reply.lookup && typeof reply.lookup === "object") {
+    // A stream locked with AES-128: its keys asked for in the player's frame once the menu has its
+    // answer, while a choice is made; handed over with the choice (videoPick). Never on the menu's way.
+    if (v.src && hlsStream(tab.id, v.src) && lookupToken(reply.lookup.token)) {
+      const token = reply.lookup.token;
+      keepKeys(token, new Promise((done) => setTimeout(done, 0)).then(() => streamKeys(v.src, tab.id, sender.frameId)).catch(() => []));
+    }
     if (prefetch && lookupToken(reply.lookup.token) && tab.id !== undefined) ahead.set(tab.id, { token: reply.lookup.token, key, url: tab.url || page });
     return { lookup: reply.lookup, ...(said ? { page: said } : {}) };
   }
@@ -308,14 +314,29 @@ async function videoPoll(m, sender) {
   return { lookup: reply.lookup && typeof reply.lookup === "object" ? reply.lookup : { state: "gone" } };
 }
 
+// The keys being asked for each lookup (its token), for its choice: the newest KEYS_LOOKUPS.
+const lookupKeys = new Map();
+const KEYS_LOOKUPS = 20;
+function keepKeys(token, keys) {
+  lookupKeys.delete(token);
+  lookupKeys.set(token, keys);
+  for (const k of lookupKeys.keys()) {
+    if (lookupKeys.size <= KEYS_LOOKUPS) break;
+    lookupKeys.delete(k);
+  }
+}
+
 async function videoPick(m, sender) {
   if (await remoteTarget()) return { fallback: true };
   if (!lookupToken(m.token) || !Number.isInteger(m.choice) || m.choice < 0) return { fallback: true };
   const tab = sender.tab || {};
   // The token and the row's number from the page, nothing else: private or not and the
   // container are the tab's, as the browser says; the app checks them against the lookup's.
+  // The stream's keys as its page got them (asked since the menu opened; a moment more at most).
+  const keys = lookupKeys.has(m.token) ? await withTimeout(lookupKeys.get(m.token), 5000).catch(() => []) : [];
   const reply = await native({
     videoPick: { token: m.token, choice: m.choice, ...(tab.cookieStoreId ? { storeId: tab.cookieStoreId } : {}) },
+    ...(keys.length ? { streamKeys: keys } : {}),
     private: Boolean(tab.incognito),
   });
   return reply.lookup && typeof reply.lookup === "object" ? { lookup: reply.lookup } : { fallback: true };
