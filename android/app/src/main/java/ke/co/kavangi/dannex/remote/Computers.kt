@@ -87,6 +87,8 @@ class Computers(
     private val myNode: () -> String? = { null },
     private val tunnelWay: (String) -> Tunnel.Way = { Tunnel.Way.NONE },
     private val onOutbox: suspend (ComputerEntity, Target, List<OutboxItem>) -> Unit = { _, _, _ -> },
+    /** A post that waited on the phone went to the computer, which looks it up as `look`. */
+    private val onPostSent: (ComputerEntity, ShareBody, String) -> Unit = { _, _, _ -> },
 ) {
     /** Computers whose DDM has no outbox or events yet (older versions): not asked again. */
     private val noNode: MutableSet<String> = java.util.Collections.newSetFromMap(ConcurrentHashMap<String, Boolean>())
@@ -105,6 +107,11 @@ class Computers(
      *  (or says no) rather than at its next try. */
     private val _uploadAnswers = MutableSharedFlow<Pair<String, UploadAnswer>>(extraBufferCapacity = 16)
     val uploadAnswers: SharedFlow<Pair<String, UploadAnswer>> = _uploadAnswers.asSharedFlow()
+
+    /** What a computer found in a post this phone shared (its authority and `event: post`),
+     *  heard while its events are listened to ([PostLooks] asks otherwise). */
+    private val _postAnswers = MutableSharedFlow<Pair<String, PostLook>>(extraBufferCapacity = 16)
+    val postAnswers: SharedFlow<Pair<String, PostLook>> = _postAnswers.asSharedFlow()
 
     /** The computers in the order they were paired. */
     private val _list = MutableStateFlow<List<ComputerEntity>>(emptyList())
@@ -333,6 +340,7 @@ class Computers(
                     when (event.name) {
                         "outbox" -> checkOutbox(c, target(c), force = true)
                         "upload-answer" -> Uploading.answer(event.data)?.let { _uploadAnswers.tryEmit(id to it) }
+                        "post" -> postAnswer(event.data)?.let { _postAnswers.tryEmit(id to it) }
                         "ping" -> Unit
                         else -> wake[id]?.trySend(Unit)
                     }
@@ -408,8 +416,16 @@ class Computers(
             if (r is RemoteResult.Err && r.failure in setOf(Failure.UNREACHABLE, Failure.REFUSED, Failure.BUSY)) break
             // Sent, or refused for good (no link in it): either way it leaves the outbox.
             outbox.remove(item)
+            // A post: what the computer finds in it is followed, and said once it is known.
+            (r as? RemoteResult.Ok)?.value?.look?.let { onPostSent(c, item.share, it) }
         }
         set(c.caSha256) { it.copy(waiting = outbox.forComputer(c.caSha256).size) }
+    }
+
+    /** How the look-up of a post shared to computer [id] stands (no list asked again for it). */
+    suspend fun postLook(id: String, look: String): RemoteResult<PostLook> {
+        val t = target(id) ?: return RemoteResult.Err(Failure.NOT_PAIRED)
+        return client.postLook(t, look)
     }
 
     suspend fun sentDone(id: String, sentId: String) = withTarget(id) { client.sentDone(it, sentId) }

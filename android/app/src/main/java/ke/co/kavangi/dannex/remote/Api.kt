@@ -93,7 +93,9 @@ data class AddBody(val url: String, val category: String? = null, val queue: Str
 
 /**
  * What adding answers: the download's `id`, `pending` while a torrent's files are read, or
- * `video` when a video page needs its quality (then `quality` once one was given).
+ * `video` when a video page needs its quality (then `quality` once one was given). A social
+ * site's post says `post`; DDM 2.3 and later give `look` when it looks the post up by itself:
+ * what it finds there is asked with [RemoteClient.postLook] ([PostLooks]).
  */
 @Serializable
 data class AddAnswer(
@@ -101,7 +103,50 @@ data class AddAnswer(
     val pending: Boolean = false,
     val video: Boolean = false,
     val quality: String? = null,
+    val post: Boolean = false,
+    val look: String? = null,
 )
+
+/**
+ * What a computer found in a post shared to it (`GET /api/share/{look}`, `event: post`;
+ * `crates/ipc/src/phone.rs` `PostLook`): its photos and videos added there ([PostState.FOUND]),
+ * or why nothing was ([PostReason]).
+ */
+@Serializable
+data class PostLook(
+    val look: String = "",
+    val state: String = PostState.LOOKING,
+    val items: Int = 0,
+    val photos: Int = 0,
+    val videos: Int = 0,
+    /** Started now; false: they wait in the computer's queue. */
+    val started: Boolean = false,
+    /** The post's name, as its files are named on the computer ("author - words"). */
+    val title: String? = null,
+    /** Why nothing was saved ([PostReason]): not `why`, which marks DDM's error answers. */
+    val reason: String? = null,
+)
+
+object PostState {
+    const val LOOKING = "looking"
+    const val FOUND = "found"
+    const val NOTHING = "nothing"
+    const val FAILED = "failed"
+}
+
+/** Why a post gave nothing to save; a reason this app doesn't know reads as [ERROR]. */
+object PostReason {
+    const val SIGN_IN = "sign-in"
+    const val REMOVED = "removed"
+    const val EMPTY = "empty"
+    const val REFUSED = "refused"
+    const val TIMEOUT = "timeout"
+    const val NO_HELPER = "no-helper"
+    const val ERROR = "error"
+
+    /** The phone's own: the computer no longer knows the look-up (DDM was closed meanwhile). */
+    const val STOPPED = "stopped"
+}
 
 @Serializable
 data class ActBody(val action: String, val ids: List<Long>)

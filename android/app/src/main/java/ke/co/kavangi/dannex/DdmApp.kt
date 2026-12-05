@@ -53,6 +53,20 @@ class Graph(val context: Context) {
             myNode = { ke.co.kavangi.dannex.remote.Tunnel.ensureStarted(context) },
             tunnelWay = { node -> ke.co.kavangi.dannex.remote.Tunnel.way(node) },
             onOutbox = { c, t, items -> downloads.receiveOutbox(c, t, items) },
+            onPostSent = { c, share, look -> postLooks.follow(c.caSha256, c.name, look, share) },
+        )
+    }
+
+    /** Posts shared to a computer, followed until it says what it found in them; one that ends
+     *  while the share sheet isn't showing it is said in a notification. */
+    val postLooks: ke.co.kavangi.dannex.remote.PostLooks by lazy {
+        ke.co.kavangi.dannex.remote.PostLooks(
+            scope,
+            ask = { c, look -> computers.postLook(c, look) },
+            told = computers.postAnswers,
+            onEnded = { f -> if (settings.flow.value.notifications) notices.postLooked(f) },
+            // A Try again's "looking" notification goes with it.
+            onDropped = { f -> notices.cancelPost(f.link) },
         )
     }
 

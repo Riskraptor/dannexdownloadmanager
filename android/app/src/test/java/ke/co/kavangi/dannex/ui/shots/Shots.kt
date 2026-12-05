@@ -17,6 +17,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.SemanticsNodeInteraction
@@ -101,6 +102,7 @@ private fun Dressed(look: Look, content: @Composable () -> Unit) {
     val density = LocalDensity.current
     CompositionLocalProvider(
         LocalContext provides context,
+        LocalResources provides context.resources,
         LocalConfiguration provides config,
         LocalDensity provides Density(density.density, look.fontScale),
         LocalLayoutDirection provides if (look.language == "ar") LayoutDirection.Rtl else LayoutDirection.Ltr,

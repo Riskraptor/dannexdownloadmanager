@@ -1210,4 +1210,56 @@
     <string name="share_looking">%1$s is looking at the page…</string>
     <!-- The share sheet while the download starts on this phone. -->
     <string name="share_starting">Starting on this phone…</string>
+
+    <!-- A social site's post sent to a computer, whose DDM now looks for each photo and video in it; %1$s the computer. In the share sheet, and in a notification after Try again. -->
+    <string name="post_looking">%1$s is looking for the photos and videos in this post…</string>
+    <!-- Under it in the share sheet: the sheet may be closed; a notification says what was found. -->
+    <string name="post_looking_hint">You can close this: DDM tells you what it finds.</string>
+    <!-- A post's photos and videos found and downloading on a computer; %1$s what ("3 photos and 2 videos"), %2$s the computer. -->
+    <string name="post_found">Downloading %1$s on %2$s</string>
+    <!-- The same, waiting in the computer's queue instead of started now. -->
+    <string name="post_found_queued">%1$s waiting in %2$s\'s queue</string>
+    <!-- What a post holds, joined: %1$s the photos ("3 photos"), %2$s the videos ("2 videos"). -->
+    <string name="post_photos_and_videos">%1$s and %2$s</string>
+    <!-- A computer read the shared post, and there is no photo or video in it to save. -->
+    <string name="post_nothing">Nothing to save in this post</string>
+    <!-- A computer couldn't read the shared post; %1$s the computer. -->
+    <string name="post_failed">%1$s couldn\'t read this post</string>
+    <!-- Why nothing was saved: only people signed in see the post. %1$s the computer. "Options → Sites Logins → Cookies for video sites" names the setting in DDM on the computer. -->
+    <string name="post_why_sign_in">The site shows it only to people signed in. On %1$s, sign in to the site in your browser, choose that browser in DDM\'s Options → Sites Logins → Cookies for video sites, then try again.</string>
+    <!-- Why nothing was saved: the post was deleted, or the link leads to none. -->
+    <string name="post_why_removed">It was deleted, or the link leads to no post.</string>
+    <!-- Why nothing was saved: the post was read, but has no photo or video. -->
+    <string name="post_why_empty">DDM found no photo or video in it. It may be words only, or private.</string>
+    <!-- Why the post couldn't be read: the site refused for now (too many requests, or blocked). -->
+    <string name="post_why_refused">The site turned DDM away for now (too many requests). Try again in a while.</string>
+    <!-- Why the post couldn't be read: the site was too slow. -->
+    <string name="post_why_timeout">The site took too long to answer. Try again.</string>
+    <!-- Why the post couldn't be read: DDM on the computer is still getting the programs that read posts (it does by itself); %1$s the computer. -->
+    <string name="post_why_no_helper">DDM on %1$s is still getting ready to read posts. Try again in a moment.</string>
+    <!-- Why the post couldn't be read: DDM on the computer was closed while it looked; %1$s the computer. -->
+    <string name="post_why_stopped">DDM on %1$s was closed before it finished. Try again.</string>
+    <!-- Why the post couldn't be read: anything else. -->
+    <string name="post_why_error">Something went wrong while reading it. Try again, or open the post to check it.</string>
+    <!-- Button: open the shared post in the browser or the site's app. -->
+    <string name="action_open_post">Open post</string>
+    <!-- A notification's title: Try again on a post, and it couldn't be sent (why under it). -->
+    <string name="post_not_sent">The post wasn\'t sent again</string>
+    <!-- A notification's title: Try again on a post while the computer can't be reached; it goes when it can. %1$s the computer. -->
+    <string name="post_waits">The post waits for %1$s</string>
+    <!-- How many photos a post holds. -->
+    <plurals name="post_photos">
+        <item quantity="one">%d photo</item>
+        <item quantity="other">%d photos</item>
+    </plurals>
+    <!-- How many videos a post holds. -->
+    <plurals name="post_videos">
+        <item quantity="one">%d video</item>
+        <item quantity="other">%d videos</item>
+    </plurals>
+    <!-- How many files a post holds, when they are neither photos nor videos (sounds). -->
+    <plurals name="post_items">
+        <item quantity="one">%d file</item>
+        <item quantity="other">%d files</item>
+    </plurals>
 </resources>

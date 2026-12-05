@@ -149,6 +149,12 @@ class RemoteClient(base: OkHttpClient? = null) {
     suspend fun share(t: Target, body: ShareBody) =
         call(t, "/api/share", jsonBody(ShareBody.serializer(), body), AddAnswer.serializer())
 
+    /** How the look-up of a post shared to [t] stands ([look]: the share's answer's). */
+    suspend fun postLook(t: Target, look: String): RemoteResult<PostLook> {
+        val path = "${t.baseUrl}/api/share".toHttpUrlOrNull()!!.newBuilder().addPathSegment(look).build().encodedPath
+        return call(t, path, null, PostLook.serializer())
+    }
+
     suspend fun sentDone(t: Target, id: String) =
         call<Unit>(t, "/api/sent/done", jsonBody(SentDoneBody.serializer(), SentDoneBody(id)), null)
 

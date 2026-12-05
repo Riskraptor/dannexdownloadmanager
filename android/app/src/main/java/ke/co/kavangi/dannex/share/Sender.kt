@@ -38,8 +38,11 @@ sealed interface Sent {
     /** On the phone: a download ([id]) or a torrent ([hash]). */
     data class OnPhone(val id: Long? = null, val hash: String? = null) : Sent
 
-    /** On computer [name]; [quality] the video's when it is one, [pending] while DDM reads a torrent. */
-    data class OnComputer(val name: String, val quality: String? = null, val pending: Boolean = false) : Sent
+    /**
+     * On computer [name]; [quality] the video's when it is one, [pending] while DDM reads a
+     * torrent; [look] a post it looks up now, followed in [ke.co.kavangi.dannex.remote.PostLooks].
+     */
+    data class OnComputer(val name: String, val quality: String? = null, val pending: Boolean = false, val look: String? = null) : Sent
 
     /** A video page: which quality? (then [Sender.toComputer] again with it). */
     data object NeedsQuality : Sent
@@ -104,19 +107,20 @@ class Sender(private val g: Graph) {
             if (queue != null && !start) {
                 g.computers.add(id, link, category, queue, start)
             } else {
-                g.computers.share(
-                    id,
-                    ShareBody(
-                        title = p.title.orEmpty(), text = p.text.orEmpty(), url = link,
-                        quality = quality.orEmpty(), category = category.orEmpty(), start = start,
-                    ),
+                val body = ShareBody(
+                    title = p.title.orEmpty(), text = p.text.orEmpty(), url = link,
+                    quality = quality.orEmpty(), category = category.orEmpty(), start = start,
                 )
+                g.computers.share(id, body).also { a ->
+                    // A post the computer looks up now: what it finds is followed and said.
+                    (a as? RemoteResult.Ok)?.value?.look?.let { g.postLooks.follow(id, name, it, body) }
+                }
             }
         }
         return when (r) {
             is RemoteResult.Ok -> when {
                 r.value.video && quality.isNullOrEmpty() -> Sent.NeedsQuality
-                else -> Sent.OnComputer(name, r.value.quality, r.value.pending)
+                else -> Sent.OnComputer(name, r.value.quality, r.value.pending, r.value.look)
             }
             is RemoteResult.Err -> when (r.failure) {
                 Failure.UNREACHABLE, Failure.REFUSED, Failure.BUSY, Failure.REMOTE_OFF ->
