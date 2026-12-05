@@ -4,6 +4,36 @@
 use super::*;
 
 impl FileInfo {
+    /// Takes the look-up's answer once it has come: its size and the rest, and its name for
+    /// Save As unless a name was chosen (typed, or given with the address: `edited`).
+    pub(in crate::dialogs) fn follow_probe(&mut self) {
+        if self.info.is_some() {
+            return;
+        }
+        let Some(res) = self.probe.lock().unwrap().take() else {
+            return;
+        };
+        let res = res.map(|(pi, kept)| {
+            self.kept = kept;
+            pi
+        });
+        tracing::info!(
+            "start time: Download File Info: the address answered in {} ms ({})",
+            crate::starttime::ms(self.opened),
+            match &res {
+                Ok(pi) if pi.size.is_some() => "its size known",
+                Ok(_) => "no size",
+                Err(_) => "an error",
+            }
+        );
+        if let (Ok(pi), false) = (&res, self.edited) {
+            let (category, dir) = self.place_of(&pi.file_name);
+            self.category = category;
+            self.save_as = self.place.name_in(&dir, &pi.file_name);
+        }
+        self.info = Some(res);
+    }
+
     /// Look the address up again as it will now be downloaded: through the debrid account
     /// or directly (#44), its name and size can differ.
     pub(in crate::dialogs) fn look_again(&mut self, ctx: &egui::Context) {

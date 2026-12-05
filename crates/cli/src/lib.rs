@@ -150,25 +150,29 @@ enum Cmd {
     Resume(Resume),
 }
 
-/// What [`Accounts::unlocker`] gives: the unlocker, or why the services couldn't say.
-pub type Unlocking<'a> = std::pin::Pin<
-    Box<
-        dyn std::future::Future<
-                Output = Result<Option<std::sync::Arc<dyn mdm_engine::Unlocker>>, String>,
-            > + Send
-            + 'a,
-    >,
->;
+/// What one of [`FromApp`]'s answers is: worked out in the command line's runtime.
+pub type Pending<'a, T> = std::pin::Pin<Box<dyn std::future::Future<Output = T> + Send + 'a>>;
 
-/// The debrid accounts the command line downloads through (#44): the ones in the app's Options
-/// → Accounts. The app keeps them in the system's keychain, which this library doesn't read: the
-/// app's program hands them over ([`main_with`]).
-pub trait Accounts: Send + Sync {
+/// What [`FromApp::unlocker`] gives: the unlocker, or why the services couldn't say.
+pub type Unlocking<'a> =
+    Pending<'a, Result<Option<std::sync::Arc<dyn mdm_engine::Unlocker>>, String>>;
+
+/// What the command line's downloads take from the app: the debrid accounts of its Options →
+/// Accounts (#44), and the way its own downloads go (Options' proxy, DNS, network adapter and
+/// User-Agent). The app keeps them in its settings and the system's keychain, which this library
+/// doesn't read: the app's program hands them over ([`main_with`]); without it (the plain
+/// library), the engine's defaults.
+pub trait FromApp: Send + Sync {
     /// The unlocker for `url`: the first account, in the user's order, whose service takes its
     /// host, the services asked through `net` (the download's own DNS, proxy and adapter).
     /// `Ok(None)`: no account takes it, or there is none. `Err`: none of the services that
     /// answered takes it, and one didn't say which hosts it takes (in English).
     fn unlocker<'a>(&'a self, url: &'a url::Url, net: &'a Options) -> Unlocking<'a>;
+
+    /// The options the app's own download of `url` starts with: Options → Proxy / Socks (a
+    /// configuration script fetched first), Connection → DNS, the network adapter and Downloads
+    /// → User-Agent, from the app's settings file. None: no settings to read.
+    fn options<'a>(&'a self, url: &'a url::Url) -> Pending<'a, Option<Options>>;
 }
 
 /// One JSON line on stdout (`--json`).
@@ -254,12 +258,13 @@ pub fn downloads(args: &[OsString]) -> bool {
         .is_ok_and(|cli| matches!(cli.cmd, Cmd::Get(_) | Cmd::Resume(_)))
 }
 
-/// [`main`], downloading through the app's debrid `accounts` (#44).
-pub fn main_with(args: Vec<OsString>, accounts: Option<&dyn Accounts>) -> ExitCode {
+/// [`main`], downloading as the `app` does: through its debrid accounts (#44), its proxy, DNS,
+/// network adapter and User-Agent.
+pub fn main_with(args: Vec<OsString>, app: Option<&dyn FromApp>) -> ExitCode {
     let cli = Cli::parse_from(std::iter::once(OsString::from(NAME)).chain(args));
     let rt = tokio::runtime::Runtime::new().expect("tokio runtime");
     let json = cli.json;
-    match rt.block_on(run(cli.cmd, json, accounts)) {
+    match rt.block_on(run(cli.cmd, json, app)) {
         Ok(()) => ExitCode::SUCCESS,
         Err(e) if e.is::<Reported>() => ExitCode::FAILURE,
         Err(e) => {
@@ -274,9 +279,9 @@ pub fn main_with(args: Vec<OsString>, accounts: Option<&dyn Accounts>) -> ExitCo
     }
 }
 
-async fn run(cmd: Cmd, json: bool, accounts: Option<&dyn Accounts>) -> anyhow::Result<()> {
+async fn run(cmd: Cmd, json: bool, app: Option<&dyn FromApp>) -> anyhow::Result<()> {
     match cmd {
-        Cmd::Get(c) => c.run(json, accounts).await,
+        Cmd::Get(c) => c.run(json, app).await,
         Cmd::InstallVideoHelper => install::ytdlp(json).await,
         Cmd::InstallJoinHelper => install::ffmpeg(json).await,
         Cmd::InstallGalleryHelper => install::gallery_dl(json).await,
@@ -304,6 +309,6 @@ async fn run(cmd: Cmd, json: bool, accounts: Option<&dyn Accounts>) -> anyhow::R
             api: Some(state == "on"),
             ..Default::default()
         }),
-        Cmd::Resume(c) => c.run(json, accounts).await,
+        Cmd::Resume(c) => c.run(json, app).await,
     }
 }

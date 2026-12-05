@@ -198,10 +198,11 @@ and add, watch and get downloads from wherever you are; it reconnects by itself.
 The phone and DDM connect directly whenever they can (a hole punched through both routers);
 when they can't, the traffic goes through a relay. The relays only pass encrypted data along:
 they can't read it, and DDM's own certificate is still checked inside it, end to end. The relays
-are those of iroh, the open-source library DDM connects with, unless you set your own
-(`remote_relay` in the settings: a relay's `https://` address). Only devices you paired are let
-in: any other is refused before anything is said. DDM's log says, for each connection, whether
-it went directly or through a relay, and its round trip.
+are those of iroh, the open-source library DDM connects with, unless you set your own in
+**Files and reach... → Relay server** (a relay's `https://` address, iroh-relay); it applies when
+you click OK, and DDM's log names the relay in use. Only devices you paired are let in: any other
+is refused before anything is said. DDM's log says, for each connection, whether it went directly
+or through a relay, and its round trip.
 
 Phones paired before this version: pair them again, or let their app send its key once over
 the home network (`POST /api/node`), to reach DDM from anywhere.

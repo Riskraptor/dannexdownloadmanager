@@ -28,13 +28,13 @@ The assistant can't change DDM's options, see your browser, or turn the automati
 
 ### 1. Turn on the automation API
 
-Listing and acting on downloads needs DDM's automation API, which is off until you turn it on. With DDM running, run this once (it stays on):
+Listing and acting on downloads needs DDM's automation API, which is off until you turn it on: in DDM, tick **Options → Remote → Automation API: let programs on this computer control DDM** and click OK. Or, with DDM running, run this once (it stays on):
 
 ```
 dannexdownloadmanager-cli api on
 ```
 
-`dannexdownloadmanager-cli api off` turns it off again. Without the API, the assistant can still add downloads, the same as DDM's [command line](command-line.md#the-apps-command-line).
+Untick the box, or run `dannexdownloadmanager-cli api off`, to turn it off again. Without the API, the assistant can still add downloads, the same as DDM's [command line](command-line.md#the-apps-command-line).
 
 ### 2. Find the server
 
@@ -97,7 +97,7 @@ DDM itself still sends nothing anywhere: the server talks only to the DDM on thi
 | The assistant says | What to do |
 |---|---|
 | Dannex Download Manager isn't running | Start DDM. The server can't start it for you. |
-| The automation API is off | Run `dannexdownloadmanager-cli api on` with DDM running. |
+| The automation API is off | Tick **Options → Remote → Automation API** in DDM, or run `dannexdownloadmanager-cli api on` with DDM running. |
 | DDM didn't answer in time | A window in DDM may be waiting for you (a question, **Add torrent**); answer it and ask again. |
 | DDM refused the request | DDM's channel file is from an earlier start; restart DDM. |
 | The tools don't show up at all | Check the path in the assistant's settings, and restart the assistant. Started by hand, `dannexdownloadmanager-mcp --help` says what it is. |

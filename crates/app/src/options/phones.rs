@@ -1,4 +1,5 @@
-//! Options → Remote → Files and reach...: reach this computer from anywhere (crates/reach), where
+//! Options → Remote → Files and reach...: reach this computer from anywhere (crates/reach) and the
+//! relay server it falls back on (iroh's public ones, or the user's own), where
 //! files from phones go (the download folder by category, a folder per phone, one folder with
 //! Browse..., or ask each time; each phone's own folder), whether to ask before a very large file
 //! or a nearly full drive, and what was sent to the phones (waiting for the phone, sending,
@@ -46,7 +47,7 @@ impl OptionsDialog {
             "opt-phones",
             // i18n: window title: Options → Remote → Files and reach... (phones reaching this computer from anywhere, files sent both ways)
             "Files and reach",
-            [440.0, 452.0],
+            [440.0, 482.0],
             false,
             LIGHT_BG(),
             |ui, o| {
@@ -59,7 +60,7 @@ impl OptionsDialog {
                     "Reach this computer from anywhere",
                     true,
                 );
-                winui::paragraph(
+                let lines = winui::paragraph(
                     &p,
                     o.x + 32.0,
                     o.y + 34.0,
@@ -71,10 +72,13 @@ impl OptionsDialog {
                     o.x + 426.0,
                     13.0,
                 );
+                // Below it, a line lower for each line past two (a longer translation).
+                let ob = o + vec2(0.0, 13.0 * lines.saturating_sub(2) as f32);
+                self.relay_row(ui, ob);
                 text(
                     &p,
-                    o.x + 14.0,
-                    o.y + 84.0,
+                    ob.x + 14.0,
+                    ob.y + 114.0,
                     // i18n: Options → Remote → Files and reach: label before where files sent from phones are saved
                     crate::i18n::t("Files from phones go to:"),
                     LIGHT_TEXT(),
@@ -103,7 +107,7 @@ impl OptionsDialog {
                 let shown: Vec<&str> = labels.iter().map(String::as_str).collect();
                 if let Some(i) = winui::combo_light(
                     ui,
-                    r(o, 14.0, 92.0, 320.0, 21.0),
+                    r(ob, 14.0, 122.0, 320.0, 21.0),
                     &shown,
                     at,
                     true,
@@ -120,7 +124,7 @@ impl OptionsDialog {
                 // i18n: Options → Remote → Files and reach: button: choose a folder with the system's folder picker
                 if winui::button_light(
                     ui,
-                    r(o, 342.0, 92.0, 84.0, 21.0),
+                    r(ob, 342.0, 122.0, 84.0, 21.0),
                     "Browse...",
                     ButtonKind::Normal,
                     false,
@@ -131,7 +135,7 @@ impl OptionsDialog {
                 }
                 winui::checkbox_light(
                     ui,
-                    o + vec2(14.0, 120.0),
+                    ob + vec2(14.0, 150.0),
                     &mut self.s.phone_ask_big,
                     // i18n: Options → Remote → Files and reach: check box (on by default): DDM asks before taking a very large file from a phone, or one that would nearly fill the drive
                     "Ask before a file over 4 GB or one that nearly fills the drive",
@@ -147,18 +151,19 @@ impl OptionsDialog {
                     );
                     winui::paragraph(
                         &p,
-                        o.x + 14.0,
-                        o.y + 154.0,
+                        ob.x + 14.0,
+                        ob.y + 184.0,
                         &line,
                         crate::theme::colors().error_strong,
-                        o.x + 426.0,
+                        ob.x + 426.0,
                         13.0,
                     );
                 }
                 // Each phone: its own folder, or the one above.
                 let devices = remote.as_ref().map(|r| r.devices()).unwrap_or_default();
                 for (k, d) in devices.iter().take(4).enumerate() {
-                    let y = 172.0 + 26.0 * k as f32;
+                    // 24 apart, as the sends below: four still clear Sent to phones a line lower.
+                    let y = 202.0 + 24.0 * k as f32;
                     let own = self
                         .s
                         .phone_folders
@@ -179,12 +184,12 @@ impl OptionsDialog {
                     };
                     let (rect, cut) = winui::label_into(
                         &p,
-                        o.x + 14.0,
-                        o.y + y + 14.0,
+                        ob.x + 14.0,
+                        ob.y + y + 14.0,
                         &line,
                         LIGHT_TEXT(),
-                        o.x + 240.0,
-                        o.x + 14.0,
+                        ob.x + 240.0,
+                        ob.x + 14.0,
                     );
                     if cut {
                         winui::full_on_hover(ui, rect, ("opt-phone-dev", k), &line);
@@ -192,7 +197,7 @@ impl OptionsDialog {
                     // i18n: Options → Remote → Files and reach: button: choose this phone's own folder for its files
                     if winui::button_light(
                         ui,
-                        r(o, 248.0, y, 84.0, 21.0),
+                        r(ob, 248.0, y, 84.0, 21.0),
                         "Folder...",
                         ButtonKind::Normal,
                         false,
@@ -204,7 +209,7 @@ impl OptionsDialog {
                     if own.is_some()
                         && winui::button_light(
                             ui,
-                            r(o, 340.0, y, 86.0, 21.0),
+                            r(ob, 340.0, y, 86.0, 21.0),
                             // i18n: Options → Remote → Files and reach: button: this phone's files go where the choice above says
                             "As above",
                             ButtonKind::Normal,
@@ -219,7 +224,7 @@ impl OptionsDialog {
                 text(
                     &p,
                     o.x + 14.0,
-                    o.y + 290.0,
+                    o.y + 320.0,
                     // i18n: Options → Remote → Files and reach: label above what was sent to the phones
                     crate::i18n::t("Sent to phones:"),
                     LIGHT_TEXT(),
@@ -229,7 +234,7 @@ impl OptionsDialog {
                     winui::paragraph(
                         &p,
                         o.x + 14.0,
-                        o.y + 306.0,
+                        o.y + 336.0,
                         crate::i18n::t(
                             // i18n: Options → Remote → Files and reach: nothing was sent to a phone (how to: a download's right-click, Send to)
                             "Nothing yet: right-click a download, Send to, or send a file here.",
@@ -240,7 +245,7 @@ impl OptionsDialog {
                     );
                 }
                 for (k, s) in sends.iter().take(4).enumerate() {
-                    let y = 298.0 + 24.0 * k as f32;
+                    let y = 328.0 + 24.0 * k as f32;
                     let who = devices
                         .iter()
                         .find(|d| d.id == s.device)
@@ -306,7 +311,7 @@ impl OptionsDialog {
                     let at = devices.iter().position(|d| d.id == to).unwrap_or(0);
                     if let Some(i) = winui::combo_light(
                         ui,
-                        r(o, 14.0, 394.0, 200.0, 21.0),
+                        r(o, 14.0, 424.0, 200.0, 21.0),
                         &shown,
                         at,
                         true,
@@ -317,7 +322,7 @@ impl OptionsDialog {
                     // i18n: Options → Remote → Files and reach: button: choose a file to send to the phone chosen beside it
                     if winui::button_light(
                         ui,
-                        r(o, 222.0, 394.0, 110.0, 21.0),
+                        r(o, 222.0, 424.0, 110.0, 21.0),
                         "Send a file...",
                         ButtonKind::Normal,
                         false,
@@ -331,7 +336,7 @@ impl OptionsDialog {
                 }
                 let close = winui::button_light(
                     ui,
-                    r(o, 354.0, 422.0, 73.0, 21.0),
+                    r(o, 354.0, 452.0, 73.0, 21.0),
                     "Close",
                     ButtonKind::Default,
                     false,
@@ -345,6 +350,46 @@ impl OptionsDialog {
             },
         );
         matches!(out, Outcome::Open)
+    }
+
+    /// Files and reach → Relay server, under Reach this computer from anywhere: the relay a
+    /// paired phone goes through when no direct path works (`remote_relay`,
+    /// `crate::remote::own_relay`). Empty, iroh's public relays; OK applies a new one at once
+    /// (`Remote::set_reach` starts reach from anywhere again with it).
+    fn relay_row(&mut self, ui: &mut Ui, o: Pos2) {
+        let p = ui.painter().clone();
+        let anywhere = self.s.remote_anywhere;
+        // i18n: Options → Remote → Files and reach: label before the box for the address of a relay server of the user's own (a relay passes the phone's encrypted data along when no direct path works)
+        disabled_label(&p, o.x + 32.0, o.y + 81.0, "Relay server:", anywhere, false);
+        let at = r(o, 140.0, 66.0, 286.0, 21.0);
+        let typed = winui::edit_light(ui, at, &mut self.s.remote_relay, anywhere, false);
+        let relay = self.s.remote_relay.trim();
+        if relay.is_empty() && !typed.has_focus() {
+            text(
+                &p,
+                o.x + 146.0,
+                o.y + 81.0,
+                // i18n: Options → Remote → Files and reach: grey hint in the empty Relay server box: the relays used while no address is typed; keep "iroh" (the library DDM connects with) as it is
+                crate::i18n::t("iroh's public relays"),
+                LIGHT_DISABLED(),
+            );
+        }
+        let wrong = !relay.is_empty() && crate::remote::own_relay(relay).is_none();
+        if anywhere && wrong {
+            winui::error_frame(&p, at);
+        }
+        let tip = if wrong {
+            // i18n: tooltip of Options → Remote → Files and reach → Relay server when what is typed isn't a web address; keep "https" and "iroh" (the library DDM connects with) as they are
+            crate::i18n::t(
+                "Not a relay's address: type its web address, starting with https. Until then, iroh's public relays are used.",
+            )
+        } else {
+            // i18n: tooltip of Options → Remote → Files and reach → Relay server; keep "iroh-relay" (the relay server's program) and "iroh" (the library DDM connects with) as they are
+            crate::i18n::t(
+                "A relay server of your own (iroh-relay), by its web address. Empty, iroh's public relays are used. A relay only passes encrypted data along.",
+            )
+        };
+        typed.on_hover_text(tip).on_disabled_hover_text(tip);
     }
 
     /// The system's folder picker, for every phone's files or one phone's (`device`).

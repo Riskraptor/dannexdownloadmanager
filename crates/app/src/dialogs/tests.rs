@@ -629,7 +629,9 @@ fn download_file_info_opens_in_the_folder_the_command_line_gave() {
     let given = tempfile::tempdir().unwrap();
     let downloads = given.path().join("Downloads");
     let open = |context: mdm_ipc::Command| {
-        let url = Url::parse("https://example.com/files/report.pdf").unwrap();
+        // Looked up (the name given is the command line's): nothing listens there, nothing
+        // reaches the network.
+        let url = Url::parse("http://127.0.0.1:1/files/report.pdf").unwrap();
         FileInfo::new(
             NewUrl { url, login: None },
             context,
@@ -645,7 +647,6 @@ fn download_file_info_opens_in_the_folder_the_command_line_gave() {
         )
     };
     let named = |dir: Option<String>, category: Option<String>| mdm_ipc::Command {
-        // A name given: nothing is asked of the network.
         name: Some("report.pdf".into()),
         dir,
         category,
@@ -670,4 +671,68 @@ fn download_file_info_opens_in_the_folder_the_command_line_gave() {
     assert_eq!(fi.category, Category::Documents);
     let documents = crate::model::category_folder(Category::Documents, &downloads, &[]);
     assert_eq!(fi.dest().parent(), Some(documents.as_path()));
+}
+
+/// The command line's `/d URL /f name` with Download File Info showing: the window opens with the
+/// name given, still looks the address up, and shows its size, the name kept when the server
+/// answers with its own. The browser's name comes with its answer: nothing is looked up then.
+#[test]
+fn a_name_the_command_line_gave_is_kept_and_the_size_looked_up() {
+    let rt = tokio::runtime::Runtime::new().unwrap();
+    let lab = rt
+        .block_on(mdm_labserver::LabServer::start(Default::default()))
+        .unwrap();
+    let ctx = egui::Context::default();
+    let downloads = tempfile::tempdir().unwrap();
+    let url = Url::parse(&lab.url("/gen/3M?seed=7")).unwrap();
+    let open = |context: mdm_ipc::Command| {
+        FileInfo::new(
+            NewUrl {
+                url: url.clone(),
+                login: None,
+            },
+            context,
+            crate::app::RequestParts {
+                headers: Default::default(),
+                opts: Default::default(),
+            },
+            Default::default(),
+            downloads.path().to_owned(),
+            Vec::new(),
+            rt.handle(),
+            &ctx,
+        )
+    };
+    let mut fi = open(mdm_ipc::Command {
+        url: Some(url.to_string()),
+        name: Some("chosen name.bin".into()),
+        ..Default::default()
+    });
+    assert!(!fi.probed(), "looked up, not taken as the browser's answer");
+    let until = std::time::Instant::now() + std::time::Duration::from_secs(20);
+    while !fi.probed() && std::time::Instant::now() < until {
+        std::thread::sleep(std::time::Duration::from_millis(20));
+        fi.follow_probe();
+    }
+    assert_eq!(fi.size(), Some(3 << 20), "{:?}", fi.info);
+    assert_eq!(fi.dest().file_name().unwrap(), "chosen name.bin");
+    assert!(
+        !fi.name_guessed(),
+        "a name given is not the server's to change"
+    );
+    // The look-up's open answer is kept for the download, as for any address looked up.
+    assert!(fi.take_kept().is_some());
+
+    // From the browser: its name and size as it gave them, nothing asked of the server.
+    let fi = open(mdm_ipc::Command {
+        url: Some(url.to_string()),
+        name: Some("browser.bin".into()),
+        size: Some(1234),
+        from_browser: Some("Mozilla Firefox".into()),
+        browser_waits: true,
+        ..Default::default()
+    });
+    assert!(fi.probed());
+    assert_eq!(fi.size(), Some(1234));
+    assert_eq!(fi.dest().file_name().unwrap(), "browser.bin");
 }

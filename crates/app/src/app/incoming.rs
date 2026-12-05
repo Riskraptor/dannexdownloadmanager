@@ -375,7 +375,7 @@ impl App {
             return line(&ApiAnswer { api: on });
         } else if !self.settings.automation_api {
             return line(&ErrorAnswer {
-                error: "the automation API is off (dannexdownloadmanager-cli api on)".into(),
+                error: "the automation API is off (Options → Remote, or dannexdownloadmanager-cli api on)".into(),
                 code: Some(ipc::api::API_OFF.into()),
             });
         }

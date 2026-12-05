@@ -22,8 +22,9 @@ What it found (December 2026): 182 settings (161 fields of `Settings`, 3 of `Net
 of its `DataPlan`, 5 of `SearchSettings`), 7 of them not choices but what DDM asked or showed
 once. Every choice has a reader, none is read only at start while Options says it applies at
 once (the two read at start say so: the renderer and the Speed Limiter's "on at start"), and
-every one survives the restart. Six faults, all fixed: a command-line flag ignored in the
-default flow, two settings whose one fetch at start never came back, a server run saving its own
+every one survives the restart. Ten faults, all fixed: two command-line flags ignored in the
+default flow, the command line's downloads without Options' network, two settings with no control
+in Options, two settings whose one fetch at start never came back, a server run saving its own
 values over the user's, the native host missing a list an editor saved, and one latent merge
 fault (below).
 
@@ -40,6 +41,10 @@ acted on when Options closes with OK (`App::apply_options`).
 | `--headless` run's own settings | A server run sets the remote control on, its port and address (flags, environment), and turns off Show Download File Info, Download complete and the language question. Those were saved into the list: DDM with its window on the same data folder, or a later run without the flags, found the user's Options changed. | The list keeps the user's values (`headless::Overrides`, `App::settings_to_save`). | `headless::tests::a_server_run_keeps_its_own_settings_out_of_the_list` |
 | Options → OK with a password (proxy, Sites Logins, VirusTotal key, debrid accounts) | Latent: `merge_changes` compared the settings as JSON, where Windows seals each secret anew (DPAPI salts it), so every secret-holding key looked changed by the dialog and the dialog's copy always replaced the live one (and each OK sealed every secret twice). Nothing else writes these keys while Options is open today, so no one lost a password; the next writer would have. | Compared as they are (`secrets::prepared`). | `settings::tests::options_ok_compares_secrets_as_they_are` |
 | Native host reading Options | A list file with a UTF-8 byte-order mark (saved by an editor) reads in the app but not in the host, which then used its defaults: Options' file types, sites and switches ignored in the browser until DDM saved again. | `CaptureRules::from_list` reads it as the app does. | `mdm_ipc::capture::tests::the_host_reads_a_list_with_a_byte_order_mark`; every capture setting through the real list file: `store::tests::the_browser_host_reads_every_capture_setting_from_the_list_file` |
+| Command line `/f name`, automation API `name` | With **Download File Info** showing, the name given was taken for the browser's answer, so the address was never looked up: no size, no resume check. | Only a command from the browser (its own fields: `from_browser`, `browser_waits`, referrer, cookies, size, type) skips the look-up; a name from the command line is kept as one typed in Save As (`FileInfo::edited`) while the look-up runs (`FileInfo::follow_probe`). | `dialogs::tests::a_name_the_command_line_gave_is_kept_and_the_size_looked_up`; by hand: `/d <lab>/gen/3M /f name` shows 3 MB |
+| `dannexdownloadmanager-cli get` / `resume` | They ignored Options' proxy (a configuration script too), DNS, network adapter and User-Agent: direct, the system's DNS, the default browser's User-Agent. | The app's own downloads and the command line's start from the same options, `Settings::download_options`; the command line reads them through `mdm_cli::FromApp` (`cliside.rs`: the adapter's route as it is now, a configuration script fetched first). `--dns`, `--adapter`, `-c`, `--one-server` still choose for one download. | `cliside::tests::the_command_line_downloads_as_options_say`, `mdm_cli` `downloads_take_the_apps_proxy_dns_and_user_agent`; by hand: a `get` through a script's proxy (the lab as proxy) with Options' User-Agent in the lab's log |
+| `automation_api` | No control in Options: only `dannexdownloadmanager-cli api on/off` switched it. | **Options → Remote → Automation API: let programs on this computer control DDM**, read at each request, so OK applies it at once; the API-off answers (and the MCP server) say where it is. | `tests/options_remote.rs` `the_automation_api_follows_its_check_box_at_once` |
+| `remote_relay` | No control in Options: only an edit of the list file set a relay of one's own. | **Options → Remote → Files and reach... → Relay server** (`crate::remote::own_relay`; a box framed in red for what isn't a relay's address); OK starts reach from anywhere again with it (`Remote::set_reach`), and the log names the relay. | `remote::tests::the_relay_server_typed_is_the_one_used`; `tests/options_remote.rs` `the_relay_server_typed_is_asked` (a relay of the test's own on 127.0.0.1 is asked) |
 
 ## The table
 
@@ -70,7 +75,7 @@ menu, **Tray** the tray icon's menu. "Each start" readers are noted; everything 
 | `net_adapter` | O → Proxy / Socks → Network adapter | `network_adapter_tick` each frame (`netwatch`), torrents' bind, helpers | `netwatch` tests |
 | `ftp_passive` | O → Proxy / Socks | engine `ftp.rs` at each start | engine FTP tests |
 | `multi_source` | O → Connection | engine `download/multi.rs`, `sources/discover.rs` | engine sources tests |
-| `user_agent` | O → Downloads | `own_user_agent` at each start (`request_parts`), Download File Info's look-up | `settings::tests::the_user_agent_is_automatic_unless_one_is_set` |
+| `user_agent` | O → Downloads | `own_user_agent` at each start (`Settings::download_options`: the app's `request_parts` and the command line's `get`), Download File Info's look-up | `settings::tests::the_user_agent_is_automatic_unless_one_is_set` |
 | `site_logins` | O → Sites Logins | `Settings::site_login` at each start, Add URL, site grabber | `settings::tests::site_logins_match_by_host_and_path`, `dialogs::tests::add_url_shows_the_sites_logins_entry_for_its_address` |
 | `video_cookies`, `video_cookies_profile` | O → Sites Logins → Cookies for video sites | `share_video_cookies` each frame → the video helper | `settings` tests (off by default) |
 | `debrid_accounts`, `debrid_on`, `debrid_torrents` | O → Accounts | `debrid_tick` each frame (set-up; host lists now retried), `debrid::Route` at each start, torrents' path | `debrid_hosts_tests` (fixed); `mdm-debrid` tests |
@@ -126,8 +131,8 @@ with its own fresh reading, so a stale copy in the extension can't take a file O
 | `regional` | O → Regional | `regional::set` on OK and at start | `regional` tests |
 | `remote_on`, `remote_port`, `remote_listen`, `lan_boost` | O → Remote | `remote::config`, `lan::config` applied on OK | `app::remote` tests, `mdm-remote`, `mdm-lan` |
 | `remote_anywhere` | O → Remote (phone pairing) | `remote::reach` on OK | `mdm-reach` tests |
-| `remote_relay` | the list file only (documented in remote-control.md) | `remote::reach` | by reading |
-| `automation_api` | `dannexdownloadmanager-cli api on/off` (no Options control) | `app/incoming.rs` and `search_cmds.rs` for each request that isn't the remote's | by reading |
+| `remote_relay` | O → Remote → Files and reach... → Relay server | `remote::reach` on OK (`Remote::set_reach`) | `remote::tests::the_relay_server_typed_is_the_one_used`, `tests/options_remote.rs` |
+| `automation_api` | O → Remote, `dannexdownloadmanager-cli api on/off` | `app/incoming.rs` and `search_cmds.rs` for each request that isn't the remote's | `tests/options_remote.rs` |
 | `dark_mode_support`, `always_dark`, `theme`, `theme_looks`, `density`, `interface_size`, `smooth_text`, `list_font`, `list_bold_names`, `language` | VM | the menu's command applies it at once (`app/commands.rs`, `view_menu.rs`) | `settings::tests` (round trips), `theme`/`scale` tests |
 | `renderer` | VM → Draw with | `main.rs` at the next start (the menu says so) | `renderer` tests |
 | `toolbar_small`, `toolbar_labels`, `toolbar_buttons`, `toolbar_icons` | VM → Toolbar (Customize...) | `app/paint.rs` each frame | `settings::tests::toolbar_and_tray_icon_choices_default_to_the_look_before_them` |
@@ -151,8 +156,8 @@ its next start, the address and "Through…" through its resume state (`follow_s
 
 `/d /p /f /a /n /s /exit /startup`, a `.torrent`, a magnet link, a Metalink file
 (`mdm_ipc` parses them; `App::command_goes_on` acts). `/p` now holds with Download File Info
-too (fixed). `/f` names the file; with the dialog showing, the name given is used as the
-browser's would be, so the address isn't looked up for its size (noted, not changed).
+too (fixed). `/f` names the file; with the dialog showing, the address is still looked up for its
+size and the rest, the name kept (fixed).
 
 ## Left as they are, on purpose
 
@@ -162,5 +167,3 @@ browser's would be, so the address isn't looked up for its size (noted, not chan
   (`docs/options.md`) said only "No proxy — connect directly"; it now says this.
 - Torrent settings' network choices apply to the next torrent session (when none runs), as their
   window says.
-- `dannexdownloadmanager-cli` works on its own: it takes the app's debrid accounts but not its
-  proxy, DNS or User-Agent (it has `--dns`, `--adapter`).

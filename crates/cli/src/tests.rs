@@ -87,7 +87,7 @@ struct Fake {
     broken: bool,
 }
 
-impl Accounts for Fake {
+impl FromApp for Fake {
     fn unlocker<'a>(&'a self, url: &'a url::Url, _: &'a Options) -> Unlocking<'a> {
         Box::pin(async move {
             if self.broken {
@@ -97,6 +97,81 @@ impl Accounts for Fake {
                 .then(|| std::sync::Arc::new(Service) as std::sync::Arc<dyn mdm_engine::Unlocker>))
         })
     }
+
+    /// The app's Options: a proxy, a DNS and a User-Agent of the user's (none when broken: no
+    /// settings to read).
+    fn options<'a>(&'a self, url: &'a url::Url) -> Pending<'a, Option<Options>> {
+        Box::pin(async move {
+            (!self.broken).then(|| Options {
+                max_connections: 3,
+                proxy: Proxy::Manual {
+                    url: format!("http://proxy.test:3128/{}", url.host_str().unwrap_or("")),
+                    login: None,
+                    http: true,
+                    https: true,
+                },
+                dns: mdm_engine::dns::Preset::by_id("quad9").unwrap().choice(
+                    mdm_engine::dns::Mode::Https,
+                    "",
+                    false,
+                    "Quad9".into(),
+                ),
+                user_agent: "MyAgent/1.0".into(),
+                automatic_agent: false,
+                agent_fallback: None,
+                ..Options::default()
+            })
+        })
+    }
+}
+
+/// `get` and `resume` start from the app's Options (its proxy, DNS and User-Agent), the command
+/// line's connections over them; without the app (the plain library) or its settings, the
+/// engine's defaults with DDM's former User-Agent to fall back on.
+#[tokio::test]
+async fn downloads_take_the_apps_proxy_dns_and_user_agent() {
+    let url: url::Url = "http://files.test/a.zip".parse().unwrap();
+    let app = Fake { broken: false };
+    let o = app_options(Some(&app), &url, 5).await;
+    assert_eq!(o.max_connections, 5, "-c over Options' connections");
+    assert!(
+        matches!(&o.proxy, Proxy::Manual { url, .. } if url == "http://proxy.test:3128/files.test"),
+        "{:?}",
+        o.proxy
+    );
+    assert_eq!(o.dns.label, "Quad9");
+    assert_eq!(o.user_agent, "MyAgent/1.0");
+    assert!(!o.automatic_agent);
+    for o in [
+        app_options(None, &url, 5).await,
+        app_options(Some(&Fake { broken: true }), &url, 5).await,
+    ] {
+        assert_eq!(o.max_connections, 5);
+        assert!(matches!(o.proxy, Proxy::None));
+        assert_eq!(o.dns, mdm_engine::DnsChoice::default());
+        assert!(o.automatic_agent);
+        assert_eq!(
+            o.agent_fallback.as_deref(),
+            Some(mdm_engine::agent::IE11_USER_AGENT)
+        );
+    }
+}
+
+/// `--dns` and `--adapter` are the command line's own; without them, the app's.
+#[test]
+fn dns_and_adapter_are_the_apps_unless_given() {
+    let parse = |a: &[&str]| {
+        Cli::try_parse_from(std::iter::once(NAME).chain(a.iter().copied())).map(|c| c.cmd)
+    };
+    let Ok(Cmd::Get(Get { dns, adapter, .. })) = parse(&["get", "http://files.test/a.zip"]) else {
+        panic!("get");
+    };
+    assert!(dns.is_none() && adapter.is_none());
+    let Ok(Cmd::Get(Get { dns, .. })) = parse(&["get", "http://files.test/a", "--dns", "system"])
+    else {
+        panic!("get --dns system");
+    };
+    assert_eq!(dns, Some(mdm_engine::DnsChoice::default()));
 }
 
 #[tokio::test]
@@ -108,7 +183,7 @@ async fn downloads_go_through_the_apps_accounts_unless_direct() {
         let u: &url::Url = u;
         let u = u.clone();
         async move {
-            through_account(a.map(|a| a as &dyn Accounts), &u, direct, opts(1), true)
+            through_account(a.map(|a| a as &dyn FromApp), &u, direct, opts(1), true)
                 .await
                 .unwrap()
                 .unlocker

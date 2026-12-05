@@ -51,6 +51,8 @@ pub struct FileInfo {
     pub handoff: Option<crate::metalinkdlg::Opened>,
     /// The look's open answer, for the download to read instead of asking again (#28).
     pub(super) kept: Option<mdm_engine::KeptAnswer>,
+    /// Save As holds a name someone chose: typed or picked there, or given with the address
+    /// (`/f`, the automation API's `name`). An answer's name doesn't replace it.
     pub(super) edited: bool,
     pub(super) downloads: PathBuf,
     /// Options → Save to folders per category (label, folder).
@@ -127,11 +129,25 @@ pub enum Start {
 /// x 515 between the boxes' right edge and the window's.
 pub(super) const SIZE_COLUMN: f32 = 88.0;
 
+/// Whether `context` comes from the browser, whose own download had the server's answer (its
+/// name, size and type): Download File Info asks nothing again then. The command line
+/// (`/d URL /f name`) and the automation API carry none of the browser's fields: their name only
+/// names the file.
+fn from_the_browser(context: &mdm_ipc::Command) -> bool {
+    context.from_browser.is_some()
+        || context.browser_waits
+        || context.referer.is_some()
+        || context.cookies.is_some()
+        || crate::debrid::browser_started(context)
+}
+
 impl FileInfo {
     /// Opens the dialog and looks the URL up in the background (name, size), like IDM, with
     /// `request`'s headers (the download's own). A download from the browser needs no look-up:
     /// the browser has had the answer, and its name (a link's `download` name, a Unicode
-    /// `filename*`) is the one it checked; asking again could get another.
+    /// `filename*`) is the one it checked; asking again could get another. A name the command
+    /// line gave (`/f`, the automation API's `name`) is kept as one typed in Save As is, and the
+    /// address is still looked up: its size and the rest.
     #[allow(clippy::too_many_arguments)]
     pub fn new(
         new: NewUrl,
@@ -145,14 +161,15 @@ impl FileInfo {
     ) -> Self {
         let direct = crate::debrid::browser_started(&context);
         let through = route.through(&new.url);
-        let from_browser = context
+        let given_name = context
             .name
             .as_deref()
             .map(mdm_engine::naming::sanitize)
             .filter(|n| !n.is_empty());
-        let name = from_browser
-            .clone()
-            .unwrap_or_else(|| mdm_engine::naming::file_name(None, &new.url));
+        let from_browser = given_name.clone().filter(|_| from_the_browser(&context));
+        // The command line's name: chosen, so the look-up's answer doesn't replace it.
+        let named = given_name.is_some() && from_browser.is_none();
+        let name = given_name.unwrap_or_else(|| mdm_engine::naming::file_name(None, &new.url));
         let (given_dir, given_category) = given_place(&context);
         let category = given_category.unwrap_or_else(|| Category::of(&name));
         let folder = given_dir
@@ -210,7 +227,7 @@ impl FileInfo {
             pieces: None,
             handoff: None,
             kept: None,
-            edited: false,
+            edited: named,
             downloads,
             dirs,
             given_dir,

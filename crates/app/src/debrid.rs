@@ -261,47 +261,41 @@ impl SignIn {
     }
 }
 
-/// The command line's way to the accounts in Options → Accounts (#44, `mdm_cli::Accounts`): read
-/// from the app's settings, which open their sealed secrets, when a download asks, never before.
-/// The services are asked through the download's own network options.
-pub struct CliAccounts;
-
-impl mdm_cli::Accounts for CliAccounts {
-    fn unlocker<'a>(
-        &'a self,
-        url: &'a url::Url,
-        net: &'a mdm_engine::Options,
-    ) -> mdm_cli::Unlocking<'a> {
-        Box::pin(async move {
-            let Some(settings) = crate::store::settings_only() else {
-                return Ok(None);
-            };
-            let accounts: Vec<mdm_debrid::Account> = settings
-                .debrid_accounts
-                .iter()
-                .filter(|a| a.enabled)
-                .filter_map(crate::settings::DebridAccount::account)
-                .collect();
-            if !settings.debrid_on || accounts.is_empty() {
-                return Ok(None);
+/// The command line's way to the accounts in Options → Accounts (#44, `crate::cliside`): the
+/// unlocker for `url`, read from the app's settings, which open their sealed secrets, when a
+/// download asks, never before. The services are asked through the download's own network
+/// options (`net`).
+pub async fn cli_unlocker(
+    url: &url::Url,
+    net: &mdm_engine::Options,
+) -> Result<Option<Arc<dyn mdm_engine::Unlocker>>, String> {
+    let Some(settings) = crate::store::settings_only() else {
+        return Ok(None);
+    };
+    let accounts: Vec<mdm_debrid::Account> = settings
+        .debrid_accounts
+        .iter()
+        .filter(|a| a.enabled)
+        .filter_map(crate::settings::DebridAccount::account)
+        .collect();
+    if !settings.debrid_on || accounts.is_empty() {
+        return Ok(None);
+    }
+    let http = Http::new(net, services()).map(Arc::new)?;
+    let debrid = mdm_debrid::Debrid::default();
+    debrid.set_accounts(accounts, http);
+    let failed = debrid.refresh_hosts().await.err();
+    match (debrid.unlocker_for(url), failed) {
+        (Some(u), _) => Ok(Some(u)),
+        // A service that didn't answer may take this host: the command line says so.
+        (None, Some((service, f))) => Err(format!(
+            "{} didn't say which file hosts it takes ({})",
+            service.name(),
+            match f {
+                Fault::Service(f) => f.to_string(),
+                Fault::Unsupported => "unsupported".into(),
             }
-            let http = Http::new(net, services()).map(Arc::new)?;
-            let debrid = mdm_debrid::Debrid::default();
-            debrid.set_accounts(accounts, http);
-            let failed = debrid.refresh_hosts().await.err();
-            match (debrid.unlocker_for(url), failed) {
-                (Some(u), _) => Ok(Some(u)),
-                // A service that didn't answer may take this host: the command line says so.
-                (None, Some((service, f))) => Err(format!(
-                    "{} didn't say which file hosts it takes ({})",
-                    service.name(),
-                    match f {
-                        Fault::Service(f) => f.to_string(),
-                        Fault::Unsupported => "unsupported".into(),
-                    }
-                )),
-                (None, None) => Ok(None),
-            }
-        })
+        )),
+        (None, None) => Ok(None),
     }
 }

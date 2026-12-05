@@ -1,9 +1,48 @@
-//! What a download takes from the settings: its connections, its login, its speed limit;
-//! whether a copied link is offered; how its archive is extracted.
+//! What a download takes from the settings: its connections, proxy, DNS and User-Agent, its
+//! login, its speed limit; whether a copied link is offered; how its archive is extracted.
 
 use super::*;
 
 impl Settings {
+    /// The engine options a download of `url` takes from the settings, handed over with
+    /// `context` (the browser's, or none): Options → Connection (connections, DNS, other
+    /// servers), Proxy / Socks (`proxy_for`; a configuration script once fetched), Downloads →
+    /// User-Agent, and the dates and FTP's mode. The app's downloads (`App::request_parts`) and
+    /// `dannexdownloadmanager-cli`'s (`crate::cliside`) both start from these; each adds its own
+    /// (the adapter's route, the limits, a debrid account, the browser's request).
+    pub fn download_options(
+        &self,
+        url: &url::Url,
+        context: &mdm_ipc::Command,
+    ) -> mdm_engine::Options {
+        // The browser's own User-Agent when it handed the download over, else the one set in
+        // Options, else the automatic one (the default browser's, #668).
+        let own = self.own_user_agent();
+        let given = context.user_agent.as_deref().or(own);
+        mdm_engine::Options {
+            max_connections: self.connections_for(url),
+            proxy: self.proxy_for(context),
+            dns: self.dns(),
+            ignore_mtime: self.ignore_mtime,
+            server_time: self.set_creation_date,
+            ftp_passive: self.ftp_passive,
+            // Other servers with the same file (Options → Connection).
+            multi_source: self.multi_source,
+            user_agent: given.map_or_else(mdm_engine::agent::automatic, str::to_owned),
+            automatic_agent: given.is_none(),
+            // A browser's User-Agent (handed over, or the automatic one) may be refused on this
+            // connection (#372): the one set in Options, else DDM's former one (Internet
+            // Explorer 11's, which such bot checks let through), is tried once then. One the
+            // user set is the user's choice: no other.
+            agent_fallback: match (context.user_agent.is_some(), own) {
+                (true, Some(own)) => Some(own.to_owned()),
+                (_, None) => Some(mdm_engine::agent::IE11_USER_AGENT.to_owned()),
+                (false, Some(_)) => None,
+            },
+            ..mdm_engine::Options::default()
+        }
+    }
+
     /// The most connections Options → Connection lets a download use: 32, or 128 once more are
     /// allowed.
     pub fn connection_limit(&self) -> u32 {
