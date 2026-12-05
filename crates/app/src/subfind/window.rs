@@ -21,6 +21,14 @@ const COL_DOWNLOADS: f32 = 486.0;
 const COL_SOURCE: f32 = 496.0;
 /// The most languages the picker offers (the wanted ones first): a menu fits the screen.
 const PICKER: usize = 20;
+/// While the sites are asked, the rows to come in the columns' places: a language, a release,
+/// a count, a site.
+const BONES: [crate::loading::Col; 4] = [
+    crate::loading::Col::text(COL_LANG, 90.0),
+    crate::loading::Col::text(COL_RELEASE, 280.0),
+    crate::loading::Col::text(COL_DOWNLOADS - 44.0, 40.0),
+    crate::loading::Col::text(COL_SOURCE, 84.0),
+];
 
 /// The window's own state.
 #[derive(Default)]
@@ -308,6 +316,15 @@ pub fn draw(ctx: &egui::Context, job: &mut Job) -> Option<Act> {
                     );
                 },
             );
+            // Asking the sites: the rows to come, as bones with the sheen (not an empty list
+            // over a bare "Searching...").
+            let searching = job.stage == Stage::Searching && job.found.is_empty();
+            if let Some(alpha) =
+                crate::loading::shown(ui, egui::Id::unique("find-subtitles-searching"), searching)
+            {
+                let inner = r(o, 16.0, LIST_Y, W - 32.0, LIST_H).shrink(1.0);
+                crate::loading::rows(ui, &p, inner, ROW, &BONES, winui::FIELD(), alpha);
+            }
             // The outcome, and what went wrong at a provider.
             let mut text = line.clone();
             for n in &job.notes {

@@ -14,22 +14,39 @@ fn a_short_wait_shows_nothing_and_a_longer_one_fades_in() {
         shown_after(SHOW_AFTER - Duration::from_millis(1), true),
         None
     );
-    assert_eq!(shown_after(SHOW_AFTER, false), Some(0.0));
+    assert!(shown_after(SHOW_AFTER, false).unwrap() < 0.001);
+    // Fast out, slow in: past half way at half the time.
     let half = shown_after(SHOW_AFTER + FADE_IN / 2, false).unwrap();
-    assert!((half - 0.5).abs() < 0.01, "{half}");
-    assert_eq!(shown_after(SHOW_AFTER + FADE_IN * 3, false), Some(1.0));
+    assert!((0.7..0.9).contains(&half), "{half}");
+    assert!(shown_after(SHOW_AFTER + FADE_IN * 3, false).unwrap() > 0.999);
     assert_eq!(shown_after(SHOW_AFTER, true), Some(1.0));
 }
 
-/// The sheen sweeps from 0 to 1, eased, then rests.
+/// The sheen sweeps from 0 to 1 in 1.5 s on the phone's curve, then rests 0.8 s.
 #[test]
 fn the_sheen_sweeps_and_rests() {
-    assert_eq!(sweep_at(0.0), Some(0.0));
-    let mid = sweep_at(0.6).unwrap();
-    assert!((mid - 0.5).abs() < 0.01, "{mid}");
-    assert!(sweep_at(0.3).unwrap() < 0.25, "eased in");
-    assert_eq!(sweep_at(1.5), None, "resting");
-    assert!(sweep_at(1.91).unwrap() < 0.01, "the next sweep");
+    assert!(sweep_at(0.0).unwrap() < 0.001);
+    // Material's fast out, slow in at half its time: about 0.78.
+    let mid = sweep_at(0.75).unwrap();
+    assert!((mid - 0.78).abs() < 0.02, "{mid}");
+    assert!(sweep_at(1.49).unwrap() > 0.99);
+    assert_eq!(sweep_at(1.6), None, "resting");
+    assert!(sweep_at(2.31).unwrap() < 0.01, "the next sweep");
+}
+
+#[test]
+fn fast_out_slow_in_is_materials_curve() {
+    use super::bones::fast_out_slow_in as f;
+    assert!(f(0.0).abs() < 1e-4 && (f(1.0) - 1.0).abs() < 1e-4);
+    // Known points of cubic-bezier(0.4, 0, 0.2, 1).
+    assert!((f(0.25) - 0.24).abs() < 0.02, "{}", f(0.25));
+    assert!((f(0.5) - 0.78).abs() < 0.02, "{}", f(0.5));
+    let mut last = 0.0;
+    for i in 0..=100 {
+        let y = f(i as f32 / 100.0);
+        assert!(y >= last - 1e-5, "it only grows");
+        last = y;
+    }
 }
 
 /// Skeleton rows: one per row height (at most a screenful's few), a text line's width varies from

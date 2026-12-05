@@ -31,8 +31,9 @@ pub const FRAME: Duration = Duration::from_millis(33);
 /// A wait shorter than this shows nothing.
 pub const SHOW_AFTER: Duration = Duration::from_millis(150);
 
-/// A sign that shows, and content that arrives, fades in over this long.
-pub const FADE_IN: Duration = Duration::from_millis(180);
+/// A sign that shows, and content that arrives, fades in over this long, on Material's "fast
+/// out, slow in" curve (the phone app's bones: 280 ms).
+pub const FADE_IN: Duration = Duration::from_millis(280);
 
 /// A known progress glides to its new value over this long (seconds).
 const GLIDE: f32 = 0.25;
@@ -117,7 +118,9 @@ fn shown_after(waited: Duration, reduced: bool) -> Option<f32> {
     if reduced {
         return Some(1.0);
     }
-    Some(((waited - SHOW_AFTER).as_secs_f32() / FADE_IN.as_secs_f32()).min(1.0))
+    Some(bones::fast_out_slow_in(
+        (waited - SHOW_AFTER).as_secs_f32() / FADE_IN.as_secs_f32(),
+    ))
 }
 
 /// Content `id` drawn now, `ready` or still on its way: how much of it shows, 0 to 1. Content
@@ -155,7 +158,7 @@ pub fn arrived(ui: &Ui, id: Id, ready: bool) -> f32 {
         return 1.0;
     }
     ctx.request_repaint_after(FRAME);
-    t
+    bones::fast_out_slow_in(t)
 }
 
 /// A known progress (`target`, 0 to 1), as its bar draws it now: gliding to a new value over
