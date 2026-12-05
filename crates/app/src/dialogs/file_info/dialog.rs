@@ -408,9 +408,45 @@ impl FileInfo {
                 if let Some(reason) = reason {
                     winui::copyable(ui, at, "file-info-error", &reason, true);
                 }
-                // No Preview button (IDM has one under the size): a part file is written by many
-                // connections at once and isn't a file a player can open, so it would only ever
-                // be greyed.
+                // Preview, under the size, for a ZIP archive: its files listed before it downloads
+                // (read from its end by range). Other files have none: a part file is written by
+                // many connections at once and isn't one a player can open.
+                if preview::listable(&self.save_as) {
+                    let ready = matches!(self.info, Some(Ok(_)));
+                    let kind = if ready {
+                        ButtonKind::Normal
+                    } else {
+                        ButtonKind::Disabled
+                    };
+                    // i18n: Download File Info: button under the size: lists a ZIP archive's files before it downloads
+                    let label = "Preview";
+                    let resp = winui::button(
+                        ui,
+                        r(o, 471.0, 116.0, 88.0, 21.0),
+                        label,
+                        kind,
+                        false,
+                        Some(0),
+                    );
+                    let why = match &self.info {
+                        // i18n: Download File Info: why Preview is greyed while the address is asked
+                        None => crate::i18n::mark("Waiting for the server's answer"),
+                        // i18n: Download File Info: why Preview is greyed when the address didn't answer
+                        _ => crate::i18n::mark("The address didn't answer"),
+                    };
+                    let resp = winui::why_disabled(resp, !ready, why);
+                    let resp = if ready {
+                        // i18n: Download File Info: tooltip of Preview
+                        resp.on_hover_text(crate::i18n::t(
+                            "See the files in this archive before downloading it",
+                        ))
+                    } else {
+                        resp
+                    };
+                    if ready && resp.clicked() {
+                        self.open_preview(ui.ctx());
+                    }
+                }
 
                 // The categories in a list window of their own (the shared drop list: keys,
                 // Escape, never cut off by this short window).

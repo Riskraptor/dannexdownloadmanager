@@ -131,6 +131,69 @@ fn cancel_waiting_answers_enter_escape_and_nothing() {
     ));
 }
 
+/// The duplicate question opens on the choice that adds nothing new (the finished file shown, the
+/// unfinished one resumed), as IDM's does; Enter answers it, unremembered, and Escape skips the
+/// download. A long name grows the window instead of running over the choices.
+#[test]
+fn duplicate_opens_on_show_or_resume_and_answers_enter_and_escape() {
+    thread_local! {
+        static KEY: std::cell::Cell<Option<egui::Key>> = const { std::cell::Cell::new(None) };
+    }
+    egui::Context::set_immediate_viewport_renderer(move |ctx, viewport| {
+        let events = KEY.with(|k| {
+            k.take().map(|key| {
+                vec![egui::Event::Key {
+                    key,
+                    physical_key: None,
+                    pressed: true,
+                    repeat: false,
+                    modifiers: egui::Modifiers::default(),
+                }]
+            })
+        });
+        let input = egui::RawInput {
+            viewport_id: viewport.ids.this,
+            events: events.unwrap_or_default(),
+            viewports: std::iter::once((viewport.ids.this, egui::ViewportInfo::default()))
+                .collect(),
+            screen_rect: Some(egui::Rect::from_min_size(Pos2::ZERO, vec2(460.0, 260.0))),
+            ..Default::default()
+        };
+        let mut ui_cb = viewport.viewport_ui_cb;
+        let mut out = ctx.run_ui(input, |ui| ui_cb(ui));
+        out.textures_delta.clear();
+    });
+    let ctx = egui::Context::default();
+    ctx.set_embed_viewports(false);
+    let url = "http://127.0.0.1:8780/gen/5M/report.pdf".to_owned();
+    let mut d = Duplicate::new(url.clone(), "report.pdf".to_owned());
+    assert_eq!((d.choice, d.remember), (3, false));
+    let pass = |d: &mut Duplicate, key: Option<egui::Key>| {
+        KEY.with(|k| k.set(key));
+        let mut answer = None;
+        let mut out = ctx.run_ui(egui::RawInput::default(), |ui| {
+            answer = Some(d.show(ui.ctx()));
+        });
+        out.textures_delta.clear();
+        answer.expect("drawn")
+    };
+    assert!(matches!(pass(&mut d, None), Outcome::Open));
+    assert!(matches!(
+        pass(&mut d, Some(egui::Key::Enter)),
+        Outcome::Done((3, false))
+    ));
+    let long = "a-very-long-file-name-that-goes-on-and-on-".repeat(4) + "report.pdf";
+    let mut d = Duplicate::new(url, long);
+    assert!(matches!(pass(&mut d, None), Outcome::Open));
+    // Measured in the first pass, grown in the next.
+    assert!(matches!(pass(&mut d, None), Outcome::Open));
+    assert!(grow_extra(&ctx, "duplicate") >= 13.0);
+    assert!(matches!(
+        pass(&mut d, Some(egui::Key::Escape)),
+        Outcome::Closed
+    ));
+}
+
 /// Add URL opens and its address box takes the focus, frame after frame, without the app
 /// hanging (0.2.2 froze here: an editable drop-down asked egui's context inside its lock).
 #[test]

@@ -187,6 +187,9 @@ These ship in a later version, when they're ready.
   picture; pairs with your computers by QR code, sends them links and videos from any app's
   Share, and saves the files they send; reaches them from anywhere, searches their torrents,
   sends them files and plays their videos; a widget, a Quick Settings tile, updates from GitHub
+- ✅ Download dialogs compared with IDM's side by side: Download File Info's Preview lists a ZIP's
+  files before it downloads; Duplicate download link shows the address in a box, which download it
+  is, and remembers a choice; Download complete keeps the file's name in sight and has Alt keys
 
 ### Being built
 
