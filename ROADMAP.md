@@ -230,6 +230,10 @@ These ship in a later version, when they're ready.
 - ✅ Faster checks of every change: all the tests at once, each in its own process; only the
   checks a change needs, on GitHub and on a contributor's computer (`tools/dev/check.ps1`); kept
   builds of the libraries that GitHub no longer throws away
+- ✅ Every option works end to end: each setting followed from where it is changed to what reads
+  it, through a restart and to the browser extension; `/p` holds with Download File Info, a proxy
+  configuration script and the debrid services' host lists are asked for again until they come,
+  and a server run keeps its own choices out of Options
 
 ### Being built
 

@@ -298,6 +298,11 @@ impl Debrid {
         first.map_or(Ok(()), Err)
     }
 
+    /// How many accounts are in use.
+    pub fn accounts(&self) -> usize {
+        self.sessions.read().unwrap().len()
+    }
+
     /// Whether the host lists are there for every account.
     pub fn hosts_known(&self) -> bool {
         let d = self.domains.read().unwrap();

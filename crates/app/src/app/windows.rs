@@ -718,7 +718,10 @@ impl App {
             &self.rt,
             ctx,
         );
-        fi.remember = self.settings.change_folder_on_last;
+        // A folder the command line gave (`/p`) is that download's, not the category's from
+        // now on.
+        fi.remember =
+            self.settings.change_folder_on_last && dialogs::given_place(&fi.context).0.is_none();
         fi.folders = self.settings.folder_history.clone();
         if let Some(pick) = pick {
             fi.apply_metalink(pick, ctx);

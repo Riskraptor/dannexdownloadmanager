@@ -392,7 +392,9 @@ phone ──HTTPS (paired token)──► mdm-remote ──ipc::Sink──► ap
 `--headless` (`headless.rs`, #157) runs the same `App` without eframe: a loop calls its
 `tick` (what `logic` runs at every frame) on a bare `egui::Context`, woken by the command
 channel, and never its `ui`; commands are added as the remote control adds them (no window).
-The `Dockerfile` and `docker/` (Compose, Unraid's template) run it on a server
+The settings it sets for its run (the remote control's flags, no dialogs) are put back to the
+list's own values whenever it saves (`headless::Overrides`, `App::settings_to_save`). The
+`Dockerfile` and `docker/` (Compose, Unraid's template) run it on a server
 ([server.md](server.md)).
 
 The server runs on the app's Tokio runtime, one listener per local network address. Each request

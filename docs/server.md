@@ -98,9 +98,11 @@ dannexdownloadmanager --headless --data ~/ddm-server --downloads /srv/downloads
 | `--hosts <names>` | `DDM_REMOTE_HOSTS` | names besides its addresses the page may be opened by |
 | | `DDM_REMOTE_URL` | the page's address as you open it, shown with the pairing code |
 
-The remote control is on in this mode (`DDM_REMOTE=off` turns it off). It stops cleanly, saving
-its list, when the system stops it (`docker stop`, systemd, Ctrl+C). It works on Windows and
-macOS too, the same way.
+The remote control is on in this mode (`DDM_REMOTE=off` turns it off). These flags, and the
+windows a server doesn't show, are for this run only: the settings in the data folder keep their
+own values, so DDM with its window on the same folder finds its Options as they were. It stops
+cleanly, saving its list, when the system stops it (`docker stop`, systemd, Ctrl+C). It works on
+Windows and macOS too, the same way.
 
 [Torrent search](torrent-search.md) runs on a server too, for its paired phones' searches: set
 `"search_on": true` in the `settings` of `downloads.json` in the data folder (while DDM is stopped);

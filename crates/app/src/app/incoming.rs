@@ -222,22 +222,17 @@ impl App {
                 .clone()
                 .unwrap_or_else(|| mdm_engine::naming::file_name(None, &url));
             let name = mdm_engine::naming::sanitize(&name);
-            // The automation API's `category` (by its key) and `queue` (by name), when given.
-            let category = cmd
-                .category
-                .as_deref()
-                .and_then(|k| Category::all().into_iter().find(|c| c.key() == k))
-                .unwrap_or_else(|| Category::of(&name));
+            // The folder (`/p`) and the automation API's `category` (by its key) and `queue`
+            // (by name), when given: as Download File Info takes them.
+            let (given_dir, given_category) = dialogs::given_place(&cmd);
+            let category = given_category.unwrap_or_else(|| Category::of(&name));
             let queue = cmd
                 .queue
                 .as_deref()
                 .and_then(|n| self.queues.iter().position(|q| q.name == n))
                 .unwrap_or(0);
-            let dir = cmd
-                .dir
-                .clone()
-                .map(PathBuf::from)
-                .unwrap_or_else(|| self.settings.category_dir(category, &self.downloads));
+            let dir =
+                given_dir.unwrap_or_else(|| self.settings.category_dir(category, &self.downloads));
             // Its folder isn't looked at here (#743): `number_beside`.
             let dest = mdm_engine::naming::guess(&dir, &name);
             let later = cmd.later || (skip_dialog && self.settings.only_add_to_queue);

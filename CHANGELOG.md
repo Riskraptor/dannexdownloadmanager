@@ -221,6 +221,26 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 - **Fixed:** a file from the phone could be refused at its start ("can't be written") while DDM
   kept unfinished files in its own temporary folder and that folder wasn't made yet.
 
+### Options
+
+- **Every option does what it says:** each setting was followed from where you change it to what
+  it changes, and these now work fully:
+  - **`/p` on the command line** (and the automation API's folder and category) holds when
+    Download File Info shows: the file goes to that folder, and the category's own folder stays
+    as it was.
+  - **A proxy configuration script** that couldn't be fetched at first (DDM starting before the
+    network) is asked for again every 30 seconds until it comes, and read again every hour; until
+    now downloads used the system's proxy for the whole run. On a busy computer, a script that
+    was kept waiting for the processor is no longer cut off as if it ran too long (DDM then took
+    the system's proxy instead of the script's).
+  - **Accounts (debrid):** when a service didn't say which file hosts it takes (no network at
+    start), DDM asks again every two minutes, instead of sending no link through it until Options
+    changed.
+  - **A server run** (`--headless`) no longer saves its own choices (the remote control on, its
+    port and address, no windows) into your Options.
+  - **The browser extension** reads your Options from a settings file an editor saved with a
+    byte-order mark, as DDM does.
+
 ## [2.2.0] - 2026-12-04
 
 ### Dannex for Android

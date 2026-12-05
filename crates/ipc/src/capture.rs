@@ -6,7 +6,7 @@
 //! change applies at once) and answers "not taken" for the rest, and the extension then lets the
 //! browser download it (extension/background.js).
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 /// Options → File types defaults: IDM 6.42's; TORRENT (a .torrent the browser hands over opens
 /// Add torrent, #39); and today's installers, packages and archives (macOS DMG and PKG, Linux
@@ -43,8 +43,9 @@ pub fn upgraded_types(saved: &str) -> Option<&'static str> {
 }
 pub const DEFAULT_EXCLUDED_SITES: &str = "*.update.microsoft.com download.windowsupdate.com *.download.windowsupdate.com siteseal.thawte.com ecom.cimetz.com *.voice2page.com";
 
-/// The capture settings, named as the app saves them (`Settings` in downloads.json).
-#[derive(Clone, Debug, Deserialize)]
+/// The capture settings, named as the app saves them (`Settings` in downloads.json). Written
+/// out under the same names (the app's tests hold each one to the app's own).
+#[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(default)]
 pub struct CaptureRules {
     pub advanced_integration: bool,
@@ -251,16 +252,25 @@ impl Declined {
 impl CaptureRules {
     /// The rules as the app last saved them (defaults when there is no list yet).
     pub fn load() -> CaptureRules {
+        crate::data_dir()
+            .and_then(|d| std::fs::read(d.join("downloads.json")).ok())
+            .and_then(|b| CaptureRules::from_list(&b))
+            .unwrap_or_default()
+    }
+
+    /// The rules in the bytes of a list file (`downloads.json`), as the app reads them: a
+    /// UTF-8 byte-order mark is let through (an editor's), as the app's own reading does. None
+    /// when they don't read.
+    pub fn from_list(bytes: &[u8]) -> Option<CaptureRules> {
         #[derive(Deserialize, Default)]
         #[serde(default)]
         struct Stored {
             settings: CaptureRules,
         }
-        crate::data_dir()
-            .and_then(|d| std::fs::read(d.join("downloads.json")).ok())
-            .and_then(|b| serde_json::from_slice::<Stored>(&b).ok())
+        let json = bytes.strip_prefix(b"\xef\xbb\xbf").unwrap_or(bytes);
+        serde_json::from_slice::<Stored>(json)
+            .ok()
             .map(|s| s.settings.upgraded())
-            .unwrap_or_default()
     }
 
     /// An earlier version's default File types list, untouched, as today's (the app does the

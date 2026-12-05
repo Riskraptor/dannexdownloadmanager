@@ -15,18 +15,23 @@ impl Settings {
     /// changed elsewhere while it was open (the toolbar's Speed Limiter, Torrent settings, the
     /// Categories pane) is kept, not reverted to the copy the dialog started from.
     pub fn merge_changes(live: &Settings, from: &Settings, to: &Settings) -> Settings {
-        let value = |s: &Settings| serde_json::to_value(s).unwrap_or_default();
-        let (mut out, before, after) = (value(live), value(from), value(to));
-        if let (Some(out), Some(before), Some(after)) =
-            (out.as_object_mut(), before.as_object(), after.as_object())
-        {
-            for (k, v) in after {
-                if before.get(k) != Some(v) {
-                    out.insert(k.clone(), v.clone());
+        // Compared as they are, secrets too: sealed (Windows' DPAPI salts each sealing), the
+        // same password would differ from itself, and every secret would count as changed by
+        // the dialog, putting back its copy over one changed meanwhile.
+        let mut merged: Settings = crate::secrets::prepared(|| {
+            let value = |s: &Settings| serde_json::to_value(s).unwrap_or_default();
+            let (mut out, before, after) = (value(live), value(from), value(to));
+            if let (Some(out), Some(before), Some(after)) =
+                (out.as_object_mut(), before.as_object(), after.as_object())
+            {
+                for (k, v) in after {
+                    if before.get(k) != Some(v) {
+                        out.insert(k.clone(), v.clone());
+                    }
                 }
             }
-        }
-        let mut merged: Settings = serde_json::from_value(out).unwrap_or_else(|_| to.clone());
+            serde_json::from_value(out).unwrap_or_else(|_| to.clone())
+        });
         // The lists of sites the browser adds to itself (the button's "Never on <site>", the
         // popup's "Never take downloads from"), edited in the dialog meanwhile too: the dialog's
         // list, with the sites the browser added since it opened.

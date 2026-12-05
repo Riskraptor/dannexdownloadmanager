@@ -188,7 +188,7 @@ impl App {
                 self.next_id,
                 &self.items,
                 &self.list.layout(),
-                &self.settings,
+                &self.settings_to_save(),
                 &self.queues,
             ) {
                 self.report_save(Err(e.to_string()));
@@ -338,6 +338,11 @@ impl App {
         // runs no `ui`, and the queues, the Scheduler's starts and stops, the download limits,
         // the kill switch, saving the list, the clipboard monitor, the update check, the tray and
         // the taskbar's progress all stood still until the window was restored.
+        // A configuration script that couldn't be had at start (no network yet) is asked for
+        // again, and one that arrived read again now and then (pacfetch.rs).
+        if self.settings.proxy_mode == 2 {
+            crate::pacfetch::tick(&self.settings.proxy_script, &self.rt);
+        }
         crate::settings::share_proxy(self.settings.proxy());
         crate::settings::share_dns(self.settings.dns());
         crate::settings::share_video_cookies(&self.settings);

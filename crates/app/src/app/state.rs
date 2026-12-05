@@ -240,6 +240,10 @@ pub struct App {
     /// set up from (so they are set up again only when that changes).
     pub(super) debrid: mdm_debrid::Debrid,
     pub(super) debrid_from: u64,
+    /// When the services' host lists were last asked for, and whether that is under way: lists
+    /// not read (no network at start) are asked for again (`debrid_tick`).
+    pub(super) debrid_hosts_asked: Option<Instant>,
+    pub(super) debrid_asking: std::sync::Arc<std::sync::atomic::AtomicBool>,
     pub(super) route: mdm_engine::Route,
     pub(super) adapter_paused: Vec<u64>,
     /// Videos and galleries (#708): yt-dlp and gallery-dl take a speed limit only as they start
@@ -357,6 +361,9 @@ pub struct App {
     /// Run without a window (`--headless`, #157): nothing is shown or asked; what arrives is
     /// added as the remote control adds it.
     pub(super) headless: bool,
+    /// That run's own settings' values in the list, put back as it is saved
+    /// (`settings_to_save`).
+    pub(super) headless_kept: Option<crate::headless::Overrides>,
     /// Clipboard watching (Options → General): the text last seen (outer None: not looked
     /// yet).
     pub(super) clip_seen: Option<Option<String>>,
@@ -507,7 +514,7 @@ impl Drop for App {
             self.next_id,
             &self.items,
             &self.list.layout(),
-            &self.settings,
+            &self.settings_to_save(),
             &self.queues,
         );
     }
@@ -516,8 +523,15 @@ impl Drop for App {
 impl App {
     /// For a run without a window (#157): downloads go to `downloads` when given (a server's
     /// share), and nothing waits for an answer from someone at the computer.
-    pub fn headless(mut self, downloads: Option<PathBuf>) -> Self {
+    /// `kept`: the list's own values of the settings that run takes for itself, which the list it
+    /// saves keeps.
+    pub fn headless(
+        mut self,
+        downloads: Option<PathBuf>,
+        kept: crate::headless::Overrides,
+    ) -> Self {
         self.headless = true;
+        self.headless_kept = Some(kept);
         if let Some(d) = downloads {
             self.downloads = d;
         }
@@ -814,6 +828,8 @@ impl App {
             netwatch: Default::default(),
             debrid: Default::default(),
             debrid_from: 0,
+            debrid_hosts_asked: None,
+            debrid_asking: Default::default(),
             route: mdm_engine::Route::Any,
             adapter_paused: Vec::new(),
             helper_rates: HashMap::new(),
@@ -867,6 +883,7 @@ impl App {
             at_login_checked: None,
             exiting: false,
             headless: false,
+            headless_kept: None,
             confirm_delete: None,
             confirm_queue_delete: None,
             confirm_redownload: None,

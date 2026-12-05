@@ -82,6 +82,10 @@ const MEMORY_LIMIT: usize = 32 << 20;
 const STACK_LIMIT: usize = 512 << 10;
 const TIME_LIMIT: Duration = Duration::from_secs(2);
 const DNS_LIMIT: Duration = Duration::from_secs(30);
+/// QuickJS asks whether to stop about once per 10,000 steps (jumps and calls): 100 asks is a
+/// million steps, far more than the largest real PAC script takes, and a fraction of a second
+/// for an endless loop.
+const RUNAWAY_WORK: u32 = 100;
 
 /// Run the script and call `FindProxyForURL(url, host)`.
 fn run(script: &str, url: &str, host: &str) -> Result<String, String> {
@@ -94,7 +98,14 @@ fn run(script: &str, url: &str, host: &str) -> Result<String, String> {
     let last = begun + TIME_LIMIT + DNS_LIMIT;
     let end = Rc::new(Cell::new(begun + TIME_LIMIT));
     let over = end.clone();
-    rt.set_interrupt_handler(Some(Box::new(move || Instant::now() > over.get())));
+    // Stopped once past its time having also done a runaway's work: on a busy computer a
+    // script that barely got the processor isn't cut off for the time it spent waiting (it
+    // would then go unused and the system's proxy taken instead).
+    let mut work = 0u32;
+    rt.set_interrupt_handler(Some(Box::new(move || {
+        work = work.saturating_add(1);
+        runaway(work, Instant::now(), over.get())
+    })));
     let ctx = Context::full(&rt).map_err(|e| e.to_string())?;
     ctx.with(|ctx| {
         let find = (|| {
@@ -121,6 +132,11 @@ fn run(script: &str, url: &str, host: &str) -> Result<String, String> {
             .map(|answer| answer.0)
             .map_err(|e| e.to_string())
     })
+}
+
+/// Whether a script asked `work` times by now is to be stopped: past its `end`, and busy.
+fn runaway(work: u32, now: Instant, end: Instant) -> bool {
+    work >= RUNAWAY_WORK && now > end
 }
 
 /// `__mdmResolve(host)`: the host's first IPv4 address, or "".
@@ -324,6 +340,19 @@ mod tests {
             .is_err()
         );
         assert!(routes(&Arc::from("var x = 1;"), &Url::parse("http://x/").unwrap()).is_err());
+    }
+
+    #[test]
+    fn a_script_kept_waiting_by_a_busy_computer_isnt_stopped() {
+        let now = Instant::now();
+        let past = now - Duration::from_secs(1);
+        let later = now + Duration::from_secs(1);
+        // Its time is up but it has barely run: the computer was busy, not the script.
+        assert!(!runaway(3, now, past));
+        // Busy and past its time: a runaway.
+        assert!(runaway(RUNAWAY_WORK, now, past));
+        // Busy but still within its time.
+        assert!(!runaway(RUNAWAY_WORK * 10, now, later));
     }
 
     #[test]
