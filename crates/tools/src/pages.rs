@@ -151,12 +151,219 @@ pub fn is_gallery_page(url: &Url) -> bool {
     }
 }
 
+/// Whether `url` is a post on a social site, which may hold several photos and videos at once:
+/// a Facebook post, photo, album, video or reel (and the `facebook.com/share/…` links its app
+/// hands out), an Instagram post, carousel or reel, a post on X, a TikTok video or photo
+/// slideshow, a Reddit post or gallery, a Pinterest pin, a Threads post, a Tumblr post, a Bluesky
+/// post, a YouTube community post. DDM looks such an address up for every photo and video in it
+/// (`crate::post`) before it chooses the window: one video goes to Download video, one photo to
+/// Download File Info, several to the post's own list. Checked before [`is_video_page`] and
+/// [`is_gallery_page`], which some of these addresses also are.
+pub fn is_post_page(url: &Url) -> bool {
+    let Some((host, segs)) = social(url) else {
+        return false;
+    };
+    let path = url.path();
+    let query = |k: &str| url.query_pairs().any(|(key, v)| key == k && !v.is_empty());
+    let numeric = |s: &str| !s.is_empty() && s.chars().all(|c| c.is_ascii_digit());
+    match host.as_str() {
+        "facebook.com" => {
+            matches!(
+                segs.as_slice(),
+                ["share", _, ..]
+                    | [_, "posts" | "videos" | "photos", _, ..]
+                    | ["reel" | "videos", _, ..]
+                    | ["groups", _, "posts" | "permalink", _, ..]
+                    | ["media", "set", ..]
+            ) || ((path == "/watch" || path == "/watch/") && query("v"))
+                || (matches!(segs.as_slice(), ["photo" | "photo.php"])
+                    && (query("fbid") || query("set")))
+                || (matches!(segs.as_slice(), ["permalink.php" | "story.php"])
+                    && query("story_fbid"))
+        }
+        "fb.watch" => segs.len() == 1,
+        "instagram.com" => matches!(
+            segs.as_slice(),
+            ["p" | "reel" | "reels" | "tv", _, ..] | [_, "p" | "reel", _, ..]
+        ),
+        "x.com" | "twitter.com" => matches!(segs.as_slice(), [_, "status", id, ..] if numeric(id)),
+        "tiktok.com" => matches!(segs.as_slice(), [_, "video" | "photo", _]),
+        "vm.tiktok.com" | "vt.tiktok.com" => segs.len() == 1,
+        "reddit.com" => matches!(
+            segs.as_slice(),
+            ["r" | "user" | "u", _, "comments", _, ..]
+                | ["r", _, "s", _]
+                | ["gallery" | "comments", _, ..]
+        ),
+        "redd.it" => segs.len() == 1,
+        h if h == "pinterest.com"
+            || h.starts_with("pinterest.")
+            || h.ends_with(".pinterest.com") =>
+        {
+            matches!(segs.as_slice(), ["pin", _, ..])
+        }
+        "pin.it" => segs.len() == 1,
+        "threads.net" | "threads.com" => {
+            matches!(segs.as_slice(), [user, "post", _, ..] if user.starts_with('@'))
+        }
+        "tumblr.com" => matches!(segs.as_slice(), [_, id, ..] if numeric(id)),
+        h if h.ends_with(".tumblr.com") => matches!(segs.as_slice(), ["post", _, ..]),
+        "bsky.app" => matches!(segs.as_slice(), ["profile", _, "post", _]),
+        "youtube.com" => matches!(segs.as_slice(), ["post", _]),
+        _ => false,
+    }
+}
+
+/// A post's address that is always one video, nothing else (a Facebook video or reel, an
+/// Instagram reel, a TikTok video): Download video takes it at once, as any video's page, with no
+/// look for photos first. A share link isn't one: where it leads is known only once followed.
+pub fn is_one_video_post(url: &Url) -> bool {
+    let Some((host, segs)) = social(url) else {
+        return false;
+    };
+    let path = url.path();
+    match host.as_str() {
+        "facebook.com" => {
+            matches!(
+                segs.as_slice(),
+                [_, "videos", _, ..] | ["reel" | "videos", _, ..]
+            ) || ((path == "/watch" || path == "/watch/")
+                && url.query_pairs().any(|(k, v)| k == "v" && !v.is_empty()))
+        }
+        "fb.watch" => segs.len() == 1,
+        "instagram.com" => matches!(
+            segs.as_slice(),
+            ["reel" | "reels" | "tv", _, ..] | [_, "reel", _, ..]
+        ),
+        "tiktok.com" => matches!(segs.as_slice(), [_, "video", _]),
+        _ => false,
+    }
+}
+
+/// A web address's host without the prefixes social sites put before it (`www.`, `m.`,
+/// `mobile.`, `web.`, `mbasic.`, `old.`, `new.`), lowercase, and its path's parts.
+fn social(url: &Url) -> Option<(String, Vec<&str>)> {
+    if !matches!(url.scheme(), "http" | "https") {
+        return None;
+    }
+    let host = url.host_str()?.to_ascii_lowercase();
+    let host = ["www.", "m.", "mobile.", "web.", "mbasic.", "old.", "new."]
+        .iter()
+        .find_map(|p| host.strip_prefix(p))
+        .unwrap_or(&host)
+        .to_owned();
+    let segs = url.path().split('/').filter(|s| !s.is_empty()).collect();
+    Some((host, segs))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
     fn page(s: &str) -> bool {
         is_video_page(&s.parse().unwrap())
+    }
+
+    fn post(s: &str) -> bool {
+        is_post_page(&s.parse().unwrap())
+    }
+
+    /// What phones' share sheets and browsers' address bars give for a post, on each site.
+    #[test]
+    fn posts_are_recognised() {
+        for yes in [
+            "https://www.facebook.com/share/p/1AbCdEfGhI/",
+            "https://www.facebook.com/share/v/1AbCdEfGhI/",
+            "https://www.facebook.com/share/r/1AbCdEfGhI/",
+            "https://m.facebook.com/share/1AbCdEfGhI/",
+            "https://www.facebook.com/NASA/posts/pfbid02abc",
+            "https://www.facebook.com/NASA/videos/1234567890/",
+            "https://www.facebook.com/NASA/photos/a.123/456/",
+            "https://www.facebook.com/reel/1234567890",
+            "https://www.facebook.com/watch/?v=1234567890",
+            "https://www.facebook.com/photo/?fbid=123&set=a.456",
+            "https://www.facebook.com/photo.php?fbid=123",
+            "https://www.facebook.com/permalink.php?story_fbid=1&id=2",
+            "https://www.facebook.com/groups/123/posts/456/",
+            "https://www.facebook.com/media/set/?set=a.123",
+            "https://fb.watch/abcDEF/",
+            "https://www.instagram.com/p/DAbc123xyz/?igsh=abc",
+            "https://www.instagram.com/reel/DAbc123xyz/",
+            "https://www.instagram.com/nasa/p/DAbc123xyz/",
+            "https://x.com/NASA/status/1800000000000000000?s=46",
+            "https://twitter.com/NASA/status/1800000000000000000/photo/1",
+            "https://mobile.twitter.com/NASA/status/1800000000000000000",
+            "https://www.tiktok.com/@nasa/video/7300000000000000000",
+            "https://www.tiktok.com/@nasa/photo/7300000000000000000",
+            "https://vm.tiktok.com/ZMabc123/",
+            "https://www.reddit.com/r/space/comments/abc123/a_title/",
+            "https://old.reddit.com/r/space/comments/abc123/",
+            "https://www.reddit.com/r/space/s/AbCdEf",
+            "https://www.reddit.com/gallery/abc123",
+            "https://redd.it/abc123",
+            "https://www.pinterest.com/pin/123456789/",
+            "https://uk.pinterest.com/pin/123456789/",
+            "https://www.pinterest.co.uk/pin/123456789/",
+            "https://pin.it/abc123",
+            "https://www.threads.net/@nasa/post/C1abc",
+            "https://www.threads.com/@nasa/post/C1abc",
+            "https://www.tumblr.com/nasa/123456789/a-slug",
+            "https://nasa.tumblr.com/post/123456789/a-slug",
+            "https://bsky.app/profile/nasa.gov/post/3kabc",
+            "https://www.youtube.com/post/UgkxAbC",
+        ] {
+            assert!(post(yes), "{yes}");
+        }
+        for no in [
+            "https://www.facebook.com/",
+            "https://www.facebook.com/NASA",
+            "https://www.facebook.com/watch/",
+            "https://www.instagram.com/nasa/",
+            "https://x.com/NASA",
+            "https://x.com/NASA/status/notanumber",
+            "https://www.tiktok.com/@nasa",
+            "https://www.reddit.com/r/space/",
+            "https://www.pinterest.com/nasa/space-board/",
+            "https://www.threads.net/@nasa",
+            "https://www.tumblr.com/nasa",
+            "https://bsky.app/profile/nasa.gov",
+            "https://www.youtube.com/watch?v=abc",
+            "https://www.youtube.com/shorts/abcDEF12345",
+            "https://example.com/p/abc",
+            "ftp://x.com/a/status/1",
+        ] {
+            assert!(!post(no), "{no}");
+        }
+    }
+
+    /// A video, a reel: Download video at once; a post that may hold photos, a share link: looked
+    /// up first.
+    #[test]
+    fn posts_that_are_one_video() {
+        let one = |s: &str| is_one_video_post(&s.parse().unwrap());
+        for yes in [
+            "https://www.facebook.com/NASA/videos/1234567890/",
+            "https://www.facebook.com/reel/1234567890",
+            "https://m.facebook.com/watch/?v=1234567890",
+            "https://fb.watch/abcDEF/",
+            "https://www.instagram.com/reel/DAbc123xyz/",
+            "https://www.instagram.com/nasa/reel/DAbc123xyz/",
+            "https://www.tiktok.com/@nasa/video/7300000000000000000",
+        ] {
+            assert!(one(yes), "{yes}");
+            assert!(post(yes), "{yes}");
+        }
+        for no in [
+            "https://www.facebook.com/share/v/1AbCdEfGhI/",
+            "https://www.facebook.com/NASA/posts/pfbid02abc",
+            "https://www.instagram.com/p/DAbc123xyz/",
+            "https://x.com/NASA/status/1800000000000000000",
+            "https://www.tiktok.com/@nasa/photo/7300000000000000000",
+            "https://vm.tiktok.com/ZMabc123/",
+            "https://www.youtube.com/watch?v=abc",
+        ] {
+            assert!(!one(no), "{no}");
+        }
     }
 
     fn gallery(s: &str) -> bool {

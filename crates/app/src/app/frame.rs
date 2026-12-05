@@ -45,6 +45,8 @@ impl App {
         self.poll_beside(ctx);
         self.poll_tools_wait();
         self.poll_gallery_adds();
+        self.poll_post_looks();
+        self.poll_post_adds();
         self.poll_deferred_renames();
         self.poll_deferred_torrent_renames();
         if !self.moving.is_empty()
@@ -59,6 +61,8 @@ impl App {
             || !self.beside.is_empty()
             || !self.tools_wait.is_empty()
             || !self.gallery_adds.is_empty()
+            || !self.post_looks.is_empty()
+            || !self.post_adds.is_empty()
         {
             ctx.request_repaint_after(Duration::from_millis(200));
         }

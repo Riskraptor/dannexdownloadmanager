@@ -163,6 +163,18 @@ pub struct App {
     pub(super) lookups: crate::videolookup::Lookups,
     /// Download a gallery (#58).
     pub(super) gallery_dlg: Option<crate::gallerydlg::GalleryDialog>,
+    /// Download a post (every photo and video of a social site's post): one window at a time;
+    /// posts handed over while it is open wait their turn, oldest first.
+    pub(super) post_dlg: Option<crate::postdlg::PostDialog>,
+    pub(super) post_waiting: std::collections::VecDeque<(String, ipc::Command)>,
+    /// Posts looked up with no window (a phone's share, a silent command line, a server's), then
+    /// added whole (`poll_post_looks`).
+    pub(super) post_looks: Vec<QuietPost>,
+    /// Posts being added, their folders read beside the window (#743, `poll_post_adds`).
+    pub(super) post_adds: Vec<(
+        crate::postdlg::PostAdd,
+        std::sync::mpsc::Receiver<Vec<String>>,
+    )>,
     pub(super) torrent_dlg: Option<crate::torrentdlg::TorrentDialog>,
     /// Magnet links and .torrents handed over while Add torrent was open (#507), oldest first:
     /// each opens in Add torrent when the one before it closes.
@@ -787,6 +799,10 @@ impl App {
             queue_started: Default::default(),
             lookups: Default::default(),
             gallery_dlg: None,
+            post_dlg: None,
+            post_waiting: Default::default(),
+            post_looks: Vec::new(),
+            post_adds: Vec::new(),
             torrent_dlg: None,
             torrent_waiting: Default::default(),
             torrent_closed: false,

@@ -281,6 +281,9 @@ impl App {
                     "https://commons.wikimedia.org/wiki/Category:Sunsets",
                 ));
             }
+            // Download a post, as found (screenshots without the network): a post of several,
+            // `post:looking`, `post:sign-in`, `post:nothing`.
+            "post" => self.show_post_sample(tab),
             "speedlimit" => self.run(Cmd::LimiterSettings, None, ctx),
             "statistics" => self.run(Cmd::Statistics, None, ctx),
             // The first download's, or `properties:<id>` that download's (screenshots of each

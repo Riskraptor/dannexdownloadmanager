@@ -93,6 +93,13 @@ impl App {
                     };
                     self.open_torrent_dialog_with(Some(new.url.to_string()), Some(remote), ctx);
                 }
+                // A social site's post (Facebook, Instagram, X, TikTok…): every photo and video
+                // in it, looked up first (one video then goes on to Download video, one photo to
+                // Download File Info).
+                Outcome::Done(new) if mdm_tools::post::looked_up_first(&new.url) => {
+                    self.add_url = None;
+                    self.open_post(new.url.to_string(), Default::default());
+                }
                 // A video's page, not a file (YouTube, Vimeo…): the video window looks it up.
                 Outcome::Done(new) if mdm_tools::pages::is_video_page(&new.url) => {
                     self.add_url = None;

@@ -116,7 +116,7 @@ pub(super) fn download_args(folder: &Path, ask: &Ask, rate: Option<u64>) -> Vec<
 /// The browser's context (`FromBrowser::args`, made for yt-dlp) as gallery-dl takes it: its
 /// cookies, and its User-Agent or DDM's (`--user-agent`, or `-o user-agent=…` before 1.24); no
 /// Referer, which gallery-dl has no option for.
-pub(super) fn browser_args(theirs: Vec<String>, accepts: Accepts) -> Vec<String> {
+pub(crate) fn browser_args(theirs: Vec<String>, accepts: Accepts) -> Vec<String> {
     let mut out = Vec::new();
     let mut agent = None;
     let mut theirs = theirs.into_iter();

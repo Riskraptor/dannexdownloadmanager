@@ -60,6 +60,7 @@ mod pacfetch;
 mod palette;
 mod phones;
 mod playlistdlg;
+mod postdlg;
 mod progress;
 mod properties;
 mod queue;

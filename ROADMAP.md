@@ -115,6 +115,9 @@ These ship in a later version, when they're ready.
   page asks and handed to DDM, each request with the cookies the browser keeps for its own site,
   songs named by their own title, progress honest to the end; a public list of the sites checked
   (docs/sites-checked.md)
+- ✅ One link to a social site's post saves every photo and video in it (Facebook, Instagram, X,
+  TikTok, Reddit, Pinterest, Tumblr, Bluesky): Download a post lists several, one goes to the
+  usual window; from Add URL, the browser, the command line and a phone's share alike
 - ✅ LAN Boost over a network cable plugged straight between two computers, used first while it
   answers; the Pair window lists a computer once
 - ✅ Torrents between your paired computers: a torrent you add asks your other DDMs whether they

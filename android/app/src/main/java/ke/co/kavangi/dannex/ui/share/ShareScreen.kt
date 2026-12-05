@@ -76,16 +76,19 @@ fun ShareScreen(payload: Payload?, onClose: () -> Unit, openApp: (torrent: Strin
     val states by g.computers.states.collectAsStateWithLifecycle()
     val sender = remember { Sender(g) }
     val link = payload?.link
-    val videoPage = link != null && VideoPages.isVideoPage(link)
-    // A video page can't be saved by the phone itself (it is a page, not a file): a computer's
-    // DDM finds the video in it.
+    // A social site's post (a Facebook post, an Instagram carousel, a post on X…): a computer's
+    // DDM finds each photo and video in it.
+    val post = link != null && VideoPages.isPostPage(link)
+    val videoPage = link != null && !post && VideoPages.isVideoPage(link)
+    // A video page or a post can't be saved by the phone itself (it is a page, not a file): a
+    // computer's DDM finds what is in it.
     val files = payload?.isFiles == true
-    val phoneOk = payload != null && !files && (payload.torrent != null || (link != null && !videoPage))
+    val phoneOk = payload != null && !files && (payload.torrent != null || (link != null && !videoPage && !post))
     // Each kind of thing shared remembers its own place (a video page the computer, a file the phone…).
     val kind = when {
         files -> ShareTarget.KIND_FILES
         payload?.isTorrent == true -> ShareTarget.KIND_TORRENT
-        videoPage -> ShareTarget.KIND_VIDEO
+        videoPage || post -> ShareTarget.KIND_VIDEO
         else -> ShareTarget.KIND_LINK
     }
     val remembered = settings.targetFor(kind).takeIf { t ->
@@ -233,7 +236,7 @@ fun ShareScreen(payload: Payload?, onClose: () -> Unit, openApp: (torrent: Strin
                     busy -> Unit
                     else -> {
                         if (computers.isEmpty() && !phoneOk) {
-                            Text(stringResource(R.string.share_needs_computer), style = MaterialTheme.typography.bodyMedium,
+                            Text(stringResource(if (post) R.string.share_post_needs_computer else R.string.share_needs_computer), style = MaterialTheme.typography.bodyMedium,
                                 modifier = Modifier.padding(horizontal = 22.dp, vertical = 8.dp))
                         } else {
                             TargetList(
@@ -241,7 +244,11 @@ fun ShareScreen(payload: Payload?, onClose: () -> Unit, openApp: (torrent: Strin
                                 selected = target,
                                 onSelect = { target = it },
                                 phoneEnabled = phoneOk,
-                                phoneNote = if (videoPage) stringResource(R.string.share_video_on_computer) else null,
+                                phoneNote = when {
+                                    post -> stringResource(R.string.share_post_on_computer)
+                                    videoPage -> stringResource(R.string.share_video_on_computer)
+                                    else -> null
+                                },
                                 showPhone = !files,
                             )
                             val away = awayAt(target)

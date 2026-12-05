@@ -108,6 +108,31 @@ fn shared_links_reach_the_app() {
         let body: serde_json::Value = r.json().await.unwrap();
         assert_eq!(body["quality"], "720");
         assert!(seen.lock().unwrap().last().unwrap().later);
+        // A social site's post (Facebook's app shares a /share/ link among words): its address
+        // as it came, the quality for its videos, its title, for the app to find every photo
+        // and video in it.
+        let r = share(
+            Some(&token),
+            serde_json::json!({
+                "title": "Night Sky Club",
+                "text": "See this https://www.facebook.com/share/p/1AbCdEfGhI/ from last night",
+                "quality": "1080",
+            }),
+        )
+        .await
+        .unwrap();
+        assert_eq!(r.status(), 200);
+        {
+            let log = seen.lock().unwrap();
+            let cmd = log.last().unwrap();
+            assert_eq!(
+                cmd.url.as_deref(),
+                Some("https://www.facebook.com/share/p/1AbCdEfGhI/")
+            );
+            assert_eq!(cmd.video_quality.as_deref(), Some("1080"));
+            assert_eq!(cmd.video_title.as_deref(), Some("Night Sky Club"));
+            assert!(cmd.remote && cmd.silent && !cmd.later);
+        }
         // Nothing to download; a quality that isn't one.
         let r = share(Some(&token), serde_json::json!({ "text": "hello there" }))
             .await

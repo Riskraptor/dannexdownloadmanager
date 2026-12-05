@@ -1,8 +1,9 @@
 //! A link shared to DDM from another app on the phone (`/share`, which the page turns into
 //! this request with the device's token): the address found in what was shared is added as
 //! the page's Add would add it. A video's page is downloaded in the quality the phone chose
-//! (or opens Download video on the computer); without one the app answers `{"video": true}`
-//! and the page asks.
+//! (or opens Download video on the computer); a social site's post, every photo and video in
+//! it, its videos in that quality (or Download a post on the computer); without one the app
+//! answers `{"video": true}` and the page asks.
 
 use axum::http::StatusCode;
 use axum::response::Response;

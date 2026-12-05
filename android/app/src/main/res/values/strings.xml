@@ -261,6 +261,10 @@
     <string name="share_video_on_computer">A video\'s page: DDM on a computer downloads it</string>
     <!-- The share sheet: a video page shared with no computer paired. -->
     <string name="share_needs_computer">This is a video\'s page. Pair a computer running DDM to download it there (Computers tab).</string>
+    <!-- The share sheet: a social site's post (Facebook, Instagram, X, TikTok…) can only be saved by a computer's DDM, which finds each photo and video in it. -->
+    <string name="share_post_on_computer">A post: DDM on a computer saves each photo and video in it</string>
+    <!-- The share sheet: a social site's post shared with no computer paired. -->
+    <string name="share_post_needs_computer">This is a post. Pair a computer running DDM to save each photo and video in it there (Computers tab).</string>
     <!-- The share sheet while it sends. -->
     <string name="sending">Sending…</string>
     <!-- The share sheet: added to the phone's downloads. -->

@@ -286,6 +286,14 @@ take = "video-playlist:7"
 alt = "The video window listing a playlist's videos, each with its length and a box to tick, and one quality for all"
 caption = "A playlist: every video ticked, one quality for all."
 
+[[shot]]
+id = "post"
+page = "posts.md"
+under = "Download a post"
+take = "post"
+alt = "Download a post listing a post's photos, a video and its sound, all ticked"
+caption = "A post of several: every item ticked, one quality for its videos."
+
 # ---- Torrents -----------------------------------------------------------------------------------
 
 [[shot]]

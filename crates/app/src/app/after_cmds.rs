@@ -434,18 +434,11 @@ impl App {
             self.open_video_page(page.to_string(), context);
             return Some(serde_json::json!({ "pending": true, "quality": quality }).to_string());
         }
-        use mdm_tools::resolve::MP3;
-        let (selector, ext, sound) = match quality {
-            "best" => ("bv*+ba/b".to_owned(), "mp4", false),
-            h @ ("720" | "480") => (format!("bv*[height<={h}]+ba/b[height<={h}]"), "mp4", false),
-            "audio" => ("ba".to_owned(), "m4a", true),
-            "mp3" => (format!("{MP3}0"), "mp3", true),
-            _ => (
-                "bv*[height<=1080]+ba/b[height<=1080]".to_owned(),
-                "mp4",
-                false,
-            ),
-        };
+        let crate::postdlg::VideoQuality {
+            selector,
+            ext,
+            sound,
+        } = crate::postdlg::VideoQuality::named(quality);
         let category = if sound && !Category::Music.deleted() {
             Category::Music
         } else {

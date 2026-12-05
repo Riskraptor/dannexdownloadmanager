@@ -47,6 +47,60 @@ object VideoPages {
     }
 
     /**
+     * Whether an address is a social site's post, which may hold several photos and videos at
+     * once (a Facebook post or album and the `facebook.com/share/…` links its app hands out, an
+     * Instagram carousel, a post on X, a TikTok photo slideshow, a Reddit gallery, a Pinterest
+     * pin, a Threads, Tumblr or Bluesky post, a YouTube community post), as
+     * `crates/tools/src/pages.rs` `is_post_page` decides: a computer's DDM finds every photo and
+     * video in it (its helpers read the post); the phone can't.
+     */
+    fun isPostPage(url: String): Boolean {
+        val u = runCatching { URI(url.trim()) }.getOrNull() ?: return false
+        if (u.scheme?.lowercase() !in setOf("http", "https")) return false
+        var h = (u.host ?: return false).lowercase()
+        for (p in listOf("www.", "m.", "mobile.", "web.", "mbasic.", "old.", "new.")) {
+            if (h.startsWith(p)) {
+                h = h.removePrefix(p)
+                break
+            }
+        }
+        val path = u.rawPath ?: ""
+        val segs = path.split('/').filter { it.isNotEmpty() }
+        val query = (u.rawQuery ?: "").split('&').mapNotNull { p -> p.split('=', limit = 2).takeIf { it.size == 2 && it[1].isNotEmpty() }?.get(0) }
+        fun q(k: String) = k in query
+        fun numeric(s: String) = s.isNotEmpty() && s.all { it.isDigit() }
+        return when {
+            h == "facebook.com" ->
+                (segs.size >= 2 && segs[0] == "share") ||
+                    (segs.size >= 3 && segs[1] in setOf("posts", "videos", "photos")) ||
+                    (segs.size >= 2 && segs[0] in setOf("reel", "videos")) ||
+                    (segs.size >= 4 && segs[0] == "groups" && segs[2] in setOf("posts", "permalink")) ||
+                    (segs.size >= 2 && segs[0] == "media" && segs[1] == "set") ||
+                    ((path == "/watch" || path == "/watch/") && q("v")) ||
+                    (segs.size == 1 && segs[0] in setOf("photo", "photo.php") && (q("fbid") || q("set"))) ||
+                    (segs.size == 1 && segs[0] in setOf("permalink.php", "story.php") && q("story_fbid"))
+            h == "fb.watch" || h == "vm.tiktok.com" || h == "vt.tiktok.com" || h == "redd.it" || h == "pin.it" -> segs.size == 1
+            h == "instagram.com" ->
+                (segs.size >= 2 && segs[0] in setOf("p", "reel", "reels", "tv")) ||
+                    (segs.size >= 3 && segs[1] in setOf("p", "reel"))
+            h == "x.com" || h == "twitter.com" -> segs.size >= 3 && segs[1] == "status" && numeric(segs[2])
+            h == "tiktok.com" -> segs.size == 3 && segs[1] in setOf("video", "photo")
+            h == "reddit.com" ->
+                (segs.size >= 4 && segs[0] in setOf("r", "user", "u") && segs[2] == "comments") ||
+                    (segs.size == 4 && segs[0] == "r" && segs[2] == "s") ||
+                    (segs.size >= 2 && segs[0] in setOf("gallery", "comments"))
+            h == "pinterest.com" || h.startsWith("pinterest.") || h.endsWith(".pinterest.com") ->
+                segs.size >= 2 && segs[0] == "pin"
+            h == "threads.net" || h == "threads.com" -> segs.size >= 3 && segs[0].startsWith('@') && segs[1] == "post"
+            h == "tumblr.com" -> segs.size >= 2 && numeric(segs[1])
+            h.endsWith(".tumblr.com") -> segs.size >= 2 && segs[0] == "post"
+            h == "bsky.app" -> segs.size == 4 && segs[0] == "profile" && segs[2] == "post"
+            h == "youtube.com" -> segs.size == 2 && segs[0] == "post"
+            else -> false
+        }
+    }
+
+    /**
      * An app's short share link for a video (TikTok's `vm.tiktok.com/ZM…/`, X's `t.co/…`): it
      * leads to the video's page, which is what a computer's DDM must be given.
      */
