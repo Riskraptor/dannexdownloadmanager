@@ -30,6 +30,9 @@ fun failureText(f: Failure, left: Int? = null): String = when (f) {
     Failure.SEARCH_OFF -> stringResource(R.string.search_off_text)
     Failure.NO_SPACE -> stringResource(R.string.fail_no_space)
     Failure.NOT_SUPPORTED -> stringResource(R.string.fail_not_supported)
+    Failure.WAITING_FOR_OK -> stringResource(R.string.fail_waiting_ok)
+    Failure.SAID_NO -> stringResource(R.string.fail_said_no)
+    Failure.DAMAGED -> stringResource(R.string.fail_damaged)
     Failure.OTHER -> stringResource(R.string.fail_other)
 }
 

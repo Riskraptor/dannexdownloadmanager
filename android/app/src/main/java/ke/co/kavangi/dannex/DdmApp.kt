@@ -69,6 +69,7 @@ class Graph(val context: Context) {
             onDone = { u, to -> if (settings.flow.value.notifications) notices.uploaded(u.id, u.name, to, u.savedIn) },
             scope = scope,
             onStarted = { u, to -> if (settings.flow.value.notifications) notices.uploading(u.id, u.name, to) },
+            onStopped = { u, to, why -> if (settings.flow.value.notifications) notices.uploadStopped(u.id, u.name, to, why) },
         )
     }
 

@@ -33,7 +33,11 @@ import ke.co.kavangi.dannex.ui.share.ShareItem
 import ke.co.kavangi.dannex.ui.share.ShareItems
 import ke.co.kavangi.dannex.ui.shots.FakeData
 import ke.co.kavangi.dannex.ui.theme.DdmTheme
+import ke.co.kavangi.dannex.remote.Failure
+import ke.co.kavangi.dannex.transfer.SendFlow
 import ke.co.kavangi.dannex.ui.transfer.AwayQuestion
+import ke.co.kavangi.dannex.ui.transfer.BatchCount
+import ke.co.kavangi.dannex.ui.transfer.BatchHeader
 import ke.co.kavangi.dannex.ui.transfer.OutboxRow
 import ke.co.kavangi.dannex.ui.transfer.Stage
 import ke.co.kavangi.dannex.ui.transfer.stageOf
@@ -148,6 +152,37 @@ class OverhaulUiTest {
         assertEquals(1, retried)
         // Its stops are named.
         rule.onAllNodesWithText("Saved").assertCountEquals(1)
+    }
+
+    @Test
+    fun a_send_waiting_for_a_yes_refused_or_damaged_says_so() {
+        var u by mutableStateOf(FakeData.uploads[1].copy(error = SendFlow.WAITING_FOR_OK))
+        set { OutboxRow(u, null, "Studio PC", rememberFormats(), onToggle = {}, onCancel = {}) }
+        rule.onNodeWithText("Waiting for Studio PC to say yes").assertExists()
+        u = u.copy(error = SendFlow.SAID_YES)
+        rule.onNodeWithText("Studio PC said yes: it goes next").assertExists()
+        u = u.copy(state = DownloadState.ERROR, error = Failure.SAID_NO.name)
+        rule.onNodeWithText("Studio PC said no. The file stays on this phone.").assertExists()
+        u = u.copy(error = Failure.DAMAGED.name)
+        rule.onNodeWithText("It didn't arrive whole on Studio PC, twice. It stays on this phone: try again.").assertExists()
+        rule.onNodeWithContentDescription("Retry").assertExists()
+    }
+
+    @Test
+    fun a_send_reading_its_checksum_and_files_sent_together_say_so() {
+        val u = FakeData.uploads[1].copy(state = DownloadState.RUNNING, sent = 0)
+        set {
+            androidx.compose.foundation.layout.Column {
+                OutboxRow(u, null, "Studio PC", rememberFormats(), onToggle = {}, onCancel = {}, checking = 0.4f)
+                BatchHeader(BatchCount(3, 12, "Trip"), "Studio PC")
+                BatchHeader(BatchCount(2, 2, null), "Studio PC")
+            }
+        }
+        rule.onNodeWithText("Checking the file before sending", substring = true).assertExists()
+        rule.onNodeWithText("Trip").assertExists()
+        rule.onNodeWithText("3 of 12 files sent to Studio PC").assertExists()
+        rule.onNodeWithText("2 files").assertExists()
+        rule.onNodeWithText("2 of 2 files sent to Studio PC").assertExists()
     }
 
     @Test

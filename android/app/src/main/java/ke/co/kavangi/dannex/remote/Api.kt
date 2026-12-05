@@ -182,6 +182,16 @@ enum class Failure {
     /** The computer's DDM doesn't do that yet (an older version: 404 on the endpoint). */
     NOT_SUPPORTED,
 
+    /** A file sent: the person at the computer is asked whether to take it (a very large one,
+     *  or one that would nearly fill its drive) and hasn't answered yet (`503 waiting-for-ok`). */
+    WAITING_FOR_OK,
+
+    /** A file sent: the person at the computer said no (`403 refused`). */
+    SAID_NO,
+
+    /** A file sent came whole but not the same as on the phone (`422 checksum-mismatch`). */
+    DAMAGED,
+
     /** Something else ([RemoteResult.Err.code] says what). */
     OTHER,
 }
@@ -209,6 +219,9 @@ fun failureOf(code: String?, status: Int): Failure = when (code) {
     "no-space" -> Failure.NO_SPACE
     "too-large" -> Failure.TOO_LARGE
     "too-many-uploads" -> Failure.BUSY
+    "waiting-for-ok" -> Failure.WAITING_FOR_OK
+    "refused" -> Failure.SAID_NO
+    "checksum-mismatch" -> Failure.DAMAGED
     else -> when (status) {
         401 -> Failure.NOT_PAIRED
         410 -> Failure.NO_CODE

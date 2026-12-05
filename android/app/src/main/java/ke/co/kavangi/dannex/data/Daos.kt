@@ -163,6 +163,10 @@ interface UploadDao {
     @Query("UPDATE uploads SET state = 'QUEUED' WHERE state = 'RUNNING'")
     suspend fun requeueRunning()
 
+    /** How many files went in batch [batch] after all (some couldn't be read). */
+    @Query("UPDATE uploads SET batchFiles = :n WHERE batch = :batch")
+    suspend fun setBatchFiles(batch: String, n: Int)
+
     @Query("DELETE FROM uploads WHERE id = :id")
     suspend fun delete(id: Long)
 
