@@ -16,6 +16,7 @@
 
 pub mod analyze;
 pub mod client;
+pub mod driver;
 pub mod github;
 pub mod logs;
 mod modules;

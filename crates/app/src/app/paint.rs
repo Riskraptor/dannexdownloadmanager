@@ -928,7 +928,13 @@ impl App {
                 ctx.request_repaint();
             }
         }
-        {
+        // Hidden in the notification area, the main window isn't built: nobody sees it. eframe
+        // runs this pass for it at every tick of the clock there (on Windows it can't tell a
+        // hidden window from a shown one, and draws it), and building it was most of what an
+        // idle DDM spent in the tray. The windows it opened (dialogs, progress windows) are
+        // built below as ever.
+        let hidden = self.hidden;
+        if !hidden {
             let _main = crate::framestats::span("main");
             egui::CentralPanel::no_frame()
                 .frame(egui::Frame::new().fill(chrome::WINDOW_BG()))
@@ -937,6 +943,11 @@ impl App {
         let _dialogs = crate::framestats::span("windows");
         self.dialogs(&ctx);
         drop(_dialogs);
+        // Brought back during this pass (a window's "show DDM"): this pass is done again, with the
+        // main window built, so it never appears empty for a frame.
+        if hidden && !self.hidden {
+            ctx.request_discard("the main window came back from the notification area");
+        }
         crate::framestats::pass_done(&ctx, stats);
         crate::instant::pass_end();
         crate::crash::frame_end();

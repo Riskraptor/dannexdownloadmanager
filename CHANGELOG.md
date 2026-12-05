@@ -64,6 +64,12 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 - **A busy computer no longer switches DDM to OpenGL for good:** when other programs keep the
   processors busy as DDM starts, its first frame is waited for longer (up to a minute) instead of
   Direct3D being taken for broken.
+- **A freeze inside the graphics driver says so:** when the window stops answering, or DDM
+  crashes, inside the graphics card's driver (a night left open, the display waking), the report
+  now names the driver, says it is most likely not a bug in DDM and suggests a newer driver.
+  Before, it was filed under a part of DDM that only passes Windows' messages on.
+- **Lighter while hidden in the notification area:** DDM no longer builds its main window there
+  every second (on Windows it was drawn too, unseen): about a fifth of the work while it waits.
 
 ### Faster, and showing what's coming
 

@@ -336,8 +336,9 @@ person who reported it can make.
 
 ### Open questions
 
-- 🔍 A 10-second freeze of the window after a night left open: most likely the computer
-  waking from sleep; waiting on the reporter's full report
+- 🔍 A 10-second freeze of the window after a night left open: the full report shows the
+  graphics card's driver not answering while the display woke, not DDM. Its reports now say so,
+  and DDM does less while hidden; to watch for again
 
 ## Planned
 
