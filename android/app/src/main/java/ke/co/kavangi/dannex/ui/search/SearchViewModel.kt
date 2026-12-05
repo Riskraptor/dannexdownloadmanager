@@ -46,7 +46,11 @@ data class SearchUi(
     val state: String = "",
     val perHour: Int = 0,
     val loading: Boolean = false,
+    /** The page being asked for while [loading] (1: new words, the list renewed; more: its next page). */
+    val loadingPage: Int = 0,
     val failure: Failure? = null,
+    /** The computer didn't answer (busy, out of reach a moment): DDM asks it again by itself. */
+    val retrying: Boolean = false,
     val searchedOnce: Boolean = false,
     val lookup: Lookup = Lookup.NONE,
     /** "Look for more" started: DDM crawls harder for these minutes. */
@@ -83,7 +87,7 @@ class SearchViewModel(private val g: Graph, private val saved: SavedStateHandle)
         job?.cancel()
         if (q.trim().length < 2) {
             seq++
-            _ui.value = _ui.value.copy(hits = emptyList(), failure = null, loading = false, page = 0, searchedOnce = false)
+            _ui.value = _ui.value.copy(hits = emptyList(), failure = null, retrying = false, loading = false, page = 0, searchedOnce = false)
             return
         }
         job = viewModelScope.launch {
@@ -162,20 +166,23 @@ class SearchViewModel(private val g: Graph, private val saved: SavedStateHandle)
         }
     }
 
-    /** [quiet]: asked again in the background (the state shown stays until the answer). */
-    private suspend fun run(page: Int, retries: Int = 2, quiet: Boolean = false) {
+    /**
+     * [quiet]: asked again in the background (the state shown stays until the answer). [again]:
+     * asked again by itself after the computer didn't answer (its "doesn't answer" stays, waiting).
+     */
+    private suspend fun run(page: Int, retries: Int = 2, quiet: Boolean = false, again: Boolean = false) {
         val mine = ++seq
         val u = _ui.value
         val id = computer()
         val t = id?.let { g.computers.target(it) }
         if (t == null) {
-            _ui.value = u.copy(failure = Failure.NOT_PAIRED, loading = false, searchedOnce = true)
+            _ui.value = u.copy(failure = Failure.NOT_PAIRED, loading = false, retrying = false, searchedOnce = true)
             return
         }
-        _ui.value = if (quiet) {
-            u.copy(computer = id, computerName = nameOf(id))
-        } else {
-            u.copy(loading = true, failure = null, computer = id, computerName = nameOf(id))
+        _ui.value = when {
+            quiet -> u.copy(computer = id, computerName = nameOf(id))
+            again -> u.copy(loading = true, loadingPage = page, retrying = true, computer = id, computerName = nameOf(id))
+            else -> u.copy(loading = true, loadingPage = page, failure = null, retrying = false, computer = id, computerName = nameOf(id))
         }
         val q = SearchQuery(
             q = u.query.trim(), type = u.type, sort = (if (u.reversed) "-" else "") + u.sort, page = page,
@@ -190,7 +197,7 @@ class SearchViewModel(private val g: Graph, private val saved: SavedStateHandle)
                         hits = if (page == 1) r.value.hits else _ui.value.hits + r.value.hits.filter { h -> _ui.value.hits.none { it.hash == h.hash } },
                         page = r.value.page, pages = r.value.pages, total = r.value.total, loading = false, searchedOnce = true,
                         indexed = r.value.indexed, crawling = r.value.crawling, state = r.value.state, perHour = r.value.perHour,
-                        failure = null, askOn = AskOn.NOT_ASKED,
+                        failure = null, retrying = false, askOn = AskOn.NOT_ASKED,
                     )
                     // A magnet link or a hash the index doesn't know yet: asked of the DHT now.
                     val hash = Search.hashOf(q.q)
@@ -199,12 +206,12 @@ class SearchViewModel(private val g: Graph, private val saved: SavedStateHandle)
                 is RemoteResult.Err -> {
                     // The computer busy or out of reach a moment: asked again by itself.
                     if (!quiet && retries > 0 && (r.failure == Failure.BUSY || r.failure == Failure.UNREACHABLE)) {
-                        _ui.value = _ui.value.copy(failure = r.failure, loading = false, searchedOnce = true)
+                        _ui.value = _ui.value.copy(failure = r.failure, loading = false, retrying = true, searchedOnce = true)
                         delay(3_000)
-                        if (mine == seq) run(page, retries - 1)
+                        if (mine == seq) run(page, retries - 1, again = true)
                         return
                     }
-                    _ui.value = _ui.value.copy(loading = false, failure = r.failure, searchedOnce = true)
+                    _ui.value = _ui.value.copy(loading = false, failure = r.failure, retrying = false, searchedOnce = true)
                 }
             }
         } finally {

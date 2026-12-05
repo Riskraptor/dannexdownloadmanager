@@ -100,6 +100,18 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
   a card on the Phone tab brings pairing back until it's done or hidden. Pairing done is a moment
   of its own.
 - **The Player tab** shows what you were watching as posters to continue.
+- **Every wait is drawn, never a blank or a frozen screen:** a search shows **Asking Studio PC…**
+  over the shape of the results to come; new words keep the results shown, with the comet along
+  the search box, until the new ones arrive; a computer that doesn't answer for a moment is asked
+  again by itself, the comet going round it, instead of flickering between waiting and failed.
+  Pairing shows its steps (Reaching, Checking, Pairing) on a line while the comet circles the
+  computer, and a failure says at which step. A search result, a torrent's page, the Player tab
+  and the lists show the shape of what is coming while they load, and nothing flashes when they
+  load quickly; a computer being reached sends a ring out from its dot; a file checked before it
+  goes fills its bar; a computer's video starting in the player shows the comet round the middle
+  and which computer it comes from; a shared post says what is being done with it. The app opens
+  on the colour it draws in. Android's "Remove animations" keeps the shapes and stops the motion.
+- **A torrent added from a search** no longer shows "not in the list" for a moment before its page.
 
 ### Downloads
 

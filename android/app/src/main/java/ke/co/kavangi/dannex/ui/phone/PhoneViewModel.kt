@@ -62,6 +62,12 @@ data class PhoneUi(
     val activeSize: Long = 0,
     /** Unfinished downloads and torrents (running, waiting, paused or failed). */
     val unfinished: Int = 0,
+    /**
+     * The downloads and the torrents were read (false only in the app's first moments): before,
+     * an empty list means "not read yet" and the screen shows its rows' shapes, never "Nothing
+     * downloading" for a moment.
+     */
+    val loaded: Boolean = true,
 )
 
 private fun kindOf(e: Entry): MediaKinds.Kind? = when (e) {
@@ -84,9 +90,11 @@ class PhoneViewModel(private val g: Graph) : ViewModel() {
     private val frozen = MutableStateFlow<Frozen?>(null)
 
     val ui: StateFlow<PhoneUi> = combine(
-        g.downloads.items, g.downloads.live, g.torrents.torrents, combine(filter, frozen) { f, z -> f to z },
+        g.downloads.read, g.downloads.live, combine(g.torrents.torrents, g.torrents.listed) { t, l -> t to l },
+        combine(filter, frozen) { f, z -> f to z },
         combine(g.network.state, g.network.batterySaver, g.settings.flow) { n, saver, s -> Triple(n, saver, s) },
-    ) { items, live, torrents, (f, fz), (net, saver, s) ->
+    ) { read, live, (torrents, listed), (f, fz), (net, saver, s) ->
+        val items = read.orEmpty()
         val all: List<Entry> = (items.map { Entry.Download(it, live[it.id]) } + torrents.map { Entry.Torrent(it) })
             .sortedByDescending { it.addedAt }
         val shown = all.filter { e ->
@@ -148,8 +156,9 @@ class PhoneViewModel(private val g: Graph) : ViewModel() {
             // Running or about to (a queue between two files doesn't make it come and go).
             batterySaver = saver && items.any { it.state == DownloadState.RUNNING || it.state == DownloadState.QUEUED },
             filter = f,
+            loaded = read != null && listed,
         )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), PhoneUi())
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), PhoneUi(loaded = false))
 
     fun toggle(key: String) {
         if (selected.value.isEmpty()) frozen.value = Frozen(filter.value, ui.value.entries.map { it.key })

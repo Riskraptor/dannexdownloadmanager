@@ -378,7 +378,10 @@ fun OutboxRow(
                 },
                 maxLines = 3,
             )
-            if (stage.at == 1 && u.state == DownloadState.RUNNING) {
+            if (checking != null && going) {
+                // The file read before it goes: how far, on its bar (then the bar shows the send).
+                CometProgress(checking, Flow.RUNNING, height = 5.dp)
+            } else if (stage.at == 1 && u.state == DownloadState.RUNNING) {
                 CometProgress(if (u.size > 0) sent.toFloat() / u.size else null, Flow.RUNNING, height = 5.dp, pace = paceOf(live?.speed ?: 0))
             }
             StageTrack(

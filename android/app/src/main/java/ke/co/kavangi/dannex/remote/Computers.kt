@@ -110,6 +110,13 @@ class Computers(
     private val _list = MutableStateFlow<List<ComputerEntity>>(emptyList())
     val list: StateFlow<List<ComputerEntity>> = _list.asStateFlow()
 
+    /**
+     * Whether [list] was read from the phone's database yet: until then an empty list means
+     * "not read yet" (a screen shows the computers' shapes), never "no computer paired".
+     */
+    private val _loaded = MutableStateFlow(false)
+    val loaded: StateFlow<Boolean> = _loaded.asStateFlow()
+
     /** How often to ask: a screen shows the computers, the app is in front, or neither. */
     enum class Pace(val everyMs: Long) { WATCHED(1_000), FOREGROUND(5_000), BACKGROUND(30_000) }
 
@@ -129,6 +136,7 @@ class Computers(
                         c.caSha256 to (prev?.copy(computer = c) ?: ComputerState(c, waiting = outbox.forComputer(c.caSha256).size))
                     }
                 }
+                _loaded.value = true
                 (pollers.keys - ids).forEach { id -> pollers.remove(id)?.cancel(); wake.remove(id) }
                 all.filter { !pollers.containsKey(it.caSha256) }.forEach { start(it.caSha256) }
                 if (all.isEmpty()) discovery.stop()

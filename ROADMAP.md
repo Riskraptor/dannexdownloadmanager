@@ -237,6 +237,11 @@ These ship in a later version, when they're ready.
   it, through a restart and to the browser extension; `/p` holds with Download File Info, a proxy
   configuration script and the debrid services' host lists are asked for again until they come,
   and a server run keeps its own choices out of Options
+- ✅ Every wait on the phone drawn: the shape of what is coming while a search, a result, a
+  torrent, the Player tab or a list loads (never flashed when it comes quickly); the comet round
+  the computer while pairing (its steps on a line) and while search asks a computer again; a ring
+  from a computer's dot while it is reached; the player's start; Android's "Remove animations"
+  respected and nothing moving off screen
 
 ### Being built
 

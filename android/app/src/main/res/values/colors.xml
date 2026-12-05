@@ -2,7 +2,8 @@
 <resources>
     <!-- DDM's blue (light), the notifications' and the splash's. -->
     <color name="ddm_accent">#0078D4</color>
-    <color name="ddm_page">#F2F3F7</color>
+    <!-- The page behind everything (the start screen and the window before the app draws): the app's own page colour, so the app comes in without a change of colour. -->
+    <color name="ddm_page">#F4F5FB</color>
     <color name="widget_surface">#F2FFFFFF</color>
     <color name="widget_text">#10131F</color>
 </resources>

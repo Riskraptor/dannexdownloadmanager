@@ -49,17 +49,26 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.createSavedStateHandle
 import ke.co.kavangi.dannex.R
+import ke.co.kavangi.dannex.remote.Failure
 import ke.co.kavangi.dannex.remote.Hit
 import ke.co.kavangi.dannex.ui.failureText
 import ke.co.kavangi.dannex.ui.oneui.CardSegment
+import ke.co.kavangi.dannex.ui.oneui.CometProgress
 import ke.co.kavangi.dannex.ui.oneui.EmptyState
 import ke.co.kavangi.dannex.ui.oneui.FilterChip
 import ke.co.kavangi.dannex.ui.oneui.FloatingBarSpace
+import ke.co.kavangi.dannex.ui.oneui.Flow
 import ke.co.kavangi.dannex.ui.oneui.LargeTitleScreen
 import ke.co.kavangi.dannex.ui.oneui.PillButton
 import ke.co.kavangi.dannex.ui.oneui.Readable
-import ke.co.kavangi.dannex.ui.oneui.Skeleton
+import ke.co.kavangi.dannex.ui.oneui.Scene
+import ke.co.kavangi.dannex.ui.oneui.SkeletonHit
 import ke.co.kavangi.dannex.ui.oneui.SoftButton
+import ke.co.kavangi.dannex.ui.oneui.heldWhile
+import ke.co.kavangi.dannex.ui.oneui.settled
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import ke.co.kavangi.dannex.ui.phone.KindIcon
 import ke.co.kavangi.dannex.ui.rememberFormats
 import ke.co.kavangi.dannex.ui.rememberGraph
@@ -84,13 +93,17 @@ fun SearchScreen(openResult: (String, String) -> Unit, openTorrent: (String, Boo
     val vm: SearchViewModel = viewModel { SearchViewModel(g, createSavedStateHandle()) }
     val ui by vm.ui.collectAsStateWithLifecycle()
     val computers by g.computers.list.collectAsStateWithLifecycle()
+    val loaded by g.computers.loaded.collectAsStateWithLifecycle()
     val fmt = rememberFormats()
     val list = rememberLazyListState()
     var filters by remember { mutableStateOf(false) }
     val nearEnd by remember { derivedStateOf { list.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0 >= list.layoutInfo.totalItemsCount - 4 } }
     LaunchedEffect(nearEnd) { if (nearEnd) vm.more() }
 
-    val shownNow = shown(ui, computers.isNotEmpty())
+    val now = shown(ui, computers.isNotEmpty())
+    // An answer quicker than a moment never flashes the rows' shapes: what was shown stays meanwhile.
+    val longLoad = settled(now == Shown.Loading, afterMs = 200)
+    val shownNow = heldWhile(now == Shown.Loading && !longLoad, now)
     val name = ui.computerName ?: stringResource(R.string.search_your_computer)
     // Which computer is searched: named in the subtitle whatever the state.
     val where = (ui.computerName ?: computers.firstOrNull { it.caSha256 == vm.computer() }?.name)
@@ -111,18 +124,25 @@ fun SearchScreen(openResult: (String, String) -> Unit, openTorrent: (String, Boo
         state = list,
         bottomSpace = FloatingBarSpace,
     ) {
+        // The paired computers not read yet (the app's first moments): nothing to say yet, not "pair one".
+        if (!loaded) return@LargeTitleScreen
         if (shownNow == Shown.NoComputer) {
             item(key = "none") {
                 EmptyState(
                     stringResource(R.string.search_needs_computer_title),
                     stringResource(R.string.search_needs_computer_text),
+                    scene = Scene.COMPUTER,
                     action = { PillButton(stringResource(R.string.action_pair), onClick = openPair) },
                 )
             }
             return@LargeTitleScreen
         }
         item(key = "box") {
-            SearchBox(ui.query, vm::setQuery, onSearch = vm::search, onFilters = { filters = !filters })
+            SearchBox(
+                ui.query, vm::setQuery, onSearch = vm::search, onFilters = { filters = !filters },
+                // New words over the results shown: they stay until the new ones come, the box at work.
+                renewing = ui.loading && ui.hits.isNotEmpty() && ui.loadingPage == 1,
+            )
         }
         if (computers.size > 1) {
             item(key = "computers") {
@@ -143,32 +163,46 @@ fun SearchScreen(openResult: (String, String) -> Unit, openTorrent: (String, Boo
             Shown.NoComputer, Shown.Results -> {}
             is Shown.Off -> item(key = "off") { OffState(s.asked, name, vm::askOn) }
             Shown.Old -> item(key = "old") {
-                EmptyState(stringResource(R.string.search_old_title), stringResource(R.string.search_old_text))
+                EmptyState(stringResource(R.string.search_old_title), stringResource(R.string.search_old_text), scene = Scene.COMPUTER)
             }
             is Shown.Away -> item(key = "away") {
                 EmptyState(
-                    stringResource(R.string.search_away_title, name), failureText(s.failure),
+                    stringResource(R.string.search_away_title, name),
+                    // Asked again by itself: said once (busy's own words already say "Trying again").
+                    failureText(s.failure) + if (s.retrying && s.failure != Failure.BUSY) "\n\n" + stringResource(R.string.search_asking_again) else "",
+                    scene = Scene.COMPUTER,
+                    waiting = s.retrying,
                     action = { SoftButton(stringResource(R.string.action_try_again), onClick = vm::search) },
                 )
             }
             is Shown.Failed -> item(key = "fail") {
                 EmptyState(
                     stringResource(R.string.search_failed_title), failureText(s.failure),
+                    scene = Scene.SEARCH,
                     action = { SoftButton(stringResource(R.string.action_try_again), onClick = vm::search) },
                 )
             }
             Shown.LookingUp -> item(key = "lookup") {
-                EmptyState(stringResource(R.string.search_looking_up_title), stringResource(R.string.search_looking_up_text))
+                EmptyState(stringResource(R.string.search_looking_up_title), stringResource(R.string.search_looking_up_text), scene = Scene.SEARCH, waiting = true)
             }
             Shown.LookupFailed -> item(key = "lookup-none") {
                 EmptyState(
                     stringResource(R.string.search_lookup_failed_title), stringResource(R.string.search_lookup_failed_text),
+                    scene = Scene.SEARCH,
                     action = { SoftButton(stringResource(R.string.action_try_again), onClick = vm::search) },
                 )
             }
-            Shown.Loading -> items(6) { i -> CardSegment(i, 6) { Skeleton() } }
+            Shown.Loading -> {
+                item(key = "asking") { AskingLine(name, Modifier.animateItem()) }
+                items(SKELETON_HITS) { i -> CardSegment(i, SKELETON_HITS, Modifier.animateItem()) { SkeletonHit(index = i) } }
+            }
             is Shown.Empty -> item(key = "empty") {
-                EmptyState(stringResource(R.string.search_empty_title, name), stateText(s.state, name))
+                EmptyState(
+                    stringResource(R.string.search_empty_title, name), stateText(s.state, name),
+                    scene = Scene.SEARCH,
+                    // Its look for torrents at work: the comet goes round while it collects.
+                    waiting = s.state == "starting" || s.state == "crawling",
+                )
             }
             is Shown.Nothing -> item(key = "nothing") {
                 val growth = if (s.perHour > 0) {
@@ -183,6 +217,8 @@ fun SearchScreen(openResult: (String, String) -> Unit, openTorrent: (String, Boo
                         s.lookingMore?.let { pluralStringResource(R.plurals.search_looking_more, it, it) } ?: stringResource(R.string.search_nothing_text),
                         if (s.state == "off") stringResource(R.string.search_nothing_off) else "",
                     ).filter { it.isNotEmpty() }.joinToString("\n\n"),
+                    scene = Scene.SEARCH,
+                    waiting = s.lookingMore != null,
                     action = if (s.lookingMore == null) {
                         { SoftButton(stringResource(R.string.action_search_now), onClick = vm::lookMore) }
                     } else {
@@ -191,49 +227,69 @@ fun SearchScreen(openResult: (String, String) -> Unit, openTorrent: (String, Boo
                 )
             }
             Shown.Hint -> item(key = "hint") {
-                EmptyState(stringResource(R.string.search_hint_title), stringResource(R.string.search_hint_text))
+                EmptyState(stringResource(R.string.search_hint_title), stringResource(R.string.search_hint_text), scene = Scene.SEARCH)
             }
         }
+        // The next page asked for: its first row's shape ends the card while it comes.
+        val more = ui.loading && ui.hits.isNotEmpty() && ui.loadingPage > 1
+        val rows = ui.hits.size + if (more) 1 else 0
         itemsIndexed(ui.hits, key = { _, h -> h.hash }) { i, h ->
-            CardSegment(i, ui.hits.size) {
+            CardSegment(i, rows, Modifier.animateItem()) {
                 HitRow(h, fmt) { vm.computer()?.let { openResult(it, h.hash) } }
             }
         }
-        if (ui.loading && ui.hits.isNotEmpty()) item(key = "more") { Skeleton(Modifier.padding(horizontal = 12.dp)) }
+        if (more) item(key = "more") { CardSegment(rows - 1, rows, Modifier.animateItem()) { SkeletonHit(index = ui.hits.size) } }
     }
 }
 
-private fun androidx.compose.foundation.lazy.LazyListScope.items(n: Int, content: @Composable (Int) -> Unit) =
+/** How many result rows' shapes show while the first page comes (about a screen of them). */
+private const val SKELETON_HITS = 6
+
+private fun androidx.compose.foundation.lazy.LazyListScope.items(n: Int, content: @Composable androidx.compose.foundation.lazy.LazyItemScope.(Int) -> Unit) =
     repeat(n) { i -> item(key = "skeleton-$i") { content(i) } }
 
+/** Over the rows' shapes while the first page comes: who is asked (TalkBack says it too). */
 @Composable
-private fun SearchBox(query: String, onQuery: (String) -> Unit, onSearch: () -> Unit, onFilters: () -> Unit) {
+internal fun AskingLine(name: String, modifier: Modifier = Modifier) {
+    Text(
+        stringResource(R.string.search_asking, name),
+        style = MaterialTheme.typography.bodyMedium,
+        color = Ddm.colors.textSecondary,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Readable.then(modifier).padding(horizontal = 28.dp, vertical = 8.dp).semantics { liveRegion = LiveRegionMode.Polite },
+    )
+}
+
+@Composable
+internal fun SearchBox(query: String, onQuery: (String) -> Unit, onSearch: () -> Unit, onFilters: () -> Unit, renewing: Boolean = false) {
     val c = Ddm.colors
-    Row(
-        Readable.padding(horizontal = 12.dp, vertical = 6.dp).clip(CircleShape).background(c.card).padding(start = 18.dp, end = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(Icons.Rounded.Search, contentDescription = null, tint = c.textSecondary)
-        Spacer(Modifier.width(10.dp))
-        Box(Modifier.weight(1f).padding(vertical = 16.dp)) {
-            if (query.isEmpty()) Text(stringResource(R.string.search_box_hint), color = c.textSecondary, style = MaterialTheme.typography.bodyLarge)
-            BasicTextField(
-                value = query,
-                onValueChange = onQuery,
-                singleLine = true,
-                textStyle = MaterialTheme.typography.bodyLarge.copy(color = c.text),
-                cursorBrush = SolidColor(c.accent),
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                keyboardActions = KeyboardActions(onSearch = { onSearch() }),
-                modifier = Modifier.fillMaxWidth().testTag("search-box"),
-            )
+    Box(Readable.padding(horizontal = 12.dp, vertical = 6.dp).clip(CircleShape).background(c.card)) {
+        Row(Modifier.padding(start = 18.dp, end = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Rounded.Search, contentDescription = null, tint = c.textSecondary)
+            Spacer(Modifier.width(10.dp))
+            Box(Modifier.weight(1f).padding(vertical = 16.dp)) {
+                if (query.isEmpty()) Text(stringResource(R.string.search_box_hint), color = c.textSecondary, style = MaterialTheme.typography.bodyLarge)
+                BasicTextField(
+                    value = query,
+                    onValueChange = onQuery,
+                    singleLine = true,
+                    textStyle = MaterialTheme.typography.bodyLarge.copy(color = c.text),
+                    cursorBrush = SolidColor(c.accent),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                    keyboardActions = KeyboardActions(onSearch = { onSearch() }),
+                    modifier = Modifier.fillMaxWidth().testTag("search-box"),
+                )
+            }
+            if (query.isNotEmpty()) {
+                Icon(Icons.Rounded.Close, stringResource(R.string.action_clear), tint = c.textSecondary,
+                    modifier = Modifier.clip(CircleShape).clickable { onQuery("") }.padding(10.dp))
+            }
+            Icon(Icons.Rounded.Tune, stringResource(R.string.search_filters), tint = c.accent,
+                modifier = Modifier.clip(CircleShape).clickable(onClick = onFilters).padding(10.dp))
         }
-        if (query.isNotEmpty()) {
-            Icon(Icons.Rounded.Close, stringResource(R.string.action_clear), tint = c.textSecondary,
-                modifier = Modifier.clip(CircleShape).clickable { onQuery("") }.padding(10.dp))
-        }
-        Icon(Icons.Rounded.Tune, stringResource(R.string.search_filters), tint = c.accent,
-            modifier = Modifier.clip(CircleShape).clickable(onClick = onFilters).padding(10.dp))
+        // The comet along the box's foot while the new words' results come.
+        if (renewing) CometProgress(null, Flow.RUNNING, Modifier.align(Alignment.BottomCenter).padding(horizontal = 26.dp, vertical = 4.dp), height = 2.dp)
     }
 }
 
@@ -261,7 +317,7 @@ private fun Filters(ui: SearchUi, vm: SearchViewModel) {
 }
 
 @Composable
-private fun HitRow(h: Hit, fmt: ke.co.kavangi.dannex.core.Formats, onClick: () -> Unit) {
+internal fun HitRow(h: Hit, fmt: ke.co.kavangi.dannex.core.Formats, onClick: () -> Unit) {
     val c = Ddm.colors
     Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 18.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
         KindIcon(h.name, torrent = h.files > 1)
@@ -311,6 +367,9 @@ private fun OffState(asked: AskOn, name: String, askOn: () -> Unit) {
     EmptyState(
         stringResource(R.string.search_off_on, name),
         text,
+        scene = Scene.COMPUTER,
+        // The computer asked, then its person: the comet goes round it until the search is on.
+        waiting = asked == AskOn.ASKING || asked == AskOn.ASKED,
         action = when (asked) {
             AskOn.NOT_ASKED, AskOn.FAILED -> {
                 { PillButton(stringResource(R.string.search_ask_on, name), onClick = askOn) }

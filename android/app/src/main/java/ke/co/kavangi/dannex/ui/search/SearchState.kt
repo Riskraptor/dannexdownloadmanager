@@ -28,8 +28,11 @@ sealed interface Shown {
     /** The computer's DDM has no torrent search (older). */
     data object Old : Shown
 
-    /** The computer isn't there (asleep, another network, DDM closed or busy). */
-    data class Away(val failure: Failure) : Shown
+    /**
+     * The computer isn't there (asleep, another network, DDM closed or busy). [retrying]: DDM
+     * asks it again by itself in a moment (busy, or out of reach a moment): it says so and waits.
+     */
+    data class Away(val failure: Failure, val retrying: Boolean = false) : Shown
 
     /** Anything else that failed: what, and Try again. */
     data class Failed(val failure: Failure) : Shown
@@ -56,7 +59,7 @@ fun shown(ui: SearchUi, hasComputers: Boolean): Shown {
         !hasComputers -> Shown.NoComputer
         f == Failure.SEARCH_OFF -> Shown.Off(ui.askOn)
         f == Failure.NOT_SUPPORTED -> Shown.Old
-        f != null && f in AWAY -> Shown.Away(f)
+        f != null && f in AWAY -> Shown.Away(f, ui.retrying)
         f != null -> Shown.Failed(f)
         ui.lookup == Lookup.LOOKING -> Shown.LookingUp
         ui.lookup == Lookup.NOT_FOUND -> Shown.LookupFailed

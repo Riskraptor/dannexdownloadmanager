@@ -261,17 +261,15 @@ fun DdmSwitch(checked: Boolean, onChange: ((Boolean) -> Unit)?, enabled: Boolean
     )
 }
 
-/** A calm rounded progress bar (a place in a video, free space); indeterminate when [progress] is null. */
+/**
+ * A calm rounded progress bar (a place in a video, free space). While [progress] isn't known
+ * (null): the comet crossing it, as on every bar of DDM's whose end isn't known.
+ */
 @Composable
 fun Progress(progress: Float?, modifier: Modifier = Modifier, color: Color = Ddm.colors.amber) {
     val c = Ddm.colors
     if (progress == null) {
-        LinearProgressIndicator(
-            modifier = modifier.fillMaxWidth().height(5.dp).clip(CircleShape),
-            color = color,
-            trackColor = c.track,
-            strokeCap = StrokeCap.Round,
-        )
+        CometProgress(null, Flow.RUNNING, modifier, height = 5.dp)
     } else {
         val p by animateFloatAsState(progress.coerceIn(0f, 1f), spring(stiffness = 300f), label = "progress")
         LinearProgressIndicator(
@@ -302,13 +300,18 @@ fun ActionIcon(icon: ImageVector, label: String, enabled: Boolean = true, tint: 
     }
 }
 
-/** An empty list's page: a small night scene ([scene]), what is missing, what to do. */
+/**
+ * An empty list's page: a small night scene ([scene]), what is missing, what to do. [waiting]:
+ * the page says what is being waited for (a computer asked, a torrent looked up), and its comet
+ * goes round the scene's thing.
+ */
 @Composable
 fun EmptyState(
     title: String,
     text: String,
     modifier: Modifier = Modifier,
     scene: Scene = Scene.PHONE,
+    waiting: Boolean = false,
     action: (@Composable () -> Unit)? = null,
 ) {
     Column(
@@ -316,7 +319,7 @@ fun EmptyState(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        CometScene(scene, size = 156.dp)
+        CometScene(scene, size = 156.dp, waiting = waiting)
         Spacer(Modifier.height(2.dp))
         Text(title, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
         Text(text, style = MaterialTheme.typography.bodyMedium, color = Ddm.colors.textSecondary, textAlign = TextAlign.Center)

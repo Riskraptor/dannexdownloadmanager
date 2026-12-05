@@ -81,6 +81,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.size
 
+/** How many download rows' shapes show while the lists are read. */
+private const val LOADING_ROWS = 4
+
 /** The Phone tab: downloads and torrents on this phone, the running ones first in mind. */
 @Composable
 fun PhoneScreen(
@@ -131,8 +134,12 @@ fun PhoneScreen(
     val subtitle = when {
         ui.running > 0 -> pluralStringResource(R.plurals.running_count, ui.running, ui.running) + " · " + fmt.speed(ui.speed)
         ui.all > 0 -> pluralStringResource(R.plurals.items_count, ui.all, ui.all)
+        !ui.loaded -> null
         else -> stringResource(R.string.phone_subtitle_empty)
     }
+    // The lists not read yet (the app's first moments): their rows' shapes if it lasts, never
+    // "Nothing downloading" for a moment.
+    val slowRead = settled(!ui.loaded, afterMs = 250)
 
     // Wide screens (tablets, unfolded phones, landscape): the details beside the list.
     val wide = windowWidth() == Width.EXPANDED
@@ -251,7 +258,13 @@ fun PhoneScreen(
                     }
                 }
             }
-            if (ui.entries.isEmpty()) {
+            if (!ui.loaded) {
+                if (slowRead) {
+                    items(LOADING_ROWS, key = { "loading-$it" }) { i ->
+                        CardSegment(i, LOADING_ROWS, Modifier.animateItem()) { ke.co.kavangi.dannex.ui.oneui.SkeletonRow() }
+                    }
+                }
+            } else if (ui.entries.isEmpty()) {
                 item(key = "empty") {
                     EmptyState(
                         title = stringResource(if (ui.all == 0) R.string.empty_phone_title else R.string.empty_filter_title),

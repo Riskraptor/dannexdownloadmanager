@@ -12,19 +12,14 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -47,7 +42,9 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.progressBarRangeInfo
@@ -127,11 +124,14 @@ fun CometProgress(
             val r = CornerRadius(h / 2, h / 2)
             drawRoundRect(track, cornerRadius = r)
             if (progress == null && flow == Flow.RUNNING) {
-                // Its size unknown: a comet crossing the bar.
+                // Its size unknown: a comet crossing the bar, coming in at its start and going out at
+                // its end (held to the bar's length; its glow keeps its height).
                 val w = size.width * 0.38f
                 val x = -w + (size.width + w) * phase
-                drawRoundRect(c.cometTail(x, x + w), topLeft = Offset(x, 0f), size = Size(w, h), cornerRadius = r)
-                head(c, Offset(x + w - h / 2, h / 2), h)
+                clipRect(0f, -h * 4, size.width, h * 5) {
+                    drawRoundRect(c.cometTail(x, x + w), topLeft = Offset(x, 0f), size = Size(w, h), cornerRadius = r)
+                    cometHead(c, Offset(x + w - h / 2, h / 2), h)
+                }
                 return@mirrored
             }
             val fill = (size.width * p).coerceAtLeast(if (p > 0f) h else 0f)
@@ -148,7 +148,7 @@ fun CometProgress(
                             size = Size(fill, h),
                             cornerRadius = r,
                         )
-                        head(c, Offset(fill - h / 2, h / 2), h)
+                        cometHead(c, Offset(fill - h / 2, h / 2), h)
                     }
                 }
                 Flow.WAITING -> drawRoundRect(c.textSecondary.copy(alpha = breath * 0.6f), size = Size(fill, h), cornerRadius = r)
@@ -164,7 +164,7 @@ private fun DdmColors.cometTail(from: Float, to: Float) =
     Brush.horizontalGradient(listOf(ember.copy(alpha = 0.35f), ember, amber, head), startX = from, endX = to.coerceAtLeast(from + 1f))
 
 /** The comet's head: a cream point in its own glow. */
-private fun DrawScope.head(c: DdmColors, at: Offset, h: Float) {
+internal fun DrawScope.cometHead(c: DdmColors, at: Offset, h: Float) {
     drawCircle(Brush.radialGradient(listOf(c.head.copy(alpha = 0.85f), c.amber.copy(alpha = 0.25f), Color.Transparent), at, h * 1.9f), h * 1.9f, at)
     drawCircle(c.head, h * 0.62f, at)
 }
@@ -211,69 +211,6 @@ fun Modifier.spark(play: Boolean, color: Color? = null): Modifier = composed {
     }
 }
 
-/* ---------------------------------------------------------------- loading: content-shaped skeletons */
-
-/** Where the shimmer is now (one sweep shared by every skeleton on screen). */
-@Composable
-private fun shimmerPhase(): Float {
-    if (reducedMotion()) return 0.5f
-    val t = rememberInfiniteTransition(label = "shimmer")
-    val v by t.animateFloat(-0.4f, 1.4f, infiniteRepeatable(tween(1_400, easing = LinearEasing)), label = "shimmer-x")
-    return v
-}
-
-/** A block of a skeleton: the content's shape, with a soft light sweeping over it. */
-@Composable
-fun Bone(modifier: Modifier, shape: androidx.compose.ui.graphics.Shape = CircleShape) {
-    val c = Ddm.colors
-    val x = shimmerPhase()
-    val shine = if (c.dark) Color.White.copy(alpha = 0.07f) else Color.White.copy(alpha = 0.7f)
-    Box(
-        modifier.clip(shape).drawBehind {
-            drawRect(c.track)
-            val w = size.width
-            drawRect(Brush.horizontalGradient(listOf(Color.Transparent, shine, Color.Transparent), w * x - w * 0.5f, w * x + w * 0.5f))
-        },
-    )
-}
-
-/** A download row while the list loads: its kind's square, its name, its bar, its line. */
-@Composable
-fun SkeletonRow(modifier: Modifier = Modifier, bar: Boolean = true) {
-    Row(modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, top = 14.dp, bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-        Bone(Modifier.size(46.dp), RoundedCornerShape(15.dp))
-        Spacer(Modifier.width(14.dp))
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-            Bone(Modifier.fillMaxWidth(0.78f).height(13.dp))
-            if (bar) Bone(Modifier.fillMaxWidth().height(6.dp))
-            Bone(Modifier.fillMaxWidth(0.46f).height(10.dp))
-        }
-    }
-}
-
-/** A computer's card while it is asked: its picture, name, state and figures. */
-@Composable
-fun SkeletonComputer(modifier: Modifier = Modifier) {
-    Column(Readable.then(modifier).padding(horizontal = 12.dp, vertical = 6.dp)) {
-        Column(
-            Modifier.fillMaxWidth().clip(ke.co.kavangi.dannex.ui.theme.CardShape).background(Ddm.colors.card).padding(18.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Bone(Modifier.size(52.dp), RoundedCornerShape(17.dp))
-                Spacer(Modifier.width(14.dp))
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Bone(Modifier.width(150.dp).height(14.dp))
-                    Bone(Modifier.width(110.dp).height(10.dp))
-                }
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                repeat(3) { Bone(Modifier.weight(1f).height(44.dp), RoundedCornerShape(14.dp)) }
-            }
-        }
-    }
-}
-
 /* ---------------------------------------------------------------- empty states: the night scenes */
 
 /** What an empty screen's scene shows under the comet. */
@@ -282,15 +219,20 @@ enum class Scene { PHONE, COMPUTER, PLAY, SEARCH, SEND, DONE }
 /**
  * A small night scene for an empty screen or a moment: a round of night sky with its stars, the
  * comet crossing it towards the thing the screen is about. Its stars twinkle (unless the person
- * asked for no animations).
+ * asked for no animations). [waiting]: something is being waited for there (a computer asked, a
+ * torrent looked up): the thing sits in the middle and the comet goes round it, passing behind
+ * it and in front of it, on a tilted ring.
  */
 @Composable
-fun CometScene(scene: Scene, modifier: Modifier = Modifier, size: Dp = 148.dp) {
+fun CometScene(scene: Scene, modifier: Modifier = Modifier, size: Dp = 148.dp, waiting: Boolean = false) {
     val c = Ddm.colors
     val still = reducedMotion()
     val t = rememberInfiniteTransition(label = "scene")
     val twinkle by if (still) remember { androidx.compose.runtime.mutableFloatStateOf(0.5f) } else {
         t.animateFloat(0f, 1f, infiniteRepeatable(tween(2_800, easing = LinearEasing), RepeatMode.Reverse), label = "twinkle")
+    }
+    val orbit by if (still || !waiting) remember { androidx.compose.runtime.mutableFloatStateOf(0.12f) } else {
+        t.animateFloat(0f, 1f, infiniteRepeatable(tween(2_600, easing = LinearEasing)), label = "orbit")
     }
     Canvas(modifier.size(size)) {
         val s = this.size.minDimension
@@ -305,65 +247,110 @@ fun CometScene(scene: Scene, modifier: Modifier = Modifier, size: Dp = 148.dp) {
             val a = 0.35f + 0.5f * (if (i % 2 == 0) twinkle else 1f - twinkle)
             drawCircle(c.onSky.copy(alpha = a), (if (i % 3 == 0) 2.2f else 1.5f).dp.toPx(), Offset(s * x, s * y))
         }
-        // The comet, from the upper start towards the thing below.
-        val headAt = Offset(s * 0.60f, s * 0.44f)
-        val tail = Path().apply {
-            moveTo(s * 0.17f, s * 0.20f)
-            quadraticTo(s * 0.36f, s * 0.26f, headAt.x - s * 0.02f, headAt.y - s * 0.035f)
-            lineTo(headAt.x + s * 0.02f, headAt.y + s * 0.035f)
-            quadraticTo(s * 0.34f, s * 0.36f, s * 0.17f, s * 0.20f)
-            close()
+        if (!waiting) {
+            // The comet, from the upper start towards the thing below.
+            val headAt = Offset(s * 0.60f, s * 0.44f)
+            val tail = Path().apply {
+                moveTo(s * 0.17f, s * 0.20f)
+                quadraticTo(s * 0.36f, s * 0.26f, headAt.x - s * 0.02f, headAt.y - s * 0.035f)
+                lineTo(headAt.x + s * 0.02f, headAt.y + s * 0.035f)
+                quadraticTo(s * 0.34f, s * 0.36f, s * 0.17f, s * 0.20f)
+                close()
+            }
+            drawPath(tail, Brush.linearGradient(listOf(c.ember.copy(alpha = 0f), c.ember, c.amber), Offset(s * 0.17f, s * 0.20f), headAt))
+            drawCircle(Brush.radialGradient(listOf(c.head, c.amber.copy(alpha = 0.35f), Color.Transparent), headAt, s * 0.11f), s * 0.11f, headAt)
+            drawCircle(c.head, s * 0.045f, headAt)
+            thing(scene, s, c)
+            return@Canvas
         }
-        drawPath(tail, Brush.linearGradient(listOf(c.ember.copy(alpha = 0f), c.ember, c.amber), Offset(s * 0.17f, s * 0.20f), headAt))
-        drawCircle(Brush.radialGradient(listOf(c.head, c.amber.copy(alpha = 0.35f), Color.Transparent), headAt, s * 0.11f), s * 0.11f, headAt)
-        drawCircle(c.head, s * 0.045f, headAt)
-        // The thing.
-        val ink = c.onSky
-        val stroke = Stroke(width = s * 0.026f, cap = StrokeCap.Round)
-        val o = Offset(s * 0.56f, s * 0.58f)
-        when (scene) {
-            Scene.PHONE -> {
-                drawRoundRect(ink, Offset(o.x, o.y), Size(s * 0.17f, s * 0.27f), CornerRadius(s * 0.035f), style = stroke)
-                arrowDown(ink, Offset(o.x + s * 0.085f, o.y + s * 0.06f), s * 0.12f, stroke.width)
-            }
-            Scene.COMPUTER, Scene.SEND -> {
-                val m = Offset(s * 0.47f, s * 0.60f)
-                drawRoundRect(ink, m, Size(s * 0.30f, s * 0.19f), CornerRadius(s * 0.025f), style = stroke)
-                drawLine(ink, Offset(m.x + s * 0.15f, m.y + s * 0.19f), Offset(m.x + s * 0.15f, m.y + s * 0.25f), stroke.width, StrokeCap.Round)
-                drawLine(ink, Offset(m.x + s * 0.08f, m.y + s * 0.25f), Offset(m.x + s * 0.22f, m.y + s * 0.25f), stroke.width, StrokeCap.Round)
-                if (scene == Scene.SEND) arrowDown(ink, Offset(m.x + s * 0.15f, m.y + s * 0.03f), s * 0.11f, stroke.width)
-            }
-            Scene.PLAY -> {
-                val pc = Offset(s * 0.64f, s * 0.68f)
-                drawCircle(ink, s * 0.13f, pc, style = stroke)
-                drawPath(
-                    Path().apply {
-                        moveTo(pc.x - s * 0.035f, pc.y - s * 0.06f)
-                        lineTo(pc.x + s * 0.065f, pc.y)
-                        lineTo(pc.x - s * 0.035f, pc.y + s * 0.06f)
-                        close()
-                    },
-                    ink,
-                )
-            }
-            Scene.SEARCH -> {
-                val g = Offset(s * 0.62f, s * 0.66f)
-                drawCircle(ink, s * 0.10f, g, style = stroke)
-                drawLine(ink, Offset(g.x + s * 0.07f, g.y + s * 0.07f), Offset(g.x + s * 0.15f, g.y + s * 0.15f), stroke.width * 1.3f, StrokeCap.Round)
-            }
-            Scene.DONE -> {
-                val d = Offset(s * 0.64f, s * 0.68f)
-                drawCircle(c.good, s * 0.13f, d)
-                drawPath(
-                    Path().apply {
-                        moveTo(d.x - s * 0.06f, d.y)
-                        lineTo(d.x - s * 0.015f, d.y + s * 0.045f)
-                        lineTo(d.x + s * 0.065f, d.y - s * 0.05f)
-                    },
-                    c.sky,
-                    style = Stroke(width = s * 0.03f, cap = StrokeCap.Round),
-                )
-            }
+        // The thing in the middle, the comet round it: behind it on the far half of its ring.
+        val angle = orbit * 2f * Math.PI.toFloat()
+        val near = sin(angle) > 0f
+        if (!near) orbiting(c, s, angle)
+        val (fx, fy) = thingCentre(scene)
+        translate(s * (0.5f - fx), s * (0.5f - fy)) { thing(scene, s, c) }
+        if (near) orbiting(c, s, angle)
+    }
+}
+
+/** Where the comet is on its ring at [angle]: an ellipse round the scene's middle, tilted up to the end. */
+private fun ringAt(s: Float, angle: Float): Offset {
+    val x = s * 0.35f * cos(angle)
+    val y = s * 0.12f * sin(angle)
+    val tilt = -0.28f
+    return Offset(s / 2 + x * cos(tilt) - y * sin(tilt), s / 2 + x * sin(tilt) + y * cos(tilt))
+}
+
+/** The comet going round: its tail along the ring behind it, thinning; bigger on the near half. */
+private fun DrawScope.orbiting(c: DdmColors, s: Float, angle: Float) {
+    val depth = 0.78f + 0.22f * sin(angle)
+    val parts = 18
+    val step = 0.09f
+    for (k in parts - 1 downTo 0) {
+        val f = k / parts.toFloat()
+        val tint = androidx.compose.ui.graphics.lerp(c.amber, c.ember, f).copy(alpha = (1f - f) * 0.95f)
+        drawLine(tint, ringAt(s, angle - k * step), ringAt(s, angle - (k + 1) * step), s * 0.034f * (1f - f * 0.8f) * depth, StrokeCap.Round)
+    }
+    val headAt = ringAt(s, angle)
+    drawCircle(Brush.radialGradient(listOf(c.head, c.amber.copy(alpha = 0.35f), Color.Transparent), headAt, s * 0.10f * depth), s * 0.10f * depth, headAt)
+    drawCircle(c.head, s * 0.042f * depth, headAt)
+}
+
+/** The middle of the thing [scene] draws, as fractions of the scene. */
+private fun thingCentre(scene: Scene): Pair<Float, Float> = when (scene) {
+    Scene.PHONE -> 0.645f to 0.715f
+    Scene.COMPUTER, Scene.SEND -> 0.62f to 0.725f
+    Scene.PLAY, Scene.DONE -> 0.64f to 0.68f
+    Scene.SEARCH -> 0.645f to 0.685f
+}
+
+/** The thing the screen is about, in the scene's lower end. */
+private fun DrawScope.thing(scene: Scene, s: Float, c: DdmColors) {
+    val ink = c.onSky
+    val stroke = Stroke(width = s * 0.026f, cap = StrokeCap.Round)
+    val o = Offset(s * 0.56f, s * 0.58f)
+    when (scene) {
+        Scene.PHONE -> {
+            drawRoundRect(ink, Offset(o.x, o.y), Size(s * 0.17f, s * 0.27f), CornerRadius(s * 0.035f), style = stroke)
+            arrowDown(ink, Offset(o.x + s * 0.085f, o.y + s * 0.06f), s * 0.12f, stroke.width)
+        }
+        Scene.COMPUTER, Scene.SEND -> {
+            val m = Offset(s * 0.47f, s * 0.60f)
+            drawRoundRect(ink, m, Size(s * 0.30f, s * 0.19f), CornerRadius(s * 0.025f), style = stroke)
+            drawLine(ink, Offset(m.x + s * 0.15f, m.y + s * 0.19f), Offset(m.x + s * 0.15f, m.y + s * 0.25f), stroke.width, StrokeCap.Round)
+            drawLine(ink, Offset(m.x + s * 0.08f, m.y + s * 0.25f), Offset(m.x + s * 0.22f, m.y + s * 0.25f), stroke.width, StrokeCap.Round)
+            if (scene == Scene.SEND) arrowDown(ink, Offset(m.x + s * 0.15f, m.y + s * 0.03f), s * 0.11f, stroke.width)
+        }
+        Scene.PLAY -> {
+            val pc = Offset(s * 0.64f, s * 0.68f)
+            drawCircle(ink, s * 0.13f, pc, style = stroke)
+            drawPath(
+                Path().apply {
+                    moveTo(pc.x - s * 0.035f, pc.y - s * 0.06f)
+                    lineTo(pc.x + s * 0.065f, pc.y)
+                    lineTo(pc.x - s * 0.035f, pc.y + s * 0.06f)
+                    close()
+                },
+                ink,
+            )
+        }
+        Scene.SEARCH -> {
+            val g = Offset(s * 0.62f, s * 0.66f)
+            drawCircle(ink, s * 0.10f, g, style = stroke)
+            drawLine(ink, Offset(g.x + s * 0.07f, g.y + s * 0.07f), Offset(g.x + s * 0.15f, g.y + s * 0.15f), stroke.width * 1.3f, StrokeCap.Round)
+        }
+        Scene.DONE -> {
+            val d = Offset(s * 0.64f, s * 0.68f)
+            drawCircle(c.good, s * 0.13f, d)
+            drawPath(
+                Path().apply {
+                    moveTo(d.x - s * 0.06f, d.y)
+                    lineTo(d.x - s * 0.015f, d.y + s * 0.045f)
+                    lineTo(d.x + s * 0.065f, d.y - s * 0.05f)
+                },
+                c.sky,
+                style = Stroke(width = s * 0.03f, cap = StrokeCap.Round),
+            )
         }
     }
 }
@@ -390,17 +377,18 @@ fun StageTrack(stops: List<String>, at: Int, failed: Boolean = false, modifier: 
     val pulse by if (still || failed || at >= stops.size) remember { androidx.compose.runtime.mutableFloatStateOf(1f) } else {
         t.animateFloat(0.55f, 1f, infiniteRepeatable(tween(900), RepeatMode.Reverse), label = "stage-pulse")
     }
+    // The line passed grows to the next stop when one is reached (never jumps there).
+    val reached by animateFloatAsState(at.coerceIn(0, stops.size - 1).toFloat(), tween(650, easing = FastOutSlowInEasing), label = "stage-reached")
     Row(
         modifier.fillMaxWidth().drawBehind {
             val n = stops.size
             val y = 7.dp.toPx()
-            fun cx(i: Int): Float {
+            fun cx(i: Float): Float {
                 val x = size.width * (i + 0.5f) / n
                 return if (layoutDirection == LayoutDirection.Rtl) size.width - x else x
             }
-            drawLine(c.track, Offset(cx(0), y), Offset(cx(n - 1), y), 3.dp.toPx(), StrokeCap.Round)
-            val reached = at.coerceIn(0, n - 1)
-            if (reached > 0) drawLine(c.plum, Offset(cx(0), y), Offset(cx(reached), y), 3.dp.toPx(), StrokeCap.Round)
+            drawLine(c.track, Offset(cx(0f), y), Offset(cx(n - 1f), y), 3.dp.toPx(), StrokeCap.Round)
+            if (reached > 0f) drawLine(c.plum, Offset(cx(0f), y), Offset(cx(reached), y), 3.dp.toPx(), StrokeCap.Round)
         },
     ) {
         stops.forEachIndexed { i, label ->

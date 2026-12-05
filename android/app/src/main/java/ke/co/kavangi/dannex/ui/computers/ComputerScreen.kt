@@ -67,8 +67,11 @@ import ke.co.kavangi.dannex.ui.oneui.OneRow
 import ke.co.kavangi.dannex.ui.oneui.PillButton
 import ke.co.kavangi.dannex.ui.oneui.Progress
 import ke.co.kavangi.dannex.ui.oneui.Readable
+import ke.co.kavangi.dannex.ui.oneui.Bone
 import ke.co.kavangi.dannex.ui.oneui.SectionHeader
 import ke.co.kavangi.dannex.ui.oneui.Sheet
+import ke.co.kavangi.dannex.ui.oneui.SkeletonFigures
+import ke.co.kavangi.dannex.ui.oneui.SkeletonRow
 import ke.co.kavangi.dannex.ui.oneui.SoftButton
 import ke.co.kavangi.dannex.ui.phone.AddSheet
 import ke.co.kavangi.dannex.ui.phone.KindIcon
@@ -78,6 +81,9 @@ import ke.co.kavangi.dannex.ui.rememberGraph
 import ke.co.kavangi.dannex.ui.oneui.neverShrink
 import ke.co.kavangi.dannex.ui.oneui.settled
 import ke.co.kavangi.dannex.ui.theme.Ddm
+
+/** How many download rows' shapes show while a computer's first list comes. */
+private const val LOADING_ROWS = 4
 
 /** The status as DDM's own list shows it (the desktop's words). */
 @Composable
@@ -120,6 +126,7 @@ fun ComputerScreen(id: String, onBack: () -> Unit, openPair: () -> Unit, openSen
         return
     }
     val l = st.list
+    val lasting = settled(st.link != Link.CONNECTED)
     LargeTitleScreen(
         title = st.computer.name,
         subtitle = buildList {
@@ -163,11 +170,28 @@ fun ComputerScreen(id: String, onBack: () -> Unit, openPair: () -> Unit, openSen
                         if (st.link == Link.OFFLINE) Text(linkText(st), style = MaterialTheme.typography.bodySmall)
                     }
                 }
-                if (st.link == Link.CONNECTED) ComputerFigures(st, fmt, downloads = 0) else ComputerFix(st, onRetry = { vm.retry() }, onPair = openPair)
+                when {
+                    st.link == Link.CONNECTED || (!lasting && l != null) -> ComputerFigures(st, fmt, downloads = 0)
+                    !lasting -> SkeletonFigures(Modifier.padding(horizontal = 16.dp))
+                    else -> ComputerFix(st, onRetry = { vm.retry() }, onPair = openPair, lasting = lasting)
+                }
                 Spacer(Modifier.height(16.dp))
             }
         }
-        if (l == null) return@LargeTitleScreen
+        if (l == null) {
+            // Its first answer coming: its list's shape (the filters, the downloads), not a blank.
+            if (!lasting) {
+                item(key = "loading-filters") {
+                    Row(Readable.padding(horizontal = 16.dp, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf(48.dp, 92.dp, 64.dp).forEach { w -> Bone(Modifier.width(w).height(32.dp)) }
+                    }
+                }
+                items(LOADING_ROWS, key = { "loading-$it" }) { i ->
+                    CardSegment(i, LOADING_ROWS, Modifier.animateItem()) { SkeletonRow() }
+                }
+            }
+            return@LargeTitleScreen
+        }
         if (l.queues.isNotEmpty()) {
             item(key = "queues-h") { SectionHeader(stringResource(R.string.queues_title)) }
             item(key = "queues") {

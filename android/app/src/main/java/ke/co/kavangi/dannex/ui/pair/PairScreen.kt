@@ -27,7 +27,6 @@ import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.FlashlightOff
 import androidx.compose.material.icons.rounded.FlashlightOn
 import androidx.compose.material.icons.rounded.Keyboard
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -59,10 +58,13 @@ import ke.co.kavangi.dannex.ui.failureText
 import ke.co.kavangi.dannex.ui.oneui.ActionIcon
 import ke.co.kavangi.dannex.ui.oneui.BackButton
 import ke.co.kavangi.dannex.ui.oneui.Card
+import ke.co.kavangi.dannex.ui.oneui.CometScene
 import ke.co.kavangi.dannex.ui.oneui.LargeTitleScreen
 import ke.co.kavangi.dannex.ui.oneui.PillButton
 import ke.co.kavangi.dannex.ui.oneui.Readable
+import ke.co.kavangi.dannex.ui.oneui.Scene
 import ke.co.kavangi.dannex.ui.oneui.SoftButton
+import ke.co.kavangi.dannex.ui.oneui.StageTrack
 import ke.co.kavangi.dannex.ui.rememberGraph
 import ke.co.kavangi.dannex.ui.oneui.spark
 import ke.co.kavangi.dannex.ui.theme.Ddm
@@ -160,15 +162,10 @@ fun PairScreen(link: String?, onBack: () -> Unit, onPaired: (String) -> Unit) {
                             }
                         }
                     }
-                    is PairStep.Working -> Card {
-                        Row(Modifier.padding(24.dp), verticalAlignment = Alignment.CenterVertically) {
-                            CircularProgressIndicator(Modifier.size(28.dp), color = Ddm.colors.amber, strokeWidth = 3.dp)
-                            Spacer(Modifier.size(16.dp))
-                            Text(stringResource(R.string.pair_working, s.host), style = MaterialTheme.typography.bodyLarge)
-                        }
-                    }
+                    is PairStep.Working -> PairingMoment(s.host, s.stage)
                     is PairStep.Confirm -> Card {
                         Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            PairTrack(PairStep.CHECKING, Modifier.padding(bottom = 6.dp))
                             Text(stringResource(R.string.pair_confirm_title), style = MaterialTheme.typography.titleMedium)
                             Text(stringResource(R.string.pair_confirm_text), style = MaterialTheme.typography.bodyMedium, color = Ddm.colors.textSecondary)
                             Text(
@@ -185,6 +182,7 @@ fun PairScreen(link: String?, onBack: () -> Unit, onPaired: (String) -> Unit) {
                     is PairStep.Done -> PairedMoment(s.name)
                     is PairStep.Failed -> Card {
                         Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            PairTrack(s.stage, Modifier.padding(bottom = 6.dp), failed = true)
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(Icons.Rounded.ErrorOutline, contentDescription = null, tint = Ddm.colors.bad)
                                 Spacer(Modifier.size(12.dp))
@@ -239,6 +237,40 @@ fun PairScreen(link: String?, onBack: () -> Unit, onPaired: (String) -> Unit) {
     }
 }
 
+/**
+ * Pairing under way: the comet going round the computer while it is reached, checked and paired
+ * (then it lands, [PairedMoment]); the step it is at in words and on its line.
+ */
+@Composable
+fun PairingMoment(host: String, stage: Int) {
+    Column(
+        Readable.padding(horizontal = 24.dp, vertical = 12.dp).testTag("pair-working"),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        CometScene(Scene.COMPUTER, size = 180.dp, waiting = true)
+        Text(
+            stringResource(if (stage == PairStep.REACHING) R.string.pair_reaching else R.string.pair_working, host),
+            style = MaterialTheme.typography.titleMedium,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.semantics { liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite },
+        )
+        Spacer(Modifier.height(4.dp))
+        PairTrack(stage, Modifier.widthIn(max = 360.dp))
+    }
+}
+
+/** Pairing's way as stops on a line: reaching the computer, checking it is the one, pairing. */
+@Composable
+internal fun PairTrack(at: Int, modifier: Modifier = Modifier, failed: Boolean = false) {
+    StageTrack(
+        listOf(stringResource(R.string.pair_stage_reaching), stringResource(R.string.pair_stage_checking), stringResource(R.string.pair_stage_pairing)),
+        at,
+        failed,
+        modifier,
+    )
+}
+
 /** Pairing done: the comet lands on the computer, one spark, its name large, what comes next. */
 @Composable
 fun PairedMoment(name: String) {
@@ -248,7 +280,7 @@ fun PairedMoment(name: String) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Box(Modifier.spark(true, c.good)) { ke.co.kavangi.dannex.ui.oneui.CometScene(ke.co.kavangi.dannex.ui.oneui.Scene.DONE, size = 180.dp) }
+        Box(Modifier.spark(true, c.good)) { CometScene(Scene.DONE, size = 180.dp) }
         Text(
             stringResource(R.string.pair_done, name),
             style = MaterialTheme.typography.headlineSmall,

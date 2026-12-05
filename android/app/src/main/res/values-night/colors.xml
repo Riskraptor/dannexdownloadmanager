@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="ddm_accent">#60CDFF</color>
-    <color name="ddm_page">#020309</color>
+    <color name="ddm_page">#070A1E</color>
     <color name="widget_surface">#F215182A</color>
     <color name="widget_text">#F2F4FA</color>
 </resources>
