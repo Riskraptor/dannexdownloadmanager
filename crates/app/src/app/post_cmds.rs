@@ -1,10 +1,12 @@
 //! Posts (every photo and video of a social site's post, crate::postdlg): Download a post opened
 //! for one and its answer, a post added with no window (a phone's share, a silent command line, a
-//! server's), and a post's items added as one download each into the post's folder.
+//! server's), and a post's items added as one download each into the post's folder. A phone that
+//! shared a post is told what was found in it, or why nothing (`PostLook`, crates/remote looks.rs).
 
 use super::*;
-use crate::postdlg::{Looking, PostAdd, PostDialog, PostEnd, VideoQuality};
-use mdm_tools::post::{How, Kind, Post};
+use crate::postdlg::{Looked, Looking, PostAdd, PostDialog, PostEnd, VideoQuality};
+use mdm_ipc::phone::{PostLook, PostReason, PostState};
+use mdm_tools::post::{How, Kind, Post, WhyNothing};
 
 /// A post looked up with no window, added whole once found (`App::poll_post_looks`).
 pub(super) struct QuietPost {
@@ -12,6 +14,8 @@ pub(super) struct QuietPost {
     pub(super) quality: VideoQuality,
     pub(super) start_now: bool,
     pub(super) context: ipc::Command,
+    /// The id the phone that shared it follows the look-up by (`Command::post_look`).
+    pub(super) look: Option<String>,
 }
 
 /// Where a post's address handed over goes.
@@ -36,6 +40,48 @@ pub(super) fn post_goes(url: &url::Url, cmd: &ipc::Command) -> Option<PostGoes> 
     } else {
         PostGoes::Window
     })
+}
+
+/// What post `looked` (looked up with no window under the id `id`) comes to, for the phone that
+/// shared it: its items added (`started`: now, else queued), or why nothing was.
+pub(super) fn post_look(id: &str, looked: &Looked, started: bool) -> PostLook {
+    let post = &looked.post;
+    // Its name only when the site said whose it is or what it says (not its address's id).
+    let named = post.author.is_some() || post.title.is_some();
+    let title = (named || !post.items.is_empty()).then(|| post.name());
+    if post.items.is_empty() {
+        let why = if looked.no_helpers {
+            PostReason::NoHelper
+        } else {
+            match post.why_nothing() {
+                WhyNothing::SignIn => PostReason::SignIn,
+                WhyNothing::Removed => PostReason::Removed,
+                WhyNothing::Empty => PostReason::Empty,
+                WhyNothing::Refused => PostReason::Refused,
+                WhyNothing::Timeout => PostReason::Timeout,
+                WhyNothing::Failed => PostReason::Error,
+            }
+        };
+        return PostLook {
+            look: id.to_owned(),
+            state: why.state(),
+            title,
+            reason: Some(why),
+            ..Default::default()
+        };
+    }
+    let (photos, videos) = post.counts();
+    let n = |c: usize| u32::try_from(c).unwrap_or(u32::MAX);
+    PostLook {
+        look: id.to_owned(),
+        state: PostState::Found,
+        items: n(post.items.len()),
+        photos: n(photos),
+        videos: n(videos),
+        started,
+        title,
+        reason: None,
+    }
 }
 
 /// Save to for a post added with no window: the Video category's folder for one with videos (the
@@ -134,7 +180,9 @@ impl App {
         if quality.is_empty() {
             return Some(serde_json::json!({ "video": true, "post": true }).to_string());
         }
+        let mut answer = serde_json::json!({ "pending": true, "quality": quality, "post": true });
         if quality == "ask" && !self.headless {
+            // Download a post says on this computer what it found.
             self.open_post(page.to_string(), Default::default());
         } else {
             self.look_post_quietly(
@@ -142,18 +190,25 @@ impl App {
                 VideoQuality::named(quality),
                 !cmd.later,
                 Default::default(),
+                cmd.post_look.clone(),
             );
+            // The phone follows the look-up by this id (`GET /api/share/{look}`).
+            if let Some(look) = &cmd.post_look {
+                answer["look"] = look.clone().into();
+            }
         }
-        Some(serde_json::json!({ "pending": true, "quality": quality, "post": true }).to_string())
+        Some(answer.to_string())
     }
 
-    /// Look the post at `page` up with no window, then add every item (`poll_post_looks`).
+    /// Look the post at `page` up with no window, then add every item (`poll_post_looks`); the
+    /// phone following it by `look` is told what was found.
     pub(super) fn look_post_quietly(
         &mut self,
         page: &str,
         quality: VideoQuality,
         start_now: bool,
         context: ipc::Command,
+        look: Option<String>,
     ) {
         let browser = crate::videodlg::from_browser(&context);
         let looking = Looking::start(&self.rt, page, browser, Some(self.ui_ctx.clone()));
@@ -162,6 +217,7 @@ impl App {
             quality,
             start_now,
             context,
+            look,
         });
     }
 
@@ -173,18 +229,27 @@ impl App {
         for q in std::mem::take(&mut self.post_looks) {
             match q.looking.take() {
                 None => self.post_looks.push(q),
-                Some(looked) => self.post_found_quietly(q, looked.post),
+                Some(looked) => self.post_found_quietly(q, looked),
             }
         }
     }
 
-    fn post_found_quietly(&mut self, q: QuietPost, post: Post) {
+    fn post_found_quietly(&mut self, q: QuietPost, looked: Looked) {
+        // The phone that shared it hears what came of it (at once, and when it asks).
+        if let (Some(id), Some(remote)) = (&q.look, &self.remote) {
+            remote.post_looked(post_look(id, &looked, q.start_now));
+        }
+        let post = looked.post;
         if post.items.is_empty() {
             // Not translated: a log line (no window opens for a post sent from a phone).
-            let why = if post.sign_in {
-                "it is shown only to people signed in"
-            } else {
-                "no photo or video was found"
+            let why = match (looked.no_helpers, post.why_nothing()) {
+                (true, _) => "the helpers that read posts aren't there yet",
+                (_, WhyNothing::SignIn) => "it is shown only to people signed in",
+                (_, WhyNothing::Removed) => "the site says there is no such post",
+                (_, WhyNothing::Refused) => "the site turned the helpers away for now",
+                (_, WhyNothing::Timeout) => "the site took too long to answer",
+                (_, WhyNothing::Failed) => "the helpers failed",
+                (_, WhyNothing::Empty) => "no photo or video was found",
             };
             tracing::warn!("post {}: nothing added: {why}", post.page);
             return;
@@ -333,6 +398,93 @@ mod tests {
             ),
             None
         );
+    }
+
+    /// What a phone that shared a post hears: the items added with their kinds and the post's
+    /// name; nothing, with why (helpers missing first); the post's address never as its name.
+    #[test]
+    fn what_a_phone_hears_of_its_post() {
+        use mdm_tools::post::Item;
+        let looked = |post: Post, no_helpers: bool| Looked { post, no_helpers };
+        let mut sound = Item::photo("https://a/s.mp3", "mp3");
+        sound.kind = Kind::Audio;
+        let found = Post {
+            page: "https://x.com/a/status/1".into(),
+            author: Some("Night Sky Club".into()),
+            title: Some("Full moon".into()),
+            items: vec![
+                Item::photo("https://a/1.jpg", "jpg"),
+                Item::photo("https://a/2.jpg", "jpg"),
+                Item::video("https://x.com/a/status/1"),
+                sound,
+            ],
+            ..Default::default()
+        };
+        let l = post_look("ab12", &looked(found, false), true);
+        assert_eq!(l.look, "ab12");
+        assert_eq!(l.state, PostState::Found);
+        assert_eq!((l.items, l.photos, l.videos), (4, 2, 1));
+        assert!(l.started && l.reason.is_none());
+        assert_eq!(l.title.as_deref(), Some("Night Sky Club - Full moon"));
+        let queued = post_look(
+            "ab12",
+            &looked(
+                Post {
+                    items: vec![Item::photo("https://a/1.jpg", "jpg")],
+                    ..Default::default()
+                },
+                false,
+            ),
+            false,
+        );
+        assert!(!queued.started);
+        assert_eq!(queued.items, 1);
+
+        let nothing =
+            |post: Post, no_helpers: bool| post_look("x", &looked(post, no_helpers), true);
+        let private = Post {
+            page: "https://www.instagram.com/p/DAbc/".into(),
+            sign_in: true,
+            errors: vec!["Login required".into()],
+            ..Default::default()
+        };
+        let l = nothing(private.clone(), false);
+        assert_eq!(
+            (l.state, l.reason),
+            (PostState::Nothing, Some(PostReason::SignIn))
+        );
+        assert_eq!(l.items, 0);
+        assert_eq!(l.title, None, "no name made of its address");
+        // No helpers yet: whatever else.
+        let l = nothing(private, true);
+        assert_eq!(
+            (l.state, l.reason),
+            (PostState::Failed, Some(PostReason::NoHelper))
+        );
+        let removed = Post {
+            errors: vec!["HTTP Error 404: Not Found".into()],
+            ..Default::default()
+        };
+        assert_eq!(nothing(removed, false).reason, Some(PostReason::Removed));
+        let refused = Post {
+            errors: vec!["HTTP Error 429: Too Many Requests".into()],
+            ..Default::default()
+        };
+        let l = nothing(refused, false);
+        assert_eq!(
+            (l.state, l.reason),
+            (PostState::Failed, Some(PostReason::Refused))
+        );
+        let words_only = Post {
+            author: Some("Night Sky Club".into()),
+            ..Default::default()
+        };
+        let l = nothing(words_only, false);
+        assert_eq!(
+            (l.state, l.reason),
+            (PostState::Nothing, Some(PostReason::Empty))
+        );
+        assert!(l.title.is_some_and(|t| t.starts_with("Night Sky Club")));
     }
 
     /// A post added with no window: Video's folder with videos, Music's for sound only, else

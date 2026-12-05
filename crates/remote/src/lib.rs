@@ -19,6 +19,8 @@
 //!   [`transfers`]'s.
 //! * Found by its name: while it listens on the local network it says so as a `_ddm._tcp`
 //!   service (mDNS), which DDM's phone app and the other DDMs find it by ([`advert`]).
+//! * A social site's post shared from a phone is looked up by the app with no window: the phone
+//!   follows what it found, or why nothing ([`looks`]).
 //!
 //! The threats and how each is handled: docs/remote-control.md#security.
 
@@ -38,6 +40,7 @@ pub mod devices;
 pub mod events;
 pub mod history;
 mod http;
+pub mod looks;
 pub mod pairing;
 pub mod reach;
 pub mod receiving;
@@ -132,6 +135,8 @@ struct Inner {
     tracker: Mutex<receiving::Tracker>,
     asks: Mutex<asks::Asks>,
     history: Mutex<history::History>,
+    /// The posts the paired devices shared, being looked up or found ([`looks`]).
+    looks: Mutex<looks::Looks>,
     /// The devices listening to `/api/events` now (their app is open), and how many streams.
     listening: Mutex<std::collections::HashMap<String, usize>>,
     /// What the devices listening to `/api/events` hear, and whether the list is watched for
@@ -201,6 +206,7 @@ impl Remote {
                 tracker: Mutex::default(),
                 asks: Mutex::default(),
                 history: Mutex::new(history),
+                looks: Mutex::default(),
                 listening: Mutex::default(),
                 events: events::channel(),
                 list_watch: Mutex::new(false),
@@ -545,6 +551,17 @@ impl Remote {
         let id = self.inner.sent.lock().unwrap().add_link(url, &name, device);
         http::tell_outbox(&self.inner, device);
         Ok(id)
+    }
+
+    /// What the app found in a post a paired device shared (`Command::post_look`, the id in
+    /// `look.look`): kept for `GET /api/share/{look}`, and told to that device at once
+    /// (`event: post`). Nothing when the look-up is unknown (or already said).
+    pub fn post_looked(&self, look: mdm_ipc::phone::PostLook) {
+        let data = serde_json::to_string(&look).unwrap_or_default();
+        let device = self.inner.looks.lock().unwrap().end(look);
+        if let Some(d) = device {
+            events::send(&self.inner, Some(&d), "post", data);
+        }
     }
 
     /// Each send to each paired device it is for, newest first, and how it is going.

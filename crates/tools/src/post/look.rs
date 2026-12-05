@@ -40,6 +40,7 @@ pub fn look(helpers: &Helpers, url: &str, browser: &FromBrowser, stop: &AtomicBo
     };
     if proc::safe(url).is_err() || url::Url::parse(url).is_err() {
         post.notes.push("not a web address".into());
+        post.errors.push("not a web address".into());
         return post;
     }
     // A share button's short link: the post it leads to (the helpers know few of them).
@@ -76,6 +77,7 @@ pub fn look(helpers: &Helpers, url: &str, browser: &FromBrowser, stop: &AtomicBo
         Some(Err(e)) => {
             post.sign_in |= needs_sign_in(&e);
             post.notes.push(format!("yt-dlp: {e}"));
+            post.errors.push(e);
             Videos::default()
         }
         None => Videos::default(),
@@ -85,6 +87,7 @@ pub fn look(helpers: &Helpers, url: &str, browser: &FromBrowser, stop: &AtomicBo
         Some(Err(e)) => {
             post.sign_in |= needs_sign_in(&e);
             post.notes.push(format!("gallery-dl: {e}"));
+            post.errors.push(e);
             Files::default()
         }
         None => Files::default(),
@@ -92,6 +95,7 @@ pub fn look(helpers: &Helpers, url: &str, browser: &FromBrowser, stop: &AtomicBo
     for e in &files.errors {
         post.sign_in |= needs_sign_in(e);
         post.notes.push(format!("gallery-dl: {e}"));
+        post.errors.push(e.clone());
     }
     post.author = files.author.clone().or(videos.author.clone());
     post.title = files.title.clone().or(videos.title.clone());
@@ -142,6 +146,87 @@ pub fn needs_sign_in(said: &str) -> bool {
     ]
     .iter()
     .any(|w| s.contains(w))
+}
+
+/// Why a post looked up has nothing to download ([`Post::why_nothing`]).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum WhyNothing {
+    /// Only people signed in see it, or it is private ([`Post::sign_in`]).
+    SignIn,
+    /// The site says there is no such post: deleted, or a wrong address.
+    Removed,
+    /// The site turned the helpers away for now: too many requests, forbidden, blocked.
+    Refused,
+    /// A helper took too long.
+    Timeout,
+    /// A helper failed otherwise.
+    Failed,
+    /// The helpers read it and found no photo or video in it.
+    Empty,
+}
+
+/// A site's words for "not now" (checked before [`REMOVED`]: a busy server is "unavailable" too).
+const REFUSED: [&str; 14] = [
+    "http error 403",
+    "403 forbidden",
+    "forbidden",
+    "http error 429",
+    "429 too many requests",
+    "too many requests",
+    "rate limit",
+    "rate-limit",
+    "ratelimit",
+    "http error 503",
+    "service unavailable",
+    "captcha",
+    "temporarily blocked",
+    "blocked",
+];
+
+/// A site's words for "no such post".
+const REMOVED: [&str; 14] = [
+    "http error 404",
+    "404 not found",
+    "http error 410",
+    "410 gone",
+    "page not found",
+    "post not found",
+    "does not exist",
+    "doesn't exist",
+    "no longer available",
+    "has been removed",
+    "has been deleted",
+    "was deleted",
+    "was removed",
+    "unavailable",
+];
+
+impl Post {
+    /// Why it has nothing to download, as its helpers said ([`Post::errors`]): a sign-in first,
+    /// then a site that said no for now, no such post, a helper that took too long or failed,
+    /// else nothing in it.
+    pub fn why_nothing(&self) -> WhyNothing {
+        if self.sign_in {
+            return WhyNothing::SignIn;
+        }
+        let said = |words: &[&str]| {
+            self.errors.iter().any(|e| {
+                let e = e.to_ascii_lowercase();
+                words.iter().any(|w| e.contains(w))
+            })
+        };
+        if said(&REFUSED) {
+            WhyNothing::Refused
+        } else if said(&REMOVED) {
+            WhyNothing::Removed
+        } else if said(&["took too long"]) {
+            WhyNothing::Timeout
+        } else if self.errors.is_empty() {
+            WhyNothing::Empty
+        } else {
+            WhyNothing::Failed
+        }
+    }
 }
 
 /// yt-dlp's look at the post: `-J --flat-playlist` (a list's entries as the site lists them; a

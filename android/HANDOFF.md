@@ -115,11 +115,27 @@ doesn't know read as "this DDM is older": the phone says to update it, never tha
   again, never taken twice (`downloads/Intake.kt`). DDM itself stops offering `sent` to a device
   once it asks for its outbox or its events.
 
+## A post shared to the computer: what it found
+
+- `POST /api/share` of a social site's post with a `quality` → `{"pending":true,"post":true,
+  "look"}` from DDM 2.3 on (no `look` before: the share sheet says only that it was sent).
+- The phone follows `look` (`remote/PostLooks.kt`): `GET /api/share/{look}` after 1.5 s, then
+  every 1.5 s for a minute and every 5 s after, for 10 minutes at most; `event: post` ends it at
+  once while events are heard. `PostLook`: `state` `looking` | `found` (`items`, `photos`,
+  `videos`, `started`, `title`) | `nothing` | `failed`, with `reason` `sign-in`, `removed`,
+  `empty`, `refused`, `timeout`, `no-helper` or `error` (an unknown one reads as `error`; never
+  `why`, which marks error answers). `404 no-such-look`: DDM was closed meanwhile (the phone says
+  "stopped"); `404` without it, or `401`: let go, nothing said.
+- The share sheet shows it as it goes (`ui/share/PostResult.kt`) and closes once found; nothing
+  or failed stays, with Try again (the same computer and quality) and Open post. An end while no
+  sheet shows it is a notification (`Notices.postLooked`) with the same two buttons; its Try again
+  sends again in the background (`ActionsReceiver.POST_RETRY`, the share in the intent).
+
 ## Events: `GET /api/events` (Server-Sent Events)
 
 - `outbox` (at once, then on each change), `list` (at most once a second), `upload` (an upload
   became complete), `upload-answer` (the person answered about a file: `{name, size, ok}`),
-  `ping` (every 15 s).
+  `post` (a post's look-up ended: a `PostLook`), `ping` (every 15 s).
 - While the app is in front the phone listens and reconnects after a drop; without events it
   asks for the list and the outbox every 15 s (every 30 s in the background, and every 15
   minutes with the app closed, for files sent to it).

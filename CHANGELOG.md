@@ -165,6 +165,11 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
   "12 files") with **3 of 12 files sent to Studio PC**.
 - **Sharing to DDM:** several shared files show as a list, each ticked, and **Send all**; a
   computer that is away is said before sending, even when it is the one remembered.
+- **A shared post says what came of it:** after you share a post to a computer, the share sheet
+  shows it looking for the photos and videos, then **Downloading 4 photos and 1 video on Studio
+  PC**, or **Nothing to save in this post** with the reason in plain words, **Try again** and
+  **Open post**. Close the sheet and a notification says it instead, with the same two buttons.
+  Needs DDM 2.3 on the computer; with an older one the post is sent as before.
 - **First start:** the app offers to pair with your computer (scan its QR code) or to skip; skipped,
   a card on the Phone tab brings pairing back until it's done or hidden. Pairing done is a moment
   of its own.
@@ -235,7 +240,11 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
   (`facebook.com/share/…`, `vm.tiktok.com/…`) are followed first. A post that needs signing in
   says so, and how. On the command line: `post-info` and `post-get`.
 - **A post shared from your phone:** send it to your computer and every photo and video in it
-  is saved there, its videos in the quality you chose.
+  is saved there, its videos in the quality you chose. The phone is told what came of it: **4
+  photos and 1 video** downloading on Studio PC, or that there is nothing to save and why (only
+  people signed in see it, and where to fix that on the computer; it was deleted; it holds no
+  photo or video; the site turned DDM away for now; the site was too slow), with **Try again** and
+  **Open post**. Before, a post with nothing to save looked sent and then nothing happened.
 
 ### Remote
 

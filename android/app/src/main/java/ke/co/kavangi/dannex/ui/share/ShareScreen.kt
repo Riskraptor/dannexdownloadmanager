@@ -49,6 +49,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ke.co.kavangi.dannex.R
 import ke.co.kavangi.dannex.data.ShareTarget
@@ -56,6 +58,7 @@ import ke.co.kavangi.dannex.data.VideoQuality
 import ke.co.kavangi.dannex.naming.VideoPages
 import ke.co.kavangi.dannex.remote.Failure
 import ke.co.kavangi.dannex.share.Payload
+import ke.co.kavangi.dannex.share.PostTexts
 import ke.co.kavangi.dannex.share.Sender
 import ke.co.kavangi.dannex.share.Sent
 import ke.co.kavangi.dannex.ui.ltr
@@ -106,6 +109,9 @@ fun ShareScreen(payload: Payload?, onClose: () -> Unit, openApp: (torrent: Strin
     var always by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var result by remember { mutableStateOf<Sent?>(null) }
+    // The quality it was last sent with: a post's Try again sends it as it was.
+    var used by remember { mutableStateOf<VideoQuality?>(null) }
+    val followed by g.postLooks.followed.collectAsStateWithLifecycle()
     var shown by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { shown = true }
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -148,12 +154,18 @@ fun ShareScreen(payload: Payload?, onClose: () -> Unit, openApp: (torrent: Strin
                 return@launch
             }
             if (always && quality != null && quality != VideoQuality.ON_COMPUTER) g.settings.setVideoQuality(quality)
+            used = quality
             val r = if (target == ShareTarget.PHONE) sender.toPhone(payload)
             else sender.toComputer(target, payload, quality = (quality ?: settings.videoQuality).wire.takeIf { it.isNotEmpty() })
             busy = false
             result = r
             when (r) {
-                is Sent.OnComputer, is Sent.Waiting -> {
+                // A post the computer looks up now: the sheet stays to say what it finds (PostResult).
+                is Sent.OnComputer -> if (r.look == null) {
+                    delay(1_500)
+                    onClose()
+                }
+                is Sent.Waiting -> {
                     delay(1_500)
                     onClose()
                 }
@@ -168,6 +180,24 @@ fun ShareScreen(payload: Payload?, onClose: () -> Unit, openApp: (torrent: Strin
 
     fun send(quality: VideoQuality? = null) {
         if (target == ShareTarget.PHONE && !files) asks { go(quality) } else go(quality)
+    }
+
+    // A post's look-up while the sheet shows it: its end is said here, not in a notification
+    // (one that ends while the sheet is away is). Found, or no longer followed: the sheet closes.
+    val look = (result as? Sent.OnComputer)?.look
+    val lookedUp = look?.let { followed[it] }
+    if (look != null) {
+        LifecycleStartEffect(look) {
+            g.postLooks.watch(look)
+            onStopOrDispose { g.postLooks.unwatch(look) }
+        }
+    }
+    LaunchedEffect(look, lookedUp == null, lookedUp?.ended) {
+        if (look == null) return@LaunchedEffect
+        if (lookedUp == null || (lookedUp.ended && PostTexts.found(lookedUp.answer))) {
+            delay(if (lookedUp == null) 1_500 else 1_800)
+            onClose()
+        }
     }
 
     // One tap: the remembered choice is used at once.
@@ -231,6 +261,20 @@ fun ShareScreen(payload: Payload?, onClose: () -> Unit, openApp: (torrent: Strin
                         modifier = Modifier.padding(horizontal = 22.dp, vertical = 8.dp),
                     )
                     r == Sent.NeedsQuality -> QualityList(always, { always = it }) { q -> result = null; send(q) }
+                    lookedUp != null -> PostResult(
+                        lookedUp,
+                        onRetry = { result = null; go(used) },
+                        onOpen = lookedUp.link.takeIf { it.startsWith("https://") || it.startsWith("http://") }?.let { l ->
+                            {
+                                runCatching {
+                                    context.startActivity(
+                                        android.content.Intent(android.content.Intent.ACTION_VIEW, l.toUri())
+                                            .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
+                                    )
+                                }
+                            }
+                        },
+                    )
                     r != null -> {
                         SentCard(r)
                         if (r is Sent.Failed) {
@@ -290,6 +334,7 @@ fun ShareScreen(payload: Payload?, onClose: () -> Unit, openApp: (torrent: Strin
                             files -> stringResource(R.string.sending)
                             target == ShareTarget.PHONE -> stringResource(R.string.share_starting)
                             videoPage -> stringResource(R.string.share_looking, computers.firstOrNull { it.caSha256 == target }?.name.orEmpty())
+                            post -> stringResource(R.string.post_looking, computers.firstOrNull { it.caSha256 == target }?.name.orEmpty())
                             else -> stringResource(R.string.sending)
                         },
                     )

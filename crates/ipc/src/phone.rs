@@ -97,8 +97,87 @@ pub struct OutboxItem {
 // `GET /api/events` (Server-Sent Events, docs/remote-control.md): `outbox` (data: the phone's
 // whole outbox, [OutboxItem]), `list` (the list as `GET /api/list` gives it, when it changed, at
 // most once a second), `upload` (an [UploadStatus] that became complete), `upload-answer` (an
-// [UploadAnswer]: the person at the computer answered whether to take a file), `ping` (`{}`,
-// every 15 s while nothing else is said).
+// [UploadAnswer]: the person at the computer answered whether to take a file), `post` (a
+// [PostLook] that ended: what a post the device shared holds), `ping` (`{}`, every 15 s while
+// nothing else is said).
+
+/// What the computer found in a social site's post a device shared (`POST /api/share` answered
+/// `{"pending": true, "post": true, "look": "<id>"}`): `GET /api/share/{look}`, and
+/// `event: post` once it ended. A DDM before 2.3 answers no `look`; the device then knows only
+/// that the post was sent.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct PostLook {
+    /// Its id, as `POST /api/share` gave it.
+    pub look: String,
+    pub state: PostState,
+    /// Once found: how many downloads were added (one per photo, video or sound), and how many
+    /// of them are photos and videos.
+    #[serde(default)]
+    pub items: u32,
+    #[serde(default)]
+    pub photos: u32,
+    #[serde(default)]
+    pub videos: u32,
+    /// Once found: whether they started (false: they wait in the main queue, as asked).
+    #[serde(default)]
+    pub started: bool,
+    /// The post's name as its files and folder are named ("author - words"), once looked up.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub title: Option<String>,
+    /// Why nothing was saved (`nothing`, `failed`). A device takes a reason it doesn't know as
+    /// `error`. (Not `why`: that key marks the remote control's error answers.)
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reason: Option<PostReason>,
+}
+
+/// How a post's look-up stands.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "kebab-case")]
+pub enum PostState {
+    /// Being looked up.
+    #[default]
+    Looking,
+    /// Its photos and videos are in the list (`items`).
+    Found,
+    /// It was read, but holds nothing to save (`reason`).
+    Nothing,
+    /// It couldn't be read (`reason`).
+    Failed,
+}
+
+/// Why a post gave nothing to save.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "kebab-case")]
+pub enum PostReason {
+    /// `nothing`: the site shows it only to people signed in (or it is private): the browser
+    /// chosen in Options → Sites Logins → Cookies for video sites, signed in there, lets DDM in.
+    SignIn,
+    /// `nothing`: it was deleted, or the address leads to no post.
+    Removed,
+    /// `nothing`: it holds no photo or video (words only), or none DDM can read.
+    Empty,
+    /// `failed`: the site turned DDM away for now (too many requests, or blocked).
+    Refused,
+    /// `failed`: the site took too long to answer.
+    Timeout,
+    /// `failed`: DDM is still getting the helpers that read posts (it does by itself).
+    NoHelper,
+    /// `failed`: anything else.
+    Error,
+}
+
+impl PostReason {
+    /// The state it goes with: read but empty, or not read.
+    pub fn state(self) -> PostState {
+        match self {
+            PostReason::SignIn | PostReason::Removed | PostReason::Empty => PostState::Nothing,
+            PostReason::Refused
+            | PostReason::Timeout
+            | PostReason::NoHelper
+            | PostReason::Error => PostState::Failed,
+        }
+    }
+}
 
 /// `event: upload-answer`: the person at the computer was asked whether to take a file (a very
 /// large one, or one that would nearly fill its drive) and answered. Taken: post it again now

@@ -118,6 +118,9 @@ These ship in a later version, when they're ready.
 - ✅ One link to a social site's post saves every photo and video in it (Facebook, Instagram, X,
   TikTok, Reddit, Pinterest, Tumblr, Bluesky): Download a post lists several, one goes to the
   usual window; from Add URL, the browser, the command line and a phone's share alike
+- ✅ A post shared from the phone says what came of it there: found and downloading (how many
+  photos and videos), or nothing to save and why in plain words, with Try again and Open post, in
+  the share sheet or a notification (needs DDM 2.3 on the computer)
 - ✅ LAN Boost over a network cable plugged straight between two computers, used first while it
   answers; the Pair window lists a computer once
 - ✅ Torrents between your paired computers: a torrent you add asks your other DDMs whether they

@@ -15,8 +15,15 @@ import ke.co.kavangi.dannex.BuildConfig
 import ke.co.kavangi.dannex.MainActivity
 import ke.co.kavangi.dannex.R
 import ke.co.kavangi.dannex.graph
+import ke.co.kavangi.dannex.remote.Failure
+import ke.co.kavangi.dannex.remote.RemoteJson
+import ke.co.kavangi.dannex.remote.RemoteResult
+import ke.co.kavangi.dannex.remote.ShareBody
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -25,7 +32,8 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.util.concurrent.TimeUnit
 
-/** The notifications' buttons: pause or resume everything, try a failed download again. */
+/** The notifications' buttons: pause or resume everything, try a failed download (or a post a
+ *  computer found nothing in) again. */
 class ActionsReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val g = context.graph
@@ -33,6 +41,45 @@ class ActionsReceiver : BroadcastReceiver() {
             PAUSE_ALL -> g.downloads.pauseAll()
             RESUME_ALL -> g.downloads.resumeAll()
             RETRY -> g.downloads.resume(intent.getLongExtra(EXTRA_ID, 0))
+            POST_RETRY -> {
+                val computer = intent.getStringExtra(EXTRA_COMPUTER) ?: return
+                val share = intent.getStringExtra(EXTRA_SHARE)
+                    ?.let { runCatching { RemoteJson.decodeFromString(ShareBody.serializer(), it) }.getOrNull() } ?: return
+                // Sent at once, the process kept for it a few seconds (then it goes on as it can).
+                val pending = goAsync()
+                val job = g.scope.launch { sendPostAgain(g, computer, share) }
+                g.scope.launch { withTimeoutOrNull(8_000) { job.join() }; pending.finish() }
+            }
+        }
+    }
+
+    /** Post [share] to computer [computer] again: its notification says it looks, then what it
+     *  found (PostLooks), or why it didn't go (it waits on the phone when the computer is away). */
+    private suspend fun sendPostAgain(g: ke.co.kavangi.dannex.Graph, computer: String, share: ShareBody) {
+        val link = share.url.ifEmpty { share.text } // As PostLooks.Followed.link: one notification.
+        // A process started for this button: its paired computers are read first.
+        val c = withTimeoutOrNull(3_000) { g.computers.list.first { l -> l.any { it.caSha256 == computer } } }
+            ?.firstOrNull { it.caSha256 == computer }
+        val res = g.context.resources
+        if (c == null) {
+            g.notices.postNotSent(link, res.getString(R.string.post_not_sent), res.getString(R.string.fail_not_paired))
+            return
+        }
+        g.notices.postLooking(computer, c.name, link)
+        when (val r = g.computers.share(computer, share)) {
+            is RemoteResult.Ok -> {
+                val look = r.value.look
+                if (look != null) g.postLooks.follow(computer, c.name, look, share)
+                else g.notices.cancelPost(link) // A computer that no longer looks posts up alone.
+            }
+            is RemoteResult.Err -> when (r.failure) {
+                // Kept on the phone (Computers.share): it goes when the computer answers.
+                Failure.UNREACHABLE, Failure.REFUSED, Failure.BUSY, Failure.REMOTE_OFF ->
+                    g.notices.postNotSent(link, res.getString(R.string.post_waits, c.name), res.getString(R.string.sent_waiting, c.name))
+                Failure.NOT_PAIRED ->
+                    g.notices.postNotSent(link, res.getString(R.string.post_not_sent), res.getString(R.string.fail_not_paired))
+                else -> g.notices.postNotSent(link, res.getString(R.string.post_not_sent), res.getString(R.string.fail_could_not))
+            }
         }
     }
 
@@ -40,12 +87,26 @@ class ActionsReceiver : BroadcastReceiver() {
         const val PAUSE_ALL = "ke.co.kavangi.dannex.PAUSE_ALL"
         const val RESUME_ALL = "ke.co.kavangi.dannex.RESUME_ALL"
         const val RETRY = "ke.co.kavangi.dannex.RETRY"
+        const val POST_RETRY = "ke.co.kavangi.dannex.POST_RETRY"
         const val EXTRA_ID = "id"
+        const val EXTRA_COMPUTER = "computer"
+        const val EXTRA_SHARE = "share"
 
         fun intent(context: Context, action: String, id: Long = 0, request: Int = 0): PendingIntent = PendingIntent.getBroadcast(
             context,
             request,
             Intent(context, ActionsReceiver::class.java).setAction(action).putExtra(EXTRA_ID, id),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+
+        /** A post's Try again: [share] sent to computer [computer] once more, what was shared in
+         *  the intent itself (it outlives the app's process). */
+        fun postRetry(context: Context, computer: String, share: ShareBody, request: Int): PendingIntent = PendingIntent.getBroadcast(
+            context,
+            request,
+            Intent(context, ActionsReceiver::class.java).setAction(POST_RETRY)
+                .putExtra(EXTRA_COMPUTER, computer)
+                .putExtra(EXTRA_SHARE, RemoteJson.encodeToString(ShareBody.serializer(), share)),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
     }

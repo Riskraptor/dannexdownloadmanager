@@ -12,6 +12,7 @@ import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import androidx.core.net.toUri
 import ke.co.kavangi.dannex.MainActivity
 import ke.co.kavangi.dannex.R
 import ke.co.kavangi.dannex.core.ActionsReceiver
@@ -287,6 +288,102 @@ class Notices(private val context: Context) {
         )
     }
 
+    /**
+     * What a computer found in a post shared to it, once known and no screen shows it: found, it
+     * opens that computer's list; nothing to save or not read, why, with Try again (sent to the
+     * same computer at once) and Open post. One notification per post: a try again replaces it.
+     */
+    fun postLooked(f: ke.co.kavangi.dannex.remote.PostLooks.Followed) {
+        if (!allowed()) return
+        val res = context.resources
+        val texts = ke.co.kavangi.dannex.share.PostTexts
+        val found = texts.found(f.answer)
+        val id = postId(f.link)
+        val why = texts.reason(res, f)
+        val b = NotificationCompat.Builder(context, if (found) DONE else PROBLEMS)
+            .setSmallIcon(R.drawable.ic_stat_ddm)
+            .setColor(ContextCompat.getColor(context, R.color.ddm_accent))
+            .setContentTitle(texts.headline(res, f))
+            .setContentText(why ?: texts.name(f))
+            .setAutoCancel(true)
+            .setCategory(NotificationCompat.CATEGORY_STATUS)
+            .setContentIntent(openComputer(f.computer, id))
+        if (why != null) {
+            b.setStyle(NotificationCompat.BigTextStyle().bigText(why))
+                .setSubText(texts.name(f))
+                .addAction(0, context.getString(R.string.action_try_again), ActionsReceiver.postRetry(context, f.computer, f.share, id + 1))
+            if (f.link.startsWith("https://") || f.link.startsWith("http://")) {
+                b.addAction(0, context.getString(R.string.action_open_post), openLink(f.link, id + 2))
+            }
+        }
+        nm.notify(id, b.build())
+    }
+
+    /** A post sent again from its notification: the computer looks at it (replaced by [postLooked]). */
+    fun postLooking(computer: String, name: String, link: String) {
+        if (!allowed()) return
+        val id = postId(link)
+        nm.notify(
+            id,
+            NotificationCompat.Builder(context, DONE)
+                .setSmallIcon(R.drawable.ic_stat_ddm)
+                .setColor(ContextCompat.getColor(context, R.color.ddm_accent))
+                .setContentTitle(context.getString(R.string.post_looking, name))
+                .setContentText(link)
+                .setSilent(true)
+                .setOnlyAlertOnce(true)
+                .setAutoCancel(true)
+                .setProgress(0, 0, true)
+                .setCategory(NotificationCompat.CATEGORY_PROGRESS)
+                // Never left turning: gone when the phone stops asking (PostLooks.Pace.giveUpMs).
+                .setTimeoutAfter(10 * 60_000L)
+                .setContentIntent(openComputer(computer, id))
+                .build(),
+        )
+    }
+
+    /** A post's notification gone (nothing more will be said of it). */
+    fun cancelPost(link: String) = nm.cancel(postId(link))
+
+    /** A post sent again from its notification didn't go: why, in its place. */
+    fun postNotSent(link: String, title: String, text: String) {
+        if (!allowed()) return
+        nm.notify(
+            postId(link),
+            NotificationCompat.Builder(context, PROBLEMS)
+                .setSmallIcon(R.drawable.ic_stat_ddm)
+                .setColor(ContextCompat.getColor(context, R.color.ddm_accent))
+                .setContentTitle(title)
+                .setContentText(text)
+                .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+                .setAutoCancel(true)
+                .setContentIntent(openApp(request = postId(link)))
+                .build(),
+        )
+    }
+
+    /** Open the app at computer [computer]'s list. */
+    private fun openComputer(computer: String, request: Int): PendingIntent =
+        PendingIntent.getActivity(
+            context,
+            request,
+            Intent(context, MainActivity::class.java).apply {
+                action = MainActivity.ACTION_SHOW
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
+                putExtra(MainActivity.EXTRA_COMPUTER, computer)
+            },
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+
+    /** Open [link] in the app Android picks for it (the browser, the site's own app). */
+    private fun openLink(link: String, request: Int): PendingIntent =
+        PendingIntent.getActivity(
+            context,
+            request,
+            Intent(Intent.ACTION_VIEW, link.toUri()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+
     fun cancel(id: Long) = nm.cancel(notificationId(id))
 
     companion object {
@@ -298,5 +395,9 @@ class Notices(private val context: Context) {
         const val UPDATE_ID = 7
 
         fun notificationId(id: Long) = 1000 + (id % 1_000_000).toInt() * 2
+
+        /** A post's notification (one per address; past the downloads' and uploads' numbers),
+         *  its two buttons' requests the next two numbers. */
+        fun postId(link: String) = 2_100_000 + (link.hashCode() and 0xFFFF) * 3
     }
 }
