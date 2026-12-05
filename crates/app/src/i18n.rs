@@ -178,6 +178,13 @@ pub fn integer(n: u64) -> String {
     }
 }
 
+/// A count in running text, grouped in every language, English too (`221,261`, `221.261`): as
+/// [`tn`] writes its `{n}`, so two numbers in one sentence agree ([`integer`] keeps English's
+/// plain digits, as IDM's dialogs show them).
+pub fn count(n: u64) -> String {
+    i18n().format().integer(n)
+}
+
 /// `v` with `decimals` digits after the decimal mark, as the interface language writes it
 /// (English: `1234.50`, as IDM; German `1.234,50`).
 pub fn decimal(v: f64, decimals: usize) -> String {
