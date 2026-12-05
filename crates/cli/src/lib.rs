@@ -16,6 +16,7 @@ use reqwest::header::{HeaderMap, HeaderName, HeaderValue};
 use serde_json::json;
 
 mod download;
+mod ed2k;
 mod gallery;
 mod install;
 mod playlist;
@@ -29,6 +30,7 @@ mod tests;
 
 // The commands' parts (each takes this module's imports with `use super::*`).
 use self::download::*;
+use self::ed2k::Ed2kArgs;
 use self::gallery::*;
 use self::playlist::*;
 use self::remote::*;
@@ -55,7 +57,8 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Cmd {
-    /// Download a URL. Ctrl+C pauses; continue later with `resume`.
+    /// Download a URL, or an eD2k file's link. Ctrl+C pauses; continue later with `resume` (an
+    /// eD2k link: the same command again).
     Get(Get),
     /// The running app's downloads, as JSON (automation API; turn it on with `api on`).
     Status,

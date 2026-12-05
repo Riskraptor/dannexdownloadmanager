@@ -29,6 +29,13 @@ fn bare_magnets_and_torrent_files() {
     assert_eq!(c.url.as_deref(), Some(r"C:\dl\set.meta4"));
     let c = parse_args(&["/home/me/set.Metalink".into()]).unwrap();
     assert_eq!(c.url.as_deref(), Some("/home/me/set.Metalink"));
+    // An eD2k link (the system's ed2k: handler), and as IDM's `/d` takes any address.
+    let ed2k = "ed2k://|file|debian.iso|734003200|0123456789ABCDEF0123456789ABCDEF|/";
+    let c = parse_args(&[ed2k.into()]).unwrap();
+    assert_eq!(c.url.as_deref(), Some(ed2k));
+    let c = parse_args(&["/d".into(), ed2k.into(), "/n".into()]).unwrap();
+    assert_eq!(c.url.as_deref(), Some(ed2k));
+    assert!(c.silent);
     assert!(parse_args(&["stray".into()]).is_none());
     let c = parse_args(&["/show".into(), "Options:Connection".into()]).unwrap();
     assert_eq!(c.show.as_deref(), Some("options:connection"));

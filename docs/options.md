@@ -183,6 +183,17 @@ Control DDM from your phone or another computer on the local network: see
 - **Paired devices** — **Pair a device...** shows a QR code and a code; **Pair with DDM...** pairs
   another computer's DDM for LAN Boost; **Remove** unpairs the device selected, at once.
 
+## eD2k
+
+The eD2k network's settings, for [eD2k links](ed2k.md).
+
+- **Servers** — the eD2k servers DDM asks for a file's sources, tried in order (none at first). Type one as host:port and click **Add**; **Remove** takes away the one selected.
+- **Add the servers of a server list (server.met) at** — a server list's web address; **Update** downloads it and adds its new servers.
+- **Port** — the TCP port other eD2k clients connect to (4662 by default).
+- **Take incoming connections (high ID)** (on by default) — other clients can connect to DDM, and many more can be downloaded from. Windows may ask to let DDM through its firewall.
+- **Upload limit (KB/s, 0 = share nothing)** — 32 by default: the checked parts of a file are shared while it downloads, at most this fast.
+- **Open eD2k links with Dannex Download Manager** (off by default) — DDM opens eD2k links clicked anywhere. The line under it says which app opens them now.
+
 ## Questions you turned off
 
 Each **Don't show this again** (or **Don't ask again**) can be undone:

@@ -492,7 +492,7 @@ fn noted(inner: &Inner, said: FromServer) {
 }
 
 /// What a fake server sends, for the tests.
-#[cfg(test)]
+#[cfg(any(test, feature = "lab"))]
 pub(crate) mod fake {
     use super::*;
 
@@ -506,6 +506,16 @@ pub(crate) mod fake {
         let mut b = Vec::new();
         b.put_string(text);
         Packet::edonkey(OP_SERVERMESSAGE, b)
+    }
+
+    /// The server's name (and its address, which DDM doesn't read).
+    pub fn ident(name: &str) -> Packet {
+        let mut b = Vec::new();
+        b.put_hash(&[0; 16]);
+        b.extend_from_slice(&[127, 0, 0, 1]);
+        b.put_u16(0);
+        tags::write_list(&mut b, &[Tag::string(ST_SERVERNAME, name)]);
+        Packet::edonkey(OP_SERVERIDENT, b)
     }
 }
 

@@ -5,6 +5,19 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 
 ## [Unreleased]
 
+### eD2k links
+
+- **DDM downloads eD2k links** (`ed2k://|file|…|/`, eMule's) as it downloads any address: from
+  Add URL, the clipboard, a drop, the command line (`/d`) and `dannexdownloadmanager-cli get`.
+  Each part is checked as it arrives and the whole file at the end; a stopped download goes on
+  from where it was. The list says what it waits for: **Searching...**, or **Queued #12** in
+  other clients' queues.
+- **Options → eD2k:** the servers (typed, or a server list's, with **Update**), the port, incoming
+  connections and the upload limit. A server's or a server list's link adds its servers there.
+  DDM comes with no servers: add one you trust.
+- **DDM can open eD2k links** clicked anywhere, when you ask (off by default), as it does magnet
+  links. See [eD2k links](docs/ed2k.md).
+
 ### Browser extension
 
 - **Off means off:** the toolbar button's off now also takes away the buttons over videos and

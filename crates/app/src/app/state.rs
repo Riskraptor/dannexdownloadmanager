@@ -214,6 +214,8 @@ pub struct App {
     pub(super) torrents_started: bool,
     /// The torrent session, started on first use (D-014).
     pub(super) torrent_host: crate::torrents::Host,
+    /// The eD2k client, made when the first eD2k download starts (crate::ed2k).
+    pub(super) ed2k_host: crate::ed2k::Host,
     /// The remote control (#141): paired phones and computers on the local network.
     pub remote: Option<mdm_remote::Remote>,
     /// The aria2-compatible endpoint: AriaNg and aria2's browser add-ons.
@@ -487,6 +489,8 @@ impl Drop for App {
         player::shutdown();
         // Torrents stop with their pieces saved, so the next start goes on from them.
         self.torrent_host.shutdown(&self.rt);
+        // eD2k downloads too, from their part files.
+        self.ed2k_host.shutdown();
         // Torrent search's crawl stops, its DHT nodes saved for the next start.
         self.search.stop();
         // No wake for a queue DDM won't be there to start (Linux's alarm would outlive it).
@@ -801,6 +805,7 @@ impl App {
             blocklist_busy: Default::default(),
             torrents_started: false,
             torrent_host: crate::torrents::Host::new(),
+            ed2k_host: Default::default(),
             remote,
             aria2,
             lan,

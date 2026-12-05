@@ -170,6 +170,10 @@
 #. a notification's title: new items of several subscriptions were added (its text lists the subscriptions)
 #. {n} = a number (keep the braces as they are)
 @plural	{n} new item|{n} new items	{n} new item|{n} new items
+#. count in the Options window
+#. Options → eD2k, after Update: {n} servers of the server list's {total} were new and added
+#. {n} = a number (keep the braces as they are)
+@plural	{n} new server added (of {total} in the list).|{n} new servers added (of {total} in the list).	{n} new server added (of {total} in the list).|{n} new servers added (of {total} in the list).
 #. count in the Link grabber window
 #. Link grabber: after the ticked links' size: {n} of them have no size known (yet)
 #. {n} = a number (keep the braces as they are)
@@ -213,6 +217,10 @@
 #. count in the main window
 #. {n} = a number (keep the braces as they are)
 @plural	{n} selected|{n} selected	{n} selected|{n} selected
+#. count in the main window
+#. after an eD2k server's link (or a server list's): {n} servers were added to the list in Options → eD2k
+#. {n} = a number (keep the braces as they are)
+@plural	{n} server added to Options → eD2k.|{n} servers added to Options → eD2k.	{n} server added to Options → eD2k.|{n} servers added to Options → eD2k.
 #. count in the Options window
 #. {n} = a number (keep the braces as they are)
 @plural	{n} site added from the file.|{n} sites added from the file.	{n} site added from the file.|{n} sites added from the file.
@@ -405,6 +413,9 @@
 #. text in errors.rs
 #. an error: a server on this computer redirected the download to the internet, which would not go through the chosen network adapter; {adapter} its name
 	a server on this computer sent the download elsewhere, which would not go through {adapter}	a server on this computer sent the download elsewhere, which would not go through {adapter}
+#. text in the Options window
+#. Options → eD2k: the tooltip of the box where a server is typed
+	A server's address and port, as host:port (203.0.113.5:4661).	A server's address and port, as host:port (203.0.113.5:4661).
 #. message or event log entry in the main window
 #. tooltip on the disabled Rename box for a single-file torrent
 	A single-file torrent keeps its name	A single-file torrent keeps its name
@@ -446,7 +457,8 @@
 #. text in the Options window
 #. tab title: the user's debrid service accounts (Real-Debrid…)
 	Accounts	Accounts
-#. text in remote.rs
+#. button in the Options window; text in remote.rs
+#. button: add the server typed to the list
 #. remote control page (on a phone): button: add the download
 	Add	Add
 #. window title in a dialog box
@@ -517,6 +529,9 @@
 	Add the extension to Safari	Add the extension to Safari
 #. text in extension.rs
 	Add the free extension: files you download in your browser come here, and videos get a Download button.	Add the free extension: files you download in your browser come here, and videos get a Download button.
+#. text in the Options window
+#. Options → eD2k: label above the box for a server list's web address (a server.met file)
+	Add the servers of a server list (server.met) at:	Add the servers of a server list (server.met) at:
 #. text in rssdlg.rs
 #. RSS feeds window, Download rules: add the torrents to the list without starting them
 	Add them without starting them	Add them without starting them
@@ -1467,6 +1482,10 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Congo	Congo
+#. text in ed2k.rs
+#. File Properties → Server: DDM is logging in to an eD2k server
+#. the trailing ... means it is still going on: keep it
+	Connecting to an eD2k server...	Connecting to an eD2k server...
 #. text in the Options window
 #. Options → Remote → Pair with DDM: connecting to the computer picked; {device} = its name
 #. the trailing ... means it is still going on: keep it
@@ -1478,8 +1497,9 @@
 #. text in a download's progress window
 #. the trailing ... means it is still going on: keep it
 	Connecting...	Connecting...
-#. text in the Options window
+#. text in the Options window; group box title in the Options window
 #. tab title: connection settings
+#. Options → eD2k: group box title
 	Connection	Connection
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. Update now failed: the download kept being cut off (headline)
@@ -1665,6 +1685,7 @@
 #. {queue} = a queue name such as "Main queue" (keep the braces as they are)
 	Dannex Download Manager is running the queue "{queue}"	Dannex Download Manager is running the queue "{queue}"
 #. text in Torrent settings (which program opens .torrent files and magnet links)
+#. Options → eD2k, under "Open eD2k links with Dannex Download Manager": the system does so now
 #. Torrent settings, under "Open magnet links and .torrent files with Dannex Download Manager": the system does so now
 	Dannex Download Manager opens them now.	Dannex Download Manager opens them now.
 #. text in crashui.rs
@@ -1788,6 +1809,8 @@
 #. text in extension.rs
 #. a check of Test browser integration: Options → General → Take downloads from web browsers is ticked
 	DDM takes downloads from web browsers	DDM takes downloads from web browsers
+#. message or event log entry in the main window
+	DDM takes links to files, servers and server lists	DDM takes links to files, servers and server lists
 #. message or event log entry in the main window
 #. the kind of file View → Theme → Export this theme writes
 	DDM themes	DDM themes
@@ -2136,6 +2159,25 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Ecuador	Ecuador
+#. text in the Options window
+#. tab title: the eD2k network (eD2k links' downloads: servers, port, sharing)
+	eD2k	eD2k
+#. text in the Options window
+#. Options → eD2k: the tooltip of the upload limit
+	eD2k clients send faster to those who share: the parts of a file DDM has are shared while it downloads, at most this fast.	eD2k clients send faster to those who share: the parts of a file DDM has are shared while it downloads, at most this fast.
+#. message or event log entry in the main window
+#. title of the message about an eD2k link DDM couldn't use
+	eD2k link	eD2k link
+#. group box title in the Options window
+#. Options → eD2k: group box title
+	eD2k links	eD2k links
+#. text in ed2k.rs; page title in the Options window
+#. File Properties → Server, for an eD2k download that isn't running: it comes from the eD2k network's clients, not from one server
+#. Options page title: the eD2k network (eMule's, the server and client protocols DDM downloads eD2k links with)
+	eD2k network	eD2k network
+#. message or event log entry in the main window
+#. title of the message after an eD2k server's or server list's link
+	eD2k servers	eD2k servers
 #. button in the Options window
 #. verb: edit the item
 	Edit	Edit
@@ -2332,6 +2374,9 @@
 #. text in the Add torrent window
 #. Torrent settings, at the bottom
 	Fetched again every 7 days. Changes apply when no torrent is running.	Fetched again every 7 days. Changes apply when no torrent is running.
+#. text in the Options window
+#. the trailing ... means it is still going on: keep it
+	Fetching the server list...	Fetching the server list...
 #. text in network.rs
 #. "Why is it slow?" headline of a torrent
 	Few peers share this torrent	Few peers share this torrent
@@ -3045,6 +3090,9 @@
 #. text in remote.rs
 #. remote control page (on a phone): a link shared while DDM can't be reached (the phone away from home)
 	It goes to DDM as soon as this phone is on the same network as the computer.	It goes to DDM as soon as this phone is on the same network as the computer.
+#. text in ed2k.rs
+#. an error: the server list (server.met) fetched has no server in it, or isn't one
+	it holds no server	it holds no server
 #. text in extracting archives (a download's log, the Archive password window)
 #. why an archive wasn't extracted (after "Couldn't extract {name}: ")
 	it holds too many files or folders	it holds too many files or folders
@@ -3057,9 +3105,15 @@
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. in the empty download list of a grabber project's node, while it explores its site
 	It is exploring its site now. Open it to see how far it is.	It is exploring its site now. Open it to see how far it is.
+#. message or event log entry in the main window
+#. why an eD2k link can't be used: it is cut or mistyped (its name, size or hash is missing or wrong)
+	it is incomplete or mistyped	it is incomplete or mistyped
 #. text in extracting archives (a download's log, the Archive password window)
 #. why an archive wasn't extracted (after "Couldn't extract {name}: ")
 	it is not an archive DDM extracts	it is not an archive DDM extracts
+#. text in ed2k.rs
+#. an error: the server list (server.met) is far bigger than one can be
+	it is too big	it is too big
 #. text in network.rs
 #. "Why is it slow?" headline
 	It isn't downloading	It isn't downloading
@@ -3105,6 +3159,9 @@
 #. "Why is it slow?"; {percent} of the connections' time spent waiting for the disk
 	Its connections spent {percent} of their time waiting for the disk. A faster drive, or fewer programs writing to it, helps.	Its connections spent {percent} of their time waiting for the disk. A faster drive, or fewer programs writing to it, helps.
 #. message or event log entry in the main window
+#. an error: the eD2k link kept with the download can't be read
+	its eD2k link isn't valid	its eD2k link isn't valid
+#. message or event log entry in the main window
 #. message when Play finds none of the finished torrent's video or sound files on the disk
 	Its files are gone.	Its files are gone.
 #. text in errors.rs
@@ -3124,6 +3181,9 @@
 	Its peers didn't answer: its first files.	Its peers didn't answer: its first files.
 #. text in errors.rs
 	its release information is not as expected: {detail}	its release information is not as expected: {detail}
+#. message or event log entry in the main window
+#. after an eD2k server's link (or a server list's): every server it names was already in Options → eD2k
+	Its servers are already in Options → eD2k.	Its servers are already in Options → eD2k.
 #. text in network.rs
 #. "Why is it slow?"; {percent} the Wi-Fi's signal strength, {speed} the rate the Wi-Fi link runs at
 	Its signal is {percent}, and the link runs at {speed}, about twice what it carries. Nearer the router, or a cable, is faster.	Its signal is {percent}, and the link runs at {speed}, about twice what it carries. Nearer the router, or a cable, is faster.
@@ -3921,6 +3981,10 @@
 #. message or event log entry in the main window
 #. title in the empty download list when there are no downloads at all
 	No downloads yet	No downloads yet
+#. text in ed2k.rs
+#. an eD2k download's status: no eD2k server is set (Options → eD2k) and its link names no source, so nothing can be found
+#. File Properties → Server: no eD2k server is set (Options → eD2k) or reached
+	No eD2k server	No eD2k server
 #. message or event log entry in the main window
 #. the Phones view: no file came from a phone yet
 	No file came from a phone yet.	No file came from a phone yet.
@@ -3994,6 +4058,9 @@
 #. text in safety.rs
 #. File Properties → Safety: VirusTotal knows the file and none of the {total} antivirus engines flag it
 	No security vendor flags it (0 of {total})	No security vendor flags it (0 of {total})
+#. text in the Options window
+#. Options → eD2k: under the servers, when the list is empty
+	No server yet: add one, or a server list's.	No server yet: add one, or a server list's.
 #. text in the speed graphs (a download's progress window, the main window's status bar)
 #. progress window: inside the empty speed graph, before the download has sent anything in this session
 	No speed data yet	No speed data yet
@@ -4080,6 +4147,9 @@
 #. text in the Subscriptions window (Tasks → Subscriptions...)
 #. a subscription's settings: what was typed as its address isn't a web address
 	Not a web address	Not a web address
+#. text in ed2k.rs
+#. an error: the server list's address (Options → eD2k, or an eD2k server list link) isn't a web address
+	not a web address	not a web address
 #. text in the Options window
 #. Options → Remote → Paired devices, Last seen column: a paired DDM was found on the network but its connection is refused (a firewall) (short)
 	Not answering	Not answering
@@ -4140,6 +4210,9 @@
 #. text in a dialog box
 #. tooltip of the greyed "Only while I'm using the computer" (Speed Limiter settings) on Linux and macOS
 	Not on this system yet: DDM can't tell here whether you are using the computer, so the limit applies all the time	Not on this system yet: DDM can't tell here whether you are using the computer, so the limit applies all the time
+#. text in the Options window
+#. Options → eD2k, on macOS: DDM can't be made what opens eD2k links there yet
+	Not possible on this system yet.	Not possible on this system yet.
 #. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
 #. shown briefly on the Dannex Player's picture for a torrent watched without saving it (Add torrent → Watch now): K is the key that keeps it as a normal download
 	Not saved. Press K to keep it.	Not saved. Press K to keep it.
@@ -4223,6 +4296,9 @@
 #. text in a dialog box
 #. Speed Limiter settings, under "Leave room for other apps": another app needs the line now; {speed} DDM's total speed meanwhile, {ms} the line's delay above its quickest
 	Now: another app needs the line (+{ms} ms), downloads at {speed}	Now: another app needs the line (+{ms} ms), downloads at {speed}
+#. text in Torrent settings (which program opens .torrent files and magnet links)
+#. Options → eD2k: the app that opens eD2k links now; {app} is its name ("eMule", "no app")
+	Now: eD2k links open with {app}.	Now: eD2k links open with {app}.
 #. text in a dialog box
 #. Speed Limiter settings, under "Leave room for other apps": the line is free, DDM takes everything; {ms} its delay above its quickest
 	Now: the line is free (+{ms} ms), downloads take it all	Now: the line is free (+{ms} ms), downloads take it all
@@ -4372,6 +4448,9 @@
 #. text in phones.rs
 #. what to do when a file from a phone stalled
 	Open DDM on the phone and keep it open until the file is in.	Open DDM on the phone and keep it open until the file is in.
+#. checkbox in the Options window
+#. Options → eD2k check box: make DDM the program that opens ed2k:// links (asks the system on OK)
+	Open eD2k links with Dannex Download Manager	Open eD2k links with Dannex Download Manager
 #. button in crashui.rs; button in a dialog box; text in the File missing window (a finished download whose file was deleted or moved); button in a torrent's Torrent files window (the list's right-click, Torrent → Files...)
 #. crash report window button: show the report's file in its folder
 #. button in File missing: open the folder the file was saved in
@@ -4456,6 +4535,9 @@
 #. Search: a torrent's type (none of the others); also a choice of the Type filter
 #. Link grabber: a filter button: links to any other kind of file
 	Other	Other
+#. text in the Options window
+#. Options → eD2k: the tooltip of "Take incoming connections"
+	Other clients can then connect to DDM, and many more can be downloaded from. Windows may ask to let DDM through its firewall.	Other clients can then connect to DDM, and many more can be downloaded from. Windows may ask to let DDM through its firewall.
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: the Type drop-down's choice for the files of no type listed
 	Other files	Other files
@@ -4701,6 +4783,7 @@
 	Port {port} is used by another program: choose another.	Port {port} is used by another program: choose another.
 #. text in the Options window; text in the Add torrent window
 #. Options → Remote → aria2 programs: label before the port number box
+#. Options → eD2k: label before the TCP port number told to other eD2k clients
 #. Options → Remote: label before the port number box
 #. Torrent settings: the port to listen on (empty: any)
 	Port:	Port:
@@ -4800,10 +4883,14 @@
 #. the name proposed for a new queue; {n} = its number
 #. {n} = a number (keep the braces as they are)
 	Queue # {n}	Queue # {n}
-#. text in remote.rs; text in the Subscriptions window (Tasks → Subscriptions...)
+#. text in ed2k.rs; text in remote.rs; text in the Subscriptions window (Tasks → Subscriptions...)
+#. an eD2k download's status: waiting in the upload queues of the clients that have the file
 #. remote control page (on a phone): a download's state: added, waiting to start
 #. Subscriptions window, State column: waiting in the queue
 	Queued	Queued
+#. text in ed2k.rs
+#. an eD2k download's status: waiting in another client's upload queue; {rank} = its place there (1 is next)
+	Queued #{rank}	Queued #{rank}
 #. item in the Categories tree in the main window; text in the Scheduler window
 #. plural noun: the download queues
 #. plural noun: label above the list of queues
@@ -5143,7 +5230,8 @@
 	Search torrents on the DHT	Search torrents on the DHT
 #. text in langpick.rs
 	Search:	Search:
-#. text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
+#. text in ed2k.rs; text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
+#. an eD2k download's status: looking for clients that have the file (asking the server, trying the clients it named)
 #. Find subtitles window, while the subtitle sites are asked
 #. the trailing ... means it is still going on: keep it
 	Searching...	Searching...
@@ -5283,8 +5371,14 @@
 #. text in a dialog box; text in the Options window; text in a download's progress window
 #. label before where a download's server is (its country and round trip)
 	Server	Server
+#. text in the Options window
+#. column title: an eD2k server's address and port (host:port), tried in this order
+	Server (tried in this order)	Server (tried in this order)
 #. text in the Options window; text in a download's Properties window
 	Server:	Server:
+#. group box title in the Options window
+#. Options → eD2k: group box title: the eD2k servers DDM asks for a file's sources
+	Servers	Servers
 #. text in the Options window
 #. Options → DNS settings: label before the DNS servers' addresses, as IP addresses
 	Servers:	Servers:
@@ -5838,6 +5932,9 @@
 #. text in the Options window
 #. Options → General: checkbox; downloads started in web browsers are handed to DDM (off: the browsers keep them all)
 	Take downloads from web browsers	Take downloads from web browsers
+#. checkbox in the Options window
+#. Options → eD2k check box: take connections from other eD2k clients (a "high ID": more clients can be downloaded from)
+	Take incoming connections (high ID)	Take incoming connections (high ID)
 #. button in the main window; button in a dialog box
 #. the question before taking a file from a phone: button: take the file
 	Take it	Take it
@@ -6014,6 +6111,10 @@
 #. message or event log entry in the main window; text in the Add Metalink window (a Metalink's files to download); text in the Options window
 #. {error} = an error message (keep the braces as they are)
 	The file could not be read: {error}	The file could not be read: {error}
+#. text in ed2k.rs
+#. an eD2k download failed writing or reading its file on the disk; {error} = the system's reason
+#. {error} = an error message (keep the braces as they are)
+	the file couldn't be written: {error}	the file couldn't be written: {error}
 #. text in the Checksum window
 #. {algorithm} = a checksum algorithm such as "SHA-256" (keep the braces as they are)
 	The file does NOT match ({algorithm})	The file does NOT match ({algorithm})
@@ -6031,6 +6132,9 @@
 	The file types and settings you choose on the next pages.	The file types and settings you choose on the next pages.
 #. text in the download list (sizes, speeds, status)
 	The file types that are not listed in any other category	The file types that are not listed in any other category
+#. text in ed2k.rs
+#. an eD2k download failed: the finished file isn't the one its link names (its hash differs), and no part could be found wrong to download again
+	the file's eD2k hash isn't the link's	the file's eD2k hash isn't the link's
 #. text in the Checksum window
 #. tooltip of the box showing the checksum the file really has
 	The file's own checksum	The file's own checksum
@@ -6116,7 +6220,7 @@
 #. text in netwatch.rs
 #. the network as a whole (no adapter has an address); shown as {adapter} in "Stopped: {adapter} is not connected; it goes on when it is back"
 	the network	the network
-#. text in errors.rs; text in torrent downloads
+#. text in errors.rs; text in the settings; text in torrent downloads
 #. an error: the network adapter chosen in Options (a VPN's, usually) is off or gone; {adapter} its name
 	the network adapter {adapter} is not connected	the network adapter {adapter} is not connected
 #. message or event log entry in the main window
@@ -6221,6 +6325,12 @@
 #. text in network.rs
 #. "Why is it slow?" headline
 	The server limits each connection	The server limits each connection
+#. message or event log entry in the main window
+#. an eD2k server list (server.met) couldn't be fetched or read; {address} = its web address, {reason} = why
+	The server list at {address} couldn't be read: {reason}.	The server list at {address} couldn't be read: {reason}.
+#. text in the Options window
+#. Options → eD2k, after Update: the server list couldn't be fetched or read; {reason} = why
+	The server list couldn't be read: {reason}.	The server list couldn't be read: {reason}.
 #. text in network.rs
 #. "Why is it slow?" headline: the server doesn't split the file into parts (no ranges)
 	The server sends it over one connection	The server sends it over one connection
@@ -6411,6 +6521,9 @@
 #. text in the speed graphs (a download's progress window, the main window's status bar)
 #. tooltip of the speed graph in a download's progress window
 	This download's speed over the last two minutes	This download's speed over the last two minutes
+#. message or event log entry in the main window
+#. an eD2k link handed to DDM can't be used; {reason} = why
+	This eD2k link can't be used: {reason}.	This eD2k link can't be used: {reason}.
 #. message or event log entry in the main window
 #. {error} is why, in English (a file that isn't a theme or a colour scheme, a colour missing)
 #. {error} = an error message (keep the braces as they are)
@@ -6922,6 +7035,9 @@
 #. text in the Subscriptions window (Tasks → Subscriptions...)
 #. Subscriptions window, State column: a live stream not over, or a premiere to come
 	Upcoming	Upcoming
+#. button in the Options window
+#. button: fetch the server list (server.met) at the address typed and add its servers
+	Update	Update
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. button: download and install the new version, then restart
 	Update now	Update now
@@ -6931,6 +7047,9 @@
 #. text in the What's new note a new version shows once after an update
 #. under the headline of What's new (shown once after an update); {from} the version it replaced, like "2.0.1"
 	Updated from {from}	Updated from {from}
+#. text in the Options window
+#. Options → eD2k: label before the upload limit for every eD2k upload together
+	Upload limit (KB/s, 0 = share nothing):	Upload limit (KB/s, 0 = share nothing):
 #. text in a dialog box; text in the Download video window
 	URL	URL
 #. text in countries.rs
@@ -7186,6 +7305,9 @@
 #. Options → Remote → Pair with DDM: Pair was clicked here; waiting for the other computer's click; {device} = its name
 #. the trailing ... means it is still going on: keep it
 	Waiting for {device}...	Waiting for {device}...
+#. text in a download's progress window
+#. an eD2k source's state: DDM waits in that client's upload queue; {rank} = its place in the queue (1 is next)
+	Waiting in its queue: #{rank}	Waiting in its queue: #{rank}
 #. text in after.rs
 #. a download's status in the list: its conversion waits for the one before it
 	Waiting to convert	Waiting to convert
@@ -7728,6 +7850,12 @@
 #. text in the Add torrent window
 #. Add torrent: what is ticked, then the free space on the drive it goes to; {selected} = "Selected: 3 files, 4.20 GB", {free} = a size
 	{selected}  ·  {free} free	{selected}  ·  {free} free
+#. text in ed2k.rs
+#. File Properties → Server: the eD2k server DDM is logged in to, with a "low ID" (other clients can't connect to DDM); {server} = its name and address
+	{server}, low ID	{server}, low ID
+#. text in ed2k.rs
+#. File Properties → Server, for an eD2k download: {server} = the eD2k server (or that there is none); {sources} = the clients known to have the file; {peers} = how many DDM is connected to now
+	{server}; {sources} sources, {peers} connected	{server}; {sources} sources, {peers} connected
 #. text in errors.rs
 #. a debrid service's error: too many requests; DDM waits and retries
 	{service} asks to slow down; DDM will try again in a minute	{service} asks to slow down; DDM will try again in a minute

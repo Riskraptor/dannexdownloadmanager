@@ -97,7 +97,7 @@ pub(crate) fn inflate(data: &[u8], max: usize) -> io::Result<Vec<u8>> {
 }
 
 /// `data` as a zlib stream (as other clients send blocks).
-#[cfg(test)]
+#[cfg(any(test, feature = "lab"))]
 pub(crate) fn deflate(data: &[u8]) -> Vec<u8> {
     use std::io::Write;
     let mut z = flate2::write::ZlibEncoder::new(Vec::new(), flate2::Compression::default());

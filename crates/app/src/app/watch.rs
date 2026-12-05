@@ -342,6 +342,10 @@ pub(super) fn clipboard_catches(settings: &crate::settings::Settings, text: &str
     if mdm_torrent::Source::magnet(text).is_some() {
         return settings.clipboard_type("magnet.torrent");
     }
+    // An eD2k file's link, of a type it takes (a server's isn't added unasked).
+    if mdm_ed2k::link::is_ed2k(text) {
+        return mdm_ed2k::FileLink::parse(text).is_ok_and(|f| settings.clipboard_type(&f.name));
+    }
     let Ok(url) = url::Url::parse(text) else {
         return false;
     };

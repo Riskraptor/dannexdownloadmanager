@@ -61,7 +61,7 @@ pub(crate) struct St {
     pub hashset: Option<Vec<Md4Hash>>,
     pub sources: HashMap<Key, Source>,
     pub peers: BTreeMap<u64, PeerView>,
-    pub events: VecDeque<(SystemTime, String)>,
+    pub events: Events,
     pub no_servers: bool,
     pub down: Meter,
     pub up: Meter,
@@ -409,7 +409,8 @@ impl Dl {
             queue_rank,
             server: None,
             no_servers: st.no_servers,
-            events: st.events.iter().cloned().collect(),
+            events: st.events.list.iter().cloned().collect(),
+            events_total: st.events.total,
             file: st.placed.clone().unwrap_or_else(|| self.dest.clone()),
             error: st.error.clone(),
             failure: st.failure.clone(),
@@ -417,11 +418,19 @@ impl Dl {
     }
 }
 
-pub(crate) fn push_event(events: &mut VecDeque<(SystemTime, String)>, text: String) {
-    if events.len() >= EVENTS {
-        events.pop_front();
+/// A download's last events, and how many there have been.
+#[derive(Default)]
+pub(crate) struct Events {
+    list: VecDeque<(SystemTime, String)>,
+    total: u64,
+}
+
+pub(crate) fn push_event(events: &mut Events, text: String) {
+    if events.list.len() >= EVENTS {
+        events.list.pop_front();
     }
-    events.push_back((SystemTime::now(), text));
+    events.list.push_back((SystemTime::now(), text));
+    events.total += 1;
 }
 
 /// A running eD2k download, as the app and the command line hold it.
@@ -440,7 +449,7 @@ impl Client {
             hashset: None,
             sources: HashMap::new(),
             peers: BTreeMap::new(),
-            events: VecDeque::new(),
+            events: Events::default(),
             no_servers: false,
             down: Meter::default(),
             up: Meter::default(),
@@ -513,6 +522,13 @@ impl Download {
             tokio::time::sleep(std::time::Duration::from_millis(200)).await;
         }
     }
+}
+
+/// The bytes of `link`'s file already in a part file for `dest` (an earlier run's, by its state);
+/// None when there is none. What a list shows before the download runs again.
+pub fn saved_progress(dest: &Path, link: &FileLink) -> Option<u64> {
+    let (_, _, saved) = places(dest, &link.hash, link.size);
+    saved.map(|s| s.done.iter().map(|(a, b)| b.saturating_sub(*a)).sum())
 }
 
 /// Where a download of `dest` keeps its part file and state: those of an earlier run of this

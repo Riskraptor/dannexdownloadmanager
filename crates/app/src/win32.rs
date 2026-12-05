@@ -28,6 +28,7 @@ use windows_sys::Win32::UI::WindowsAndMessaging::{
 
 mod caption;
 mod drag_out;
+mod ed2k_assoc;
 mod firewall;
 mod frame;
 mod icons;
@@ -51,6 +52,7 @@ mod wifi;
 
 pub use self::caption::*;
 pub use self::drag_out::*;
+pub use self::ed2k_assoc::*;
 pub use self::firewall::*;
 pub use self::frame::*;
 pub use self::icons::*;

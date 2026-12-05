@@ -41,6 +41,7 @@ These pages explain each part of the program. The tutorials walk through the thi
 - **[Torrents](torrents.md)** — magnet links and .torrent files, choosing files, and sharing.
 - **[Torrent search](torrent-search.md)** — search torrents DDM found on the BitTorrent DHT, kept on your computer; off until you turn it on.
 - **[Torrents and your security](torrent-security.md)** — what others can see, the network switches, blocklists, proxies.
+- **[eD2k links](ed2k.md)** — files from the eD2k network's links (eMule's), its servers, and sharing while they download.
 - **[Debrid service accounts](debrid.md)** — Real-Debrid, AllDebrid, Premiumize and TorBox: file-host links through your own account.
 
 ## Settings

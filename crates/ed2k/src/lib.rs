@@ -30,11 +30,14 @@ mod tags;
 mod view;
 mod wire;
 
+/// The fake eD2k network of the tests, and of mdm-labserver's `--ed2k` (the `lab` feature).
+#[cfg(any(test, feature = "lab"))]
+pub mod fake;
 #[cfg(test)]
 mod tests;
 
 pub use client::{Client, Config, Timings};
-pub use download::{Download, Options};
+pub use download::{Download, Options, saved_progress};
 pub use hash::Md4Hash;
 pub use link::{FileLink, Link, LinkError, ServerAddr};
 pub use servermet::{ServerInfo, parse_server_met};

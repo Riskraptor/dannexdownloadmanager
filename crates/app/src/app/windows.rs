@@ -461,6 +461,7 @@ impl App {
                     "remote" | "pair" | "aria2" => 11,
                     t if t.starts_with("lanpair") => 11,
                     "phones" => 11,
+                    "ed2k" => 12,
                     _ => 0,
                 };
                 self.run(Cmd::Options, None, ctx);

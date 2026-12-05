@@ -31,5 +31,10 @@ url.workspace = true
 [dev-dependencies]
 tempfile.workspace = true
 
+[features]
+# `mdm_ed2k::fake`: the tests' fake eD2k network (a server, clients with a file), for
+# mdm-labserver's `--ed2k`. The app doesn't use it.
+lab = []
+
 [lints]
 workspace = true

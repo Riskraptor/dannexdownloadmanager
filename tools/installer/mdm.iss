@@ -57,6 +57,8 @@
   #define MagnetClass "ddmtestsetupmagnet"
   #define TorrentProgId "DannexDownloadManagerTestSetup.Torrent"
   #define MagnetProgId "DannexDownloadManagerTestSetup.Magnet"
+  #define Ed2kProgId "DannexDownloadManagerTestSetup.Ed2k"
+  #define Ed2kClass "ddmtestsetuped2k"
   #define TorrentCaps "Software\DannexDownloadManagerTestSetup\Torrents"
   #define TorrentAppName "Dannex Download Manager Setup Test"
   #define HostName "com.dannexdownloadmanager.testsetup"
@@ -85,6 +87,10 @@
   ; same for the user when Torrent settings ask).
   #define TorrentProgId "DannexDownloadManager.Torrent"
   #define MagnetProgId "DannexDownloadManager.Magnet"
+  ; eD2k links' class and protocol (win32/ed2k_assoc.rs writes them for the user when Options ->
+  ; eD2k asks; DDM's place in Default apps is the torrents' one).
+  #define Ed2kProgId "DannexDownloadManager.Ed2k"
+  #define Ed2kClass "ed2k"
   #define TorrentCaps "Software\DannexDownloadManager\Torrents"
   #define TorrentAppName "Dannex Download Manager"
   #define HostName "com.dannexdownloadmanager.host"
@@ -248,6 +254,9 @@ Root: HKCU; Subkey: "Software\Classes\{#MagnetProgId}"; Flags: dontcreatekey uni
 Root: HKCU; Subkey: "Software\Classes\{#TorrentExt}\OpenWithProgids"; ValueType: none; ValueName: "{#TorrentProgId}"; Flags: dontcreatekey uninsdeletevalue
 Root: HKCU; Subkey: "{#TorrentCaps}"; Flags: dontcreatekey uninsdeletekey
 Root: HKCU; Subkey: "Software\RegisteredApplications"; ValueType: none; ValueName: "{#TorrentAppName}"; Flags: dontcreatekey uninsdeletevalue
+; What Options -> eD2k writes for the user (win32/ed2k_assoc.rs; its Default apps entry is in
+; TorrentCaps, above): removed with the program, never created here.
+Root: HKCU; Subkey: "Software\Classes\{#Ed2kProgId}"; Flags: dontcreatekey uninsdeletekey
 ; The Dannex Player as a video and music player (Tasks -> Make Dannex Player the default player,
 ; win32/open_with.rs writes these for the user): removed with the program, never created here.
 Root: HKCU; Subkey: "Software\Classes\DannexDownloadManager.Media"; Flags: dontcreatekey uninsdeletekey
@@ -687,6 +696,8 @@ begin
     { What Torrent settings wrote for the user, when everyone's were the setup's (HKA is HKLM). }
     ForgetIfOurs(HKCU, 'Software\Classes\{#MagnetClass}', ExpandConstant('{app}\{#AppExe}'));
     ForgetTorrentDefault(HKCU);
+    { eD2k links, while Options -> eD2k's entry still points at this DDM. }
+    ForgetIfOurs(HKCU, 'Software\Classes\{#Ed2kClass}', ExpandConstant('{app}\{#AppExe}'));
     RemoveData := False;
     if DirExists(Data) and not UninstallSilent() then
       RemoveData := MsgBox(CustomMessage('KeepData'), mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES;

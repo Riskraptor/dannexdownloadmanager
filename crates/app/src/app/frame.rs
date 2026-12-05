@@ -391,6 +391,7 @@ impl App {
                 ctx.pixels_per_point(),
             );
             self.torrent_tick();
+            self.ed2k_tick();
             // Minimized, the windows these open (Download complete, a limit's notice, Download
             // File Info for a copied link, an update) are made by a pass of the main window's
             // UI, which egui runs then only when asked: every 2 s, as the clock repaints.

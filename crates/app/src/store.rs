@@ -176,6 +176,16 @@ fn load_from(p: &Path, empty: Loaded) -> Loaded {
                     // take today's, so it resumes.
                     mdm_engine::state::migrate_legacy(&i.dest);
                 }
+                // An eD2k file's state is mdm-ed2k's own (its parts and their hashes).
+                if let Some(link) = i.ed2k.as_ref().and_then(|e| e.file_link()) {
+                    if i.status != Status::Complete
+                        && let Some(done) = mdm_ed2k::saved_progress(&i.dest, &link)
+                    {
+                        i.downloaded = done;
+                        i.size = Some(link.size);
+                    }
+                    continue;
+                }
                 if i.status != Status::Complete
                     && i.video.is_none()
                     && let Some(state) = mdm_engine::state::find_state(&i.dest)

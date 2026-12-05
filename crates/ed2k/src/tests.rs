@@ -4,14 +4,12 @@
 //! checks every part and the file's hash; resumes from its part file after a stop; downloads a
 //! wrong block again; takes a link's own source; and shares the parts it has checked.
 
-mod fake;
-
 use std::net::{IpAddr, Ipv4Addr, SocketAddrV4};
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 use std::time::Duration;
 
-use fake::{Named, Peer};
+use crate::fake::{self, Named, Peer};
 
 use crate::*;
 
@@ -210,7 +208,17 @@ async fn a_stopped_download_resumes_from_its_part_file() {
     d.stop();
     assert_eq!(watch(&d, 10, |_| {}).await, Phase::Stopped);
     assert!(!dest.exists());
-    let before = slow.sent();
+    // A block on its way at the stop is counted once all of it is written: the count settles
+    // first (a busy machine took a moment, and counted it as asked for again).
+    let mut before = slow.sent();
+    for _ in 0..20 {
+        tokio::time::sleep(Duration::from_millis(300)).await;
+        let now = slow.sent();
+        if now == before {
+            break;
+        }
+        before = now;
+    }
 
     let d = c.download(l, dest.clone(), Options::default());
     let phase = watch(&d, 90, |_| {}).await;

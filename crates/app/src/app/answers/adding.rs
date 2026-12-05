@@ -61,9 +61,16 @@ impl App {
     pub(super) fn add_url_answer(&mut self, ctx: &egui::Context) {
         if let Some(d) = &mut self.add_url {
             let out = d.show(ctx, |url| self.settings.site_login(url));
-            // Every address that goes on is remembered for the Address drop list.
+            // Every address that goes on is remembered for the Address drop list (an eD2k link
+            // as it was typed).
             if let Outcome::Done(new) = &out {
-                crate::settings::remember(&mut self.settings.url_history, new.url.as_str());
+                let typed = d.address.trim().to_owned();
+                let kept = if new.url.scheme() == "ed2k" {
+                    typed.as_str()
+                } else {
+                    new.url.as_str()
+                };
+                crate::settings::remember(&mut self.settings.url_history, kept);
                 self.dirty = true;
             }
             match out {
@@ -73,6 +80,21 @@ impl App {
                     if let Some(address) = self.add_url.take().and_then(|d| d.subscribe_to) {
                         self.subs_open(Some(address));
                     }
+                }
+                // An eD2k link: a file's goes on as an address handed to DDM (Download File
+                // Info, its name and size the link's); a server's or a server list's adds to
+                // Options → eD2k.
+                Outcome::Done(new) if new.url.scheme() == "ed2k" => {
+                    let text = self
+                        .add_url
+                        .take()
+                        .map(|d| d.address.trim().to_owned())
+                        .unwrap_or_else(|| new.url.to_string());
+                    let cmd = ipc::Command {
+                        url: Some(text),
+                        ..Default::default()
+                    };
+                    self.command_goes_on(cmd, None, ctx);
                 }
                 Outcome::Done(new) if new.url.scheme() == "magnet" => {
                     self.add_url = None;

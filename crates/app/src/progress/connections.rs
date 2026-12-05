@@ -307,5 +307,10 @@ fn status_info(status: &ConnStatus) -> String {
             ),
             &[("host", &crate::i18n::ltr(host))],
         ),
+        ConnStatus::Queued(rank) => crate::i18n::fmt(
+            // i18n: an eD2k source's state: DDM waits in that client's upload queue; {rank} = its place in the queue (1 is next)
+            crate::i18n::t("Waiting in its queue: #{rank}"),
+            &[("rank", &crate::i18n::integer(u64::from(*rank)))],
+        ),
     }
 }

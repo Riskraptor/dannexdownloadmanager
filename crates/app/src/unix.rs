@@ -13,6 +13,7 @@
 
 mod browser_host;
 mod browsers;
+mod ed2k_assoc;
 mod files;
 mod icons;
 mod keychain;
@@ -35,6 +36,7 @@ mod window_system;
 
 pub use self::browser_host::*;
 pub use self::browsers::*;
+pub use self::ed2k_assoc::*;
 pub use self::files::*;
 pub use self::icons::*;
 pub use self::keychain::*;

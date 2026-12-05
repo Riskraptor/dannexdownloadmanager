@@ -950,11 +950,12 @@ pub fn parse_args(args: &[String]) -> Option<Command> {
             "exit" => cmd.exit = true,
             "startup" => cmd.startup = true,
             "show" => cmd.show = it.next().map(|w| w.to_ascii_lowercase()),
-            // A bare magnet link, .torrent file or Metalink file (what Windows passes for an
-            // association, or "Open with").
+            // A bare magnet link, eD2k link, .torrent file or Metalink file (what Windows passes
+            // for an association, or "Open with").
             _ if a
                 .get(..7)
                 .is_some_and(|s| s.eq_ignore_ascii_case("magnet:"))
+                || a.get(..5).is_some_and(|s| s.eq_ignore_ascii_case("ed2k:"))
                 || [".torrent", ".metalink", ".meta4"]
                     .iter()
                     .any(|ext| a.to_ascii_lowercase().ends_with(ext)) =>

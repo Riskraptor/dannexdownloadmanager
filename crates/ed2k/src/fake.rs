@@ -1,7 +1,7 @@
-//! A fake eD2k network for the tests, on 127.0.0.1: a server that logs DDM in, names a file's
-//! sources and passes DDM's callback requests on; clients that have the file (or some of its
-//! parts) and send it as real ones do (whole or zlib-packed blocks, after a while in their queue,
-//! one block wrong once); and a client that downloads from DDM.
+//! A fake eD2k network for the tests and mdm-labserver (`--ed2k`), on 127.0.0.1: a server that
+//! logs DDM in, names a file's sources and passes DDM's callback requests on; clients that have
+//! the file (or some of its parts) and send it as real ones do (whole or zlib-packed blocks, after
+//! a while in their queue, one block wrong once); and a client that downloads from DDM.
 
 use std::io;
 use std::net::{Ipv4Addr, SocketAddr, SocketAddrV4};
@@ -27,22 +27,37 @@ pub enum Named {
 
 /// The server, listening; its address.
 pub async fn server(named: Vec<Named>) -> SocketAddrV4 {
-    let l = TcpListener::bind("127.0.0.1:0").await.unwrap();
-    let SocketAddr::V4(addr) = l.local_addr().unwrap() else {
-        unreachable!()
-    };
-    tokio::spawn(async move {
-        while let Ok((s, _)) = l.accept().await {
-            tokio::spawn(server_session(s, named.clone()));
-        }
-    });
-    addr
+    server_on(SocketAddrV4::new(Ipv4Addr::LOCALHOST, 0), "", named)
+        .await
+        .unwrap()
 }
 
-async fn server_session(s: TcpStream, named: Vec<Named>) -> io::Result<()> {
+/// The server on `bind`, `name` its name (none when empty), naming `named` for any file; its
+/// address.
+pub async fn server_on(
+    bind: SocketAddrV4,
+    name: &str,
+    named: Vec<Named>,
+) -> io::Result<SocketAddrV4> {
+    let l = TcpListener::bind(bind).await?;
+    let SocketAddr::V4(addr) = l.local_addr()? else {
+        return Err(io::Error::other("not an IPv4 address"));
+    };
+    let name = name.to_owned();
+    tokio::spawn(async move {
+        while let Ok((s, _)) = l.accept().await {
+            tokio::spawn(server_session(s, name.clone(), named.clone()));
+        }
+    });
+    Ok(addr)
+}
+
+async fn server_session(s: TcpStream, name: String, named: Vec<Named>) -> io::Result<()> {
     let (mut rd, mut wr) = s.into_split();
     let login = read_packet(&mut rd).await?;
-    assert_eq!(login.opcode, OP_LOGINREQUEST);
+    if login.opcode != OP_LOGINREQUEST {
+        return Ok(());
+    }
     let mut r = login.reader();
     r.hash()?;
     r.u32()?;
@@ -58,6 +73,9 @@ async fn server_session(s: TcpStream, named: Vec<Named>) -> io::Result<()> {
     .await?;
     // A high ID: DDM takes connections (and asks low-ID clients to call back).
     write_packet(&mut wr, &server::fake::id_change([127, 0, 0, 1])).await?;
+    if !name.is_empty() {
+        write_packet(&mut wr, &server::fake::ident(&name)).await?;
+    }
     loop {
         let p = read_packet(&mut rd).await?;
         match p.opcode {

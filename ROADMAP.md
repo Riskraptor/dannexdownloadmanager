@@ -230,6 +230,9 @@ These ship in a later version, when they're ready.
 - ✅ Faster checks of every change: all the tests at once, each in its own process; only the
   checks a change needs, on GitHub and on a contributor's computer (`tools/dev/check.ps1`); kept
   builds of the libraries that GitHub no longer throws away
+- ✅ eD2k links downloaded as any address (Add URL, the clipboard, the command line), each part
+  checked, resumed where it stopped, the queue place shown; Options → eD2k for the servers, the
+  port and sharing; DDM opening eD2k links when asked
 
 ### Being built
 
@@ -239,6 +242,8 @@ These ship in a later version, when they're ready.
 
 ### Planned
 
+- 📋 eD2k, what's left: Kad (finding sources with no server), obfuscated connections, source
+  exchange between clients, the browser extension's Download with DDM on eD2k links
 - 📋 Linux, what's left:
   screen readers (Orca) reading DDM's windows; browsers installed as a Flatpak (Firefox from
   Flathub may reach DDM through the desktop, as the Snap does: to check); native Wayland windows

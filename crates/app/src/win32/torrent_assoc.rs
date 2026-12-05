@@ -14,7 +14,7 @@ pub const TORRENT_PROGID: &str = "DannexDownloadManager.Torrent";
 /// The class magnet links open with, named in Default apps' URL associations.
 pub const MAGNET_PROGID: &str = "DannexDownloadManager.Magnet";
 /// Where DDM's capabilities for torrents are (named in `RegisteredApplications`).
-const CAPABILITIES: &str = r"Software\DannexDownloadManager\Torrents\Capabilities";
+pub(super) const CAPABILITIES: &str = r"Software\DannexDownloadManager\Torrents\Capabilities";
 /// Its name in Default apps (the product's: not translated).
 pub const REGISTERED_NAME: &str = "Dannex Download Manager";
 
@@ -88,7 +88,7 @@ fn wide(s: &str) -> Vec<u16> {
     s.encode_utf16().chain(Some(0)).collect()
 }
 
-fn write(entries: &[Entry]) {
+pub(super) fn write(entries: &[Entry]) {
     use windows_sys::Win32::System::Registry::{HKEY_CURRENT_USER, REG_SZ, RegSetKeyValueW};
     for (key, name, value) in entries {
         let (key, value) = (wide(key), wide(value));
@@ -108,7 +108,7 @@ fn write(entries: &[Entry]) {
 }
 
 /// Tell Explorer the associations changed.
-fn notify() {
+pub(super) fn notify() {
     // SAFETY: no pointers are passed.
     unsafe {
         windows_sys::Win32::UI::Shell::SHChangeNotify(
@@ -206,11 +206,16 @@ pub fn torrent_holders() -> crate::assoc::Holders {
 /// links: Windows 11 keeps it in UserChoiceLatest (its ProgId a key of its own), older ones in
 /// UserChoice.
 fn user_choice(torrent: bool) -> Option<String> {
-    let base = if torrent {
+    user_choice_at(if torrent {
         r"Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.torrent"
     } else {
         r"Software\Microsoft\Windows\Shell\Associations\UrlAssociations\magnet"
-    };
+    })
+}
+
+/// The class the person chose in Windows' settings for the type whose choices are under `base`
+/// (an extension's in FileExts, a protocol's in UrlAssociations).
+pub(super) fn user_choice_at(base: &str) -> Option<String> {
     [r"UserChoiceLatest\ProgId", "UserChoiceLatest", "UserChoice"]
         .iter()
         .find_map(|k| {

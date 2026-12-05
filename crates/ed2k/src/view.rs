@@ -106,8 +106,11 @@ pub struct View {
     pub server: Option<ServerView>,
     /// No server to ask and no source in the link: nothing can be found until one is added.
     pub no_servers: bool,
-    /// What happened, oldest first: (when, what), in English.
+    /// What happened, oldest first: (when, what), in English; the last ones only.
     pub events: Vec<(SystemTime, String)>,
+    /// How many events there have been in all: `events[i]` is the
+    /// `events_total - events.len() + i + 1`th.
+    pub events_total: u64,
     /// The file: where it will be, then where it is.
     pub file: PathBuf,
     pub error: Option<String>,
@@ -131,6 +134,7 @@ impl View {
             server: None,
             no_servers: false,
             events: Vec::new(),
+            events_total: 0,
             file,
             error: None,
             failure: None,

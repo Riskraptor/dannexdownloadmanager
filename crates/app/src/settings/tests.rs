@@ -465,6 +465,7 @@ fn each_setting_changed() -> Vec<(String, Settings)> {
         "theme_looks": [{ "theme": "luna", "accent": "#107c10", "toolbar": "3d" }],
         "phone_folders": { "0a1b2c3d": "D:\\Phone" },
         "search_indexers": [{ "name": "Jackett", "url": "http://127.0.0.1:9117/api/v2.0/indexers/all/results/torznab/", "key": "", "on": true }],
+        "ed2k_servers": ["203.0.113.5:4661"],
     });
     let default = serde_json::to_value(Settings::default()).unwrap();
     let mut out = Vec::new();
