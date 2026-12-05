@@ -18,6 +18,13 @@ pub struct Asked {
     /// The browser's cookies for the stream's site, each with its domain and path.
     #[serde(skip)]
     pub jar: Vec<mdm_ipc::BrowserCookie>,
+    /// What the player's own request for the stream carried besides (a site's token header,
+    /// an Authorization), and the origin of the address it was sent to (`sent_to`): repeated to
+    /// that origin only, in memory only.
+    #[serde(skip)]
+    pub sent: Vec<mdm_ipc::BrowserHeader>,
+    #[serde(skip)]
+    pub sent_to: Option<String>,
 }
 
 impl Asked {
@@ -29,20 +36,57 @@ impl Asked {
                 .filter(|s| !s.is_empty())
                 .map(str::to_owned)
         };
+        // The headers go only where they were sent: none without that address.
+        let sent_to = b
+            .headers_for
+            .as_deref()
+            .and_then(|u| Url::parse(u).ok())
+            .filter(|u| matches!(u.scheme(), "http" | "https"))
+            .map(|u| u.origin().ascii_serialization());
         Asked {
             referer: given(&b.referer).filter(|r| Url::parse(r).is_ok()),
             user_agent: given(&b.user_agent),
             cookies: given(&b.cookies),
             jar: b.jar.clone(),
+            sent: if sent_to.is_some() {
+                mdm_ipc::BrowserHeader::kept(b.headers.clone())
+            } else {
+                Vec::new()
+            },
+            sent_to,
         }
     }
 
-    /// The browser's cookies for each host a stream's requests go to (its jar); none when it
-    /// gave only the header for the stream's own address.
+    /// The browser's cookies for each host a stream's requests go to (its jar), and what its
+    /// request for the stream carried besides, for that address's origin; none when it gave only
+    /// the cookie header for the stream's own address.
     pub fn browser(&self) -> Option<crate::pieces::Browser> {
-        (!self.jar.is_empty()).then(|| crate::pieces::Browser {
+        (!self.jar.is_empty() || !self.sent.is_empty()).then(|| crate::pieces::Browser {
             jar: self.jar.clone(),
+            sent: self.sent.clone(),
+            sent_to: self.sent_to.clone(),
         })
+    }
+
+    /// What the player's request for the stream carried besides, if `url` is on the origin it
+    /// was sent to.
+    pub fn sent_for(&self, url: &Url) -> &[mdm_ipc::BrowserHeader] {
+        match &self.sent_to {
+            Some(o) if *o == url.origin().ascii_serialization() => &self.sent,
+            _ => &[],
+        }
+    }
+
+    /// [`Asked::headers`] and, to the origin the player's request for the stream went to, what
+    /// it carried besides ([`Asked::sent`], over a header of the same name): DDM's reading of
+    /// its manifest and playlists. Never written anywhere.
+    pub fn request_headers(&self, url: &Url, own: &Url) -> Vec<(String, String)> {
+        let mut out = self.headers(url, own);
+        for h in self.sent_for(url) {
+            out.retain(|(k, _)| !k.eq_ignore_ascii_case(&h.name));
+            out.push((h.name.clone(), h.value.clone()));
+        }
+        out
     }
 
     /// The page's origin (`https://site.example`), which a player's request for another site's

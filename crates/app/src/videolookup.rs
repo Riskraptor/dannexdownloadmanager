@@ -129,6 +129,8 @@ struct Key {
     jar: Vec<mdm_ipc::BrowserCookie>,
     referer: Option<String>,
     user_agent: Option<String>,
+    /// What the player's request for its stream carried (DDM's reading asks with it).
+    headers: Vec<mdm_ipc::BrowserHeader>,
     merge: bool,
 }
 
@@ -142,6 +144,7 @@ impl Key {
             jar: context.cookie_jar.clone(),
             referer: context.referer.clone(),
             user_agent: context.user_agent.clone(),
+            headers: context.headers.clone(),
             merge,
         }
     }
@@ -500,10 +503,17 @@ fn cut(s: &str, max: usize) -> String {
 /// window, and the page's title (a video yt-dlp knows only by its address is named by it, #345).
 pub fn context_of(ask: &mdm_ipc::VideoLookup, cmd: &mdm_ipc::Command) -> mdm_ipc::Command {
     let address = mdm_tools::pages::video_address(&ask.address);
+    // The player's own stream, still the address asked about.
+    let stream = ask.stream && address == ask.address;
     mdm_ipc::Command {
-        // The player's own stream, still the address asked about.
-        video_src: ask.stream && address == ask.address,
+        video_src: stream,
         video_page: Some(address),
+        // What the player's request for that stream carried: with that stream only.
+        headers: if stream {
+            cmd.headers.clone()
+        } else {
+            Vec::new()
+        },
         video_title: ask
             .title
             .as_deref()

@@ -36,6 +36,11 @@ pub async fn text(
     asked: &Asked,
     opts: &mdm_engine::Options,
 ) -> Result<(Url, String), Refused> {
+    // As the browser's page read it, when it was handed over with the stream (a playlist its
+    // server answers once).
+    if let Some(given) = given_text(url) {
+        return Ok(given);
+    }
     let mut opts = opts.clone();
     if let Some(agent) = &asked.user_agent {
         opts.user_agent = agent.clone();
@@ -48,7 +53,7 @@ pub async fn text(
         let client =
             mdm_engine::hop_client(&opts, &url).map_err(|e| Refused::Other(e.to_string()))?;
         let mut req = client.get(url.clone());
-        for (k, v) in asked.headers(&url, own) {
+        for (k, v) in asked.request_headers(&url, own) {
             if !k.eq_ignore_ascii_case("user-agent") {
                 req = req.header(k, v);
             }
