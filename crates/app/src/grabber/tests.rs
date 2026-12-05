@@ -576,3 +576,37 @@ fn the_sample_is_as_the_docs_show() {
         .unwrap();
     assert!(!old.on);
 }
+
+/// Link grabber with thousands of links from a page (Download all links with DDM): taking them
+/// and making the list's rows, timed (2.3, item 21: the window opens with them at once).
+#[test]
+fn thousands_of_links_are_taken_at_once() {
+    let mut g = grabber();
+    // The catalogs unpacked first (the app has them from its start).
+    let _ = crate::i18n::t("Links from the browser");
+    let page = Some("https://big.org/list");
+    let links: Vec<Imported> = (0..5000)
+        .map(|k| {
+            link(
+                &format!("https://cdn{}.big.org/item-{k:04}.mp4", k % 3),
+                page,
+            )
+        })
+        .collect();
+    let t = std::time::Instant::now();
+    grabber().add(links, String::new(), |_| false);
+    let added = t.elapsed();
+    let t = std::time::Instant::now();
+    g.many(5000);
+    let took = t.elapsed();
+    println!("5000 links: added in {added:?}");
+    let t = std::time::Instant::now();
+    let rows = g.rows().len();
+    let made = t.elapsed();
+    let t = std::time::Instant::now();
+    let again = g.rows().len();
+    let kept = t.elapsed();
+    println!("5000 links: taken in {took:?}, rows made in {made:?}, kept in {kept:?}");
+    assert_eq!(rows, again);
+    assert!(rows >= 5000, "{rows}");
+}

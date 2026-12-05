@@ -145,6 +145,7 @@ impl Progress {
         let x_stops = matches!(closing_action(item), Action::Cancel);
         let tray = self.tray;
         let action = ctx.show_viewport_immediate(vid, builder, |ui, _| {
+            crate::instant::input_in(ui);
             let _ui = crate::framestats::span("progress ui");
             // Painted in the pass that closes it too (see dialogs::close_requested).
             let close = crate::dialogs::close_requested(ui);

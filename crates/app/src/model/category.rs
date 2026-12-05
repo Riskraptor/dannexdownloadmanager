@@ -36,6 +36,57 @@ static CUSTOM: std::sync::RwLock<Vec<CustomCategory>> = std::sync::RwLock::new(V
 
 pub fn set_custom(list: &[CustomCategory]) {
     *CUSTOM.write().unwrap() = list.to_vec();
+    types_changed();
+}
+
+/// [`Category::of`]'s answers by file type, kept until the categories change: the Link
+/// grabber asked it for each of thousands of links, and each answer parsed every category's
+/// file types again (40 ms for 5,000 links, 2.3's item 21).
+struct ByType {
+    /// The categories' version these answers are of ([`TYPES_VERSION`]).
+    version: u64,
+    answers: std::collections::HashMap<String, Category>,
+}
+
+static BY_TYPE: std::sync::LazyLock<std::sync::Mutex<ByType>> = std::sync::LazyLock::new(|| {
+    std::sync::Mutex::new(ByType {
+        version: 0,
+        answers: std::collections::HashMap::new(),
+    })
+});
+
+/// Counted up each time the categories or their file types change.
+static TYPES_VERSION: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
+fn types_changed() {
+    TYPES_VERSION.fetch_add(1, std::sync::atomic::Ordering::AcqRel);
+}
+
+/// The kept answer for `ext` at categories' `version`.
+fn kept_type(version: u64, ext: &str) -> Option<Category> {
+    let by = BY_TYPE
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    if by.version != version {
+        return None;
+    }
+    by.answers.get(ext).copied()
+}
+
+/// `cat` kept for `ext`, found at categories' `version` (one found before a change isn't).
+fn keep_type(version: u64, ext: String, cat: Category) {
+    let mut by = BY_TYPE
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    if version != TYPES_VERSION.load(std::sync::atomic::Ordering::Acquire) {
+        return;
+    }
+    // Names can end in anything: a few thousand kept at most.
+    if by.version != version || by.answers.len() >= 4096 {
+        by.version = version;
+        by.answers.clear();
+    }
+    by.answers.insert(ext, cat);
 }
 
 pub fn custom(id: u32) -> Option<CustomCategory> {
@@ -65,6 +116,7 @@ static BUILTIN: std::sync::RwLock<Vec<BuiltinEdit>> = std::sync::RwLock::new(Vec
 
 pub fn set_builtin(list: &[BuiltinEdit]) {
     *BUILTIN.write().unwrap() = list.to_vec();
+    types_changed();
 }
 
 fn builtin(cat: Category) -> Option<BuiltinEdit> {
@@ -257,6 +309,17 @@ impl Category {
             return Category::General;
         };
         let ext = ext.to_ascii_lowercase();
+        let version = TYPES_VERSION.load(std::sync::atomic::Ordering::Acquire);
+        if let Some(cat) = kept_type(version, &ext) {
+            return cat;
+        }
+        let cat = Category::by_type(&ext);
+        keep_type(version, ext, cat);
+        cat
+    }
+
+    /// The category whose file types take `ext` (lower case), the user's first.
+    fn by_type(ext: &str) -> Category {
         let custom: Vec<Category> = CUSTOM
             .read()
             .unwrap()
@@ -267,7 +330,7 @@ impl Category {
         custom
             .into_iter()
             .chain(Category::BUILT_IN.into_iter().filter(|c| !c.deleted()))
-            .find(|c| c.extensions().iter().any(|p| type_matches(p, &ext)))
+            .find(|c| c.extensions().iter().any(|p| type_matches(p, ext)))
             .unwrap_or(Category::General)
     }
 

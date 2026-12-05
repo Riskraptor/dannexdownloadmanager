@@ -34,7 +34,6 @@ mod tests;
 mod trackers;
 mod tree;
 
-pub(crate) use lookup::spinner;
 pub(crate) use quick::{menu_arrow, quick_entries, quick_label};
 pub use settings::{TorrentChoice, TorrentSettings};
 pub use trackers::AddTrackers;

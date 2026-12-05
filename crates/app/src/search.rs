@@ -323,6 +323,21 @@ impl Search {
         self.view.load_sample(sample::results());
     }
 
+    /// A loading state, made up (screenshots): `looking`, the sample's results on their way;
+    /// `details`, its first result's details on their way and its swarm being asked.
+    pub fn show_loading(&mut self, which: &str) {
+        self.show_sample();
+        if let Some(sm) = self.view.sample.as_mut() {
+            if which == "looking" {
+                sm.hits.clear();
+                self.view.sample_looking = true;
+            } else {
+                sm.details.clear();
+                self.view.sample_checking = true;
+            }
+        }
+    }
+
     /// The service stopped (DDM closing): the crawl ends and its nodes are saved.
     pub fn stop(&mut self) {
         if let Some(s) = self.service.take() {

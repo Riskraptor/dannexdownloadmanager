@@ -169,7 +169,13 @@ fn the_service_answers_from_the_index_and_asks_the_network_nothing_while_off() {
         pause: None,
         sources: Default::default(),
     });
-    svc.search(1, "sintel", Filters::default(), Order::Relevance, false);
+    svc.search(
+        1,
+        "sintel",
+        Filters::default(),
+        (Order::Relevance, false),
+        true,
+    );
     let deadline = Instant::now() + Duration::from_secs(20);
     let answer = loop {
         if let Some(a) = svc.read(|s| s.answer.clone()) {
@@ -181,6 +187,26 @@ fn the_service_answers_from_the_index_and_asks_the_network_nothing_while_off() {
     assert_eq!(answer.generation, 1);
     assert_eq!(answer.results.hits.len(), 1);
     assert_eq!(answer.results.hits[0].seeds, Some(12));
+    // Typed key by key (each asks the index at once): the last words' answer is the one kept,
+    // whatever order the earlier ones would have finished in.
+    for (g, words) in [(2, "s"), (3, "si"), (4, "sin"), (5, "sintel")] {
+        svc.search(
+            g,
+            words,
+            Filters::default(),
+            (Order::Relevance, false),
+            false,
+        );
+    }
+    let deadline = Instant::now() + Duration::from_secs(20);
+    while svc.read(|s| s.answer.as_ref().map(|a| a.generation)) != Some(5) {
+        assert!(Instant::now() < deadline, "no answer to the last key");
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    assert_eq!(
+        svc.read(|s| s.answer.as_ref().unwrap().results.hits.len()),
+        1
+    );
     // Its details, files and all.
     svc.details(Id([1; 20]));
     let deadline = Instant::now() + Duration::from_secs(20);

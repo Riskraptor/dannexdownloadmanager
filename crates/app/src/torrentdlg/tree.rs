@@ -13,7 +13,8 @@ use super::*;
 impl TorrentDialog {
     /// The file tree: folders open and close, every level has a checkbox (a folder's is mixed
     /// when only some files inside are chosen; ticking it chooses or clears them all); sizes
-    /// on the right; scrolled by the wheel a row at a time. While looking up: a spinner.
+    /// on the right; scrolled by the wheel a row at a time. While looking up: the rows to come
+    /// as bones, and what the look-up does.
     pub(super) fn file_list(&mut self, ui: &mut Ui, list: Rect) {
         let p = ui.painter().clone();
         winui::solid(&p, list, winui::FIELD_EDGE());
@@ -101,24 +102,43 @@ impl TorrentDialog {
         let body = Rect::from_min_max(pos2(inner.left(), head.bottom()), inner.max);
 
         if self.lookup.is_some() {
-            let c = body.center();
+            // The file list to come (item 27): a few rows' bones under the header (a box, the
+            // file's icon, its name, its size), after a moment; a quick read shows nothing.
+            let Some(alpha) = crate::loading::shown(ui, egui::Id::unique("torrent-looking"), true)
+            else {
+                return;
+            };
+            let rows_h = (ROW * 4.0).min(body.height() / 2.0);
+            let bones = Rect::from_min_size(
+                pos2(body.left(), body.top() + 2.0),
+                vec2(body.width(), rows_h),
+            );
+            crate::loading::rows(
+                ui,
+                &p,
+                winui::rect(bones),
+                ROW,
+                &TREE_BONES,
+                winui::FIELD(),
+                alpha,
+            );
+            let below = Rect::from_min_max(pos2(body.left(), bones.bottom()), body.max);
+            let c = below.center();
             let centred = |s: &str, y: f32, color: Color32| {
                 let w = winui::text_width(&p, s);
                 text(&p, c.x - w / 2.0, y, s, color);
             };
             let progress = self.progress.as_ref().filter(|_| self.from_magnet);
             let Some(progress) = progress else {
-                spinner(ui, pos2(c.x, c.y - 14.0), 12.0);
                 centred(
                     crate::i18n::t("Reading the file list..."),
-                    c.y + 22.0,
+                    c.y + 4.0,
                     winui::MUTED(),
                 );
                 return;
             };
             // A magnet (#92): what is happening, where the peers come from, and after a while
-            // without one, what may be wrong.
-            spinner(ui, pos2(c.x, c.y - 34.0), 12.0);
+            // without one, what may be wrong (the status line's ring says it goes on).
             let secs = self.started.map_or(0, |s| s.elapsed().as_secs());
             let (now, sources, hint) = lookup_lines(&progress.status(), secs);
             centred(&now, c.y + 2.0, winui::TEXT());
@@ -497,6 +517,15 @@ pub(super) fn visible_rows(tree: &[Node], open: &[bool]) -> Vec<usize> {
 /// Where the file list's Type column starts by default, from a row's right edge (the size's
 /// column and the gaps after it).
 pub(super) const TYPE_AT: f32 = 214.0;
+
+/// A file's row to come while the list is looked up: its box, its icon, its name, its size at
+/// the trailing edge (where a row at the top level draws them).
+const TREE_BONES: [crate::loading::Col; 4] = [
+    crate::loading::Col::icon(23.0, 11.0),
+    crate::loading::Col::icon(41.0, 15.0),
+    crate::loading::Col::text(41.0 + crate::fileicons::INDENT, 260.0),
+    crate::loading::Col::end(9.0, 46.0),
+];
 
 /// The Type column and the Size column's room together at least (a name can't push them out).
 const TYPE_AT_MIN: f32 = SIZE_W + 70.0;

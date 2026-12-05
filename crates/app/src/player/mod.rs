@@ -48,7 +48,7 @@ use talk::*;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::sync::{Arc, LazyLock, Mutex};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use mdm_torrent::FileEntry;
 use mdm_torrent::media::{self, Kind};
@@ -187,6 +187,32 @@ struct Shared {
     /// Plans waiting for the look at the player ([`found`]) or for its install.
     pending: Vec<Plan>,
     ctx: Option<egui::Context>,
+    /// Downloads asked to play whose picture hasn't shown yet, and since when ([`starting`]).
+    starting: Vec<(u64, Instant)>,
+}
+
+/// A start is shown as on its way for this long at most (a player that never says it plays).
+const STARTING_AT_MOST: Duration = Duration::from_secs(20);
+
+/// Download `item` was asked to play and its picture hasn't shown yet (the Library's tile shows a
+/// ring meanwhile, crate::loading).
+pub fn starting(item: u64) -> bool {
+    shared()
+        .starting
+        .iter()
+        .any(|(i, at)| *i == item && at.elapsed() < STARTING_AT_MOST)
+}
+
+/// Download `item`'s start is over: its picture shows, or it ended or failed.
+fn started(item: u64) {
+    shared().starting.retain(|(i, _)| *i != item);
+}
+
+/// A made-up start on its way (`/show library:starting`, screenshots).
+pub fn show_starting(item: u64) {
+    let mut s = shared();
+    s.starting.retain(|(i, _)| *i != item);
+    s.starting.push((item, Instant::now()));
 }
 
 static SHARED: LazyLock<Mutex<Shared>> = LazyLock::new(Default::default);
@@ -200,6 +226,9 @@ fn shared() -> std::sync::MutexGuard<'static, Shared> {
 fn tell(e: Event) {
     let ctx = {
         let mut s = shared();
+        if let Event::Ended { item, .. } | Event::Failed { item, .. } = &e {
+            s.starting.retain(|(i, _)| i != item);
+        }
         s.events.push(e);
         s.ctx.clone()
     };
@@ -299,6 +328,8 @@ pub fn play(plan: Plan, ctx: &egui::Context) {
     let _ = found(Some(ctx));
     let mut s = shared();
     s.ctx = Some(ctx.clone());
+    s.starting.retain(|(i, _)| *i != plan.item);
+    s.starting.push((plan.item, Instant::now()));
     s.pending.push(plan);
 }
 

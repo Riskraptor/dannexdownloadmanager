@@ -361,6 +361,7 @@ impl App {
         item.context = context;
         self.items.push(item);
         self.dirty = true;
+        crate::instant::row_added(id);
         id
     }
 

@@ -4,6 +4,13 @@
 
 use super::*;
 
+/// A choice's row while the page is looked up: the file's icon, the format, the size.
+const VIDEO_BONES: [crate::loading::Col; 3] = [
+    crate::loading::Col::icon(5.0, 14.0),
+    crate::loading::Col::text(4.0 + crate::fileicons::INDENT, 190.0),
+    crate::loading::Col::end(6.0, 52.0),
+];
+
 impl VideoDialog {
     pub(super) fn body(
         &mut self,
@@ -163,7 +170,7 @@ impl VideoDialog {
             system_ffmpeg.map(str::to_owned)
         };
         if missing == Some(Tool::YtDlp) && waiting.is_none() {
-            crate::torrentdlg::spinner(ui, pos2(o.x + 18.0, line_y - 4.0), 6.0);
+            crate::loading::spinner(ui, pos2(o.x + 18.0, line_y - 4.0), 6.0);
             winui::fit(
                 ui,
                 &p,
@@ -175,10 +182,10 @@ impl VideoDialog {
                 "video-getting-ready",
             );
         } else if self.lookup.is_some() {
-            crate::torrentdlg::spinner(ui, pos2(o.x + 18.0, line_y - 4.0), 6.0);
+            // The choices' rows stand in the list meanwhile (below): no ring here as well.
             text(
                 &p,
-                o.x + 31.0,
+                o.x + 11.0,
                 line_y,
                 crate::i18n::t("Looking the page up..."),
                 winui::TEXT(),
@@ -220,7 +227,7 @@ impl VideoDialog {
                 "video-offer",
             );
         } else if missing == Some(Tool::Ffmpeg) {
-            crate::torrentdlg::spinner(ui, pos2(o.x + 18.0, line_y - 4.0), 6.0);
+            crate::loading::spinner(ui, pos2(o.x + 18.0, line_y - 4.0), 6.0);
             winui::fit(
                 ui,
                 &p,
@@ -359,9 +366,20 @@ impl VideoDialog {
             if let Some(i) = ev.picked {
                 picked = Some(i);
             }
+            // Looking the page up: the choices' rows to come, as bones (item 27): a file's
+            // icon, its format, its size at the trailing edge.
+            let looking = self.lookup.is_some() && choices.is_empty();
             if let Some(i) = picked {
                 self.chosen = i;
                 self.name_from_choice();
+            }
+            if let Some(alpha) =
+                crate::loading::shown(ui, egui::Id::unique("video-looking"), looking)
+            {
+                let inner = list.shrink(1.0);
+                let area =
+                    egui::Rect::from_min_max(pos2(inner.left(), inner.top() + 1.0), inner.max);
+                crate::loading::rows(ui, &p, area, 17.0, &VIDEO_BONES, winui::FIELD(), alpha);
             }
             // Wrapped in the empty list (#317).
             if let Some(e) = self.error.as_ref().filter(|_| error_in_list) {

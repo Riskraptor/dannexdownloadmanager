@@ -264,9 +264,11 @@ def balanced_end(s, i):
     return i
 
 
-def param_names(text):
-    """A parameter list's names, in order (`ui: &mut Ui, label: &str` → ["ui", "label"])."""
-    names, depth, cur = [], 0, ""
+def params(text):
+    """A parameter list's parameters, in order, as (name, type); the type is "" where none is
+    written (a closure's `|ui, label|`): `ui: &mut Ui, label: &str` → [("ui", "&mut Ui"),
+    ("label", "&str")]."""
+    out, depth, cur = [], 0, ""
     for c in text + ",":
         if c in "<([":
             depth += 1
@@ -275,13 +277,26 @@ def param_names(text):
         if c == "," and depth == 0:
             cur = cur.strip()
             if cur:
-                name = cur.split(":")[0].strip()
-                name = re.sub(r"^(?:&\s*)?(?:'\w+\s+)?(?:mut\s+)?", "", name)
-                names.append(name)
+                name, _, ty = cur.partition(":")
+                name = re.sub(r"^(?:&\s*)?(?:'\w+\s+)?(?:mut\s+)?", "", name.strip())
+                out.append((name, ty.strip()))
             cur = ""
         else:
             cur += c
-    return names
+    return out
+
+
+def param_names(text):
+    """A parameter list's names, in order (`ui: &mut Ui, label: &str` → ["ui", "label"])."""
+    return [name for name, _ in params(text)]
+
+
+# A parameter of one of these types is never a label, whatever it is handed to: a call whose
+# name only looks like a label helper's (`loading::shown(ui, …)` beside a `shown(english)` that
+# translates) makes no helper of the function around it, nor of every caller after it.
+NOT_TEXT = re.compile(
+    r"\b(?:Ui|Context|Painter|Pos2|Rect|Vec2|Id|Response|Color32|bool|f32|f64|"
+    r"[iu](?:8|16|32|64|128|size))\b")
 
 
 CLOSURE_DEF = re.compile(r"\blet\s+(\w+)\s*=\s*(?:move\s*)?\|([^|]*)\|")
@@ -307,22 +322,23 @@ def wrappers_in(s, sinks):
             body += 1
         if s.startswith("->", body):  # `|x| -> T { … }`
             body = s.find("{", body)
-        defs.append((m.group(1), param_names(m.group(2)), body, balanced_end(s, body), False))
+        defs.append((m.group(1), params(m.group(2)), body, balanced_end(s, body), False))
     for m in FN_DEF.finditer(s):
         spans, close = split_args(s, m.end() - 1)
-        params = param_names(s[m.end():close])
-        method = bool(params) and params[0] in SELF | {"self"}
+        ps = params(s[m.end():close])
+        method = bool(ps) and ps[0][0] in SELF | {"self"}
         if method:
-            params = params[1:]
+            ps = ps[1:]
         body = s.find("{", close)
         semi = s.find(";", close)
         if body < 0 or (0 <= semi < body):  # a declaration without a body
             continue
-        defs.append((m.group(1), params, body, balanced_end(s, body), method))
+        defs.append((m.group(1), ps, body, balanced_end(s, body), method))
     rx = call_pattern(sinks)
-    for name, params, a, b, method in defs:
-        if name in found or not params:
+    for name, ps, a, b, method in defs:
+        if name in found or not ps:
             continue
+        names = [p for p, _ in ps]
         for c in rx.finditer(s, a, b):
             if in_comment(s, c.start()):
                 continue
@@ -337,8 +353,8 @@ def wrappers_in(s, sinks):
                 continue
             am = AROUND.match(s[spans[n][0]:spans[n][1]].strip())
             p = am and (am.group(1) or am.group(2))
-            if p in params:
-                found[name] = (params.index(p), ctx, role, method)
+            if p in names and not NOT_TEXT.search(ps[names.index(p)][1]):
+                found[name] = (names.index(p), ctx, role, method)
                 break
     return found
 
@@ -532,6 +548,8 @@ fn dialog(ui: &mut Ui) {
     shared_head(ui, "Speed");
     self.note(ui, "A method's label");
 }
+fn bones(ui: &Ui, id: Id) { crate::loading::shown(ui, id, true); }
+fn drawn(id: Id) { bones("not a label", id); }
 ''',
     "b.rs": '''
 pub fn shared_head(ui: &Ui, label: &str) {
@@ -541,13 +559,16 @@ pub fn shared_head(ui: &Ui, label: &str) {
 impl W {
     fn note(&self, ui: &Ui, text: &str) { winui::button_light(ui, r(), text, K, false); }
 }
+fn shown(english: &str) -> &'static str { crate::i18n::t(english) }
 ''',
 }
 
 
 def self_test():
     """The extractor must keep finding labels given through local helpers (#80): a closure, a
-    closure through `t()`, a function in another file (a wrapper of a wrapper) and a method."""
+    closure through `t()`, a function in another file (a wrapper of a wrapper) and a method;
+    and never a text handed to a function only because it passes its `ui` to a call whose name
+    is a helper's too."""
     sinks = all_sinks(SELF_TEST)
     s = SELF_TEST["a.rs"]
     found = set()
@@ -563,7 +584,10 @@ def self_test():
     missing = want - found
     if missing:
         print(f"extract.py self-test: labels given through helpers not found: {sorted(missing)}")
-    return not missing
+    wrong = found & {"not a label"}
+    if wrong:
+        print(f"extract.py self-test: texts taken for labels: {sorted(wrong)}")
+    return not missing and not wrong
 
 
 def main():

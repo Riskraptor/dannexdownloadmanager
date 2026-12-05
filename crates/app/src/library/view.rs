@@ -47,6 +47,8 @@ pub struct ViewState {
     listed: Listed,
     popup: Option<(Target, Pos2, u64)>,
     serial: u64,
+    /// The file a tile's click played last (its ring while the player starts it).
+    pub played: Option<u64>,
 }
 
 impl ViewState {
@@ -135,7 +137,13 @@ pub fn show(
     }
     let p = ui.painter().with_clip_rect(screen_body);
     if matches!(l.blocks.first(), Some((Block::Empty, _))) {
-        empty(ui, &p, body);
+        if snap.serial == 0 {
+            // Not looked at yet (its thread's first look is on its way): the tiles to come, not
+            // "nothing to watch".
+            skeleton(ui, &p, body, &l);
+        } else {
+            empty(ui, &p, body);
+        }
     }
     let mut y = body.top() + layout::PAD - st.scroll;
     let content = Rect::from_min_max(
@@ -301,7 +309,6 @@ fn tiles_row(
     st: &mut ViewState,
     asked: &mut Asked,
 ) {
-    let ctx = ui.ctx().clone();
     let c = crate::theme::colors();
     let w = if square { l.square_w } else { l.tile_w };
     let pic_h = layout::tile_h(w, square) - layout::TEXT_H;
@@ -377,18 +384,24 @@ fn tiles_row(
             true,
             None,
         );
-        let texture = shown.and_then(|m| thumbs.get(&ctx, m));
+        let thumb = shown.map(|m| thumbs.picture(ui, m));
         let file = shown.map(|m| m.name()).unwrap_or_default();
+        // The file this tile played, while the player starts it.
+        let starting =
+            shown.is_some_and(|m| st.played == Some(m.id) && crate::app::player::starting(m.item));
         tile::picture(
             ui,
             p,
             winui::rect(pic),
             &Look {
-                texture,
+                texture: thumb.as_ref().and_then(|t| t.texture),
                 file: &file,
                 progress,
                 watched,
                 hovered: resp.hovered(),
+                waiting: thumb.as_ref().is_some_and(|t| t.waiting),
+                shown: thumb.as_ref().map_or(1.0, |t| t.shown),
+                starting,
             },
         );
         let font = winui::tahoma();
@@ -398,7 +411,10 @@ fn tiles_row(
         winui::text_font(p, font, x, pic.bottom() + 34.0, &line, c.muted);
         if resp.clicked() {
             match *t {
-                Tile::Media(i) => asked.cmd = Some(LibCmd::Play(snap.media[i].id)),
+                Tile::Media(i) => {
+                    st.played = Some(snap.media[i].id);
+                    asked.cmd = Some(LibCmd::Play(snap.media[i].id));
+                }
                 Tile::Series(s) => st.go(Page::Show(snap.shelves.series[s].key.clone())),
                 Tile::Album(a) => st.go(Page::Album(snap.shelves.albums[a].folder.clone())),
             }
@@ -419,6 +435,44 @@ fn no_match(p: &egui::Painter, area: Rect) {
     let bold = winui::tahoma_bold();
     winui::text_font(p, bold, area.left(), area.top() + 28.0, title, c.text);
     winui::text(p, area.left(), area.top() + 50.0, why, c.muted);
+}
+
+/// The Library before its first look (crate::loading): a heading's and a page of tiles' bones
+/// where they will be, each tile its picture, its title and its line.
+fn skeleton(ui: &Ui, p: &egui::Painter, body: Rect, l: &Layout) {
+    let Some(alpha) = crate::loading::shown(ui, egui::Id::unique("library-looking"), true) else {
+        return;
+    };
+    let left = body.left() + layout::PAD;
+    let top = body.top() + layout::PAD;
+    let mut bones = vec![Rect::from_min_size(
+        pos2(left, top + 14.0),
+        vec2(150.0, 11.0),
+    )];
+    let w = l.tile_w;
+    let pic_h = layout::tile_h(w, false) - layout::TEXT_H;
+    let mut y = top + layout::HEADING_H;
+    for row in 0..4 {
+        if y > body.bottom() {
+            break;
+        }
+        for k in 0..l.cols.max(1) {
+            let x = left + k as f32 * (w + layout::GAP);
+            let title = [0.72, 0.56, 0.8, 0.64][(k + row) % 4];
+            bones.push(Rect::from_min_size(pos2(x, y), vec2(w, pic_h)));
+            bones.push(Rect::from_min_size(
+                pos2(x, y + pic_h + 9.0),
+                vec2((w * title).round(), 9.0),
+            ));
+            bones.push(Rect::from_min_size(
+                pos2(x, y + pic_h + 26.0),
+                vec2((w * 0.4).round(), 8.0),
+            ));
+        }
+        y += layout::tile_h(w, false) + layout::GAP;
+    }
+    let c = crate::theme::colors();
+    crate::loading::bones(ui, p, c.list, alpha, bones.into_iter().map(winui::rect));
 }
 
 /// The empty Library: a glyph, what is empty, where things come from.

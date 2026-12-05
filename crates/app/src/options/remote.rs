@@ -499,6 +499,14 @@ impl OptionsDialog {
                             &crate::i18n::ltr(&format!("{} {}", &code[..4], &code[4..])),
                             LIGHT_TEXT(),
                         );
+                        // The code's time, running out under it (a known wait: the bar shows it).
+                        let valid = mdm_remote::pairing::VALID.as_secs_f32();
+                        winui::progress_bar(
+                            &p,
+                            Rect::from_min_size(o + vec2(14.0, 313.0), vec2(332.0, 3.0)),
+                            Some(left.as_secs_f32() / valid),
+                            0.0,
+                        );
                         let secs = left.as_secs();
                         let line = crate::i18n::fmt(
                             // i18n: Options → Remote → Pair a device: how long the code stays valid; {time} = minutes:seconds ("9:58")

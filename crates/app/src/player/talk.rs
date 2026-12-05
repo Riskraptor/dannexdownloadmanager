@@ -499,6 +499,8 @@ impl Talk<'_> {
                 ipc::Msg::PlaybackRestart => {
                     if self.heard.measured.first_frame.is_none() {
                         self.heard.measured.first_frame = Some(self.started.elapsed());
+                        // Its picture shows: the Library's ring for this start goes.
+                        super::started(self.plan.item);
                     }
                     let mut r = String::new();
                     if let Some(subs) = self.add_subs(&mut subs_added, entry_since) {

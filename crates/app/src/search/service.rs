@@ -81,6 +81,8 @@ impl Sources {
 #[derive(Clone, Debug, PartialEq)]
 pub struct Extra {
     pub generation: u64,
+    /// The generation that asked the sources: an answer to an earlier one stays out.
+    pub asked: u64,
     pub hits: Vec<Hit>,
     /// Each source's name and what it gave so far.
     pub sources: Vec<(String, Outcome)>,
@@ -163,6 +165,14 @@ enum Ask {
         filters: Filters,
         order: Order,
         descending: bool,
+        /// The sources asked too (the typing rested, Enter); each key asks the index only.
+        sources: bool,
+    },
+    /// The typing rested on words the index has: the sources asked for them.
+    Sources {
+        generation: u64,
+        text: String,
+        filters: Filters,
     },
     Details(Id),
     /// A result's whole list of files, from its peers.
@@ -240,13 +250,32 @@ impl Service {
         }
     }
 
-    pub fn search(&self, generation: u64, text: &str, filters: Filters, order: Order, desc: bool) {
+    /// Search the index for `text` (the newest generation wins: an older one not started yet
+    /// is skipped), and the sources when `sources`.
+    pub fn search(
+        &self,
+        generation: u64,
+        text: &str,
+        filters: Filters,
+        (order, descending): (Order, bool),
+        sources: bool,
+    ) {
         let _ = self.tx.send(Ask::Search {
             generation,
             text: text.to_owned(),
             filters,
             order,
-            descending: desc,
+            descending,
+            sources,
+        });
+    }
+
+    /// Ask the sources for `text` (the index was asked for it as it was typed).
+    pub fn sources(&self, generation: u64, text: &str, filters: Filters) {
+        let _ = self.tx.send(Ask::Sources {
+            generation,
+            text: text.to_owned(),
+            filters,
         });
     }
 
@@ -327,6 +356,8 @@ async fn run(
     let mut window: std::collections::VecDeque<(Instant, u64)> = Default::default();
     let mut crawl_since: Option<(Instant, u64)> = None;
     let mut asked_sources: Option<(String, Filters, Sources)> = None;
+    // The newest search asked: an older one not started yet is skipped (typing asks per key).
+    let latest = Arc::new(std::sync::atomic::AtomicU64::new(0));
     let mut tick = tokio::time::interval(Duration::from_secs(1));
     let refresh = |shared: &Arc<Mutex<Shared>>, index: &Arc<Index>| {
         let totals = index.totals();
@@ -359,33 +390,52 @@ async fn run(
                 }
                 config = Some(c);
             }
+            Some(Ask::Sources {
+                generation,
+                text,
+                filters,
+            }) => {
+                let wanted = config.as_ref().map(|c| &c.sources);
+                sources_step(
+                    &mut asked_sources,
+                    wanted,
+                    &shared,
+                    &ctx,
+                    generation,
+                    &text,
+                    &filters,
+                    true,
+                );
+            }
             Some(Ask::Search {
                 generation,
                 text,
                 filters,
                 order,
                 descending,
+                sources,
             }) => {
-                // The sources asked once per search typed (not again when the index's own
-                // results are refreshed as the crawl finds more).
-                let wanted = config
-                    .as_ref()
-                    .map(|c| c.sources.clone())
-                    .unwrap_or_default();
-                let key = (text.trim().to_owned(), filters.clone(), wanted.clone());
-                if wanted.any() && asked_sources.as_ref() != Some(&key) {
-                    asked_sources = Some(key);
-                    ask_sources(&shared, &ctx, generation, &text, &filters, &wanted);
-                } else if let Some(e) = shared.lock().unwrap().extra.as_mut() {
-                    e.generation = generation;
-                }
-                if !wanted.any() {
-                    asked_sources = None;
-                    shared.lock().unwrap().extra = None;
-                }
+                let wanted = config.as_ref().map(|c| &c.sources);
+                sources_step(
+                    &mut asked_sources,
+                    wanted,
+                    &shared,
+                    &ctx,
+                    generation,
+                    &text,
+                    &filters,
+                    sources,
+                );
                 let (ix, sh, cx) = (index.clone(), shared.clone(), ctx.clone());
                 let indexed = counters.snapshot().indexed;
+                latest.fetch_max(generation, std::sync::atomic::Ordering::Relaxed);
+                let newest = latest.clone();
                 tokio::task::spawn_blocking(move || {
+                    // A newer search came meanwhile (the next key): this one's answer would
+                    // be replaced at once.
+                    if newest.load(std::sync::atomic::Ordering::Relaxed) > generation {
+                        return;
+                    }
                     let t = Instant::now();
                     let results = ix
                         .search(&text, &filters, order, descending)
@@ -750,9 +800,45 @@ async fn ensure_dht<'a>(
     running.as_mut()
 }
 
+/// The sources' part of search `generation`: asked once per words (`ask`: the typing rested,
+/// Enter), not again when the index's own results are refreshed as the crawl finds more; words
+/// typed on before the typing rests leave the earlier words' answers out until their own are
+/// asked.
+#[allow(clippy::too_many_arguments)]
+fn sources_step(
+    asked: &mut Option<(String, Filters, Sources)>,
+    wanted: Option<&Sources>,
+    shared: &Arc<Mutex<Shared>>,
+    ctx: &egui::Context,
+    generation: u64,
+    text: &str,
+    filters: &Filters,
+    ask: bool,
+) {
+    let wanted = wanted.cloned().unwrap_or_default();
+    if !wanted.any() {
+        *asked = None;
+        shared.lock().unwrap().extra = None;
+        return;
+    }
+    let key = (text.trim().to_owned(), filters.clone(), wanted.clone());
+    if asked.as_ref() == Some(&key) {
+        if let Some(e) = shared.lock().unwrap().extra.as_mut() {
+            e.generation = generation;
+        }
+    } else if ask {
+        *asked = Some(key);
+        ask_sources(shared, ctx, generation, text, filters, &wanted);
+    } else {
+        *asked = None;
+        shared.lock().unwrap().extra = None;
+    }
+}
+
 /// The sources asked for `text` (search `generation`), each on its own: their results join
 /// `Shared::extra` as they come, filtered as the index's and ranked the same way, a torrent
-/// the index or another source already gave counted once.
+/// the index or another source already gave counted once (an earlier search's answer coming
+/// late stays out).
 fn ask_sources(
     shared: &Arc<Mutex<Shared>>,
     ctx: &egui::Context,
@@ -764,6 +850,7 @@ fn ask_sources(
     let names = wanted.names();
     shared.lock().unwrap().extra = Some(Extra {
         generation,
+        asked: generation,
         hits: Vec::new(),
         sources: names.iter().map(|n| (n.clone(), Outcome::Asking)).collect(),
     });
@@ -787,7 +874,9 @@ fn ask_sources(
                 None => sources::ask_archive(&q, now).await,
             };
             let mut s = sh.lock().unwrap();
-            let Some(e) = s.extra.as_mut() else { return };
+            let Some(e) = s.extra.as_mut().filter(|e| e.asked == generation) else {
+                return;
+            };
             let outcome = match got {
                 Ok(mut hits) => {
                     hits.retain(|h| f.pass(h));

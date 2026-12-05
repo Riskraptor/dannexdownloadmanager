@@ -318,7 +318,7 @@ impl App {
                 convert.push(Sep);
             }
             convert.push(I(
-                shown(crate::after::target_label(t)),
+                menu_label_of(crate::after::target_label(t)),
                 Cmd::After(Act::Convert(t)),
                 media && !(t.video() && sound_only),
                 plan.convert == Some(t),
@@ -327,7 +327,7 @@ impl App {
         convert.extend([
             Sep,
             I(
-                shown(crate::after::window::KEEP_ORIGINAL),
+                menu_label_of(crate::after::window::KEEP_ORIGINAL),
                 Cmd::After(Act::KeepOriginal),
                 true,
                 rules.keep_original,
@@ -354,7 +354,7 @@ impl App {
         // A torrent's or a gallery's folder goes as a folder.
         for (k, d) in phones.iter().take(16).enumerate() {
             send.push(I(
-                shown(&crate::i18n::isolate(&d.name)),
+                menu_label_of(&crate::i18n::isolate(&d.name)),
                 Cmd::After(Act::Send(SendTo::PhoneNo(k as u8))),
                 !chosen.is_empty(),
                 false,
@@ -366,7 +366,7 @@ impl App {
         }
         for p in &places {
             send.push(I(
-                shown(p.service.name()),
+                menu_label_of(p.service.name()),
                 Cmd::After(Act::Send(SendTo::Cloud(p.service))),
                 !files.is_empty(),
                 plan.send == Some(Dest::Cloud { service: p.service }),
@@ -382,7 +382,7 @@ impl App {
             ),
             Sep,
             I(
-                shown(crate::after::window::CLOUD_MOVE),
+                menu_label_of(crate::after::window::CLOUD_MOVE),
                 Cmd::After(Act::CloudMove),
                 !places.is_empty(),
                 rules.cloud_move,
@@ -471,7 +471,7 @@ impl App {
 }
 
 /// A label made elsewhere (a target's, a service's), translated, as a menu entry's.
-fn shown(english: &str) -> &'static str {
+fn menu_label_of(english: &str) -> &'static str {
     crate::chrome::label(crate::i18n::t(english))
 }
 

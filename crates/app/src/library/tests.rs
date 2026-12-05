@@ -308,6 +308,44 @@ fn incremental_updates_and_files_that_went() {
     assert_eq!(snap.downloads, 1);
 }
 
+/// Thousands of finished downloads (read on several threads at once): each one's file found
+/// once, with its size, and the ones gone counted, whatever thread read them.
+#[test]
+fn thousands_of_downloads_are_read_on_several_threads() {
+    let disk = FakeDisk::default();
+    let sources: Vec<Source> = (0..3000u64)
+        .map(|k| {
+            let dest = PathBuf::from(format!(
+                "D:/V/Show {} S01E{:02} Episode {k}.mp4",
+                k % 50,
+                k % 24 + 1
+            ));
+            if k % 10 != 0 {
+                disk.add(&dest);
+            }
+            Source {
+                item: k,
+                dest,
+                added: k as i64,
+                torrent: None,
+                files: None,
+                sound: false,
+                web: false,
+            }
+        })
+        .collect();
+    let mut w = Worker::new(None, Box::new(disk.clone()));
+    let t = std::time::Instant::now();
+    assert!(w.take(Job::Sources(sources.clone())));
+    println!("3000 downloads read in {:?}", t.elapsed());
+    let snap = w.snapshot();
+    assert_eq!(snap.media.len(), 2700);
+    assert_eq!(snap.gone, 300);
+    assert!(snap.media.iter().all(|m| m.size == 100));
+    // Again: nothing read, nothing changed.
+    assert!(!w.take(Job::Sources(sources)));
+}
+
 /// Marks and places written by the worker into the player's memory: watched, unwatched,
 /// Continue watching's entry taken off; the player's changes read again.
 #[test]

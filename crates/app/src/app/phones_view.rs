@@ -25,6 +25,37 @@ pub(crate) struct ViewState {
     to: Option<String>,
     /// Files (or a folder) chosen in the system's dialog, on its thread, for that phone.
     picked: Picked,
+    /// Made-up sends to a made-up phone drawn in place of the real ones (`/show
+    /// phones:sending`, off the screens: the bars' screenshots).
+    pub(crate) sample_sends: bool,
+}
+
+/// The made-up phone of `sample_sends`.
+const SAMPLE_PHONE: &str = "Pixel 8";
+
+/// `sample_sends`' sends: one going, one waiting for its first bytes, one delivered.
+fn sample_sends() -> Vec<mdm_remote::sent::SendView> {
+    use mdm_remote::sent::{Going, SendView};
+    let send = |id: &str, name: &str, going: Going, size: u64| SendView {
+        id: id.to_owned(),
+        name: name.to_owned(),
+        link: false,
+        device: SAMPLE_PHONE.to_owned(),
+        going,
+        size,
+        folder: None,
+        at: 0,
+    };
+    vec![
+        send(
+            "s1",
+            "holiday-video.mp4",
+            Going::Sending(287_000_000, 812_000_000),
+            812_000_000,
+        ),
+        send("s2", "report.pdf", Going::Waiting, 2_400_000),
+        send("s3", "song.mp3", Going::Delivered, 6_100_000),
+    ]
 }
 
 /// What the system's dialog chose, on its thread: the phone (its id) and the paths.
@@ -181,7 +212,11 @@ impl App {
         let devices = r.devices();
         let views = r.receiving();
         let asks = r.asks();
-        let sends = r.sends();
+        let sends = if self.phones.view.sample_sends {
+            sample_sends()
+        } else {
+            r.sends()
+        };
         let history = r.history();
         let now = mdm_remote::devices::now();
         // Scrolled by the wheel over it.
@@ -380,10 +415,7 @@ impl App {
                 };
                 winui::progress_bar(
                     &p,
-                    winui::rect(Rect::from_min_size(
-                        pos2(x, bar_y),
-                        vec2((right - x).min(520.0), 4.0),
-                    )),
+                    Rect::from_min_size(pos2(x, bar_y), vec2((right - x).min(520.0), 4.0)),
                     fraction,
                     ui.input(|i| i.time),
                 );
@@ -456,6 +488,7 @@ impl App {
                 .iter()
                 .find(|d| d.id == s.device)
                 .map(|d| d.name.clone())
+                .or_else(|| (s.device == SAMPLE_PHONE).then(|| SAMPLE_PHONE.to_owned()))
                 .unwrap_or_default();
             let name = match &s.folder {
                 Some(f) => format!("{f}/{}", s.name),
@@ -469,6 +502,26 @@ impl App {
             );
             if y > rect.top() && y - 14.0 < rect.bottom() {
                 winui::text_fit(&p, x, y, &row, c.text, right - 180.0);
+            }
+            // How far it went, under its line: the bar glides to each new step.
+            if let mdm_remote::sent::Going::Sending(done, size) = s.going
+                && y + 8.0 > rect.top()
+                && y + 8.0 < rect.bottom()
+            {
+                let f = crate::loading::glide(
+                    ui,
+                    egui::Id::unique(("phone-send", &s.id)),
+                    done as f32 / size.max(1) as f32,
+                );
+                winui::progress_bar(
+                    &p,
+                    Rect::from_min_size(
+                        pos2(x, y + 5.0),
+                        vec2((right - 180.0 - x).clamp(0.0, 520.0), 3.0),
+                    ),
+                    Some(f),
+                    0.0,
+                );
             }
             if visible(y, 21.0) {
                 let done = s.going == mdm_remote::sent::Going::Received;

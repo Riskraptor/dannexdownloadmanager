@@ -19,7 +19,8 @@ use super::sample::Sample;
 use super::service::{Files, Service, Shared, State};
 use super::{SearchSettings, details, filters, results, setup, states, words};
 
-/// How long typing rests before the search runs.
+/// How long typing rests before the sources (indexers, the Archive) are asked: the index on
+/// this computer answers each key at once (item 21: typing waited this long for any result).
 const TYPED_REST: Duration = Duration::from_millis(200);
 /// A search shown is run again when the crawl found more, at most this often.
 const LIVE_EVERY: Duration = Duration::from_secs(5);
@@ -41,6 +42,9 @@ pub struct ViewState {
     /// The text whose results show, and the generation asked last.
     searched: Option<String>,
     generation: u64,
+    /// The generation that first asked for the words shown (or their filters, order): until
+    /// its answer comes they are on their way, and the rows to come show as bones.
+    asked_words: u64,
     asked_at: Option<Instant>,
     typed_at: Option<Instant>,
     chosen: filters::Chosen,
@@ -59,8 +63,15 @@ pub struct ViewState {
     pub page: Page,
     setup: setup::SetupState,
     pub sample: Option<Sample>,
+    /// With the sample: the results on their way (`/show search:looking`), the selected
+    /// one's swarm being asked (`search:details`, its details on their way too).
+    pub sample_looking: bool,
+    pub sample_checking: bool,
     /// The box takes the keys when the view first shows.
     focused_once: bool,
+    /// What the box holds after the next pass's keys, as if typed (`/show search:type:WORDS`,
+    /// off the screens: tools/lab/instant.ps1 times a word typed without the keyboard).
+    pub typed: Option<String>,
 }
 
 impl ViewState {
@@ -75,9 +86,28 @@ impl ViewState {
         self.focused_once = true;
     }
 
-    /// Run the search now (Enter, a filter, a sort).
+    /// Run the search now (Enter, a filter, a sort, the typing rested), the sources asked too.
     fn ask(&mut self, svc: Option<&Service>, s: &SearchSettings) {
         self.typed_at = None;
+        self.ask_with(svc, s, true);
+        self.asked_words = self.generation;
+    }
+
+    /// The typing rested on words the index was already asked for: only the sources are left.
+    fn rested(&mut self, svc: Option<&Service>, s: &SearchSettings) {
+        let text = self.text.trim().to_owned();
+        if self.searched.as_deref() != Some(text.as_str()) || query::hash_of(&text).is_some() {
+            return self.ask(svc, s);
+        }
+        self.typed_at = None;
+        if let Some(svc) = svc {
+            let filters = self.chosen.filters(s.adult, mdm_search::crawler::now());
+            svc.sources(self.generation, &text, filters);
+        }
+    }
+
+    /// Ask the index (and the sources when `sources`) for the words in the box.
+    fn ask_with(&mut self, svc: Option<&Service>, s: &SearchSettings, sources: bool) {
         let text = self.text.trim().to_owned();
         if text.is_empty() {
             self.searched = None;
@@ -89,6 +119,7 @@ impl ViewState {
         if self.searched.as_deref() != Some(&text) {
             self.rows = winui::RowList::default();
             self.selected = None;
+            self.asked_words = self.generation;
         }
         self.searched = Some(text.clone());
         let filters = self.chosen.filters(s.adult, mdm_search::crawler::now());
@@ -99,7 +130,13 @@ impl ViewState {
                     self.selected = Some(hash);
                     self.details_asked = Some(hash);
                 }
-                None => svc.search(self.generation, &text, filters, self.order, self.descending),
+                None => svc.search(
+                    self.generation,
+                    &text,
+                    filters,
+                    (self.order, self.descending),
+                    sources,
+                ),
             }
         }
     }
@@ -159,6 +196,9 @@ pub fn show(
     );
     let before = st.text.clone();
     let resp = winui::edit_light(ui, winui::rect(box_rc), &mut st.text, true, false);
+    if let Some(typed) = st.typed.take() {
+        st.text = typed;
+    }
     if !st.focused_once {
         st.focused_once = true;
         resp.request_focus();
@@ -172,17 +212,22 @@ pub fn show(
             c.muted,
         );
     }
-    if st.text != before {
-        st.typed_at = Some(Instant::now());
-    }
-    let enter = resp.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
     if resp.has_focus() && ui.input(|i| i.key_pressed(egui::Key::Escape)) {
         st.text.clear();
+    }
+    let enter = resp.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
+    if st.text != before && !enter {
+        // Each key asks the index at once; the sources wait for the typing to rest.
         st.typed_at = Some(Instant::now());
+        if query::hash_of(st.text.trim()).is_none() {
+            st.ask_with(svc, s, false);
+        }
     }
     let rest_over = st.typed_at.is_some_and(|t| t.elapsed() >= TYPED_REST);
-    if enter || rest_over {
+    if enter {
         st.ask(svc, s);
+    } else if rest_over {
+        st.rested(svc, s);
     } else if st.typed_at.is_some() {
         ui.ctx().request_repaint_after(TYPED_REST);
     }
@@ -254,13 +299,37 @@ pub fn show(
             .is_some_and(|a| a.indexed < sh.shared.counters.indexed);
         if found_more && st.asked_at.is_none_or(|t| t.elapsed() >= LIVE_EVERY) && by_hash.is_none()
         {
-            let (keep_sel, keep_rows) = (st.selected, st.rows);
+            let (keep_sel, keep_rows, keep_words) = (st.selected, st.rows, st.asked_words);
             st.ask(svc, s);
             st.selected = keep_sel;
             st.rows = keep_rows;
+            // The same words asked again: what shows stays until the new answer.
+            st.asked_words = keep_words;
         }
     }
 
+    // The answer to the text searched now is drawn below: the search's result (instant.rs).
+    if let (Some(sh), Some(_)) = (&shared, &st.searched)
+        && sh
+            .shared
+            .answer
+            .as_ref()
+            .is_some_and(|a| a.generation == st.generation)
+    {
+        crate::instant::result_once("the search's answer drawn");
+    }
+    // The words asked not answered yet (the index's answer to them, not the sources').
+    let pending = st.searched.is_some()
+        && by_hash.is_none()
+        && match (&sample, &shared) {
+            (Some(_), _) => st.sample_looking,
+            (None, Some(sh)) => sh
+                .shared
+                .answer
+                .as_ref()
+                .is_none_or(|a| a.generation < st.asked_words),
+            (None, None) => false,
+        };
     // The body: the results and the selected one's details, or what to do.
     let status = Rect::from_min_max(pos2(rect.left(), rect.bottom() - STATUS_H), rect.max);
     let body = Rect::from_min_max(
@@ -292,6 +361,23 @@ pub fn show(
             svc,
             &mut out,
         );
+    } else if hits.is_empty() && pending {
+        // The rows to come under the table's header: nothing for a quick answer, bones fading
+        // in for a slower one (item 27), never "Nothing found" before the index answered.
+        let table = Rect::from_min_max(
+            pos2(body.left() + PAD, body.top()),
+            pos2(body.right() - PAD, body.bottom() - 6.0),
+        );
+        if let Some(alpha) = crate::loading::shown(ui, egui::Id::unique("search-looking"), true) {
+            let ev = results::show(ui, table, &[], &mut st.rows, st.order, st.descending, now);
+            results::skeleton(ui, table, alpha);
+            if let Some(sort) = ev.sort {
+                let (o, d) = results::sorted_by((st.order, st.descending), sort);
+                st.order = o;
+                st.descending = d;
+                st.ask(svc, s);
+            }
+        }
     } else if hits.is_empty() {
         let filtered = st.chosen != filters::Chosen::default();
         let asked = states::nothing(
@@ -391,7 +477,8 @@ pub fn show(
             };
             let checking = shared
                 .as_ref()
-                .is_some_and(|sh| sh.shared.checking.contains(&h.hash));
+                .is_some_and(|sh| sh.shared.checking.contains(&h.hash))
+                || sample.is_some() && st.sample_checking;
             let files: Option<Files> = shared.as_ref().and_then(|sh| {
                 sh.shared
                     .files

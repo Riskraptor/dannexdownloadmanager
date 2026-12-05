@@ -5,23 +5,6 @@
 use super::tree::build_tree;
 use super::*;
 
-/// A turning ring: the loading sign while something is fetched (also the video dialog's).
-pub(crate) fn spinner(ui: &Ui, center: Pos2, radius: f32) {
-    let t = ui.input(|i| i.time) as f32;
-    let start = t * 5.0;
-    let n = 24;
-    let points: Vec<Pos2> = (0..=n)
-        .map(|k| {
-            let a = start + k as f32 / n as f32 * std::f32::consts::PI * 1.5;
-            pos2(center.x + radius * a.cos(), center.y + radius * a.sin())
-        })
-        .collect();
-    let p = ui.painter();
-    p.circle_stroke(center, radius, Stroke::new(2.0, LIST_LINE()));
-    p.line(points, Stroke::new(2.0, winui::accent()));
-    ui.ctx().request_repaint();
-}
-
 /// How long a magnet's lookup goes on before it says what may be wrong (#92).
 pub(super) const HINT_AFTER: u64 = 30;
 
@@ -232,6 +215,16 @@ impl TorrentDialog {
             });
         }
         d
+    }
+
+    /// A sample magnet link being looked up, never answered (`/show torrent-looking`: the
+    /// file list to come, as bones, in the screenshots; nothing asked of the network).
+    pub fn show_sample_looking(&mut self) {
+        self.source = "magnet:?xt=urn:btih:08ada5a7a6183aae1e09d831df6748d566095a10".into();
+        self.from_magnet = true;
+        self.lookup = Some(Default::default());
+        self.progress = Some(Arc::new(Lookup::default()));
+        self.started = Some(Instant::now());
     }
 
     /// The clipboard's magnet link in the box, when it holds one and the box is still empty

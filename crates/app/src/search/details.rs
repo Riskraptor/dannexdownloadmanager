@@ -20,6 +20,13 @@ pub const WIDTH: f32 = 340.0;
 const PAD: f32 = 14.0;
 const LINE: f32 = 18.0;
 
+/// A file's row to come: its icon, its name, its size at the trailing edge.
+const FILE_BONES: [crate::loading::Col; 3] = [
+    crate::loading::Col::icon(4.0, 16.0),
+    crate::loading::Col::text(4.0 + crate::fileicons::INDENT, 200.0),
+    crate::loading::Col::end(6.0, 44.0),
+];
+
 /// What a click in the pane asked for.
 #[derive(Default)]
 pub struct Asked {
@@ -239,7 +246,12 @@ pub fn show(ui: &mut Ui, rc: Rect, s: Shown, st: &mut PaneState) -> Asked {
         Some(n) if n > 0 => c.warning,
         _ => c.muted,
     };
-    p.circle_filled(pos2(winui::mx(left + 4.0), y - 4.0), 4.0, dot);
+    // While the DHT is asked, the dot turns (item 27).
+    if s.checking {
+        crate::loading::spinner(ui, pos2(winui::mx(left + 4.0), y - 4.0), 4.5);
+    } else {
+        p.circle_filled(pos2(winui::mx(left + 4.0), y - 4.0), 4.0, dot);
+    }
     let swarm = match (s.checking, words::swarm(hit.seeds, hit.leechers)) {
         // i18n: Search: the details pane while DDM asks the DHT how many share the torrent
         (true, _) => crate::i18n::t("Asking the DHT...").to_owned(),
@@ -318,12 +330,25 @@ pub fn show(ui: &mut Ui, rc: Rect, s: Shown, st: &mut PaneState) -> Asked {
         _ => None,
     };
     if let Some(n) = note {
-        let hx =
+        let mut hx =
             left + winui::text_width_font(&p, winui::tahoma_bold(), crate::i18n::t("Files")) + 10.0;
+        if matches!(s.files, Some(Files::Loading)) {
+            crate::loading::spinner(ui, pos2(winui::mx(hx + 5.0), y - 4.0), 4.5);
+            hx += 16.0;
+        }
         winui::text_fit(&p, hx, y, n, c.muted, right);
     }
     y += 8.0;
     let list = Rect::from_min_max(pos2(left, y), pos2(right, rc.bottom() - 8.0));
+    // Its details on their way from the index: its files' rows to come, as bones.
+    let coming = s.details.is_none() && hit.source.is_none() && hit.files > 0;
+    if files_known.is_empty()
+        && let Some(alpha) =
+            crate::loading::shown(ui, egui::Id::unique("search-files-coming"), coming)
+    {
+        let area = winui::rect(list.shrink2(vec2(1.0, 1.0)));
+        crate::loading::rows(ui, &p, area, 22.0, &FILE_BONES, c.list, alpha);
+    }
     if list.height() < results::ROW_H || files_known.is_empty() {
         if files_known.is_empty() && hit.source.is_some() {
             // i18n: Search: the details pane: a source's result whose files show once Add torrent has its metadata

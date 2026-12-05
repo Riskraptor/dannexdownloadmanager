@@ -113,6 +113,9 @@ pub struct OptionsDialog {
     /// picks once listed (`/show options:lanpair:NAME`).
     lan: Option<mdm_lan::Lan>,
     lan_pair_to: Option<String>,
+    /// What the Pair window shows instead of LAN Boost's own state (`/show
+    /// options:lanpair-joining`, `-waiting`, off the screens: its waits' screenshots).
+    lan_pair_sample: Option<mdm_lan::PairView>,
     /// Files and reach: whose folder is picked (a phone's id; None: every phone's), the phone a
     /// file is sent to, and a folder (or file) that couldn't be used, with why.
     phone_folder_for: Option<String>,
@@ -247,6 +250,7 @@ impl OptionsDialog {
             aria2_port: settings.aria2_port.to_string(),
             lan: None,
             lan_pair_to: None,
+            lan_pair_sample: None,
             phone_folder_for: None,
             phone_send_to: None,
             phone_folder_problem: None,

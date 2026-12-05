@@ -250,11 +250,13 @@ impl Declined {
 }
 
 impl CaptureRules {
-    /// The rules as the app last saved them (defaults when there is no list yet).
+    /// The rules as the app last saved them (defaults when there is no list yet). Read from
+    /// the list's start up to its settings only: the app writes them before the downloads, so
+    /// a long list isn't read through at every message (2.3, item 21).
     pub fn load() -> CaptureRules {
         crate::data_dir()
-            .and_then(|d| std::fs::read(d.join("downloads.json")).ok())
-            .and_then(|b| CaptureRules::from_list(&b))
+            .and_then(|d| std::fs::File::open(d.join("downloads.json")).ok())
+            .and_then(|f| CaptureRules::from_reader(std::io::BufReader::new(f)))
             .unwrap_or_default()
     }
 
@@ -262,15 +264,16 @@ impl CaptureRules {
     /// UTF-8 byte-order mark is let through (an editor's), as the app's own reading does. None
     /// when they don't read.
     pub fn from_list(bytes: &[u8]) -> Option<CaptureRules> {
-        #[derive(Deserialize, Default)]
-        #[serde(default)]
-        struct Stored {
-            settings: CaptureRules,
-        }
         let json = bytes.strip_prefix(b"\xef\xbb\xbf").unwrap_or(bytes);
-        serde_json::from_slice::<Stored>(json)
-            .ok()
-            .map(|s| s.settings.upgraded())
+        head(serde_json::Deserializer::from_slice(json))
+    }
+
+    /// [`CaptureRules::from_list`] from a reader, read no further than the settings.
+    pub fn from_reader(mut r: impl std::io::BufRead) -> Option<CaptureRules> {
+        if r.fill_buf().ok()?.starts_with(b"\xef\xbb\xbf") {
+            r.consume(3);
+        }
+        head(serde_json::Deserializer::from_reader(r))
     }
 
     /// An earlier version's default File types list, untouched, as today's (the app does the
@@ -636,6 +639,52 @@ fn pick(names: &[&'static str], value: &str, default: usize) -> &'static str {
         .copied()
         .find(|n| *n == value)
         .unwrap_or(names[default])
+}
+
+/// The rules in a list read from its start: its `settings` taken, and the reading stopped
+/// there (an older list, its settings after its downloads, is read to them). A list without
+/// settings has the defaults; one that doesn't read (before its settings) has none.
+fn head<'de, R: serde_json::de::Read<'de>>(
+    mut de: serde_json::Deserializer<R>,
+) -> Option<CaptureRules> {
+    use serde::de::{DeserializeSeed, Error, IgnoredAny, MapAccess, Visitor};
+
+    /// What stops the reading once the settings are in.
+    const FOUND: &str = "the settings are read";
+
+    struct Head<'a>(&'a mut Option<CaptureRules>);
+
+    impl<'de> DeserializeSeed<'de> for Head<'_> {
+        type Value = ();
+        fn deserialize<D: serde::Deserializer<'de>>(self, d: D) -> Result<(), D::Error> {
+            d.deserialize_map(self)
+        }
+    }
+
+    impl<'de> Visitor<'de> for Head<'_> {
+        type Value = ();
+        fn expecting(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+            f.write_str("the download list")
+        }
+        fn visit_map<A: MapAccess<'de>>(self, mut map: A) -> Result<(), A::Error> {
+            while let Some(key) = map.next_key::<String>()? {
+                if key == "settings" {
+                    *self.0 = Some(map.next_value()?);
+                    return Err(A::Error::custom(FOUND));
+                }
+                map.next_value::<IgnoredAny>()?;
+            }
+            Ok(())
+        }
+    }
+
+    let mut found = None;
+    let read = Head(&mut found).deserialize(&mut de);
+    match (read, found) {
+        (_, Some(rules)) => Some(rules.upgraded()),
+        (Ok(()), None) => Some(CaptureRules::default().upgraded()),
+        (Err(_), None) => None,
+    }
 }
 
 #[cfg(test)]
