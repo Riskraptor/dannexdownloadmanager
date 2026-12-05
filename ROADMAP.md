@@ -242,6 +242,9 @@ These ship in a later version, when they're ready.
   the computer while pairing (its steps on a line) and while search asks a computer again; a ring
   from a computer's dot while it is reached; the player's start; Android's "Remove animations"
   respected and nothing moving off screen
+- ✅ eD2k links downloaded as any address (Add URL, the clipboard, the command line), each part
+  checked, resumed where it stopped, the queue place shown; Options → eD2k for the servers, the
+  port and sharing; DDM opening eD2k links when asked
 
 ### Being built
 
@@ -251,6 +254,8 @@ These ship in a later version, when they're ready.
 
 ### Planned
 
+- 📋 eD2k, what's left: Kad (finding sources with no server), obfuscated connections, source
+  exchange between clients, the browser extension's Download with DDM on eD2k links
 - 📋 Linux, what's left:
   screen readers (Orca) reading DDM's windows; browsers installed as a Flatpak (Firefox from
   Flathub may reach DDM through the desktop, as the Snap does: to check); native Wayland windows

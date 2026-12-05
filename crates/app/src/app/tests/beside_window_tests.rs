@@ -252,6 +252,23 @@ fn the_clipboard_takes_magnet_links_with_torrents() {
     assert!(clipboard_catches(&s, "https://files.test/a.zip"));
 }
 
+/// A copied eD2k file's link is taken by its file's type, as a web address is; a server's link
+/// isn't offered (it is a setting, not a download); a dropped eD2k link goes on as a command.
+#[test]
+fn the_clipboard_and_a_drop_take_ed2k_links() {
+    let mut s = Settings::default();
+    let iso = "ed2k://|file|debian-12.iso|658505728|0123456789ABCDEF0123456789ABCDEF|/";
+    let page = "ed2k://|file|notes.html|1000|0123456789ABCDEF0123456789ABCDEF|/";
+    assert!(clipboard_catches(&s, iso));
+    assert!(!clipboard_catches(&s, page));
+    assert!(!clipboard_catches(&s, "ed2k://|server|203.0.113.5|4661|/"));
+    s.auto_types = "ZIP".into();
+    assert!(!clipboard_catches(&s, iso));
+    let sorted = sort_dropped(vec![iso.into()]);
+    assert_eq!(sorted.other, [(iso.to_owned(), true)]);
+    assert!(sorted.links.is_empty());
+}
+
 /// What is dropped is sorted beside the window (`sort_dropped`), as the window sorted it on
 /// its own thread: lists of addresses read (one that can't be read says why), addresses,
 /// then the rest in the order dropped, a magnet link or a .torrent file there marked to open

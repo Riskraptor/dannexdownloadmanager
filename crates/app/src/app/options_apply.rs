@@ -26,7 +26,22 @@ impl App {
             #[cfg(unix)]
             crate::unix::set_run_at_startup(new.launch_on_startup);
         }
+        // Options → eD2k → Open eD2k links with DDM: ticked, the person asks DDM to open them
+        // (Windows' Default apps where another app was chosen there); unticked, what points at
+        // DDM goes. Off the window's thread: the system's settings are written.
+        if new.ed2k_associations != self.settings.ed2k_associations {
+            if new.ed2k_associations {
+                self.rt.spawn_blocking(|| {
+                    tracing::info!("ed2k association: {:?}", crate::assoc::offer_ed2k());
+                });
+            } else {
+                self.rt.spawn_blocking(crate::assoc::release_ed2k);
+            }
+        }
         self.settings = new;
+        // The eD2k client running takes the servers and the upload limit at once (the port and
+        // incoming connections, its next start).
+        self.ed2k_host.apply(&self.settings);
         crate::regional::set(&self.settings.regional);
         // Options → Remote: listening started, stopped or moved.
         if let Some(r) = &self.remote {

@@ -356,6 +356,8 @@ impl App {
         // The page it came from (the browser's, a site grabber project's), as File Properties
         // shows it: kept with the list, as the Referer is.
         item.page = context.referer.clone().filter(|r| model::web_address(r));
+        // An eD2k link's file keeps its whole link (its sources), handed over with it.
+        item.ed2k = crate::ed2k::Ed2kSpec::for_row(&item.url, &context);
         item.context = context;
         self.items.push(item);
         self.dirty = true;
@@ -541,6 +543,11 @@ impl App {
         }
         if self.item(id).is_some_and(|i| i.torrent.is_some()) {
             self.start_torrent(id, show);
+            return;
+        }
+        // An eD2k link's file: the eD2k client, not the engine.
+        if self.item(id).is_some_and(|i| i.ed2k.is_some()) {
+            self.start_ed2k(id, show);
             return;
         }
         // A torrent through a debrid account (#44).

@@ -6,8 +6,9 @@ use super::*;
 // `Get`'s arguments; its help is the doc comment on its variant of `Cmd`.
 #[derive(Args)]
 pub(super) struct Get {
-    /// The address to download (http or https).
-    url: url::Url,
+    /// The address to download (http, https or ftp), or an eD2k file's link
+    /// ("ed2k://|file|<name>|<size>|<hash>|/").
+    url: String,
     /// Folder to save into (name from the server), or a file path ending in a name.
     #[arg(short, long, default_value = ".")]
     output: PathBuf,
@@ -42,6 +43,17 @@ pub(super) struct Get {
     /// Options → Connection, "Use other servers with the same file", and here unless said).
     #[arg(long)]
     one_server: bool,
+    /// For an eD2k link: an eD2k server to ask for the file's sources, host:port (repeatable;
+    /// tried in order).
+    #[arg(long = "ed2k-server", value_name = "HOST:PORT")]
+    ed2k_servers: Vec<String>,
+    /// For an eD2k link: the address of a server list (server.met) whose servers are asked.
+    #[arg(long, value_name = "URL")]
+    ed2k_server_met: Option<String>,
+    /// For an eD2k link: stop after this many seconds (a test run); the same command later
+    /// goes on from what is there.
+    #[arg(long)]
+    seconds: Option<u64>,
 }
 
 impl Get {
@@ -60,7 +72,22 @@ impl Get {
             adapter,
             direct,
             one_server,
+            ed2k_servers,
+            ed2k_server_met,
+            seconds,
         } = self;
+        if mdm_ed2k::link::is_ed2k(&url) {
+            let args = Ed2kArgs {
+                link: url,
+                output,
+                servers: ed2k_servers,
+                server_met: ed2k_server_met,
+                seconds,
+            };
+            return crate::ed2k::get(args, json).await;
+        }
+        let url = url::Url::parse(url.trim())
+            .with_context(|| format!("`{url}`: not an address (http, https or ftp)"))?;
         let dest = if output.is_dir() {
             Destination::Dir(output)
         } else {

@@ -10,6 +10,7 @@ mod defaults;
 mod disk;
 mod dns;
 mod downloads;
+mod ed2k;
 mod history;
 mod merge;
 mod migrate;
@@ -356,6 +357,19 @@ pub struct Settings {
     pub torrent_stop_ratio: u32,
     pub torrent_stop_minutes_on: bool,
     pub torrent_stop_minutes: u32,
+    /// Options → eD2k (mdm-ed2k): the servers, tried in order ("host:port"); a server list's
+    /// address (a `server.met`, fetched with Update); DDM's identity on the network (32 hex
+    /// digits, made once); the port told to others, and whether their connections are taken
+    /// (a "high ID": many more clients can be downloaded from); the upload limit for every eD2k
+    /// upload together, KB/s (0: nothing is shared, which other clients answer with long queues);
+    /// and DDM opening eD2k links (opt-in, as torrents').
+    pub ed2k_servers: Vec<String>,
+    pub ed2k_server_met: String,
+    pub ed2k_user_hash: String,
+    pub ed2k_port: u16,
+    pub ed2k_incoming: bool,
+    pub ed2k_upload_kb: u64,
+    pub ed2k_associations: bool,
     /// Help: look for a newer release once a week (D-020; its switch is in Check for updates:
     /// Options → General has no free row in IDM's layout).
     pub update_check: bool,

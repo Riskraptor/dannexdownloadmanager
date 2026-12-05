@@ -49,6 +49,22 @@ struct Args {
     /// connection's streams together; per response: the `rate` fault).
     #[arg(long, requires = "tls")]
     conn_rate: Option<String>,
+    /// Also run a fake eD2k network: a server on this address naming two clients with one
+    /// generated file (one sends it, one keeps DDM in its queue); its link is printed.
+    #[arg(long)]
+    ed2k: Option<std::net::SocketAddrV4>,
+    /// The fake eD2k file's size, e.g. 200M (held in memory).
+    #[arg(long, default_value = "64M")]
+    ed2k_size: String,
+    /// The fake eD2k file's name in its link.
+    #[arg(long, default_value = "lab-file.iso")]
+    ed2k_name: String,
+    /// About how fast the fake eD2k client sends, per second, e.g. 1M.
+    #[arg(long, default_value = "1M")]
+    ed2k_rate: String,
+    /// Also write the fake eD2k file's link to this file.
+    #[arg(long, requires = "ed2k")]
+    ed2k_link_file: Option<std::path::PathBuf>,
 }
 
 #[tokio::main]
@@ -132,6 +148,21 @@ async fn main() -> anyhow::Result<()> {
         }
         None => None,
     };
+    if let Some(bind) = args.ed2k {
+        let size = mdm_labserver::content::parse_size(&args.ed2k_size).context("--ed2k-size")?;
+        let rate = mdm_labserver::content::parse_size(&args.ed2k_rate).context("--ed2k-rate")?;
+        let lab = mdm_labserver::ed2k::start(bind, &args.ed2k_name, size, rate).await?;
+        eprintln!(
+            "labserver eD2k server on {} (ed2k://|server|{}|{}|/), its file: {}",
+            lab.server,
+            lab.server.ip(),
+            lab.server.port(),
+            lab.link
+        );
+        if let Some(path) = &args.ed2k_link_file {
+            std::fs::write(path, &lab.link)?;
+        }
+    }
     server.wait().await;
     Ok(())
 }

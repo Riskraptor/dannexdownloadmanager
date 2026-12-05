@@ -286,9 +286,11 @@ ext.contextMenus.onClicked.addListener(async (info, tab) => {
     }
     // ftp links too: browsers no longer download them, DDM does. A magnet link opens DDM's Add
     // torrent window (asked for only: a magnet clicked in a page stays the browser's to hand to
-    // its program).
-    if (!url || !(/^(https?|ftps?|ftpes):/i.test(url) || /^magnet:\?/i.test(url)) || url.length > URL_MAX) return;
-    const reply = await handOff({ url, referrer: info.pageUrl, incognito, storeId, explicit: true });
+    // its program). An eD2k link likewise; a browser may have written its bars as %7C, and DDM
+    // reads them only as bars.
+    const link = /^ed2k:\/\/(\||%7C)/i.test(url || "") ? url.replace(/%7C/gi, "|") : url;
+    if (!link || !(/^(https?|ftps?|ftpes):/i.test(link) || /^magnet:\?/i.test(link) || /^ed2k:\/\/\|/i.test(link)) || link.length > URL_MAX) return;
+    const reply = await handOff({ url: link, referrer: info.pageUrl, incognito, storeId, explicit: true });
     if (!reply.ok) explain(reply.why);
     return;
   }

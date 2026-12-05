@@ -107,6 +107,28 @@ fn magnet_links_go_when_asked_for() {
     assert!(!r.ok, "refused: {:?}", r.error);
 }
 
+/// Download with DDM on an eD2k link: one line, an eD2k link's own form; never by itself (a
+/// click on one is the system's ed2k: handler's).
+#[test]
+fn ed2k_links_go_when_asked_for() {
+    assert!(is_ed2k(
+        "ed2k://|file|debian.iso|734003200|0123456789ABCDEF0123456789ABCDEF|/"
+    ));
+    assert!(is_ed2k("ED2K://|server|203.0.113.5|4661|/"));
+    assert!(!is_ed2k("ed2k://"), "no link in it");
+    assert!(!is_ed2k("ed2k://|file|a\n|1|/"), "one line");
+    assert!(!is_ed2k(&format!(
+        "ed2k://|file|{}|1|/",
+        "a".repeat(20_000)
+    )));
+    assert!(!downloadable("ed2k://|server|203.0.113.5|4661|/"));
+    let raw =
+        r#"{"url":"ed2k://|server|203.0.113.5|4661|/","userAgent":"UA","brands":[],"v":"0.6.6"}"#;
+    let m: Message = serde_json::from_str(raw).unwrap();
+    let r = answer(m, &mdm_ipc::capture::CaptureRules::default());
+    assert!(!r.ok, "refused by itself: {:?}", r.error);
+}
+
 #[test]
 fn only_our_extension_in_either_browser() {
     let s = |v: &[&str]| v.iter().map(|a| a.to_string()).collect::<Vec<_>>();

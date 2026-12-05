@@ -16,6 +16,11 @@ impl App {
                 let rt = self.rt.clone();
                 rt.spawn_blocking(crate::assoc::follow);
             }
+            // eD2k links' handler too (Options → eD2k).
+            if self.settings.ed2k_associations {
+                let rt = self.rt.clone();
+                rt.spawn_blocking(crate::assoc::follow_ed2k);
+            }
             if self.settings.torrent_keep_sharing {
                 self.torrent_host.set_sharing(
                     &self.rt,

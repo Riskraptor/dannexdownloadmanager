@@ -165,11 +165,20 @@ impl App {
             self.open_torrent_dialog(Some(url.trim().to_owned()), ctx);
             return;
         }
-        let url = cmd
-            .url
-            .as_deref()
-            .and_then(|u| url::Url::parse(u.trim()).ok())
-            .filter(mdm_engine::supported);
+        // An eD2k link: a file's goes on as an address, its name and size the link's; a
+        // server's or a server list's adds to Options → eD2k's servers.
+        let mut cmd = cmd;
+        let ed2k = match self.ed2k_command(&mut cmd) {
+            super::ed2k_cmds::Ed2kCommand::Not => None,
+            super::ed2k_cmds::Ed2kCommand::Done => return,
+            super::ed2k_cmds::Ed2kCommand::File(url) => Some(url),
+        };
+        let url = ed2k.clone().or_else(|| {
+            cmd.url
+                .as_deref()
+                .and_then(|u| url::Url::parse(u.trim()).ok())
+                .filter(mdm_engine::supported)
+        });
         let Some(url) = url else {
             if !cmd.start_queue {
                 // A plain second launch brings the window to the front, as IDM does.
@@ -187,7 +196,10 @@ impl App {
         let torrent = |u: &url::Url| {
             crate::torrents::is_torrent_url(u, cmd.name.as_deref(), cmd.mime.as_deref())
         };
-        if !cmd.silent && (torrent(&url) || final_url.as_ref().is_some_and(torrent)) {
+        if !cmd.silent
+            && ed2k.is_none()
+            && (torrent(&url) || final_url.as_ref().is_some_and(torrent))
+        {
             let parts = self.request_parts(&url, None, &cmd, crate::debrid::browser_started(&cmd));
             self.open_torrent_dialog_with(
                 Some(url.to_string()),
@@ -239,6 +251,7 @@ impl App {
         // its files for Add Metalink), as a .torrent's opens Add torrent; silent (`/n`) asks
         // nothing: the .meta4 itself is downloaded, as any file.
         let metalink = !cmd.silent
+            && ed2k.is_none()
             && crate::metalinkdlg::is_metalink_url(&url, cmd.name.as_deref(), cmd.mime.as_deref());
         let skip_dialog = !self.settings.show_start_dialog && !metalink;
         if (cmd.later && !metalink) || cmd.silent || skip_dialog {

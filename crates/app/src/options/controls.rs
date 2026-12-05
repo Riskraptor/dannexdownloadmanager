@@ -48,9 +48,14 @@ pub(super) fn tab_row(
         .iter()
         .map(|t| winui::text_width(p, crate::i18n::t(t.1)).ceil())
         .collect();
-    let total: f32 = widths.iter().map(|w| w + 16.0).sum();
+    // A row too wide with 16 px round each label has less (8 px at least) before any is cut.
+    let labels: f32 = widths.iter().sum();
+    let pad = ((right - left - labels) / row.len() as f32)
+        .floor()
+        .clamp(8.0, 16.0);
+    let total: f32 = widths.iter().map(|w| w + pad).sum();
     let spare = ((right - left - total) / row.len() as f32).floor();
-    let padded: Vec<f32> = widths.iter().map(|w| w + 16.0).collect();
+    let padded: Vec<f32> = widths.iter().map(|w| w + pad).collect();
     let cap = winui::width_cap(&padded, right - left);
     let mut x0 = left;
     row.iter()
@@ -62,9 +67,9 @@ pub(super) fn tab_row(
             } else if spare < 0.0 {
                 // Too wide for the strip: the narrow tabs keep their width, the wide ones share
                 // the rest (their labels cut where drawn).
-                x0 + (w + 16.0).min(cap)
+                x0 + (w + pad).min(cap)
             } else {
-                x0 + w + 16.0 + spare
+                x0 + w + pad + spare
             };
             let tab = (t.0, t.1, x0, x1, x0 + ((x1 - x0 - w) / 2.0).floor());
             x0 = x1;
@@ -100,7 +105,7 @@ pub(super) fn tabs(ui: &mut Ui, o: Pos2, page: usize) -> Option<usize> {
     // IDM's Dial Up / VPN tab is gone (D-021: no modem support; it did nothing); ours, Regional
     // (how dates and times are written), Accounts (#44, debrid services) and Archives (#37) share
     // the row, sized by their labels.
-    const P: [(usize, &str, f32, f32, f32); 6] = [
+    const P: [(usize, &str, f32, f32, f32); 7] = [
         // i18n: tab title
         (5, crate::i18n::mark("Proxy / Socks"), 8.0, 104.0, 20.0),
         // i18n: tab title: user names and passwords for sites
@@ -112,7 +117,9 @@ pub(super) fn tabs(ui: &mut Ui, o: Pos2, page: usize) -> Option<usize> {
         // i18n: tab title: how dates and times are written (date order, 12- or 24-hour clock)
         (9, crate::i18n::mark("Regional"), 336.0, 380.0, 350.0),
         // i18n: tab title: extracting downloaded archives, and Link grabber
-        (10, crate::i18n::mark("Archives"), 380.0, 419.0, 390.0),
+        (10, crate::i18n::mark("Archives"), 372.0, 405.0, 380.0),
+        // i18n: tab title: the eD2k network (eD2k links' downloads: servers, port, sharing)
+        (ED2K_PAGE, crate::i18n::mark("eD2k"), 405.0, 419.0, 407.0),
     ];
     let p = ui.painter().clone();
     let border = winui::HEADER_LINE();
@@ -158,7 +165,7 @@ pub(super) fn tabs(ui: &mut Ui, o: Pos2, page: usize) -> Option<usize> {
             winui::keep_keys(ui, &resp, true, false, false);
             if resp.has_focus() {
                 // Left / Right (mirrored in RTL), Home / End through the pages in order.
-                const ORDER: [usize; 12] = [0, 1, 2, 3, 4, 11, 5, 6, 7, 8, 9, 10];
+                const ORDER: [usize; 13] = [0, 1, 2, 3, 4, 11, 5, 6, 7, 8, 9, 10, 12];
                 let at = ORDER.iter().position(|p| *p == i).unwrap_or(0) as isize;
                 let fwd = if winui::rtl() { -1 } else { 1 };
                 let to = if winui::take_key(ui, egui::Key::ArrowRight) {

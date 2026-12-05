@@ -5227,6 +5227,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "md4"
+version = "0.11.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "bd76fb0fd6b2e4be62a73f8e0858ca97f81babcb1af322dcaca196f735f17f80"
+dependencies = [
+ "digest",
+]
+
+[[package]]
 name = "mdm-app"
 version = "2.2.0"
 dependencies = [
@@ -5252,6 +5261,7 @@ dependencies = [
  "mdm-cli",
  "mdm-crash",
  "mdm-debrid",
+ "mdm-ed2k",
  "mdm-engine",
  "mdm-extract",
  "mdm-geo",
@@ -5306,6 +5316,7 @@ dependencies = [
  "anyhow",
  "clap",
  "ctrlc",
+ "mdm-ed2k",
  "mdm-engine",
  "mdm-ipc",
  "mdm-tools",
@@ -5360,6 +5371,26 @@ dependencies = [
  "tokio-util",
  "tracing",
  "tracing-subscriber",
+ "url",
+]
+
+[[package]]
+name = "mdm-ed2k"
+version = "2.2.0"
+dependencies = [
+ "craft-atomic",
+ "flate2",
+ "hex",
+ "md4",
+ "mdm-engine",
+ "percent-encoding",
+ "rand 0.9.5",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tokio",
+ "tokio-util",
+ "tracing",
  "url",
 ]
 
@@ -5465,6 +5496,7 @@ dependencies = [
  "http-range-header",
  "httpdate",
  "hyper-util",
+ "mdm-ed2k",
  "percent-encoding",
  "rcgen",
  "reqwest 0.13.5",

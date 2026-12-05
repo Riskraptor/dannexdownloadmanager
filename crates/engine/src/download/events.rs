@@ -35,6 +35,8 @@ pub enum ConnStatus {
         host: String,
         cap: u32,
     },
+    /// Waiting in the source's upload queue, at this place (1 is next): an eD2k client's.
+    Queued(u32),
 }
 
 #[derive(Clone, Debug)]

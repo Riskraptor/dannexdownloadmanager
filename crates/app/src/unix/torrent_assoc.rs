@@ -15,14 +15,16 @@ pub const DESKTOP_ENTRY: &str = "dannexdownloadmanager.desktop";
 /// The two types, as the desktop names them.
 pub const TORRENT_MIME: &str = "application/x-bittorrent";
 pub const MAGNET_MIME: &str = "x-scheme-handler/magnet";
+/// eD2k links (Options → eD2k; `ed2k_assoc`).
+pub const ED2K_MIME: &str = "x-scheme-handler/ed2k";
 
 /// The desktop entry DDM writes in the home folder for the program run now (the AppImage's, the
-/// tar.gz's): Add torrent opens what it is handed.
+/// tar.gz's): Add torrent opens what it is handed, an eD2k link goes as any download.
 pub fn ddm_desktop_entry(exe: &Path) -> String {
     format!(
         "[Desktop Entry]\nType=Application\nName=Dannex Download Manager\nComment=Download \
          manager\nExec=\"{}\" %U\nIcon=dannexdownloadmanager\nTerminal=false\n\
-         Categories=Network;FileTransfer;\nMimeType={MAGNET_MIME};{TORRENT_MIME};\n",
+         Categories=Network;FileTransfer;\nMimeType={MAGNET_MIME};{TORRENT_MIME};{ED2K_MIME};\n",
         exe.display()
     )
 }
@@ -91,7 +93,7 @@ fn query_default(mime: &str) -> Option<String> {
     (out.status.success() && !id.is_empty()).then_some(id)
 }
 
-fn holder(mime: &str) -> crate::assoc::Holder {
+pub(super) fn holder(mime: &str) -> crate::assoc::Holder {
     let Some(id) = query_default(mime) else {
         return crate::assoc::Holder::default();
     };
@@ -118,7 +120,7 @@ pub fn torrent_holders() -> Option<crate::assoc::Holders> {
 
 /// DDM's own desktop entry in the home folder (the AppImage's and the tar.gz's), when the
 /// packages' isn't installed: written for the program run now. False when it couldn't be.
-fn home_entry(exe: &Path) -> bool {
+pub(super) fn home_entry(exe: &Path) -> bool {
     if Path::new("/usr/share/applications")
         .join(DESKTOP_ENTRY)
         .is_file()
@@ -164,9 +166,9 @@ pub fn offer_torrents() -> crate::assoc::Offered {
     }
 }
 
-/// `mimeapps.list` without DDM's defaults (its `[Default Applications]` lines naming DDM's desktop
-/// entry for the two types; another app's entries on them stay).
-pub fn without_ddm(text: &str) -> String {
+/// `mimeapps.list` without DDM's defaults for `mimes`: its `[Default Applications]` lines naming
+/// DDM's desktop entry for them (another app's entries on them stay).
+pub(super) fn without_ddm_for(text: &str, mimes: &[&str]) -> String {
     let mut out = String::new();
     let mut in_defaults = false;
     for line in text.lines() {
@@ -175,7 +177,7 @@ pub fn without_ddm(text: &str) -> String {
             in_defaults = t == "[Default Applications]";
         } else if in_defaults && let Some((mime, apps)) = t.split_once('=') {
             let mime = mime.trim();
-            if mime == TORRENT_MIME || mime == MAGNET_MIME {
+            if mimes.contains(&mime) {
                 let kept: Vec<&str> = apps
                     .split(';')
                     .map(str::trim)
@@ -197,6 +199,11 @@ pub fn without_ddm(text: &str) -> String {
 /// Stop DDM being what opens them: its lines leave the person's `mimeapps.list`, and the desktop
 /// chooses as it would without it.
 pub fn release_torrents() {
+    release_mimes(&[TORRENT_MIME, MAGNET_MIME]);
+}
+
+/// DDM's default lines for `mimes` taken out of the person's `mimeapps.list`.
+pub(super) fn release_mimes(mimes: &[&str]) {
     if crate::offscreen() || cfg!(target_os = "macos") {
         return;
     }
@@ -208,7 +215,7 @@ pub fn release_torrents() {
         return;
     };
     if let Ok(text) = std::fs::read_to_string(&list) {
-        let kept = without_ddm(&text);
+        let kept = without_ddm_for(&text, mimes);
         if kept != text {
             let _ = std::fs::write(&list, kept);
         }
@@ -246,9 +253,10 @@ mod torrent_assoc_tests {
             e.contains("Exec=\"/opt/DDM/dannexdownloadmanager\" %U"),
             "{e}"
         );
-        assert!(e.contains(&format!("MimeType={MAGNET_MIME};{TORRENT_MIME};")));
+        let mimes = format!("MimeType={MAGNET_MIME};{TORRENT_MIME};{ED2K_MIME};");
+        assert!(e.contains(&mimes));
         let script = include_str!("../../../../tools/installer/build-linux.sh");
-        assert!(script.contains(&format!("MimeType={MAGNET_MIME};{TORRENT_MIME};")));
+        assert!(script.contains(&mimes));
         assert_eq!(
             desktop_entry_name(&e).as_deref(),
             Some("Dannex Download Manager")
@@ -270,7 +278,7 @@ mod torrent_assoc_tests {
                       [Default Applications]\napplication/x-bittorrent=dannexdownloadmanager.desktop\n\
                       x-scheme-handler/magnet=dannexdownloadmanager.desktop;transmission-gtk.desktop;\n\
                       text/html=firefox.desktop\n";
-        let after = without_ddm(before);
+        let after = without_ddm_for(before, &[TORRENT_MIME, MAGNET_MIME]);
         assert_eq!(
             after,
             "[Added Associations]\napplication/x-bittorrent=dannexdownloadmanager.desktop;\n\

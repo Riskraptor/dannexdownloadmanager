@@ -51,6 +51,8 @@ mod removal;
 mod renames;
 mod speed;
 // Videos and galleries, torrents and their feeds.
+/// eD2k links and downloads (crate::ed2k).
+mod ed2k_cmds;
 /// The Library's side of the main window (crate::library).
 mod library_cmds;
 /// The Dannex Player's side of the main window.
