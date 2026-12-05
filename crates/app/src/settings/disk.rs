@@ -72,6 +72,13 @@ impl Settings {
                 pw,
             );
         }
+        // Sites Logins by cookies: the pasted header and the file's cookies, each an entry.
+        for (c, d) in self.site_cookies.iter().zip(&mut disk.site_cookies) {
+            let key = format!("cookies/{:016x}", fnv(&c.site));
+            let label = || format!("Dannex Download Manager: {} (cookies)", c.site);
+            d.header = kept(format!("{key}/header"), &label, &c.header);
+            d.file = kept(format!("{key}/file"), &label, &c.file);
+        }
         pass.finish();
         disk
     }

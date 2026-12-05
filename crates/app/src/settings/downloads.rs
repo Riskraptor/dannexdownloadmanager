@@ -34,6 +34,9 @@ impl Settings {
             // connection (#372): the one set in Options, else DDM's former one (Internet
             // Explorer 11's, which such bot checks let through), is tried once then. One the
             // user set is the user's choice: no other.
+            // Sites Logins by cookies: each request gets those of its address (after the
+            // browser's own).
+            cookies: self.cookie_jar(),
             agent_fallback: match (context.user_agent.is_some(), own) {
                 (true, Some(own)) => Some(own.to_owned()),
                 (_, None) => Some(mdm_engine::agent::IE11_USER_AGENT.to_owned()),

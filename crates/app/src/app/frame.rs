@@ -356,6 +356,7 @@ impl App {
         crate::settings::share_proxy(self.settings.proxy());
         crate::settings::share_dns(self.settings.dns());
         crate::settings::share_video_cookies(&self.settings);
+        crate::settings::share_site_cookies(&self.settings);
         // Options → Save to → Temporary directory: where new downloads keep their parts.
         mdm_engine::naming::set_temp_dir(
             Some(PathBuf::from(self.settings.temp_dir.trim())).filter(|d| d.is_absolute()),
