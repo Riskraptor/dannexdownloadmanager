@@ -235,6 +235,8 @@ device got when it paired (`Authorization: Bearer …`):
 | `POST /api/add`, `POST /api/torrent` | Adds an address or a magnet link, or a `.torrent` file's bytes |
 | `POST /api/act`, `POST /api/queue` | Pauses, starts, removes downloads; starts and stops queues |
 | `GET /api/file/{id}` | A download's file (`id` as `/api/list` gives it), to play or save |
+| `POST /api/share` `{"title","text","url","quality","category","start"}` | What another app shared: DDM finds the link in it and adds it (`{"id"}`); a video's page or a post without `quality` answers `{"video": true}`; a post DDM looks up by itself answers `{"pending": true, "post": true, "look"}` |
+| `GET /api/share/{look}` | What DDM found in that post: a `PostLook` |
 | `POST /api/node` `{"node"}` | The device's iroh NodeId, for reach from anywhere: `{"node"}` DDM's own |
 | `POST /api/upload` `{"name","size","mime","folder","batch","batch_files","sha256"}` | Sends the computer a file: an `UploadStatus` (the last four optional) |
 | `PUT /api/upload/{id}` | A piece of it (`Content-Range: bytes a-b/size`), any order |
@@ -245,7 +247,21 @@ device got when it paired (`Authorization: Bearer …`):
 | `POST /api/forget` | Unpairs the device |
 
 The JSON shapes are in [automation-api.schema.json](automation-api.schema.json) (`UploadStart`,
-`UploadStatus`, `NoSpace`, `OutboxItem`, `UploadAnswer`, `FileAnswer`).
+`UploadStatus`, `NoSpace`, `OutboxItem`, `UploadAnswer`, `FileAnswer`, `PostLook`).
+
+**Posts shared from the phone.** A social site's post (a Facebook or Instagram post, a post on
+X...) shared with a `quality` is looked up on the computer with no window, and its photos and
+videos are added (`ask` opens Download a post on the computer instead, with no `look`). The answer comes at once with the look-up's `look` id; `GET /api/share/{look}`
+then answers a `PostLook`: `state` is `looking`, then `found` (`items` added, of which `photos`
+and `videos`; `started`: now, else they wait in the main queue; `title`: the post's name as its
+files are named), `nothing` (read, but nothing to save) or `failed` (it couldn't be read), with a
+`reason` for the last two: `sign-in` (only people signed in see it: choose a browser signed in to
+the site in **Options → Sites Logins → Cookies for video sites**), `removed`, `empty`, `refused`
+(the site turned DDM away for now), `timeout`, `no-helper` (DDM is still getting the programs that
+read posts) or `error`. A reason a program doesn't know reads as `error`. Only the device that
+shared the post sees its look-up, kept an hour; `404 no-such-look` means DDM doesn't know it (it
+was closed before it finished: nothing was added). `event: post` says the same `PostLook` once it
+ended. A DDM before 2.3 answers no `look`: the post was sent, and that is all it says.
 
 **Files to the computer.** `POST /api/upload` with the file's name (a name only: no folder is
 ever taken from the phone) and size answers an `UploadStatus` (`id`, `have`: the parts it holds,
@@ -293,7 +309,8 @@ it takes each file once.
 outbox` with the device's whole outbox (at once, and when it changes), `event: list` with the
 list as `GET /api/list` gives it (when it changed, at most once a second), `event: upload` with
 an `UploadStatus` that became complete, `event: upload-answer` with an `UploadAnswer` (`{name,
-size, ok}`: the person answered whether to take a file), and `event: ping` every 15 s. Nothing
+size, ok}`: the person answered whether to take a file), `event: post` with a `PostLook` that
+ended (a post the device shared, above), and `event: ping` every 15 s. Nothing
 needs polling. While it is open the phone counts as here (Send to phone sends at once); once it
 closes, DDM says the phone is away since then.
 

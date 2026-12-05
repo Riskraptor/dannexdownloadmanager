@@ -223,6 +223,7 @@ impl App {
                     crate::postdlg::VideoQuality::named("1080"),
                     start_now,
                     cmd,
+                    None,
                 );
                 return;
             }

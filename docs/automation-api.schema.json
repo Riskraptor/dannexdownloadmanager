@@ -435,6 +435,130 @@
       ],
       "type": "object"
     },
+    "PostLook": {
+      "description": "What the computer found in a social site's post a device shared (`POST /api/share` answered\n`{\"pending\": true, \"post\": true, \"look\": \"<id>\"}`): `GET /api/share/{look}`, and\n`event: post` once it ended. A DDM before 2.3 answers no `look`; the device then knows only\nthat the post was sent.",
+      "properties": {
+        "items": {
+          "default": 0,
+          "description": "Once found: how many downloads were added (one per photo, video or sound), and how many\nof them are photos and videos.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "look": {
+          "description": "Its id, as `POST /api/share` gave it.",
+          "type": "string"
+        },
+        "photos": {
+          "default": 0,
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PostReason"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Why nothing was saved (`nothing`, `failed`). A device takes a reason it doesn't know as\n`error`. (Not `why`: that key marks the remote control's error answers.)"
+        },
+        "started": {
+          "default": false,
+          "description": "Once found: whether they started (false: they wait in the main queue, as asked).",
+          "type": "boolean"
+        },
+        "state": {
+          "$ref": "#/$defs/PostState"
+        },
+        "title": {
+          "description": "The post's name as its files and folder are named (\"author - words\"), once looked up.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "videos": {
+          "default": 0,
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "look",
+        "state"
+      ],
+      "type": "object"
+    },
+    "PostReason": {
+      "description": "Why a post gave nothing to save.",
+      "oneOf": [
+        {
+          "const": "sign-in",
+          "description": "`nothing`: the site shows it only to people signed in (or it is private): the browser\nchosen in Options → Sites Logins → Cookies for video sites, signed in there, lets DDM in.",
+          "type": "string"
+        },
+        {
+          "const": "removed",
+          "description": "`nothing`: it was deleted, or the address leads to no post.",
+          "type": "string"
+        },
+        {
+          "const": "empty",
+          "description": "`nothing`: it holds no photo or video (words only), or none DDM can read.",
+          "type": "string"
+        },
+        {
+          "const": "refused",
+          "description": "`failed`: the site turned DDM away for now (too many requests, or blocked).",
+          "type": "string"
+        },
+        {
+          "const": "timeout",
+          "description": "`failed`: the site took too long to answer.",
+          "type": "string"
+        },
+        {
+          "const": "no-helper",
+          "description": "`failed`: DDM is still getting the helpers that read posts (it does by itself).",
+          "type": "string"
+        },
+        {
+          "const": "error",
+          "description": "`failed`: anything else.",
+          "type": "string"
+        }
+      ]
+    },
+    "PostState": {
+      "description": "How a post's look-up stands.",
+      "oneOf": [
+        {
+          "const": "looking",
+          "description": "Being looked up.",
+          "type": "string"
+        },
+        {
+          "const": "found",
+          "description": "Its photos and videos are in the list (`items`).",
+          "type": "string"
+        },
+        {
+          "const": "nothing",
+          "description": "It was read, but holds nothing to save (`reason`).",
+          "type": "string"
+        },
+        {
+          "const": "failed",
+          "description": "It couldn't be read (`reason`).",
+          "type": "string"
+        }
+      ]
+    },
     "QueueInfo": {
       "description": "One queue of the list.",
       "properties": {

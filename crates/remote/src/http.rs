@@ -91,6 +91,7 @@ fn pages(state: Arc<State>) -> Router {
         .route("/api/list", get(list))
         .route("/api/add", post(add))
         .route("/api/share", post(shared::share))
+        .route("/api/share/{look}", get(shared::look))
         .route(
             "/api/torrent",
             post(torrent).layer(DefaultBodyLimit::max(MAX_TORRENT)),

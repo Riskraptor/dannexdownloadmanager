@@ -94,6 +94,9 @@ pub struct Post {
     pub sign_in: bool,
     /// What the helpers said, for the log (English, as their own lines).
     pub notes: Vec<String>,
+    /// What they failed with (English, as they said it): why nothing was found
+    /// ([`Post::why_nothing`]).
+    pub errors: Vec<String>,
 }
 
 /// What the app does with a post looked up.

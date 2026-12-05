@@ -320,6 +320,52 @@ fn sign_in_words() {
     assert!(!needs_sign_in("HTTP Error 404: Not Found"));
 }
 
+/// Why a post gave nothing, from what its helpers failed with: a sign-in first, a site that
+/// said no for now before one that says there's no such post, a helper that ran out of time,
+/// any other failure, else a post with nothing in it.
+#[test]
+fn why_a_post_gave_nothing() {
+    let with = |errors: &[&str]| Post {
+        page: POST.into(),
+        errors: errors.iter().map(|e| e.to_string()).collect(),
+        ..Default::default()
+    };
+    let signed = Post {
+        sign_in: true,
+        ..with(&["HTTP Error 404: Not Found"])
+    };
+    assert_eq!(signed.why_nothing(), WhyNothing::SignIn);
+    for gone in [
+        "yt-dlp failed: ERROR: [facebook] 1234: HTTP Error 404: Not Found",
+        "HttpError: '404 Not Found' for 'https://www.instagram.com/p/DAbc/'",
+        "This post is unavailable",
+        "ERROR: [TikTok] 7300: Video not available, status code 10204: the video has been removed",
+    ] {
+        assert_eq!(with(&[gone]).why_nothing(), WhyNothing::Removed, "{gone}");
+    }
+    for no in [
+        "HTTP Error 429: Too Many Requests",
+        "HttpError: '403 Forbidden' for 'https://x.com/i/api/graphql'",
+        "HTTP Error 503: Service Unavailable",
+    ] {
+        assert_eq!(with(&[no]).why_nothing(), WhyNothing::Refused, "{no}");
+    }
+    assert_eq!(
+        with(&["gallery-dl took too long and was stopped"]).why_nothing(),
+        WhyNothing::Timeout
+    );
+    assert_eq!(
+        with(&["could not start gallery-dl: access denied"]).why_nothing(),
+        WhyNothing::Failed
+    );
+    assert_eq!(with(&[]).why_nothing(), WhyNothing::Empty);
+    // An id with 404 in it is no "not found".
+    assert_eq!(
+        with(&["ERROR: [Instagram] DAbc404xyz: Unable to extract shared data"]).why_nothing(),
+        WhyNothing::Failed
+    );
+}
+
 #[test]
 fn first_words_of_a_caption() {
     assert_eq!(first_words("\n  Hello world  \nmore"), "Hello world");
