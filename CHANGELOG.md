@@ -3,6 +3,29 @@
 Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 `.github/workflows/release.yml`).
 
+## [Unreleased]
+
+### Videos
+
+- **Videos start downloading at once:** DDM now chooses the formats of the quality you picked
+  itself, from the page it already read, instead of starting another program for it (6 to 8 s on
+  a typical PC). With the quality menu's look-up at hand, the first bytes come within a few
+  hundred milliseconds of the pick.
+- **A picture and its sound are joined by DDM** as soon as both are in, when nothing more is asked
+  (no subtitles, no conversion): one step fewer before the file is ready. A video of one file is
+  ready the moment its last byte arrives.
+- **No more minutes of "Connecting...":** a media server that takes the connection and then sends
+  nothing, at the start or midway (a provider's video cache that hangs), is left after 8 s for
+  another server the site lists for the same video, then for a fresh address, keeping what came
+  already; if none sends anything the download stops and says why. When the network itself is
+  gone, the video waits for it to come back instead.
+- **Media servers are checked beside the download**, not before it: a server that answers costs
+  the start nothing, and one that can't be reached still moves the download to another.
+- **Every quality in the menu downloads:** a quality the servers this computer reaches don't offer
+  falls back to the nearest one below it again (it could fail instead).
+- The progress window says **Getting the video's address...** until a video's first connection,
+  and DDM's log records each step of a video's start with its time.
+
 ## [2.3.0] - 2026-12-05
 
 ### eD2k links

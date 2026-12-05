@@ -44,8 +44,16 @@ impl Progress {
                     || item.torrent.is_some()
                     || item.gallery.is_some())
                     && item.rate() > 0.0);
+                // A video before its streams: its page read and its formats chosen, no
+                // connection of its own yet (`mdm_tools::video`).
+                let preparing = item.video.is_some()
+                    && item.downloaded == 0
+                    && snap.is_none_or(|s| s.connections.is_empty());
                 if receiving {
                     crate::i18n::t("Receiving data...")
+                } else if preparing {
+                    // i18n: a video's status before its first connection: its address is asked
+                    crate::i18n::t("Getting the video's address...")
                 } else {
                     crate::i18n::t("Connecting...")
                 }
