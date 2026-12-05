@@ -352,10 +352,29 @@ fn the_quality_menus_messages_become_the_apps_questions() {
         Some(mdm_ipc::VideoPick {
             token: "abc".into(),
             choice: 2,
+            want: None,
             store_id: Some("firefox-private".into()),
         })
     );
     assert!(cmd.private && cmd.startup && cmd.wants_reply());
+    // A row of the page's own list, picked before the app listed its own: its key goes through
+    // as the extension sent it; anything not shaped like the app's keys is dropped.
+    for (want, kept) in [
+        ("v1080", Some("v1080")),
+        ("mp3-320", Some("mp3-320")),
+        ("audio", Some("audio")),
+        ("", None),
+        ("v1080; rm", None),
+        ("aaaaaaaaaaaaaaaaaaaaaaaaa", None),
+    ] {
+        let early: Message = serde_json::from_str(&format!(
+            r#"{{"videoPick":{{"token":"abc","choice":0,"want":{want:?}}}}}"#
+        ))
+        .unwrap();
+        let cmd = menu_command(MenuAsk::Pick, &early, &rules, "").unwrap();
+        let pick = cmd.video_pick.unwrap();
+        assert_eq!((pick.choice, pick.want.as_deref()), (0, kept), "{want:?}");
+    }
     // No token: answered without asking the app.
     let blank: Message = serde_json::from_str(r#"{"videoPoll":{"token":" "}}"#).unwrap();
     assert_eq!(

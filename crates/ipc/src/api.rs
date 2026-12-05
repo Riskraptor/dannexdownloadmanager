@@ -182,6 +182,11 @@ pub struct VideoLookupAnswer {
     /// before DDM's comes. Absent from an app older than the field.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub merge: Option<bool>,
+    /// `pending` and `ready`: a choice may be sent by what it is ([`crate::VideoPick::want`])
+    /// before the look-up has listed its own, and DDM opens its download at once. Absent from
+    /// an app older than the field, which takes a choice only by its place in `choices`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub early: Option<bool>,
 }
 
 /// One quality the browser's quality menu offers.
