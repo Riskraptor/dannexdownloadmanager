@@ -31,8 +31,8 @@ impl FileInfo {
                 }
             );
             if let (Ok(pi), false) = (&res, self.edited) {
-                self.category = Category::of(&pi.file_name);
-                let dir = crate::model::category_folder(self.category, &self.downloads, &self.dirs);
+                let (category, dir) = self.place_of(&pi.file_name);
+                self.category = category;
                 self.save_as = self.place.name_in(&dir, &pi.file_name);
             }
             self.info = Some(res);

@@ -90,8 +90,8 @@ impl FileInfo {
             .map(|n| mdm_engine::naming::sanitize(&n.to_string_lossy()))
             .unwrap_or_default();
         if !name.is_empty() && !self.edited {
-            self.category = Category::of(&name);
-            let folder = crate::model::category_folder(self.category, &self.downloads, &self.dirs);
+            let (category, folder) = self.place_of(&name);
+            self.category = category;
             self.save_as = self.place.name_in(&folder, &name);
         }
         self.probe = start_probe(&self.rt, ctx, &primary, &self.request);
@@ -135,9 +135,8 @@ impl FileInfo {
                 let from_browser = crate::debrid::browser_started(&self.context);
                 if !self.edited {
                     let name = mdm_engine::naming::file_name(None, &url);
-                    self.category = Category::of(&name);
-                    let dir =
-                        crate::model::category_folder(self.category, &self.downloads, &self.dirs);
+                    let (category, dir) = self.place_of(&name);
+                    self.category = category;
                     self.save_as = self.place.name_in(&dir, &name);
                 }
                 // Another address: the browser's name, size and form are not its own, and on
