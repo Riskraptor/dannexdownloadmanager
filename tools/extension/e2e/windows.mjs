@@ -125,9 +125,10 @@ foreach ($w in $A::RootElement.FindAll([System.Windows.Automation.TreeScope]::Ch
 
 // #155: a stream handed over by `trigger` (the button over the player, the right-click menu)
 // reaches the Download video window as its manifest, which is read (Download Now enabled) with
-// the page's cookie and the page as referrer: by DDM itself (its log says so), else by yt-dlp.
-// Before, a player playing from a blob: sent the page itself, and yt-dlp, not knowing the site,
-// answered "Unsupported URL". The window's address, and who read it.
+// the page's cookie and the page as referrer, or from the playlists the extension handed over:
+// by DDM itself (its log says so), else by yt-dlp. Before, a player playing from a blob: sent
+// the page itself, and yt-dlp, not knowing the site, answered "Unsupported URL". The window's
+// address, and who read it.
 export async function streamLookedUp(trigger, manifest, page, cookie) {
   const pid = appPid();
   const logged = () => {
@@ -169,11 +170,16 @@ export async function streamLookedUp(trigger, manifest, page, cookie) {
   // The address with its query: #171's master and variants share one path.
   const full = (x) => `${x.path}${x.query ? `?${x.query}` : ""}`;
   const first = got.find((x) => full(x) === manifest);
-  if (!first) throw new Error(`nothing asked for ${manifest} as the page: ${got.map(full).join(", ")}`);
+  const log = logged().slice(logAt);
+  // The playlists the page's player read, handed over by the extension (read again in the
+  // player's frame): DDM reads those and asks the server for none. Handed over earlier in the
+  // run (the button before the menu, the same stream), the app still has them: no new line.
+  const handed = /The browser handed over [1-9]\d* stream playlist/.test(logged());
+  if (!first && !handed) throw new Error(`nothing asked for ${manifest} as the page, nor handed over: ${got.map(full).join(", ")}`);
   if (got.some((x) => x.path === "/page")) throw new Error("the page was read too");
-  if (!(first.cookie || "").includes(cookie)) throw new Error(`${manifest} without the cookie ${cookie}: ${first.cookie}`);
-  const by = /Download video: read by DDM in \d+ ms, no yt-dlp/.test(logged().slice(logAt)) ? "DDM itself" : "yt-dlp";
-  return `${address.replace(LAB, "")} read by ${by}${ready ? "" : "?"} (cookie, referrer)`;
+  if (first && !(first.cookie || "").includes(cookie)) throw new Error(`${manifest} without the cookie ${cookie}: ${first.cookie}`);
+  const by = /Download video: read by DDM in \d+ ms, no yt-dlp/.test(log) ? "DDM itself" : "yt-dlp";
+  return `${address.replace(LAB, "")} read by ${by}${ready ? "" : "?"} (${first ? "cookie, referrer" : "the playlists the browser handed over"})`;
 }
 export const appPid = () => {
   const [pid] = ourApps();
