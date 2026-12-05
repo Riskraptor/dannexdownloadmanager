@@ -287,7 +287,7 @@ const alone = (calls) => calls.filter((c) => c[0] === "native" || c[0] === "rule
   assert.equal(rulesAsked(), before, "never on a timer while the port is open");
   const panels = () => host.posted.filter((m) => m.panel).length;
   await g.panelOn("https://v.test/watch");
-  clock.shift += 60000; // a minute later: still kept
+  clock.shift += 59000; // just under a minute later: still kept (a whole one, and the ms the test takes, is past it)
   await g.panelOn("https://v.test/watch");
   assert.equal(panels(), 1, "kept");
   host.ports[0].push({ push: "rules" });
