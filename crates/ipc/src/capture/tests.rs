@@ -504,3 +504,33 @@ fn the_host_reads_a_list_with_a_byte_order_mark() {
     }
     assert!(CaptureRules::from_list(b"{not json").is_none());
 }
+
+/// The host reads a list no further than its settings (the app writes them first): the
+/// downloads after them aren't read, whatever they hold; an older list, its settings after its
+/// downloads, is read to them.
+#[test]
+fn the_host_stops_reading_at_the_settings() {
+    let ahead = br#"{"version": 2, "settings": {"capture_min_kb": 7}, "items": [ not read"#;
+    for r in [
+        CaptureRules::from_list(ahead),
+        CaptureRules::from_reader(&ahead[..]),
+    ] {
+        assert_eq!(r.unwrap().capture_min_kb, 7);
+    }
+    let after = br#"{"items": [{"id": 1, "url": "http://x.test/a.zip"}], "settings": {"capture_min_kb": 9}}"#;
+    assert_eq!(
+        CaptureRules::from_reader(&after[..])
+            .unwrap()
+            .capture_min_kb,
+        9
+    );
+    let bom = [b"\xef\xbb\xbf".as_slice(), ahead].concat();
+    assert_eq!(
+        CaptureRules::from_reader(&bom[..]).unwrap().capture_min_kb,
+        7
+    );
+    // No settings: the defaults; broken before them: none.
+    let none = CaptureRules::from_reader(&br#"{"items": []}"#[..]).unwrap();
+    assert_eq!(none.capture_min_kb, CaptureRules::default().capture_min_kb);
+    assert!(CaptureRules::from_reader(&br#"{"items": [oops"#[..]).is_none());
+}

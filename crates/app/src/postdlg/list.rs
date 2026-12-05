@@ -31,7 +31,11 @@ impl PostDialog {
             if l.getting_ready() {
                 crate::loading::spinner(ui, pos2(o.x + 18.0, line_y - 4.0), 6.0);
                 // i18n: in Download a post, while DDM gets the helper it reads posts' photos with (generic, as the status strip says it)
-                (crate::i18n::t("Getting ready...").to_owned(), winui::TEXT(), 31.0)
+                (
+                    crate::i18n::t("Getting ready...").to_owned(),
+                    winui::TEXT(),
+                    31.0,
+                )
             } else {
                 // The checklist's rows stand in the list meanwhile (`checklist`): no ring here.
                 // i18n: in Download a post, while DDM looks for every photo and video in the post
@@ -127,7 +131,9 @@ impl PostDialog {
                 |_, _, _, _, _| {},
             );
             let looking = self.looking.as_ref().is_some_and(|l| !l.getting_ready());
-            if let Some(alpha) = crate::loading::shown(ui, egui::Id::unique("post-looking"), looking) {
+            if let Some(alpha) =
+                crate::loading::shown(ui, egui::Id::unique("post-looking"), looking)
+            {
                 let inner = list.shrink(1.0);
                 let area =
                     egui::Rect::from_min_max(pos2(inner.left(), inner.top() + 1.0), inner.max);

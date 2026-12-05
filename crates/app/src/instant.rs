@@ -271,7 +271,10 @@ mod tests {
             s.action.as_mut().unwrap().longest = Duration::from_millis(12);
         }
         let line = timed("window \"Options\" shown", t0 + Duration::from_millis(40)).unwrap();
-        assert!(line.contains("40 ms after the action (/show options)"), "{line}");
+        assert!(
+            line.contains("40 ms after the action (/show options)"),
+            "{line}"
+        );
         assert!(line.contains("longest pass 12 ms"), "{line}");
         assert!(timed("late", t0 + MATCH_WITHIN + Duration::from_secs(1)).is_none());
     }

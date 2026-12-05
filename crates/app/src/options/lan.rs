@@ -14,6 +14,24 @@ impl OptionsDialog {
         self
     }
 
+    /// The Pair window showing `sample` (screenshots: off the screens only).
+    pub fn with_lan_sample(mut self, sample: &str) -> Self {
+        let name = "Study PC".to_owned();
+        self.lan_pair_sample = match sample {
+            "joining" => Some(mdm_lan::PairView::Joining(name)),
+            "waiting" => Some(mdm_lan::PairView::Code {
+                name,
+                code: "482913".to_owned(),
+                here: true,
+                there: false,
+                prompted: false,
+            }),
+            _ => None,
+        }
+        .filter(|_| crate::offscreen());
+        self
+    }
+
     /// Remote → Pair with DDM...: LAN Boost starts as the page says (Cancel puts it back), and
     /// this DDM shows itself to the others whose window is open.
     pub(super) fn pair_lan(&mut self) {
@@ -41,6 +59,7 @@ impl OptionsDialog {
             lan.pair_with(f);
             self.lan_pair_to = None;
         }
+        let sample = self.lan_pair_sample.clone();
         let out = window(
             ctx,
             "opt-lan-pair",
@@ -51,7 +70,7 @@ impl OptionsDialog {
             LIGHT_BG(),
             |ui, o| {
                 let p = ui.painter().clone();
-                let view = lan.pairing();
+                let view = sample.clone().unwrap_or_else(|| lan.pairing());
                 let done = matches!(view, mdm_lan::PairView::Paired(_));
                 let close = winui::button_light(
                     ui,
@@ -104,8 +123,20 @@ impl OptionsDialog {
                         };
                         line(200.0, &why, LIGHT_DISABLED());
                         if found.is_empty() {
+                            // The computers' places while none is listed: their buttons come there.
+                            if let Some(alpha) =
+                                crate::loading::shown(ui, egui::Id::unique("lan-looking"), true)
+                            {
+                                crate::loading::bones(
+                                    ui,
+                                    &p,
+                                    LIGHT_BG(),
+                                    alpha,
+                                    (0..2).map(|k| r(o, 14.0, 54.0 + 28.0 * k as f32, 312.0, 23.0)),
+                                );
+                            }
                             line(
-                                62.0,
+                                128.0,
                                 // i18n: Options → Remote → Pair with DDM: no other DDM found yet
                                 crate::i18n::t("Looking for DDMs on this network..."),
                                 LIGHT_DISABLED(),
@@ -127,15 +158,32 @@ impl OptionsDialog {
                             }
                         }
                     }
-                    mdm_lan::PairView::Joining(name) => line(
-                        24.0,
-                        &crate::i18n::fmt(
-                            // i18n: Options → Remote → Pair with DDM: connecting to the computer picked; {device} = its name
-                            crate::i18n::t("Connecting to {device}..."),
-                            &[("device", &crate::i18n::isolate(&name))],
-                        ),
-                        LIGHT_TEXT(),
-                    ),
+                    mdm_lan::PairView::Joining(name) => {
+                        let lines = winui::paragraph(
+                            &p,
+                            o.x + 14.0,
+                            o.y + 24.0,
+                            &crate::i18n::fmt(
+                                // i18n: Options → Remote → Pair with DDM: connecting to the computer picked; {device} = its name
+                                crate::i18n::t("Connecting to {device}..."),
+                                &[("device", &crate::i18n::isolate(&name))],
+                            ),
+                            LIGHT_TEXT(),
+                            o.x + 326.0,
+                            14.0,
+                        );
+                        // How long it takes isn't known: the moving bar under the line.
+                        if crate::loading::shown(ui, egui::Id::unique("lan-joining"), true)
+                            .is_some()
+                        {
+                            let y = 24.0 + 14.0 * lines.max(1) as f32;
+                            crate::loading::busy_bar(
+                                ui,
+                                &p,
+                                Rect::from_min_size(o + vec2(14.0, y), vec2(312.0, 4.0)),
+                            );
+                        }
+                    }
                     mdm_lan::PairView::Code {
                         name,
                         code,
@@ -186,6 +234,11 @@ impl OptionsDialog {
                                     &[("device", &who)],
                                 ),
                                 LIGHT_DISABLED(),
+                            );
+                            crate::loading::busy_bar(
+                                ui,
+                                &p,
+                                Rect::from_min_size(o + vec2(14.0, 136.0), vec2(312.0, 4.0)),
                             );
                         } else {
                             if there {

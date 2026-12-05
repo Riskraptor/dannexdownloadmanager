@@ -217,6 +217,16 @@ impl TorrentDialog {
         d
     }
 
+    /// A sample magnet link being looked up, never answered (`/show torrent-looking`: the
+    /// file list to come, as bones, in the screenshots; nothing asked of the network).
+    pub fn show_sample_looking(&mut self) {
+        self.source = "magnet:?xt=urn:btih:08ada5a7a6183aae1e09d831df6748d566095a10".into();
+        self.from_magnet = true;
+        self.lookup = Some(Default::default());
+        self.progress = Some(Arc::new(Lookup::default()));
+        self.started = Some(Instant::now());
+    }
+
     /// The clipboard's magnet link in the box, when it holds one and the box is still empty
     /// (nothing typed meanwhile); whether it was put there (and is to be looked up).
     pub(super) fn fill_from_clipboard(&mut self, clip: &str) -> bool {

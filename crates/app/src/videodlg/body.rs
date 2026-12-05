@@ -373,20 +373,13 @@ impl VideoDialog {
                 self.chosen = i;
                 self.name_from_choice();
             }
-            if let Some(alpha) = crate::loading::shown(ui, egui::Id::unique("video-looking"), looking)
+            if let Some(alpha) =
+                crate::loading::shown(ui, egui::Id::unique("video-looking"), looking)
             {
                 let inner = list.shrink(1.0);
                 let area =
                     egui::Rect::from_min_max(pos2(inner.left(), inner.top() + 1.0), inner.max);
-                crate::loading::rows(
-                    ui,
-                    &p,
-                    area,
-                    17.0,
-                    &VIDEO_BONES,
-                    winui::FIELD(),
-                    alpha,
-                );
+                crate::loading::rows(ui, &p, area, 17.0, &VIDEO_BONES, winui::FIELD(), alpha);
             }
             // Wrapped in the empty list (#317).
             if let Some(e) = self.error.as_ref().filter(|_| error_in_list) {

@@ -293,7 +293,11 @@ pub fn animation_effects() -> bool {
             std::sync::LazyLock::new(Default::default);
         let reduced = SAID.get(&(), Duration::from_secs(2), Duration::ZERO, None, |_| {
             crate::launch::output_within(
-                Command::new("defaults").args(["read", "com.apple.universalaccess", "reduceMotion"]),
+                Command::new("defaults").args([
+                    "read",
+                    "com.apple.universalaccess",
+                    "reduceMotion",
+                ]),
                 Duration::from_secs(2),
             )
             .is_some_and(|out| String::from_utf8_lossy(&out.stdout).trim() == "1")
@@ -416,9 +420,15 @@ mod tests {
             &Value::Value(Box::new(Value::Bool(false)))
         ));
         assert!(!motion_reduced("enable-animations", &Value::Bool(true)));
-        assert!(motion_reduced("AnimationDurationFactor", &Value::Str("0".into())));
+        assert!(motion_reduced(
+            "AnimationDurationFactor",
+            &Value::Str("0".into())
+        ));
         assert!(motion_reduced("AnimationDurationFactor", &Value::F64(0.0)));
-        assert!(!motion_reduced("AnimationDurationFactor", &Value::Str("0.5".into())));
+        assert!(!motion_reduced(
+            "AnimationDurationFactor",
+            &Value::Str("0.5".into())
+        ));
         assert!(!motion_reduced("enable-animations", &Value::U32(0)));
     }
 }

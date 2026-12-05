@@ -172,7 +172,8 @@ pub fn glide(ui: &Ui, id: Id, target: f32) -> f32 {
 }
 
 /// A wait with no progress to show, under the line that says what it waits for (connecting):
-/// the moving bar in `rc` (on screen), standing in the middle with less motion.
+/// the moving bar in `rc` (in English: `winui::progress_bar` mirrors it), standing in the middle
+/// with less motion.
 pub fn busy_bar(ui: &Ui, p: &egui::Painter, rc: egui::Rect) {
     // `winui::progress_bar`'s segment runs from 0.3 to 0.7 of the track at this time.
     const STILL: f64 = 0.5 / 0.6;

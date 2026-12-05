@@ -56,9 +56,18 @@ public static class IN {
   [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint p);
   [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
   [DllImport("user32.dll")] static extern uint MapVirtualKey(uint code, uint type);
+  [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern int GetClassName(IntPtr h, StringBuilder s, int n);
+  // The app's windows on the screen. Not winit's own: its thread's event window is "visible" too
+  // (a disabled, transparent 5 px one), and closing it would leave the app's channel unanswered.
   public static List<IntPtr> Visible(uint pid) {
     var o = new List<IntPtr>();
-    EnumWindows((h, l) => { uint p; GetWindowThreadProcessId(h, out p); if (p == pid && IsWindowVisible(h)) o.Add(h); return true; }, IntPtr.Zero);
+    EnumWindows((h, l) => {
+      uint p; GetWindowThreadProcessId(h, out p);
+      if (p != pid || !IsWindowVisible(h)) return true;
+      var c = new StringBuilder(256); GetClassName(h, c, 256);
+      if (!c.ToString().StartsWith("Winit Thread Event Target")) o.Add(h);
+      return true;
+    }, IntPtr.Zero);
     return o;
   }
   public static string Title(IntPtr h) { var sb = new StringBuilder(256); GetWindowText(h, sb, 256); return sb.ToString(); }
@@ -77,7 +86,7 @@ public static class IN {
   public static IntPtr WaitTitled(uint pid, string title, int ms, out long at) {
     var until = DateTime.UtcNow.AddMilliseconds(ms);
     while (DateTime.UtcNow < until) {
-      foreach (var h in Visible(pid)) { if (Title(h) == title) { at = DateTime.UtcNow.Ticks; return h; } }
+      foreach (var h in Visible(pid)) { if (Title(h).StartsWith(title)) { at = DateTime.UtcNow.Ticks; return h; } }
       Thread.Sleep(1);
     }
     at = 0; return IntPtr.Zero;
@@ -94,7 +103,6 @@ public static class IN {
     PostMessage(h, 0x0100, (IntPtr)vk, (IntPtr)(1 | (scan << 16)));
     PostMessage(h, 0x0101, (IntPtr)vk, (IntPtr)(unchecked((int)(1 | (scan << 16) | (3u << 30)))));
   }
-  public static void Chars(IntPtr h, string s) { foreach (var c in s) PostMessage(h, 0x0102, (IntPtr)c, (IntPtr)1); }
   // One line to the app's command channel, its answer back.
   public static string Ipc(int port, string line) {
     using (var c = new TcpClient()) {
@@ -179,10 +187,21 @@ function Start-App([string]$data, [string[]]$appArgs = @(), [switch]$NoWait) {
   $ipc = Join-Path $data "ipc.json"
   if (Test-Path $ipc) { Remove-Item $ipc -Force }
   $env:MDM_DATA_DIR = $data
-  $a = if ($appArgs.Count) { Start-Process -PassThru $exe -ArgumentList $appArgs } else { Start-Process -PassThru $exe }
-  for ($i = 0; $i -lt 300 -and -not (Test-Path $ipc); $i++) { Start-Sleep -Milliseconds 50 }
+  for ($try = 0; $try -lt 3; $try++) {
+    $a = if ($appArgs.Count) { Start-Process -PassThru $exe -ArgumentList $appArgs } else { Start-Process -PassThru $exe }
+    for ($i = 0; $i -lt 600 -and -not (Test-Path $ipc) -and -not $a.HasExited; $i++) { Start-Sleep -Milliseconds 50 }
+    if (Test-Path $ipc) { break }
+    # The last run's DDM still closing took it (one DDM per data folder): again in a moment.
+    if ($a.HasExited) { Start-Sleep 3 } else { break }
+  }
   if (-not (Test-Path $ipc)) { throw "DDM didn't open its channel" }
-  if (-not $NoWait) { Start-Sleep 4 }
+  if (-not $NoWait) {
+    # Its main window on the screen (a busy computer's graphics driver can take seconds), then
+    # a moment for the start's own work to settle.
+    $at = 0
+    [IN]::WaitTitled([uint32]$a.Id, "Dannex Download Manager", 60000, [ref]$at) | Out-Null
+    Start-Sleep 3
+  }
   $a
 }
 function Get-Endpoint([string]$data) { Get-Content (Join-Path $data "ipc.json") -Raw | ConvertFrom-Json }
@@ -263,6 +282,9 @@ try {
   $srv = Start-Process -PassThru -WindowStyle Hidden (Join-Path $bin "labserver.exe") -ArgumentList @("--bind", "127.0.0.1:$port")
   $env:MDM_OFFSCREEN = "1"
   $env:MDM_INSTANT = "1"
+  # Direct3D as chosen, not watched: on a computer busy with builds its first frame can take
+  # past the watch's time, and DDM starting again with OpenGL would leave the run's process.
+  $env:MDM_RENDERER = "direct3d"
   if ($Items) { $env:MDM_SYNTHETIC_LIST = "$Items" } else { Remove-Item Env:MDM_SYNTHETIC_LIST -ErrorAction SilentlyContinue }
   $data = Join-Path $work "data"
   $log = Join-Path $data "logs\ddm.log"
@@ -270,12 +292,12 @@ try {
   if (Wanted "start") {
     # The process started to its first frame (the app's line), and to its window on the screen.
     New-Data $data | Out-Null
-    $first = @(); $shown = @()
+    $first = @(); $shown = @(); $own = @()
     for ($r = 0; $r -le $Runs; $r++) {
       $t0 = [DateTime]::UtcNow.Ticks
       $script:app = Start-App $data -NoWait
       $at = 0
-      [IN]::WaitTitled([uint32]$script:app.Id, "Dannex Download Manager", 20000, [ref]$at) | Out-Null
+      [IN]::WaitTitled([uint32]$script:app.Id, "Dannex Download Manager", 60000, [ref]$at) | Out-Null
       $line = $null
       for ($i = 0; $i -lt 100 -and -not $line; $i++) {
         $line = @(Get-Lines $log $t0 'first frame drawn, (\d+) ms after start')[0]
@@ -284,11 +306,15 @@ try {
       if ($r -gt 0) {
         $first += $(if ($line -and $line[1] -match 'drawn, (\d+) ms') { [double]$Matches[1] } else { -1 })
         $shown += $(if ($at) { & $ms $t0 $at } else { -1 })
+        # DDM's own share (the rest is the graphics driver's start and the system's).
+        $own += $(if ($line -and $line[1] -match "DDM's own work (\d+) ms") { [double]$Matches[1] } else { -1 })
       }
       Start-Sleep 2
       Stop-App $data
     }
-    Add-Result ("start to first frame" + $(if ($Items) { " ($Items rows)" } else { "" })) $first $shown @()
+    $rows = $(if ($Items) { " ($Items rows)" } else { "" })
+    Add-Result ("start to first frame" + $rows) $first $shown @()
+    if (($own | Where-Object { $_ -ge 0 }).Count) { Add-Result ("start: DDM's own work in it" + $rows) $own @() @() }
   }
 
   if ((Wanted "windows") -or (Wanted "addurl") -or (Wanted "cmdline") -or (Wanted "host")) {
@@ -386,18 +412,19 @@ try {
     $downloads = New-Data $data
     $media = Join-Path $downloads "Video"
     New-Item -ItemType Directory -Force $media | Out-Null
-    $items = New-Object System.Collections.ArrayList
+    # (Not $items: that is -Items, an int, PowerShell's names being one whatever their case.)
+    $media_rows = New-Object System.Collections.ArrayList
     $stamp = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
     for ($k = 1; $k -le $Library; $k++) {
       $ext = if ($k % 4 -eq 0) { "mp3" } else { "mp4" }
       $name = if ($ext -eq "mp3") { "Artist $($k % 97) - Track $k.mp3" } else { "Show $($k % 211) S0$($k % 7 + 1)E$('{0:d2}' -f ($k % 24 + 1)) Episode $k.mp4" }
       $file = Join-Path $media $name
       [IO.File]::WriteAllBytes($file, [byte[]](1..64))
-      [void]$items.Add([ordered]@{ id = $k; url = "http://127.0.0.1:$port/gen/64/$k.$ext"; dest = $file; file_name = $name
+      [void]$media_rows.Add([ordered]@{ id = $k; url = "http://127.0.0.1:$port/gen/64/$k.$ext"; dest = $file; file_name = $name
         category = $(if ($ext -eq "mp3") { "Music" } else { "Video" }); status = "Complete"; size = 64; downloaded = 64; description = ""; last_try = $stamp })
     }
     $list = Get-Content "$data\downloads.json" -Raw | ConvertFrom-Json
-    $list.items = $items; $list.next_id = $Library + 1
+    $list.items = $media_rows; $list.next_id = $Library + 1
     [IO.File]::WriteAllText("$data\downloads.json", ($list | ConvertTo-Json -Depth 8))
     Remove-Item Env:MDM_SYNTHETIC_LIST -ErrorAction SilentlyContinue
     $script:app = Start-App $data
@@ -429,7 +456,6 @@ try {
     Copy-Item $Index "$data\search\index.sqlite"
     $script:app = Start-App $data
     $id = [uint32]$script:app.Id
-    $main = [IN]::Visible($id) | Where-Object { [IN]::Title($_).StartsWith("Dannex Download Manager") } | Select-Object -First 1
     Send-App $data @{ show = "search" } | Out-Null
     Start-Sleep 3
     # Words of the made-up index (the bench's: the most frequent, a frequent one, a rare one,
@@ -437,12 +463,14 @@ try {
     $words = @("kaka", "kami", "lobelnu", "1080p", "bluray", "velmarn")
     $appMs = @(); $passMs = @()
     for ($r = 0; $r -le $Runs; $r++) {
-      # The box emptied (Escape clears it), the word typed in, timed from its last key.
-      [IN]::Key($main, 0x1B); Start-Sleep -Milliseconds 300
+      # The word but its last letter, then the whole word, timed from that last letter. The
+      # letters go in through the app's channel (search:type, 2.3): a window that never has the
+      # keyboard (off the screens) takes no key posted to it as typing.
       $w = $words[$r % $words.Count]
-      [IN]::Chars($main, $w.Substring(0, $w.Length - 1)); Start-Sleep -Milliseconds 100
+      Send-App $data @{ show = "search:type:" + $w.Substring(0, $w.Length - 1) } | Out-Null
+      Start-Sleep -Milliseconds 400
       $t0 = [DateTime]::UtcNow.Ticks
-      [IN]::Chars($main, $w.Substring($w.Length - 1))
+      Send-App $data @{ show = "search:type:$w" } | Out-Null
       $l = Get-Instant $log $t0 "the search's answer drawn" 10000
       if ($r -gt 0) { $appMs += $l[0]; $passMs += $l[1] }
       Start-Sleep -Milliseconds 500
@@ -454,11 +482,12 @@ try {
   ""
   "Summary (ms; app = the app's clock from the action, screen = this script's until on the screen):"
   $results | Format-Table -AutoSize | Out-String -Width 250
-  if ($Out) { $results | ConvertTo-Json -Depth 4 | Set-Content -Encoding utf8 $Out }
 } finally {
+  # What was measured, kept when a phase failed.
+  if ($Out) { $results | ConvertTo-Json -Depth 4 | Set-Content -Encoding utf8 $Out }
   if ($script:app) { Stop-Process -Id $script:app.Id -Force -ErrorAction SilentlyContinue }
   if ($srv) { Stop-Process -Id $srv.Id -Force -ErrorAction SilentlyContinue }
-  Remove-Item Env:MDM_DATA_DIR, Env:MDM_OFFSCREEN, Env:MDM_INSTANT, Env:MDM_SYNTHETIC_LIST -ErrorAction SilentlyContinue
+  Remove-Item Env:MDM_DATA_DIR, Env:MDM_OFFSCREEN, Env:MDM_INSTANT, Env:MDM_SYNTHETIC_LIST, Env:MDM_RENDERER -ErrorAction SilentlyContinue
   Start-Sleep 1
   if (-not $Keep) { Remove-Item $work -Recurse -Force -ErrorAction SilentlyContinue }
 }

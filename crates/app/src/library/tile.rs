@@ -33,12 +33,6 @@ pub fn placeholder_fill() -> Color32 {
     crate::loading::bone_fill(crate::theme::colors().list)
 }
 
-/// `a` with `t` of `b` mixed in.
-pub fn mix(a: Color32, b: Color32, t: f32) -> Color32 {
-    let m = |x: u8, y: u8| (x as f32 + (y as f32 - x as f32) * t).round() as u8;
-    Color32::from_rgb(m(a.r(), b.r()), m(a.g(), b.g()), m(a.b(), b.b()))
-}
-
 /// The part of a picture of `size` that fills a frame of `frame` (its middle, cut at its sides
 /// or its top and foot), as texture coordinates.
 pub fn fill_uv(size: egui::Vec2, frame: egui::Vec2) -> Rect {

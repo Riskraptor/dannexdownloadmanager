@@ -24,8 +24,15 @@ pub(super) fn fit_caption_until(
     }
 }
 
-/// `s` laid out on one line in the interface's direction.
+/// A painter whose shapes no one sees (fully transparent: a list's row out of view, made for a
+/// screen reader's sake): its text is neither laid out nor measured, it has no width.
+pub fn unseen(p: &Painter) -> bool {
+    p.opacity() == 0.0
+}
+
+/// `s` laid out on one line in the interface's direction (nothing for an [`unseen`] painter).
 pub fn galley(p: &Painter, font: FontId, s: &str, color: Color32) -> std::sync::Arc<egui::Galley> {
+    let s = if unseen(p) { "" } else { s };
     let mut job = egui::text::LayoutJob::simple(s.to_owned(), font, color, f32::INFINITY);
     job.direction = direction();
     p.layout_job(job)
@@ -265,6 +272,9 @@ pub fn text_width(p: &Painter, s: &str) -> f32 {
 }
 
 pub fn text_width_font(p: &Painter, font: FontId, s: &str) -> f32 {
+    if unseen(p) {
+        return 0.0;
+    }
     p.layout_no_wrap(s.to_owned(), font, TEXT()).size().x
 }
 

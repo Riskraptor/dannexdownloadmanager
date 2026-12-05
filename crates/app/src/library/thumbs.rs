@@ -136,7 +136,6 @@ pub struct Picture {
 }
 
 impl Thumbs {
-
     /// `m`'s length as ffmpeg said it, once its thumbnail was made.
     pub fn duration(&self, m: &Media) -> Option<f64> {
         self.durations.get(&m.id).copied()

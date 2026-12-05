@@ -207,6 +207,15 @@ impl VideoDialog {
         }
     }
 
+    /// The sample page being looked up, never answered (`/show video-looking`: the choices to
+    /// come, as bones, in the screenshots).
+    pub fn show_sample_looking(&mut self) {
+        self.page = "https://video.example/talk".into();
+        self.looked_up = self.page.clone();
+        self.auto_look = false;
+        self.lookup = Some(Default::default());
+    }
+
     /// A page like YouTube's when yt-dlp has no JavaScript runtime (#351): videos and sound
     /// apart, nothing carrying both (`/show video-adaptive`).
     pub fn show_sample_adaptive(&mut self) {

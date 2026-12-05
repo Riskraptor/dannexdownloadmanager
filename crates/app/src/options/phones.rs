@@ -264,6 +264,20 @@ impl OptionsDialog {
                     if cut {
                         winui::full_on_hover(ui, rect, ("opt-phone-sent", k), &line);
                     }
+                    // How far it went, under its line: the bar glides to each new step.
+                    if let mdm_remote::sent::Going::Sending(done, size) = s.going {
+                        let f = crate::loading::glide(
+                            ui,
+                            egui::Id::unique(("opt-phone-send", &s.id)),
+                            done as f32 / size.max(1) as f32,
+                        );
+                        winui::progress_bar(
+                            &p,
+                            Rect::from_min_size(o + vec2(14.0, y + 18.0), vec2(316.0, 2.0)),
+                            Some(f),
+                            0.0,
+                        );
+                    }
                     if let Some(rc) = &remote
                         && s.going != mdm_remote::sent::Going::Received
                         && winui::button_light(

@@ -196,7 +196,13 @@ impl Library {
             "looking" => self.snap = Arc::default(),
             "thumbs" => self.thumbs.sample_waiting = true,
             _ => {
-                if let Some(m) = self.snap.shelves.resume.first().map(|&i| &self.snap.media[i]) {
+                if let Some(m) = self
+                    .snap
+                    .shelves
+                    .resume
+                    .first()
+                    .map(|&i| &self.snap.media[i])
+                {
                     crate::app::player::show_starting(m.item);
                     self.view.played = Some(m.id);
                 }

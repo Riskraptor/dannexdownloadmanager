@@ -130,6 +130,13 @@ impl App {
             #[cfg(gpu)]
             "renderer-lost" if crate::offscreen() => crate::renderer::test_device_lost(),
             "torrent-settings" => self.run(Cmd::TorrentSettings, None, ctx),
+            // Add torrent looking a sample magnet up, never answered (the file list to come).
+            "torrent-looking" => {
+                self.open_torrent_dialog(None, ctx);
+                if let Some(d) = &mut self.torrent_dlg {
+                    d.show_sample_looking();
+                }
+            }
             // The first download's: Add trackers (a torrent), its right-click menu.
             "add-trackers" if first.is_some() => self.run(Cmd::TorrentAddTrackers, first, ctx),
             // rss:rules opens it on its Download rules tab.
@@ -142,12 +149,14 @@ impl App {
             // search:sample (made-up results, nothing asked of the network), :setup.
             "search" => self.search_show(tab),
             // The Phones view (app/phones_view.rs); phones:send (off the screens) sends
-            // MDM_TEST_SEND_FILES to the first phone that is away, whose question shows.
+            // MDM_TEST_SEND_FILES to the first phone that is away, whose question shows;
+            // phones:sending (off the screens) draws made-up sends, one of them going.
             "phones" => {
                 self.view = View::Phones;
                 if tab == "send" && crate::offscreen() {
                     self.phones_test_send();
                 }
+                self.phones.view.sample_sends = tab == "sending" && crate::offscreen();
             }
             // Find subtitles with a made-up film (subtitles:sample, :searching, :done, :none,
             // :account), nothing asked of the network.
@@ -219,6 +228,13 @@ impl App {
                     }
                 }
             }
+            // The sample page being looked up, never answered (the choices to come, as bones).
+            "video-looking" => {
+                self.run(Cmd::VideoPage, None, ctx);
+                if let Some(v) = &mut self.video_dlg {
+                    v.show_sample_looking();
+                }
+            }
             // A page whose videos need ffmpeg (#351): without it the list has only the sound.
             "video-adaptive" => {
                 self.run(Cmd::VideoPage, None, ctx);
@@ -268,7 +284,17 @@ impl App {
                 offer.open_safari_steps();
                 self.extension = Some(offer);
             }
-            "language" => self.run(Cmd::ChooseLanguage, None, ctx),
+            "language" => {
+                self.run(Cmd::ChooseLanguage, None, ctx);
+                // `language:reading`: its other scripts' fonts still on their way (off the
+                // screens: its picture).
+                if tab == "reading"
+                    && crate::offscreen()
+                    && let Some(picker) = &mut self.lang_picker
+                {
+                    picker.sample_reading();
+                }
+            }
             "move-rename" => self.run(Cmd::MoveRename, None, ctx),
             "shortcuts" => self.run(Cmd::Shortcuts, None, ctx),
             // The Help menu's windows and Download a gallery, for screenshots (#192). updates
@@ -502,6 +528,10 @@ impl App {
                 if let Some(rest) = tab.strip_prefix("lanpair") {
                     let to = rest.strip_prefix(':').map(str::to_owned);
                     self.options = self.options.take().map(|o| o.with_lan_pairing(to));
+                    // "lanpair-joining", "lanpair-waiting": its waits, made up (off the screens).
+                    if let Some(sample) = rest.strip_prefix('-') {
+                        self.options = self.options.take().map(|o| o.with_lan_sample(sample));
+                    }
                 }
             }
             // The network's windows (app/why_slow.rs): why-slow, cap-ask, wait-ask, cap-notice.

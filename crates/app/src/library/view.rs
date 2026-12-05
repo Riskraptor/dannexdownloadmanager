@@ -387,9 +387,8 @@ fn tiles_row(
         let thumb = shown.map(|m| thumbs.picture(ui, m));
         let file = shown.map(|m| m.name()).unwrap_or_default();
         // The file this tile played, while the player starts it.
-        let starting = shown.is_some_and(|m| {
-            st.played == Some(m.id) && crate::app::player::starting(m.item)
-        });
+        let starting =
+            shown.is_some_and(|m| st.played == Some(m.id) && crate::app::player::starting(m.item));
         tile::picture(
             ui,
             p,
@@ -446,7 +445,10 @@ fn skeleton(ui: &Ui, p: &egui::Painter, body: Rect, l: &Layout) {
     };
     let left = body.left() + layout::PAD;
     let top = body.top() + layout::PAD;
-    let mut bones = vec![Rect::from_min_size(pos2(left, top + 14.0), vec2(150.0, 11.0))];
+    let mut bones = vec![Rect::from_min_size(
+        pos2(left, top + 14.0),
+        vec2(150.0, 11.0),
+    )];
     let w = l.tile_w;
     let pic_h = layout::tile_h(w, false) - layout::TEXT_H;
     let mut y = top + layout::HEADING_H;

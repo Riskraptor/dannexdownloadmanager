@@ -213,9 +213,8 @@ pub fn animation_effects() -> bool {
     };
     let mut on: i32 = 1;
     // SAFETY: a plain query into a BOOL it writes.
-    let ok = unsafe {
-        SystemParametersInfoW(SPI_GETCLIENTAREAANIMATION, 0, (&raw mut on).cast(), 0)
-    };
+    let ok =
+        unsafe { SystemParametersInfoW(SPI_GETCLIENTAREAANIMATION, 0, (&raw mut on).cast(), 0) };
     ok == 0 || on != 0
 }
 

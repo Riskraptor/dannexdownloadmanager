@@ -35,6 +35,34 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
   processors busy as DDM starts, its first frame is waited for longer (up to a minute) instead of
   Direct3D being taken for broken.
 
+### Faster, and showing what's coming
+
+- **Every action measured:** each window, a new download's row, the browser's questions, the
+  Library with 5,000 files, torrent search and the start were timed from the click to what they
+  show, and the slow ones made faster.
+- **The Library opens faster with thousands of files:** their headers and sizes are read on
+  several threads at once (5,000 files: from 1.5 s to a fraction of it).
+- **Torrent search answers as you type:** the index on your computer is asked at each key; the
+  indexers and the Archive are asked once the typing rests.
+- **The language window opens at once:** the fonts of the other scripts (Chinese, Japanese,
+  Korean, Indian and others: 75 MB) are read beside it, and their names fade in when they are.
+- **The Link grabber opens twice as fast with thousands of links:** a file's type is worked out
+  once, not again at each frame, and the rows out of view are no longer drawn (5,000 links: from
+  about 280 ms to about 130).
+- **The download list is saved without holding the window:** with thousands of downloads, writing
+  the list no longer takes a moment from the window each time something changes.
+- **The browser's buttons answer as fast with thousands of downloads:** the part of DDM that
+  answers the browser reads the download list only up to the settings it needs, not every
+  download in it.
+- **Loading shows what's coming:** while a video's qualities or a post's photos and videos are
+  looked up, torrent search and its details, a torrent's files, the Library and its thumbnails
+  and the player starting show the shape of what will be there, with a calm sheen across it,
+  instead of a blank; nothing shows for waits too short to notice. Pairing codes show the time
+  they have left, joining another computer shows that it is on its way, and sending to a phone
+  and receiving from one show their progress gliding. With Windows' **Animation effects** off
+  (Settings → Accessibility → Visual effects), or less motion asked for on Linux and macOS, they
+  keep still.
+
 ### Drop target
 
 - **Doesn't shake when dragged:** it was put back where it had been a moment earlier while

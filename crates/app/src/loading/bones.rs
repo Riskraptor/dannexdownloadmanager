@@ -184,17 +184,18 @@ fn varied(i: usize, c: usize) -> f32 {
 /// The bones of skeleton rows filling `area` (a screen rect; rows `row_h` apart from its top),
 /// each with `cols`, and how strong each row is: the rows fade towards the bottom (more of the
 /// same coming). `rtl`: leading edges on the right.
-pub(super) fn row_bones(
-    area: Rect,
-    row_h: f32,
-    cols: &[Col],
-    rtl: bool,
-) -> Vec<(Rect, f32)> {
+pub(super) fn row_bones(area: Rect, row_h: f32, cols: &[Col], rtl: bool) -> Vec<(Rect, f32)> {
     if row_h <= 0.0 || area.width() <= 0.0 {
         return Vec::new();
     }
     let n = ((area.height() / row_h).floor() as usize).min(MOST_ROWS);
     let text_h = (row_h * 0.4).clamp(6.0, 10.0).round();
+    // A line of text ends short of the values at the trailing edge (a narrow list).
+    let room = cols
+        .iter()
+        .filter(|c| c.from_end)
+        .map(|c| area.width() - c.at - c.w - 12.0)
+        .fold(area.width(), f32::min);
     let mut out = Vec::with_capacity(n * cols.len());
     for i in 0..n {
         let strength = 1.0 - 0.55 * i as f32 / (n.max(2) - 1) as f32;
@@ -202,7 +203,7 @@ pub(super) fn row_bones(
         for (c, col) in cols.iter().enumerate() {
             let h = if col.h > 0.0 { col.h } else { text_h };
             let w = if col.vary {
-                (col.w * varied(i, c)).round()
+                (col.w * varied(i, c)).round().min(room - col.at)
             } else {
                 col.w
             };

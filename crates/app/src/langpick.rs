@@ -27,6 +27,8 @@ pub struct Picker {
     /// First visible row.
     top: f32,
     focus_asked: bool,
+    /// `/show language:reading`: the other scripts' fonts kept on their way (off the screens).
+    sample_reading: bool,
 }
 
 impl Picker {
@@ -44,7 +46,13 @@ impl Picker {
             selected,
             top: 0.0,
             focus_asked: false,
+            sample_reading: false,
         }
+    }
+
+    /// The other scripts' fonts shown as still on their way (`/show language:reading`).
+    pub fn sample_reading(&mut self) {
+        self.sample_reading = true;
     }
 
     /// The rows the filter lets through: Windows' language (not on the first start), then
@@ -72,8 +80,9 @@ impl Picker {
 
     /// `Done(None)`: follow Windows; `Done(Some(code))`: that language; `Closed`: cancelled.
     pub fn show(&mut self, ctx: &egui::Context) -> Outcome<Entry> {
-        // Every language shows by its own name: load every script's font.
-        crate::theme::all_scripts(ctx);
+        // Every language shows by its own name: every script's font, read beside the window (the
+        // names it can't draw yet wait for them).
+        let fonts = !self.sample_reading && crate::theme::all_scripts(ctx);
         // i18n: window title
         let title = if self.first {
             crate::i18n::mark("Choose a language")
@@ -209,6 +218,10 @@ impl Picker {
                     pos2(inner_right, list.bottom() - 1.0),
                 )));
                 let first = self.top.floor() as usize;
+                // The names in other scripts while their fonts are read: a bone in their place
+                // once the wait shows, then the names fading in.
+                let waiting = crate::loading::shown(ui, egui::Id::unique("language-fonts"), !fonts);
+                let came = crate::loading::arrived(ui, egui::Id::unique("language-fonts"), fonts);
                 // The list as one node, its rows inside it (#102): a screen reader says "4 of
                 // 87", and UI Automation's Selection finds them under it. Hover only, so the rows
                 // keep their clicks.
@@ -349,8 +362,28 @@ impl Picker {
                     };
                     let room = right - (row.left() + 36.0) - english_w;
                     expose_row(&resp, &name, &english, on, k);
-                    let shown = winui::ellipsize(&clip, &winui::tahoma(), &name, room);
-                    winui::text(&clip, row.left() + 36.0, y + 17.0, &shown, fg);
+                    let own_font = crate::theme::interface_draws(code);
+                    if fonts || own_font {
+                        let fg = if own_font {
+                            fg
+                        } else {
+                            fg.gamma_multiply(came)
+                        };
+                        let shown = winui::ellipsize(&clip, &winui::tahoma(), &name, room);
+                        winui::text(&clip, row.left() + 36.0, y + 17.0, &shown, fg);
+                    } else if let Some(alpha) = waiting {
+                        // A line of text's bone, about a name's width (in English: mirrored).
+                        let bone = Rect::from_min_size(
+                            pos2(row.left() + 36.0, y + 8.0),
+                            vec2(room.min(56.0 + (k % 3) as f32 * 14.0), 10.0),
+                        );
+                        let surface = if on {
+                            winui::ROW_SELECTED()
+                        } else {
+                            winui::FIELD()
+                        };
+                        crate::loading::bones(ui, &clip, surface, alpha, [winui::rect(bone)]);
+                    }
                     if !english.is_empty() {
                         winui::text_right(&clip, right, y + 17.0, &english, muted);
                     }

@@ -177,6 +177,9 @@ fn ui_font() -> Option<Vec<u8>> {
 
 /// The script fonts for `code` (every language's with `all`): (key, bytes), in fallback order.
 fn script_fonts(code: &str, all: bool) -> Vec<(String, Vec<u8>)> {
+    if all {
+        crate::instant::slow("every script's font read");
+    }
     #[cfg(any(windows, target_os = "macos"))]
     {
         let dir = font_dir();
@@ -274,54 +277,130 @@ pub fn language_fonts(ctx: &egui::Context) {
     load_fonts(ctx, all);
 }
 
+/// Every script's font as read beside the window: asked, or read and waiting to be used.
+enum Reading {
+    Asked,
+    Read(Vec<(String, Vec<u8>)>),
+}
+
+/// The script fonts [`all_scripts`] is reading. Their files are 75 MB on Windows: read on the
+/// window's thread, the language window waited 50 ms for them each time it opened (2.3, item 21).
+static READING: std::sync::Mutex<Option<Reading>> = std::sync::Mutex::new(None);
+
 /// Load every script font, for a list of all languages by their own names, until
-/// [`interface_fonts`] lets them go.
-pub fn all_scripts(ctx: &egui::Context) {
-    load_fonts(ctx, true);
+/// [`interface_fonts`] lets them go. They are read on their own thread: true once they draw
+/// (until then only the names [`interface_draws`] can be drawn).
+pub fn all_scripts(ctx: &egui::Context) -> bool {
+    if LOADED.lock().unwrap().as_ref().is_some_and(|l| l.1) {
+        return true;
+    }
+    let mut reading = READING.lock().unwrap();
+    match reading.take() {
+        // Loaded now, drawn with from the next pass (egui changes fonts between passes).
+        Some(Reading::Read(read)) => {
+            drop(reading);
+            load(ctx, true, Some(read));
+            ctx.request_repaint();
+            false
+        }
+        Some(Reading::Asked) => {
+            *reading = Some(Reading::Asked);
+            false
+        }
+        None => {
+            *reading = Some(Reading::Asked);
+            let done = ctx.clone();
+            let started = std::thread::Builder::new()
+                .name("ddm-fonts".into())
+                .spawn(move || {
+                    // At the window's own priority: someone waits for these names.
+                    let read = script_fonts("", true);
+                    let mut reading = READING.lock().unwrap();
+                    // Let go of meanwhile (the window closed): not kept.
+                    if matches!(*reading, Some(Reading::Asked)) {
+                        *reading = Some(Reading::Read(read));
+                        done.request_repaint();
+                    }
+                });
+            if started.is_err() {
+                *reading = None;
+                drop(reading);
+                load(ctx, true, None);
+                ctx.request_repaint();
+            }
+            false
+        }
+    }
+}
+
+/// Whether the interface language's fonts draw language `code`'s own name: it needs no script
+/// font, or only those the interface language has (the others wait for [`all_scripts`]).
+pub fn interface_draws(code: &str) -> bool {
+    let have = LOADED
+        .lock()
+        .unwrap()
+        .as_ref()
+        .map(|(now, _)| needs_script(now, false))
+        .unwrap_or_default();
+    needs_script(code, false).iter().all(|k| have.contains(k))
 }
 
 /// Back to the interface language's script fonts only, once no list of every language shows
 /// (#72: CJK fonts alone are 13–20 MB each; the language picker had kept them all loaded).
 pub fn interface_fonts(ctx: &egui::Context) {
+    // A read still running is let go of.
+    *READING.lock().unwrap() = None;
     load_fonts(ctx, false);
 }
 
+/// The script fonts language `code` needs (every script's with `all`), by key.
+fn needs_script(code: &str, all: bool) -> Vec<&'static str> {
+    #[cfg(any(windows, target_os = "macos"))]
+    return SCRIPT_FONTS
+        .iter()
+        .filter(|(_, _, langs)| all || langs.contains(&code))
+        .map(|(key, ..)| *key)
+        .collect();
+    #[cfg(not(any(windows, target_os = "macos")))]
+    return SCRIPT_LANGS
+        .iter()
+        .filter(|(ours, _)| all || *ours == code)
+        .map(|(ours, _)| *ours)
+        .collect();
+}
+
 pub(super) fn load_fonts(ctx: &egui::Context, all: bool) {
+    load(ctx, all, None);
+}
+
+/// [`load_fonts`], with the script fonts already `read` (every script's, by [`all_scripts`]).
+fn load(ctx: &egui::Context, all: bool, read: Option<Vec<(String, Vec<u8>)>>) {
     #[cfg(windows)]
     classic_text(ctx);
     let code = crate::i18n::code().to_owned();
     let mut loaded = LOADED.lock().unwrap();
     // Only the script fonts depend on the language: rebuild when that set changes.
-    let needs = |code: &str| -> Vec<&str> {
-        #[cfg(any(windows, target_os = "macos"))]
-        return SCRIPT_FONTS
-            .iter()
-            .filter(|(_, _, langs)| all || langs.contains(&code))
-            .map(|(key, ..)| *key)
-            .collect();
-        #[cfg(not(any(windows, target_os = "macos")))]
-        return SCRIPT_LANGS
-            .iter()
-            .filter(|(ours, _)| all || *ours == code)
-            .map(|(ours, _)| *ours)
-            .collect();
-    };
     if let Some((old, old_all)) = loaded.as_ref()
         && *old_all == all
-        && needs(old) == needs(&code)
+        && needs_script(old, all) == needs_script(&code, all)
     {
         *loaded = Some((code, all));
         return;
     }
-    fonts(ctx, &code, all);
+    fonts(ctx, &code, all, read);
     *loaded = Some((code, all));
 }
 
 /// IDM draws with Segoe UI 9 pt (12 px at 100 %): the system's own copy, nothing bundled
 /// (elsewhere the system's interface font, [`ui_font`]; else egui's default font). Every family
 /// falls back to it (Tahoma has no Armenian or Georgian), then to the script fonts for `code`
-/// (all with `all`).
-pub(super) fn fonts(ctx: &egui::Context, code: &str, all: bool) {
+/// (all with `all`), unless they were `read` already.
+pub(super) fn fonts(
+    ctx: &egui::Context,
+    code: &str,
+    all: bool,
+    read: Option<Vec<(String, Vec<u8>)>>,
+) {
     let mut defs = egui::FontDefinitions::default();
     let ui = ui_font();
     if let Some(bytes) = &ui {
@@ -353,7 +432,7 @@ pub(super) fn fonts(ctx: &egui::Context, code: &str, all: bool) {
             .insert("segoe-ui-fallback".into(), on_baseline(bytes));
         fallbacks.push("segoe-ui-fallback".into());
     }
-    for (key, bytes) in script_fonts(code, all) {
+    for (key, bytes) in read.unwrap_or_else(|| script_fonts(code, all)) {
         defs.font_data.insert(key.clone(), on_baseline(bytes));
         fallbacks.push(key);
     }

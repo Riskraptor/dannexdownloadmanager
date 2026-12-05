@@ -237,12 +237,23 @@ These ship in a later version, when they're ready.
   it, through a restart and to the browser extension; `/p` holds with Download File Info, a proxy
   configuration script and the debrid services' host lists are asked for again until they come,
   and a server run keeps its own choices out of Options
+- ✅ Every action in the app measured, from the click to what it shows (windows, a new download's
+  row, the browser's questions, the Library with 5,000 files, torrent search, the start), and the
+  slow ones made faster: the Library reads thousands of files at once, the language window no
+  longer waits for every script's font, the Link grabber opens twice as fast with thousands of
+  links, torrent search asks as you type, the list is saved off the window; the numbers are in
+  `docs/dev/instant.md`
+- ✅ Loading that shows what's coming: the shape of the results, files and tiles while they come
+  (a video's or a post's look-up, torrent search and its details, a torrent's files, the Library
+  and its thumbnails, the player starting, other languages' names), moving bars where the time is
+  known (pairing codes, sending to a phone), one calm motion that Windows' "Animation effects"
+  turns off
 
 ### Being built
 
 - 🔄 Dannex Player's own settings, and a Start menu entry of its own
-- 🔄 Every action measured and made faster; the download button over videos ready with its
-  qualities when it appears
+- 🔄 The download button over videos ready with its qualities when it appears, its menu showing
+  the qualities' shape while they come
 
 ### Planned
 

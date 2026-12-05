@@ -260,3 +260,47 @@ fn a_long_list_exposes_a_window_of_rows_around_the_view() {
         off / 20
     );
 }
+
+/// The rows a screen reader reaches out of view are made for their names only: their painter
+/// lays out, measures and draws no text (2.3, item 21: painted as if seen, they took Link
+/// grabber's first frame 100 ms with 5,000 links). The rows in view are drawn.
+#[test]
+fn rows_out_of_view_lay_out_no_text() {
+    let ctx = egui::Context::default();
+    let mut defs = egui::FontDefinitions::default();
+    install_fonts(&mut defs, None);
+    ctx.set_fonts(defs);
+    ctx.enable_accesskit();
+    let mut st = RowList::default();
+    let (mut seen, mut unseen_rows) = (0, 0);
+    for _ in 0..2 {
+        (seen, unseen_rows) = (0, 0);
+        let mut out = ctx.run_ui(egui::RawInput::default(), |ui| {
+            let rc = Rect::from_min_size(pos2(10.0, 10.0), egui::vec2(200.0, 102.0));
+            row_list(
+                ui,
+                "unseen-rows",
+                rc,
+                5_000,
+                20.0,
+                &mut st,
+                |_, p, i, _, look| {
+                    look.name = format!("Row {i}");
+                    if unseen(p) {
+                        unseen_rows += 1;
+                        assert_eq!(text_width(p, "A file's name.zip"), 0.0);
+                        assert_eq!(text(p, 0.0, 10.0, "A file's name.zip", TEXT()).width(), 0.0);
+                    } else {
+                        seen += 1;
+                        assert!(text_width(p, "A file's name.zip") > 0.0);
+                    }
+                },
+            );
+        });
+        out.textures_delta.clear();
+    }
+    // Four whole rows fit in its 100 points inside the border (one more, cut, while the view rests
+    // between rows).
+    assert!((4..=5).contains(&seen), "the rows in view: {seen}");
+    assert_eq!(seen + unseen_rows, A11Y_ROWS);
+}

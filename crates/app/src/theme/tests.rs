@@ -187,7 +187,7 @@ mod glyph_tests {
             let mut needed = code_marks.clone();
             marks(&text, &mut needed);
             let ctx = egui::Context::default();
-            super::fonts(&ctx, &code, false);
+            super::fonts(&ctx, &code, false, None);
             let mut out = ctx.run_ui(Default::default(), |_| {});
             out.textures_delta.clear();
             // A computer without the language's script font draws none of it (a CI image without
@@ -253,4 +253,24 @@ mod glyph_tests {
             report.join("\n")
         );
     }
+}
+
+/// The language window's fonts of every script (75 MB on Windows) are read beside the window,
+/// never in its pass: it waited 50 ms for them each time it opened (2.3, item 21). They come
+/// in a moment, drawn with from the pass after they are loaded.
+#[test]
+fn every_scripts_font_is_read_beside_the_window() {
+    let ctx = egui::Context::default();
+    let slow = crate::instant::slow_work_in(|| {
+        all_scripts(&ctx);
+    });
+    assert!(slow.is_empty(), "read in the window's pass: {slow:?}");
+    let until = std::time::Instant::now() + std::time::Duration::from_secs(20);
+    let mut ready = false;
+    while !ready && std::time::Instant::now() < until {
+        std::thread::sleep(std::time::Duration::from_millis(20));
+        ready = all_scripts(&ctx);
+    }
+    assert!(ready, "every script's font never came");
+    interface_fonts(&ctx);
 }

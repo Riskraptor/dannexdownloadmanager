@@ -259,6 +259,11 @@ pub fn row_list(
     }
     ev.focused = focused;
     let clip = p.with_clip_rect(rect(area));
+    // A row out of view is made for its name only: its painter's text isn't laid out, measured
+    // or drawn ([`unseen`]). Painted as if seen, the 300 rows a screen reader reaches took Link
+    // grabber's first frame 100 ms and every frame after it 10 (2.3, item 21).
+    let mut hidden = clip.clone();
+    hidden.set_opacity(0.0);
     // The rows (and what their painters put in them: a tree's check boxes) are the list's
     // children in the accessibility tree, not its siblings (#102): a screen reader then says
     // "4 of 12", and UI Automation's Selection finds them under the list.
@@ -340,7 +345,13 @@ pub fn row_list(
                 .max_rect(rect(row))
                 .accessibility_parent(r.id),
         );
-        paint(&mut row_ui, &clip, i, row, &mut look);
+        paint(
+            &mut row_ui,
+            if in_view { &clip } else { &hidden },
+            i,
+            row,
+            &mut look,
+        );
         // Named by what its painter drew (#95: rows were read as blank items, and alike rows
         // couldn't be told apart by UI Automation).
         expose(&r, egui::Role::ListBoxOption, &look.name, true, None);
