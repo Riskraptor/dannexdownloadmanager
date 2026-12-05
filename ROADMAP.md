@@ -111,6 +111,9 @@ These ship in a later version, when they're ready.
   Stop keeps what was recorded as a file that plays
 - ✅ Programs made for aria2 (AriaNg, browser add-ons) send downloads to DDM and see its list over
   aria2's JSON-RPC, off by default (Options → Remote → aria2 programs...)
+- ✅ One link to a social site's post saves every photo and video in it (Facebook, Instagram, X,
+  TikTok, Reddit, Pinterest, Tumblr, Bluesky): Download a post lists several, one goes to the
+  usual window; from Add URL, the browser, the command line and a phone's share alike
 - ✅ LAN Boost over a network cable plugged straight between two computers, used first while it
   answers; the Pair window lists a computer once
 - ✅ Torrents between your paired computers: a torrent you add asks your other DDMs whether they

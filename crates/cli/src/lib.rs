@@ -19,6 +19,7 @@ mod download;
 mod gallery;
 mod install;
 mod playlist;
+mod post;
 mod remote;
 mod torrent;
 mod video;
@@ -31,6 +32,7 @@ mod tests;
 use self::download::*;
 use self::gallery::*;
 use self::playlist::*;
+use self::post::*;
 use self::remote::*;
 use self::torrent::*;
 use self::video::*;
@@ -79,6 +81,13 @@ enum Cmd {
     PlaylistInfo(PlaylistInfo),
     /// Download a playlist's or channel's videos one after another (needs `install-ytdlp`).
     PlaylistGet(PlaylistGet),
+    /// A post's photos and videos (Facebook, Instagram, X, TikTok, Reddit, Pinterest, Threads,
+    /// Tumblr), found by yt-dlp and gallery-dl together (needs `install-ytdlp`, and
+    /// `install-gallery-dl` for the photos).
+    PostInfo(PostInfo),
+    /// Download every photo and video of a post, each its own file, a post of several into a
+    /// folder named after it (needs `install-ytdlp`, and `install-gallery-dl` for the photos).
+    PostGet(PostGet),
     /// Make a .torrent of a file or folder (no trackers; peers find it through the DHT).
     TorrentCreate(TorrentCreate),
     /// What a torrent holds: its name, files (numbered) and size.
@@ -263,6 +272,8 @@ async fn run(cmd: Cmd, json: bool, accounts: Option<&dyn Accounts>) -> anyhow::R
         Cmd::VideoInfo(c) => c.run(json).await,
         Cmd::PlaylistInfo(c) => c.run(json).await,
         Cmd::PlaylistGet(c) => c.run(json).await,
+        Cmd::PostInfo(c) => c.run(json).await,
+        Cmd::PostGet(c) => c.run(json).await,
         Cmd::TorrentCreate(c) => c.run(json).await,
         Cmd::TorrentInfo(c) => c.run(json).await,
         Cmd::TorrentGet(c) => c.run(json).await,

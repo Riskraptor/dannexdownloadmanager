@@ -35,6 +35,7 @@ These pages explain each part of the program. The tutorials walk through the thi
 
 - **[Video downloads](video.md)** — download a video from its page (YouTube, Vimeo and many more) with yt-dlp.
 - **[Image galleries](galleries.md)** — download a gallery's pictures (Wikimedia Commons, Flickr, DeviantArt and many more) with gallery-dl.
+- **[Posts](posts.md)** — one link to a Facebook, Instagram, X, TikTok, Reddit or Pinterest post saves every photo and video in it, from the computer or shared from your phone.
 - **[Library](library.md)** — your finished videos and music in one view, sorted by what they really are (movies, series, music, videos, podcasts), with a filter, a search and Continue watching: one click plays from where you left off.
 - **[Convert and send](convert-and-send.md)** — turn a video into an MP3 or an MP4 for phones, and send a file to your phone or to OneDrive, Google Drive, Dropbox or iCloud Drive, by hand or when it finishes.
 - **[Torrents](torrents.md)** — magnet links and .torrent files, choosing files, and sharing.

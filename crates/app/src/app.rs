@@ -55,6 +55,7 @@ mod speed;
 mod library_cmds;
 /// The Dannex Player's side of the main window.
 mod player_cmds;
+mod post_cmds;
 mod rss_feeds;
 /// Torrent search's side of the main window (crate::search).
 mod search_cmds;
@@ -105,6 +106,7 @@ use self::menus::*;
 use self::moves::*;
 use self::network::*;
 use self::options_apply::*;
+use self::post_cmds::*;
 use self::removal::*;
 use self::renames::*;
 use self::rss_feeds::*;

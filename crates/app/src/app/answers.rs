@@ -60,6 +60,7 @@ impl App {
         self.torrent_answers(ctx);
         self.metalink_answer(ctx);
         self.gallery_answer(ctx);
+        self.post_answer(ctx);
         self.video_answer(ctx);
         self.batch_answer(ctx);
         self.options_answer(ctx);

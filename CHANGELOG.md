@@ -115,6 +115,15 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
   back as the site keeps it) or **From now**. The progress window shows how long it has been
   recording, and **Stop** keeps what came as a file that plays. On the command line:
   `--live-from-start`, and Ctrl+C keeps the recording.
+- **Every photo and video in a post:** paste or share the link to a Facebook, Instagram, X,
+  TikTok, Reddit, Pinterest, Tumblr or Bluesky post, and DDM saves what is in it. Several items
+  open **Download a post**, every one ticked with its kind and size, and go into a folder named
+  after the post, each file named after it ("Night Sky Club - Full moon (2 of 5).jpg"); one
+  video opens the video window as usual, one photo Download File Info. Share links
+  (`facebook.com/share/…`, `vm.tiktok.com/…`) are followed first. A post that needs signing in
+  says so, and how. On the command line: `post-info` and `post-get`.
+- **A post shared from your phone:** send it to your computer and every photo and video in it
+  is saved there, its videos in the quality you chose.
 
 ### Remote
 
