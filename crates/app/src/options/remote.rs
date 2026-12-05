@@ -1,5 +1,6 @@
-//! Options → Remote (#141, ours): the remote control's state, address and port, the paired devices,
-//! and Pair a device....
+//! Options → Remote (#141, ours): the remote control, LAN Boost and the automation API (programs
+//! on this computer) turned on or off, the address and port, the state, the paired devices, and
+//! Pair a device....
 
 use super::*;
 
@@ -45,7 +46,7 @@ impl OptionsDialog {
         let adapters = self.adapters_now();
         winui::checkbox_light(
             ui,
-            o + vec2(21.0, 92.0),
+            o + vec2(21.0, 88.0),
             &mut self.s.remote_on,
             // i18n: Options → Remote check box (off by default)
             "Let phones and computers on the local network control DDM",
@@ -53,19 +54,35 @@ impl OptionsDialog {
         );
         winui::checkbox_light(
             ui,
-            o + vec2(21.0, 114.0),
+            o + vec2(21.0, 108.0),
             &mut self.s.lan_boost,
             // i18n: Options → Remote check box (off by default): LAN Boost, other computers' DDMs on the home network give this one the files they have or are downloading, and the other way; keep "LAN Boost" and DDM as they are
             "LAN Boost: share downloads with your other DDMs",
             true,
         );
-        // The address and port serve both.
+        // The automation API (app/incoming.rs): what `dannexdownloadmanager-cli api on/off`
+        // switches, read at each request, so OK applies it at once.
+        let api = winui::checkbox_light(
+            ui,
+            o + vec2(21.0, 128.0),
+            &mut self.s.automation_api,
+            // i18n: Options → Remote check box (off by default): the automation API, programs on this computer (scripts, the command line, AI assistants) list and control the downloads; keep "API" and DDM as they are
+            "Automation API: let programs on this computer control DDM",
+            true,
+        );
+        if api.hovered() {
+            // i18n: tooltip of Options → Remote → "Automation API: let programs on this computer control DDM"; keep "dannexdownloadmanager-cli", MCP and DDM as they are
+            api.on_hover_text(crate::i18n::t(
+                "Checked, scripts, dannexdownloadmanager-cli and AI assistants (through DDM's MCP server) can list and search your downloads, start, pause and delete them, and start or stop queues. Adding a link works either way.",
+            ));
+        }
+        // The address and port serve the remote control and LAN Boost.
         let on = self.s.remote_on || self.s.lan_boost;
         let color = if on { LIGHT_TEXT() } else { LIGHT_DISABLED() };
         text(
             &p,
             o.x + 21.0,
-            o.y + 153.0,
+            o.y + 161.0,
             // i18n: Options → Remote: label before the choice of the address DDM listens on
             crate::i18n::t("Listen on:"),
             color,
@@ -99,7 +116,7 @@ impl OptionsDialog {
         let shown: Vec<&str> = labels.iter().map(String::as_str).collect();
         if let Some(i) = winui::combo_light(
             ui,
-            r(o, 130.0, 140.0, 250.0, 21.0),
+            r(o, 130.0, 148.0, 250.0, 21.0),
             &shown,
             at,
             on,
@@ -108,10 +125,10 @@ impl OptionsDialog {
             self.s.remote_listen = values[i].clone();
         }
         // i18n: Options → Remote: label before the port number box
-        text(&p, o.x + 21.0, o.y + 181.0, crate::i18n::t("Port:"), color);
+        text(&p, o.x + 21.0, o.y + 188.0, crate::i18n::t("Port:"), color);
         winui::spin_box(
             ui,
-            r(o, 130.0, 168.0, 80.0, 21.0),
+            r(o, 130.0, 175.0, 80.0, 21.0),
             &mut self.port,
             1024,
             65535,
@@ -122,7 +139,7 @@ impl OptionsDialog {
             ui,
             &p,
             o.x + 236.0,
-            o.y + 181.0,
+            o.y + 188.0,
             // i18n: Options → Remote: link opening aria2 programs (AriaNg and aria2's browser add-ons send downloads to DDM); keep "aria2" as it is
             crate::i18n::mark("aria2 programs..."),
             "opt-remote-aria2",
@@ -130,7 +147,7 @@ impl OptionsDialog {
             self.sub = Some(Sub::Aria2);
         }
         // What it does now: as saved, or what OK changes.
-        group(ui, o, 16.0, 200.0, 392.0, 92.0, "Status");
+        group(ui, o, 16.0, 204.0, 392.0, 88.0, "Status");
         let running = self.remote.as_ref().map(|r| r.status());
         let urls = self.remote.as_ref().map(|r| r.urls()).unwrap_or_default();
         let changed = self.remote_config() != crate::remote::config(&self.from)
@@ -190,7 +207,7 @@ impl OptionsDialog {
         let (rect, cut) = winui::label_into(
             &p,
             o.x + 30.0,
-            o.y + 229.0,
+            o.y + 230.0,
             &line,
             ink,
             o.x + 400.0,

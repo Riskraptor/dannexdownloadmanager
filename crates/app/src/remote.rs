@@ -47,20 +47,35 @@ pub fn aria2_config(settings: &Settings) -> mdm_remote::aria2::Config {
     }
 }
 
+/// The relay `typed` names (`remote_relay`, Options → Remote → Files and reach → Relay server):
+/// a relay's http or https address; None for anything else, empty included (iroh's public
+/// relays then).
+pub fn own_relay(typed: &str) -> Option<url::Url> {
+    url::Url::parse(typed.trim())
+        .ok()
+        .filter(|u| matches!(u.scheme(), "https" | "http"))
+}
+
 /// Reach from anywhere as `settings` say: on or off, iroh's public relays or the user's own
 /// (`remote_relay`). `MDM_REACH=loopback` (tests, off-screen copies): on 127.0.0.1 only, no
-/// relay, nothing published, so nothing reaches the network.
+/// relay but one of the test's own on this computer, nothing published, so nothing reaches the
+/// network.
 pub fn reach(settings: &Settings) -> mdm_remote::reach::Settings {
-    let relay = settings.remote_relay.trim();
     let mut config = mdm_reach::Config {
-        relays: match url::Url::parse(relay) {
-            Ok(u) if u.scheme() == "https" || u.scheme() == "http" => mdm_reach::Relays::Own(u),
-            _ => mdm_reach::Relays::Public,
-        },
+        relays: own_relay(&settings.remote_relay)
+            .map_or(mdm_reach::Relays::Public, mdm_reach::Relays::Own),
         ..mdm_reach::Config::default()
     };
     if std::env::var("MDM_REACH").is_ok_and(|v| v == "loopback") {
-        config.relays = mdm_reach::Relays::Off;
+        let here = |u: &url::Url| match u.host() {
+            Some(url::Host::Ipv4(ip)) => ip.is_loopback(),
+            Some(url::Host::Ipv6(ip)) => ip.is_loopback(),
+            Some(url::Host::Domain(d)) => d.eq_ignore_ascii_case("localhost"),
+            None => false,
+        };
+        if !matches!(&config.relays, mdm_reach::Relays::Own(u) if here(u)) {
+            config.relays = mdm_reach::Relays::Off;
+        }
         config.loopback = true;
         config.lookup = false;
     }
@@ -490,5 +505,39 @@ mod tests {
         assert!(ar.rtl);
         assert_eq!(page_texts("en-US").texts["Pair"], "Pair");
         assert!(de.texts.contains_key("unit:{n} MB"));
+    }
+
+    /// Options → Remote → Files and reach → Relay server: a relay's address is the one reach
+    /// from anywhere uses; empty, or anything else, iroh's public relays.
+    #[test]
+    fn the_relay_server_typed_is_the_one_used() {
+        let own = |typed: &str| own_relay(typed).map(|u| u.to_string());
+        assert_eq!(
+            own(" https://relay.example.net/ ").as_deref(),
+            Some("https://relay.example.net/")
+        );
+        assert!(own("http://192.168.1.20:3340").is_some());
+        for public in ["", "  ", "relay.example.net", "ftp://relay.example.net/"] {
+            assert_eq!(own(public), None, "{public:?}");
+        }
+        let relays = |typed: &str| {
+            let s = Settings {
+                remote_relay: typed.into(),
+                ..Settings::default()
+            };
+            reach(&s).config.relays
+        };
+        // Test runs with MDM_REACH=loopback have no relay at all.
+        if std::env::var_os("MDM_REACH").is_none() {
+            assert!(matches!(
+                relays("https://relay.example.net"),
+                mdm_reach::Relays::Own(u) if u.host_str() == Some("relay.example.net")
+            ));
+            assert!(matches!(
+                relays("relay.example.net"),
+                mdm_reach::Relays::Public
+            ));
+            assert!(matches!(relays(""), mdm_reach::Relays::Public));
+        }
     }
 }

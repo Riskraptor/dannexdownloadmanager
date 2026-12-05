@@ -118,7 +118,7 @@ impl App {
             Some(("the remote control is off", "remote-off"))
         } else if !cmd.remote && !self.settings.automation_api {
             Some((
-                "the automation API is off (dannexdownloadmanager-cli api on)",
+                "the automation API is off (Options → Remote, or dannexdownloadmanager-cli api on)",
                 ipc::api::API_OFF,
             ))
         } else {

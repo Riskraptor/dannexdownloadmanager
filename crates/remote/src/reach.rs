@@ -66,6 +66,7 @@ pub(crate) fn apply(this: &Arc<Inner>, on: bool) {
     r.generation += 1;
     let generation = r.generation;
     let config = r.settings.config.clone();
+    let via = relays_said(&config.relays);
     let key = mdm_reach::load_key(&this.dir.join("reach").join("node.key"));
     let weak = Arc::downgrade(this);
     this.rt.spawn(async move {
@@ -93,7 +94,10 @@ pub(crate) fn apply(this: &Arc<Inner>, on: bool) {
             r.starting = false;
             match started {
                 Ok(node) if r.generation == generation => {
-                    tracing::info!("reach: on, as node {}…", &node.node_id()[..8]);
+                    tracing::info!(
+                        "reach: on, as node {}…, through {via} when no direct path works",
+                        &node.node_id()[..8]
+                    );
                     r.running = Some(Arc::new(node));
                     None
                 }
@@ -114,6 +118,17 @@ pub(crate) fn apply(this: &Arc<Inner>, on: bool) {
         }
     });
 }
+
+/// The relays "reach: on" names in the log: the user's own by its origin only (no path).
+fn relays_said(relays: &mdm_reach::Relays) -> String {
+    match relays {
+        mdm_reach::Relays::Public => "iroh's public relays".into(),
+        mdm_reach::Relays::Own(u) => format!("the relay at {}", u.origin().ascii_serialization()),
+        mdm_reach::Relays::Map(_) => "the relays given".into(),
+        mdm_reach::Relays::Off => "no relay".into(),
+    }
+}
+
 /// One stream from paired device `node`: TLS with DDM's certificate, then the page's routes.
 async fn serve(weak: Weak<Inner>, io: mdm_reach::Stream, node: String) {
     let Some(this) = weak.upgrade() else { return };
