@@ -310,9 +310,11 @@ import { ON, mp4 } from "./helpers.mjs";
   assert.equal(natives(calls).filter((x) => x.videoLookup).length, before, "no stream that long: nothing sent");
   ok("X: a feed's video sends its own master playlist, by its poster's id or its length; never a variant nor a promoted video's");
 }
-// #532: Options changed while a page with a video is open: the app's answer is kept a few
-// seconds, not a minute, so the button follows (the page asks again: video.js ASK_MS). An
-// embedded player asks with its tab's address, so the site in the address bar counts too.
+// #532: Options changed while a page with a video is open: the app's answer is kept for the site
+// (G7: the button shows with no round trip to the app) until the browser's window is back in
+// front (how one comes back from DDM's Options) or a minute passes, so the button follows (the
+// page asks again: video.js ASK_MS). An embedded player asks with its tab's address, so the site
+// in the address bar counts too.
 {
   const clock = { t: Date.now() };
   class FakeDate extends Date {
@@ -333,15 +335,16 @@ import { ON, mp4 } from "./helpers.mjs";
   assert.deepEqual(await ask(top), ON);
   assert.equal(asked()[1].referrer, undefined, "none for the tab's own page");
   appSays = false;
-  clock.t += 1000;
-  assert.deepEqual(await ask(top), ON, "kept a moment (the page's frames ask together)");
+  clock.t += 6000;
+  assert.deepEqual(await ask(top), ON, "kept for the site (the page's frames, its next question, its next pages)");
   assert.equal(asked().length, 2);
-  clock.t += 5000;
-  assert.deepEqual(await ask(top), { on: false }, "switched off in Options: the next question has it");
+  listeners.focus(-1);
+  listeners.focus(1);
+  assert.deepEqual(await ask(top), { on: false }, "switched off in Options: back in the browser, the next question has it");
   assert.deepEqual(await ask(embed), { on: false });
   appSays = true;
-  clock.t += 6000;
-  assert.deepEqual(await ask(embed), ON, "and on again");
+  clock.t += 61000;
+  assert.deepEqual(await ask(embed), ON, "and on again, a minute on at most");
   // "Never on this site" from the embed: off at once, in its tab and in any other.
   await new Promise((r) => listeners.message({ type: "hide-site" }, embed, r));
   assert.deepEqual(await ask(embed), { on: false });

@@ -28,7 +28,11 @@
 //! key answers only a request with the page as its Referer and the site's `tubekey=1` cookie,
 //! as a key behind a session or a bot check does; the page sets that cookie), `key_refuse=1` (the
 //! key answers nobody: a key the player had before), `key_browser=1` (the key answers only a
-//! browser's request, one with `Sec-Fetch-Mode`: a bot check that lets no program through).
+//! browser's request, one with `Sec-Fetch-Mode`: a bot check that lets no program through),
+//! `auth=TOKEN` (letters and digits: the playlists and the key answer only a request with
+//! `Authorization: Bearer TOKEN`, which the page's player sends to its own host: a site whose
+//! stream is behind a token its script holds, 401 to anyone else; answered `no-store`, so no
+//! cache gives them without it).
 //! Every answer allows any origin (the page's player fetches the other host's pieces).
 
 use std::collections::{HashMap, HashSet};
@@ -95,6 +99,7 @@ struct Params {
     key_cookie: bool,
     key_refuse: bool,
     key_browser: bool,
+    auth: Option<String>,
 }
 
 impl Params {
@@ -144,7 +149,23 @@ impl Params {
             key_refuse: flag("key_refuse", false),
             key_browser: flag("key_browser", false),
             slow_ms: num("slow_ms").unwrap_or(0).min(10_000),
+            auth: m
+                .get("auth")
+                .filter(|a| {
+                    !a.is_empty() && a.len() <= 64 && a.chars().all(|c| c.is_ascii_alphanumeric())
+                })
+                .cloned(),
             raw,
+        })
+    }
+
+    /// `auth`: does the request carry the site's token as its player sends it?
+    fn authorized(&self, headers: &HeaderMap) -> bool {
+        self.auth.as_ref().is_none_or(|token| {
+            headers
+                .get(header::AUTHORIZATION)
+                .and_then(|v| v.to_str().ok())
+                .is_some_and(|v| v == format!("Bearer {token}"))
         })
     }
 
@@ -208,12 +229,18 @@ pub(crate) async fn page(RawQuery(q): RawQuery) -> Response {
     } else {
         "index.m3u8"
     };
+    // `auth`: the player sends the site's token with its own requests to the page's host.
+    let auth = p
+        .auth
+        .as_ref()
+        .map(|a| format!(" data-auth={a}"))
+        .unwrap_or_default();
     let body = format!(
         "<!doctype html><meta charset=utf-8><title>Lab tube {id}</title>\
          <link rel=stylesheet href=/assets/page.css><body>\
          <video id=player width=640 height=360 controls></video>\
          <script src=/assets/stream.js data-manifest=\"/tube/{id}/{manifest}?{q}\" \
-         data-kind=hls data-player=player data-buffer=2></script>",
+         data-kind=hls data-player=player data-buffer=2{auth}></script>",
         id = p.id,
         q = p.query().replace('&', "&amp;").replace('"', "&quot;"),
     );
@@ -242,7 +269,16 @@ pub(crate) async fn file(
         .and_then(|h| h.to_str().ok())
         .unwrap_or("127.0.0.1")
         .to_owned();
-    match file.as_str() {
+    // The playlists and the key answer only the site's token (`auth`); the pieces, on the other
+    // host, anyone.
+    if matches!(
+        file.as_str(),
+        "index.m3u8" | "index.png" | "video.m3u8" | "key.bin"
+    ) && !p.authorized(&headers)
+    {
+        return open(StatusCode::UNAUTHORIZED.into_response());
+    }
+    let mut r = match file.as_str() {
         "index.m3u8" | "index.png" => {
             if p.manifest_once && seen(&p.id, |s| bump(&mut s.masters)) > 0 {
                 return gone();
@@ -322,7 +358,15 @@ pub(crate) async fn file(
             typed("application/octet-stream", TUBE_KEY.to_vec())
         }
         _ => piece(&p, &file, &headers).await,
+    };
+    // What a token opens is kept by no cache: asked again, it wants the token again.
+    if p.auth.is_some() && !file.starts_with("s_") {
+        r.headers_mut().insert(
+            header::CACHE_CONTROL,
+            header::HeaderValue::from_static("no-store"),
+        );
     }
+    r
 }
 
 /// Piece `s_{i}.{ext}`.

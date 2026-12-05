@@ -10,6 +10,7 @@ pub mod capture;
 mod exit;
 pub mod extension;
 pub mod phone;
+mod sent;
 
 use std::io::{BufRead, BufReader, Write};
 use std::net::{Ipv4Addr, SocketAddr, TcpListener, TcpStream};
@@ -20,6 +21,7 @@ use std::time::Duration;
 use serde::{Deserialize, Serialize};
 
 pub use exit::exit_signal_name;
+pub use sent::{BrowserHeader, StreamManifest};
 
 /// A request to the running app.
 #[derive(Clone, Debug, Default, Serialize, Deserialize, schemars::JsonSchema)]
@@ -50,6 +52,19 @@ pub struct Command {
     /// instead of asking a key server that may refuse a program. An older extension sends none.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub stream_keys: Vec<StreamKey>,
+    /// From the browser: what its own request for the file or the stream carried besides
+    /// (a site's token header, an `Authorization`, the page's `Origin`), as it sent them, for
+    /// DDM's requests to that address's site to carry too ([`BrowserHeader::kept`]: never the
+    /// browser's own, which DDM sets itself). In memory only: never written to the list, nor
+    /// logged. An older extension sends none.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub headers: Vec<BrowserHeader>,
+    /// From the browser: the handed-over stream's manifest and playlists as its page read them
+    /// (in the player's frame, the browser's cache first): DDM reads them instead of asking a
+    /// server that may answer a playlist only once. In memory only. An older extension sends
+    /// none.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub manifests: Vec<StreamManifest>,
     pub user_agent: Option<String>,
     /// From the browser: which one, by the names Options lists (`capture::browser_named`:
     /// "Mozilla Firefox", "Brave Browser"), so "Download with the browser" (#376) opens the same

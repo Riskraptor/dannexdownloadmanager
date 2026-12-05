@@ -106,9 +106,18 @@ struct Run {
 
 impl Run {
     /// The headers for a request to `url`: the cookies the browser keeps for its host (from its
-    /// jar), else the stream's cookie, only to its own host.
+    /// jar), else the stream's cookie, only to its own host; and to the origin the player's
+    /// request for the stream went to, what that carried besides (a site's token header).
     fn headers_for(&self, url: &Url) -> HeaderMap {
         let mut h = self.headers.clone();
+        for s in self.browser.as_ref().map_or(&[][..], |b| b.sent_for(url)) {
+            if let (Ok(n), Ok(v)) = (
+                reqwest::header::HeaderName::from_bytes(s.name.as_bytes()),
+                HeaderValue::from_str(&s.value),
+            ) {
+                h.insert(n, v);
+            }
+        }
         let jar = self
             .browser
             .as_ref()

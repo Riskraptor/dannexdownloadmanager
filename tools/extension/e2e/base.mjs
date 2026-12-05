@@ -12,11 +12,12 @@ export const release = process.env.E2E_BIN
 export const exe = (name) => path.join(release, process.platform === "win32" ? `${name}.exe` : name);
 // E2E_WORK: the run's own folder instead (its profiles, the instance's data and downloads).
 export const work = process.env.E2E_WORK ? path.resolve(process.env.E2E_WORK) : path.join(root, "target", "e2e");
-export const PORT = 8101;
+// The lab's port (E2E_PORT: another, for a run beside one already using 8101), the proxy's next.
+export const PORT = Number(process.env.E2E_PORT) || 8101;
 export const LAB = `http://127.0.0.1:${PORT}`;
 // The proxy case (#42): a proxy on 127.0.0.1 that alone knows the name lab.mdm.test (the lab
 // server), standing for a VPN extension's proxy.
-export const PROXY_PORT = 8102;
+export const PROXY_PORT = PORT + 1;
 export const PROXY_HOST = "lab.mdm.test";
 export const proxyLog = [];
 // The same proxy as a PAC script (Chromium's case: inline, or by its address on that proxy).

@@ -262,6 +262,12 @@ These ship in a later version, when they're ready.
   seen from the server, beside DDM's speed in the same hour
   ([docs/bench/idm-behaviour.md](docs/bench/idm-behaviour.md),
   [docs/bench/speed-2026-12-05.md](docs/bench/speed-2026-12-05.md))
+- ✅ The browser extension catches more, sooner: what the browser's own request carried (its
+  cookies as sent, a site's token, the page's origin, a player's posted form) goes with the stream
+  or the file; playlists read again in the player's own frame, so one a site answers once still
+  downloads; a service worker's requests counted for their tab; players in inline and `blob:`
+  frames; the button shown from the page's start; Alt and Ctrl+Alt for a button's or a script's
+  download; a page prepared in the background no longer replaces the visible page's streams
 
 ### Being built
 

@@ -27,6 +27,22 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
   YouTube nearly every quality is joined, and the tag said nothing).
 - **The button over videos, your way:** Options → General → Download panels has **Button size**
   (small, normal, large) and **Button look** (like the system, light, dark); its menus follow.
+- **Videos and files behind a site's sign-in token:** DDM now asks with what your browser's own
+  request carried: the cookies exactly as sent (also those a site keeps only for a frame in
+  another site's page), the page's origin, the token a site's script adds, a player's posted
+  form. Only to the server they were sent to; kept in the browser's memory for ten minutes at
+  most, never saved, forgotten when the tab closes.
+- **Playlists a site answers only once:** the extension reads them again in the player's own
+  frame, from what the browser just got, and hands them to DDM with the stream, so such a video
+  still downloads.
+- **More players found:** a player whose page's service worker loads its stream, and a player in
+  an inline frame or a `blob:` frame, get the button with their stream.
+- **The button over videos shows sooner:** from the moment the page starts, without waiting for
+  the rest of it, and over a smaller player (from 128 × 72) once its stream is known.
+- **Alt and Ctrl+Alt count for buttons too:** a download that a button, a form or a page's
+  script starts follows the keys you hold as you press it, as a link's does.
+- **A page your browser prepares in the background** no longer replaces what the visible page's
+  players loaded.
 
 ### Windows like IDM's
 
@@ -154,6 +170,10 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
   and which computer it comes from; a shared post says what is being done with it. The app opens
   on the colour it draws in. Android's "Remove animations" keeps the shapes and stops the motion.
 - **A torrent added from a search** no longer shows "not in the list" for a moment before its page.
+- **Search says what happens:** which computer is searched; search off there, **Ask it to turn
+  it on** (the computer asks you on its screen) or the exact steps; an index still growing, how
+  many and how fast; a computer away, asked again by itself. Every answer shows something.
+- **Old magnet links:** a magnet link with a base32 hash is looked up as one.
 
 ### Downloads
 
@@ -242,13 +262,6 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 - **Your own sources, if you like:** Torznab indexers you run (Jackett, Prowlarr: the feed's
   address and API key, the key kept in the system's keychain) and the Internet Archive's legal
   torrents, asked beside the index and marked in the results. Both off until you add them.
-
-### Dannex for Android
-
-- **Search says what happens:** which computer is searched; search off there, **Ask it to turn
-  it on** (the computer asks you on its screen) or the exact steps; an index still growing, how
-  many and how fast; a computer away, asked again by itself. Every answer shows something.
-- **Old magnet links:** a magnet link with a base32 hash is looked up as one.
 
 ### Videos and music
 

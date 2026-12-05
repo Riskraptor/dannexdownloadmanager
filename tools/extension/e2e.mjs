@@ -45,6 +45,13 @@
 // media (real media from the lab: a sound with nothing to point at gets the button on its player's
 // bar, a file fetched in ranges is offered as a quality of its own, MediaKeys make it say Protected;
 // timed),
+// token (a stream behind a token header the page's script sends: DDM asks with what the browser
+// sent, to that host only), once (playlists that answer once: read in the player's frame and
+// handed over, DDM asks for none), worker (a player whose requests go through its page's service
+// worker, which have no tab), srcdoc (a player in an inline frame, about:srcdoc), scripted (a
+// button's script starting a download, Options' keys held: Ctrl+Alt to DDM, Alt to the browser),
+// showtime (how soon the button shows, from the start of the navigation; E2E_SHOWTIME_SITES=
+// youtube,videojs adds public pages),
 // sites (real sites, only with E2E_SITES=all or some names: each played once, timed, one choice
 // downloaded; target/e2e/sites.jsonl).
 //
@@ -73,7 +80,9 @@
 //
 // The programs: target/release, or CARGO_TARGET_DIR's release folder when it is set; E2E_BIN: a
 // folder of their own instead (a scratch copy of a build, a debug one will do), so a build that
-// another checkout makes meanwhile in a shared target folder is never the one tested.
+// another checkout makes meanwhile in a shared target folder is never the one tested. E2E_PORT:
+// the lab's port instead of 8101 (its proxy takes the next), for a run beside another checkout's
+// (with its own E2E_WORK and E2E_HOST_NAME).
 //
 // While Internet Download Manager runs the run stops at once (it takes browsers' downloads), unless
 // E2E_IDM_OK=1 (it leaves 127.0.0.1 alone) or E2E_IDM_FRESH=1: each browser here starts with a new
@@ -84,7 +93,7 @@
 // The run's parts are in e2e/, by job: base (paths, ports, the browsers looked for, processes,
 // the browsers' protocols), chromium and firefox (the drivers), app (the test instance, another
 // DDM), windows (its windows through UI Automation), button, feeds, options, sites and proxy (what
-// the cases share), cases/ (the cases, in four groups), host (the registration put back), run.
+// the cases share), cases/ (the cases, by group), host (the registration put back), run.
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { run } from "./e2e/run.mjs";

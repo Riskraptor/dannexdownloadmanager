@@ -881,7 +881,20 @@ pub(super) fn menu_needs_window(cmd: &ipc::Command, headless: bool) -> bool {
 /// A stream's keys as the browser's page got them (`stream_keys`, with the video button's
 /// look-up or a stream handed over): kept for its pieces. Never a paired device's word.
 fn take_stream_keys(cmd: &ipc::Command) {
-    if cmd.stream_keys.is_empty() || cmd.remote {
+    if cmd.remote {
+        return;
+    }
+    // Its manifest and playlists as the page read them: DDM's reading takes them first.
+    if !cmd.manifests.is_empty() {
+        let texts: Vec<(String, String, String)> = cmd
+            .manifests
+            .iter()
+            .map(|m| (m.url.clone(), m.base.clone(), m.text.clone()))
+            .collect();
+        let kept = mdm_tools::direct::give_texts(&texts);
+        tracing::info!("The browser handed over {kept} stream playlist(s)");
+    }
+    if cmd.stream_keys.is_empty() {
         return;
     }
     let keys: Vec<(String, String)> = cmd

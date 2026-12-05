@@ -18,12 +18,24 @@ pub struct Browser {
     /// Its cookies, each with its domain and path: each request gets those the browser would send
     /// to its address.
     pub jar: Vec<mdm_ipc::BrowserCookie>,
+    /// What the player's request for the stream carried besides (a site's token header, an
+    /// Authorization), for requests to the origin it went to (`sent_to`) only.
+    pub sent: Vec<mdm_ipc::BrowserHeader>,
+    pub sent_to: Option<String>,
 }
 
 impl Browser {
     /// The Cookie header the browser would send to `url`.
     pub fn cookie_for(&self, url: &Url) -> Option<String> {
         crate::direct::cookies_for(&self.jar, url)
+    }
+
+    /// What the player's request carried besides, if `url` is on the origin it went to.
+    pub fn sent_for(&self, url: &Url) -> &[mdm_ipc::BrowserHeader] {
+        match &self.sent_to {
+            Some(o) if *o == url.origin().ascii_serialization() => &self.sent,
+            _ => &[],
+        }
     }
 }
 
@@ -40,7 +52,10 @@ impl PartialEq for Browser {
                 c.expires.map(f64::to_bits),
             )
         };
-        self.jar.len() == other.jar.len() && self.jar.iter().map(key).eq(other.jar.iter().map(key))
+        self.jar.len() == other.jar.len()
+            && self.jar.iter().map(key).eq(other.jar.iter().map(key))
+            && self.sent == other.sent
+            && self.sent_to == other.sent_to
     }
 }
 

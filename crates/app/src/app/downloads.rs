@@ -413,6 +413,7 @@ impl App {
                 headers.insert(name, v);
             }
         }
+        add_browser_headers(&mut headers, &context.headers);
         // The browser's own User-Agent when it handed the download over, else the one set in
         // Options, else the automatic one (the default browser's, #668).
         let own = self.settings.own_user_agent();
@@ -837,6 +838,33 @@ pub(super) fn url_login(url: &url::Url) -> Option<(String, String)> {
     };
     Some((decode(url.username()), decode(password)))
 }
+
+/// What the browser's own request for a download carried besides (`ipc::Command::headers`), added
+/// to `headers`, never over one already there (a login of DDM's own, Sites Logins): only those
+/// that can't reach another server than the one they were sent to ([`FOLLOWS_SAFELY`]).
+pub(super) fn add_browser_headers(
+    headers: &mut reqwest::header::HeaderMap,
+    given: &[ipc::BrowserHeader],
+) {
+    for h in ipc::BrowserHeader::kept(given.to_vec()) {
+        if !FOLLOWS_SAFELY.contains(&h.name.to_ascii_lowercase().as_str()) {
+            continue;
+        }
+        if let (Ok(n), Ok(v)) = (
+            reqwest::header::HeaderName::from_bytes(h.name.as_bytes()),
+            HeaderValue::from_str(&h.value),
+        ) {
+            headers.entry(n).or_insert(v);
+        }
+    }
+}
+
+/// The browser's headers a download's requests may carry: the engine drops an `Authorization` on
+/// a redirect to another host, as a browser does, and `Origin` names only the page's site. A
+/// site's own token header would follow such a redirect, so a download leaves it out (a browser's
+/// own request for a file never has one; a player's stream takes it, to its own origin only:
+/// `mdm_tools::direct::Asked`).
+const FOLLOWS_SAFELY: &[&str] = &["authorization", "origin"];
 
 /// The Referer a browser would send for `url` from page `referrer` (its default policy,
 /// strict-origin-when-cross-origin): the whole address on the same site, only the site's origin

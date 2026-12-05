@@ -29,6 +29,8 @@ importScripts(
   "background/rules.js",
   "background/requests.js",
   "background/tab-media.js",
+  "background/sent.js",
+  "background/in-frame.js",
   "background/cookies.js",
   "background/proxy.js",
   "background/capture.js",

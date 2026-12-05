@@ -42,7 +42,7 @@ fn asked(page: &str) -> Asked {
         referer: Some(page.to_owned()),
         user_agent: Some("LabBrowser/1.0".into()),
         cookies: Some("sid=lab".into()),
-        jar: Vec::new(),
+        ..Default::default()
     }
 }
 
@@ -816,6 +816,76 @@ fn what_a_player_loaded_is_read_or_known_at_once() {
         panic!("the film was never asked for: {:?}", lab.log());
     });
     assert!(film.bytes_sent < 16 << 20, "{} bytes sent", film.bytes_sent);
+}
+
+/// A stream behind a token the page's script sends (`Authorization`), and one whose playlists
+/// answer once (the page had them): DDM repeats the headers the browser sent, to the address
+/// they were sent to only (never the pieces' other host), and reads the playlists the page handed
+/// over instead of asking again. Without them, the token's stream is refused (401).
+#[test]
+fn what_the_browser_sent_and_read_goes_with_the_stream() {
+    let rt = tokio::runtime::Runtime::new().unwrap();
+    let lab = rt.block_on(LabServer::start(Config::default())).unwrap();
+    let out = tempfile::tempdir().unwrap();
+    let (id, q) = ("token", "pieces=8&aes=1&ext=ts&once=0&auth=lab42");
+    let page = lab.url(&format!("/tube/_stream?id={id}&{q}"));
+    let manifest = lab.url(&format!("/tube/{id}/index.m3u8?{q}"));
+    let job = tube_with(&rt, &manifest, asked(&page), out.path().join("No.mp4"));
+    assert!(matches!(wait(&job, 60).state, State::Failed(_)));
+    let refused = requests(&lab, &format!("/tube/{id}/index.m3u8"));
+    assert!(refused.iter().all(|e| e.status == 401), "{refused:?}");
+    let mut a = asked(&page);
+    a.sent = vec![mdm_ipc::BrowserHeader {
+        name: "Authorization".into(),
+        value: "Bearer lab42".into(),
+    }];
+    a.sent_to = Some(
+        url::Url::parse(&manifest)
+            .unwrap()
+            .origin()
+            .ascii_serialization(),
+    );
+    let p = wait(
+        &tube_with(&rt, &manifest, a, out.path().join("Token.mp4")),
+        60,
+    );
+    let State::Done(file) = &p.state else {
+        panic!("{:?}: {:?}", p.state, log_of(&p));
+    };
+    assert_eq!(std::fs::read(file).unwrap(), plain_tube(&rt, &lab, id, 8));
+    let key = requests(&lab, &format!("/tube/{id}/key.bin"));
+    assert!(
+        key.iter()
+            .all(|e| e.status == 200 && e.authorization.is_some())
+    );
+    let pieces = requests(&lab, &format!("/tube/{id}/s_3.ts"));
+    assert!(!pieces.is_empty() && pieces.iter().all(|e| e.authorization.is_none()));
+
+    // The playlists answered once, to the page: read from what it handed over.
+    let (id, q) = ("handed", "pieces=8&ext=ts&once=0&manifest_once=1");
+    let page = lab.url(&format!("/tube/_stream?id={id}&{q}"));
+    let master = url::Url::parse(&lab.url(&format!("/tube/{id}/index.m3u8?{q}"))).unwrap();
+    let master_text = String::from_utf8(get(&rt, master.as_str())).unwrap();
+    let variant = master
+        .join(master_text.lines().rfind(|l| !l.starts_with('#')).unwrap())
+        .unwrap();
+    let variant_text = String::from_utf8(get(&rt, variant.as_str())).unwrap();
+    let given = |u: &url::Url, t: &str| (u.to_string(), String::new(), t.to_owned());
+    let texts = [given(&master, &master_text), given(&variant, &variant_text)];
+    assert_eq!(mdm_tools::direct::give_texts(&texts), 2);
+    let job = tube_with(
+        &rt,
+        master.as_str(),
+        asked(&page),
+        out.path().join("Once.mp4"),
+    );
+    let p = wait(&job, 60);
+    let State::Done(file) = &p.state else {
+        panic!("{:?}: {:?}", p.state, log_of(&p));
+    };
+    assert_eq!(std::fs::read(file).unwrap(), plain_tube(&rt, &lab, id, 8));
+    assert_eq!(requests(&lab, &format!("/tube/{id}/index.m3u8")).len(), 1);
+    assert_eq!(requests(&lab, &format!("/tube/{id}/video.m3u8")).len(), 1);
 }
 
 /// A network cable between DDM and the lab server: a proxy on a port of its own that can be

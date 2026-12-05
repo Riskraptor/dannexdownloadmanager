@@ -122,3 +122,30 @@ function firstUrl(item) {
 
 // Links clicked with Alt held (page.js): the browser keeps their download.
 const bypass = new Map();
+
+// Options' keys for a download no link names (a button's, a form's, a page script's: page.js):
+// held as it comes (`keysHeld`, as the focused page last told: its keys up, or the page or the
+// window left, clear it), or pressed with a click a moment before (`pressed`, PRESS_MS, for the
+// next download only, however slow its server). "prevent" leaves it to the browser; "force" and
+// "take" make it DDM's.
+const PRESS_MS = 8000;
+const KEYS_HELD_MS = 120000;
+let keysHeld = { held: "", at: 0 };
+let pressed = { held: "", at: 0 };
+const KEY_NAMES = ["prevent", "force", "take"];
+function noteKeys(held, press) {
+  const k = { held: KEY_NAMES.includes(held) ? held : "", at: Date.now() };
+  if (press) pressed = k;
+  else keysHeld = k;
+}
+if (ext.windows && ext.windows.onFocusChanged) ext.windows.onFocusChanged.addListener(() => (keysHeld = { held: "", at: 0 }));
+
+// The keys a download coming now was asked with: a press's (taken, once), else those held.
+function heldFor() {
+  if (pressed.held && Date.now() - pressed.at < PRESS_MS) {
+    const { held } = pressed;
+    pressed = { held: "", at: 0 };
+    return held;
+  }
+  return keysHeld.held && Date.now() - keysHeld.at < KEYS_HELD_MS ? keysHeld.held : "";
+}

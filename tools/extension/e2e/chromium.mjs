@@ -43,10 +43,11 @@ export const PICKS = (reveal = "") => `function () {
 }`;
 
 // Each driver opens `page` in the browser with the extension loaded and returns `evaluate`
-// (an expression in the page, run as a user's action), `mouse` (move or click at page
-// coordinates, Alt held with `{alt: true}`), `navigate` (`{download: true}`: the address
-// becomes a download, the page stays), `key`, `pill`, `picks` (PICKS), `major` (the browser's
-// version) and `close`. `ready` resolves once the extension reached the native host.
+// (an expression in the page, run as a user's action), `onNewDocument` (a script in every new
+// document, before the page's own), `mouse` (move or click at page coordinates, Alt held with
+// `{alt: true}`), `navigate` (`{download: true}`: the address becomes a download, the page
+// stays), `key`, `pill`, `picks` (PICKS), `major` (the browser's version) and `close`. `ready`
+// resolves once the extension reached the native host.
 export async function chromium(bin, profile, dl, page, ready) {
   // The browser's own download folder, without asking, set as a user would: the profile's
   // preferences. (DevTools' Browser.setDownloadBehavior would take downloads past extensions.)
@@ -146,6 +147,12 @@ export async function chromium(bin, profile, dl, page, ready) {
       const r = await cdp.send("Runtime.evaluate", { expression, userGesture: true, awaitPromise: true, returnByValue: true }, sessionId);
       if (r.exceptionDetails) throw new Error(`evaluate: ${r.exceptionDetails.text} ${expression}`);
       return r.result.value;
+    };
+    // `source` run in every new document of the tab before its own scripts (the page's world);
+    // a function that stops it.
+    const onNewDocument = async (source) => {
+      const { identifier } = await cdp.send("Page.addScriptToEvaluateOnNewDocument", { source }, sessionId);
+      return () => cdp.send("Page.removeScriptToEvaluateOnNewDocument", { identifier }, sessionId).catch(() => {});
     };
     const navigate = async (url, { download = false, loose = false } = {}) => {
       // `loose` (a real site, the sites case): wherever it went, once its new document can be
@@ -264,6 +271,7 @@ export async function chromium(bin, profile, dl, page, ready) {
       serve,
       major,
       evaluate,
+      onNewDocument,
       mouse,
       screenshot: async (file) => {
         const { data } = await cdp.send("Page.captureScreenshot", { format: "png" }, sessionId);
