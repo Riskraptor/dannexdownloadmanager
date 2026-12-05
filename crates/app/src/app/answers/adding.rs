@@ -217,7 +217,7 @@ impl App {
             } else if let Some((page, cmd, pick)) = self.video_waiting.pop_front() {
                 let dlg = self.video_dialog(Some((&page, cmd)));
                 self.video_dlg = Some(match pick {
-                    Some(p) => dlg.picked(*p),
+                    Some(p) => dlg.chosen(*p),
                     None => dlg,
                 });
             }

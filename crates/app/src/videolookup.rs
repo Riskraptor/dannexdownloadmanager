@@ -559,8 +559,10 @@ fn title_of<'a>(v: &'a Video, address: &str, context: &'a mdm_ipc::Command) -> &
 /// error in its words (as the Download video window says them).
 fn answer(token: &str, s: &Search) -> VideoLookupAnswer {
     match &*lock(&s.found) {
+        // A row picked from the page's own list meanwhile may be sent by its key (`early`).
         Found::Looking => VideoLookupAnswer {
             merge: Some(s.merge),
+            early: Some(true),
             ..VideoLookupAnswer::pending(token)
         },
         Found::Video(_, choices) if choices.is_empty() => {
@@ -587,19 +589,7 @@ fn answer(token: &str, s: &Search) -> VideoLookupAnswer {
         },
         Found::List => VideoLookupAnswer::of(lookup::LIST),
         Found::Failed(e) => {
-            // Whose cookies the look-up had (#229): the extension's, or (none came) those of
-            // the browser Options names.
-            let sent = s
-                .context
-                .cookies
-                .as_deref()
-                .is_some_and(|c| !c.trim().is_empty());
-            let store = (!sent).then(mdm_tools::proc::browser_cookies).flatten();
-            // Only YouTube's own streaming offered (the page saw it), said so.
-            let message = crate::videodlg::sabr_lookup_error(e, s.context.youtube.as_ref())
-                .unwrap_or_else(|| {
-                    crate::videodlg::plain_lookup_error(e, sent, store.as_ref(), &s.address)
-                });
+            let message = early::failure(e, &s.context, &s.address);
             VideoLookupAnswer::failed(lookup::ERROR, Some(cut(&message, MESSAGE_MAX)))
         }
     }
@@ -822,6 +812,9 @@ pub fn run(job: Job, exe: PathBuf, rt: tokio::runtime::Handle) -> std::io::Resul
         })?;
     Ok(())
 }
+
+mod early;
+pub use early::{Pick, Unsettled, Waiting};
 
 #[cfg(test)]
 mod tests;
