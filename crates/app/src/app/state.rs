@@ -30,9 +30,11 @@ pub struct App {
     pub(super) finished_open: bool,
     pub(super) queues_open: bool,
     pub(super) add_url: Option<AddUrl>,
-    pub(super) file_info: Option<FileInfo>,
+    /// The Download File Info windows open: one per download handed over, as IDM opens one per
+    /// link clicked, at most [`super::windows::MAX_FILE_INFOS`].
+    pub(super) file_infos: Vec<FileInfo>,
     /// Addresses (and their browser context, and the Metalink file they are, when one is)
-    /// waiting for Download File Info to close.
+    /// waiting for a Download File Info to close (more than the most open at once came).
     pub(super) file_info_waiting: std::collections::VecDeque<(
         dialogs::NewUrl,
         ipc::Command,
@@ -133,8 +135,9 @@ pub struct App {
     pub(super) after: crate::after::After,
     /// Add category / Properties from the Categories tree.
     pub(super) category_dlg: Option<crate::categories::CategoryDialog>,
-    /// The category dialog was opened by Download File Info's "+" (its result is picked there).
-    pub(super) category_for_file_info: bool,
+    /// The category dialog was opened by a Download File Info's "+" (that window's slot): its
+    /// result is picked there.
+    pub(super) category_for_file_info: Option<usize>,
     /// Delete a category of the user's, asking first.
     pub(super) confirm_category_delete: Option<dialogs::DeleteCategory>,
     /// File Properties windows, one per download.
@@ -765,7 +768,7 @@ impl App {
             raise_options: false,
             started: Instant::now(),
             update_checked_this_run: None,
-            file_info: None,
+            file_infos: Vec::new(),
             file_info_waiting: Default::default(),
             kept_answers: Default::default(),
             progress: Vec::new(),
@@ -781,7 +784,7 @@ impl App {
             scheduler: None,
             options: None,
             category_dlg: None,
-            category_for_file_info: false,
+            category_for_file_info: None,
             grabber: None,
             theme_picker: None,
             grabs,
@@ -965,13 +968,14 @@ impl App {
             .drain(..)
             .map(|(new, context, _)| (new.url, new.login, context))
             .collect();
-        // The one Download File Info shows, unanswered (an early download is in the list
-        // already).
-        if let Some(fi) = self.file_info.take()
-            && fi.early.is_none()
-        {
-            unseen.insert(0, (fi.url.clone(), fi.login.clone(), fi.context.clone()));
-        }
+        // The ones Download File Info windows show, unanswered (an early download is in the
+        // list already), first.
+        let shown: Vec<Unseen> = std::mem::take(&mut self.file_infos)
+            .into_iter()
+            .filter(|fi| fi.early.is_none())
+            .map(|fi| (fi.url, fi.login, fi.context))
+            .collect();
+        unseen.splice(0..0, shown);
         while let Ok(mut inc) = self.commands.try_recv() {
             super::incoming::name_by_title(&mut inc.cmd);
             if inc.reply.is_none()

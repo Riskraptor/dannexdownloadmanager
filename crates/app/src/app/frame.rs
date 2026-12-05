@@ -148,9 +148,9 @@ impl App {
         }
         self.after_poll(ctx);
         self.tick_queues();
-        // A download started early behind Download File Info stays quiet until the dialog's
+        // A download started early behind a Download File Info stays quiet until that window's
         // answer (Start shows its box then; Cancel drops it).
-        let early = self.file_info.as_ref().and_then(|f| f.early);
+        let early: Vec<u64> = self.file_infos.iter().filter_map(|f| f.early).collect();
         let close = finished_windows(
             finished,
             |id| self.progress.iter().any(|p| p.id == id && !p.hidden),
@@ -163,7 +163,7 @@ impl App {
             now,
         );
         for id in close {
-            self.close_finished(id, early);
+            self.close_finished(id, &early);
         }
         // The next one's moment ends without a frame of its own otherwise (nothing runs).
         if let Some(&(_, at)) = self.finishing.iter().min_by_key(|(_, at)| *at) {

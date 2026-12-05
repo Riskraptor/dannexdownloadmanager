@@ -107,6 +107,11 @@ sudo pmset repeat wakeorpoweron MTWRFSU 22:59:00
 
 ## Files in the queue
 
+A queue's downloads finish quietly: no **Download complete** box for each, as IDM's queue
+downloads (a scheduled night of a hundred files would leave a hundred boxes). The list shows
+them as **Complete**; **Notify when downloads complete**, in the notification area icon's menu,
+tells you quietly when they are done.
+
 - **Run [N] downloads at once** — how many of the queue's downloads run together. The rest wait their turn.
 - The list shows the queue's downloads in the order they will run. The arrow buttons under it move the selected download down or up; the cross takes it out of the queue.
 

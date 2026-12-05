@@ -163,9 +163,11 @@ then an ordinary window; progress windows and the main window are ordinary windo
 `win32::keep_above_ddm`; elsewhere winit's window level). When the main window is activated its
 progress windows and dialogs on the screen come back above it (`win32::raise_own_windows`;
 Linux and macOS leave that to the window manager, which raises an app's windows together).
-The windows handed over one after another (Download File Info, Add
-torrent, Download video) and Download complete boxes show one at a time, in one place, the next
-when one closes. Windows-only calls are confined to `win32.rs` (and its modules in
+Each download handed over opens a Download File Info of its own, as IDM's do
+(`App::file_infos`, at most `MAX_FILE_INFOS` open, the rest waiting): each window's id, Windows
+title (an invisible mark per slot, as Win32 finds a dialog by its title) and place (a little down
+and right of the first) are its own (`dialogs::file_info_id`). Add torrent, Download video and
+Download complete boxes show one at a time, in one place, the next when one closes. Windows-only calls are confined to `win32.rs` (and its modules in
 `win32/`) and their Linux and macOS counterparts to `unix.rs` (and its modules in `unix/`: starting with the session, the browsers' host,
 sounds, show in folder, the crash handler); every other file is safe, portable Rust. Fonts come from the system:
 Windows' Fonts folder, macOS's system fonts, fontconfig on Linux (`theme.rs`). On Windows, Latin,

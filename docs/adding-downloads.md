@@ -118,6 +118,10 @@ window opens at once, even while DDM sits in the notification area: under the fi
 **Checking...** while the server answers, and the size takes its place as soon as it does (a
 download the browser handed over comes with its size, so there is nothing to wait for).
 
+Click another download link while one is open and its own **Download File Info** opens beside the
+first, a little down and to the right, as IDM's do: answer them in any order. Up to eight are
+open at once; more wait their turn and open as you answer the others.
+
 - **URL** — the address.
 - **Category** — chosen from the file's type (Compressed, Documents, Music, Programs, Video or General). Each category has its own folder. **+** beside it makes a new category.
 - **Save As** — the folder and file name. You can type another, pick one of the last 20 folders you saved to from the arrow at its end, or choose a folder with **...**.

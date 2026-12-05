@@ -14,6 +14,7 @@ mod zipdir;
 pub(super) use self::lookups::*;
 pub(crate) use self::place::*;
 pub(crate) use self::preview::Preview;
+use self::preview::preview_id;
 
 // ---- Download File Info (client 570 × 208) -------------------------------------------------
 
@@ -101,6 +102,9 @@ pub struct FileInfo {
     pub opened: std::time::Instant,
     /// Preview's window: a ZIP archive's files, read from its end before it downloads.
     pub(super) preview: Option<Preview>,
+    /// Which of the open Download File Info windows this is (one per download handed over, as
+    /// IDM's): its window's id and title come from it ([`file_info_id`]). The app sets it.
+    pub slot: usize,
 }
 
 /// The folder (`/p`, the automation API's `dir`) and the category (the API's `category`, by its
@@ -247,7 +251,14 @@ impl FileInfo {
             direct,
             opened: std::time::Instant::now(),
             preview: None,
+            slot: 0,
         }
+    }
+
+    /// This window's id: the first's `file-info`, the next ones' `file-info-1`, … (several are
+    /// open at once, one per download handed over).
+    pub fn window_id(&self) -> String {
+        file_info_id(self.slot)
     }
 
     /// Save As keeps its file name in `folder`.
@@ -379,7 +390,7 @@ impl FileInfo {
         if self.cancel_ask {
             // The question answers for the dialog: a Start pressed meanwhile waits for it, as
             // with the Create folder question.
-            return match cancel_waiting(ctx, self.waiting) {
+            return match cancel_waiting(ctx, &self.window_id(), self.waiting) {
                 Outcome::Done(all) => {
                     self.cancel_ask = false;
                     self.cancel_all = all;
@@ -415,13 +426,14 @@ pub fn resolve_path(s: &str) -> PathBuf {
     }
 }
 
-/// Cancel in Download File Info while more downloads wait their turn behind it (#394): are
-/// those cancelled too? `Done(true)`: yes; `Done(false)`: this one alone is skipped.
-pub(super) fn cancel_waiting(ctx: &egui::Context, n: usize) -> Outcome<bool> {
-    let extra = grow_extra(ctx, "cancel-waiting");
+/// Cancel in Download File Info `window` while more downloads wait their turn (#394): are those
+/// cancelled too? `Done(true)`: yes; `Done(false)`: this one alone is skipped.
+pub(super) fn cancel_waiting(ctx: &egui::Context, window: &str, n: usize) -> Outcome<bool> {
+    let id = format!("{window}-cancel-waiting");
+    let extra = grow_extra(ctx, &id);
     question(
         ctx,
-        "cancel-waiting",
+        &id,
         "Dannex Download Manager",
         [374.0, 100.0 + extra],
         false,
@@ -446,7 +458,7 @@ pub(super) fn cancel_waiting(ctx: &egui::Context, n: usize) -> Outcome<bool> {
                 o.x + 362.0,
                 13.0,
             );
-            grow_to(ui.ctx(), "cancel-waiting", lines, 2);
+            grow_to(ui.ctx(), &id, lines, 2);
             let o = o + vec2(0.0, extra);
             let yes = winui::button(
                 ui,

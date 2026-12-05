@@ -75,6 +75,10 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
   have Alt keys.
 - **Download complete stays on top** until you close it, as IDM's does, without taking your
   typing; questions and messages too. Download File Info is on top for its first five seconds.
+- **Every download link you click opens its own Download File Info,** as IDM's do: a second
+  link clicked while the first's window is open no longer waits, unseen, behind it. The new
+  window opens a little down and to the right of the first; answer them in any order (up to
+  eight open at once, more wait their turn).
 - **A link added again no longer makes "name (1)" by default:** the duplicate question starts on
   "Show the finished file, or resume the unfinished one", as IDM's does, and shows the address.
 

@@ -5,7 +5,9 @@
 //! was being drawn, had no event loop to create its window with. The real app, off the screens
 //! (MDM_OFFSCREEN), with a data folder of its own: hidden with `/show tray`, then handed a magnet
 //! link (as Windows starts the program for one) and a download (`/d`, the channel the browser's
-//! host uses). Both dialogs must open and the app must keep running.
+//! host uses), then a second download while the first's Download File Info is open. Every
+//! dialog must open (the second download's in a window of its own) and the app must keep
+//! running.
 //!
 //! It opens windows, which needs OpenGL or Direct3D, so it runs on request:
 //! `cargo test -p mdm-app --test handoff_hidden -- --ignored`. tools/lab/magnet-hidden.ps1 plays
@@ -102,9 +104,14 @@ fn hand_overs_while(away: &str) {
         second_launch(data, &["/d", "http://127.0.0.1:9/mdm-test-145.zip"]);
         wait_for(&mut app, data, "window opened: file-info", wait);
 
+        // A second link clicked while the first's window is still open: a window of its own
+        // beside it, as IDM opens one per link (it waited, unseen, behind the first before).
+        second_launch(data, &["/d", "http://127.0.0.1:9/mdm-test-145-second.zip"]);
+        wait_for(&mut app, data, "window opened: file-info-1", wait);
+
         // Still running a moment later (the dialogs drew their first frames).
         std::thread::sleep(Duration::from_secs(2));
-        wait_for(&mut app, data, "window opened: file-info", wait);
+        wait_for(&mut app, data, "window opened: file-info-1", wait);
     }));
     let _ = Command::new(APP)
         .arg("/exit")

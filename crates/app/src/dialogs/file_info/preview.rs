@@ -175,7 +175,17 @@ crate::theme::themed! {
 
 /// The Preview window: the archive's name, what it holds in all, and its files, listed as the
 /// archive has them (a folder before what is in it).
+/// The Preview window's id of Download File Info `slot` (the first's as it always was).
+pub(in crate::dialogs) fn preview_id(slot: usize) -> String {
+    match slot {
+        0 => "zip-preview".to_owned(),
+        n => format!("zip-preview-{n}"),
+    }
+}
+
 pub(crate) struct Preview {
+    /// Its window's id: each Download File Info's Preview is its own ([`preview_id`]).
+    id: String,
     name: String,
     slot: Arc<Mutex<Option<Listed>>>,
     got: Option<Listed>,
@@ -192,6 +202,7 @@ impl Preview {
         url: &Url,
         request: &crate::app::RequestParts,
         name: &str,
+        id: String,
     ) -> Self {
         let slot = Arc::new(Mutex::new(None));
         let (out, url, ctx) = (slot.clone(), url.clone(), ctx.clone());
@@ -209,6 +220,7 @@ impl Preview {
             ctx.request_repaint();
         });
         Preview {
+            id,
             name: name.to_owned(),
             slot,
             got: None,
@@ -227,9 +239,10 @@ impl Preview {
             }
             self.got = Some(listed);
         }
+        let id = self.id.clone();
         let out = window(
             ctx,
-            "zip-preview",
+            &id,
             // i18n: title of the window listing a ZIP archive's files before it downloads (Download File Info's Preview button)
             "Preview",
             [540.0, 330.0],

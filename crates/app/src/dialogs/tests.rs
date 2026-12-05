@@ -112,7 +112,7 @@ fn cancel_waiting_answers_enter_escape_and_nothing() {
     let pass = |key: Option<egui::Key>, answer: &std::cell::Cell<Option<Outcome<bool>>>| {
         KEY.with(|k| k.set(key));
         let mut out = ctx.run_ui(egui::RawInput::default(), |ui| {
-            answer.set(Some(cancel_waiting(ui.ctx(), 2)));
+            answer.set(Some(cancel_waiting(ui.ctx(), "file-info", 2)));
         });
         out.textures_delta.clear();
         answer.take()
@@ -735,4 +735,27 @@ fn a_name_the_command_line_gave_is_kept_and_the_size_looked_up() {
     assert!(fi.probed());
     assert_eq!(fi.size(), Some(1234));
     assert_eq!(fi.dest().file_name().unwrap(), "browser.bin");
+}
+
+/// One Download File Info per download handed over, as IDM's: each window's id is its own
+/// (the first keeps the one it always had), and nothing else reads as one of them (the
+/// questions asked over one, the off-screen tests' `/show file-info-preview`).
+#[test]
+fn every_download_file_info_has_a_window_id_of_its_own() {
+    use super::viewport::file_info_slot;
+    assert_eq!(file_info_id(0), "file-info");
+    for slot in 0..20 {
+        assert_eq!(file_info_slot(&file_info_id(slot)), Some(slot));
+    }
+    for other in [
+        "file-info-preview",
+        "file-info-cancel-waiting",
+        "file-info-1-cancel-waiting",
+        "file-info-0",
+        "file-infos",
+        "zip-preview",
+        "duplicate",
+    ] {
+        assert_eq!(file_info_slot(other), None, "{other}");
+    }
 }

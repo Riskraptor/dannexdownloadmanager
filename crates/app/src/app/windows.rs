@@ -3,6 +3,10 @@
 
 use super::*;
 
+/// The most Download File Info windows open at once: more handed over meanwhile (a phone's or
+/// a script's hundred) wait their turn, rather than covering the screen.
+pub(super) const MAX_FILE_INFOS: usize = 8;
+
 impl App {
     /// `/show <window>` (mdm_ipc::Command::show): open one of the windows by name, as its menu
     /// command does. Unknown names do nothing.
@@ -88,7 +92,7 @@ impl App {
             }
             // Off-screen test copies: Download File Info's Preview pressed (its pictures).
             "file-info-preview" if crate::offscreen() => {
-                if let Some(fi) = &mut self.file_info {
+                if let Some(fi) = self.file_infos.last_mut() {
                     fi.press_preview(ctx);
                 }
             }
@@ -674,8 +678,8 @@ impl App {
     }
 
     /// A finished download's progress window closes, and Download complete opens for it (`early`:
-    /// the download Download File Info started early, which stays quiet).
-    pub(super) fn close_finished(&mut self, id: u64, early: Option<u64>) {
+    /// the downloads Download File Info windows started early, which stay quiet).
+    pub(super) fn close_finished(&mut self, id: u64, early: &[u64]) {
         // This file's "Show download complete dialog" (its progress window's Options on
         // completion tab) once changed there, read before the window closes; else Options' as it
         // is now (a "Don't show this again" meanwhile included).
@@ -690,7 +694,7 @@ impl App {
             self.when_done(w);
         }
         self.progress.retain(|p| p.id != id);
-        if Some(id) == early {
+        if early.contains(&id) {
             return;
         }
         // A torrent watched without saving (Watch now) is no download to announce: it goes when
@@ -725,8 +729,9 @@ impl App {
     }
 
     /// Download File Info for an address from Add URL, the browser (`context`) or the command
-    /// line. One at a time: another that arrives meanwhile waits its turn (the browser has
-    /// already given its own copy up, so none may be dropped).
+    /// line: a window of its own beside those already open, as IDM opens one per link clicked.
+    /// Past [`MAX_FILE_INFOS`] the next waits its turn (the browser has already given its own
+    /// copy up, so none may be dropped).
     pub(super) fn open_file_info(
         &mut self,
         new: dialogs::NewUrl,
@@ -746,7 +751,7 @@ impl App {
         pick: Option<crate::metalinkdlg::Pick>,
         ctx: &egui::Context,
     ) {
-        if self.file_info.is_some() {
+        if self.file_infos.len() >= MAX_FILE_INFOS {
             self.file_info_waiting.push_back((new, context, pick));
             return;
         }
@@ -770,7 +775,12 @@ impl App {
         if let Some(pick) = pick {
             fi.apply_metalink(pick, ctx);
         }
-        self.file_info = Some(fi);
+        // The lowest slot no open window has: its window id and place (a later one opens a
+        // little down and right of the first, dialogs::file_info_id).
+        fi.slot = (0..)
+            .find(|s| self.file_infos.iter().all(|f| f.slot != *s))
+            .unwrap_or_default();
+        self.file_infos.push(fi);
     }
 }
 

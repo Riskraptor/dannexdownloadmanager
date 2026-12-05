@@ -6,11 +6,46 @@ use super::*;
 
 pub(super) const MAIN_RECT: &str = "mdm-main-rect";
 
-/// The dialogs later downloads wait behind (`Download File Info`, the duplicate question): they
-/// must be on the screen, even while the main window is minimized (Windows hides a window's owned
-/// windows with it, leaving the downloads waiting behind one nobody can see, #440).
+/// The dialogs later downloads wait behind (every `Download File Info`, the duplicate question):
+/// they must be on the screen, even while the main window is minimized (Windows hides a window's
+/// owned windows with it, leaving the downloads waiting behind one nobody can see, #440).
 #[cfg(windows)]
-pub(super) const QUEUE_GATES: [&str; 2] = ["file-info", "duplicate"];
+fn queue_gate(id: &str) -> bool {
+    file_info_slot(id).is_some() || id == "duplicate"
+}
+
+/// Download File Info's window id for its `slot`: several are open at once, one per download
+/// handed over, as IDM opens one per link (the first keeps the id it always had).
+pub fn file_info_id(slot: usize) -> String {
+    match slot {
+        0 => "file-info".to_owned(),
+        n => format!("file-info-{n}"),
+    }
+}
+
+/// The slot of Download File Info window `id` ([`file_info_id`]); None for any other window.
+pub(super) fn file_info_slot(id: &str) -> Option<usize> {
+    match id.strip_prefix("file-info") {
+        Some("") => Some(0),
+        Some(rest) => rest.strip_prefix('-')?.parse().ok().filter(|n| *n > 0),
+        None => None,
+    }
+}
+
+/// The slot of a Download File Info's window or of its Preview's (0 for any other window).
+fn slot_of(id: &str) -> usize {
+    file_info_slot(id)
+        .or_else(|| id.strip_prefix("zip-preview-")?.parse().ok())
+        .unwrap_or(0)
+}
+
+/// How far a later Download File Info opens from the first: down and to the right, so a new one
+/// is seen as a new window rather than covering the last exactly (a few steps, then again from
+/// the first's place).
+fn cascade(id: &str) -> egui::Vec2 {
+    let step = file_info_slot(id).map_or(0, |n| if n == 0 { 0 } else { (n - 1) % 6 + 1 });
+    egui::vec2(26.0, 26.0) * step as f32
+}
 
 /// How a dialog's window behaves towards the others.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -344,7 +379,10 @@ pub(super) fn dialog_window<T>(
     // as its title bar reads it (`i18n::window_title`, right to left in an RTL interface). Win32
     // finds the window by that text, so it is used as is from here on.
     let caption = crate::i18n::t(title);
-    let native = crate::i18n::window_title(caption);
+    // Each Download File Info's title (and its Preview's) is its own to Windows (an invisible
+    // mark per slot), which finds a dialog by its title to frame it and lift it above the
+    // browser: otherwise a second one's lift went to the first, and it stayed behind the browser.
+    let native = crate::i18n::window_title(caption) + &"\u{200b}".repeat(slot_of(id));
     let title = native.as_str();
     // A style theme's title bar is ours (Windows, #45): drawn above the layout, which keeps its
     // size; the frame (win32::thin_frame) gives the caption to the client.
@@ -405,7 +443,7 @@ pub(super) fn dialog_window<T>(
     if kind == Kind::Told && !asked_in_ddm(ctx, key) {
         builder = builder.with_active(false);
     }
-    if let Some(p) = place(ctx, key, shown) {
+    if let Some(p) = place(ctx, key, shown).map(|p| p + cascade(id)) {
         builder = builder.with_position(p);
     }
     crate::crash::window(id);
@@ -502,7 +540,7 @@ pub(super) fn dialog_window<T>(
     // itself when DDM may have it (the browser passed it on with its download).
     let focused = key.with("focus-sent");
     let takes_focus =
-        (modal && asked_in_ddm(ctx, key)) || (cfg!(not(windows)) && id == "file-info");
+        (modal && asked_in_ddm(ctx, key)) || (cfg!(not(windows)) && file_info_slot(id).is_some());
     if takes_focus && matches!(out, Outcome::Open) && !crate::offscreen() {
         let shown = ctx.data(|d| d.get_temp::<bool>(key.with("shown")).unwrap_or(false));
         if shown && !ctx.data(|d| d.get_temp::<bool>(focused).unwrap_or(false)) {
@@ -511,7 +549,7 @@ pub(super) fn dialog_window<T>(
         }
     }
     #[cfg(windows)]
-    if matches!(out, Outcome::Open) && QUEUE_GATES.contains(&id) {
+    if matches!(out, Outcome::Open) && queue_gate(id) {
         keep_on_screen(ctx, key, title);
     }
     #[cfg(windows)]
@@ -550,7 +588,7 @@ fn on_top_like_idm(ctx: &egui::Context, kind: Kind, id: &str, key: egui::Id) -> 
     match kind {
         Kind::Question | Kind::Told => Some(true),
         Kind::Notice { on_top } => Some(on_top),
-        Kind::Plain if id == "file-info" => {
+        Kind::Plain if file_info_slot(id).is_some() => {
             let since = ctx
                 .data(|d| d.get_temp::<std::time::Instant>(key.with("asked-at")))
                 .map(|at| at.elapsed());

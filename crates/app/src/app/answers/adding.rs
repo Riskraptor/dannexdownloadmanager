@@ -271,17 +271,19 @@ impl App {
         }
     }
 
-    /// Download File Info (and the download it started early), and the next download
-    /// that waited for it.
+    /// The Download File Info windows (and the downloads they started early), and the next
+    /// downloads that waited for one to close.
     pub(super) fn file_info_answer(&mut self, ctx: &egui::Context) {
-        if let Some(mut fi) = self.file_info.take() {
+        let mut i = 0;
+        while i < self.file_infos.len() {
+            let mut fi = self.file_infos.remove(i);
             self.start_early(&mut fi);
             // The downloads waiting their turn behind this one (a browser selection's arrive
             // one by one): Cancel asks whether they are cancelled too (#394).
             fi.waiting = self.file_info_waiting.len();
             let out = fi.show(ctx, &mut self.icons);
             if std::mem::take(&mut fi.new_category) {
-                self.category_for_file_info = true;
+                self.category_for_file_info = Some(fi.slot);
                 self.run(Cmd::AddCategory, None, ctx);
             }
             // The folder a download goes to is remembered for the Save As drop list.
@@ -308,7 +310,10 @@ impl App {
                 fi.early = None;
             }
             match out {
-                Outcome::Open => self.file_info = Some(fi),
+                Outcome::Open => {
+                    self.file_infos.insert(i, fi);
+                    i += 1;
+                }
                 // The address was a Metalink of several files: Add Metalink lists them.
                 Outcome::Closed if fi.handoff.is_some() => {
                     if let Some(opened) = fi.handoff.take() {
@@ -336,8 +341,8 @@ impl App {
                 },
             }
         }
-        // The next download that waited for Download File Info.
-        if self.file_info.is_none()
+        // The next downloads that waited for a Download File Info to close.
+        while self.file_infos.len() < super::super::windows::MAX_FILE_INFOS
             && let Some((new, context, pick)) = self.file_info_waiting.pop_front()
         {
             self.open_file_info_with(new, context, pick, ctx);

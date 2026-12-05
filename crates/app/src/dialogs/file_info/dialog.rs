@@ -21,9 +21,13 @@ impl FileInfo {
         // The "Download through" line (#44) takes a row of its own while an account takes the
         // address: the window grows by it.
         let dy = if self.through.is_some() { 26.0 } else { 0.0 };
+        // This window's id: several are open at once, and what is kept for one (the folder
+        // chooser's answer) is never another's.
+        let wid = self.window_id();
+        let folder_pick = format!("{wid}-folder");
         window(
             ctx,
-            "file-info",
+            &wid,
             "Download File Info",
             [570.0, 248.0 + dy],
             true,
@@ -139,7 +143,7 @@ impl FileInfo {
                         .unwrap_or_default();
                     // i18n: title of the folder picker
                     let title = crate::i18n::t("Select a folder").to_owned();
-                    winui::start_pick(ui.ctx(), "file-info-folder", move || {
+                    winui::start_pick(ui.ctx(), &folder_pick, move || {
                         let mut pick = rfd::FileDialog::new().set_title(title);
                         if now.is_dir() {
                             pick = pick.set_directory(&now);
@@ -147,7 +151,7 @@ impl FileInfo {
                         pick.pick_folder()
                     });
                 }
-                if let Some(dir) = winui::picked(ui.ctx(), "file-info-folder") {
+                if let Some(dir) = winui::picked(ui.ctx(), &folder_pick) {
                     self.set_folder(&dir);
                 }
 
@@ -239,7 +243,7 @@ impl FileInfo {
                         o.y + 193.0 + dy,
                         o.x + 462.0,
                         None,
-                        "file-info",
+                        &wid,
                     ),
                     Some(Ok(pi)) => {
                         if let Some(server) = &pi.server {
@@ -250,7 +254,7 @@ impl FileInfo {
                                 o.y + 193.0 + dy,
                                 o.x + 462.0,
                                 Some(&seen),
-                                "file-info",
+                                &wid,
                             );
                         }
                     }
@@ -384,7 +388,7 @@ impl FileInfo {
                 let at = winui::text(&p, o.x + 515.0 - w / 2.0, o.y + 103.0, &size, ink);
                 // Why the address didn't answer (not found, sign-in needed…): on hover, copyable.
                 if let Some(reason) = reason {
-                    winui::copyable(ui, at, "file-info-error", &reason, true);
+                    winui::copyable(ui, at, (&wid, "error"), &reason, true);
                 }
                 // Preview, under the size, for a ZIP archive: its files listed before it downloads
                 // (read from its end by range). Other files have none: a part file is written by

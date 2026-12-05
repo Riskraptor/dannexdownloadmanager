@@ -64,10 +64,17 @@ impl FileInfo {
             .unwrap_or_default();
         // Pressed again: the window comes back to the front with its list.
         if self.preview.is_some() {
-            raise(ctx, dialog_viewport("zip-preview"));
+            raise(ctx, dialog_viewport(&preview_id(self.slot)));
             return;
         }
-        self.preview = Some(Preview::start(&self.rt, ctx, &at, &request, &name));
+        self.preview = Some(Preview::start(
+            &self.rt,
+            ctx,
+            &at,
+            &request,
+            &name,
+            preview_id(self.slot),
+        ));
     }
 
     /// Takes a completed Metalink read. One file: its first source is this dialog's address,

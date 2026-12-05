@@ -3,8 +3,10 @@
 //! UI, so a minimized DDM started nothing until it was restored. The real app, off the screens
 //! (MDM_OFFSCREEN), with a data folder of its own and the lab server on 127.0.0.1: its main
 //! window minimized (`/show minimized`, no input), a queue of three files, one at a time,
-//! scheduled to start a few seconds ahead. Every file must come down, one after the other, and
-//! the Download complete windows open.
+//! scheduled to start a few seconds ahead. Every file must come down, one after the other,
+//! without a Download complete window each (a queue's downloads open none, as IDM's), and a
+//! download handed over meanwhile (`/d … /n`) must open its Download complete window while the
+//! main window is still minimized.
 //!
 //! It opens windows, which needs OpenGL or Direct3D, so it runs on request:
 //! `cargo test -p mdm-app --test minimized_clock -- --ignored`.
@@ -99,6 +101,7 @@ async fn a_scheduled_queue_runs_while_minimized() {
         },
     });
     std::fs::write(data.join("downloads.json"), list.to_string()).unwrap();
+    let handed = server.url("/gen/1M/q4.bin?seed=4&rate=128K");
     let result = tokio::task::spawn_blocking(move || {
         let mut app = Command::new(APP)
             .env("MDM_DATA_DIR", &data)
@@ -118,9 +121,22 @@ async fn a_scheduled_queue_runs_while_minimized() {
             wait_until(&mut app, &data, "the three files", wait, || {
                 (1..=3).all(done)
             });
+            // A download handed over silently, not the queue's: its end opens Download complete,
+            // the main window still minimized (the window's pass runs while nothing is drawn).
+            let to = files.display().to_string();
+            second_launch(&data, &["/d", &handed, "/n", "/p", &to, "/f", "q4.bin"]);
+            wait_until(&mut app, &data, "its file", wait, || done(4));
             wait_until(&mut app, &data, "Download complete", wait, || {
-                log(&data).contains("window opened: complete-3")
+                log(&data).contains("window opened: complete-4")
             });
+            // The ids here are 1 to 4: "complete-1" is never the start of another's.
+            let text = log(&data);
+            for i in 1..=3 {
+                assert!(
+                    !text.contains(&format!("window opened: complete-{i}")),
+                    "the queue's file {i} opened Download complete:\n{text}"
+                );
+            }
         }));
         let _ = Command::new(APP)
             .arg("/exit")
