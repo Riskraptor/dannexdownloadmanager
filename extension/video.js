@@ -48,7 +48,8 @@
   const DRAG_PX = 4;
   // Our app icon (extension/icons/icon-48.png, as data: no extension file is exposed to pages).
 
-  const t = (key, ...subs) => ext.i18n.getMessage(key, subs) || FALLBACK[key] || key;
+  // A text with its parts put in ($1, $2 in the fallback).
+  const t = (key, ...subs) => ext.i18n.getMessage(key, subs) || (FALLBACK[key] || key).replace(/\$(\d)/g, (x, n) => (subs[n - 1] === undefined ? x : subs[n - 1]));
   // A text with its one part put in ($1 in the fallback).
   const tWith = (key, part) => ext.i18n.getMessage(key, [part]) || (FALLBACK[key] || key).replace("$1", part);
   // Sizes as the browser's language writes them.
@@ -582,6 +583,9 @@
       // The files the page played, asked beside the app's lookup: their rows come in a moment,
       // whatever the app takes.
       j.filesAsked = askFiles(j);
+      // The qualities the page itself names: their rows the moment they are read, never waiting
+      // for the app (askPage).
+      j.pageAsked = askPage(j);
       // The menu opens at once, saying it is looking; an answer that needs none and comes first
       // (no lookups here: the window) shows none.
       const opening = setTimeout(() => openPicks(j), 40);
@@ -589,17 +593,21 @@
       // that answer, as soon as it is there; else asked now.
       const early = await takeAhead(j);
       const r = early.reply || (await within(askLookup(j.asked), LOOKUP_MS));
+      // A lookup the background kept for this video (asked ahead, or a click before): followed as
+      // one asked ahead (asked again once if the app forgot it).
+      if (r && r.kept) j.ahead = true;
       clearTimeout(opening);
-      await firstAnswer(j, r, (r && r.page) || early.page || null);
+      await firstAnswer(j, r);
     } finally {
       busy = false;
     }
   }
 
   // What the lookup's first answer `r` comes to (the click's own, or the one asked ahead): the
-  // menu follows it, and shows the page's own qualities (`page`, pageChoices) at once while the
-  // app looks, from an app that says how it will list them (`merge`).
-  async function firstAnswer(j, r, page) {
+  // menu follows it, the page's own qualities (askPage) listed as the app says it will list them
+  // (`merge`), and a row of theirs picked meanwhile sent now by what it is, to an app that takes
+  // one so (`early`: sendWanted).
+  async function firstAnswer(j, r) {
     const s = replyState(r);
     if (!s || !current(j)) return;
     const a = lookupAction(s, t);
@@ -622,7 +630,15 @@
       return flash(a.kind, a.text);
     }
     openPicks(j);
-    if (a.act === "follow") offerPage(j, pageChoices(page, s.merge, audioLabel));
+    if (a.act === "follow") {
+      if (typeof s.token === "string") j.token = s.token;
+      j.early = s.early === true;
+      const merge = typeof s.merge === "boolean" ? s.merge : j.pageMerge;
+      // Listed already as the background guessed (DDM's last word): again only if it said otherwise.
+      if (j.page && (merge !== j.pageMerge || !j.provisional)) offerPage(j, pageChoices(j.page, merge, audioLabel));
+      j.merge = merge;
+      sendWanted(j);
+    }
     follow(j, s);
   }
 
@@ -640,7 +656,7 @@
     j.retried = true;
     j.ahead = false;
     const r = await within(askLookup(j.asked), Math.max(0, j.started + LOOKUP_MS - Date.now()));
-    return firstAnswer(j, r, (r && r.page) || null);
+    return firstAnswer(j, r);
   }
 
   // A short confirmation on the button itself, then back to normal.
@@ -786,10 +802,10 @@
   };
   for (const p of ["dock", "place", "ahead", "picks", "soon"]) Object.defineProperties(ctx, Object.getOwnPropertyDescriptors(parts[p](ctx)));
   const {
-    DOCK, aheadKey, applyRows, askAhead, askFiles, askFilesAhead, askLookup, askedOf, audioLabel,
+    DOCK, aheadKey, applyRows, askAhead, askFiles, askFilesAhead, askLookup, askPage, askedOf, audioLabel,
     checkAhead, choosePick, current, dockAddress, dockLive, dockOn, dropAhead, dropLookup, follow,
     heard, hiddenSound, isAudio, isProtected, looseNews, offerPage, openPicks, playedFor, position,
-    protectedText, said, setIdle, snap, takeAhead, useWindow, within,
+    protectedText, said, sendWanted, setIdle, snap, takeAhead, useWindow, within,
   } = ctx;
 
   // ---- wiring -----------------------------------------------------------------------------------

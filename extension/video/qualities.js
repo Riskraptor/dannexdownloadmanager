@@ -202,7 +202,7 @@
         const audio = f.audio === true;
         const type = (ext || (audio ? "m4a" : "mp4")).toUpperCase();
         const label = audio ? original(ltr(type)) : ltr(`${height}${type}`);
-        return { key: `file-${f.n}`, label, ext, size: num(f.size), audio, choice: -1, file: f.n, own: f.own === true };
+        return { key: `file-${f.n}`, label, ext, size: num(f.size), height: num(f.height) ? Math.round(f.height) : null, audio, choice: -1, file: f.n, own: f.own === true };
       });
   }
 
@@ -359,5 +359,76 @@
     return found;
   }
 
-  parts.qualities = { LOOKUP_MS, rowText, audioName, groupChoices, pageChoices, appRows, fileRows, asksAhead, listPage, panelLook, longEnough, followLookup, replyState, lookupAction, firstWindow, pointerTarget };
+  // A length as the rows say it ("42 min 37 sec", "1 h 05 min", "45 sec"); "" for none (a live
+  // stream's, one not known). `t(key, ...parts)`: the texts.
+  function lengthText(seconds, t) {
+    const s = Math.round(Number(seconds));
+    if (!Number.isFinite(s) || s <= 0) return "";
+    const h = Math.floor(s / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    const two = (n) => String(n).padStart(2, "0");
+    if (h) return t("video_length_hm", String(h), two(m));
+    if (m) return t("video_length_ms", String(m), two(s % 60));
+    return t("video_length_s", String(s));
+  }
+
+  // What a row is, in the words a download's file is told by: its type and its quality ("MP4 file,
+  // quality 1080p", "MP4 file, quality 1080p60"), the sound's ("M4A file, original audio", "MP3
+  // file, 320 kbps"), or a file of its type with the video's length when it has no quality of its
+  // own (a stream of one quality: "TS file, 42 min 37 sec"). From the app's key for the row
+  // (`Choice::key`), its type and its own words (a frame rate over 31); `length`: lengthText's.
+  // Null for a row its key doesn't name (a format the app offers by its bitrate): the app's own
+  // words stay. Types read left to right in every language (an isolate), as the app writes them.
+  function rowKind(row, t, length) {
+    const r = row && typeof row === "object" ? row : {};
+    const key = typeof r.key === "string" ? r.key : "";
+    const label = typeof r.label === "string" ? r.label : "";
+    const EXT = typeof r.ext === "string" ? r.ext.replace(/\W/g, "").slice(0, 12).toUpperCase() : "";
+    const ltr = (text) => `⁦${text}⁩`;
+    const file = /^file-\d$/.test(key);
+    const height = (/^v(\d{2,4})$/.exec(key) || [])[1] || (file && !r.audio && Number.isFinite(r.height) && r.height > 0 ? String(Math.round(r.height)) : "");
+    if (height && EXT) {
+      const fps = Number((/(\d{2,3})\s*fps\b/i.exec(label) || [])[1]);
+      return t("video_kind_quality", ltr(EXT), ltr(`${height}p${fps > 31 ? fps : ""}`));
+    }
+    if ((key === "audio" || (file && r.audio)) && EXT) return t("video_kind_audio", ltr(EXT));
+    if (key === "mp3-0") return t("video_kind_vbr", ltr("MP3"));
+    const kbps = (/^mp3-(\d{2,4})$/.exec(key) || [])[1];
+    if (kbps) return t("video_kind_rate", ltr("MP3"), kbps);
+    // A stream of one quality (the app offers it by its type alone), a file the page played with no
+    // height, a conversion with no rate.
+    const plain = key === "opus" || key === "flac" || file || (/^#\d+$/.test(key) && label.replace(/[⁦-⁩]/g, "").trim().toUpperCase() === EXT);
+    if (plain && EXT) return length && !(key === "opus" || key === "flac") ? t("video_kind_length", ltr(EXT), length) : t("video_kind_file", ltr(EXT));
+    return null;
+  }
+
+  // Whether `title` names the video on site `host` (as the app's naming::says_nothing): something
+  // other than the site's own name (a count of unread items before it, "(3) Facebook"), a bare
+  // number or id ("1459196862990387"), or a server's word for a stream ("videoplayback",
+  // "master.m3u8"). The file is named after the first title that does.
+  const STREAM_WORDS = new Set("videoplayback playback master index playlist manifest chunklist media video audio stream live file download output default source embed player watch play hls dash untitled unknown blob".split(" "));
+  function titleSays(title, host) {
+    const s = String(title || "").replace(/\s+/g, " ").trim().replace(/^\(\d{1,3}\+?\)\s*(?=\S)/, "");
+    if (!/[\p{L}\p{N}]/u.test(s)) return false;
+    const letters = (x) => x.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+    const site = letters(String(host || "").toLowerCase().replace(/^(www|m|web|mobile)\./, "").split(".")[0] || "");
+    const pieces = s.split(/\s[|\-–—·•»«:]+\s/).map(letters).filter(Boolean);
+    if (site.length >= 3 && pieces.every((p) => p.startsWith(site) && p.length <= site.length + 6)) return false;
+    const words = s
+      .replace(/\.[a-z0-9]{2,4}$/i, "")
+      .split(/[\s_.+-]+/)
+      .filter(Boolean);
+    const id = (w) => /^\d{5,}$/.test(w) || (/^[a-z0-9]+$/i.test(w) && ((w.length >= 8 && (w.match(/\d/g) || []).length >= 3) || (w.length >= 16 && /^[0-9a-f]+$/i.test(w))));
+    return words.some((w) => w.length > 1 && !id(w) && !STREAM_WORDS.has(w.toLowerCase()));
+  }
+
+  // The first of `titles` that names the video (titleSays), its count of unread items off; else
+  // the first one at all ("" for none).
+  function bestTitle(titles, host) {
+    const all = titles.map((x) => (typeof x === "string" ? x.replace(/\s+/g, " ").trim() : "")).filter(Boolean);
+    const says = all.find((x) => titleSays(x, host));
+    return (says || all[0] || "").replace(/^\(\d{1,3}\+?\)\s*(?=\S)/, "").slice(0, 300);
+  }
+
+  parts.qualities = { titleSays, bestTitle, LOOKUP_MS, rowText, audioName, groupChoices, pageChoices, appRows, fileRows, asksAhead, listPage, panelLook, longEnough, followLookup, replyState, lookupAction, firstWindow, pointerTarget, lengthText, rowKind };
 })();
