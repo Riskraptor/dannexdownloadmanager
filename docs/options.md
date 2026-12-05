@@ -176,12 +176,23 @@ Control DDM from your phone or another computer on the local network: see
 - **Let phones and computers on the local network control DDM** (off by default).
 - **LAN Boost: share downloads with your other DDMs** (off by default): your paired DDMs at home
   give each other the files they have or are downloading. See [LAN Boost](lan-boost.md).
+- **Automation API: let programs on this computer control DDM** (off by default): scripts,
+  `dannexdownloadmanager-cli` and AI assistants (through DDM's MCP server) can list and search your
+  downloads, start, pause and delete them, and start or stop queues. Adding a link works either
+  way. It is the same switch as `dannexdownloadmanager-cli api on` and `api off`, and applies when
+  you click OK. See [Command line and automation](command-line.md#the-automation-api).
 - **Listen on** — every local network address (the default), this computer only, or one address.
 - **Port** — 8463 by default.
 - **Status** — what it is doing, the address to open on the phone, and the certificate's
   fingerprint.
 - **Paired devices** — **Pair a device...** shows a QR code and a code; **Pair with DDM...** pairs
   another computer's DDM for LAN Boost; **Remove** unpairs the device selected, at once.
+- **Files and reach...** — **Reach this computer from anywhere** (on by default) and its **Relay
+  server**: empty, iroh's public relays carry the encrypted data when the phone can't connect
+  directly; or the `https://` address of a relay you run yourself (iroh-relay). A box framed in
+  red holds something that isn't a relay's address, and the public relays are used until it is.
+  Then where files from phones go, and what was sent to them. See
+  [Control DDM from your phone](remote-control.md#from-anywhere).
 
 ## eD2k
 

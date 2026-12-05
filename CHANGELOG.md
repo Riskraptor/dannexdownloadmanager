@@ -323,6 +323,19 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
     port and address, no windows) into your Options.
   - **The browser extension** reads your Options from a settings file an editor saved with a
     byte-order mark, as DDM does.
+  - **`/f` on the command line** (and the automation API's file name) with Download File Info
+    showing: the window still looks the address up and shows the file's size, and keeps the name
+    you gave. Until now it showed no size at all.
+  - **`dannexdownloadmanager-cli get` and `resume`** download the way the app does: through
+    Options' proxy (a configuration script too), DNS, network adapter and User-Agent. Until now
+    they went direct, with the system's DNS and the default browser's User-Agent. `--dns` and
+    `--adapter` still choose for one download.
+- **Automation API, in Options:** **Options → Remote → Automation API: let programs on this
+  computer control DDM** turns it on or off at once, as `dannexdownloadmanager-cli api on` and
+  `api off` do. When it is off, the command line and AI assistants say where to turn it on.
+- **Your own relay server, in Options:** **Options → Remote → Files and reach... → Relay server**
+  takes the address of a relay you run (iroh-relay) for reaching this computer from anywhere.
+  Empty, iroh's public relays are used, as before. A new address applies when you click OK.
 
 ## [2.2.0] - 2026-12-04
 

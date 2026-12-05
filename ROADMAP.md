@@ -236,7 +236,10 @@ These ship in a later version, when they're ready.
 - ✅ Every option works end to end: each setting followed from where it is changed to what reads
   it, through a restart and to the browser extension; `/p` holds with Download File Info, a proxy
   configuration script and the debrid services' host lists are asked for again until they come,
-  and a server run keeps its own choices out of Options
+  and a server run keeps its own choices out of Options; `/f` keeps its name and the size is still
+  looked up, the command line's downloads go through Options' proxy, DNS, adapter and
+  User-Agent, and the automation API and the relay server have their controls in Options →
+  Remote
 - ✅ Every wait on the phone drawn: the shape of what is coming while a search, a result, a
   torrent, the Player tab or a list loads (never flashed when it comes quickly); the comet round
   the computer while pairing (its steps on a line) and while search asks a computer again; a ring
