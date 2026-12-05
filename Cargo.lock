@@ -2244,7 +2244,7 @@ checksum = "d0881ea181b1df73ff77ffaaf9c7544ecc11e82fba9b5f27b262a3c73a332555"
 [[package]]
 name = "ecolor"
 version = "0.37.0"
-source = "git+https://github.com/Riskraptor/egui.git?rev=70df755affba5c27eee6b0631de33bc40bb6650d#70df755affba5c27eee6b0631de33bc40bb6650d"
+source = "git+https://github.com/Riskraptor/egui.git?rev=0904bd12b99e3cf8de597baa0f3be9cd5c91d1d3#0904bd12b99e3cf8de597baa0f3be9cd5c91d1d3"
 dependencies = [
  "bytemuck",
  "emath",
@@ -2280,7 +2280,7 @@ dependencies = [
 [[package]]
 name = "eframe"
 version = "0.37.0"
-source = "git+https://github.com/Riskraptor/egui.git?rev=70df755affba5c27eee6b0631de33bc40bb6650d#70df755affba5c27eee6b0631de33bc40bb6650d"
+source = "git+https://github.com/Riskraptor/egui.git?rev=0904bd12b99e3cf8de597baa0f3be9cd5c91d1d3#0904bd12b99e3cf8de597baa0f3be9cd5c91d1d3"
 dependencies = [
  "ahash",
  "bytemuck",
@@ -2316,7 +2316,7 @@ dependencies = [
 [[package]]
 name = "egui"
 version = "0.37.0"
-source = "git+https://github.com/Riskraptor/egui.git?rev=70df755affba5c27eee6b0631de33bc40bb6650d#70df755affba5c27eee6b0631de33bc40bb6650d"
+source = "git+https://github.com/Riskraptor/egui.git?rev=0904bd12b99e3cf8de597baa0f3be9cd5c91d1d3#0904bd12b99e3cf8de597baa0f3be9cd5c91d1d3"
 dependencies = [
  "accesskit",
  "ahash",
@@ -2335,7 +2335,7 @@ dependencies = [
 [[package]]
 name = "egui-wgpu"
 version = "0.37.0"
-source = "git+https://github.com/Riskraptor/egui.git?rev=70df755affba5c27eee6b0631de33bc40bb6650d#70df755affba5c27eee6b0631de33bc40bb6650d"
+source = "git+https://github.com/Riskraptor/egui.git?rev=0904bd12b99e3cf8de597baa0f3be9cd5c91d1d3#0904bd12b99e3cf8de597baa0f3be9cd5c91d1d3"
 dependencies = [
  "ahash",
  "bytemuck",
@@ -2354,7 +2354,7 @@ dependencies = [
 [[package]]
 name = "egui-winit"
 version = "0.37.0"
-source = "git+https://github.com/Riskraptor/egui.git?rev=70df755affba5c27eee6b0631de33bc40bb6650d#70df755affba5c27eee6b0631de33bc40bb6650d"
+source = "git+https://github.com/Riskraptor/egui.git?rev=0904bd12b99e3cf8de597baa0f3be9cd5c91d1d3#0904bd12b99e3cf8de597baa0f3be9cd5c91d1d3"
 dependencies = [
  "accesskit_winit",
  "arboard",
@@ -2379,7 +2379,7 @@ dependencies = [
 [[package]]
 name = "egui_extras"
 version = "0.37.0"
-source = "git+https://github.com/Riskraptor/egui.git?rev=70df755affba5c27eee6b0631de33bc40bb6650d#70df755affba5c27eee6b0631de33bc40bb6650d"
+source = "git+https://github.com/Riskraptor/egui.git?rev=0904bd12b99e3cf8de597baa0f3be9cd5c91d1d3#0904bd12b99e3cf8de597baa0f3be9cd5c91d1d3"
 dependencies = [
  "ahash",
  "egui",
@@ -2395,7 +2395,7 @@ dependencies = [
 [[package]]
 name = "egui_glow"
 version = "0.37.0"
-source = "git+https://github.com/Riskraptor/egui.git?rev=70df755affba5c27eee6b0631de33bc40bb6650d#70df755affba5c27eee6b0631de33bc40bb6650d"
+source = "git+https://github.com/Riskraptor/egui.git?rev=0904bd12b99e3cf8de597baa0f3be9cd5c91d1d3#0904bd12b99e3cf8de597baa0f3be9cd5c91d1d3"
 dependencies = [
  "bytemuck",
  "egui",
@@ -2423,7 +2423,7 @@ dependencies = [
 [[package]]
 name = "emath"
 version = "0.37.0"
-source = "git+https://github.com/Riskraptor/egui.git?rev=70df755affba5c27eee6b0631de33bc40bb6650d#70df755affba5c27eee6b0631de33bc40bb6650d"
+source = "git+https://github.com/Riskraptor/egui.git?rev=0904bd12b99e3cf8de597baa0f3be9cd5c91d1d3#0904bd12b99e3cf8de597baa0f3be9cd5c91d1d3"
 dependencies = [
  "bytemuck",
 ]
@@ -2515,7 +2515,7 @@ dependencies = [
 [[package]]
 name = "epaint"
 version = "0.37.0"
-source = "git+https://github.com/Riskraptor/egui.git?rev=70df755affba5c27eee6b0631de33bc40bb6650d#70df755affba5c27eee6b0631de33bc40bb6650d"
+source = "git+https://github.com/Riskraptor/egui.git?rev=0904bd12b99e3cf8de597baa0f3be9cd5c91d1d3#0904bd12b99e3cf8de597baa0f3be9cd5c91d1d3"
 dependencies = [
  "ahash",
  "bytemuck",
@@ -2541,7 +2541,7 @@ dependencies = [
 [[package]]
 name = "epaint_default_fonts"
 version = "0.37.0"
-source = "git+https://github.com/Riskraptor/egui.git?rev=70df755affba5c27eee6b0631de33bc40bb6650d#70df755affba5c27eee6b0631de33bc40bb6650d"
+source = "git+https://github.com/Riskraptor/egui.git?rev=0904bd12b99e3cf8de597baa0f3be9cd5c91d1d3#0904bd12b99e3cf8de597baa0f3be9cd5c91d1d3"
 
 [[package]]
 name = "equivalent"

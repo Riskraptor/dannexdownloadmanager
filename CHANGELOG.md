@@ -3,6 +3,15 @@
 Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 `.github/workflows/release.yml`).
 
+## [Unreleased]
+
+### Fixed
+
+- **No freeze on older Intel graphics while a window opens:** DDM makes each window hidden and
+  shows it a moment later; drawing it while hidden waited for the screen, and some older
+  graphics drivers (Intel HD Graphics 3000) waited there for good, so DDM stopped responding as
+  Download complete opened. A hidden window no longer waits for the screen.
+
 ## [2.3.0] - 2026-12-05
 
 ### eD2k links

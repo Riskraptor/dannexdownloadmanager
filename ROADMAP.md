@@ -6,6 +6,13 @@ changes are in [CHANGELOG.md](CHANGELOG.md). Ideas and bug reports are welcome i
 
 ✅ done · 🔄 being built · 📋 planned · 🔍 looking into it
 
+## Next
+
+### Done
+
+- ✅ **No freeze on older Intel graphics as a window opens** (#10): a window made hidden no
+  longer waits for the screen when it's drawn.
+
 ## Dannex 2.3.0
 
 ### Done

@@ -242,8 +242,9 @@ debug = "line-tables-only"
 # notification area, #226); a monitor that has just gone away has no size instead of a panic (#335); the clipboard used
 # by one thread at a time, egui's copy and paste and DDM's own reads (`egui_winit::clipboard::
 # lock_system_clipboard`, #629); a window the app hid is not painted (winit sends no Occluded on
-# Windows and X11: the window itself is asked), its UI pass still runs. craft-libs can take the
-# same commits to share one egui again.
+# Windows and X11: the window itself is asked), its UI pass still runs; and a hidden window's
+# OpenGL swap doesn't wait for the display (an old Intel driver spun in it for a dialog made
+# hidden, #10). craft-libs can take the same commits to share one egui again.
 [patch.crates-io]
 # librqbit 9.1.0 with per-torrent rate limits that change while a torrent runs (#39), and a
 # magnet lookup's progress counted (#92), and every socket bound to one address (`bind_ip`,
@@ -263,14 +264,14 @@ librqbit-peer-protocol = { git = "https://github.com/anefzaoui/rqbit.git", rev =
 librqbit-sha1-wrapper = { git = "https://github.com/anefzaoui/rqbit.git", rev = "694291b61fcfd6a77fef7762541b0ef25773ae31" }
 librqbit-tracker-comms = { git = "https://github.com/anefzaoui/rqbit.git", rev = "694291b61fcfd6a77fef7762541b0ef25773ae31" }
 librqbit-upnp = { git = "https://github.com/anefzaoui/rqbit.git", rev = "694291b61fcfd6a77fef7762541b0ef25773ae31" }
-ecolor = { git = "https://github.com/Riskraptor/egui.git", rev = "70df755affba5c27eee6b0631de33bc40bb6650d" }
-emath = { git = "https://github.com/Riskraptor/egui.git", rev = "70df755affba5c27eee6b0631de33bc40bb6650d" }
-epaint = { git = "https://github.com/Riskraptor/egui.git", rev = "70df755affba5c27eee6b0631de33bc40bb6650d" }
-epaint_default_fonts = { git = "https://github.com/Riskraptor/egui.git", rev = "70df755affba5c27eee6b0631de33bc40bb6650d" }
-egui = { git = "https://github.com/Riskraptor/egui.git", rev = "70df755affba5c27eee6b0631de33bc40bb6650d" }
-egui-winit = { git = "https://github.com/Riskraptor/egui.git", rev = "70df755affba5c27eee6b0631de33bc40bb6650d" }
-egui_glow = { git = "https://github.com/Riskraptor/egui.git", rev = "70df755affba5c27eee6b0631de33bc40bb6650d" }
-egui-wgpu = { git = "https://github.com/Riskraptor/egui.git", rev = "70df755affba5c27eee6b0631de33bc40bb6650d" }
-egui_extras = { git = "https://github.com/Riskraptor/egui.git", rev = "70df755affba5c27eee6b0631de33bc40bb6650d" }
-eframe = { git = "https://github.com/Riskraptor/egui.git", rev = "70df755affba5c27eee6b0631de33bc40bb6650d" }
+ecolor = { git = "https://github.com/Riskraptor/egui.git", rev = "0904bd12b99e3cf8de597baa0f3be9cd5c91d1d3" }
+emath = { git = "https://github.com/Riskraptor/egui.git", rev = "0904bd12b99e3cf8de597baa0f3be9cd5c91d1d3" }
+epaint = { git = "https://github.com/Riskraptor/egui.git", rev = "0904bd12b99e3cf8de597baa0f3be9cd5c91d1d3" }
+epaint_default_fonts = { git = "https://github.com/Riskraptor/egui.git", rev = "0904bd12b99e3cf8de597baa0f3be9cd5c91d1d3" }
+egui = { git = "https://github.com/Riskraptor/egui.git", rev = "0904bd12b99e3cf8de597baa0f3be9cd5c91d1d3" }
+egui-winit = { git = "https://github.com/Riskraptor/egui.git", rev = "0904bd12b99e3cf8de597baa0f3be9cd5c91d1d3" }
+egui_glow = { git = "https://github.com/Riskraptor/egui.git", rev = "0904bd12b99e3cf8de597baa0f3be9cd5c91d1d3" }
+egui-wgpu = { git = "https://github.com/Riskraptor/egui.git", rev = "0904bd12b99e3cf8de597baa0f3be9cd5c91d1d3" }
+egui_extras = { git = "https://github.com/Riskraptor/egui.git", rev = "0904bd12b99e3cf8de597baa0f3be9cd5c91d1d3" }
+eframe = { git = "https://github.com/Riskraptor/egui.git", rev = "0904bd12b99e3cf8de597baa0f3be9cd5c91d1d3" }
 winit = { git = "https://github.com/storytold/winit.git", rev = "a517b3846ee8457d84ee4975110bfda6797c44dc" }
