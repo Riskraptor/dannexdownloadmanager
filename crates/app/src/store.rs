@@ -779,6 +779,93 @@ mod tests {
         assert!(p.is_dir());
     }
 
+    /// A vault of its own for the test (never the system's keychain).
+    fn memory_vault() -> std::sync::Arc<crate::secrets::Vault> {
+        std::sync::Arc::new(crate::secrets::Vault::new(
+            Box::new(std::sync::Arc::new(crate::secrets::Memory::default())),
+            "DDM-test-unit",
+            "store",
+            true,
+            false,
+        ))
+    }
+
+    /// A restart, the whole way: every setting changed from its default is written to the list
+    /// file as DDM writes it (secrets in the keychain, the rest as JSON) and read back as DDM
+    /// reads it at start, unchanged. The list's own upgrades at load are the only differences
+    /// (a browser list gains the browsers it didn't know; Minimize's default turned off once).
+    #[test]
+    fn every_setting_survives_the_list_file() {
+        let dir = tempfile::tempdir().unwrap();
+        let p = dir.path().join("downloads.json");
+        let layout = crate::list::ListState::default().layout();
+        crate::secrets::with_vault(&memory_vault(), || {
+            for (key, s) in crate::settings::tests::each_setting_changed() {
+                if key == "minimize_default_off" {
+                    continue;
+                }
+                save_to(&p, 1, &[], &layout, &s, &[]).unwrap();
+                let back = load_from(&p, empty()).settings;
+                let mut want = s.clone();
+                want.list_known_browsers();
+                assert!(back == want, "{key} didn't come back from the list file");
+            }
+        });
+    }
+
+    /// The browser's native host reads Options from the list file the app writes
+    /// (mdm_ipc::capture::CaptureRules): every setting it reads is there under its name, with
+    /// the value Options saved, for every one changed from its default; and both sides' defaults
+    /// agree.
+    #[test]
+    fn the_browser_host_reads_every_capture_setting_from_the_list_file() {
+        let dir = tempfile::tempdir().unwrap();
+        let p = dir.path().join("downloads.json");
+        let layout = crate::list::ListState::default().layout();
+        let host_keys: Vec<String> =
+            serde_json::to_value(mdm_ipc::capture::CaptureRules::default())
+                .unwrap()
+                .as_object()
+                .unwrap()
+                .keys()
+                .cloned()
+                .collect();
+        let app = serde_json::to_value(Settings::default()).unwrap();
+        for k in &host_keys {
+            assert!(
+                app.get(k).is_some(),
+                "the host reads {k}, which the app doesn't save"
+            );
+        }
+        crate::secrets::with_vault(&memory_vault(), || {
+            let mut checked = 0;
+            for (key, s) in crate::settings::tests::each_setting_changed() {
+                let ours = |s: &Settings| serde_json::to_value(s).unwrap()[&key].clone();
+                let bytes = encode(&p, 1, &[], &layout, &s, &[]).unwrap();
+                let host = mdm_ipc::capture::CaptureRules::from_list(&bytes)
+                    .expect("the host reads the list");
+                let theirs = serde_json::to_value(&host).unwrap();
+                if host_keys.contains(&key) {
+                    assert_eq!(
+                        theirs[&key],
+                        ours(&s),
+                        "{key}: the host reads another value"
+                    );
+                    checked += 1;
+                }
+                // Changing one setting never changes another the host reads.
+                for k in host_keys.iter().filter(|k| **k != key) {
+                    assert_eq!(theirs[k], app[k], "{key} changed the host's {k}");
+                }
+            }
+            assert_eq!(
+                checked,
+                host_keys.len(),
+                "each setting the host reads, changed once"
+            );
+        });
+    }
+
     #[test]
     fn a_damaged_file_never_replaces_a_good_backup() {
         let dir = tempfile::tempdir().unwrap();

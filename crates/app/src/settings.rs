@@ -18,7 +18,7 @@ mod proxy;
 pub(crate) mod sealed;
 mod sealed_logins;
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;
 mod torrents;
 
 pub use self::account::*;

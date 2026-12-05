@@ -386,7 +386,7 @@ fn connection_exceptions_and_proxy() {
 /// One setting changed from its default, for every setting the list file saves: its name
 /// and the settings with only it changed. The values a field takes that a plain change of
 /// its JSON can't make (a choice among names) are written out.
-fn each_setting_changed() -> Vec<(String, Settings)> {
+pub(crate) fn each_setting_changed() -> Vec<(String, Settings)> {
     use serde_json::{Value, json};
     // A value that differs from `v` and reads back as the same type, where one is obvious.
     fn changed(v: &Value) -> Option<Value> {
