@@ -3,6 +3,22 @@
 Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 `.github/workflows/release.yml`).
 
+## [Unreleased]
+
+### Torrent search on the phone
+
+- **Answers sooner as you type:** each new letter drops the search still under way, on the phone
+  and on the computer, so the words you see are the ones searched; the computer answers a
+  phone's searches one at a time, the newest first, and the phone asks a little sooner after
+  you stop typing.
+- **Never waiting for good:** a search is answered or given up within 10 seconds; a computer that
+  is busy or out of reach is asked again by itself for 20 seconds at most (the way to it looked
+  at again first), then the phone says it doesn't answer, with **Try again**.
+- **A magnet link's lookup stops** as soon as you type other words: its torrent no longer
+  replaces the newer results, and the next page never loads over new words.
+- **A quarter of the bytes:** a page of results reaches the phone compressed, about 3 KB
+  instead of 14, quicker through a slow network or from anywhere.
+
 ## [2.3.0] - 2026-12-05
 
 ### eD2k links

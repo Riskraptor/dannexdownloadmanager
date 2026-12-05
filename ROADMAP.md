@@ -6,6 +6,16 @@ changes are in [CHANGELOG.md](CHANGELOG.md). Ideas and bug reports are welcome i
 
 ✅ done · 🔄 being built · 📋 planned · 🔍 looking into it
 
+## Dannex 2.4.0
+
+### Done
+
+- ✅ Torrent search from the phone fast and steady: a newer search drops the one under way on
+  both sides, the computer answers each phone's searches one at a time and the newest first, a
+  search is answered or given up within 10 seconds and asked again for 20 at most, then "doesn't
+  answer" with Try again, pages compressed to a quarter; measured hop by hop against a million torrents
+  (`crates/remote/tests/search_speed.rs`)
+
 ## Dannex 2.3.0
 
 ### Done
