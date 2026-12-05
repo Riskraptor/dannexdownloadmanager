@@ -752,11 +752,9 @@ mod tests {
         let started = Instant::now();
         let ips = reachable_first("race.test", vec![dead, live], port, &Route::Any).await;
         assert_eq!(ips, vec![live, dead]);
-        assert!(
-            started.elapsed() < Duration::from_secs(1),
-            "{:?}",
-            started.elapsed()
-        );
+        // The live address answered without the dead one's whole budget waited out (a busy CI
+        // machine took 1.03 s once: the race itself is what is checked, not the machine).
+        assert!(started.elapsed() < RACE_BUDGET, "{:?}", started.elapsed());
     }
 
     #[test]

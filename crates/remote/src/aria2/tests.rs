@@ -14,12 +14,23 @@ struct App {
     asked: Mutex<Vec<Command>>,
 }
 
+/// The downloads' folder as the system writes it (a backslash is no separator outside Windows).
+#[cfg(windows)]
+const DIR: &str = "C:\\Downloads";
+#[cfg(not(windows))]
+const DIR: &str = "/home/me/Downloads";
+
+/// Download `id`'s file in [`DIR`], as the system writes it.
+fn path(id: u64) -> String {
+    format!("{DIR}{}file{id}.zip", std::path::MAIN_SEPARATOR)
+}
+
 fn download(id: u64, status: &str) -> DownloadInfo {
     DownloadInfo {
         id,
         file: format!("file{id}.zip"),
         url: format!("https://files.example/file{id}.zip"),
-        path: format!("C:\\Downloads\\file{id}.zip"),
+        path: path(id),
         status: status.into(),
         size: Some(1000),
         downloaded: if status == "Complete" { 1000 } else { 250 },
@@ -264,9 +275,9 @@ fn statuses_as_aria2_words_them() {
             "gid": "0000000000000001", "status": "active",
             "totalLength": "1000", "completedLength": "250", "uploadLength": "0",
             "downloadSpeed": "4096", "uploadSpeed": "0", "connections": "1",
-            "dir": "C:\\Downloads",
+            "dir": DIR,
             "files": [{
-                "index": "1", "path": "C:\\Downloads\\file1.zip", "length": "1000",
+                "index": "1", "path": path(1), "length": "1000",
                 "completedLength": "250", "selected": "true",
                 "uris": [{"uri": "https://files.example/file1.zip", "status": "used"}]
             }]
@@ -315,7 +326,7 @@ fn statuses_as_aria2_words_them() {
     assert_eq!(r["error"]["message"], "GID 00000000000000ff is not found");
     assert_eq!(
         result(&a, "aria2.getOption", json!(["0000000000000004"])),
-        json!({"dir": "C:\\Downloads", "out": "file4.zip"})
+        json!({"dir": DIR, "out": "file4.zip"})
     );
 }
 
