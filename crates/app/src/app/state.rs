@@ -238,6 +238,10 @@ pub struct App {
     /// set up from (so they are set up again only when that changes).
     pub(super) debrid: mdm_debrid::Debrid,
     pub(super) debrid_from: u64,
+    /// When the services' host lists were last asked for, and whether that is under way: lists
+    /// not read (no network at start) are asked for again (`debrid_tick`).
+    pub(super) debrid_hosts_asked: Option<Instant>,
+    pub(super) debrid_asking: std::sync::Arc<std::sync::atomic::AtomicBool>,
     pub(super) route: mdm_engine::Route,
     pub(super) adapter_paused: Vec<u64>,
     /// Videos and galleries (#708): yt-dlp and gallery-dl take a speed limit only as they start
@@ -809,6 +813,8 @@ impl App {
             netwatch: Default::default(),
             debrid: Default::default(),
             debrid_from: 0,
+            debrid_hosts_asked: None,
+            debrid_asking: Default::default(),
             route: mdm_engine::Route::Any,
             adapter_paused: Vec::new(),
             helper_rates: HashMap::new(),
