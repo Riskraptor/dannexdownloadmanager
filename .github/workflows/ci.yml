@@ -4,32 +4,22 @@ name: CI
 
 # Pushes to main only: a pull request's branch is tested once as the pull request (a bare push:
 # ran everything twice), and a release tag's commit was already tested on main.
-# A change to the website or the docs alone builds nothing here (the app embeds none of it; the
-# Website workflow builds the site). The app's own catalogs, i18n/*.tsv, still run everything.
+# What a change needs is decided by tools/dev/changes.py (the `changes` job): a change to the
+# website, the docs or the phone app alone builds no Rust (the app embeds none of it); the app's
+# own catalogs, i18n/*.tsv, still run everything.
 on:
   push:
     branches: [main]
-    paths-ignore:
-      - "website/**"
-      - "tools/website/**"
-      - "i18n/site/**"
-      - "docs/**"
-      - "**/*.md"
   # By hand (gh workflow run ci.yml): a push GitHub can't compare with what was there before (a
   # history made anew) starts no run of its own, and a release needs one for its commit.
   workflow_dispatch:
   pull_request:
-    paths-ignore:
-      - "website/**"
-      - "tools/website/**"
-      - "i18n/site/**"
-      - "docs/**"
-      - "**/*.md"
 
-# A newer commit on a pull request makes its older run moot: cancel it (main runs to the end).
+# A newer commit makes an older run of the same branch moot: it is cancelled, on main too (the
+# newest commit is always tested to the end; release.yml refuses only a commit whose CI failed).
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -38,13 +28,38 @@ env:
   CARGO_TERM_COLOR: always
   # CI builds every crate from scratch or from the cache: no incremental files, and no debug info
   # (faster to compile and link, a smaller cache to restore). Failures still name file and line.
+  # The dependencies' own line tables (Cargo.toml's [profile.dev.package."*"]) are turned off by
+  # the job's "Cargo settings for CI" step.
   CARGO_INCREMENTAL: 0
   CARGO_PROFILE_DEV_DEBUG: 0
   CARGO_PROFILE_TEST_DEBUG: 0
+  # Windows links with Rust's own lld: the tests' 118 programs link in a fraction of link.exe's
+  # time (tools/dev/check.ps1 does the same). Releases keep Microsoft's linker (release.yml).
+  CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER: rust-lld.exe
 
 jobs:
+  # Which jobs this change needs (tools/dev/changes.py): a file no rule names runs everything.
+  changes:
+    name: what changed
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      rust: ${{ steps.filter.outputs.rust }}
+      extension: ${{ steps.filter.outputs.extension }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+          # A pull request's merge commit and its base; a push fetches what was there before.
+          fetch-depth: 2
+      - name: Which checks the change needs
+        id: filter
+        run: python3 tools/dev/changes.py --ci
+
   rust:
     name: ${{ matrix.os }} ${{ matrix.task }}
+    needs: changes
+    if: needs.changes.outputs.rust == 'true'
     strategy:
       fail-fast: false
       matrix:
@@ -80,16 +95,27 @@ jobs:
       - name: Toolchain
         run: rustup show active-toolchain || rustup toolchain install
 
-      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+      # No debug info for the dependencies either: Cargo.toml keeps their line tables for
+      # backtraces on a developer's machine. A config file's [profile] overrides Cargo.toml's;
+      # mdm-crash's own line tables (its end-to-end test reads them) stay, as a package's own
+      # setting outranks "*".
+      - name: Cargo settings for CI
+        shell: bash
+        run: |
+          mkdir -p "${CARGO_HOME:-$HOME/.cargo}"
+          printf '[profile.dev.package."*"]\ndebug = false\n' >> "${CARGO_HOME:-$HOME/.cargo}/config.toml"
+
+      # The dependencies, built once and kept (the workspace's own crates are rebuilt each run:
+      # a fresh checkout's files are newer than any kept build of them). Only main saves, and
+      # only when Cargo.lock, the toolchain or these settings changed; a pull request starts from
+      # main's. Small enough that all six fit GitHub's 10 GB together: whole target folders (3.8
+      # GB each for the tests) pushed each other out, so every run started cold.
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
-          path: |
-            ~/.cargo/registry
-            ~/.cargo/git
-            target
-          key: ${{ runner.os }}-${{ matrix.task }}-cargo-${{ hashFiles('Cargo.lock') }}
-          restore-keys: |
-            ${{ runner.os }}-${{ matrix.task }}-cargo-
-            ${{ runner.os }}-cargo-
+          key: ${{ matrix.task }}
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+          # macOS's experimental tests may fail: its dependencies are worth keeping all the same.
+          cache-on-failure: true
 
       # BoringSSL, under the browser-like connection (#668, crates/engine/src/browserlike.rs), is
       # built with NASM on Windows; the runner has CMake and LLVM's libclang already.
@@ -108,6 +134,12 @@ jobs:
           sudo apt-get install -y libgtk-3-dev libxkbcommon-dev libwayland-dev libgl1-mesa-dev \
             libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev cmake libclang-dev
 
+      # cargo-nextest, the prebuilt release (seconds, not a build).
+      - uses: taiki-e/install-action@b581dad4aab2de49d9f6c9a8dfadeeef765c8960 # v2.90.13
+        if: matrix.task == 'test'
+        with:
+          tool: cargo-nextest
+
       - name: Format
         if: runner.os == 'Windows' && matrix.task == 'lint'
         run: cargo fmt --all --check
@@ -116,42 +148,40 @@ jobs:
       # translations don't (they show in English until tools/i18n/translate.py runs).
       - name: English catalog matches the code
         if: runner.os == 'Windows' && matrix.task == 'lint'
+        # bash stops at the first failing command (PowerShell went on to the next).
+        shell: bash
         run: |
           python tools/i18n/extract.py
           git diff --exit-code -- i18n/en.tsv
 
       # No code file over 1,000 lines: one grown past it is split by job into a module folder.
-      # WAITING lists the ones still to split; it only shrinks.
       - name: No code file over 1,000 lines
         if: runner.os == 'Windows' && matrix.task == 'lint'
-        shell: python
-        run: |
-          import subprocess, sys
-          LIMIT = 1000
-          WAITING = set()
-          kinds = ["*.rs", "*.js", "*.mjs", "*.py", "*.ps1", "*.sh", "*.iss", "*.css"]
-          out = subprocess.run(["git", "ls-files", "-z", "--", *kinds], capture_output=True, check=True).stdout
-          over = []
-          for name in filter(None, out.decode().split("\0")):
-              with open(name, "rb") as f:
-                  lines = f.read().count(b"\n")
-              if lines > LIMIT and name not in WAITING:
-                  over.append(f"{name}: {lines} lines")
-          print("\n".join(over) or "Every code file is within 1,000 lines.")
-          sys.exit(1 if over else 0)
+        run: python tools/dev/file_sizes.py
 
       - name: Clippy
         if: matrix.task == 'lint'
         run: cargo clippy --workspace --all-targets -- -D warnings
 
+      # The same tests `cargo test --workspace` runs, every test in its own process and all the
+      # test programs at once (.config/nextest.toml); then the doc tests, which nextest doesn't
+      # run (reusing the build).
       - name: Tests
         if: matrix.task == 'test'
-        run: cargo test --workspace
+        # bash stops at the first failing command (PowerShell, Windows' default, went on).
+        shell: bash
+        run: |
+          cargo nextest run --workspace --profile ci
+          cargo test --workspace --doc
 
       # Safari's extension (macOS): its native half relays to the helper from inside the
-      # sandbox Safari makes it run in. Safari itself isn't needed.
+      # sandbox Safari makes it run in. Safari itself isn't needed. The relay as built, not as
+      # optimised: no whole-program optimisation here (minutes on this runner, nothing to check).
       - name: Safari extension's relay and helper, sandboxed
         if: runner.os == 'macOS' && matrix.task == 'test'
+        env:
+          CARGO_PROFILE_RELEASE_LTO: "off"
+          CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
         run: |
           cargo build --release -p mdm-nmhost
           tools/safari/selftest.sh target/release/dannexdownloadmanager-nmhost
@@ -171,6 +201,8 @@ jobs:
 
   extension:
     name: browser extension
+    needs: changes
+    if: needs.changes.outputs.extension == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

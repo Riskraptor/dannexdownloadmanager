@@ -227,6 +227,9 @@ These ship in a later version, when they're ready.
 - ✅ Download dialogs compared with IDM's side by side: Download File Info's Preview lists a ZIP's
   files before it downloads; Duplicate download link shows the address in a box, which download it
   is, and remembers a choice; Download complete keeps the file's name in sight and has Alt keys
+- ✅ Faster checks of every change: all the tests at once, each in its own process; only the
+  checks a change needs, on GitHub and on a contributor's computer (`tools/dev/check.ps1`); kept
+  builds of the libraries that GitHub no longer throws away
 
 ### Being built
 

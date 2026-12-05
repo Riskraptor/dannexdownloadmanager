@@ -27,13 +27,17 @@ ranges; `GET /` lists them), so downloads can be tested without the internet.
 
 ## Before you open a pull request
 
+`tools\dev\check.ps1` (`tools/dev/check.sh` on Linux and macOS) runs the ones your change needs:
+the crates you changed and every crate that depends on them, the extension, the phone app or the
+website, as CI picks them (`tools/dev/changes.py`; `-Plan` lists them, `-All` runs everything).
 These are the checks CI runs; each works on a clean clone:
 
 ```
 cargo fmt --all --check
 cargo clippy --workspace --all-targets -- -D warnings
-cargo test --workspace
+cargo test --workspace            # CI: cargo nextest run --workspace, then cargo test --doc
 python tools/i18n/extract.py      # then: git diff --exit-code i18n/en.tsv
+python tools/dev/file_sizes.py    # no code file over 1,000 lines
 node tools/extension/test.mjs
 ```
 
