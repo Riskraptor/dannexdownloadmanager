@@ -38,6 +38,11 @@ const HEDGE: Duration = Duration::from_secs(2);
 /// How long that server has to answer.
 const PROBE: Duration = Duration::from_secs(2);
 
+/// The most fresh addresses a stream asks the page for in one run when its servers go quiet
+/// (each a look-up the site counts: a burst of them gets a home's address a bot check), however
+/// much came in between.
+const FRESH: u32 = 2;
+
 /// How long a stream's last address (no other server left, a fresh address asked already) may
 /// stay silent before the download fails: a slow server is given longer than a swap needs.
 fn last_limit() -> Duration {
@@ -137,11 +142,13 @@ pub fn fetch(
             .into_iter()
             .collect();
         let mut relinked = false;
+        let mut fresh = 0u32;
         loop {
             let next = crate::servers::alternatives_of(&stream.url)
                 .into_iter()
                 .find(|a| !tried.contains(a));
-            let limit = if next.is_none() && relinked {
+            let last = relinked || fresh >= FRESH;
+            let limit = if next.is_none() && last {
                 last_limit()
             } else {
                 stall_limit()
@@ -227,13 +234,15 @@ pub fn fetch(
                 instead.push((host, alt));
                 continue;
             }
-            if relinked {
+            // (Bytes that came give the stream another fresh address, up to [`FRESH`].)
+            if relinked || fresh >= FRESH {
                 return Fetched::Failed(format!(
                     "the media server {host} sent nothing in {secs:.0} s, nor did the other \
                      addresses tried for this stream"
                 ));
             }
             relinked = true;
+            fresh += 1;
             report.note(format!(
                 "{}{quiet}; asking the page for a fresh address",
                 plan.label(i)

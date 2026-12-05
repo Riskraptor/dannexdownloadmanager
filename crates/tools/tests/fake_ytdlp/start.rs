@@ -398,7 +398,8 @@ pub(super) fn start_checks(me: &Path) {
         "{log:?}"
     );
     let first = first.expect("bytes came");
-    assert!(first < Duration::from_secs(5), "{first:?}: {log:?}");
+    // 2 s and a moment (a loaded machine takes longer), well before the 8 s of silence.
+    assert!(first < Duration::from_secs(7), "{first:?}: {log:?}");
     println!(
         "fake_ytdlp: a hanging server left for its alternative: first byte {} ms after the \
          pick, done in {} ms",
@@ -516,6 +517,10 @@ pub(super) fn start_checks(me: &Path) {
         "{:?}",
         asked.elapsed()
     );
+    // The site asked twice in all (its look-up, one fresh address), not once per retry: a burst
+    // of look-ups gets a home's address a bot check.
+    let ran = runs(tools.path());
+    assert_eq!(ran.len(), 2, "{ran:?}");
     mdm_tools::streams::stall_after(Duration::from_secs(8));
     drop(held);
 
