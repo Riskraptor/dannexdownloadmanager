@@ -13,6 +13,22 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
   YouTube nearly every quality is joined, and the tag said nothing).
 - **The button over videos, your way:** Options → General → Download panels has **Button size**
   (small, normal, large) and **Button look** (like the system, light, dark); its menus follow.
+- **Videos and files behind a site's sign-in token:** DDM now asks with what your browser's own
+  request carried: the cookies exactly as sent (also those a site keeps only for a frame in
+  another site's page), the page's origin, the token a site's script adds, a player's posted
+  form. Only to the server they were sent to; kept in the browser's memory for ten minutes at
+  most, never saved, forgotten when the tab closes.
+- **Playlists a site answers only once:** the extension reads them again in the player's own
+  frame, from what the browser just got, and hands them to DDM with the stream, so such a video
+  still downloads.
+- **More players found:** a player whose page's service worker loads its stream, and a player in
+  an inline frame or a `blob:` frame, get the button with their stream.
+- **The button over videos shows sooner:** from the moment the page starts, without waiting for
+  the rest of it, and over a smaller player (from 128 × 72) once its stream is known.
+- **Alt and Ctrl+Alt count for buttons too:** a download that a button, a form or a page's
+  script starts follows the keys you hold as you press it, as a link's does.
+- **A page your browser prepares in the background** no longer replaces what the visible page's
+  players loaded.
 
 ### Windows like IDM's
 

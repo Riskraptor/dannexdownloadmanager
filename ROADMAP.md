@@ -230,6 +230,12 @@ These ship in a later version, when they're ready.
 - ✅ Faster checks of every change: all the tests at once, each in its own process; only the
   checks a change needs, on GitHub and on a contributor's computer (`tools/dev/check.ps1`); kept
   builds of the libraries that GitHub no longer throws away
+- ✅ The browser extension catches more, sooner: what the browser's own request carried (its
+  cookies as sent, a site's token, the page's origin, a player's posted form) goes with the stream
+  or the file; playlists read again in the player's own frame, so one a site answers once still
+  downloads; a service worker's requests counted for their tab; players in inline and `blob:`
+  frames; the button shown from the page's start; Alt and Ctrl+Alt for a button's or a script's
+  download; a page prepared in the background no longer replaces the visible page's streams
 
 ### Being built
 
