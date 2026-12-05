@@ -2,7 +2,8 @@
 //!
 //! `MDM_YTDLP=<yt-dlp> MDM_VIDEO_URLS="<page> <page>" cargo test -p mdm-tools --test real_video
 //! -- --ignored --nocapture` (`MDM_YTDLP_ARGS`: more arguments for its look-up, a JavaScript
-//! runtime; `MDM_VIDEO_SECS`: how long each quality downloads, 20 s by default).
+//! runtime; `MDM_VIDEO_SECS`: how long each quality downloads, 20 s by default;
+//! `MDM_VIDEO_PAGES`: a folder where each look-up is kept and taken again by the next run).
 //!
 //! The page is looked up once, as the quality menu does; each quality is then picked with that
 //! look-up at hand (`Preloaded`), downloaded by DDM's engine for a while, and stopped. Said for
@@ -48,20 +49,39 @@ fn every_quality_starts() {
         .join("ddm-no-ffmpeg")
         .join("ffmpeg.exe");
     let mut failed = Vec::new();
+    // Where each page's look-up is kept for a later run (`MDM_VIDEO_PAGES`, a folder outside the
+    // project: its links are signed): runs compared see the same page, the site asked once.
+    let pages = std::env::var_os("MDM_VIDEO_PAGES").map(std::path::PathBuf::from);
     for url in urls.split_whitespace() {
         let t = Instant::now();
-        let mut cmd = std::process::Command::new(&exe);
-        cmd.args(["--ignore-config", "-J", "--no-playlist", "--no-warnings"])
-            .args(&extra)
-            .arg(url);
-        let out = cmd.output().expect("the helper ran");
-        assert!(
-            out.status.success(),
-            "{}",
-            String::from_utf8_lossy(&out.stderr)
-        );
+        let kept = pages.as_ref().map(|d| {
+            let name: String = url
+                .chars()
+                .map(|c| if c.is_ascii_alphanumeric() { c } else { '_' })
+                .collect();
+            d.join(format!("{name}.json"))
+        });
+        let stdout = match kept.as_ref().and_then(|k| std::fs::read(k).ok()) {
+            Some(json) => json,
+            None => {
+                let mut cmd = std::process::Command::new(&exe);
+                cmd.args(["--ignore-config", "-J", "--no-playlist", "--no-warnings"])
+                    .args(&extra)
+                    .arg(url);
+                let out = cmd.output().expect("the helper ran");
+                assert!(
+                    out.status.success(),
+                    "{}",
+                    String::from_utf8_lossy(&out.stderr)
+                );
+                if let Some(k) = &kept {
+                    std::fs::write(k, &out.stdout).expect("the page kept");
+                }
+                out.stdout
+            }
+        };
         let looked = t.elapsed();
-        let video = mdm_tools::resolve::parse(&out.stdout).expect("a video");
+        let video = mdm_tools::resolve::parse(&stdout).expect("a video");
         let choices = mdm_tools::resolve::choices(&video, true);
         println!(
             "{url}: looked up in {} ms, {} qualities",
@@ -74,7 +94,7 @@ fn every_quality_starts() {
         {
             let dir = tempfile::tempdir().unwrap();
             let slot = InfoSlot::new(Instant::now());
-            slot.fill(out.stdout.clone(), false);
+            slot.fill(stdout.clone(), false);
             let menu = Preloaded {
                 slot,
                 selector: c.selector.clone(),
