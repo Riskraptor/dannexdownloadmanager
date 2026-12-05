@@ -171,7 +171,12 @@ GET /tube/_stream?id=ID&PARAMS   a streaming site's player page, answered once (
     ext=jpg|png|html|ts, prefix=png|jpg (a picture's header before each piece), outage=N:SECS
     (from the first ask for piece N, SECS s of dropped answers, logged fault:network-down),
     bad=N (piece N's first answer an HTML page), expire=SECS (pieces' addresses 403 after),
-    once=0, manifest_once=1, aes=1, key_once=1, slow_ms=N (src/tube.rs)
+    once=0, manifest_once=1, aes=1, key_once=1, slow_ms=N, auth=TOKEN (the playlists and key
+    answer only Authorization: Bearer TOKEN, which the page's player sends) (src/tube.rs)
+GET /catch/sw?manifest=PATH  a player whose requests go through the page's service worker
+    (/catch/sw.js): the browser sees them with no tab
+GET /catch/srcdoc?manifest=PATH  a player in an inline frame (about:srcdoc)
+GET /catch/button?file=PATH  a button whose script starts the download of PATH (src/catch.rs)
 
 GOOGLE DRIVE  a fake one for the engine's tests, on Google's host names (resolve
     drive.google.com, drive.usercontent.google.com, docs.google.com, accounts.google.com and

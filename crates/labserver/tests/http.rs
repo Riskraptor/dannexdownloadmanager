@@ -632,6 +632,69 @@ async fn form_page_posts_to_form() {
     assert!(page.contains("<button id=submit-multipart>"));
 }
 
+/// The pages of what an extension must catch (`/catch`), and the tube's stream behind a token:
+/// its playlists and key answer only the token, kept by no cache; its pieces answer anyone.
+#[tokio::test]
+async fn catch_pages_and_a_token_stream() {
+    let s = server("").await;
+    let (_, page) = text(&s, "/catch/sw?manifest=%2Fhls%2Fmaster.m3u8").await;
+    assert!(page.contains("data-worker=/catch/sw.js data-stream=\"/hls/master.m3u8\""));
+    let (h, worker) = text(&s, "/catch/sw.js").await;
+    assert!(
+        h["content-type"]
+            .to_str()
+            .unwrap()
+            .starts_with("text/javascript")
+    );
+    assert!(worker.contains("respondWith(fetch(e.request))"));
+    let (_, page) = text(&s, "/catch/srcdoc?manifest=%2Fhls%2Fmaster.m3u8").await;
+    assert!(page.contains("<iframe id=frame") && page.contains("srcdoc=\""));
+    assert!(page.contains("data-manifest=&quot;/hls/master.m3u8&quot;"));
+    let (_, page) = text(&s, "/catch/button?file=%2Fgen%2F1M%2Fx.zip").await;
+    assert!(page.contains("<button id=get") && page.contains("data-file=\"/gen/1M/x.zip\""));
+    let (_, script) = text(&s, "/assets/catch.js").await;
+    assert!(script.contains("serviceWorker.register"));
+    // Only an address on the lab itself.
+    for bad in [
+        "/catch/button?file=%2F%2Fother.example%2Fx",
+        "/catch/sw",
+        "/catch/srcdoc?manifest=x",
+    ] {
+        let r = reqwest::get(s.url(bad)).await.unwrap();
+        assert_eq!(r.status(), 400, "{bad}");
+    }
+
+    let q = "pieces=3&aes=1&ext=ts&auth=lab42";
+    let (_, page) = text(&s, &format!("/tube/_stream?id=tok&{q}")).await;
+    assert!(page.contains(" data-auth=lab42>"));
+    let client = reqwest::Client::new();
+    let get = |path: String, token: Option<&str>| {
+        let mut r = client.get(s.url(&path));
+        if let Some(t) = token {
+            r = r.header("authorization", format!("Bearer {t}"));
+        }
+        r.send()
+    };
+    for file in ["index.m3u8", "video.m3u8", "key.bin"] {
+        let path = format!("/tube/tok/{file}?{q}");
+        assert_eq!(
+            get(path.clone(), None).await.unwrap().status(),
+            401,
+            "{file}"
+        );
+        assert_eq!(
+            get(path.clone(), Some("other")).await.unwrap().status(),
+            401,
+            "{file}"
+        );
+        let r = get(path, Some("lab42")).await.unwrap();
+        assert_eq!(r.status(), 200, "{file}");
+        assert_eq!(r.headers()["cache-control"], "no-store", "{file}");
+    }
+    let piece = get(format!("/tube/tok/s_0.ts?{q}"), None).await.unwrap();
+    assert_eq!(piece.status(), 200);
+}
+
 #[tokio::test]
 async fn hls_and_dash() {
     let s = server("").await;

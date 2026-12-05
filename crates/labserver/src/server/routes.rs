@@ -27,6 +27,11 @@ pub(super) fn routes(shared: &Arc<Shared>) -> Router {
         // A streaming site's one-time page and its disguised stream (`tube`).
         .route("/tube/_stream", get(tube::page))
         .route("/tube/{id}/{file}", get(tube::file))
+        // What a browser's extension must catch as the browser does (`catch`).
+        .route("/catch/sw", get(crate::catch::worker_page))
+        .route("/catch/sw.js", get(crate::catch::worker))
+        .route("/catch/srcdoc", get(crate::catch::srcdoc_page))
+        .route("/catch/button", get(crate::catch::button_page))
         // A small web site for the site grabber's tests (`site`).
         .route("/robots.txt", get(crate::site::robots))
         .route("/site/", get(crate::site::index))
