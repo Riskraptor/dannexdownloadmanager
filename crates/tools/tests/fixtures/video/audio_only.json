@@ -1,0 +1,113 @@
+{
+ "id": "song1",
+ "title": "Song",
+ "ext": "opus",
+ "duration": 180.0,
+ "extractor": "generic",
+ "extractor_key": "Generic",
+ "webpage_url": "https://snd.example/song1",
+ "formats": [
+  {
+   "format_id": "mp3-128",
+   "ext": "mp3",
+   "vcodec": "none",
+   "acodec": "mp3",
+   "abr": 128,
+   "url": "https://snd.example/mp3-128.mp3",
+   "protocol": "https",
+   "filesize": 2880000,
+   "audio_ext": "mp3",
+   "video_ext": "none",
+   "vbr": 0,
+   "tbr": 128,
+   "resolution": "audio only",
+   "aspect_ratio": null,
+   "http_headers": {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Safari/537.36",
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    "Accept-Language": "en-us,en;q=0.5",
+    "Sec-Fetch-Mode": "navigate"
+   },
+   "format": "mp3-128 - audio only"
+  },
+  {
+   "format_id": "opus-160",
+   "ext": "opus",
+   "vcodec": "none",
+   "acodec": "opus",
+   "abr": 160,
+   "url": "https://snd.example/opus-160.opus",
+   "protocol": "https",
+   "filesize": 3600000,
+   "audio_ext": "opus",
+   "video_ext": "none",
+   "vbr": 0,
+   "tbr": 160,
+   "resolution": "audio only",
+   "aspect_ratio": null,
+   "http_headers": {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Safari/537.36",
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    "Accept-Language": "en-us,en;q=0.5",
+    "Sec-Fetch-Mode": "navigate"
+   },
+   "format": "opus-160 - audio only"
+  }
+ ],
+ "_type": "video",
+ "playlist": null,
+ "playlist_index": null,
+ "display_id": "song1",
+ "fulltitle": "Song",
+ "duration_string": "3:00",
+ "release_year": null,
+ "requested_subtitles": null,
+ "_has_drm": null,
+ "requested_downloads": [
+  {
+   "ext": "opus",
+   "format_id": "opus-160",
+   "vcodec": "none",
+   "acodec": "opus",
+   "abr": 160,
+   "url": "https://snd.example/opus-160.opus",
+   "protocol": "https",
+   "filesize": 3600000,
+   "audio_ext": "opus",
+   "video_ext": "none",
+   "vbr": 0,
+   "tbr": 160,
+   "resolution": "audio only",
+   "http_headers": {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Safari/537.36",
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    "Accept-Language": "en-us,en;q=0.5",
+    "Sec-Fetch-Mode": "navigate"
+   },
+   "format": "opus-160 - audio only",
+   "_filename": "Song [song1].opus",
+   "filename": "Song [song1].opus",
+   "__write_download_archive": false
+  }
+ ],
+ "format_id": "opus-160",
+ "vcodec": "none",
+ "acodec": "opus",
+ "abr": 160,
+ "url": "https://snd.example/opus-160.opus",
+ "protocol": "https",
+ "filesize": 3600000,
+ "audio_ext": "opus",
+ "video_ext": "none",
+ "vbr": 0,
+ "tbr": 160,
+ "resolution": "audio only",
+ "aspect_ratio": null,
+ "http_headers": {
+  "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Safari/537.36",
+  "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+  "Accept-Language": "en-us,en;q=0.5",
+  "Sec-Fetch-Mode": "navigate"
+ },
+ "format": "opus-160 - audio only"
+}

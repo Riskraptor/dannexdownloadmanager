@@ -1,0 +1,43 @@
+{
+ "id": "movie",
+ "title": "movie",
+ "ext": "mp4",
+ "extractor": "generic",
+ "extractor_key": "Generic",
+ "webpage_url": "https://files.example/movie.mp4",
+ "url": "https://files.example/movie.mp4",
+ "direct": true,
+ "http_headers": {
+  "User-Agent": "Mozilla/5.0",
+  "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+  "Accept-Language": "en-us,en;q=0.5",
+  "Sec-Fetch-Mode": "navigate"
+ },
+ "_type": "video",
+ "playlist": null,
+ "playlist_index": null,
+ "display_id": "movie",
+ "fulltitle": "movie",
+ "release_year": null,
+ "requested_subtitles": null,
+ "_has_drm": null,
+ "protocol": "https",
+ "video_ext": "mp4",
+ "audio_ext": "none",
+ "vbr": null,
+ "abr": null,
+ "tbr": null,
+ "resolution": null,
+ "dynamic_range": "SDR",
+ "aspect_ratio": null,
+ "filesize_approx": null,
+ "format_id": "0",
+ "format": "0 - unknown",
+ "requested_downloads": [
+  {
+   "_filename": "movie [movie].mp4",
+   "filename": "movie [movie].mp4",
+   "__write_download_archive": false
+  }
+ ]
+}

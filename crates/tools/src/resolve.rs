@@ -12,6 +12,7 @@ mod audio;
 mod info;
 mod lookup;
 mod offer;
+mod select;
 mod subtitles;
 #[cfg(test)]
 mod tests;
@@ -20,6 +21,7 @@ pub use self::audio::*;
 pub use self::info::*;
 pub use self::lookup::*;
 pub use self::offer::*;
+pub use self::select::*;
 pub use self::subtitles::*;
 
 #[derive(Clone, Debug, PartialEq)]
