@@ -257,7 +257,10 @@ impl App {
                 it.last_try
                     .as_deref()
                     .map_or(String::new(), model::date_text),
-                it.error.clone().unwrap_or_else(|| it.description.clone()),
+                it.error
+                    .as_deref()
+                    .map(|e| mdm_tools::words::own(e).into_owned())
+                    .unwrap_or_else(|| it.description.clone()),
                 it.added.as_deref().map_or(String::new(), model::date_text),
                 // A torrent through a debrid account is a torrent too (#44).
                 if it.torrent.is_some() || it.remote.is_some() {

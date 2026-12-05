@@ -64,7 +64,10 @@ impl Progress {
                 &[(
                     "error",
                     // i18n: the reason a download failed is not known
-                    item.error.as_deref().unwrap_or(crate::i18n::t("unknown")),
+                    &item
+                        .error
+                        .as_deref()
+                        .map_or(crate::i18n::t("unknown").into(), mdm_tools::words::own),
                 )],
             ),
         };

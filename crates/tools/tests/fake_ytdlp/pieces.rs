@@ -175,7 +175,7 @@ pub(super) fn pieces_checks(
         assert!(
             log.iter()
                 .any(|t| t
-                    == "yt-dlp downloads this video itself: the stream's key was refused to DDM"),
+                    == "This video is downloaded without DDM's own downloader: the stream's key was refused to DDM"),
             "{log:?}"
         );
         let left: Vec<String> = std::fs::read_dir(out.path())

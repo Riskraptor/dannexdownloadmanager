@@ -104,14 +104,14 @@ impl OptionsDialog {
     /// profile (a name, or a folder: a Chromium fork's).
     pub(super) fn video_cookies(&mut self, ui: &mut Ui, o: Pos2) {
         let p = ui.painter().clone();
-        // i18n: Options → Sites Logins: group box title: yt-dlp signs in to video sites with a browser's cookies
+        // i18n: Options → Sites Logins: group box title: DDM signs in to video sites with a browser's cookies
         group(ui, o, 16.0, 270.0, 392.0, 130.0, "Cookies for video sites");
         let browsers = mdm_tools::proc::cookie_browsers();
         let at = self.cookie_browser.min(browsers.len() - 1);
         let on = !self.s.video_cookies.is_empty();
         // i18n: Options → Sites Logins → Cookies for video sites: the tooltip of its choices
         let tip = crate::i18n::t(
-            "yt-dlp signs in to video sites with this browser's cookies, read from its files on this computer only. Used when the browser's extension didn't pass the page's own: a pasted address, a playlist.",
+            "DDM signs in to video sites with this browser's cookies, read from its files on this computer only. Used when the browser's extension didn't pass the page's own: a pasted address, a playlist.",
         );
         // i18n: Options → Sites Logins → Cookies for video sites: don't read any browser's cookies (the default)
         let off =

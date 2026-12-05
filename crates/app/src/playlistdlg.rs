@@ -237,7 +237,7 @@ impl PlaylistView {
                 self.more = false;
                 self.error = None;
             }
-            Err(e) => self.error = Some(e.to_string()),
+            Err(e) => self.error = Some(mdm_tools::words::own(&e.to_string()).into_owned()),
         }
     }
 
@@ -279,11 +279,14 @@ impl PlaylistView {
             self.error = match p.error {
                 // What was listed stays; where it stopped and why is said, never silently.
                 Some(e) if n > 0 => Some(crate::i18n::fmt(
-                    // i18n: in Download video, yt-dlp stopped part-way through a playlist; {n} = how many were listed, {error} = why
+                    // i18n: in Download video, DDM stopped part-way through a playlist; {n} = how many were listed, {error} = why
                     crate::i18n::t("Listing stopped after {n} videos: {error}"),
-                    &[("n", &crate::i18n::integer(n as u64)), ("error", &e)],
+                    &[
+                        ("n", &crate::i18n::integer(n as u64)),
+                        ("error", &mdm_tools::words::own(&e)),
+                    ],
                 )),
-                Some(e) => Some(e),
+                Some(e) => Some(mdm_tools::words::own(&e).into_owned()),
                 // i18n: in Download video, a playlist or channel that lists no video
                 None if n == 0 => Some(crate::i18n::t("This list has no videos").into()),
                 None => None,

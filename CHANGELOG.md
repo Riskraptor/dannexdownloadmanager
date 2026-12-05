@@ -245,6 +245,14 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
   people signed in see it, and where to fix that on the computer; it was deleted; it holds no
   photo or video; the site turned DDM away for now; the site was too slow), with **Try again** and
   **Open post**. Before, a post with nothing to save looked sent and then nothing happened.
+- **Everything says DDM:** the windows, a download's log and its errors no longer name the
+  programs DDM uses behind the scenes for video pages, galleries and conversions. **Helpers**
+  lists them by what they do (**Videos from pages**, **Joining and converting**, **Galleries**),
+  File Properties shows a video's site alone, and their own messages come in DDM's words, without
+  their web pages or command-line options. The help pages and the website say DDM too, and the
+  command line installs them with `install-video-helper`, `install-join-helper` and
+  `install-gallery-helper` (the old names still work). On Linux and macOS, the notes that say
+  which free package to install still name it.
 
 ### Remote
 
@@ -384,8 +392,8 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 
 ### Videos
 
-- **Streaming videos without yt-dlp:** DDM reads a page player's stream (HLS, DASH) and downloads
-  it itself. The button's menu has its qualities at once.
+- **Streams read by DDM itself:** DDM reads a page player's stream (HLS, DASH) and downloads it
+  directly. The button's menu has its qualities at once.
 - **Streams that never give up:** the network is waited for, a resume goes on with the stream it
   had, and every failure is said in plain words.
 - **"Finishing..."** while a video is joined or made an MP3, not a stuck 99.90%. YouTube's

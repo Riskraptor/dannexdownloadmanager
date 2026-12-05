@@ -66,7 +66,8 @@ arrive) and the chapters, and each button says what it does when you point at it
 ## Pictures
 
 Each video shows a frame from a tenth of the way in, and each album its cover, made in the
-background with ffmpeg (DDM's own on Windows; on Linux and macOS, your system's) and kept in DDM's
-data folder (`library\thumbs`). Until then, or without ffmpeg, a tile shows its file type's icon.
+background by the joining and converting helper (DDM's own on Windows; on Linux and macOS, your
+system's) and kept in DDM's data folder (`library\thumbs`). Until then, or without that helper, a
+tile shows its file type's icon.
 
 Files you moved or deleted leave the Library by themselves.

@@ -174,13 +174,13 @@ fn direct(
     }
     let streams = saved.streams.len();
     let how = match &saved.finish {
-        crate::direct::Finish::Merge => "its picture and its sound joined by ffmpeg",
-        crate::direct::Finish::Convert(_) => "its sound converted by ffmpeg",
+        crate::direct::Finish::Merge => "its picture and its sound joined",
+        crate::direct::Finish::Convert(_) => "its sound converted",
         crate::direct::Finish::One => "one stream",
     };
     note(
         progress,
-        format!("Read by DDM itself, no yt-dlp: {streams} stream(s), {how}"),
+        format!("Read by DDM itself: {streams} stream(s), {how}"),
     );
     let relink = crate::direct::relinker(again);
     let ran = crate::direct::run_saved(
@@ -228,7 +228,7 @@ fn end_with(ran: Ran, progress: &Mutex<Progress>) {
             p.state = State::Failed(e);
         }
         Ran::Helper(h) => {
-            let e = format!("yt-dlp would have to download it: {}", h.english());
+            let e = format!("DDM's own downloader can't take it: {}", h.english());
             p.failure = Some(Failure::Tool(e.clone()));
             p.state = State::Failed(e);
         }

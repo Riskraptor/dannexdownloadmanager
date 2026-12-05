@@ -2,12 +2,12 @@
 
 Paste or share the link to a post on a social site, and DDM saves what is in it: the photos, the videos, or both. A Facebook post with three photos and a video gives four files, an Instagram carousel each of its slides, a post on X its four pictures, a TikTok photo slideshow its photos and its sound. A post that holds a single video goes on to the usual video window, a single photo to the usual Download File Info.
 
-DDM reads the post with its two helpers at once: [yt-dlp](video.md#yt-dlp-and-ffmpeg) for the videos (in the quality you choose, sound and picture joined) and [gallery-dl](galleries.md) for the photos. Both come with DDM: it gets gallery-dl the first time a post needs it, by itself.
+DDM reads the post with its two helpers at once: [the video helper](video.md#the-video-tools) for the videos (in the quality you choose, sound and picture joined) and [the gallery helper](galleries.md) for the photos. Both come with DDM: it gets the gallery helper the first time a post needs it, by itself.
 
 ## Download a post
 
 1. Click **Add URL** and paste the post's address, for example `https://x.com/someone/status/1800000000000000000`. The same happens when the link comes from the browser (**Download with DDM** on a link to a post, the button over a video in a post), from the command line, or from your phone (below).
-2. **Download a post** opens and says "Looking for the post's photos and videos...". The first time, it may say "Getting ready..." while it gets gallery-dl.
+2. **Download a post** opens and says "Looking for the post's photos and videos...". The first time, it may say "Getting ready..." while it gets the gallery helper.
 3. What the post holds decides what comes next:
    - **One video**: the [video window](video.md#choose-the-quality) opens for it, as for any video's page, with its qualities.
    - **One photo**: **Download File Info** opens for it, as for any file, named after the post.
@@ -41,7 +41,7 @@ Apps hand out short links to posts: `facebook.com/share/p/…`, `fb.watch/…`, 
 
 ## What was tested
 
-Real public posts, read with yt-dlp 2026.11.23 and gallery-dl 1.32.22 on 2026-12-05, without signing in. Sites change; a newer helper usually follows them.
+Real public posts, read with the video helper 2026.11.23 and the gallery helper 1.32.22 on 2026-12-05, without signing in. Sites change; a newer helper usually follows them.
 
 | Site | Post | Result |
 |---|---|---|

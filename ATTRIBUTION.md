@@ -61,7 +61,7 @@ exchange and the ranking are DDM's own. The Search node's magnifying glass
 ## Dannex Player
 
 The Dannex Player (Play, Watch now) is [mpv](https://mpv.io/), by the mpv, MPlayer and mplayer2
-projects (GNU GPL 2.0 or later; its builds also LGPL 2.1 or later parts, FFmpeg's among them),
+projects (GNU GPL 2.0 or later; its builds also contain LGPL 2.1 or later parts),
 run as a separate program with DDM's own settings. It is neither bundled nor linked: on Windows
 and macOS DDM downloads the official build from
 [mpv's own releases](https://github.com/mpv-player/mpv/releases) when the player is first wanted,

@@ -20,8 +20,9 @@ impl PlaylistInfo {
     pub(super) async fn run(self, json: bool) -> anyhow::Result<()> {
         let PlaylistInfo { url, from, count } = self;
         let dir = mdm_tools::tools_dir().ok_or_else(|| anyhow::anyhow!("no data folder"))?;
-        let tool = mdm_tools::installed(&dir)
-            .ok_or_else(|| anyhow::anyhow!("yt-dlp is not installed (install-ytdlp)"))?;
+        let tool = mdm_tools::installed(&dir).ok_or_else(|| {
+            anyhow::anyhow!("DDM can't download videos yet (install-video-helper)")
+        })?;
         let to = count.map(|c| from + c.max(1) - 1);
         let listing =
             mdm_tools::playlist::Listing::start(&tool.exe, &url, &Default::default(), from, to)?;
@@ -102,8 +103,9 @@ impl PlaylistGet {
             count,
         } = self;
         let dir = mdm_tools::tools_dir().ok_or_else(|| anyhow::anyhow!("no data folder"))?;
-        let tool = mdm_tools::installed(&dir)
-            .ok_or_else(|| anyhow::anyhow!("yt-dlp is not installed (install-ytdlp)"))?;
+        let tool = mdm_tools::installed(&dir).ok_or_else(|| {
+            anyhow::anyhow!("DDM can't download videos yet (install-video-helper)")
+        })?;
         let ffmpeg = mdm_tools::ffmpeg::installed(&dir).map(|f| f.exe);
         let to = count.map(|c| from + c.max(1) - 1);
         let listing =
@@ -167,10 +169,15 @@ impl PlaylistGet {
                     failed += 1;
                     if json {
                         emit(
-                            json!({ "event": "failed", "index": e.index, "error": format!("{other:?}") }),
+                            json!({ "event": "failed", "index": e.index, "error": mdm_tools::words::own(&format!("{other:?}")) }),
                         );
                     } else {
-                        println!("[{}/{n}] failed: {} ({other:?})", i + 1, e.title);
+                        println!(
+                            "[{}/{n}] failed: {} ({})",
+                            i + 1,
+                            e.title,
+                            mdm_tools::words::own(&format!("{other:?}"))
+                        );
                     }
                 }
             }

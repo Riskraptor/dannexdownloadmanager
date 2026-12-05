@@ -102,7 +102,7 @@ impl App {
         }
         if item.video.is_some() || item.gallery.is_some() {
             if let Some(item) = self.item(id) {
-                // i18n: event log entry: Refresh download address on a video or gallery: its page is looked up again (yt-dlp, gallery-dl) for today's addresses as it starts
+                // i18n: event log entry: Refresh download address on a video or gallery: its page is looked up again by DDM's helpers for today's addresses as it starts
                 item.note(crate::i18n::t(
                     "Looking the page up again for a new address",
                 ));

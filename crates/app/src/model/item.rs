@@ -275,7 +275,8 @@ impl Item {
                 let t = crate::clock::local_at(*at)
                     .map(|t| when_text(t.naive_local()))
                     .unwrap_or_default();
-                format!("{t}  {text}")
+                // A helper's words in DDM's name (mdm_tools::words), never its own.
+                format!("{t}  {}", mdm_tools::words::own(text))
             })
             .collect::<Vec<_>>()
             .join("\n")
@@ -501,6 +502,11 @@ impl Item {
             Some(_) => self.snap.as_ref()?.at_service.clone()?,
             None => return None,
         };
+        // A video's or a gallery's page looked up again for its stream's new address: DDM's
+        // own work, never a helper named (mdm_tools::words).
+        if self.video.is_some() || self.gallery.is_some() {
+            return Some(crate::i18n::t("Looking the page up again for a new address").into());
+        }
         let service = service.as_str();
         Some(crate::i18n::fmt(
             // i18n: a torrent's status while the user's debrid service downloads it, before DDM gets its files; {service} the service ("Real-Debrid"), {percent} how far it is ("45%")

@@ -101,7 +101,7 @@ pub(super) fn engine_checks(me: &Path) {
     assert!(most >= 2, "several connections: {most}: {log:?}");
     assert!(
         log.iter()
-            .any(|t| t == "yt-dlp's address for format 137: from 127.0.0.1"),
+            .any(|t| t == "New address for format 137: from 127.0.0.1"),
         "{log:?}"
     );
     rt.block_on(lab.settled());
@@ -187,7 +187,7 @@ pub(super) fn engine_checks(me: &Path) {
     );
     assert!(
         log.iter()
-            .any(|t| t == "Asking yt-dlp for a new address for format 137"),
+            .any(|t| t == "Looking the page up again for format 137"),
         "{log:?}"
     );
 
@@ -208,7 +208,8 @@ pub(super) fn engine_checks(me: &Path) {
     );
     assert!(
         log.iter()
-            .any(|t| t == "yt-dlp downloads this video itself: its protocol (rtmp)"),
+            .any(|t| t
+                == "This video is downloaded without DDM's own downloader: its protocol (rtmp)"),
         "{log:?}"
     );
     pieces_checks(me, &rt, &lab, &engine, &expected_audio());

@@ -13,8 +13,8 @@ What matters most here:
 - **The browser host and the command channel.** Downloads handed over by the browser extension
   go through the native messaging host (`crates/nmhost`), which only answers DDM's own extension,
   and the running app listens only on `127.0.0.1` with a random token (`crates/ipc`).
-- **Helpers downloaded at run time.** yt-dlp is checked against its developers' signing key and
-  ffmpeg against its published checksums before either runs (`crates/tools`).
+- **Helpers downloaded at run time.** Each helper program is checked against its publisher's
+  signing key or published checksums before it runs (`crates/tools`).
 - **Files written to disk.** Downloaded names are sanitised before they become paths
   (`crates/engine/src/naming.rs`).
 

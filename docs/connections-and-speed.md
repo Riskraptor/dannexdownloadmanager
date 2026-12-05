@@ -50,7 +50,7 @@ How DDM knows:
 - **A server on your computer or your local network** shows as such, with no flag.
 - **Through a proxy**, DDM only sees the proxy, so it says **through a proxy** (with the proxy's country when it knows it) instead of guessing the server's. A VPN that works at the system level can't be seen: the country is then the server's, but the time includes the VPN's detour.
 - **A content delivery network** (Cloudflare, Amazon CloudFront, Fastly, Akamai and others) serves a file from a server near you, not from the site owner's. The tooltip says so: the place is the network's server, not where the site is.
-- Torrents, videos and galleries have no single server of DDM's own (peers, or yt-dlp's and gallery-dl's), so their windows don't show one. **Properties** says where they come from instead: a video's or a gallery's site and the program that reads it (**youtube.com, through yt-dlp**), or **BitTorrent peers**.
+- Torrents, videos and galleries have no single server of DDM's own (peers, or DDM's helper programs'), so their windows don't show one. **Properties** says where they come from instead: a video's or a gallery's site (**youtube.com**), or **BitTorrent peers**.
 
 **Properties** keeps what the last run saw, so a finished download still shows where it came from. A download that hasn't run yet has no **Server** line.
 

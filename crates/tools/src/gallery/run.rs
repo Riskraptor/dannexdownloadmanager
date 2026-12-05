@@ -147,7 +147,7 @@ impl Run {
         sh.files.by_gallery_dl += 1;
         if sh.left.len() < NOTED {
             sh.note(format!(
-                "{}: gallery-dl downloads it itself ({})",
+                "{}: the helper program downloads it itself ({})",
                 file_name(&path),
                 why.english()
             ));
@@ -192,7 +192,7 @@ impl Run {
             sh.files = Files::default();
             sh.left.clear();
             return Listing::Unable(format!(
-                "This gallery-dl can't list the files for DDM's downloader ({said}): it downloads them itself"
+                "The files can't be listed for DDM's downloader ({said}): the helper program downloads them itself"
             ));
         }
         // It printed the files it would save, but none's address: it downloads them itself.
@@ -200,7 +200,7 @@ impl Run {
             sh.files = Files::default();
             sh.left.clear();
             return Listing::Unable(
-                "gallery-dl listed no addresses for DDM's downloader: it downloads the files itself"
+                "No address was listed for DDM's downloader: the helper program downloads the files itself"
                     .into(),
             );
         }
@@ -209,7 +209,7 @@ impl Run {
         }
         let left = sh.listed_note();
         let failure = (code != Some(0)).then(|| {
-            sh.note(format!("gallery-dl couldn't list every file: {said}"));
+            sh.note(format!("Not every file could be listed: {said}"));
             said
         });
         Listing::Done { left, failure }
@@ -417,12 +417,12 @@ impl Run {
             .count();
         let line = if listed && by_helper > 0 {
             format!(
-                "Saved {saved} files ({there} already there); gallery-dl downloaded {by_helper} of them itself"
+                "Saved {saved} files ({there} already there); the helper program downloaded {by_helper} of them itself"
             )
         } else if listed {
             format!("Saved {saved} files ({there} already there)")
         } else {
-            format!("gallery-dl saved {saved} files ({there} already there)")
+            format!("The helper program saved {saved} files ({there} already there)")
         };
         sh.note(line);
         let failure = failure

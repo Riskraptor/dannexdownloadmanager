@@ -123,9 +123,10 @@ a download that needs you to be signed in to a site stays with this computer.
 
 ## What a server doesn't do
 
-- Video pages need yt-dlp, which DDM downloads by itself into its data folder once it is online
-  (checked as on a desktop); ffmpeg, for the best qualities, isn't in the image. Image galleries
-  need gallery-dl, which the image doesn't include.
+- Video pages need DDM's video helper, which DDM downloads by itself into its data folder once it
+  is online (checked as on a desktop); the helper that joins picture and sound, for the best
+  qualities, isn't in the image. Image galleries need DDM's gallery helper, which the image
+  doesn't include.
 - Nothing opens a window: a download that would ask a question (a duplicate, files already
   there) takes the choice set in the settings, or isn't added.
 - Don't publish the port on the internet; reach your home network through a VPN instead.

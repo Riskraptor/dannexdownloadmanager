@@ -44,6 +44,5 @@ The [command line guide](command-line.md) lists everything `get` takes.
 ## DDM checks its own downloads too
 
 The same care goes into what DDM fetches for itself. The helpers it can install for videos are
-verified before they run: yt-dlp against its developers' signing key, ffmpeg against its
-published checksums. DDM's own updates install only files listed in a checksum list signed with
+verified before they run, against their publishers' signing keys or published checksums. DDM's own updates install only files listed in a checksum list signed with
 DDM's release key, which every release carries.

@@ -30,7 +30,8 @@ impl GalleryLink {
 
 impl Unlocker for GalleryLink {
     fn name(&self) -> &str {
-        "gallery-dl"
+        // Shown in errors and the list's status: DDM's, never the helper's (crate::words).
+        "DDM"
     }
 
     fn unlock<'a>(
@@ -43,7 +44,7 @@ impl Unlocker for GalleryLink {
             match self.first.lock().unwrap().take() {
                 Some(u) => Ok(Some(u)),
                 None => Err(ServiceFault::Other(format!(
-                    "gallery-dl's address for {} stopped working",
+                    "the gallery's address for {} stopped working",
                     self.name
                 ))),
             }
@@ -52,7 +53,7 @@ impl Unlocker for GalleryLink {
 
     fn noted(&self, u: &Unlocked) -> String {
         format!(
-            "gallery-dl's address for {}: from {}",
+            "The gallery's address for {}: from {}",
             self.name,
             u.url.host_str().unwrap_or("?")
         )

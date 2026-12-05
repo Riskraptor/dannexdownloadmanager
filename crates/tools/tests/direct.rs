@@ -195,7 +195,10 @@ fn an_hls_stream_comes_down_with_no_yt_dlp() {
         leftovers(out.path())
     );
     let log = log_of(&p);
-    assert!(log.iter().any(|l| l.contains("no yt-dlp")), "{log:?}");
+    assert!(
+        log.iter().any(|l| l.contains("Read by DDM itself")),
+        "{log:?}"
+    );
     assert!(
         !segs.is_empty()
             && segs
@@ -229,7 +232,7 @@ fn an_hls_stream_comes_down_with_no_yt_dlp() {
             leftovers(out.path())
         );
         assert!(
-            log_of(&p).iter().any(|l| l.contains("joined by ffmpeg")),
+            log_of(&p).iter().any(|l| l.contains("sound joined")),
             "{:?}",
             log_of(&p)
         );

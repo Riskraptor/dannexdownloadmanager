@@ -88,7 +88,7 @@ pub(super) fn run(
             let _ = child.child.wait();
             let _ = reader.join();
             return Err(ConvertError::Failed(
-                "ffmpeg stopped making progress".into(),
+                "the conversion stopped making progress".into(),
             ));
         }
         std::thread::sleep(Duration::from_millis(100));

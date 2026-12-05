@@ -263,7 +263,7 @@ pub(super) fn look_up(
     let out = proc::look_up(exe, &args, url, std::time::Duration::from_secs(90))
         .map_err(|e| e.to_string())?;
     let info = serde_json::from_slice(&out.json)
-        .map_err(|_| "yt-dlp gave no video information".to_owned())?;
+        .map_err(|_| "the page gave no video information".to_owned())?;
     // One video of a post of several: the list yt-dlp gives with that one is the video.
     let info = if crate::post::split_item(url).1.is_some() {
         crate::post::only_item(info)

@@ -358,10 +358,10 @@ try {
       $t = if ($what -like "progress*") { @(Titles $app.Id | Where-Object { $_ -like "*$running*" })[0] }
       if (-not $t) { Write-Warning "${name}: no window"; continue }
     }
-    # Options with one of its dialogs over it (Download panels, Keys, Add browser...): that
-    # dialog is the shot (Options' own window opens first).
+    # Options with one of its dialogs over it (Download panels, Keys, Add browser...), and
+    # Download video with its Helpers: that dialog is the shot (its own window opens first).
     $also = @()
-    if ($what -match '^options:(panels|keys|menu|progress|test|account|pair|addbrowser|socks|virus|dns|login|exception|addresses|lanpair\S*)$') {
+    if ($what -match '^(options:(panels|keys|menu|progress|test|account|pair|addbrowser|socks|virus|dns|login|exception|addresses|lanpair\S*)|video-helpers)$') {
       for ($i = 0; $i -lt 50; $i++) {
         $new = @(Titles $app.Id | Where-Object { $before -notcontains $_ })
         if ($new.Count -ge 2) { break }

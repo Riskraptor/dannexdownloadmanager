@@ -45,8 +45,8 @@ pub struct Command {
     pub referer: Option<String>,
     pub cookies: Option<String>,
     /// From the browser: the same cookies, each with the domain, path and flags the browser
-    /// keeps for it, for yt-dlp's cookie file. yt-dlp may ask another host than the page's (a
-    /// YouTube Music page is looked up on www.youtube.com), and a cookie of `.youtube.com` goes
+    /// keeps for it, for the video look-up's cookie file. The look-up may ask another host than the
+    /// page's (a YouTube Music page is looked up on www.youtube.com), and a cookie of `.youtube.com` goes
     /// there too. An older extension sends `cookies` only.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub cookie_jar: Vec<BrowserCookie>,
@@ -171,11 +171,11 @@ pub struct Command {
     /// page (its address; an embedded player's own).
     pub video_page: Option<String>,
     /// With `video_page`: that address is what the player itself loaded (its stream, or its
-    /// file), not a page. A stream there is read by DDM itself, with no yt-dlp, whatever its
-    /// address looks like (no `.m3u8` or `.mpd` in it).
+    /// file), not a page. A stream there is read by DDM itself, with no helper program, whatever
+    /// its address looks like (no `.m3u8` or `.mpd` in it).
     pub video_src: bool,
-    /// The title of the page the button was clicked on: a video yt-dlp knows only by its address
-    /// is named by it.
+    /// The title of the page the button was clicked on: a video the look-up knows only by its
+    /// address is named by it.
     pub video_title: Option<String>,
     /// Files to play in the Dannex Player (`/play <file>...`, or a video or sound file the
     /// system passes: "Open with", the default player): those given, or one with the rest of its
@@ -183,7 +183,7 @@ pub struct Command {
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub play: Vec<String>,
     /// From the browser's quality menu over a video (the button's click): look this video up
-    /// with yt-dlp, off the window, and answer at once with a token to ask about it
+    /// off the window, and answer at once with a token to ask about it
     /// ([`api::VideoLookupAnswer`], `pending`). The browser's request context (`referer`,
     /// `cookies`, `cookie_jar`, `user_agent`, `private`) goes with it and stays the look-up's.
     pub video_lookup: Option<VideoLookup>,
@@ -283,11 +283,11 @@ pub struct ClickKeys {
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
 #[serde(default)]
 pub struct VideoLookup {
-    /// What yt-dlp looks up: the video's own file or its stream's manifest when the page plays
-    /// one, else the page.
+    /// What is looked up: the video's own file or its stream's manifest when the page plays one,
+    /// else the page.
     pub address: String,
-    /// The title of the page the button was clicked on: a video yt-dlp knows only by its address
-    /// is named by it (as [`Command::video_title`]).
+    /// The title of the page the button was clicked on: a video the look-up knows only by its
+    /// address is named by it (as [`Command::video_title`]).
     pub title: Option<String>,
     /// The browser's cookie store the page is in (Firefox's containers): a choice is only taken
     /// from the same one.
@@ -297,7 +297,7 @@ pub struct VideoLookup {
     /// look-up runs (a click always finds a place), and stopped by [`Command::video_cancel`].
     pub prefetch: bool,
     /// `address` is what the page's player loaded itself (its stream's manifest, its own file),
-    /// not the page: DDM reads a stream itself, with no yt-dlp, when it can.
+    /// not the page: DDM reads a stream itself, with no helper program, when it can.
     pub stream: bool,
 }
 

@@ -21,9 +21,10 @@ The list shows **Converting 45%** while it works, in the background; the downloa
 tooltip) says how it went.
 
 Video is converted on your graphics card when it can (NVIDIA, Intel, AMD, Apple, Windows' own
-encoder), which is several times faster; otherwise on the processor. DDM's own ffmpeg does the
-work; while DDM is still getting it, the conversion waits (**Getting ready...**). On Linux and
-macOS, install ffmpeg with your system's package manager.
+encoder), which is several times faster; otherwise on the processor. DDM's own joining and
+converting helper does the work; while DDM is still getting it, the conversion waits (**Getting
+ready...**). On Linux and macOS, install it with your system's package manager: DDM's note says
+which package when it is missing.
 
 ## Send
 

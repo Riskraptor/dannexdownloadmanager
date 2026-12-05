@@ -1284,7 +1284,7 @@
 #. the trailing ... means it is still going on: keep it
 	Checking for updates...	Checking for updates...
 #. text in gallerydlg.rs
-#. in Download a gallery, while gallery-dl checks the address (offline)
+#. in Download a gallery, while DDM checks the address (offline)
 #. the trailing ... means it is still going on: keep it
 	Checking the address...	Checking the address...
 #. text in the Checksum window
@@ -1323,6 +1323,9 @@
 	Choose a .torrent file	Choose a .torrent file
 #. text in langpick.rs
 	Choose a language	Choose a language
+#. text in helpers.rs
+#. Helpers: file picker title: a program of the person's for one line; {what} = the line's name (Videos from pages, Joining and converting, Galleries)
+	Choose a program: {what}	Choose a program: {what}
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber, first page's explanation
 	Choose a template and the page the grabber starts from.	Choose a template and the page the grabber starts from.
@@ -1364,9 +1367,6 @@
 #. text in the main window (menus, toolbar, Categories pane)
 #. tooltip of the arrow beside the toolbar's Stop Queue button: a menu of the queues to stop
 	Choose the queue to stop	Choose the queue to stop
-#. text in helpers.rs
-#. {name} = a file name (keep the braces as they are)
-	Choose {name}	Choose {name}
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Christmas Island	Christmas Island
@@ -1550,7 +1550,7 @@
 #. a download's log: its file was converted; {target} what to ("MP3 · 320 kbps", "MP4 for phones"), {file} the new file's name
 	Converted to {target}: {file}	Converted to {target}: {file}
 #. text in after.rs
-#. a conversion can't run on Linux and macOS without the system's ffmpeg
+#. a conversion can't run on Linux and macOS without the system's converting package (keep its name as written)
 	Converting needs ffmpeg: install it with your system's package manager	Converting needs ffmpeg: install it with your system's package manager
 #. text in after.rs
 #. a download's status in the list: its file is being converted (to MP3, an MP4 for phones…); {percent} how far, a number
@@ -1563,7 +1563,7 @@
 #. a country's name (where a download's server is)
 	Cook Islands	Cook Islands
 #. group box title in the Options window
-#. Options → Sites Logins: group box title: yt-dlp signs in to video sites with a browser's cookies
+#. Options → Sites Logins: group box title: DDM signs in to video sites with a browser's cookies
 	Cookies for video sites	Cookies for video sites
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: label of the cookies sent to the site (as a browser sends them: name=value; name2=value2)
@@ -1754,11 +1754,20 @@
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. Update now failed (headline); {folder} is DDM's folder, like "C:\\Program Files\\Dannex Download Manager"
 	DDM can't change its folder ({folder}).	DDM can't change its folder ({folder}).
+#. message or event log entry in the main window
+#. a gallery download's error: DDM hasn't got the helper program for galleries yet; Add URL with a gallery's address gets it
+	DDM can't download galleries yet (Add URL with a gallery's address sets it up)	DDM can't download galleries yet (Add URL with a gallery's address sets it up)
+#. message or event log entry in the main window
+#. a video download's error: DDM hasn't got the helper program for videos yet; Tasks → Download video from a page gets it
+	DDM can't download videos yet (Tasks → Download video from a page sets it up)	DDM can't download videos yet (Tasks → Download video from a page sets it up)
 #. text in gallerydlg.rs
 	DDM can't read this address as a gallery. Add it as a file instead (Add URL).	DDM can't read this address as a gallery. Add it as a file instead (Add URL).
 #. text in the Download video window
-#. the Download video window: yt-dlp couldn't read the cookies of the browser chosen in Options (Chrome, Edge...), which holds them while it runs; {browser} = its name
+#. the Download video window: DDM couldn't read the cookies of the browser chosen in Options (Chrome, Edge...), which holds them while it runs; {browser} = its name
 	DDM can't read {browser}'s cookies while {browser} is open. Close {browser} and look the page up again, or choose Firefox in Options → Sites Logins.	DDM can't read {browser}'s cookies while {browser} is open. Close {browser} and look the page up again, or choose Firefox in Options → Sites Logins.
+#. text in errors.rs
+#. Helpers: error: the program the person chose for this line doesn't answer as DDM needs
+	DDM can't use this program for that	DDM can't use this program for that
 #. text in remote.rs
 #. remote control page (on a phone): the address typed isn't one DDM downloads (not http, https, ftp or magnet)
 	DDM cannot download this address.	DDM cannot download this address.
@@ -1778,7 +1787,7 @@
 #. the Download video window, the browser's quality menu and a video's download: a failure DDM can't put in plain words; DDM's log (and the download's own) has the details
 	DDM couldn't read this video. Try again later, or from the Download video button over the video in your browser; the log has the details.	DDM couldn't read this video. Try again later, or from the Download video button over the video in your browser; the log has the details.
 #. text in the Download video window
-#. the Download video window: yt-dlp couldn't read the cookies of the browser chosen in Options; {browser} = its name, {error} = yt-dlp's words
+#. the Download video window: DDM couldn't read the cookies of the browser chosen in Options; {browser} = its name, {error} = why, in English
 #. {error} = an error message (keep the braces as they are)
 	DDM couldn't read {browser}'s cookies: {error}	DDM couldn't read {browser}'s cookies: {error}
 #. text in remote.rs
@@ -1824,6 +1833,9 @@
 #. text in remote.rs
 #. remote control page (on a phone): no pairing code is shown in DDM; "Pair a device" is DDM's button
 	DDM shows no code now. Click Pair a device there first.	DDM shows no code now. Click Pair a device there first.
+#. text in the Options window
+#. Options → Sites Logins → Cookies for video sites: the tooltip of its choices
+	DDM signs in to video sites with this browser's cookies, read from its files on this computer only. Used when the browser's extension didn't pass the page's own: a pasted address, a playlist.	DDM signs in to video sites with this browser's cookies, read from its files on this computer only. Used when the browser's extension didn't pass the page's own: a pasted address, a playlist.
 #. text in extension.rs
 #. a check of Test browser integration: Options → General → Take downloads from web browsers is ticked
 	DDM takes downloads from web browsers	DDM takes downloads from web browsers
@@ -1998,7 +2010,7 @@
 #. {name} = a file name (keep the braces as they are)
 	Download "{name}" again from the start? A finished file is replaced when the new download completes.	Download "{name}" again from the start? A finished file is replaced when the new download completes.
 #. window title in gallerydlg.rs
-#. window title: download an image gallery's files (gallery-dl)
+#. window title: download an image gallery's files
 	Download a gallery	Download a gallery
 #. window title in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
 #. window title: download every photo and video of a social site's post (Facebook, Instagram, X, TikTok…)
@@ -2102,11 +2114,11 @@
 #. the trailing ... means it is still going on: keep it
 	Downloading and verifying the gallery helper...	Downloading and verifying the gallery helper...
 #. text in helpers.rs
-#. Video helpers: DDM's own yt-dlp is being downloaded
+#. Video helpers: DDM's own copy of this helper is being downloaded
 #. the trailing ... means it is still going on: keep it
 	Downloading DDM's own copy...	Downloading DDM's own copy...
 #. text in gallerydlg.rs
-#. in Download a gallery, before gallery-dl is installed
+#. in Download a gallery, before the gallery helper is installed
 	Downloading galleries needs a free helper program (about 23 MB, checked against its signature).	Downloading galleries needs a free helper program (about 23 MB, checked against its signature).
 #. text in gallerydlg.rs
 #. in Download a gallery, on macOS and Linux other than x86-64 (no build to install)
@@ -2648,7 +2660,7 @@
 #. Download video: label before the time the part of the video to save starts at (h:mm:ss); "To" and the end time follow
 	From	From
 #. message or event log entry in the main window
-#. where a download came from, in its log: an image gallery, by gallery-dl
+#. where a download came from, in its log: an image gallery, by DDM's gallery helper
 #. how a download was added (its log): an image gallery's files
 	from a gallery	from a gallery
 #. message or event log entry in the main window
@@ -2662,7 +2674,7 @@
 #. message or event log entry in the main window
 	from a paired phone	from a paired phone
 #. message or event log entry in the main window
-#. where a download came from, in its log: a playlist or channel, by yt-dlp
+#. where a download came from, in its log: a playlist or channel, by DDM's video helper
 #. how a download was added (its log): one video of a playlist or a channel
 	from a playlist	from a playlist
 #. message or event log entry in the main window
@@ -2724,9 +2736,9 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Gabon	Gabon
-#. message or event log entry in the main window
-#. a gallery download's error: the helper program it needs is missing
-	gallery-dl is not installed (Add URL with a gallery's address installs it)	gallery-dl is not installed (Add URL with a gallery's address installs it)
+#. text in helpers.rs
+#. Helpers: the line of the helper program that downloads image galleries
+	Galleries	Galleries
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Gambia	Gambia
@@ -2863,10 +2875,10 @@
 #. noun: button that opens the help
 	Help	Help
 #. window title in helpers.rs
-#. window title: where DDM takes its helper programs (yt-dlp, ffmpeg, gallery-dl) from
+#. window title: where DDM takes its helper programs from (its own copies, or the person's)
 	Helpers	Helpers
 #. button in gallerydlg.rs; button in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...); button in the Download video window
-#. button in Download video: where DDM takes yt-dlp and ffmpeg from
+#. button in Download video: where DDM takes its helper programs from
 #. the trailing ... means it opens a window: keep it
 	Helpers...	Helpers...
 #. text in phones.rs
@@ -3235,6 +3247,9 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Jersey	Jersey
+#. text in helpers.rs
+#. Helpers: the line of the helper program that joins a video's picture and sound, and converts files
+	Joining and converting	Joining and converting
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: status line: DDM is finding its first DHT nodes
 #. the trailing ... means it is still going on: keep it
@@ -3493,7 +3508,7 @@
 #. Options → Remote: label before the choice of the address DDM listens on
 	Listen on:	Listen on:
 #. text in playlistdlg.rs
-#. in Download video, yt-dlp stopped part-way through a playlist; {n} = how many were listed, {error} = why
+#. in Download video, DDM stopped part-way through a playlist; {n} = how many were listed, {error} = why
 #. {n} = a number; {error} = an error message (keep the braces as they are)
 	Listing stopped after {n} videos: {error}	Listing stopped after {n} videos: {error}
 #. text in playlistdlg.rs
@@ -3593,8 +3608,8 @@
 #. text in the Options window
 #. the trailing ... means it is still going on: keep it
 	Looking for your default browser...	Looking for your default browser...
-#. message or event log entry in the main window
-#. event log entry: Refresh download address on a video or gallery: its page is looked up again (yt-dlp, gallery-dl) for today's addresses as it starts
+#. message or event log entry in the main window; text in the download list (sizes, speeds, status)
+#. event log entry: Refresh download address on a video or gallery: its page is looked up again by DDM's helpers for today's addresses as it starts
 	Looking the page up again for a new address	Looking the page up again for a new address
 #. text in the Download video window
 #. the trailing ... means it is still going on: keep it
@@ -4115,7 +4130,7 @@
 #. the magnet link names no tracker (a server that lists a torrent's peers)
 	No trackers	No trackers
 #. text in the Download video window
-#. the Download video window: yt-dlp found no video on the page
+#. the Download video window: DDM found no video on the page
 	No video found on this page. Play the video, then use the Download video button over it.	No video found on this page. Play the video, then use the Download video button over it.
 #. text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
 #. Find subtitles: the download has no video file to find subtitles for
@@ -6203,6 +6218,10 @@
 #. text in errors.rs
 #. {code} is the FTP server's reply number (such as 550), {reply} the words it sent with it (left as sent)
 	the FTP server answered {code} {reply}	the FTP server answered {code} {reply}
+#. text in gallerydlg.rs
+#. in Download a gallery, the helper program DDM downloads for galleries couldn't be installed; {error} = why
+#. {error} = an error message (keep the braces as they are)
+	The helper program for galleries could not be installed: {error}	The helper program for galleries could not be installed: {error}
 #. text in extension.rs
 #. a check of Test browser integration: the browsers are set up, but the small helper program they start (dannexdownloadmanager-nmhost) is gone
 	The helper program the browsers start is missing	The helper program the browsers start is missing
@@ -6309,7 +6328,7 @@
 #. a magnet link's lookup ran out of time: the peers that answered had no file list
 	The peers that answered may not have the file list yet. Look up again later, when more people share this torrent.	The peers that answered may not have the file list yet. Look up again later, when more people share this torrent.
 #. text in errors.rs
-#. a video's download failed at its end: ffmpeg couldn't join the picture and the sound, or convert the sound (MP3…); the streams are kept
+#. a video's download failed at its end: DDM couldn't join the picture and the sound, or convert the sound (MP3…); the streams are kept
 	The picture and the sound couldn't be joined (or the sound converted). Its streams are kept: Resume tries again; another quality may do.	The picture and the sound couldn't be joined (or the sound converted). Its streams are kept: Resume tries again; another quality may do.
 #. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
 #. why the Dannex Player couldn't play, with the reason
@@ -6321,8 +6340,11 @@
 #. text in the Options window
 	The proxy's kind, now {kind}: HTTP, HTTPS or SOCKS	The proxy's kind, now {kind}: HTTP, HTTPS or SOCKS
 #. text in errors.rs
-#. error installing yt-dlp or ffmpeg; {what} = what its release lacks (a file name, or e.g. "LGPL Windows build")
+#. error installing one of DDM's helper programs; {what} = what its release lacks (a file name, or e.g. "LGPL Windows build")
 	the release has no {what}	the release has no {what}
+#. text in errors.rs
+#. error installing one of DDM's helper programs: its release lacks one of the files DDM downloads
+	the release lacks a file DDM needs	the release lacks a file DDM needs
 #. text in errors.rs
 	the release's checksum list is not signed by its publisher's key	the release's checksum list is not signed by its publisher's key
 #. text in crashui.rs
@@ -6390,7 +6412,7 @@
 #. Options → Add an account: under "Sign in in the browser", before it is pressed: what happens then
 	The service's page opens in your browser, and a code shows here: type it there and allow DDM.	The service's page opens in your browser, and a code shows here: type it there and allow DDM.
 #. text in the Download video window
-#. the Download video window and the browser's quality menu: the site changed and DDM's video tools (yt-dlp) can't read the video yet, even after updating themselves
+#. the Download video window and the browser's quality menu: the site changed and DDM's video tools can't read the video yet, even after updating themselves
 	The site changed and DDM can't read this video yet. Try again later.	The site changed and DDM can't read this video yet. Try again later.
 #. text in the Subscriptions window (Tasks → Subscriptions...)
 	The site changed: DDM can't read it.	The site changed: DDM can't read it.
@@ -6404,16 +6426,16 @@
 #. the Download video window: the site asked for a sign-in although the browser's extension passed the page's cookies
 	The site wants you signed in, even with your browser's cookies for this page. Sign in to it in your browser, then try again.	The site wants you signed in, even with your browser's cookies for this page. Sign in to it in your browser, then try again.
 #. text in the Download video window
-#. the Download video window: the site asked for a sign-in although yt-dlp had the cookies of the browser chosen in Options; {browser} = its name
+#. the Download video window: the site asked for a sign-in although DDM had the cookies of the browser chosen in Options; {browser} = its name
 	The site wants you signed in, even with {browser}'s cookies. Sign in to it in {browser}, then look the page up again.	The site wants you signed in, even with {browser}'s cookies. Sign in to it in {browser}, then look the page up again.
 #. text in the Download video window
-#. the Download video window: the site's bot check (Cloudflare) turned yt-dlp away though the browser's extension passed the page's cookies
+#. the Download video window: the site's bot check (Cloudflare) turned DDM away though the browser's extension passed the page's cookies
 	The site's bot check (Cloudflare) refused DDM, even with your browser's cookies for this page. Try again later, or from another browser.	The site's bot check (Cloudflare) refused DDM, even with your browser's cookies for this page. Try again later, or from another browser.
 #. text in the Download video window
-#. the Download video window: the site's bot check (Cloudflare) turned yt-dlp away though it had the cookies of the browser chosen in Options; {browser} = its name
+#. the Download video window: the site's bot check (Cloudflare) turned DDM away though it had the cookies of the browser chosen in Options; {browser} = its name
 	The site's bot check (Cloudflare) refused DDM, even with {browser}'s cookies. Use the Download video button over the video in {browser}, or try the page again later.	The site's bot check (Cloudflare) refused DDM, even with {browser}'s cookies. Use the Download video button over the video in {browser}, or try the page again later.
 #. text in the Download video window
-#. the Download video window: the site's bot check (Cloudflare) turned yt-dlp away and no browser cookies were used
+#. the Download video window: the site's bot check (Cloudflare) turned DDM away and no browser cookies were used
 	The site's bot check (Cloudflare) refused DDM. If the page opens in your browser, choose that browser in Options → Sites Logins → Cookies for video sites and look the page up again, or use the Download video button over the video.	The site's bot check (Cloudflare) refused DDM. If the page opens in your browser, choose that browser in Options → Sites Logins → Cookies for video sites and look the page up again, or use the Download video button over the video.
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: the start page is one robots.txt keeps robots from
@@ -6589,7 +6611,7 @@
 #. remote control page (on a phone): the file chosen is too large for a .torrent file
 	This file is too large to be a torrent.	This file is too large to be a torrent.
 #. text in after.rs
-#. why a file couldn't be converted: it isn't a video or sound file ffmpeg reads (damaged, or another kind)
+#. why a file couldn't be converted: it isn't a video or sound file DDM reads (damaged, or another kind)
 	This file isn't a video or sound file DDM can read	This file isn't a video or sound file DDM can read
 #. text in a dialog box
 #. Preview of a ZIP before it downloads: what the server sent isn't a ZIP archive
@@ -6655,10 +6677,6 @@
 #. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
 #. in Download a post: the site shows this post only to people signed in (what to do is said below)
 	This post needs signing in	This post needs signing in
-#. text in errors.rs
-#. error: a program chosen as yt-dlp or ffmpeg didn't answer as one; {name} = yt-dlp or ffmpeg
-#. {name} = a file name (keep the braces as they are)
-	this program isn't {name}	this program isn't {name}
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. Update now failed (headline): the new version's release lacks this copy's file
 	This release has no file for your copy of DDM.	This release has no file for your copy of DDM.
@@ -7059,7 +7077,6 @@
 #. the web page is not known
 	Unknown	Unknown
 #. text in a dialog box; text in the Add Metalink window (a Metalink's files to download); text in a download's progress window; text in whereis.rs
-#. the reason a download failed is not known
 #. where a download's server is: not known (no address seen)
 #. where a download's server is: an address the location table doesn't place
 	unknown	unknown
@@ -7114,7 +7131,7 @@
 #. Options → Proxy / Socks: choice: the proxy comes from a configuration script (a PAC file) at an address
 	Use a configuration script	Use a configuration script
 #. button in helpers.rs
-#. Video helpers: button: pick a program (yt-dlp or ffmpeg) already on the computer
+#. Video helpers: button: pick a program for this line already on the computer
 #. the trailing ... means it opens a window: keep it
 	Use another program...	Use another program...
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
@@ -7254,6 +7271,9 @@
 #. message or event log entry in the main window
 #. the kind of file Tasks → Play a file shows in its file dialog
 	Videos and music	Videos and music
+#. text in helpers.rs
+#. Helpers: the line of the helper program that reads videos from their pages
+	Videos from pages	Videos from pages
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Vietnam	Vietnam
@@ -7596,8 +7616,8 @@
 #. text in network.rs
 #. "Why is it slow?"; {speed} what this server gives the download
 	Your line has room, but this server gives it {speed} however many connections ask.	Your line has room, but this server gives it {speed} however many connections ask.
-#. text in helpers.rs
-#. Video helpers: the person's own gallery-dl is too old and not used; {version} = its version, {oldest} = the oldest DDM can use
+#. text in errors.rs; text in helpers.rs
+#. Video helpers: the person's own program for this line is too old and not used; {version} = its version, {oldest} = the oldest DDM can use
 #. {version} = a version number (keep the braces as they are)
 	Your own program ({version}) is too old: DDM needs {oldest} or newer	Your own program ({version}) is too old: DDM needs {oldest} or newer
 #. text in helpers.rs
@@ -7611,16 +7631,11 @@
 #. theme picker: a label before the box where an accent colour is typed (#rrggbb)
 	Your own:	Your own:
 #. text in helpers.rs
-#. Video helpers (macOS, Linux): {path} = the system's ffmpeg
+#. Video helpers (macOS, Linux): {path} = the system's program for this line
 	Your system's: {path}	Your system's: {path}
 #. text in network.rs
 #. "Why is it slow?" headline: the computer's Wi-Fi connection is what holds the speed
 	Your Wi-Fi is the limit	Your Wi-Fi is the limit
-#. message or event log entry in the main window
-	yt-dlp is not installed (Tasks → Download video from a page installs it)	yt-dlp is not installed (Tasks → Download video from a page installs it)
-#. text in the Options window
-#. Options → Sites Logins → Cookies for video sites: the tooltip of its choices
-	yt-dlp signs in to video sites with this browser's cookies, read from its files on this computer only. Used when the browser's extension didn't pass the page's own: a pasted address, a playlist.	yt-dlp signs in to video sites with this browser's cookies, read from its files on this computer only. Used when the browser's extension didn't pass the page's own: a pasted address, a playlist.
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Zambia	Zambia
@@ -7874,10 +7889,6 @@
 #. Options → DNS: this service can't be asked this way; {how} is e.g. "plain DNS"
 #. {name} = a file name (keep the braces as they are)
 	{name} isn't offered as {how}.	{name} isn't offered as {how}.
-#. text in errors.rs
-#. error: a program chosen as a helper is too old; {name} = gallery-dl, {version} = its version, {oldest} = the oldest one DDM can use
-#. {name} = a file name; {version} = a version number (keep the braces as they are)
-	{name} {version} is too old: DDM needs {oldest} or newer	{name} {version} is too old: DDM needs {oldest} or newer
 #. text in the Options window
 #. a number of connections the app learned by itself for a server
 #. {n} = a number (keep the braces as they are)
@@ -7980,17 +7991,13 @@
 #. {site} = a web site's name such as "example.com" (keep the braces as they are)
 	{site} refused its automatic translation into {language}: the subtitles in {original} were saved instead.	{site} refused its automatic translation into {language}: the subtitles in {original} were saved instead.
 #. text in the Download video window
-#. the Download video window and the browser's quality menu: the video's site refused yt-dlp's connection (HTTP 403 Forbidden), as TikTok does to an address for a while after many requests; {site} = the site's name (tiktok.com)
+#. the Download video window and the browser's quality menu: the video's site refused DDM's connection (HTTP 403 Forbidden), as TikTok does to an address for a while after many requests; {site} = the site's name (tiktok.com)
 #. {site} = a web site's name such as "example.com" (keep the braces as they are)
 	{site} refused the connection (HTTP 403 Forbidden). It may turn this address away for a while: try again in a few minutes. A video playing in your browser can still be saved from the Download video button over it.	{site} refused the connection (HTTP 403 Forbidden). It may turn this address away for a while: try again in a few minutes. A video playing in your browser can still be saved from the Download video button over it.
 #. text in the Download video window
-#. the Download video window and the browser's quality menu: the video's site answered yt-dlp "too many requests" (HTTP 429); {site} = the site's name (tiktok.com)
+#. the Download video window and the browser's quality menu: the video's site answered DDM "too many requests" (HTTP 429); {site} = the site's name (tiktok.com)
 #. {site} = a web site's name such as "example.com" (keep the braces as they are)
 	{site} says it was asked too often (HTTP 429 Too Many Requests). Try again in a few minutes. A video playing in your browser can still be saved from the Download video button over it.	{site} says it was asked too often (HTTP 429 Too Many Requests). Try again in a few minutes. A video playing in your browser can still be saved from the Download video button over it.
-#. text in a download's Properties window
-#. File Properties → Server, for a video or a gallery: {site} the site's name ("youtube.com"), {tool} the program that looks the page up ("yt-dlp", "gallery-dl"; names, not translated)
-#. {site} = a web site's name such as "example.com" (keep the braces as they are)
-	{site}, through {tool}	{site}, through {tool}
 #. text in a download's Properties window
 #. {size} = a file size such as "4.2 MB"; {bytes} = a number of bytes (keep the braces as they are)
 	{size} ({bytes} Bytes)	{size} ({bytes} Bytes)
@@ -8037,11 +8044,8 @@
 #. Scheduler → Data plan: this month's total against its cap, "12.4 GB of 20 GB"
 	{used} of {limit}	{used} of {limit}
 #. text in errors.rs
-#. an error: {what} (e.g. "ftps://", "Video pages (yt-dlp)") can't be held to the chosen network adapter yet, so it isn't sent; {adapter} its name
+#. an error: {what} (e.g. "ftps://") can't be held to the chosen network adapter yet, so it isn't sent; {adapter} its name
 	{what} can't go through a chosen network adapter ({adapter}) yet	{what} can't go through a chosen network adapter ({adapter}) yet
-#. text in gallerydlg.rs
-#. {error} = an error message (keep the braces as they are)
-	{what} could not be installed: {error}	{what} could not be installed: {error}
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the index is empty and the look for torrents waits; {why} the reason ("Waiting while downloads run")
 	{why}. Torrents come into the index once it goes on.	{why}. Torrents come into the index once it goes on.

@@ -1,15 +1,15 @@
 ---
 name: Image galleries
-title: Download image galleries with gallery-dl
+title: Download image galleries
 headline: A whole gallery at once. Only new pictures next time.
 line: Paste a gallery's address and DDM saves all its pictures into a folder of their own.
-lede: DDM downloads the pictures of a gallery, a Flickr album, a DeviantArt gallery, a Wikimedia Commons category and many more, with gallery-dl, a free program that reads several hundred sites.
-description: Download whole image galleries from Flickr, DeviantArt, Imgur, Wikimedia Commons and more with Dannex Download Manager and gallery-dl.
+lede: DDM downloads the pictures of a gallery, a Flickr album, a DeviantArt gallery, a Wikimedia Commons category and many more: several hundred sites.
+description: Download whole image galleries from Flickr, DeviantArt, Imgur, Wikimedia Commons and more with Dannex Download Manager.
 group: downloading
 order: 40
 since: 0.5
 shot: images/help/site-gallery.webp
-shot_alt: Download a gallery: a gallery's address, gallery-dl offered for install, the folder its files go to and how many at most
+shot_alt: Download a gallery: a gallery's address, the gallery helper offered for install, the folder its files go to and how many at most
 where: Tasks → Add new download, with a gallery's address
 help: galleries.md
 ---
@@ -17,7 +17,7 @@ help: galleries.md
 ## Paste the address, get the pictures
 
 Click **Add URL** and paste a gallery's address. Instead of saving the page as a file, DDM opens
-**Download a gallery**. When its line reads **gallery-dl can download this gallery's files**,
+**Download a gallery**. When its line reads **DDM can download this gallery's files**,
 check **Save to** and click **Download Now**, or **Later** to add it without starting.
 
 The pictures go into a folder of their own, named after the gallery. Want only a few? Type a
@@ -41,11 +41,11 @@ own address, one ending in `.jpg` or `.png`, still downloads as a single file.
 
 ## A helper you can check
 
-gallery-dl is an optional helper, like yt-dlp for [videos](/features/video.html). On Windows and
-Linux, DDM installs it the first time you need it, from its releases on Codeberg, and only when
-the release is signed by its author's key. On macOS, install it with Homebrew or pip and choose
-it in **Helpers...**, which also takes your own copy on any system, such as the gallery-dl your
-Linux distribution ships (version 1.20 or later).
+DDM reads galleries with an optional helper program, as it does [videos](/features/video.html).
+On Windows and Linux, DDM installs it the first time you need it, from its official releases,
+and only when the release is signed by its author's key. On macOS, install it with Homebrew or
+pip, as DDM's note says, and choose it in **Helpers...**, which also takes your own copy on any
+system, such as the one your Linux distribution ships (version 1.20 or later).
 
 It asks sites for one picture a second at most, and names itself as DDM, because some servers,
 Wikimedia's among them, refuse tools that ask faster or without a name. It uses no

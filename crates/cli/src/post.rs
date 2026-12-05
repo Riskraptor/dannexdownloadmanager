@@ -10,7 +10,7 @@ fn helpers() -> anyhow::Result<mdm_tools::post::Helpers> {
     let h = mdm_tools::post::Helpers::in_dir(&dir);
     if h.ytdlp.is_none() && h.gallery_dl.is_none() {
         anyhow::bail!(
-            "neither yt-dlp nor gallery-dl is installed: run install-ytdlp and install-gallery-dl"
+            "DDM can't read posts yet: run install-video-helper and install-gallery-helper"
         );
     }
     Ok(h)
@@ -26,7 +26,8 @@ async fn look(url: &str) -> anyhow::Result<mdm_tools::post::Post> {
     })
     .await?;
     for n in &post.notes {
-        eprintln!("{n}");
+        // A helper's words in DDM's name (mdm_tools::words), never its own.
+        eprintln!("{}", mdm_tools::words::own(n));
     }
     if post.items.is_empty() {
         if post.sign_in {
@@ -65,7 +66,7 @@ impl PostInfo {
                     "index": i + 1, "kind": kind_word(it.kind), "name": name, "url": it.url,
                     "size": it.size, "approx": it.approx, "duration": it.duration,
                     "thumbnail": it.thumbnail,
-                    "by": match it.how { mdm_tools::post::How::File => "file", mdm_tools::post::How::Video => "yt-dlp" },
+                    "by": match it.how { mdm_tools::post::How::File => "file", mdm_tools::post::How::Video => "video" },
                 }));
             } else {
                 let size = it.size.map_or("?".into(), |s| s.to_string());
@@ -145,7 +146,7 @@ impl PostGet {
                 mdm_tools::post::How::File => file(it, &post.page, free, connections).await,
                 mdm_tools::post::How::Video => {
                     let exe = ytdlp.as_deref().ok_or_else(|| {
-                        anyhow::anyhow!("yt-dlp is not installed (install-ytdlp)")
+                        anyhow::anyhow!("DDM can't download videos yet (install-video-helper)")
                     })?;
                     video(
                         exe,

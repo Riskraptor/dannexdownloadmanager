@@ -49,8 +49,8 @@ pub struct Properties {
 pub enum ServerLine {
     /// The server its last run connected to (its country and round trip).
     Seen(crate::whereis::Seen),
-    /// A video's or a gallery's site, looked up by a helper program (yt-dlp, gallery-dl).
-    Helper { site: String, tool: &'static str },
+    /// A video's or a gallery's site, whose page DDM looks up.
+    Site(String),
     /// A torrent: the people sharing it, not one server.
     Peers,
     /// An eD2k file: the eD2k server DDM is logged in to and its sources while it runs
@@ -79,16 +79,8 @@ pub fn server_line(item: &Item) -> Option<ServerLine> {
         Some(ServerLine::Peers)
     } else if item.ed2k.is_some() {
         Some(ServerLine::Ed2k(crate::ed2k::item_server_line(item)))
-    } else if item.video.is_some() {
-        Some(ServerLine::Helper {
-            site: site(),
-            tool: "yt-dlp",
-        })
-    } else if item.gallery.is_some() {
-        Some(ServerLine::Helper {
-            site: site(),
-            tool: "gallery-dl",
-        })
+    } else if item.video.is_some() || item.gallery.is_some() {
+        Some(ServerLine::Site(site()))
     } else {
         seen.map(ServerLine::Seen)
     }
@@ -256,16 +248,8 @@ impl Properties {
                     Some(&seen),
                     &format!("props-{}", self.id),
                 ),
-                Some(ServerLine::Helper { site, tool }) => fit(
-                    ui,
-                    col,
-                    128.0,
-                    &crate::i18n::fmt(
-                        // i18n: File Properties → Server, for a video or a gallery: {site} the site's name ("youtube.com"), {tool} the program that looks the page up ("yt-dlp", "gallery-dl"; names, not translated)
-                        crate::i18n::t("{site}, through {tool}"),
-                        &[("site", &crate::i18n::ltr(&site)), ("tool", tool)],
-                    ),
-                ),
+                // A video or a gallery: its site, whose page DDM looks up.
+                Some(ServerLine::Site(site)) => fit(ui, col, 128.0, &crate::i18n::ltr(&site)),
                 // i18n: File Properties → Server, for a torrent: it comes from the people sharing it, not from one server
                 Some(ServerLine::Peers) => fit(ui, col, 128.0, crate::i18n::t("BitTorrent peers")),
                 Some(ServerLine::Ed2k(line)) => fit(ui, col, 128.0, &line),
@@ -484,10 +468,14 @@ impl Properties {
         } else if !complete {
             // How the last try ended: its error, "Stopped" for one stopped (by the person, or
             // as DDM closed; the Status line has its share), else the status.
-            let result = item.error.clone().unwrap_or_else(|| match item.status {
-                Status::Stopped => crate::i18n::t("Stopped").to_owned(),
-                _ => item.status_text(),
-            });
+            let result = item
+                .error
+                .as_deref()
+                .map(|e| mdm_tools::words::own(e).into_owned())
+                .unwrap_or_else(|| match item.status {
+                    Status::Stopped => crate::i18n::t("Stopped").to_owned(),
+                    _ => item.status_text(),
+                });
             let x1 = o.x + 250.0;
             let (rect, cut) = winui::text_fit(
                 &p,
@@ -639,7 +627,7 @@ mod tests {
         };
         ran.server = Some(seen.clone());
         assert_eq!(server_line(&ran), Some(ServerLine::Seen(seen)));
-        // A video: its site, through yt-dlp (www. left out).
+        // A video: its site (www. left out).
         let mut video = item("https://www.youtube.com/watch?v=abc");
         video.video = Some(VideoSpec {
             selector: "18".into(),
@@ -648,20 +636,14 @@ mod tests {
         });
         assert_eq!(
             server_line(&video),
-            Some(ServerLine::Helper {
-                site: "youtube.com".into(),
-                tool: "yt-dlp"
-            })
+            Some(ServerLine::Site("youtube.com".into()))
         );
-        // A gallery: through gallery-dl.
+        // A gallery: its site too.
         let mut gallery = item("https://commons.wikimedia.org/wiki/Category:Sunsets");
         gallery.gallery = Some(Default::default());
         assert_eq!(
             server_line(&gallery),
-            Some(ServerLine::Helper {
-                site: "commons.wikimedia.org".into(),
-                tool: "gallery-dl"
-            })
+            Some(ServerLine::Site("commons.wikimedia.org".into()))
         );
         // A torrent: its peers.
         let mut torrent = item("magnet:?xt=urn:btih:0000000000000000000000000000000000000000");

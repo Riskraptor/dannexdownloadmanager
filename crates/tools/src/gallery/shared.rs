@@ -72,11 +72,11 @@ impl Shared {
     pub(super) fn listed_note(&mut self) -> usize {
         let (n, there, left) = (self.files.listed.unwrap_or(0), self.there, self.left.len());
         self.note(format!(
-            "gallery-dl listed {n} files ({there} already there)"
+            "The gallery lists {n} files ({there} already there)"
         ));
         if left > NOTED {
             self.note(format!(
-                "{} more files gallery-dl downloads itself",
+                "{} more files the helper program downloads itself",
                 left - NOTED
             ));
         }

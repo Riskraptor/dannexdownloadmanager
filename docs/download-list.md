@@ -143,7 +143,7 @@ A search is kept for a few hours, so asking again costs the sites nothing. When 
 
 ## Properties
 
-**File Properties** shows a download's type, status, size and folder, its address, your description, the web page it came from, the **Referer** it is sent with, where it comes from (**Server**: its server's [country and round trip](connections-and-speed.md#where-the-server-is) as its last run saw them, a video's site and yt-dlp, or a torrent's peers; no line before it has run) and a login for the site. For an unfinished download, **Last try** and **Result** tell you how its last attempt went.
+**File Properties** shows a download's type, status, size and folder, its address, your description, the web page it came from, the **Referer** it is sent with, where it comes from (**Server**: its server's [country and round trip](connections-and-speed.md#where-the-server-is) as its last run saw them, a video's site, or a torrent's peers; no line before it has run) and a login for the site. For an unfinished download, **Last try** and **Result** tell you how its last attempt went.
 
 The web page is the one your browser had open (or where a site grabber project found the link); for a video, its own page. A link you added by hand says **Unknown**. The page and the **Referer** are kept with the list, so they are still there after DDM restarts.
 

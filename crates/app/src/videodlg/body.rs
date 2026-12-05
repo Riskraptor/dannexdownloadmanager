@@ -532,7 +532,7 @@ impl VideoDialog {
         if winui::button(
             ui,
             r(o, helpers_at.0, 358.0 + dy, helpers_at.1, 21.0),
-            // i18n: button in Download video: where DDM takes yt-dlp and ffmpeg from
+            // i18n: button in Download video: where DDM takes its helper programs from
             "Helpers...",
             ButtonKind::Normal,
             false,

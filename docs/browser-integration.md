@@ -249,7 +249,7 @@ end, half transparent while the sound plays; over a podcast's own player box whe
 else at the window's bottom corner. It acts like the button over a video: its menu lists the file
 the page plays first (an MP3, a radio station's broadcast), as a quality like the others, then DDM's own lookup of
 the track, and opens on its **Audio** tab (on YouTube Music too, whose songs DDM looks up with
-yt-dlp). The file is named after what the page's player tells the system it plays (the title and
+its video helper). The file is named after what the page's player tells the system it plays (the title and
 artist your media keys and lock screen show), else the station's or the page's name. The ✕ hides it
 for that track; unticking **Over sound players** in the button's settings (**Options → General →
 DDM's download button over videos in browsers → Edit...**) turns it off with the button over sound

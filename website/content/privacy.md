@@ -12,7 +12,7 @@ priority: 0.4
 
 - The app and the extension **send nothing about you to us**. We don't run servers that could receive it.
 - This **website** has no visit counter, no cookies and no trackers; GitHub, which hosts it, sees your IP address as any web host does.
-- The app talks to **the servers you download from**, to **GitHub** to check for updates when it starts (you can turn that off), and to GitHub again for **yt-dlp and ffmpeg** if you download videos.
+- The app talks to **the servers you download from**, to **GitHub** to check for updates when it starts (you can turn that off), and to GitHub again for **the video helpers** if you download videos.
 - **Torrents** are peer to peer: other people in a torrent's swarm see your IP address, as with every torrent client.
 - The **browser extension** talks only to Dannex Download Manager on your own computer.
 - Your download list and settings stay **on your computer**.
@@ -32,7 +32,7 @@ Your download list, settings, logins you save in **Sites Logins**, the history o
 - **The servers you download from.** To download a file, DDM connects to the server that holds it and sends what any browser would: the request, and the cookies, referrer and browser identification the extension passed along, so downloads that need you to be signed in keep working. Those servers see your IP address, as they would if your browser downloaded the file.
 - **Your proxy**, if you set one in **Options → Proxy / Socks**, and your network's proxy auto-config script, if you point DDM at one.
 - **GitHub, to check for updates.** Each time it starts, and once a day while it stays open, DDM asks GitHub's public API for the latest release of DDM (`api.github.com/repos/Riskraptor/dannexdownloadmanager/releases/latest`). The request carries DDM's version in its User-Agent and nothing else. Turn the check off in **Help → Check for updates** (**Check for updates at every start**). If you choose **Update now**, DDM downloads the new version's file and its signed checksum list from the same GitHub release. GitHub's own privacy statement applies to these requests.
-- **GitHub, for video helpers.** The setup, or DDM at its first start, downloads yt-dlp (and on Windows ffmpeg, which joins a video's picture and sound) from their official GitHub releases and checks them; DDM gets them again if one is missing. Once per session, when you open the video window, it asks GitHub whether yt-dlp has a newer release. yt-dlp then talks to the video site you asked for, as your browser would.
+- **GitHub, for video helpers.** The setup, or DDM at its first start, downloads the helper that reads video pages (and on Windows the one that joins a video's picture and sound) from their official GitHub releases and checks them; DDM gets them again if one is missing. Once per session, when you open the video window, it asks GitHub whether the page reader has a newer release. The page reader then talks to the video site you asked for, as your browser would.
 - **Torrent peers and trackers.** When you download a torrent, DDM connects to the trackers listed in the torrent, to the BitTorrent DHT network and to other peers, who see your IP address and which pieces you have. To accept connections it may ask your router to open a port (UPnP). This is how BitTorrent works; it ends when the torrent stops.
 - **Your AI assistant, only if you connect one.** DDM's MCP server (`dannexdownloadmanager-mcp`) talks only to the DDM on your computer. But if you add it to an AI assistant (Claude, Cursor, VS Code…) and turn on the automation API, the assistant can read your download list, and what it reads (file names, addresses, folders) goes to that assistant's AI service, under its privacy terms. Nothing of this happens unless you set it up; see [AI assistants](/help/ai-assistants.html).
 
@@ -40,7 +40,7 @@ Only if you choose them:
 
 - **The DNS you choose.** With a DNS other than the system's in **Options → Connection → DNS** (Cloudflare, Google, Quad9, AdGuard, NextDNS or your own), DDM asks it, over HTTPS, TLS or TCP, for the addresses of the servers it downloads from. That service sees those names and your IP address, under its own privacy terms.
 - **Your debrid accounts.** A link or torrent you send through a Real-Debrid, AllDebrid or Premiumize account in **Options → Accounts** goes to that service, which then serves the file. Its sign-in stays on your computer, with the passwords above.
-- **Codeberg, for gallery-dl.** If you download an image gallery, DDM installs gallery-dl from its official releases on Codeberg and checks its author's signature; gallery-dl then talks to the site you asked for.
+- **Codeberg, for the gallery helper.** If you download an image gallery, DDM installs its gallery helper from its official releases on Codeberg and checks its author's signature; the helper then talks to the site you asked for.
 - **A torrent IP blocklist**, if you give one: DDM fetches it from the address you entered, again every 7 days.
 - **Your own devices, for the remote control.** Off until you turn it on in **Options → Remote**: then DDM answers, over HTTPS on your local network, only the phones and computers you paired with its code.
 

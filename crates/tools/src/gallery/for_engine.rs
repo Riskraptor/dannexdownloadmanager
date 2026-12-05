@@ -26,12 +26,12 @@ impl Why {
     /// For the download's log (English, as gallery-dl's own lines).
     pub(super) fn english(&self) -> String {
         match self {
-            Why::Delegated => "a video it hands to yt-dlp".into(),
+            Why::Delegated => "a video".into(),
             Why::Text => "a text it writes".into(),
             Why::Scheme(s) => format!("an address of its own ({s}:)"),
             Why::NoExtension => "its type comes from the server".into(),
             Why::Outside => "its place is outside the gallery's folder".into(),
-            Why::Unlisted => "gallery-dl gave no address for it".into(),
+            Why::Unlisted => "the gallery gave no address for it".into(),
             Why::Refused(e) => format!("DDM's downloader couldn't download it: {e}"),
         }
     }

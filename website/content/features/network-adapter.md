@@ -29,7 +29,8 @@ pages and image galleries, the DNS you chose, DDM's own downloads and its update
 command line's `get`, `video-get` and `gallery-get` take `--adapter`, with the adapter's name,
 such as `Ethernet` or `wg0`, or one of its addresses.
 
-yt-dlp, gallery-dl and ffmpeg can't be held to an adapter themselves. While one is chosen, DDM
+The helper programs DDM runs for videos and galleries can't be held to an adapter themselves.
+While one is chosen, DDM
 gives them a proxy of its own on this computer, with a password only they get, and opens their
 connections through the adapter as it opens its own. Video formats that can't go through a proxy
 (RTMP, RTSP, MMS, FTP) are refused rather than sent around it.

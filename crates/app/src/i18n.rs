@@ -266,6 +266,25 @@ mod tests {
         }
     }
 
+    /// No text of the interface names a helper program: everything a person reads is DDM's (the
+    /// owner: "IT SHOULD BE DDM ALWAYS"). The only ones that do tell a person on Linux or macOS
+    /// which free package to install (they type its name; DDM installs its own elsewhere).
+    #[test]
+    fn no_text_names_a_helper() {
+        const PACKAGES: [&str; 3] = [
+            "Converting needs ffmpeg: install it with your system's package manager",
+            "The best qualities, MP3, Opus and FLAC need ffmpeg: install it with your system's package manager (or Homebrew).",
+            "Downloading galleries needs the free helper program gallery-dl: install it with your system's packages (Homebrew, pip), then choose it in Helpers.",
+        ];
+        let named: Vec<&str> = include_str!("../../../i18n/en.tsv")
+            .lines()
+            .filter(|l| !l.starts_with('#') && !l.starts_with('@'))
+            .filter_map(|l| l.split('\t').nth(1))
+            .filter(|s| mdm_tools::words::names_helper(s) && !PACKAGES.contains(s))
+            .collect();
+        assert!(named.is_empty(), "{named:#?}");
+    }
+
     #[test]
     fn data_goes_in_as_isolates() {
         // A path or an address reads left to right; a file name takes its own direction.

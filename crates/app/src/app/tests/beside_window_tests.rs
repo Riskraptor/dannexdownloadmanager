@@ -359,7 +359,10 @@ fn the_quality_menu_takes_the_helpers_found_beside_the_window() {
         lookup_with(Some((dir.clone(), None, Some(tool("ffmpeg"))))),
         Err(lookup::USE_WINDOW)
     );
-    assert_eq!(lookup_with(Some((None, None, None))), Err(lookup::NO_YTDLP));
+    assert_eq!(
+        lookup_with(Some((None, None, None))),
+        Err(lookup::NO_HELPER)
+    );
     assert_eq!(
         lookup_with(Some((dir.clone(), Some(tool("yt-dlp")), None))),
         Ok((PathBuf::from("yt-dlp"), false))

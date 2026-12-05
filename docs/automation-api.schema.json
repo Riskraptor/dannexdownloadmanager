@@ -631,7 +631,7 @@
           "description": "The extension's options page: Options → General → Keys... set there (the keys that leave\na clicked link to the browser, have DDM take it, have DDM take the file it leads to)."
         },
         "cookie_jar": {
-          "description": "From the browser: the same cookies, each with the domain, path and flags the browser\nkeeps for it, for yt-dlp's cookie file. yt-dlp may ask another host than the page's (a\nYouTube Music page is looked up on www.youtube.com), and a cookie of `.youtube.com` goes\nthere too. An older extension sends `cookies` only.",
+          "description": "From the browser: the same cookies, each with the domain, path and flags the browser\nkeeps for it, for the video look-up's cookie file. The look-up may ask another host than the\npage's (a YouTube Music page is looked up on www.youtube.com), and a cookie of `.youtube.com` goes\nthere too. An older extension sends `cookies` only.",
           "items": {
             "$ref": "#/$defs/BrowserCookie"
           },
@@ -924,7 +924,7 @@
             }
           ],
           "default": null,
-          "description": "From the browser's quality menu over a video (the button's click): look this video up\nwith yt-dlp, off the window, and answer at once with a token to ask about it\n([`api::VideoLookupAnswer`], `pending`). The browser's request context (`referer`,\n`cookies`, `cookie_jar`, `user_agent`, `private`) goes with it and stays the look-up's."
+          "description": "From the browser's quality menu over a video (the button's click): look this video up\noff the window, and answer at once with a token to ask about it\n([`api::VideoLookupAnswer`], `pending`). The browser's request context (`referer`,\n`cookies`, `cookie_jar`, `user_agent`, `private`) goes with it and stays the look-up's."
         },
         "video_page": {
           "default": null,
@@ -956,12 +956,12 @@
         },
         "video_src": {
           "default": false,
-          "description": "With `video_page`: that address is what the player itself loaded (its stream, or its\nfile), not a page. A stream there is read by DDM itself, with no yt-dlp, whatever its\naddress looks like (no `.m3u8` or `.mpd` in it).",
+          "description": "With `video_page`: that address is what the player itself loaded (its stream, or its\nfile), not a page. A stream there is read by DDM itself, with no helper program, whatever\nits address looks like (no `.m3u8` or `.mpd` in it).",
           "type": "boolean"
         },
         "video_title": {
           "default": null,
-          "description": "The title of the page the button was clicked on: a video yt-dlp knows only by its address\nis named by it.",
+          "description": "The title of the page the button was clicked on: a video the look-up knows only by its\naddress is named by it.",
           "type": [
             "string",
             "null"
@@ -1427,7 +1427,7 @@
           "type": "string"
         },
         "joins": {
-          "description": "Its picture and its sound come as two streams, which ffmpeg joins (the menu says so).\nAbsent (false) for one stream, and from an older app.",
+          "description": "Its picture and its sound come as two streams, which DDM joins (the menu says so).\nAbsent (false) for one stream, and from an older app.",
           "type": "boolean"
         },
         "key": {
@@ -1460,7 +1460,7 @@
       "properties": {
         "address": {
           "default": "",
-          "description": "What yt-dlp looks up: the video's own file or its stream's manifest when the page plays\none, else the page.",
+          "description": "What is looked up: the video's own file or its stream's manifest when the page plays one,\nelse the page.",
           "type": "string"
         },
         "prefetch": {
@@ -1478,12 +1478,12 @@
         },
         "stream": {
           "default": false,
-          "description": "`address` is what the page's player loaded itself (its stream's manifest, its own file),\nnot the page: DDM reads a stream itself, with no yt-dlp, when it can.",
+          "description": "`address` is what the page's player loaded itself (its stream's manifest, its own file),\nnot the page: DDM reads a stream itself, with no helper program, when it can.",
           "type": "boolean"
         },
         "title": {
           "default": null,
-          "description": "The title of the page the button was clicked on: a video yt-dlp knows only by its address\nis named by it (as [`Command::video_title`]).",
+          "description": "The title of the page the button was clicked on: a video the look-up knows only by its\naddress is named by it (as [`Command::video_title`]).",
           "type": [
             "string",
             "null"
@@ -1503,7 +1503,7 @@
           "type": "array"
         },
         "merge": {
-          "description": "`pending` and `ready`: whether the qualities that need merging are offered (ffmpeg is\nthere), so the menu can show the list it reads from the page itself as DDM will offer it,\nbefore DDM's comes. Absent from an app older than the field.",
+          "description": "`pending` and `ready`: whether the qualities that need merging are offered (the joining\nhelper is there), so the menu can show the list it reads from the page itself as DDM will offer it,\nbefore DDM's comes. Absent from an app older than the field.",
           "type": [
             "boolean",
             "null"
@@ -1517,7 +1517,7 @@
           ]
         },
         "reason": {
-          "description": "`failed`: [`lookup::NO_YTDLP`], [`lookup::NO_CHOICES`] or [`lookup::ERROR`].",
+          "description": "`failed`: [`lookup::NO_HELPER`], [`lookup::NO_CHOICES`] or [`lookup::ERROR`].",
           "type": [
             "string",
             "null"
@@ -1529,7 +1529,7 @@
           "type": "string"
         },
         "title": {
-          "description": "`ready`: the video's title, the file's name: the page's when yt-dlp knows the video only\nby its address, as the Download video window names it ([`crate::Command::video_title`]).",
+          "description": "`ready`: the video's title, the file's name: the page's when the look-up knows the video\nonly by its address, as the Download video window names it ([`crate::Command::video_title`]).",
           "type": [
             "string",
             "null"

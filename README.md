@@ -77,7 +77,7 @@ DDM comes to your phone, and reaches your computer from anywhere.
   </tr>
   <tr>
     <td valign="top">🧲 <b>Torrent search</b><br>Torrents DDM finds on the BitTorrent network, searched on your computer as you type. <b>Add torrent</b> or <b>Watch now</b> in a click. Off until you turn it on.</td>
-    <td valign="top">🎞️ <b>Streams without yt-dlp</b><br>DDM reads a page player's stream (HLS, DASH) and downloads it itself, and a stream that drops goes on where it was.</td>
+    <td valign="top">🎞️ <b>Streams read by DDM itself</b><br>DDM reads a page player's stream (HLS, DASH) and downloads it itself, and a stream that drops goes on where it was.</td>
   </tr>
   <tr>
     <td valign="top">📂 <b>A temporary folder of its own</b><br>Unfinished downloads wait in DDM's own folder, as in IDM: your folders show only finished files.</td>
@@ -298,7 +298,7 @@ right-to-left window.
 - **The Dannex Player** plays any download, and a torrent while it downloads; **Watch now** plays
   without keeping the file. **Library** keeps your place in every film and series.
 - **Subscriptions** bring new episodes of channels, playlists and podcasts by themselves.
-- **Find subtitles** for any video, and **image galleries** with gallery-dl.
+- **Find subtitles** for any video, and download whole **image galleries**.
 
 ### 🧲 Torrents
 
@@ -453,8 +453,8 @@ the extension from the Chrome Web Store, or, to try your own changes to it, in
 `chrome://extensions` or `edge://extensions` turn on Developer mode, **Load unpacked** and pick
 the `extension/` folder (its ID is always `nphkobgebehllokfnmfdchmcbolllkif`).
 
-The video tools: a build gets yt-dlp and ffmpeg by itself at its first start (into its data
-folder's `tools`); `dannexdownloadmanager.exe --install-helpers` gets them at once, printing its
+The video helpers: a build gets them by itself at its first start (into its data folder's
+`tools`); `dannexdownloadmanager.exe --install-helpers` gets them at once, printing its
 progress (the setup's step).
 
 </details>
@@ -478,7 +478,7 @@ pieces fit.
 | [`mdm-debrid`](crates/debrid) | Debrid accounts through the services' official APIs |
 | [`mdm-extract`](crates/extract) | Archive extraction (zip, tar, gz, xz; 7z and RAR through 7-Zip) |
 | [`mdm-geo`](crates/geo) | A server's country, from an IP table on this computer |
-| [`mdm-tools`](crates/tools) | yt-dlp and ffmpeg for video pages, gallery-dl for galleries, mpv for the Dannex Player, subtitle services, conversions |
+| [`mdm-tools`](crates/tools) | The helper programs for video pages and galleries, mpv for the Dannex Player, subtitle services, conversions |
 | [`mdm-torrent`](crates/torrent) | BitTorrent through librqbit: web seeds, streaming, a torrent's series, episodes and subtitles |
 | [`mdm-lan`](crates/lan) | LAN Boost: pairing, discovery and file sharing between DDMs on a home network |
 | [`mdm-labserver`](crates/labserver) | An HTTP test server with fault injection, for tests and benchmarks |
@@ -495,7 +495,7 @@ pieces fit.
 | `tools\lab\docs-shots.ps1` | The screenshots, from a separate test instance (`/show <window>` opens each window), off the screen |
 | `python tools/shots/make.py` | The help pages' pictures, from one list (`tools/shots/shots.toml`): shot, cropped, annotated, lossless WebP; `make.py check` keeps them in step |
 | `tools/lab/wsl/` | A WSL2 machine that builds DDM for Linux in minutes and shoots its windows on a virtual screen (how: [setup.sh](tools/lab/wsl/setup.sh)'s header) |
-| `tools\lab\progress-shots.ps1` | The progress window of a video (yt-dlp) and of a torrent, from a swarm on this computer (`cargo run -p mdm-torrent --example swarm`) |
+| `tools\lab\progress-shots.ps1` | The progress window of a video and of a torrent, from a swarm on this computer (`cargo run -p mdm-torrent --example swarm`) |
 | `python tools/website/build.py --serve` | dannex.kavangi.co.ke into `target/site` (help pages from `docs/`, news from the CHANGELOG, FAQ and legal pages from `website/content/`), served on http://127.0.0.1:8765; GitHub Pages publishes it (`pages.yml`) |
 | `python tools/readme/social.py` | The repository's social preview card (`docs/images/social-preview.png`) |
 | `MDM_FIT_AUDIT=<file>` | Lists every text that doesn't fit its window or runs over another, for checking a translation |
@@ -588,9 +588,9 @@ Made with [egui](https://github.com/emilk/egui) through
 [storytold's forks](https://github.com/storytold/egui) and
 [storytold/craft-libs](https://github.com/storytold/craft-libs) (MIT OR Apache-2.0),
 [librqbit](https://github.com/ikatson/rqbit) (Apache-2.0),
-[zip](https://github.com/zip-rs/zip2) (MIT), and [yt-dlp](https://github.com/yt-dlp/yt-dlp)
-(Unlicense, run as a separate program; as are 7-Zip for 7z and RAR archives, and
-[mpv](https://mpv.io/) for the Dannex Player, GPL-2.0-or-later, fetched from its own releases). Flags from
+and [zip](https://github.com/zip-rs/zip2) (MIT). Run as separate programs: 7-Zip for 7z and
+RAR archives, the free helper programs for video pages and galleries, and
+[mpv](https://mpv.io/) for the Dannex Player (GPL-2.0-or-later, fetched from its own releases). Flags from
 [flag-icons](https://github.com/lipis/flag-icons) (MIT); pictures drawn with
 [rough.js](https://roughjs.com/) (MIT) in [Patrick Hand](https://fonts.google.com/specimen/Patrick+Hand)
 (SIL OFL) and [Vega-Lite](https://vega.github.io/vega-lite/) (BSD-3). Bundled icons and artwork

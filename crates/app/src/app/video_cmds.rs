@@ -210,7 +210,7 @@ impl App {
                 Ok((exe, merge)) => self
                     .lookups
                     .start(ask, cmd, exe, merge, self.rt.clone(), now),
-                Err(lookup::NO_YTDLP) => VideoLookupAnswer::failed(lookup::NO_YTDLP, None),
+                Err(lookup::NO_HELPER) => VideoLookupAnswer::failed(lookup::NO_HELPER, None),
                 Err(state) => VideoLookupAnswer::of(state),
             };
         }
@@ -322,7 +322,7 @@ impl App {
                 None,
                 None,
                 add.context.clone(),
-                // i18n: where a download came from, in its log: a playlist or channel, by yt-dlp
+                // i18n: where a download came from, in its log: a playlist or channel, by DDM's video helper
                 // i18n: how a download was added (its log): one video of a playlist or a channel
                 crate::i18n::mark("from a playlist"),
             );
@@ -417,7 +417,8 @@ impl App {
             item.status = Status::Error;
             item.error = Some(
                 crate::i18n::t(
-                    "yt-dlp is not installed (Tasks → Download video from a page installs it)",
+                    // i18n: a video download's error: DDM hasn't got the helper program for videos yet; Tasks → Download video from a page gets it
+                    "DDM can't download videos yet (Tasks → Download video from a page sets it up)",
                 )
                 .into(),
             );
@@ -547,7 +548,7 @@ impl App {
             None,
             None,
             Default::default(),
-            // i18n: where a download came from, in its log: an image gallery, by gallery-dl
+            // i18n: where a download came from, in its log: an image gallery, by DDM's gallery helper
             // i18n: how a download was added (its log): an image gallery's files
             crate::i18n::mark("from a gallery"),
         );
@@ -635,8 +636,8 @@ impl App {
             item.status = Status::Error;
             item.error = Some(
                 crate::i18n::t(
-                    // i18n: a gallery download's error: the helper program it needs is missing
-                    "gallery-dl is not installed (Add URL with a gallery's address installs it)",
+                    // i18n: a gallery download's error: DDM hasn't got the helper program for galleries yet; Add URL with a gallery's address gets it
+                    "DDM can't download galleries yet (Add URL with a gallery's address sets it up)",
                 )
                 .into(),
             );
@@ -727,7 +728,7 @@ pub(super) fn lookup_with(
     use ipc::api::lookup;
     match found {
         None | Some((Some(_), None, _)) => Err(lookup::USE_WINDOW),
-        Some((None, None, _)) => Err(lookup::NO_YTDLP),
+        Some((None, None, _)) => Err(lookup::NO_HELPER),
         Some((_, Some(tool), ffmpeg)) => Ok((tool.exe, ffmpeg.is_some())),
     }
 }

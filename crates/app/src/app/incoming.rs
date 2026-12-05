@@ -446,7 +446,11 @@ impl App {
                         speed: if i.live.is_some() { i.rate() as u64 } else { 0 },
                         added: i.added.clone(),
                         category: i.category.key().into_owned(),
-                        error: i.error.clone().filter(|_| i.status == Status::Error),
+                        error: i
+                            .error
+                            .as_deref()
+                            .filter(|_| i.status == Status::Error)
+                            .map(|e| mdm_tools::words::own(e).into_owned()),
                     })
                     .collect();
                 let speed: f64 = self

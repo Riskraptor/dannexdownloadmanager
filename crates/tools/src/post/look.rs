@@ -66,17 +66,17 @@ pub fn look(helpers: &Helpers, url: &str, browser: &FromBrowser, stop: &AtomicBo
     });
     if helpers.ytdlp.is_none() {
         post.notes
-            .push("yt-dlp isn't installed: no video looked for".into());
+            .push("the video helper isn't installed: no video looked for".into());
     }
     if helpers.gallery_dl.is_none() {
         post.notes
-            .push("gallery-dl isn't installed: no photo looked for".into());
+            .push("the gallery helper isn't installed: no photo looked for".into());
     }
     let videos = match videos {
         Some(Ok(v)) => v,
         Some(Err(e)) => {
             post.sign_in |= needs_sign_in(&e);
-            post.notes.push(format!("yt-dlp: {e}"));
+            post.notes.push(format!("the video look-up: {e}"));
             post.errors.push(e);
             Videos::default()
         }
@@ -86,7 +86,7 @@ pub fn look(helpers: &Helpers, url: &str, browser: &FromBrowser, stop: &AtomicBo
         Some(Ok(f)) => f,
         Some(Err(e)) => {
             post.sign_in |= needs_sign_in(&e);
-            post.notes.push(format!("gallery-dl: {e}"));
+            post.notes.push(format!("the gallery look-up: {e}"));
             post.errors.push(e);
             Files::default()
         }
@@ -94,7 +94,7 @@ pub fn look(helpers: &Helpers, url: &str, browser: &FromBrowser, stop: &AtomicBo
     };
     for e in &files.errors {
         post.sign_in |= needs_sign_in(e);
-        post.notes.push(format!("gallery-dl: {e}"));
+        post.notes.push(format!("the gallery look-up: {e}"));
         post.errors.push(e.clone());
     }
     post.author = files.author.clone().or(videos.author.clone());
@@ -102,7 +102,7 @@ pub fn look(helpers: &Helpers, url: &str, browser: &FromBrowser, stop: &AtomicBo
     let (n_files, n_videos) = (files.items.len(), videos.items.len());
     post.items = merge(files.items, videos.items);
     post.notes.push(format!(
-        "found {} items: gallery-dl listed {n_files}, yt-dlp {n_videos} videos",
+        "found {} items: {n_files} listed as files, {n_videos} videos",
         post.items.len()
     ));
     if stop.load(Ordering::SeqCst) {

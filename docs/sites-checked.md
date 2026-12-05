@@ -15,10 +15,10 @@ Last checked on 5 December 2026, in Chrome without a window (headless), on the v
 | Kind | What the player loads | What DDM does |
 |---|---|---|
 | A file (MP4, WebM, MP3, Ogg) | One address | Downloads it, in pieces at once |
-| HLS stream | A playlist (`.m3u8`) and its pieces | Reads the playlist itself, offers its qualities, downloads the pieces at once and joins them (no yt-dlp needed) |
+| HLS stream | A playlist (`.m3u8`) and its pieces | Reads the playlist itself, offers its qualities, downloads the pieces at once and joins them (no video helper needed) |
 | HLS stream locked with a key (AES-128) | The same, plus a key that unlocks the pieces | The extension asks for the key as the page does and hands it to DDM with your choice, so a key server that answers only the page (its sign-in, its robot check) doesn't stop the download |
 | DASH stream | A manifest (`.mpd`), video and sound apart | Downloads both and joins them |
-| Video site's own page (YouTube and the like) | Streams the site's player asks for | Asks yt-dlp, which knows the site |
+| Video site's own page (YouTube and the like) | Streams the site's player asks for | Asks DDM's video helper, which knows the site |
 | Copy-protected (DRM) | Encrypted media and a licence | Says **Protected**, sends nothing |
 
 ## Results
@@ -29,7 +29,7 @@ Last checked on 5 December 2026, in Chrome without a window (headless), on the v
 | [Video.js demo](https://videojs.com/advanced/) | A file | Caught: MP4 offered and saved (22 MB) |
 | [W3Schools video](https://www.w3schools.com/html/html5_video.asp) | A file | Caught and saved (770 KB) |
 | [W3Schools audio](https://www.w3schools.com/html/html5_audio.asp) | A sound file | Caught and saved (14 KB) |
-| [YouTube](https://www.youtube.com/watch?v=aqz-KE-bpKQ) | Video site (yt-dlp) | Caught: its qualities offered, the sound saved (9.7 MB) |
+| [YouTube](https://www.youtube.com/watch?v=aqz-KE-bpKQ) | Video site (DDM's video helper) | Caught: its qualities offered, the sound saved (9.7 MB) |
 | [Boomplay](https://www.boomplay.com/) | Music, stream locked with a key | Not reached: the site's robot check stops a browser without a window. In a person's browser the page passes it, and the extension then hands the song's key over with the choice |
 | [Mixcloud](https://www.mixcloud.com/discover/) | Music, stream | Not reached: robot check, as Boomplay's |
 | [Vimeo](https://vimeo.com/76979871) | Video site | Not reached: robot check ("Verify to continue") |

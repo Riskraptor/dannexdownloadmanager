@@ -64,32 +64,40 @@ enum Cmd {
     Get(Get),
     /// The running app's downloads, as JSON (automation API; turn it on with `api on`).
     Status,
-    /// Install (or update) yt-dlp for video downloads: its checksum list is verified against
-    /// yt-dlp's signing key, the program against that list.
-    InstallYtdlp,
-    /// Install (or update) ffmpeg, for the video qualities that merge video and audio: BtbN's
-    /// LGPL build, checked against its release's SHA-256 list (Windows; elsewhere the system's).
-    InstallFfmpeg,
-    /// Install (or update) gallery-dl for image galleries: its checksum list is verified against
-    /// its author's signing key, the program against that list (Windows and Linux x86-64).
-    InstallGalleryDl,
-    /// Download an image gallery's files: gallery-dl lists them, DDM's engine downloads them
-    /// (needs `install-gallery-dl`).
+    /// Install (or update) DDM's video helper, which reads video pages: its checksum list is
+    /// verified against its publisher's signing key, the program against that list.
+    // The helpers are DDM's business, never named (mdm_tools::words); their old names still work.
+    #[command(alias = "install-ytdlp")]
+    InstallVideoHelper,
+    /// Install (or update) the helper that joins a video's picture and sound and converts sound,
+    /// checked against its release's SHA-256 list (Windows; elsewhere the system's).
+    #[command(alias = "install-ffmpeg")]
+    InstallJoinHelper,
+    /// Install (or update) DDM's gallery helper, for image galleries: its checksum list is
+    /// verified against its author's signing key, the program against that list (Windows and
+    /// Linux x86-64).
+    #[command(alias = "install-gallery-dl")]
+    InstallGalleryHelper,
+    /// Download an image gallery's files: DDM lists them and its engine downloads them (needs
+    /// `install-gallery-helper`).
     GalleryGet(GalleryGet),
-    /// What video a page holds, and the choices to download (needs `install-ytdlp`).
+    /// What video a page holds, and the choices to download (needs `install-video-helper`).
     VideoInfo(VideoInfo),
-    /// Download a video with yt-dlp (needs `install-ytdlp`).
+    /// Download a video from its page (needs `install-video-helper`).
     VideoGet(VideoGet),
-    /// The videos of a playlist or a channel, listed as they come (needs `install-ytdlp`).
+    /// The videos of a playlist or a channel, listed as they come (needs
+    /// `install-video-helper`).
     PlaylistInfo(PlaylistInfo),
-    /// Download a playlist's or channel's videos one after another (needs `install-ytdlp`).
+    /// Download a playlist's or channel's videos one after another (needs
+    /// `install-video-helper`).
     PlaylistGet(PlaylistGet),
     /// A post's photos and videos (Facebook, Instagram, X, TikTok, Reddit, Pinterest, Threads,
-    /// Tumblr), found by yt-dlp and gallery-dl together (needs `install-ytdlp`, and
-    /// `install-gallery-dl` for the photos).
+    /// Tumblr), found by DDM's video and gallery helpers together (needs `install-video-helper`,
+    /// and `install-gallery-helper` for the photos).
     PostInfo(PostInfo),
     /// Download every photo and video of a post, each its own file, a post of several into a
-    /// folder named after it (needs `install-ytdlp`, and `install-gallery-dl` for the photos).
+    /// folder named after it (needs `install-video-helper`, and `install-gallery-helper` for the
+    /// photos).
     PostGet(PostGet),
     /// Make a .torrent of a file or folder (no trackers; peers find it through the DHT).
     TorrentCreate(TorrentCreate),
@@ -256,9 +264,10 @@ pub fn main_with(args: Vec<OsString>, accounts: Option<&dyn Accounts>) -> ExitCo
         Err(e) if e.is::<Reported>() => ExitCode::FAILURE,
         Err(e) => {
             if json {
-                emit(json!({ "error": format!("{e:#}") }));
+                // A helper's words in DDM's name (mdm_tools::words), never its own.
+                emit(json!({ "error": mdm_tools::words::own(&format!("{e:#}")) }));
             } else {
-                eprintln!("Error: {e:?}");
+                eprintln!("Error: {}", mdm_tools::words::own(&format!("{e:?}")));
             }
             ExitCode::FAILURE
         }
@@ -268,9 +277,9 @@ pub fn main_with(args: Vec<OsString>, accounts: Option<&dyn Accounts>) -> ExitCo
 async fn run(cmd: Cmd, json: bool, accounts: Option<&dyn Accounts>) -> anyhow::Result<()> {
     match cmd {
         Cmd::Get(c) => c.run(json, accounts).await,
-        Cmd::InstallYtdlp => install::ytdlp(json).await,
-        Cmd::InstallFfmpeg => install::ffmpeg(json).await,
-        Cmd::InstallGalleryDl => install::gallery_dl(json).await,
+        Cmd::InstallVideoHelper => install::ytdlp(json).await,
+        Cmd::InstallJoinHelper => install::ffmpeg(json).await,
+        Cmd::InstallGalleryHelper => install::gallery_dl(json).await,
         Cmd::GalleryGet(c) => c.run(json).await,
         Cmd::VideoInfo(c) => c.run(json).await,
         Cmd::PlaylistInfo(c) => c.run(json).await,

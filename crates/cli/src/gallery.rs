@@ -1,4 +1,4 @@
-//! `gallery-get`: an image gallery's files, listed by gallery-dl, downloaded by DDM's engine
+//! `gallery-get`: an image gallery's files, listed by DDM's gallery helper, downloaded by DDM's engine
 //! (#769).
 
 use super::*;
@@ -43,15 +43,15 @@ impl GalleryGet {
         // A gallery-dl of the person's too old for DDM is passed over (#236), said plainly.
         let old = mdm_tools::gallery::chosen_too_old(&dir).map(|old| {
             format!(
-                "your gallery-dl {} ({}) is too old: DDM needs {} or newer",
+                "your own gallery program {} ({}) is too old: DDM needs {} or newer",
                 old.version,
                 old.exe.display(),
                 mdm_tools::gallery::OLDEST
             )
         });
         let tool = mdm_tools::gallery::installed(&dir).ok_or_else(|| match &old {
-            Some(why) => anyhow::anyhow!("{why}; run install-gallery-dl for DDM's own copy"),
-            None => anyhow::anyhow!("gallery-dl is not installed: run install-gallery-dl"),
+            Some(why) => anyhow::anyhow!("{why}; run install-gallery-helper for DDM's own copy"),
+            None => anyhow::anyhow!("DDM can't download galleries yet: run install-gallery-helper"),
         })?;
         if let Some(why) = &old {
             if tool.is_system() {
@@ -61,7 +61,7 @@ impl GalleryGet {
             }
         }
         if !mdm_tools::gallery::handles(&tool, &url)? {
-            anyhow::bail!("gallery-dl can't read this address");
+            anyhow::bail!("DDM can't read a gallery at this address");
         }
         let name = mdm_tools::gallery::name_of(&url::Url::parse(&url)?);
         let folder = output.join(name);
@@ -96,7 +96,7 @@ impl GalleryGet {
             eprintln!();
         }
         for (_, e) in &p.events {
-            eprintln!("{e}");
+            eprintln!("{}", mdm_tools::words::own(e));
         }
         match p.state {
             State::Done(f) => {

@@ -1,17 +1,17 @@
-//! `install-ytdlp`, `install-ffmpeg`, `install-gallery-dl`: the helpers installed, checked against
-//! their publishers' signatures or checksums.
+//! `install-video-helper`, `install-join-helper`, `install-gallery-helper`: the helpers installed,
+//! checked against their publishers' signatures or checksums, and named by what they do.
 
 use super::*;
 
-/// `install-ytdlp`.
+/// `install-video-helper`.
 pub(super) async fn ytdlp(json: bool) -> anyhow::Result<()> {
     let dir = mdm_tools::tools_dir().ok_or_else(|| anyhow::anyhow!("no data folder"))?;
     let i = mdm_tools::install_latest(&dir, &mdm_tools::net(Proxy::System), None).await?;
     if json {
-        emit(json!({ "tool": "yt-dlp", "version": i.version, "path": i.exe }));
+        emit(json!({ "tool": "video-helper", "version": i.version, "path": i.exe }));
     } else {
         println!(
-            "yt-dlp {} verified and installed: {}",
+            "The video helper {} verified and installed: {}",
             i.version,
             i.exe.display()
         );
@@ -19,15 +19,15 @@ pub(super) async fn ytdlp(json: bool) -> anyhow::Result<()> {
     Ok(())
 }
 
-/// `install-ffmpeg`.
+/// `install-join-helper`.
 pub(super) async fn ffmpeg(json: bool) -> anyhow::Result<()> {
     let dir = mdm_tools::tools_dir().ok_or_else(|| anyhow::anyhow!("no data folder"))?;
     let i = mdm_tools::ffmpeg::install_latest(&dir, &mdm_tools::net(Proxy::System), None).await?;
     if json {
-        emit(json!({ "tool": "ffmpeg", "version": i.version, "path": i.exe }));
+        emit(json!({ "tool": "join-helper", "version": i.version, "path": i.exe }));
     } else {
         println!(
-            "ffmpeg {} verified and installed: {}",
+            "The joining and converting helper {} verified and installed: {}",
             i.version,
             i.exe.display()
         );
@@ -35,15 +35,15 @@ pub(super) async fn ffmpeg(json: bool) -> anyhow::Result<()> {
     Ok(())
 }
 
-/// `install-gallery-dl`.
+/// `install-gallery-helper`.
 pub(super) async fn gallery_dl(json: bool) -> anyhow::Result<()> {
     let dir = mdm_tools::tools_dir().ok_or_else(|| anyhow::anyhow!("no data folder"))?;
     let i = mdm_tools::gallery::install_latest(&dir, &mdm_tools::net(Proxy::System), None).await?;
     if json {
-        emit(json!({ "tool": "gallery-dl", "version": i.version, "path": i.exe }));
+        emit(json!({ "tool": "gallery-helper", "version": i.version, "path": i.exe }));
     } else {
         println!(
-            "gallery-dl {} verified and installed: {}",
+            "The gallery helper {} verified and installed: {}",
             i.version,
             i.exe.display()
         );

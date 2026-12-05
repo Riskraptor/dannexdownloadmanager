@@ -360,28 +360,28 @@ fn checks(me: &Path) {
     assert_eq!(job.known_files().len(), 6);
     assert!(
         log.iter()
-            .any(|t| t == "clip: gallery-dl downloads it itself (a video it hands to yt-dlp)"),
+            .any(|t| t == "clip: the helper program downloads it itself (a video)"),
         "{log:?}"
     );
     assert!(
         log.iter()
-            .any(|t| t == "caption.txt: gallery-dl downloads it itself (a text it writes)"),
+            .any(|t| t == "caption.txt: the helper program downloads it itself (a text it writes)"),
         "{log:?}"
     );
     assert!(
         log.iter().any(|t| t.starts_with(
-            "members.jpg: gallery-dl downloads it itself (DDM's downloader couldn't download it:"
+            "members.jpg: the helper program downloads it itself (DDM's downloader couldn't download it:"
         )),
         "{log:?}"
     );
     assert!(
         log.iter()
-            .any(|t| t == "gallery-dl listed 6 files (0 already there)"),
+            .any(|t| t == "The gallery lists 6 files (0 already there)"),
         "{log:?}"
     );
     assert!(
         log.iter().any(|t| t
-            == "Saved 6 files (0 already there); gallery-dl downloaded 3 of them itself"),
+            == "Saved 6 files (0 already there); the helper program downloaded 3 of them itself"),
         "{log:?}"
     );
     // gallery-dl listed them, then downloaded what was left itself, its usual way.
@@ -613,7 +613,7 @@ fn code_page_checks(me: &Path, lab: &LabServer) {
         assert!(
             log.iter()
                 .any(|t| t
-                    == "Saved 2 files (1 already there); gallery-dl downloaded 1 of them itself"),
+                    == "Saved 2 files (1 already there); the helper program downloaded 1 of them itself"),
             "always {always}: {log:?}"
         );
         let r = runs(tools.path());
@@ -640,12 +640,12 @@ fn older_gallery_dl_checks(me: &Path, lab: &LabServer) {
         (
             "system",
             json!({"no_print": true}),
-            Some("This gallery-dl can't list the files for DDM's downloader"),
+            Some("The files can't be listed for DDM's downloader"),
         ),
         (
             "1.30.0",
             json!({"no_meta": true}),
-            Some("gallery-dl listed no addresses for DDM's downloader"),
+            Some("No address was listed for DDM's downloader"),
         ),
     ] {
         let (tools, out) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
@@ -683,7 +683,7 @@ fn older_gallery_dl_checks(me: &Path, lab: &LabServer) {
         assert_eq!(job.files().listed, None, "{version}");
         assert!(
             log.iter()
-                .any(|t| t == "gallery-dl saved 2 files (0 already there)"),
+                .any(|t| t == "The helper program saved 2 files (0 already there)"),
             "{version}: {log:?}"
         );
         if let Some(said) = said {

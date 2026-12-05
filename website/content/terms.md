@@ -40,7 +40,7 @@ You alone are responsible for the files you download and for how you use the sof
 
 ## 4. Third-party components
 
-DDM can download and run third-party tools at your request: **yt-dlp** for video pages and **ffmpeg** for merging video and sound. They come from their developers' official releases, are checked before they run, and are governed by their own licences (yt-dlp: Unlicense; ffmpeg: LGPL or GPL, depending on the build). The libraries built into DDM and their licences are listed on the [License](/license.html) page. Websites and services you download from are governed by their own terms.
+DDM can download and run free, open-source helper programs at your request: for video pages, for joining a video's picture and sound, and for image galleries. They come from their developers' official releases, are checked before they run, and are governed by their own licences. The libraries built into DDM and their licences are listed on the [License](/license.html) page. Websites and services you download from are governed by their own terms.
 
 ## 5. No warranty
 

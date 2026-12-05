@@ -19,7 +19,7 @@ The layout is familiar on purpose: the toolbar, the categories, the download lis
 
 ### Is it safe? Does it contain adware or spyware? {#is-it-safe}
 
-DDM contains no adware, spyware, bundled offers or tracking. Its whole source code is public, so anyone can check what it does, and every release is built from that code by GitHub's servers, where the build can be inspected. The helper programs it can fetch for videos are verified before they run: yt-dlp against its developers' signing key, ffmpeg against its published checksums. Download DDM only from [this site](/download.html) or the project's GitHub releases.
+DDM contains no adware, spyware, bundled offers or tracking. Its whole source code is public, so anyone can check what it does, and every release is built from that code by GitHub's servers, where the build can be inspected. The helper programs it can fetch for videos are verified before they run, against their publishers' signing keys or published checksums. Download DDM only from [this site](/download.html) or the project's GitHub releases.
 
 ### Does DDM collect my data? {#privacy}
 
@@ -115,7 +115,7 @@ Yes: HTTP and SOCKS proxies, and proxy auto-config (PAC) scripts, in **Options �
 
 ### How do I download a video from YouTube or another site? {#download-video}
 
-Point at the video in your browser and click the **Download video** button that appears over it, or paste the page's address into **Tasks → Download video from a page**. DDM lists every quality the site offers, with sizes; pick one and it downloads like any file. It uses yt-dlp, which supports thousands of sites. Download only videos you have the right to. See [Download a video from a page](/help/guide-video-from-page.html).
+Point at the video in your browser and click the **Download video** button that appears over it, or paste the page's address into **Tasks → Download video from a page**. DDM lists every quality the site offers, with sizes; pick one and it downloads like any file. It reads thousands of sites. Download only videos you have the right to. See [Download a video from a page](/help/guide-video-from-page.html).
 
 ### Can it download a video's subtitles? {#subtitles}
 

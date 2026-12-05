@@ -85,7 +85,7 @@ impl Plan {
         if take.section.is_some() && ffmpeg.is_none() {
             return Err(ProcError::Failed {
                 tool: "yt-dlp".into(),
-                message: "saving a part of a video needs ffmpeg".into(),
+                message: "saving a part of a video needs the joining and converting helper".into(),
             });
         }
         let output = dir.join(format!("{}.%(ext)s", template_text(stem)));
@@ -556,7 +556,10 @@ pub(super) fn attempt(
             Engined::Helper(why) => {
                 note(
                     progress,
-                    format!("yt-dlp downloads this video itself: {}", why.english()),
+                    format!(
+                        "This video is downloaded without DDM's own downloader: {}",
+                        why.english()
+                    ),
                 );
                 progress.lock().unwrap().helper = Some(why);
             }
@@ -589,12 +592,15 @@ pub(super) fn attempt(
         }
         (Ok(s), Some(_)) if s.success() => {
             return failed(
-                "yt-dlp said it saved the file, but it isn't there".into(),
+                "the video was saved, it was said, but its file isn't there".into(),
                 rerouted,
             );
         }
         (Ok(s), None) if s.success() => {
-            return failed("yt-dlp didn't say where it saved the file".into(), rerouted);
+            return failed(
+                "where the video's file was saved wasn't said".into(),
+                rerouted,
+            );
         }
         _ => return failed(ran.failure, rerouted),
     };
@@ -724,7 +730,7 @@ pub(super) fn choose(
         .lines()
         .find_map(|l| l.strip_prefix("MDMJ "))
         .and_then(|j| serde_json::from_str(j).ok())
-        .ok_or_else(|| "yt-dlp gave no choice of formats".to_owned())
+        .ok_or_else(|| "the page gave no choice of formats".to_owned())
 }
 
 /// A line for the download's log (English, as yt-dlp's own).

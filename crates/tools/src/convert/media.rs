@@ -171,7 +171,7 @@ pub fn probe(ffmpeg: &Path, input: &Path) -> Result<Media, ConvertError> {
     }
     let out = cmd
         .output()
-        .map_err(|e| ConvertError::Failed(format!("could not start ffmpeg: {e}")))?;
+        .map_err(|e| ConvertError::Failed(format!("could not start the converter: {e}")))?;
     let text = String::from_utf8_lossy(&out.stderr);
     let media = parse_media(&text);
     if media.video.is_none() && media.audio.is_none() {

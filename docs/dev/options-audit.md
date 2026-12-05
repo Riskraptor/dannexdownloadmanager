@@ -50,7 +50,7 @@ menu, **Tray** the tray icon's menu. "Each start" readers are noted; everything 
 
 | Setting | Changed in | Read by | Proven by |
 |---|---|---|---|
-| `speed_limit_on`, `speed_limit_kb` | DM → Speed Limiter (on/off, Settings...), Tray → Speed Limiter (on, off, a speed) | `Settings::speed_limit` at each download's start (`app/downloads.rs`), `apply_speed_limit` for running ones and torrents (`app/speed.rs`), videos and galleries restarted at the new limit | `model::tests` (a running download's limit), `app::tests::global_cap_tests`, `mdm_tools` `fake_gallery_dl` |
+| `speed_limit_on`, `speed_limit_kb` | DM → Speed Limiter (on/off, Settings...), Tray → Speed Limiter (on, off, a speed) | `Settings::speed_limit` at each download's start (`app/downloads.rs`), `apply_speed_limit` for running ones and torrents (`app/speed.rs`), videos and galleries restarted at the new limit | `model::tests` (a running download's limit), `app::tests::global_cap_tests`, `mdm_tools`' fake gallery helper tests |
 | `limiter_on_startup` | Speed Limiter → Settings... | `App::new` (each start, by design) | read once at start, as its name says |
 | `global_limit_on`, `global_limit_kb`, `global_only_active` | Speed Limiter → Settings... | `apply_global_limit` each frame (`app/speed.rs`), helpers' share | `app::tests::global_cap_tests` |
 | `network.leave_room` | Speed Limiter → Settings... | `app/network.rs` controller each frame | `network` tests |
@@ -63,7 +63,7 @@ menu, **Tray** the tray icon's menu. "Each start" readers are noted; everything 
 | Setting | Changed in | Read by | Proven by |
 |---|---|---|---|
 | `max_connections`, `many_connections`, `conn_exceptions` | O → Connection | `Settings::connections_for` / `connection_limit` at each start (`request_parts`), Why is it slow? | `settings::tests::connection_exceptions_and_proxy`; the engine's own tests honour `max_connections` |
-| `proxy_mode`, `proxy_host`, `proxy_port`, `proxy_user`, `proxy_pass`, `proxy_http`, `proxy_https` | O → Proxy / Socks (Advanced / Socks...) | `Settings::proxy` at each start and each frame (`share_proxy`: DDM's own downloads, yt-dlp, gallery-dl); engine `download/clients.rs`; torrents through `socks5_proxy` | `settings::tests::connection_exceptions_and_proxy`, `torrents_use_a_socks5_proxy_or_none`; engine proxy tests |
+| `proxy_mode`, `proxy_host`, `proxy_port`, `proxy_user`, `proxy_pass`, `proxy_http`, `proxy_https` | O → Proxy / Socks (Advanced / Socks...) | `Settings::proxy` at each start and each frame (`share_proxy`: DDM's own downloads, the video and gallery helpers); engine `download/clients.rs`; torrents through `socks5_proxy` | `settings::tests::connection_exceptions_and_proxy`, `torrents_use_a_socks5_proxy_or_none`; engine proxy tests |
 | `proxy_script` | O → Proxy / Socks | `pacfetch` (fetched, now retried), `Settings::proxy` | `pacfetch::tests` (fixed) |
 | `proxy_from_browser` | O → Proxy / Socks | `Settings::proxy_for`, `browser_proxy_refused` at each start | `settings` tests; extension `proxy.mjs` |
 | `dns_mode`, `dns_provider`, `dns_servers`, `dns_tls_name`, `dns_doh_url`, `dns_nextdns_id`, `dns_fallback` | O → Connection → DNS (Settings...) | `Settings::dns` at each start and each frame (`share_dns`), debrid set-up | `settings::tests`; `mdm_engine::dns` tests |
@@ -72,7 +72,7 @@ menu, **Tray** the tray icon's menu. "Each start" readers are noted; everything 
 | `multi_source` | O → Connection | engine `download/multi.rs`, `sources/discover.rs` | engine sources tests |
 | `user_agent` | O → Downloads | `own_user_agent` at each start (`request_parts`), Download File Info's look-up | `settings::tests::the_user_agent_is_automatic_unless_one_is_set` |
 | `site_logins` | O → Sites Logins | `Settings::site_login` at each start, Add URL, site grabber | `settings::tests::site_logins_match_by_host_and_path`, `dialogs::tests::add_url_shows_the_sites_logins_entry_for_its_address` |
-| `video_cookies`, `video_cookies_profile` | O → Sites Logins → Cookies for video sites | `share_video_cookies` each frame → yt-dlp | `settings` tests (off by default) |
+| `video_cookies`, `video_cookies_profile` | O → Sites Logins → Cookies for video sites | `share_video_cookies` each frame → the video helper | `settings` tests (off by default) |
 | `debrid_accounts`, `debrid_on`, `debrid_torrents` | O → Accounts | `debrid_tick` each frame (set-up; host lists now retried), `debrid::Route` at each start, torrents' path | `debrid_hosts_tests` (fixed); `mdm-debrid` tests |
 
 ### Adding and finishing downloads

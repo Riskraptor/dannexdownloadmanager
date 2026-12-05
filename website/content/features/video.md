@@ -3,8 +3,8 @@ name: Video downloads
 title: Download videos from YouTube and other sites
 headline: Paste a video's page. Pick the quality.
 line: Videos from YouTube, Vimeo, TikTok and well over a thousand other sites, in the quality you choose.
-lede: DDM downloads videos from their web pages with yt-dlp, the open-source tool whose community keeps it working as sites change. You pick the quality; the video joins your other downloads.
-description: Download videos from YouTube, Vimeo, TikTok and over a thousand other sites with Dannex Download Manager and yt-dlp, in the quality you choose.
+lede: DDM downloads videos from their web pages, and keeps up as sites change. You pick the quality; the video joins your other downloads.
+description: Download videos from YouTube, Vimeo, TikTok and over a thousand other sites with Dannex Download Manager, in the quality you choose.
 group: downloading
 order: 30
 since: 0.1.0
@@ -30,24 +30,23 @@ Where a site offers a video both as a file and as a stream, DDM takes the file: 
 means full speed over several connections, and about a third of the size of its 1080p "Premium"
 stream.
 
-## Two helpers, checked before use
+## Helpers, checked before use
 
-DDM doesn't do this alone, and doesn't pretend to. **yt-dlp** reads the page and downloads the
-video. **ffmpeg** joins the picture and the sound when a site keeps them apart, which most sites
-do for their higher qualities. Both come with DDM: the Windows setup gets them while it
-installs, and DDM gets any that is missing by itself once it is online, from their official
-releases, checked against what their publishers sign before it uses them. On Linux and macOS DDM
-uses the system's ffmpeg.
+DDM reads the page and joins a video's picture and sound with free, open-source helper programs,
+because most sites keep the two apart for their higher qualities. Both come with DDM: the Windows
+setup gets them while it installs, and DDM gets any that is missing by itself once it is online,
+from their official releases, checked against what their publishers sign before it uses them. On
+Linux and macOS DDM joins them with the system's own media packages.
 
-Without ffmpeg you still get the qualities that come with their sound.
+Without the joining helper you still get the qualities that come with their sound.
 
 ## What it won't do
 
 Videos protected with DRM, as most paid streaming services use, can't be downloaded, and DDM
 doesn't try. Downloading may be against some sites' terms: checking that is up to you.
 
-Sites change often, and a newer yt-dlp usually fixes a video that stopped working. DDM looks for
-a newer yt-dlp once a session; [the help](video.md#if-a-video-wont-download) shows how to get the
+Sites change often, and a newer video helper usually fixes a video that stopped working. DDM
+looks for a newer one once a session; [the help](video.md#if-a-video-wont-download) shows how to get the
 newest one at once.
 
 ## Playlists, subtitles and MP3
@@ -62,11 +61,11 @@ newest one at once.
   the list. A channel is listed 50 videos at a time, with **Load more**.
 - **Subtitles**: tick as many languages as you want, the uploader's and the site's automatic
   captions together, never the site's machine translations. They are saved beside the video, or
-  put inside an MP4 or MKV file with ffmpeg.
+  put inside an MP4 or MKV file.
 - **The sound alone**: **Audio only MP3** at its best variable bitrate or at 320, 256, 192 or
   128 kbps, **Audio only OPUS**, and **Audio only FLAC**, with an honest note that FLAC can't
   add quality the site's sound doesn't have.
 - **Videos that need you signed in**: **Options → Sites Logins → Cookies for video sites** lets
-  yt-dlp read a browser's cookies, for pasted links. Chrome, Edge and Brave lock theirs on
+  DDM read a browser's cookies, for pasted links. Chrome, Edge and Brave lock theirs on
   Windows, and the window says so; Firefox works, and so does the button over the video.
-- **Your own yt-dlp and ffmpeg**: **Helpers...** takes a copy you already have.
+- **Your own helpers**: **Helpers...** takes a copy of a helper program you already have.

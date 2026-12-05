@@ -31,6 +31,19 @@ pub struct Programs {
 
 const HELPERS: [Helper; 3] = [Helper::YtDlp, Helper::Ffmpeg, Helper::GalleryDl];
 
+/// A helper's line, by what it does for DDM: never its program's name (the owner: "IT SHOULD BE
+/// DDM ALWAYS").
+fn label(h: Helper) -> &'static str {
+    match h {
+        // i18n: Helpers: the line of the helper program that reads videos from their pages
+        Helper::YtDlp => crate::i18n::t("Videos from pages"),
+        // i18n: Helpers: the line of the helper program that joins a video's picture and sound, and converts files
+        Helper::Ffmpeg => crate::i18n::t("Joining and converting"),
+        // i18n: Helpers: the line of the helper program that downloads image galleries
+        Helper::GalleryDl => crate::i18n::t("Galleries"),
+    }
+}
+
 /// A check's answer, once it has one (Err: why the program wasn't taken, in words).
 type Answer = Arc<Mutex<Option<Result<(), String>>>>;
 
@@ -123,7 +136,7 @@ impl Programs {
         window(
             ctx,
             "video-helpers",
-            // i18n: window title: where DDM takes its helper programs (yt-dlp, ffmpeg, gallery-dl) from
+            // i18n: window title: where DDM takes its helper programs from (its own copies, or the person's)
             "Helpers",
             [500.0, 292.0],
             false,
@@ -141,7 +154,7 @@ impl Programs {
                 winui::tahoma_bold(),
                 o.x + 14.0,
                 y + 16.0,
-                h.name(),
+                label(h),
                 winui::TEXT(),
             );
             let found = self.found[k].as_ref();
@@ -166,7 +179,7 @@ impl Programs {
             let system = replaceable && found.is_some_and(mdm_tools::Installed::is_system);
             let status = match (too_old, found) {
                 _ if downloading => {
-                    // i18n: Video helpers: DDM's own yt-dlp is being downloaded
+                    // i18n: Video helpers: DDM's own copy of this helper is being downloaded
                     crate::i18n::t("Downloading DDM's own copy...").to_owned()
                 }
                 _ if checking => {
@@ -174,7 +187,7 @@ impl Programs {
                     crate::i18n::t("Checking the program...").to_owned()
                 }
                 (Some(old), _) => crate::i18n::fmt(
-                    // i18n: Video helpers: the person's own gallery-dl is too old and not used; {version} = its version, {oldest} = the oldest DDM can use
+                    // i18n: Video helpers: the person's own program for this line is too old and not used; {version} = its version, {oldest} = the oldest DDM can use
                     crate::i18n::t(
                         "Your own program ({version}) is too old: DDM needs {oldest} or newer",
                     ),
@@ -192,7 +205,7 @@ impl Programs {
                     ],
                 ),
                 (None, Some(i)) if i.is_system() => crate::i18n::fmt(
-                    // i18n: Video helpers (macOS, Linux): {path} = the system's ffmpeg
+                    // i18n: Video helpers (macOS, Linux): {path} = the system's program for this line
                     crate::i18n::t("Your system's: {path}"),
                     &[("path", &crate::i18n::ltr(&i.exe.display().to_string()))],
                 ),
@@ -231,7 +244,7 @@ impl Programs {
             if winui::button(
                 ui,
                 r(o, other_at.0, y - o.y + 46.0, other_at.1, 21.0),
-                // i18n: Video helpers: button: pick a program (yt-dlp or ffmpeg) already on the computer
+                // i18n: Video helpers: button: pick a program for this line already on the computer
                 "Use another program...",
                 if busy {
                     ButtonKind::Disabled
@@ -243,9 +256,11 @@ impl Programs {
             )
             .clicked()
             {
-                // i18n: file picker title; {name} = yt-dlp or ffmpeg
-                let title =
-                    crate::i18n::fmt(crate::i18n::t("Choose {name}"), &[("name", h.name())]);
+                let title = crate::i18n::fmt(
+                    // i18n: Helpers: file picker title: a program of the person's for one line; {what} = the line's name (Videos from pages, Joining and converting, Galleries)
+                    crate::i18n::t("Choose a program: {what}"),
+                    &[("what", label(h))],
+                );
                 winui::start_pick(ui.ctx(), &format!("helper-{}", h.name()), move || {
                     rfd::FileDialog::new().set_title(title).pick_file()
                 });

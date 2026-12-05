@@ -642,7 +642,10 @@ fn status(s: &Sub, checking: bool, minutes: u32) -> (String, egui::Color32) {
             crate::i18n::fmt(
                 // i18n: Subscriptions window: the last check failed, with why
                 crate::i18n::t("Check failed: {error}"),
-                &[("error", s.detail.as_deref().unwrap_or(""))],
+                &[(
+                    "error",
+                    &mdm_tools::words::own(s.detail.as_deref().unwrap_or("")),
+                )],
             ),
             winui::ERROR(),
         ),

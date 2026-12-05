@@ -264,7 +264,7 @@ pub fn adapter(e: &mdm_engine::NetError) -> String {
             &[("adapter", label)],
         ),
         N::NotSupported { label, what } => fmt(
-            // i18n: an error: {what} (e.g. "ftps://", "Video pages (yt-dlp)") can't be held to the chosen network adapter yet, so it isn't sent; {adapter} its name
+            // i18n: an error: {what} (e.g. "ftps://") can't be held to the chosen network adapter yet, so it isn't sent; {adapter} its name
             t("{what} can't go through a chosen network adapter ({adapter}) yet"),
             &[("what", &ltr(what)), ("adapter", label)],
         ),
@@ -297,7 +297,7 @@ pub fn video(f: &mdm_tools::video::Failure, url: &url::Url) -> String {
         F::Expired => t("The video's stream addresses expired. Every piece is kept: open the video's page again and give its link (or the stream's) to Refresh download address (right-click) to go on.").to_owned(),
         // i18n: a video's download failed: the disk refused its pieces (full, removed, no permission)
         F::Disk => t("The disk refused the video's pieces (full, or the drive removed?). Make room, then Resume.").to_owned(),
-        // i18n: a video's download failed at its end: ffmpeg couldn't join the picture and the sound, or convert the sound (MP3…); the streams are kept
+        // i18n: a video's download failed at its end: DDM couldn't join the picture and the sound, or convert the sound (MP3…); the streams are kept
         F::Merge => t("The picture and the sound couldn't be joined (or the sound converted). Its streams are kept: Resume tries again; another quality may do.").to_owned(),
         // i18n: a video's or song's download failed: the server that gives the stream's key (which unlocks its pieces) refused DDM; DDM's button is the one the browser extension shows over the player
         F::KeyRefused => t("The stream's key was refused to DDM. Play it again in the browser and use DDM's button over the player: the page hands its key over.").to_owned(),
@@ -305,13 +305,13 @@ pub fn video(f: &mdm_tools::video::Failure, url: &url::Url) -> String {
     }
 }
 
-/// Why yt-dlp or ffmpeg couldn't be installed, in the interface language (mdm-tools words its
-/// errors in English, for the command line). File and build names stay as they are.
+/// Why a helper program couldn't be installed, in the interface language (mdm-tools words its
+/// errors in English, for the command line), never naming it.
 pub fn tools(e: &mdm_tools::Error) -> String {
     use mdm_tools::Error as E;
     match e {
         E::Http(e) => http(e),
-        // i18n: error installing yt-dlp or ffmpeg; {error} = the system's reason
+        // i18n: error installing one of DDM's helper programs; {error} = the system's reason
         E::Io(e) => fmt(
             t("its files could not be written: {error}"),
             &[("error", &e.to_string())],
@@ -320,9 +320,14 @@ pub fn tools(e: &mdm_tools::Error) -> String {
             t("the release's checksum list is not signed by its publisher's key").to_owned()
         }
         E::BadChecksum => t("the downloaded program doesn't match its signed checksum").to_owned(),
-        // i18n: error installing yt-dlp or ffmpeg; {what} = what its release lacks (a file name, or e.g. "LGPL Windows build")
+        // A helper's file, never named (mdm_tools::words).
+        E::Missing(what) if mdm_tools::words::names_helper(what) => {
+            // i18n: error installing one of DDM's helper programs: its release lacks one of the files DDM downloads
+            t("the release lacks a file DDM needs").to_owned()
+        }
+        // i18n: error installing one of DDM's helper programs; {what} = what its release lacks (a file name, or e.g. "LGPL Windows build")
         E::Missing(what) => fmt(t("the release has no {what}"), &[("what", &ltr(what))]),
-        // i18n: error installing yt-dlp or ffmpeg; {detail} = the technical detail, in English
+        // i18n: error installing one of DDM's helper programs; {detail} = the technical detail, in English
         E::BadRelease(detail) => fmt(
             t("its release information is not as expected: {detail}"),
             &[("detail", detail)],
@@ -344,16 +349,14 @@ pub fn tools(e: &mdm_tools::Error) -> String {
             t("the update stopped half-way and {file} couldn't be put back"),
             &[("file", &ltr(&file.display().to_string()))],
         ),
-        // i18n: error: a program chosen as yt-dlp or ffmpeg didn't answer as one; {name} = yt-dlp or ffmpeg
-        E::NotTheProgram(name) => fmt(t("this program isn't {name}"), &[("name", name)]),
+        // i18n: Helpers: error: the program the person chose for this line doesn't answer as DDM needs
+        E::NotTheProgram(_) => t("DDM can't use this program for that").to_owned(),
         E::TooOld {
-            name,
-            version,
-            oldest,
+            version, oldest, ..
         } => fmt(
-            // i18n: error: a program chosen as a helper is too old; {name} = gallery-dl, {version} = its version, {oldest} = the oldest one DDM can use
-            t("{name} {version} is too old: DDM needs {oldest} or newer"),
-            &[("name", name), ("version", version), ("oldest", oldest)],
+            // i18n: Video helpers: the person's own program for this line is too old and not used; {version} = its version, {oldest} = the oldest DDM can use
+            t("Your own program ({version}) is too old: DDM needs {oldest} or newer"),
+            &[("version", version), ("oldest", oldest)],
         ),
     }
 }

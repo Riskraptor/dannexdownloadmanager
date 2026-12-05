@@ -163,22 +163,22 @@ pub struct VideoLookupAnswer {
     /// `pending` and `ready`: the look-up's token, to ask about it and to pick from it.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub token: Option<String>,
-    /// `ready`: the video's title, the file's name: the page's when yt-dlp knows the video only
-    /// by its address, as the Download video window names it ([`crate::Command::video_title`]).
+    /// `ready`: the video's title, the file's name: the page's when the look-up knows the video
+    /// only by its address, as the Download video window names it ([`crate::Command::video_title`]).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub title: Option<String>,
     /// `ready`: the qualities to choose from, labelled in DDM's language; `video_pick` takes a
     /// place in this list.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub choices: Vec<VideoChoice>,
-    /// `failed`: [`lookup::NO_YTDLP`], [`lookup::NO_CHOICES`] or [`lookup::ERROR`].
+    /// `failed`: [`lookup::NO_HELPER`], [`lookup::NO_CHOICES`] or [`lookup::ERROR`].
     #[serde(skip_serializing_if = "Option::is_none")]
     pub reason: Option<String>,
     /// `failed` with [`lookup::ERROR`]: why, in DDM's words and language.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub message: Option<String>,
-    /// `pending` and `ready`: whether the qualities that need merging are offered (ffmpeg is
-    /// there), so the menu can show the list it reads from the page itself as DDM will offer it,
+    /// `pending` and `ready`: whether the qualities that need merging are offered (the joining
+    /// helper is there), so the menu can show the list it reads from the page itself as DDM will offer it,
     /// before DDM's comes. Absent from an app older than the field.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub merge: Option<bool>,
@@ -207,7 +207,7 @@ pub struct VideoChoice {
     /// read from the page with these, row for row.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub key: Option<String>,
-    /// Its picture and its sound come as two streams, which ffmpeg joins (the menu says so).
+    /// Its picture and its sound come as two streams, which DDM joins (the menu says so).
     /// Absent (false) for one stream, and from an older app.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub joins: bool,
@@ -245,11 +245,12 @@ pub mod lookup {
     /// run. Either way the Download video window mustn't do it a second time; the extension
     /// takes it for `started`.
     pub const SENT: &str = "sent";
-    /// `failed`: yt-dlp isn't installed.
-    pub const NO_YTDLP: &str = "no-ytdlp";
+    /// `failed`: DDM's video helper isn't installed yet. (Its value, as the extension reads it,
+    /// is older than the rule that never names a helper: kept for every extension out there.)
+    pub const NO_HELPER: &str = "no-ytdlp";
     /// `failed`: the page has nothing this can download.
     pub const NO_CHOICES: &str = "no-choices";
-    /// `failed`: yt-dlp couldn't look it up (`message` says why).
+    /// `failed`: the look-up failed (`message` says why).
     pub const ERROR: &str = "error";
 }
 
@@ -521,7 +522,7 @@ mod tests {
             r#"{"state":"use-window"}"#
         );
         assert_eq!(
-            line(&VideoLookupAnswer::failed(lookup::NO_YTDLP, None)),
+            line(&VideoLookupAnswer::failed(lookup::NO_HELPER, None)),
             r#"{"state":"failed","reason":"no-ytdlp"}"#
         );
         let ready = VideoLookupAnswer {

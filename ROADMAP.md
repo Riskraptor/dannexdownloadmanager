@@ -127,7 +127,7 @@ These ship in a later version, when they're ready.
   share it and takes them as its first peers, whatever the router does with local discovery
 - ✅ File names: a link without a name gets its file type's extension; a page's title loses the
   site's name and words like "Search:" or "MP3 Download", and becomes "Artist - Title"
-- ✅ Streams whose key a site refuses go to yt-dlp after one fresh try, said once in the log;
+- ✅ Streams whose key a site refuses are downloaded another way after one fresh try, said once in the log;
   "Finishing..." while a video is joined or made an MP3, not a stuck 99.90%
 - ✅ YouTube subtitles chosen per video, never the site's machine translations, so no video waits
   for them
@@ -194,7 +194,7 @@ These ship in a later version, when they're ready.
   drop; the computer sends files and links to a phone, which gets them when it comes back; each
   send's state shown, sent again in one click; the phone hears everything as it happens
 - ✅ Videos a page's player streams (HLS, DASH): DDM reads the stream itself and downloads it
-  without yt-dlp; the button's menu has its qualities at once, and says when a picture and its
+  directly; the button's menu has its qualities at once, and says when a picture and its
   sound are joined
 - ✅ Streams that never give up: the network waited for, pieces named or served as pictures taken
   by what they hold, a resume that goes on with the stream it had, a page that's gone said
@@ -274,6 +274,9 @@ These ship in a later version, when they're ready.
 - ✅ The browser talks to DDM over one open line: the button over videos and downloads answer
   faster, a change in Options reaches open pages at once, and Refresh download address tries the
   link again with the browser's cookies for it now, for a sign-in that ran out mid-download
+- ✅ Everything says DDM: no window, download log, error, help page, website page or command-line
+  message names the programs DDM uses behind the scenes; Helpers lists them by what they do, and
+  their own messages come in DDM's words
 
 ### Being built
 
@@ -302,7 +305,7 @@ person who reported it can make.
   LinkedIn, Pinterest, Reddit, SoundCloud, Boomplay): built and checked on test pages; to confirm
   signed in on each site
 
-- 🔍 macOS: video look-ups in a copy of DDM a browser downloaded, without the Terminal command: yt-dlp's folder build,
+- 🔍 macOS: video look-ups in a copy of DDM a browser downloaded, without the Terminal command: the video helper's folder build,
   unpacked once and checked against its signed list; built and checked on macOS, still to confirm on
   a person's Mac
 - 🔍 The Safari extension (macOS), part of the app: a click on a link to a listed file type, the
@@ -310,7 +313,7 @@ person who reported it can make.
   source with the other browsers' extension. Safari gives extensions no way to see its downloads, so
   a download a page starts by itself stays with Safari. Built and its relay to the helper checked in
   the sandbox Safari uses; still to check in Safari itself, signed with a Developer ID
-- 🔍 The browser's video button over a video in a feed sending the feed's address, where yt-dlp finds
+- 🔍 The browser's video button over a video in a feed sending the feed's address, where DDM finds
   nothing (LinkedIn, Facebook, and other sites with feeds;
   ): it now sends the post the
   video sits in (LinkedIn, Facebook, X, Instagram, Reddit, TikTok, Vimeo, Dailymotion, and a post's

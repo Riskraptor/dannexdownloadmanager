@@ -14,8 +14,9 @@ impl VideoInfo {
     pub(super) async fn run(self, json: bool) -> anyhow::Result<()> {
         let VideoInfo { url } = self;
         let dir = mdm_tools::tools_dir().ok_or_else(|| anyhow::anyhow!("no data folder"))?;
-        let tool = mdm_tools::installed(&dir)
-            .ok_or_else(|| anyhow::anyhow!("yt-dlp is not installed (install-ytdlp)"))?;
+        let tool = mdm_tools::installed(&dir).ok_or_else(|| {
+            anyhow::anyhow!("DDM can't download videos yet (install-video-helper)")
+        })?;
         let v = match mdm_tools::resolve::look_up(&tool.exe, &url, &Default::default())? {
             mdm_tools::resolve::Looked::Video(v) => v,
             mdm_tools::resolve::Looked::List(l) => {
@@ -72,7 +73,8 @@ pub(super) struct VideoGet {
     /// the best single file; "ba" the sound alone as the site has it (not converted);
     /// "mp3:320", "mp3:256", "mp3:192" or "mp3:128" the sound as an MP3 at that bitrate,
     /// "mp3:0" at its best variable one; "opus:" as Opus; "flac:" as FLAC (lossless, but it
-    /// can't add quality a lossy source doesn't have). Conversions need ffmpeg.
+    /// can't add quality a lossy source doesn't have). Conversions need the joining and converting
+    /// helper.
     #[arg(short, long, default_value = "b")]
     format: String,
     /// Folder to save into.
@@ -85,20 +87,22 @@ pub(super) struct VideoGet {
     /// Take the subtitles from the site's automatic captions instead of the uploader's.
     #[arg(long)]
     auto_subs: bool,
-    /// Put the subtitles into the video file instead of beside it (needs ffmpeg; MP4/MKV).
+    /// Put the subtitles into the video file instead of beside it (needs the joining
+    /// and converting helper; MP4/MKV).
     #[arg(long)]
     embed_subs: bool,
     /// Connections per stream (1 to 128), as `get`'s: DDM's engine downloads the streams
-    /// yt-dlp finds (#769), one in pieces (HLS, DASH) this many pieces at once.
+    /// DDM finds (#769), one in pieces (HLS, DASH) this many pieces at once.
     #[arg(short, long, default_value_t = Options::default().max_connections,
           value_parser = clap::value_parser!(u32).range(1..=MAX_CONNECTIONS_UNLOCKED as i64))]
     connections: u32,
     /// The network adapter the downloads go through (#35), as `get --adapter`: the
-    /// engine's connections, and yt-dlp's (and the ffmpeg it starts).
+    /// engine's connections, and the video helper's (and the joining helper it starts).
     #[arg(long)]
     adapter: Option<String>,
     /// Only a part of the video, `START-END` in h:mm:ss, m:ss or seconds ("1:00-2:30"; "1:00-"
-    /// to its end, "-0:45" from its start). The file name gets the part. Needs ffmpeg.
+    /// to its end, "-0:45" from its start). The file name gets the part. Needs the joining and
+    /// converting helper.
     #[arg(long, value_name = "START-END")]
     section: Option<String>,
     /// With --section: cut exactly at the times (slower: the pictures around the cuts are made
@@ -138,8 +142,9 @@ impl VideoGet {
         }
         let subs = subs_arg(&subs, auto_subs, embed_subs);
         let dir = mdm_tools::tools_dir().ok_or_else(|| anyhow::anyhow!("no data folder"))?;
-        let tool = mdm_tools::installed(&dir)
-            .ok_or_else(|| anyhow::anyhow!("yt-dlp is not installed (install-ytdlp)"))?;
+        let tool = mdm_tools::installed(&dir).ok_or_else(|| {
+            anyhow::anyhow!("DDM can't download videos yet (install-video-helper)")
+        })?;
         let v = mdm_tools::resolve::resolve(&tool.exe, &url, &Default::default())?;
         // The part within the video's length; a live broadcast recorded, from its start or now.
         let section = match section {

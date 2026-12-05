@@ -79,7 +79,14 @@ pub fn failure_of(text: &str) -> Failure {
     {
         return Failure::Disk;
     }
-    if lower.contains("ffmpeg") || lower.contains("postprocessing") || lower.contains("merg") {
+    if lower.contains("ffmpeg")
+        || lower.contains("postprocessing")
+        || lower.contains("merg")
+        || lower.contains("couldn't be joined")
+        || lower.contains("sound couldn't be converted")
+        || lower.contains("helper that joins")
+        || lower.contains("helper that converts")
+    {
         return Failure::Merge;
     }
     if (lower.contains("the server answered") || lower.contains("the piece:"))

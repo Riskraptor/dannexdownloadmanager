@@ -76,7 +76,7 @@ impl Helper {
             Helper::Pieces(p) => format!("a stream in pieces ({p})"),
             Helper::Protocol(p) => format!("its protocol ({p})"),
             Helper::Protected => "a protected stream".into(),
-            Helper::NoAddress => "yt-dlp gave no address for it".into(),
+            Helper::NoAddress => "the page gave no address for it".into(),
             Helper::KeyRefused => "the stream's key was refused to DDM".into(),
             Helper::Section => "only a part of the video".into(),
         }

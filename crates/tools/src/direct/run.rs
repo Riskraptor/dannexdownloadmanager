@@ -55,8 +55,8 @@ pub fn run_saved(
         Ok(f) => {
             if !matches!(saved.finish, Finish::One) {
                 report.note(match &saved.finish {
-                    Finish::Merge => "The picture and the sound joined by ffmpeg".into(),
-                    _ => "The sound converted by ffmpeg".into(),
+                    Finish::Merge => "The picture and the sound joined".into(),
+                    _ => "The sound converted".into(),
                 });
             }
             Ran::Done(f)

@@ -104,7 +104,9 @@ pub fn finish(
         }
         Finish::Merge => {
             let ffmpeg = ffmpeg.ok_or_else(|| {
-                Unfinished::Failed("ffmpeg isn't there to join the picture and the sound".into())
+                Unfinished::Failed(
+                    "the helper that joins the picture and the sound isn't there".into(),
+                )
             })?;
             let video = &first.path;
             let audio = &saved
@@ -160,12 +162,12 @@ pub fn finish(
                 }
             }
             Err(Unfinished::Failed(format!(
-                "ffmpeg couldn't join the picture and the sound: {last}"
+                "the picture and the sound couldn't be joined: {last}"
             )))
         }
         Finish::Convert(selector) => {
             let ffmpeg = ffmpeg.ok_or_else(|| {
-                Unfinished::Failed("ffmpeg isn't there to convert the sound".into())
+                Unfinished::Failed("the helper that converts the sound isn't there".into())
             })?;
             let out = crate::resolve::audio_conversion(selector)
                 .ok_or_else(|| Unfinished::Failed("no such conversion".into()))?;
@@ -226,7 +228,7 @@ pub fn finish(
                 Err(e) => {
                     let _ = std::fs::remove_file(&temp);
                     Err(Unfinished::Failed(format!(
-                        "ffmpeg couldn't convert the sound: {e}"
+                        "the sound couldn't be converted: {e}"
                     )))
                 }
             }

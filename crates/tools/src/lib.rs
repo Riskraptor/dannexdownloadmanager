@@ -29,6 +29,7 @@ pub mod subtitles_find;
 mod system;
 pub mod update;
 pub mod video;
+pub mod words;
 
 use std::path::{Path, PathBuf};
 

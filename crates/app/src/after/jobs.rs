@@ -305,7 +305,7 @@ impl Jobs {
                 self.events.push(Event::Failed {
                     id: work.id,
                     converting: true,
-                    // i18n: a conversion can't run on Linux and macOS without the system's ffmpeg
+                    // i18n: a conversion can't run on Linux and macOS without the system's converting package (keep its name as written)
                     why: crate::i18n::t(
                         "Converting needs ffmpeg: install it with your system's package manager",
                     )
@@ -427,7 +427,7 @@ pub fn convert_words(e: &ConvertError) -> String {
         // i18n: Smaller video made a file that wasn't smaller than the original (already small): nothing was kept
         ConvertError::NotSmaller => t("This video is as small as it gets: the original is kept"),
         ConvertError::Stopped => CopyError::Stopped.words(),
-        // i18n: why a file couldn't be converted: it isn't a video or sound file ffmpeg reads (damaged, or another kind)
+        // i18n: why a file couldn't be converted: it isn't a video or sound file DDM reads (damaged, or another kind)
         ConvertError::Unreadable(_) => t("This file isn't a video or sound file DDM can read"),
         ConvertError::Failed(why) | ConvertError::Io(why) => why.clone(),
     }

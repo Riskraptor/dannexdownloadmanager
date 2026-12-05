@@ -58,10 +58,6 @@
    "source": "Themes — Dannex Download Manager",
    "text": "主题 — Dannex Download Manager"
   },
-  "00a251abf2d072be": {
-   "source": "After a download (<x1/> and <x2/>, the app's side <x3/>): its file converted (<x4/>: ffmpeg, streams copied when they can be, video encoded on the graphics card when one works), sent to the paired phone, or put into a cloud service's synced folder found on this computer (<x5/>), by hand or by the rules per category; one conversion and one copy at a time, each under a temporary name until whole (<x6/>).",
-   "text": "下载之后（<x1/> 和 <x2/>，应用一侧是 <x3/>）：它的文件会被转换（<x4/>：ffmpeg，能复制流时就复制流，有可用显卡时用显卡编码视频），发送到已配对的手机，或放入在这台电脑上找到的云服务同步文件夹（<x5/>），可手动进行，也可按各分类的规则自动进行；同一时间只进行一次转换和一次复制，每次在完整之前都使用临时名称（<x6/>）。"
-  },
   "00a7253abb008136": {
    "source": "Report a problem with a translation →",
    "text": "报告翻译问题 →"
@@ -290,10 +286,6 @@
    "source": "Yes, completely. Dannex Download Manager (DDM) is free and open-source software under the GNU General Public License, version 3. There is no trial period…",
    "text": "是的，完全免费。Dannex Download Manager (DDM) 是在 GNU 通用公共许可证第 3 版下发布的免费开源软件。没有试用期…"
   },
-  "03b53593fe38abb0": {
-   "source": "For video pages, DDM downloads yt-dlp (and ffmpeg if you want merged qualities) the first time you need them.",
-   "text": "对于视频页面，DDM 会在您首次需要时下载 yt-dlp（如需合并画质，还会下载 ffmpeg）。"
-  },
   "03c0d4a7540da82c": {
    "source": "A download's progress window can go there as well, with its Minimize, with <g1>Esc</g1>, or with its <g2>Hide to the notification area</g2> button: a short dash with an arrow down to the corner. The download goes on. (Its close box <g3>×</g3> stops the download instead, as <g4>Cancel</g4> does.)",
    "text": "下载的进度窗口也可以放到那里，方法是使用其“最小化”、按 <g1>Esc</g1>，或使用其<g2>隐藏到通知区域</g2>按钮：一条短横线加一个指向角落的向下箭头。下载继续进行。（其关闭框 <g3>×</g3> 则会停止下载，与<g4>取消</g4>相同。）"
@@ -406,10 +398,6 @@
    "source": "<g1>Firefox</g1> asks you once, at the switch, to allow the extension to read the browser's proxy; switching it off takes that permission back. DDM gets the proxy the browser's own request for the file took, including the ones a VPN extension picks for each request.",
    "text": "<g1>Firefox</g1>会在您切换时询问一次，以允许扩展读取浏览器的代理；关闭此选项会收回该权限。DDM 会获取浏览器自身请求文件时所用的代理，包括 VPN 扩展为每个请求选择的代理。"
   },
-  "05b1f22f7e170e5f": {
-   "source": "Select a result to see its details beside the list: its type, size and files, how many share it (as the DHT estimated it: <g1>Check now</g1> asks again), when it was found and how often the DHT named it since. Torrents found on the DHT name no tracker: their peers come from the DHT.",
-   "text": "选择一个结果，即可在列表旁查看其详细信息：类型、大小和文件、共享人数（为 DHT 估算的数字，点击<g1>立即检查</g1>可重新查询）、发现时间，以及此后 DHT 提及该种子的次数。在 DHT 上发现的种子不指定任何 tracker，其对等节点均来自 DHT。"
-  },
   "05b84a61e8b0292e": {
    "source": "DDM didn't start in time",
    "text": "DDM 未能及时启动"
@@ -454,10 +442,6 @@
    "source": "DDM tells Windows it draws for each monitor's own scale, so Windows never stretches its windows into blur, and it draws Windows' fonts grid-fitted to whole pixels. If the text still looks blurred, tell us your screen's resolution and Windows' display scale when you <g1>report it</g1>.",
    "text": "DDM 告诉 Windows 它会根据每个显示器的缩放比例进行绘制，因此 Windows 不会将其窗口拉伸导致模糊，并且它会以网格对齐到完整像素的方式绘制 Windows 字体。如果文字仍然模糊，请在<g1>报告问题</g1>时告知我们您的屏幕分辨率和 Windows 的显示缩放比例。"
   },
-  "066088d5e05f695c": {
-   "source": "yt-dlp, gallery-dl and ffmpeg can't be held to an adapter themselves. While one is chosen, DDM gives them a proxy of its own on this computer, with a password only they get, and opens their connections through the adapter as it opens its own. Video formats that can't go through a proxy (RTMP, RTSP, MMS, FTP) are refused rather than sent around it.",
-   "text": "yt-dlp、gallery-dl 和 ffmpeg 本身无法绑定到网卡。当选择网卡时，DDM 会在本地计算机上为它们提供一个自己的代理，并使用只有它们才能获得的密码，通过该网卡打开它们的连接，就像打开自己的连接一样。无法通过代理的视频格式（RTMP、RTSP、MMS、FTP）将被拒绝，而不是绕过代理发送。"
-  },
   "066e596fbae81208": {
    "source": "<g1>Android</g1><g2>the phone app · Android 6 and later</g2>",
    "text": "<g1>Android</g1><g2>手机应用 · Android 6 及更高版本</g2>"
@@ -490,10 +474,6 @@
    "source": "<g1><g2>Not listed</g2></g1><g3>not stated</g3>",
    "text": "<g1><g2>未列出</g2></g1><g3>未说明</g3>"
   },
-  "06a005846d84ad31": {
-   "source": "Many features: video and MP3 through yt-dlp, torrents, a site grabber, AI models from Hugging Face",
-   "text": "功能丰富：通过 yt-dlp 下载视频和 MP3，支持种子下载，提供网站抓取工具和来自 Hugging Face 的 AI 模型"
-  },
   "06b404cfc795c9e9": {
    "source": "The downloads join the <g1>Main download queue</g1>, ready to start (<g2>Start</g2> starts it too). <g3>Tasks → Import → From an IDM list (.ef2)</g3> reads a list exported from IDM, with each download's referrer and cookies.",
    "text": "这些下载会加入<g1>主下载队列</g1>，随时可以开始（<g2>开始</g2>也可以启动它）。<g3>任务 → 导入 → 从 IDM 列表 (.ef2)</g3>会读取从 IDM 导出的列表，包括每个下载的引用页和 Cookie。"
@@ -525,10 +505,6 @@
   "06f2b21b4750b749": {
    "source": "How do I report a bug or ask for a feature?",
    "text": "如何报告错误或提出功能请求？"
-  },
-  "071c44558dde955e": {
-   "source": "Pairing a computer: three steps there, one scan here.",
-   "text": "配对电脑：电脑上三步，手机上扫一次码。"
   },
   "074a8c8239dbb3b8": {
    "source": "<g1>Picked before DDM is done.</g1> A quality picked from the page's list stays marked until DDM's list comes, then downloads by itself. If DDM doesn't offer that quality after all, the menu says so and shows what it does offer.",
@@ -577,10 +553,6 @@
   "07ed3d6396493231": {
    "source": "Choose <g1>Downloads → Speed Limiter → Turn on</g1>. <g2>Turn off</g2> gives full speed again.",
    "text": "选择<g1>下载 → 速度限制器 → 开启</g1>。选择<g2>关闭</g2>即可恢复全速下载。"
-  },
-  "07fb9066c15dba40": {
-   "source": "<g1>Network adapter:</g1> while one is chosen (<g2>Options → Proxy / Socks → <g3>Network adapter</g3></g2>), galleries go through it too, as video pages do: DDM's downloader opens its connections through the adapter as for any file, and DDM gives gallery-dl a proxy of its own on this computer, opens every connection through the adapter and looks the names up with the DNS you chose. When the adapter disconnects, the gallery stops with the other downloads; nothing goes out through your normal connection.",
-   "text": "<g1>网络适配器:</g1>选定适配器后（<g2>选项 → 代理/SOCKS → <g3>网络适配器</g3></g2>），图库也会通过它，视频页面同理：DDM 的下载器像下载任何文件一样通过该适配器建立连接，DDM 还会在这台计算机上给 gallery-dl 一个专用代理，所有连接都通过该适配器建立，并用您选择的 DNS 查找名称。适配器断开时，图库会与其他下载一起停止；不会有任何内容经由您的常规连接发出。"
   },
   "07fe2cd6bd8e6094": {
    "source": "Tutorial: download a video from a page →",
@@ -674,10 +646,6 @@
    "source": "DDM downloads what you point it at, the way a web browser does, only faster and with more control. It's made for everyday downloads: software and updates, documents, your own files from cloud storage, videos and music you're allowed to save, Linux images and other torrents shared by their makers, and anything else you have the right to download.",
    "text": "DDM 像网页浏览器一样下载您指定的内容，只是速度更快、控制更灵活。它适用于日常下载：软件和更新、文档、您自己的云存储文件、您有权保存的视频和音乐、Linux 镜像以及制作者分享的其他种子文件，还有您有权下载的任何其他内容。"
   },
-  "08e079fbd4d4318a": {
-   "source": "Download a gallery: a gallery's address, gallery-dl offered for install, the folder its files go to and how many at most",
-   "text": "下载图库：图库地址、gallery-dl 安装选项、文件保存文件夹以及最多下载数量"
-  },
   "08e2e35d4e65f111": {
    "source": "What the assistant can do",
    "text": "助手能做什么"
@@ -686,10 +654,6 @@
    "source": "Uninstall DDM from Windows <g1>Settings → Apps</g1>. The uninstaller asks whether to delete your download list and settings too. Your downloaded files are never touched.",
    "text": "从 Windows <g1>设置 → 应用</g1>中卸载 DDM。卸载程序会询问是否也删除您的下载列表和设置。您的下载文件永远不会被触及。"
   },
-  "08f8d8cb03c9bd90": {
-   "source": "<g1>Share → DDM</g1> in any app (your browser, YouTube, TikTok): download it on the phone, or send it to your computer.",
-   "text": "在任意应用（如浏览器、YouTube、TikTok）中点击<g1>分享 → DDM</g1>：可下载到手机，也可发送到电脑。"
-  },
   "08f904e3d0a7032e": {
    "source": "<g1>Options → File types → Don't take files smaller than</g1> leaves small files (a receipt, an icon) to the browser. 0 takes any size.",
    "text": "<g1>选项 → 文件类型 → 不下载小于以下大小的文件</g1>会将小文件（如收据、图标）留给浏览器处理。设置为 0 表示任何大小的文件都可下载。"
@@ -697,10 +661,6 @@
   "091f9ac4f079ebc4": {
    "source": "Which browsers does it work with? — Dannex Download Manager",
    "text": "Dannex Download Manager 支持哪些浏览器？"
-  },
-  "09200ad6b59323b5": {
-   "source": "Without ffmpeg you still get the qualities that come with their sound.",
-   "text": "即使没有 ffmpeg，您仍然可以下载自带音频的画质。"
   },
   "0931ebbb42a78d48": {
    "source": "Turns it off and on",
@@ -725,10 +685,6 @@
   "09c82864f82bd0f8": {
    "source": "Menu bar.",
    "text": "菜单栏。"
-  },
-  "09e0c03014821b00": {
-   "source": "gallery-dl is an optional helper, like yt-dlp for <g1>videos</g1>. On Windows and Linux, DDM installs it the first time you need it, from its releases on Codeberg, and only when the release is signed by its author's key. On macOS, install it with Homebrew or pip and choose it in <g2>Helpers...</g2>, which also takes your own copy on any system, such as the gallery-dl your Linux distribution ships (version 1.20 or later).",
-   "text": "gallery-dl 是一个可选的辅助程序，就像用于<g1>视频</g1>的 yt-dlp 一样。在 Windows 和 Linux 上，DDM 会在您首次需要时从 Codeberg 的发布版本中安装它，并且仅当该发布版本由其作者的密钥签名时。在 macOS 上，请使用 Homebrew 或 pip 安装它，然后在<g2>帮助程序...</g2>中选择它，该选项也支持您在任何系统上使用自己的副本，例如您的 Linux 发行版附带的 gallery-dl（版本 1.20 或更高）。"
   },
   "09ed0ce9ab24b091": {
    "source": "The assistant starts the server itself; you only tell the assistant where it is, once. The server passes each request to the app through its <g1>automation API</g1>, on this computer only.",
@@ -809,10 +765,6 @@
   "0b0116419017071b": {
    "source": "<g1>Download supported file-host links through these accounts</g1> turns it all off and on.",
    "text": "<g1>通过这些帐户下载受支持的文件托管链接</g1>可开启或关闭此功能。"
-  },
-  "0b045d9c85ec914d": {
-   "source": "<g1>On Linux</g1>, Chrome-family browsers keep the key to their cookies in the system's keyring (GNOME Keyring, KWallet); yt-dlp asks it, so it must be unlocked.",
-   "text": "<g1>在 Linux 上</g1>，Chrome 系列浏览器将其 Cookie 密钥保存在系统的密钥环中（GNOME Keyring、KWallet）；yt-dlp 会请求它，因此密钥环必须处于解锁状态。"
   },
   "0b1b52c201337090": {
    "source": "Dannex Download Manager (\"DDM\") is free, open-source software made by its contributors. Because its whole source code is public at <g1>github.com/Riskraptor/dannexdownloadmanager</g1>, you don't have to take this page's word for it: every network connection described here can be checked in the code.",
@@ -969,10 +921,6 @@
   "0d4c1fb166a1914c": {
    "source": "DDM's own window lists each browser it found, with the way to add the extension to it.",
    "text": "DDM 自己的窗口会列出找到的每个浏览器，以及为其添加扩展的方法。"
-  },
-  "0d54c9b5da3174db": {
-   "source": "Download image galleries with gallery-dl",
-   "text": "使用 gallery-dl 下载图片库"
   },
   "0d7f42041638ea02": {
    "source": "Portable: the <x1/> folder next to <x2/>.",
@@ -1214,14 +1162,6 @@
    "source": "Yes. DDM accepts IDM's familiar command-line switches, comes with <x1/> for downloads from a terminal, and has a local, token-protected automation API that can list, pause, start and remove downloads. The API is off until you turn it on. See <g2>Command line and automation</g2>.",
    "text": "是。DDM 接受 IDM 熟悉的命令行开关，附带 <x1/> 用于从终端下载，并具有一个本地的、受令牌保护的自动化 API，可以列出、暂停、开始和删除下载。此 API 默认关闭，直到您将其打开。请参阅<g2>命令行和自动化</g2>。"
   },
-  "10addc55648b0d0e": {
-   "source": "<g1>Files and links to the phone.</g1> Right-click a download → Send to → Phone (every paired phone) or a phone by its name, or Tasks → Send to phone...: the item waits in the device's outbox until the device says it has it. <x2/> lists <x3/>; a file is <x4/> (ranges, so a phone that lost the network goes on where it was); a link is downloaded by the phone itself. <x5/> acknowledges it: DDM shows it received. Items are kept a week; a phone that is away gets them when it comes back, and DDM can send one again.",
-   "text": "<g1>发送文件和链接到手机。</g1>右键点击下载 → 发送到 → 手机（每部已配对的手机），或按名称选择手机；也可以点击 任务 → 发送到手机…：该项目会在设备的发件箱中等待，直到设备表示已收到。<x2/>列出<x3/>；文件以<x4/>形式发送（按范围发送，因此断网的手机会从中断处继续）；链接则由手机自己下载。<x5/>表示确认收到：DDM 会显示已接收。项目保留一周；离线的手机重新连接后会收到它们，DDM 也可以再次发送。"
-  },
-  "10b2cfc29fc5a2f2": {
-   "source": "The <g1>Search</g1> node in the categories tree, under <g2>Library</g2>, searches torrents DDM found on the public BitTorrent DHT. They are kept on your computer and searched there: results show as you type, filtered and sorted as you like, and one click opens a result in <g3>Add torrent</g3> or plays it with <g4>Watch now</g4>.",
-   "text": "分类树中“<g2>媒体库</g2>”下的“<g1>搜索</g1>”节点会搜索 DDM 在公共 BitTorrent DHT 上发现的种子。这些种子保存在您的电脑上，并在本机搜索：输入时即时显示结果，可按需筛选和排序，点击一次即可在<g3>添加种子</g3>中打开结果，或通过<g4>立即观看</g4>直接播放。"
-  },
   "10cc758c6a4201c4": {
    "source": "In the app",
    "text": "在应用中"
@@ -1241,10 +1181,6 @@
   "110ed064f2b04424": {
    "source": "Time left",
    "text": "剩余时间"
-  },
-  "1118f34ca5d1ce1f": {
-   "source": "<g1>Put them into the video</g1> puts them inside the file instead, as tracks you switch on in the player. It needs ffmpeg, and an MP4 or MKV video.",
-   "text": "<g1>将它们放入视频</g1>会将字幕嵌入文件中，作为可以在播放器中切换的字幕轨道。此功能需要 ffmpeg，且视频格式必须为 MP4 或 MKV。"
   },
   "112b28fb8b9dd5f3": {
    "source": "How a program talks to DDM",
@@ -1277,10 +1213,6 @@
   "11891a98e8187222": {
    "source": "A finished torrent stops, like any download. Turn on <g1>Keep sharing torrents after they finish</g1> in <g2>Tasks → Torrent settings...</g2> to go on uploading to others.",
    "text": "完成的种子会停止，就像任何下载一样。在<g2>任务 → 种子设置…</g2>中开启<g1>下载完成后继续共享种子</g1>，即可继续上传给其他人。"
-  },
-  "11aeaa1e552ab59b": {
-   "source": "A video yt-dlp downloads by itself (<g1>How a video comes down</g1>) takes a limit only as it starts: when you turn the limiter on or off, change its settings or the video's own limit, DDM stops it and starts it again with the new limit, and it goes on from where it was (the log says \"Stopped: the speed limit changed; starting again with it\"). Under the limit for all downloads, such videos share it evenly: when another starts, the ones running with more than their share start again with it; when one ends, the others keep theirs. An image gallery's files that gallery-dl downloads itself (<g2>Image galleries</g2>) do the same, gallery-dl skipping the files already saved; those DDM downloads keep to a new limit at once. Other changes (torrents taking more or less of the limit for all downloads, <g3>Only while I'm using the computer</g3>) apply to the next one that starts.",
-   "text": "yt-dlp 自行下载的视频（<g1>视频如何下载</g1>）只在启动时采用限制：当您开启或关闭限速、更改其设置或该视频自己的限制时，DDM 会停止它，并用新的限制重新启动，从原来的位置继续（日志会写“已停止：速度限制已更改；正在以新限制重新开始”）。在所有下载的总限制之下，这类视频平均分享该限制：另一个开始时，占用超过其份额的视频会用新份额重新启动；一个结束时，其余的保持原份额。由 gallery-dl 自行下载的图库文件（<g2>图像图库</g2>）也是如此，gallery-dl 会跳过已保存的文件；由 DDM 下载的文件则立即遵守新限制。其他更改（种子占用所有下载限制的多少、<g3>仅在我使用计算机时</g3>）适用于下一个开始的下载。"
   },
   "11c2e6a758e059a3": {
    "source": "Space",
@@ -1333,10 +1265,6 @@
   "1294135f300139c9": {
    "source": "The benchmark data could not be loaded.",
    "text": "无法加载基准数据。"
-  },
-  "1297d1d933e7cc62": {
-   "source": "<g1>tiktok.com refused the connection (HTTP 403 Forbidden)</g1>, or <g2>says it was asked too often (HTTP 429)</g2>: the site turned yt-dlp away, as TikTok does for a while to an address that asked it often. Try again in a few minutes. A video playing in your browser can still be saved meanwhile: the button over it lists the file the page played first, which needs no look-up.",
-   "text": "<g1>tiktok.com 拒绝了连接（HTTP 403 Forbidden）</g1>，或<g2>表示被请求得太频繁（HTTP 429）</g2>：该网站拒绝了 yt-dlp，TikTok 对频繁请求的地址会这样做一段时间。请几分钟后再试。在此期间，浏览器中正在播放的视频仍然可以保存：它上方的按钮会把页面播放过的文件列在最前面，这不需要查找。"
   },
   "12b7b516a33fffd5": {
    "source": "Settings",
@@ -1441,10 +1369,6 @@
   "13fab708d8179610": {
    "source": "<g1>A content delivery network</g1> (Cloudflare, Amazon CloudFront, Fastly, Akamai and others) serves a file from a server near you, not from the site owner's. The tooltip says so: the place is the network's server, not where the site is.",
    "text": "<g1>内容分发网络</g1>（Cloudflare、Amazon CloudFront、Fastly、Akamai 等）从离您较近的服务器提供文件，而不是从网站所有者的服务器提供。工具提示会说明这一点：位置是网络服务器的位置，而不是网站的位置。"
-  },
-  "141df6a54c91efda": {
-   "source": "Helpers...: use your own yt-dlp or ffmpeg instead.",
-   "text": "帮助程序...：改用自己的 yt-dlp 或 ffmpeg。"
   },
   "1424b0e70bf91e3b": {
    "source": "when downloading torrents, to respect the rights of others in what you download and share, since torrent clients upload pieces to other people while they download;",
@@ -1582,10 +1506,6 @@
    "source": "<g1>Explore pages on</g1>: <g2>The same host</g2> (the default; <x3/> or not), <g4>The same domain and its subdomains</g4> (<x5/>, <x6/>), or <g7>Any site</g7>.",
    "text": "<g1>探索以下范围内的页面</g1>：<g2>同一主机</g2>（默认；带不带 <x3/> 都算）、<g4>同一域及其子域</g4>（<x5/>、<x6/>），或<g7>任意站点</g7>。"
   },
-  "15e8a888aceb4b0e": {
-   "source": "Windows 10 and 11, 64-bit, is the main platform. Builds for Linux (AppImage, .deb, .rpm and .tar.gz) and macOS (.dmg) come with every release too; today's are marked experimental. Linux is checked on GNOME, KDE Plasma, Xfce and Cinnamon, in Wayland sessions too, and its packages in clean Ubuntu, Debian and Fedora systems. Still to come there: the Flatpak Firefox isn't checked yet, and screen readers (Orca) don't read DDM's windows yet. macOS stays experimental. See Windows, Mac and Linux and Download.",
-   "text": "Windows 10 和 11（64 位）是主要平台。每次发布也会提供 Linux（AppImage、.deb、.rpm 和 .tar.gz）和 macOS（.dmg）版本；目前这些版本标注为实验性。Linux 已在 GNOME、KDE Plasma、Xfce 和 Cinnamon 上测试过，包括 Wayland 会话，其安装包也已在全新的 Ubuntu、Debian 和 Fedora 系统中测试过。尚待完成的有：Flatpak 版 Firefox 还未测试，屏幕阅读器 (Orca) 还不能朗读 DDM 的窗口。macOS 版仍为实验性。请参阅 Windows、Mac 和 Linux 和下载。"
-  },
   "1610e7aea9f29651": {
    "source": "a <x1/> file or <x2/> link",
    "text": "一个 <x1/> 文件或 <x2/> 链接"
@@ -1630,10 +1550,6 @@
    "source": "<g1>Download overnight</g1> walks through it step by step.",
    "text": "<g1>夜间下载</g1>会逐步引导您完成。"
   },
-  "16c14aa13a1bf0c5": {
-   "source": "<g1>Your own yt-dlp and ffmpeg</g1>: <g2>Helpers...</g2> takes a copy you already have.",
-   "text": "<g1>您自己的 yt-dlp 和 ffmpeg</g1>：<g2>帮助程序...</g2>可以导入您已有的副本。"
-  },
   "16cc6550e7f6316d": {
    "source": "In the <g1>Categories</g1> pane: the selected category's menu (<g2>Properties</g2>, <g3>Add category</g3>, <g4>Delete</g4>)",
    "text": "在<g1>类别</g1>窗格中：打开所选类别的菜单（<g2>属性</g2>、<g3>添加类别</g3>、<g4>删除</g4>）"
@@ -1657,10 +1573,6 @@
   "174c2671a756fca2": {
    "source": "<g1>Scheduler and queues</g1><g2>Queues started and stopped by the clock, a few files at a time, the computer off at the end.</g2>",
    "text": "<g1>计划程序和队列</g1><g2>按时启动和停止队列，每次下载少量文件，完成后自动关闭电脑。</g2>"
-  },
-  "1752145f3f652d9d": {
-   "source": "(opening it, the video and its choices, what it adds), <x1/> (the page's form), <x2/> (the browser's one choice, subtitles), <x3/> (yt-dlp's look-up, keeping yt-dlp current), <x4/> (failures in plain words, labels),",
-   "text": "（打开它、视频及其选项、它添加什么）、<x1/>（页面的表单）、<x2/>（浏览器的唯一选择、字幕）、<x3/>（yt-dlp 的查找、让 yt-dlp 保持最新）、<x4/>（用通俗语言说明的失败原因、标签）、"
   },
   "17526ad1287cb130": {
    "source": "DDM itself still sends nothing anywhere: the server talks only to the DDM on this computer, over a token-protected local channel. But what the assistant reads, it passes on to its own AI service. When it lists your downloads, their file names, addresses and folders go to that service, under that service's privacy terms. Turn the API off with <x1/>, or remove the server from the assistant, when you don't want that.",
@@ -1690,10 +1602,6 @@
    "source": "In order, first and last pieces first",
    "text": "按顺序，先下载首尾分块"
   },
-  "183aba6f0c7e3efe": {
-   "source": "Point at the video in your browser and click the Download video button that appears over it, or paste the page's address into Tasks → Download video from a page. DDM lists every quality the site offers, with sizes; pick one and it downloads like any file. It uses yt-dlp, which supports thousands of sites. Download only videos you have the right to. See Download a video from a page.",
-   "text": "将鼠标指向浏览器中的视频，然后点击视频上方出现的下载视频按钮，或者将页面地址粘贴到任务 → 从页面下载视频。DDM 会列出网站提供的所有画质及对应大小；选择所需画质，即可像下载普通文件一样下载。DDM 使用 yt-dlp，支持数千个网站。仅下载您有权下载的视频。请参阅从页面下载视频。"
-  },
   "18437b392ea3bf9a": {
    "source": "Click a download. DDM takes it from there.",
    "text": "点击下载，DDM 接管。"
@@ -1713,10 +1621,6 @@
   "187c050ecc00dd55": {
    "source": "<g1><x2/></g1> — a handful of colours (<x3/>, <x4/>, <x5/>, <x6/>, <x7/>, <x8/>, <x9/>, <x10/>, <x11/>) that DDM spreads over every control. <x12/> and <x13/> give each side its own.",
    "text": "<g1><x2/></g1> — 少数颜色（<x3/>、<x4/>、<x5/>、<x6/>、<x7/>、<x8/>、<x9/>、<x10/>、<x11/>），DDM 会将其应用于每个控件。<x12/>和<x13/>为每一侧提供自己的颜色。"
-  },
-  "188937d35875a6f2": {
-   "source": "Pick one. Without ffmpeg, only the qualities that come with their sound are listed, and no MP3, Opus or FLAC (ffmpeg makes them).",
-   "text": "选择一项。如果没有 ffmpeg，列表只会显示包含音频的画质选项，不会提供 MP3、Opus 或 FLAC（这些格式由 ffmpeg 生成）。"
   },
   "1891676018d8806f": {
    "source": "Yes / No",
@@ -1830,10 +1734,6 @@
    "source": "Sites Logins",
    "text": "站点登录"
   },
-  "199d6d5b06756e0f": {
-   "source": "DDM contains no adware, spyware, bundled offers or tracking. Its whole source code is public, so anyone can check what it does, and every release is built from that code by GitHub's servers, where the build can be inspected. The helper programs it can fetch for videos are verified before they run: yt-dlp against its developers' signing key, ffmpeg against its published checksums. Download DDM only from <g1>this site</g1> or the project's GitHub releases.",
-   "text": "DDM 不包含广告软件、间谍软件、捆绑优惠或跟踪。它的全部源代码都是公开的，因此任何人都可以检查它的功能，并且每个版本都是由 GitHub 的服务器从该代码构建的，构建过程可以被检查。它为视频获取的辅助程序在运行前会进行验证：yt-dlp 会对照其开发者的签名密钥进行验证，ffmpeg 会对照其发布的校验和进行验证。请仅从<g1>本网站</g1>或项目的 GitHub 发布页面下载 DDM。"
-  },
   "199de9a91847e13d": {
    "source": "Tracking",
    "text": "跟踪"
@@ -1853,10 +1753,6 @@
   "19ca4c6fb27bcc72": {
    "source": "Dannex Download Manager works with screen readers (Narrator, NVDA) and from the keyboard alone: menus, dialogs, the download list and the Categories tree.",
    "text": "Dannex Download Manager 支持屏幕阅读器（Narrator、NVDA），并且仅通过键盘即可操作：菜单、对话框、下载列表和类别树。"
-  },
-  "19ded931561b69d0": {
-   "source": ", <x1/>, <x2/>, <x3/>, <x4/>, <x5/>, <x6/> (a stream DDM read, downloaded with no yt-dlp; a download that goes on with the streams its last run kept, before yt-dlp is asked), <x7/> (why it failed, for the app to say plainly), <x8/> (a folder: <x9/>, <x10/>, <x11/>, <x12/>, <x13/>, <x14/>)",
-   "text": "、<x1/>、<x2/>、<x3/>、<x4/>、<x5/>、<x6/>（DDM 读取的流，无需 yt-dlp 即可下载；延续上次运行所保留流的下载，在询问 yt-dlp 之前进行）、<x7/>（失败原因，供应用清楚地说明）、<x8/>（一个文件夹：<x9/>、<x10/>、<x11/>、<x12/>、<x13/>、<x14/>）"
   },
   "19e4ce56f2c652c5": {
    "source": "a file whose type only the server tells;",
@@ -1894,10 +1790,6 @@
    "source": "the page's address as you open it, shown with the pairing code",
    "text": "您打开页面时显示的地址，与配对码一起显示"
   },
-  "1a4614d851a4abb7": {
-   "source": "The latest finished downloads.",
-   "text": "最近完成的下载。"
-  },
   "1a60b08719a51dae": {
    "source": "with",
    "text": "并附带"
@@ -1909,10 +1801,6 @@
   "1a9157b9737ecefc": {
    "source": "Link grabber and archives",
    "text": "链接抓取器和压缩包"
-  },
-  "1aad4a455f928f23": {
-   "source": "DDM downloads videos with two free tools: <g1>yt-dlp</g1>, which finds the video on a page, and <g2>ffmpeg</g2>, which joins its picture and sound. They come with DDM, about 100 MB, and there is nothing to click:",
-   "text": "DDM 用两个免费工具下载视频：<g1>yt-dlp</g1>，在页面中找到视频；<g2>ffmpeg</g2>，把它的画面和声音合在一起。它们随 DDM 一起提供，约 100 MB，无需点击任何东西："
   },
   "1ad123d123f067af": {
    "source": "uTP (BEP 29)",
@@ -2122,10 +2010,6 @@
    "source": "(Linux's and macOS's calls)",
    "text": "（Linux 和 macOS 的调用）"
   },
-  "1d1e0d7672e9f9e4": {
-   "source": "<g1>Torrents</g1> that play while they download, in <g2>Dannex Player</g2>: gestures, subtitles, picture in picture.",
-   "text": "<g1>种子</g1>可边下载边播放，使用 <g2>Dannex Player 播放器</g2>，支持手势操作、字幕和画中画。"
-  },
   "1d3619526676820b": {
    "source": "<g1>The servers you download from.</g1> To download a file, DDM connects to the server that holds it and sends what any browser would: the request, and the cookies, referrer and browser identification the extension passed along, so downloads that need you to be signed in keep working. Those servers see your IP address, as they would if your browser downloaded the file.",
    "text": "<g1>您下载文件的服务器。</g1>为了下载文件，DDM 会连接到存储文件的服务器，并发送任何浏览器都会发送的内容：请求，以及扩展程序传递的 cookie、referrer 和浏览器标识，以便需要登录的下载能够继续工作。这些服务器会看到您的 IP 地址，就像您的浏览器下载文件时一样。"
@@ -2141,10 +2025,6 @@
   "1d6ccabe01271561": {
    "source": "The progress window: speed, time left and each connection's share of the file",
    "text": "进度窗口：速度、剩余时间以及每个连接的文件份额"
-  },
-  "1d7e3a269b980fb6": {
-   "source": "one module per page (<x1/>, <x2/>, <x3/>, <x4/>, <x5/>, <x6/>, <x7/>, <x8/>, <x9/>, <x10/>, <x11/>, <x12/>), <x13/> (the windows over it), <x14/> (the pages' own controls)",
-   "text": "每个页面一个模块（<x1/>、<x2/>、<x3/>、<x4/>、<x5/>、<x6/>、<x7/>、<x8/>、<x9/>、<x10/>、<x11/>、<x12/>）、<x13/>（其上的窗口）、<x14/>（页面自己的控件）"
   },
   "1d8e72be31ef720b": {
    "source": "<g1>Adwaita</g1>: GNOME's look: round corners, flat grey buttons, a rounded focus ring, GNOME's check boxes, a header bar with the title in bold and round buttons (on Windows, where DDM draws it), and GNOME's Adwaita icons, in colour for files and categories, one colour in the toolbar.",
@@ -2274,10 +2154,6 @@
    "source": "Some limits, plainly: the portable copy can't connect to a browser, since it writes nothing outside its folder.",
    "text": "一些限制，请注意：便携版无法连接到浏览器，因为它不会在其文件夹之外写入任何内容。"
   },
-  "1f8917aad3e87594": {
-   "source": "its parts in <x1/>, which the three manifests load before it, in order: <x2/>, <x3/>, <x4/> (plain code and data), then <x5/>, <x6/>, <x7/>, <x8/>, each made once by video.js with its context (<x9/>: its state through accessors). Each part is a closure of its own, so a copy injected again into an open page declares nothing twice",
-   "text": "它的各个部分在 <x1/> 中，三个清单文件按顺序在它之前加载它们：<x2/>、<x3/>、<x4/>（纯代码和数据），然后是 <x5/>、<x6/>、<x7/>、<x8/>，每个由 video.js 连同其上下文各创建一次（<x9/>：其状态通过访问器提供）。每个部分都是各自独立的闭包，因此重新注入已打开页面的副本不会重复声明任何内容"
-  },
   "1f97ee3107818c42": {
    "source": "Speed Limiter and connections in detail →",
    "text": "速度限制器和连接详情 →"
@@ -2390,14 +2266,6 @@
    "source": "DDM's torrents don't use <g1>encryption</g1> (sometimes called \"protocol encryption\"). That kind of encryption only hides the traffic from simple filters. It never hides who you are, so DDM doesn't claim to offer it. Some peers that require it won't connect.",
    "text": "DDM 的种子不使用<g1>加密</g1>（有时称为“协议加密”）。这种加密只能让简单的过滤器无法识别流量，但不会隐藏您的身份，因此 DDM 不会声称提供这种加密。部分要求使用这种加密的对等方将无法连接。"
   },
-  "215c6b99b6fe2b74": {
-   "source": "DDM downloads videos from their web pages: YouTube, Vimeo, Dailymotion, Twitch, TikTok, X, Instagram, Facebook, Reddit, SoundCloud and well over a thousand other sites. <g1>yt-dlp</g1>, an open-source program whose community keeps it working as sites change, finds the video on the page; DDM's own downloader then brings it in, the way it downloads any file.",
-   "text": "DDM 可以从 YouTube、Vimeo、Dailymotion、Twitch、TikTok、X、Instagram、Facebook、Reddit、SoundCloud 以及其他一千多个网站下载视频。开源程序 <g1>yt-dlp</g1> 的社区会持续更新，以适应网站的变化，它负责在网页上找到视频；然后 DDM 自带的下载器会像下载任何文件一样将其下载。"
-  },
-  "2160f23236202cad": {
-   "source": "TikTok, X and internet radio join them, and music players get a button of their own.",
-   "text": "TikTok、X 和网络电台也能用，音乐播放器还有自己的按钮。"
-  },
   "216167f68e5e8b95": {
    "source": "A <x1/> file's web address works too: paste it into <g2>Add URL</g2> or <g3>Torrent</g3>, or let the browser hand the download over. DDM fetches the file, with the browser's cookies when the browser sent it, and <g4>Add torrent</g4> shows what it holds. The browser hands <x5/> downloads over because <x6/> is in <g7>Options → File types</g7>. It's there by default; a list you had before this version keeps what it had, so add <x8/> to it yourself. <g9>Download with DDM</g9> on a link always hands it over. A command line with <x10/> (silent) saves the <x11/> file itself, like any file. DDM fetches at most 10 MB: anything bigger isn't a <x12/> file.",
    "text": "一个 <x1/> 文件的网址也适用：将其粘贴到<g2>添加 URL</g2>或<g3>种子</g3>中，或者让浏览器将下载任务交给 DDM。DDM 会获取该文件，如果浏览器发送了它，则会带上浏览器的 cookie，<g4>添加种子</g4>会显示其中包含的内容。浏览器会将 <x5/> 下载任务交给 DDM，因为 <x6/> 位于<g7>选项 → 文件类型</g7>中。它默认就在那里；如果您在此版本之前有一个列表，它会保留原有的内容，因此请自行添加 <x8/>。<g9>使用 DDM 下载</g9>链接总是会将其交给 DDM。带有 <x10/>（静默）的命令行会像任何文件一样保存 <x11/> 文件本身。DDM 最多获取 10 MB：任何更大的文件都不是 <x12/> 文件。"
@@ -2482,10 +2350,6 @@
    "source": "Click a download link in the browser: Download File Info opens in DDM.",
    "text": "在浏览器中点击下载链接：DDM 中会打开“下载文件信息”窗口。"
   },
-  "22ad9d4ee3e0e91b": {
-   "source": "The Library node in the categories tree, under Finished, shows the videos and music you downloaded the way you think of them, in the list's place. Its…",
-   "text": "分类树中已完成下的媒体库节点，会在列表的位置按您的习惯显示您下载的视频和音乐。它旁边的…"
-  },
   "22b1c6afc644a89a": {
    "source": "Small and quick to set up, with a browser extension that catches video and audio",
    "text": "体积小巧，安装快捷，提供可捕获视频和音频的浏览器扩展"
@@ -2521,10 +2385,6 @@
   "231728c894d7a9d9": {
    "source": "Changing it later",
    "text": "之后更改"
-  },
-  "2319136e89725d94": {
-   "source": "<g1>How it asks:</g1> gallery-dl and DDM's downloader ask sites as DDM (with the User-Agent the browser handed over, if any), and name the gallery's site as the page the pictures come from, as a browser does. Wikimedia's servers refuse tools that ask without a name. What gallery-dl downloads itself, it downloads one file a second at most. It uses no configuration file of yours.",
-   "text": "<g1>请求方式：</g1>gallery-dl 和 DDM 的下载器以 DDM 的名义向站点发出请求（如果浏览器提供了 User-Agent，则使用它），并像浏览器一样，把图库所在的站点作为图片来源页面。Wikimedia 的服务器会拒绝不报名称的工具。gallery-dl 自己下载的内容，每秒最多一个文件。它不使用您的任何配置文件。"
   },
   "231de63d91e89c9f": {
    "source": "When it finishes, <g1>Download complete</g1> appears. Click <g2>Open</g2> to open the file, or <g3>Open folder</g3> to see it in Explorer.",
@@ -2602,10 +2462,6 @@
    "source": "Does it support FTP? — Dannex Download Manager",
    "text": "支持 FTP 吗？— Dannex Download Manager"
   },
-  "2461ee7efa8da964": {
-   "source": "Yes. When a video has subtitles, the Subtitles list in the video window offers them: the uploader's languages and the site's automatic captions. They're…",
-   "text": "是。如果视频有字幕，视频窗口中的“字幕”列表会提供它们：上传者提供的语言和网站的自动字幕。它们会…"
-  },
   "246a8479dc13c005": {
    "source": "<g1>File</g1> — the selected download: <g2>Stop Download</g2>, <g3>Remove</g3>, <g4>Download Now</g4>, <g5>Redownload</g5>.",
    "text": "<g1>文件</g1> — 对选中的下载执行以下操作：<g2>停止下载</g2>、<g3>删除</g3>、<g4>立即下载</g4>、<g5>重新下载</g5>。"
@@ -2637,10 +2493,6 @@
   "24b9e1ecf309293d": {
    "source": "A download starts over instead of resuming",
    "text": "下载重新开始而不是恢复"
-  },
-  "24bf3f2f66091d90": {
-   "source": "Some videos play only for a signed-in viewer: a member's or a private video, an age-restricted one, and YouTube sometimes asks any viewer from an address it doubts to \"Sign in to confirm you're not a bot\". yt-dlp then needs your browser's cookies, the small files that keep you signed in.",
-   "text": "部分视频仅限登录用户观看：会员视频、私人视频、有年龄限制的视频。YouTube 有时也会要求它怀疑的 IP 地址用户“登录以确认您不是机器人”。此时，yt-dlp 需要您浏览器中的 Cookie，这些小文件用于保持您的登录状态。"
   },
   "24bf559608393bd2": {
    "source": "Older versions and the source code",
@@ -2822,10 +2674,6 @@
    "source": "If DDM can't be reached at all (it was uninstalled, or the helper isn't registered), the download stays with the browser, so nothing is lost, and the toolbar button turns grey with a red <g1>!</g1>: a click on it opens the extension's status page, which says what to do. See <g2>The browser and DDM aren't connected</g2>, or run <g3>Options → General → Test browser integration...</g3>.",
    "text": "如果完全无法连接 DDM（它已被卸载，或辅助程序未注册），下载会留在浏览器中，因此不会丢失任何内容，并且工具栏按钮会变为带红色<g1>!</g1>的灰色：单击它会打开扩展的状态页，其中说明该怎么做。请参阅<g2>浏览器与 DDM 未连接</g2>，或运行<g3>选项 → 常规 → 测试浏览器集成...</g3>。"
   },
-  "2725cf19e6ced1be": {
-   "source": "Video pages and image galleries: yt-dlp, gallery-dl and the ffmpeg yt-dlp starts can't be held to an adapter themselves, so while one is chosen DDM gives them a proxy of its own on this computer (<x1/>, with a password only they get). DDM opens their connections through the adapter, as it opens its own, and looks the names up with the DNS you chose. When the adapter disconnects, their connections close and the downloads stop with the others. Video formats that can't go through a proxy (RTMP, RTSP, MMS, FTP) are refused rather than sent around it.",
-   "text": "视频页面和图片库：yt-dlp、gallery-dl 以及 yt-dlp 启动的 ffmpeg 本身无法绑定到适配器，因此选择适配器后，DDM 会在此计算机上为它们提供自己的代理（<x1/>，只有它们知道密码）。DDM 会像处理自己的连接一样，通过该适配器为它们建立连接，并使用您选择的 DNS 查询域名。适配器断开连接时，它们的连接会关闭，下载也会和其他下载一起停止。无法通过代理传输的视频格式（RTMP、RTSP、MMS、FTP）会被拒绝，而不会绕过代理发送。"
-  },
   "275241713cf9ca72": {
    "source": "File Name",
    "text": "文件名"
@@ -2845,10 +2693,6 @@
   "278b137e16d025a9": {
    "source": "What the page does",
    "text": "页面功能"
-  },
-  "278efae7472c5c89": {
-   "source": "the rare streams in pieces of other kinds (Adobe's HDS, Microsoft's Smooth Streaming), and one whose key the site hands yt-dlp directly.",
-   "text": "其他类型（Adobe 的 HDS、Microsoft 的 Smooth Streaming）的稀有分块流，以及网站直接将密钥交给 yt-dlp 的流。"
   },
   "279fabf85cf86d75": {
    "source": "Native speakers are very welcome to check and improve a language.",
@@ -2885,10 +2729,6 @@
   "2826420ef85a1bcf": {
    "source": "Open <g1>View → Language...</g1>. The same window as on the first start opens: every language by its flag, its own name and its English name. Type in <g2>Search</g2> to narrow the list, then double-click a language or select it and click <g3>OK</g3>. The window switches at once; there is nothing to restart.",
    "text": "打开<g1>视图 → 语言...</g1>。打开的窗口与首次启动时相同，其中每种语言都显示国旗、该语言的名称和英文名称。在<g2>搜索</g2>中输入内容以缩小列表范围，然后双击一种语言，或选择该语言并点击<g3>确定</g3>。界面会立即切换，无需重新启动。"
-  },
-  "282f9b6ea43027ed": {
-   "source": "Saved beside the video, they get its name and the language: <x1/>. Players such as VLC and MPV pick them up on their own. With ffmpeg they're always SRT; without it, the site's own format (often WebVTT, <x2/>).",
-   "text": "字幕文件会保存在视频旁边，文件名与视频相同，并带有语言信息：<x1/>。VLC 和 MPV 等播放器会自动识别字幕。使用 ffmpeg 时，字幕始终为 SRT 格式；不使用 ffmpeg 时，则采用网站提供的格式（通常是 WebVTT，<x2/>）。"
   },
   "2834c1ae042f4d5f": {
    "source": "Share ratio",
@@ -2950,10 +2790,6 @@
    "source": "Requests",
    "text": "请求数"
   },
-  "28eff16759cd8250": {
-   "source": "The search always waits on a metered connection and when the data plan's cap is reached (<g1>Scheduler → Data plan</g1>), and its traffic counts in the data plan with your torrents'. It stops when DDM closes and goes on where it was at the next start, its index and the DHT's nodes it knew kept.",
-   "text": "在按流量计费的连接上，或流量套餐的上限已达到时（<g1>计划程序 → 流量套餐</g1>），搜索始终会等待。搜索流量与您的种子流量一并计入流量套餐。DDM 关闭时搜索会停止，下次启动时从中断处继续，索引和已知的 DHT 节点都会保留。"
-  },
   "2915ea6994fe327f": {
    "source": "The results, 50 a page from page 1: each torrent's <x1/>, <x2/>, <x3/>, <x4/>, <x5/>, <x6/> and <x7/> (null when not known), <x8/> and <x9/> (Unix seconds), <x10/>; with <x11/>, <x12/>, <x13/> (the index's torrents) and <x14/>. <x15/> as typed in the Search view (<x16/>, <x17/>; a magnet link or a hash asks for that torrent alone). <x18/>: <x19/>, <x20/>, <x21/>, <x22/>, <x23/>, <x24/>, <x25/>. <x26/>, <x27/>: bytes. <x28/>: <x29/> (the default), <x30/>, <x31/>, <x32/>, <x33/>, each in its natural order; <x34/> turns it around.",
    "text": "搜索结果，从第 1 页开始，每页 50 条：每个种子的 <x1/>、<x2/>、<x3/>、<x4/>、<x5/>、<x6/> 和 <x7/>（未知时为 null）、<x8/> 和 <x9/>（Unix 秒数）、<x10/>；另有 <x11/>、<x12/>、<x13/>（索引中的种子）和 <x14/>。<x15/> 与搜索视图中的输入一致（<x16/>、<x17/>；磁力链接或哈希值只查询该种子）。<x18/>：<x19/>、<x20/>、<x21/>、<x22/>、<x23/>、<x24/>、<x25/>。<x26/>、<x27/>：字节数。<x28/>：<x29/>（默认值）、<x30/>、<x31/>、<x32/>、<x33/>，各按其自然顺序排列；<x34/> 可将顺序反转。"
@@ -2989,10 +2825,6 @@
   "29bcd05770e357d4": {
    "source": "In colour, no badge; the tooltip: <g1>Dannex Download Manager is on. Click to turn it off.</g1>",
    "text": "彩色，无徽标；提示：<g1>Dannex Download Manager 已开启。点击以关闭。</g1>"
-  },
-  "29cc0459c192b39d": {
-   "source": "Windows 10 and 11, 64-bit, is the main platform. Builds for Linux (AppImage, .deb, .rpm and .tar.gz) and macOS (.dmg) come with every release too; today's are marked experimental. Linux is checked on GNOME, KDE Plasma, Xfce and Cinnamon, in Wayland sessions too, and its packages in clean Ubuntu, Debian and Fedora systems. Still to come there: the Flatpak Firefox isn't checked yet, and screen readers (Orca) don't read DDM's windows yet. macOS stays experimental. See <g1>Windows, Mac and Linux</g1> and <g2>Download</g2>.",
-   "text": "Windows 10 和 11（64 位）是主要平台。每次发布也会提供 Linux（AppImage、.deb、.rpm 和 .tar.gz）和 macOS（.dmg）版本；目前这些版本标注为实验性。Linux 已在 GNOME、KDE Plasma、Xfce 和 Cinnamon 上测试过，包括 Wayland 会话，其安装包也已在全新的 Ubuntu、Debian 和 Fedora 系统中测试过。尚待完成的有：Flatpak 版 Firefox 还未测试，屏幕阅读器 (Orca) 还不能朗读 DDM 的窗口。macOS 版仍为实验性。请参阅 <g1>Windows、Mac 和 Linux</g1>和<g2>下载</g2>。"
   },
   "29ea1d92cca7773f": {
    "source": "If the queue didn't start →",
@@ -3182,10 +3014,6 @@
    "source": "A channel is listed 50 videos at a time, newest first. <g1>Load more</g1> lists the next 50.",
    "text": "频道每次列出 50 个视频，最新的视频排在前面。<g1>加载更多</g1>会列出接下来的 50 个视频。"
   },
-  "2cc25a235c31b550": {
-   "source": "setup.exe · Windows 10 and 11, 64-bit",
-   "text": "setup.exe · Windows 10 和 11，64 位"
-  },
   "2ce984608b61ca9b": {
    "source": "<g1>Browse</g1> — open its folder in Explorer.",
    "text": "<g1>浏览</g1> — 在资源管理器中打开其文件夹。"
@@ -3201,10 +3029,6 @@
   "2d1d1e2e566eab24": {
    "source": "Categories",
    "text": "类别"
-  },
-  "2d1d48eb9f8f5061": {
-   "source": "Some videos yt-dlp still downloads by itself, over its own connection, and the progress window says so:",
-   "text": "yt-dlp 仍然会自行下载一些视频，通过它自己的连接，进度窗口会显示："
   },
   "2d373d31ee642ebe": {
    "source": "Also on the programme",
@@ -3345,10 +3169,6 @@
   "2f1dc927e3199151": {
    "source": "The sign-in is kept in the system's keychain: Windows Credential Manager, the keyring on Linux, the macOS keychain. Without an unlocked one, it stays in DDM's own settings, and <g1>Options → Accounts</g1> says where it is. DDM sends a service only the links you download through it, with your token. The direct link is never shown or copied, since the services forbid sharing it, and the token is never written to DDM's log, crash reports or the command line's output. DDM asks each service well under its request limit.",
    "text": "登录信息保存在系统的密钥链中：Windows 凭据管理器、Linux 上的密钥环、macOS 密钥链。如果没有解锁的密钥链，它会保存在 DDM 自己的设置中，<g1>选项 → 账户</g1>会显示其位置。DDM 只会向服务发送您通过它下载的链接以及您的令牌。直链绝不会显示或复制，因为服务禁止共享它，并且令牌绝不会写入 DDM 的日志、崩溃报告或命令行输出。DDM 向每个服务发出的请求远低于其请求限制。"
-  },
-  "2f24bf5ab897033c": {
-   "source": "<g1>GitHub, for video helpers.</g1> The setup, or DDM at its first start, downloads yt-dlp (and on Windows ffmpeg, which joins a video's picture and sound) from their official GitHub releases and checks them; DDM gets them again if one is missing. Once per session, when you open the video window, it asks GitHub whether yt-dlp has a newer release. yt-dlp then talks to the video site you asked for, as your browser would.",
-   "text": "<g1>GitHub，用于视频帮助程序。</g1>安装程序，或 DDM 首次启动时，会从 GitHub 上的官方发布页下载 yt-dlp（在 Windows 上还有 ffmpeg，它把视频的画面和声音合在一起）并校验；缺少其中任何一个时，DDM 会再次获取。每次会话中，当您打开视频窗口时，它会向 GitHub 询问 yt-dlp 是否有更新的版本。随后 yt-dlp 会像您的浏览器一样，与您所请求的视频网站通信。"
   },
   "2f257944f4b21c5c": {
    "source": "Report a bug",
@@ -3594,10 +3414,6 @@
    "source": "Downloads, torrents and Dannex Player on your phone, and your computer's DDM from anywhere. Free: no ads, no sign-up.",
    "text": "在手机上下载文件、下载种子并播放视频，还能随时远程使用电脑上的 DDM。免费，无广告，无需注册。"
   },
-  "3317596ff7a23add": {
-   "source": "DDM hosts nothing and shares nothing: it doesn't answer other computers' DHT questions (it joins read-only, BEP 43), keeps no part of any torrent and gives its index to no one. It shows what the DHT has; some of it may be unlawful to download where you live, and what you download is your choice.",
-   "text": "DDM 不托管也不共享任何内容：它不会回应其他计算机的 DHT 请求（以只读方式加入，BEP 43），不保留任何种子的任何部分，也不会将其索引提供给任何人。它只显示 DHT 中已有的内容；其中部分内容在您所在地区可能属于非法下载，下载什么由您自行决定。"
-  },
   "333f0f840fb02f2c": {
    "source": "turns it off again. Without the API, the assistant can still add downloads, the same as DDM's <g1>command line</g1>.",
    "text": "再次将其关闭。如果没有 API，助手仍然可以添加下载，与 DDM 的<g1>命令行</g1>相同。"
@@ -3613,10 +3429,6 @@
   "338575eefc8880a1": {
    "source": "Type part of the file's name.",
    "text": "输入文件名的一部分。"
-  },
-  "3386c5c3a10c3c6d": {
-   "source": "All 27 features",
-   "text": "全部 27 项功能"
   },
   "338fb72d9f10d647": {
    "source": "Open Windows Settings → Apps, find Dannex Download Manager and choose Uninstall. The uninstaller asks whether to delete your download list and settings as…",
@@ -3725,10 +3537,6 @@
   "34ee8ac31c366dc9": {
    "source": "Some file hosts count a look-up as a download: turn the look-ups off in <g1>Options → Archives</g1>.",
    "text": "一些文件主机将查找计为下载：请在<g1>选项 → 压缩包</g1>中关闭查找功能。"
-  },
-  "3505fe8caf4f1d21": {
-   "source": "<g1>Copy magnet link</g1> copies its magnet link.",
-   "text": "<g1>复制磁力链接</g1>可复制该种子的磁力链接。"
   },
   "35092e177f7efaa5": {
    "source": "Download complete with Open and Open folder",
@@ -3929,10 +3737,6 @@
   "380655a5943a3527": {
    "source": "<g1>Open</g1>: its window, on its grab under way, else on the files it found (or its settings, when it hasn't run yet).",
    "text": "<g1>打开</g1>：其窗口，正在进行抓取时显示该抓取，否则显示它找到的文件（尚未运行时显示其设置）。"
-  },
-  "381467a798639085": {
-   "source": "Sites change often, and a newer yt-dlp usually fixes it. DDM looks for a newer yt-dlp once a session, the first time you open the video window or the <g1>Download video</g1> button's menu. To get the newest one now: quit DDM (<g2>Tasks → Exit</g2>), delete the <x3/> folder in DDM's data folder (<x4/>, or the <x5/> folder of a portable copy) and start DDM: it downloads the newest yt-dlp by itself.",
-   "text": "网站经常变动，更新的 yt-dlp 通常能修好它。DDM 每次会话检查一次 yt-dlp 的新版本，即第一次打开视频窗口或<g1>下载视频</g1>按钮的菜单时。要立即获取最新版：退出 DDM（<g2>任务 → 退出</g2>），删除 DDM 数据文件夹中的 <x3/> 文件夹（<x4/>，或便携版的 <x5/> 文件夹），再启动 DDM：它会自行下载最新的 yt-dlp。"
   },
   "3839c8fd3657fbc0": {
    "source": "For new downloads:",
@@ -4190,10 +3994,6 @@
    "source": "The button over a video. Drag it along the edge; it stays where you put it.",
    "text": "视频上方的按钮。将其拖到边缘；它会停留在您放置的位置。"
   },
-  "3bee3aead6a42f28": {
-   "source": "gallery-dl then downloads those its usual way, one a second at most, and skips the pictures DDM has saved.",
-   "text": "然后 gallery-dl 按它通常的方式下载这些文件，每秒最多一个，并跳过 DDM 已保存的图片。"
-  },
   "3c1400395cf8a8b5": {
    "source": "<g1>One file</g1>: <g2>Download File Info</g2> opens with the file's name and its first server's address, as for any download.",
    "text": "<g1>单个文件</g1>：<g2>下载文件信息</g2>会打开，显示文件名和它的第一个服务器的地址，与任何下载一样。"
@@ -4209,10 +4009,6 @@
   "3c333ba83ce0943b": {
    "source": "<g1><g2>Torrents and your security</g2></g1> — what others can see, the network switches, blocklists, proxies.",
    "text": "<g1><g2>种子和安全</g2></g1> — 介绍他人可以看到的信息、网络开关、阻止列表和代理。"
-  },
-  "3c4bc02db8c32869": {
-   "source": "Version {v1} · <g1>what's new</g1> · <g2>other systems and files</g2>",
-   "text": "版本 {v1} · <g1>更新内容</g1> · <g2>其他系统和文件</g2>"
   },
   "3c613c46735fd836": {
    "source": "<g1>Category</g1>: the category the downloads are listed under, or <g2>Each by its file type</g2>.",
@@ -4234,17 +4030,9 @@
    "source": "<g1>The button over the video</g1> lists the file its player played first, as a quality like the others, and sends the stream its player loaded (<g2>below</g2>; see <g3>Video downloads</g3>). In a feed, it sends the stream that video's player loaded, without opening its post.",
    "text": "<g1>视频上方的按钮</g1>会把它的播放器最先播放的文件作为一个画质选项列出，与其他选项一样，并发送它的播放器加载的流（<g2>见下</g2>；参见<g3>视频下载</g3>）。在信息流中，它发送的是该视频的播放器加载的流，而不会打开它的帖子。"
   },
-  "3caa4d1db091c80f": {
-   "source": "Type words: every word must be in the torrent's name or one of its files' names (accents, case and dots don't matter, and the last word matches as you type it). Put a phrase in quotes (<x1/>) and leave words out with a minus (<x2/>). Chinese, Japanese and Thai are found inside names.",
-   "text": "输入关键词：每个词都必须出现在种子名称或其某个文件名中（不区分重音、大小写和点号，最后一个词会随输入即时匹配）。用引号括住短语（<x1/>），用减号排除词语（<x2/>）。中文、日文和泰文可在名称内部匹配。"
-  },
   "3cae9664f3f38338": {
    "source": "Straight to disk",
    "text": "直接写入磁盘"
-  },
-  "3cb7b91441d2301c": {
-   "source": "Streams a browser's player loaded (HLS, DASH) read and downloaded by DDM itself (<x1/>, no yt-dlp), video pages through yt-dlp and ffmpeg, image galleries through gallery-dl (run as separate programs), installed from their releases and checked against their publishers' signed checksums (<x2/>: the ones DDM can't do without); while a network adapter is chosen, their connections go through a proxy of DDM's on 127.0.0.1 that binds them to it (<x3/>)",
-   "text": "播放浏览器已加载的流媒体（HLS、DASH），由 DDM 自己读取和下载（<x1/>，不使用 yt-dlp）。视频页面通过 yt-dlp 和 ffmpeg 处理，图片图库通过 gallery-dl 处理（这些工具作为独立程序运行），它们从发布页面安装，并按发布者的签名校验和进行检查（<x2/>：DDM 必不可少的工具）。选择了网络适配器后，它们的连接会经过 DDM 在 127.0.0.1 上的代理，并绑定到该适配器（<x3/>）。"
   },
   "3cc4f48aaeb666b9": {
    "source": "Steps",
@@ -4338,10 +4126,6 @@
    "source": "The torrent engine is written in Rust, and every piece is checked against the torrent's fingerprint, so a peer can't slip in altered data.",
    "text": "种子引擎使用 Rust 编写，每个分块都会根据种子的指纹进行检查，因此对等点无法植入篡改过的数据。"
   },
-  "3e1570dc02cb94c1": {
-   "source": "<g1>Keep the index under</g1>: its most room on the disk (1 GB at first); the torrents seen longest ago make room for new ones.",
-   "text": "<g1>索引最大占用空间</g1>：索引在磁盘上可占用的最大空间（初始为 1 GB）。最久以前发现的种子会被移除，为新种子腾出空间。"
-  },
   "3e22759ba29c68ed": {
    "source": "<g1>Windows installer</g1><g2>setup.exe · Windows 10 and 11</g2>",
    "text": "<g1>Windows 安装程序</g1><g2>setup.exe · Windows 10 和 11</g2>"
@@ -4349,10 +4133,6 @@
   "3e4175d77459c06a": {
    "source": "Click a column title to sort: <g1>Added</g1> for the newest, <g2>Size</g2> for the biggest, <g3>File Name</g3> for A to Z. Click again to reverse.",
    "text": "点击列标题进行排序：点击 <g1>添加时间</g1> 可按最新添加的任务排序，点击 <g2>大小</g2> 可按文件大小排序，点击 <g3>文件名</g3> 可按 A 到 Z 排序。再次点击可反向排序。"
-  },
-  "3e55e9b0929671e4": {
-   "source": "Yes. When a video has subtitles, the Subtitles list in the video window offers them: the uploader's languages and the site's automatic captions. They're saved beside the video as an .srt file, or put inside it with Put them into the video. See Subtitles.",
-   "text": "是。如果视频有字幕，视频窗口中的“字幕”列表会提供它们：上传者提供的语言和网站的自动字幕。它们会作为 .srt 文件保存在视频旁边，或者通过“将它们放入视频”选项嵌入视频中。请参阅“字幕”。"
   },
   "3e6e10c300b6b5ce": {
    "source": "For all downloads together",
@@ -4385,10 +4165,6 @@
   "3ee03edd2cd46743": {
    "source": "Dannex Download Manager news",
    "text": "Dannex Download Manager 新闻"
-  },
-  "3eecfb0197709190": {
-   "source": "Download image galleries with gallery-dl — Dannex Download Manager",
-   "text": "使用 gallery-dl 下载图片库 — Dannex Download Manager"
   },
   "3f2b96cbf359bd4a": {
    "source": "The volumes of one split archive (<x1/>, <x2/> and so on) form one package, the other links of a page another, and the rest go into <g3>Various files</g3>. Tick a package to take all its links. Each package has its own folder, an archive password, and <g4>Extract when done</g4>.",
@@ -4518,10 +4294,6 @@
    "source": "(red)",
    "text": "（红色）"
   },
-  "40976afacbf72301": {
-   "source": "(the route, DNS and proxy, the relay), <x1/> (the browser yt-dlp reads cookies from), <x2/> (<x3/>, again without cookies or as a browser when refused), <x4/> (<x5/>, the cookie file), <x6/> (a helper's command line in layers), <x7/> (the PATH it walks, the JavaScript runtime), <x8/> (<x9/>, <x10/>, <x11/>),",
-   "text": "（路由、DNS 和代理、中继）、<x1/>（yt-dlp 从中读取 Cookie 的浏览器）、<x2/>（<x3/>，被拒绝时不带 Cookie 或以浏览器身份重试）、<x4/>（<x5/>、Cookie 文件）、<x6/>（辅助程序的分层命令行）、<x7/>（它遍历的 PATH、JavaScript 运行时）、<x8/>（<x9/>、<x10/>、<x11/>）、"
-  },
   "40a1f31ae2a6c453": {
    "source": "Crash and freeze reports you read before you send — Dannex Download Manager",
    "text": "发送前可阅读的崩溃和冻结报告 — Dannex Download Manager"
@@ -4541,10 +4313,6 @@
   "40b46adc61bd2f95": {
    "source": "Tick Also delete the file from disk only if you want the file gone too.",
    "text": "仅当您也想删除文件时，才勾选同时从磁盘中删除文件。"
-  },
-  "40b67e7837545823": {
-   "source": "Download a gallery's pictures (a Wikimedia Commons category, a Flickr album, ...) into a folder named after it inside <x1/>: gallery-dl lists them, DDM's downloader brings them in, <x2/> at once (8 by default, as <x3/>'s connections); <x4/> takes at most that many, the first the site lists. Started again, it fetches only the new ones. <x5/> sends its connections, and gallery-dl's, through one network adapter, as for <x6/>.",
-   "text": "把图库的图片（Wikimedia Commons 分类、Flickr 相册等）下载到 <x1/> 内以图库命名的文件夹中：gallery-dl 列出它们，DDM 的下载器把它们取回，同时下载 <x2/>（默认 8，与 <x3/> 的连接数相同）；<x4/> 最多取这么多，即站点列出的前几个。再次启动时，只获取新增的图片。<x5/> 通过同一个网络适配器发送它的连接和 gallery-dl 的连接，与 <x6/> 相同。"
   },
   "40c1ce3e9d0346a1": {
    "source": "Opens the status page",
@@ -4702,17 +4470,9 @@
    "source": "Languages — Dannex Download Manager help",
    "text": "语言 — Dannex Download Manager 帮助"
   },
-  "423df00f4fd824ea": {
-   "source": "Each video shows a frame from a tenth of the way in, and each album its cover, made in the background with ffmpeg (DDM's own on Windows; on Linux and macOS, your system's) and kept in DDM's data folder (<x1/>). Until then, or without ffmpeg, a tile shows its file type's icon.",
-   "text": "每个视频会显示其时长十分之一处的一帧画面，每张专辑会显示其封面，它们由 ffmpeg 在后台生成（Windows 上用 DDM 自带的；Linux 和 macOS 上用系统的），并保存在 DDM 的数据文件夹中（<x1/>）。在此之前，或没有 ffmpeg 时，图块会显示其文件类型的图标。"
-  },
   "424085db320c36a7": {
    "source": "If Direct3D, Vulkan or Metal can't start on your computer (no driver for it, some virtual machines), or its first window doesn't show within 10 seconds of its own (the time DDM spends loading your list and its icons doesn't count, however slow the computer is just after it starts), DDM draws with OpenGL, and <g1>View → Draw with</g1> says so and why. Choosing it again tries it again at the next start.",
    "text": "如果您的电脑无法启动 Direct3D、Vulkan 或 Metal（缺少驱动程序，或在某些虚拟机中），或者 DDM 启动后 10 秒内（不计入 DDM 加载列表和图标的时间，即使电脑启动后运行缓慢）其首个窗口没有显示，DDM 将使用 OpenGL 绘制，并且<g1>视图 → 绘制方式</g1>会显示此信息及原因。再次选择它会在下次启动时再次尝试。"
-  },
-  "425dd08233bf3ff3": {
-   "source": "On Linux and macOS, DDM finds yt-dlp, ffmpeg and gallery-dl on your <x1/> and in the usual package-manager folders, including Homebrew's. A program you selected yourself takes priority, followed by DDM's own installed copy. The system copy is used when neither is present, and your package manager keeps it up to date: DDM never downloads over it on its own. If your distribution's yt-dlp is old, <g2>Use DDM's own copy</g2> in Helpers downloads DDM's, which keeps itself current and is used from then on.",
-   "text": "在 Linux 和 macOS 上，DDM 会在您的 <x1/> 以及包括 Homebrew 在内的常用包管理器文件夹中查找 yt-dlp、ffmpeg 和 gallery-dl。您自己选择的程序优先，其次是 DDM 自己安装的副本。当两者都不存在时，将使用系统副本，并且您的包管理器会使其保持最新：DDM 绝不会自行覆盖它。如果您的发行版中的 yt-dlp 过旧，请在“帮助程序”中勾选<g2>使用 DDM 自带的副本</g2>，DDM 将下载并使用自己的副本，该副本会自行保持最新。"
   },
   "4285db6a822d0753": {
    "source": "<g1><g2>Yes</g2></g1><g3>MIT</g3>",
@@ -4729,10 +4489,6 @@
   "42b14e12bdf12e29": {
    "source": "<g1>DDM asks to create a folder:</g1> the folder doesn't exist yet. Click <g2>Yes</g2>.",
    "text": "<g1>DDM 要求创建文件夹：</g1>该文件夹尚不存在。点击<g2>是</g2>。"
-  },
-  "42bd9026482d491d": {
-   "source": "gallery-dl itself",
-   "text": "gallery-dl 本身"
   },
   "42c7eeed9c7e6c6b": {
    "source": "It stores its own settings (paused or not, DDM's file types and excluded sites, its connection status, the name and site of the last download it left to the browser so its status page can say why, where you dragged the video button on each of the last 200 sites; nothing from private windows) in the browser's extension storage, on your computer.",
@@ -4838,10 +4594,6 @@
    "source": "Security — Dannex Download Manager",
    "text": "安全 — Dannex Download Manager"
   },
-  "44970b9b25afe28d": {
-   "source": "These are the checks CI runs; each works on a clean clone:",
-   "text": "以下是 CI 执行的检查；每项检查都在干净的克隆版本上运行："
-  },
   "44ad450a0c786f11": {
    "source": "<g1>Pause between requests</g1> and <g2>Requests at once</g2>: how gently it reads the site. The defaults (half a second, two at once) are polite to small sites. Each page is read once, however many pages link to it.",
    "text": "<g1>请求间隔</g1>和<g2>同时请求数</g2>：读取站点的温和程度。默认值（半秒，同时两个）对小型站点比较友好。无论有多少页面链接到某个页面，每个页面只读取一次。"
@@ -4857,10 +4609,6 @@
   "44e6a85b74a3eb0a": {
    "source": "Prism",
    "text": "Prism"
-  },
-  "44ec437de74fb4b6": {
-   "source": "Get the video tools (yt-dlp, and ffmpeg on Windows) that are missing from DDM's data folder, checked as always, and close: no window, and nothing handed to a running DDM. It prints its progress, one line at a time (<x1/>, <x2/>, <x3/>, <x4/>), and ends with exit code 0 once nothing is missing. The setup runs it after copying the files; DDM itself gets missing tools in the background anyway.",
-   "text": "获取 DDM 数据文件夹中缺少的视频工具（yt-dlp，Windows 上还有 ffmpeg），照常校验，然后退出：不显示窗口，也不会把任何内容交给正在运行的 DDM。它逐行打印进度（<x1/>、<x2/>、<x3/>、<x4/>），在没有任何缺失后以退出码 0 结束。安装程序在复制文件之后运行它；DDM 本身也会在后台获取缺少的工具。"
   },
   "44f50999ce094e3a": {
    "source": "We may update these terms; the date at the top says when. Changes apply from then on and are recorded in the project's public history on GitHub.",
@@ -4890,10 +4638,6 @@
    "source": "<g1>Go on while downloads run</g1>: off at first, so the search waits while any download runs and your downloads keep the whole connection.",
    "text": "<g1>下载进行时继续查找</g1>：初始为关闭状态，因此任何下载进行时搜索都会等待，下载可独占全部连接。"
   },
-  "4535a098db33e5bf": {
-   "source": "<g1>Stop</g1> pauses the gallery: the pictures saved so far stay, and a picture under way keeps what it had, for <g2>Resume</g2> to carry on from. gallery-dl ends with everything it started.",
-   "text": "<g1>停止</g1>会暂停图库：已保存的图片保留，正在下载的图片保留已有内容，供<g2>恢复</g2>继续。gallery-dl 会连同它启动的一切一并结束。"
-  },
   "453c036948f0cacb": {
    "source": "The technical policy, with the code each point refers to, is in <g1>SECURITY.md</g1>.",
    "text": "技术政策以及各项政策对应的代码见 <g1>SECURITY.md</g1>。"
@@ -4917,10 +4661,6 @@
   "45c2242dedbfb9cc": {
    "source": "dannex-android.apk · Android 6 and later",
    "text": "dannex-android.apk · Android 6 及更高版本"
-  },
-  "45c30bcf47cac1d8": {
-   "source": "<g1>The file the page played, first.</g1> When the video's player loaded the video's own file (TikTok's player does, and so does any page playing an MP4 or WebM), the menu lists that file first, as soon as it opens, worded like any other quality (its picture's height, its type and size: <g2>1024p MP4</g2>). Pick it and DDM downloads that very file, as it downloads a link: <g3>Download File Info</g3> opens, then DDM's own downloader brings it in over several connections. It goes with your browser's cookies for the file's server, the page as the referrer and your browser's User-Agent, as the player fetched it, and nothing is looked up, so it works even when the site turns yt-dlp away (TikTok does, to an address that asked it often). It is named after the video's title once DDM's look-up has found it, else after the page. A file the player was fed in pieces is offered only once its first bytes show that it is that player's video: the same length and picture size. In a feed, where two videos of the same length may play side by side, neither is offered then, and the menu waits for DDM's look-up as before.",
-   "text": "<g1>页面播放过的文件，排在最前。</g1>当视频的播放器加载了视频自己的文件时（TikTok 的播放器就是如此，任何播放 MP4 或 WebM 的页面也是），菜单一打开就把该文件排在第一位，措辞与其他画质一样（它的画面高度、类型和大小：<g2>1024p MP4</g2>）。选择它，DDM 就下载这个文件本身，就像下载一个链接一样：<g3>下载文件信息</g3>会打开，然后由 DDM 自己的下载器通过多个连接把它取回。它会带上您的浏览器针对该文件的服务器的 Cookie、作为来源页的页面以及您的浏览器的 User-Agent，与播放器获取它时一样，并且不进行任何查找，所以即使网站拒绝 yt-dlp（TikTok 对频繁请求的地址就会这样），它也能用。DDM 的查找找到视频标题后，它就以标题命名，否则以页面命名。播放器被分块喂入的文件，只有当它的最初几个字节表明它就是该播放器的视频（长度和画面尺寸相同）时才会提供。在信息流中，两个长度相同的视频可能并排播放，此时两者都不提供，菜单像以前一样等待 DDM 的查找结果。"
   },
   "45ce55f4ec4843d8": {
    "source": "<g1>Start now</g1> and <g2>Stop</g2> run or halt the selected queue straight away.",
@@ -4982,10 +4722,6 @@
    "source": "<g1>Downloads overnight</g1><g2>Queues that start at 2 a.m. and switch the computer off when they're done</g2>",
    "text": "<g1>通宵下载</g1><g2>凌晨 2 点开始的队列，完成后自动关闭电脑</g2>"
   },
-  "46864a8854c68892": {
-   "source": "Files, videos, music and torrents, caught from your browser and fetched over several connections at once. Free, with no ads, no trial and no sign-up.",
-   "text": "文件、视频、音乐和种子，从浏览器接管，通过多个连接同时下载。免费，没有广告，没有试用期，无需注册。"
-  },
   "4693601d27da4c66": {
    "source": "<g1>DNS over HTTPS</g1> (the default) or <g2>DNS over TLS</g2>: encrypted, so nobody on the way sees or changes the names you look up.",
    "text": "<g1>基于 HTTPS 的 DNS</g1>（默认）或<g2>基于 TLS 的 DNS</g2>：查询经过加密，因此传输过程中无人能看到或更改您查询的名称。"
@@ -4994,17 +4730,9 @@
    "source": "No. DDM is an independent program written from scratch in Rust, with no connection to Tonec Inc., the makers of Internet Download Manager (IDM). It contains…",
    "text": "不是。DDM 是一个完全独立的程序，使用 Rust 从头编写，与 Internet Download Manager (IDM) 的制造商 Tonec Inc. 没有任何关系。它包含…"
   },
-  "46a8c2b9a15387b9": {
-   "source": "Share → DDM in any app: on this phone, or on your computer.",
-   "text": "在任意应用中点击分享 → DDM：可保存到这部手机，也可发送到电脑。"
-  },
   "46ac1f2e09bce7b0": {
    "source": "When something breaks, you see why.",
    "text": "问题发生时，您会知道原因。"
-  },
-  "46d2fe03f43a68d3": {
-   "source": "It stays out of the way: it shows while you point at a video (or the player has the keyboard's focus; <g1>Tab</g1> then moves to the button), fades when the pointer rests, and leaves out small videos and short muted loops (animated pictures, backgrounds). A video that starts playing with at least half of it in view (a feed's video playing by itself, a page's own player) gets it too, half transparent, until you point at it; it goes once that video stops or leaves the view, and the next one playing takes it. The video you point at keeps it. In fullscreen it follows the video when the player allows it. On copy-protected media (DRM) it says <g2>Protected</g2>, and its click says that it can't be saved.",
-   "text": "它不碍事：当您指向视频（或播放器获得键盘焦点；然后按 <g1>Tab</g1> 可移到该按钮）时显示，指针停住时淡出，并略过小视频和短小的静音循环（动图、背景）。至少有一半在视野内就开始播放的视频（信息流中自动播放的视频、页面自己的播放器）也会显示它，半透明，直到您指向它；该视频停止播放或离开视野后它就消失，由下一个正在播放的视频接手。您指向的视频始终保留它。全屏时，只要播放器允许，它会跟随视频。在受版权保护的媒体（DRM）上它显示<g2>受保护</g2>，点击会提示无法保存。"
   },
   "46e38301466c0baa": {
    "source": "Going the other way is just as easy: <g1>Tasks → Export → As a text file</g1> saves one address per line, and <g2>As an IDM list (.ef2)</g2> writes an <x3/> file.",
@@ -5065,10 +4793,6 @@
   "47f80fc7c5b5ca98": {
    "source": "<g1>Group by site</g1> puts the links under a row for each site they are on, which ticks, opens and closes like a split archive's.",
    "text": "<g1>按站点分组</g1>会把链接放在每个站点各自的一行之下，该行与分卷压缩包的行一样可以勾选、展开和折叠。"
-  },
-  "4805351b571d0078": {
-   "source": "<g1>Off</g1>: the button is grey, with a small <g2>X</g2> in its corner and <g3>OFF</g3> on it. Every download stays with the browser until you click it again. (Right-click → <g4>Download with DDM</g4> and the keys that force a link still send that one link to DDM: you asked for it.)",
-   "text": "<g1>关闭</g1>：按钮为灰色，角上有一个小<g2>X</g2>，上面标有<g3>关</g3>。每个下载都留在浏览器中，直到您再次单击它。（右键单击 → <g4>使用 DDM 下载</g4>以及强制处理链接的按键，仍会将那一个链接发送到 DDM：因为是您要求的。）"
   },
   "4815da8b9e60dc32": {
    "source": "Connection settings in Options →",
@@ -5134,10 +4858,6 @@
    "source": "Tutorials",
    "text": "教程"
   },
-  "49a6d104aa87c516": {
-   "source": "The Download with DDM sheet from another app's Share: a video's link, saved to Download/Dannex on this phone.",
-   "text": "在其他应用中点击分享后出现的“使用 DDM 下载”面板：一个视频链接，已保存到这部手机的 Download/Dannex 文件夹。"
-  },
   "49affaa512196498": {
    "source": "Queues and the Scheduler",
    "text": "队列和计划程序"
@@ -5154,10 +4874,6 @@
    "source": "The setup speaks your language and asks only what it needs. Everything for videos and music installs with it; without a connection, it finishes by itself the next time you're online. At the end, one tick adds Dannex Download Manager to your browser.",
    "text": "安装程序使用您的语言，只询问必要的内容。视频和音乐所需的全部组件随之安装；若未联网，会在下次联网时自行完成。最后勾选一项，即可将 Dannex Download Manager 添加到浏览器。"
   },
-  "49e709cc2e9e3501": {
-   "source": "<g1>From browser</g1> — yt-dlp reads the chosen browser's cookies on this computer (Firefox, Chrome, Edge, Brave, Opera, Vivaldi, Chromium, Whale; Safari on macOS) for every video it looks up or downloads, pasted addresses included. When the extension passed the page's own cookies, those are used instead. <g2>Profile (optional)</g2>: a profile's name or folder (<g3>...</g3> chooses one); empty, the one used last. Chrome, Edge and Brave lock their cookies on Windows: Firefox works. See <g4>Sites that want you signed in</g4>.",
-   "text": "<g1>从浏览器</g1> — yt-dlp 会读取此计算机上所选浏览器的 Cookie（Firefox、Chrome、Edge、Brave、Opera、Vivaldi、Chromium、Whale；macOS 上的 Safari），用于其查找或下载的每个视频，包括粘贴的地址。当扩展程序传递了页面自身的 Cookie 时，则使用这些 Cookie。<g2>配置文件（可选）</g2>：配置文件的名称或文件夹（<g3>...</g3> 选择一个）；为空时，使用上次使用的。Chrome、Edge 和 Brave 在 Windows 上会锁定其 Cookie：Firefox 可以。请参阅<g4>需要登录的网站</g4>。"
-  },
   "49fa12d17835be1a": {
    "source": "<g1>Nothing listens on the network.</g1> The automation API is off by default and, when on, answers only on <x2/> with a secret token. The browser helper answers only DDM's own extension.",
    "text": "<g1>没有程序监听网络。</g1>自动化 API 默认关闭；开启后，只会在 <x2/> 上使用秘密令牌响应请求。浏览器帮助程序只响应 DDM 自己的扩展。"
@@ -5169,14 +4885,6 @@
   "4a07096e6a9abc54": {
    "source": "The download list in detail →",
    "text": "下载列表详情 →"
-  },
-  "4a28e07a91a8e618": {
-   "source": "Download Dannex Download Manager {v1} — free for Windows, Linux and Mac",
-   "text": "下载 Dannex Download Manager {v1} — 适用于 Windows、Linux 和 Mac，免费"
-  },
-  "4a377fa87f903006": {
-   "source": "DDM downloads the pictures of a gallery (a Wikimedia Commons category, a Flickr album, a DeviantArt gallery, an Imgur album and many more) with the help of…",
-   "text": "DDM 借助 gallery-dl 下载图库（Wikimedia Commons 分类、Flickr 相册、DeviantArt 图库、Imgur 相册等）中的图片…"
   },
   "4a48bb42225187d0": {
    "source": "<g1>Must not contain</g1>: words that make the rule skip an article, written the same way.",
@@ -5193,10 +4901,6 @@
   "4a5bf62ffc712204": {
    "source": "Version {v1} <g1>{v2}</g1>",
    "text": "版本 {v1} <g1>{v2}</g1>"
-  },
-  "4a6bad53b6a6ea47": {
-   "source": "a file the site refuses to DDM's downloader (one that wants gallery-dl's own sign-in, for example).",
-   "text": "站点拒绝 DDM 下载器的文件（例如需要 gallery-dl 自己的登录的文件）。"
   },
   "4a736a6235625512": {
    "source": "Connections and resuming in detail →",
@@ -5294,10 +4998,6 @@
    "source": "Downloads are slow",
    "text": "下载速度慢"
   },
-  "4bd25dd6b0b721f6": {
-   "source": "setup.exe · about 20 MB · Windows 10 and 11, 64-bit",
-   "text": "setup.exe · 约 20 MB · Windows 10 和 11，64 位"
-  },
   "4bd284ee80f6799e": {
    "source": "<g1>Experimental:</g1> built from each service's public API documentation, not yet confirmed with a real paid account. AllDebrid's answers were also checked against its real API with the public demo key from its documentation, which answers with sample data, not a real file. If something doesn't work with your account, please <g2>open an issue</g2> (never paste your token or key in it).",
    "text": "<g1>实验性：</g1>根据各项服务的公开 API 文档构建，尚未使用真实的付费帐户进行验证。我们还使用文档中的公开演示密钥，通过 AllDebrid 的真实 API 检查了返回结果。该密钥返回的是示例数据，不是真实文件。如果帐户无法正常使用，请<g2>提交问题</g2>（切勿在问题中粘贴令牌或密钥）。"
@@ -5325,10 +5025,6 @@
   "4c4cfd710db37537": {
    "source": "Short version: the Dannex Download Manager app, its browser extension and this website don't collect anything about you. No accounts, no analytics, no telemetry, no ads.",
    "text": "简要说明：Dannex Download Manager 应用、其浏览器扩展和本网站不会收集任何关于您的信息。没有账户，没有分析，没有遥测，没有广告。"
-  },
-  "4c648e133b142af3": {
-   "source": "Music sites, podcast pages and radio stations play their sound from a player you can't point at: hidden behind controls of the page's own, often a bar along the bottom of the window (YouTube Music, SoundCloud, Boomplay, a radio's player). When such a sound starts playing (or the tab starts making sound and its page loaded something to offer), a <g1>Download audio</g1> button stands on that bar, at its end, half transparent while the sound plays; over a podcast's own player box when the page has one, else at the window's bottom corner. It acts like the button over a video: its menu lists the file the page plays first (an MP3, a radio station's broadcast), as a quality like the others, then DDM's own lookup of the track, and opens on its <g2>Audio</g2> tab (on YouTube Music too, whose songs DDM looks up with yt-dlp). The file is named after what the page's player tells the system it plays (the title and artist your media keys and lock screen show), else the station's or the page's name. The ✕ hides it for that track; unticking <g3>Over sound players</g3> in the button's settings (<g4>Options → General → DDM's download button over videos in browsers → Edit...</g4>) turns it off with the button over sound players.",
-   "text": "音乐网站、播客页面和电台通过一个您无法直接指向的播放器播放声音：它藏在页面自己的控件后面，常常是窗口底部的一条栏（YouTube Music、SoundCloud、Boomplay、电台的播放器）。当这样的声音开始播放时（或标签页开始发声而页面加载了可供下载的内容），栏的末端会出现一个<g1>下载音频</g1>按钮，声音播放期间半透明；页面有播客自己的播放器框时，它位于该框上方，否则位于窗口的底角。它的行为与视频上方的按钮一样：菜单先列出页面最先播放的文件（一个 MP3、电台的广播流），作为一个画质选项，然后是 DDM 自己查找到的曲目，并在它的<g2>音频</g2>选项卡中打开（YouTube Music 也一样，其歌曲由 DDM 用 yt-dlp 查找）。文件以页面播放器告诉系统它正在播放的内容命名（您的媒体键和锁屏显示的标题和艺人），否则以电台或页面的名称命名。✕ 会在该曲目上隐藏它；在按钮的设置中取消勾选<g3>在音频播放器上</g3>（<g4>选项 → 常规 → 浏览器中视频上的 DDM 下载按钮 → 编辑...</g4>）会同时关闭音频播放器上的按钮。"
   },
   "4c6c0f36dc09a7b5": {
    "source": "Right-click a page and choose Download all links. Tick what you want, leave the rest, and it all comes down together.",
@@ -5377,10 +5073,6 @@
   "4d049fb0abc9988a": {
    "source": "No: the engine can't.",
    "text": "不支持：引擎无法实现。"
-  },
-  "4d0868248400f576": {
-   "source": "<g1>No video this can download on that page</g1> means yt-dlp found nothing on the page. Check that the address is the video's own page.",
-   "text": "<g1>此页面上没有可下载的视频</g1>表示 yt-dlp 未在该页面找到视频。请确认地址是视频本身的页面。"
   },
   "4d13242235854bbc": {
    "source": "The main window's toolbar and categories in the High contrast theme",
@@ -5614,10 +5306,6 @@
    "source": "<g1>Options → Remote</g1> lists the paired devices, when each was paired and when it was last seen. Select one and click <g2>Remove</g2>: it is refused from its next request on, at once (no need for <g3>OK</g3>). On the phone, the page's <g4>⋮ → Forget this device</g4> does the same from that side.",
    "text": "<g1>选项 → 远程</g1>列出了已配对的设备，以及每个设备的配对时间和上次看到的时间。选择一个并点击<g2>删除</g2>：它会立即被拒绝从下一次请求开始（无需点击<g3>确定</g3>）。在手机上，页面的<g4>⋮ → 忘记此设备</g4>会从该侧执行相同的操作。"
   },
-  "5106304feba11c75": {
-   "source": "Downloads on the phone, with their speed and time left.",
-   "text": "手机上的下载任务，显示速度和剩余时间。"
-  },
   "511729ecf9bdc1e4": {
    "source": "Corner radius of a glossy push button (Luna, Aero; Aqua's are round at the ends)",
    "text": "光泽按钮的圆角半径 (Luna, Aero；Aqua 的两端是圆的)"
@@ -5641,10 +5329,6 @@
   "515a83af9303e699": {
    "source": "Everything that would be sent is in the window, under <g1>The report</g1>. You can add a few words under <g2>What were you doing when it happened?</g2>, such as \"I opened Add URL\".",
    "text": "所有将要发送的内容都在窗口中，位于<g1>报告</g1>下方。您可以在<g2>发生时您正在做什么？</g2>下方添加一些文字，例如“我打开了添加 URL”。"
-  },
-  "516561d3a23e6ed6": {
-   "source": "<g1>Your system's copy:</g1> on Linux and macOS, DDM finds a gallery-dl on your <x2/> and in the usual package-manager folders, including Homebrew's, as it does yt-dlp. A program you chose yourself comes first, then DDM's own copy; the system's is used when neither is there, and your package manager keeps it up to date. If yours is too old for a site, <g3>Use DDM's own copy</g3> in <g4>Helpers...</g4> downloads DDM's (Windows and Linux x86-64), used from then on.",
-   "text": "<g1>您系统的副本：</g1> 在 Linux 和 macOS 上，DDM 会在您的 <x2/> 以及包括 Homebrew 在内的常用包管理器文件夹中查找 gallery-dl，就像它查找 yt-dlp 一样。您自己选择的程序优先，然后是 DDM 自己的副本；当两者都不存在时，则使用系统的副本，并且您的包管理器会使其保持最新。如果您的版本对于某个网站来说太旧，可以在<g4>帮助程序...</g4>中选择<g3>使用 DDM 自带的副本</g3>来下载 DDM 的版本（Windows 和 Linux x86-64），此后将使用该版本。"
   },
   "516ac76d50ca3536": {
    "source": "Set <g1>Run [N] downloads at once</g1>. Four is the default. Use 1 to download them one by one.",
@@ -5709,10 +5393,6 @@
   "52265d109183c603": {
    "source": "DDM runs only once. Starting it again brings the running copy's window to the front. If nothing appears, look for DDM's icon in the notification area.",
    "text": "DDM 只会运行一个实例。再次启动时，会将已运行实例的窗口置于前台。如果没有窗口显示，请在通知区域查找 DDM 图标。"
-  },
-  "522cbce90def0bbb": {
-   "source": "<g1>File Properties</g1> shows a download's type, status, size and folder, its address, your description, the web page it came from, the <g2>Referer</g2> it is sent with, where it comes from (<g3>Server</g3>: its server's <g4>country and round trip</g4> as its last run saw them, a video's site and yt-dlp, or a torrent's peers; no line before it has run) and a login for the site. For an unfinished download, <g5>Last try</g5> and <g6>Result</g6> tell you how its last attempt went.",
-   "text": "<g1>文件属性</g1>显示下载的类型、状态、大小和文件夹、其地址、您的描述、其来源网页、随之发送的<g2>引用页</g2>、其来源（<g3>服务器</g3>：上次运行所见的服务器<g4>所在国家和往返时间</g4>、视频的站点和 yt-dlp，或种子的节点；运行之前没有这一行）以及站点的登录信息。对于未完成的下载，<g5>上次尝试</g5>和<g6>结果</g6>会告诉您上一次尝试的情况。"
   },
   "522f96e0598b861e": {
    "source": "Select them (<g1>Ctrl+click</g1> for several).",
@@ -6282,10 +5962,6 @@
    "source": "Getting set up",
    "text": "开始设置"
   },
-  "59cfc6d808283197": {
-   "source": "27 features, all of them free",
-   "text": "27 项功能，全部免费"
-  },
   "59d5983b5e65fbf4": {
    "source": "reads who opened pull requests and issues, and who commented, from GitHub's public API (the maintainer, Claude and bots left out) for every place that thanks them: the website's home page, <x1/> and each release on the News page (<x2/>, on every build), each release's notes (<x3/>, the people active since the release before) and the README (<x4/> at each release's preparation: its round photos are committed in <x5/>, since GitHub can't round a picture in a README).",
    "text": "从 GitHub 的公共 API 读取谁发起了拉取请求和问题，以及谁发表了评论（维护者、Claude 和机器人除外），用于感谢他们的所有地方：网站主页、<x1/> 和新闻页面上的每个版本（<x2/>，在每个构建中），每个版本的发布说明（<x3/>，自上一个版本以来活跃的人员）以及 README（<x4/> 在每个版本准备时：其圆形照片提交在 <x5/> 中，因为 GitHub 无法在 README 中将图片设为圆形）。"
@@ -6498,10 +6174,6 @@
    "source": "<g1>Works as in the other browsers:</g1> the right-click items, the button over videos, the toolbar button, <g2>Alt</g2>-click, DDM starting by itself, and every rule in Options.",
    "text": "<g1>与其他浏览器一样可用：</g1>右键菜单项、视频上的按钮、工具栏按钮、<g2>Alt</g2> 单击、DDM 自动启动，以及选项中的所有规则。"
   },
-  "5d335ae1978e28c3": {
-   "source": "A video's progress window while yt-dlp brings it in",
-   "text": "yt-dlp 下载视频时的视频进度窗口"
-  },
   "5d339aba8fdcadaa": {
    "source": "One click hides a download's window",
    "text": "一键隐藏下载窗口"
@@ -6545,10 +6217,6 @@
   "5db793e96450f840": {
    "source": "To watch or listen right away, in your browser's own player, click <g1>Play while downloading</g1> in a running torrent's progress window, or right-click the torrent and choose it, the menu's first item. DDM switches the torrent to <g2>Download in order</g2> with its first and last pieces first, and the player reads the file as its pieces arrive; skipping ahead asks DDM for that part first. It plays MP4, WebM and OGV videos and MP3, M4A/AAC, OGG/Opus, WAV and FLAC sound (a torrent's first such file, among the files you chose). The player's address works only on your own computer and only for that file: nothing is shared with other devices.",
    "text": "要立即观看或收听，可在浏览器自带的播放器中进行：在运行中的种子的进度窗口里点击<g1>边下载边播放</g1>，或右键单击该种子并选择此项（菜单中的第一项）。DDM 会把该种子切换为<g2>按顺序下载</g2>，先下载首尾的数据块，播放器会随数据块到达而读取文件；跳转到后面的位置时，DDM 会优先获取那一部分。可播放 MP4、WebM 和 OGV 视频，以及 MP3、M4A/AAC、OGG/Opus、WAV 和 FLAC 音频（在所选文件中，取种子里的第一个此类文件）。播放器的地址只能在本机使用，且仅对该文件有效：不会与其他设备共享任何内容。"
-  },
-  "5db8bd4bd4cb23a0": {
-   "source": "YouTube serves each connection's long requests slowly, so DDM asks for the video in pieces of 10 MB at most, as yt-dlp does, and several at once.",
-   "text": "YouTube 对每个连接的长时间请求响应缓慢，因此 DDM 会像 yt-dlp 一样，以最大 10 MB 的分段请求视频，并且同时请求多个分段。"
   },
   "5de1a025c14491e4": {
    "source": "Torrent search",
@@ -6674,10 +6342,6 @@
    "source": "Click <g1>Grabber</g1> on the toolbar, or choose <g2>Tasks → Run site grabber...</g2>.",
    "text": "点击工具栏上的<g1>站点抓取器</g1>，或选择<g2>任务 → 运行站点抓取器...</g2>。"
   },
-  "5f31049fa5031c49": {
-   "source": "The remote control is on in this mode (<x1/> turns it off). It stops cleanly, saving its list, when the system stops it (<x2/>, systemd, Ctrl+C). It works on Windows and macOS too, the same way.",
-   "text": "在此模式下，远程控制已开启（<x1/>将其关闭）。当系统停止它时（<x2/>、systemd、Ctrl+C），它会干净地停止并保存其列表。它在 Windows 和 macOS 上也以相同的方式工作。"
-  },
   "5f3ac14112cdc19a": {
    "source": "<g1>Resuming.</g1> DDM keeps the file's size and modification time. If either has changed when you resume, it says the file changed on the server instead of mixing two versions (<g2>Options → Downloads → Resume even if the file's date on the server changed</g2> skips the time check). The password is not written to the resume file next to the download: DDM gives it again when it resumes.",
    "text": "<g1>续传。</g1>DDM 会记录文件的大小和修改时间。如果续传时其中任何一项已更改，DDM 会提示文件在服务器上已更改，而不是把两个版本混在一起（<g2>选项 → 下载 → 即使服务器上的文件日期已更改，也继续下载</g2>可跳过时间检查）。密码不会写入下载旁边的续传文件：续传时 DDM 会再次索要。"
@@ -6778,10 +6442,6 @@
    "source": "<g1><g2>Releases</g2></g1> — download the latest version.",
    "text": "<g1><g2>发布</g2></g1> — 下载最新版本。"
   },
-  "6099a54f69f7df29": {
-   "source": "Torrents, videos and galleries have no single server of DDM's own (peers, or yt-dlp's and gallery-dl's), so their windows don't show one. <g1>Properties</g1> says where they come from instead: a video's or a gallery's site and the program that reads it (<g2>youtube.com, through yt-dlp</g2>), or <g3>BitTorrent peers</g3>.",
-   "text": "种子、视频和图库没有 DDM 自己的单一服务器（而是节点，或 yt-dlp 和 gallery-dl 的服务器），因此它们的窗口不显示服务器。<g1>属性</g1>会改为说明它们的来源：视频或图库的站点以及读取它的程序（<g2>youtube.com，通过 yt-dlp</g2>），或<g3>BitTorrent 节点</g3>。"
-  },
   "609b2d8b0816ab3b": {
    "source": "Shift+click",
    "text": "Shift+点击"
@@ -6874,17 +6534,9 @@
    "source": "Is it related to IDM?",
    "text": "它与 IDM 有关吗？"
   },
-  "619ea06f6d6495b1": {
-   "source": "A free, open-source download manager for Windows, Linux and Mac. Files, videos, music and torrents, caught from your browser and fetched over several connections at once. No ads, no trial, no sign-up.",
-   "text": "适用于 Windows、Linux 和 Mac 的免费开源下载管理器。文件、视频、音乐和种子，从浏览器接管，通过多个连接同时下载。没有广告，没有试用期，无需注册。"
-  },
   "61b65a05db1b5873": {
    "source": "Options → Proxy / Socks",
    "text": "选项 → 代理/SOCKS"
-  },
-  "61be4b4871402736": {
-   "source": "A free download manager for Windows, Linux and Mac. Open source, written from scratch in Rust.",
-   "text": "适用于 Windows、Linux 和 Mac 的免费下载管理器。开源，用 Rust 从零写成。"
   },
   "61c0ff783f077afd": {
    "source": "Get the new pictures later",
@@ -7102,10 +6754,6 @@
    "source": "The main window: the Categories pane on the left with All Downloads, Unfinished, Finished and Queues, and the download list on the right",
    "text": "主窗口：左侧是类别窗格，包含所有下载、未完成、已完成和队列；右侧是下载列表"
   },
-  "6543d7e635d11ea1": {
-   "source": "The download list, settings, helpers for video and galleries (yt-dlp, ffmpeg, gallery-dl), torrent data, your <g1>theme files</g1> (<x2/>) and the logs are kept in <x3/>, not in your Windows profile.",
-   "text": "下载列表、设置、视频和图库辅助工具（yt-dlp、ffmpeg、gallery-dl）、种子数据、您的<g1>主题文件</g1>（<x2/>）和日志都保存在<x3/>中，而不是您的 Windows 配置文件中。"
-  },
   "6564aaf64b6741a4": {
    "source": "DDM runs on 64-bit Windows 10 and Windows 11, and on 64-bit Linux: see On Linux. Builds for macOS are new and still experimental: see On a Mac.",
    "text": "DDM 运行在 64 位 Windows 10 和 Windows 11，以及 64 位 Linux 上：请参阅“在 Linux 上”。macOS 版本是新推出的，仍处于实验阶段：请参阅“在 Mac 上”。"
@@ -7170,10 +6818,6 @@
    "source": "The progress window shows it coming in.",
    "text": "进度窗口显示下载正在进行。"
   },
-  "66873d75711297e6": {
-   "source": "The best matches come first: the name holding every word, then how often the DHT named the torrent and how many share it. Click a column's title to sort by <g1>Name</g1>, <g2>Size</g2>, <g3>Seeds</g3> or when it was <g4>Found</g4>; click it again to turn the order around. The filters under the box keep one type (video, audio, software, books and documents, pictures, archives), a size and how recently it was found. Adult content is left out unless you turn <g5>Show adult content in results</g5> on.",
-   "text": "最匹配的结果排在最前：名称包含所有关键词的排在前面，其次是 DHT 提到该种子的次数以及共享该种子的人数。点击列标题可按<g1>名称</g1>、<g2>大小</g2>、<g3>做种者</g3>或<g4>发现时间</g4>排序；再次点击可反转顺序。搜索框下方的筛选器可按类型（视频、音频、软件、书籍和文档、图片、压缩包）、大小以及发现时间的远近进行筛选。除非开启<g5>在结果中显示成人内容</g5>，否则成人内容不会显示。"
-  },
   "66987ab567339aa6": {
    "source": "Free IDM alternative",
    "text": "免费的 IDM 替代品"
@@ -7213,10 +6857,6 @@
   "66f0a3d1e574e041": {
    "source": "DDM extracts safely. A name that would lead outside the folder is left out, and so is a link to somewhere else on the disk. An archive that would write far more than its size, or more than the disk has room for, stops before it fills it. When something goes wrong, nothing but the archive is left behind.",
    "text": "DDM 会安全地提取文件。可能导致文件被写入文件夹之外的路径会被忽略，指向磁盘其他位置的链接也会被忽略。如果存档会写入远超自身大小的数据，或超出磁盘可用空间，提取会在磁盘写满前停止。如果提取出错，除了存档外不会留下任何文件。"
-  },
-  "66f0d356afa03754": {
-   "source": "Two helpers, checked before use",
-   "text": "两个辅助程序，使用前需检查"
   },
   "66f67ceef49b953e": {
    "source": "<g1>Where the phone learns it</g1>: the pairing link and QR code (<x2/>), <x3/>'s answer (<x4/>), <x5/>'s answer, and DDM's mDNS TXT records (<x6/>). The NodeId alone is enough to dial: DDM publishes where it is reached (iroh's DNS address lookup, number 0's).",
@@ -7258,10 +6898,6 @@
    "source": "Can it download a video's subtitles? — Dannex Download Manager",
    "text": "可以下载视频字幕吗？— Dannex Download Manager"
   },
-  "67519ab0fd3f2e01": {
-   "source": "<g1>The gallery-dl of your Linux distribution:</g1> the one your distribution ships works too, from 1.20 (Ubuntu 22.04) on. Found on its own, it gets only the options every one of those versions knows; chosen in <g2>Helpers...</g2>, the ones its version knows. From {v1} on, it lists the files for DDM's downloader; an older one downloads them all itself, as before, and the progress window says so. One found on its own is asked to list them all the same, and downloads them itself if it can't. One older than 1.20 (Debian 11's 1.17) is refused when you choose it, saying which version DDM needs; found on its own, its galleries fail, and <g3>Use DDM's own copy</g3> is the way out.",
-   "text": "<g1>Linux 发行版自带的 gallery-dl：</g1>发行版提供的那个也可使用，需 1.20 及以上版本（Ubuntu 22.04）。自动找到时，只会给它这些版本都认识的选项；在<g2>帮助程序...</g2>中选择时，则给它该版本认识的选项。从 {v1} 起，它会为 DDM 的下载器列出文件；更旧的版本仍像以前一样自己下载全部文件，进度窗口会说明这一点。自动找到的版本同样会被要求列出全部文件，若做不到就自行下载。低于 1.20 的版本（Debian 11 的 1.17）在您选择时会被拒绝，并说明 DDM 需要哪个版本；自动找到时，其图库会失败，此时<g3>使用 DDM 自带的副本</g3>是解决办法。"
-  },
   "676c0b5817404515": {
    "source": "To route <g1>everything</g1> through another network, use a VPN for the whole computer.",
    "text": "要将<g1>所有</g1>流量通过另一个网络路由，请为整台计算机使用VPN。"
@@ -7289,10 +6925,6 @@
   "680e0718914ac5b0": {
    "source": "<g1>Test</g1> asks it for github.com and shows how long it took.",
    "text": "<g1>测试</g1>会查询 github.com 并显示耗时。"
-  },
-  "681851a3930ec8a4": {
-   "source": "(<x1/> read), <x2/>, <x3/>, <x4/> (the sound-only choices and conversions), <x5/> (<x6/> and their selectors),",
-   "text": "（读取 <x1/>）、<x2/>、<x3/>、<x4/>（仅音频的选项和转换）、<x5/>（<x6/> 及其选择器）、"
   },
   "681d0b7c714c93a1": {
    "source": "Passwords (Sites Logins, the proxy, debrid accounts) are in the system's keychain, not in <x1/>; see <g2>Options → Sites Logins</g2>.",
@@ -7386,10 +7018,6 @@
    "source": "is next to the app:",
    "text": "服务器位于应用旁边："
   },
-  "69fd3a1b0b88ad80": {
-   "source": "With <g1>Options → Proxy / Socks → <g2>Network adapter</g2></g1> set, video downloads go through that adapter too, with the same kill switch as other downloads. DDM's own downloader opens its connections through the adapter as for any file; for yt-dlp's look-ups (and what it downloads itself, with the ffmpeg it starts) DDM hands it a proxy of its own on this computer, and opens every connection through the adapter, looking the names up with the DNS you chose in <g3>Options → Connection</g3> (without an adapter, yt-dlp uses the system's DNS). When the adapter disconnects, the video download stops, and it starts again when the adapter is back. Formats sent over RTMP, RTSP, MMS or FTP can't go through it and are refused.",
-   "text": "设置<g1>选项 → 代理/SOCKS → <g2>网络适配器</g2></g1>后，视频下载也会通过该适配器进行，并具有与其他下载相同的终止开关。DDM 自己的下载器会像任何文件一样通过适配器打开其连接；对于 yt-dlp 的查找（以及它自己下载的内容，以及它启动的 ffmpeg），DDM 会在此计算机上为其提供自己的代理，并通过适配器打开每个连接，使用您在<g3>选项 → 连接</g3>中选择的 DNS 查找名称（如果没有适配器，yt-dlp 会使用系统的 DNS）。当适配器断开连接时，视频下载会停止，并在适配器恢复时重新开始。通过 RTMP、RTSP、MMS 或 FTP 发送的格式无法通过它，将被拒绝。"
-  },
   "69fdf85c2ca57068": {
    "source": "The tree's dotted connectors",
    "text": "树的虚线连接符"
@@ -7482,10 +7110,6 @@
    "source": "<g1>Safer files</g1>: DDM asks before writing into files already in the folder, refuses names the system can't write safely, and marks the files as downloaded from the internet.",
    "text": "<g1>更安全的文件</g1>：DDM 在写入文件夹中已有的文件前会进行询问，拒绝系统无法安全写入的名称，并标记文件为从互联网下载。"
   },
-  "6b4467986c7630ea": {
-   "source": "Windows 10 and 11 · <g1>Linux</g1> · <g2>Mac</g2> to try · version {v1}",
-   "text": "Windows 10 和 11 · <g1>Linux</g1> · <g2>Mac</g2> 可试用 · 版本 {v1}"
-  },
   "6b6efc5ebc7172c7": {
    "source": "Run the highlighted item",
    "text": "运行高亮显示的项目"
@@ -7566,10 +7190,6 @@
    "source": "A sign-in code to type at a service's page",
    "text": "在服务页面输入的登录代码"
   },
-  "6c66862077669c1b": {
-   "source": "<g1>When an address is already in the list</g1> — ask, add it with a numbered name, overwrite the old one, or open the finished one / resume the unfinished one.",
-   "text": "<g1>当地址已在列表中时</g1> — 询问、以带编号的名称添加、覆盖旧的，或打开已完成的 / 恢复未完成的。"
-  },
   "6c75d83757eceb3d": {
    "source": "Type a feed's address into <g1>Feed address</g1> and click <g2>Add feed</g2>. DDM fetches it at once, then every 30 minutes; change that under <g3>Check feeds every ... minutes</g3>, 5 at the least.",
    "text": "在<g1>源地址</g1>中输入源地址，然后点击<g2>添加源</g2>。DDM 会立即获取源，之后每 30 分钟获取一次；可在<g3>每隔...分钟检查源</g3>中更改间隔，最短为 5 分钟。"
@@ -7605,10 +7225,6 @@
   "6d0f7f45f8191505": {
    "source": "When it last ran.",
    "text": "上次运行的时间。"
-  },
-  "6d28b15265d06d70": {
-   "source": "The same answer carries Options → General's keys (<x1/>: what page.js holds a click by, to leave a link to the browser or force it to the app) and the right-click items to show (<x2/>: the background makes its menu anew when they change, <x3/>); the answer to whether the video button may show carries Download panels' settings (<x4/>: over videos or sound players, the least length, the first corner). Their names and defaults are <x5/>'s, read from the settings the app saves. The extension asks again when the browser's window gets the focus back (a few seconds after it last asked), when a page starts (15 s), and at a download (a minute).",
-   "text": "同一个答复还带有选项 → 常规的各项键（<x1/>：page.js 凭什么处理点击，是把链接留给浏览器还是强制交给应用）和要显示的右键菜单项（<x2/>：这些项更改时，后台会重新生成它的菜单，<x3/>）；而关于是否可以显示视频按钮的答复带有“下载面板”的设置（<x4/>：在视频或音频播放器上、最短时长、首个角落）。它们的名称和默认值由 <x5/> 定义，从应用保存的设置中读取。扩展会在浏览器窗口重新获得焦点时（距上次询问几秒后）、页面开始时（15 s）以及下载时（一分钟）再次询问。"
   },
   "6d4c35b6e8f39509": {
    "source": "When a video server can't be reached",
@@ -7782,10 +7398,6 @@
    "source": "How it works: a second copy of DDM, the <g1>monitor</g1>, starts beside it with <x2/>. The crash code lives in <x3/> and <x4/>.",
    "text": "工作原理：DDM 的另一个副本（即<g1>监视器</g1>）会通过<x2/>在 DDM 旁边启动。崩溃处理代码位于<x3/>和<x4/>中。"
   },
-  "6fb012136bacef3a": {
-   "source": "Clocked against IDM 6.42",
-   "text": "与 IDM 6.42 计时对比"
-  },
   "6fbe9c768c6da160": {
    "source": "My antivirus or VirusTotal flags DDM",
    "text": "我的杀毒软件或 VirusTotal 标记 DDM"
@@ -7902,10 +7514,6 @@
    "source": "<g1>Dannex Download Manager is installed</g1>, its switch on",
    "text": "<g1>Dannex Download Manager 已安装</g1>，其开关为开启"
   },
-  "714507a86fcf3096": {
-   "source": "<g1>Events.</g1> <x2/> stays open while the app runs (<x3/>): <x4/> with the device's whole outbox (at once, and when it changes), <x5/> with the list as <x6/> gives it (when it changed, at most once a second), <x7/> with an <x8/> that became complete, and <x9/> every 15 s. Nothing needs polling.",
-   "text": "<g1>事件。</g1><x2/>在应用运行期间保持打开（<x3/>）：<x4/>会包含设备的完整发件箱（立即发送，并在其变化时发送），<x5/>会包含<x6/>给出的列表（在列表变化时发送，最多每秒一次），<x7/>会包含一个已完整接收的<x8/>，<x9/>每 15 秒发送一次。无需轮询。"
-  },
   "7146b0e2e6b6990e": {
    "source": "What stays the same",
    "text": "保持不变的"
@@ -7946,10 +7554,6 @@
    "source": "<g1>Download list</g1> (right). One row per download. See <g2>The download list</g2>.",
    "text": "<g1>下载列表</g1>（右侧）。每行一个下载。请参阅<g2>下载列表</g2>。"
   },
-  "71e996415e9c250e": {
-   "source": "yt-dlp looks the page up and picks the quality's video and sound. DDM's own downloader then brings each of them in, one after the other, the way it downloads any file:",
-   "text": "yt-dlp 查找页面并选择所需质量的视频和音频。DDM 自带的下载器会像下载任何文件一样，一个接一个地下载它们："
-  },
   "7245ff310e79465b": {
    "source": "The command line's <x1/> and <x2/> use the same accounts, and say <x3/>; <x4/> downloads the address itself (<g5>command line</g5>).",
    "text": "命令行中的 <x1/> 和 <x2/> 使用相同的账户，并显示 <x3/>；<x4/> 下载地址本身（<g5>命令行</g5>）。"
@@ -7969,10 +7573,6 @@
   "728bd7ce41011436": {
    "source": "Android 6 and later, on every processor, phones and tablets. The app is about 43 MB. It isn't on Google Play yet, so Google Play Protect may recommend scanning it first, when you install it and when it updates: choose <g1>Scan app</g1>, then <g2>Install</g2> once it says the app looks safe.",
    "text": "Android 6 及更高版本，适用于所有处理器的手机和平板。应用约 43 MB。该应用尚未上架 Google Play，因此在安装时、以及更新时，Google Play Protect 可能会建议先扫描它：选择<g1>扫描应用</g1>，待其提示应用看起来安全后，再点击<g2>安装</g2>。"
-  },
-  "7297ca101de5145e": {
-   "source": "The list couldn't be read from GitHub when this page was built. Everyone is on GitHub meanwhile, in the project's <g1>pull requests</g1> and <g2>issues</g2>.",
-   "text": "构建本页面时，无法从 GitHub 读取贡献者列表。现在，所有人都在 GitHub 上，参与项目的<g1>拉取请求</g1>和<g2>议题</g2>。"
   },
   "729a19fc6ce418f9": {
    "source": "Reporting problems",
@@ -8046,10 +7646,6 @@
    "source": "1 GiB over a fast local link",
    "text": "通过快速本地链接下载 1 GiB"
   },
-  "7350d39eb3d90064": {
-   "source": "Recently added",
-   "text": "最近添加"
-  },
   "73586b1cefa6311e": {
    "source": "To open instead, right-click any download and choose <g1>On Double click → Open</g1>: a double-click then opens a finished download's file, and an unfinished one's progress window.",
    "text": "若要改为打开，请右键单击任意下载并选择<g1>双击时 → 打开</g1>：此后双击会打开已完成下载的文件，或未完成下载的进度窗口。"
@@ -8086,17 +7682,9 @@
    "source": "Options, General with Test browser integration...",
    "text": "选项，常规，带有“测试浏览器集成...”"
   },
-  "73f13dca46cb9d2c": {
-   "source": "<g1><g2>Yes</g2></g1><g3>via yt-dlp</g3>",
-   "text": "<g1><g2>是</g2></g1><g3>通过 yt-dlp</g3>"
-  },
   "73f7860c56eac1aa": {
    "source": "Does it download torrents?",
    "text": "它能下载种子文件吗？"
-  },
-  "73fea565f22422f7": {
-   "source": "Version {v1} · Windows 10 and 11, Linux, and Mac to try · free, nothing to sign",
-   "text": "版本 {v1} · Windows 10 和 11、Linux，Mac 可试用 · 免费，无需注册"
   },
   "73ff421dec347bdf": {
    "source": "Missing or odd translations",
@@ -8274,10 +7862,6 @@
    "source": "Yes (Torrent settings), except for private torrents.",
    "text": "支持（在“种子设置”中），但私有种子除外。"
   },
-  "76bbb49f8701559e": {
-   "source": "<g1>Off</g1> (the default) — yt-dlp gets cookies only from the browser's extension, when you use the button over a video.",
-   "text": "<g1>关</g1>（默认）— yt-dlp 仅在您使用视频上方的按钮时，从浏览器扩展程序获取 Cookie。"
-  },
   "76bf9a51928562fa": {
    "source": "<g1>A temporary folder of its own, as in IDM:</g1> unfinished downloads wait in DDM's own folder, so your folders show only finished files.",
    "text": "<g1>独立的临时文件夹，与 IDM 相同：</g1>未完成的下载保存在 DDM 自己的文件夹中，您的文件夹里只显示已完成的文件。"
@@ -8342,10 +7926,6 @@
    "source": ", <x1/>, <x2/>, <x3/>, <x4/>,",
    "text": "、<x1/>、<x2/>、<x3/>、<x4/>、"
   },
-  "77e17e7d5be4d97a": {
-   "source": "<g1>Offline when you install?</g1> The setup finishes anyway, saying <g2>Some parts will finish setting up the next time you're online</g2>. DDM then gets the tools itself once it is online: right away when the network comes back, and again a little later if a download fails, without asking. The status strip under the list says <g3>Getting ready...</g3> while they come. A video you ask for meanwhile waits (its status says <g4>Waiting</g4>) and starts by itself as soon as yt-dlp is there. <g5>Download video from a page</g5> says <g6>Getting ready...</g6> too, and looks the page up once it can; <g7>Try again</g7> beside <g8>Almost ready: this finishes by itself once you're online</g8> tries at once. <g9>Helpers...</g9> shows which copy of each tool DDM uses.",
-   "text": "<g1>安装时处于离线状态？</g1>安装程序依然会完成，并提示<g2>部分组件将在您下次联网时完成设置</g2>。DDM 随后会在联网后自行获取这些工具：网络恢复时立即获取，下载失败时稍后再试，无需询问。它们到来期间，列表下方的状态栏显示<g3>正在准备...</g3>。您在此期间请求的视频会等待（它的状态显示<g4>等待</g4>），yt-dlp 一就位就自动开始。<g5>从页面下载视频</g5>也显示<g6>正在准备...</g6>，并在可以时查找该页面；<g7>重试</g7>位于<g8>即将就绪：联网后会自动完成</g8>旁边，点击会立即尝试。<g9>帮助程序...</g9>显示 DDM 使用的每个工具是哪一份副本。"
-  },
   "77e3a7999ea3e995": {
    "source": "The tree's chevrons, where the variant draws them",
    "text": "树的V形箭头，由变体绘制"
@@ -8405,10 +7985,6 @@
   "78af37712c506d1a": {
    "source": "<g1>Archive <x2/></g1><g3>The programs, to unpack anywhere.</g3>",
    "text": "<g1>压缩包 <x2/></g1><g3>程序文件，可解压到任何位置。</g3>"
-  },
-  "78b941511ecd4414": {
-   "source": "The browser extension's <g1>Download video</g1> button over a video opens the same qualities in a menu over the page (<g2>Browser integration</g2>). yt-dlp takes a few seconds to look a video up, so the menu doesn't wait for it when the page already says what it holds:",
-   "text": "浏览器扩展在视频上的<g1>下载视频</g1>按钮会在页面上方的菜单中打开相同的画质列表（<g2>浏览器集成</g2>）。yt-dlp 需要几秒钟来查找视频，因此当页面已经说明其内容时，菜单不会等待它："
   },
   "78c318b1f146d438": {
    "source": "<g1>Derived palettes.</g1> <x2/> makes a whole palette from a few seeds (background, surface, text, accent…), mixing every other role in OKLab and keeping WCAG contrast (4.5:1 for text, 3:1 for edges); High contrast strengthens every edge on top. <x3/> seeds the Native theme from the system's accent and contrast (Windows' settings, the freedesktop portal on Linux, macOS's accent).",
@@ -8650,10 +8226,6 @@
    "source": "DDM supports four services: <g1>Real-Debrid</g1>, <g2>AllDebrid</g2>, <g3>Premiumize</g3> and <g4>TorBox</g4>.",
    "text": "DDM 支持四种服务：<g1>Real-Debrid</g1>、<g2>AllDebrid</g2>、<g3>Premiumize</g3> 和 <g4>TorBox</g4>。"
   },
-  "7b74bbbf8fa51e42": {
-   "source": "(the <x1/> struct, <x2/>, <x3/>), <x4/> (what runs at every frame, saving), <x5/> (<x6/>, <x7/>); the window drawn: <x8/>, <x9/>, <x10/>, <x11/>, <x12/>; file downloads: <x13/>, <x14/>, <x15/>, <x16/>, <x17/>, <x18/>, <x19/>; <x20/>, <x21/>, <x22/>, <x23/>; the windows: <x24/> (opening them), <x25/> (their outcomes, in the order they are taken; by area: <x26/>, <x27/>, <x28/>, <x29/>, <x30/>, <x31/>); <x32/>, <x33/> (the command line, the host, the automation API, paired devices), <x34/> (the disk asked beside the window), <x35/>, <x36/>, <x37/>, <x38/>, <x39/>; <x40/>. Each is an <x41/> block with the types and helpers that go with it",
-   "text": "（<x1/> 结构体、<x2/>、<x3/>）、<x4/>（每一帧运行的内容、保存）、<x5/>（<x6/>、<x7/>）；绘制的窗口：<x8/>、<x9/>、<x10/>、<x11/>、<x12/>；文件下载：<x13/>、<x14/>、<x15/>、<x16/>、<x17/>、<x18/>、<x19/>；<x20/>、<x21/>、<x22/>、<x23/>；各个窗口：<x24/>（打开它们）、<x25/>（它们的结果，按处理顺序；按区域：<x26/>、<x27/>、<x28/>、<x29/>、<x30/>、<x31/>）；<x32/>、<x33/>（命令行、宿主、自动化 API、已配对设备）、<x34/>（在窗口旁边查询的磁盘）、<x35/>、<x36/>、<x37/>、<x38/>、<x39/>；<x40/>。每一项都是一个 <x41/> 块，带有与之配套的类型和辅助函数"
-  },
   "7b75149d61c4c0ff": {
    "source": "A download that is running isn't deleted. Stop it first.",
    "text": "正在下载的任务不会被删除。请先停止下载。"
@@ -8689,10 +8261,6 @@
   "7bdb6a7c0d131e39": {
    "source": "<g1>Faster where it counts.</g1> 1 GiB in 1.0 s against IDM's 5.5 s, and a small file in 0.03 s against 3.1 s, <g2>in our tests</g2>.",
    "text": "<g1>该快的地方更快。</g1><g2>在我们的测试中</g2>，1 GiB 的文件只要 1.0 s，IDM 要 5.5 s；小文件只要 0.03 s，IDM 要 3.1 s。"
-  },
-  "7beb76c0e99ab62c": {
-   "source": "<g1>Videos that need you signed in</g1>: <g2>Options → Sites Logins → Cookies for video sites</g2> lets yt-dlp read a browser's cookies, for pasted links. Chrome, Edge and Brave lock theirs on Windows, and the window says so; Firefox works, and so does the button over the video.",
-   "text": "<g1>需要登录才能观看的视频</g1>：<g2>选项 → 站点登录 → 视频网站的 Cookie</g2>允许 yt-dlp 读取浏览器的 Cookie，用于粘贴的链接。Chrome、Edge 和 Brave 在 Windows 上会锁定其 Cookie，窗口会提示；Firefox 可以正常工作，视频上方的按钮也可以。"
   },
   "7bf07491298eaae4": {
    "source": "<g1>Chrome, Edge, Brave, Opera and Vivaldi</g1> can't ask for that permission at the switch, so the extension has it from the install (Chrome counts it under the access to every site the extension already asks for, so it adds no line to the install prompt and the update asks for nothing new). The switch asks nothing. DDM gets the browser's effective proxy, whoever set it (a VPN or proxy extension, a policy, the command line): a fixed server for the download's scheme (<x2/>, <x3/>, <x4/>, <x5/>), unless the address is on its bypass list, or its proxy auto-config script (by its address or inline). With no proxy, or the system's, nothing is sent and DDM goes by its own Options. A QUIC proxy can't be shared.",
@@ -8805,10 +8373,6 @@
   "7db6ec1b50e019c9": {
    "source": "<g1>As the language and the system's region write them</g1> (the default) — the way DDM's language writes them (German <x2/>, <x3/>), or Windows' region settings (Settings → Time &amp; language → Region) when your region is in that same language. In English, the system region's date order and clock, and the list keeps IDM's own date text.",
    "text": "<g1>按语言和系统区域设置</g1>（默认）— 按 DDM 语言的写法（德语 <x2/>、<x3/>），或在您的区域使用同一种语言时，按 Windows 的区域设置（设置 → 时间和语言 → 区域）。英语则采用系统区域的日期顺序和时钟，列表保留 IDM 自己的日期文字。"
-  },
-  "7db9ed501785d447": {
-   "source": "<g1>Quality</g1> applies to every video: <g2>Best quality</g2>, <g3>Up to</g3> a height (each video at that height, or the nearest below it), <g4>Audio only, original</g4>, <g5>Audio only MP3</g5>, <g6>Audio only OPUS</g6> or <g7>Audio only FLAC</g7>. Without ffmpeg, only the qualities that come with their sound are offered, and no MP3, Opus or FLAC.",
-   "text": "<g1>画质</g1>适用于所有视频：<g2>最佳质量</g2>、<g3>最高</g3>高度（每个视频下载该高度或最接近的较低高度）、<g4>仅音频，原始</g4>、<g5>仅音频 MP3</g5>、<g6>仅音频 OPUS</g6>或<g7>仅音频 FLAC</g7>。没有 ffmpeg 时，只提供带有音频的视频画质选项，不提供 MP3、Opus 或 FLAC。"
   },
   "7dc4d6e14d888b60": {
    "source": "A downloader for the terminal",
@@ -8942,10 +8506,6 @@
    "source": "<g1>Limits</g1>: stop sharing at a share ratio or after some minutes, and cap what torrents send, all together or one by one.",
    "text": "<g1>限制</g1>：达到共享率或经过一定时间后停止共享，并限制种子发送的总量，可以全部一起限制，也可以逐个限制。"
   },
-  "7f9c81d0652d8b56": {
-   "source": "(shows, episode titles, films and years, albums from names and folders), <x1/> (one file: its player key, what it is), <x2/> (a finished download's files: a torrent's from its kept .torrent), <x3/> (Continue watching, Series with each show's next episode, Movies, Music, Recently added; what plays after a file), <x4/> (its own thread: only new or changed downloads scanned, files gone left out, the watched marks written into the player's memory, a snapshot each change), <x5/> and <x6/> (ffmpeg's frames and covers in the background, cached in <x7/>, a few hundred textures kept), <x8/> (a page's blocks and heights: only those in view drawn), <x9/>, <x10/>, <x11/> (drawing), <x12/>, <x13/>, <x14/>, <x15/>; the app's side is <x16/> (its tree node, its view in the list's place, Play with the player)",
-   "text": "（剧集、集标题、电影和年份、根据名称和文件夹识别的专辑）、<x1/>（一个文件：其播放器键、它是什么）、<x2/>（已完成下载的文件：种子的文件取自其保留的 .torrent）、<x3/>（继续观看、附带各剧下一集的剧集、电影、音乐、最近添加；一个文件之后播放什么）、<x4/>（独立线程：只扫描新增或有变化的下载，已消失的文件被排除，已观看标记写入播放器的记忆，每次变化后生成一份快照）、<x5/> 和 <x6/>（ffmpeg 在后台生成的画面和封面，缓存在 <x7/> 中，保留几百个纹理）、<x8/>（页面的区块及其高度：只绘制可见的部分）、<x9/>、<x10/>、<x11/>（绘制）、<x12/>、<x13/>、<x14/>、<x15/>；应用一侧是 <x16/>（它的树节点、它在列表位置显示的视图、用播放器播放）"
-  },
   "7fc6f4be3515bc1a": {
    "source": "<g1>Help → Check for updates...</g1> — <g2>Check for updates at every start</g2> is in that window.",
    "text": "<g1>帮助 → 检查更新…</g1> — <g2>每次启动时检查更新</g2>在该窗口中。"
@@ -8970,17 +8530,9 @@
    "source": "If someone already reported the same problem, the window says so and <g1>Open the reported issue</g1> takes you there, with your report on the clipboard to add as a comment.",
    "text": "如果有人已经报告了相同的问题，窗口会显示此信息，并且<g1>打开已报告的问题</g1>会带您前往该问题，您的报告已复制到剪贴板，可作为评论添加。"
   },
-  "8001429da879c123": {
-   "source": "Medians of alternating runs, measured on the server's own log. <g1>Every run and the raw data</g1>",
-   "text": "交替运行的中位数，按服务器自己的日志测得。<g1>每一次运行和原始数据</g1>"
-  },
   "8004bfee90ddaa59": {
    "source": "Starts (or with <x1/>, stops) the queue of that name (a name from the list's <x2/>). Answers <x3/>, or <x4/>. Only while the API is on.",
    "text": "启动（或使用 <x1/> 停止）该名称的队列（列表中的 <x2/> 名称）。回答 <x3/> 或 <x4/>。仅在 API 开启时可用。"
-  },
-  "8007c9313c84d609": {
-   "source": "All three are set in <g1>Options → General → Keys...</g1>, and on the extension's own options page (<g2>Keys held while clicking a link</g2>), which change the same setting: each can be <g3>None</g3>, Alt, Ctrl, Shift, or two or three of them together, and they must differ (on the extension's page, a key chosen for one list leaves the others). They count exactly as held: with Alt chosen, an Alt+Shift click is an ordinary one. Ctrl+Alt is the default for forcing because nobody makes that click for anything else: a browser opens a tab for Ctrl, a window for Shift and downloads for Alt, and on Windows Alt+Shift switches the keyboard layout. A key chosen to leave links to the browser keeps the browser's own meaning (Shift still opens a new window, which downloads the link); a key chosen to force a link replaces it. On a Mac, Ctrl in Options is the Command key (⌘), since a Control-click opens the right-click menu there: Command+Option forces a link. A change applies once the browser has asked DDM again, which it does when you switch back to it. The <g4>Keys...</g4> window also holds <g5>Also take files the browser would open</g5>.",
-   "text": "这三项均在<g1>选项 → 常规 → 按键...</g1>中设置，也可在扩展程序自己的选项页面（<g2>点击链接时按住的按键</g2>）中设置，二者修改的是同一设置：每一项都可以设为<g3>无</g3>、Alt、Ctrl、Shift，或其中两个或三个组合，且三项不能相同（在扩展程序页面中，为某一列表选择的按键会从其他列表中移除）。按键以实际按住为准：选择了 Alt 后，Alt+Shift 点击即为普通点击。默认用于强制接管的是 Ctrl+Alt，因为几乎没有人会用这种点击做其他事情：浏览器中 Ctrl 用于打开新标签页，Shift 用于打开新窗口，Alt 用于下载；在 Windows 上，Alt+Shift 用于切换键盘布局。选择用于让链接交给浏览器处理的按键，将保留浏览器原有的含义（Shift 仍会打开新窗口，并由该窗口下载链接）；选择用于强制接管链接的按键，则会取代浏览器原有的含义。在 Mac 上，选项中的 Ctrl 指的是 Command 键（⌘），因为在 Mac 上按住 Control 点击会打开右键菜单：Command+Option 用于强制接管链接。更改会在浏览器再次向 DDM 询问时生效，即切换回该浏览器时。<g4>按键...</g4>窗口中还包含<g5>同时接管浏览器会打开的文件</g5>选项。"
   },
   "800e0762cdcbb57e": {
    "source": "Classic: toolbar, categories, list",
@@ -9009,10 +8561,6 @@
   "8078ade2bd863ec3": {
    "source": "To see players a page keeps out of the document, and whether one decrypts, the extension runs one small script in each page's own world as it loads. It notes only those two things, for the button over that page, and changes nothing the page does; nothing of it leaves the browser.",
    "text": "为了看到页面放在文档之外的播放器，以及某个播放器是否在解密，扩展会在每个页面加载时，在页面自己的环境中运行一小段脚本。它只记录这两件事，供该页面上的按钮使用，不改变页面的任何行为；其中没有任何内容会离开浏览器。"
-  },
-  "807dd4b7f588b0a5": {
-   "source": "(the browser's Referer, Origin, User-Agent and cookies for each request), <x1/> (a manifest or playlist, by hand through its redirects), <x2/> (master and media playlists), <x3/> (templates by number or time, lists, single files), <x4/> (the choices and the formats a selector takes), <x5/> (<x6/>: the streams a download keeps, and what makes its file of them), <x7/> (one stream named for what it holds; ffmpeg joins a picture and its sound, or converts the sound), <x8/> (a kept download run; the stream asked for again when its addresses die: its manifest, then the page),",
-   "text": "（每个请求的浏览器 Referer、Origin、User-Agent 和 Cookie）、<x1/>（清单或播放列表，手动跟随其重定向）、<x2/>（主播放列表和媒体播放列表）、<x3/>（按编号或时间的模板、列表、单个文件）、<x4/>（选择器接受的选项和格式）、<x5/>（<x6/>：下载保留的流，以及由它们组成文件的方式）、<x7/>（一个流，以其内容命名；ffmpeg 合并画面与声音，或转换声音）、<x8/>（一次保留的下载运行；当其地址失效时重新请求的流：先是清单，然后是页面）、"
   },
   "8095066d80c0e857": {
    "source": "A download's server near by its round trip (under 60 ms), in Properties",
@@ -9070,17 +8618,9 @@
    "source": "The new engine",
    "text": "新引擎"
   },
-  "8137506a2f982474": {
-   "source": "An HTTP Range server with a request log and fault injection, Metalink documents of its files (<x1/>), mirrors as MirrorBrain and mirrorbits serve them (<x2/>, <x3/>, <x4/>), a streaming site as people meet one (<x5/>, <x6/>: a page that answers once, pieces named and served as pictures on another host, the network gone for a while, addresses that expire), and an FTP/FTPS server with its own faults, for tests and benchmarks",
-   "text": "HTTP Range 服务器，带有请求日志和故障注入功能；为其文件提供 Metalink 文档（<x1/>）；镜像站点按 MirrorBrain 和 mirrorbits 的方式提供文件（<x2/>、<x3/>、<x4/>）；以及按用户实际遇到的情况模拟的流媒体站点（<x5/>、<x6/>：页面只响应一次，分块在另一台主机上以图片形式命名并提供，网络会中断一段时间，地址会过期）。此外还有一个 FTP/FTPS 服务器，可模拟其自身故障。这些都用于测试和基准测试。"
-  },
   "815293617da6ce99": {
    "source": "A hot toolbar button's edge",
    "text": "活动工具栏按钮的边缘"
-  },
-  "8163e32a1bf9db62": {
-   "source": "Shelf",
-   "text": "栏目"
   },
   "81647a730b4e341b": {
    "source": "Measured, not claimed",
@@ -9093,10 +8633,6 @@
   "81750d1f6af5701b": {
    "source": "Tick <g1>Extract archives when their download completes</g1> in <g2>Options → Archives</g2> (it is off by default), and every archive is extracted as soon as it is in. Or right-click a finished archive and choose <g3>Extract</g3>. A split archive, such as <x4/> and the parts after it, is extracted once, when its last volume arrives.",
    "text": "在<g2>选项 → 压缩包</g2>中勾选<g1>下载完成后提取存档</g1>（默认关闭），所有压缩包下载完成后都会立即解压。或者右键点击已完成的压缩包，选择<g3>提取</g3>。分卷压缩包，例如<x4/>及其后续部分，将在最后一个分卷到达后一次性解压。"
-  },
-  "817d65ec90f0ea93": {
-   "source": "Both programs on the same PC, the same download from the same test server, in turns. DDM finished first in every test we ran.",
-   "text": "两个程序在同一台电脑上，从同一个测试服务器下载同一个文件，轮流进行。在我们做的每一项测试中，DDM 都先完成。"
   },
   "818f85cc4313eea3": {
    "source": "An accent button's text pressed",
@@ -9158,10 +8694,6 @@
    "source": "Dannex Player and the browser",
    "text": "Dannex Player 与浏览器"
   },
-  "82307048c3a0ae3d": {
-   "source": "Wait while DDM looks the page up. The list of qualities appears, best first, with <g1>Audio only</g1> at the end: the sound as the site has it, then as an MP3 at its best variable bitrate or at 320, 256, 192 or 128 kbps. (DDM's video tools, yt-dlp and ffmpeg, came with it. If they haven't arrived yet, because the computer was offline, the window says <g2>Getting ready...</g2> and looks the page up as soon as it can. On Linux and macOS DDM uses the system's ffmpeg: without it, you get the qualities that come with their sound, and no MP3.)",
-   "text": "请稍候，DDM 正在查找该页面。画质列表会出现，最佳的在前，末尾是<g1>仅音频</g1>：网站原有的声音，然后是 MP3，以最佳可变比特率或 320、256、192 或 128 kbps。（DDM 的视频工具 yt-dlp 和 ffmpeg 已随它一起提供。如果因为电脑离线它们还没到位，窗口会显示<g2>正在准备...</g2>，并在可以时立即查找该页面。在 Linux 和 macOS 上 DDM 使用系统自带的 ffmpeg：没有它，您只会得到自带声音的画质，没有 MP3。）"
-  },
   "823467d84a23926f": {
    "source": "The download list and settings are in <x1/> (<x2/>); on Linux in <x3/>, on a Mac in <x4/>. A portable copy keeps them in its <x5/> folder instead. Downloaded files go to your <g6>Downloads</g6> folder, sorted into a folder per category; you can change that in <g7>Options → Save to</g7>.",
    "text": "下载列表和设置保存在 <x1/> (<x2/>) 中；在 Linux 上保存在 <x3/> 中，在 Mac 上保存在 <x4/> 中。便携版则将其保存在 <x5/> 文件夹中。下载的文件会保存到您的 <g6>下载</g6> 文件夹，并按类别分类到子文件夹中；您可以在<g7>选项 → 保存到</g7> 中更改此设置。"
@@ -9174,14 +8706,6 @@
    "source": "The tools don't show up at all",
    "text": "工具根本没有显示"
   },
-  "826ac5e9a389d50f": {
-   "source": "<g1>A stream the player loaded: DDM's own, at once.</g1> When the page's player plays an HLS (<x2/>) or DASH (<x3/>) stream, DDM reads that stream itself as soon as the button shows over it (or the video starts playing), in a fraction of a second, without yt-dlp: the menu opens with its qualities and their sizes already there. The one you pick is downloaded by DDM itself too, never by yt-dlp: no program to start, the page never read again. Its requests carry your browser's cookies, the page as the referrer, the page's origin and your browser's User-Agent, as the player's do. A quality whose picture and sound come apart (most streams' higher qualities) is marked <g4>joined</g4> in the menu: ffmpeg puts the two together into one file, and only then. A stream of one piece kind is the file it makes, named for what it holds: MPEG-TS pieces make a <x5/> file (every player opens it), fMP4 pieces an <x6/>.",
-   "text": "<g1>播放器加载的流，DDM 直接读取并立即下载。</g1>当页面播放器播放 HLS（<x2/>）或 DASH（<x3/>）流时，只要按钮显示在视频上（或视频开始播放），DDM 就会自行读取该流，几分之一秒内完成，无需 yt-dlp：菜单打开时，各画质及其大小已经列出。您选择的画质同样由 DDM 自行下载，不经过 yt-dlp：无需启动其他程序，也不会再次读取页面。请求会携带您浏览器的 Cookie，并以页面作为来源页，附带页面的源地址和您浏览器的 User-Agent，与播放器的请求一致。画面和声音分开的画质（多数流的较高画质）会在菜单中标注<g4>已合并</g4>：ffmpeg 会把两者合并为一个文件，且仅在此时进行。只包含一种类型分块的流，会生成以其内容命名的文件：MPEG-TS 分块生成 <x5/> 文件（各种播放器都能打开），fMP4 分块生成 <x6/> 文件。"
-  },
-  "82748f2e688deaf9": {
-   "source": "gallery-dl lists the gallery's files: where each one comes from, and the name it gives it in the gallery's folder. DDM's own downloader then brings them in, the way it downloads any file:",
-   "text": "gallery-dl 列出图库的文件：每个文件的来源，以及它在图库文件夹中使用的名称。然后 DDM 自己的下载器把它们取回，方式与下载任何文件相同："
-  },
   "828ffa66212cd1b3": {
    "source": "Processor",
    "text": "处理器"
@@ -9189,10 +8713,6 @@
   "829c8cc13eb07a45": {
    "source": "Run DDM on a server — Dannex Download Manager help",
    "text": "在服务器上运行 DDM — Dannex Download Manager 帮助"
-  },
-  "82a0fe1081c5b567": {
-   "source": "Video is converted on your graphics card when it can (NVIDIA, Intel, AMD, Apple, Windows' own encoder), which is several times faster; otherwise on the processor. DDM's own ffmpeg does the work; while DDM is still getting it, the conversion waits (<g1>Getting ready...</g1>). On Linux and macOS, install ffmpeg with your system's package manager.",
-   "text": "视频会尽可能在您的显卡上转换（NVIDIA、Intel、AMD、Apple、Windows 自带的编码器），速度快好几倍；否则使用处理器。工作由 DDM 自带的 ffmpeg 完成；DDM 仍在获取它时，转换会等待（<g1>正在准备...</g1>）。在 Linux 和 macOS 上，请用系统的软件包管理器安装 ffmpeg。"
   },
   "82a5d8b104cd86f2": {
    "source": "The same setting is in <g1>Options → Connection</g1>.",
@@ -9330,10 +8850,6 @@
    "source": "View → Draw with: the other way of drawing.",
    "text": "视图 → 绘制方式：切换到另一种绘制方式。"
   },
-  "847c7994e2cbc048": {
-   "source": "<g1>Files to the computer.</g1> <x2/> with the file's name (a name only: no folder is ever taken from the phone) and size answers an <x3/> (<x4/>, <x5/>: the parts it holds, <x6/> inclusive, comma separated). Send the rest in <x7/> pieces with <x8/>, in any order, each written to the disk as it comes; after a drop, <x9/> (or the same <x10/> again) says what came, and only the rest is sent. The last piece answers <x11/> and <x12/> (the name of the folder it is in on the computer, never a path: \"Saved on WORK-PC in Downloads\"); the file is then in the list on the computer, as a finished download \"From",
-   "text": "<g1>发送文件到电脑。</g1>带有文件名（仅文件名：绝不会从手机获取任何文件夹）和大小的 <x2/> 会得到 <x3/> 的回应（<x4/>、<x5/>：其已包含的部分，<x6/> 为包含的范围，以逗号分隔）。其余部分以 <x7/> 个分段通过 <x8/> 发送，顺序不限，每段到达后即写入磁盘；连接中断后，<x9/>（或再次发送相同的 <x10/>）会说明已收到的内容，只发送剩余部分。最后一段会得到 <x11/> 的回应，以及 <x12/>（文件在电脑上所在文件夹的名称，绝不是路径：“已保存在 WORK-PC 的下载中”）；此后该文件会以已完成的下载显示在电脑的列表中，并标记为“来自"
-  },
   "848f5b59ae7159cc": {
    "source": "The remote control is on in this mode. The log prints the address to open and a pairing code with a QR code: pair your phone as with the <g1>remote control</g1>, and <x2/> makes a new code at any time.",
    "text": "在此模式下，远程控制功能已启用。日志会打印要打开的地址以及带有二维码的配对码：像使用<g1>远程控制</g1>一样配对您的手机，<x2/> 随时可以生成新的配对码。"
@@ -9421,10 +8937,6 @@
   "8589ae99bcb2b2f1": {
    "source": "If the folder doesn't exist yet, DDM asks <g1>Do you want to create it?</g1> before it starts.",
    "text": "如果文件夹尚不存在，DDM 会在开始前询问<g1>是否要创建它？</g1>。"
-  },
-  "858a835feebbac12": {
-   "source": "DDM can download and run third-party tools at your request: <g1>yt-dlp</g1> for video pages and <g2>ffmpeg</g2> for merging video and sound. They come from their developers' official releases, are checked before they run, and are governed by their own licences (yt-dlp: Unlicense; ffmpeg: LGPL or GPL, depending on the build). The libraries built into DDM and their licences are listed on the <g3>License</g3> page. Websites and services you download from are governed by their own terms.",
-   "text": "DDM 可以根据您的请求下载并运行第三方工具：用于视频页面的 <g1>yt-dlp</g1> 和用于合并视频和音频的 <g2>ffmpeg</g2>。它们来自其开发者的官方发布版本，在运行前经过检查，并受其各自许可的约束（yt-dlp：Unlicense；ffmpeg：LGPL 或 GPL，取决于构建版本）。DDM 内置的库及其许可列在<g3>许可</g3>页面上。您下载的网站和服务受其各自条款的约束。"
   },
   "8599d918a562983e": {
    "source": "From your phone",
@@ -9534,10 +9046,6 @@
    "source": "<g1>Downloads still go to the computer's Downloads folder</g1> unless you change it. To keep them with DDM, set each category's folder in <g2>Options → Save to</g2>. <g3>Carry DDM on a USB stick</g3> shows how.",
    "text": "除非更改设置，否则<g1>下载仍会保存到计算机的“下载”文件夹</g1>。要将下载文件保存在 DDM 所在位置，请在<g2>选项 → 保存到</g2>中设置各类别的文件夹。<g3>在 U 盘上携带 DDM</g3>介绍了具体操作方法。"
   },
-  "8766bd96baf967c5": {
-   "source": "<g1>Codeberg, for gallery-dl.</g1> If you download an image gallery, DDM installs gallery-dl from its official releases on Codeberg and checks its author's signature; gallery-dl then talks to the site you asked for.",
-   "text": "<g1>Codeberg，用于gallery-dl。</g1>如果您下载图片库，DDM会从Codeberg的官方发布中安装gallery-dl并检查其作者签名；然后gallery-dl会与您请求的网站通信。"
-  },
   "876df42999b76ac6": {
    "source": "Accounts",
    "text": "帐户"
@@ -9586,10 +9094,6 @@
    "source": "Downloading may be against some sites' terms. Checking that is up to you.",
    "text": "下载可能违反某些网站的服务条款。是否违反条款由您自行确认。"
   },
-  "88125ffc76ce682b": {
-   "source": "Download a video; <x1/> takes a quality's selector from <x2/> (<x3/> = the best single file; <x4/> = the sound alone as the site has it, not converted; <x5/>, <x6/>, <x7/> or <x8/> = the sound as an MP3 at that bitrate, <x9/> at its best variable one; <x10/> = as Opus; <x11/> = as FLAC, lossless but no better than the site's sound; conversions need ffmpeg). <x12/>: DDM's own downloader brings each stream yt-dlp finds over this many connections (8 by default, 1 to 128), a stream in pieces (HLS, DASH) this many pieces at once. <x13/> saves subtitles beside it: language codes from <x14/> (<x15/>), or <x16/> for every one the uploader gave; <x17/> takes the site's automatic captions instead; <x18/> puts them into the video (needs ffmpeg, MP4 or MKV). <x19/> sends the downloads' connections, and yt-dlp's (and ffmpeg's), through one network adapter, as for <x20/>; when it isn't connected, nothing starts.",
-   "text": "下载视频；<x1/> 从 <x2/> 获取画质选择器（<x3/> = 最佳单一文件；<x4/> = 网站提供的纯音频，不转换；<x5/>、<x6/>、<x7/> 或 <x8/> = 该比特率的 MP3 音频，<x9/> 为最佳可变比特率；<x10/> = Opus 格式；<x11/> = FLAC 格式，无损但音质不优于网站源；转换需要 ffmpeg）。<x12/>：DDM 自己的下载器通过这么多连接（默认 8 个，1 到 128 个）下载 yt-dlp 找到的每个流，HLS、DASH 等分段流则同时下载这么多片段。<x13/> 将字幕保存到旁边：语言代码来自 <x14/>（<x15/>），或 <x16/> 表示上传者提供的所有字幕；<x17/> 改为获取网站的自动字幕；<x18/> 将字幕嵌入视频中（需要 ffmpeg，MP4 或 MKV 格式）。<x19/> 通过一个网络适配器发送下载连接以及 yt-dlp（和 ffmpeg）的连接，如 <x20/>；如果未连接，则不开始任何操作。"
-  },
   "881997dfad27782d": {
    "source": "<g1>Add trackers...</g1> — adds trackers, one address a line (<x2/>, <x3/> or <x4/>). They are kept with the torrent, after the ones it has, and the <g5>Trackers</g5> tab shows them. A tracker on your computer or your local network is refused: DDM never contacts those (<g6>why</g6>).",
    "text": "<g1>添加跟踪器...</g1> — 添加跟踪器，每行一个地址（<x2/>、<x3/>或<x4/>）。它们与种子一起保存，在其已有的跟踪器之后，<g5>跟踪器</g5>选项卡会显示它们。您计算机或本地网络上的跟踪器会被拒绝：DDM 绝不会联系这些跟踪器（<g6>原因</g6>）。"
@@ -9597,10 +9101,6 @@
   "882620b07afdcfef": {
    "source": "On any Linux machine with DDM installed (the <x1/>, <x2/>, AppImage or <x3/>):",
    "text": "在任何安装了 DDM 的 Linux 机器上（<x1/>、<x2/>、AppImage 或<x3/>）："
-  },
-  "8839bfccfc47048c": {
-   "source": "Video pages need yt-dlp, which DDM downloads by itself into its data folder once it is online (checked as on a desktop); ffmpeg, for the best qualities, isn't in the image. Image galleries need gallery-dl, which the image doesn't include.",
-   "text": "视频页面需要 yt-dlp，DDM 在联网后会自行把它下载到数据文件夹中（与在桌面版上一样进行校验）；用于最佳画质的 ffmpeg 不包含在镜像中。图片图库需要 gallery-dl，镜像也不包含它。"
   },
   "884cceb6390aabb4": {
    "source": "Magnet links and .torrent files join the same list. Choose Play while downloading and the film starts in your browser while the rest comes in.",
@@ -9822,10 +9322,6 @@
    "source": "Ctrl+I",
    "text": "Ctrl+I"
   },
-  "8af0070b3aea1209": {
-   "source": "Continue watching",
-   "text": "继续观看"
-  },
   "8af965fa6b3aaf1c": {
    "source": "<x1/> <g2>Freeware</g2>",
    "text": "<x1/> <g2>免费软件</g2>"
@@ -9865,10 +9361,6 @@
   "8b70cf94cdc7363f": {
    "source": "<g1>Portable <x2/></g1><g3>Unzip anywhere, a USB stick too; everything stays in its folder.</g3>",
    "text": "<g1>便携版 <x2/></g1><g3>解压到任何位置，U 盘也行；所有内容都留在它的文件夹里。</g3>"
-  },
-  "8b8a49dba39702b6": {
-   "source": "<g1>Themes</g1><g2>Nine looks, light and dark, from Classic to Aqua, or your own in a text file.</g2>",
-   "text": "<g1>主题</g1><g2>九种外观，包括浅色和深色模式，从“经典”到“Aqua”，或在文本文件中自定义。</g2>"
   },
   "8b994f5eafa8bfba": {
    "source": "Dannex Download Manager in 86 languages: picked by flag, switched at once, right to left for Arabic, Hebrew, Persian, Urdu and Uyghur.",
@@ -9925,10 +9417,6 @@
   "8c9a12e93a193e44": {
    "source": "In Firefox",
    "text": "在 Firefox 中"
-  },
-  "8ca585a5c7dba7ee": {
-   "source": "<g1>Streaming videos without yt-dlp:</g1> DDM reads a page player's stream (HLS, DASH) and downloads it itself. The button's menu has its qualities at once.",
-   "text": "<g1>无需 yt-dlp 即可下载流媒体视频：</g1>DDM 可读取网页播放器的流（HLS、DASH）并自行下载。按钮菜单中会立即列出可选的画质。"
   },
   "8caba3a68088fa00": {
    "source": "Connections per file",
@@ -10005,10 +9493,6 @@
   "8e4248e1df3e5489": {
    "source": "A download says Error",
    "text": "下载显示“错误”"
-  },
-  "8e4ad2cc2868367e": {
-   "source": "Dannex Download Manager — download anything at full speed, free",
-   "text": "Dannex Download Manager — 全速下载一切，免费"
   },
   "8e4c4a984da7391d": {
    "source": "Check that the Speed Limiter is off: <g1>Downloads → Speed Limiter → Turn off</g1>. Also look at <g2>Downloads → Speed Limiter → Settings... → Limit all downloads together to</g2>, which applies even with the limiter off.",
@@ -10110,10 +9594,6 @@
    "source": "Data used",
    "text": "数据用量"
   },
-  "900edbfb455afa2f": {
-   "source": "Whichever list you pick from, DDM downloads the quality from its own look-up of the video, with yt-dlp, exactly as from the <g1>Download video from a page</g1> window. A stream DDM read itself, and the file the page played, are the exceptions: they come down without yt-dlp. <g2>Download video from a page</g2> reads a stream itself too, the same way: one whose address ends in <x3/> or <x4/>, and, opened from the button's <g5>Open in Dannex Download Manager...</g5>, the stream the player loaded whatever its address (many sites' have no <x6/> or <x7/> in it). yt-dlp is left only what no player handed over (a video's page: YouTube, most sites), a live stream, and a stream DDM can't read (several periods in one DASH manifest).",
-   "text": "无论从哪个列表中选择，DDM 都会通过 yt-dlp 从其自身的视频信息查询中下载所选画质，与从<g1>从页面下载视频</g1>窗口下载的方式完全相同。例外的情况是：DDM 自行读取的流，以及页面播放的文件，这两者都不经过 yt-dlp 直接下载。<g2>从页面下载视频</g2>同样会自行读取流，方式相同：地址以 <x3/> 或 <x4/> 结尾的流；以及通过按钮的<g5>在 Dannex Download Manager 中打开…</g5>打开时，播放器加载的流（无论其地址如何，许多网站的流地址中都没有 <x6/> 或 <x7/>）。只有播放器未提供任何流的情况（例如视频页面：YouTube、多数网站）、直播流，以及 DDM 无法读取的流（DASH 清单中含多个时段），才会使用 yt-dlp。"
-  },
   "9019ff06c86e5c17": {
    "source": "A download manager can fill your whole connection. These steps cap DDM so that browsing, video calls and games stay smooth.",
    "text": "下载管理器可能会占满整个网络带宽。按以下步骤限制 DDM 的速度，让网页浏览、视频通话和游戏保持流畅。"
@@ -10129,10 +9609,6 @@
   "906061a133fd191c": {
    "source": "DDM saves how far each part has got as it goes. A download picks up where it stopped after you pause it, after the connection drops, or after Windows or DDM itself crashes. A connection that fails is retried on its own, and the table shows <g1>Retrying</g1> with the reason.",
    "text": "DDM 会在下载过程中保存每个部分的进度。在您暂停下载、连接中断或 Windows 或 DDM 本身崩溃后，下载会从中断处继续。失败的连接会自行重试，表格会显示<g1>正在重试</g1>及原因。"
-  },
-  "90856b8bfc645ed3": {
-   "source": "The tabs at the top (<g1>All</g1>, <g2>Series</g2>, <g3>Movies</g3>, <g4>Music</g4>) show one shelf whole; <g5>See all</g5> does the same from a shelf's heading.",
-   "text": "顶部的选项卡（<g1>所有</g1>、<g2>剧集</g2>、<g3>电影</g3>、<g4>音乐</g4>）会完整显示某一个栏目；栏目标题处的<g5>查看全部</g5>效果相同。"
   },
   "908e0cc6bcc8957d": {
    "source": "Dannex Download Manager on GitHub",
@@ -10189,10 +9665,6 @@
   "91413c8d067f6992": {
    "source": "<g1>All Downloads</g1> — everything, with a node per category below it.",
    "text": "<g1>所有下载</g1> — 显示所有下载，下方按类别列出各个节点。"
-  },
-  "9146f6e2b5b7667d": {
-   "source": "Some sites, YouTube among them, send each viewer to a nearby video server, sometimes one inside the internet provider's own network. If that server can't be reached from your connection, a browser quietly switches to another one, but yt-dlp on its own would give up. Before each video download DDM checks the servers in the video's links and, if one doesn't answer, switches to the next one the site lists. The download's log says when this happens.",
-   "text": "一些网站（包括 YouTube）会将每位观看者连接到附近的视频服务器，有时是互联网服务提供商自己网络中的服务器。如果您的网络无法连接到该服务器，浏览器会自动切换到另一个服务器，但单独使用 yt-dlp 则会放弃。每次下载视频前，DDM 都会检查视频链接中的服务器；如果某个服务器没有响应，就会切换到网站列出的下一个服务器。下载日志会记录这种情况。"
   },
   "915c3e2d8a2f80e5": {
    "source": "Day and dark mode, 86 languages including right to left, keyboard and screen-reader access, a portable version, a phone remote and a server mode.",
@@ -10422,10 +9894,6 @@
    "source": "Where there is no tray",
    "text": "没有托盘时"
   },
-  "94fc845655fe4463": {
-   "source": "<g1>No proxy</g1> — connect directly. This is the default.",
-   "text": "<g1>无代理</g1> — 直接连接。这是默认设置。"
-  },
   "950c43d71bd73d95": {
    "source": "You can change it at any time in <g1>View → Language</g1>. More in <g2>Languages</g2>.",
    "text": "您可以随时在<g1>视图 → 语言</g1>中更改语言。更多信息请参阅<g2>语言</g2>。"
@@ -10453,10 +9921,6 @@
   "958664bb01cc22af": {
    "source": "A torrent comes from other people's computers, not from one website. That changes what you can trust and what others can see. This page says plainly what…",
    "text": "种子来自其他人的计算机，而不是来自一个网站。这改变了您可以信任的内容以及其他人可以看到的内容。本页面明确说明了..."
-  },
-  "958cbd51e99d7652": {
-   "source": "Download Dannex Download Manager {v1} free: one click for Windows, plus Linux packages, a Mac version to try and the browser extension. No ads, nothing bundled.",
-   "text": "免费下载 Dannex Download Manager {v1}：Windows 一键安装，另有 Linux 安装包、可试用的 Mac 版本和浏览器扩展。没有广告，不捆绑软件。"
   },
   "959a123e68c4106b": {
    "source": "The links are in one list, a row each: its tick box, its file's icon and name, then",
@@ -10534,10 +9998,6 @@
    "source": "What DDM's torrent engine (librqbit 9.1, in a fork DDM keeps) does, and what DDM adds to it:",
    "text": "DDM 的种子引擎（librqbit 9.1，位于 DDM 保留的分支版本中）的功能，以及 DDM 在其基础上添加的功能如下："
   },
-  "968cb3ce779424f6": {
-   "source": "The JSON shapes are in <g1>automation-api.schema.json</g1> (<x2/>, <x3/>, <x4/>, <x5/>, <x6/>).",
-   "text": "JSON 结构见 <g1>automation-api.schema.json</g1>（<x2/>、<x3/>、<x4/>、<x5/>、<x6/>）。"
-  },
   "96a4ef9606d92b45": {
    "source": "In Safari the toolbar button's click works the same way, but Safari gives an extension's button no right-click menu: open <g1>Safari → Settings → Extensions → Dannex Download Manager → Settings</g1> for the options page.",
    "text": "在 Safari 中，工具栏按钮的点击效果相同，但 Safari 不为扩展的按钮提供右键菜单：请打开 <g1>Safari → 设置 → 扩展 → Dannex Download Manager → 设置</g1>进入选项页面。"
@@ -10586,10 +10046,6 @@
    "source": "The list shows each quality with its size, best first, and the sound alone at the end. Check <g1>Save to</g1> and <g2>File name</g2>, then click <g3>Download Now</g3>, or <g4>Later</g4> to put it in the list for later. The video gets its own row and progress window, like any other download.",
    "text": "列表会显示各种画质及其大小，最佳画质排在最前面，纯音频排在最后。检查<g1>保存到</g1>和<g2>文件名</g2>，然后点击<g3>立即下载</g3>，或点击<g4>稍后</g4>将其添加到稍后下载列表。视频会像其他下载一样，拥有独立的行和进度窗口。"
   },
-  "976e1bc04dee0c02": {
-   "source": "Both the address you clicked and the one its redirects led to are checked, so a site you excluded stays excluded even when it sends you to another server. Everything else stays with the browser. Changes in Options reach the browser within a minute; you don't need to restart it.",
-   "text": "系统会检查您点击的地址以及重定向后的地址，因此即使被排除的网站将您重定向到另一台服务器，该网站仍会被排除。其他所有下载仍由浏览器处理。选项中的更改会在一分钟内同步到浏览器，无需重启浏览器。"
-  },
   "9772287c22790a58": {
    "source": "Unzip it onto the stick, for example to <x1/>.",
    "text": "将其解压到 U 盘上，例如解压到<x1/>。"
@@ -10609,10 +10065,6 @@
   "97d4c226a7b02d09": {
    "source": "Help and more",
    "text": "帮助及更多"
-  },
-  "97d54896aa1dcb4f": {
-   "source": "(yt-dlp)",
-   "text": "(yt-dlp)"
   },
   "97de26efb1e196ce": {
    "source": "The <g1>Q</g1> column now shows a queue icon for each of them.",
@@ -10726,10 +10178,6 @@
    "source": "<g1>Web seeds go on where a server cut them short,</g1> instead of starting the piece over and waiting: a torrent from archive.org's servers no longer stalls.",
    "text": "<g1>当服务器中断时，Web 种子会从中断处继续，</g1>无需重新开始该数据块并等待：来自 archive.org 服务器的种子不再卡住。"
   },
-  "99c3f60a725ee399": {
-   "source": "<g1><g2>Video downloads</g2></g1> — download a video from its page (YouTube, Vimeo and many more) with yt-dlp.",
-   "text": "<g1><g2>视频下载</g2></g1> — 使用 yt-dlp 从视频页面（YouTube、Vimeo 等）下载视频。"
-  },
   "99e549b640c7f008": {
    "source": "Light while it waits",
    "text": "等待时轻量运行"
@@ -10838,10 +10286,6 @@
    "source": "A <x1/> file is sent as its magnet link (its hash, its name and its trackers). Every file of the torrent is downloaded; the service fetches the whole torrent.",
    "text": "<x1/>文件会以磁力链接的形式发送，其中包含哈希值、名称和跟踪器。种子中的所有文件都会下载；服务会获取整个种子。"
   },
-  "9bb3d17ebf50acad": {
-   "source": "Install or update the helpers videos need: yt-dlp (checked against its signing key) and ffmpeg (Windows; on macOS and Linux DDM uses the system's).",
-   "text": "安装或更新下载视频所需的辅助工具：yt-dlp（使用其签名密钥验证）和 ffmpeg（适用于 Windows；在 macOS 和 Linux 上，DDM 使用系统自带的 ffmpeg）。"
-  },
   "9bb90abfa6162f11": {
    "source": "1. Who we are",
    "text": "1. 我们是谁"
@@ -10917,10 +10361,6 @@
   "9cc47373bbd75add": {
    "source": "Asks the DHT now: a magnet link or hash is looked up (<x1/>; then <x2/> answers once it is found), words make DDM look at more of the DHT for ten minutes (<x3/>; search again to see what came).",
    "text": "立即查询 DHT：会查找磁力链接或哈希值（<x1/>；之后找到时，<x2/> 会返回一次结果）；输入关键词时，DDM 会在十分钟内查看更多 DHT 内容（<x3/>；再次搜索即可查看新结果）。"
-  },
-  "9cd6c290fcd2830b": {
-   "source": "<g1>When an address stops working</g1>: a video's addresses are signed and expire after a few hours (YouTube's after six). DDM asks yt-dlp for a fresh one for the same quality and carries on from where it stopped.",
-   "text": "<g1>当地址失效时</g1>：视频地址经过签名，并在几小时后过期（YouTube 的地址在六小时后过期）。DDM 会向 yt-dlp 请求相同质量的新地址，并从停止的地方继续。"
   },
   "9cde19e93226436f": {
    "source": "The same list is in DDM under <g1>Help → Keyboard shortcuts</g1>, and the menus show each command's keys beside it. On a Mac, <g2>⌘</g2> (Command) takes the place of <g3>Ctrl</g3>: <g4>⌘N</g4> adds a download.",
@@ -11054,10 +10494,6 @@
    "source": "(the helpers' processes)",
    "text": "（辅助程序的进程）"
   },
-  "9e723581d21aba3f": {
-   "source": "<g1>Another browser built on Chromium</g1> (Helium, Thorium, ungoogled-chromium...): choose <g2>Chromium</g2> and that browser's profile folder (its <x3/> folder, or <x4/>...; under <x5/> on Linux, <x6/> on Windows). yt-dlp reads the folder, but a browser that keeps its key under its own name in the keyring, or locks its cookies as Chrome does, can't be read this way: use its extension's button.",
-   "text": "<g1>其他基于 Chromium 的浏览器</g1>（Helium、Thorium、ungoogled-chromium...）：选择<g2>Chromium</g2>和该浏览器的配置文件文件夹（其<x3/>文件夹，或<x4/>...；在 Linux 上位于<x5/>下，在 Windows 上位于<x6/>下）。yt-dlp 会读取该文件夹，但如果浏览器将其密钥以自己的名称保存在密钥环中，或像 Chrome 一样锁定其 Cookie，则无法通过此方式读取：请使用其扩展程序的按钮。"
-  },
   "9e7c62b156768d1f": {
    "source": "(the settings, saved with the list)",
    "text": "（设置，与列表一起保存）"
@@ -11154,10 +10590,6 @@
    "source": "Videos protected with DRM (most paid streaming services) can't be downloaded.",
    "text": "受 DRM 保护的视频（大多数付费流媒体服务）无法下载。"
   },
-  "9febd48c30abc2f1": {
-   "source": "A phone paired with DDM (<g1>Control DDM from your phone</g1>) searches the same index and adds a result with its magnet link, wherever it reaches DDM from (your home network, or a VPN to it). DDM run as a server (<g2>server.md</g2>) looks for torrents too while torrent search is on in its settings.",
-   "text": "与 DDM 配对的手机（<g1>用手机控制 DDM</g1>）可搜索相同的索引，并添加带有磁力链接的结果，无论手机从何处连接到 DDM（家庭网络或通往 DDM 的 VPN）。以服务器方式运行的 DDM（<g2>server.md</g2>）在其设置中开启种子搜索后，同样可以查找种子。"
-  },
   "9fed4ee943ba5a3f": {
    "source": "Tooltips' background",
    "text": "工具提示背景"
@@ -11194,10 +10626,6 @@
    "source": "Uninstalled DDM on Linux? The .deb and .rpm take their browser files with them; the AppImage's and the tar.gz's stay in your home folder: <g1>remove them</g1>, and the extension too.",
    "text": "在 Linux 上卸载 DDM 了吗？.deb 和 .rpm 包会带走其浏览器文件；AppImage 和 tar.gz 包的文件会留在您的主文件夹中：<g1>请移除它们</g1>，以及扩展程序。"
   },
-  "a0946ebc7e28a976": {
-   "source": "Sends the computer a file: an",
-   "text": "向电脑发送一个文件："
-  },
   "a097740f4fd41c2a": {
    "source": "<g1>Debian, Ubuntu, Mint <x2/></g1><g3><x4/></g3>",
    "text": "<g1>Debian、Ubuntu、Mint <x2/></g1><g3><x4/></g3>"
@@ -11217,10 +10645,6 @@
   "a0f175fb9b78e22a": {
    "source": "A whole numbered series from one address.",
    "text": "从一个地址下载整个编号系列。"
-  },
-  "a0f44b2041902a09": {
-   "source": "gallery-dl checks the address on your computer, without going online. When the line reads <g1>gallery-dl can download this gallery's files</g1>, you're ready.",
-   "text": "gallery-dl 会在您的电脑上检查地址，无需联网。当显示“<g1>gallery-dl 可以下载此图库的文件</g1>”时，就可以开始下载了。"
   },
   "a1034bd24e77d132": {
    "source": "Installed, and how to get the newer extension",
@@ -11294,10 +10718,6 @@
    "source": "A torrent the list already has isn't added again, and DDM never writes into files it didn't make without asking. The window is made for feeds of torrents: an article opens in <g1>Add torrent</g1>, and a rule adds torrents.",
    "text": "列表中已有的种子不会再次添加，DDM 绝不会在未经询问的情况下写入它未创建的文件。该窗口专为种子订阅源设计：文章在<g1>添加种子</g1>中打开，规则添加种子。"
   },
-  "a1af219c4f645498": {
-   "source": "<g1>yt-dlp</g1> (about 24 MB) looks the page up and finds where the video and its sound come from; DDM downloads them (<g2>How a video comes down</g2>). DDM checks the download against the signature yt-dlp's developers publish before it uses it. On Windows and macOS DDM takes yt-dlp's folder build and unpacks it once, so yt-dlp starts in about half the time at each look-up and download (the single-program build unpacks itself every time it starts). A copy installed by an earlier DDM keeps working, and the next update of yt-dlp replaces it with the folder build.",
-   "text": "<g1>yt-dlp</g1>（约 24 MB）查找页面，找出视频及其声音的来源；由 DDM 下载它们（<g2>视频是怎样下载的</g2>）。DDM 在使用 yt-dlp 之前，会对照 yt-dlp 开发者发布的签名校验下载内容。在 Windows 和 macOS 上，DDM 采用 yt-dlp 的文件夹版本并只解压一次，所以每次查找和下载时 yt-dlp 的启动时间约减半（单文件版本每次启动都要自行解压）。早先的 DDM 安装的副本仍可使用，yt-dlp 的下一次更新会把它换成文件夹版本。"
-  },
   "a1c09aa7237cc82e": {
    "source": "A split archive is extracted once, when its last volume is downloaded. The files go next to the archive:",
    "text": "分卷存档会在最后一个分卷下载完成后提取一次。提取的文件会放在存档所在位置："
@@ -11333,10 +10753,6 @@
   "a2264ac71001618a": {
    "source": "It looks again at once after the computer wakes from sleep, when it joins another network, and when a cable is plugged in. Every network adapter counts: Wi-Fi, Ethernet, a cable straight to the other computer, a VPN.",
    "text": "电脑从睡眠中唤醒、加入另一个网络以及插入网线时，它会立即重新查找。所有网络适配器均会计入：Wi-Fi、以太网、直连另一台电脑的网线以及 VPN。"
-  },
-  "a22d5d17814234fe": {
-   "source": "(gallery-dl)",
-   "text": "（gallery-dl）"
   },
   "a237f1068a9ca193": {
    "source": "Cost",
@@ -11442,10 +10858,6 @@
    "source": "<g1>Copy-protected.</g1> Over media a page decrypts (DRM), the button says <g2>Protected</g2> and its click says that it can't be saved: nothing is looked up.",
    "text": "<g1>受版权保护。</g1>在页面解密的媒体（DRM）上，按钮显示<g2>受保护</g2>，点击它会提示无法保存：不会查找任何内容。"
   },
-  "a3cb616e9a128f67": {
-   "source": "yt-dlp and ffmpeg",
-   "text": "yt-dlp 和 ffmpeg"
-  },
   "a3d9722ac9cf4e47": {
    "source": "A freeze whose report shows the window thread inside the graphics driver as it shows a frame (<x1/> or <x2/> for Intel, <x3/> for NVIDIA, <x4/> for AMD, under <x5/>) is the driver's OpenGL stuck, not DDM: on Windows, choose <g6>View → Draw with → Direct3D</g6> (the default) and restart DDM, and update the graphics driver. If <g7>Draw with</g7> says Direct3D didn't start there, the line under it says why.",
    "text": "如果冻结报告显示窗口线程在图形驱动程序内部，正在显示帧（Intel 为<x1/>或<x2/>，NVIDIA 为<x3/>，AMD 为<x4/>，在<x5/>下），则表明是驱动程序的 OpenGL 卡住，而非 DDM：在 Windows 上，选择<g6>视图 → 绘制方式 → Direct3D</g6>（默认）并重启 DDM，然后更新图形驱动程序。如果<g7>绘制方式</g7>显示 Direct3D 未在此处启动，其下方会显示原因。"
@@ -11477,10 +10889,6 @@
   "a462139057cb83c0": {
    "source": "If it says <g1>Google Drive won't give this file now</g1>, Drive's download limit for that file was reached. See <g2>Google Drive links</g2>.",
    "text": "如果显示<g1>Google 云端硬盘暂时无法提供此文件</g1>，则该文件已达到 Google 云端硬盘的下载限制。另请参阅<g2>Google 云端硬盘链接</g2>。"
-  },
-  "a475e18b66a80fd8": {
-   "source": "On Linux and macOS DDM uses the system's ffmpeg, and its yt-dlp when it has one. Already have yt-dlp or ffmpeg for another program? <g1>Helpers...</g1> in the video window uses it instead. More in <g2>Videos</g2>.",
-   "text": "在 Linux 和 macOS 上，DDM 使用系统自带的 ffmpeg，以及系统有的 yt-dlp。已经为其他程序装有 yt-dlp 或 ffmpeg？视频窗口中的<g1>帮助程序...</g1>可让 DDM 改用它们。更多内容见<g2>视频</g2>。"
   },
   "a47a1158bb414bfb": {
    "source": "Speed Limiter settings: Limit each download to, Turn the limiter on whenever DDM starts, and Limit all downloads together to, with Only while I'm using the computer",
@@ -11521,10 +10929,6 @@
   "a51abe62ab38892c": {
    "source": "<g1>Options → File types → Take these file types from the browsers</g1> must list the file's type. The list starts with the usual ones: ZIP, RAR, 7Z, EXE, MSI, ISO, DMG, DEB, RPM, APPIMAGE, MP3, MP4, MKV, WEBM, PDF, AI models such as GGUF and SAFETENSORS, 3D files such as GLB and STL, and many more. Anything else can be added to the list.",
    "text": "<g1>选项 → 文件类型 → 接管浏览器中的这些文件类型</g1>必须列出该文件的类型。列表一开始包含常见类型：ZIP、RAR、7Z、EXE、MSI、ISO、DMG、DEB、RPM、APPIMAGE、MP3、MP4、MKV、WEBM、PDF、GGUF 和 SAFETENSORS 等 AI 模型、GLB 和 STL 等 3D 文件，以及更多。其他任何类型都可以添加到列表中。"
-  },
-  "a51b37558abe6a60": {
-   "source": "The app talks to <g1>the servers you download from</g1>, to <g2>GitHub</g2> to check for updates when it starts (you can turn that off), and to GitHub again for <g3>yt-dlp and ffmpeg</g3> if you download videos.",
-   "text": "此应用会与<g1>您下载文件的服务器</g1>通信；启动时会与<g2>GitHub</g2>通信以检查更新（您可以关闭此功能）；如果您下载视频，还会再次与GitHub通信以获取<g3>yt-dlp和ffmpeg</g3>。"
   },
   "a51b9112935671bc": {
    "source": "Checked piece by piece",
@@ -11586,10 +10990,6 @@
    "source": "How is DDM different from IDM? — Dannex Download Manager",
    "text": "DDM 与 IDM 有何不同？— Dannex Download Manager"
   },
-  "a60dbde973718833": {
-   "source": "The same care goes into what DDM fetches for itself. The helpers it can install for videos are verified before they run: yt-dlp against its developers' signing key, ffmpeg against its published checksums. DDM's own updates install only files listed in a checksum list signed with DDM's release key, which every release carries.",
-   "text": "DDM 对自身获取的文件也同样谨慎。它可为视频安装的辅助工具在运行前都会经过验证：yt-dlp 会对照其开发者的签名密钥进行验证，ffmpeg 会对照其发布的校验和进行验证。DDM 自身的更新只会安装列在校验和列表中的文件，该列表由 DDM 的发布密钥签名，每个版本都包含此密钥。"
-  },
   "a6155db02abd4623": {
    "source": "Start DDM. The download is in the list under <g1>Unfinished</g1>.",
    "text": "启动 DDM。该下载在<g1>未完成</g1>下的列表中。"
@@ -11597,10 +10997,6 @@
   "a61e186132bdafc0": {
    "source": "If the browser doesn't hand downloads over →",
    "text": "如果浏览器不移交下载 →"
-  },
-  "a61e27801e82ff72": {
-   "source": "Songs by album (their folder).",
-   "text": "按专辑（它们所在的文件夹）整理的歌曲。"
   },
   "a61e5239d9e7d560": {
    "source": "Control Dannex Download Manager from your phone on your home network: add links and torrents, pause and start downloads, run queues. Paired devices only.",
@@ -11878,10 +11274,6 @@
    "source": "Site grabber explores a web site from a page you give it, follows its links a few levels deep, and lists the files it finds: every picture of a gallery, the…",
    "text": "站点抓取器从您指定的页面出发探索网站，向下跟随几层链接，并列出找到的文件：图库中的每张图片、…"
   },
-  "a979750826070148": {
-   "source": "<g1>Downloads on the phone</g1>: several connections each, resumed after a restart, on Wi-Fi only if you like, on a schedule, into a folder for each kind of file.",
-   "text": "<g1>手机上的下载</g1>：每个任务可使用多个连接，重启后可继续下载，可按需仅在 Wi-Fi 下下载，可定时下载，并按文件类型分别保存到不同文件夹。"
-  },
   "a991db977030dfdf": {
    "source": "How DDM compares",
    "text": "DDM 与其他程序的比较"
@@ -11942,10 +11334,6 @@
    "source": "Each column title has a faint funnel. Click it to keep only some rows:",
    "text": "每个列标题旁都有一个浅色漏斗图标。点击图标可只显示符合条件的行："
   },
-  "aa9d240c92bc8646": {
-   "source": "The video tools (yt-dlp, and ffmpeg on Windows) live in the data folder's <x1/> and are never asked for (<x2/>). The Windows setup runs the installed program with <x3/>, which gets what is missing with <x4/> and prints its progress line by line for the wizard's bar (<x5/> reads it, under Inno's own \"Finishing installation...\": the windows never name or explain the helpers, only Helpers... and the logs do). Whatever is still missing when the app runs (the setup was offline, a zip copy, Linux and macOS) a background task gets: at once while the network is up (the adapter watch's route), again after a failure with a doubling wait up to 10 minutes, and at once when the route changes. A video started meanwhile waits in the list (\"Waiting\") and starts once yt-dlp is there; the browser's quality menu sends the click to the Download video window, which says \"Getting ready...\" and looks the page up once it can.",
-   "text": "视频工具（yt-dlp，Windows 上还有 ffmpeg）存放在数据文件夹的 <x1/> 中，从不被询问（<x2/>）。Windows 安装程序用 <x3/> 运行已安装的程序，它用 <x4/> 获取缺少的部分，并逐行打印进度，供向导的进度条使用（<x5/> 读取它，显示在 Inno 自己的“正在完成安装...”下方：窗口里从不出现这些帮助程序的名称或说明，只有“帮助程序...”和日志才有）。应用运行时仍然缺少的部分（安装程序当时离线、zip 副本、Linux 和 macOS），由后台任务获取：网络可用时立即获取（适配器监视的路径），失败后等待时间翻倍再试，最长 10 分钟，路由变化时立即获取。此时开始的视频会在列表中等待（“等待”），待 yt-dlp 就绪后自动开始；浏览器的画质菜单会把点击送到“下载视频”窗口，该窗口显示“正在准备...”，并在可以时查找该页面。"
-  },
   "aaaf257899ba90f0": {
    "source": "<g1>Page Up</g1> / <g2>Page Down</g2>",
    "text": "<g1>Page Up</g1> / <g2>Page Down</g2>"
@@ -11953,10 +11341,6 @@
   "aab5074afda2571f": {
    "source": "On Linux, with Firefox or Chromium installed as a Snap, see <g1>Flatpak and Snap browsers</g1>.",
    "text": "在 Linux 上，如果 Firefox 或 Chromium 是通过 Snap 安装的，请参阅<g1>Flatpak 和 Snap 浏览器</g1>。"
-  },
-  "aabfe7a6c8c51567": {
-   "source": "DDM downloads the pictures of a gallery, a Flickr album, a DeviantArt gallery, a Wikimedia Commons category and many more, with gallery-dl, a free program that reads several hundred sites.",
-   "text": "DDM 使用 gallery-dl（一个可读取数百个网站的免费程序）下载图库、Flickr 相册、DeviantArt 图库、维基共享资源分类等网站的图片。"
   },
   "aadb97c8dd980445": {
    "source": "(the extension's background)",
@@ -11977,10 +11361,6 @@
   "ab1368844dd3a2f6": {
    "source": "a file that is already there is kept, and the new one is numbered: <x1/>.",
    "text": "已存在的文件会保留，新文件会添加编号：<x1/>。"
-  },
-  "ab2a250c8d530b15": {
-   "source": "A few files gallery-dl still downloads itself, after DDM's part, and the progress window says how many (\"gallery-dl downloads 2 of them itself\"):",
-   "text": "有少数文件仍由 gallery-dl 在 DDM 的部分之后自己下载，进度窗口会说明有多少个（“gallery-dl 自行下载其中 2 个”）："
   },
   "ab3927a2ca45d5e8": {
    "source": "Opens torrents only when you choose it, and says who does now",
@@ -12005,10 +11385,6 @@
   "ab9434e8cf838f88": {
    "source": "Yes. Export your list in IDM (Tasks → Export → To IDM export file), then in Dannex Download Manager choose Tasks → Import → From IDM export file.",
    "text": "可以。在 IDM 中导出您的列表（任务 → 导出 → 导出到 IDM 文件），然后在 Dannex Download Manager 中选择任务 → 导入 → 从 IDM 导出文件。"
-  },
-  "ab992835fe6ea00c": {
-   "source": "about 5 KB per torrent in the index: 1 GB holds some 200,000",
-   "text": "索引中每个种子约 5 KB：1 GB 可容纳约 200,000 个种子"
   },
   "ab9b20dc828b823e": {
    "source": "(green)",
@@ -12142,17 +11518,9 @@
    "source": "Only one program at a time can open your <x1/> files and magnet links. DDM never takes them from another torrent program unless you ask, and Torrent settings tells you which program has them.",
    "text": "同一时间只有一个程序可以打开您的 <x1/> 文件和磁力链接。除非您要求，DDM 绝不会从其他种子程序手中接管它们；种子设置会告诉您哪个程序目前负责打开它们。"
   },
-  "ae06c85e6d3182fc": {
-   "source": "<g1>DDM for Android</g1><g2>Downloads on your phone, and your computer's DDM from anywhere</g2>",
-   "text": "<g1>适用于 Android 的 DDM</g1><g2>在手机上下载，并随时远程使用电脑上的 DDM</g2>"
-  },
   "ae07801adbc20719": {
    "source": "egui's panel background",
    "text": "egui 面板背景"
-  },
-  "ae116feccc817cbd": {
-   "source": "Sites change often, and a newer yt-dlp usually fixes a video that stopped working. DDM looks for a newer yt-dlp once a session; <g1>the help</g1> shows how to get the newest one at once.",
-   "text": "网站经常变动，更新的 yt-dlp 通常能修好突然失效的视频。DDM 每次会话会检查一次 yt-dlp 的新版本；<g1>帮助</g1>里介绍了如何立即获取最新版。"
   },
   "ae286509d03e0089": {
    "source": "In Link grabber",
@@ -12233,10 +11601,6 @@
   "aeda31df8e520356": {
    "source": "Install DDM with its setup and keep <g1>Set up browser integration</g1> ticked. Then add the extension: Chrome, Edge, Brave, Opera and Vivaldi take it from the Chrome Web Store, and the browser keeps it updated; DDM's <g2>Add Dannex Download Manager to your browser</g2> window opens its page in each. Firefox 140 or later takes it from addons.mozilla.org, and keeps it updated too.",
    "text": "安装 DDM 时，请保持勾选<g1>设置浏览器集成</g1>。然后添加扩展程序：Chrome、Edge、Brave、Opera 和 Vivaldi 从 Chrome 网上应用店获取，浏览器会自动保持其更新；DDM 的<g2>将 Dannex Download Manager 添加到您的浏览器</g2>窗口会在每个浏览器中打开其页面。Firefox 140 或更高版本从 addons.mozilla.org 获取，同样会自动保持更新。"
-  },
-  "aee59a6a5bc87cf9": {
-   "source": "<g1>A stream sent in many small pieces</g1> (HLS, DASH, as most sites other than YouTube send theirs) comes down that many pieces at once, each kept on disk as it arrives, then joined in order into one file, as yt-dlp joins them. Pieces encrypted with AES-128 are decrypted with the key the stream's playlist names. When their addresses expire, DDM asks yt-dlp for the stream's new list and carries on with the pieces still missing.",
-   "text": "<g1>以许多小分块发送的流</g1>（HLS、DASH，大多数网站（YouTube 除外）都采用这种方式）会同时下载许多分块，每个分块在到达时都保存在磁盘上，然后按顺序合并成一个文件，就像 yt-dlp 合并它们一样。用 AES-128 加密的分块会用流播放列表指定的密钥解密。当它们的地址过期时，DDM 会向 yt-dlp 请求流的新列表，并继续下载仍缺失的分块。"
   },
   "aeebdabfd4045b05": {
    "source": "<g1>Emerald</g1>: a white canvas with one near-black ink and a ladder of neutral greys for structure, emerald fills that always carry near-black text rather than white, 6-point corners on every control, and Metro's one-colour icons.",
@@ -12346,10 +11710,6 @@
    "source": "<g1>Run [N] downloads at once</g1> — how many of the queue's downloads run together. The rest wait their turn.",
    "text": "<g1>同时运行 [N] 个下载</g1> — 队列中同时运行多少个下载。其余的按顺序等待。"
   },
-  "b060ff1bf661abae": {
-   "source": "The <g1>Library</g1> node in the categories tree, under <g2>Finished</g2>, shows the videos and music you downloaded the way you think of them, in the list's place. Its number is how many wait in <g3>Continue watching</g3>.",
-   "text": "分类树中<g2>已完成</g2>下的<g1>媒体库</g1>节点，会在列表的位置按您的习惯显示您下载的视频和音乐。它旁边的数字是<g3>继续观看</g3>中等待的数量。"
-  },
   "b0634bc0b15a5da5": {
    "source": "The Dannex Player for every video",
    "text": "适用于所有视频的 Dannex Player"
@@ -12434,10 +11794,6 @@
    "source": "A computer whose <g1>Pair with DDM</g1> window is open is listed too, as before (its DDM may be older, or not found by its name on this network). Nothing pairs without a click on each computer and the same code on both.",
    "text": "与之前一样，<g1>与 DDM 配对</g1>窗口处于打开状态的电脑也会列出（它的 DDM 可能较旧，或在此网络上无法通过名称找到）。若两台电脑未各自点击且代码不一致，则不会配对。"
   },
-  "b1cfb9dac9c38d80": {
-   "source": "Then yt-dlp does what it does after a download: it joins the video and its sound with ffmpeg into one MP4, saves or embeds the subtitles, and converts the sound for an MP3, Opus or FLAC choice.",
-   "text": "然后 yt-dlp 会在下载完成后执行其操作：它会使用 ffmpeg 将视频和音频合并为一个 MP4 文件，保存或嵌入字幕，并为 MP3、Opus 或 FLAC 选项转换音频。"
-  },
   "b20550787cbefe06": {
    "source": "Where it listens",
    "text": "监听位置"
@@ -12465,10 +11821,6 @@
   "b252636433b25eae": {
    "source": "<g1>Numbers</g1> (counts, sizes, speeds, percentages and the list's columns) are written the way the interface language writes them, whatever the Windows region: German <x2/> and <x3/>, French <x4/>, Hindi <x5/>. When your system's region is in that same language, its own way wins (Swiss German <x6/>, or a separator you set in Windows). In English, DDM writes plain digits, as IDM does (<x7/>, <x8/>).",
    "text": "<g1>数字</g1>（计数、大小、速度、百分比和列表列）的显示方式与界面语言的写法一致，无论 Windows 区域设置如何：德语 <x2/> 和 <x3/>，法语 <x4/>，印地语 <x5/>。当您的系统区域设置与该语言相同时，系统自己的方式优先（瑞士德语 <x6/>，或您在 Windows 中设置的分隔符）。在英语中，DDM 使用纯数字，与 IDM 相同（<x7/>，<x8/>）。"
-  },
-  "b258d94cbafaa2d0": {
-   "source": "<g1>Use a configuration script</g1> — the proxy auto-config (PAC) script your network gives: type its address (<x2/>, or a file). DDM fetches it and asks it which proxy each download goes through (<x3/>, <x4/> or <x5/>), as browsers do. Until it has been fetched, or if it can't be, DDM uses the system's settings.",
-   "text": "<g1>使用配置脚本</g1> — 您的网络提供的代理自动配置 (PAC) 脚本：输入其地址（<x2/>，或文件）。DDM 会获取它，并像浏览器一样询问每个下载该走哪个代理（<x3/>、<x4/> 或 <x5/>）。在获取完成之前，或获取失败时，DDM 会使用系统设置。"
   },
   "b26e9937c282e440": {
    "source": "The window is wide, and the names get most of it. A name that is still too long is cut in its middle, so you see its start and its end (an episode's number, the extension), and it shows whole, with its folders, when you point at it.",
@@ -12533,10 +11885,6 @@
   "b2fb9e668791ef61": {
    "source": "Asked again by DDM's own name when a server hangs up",
    "text": "服务器挂断时，DDM 会以自己的名称再请求一次"
-  },
-  "b2fc02b26cb8300d": {
-   "source": "Install or update gallery-dl, for image galleries: its checksum list is checked against its author's signing key, the program against that list (Windows and Linux x86-64; elsewhere install it yourself).",
-   "text": "安装或更新用于下载图片图库的 gallery-dl：使用作者的签名密钥验证其校验和列表，再根据该列表验证程序（适用于 Windows 和 Linux x86-64；其他系统需自行安装）。"
   },
   "b319608137eb0e1c": {
    "source": "A kill switch built in",
@@ -12817,10 +12165,6 @@
   "b72bd8e9c418369a": {
    "source": "Installing",
    "text": "安装"
-  },
-  "b7300da8cf8ba481": {
-   "source": "about 100 KB per torrent, three quarters of it finding the torrent's peers: at most 1.4 GB a day at 16 KB/s",
-   "text": "每个种子约 100 KB，其中四分之三用于查找种子的对等节点：速度为 16 KB/s 时每天最多 1.4 GB"
   },
   "b73a4ab3a7dae1b1": {
    "source": "are corner radii, border widths, font sizes and row heights, in pixels. <x1/> chooses the shape of text boxes, check boxes, buttons, progress bars, scroll bars, the focus mark and the title bar.",
@@ -13194,14 +12538,6 @@
    "source": "0.61 s",
    "text": "0.61 s"
   },
-  "bd711a44897045ae": {
-   "source": "<g1><g2>Library</g2></g1> — your finished videos and music by show, film and album, with Continue watching: one click plays from where you left off.",
-   "text": "<g1><g2>媒体库</g2></g1> — 您已完成的视频和音乐，按剧集、电影和专辑整理，并带有“继续观看”：点一下即可从上次停下的地方继续播放。"
-  },
-  "bd81ca5995fbd3ea": {
-   "source": "DDM doesn't do this alone, and doesn't pretend to. <g1>yt-dlp</g1> reads the page and downloads the video. <g2>ffmpeg</g2> joins the picture and the sound when a site keeps them apart, which most sites do for their higher qualities. Both come with DDM: the Windows setup gets them while it installs, and DDM gets any that is missing by itself once it is online, from their official releases, checked against what their publishers sign before it uses them. On Linux and macOS DDM uses the system's ffmpeg.",
-   "text": "DDM 并非单打独斗，也不假装如此。<g1>yt-dlp</g1> 读取页面并下载视频。当网站把画面和声音分开存放（多数网站的高画质都是如此）时，由 <g2>ffmpeg</g2> 把它们合在一起。两者都随 DDM 提供：Windows 安装程序在安装时获取它们，缺少的部分则由 DDM 在联网后自行从官方发布渠道获取，并在使用前对照发布者的签名进行校验。在 Linux 和 macOS 上，DDM 使用系统自带的 ffmpeg。"
-  },
   "bd90223c231b70eb": {
    "source": "on Windows), and DDM follows each new wallpaper's colours within two seconds. <g1>The guide</g1> shows which colour goes where.",
    "text": "在 Windows 上），DDM 会在两秒内跟随每个新壁纸的颜色。<g1>指南</g1>会显示每种颜色对应的位置。"
@@ -13310,10 +12646,6 @@
    "source": "Under a data cap",
    "text": "在流量限制下"
   },
-  "bf6005b554acc40d": {
-   "source": "Click <g1>Add URL</g1> and paste a gallery's address. Instead of saving the page as a file, DDM opens <g2>Download a gallery</g2>. When its line reads <g3>gallery-dl can download this gallery's files</g3>, check <g4>Save to</g4> and click <g5>Download Now</g5>, or <g6>Later</g6> to add it without starting.",
-   "text": "点击<g1>添加 URL</g1>并粘贴图库地址。DDM 不会将页面保存为文件，而是打开<g2>下载图库</g2>。当其显示“<g3>gallery-dl 可以下载此图库的文件</g3>”时，勾选<g4>保存到</g4>并点击<g5>立即下载</g5>，或点击<g6>稍后</g6>将其添加到列表而不立即开始下载。"
-  },
   "bf627fe501394733": {
    "source": "<g1>View → Theme → Add a theme file…</g1> does it for you: pick the file anywhere, and DDM copies it into the themes folder and uses it at once.",
    "text": "通过<g1>视图 → 主题 → 添加主题文件…</g1>即可完成：在任意位置选择文件，DDM 会将其复制到主题文件夹并立即应用。"
@@ -13393,10 +12725,6 @@
   "c0ecd168d3eafca3": {
    "source": "Choose the <x1/> folder inside DDM's folder. If you installed DDM for yourself, that is <x2/>; you can paste that path into the folder box.",
    "text": "选择 DDM 文件夹中的<x1/>文件夹。如果 DDM 是为当前用户安装的，该文件夹路径为<x2/>；您可以将此路径粘贴到文件夹框中。"
-  },
-  "c116d4790c19c234": {
-   "source": "<g1>Add the extension</g1><g2><g3>Add to Chrome</g3> (Edge, Brave, Opera and Vivaldi too), then <g4>download your first file</g4>.</g2>",
-   "text": "<g1>添加扩展</g1><g2><g3>添加至 Chrome</g3>（Edge、Brave、Opera 和 Vivaldi 也一样），然后<g4>下载第一个文件</g4>。</g2>"
   },
   "c11d7008d453dcff": {
    "source": "Who makes Dannex Download Manager? — Dannex Download Manager",
@@ -13674,10 +13002,6 @@
    "source": "Your download list, settings, logins you save in <g1>Sites Logins</g1>, the history of each download and the files you download are stored only on your computer: in <x2/> on Windows (or the <x3/> folder of the portable copy), and in the usual application-data folder on macOS and Linux. Nothing is uploaded anywhere. Uninstalling offers to delete them. The passwords of Sites Logins, the proxy and debrid accounts go into the system's keychain instead (Windows Credential Manager, the keyring on Linux, the macOS keychain), still on your computer, when one is there and unlocked.",
    "text": "您的下载列表、设置、您在<g1>站点登录</g1>中保存的登录信息、每个下载的历史记录以及您下载的文件，仅存储在您的计算机上：在 Windows 上位于 <x2/>（或便携版的 <x3/> 文件夹），在 macOS 和 Linux 上位于常见的应用程序数据文件夹。不会上传到任何地方。卸载时可选择将其删除。站点登录、代理和 debrid 帐户的密码则会改存入系统的钥匙串（Windows 凭据管理器、Linux 上的密钥环、macOS 钥匙串），仍在您的计算机上，前提是存在钥匙串且已解锁。"
   },
-  "c48962c07ea187bc": {
-   "source": "The video helpers window: yt-dlp and ffmpeg, each with its version and Use another program...",
-   "text": "视频辅助程序窗口：yt-dlp 和 ffmpeg，各自显示版本，并提供“使用其他程序…”"
-  },
   "c493cf1e8ba7e4c3": {
    "source": "Ctrl+N",
    "text": "Ctrl+N"
@@ -13685,10 +13009,6 @@
   "c49b0509a84e8637": {
    "source": "Which systems does it run on? — Dannex Download Manager",
    "text": "Dannex Download Manager 适用于哪些系统？"
-  },
-  "c49b538c60630963": {
-   "source": "Already have yt-dlp or ffmpeg for another program? Use those instead of a second copy: in <g1>Download video from a page</g1>, click <g2>Helpers...</g2>, then <g3>Use another program...</g3> beside yt-dlp or ffmpeg, and choose the program. DDM runs it once to check that it is that program, and uses it from then on, the command line too. DDM doesn't update a program you chose: keep it up to date yourself (yt-dlp: <x4/>, or your package manager). <g5>Use DDM's own copy</g5> goes back to the one DDM downloads and checks.",
-   "text": "已经为其他程序准备了 yt-dlp 或 ffmpeg？可以使用现有版本，无需再下载一份：在<g1>从页面下载视频</g1>窗口中，点击<g2>帮助程序...</g2>，然后点击 yt-dlp 或 ffmpeg 旁边的<g3>使用其他程序...</g3>，并选择程序。DDM 会运行一次以确认它是相应程序，之后就会一直使用它，包括通过命令行使用。DDM 不会更新您选择的程序，请自行保持其为最新版本（yt-dlp：<x4/>，或使用您的包管理器）。点击<g5>使用 DDM 自己的副本</g5>，即可切换回 DDM 下载并验证的版本。"
   },
   "c4a0d71816efc697": {
    "source": "Instead of the browser you can also <g1>copy</g1> the new link (DDM looks at copied links while a download waits, even with the clipboard monitor off), give it to <g2>Add URL</g2>, send it from your phone, or click <g3>Paste a link instead...</g3> in the notice and paste it there.",
@@ -13773,10 +13093,6 @@
   "c5cd6785a2506461": {
    "source": "<g1>New queue</g1> asks for the new queue's name and adds it. <g2>Delete</g2> removes one of your own queues; the two built-in queues can't be deleted. A deleted queue's downloads stay in the list.",
    "text": "<g1>新建队列</g1>会询问新队列的名称并添加它。<g2>删除</g2>会移除您自己的队列之一；两个内置队列无法删除。已删除队列中的下载仍保留在列表中。"
-  },
-  "c5cf634aead655d4": {
-   "source": "While the search is on, new matches join the results as they are found. When nothing matches, <g1>Look for more</g1> looks at more of the DHT for ten minutes, within the speed you set.",
-   "text": "搜索开启期间，新找到的匹配结果会陆续加入结果列表。若没有任何匹配，点击<g1>查找更多</g1>将在您设定的速度范围内，用十分钟查询更多 DHT 节点。"
   },
   "c5d66e6466b26815": {
    "source": "Windows <g1>10 and 11, 64-bit</g1>",
@@ -13865,10 +13181,6 @@
   "c6d0001ca9b5bd07": {
    "source": "Command line",
    "text": "命令行"
-  },
-  "c6df4c65a0eaa503": {
-   "source": "Point at the video in your browser and click the <g1>Download video</g1> button that appears over it, or paste the page's address into <g2>Tasks → Download video from a page</g2>. DDM lists every quality the site offers, with sizes; pick one and it downloads like any file. It uses yt-dlp, which supports thousands of sites. Download only videos you have the right to. See <g3>Download a video from a page</g3>.",
-   "text": "将鼠标指向浏览器中的视频，然后点击视频上方出现的<g1>下载视频</g1>按钮，或者将页面地址粘贴到<g2>任务 → 从页面下载视频</g2>。DDM 会列出网站提供的所有画质及对应大小；选择所需画质，即可像下载普通文件一样下载。DDM 使用 yt-dlp，支持数千个网站。仅下载您有权下载的视频。请参阅<g3>从页面下载视频</g3>。"
   },
   "c6f445e2d77444f3": {
    "source": "On",
@@ -14086,10 +13398,6 @@
    "source": "<g1>Block the addresses in this list</g1> takes the address of a public IP blocklist, in the P2P (PeerGuardian) or eMule <x2/> format, plain or gzipped. DDM downloads it with its own downloader (your Proxy / Socks settings apply), checks it, and fetches it again every 7 days. Peers in it are refused. A list DDM can't read is left out, and the last good one stays. The engine reads the list when it starts.",
    "text": "<g1>阻止此列表中的地址</g1>使用公共 IP 地址屏蔽列表的网址，支持 P2P (PeerGuardian) 或 eMule <x2/> 格式，也支持纯文本或 gzip 压缩格式。DDM 会使用自己的下载器获取列表（适用您的代理/Socks 设置），检查列表，并每 7 天重新获取一次。列表中的对等方会被拒绝连接。DDM 无法读取的列表会被忽略，并继续使用上次成功读取的列表。种子引擎会在启动时读取列表。"
   },
-  "c9bc77086f15e169": {
-   "source": "<g1>From browser</g1> lists the browsers yt-dlp reads: Firefox, Chrome, Edge, Brave, Opera, Vivaldi, Chromium and Whale, and Safari on macOS. <g2>Profile</g2> is optional: a profile's name (<x3/>) or its folder; empty, the profile used last.",
-   "text": "<g1>来自浏览器</g1>列出了 yt-dlp 可读取的浏览器：Firefox、Chrome、Edge、Brave、Opera、Vivaldi、Chromium 和 Whale，以及 macOS 上的 Safari。<g2>配置文件</g2>是可选的：配置文件的名称（<x3/>）或其文件夹；留空则使用上次使用的配置文件。"
-  },
   "c9bcc44da9e48235": {
    "source": "about 2% of one core",
    "text": "约占一个核心的 2%"
@@ -14274,17 +13582,9 @@
    "source": "<g1>Resume a broken download</g1> shows what to do when a link has expired.",
    "text": "<g1>恢复中断的下载</g1>显示了当链接过期时该怎么做。"
   },
-  "cc633680bfe7189e": {
-   "source": "plain scripts in <x1/>, run in order in one scope: <x2/>, <x3/>, <x4/>, <x5/>, <x6/>, <x7/>, <x8/>, <x9/>, <x10/>, <x11/>, <x12/>, <x13/>, <x14/>, <x15/>, <x16/>, <x17/>, <x18/>, <x19/>, <x20/>, <x21/>. Chromium's service worker (<x22/>) imports them; Firefox's and Safari's manifests list them; <x23/> and <x24/> keep the three lists the same",
-   "text": "<x1/> 中的普通脚本，在同一作用域中按顺序运行：<x2/>、<x3/>、<x4/>、<x5/>、<x6/>、<x7/>、<x8/>、<x9/>、<x10/>、<x11/>、<x12/>、<x13/>、<x14/>、<x15/>、<x16/>、<x17/>、<x18/>、<x19/>、<x20/>、<x21/>。Chromium 的 service worker（<x22/>）导入它们；Firefox 和 Safari 的清单列出它们；<x23/> 和 <x24/> 让这三份列表保持一致"
-  },
   "cc68e0f2c2124c1a": {
    "source": "Windows may give the stick another drive letter, such as <x1/> instead of <x2/>. The folders you set, and the downloads already in the list, still point at the old letter. Check <g3>Options → Save to</g3> and change the folders if needed. When DDM is about to save into a folder that doesn't exist, it asks whether to create it.",
    "text": "Windows 可能会为 U 盘分配另一个驱动器号，例如<x1/>而不是<x2/>。您设置的文件夹以及列表中已有的下载仍然指向旧的驱动器号。检查<g3>选项 → 保存到</g3>，如果需要，请更改文件夹。当 DDM 即将保存到不存在的文件夹时，它会询问是否创建该文件夹。"
-  },
-  "cc738cbd5fc52de1": {
-   "source": "(<x1/>, #157) runs the same <x2/> without eframe: a loop calls its <x3/> (what <x4/> runs at every frame) on a bare <x5/>, woken by the command channel, and never its <x6/>; commands are added as the remote control adds them (no window). The <x7/> and <x8/> (Compose, Unraid's template) run it on a server (<g9>server.md</g9>).",
-   "text": "(<x1/>, #157) 运行相同的 <x2/> 而不使用 eframe：一个循环在裸 <x5/> 上调用其 <x3/>（<x4/> 在每一帧运行的内容），由命令通道唤醒，从不调用其 <x6/>；命令由远程控制添加（无窗口）。<x7/> 和 <x8/>（Compose、Unraid 的模板）在服务器上运行它（<g9>server.md</g9>）。"
   },
   "cc76835d650cc867": {
    "source": "The installer. Pick this one unless you have a reason not to. It can set up browser integration and open <x1/> files and magnet links with DDM.",
@@ -14309,10 +13609,6 @@
   "cce4b744dcc264df": {
    "source": "Optionally, type a number in <g1>Files at most</g1> to download only the first ones the site lists. On most sites those are the newest. Leave it empty for all of them.",
    "text": "您可以选择在<g1>最多文件数</g1>中输入一个数字，只下载网站列出的前几个文件。在大多数网站上，这些都是最新的。留空则下载所有文件。"
-  },
-  "cd1dd5e661b966c5": {
-   "source": "<g1>ffmpeg</g1> (about 80 MB) joins a video and its sound when a site keeps them apart, which most sites do for the higher qualities, and turns the sound into an MP3, Opus or FLAC file. DDM checks it against the checksums its release publishes. On Linux and macOS DDM uses the system's ffmpeg: install it with your package manager (or Homebrew).",
-   "text": "<g1>ffmpeg</g1>（约 80 MB）会在网站把视频和声音分开存放时（多数网站的高画质都是如此）把它们合在一起，并把声音转换成 MP3、Opus 或 FLAC 文件。DDM 会对照它的发布页所公布的校验和进行校验。在 Linux 和 macOS 上，DDM 使用系统自带的 ffmpeg：请用您的包管理器（或 Homebrew）安装它。"
   },
   "cd259ac663c10ccb": {
    "source": "Download a gallery",
@@ -14406,10 +13702,6 @@
    "source": "<g1>Get System</g1> — fill in the manual fields from Windows' proxy settings (on Windows).",
    "text": "<g1>从系统获取</g1> — 从 Windows 的代理设置中填充手动字段（在 Windows 上）。"
   },
-  "ce934e312dcb619b": {
-   "source": "(yt-dlp's formats, the plan), <x1/> (<x2/>), <x3/> (<x4/>, <x5/>, the progress), <x6/> (<x7/>), <x8/> (HLS and DASH pieces),",
-   "text": "（yt-dlp 的格式、计划）、<x1/>（<x2/>）、<x3/>（<x4/>、<x5/>、进度）、<x6/>（<x7/>）、<x8/>（HLS 和 DASH 分片）、"
-  },
   "cea46a9c64352d95": {
    "source": "Rules that pick for you",
    "text": "为您挑选的规则"
@@ -14449,10 +13741,6 @@
   "cf28e1b873f9178c": {
    "source": "<g1>Near</g1> (green): under 60 ms, usually the same country or the next one.",
    "text": "<g1>近</g1>（绿色）：低于 60 毫秒，通常是同一国家或邻国。"
-  },
-  "cf328e848558c0ab": {
-   "source": "The names in your hosts file, and local names (single words, <x1/>, <x2/>, <x3/>, <x4/>, <x5/>), stay with the system's DNS. Video pages (yt-dlp) and image galleries (gallery-dl) use the DNS you chose only while a <g6>network adapter</g6> is chosen; otherwise, like torrent trackers, they use the system's. With a proxy, the proxy looks up the names of the sites it reaches for you.",
-   "text": "您主机文件中的名称以及本地名称（单个单词，<x1/>、<x2/>、<x3/>、<x4/>、<x5/>）仍使用系统的 DNS。视频页面 (yt-dlp) 和图片库 (gallery-dl) 仅在选择了<g6>网络适配器</g6>时使用您选择的 DNS；否则，它们会像种子追踪器一样使用系统的 DNS。使用代理时，代理会为您查找其所访问站点的名称。"
   },
   "cf4d387db8eb6a8a": {
    "source": "Each has a light and a dark side: <g1>Follow the system's dark mode</g1> and <g2>Always dark</g2> choose between them as before. Theme files you put in the themes folder (<g3>View → Theme → Open themes folder</g3>) are listed there too, and so are Base16 and pywal colour schemes (<g4>View → Theme → Add a theme file…</g4>; <g5>pywal</g5> follows <x6/> as it runs): <g7>Themes</g7> says where that folder is, what a theme file holds (<x8/>, colours, sizes, control shapes, icons), how a scheme's colours are used, and how to make and share one.",
@@ -14553,10 +13841,6 @@
   "d0fb4e25a5d65da6": {
    "source": "(torrent search, crates/search)",
    "text": "（种子搜索，crates/search）"
-  },
-  "d121f196340dc9ca": {
-   "source": "Against IDM 6.42 · October 2026",
-   "text": "对比 IDM 6.42 · 2026 年 10 月"
   },
   "d12c03afb0af0248": {
    "source": "Two things to know: <g1>Stop</g1> keeps the pictures saved so far, and <g2>Delete</g2> takes the gallery off the list but leaves its folder and pictures on disk. Delete the folder yourself if you want it gone.",
@@ -14782,10 +14066,6 @@
    "source": "Version {v1} · <g1>what's new</g1> · <g2>DDM for your computer</g2>",
    "text": "版本 {v1} · <g1>更新内容</g1> · <g2>电脑版 DDM</g2>"
   },
-  "d46916a1a497cf15": {
-   "source": "Yes (yt-dlp)",
-   "text": "是 (yt-dlp)"
-  },
   "d48077a66a9e06ac": {
    "source": "<g1>Offline (404)</g1>: the file isn't there. The link is unticked.",
    "text": "<g1>离线 (404)</g1>：文件不在那里。该链接会被取消勾选。"
@@ -14825,10 +14105,6 @@
   "d4d9745a5bb19a52": {
    "source": "Link grabber and archive extraction",
    "text": "链接抓取器和压缩包提取"
-  },
-  "d4ea6092b5c9f6be": {
-   "source": "<g1>Helpers are verified before they run.</g1> yt-dlp is checked against its developers' signing key, and ffmpeg against its published checksums.",
-   "text": "<g1>帮助程序运行前会经过验证。</g1>yt-dlp 会根据其开发者的签名密钥进行验证，ffmpeg 则会根据其公布的校验和进行验证。"
   },
   "d4eb82710bc740a5": {
    "source": "The menu bar's last row",
@@ -14874,10 +14150,6 @@
    "source": "Move from Internet Download Manager to Dannex Download Manager: import an IDM list (.ef2) or a text list of links, with referrers and cookies.",
    "text": "从 Internet Download Manager 迁移到 Dannex Download Manager：导入 IDM 列表 (.ef2) 或文本链接列表，包括引用页和 Cookie。"
   },
-  "d5c77a3c459cd4c3": {
-   "source": "When the browser used no proxy, and <g1>No proxy</g1> is chosen, DDM uses Windows' proxy settings, as browsers do.",
-   "text": "当浏览器没有使用代理，并且选择了<g1>无代理</g1>时，DDM 会像浏览器一样使用 Windows 的代理设置。"
-  },
   "d5c884a2bb661b10": {
    "source": "Check <g1>Save to</g1>. <g2>Files go to</g2> shows the exact folder. Torrents have their own category, so by default this is <x3/>. If what you ticked doesn't fit on that drive, or a file is larger than a FAT32 drive takes (4 GB), the line above says so in red and <g4>Download Now</g4> waits until it fits: <g5>Later</g5> still adds the torrent, for once you've made room.",
    "text": "检查<g1>保存到</g1>。<g2>文件将保存到</g2>显示具体文件夹。种子有自己的分类，因此默认是<x3/>。如果所选内容放不进该磁盘，或某个文件大于 FAT32 磁盘的容量上限（4 GB），上方一行会以红色提示，<g4>立即下载</g4>将等待直至空间足够：<g5>稍后</g5>仍会添加种子，待您腾出空间后再下载。"
@@ -14910,10 +14182,6 @@
    "source": "<g1>My own way</g1> — choose the <g2>date order</g2> (day, month, year; month, day, year; or year, month, day), a <g3>12- or 24-hour clock</g3>, and the <g4>first day of the week</g4> in the Scheduler's calendar. <g5>Example</g5> shows the result.",
    "text": "<g1>自定义格式</g1> — 选择<g2>日期顺序</g2>（日、月、年；月、日、年；或年、月、日）、<g3>12 小时制或 24 小时制</g3>，以及计划程序日历中的<g4>一周的第一天</g4>。<g5>示例</g5>会显示格式效果。"
   },
-  "d613bbda248267ed": {
-   "source": "Download videos from YouTube, Vimeo, TikTok and over a thousand other sites with Dannex Download Manager and yt-dlp, in the quality you choose.",
-   "text": "使用 Dannex Download Manager 和 yt-dlp，从 YouTube、Vimeo、TikTok 和一千多个其他网站下载您选择画质的视频。"
-  },
   "d628c1454e8bedab": {
    "source": "Reach",
    "text": "覆盖范围"
@@ -14933,10 +14201,6 @@
   "d672da06f3a0eec0": {
    "source": "DNS and proxies",
    "text": "DNS 和代理"
-  },
-  "d679ef2ff56ab41e": {
-   "source": "<g1>Subtitles</g1>: the uploader's languages first, then the site's automatic captions. They are saved beside the video, or put inside an MP4 or MKV file with ffmpeg.",
-   "text": "<g1>字幕</g1>：首先是上传者提供的语言，然后是网站的自动生成字幕。它们会保存到视频旁边，或者通过 ffmpeg 嵌入到 MP4 或 MKV 文件中。"
   },
   "d6889e10a3df39a5": {
    "source": "Files from a torrent",
@@ -15017,10 +14281,6 @@
   "d78219abc48d65c4": {
    "source": "<g1>Tasks → Torrent settings → Open magnet links and .torrent files with Dannex Download Manager</g1> does write to the registry, for your Windows account only. Leave it off to keep the portable copy registry-free.",
    "text": "<g1>任务 → 种子设置 → 使用 Dannex Download Manager 打开磁力链接和 .torrent 文件</g1>会写入注册表，但只影响当前 Windows 帐户。关闭此选项即可让便携版不使用注册表。"
-  },
-  "d7952baff7c37dbf": {
-   "source": "Yes. When a video has subtitles, the <g1>Subtitles</g1> list in the video window offers them: the uploader's languages and the site's automatic captions. They're saved beside the video as an <x2/> file, or put inside it with <g3>Put them into the video</g3>. See <g4>Subtitles</g4>.",
-   "text": "是。如果视频有字幕，视频窗口中的<g1>字幕</g1>列表会提供它们：上传者使用的语言和网站的自动字幕。它们会作为<x2/>文件保存在视频旁边，或者通过<g3>将它们放入视频</g3>嵌入到视频中。请参阅<g4>字幕</g4>。"
   },
   "d797b2824880cc10": {
    "source": "<g1>\"Finishing...\"</g1> while a video is joined or made an MP3, not a stuck 99.90%. YouTube's machine-translated subtitles are left out, so no video waits for them.",
@@ -15117,10 +14377,6 @@
   "d9012cd2cc61f595": {
    "source": "Choose <g1>Tasks → Add batch download</g1>. (<g2>Tasks → Add batch download from clipboard</g2> fills in a copied address.)",
    "text": "选择<g1>任务 → 添加批量下载</g1>。（<g2>任务 → 从剪贴板添加批处理下载</g2>会填入复制的地址。）"
-  },
-  "d921d358c87127f6": {
-   "source": "(the fake yt-dlp and its checks, one program)",
-   "text": "（模拟的 yt-dlp 及其检查，一个程序）"
   },
   "d92e798028b1fd1b": {
    "source": "<g1>Pick your language</g1><g2>Keep <g3>Set up browser integration</g3> ticked, and DDM is ready.</g2>",
@@ -15226,17 +14482,9 @@
    "source": "where it listens: every local network address unless given",
    "text": "监听地址：除非指定，否则为所有本地网络地址"
   },
-  "da6ffdf0cde327c2": {
-   "source": "\", and DDM says so (Open, Show in folder, Change folder...). It goes where Options → Remote → Files and reach says: the download folder sorted into category folders (the default), one folder, or asked each time (it waits in the download folder until then), or that device's own folder; a folder that can't take it never stops a transfer (the file goes to the download folder, and DDM says so). Errors: <x1/> (not enough room: free some, or choose another folder on the computer), <x2/> (over 1 TiB), <x3/> (16 unfinished from one device), <x4/> (a piece outside the file), <x5/> / <x6/> (the piece's bytes didn't match its range: what fit is kept), <x7/>. An unfinished upload is kept a week.",
-   "text": "”，DDM 会予以说明（打开、在文件夹中显示、更改文件夹…）。文件会按“选项 → 远程 → 文件与访问”中的设置保存：按类别分文件夹的下载文件夹（默认）、单一文件夹、每次询问（询问前文件留在下载文件夹中），或该设备自己的文件夹；无法保存到某个文件夹时，绝不会中断传输（文件会保存到下载文件夹，并由 DDM 予以说明）。错误：<x1/>（空间不足：请释放一些空间，或在电脑上选择其他文件夹）、<x2/>（超过 1 TiB）、<x3/>（同一设备有 16 个未完成的文件）、<x4/>（分段超出文件范围）、<x5/> / <x6/>（分段的字节与其范围不符：保留能够吻合的部分）、<x7/>。未完成的上传会保留一周。"
-  },
   "da732a1798c9def9": {
    "source": "Pick the service, then either: - <g1>Sign in in the browser</g1> (Real-Debrid, AllDebrid and TorBox): DDM shows a code and opens the service's page (TorBox's is also at <x2/>). Type the code there (AllDebrid's page already has it) and allow DDM. The dialog notices on its own. - or paste your <g3>API token</g3> (<g4>Find my token</g4> opens the service's page that shows it), then <g5>Use the token</g5>. Premiumize signs in this way only: paste the API key from its Account page.",
    "text": "选择服务，然后： - <g1>在浏览器中登录</g1> (Real-Debrid、AllDebrid 和 TorBox)：DDM 会显示一个代码并打开服务页面 (TorBox 的页面也在 <x2/>)。在那里输入代码 (AllDebrid 的页面已包含该代码) 并授权 DDM。对话框会自动检测到。 - 或粘贴您的 <g3>API 令牌</g3> (<g4>查找我的令牌</g4> 会打开显示该令牌的服务页面)，然后<g5>使用令牌</g5>。Premiumize 仅通过此方式登录：从其“账户”页面粘贴 API 密钥。"
-  },
-  "da77eb1016522f8a": {
-   "source": "<g1>Your own copy:</g1> <g2>Helpers...</g2> (in the gallery window or the video window) lists yt-dlp, ffmpeg and gallery-dl, and <g3>Use another program...</g3> takes your own copy of each instead of DDM's.",
-   "text": "<g1>您自己的副本：</g1><g2>帮助程序...</g2>（在图库窗口或视频窗口中）会列出 yt-dlp、ffmpeg 和 gallery-dl；点击<g3>使用其他程序...</g3>即可使用您自己的相应程序，而不是 DDM 提供的程序。"
   },
   "da8d0e88fd98aeef": {
    "source": "A menu's background",
@@ -15294,10 +14542,6 @@
    "source": "A proxy that asks for a login the VPN extension gives itself can't be shared: no other program has that login. The download then stops and says so, rather than going without the proxy. Use the VPN's own app, or choose its adapter under <g1>Network adapter</g1>.",
    "text": "如果代理需要 VPN 扩展自行提供的登录信息，就无法共享：其他程序无法获取这些登录信息。此时下载会停止并说明原因，而不会绕过代理继续下载。请使用 VPN 自带的应用，或在<g1>网络适配器</g1>中选择 VPN 的适配器。"
   },
-  "db87f6aa1db83ad4": {
-   "source": "<g1>Watch now</g1> plays it at once in the Dannex Player without saving it, as Add torrent's Watch now does, once its files are there (for a torrent with a video or music file).",
-   "text": "<g1>立即观看</g1>会在 Dannex Player 中立即播放该种子，无需保存。这与“添加种子”窗口中的立即观看功能相同，待其文件就绪后即可播放（适用于包含视频或音频文件的种子）。"
-  },
   "db8b995c0ea581f5": {
    "source": "The keys are written down",
    "text": "按键已记录"
@@ -15329,10 +14573,6 @@
   "dbb6b970d325294a": {
    "source": "Errors",
    "text": "错误"
-  },
-  "dbd76771e65e9757": {
-   "source": "<g1>Where it comes from:</g1> DDM downloads gallery-dl from its releases on Codeberg. It accepts it only when the release's checksum list is signed by gallery-dl's author's key, pinned in DDM, and the program matches that list. It keeps the previous version and never goes back to an older one. On Windows and on Linux (x86-64) DDM installs it; on macOS, install it with Homebrew (<x2/>) or pip.",
-   "text": "<g1>来源：</g1> DDM 从 Codeberg 上的发布下载 gallery-dl。只有当发布版本的校验和列表由 DDM 中固定的 gallery-dl 作者密钥签名，并且程序与该列表匹配时，DDM 才接受它。它会保留上一个版本，并且绝不会回滚到旧版本。在 Windows 和 Linux (x86-64) 上，DDM 会安装它；在 macOS 上，请使用 Homebrew (<x2/>) 或 pip 安装。"
   },
   "dbd790f226f0403e": {
    "source": "Capped by data, not by speed",
@@ -15394,10 +14634,6 @@
    "source": "Older and newer",
    "text": "较旧和较新"
   },
-  "dcc79cef442e3ba9": {
-   "source": "Hover over the download's <g1>Status</g1>, or open its progress window: the status says in plain words what happened and what to do, and the log under it has the details (yt-dlp's own words among them).",
-   "text": "将鼠标悬停在下载任务的<g1>状态</g1>上，或打开其进度窗口：状态会以通俗的语言说明发生了什么以及应如何处理，下方的日志会显示详细信息（包括 yt-dlp 的原始输出）。"
-  },
   "dcd4691603ef3a9d": {
    "source": "Notification area",
    "text": "通知区域"
@@ -15433,10 +14669,6 @@
   "dd2ca97400217502": {
    "source": "If DDM never opens, see <g1>The setup or DDM won't start</g1>.",
    "text": "如果 DDM 始终无法打开，请参阅<g1>安装程序或 DDM 无法启动</g1>。"
-  },
-  "dd3c1fc9912f4c10": {
-   "source": "Files, videos, music and torrents, faster and free. A browser extension in the Chrome Web Store, ten themes, 86 languages.",
-   "text": "文件、视频、音乐和种子，更快且免费。Chrome 网上应用店中的浏览器扩展，十种主题，86 种语言。"
   },
   "dd3e8a37a655b9b6": {
    "source": "<g1>Properties</g1> of the selected download",
@@ -15501,10 +14733,6 @@
   "deaa05fe7c5acba8": {
    "source": "dannexdownloadmanager-cli",
    "text": "dannexdownloadmanager-cli"
-  },
-  "dec24cb67001cd4a": {
-   "source": "DDM downloads the pictures of a gallery (a Wikimedia Commons category, a Flickr album, a DeviantArt gallery, an Imgur album and many more) with the help of <g1>gallery-dl</g1>, a free program that reads several hundred sites: it finds the gallery's pictures, and DDM downloads them. Like yt-dlp for videos, it's an optional helper: DDM installs it the first time you need it, or uses your own copy.",
-   "text": "DDM 借助 <g1>gallery-dl</g1> 下载图库（Wikimedia Commons 分类、Flickr 相册、DeviantArt 图库、Imgur 相册等）中的图片。gallery-dl 是一个免费程序，可读取数百个站点：它找出图库中的图片，由 DDM 下载。和用于视频的 yt-dlp 一样，它是可选的帮助程序：DDM 会在您第一次需要时安装它，也可使用您自己的副本。"
   },
   "dec5b1a0b17220a3": {
    "source": "The same file linked twice (a mirror with the same name and size, or two links that end at the same address) is shown once, and downloaded once.",
@@ -15594,10 +14822,6 @@
    "source": "Menus and windows",
    "text": "菜单和窗口"
   },
-  "dfb90004030f3913": {
-   "source": "From the Chrome Web Store, for Chrome, Edge, Brave, Opera and Vivaldi. Firefox: the add-on comes with the app (<g1>how</g1>).",
-   "text": "来自 Chrome 网上应用店，适用于 Chrome、Edge、Brave、Opera 和 Vivaldi。Firefox：附加组件随应用提供（<g1>方法</g1>）。"
-  },
   "dfd70af5511d2abd": {
    "source": "Acceleration and resume",
    "text": "加速与续传"
@@ -15621,14 +14845,6 @@
   "dffdbe7958a45c24": {
    "source": "Eight per download by default, and up to 32 if you choose in <g1>Options → Connection</g1>, or 128 after ticking <g2>Allow more than 32 connections</g2> there. DDM uses fewer when a server allows fewer, and only one when a server can't send parts of a file at all.",
    "text": "默认情况下，每个下载使用八个连接。如果您在<g1>选项 → 连接</g1>中选择，最多可达32个；勾选<g2>允许超过32个连接</g2>后，可达128个。当服务器允许的连接数较少时，DDM会使用较少的连接；当服务器完全无法发送文件分段时，DDM只使用一个连接。"
-  },
-  "e00a7fba0e2de1d3": {
-   "source": "<g1>Under gallery-dl's names</g1>: each picture goes where gallery-dl would have saved it, so a gallery downloaded before by gallery-dl alone, or by DDM, finds its pictures and skips them.",
-   "text": "<g1>沿用 gallery-dl 的命名</g1>：每张图片都保存在 gallery-dl 本会保存的位置，因此之前仅由 gallery-dl 或由 DDM 下载过的图库，能找到自己的图片并跳过它们。"
-  },
-  "e00d850ebc77f84c": {
-   "source": "about 500 an hour (some 12,000 a day if left on); about 700 at 18 KB/s",
-   "text": "约每小时 500 个（若持续开启，每天约 12,000 个）；速度为 18 KB/s 时约 700 个"
   },
   "e01bb3ea246cc259": {
    "source": "Your download list and settings stay <g1>on your computer</g1>.",
@@ -15661,10 +14877,6 @@
   "e0610521a37bb854": {
    "source": "New",
    "text": "新"
-  },
-  "e06604b0b93dfd79": {
-   "source": "There, DDM connects itself to your browsers at each start, has its tray icon, follows the system's light or dark look and uses the system's fonts and ffmpeg. The Mac app isn't notarized by Apple yet, so macOS asks before its first start: right-click it and choose <g1>Open</g1> (on macOS 15 and later, <g2>System Settings → Privacy &amp; Security → Open Anyway</g2>). A <x3/> or <x4/> update opens in the system's installer. A few parts work only on Windows, and the help says so where it matters.",
-   "text": "在此，DDM 每次启动时都会自动连接到您的浏览器，拥有托盘图标，遵循系统的浅色或深色外观，并使用系统的字体和 ffmpeg。Mac 应用程序尚未获得 Apple 认证，因此 macOS 在首次启动前会询问：右键点击它并选择<g1>打开</g1>（在 macOS 15 及更高版本上，选择<g2>系统设置 → 隐私与安全性 → 仍要打开</g2>）。<x3/> 或 <x4/> 更新会在系统的安装程序中打开。少数功能仅在 Windows 上可用，帮助文档会在相关位置说明。"
   },
   "e069363b1b77d1db": {
    "source": "Chrome, Firefox, Edge and more",
@@ -15717,10 +14929,6 @@
   "e12b9c165be3a951": {
    "source": "DDM comes with an MCP server, so an AI assistant that supports MCP can work with the downloads in your running DDM. You ask in your own words, and it lists, adds, pauses or resumes them.",
    "text": "DDM 附带一个 MCP 服务器，因此支持 MCP 的 AI 助手可以与您正在运行的 DDM 中的下载任务协同工作。您可以用自己的话提问，它会列出、添加、暂停或恢复下载。"
-  },
-  "e12c33d490b22dd0": {
-   "source": "The single-instance channel (a token-protected local socket), the data folder, and the capture rules shared by the app and the host",
-   "text": "应用和主机共享的单实例通道（受令牌保护的本地套接字）、数据文件夹和捕获规则"
   },
   "e1484c9d0efe2cad": {
    "source": "Move or rename the selected download",
@@ -15781,10 +14989,6 @@
   "e1d5376e6a7dc3d7": {
    "source": "Aqua",
    "text": "Aqua"
-  },
-  "e1dc7e2037c9dcf4": {
-   "source": "<g1>Its settings</g1>: <g2>Options → General → DDM's download button over videos in browsers → Edit...</g2>: turn it off; show it <g3>Over videos</g3>, <g4>Over sound players</g4>, or both; leave it off media shorter than so many seconds (the browser knows a video's length once its player has loaded it, and shows the button until then); choose <g5>Where it shows first</g5> (top right unless you choose another corner; dragged elsewhere on a site, it stays there on that site); and see or edit the sites it never shows on. <g6>Never on</g6> in the button's menu adds to that list, and a site added there while Options is open is kept when you click OK.",
-   "text": "<g1>其设置</g1>：<g2>选项 → 常规 → DDM 在浏览器中视频上的下载按钮 → 编辑...</g2>：可将其关闭；可选择显示在<g3>视频上</g3>、<g4>音频播放器上</g4>，或两者；可让它不在短于若干秒的媒体上显示（视频的播放器加载后，浏览器才知道其长度，在此之前会一直显示按钮）；选择<g5>首次显示位置</g5>（默认右上角，除非您选择其他角落；在某站点上拖到别处后，它会在该站点上保持在那里）；并查看或编辑它永不显示的站点。按钮菜单中的<g6>永不在此显示</g6>会添加到该列表，而在选项打开期间添加的站点，在您单击“确定”时会被保留。"
   },
   "e1e7fd2c10af0107": {
    "source": "\"Download https://example.com/big.iso to D:\\ISOs tonight, don't start it yet.\"",
@@ -16110,10 +15314,6 @@
    "source": "86, right to left too",
    "text": "86 种，包括从右到左书写的语言"
   },
-  "e6cee4e27613942f": {
-   "source": "DDM contains no adware, spyware, bundled offers or tracking. Its whole source code is public, so anyone can check what it does, and every release is built from that code by GitHub's servers, where the build can be inspected. The helper programs it can fetch for videos are verified before they run: yt-dlp against its developers' signing key, ffmpeg against its published checksums. Download DDM only from this site or the project's GitHub releases.",
-   "text": "DDM 不含广告软件、间谍软件、捆绑软件或跟踪功能。它的全部源代码都是公开的，任何人都可以检查其功能；每个版本都由 GitHub 的服务器根据这份代码构建，构建过程也可以检查。它为下载视频而获取的辅助程序在运行前都会经过验证：yt-dlp 会与其开发者的签名密钥进行验证，ffmpeg 会与其发布的校验和进行核对。请仅从本网站或项目的 GitHub 发布页面下载 DDM。"
-  },
   "e6ec3102da4cc765": {
    "source": "The page installs as an app (<x1/>, <x2/>) whose share target (<x3/>) takes links from the phone's other apps; <x4/> finds the link in what was shared. A browser installs only a page it trusts: DDM is its own certificate authority (<x5/>), its key thrown away once it signed an issuer held to local names by its name constraints, and a phone may install it (<x6/>). Files sent to the phone (<x7/>) are saved from addresses of their own, in HTTP ranges.",
    "text": "该页面可作为应用安装（<x1/>、<x2/>），其分享目标（<x3/>）可接收来自手机其他应用的链接；<x4/> 在分享的内容中找出链接。浏览器只安装它信任的页面：DDM 是它自己的证书颁发机构（<x5/>），其密钥在为一个受名称约束限制于本地名称的颁发者签名后即被销毁，手机可以安装它（<x6/>）。发送到手机的文件（<x7/>）从各自独立的地址保存，使用 HTTP 范围请求。"
@@ -16246,14 +15446,6 @@
    "source": "<g1>Themes:</g1> <g2>View → Theme → Choose a theme...</g2> shows each theme as a live picture of the window, with its own accent colour, icons, text size and row height, and themes can be shared as a file.",
    "text": "<g1>主题：</g1><g2>视图 → 主题 → 选择主题...</g2>以窗口的实时图片展示每个主题，包括其专属强调色、图标、文字大小和行高，主题还可以文件形式分享。"
   },
-  "e8a02996d2b8ca17": {
-   "source": "<g1>A pasted address</g1> (Add URL, Download video from a page, a playlist): choose your browser in <g2>Options → Sites Logins → Cookies for video sites</g2>. yt-dlp then reads that browser's cookies on this computer for every video it looks up or downloads. When the extension passed the page's own cookies, those are used instead: they are that page's and that session's.",
-   "text": "<g1>粘贴的地址</g1>（添加 URL、从页面下载视频、播放列表）：在<g2>选项 → 站点登录 → 视频网站的 Cookie</g2>中选择您的浏览器。yt-dlp 随后会读取该浏览器在此计算机上的 Cookie，用于查找或下载每个视频。如果扩展程序传递了页面自身的 Cookie，则会优先使用这些 Cookie：它们属于该页面和该会话。"
-  },
-  "e8a3212d3ee74bc6": {
-   "source": "<g1>Add torrent...</g1> (or double-click, or <g2>Enter</g2>) opens Add torrent with it, where you choose its files and folder as for any magnet link.",
-   "text": "<g1>添加种子…</g1>（或双击，或按<g2>Enter</g2>）会用该种子打开“添加种子”窗口，您可以像处理任何磁力链接一样选择其文件和保存文件夹。"
-  },
   "e8ad6b8fae365e57": {
    "source": "Its inside under the pointer",
    "text": "指针下其内部"
@@ -16286,10 +15478,6 @@
    "source": "<g1>Site grabber</g1> explores a web site from a page you give it, follows its links a few levels deep, and lists the files it finds: every picture of a gallery, the PDFs of a documentation site, the recordings of a podcast's pages, or the whole site to read offline. You tick the ones you want and DDM downloads them like any other download, as one batch.",
    "text": "<g1>站点抓取器</g1>会从您给定的页面开始探索网站，沿其链接向下探索几层，并列出找到的文件：图库的每一张图片、文档网站的 PDF、播客页面的录音，或整个网站以供离线阅读。您勾选想要的文件，DDM 会像任何其他下载一样，将它们作为一批下载。"
   },
-  "e92ba52ec25d5e48": {
-   "source": "The other videos, by title (\"The.Film.2019.1080p\" shows as <g1>The Film</g1>, 2019).",
-   "text": "其他视频，按标题显示（“The.Film.2019.1080p”显示为<g1>The Film</g1>，2019）。"
-  },
   "e931037e5c0b1a7d": {
    "source": "2. The software's licence",
    "text": "2. 软件许可"
@@ -16301,10 +15489,6 @@
   "e96030baed274205": {
    "source": "<g1>A click on a link to a file type DDM takes</g1> goes to DDM. A download the page starts by itself (a script, or a link with no file name in its address that the server answers with a file) stays with Safari: use right-click → <g2>Download with DDM</g2> for those.",
    "text": "<g1>点击 DDM 支持的文件类型链接</g1>会转到 DDM。页面自行启动的下载（脚本，或地址中没有文件名的链接，服务器以文件响应）会留在 Safari 中：对于这些下载，请使用右键点击 → <g2>使用 DDM 下载</g2>。"
-  },
-  "e9701ddef41a29db": {
-   "source": "DDM downloads videos from their web pages with yt-dlp, the open-source tool whose community keeps it working as sites change. You pick the quality; the video joins your other downloads.",
-   "text": "DDM 使用开源工具 yt-dlp 从网页下载视频。yt-dlp 社区会持续更新，以适应网站变化。您可以选择画质，视频将加入您的下载列表。"
   },
   "e9a347178dfe62b4": {
    "source": "The automation API is off",
@@ -16478,10 +15662,6 @@
    "source": "Dannex Download Manager starts with your computer in the notification area, hides progress windows there in one click, and uses little memory there.",
    "text": "Dannex Download Manager 随电脑在通知区域启动，一键隐藏进度窗口，并且在此状态下占用内存极少。"
   },
-  "ec641a9b9d17449f": {
-   "source": "BitTorrent's DHT is the network your torrents use to find peers without a tracker. Its nodes can say which torrents they track (BEP 51), and a torrent's peers give its name and files (BEP 9). While <g1>Look for torrents in the background</g1> is on, DDM asks node after node, gets each new torrent's name and files from its peers and keeps them in an index on your computer (<x2/> in DDM's data folder). It reads only the start of each torrent's metadata, as far as its names go (a third of torrents fit whole in it, and are checked against their hash); a torrent you add gets its whole metadata from its peers, checked, before anything downloads.",
-   "text": "BitTorrent 的 DHT 是您的种子用来在没有 tracker 的情况下查找对等节点的网络。其节点可以告知它们跟踪的种子（BEP 51），种子的对等节点则提供其名称和文件（BEP 9）。开启<g1>在后台查找种子</g1>后，DDM 会逐个询问节点，从对等节点获取每个新种子的名称和文件，并将其保存在您电脑上的索引中（DDM 数据文件夹中的<x2/>）。DDM 只读取每个种子元数据的开头部分，仅限于获取名称所需的部分（约三分之一的种子可完整放入其中，并会与其哈希值进行核对）。您添加的种子则会在下载任何内容之前，从对等节点获取完整元数据并进行核对。"
-  },
   "ec83076f0311f20e": {
    "source": "A theme is one small text file in <g1>TOML</g1> (or JSON, <x2/>; or a <g3>colour scheme</g3>, <x4/>). It names only what it changes; everything else comes from the theme it <x5/>:",
    "text": "主题是一个小的 <g1>TOML</g1> 文本文件（或 JSON，<x2/>；或<g3>配色方案</g3>，<x4/>）。它只命名它所更改的内容；所有其他内容都来自它所 <x5/> 的主题："
@@ -16501,10 +15681,6 @@
   "eccf339359202e1e": {
    "source": "By default, downloads go to the Downloads folder of the computer you're using. To keep them on the stick:",
    "text": "默认情况下，下载文件会保存到您正在使用的计算机的“下载”文件夹。要将它们保存在 U 盘上，请执行以下操作："
-  },
-  "ecd662e313e487f7": {
-   "source": "One egui window painted to fixed pixel coordinates, plus one immediate viewport per dialog. <x1/> and its modules (<x2/>, see <g3>Source layout</g3>) hold the state (downloads, queues, settings, the list's selection) and turn menu, toolbar, key and IPC commands into actions. Each dialog is its own module and returns an <x4/> (open, closed, done with a value). A window that comes up by itself (Download complete, a message DDM tells, a question while DDM isn't the program in front) shows above the others without taking the keyboard from the program being typed in (<x5/>, <x6/>); those the person asked for take it. DDM's windows stay with DDM: a question, and Download complete until it is seen, stay above DDM's other windows only while the person works in DDM (topmost while one of DDM's windows has the keyboard; on Windows dropped to just under the program in front when the person goes there, never above it, <x7/>), and when the main window is activated its progress windows and dialogs on the screen come back above it (<x8/>; Linux and macOS leave that to the window manager, which raises an app's windows together). Only the player's <g9>Always on top</g9>, which the person turns on, keeps a window above other programs. The windows handed over one after another (Download File Info, Add torrent, Download video) and Download complete boxes show one at a time, in one place, the next when one closes. Windows-only calls are confined to <x10/> (and its modules in <x11/>) and their Linux and macOS counterparts to <x12/> (and its modules in <x13/>: starting with the session, the browsers' host, sounds, show in folder, the crash handler); every other file is safe, portable Rust. Fonts come from the system: Windows' Fonts folder, macOS's system fonts, fontconfig on Linux (<x14/>). On Windows, Latin, Greek and Cyrillic text is drawn by DirectWrite (<x15/>, through egui's glyph rasterizer hook): View → Text → Smooth in its natural mode, anti-aliased at the size asked for and placed at quarter pixels with the font's own advances; Classic (the default) in GDI-classic mode, so each letter's hinted shape and whole-pixel width come together. Other scripts are shaped and drawn by egui.",
-   "text": "一个 egui 窗口，按固定像素坐标绘制，外加每个对话框各一个即时视口。<x1/> 及其模块（<x2/>，见<g3>源码结构</g3>）保存状态（下载、队列、设置、列表选中项），并把菜单、工具栏、快捷键和 IPC 命令转换为具体操作。每个对话框各自为一个模块，并返回一个<x4/>（打开、关闭，或完成并带有一个值）。自动弹出的窗口（下载完成、DDM 发出的消息、DDM 不在前台时的询问）会显示在其他窗口之上，但不会抢走正在输入的程序的键盘焦点（<x5/>、<x6/>）；用户主动打开的窗口则会获得焦点。DDM 的窗口只属于 DDM：询问窗口，以及在被看到之前的下载完成窗口，只有在用户操作 DDM 时才保持在 DDM 其他窗口之上（当 DDM 某个窗口拥有键盘焦点时置顶；在 Windows 上，用户切换到前台程序时，会降到该程序之下，而不会盖在其上，<x7/>）。主窗口被激活时，屏幕上的进度窗口和对话框会重新显示在它之上（<x8/>；Linux 和 macOS 由窗口管理器处理，它会把同一应用的窗口一起置顶）。只有播放器中由用户开启的<g9>始终置顶</g9>，会让窗口保持在其他程序之上。依次弹出的窗口（下载文件信息、添加种子、下载视频）以及下载完成提示框，每次只显示一个，显示在同一位置，关闭一个后再显示下一个。仅限 Windows 的调用集中在<x10/>（及其模块<x11/>）中，Linux 和 macOS 上对应的部分位于<x12/>（及其模块<x13/>）中，包括会话启动、浏览器宿主、声音、在文件夹中显示以及崩溃处理程序。其他文件都是安全、可移植的 Rust 代码。字体来自系统：Windows 的字体文件夹、macOS 的系统字体，以及 Linux 上的 fontconfig（<x14/>）。在 Windows 上，拉丁字母、希腊字母和西里尔字母文本由 DirectWrite 绘制（<x15/>，通过 egui 的字形光栅化接口）：视图 → 文本 → 平滑采用自然模式，按请求的字号做抗锯齿，并以四分之一像素定位，使用字体自身的字宽；经典（默认）采用 GDI 经典模式，使每个字母的字形提示和整像素字宽保持一致。其他文字由 egui 负责排版和绘制。"
   },
   "ecdc07bacfa50e4a": {
    "source": "Switch",
@@ -16577,10 +15753,6 @@
   "edb259cb2820085d": {
    "source": "Peers' countries and speeds",
    "text": "显示对等方所在国家和速度"
-  },
-  "edc9abcb08e77b81": {
-   "source": "<g1><g2>Image galleries</g2></g1> — download a gallery's pictures (Wikimedia Commons, Flickr, DeviantArt and many more) with gallery-dl.",
-   "text": "<g1><g2>图片库</g2></g1> — 使用 gallery-dl 下载图片库中的图片（Wikimedia Commons、Flickr、DeviantArt 等）。"
   },
   "edcf801a3b35a5ab": {
    "source": "Test browser integration... says whether the browser reaches DDM.",
@@ -16910,10 +16082,6 @@
    "source": "Download File Info",
    "text": "下载文件信息"
   },
-  "f370f35282890db3": {
-   "source": "Videos you started and didn't finish, the most recent first, each with a thin bar and how much is left (\"23 min left\").",
-   "text": "您开始看但没看完的视频，最近的在前，每个都带有一条细进度条和剩余时间（“剩余 23 分钟”）。"
-  },
   "f37bb491e7425f66": {
    "source": "<g1>A queue starts</g1> — a queue started by hand, at its time in the Scheduler, or as DDM starts (its <g2>Start when Dannex Download Manager starts</g2>).",
    "text": "<g1>队列启动时</g1> — 手动启动的队列、在计划程序中到时间启动的队列，或在 DDM 启动时启动的队列（其<g2>Dannex Download Manager 启动时开始</g2>）。"
@@ -16978,10 +16146,6 @@
    "source": "Build the image from DDM's source (a published image comes later):",
    "text": "从 DDM 源代码构建镜像（发布的镜像稍后推出）："
   },
-  "f4c9300bb942a2ae": {
-   "source": "You can also drop magnet links, <x1/> files and Metalink files (<x2/>, <x3/>) on it. Drag the box to move it, and double-click it to bring the main window back. Right-click it for <g4>Show DDM</g4>, <g5>Add new download</g5> and <g6>Hide drop target</g6>.",
-   "text": "您也可以把磁力链接、<x1/> 文件和 Metalink 文件（<x2/>、<x3/>）拖放到它上面。拖动方框可以移动它，双击可以调出主窗口。右键点击它可选择<g4>显示 DDM</g4>、<g5>添加新下载</g5>和<g6>隐藏拖放目标</g6>。"
-  },
   "f4d85c8c73304ea4": {
    "source": "A video won't download",
    "text": "视频无法下载"
@@ -17029,10 +16193,6 @@
   "f56d3b2a3638ac92": {
    "source": "A large module is a folder of files by responsibility, its top-level file the module's root: <x1/> with <x2/>, <x3/> with <x4/>. The root keeps the module's imports, what its parts share and what the rest of the program uses (re-exported, so a path such as <x5/> or <x6/> is the same as before); each part takes the root's names with <x7/>, and what one part gives the others is <x8/>. The catalog's extractor reads a folder with its root as one module (<x9/>), so a text's note says where it shows wherever its code sits.",
    "text": "较大的模块是按职责划分的文件夹，其顶层文件是模块的根：<x1/> 配 <x2/>，<x3/> 配 <x4/>。根文件保留模块的导入、各部分共用的内容，以及程序其余部分所使用的内容（已重新导出，因此 <x5/> 或 <x6/> 这样的路径与以前相同）；每个部分用 <x7/> 引入根文件的名称，而一个部分提供给其他部分的内容则用 <x8/>。目录提取器把带根文件的文件夹视为一个模块（<x9/>），所以无论代码位于何处，文本的注释都会说明它显示在哪里。"
-  },
-  "f56e4e7d42ad5f01": {
-   "source": "a video it hands to yt-dlp;",
-   "text": "交给 yt-dlp 的视频；"
   },
   "f59109bb190b553c": {
    "source": "<g1>Fast:</g1> every download comes in several parts at once, each over its own connection, and is re-balanced until the last byte. A connection that goes quiet is replaced within seconds, small files start at full speed, and a server that turns DDM away is asked again as a browser would.",
@@ -17098,17 +16258,9 @@
    "source": "<g1>Download all links from this page</g1>: every link of the tab, in DDM's Link grabber, as the page's right-click <g2>Download all links</g2> sends them. A page with no links shows a <g3>–</g3> on the button for a moment.",
    "text": "<g1>下载此页面上的所有链接</g1>：将标签页中的每个链接发送到 DDM 的“链接抓取器”，与页面右键菜单中的<g2>全部下载链接</g2>效果相同。没有链接的页面，按钮上会短暂显示 <g3>–</g3>。"
   },
-  "f6a20dd289a7b5cf": {
-   "source": "<g1>Your computer, from anywhere</g1>: add downloads to it, search its torrents, play its downloads, and send files both ways, at home or on mobile data, with nothing to set up.",
-   "text": "<g1>随时访问电脑</g1>：可向电脑添加下载任务，搜索电脑上的种子，播放电脑上的下载内容，双向发送文件；在家中或使用移动数据时均可，无需任何设置。"
-  },
   "f6ab5be4ad52a472": {
    "source": "Trackers",
    "text": "跟踪器"
-  },
-  "f6b91738614b347d": {
-   "source": "(the messages), <x1/>, <x2/>, <x3/> (the video button's menu), <x4/> (to the app), <x5/>, <x6/> (with <x7/>, the video button's questions, and <x8/>)",
-   "text": "（各种消息）、<x1/>、<x2/>、<x3/>（视频按钮的菜单）、<x4/>（发往应用）、<x5/>、<x6/>（带有 <x7/>、视频按钮的询问以及 <x8/>）"
   },
   "f6cb473a1175577a": {
    "source": "<g1>Luna</g1>: Windows XP's look: buttons shaded from white with an orange glow under the pointer, green ticks, square text boxes, progress in green blocks, a deep blue title bar with the title in bold (on Windows, where DDM draws it), and colourful icons drawn for DDM in that manner.",
@@ -17129,10 +16281,6 @@
   "f72bb1d455524e12": {
    "source": "KDE Plasma's look: rounded corners, controls that take the accent's edge, KDE's icons.",
    "text": "KDE Plasma 的外观：圆角、带有强调色边缘的控件、KDE 的图标。"
-  },
-  "f735d4ae0af7641e": {
-   "source": "Download whole image galleries from Flickr, DeviantArt, Imgur, Wikimedia Commons and more with Dannex Download Manager and gallery-dl.",
-   "text": "使用 Dannex Download Manager 和 gallery-dl 从 Flickr、DeviantArt、Imgur、维基共享资源等网站下载整个图片库。"
   },
   "f738ab641ccdc98d": {
    "source": "Dannex Download Manager: <g1>its source code</g1> and <g2>our benchmark</g2> against IDM 6.42. We haven't benchmarked the others yet; until we do, this page makes no speed claim about them.",
@@ -17189,10 +16337,6 @@
   "f7e4f412acae6b3f": {
    "source": "<g1>6</g1> of 10",
    "text": "<g1>6</g1>/10"
-  },
-  "f7e86d6e76aa0f54": {
-   "source": "Download a file with up to 8 connections (<x1/>, 1 to 128), showing progress. <x2/> pauses it; <x3/> continues. <x4/> checks the finished file: hex MD5, SHA-1, SHA-256, SHA-512 or CRC32, optionally named (<x5/>). <x6/> picks the DNS: <x7/> (the default); a service and how to ask it, <x8/>, <x9/>, <x10/>, <x11/>, <x12/>; DNS servers' addresses, <x13/>; or a DNS-over-HTTPS address. It never falls back to the system's DNS. <x14/> sends every connection through one network adapter, by its name (<x15/>, <x16/>) or one of its addresses; when it isn't connected, nothing is sent and the download fails. A link from a file host that one of your debrid accounts (<g17>Options → Accounts</g17>) supports goes through that account, as in the app, and <x18/> says <x19/>; <x20/> downloads the address itself (<g21>Debrid service accounts</g21>). Other servers with the same file help, as in the app, once proven to have it; <x22/> takes the address's server alone.",
-   "text": "用最多 8 个连接下载文件（<x1/>，1 到 128），并显示进度。<x2/> 暂停下载；<x3/> 继续下载。<x4/> 校验已完成的文件：十六进制的 MD5、SHA-1、SHA-256、SHA-512 或 CRC32，可选择指定名称（<x5/>）。<x6/> 选择 DNS：<x7/>（默认）；某项服务及其查询方式，<x8/>、<x9/>、<x10/>、<x11/>、<x12/>；DNS 服务器的地址，<x13/>；或 DNS-over-HTTPS 地址。它绝不会回退到系统的 DNS。<x14/> 让所有连接都经由一个网络适配器，按其名称（<x15/>、<x16/>）或其某个地址指定；该适配器未连接时，不会发送任何内容，下载会失败。指向您的某个 Debrid 账户（<g17>选项 → 账户</g17>）所支持的文件托管站点的链接，会像在应用中一样通过该账户下载，而 <x18/> 显示 <x19/>；<x20/> 则直接下载该地址本身（<g21>网盘服务帐户</g21>）。具有相同文件的其他服务器会像在应用中一样，在证明确实拥有该文件后提供帮助；<x22/> 只使用该地址所在的服务器。"
   },
   "f7f197a18bb95f86": {
    "source": "Each download is then held to that speed. <g1>Downloads → Speed Limiter → Turn off</g1> gives full speed again. Tick <g2>Turn the limiter on whenever Dannex Download Manager starts</g2> to have it on every time.",
@@ -17438,10 +16582,6 @@
    "source": "Theme files you make or download go in DDM's themes folder. <g1>View → Theme → Open themes folder</g1> opens it (and makes it the first time). It is in DDM's data folder:",
    "text": "您创建或下载的主题文件存放在 DDM 的主题文件夹中。<g1>视图 → 主题 → 打开主题文件夹</g1>会打开它（首次打开时会创建）。它位于 DDM 的数据文件夹中："
   },
-  "fb77cb6710c9ef7b": {
-   "source": "Right-click a video for <g1>Play from the start</g1>, <g2>Mark as watched</g2> or <g3>Mark as unwatched</g3>, <g4>Remove from Continue watching</g4> and <g5>Open folder</g5>. Right-click the Library node itself for your Continue watching from anywhere in DDM.",
-   "text": "右键单击视频，可选择<g1>从头播放</g1>、<g2>标记为已观看</g2>或<g3>标记为未观看</g3>、<g4>从“继续观看”中移除</g4>和<g5>打开文件夹</g5>。右键单击媒体库节点本身，可在 DDM 的任何位置查看您的“继续观看”。"
-  },
   "fb7adf075d6e8d60": {
    "source": "Text and glyphs",
    "text": "文本和字形"
@@ -17614,10 +16754,6 @@
    "source": "<g1><g2>Keep some speed for everything else</g2></g1> — cap DDM so browsing and calls stay smooth.",
    "text": "<g1><g2>为其他任务留出带宽</g2></g1> — 限制 DDM 的下载速度，让网页浏览和通话保持流畅。"
   },
-  "fda6c92e72bdf739": {
-   "source": "DDM first looks by itself: it opens the web page the download came from in the background, with the cookies it has, and looks for a link to a file of the same name. When the server of such a link confirms the same size, DDM takes it and the download goes on from where it stopped. The list says <g1>Looking for a new address...</g1> meanwhile.",
-   "text": "DDM 会先自动查找：它会在后台打开该下载来源的网页，使用已有的 Cookie，并查找同名文件的链接。如果该链接的服务器确认文件大小相同，DDM 就会采用该链接，下载从中断处继续。与此同时，列表中会显示<g1>正在查找新地址…</g1>。"
-  },
   "fdb90e7b13e19b7f": {
    "source": "DDM's window says <g1>Connected</g1>.",
    "text": "DDM 的窗口显示<g1>已连接</g1>。"
@@ -17702,10 +16838,6 @@
    "source": "Request",
    "text": "请求"
   },
-  "ff26f3ab22a86c09": {
-   "source": "installs or updates gallery-dl, verified in the same way.",
-   "text": "安装或更新 gallery-dl，并以相同方式进行验证。"
-  },
   "ff3845d4f10ef6cd": {
    "source": "IDM 6.42",
    "text": "IDM 6.42"
@@ -17713,10 +16845,6 @@
   "ff4727ccf5f9acd0": {
    "source": "The Scheduler's Schedule tab: Start at, Once on or Repeat on, and Stop at",
    "text": "计划程序的“计划”选项卡：开始于、单次于或每周重复于，以及停止于"
-  },
-  "ff7459be5ff75e63": {
-   "source": "<g1>Chrome, Edge and Brave on Windows</g1> lock their cookies to themselves (Chrome 127 and later, \"app-bound encryption\"), and yt-dlp can't read them while the browser is open either. The window says so; choose Firefox, or use the button over the video, which works with any browser.",
-   "text": "<g1>Windows 上的 Chrome、Edge 和 Brave</g1>将其 Cookie 锁定给自己（Chrome 127 及更高版本，“应用绑定加密”），并且在浏览器打开时 yt-dlp 也无法读取它们。窗口会显示此信息；请选择 Firefox，或使用视频上方的按钮，该按钮适用于任何浏览器。"
   },
   "ff8f6b4cff64ef72": {
    "source": "<g1>Options → Remote → Files and reach... → Reach this computer from anywhere</g1> (on by default). The phone and DDM connect directly whenever they can (a hole punched through both routers); when they can't, the traffic goes through a relay. The relays only pass encrypted data along: they can't read it, and DDM's own certificate is still checked inside it, end to end. The relays are those of iroh, the open-source library DDM connects with, unless you set your own (<x2/> in the settings: a relay's <x3/> address). Only devices you paired are let in: any other is refused before anything is said. DDM's log says, for each connection, whether it went directly or through a relay, and its round trip.",

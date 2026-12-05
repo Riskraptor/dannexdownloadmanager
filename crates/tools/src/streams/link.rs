@@ -59,7 +59,8 @@ impl StreamLink {
 
 impl Unlocker for StreamLink {
     fn name(&self) -> &str {
-        "yt-dlp"
+        // Shown in errors and the list's status: DDM's, never the helper's (crate::words).
+        "DDM"
     }
 
     fn unlock<'a>(
@@ -73,20 +74,17 @@ impl Unlocker for StreamLink {
                 return Ok(Some(u));
             }
             note(
-                format!(
-                    "Asking yt-dlp for a new address for format {}",
-                    self.format_id
-                ),
+                format!("Looking the page up again for format {}", self.format_id),
                 None,
             );
             let (relink, id) = (self.relink.clone(), self.format_id.clone());
             let got = tokio::task::spawn_blocking(move || relink(&id))
                 .await
-                .map_err(|_| ServiceFault::Other("yt-dlp stopped".into()))?;
+                .map_err(|_| ServiceFault::Other("the look-up stopped".into()))?;
             match got.map(|f| stream_of(&f)) {
                 Ok(Some(s)) => Ok(Some(unlocked(s.url, &s.headers, self.size))),
                 Ok(None) => Err(ServiceFault::Other(format!(
-                    "yt-dlp gave no address for format {}",
+                    "the page gave no address for format {}",
                     self.format_id
                 ))),
                 Err(e) => Err(ServiceFault::Other(e)),
@@ -96,7 +94,7 @@ impl Unlocker for StreamLink {
 
     fn noted(&self, u: &Unlocked) -> String {
         format!(
-            "yt-dlp's address for format {}: from {}",
+            "New address for format {}: from {}",
             self.format_id,
             u.url.host_str().unwrap_or("?")
         )

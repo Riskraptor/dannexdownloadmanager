@@ -73,12 +73,12 @@ pub(crate) fn lookup_error_at(
         return lookup_error(e, sent, store);
     };
     let text = if lower.contains("http error 403") {
-        // i18n: the Download video window and the browser's quality menu: the video's site refused yt-dlp's connection (HTTP 403 Forbidden), as TikTok does to an address for a while after many requests; {site} = the site's name (tiktok.com)
+        // i18n: the Download video window and the browser's quality menu: the video's site refused DDM's connection (HTTP 403 Forbidden), as TikTok does to an address for a while after many requests; {site} = the site's name (tiktok.com)
         crate::i18n::t(
             "{site} refused the connection (HTTP 403 Forbidden). It may turn this address away for a while: try again in a few minutes. A video playing in your browser can still be saved from the Download video button over it.",
         )
     } else if lower.contains("http error 429") {
-        // i18n: the Download video window and the browser's quality menu: the video's site answered yt-dlp "too many requests" (HTTP 429); {site} = the site's name (tiktok.com)
+        // i18n: the Download video window and the browser's quality menu: the video's site answered DDM "too many requests" (HTTP 429); {site} = the site's name (tiktok.com)
         crate::i18n::t(
             "{site} says it was asked too often (HTTP 429 Too Many Requests). Try again in a few minutes. A video playing in your browser can still be saved from the Download video button over it.",
         )
@@ -103,7 +103,7 @@ pub(crate) fn lookup_error(
     // is only their result.
     if store.is_some() && mdm_tools::proc::cookie_trouble(&lower) {
         return if lower.contains("could not copy chrome cookie database") {
-            // i18n: the Download video window: yt-dlp couldn't read the cookies of the browser chosen in Options (Chrome, Edge...), which holds them while it runs; {browser} = its name
+            // i18n: the Download video window: DDM couldn't read the cookies of the browser chosen in Options (Chrome, Edge...), which holds them while it runs; {browser} = its name
             named(
                 "DDM can't read {browser}'s cookies while {browser} is open. Close {browser} and look the page up again, or choose Firefox in Options → Sites Logins.",
             )
@@ -129,9 +129,9 @@ pub(crate) fn lookup_error(
             )
         } else {
             crate::i18n::fmt(
-                // i18n: the Download video window: yt-dlp couldn't read the cookies of the browser chosen in Options; {browser} = its name, {error} = yt-dlp's words
+                // i18n: the Download video window: DDM couldn't read the cookies of the browser chosen in Options; {browser} = its name, {error} = why, in English
                 crate::i18n::t("DDM couldn't read {browser}'s cookies: {error}"),
-                &[("browser", browser), ("error", e)],
+                &[("browser", browser), ("error", &mdm_tools::words::own(e))],
             )
         };
     }
@@ -142,30 +142,30 @@ pub(crate) fn lookup_error(
     // A site's bot check turned yt-dlp away (#317).
     let plain = if lower.contains("anti-bot") {
         if store.is_some() {
-            // i18n: the Download video window: the site's bot check (Cloudflare) turned yt-dlp away though it had the cookies of the browser chosen in Options; {browser} = its name
+            // i18n: the Download video window: the site's bot check (Cloudflare) turned DDM away though it had the cookies of the browser chosen in Options; {browser} = its name
             return named(
                 "The site's bot check (Cloudflare) refused DDM, even with {browser}'s cookies. Use the Download video button over the video in {browser}, or try the page again later.",
             );
         }
         if sent {
-            // i18n: the Download video window: the site's bot check (Cloudflare) turned yt-dlp away though the browser's extension passed the page's cookies
+            // i18n: the Download video window: the site's bot check (Cloudflare) turned DDM away though the browser's extension passed the page's cookies
             "The site's bot check (Cloudflare) refused DDM, even with your browser's cookies for this page. Try again later, or from another browser."
         } else {
-            // i18n: the Download video window: the site's bot check (Cloudflare) turned yt-dlp away and no browser cookies were used
+            // i18n: the Download video window: the site's bot check (Cloudflare) turned DDM away and no browser cookies were used
             "The site's bot check (Cloudflare) refused DDM. If the page opens in your browser, choose that browser in Options → Sites Logins → Cookies for video sites and look the page up again, or use the Download video button over the video."
         }
     } else if lower.contains("drm") {
         // i18n: the Download video window: the page's video is copy-protected
         "This video is protected (DRM): no tool can save it."
     } else if lower.contains("unsupported url") {
-        // i18n: the Download video window: yt-dlp found no video on the page
+        // i18n: the Download video window: DDM found no video on the page
         "No video found on this page. Play the video, then use the Download video button over it."
     } else if lower.contains("sign in")
         || lower.contains("login")
         || lower.contains("private video")
     {
         if store.is_some() {
-            // i18n: the Download video window: the site asked for a sign-in although yt-dlp had the cookies of the browser chosen in Options; {browser} = its name
+            // i18n: the Download video window: the site asked for a sign-in although DDM had the cookies of the browser chosen in Options; {browser} = its name
             return named(
                 "The site wants you signed in, even with {browser}'s cookies. Sign in to it in {browser}, then look the page up again.",
             );
@@ -246,7 +246,7 @@ pub(crate) fn video_reason(lower: &str, signed_in: bool) -> Option<String> {
         // i18n: the Download video window and the browser's quality menu: a premiere or a live stream that hasn't started yet
         "This video hasn't started yet. Try again once it plays."
     } else if tools_outdated(lower) {
-        // i18n: the Download video window and the browser's quality menu: the site changed and DDM's video tools (yt-dlp) can't read the video yet, even after updating themselves
+        // i18n: the Download video window and the browser's quality menu: the site changed and DDM's video tools can't read the video yet, even after updating themselves
         "The site changed and DDM can't read this video yet. Try again later."
     } else if has(&[
         "video unavailable",

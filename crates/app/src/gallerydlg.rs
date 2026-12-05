@@ -82,8 +82,11 @@ impl GalleryDialog {
             self.looking = None;
             if let Err(e) = res {
                 self.error = Some(crate::i18n::fmt(
-                    crate::i18n::t("{what} could not be installed: {error}"),
-                    &[("what", "gallery-dl"), ("error", &e)],
+                    // i18n: in Download a gallery, the helper program DDM downloads for galleries couldn't be installed; {error} = why
+                    crate::i18n::t(
+                        "The helper program for galleries could not be installed: {error}",
+                    ),
+                    &[("error", &e)],
                 ));
             }
         }
@@ -98,7 +101,7 @@ impl GalleryDialog {
         let out = window(
             ctx,
             "gallery-page",
-            // i18n: window title: download an image gallery's files (gallery-dl)
+            // i18n: window title: download an image gallery's files
             "Download a gallery",
             [500.0, 214.0],
             false,
@@ -180,7 +183,8 @@ impl GalleryDialog {
             let slot: Slot<bool> = Arc::new(Mutex::new(None));
             let (out, tool, url, ctx) = (slot.clone(), t.clone(), page.clone(), ui.ctx().clone());
             std::thread::spawn(move || {
-                let res = mdm_tools::gallery::handles(&tool, &url).map_err(|e| e.to_string());
+                let res = mdm_tools::gallery::handles(&tool, &url)
+                    .map_err(|e| mdm_tools::words::own(&e.to_string()).into_owned());
                 *out.lock().unwrap() = Some(res);
                 ctx.request_repaint();
             });
@@ -202,7 +206,7 @@ impl GalleryDialog {
             text(&p, o.x + 31.0, line_y, msg, winui::TEXT());
         } else if known.is_some() && tool.is_none() {
             let msg = if can_install {
-                // i18n: in Download a gallery, before gallery-dl is installed
+                // i18n: in Download a gallery, before the gallery helper is installed
                 crate::i18n::t(
                     "Downloading galleries needs a free helper program (about 23 MB, checked against its signature).",
                 )
@@ -263,18 +267,18 @@ impl GalleryDialog {
             }
         } else if self.check.is_some() {
             crate::loading::spinner(ui, pos2(o.x + 18.0, line_y - 4.0), 6.0);
-            // i18n: in Download a gallery, while gallery-dl checks the address (offline)
+            // i18n: in Download a gallery, while DDM checks the address (offline)
             let msg = crate::i18n::t("Checking the address...");
             text(&p, o.x + 31.0, line_y, msg, winui::TEXT());
         } else if let Some((_, ok)) = self.checked.as_ref().filter(|(p, _)| *p == page) {
             let (msg, color) = if *ok {
-                // i18n: in Download a gallery: gallery-dl can read the address
+                // i18n: in Download a gallery: DDM can read the address
                 (
                     crate::i18n::t("DDM can download this gallery's files."),
                     winui::TEXT(),
                 )
             } else {
-                // i18n: in Download a gallery: gallery-dl has no way to read the address
+                // i18n: in Download a gallery: DDM has no way to read the address
                 (
                     crate::i18n::t(
                         "DDM can't read this address as a gallery. Add it as a file instead (Add URL).",

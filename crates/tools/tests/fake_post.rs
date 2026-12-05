@@ -235,7 +235,7 @@ fn checks(me: &Path) {
         carousel
             .notes
             .iter()
-            .any(|n| n.contains("gallery-dl isn't installed"))
+            .any(|n| n.contains("the gallery helper isn't installed"))
     );
 
     // Stopped (the window closed): nothing kept.

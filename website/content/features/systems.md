@@ -45,7 +45,7 @@ Pop!_OS, an `.rpm` for Fedora, openSUSE and RHEL, and a `.tar.gz` of the plain p
 or bad.
 
 There, DDM connects itself to your browsers at each start, has its tray icon, follows the
-system's light or dark look and uses the system's fonts and ffmpeg. The Mac app isn't notarized
+system's light or dark look and uses the system's fonts and media packages. The Mac app isn't notarized
 by Apple yet, so macOS asks before its first start: right-click it and choose **Open** (on
 macOS 15 and later, **System Settings → Privacy & Security → Open Anyway**). A `.deb` or `.rpm`
 update opens in the system's installer. A few parts work only on Windows, and the help says so

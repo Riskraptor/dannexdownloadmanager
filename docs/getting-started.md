@@ -117,8 +117,8 @@ You can change it at any time in **View → Language**. More in [Languages](lang
 
 ## The video tools
 
-DDM downloads videos with two free tools: **yt-dlp**, which finds the video on a page, and
-**ffmpeg**, which joins its picture and sound. They come with DDM, about 100 MB, and there is
+DDM downloads videos with two free helper programs: one finds the video on a page, the other
+joins its picture and sound. They come with DDM, about 100 MB, and there is
 nothing to click:
 
 - **Installed with the setup:** the setup got them while it installed.
@@ -127,9 +127,10 @@ nothing to click:
   next time you're online**). The status strip under the list says **Getting ready...** while
   they come. A video you ask for meanwhile waits and starts by itself once they are there.
 
-On Linux and macOS DDM uses the system's ffmpeg, and its yt-dlp when it has one. Already have
-yt-dlp or ffmpeg for another program? **Helpers...** in the video window uses it instead. More in
-[Videos](video.md#yt-dlp-and-ffmpeg).
+On Linux and macOS DDM joins picture and sound with the system's own package (install it with
+your system's package manager: DDM's note says which package when it is missing), and uses the
+system's video helper when it has one. Already have one of them for another program?
+**Helpers...** in the video window uses it instead. More in [Videos](video.md#the-video-tools).
 
 ## The main window
 

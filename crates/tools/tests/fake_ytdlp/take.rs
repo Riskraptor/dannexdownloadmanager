@@ -127,7 +127,11 @@ pub(super) fn take_checks(me: &Path) {
     let Err(e) = refused else {
         panic!("a part without ffmpeg was started")
     };
-    assert!(e.to_string().contains("needs ffmpeg"), "{e}");
+    assert!(
+        e.to_string()
+            .contains("needs the joining and converting helper"),
+        "{e}"
+    );
     assert!(!out.path().join("args.txt").exists());
 
     // A live broadcast from its start: `--live-from-start`, recorded until Stop, which keeps

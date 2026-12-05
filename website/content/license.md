@@ -45,14 +45,9 @@ Copyright © 2026 Riskraptor and contributors. Portions copyright © 2026 Ahmed 
 
 The full list, with the files each covers, is in [ATTRIBUTION.md]({{REPO}}/blob/main/ATTRIBUTION.md).
 
-## Tools DDM downloads when you ask
+## Helper programs DDM downloads when you ask
 
-| Tool | Used for | Licence |
-|---|---|---|
-| [yt-dlp](https://github.com/yt-dlp/yt-dlp) | Finding and downloading videos on web pages | Unlicense |
-| [FFmpeg](https://ffmpeg.org) (BtbN's builds) | Merging video and sound | LGPL 2.1 or later |
-
-They aren't included in DDM's downloads. DDM fetches them from their official releases on first use and checks them before they run.
+For video pages, for joining a video's picture and sound, and for image galleries, DDM uses free, open-source helper programs. They aren't included in DDM's downloads: DDM fetches them from their official releases on first use, checks them before they run, and each stays under its own licence.
 
 ## This website
 

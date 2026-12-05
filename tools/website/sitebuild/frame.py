@@ -576,7 +576,7 @@ SOFTWARE_LD = {
     "featureList": [
         "Up to 128 connections per download with dynamic re-splitting",
         "Crash-safe resume", "HTTP, HTTPS, FTP and FTPS", "BitTorrent and magnet links",
-        "Video downloads from web pages (yt-dlp)", "Browser extension for Chrome, Edge, Brave, Opera, Vivaldi and Firefox",
+        "Video downloads from web pages", "Browser extension for Chrome, Edge, Brave, Opera, Vivaldi and Firefox",
         "Queues and scheduler", "Speed limiter", "86 interface languages", "Portable mode",
         "Command line and automation API", "MCP server for AI assistants",
     ],
