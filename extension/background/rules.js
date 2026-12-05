@@ -53,10 +53,12 @@ function refreshRules() {
 
 // The rules asked again when older than `ms` (and not asked in that time): a page that loads
 // (PAGE_RULES_MS), the browser's window getting the focus back (FOCUS_RULES_MS: from DDM's Options,
-// where they may have changed). Once a minute otherwise, at a download (`currentRules`).
+// where they may have changed). Once a minute otherwise, at a download (`currentRules`). Never on
+// the open port (port.js): DDM says when they change, and they are asked then.
 const PAGE_RULES_MS = 15000;
 const FOCUS_RULES_MS = 5000;
 async function freshRules(ms) {
+  if (rulesLive()) return;
   const r = await storedRules();
   if ((!r || Date.now() - r.at > ms) && Date.now() - rulesAskedAt > ms) {
     rulesAskedAt = Date.now();
@@ -109,9 +111,14 @@ async function currentRules() {
   const r = await storedRules();
   const { why } = await readStatus();
   if (!r || (why && why !== "update-app")) return refreshRules();
-  if (Date.now() - r.at > 60000) refreshRules();
+  if (Date.now() - r.at > 60000 && !rulesLive()) refreshRules();
   return r;
 }
+
+// Options changed in DDM (the open port says so as it happens), or the port opened (again: they
+// may have changed while it was closed): asked now.
+onPortPush("rules", () => refreshRules());
+onPortOpen(() => refreshRules());
 
 function typePatterns(list) {
   return list

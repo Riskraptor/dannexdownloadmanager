@@ -2,7 +2,11 @@
 //!
 //! - Started by the browser: reads native messages (u32 LE length + JSON) from stdin, hands each
 //!   download to the running Dannex Download Manager over mdm-ipc (starting Dannex Download Manager if needed), answers
-//!   `{"ok": …}`. A download Options says to leave to the browser (file type, excluded site or
+//!   `{"ok": …}`. A message with an `id` comes on the extension's open port (`port`): the host
+//!   then stays for as long as the port is open, answers each message on its own thread with its
+//!   `id`, keeps one line open to the app (`link`, `mdm_ipc::session`), and passes on what the
+//!   app says by itself (`{"push": "rules" | "ask" | "bye"}`). A message without one is answered
+//!   as it always was (an older extension, Safari). A download Options says to leave to the browser (file type, excluded site or
 //!   address, browser, integration off: `mdm_ipc::capture`) is answered `{"ok": false}` without
 //!   starting anything, and the extension lets the browser have it. `{"rules": true}` asks for
 //!   the file types to offer: `{"ok": true, "types": "EXE ZIP …"}`, with the keys a click is
@@ -57,7 +61,9 @@ mod win32;
 mod answer;
 mod caller;
 mod deliver;
+mod link;
 mod menu;
+mod port;
 mod register;
 mod wire;
 

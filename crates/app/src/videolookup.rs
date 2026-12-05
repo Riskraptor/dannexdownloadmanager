@@ -591,9 +591,17 @@ impl Drop for Ended {
                 }
                 .to_string(),
             );
+            drop(found);
+            moved_on();
         }
         self.info.fail();
     }
+}
+
+/// A look-up's state changed: the browsers' hosts holding a question about one ask again now
+/// (mdm_ipc::session), instead of at their next asking.
+fn moved_on() {
+    mdm_ipc::session::push_lookup();
 }
 
 /// yt-dlp's look-up as `videodlg::look_up_kept` makes it: what it found, and its answer as it
@@ -641,6 +649,8 @@ fn take_fast(found: &Shared, direct: &Direct, f: Fast, merge: bool) -> bool {
             Found::Video(r.video(), r.choices(merge))
         }
     };
+    drop(found);
+    moved_on();
     true
 }
 
@@ -678,6 +688,8 @@ fn settle_with(
     let mut found = lock(found);
     if matches!(*found, Found::Looking) {
         *found = Found::of(res, merge);
+        drop(found);
+        moved_on();
     }
 }
 

@@ -44,6 +44,8 @@
 // media (real media from the lab: a sound with nothing to point at gets the button on its player's
 // bar, a file fetched in ranges is offered as a quality of its own, MediaKeys make it say Protected;
 // timed),
+// line (the open line timed: the button's question, a hand-off and a look-up's progress question,
+// each by itself as before and on the extension's open port to the host),
 // sites (real sites, only with E2E_SITES=all or some names: each played once, timed, one choice
 // downloaded; target/e2e/sites.jsonl).
 //
@@ -83,7 +85,7 @@
 // The run's parts are in e2e/, by job: base (paths, ports, the browsers looked for, processes,
 // the browsers' protocols), chromium and firefox (the drivers), app (the test instance, another
 // DDM), windows (its windows through UI Automation), button, feeds, options, sites and proxy (what
-// the cases share), cases/ (the cases, in four groups), host (the registration put back), run.
+// the cases share), cases/ (the cases, by group), host (the registration put back), run.
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { run } from "./e2e/run.mjs";

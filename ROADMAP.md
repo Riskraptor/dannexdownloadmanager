@@ -187,6 +187,9 @@ These ship in a later version, when they're ready.
   picture; pairs with your computers by QR code, sends them links and videos from any app's
   Share, and saves the files they send; reaches them from anywhere, searches their torrents,
   sends them files and plays their videos; a widget, a Quick Settings tile, updates from GitHub
+- ✅ The browser talks to DDM over one open line: the button over videos and downloads answer
+  faster, a change in Options reaches open pages at once, and Refresh download address tries the
+  link again with the browser's cookies for it now, for a sign-in that ran out mid-download
 
 ### Being built
 

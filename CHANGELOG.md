@@ -3,6 +3,16 @@
 Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 `.github/workflows/release.yml`).
 
+## [Unreleased]
+
+### Browser integration
+
+- **The browser talks to DDM over one open line:** buttons and downloads answer faster, and a
+  change in Options reaches the pages you have open at once.
+- **A sign-in that ran out mid-download:** Refresh download address asks the browser the download
+  came from for its cookies for the site now, and goes on with the same link when that's all it
+  needed.
+
 ## [2.2.0] - 2026-12-04
 
 ### Dannex for Android

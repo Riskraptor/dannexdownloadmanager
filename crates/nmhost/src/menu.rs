@@ -192,10 +192,13 @@ pub(super) fn quality_menu(
         win32::allow_foreground(pid);
     }
     let token = cmd.video_poll.clone().unwrap_or_default();
-    let ask_app = || menu_answer(ask, mdm_ipc::request_checked(&cmd), &token);
-    let answer = match ask {
-        MenuAsk::Poll => until_settled(ask_app, POLL_WAIT, POLL_EVERY),
-        MenuAsk::Lookup | MenuAsk::Pick | MenuAsk::Cancel => ask_app(),
+    let ask_app = || menu_answer(ask, link::request_checked(&cmd), &token);
+    let answer = match (ask, link::lookups()) {
+        // On an open line the app says when a look-up moves on: asked again then, not every
+        // 25 ms.
+        (MenuAsk::Poll, Some(line)) => line.until_settled(ask_app, POLL_WAIT),
+        (MenuAsk::Poll, None) => until_settled(ask_app, POLL_WAIT, POLL_EVERY),
+        (MenuAsk::Lookup | MenuAsk::Pick | MenuAsk::Cancel, _) => ask_app(),
     };
     // A look-up asked ahead that didn't start (another one runs) isn't worth a line.
     if let Some(l) = &cmd.video_lookup

@@ -7,11 +7,25 @@
 // menu. The app decides through the native host, from Options as saved now; its answer for a
 // site is kept a few seconds (the page's frames ask together, and each page asks again when its
 // answer is older: video.js ASK_MS), so a change in Options reaches the pages already open
-// (#532: it was kept a minute, and by the page for good). A failure to reach it isn't kept.
-// `top`: the tab's address, when the frame asking is another page's (a player embedded from
-// another site): the button stays off there too when the tab's site is listed.
+// (#532: it was kept a minute, and by the page for good). On the open port (port.js) DDM says
+// when Options change: an answer is kept until then (PANEL_LIVE_MS at most), and each page's
+// question is answered here. A failure to reach it isn't kept. `top`: the tab's address, when the
+// frame asking is another page's (a player embedded from another site): the button stays off
+// there too when the tab's site is listed.
 const PANEL_KEEP_MS = 5000;
+const PANEL_LIVE_MS = 10 * 60000;
+const PANEL_KEPT_MAX = 500;
 const panelCache = new Map();
+// A site hidden from the button's menu stays hidden here until DDM has it (PANEL_KEEP_MS).
+function keptPanels() {
+  const now = Date.now();
+  for (const [k, v] of panelCache) if (now - v.at > (v.hidden || !rulesLive() ? PANEL_KEEP_MS : PANEL_LIVE_MS)) panelCache.delete(k);
+}
+function forgetPanels() {
+  for (const [k, v] of panelCache) if (!v.hidden) panelCache.delete(k);
+}
+onPortPush("rules", forgetPanels);
+onPortOpen(forgetPanels);
 // Download panels (Options): over videos, over sound players, not on media shorter than
 // `minSeconds` (0: any), its first corner. A host before them says none: as before.
 const PANEL_CORNERS = ["top-right", "top-left", "bottom-left", "bottom-right"];
@@ -30,13 +44,14 @@ async function panelOn(page, top) {
   const site = new URL(page).hostname;
   const tabSite = top ? new URL(top).hostname : "";
   const key = tabSite && tabSite !== site ? `${site} ${tabSite}` : site;
-  forget(panelCache, PANEL_KEEP_MS);
+  keptPanels();
   if (panelCache.get(site)?.hidden) return { on: false };
   const kept = panelCache.get(key);
   if (kept) return kept.answer;
   const reply = await native({ panel: true, url: page, ...(key !== site ? { referrer: top } : {}) });
   const answer = reply.ok ? { on: true, ...panelLook(reply.panel) } : { on: false };
   if (reply.ok || !reply.why) panelCache.set(key, { answer, at: Date.now() });
+  if (panelCache.size > PANEL_KEPT_MAX) panelCache.delete(panelCache.keys().next().value);
   return answer;
 }
 

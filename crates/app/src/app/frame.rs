@@ -321,6 +321,8 @@ impl App {
                 }
             }
         }
+        // A change in Options for the browsers goes to their open lines at once.
+        self.push_browser_rules();
         if handled {
             ctx.request_ui_pass(egui::ViewportId::ROOT);
             // The pass that opens its window now, the main window in the notification area too

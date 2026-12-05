@@ -17,6 +17,21 @@ const PAGE_MAX: usize = 4 * 1024 * 1024;
 /// The page's links looked at, at most (each costs a request).
 const LOOKS: usize = 6;
 
+/// `download` asked again with `headers` (the browser's cookies for it now): what its server
+/// says, when it is still `wait`'s file. A link that stopped answering only because its session
+/// ran out (a sign-in's cookies expired mid-download) goes on with the browser's fresh ones.
+pub async fn same_link(
+    download: Url,
+    wait: Known,
+    headers: HeaderMap,
+    opts: mdm_engine::Options,
+) -> Option<Probed> {
+    let found = super::probe(download, headers, opts).await.ok()?;
+    let seen = found.seen(None);
+    let one = std::slice::from_ref(&wait);
+    matches!(matching::verdict(one, &seen, None), super::Verdict::Take(_)).then_some(found)
+}
+
 /// Look on `page` for a new link to `wait`'s file. `download` is its address now (the cookies
 /// in `headers` are its site's: sent to the page only on the same site, as a browser would);
 /// `opts` its request's. The new link and what its look found, or None.

@@ -2,11 +2,12 @@
 //! advanced browser integration", the browsers to capture from, the keys a click is held with,
 //! the right-click items and the button over videos) and Options → File types (the types to
 //! take, the sites and addresses to leave alone). One implementation for the app and
-//! the native messaging host: the host reads the app's saved settings at every hand-off (so a
-//! change applies at once) and answers "not taken" for the rest, and the extension then lets the
-//! browser download it (extension/background.js).
+//! the native messaging host: the host goes by the rules the app pushes on its open line (sent
+//! as they change, `crate::session`), or reads the app's saved settings at every hand-off (an
+//! older app, or a message by itself), so a change applies at once; it answers "not taken" for
+//! the rest, and the extension then lets the browser download it (extension/background.js).
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 /// Options → File types defaults: IDM 6.42's; TORRENT (a .torrent the browser hands over opens
 /// Add torrent, #39); and today's installers, packages and archives (macOS DMG and PKG, Linux
@@ -44,7 +45,7 @@ pub fn upgraded_types(saved: &str) -> Option<&'static str> {
 pub const DEFAULT_EXCLUDED_SITES: &str = "*.update.microsoft.com download.windowsupdate.com *.download.windowsupdate.com siteseal.thawte.com ecom.cimetz.com *.voice2page.com";
 
 /// The capture settings, named as the app saves them (`Settings` in downloads.json).
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
 #[serde(default)]
 pub struct CaptureRules {
     pub advanced_integration: bool,

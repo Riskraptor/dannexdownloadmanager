@@ -13,6 +13,7 @@ import { PLAYER_CASES } from "./cases/players.mjs";
 import { MEDIA_CASES } from "./cases/media.mjs";
 import { EXTENSION_CASES } from "./cases/extension.mjs";
 import { STREAM_CASES } from "./cases/streams.mjs";
+import { LINE_CASES } from "./cases/line.mjs";
 import { HOST, regSnapshot, regRestore, testHost } from "./host.mjs";
 
 // Known product bugs: a case listed here still runs, and its failure is reported as BUG (with
@@ -22,7 +23,7 @@ import { HOST, regSnapshot, regRestore, testHost } from "./host.mjs";
 const KNOWN_BUGS = {};
 
 // Every case, in the order they run.
-const CASES = { ...DOWNLOAD_CASES, ...PLAYER_CASES, ...MEDIA_CASES, ...STREAM_CASES, ...EXTENSION_CASES };
+const CASES = { ...DOWNLOAD_CASES, ...PLAYER_CASES, ...MEDIA_CASES, ...STREAM_CASES, ...LINE_CASES, ...EXTENSION_CASES };
 
 export async function run() {
   const args = process.argv.slice(2);

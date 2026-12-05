@@ -115,7 +115,8 @@ fn gated_server(token: &str, gate: Option<Gate>) -> (u16, std::sync::mpsc::Recei
     let port = l.local_addr().unwrap().port();
     let (tx, rx) = std::sync::mpsc::channel();
     let token = token.to_owned();
-    std::thread::spawn(move || accept_loop(l, token, tx, || {}, gate));
+    let hub = std::sync::Arc::new(session::Hub::default());
+    std::thread::spawn(move || accept_loop(l, token, tx, || {}, gate, hub));
     (port, rx)
 }
 

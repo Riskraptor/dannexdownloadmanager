@@ -18,6 +18,7 @@ const AREAS = [
   "video-menu",
   "proxy",
   "refusals",
+  "port",
   "page-scripts",
   "options-general",
   "status-page",
