@@ -356,7 +356,8 @@ person who reported it can make.
 
 - 🔍 A 10-second freeze of the window after a night left open: the full report shows the
   graphics card's driver not answering while the display woke, not DDM. Its reports now say so,
-  and DDM does less while hidden; to watch for again
+  and DDM no longer builds or draws its main window while hidden (the graphics card is left
+  alone there); to watch for again
 
 ## Planned
 
