@@ -23,6 +23,7 @@ mod assets;
 mod files;
 mod offered;
 mod outbox;
+mod reach;
 mod search;
 mod shared;
 mod uploads;
@@ -106,6 +107,7 @@ fn pages(state: Arc<State>) -> Router {
         .route("/api/sent/done", post(offered::done))
         .route("/api/file/{id}", get(files::file))
         .route("/api/node", post(node))
+        .route("/api/reach", get(reach::reach))
         .route("/api/upload", post(uploads::start))
         .route(
             "/api/upload/{id}",
@@ -492,20 +494,13 @@ struct NodeBody {
 }
 
 /// A paired device gives its iroh NodeId (one paired before reach, or with a new one): it
-/// reaches this DDM from any network from now on. Answered with this DDM's own.
+/// reaches this DDM from any network from now on. Answered with this DDM's own, and where it is
+/// found now (reach::info).
 async fn node(s: S, Paired(id): Paired, axum::Json(b): axum::Json<NodeBody>) -> Response {
     if !s.inner.devices.lock().unwrap().set_node(&id, &b.node) {
         return error(StatusCode::BAD_REQUEST, "bad-node");
     }
-    let own = s
-        .inner
-        .reach
-        .lock()
-        .unwrap()
-        .running
-        .as_ref()
-        .map(|r| r.node_id());
-    json(serde_json::json!({ "node": own }).to_string())
+    json(reach::info(&s.inner).to_string())
 }
 
 /// The device unpairs itself (the page's Forget this device).

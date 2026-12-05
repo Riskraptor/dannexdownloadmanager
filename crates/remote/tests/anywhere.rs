@@ -113,7 +113,7 @@ fn a_paired_phone_uses_the_api_from_anywhere() {
         });
     let (remote, base, _seen, _d) = start_answering(&rt, answers);
     rt.block_on(async {
-        let (map, _url, _relay) = mdm_reach::iroh::test_utils::run_relay_server()
+        let (map, url, _relay) = mdm_reach::iroh::test_utils::run_relay_server()
             .await
             .unwrap();
         remote.set_reach(mdm_remote::reach::Settings {
@@ -150,6 +150,24 @@ fn a_paired_phone_uses_the_api_from_anywhere() {
         assert_eq!(r["node"], node, "the pairing's answer names DDM's node");
         let token = r["token"].as_str().unwrap().to_owned();
         let ca = remote.authority().unwrap();
+        // Where DDM is found now, told to the paired phone itself (no lookup needed to dial).
+        let where_: serde_json::Value = c
+            .get(format!("{base}api/reach"))
+            .bearer_auth(&token)
+            .send()
+            .await
+            .unwrap()
+            .json()
+            .await
+            .unwrap();
+        assert_eq!(where_["node"], node);
+        assert_eq!(where_["relay"], url.to_string());
+        assert!(
+            where_["addrs"].is_array() && where_["home"].is_array(),
+            "{where_}"
+        );
+        let anyone = c.get(format!("{base}api/reach")).send().await.unwrap();
+        assert_eq!(anyone.status(), 401, "paired devices only");
         // Away: through the relay alone.
         let phone = mdm_reach::client(phone_key, &config(map.clone()))
             .await

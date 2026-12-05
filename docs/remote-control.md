@@ -239,7 +239,8 @@ device got when it paired (`Authorization: Bearer …`):
 | `GET /api/file/{id}` | A download's file (`id` as `/api/list` gives it), to play or save |
 | `POST /api/share` `{"title","text","url","quality","category","start"}` | What another app shared: DDM finds the link in it and adds it (`{"id"}`); a video's page or a post without `quality` answers `{"video": true}`; a post DDM looks up by itself answers `{"pending": true, "post": true, "look"}` |
 | `GET /api/share/{look}` | What DDM found in that post: a `PostLook` |
-| `POST /api/node` `{"node"}` | The device's iroh NodeId, for reach from anywhere: `{"node"}` DDM's own |
+| `POST /api/node` `{"node"}` | The device's iroh NodeId, for reach from anywhere: answered as `GET /api/reach` |
+| `GET /api/reach` | Where DDM is found now: `{"node","relay","addrs","home"}` (below) |
 | `POST /api/upload` `{"name","size","mime","folder","batch","batch_files","sha256"}` | Sends the computer a file: an `UploadStatus` (the last four optional) |
 | `PUT /api/upload/{id}` | A piece of it (`Content-Range: bytes a-b/size`), any order |
 | `GET /api/upload/{id}`, `DELETE` | What came (`have`); cancels |
@@ -323,8 +324,16 @@ closes, DDM says the phone is away since then.
   lowercase hex of its public key (64 digits).
 - **Where the phone learns it**: the pairing link and QR code (`#pair=CODE&ca=SHA256&node=NODEID`),
   `POST /api/pair`'s answer (`node`), `POST /api/node`'s answer, and DDM's mDNS TXT records
-  (`node=`). The NodeId alone is enough to dial: DDM publishes where it is reached (iroh's DNS
-  address lookup, number 0's).
+  (`node=`). The NodeId alone is enough to dial while iroh's DNS address lookup (number 0's)
+  holds DDM's relay, which DDM publishes there; that publishing can fail for hours on a lossy
+  network, so a paired device asks DDM itself as well:
+- **Where DDM is found now** (`GET /api/reach`, and `POST /api/node`'s answer): `node` (null
+  while reach is off), `relay` (its relay's `https://` address, or null), `addrs` (iroh's direct
+  addresses, `ip:port`: the local network's and the public ones it found) and `home` (the remote
+  control's own addresses on the local network, `ip:port`). The phone keeps them and dials the
+  whole address (straight to the computer from the first packet when a direct path is there,
+  the relay at once otherwise, no lookup), and at home tries `home` when the address it kept
+  doesn't answer. Paired devices only: none of it is published.
 - **The phone's own NodeId**: sent when pairing (`POST /api/pair` `{"code","name","node"}`) or
   later, over the home network or from anywhere once known (`POST /api/node` `{"node"}`, with
   the device's token). Only NodeIds of paired devices are let in: any other connection is closed
