@@ -28,6 +28,12 @@ fn every_quality_starts() {
         .ok()
         .and_then(|s| s.parse().ok())
         .unwrap_or(20);
+    // DDM's log as it goes (its "start time:" lines), beside the results.
+    let _ = tracing_subscriber::fmt()
+        .with_env_filter("mdm_tools=info")
+        .with_writer(std::io::stderr)
+        .with_timer(tracing_subscriber::fmt::time::uptime())
+        .try_init();
     let rt = tokio::runtime::Runtime::new().unwrap();
     let engine = mdm_tools::streams::Engine {
         handle: rt.handle().clone(),
@@ -76,6 +82,7 @@ fn every_quality_starts() {
                 merge: true,
             };
             let asked = Instant::now();
+            let asked_at = std::time::SystemTime::now();
             let job = VideoJob::start_with(
                 Path::new(&exe),
                 url,
@@ -108,13 +115,21 @@ fn every_quality_starts() {
                 std::thread::sleep(Duration::from_millis(5));
             };
             job.stop();
+            let ok = first.is_some() && !matches!(p.state, State::Failed(_));
+            // Everything its log said when it was slow or failed, each with its time; else what
+            // it said of a server.
+            let slow = !ok || first.is_some_and(|f| f > Duration::from_secs(2));
             let servers: Vec<String> = p
                 .events
                 .iter()
-                .map(|(_, t)| t.clone())
-                .filter(|t| t.contains("server") || t.contains("came") || t.contains("retrying"))
+                .filter(|(_, t)| {
+                    slow || t.contains("server") || t.contains("came") || t.contains("retrying")
+                })
+                .map(|(at, t)| {
+                    let ms = at.duration_since(asked_at).unwrap_or_default().as_millis();
+                    format!("{ms:>6} ms {t}")
+                })
                 .collect();
-            let ok = first.is_some() && !matches!(p.state, State::Failed(_));
             println!(
                 "  {:>10} {:<70} first byte {:>6} ms, {:>5} MB in, {} connections{}{}",
                 c.key().unwrap_or_default(),

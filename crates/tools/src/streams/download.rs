@@ -29,13 +29,57 @@ fn stall_limit() -> Duration {
 /// counts as the server's silence again.
 const ASKING: Duration = Duration::from_secs(90);
 
+/// How long a stream waits for its first byte before the next server the site lists for it is
+/// asked whether it answers: when it does, at once, the stream goes there (a cache that hangs
+/// costs seconds, not [`stall_limit`]). A working server's first byte comes in 0.1 to 0.9 s
+/// (YouTube, measured 2026-12-06).
+const HEDGE: Duration = Duration::from_secs(2);
+
+/// How long that server has to answer.
+const PROBE: Duration = Duration::from_secs(2);
+
+/// How long a stream's last address (no other server left, a fresh address asked already) may
+/// stay silent before the download fails: a slow server is given longer than a swap needs.
+fn last_limit() -> Duration {
+    stall_limit() * 4
+}
+
+/// How long a stream's try waits for bytes, and the address that may stand in for it.
+struct Wait<'a> {
+    limit: Duration,
+    /// The stream's address on the next server the site lists for it.
+    hedge: Option<&'a Url>,
+}
+
+/// Whether `url` answers a stream's request (`headers`, its first byte) within [`PROBE`].
+fn answers(engine: &Engine, url: &Url, headers: &[(String, String)]) -> bool {
+    let mut asked = header_map(headers);
+    asked.insert(
+        reqwest::header::RANGE,
+        HeaderValue::from_static("bytes=0-0"),
+    );
+    // The client is made inside the engine's runtime, as its connections need.
+    engine.handle.block_on(async {
+        let Ok(client) = mdm_engine::http_client(&engine.opts, url) else {
+            return false;
+        };
+        let sent = client.get(url.clone()).headers(asked).send();
+        tokio::time::timeout(PROBE, sent)
+            .await
+            .ok()
+            .and_then(Result::ok)
+            .is_some_and(|r| r.status().is_success())
+    })
+}
+
 /// How following a stream's engine download ended.
 enum Followed {
     Ended(DlState),
-    /// Nothing came from its address for [`stall_limit`]: the download is cancelled. `got`:
-    /// bytes came from it before it went quiet.
+    /// Nothing came from its address in time: the download is cancelled. `got`: bytes came
+    /// from it before it went quiet; `early`: the server standing in for it answers ([`HEDGE`]).
     Stalled {
         got: bool,
+        early: bool,
     },
 }
 
@@ -94,21 +138,37 @@ pub fn fetch(
             .collect();
         let mut relinked = false;
         loop {
+            let next = crate::servers::alternatives_of(&stream.url)
+                .into_iter()
+                .find(|a| !tried.contains(a));
+            let limit = if next.is_none() && relinked {
+                last_limit()
+            } else {
+                stall_limit()
+            };
+            let hedge = next.and_then(|alt| {
+                let mut u = stream.url.clone();
+                u.set_host(Some(&alt)).ok().map(|()| u)
+            });
+            let wait = Wait {
+                limit,
+                hedge: hedge.as_ref(),
+            };
             let ended = fetch_file(
-                plan, i, &stream, &mut known, engine, page, relink, current, report,
+                plan, i, &stream, &mut known, engine, page, relink, current, report, wait,
             );
-            let got = match ended {
+            let (got, early) = match ended {
                 Ok(()) => break,
                 Err(Ended::Other(out)) => return out,
                 Err(Ended::Stalled { .. }) if report.stopped() => return Fetched::Stopped,
-                Err(Ended::Stalled { got }) => got,
+                Err(Ended::Stalled { got, early }) => (got, early),
             };
             // What the engine began without keeping a state of it goes; a state is gone on from.
             if !mdm_engine::state::state_path(&s.path).exists() {
                 mdm_engine::naming::remove_files_of(&s.path);
             }
             let host = stream.url.host_str().unwrap_or("?").to_owned();
-            let secs = stall_limit().as_secs_f32();
+            let secs = if early { HEDGE } else { limit }.as_secs_f32();
             let alternatives = crate::servers::alternatives_of(&stream.url);
             // Bytes came before it went quiet: every server is worth asking again.
             if got {
@@ -121,7 +181,7 @@ pub fn fetch(
                 crate::servers::alive(&host)
                     || alternatives.iter().any(|a| crate::servers::alive(a))
             };
-            if !up() {
+            if !early && !up() {
                 report.note(format!(
                     "{}{host} can't be reached; waiting for the network to come back",
                     plan.label(i)
@@ -150,7 +210,12 @@ pub fn fetch(
             if let Some(alt) = alt
                 && stream.url.set_host(Some(&alt)).is_ok()
             {
-                report.note(format!("{}{quiet}; asking {alt} instead", plan.label(i)));
+                let asking = if early {
+                    format!("{alt} answers; going there")
+                } else {
+                    format!("asking {alt} instead")
+                };
+                report.note(format!("{}{quiet}; {asking}", plan.label(i)));
                 tried.push(alt.clone());
                 instead.retain(|(h, _)| *h != host);
                 instead.push((host, alt));
@@ -158,8 +223,8 @@ pub fn fetch(
             }
             if relinked {
                 return Fetched::Failed(format!(
-                    "the media server {host} sent nothing in {secs:.0} s, nor did the others \
-                     offered for this stream"
+                    "the media server {host} sent nothing in {secs:.0} s, nor did the other \
+                     addresses tried for this stream"
                 ));
             }
             relinked = true;
@@ -193,14 +258,16 @@ pub fn fetch(
 
 /// How a stream's download ended short of its file.
 enum Ended {
-    /// Nothing came from its address in time (`got`: after some bytes did).
+    /// Nothing came from its address in time ([`Followed::Stalled`]).
     Stalled {
         got: bool,
+        early: bool,
     },
     Other(Fetched),
 }
 
-/// Stream `i` of `plan` (`s`: its address now) downloaded by the engine into its file.
+/// Stream `i` of `plan` (`s`: its address now) downloaded by the engine into its file, as long
+/// as bytes come (`wait`).
 #[allow(clippy::too_many_arguments)]
 fn fetch_file(
     plan: &Plan,
@@ -212,6 +279,7 @@ fn fetch_file(
     relink: &Relink,
     current: &Current,
     report: &dyn Report,
+    wait: Wait<'_>,
 ) -> Result<(), Ended> {
     let state = mdm_engine::state::state_path(&s.path);
     let chunk = match &s.kind {
@@ -258,12 +326,14 @@ fn fetch_file(
     };
     current.busy.store(true, Ordering::Release);
     *current.dl.lock().unwrap() = Some(dl);
-    let followed = follow(plan, i, known, current, report);
+    let probe = wait.hedge.map(|u| move || answers(engine, u, &s.headers));
+    let hedge = probe.as_ref().map(|p| p as &dyn Fn() -> bool);
+    let followed = follow(plan, i, known, current, report, wait.limit, hedge);
     let dl = current.dl.lock().unwrap().take();
     let out = dl.map(|dl| engine.handle.block_on(dl.wait()));
     current.busy.store(false, Ordering::Release);
     let ended = match followed {
-        Followed::Stalled { got } => return Err(Ended::Stalled { got }),
+        Followed::Stalled { got, early } => return Err(Ended::Stalled { got, early }),
         Followed::Ended(e) => e,
     };
     match (ended, out) {
@@ -297,13 +367,16 @@ fn fresh(page: &Url, s: &Stream, opts: mdm_engine::Options) -> Download {
 
 /// Follow stream `i`'s engine download until it ends, reporting the whole choice's progress;
 /// Stop cancels it. Its state at the end; stalled (and cancelled) when not one byte came for
-/// [`stall_limit`], since it began or since the last one.
+/// `limit`, since it began or since the last one, or none came in [`HEDGE`] while `hedge` says
+/// the server standing in for it answers.
 fn follow(
     plan: &Plan,
     i: usize,
     known: &mut [Option<u64>],
     current: &Current,
     report: &dyn Report,
+    limit: Duration,
+    hedge: Option<&dyn Fn() -> bool>,
 ) -> Followed {
     let mut seen = 0u64;
     let mut cancelled = false;
@@ -314,6 +387,7 @@ fn follow(
     // What it had at the last look (a resumed stream's earlier bytes are none of this address').
     let mut had: Option<u64> = None;
     let mut got = false;
+    let mut hedged = hedge.is_none();
     loop {
         let Some(s) = current.dl.lock().unwrap().as_ref().map(Download::snapshot) else {
             return Followed::Ended(DlState::Failed);
@@ -366,9 +440,29 @@ fn follow(
         let receiving = matches!(s.state, DlState::Probing | DlState::Downloading)
             && !s.size.is_some_and(|n| s.downloaded >= n);
         let looking = asking.is_some_and(|t| t.elapsed() < ASKING);
-        if !cancelled && receiving && !looking && quiet.elapsed() >= stall_limit() {
+        let waiting = !cancelled && receiving && !looking;
+        if waiting && !got && !hedged && quiet.elapsed() >= HEDGE {
+            hedged = true;
+            if hedge.is_some_and(|answers| answers()) {
+                // Still nothing after the question (it took a moment): the stream goes there.
+                let now = current
+                    .dl
+                    .lock()
+                    .unwrap()
+                    .as_ref()
+                    .map(|d| d.snapshot().downloaded);
+                if now == Some(s.downloaded) {
+                    current.cancel();
+                    return Followed::Stalled {
+                        got: false,
+                        early: true,
+                    };
+                }
+            }
+        }
+        if waiting && quiet.elapsed() >= limit {
             current.cancel();
-            return Followed::Stalled { got };
+            return Followed::Stalled { got, early: false };
         }
         // Looked at often until the first bytes, so the window shows them as they come.
         let pace = if got { 200 } else { 20 };

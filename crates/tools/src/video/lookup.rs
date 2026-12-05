@@ -332,18 +332,47 @@ pub(super) fn moved(
     dead: &std::collections::BTreeSet<String>,
     reroute: bool,
 ) -> servers::Rerouted {
-    let checks = *servers::CHECKS.read().unwrap_or_else(|e| e.into_inner());
-    if let (true, Some((alive, serves))) = (reroute, checks) {
-        servers::reroute(info, |h| !dead.contains(h) && alive(h), |l, _| serves(l))
-    } else if reroute {
-        let prober = servers::Prober::new();
-        servers::reroute(
-            info,
-            |h| !dead.contains(h) && servers::reachable(h),
-            |l, h| prober.serves(l, h),
-        )
+    if reroute {
+        move_links(info, dead, None)
     } else {
         servers::Rerouted::default()
+    }
+}
+
+/// [`moved`] for the formats `ids` only (the choice's streams, found on a dead server beside the
+/// download): the page's other streams aren't asked, the move takes a moment.
+pub(super) fn moved_only(
+    info: &mut serde_json::Value,
+    dead: &std::collections::BTreeSet<String>,
+    ids: &std::collections::BTreeSet<String>,
+) -> servers::Rerouted {
+    move_links(info, dead, Some(ids))
+}
+
+fn move_links(
+    info: &mut serde_json::Value,
+    dead: &std::collections::BTreeSet<String>,
+    only: Option<&std::collections::BTreeSet<String>>,
+) -> servers::Rerouted {
+    let reroute =
+        |info: &mut serde_json::Value,
+         alive: &(dyn Fn(&str) -> bool + Sync),
+         serves: &dyn Fn(&str, &std::collections::BTreeMap<String, String>) -> bool| {
+            match only {
+                Some(ids) => servers::reroute_only(info, ids, alive, serves),
+                None => servers::reroute(info, alive, serves),
+            }
+        };
+    let checks = *servers::CHECKS.read().unwrap_or_else(|e| e.into_inner());
+    if let Some((alive, serves)) = checks {
+        reroute(info, &|h| !dead.contains(h) && alive(h), &|l, _| serves(l))
+    } else {
+        let prober = servers::Prober::new();
+        reroute(
+            info,
+            &|h| !dead.contains(h) && servers::reachable(h),
+            &|l, h| prober.serves(l, h),
+        )
     }
 }
 

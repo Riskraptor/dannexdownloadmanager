@@ -13,8 +13,8 @@ changes are in [CHANGELOG.md](CHANGELOG.md). Ideas and bug reports are welcome i
 - ✅ Videos start at once: DDM chooses the formats from the page it read (no helper run between
   the pick and the first bytes), joins a picture and its sound itself, checks the media servers
   beside the download, and leaves a server that sends nothing for another the site lists
-- ✅ No video stuck on "Connecting...": a server that goes quiet, at the start or midway, is left
-  after 8 s for another, then a fresh address, keeping what came; a gone network is waited for
+- ✅ No video stuck on "Connecting...": a server that sends nothing is left within 2 s for another
+  that answers (8 s midway, keeping what came), then a fresh address; a gone network is waited for
 - ✅ Every quality of the video menu downloads, falling back to the nearest one below when the
   servers this computer reaches don't offer it
 

@@ -189,7 +189,10 @@ impl ByEngine {
                     );
                 }
                 dead.extend(gone);
-                let changed = moved(info, dead, true);
+                // The choice's streams only: the page's other ones aren't asked (one by one,
+                // they took seconds before the download went on).
+                let ids = plan.streams.iter().map(|s| s.format_id.clone()).collect();
+                let changed = moved_only(info, dead, &ids);
                 say_moved(progress, &changed);
                 file.changed();
                 rerouted = true;

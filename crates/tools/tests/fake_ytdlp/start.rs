@@ -363,8 +363,9 @@ pub(super) fn start_checks(me: &Path) {
     );
     assert_eq!(runs(tools.path()).len(), 1, "one look-up, no other run");
 
-    // A server that takes the connection and sends nothing (an ISP's cache that hangs): the
-    // stream is asked of the other server listed for it, not the same one for minutes.
+    // A server that takes the connection and sends nothing (an ISP's cache that hangs): once
+    // the other server listed for it answers, the stream goes there, in seconds, not after
+    // minutes on the same one.
     let hang = std::net::TcpListener::bind(("127.0.0.2", port)).expect("a listener that hangs");
     let held = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
     {
@@ -375,7 +376,6 @@ pub(super) fn start_checks(me: &Path) {
             }
         });
     }
-    mdm_tools::streams::stall_after(Duration::from_millis(1500));
     let (tools, out) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
     std::fs::write(
         tools.path().join("page.json"),
@@ -384,7 +384,7 @@ pub(super) fn start_checks(me: &Path) {
     .unwrap();
     let asked = Instant::now();
     let job = start(tools.path(), out.path(), "b", None, engine(4, fast));
-    let (p, _, _) = wait(&job, asked);
+    let (p, first, _) = wait(&job, asked);
     let log = log_of(&p);
     assert!(matches!(p.state, State::Done(_)), "{:?}: {log:?}", p.state);
     assert!(
@@ -394,13 +394,20 @@ pub(super) fn start_checks(me: &Path) {
     );
     assert!(
         log.iter().any(|t| t
-            == "nothing came from rr1---sn-hang.googlevideo.com in 2 s; asking rr1---sn-alive.googlevideo.com instead"),
+            == "nothing came from rr1---sn-hang.googlevideo.com in 2 s; rr1---sn-alive.googlevideo.com answers; going there"),
         "{log:?}"
     );
+    let first = first.expect("bytes came");
+    assert!(first < Duration::from_secs(5), "{first:?}: {log:?}");
     println!(
-        "fake_ytdlp: a hanging server left for its alternative, done in {} ms",
+        "fake_ytdlp: a hanging server left for its alternative: first byte {} ms after the \
+         pick, done in {} ms",
+        first.as_millis(),
         asked.elapsed().as_millis()
     );
+
+    // Shorter waits from here on (each case waits for silence to end).
+    mdm_tools::streams::stall_after(Duration::from_millis(1500));
 
     // A server that sends half the stream and then nothing more (its connections kept open):
     // the stream goes on from another server listed for it, from where it was, not over again.

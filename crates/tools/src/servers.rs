@@ -226,6 +226,26 @@ pub fn reroute(
     alive: impl Fn(&str) -> bool + Sync,
     serves: impl Fn(&str, &BTreeMap<String, String>) -> bool,
 ) -> Rerouted {
+    reroute_in(info, None, alive, serves)
+}
+
+/// [`reroute`] for the formats `only` names (a choice's streams): the others stay as they are,
+/// none of them asked (each ask takes a request; a page lists some 30 streams).
+pub fn reroute_only(
+    info: &mut Value,
+    only: &BTreeSet<String>,
+    alive: impl Fn(&str) -> bool + Sync,
+    serves: impl Fn(&str, &BTreeMap<String, String>) -> bool,
+) -> Rerouted {
+    reroute_in(info, Some(only), alive, serves)
+}
+
+fn reroute_in(
+    info: &mut Value,
+    only: Option<&BTreeSet<String>>,
+    alive: impl Fn(&str) -> bool + Sync,
+    serves: impl Fn(&str, &BTreeMap<String, String>) -> bool,
+) -> Rerouted {
     // Media hosts with an `mn` list, and one link of each (for its alternatives).
     let mut links: BTreeMap<String, Url> = BTreeMap::new();
     strings_mut(info, &mut |s| {
@@ -276,6 +296,10 @@ pub fn reroute(
         .iter()
         .enumerate()
         .filter_map(|(i, f)| {
+            let id = f.get("format_id").and_then(Value::as_str).unwrap_or("");
+            if only.is_some_and(|o| !o.contains(id)) {
+                return None;
+            }
             let link = Url::parse(f.get("url")?.as_str()?).ok()?;
             let host = link.host_str()?.to_owned();
             if !dead.contains(&host) {
@@ -368,6 +392,37 @@ mod tests {
         // HLS (its pieces would still come from the dead server) is left out.
         assert!(!text.contains("manifest.googlevideo.com"));
         assert_eq!(v["formats"].as_array().unwrap().len(), 2);
+    }
+
+    #[test]
+    fn only_the_choices_streams_are_asked_and_moved() {
+        let mut v = info();
+        let asked = std::sync::Mutex::new(Vec::new());
+        let only: BTreeSet<String> = ["139".to_owned()].into();
+        let r = reroute_only(
+            &mut v,
+            &only,
+            |h| h != DEAD,
+            |link, _| {
+                asked.lock().unwrap().push(link.to_owned());
+                true
+            },
+        );
+        assert_eq!(r.swaps, vec![(DEAD.to_owned(), ALT.to_owned())]);
+        let asked = asked.into_inner().unwrap();
+        assert_eq!(asked.len(), 1, "{asked:?}");
+        assert!(asked[0].contains("itag=139"), "{asked:?}");
+        let url = |id: &str| {
+            v["formats"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|f| f["format_id"] == id)
+                .map(|f| f["url"].as_str().unwrap().to_owned())
+                .unwrap()
+        };
+        assert!(url("139").contains(ALT));
+        assert!(url("249").contains(DEAD), "not the choice's: as it was");
     }
 
     #[test]

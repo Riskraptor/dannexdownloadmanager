@@ -15,10 +15,10 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
   (no subtitles, no conversion): one step fewer before the file is ready. A video of one file is
   ready the moment its last byte arrives.
 - **No more minutes of "Connecting...":** a media server that takes the connection and then sends
-  nothing, at the start or midway (a provider's video cache that hangs), is left after 8 s for
-  another server the site lists for the same video, then for a fresh address, keeping what came
-  already; if none sends anything the download stops and says why. When the network itself is
-  gone, the video waits for it to come back instead.
+  nothing (a provider's video cache that hangs) is left within 2 s for another server the site
+  lists for the same video when that one answers; one that goes quiet midway, after 8 s, keeping
+  what came. Then a fresh address is asked for; if nothing sends anything the download stops and
+  says why. When the network itself is gone, the video waits for it to come back instead.
 - **Media servers are checked beside the download**, not before it: a server that answers costs
   the start nothing, and one that can't be reached still moves the download to another.
 - **Every quality in the menu downloads:** a quality the servers this computer reaches don't offer
