@@ -328,6 +328,11 @@ async function pageMessage(m, sender) {
     bypass.set(m.url, { at: Date.now() });
     return { ok: true };
   }
+  // page.js: Options' keys held, or a press with them, for a download no link names.
+  if ((m.type === "keys" || m.type === "press") && typeof m.held === "string") {
+    noteKeys(m.held, m.type === "press");
+    return { ok: true };
+  }
   // page.js: a link clicked with Options' keys to take the file it leads to (Keys...): the tab is
   // watched for it.
   if (m.type === "take" && typeof m.url === "string" && /^https?:/i.test(m.url) && m.url.length <= URL_MAX && tab.id !== undefined) {
@@ -345,6 +350,10 @@ async function pageMessage(m, sender) {
   if (m.type === "video" && page) {
     const v = await videoTarget(m, page, sender);
     if (!v) return { ok: false, why: isYouTube(page) ? "unnamed" : "feed" };
+    // A stream locked with AES-128: its keys as the player's page gets them, with it.
+    const keys = v.src && hlsStream(tab.id, v.src) ? await streamKeys(v.src, tab.id, sender.frameId).catch(() => []) : [];
+    // Its playlists as its frame read them (in-frame.js: the same reading as its keys').
+    const manifests = v.src ? await manifestsFor(v.src, tab.id, sender.frameId, 1500) : [];
     const reply = await native({
       video: true,
       url: v.own,
@@ -353,6 +362,9 @@ async function pageMessage(m, sender) {
       referrer: v.referrer,
       cookies: v.cookies,
       cookieJar: v.cookieJar,
+      ...(v.headers && v.headers.length ? { headers: v.headers } : {}),
+      ...(manifests.length ? { manifests } : {}),
+      ...(keys.length ? { streamKeys: keys } : {}),
       ...(tab.incognito ? { private: true } : {}),
     });
     return { ok: Boolean(reply.ok), why: reply.why };

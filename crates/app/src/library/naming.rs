@@ -246,6 +246,29 @@ pub fn movie_title(path: &Path) -> (String, Option<u32>) {
     }
 }
 
+/// `folder` says nothing of what is in it (a downloads folder, DDM's Music or Video): its songs
+/// aren't an album.
+pub fn generic(folder: &Path) -> bool {
+    folder.file_name().is_some_and(|n| {
+        let n = n.to_string_lossy().to_lowercase();
+        GENERIC.contains(&n.as_str()) || n == "audio"
+    })
+}
+
+/// The name reads as a film's release: a release's tags ("1080p", "BluRay", "x265") or a year
+/// where a film's name puts it ("The.Film.2019", "The Film (2019)").
+pub fn film_like(path: &Path) -> bool {
+    QUALITY.is_match(&stem(path)) || movie_title(path).1.is_some()
+}
+
+/// A clip's title: its name, yt-dlp's video id taken off ("Paper Crane [dQw4w9WgXcQ]" →
+/// "Paper Crane").
+pub fn clip_title(path: &Path) -> String {
+    let stem = stem(path);
+    let title = clean(&VIDEO_ID.replace(&stem, ""));
+    if title.is_empty() { stem } else { title }
+}
+
 /// An album: the folder its track is in ("Artist - Album (2019) [FLAC]" → "Artist - Album
 /// (2019)").
 pub fn album_name(path: &Path) -> String {

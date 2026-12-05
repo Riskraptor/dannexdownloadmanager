@@ -365,13 +365,15 @@ pub(super) async fn run_resume(
         (!whole_again).then_some(repair),
     )
     .await?;
+    // Redownload's new copy replaces its old file (given again by whoever resumes).
+    let replace = ctx.opts.may_replace(&dest);
     // Its hold on the part file goes before the rename (`finish` takes it alone).
     drop(ctx);
     finish(
         &shared,
         file,
         (&part, &state_file),
-        &dest,
+        (&dest, replace),
         size,
         stamp,
         &cancel,

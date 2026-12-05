@@ -31,7 +31,16 @@ pub fn frame_done(ctx: &egui::Context) {
     let api = clock_counted().map_or(String::new(), |d| {
         format!(" ({} ms of it counted for the API)", d.as_millis())
     });
-    tracing::info!("first frame drawn, {} ms after start{api}", since_start());
+    // DDM's own share, to find what holds a start (2.3, item 21: docs/dev/instant.md).
+    let own = OWN.lock().map(|o| o.total).unwrap_or_default();
+    let made = MADE.lock().ok().and_then(|m| *m).unwrap_or_default();
+    tracing::info!(
+        "first frame drawn, {} ms after start{api}; DDM's own work {} ms (making the app {} ms, its passes {} ms)",
+        since_start(),
+        own.as_millis(),
+        made.as_millis(),
+        own.saturating_sub(made).as_millis()
+    );
     if let Some(f) = file(STARTING) {
         let _ = std::fs::remove_file(f);
     }
@@ -90,11 +99,42 @@ fn with_clock<R>(f: impl FnOnce(&mut FirstFrameClock, std::time::Instant) -> R) 
     c.as_mut().map(|c| f(c, now))
 }
 
+/// DDM's own work until the first frame, whatever API draws (stretches inside one another
+/// counted once).
+#[derive(Default)]
+struct Own {
+    depth: u32,
+    since: Option<std::time::Instant>,
+    total: std::time::Duration,
+}
+
+static OWN: Mutex<Own> = Mutex::new(Own {
+    depth: 0,
+    since: None,
+    total: std::time::Duration::ZERO,
+});
+
+/// How long making the app took (its share of [`OWN`]).
+static MADE: Mutex<Option<std::time::Duration>> = Mutex::new(None);
+
+/// The app was made in `took` (renderer::run's creator).
+pub(super) fn app_made(took: std::time::Duration) {
+    if let Ok(mut m) = MADE.lock() {
+        m.get_or_insert(took);
+    }
+}
+
 /// DDM's own work begins (the app being made, a pass's logic and layout): the first-frame clock
 /// stops until [`own_work_end`].
 pub fn own_work_begin() {
     if !DRAWN.load(Ordering::Relaxed) {
         with_clock(|c, now| c.pause(now));
+        if let Ok(mut o) = OWN.lock() {
+            if o.depth == 0 {
+                o.since = Some(std::time::Instant::now());
+            }
+            o.depth += 1;
+        }
     }
 }
 
@@ -102,6 +142,14 @@ pub fn own_work_begin() {
 pub fn own_work_end() {
     if !DRAWN.load(Ordering::Relaxed) {
         with_clock(|c, now| c.resume(now));
+        if let Ok(mut o) = OWN.lock() {
+            o.depth = o.depth.saturating_sub(1);
+            if o.depth == 0
+                && let Some(since) = o.since.take()
+            {
+                o.total += since.elapsed();
+            }
+        }
     }
 }
 

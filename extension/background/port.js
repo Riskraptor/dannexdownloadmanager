@@ -41,14 +41,19 @@ let portRetryTimer = null;
 let portBye = null;
 const portPushes = new Map();
 const portOpens = [];
+const portCloses = [];
 
 // `fn(message)` hears the host's pushes of `kind` (`rules`, `ask`); `fn()` hears the port open
-// (again: what changed while it was closed is asked then).
+// (again: what changed while it was closed is asked then), and close (DDM quit or the host ended:
+// nothing says what changes until a port is open again).
 function onPortPush(kind, fn) {
   portPushes.set(kind, [...(portPushes.get(kind) || []), fn]);
 }
 function onPortOpen(fn) {
   portOpens.push(fn);
+}
+function onPortClose(fn) {
+  portCloses.push(fn);
 }
 
 // Whether messages may go on a port: the browser has them, and this computer's host keeps one.
@@ -232,6 +237,7 @@ function portSend(message) {
 function portDropped(p, error) {
   if (port !== p) return;
   port = null;
+  for (const fn of portCloses) Promise.resolve().then(fn).catch(() => {});
   const bye = portBye;
   portBye = null;
   const waiting = [...portWaiting.values()];

@@ -24,15 +24,34 @@ pub fn watch_first_frame() {
         .name("first frame watch".into())
         .spawn(|| {
             // The API's time only: DDM's own work meanwhile isn't counted (#280).
-            let over = || clock_counted().is_some_and(|d| d >= FIRST_FRAME_WITHIN);
-            while !over() {
+            let mut within = FIRST_FRAME_WITHIN;
+            let mut since = cpu_times();
+            loop {
+                let over = clock_counted().is_some_and(|d| d >= within);
                 if DRAWN.load(Ordering::Relaxed) || !TRYING.load(Ordering::Relaxed) {
                     return;
                 }
-                std::thread::sleep(Duration::from_millis(100));
-            }
-            if DRAWN.load(Ordering::Relaxed) || !TRYING.load(Ordering::Relaxed) {
-                return;
+                if !over {
+                    std::thread::sleep(Duration::from_millis(100));
+                    continue;
+                }
+                // A computer too busy for the driver to draw (other programs' work: six builds at
+                // 93 % kept the first frame back 23 s, 2026-12-02) is not a broken driver: waited
+                // for longer, up to FIRST_FRAME_MOST, while it stays that busy.
+                let now = cpu_times();
+                let busy = busy_share(since, now);
+                if busy.is_some_and(|b| b >= BUSY) && within < FIRST_FRAME_MOST {
+                    tracing::info!(
+                        "{}: no first frame within {} s, the computer {:.0} % busy: waiting longer",
+                        api(),
+                        within.as_secs(),
+                        busy.unwrap_or(0.0) * 100.0
+                    );
+                    within = (within + FIRST_FRAME_WITHIN).min(FIRST_FRAME_MOST);
+                    since = now;
+                    continue;
+                }
+                break;
             }
             let why = format!(
                 "{} drew no first frame within {} s ({} s after start)",
@@ -47,6 +66,30 @@ pub fn watch_first_frame() {
             }
             start_again(&why);
         });
+}
+
+/// How busy the whole computer must have been (a share of its processors' time) for a late first
+/// frame to be put down to it rather than to the driver.
+const BUSY: f32 = 0.85;
+/// The longest a busy computer's first frame is waited for.
+const FIRST_FRAME_MOST: Duration = Duration::from_secs(60);
+
+/// The whole computer's processor time so far, (idle, total) (win32.rs, unix.rs).
+fn cpu_times() -> Option<(u64, u64)> {
+    #[cfg(windows)]
+    return crate::win32::cpu_times();
+    #[cfg(unix)]
+    return crate::unix::cpu_times();
+    #[cfg(not(any(windows, unix)))]
+    None
+}
+
+/// How busy the computer was between two readings of [`cpu_times`] (0 to 1); None without both.
+fn busy_share(before: Option<(u64, u64)>, after: Option<(u64, u64)>) -> Option<f32> {
+    let ((idle0, total0), (idle1, total1)) = (before?, after?);
+    let total = total1.checked_sub(total0).filter(|t| *t > 0)?;
+    let idle = idle1.saturating_sub(idle0).min(total);
+    Some(1.0 - idle as f32 / total as f32)
 }
 
 /// When the graphics card is lost twice this close together, the API counts as failing.
@@ -230,4 +273,19 @@ pub fn describe(info: &wgpu::AdapterInfo) -> String {
         s.push_str(" [software]");
     }
     s
+}
+
+#[cfg(test)]
+mod busy_tests {
+    use super::busy_share;
+
+    #[test]
+    fn how_busy_the_computer_was_between_two_readings() {
+        let near = |a: Option<f32>, b: f32| a.is_some_and(|a| (a - b).abs() < 1e-4);
+        assert!(near(busy_share(Some((100, 1000)), Some((150, 2000))), 0.95));
+        assert!(near(busy_share(Some((100, 1000)), Some((1000, 2000))), 0.1));
+        // No time passed, or a reading missing: unknown.
+        assert_eq!(busy_share(Some((100, 1000)), Some((100, 1000))), None);
+        assert_eq!(busy_share(None, Some((1, 2))), None);
+    }
 }

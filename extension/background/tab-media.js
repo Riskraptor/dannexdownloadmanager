@@ -161,6 +161,8 @@ function noteMedia(d, found) {
     hits: 1,
     nav: navOf(tab),
   });
+  // A stream or a player's file seen first: the frame's button may show at once (streamSeen).
+  if (typeof d.tabId === "number" && !found.drm && (isStream(found) || !found.ranged)) streamSeen(d.tabId, d.frameId || 0);
   // Over the cap: the oldest go, but each frame's first stream stays (the button sends it).
   while (tab.items.length > MEDIA_MAX) {
     const firsts = new Set();
@@ -207,36 +209,12 @@ function manifestKind(text) {
   return "";
 }
 
-// The start of a response (SNIFF_BYTES), fetched again with the site's cookies as `probe` does:
-// what it is (`manifestKind`; with `drm` when that start already says it is copy-protected), or
-// {kind: ""} (not a manifest, refused, too slow).
+// A possible manifest is read for its start alone (SNIFF_BYTES), in the frame that loaded it, the
+// browser's cache first, as its player got it (sniffTab; in-frame.js frameRead): what it is
+// (`manifestKind`; `drm` when that start already says it is copy-protected), or none (refused,
+// too slow, not a manifest).
 const SNIFF_BYTES = 4096;
-async function sniff(url) {
-  let reader = null;
-  const seen = (text) => {
-    const kind = manifestKind(text);
-    return { kind, ...(kind && manifestProtected(text) ? { drm: true } : {}) };
-  };
-  try {
-    const r = await withTimeout(fetch(url, { credentials: "include" }), 5000);
-    if (!r.ok) return { kind: "" };
-    if (!r.body || !r.body.getReader) return seen((await withTimeout(r.text(), 5000)).slice(0, SNIFF_BYTES));
-    reader = r.body.getReader();
-    const dec = new TextDecoder();
-    let text = "";
-    while (text.length < SNIFF_BYTES) {
-      const { done, value } = await withTimeout(reader.read(), 5000);
-      if (done) break;
-      text += dec.decode(value, { stream: true });
-    }
-    return seen(text);
-  } catch {
-    return { kind: "" };
-  } finally {
-    // The rest is never read.
-    if (reader) reader.cancel().catch(() => {});
-  }
-}
+const SNIFF_MS = 5000;
 
 // The tab's possible manifests read, those of `frames` only (a Set of frame ids, or null: all),
 // each once: the ones that are become its streams, in the order they were loaded. One reading at
@@ -249,7 +227,17 @@ function sniffTab(tabId, frames) {
     const asked = tab.maybe.filter((m) => !frames || frames.has(m.frameId));
     if (!asked.length) return;
     tab.maybe = tab.maybe.filter((m) => !asked.includes(m));
-    const kinds = await Promise.all(asked.map((m) => sniff(m.url)));
+    // Read in the frame that loaded them first (in-frame.js: a playlist its server answers once,
+    // or the page alone, as the player got it), the rest from here.
+    const heads = new Map();
+    const ids = [...new Set(asked.map((m) => m.frameId))];
+    const read = await Promise.all(ids.map((f) => frameRead(asked.filter((m) => m.frameId === f).map((m) => m.url), tabId, f, { ms: SNIFF_MS, max: SNIFF_BYTES, head: true }).catch(() => [])));
+    for (const h of read.flat()) heads.set(h.url, h.text);
+    const kinds = asked.map((m) => {
+      const head = heads.get(m.url) || "";
+      const kind = manifestKind(head);
+      return { kind, ...(kind && manifestProtected(head) ? { drm: true } : {}) };
+    });
     // The tab went to another page meanwhile: its old page's answers don't count.
     if (media.get(tabId) !== tab) return;
     asked.forEach((m, i) => {
@@ -264,40 +252,81 @@ function sniffTab(tabId, frames) {
   return next;
 }
 
-if (ext.webRequest && ext.webRequest.onResponseStarted) {
-  ext.webRequest.onResponseStarted.addListener(
-    (d) => {
-      if (d.type === "main_frame" || d.type === "sub_frame") {
-        const type = (d.responseHeaders || []).find((h) => h.name.toLowerCase() === "content-type");
-        if (d.statusCode === 200 && type && /^\s*(text\/html|application\/xhtml)/i.test(type.value || "")) {
-          forget(loadedPages, 120000);
-          loadedPages.set(d.url, { at: Date.now() });
-          // A new document in the tab: what the last one loaded goes.
-          if (d.type === "main_frame" && d.tabId >= 0) mediaBack.then(() => newDocument(d.tabId, d.url));
-        }
-        return;
-      }
-      const found = mediaKind(d);
-      if (found) mediaBack.then(() => (found.kind === "maybe" ? noteMaybe(d, found) : noteMedia(d, found)));
-    },
-    { urls: ["<all_urls>"], types: ["main_frame", "sub_frame", "xmlhttprequest", "media", "other"] },
-    ["responseHeaders"],
-  );
-}
-ext.tabs.onRemoved.addListener((id) => mediaBack.then(() => media.delete(id) && keepMedia()));
+// A page the browser prerenders in a tab, ahead of a click that may never come (Chromium's
+// speculation rules: documentLifecycle "prerender", its main frame not frame 0): what it loads is
+// kept apart (`pre:<tab>`), never in place of what the page shown loaded; it becomes the tab's
+// when the page is shown (`activated`), its main frame then frame 0.
+const preKey = (tabId) => `pre:${tabId}`;
+const prerendering = (d) => d.documentLifecycle === "prerender" || (d.type === "main_frame" && d.frameId > 0);
 
-// The tab loaded a new document at `url`: nothing of the last one's is kept.
-function newDocument(tabId, url) {
-  media.set(tabId, { page: url.split("#")[0], items: [], nav: 0 });
+// An answer the tab got (or a service worker's for it: sent.js requestTab): a new document, media.
+function noteResponse(d) {
+  if (d.type === "main_frame" || d.type === "sub_frame") {
+    const type = (d.responseHeaders || []).find((h) => h.name.toLowerCase() === "content-type");
+    if (d.statusCode === 200 && type && /^\s*(text\/html|application\/xhtml)/i.test(type.value || "")) {
+      forget(loadedPages, 120000);
+      loadedPages.set(d.url, { at: Date.now() });
+      // A new document in the tab: what the last one loaded goes. A prerendered one waits apart.
+      if (d.type === "main_frame" && d.tabId >= 0) {
+        mediaBack.then(() => (prerendering(d) ? newDocument(preKey(d.tabId), d.url, d.frameId) : newDocument(d.tabId, d.url, undefined, d.timeStamp)));
+      }
+    }
+    return;
+  }
+  const found = mediaKind(d);
+  if (!found) return;
+  const at = prerendering(d) ? { ...d, tabId: preKey(d.tabId) } : d;
+  mediaBack.then(() => (found.kind === "maybe" ? noteMaybe(at, found) : noteMedia(at, found)));
+}
+
+if (ext.webRequest && ext.webRequest.onResponseStarted) {
+  ext.webRequest.onResponseStarted.addListener(noteResponse, { urls: ["<all_urls>"], types: ["main_frame", "sub_frame", "xmlhttprequest", "media", "other"] }, [
+    "responseHeaders",
+  ]);
+}
+ext.tabs.onRemoved.addListener((id) =>
+  mediaBack.then(() => {
+    media.delete(preKey(id));
+    if (media.delete(id)) keepMedia();
+  }),
+);
+
+// The tab loaded a new document at `url`, its answer begun at `since`: nothing of the last one's
+// is kept, nor what its requests carried (sent.js). `frame`: a prerendered page's main frame.
+function newDocument(tabId, url, frame, since) {
+  media.set(tabId, { page: url.split("#")[0], items: [], nav: 0, ...(frame ? { frame } : {}) });
+  if (typeof tabId === "number") dropSent(tabId, since);
   keepMedia();
+}
+
+// The page prerendered in tab `id` shown at `page`: what it loaded is the tab's, its main frame's
+// as frame 0's. False when none was prerendered for that address.
+function activated(id, page) {
+  const pre = media.get(preKey(id));
+  if (!pre || pre.page !== page) return false;
+  media.delete(preKey(id));
+  const top = (f) => (f === pre.frame ? 0 : f);
+  media.set(id, {
+    page,
+    nav: 0,
+    items: pre.items.map((it) => ({ ...it, frameId: top(it.frameId) })),
+    maybe: (pre.maybe || []).map((m) => ({ ...m, frameId: top(m.frameId) })),
+  });
+  // Its documents (sent.js): the prerendered page's main frame is the tab's top one now.
+  docs.set(id, (docs.get(id) || []).filter((x) => x.frameId === pre.frame).map((x) => ({ ...x, frameId: 0 })));
+  dropSent(id);
+  keepMedia();
+  return true;
 }
 
 // Another address in the tab (not a move to a part of the page, #part). With no new document
 // loaded for it, the page moved in place: what it loaded stays, as before the move (NAVS_KEPT).
+// A prerendered page shown takes the tab's place (`activated`).
 ext.tabs.onUpdated.addListener((id, change) => {
   if (!change.url) return;
   mediaBack.then(() => {
     const page = change.url.split("#")[0];
+    if (activated(id, page)) return;
     const tab = media.get(id);
     if (tab && tab.page === page) return;
     if (!tab) {
@@ -402,9 +431,11 @@ function streamOf(sender) {
 // added up. 0 when it doesn't say (a live stream, a refusal, 1.5 s gone).
 const lengths = new Map();
 const LENGTHS_MAX = 200;
-async function streamLength(item) {
+async function streamLength(item, tabId) {
   if (lengths.has(item.url)) return lengths.get(item.url);
   const text = async (url) => {
+    // In the frame that loaded it, as its player got it (in-frame.js).
+    if (tabId >= 0) return ((await frameRead([url], tabId, item.frameId, { ms: 1500 }))[0] || { text: "" }).text;
     const r = await withTimeout(fetch(url, { credentials: "include" }), 1500);
     if (!r.ok || Number(r.headers.get("content-length")) > MANIFEST_MAX) return "";
     const t = await withTimeout(r.text(), 1500);
@@ -454,7 +485,7 @@ async function streamPlayed(sender, { poster = "", duration = 0, strict = false 
   if (named) return named.drm ? "" : named.url;
   const want = positive(duration);
   const fit = async (among) => {
-    const seconds = await Promise.all(among.map(streamLength));
+    const seconds = await Promise.all(among.map((s) => streamLength(s, sender.tab && sender.tab.id)));
     const fits = among.filter((s, i) => Math.abs(seconds[i] - want) <= Math.max(0.5, want * 0.01));
     return fits.length === 1 ? fits[0] : null;
   };
@@ -522,4 +553,143 @@ function manifestProtected(text) {
 function isoSeconds(d) {
   const m = /P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:([\d.]+)S)?/.exec(d || "") || [];
   return (+m[1] || 0) * 86400 + (+m[2] || 0) * 3600 + (+m[3] || 0) * 60 + (+m[4] || 0);
+}
+
+// ---- a stream's keys, as its page gets them -----------------------------------------------------
+
+// An HLS stream locked with AES-128 (a plain key, not DRM) has its key on a server that may answer
+// only the page's own requests: behind the site's session, its bot check's cookie, a key address
+// signed for a moment, or one that answers once. The keys the stream's playlists name are asked
+// for in the player's own frame, as its player asks for them (the page's origin, its cookies, the
+// browser's cache: a key the player just got comes from there, as it got it), and go to the app
+// with the stream (`streamKeys`), which then needs to ask no key server. Bounded: the master
+// playlist's first STREAM_VARIANTS variants and renditions, STREAM_KEYS keys.
+const STREAM_VARIANTS = 6;
+const STREAM_KEYS = 8;
+const streamKeysKept = new Map(); // stream address -> {at, urls}
+const KEYS_KEPT_MS = 60000;
+
+// Is `src` an HLS stream: its address says so, or the tab loaded it as one (a playlist served
+// without .m3u8). A file or a DASH manifest is never read for keys.
+function hlsStream(tabId, src) {
+  if (!/^https?:/i.test(src || "")) return false;
+  if (/\.m3u8(?:[?#]|$)/i.test(src)) return true;
+  const tab = media.get(tabId);
+  return Boolean(tab && tab.items.some((it) => it.url === src && it.kind === "hls"));
+}
+
+// The text of the playlist at `url` and where it ended up (its keys and variants are relative to
+// that), or null.
+async function playlistAt(url) {
+  try {
+    const r = await withTimeout(fetch(url, { credentials: "include" }), 3000);
+    if (!r.ok || Number(r.headers.get("content-length")) > MANIFEST_MAX) return null;
+    const text = await withTimeout(r.text(), 3000);
+    return text.length > MANIFEST_MAX || manifestKind(text) !== "hls" ? null : { url, text, at: r.url || url };
+  } catch {
+    return null;
+  }
+}
+
+// HLS stream `src`'s playlists read from here (no tab to read them in): the master and its first
+// STREAM_VARIANTS variants' and renditions'.
+async function playlistsAt(src) {
+  const top = /^https?:/i.test(src || "") ? await playlistAt(src) : null;
+  if (!top) return [];
+  const lists = await Promise.all(hlsNames(top.text, top.at).lists.slice(0, STREAM_VARIANTS).map(playlistAt));
+  return [top, ...lists.filter(Boolean)];
+}
+
+// What an HLS playlist's text names: its AES-128 keys' addresses (`keys`) and, a master
+// playlist's, its variants' and renditions' (`lists`), each resolved against `base`.
+function hlsNames(text, base) {
+  const keys = [];
+  const lists = [];
+  const resolve = (u) => {
+    try {
+      const a = new URL(u, base);
+      return /^https?:$/.test(a.protocol) ? a.href : "";
+    } catch {
+      return "";
+    }
+  };
+  const lines = String(text).split(/\r?\n/).map((l) => l.trim());
+  lines.forEach((l, i) => {
+    const key = /^#EXT-X-(?:SESSION-)?KEY:(.*)$/.exec(l);
+    if (key) {
+      const a = hlsAttrs(key[1]);
+      if ((a.METHOD || "").toUpperCase() === "AES-128" && !drmKey(a) && a.URI) keys.push(resolve(a.URI));
+      return;
+    }
+    if (l.startsWith("#EXT-X-MEDIA:")) {
+      const a = hlsAttrs(l.slice(13));
+      if (a.URI) lists.push(resolve(a.URI));
+      return;
+    }
+    if (l.startsWith("#EXT-X-STREAM-INF:")) {
+      const next = lines.slice(i + 1).find((x) => x && !x.startsWith("#"));
+      if (next) lists.push(resolve(next));
+    }
+  });
+  const unique = (list) => list.filter((u, k) => u && list.indexOf(u) === k);
+  return { keys: unique(keys), lists: unique(lists) };
+}
+
+// The AES-128 keys' addresses of stream `src` (an HLS playlist, master or media), kept a minute
+// (the button's look-up ahead and its click ask the same). [] when it names none, or isn't HLS.
+// Its playlists as frame `frameId` of tab `tabId` read them (in-frame.js streamTexts), with
+// no tab as read from here.
+async function streamKeyUrls(src, tabId, frameId) {
+  const kept = streamKeysKept.get(src);
+  if (kept && Date.now() - kept.at < KEYS_KEPT_MS) return kept.urls;
+  let urls = [];
+  const texts = tabId >= 0 ? await streamTexts(src, tabId, frameId) : await playlistsAt(src);
+  for (const t of texts) if (manifestKind(t.text) === "hls") urls.push(...hlsNames(t.text, t.at).keys);
+  urls = urls.filter((u, k) => urls.indexOf(u) === k).slice(0, STREAM_KEYS);
+  // Its playlists unread (the frame too slow): the next question reads them again.
+  if (!texts.length) return urls;
+  streamKeysKept.set(src, { at: Date.now(), urls });
+  for (const k of streamKeysKept.keys()) {
+    if (streamKeysKept.size <= 50) break;
+    streamKeysKept.delete(k);
+  }
+  return urls;
+}
+
+// Run in the player's frame: each key at `urls` asked for as the page asks (its origin, its
+// cookies, the browser's cache first), [{url, key}] of those that came as 16 bytes (hex).
+async function pageKeys(urls) {
+  const hex = (b) => [...b].map((x) => x.toString(16).padStart(2, "0")).join("");
+  const one = async (url) => {
+    try {
+      const r = await fetch(url, { credentials: "include", cache: "force-cache" });
+      if (!r.ok) return null;
+      const b = new Uint8Array(await r.arrayBuffer());
+      return b.length === 16 ? { url, key: hex(b) } : null;
+    } catch {
+      return null;
+    }
+  };
+  return (await Promise.all(urls.map(one))).filter(Boolean);
+}
+
+// The keys of stream `src` as the page in frame `frameId` of tab `tabId` gets them; those its
+// frame couldn't get, asked from here (the site's cookies, no page around them). [] for a stream
+// with no AES-128 key.
+async function streamKeys(src, tabId, frameId, urls) {
+  const wanted = urls || (await streamKeyUrls(src, tabId, frameId).catch(() => []));
+  if (!wanted.length || tabId === undefined || tabId === null || tabId < 0) return [];
+  let got = [];
+  try {
+    const [res] = await withTimeout(
+      ext.scripting.executeScript({ target: { tabId, frameIds: [frameId || 0] }, func: pageKeys, args: [wanted] }),
+      4000,
+    );
+    got = (res && Array.isArray(res.result) && res.result) || [];
+  } catch {
+    got = [];
+  }
+  const missing = wanted.filter((u) => !got.some((g) => g.url === u));
+  if (missing.length) got.push(...(await withTimeout(pageKeys(missing), 4000).catch(() => [])));
+  return got.filter((g) => g && typeof g.url === "string" && /^[0-9a-f]{32}$/.test(g.key)).slice(0, STREAM_KEYS);
 }

@@ -31,6 +31,8 @@ impl Progress {
             Status::Downloading if item.at_service().is_some() => {
                 item.at_service().unwrap_or_default()
             }
+            // An eD2k download looking for sources or in other clients' queues (crate::ed2k).
+            Status::Downloading if let Some(said) = crate::ed2k::item_status(item) => said,
             Status::Downloading => {
                 // A video (yt-dlp) has no engine connections, nor a gallery while gallery-dl
                 // downloads its files itself: data arriving is the sign.
@@ -66,12 +68,17 @@ impl Progress {
                 )],
             ),
         };
+        // An eD2k download's whole link (its address can't hold `ed2k://`).
+        let address = item
+            .ed2k
+            .as_ref()
+            .map_or(item.url.as_str(), |e| e.link.as_str());
         fit(
             ui,
             "url",
             33.0,
             44.0,
-            &crate::i18n::ltr(item.url.as_str()),
+            &crate::i18n::ltr(address),
             winui::TEXT(),
         );
         let rows: [(&str, f32, f32, String); 6] = [
@@ -183,7 +190,8 @@ impl Progress {
             .or_else(|| item.server.clone());
         // A video yt-dlp downloads itself (#769): why, in that row.
         if let Some(why) = item.video_helper() {
-            fit(ui, "helper", 33.0, 161.0, &helper_line(&why), winui::TEXT());
+            let line = helper_line(&why, item.recording_for());
+            fit(ui, "helper", 33.0, 161.0, &line, winui::TEXT());
         } else if let Some(files) = item.gallery_files() {
             // A gallery's files (#769): how many are done.
             fit(
@@ -194,6 +202,13 @@ impl Progress {
                 &gallery_line(&files),
                 winui::TEXT(),
             );
+        } else if item.ed2k.is_some() {
+            // An eD2k download's: the eD2k server and its sources (crate::ed2k).
+            let label = crate::i18n::t("Server");
+            text(p, o.x + 33.0, o.y + 161.0, label, winui::TEXT());
+            let x = column.max(33.0 + winui::text_width(p, label).ceil() + 6.0);
+            let line = crate::ed2k::item_server_line(item);
+            fit(ui, "ed2k-server", x, 161.0, &line, winui::TEXT());
         } else if item.torrent.is_none()
             && item.gallery.is_none()
             && (item.video.is_none() || seen.is_some())

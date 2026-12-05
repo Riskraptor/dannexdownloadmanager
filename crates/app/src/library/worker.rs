@@ -2,7 +2,9 @@
 //! says when the player's memory did; it scans only the downloads that are new or changed,
 //! looks whether their files are still there (again every half minute while the Library shows),
 //! writes the watched marks, and hands back a new [`Snapshot`] each time. The window never waits
-//! for it.
+//! for it. Thousands of files are read on a few threads at once (each file's header and size is
+//! a wait on the disk, and on the antivirus that looks at each file opened): the Library's first
+//! look at 5,000 files took 1.5 s on one.
 
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -37,7 +39,7 @@ const RECHECK: Duration = Duration::from_secs(30);
 pub struct Worker {
     /// The player's folder (its memory), None without a data folder.
     dir: Option<PathBuf>,
-    disk: Box<dyn Disk + Send>,
+    disk: Box<dyn Disk + Send + Sync>,
     /// Each download's files as last scanned, with the stamp they were scanned at.
     items: HashMap<u64, (u64, Vec<Media>)>,
     memory: Memory,
@@ -50,7 +52,7 @@ pub struct Worker {
 }
 
 impl Worker {
-    pub fn new(dir: Option<PathBuf>, disk: Box<dyn Disk + Send>) -> Worker {
+    pub fn new(dir: Option<PathBuf>, disk: Box<dyn Disk + Send + Sync>) -> Worker {
         let memory = dir.as_deref().map(Memory::load).unwrap_or_default();
         Worker {
             dir,
@@ -113,29 +115,45 @@ impl Worker {
         let wanted: HashSet<u64> = sources.iter().map(|s| s.item).collect();
         let before = self.items.len();
         self.items.retain(|id, _| wanted.contains(id));
-        let mut changed = self.items.len() != before;
+        let changed = self.items.len() != before;
+        let todo: Vec<(Source, u64)> = sources
+            .into_iter()
+            .map(|s| {
+                let stamp = s.stamp();
+                (s, stamp)
+            })
+            .filter(|(s, stamp)| !self.items.get(&s.item).is_some_and(|(st, _)| st == stamp))
+            .collect();
+        if todo.is_empty() {
+            return changed;
+        }
+        let disk = self.disk.as_ref();
+        let found = on_threads(&todo, |(s, _)| scan(s, disk));
         let mut scanned = Vec::new();
-        for s in sources {
-            let stamp = s.stamp();
-            if self.items.get(&s.item).is_some_and(|(st, _)| *st == stamp) {
-                continue;
-            }
-            let found = scan(&s, self.disk.as_ref());
+        for ((s, stamp), found) in todo.into_iter().zip(found) {
             scanned.extend(found.iter().map(|m| m.path.clone()));
             self.items.insert(s.item, (stamp, found));
-            changed = true;
         }
         // The new files looked at now (the others at the next look).
-        for p in scanned {
-            self.look_at(&p);
+        self.look_at_all(scanned);
+        true
+    }
+
+    /// Whether each of `paths` is there (and its size), asked on a few threads, noted; true
+    /// when one went or came back.
+    fn look_at_all(&mut self, paths: Vec<PathBuf>) -> bool {
+        let disk = self.disk.as_ref();
+        let sizes = on_threads(&paths, |p| disk.size(p));
+        let mut changed = false;
+        for (p, size) in paths.iter().zip(sizes) {
+            changed |= self.noted(p, size);
         }
         changed
     }
 
-    /// Whether `path` is there (and its size), noted.
-    fn look_at(&mut self, path: &Path) -> bool {
+    /// Whether `path` is there (`size`), noted; true when it went or came back.
+    fn noted(&mut self, path: &Path, size: Option<u64>) -> bool {
         let was_gone = self.gone.contains(path);
-        let size = self.disk.size(path);
         match size {
             Some(len) => {
                 self.gone.remove(path);
@@ -156,11 +174,7 @@ impl Worker {
             .values()
             .flat_map(|(_, m)| m.iter().map(|m| m.path.clone()))
             .collect();
-        let mut changed = false;
-        for p in paths {
-            changed |= self.look_at(&p);
-        }
-        changed
+        self.look_at_all(paths)
     }
 
     /// Whether a look is due (the Library shows, the last one long enough ago).
@@ -224,6 +238,41 @@ impl Worker {
             }
         }
     }
+}
+
+/// `work` done for each of `items`, in their order: on a few threads when there are many (a
+/// file's header or size is a wait on the disk, not work for the processor).
+fn on_threads<T: Sync, R: Send>(items: &[T], work: impl Fn(&T) -> R + Sync) -> Vec<R> {
+    const EACH: usize = 64;
+    const MOST: usize = 8;
+    let threads = std::thread::available_parallelism()
+        .map_or(1, |n| n.get())
+        .min(MOST)
+        .min(items.len().div_ceil(EACH));
+    if threads <= 1 {
+        return items.iter().map(&work).collect();
+    }
+    let chunk = items.len().div_ceil(threads);
+    std::thread::scope(|scope| {
+        let work = &work;
+        let parts: Vec<_> = items
+            .chunks(chunk)
+            .map(|part| {
+                std::thread::Builder::new()
+                    .name("ddm-library-read".into())
+                    .spawn_scoped(scope, move || part.iter().map(work).collect::<Vec<R>>())
+                    .map_err(|_| part)
+            })
+            .collect();
+        // A part whose thread couldn't start is done here.
+        parts
+            .into_iter()
+            .flat_map(|h| match h {
+                Ok(h) => h.join().unwrap_or_else(|e| std::panic::resume_unwind(e)),
+                Err(part) => part.iter().map(work).collect(),
+            })
+            .collect()
+    })
 }
 
 /// Start the Library's thread: its jobs' sender and its snapshots' receiver.

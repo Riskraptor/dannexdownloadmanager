@@ -17,7 +17,8 @@
 // nothing twice): address (the video's own address), qualities (the menu's plain logic), look
 // (icon, texts, style, markup); then, made once below with the button's context (`ctx`: its
 // state through accessors, its functions and elements), dock (#audio, #drm), place (where it
-// sits, the drag), ahead (asking the app, ahead of a click too) and picks (the qualities' menu).
+// sits, the drag), ahead (asking the app, ahead of a click too), picks (the qualities' menu) and
+// soon (the button as soon as the tab has the frame's stream).
 (() => {
   // One button per page: a copy cut off from the extension (after an update) gives way to the
   // new one.
@@ -197,6 +198,15 @@
   const listRow = picks.querySelector('[data-act="list"]');
   // Said to a screen reader only (a row picked before the app's list came).
   const live = picks.querySelector(".live");
+  // Options' size and look (`panelOpts`) on the button and its two menus: classes the sheet
+  // (video/look.js) knows; "auto" follows the system's light or dark scheme.
+  function dress() {
+    for (const el of [pill, menu, picks]) {
+      for (const s of ["small", "large"]) el.classList.toggle(s, panelOpts.size === s);
+      for (const l of ["auto", "light", "dark"]) el.classList.toggle(l, panelOpts.look === l);
+    }
+  }
+  dress();
   // Which of the two menus is open (`menuOpen`).
   let panel = menu;
   pill.dir = ext.i18n.getMessage("@@bidi_dir") || "ltr";
@@ -290,7 +300,8 @@
   function showsAsPlayer(v) {
     const r = boxOf(v);
     const audio = v instanceof HTMLAudioElement;
-    if (audio ? !v.controls || r.width < MIN_W || r.height < MIN_AUDIO_H : r.width < MIN_W || r.height < MIN_H) {
+    // A smaller one, its frame's stream known: video/soon.js.
+    if (audio ? !v.controls || r.width < MIN_W || r.height < MIN_AUDIO_H : (r.width < MIN_W || r.height < MIN_H) && !ctx.small(v, r)) {
       return false;
     }
     const s = getComputedStyle(v);
@@ -525,6 +536,7 @@
         panelOpts = panelLook(r);
         // Options' corner, unless it was dragged somewhere on this site (below).
         if (!chosen) place = CORNER_SPOTS[panelOpts.corner];
+        dress();
       }
       // Switched off meanwhile: gone now, unless the menu or a drag has it in hand.
       if (!allowed && video && !menuOpen && !dragging) {
@@ -772,7 +784,7 @@
     menu, more, note, openRow, picks, pill, privateWindow, qualities, relook, root, rows, run, send,
     shadow, shadowVideos, show, showsAsPlayer, t, tWith, tabList, tabs, teardown, videos,
   };
-  for (const p of ["dock", "place", "ahead", "picks"]) Object.defineProperties(ctx, Object.getOwnPropertyDescriptors(parts[p](ctx)));
+  for (const p of ["dock", "place", "ahead", "picks", "soon"]) Object.defineProperties(ctx, Object.getOwnPropertyDescriptors(parts[p](ctx)));
   const {
     DOCK, aheadKey, applyRows, askAhead, askFiles, askFilesAhead, askLookup, askedOf, audioLabel,
     checkAhead, choosePick, current, dockAddress, dockLive, dockOn, dropAhead, dropLookup, follow,
@@ -809,6 +821,13 @@
   try {
     ext.runtime.onMessage.addListener((m) => {
       if (m && m.type === "ddm-audible") heard(m.on === true, m.media === true);
+      // The tab loaded a stream for this frame: the button at once (video/soon.js).
+      if (m && m.type === "ddm-stream") ctx.streamSeen();
+      // DDM turned off or on from the toolbar button: asked again now (off: the button goes).
+      if (m && m.type === "ddm-switch") {
+        askedAt = 0;
+        ask();
+      }
     });
   } catch {
     // Cut off from the extension already.

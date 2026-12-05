@@ -97,6 +97,18 @@ pub(super) struct VideoGet {
     /// engine's connections, and yt-dlp's (and the ffmpeg it starts).
     #[arg(long)]
     adapter: Option<String>,
+    /// Only a part of the video, `START-END` in h:mm:ss, m:ss or seconds ("1:00-2:30"; "1:00-"
+    /// to its end, "-0:45" from its start). The file name gets the part. Needs ffmpeg.
+    #[arg(long, value_name = "START-END")]
+    section: Option<String>,
+    /// With --section: cut exactly at the times (slower: the pictures around the cuts are made
+    /// again), not at the nearest keyframes.
+    #[arg(long, requires = "section")]
+    exact_cut: bool,
+    /// A live broadcast: record it from its start (as far back as the site keeps it), not from
+    /// now. Ctrl+C stops the recording and keeps what came.
+    #[arg(long, conflicts_with = "section")]
+    live_from_start: bool,
 }
 
 impl VideoGet {
@@ -110,7 +122,16 @@ impl VideoGet {
             embed_subs,
             connections,
             adapter,
+            section,
+            exact_cut,
+            live_from_start,
         } = self;
+        // The part's times, checked before anything is looked up.
+        let section = match section.as_deref() {
+            Some(range) => mdm_tools::video::parse_range(range)
+                .map_err(|e| anyhow::anyhow!("--section {range}: {}", e.english()))?,
+            None => None,
+        };
         let route = adapter.map(|a| mdm_engine::net::route_for(&a, &mdm_engine::net::adapters()));
         if let Some(r) = &route {
             mdm_tools::proc::set_route(r.clone());
@@ -120,17 +141,43 @@ impl VideoGet {
         let tool = mdm_tools::installed(&dir)
             .ok_or_else(|| anyhow::anyhow!("yt-dlp is not installed (install-ytdlp)"))?;
         let v = mdm_tools::resolve::resolve(&tool.exe, &url, &Default::default())?;
+        // The part within the video's length; a live broadcast recorded, from its start or now.
+        let section = match section {
+            Some(s) => s
+                .within(v.duration)
+                .map_err(|e| anyhow::anyhow!("--section: {}", e.english()))?,
+            None => None,
+        };
+        if v.live && section.is_some() {
+            anyhow::bail!("--section: a live broadcast has no end yet to take a part of");
+        }
+        if live_from_start && !v.live {
+            eprintln!("not a live broadcast: --live-from-start is left out");
+        }
+        let take = mdm_tools::video::Take {
+            section,
+            exact: exact_cut,
+            live: v.live.then_some(if live_from_start {
+                mdm_tools::video::LiveFrom::Start
+            } else {
+                mdm_tools::video::LiveFrom::Now
+            }),
+        };
         // A stem no file in the folder has, whatever the extension: yt-dlp takes any
         // `<stem>.*` there as its own (#32). The extension only sizes the name.
         let ext = mdm_tools::resolve::audio_conversion(&format).map_or("mp4", |a| a.format);
-        let name = format!("{}.{ext}", mdm_engine::naming::sanitize(&v.title));
+        let name = format!(
+            "{}{}.{ext}",
+            mdm_engine::naming::sanitize(&v.title),
+            take.name_mark().unwrap_or_default()
+        );
         let free = mdm_engine::naming::stem_destination(&output, &name, |_| false);
         let stem = free
             .file_stem()
             .map(|s| s.to_string_lossy().into_owned())
             .unwrap_or_else(|| "video".into());
         let ffmpeg = mdm_tools::ffmpeg::installed(&dir).map(|f| f.exe);
-        let job = mdm_tools::video::VideoJob::start(
+        let job = mdm_tools::video::VideoJob::start_with(
             &tool.exe,
             &url,
             &format,
@@ -142,10 +189,28 @@ impl VideoGet {
             None,
             &Default::default(),
             &subs,
+            None,
             Some(video_engine(connections, route)),
+            &take,
         )?;
+        // A recording: Ctrl+C stops it, and what came is kept.
+        let interrupted = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+        if job.is_recording() {
+            let flag = interrupted.clone();
+            tokio::spawn(async move {
+                if tokio::signal::ctrl_c().await.is_ok() {
+                    flag.store(true, std::sync::atomic::Ordering::SeqCst);
+                }
+            });
+            eprintln!("recording the live broadcast; Ctrl+C stops it and keeps what came");
+        }
+        let mut stopping = false;
         loop {
             tokio::time::sleep(std::time::Duration::from_millis(500)).await;
+            if !stopping && interrupted.load(std::sync::atomic::Ordering::SeqCst) {
+                stopping = true;
+                job.stop();
+            }
             let p = job.progress();
             if json {
                 emit(json!({
@@ -154,6 +219,12 @@ impl VideoGet {
                     "size": p.total,
                     "speed": p.speed as u64,
                 }));
+            } else if let Some(for_) = job.recording_for() {
+                eprint!(
+                    "\rrecording {}  {} bytes      ",
+                    mdm_tools::video::clock(for_.as_secs()),
+                    p.downloaded
+                );
             } else {
                 eprint!(
                     "\r{} / {}  {:.0} KB/s      ",
@@ -260,5 +331,55 @@ pub(super) fn video_engine(
             route: route.unwrap_or_default(),
             ..opts(connections)
         },
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// `video-get --section` takes a part's times, `--exact-cut` only with it, and
+    /// `--live-from-start` never with it.
+    #[test]
+    fn a_part_and_a_live_broadcast_are_asked_for() {
+        let parse = |a: &[&str]| {
+            Cli::try_parse_from(std::iter::once(NAME).chain(a.iter().copied())).map(|c| c.cmd)
+        };
+        let Ok(Cmd::VideoGet(VideoGet {
+            section, exact_cut, ..
+        })) = parse(&[
+            "video-get",
+            "https://video.example/talk",
+            "--section",
+            "1:00-2:30",
+            "--exact-cut",
+        ])
+        else {
+            panic!("video-get --section 1:00-2:30 --exact-cut");
+        };
+        assert_eq!(section.as_deref(), Some("1:00-2:30"));
+        assert!(exact_cut);
+        assert!(parse(&["video-get", "https://video.example/talk", "--exact-cut"]).is_err());
+        assert!(
+            parse(&[
+                "video-get",
+                "https://video.example/talk",
+                "--section",
+                "1:00-2:30",
+                "--live-from-start",
+            ])
+            .is_err()
+        );
+        let Ok(Cmd::VideoGet(VideoGet {
+            live_from_start, ..
+        })) = parse(&[
+            "video-get",
+            "https://video.example/live",
+            "--live-from-start",
+        ])
+        else {
+            panic!("video-get --live-from-start");
+        };
+        assert!(live_from_start);
     }
 }

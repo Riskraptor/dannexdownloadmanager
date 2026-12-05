@@ -105,6 +105,19 @@ These ship in a later version, when they're ready.
 
 ### Done for the next version
 
+- ✅ Save part of a video: From / To under the qualities in Download video (and `video-get
+  --section`), cut at the keyframes or exactly, the file name marked with the part
+- ✅ Live broadcasts recorded from their start or from now, the progress window showing how long;
+  Stop keeps what was recorded as a file that plays
+- ✅ Programs made for aria2 (AriaNg, browser add-ons) send downloads to DDM and see its list over
+  aria2's JSON-RPC, off by default (Options → Remote → aria2 programs...)
+- ✅ Streams locked with a key (Boomplay's songs and other music sites): the key asked for as the
+  page asks and handed to DDM, each request with the cookies the browser keeps for its own site,
+  songs named by their own title, progress honest to the end; a public list of the sites checked
+  (docs/sites-checked.md)
+- ✅ One link to a social site's post saves every photo and video in it (Facebook, Instagram, X,
+  TikTok, Reddit, Pinterest, Tumblr, Bluesky): Download a post lists several, one goes to the
+  usual window; from Add URL, the browser, the command line and a phone's share alike
 - ✅ LAN Boost over a network cable plugged straight between two computers, used first while it
   answers; the Pair window lists a computer once
 - ✅ Torrents between your paired computers: a torrent you add asks your other DDMs whether they
@@ -121,6 +134,9 @@ These ship in a later version, when they're ready.
   third of the size of its 1080p "Premium" stream
 - ✅ Dannex Player: its own controls, a seek bar that shows what has come, each button named on
   hover; a torrent's start says how many peers it waits for
+- ✅ Dannex Player's controls all answer a click (only the sliders did); a playlist
+  panel (play, reorder, remove, add files), Speed, Subtitles and Sound track menus, its own
+  seek and volume notes instead of the player's floating bar; each control tested end to end
 - ✅ Dannex Player for any video or music on the computer: Open with, the default player (Windows'
   Default apps, Linux at once), Tasks → Play a file, the rest of the folder after it
 - ✅ The browser extension's toolbar button: one click turns DDM off or on again, with no panel
@@ -153,6 +169,11 @@ These ship in a later version, when they're ready.
 - ✅ Torrent search: torrents DDM finds on the BitTorrent DHT, kept and searched on your computer,
   results as you type with filters and details, Add torrent or Watch now in one click; off until
   you turn it on, within the speed and disk room you set, waiting on metered connections
+- ✅ Torrent search at millions: a DHT node that answers as a client's does and hears what
+  passes, more while the line is idle; under 400 bytes a torrent, a million searched in
+  milliseconds; states that say what to do (Turn on, Look for more, what to try), details with
+  quality and languages and the files as a tree; your own Torznab indexer and the Internet
+  Archive if you like; the phone says which computer it searches and can ask it to turn search on
 - ✅ Finding your other DDMs and phones on the network at once: DDM says where it is by its name
   (mDNS, `_ddm._tcp`, no Bonjour needed), on every adapter and over IPv6 too, follows a changed
   address, and asks your paired DDMs directly when the router drops the rest; it looks again
@@ -187,6 +208,66 @@ These ship in a later version, when they're ready.
   picture; pairs with your computers by QR code, sends them links and videos from any app's
   Share, and saves the files they send; reaches them from anywhere, searches their torrents,
   sends them files and plays their videos; a widget, a Quick Settings tile, updates from GitHub
+- ✅ Redownload replaces the finished file under the same name, as in IDM (not "name (1)"), once
+  the new copy is complete; a redownload that fails or is stopped keeps the old file
+- ✅ The phone app's new look, DDM's own (the Comet's night sky, a download's progress as a
+  comet): the Now panel, computers that say where they stand and the fix, sending as one flow
+  (away first, then each file's stops: waiting, sending, delivered, saved), shared files ticked,
+  a first start that offers pairing and keeps it waiting if skipped
+- ✅ The website for 2.3 and the phone: the lab's running time against IDM beside Download, what's
+  new on the home page, every lab test on its board, an Android page with the real phone screens
+  and an Android door in the menu, a page for the Library and Dannex Player, Add to Firefox beside
+  Add to Chrome, and answers on speed, the phone app and Redownload
+- ✅ Files between the phone and the computer as one flow that never looks stuck: each moment
+  named in a window like a download's (waiting, receiving with speed, time left and the path,
+  stalled with why and what to do, checking, saved); a Phones node with what comes, what goes
+  (waiting, sending, delivered, saved on the phone, cancellable) and what each phone sent (Send
+  back); asked before sending to a phone that is away; checksums checked, folders as folders,
+  asked before a very large file, a folder per phone
+- ✅ The phone app's side of that flow: "Waiting for Studio PC to say yes" (going the moment they
+  do, "said no" with the file kept on the phone), every file's SHA-256 sent and a damaged one
+  sent again once, folders sent as folders and several files as one batch ("3 of 12" on both)
+- ✅ Download dialogs compared with IDM's side by side: Download File Info's Preview lists a ZIP's
+  files before it downloads; Duplicate download link shows the address in a box, which download it
+  is, and remembers a choice; Download complete keeps the file's name in sight and has Alt keys
+- ✅ Faster checks of every change: all the tests at once, each in its own process; only the
+  checks a change needs, on GitHub and on a contributor's computer (`tools/dev/check.ps1`); kept
+  builds of the libraries that GitHub no longer throws away
+- ✅ Every option works end to end: each setting followed from where it is changed to what reads
+  it, through a restart and to the browser extension; `/p` holds with Download File Info, a proxy
+  configuration script and the debrid services' host lists are asked for again until they come,
+  and a server run keeps its own choices out of Options
+- ✅ Every wait on the phone drawn: the shape of what is coming while a search, a result, a
+  torrent, the Player tab or a list loads (never flashed when it comes quickly); the comet round
+  the computer while pairing (its steps on a line) and while search asks a computer again; a ring
+  from a computer's dot while it is reached; the player's start; Android's "Remove animations"
+  respected and nothing moving off screen
+- ✅ eD2k links downloaded as any address (Add URL, the clipboard, the command line), each part
+  checked, resumed where it stopped, the queue place shown; Options → eD2k for the servers, the
+  port and sharing; DDM opening eD2k links when asked
+- ✅ Every action in the app measured, from the click to what it shows (windows, a new download's
+  row, the browser's questions, the Library with 5,000 files, torrent search, the start), and the
+  slow ones made faster: the Library reads thousands of files at once, the language window no
+  longer waits for every script's font, the Link grabber opens twice as fast with thousands of
+  links, torrent search asks as you type, the list is saved off the window; the numbers are in
+  `docs/dev/instant.md`
+- ✅ Loading that shows what's coming: the shape of the results, files and tiles while they come
+  (a video's or a post's look-up, torrent search and its details, a torrent's files, the Library
+  and its thumbnails, the player starting, other languages' names), moving bars where the time is
+  known (pairing codes, sending to a phone), one calm motion that Windows' "Animation effects"
+  turns off
+- ✅ Faster from busy servers: one that turns a request away now and then keeps all its
+  connections; small files started a while after Download file info's look get all their
+  connections; how IDM downloads,
+  seen from the server, beside DDM's speed in the same hour
+  ([docs/bench/idm-behaviour.md](docs/bench/idm-behaviour.md),
+  [docs/bench/speed-2026-12-05.md](docs/bench/speed-2026-12-05.md))
+- ✅ The browser extension catches more, sooner: what the browser's own request carried (its
+  cookies as sent, a site's token, the page's origin, a player's posted form) goes with the stream
+  or the file; playlists read again in the player's own frame, so one a site answers once still
+  downloads; a service worker's requests counted for their tab; players in inline and `blob:`
+  frames; the button shown from the page's start; Alt and Ctrl+Alt for a button's or a script's
+  download; a page prepared in the background no longer replaces the visible page's streams
 - ✅ The browser talks to DDM over one open line: the button over videos and downloads answer
   faster, a change in Options reaches open pages at once, and Refresh download address tries the
   link again with the browser's cookies for it now, for a sign-in that ran out mid-download
@@ -194,11 +275,13 @@ These ship in a later version, when they're ready.
 ### Being built
 
 - 🔄 Dannex Player's own settings, and a Start menu entry of its own
-- 🔄 Every action measured and made faster; the download button over videos ready with its
-  qualities when it appears
+- 🔄 The download button over videos ready with its qualities when it appears, its menu showing
+  the qualities' shape while they come
 
 ### Planned
 
+- 📋 eD2k, what's left: Kad (finding sources with no server), obfuscated connections, source
+  exchange between clients, the browser extension's Download with DDM on eD2k links
 - 📋 Linux, what's left:
   screen readers (Orca) reading DDM's windows; browsers installed as a Flatpak (Firefox from
   Flathub may reach DDM through the desktop, as the Snap does: to check); native Wayland windows

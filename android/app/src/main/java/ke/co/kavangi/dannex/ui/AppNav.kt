@@ -40,6 +40,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.ui.draw.clip
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import ke.co.kavangi.dannex.MainActivity
 import ke.co.kavangi.dannex.R
@@ -99,6 +100,7 @@ object Routes {
     fun result(computer: String, hash: String) = "result:$computer:$hash"
     fun send(computer: String? = null) = "send:${computer.orEmpty()}"
     const val ABOUT = "about"
+    const val WELCOME = "welcome"
     const val SETTINGS = "settings"
     const val LICENSES = "licenses"
     fun license(name: String) = "license:$name"
@@ -147,6 +149,22 @@ fun AppNav(opening: Opening?, onOpened: () -> Unit) {
         onOpened()
     }
 
+    // The first start: the welcome, once, for a phone with nothing on it yet (an app updated from
+    // before it, with downloads or a computer, never sees it). Read from the files, not from the
+    // settings' defaults, so it never flashes for someone who answered it.
+    val g = rememberGraph()
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    var welcomeAsked by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        if (welcomeAsked || opening != null) return@LaunchedEffect
+        welcomeAsked = true
+        val first = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            !g.settings.current().welcomeDone && g.db.computers().all().isEmpty() && g.db.torrents().all().isEmpty() &&
+                g.db.downloads().observe().first().isEmpty()
+        }
+        if (first) nav.replaceAll(Routes.WELCOME) else if (!g.settings.current().welcomeDone) g.settings.setWelcomeDone()
+    }
+
     Box(Modifier.fillMaxSize().background(Ddm.colors.page)) {
         NavDisplay(nav) { route ->
             val kind = route.substringBefore(':')
@@ -187,6 +205,16 @@ fun AppNav(opening: Opening?, onOpened: () -> Unit) {
                     },
                     openAbout = { nav.open(Routes.ABOUT) },
                     openLicenses = { nav.open(Routes.LICENSES) },
+                )
+                Routes.WELCOME -> ke.co.kavangi.dannex.ui.pair.WelcomeScreen(
+                    onPair = {
+                        scope.launch { g.settings.setWelcomeDone() }
+                        nav.replaceAll(Routes.pair())
+                    },
+                    onSkip = {
+                        scope.launch { g.settings.setWelcomeDone() }
+                        nav.home()
+                    },
                 )
                 Routes.ABOUT -> AboutScreen(
                     onBack = { nav.back() },
@@ -259,6 +287,7 @@ private fun MainTabs(
                     Tabs.PHONE -> PhoneScreen(
                         focus = focusDownload, onFocused = onFocused, openTorrent = { nav.open(Routes.torrent(it)) }, onAdd = onAdd,
                         openSettings = { nav.open(Routes.SETTINGS) },
+                        openPair = { nav.open(Routes.pair()) },
                     )
                     Tabs.SEARCH -> SearchWithResult(width, nav)
                     Tabs.COMPUTERS -> ComputersScreen(

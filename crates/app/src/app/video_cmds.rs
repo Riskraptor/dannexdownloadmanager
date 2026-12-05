@@ -165,6 +165,7 @@ impl App {
                 subs: add.subs,
                 // A stream DDM read itself: its download is DDM's own, with no yt-dlp.
                 direct: add.direct.as_ref().map(|_| item.url.to_string()),
+                take: add.take,
                 ..Default::default()
             });
             item.direct_read = add.direct.map(|r| (r, Instant::now()));
@@ -447,6 +448,7 @@ impl App {
             preloaded,
             engine,
             spec.saved.clone(),
+            &spec.take,
         );
         match started {
             Ok(job) => {

@@ -57,6 +57,8 @@ pub(super) fn answer(m: Message, rules: &mdm_ipc::capture::CaptureRules) -> Repl
                 audio: rules.video_panel_audio,
                 min_seconds: rules.video_panel_min_s,
                 corner: rules.panel_corner(),
+                size: rules.panel_size(),
+                look: rules.panel_look(),
             }),
             ..Default::default()
         };
@@ -148,7 +150,9 @@ pub(super) fn answer(m: Message, rules: &mdm_ipc::capture::CaptureRules) -> Repl
     }
     // A magnet link from the right-click menu (Download with DDM): the app's Add torrent window
     // shows what it holds. Only when asked for: Options' file types don't apply to it.
-    if m.explicit && is_magnet(&m.url) {
+    // An eD2k link so too (the app downloads a file's, adds a server's to Options → eD2k); a
+    // click on one goes to the system's ed2k: handler, as browsers download none themselves.
+    if m.explicit && (is_magnet(&m.url) || is_ed2k(&m.url)) {
         return delivered(&mdm_ipc::Command {
             url: Some(m.url.clone()),
             private: m.private,
@@ -312,6 +316,9 @@ pub(super) fn to_command(m: Message) -> mdm_ipc::Command {
         referer: some(m.referrer),
         cookies: some(m.cookies),
         cookie_jar: m.cookie_jar,
+        stream_keys: m.stream_keys,
+        headers: mdm_ipc::BrowserHeader::kept(m.headers),
+        manifests: m.manifests,
         user_agent: m.user_agent,
         from_browser,
         browser_waits,
@@ -362,6 +369,15 @@ pub(super) fn browser_proxy(s: &str) -> Option<String> {
 pub(super) fn is_magnet(url: &str) -> bool {
     url.get(..8)
         .is_some_and(|s| s.eq_ignore_ascii_case("magnet:?"))
+        && url.len() <= 16 * 1024
+        && !url.chars().any(char::is_control)
+}
+
+/// An eD2k link (`ed2k://|file|...|/`, `ed2k://|server|...`), on one line and of a sane length
+/// (the app reads it: mdm_ed2k::Link).
+pub(super) fn is_ed2k(url: &str) -> bool {
+    url.get(..8)
+        .is_some_and(|s| s.eq_ignore_ascii_case("ed2k://|"))
         && url.len() <= 16 * 1024
         && !url.chars().any(char::is_control)
 }

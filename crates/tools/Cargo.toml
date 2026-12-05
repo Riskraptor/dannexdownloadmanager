@@ -57,6 +57,11 @@ name = "fake_gallery_dl"
 harness = false
 
 # System helpers use a PATH of their own in a child process, without changing the test runner's.
+# A post's photos and videos against a fake yt-dlp and a fake gallery-dl at once (see the file).
+[[test]]
+name = "fake_post"
+harness = false
+
 [[test]]
 name = "system_helpers"
 harness = false

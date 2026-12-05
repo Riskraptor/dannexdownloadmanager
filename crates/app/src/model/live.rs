@@ -214,6 +214,8 @@ impl Item {
                     // A Metalink's piece hashes served the download; the list doesn't keep
                     // them (a large file's are hundreds of KB). Its whole-file hash stays.
                     self.pieces = None;
+                    // A redownload's new copy is in its place: nothing left to replace.
+                    self.replaces = None;
                 }
                 // A video and its subtitles (#68), marked as downloaded from the web once
                 // yt-dlp has saved them (and after any deferred rename in `App::poll`).

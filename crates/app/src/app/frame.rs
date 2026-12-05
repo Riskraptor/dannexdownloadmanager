@@ -13,6 +13,9 @@ impl eframe::App for App {
     fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         // DDM's own work: not counted as the graphics API's time to its first frame (#280).
         crate::renderer::own_work_begin();
+        // A click or a key in this pass is an action, timed until its result shows (instant.rs).
+        crate::instant::pass_begin(ctx);
+        let _pass = crate::instant::WindowPass::enter();
         let stats = crate::framestats::begin();
         self.tick(ctx);
         crate::framestats::logic_done(stats);
@@ -45,6 +48,8 @@ impl App {
         self.poll_beside(ctx);
         self.poll_tools_wait();
         self.poll_gallery_adds();
+        self.poll_post_looks();
+        self.poll_post_adds();
         self.poll_deferred_renames();
         self.poll_deferred_torrent_renames();
         if !self.moving.is_empty()
@@ -59,6 +64,8 @@ impl App {
             || !self.beside.is_empty()
             || !self.tools_wait.is_empty()
             || !self.gallery_adds.is_empty()
+            || !self.post_looks.is_empty()
+            || !self.post_adds.is_empty()
         {
             ctx.request_repaint_after(Duration::from_millis(200));
         }
@@ -188,7 +195,7 @@ impl App {
                 self.next_id,
                 &self.items,
                 &self.list.layout(),
-                &self.settings,
+                &self.settings_to_save(),
                 &self.queues,
             ) {
                 self.report_save(Err(e.to_string()));
@@ -245,8 +252,12 @@ impl App {
             ],
             // A grabber project's node isn't kept: a DDM from before Site grabber couldn't read
             // the settings with it.
-            Some(self.view)
-                .filter(|v| !matches!(v, View::Grabber(_) | View::Library | View::Search)),
+            Some(self.view).filter(|v| {
+                !matches!(
+                    v,
+                    View::Grabber(_) | View::Library | View::Search | View::Phones
+                )
+            }),
         );
         if (s.show_categories, s.branches, s.view) != pane {
             (s.show_categories, s.branches, s.view) = pane;
@@ -317,6 +328,7 @@ impl App {
                 None => {
                     opens = true;
                     crate::starttime::taken(&inc.cmd, inc.at);
+                    crate::instant::command(&inc.cmd, inc.at);
                     self.handle_command(inc.cmd, ctx);
                 }
             }
@@ -336,6 +348,11 @@ impl App {
         // runs no `ui`, and the queues, the Scheduler's starts and stops, the download limits,
         // the kill switch, saving the list, the clipboard monitor, the update check, the tray and
         // the taskbar's progress all stood still until the window was restored.
+        // A configuration script that couldn't be had at start (no network yet) is asked for
+        // again, and one that arrived read again now and then (pacfetch.rs).
+        if self.settings.proxy_mode == 2 {
+            crate::pacfetch::tick(&self.settings.proxy_script, &self.rt);
+        }
         crate::settings::share_proxy(self.settings.proxy());
         crate::settings::share_dns(self.settings.dns());
         crate::settings::share_video_cookies(&self.settings);
@@ -389,6 +406,7 @@ impl App {
                 ctx.pixels_per_point(),
             );
             self.torrent_tick();
+            self.ed2k_tick();
             // Minimized, the windows these open (Download complete, a limit's notice, Download
             // File Info for a copied link, an update) are made by a pass of the main window's
             // UI, which egui runs then only when asked: every 2 s, as the clock repaints.

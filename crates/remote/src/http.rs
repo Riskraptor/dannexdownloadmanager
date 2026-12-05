@@ -100,6 +100,7 @@ fn pages(state: Arc<State>) -> Router {
         .route("/api/forget", post(forget))
         .route("/api/search", get(search::search))
         .route("/api/search/now", post(search::now))
+        .route("/api/search/ask-on", post(search::ask_on))
         .route("/api/search/{hash}", get(search::details))
         .route("/api/sent/done", post(offered::done))
         .route("/api/file/{id}", get(files::file))
@@ -245,6 +246,21 @@ impl FromRequestParts<Arc<State>> for Paired {
             Some(d) => Ok(Paired(d.id)),
             None => Err(error(StatusCode::UNAUTHORIZED, "not-paired")),
         }
+    }
+}
+
+/// How a request came: over the local network, or from anywhere directly or through a relay.
+pub struct HowCame(pub(super) crate::receiving::Via);
+
+impl FromRequestParts<Arc<State>> for HowCame {
+    type Rejection = std::convert::Infallible;
+
+    async fn from_request_parts(
+        parts: &mut Parts,
+        s: &Arc<State>,
+    ) -> Result<Self, std::convert::Infallible> {
+        let over = parts.extensions.get::<crate::reach::ReachNode>();
+        Ok(HowCame(s.inner.via(over)))
     }
 }
 

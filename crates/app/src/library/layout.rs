@@ -1,11 +1,13 @@
-//! Where everything of a Library page goes: its blocks one under another (a shelf's heading, a
-//! row of tiles, a show's or album's top, a season's heading, an episode's or a track's row),
-//! each with its height, so only those in view are drawn, however many thousands there are.
+//! Where everything of a Library page goes: its blocks one under another (a heading, a row of
+//! tiles, a show's or album's top, a season's heading, an episode's or a track's row), each with
+//! its height, so only those in view are drawn, however many thousands there are. The first
+//! page: a row of Continue watching (while everything is shown and nothing searched), then the
+//! All view's list whole ([`super::filter::list`]).
 
 use std::path::PathBuf;
 
+use super::filter::{Filter, Query};
 use super::shelves::Snapshot;
-use super::words::Shelf;
 
 /// The margin around a page's content.
 pub const PAD: f32 = 16.0;
@@ -16,8 +18,8 @@ pub const TEXT_H: f32 = 42.0;
 /// The narrowest a video's tile and an album's get (more columns fit a wider window).
 const MIN_TILE: f32 = 184.0;
 const MIN_SQUARE: f32 = 148.0;
-/// The rows of tiles each shelf shows on the Library's first page.
-const HOME_ROWS: usize = 2;
+/// The empty list's line (nothing matches the filter or the words).
+pub const NO_MATCH_H: f32 = 96.0;
 
 pub const HEADING_H: f32 = 40.0;
 pub const HERO_H: f32 = 186.0;
@@ -27,11 +29,11 @@ pub const TRACK_H: f32 = 34.0;
 /// A page of the Library.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Hash)]
 pub enum Page {
-    /// Every shelf, a row or two of each.
+    /// The All view: Continue watching's row, then every file once (filtered, sorted, grouped).
     #[default]
     Home,
-    /// One shelf whole.
-    Shelf(Shelf),
+    /// Continue watching whole.
+    Resume,
     /// A show (its key): its seasons and episodes.
     Show(String),
     /// An album (its folder): its tracks.
@@ -39,7 +41,7 @@ pub enum Page {
 }
 
 /// What a tile shows.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum Tile {
     /// A file (index into the snapshot's media).
     Media(usize),
@@ -48,11 +50,19 @@ pub enum Tile {
     Album(usize),
 }
 
+/// What a heading names.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Heading {
+    Resume,
+    /// The All view's list, as its filter names it.
+    List(Filter),
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub enum Block {
-    /// A shelf's heading, how many it holds, and its whole page when it shows only part.
+    /// A heading, how many it holds, and its whole page when it shows only part.
     Heading {
-        shelf: Shelf,
+        title: Heading,
         count: usize,
         more: Option<Page>,
     },
@@ -72,6 +82,8 @@ pub enum Block {
     },
     /// Nothing to show yet.
     Empty,
+    /// Nothing matches the filter or the words.
+    NoMatch,
 }
 
 pub struct Layout {
@@ -128,8 +140,8 @@ impl Builder {
         }
     }
 
-    /// A shelf: its heading and its tiles (on the first page a row or two, and its page's link).
-    fn shelf(&mut self, shelf: Shelf, tiles: Vec<Tile>, square: bool, rows: Option<usize>) {
+    /// A heading and its tiles (at most `rows` rows, and its page's link then).
+    fn shelf(&mut self, title: Heading, tiles: Vec<Tile>, square: bool, rows: Option<usize>) {
         if tiles.is_empty() {
             return;
         }
@@ -140,10 +152,10 @@ impl Builder {
         };
         let more = rows
             .filter(|r| tiles.len() > r * cols)
-            .map(|_| Page::Shelf(shelf));
+            .map(|_| Page::Resume);
         self.push(
             Block::Heading {
-                shelf,
+                title,
                 count: tiles.len(),
                 more,
             },
@@ -153,8 +165,9 @@ impl Builder {
     }
 }
 
-/// `page` of `snap` laid out in `width` (the content's, margins in).
-pub fn layout(snap: &Snapshot, page: &Page, width: f32) -> Layout {
+/// `page` of `snap` laid out in `width` (the content's, margins in); the first page's list is
+/// `list`, as `q` asked for it.
+pub fn layout(snap: &Snapshot, page: &Page, list: &[Tile], q: &Query, width: f32) -> Layout {
     let inner = (width - 2.0 * PAD).max(120.0);
     let (cols, tile_w) = columns(inner, MIN_TILE);
     let (square_cols, square_w) = columns(inner, MIN_SQUARE);
@@ -171,21 +184,12 @@ pub fn layout(snap: &Snapshot, page: &Page, width: f32) -> Layout {
         },
     };
     let s = &snap.shelves;
-    let media = |list: &[usize]| list.iter().map(|&i| Tile::Media(i)).collect::<Vec<_>>();
-    let series = || (0..s.series.len()).map(Tile::Series).collect::<Vec<_>>();
-    let albums = || (0..s.albums.len()).map(Tile::Album).collect::<Vec<_>>();
+    let resume = || s.resume.iter().map(|&i| Tile::Media(i)).collect::<Vec<_>>();
     match page {
         Page::Home => {}
-        Page::Shelf(shelf) => {
-            let (tiles, square) = match shelf {
-                Shelf::Resume => (media(&s.resume), false),
-                Shelf::Series => (series(), false),
-                Shelf::Movies => (media(&s.movies), false),
-                Shelf::Music => (albums(), true),
-                Shelf::Recent => (media(&s.recent), false),
-            };
-            if !tiles.is_empty() {
-                b.shelf(*shelf, tiles, square, None);
+        Page::Resume => {
+            if !s.resume.is_empty() {
+                b.shelf(Heading::Resume, resume(), false, None);
                 b.l.total += PAD;
                 return b.l;
             }
@@ -222,13 +226,28 @@ pub fn layout(snap: &Snapshot, page: &Page, width: f32) -> Layout {
     }
     // The first page (or the one asked for is gone).
     b.l.fell_back = *page != Page::Home;
-    b.shelf(Shelf::Resume, media(&s.resume), false, Some(1));
-    b.shelf(Shelf::Series, series(), false, Some(HOME_ROWS));
-    b.shelf(Shelf::Movies, media(&s.movies), false, Some(HOME_ROWS));
-    b.shelf(Shelf::Music, albums(), true, Some(HOME_ROWS));
-    b.shelf(Shelf::Recent, media(&s.recent), false, Some(1));
-    if b.l.blocks.is_empty() {
+    if snap.media.is_empty() {
         b.push(Block::Empty, 0.0);
+        b.l.total += PAD;
+        return b.l;
+    }
+    if q.filter == Filter::All && !q.searching() {
+        b.shelf(Heading::Resume, resume(), false, Some(1));
+    }
+    if list.is_empty() {
+        b.push(
+            Block::Heading {
+                title: Heading::List(q.filter),
+                count: 0,
+                more: None,
+            },
+            HEADING_H,
+        );
+        b.push(Block::NoMatch, NO_MATCH_H);
+    } else {
+        // Albums alone: square, as their covers are.
+        let square = list.iter().all(|t| matches!(t, Tile::Album(_)));
+        b.shelf(Heading::List(q.filter), list.to_vec(), square, None);
     }
     b.l.total += PAD;
     b.l

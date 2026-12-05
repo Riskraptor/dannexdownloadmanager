@@ -58,11 +58,25 @@ pub(super) fn segment_bar(p: &egui::Painter, o: Pos2, item: &Item, segments: &[(
 /// What a video DDM's own downloader leaves to its helper program (#769) is doing, as one short
 /// line in plain words: no program's name, no protocol (the owner's rule: what people see says
 /// what happens, never how).
-pub(super) fn helper_line(why: &mdm_tools::streams::Helper) -> String {
+pub(super) fn helper_line(
+    why: &mdm_tools::streams::Helper,
+    recording: Option<std::time::Duration>,
+) -> String {
     use mdm_tools::streams::Helper;
     match why {
+        // How long it has recorded, and what Stop does (it keeps the recording).
+        Helper::Live if recording.is_some() => crate::i18n::fmt(
+            // i18n: progress window, a video's line while a live broadcast is recorded: {time} = for how long so far (1:02:03); Stop ends the recording and keeps the file
+            crate::i18n::t("Recording the live broadcast: {time}. Stop keeps the recording."),
+            &[(
+                "time",
+                &mdm_tools::video::clock(recording.unwrap_or_default().as_secs()),
+            )],
+        ),
         // i18n: progress window, a video's line: the video is a live broadcast, recorded as it goes on
         Helper::Live => crate::i18n::t("Recording the live broadcast").to_owned(),
+        // i18n: progress window, a video's line: only the part of the video chosen (From / To in Download video) is downloaded and cut
+        Helper::Section => crate::i18n::t("Downloading the chosen part of the video").to_owned(),
         // i18n: progress window, a video's line: the video is copy-protected (DRM): it can't be saved
         Helper::Protected => {
             crate::i18n::t("This video is copy-protected and can't be saved").to_owned()
@@ -292,6 +306,11 @@ fn status_info(status: &ConnStatus) -> String {
                 "{host} allows {n} connections",
             ),
             &[("host", &crate::i18n::ltr(host))],
+        ),
+        ConnStatus::Queued(rank) => crate::i18n::fmt(
+            // i18n: an eD2k source's state: DDM waits in that client's upload queue; {rank} = its place in the queue (1 is next)
+            crate::i18n::t("Waiting in its queue: #{rank}"),
+            &[("rank", &crate::i18n::integer(u64::from(*rank)))],
         ),
     }
 }

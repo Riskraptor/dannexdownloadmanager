@@ -14,6 +14,7 @@ const AREAS = [
   "players",
   "video-messages",
   "tab-media",
+  "catching",
   "video-page",
   "video-menu",
   "proxy",

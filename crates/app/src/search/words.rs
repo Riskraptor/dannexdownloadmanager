@@ -148,3 +148,74 @@ pub fn swarm(seeds: Option<u32>, leechers: Option<u32>) -> Option<String> {
         ],
     ))
 }
+
+/// Where a release's picture comes from (`release::Release::source`), in the person's words.
+pub fn release_source(s: &str) -> &'static str {
+    match s {
+        // i18n: Search: a tag in the details pane: the torrent was made from a Blu-ray disc
+        "Blu-ray" => crate::i18n::t("Blu-ray"),
+        // i18n: Search: a tag in the details pane: the torrent was made from a streaming service on the web
+        "Web" => crate::i18n::t("Web"),
+        // i18n: Search: a tag in the details pane: the torrent was recorded from television
+        "TV" => crate::i18n::t("TV recording"),
+        // i18n: Search: a tag in the details pane: the torrent was made from a DVD
+        "DVD" => crate::i18n::t("DVD"),
+        _ => crate::i18n::t("Other"),
+    }
+}
+
+/// A language a release's name says it has (`release::Release::languages`).
+pub fn release_language(l: &str) -> &'static str {
+    match l {
+        // i18n: Search: a tag in the details pane: the torrent has several languages
+        "Multi" => crate::i18n::t("Several languages"),
+        // i18n: Search: a tag in the details pane: the torrent has two soundtracks in two languages
+        "Dual audio" => crate::i18n::t("Two languages"),
+        // i18n: Search: a tag in the details pane: a language the torrent's name says it has
+        "French" => crate::i18n::t("French"),
+        // i18n: Search: a tag in the details pane: a language the torrent's name says it has
+        "German" => crate::i18n::t("German"),
+        // i18n: Search: a tag in the details pane: a language the torrent's name says it has
+        "Spanish" => crate::i18n::t("Spanish"),
+        // i18n: Search: a tag in the details pane: a language the torrent's name says it has
+        "Italian" => crate::i18n::t("Italian"),
+        // i18n: Search: a tag in the details pane: a language the torrent's name says it has
+        "Russian" => crate::i18n::t("Russian"),
+        // i18n: Search: a tag in the details pane: a language the torrent's name says it has
+        "Portuguese" => crate::i18n::t("Portuguese"),
+        // i18n: Search: a tag in the details pane: a language the torrent's name says it has
+        "Hindi" => crate::i18n::t("Hindi"),
+        // i18n: Search: a tag in the details pane: a language the torrent's name says it has
+        "Japanese" => crate::i18n::t("Japanese"),
+        // i18n: Search: a tag in the details pane: a language the torrent's name says it has
+        "Korean" => crate::i18n::t("Korean"),
+        // i18n: Search: a tag in the details pane: a language the torrent's name says it has
+        "Chinese" => crate::i18n::t("Chinese"),
+        // i18n: Search: a tag in the details pane: a language the torrent's name says it has
+        "Arabic" => crate::i18n::t("Arabic"),
+        // i18n: Search: a tag in the details pane: a language the torrent's name says it has
+        "Turkish" => crate::i18n::t("Turkish"),
+        // i18n: Search: a tag in the details pane: a language the torrent's name says it has
+        "Polish" => crate::i18n::t("Polish"),
+        _ => crate::i18n::t("Other"),
+    }
+}
+
+/// The status line's share: "up to 16 KB/s", or "up to 64 KB/s while the line is idle" when it
+/// grew.
+pub fn share(now: u64, set: u64) -> String {
+    let rate = crate::model::rate(now as f64);
+    if now > set {
+        crate::i18n::fmt(
+            // i18n: Search: status line: the search's share of the connection grew while no download runs; {rate} "64 KB/s"
+            crate::i18n::t("up to {rate} while the line is idle"),
+            &[("rate", &rate)],
+        )
+    } else {
+        crate::i18n::fmt(
+            // i18n: Search: status line: the search's share of the connection; {rate} "16 KB/s"
+            crate::i18n::t("up to {rate}"),
+            &[("rate", &rate)],
+        )
+    }
+}

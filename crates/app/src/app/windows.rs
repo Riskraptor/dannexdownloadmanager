@@ -12,7 +12,17 @@ impl App {
         let last = self.items.last().map(|i| i.id);
         let (window, tab) = name.split_once(':').unwrap_or((name, ""));
         match window {
-            "addurl" => self.run(Cmd::AddUrl, None, ctx),
+            "addurl" => {
+                self.run(Cmd::AddUrl, None, ctx);
+                // Off-screen test copies: `addurl:<address>` in its box instead of the
+                // clipboard's (tools/lab/instant.ps1 times OK to Download File Info).
+                if crate::offscreen()
+                    && !tab.is_empty()
+                    && let Some(a) = &mut self.add_url
+                {
+                    a.address = tab.to_owned();
+                }
+            }
             // MDM_CRASH_TEST=1 only (crash.rs): the crash reports' own check.
             "crash-test" => crate::crash::test(tab),
             "batch" => self.run(Cmd::Batch(false), None, ctx),
@@ -76,6 +86,12 @@ impl App {
                     g.many(n);
                 }
             }
+            // Off-screen test copies: Download File Info's Preview pressed (its pictures).
+            "file-info-preview" if crate::offscreen() => {
+                if let Some(fi) = &mut self.file_info {
+                    fi.press_preview(ctx);
+                }
+            }
             "about" => self.run(Cmd::About, None, ctx),
             // Update now's end-to-end tests (feature `test-update`, never in a release): Update
             // now pressed in the window `/show updates` opened (against MDM_UPDATE_FEED).
@@ -114,16 +130,34 @@ impl App {
             #[cfg(gpu)]
             "renderer-lost" if crate::offscreen() => crate::renderer::test_device_lost(),
             "torrent-settings" => self.run(Cmd::TorrentSettings, None, ctx),
+            // Add torrent looking a sample magnet up, never answered (the file list to come).
+            "torrent-looking" => {
+                self.open_torrent_dialog(None, ctx);
+                if let Some(d) = &mut self.torrent_dlg {
+                    d.show_sample_looking();
+                }
+            }
             // The first download's: Add trackers (a torrent), its right-click menu.
             "add-trackers" if first.is_some() => self.run(Cmd::TorrentAddTrackers, first, ctx),
             // rss:rules opens it on its Download rules tab.
             "rss" => self.run(Cmd::RssFeeds(tab == "rules"), None, ctx),
             // subscriptions:sample (made-up ones, off-screen), :edit (a new one's settings), :check.
             "subscriptions" => self.subs_show(tab),
-            // library:sample (made-up entries), :series, :movies, :music, :show; :play off-screen.
+            // library:sample (made-up entries); :movies, :series, :music, :videos, :podcasts (the
+            // All view filtered), :resume, :show; :play off-screen.
             "library" => self.library_show(tab),
             // search:sample (made-up results, nothing asked of the network), :setup.
             "search" => self.search_show(tab),
+            // The Phones view (app/phones_view.rs); phones:send (off the screens) sends
+            // MDM_TEST_SEND_FILES to the first phone that is away, whose question shows;
+            // phones:sending (off the screens) draws made-up sends, one of them going.
+            "phones" => {
+                self.view = View::Phones;
+                if tab == "send" && crate::offscreen() {
+                    self.phones_test_send();
+                }
+                self.phones.view.sample_sends = tab == "sending" && crate::offscreen();
+            }
             // Find subtitles with a made-up film (subtitles:sample, :searching, :done, :none,
             // :account), nothing asked of the network.
             "subtitles" => crate::subfind::show_named(tab, &self.rt, ctx),
@@ -194,11 +228,33 @@ impl App {
                     }
                 }
             }
+            // The sample page being looked up, never answered (the choices to come, as bones).
+            "video-looking" => {
+                self.run(Cmd::VideoPage, None, ctx);
+                if let Some(v) = &mut self.video_dlg {
+                    v.show_sample_looking();
+                }
+            }
             // A page whose videos need ffmpeg (#351): without it the list has only the sound.
             "video-adaptive" => {
                 self.run(Cmd::VideoPage, None, ctx);
                 if let Some(v) = &mut self.video_dlg {
                     v.show_sample_adaptive();
+                }
+            }
+            // A part of the sample video chosen, 1:00 to 2:30 cut exactly; `video-part:error`: To
+            // before From, as the window says it.
+            "video-part" => {
+                self.run(Cmd::VideoPage, None, ctx);
+                if let Some(v) = &mut self.video_dlg {
+                    v.show_sample_part(tab);
+                }
+            }
+            // A live broadcast looked up, recorded from its start.
+            "video-live" => {
+                self.run(Cmd::VideoPage, None, ctx);
+                if let Some(v) = &mut self.video_dlg {
+                    v.show_sample_live();
                 }
             }
             // A sample playlist (#69), its quality by its place in the list: `video-playlist:7`.
@@ -228,7 +284,17 @@ impl App {
                 offer.open_safari_steps();
                 self.extension = Some(offer);
             }
-            "language" => self.run(Cmd::ChooseLanguage, None, ctx),
+            "language" => {
+                self.run(Cmd::ChooseLanguage, None, ctx);
+                // `language:reading`: its other scripts' fonts still on their way (off the
+                // screens: its picture).
+                if tab == "reading"
+                    && crate::offscreen()
+                    && let Some(picker) = &mut self.lang_picker
+                {
+                    picker.sample_reading();
+                }
+            }
             "move-rename" => self.run(Cmd::MoveRename, None, ctx),
             "shortcuts" => self.run(Cmd::Shortcuts, None, ctx),
             // The Help menu's windows and Download a gallery, for screenshots (#192). updates
@@ -251,6 +317,9 @@ impl App {
                     "https://commons.wikimedia.org/wiki/Category:Sunsets",
                 ));
             }
+            // Download a post, as found (screenshots without the network): a post of several,
+            // `post:looking`, `post:sign-in`, `post:nothing`.
+            "post" => self.show_post_sample(tab),
             "speedlimit" => self.run(Cmd::LimiterSettings, None, ctx),
             "statistics" => self.run(Cmd::Statistics, None, ctx),
             // The first download's, or `properties:<id>` that download's (screenshots of each
@@ -428,9 +497,10 @@ impl App {
                     "archives" => 10,
                     "sounds" => 8,
                     "regional" => 9,
-                    "remote" | "pair" => 11,
+                    "remote" | "pair" | "aria2" => 11,
                     t if t.starts_with("lanpair") => 11,
                     "phones" => 11,
+                    "ed2k" => 12,
                     _ => 0,
                 };
                 self.run(Cmd::Options, None, ctx);
@@ -452,9 +522,17 @@ impl App {
                 if tab == "phones" {
                     self.options = self.options.take().map(|o| o.with_phones());
                 }
+                // Remote → aria2 programs...
+                if tab == "aria2" {
+                    self.options = self.options.take().map(|o| o.with_aria2_window());
+                }
                 if let Some(rest) = tab.strip_prefix("lanpair") {
                     let to = rest.strip_prefix(':').map(str::to_owned);
                     self.options = self.options.take().map(|o| o.with_lan_pairing(to));
+                    // "lanpair-joining", "lanpair-waiting": its waits, made up (off the screens).
+                    if let Some(sample) = rest.strip_prefix('-') {
+                        self.options = self.options.take().map(|o| o.with_lan_sample(sample));
+                    }
                 }
             }
             // The network's windows (app/why_slow.rs): why-slow, cap-ask, wait-ask, cap-notice.
@@ -684,7 +762,10 @@ impl App {
             &self.rt,
             ctx,
         );
-        fi.remember = self.settings.change_folder_on_last;
+        // A folder the command line gave (`/p`) is that download's, not the category's from
+        // now on.
+        fi.remember =
+            self.settings.change_folder_on_last && dialogs::given_place(&fi.context).0.is_none();
         fi.folders = self.settings.folder_history.clone();
         if let Some(pick) = pick {
             fi.apply_metalink(pick, ctx);

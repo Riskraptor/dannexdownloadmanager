@@ -29,7 +29,8 @@
 // under a strict CSP), hls (the stream a player loaded), streams (HLS and DASH players handed over
 // by the button and the right-click menu, and read by DDM itself; #155; also with no .m3u8 or .mpd,
 // served as text/plain or octet-stream, #171), sniffed (#171 without yt-dlp: such streams found
-// only when asked, by the button, a text decoy never),
+// only when asked, by the button, a text decoy never), tubekey (a stream's AES-128 key that
+// answers only the page's own requests: asked for in the page by the extension and handed over),
 // qualities (the button's menu: a stream's qualities looked up by DDM, with their sizes; the one
 // picked downloads with its progress window only, DDM's main window hidden), video (shown,
 // clicked, dragged, kept; "never on the site" in the last browser; the button's clicks go through
@@ -44,6 +45,13 @@
 // media (real media from the lab: a sound with nothing to point at gets the button on its player's
 // bar, a file fetched in ranges is offered as a quality of its own, MediaKeys make it say Protected;
 // timed),
+// token (a stream behind a token header the page's script sends: DDM asks with what the browser
+// sent, to that host only), once (playlists that answer once: read in the player's frame and
+// handed over, DDM asks for none), worker (a player whose requests go through its page's service
+// worker, which have no tab), srcdoc (a player in an inline frame, about:srcdoc), scripted (a
+// button's script starting a download, Options' keys held: Ctrl+Alt to DDM, Alt to the browser),
+// showtime (how soon the button shows, from the start of the navigation; E2E_SHOWTIME_SITES=
+// youtube,videojs adds public pages),
 // line (the open line timed: the button's question, a hand-off and a look-up's progress question,
 // each by itself as before and on the extension's open port to the host),
 // sites (real sites, only with E2E_SITES=all or some names: each played once, timed, one choice
@@ -74,7 +82,9 @@
 //
 // The programs: target/release, or CARGO_TARGET_DIR's release folder when it is set; E2E_BIN: a
 // folder of their own instead (a scratch copy of a build, a debug one will do), so a build that
-// another checkout makes meanwhile in a shared target folder is never the one tested.
+// another checkout makes meanwhile in a shared target folder is never the one tested. E2E_PORT:
+// the lab's port instead of 8101 (its proxy takes the next), for a run beside another checkout's
+// (with its own E2E_WORK and E2E_HOST_NAME).
 //
 // While Internet Download Manager runs the run stops at once (it takes browsers' downloads), unless
 // E2E_IDM_OK=1 (it leaves 127.0.0.1 alone) or E2E_IDM_FRESH=1: each browser here starts with a new

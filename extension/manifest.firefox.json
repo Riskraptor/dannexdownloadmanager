@@ -46,6 +46,8 @@
             "background/rules.js",
             "background/requests.js",
             "background/tab-media.js",
+            "background/sent.js",
+            "background/in-frame.js",
             "background/cookies.js",
             "background/proxy.js",
             "background/capture.js",
@@ -85,10 +87,13 @@
                 "video/place.js",
                 "video/ahead.js",
                 "video/picks.js",
+                "video/soon.js",
                 "video.js"
             ],
             "all_frames": true,
-            "run_at": "document_idle"
+            "match_about_blank": true,
+            "match_origin_as_fallback": true,
+            "run_at": "document_start"
         },
         {
             "matches": [
@@ -98,6 +103,8 @@
                 "page.js"
             ],
             "all_frames": true,
+            "match_about_blank": true,
+            "match_origin_as_fallback": true,
             "run_at": "document_start"
         },
         {
@@ -108,6 +115,8 @@
                 "media.js"
             ],
             "all_frames": true,
+            "match_about_blank": true,
+            "match_origin_as_fallback": true,
             "run_at": "document_start",
             "world": "MAIN"
         }

@@ -31,10 +31,13 @@ pub(crate) fn patience() -> Duration {
         .map_or(crate::pieces::PATIENCE, Duration::from_secs)
 }
 
-/// The pieces of stream `s` (an HLS playlist fetched and read, DASH's as listed).
+/// The pieces of stream `s` (an HLS playlist fetched and read, DASH's as listed). `given`: the
+/// playlist as the browser's page read it may be taken (the first listing); a list asked for
+/// again (its pieces refused) is always the server's, whose addresses may be fresh.
 async fn list_pieces(
     s: &Stream,
     opts: &mdm_engine::Options,
+    given: bool,
 ) -> Result<Vec<crate::pieces::Piece>, Unlisted> {
     use crate::pieces::Unlisted as U;
     let (extra, extra_key) = match &s.kind {
@@ -43,10 +46,32 @@ async fn list_pieces(
         Kind::File { .. } => return Err(Unlisted::Failed("not a stream in pieces".into())),
     };
     let failed = |e: String| Unlisted::Failed(format!("the playlist: {e}"));
+    let listed = |text: &str, base: &Url| {
+        crate::pieces::hls(text, base, extra, extra_key).map_err(|e| match e {
+            U::Live => Unlisted::Helper(Helper::Live),
+            U::Protected(_) => Unlisted::Helper(Helper::Protected),
+            U::NoPieces => Unlisted::Failed("the playlist lists no pieces".into()),
+        })
+    };
+    // As the browser's page read it, when it came with the stream (a playlist its server
+    // answers once).
+    if let Some((base, text)) = crate::direct::given_text(&s.url).filter(|_| given) {
+        return listed(&text, &base);
+    }
     let client = mdm_engine::http_client(opts, &s.url).map_err(|e| failed(e.to_string()))?;
+    let mut headers = header_map(&s.headers);
+    // What the player's request for the stream carried besides, to that request's origin.
+    for h in s.browser.as_ref().map_or(&[][..], |b| b.sent_for(&s.url)) {
+        if let (Ok(n), Ok(v)) = (
+            reqwest::header::HeaderName::from_bytes(h.name.as_bytes()),
+            reqwest::header::HeaderValue::from_str(&h.value),
+        ) {
+            headers.insert(n, v);
+        }
+    }
     let resp = client
         .get(s.url.clone())
-        .headers(header_map(&s.headers))
+        .headers(headers)
         .send()
         .await
         .map_err(|e| Unlisted::Network(format!("the playlist: {e}")))?;
@@ -65,11 +90,7 @@ async fn list_pieces(
         .text()
         .await
         .map_err(|e| Unlisted::Network(format!("the playlist: {e}")))?;
-    crate::pieces::hls(&text, &base, extra, extra_key).map_err(|e| match e {
-        U::Live => Unlisted::Helper(Helper::Live),
-        U::Protected(_) => Unlisted::Helper(Helper::Protected),
-        U::NoPieces => Unlisted::Failed("the playlist lists no pieces".into()),
-    })
+    listed(&text, &base)
 }
 
 /// [`list_pieces`], tried again while the network is down (up to [`patience`]) or until `stop`.
@@ -82,7 +103,7 @@ fn list_waiting(
     let began = std::time::Instant::now();
     let mut failures = 0u32;
     loop {
-        match engine.handle.block_on(list_pieces(s, &engine.opts)) {
+        match engine.handle.block_on(list_pieces(s, &engine.opts, true)) {
             Err(Unlisted::Network(e)) if began.elapsed() < patience() => {
                 failures += 1;
                 if failures == 1 {
@@ -126,7 +147,7 @@ pub(super) fn fetch_pieces(
             let f = relink(&id)?;
             let s = stream_of(&f).ok_or_else(|| format!("no address for format {id}"))?;
             handle
-                .block_on(list_pieces(&s, &opts))
+                .block_on(list_pieces(&s, &opts, false))
                 .map_err(Unlisted::text)
         }
     };
@@ -174,7 +195,7 @@ pub(super) fn fetch_pieces(
             // The playlist again: its pieces' addresses may be fresh (a signed playlist that
             // lives longer than its pieces').
             if matches!(stream.kind, Kind::Hls { .. })
-                && let Ok(new) = handle.block_on(list_pieces(&stream, &opts))
+                && let Ok(new) = handle.block_on(list_pieces(&stream, &opts, false))
             {
                 let mut last = last.lock().unwrap();
                 if *last != new {
@@ -198,6 +219,7 @@ pub(super) fn fetch_pieces(
             path: s.path.clone(),
             headers: header_map(&s.headers),
             cookie_host: s.url.host_str().map(str::to_owned),
+            browser: s.browser.clone(),
             opts: engine.opts.clone(),
             limiter: current.limiter.clone(),
             cancel: token.clone(),

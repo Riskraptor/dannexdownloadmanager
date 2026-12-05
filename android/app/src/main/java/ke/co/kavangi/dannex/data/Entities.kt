@@ -165,4 +165,30 @@ data class UploadEntity(
     val finishedAt: Long? = null,
     /** Where the computer saved it, when it said (shown as "Saved on <PC> in <folder>"). */
     val savedIn: String? = null,
+    /** The file's SHA-256 (lowercase hex), read once before it goes (while it is copied, for a
+     *  shared file): the computer checks the whole file against it. */
+    val sha256: String? = null,
+    /** A folder sent as a folder: the one this file is in, relative, starting with the folder's
+     *  name (`Trip/Day 1`). */
+    val folder: String? = null,
+    /** Files sent together (several chosen at once, a folder): their id, and how many they are. */
+    val batch: String? = null,
+    @ColumnInfo(defaultValue = "0") val batchFiles: Int = 0,
+    /** Times it came whole on the computer but not the same (`422 checksum-mismatch`): sent
+     *  again from the start once, then it stops and says so. */
+    @ColumnInfo(defaultValue = "0") val damaged: Int = 0,
+)
+
+/**
+ * An item a paired computer's outbox offered this phone, once taken (a file saved, a link handed
+ * to the downloads, a file removed before it was saved): never taken again while the computer
+ * still lists it (its "received" was lost, or the computer offers it again before hearing it).
+ */
+@Entity(tableName = "taken", primaryKeys = ["computer", "item"])
+data class TakenEntity(
+    /** The computer's authority (`ComputerEntity.caSha256`). */
+    val computer: String,
+    /** The item's id in the computer's outbox. */
+    val item: String,
+    val at: Long,
 )

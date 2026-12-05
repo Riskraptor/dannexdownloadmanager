@@ -19,6 +19,15 @@ pub(super) struct Message {
     /// The same cookies with their domains and flags (`mdm_ipc::Command::cookie_jar`); an older
     /// extension sends none.
     pub(super) cookie_jar: Vec<mdm_ipc::BrowserCookie>,
+    /// The stream's keys as its page got them (`mdm_ipc::Command::stream_keys`); an older
+    /// extension sends none.
+    pub(super) stream_keys: Vec<mdm_ipc::StreamKey>,
+    /// What the browser's own request for `url` (a download's) or `src` (a stream's) carried
+    /// besides (`mdm_ipc::Command::headers`); an older extension sends none.
+    pub(super) headers: Vec<mdm_ipc::BrowserHeader>,
+    /// The stream's manifest and playlists as its page read them (`mdm_ipc::Command::manifests`);
+    /// an older extension sends none.
+    pub(super) manifests: Vec<mdm_ipc::StreamManifest>,
     pub(super) user_agent: Option<String>,
     /// `navigator.userAgentData` brands: Brave and Opera name themselves there, not in the
     /// User-Agent; Firefox's forks add the name `runtime.getBrowserInfo` gives ("Zen").
@@ -227,7 +236,8 @@ pub(super) struct ClickKeys {
 }
 
 /// Download panels: over videos, over sound players, not over media shorter than `min_seconds`
-/// (0: any), and the corner it shows in first (`mdm_ipc::capture::PANEL_CORNERS`).
+/// (0: any), the corner it shows in first (`mdm_ipc::capture::PANEL_CORNERS`), its size and
+/// look.
 #[derive(Debug, Serialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub(super) struct PanelLook {
@@ -235,6 +245,9 @@ pub(super) struct PanelLook {
     pub(super) audio: bool,
     pub(super) min_seconds: u32,
     pub(super) corner: &'static str,
+    /// The button's size and look (`mdm_ipc::capture::PANEL_SIZES`, `PANEL_LOOKS`).
+    pub(super) size: &'static str,
+    pub(super) look: &'static str,
 }
 
 impl Reply {

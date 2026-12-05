@@ -48,6 +48,9 @@ pub struct SavedStream {
     /// The headers its requests carry; a `Cookie` among them is kept in memory only.
     #[serde(default, with = "no_cookies")]
     pub headers: Vec<(String, String)>,
+    /// The browser's cookies for each host its requests go to: in memory only, as the cookie.
+    #[serde(skip)]
+    pub browser: Option<crate::pieces::Browser>,
 }
 
 /// Headers written without their cookies (credentials never go into the list on disk).
@@ -110,6 +113,7 @@ impl Saved {
                     exact: s.exact,
                     url: s.url.clone(),
                     headers: s.headers.clone(),
+                    browser: s.browser.clone(),
                     kind: match s.kind {
                         SavedKind::Hls => crate::streams::Kind::Hls {
                             extra: s.extra.clone(),
@@ -153,6 +157,7 @@ impl Saved {
                         extra,
                         extra_key,
                         headers: s.headers.clone(),
+                        browser: s.browser.clone(),
                     }
                 })
                 .collect(),
@@ -213,6 +218,7 @@ impl Read {
                     format_id: f.id.clone(),
                     path: stream_path(output, role, ext),
                     headers: asked.headers(&url, &self.manifest),
+                    browser: asked.browser(),
                     url,
                     kind,
                     size: f.size,

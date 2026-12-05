@@ -38,6 +38,41 @@ fn it_is_off_until_turned_on_and_its_keys_are_its_own() {
 }
 
 #[test]
+fn its_share_grows_while_the_line_is_idle_and_never_past_the_most() {
+    let s = SearchSettings::default();
+    let set = s.rate();
+    assert!(s.grow_idle, "on at first");
+    assert_eq!(s.rate_now(None), set, "a download runs");
+    assert_eq!(
+        s.rate_now(Some(Duration::from_secs(60))),
+        set,
+        "not idle long enough"
+    );
+    assert_eq!(s.rate_now(Some(Duration::from_secs(120))), set * 2);
+    assert_eq!(s.rate_now(Some(Duration::from_secs(180))), set * 3);
+    assert_eq!(
+        s.rate_now(Some(Duration::from_secs(3600))),
+        set * IDLE_GROWTH
+    );
+    let off = SearchSettings {
+        grow_idle: false,
+        ..SearchSettings::default()
+    };
+    assert_eq!(off.rate_now(Some(Duration::from_secs(3600))), set);
+    let big = SearchSettings {
+        rate_kb: MAX_RATE_KB,
+        ..SearchSettings::default()
+    };
+    assert_eq!(
+        big.rate_now(Some(Duration::from_secs(3600))),
+        MAX_RATE_KB * 1024
+    );
+    // The new keys read from a file without them as their defaults; an indexer's key is sealed.
+    let old: crate::settings::Settings = serde_json::from_str("{}").unwrap();
+    assert!(old.search.grow_idle && !old.search.archive && old.search.indexers.is_empty());
+}
+
+#[test]
 fn the_crawl_waits_on_a_metered_line_and_for_downloads() {
     assert_eq!(pause_for(true, false, true, false), Some(Pause::Metered));
     assert_eq!(pause_for(false, true, true, false), Some(Pause::DataPlan));
@@ -129,10 +164,18 @@ fn the_service_answers_from_the_index_and_asks_the_network_nothing_while_off() {
     svc.configure(Config {
         on: false,
         rate: 16 * 1024,
+        set_rate: 16 * 1024,
         max_disk: 64 << 20,
         pause: None,
+        sources: Default::default(),
     });
-    svc.search(1, "sintel", Filters::default(), Order::Relevance, false);
+    svc.search(
+        1,
+        "sintel",
+        Filters::default(),
+        (Order::Relevance, false),
+        true,
+    );
     let deadline = Instant::now() + Duration::from_secs(20);
     let answer = loop {
         if let Some(a) = svc.read(|s| s.answer.clone()) {
@@ -144,6 +187,26 @@ fn the_service_answers_from_the_index_and_asks_the_network_nothing_while_off() {
     assert_eq!(answer.generation, 1);
     assert_eq!(answer.results.hits.len(), 1);
     assert_eq!(answer.results.hits[0].seeds, Some(12));
+    // Typed key by key (each asks the index at once): the last words' answer is the one kept,
+    // whatever order the earlier ones would have finished in.
+    for (g, words) in [(2, "s"), (3, "si"), (4, "sin"), (5, "sintel")] {
+        svc.search(
+            g,
+            words,
+            Filters::default(),
+            (Order::Relevance, false),
+            false,
+        );
+    }
+    let deadline = Instant::now() + Duration::from_secs(20);
+    while svc.read(|s| s.answer.as_ref().map(|a| a.generation)) != Some(5) {
+        assert!(Instant::now() < deadline, "no answer to the last key");
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    assert_eq!(
+        svc.read(|s| s.answer.as_ref().unwrap().results.hits.len()),
+        1
+    );
     // Its details, files and all.
     svc.details(Id([1; 20]));
     let deadline = Instant::now() + Duration::from_secs(20);
@@ -263,5 +326,30 @@ fn the_sample_holds_legal_results_only() {
         assert!(!h.adult);
         assert!(h.name.contains("Big Buck Bunny"));
     }
-    assert_eq!(s.hits.len(), s.details.len());
+    // Each of the index's results has its details; a source's (the Archive's) has none here.
+    let local = s.hits.iter().filter(|h| h.source.is_none()).count();
+    assert_eq!(local, s.details.len());
+    assert_eq!(s.hits.len(), local + 1);
+}
+
+#[test]
+fn names_say_quality_and_files_make_a_tree() {
+    let r = release::of("Big.Buck.Bunny.2008.1080p.BluRay.x264-GROUP");
+    assert_eq!(
+        (r.quality, r.source, r.year),
+        (Some("1080p"), Some("Blu-ray"), Some(2008))
+    );
+    let files = [
+        File {
+            path: "Extras/poster.jpg".into(),
+            size: 2,
+        },
+        File {
+            path: "film.mkv".into(),
+            size: 10,
+        },
+    ];
+    let lines = tree::lines(&files, &Default::default());
+    assert_eq!(lines[0].folder.as_ref().map(|f| f.1), Some(1));
+    assert_eq!(lines.len(), 3);
 }

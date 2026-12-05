@@ -39,6 +39,34 @@
     video_joins: "joined",
     video_joins_title: "Its picture and its sound come apart: they are joined into one file",
   };
+  // Options → Download panels → Button look: the dark panel, for `.dark` (always) and `.auto`
+  // (when the system is dark); light is the panel as drawn above.
+  function dark(k) {
+    return `
+.pill${k} { background: linear-gradient(#3b4351, #2c323c 48%, #232932 52%, #2b313b); color: #e9eef5; border-color: rgba(255, 255, 255, .2); box-shadow: 0 4px 14px rgba(0, 0, 0, .5), 0 1px 0 rgba(255, 255, 255, .12) inset; }
+.pill${k} .more, .pill${k} .close { border-inline-start-color: rgba(255, 255, 255, .14); }
+.pill${k} .go:hover, .pill${k} .more:hover { background: linear-gradient(rgba(74, 116, 168, .6), rgba(52, 92, 142, .6)); }
+.pill${k} .go:active, .pill${k} .more:active { background: rgba(62, 104, 156, .75); }
+.pill${k} .close:hover { background: rgba(168, 54, 54, .55); color: #ffd9d9; }
+.pill${k} .close:active { background: rgba(190, 64, 64, .7); }
+.pill${k} .more svg { color: #b9c8d9; }
+.pill${k}.drm { background: linear-gradient(#4b3d1d, #3a2f16); border-color: #c99a2e; color: #f6e0aa; }
+.pill${k}.ok { background: linear-gradient(#20402d, #183324); border-color: #40b470; color: #c0f1d3; }
+.pill${k}.err { background: linear-gradient(#482323, #3a1b1b); border-color: #d65b5b; color: #ffd2d2; }
+.menu${k} { background: #232932; color: #e9eef5; border-color: rgba(255, 255, 255, .16); box-shadow: 0 12px 32px rgba(0, 0, 0, .6); }
+.menu${k} button:hover, .menu${k} button:focus-visible { background: #34475f; }
+.menu${k} hr { border-top-color: rgba(255, 255, 255, .12); }
+.menu${k} .pick .size { color: #a0b4c9; }
+.menu${k} .pick .joins { color: #a0b4c9; border-color: #4b5969; }
+.menu${k} .tab { color: #a0b4c9; }
+.menu${k} .tab[aria-selected="true"] { color: #e9eef5; border-bottom-color: #5ca2f2; }
+.menu${k} .note { color: #b9c8d9; }
+.menu${k} .note .why { color: #93a6ba; }
+.picks${k}.refining { background: linear-gradient(90deg, rgba(92, 162, 242, 0), rgba(92, 162, 242, .8), rgba(92, 162, 242, 0)) -40% 1px / 40% 2px no-repeat, #232932; }
+.menu${k} .pick.waiting { background: #34475f; animation-name: ddm-wait-dark; }
+@keyframes ddm-wait-dark { from { background: #34475f; } to { background: #42597a; } }
+`;
+  }
   const CSS = `
 :host { all: initial; }
 * { box-sizing: border-box; }
@@ -119,6 +147,21 @@ button:focus-visible { outline: 2px solid #2a78d6; outline-offset: -2px; }
 .menu .pick.waiting { background: #dceafb; animation: ddm-wait 1s ease-in-out infinite alternate; }
 @keyframes ddm-wait { from { background: #dceafb; } to { background: #b9d5f6; } }
 .live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* Options → Download panels → Button size: smaller or larger than the normal 34 px. */
+.pill.small { height: 28px; font-size: 12px; border-radius: 8px; }
+.pill.small .go img { width: 18px; height: 18px; }
+.pill.small .more { padding: 0 7px; }
+.pill.small .close { padding: 0 6px; }
+.pill.large { height: 42px; font-size: 15px; border-radius: 11px; }
+.pill.large .go { padding-inline: 10px 14px; }
+.pill.large .go img { width: 28px; height: 28px; }
+.pill.large .more { padding: 0 12px; }
+.pill.large .more svg { width: 14px; height: 14px; }
+.pill.large .close { padding: 0 10px; }
+.pill.large .close svg { width: 12px; height: 12px; }
+.menu.large { font-size: 15px; }
+.menu.small { font-size: 12px; }
+` + dark(".dark") + `@media (prefers-color-scheme: dark) {${dark(".auto")}}
 @media (prefers-reduced-motion: reduce) { .pill { transition: none; transform: none; } .picks.refining, .menu .pick.waiting { animation: none; } .picks.refining { background-position: 50% 1px, 0 0; } }
 `;
   const MARKUP = `

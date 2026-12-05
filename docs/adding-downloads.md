@@ -124,6 +124,7 @@ download the browser handed over comes with its size, so there is nothing to wai
 - **Always save … files to this folder** — tick it to make the folder you typed the category's folder from now on.
 - **Description** — a note of your own. It shows in the list's **Description** column and Find can search it.
 - **Server** — where the server is: its country's flag and name, and how long a round trip to it takes. See [Where the server is](connections-and-speed.md#where-the-server-is). It stays blank when the browser handed the download over with its name and size, since DDM didn't need to ask the server.
+- **Preview** (under the size, for a ZIP archive: also `.epub`, `.apk`, `.jar`, `.cbz` and other files that are ZIPs inside) — lists the files in the archive before it downloads: each one's folder, size and date, how many there are and how much they take unpacked. DDM reads only the archive's list from the end of the file, which takes a moment however large it is. A server that only sends whole files says so (a small archive is still read whole).
 
 ![Download File Info for a ZIP file: its address, the Compressed category, the folder it goes to, its size, and the Download Later, Start Download and Cancel buttons](images/help/download-file-info.webp)
 *1 the category, 2 where the file goes, 3 start now, 4 or put it in a queue.*
@@ -155,7 +156,7 @@ With **Options → General → Offer to download links copied to the clipboard**
 1. Choose **Tasks → Show drop target**. A small night-blue square with DDM's comet appears in the main window's lower-right corner and stays on top of other windows.
 2. Drag a link from your browser onto it: it lights up with an amber frame while something it can take is over it. Let go, and DDM adds the link as if you had used **Add URL**.
 
-You can also drop magnet links, `.torrent` files and Metalink files (`.metalink`, `.meta4`) on it. Drag the box to move it, and double-click it to bring the main window back. Right-click it for **Show DDM**, **Add new download** and **Hide drop target**.
+You can also drop magnet links, `.torrent` files and Metalink files (`.metalink`, `.meta4`) on it. Drag the box to move it, and double-click it to bring the main window back. Right-click it for **Show DDM**, **Add new download**, **Stop All**, the **Speed Limiter** (on, off, its settings), its **Size** (small, medium or large), **Hide drop target** and **Exit**.
 
 ## Batch download: many numbered files
 

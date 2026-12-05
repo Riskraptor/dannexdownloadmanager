@@ -344,24 +344,9 @@ pub fn dialog_owned_by_main() -> bool {
     }
 }
 
-/// Whether the window in front (the one with the keyboard) is one of this process's: the person
-/// is working in DDM.
-pub fn process_in_front() -> bool {
-    use windows_sys::Win32::UI::WindowsAndMessaging::GetForegroundWindow;
-    // SAFETY: plain queries; no window in front answers null.
-    unsafe {
-        let front = GetForegroundWindow();
-        let mut pid = 0u32;
-        if !front.is_null() {
-            GetWindowThreadProcessId(front, &mut pid);
-        }
-        !front.is_null() && pid == GetCurrentProcessId()
-    }
-}
-
-/// Our window titled `title` kept above DDM's other windows while the person works in DDM
-/// (`on_top`), and not above the other programs' when they work elsewhere: topmost on, or off and
-/// put just under the window in front (turned off alone, Windows would place it above every
+/// Our window titled `title` kept above every program's windows (`on_top`, as IDM keeps its
+/// questions and Download complete), or not: topmost on, or off and put just under the window in
+/// front (turned off alone, Windows would place it above every
 /// window that isn't topmost: above the program the person just went to). False while it isn't
 /// found (ask again later).
 pub fn keep_above_ddm(title: &str, on_top: bool) -> bool {

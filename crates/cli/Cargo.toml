@@ -24,6 +24,7 @@ mdm-torrent.workspace = true
 tempfile.workspace = true
 anyhow.workspace = true
 clap.workspace = true
+mdm-ed2k.workspace = true
 mdm-engine.workspace = true
 reqwest.workspace = true
 serde_json.workspace = true

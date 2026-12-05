@@ -88,6 +88,10 @@ data class Settings(
     val scheduleOn: Boolean = false,
     val scheduleStart: Int = 60,
     val scheduleEnd: Int = 7 * 60,
+    /** The first start's welcome was answered (pair, or skip for now). */
+    val welcomeDone: Boolean = false,
+    /** The Phone tab's card to finish setting up (pairing) was hidden. */
+    val setupHidden: Boolean = false,
 ) {
     /** Where a shared [kind] goes: its remembered place, else ask. */
     fun targetFor(kind: String): String = targets[kind] ?: if (kind == ShareTarget.KIND_LINK) shareTarget else ShareTarget.ASK
@@ -131,6 +135,8 @@ class SettingsStore(private val context: Context, scope: CoroutineScope) {
         val scheduleOn = booleanPreferencesKey("schedule_on")
         val scheduleStart = intPreferencesKey("schedule_start")
         val scheduleEnd = intPreferencesKey("schedule_end")
+        val welcomeDone = booleanPreferencesKey("welcome_done")
+        val setupHidden = booleanPreferencesKey("setup_hidden")
     }
 
     private fun read(p: Preferences) = Settings(
@@ -167,6 +173,8 @@ class SettingsStore(private val context: Context, scope: CoroutineScope) {
         scheduleOn = p[K.scheduleOn] ?: false,
         scheduleStart = p[K.scheduleStart] ?: 60,
         scheduleEnd = p[K.scheduleEnd] ?: (7 * 60),
+        welcomeDone = p[K.welcomeDone] ?: false,
+        setupHidden = p[K.setupHidden] ?: false,
     )
 
     /** The settings now (DataStore reads its file once; until then, the defaults). */
@@ -205,6 +213,8 @@ class SettingsStore(private val context: Context, scope: CoroutineScope) {
     suspend fun setAskedBattery() = set(K.askedBattery, true)
     suspend fun setAskedPhone() = set(K.askedPhone, true)
     suspend fun setCheckUpdates(v: Boolean) = set(K.checkUpdates, v)
+    suspend fun setWelcomeDone() = set(K.welcomeDone, true)
+    suspend fun setSetupHidden(v: Boolean) = set(K.setupHidden, v)
     suspend fun setAskFolder(v: Boolean) = set(K.askFolder, v)
     suspend fun setSchedule(on: Boolean, start: Int, end: Int) = context.ddmSettings.edit {
         it[K.scheduleOn] = on

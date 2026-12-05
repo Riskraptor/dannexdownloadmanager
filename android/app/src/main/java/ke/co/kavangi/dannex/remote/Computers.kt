@@ -9,8 +9,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -66,7 +69,8 @@ data class ComputerState(
  * The paired computers and what they are doing: each one's list asked every second while a
  * screen shows it, every few seconds otherwise while the app is used, rarely in the background,
  * and when it doesn't answer, after 2, 4, 8… up to 60 s, looking for it on the local network
- * meanwhile. Files a computer sends show in its list (`sent`) and are handed to [onSent].
+ * meanwhile. What a computer sends this phone is in its outbox, handed to [onOutbox]; a DDM
+ * without one lists its files in its list (`sent`), handed to [onSent].
  */
 class Computers(
     private val dao: ComputerDao,
@@ -96,9 +100,22 @@ class Computers(
     private val _states = MutableStateFlow<Map<String, ComputerState>>(emptyMap())
     val states: StateFlow<Map<String, ComputerState>> = _states.asStateFlow()
 
+    /** What the person at a computer answered about a file this phone sends (its authority and
+     *  `event: upload-answer`), heard while its events are listened to: the send goes at once
+     *  (or says no) rather than at its next try. */
+    private val _uploadAnswers = MutableSharedFlow<Pair<String, UploadAnswer>>(extraBufferCapacity = 16)
+    val uploadAnswers: SharedFlow<Pair<String, UploadAnswer>> = _uploadAnswers.asSharedFlow()
+
     /** The computers in the order they were paired. */
     private val _list = MutableStateFlow<List<ComputerEntity>>(emptyList())
     val list: StateFlow<List<ComputerEntity>> = _list.asStateFlow()
+
+    /**
+     * Whether [list] was read from the phone's database yet: until then an empty list means
+     * "not read yet" (a screen shows the computers' shapes), never "no computer paired".
+     */
+    private val _loaded = MutableStateFlow(false)
+    val loaded: StateFlow<Boolean> = _loaded.asStateFlow()
 
     /** How often to ask: a screen shows the computers, the app is in front, or neither. */
     enum class Pace(val everyMs: Long) { WATCHED(1_000), FOREGROUND(5_000), BACKGROUND(30_000) }
@@ -119,6 +136,7 @@ class Computers(
                         c.caSha256 to (prev?.copy(computer = c) ?: ComputerState(c, waiting = outbox.forComputer(c.caSha256).size))
                     }
                 }
+                _loaded.value = true
                 (pollers.keys - ids).forEach { id -> pollers.remove(id)?.cancel(); wake.remove(id) }
                 all.filter { !pollers.containsKey(it.caSha256) }.forEach { start(it.caSha256) }
                 if (all.isEmpty()) discovery.stop()
@@ -243,10 +261,13 @@ class Computers(
                     )
                 }
                 if (System.currentTimeMillis() - c.lastSeen > 60_000) dao.seen(id, System.currentTimeMillis())
-                if (r.value.sent.isNotEmpty()) onSent(c, t, r.value.sent)
                 sendNode(c, t)
                 flushOutbox(c, t)
+                // The outbox first: a DDM that has one lists each file there and in the list's
+                // `sent` too (for its web page), under the same id. The phone takes them from the
+                // outbox alone; the list's are for a DDM without one.
                 checkOutbox(c, t, force = false)
+                if (r.value.sent.isNotEmpty() && id in noOutbox) onSent(c, t, r.value.sent)
                 listen(c)
                 return true
             }
@@ -292,7 +313,8 @@ class Computers(
         if (!force && now - (outboxAt[id] ?: 0) < 15_000) return
         outboxAt[id] = now
         when (val r = client.outbox(t)) {
-            is RemoteResult.Ok -> if (r.value.isNotEmpty()) onOutbox(c, t, r.value)
+            // Empty too: what it no longer lists was received there.
+            is RemoteResult.Ok -> onOutbox(c, t, r.value)
             is RemoteResult.Err -> if (r.failure == Failure.NOT_SUPPORTED) noOutbox += id
         }
     }
@@ -308,8 +330,9 @@ class Computers(
             val t = target(c)
             try {
                 client.events(t).collect { event ->
-                    when (event) {
+                    when (event.name) {
                         "outbox" -> checkOutbox(c, target(c), force = true)
+                        "upload-answer" -> Uploading.answer(event.data)?.let { _uploadAnswers.tryEmit(id to it) }
                         "ping" -> Unit
                         else -> wake[id]?.trySend(Unit)
                     }

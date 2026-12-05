@@ -16,9 +16,11 @@ use reqwest::header::{HeaderMap, HeaderName, HeaderValue};
 use serde_json::json;
 
 mod download;
+mod ed2k;
 mod gallery;
 mod install;
 mod playlist;
+mod post;
 mod remote;
 mod torrent;
 mod video;
@@ -29,8 +31,10 @@ mod tests;
 
 // The commands' parts (each takes this module's imports with `use super::*`).
 use self::download::*;
+use self::ed2k::Ed2kArgs;
 use self::gallery::*;
 use self::playlist::*;
+use self::post::*;
 use self::remote::*;
 use self::torrent::*;
 use self::video::*;
@@ -55,7 +59,8 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Cmd {
-    /// Download a URL. Ctrl+C pauses; continue later with `resume`.
+    /// Download a URL, or an eD2k file's link. Ctrl+C pauses; continue later with `resume` (an
+    /// eD2k link: the same command again).
     Get(Get),
     /// The running app's downloads, as JSON (automation API; turn it on with `api on`).
     Status,
@@ -79,6 +84,13 @@ enum Cmd {
     PlaylistInfo(PlaylistInfo),
     /// Download a playlist's or channel's videos one after another (needs `install-ytdlp`).
     PlaylistGet(PlaylistGet),
+    /// A post's photos and videos (Facebook, Instagram, X, TikTok, Reddit, Pinterest, Threads,
+    /// Tumblr), found by yt-dlp and gallery-dl together (needs `install-ytdlp`, and
+    /// `install-gallery-dl` for the photos).
+    PostInfo(PostInfo),
+    /// Download every photo and video of a post, each its own file, a post of several into a
+    /// folder named after it (needs `install-ytdlp`, and `install-gallery-dl` for the photos).
+    PostGet(PostGet),
     /// Make a .torrent of a file or folder (no trackers; peers find it through the DHT).
     TorrentCreate(TorrentCreate),
     /// What a torrent holds: its name, files (numbered) and size.
@@ -263,6 +275,8 @@ async fn run(cmd: Cmd, json: bool, accounts: Option<&dyn Accounts>) -> anyhow::R
         Cmd::VideoInfo(c) => c.run(json).await,
         Cmd::PlaylistInfo(c) => c.run(json).await,
         Cmd::PlaylistGet(c) => c.run(json).await,
+        Cmd::PostInfo(c) => c.run(json).await,
+        Cmd::PostGet(c) => c.run(json).await,
         Cmd::TorrentCreate(c) => c.run(json).await,
         Cmd::TorrentInfo(c) => c.run(json).await,
         Cmd::TorrentGet(c) => c.run(json).await,

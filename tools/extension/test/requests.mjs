@@ -208,6 +208,12 @@ import { fakeApi, load, settle, natives, notices, ok } from "./harness.mjs";
   await settle();
   assert.equal(natives(calls).length, 3, "the magnet went, the javascript: link didn't");
   assert.deepEqual([natives(calls)[2].url, natives(calls)[2].explicit], [magnet, true]);
+  // An eD2k link likewise, its bars given back if the browser wrote them as %7C.
+  const ed2k = "ed2k://|file|gpl-3.0.txt|35149|1E28C2C7D2C0B7A1D39BBF6DBA9B6C4A|/";
+  await listeners.menu({ menuItemId: "mdm-link", linkUrl: ed2k.replaceAll("|", "%7C"), pageUrl: "https://x/" }, { incognito: false });
+  await settle();
+  assert.equal(natives(calls).length, 4, "the eD2k link went");
+  assert.deepEqual([natives(calls)[3].url, natives(calls)[3].explicit], [ed2k, true]);
   const failing = fakeApi({ firefox: false, reply: { ok: false, why: "not-running" } });
   load(failing.api, false);
   await failing.listeners.menu({ menuItemId: "mdm-link", linkUrl: "https://x/a.zip", pageUrl: "https://x/" }, {});

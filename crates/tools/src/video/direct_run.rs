@@ -35,7 +35,7 @@ impl VideoJob {
         s: DirectStart,
         place: impl FnOnce() -> PathBuf + Send + 'static,
     ) -> VideoJob {
-        let job = VideoJob::running(false, Some(&s.engine));
+        let job = VideoJob::running(false, Some(&s.engine), &Take::default(), None);
         let (progress, current, stop) =
             (job.progress.clone(), job.current.clone(), job.stop.clone());
         progress.lock().unwrap().total = s.expected;
@@ -157,6 +157,13 @@ fn direct(
             k
         }
     };
+    // The browser's cookies for each host, this run's (a kept download's were never written).
+    let mut saved = saved;
+    if let Some(b) = s.asked.browser() {
+        for st in saved.streams.iter_mut().filter(|st| st.browser.is_none()) {
+            st.browser = Some(b.clone());
+        }
+    }
     {
         let mut p = progress.lock().unwrap();
         p.saved = Some(saved.clone());
@@ -212,6 +219,14 @@ fn end_with(ran: Ran, progress: &Mutex<Progress>) {
             p.state = State::Done(f);
         }
         Ran::Stopped => p.state = State::Stopped,
+        // The key refused even after a fresh list: said plainly (the browser can hand it over).
+        Ran::Helper(crate::streams::Helper::KeyRefused) => {
+            let e = "the stream's key was refused to DDM".to_owned();
+            p.failure = Some(Failure::KeyRefused);
+            p.events
+                .push((std::time::SystemTime::now(), format!("Failed: {e}")));
+            p.state = State::Failed(e);
+        }
         Ran::Helper(h) => {
             let e = format!("yt-dlp would have to download it: {}", h.english());
             p.failure = Some(Failure::Tool(e.clone()));

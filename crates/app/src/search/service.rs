@@ -11,11 +11,13 @@ use std::time::{Duration, Instant};
 
 use mdm_search::dht::{self, Dht, Rpc, Table};
 use mdm_search::{
-    Budget, Counters, Crawler, Details, Filters, Id, Index, Order, Results, Settings, Snapshot,
-    Totals, Want,
+    Budget, Counters, Crawler, Details, File, Filters, Hit, Id, Index, Order, Results, Settings,
+    Snapshot, Totals, Want,
 };
 use tokio::sync::mpsc;
 use tokio_util::sync::CancellationToken;
+
+use super::sources::{self, Indexer, Outcome};
 
 /// Why the crawl waits.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -32,9 +34,67 @@ pub enum Pause {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Config {
     pub on: bool,
+    /// The share now (grown while the line is idle), and the one the person set.
     pub rate: u64,
+    pub set_rate: u64,
     pub max_disk: u64,
     pub pause: Option<Pause>,
+    pub sources: Sources,
+}
+
+/// The sources asked beside the index (`sources.rs`): the person's indexers, the Archive.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Sources {
+    pub indexers: Vec<Indexer>,
+    pub archive: bool,
+}
+
+impl Sources {
+    pub fn any(&self) -> bool {
+        self.archive || !self.indexers.is_empty()
+    }
+
+    /// Their names, in the order their results are shown.
+    pub fn names(&self) -> Vec<String> {
+        let mut out: Vec<String> = self
+            .indexers
+            .iter()
+            .map(|i| {
+                if i.name.trim().is_empty() {
+                    url::Url::parse(&i.url)
+                        .ok()
+                        .and_then(|u| u.host_str().map(str::to_owned))
+                        .unwrap_or_else(|| "Torznab".to_owned())
+                } else {
+                    i.name.trim().to_owned()
+                }
+            })
+            .collect();
+        if self.archive {
+            out.push(sources::ARCHIVE.to_owned());
+        }
+        out
+    }
+}
+
+/// The sources' results for the last search, as they come.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Extra {
+    pub generation: u64,
+    /// The generation that asked the sources: an answer to an earlier one stays out.
+    pub asked: u64,
+    pub hits: Vec<Hit>,
+    /// Each source's name and what it gave so far.
+    pub sources: Vec<(String, Outcome)>,
+}
+
+/// A result's whole list of files, from its peers (the index keeps the first few).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Files {
+    Loading,
+    Got(Vec<File>),
+    /// No peer gave them now.
+    Failed,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -88,6 +148,13 @@ pub struct Shared {
     pub broken: Option<String>,
     /// Until when "Look for more" runs the crawl.
     pub burst_until: Option<Instant>,
+    /// The sources' results for the last search.
+    pub extra: Option<Extra>,
+    /// A result's whole list of files, asked of its peers.
+    pub files: Option<(Id, Files)>,
+    /// The share now, and the one set (more while the line is idle).
+    pub rate_now: u64,
+    pub set_rate: u64,
 }
 
 enum Ask {
@@ -98,8 +165,18 @@ enum Ask {
         filters: Filters,
         order: Order,
         descending: bool,
+        /// The sources asked too (the typing rested, Enter); each key asks the index only.
+        sources: bool,
+    },
+    /// The typing rested on words the index has: the sources asked for them.
+    Sources {
+        generation: u64,
+        text: String,
+        filters: Filters,
     },
     Details(Id),
+    /// A result's whole list of files, from its peers.
+    Files(Id),
     Fetch(Id),
     Swarm(Id),
     Burst(Duration),
@@ -173,18 +250,43 @@ impl Service {
         }
     }
 
-    pub fn search(&self, generation: u64, text: &str, filters: Filters, order: Order, desc: bool) {
+    /// Search the index for `text` (the newest generation wins: an older one not started yet
+    /// is skipped), and the sources when `sources`.
+    pub fn search(
+        &self,
+        generation: u64,
+        text: &str,
+        filters: Filters,
+        (order, descending): (Order, bool),
+        sources: bool,
+    ) {
         let _ = self.tx.send(Ask::Search {
             generation,
             text: text.to_owned(),
             filters,
             order,
-            descending: desc,
+            descending,
+            sources,
+        });
+    }
+
+    /// Ask the sources for `text` (the index was asked for it as it was typed).
+    pub fn sources(&self, generation: u64, text: &str, filters: Filters) {
+        let _ = self.tx.send(Ask::Sources {
+            generation,
+            text: text.to_owned(),
+            filters,
         });
     }
 
     pub fn details(&self, hash: Id) {
         let _ = self.tx.send(Ask::Details(hash));
+    }
+
+    /// A result's whole list of files, asked of its peers (once per result shown).
+    pub fn files(&self, hash: Id) {
+        self.write(|s| s.files = Some((hash, Files::Loading)));
+        let _ = self.tx.send(Ask::Files(hash));
     }
 
     /// A torrent by its hash, from the DHT now (a magnet link typed in the search).
@@ -253,6 +355,9 @@ async fn run(
     let mut burst_until: Option<Instant> = None;
     let mut window: std::collections::VecDeque<(Instant, u64)> = Default::default();
     let mut crawl_since: Option<(Instant, u64)> = None;
+    let mut asked_sources: Option<(String, Filters, Sources)> = None;
+    // The newest search asked: an older one not started yet is skipped (typing asks per key).
+    let latest = Arc::new(std::sync::atomic::AtomicU64::new(0));
     let mut tick = tokio::time::interval(Duration::from_secs(1));
     let refresh = |shared: &Arc<Mutex<Shared>>, index: &Arc<Index>| {
         let totals = index.totals();
@@ -278,7 +383,29 @@ async fn run(
             Some(Ask::Quit) => break,
             Some(Ask::Config(c)) => {
                 budget.set_rate(c.rate);
+                {
+                    let mut s = shared.lock().unwrap();
+                    s.rate_now = c.rate;
+                    s.set_rate = c.set_rate;
+                }
                 config = Some(c);
+            }
+            Some(Ask::Sources {
+                generation,
+                text,
+                filters,
+            }) => {
+                let wanted = config.as_ref().map(|c| &c.sources);
+                sources_step(
+                    &mut asked_sources,
+                    wanted,
+                    &shared,
+                    &ctx,
+                    generation,
+                    &text,
+                    &filters,
+                    true,
+                );
             }
             Some(Ask::Search {
                 generation,
@@ -286,10 +413,29 @@ async fn run(
                 filters,
                 order,
                 descending,
+                sources,
             }) => {
+                let wanted = config.as_ref().map(|c| &c.sources);
+                sources_step(
+                    &mut asked_sources,
+                    wanted,
+                    &shared,
+                    &ctx,
+                    generation,
+                    &text,
+                    &filters,
+                    sources,
+                );
                 let (ix, sh, cx) = (index.clone(), shared.clone(), ctx.clone());
                 let indexed = counters.snapshot().indexed;
+                latest.fetch_max(generation, std::sync::atomic::Ordering::Relaxed);
+                let newest = latest.clone();
                 tokio::task::spawn_blocking(move || {
+                    // A newer search came meanwhile (the next key): this one's answer would
+                    // be replaced at once.
+                    if newest.load(std::sync::atomic::Ordering::Relaxed) > generation {
+                        return;
+                    }
                     let t = Instant::now();
                     let results = ix
                         .search(&text, &filters, order, descending)
@@ -313,6 +459,48 @@ async fn run(
                 tokio::task::spawn_blocking(move || {
                     let d = ix.details(&hash);
                     sh.lock().unwrap().details = d;
+                    cx.request_repaint();
+                });
+            }
+            Some(Ask::Files(hash)) => {
+                let r = ensure_dht(&mut running, &counters, &budget, &dir, &shared, &ctx).await;
+                let Some(r) = r else {
+                    shared.lock().unwrap().files = Some((hash, Files::Failed));
+                    continue;
+                };
+                r.used = Instant::now();
+                let (dht, ix, sh, cx) = (r.dht.clone(), index.clone(), shared.clone(), ctx.clone());
+                let (b, c) = (budget.clone(), counters.clone());
+                tokio::spawn(async move {
+                    ready(&dht).await;
+                    let got = mdm_search::fetch::metadata(
+                        &dht,
+                        hash,
+                        None,
+                        mdm_search::fetch::LOOKUP_QUERIES * 2,
+                        Want::Whole,
+                        &b,
+                        &c,
+                    )
+                    .await;
+                    let files = match got.got {
+                        Some(g) => {
+                            let files = g.torrent.files.clone();
+                            // Its names now checked against its hash.
+                            let swarm = got.peers.seeds.zip(got.peers.leechers);
+                            let _ = tokio::task::spawn_blocking(move || {
+                                ix.add(&hash, &g.torrent, true, now_unix(), swarm)
+                            })
+                            .await;
+                            Files::Got(files)
+                        }
+                        None => Files::Failed,
+                    };
+                    let mut s = sh.lock().unwrap();
+                    if s.files.as_ref().is_some_and(|(h, _)| *h == hash) {
+                        s.files = Some((hash, files));
+                    }
+                    drop(s);
                     cx.request_repaint();
                 });
             }
@@ -419,7 +607,10 @@ async fn run(
                     let mut s = shared.lock().unwrap();
                     s.answer = None;
                     s.details = None;
+                    s.extra = None;
+                    s.files = None;
                 }
+                asked_sources = None;
                 crawl_since = None;
             }
             None => {
@@ -465,8 +656,14 @@ async fn run(
                                 // torrent added gets its whole metadata from the swarm, checked;
                                 // the details say whether the names were.
                                 want: Want::Names,
-                                fetchers: 24,
+                                // At most; as many at once as the share keeps busy
+                                // (`Crawler::set_rate`): 24 at 16 KB/s.
+                                fetchers: 128,
+                                walkers: mdm_search::crawler::WALKERS,
                                 lookup: mdm_search::fetch::LOOKUP_QUERIES,
+                                // A node like any BitTorrent client's while it crawls: the
+                                // torrents other nodes ask for and announce come to it.
+                                serve: true,
                                 nodes_file: Some(dir.join("nodes.json")),
                             },
                             r.stop.child_token(),
@@ -483,6 +680,7 @@ async fn run(
                 }
                 if let Some(cr) = running.as_ref().and_then(|r| r.crawler.as_ref()) {
                     cr.set_paused(pause.is_some());
+                    cr.set_rate(c.rate);
                     cr.set_max_disk(c.max_disk);
                 }
                 // What the window shows.
@@ -547,21 +745,34 @@ async fn ensure_dht<'a>(
 ) -> Option<&'a mut Running> {
     if running.is_none() {
         let stop = CancellationToken::new();
-        let rpc = match Rpc::bind(
-            SocketAddr::from((Ipv4Addr::UNSPECIFIED, 0)),
-            counters.clone(),
-            budget.clone(),
-            false,
-            stop.clone(),
-        )
-        .await
-        {
-            Ok(r) => r,
-            Err(e) => {
-                tracing::warn!("search: no UDP socket for the DHT: {e}");
-                return None;
+        // Our node as last time (its id and port: the nodes that keep it find it again), else
+        // a new one.
+        let me = Dht::load_myself(&dir.join("node.json"));
+        let id = me.map_or_else(Id::random, |m| m.id);
+        let mut rpc = None;
+        for port in [me.map_or(0, |m| m.port), 0] {
+            match Rpc::bind_as(
+                SocketAddr::from((Ipv4Addr::UNSPECIFIED, port)),
+                id,
+                counters.clone(),
+                budget.clone(),
+                false,
+                stop.clone(),
+            )
+            .await
+            {
+                Ok(r) => {
+                    rpc = Some(r);
+                    break;
+                }
+                Err(e) if port == 0 => {
+                    tracing::warn!("search: no UDP socket for the DHT: {e}");
+                    return None;
+                }
+                Err(_) => {}
             }
-        };
+        }
+        let rpc = rpc?;
         let saved = Dht::load(&dir.join("nodes.json"), false);
         let n = saved.len();
         let d = Arc::new(Dht::new(
@@ -574,6 +785,7 @@ async fn ensure_dht<'a>(
         // The routers asked beside the service's loop: a search typed meanwhile never waits for
         // the network.
         let boot = d.clone();
+        boot.save_myself(&dir.join("node.json"));
         tokio::spawn(async move {
             let found = boot.bootstrap().await;
             tracing::info!("search: the DHT started ({n} saved nodes, {found} known after asking)");
@@ -586,6 +798,112 @@ async fn ensure_dht<'a>(
         });
     }
     running.as_mut()
+}
+
+/// The sources' part of search `generation`: asked once per words (`ask`: the typing rested,
+/// Enter), not again when the index's own results are refreshed as the crawl finds more; words
+/// typed on before the typing rests leave the earlier words' answers out until their own are
+/// asked.
+#[allow(clippy::too_many_arguments)]
+fn sources_step(
+    asked: &mut Option<(String, Filters, Sources)>,
+    wanted: Option<&Sources>,
+    shared: &Arc<Mutex<Shared>>,
+    ctx: &egui::Context,
+    generation: u64,
+    text: &str,
+    filters: &Filters,
+    ask: bool,
+) {
+    let wanted = wanted.cloned().unwrap_or_default();
+    if !wanted.any() {
+        *asked = None;
+        shared.lock().unwrap().extra = None;
+        return;
+    }
+    let key = (text.trim().to_owned(), filters.clone(), wanted.clone());
+    if asked.as_ref() == Some(&key) {
+        if let Some(e) = shared.lock().unwrap().extra.as_mut() {
+            e.generation = generation;
+        }
+    } else if ask {
+        *asked = Some(key);
+        ask_sources(shared, ctx, generation, text, filters, &wanted);
+    } else {
+        *asked = None;
+        shared.lock().unwrap().extra = None;
+    }
+}
+
+/// The sources asked for `text` (search `generation`), each on its own: their results join
+/// `Shared::extra` as they come, filtered as the index's and ranked the same way, a torrent
+/// the index or another source already gave counted once (an earlier search's answer coming
+/// late stays out).
+fn ask_sources(
+    shared: &Arc<Mutex<Shared>>,
+    ctx: &egui::Context,
+    generation: u64,
+    text: &str,
+    filters: &Filters,
+    wanted: &Sources,
+) {
+    let names = wanted.names();
+    shared.lock().unwrap().extra = Some(Extra {
+        generation,
+        asked: generation,
+        hits: Vec::new(),
+        sources: names.iter().map(|n| (n.clone(), Outcome::Asking)).collect(),
+    });
+    let q = text.trim().to_owned();
+    let mut asks: Vec<(String, Option<Indexer>)> = wanted
+        .indexers
+        .iter()
+        .cloned()
+        .zip(names.iter().cloned())
+        .map(|(ix, name)| (name, Some(ix)))
+        .collect();
+    if wanted.archive {
+        asks.push((sources::ARCHIVE.to_owned(), None));
+    }
+    for (name, indexer) in asks {
+        let (sh, cx, q, f) = (shared.clone(), ctx.clone(), q.clone(), filters.clone());
+        tokio::spawn(async move {
+            let now = now_unix();
+            let got = match &indexer {
+                Some(ix) => sources::ask_indexer(ix, &q, now).await,
+                None => sources::ask_archive(&q, now).await,
+            };
+            let mut s = sh.lock().unwrap();
+            let Some(e) = s.extra.as_mut().filter(|e| e.asked == generation) else {
+                return;
+            };
+            let outcome = match got {
+                Ok(mut hits) => {
+                    hits.retain(|h| f.pass(h));
+                    for h in hits.iter_mut() {
+                        h.source = Some(name.clone());
+                    }
+                    mdm_search::index::search::rank_text(&mut hits, &q);
+                    let n = hits.len();
+                    for h in hits {
+                        if !e.hits.iter().any(|x| x.hash == h.hash) {
+                            e.hits.push(h);
+                        }
+                    }
+                    Outcome::Found(n)
+                }
+                Err(why) => {
+                    tracing::info!("search: {name} gave nothing ({why})");
+                    Outcome::Failed(why)
+                }
+            };
+            if let Some(slot) = e.sources.iter_mut().find(|(n, _)| *n == name) {
+                slot.1 = outcome;
+            }
+            drop(s);
+            cx.request_repaint();
+        });
+    }
 }
 
 /// The index, opened; one that can't be (a damaged file) is set aside as
@@ -633,5 +951,6 @@ async fn stop_running(r: Running, dir: &std::path::Path) {
         c.stop().await;
     }
     r.dht.save(&dir.join("nodes.json"));
+    r.dht.save_myself(&dir.join("node.json"));
     r.stop.cancel();
 }

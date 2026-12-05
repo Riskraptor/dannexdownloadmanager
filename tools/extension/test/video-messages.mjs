@@ -36,7 +36,9 @@ import { partText, DEFAULT_TYPES, fakeApi, served, fetched, load, settle, native
     assert.deepEqual(m.videoLookup, { page: "https://news.test/story", src: "https://cdn.test/v/clip.mp4", title: "A story's film", storeId: "firefox-container-2" });
     assert.deepEqual([m.cookies, m.private, m.userAgent, m.v], ["sid=1", false, "UA", "0.2.5"]);
     assert.equal(m.cookieJar.length, 1, "each cookie with its domain");
-    assert.deepEqual(calls.filter((c) => c[0] === "cookies").at(-1)[1], { url: "https://cdn.test/v/clip.mp4", storeId: "firefox-container-2" }, "the file's cookies, from the tab's container");
+    // The file's own first (its header), then the page's for the jar.
+    const asked = calls.filter((c) => c[0] === "cookies").slice(-2).map((c) => c[1]);
+    assert.deepEqual(asked, [{ url: "https://cdn.test/v/clip.mp4", storeId: "firefox-container-2" }, { url: "https://news.test/story", storeId: "firefox-container-2" }], "the file's cookies, then its page's, from the tab's container");
     // A player's page in a frame, in a private window: that page's cookies, from the private
     // store, and the tab as its referrer.
     const framed = { id: "ours", url: "https://player.test/embed/1", frameId: 3, tab: { id: 6, url: "https://blog.test/post", incognito: true } };

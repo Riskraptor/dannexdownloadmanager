@@ -38,6 +38,8 @@ pub struct Thumbs {
     frame: u64,
     /// Made-up thumbnails (`/show library:sample`): none are asked.
     pub sample: bool,
+    /// With `sample`: every one as if on its way (`/show library:thumbs`).
+    pub sample_waiting: bool,
 }
 
 impl Thumbs {
@@ -74,8 +76,8 @@ impl Thumbs {
         self.let_go();
     }
 
-    /// `m`'s thumbnail when it is ready (asked for now otherwise).
-    pub fn get(&mut self, ctx: &egui::Context, m: &Media) -> Option<egui::TextureId> {
+    /// `m`'s thumbnail and its size when it is ready (asked for now otherwise).
+    pub fn get(&mut self, ctx: &egui::Context, m: &Media) -> Option<(egui::TextureId, egui::Vec2)> {
         if self.sample {
             return None;
         }
@@ -83,7 +85,7 @@ impl Thumbs {
         match self.shown.get_mut(&m.id) {
             Some(Thumb::Ready { texture, used }) => {
                 *used = frame;
-                return Some(texture.id());
+                return Some((texture.id(), texture.size_vec2()));
             }
             Some(Thumb::Asked) => return None,
             Some(Thumb::None(at)) if at.elapsed() < AGAIN => return None,
@@ -101,6 +103,39 @@ impl Thumbs {
         None
     }
 
+    /// `m`'s thumbnail is on its way (asked of its thread, not made yet): its tile shows the
+    /// picture's bone meanwhile, not the icon of a file that has none.
+    pub fn waiting(&self, m: &Media) -> bool {
+        if self.sample {
+            return self.sample_waiting;
+        }
+        matches!(self.shown.get(&m.id), Some(Thumb::Asked))
+    }
+
+    /// `m`'s picture as a tile draws it: its thumbnail (asked for now when not there), whether
+    /// one is on its way, and how much of one that just came shows (it fades in,
+    /// crate::loading).
+    pub fn picture(&mut self, ui: &egui::Ui, m: &Media) -> Picture {
+        let texture = self.get(ui.ctx(), m);
+        let waiting = texture.is_none() && self.waiting(m);
+        let id = egui::Id::unique(("library-thumb", m.id));
+        let shown = crate::loading::arrived(ui, id, texture.is_some());
+        Picture {
+            texture,
+            waiting,
+            shown,
+        }
+    }
+}
+
+/// [`Thumbs::picture`]'s answer.
+pub struct Picture {
+    pub texture: Option<(egui::TextureId, egui::Vec2)>,
+    pub waiting: bool,
+    pub shown: f32,
+}
+
+impl Thumbs {
     /// `m`'s length as ffmpeg said it, once its thumbnail was made.
     pub fn duration(&self, m: &Media) -> Option<f64> {
         self.durations.get(&m.id).copied()

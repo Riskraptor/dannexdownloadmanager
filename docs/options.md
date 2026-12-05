@@ -64,7 +64,7 @@ See [Browser integration](browser-integration.md).
 - **Ask for the queue on Download Later** — ask which queue; off puts it in the **Main download queue**.
 - **Ask for the queue after a batch download** — the same for batch downloads.
 - **Resume even if the file's date on the server changed** — for servers that report a new date for the same file each time. Without it, such a server makes every resume start over.
-- **When an address is already in the list** — ask, add it with a numbered name, overwrite the old one, or open the finished one / resume the unfinished one.
+- **When an address is already in the list** — ask, add it with a numbered name, overwrite the old one, or open the finished one / resume the unfinished one. When DDM asks (**Duplicate download link**), it shows the address and which download it already is; **Remember my choice and don't ask again** sets this option to the choice you make.
 - **Virus checking → Edit...** — tick **Check downloaded files for viruses**, choose the antivirus program and its arguments (`[FILE]` stands for the downloaded file), and the **File types** to check (programs, installers, archives, disk images and documents that can carry macros by default). Each finished file of those types goes to the program; its answer is its exit code: 0 found nothing, anything else is a problem it reports. The result goes in the download's log, and a problem in its **Download complete** window (or in a message when that window is off). **Use Microsoft Defender** (Windows) fills in Defender's own scanner (`MpCmdRun.exe -Scan -ScanType 3 -File "[FILE]" -DisableRemediation`: it reports and leaves the file where it is); **Use ClamAV** does the same with `clamscan` on Linux and macOS. Each shows only when it is installed.
 - **User-Agent for downloads you add yourself** — how DDM names itself to servers for downloads you add yourself. With **Automatic** ticked (the default), DDM introduces itself as your default browser: the User-Agent that browser sends, at the version you have installed (Chrome, Edge, Brave, Opera, Vivaldi, Firefox or Safari). The box shows it, and pointing at it names the browser. When DDM doesn't recognise your default browser, it sends a current Chrome's. Untick **Automatic** to type your own; tick it again to go back. Downloads from the browser use that browser's own User-Agent. If a site turns a browser's User-Agent away (it refuses it, or hangs up without answering), DDM asks once more with its own.
 
@@ -93,15 +93,15 @@ More in [Connections and speed](connections-and-speed.md).
 ![Options on its Proxy / Socks page](images/help/options-proxy.webp)
 *Proxy / Socks: no proxy, the system's, or your own.*
 
-- **No proxy** — connect directly. This is the default.
+- **No proxy** — connect directly. This is the default. While **Use the browser's proxy…** below is ticked (also the default), DDM follows the system's proxy settings instead, as browsers do: directly when none is set there.
 - **Use system settings** — use the system's proxy: Windows' or macOS' settings, or on Linux the `https_proxy`, `http_proxy` and `all_proxy` variables of your session.
-- **Use a configuration script** — the proxy auto-config (PAC) script your network gives: type its address (`http://…/proxy.pac`, or a file). DDM fetches it and asks it which proxy each download goes through (`PROXY`, `SOCKS` or `DIRECT`), as browsers do. Until it has been fetched, or if it can't be, DDM uses the system's settings.
+- **Use a configuration script** — the proxy auto-config (PAC) script your network gives: type its address (`http://…/proxy.pac`, or a file). DDM fetches it and asks it which proxy each download goes through (`PROXY`, `SOCKS` or `DIRECT`), as browsers do. Until it has been fetched, or if it can't be, DDM uses the system's settings, and asks for the script again every 30 seconds until it comes; then it reads it again every hour, so a changed script is followed.
 - **Use this proxy server** — type the proxy's address, **Port**, and a **User name** and **Password** if it needs them, and keep ticked the protocols it is for (**http**, **https**). Choosing it ticks both when neither is: a proxy for neither would carry no download, and every download would go straight to its server. **Advanced / Socks...** chooses the proxy's kind: an **HTTP proxy** (the default), an **HTTPS proxy** (reached over TLS), **SOCKS 4** or **SOCKS 5**, and for SOCKS whether the proxy looks the servers' names up itself (**DNS through the proxy**, so your computer asks no DNS for them), with the address, port and login. The address then shows its kind (`socks5h://host`); you can also type it that way.
 - **Get System** — fill in the manual fields from Windows' proxy settings (on Windows).
 - **Use the browser's proxy for the downloads it hands over…** — on by default. A download DDM takes from the browser goes through the proxy the browser used for it. That's the one a VPN or proxy extension set, the browser's own manual proxy, or its proxy auto-config script. Without it, the download would leave from your own address, and content limited to the VPN's country, or to its address, would fail. The browser extension reads that proxy and hands it to DDM with each download, once you switch on **Download through this browser's VPN or proxy** in the extension's options page, under **More** (right-click its toolbar button → **Options**; Firefox asks you once; Chrome, Edge, Brave, Opera and Vivaldi ask nothing more: see [A VPN or proxy extension](browser-integration.md#a-vpn-or-proxy-extension)).
   - A proxy that asks for a login the VPN extension gives itself can't be shared: no other program has that login. The download then stops and says so, rather than going without the proxy. Use the VPN's own app, or choose its adapter under **Network adapter**.
   - In Firefox, DDM sees the proxy the browser's own request for the file took, including the ones a VPN extension picks for each request. In Chrome and the other Chromium browsers, it sees the browser's proxy settings: the server for the download's scheme (honouring their bypass list) or their proxy auto-config script.
-  - When the browser used no proxy, and **No proxy** is chosen, DDM uses Windows' proxy settings, as browsers do.
+  - When the browser used no proxy, and **No proxy** is chosen, DDM uses the system's proxy settings, as browsers do; so do the downloads that don't come from the browser.
 - **Network adapter** — **Any (the system chooses)** is the default. Pick an adapter, usually your VPN's, and every connection DDM opens goes out through it, or not at all. That covers downloads, FTP, torrents, video pages and image galleries, the DNS you chose, DDM's own downloads and the update check. It works as a kill switch: when the adapter disconnects, or the VPN is switched off, nothing goes out through your normal connection. Running downloads stop with "… is not connected" and start again when the adapter is back. The line under the list shows the adapter's address, or that it isn't connected.
   - How it holds: Windows binds the adapter's own address. Windows then sends those packets only through that adapter (its strong host model). Linux binds the device itself (Linux 5.7 or newer), and macOS binds the interface. An address of a kind the adapter doesn't have (IPv6 on an IPv4-only VPN) is refused, not sent around it.
   - The system's DNS asks the names in its own way, and Windows may ask over every adapter. To keep the names inside the adapter too, choose a DNS under [Connection](#connection) → **DNS**: DDM then asks it through the adapter.
@@ -182,6 +182,17 @@ Control DDM from your phone or another computer on the local network: see
   fingerprint.
 - **Paired devices** — **Pair a device...** shows a QR code and a code; **Pair with DDM...** pairs
   another computer's DDM for LAN Boost; **Remove** unpairs the device selected, at once.
+
+## eD2k
+
+The eD2k network's settings, for [eD2k links](ed2k.md).
+
+- **Servers** — the eD2k servers DDM asks for a file's sources, tried in order (none at first). Type one as host:port and click **Add**; **Remove** takes away the one selected.
+- **Add the servers of a server list (server.met) at** — a server list's web address; **Update** downloads it and adds its new servers.
+- **Port** — the TCP port other eD2k clients connect to (4662 by default).
+- **Take incoming connections (high ID)** (on by default) — other clients can connect to DDM, and many more can be downloaded from. Windows may ask to let DDM through its firewall.
+- **Upload limit (KB/s, 0 = share nothing)** — 32 by default: the checked parts of a file are shared while it downloads, at most this fast.
+- **Open eD2k links with Dannex Download Manager** (off by default) — DDM opens eD2k links clicked anywhere. The line under it says which app opens them now.
 
 ## Questions you turned off
 

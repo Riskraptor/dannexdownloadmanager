@@ -86,6 +86,37 @@ class TransfersApiTest {
     }
 
     @Test
+    fun the_computer_is_asked_to_turn_search_on_and_says_how_it_grows() = runBlocking {
+        val t = target()
+        ddm.route = { r ->
+            when (r.url.encodedPath) {
+                "/api/search/ask-on" -> json(200, """{"started":"asked"}""")
+                "/api/search" -> json(
+                    200,
+                    """{"results":[],"total":0,"page":1,"pages":0,"indexed":0,"crawling":false,"state":"waiting-downloads","per_hour":640}""",
+                )
+                else -> null
+            }
+        }
+        assertEquals("asked", (client.searchAskOn(t) as RemoteResult.Ok).value)
+        assertEquals("POST", ddm.requests.last { it.url.encodedPath == "/api/search/ask-on" }.method)
+        val page = (client.search(t, SearchQuery("ubuntu")) as RemoteResult.Ok).value
+        assertEquals("waiting-downloads", page.state)
+        assertEquals(640, page.perHour)
+        // An older DDM says neither: empty and 0, never a failure.
+        assertEquals("", SearchParse.page(RemoteJson.parseToJsonElement("""{"results":[],"indexed":3}""")).state)
+    }
+
+    @Test
+    fun base32_magnets_are_looked_up_by_their_hash() {
+        val hex = "08ada5a7a6183aae1e09d831df6748d566095a10"
+        assertEquals(hex, Search.hashOf("magnet:?xt=urn:btih:BCW2LJ5GDA5K4HQJ3AY56Z2I2VTASWQQ&dn=Sintel"))
+        assertEquals(hex, Search.hashOf("BCW2LJ5GDA5K4HQJ3AY56Z2I2VTASWQQ"))
+        assertEquals(hex, Search.hashOf(hex.uppercase()))
+        assertNull(Search.hashOf("sintel 2010"))
+    }
+
+    @Test
     fun an_older_ddm_without_search_is_not_supported() = runBlocking {
         val t = target()
         val r = client.search(t, SearchQuery("x"))
@@ -290,9 +321,48 @@ class TransfersApiTest {
                 null
             }
         }
-        val names = withTimeout(10_000) { client.events(t).toList() }
-        assertEquals(listOf("outbox", "list", "message"), names)
+        val events = withTimeout(10_000) { client.events(t).toList() }
+        assertEquals(listOf("outbox", "list", "message"), events.map { it.name })
+        assertEquals(listOf("{}", "1", "plain"), events.map { it.data })
         assertEquals("text/event-stream", ddm.requests.last().headers["Accept"])
+    }
+
+    @Test
+    fun an_upload_answer_event_says_which_file_and_the_persons_answer() = runBlocking {
+        val t = target()
+        ddm.route = { r ->
+            if (r.url.encodedPath == "/api/events") {
+                MockResponse.Builder().code(200).addHeader("Content-Type", "text/event-stream")
+                    .body(
+                        "event: upload-answer\ndata: {\"name\":\"Trip.mkv\",\"size\":6000000000,\"ok\":true}\n\n" +
+                            "event: upload-answer\ndata: {\"name\":\"disk.iso\",\"size\":42,\"ok\":false}\n\n",
+                    )
+                    .build()
+            } else {
+                null
+            }
+        }
+        val events = withTimeout(10_000) { client.events(t).toList() }
+        assertEquals(listOf("upload-answer", "upload-answer"), events.map { it.name })
+        assertEquals(UploadAnswer("Trip.mkv", 6_000_000_000, true), Uploading.answer(events[0].data))
+        assertEquals(UploadAnswer("disk.iso", 42, false), Uploading.answer(events[1].data))
+        assertNull(Uploading.answer("{}"))
+        assertNull(Uploading.answer("not json"))
+    }
+
+    @Test
+    fun the_new_upload_answers_have_their_own_failures() = runBlocking {
+        val t = target()
+        ddm.route = { q -> if (q.method == "POST") json(503, """{"error":"waiting for ok","code":"waiting-for-ok"}""") else null }
+        assertEquals(Failure.WAITING_FOR_OK, (client.uploadStart(t, "a", 1, "x/y") as RemoteResult.Err).failure)
+        ddm.route = { q -> if (q.method == "POST") json(403, """{"error":"refused","code":"refused"}""") else null }
+        assertEquals(Failure.SAID_NO, (client.uploadStart(t, "a", 1, "x/y") as RemoteResult.Err).failure)
+        ddm.route = { q -> if (q.method == "PUT") json(422, """{"error":"checksum mismatch","code":"checksum-mismatch"}""") else null }
+        val r = client.uploadPiece(t, "u1", 0, 1, 1, ByteArrayInputStream(byteArrayOf(1))) {}
+        assertEquals(Failure.DAMAGED, (r as RemoteResult.Err).failure)
+        // DDM busy (no answer from the app) is still busy, not a question to its person.
+        ddm.route = { q -> if (q.method == "POST") json(503, """{"error":"no answer","code":"no-answer"}""") else null }
+        assertEquals(Failure.BUSY, (client.uploadStart(t, "a", 1, "x/y") as RemoteResult.Err).failure)
     }
 
     @Test

@@ -418,8 +418,8 @@ pub(super) async fn supervise(ctx: Arc<Ctx>, first: Option<Body>) -> Result<(), 
     // left out, `Sources::drop_source`) whatever the file's size.
     let started = tokio::time::Instant::now();
     let ramps = next_id == 1 && !held && max > 1 && size <= RAMP_SIZE && !ctx.sources.is_multi();
-    let mut ramp_at = ramps.then(|| started + (ctx.ttfb / 2).clamp(RAMP_LOOK_MIN, RAMP_LOOK_MAX));
-    let first_count = match (held, ramp_at) {
+    let mut ramp = ramps.then(|| Ramp::new(&ctx, started));
+    let first_count = match (held, &ramp) {
         (true, _) => first_wave.min(max),
         (false, Some(_)) => 1,
         (false, None) => max,
@@ -445,17 +445,16 @@ pub(super) async fn supervise(ctx: Arc<Ctx>, first: Option<Body>) -> Result<(), 
                 }
                 continue;
             }
-            () = tokio::time::sleep_until(ramp_at.unwrap_or(far)), if ramp_at.is_some() => {
-                ramp_at = None;
-                let want = ramp(&ctx, max, started.elapsed());
-                if want > 1 {
-                    ctx.shared.event(format!("Opening {} more connection(s)", want - 1));
-                } else {
-                    ctx.shared.event(
-                        "One connection: it finishes sooner than another would start",
-                    );
+            () = tokio::time::sleep_until(ramp.as_ref().map_or(far, |r| r.at)), if ramp.is_some() => {
+                let Some(want) = ramp.as_mut().and_then(|r| r.look(&ctx, max)) else {
+                    continue; // it looks again
+                };
+                ramp = None;
+                let more = want.saturating_sub(set.len() as u32);
+                if more > 0 {
+                    ctx.shared.event(format!("Opening {more} more connection(s)"));
                 }
-                while next_id < want {
+                for _ in 0..more {
                     spawn_worker(&mut set, &ctx, next_id, None);
                     next_id += 1;
                 }
@@ -464,7 +463,7 @@ pub(super) async fn supervise(ctx: Arc<Ctx>, first: Option<Body>) -> Result<(), 
             // Another server came in (`crate::sources`): the connections it makes room for.
             () = ctx.sources.changed.notified(), if !held => {
                 max = max.max(wanted_now(&ctx));
-                if ramp_at.is_none() {
+                if ramp.is_none() {
                     while (set.len() as u32) < max {
                         spawn_worker(&mut set, &ctx, next_id, None);
                         next_id += 1;
@@ -474,7 +473,7 @@ pub(super) async fn supervise(ctx: Arc<Ctx>, first: Option<Body>) -> Result<(), 
             }
             // Connections that ended before the download, opened again (`Refill`).
             () = tokio::time::sleep_until(refill.at.unwrap_or(far)),
-                if refill.at.is_some() && !held && ramp_at.is_none() =>
+                if refill.at.is_some() && !held && ramp.is_none() =>
             {
                 refill.at = None;
                 refill.learn(|id| {
@@ -539,18 +538,118 @@ pub(super) async fn supervise(ctx: Arc<Ctx>, first: Option<Body>) -> Result<(), 
     Ok(())
 }
 
-/// How many connections a small file gets once its first connection has received for `looked`
-/// (`RAMP_SIZE`): one while the first connection, at its pace, finishes the rest within two of
-/// its times to first byte (a new connection would only start by then; measured 2026-11-27 by
-/// the video work: TikTok's CDN answers a new connection in 1.3 s, and 1.3 MB took 1.6 s on one
-/// connection, 3.7 s on eight); else one for each part of the rest that a connection would
-/// receive while a new one waits for its first byte, at most `max`. Nothing received yet (a
-/// first connection that is stuck): all of them.
-pub(super) fn ramp(ctx: &Ctx, max: u32, looked: Duration) -> u32 {
-    let got = ctx.shared.got.load(Ordering::Relaxed);
-    let rest = ctx.size.saturating_sub(got);
-    let pace = got as f64 / looked.as_secs_f64().max(1e-3);
-    let setup = ctx.ttfb.as_secs_f64();
+/// The looks at a small file's first connection before the others open (`RAMP_SIZE`, `ramp`):
+/// the first half a look after the start (`look`: half its time to first byte, `RAMP_LOOK_MIN`
+/// to `RAMP_LOOK_MAX`), then one each half look until the pace says how many, or the file is in.
+/// The pace is the slowest since an earlier look (`slowest`), never since the start: what the
+/// server sent before reading began comes at once, an answer kept unread while the file's
+/// information window was open, or while a busy machine opened the file. Counted as pace from
+/// the start, it made a server slow to answer and slow to send look fast enough to finish on one
+/// connection before another could start, and the download stayed on one (CI on a busy machine,
+/// 2026-12-05: 4 MiB at 512 KB/s, answers 1 s late, read 2 s after the answer: 6 s on one
+/// connection).
+struct Ramp {
+    /// When it looks next.
+    at: tokio::time::Instant,
+    /// The looks so far: when, and what the download had received then (the first always kept).
+    seen: Vec<(tokio::time::Instant, u64)>,
+    /// Between two looks.
+    every: Duration,
+    /// It said one connection is enough (told once).
+    told: bool,
+}
+
+/// The looks a `Ramp` keeps, the first and the latest (it looks every 25-200 ms while one
+/// connection is enough).
+const RAMP_SEEN: usize = 32;
+
+impl Ramp {
+    fn new(ctx: &Ctx, started: tokio::time::Instant) -> Ramp {
+        let look = (ctx.ttfb / 2).clamp(RAMP_LOOK_MIN, RAMP_LOOK_MAX);
+        Ramp {
+            at: started + look / 2,
+            seen: Vec::new(),
+            every: look / 2,
+            told: false,
+        }
+    }
+
+    /// How many connections the download has, once decided; `None` to look again at `at`.
+    fn look(&mut self, ctx: &Ctx, max: u32) -> Option<u32> {
+        let now = tokio::time::Instant::now();
+        let got = ctx.shared.got.load(Ordering::Relaxed);
+        self.at = now + self.every;
+        let Some(&(then, before)) = self.seen.first() else {
+            self.seen.push((now, got));
+            return None; // the first look: where the pace is measured from
+        };
+        if got >= ctx.size {
+            return Some(1);
+        }
+        // Nothing for as long as a new connection takes to start (two looks at least) is a
+        // first connection stuck: all of them.
+        let patience = ctx.ttfb.max(self.every * 2);
+        if got == before {
+            if got == 0 || now - then >= patience {
+                return Some(max);
+            }
+            return None;
+        }
+        let (received, over) = slowest(&self.seen, now, got, self.every * 2, patience);
+        if self.seen.len() == RAMP_SEEN {
+            self.seen.remove(1);
+        }
+        self.seen.push((now, got));
+        let want = ramp(max, ctx.size - got, received, over, ctx.ttfb);
+        if want > 1 {
+            return Some(want);
+        }
+        if !self.told {
+            self.told = true;
+            ctx.shared
+                .event("One connection: it finishes sooner than another would start");
+        }
+        None
+    }
+}
+
+/// The slowest pace the looks `seen` show at `now`, with `got` received by then: what arrived
+/// since the first look, or since a later one at least `span` ago; a span in which nothing
+/// arrived counts once it lasts `patience`. A pile that came at once and was still coming in at
+/// the first look (a slow disk, a busy machine) is out of the spans that begin after it, and
+/// short gaps and bursts of a busy machine are in no span of their own. Received and over how
+/// long.
+fn slowest(
+    seen: &[(tokio::time::Instant, u64)],
+    now: tokio::time::Instant,
+    got: u64,
+    span: Duration,
+    patience: Duration,
+) -> (u64, Duration) {
+    seen.iter()
+        .enumerate()
+        .map(|(i, &(at, then))| (i, got.saturating_sub(then), now - at))
+        .filter(|&(i, received, over)| {
+            i == 0 || (over >= span && (received > 0 || over >= patience))
+        })
+        .map(|(_, received, over)| (received, over))
+        .min_by(|a, b| {
+            let pace = |(r, o): &(u64, Duration)| *r as f64 / o.as_secs_f64().max(1e-3);
+            pace(a).total_cmp(&pace(b))
+        })
+        .unwrap_or((got, Duration::ZERO))
+}
+
+/// How many connections a small file gets with `rest` bytes still to come, its first connection
+/// having received `received` bytes in `over` (`Ramp`): one while that connection, at that pace,
+/// finishes the rest within two of its times to first byte (`setup`: a new connection would only
+/// start by then; measured 2026-11-27 by the video work: TikTok's CDN answers a new connection in
+/// 1.3 s, and 1.3 MB took 1.6 s on one connection, 3.7 s on eight); else one for each part of
+/// the rest that a connection would receive while a new one waits for its first byte, at most
+/// `max`.
+pub(super) fn ramp(max: u32, rest: u64, received: u64, over: Duration, setup: Duration) -> u32 {
+    let pace = received as f64 / over.as_secs_f64().max(1e-3);
+    let setup = setup.as_secs_f64();
     if rest == 0 {
         return 1;
     }
@@ -607,5 +706,61 @@ mod refill_tests {
         // Nothing opened this round: nothing learnt.
         r.learn(|_| 1000);
         assert_eq!((r.step, r.wait), (1, REFILL_MOST));
+    }
+
+    /// A small file's connections from its first one's pace: one while it finishes within two
+    /// of its times to first byte, else enough for the rest. What piled up unread before the
+    /// first look isn't pace: the same server measured from the start (1 MiB that came at once,
+    /// then 512 KB/s for 200 ms) looked fast enough for one connection; measured from the first
+    /// look, it gets six.
+    #[test]
+    fn a_small_file_opens_connections_by_its_pace() {
+        let ms = Duration::from_millis;
+        let second = Duration::from_secs(1);
+        // 1.3 MB from a CDN 1.3 s slow to answer, 4 MB/s: one finishes first.
+        assert_eq!(ramp(8, 1_000_000, 400_000, ms(100), ms(1300)), 1);
+        // 3 MB at 512 KB/s, a second to answer: each new one brings 512 KB, so six.
+        assert_eq!(ramp(8, 3_000_000, 51_200, ms(100), second), 6);
+        // Nothing received in the time: all of them; nothing left: one.
+        assert_eq!(ramp(8, 3_000_000, 0, ms(100), second), 8);
+        assert_eq!(ramp(8, 0, 51_200, ms(100), second), 1);
+        // The pile counted as pace: 1 MiB + 100 KB in 200 ms looks like 5.6 MB/s.
+        let rest = (4 << 20) - (1 << 20) - 102_400;
+        assert_eq!(ramp(8, rest, (1 << 20) + 102_400, ms(200), second), 1);
+        // Measured from the first look (the pile read by then): 512 KB/s.
+        assert_eq!(ramp(8, rest, 51_200, ms(100), second), 6);
+    }
+
+    /// The pace from the looks: the slowest since the first look or a later one a span ago. A
+    /// pile still coming in at the first look passes for speed in the span from the first look,
+    /// not in those that begin after it; a gap counts once it lasts `patience`.
+    #[test]
+    fn the_pace_is_the_slowest_since_an_earlier_look() {
+        let ms = Duration::from_millis;
+        let t0 = tokio::time::Instant::now();
+        let span = ms(400);
+        let patience = Duration::from_secs(1);
+        // Looks every 200 ms: a pile still coming in after the first look, then about 500 KB/s.
+        let seen = [
+            (t0, 0),
+            (t0 + ms(200), 900_000),
+            (t0 + ms(400), 1_100_000),
+            (t0 + ms(600), 1_190_000),
+        ];
+        // At 1 s, 1.4 MB in: since the first look 1.4 MB/s, since the second 625 KB/s, since the
+        // third 500 KB/s, since the fourth 525 KB/s.
+        assert_eq!(
+            slowest(&seen, t0 + ms(1000), 1_400_000, span, patience),
+            (300_000, ms(600))
+        );
+        // Only the first look yet: what came since it.
+        assert_eq!(
+            slowest(&seen[..1], t0 + ms(200), 900_000, span, patience),
+            (900_000, ms(200))
+        );
+        // Nothing since the fourth look: 400 ms of it isn't a span of its own, a second is.
+        let gap = |at| slowest(&seen, at, 1_190_000, span, patience);
+        assert_eq!(gap(t0 + ms(1000)), (90_000, ms(600)));
+        assert_eq!(gap(t0 + ms(1600)), (0, ms(1000)));
     }
 }

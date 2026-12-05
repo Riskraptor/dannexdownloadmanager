@@ -7,6 +7,8 @@ impl Read {
     /// The stream as `resolve` sees a page: its formats, worst first.
     pub fn video(&self) -> Video {
         Video {
+            // A live stream is left to yt-dlp (crate::direct).
+            live: false,
             title: self.title.clone(),
             duration: self.duration,
             formats: self

@@ -22,9 +22,14 @@
 //! - the list and its keys are kept with the pieces ([`saved`]): a download that goes on later
 //!   takes them, asking nothing again until the addresses are dead.
 //!
-//! A key is asked once for all the pieces it locks; refused, the list is asked again once (today's
-//! key address), and refused again the stream is yt-dlp's (`Ended::KeyRefused`): it asks a key's
-//! own server with the site's cookies for that server, which a format's cookies may not hold.
+//! Every request carries what the browser's would ([`Browser`]): the page's Referer and Origin,
+//! its User-Agent, and the cookies the browser keeps for that request's own host (a key on the
+//! site's server gets the site's session, a piece on a CDN the CDN's).
+//!
+//! A key is asked once for all the pieces it locks, and not at all when the browser's page gave
+//! it (the extension hands over the keys the page got, [`give_keys`]); refused, the list is asked
+//! again once (today's key address), and refused again the stream ends (`Ended::KeyRefused`), its
+//! refusal said once, with what the request carried.
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -39,6 +44,7 @@ use serde_json::Value;
 use tokio_util::sync::CancellationToken;
 use url::Url;
 
+mod browser;
 mod content;
 mod list;
 mod run;
@@ -46,6 +52,7 @@ mod saved;
 #[cfg(test)]
 mod tests;
 
+pub use self::browser::*;
 pub use self::content::*;
 pub use self::list::*;
 pub use self::run::*;
@@ -158,19 +165,31 @@ impl Shared {
         self.waiting.load(Ordering::Relaxed)
     }
 
-    /// The stream's size as far as it can be told: the pieces whole tell their average; before
-    /// any, `estimate` (yt-dlp's). Never under what came.
+    /// The stream's size as far as it can be told: what came, and what is still to come (a
+    /// piece under way: the rest of its length, else of an average piece; a piece not begun: an
+    /// average one, the pieces whole's, or before three of them `estimate`'s share). So it grows
+    /// with an estimate that was too low, and is never reached while a piece is still to come:
+    /// the progress never stands still at its end with bytes coming. All whole: their size.
     pub fn total(&self, pieces: usize, estimate: Option<u64>) -> Option<u64> {
         let whole = self.whole.load(Ordering::Relaxed);
         let bytes = self.whole_bytes.load(Ordering::Relaxed);
-        let t = if whole == pieces && whole > 0 {
-            Some(bytes)
-        } else if whole >= 3 || (whole > 0 && estimate.is_none()) {
-            Some(bytes / whole as u64 * pieces as u64)
+        let downloaded = self.downloaded();
+        if whole == pieces && whole > 0 {
+            return Some(bytes.max(downloaded));
+        }
+        let average = if whole >= 3 || (whole > 0 && estimate.is_none()) {
+            bytes / whole as u64
         } else {
-            estimate
-        };
-        t.map(|t| t.max(self.downloaded()))
+            estimate? / pieces.max(1) as u64
+        }
+        .max(1);
+        let each = self.each.lock().unwrap();
+        let begun: u64 = each
+            .iter()
+            .map(|(got, len)| len.unwrap_or(average).saturating_sub(*got))
+            .sum();
+        let unlisted = pieces.saturating_sub(each.len()) as u64 * average;
+        Some(downloaded + begun + unlisted)
     }
 
     /// The pieces as segments of a stream `total` long, each an equal share of it.

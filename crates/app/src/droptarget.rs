@@ -15,7 +15,9 @@ use egui::{Pos2, ViewportCommand, ViewportId, pos2, vec2};
 
 /// The window's title (its OLE target is found by it).
 const TITLE: &str = "Dannex Download Manager drop target"; // not translated: an id
-const SIZE: f32 = 56.0;
+/// Its sizes (logical points), from its menu: small (IDM's is about 47 × 56), medium (as it was),
+/// large.
+const SIZES: [f32; 3] = [44.0, 56.0, 80.0];
 
 /// The face, and the face while something droppable is over it (SVG: drawn at the size shown).
 const FACE: &[u8] = include_bytes!("../assets/icons/app/drop-target.svg");
@@ -94,7 +96,15 @@ impl Drops {
 
 pub struct DropTarget {
     drops: Drops,
+    /// Where it is (screen, logical points), followed as it is dragged: saved, and where its menu
+    /// opens.
     pos: Pos2,
+    /// Where its window was told to be: given once, as it opens (and again when DDM moves it,
+    /// `rescale`). The builder gave `pos` every frame before: dragged by Windows, the window was
+    /// put back where it had been a frame earlier, and the box shook under the pointer.
+    placed: Pos2,
+    /// Its side (logical points): one of `SIZES`.
+    size: f32,
     /// The look the window's border was last given (None: not yet), so it's set on a change.
     #[cfg(windows)]
     border_hot: Option<bool>,
@@ -104,10 +114,13 @@ pub struct DropTarget {
 }
 
 impl DropTarget {
-    pub fn new(pos: Option<Pos2>) -> Self {
+    pub fn new(pos: Option<Pos2>, size: u8) -> Self {
+        let pos = pos.unwrap_or(pos2(200.0, 200.0));
         DropTarget {
             drops: Drops::default(),
-            pos: pos.unwrap_or(pos2(200.0, 200.0)),
+            pos,
+            placed: pos,
+            size: SIZES[usize::from(size.min(2))],
             #[cfg(windows)]
             border_hot: None,
             #[cfg(windows)]
@@ -119,10 +132,17 @@ impl DropTarget {
     /// on the screen, its place being in points, and made its size at the new one.
     pub fn rescale(&mut self, ctx: &egui::Context, ratio: f32) {
         self.pos = (self.pos.to_vec2() * ratio).round().to_pos2();
-        ctx.send_viewport_cmd_to(
-            ViewportId::from_hash_of("drop-target"),
-            ViewportCommand::InnerSize(vec2(SIZE, SIZE)),
-        );
+        self.placed = self.pos;
+        let vid = ViewportId::from_hash_of("drop-target");
+        ctx.send_viewport_cmd_to(vid, ViewportCommand::InnerSize(vec2(self.size, self.size)));
+        ctx.send_viewport_cmd_to(vid, ViewportCommand::OuterPosition(self.placed));
+    }
+
+    /// Its size from its menu (`n`: 0 small, 1 medium, 2 large), its top-left corner kept.
+    pub fn set_size(&mut self, ctx: &egui::Context, n: u8) {
+        self.size = SIZES[usize::from(n.min(2))];
+        let vid = ViewportId::from_hash_of("drop-target");
+        ctx.send_viewport_cmd_to(vid, ViewportCommand::InnerSize(vec2(self.size, self.size)));
     }
 
     pub fn show(&mut self, ctx: &egui::Context) -> Vec<Event> {
@@ -149,8 +169,8 @@ impl DropTarget {
             // Windows: our own OLE target takes links and files; elsewhere winit's own
             // (files only: macOS and Linux hand links over no other way here).
             .with_drag_and_drop(!cfg!(windows))
-            .with_position(self.pos)
-            .with_inner_size(vec2(SIZE, SIZE));
+            .with_position(self.placed)
+            .with_inner_size(vec2(self.size, self.size));
         // Off-screen test copies: MDM_TEST_DROP_OVER shows the look with something over it
         // (screenshots of both looks).
         let over = self.drops.over()
@@ -202,7 +222,7 @@ impl DropTarget {
             if resp.double_clicked() {
                 events.push(Event::ShowMain);
             }
-            // The menu is the app's (a 56 px window can't hold one).
+            // The menu is the app's (a box this small can't hold one).
             if resp.secondary_clicked()
                 && let (Some(at), Some(win)) = (
                     resp.interact_pointer_pos(),
@@ -227,6 +247,6 @@ impl DropTarget {
     /// The middle of the box (screen, logical points): where a right-click opens its menu in
     /// the off-screen checks (`/show drop-target-menu`).
     pub fn center(&self) -> Pos2 {
-        self.pos + vec2(SIZE, SIZE) / 2.0
+        self.pos + vec2(self.size, self.size) / 2.0
     }
 }

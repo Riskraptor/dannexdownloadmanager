@@ -132,3 +132,14 @@ html.lb-on { overflow: hidden; }
 .lb-prev { inset-inline-start: 16px; } .lb-next { inset-inline-end: 16px; }
 .lb-btn[hidden] { display: none; }
 
+
+/* ---- The Android page: the ticket beside the real phone screens --------------------------------- */
+
+.phone-head-inner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 460px); gap: clamp(24px, 4vw, 56px); align-items: center; }
+.phones-head { margin: 0; padding: 8px 0 18px; }
+.phones-head img { max-width: 190px; }
+.phones-head img:nth-child(2) { max-width: 216px; }
+/* What plays on the phone and what opens next, side by side, one column of openings each. */
+.phone-bills { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(18px, 2.2vw, 30px); align-items: stretch; }
+.bill.bill-one { grid-template-columns: minmax(0, 1fr); }
+.phone-head .lede { max-width: 52ch; }

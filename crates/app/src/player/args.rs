@@ -156,6 +156,10 @@ fn options(opts: &Opts<'_>) -> Vec<String> {
         "--keep-open=no".into(),
         // DDM's own controls (`memory::CONTROLS`), not the player's stock ones.
         "--osc=no".into(),
+        // Nor its own bar floating over the picture at a seek or a volume change: DDM's controls
+        // show where it is and say what changed, in their own design.
+        "--osd-bar=no".into(),
+        "--osd-on-seek=no".into(),
         "--osd-duration=2500".into(),
         "--autofit-larger=85%x85%".into(),
         "--cursor-autohide=1000".into(),
@@ -205,6 +209,10 @@ fn options(opts: &Opts<'_>) -> Vec<String> {
         Window::Offscreen => {
             a.push("--force-window=immediate".into());
             a.push("--geometry=960x540+29000+29000".into());
+            if at_least(0, 38) {
+                // Never the keyboard's focus either: what the person types stays theirs.
+                a.push("--focus-on=never".into());
+            }
         }
         Window::Headless => {
             a.extend([
@@ -255,6 +263,22 @@ fn control_words() -> Vec<(&'static str, String)> {
         ("tip_volume", t("Volume")),
         // i18n: the Dannex Player's controls, the time's name on hover: clicking it shows the time left instead of the time played
         ("tip_remaining", t("Time left")),
+        // i18n: the Dannex Player's Subtitles and Sound track menus: a track without a name or a language, with its number after ("Track 2")
+        ("word_track", t("Track")),
+        // i18n: the Dannex Player's Subtitles menu: no subtitles shown
+        ("word_off", t("Off")),
+        // i18n: the Dannex Player's Speed menu, beside 1×: the video's own speed
+        ("word_normal", t("Normal")),
+        // i18n: the Dannex Player's Subtitles menu: finds subtitles for the video on subtitle sites and shows them (the D key)
+        ("word_find_subs", t("Find subtitles...")),
+        // i18n: the Dannex Player's playlist, its button: adds video or sound files to the list (the system's file picker opens)
+        ("word_add_files", t("Add files...")),
+        // i18n: the Dannex Player's playlist, a file's button on hover: moves it one place up the list
+        ("word_move_up", t("Move up")),
+        // i18n: the Dannex Player's playlist, a file's button on hover: moves it one place down the list
+        ("word_move_down", t("Move down")),
+        // i18n: the Dannex Player's playlist, a file's button on hover: takes it off the list (the file stays on the disk)
+        ("word_remove", t("Remove from the list")),
     ]
 }
 

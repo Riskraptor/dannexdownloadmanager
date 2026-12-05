@@ -391,7 +391,6 @@
  "search_filters": "Filters",
  "search_needs_computer_title": "Search needs your computer",
  "search_needs_computer_text": "DDM on your computer keeps the torrent index this tab searches, from home or from anywhere. Pair it first.",
- "search_off_title": "Torrent search is off in DDM",
  "search_off_text": "Turn on torrent search in DDM (Search → settings), then search again.",
  "search_old_title": "Update DDM on the computer",
  "search_old_text": "This computer's DDM doesn't search torrents yet. A newer version does.",

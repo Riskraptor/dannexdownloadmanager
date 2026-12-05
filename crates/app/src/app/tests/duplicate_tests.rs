@@ -27,6 +27,7 @@ fn choice(slot: &InfoSlot) -> crate::videodlg::VideoAdd {
             merge: true,
         }),
         direct: None,
+        take: Default::default(),
     }
 }
 

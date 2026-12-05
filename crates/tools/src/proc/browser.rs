@@ -13,6 +13,13 @@ pub struct FromBrowser {
     pub user_agent: Option<String>,
     pub cookies: Option<String>,
     pub jar: Vec<mdm_ipc::BrowserCookie>,
+    /// What the player's own request for its stream carried besides (a site's token header,
+    /// an Authorization: `mdm_ipc::Command::headers`), and the stream's address it was sent to
+    /// (`headers_for`): DDM's own requests to that address's origin repeat them
+    /// (`direct::Asked`). Never given to yt-dlp, whose requests go to other sites too, and never
+    /// on a command line.
+    pub headers: Vec<mdm_ipc::BrowserHeader>,
+    pub headers_for: Option<String>,
 }
 
 /// A private cookie file in the Netscape format yt-dlp's `--cookies` reads, removed when

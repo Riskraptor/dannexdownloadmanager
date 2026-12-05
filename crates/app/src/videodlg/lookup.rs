@@ -149,6 +149,9 @@ pub fn from_browser(c: &mdm_ipc::Command) -> mdm_tools::proc::FromBrowser {
         user_agent: c.user_agent.clone(),
         cookies: c.cookies.clone(),
         jar: c.cookie_jar.clone(),
+        // What the player's request for its stream carried, for that stream's origin alone.
+        headers: c.headers.clone(),
+        headers_for: c.video_page.clone().filter(|_| c.video_src),
     }
 }
 

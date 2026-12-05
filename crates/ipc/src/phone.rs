@@ -17,6 +17,23 @@ pub struct UploadStart {
     /// Its media type, as the phone knows it.
     #[serde(default)]
     pub mime: Option<String>,
+    /// The folder it is in when a folder is sent as a folder, relative to it and starting with
+    /// its name (`Trip/Day 1`): kept on the computer as it is, under where files from the phone
+    /// go. Each part is cleaned as a name is; `..` and drive letters are dropped.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub folder: Option<String>,
+    /// The phone's own id for files sent together (several chosen at once, a folder): the
+    /// computer shows them as one ("3 of 12 files from Pixel").
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub batch: Option<String>,
+    /// How many files that batch has, for "3 of 12".
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub batch_files: Option<u32>,
+    /// The file's SHA-256 (hex), when the phone knows it: once whole, the computer checks the
+    /// file against it (`422 checksum-mismatch` when they differ: what came is dropped and the
+    /// phone sends it again).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sha256: Option<String>,
 }
 
 /// An upload as the computer has it (`POST /api/upload`'s answer, `GET /api/upload/{id}`).
@@ -34,6 +51,14 @@ pub struct UploadStatus {
     /// path), for "Saved on <computer> in <folder>".
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub saved_in: Option<String>,
+    /// Once complete: the file's SHA-256 (lowercase hex) as the computer read it from its disk,
+    /// for the phone to compare with its own.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sha256: Option<String>,
+    /// How this request reached the computer: `local` (the same network), `direct` (from
+    /// anywhere, straight between the two) or `relay` (from anywhere, through a relay).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub via: Option<String>,
 }
 
 /// `507` when the computer has no room for an upload.
@@ -63,12 +88,28 @@ pub struct OutboxItem {
     /// `GET /api/outbox/{id}`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub url: Option<String>,
+    /// A file of a folder sent as a folder: the folder it is in, relative, starting with the
+    /// folder's own name (`Photos/2024`), for the phone to keep it so.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub folder: Option<String>,
 }
 
 // `GET /api/events` (Server-Sent Events, docs/remote-control.md): `outbox` (data: the phone's
 // whole outbox, [OutboxItem]), `list` (the list as `GET /api/list` gives it, when it changed, at
-// most once a second), `upload` (an [UploadStatus] that became complete), `ping` (`{}`, every
-// 15 s while nothing else is said).
+// most once a second), `upload` (an [UploadStatus] that became complete), `upload-answer` (an
+// [UploadAnswer]: the person at the computer answered whether to take a file), `ping` (`{}`,
+// every 15 s while nothing else is said).
+
+/// `event: upload-answer`: the person at the computer was asked whether to take a file (a very
+/// large one, or one that would nearly fill its drive) and answered. Taken: post it again now
+/// (`POST /api/upload` answered `503 waiting-for-ok` meanwhile); refused: it answers
+/// `403 refused`.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct UploadAnswer {
+    pub name: String,
+    pub size: u64,
+    pub ok: bool,
+}
 
 /// The app's side of an upload: where a paired device's file goes (`Command::upload`), named and
 /// numbered as a download of it would be, in its category's folder.
@@ -80,6 +121,12 @@ pub struct UploadAsk {
     pub device: String,
     #[serde(default)]
     pub device_id: String,
+    /// The folder it is in (a folder sent as a folder), cleaned: kept under where it goes.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub folder: Option<String>,
+    /// The person already said to take it (asked about it before): never asked again.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub approved: bool,
 }
 
 /// The app's answer: the file's path (not there yet) and the free space in its folder.
@@ -87,6 +134,10 @@ pub struct UploadAsk {
 pub struct UploadPlace {
     pub path: String,
     pub free: Option<u64>,
+    /// Ask the person first (Options → Remote → Files and reach): `large` (a very large file)
+    /// or `nearly-full` (it would leave its drive nearly full).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub confirm: Option<String>,
 }
 
 /// An upload came whole and is at `path` (`Command::upload_done`): a finished item in the list,

@@ -118,6 +118,17 @@ impl OptionsDialog {
             on,
             "opt-remote-port",
         );
+        if winui::link(
+            ui,
+            &p,
+            o.x + 236.0,
+            o.y + 181.0,
+            // i18n: Options → Remote: link opening aria2 programs (AriaNg and aria2's browser add-ons send downloads to DDM); keep "aria2" as it is
+            crate::i18n::mark("aria2 programs..."),
+            "opt-remote-aria2",
+        ) {
+            self.sub = Some(Sub::Aria2);
+        }
         // What it does now: as saved, or what OK changes.
         group(ui, o, 16.0, 200.0, 392.0, 92.0, "Status");
         let running = self.remote.as_ref().map(|r| r.status());
@@ -487,6 +498,14 @@ impl OptionsDialog {
                             o.y + 304.0,
                             &crate::i18n::ltr(&format!("{} {}", &code[..4], &code[4..])),
                             LIGHT_TEXT(),
+                        );
+                        // The code's time, running out under it (a known wait: the bar shows it).
+                        let valid = mdm_remote::pairing::VALID.as_secs_f32();
+                        winui::progress_bar(
+                            &p,
+                            Rect::from_min_size(o + vec2(14.0, 313.0), vec2(332.0, 3.0)),
+                            Some(left.as_secs_f32() / valid),
+                            0.0,
                         );
                         let secs = left.as_secs();
                         let line = crate::i18n::fmt(

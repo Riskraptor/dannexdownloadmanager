@@ -16,14 +16,23 @@ impl App {
         // The data plan's cap reached (Scheduler → Data plan): the crawl waits as downloads do.
         let plan = self.settings.network.plan.clone();
         let capped = plan.applies(metered) && self.plan_room().reached().is_some();
+        let downloading = self.items.iter().any(|i| i.live.is_some());
         let pause = crate::search::pause_for(
             metered,
             capped,
             self.settings.search.with_downloads,
-            self.items.iter().any(|i| i.live.is_some()),
+            downloading,
         );
-        self.search
-            .tick(&self.rt, &self.ui_ctx, &self.settings.search, pause, shown);
+        // Its share grows while no download runs (and nothing holds it), falls back when one
+        // starts.
+        self.search.tick(
+            &self.rt,
+            &self.ui_ctx,
+            &self.settings.search,
+            pause,
+            downloading,
+            shown,
+        );
         // Its traffic counts in the data plan's usage, with the torrents' (it is BitTorrent's).
         let used = self.search.take_bytes();
         if used > 0 {
@@ -31,6 +40,25 @@ impl App {
             let store = self.net.store();
             store.saved.add(today, "", used, metered);
             store.changed(false);
+        }
+    }
+
+    /// A paired phone asked for torrent search to be turned on: the notice asks the person,
+    /// and Turn on turns it on (the phone's next search then finds the index).
+    pub(super) fn search_ask(&mut self, ctx: &egui::Context) {
+        let Some(device) = self.search.asked_on_by.clone() else {
+            return;
+        };
+        match crate::dialogs::SearchAsk::new(&device).show(ctx) {
+            crate::dialogs::Outcome::Open => {}
+            crate::dialogs::Outcome::Done(true) => {
+                self.search.asked_on_by = None;
+                tracing::info!("search: turned on at a paired phone's request");
+                let mut s = self.settings.search.clone();
+                s.on = true;
+                self.search_cmd_set(s);
+            }
+            _ => self.search.asked_on_by = None,
         }
     }
 
@@ -155,12 +183,21 @@ impl App {
         }
     }
 
-    /// `/show search` (`:sample` with made-up results, `:setup` its settings page).
+    /// `/show search` (`:sample` with made-up results, `:setup` its settings page, `:ask` the
+    /// notice of a phone asking for it to be turned on; `:looking` and `:details` the sample
+    /// loading; `:type:WORDS` the box's words as if typed, off the screens).
     pub(super) fn search_show(&mut self, tab: &str) {
         self.view = View::Search;
         match tab {
             "sample" => self.search.show_sample(),
+            "looking" | "details" => self.search.show_loading(tab),
             "setup" => self.search.view.page = crate::search::Page::Setup,
+            // The notice of a phone asking for the search to be turned on (its picture).
+            "ask" => self.search.asked_on_by = Some("Pixel 9".to_owned()),
+            // The box's words as if typed (the lab's timing, off the screens only).
+            t if t.starts_with("type:") && crate::offscreen() => {
+                self.search.view.typed = Some(t["type:".len()..].to_owned());
+            }
             _ => {}
         }
     }

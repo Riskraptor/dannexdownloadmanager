@@ -1,42 +1,84 @@
 //! The Library's words: short, in the interface's language (each through `crate::i18n`).
 
+use super::filter::{Filter, SortBy};
+use super::layout::Heading;
 use super::media::{Media, What};
 use super::shelves::Snapshot;
 
-/// The shelves and pages, as their headings and the header's chips name them.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub enum Shelf {
-    Resume,
-    Series,
-    Movies,
-    Music,
-    Recent,
+/// Continue watching's heading.
+pub fn resume() -> &'static str {
+    // i18n: Library: heading of the videos started and not finished (as streaming apps say it); keep it short
+    crate::i18n::t("Continue watching")
 }
 
-impl Shelf {
-    pub fn title(self) -> &'static str {
-        match self {
-            // i18n: Library: heading of the videos started and not finished (as streaming apps say it); keep it short
-            Shelf::Resume => crate::i18n::t("Continue watching"),
-            // i18n: Library: heading and tab of the TV shows (episodes grouped by show and season)
-            Shelf::Series => crate::i18n::t("Series"),
-            // i18n: Library: heading and tab of the films (videos that aren't episodes)
-            Shelf::Movies => crate::i18n::t("Movies"),
-            // i18n: Library: heading and tab of the songs, by album
-            Shelf::Music => crate::i18n::t("Music"),
-            // i18n: Library: heading of the latest finished downloads
-            Shelf::Recent => crate::i18n::t("Recently added"),
-        }
+/// What the filter's drop-down calls each choice, and the list's heading.
+pub fn filter(f: Filter) -> &'static str {
+    match f {
+        // i18n: Library: the filter's first choice and the list's heading: every video and song, each once; keep it short
+        Filter::All => crate::i18n::t("All"),
+        // i18n: Library: the filter's choice and heading of the films (long videos, or named as films: "The.Film.2019.1080p")
+        Filter::Movies => crate::i18n::t("Movies"),
+        // i18n: Library: the filter's choice and heading of the TV shows (episodes grouped by show and season)
+        Filter::Series => crate::i18n::t("Series"),
+        // i18n: Library: the filter's choice and heading of the songs (sound only, in any file type), by album
+        Filter::Music => crate::i18n::t("Music"),
+        // i18n: Library: the filter's choice and heading of the short videos that aren't films (music videos, clips from video sites)
+        Filter::Videos => crate::i18n::t("Videos"),
+        // i18n: Library: the filter's choice and heading of the podcasts and audiobooks (long sounds, or named as podcasts)
+        Filter::Podcasts => crate::i18n::t("Podcasts"),
     }
 }
 
-/// The header's first chip: the whole Library.
-pub fn all() -> &'static str {
-    // i18n: Library: the header's first tab, every shelf at once; keep it short
-    crate::i18n::t("All")
+/// A heading's words.
+pub fn heading(h: Heading) -> &'static str {
+    match h {
+        Heading::Resume => resume(),
+        Heading::List(f) => filter(f),
+    }
 }
 
-/// A shelf's link to its whole page.
+/// The filter's drop-down item: "Movies (12)".
+pub fn filter_item(f: Filter, count: usize) -> String {
+    format!("{} ({})", filter(f), crate::i18n::integer(count as u64))
+}
+
+/// The sort drop-down's items.
+pub fn sort(s: SortBy) -> &'static str {
+    match s {
+        // i18n: Library: the sort drop-down: the latest finished downloads first
+        SortBy::Recent => crate::i18n::t("Newest first"),
+        // i18n: Library: the sort drop-down: by title, A to Z
+        SortBy::Name => crate::i18n::t("By name"),
+        // i18n: Library: the sort drop-down: the longest videos and songs first
+        SortBy::Length => crate::i18n::t("Longest first"),
+        // i18n: Library: the sort drop-down: the biggest files first
+        SortBy::Size => crate::i18n::t("Biggest first"),
+    }
+}
+
+/// The grouping's check box.
+pub fn group() -> &'static str {
+    // i18n: Library: check box: a show's episodes on one tile, an album's songs on one (off: every file its own tile)
+    crate::i18n::t("Group shows and albums")
+}
+
+/// The search box's grey hint.
+pub fn search_hint() -> &'static str {
+    // i18n: Library: the grey hint in the empty search box (titles, file names, shows, albums)
+    crate::i18n::t("Search the Library")
+}
+
+/// The list when nothing matches: its title and line.
+pub fn no_match() -> (&'static str, &'static str) {
+    (
+        // i18n: Library: title when no file matches the filter and the words searched
+        crate::i18n::t("Nothing matches"),
+        // i18n: Library: under its title when nothing matches
+        crate::i18n::t("Try other words, or All in the filter."),
+    )
+}
+
+/// A link to a heading's whole page.
 pub fn see_all() -> &'static str {
     // i18n: Library: link after a shelf's heading that shows all of it on its own page
     crate::i18n::t("See all")
@@ -189,7 +231,7 @@ pub fn subtitle(snap: &Snapshot, m: &Media, duration: Option<f64>) -> String {
         parts.push(left(p.len - p.pos));
     } else if snap.watched(m) {
         parts.push(watched().to_owned());
-    } else if let Some(d) = duration {
+    } else if let Some(d) = duration.or(m.length) {
         parts.push(length(d));
     } else if m.size > 0 {
         parts.push(crate::model::size(m.size));

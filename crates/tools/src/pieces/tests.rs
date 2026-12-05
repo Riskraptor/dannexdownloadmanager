@@ -191,3 +191,57 @@ fn a_kept_list_reads_back() {
     .unwrap();
     assert!(saved_in(dir.path()).is_none());
 }
+
+/// The total while pieces come never stands still under what is still to come, even when the
+/// estimate was far too low (the progress would stop at its end while bytes still came): each
+/// piece not whole adds what is left of it.
+#[test]
+fn the_total_grows_past_a_low_estimate() {
+    let s = Shared::default();
+    let n = 10;
+    *s.each.lock().unwrap() = vec![(0, None); n];
+    // An estimate a tenth of the real size (10 pieces of 1000 bytes).
+    assert_eq!(s.total(n, Some(1000)), Some(1000));
+    assert_eq!(s.total(n, None), None);
+    for i in 0..n {
+        // Piece i under way, half in, its length said.
+        s.each.lock().unwrap()[i] = (500, Some(1000));
+        s.downloaded.fetch_add(500, Ordering::Relaxed);
+        let t = s.total(n, Some(1000)).unwrap();
+        let got = s.downloaded();
+        assert!(t > got, "piece {i}: total {t} reached with {got} in");
+        assert!((got as f64 / t as f64) < 0.999, "piece {i}: {got} of {t}");
+        // Whole.
+        s.each.lock().unwrap()[i] = (1000, Some(1000));
+        s.downloaded.fetch_add(500, Ordering::Relaxed);
+        s.whole.fetch_add(1, Ordering::Relaxed);
+        s.whole_bytes.fetch_add(1000, Ordering::Relaxed);
+        if i + 1 < n {
+            assert!(
+                s.total(n, Some(1000)).unwrap() > s.downloaded(),
+                "after piece {i}"
+            );
+        }
+    }
+    assert_eq!(s.total(n, Some(1000)), Some(10_000));
+}
+
+/// A key the browser's page got is taken for its address: well formed only, as given.
+#[test]
+fn keys_the_browser_gave() {
+    let u = "https://keys.example/given/k.bin?t=1";
+    assert_eq!(
+        give_keys(&[
+            (u.into(), hex::encode(b"0123456789abcdef")),
+            ("https://keys.example/short".into(), "00ff".into()),
+            ("file:///c/k.bin".into(), hex::encode(b"0123456789abcdef")),
+            ("not an address".into(), hex::encode(b"0123456789abcdef")),
+        ]),
+        1
+    );
+    assert_eq!(given(&Url::parse(u).unwrap()), Some(*b"0123456789abcdef"));
+    assert_eq!(
+        given(&Url::parse("https://keys.example/short").unwrap()),
+        None
+    );
+}

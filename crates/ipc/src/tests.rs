@@ -29,6 +29,13 @@ fn bare_magnets_and_torrent_files() {
     assert_eq!(c.url.as_deref(), Some(r"C:\dl\set.meta4"));
     let c = parse_args(&["/home/me/set.Metalink".into()]).unwrap();
     assert_eq!(c.url.as_deref(), Some("/home/me/set.Metalink"));
+    // An eD2k link (the system's ed2k: handler), and as IDM's `/d` takes any address.
+    let ed2k = "ed2k://|file|debian.iso|734003200|0123456789ABCDEF0123456789ABCDEF|/";
+    let c = parse_args(&[ed2k.into()]).unwrap();
+    assert_eq!(c.url.as_deref(), Some(ed2k));
+    let c = parse_args(&["/d".into(), ed2k.into(), "/n".into()]).unwrap();
+    assert_eq!(c.url.as_deref(), Some(ed2k));
+    assert!(c.silent);
     assert!(parse_args(&["stray".into()]).is_none());
     let c = parse_args(&["/show".into(), "Options:Connection".into()]).unwrap();
     assert_eq!(c.show.as_deref(), Some("options:connection"));
@@ -410,4 +417,41 @@ fn a_running_copy_is_the_one_holding_the_lock() {
     assert!(instance_running_in(dir.path()), "a copy holds it");
     held.unlock().unwrap();
     assert!(!instance_running_in(dir.path()));
+}
+
+/// The headers the browser's request carried: those DDM's requests may repeat (a site's token,
+/// an Authorization, the page's Origin), never the browser's own (Host, Range, Cookie, Sec-*,
+/// Proxy-*), nor a value that would split a request, nor a second of one name; never shown.
+#[test]
+fn browser_headers_keep_only_the_sites_own() {
+    let h = |n: &str, v: &str| BrowserHeader {
+        name: n.into(),
+        value: v.into(),
+    };
+    let kept = BrowserHeader::kept(vec![
+        h("Authorization", "Bearer abc"),
+        h("X-Playback-Token", "t1"),
+        h("Origin", "https://site.example"),
+        h("Host", "cdn.example"),
+        h("Range", "bytes=0-"),
+        h("Cookie", "sid=1"),
+        h("User-Agent", "Browser"),
+        h("Referer", "https://site.example/"),
+        h("Sec-Fetch-Mode", "cors"),
+        h("Proxy-Authorization", "Basic x"),
+        h("X-Split", "a\r\nInjected: 1"),
+        h("Bad Name", "x"),
+        h("x-playback-token", "second"),
+    ]);
+    let names: Vec<&str> = kept.iter().map(|h| h.name.as_str()).collect();
+    assert_eq!(names, ["Authorization", "X-Playback-Token", "Origin"]);
+    assert_eq!(kept[1].value, "t1", "the first of a name");
+    assert_eq!(format!("{:?}", kept[0]), "Authorization: (hidden)");
+    let many = (0..40).map(|i| h(&format!("X-{i}"), "v")).collect();
+    assert_eq!(BrowserHeader::kept(many).len(), 24);
+    // Read from the extension's message as it writes them; an older one sends none.
+    let cmd: Command = serde_json::from_str(r#"{"headers":[{"name":"X-A","value":"1"}]}"#).unwrap();
+    assert_eq!(cmd.headers, vec![h("X-A", "1")]);
+    let none = serde_json::to_string(&Command::default()).unwrap();
+    assert!(!none.contains("headers"), "{none}");
 }

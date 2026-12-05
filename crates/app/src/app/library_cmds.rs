@@ -55,7 +55,11 @@ impl App {
         if let Some(c) = self.library.paint(ui, outer) {
             *chosen = Some((Cmd::Library(c), None));
         }
-        let downloads = self.library.snapshot().downloads;
+        let snap = self.library.snapshot();
+        if !snap.media.is_empty() {
+            crate::instant::result_once("the Library's tiles drawn");
+        }
+        let downloads = snap.downloads;
         if self.status_strip(ui, o, w, h, downloads) {
             *chosen = Some((Cmd::ClearFilters, None));
         }
@@ -167,19 +171,33 @@ impl App {
         }
     }
 
-    /// `/show library` (`:sample` with made-up entries, `:series`, `:movies`, `:music` on that
-    /// page; off-screen test copies: `:play`, Continue watching's first played).
+    /// `/show library` (`:sample` with made-up entries; `:movies`, `:series`, `:music`,
+    /// `:videos`, `:podcasts` the All view filtered so; `:resume` Continue watching whole; `:show`
+    /// the first show's page; off-screen test copies: `:play`, Continue watching's first played).
     pub(super) fn library_show(&mut self, tab: &str) {
-        use crate::library::Page;
+        use crate::library::{Filter, Page};
         self.view = View::Library;
-        let shelf = match tab {
+        let filter = match tab {
             "sample" => {
                 self.library.show_sample();
                 None
             }
-            "series" => Some(crate::library::Shelf::Series),
-            "movies" => Some(crate::library::Shelf::Movies),
-            "music" => Some(crate::library::Shelf::Music),
+            // Its loading states (screenshots): before its first look, the sample's thumbnails
+            // on their way, the player starting the first file of Continue watching.
+            "looking" | "thumbs" | "starting" => {
+                self.library.show_loading(tab);
+                None
+            }
+            "all" => Some(Filter::All),
+            "movies" => Some(Filter::Movies),
+            "series" => Some(Filter::Series),
+            "music" => Some(Filter::Music),
+            "videos" => Some(Filter::Videos),
+            "podcasts" => Some(Filter::Podcasts),
+            "resume" => {
+                self.library.go(Page::Resume);
+                None
+            }
             "show" => {
                 let snap = self.library.snapshot();
                 if let Some(s) = snap.shelves.series.first() {
@@ -197,8 +215,8 @@ impl App {
             }
             _ => None,
         };
-        if let Some(s) = shelf {
-            self.library.go(Page::Shelf(s));
+        if let Some(f) = filter {
+            self.library.filter(f);
         }
     }
 }

@@ -6,11 +6,12 @@ use std::sync::{Arc, Mutex};
 
 use mdm_torrent::FileEntry;
 
-use super::layout::{self, Block, Page, Tile};
-use super::media::{Media, What, classify, id_of};
-use super::scan::{Disk, Source, TorrentSource, scan};
+use super::filter::{self, Filter, Query};
+use super::layout::{self, Block, Heading, Page};
+use super::media::{Facts, Media, What, id_of};
+use super::probe::{self, Probe};
+use super::scan::{Disk, RealDisk, Source, TorrentSource, scan};
 use super::shelves::{Snapshot, build, next_episode};
-use super::words::Shelf;
 use super::worker::{Job, Worker};
 use crate::app::player::memory::{Memory, file_key, torrent_key};
 
@@ -21,6 +22,8 @@ struct FakeDisk {
     files: Arc<Mutex<HashMap<PathBuf, u64>>>,
     torrents: Arc<Mutex<HashMap<String, Vec<FileEntry>>>>,
     reads: Arc<Mutex<usize>>,
+    /// What each file's header says (nothing for the others).
+    probes: Arc<Mutex<HashMap<PathBuf, Probe>>>,
 }
 
 impl FakeDisk {
@@ -49,22 +52,21 @@ impl Disk for FakeDisk {
     fn walk(&self, _: &Path) -> Vec<PathBuf> {
         Vec::new()
     }
+    fn probe(&self, path: &Path) -> Probe {
+        self.probes
+            .lock()
+            .unwrap()
+            .get(path)
+            .copied()
+            .unwrap_or_default()
+    }
 }
 
 fn file(item: u64, path: &str, added: i64) -> Media {
     let path = PathBuf::from(path);
-    let key = file_key(&path);
     Media {
-        id: id_of(&key),
-        item,
-        video: !path.to_string_lossy().ends_with(".flac"),
-        what: classify(&path),
-        key,
-        path,
-        size: 0,
         added,
-        torrent: None,
-        subs: Vec::new(),
+        ..Media::new(item, file_key(&path), path, &Facts::default())
     }
 }
 
@@ -112,14 +114,6 @@ fn series_seasons_films_and_albums() {
     assert_eq!(
         names(&snap, &s.albums[0].tracks),
         ["01 - One.flac", "02 - Two.flac", "10 - Ten.flac"]
-    );
-    // Recently added: each download once, the latest first.
-    assert_eq!(
-        s.recent
-            .iter()
-            .map(|&i| snap.media[i].item)
-            .collect::<Vec<_>>(),
-        [4, 1, 2, 3, 5]
     );
     // What plays with an episode: the show's episodes in order, from it.
     let at = snap.by_id[&id_of(&file_key(Path::new("T/Show/Show.S01E02.mkv")))];
@@ -239,6 +233,8 @@ fn incremental_updates_and_files_that_went() {
             chosen: None,
         }),
         files: None,
+        sound: false,
+        web: false,
     };
     let plain = Source {
         item: 2,
@@ -246,6 +242,8 @@ fn incremental_updates_and_files_that_went() {
         added: 60,
         torrent: None,
         files: None,
+        sound: false,
+        web: false,
     };
     let mut w = Worker::new(None, Box::new(disk.clone()));
     assert!(w.take(Job::Sources(vec![torrent.clone(), plain.clone()])));
@@ -269,6 +267,8 @@ fn incremental_updates_and_files_that_went() {
         added: 70,
         torrent: None,
         files: None,
+        sound: false,
+        web: false,
     };
     assert!(w.take(Job::Sources(vec![
         torrent.clone(),
@@ -308,6 +308,44 @@ fn incremental_updates_and_files_that_went() {
     assert_eq!(snap.downloads, 1);
 }
 
+/// Thousands of finished downloads (read on several threads at once): each one's file found
+/// once, with its size, and the ones gone counted, whatever thread read them.
+#[test]
+fn thousands_of_downloads_are_read_on_several_threads() {
+    let disk = FakeDisk::default();
+    let sources: Vec<Source> = (0..3000u64)
+        .map(|k| {
+            let dest = PathBuf::from(format!(
+                "D:/V/Show {} S01E{:02} Episode {k}.mp4",
+                k % 50,
+                k % 24 + 1
+            ));
+            if k % 10 != 0 {
+                disk.add(&dest);
+            }
+            Source {
+                item: k,
+                dest,
+                added: k as i64,
+                torrent: None,
+                files: None,
+                sound: false,
+                web: false,
+            }
+        })
+        .collect();
+    let mut w = Worker::new(None, Box::new(disk.clone()));
+    let t = std::time::Instant::now();
+    assert!(w.take(Job::Sources(sources.clone())));
+    println!("3000 downloads read in {:?}", t.elapsed());
+    let snap = w.snapshot();
+    assert_eq!(snap.media.len(), 2700);
+    assert_eq!(snap.gone, 300);
+    assert!(snap.media.iter().all(|m| m.size == 100));
+    // Again: nothing read, nothing changed.
+    assert!(!w.take(Job::Sources(sources)));
+}
+
 /// Marks and places written by the worker into the player's memory: watched, unwatched,
 /// Continue watching's entry taken off; the player's changes read again.
 #[test]
@@ -325,6 +363,8 @@ fn marks_go_to_the_players_memory() {
         added: 1,
         torrent: None,
         files: None,
+        sound: false,
+        web: false,
     }]));
     assert_eq!(w.snapshot().shelves.resume.len(), 1);
     w.take(Job::Forget(key.clone()));
@@ -374,6 +414,8 @@ fn what_a_download_holds() {
             chosen: None,
         }),
         files: None,
+        sound: false,
+        web: false,
     };
     let found: HashSet<String> = scan(&t, &disk).iter().map(|m| m.name()).collect();
     assert_eq!(
@@ -390,32 +432,25 @@ fn what_a_download_holds() {
     assert_eq!(scan(&only, &disk).len(), 1);
 }
 
-/// The first page: a row of Continue watching, two rows at most of each other shelf with its
-/// "See all"; a shelf's page whole; a show's page by season; a gone show falls back.
+/// The first page: a row of Continue watching, then the All view's list whole; Continue
+/// watching's page; a show's page by season; a gone show falls back; nothing matching says so.
 #[test]
 fn pages_laid_out_in_blocks() {
     let snap = super::sample::snapshot(1_000_000);
     let width = 1000.0;
-    let home = layout::layout(&snap, &Page::Home, width);
+    let q = Query::default();
+    let list = filter::list(&snap, &q);
+    let home = layout::layout(&snap, &Page::Home, &list, &q, width);
     assert!(!home.fell_back);
-    let headings: Vec<Shelf> = home
+    let headings: Vec<Heading> = home
         .blocks
         .iter()
         .filter_map(|(b, _)| match b {
-            Block::Heading { shelf, .. } => Some(*shelf),
+            Block::Heading { title, .. } => Some(*title),
             _ => None,
         })
         .collect();
-    assert_eq!(
-        headings,
-        [
-            Shelf::Resume,
-            Shelf::Series,
-            Shelf::Movies,
-            Shelf::Music,
-            Shelf::Recent
-        ]
-    );
+    assert_eq!(headings, [Heading::Resume, Heading::List(Filter::All)]);
     assert!(home.cols >= 4, "{}", home.cols);
     let resume_rows = home
         .blocks
@@ -424,31 +459,132 @@ fn pages_laid_out_in_blocks() {
         .take_while(|(b, _)| matches!(b, Block::Tiles { .. }))
         .count();
     assert_eq!(resume_rows, 1);
+    // The list whole after it, every tile once.
+    let listed = home.tiles.len() - snap.shelves.resume.len().min(home.cols);
+    assert_eq!(listed, list.len());
     let total: f32 = home.blocks.iter().map(|(_, h)| h).sum::<f32>() + 2.0 * layout::PAD;
     assert!((home.total - total).abs() < 0.5);
-    let movies = layout::layout(&snap, &Page::Shelf(Shelf::Movies), width);
-    let tiles = movies
-        .tiles
-        .iter()
-        .filter(|t| matches!(t, Tile::Media(_)))
-        .count();
-    assert_eq!(tiles, snap.shelves.movies.len());
+    // Filtered or searched: the list alone, under its filter's name.
+    let movies = Query {
+        filter: Filter::Movies,
+        ..Query::default()
+    };
+    let l = layout::layout(
+        &snap,
+        &Page::Home,
+        &filter::list(&snap, &movies),
+        &movies,
+        width,
+    );
+    assert!(matches!(
+        l.blocks[0].0,
+        Block::Heading {
+            title: Heading::List(Filter::Movies),
+            count: 6,
+            ..
+        }
+    ));
+    let none = Query {
+        search: "no such words".into(),
+        ..Query::default()
+    };
+    let l = layout::layout(
+        &snap,
+        &Page::Home,
+        &filter::list(&snap, &none),
+        &none,
+        width,
+    );
+    assert!(l.blocks.iter().any(|(b, _)| matches!(b, Block::NoMatch)));
+    // Continue watching whole.
+    let resume = layout::layout(&snap, &Page::Resume, &list, &q, width);
+    assert_eq!(resume.tiles.len(), snap.shelves.resume.len());
     let key = snap.shelves.series[0].key.clone();
-    let show = layout::layout(&snap, &Page::Show(key), width);
+    let show = layout::layout(&snap, &Page::Show(key), &list, &q, width);
     assert!(matches!(show.blocks[0].0, Block::Hero));
     assert!(
         show.blocks
             .iter()
             .any(|(b, _)| matches!(b, Block::Season(_)))
     );
-    let gone = layout::layout(&snap, &Page::Show("no such show".into()), width);
+    let gone = layout::layout(&snap, &Page::Show("no such show".into()), &list, &q, width);
     assert!(gone.fell_back);
     // Narrow: one column at least, nothing wider than the room.
-    let narrow = layout::layout(&snap, &Page::Home, 200.0);
+    let narrow = layout::layout(&snap, &Page::Home, &list, &q, 200.0);
     assert!(narrow.cols >= 1 && narrow.tile_w <= 200.0);
     // Empty: one empty block.
-    let empty = layout::layout(&Snapshot::default(), &Page::Home, width);
+    let empty = layout::layout(&Snapshot::default(), &Page::Home, &[], &q, width);
     assert!(matches!(empty.blocks[0].0, Block::Empty));
+}
+
+/// What a file holds decides what it is, its header read as it is scanned: a song saved as
+/// .webm or .mp4 (only Opus or AAC in it) is Music, a short clip is a Video, a film stays a
+/// Movie and an episode an episode; a download that chose the sound only is a song too.
+#[test]
+fn what_a_file_holds_decides_its_shelf() {
+    let disk = FakeDisk::default();
+    let probes = [
+        ("D:/V/Night Drive [abcdefghijk].webm", Some(false), 214.0),
+        ("D:/V/Night Drive.mp4", Some(false), 214.0),
+        ("D:/V/Paper Cranes.mp4", Some(true), 312.0),
+        ("D:/M/The.Film.2019.1080p.mkv", Some(true), 6000.0),
+        ("D:/M/A Long Home Video.mp4", Some(true), 3000.0),
+        ("D:/T/Show.S01E01.mkv", Some(true), 300.0),
+    ];
+    for (p, video, secs) in probes {
+        disk.add(Path::new(p));
+        disk.probes.lock().unwrap().insert(
+            PathBuf::from(p),
+            Probe {
+                video,
+                length: Some(secs),
+            },
+        );
+    }
+    let source = |item: u64, p: &str, sound: bool| Source {
+        item,
+        dest: PathBuf::from(p),
+        added: item as i64,
+        torrent: None,
+        files: None,
+        sound,
+        web: false,
+    };
+    let kind = |src: &Source| {
+        let found = scan(src, &disk);
+        assert_eq!(found.len(), 1);
+        (Filter::of(&found[0]), found[0].video, found[0].length)
+    };
+    assert_eq!(
+        kind(&source(1, probes[0].0, false)),
+        (Filter::Music, false, Some(214.0))
+    );
+    assert_eq!(kind(&source(2, probes[1].0, false)).0, Filter::Music);
+    assert_eq!(kind(&source(3, probes[2].0, false)).0, Filter::Videos);
+    assert_eq!(kind(&source(4, probes[3].0, false)).0, Filter::Movies);
+    assert_eq!(kind(&source(5, probes[4].0, false)).0, Filter::Movies);
+    assert_eq!(kind(&source(6, probes[5].0, false)).0, Filter::Series);
+    // Its header unread (a file of its kind DDM can't read), its download kept only the sound.
+    assert_eq!(
+        kind(&source(7, "D:/V/Chosen.webm", true)),
+        (Filter::Music, false, None)
+    );
+    // A real file on the disk: an MP4 of sound alone (its moov at its end) is a song.
+    let dir = tempfile::tempdir().unwrap();
+    let song = dir.path().join("Night Drive.mp4");
+    std::fs::write(&song, probe::fake::mp4(false, 214, true)).unwrap();
+    let clip = dir.path().join("Clip.webm");
+    std::fs::write(&clip, probe::fake::webm(true, 95.0)).unwrap();
+    let real = |p: &Path| {
+        let src = Source {
+            dest: p.to_owned(),
+            ..source(8, "", false)
+        };
+        let found = scan(&src, &RealDisk);
+        (Filter::of(&found[0]), found[0].length.map(f64::round))
+    };
+    assert_eq!(real(&song), (Filter::Music, Some(214.0)));
+    assert_eq!(real(&clip), (Filter::Videos, Some(95.0)));
 }
 
 /// Thousands of files: the Library is made fast enough for its thread, and a page's layout
@@ -474,10 +610,20 @@ fn thousands_of_files_quickly() {
     assert_eq!(snap.shelves.series.len(), 40);
     assert_eq!(snap.shelves.movies.len(), 3000);
     let started = std::time::Instant::now();
-    let l = layout::layout(&snap, &Page::Shelf(Shelf::Movies), 1200.0);
+    let q = Query {
+        filter: Filter::Movies,
+        ..Query::default()
+    };
+    let list = filter::list(&snap, &q);
+    let listed = started.elapsed();
+    let started = std::time::Instant::now();
+    let l = layout::layout(&snap, &Page::Home, &list, &q, 1200.0);
     let laid = started.elapsed();
     assert_eq!(l.tiles.len(), 3000);
-    println!("4000 files: made in {built:?}, the movies' page laid out in {laid:?}");
+    println!(
+        "4000 files: made in {built:?}, the movies listed in {listed:?}, laid out in {laid:?}"
+    );
+    assert!(listed.as_millis() < 500, "{listed:?}");
     assert!(built.as_millis() < 2000, "{built:?}");
     assert!(laid.as_millis() < 50, "{laid:?}");
 }

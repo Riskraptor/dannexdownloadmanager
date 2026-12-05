@@ -38,3 +38,21 @@ pub fn assistive_technology_listening() -> bool {
 pub fn wheel_lines() -> Option<f32> {
     Some(3.0)
 }
+
+/// The whole computer's processor time so far, (idle, total), in clock ticks: Linux's
+/// /proc/stat (idle and I/O wait as idle). macOS has no such file here: None, and the
+/// renderer's first-frame watch then goes by its time alone.
+pub fn cpu_times() -> Option<(u64, u64)> {
+    let stat = std::fs::read_to_string("/proc/stat").ok()?;
+    let line = stat.lines().find(|l| l.starts_with("cpu "))?;
+    let n: Vec<u64> = line
+        .split_whitespace()
+        .skip(1)
+        .filter_map(|v| v.parse().ok())
+        .collect();
+    if n.len() < 5 {
+        return None;
+    }
+    let idle = n[3] + n[4];
+    Some((idle, n.iter().sum()))
+}

@@ -10,6 +10,7 @@ mod defaults;
 mod disk;
 mod dns;
 mod downloads;
+mod ed2k;
 mod history;
 mod merge;
 mod migrate;
@@ -18,7 +19,7 @@ mod proxy;
 pub(crate) mod sealed;
 mod sealed_logins;
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;
 mod torrents;
 
 pub use self::account::*;
@@ -161,6 +162,10 @@ pub struct Settings {
     pub video_panel_audio: bool,
     pub video_panel_min_s: u32,
     pub video_panel_corner: String,
+    /// Download panels: the button's size and look (`mdm_ipc::capture::PANEL_SIZES`,
+    /// `PANEL_LOOKS`).
+    pub video_panel_size: String,
+    pub video_panel_look: String,
     /// General: also take the listed types the browser would open itself (a PDF in its viewer,
     /// an MP3 in its player); holding Alt while clicking leaves one to the browser.
     pub capture_opened: bool,
@@ -285,6 +290,15 @@ pub struct Settings {
     pub remote_on: bool,
     /// Its port.
     pub remote_port: u16,
+    /// Options → Remote → aria2 programs... (beyond IDM): AriaNg and aria2's browser add-ons
+    /// send downloads to DDM over aria2's JSON-RPC (crates/remote aria2.rs). Off by default.
+    pub aria2_on: bool,
+    /// Its port (aria2's own, 6800, by default).
+    pub aria2_port: u16,
+    /// aria2's secret its programs send first in each call; made when it is turned on.
+    pub aria2_secret: String,
+    /// Also from other devices on the local network (with a secret only).
+    pub aria2_lan: bool,
     /// Where it listens: "" every local network address, `127.0.0.1` this computer only, or
     /// one address (`mdm_remote::addrs::chosen`).
     pub remote_listen: String,
@@ -298,12 +312,16 @@ pub struct Settings {
     /// The relay it uses: "" iroh's public ones, else a relay's URL (one of the user's own).
     pub remote_relay: String,
     /// Where files from paired phones go: "" the download folder sorted into category folders,
-    /// as a download is; "ask" asked each time; else that folder.
+    /// as a download is; "ask" asked each time; "per-phone" the download folder, in a folder of
+    /// each phone's name; else that folder.
     pub phone_files: String,
     /// The folder chosen last when asked.
     pub phone_files_last: String,
     /// A paired device's own folder for its files (its id → the folder), before `phone_files`.
     pub phone_folders: std::collections::BTreeMap<String, String>,
+    /// Ask before taking a file from a phone that is very large (4 GB or more) or would leave its
+    /// drive nearly full (Options → Remote → Files and reach). On by default.
+    pub phone_ask_big: bool,
     /// After a download (beyond IDM, crate::after): what each category's downloads, or one
     /// download, are converted to and sent to once finished, and how.
     pub after: crate::after::Rules,
@@ -339,6 +357,19 @@ pub struct Settings {
     pub torrent_stop_ratio: u32,
     pub torrent_stop_minutes_on: bool,
     pub torrent_stop_minutes: u32,
+    /// Options → eD2k (mdm-ed2k): the servers, tried in order ("host:port"); a server list's
+    /// address (a `server.met`, fetched with Update); DDM's identity on the network (32 hex
+    /// digits, made once); the port told to others, and whether their connections are taken
+    /// (a "high ID": many more clients can be downloaded from); the upload limit for every eD2k
+    /// upload together, KB/s (0: nothing is shared, which other clients answer with long queues);
+    /// and DDM opening eD2k links (opt-in, as torrents').
+    pub ed2k_servers: Vec<String>,
+    pub ed2k_server_met: String,
+    pub ed2k_user_hash: String,
+    pub ed2k_port: u16,
+    pub ed2k_incoming: bool,
+    pub ed2k_upload_kb: u64,
+    pub ed2k_associations: bool,
     /// Help: look for a newer release once a week (D-020; its switch is in Check for updates:
     /// Options → General has no free row in IDM's layout).
     pub update_check: bool,
@@ -357,6 +388,8 @@ pub struct Settings {
     /// Tasks → Show drop target: shown, and where (screen, logical points).
     pub drop_target: bool,
     pub drop_target_pos: Option<(i32, i32)>,
+    /// Its size from its right-click menu: 0 small, 1 medium (as before), 2 large.
+    pub drop_target_size: u8,
     /// View → Toolbar: small buttons (16-point icons, a lower band) rather than the large ones
     /// (32-point icons, the default).
     pub toolbar_small: bool,

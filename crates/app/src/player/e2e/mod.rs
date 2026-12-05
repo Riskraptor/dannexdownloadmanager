@@ -19,6 +19,7 @@ use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
 
 use super::*;
 
+mod controls;
 mod local;
 mod net;
 mod speed;
@@ -283,22 +284,26 @@ fn run_tuned(
     tokio::sync::mpsc::UnboundedSender<Order>,
     tokio::task::JoinHandle<Result<Measured, String>>,
 ) {
+    run_in(plan, player, data, tuning, args::Window::Headless)
+}
+
+fn run_in(
+    plan: Plan,
+    player: &Found,
+    data: &Path,
+    tuning: Tuning,
+    window: args::Window,
+) -> (
+    String,
+    tokio::sync::mpsc::UnboundedSender<Order>,
+    tokio::task::JoinHandle<Result<Measured, String>>,
+) {
     let ipc = ipc::new_path();
     let (tx, rx) = tokio::sync::mpsc::unbounded_channel();
     let handle = tokio::runtime::Handle::current();
     let (player, data, path) = (player.clone(), data.to_owned(), ipc.clone());
     let task = tokio::spawn(async move {
-        session(
-            &handle,
-            plan,
-            player,
-            args::Window::Headless,
-            rx,
-            Some(data),
-            path,
-            tuning,
-        )
-        .await
+        session(&handle, plan, player, window, rx, Some(data), path, tuning).await
     });
     (ipc, tx, task)
 }

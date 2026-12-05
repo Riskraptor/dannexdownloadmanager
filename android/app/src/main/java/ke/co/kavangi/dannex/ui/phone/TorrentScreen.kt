@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -47,6 +48,7 @@ import ke.co.kavangi.dannex.ui.oneui.SectionHeader
 import ke.co.kavangi.dannex.ui.oneui.SoftButton
 import ke.co.kavangi.dannex.ui.rememberFormats
 import ke.co.kavangi.dannex.ui.rememberGraph
+import ke.co.kavangi.dannex.ui.oneui.neverShrink
 import ke.co.kavangi.dannex.ui.theme.Ddm
 
 /** A torrent: its progress and peers, its files (each chosen or not), any video played as it comes. */
@@ -56,7 +58,10 @@ fun TorrentScreen(hash: String, autoplay: Boolean = false, onBack: () -> Unit) {
     val context = LocalContext.current
     val fmt = rememberFormats()
     val all by g.torrents.torrents.collectAsStateWithLifecycle()
+    val listed by g.torrents.listed.collectAsStateWithLifecycle()
     val t = all.firstOrNull { it.hash == hash }
+    // The torrents not listed yet (the app just started, from a notification): its page's shapes if that lasts.
+    val slowList = ke.co.kavangi.dannex.ui.oneui.settled(!listed, afterMs = 250)
     var removing by remember { mutableStateOf(false) }
     // Watch now: the largest video plays as soon as the file list is here.
     var played by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(!autoplay) }
@@ -76,11 +81,16 @@ fun TorrentScreen(hash: String, autoplay: Boolean = false, onBack: () -> Unit) {
         navigation = { BackButton(onBack) },
     ) {
         if (t == null) {
-            item { EmptyState(stringResource(R.string.torrent_gone_title), stringResource(R.string.torrent_gone_text)) }
+            if (listed) {
+                item(key = "gone") { EmptyState(stringResource(R.string.torrent_gone_title), stringResource(R.string.torrent_gone_text)) }
+            } else if (slowList) {
+                item(key = "loading") { TorrentLoading(Modifier.animateItem()) }
+            }
             return@LargeTitleScreen
         }
         item(key = "progress") {
-            Card {
+            // Its speeds and peers change every second: the files below don't bob with them.
+            Card(Modifier.neverShrink(hash)) {
                 Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Progress(
                         if (t.phase == TorrentPhase.METADATA) null else t.progress,
@@ -124,13 +134,26 @@ fun TorrentScreen(hash: String, autoplay: Boolean = false, onBack: () -> Unit) {
             }
         }
         if (t.files.isEmpty()) {
-            item { Text(stringResource(R.string.torrent_metadata_wait), style = MaterialTheme.typography.bodyMedium, color = Ddm.colors.textSecondary, modifier = Modifier.padding(32.dp)) }
+            // Its file list asked of its peers: why it takes a moment, and the list's shape.
+            item(key = "metadata") {
+                Text(
+                    stringResource(R.string.torrent_metadata_wait),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Ddm.colors.textSecondary,
+                    modifier = Modifier.padding(start = 28.dp, end = 28.dp, top = 16.dp, bottom = 4.dp),
+                )
+            }
+            item(key = "metadata-files") {
+                ke.co.kavangi.dannex.ui.oneui.Waiting {
+                    Card { repeat(3) { i -> ke.co.kavangi.dannex.ui.oneui.SkeletonFile(index = i) } }
+                }
+            }
         } else {
             item(key = "files-header") { SectionHeader(pluralStringResource(R.plurals.files_count, t.files.size, t.files.size)) }
             itemsIndexed(t.files, key = { _, f -> "f${f.index}" }) { i, f ->
                 CardSegment(i, t.files.size) {
                     Row(
-                        Modifier.fillMaxWidth().clickable {
+                        Modifier.fillMaxWidth().neverShrink(f.index).clickable {
                             g.torrents.setWanted(hash, t.files.map { if (it.index == f.index) !f.wanted else it.wanted })
                         }.padding(start = 8.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -146,7 +169,11 @@ fun TorrentScreen(hash: String, autoplay: Boolean = false, onBack: () -> Unit) {
                                 if (f.size > 0) "${fmt.percent(f.done, f.size)} · ${fmt.size(f.size)}" else fmt.size(f.size),
                                 style = MaterialTheme.typography.bodySmall,
                             )
-                            if (f.wanted && f.done < f.size) Progress(f.done.toFloat() / f.size.coerceAtLeast(1), Modifier.padding(top = 4.dp))
+                            // Its bar's room kept while it isn't wanted: ticking a file doesn't move the rows.
+                            if (f.done < f.size) {
+                                if (f.wanted) Progress(f.done.toFloat() / f.size.coerceAtLeast(1), Modifier.padding(top = 4.dp))
+                                else Spacer(Modifier.height(8.dp))
+                            }
                         }
                         if (f.playable) {
                             Spacer(Modifier.width(6.dp))
@@ -183,5 +210,23 @@ fun TorrentScreen(hash: String, autoplay: Boolean = false, onBack: () -> Unit) {
                 Text(stringResource(R.string.delete_files_too), style = MaterialTheme.typography.bodyLarge)
             }
         }
+    }
+}
+
+/** A torrent's page while the torrents are listed: its progress card's shape, its buttons', its files'. */
+@Composable
+internal fun TorrentLoading(modifier: Modifier = Modifier) {
+    ke.co.kavangi.dannex.ui.oneui.Waiting(modifier) {
+        Card {
+            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                ke.co.kavangi.dannex.ui.oneui.Bone(Modifier.fillMaxWidth().height(5.dp))
+                ke.co.kavangi.dannex.ui.oneui.SkeletonLine(0.62f)
+                ke.co.kavangi.dannex.ui.oneui.SkeletonLine(0.84f, height = 10.dp)
+            }
+        }
+        Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            repeat(2) { ke.co.kavangi.dannex.ui.oneui.Bone(Modifier.weight(1f).height(52.dp)) }
+        }
+        Card { repeat(3) { i -> ke.co.kavangi.dannex.ui.oneui.SkeletonFile(index = i) } }
     }
 }

@@ -66,7 +66,7 @@
 #. {n} = a number (keep the braces as they are)
 @plural	There is {n} more download waiting. Cancel it too?|There are {n} more downloads waiting. Cancel them too?	There is {n} more download waiting. Cancel it too?|There are {n} more downloads waiting. Cancel them too?
 #. count in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the last line of a torrent's file list when it holds more files than DDM keeps; {n} how many more
+#. Search: the last line of a torrent's file list when only its first files are known; {n} how many more
 #. {n} = a number (keep the braces as they are)
 @plural	and {n} more file|and {n} more files	and {n} more file|and {n} more files
 #. count in a dialog box
@@ -120,8 +120,9 @@
 #. count in library.rs
 #. {n} = a number (keep the braces as they are)
 @plural	{n} episode|{n} episodes	{n} episode|{n} episodes
-#. count in the Batch download window; count in the Add Metalink window (a Metalink's files to download); count in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); count in the Add torrent window; count in a torrent's Torrent files window (the list's right-click, Torrent → Files...); count in the Link grabber window
+#. count in the Batch download window; count in a dialog box; count in the Add Metalink window (a Metalink's files to download); count in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); count in the Add torrent window; count in a torrent's Torrent files window (the list's right-click, Torrent → Files...); count in the Link grabber window
 #. how many files the pattern gives in all
+#. Preview of a ZIP: how many files it holds
 #. Search: how many files a torrent holds; {n} a number
 #. Link grabber: a package's row: {n} is its number of links
 #. {n} = a number (keep the braces as they are)
@@ -142,6 +143,10 @@
 #. progress window, a gallery's line: {n} = its files saved or found already there (how many there are in all isn't known)
 #. {n} = a number (keep the braces as they are)
 @plural	{n} file so far|{n} files so far	{n} file so far|{n} files so far
+#. count in a dialog box
+#. Preview of a ZIP: in how many folders its files are
+#. {n} = a number (keep the braces as they are)
+@plural	{n} folder|{n} folders	{n} folder|{n} folders
 #. count in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
 #. Find subtitles window: how many subtitles were found
 #. {n} = a number (keep the braces as they are)
@@ -165,6 +170,10 @@
 #. a notification's title: new items of several subscriptions were added (its text lists the subscriptions)
 #. {n} = a number (keep the braces as they are)
 @plural	{n} new item|{n} new items	{n} new item|{n} new items
+#. count in the Options window
+#. Options → eD2k, after Update: {n} servers of the server list's {total} were new and added
+#. {n} = a number (keep the braces as they are)
+@plural	{n} new server added (of {total} in the list).|{n} new servers added (of {total} in the list).	{n} new server added (of {total} in the list).|{n} new servers added (of {total} in the list).
 #. count in the Link grabber window
 #. Link grabber: after the ticked links' size: {n} of them have no size known (yet)
 #. {n} = a number (keep the braces as they are)
@@ -189,11 +198,20 @@
 #. a magnet link's lookup ran out of time; {n} = peers found
 #. {n} = a number (keep the braces as they are)
 @plural	{n} peer was found, but it didn't answer.|{n} peers were found, but none answered.	{n} peer was found, but it didn't answer.|{n} peers were found, but none answered.
+#. count in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. in Download a post: how many photos it holds
+#. {n} = a number (keep the braces as they are)
+@plural	{n} photo|{n} photos	{n} photo|{n} photos
 #. count in safety.rs
 #. File Properties → Safety, for a folder download (a torrent): {n} programs and archives in it were checked and none is flagged
 #. {n} = a number (keep the braces as they are)
 @plural	{n} program or archive inside, nothing flagged|{n} programs and archives inside, nothing flagged	{n} program or archive inside, nothing flagged|{n} programs and archives inside, nothing flagged
+#. count in a dialog box
+#. Preview of a ZIP: how many of its files a password opens
+#. {n} = a number (keep the braces as they are)
+@plural	{n} protected by a password|{n} protected by a password	{n} protected by a password|{n} protected by a password
 #. count in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: what a source gave for the search; {n} results
 #. Search: how many results matched; {n} a number
 #. {n} = a number (keep the braces as they are)
 @plural	{n} result|{n} results	{n} result|{n} results
@@ -203,12 +221,20 @@
 #. count in the main window
 #. {n} = a number (keep the braces as they are)
 @plural	{n} selected|{n} selected	{n} selected|{n} selected
+#. count in the main window
+#. after an eD2k server's link (or a server list's): {n} servers were added to the list in Options → eD2k
+#. {n} = a number (keep the braces as they are)
+@plural	{n} server added to Options → eD2k.|{n} servers added to Options → eD2k.	{n} server added to Options → eD2k.|{n} servers added to Options → eD2k.
 #. count in the Options window
 #. {n} = a number (keep the braces as they are)
 @plural	{n} site added from the file.|{n} sites added from the file.	{n} site added from the file.|{n} sites added from the file.
 #. count in the Options window
 #. {n} = a number (keep the braces as they are)
 @plural	{n} site saved to the file.|{n} sites saved to the file.	{n} site saved to the file.|{n} sites saved to the file.
+#. count in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. in Download a post: how many sounds it holds (a TikTok photo slideshow's music)
+#. {n} = a number (keep the braces as they are)
+@plural	{n} sound|{n} sounds	{n} sound|{n} sounds
 #. count in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: how many torrents the index on this computer holds; {n} a number
 #. {n} = a number (keep the braces as they are)
@@ -224,6 +250,10 @@
 #. where a magnet's peers came from: {n} = trackers asked; {peers} = "3 peers"
 #. {n} = a number (keep the braces as they are)
 @plural	{n} tracker: {peers}|{n} trackers: {peers}	{n} tracker: {peers}|{n} trackers: {peers}
+#. count in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. in Download a post: how many videos it holds
+#. {n} = a number (keep the braces as they are)
+@plural	{n} video|{n} videos	{n} video|{n} videos
 #. count in library.rs
 #. {n} = a number (keep the braces as they are)
 @plural	{n} watched|{n} watched	{n} watched|{n} watched
@@ -389,9 +419,15 @@
 #. text in rssdlg.rs
 #. RSS feeds window, Download rules: shown when there are no rules yet
 	A rule adds the new articles whose titles it matches, as they come.	A rule adds the new articles whose titles it matches, as they come.
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the empty view: where results come from; a magnet link pasted is looked up by itself
+	A search finds what DDM has seen so far. A magnet link pasted here is looked up by itself.	A search finds what DDM has seen so far. A magnet link pasted here is looked up by itself.
 #. text in errors.rs
 #. an error: a server on this computer redirected the download to the internet, which would not go through the chosen network adapter; {adapter} its name
 	a server on this computer sent the download elsewhere, which would not go through {adapter}	a server on this computer sent the download elsewhere, which would not go through {adapter}
+#. text in the Options window
+#. Options → eD2k: the tooltip of the box where a server is typed
+	A server's address and port, as host:port (203.0.113.5:4661).	A server's address and port, as host:port (203.0.113.5:4661).
 #. message or event log entry in the main window
 #. tooltip on the disabled Rename box for a single-file torrent
 	A single-file torrent keeps its name	A single-file torrent keeps its name
@@ -433,7 +469,8 @@
 #. text in the Options window
 #. tab title: the user's debrid service accounts (Real-Debrid…)
 	Accounts	Accounts
-#. text in remote.rs
+#. button in the Options window; text in remote.rs
+#. button: add the server typed to the list
 #. remote control page (on a phone): button: add the download
 	Add	Add
 #. window title in a dialog box
@@ -468,6 +505,16 @@
 #. button in rssdlg.rs
 #. RSS feeds window: button that subscribes to the feed whose address is typed
 	Add feed	Add feed
+#. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. the title of the file picker the Dannex Player's playlist opens (its Add files... button)
+	Add files to the playlist	Add files to the playlist
+#. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. the Dannex Player's playlist, its button: adds video or sound files to the list (the system's file picker opens)
+#. the trailing ... means it is still going on: keep it
+	Add files...	Add files...
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); button in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page's button: adds the Torznab indexer typed above
+	Add indexer	Add indexer
 #. text in the Options window
 #. Options → Downloads: an address already in the list added again: added as a new download that replaces the file
 	Add it again, replacing the file	Add it again, replacing the file
@@ -494,6 +541,9 @@
 	Add the extension to Safari	Add the extension to Safari
 #. text in extension.rs
 	Add the free extension: files you download in your browser come here, and videos get a Download button.	Add the free extension: files you download in your browser come here, and videos get a Download button.
+#. text in the Options window
+#. Options → eD2k: label above the box for a server list's web address (a server.met file)
+	Add the servers of a server list (server.met) at:	Add the servers of a server list (server.met) at:
 #. text in rssdlg.rs
 #. RSS feeds window, Download rules: add the torrents to the list without starting them
 	Add them without starting them	Add them without starting them
@@ -592,7 +642,7 @@
 #. a country's name (where a download's server is)
 	Algeria	Algeria
 #. text in library.rs; text in remote.rs; text in the Link grabber window
-#. Library: the header's first tab, every shelf at once; keep it short
+#. Library: the filter's first choice and the list's heading: every video and song, each once; keep it short
 #. remote control page (on a phone): tab: every download
 #. Link grabber: the filter button showing links of every kind
 	All	All
@@ -647,11 +697,19 @@
 #. text in crashui.rs
 #. crash report window: the same problem has an issue on GitHub already; {number} and {title} are the issue's
 	Already reported as issue #{number}: {title}	Already reported as issue #{number}: {title}
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the sources asked beside the index; {list} "Internet Archive (3 results), Jackett (failed: no answer)"
+	Also asked: {list}	Also asked: {list}
 #. checkbox in crashui.rs
 #. crash report window: checkbox; the .dmp file holds what DDM had in memory
 	Also attach the crash data (.dmp): it may hold addresses, cookies and passwords	Also attach the crash data (.dmp): it may hold addresses, cookies and passwords
 #. text in a dialog box
 	Also delete the file from disk	Also delete the file from disk
+#. text in the Options window
+#. Options → Remote → aria2 programs: check box (off by default): accept them from other devices on the local network too, not only this computer
+	Also from other devices on the local network	Also from other devices on the local network
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+	Also search	Also search
 #. checkbox in the Options window
 	Also take files the browser would open (PDF, music, video)	Also take files the browser would open (PDF, music, video)
 #. option (radio button) in the Subscriptions window (Tasks → Subscriptions...); checkbox in the Subscriptions window (Tasks → Subscriptions...)
@@ -739,15 +797,17 @@
 #. text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
 #. OpenSubtitles window: label of the box for the person's own OpenSubtitles API key
 	API key	API key
-#. text in the Options window
+#. text in the Options window; text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Options → Virus checking: label before the user's own VirusTotal API key
+#. Search: the settings page: an indexer's API key (a box follows; kept in the system's keychain)
 	API key:	API key:
 #. text in the theme picker (View → Theme → Choose a theme...)
 #. theme picker: the box with light or dark and the accent colour
 	Appearance	Appearance
 #. text in the dates and times (the Scheduler window, the download list, Statistics)
 	April	April
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 	Arabic	Arabic
 #. text in the Add torrent window
 #. a torrent's file: an archive (zip, rar, 7z, a disc image...)
@@ -774,6 +834,16 @@
 #. text in the Options window
 #. Options → Virus checking: label before the antivirus program's arguments; [FILE] is written as is (it stands for the downloaded file)
 	Arguments ([FILE] is the downloaded file):	Arguments ([FILE] is the downloaded file):
+#. window title in the Options window
+#. window title: Options → Remote → aria2 programs... (AriaNg and the browser add-ons made for the aria2 download program send downloads to DDM); keep "aria2" as it is
+	aria2 programs	aria2 programs
+#. text in the Options window
+#. Options → Remote: link opening aria2 programs (AriaNg and aria2's browser add-ons send downloads to DDM); keep "aria2" as it is
+#. the trailing ... means it is still going on: keep it
+	aria2 programs...	aria2 programs...
+#. text in the Options window
+#. Options → Remote → aria2 programs: what it does; keep "AriaNg" and "aria2" as they are
+	AriaNg and aria2's browser add-ons connect to DDM as they would to aria2: give them this address and the secret below.	AriaNg and aria2's browser add-ons connect to DDM as they would to aria2: give them this address and the secret below.
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Armenia	Armenia
@@ -800,6 +870,9 @@
 #. Scheduler → Data plan: checkbox; ask before a download whose size would pass a cap starts, and say when a cap is reached
 	Ask before a download would pass a cap	Ask before a download would pass a cap
 #. text in the Options window
+#. Options → Remote → Files and reach: check box (on by default): DDM asks before taking a very large file from a phone, or one that would nearly fill the drive
+	Ask before a file over 4 GB or one that nearly fills the drive	Ask before a file over 4 GB or one that nearly fills the drive
+#. text in the Options window
 #. Options → Remote → Files and reach → Files from phones go to: DDM asks where to save each file when it came
 	Ask each time	Ask each time
 #. text in remote.rs
@@ -816,6 +889,9 @@
 #. text in the Options window
 #. Options → Downloads: what DDM does when an address already in the list is added again: ask each time
 	Ask what to do	Ask what to do
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page: what the sources beside the DHT are (the Internet Archive's legal torrents, the person's own indexers); DDM only asks them, shares nothing
+	Asked beside the index when you search, off until you choose them. DDM only asks them what you typed.	Asked beside the index when you search, off until you choose them. DDM only asks them what you typed.
 #. message or event log entry in the main window
 #. event log entry: the torrent's trackers were asked for peers again (Reannounce)
 	Asked the trackers for peers again	Asked the trackers for peers again
@@ -838,11 +914,18 @@
 #. File Properties → Safety: VirusTotal is being asked about the file's hash
 #. the trailing ... means it is still going on: keep it
 	Asking VirusTotal...	Asking VirusTotal...
+#. text in phones.rs
+#. a file from a phone: DDM asks the person whether to take it (a very large file, a nearly full drive); {device} = the phone's name
+	Asking whether to take it from {device}	Asking whether to take it from {device}
 #. text in the Options window; text in a download's progress window
 #. Options → DNS settings: the test is running
 #. a tracker's status in a torrent's Trackers tab while DDM asks it
 #. the trailing ... means it is still going on: keep it
 	Asking...	Asking...
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: a source (an indexer, the Internet Archive) still being asked
+#. the trailing ... means it is still going on: keep it
+	asking...	asking...
 #. text in the Scheduler's download limits
 #. {mb} and {hours} are input boxes, drawn where they stand in the translation; keep the one line break: the second line sits under the first box
 #. {mb} = a number of megabytes; {hours} = a number of hours (keep the braces as they are)
@@ -896,6 +979,10 @@
 #. text in the Statistics window (Downloads → Statistics)
 #. Statistics, row title: the average speed while downloads were receiving data
 	Average speed	Average speed
+#. text in phones.rs
+#. a paired phone isn't reachable; {time} = when it was last seen (a date and time)
+#. {time} = a time of day (keep the braces as they are)
+	away since {time}	away since {time}
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Azerbaijan	Azerbaijan
@@ -946,12 +1033,18 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Bhutan	Bhutan
+#. text in library.rs
+#. Library: the sort drop-down: the biggest files first
+	Biggest first	Biggest first
 #. text in a download's Properties window
 #. File Properties → Server, for a torrent: it comes from the people sharing it, not from one server
 	BitTorrent peers	BitTorrent peers
 #. text in the Add torrent window
 #. Torrent settings: the address of an IP blocklist (empty: none)
 	Block the addresses in this list (P2P or eMule format):	Block the addresses in this list (P2P or eMule format):
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: a tag in the details pane: the torrent was made from a Blu-ray disc
+	Blu-ray	Blu-ray
 #. text in the theme picker (View → Theme → Choose a theme...)
 #. an accent colour's name (View → Theme → Choose a theme...)
 	Blue	Blue
@@ -1031,6 +1124,12 @@
 #. text in the Link grabber window
 #. Link grabber, a link's status: the server asked to try later (429, 503)
 	Busy, try later	Busy, try later
+#. text in the Options window
+#. Options → General → Download panels: before the list of the download button's color schemes (like the system, light, dark)
+	Button look:	Button look:
+#. text in the Options window
+#. Options → General → Download panels: before the list of sizes of the download button
+	Button size:	Button size:
 #. text in the toolbar and its Customize toolbar window (View → Toolbar)
 #. in Customize toolbar, above the list of buttons (ticked: shown on the toolbar)
 	Buttons on the toolbar, in their order:	Buttons on the toolbar, in their order:
@@ -1038,12 +1137,18 @@
 	by batch download	by batch download
 #. message or event log entry in the main window
 	by Link grabber	by Link grabber
+#. text in library.rs
+#. Library: the sort drop-down: by title, A to Z
+	By name	By name
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. a download's log: "Added by Site grabber"
 	by Site grabber	by Site grabber
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Cabo Verde	Cabo Verde
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: a torrent filmed with a camera in a cinema (its picture and sound are poor)
+	Cam copy	Cam copy
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Cambodia	Cambodia
@@ -1065,7 +1170,9 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Canada	Canada
-#. button in after.rs; button in the Batch download window; button in categories.rs; text in the Checksum window; button in a dialog box; button in extracting archives (a download's log, the Archive password window); button in the Find window; button in gallerydlg.rs; button in langpick.rs; button in the Add Metalink window (a Metalink's files to download); text in the File missing window (a finished download whose file was deleted or moved); button in the Options window; button in a download's progress window; button in refresh.rs; text in remote.rs; button in the Scheduler window; button in the Site grabber window (Tasks → Run site grabber); button in the Subscriptions window (Tasks → Subscriptions...); button in the toolbar and its Customize toolbar window (View → Toolbar); button in the Add torrent window; button in the Download video window; text in the Link grabber window; text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
+#. button in after.rs; button in the main window; button in the Batch download window; button in categories.rs; text in the Checksum window; button in a dialog box; button in extracting archives (a download's log, the Archive password window); button in the Find window; button in gallerydlg.rs; button in langpick.rs; button in the Add Metalink window (a Metalink's files to download); text in the File missing window (a finished download whose file was deleted or moved); button in the Options window; button in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...); button in a download's progress window; button in refresh.rs; text in remote.rs; button in the Scheduler window; button in the Site grabber window (Tasks → Run site grabber); button in the Subscriptions window (Tasks → Subscriptions...); button in the toolbar and its Customize toolbar window (View → Toolbar); button in the Add torrent window; button in the Download video window; text in the Link grabber window; text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
+#. the Phones view: button: stop sending this to that phone
+#. the window of a file coming from a phone: button: stop receiving it (what came is deleted)
 #. button: stop checking for updates
 #. button: stop downloading the update
 	Cancel	Cancel
@@ -1124,7 +1231,7 @@
 #. link after "Windows' power options don't allow wake timers": opens Power Options' advanced settings, where it can be changed
 	Change	Change
 #. button in a dialog box
-#. the notice of a file from a phone: button: move the file to another folder (chosen with the system's folder picker)
+#. the window of a file from a phone: button: move the file to another folder (chosen with the system's folder picker)
 #. the trailing ... means it opens a window: keep it
 	Change folder...	Change folder...
 #. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
@@ -1156,12 +1263,14 @@
 #. check box in the update window: look for a new version every time DDM starts
 	Check for updates at every start	Check for updates at every start
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); button in the Subscriptions window (Tasks → Subscriptions...)
-#. Search: the details pane's link: asks the DHT now how many share the torrent
 #. Subscriptions window: button that checks the selected subscription (or all of them, none selected) for new items now
 	Check now	Check now
 #. button in safety.rs
 #. File Properties: button that opens the file's page on VirusTotal's site by its SHA-256 (nothing is uploaded); VirusTotal is a name
 	Check on VirusTotal	Check on VirusTotal
+#. text in phones.rs
+#. a file from a phone was checked against the phone's own checksum: it is the same file
+	checked	checked
 #. text in the Options window
 #. tooltip of the close-setting: checked keeps DDM running when the window closes, in the notification area when available or else the taskbar; downloads continue; unchecked closing quits
 	Checked, closing the window keeps DDM running: it hides in the notification area when available, or minimizes to the taskbar otherwise, and downloads continue; unchecked, closing quits DDM	Checked, closing the window keeps DDM running: it hides in the notification area when available, or minimizes to the taskbar otherwise, and downloads continue; unchecked, closing quits DDM
@@ -1193,8 +1302,9 @@
 #. text in the download list (sizes, speeds, status)
 #. a torrent's status while its files are read and checked; {percent} is how much is checked, e.g. "42%"
 	Checking {percent}	Checking {percent}
-#. text in the Checksum window; text in a dialog box; text in safety.rs; text in the Subscriptions window (Tasks → Subscriptions...); text in the Link grabber window
+#. text in the Checksum window; text in a dialog box; text in phones.rs; text in safety.rs; text in the Subscriptions window (Tasks → Subscriptions...); text in the Link grabber window
 #. Download File Info, where the file's size will show: DDM is asking the server for the file's name and size (short: the column is about 90 pixels wide)
+#. a file from a phone: every byte came; its checksum is being checked before it takes its name
 #. File Properties → Safety, while the finished file is being looked at
 #. Subscriptions window, Last check column: being checked now
 #. the trailing ... means it is still going on: keep it
@@ -1205,7 +1315,8 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	China	China
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 	Chinese	Chinese
 #. text in remote.rs
 #. remote control page (on a phone): what the ".torrent file" button does (screen readers)
@@ -1347,6 +1458,9 @@
 #. text in the theme picker (View → Theme → Choose a theme...)
 #. theme picker: the lists' rows taller, with more room around their text
 	Comfortable	Comfortable
+#. message or event log entry in the main window
+#. the Phones view's heading: files coming from the phones now (and those saved today)
+	Coming from the phones	Coming from the phones
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Comoros	Comoros
@@ -1380,6 +1494,10 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Congo	Congo
+#. text in ed2k.rs
+#. File Properties → Server: DDM is logging in to an eD2k server
+#. the trailing ... means it is still going on: keep it
+	Connecting to an eD2k server...	Connecting to an eD2k server...
 #. text in the Options window
 #. Options → Remote → Pair with DDM: connecting to the computer picked; {device} = its name
 #. the trailing ... means it is still going on: keep it
@@ -1391,8 +1509,9 @@
 #. text in a download's progress window
 #. the trailing ... means it is still going on: keep it
 	Connecting...	Connecting...
-#. text in the Options window
+#. text in the Options window; group box title in the Options window
 #. tab title: connection settings
+#. Options → eD2k: group box title
 	Connection	Connection
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. Update now failed: the download kept being cut off (headline)
@@ -1578,6 +1697,7 @@
 #. {queue} = a queue name such as "Main queue" (keep the braces as they are)
 	Dannex Download Manager is running the queue "{queue}"	Dannex Download Manager is running the queue "{queue}"
 #. text in Torrent settings (which program opens .torrent files and magnet links)
+#. Options → eD2k, under "Open eD2k links with Dannex Download Manager": the system does so now
 #. Torrent settings, under "Open magnet links and .torrent files with Dannex Download Manager": the system does so now
 	Dannex Download Manager opens them now.	Dannex Download Manager opens them now.
 #. text in crashui.rs
@@ -1606,7 +1726,8 @@
 #. the Dannex Player window when it couldn't be installed, with the reason
 #. {error} = an error message (keep the braces as they are)
 	Dannex Player couldn't be installed: {error}	Dannex Player couldn't be installed: {error}
-#. text in the theme picker (View → Theme → Choose a theme...)
+#. text in the Options window; text in the theme picker (View → Theme → Choose a theme...)
+#. Options → General → Download panels: the download button's colors: dark
 #. theme picker: the theme's dark side
 	Dark	Dark
 #. text in network.rs; window title in network.rs
@@ -1673,9 +1794,15 @@
 #. text in remote.rs
 #. remote control page (on a phone): what was shared holds no address DDM downloads
 	DDM found no link in what was shared.	DDM found no link in what was shared.
+#. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. in Download a post: neither a photo nor a video was found at its address
+	DDM found no photo or video at this address. The post may have been deleted, or be private.	DDM found no photo or video at this address. The post may have been deleted, or be private.
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the settings page: DDM hosts nothing, shares no index, shows what is on the DHT; downloading is the person's choice and responsibility (some things may be unlawful where they live)
 	DDM hosts nothing and shares nothing: it shows what the DHT has. Some of it may be unlawful to download where you live; what you download is your choice.	DDM hosts nothing and shares nothing: it shows what the DHT has. Some of it may be unlawful to download where you live; what you download is your choice.
+#. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. in Download a post, before DDM has its helper programs (it gets them by itself, in the background)
+	DDM is getting ready to read posts. Try again in a moment.	DDM is getting ready to read posts. Try again in a moment.
 #. text in remote.rs
 #. remote control page (on a phone): DDM is installed on the phone as an app; "Share" and "Dannex" as the phone shows them
 	DDM is in this phone's share menu: in any app, tap Share, then Dannex.	DDM is in this phone's share menu: in any app, tap Share, then Dannex.
@@ -1685,6 +1812,9 @@
 #. text in remote.rs
 #. remote control page (on a phone): a magnet link shared was added; DDM reads the torrent's files first
 	DDM is reading the torrent: it joins the list in a moment.	DDM is reading the torrent: it joins the list in a moment.
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: no DHT node answers: what may help
+	DDM keeps asking. Check that this computer is online; a firewall or the network may block BitTorrent's UDP traffic. The torrents found before can still be searched.	DDM keeps asking. Check that this computer is online; a firewall or the network may block BitTorrent's UDP traffic. The torrents found before can still be searched.
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the settings page, what it does: DDM reads the public BitTorrent DHT (nodes say which torrents they track, peers give their names and files), keeps what it finds on this computer and searches there
 	DDM looks at the public BitTorrent DHT: its nodes say which torrents they track, and their peers give each one's name and files. DDM keeps what it finds on this computer and searches there.	DDM looks at the public BitTorrent DHT: its nodes say which torrents they track, and their peers give each one's name and files. DDM keeps what it finds on this computer and searches there.
@@ -1697,6 +1827,8 @@
 #. text in extension.rs
 #. a check of Test browser integration: Options → General → Take downloads from web browsers is ticked
 	DDM takes downloads from web browsers	DDM takes downloads from web browsers
+#. message or event log entry in the main window
+	DDM takes links to files, servers and server lists	DDM takes links to files, servers and server lists
 #. message or event log entry in the main window
 #. the kind of file View → Theme → Export this theme writes
 	DDM themes	DDM themes
@@ -1756,6 +1888,9 @@
 #. text in the Subscriptions window (Tasks → Subscriptions...)
 #. Subscriptions window, State column: deleted to keep the subscription's last files
 	Deleted	Deleted
+#. text in phones.rs
+#. a file sent to a phone: every byte went; the phone hasn't said it saved it yet
+	Delivered	Delivered
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Denmark	Denmark
@@ -1780,6 +1915,9 @@
 #. text in the Batch download window
 #. Batch download: label before a number box: how many digits each number has, with zeros in front (3: 001, 002...)
 	Digits	Digits
+#. text in phones.rs
+#. how a file comes from a phone away from home: straight between the two over the internet, no relay
+	directly over the internet	directly over the internet
 #. text in errors.rs
 #. {error} = an error message (keep the braces as they are)
 	disk error: {error}	disk error: {error}
@@ -1862,6 +2000,9 @@
 #. window title in gallerydlg.rs
 #. window title: download an image gallery's files (gallery-dl)
 	Download a gallery	Download a gallery
+#. window title in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. window title: download every photo and video of a social site's post (Facebook, Instagram, X, TikTok…)
+	Download a post	Download a post
 #. button in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber button: add every file found to the download list
 	Download all	Download all
@@ -1894,7 +2035,7 @@
 #. window title in a dialog box; text in the Options window; checkbox in the Options window; text in the Scheduler window
 #. the Scheduler's page (and checkbox) that caps how much is downloaded in a time
 	Download limits	Download limits
-#. button in gallerydlg.rs; button in the Add Metalink window (a Metalink's files to download); button in the Add torrent window; button in the Download video window
+#. button in gallerydlg.rs; button in the Add Metalink window (a Metalink's files to download); button in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...); button in the Add torrent window; button in the Download video window
 	Download Now	Download Now
 #. text in the Link grabber window
 #. Link grabber button: download the ticked links now
@@ -1970,6 +2111,9 @@
 #. text in gallerydlg.rs
 #. in Download a gallery, on macOS and Linux other than x86-64 (no build to install)
 	Downloading galleries needs the free helper program gallery-dl: install it with your system's packages (Homebrew, pip), then choose it in Helpers.	Downloading galleries needs the free helper program gallery-dl: install it with your system's packages (Homebrew, pip), then choose it in Helpers.
+#. text in a download's progress window
+#. progress window, a video's line: only the part of the video chosen (From / To in Download video) is downloaded and cut
+	Downloading the chosen part of the video	Downloading the chosen part of the video
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. Check for updates, while Update now downloads; {percent} like "42%"
 	Downloading the update... {percent}	Downloading the update... {percent}
@@ -2012,6 +2156,9 @@
 	Duplicate download link	Duplicate download link
 #. text in the Add torrent window
 	Dutch	Dutch
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: a tag in the details pane: the torrent was made from a DVD
+	DVD	DVD
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: the category choice that lists each file under its type's category
 	Each by its file type	Each by its file type
@@ -2033,6 +2180,25 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Ecuador	Ecuador
+#. text in the Options window
+#. tab title: the eD2k network (eD2k links' downloads: servers, port, sharing)
+	eD2k	eD2k
+#. text in the Options window
+#. Options → eD2k: the tooltip of the upload limit
+	eD2k clients send faster to those who share: the parts of a file DDM has are shared while it downloads, at most this fast.	eD2k clients send faster to those who share: the parts of a file DDM has are shared while it downloads, at most this fast.
+#. message or event log entry in the main window
+#. title of the message about an eD2k link DDM couldn't use
+	eD2k link	eD2k link
+#. group box title in the Options window
+#. Options → eD2k: group box title
+	eD2k links	eD2k links
+#. text in ed2k.rs; page title in the Options window
+#. File Properties → Server, for an eD2k download that isn't running: it comes from the eD2k network's clients, not from one server
+#. Options page title: the eD2k network (eMule's, the server and client protocols DDM downloads eD2k links with)
+	eD2k network	eD2k network
+#. message or event log entry in the main window
+#. title of the message after an eD2k server's or server list's link
+	eD2k servers	eD2k servers
 #. button in the Options window
 #. verb: edit the item
 	Edit	Edit
@@ -2121,6 +2287,9 @@
 #. text in network.rs
 #. "Why is it slow?"; {speed} what the download gets through the proxy server
 	Everything goes through your proxy, which gives it {speed} while your line has room. Another proxy, or none, may be faster.	Everything goes through your proxy, which gives it {speed} while your line has room. Another proxy, or none, may be faster.
+#. checkbox in the Download video window
+#. checkbox in Download video: cut the part exactly at the times typed (the pictures around the cuts are made again: slower) instead of at the nearest keyframe
+	Exact cut (slower)	Exact cut (slower)
 #. text in the Options window
 #. label before an example date and time written the chosen way
 	Example:	Example:
@@ -2197,6 +2366,9 @@
 #. text in the Subscriptions window (Tasks → Subscriptions...)
 #. Subscriptions window, Last check column: the last check failed
 	Failed	Failed
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: a source gave nothing; {why} what it said ("no answer", "HTTP 401")
+	failed: {why}	failed: {why}
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Falkland Islands	Falkland Islands
@@ -2210,8 +2382,9 @@
 	Fast downloads with powerful control, automatic resume and browser integration. Free and open source under the GNU GPL, version 3 or later.	Fast downloads with powerful control, automatic resume and browser integration. Free and open source under the GNU GPL, version 3 or later.
 #. text in the dates and times (the Scheduler window, the download list, Statistics)
 	February	February
-#. text in rssdlg.rs
+#. text in rssdlg.rs; text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. RSS feeds window: label before the box where a feed's web address is typed
+#. Search: the settings page: an indexer's Torznab feed address (a box follows)
 	Feed address:	Feed address:
 #. text in rssdlg.rs
 #. RSS feeds window: the tab of the feeds and their articles
@@ -2222,6 +2395,9 @@
 #. text in the Add torrent window
 #. Torrent settings, at the bottom
 	Fetched again every 7 days. Changes apply when no torrent is running.	Fetched again every 7 days. Changes apply when no torrent is running.
+#. text in the Options window
+#. the trailing ... means it is still going on: keep it
+	Fetching the server list...	Fetching the server list...
 #. text in network.rs
 #. "Why is it slow?" headline of a torrent
 	Few peers share this torrent	Few peers share this torrent
@@ -2232,7 +2408,7 @@
 #. noun: a file of no known type
 	File	File
 #. window title in a dialog box
-#. window title: a file a paired phone sent this computer
+#. window title: a file (or files) a paired phone sends this computer
 	File from a phone	File from a phone
 #. text in the File missing window (a finished download whose file was deleted or moved); text in the download list (sizes, speeds, status); text in a download's progress window
 #. title of the window asking what to do with a finished download whose file was deleted or moved
@@ -2265,7 +2441,8 @@
 #. text in categories.rs; text in the Options window; text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: before the file types to collect
 	File types:	File types:
-#. text in the Add Metalink window (a Metalink's files to download); text in a download's progress window; text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Site grabber window (Tasks → Run site grabber); text in the Add torrent window
+#. text in a dialog box; text in the Add Metalink window (a Metalink's files to download); text in a download's progress window; text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Site grabber window (Tasks → Run site grabber); text in the Add torrent window
+#. what a screen reader calls the list of a ZIP archive's files in Preview
 #. tab title: the torrent's files
 #. what a screen reader calls Site grabber's list of files found
 	Files	Files
@@ -2342,6 +2519,7 @@
 #. window title: subtitles looked for on subtitle sites for a video (the list's right-click, D in the Dannex Player)
 	Find subtitles	Find subtitles
 #. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. the Dannex Player's Subtitles menu: finds subtitles for the video on subtitle sites and shows them (the D key)
 #. the Dannex Player's right-click menu: finds subtitles for the video on subtitle sites and shows them (the D key)
 #. the trailing ... means it is still going on: keep it
 	Find subtitles...	Find subtitles...
@@ -2452,7 +2630,8 @@
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. Update now failed: what to do (under the headline)
 	Free some space and try again.	Free some space and try again.
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 	French	French
 #. text in countries.rs
 #. a country's name (where a download's server is)
@@ -2465,6 +2644,9 @@
 	French Southern Territories	French Southern Territories
 #. text in the dates and times (the Scheduler window, the download list, Statistics)
 	Friday	Friday
+#. text in the Download video window
+#. Download video: label before the time the part of the video to save starts at (h:mm:ss); "To" and the end time follow
+	From	From
 #. message or event log entry in the main window
 #. where a download came from, in its log: an image gallery, by gallery-dl
 #. how a download was added (its log): an image gallery's files
@@ -2484,6 +2666,9 @@
 #. how a download was added (its log): one video of a playlist or a channel
 	from a playlist	from a playlist
 #. message or event log entry in the main window
+#. how a download was added (its log): one photo or video of a social site's post
+	from a post	from a post
+#. message or event log entry in the main window
 #. how a download was added (its log: "Added from a subscription"): a channel's, playlist's or podcast's new item
 	from a subscription	from a subscription
 #. message or event log entry in the main window
@@ -2491,19 +2676,30 @@
 #. message or event log entry in the main window
 #. how a download was added (its log: "Added from a video page"): a video from a web page
 	from a video page	from a video page
+#. message or event log entry in the main window
+#. where a download came from (its Properties): a program made for the aria2 download program (AriaNg, a browser add-on) sent it; keep "aria2" as it is
+	from an aria2 program	from an aria2 program
 #. option (radio button) in the Options window
 #. Options → Sites Logins → Cookies for video sites: read the cookies of the browser chosen in the list after it
 	From browser:	From browser:
 #. text in the Scheduler window
 #. Scheduler → Data plan: before a number box, the day of the month the monthly cap starts again (a billing day)
 	from day	from day
+#. text in the Download video window
+	From isn't a time: type it as h:mm:ss, m:ss or seconds.	From isn't a time: type it as h:mm:ss, m:ss or seconds.
 #. text in the Batch download window
 #. why Batch download's OK is greyed
 	From must come before To	From must come before To
+#. text in the Download video window
+#. Download video, for a live broadcast: record it from this moment on
+	From now	From now
 #. message or event log entry in the main window
 	from the browser	from the browser
 #. message or event log entry in the main window
 	from the command line	from the command line
+#. text in the Download video window
+#. Download video, for a live broadcast: record it from its beginning (as far back as the site keeps it)
+	From the start	From the start
 #. message or event log entry in the main window; text in a download's progress window
 #. the Description of a file a paired phone sent this computer; {device} = the phone's name
 #. a connection's state when it receives from another computer's DDM on the home network (LAN Boost): {device} = that computer's name
@@ -2512,6 +2708,9 @@
 #. progress window, connections table header: the download comes from this many servers at once ({n}: 2 or more)
 #. {n} = a number (keep the braces as they are)
 	From {n} server	From {n} server
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the details pane: a result from a source beside the index ({origin}: an indexer the person added, "Internet Archive"), and its date there ({when})
+	From {origin}, {when}	From {origin}, {when}
 #. text in safety.rs
 #. the warning before a downloaded program opens: the site it was downloaded from; {site} its name ("downloads.example")
 #. {site} = a web site's name such as "example.com" (keep the braces as they are)
@@ -2542,7 +2741,8 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Georgia	Georgia
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 	German	German
 #. text in countries.rs
 #. a country's name (where a download's server is)
@@ -2561,8 +2761,9 @@
 	Get DDM's certificate	Get DDM's certificate
 #. button in the Options window
 	Get System	Get System
-#. text in after.rs; text in autohelpers.rs; text in the Download video window
+#. text in after.rs; text in autohelpers.rs; text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...); text in the Download video window
 #. Download video, while DDM gets what it needs for videos by itself (in the background, after an offline start); a percentage may follow
+#. in Download a post, while DDM gets the helper it reads posts' photos with (generic, as the status strip says it)
 #. the trailing ... means it is still going on: keep it
 	Getting ready...	Getting ready...
 #. text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
@@ -2572,6 +2773,10 @@
 #. still going on; {n} = the seconds it has taken so far ("s" = seconds)
 #. {n} = a number (keep the braces as they are)
 	Getting the file list from peers...  {n} s	Getting the file list from peers...  {n} s
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the details pane while the whole list of a torrent's files comes from its peers (the index keeps only its first files)
+#. the trailing ... means it is still going on: keep it
+	Getting the whole list from its peers...	Getting the whole list from its peers...
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Ghana	Ghana
@@ -2619,6 +2824,9 @@
 #. checkbox in the Link grabber window
 #. Link grabber check box: the links shown under a row for each web site they are on
 	Group by site	Group by site
+#. text in library.rs
+#. Library: check box: a show's episodes on one tile, an album's songs on one (off: every file its own tile)
+	Group shows and albums	Group shows and albums
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Guadeloupe	Guadeloupe
@@ -2657,10 +2865,13 @@
 #. window title in helpers.rs
 #. window title: where DDM takes its helper programs (yt-dlp, ffmpeg, gallery-dl) from
 	Helpers	Helpers
-#. button in gallerydlg.rs; button in the Download video window
+#. button in gallerydlg.rs; button in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...); button in the Download video window
 #. button in Download video: where DDM takes yt-dlp and ffmpeg from
 #. the trailing ... means it opens a window: keep it
 	Helpers...	Helpers...
+#. text in phones.rs
+#. a paired phone is reachable now (DDM is open on it): it takes what is sent at once
+	here	here
 #. text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
 #. Find subtitles window: a short mark beside a subtitle's language: made for the hearing impaired (sound descriptions); keep it two or three letters
 	HI	HI
@@ -2669,6 +2880,9 @@
 	Hibernate	Hibernate
 #. text in the Options window
 	Hidden in the notification area	Hidden in the notification area
+#. button in a dialog box
+#. the window of a file coming from a phone: button: hide the window (the file keeps coming; the Phones view shows it)
+	Hide	Hide
 #. message or event log entry in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 	Hide &categories	Hide &categories
@@ -2683,7 +2897,8 @@
 #. checkbox in the Options window; checkbox in the Link grabber window; text in the Link grabber window
 #. Link grabber check box: links to web pages (HTML files) are not shown
 	Hide web pages	Hide web pages
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 	Hindi	Hindi
 #. text in the Options window
 #. Options → General → Keys...: over the list of keys (Ctrl+Alt by default) that have DDM download a clicked link whatever its type, as the browser's right-click command "Download with DDM" does
@@ -2844,6 +3059,9 @@
 #. text in the Options window
 #. Options → Archives: where extracted files go
 	Into a folder named after it, when it holds several things	Into a folder named after it, when it holds several things
+#. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. in Download a post, under Save to: the folder made there for its files; {folder} is the post's name
+	Into a folder of its own: {folder}	Into a folder of its own: {folder}
 #. text in a dialog box
 	Invalid address	Invalid address
 #. text in the Link grabber window
@@ -2870,6 +3088,9 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Israel	Israel
+#. text in phones.rs
+#. a file from a phone came damaged (its checksum differs from the phone's): what came was dropped and the phone sends it again; {device} = the phone's name
+	It came damaged: {device} sends it again	It came damaged: {device} sends it again
 #. text in safety.rs
 #. why a downloaded program gets a warning before it opens: its address is a bare IP address on the internet, not a site's name
 	It came from a bare IP address, not a named site	It came from a bare IP address, not a named site
@@ -2882,27 +3103,45 @@
 	It could not start: {error}	It could not start: {error}
 #. text in network.rs
 	It doesn't send the file in parts, so more connections can't help.	It doesn't send the file in parts, so more connections can't help.
+#. text in a dialog box
+#. before sending to a phone that isn't reachable: what happens if sent anyway
+	It gets the file when it's back (DDM open on it, on any network): DDM keeps it for a week.	It gets the file when it's back (DDM open on it, on any network): DDM keeps it for a week.
 #. text in network.rs
 #. "Why is it slow?" when nothing slows it; {speed} its speed
 	It gets {speed}. Your line, the server and DDM all have room.	It gets {speed}. Your line, the server and DDM all have room.
+#. text in phones.rs
+#. a stalled file from a phone: nothing needs doing on the computer; what came is kept
+	It goes on by itself when the phone is back: nothing is lost.	It goes on by itself when the phone is back: nothing is lost.
 #. text in network.rs
 #. "Why is it slow?" headline: the download goes through a proxy server, which may be what holds it
 	It goes through a proxy	It goes through a proxy
 #. text in remote.rs
 #. remote control page (on a phone): a link shared while DDM can't be reached (the phone away from home)
 	It goes to DDM as soon as this phone is on the same network as the computer.	It goes to DDM as soon as this phone is on the same network as the computer.
+#. text in ed2k.rs
+#. an error: the server list (server.met) fetched has no server in it, or isn't one
+	it holds no server	it holds no server
 #. text in extracting archives (a download's log, the Archive password window)
 #. why an archive wasn't extracted (after "Couldn't extract {name}: ")
 	it holds too many files or folders	it holds too many files or folders
+#. text in phones.rs
+#. why DDM asks before taking a file from a phone: it is very large; {folder} = the folder it would go to
+	It is a very large file. It goes to {folder}.	It is a very large file. It goes to {folder}.
 #. text in extracting archives (a download's log, the Archive password window)
 #. why an archive wasn't extracted (after "Couldn't extract {name}: ")
 	it is damaged, or not the archive its name says	it is damaged, or not the archive its name says
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. in the empty download list of a grabber project's node, while it explores its site
 	It is exploring its site now. Open it to see how far it is.	It is exploring its site now. Open it to see how far it is.
+#. message or event log entry in the main window
+#. why an eD2k link can't be used: it is cut or mistyped (its name, size or hash is missing or wrong)
+	it is incomplete or mistyped	it is incomplete or mistyped
 #. text in extracting archives (a download's log, the Archive password window)
 #. why an archive wasn't extracted (after "Couldn't extract {name}: ")
 	it is not an archive DDM extracts	it is not an archive DDM extracts
+#. text in ed2k.rs
+#. an error: the server list (server.met) is far bigger than one can be
+	it is too big	it is too big
 #. text in network.rs
 #. "Why is it slow?" headline
 	It isn't downloading	It isn't downloading
@@ -2923,6 +3162,9 @@
 #. text in extracting archives (a download's log, the Archive password window)
 #. why an archive wasn't extracted (after "Couldn't extract {name}: ")
 	it was stopped	it was stopped
+#. text in phones.rs
+#. why DDM asks before taking a file from a phone: its drive would be nearly full; {folder} = the folder it would go to, {free} = the space left after it
+	It would leave {free} free on the drive of {folder}.	It would leave {free} free on the drive of {folder}.
 #. text in extracting archives (a download's log, the Archive password window)
 #. why an archive wasn't extracted (after "Couldn't extract {name}: "); sizes like "4.00 GB"
 #. {size} = a file size such as "4.2 MB" (keep the braces as they are)
@@ -2933,7 +3175,8 @@
 #. text in network.rs
 #. "Why is it slow?" headline: the download waits for the network (metered, cheap hours, a cap)
 	It's waiting	It's waiting
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 	Italian	Italian
 #. text in countries.rs
 #. a country's name (where a download's server is)
@@ -2944,19 +3187,31 @@
 #. "Why is it slow?"; {percent} of the connections' time spent waiting for the disk
 	Its connections spent {percent} of their time waiting for the disk. A faster drive, or fewer programs writing to it, helps.	Its connections spent {percent} of their time waiting for the disk. A faster drive, or fewer programs writing to it, helps.
 #. message or event log entry in the main window
+#. an error: the eD2k link kept with the download can't be read
+	its eD2k link isn't valid	its eD2k link isn't valid
+#. message or event log entry in the main window
 #. message when Play finds none of the finished torrent's video or sound files on the disk
 	Its files are gone.	Its files are gone.
 #. text in errors.rs
 #. {error} = an error message (keep the braces as they are)
 	its files could not be written: {error}	its files could not be written: {error}
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the details pane: a source's result whose files show once Add torrent has its metadata
+	Its files show in Add torrent.	Its files show in Add torrent.
 #. text in safety.rs
 #. why a downloaded program gets a warning before it opens: its name is made to look like a document's or a video's ("invoice.pdf.exe")
 	Its name hides that it's a program	Its name hides that it's a program
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: while a pasted magnet link is looked up: what DDM does
 	Its peers are found on the DHT, and one of them gives its name and files.	Its peers are found on the DHT, and one of them gives its name and files.
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the details pane: no peer gave the whole list of files now; the first files show
+	Its peers didn't answer: its first files.	Its peers didn't answer: its first files.
 #. text in errors.rs
 	its release information is not as expected: {detail}	its release information is not as expected: {detail}
+#. message or event log entry in the main window
+#. after an eD2k server's link (or a server list's): every server it names was already in Options → eD2k
+	Its servers are already in Options → eD2k.	Its servers are already in Options → eD2k.
 #. text in network.rs
 #. "Why is it slow?"; {percent} the Wi-Fi's signal strength, {speed} the rate the Wi-Fi link runs at
 	Its signal is {percent}, and the link runs at {speed}, about twice what it carries. Nearer the router, or a cable, is faster.	Its signal is {percent}, and the link runs at {speed}, about twice what it carries. Nearer the router, or a cable, is faster.
@@ -2974,7 +3229,8 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Japan	Japan
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 	Japanese	Japanese
 #. text in countries.rs
 #. a country's name (where a download's server is)
@@ -3061,7 +3317,8 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Kiribati	Kiribati
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 	Korean	Korean
 #. text in countries.rs
 #. a country's name (where a download's server is)
@@ -3092,7 +3349,8 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Laos	Laos
-#. text in the theme picker (View → Theme → Choose a theme...)
+#. text in the Options window; text in the theme picker (View → Theme → Choose a theme...)
+#. Options → General → Download panels: the size of the download button over videos
 #. theme picker: the download list's text larger
 	Large	Large
 #. text in the Site grabber window (Tasks → Run site grabber)
@@ -3112,7 +3370,7 @@
 #. text in a download's Properties window
 #. {last} = the date and time of the last attempt to download
 	Last try  {last}	Last try  {last}
-#. button in gallerydlg.rs; button in the Add Metalink window (a Metalink's files to download); text in the Add torrent window; text in the Download video window; text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
+#. button in gallerydlg.rs; button in the Add Metalink window (a Metalink's files to download); button in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...); text in the Add torrent window; text in the Download video window; text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. button: add it now, start downloading later
 #. button: not now (download the update later)
 	Later	Later
@@ -3156,6 +3414,9 @@
 #. Options → Remote check box (off by default)
 	Let phones and computers on the local network control DDM	Let phones and computers on the local network control DDM
 #. checkbox in the Options window
+#. Options → Remote → aria2 programs: check box (off by default): programs made for the aria2 download program send downloads to DDM instead; keep "aria2" as it is
+	Let programs made for aria2 send downloads to DDM	Let programs made for aria2 send downloads to DDM
+#. checkbox in the Options window
 #. Options → Advanced / Socks: a SOCKS proxy looks the servers' names up itself (DNS through the proxy: SOCKS 4a, SOCKS 5 with remote names)
 	Let the proxy look up the servers' names (DNS through the proxy)	Let the proxy look up the servers' names (DNS through the proxy)
 #. text in remote.rs
@@ -3179,9 +3440,13 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Liechtenstein	Liechtenstein
-#. text in the theme picker (View → Theme → Choose a theme...)
+#. text in the Options window; text in the theme picker (View → Theme → Choose a theme...)
+#. Options → General → Download panels: the download button's colors: light
 #. theme picker: the theme's light side
 	Light	Light
+#. text in the Options window
+#. Options → General → Download panels: the download button's colors follow the system's light or dark setting
+	Like the system	Like the system
 #. text in a dialog box; checkbox in a dialog box
 	Limit all downloads together to	Limit all downloads together to
 #. text in a dialog box
@@ -3271,10 +3536,13 @@
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: the box of the site's user name, password and cookies
 	Login and cookies, if the site asks for them	Login and cookies, if the site asks for them
+#. text in library.rs
+#. Library: the sort drop-down: the longest videos and songs first
+	Longest first	Longest first
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the button that looks at more of the DHT now, for ten minutes (new matches show as they come)
 	Look for more	Look for more
-#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); button in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the button that asks the DHT for a pasted magnet link's torrent now
 	Look it up	Look it up
 #. checkbox in the Options window
@@ -3303,6 +3571,10 @@
 #. while a magnet link's file list is fetched, before any peer is found
 #. the trailing ... means it is still going on: keep it
 	Looking for peers...	Looking for peers...
+#. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. in Download a post, while DDM looks for every photo and video in the post
+#. the trailing ... means it is still going on: keep it
+	Looking for the post's photos and videos...	Looking for the post's photos and videos...
 #. text in crashui.rs
 #. crash report window: looking on GitHub for an issue about the same problem
 	Looking for this problem on GitHub…	Looking for this problem on GitHub…
@@ -3310,10 +3582,12 @@
 #. Search: status line: the background look at the DHT is off
 	Looking for torrents is off	Looking for torrents is off
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: beside Turn on, when nothing matched while the look for torrents is off
+	Looking for torrents is off: the index doesn't grow.	Looking for torrents is off: the index doesn't grow.
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: status line: DDM is looking at the DHT for torrents in the background
 	Looking for torrents on the DHT	Looking for torrents on the DHT
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the empty view while DDM looks for its first torrents
 #. the trailing ... means it is still going on: keep it
 	Looking for torrents...	Looking for torrents...
 #. text in the Options window
@@ -3472,6 +3746,9 @@
 #. text in the Scheduler window
 #. Monday, as short as a calendar's column head (two letters in English)
 	Mo	Mo
+#. text in a dialog box
+#. column title: when a file was last changed
+	Modified	Modified
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Moldova	Moldova
@@ -3517,9 +3794,10 @@
 	Move a page up / down	Move a page up / down
 #. what a keyboard shortcut does in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 	Move between the categories and the download list	Move between the categories and the download list
-#. button in the Choose columns window (View → Choose columns); text in the Scheduler window; button in the toolbar and its Customize toolbar window (View → Toolbar)
+#. button in the Choose columns window (View → Choose columns); text in the Scheduler window; button in the toolbar and its Customize toolbar window (View → Toolbar); text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
 #. button: moves the selected column one place down the list (towards the list's end)
 #. button in Customize toolbar: the selected button one place later on the toolbar
+#. the Dannex Player's playlist, a file's button on hover: moves it one place down the list
 	Move down	Move down
 #. text in a dialog box
 #. choice in Delete category: what happens to the category's downloads
@@ -3533,9 +3811,10 @@
 	Move to folder	Move to folder
 #. message or event log entry in the main window
 	Move to queue	Move to queue
-#. button in the Choose columns window (View → Choose columns); text in the Scheduler window; button in the toolbar and its Customize toolbar window (View → Toolbar)
+#. button in the Choose columns window (View → Choose columns); text in the Scheduler window; button in the toolbar and its Customize toolbar window (View → Toolbar); text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
 #. button: moves the selected column one place up the list (towards the list's start)
 #. button in Customize toolbar: the selected button one place earlier on the toolbar
+#. the Dannex Player's playlist, a file's button on hover: moves it one place up the list
 	Move up	Move up
 #. what a keyboard shortcut does in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 	Move without changing the selection	Move without changing the selection
@@ -3545,7 +3824,7 @@
 #. event log entry: a kept torrent (watched without saving first) was moved to its folder; {folder} is where it is now
 	Moved to {folder}	Moved to {folder}
 #. text in library.rs
-#. Library: heading and tab of the films (videos that aren't episodes)
+#. Library: the filter's choice and heading of the films (long videos, or named as films: "The.Film.2019.1080p")
 	Movies	Movies
 #. message or event log entry in the main window
 #. the trailing ... means it is still going on: keep it
@@ -3568,7 +3847,7 @@
 #. text in errors.rs
 	much slower than the other connections; reconnecting	much slower than the other connections; reconnecting
 #. text in library.rs; text in the download list (sizes, speeds, status)
-#. Library: heading and tab of the songs, by album
+#. Library: the filter's choice and heading of the songs (sound only, in any file type), by album
 #. category name: audio files
 	Music	Music
 #. text in rssdlg.rs
@@ -3588,14 +3867,15 @@
 #. text in a download's progress window
 #. column title: connection number (abbreviation of Number)
 	N.	N.
-#. text in the Add Metalink window (a Metalink's files to download); text in the Site grabber window (Tasks → Run site grabber); text in the Subscriptions window (Tasks → Subscriptions...); text in the Add torrent window; text in the Link grabber window
+#. text in a dialog box; text in the Add Metalink window (a Metalink's files to download); text in the Site grabber window (Tasks → Run site grabber); text in the Subscriptions window (Tasks → Subscriptions...); text in the Add torrent window; text in the Link grabber window
 #. column title: file name
 	Name	Name
 #. text in the Scheduler window
 #. Scheduler → New queue: the line over the name box
 	Name of the new queue:	Name of the new queue:
-#. text in categories.rs; text in the Options window; text in rssdlg.rs; text in the Subscriptions window (Tasks → Subscriptions...)
+#. text in categories.rs; text in the Options window; text in rssdlg.rs; text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Subscriptions window (Tasks → Subscriptions...)
 #. RSS feeds window, Download rules: the rule's name
+#. Search: the settings page: the name shown beside an indexer's results (a box follows)
 #. a subscription's settings: its name
 	Name:	Name:
 #. text in the Options window
@@ -3626,6 +3906,7 @@
 #. text in the Options window
 	Never show it on these sites:	Never show it on these sites:
 #. button in the Options window; text in the Subscriptions window (Tasks → Subscriptions...)
+#. Options → Remote → aria2 programs: button: make a new random secret
 #. button: create a new item
 #. Subscriptions window: column title, how many new items a subscription brought since it was last looked at
 	New	New
@@ -3661,6 +3942,9 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	New Zealand	New Zealand
+#. text in library.rs
+#. Library: the sort drop-down: the latest finished downloads first
+	Newest first	Newest first
 #. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
 #. the Dannex Player's controls, a button's name on hover: the file after this one in the list (a series' episode, an album's track)
 	Next	Next
@@ -3695,6 +3979,10 @@
 #. text in extension.rs
 #. a check of Test browser integration: no browser's extension has reached DDM
 	No browser's extension has connected yet	No browser's extension has connected yet
+#. text in phones.rs
+#. a file from a phone: nothing came for a while; {device} = the phone's name, {time} = how long ("40 sec", "2 min 5 sec")
+#. {time} = a time of day (keep the braces as they are)
+	No bytes from {device} for {time}	No bytes from {device} for {time}
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. Check for updates: why it couldn't check: no connection to the update server
 	No connection to the update server.	No connection to the update server.
@@ -3725,6 +4013,13 @@
 #. message or event log entry in the main window
 #. title in the empty download list when there are no downloads at all
 	No downloads yet	No downloads yet
+#. text in ed2k.rs
+#. an eD2k download's status: no eD2k server is set (Options → eD2k) and its link names no source, so nothing can be found
+#. File Properties → Server: no eD2k server is set (Options → eD2k) or reached
+	No eD2k server	No eD2k server
+#. message or event log entry in the main window
+#. the Phones view: no file came from a phone yet
+	No file came from a phone yet.	No file came from a phone yet.
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: the list of files found, when the filter hides them all
 	No file matches the filter.	No file matches the filter.
@@ -3749,6 +4044,9 @@
 #. text in the Link grabber window
 #. Link grabber, when no link is found by the search or shown by the kind chosen
 	No links match the search or the kind of file chosen.	No links match the search or the kind of file chosen.
+#. text in a dialog box
+#. Preview of a ZIP: its list couldn't be read (the reason is shown below)
+	No list of files	No list of files
 #. text in the Options window
 #. Options → Remote → Status: on, but the computer has no local network address now
 	No local network now: it starts when the computer joins one.	No local network now: it starts when the computer joins one.
@@ -3779,6 +4077,10 @@
 	No peers yet. Few people may share this torrent, or a firewall, a VPN or the network may be blocking BitTorrent.	No peers yet. Few people may share this torrent, or a firewall, a VPN or the network may be blocking BitTorrent.
 #. text in errors.rs
 	no permission to change {folder}	no permission to change {folder}
+#. message or event log entry in the main window
+#. the Phones view: no phone is paired yet ("Pair a phone..." is the node's right-click command, and Options → Remote's)
+#. the trailing ... means it is still going on: keep it
+	No phone is paired: right-click Phones, Pair a phone...	No phone is paired: right-click Phones, Pair a phone...
 #. text in the Options window
 	No proxy	No proxy
 #. text in the Add torrent window
@@ -3788,6 +4090,9 @@
 #. text in safety.rs
 #. File Properties → Safety: VirusTotal knows the file and none of the {total} antivirus engines flag it
 	No security vendor flags it (0 of {total})	No security vendor flags it (0 of {total})
+#. text in the Options window
+#. Options → eD2k: under the servers, when the list is empty
+	No server yet: add one, or a server list's.	No server yet: add one, or a server list's.
 #. text in the speed graphs (a download's progress window, the main window's status bar)
 #. progress window: inside the empty speed graph, before the download has sent anything in this session
 	No speed data yet	No speed data yet
@@ -3837,8 +4142,10 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Norfolk Island	Norfolk Island
-#. text in the theme picker (View → Theme → Choose a theme...)
+#. text in the Options window; text in the theme picker (View → Theme → Choose a theme...); text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. Options → General → Download panels: the size of the download button over videos
 #. theme picker: the download list's text at the theme's own size
+#. the Dannex Player's Speed menu, beside 1×: the video's own speed
 	Normal	Normal
 #. text in the Options window
 #. how a download's progress window opens: on the screen, as usual (the default)
@@ -3872,6 +4179,9 @@
 #. text in the Subscriptions window (Tasks → Subscriptions...)
 #. a subscription's settings: what was typed as its address isn't a web address
 	Not a web address	Not a web address
+#. text in ed2k.rs
+#. an error: the server list's address (Options → eD2k, or an eD2k server list link) isn't a web address
+	not a web address	not a web address
 #. text in the Options window
 #. Options → Remote → Paired devices, Last seen column: a paired DDM was found on the network but its connection is refused (a firewall) (short)
 	Not answering	Not answering
@@ -3922,6 +4232,7 @@
 	not metered now	not metered now
 #. button in a dialog box
 #. the pairing prompt: button: don't pair now (the other computer isn't asked again for a while)
+#. the notice of a phone asking for torrent search: button: leaves it off
 	Not now	Not now
 #. text in the Options window
 #. Options → General → Download panels: before a number of seconds: the button doesn't show over a video or sound shorter than that (0: any length)
@@ -3931,6 +4242,9 @@
 #. text in a dialog box
 #. tooltip of the greyed "Only while I'm using the computer" (Speed Limiter settings) on Linux and macOS
 	Not on this system yet: DDM can't tell here whether you are using the computer, so the limit applies all the time	Not on this system yet: DDM can't tell here whether you are using the computer, so the limit applies all the time
+#. text in the Options window
+#. Options → eD2k, on macOS: DDM can't be made what opens eD2k links there yet
+	Not possible on this system yet.	Not possible on this system yet.
 #. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
 #. shown briefly on the Dannex Player's picture for a torrent watched without saving it (Add torrent → Watch now): K is the key that keeps it as a normal download
 	Not saved. Press K to keep it.	Not saved. Press K to keep it.
@@ -3973,6 +4287,15 @@
 #. "Why is it slow?" headline: nothing slows the download
 	Nothing holds it back	Nothing holds it back
 #. message or event log entry in the main window
+#. the Phones view: nothing is coming from a phone (how to send: DDM's phone app's Send to computer)
+	Nothing is coming now. On the phone, share a file to DDM, or use Send to computer in DDM's app.	Nothing is coming now. On the phone, share a file to DDM, or use Send to computer in DDM's app.
+#. text in library.rs
+#. Library: title when no file matches the filter and the words searched
+	Nothing matches	Nothing matches
+#. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. in Download a post: neither a photo nor a video can be downloaded from it (why is said below)
+	Nothing to download in this post	Nothing to download in this post
+#. message or event log entry in the main window
 	Nothing to download in {item}: drop links, a .torrent file, or a list of addresses (.txt, .ef2).	Nothing to download in {item}: drop links, a .torrent file, or a list of addresses (.txt, .ef2).
 #. text in remote.rs
 #. remote control page (on a phone): the clipboard is empty
@@ -3991,6 +4314,9 @@
 #. text in the Options window
 #. Options → Remote → Files and reach: nothing was sent to a phone (how to: a download's right-click, Send to)
 	Nothing yet: right-click a download, Send to, or send a file here.	Nothing yet: right-click a download, Send to, or send a file here.
+#. message or event log entry in the main window
+#. the Phones view: nothing was sent to a phone (how to: a download's right-click, Send to, or Send files... above)
+	Nothing yet: right-click a download, Send to, or Send files... above.	Nothing yet: right-click a download, Send to, or Send files... above.
 #. checkbox in the Subscriptions window (Tasks → Subscriptions...)
 #. Subscriptions window: checkbox, a notification when new items arrive
 	Notify	Notify
@@ -4005,6 +4331,9 @@
 #. text in a dialog box
 #. Speed Limiter settings, under "Leave room for other apps": another app needs the line now; {speed} DDM's total speed meanwhile, {ms} the line's delay above its quickest
 	Now: another app needs the line (+{ms} ms), downloads at {speed}	Now: another app needs the line (+{ms} ms), downloads at {speed}
+#. text in Torrent settings (which program opens .torrent files and magnet links)
+#. Options → eD2k: the app that opens eD2k links now; {app} is its name ("eMule", "no app")
+	Now: eD2k links open with {app}.	Now: eD2k links open with {app}.
 #. text in a dialog box
 #. Speed Limiter settings, under "Leave room for other apps": the line is free, DDM takes everything; {ms} its delay above its quickest
 	Now: the line is free (+{ms} ms), downloads take it all	Now: the line is free (+{ms} ms), downloads take it all
@@ -4018,8 +4347,12 @@
 	Numbers	Numbers
 #. text in the dates and times (the Scheduler window, the download list, Statistics)
 	October	October
-#. option (radio button) in the Options window
+#. option (radio button) in the Options window; text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. the Dannex Player's Subtitles menu: no subtitles shown
 	Off	Off
+#. text in the Options window
+#. Options → Remote → aria2 programs → Status: it is off
+	Off.	Off.
 #. text in the Add torrent window
 	Off: a finished torrent stops, like any download.	Off: a finished torrent stops, like any download.
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
@@ -4069,6 +4402,9 @@
 #. text in the Options window
 #. Options → Sites Logins → Cookies for video sites, a Chrome-like browser chosen on Windows
 	On Windows, Chrome, Edge and Brave may lock their cookies. Firefox works.	On Windows, Chrome, Edge and Brave may lock their cookies. Firefox works.
+#. text in the Options window
+#. Options → Remote → aria2 programs → Status: on; {address} = where it listens (127.0.0.1:6800)
+	On, at {address}.	On, at {address}.
 #. text in the Options window
 #. Options → Remote → Status: on; the address follows in a box below
 	On. On the phone, open this address:	On. On the phone, open this address:
@@ -4136,7 +4472,7 @@
 #. button in a dialog box; text in a dialog box; button in a download's Properties window; button in a torrent's Torrent files window (the list's right-click, Torrent → Files...)
 #. verb: opens the downloaded file
 #. title of the message when a downloaded file can't be opened
-#. the notice of a file from a phone: button: open the file
+#. the window of a file from a phone: button: open the file
 #. verb: opens the file
 	Open	Open
 #. button in safety.rs
@@ -4144,6 +4480,12 @@
 	Open anyway	Open anyway
 #. text in the tray icon's menu
 	Open DDM	Open DDM
+#. text in phones.rs
+#. what to do when a file from a phone stalled
+	Open DDM on the phone and keep it open until the file is in.	Open DDM on the phone and keep it open until the file is in.
+#. checkbox in the Options window
+#. Options → eD2k check box: make DDM the program that opens ed2k:// links (asks the system on OK)
+	Open eD2k links with Dannex Download Manager	Open eD2k links with Dannex Download Manager
 #. button in crashui.rs; button in a dialog box; text in the File missing window (a finished download whose file was deleted or moved); button in a torrent's Torrent files window (the list's right-click, Torrent → Files...)
 #. crash report window button: show the report's file in its folder
 #. button in File missing: open the folder the file was saved in
@@ -4212,6 +4554,9 @@
 #. the Options window's title
 #. plural noun: opens the Options window (settings)
 	Options	Options
+#. text in a dialog box
+#. Duplicate download link: under "Remember my choice": where the remembered choice is changed later
+	Options → Downloads changes it later.	Options → Downloads changes it later.
 #. text in remote.rs
 #. remote control page (on an iPhone): the other way to send a link; "Paste" is the page's button
 	Or copy a link in any app, open this page and tap Paste.	Or copy a link in any app, open this page and tap Paste.
@@ -4225,6 +4570,9 @@
 #. Search: a torrent's type (none of the others); also a choice of the Type filter
 #. Link grabber: a filter button: links to any other kind of file
 	Other	Other
+#. text in the Options window
+#. Options → eD2k: the tooltip of "Take incoming connections"
+	Other clients can then connect to DDM, and many more can be downloaded from. Windows may ask to let DDM through its firewall.	Other clients can then connect to DDM, and many more can be downloaded from. Windows may ask to let DDM through its firewall.
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: the Type drop-down's choice for the files of no type listed
 	Other files	Other files
@@ -4243,6 +4591,9 @@
 #. checkbox in the Options window
 #. Options → General → Download panels: the button shows over a page's sound players (with controls)
 	Over sound players	Over sound players
+#. text in phones.rs
+#. how a file comes from a phone: the phone and the computer are on the same network (Wi-Fi or cable)
+	over the local network	over the local network
 #. checkbox in the Options window
 #. Options → General → Download panels: the button shows over videos (<video> players)
 	Over videos	Over videos
@@ -4294,6 +4645,9 @@
 #. text in the Options window
 #. Options → Remote: label above the list of paired phones and computers
 	Paired devices:	Paired devices:
+#. message or event log entry in the main window
+#. the Phones view's heading: the paired phones
+	Paired phones	Paired phones
 #. text in the Options window
 #. Options → Remote → Files and reach: what reach from anywhere does, and what the relays see
 	Paired phones reach DDM on any network. They connect directly when they can, else through a relay, which only passes encrypted data along.	Paired phones reach DDM on any network. They connect directly when they can, else through a relay, which only passes encrypted data along.
@@ -4393,6 +4747,18 @@
 	Philippines	Philippines
 #. text in after.rs
 	Phone	Phone
+#. message or event log entry in the main window
+#. the Categories tree's node of files between the paired phones and this computer (coming, going, sent before); keep it short
+	Phones	Phones
+#. text in a dialog box
+#. before sending to a phone while the remote control is off
+	Phones can't reach DDM while the remote control is off.	Phones can't reach DDM while the remote control is off.
+#. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. in Download a post's list: the item is a photo
+	Photo	Photo
+#. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. what a screen reader calls the list of a post's photos and videos
+	Photos and videos	Photos and videos
 #. text in the Add torrent window
 #. a torrent's file: a picture (a cover, a poster)
 	Picture	Picture
@@ -4442,10 +4808,14 @@
 #. text in the Subscriptions window (Tasks → Subscriptions...)
 #. Subscriptions window, Site column: a podcast or another feed of files
 	Podcast	Podcast
+#. text in library.rs
+#. Library: the filter's choice and heading of the podcasts and audiobooks (long sounds, or named as podcasts)
+	Podcasts	Podcasts
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Poland	Poland
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 	Polish	Polish
 #. label in the Options window
 	Port	Port
@@ -4453,14 +4823,20 @@
 #. Options → Remote → Status: another program uses the port; {port} = its number
 	Port {port} is used by another program: choose another.	Port {port} is used by another program: choose another.
 #. text in the Options window; text in the Add torrent window
+#. Options → Remote → aria2 programs: label before the port number box
+#. Options → eD2k: label before the TCP port number told to other eD2k clients
 #. Options → Remote: label before the port number box
 #. Torrent settings: the port to listen on (empty: any)
 	Port:	Port:
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Portugal	Portugal
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 	Portuguese	Portuguese
+#. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. in Download a post, above the post's address
+	Post address	Post address
 #. text in debrid.rs
 #. Options → Accounts: a debrid account with premium (no end date given)
 	premium	premium
@@ -4471,6 +4847,9 @@
 #. Check for updates: unpacking the downloaded update, before anything changes
 #. the trailing ... means it is still going on: keep it
 	Preparing the update...	Preparing the update...
+#. window title in a dialog box
+#. title of the window listing a ZIP archive's files before it downloads (Download File Info's Preview button)
+	Preview	Preview
 #. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
 #. the Dannex Player's controls, a button's name on hover: the file before this one in the list (a series' episode, an album's track)
 	Previous	Previous
@@ -4548,10 +4927,14 @@
 #. the name proposed for a new queue; {n} = its number
 #. {n} = a number (keep the braces as they are)
 	Queue # {n}	Queue # {n}
-#. text in remote.rs; text in the Subscriptions window (Tasks → Subscriptions...)
+#. text in ed2k.rs; text in remote.rs; text in the Subscriptions window (Tasks → Subscriptions...)
+#. an eD2k download's status: waiting in the upload queues of the clients that have the file
 #. remote control page (on a phone): a download's state: added, waiting to start
 #. Subscriptions window, State column: waiting in the queue
 	Queued	Queued
+#. text in ed2k.rs
+#. an eD2k download's status: waiting in another client's upload queue; {rank} = its place there (1 is next)
+	Queued #{rank}	Queued #{rank}
 #. item in the Categories tree in the main window; text in the Scheduler window
 #. plural noun: the download queues
 #. plural noun: label above the list of queues
@@ -4565,6 +4948,10 @@
 #. text in the Options window
 #. Options → Sites Logins → Cookies for video sites: a note under the choices
 	Read on this computer only, and sent only to the video's site.	Read on this computer only, and sent only to the video's site.
+#. text in a dialog box
+#. Preview of a ZIP: while its list of files is asked of the server
+#. the trailing ... means it is still going on: keep it
+	Reading the archive's list of files...	Reading the archive's list of files...
 #. text in crashui.rs
 #. crash report window: shown while the crash dump is being read
 	Reading the crash data…	Reading the crash data…
@@ -4585,25 +4972,29 @@
 #. text in a download's progress window
 #. column title: how much came from the peer
 	Received	Received
-#. text in the Options window
-#. Options → Remote → Files and reach: the phone has the file sent
-	received	received
 #. text in a download's progress window
 #. the trailing ... means it is still going on: keep it
 	Receiving data...	Receiving data...
+#. text in phones.rs
+#. a file from a phone: its bytes are coming; {device} = the phone's name
+	Receiving from {device}	Receiving from {device}
 #. text in a download's progress window
 #. a connection's state when the download comes from several servers: {server} = the server it receives from (a host name)
 	Receiving from {server}	Receiving from {server}
-#. text in library.rs
-#. Library: heading of the latest finished downloads
-	Recently added	Recently added
 #. message or event log entry in the main window
 #. event log entry: Recheck failed, with the reason
 #. {error} = an error message (keep the braces as they are)
 	Recheck failed: {error}	Recheck failed: {error}
+#. text in the Download video window
+#. Download video: label before the choice of where a live broadcast's recording begins (From the start / From now)
+	Record	Record
 #. text in a download's progress window
 #. progress window, a video's line: the video is a live broadcast, recorded as it goes on
 	Recording the live broadcast	Recording the live broadcast
+#. text in a download's progress window
+#. progress window, a video's line while a live broadcast is recorded: {time} = for how long so far (1:02:03); Stop ends the recording and keeps the file
+#. {time} = a time of day (keep the braces as they are)
+	Recording the live broadcast: {time}. Stop keeps the recording.	Recording the live broadcast: {time}. Stop keeps the recording.
 #. text in the theme picker (View → Theme → Choose a theme...)
 #. an accent colour's name (View → Theme → Choose a theme...)
 	Red	Red
@@ -4624,6 +5015,9 @@
 #. message or event log entry in the main window
 #. event log entry: Refresh download address began: DDM looks for a new link to the file (on the page it came from first)
 	Refresh download address: looking for a new address	Refresh download address: looking for a new address
+#. button in the main window; button in a dialog box
+#. the question before taking a file from a phone: button: refuse the file (the phone is told)
+	Refuse	Refuse
 #. text in the Subscriptions window (Tasks → Subscriptions...)
 #. Subscriptions window, Last check column: the site refused the check (too many requests, a sign-in)
 	Refused	Refused
@@ -4642,6 +5036,9 @@
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. Check for updates, under the new version's headline: when it came out; {date} like "2026-12-01"
 	Released {date}	Released {date}
+#. text in a dialog box
+#. Duplicate download link: check box; the choice made becomes Options → Downloads' answer, and the question isn't asked again
+	Remember my choice and don't ask again	Remember my choice and don't ask again
 #. text in the Options window
 #. Options → Save to: checkbox; a folder chosen in Download File Info becomes this category's folder; {category} is its name
 #. {category} = a category name such as "Music" (keep the braces as they are)
@@ -4652,14 +5049,18 @@
 #. text in the Options window
 #. Options page title: control DDM from a phone or another computer on the local network
 	Remote control	Remote control
-#. button in the Options window; text in remote.rs; button in rssdlg.rs; button in the Subscriptions window (Tasks → Subscriptions...)
+#. button in the Options window; text in remote.rs; button in rssdlg.rs; text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); button in the Subscriptions window (Tasks → Subscriptions...)
 #. verb: remove the item
 #. remote control page (on a phone): button: remove a download from the list
 #. RSS feeds window: unsubscribe from the selected feed
+#. Search: the settings page's link beside an indexer: removes it (its API key too)
 	Remove	Remove
 #. text in the Options window
 #. Options → General: button that takes the selected browser the user added off the list
 	Remove browser	Remove browser
+#. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. the Dannex Player's playlist, a file's button on hover: takes it off the list (the file stays on the disk)
+	Remove from the list	Remove from the list
 #. text in the Scheduler window
 	Remove from the queue	Remove from the queue
 #. text in a dialog box
@@ -4706,9 +5107,6 @@
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: what a screen reader calls the list of results
 	Results	Results
-#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the empty view: where results come from (the torrents DDM found on the DHT, kept on this computer)
-	Results come from the torrents DDM found on the DHT, kept on this computer. A magnet link pasted here is looked up by itself.	Results come from the torrents DDM found on the DHT, kept on this computer. A magnet link pasted here is looked up by itself.
 #. text in a download's progress window; text in the Subscriptions window (Tasks → Subscriptions...)
 #. verb: continue the download
 #. Subscriptions window: button that resumes the selected subscription (checks and downloads again)
@@ -4748,7 +5146,8 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Russia	Russia
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 	Russian	Russian
 #. text in countries.rs
 #. a country's name (where a download's server is)
@@ -4817,7 +5216,7 @@
 	Save all to:	Save all to:
 #. text in a dialog box
 	Save As	Save As
-#. text in gallerydlg.rs; text in the Add Metalink window (a Metalink's files to download); text in the Options window; text in the Add torrent window; text in the Download video window
+#. text in gallerydlg.rs; text in the Add Metalink window (a Metalink's files to download); text in the Options window; text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...); text in the Add torrent window; text in the Download video window
 #. tab title: where downloads are saved
 	Save to	Save to
 #. text in a download's progress window; text in a download's Properties window
@@ -4836,6 +5235,12 @@
 #. text in a download's progress window
 #. label before the folder the torrent is saved in
 	Saved in	Saved in
+#. text in phones.rs
+#. a file from a phone is saved; {folder} = the name of the folder it is in
+	Saved in {folder}	Saved in {folder}
+#. text in phones.rs
+#. a file sent to a phone: the phone said it saved it
+	Saved on the phone	Saved on the phone
 #. text in a dialog box
 #. Download complete: label before the saved file's path
 	Saved to	Saved to
@@ -4858,6 +5263,9 @@
 #. text in the Link grabber window
 #. Link grabber: the empty search box's hint (Ctrl+F is its shortcut)
 	Search links (Ctrl+F)	Search links (Ctrl+F)
+#. text in library.rs
+#. Library: the grey hint in the empty search box (titles, file names, shows, albums)
+	Search the Library	Search the Library
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the grey hint in the empty search box (a name, words, or a magnet link)
 	Search torrents by name, or paste a magnet link	Search torrents by name, or paste a magnet link
@@ -4866,7 +5274,8 @@
 	Search torrents on the DHT	Search torrents on the DHT
 #. text in langpick.rs
 	Search:	Search:
-#. text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
+#. text in ed2k.rs; text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
+#. an eD2k download's status: looking for clients that have the file (asking the server, trying the clients it named)
 #. Find subtitles window, while the subtitle sites are asked
 #. the trailing ... means it is still going on: keep it
 	Searching...	Searching...
@@ -4877,9 +5286,15 @@
 	Season {n}	Season {n}
 #. text in the Batch download window
 	Second file:	Second file:
+#. text in the Options window
+#. Options → Remote → aria2 programs: label before aria2's secret (the password its programs send with each request; aria2 calls it the RPC secret)
+	Secret:	Secret:
 #. text in library.rs
 #. Library: link after a shelf's heading that shows all of it on its own page
 	See all	See all
+#. text in a dialog box
+#. Download File Info: tooltip of Preview
+	See the files in this archive before downloading it	See the files in this archive before downloading it
 #. text in a download's progress window
 #. column title in a torrent's Trackers tab: peers that have the whole torrent, as the tracker counts them
 	Seeds	Seeds
@@ -4889,7 +5304,7 @@
 #. text in after.rs; message or event log entry in the main window; text in a dialog box
 #. title of the folder picker
 	Select a folder	Select a folder
-#. button in the Add Metalink window (a Metalink's files to download); button in playlistdlg.rs; button in the Site grabber window (Tasks → Run site grabber); button in the Add torrent window; text in a torrent's Torrent files window (the list's right-click, Torrent → Files...)
+#. button in the Add Metalink window (a Metalink's files to download); button in playlistdlg.rs; button in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...); button in the Site grabber window (Tasks → Run site grabber); button in the Add torrent window; text in a torrent's Torrent files window (the list's right-click, Torrent → Files...)
 #. button in Download video for a playlist: tick every video
 #. Site grabber button: tick every file the filter shows
 	Select all	Select all
@@ -4897,7 +5312,7 @@
 	Select all downloads	Select all downloads
 #. what a keyboard shortcut does in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 	Select every download up to this one	Select every download up to this one
-#. button in the Add Metalink window (a Metalink's files to download); button in playlistdlg.rs; button in the Site grabber window (Tasks → Run site grabber); button in the Add torrent window
+#. button in the Add Metalink window (a Metalink's files to download); button in playlistdlg.rs; button in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...); button in the Site grabber window (Tasks → Run site grabber); button in the Add torrent window
 #. button in Download video for a playlist: untick every video
 #. Site grabber button: untick every file the filter shows
 	Select none	Select none
@@ -4919,9 +5334,21 @@
 #. Options → Remote → Files and reach: button: choose a file to send to the phone chosen beside it
 #. the trailing ... means it opens a window: keep it
 	Send a file...	Send a file...
-#. button in the Options window
+#. button in the main window
+#. the Phones view: button: choose a folder to send, as a folder, to the phone chosen beside it
+#. the trailing ... means it opens a window: keep it
+	Send a folder...	Send a folder...
+#. button in the main window; button in the Options window
+#. the Phones view: button: send this again (it failed on the phone, or ran out)
 #. Options → Remote → Files and reach: button: send this again (it failed on the phone)
 	Send again	Send again
+#. text in a dialog box
+#. before sending to a phone that isn't reachable: button: send it all the same (it waits for the phone)
+	Send anyway	Send anyway
+#. button in the main window
+#. the Phones view: button: choose files to send to the phone chosen beside it
+#. the trailing ... means it opens a window: keep it
+	Send files...	Send files...
 #. text in crashui.rs
 #. crash report window button: open GitHub's crash report form filled in
 	Send on GitHub	Send on GitHub
@@ -4930,6 +5357,9 @@
 #. text in after.rs
 #. Convert and send: column heading: where the file is sent
 	Send to	Send to
+#. window title in a dialog box
+#. window title: before sending a file to a phone that can't take it now
+	Send to phone	Send to phone
 #. text in the Options window
 #. Options → Accounts: checkbox: magnet links and .torrent files go to the first account's service, which downloads them; DDM then downloads the files from it (no connections to peers)
 	Send torrents and magnet links to the first account instead of to peers	Send torrents and magnet links to the first account instead of to peers
@@ -4943,9 +5373,9 @@
 #. text in after.rs
 #. a download's status in the list: its file is being copied into a cloud service's folder (OneDrive…) or another folder; {percent} how far, a number
 	Sending {percent}%	Sending {percent}%
-#. text in the Options window
-#. Options → Remote → Files and reach: a file is being sent to the phone; {percent} = how far
-	sending, {percent}%	sending, {percent}%
+#. text in phones.rs
+#. a file is being sent to a phone; {percent} = how far ("45.00%")
+	Sending, {percent}	Sending, {percent}
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Senegal	Senegal
@@ -4962,6 +5392,9 @@
 #. message or event log entry in the main window
 #. a download's log: its file is offered to the paired phone, whose DDM page saves it
 	Sent to the paired phone: its DDM page saves it	Sent to the paired phone: its DDM page saves it
+#. message or event log entry in the main window
+#. the Phones view's heading: files and links sent to the phones and how each is going
+	Sent to the phones	Sent to the phones
 #. text in remote.rs
 #. remote control page (on a phone): heading of the files DDM sent to this phone (right-click → Send to phone on the computer)
 	Sent to this phone	Sent to this phone
@@ -4977,13 +5410,19 @@
 #. a country's name (where a download's server is)
 	Serbia	Serbia
 #. text in library.rs
-#. Library: heading and tab of the TV shows (episodes grouped by show and season)
+#. Library: the filter's choice and heading of the TV shows (episodes grouped by show and season)
 	Series	Series
 #. text in a dialog box; text in the Options window; text in a download's progress window
 #. label before where a download's server is (its country and round trip)
 	Server	Server
+#. text in the Options window
+#. column title: an eD2k server's address and port (host:port), tried in this order
+	Server (tried in this order)	Server (tried in this order)
 #. text in the Options window; text in a download's Properties window
 	Server:	Server:
+#. group box title in the Options window
+#. Options → eD2k: group box title: the eD2k servers DDM asks for a file's sources
+	Servers	Servers
 #. text in the Options window
 #. Options → DNS settings: label before the DNS servers' addresses, as IP addresses
 	Servers:	Servers:
@@ -5015,6 +5454,9 @@
 #. tray menu → Speed Limiter: opens its settings (the speed for one file, for all downloads)
 #. the trailing ... means it opens a window: keep it
 	Settings...	Settings...
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: a tag in the details pane: the torrent has several languages
+	Several languages	Several languages
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Seychelles	Seychelles
@@ -5074,8 +5516,11 @@
 #. View → Tray icon: a check item; the tray icon's tooltip says how many downloads run and how fast, and each one's progress
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 	Show download s&peed in the tray tooltip	Show download s&peed in the tray tooltip
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the button that clears the type, size and date filters
+	Show everything	Show everything
 #. button in a dialog box
-#. the notice of a file from a phone: button: show the file selected in its folder
+#. the window of a file from a phone: button: show the file selected in its folder
 	Show in folder	Show in folder
 #. text in extension.rs
 #. button in the browser extension's window: open the tutorial that adds the extension
@@ -5152,9 +5597,9 @@
 #. page title in the Options window
 #. Options → Sites Logins: the page's title
 	Sites that need a login	Sites that need a login
-#. text in the Add Metalink window (a Metalink's files to download); text in a download's progress window; text in the Scheduler window; text in the Site grabber window (Tasks → Run site grabber); text in the Add torrent window; text in the Link grabber window
-#. column title: the file's size
+#. text in a dialog box; text in the Add Metalink window (a Metalink's files to download); text in a download's progress window; text in the Scheduler window; text in the Site grabber window (Tasks → Run site grabber); text in the Add torrent window; text in the Link grabber window
 #. column title: file size
+#. column title: the file's size
 	Size	Size
 #. text in the Download video window
 	size unknown	size unknown
@@ -5173,7 +5618,8 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Slovenia	Slovenia
-#. text in the theme picker (View → Theme → Choose a theme...)
+#. text in the Options window; text in the theme picker (View → Theme → Choose a theme...)
+#. Options → General → Download panels: the size of the download button over videos
 #. theme picker: the download list's text smaller than the theme's
 	Small	Small
 #. text in the Site grabber window (Tasks → Run site grabber)
@@ -5202,7 +5648,8 @@
 	Some	Some
 #. text in a dialog box
 	Some of the torrent's files are already in this folder:	Some of the torrent's files are already in this folder:
-#. text in the Add torrent window
+#. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...); text in the Add torrent window
+#. in Download a post's list: the item is a sound (a slideshow's music)
 #. a torrent's file: music or other sound
 	Sound	Sound
 #. text in the Subscriptions window (Tasks → Subscriptions...)
@@ -5258,7 +5705,8 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Spain	Spain
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 	Spanish	Spanish
 #. text in the Add torrent window
 #. a torrent's file: a series' special episode (not in a season); {episode} = its number
@@ -5430,7 +5878,8 @@
 #. text in the Subscriptions window (Tasks → Subscriptions...)
 #. window title (Tasks → Subscriptions…): channels, playlists and podcasts whose new items download by themselves
 	Subscriptions	Subscriptions
-#. text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player); checkbox in the Subscriptions window (Tasks → Subscriptions...); text in the Add torrent window; text in the Download video window; text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player); checkbox in the Subscriptions window (Tasks → Subscriptions...); text in the Add torrent window; text in the Download video window; text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. Search: a tag in the details pane: the torrent's name says it has subtitles
 #. a subscription's settings: the subtitles chosen in Download video saved with each video
 #. a torrent's file: subtitles whose language its name doesn't say
 #. label before the list of a video's subtitle languages
@@ -5528,9 +5977,22 @@
 #. text in the Options window
 #. Options → General: checkbox; downloads started in web browsers are handed to DDM (off: the browsers keep them all)
 	Take downloads from web browsers	Take downloads from web browsers
+#. checkbox in the Options window
+#. Options → eD2k check box: take connections from other eD2k clients (a "high ID": more clients can be downloaded from)
+	Take incoming connections (high ID)	Take incoming connections (high ID)
+#. button in the main window; button in a dialog box
+#. the question before taking a file from a phone: button: take the file
+	Take it	Take it
 #. text in the Options window
 #. Options → File types: over the list of file extensions DDM takes from the browsers
 	Take these file types from the browsers:	Take these file types from the browsers:
+#. message or event log entry in the main window
+#. the Phones view's heading: files a phone wants to send that DDM asks about first (very large, or a nearly full drive)
+	Take these files?	Take these files?
+#. message or event log entry in the main window; window title in a dialog box
+#. a notification's title: DDM asks whether to take a file a phone wants to send
+#. window title: DDM asks whether to take a file a paired phone wants to send (a very large one, or one that would nearly fill the drive)
+	Take this file?	Take this file?
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Tanzania	Tanzania
@@ -5580,6 +6042,9 @@
 #. text in torrent downloads
 #. an error: the copy of the .torrent file the app keeps is missing
 	the .torrent file kept for it is gone	the .torrent file kept for it is gone
+#. text in a dialog box
+#. Download File Info: why Preview is greyed when the address didn't answer
+	The address didn't answer	The address didn't answer
 #. text in a download's Properties window
 	The address must be an http(s) or ftp(s) address	The address must be an http(s) or ftp(s) address
 #. text in extracting archives (a download's log, the Archive password window)
@@ -5654,6 +6119,9 @@
 #. a video's download failed: the disk refused its pieces (full, removed, no permission)
 	The disk refused the video's pieces (full, or the drive removed?). Make room, then Resume.	The disk refused the video's pieces (full, or the drive removed?). Make room, then Resume.
 #. text in the Options window
+#. Options → Remote → Files and reach → Files from phones go to: the download folder, in a folder named after each phone
+	The download folder, a folder per phone	The download folder, a folder per phone
+#. text in the Options window
 #. Options → Remote → Files and reach → Files from phones go to: the default, the download folder sorted into category folders as a download is
 	The download folder, by category	The download folder, by category
 #. tooltip (why a control is greyed) in a download's Properties window
@@ -5688,6 +6156,10 @@
 #. message or event log entry in the main window; text in the Add Metalink window (a Metalink's files to download); text in the Options window
 #. {error} = an error message (keep the braces as they are)
 	The file could not be read: {error}	The file could not be read: {error}
+#. text in ed2k.rs
+#. an eD2k download failed writing or reading its file on the disk; {error} = the system's reason
+#. {error} = an error message (keep the braces as they are)
+	the file couldn't be written: {error}	the file couldn't be written: {error}
 #. text in the Checksum window
 #. {algorithm} = a checksum algorithm such as "SHA-256" (keep the braces as they are)
 	The file does NOT match ({algorithm})	The file does NOT match ({algorithm})
@@ -5705,6 +6177,9 @@
 	The file types and settings you choose on the next pages.	The file types and settings you choose on the next pages.
 #. text in the download list (sizes, speeds, status)
 	The file types that are not listed in any other category	The file types that are not listed in any other category
+#. text in ed2k.rs
+#. an eD2k download failed: the finished file isn't the one its link names (its hash differs), and no part could be found wrong to download again
+	the file's eD2k hash isn't the link's	the file's eD2k hash isn't the link's
 #. text in the Checksum window
 #. tooltip of the box showing the checksum the file really has
 	The file's own checksum	The file's own checksum
@@ -5732,15 +6207,21 @@
 #. a check of Test browser integration: the browsers are set up, but the small helper program they start (dannexdownloadmanager-nmhost) is gone
 	The helper program the browsers start is missing	The helper program the browsers start is missing
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: why nothing matched: the index holds only what DDM has found so far ({torrents}: "12,345 torrents"); the DHT can't be asked for words
-	The index holds {torrents} found so far, and grows while DDM looks at the DHT. The DHT can't be asked for words, so DDM looks at more of it and shows new matches here as they come.	The index holds {torrents} found so far, and grows while DDM looks at the DHT. The DHT can't be asked for words, so DDM looks at more of it and shows new matches here as they come.
+#. Search: the look for torrents is off: what the index holds ({torrents} "12,345 torrents", found before) and what turning it on does
+	The index holds {torrents} found before; type to search them. Turn it on and DDM looks at the DHT for more, within the share set in Settings.	The index holds {torrents} found before; type to search them. Turn it on and DDM looks at the DHT for more, within the share set in Settings.
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the settings page: what the index on this computer holds: {torrents} ("12,345 torrents"), {size} its room on the disk ("35.20 MB")
+#. Search: why nothing matched: the index holds only what DDM has found so far ({torrents}: "12,345 torrents"); the DHT can't be asked for words
+	The index holds {torrents} found so far; the DHT can't be asked for words, so a search finds only what DDM has seen.	The index holds {torrents} found so far; the DHT can't be asked for words, so a search finds only what DDM has seen.
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page: what the index on this computer holds and the room left: {torrents} ("12,345 torrents"), {size} its room on the disk ("35.20 MB"), {max} its most ("256 MB"), {more} about how many more fit ("700,000")
 #. {size} = a file size such as "4.2 MB" (keep the braces as they are)
-	The index holds {torrents} in {size}.	The index holds {torrents} in {size}.
+	The index holds {torrents} in {size} of {max}: room for about {more} more. When it is full, dead and stale torrents make room first.	The index holds {torrents} in {size} of {max}: room for about {more} more. When it is full, dead and stale torrents make room first.
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the settings page, what to expect: the index starts empty and grows while it is on (a few hundred torrents an hour on a slow line); the DHT can't be asked for words, only for torrents by their hash
 	The index starts empty and grows while this is on: a few hundred torrents an hour on a slow line, more on a fast one. The DHT can't be asked for words, only for a torrent by its hash, so a search finds what DDM has seen so far.	The index starts empty and grows while this is on: a few hundred torrents an hour on a slow line, more on a fast one. The DHT can't be asked for words, only for a torrent by its hash, so a search finds what DDM has seen so far.
+#. checkbox in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page's checkbox: the Internet Archive's public search is asked too (films, music, books and programs there, all with torrents)
+	The Internet Archive (public domain and open works)	The Internet Archive (public domain and open works)
 #. text in the Options window
 #. Options → Remote, under the paired devices: the pairing's key is in the system's keychain, which can't be read now; {device} = the DDM's computer's name
 	The key paired with {device} is in the system's keychain, which can't be read now (locked).	The key paired with {device} is in the system's keychain, which can't be read now (locked).
@@ -5784,7 +6265,7 @@
 #. text in netwatch.rs
 #. the network as a whole (no adapter has an address); shown as {adapter} in "Stopped: {adapter} is not connected; it goes on when it is back"
 	the network	the network
-#. text in errors.rs; text in torrent downloads
+#. text in errors.rs; text in the settings; text in torrent downloads
 #. an error: the network adapter chosen in Options (a VPN's, usually) is off or gone; {adapter} its name
 	the network adapter {adapter} is not connected	the network adapter {adapter} is not connected
 #. message or event log entry in the main window
@@ -5889,6 +6370,12 @@
 #. text in network.rs
 #. "Why is it slow?" headline
 	The server limits each connection	The server limits each connection
+#. message or event log entry in the main window
+#. an eD2k server list (server.met) couldn't be fetched or read; {address} = its web address, {reason} = why
+	The server list at {address} couldn't be read: {reason}.	The server list at {address} couldn't be read: {reason}.
+#. text in the Options window
+#. Options → eD2k, after Update: the server list couldn't be fetched or read; {reason} = why
+	The server list couldn't be read: {reason}.	The server list couldn't be read: {reason}.
 #. text in network.rs
 #. "Why is it slow?" headline: the server doesn't split the file into parts (no ranges)
 	The server sends it over one connection	The server sends it over one connection
@@ -5910,6 +6397,9 @@
 #. text in the Subscriptions window (Tasks → Subscriptions...)
 #. {time} = a time of day (keep the braces as they are)
 	The site refused. Next try {time}.	The site refused. Next try {time}.
+#. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. in Download a post: the site shows this post only to people signed in; "Options → Sites Logins → Cookies for video sites" names the setting, "Try again" the button under it
+	The site shows this post only to people signed in. Sign in to it in your browser, choose that browser in Options → Sites Logins → Cookies for video sites, then click Try again.	The site shows this post only to people signed in. Sign in to it in your browser, choose that browser in Options → Sites Logins → Cookies for video sites, then click Try again.
 #. text in the Download video window
 #. the Download video window: the site asked for a sign-in although the browser's extension passed the page's cookies
 	The site wants you signed in, even with your browser's cookies for this page. Sign in to it in your browser, then try again.	The site wants you signed in, even with your browser's cookies for this page. Sign in to it in your browser, then try again.
@@ -5937,6 +6427,9 @@
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: the start page gave nothing
 	The start page could not be read.	The start page could not be read.
+#. text in errors.rs
+#. a video's or song's download failed: the server that gives the stream's key (which unlocks its pieces) refused DDM; DDM's button is the one the browser extension shows over the player
+	The stream's key was refused to DDM. Play it again in the browser and use DDM's button over the player: the page hands its key over.	The stream's key was refused to DDM. Play it again in the browser and use DDM's button over the player: the page hands its key over.
 #. text in crashui.rs
 #. crash report window: the symbols couldn't be downloaded; the report still works
 	The symbols couldn't be fetched: some lines of the report show addresses instead of names (the developers can still read them).	The symbols couldn't be fetched: some lines of the report show addresses instead of names (the developers can still read them).
@@ -5996,6 +6489,9 @@
 #. {version} = a version number (keep the braces as they are)
 	The update to {to} didn't finish. You still have {version}.	The update to {to} didn't finish. You still have {version}.
 #. text in the Download video window
+#. Download video: a time typed in From or To is past the video's end; {length} = the video's length (1:02:03)
+	The video is only {length} long.	The video is only {length} long.
+#. text in the Download video window
 #. the Download video window, the browser's quality menu and a video's download: the video's page answered "not found" (it was removed, or it was a page that works only once)
 	The video's page is gone (it answered "not found"). Open it again in your browser and use the Download video button over the video.	The video's page is gone (it answered "not found"). Open it again in your browser and use the Download video button over the video.
 #. text in errors.rs
@@ -6028,9 +6524,17 @@
 #. progress window's When done tab: a note above the checkboxes it greys while "Show the Download complete window" is ticked
 	These apply only while "Show the Download complete window" is off	These apply only while "Show the Download complete window" is off
 #. text in a dialog box
-	This address is already in the list of downloads:	This address is already in the list of downloads:
+#. Duplicate download link: under the address added again; {name} is the file the download already in the list has
+#. {name} = a file name (keep the braces as they are)
+	This address is already in the list of downloads, as {name}. Choose what to do, or press Cancel to leave this one out.	This address is already in the list of downloads, as {name}. Choose what to do, or press Cancel to leave this one out.
 #. text in the Subscriptions window (Tasks → Subscriptions...)
 	This address no longer works. Edit or remove it.	This address no longer works. Edit or remove it.
+#. text in a dialog box
+#. Preview of a ZIP before it downloads: an archive in several parts (.z01, .z02...)
+	This archive is in several parts: its list of files is in the last part.	This archive is in several parts: its list of files is in the last part.
+#. text in a dialog box
+#. Preview of a ZIP before it downloads: its list of files is too large to show
+	This archive's list of files is too large to show.	This archive's list of files is too large to show.
 #. message or event log entry in the main window
 #. in the empty download list, under its title
 	This category or queue holds no downloads yet.	This category or queue holds no downloads yet.
@@ -6066,6 +6570,9 @@
 #. tooltip of the speed graph in a download's progress window
 	This download's speed over the last two minutes	This download's speed over the last two minutes
 #. message or event log entry in the main window
+#. an eD2k link handed to DDM can't be used; {reason} = why
+	This eD2k link can't be used: {reason}.	This eD2k link can't be used: {reason}.
+#. message or event log entry in the main window
 #. {error} is why, in English (a file that isn't a theme or a colour scheme, a colour missing)
 #. {error} = an error message (keep the braces as they are)
 	This file can't be used as a theme: {error}	This file can't be used as a theme: {error}
@@ -6075,12 +6582,18 @@
 #. text in after.rs
 #. why a file couldn't be converted to MP3 or M4A: it holds no sound
 	This file has no sound	This file has no sound
+#. text in a dialog box
+#. Preview of a ZIP: tooltip on a file a password opens
+	This file is protected by a password	This file is protected by a password
 #. text in remote.rs
 #. remote control page (on a phone): the file chosen is too large for a .torrent file
 	This file is too large to be a torrent.	This file is too large to be a torrent.
 #. text in after.rs
 #. why a file couldn't be converted: it isn't a video or sound file ffmpeg reads (damaged, or another kind)
 	This file isn't a video or sound file DDM can read	This file isn't a video or sound file DDM can read
+#. text in a dialog box
+#. Preview of a ZIP before it downloads: what the server sent isn't a ZIP archive
+	This file isn't a ZIP archive, or it is damaged: its list of files can't be read.	This file isn't a ZIP archive, or it is damaged: its list of files can't be read.
 #. text in a dialog box
 	This folder does not exist:	This folder does not exist:
 #. message or event log entry in the main window
@@ -6129,8 +6642,9 @@
 #. text in a download's progress window
 #. reason shown on the Rename box when the entered name is a reserved device name on Windows (CON, NUL, COM1…)
 	This name is reserved by Windows	This name is reserved by Windows
-#. tooltip (why a control is greyed) in the Download video window
+#. tooltip (why a control is greyed) in the Download video window; text in the Download video window
 #. why "Put them into the video" is greyed: the video converter (a free helper program, offered above) is not installed
+#. why From / To are greyed in Download video: cutting a part needs the video converter (a free helper program DDM gets by itself)
 	This needs the video converter	This needs the video converter
 #. text in the Options window
 #. Options → Accounts: a portable copy (it writes nothing outside its folder) keeps the sign-ins in its own settings, encrypted so that only this Windows account can read them
@@ -6138,6 +6652,9 @@
 #. text in the Options window
 #. Options → Accounts: a portable copy (it writes nothing outside its folder) keeps the sign-ins in its own settings folder, which only the user's account may read
 	This portable copy keeps sign-ins and passwords in its own settings, which only you can read.	This portable copy keeps sign-ins and passwords in its own settings, which only you can read.
+#. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. in Download a post: the site shows this post only to people signed in (what to do is said below)
+	This post needs signing in	This post needs signing in
 #. text in errors.rs
 #. error: a program chosen as yt-dlp or ffmpeg didn't answer as one; {name} = yt-dlp or ffmpeg
 #. {name} = a file name (keep the braces as they are)
@@ -6145,6 +6662,9 @@
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. Update now failed (headline): the new version's release lacks this copy's file
 	This release has no file for your copy of DDM.	This release has no file for your copy of DDM.
+#. text in a dialog box
+#. Preview of a ZIP before it downloads: the server can't send part of the file
+	This server only sends the whole file, so the archive's list of files can't be read before it downloads.	This server only sends the whole file, so the archive's list of files can't be read before it downloads.
 #. text in errors.rs
 #. why a download failed: the site's bot check (Cloudflare) lets browsers through, not programs. Alt+click: the link clicked with the Alt key held, which leaves the download to the browser
 	this site lets only browsers through; Alt+click the link	this site lets only browsers through; Alt+click the link
@@ -6178,6 +6698,9 @@
 #. the Download video window: the page's video is copy-protected
 	This video is protected (DRM): no tool can save it.	This video is protected (DRM): no tool can save it.
 #. text in the Download video window
+#. why From / To are greyed in Download video: this stream (read by DDM itself) is saved whole
+	This video is saved whole	This video is saved whole
+#. text in the Download video window
 #. the Download video window and the browser's quality menu: the site says only that the video isn't available
 	This video isn't available (removed, private or blocked where you are).	This video isn't available (removed, private or blocked where you are).
 #. text in the Download video window
@@ -6202,6 +6725,9 @@
 #. text in whereis.rs
 #. where a download's server is, when a proxy carries it: {country} is the proxy's country
 	through a proxy in {country}	through a proxy in {country}
+#. text in phones.rs
+#. how a file comes from a phone away from home: through a relay server that only passes encrypted data along
+	through a relay	through a relay
 #. text in a download's Properties window
 #. File Properties: a check box beside the login, ticked when the download goes through the user's debrid account; {service} the service, "Real-Debrid". Unticked: downloaded directly
 	Through {service}	Through {service}
@@ -6245,12 +6771,20 @@
 	Timor-Leste	Timor-Leste
 #. text in the Subscriptions window (Tasks → Subscriptions...)
 	Title	Title
+#. text in the Download video window
+#. Download video: label between the part's start time and its end time (From 1:00 To 2:30)
+	To	To
 #. text in the Scheduler window
 #. Scheduler → Data plan: between the two times of the cheap hours (from … to …)
 	to	to
 #. text in unix.rs
 #. Linux, after a missing library's name: {command} = the terminal command that installs it ("sudo apt install libxkbcommon-x11-0"), left as it is
 	To install what's missing: {command}	To install what's missing: {command}
+#. text in the Download video window
+	To isn't a time: type it as h:mm:ss, m:ss or seconds.	To isn't a time: type it as h:mm:ss, m:ss or seconds.
+#. text in the Download video window
+#. Download video: the part's end time (To) is not after its start time (From)
+	To must come after From.	To must come after From.
 #. text in the Batch download window
 	To:	To:
 #. text in the Scheduler window; text in the Statistics window (Downloads → Statistics)
@@ -6305,6 +6839,9 @@
 #. the kind of file the Open dialog lists
 #. title of the separate window listing a torrent's files
 	Torrent files	Torrent files
+#. window title in a dialog box
+#. window title: a paired phone asks this computer to turn torrent search on
+	Torrent search	Torrent search
 #. window title in the Add torrent window
 	Torrent settings	Torrent settings
 #. text in torrent downloads
@@ -6320,7 +6857,10 @@
 	torrents could not start: {error}	torrents could not start: {error}
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the empty view while the index is still empty: what happens next
-	Torrents found on the DHT come into the index as DDM finds them. Type a search to look in what it has found.	Torrents found on the DHT come into the index as DDM finds them. Type a search to look in what it has found.
+	Torrents found on the DHT come into the index as DDM finds them, a few hundred an hour on a slow line. Type a search to look in what it has found.	Torrents found on the DHT come into the index as DDM finds them, a few hundred an hour on a slow line. Type a search to look in what it has found.
+#. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. the Dannex Player's Subtitles and Sound track menus: a track without a name or a language, with its number after ("Track 2")
+	Track	Track
 #. text in a download's progress window
 #. column title: a server that lists the peers
 	Tracker	Tracker
@@ -6336,8 +6876,9 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Trinidad and Tobago	Trinidad and Tobago
-#. button in the Options window; button in the Download video window; text in the Help menu's windows (About, updates, shortcuts, Tell a friend); text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
+#. button in the Options window; text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...); button in the Download video window; text in the Help menu's windows (About, updates, shortcuts, Tell a friend); text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
 #. Options → Remote → Pair with DDM: button: start pairing again
+#. button in Download a post: look the post up again (after signing in, say)
 #. button in Download video: try at once to get what it needs for videos (it was offline)
 #. button: try the update again after it failed
 #. button of the Dannex Player window: install it again after a failure
@@ -6358,6 +6899,15 @@
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. Update now failed: what to do (under the headline)
 	Try again: the download resumes.	Try again: the download resumes.
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: nothing matched: what to try
+	Try fewer or shorter words, or another spelling; a magnet link finds its torrent at once.	Try fewer or shorter words, or another spelling; a magnet link finds its torrent at once.
+#. text in library.rs
+#. Library: under its title when nothing matches
+	Try other words, or All in the filter.	Try other words, or All in the filter.
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: nothing matched with filters on: what to try
+	Try without the filters, with fewer or shorter words, or another spelling.	Try without the filters, with fewer or shorter words, or another spelling.
 #. text in the Scheduler window
 #. Tuesday, as short as a calendar's column head (two letters in English)
 	Tu	Tu
@@ -6366,7 +6916,8 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Tunisia	Tunisia
-#. text in the Add torrent window
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. Search: a tag in the details pane: a language the torrent's name says it has
 	Turkish	Turkish
 #. text in countries.rs
 #. a country's name (where a download's server is)
@@ -6374,6 +6925,9 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Turks and Caicos Islands	Turks and Caicos Islands
+#. text in a dialog box
+#. before sending to a phone while the remote control is off: what the button does; {device} = the phone's name
+	Turn it on to send to {device}.	Turn it on to send to {device}.
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the tray icon's menu
 #. Search: the settings page's button: stops looking for torrents in the background
 #. verb: turn the Speed Limiter off
@@ -6383,7 +6937,10 @@
 	Turn off computer	Turn off computer
 #. button in a dialog box
 	Turn off now	Turn off now
-#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the tray icon's menu
+#. button in a dialog box; text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the tray icon's menu
+#. the notice of a phone asking for torrent search: button: turns it on
+#. Search: the button that turns the look for torrents on (from the empty view)
+#. Search: the button that turns the look for torrents on (nothing found while it is off)
 #. Search: the settings page's button: starts looking for torrents in the background
 #. verb: turn the Speed Limiter on
 	Turn on	Turn on
@@ -6396,6 +6953,9 @@
 #. text in extension.rs
 #. step 4 of turning on the Safari extension; the quoted switch name is what Safari's settings show in this language: use Apple's own words for it, or keep the English name when unsure
 	Turn on "Show features for web developers".	Turn on "Show features for web developers".
+#. text in a dialog box
+#. before sending to a phone while the remote control is off: button: turn the remote control on, then send
+	Turn on and send	Turn on and send
 #. tooltip (why a control is greyed) in the Options window
 #. why Options → Remote → Pair with DDM... is greyed; keep "LAN Boost" as it is
 	Turn on LAN Boost first.	Turn on LAN Boost first.
@@ -6413,6 +6973,12 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Tuvalu	Tuvalu
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: a tag in the details pane: the torrent was recorded from television
+	TV recording	TV recording
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: a tag in the details pane: the torrent has two soundtracks in two languages
+	Two languages	Two languages
 #. text in the Site grabber window (Tasks → Run site grabber); text in the Add torrent window
 #. column title: Site grabber: a file's type (its extension: JPG, PDF…)
 #. column title in Add torrent's file list: what each file is (an episode, a sample, subtitles...)
@@ -6424,11 +6990,13 @@
 #. why Batch download's OK is greyed
 	Type a letter in From and in To	Type a letter in From and in To
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the empty view before a search is typed
 	Type a name to search	Type a name to search
 #. text in the Batch download window
 #. why Batch download's OK is greyed
 	Type a number in From and in To	Type a number in From and in To
+#. tooltip (why a control is greyed) in the Options window
+#. why "Also from other devices on the local network" is greyed: it needs a secret
+	Type a secret first.	Type a secret first.
 #. text in the settings
 #. Options → DNS: no server address was typed
 	Type at least one server address.	Type at least one server address.
@@ -6444,6 +7012,9 @@
 #. text in the Scheduler window
 #. why OK is greyed when naming a new queue
 	Type the queue's name	Type the queue's name
+#. tooltip (why a control is greyed) in the Download video window
+#. why "Exact cut (slower)" is greyed: From / To still take the whole video
+	Type the times of a part first	Type the times of a part first
 #. text in the Options window
 #. Options → Add an account: waiting while the user types the code at the service's page; {page} its address, {time} minutes:seconds left
 #. {time} = a time of day (keep the braces as they are)
@@ -6505,9 +7076,20 @@
 #. text in playlistdlg.rs
 #. a quality in Download video for a whole playlist: each video at this height or the nearest below; {height} is a number (1080)
 	Up to {height}p	Up to {height}p
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: status line: the search's share of the connection; {rate} "16 KB/s"
+#. {rate} = a speed such as "1.2 MB/sec" (keep the braces as they are)
+	up to {rate}	up to {rate}
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: status line: the search's share of the connection grew while no download runs; {rate} "64 KB/s"
+#. {rate} = a speed such as "1.2 MB/sec" (keep the braces as they are)
+	up to {rate} while the line is idle	up to {rate} while the line is idle
 #. text in the Subscriptions window (Tasks → Subscriptions...)
 #. Subscriptions window, State column: a live stream not over, or a premiere to come
 	Upcoming	Upcoming
+#. button in the Options window
+#. button: fetch the server list (server.met) at the address typed and add its servers
+	Update	Update
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. button: download and install the new version, then restart
 	Update now	Update now
@@ -6517,6 +7099,9 @@
 #. text in the What's new note a new version shows once after an update
 #. under the headline of What's new (shown once after an update); {from} the version it replaced, like "2.0.1"
 	Updated from {from}	Updated from {from}
+#. text in the Options window
+#. Options → eD2k: label before the upload limit for every eD2k upload together
+	Upload limit (KB/s, 0 = share nothing):	Upload limit (KB/s, 0 = share nothing):
 #. text in a dialog box; text in the Download video window
 	URL	URL
 #. text in countries.rs
@@ -6578,6 +7163,10 @@
 #. text in rssdlg.rs
 #. RSS feeds window, Download rules: the rule is on
 	Use this rule	Use this rule
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page's checkbox: the search's share of the connection grows while no download runs (up to {n} times the share set) and falls back when one starts
+#. {n} = a number (keep the braces as they are)
+	Use up to {n} times as much while the line is idle	Use up to {n} times as much while the line is idle
 #. text in the Add torrent window
 #. Torrent settings: uTP, the protocol most torrent programs prefer (it yields to your other traffic), besides TCP
 	Use uTP too (it yields to your other traffic)	Use uTP too (it yields to your other traffic)
@@ -6643,8 +7232,9 @@
 #. heading over one version's notes when What's new shows several versions; {version} like "2.0.1", {date} its release date like "2026-11-28"
 #. {version} = a version number (keep the braces as they are)
 	Version {version} ({date})	Version {version} ({date})
-#. text in the download list (sizes, speeds, status); text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Site grabber window (Tasks → Run site grabber); text in the Subscriptions window (Tasks → Subscriptions...); text in the Add torrent window; text in the Link grabber window
+#. text in the download list (sizes, speeds, status); text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...); text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Site grabber window (Tasks → Run site grabber); text in the Subscriptions window (Tasks → Subscriptions...); text in the Add torrent window; text in the Link grabber window
 #. category name: video files
+#. in Download a post's list: the item is a video
 #. Search: a torrent's type (mostly video files); also a choice of the Type filter
 #. Site grabber: a file type to collect
 #. a subscription's settings, Format: the videos themselves
@@ -6654,7 +7244,11 @@
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: what the All video template collects
 	Video files (MP4, MKV, WebM and more) on the pages up to two links from the start page.	Video files (MP4, MKV, WebM and more) on the pages up to two links from the start page.
-#. text in playlistdlg.rs; text in the Subscriptions window (Tasks → Subscriptions...)
+#. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. in Download a post, before the quality its videos are downloaded in
+	Video quality	Video quality
+#. text in library.rs; text in playlistdlg.rs; text in the Subscriptions window (Tasks → Subscriptions...)
+#. Library: the filter's choice and heading of the short videos that aren't films (music videos, clips from video sites)
 #. what a screen reader calls the list of a playlist's videos
 	Videos	Videos
 #. message or event log entry in the main window
@@ -6744,9 +7338,9 @@
 #. Options → Remote → Pair a device: how long the code stays valid; {time} = minutes:seconds ("9:58")
 #. {time} = a time of day (keep the braces as they are)
 	Waiting for the device. The code works for {time}.	Waiting for the device. The code works for {time}.
-#. text in the Options window
-#. Options → Remote → Files and reach: a file sent waits for the phone to take it (it is away, or its app is closed)
-	waiting for the phone	waiting for the phone
+#. text in a dialog box
+#. Download File Info: why Preview is greyed while the address is asked
+	Waiting for the server's answer	Waiting for the server's answer
 #. text in the Subscriptions window (Tasks → Subscriptions...)
 #. Subscriptions window: a check waits for the video tools DDM is getting
 	Waiting for the video tools	Waiting for the video tools
@@ -6756,11 +7350,20 @@
 #. Check for updates: the system's password prompt is open for the update
 #. the trailing ... means it is still going on: keep it
 	Waiting for your password...	Waiting for your password...
+#. text in phones.rs
+#. a file sent to a phone waits for it (it is away, or DDM is closed on it); {device} = the phone's name
+	Waiting for {device}	Waiting for {device}
+#. text in phones.rs
+#. a file from a phone: it was announced but its first bytes haven't come yet; {device} = the phone's name
+	Waiting for {device} to start	Waiting for {device} to start
 #. text in a dialog box; text in the Options window
 #. the pairing prompt: Pair was clicked here; waiting for the other computer's click; {device} = its name
 #. Options → Remote → Pair with DDM: Pair was clicked here; waiting for the other computer's click; {device} = its name
 #. the trailing ... means it is still going on: keep it
 	Waiting for {device}...	Waiting for {device}...
+#. text in a download's progress window
+#. an eD2k source's state: DDM waits in that client's upload queue; {rank} = its place in the queue (1 is next)
+	Waiting in its queue: #{rank}	Waiting in its queue: #{rank}
 #. text in after.rs
 #. a download's status in the list: its conversion waits for the one before it
 	Waiting to convert	Waiting to convert
@@ -6811,8 +7414,9 @@
 #. text in the Scheduler window
 #. Wednesday, as short as a calendar's column head (two letters in English)
 	We	We
-#. value in a column's filter list in the download list
+#. value in a column's filter list in the download list; text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. where a download comes from: Web (web or FTP server) or Torrent (BitTorrent)
+#. Search: a tag in the details pane: the torrent was made from a streaming service on the web
 	Web	Web
 #. text in the Link grabber window
 #. Link grabber, in a link's Size column: the link leads to a web page, not a file
@@ -6831,6 +7435,9 @@
 #. text in the Options window
 #. Options → Archives: a label before the list of where extracted files go
 	What an archive holds goes:	What an archive holds goes:
+#. message or event log entry in the main window
+#. the Phones view's heading: every file the phones sent this computer, newest first
+	What the phones sent	What the phones sent
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber, third page's heading
 	What to explore and collect	What to explore and collect
@@ -6919,6 +7526,9 @@
 #. text in the Add torrent window
 #. Torrent settings, under "Use the proxy"
 	With it, incoming connections, the DHT and local peers are off.	With it, incoming connections, the DHT and local peers are off.
+#. text in the Options window
+#. Options → Remote → aria2 programs, at the bottom: why a secret matters
+	Without a secret, web pages could send downloads too: only programs on this computer and browser add-ons are let in then.	Without a secret, web pages could send downloads too: only programs on this computer and browser add-ons are let in then.
 #. text in rssdlg.rs
 #. RSS feeds window, Download rules: under the boxes; | separates alternatives, * and ? are wildcards, 1x2 is season 1 episode 2
 	Words: all of them; | between alternatives; * and ?. Episodes: 1x2;1x5-8;2x1-. Each episode once.	Words: all of them; | between alternatives; * and ?. Episodes: 1x2;1x5-8;2x1-. Each episode once.
@@ -6994,6 +7604,9 @@
 #. Video helpers: {path} = the program the person chose, {version} = its version
 #. {version} = a version number (keep the braces as they are)
 	Your own program: {path} ({version})	Your own program: {path} ({version})
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page: how to add a Torznab indexer the person runs (Jackett's "Copy Torznab Feed", Prowlarr's feed address) with its API key
+	Your own Torznab indexer (Jackett, Prowlarr): its feed's address and its API key, as Jackett's “Copy Torznab Feed” gives them.	Your own Torznab indexer (Jackett, Prowlarr): its feed's address and its API key, as Jackett's “Copy Torznab Feed” gives them.
 #. text in the theme picker (View → Theme → Choose a theme...)
 #. theme picker: a label before the box where an accent colour is typed (#rrggbb)
 	Your own:	Your own:
@@ -7066,6 +7679,16 @@
 #. text in a dialog box
 #. the pairing prompt: another computer's DDM asks to pair with this one, to share downloads (LAN Boost); {device} = its name; keep DDM and LAN Boost as they are
 	{device} asks to pair with this DDM (LAN Boost).	{device} asks to pair with this DDM (LAN Boost).
+#. text in a dialog box
+#. a paired phone asks this computer to turn torrent search on; {device} = the phone's name
+	{device} asks to turn on torrent search. DDM then looks at the DHT for torrents in the background, within the share set in Search's settings.	{device} asks to turn on torrent search. DDM then looks at the DHT for torrents in the background, within the share set in Search's settings.
+#. text in phones.rs
+#. a file from a phone stalled before its first byte; {device} = the phone's name
+	{device} hasn't started sending yet.	{device} hasn't started sending yet.
+#. text in a dialog box
+#. before sending to a phone that isn't reachable; {device} = its name, {time} = when it was last seen
+#. {time} = a time of day (keep the braces as they are)
+	{device} is away since {time}.	{device} is away since {time}.
 #. text in the Options window
 #. Options → Remote, under the paired devices: the selected DDM was heard at {address} but refuses DDM's connection; the fix is on that computer; "Windows Defender Firewall" and the network kinds as Windows names them
 	{device} is on the network ({address}) but doesn't answer: on {device}, let Dannex Download Manager through Windows Defender Firewall on private networks (public ones too, for a cable straight between the computers). A router's guest network keeps devices apart too.	{device} is on the network ({address}) but doesn't answer: on {device}, let Dannex Download Manager through Windows Defender Firewall on private networks (public ones too, for a cable straight between the computers). A router's guest network keeps devices apart too.
@@ -7086,9 +7709,15 @@
 #. the pairing prompt: the other computer clicked Pair already; {device} = its name
 #. Options → Remote → Pair with DDM: the other computer clicked Pair already; {device} = its name
 	{device} is ready.	{device} is ready.
+#. message or event log entry in the main window
+#. a notification's title when a paired phone starts sending a file; {device} = the phone's name
+	{device} is sending you a file	{device} is sending you a file
 #. text in the Options window
 #. Options → Remote, under the paired devices: the selected DDM isn't found on any network this computer is on; {device} = its computer's name
 	{device} isn't on a network this computer is on now: it may be off, asleep or away. DDM finds it again as soon as it is.	{device} isn't on a network this computer is on now: it may be off, asleep or away. DDM finds it again as soon as it is.
+#. text in phones.rs
+#. why a file from a phone away from home stalled; {device} = the phone's name
+	{device} may have lost its connection or changed network (Wi-Fi to mobile data), or DDM is asleep on it.	{device} may have lost its connection or changed network (Wi-Fi to mobile data), or DDM is asleep on it.
 #. text in the Options window
 #. Options → Remote, under the paired devices: the other DDM removed this one; {device} = its computer's name; "Remove" and "Pair with DDM..." are this page's buttons
 #. the trailing ... means it is still going on: keep it
@@ -7097,15 +7726,26 @@
 #. a notification's title when a paired phone sent a file; {device} = the phone's name
 	{device} sent you a file	{device} sent you a file
 #. text in a dialog box
-#. a paired phone sent this computer a file; {device} = the phone's name, {file} = the file's name
-	{device} sent you {file}.	{device} sent you {file}.
+#. every file sent together from a phone is saved; {device} = the phone's name, {folder} = the folder they are in
+	{device} sent you these files. Saved in {folder}	{device} sent you these files. Saved in {folder}
 #. text in the Options window
 #. Options → Remote → Pair with DDM: compare the code shown with the other computer's; {device} = its name
 	{device} shows this code too:	{device} shows this code too:
+#. text in phones.rs
+#. DDM asks before taking a file from a phone; {device} = the phone's name, {file} = its name, {size} = its size
+#. {size} = a file size such as "4.2 MB" (keep the braces as they are)
+	{device} wants to send you {file} ({size}).	{device} wants to send you {file} ({size}).
+#. text in phones.rs
+#. why a file from a phone on the same network stalled; {device} = the phone's name
+	{device}'s screen may be off or DDM asleep on it, or it left the Wi-Fi or is out of range.	{device}'s screen may be off or DDM asleep on it, or it left the Wi-Fi or is out of range.
 #. text in the Options window
 #. Options → Remote → Files and reach: a phone whose files go where the choice above says; {device} = its name
 	{device}: as above	{device}: as above
-#. text in remote.rs
+#. text in a dialog box
+#. the window of files sent together from a phone; {done} = how many are saved, {files} = how many in all, {file} = the one shown
+	{done} of {files} files — {file}	{done} of {files} files — {file}
+#. text in phones.rs; text in remote.rs
+#. how much of a file came; {done} and {size} are sizes ("1.20 MB of 7.50 MB")
 #. remote control page (on a phone): progress; {done} and {size} are sizes ("1.2 MB of 7.5 MB")
 #. {size} = a file size such as "4.2 MB" (keep the braces as they are)
 	{done} of {size}	{done} of {size}
@@ -7123,6 +7763,13 @@
 #. a kind of file, by its extension: {ext} = "ZIP", "PDF"…
 	{ext} File	{ext} File
 #. message or event log entry in the main window
+#. a notification's text when a paired phone starts sending several files at once; {files} = how many
+	{files} files	{files} files
+#. text in a dialog box
+#. Preview of a ZIP's summary line: {files} "12 files", {folders} "3 folders", {size} unpacked, {packed} the archive's own size
+#. {size} = a file size such as "4.2 MB" (keep the braces as they are)
+	{files} in {folders}, {size} unpacked ({packed} to download)	{files} in {folders}, {size} unpacked ({packed} to download)
+#. message or event log entry in the main window
 #. {error} = an error message (keep the braces as they are)
 	{file} could not be deleted from the disk: {error}	{file} could not be deleted from the disk: {error}
 #. text in a dialog box
@@ -7130,6 +7777,9 @@
 	{file} could not be opened: {error}	{file} could not be opened: {error}
 #. text in the Checksum window
 	{file} could not be read to check it	{file} could not be read to check it
+#. message or event log entry in the main window
+#. the Phones view: a file and the phone it comes from; {file} = its name, {device} = the phone's name
+	{file} from {device}	{file} from {device}
 #. text in the Add Metalink window (a Metalink's files to download)
 #. why a Metalink can't be used: one of its files has no address DDM downloads from; {file} = that file's name
 	{file} in the Metalink has no HTTP, HTTPS or FTP address	{file} in the Metalink has no HTTP, HTTPS or FTP address
@@ -7172,6 +7822,9 @@
 #. text in the Subscriptions window (Tasks → Subscriptions...)
 #. Subscriptions window: when the selected subscription was checked, and when it will be next; {items} is "12 items", {last} and {next} a time of day (14:30) or a day
 	{items} · checked {last} · next {next}	{items} · checked {last} · next {next}
+#. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. {size} = a file size such as "4.2 MB" (keep the braces as they are)
+	{kind}, {size}	{kind}, {size}
 #. text in the Download video window
 #. in the Subtitles list of Download video: {language} = a language's name; the site made these subtitles automatically (speech recognition)
 	{language}, automatic	{language}, automatic
@@ -7233,8 +7886,9 @@
 #. Download complete: how many other downloads finished, whose boxes wait behind this one
 #. {n} = a number (keep the braces as they are)
 	{n} more download complete	{n} more download complete
-#. text in playlistdlg.rs; text in the Site grabber window (Tasks → Run site grabber)
+#. text in playlistdlg.rs; text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...); text in the Site grabber window (Tasks → Run site grabber)
 #. in Download video for a playlist: how many videos are ticked, of how many
+#. in Download a post: how many of its photos and videos are ticked, of how many
 #. Site grabber: how many files are ticked, of how many found
 #. {n} = a number (keep the braces as they are)
 	{n} of {total} chosen	{n} of {total} chosen
@@ -7248,6 +7902,9 @@
 #. text in the Statistics window (Downloads → Statistics)
 #. Statistics, in a tooltip: {percent} = a site's or a kind of file's share, like "12.5%"
 	{percent} of everything downloaded	{percent} of everything downloaded
+#. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
+#. in Download a post: the post's name ("NASA - Webb's new picture"), then what it holds ("3 photos, 1 video")
+	{post}: {what}	{post}: {what}
 #. text in errors.rs
 	{problem} ({cause})	{problem} ({cause})
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
@@ -7256,6 +7913,12 @@
 #. text in the Add torrent window
 #. Add torrent: what is ticked, then the free space on the drive it goes to; {selected} = "Selected: 3 files, 4.20 GB", {free} = a size
 	{selected}  ·  {free} free	{selected}  ·  {free} free
+#. text in ed2k.rs
+#. File Properties → Server: the eD2k server DDM is logged in to, with a "low ID" (other clients can't connect to DDM); {server} = its name and address
+	{server}, low ID	{server}, low ID
+#. text in ed2k.rs
+#. File Properties → Server, for an eD2k download: {server} = the eD2k server (or that there is none); {sources} = the clients known to have the file; {peers} = how many DDM is connected to now
+	{server}; {sources} sources, {peers} connected	{server}; {sources} sources, {peers} connected
 #. text in errors.rs
 #. a debrid service's error: too many requests; DDM waits and retries
 	{service} asks to slow down; DDM will try again in a minute	{service} asks to slow down; DDM will try again in a minute
@@ -7338,11 +8001,15 @@
 #. text in errors.rs
 #. {size} = a file size such as "4.2 MB" (keep the braces as they are)
 	{size} is too big for this {file_system} drive (files up to 4 GB)	{size} is too big for this {file_system} drive (files up to 4 GB)
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the details pane: a torrent's swarm and when it was checked; {swarm} "12 seeds, 40 peers", {when} "5 min ago"
+	{swarm}, checked {when}	{swarm}, checked {when}
 #. text in the download list (sizes, speeds, status)
 #. {s} = seconds (keep the braces as they are)
 	{s} sec	{s} sec
-#. text in library.rs; text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
+#. text in library.rs; text in phones.rs; text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. Library: how much of a video is left to watch; {time} is "23 min" or "1 h 5 min"
+#. how long a file from a phone still takes at its speed; {time} = "12 sec", "1 min 22 sec"
 #. time until the update's download ends; {time} like "1 min 22 sec"
 #. {time} = a time of day (keep the braces as they are)
 	{time} left	{time} left
@@ -7360,8 +8027,12 @@
 #. {error} = an error message (keep the braces as they are)
 	{title}: not added: {error}	{title}: not added: {error}
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the empty view: how many torrents can be searched now; {torrents} "12,345 torrents"
-	{torrents} on this computer.	{torrents} on this computer.
+#. Search: how the index grows: {torrents} "12,345 torrents" found so far, {rate} "640 found an hour"
+#. {rate} = a speed such as "1.2 MB/sec" (keep the braces as they are)
+	{torrents} on this computer so far, {rate}.	{torrents} on this computer so far, {rate}.
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: how many torrents the index holds; {torrents} "12,345 torrents"
+	{torrents} on this computer so far.	{torrents} on this computer so far.
 #. text in the Scheduler window
 #. Scheduler → Data plan: this month's total against its cap, "12.4 GB of 20 GB"
 	{used} of {limit}	{used} of {limit}
@@ -7371,6 +8042,9 @@
 #. text in gallerydlg.rs
 #. {error} = an error message (keep the braces as they are)
 	{what} could not be installed: {error}	{what} could not be installed: {error}
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the index is empty and the look for torrents waits; {why} the reason ("Waiting while downloads run")
+	{why}. Torrents come into the index once it goes on.	{why}. Torrents come into the index once it goes on.
 #. text in the download list (sizes, speeds, status)
 #. a size that is only an estimate (a video sized from its bitrate and length, before it downloads), e.g. "~1.20 GB"; {size} is the size with its unit
 #. {size} = a file size such as "4.2 MB" (keep the braces as they are)
@@ -8034,6 +8708,7 @@ menu	&Keyboard shortcuts	&Keyboard shortcuts
 #. the trailing ... means it opens a window: keep it
 menu	&Language...	&Language...
 #. menu command in the main window
+#. the drop target's menu → Size: its size on the screen
 #. View → Font: the download list's text larger, its rows taller
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 menu	&Large	&Large
@@ -8050,6 +8725,10 @@ menu	&Link grabber...	&Link grabber...
 #. the Search node's right-click menu: DDM looks at the DHT for torrents in the background (ticked while it does)
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 menu	&Look for torrents in the background	&Look for torrents in the background
+#. menu command in the main window
+#. the drop target's menu → Size: its size on the screen
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+menu	&Medium	&Medium
 #. menu command in the main window
 #. View → Font: the download list's text at the theme's own size (the default)
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
@@ -8106,11 +8785,16 @@ menu	&Scheduler and queues	&Scheduler and queues
 #. Quick select: a submenu of the series' seasons, to choose one
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 menu	&Season	&Season
+#. menu command in the main window
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#. the trailing ... means it opens a window: keep it
+menu	&Settings...	&Settings...
 #. menu command in a download's progress window
 #. right-click menu of a download window's tab row: bring back the tabs taken off with "Hide tab"
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 menu	&Show hidden tabs	&Show hidden tabs
 #. menu command in the main window
+#. the drop target's menu → Size: its size on the screen
 #. View → Font: the download list's text smaller than the theme's
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 menu	&Small	&Small
@@ -8384,8 +9068,8 @@ menu	High contrast	High contrast
 #. View → Draw with: a greyed note under "… didn't start here"; why: another error, written in DDM's log
 menu	It couldn't start: the log says why	It couldn't start: the log says why
 #. menu command in the main window
-#. View → Draw with: a greyed note under "… didn't start here"; why: the window stayed empty, so DDM started again with OpenGL
-menu	Its first frame didn't show within 10 seconds	Its first frame didn't show within 10 seconds
+#. View → Draw with: a greyed note under "… didn't start here"; why: the window stayed empty (10 seconds, longer while the computer was very busy), so DDM started again with OpenGL
+menu	Its first frame didn't show in time	Its first frame didn't show in time
 #. menu command in the main window
 #. View → Draw with: a greyed note under "… didn't start here"; why: DDM crashed or was closed while starting with it
 menu	Its last start ended before its first frame	Its last start ended before its first frame
@@ -8470,6 +9154,10 @@ menu	options:pair	options:pair
 #. Send to: choose a folder on this computer (a shared folder, a USB drive…)
 #. the trailing ... means it opens a window: keep it
 menu	Other folder...	Other folder...
+#. menu command in the main window
+#. the Phones node's right-click menu: opens Options → Remote's pairing window
+#. the trailing ... means it opens a window: keep it
+menu	Pair a phone...	Pair a phone...
 #. menu command in the main window
 #. Send to: the phones paired with DDM (Options → Remote), whose page offers the file to save
 menu	Phone	Phone
@@ -8577,6 +9265,9 @@ menu	Show progress on the &taskbar button	Show progress on the &taskbar button
 #. View → Toolbar: a check item; each button's name shown with its icon (off: icons only, each named by its tooltip)
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 menu	Show text &labels	Show text &labels
+#. menu command in the main window
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+menu	Si&ze	Si&ze
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 menu	Speed &Limiter	Speed &Limiter

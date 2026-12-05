@@ -58,7 +58,7 @@ class Graph(val context: Context) {
 
     val downloads: Downloads by lazy {
         Downloads(
-            context, db.downloads(), storage, settings.flow, network.state, network.batterySaver, notices,
+            context, db.downloads(), db.taken(), storage, settings.flow, network.state, network.batterySaver, notices,
             { computers }, keepAlive, scope,
         )
     }
@@ -68,6 +68,8 @@ class Graph(val context: Context) {
             context, db.uploads(), { computers }, keepAlive,
             onDone = { u, to -> if (settings.flow.value.notifications) notices.uploaded(u.id, u.name, to, u.savedIn) },
             scope = scope,
+            onStarted = { u, to -> if (settings.flow.value.notifications) notices.uploading(u.id, u.name, to) },
+            onStopped = { u, to, why -> if (settings.flow.value.notifications) notices.uploadStopped(u.id, u.name, to, why) },
         )
     }
 

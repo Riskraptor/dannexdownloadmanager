@@ -197,11 +197,69 @@ class Notices(private val context: Context) {
         )
     }
 
-    /** A file sent to a computer arrived there. */
+    /** A file began to go to a computer: one quiet notification, replaced by [uploaded]'s when it lands. */
+    fun uploading(id: Long, name: String, to: String) {
+        if (!allowed()) return
+        nm.notify(
+            uploadId(id),
+            NotificationCompat.Builder(context, DONE)
+                .setSmallIcon(R.drawable.ic_stat_ddm)
+                .setColor(ContextCompat.getColor(context, R.color.ddm_accent))
+                .setContentTitle(context.getString(R.string.notif_uploading, to))
+                .setContentText(name)
+                .setSilent(true)
+                .setOnlyAlertOnce(true)
+                .setAutoCancel(true)
+                .setCategory(NotificationCompat.CATEGORY_PROGRESS)
+                .setContentIntent(openSend(request = 4))
+                .build(),
+        )
+    }
+
+    /**
+     * A file sent to a computer stopped for its person there: asked whether to take it (quiet),
+     * they said no, or it didn't arrive whole twice (in the place of its "Sending to …").
+     */
+    fun uploadStopped(id: Long, name: String, to: String, failure: ke.co.kavangi.dannex.remote.Failure) {
+        if (!allowed()) return
+        val title = when (failure) {
+            ke.co.kavangi.dannex.remote.Failure.WAITING_FOR_OK -> context.getString(R.string.send_waiting_ok, to)
+            ke.co.kavangi.dannex.remote.Failure.SAID_NO -> context.getString(R.string.notif_upload_said_no, to)
+            else -> context.getString(R.string.notif_upload_damaged, to)
+        }
+        nm.notify(
+            uploadId(id),
+            NotificationCompat.Builder(context, DONE)
+                .setSmallIcon(R.drawable.ic_stat_ddm)
+                .setColor(ContextCompat.getColor(context, R.color.ddm_accent))
+                .setContentTitle(title)
+                .setContentText(name)
+                .setSilent(failure == ke.co.kavangi.dannex.remote.Failure.WAITING_FOR_OK)
+                .setAutoCancel(true)
+                .setContentIntent(openSend(request = 5))
+                .build(),
+        )
+    }
+
+    /** Open the app at its Send screen (the outbox). */
+    private fun openSend(request: Int): PendingIntent =
+        PendingIntent.getActivity(
+            context,
+            request,
+            Intent(context, MainActivity::class.java).apply {
+                action = MainActivity.ACTION_SEND_FILES
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            },
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+
+    private fun uploadId(id: Long) = 900_000 + (id % 90_000).toInt()
+
+    /** A file sent to a computer arrived there (in the place of its "Sending to …"). */
     fun uploaded(id: Long, name: String, to: String, savedIn: String? = null) {
         if (!allowed()) return
         nm.notify(
-            900_000 + (id % 90_000).toInt(),
+            uploadId(id),
             NotificationCompat.Builder(context, DONE)
                 .setSmallIcon(R.drawable.ic_stat_ddm)
                 .setColor(ContextCompat.getColor(context, R.color.ddm_accent))
@@ -209,7 +267,7 @@ class Notices(private val context: Context) {
                 .setContentText(if (savedIn != null) context.getString(R.string.saved_on_in, to, ke.co.kavangi.dannex.ui.transfer.folderOf(savedIn)) else name)
                 .setSubText(if (savedIn != null) name else null)
                 .setAutoCancel(true)
-                .setContentIntent(openApp(request = 3))
+                .setContentIntent(openSend(request = 3))
                 .build(),
         )
     }

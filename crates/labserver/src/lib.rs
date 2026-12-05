@@ -1,10 +1,12 @@
 //! labserver: an HTTP Range server with a request log and fault injection.
 //! Used in-process by Dannex Download Manager's tests and standalone for the behaviour lab (notes/BEHAVIOR-LAB.md).
 
+mod catch;
 pub mod content;
 pub mod debrid;
 pub mod debrid_torrents;
 pub mod drive;
+pub mod ed2k;
 pub mod faults;
 mod feeds;
 pub mod ftp;

@@ -128,46 +128,79 @@ it from DDM list of downloads?",
 
 /// "Duplicate download link": the address is already in the list (Options → Downloads → "If a
 /// duplicate download link is added: Show a dialog and ask what to do"). `Done` with the
-/// choice, numbered as Options lists them (1 numbered name, 2 overwrite, 3 open or resume).
+/// choice, numbered as Options lists them (1 numbered name, 2 overwrite, 3 open or resume), and
+/// whether it is to be remembered (Options' answer from then on: no question).
 pub struct Duplicate {
+    /// The address added again, shown whole in its box (copyable).
+    pub(super) url: String,
+    /// The file the download already there has.
     pub(super) name: String,
     pub(super) choice: usize,
+    pub(super) remember: bool,
 }
 
+/// The duplicate question's explanation, under the address: `{name}` the file the download
+/// already in the list has.
+// i18n: Duplicate download link: under the address added again; {name} is the file the download already in the list has
+pub const DUPLICATE_TEXT: &str = crate::i18n::mark(
+    "This address is already in the list of downloads, as {name}. Choose what to do, or press Cancel to leave this one out.",
+);
+
 impl Duplicate {
-    pub fn new(name: String) -> Self {
-        Duplicate { name, choice: 1 }
+    /// Asked about `url` (added again), whose download in the list has the file `name`. The
+    /// choice that adds nothing new is made (the finished file shown, the unfinished one
+    /// resumed), as IDM's question opens.
+    pub fn new(url: String, name: String) -> Self {
+        Duplicate {
+            url,
+            name,
+            choice: 3,
+            remember: false,
+        }
     }
 
-    pub fn show(&mut self, ctx: &egui::Context) -> Outcome<usize> {
+    pub fn show(&mut self, ctx: &egui::Context) -> Outcome<(usize, bool)> {
+        let key = "duplicate";
+        let extra = grow_extra(ctx, key);
         question(
             ctx,
-            "duplicate",
+            key,
             "Duplicate download link",
-            [460.0, 156.0],
+            [460.0, 214.0 + extra],
             false,
             winui::LIGHT_BG(),
             |ui, o| {
                 let p = ui.painter().clone();
                 let ink = winui::LIGHT_TEXT();
-                winui::text(
-                    &p,
-                    o.x + 11.0,
-                    o.y + 21.0,
-                    crate::i18n::t("This address is already in the list of downloads:"),
-                    ink,
+                // The address whole, in a box of its own: read, selected, copied.
+                winui::readonly_field(
+                    ui,
+                    r(o, 11.0, 10.0, 438.0, 23.0),
+                    &self.url,
+                    winui::LIGHT_BG(),
+                    true,
+                    "duplicate-url",
                 );
-                let name = crate::i18n::isolate(&self.name);
-                let (rect, cut) =
-                    winui::text_fit(&p, o.x + 11.0, o.y + 39.0, &name, ink, o.x + 449.0);
-                if cut {
-                    winui::full_on_hover(ui, rect, "duplicate-name", &self.name);
-                }
+                let text = crate::i18n::fmt(
+                    crate::i18n::t(DUPLICATE_TEXT),
+                    // A file name keeps its own direction (an Arabic one reads right to left).
+                    &[("name", &crate::i18n::isolate(&self.name))],
+                );
+                let lines =
+                    winui::paragraph(&p, o.x + 11.0, o.y + 52.0, &text, ink, o.x + 449.0, 13.0);
+                grow_to(ui.ctx(), key, lines, 2);
+                let o = o + vec2(0.0, extra);
                 let mut group = Vec::new();
                 for (k, label) in crate::options::DUPLICATE.iter().enumerate().skip(1) {
-                    let y = 52.0 + 20.0 * (k - 1) as f32;
-                    let resp =
-                        winui::radio_light(ui, o + vec2(14.0, y), self.choice == k, label, true);
+                    let y = 76.0 + 21.0 * (k - 1) as f32;
+                    let resp = winui::radio_light_until(
+                        ui,
+                        o + vec2(14.0, y),
+                        self.choice == k,
+                        label,
+                        true,
+                        Some(o.x + 449.0),
+                    );
                     if resp.clicked() {
                         self.choice = k;
                     }
@@ -176,9 +209,19 @@ impl Duplicate {
                 if let Some(j) = winui::radio_keys(ui, &group) {
                     self.choice = j + 1;
                 }
+                // As wide as their labels in this language (#192), the row ending at the box's.
+                let [ok_at, cancel_at] = winui::buttons_to_right(
+                    &p,
+                    449.0,
+                    8.0,
+                    &[("OK", 73.0), ("Cancel", 73.0)],
+                    140.0,
+                )[..] else {
+                    unreachable!("two buttons")
+                };
                 let ok = winui::button_light(
                     ui,
-                    r(o, 295.0, 124.0, 73.0, 21.0),
+                    r(o, ok_at.0, 148.0, ok_at.1, 21.0),
                     "OK",
                     ButtonKind::Default,
                     false,
@@ -186,16 +229,37 @@ impl Duplicate {
                 .clicked();
                 let cancel = winui::button_light(
                     ui,
-                    r(o, 376.0, 124.0, 73.0, 21.0),
+                    r(o, cancel_at.0, 148.0, cancel_at.1, 21.0),
                     "Cancel",
                     ButtonKind::Normal,
                     false,
                 )
                 .clicked();
+                // Remembered: Options' answer from then on, which is where it changes again.
+                winui::checkbox_light_until(
+                    ui,
+                    o + vec2(14.0, 180.0),
+                    &mut self.remember,
+                    // i18n: Duplicate download link: check box; the choice made becomes Options → Downloads' answer, and the question isn't asked again
+                    "Remember my choice and don't ask again",
+                    true,
+                    Some(o.x + 449.0),
+                );
+                winui::fit(
+                    ui,
+                    &p,
+                    o.x + 32.0,
+                    o.y + 205.0,
+                    // i18n: Duplicate download link: under "Remember my choice": where the remembered choice is changed later
+                    crate::i18n::t("Options → Downloads changes it later."),
+                    winui::MUTED(),
+                    o.x + 449.0,
+                    "duplicate-where",
+                );
                 if cancel || winui::escape_pressed(ui) {
                     Outcome::Closed
                 } else if ok || winui::enter_pressed(ui) {
-                    Outcome::Done(self.choice)
+                    Outcome::Done((self.choice, self.remember))
                 } else {
                     Outcome::Open
                 }

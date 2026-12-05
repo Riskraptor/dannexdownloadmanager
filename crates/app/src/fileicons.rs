@@ -212,6 +212,10 @@ pub(crate) fn fit(rgba: &[u8], side: u32, premultiplied: bool, px: u32) -> Vec<u
 /// Draw `kind`'s icon in `rc` (on screen) through `painter`, so it keeps to the list's clip. At
 /// the screen's pixel size, on whole pixels, so it stays sharp at every scale.
 pub fn paint(ui: &Ui, painter: &Painter, kind: Kind, rc: Rect) {
+    // A row out of view (a screen reader's): no icon looked up or loaded for it.
+    if crate::winui::unseen(painter) {
+        return;
+    }
     let ctx = ui.ctx();
     let ppp = ctx.pixels_per_point();
     let rc = rc.round_to_pixels(ppp);

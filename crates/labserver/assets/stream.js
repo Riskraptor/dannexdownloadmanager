@@ -4,17 +4,21 @@
 // network sees them. It decodes nothing; its <video> (data-player, else #player) gets a
 // MediaSource (a blob: address) like a real player's. When every player on the page is done,
 // <body data-stream> is "done" (or "error", with the reason in data-stream-error). data-buffer=N:
-// only each playlist's first N segments, as a player buffers ahead (/tube's pages).
+// only each playlist's first N segments, as a player buffers ahead (/tube's pages). data-auth=T:
+// its requests to the page's own host carry `Authorization: Bearer T` (a site's token). In an
+// inline frame (srcdoc), addresses are its page's (document.baseURI).
 "use strict";
 (() => {
   const script = document.currentScript;
-  const manifest = new URL(script.dataset.manifest, location.href);
+  const manifest = new URL(script.dataset.manifest, document.baseURI);
   const video = document.getElementById(script.dataset.player || "player");
   const players = document.querySelectorAll("script[data-manifest]").length;
   const buffer = Number(script.dataset.buffer) > 0 ? Number(script.dataset.buffer) : Infinity;
+  const auth = script.dataset.auth || "";
 
   const fetchOk = async (url) => {
-    const r = await fetch(url);
+    const own = auth && new URL(url, document.baseURI).origin === new URL(document.baseURI).origin;
+    const r = await fetch(url, own ? { headers: { Authorization: `Bearer ${auth}` } } : {});
     if (!r.ok) throw new Error(`${url}: ${r.status}`);
     return r;
   };
@@ -66,7 +70,7 @@
   const kind = script.dataset.kind || (manifest.pathname.endsWith(".mpd") ? "dash" : "hls");
   const run = kind === "dash" ? dash : hls;
   // A player's other text first (data-decoy): no manifest, never to be listed.
-  const decoy = script.dataset.decoy ? fetch(new URL(script.dataset.decoy, location.href)).then((r) => r.text()) : Promise.resolve();
+  const decoy = script.dataset.decoy ? fetch(new URL(script.dataset.decoy, document.baseURI)).then((r) => r.text()) : Promise.resolve();
   decoy.then(() => run(manifest)).then(
     () => {
       const done = Number(document.body.dataset.streamsDone || 0) + 1;

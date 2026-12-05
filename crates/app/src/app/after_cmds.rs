@@ -222,34 +222,28 @@ impl App {
                     self.after_send_or_plan(id, Dest::Phone);
                 }
             }
-            // One phone alone (its outbox: it takes the file when it can, from anywhere).
+            // One phone alone (its outbox: it takes the file when it can, from anywhere); a
+            // torrent's or a gallery's folder as a folder. Asked first when the phone can't take
+            // it now (away, or the remote control off: app/phone_transfers.rs).
             Act::Send(SendTo::PhoneNo(k)) => {
                 let Some(r) = self.remote.clone() else { return };
                 let Some(device) = r.devices().into_iter().nth(usize::from(k)) else {
                     return;
                 };
+                let mut paths = Vec::new();
+                let mut sent = Vec::new();
                 for id in ids {
                     let Some(item) = self.item(id) else { continue };
-                    let note = if item.status != Status::Complete {
+                    if item.status != Status::Complete {
                         // i18n: a download's log: Send to a phone was chosen before it finished; send it once it has
-                        crate::i18n::t("Not sent: it isn't finished yet").to_owned()
-                    } else {
-                        match r.offer_to(&item.dest.clone(), &device.id) {
-                            Ok(_) => crate::i18n::fmt(
-                                // i18n: a download's log: its file waits for one paired phone, which takes it when it can; {device} = the phone's name
-                                crate::i18n::t("Sent to {device}: it takes it when it can"),
-                                &[("device", &device.name)],
-                            ),
-                            Err(e) => crate::i18n::fmt(
-                                // i18n: a download's log: Send to a phone failed; {why} = the reason
-                                crate::i18n::t("Not sent: {why}"),
-                                &[("why", &e)],
-                            ),
-                        }
-                    };
-                    if let Some(item) = self.item(id) {
-                        item.note(note);
+                        item.note(crate::i18n::t("Not sent: it isn't finished yet").to_owned());
+                        continue;
                     }
+                    paths.push(item.dest.clone());
+                    sent.push(id);
+                }
+                if !paths.is_empty() {
+                    self.send_to_phone(&device.id, paths, sent);
                 }
             }
             Act::Send(SendTo::Cloud(service)) => {
@@ -324,7 +318,7 @@ impl App {
                 convert.push(Sep);
             }
             convert.push(I(
-                shown(crate::after::target_label(t)),
+                menu_label_of(crate::after::target_label(t)),
                 Cmd::After(Act::Convert(t)),
                 media && !(t.video() && sound_only),
                 plan.convert == Some(t),
@@ -333,7 +327,7 @@ impl App {
         convert.extend([
             Sep,
             I(
-                shown(crate::after::window::KEEP_ORIGINAL),
+                menu_label_of(crate::after::window::KEEP_ORIGINAL),
                 Cmd::After(Act::KeepOriginal),
                 true,
                 rules.keep_original,
@@ -357,11 +351,12 @@ impl App {
             .as_ref()
             .map(|r| r.devices())
             .unwrap_or_default();
+        // A torrent's or a gallery's folder goes as a folder.
         for (k, d) in phones.iter().take(16).enumerate() {
             send.push(I(
-                shown(&crate::i18n::isolate(&d.name)),
+                menu_label_of(&crate::i18n::isolate(&d.name)),
                 Cmd::After(Act::Send(SendTo::PhoneNo(k as u8))),
-                !files.is_empty(),
+                !chosen.is_empty(),
                 false,
             ));
         }
@@ -371,7 +366,7 @@ impl App {
         }
         for p in &places {
             send.push(I(
-                shown(p.service.name()),
+                menu_label_of(p.service.name()),
                 Cmd::After(Act::Send(SendTo::Cloud(p.service))),
                 !files.is_empty(),
                 plan.send == Some(Dest::Cloud { service: p.service }),
@@ -387,7 +382,7 @@ impl App {
             ),
             Sep,
             I(
-                shown(crate::after::window::CLOUD_MOVE),
+                menu_label_of(crate::after::window::CLOUD_MOVE),
                 Cmd::After(Act::CloudMove),
                 !places.is_empty(),
                 rules.cloud_move,
@@ -439,18 +434,11 @@ impl App {
             self.open_video_page(page.to_string(), context);
             return Some(serde_json::json!({ "pending": true, "quality": quality }).to_string());
         }
-        use mdm_tools::resolve::MP3;
-        let (selector, ext, sound) = match quality {
-            "best" => ("bv*+ba/b".to_owned(), "mp4", false),
-            h @ ("720" | "480") => (format!("bv*[height<={h}]+ba/b[height<={h}]"), "mp4", false),
-            "audio" => ("ba".to_owned(), "m4a", true),
-            "mp3" => (format!("{MP3}0"), "mp3", true),
-            _ => (
-                "bv*[height<=1080]+ba/b[height<=1080]".to_owned(),
-                "mp4",
-                false,
-            ),
-        };
+        let crate::postdlg::VideoQuality {
+            selector,
+            ext,
+            sound,
+        } = crate::postdlg::VideoQuality::named(quality);
         let category = if sound && !Category::Music.deleted() {
             Category::Music
         } else {
@@ -474,6 +462,7 @@ impl App {
             remember: None,
             preloaded: None,
             direct: None,
+            take: Default::default(),
         });
         self.dirty = true;
         // The phone shows the quality it is downloaded in.
@@ -482,7 +471,7 @@ impl App {
 }
 
 /// A label made elsewhere (a target's, a service's), translated, as a menu entry's.
-fn shown(english: &str) -> &'static str {
+fn menu_label_of(english: &str) -> &'static str {
     crate::chrome::label(crate::i18n::t(english))
 }
 

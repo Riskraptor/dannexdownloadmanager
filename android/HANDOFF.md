@@ -72,8 +72,15 @@ doesn't know read as "this DDM is older": the phone says to update it, never tha
 
 ## Files to the computer
 
-- `POST /api/upload {"name","size","mime"}` → `UploadStatus {"id","name","size","have",
-  "complete","saved_in"}`; posting the same file again finds it again.
+- `POST /api/upload {"name","size","mime","sha256","folder","batch","batch_files"}` →
+  `UploadStatus {"id","name","size","have","complete","saved_in","sha256"}`; posting the same
+  file again finds it again. `sha256` always: read once before the file goes (while a shared
+  file is copied into the app's cache, else in one pass), kept with the send. `folder`: a folder
+  sent as a folder (the folder picker, or a document tree shared), the file's folder starting
+  with the folder's name (`Trip/Day 1`). `batch`, `batch_files`: several files sent at once
+  (picked, shared, a folder) as one batch, "3 of 12" on the computer and over them in the
+  phone's outbox. The way of one send is `transfer/SendFlow.kt` (Android-free, tested against
+  the fake DDM in `transfer/SendFlowTest.kt`).
 - `have`: the parts the computer holds, `a-b` inclusive, comma separated. The phone sends only
   the missing parts, in order, in 4 MB pieces: `PUT /api/upload/{id}` with `Content-Range:
   bytes a-b/size`, each answered with the `UploadStatus`.
@@ -83,6 +90,16 @@ doesn't know read as "this DDM is older": the phone says to update it, never tha
   `413 too-large`, `429 too-many-uploads` (it waits and tries again), `416 bad-range`, `400
   cut-short` / `longer-than-its-range` (it asks `GET /api/upload/{id}` and sends what is
   missing), `404 no-such-upload` (it posts the file again).
+- `503 waiting-for-ok`: the person at the computer is asked first (a very large file, or one
+  that would nearly fill its drive). Not an error: the row says "Waiting for <computer> to say
+  yes" (one quiet notification), and the phone posts again after 5, 10, 20, 30 s, then every
+  minute, or at once on `event: upload-answer` (`{name, size, ok}`, matched by name and size,
+  by size alone when only one waits with it): yes, it goes next; no, as `403 refused`.
+- `403 refused`: "<computer> said no. The file stays on this phone." Never tried again by
+  itself (Retry asks again).
+- `422 checksum-mismatch`: the computer dropped what came; the phone sends it all again from
+  the start once ("Sending again: it didn't arrive whole the first time"), and a second one stops
+  it with the reason. Retry then reads its checksum again and starts a new upload.
 - `DELETE /api/upload/{id}` when the person cancels.
 
 ## Files and links from the computer: the outbox
@@ -91,11 +108,18 @@ doesn't know read as "this DDM is older": the phone says to update it, never tha
 - A file: `GET /api/outbox/{id}` with ranges, saved in the received files' folder (multi-part
   and resumable as any phone download), then `DELETE /api/outbox/{id}`.
 - A link: downloaded by the phone itself, then acknowledged the same way.
+- One send, one item: the list's `sent` (for the web page) has the same files under the same ids.
+  The phone takes them from the outbox alone (from `sent` only for a DDM without an outbox), finds
+  a file by its id from either (`DownloadDao.findFrom`), and keeps each outbox item it took
+  (table `taken`) while the computer still lists it: an acknowledgement that got lost is said
+  again, never taken twice (`downloads/Intake.kt`). DDM itself stops offering `sent` to a device
+  once it asks for its outbox or its events.
 
 ## Events: `GET /api/events` (Server-Sent Events)
 
 - `outbox` (at once, then on each change), `list` (at most once a second), `upload` (an upload
-  became complete), `ping` (every 15 s).
+  became complete), `upload-answer` (the person answered about a file: `{name, size, ok}`),
+  `ping` (every 15 s).
 - While the app is in front the phone listens and reconnects after a drop; without events it
   asks for the list and the outbox every 15 s (every 30 s in the background, and every 15
   minutes with the app closed, for files sent to it).

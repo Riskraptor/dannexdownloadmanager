@@ -25,7 +25,6 @@ pub fn hero(
     thumbs: &mut Thumbs,
     page: &Page,
 ) -> Option<LibCmd> {
-    let ctx = ui.ctx().clone();
     let c = crate::theme::colors();
     // What it shows: its picture's file, name, line and button.
     let (pic_at, name, line, button) = match page {
@@ -68,18 +67,21 @@ pub fn hero(
         (256.0, 144.0)
     };
     let pic = Rect::from_min_size(pos2(area.left(), area.top() + 6.0), vec2(pw, ph));
-    let texture = thumbs.get(&ctx, m);
+    let thumb = thumbs.picture(ui, m);
     let file = m.name();
     tile::picture(
         ui,
         p,
         winui::rect(pic),
         &Look {
-            texture,
+            texture: thumb.texture,
             file: &file,
             progress: None,
             watched: false,
             hovered: false,
+            waiting: thumb.waiting,
+            shown: thumb.shown,
+            starting: false,
         },
     );
     let x = pic.right() + 20.0;
@@ -170,7 +172,6 @@ pub fn episode(
     at: usize,
     id: egui::Id,
 ) -> Option<Clicked> {
-    let ctx = ui.ctx().clone();
     let c = crate::theme::colors();
     let m = &snap.media[at];
     let rc = Rect::from_min_size(area.min, vec2(area.width(), layout::EPISODE_H - 6.0));
@@ -185,18 +186,21 @@ pub fn episode(
     let line = words::subtitle(snap, m, thumbs.duration(m));
     let resp = row_response(ui, p, rc, id, &format!("{title}, {line}"));
     let pic = Rect::from_min_size(pos2(rc.left() + 6.0, rc.top() + 6.0), vec2(114.0, 64.0));
-    let texture = thumbs.get(&ctx, m);
+    let thumb = thumbs.picture(ui, m);
     let file = m.name();
     tile::picture(
         ui,
         p,
         winui::rect(pic),
         &Look {
-            texture,
+            texture: thumb.texture,
             file: &file,
             progress: snap.progress(m),
             watched: snap.watched(m),
             hovered: resp.hovered(),
+            waiting: thumb.waiting,
+            shown: thumb.shown,
+            starting: crate::app::player::starting(m.item),
         },
     );
     let x = pic.right() + 14.0;

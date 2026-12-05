@@ -53,7 +53,8 @@ POST /form/{size}[/{name}]?need=FIELD=VALUE&see_other=1&<as /gen>
     the file, only for a POST whose form (urlencoded, multipart or text/plain) has FIELD=VALUE
     (default need=token=abc): 405 to other methods, 403 to a form without it;
     see_other=1: 303 to /gen/{size}/{name}?<the rest of the query> instead
-GET /files/{name}   a real file from --files DIR (Range too; 404 without --files)
+GET /files/{name}[?no_range=1]   a real file from --files DIR (Range too, unless no_range=1;
+                   404 without --files)
 GET /redirect?to=URL[&ttl_ms=N][&uses=N][&code=3xx]   302 (or code) to URL (not logged); ttl_ms: a signed link expiring after N ms; uses: a new link each time, expiring after N requests
 /rd/rest/1.0/{user,hosts/domains,unrestrict/link,disable_access_token}, /rd/oauth/v2/{device/code,device/credentials,token}
                                               a fake Real-Debrid (#44): tokens good (premium), free; links http://hoster.test/file/SIZE/NAME[?gone=1&down=1&chunks=N&ttl_ms=N&rate=SIZE]
@@ -170,7 +171,12 @@ GET /tube/_stream?id=ID&PARAMS   a streaming site's player page, answered once (
     ext=jpg|png|html|ts, prefix=png|jpg (a picture's header before each piece), outage=N:SECS
     (from the first ask for piece N, SECS s of dropped answers, logged fault:network-down),
     bad=N (piece N's first answer an HTML page), expire=SECS (pieces' addresses 403 after),
-    once=0, manifest_once=1, aes=1, key_once=1, slow_ms=N (src/tube.rs)
+    once=0, manifest_once=1, aes=1, key_once=1, slow_ms=N, auth=TOKEN (the playlists and key
+    answer only Authorization: Bearer TOKEN, which the page's player sends) (src/tube.rs)
+GET /catch/sw?manifest=PATH  a player whose requests go through the page's service worker
+    (/catch/sw.js): the browser sees them with no tab
+GET /catch/srcdoc?manifest=PATH  a player in an inline frame (about:srcdoc)
+GET /catch/button?file=PATH  a button whose script starts the download of PATH (src/catch.rs)
 
 GOOGLE DRIVE  a fake one for the engine's tests, on Google's host names (resolve
     drive.google.com, drive.usercontent.google.com, docs.google.com, accounts.google.com and

@@ -137,6 +137,14 @@ pub(super) fn fake_ytdlp() -> ExitCode {
     let template = after("-o").expect("-o");
     let dir = Path::new(&template).parent().expect("a folder").to_owned();
     let mode = mode(&dir);
+    // Its arguments, one a line, for the checks (a part of a video, a live broadcast).
+    let _ = std::fs::write(
+        dir.join("args.txt"),
+        args.join(
+            "
+",
+        ),
+    );
     // The page it was given to download from, kept for the checks to read.
     if let Some(info) = after("--load-info-json") {
         let _ = std::fs::copy(info, dir.join("loaded.txt"));
@@ -164,6 +172,29 @@ pub(super) fn fake_ytdlp() -> ExitCode {
     }
     println!("MDMP 1024 4096 NA 1000 18");
     println!("MDMQ 18 640x360");
+    // A live broadcast recorded as ffmpeg records one for yt-dlp: a transport stream growing in
+    // `<stem>.mp4.part` until it is ended (Stop), never finished by itself within a test.
+    if mode == "live" {
+        use std::io::Write;
+        let part = template.replace("%(ext)s", "mp4.part").replace("%%", "%");
+        let mut packet = [0u8; 188];
+        packet[0] = 0x47;
+        let end = Instant::now() + Duration::from_secs(60);
+        let mut written = 0u64;
+        while Instant::now() < end {
+            if let Ok(mut f) = std::fs::OpenOptions::new()
+                .create(true)
+                .append(true)
+                .open(&part)
+            {
+                let _ = f.write_all(&packet.repeat(16));
+                written += 188 * 16;
+            }
+            println!("MDMP {written} NA NA 30000 18");
+            std::thread::sleep(Duration::from_millis(100));
+        }
+        return ExitCode::FAILURE;
+    }
     // #79: it falls over mid-way, leaving a helper running (Windows: the launcher's child).
     if mode == "crash" {
         let me = std::env::current_exe().unwrap();

@@ -37,7 +37,8 @@ svg.defs { position: absolute; width: 0; height: 0; overflow: hidden; }
    something take it; reading never does. */
 .rail, .blade, .sec-head h2, .page-head h1, .poster-title, .board caption, .credits-role,
 .prog-name, .roll-role, .also-title, .thanks-title, .tt-group h3, .fc-name, .three b, .nav-rail a,
-.board thead th, .board tbody th, .board-price td, .arch h2, .two-lists h3, .honest-title, .theme-text h3, .theme-own b {
+.board thead th, .board tbody th, .board-price td, .arch h2, .two-lists h3, .honest-title, .theme-text h3, .theme-own b,
+.clock-cap, .clock-run b, .clock-x span, .playbill-title, .bill h4 {
   font-stretch: var(--cond); font-weight: 800; text-transform: uppercase; letter-spacing: .035em;
 }
 
@@ -130,6 +131,8 @@ svg.defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 .top.fit-menu .menu { display: block; }
 .top.fit-flag .langs-cur { display: none; }
 .top.fit-flag .langs-btn { padding: 0 10px; }
+/* Last, on a narrow phone in a long language: GitHub leaves the row (the menu keeps it). */
+.top.fit-gh .top-gh { display: none; }
 .top-dl { min-height: 40px; height: 40px; padding: 0 18px; font-size: 15px; margin-inline-start: 6px; white-space: nowrap; }
 .menu { display: none; position: relative; }
 .menu-panel {

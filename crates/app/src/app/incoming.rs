@@ -8,6 +8,7 @@ impl App {
     /// A command from the command line, a second launch, or the browser (ipc.rs).
     pub(super) fn handle_command(&mut self, mut cmd: ipc::Command, ctx: &egui::Context) {
         name_by_title(&mut cmd);
+        take_stream_keys(&cmd);
         if cmd.exit {
             self.run(Cmd::Exit, None, ctx);
             return;
@@ -57,8 +58,14 @@ impl App {
         //
         // The browser's download button over a video: the Download video window, looking the
         // page up at once.
+        // A social site's post that may hold several photos and videos: Download a post looks
+        // for each (one video goes on to Download video).
         if let Some(page) = cmd.video_page.clone() {
-            self.open_video_page(page, cmd);
+            if url::Url::parse(&page).is_ok_and(|u| mdm_tools::post::looked_up_first(&u)) {
+                self.open_post(page, cmd);
+            } else {
+                self.open_video_page(page, cmd);
+            }
             return;
         }
         // The extension's options page: Options → General → Keys... set there. Keys given twice
@@ -158,11 +165,20 @@ impl App {
             self.open_torrent_dialog(Some(url.trim().to_owned()), ctx);
             return;
         }
-        let url = cmd
-            .url
-            .as_deref()
-            .and_then(|u| url::Url::parse(u.trim()).ok())
-            .filter(mdm_engine::supported);
+        // An eD2k link: a file's goes on as an address, its name and size the link's; a
+        // server's or a server list's adds to Options → eD2k's servers.
+        let mut cmd = cmd;
+        let ed2k = match self.ed2k_command(&mut cmd) {
+            super::ed2k_cmds::Ed2kCommand::Not => None,
+            super::ed2k_cmds::Ed2kCommand::Done => return,
+            super::ed2k_cmds::Ed2kCommand::File(url) => Some(url),
+        };
+        let url = ed2k.clone().or_else(|| {
+            cmd.url
+                .as_deref()
+                .and_then(|u| url::Url::parse(u.trim()).ok())
+                .filter(mdm_engine::supported)
+        });
         let Some(url) = url else {
             if !cmd.start_queue {
                 // A plain second launch brings the window to the front, as IDM does.
@@ -180,7 +196,10 @@ impl App {
         let torrent = |u: &url::Url| {
             crate::torrents::is_torrent_url(u, cmd.name.as_deref(), cmd.mime.as_deref())
         };
-        if !cmd.silent && (torrent(&url) || final_url.as_ref().is_some_and(torrent)) {
+        if !cmd.silent
+            && ed2k.is_none()
+            && (torrent(&url) || final_url.as_ref().is_some_and(torrent))
+        {
             let parts = self.request_parts(&url, None, &cmd, crate::debrid::browser_started(&cmd));
             self.open_torrent_dialog_with(
                 Some(url.to_string()),
@@ -188,6 +207,26 @@ impl App {
                 ctx,
             );
             return;
+        }
+        // A social site's post (the browser's "Download with DDM" on a link to one, the command
+        // line): every photo and video in it, in Download a post, or added whole with nothing
+        // asked (`/n`: in 1080p at most, as a server's shared video).
+        match post_goes(&url, &cmd) {
+            Some(PostGoes::Window) => {
+                self.open_post(url.to_string(), cmd);
+                return;
+            }
+            Some(PostGoes::Quiet) => {
+                let start_now = !cmd.later;
+                self.look_post_quietly(
+                    url.as_str(),
+                    crate::postdlg::VideoQuality::named("1080"),
+                    start_now,
+                    cmd,
+                );
+                return;
+            }
+            None => {}
         }
         // A download waits for a new address (Refresh download address): this one is looked at
         // first, and may be its new address (refreshing.rs).
@@ -212,6 +251,7 @@ impl App {
         // its files for Add Metalink), as a .torrent's opens Add torrent; silent (`/n`) asks
         // nothing: the .meta4 itself is downloaded, as any file.
         let metalink = !cmd.silent
+            && ed2k.is_none()
             && crate::metalinkdlg::is_metalink_url(&url, cmd.name.as_deref(), cmd.mime.as_deref());
         let skip_dialog = !self.settings.show_start_dialog && !metalink;
         if (cmd.later && !metalink) || cmd.silent || skip_dialog {
@@ -221,22 +261,17 @@ impl App {
                 .clone()
                 .unwrap_or_else(|| mdm_engine::naming::file_name(None, &url));
             let name = mdm_engine::naming::sanitize(&name);
-            // The automation API's `category` (by its key) and `queue` (by name), when given.
-            let category = cmd
-                .category
-                .as_deref()
-                .and_then(|k| Category::all().into_iter().find(|c| c.key() == k))
-                .unwrap_or_else(|| Category::of(&name));
+            // The folder (`/p`) and the automation API's `category` (by its key) and `queue`
+            // (by name), when given: as Download File Info takes them.
+            let (given_dir, given_category) = dialogs::given_place(&cmd);
+            let category = given_category.unwrap_or_else(|| Category::of(&name));
             let queue = cmd
                 .queue
                 .as_deref()
                 .and_then(|n| self.queues.iter().position(|q| q.name == n))
                 .unwrap_or(0);
-            let dir = cmd
-                .dir
-                .clone()
-                .map(PathBuf::from)
-                .unwrap_or_else(|| self.settings.category_dir(category, &self.downloads));
+            let dir =
+                given_dir.unwrap_or_else(|| self.settings.category_dir(category, &self.downloads));
             // Its folder isn't looked at here (#743): `number_beside`.
             let dest = mdm_engine::naming::guess(&dir, &name);
             let later = cmd.later || (skip_dialog && self.settings.only_add_to_queue);
@@ -290,6 +325,7 @@ impl App {
     /// else.
     pub(super) fn answer(&mut self, cmd: &ipc::Command) -> String {
         use ipc::api::{ApiAnswer, DownloadInfo, ErrorAnswer, ListAnswer, line};
+        take_stream_keys(cmd);
         // The browser's quality menu (its native host asks): whatever the automation API's
         // switch, and never for a paired device.
         if !cmd.remote
@@ -300,10 +336,22 @@ impl App {
         {
             return line(&self.quality_menu(cmd));
         }
-        if cmd.pair && !cmd.remote {
+        if cmd.pair && !cmd.remote && !cmd.aria2 {
             return self.pair_answer();
         }
-        if cmd.remote {
+        // An aria2 program's (crates/remote aria2.rs): while Options → Remote → aria2
+        // programs... is on, whatever the automation API's switch; it adds, lists and acts.
+        if cmd.aria2 {
+            if !self.settings.aria2_on {
+                return line(&ErrorAnswer {
+                    error: "aria2 programs are turned off in DDM".into(),
+                    code: Some("aria2-off".into()),
+                });
+            }
+            if cmd.url.is_some() || cmd.torrent_file.is_some() {
+                return self.remote_add(cmd.clone());
+            }
+        } else if cmd.remote {
             if !self.settings.remote_on {
                 return line(&ErrorAnswer {
                     error: "the remote control is off".into(),
@@ -332,7 +380,8 @@ impl App {
         }
         // Open folder shows a window on this computer, Refresh download address may open a page
         // in its browser: never for a paired device.
-        if cmd.remote && matches!(cmd.action.as_deref(), Some("folder" | "refresh")) {
+        if (cmd.remote || cmd.aria2) && matches!(cmd.action.as_deref(), Some("folder" | "refresh"))
+        {
             return line(&ErrorAnswer {
                 error: format!(
                     "unknown action {:?}",
@@ -551,6 +600,11 @@ impl App {
                 pending: true,
             });
         }
+        // A social site's post shared from the phone: every photo and video in it, its videos in
+        // the quality the phone chose (post_cmds.rs).
+        if let Some(answer) = self.remote_post(&cmd) {
+            return answer;
+        }
         // A video's page shared from the phone: in the quality it chose (after_cmds.rs).
         if let Some(answer) = self.remote_video(&cmd) {
             return answer;
@@ -564,6 +618,8 @@ impl App {
         // A download waits for a new address: this one is looked at first (refreshing.rs).
         let from = if cmd.remote {
             "a paired device"
+        } else if cmd.aria2 {
+            "an aria2 program"
         } else if cmd.referer.is_some() || cmd.cookies.is_some() {
             "the browser"
         } else {
@@ -607,24 +663,38 @@ impl App {
                 _ => {}
             }
         }
-        let name = mdm_engine::naming::sanitize(&mdm_engine::naming::file_name(None, &url));
+        // An aria2 program may say where and as what (aria2's `dir` and `out`), on this computer.
+        let given_name = cmd
+            .name
+            .as_deref()
+            .filter(|_| cmd.aria2)
+            .map(mdm_engine::naming::sanitize)
+            .filter(|n| !n.is_empty());
+        let given_dir = cmd
+            .dir
+            .as_deref()
+            .filter(|d| cmd.aria2 && std::path::Path::new(d).is_absolute())
+            .map(PathBuf::from);
+        let guessed = given_name.is_none();
+        let name = given_name.unwrap_or_else(|| {
+            mdm_engine::naming::sanitize(&mdm_engine::naming::file_name(None, &url))
+        });
         let category = category.unwrap_or_else(|| Category::of(&name));
-        let dir = self.settings.category_dir(category, &self.downloads);
+        let dir =
+            given_dir.unwrap_or_else(|| self.settings.category_dir(category, &self.downloads));
         // Its folder isn't looked at here (#743): `number_beside`.
         let dest = mdm_engine::naming::guess(&dir, &name);
-        cmd.remote = false;
-        let id = self.push_item(
-            url,
-            dest,
-            category,
-            String::new(),
-            None,
-            None,
-            cmd,
+        let how = if cmd.aria2 {
+            // i18n: where a download came from (its Properties): a program made for the aria2 download program (AriaNg, a browser add-on) sent it; keep "aria2" as it is
+            crate::i18n::mark("from an aria2 program")
+        } else {
             // i18n: where a download came from (its Properties): a phone or computer paired in Options → Remote
-            crate::i18n::mark("from a paired device"),
-        );
-        self.name_guessed(id, true);
+            crate::i18n::mark("from a paired device")
+        };
+        cmd.remote = false;
+        cmd.aria2 = false;
+        let id = self.push_item(url, dest, category, String::new(), None, None, cmd, how);
+        self.name_guessed(id, guessed);
         self.number_beside_after(&[id], removal);
         match queue {
             Some(q) => self.queues[q].items.push(id),
@@ -806,6 +876,34 @@ pub(super) fn menu_needs_window(cmd: &ipc::Command, headless: bool) -> bool {
                 })
                 .is_some()
         })
+}
+
+/// A stream's keys as the browser's page got them (`stream_keys`, with the video button's
+/// look-up or a stream handed over): kept for its pieces. Never a paired device's word.
+fn take_stream_keys(cmd: &ipc::Command) {
+    if cmd.remote {
+        return;
+    }
+    // Its manifest and playlists as the page read them: DDM's reading takes them first.
+    if !cmd.manifests.is_empty() {
+        let texts: Vec<(String, String, String)> = cmd
+            .manifests
+            .iter()
+            .map(|m| (m.url.clone(), m.base.clone(), m.text.clone()))
+            .collect();
+        let kept = mdm_tools::direct::give_texts(&texts);
+        tracing::info!("The browser handed over {kept} stream playlist(s)");
+    }
+    if cmd.stream_keys.is_empty() {
+        return;
+    }
+    let keys: Vec<(String, String)> = cmd
+        .stream_keys
+        .iter()
+        .map(|k| (k.url.clone(), k.key.clone()))
+        .collect();
+    let kept = mdm_tools::pieces::give_keys(&keys);
+    tracing::info!("The browser handed over {kept} stream key(s)");
 }
 
 #[cfg(test)]

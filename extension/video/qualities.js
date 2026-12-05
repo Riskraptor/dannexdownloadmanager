@@ -245,15 +245,20 @@
 
   // Options → General → Download panels, from the app's answer to "may it show here" (the
   // background's `panelLook`): over videos, over sound players, the least length in seconds (0:
-  // any), the corner it shows in first. What an app before them says (nothing): as it always was.
+  // any), the corner it shows in first, its size and look. What an app before them says
+  // (nothing): as it always was.
   function panelLook(r) {
     const p = r && typeof r === "object" ? r : {};
     const corners = ["top-right", "top-left", "bottom-left", "bottom-right"];
+    const sizes = ["small", "normal", "large"];
+    const looks = ["auto", "light", "dark"];
     return {
       video: p.video !== false,
       audio: p.audio !== false,
       minSeconds: Number.isFinite(p.minSeconds) && p.minSeconds > 0 ? p.minSeconds : 0,
       corner: corners.includes(p.corner) ? p.corner : corners[0],
+      size: sizes.includes(p.size) ? p.size : "normal",
+      look: looks.includes(p.look) ? p.look : "auto",
     };
   }
 

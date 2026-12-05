@@ -2,7 +2,8 @@
 
 use super::*;
 
-/// A Windows 11 progress bar in `rc` (a few pixels tall): a thin track and the accent filled to
+/// A Windows 11 progress bar in `rc` (a few pixels tall; in English, mirrored here in a
+/// right-to-left interface, filling from its leading edge): a thin track and the accent filled to
 /// `fraction`; while the total is unknown (`None`) a segment runs along it (`time`: seconds,
 /// for its place).
 pub fn progress_bar(p: &Painter, rc: Rect, fraction: Option<f32>, time: f64) {

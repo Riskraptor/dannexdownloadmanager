@@ -149,9 +149,10 @@ impl App {
                 ctx.input(|i| i.viewport().outer_rect)
                     .map(|r| pos2(r.right() - 56.0 - 40.0, r.bottom() - 56.0 - 56.0))
             });
+        let size = self.settings.drop_target_size;
         let dt = self
             .drop_target
-            .get_or_insert_with(|| crate::droptarget::DropTarget::new(pos));
+            .get_or_insert_with(|| crate::droptarget::DropTarget::new(pos, size));
         for ev in dt.show(ctx) {
             use crate::droptarget::Event;
             match ev {
@@ -573,7 +574,9 @@ pub(super) fn sort_dropped(items: Vec<String>) -> Dropped {
         } else if url::Url::parse(s.trim()).is_ok_and(|u| mdm_engine::supported(&u)) {
             sorted.links.push(s);
         } else {
+            // A magnet link, a .torrent file or an eD2k link: a command (`command_goes_on`).
             let torrent = mdm_torrent::Source::magnet(&s).is_some()
+                || mdm_ed2k::link::is_ed2k(&s)
                 || (s.to_ascii_lowercase().ends_with(".torrent")
                     && std::path::Path::new(&s).is_file());
             sorted.other.push((s, torrent));

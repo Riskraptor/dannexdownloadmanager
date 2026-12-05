@@ -131,6 +131,69 @@ fn cancel_waiting_answers_enter_escape_and_nothing() {
     ));
 }
 
+/// The duplicate question opens on the choice that adds nothing new (the finished file shown, the
+/// unfinished one resumed), as IDM's does; Enter answers it, unremembered, and Escape skips the
+/// download. A long name grows the window instead of running over the choices.
+#[test]
+fn duplicate_opens_on_show_or_resume_and_answers_enter_and_escape() {
+    thread_local! {
+        static KEY: std::cell::Cell<Option<egui::Key>> = const { std::cell::Cell::new(None) };
+    }
+    egui::Context::set_immediate_viewport_renderer(move |ctx, viewport| {
+        let events = KEY.with(|k| {
+            k.take().map(|key| {
+                vec![egui::Event::Key {
+                    key,
+                    physical_key: None,
+                    pressed: true,
+                    repeat: false,
+                    modifiers: egui::Modifiers::default(),
+                }]
+            })
+        });
+        let input = egui::RawInput {
+            viewport_id: viewport.ids.this,
+            events: events.unwrap_or_default(),
+            viewports: std::iter::once((viewport.ids.this, egui::ViewportInfo::default()))
+                .collect(),
+            screen_rect: Some(egui::Rect::from_min_size(Pos2::ZERO, vec2(460.0, 260.0))),
+            ..Default::default()
+        };
+        let mut ui_cb = viewport.viewport_ui_cb;
+        let mut out = ctx.run_ui(input, |ui| ui_cb(ui));
+        out.textures_delta.clear();
+    });
+    let ctx = egui::Context::default();
+    ctx.set_embed_viewports(false);
+    let url = "http://127.0.0.1:8780/gen/5M/report.pdf".to_owned();
+    let mut d = Duplicate::new(url.clone(), "report.pdf".to_owned());
+    assert_eq!((d.choice, d.remember), (3, false));
+    let pass = |d: &mut Duplicate, key: Option<egui::Key>| {
+        KEY.with(|k| k.set(key));
+        let mut answer = None;
+        let mut out = ctx.run_ui(egui::RawInput::default(), |ui| {
+            answer = Some(d.show(ui.ctx()));
+        });
+        out.textures_delta.clear();
+        answer.expect("drawn")
+    };
+    assert!(matches!(pass(&mut d, None), Outcome::Open));
+    assert!(matches!(
+        pass(&mut d, Some(egui::Key::Enter)),
+        Outcome::Done((3, false))
+    ));
+    let long = "a-very-long-file-name-that-goes-on-and-on-".repeat(4) + "report.pdf";
+    let mut d = Duplicate::new(url, long);
+    assert!(matches!(pass(&mut d, None), Outcome::Open));
+    // Measured in the first pass, grown in the next.
+    assert!(matches!(pass(&mut d, None), Outcome::Open));
+    assert!(grow_extra(&ctx, "duplicate") >= 13.0);
+    assert!(matches!(
+        pass(&mut d, Some(egui::Key::Escape)),
+        Outcome::Closed
+    ));
+}
+
 /// Add URL opens and its address box takes the focus, frame after frame, without the app
 /// hanging (0.2.2 froze here: an editable drop-down asked egui's context inside its lock).
 #[test]
@@ -553,4 +616,58 @@ fn start_waits_for_the_folder_without_holding_up_a_frame() {
         next = ensure_folder_with(&ctx, &mut gate, Outcome::Open, &folder, |_| true);
     }
     assert!(matches!(next, Outcome::Done(9)));
+}
+
+/// The command line's `/p folder` (and the automation API's `dir` and `category`) with
+/// Download File Info showing: the dialog opens with that folder, and keeps it when the address
+/// answers with the file's name (a name of another category). Without them, the category's
+/// folder, as before.
+#[test]
+fn download_file_info_opens_in_the_folder_the_command_line_gave() {
+    let rt = tokio::runtime::Runtime::new().unwrap();
+    let ctx = egui::Context::default();
+    let given = tempfile::tempdir().unwrap();
+    let downloads = given.path().join("Downloads");
+    let open = |context: mdm_ipc::Command| {
+        let url = Url::parse("https://example.com/files/report.pdf").unwrap();
+        FileInfo::new(
+            NewUrl { url, login: None },
+            context,
+            crate::app::RequestParts {
+                headers: Default::default(),
+                opts: Default::default(),
+            },
+            Default::default(),
+            downloads.clone(),
+            Vec::new(),
+            rt.handle(),
+            &ctx,
+        )
+    };
+    let named = |dir: Option<String>, category: Option<String>| mdm_ipc::Command {
+        // A name given: nothing is asked of the network.
+        name: Some("report.pdf".into()),
+        dir,
+        category,
+        ..Default::default()
+    };
+    let fi = open(named(Some(given.path().display().to_string()), None));
+    assert_eq!(fi.dest().parent(), Some(given.path()));
+    assert_eq!(fi.dest().file_name().unwrap(), "report.pdf");
+    assert_eq!(fi.category, Category::Documents);
+    // The address answers with another name: still the folder given.
+    assert_eq!(
+        fi.place_of("clip.mp4"),
+        (Category::Video, given.path().to_owned())
+    );
+    // The automation API's category, by its key.
+    let fi = open(named(None, Some(Category::Music.key().into_owned())));
+    assert_eq!(fi.category, Category::Music);
+    let music = crate::model::category_folder(Category::Music, &downloads, &[]);
+    assert_eq!(fi.dest().parent(), Some(music.as_path()));
+    // Neither (an empty folder, an unknown key): the name's category and its folder.
+    let fi = open(named(Some("  ".into()), Some("no-such-category".into())));
+    assert_eq!(fi.category, Category::Documents);
+    let documents = crate::model::category_folder(Category::Documents, &downloads, &[]);
+    assert_eq!(fi.dest().parent(), Some(documents.as_path()));
 }

@@ -22,7 +22,17 @@
 //! addresses expire SECS seconds after the media playlist gave them: 403), `once=0` (the page
 //! answers every time, not once), `manifest_once=1` (the playlists answer once, then 404: the
 //! stream's addresses dead), `aes=1` (the pieces encrypted, IV their sequence numbers),
-//! `key_once=1` (the key answers once, then 403), `slow_ms=N` (each piece answered N ms late).
+//! `key_once=1` (the key answers once, then 403), `slow_ms=N` (each piece answered N ms late),
+//! `split=1` (the media playlist on the other host, a CDN's, its pieces back on the page's host,
+//! the key on the page's host: a site whose key is behind its own session), `key_cookie=1` (the
+//! key answers only a request with the page as its Referer and the site's `tubekey=1` cookie,
+//! as a key behind a session or a bot check does; the page sets that cookie), `key_refuse=1` (the
+//! key answers nobody: a key the player had before), `key_browser=1` (the key answers only a
+//! browser's request, one with `Sec-Fetch-Mode`: a bot check that lets no program through),
+//! `auth=TOKEN` (letters and digits: the playlists and the key answer only a request with
+//! `Authorization: Bearer TOKEN`, which the page's player sends to its own host: a site whose
+//! stream is behind a token its script holds, 401 to anyone else; answered `no-store`, so no
+//! cache gives them without it).
 //! Every answer allows any origin (the page's player fetches the other host's pieces).
 
 use std::collections::{HashMap, HashSet};
@@ -85,6 +95,11 @@ struct Params {
     aes: bool,
     key_once: bool,
     slow_ms: u64,
+    split: bool,
+    key_cookie: bool,
+    key_refuse: bool,
+    key_browser: bool,
+    auth: Option<String>,
 }
 
 impl Params {
@@ -129,8 +144,28 @@ impl Params {
             manifest_once: flag("manifest_once", false),
             aes: flag("aes", false),
             key_once: flag("key_once", false),
+            split: flag("split", false),
+            key_cookie: flag("key_cookie", false),
+            key_refuse: flag("key_refuse", false),
+            key_browser: flag("key_browser", false),
             slow_ms: num("slow_ms").unwrap_or(0).min(10_000),
+            auth: m
+                .get("auth")
+                .filter(|a| {
+                    !a.is_empty() && a.len() <= 64 && a.chars().all(|c| c.is_ascii_alphanumeric())
+                })
+                .cloned(),
             raw,
+        })
+    }
+
+    /// `auth`: does the request carry the site's token as its player sends it?
+    fn authorized(&self, headers: &HeaderMap) -> bool {
+        self.auth.as_ref().is_none_or(|token| {
+            headers
+                .get(header::AUTHORIZATION)
+                .and_then(|v| v.to_str().ok())
+                .is_some_and(|v| v == format!("Bearer {token}"))
         })
     }
 
@@ -194,16 +229,30 @@ pub(crate) async fn page(RawQuery(q): RawQuery) -> Response {
     } else {
         "index.m3u8"
     };
+    // `auth`: the player sends the site's token with its own requests to the page's host.
+    let auth = p
+        .auth
+        .as_ref()
+        .map(|a| format!(" data-auth={a}"))
+        .unwrap_or_default();
     let body = format!(
         "<!doctype html><meta charset=utf-8><title>Lab tube {id}</title>\
          <link rel=stylesheet href=/assets/page.css><body>\
          <video id=player width=640 height=360 controls></video>\
          <script src=/assets/stream.js data-manifest=\"/tube/{id}/{manifest}?{q}\" \
-         data-kind=hls data-player=player data-buffer=2></script>",
+         data-kind=hls data-player=player data-buffer=2{auth}></script>",
         id = p.id,
         q = p.query().replace('&', "&amp;").replace('"', "&quot;"),
     );
-    open(([(header::CONTENT_TYPE, "text/html; charset=utf-8")], body).into_response())
+    let mut r = open(([(header::CONTENT_TYPE, "text/html; charset=utf-8")], body).into_response());
+    // The site's session, which its key wants (`key_cookie`).
+    if p.key_cookie {
+        r.headers_mut().insert(
+            header::SET_COOKIE,
+            header::HeaderValue::from_static("tubekey=1; Path=/"),
+        );
+    }
+    r
 }
 
 /// `GET /tube/{id}/{file}`: the stream's playlists, its pieces and its key.
@@ -220,14 +269,29 @@ pub(crate) async fn file(
         .and_then(|h| h.to_str().ok())
         .unwrap_or("127.0.0.1")
         .to_owned();
-    match file.as_str() {
+    // The playlists and the key answer only the site's token (`auth`); the pieces, on the other
+    // host, anyone.
+    if matches!(
+        file.as_str(),
+        "index.m3u8" | "index.png" | "video.m3u8" | "key.bin"
+    ) && !p.authorized(&headers)
+    {
+        return open(StatusCode::UNAUTHORIZED.into_response());
+    }
+    let mut r = match file.as_str() {
         "index.m3u8" | "index.png" => {
             if p.manifest_once && seen(&p.id, |s| bump(&mut s.masters)) > 0 {
                 return gone();
             }
             let text = format!(
                 "#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-STREAM-INF:BANDWIDTH=900000,RESOLUTION=1280x720,\
-                 CODECS=\"avc1.4d401f,mp4a.40.2\"\nvideo.m3u8?{}\n",
+                 CODECS=\"avc1.4d401f,mp4a.40.2\"\n{}video.m3u8?{}\n",
+                // `split`: on the other host (a CDN's), by its full address.
+                if p.split {
+                    format!("http://{}/tube/{}/", other_host(&host), p.id)
+                } else {
+                    String::new()
+                },
                 p.query()
             );
             let ty = if file == "index.png" {
@@ -248,9 +312,11 @@ pub(crate) async fn file(
                  #EXT-X-MEDIA-SEQUENCE:0\n#EXT-X-PLAYLIST-TYPE:VOD\n"
             );
             if p.aes {
-                // On the page's own host, as a site keeps its keys.
+                // On the page's own host, as a site keeps its keys (`split`: the playlist is on
+                // the other one).
+                let keys = if p.split { other.clone() } else { host.clone() };
                 text += &format!(
-                    "#EXT-X-KEY:METHOD=AES-128,URI=\"http://{host}/tube/{}/key.bin?{}\"\n",
+                    "#EXT-X-KEY:METHOD=AES-128,URI=\"http://{keys}/tube/{}/key.bin?{}\"\n",
                     p.id,
                     p.query()
                 );
@@ -268,13 +334,39 @@ pub(crate) async fn file(
         }
         "key.bin" => {
             let n = seen(&p.id, |s| bump(&mut s.keys));
-            if p.key_once && n > 0 {
+            if (p.key_once && n > 0) || p.key_refuse {
                 return open(StatusCode::FORBIDDEN.into_response());
+            }
+            if p.key_browser && !headers.contains_key("sec-fetch-mode") {
+                return open(StatusCode::FORBIDDEN.into_response());
+            }
+            if p.key_cookie {
+                let has = |name: header::HeaderName, f: &dyn Fn(&str) -> bool| {
+                    headers
+                        .get(name)
+                        .and_then(|v| v.to_str().ok())
+                        .is_some_and(f)
+                };
+                let session = has(header::COOKIE, &|c| {
+                    c.split(';').any(|kv| kv.trim() == "tubekey=1")
+                });
+                let from_page = has(header::REFERER, &|r| r.contains("/tube/_stream"));
+                if !session || !from_page {
+                    return open(StatusCode::FORBIDDEN.into_response());
+                }
             }
             typed("application/octet-stream", TUBE_KEY.to_vec())
         }
         _ => piece(&p, &file, &headers).await,
+    };
+    // What a token opens is kept by no cache: asked again, it wants the token again.
+    if p.auth.is_some() && !file.starts_with("s_") {
+        r.headers_mut().insert(
+            header::CACHE_CONTROL,
+            header::HeaderValue::from_static("no-store"),
+        );
     }
+    r
 }
 
 /// Piece `s_{i}.{ext}`.

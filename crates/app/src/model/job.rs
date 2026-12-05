@@ -4,7 +4,7 @@
 use super::*;
 
 /// What runs a download: the engine (a file), yt-dlp (a video from a page), gallery-dl (an
-/// image gallery, #58), or librqbit (a torrent).
+/// image gallery, #58), librqbit (a torrent), or mdm-ed2k (an eD2k link's file).
 pub enum Job {
     File(Download),
     Video {
@@ -18,6 +18,7 @@ pub enum Job {
     Torrent(crate::torrents::Run),
     /// A torrent through a debrid account, then its files over HTTP (#44).
     Remote(mdm_debrid::torrents::RemoteTorrent),
+    Ed2k(crate::ed2k::Run),
 }
 
 /// A torrent sent to a debrid account (#44).
@@ -50,8 +51,12 @@ fn tool_snapshot(p: mdm_tools::video::Progress, url: &Url) -> mdm_engine::Snapsh
     // Before it is done, the place its start decided on its own thread (#743, `Progress::place`;
     // a stem of its own when another row had its stem, #442): the row follows it, as a file
     // download's follows the file its start made.
-    // A live broadcast is recorded as it goes on: a stop can't take it up where it was.
-    let resumable = Some(p.helper != Some(mdm_tools::streams::Helper::Live));
+    // A live broadcast is recorded as it goes on: a stop can't take it up where it was. A part of
+    // a video is cut by ffmpeg as it comes: started again, it is cut again from its start.
+    let resumable = Some(!matches!(
+        p.helper,
+        Some(mdm_tools::streams::Helper::Live | mdm_tools::streams::Helper::Section)
+    ));
     let (state, file, error) = match p.state {
         // Its streams in: joined, merged or made an MP3 now.
         V::Running if p.finishing => (State::Completing, p.place, None),
@@ -115,6 +120,7 @@ impl Job {
         match self {
             Job::File(d) => d.snapshot(),
             Job::Torrent(t) => t.snapshot(),
+            Job::Ed2k(e) => e.snapshot(),
             Job::Remote(r) => r.snapshot(),
             Job::Video { job, url } => tool_snapshot(job.progress(), url),
             Job::Gallery { job, url } => tool_snapshot(job.progress(), url),
@@ -127,6 +133,7 @@ impl Job {
             Job::Video { job, .. } => job.stop(),
             Job::Gallery { job, .. } => job.stop(),
             Job::Torrent(t) => t.cancel(),
+            Job::Ed2k(e) => e.cancel(),
             Job::Remote(r) => r.cancel(),
         }
     }
@@ -138,7 +145,8 @@ impl Job {
     /// that can't list them).
     pub fn is_helper(&self) -> bool {
         match self {
-            Job::Video { job, .. } => job.helper().is_some(),
+            // Not a recording: started again, it would end (kept) and record anew.
+            Job::Video { job, .. } => job.helper().is_some() && !job.is_recording(),
             Job::Gallery { job, .. } => job.helper_running(),
             _ => false,
         }
@@ -152,6 +160,7 @@ impl Job {
         match self {
             Job::File(d) => d.set_speed_limit(rate),
             Job::Torrent(t) => t.set_speed_limit(rate),
+            Job::Ed2k(e) => e.set_speed_limit(rate),
             Job::Remote(r) => r.set_speed_limit(rate),
             Job::Video { job, .. } => job.set_speed_limit(rate),
             Job::Gallery { job, .. } => job.set_speed_limit(rate),
@@ -162,6 +171,7 @@ impl Job {
         match self {
             Job::File(d) => d.speed_limit(),
             Job::Torrent(t) => t.speed_limit(),
+            Job::Ed2k(e) => e.speed_limit(),
             Job::Video { job, .. } => job.speed_limit(),
             Job::Gallery { job, .. } => job.speed_limit(),
             Job::Remote(_) => None,
@@ -236,6 +246,10 @@ pub struct VideoSpec {
     /// addresses are dead.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub saved: Option<mdm_tools::direct::Saved>,
+    /// What of the video it takes: the whole of it (none saved), a part, or a live broadcast
+    /// recorded from its start or from now (`mdm_tools::video::Take`).
+    #[serde(default, skip_serializing_if = "mdm_tools::video::Take::is_whole")]
+    pub take: mdm_tools::video::Take,
 }
 
 #[cfg(test)]

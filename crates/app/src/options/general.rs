@@ -15,6 +15,9 @@ pub(super) struct PanelsEdit {
     pub(super) min_s: String,
     /// Its first corner: an index into `mdm_ipc::capture::PANEL_CORNERS`.
     pub(super) corner: usize,
+    /// Its size and look: indexes into `mdm_ipc::capture::PANEL_SIZES` and `PANEL_LOOKS`.
+    pub(super) size: usize,
+    pub(super) look: usize,
     pub(super) sites: String,
     /// What Export... or Import... came to.
     pub(super) said: String,
@@ -26,12 +29,16 @@ impl PanelsEdit {
             .iter()
             .position(|c| *c == s.video_panel_corner)
             .unwrap_or(0);
+        let at =
+            |names: &[&str], v: &str, d: usize| names.iter().position(|n| *n == v).unwrap_or(d);
         PanelsEdit {
             on: s.video_panel,
             video: s.video_panel_video,
             audio: s.video_panel_audio,
             min_s: s.video_panel_min_s.to_string(),
             corner,
+            size: at(&mdm_ipc::capture::PANEL_SIZES, &s.video_panel_size, 1),
+            look: at(&mdm_ipc::capture::PANEL_LOOKS, &s.video_panel_look, 0),
             sites: s.video_panel_sites.clone(),
             said: String::new(),
         }
@@ -48,6 +55,8 @@ impl PanelsEdit {
             .unwrap_or(0)
             .min(PANEL_MIN_S_MAX);
         s.video_panel_corner = mdm_ipc::capture::PANEL_CORNERS[self.corner].into();
+        s.video_panel_size = mdm_ipc::capture::PANEL_SIZES[self.size].into();
+        s.video_panel_look = mdm_ipc::capture::PANEL_LOOKS[self.look].into();
         s.video_panel_sites = self.sites.split_whitespace().collect::<Vec<_>>().join(" ");
     }
 }
@@ -66,6 +75,26 @@ pub(super) const CORNER_LABELS: [&str; 4] = [
     crate::i18n::mark("Bottom left"),
     // i18n: Options → General → Download panels: the corner of the video the download button shows in first
     crate::i18n::mark("Bottom right"),
+];
+
+/// Download panels → "Button size": `mdm_ipc::capture::PANEL_SIZES`, in its order.
+pub(super) const SIZE_LABELS: [&str; 3] = [
+    // i18n: Options → General → Download panels: the size of the download button over videos
+    crate::i18n::mark("Small"),
+    // i18n: Options → General → Download panels: the size of the download button over videos
+    crate::i18n::mark("Normal"),
+    // i18n: Options → General → Download panels: the size of the download button over videos
+    crate::i18n::mark("Large"),
+];
+
+/// Download panels → "Button look": `mdm_ipc::capture::PANEL_LOOKS`, in its order.
+pub(super) const LOOK_LABELS: [&str; 3] = [
+    // i18n: Options → General → Download panels: the download button's colors follow the system's light or dark setting
+    crate::i18n::mark("Like the system"),
+    // i18n: Options → General → Download panels: the download button's colors: light
+    crate::i18n::mark("Light"),
+    // i18n: Options → General → Download panels: the download button's colors: dark
+    crate::i18n::mark("Dark"),
 ];
 
 /// General → Keys...: the two choices (indexes into `mdm_ipc::capture::KEY_CHOICES`) and the
@@ -491,7 +520,8 @@ pub(super) fn menu_shown(s: &Settings) -> [bool; 5] {
 
 /// General → Download panels → Edit... (beyond IDM's): the button over videos on or off, over
 /// videos and over sound players, not on media shorter than so many seconds, the corner it shows
-/// in first, and the sites it never shows on (the button's "Never on <site>" adds to them), as a
+/// in first, its size and look, and the sites it never shows on (the button's "Never on <site>"
+/// adds to them), as a
 /// file too (#424).
 pub(super) fn panels_dialog(ui: &mut Ui, o: Pos2, e: &mut PanelsEdit) -> Outcome<()> {
     let p = ui.painter().clone();
@@ -567,17 +597,51 @@ pub(super) fn panels_dialog(ui: &mut Ui, o: Pos2, e: &mut PanelsEdit) -> Outcome
     ) {
         e.corner = i;
     }
+    label(
+        ui,
+        150.0,
+        // i18n: Options → General → Download panels: before the list of sizes of the download button
+        crate::i18n::t("Button size:"),
+        "size",
+    );
+    if let Some(i) = winui::combo_light(
+        ui,
+        r(o, 270.0, 136.0, 116.0, 21.0),
+        &SIZE_LABELS,
+        e.size,
+        on,
+        "opt-panels-size",
+    ) {
+        e.size = i;
+    }
+    label(
+        ui,
+        176.0,
+        // i18n: Options → General → Download panels: before the list of the download button's color schemes (like the system, light, dark)
+        crate::i18n::t("Button look:"),
+        "look",
+    );
+    if let Some(i) = winui::combo_light(
+        ui,
+        r(o, 270.0, 162.0, 116.0, 21.0),
+        &LOOK_LABELS,
+        e.look,
+        on,
+        "opt-panels-look",
+    ) {
+        e.look = i;
+    }
     winui::text_in_window(
         ui,
         &p,
         o.x + 14.0,
-        o.y + 156.0,
+        o.y + 208.0,
         crate::i18n::t("Never show it on these sites:"),
         ink,
     );
     multiline(
         ui,
-        r(o, 14.0, 163.0, 372.0, 55.0),
+        r(o, 14.0, 215.0, 372.0, 55.0),
         &mut e.sites,
         "panel-sites",
         on,
@@ -586,7 +650,7 @@ pub(super) fn panels_dialog(ui: &mut Ui, o: Pos2, e: &mut PanelsEdit) -> Outcome
         ui,
         &p,
         o.x + 14.0,
-        o.y + 234.0,
+        o.y + 286.0,
         crate::i18n::t("(names separated by spaces)"),
         LIGHT_TEXT(),
     );
@@ -602,7 +666,7 @@ pub(super) fn panels_dialog(ui: &mut Ui, o: Pos2, e: &mut PanelsEdit) -> Outcome
     };
     if winui::button_light(
         ui,
-        r(o, export_at.0, 229.0, export_at.1, 21.0),
+        r(o, export_at.0, 281.0, export_at.1, 21.0),
         "Export...",
         ButtonKind::Normal,
         false,
@@ -620,7 +684,7 @@ pub(super) fn panels_dialog(ui: &mut Ui, o: Pos2, e: &mut PanelsEdit) -> Outcome
     }
     if winui::button_light(
         ui,
-        r(o, import_at.0, 229.0, import_at.1, 21.0),
+        r(o, import_at.0, 281.0, import_at.1, 21.0),
         "Import...",
         ButtonKind::Normal,
         false,
@@ -669,7 +733,7 @@ pub(super) fn panels_dialog(ui: &mut Ui, o: Pos2, e: &mut PanelsEdit) -> Outcome
         let (rect, cut) = winui::text_fit(
             &p,
             o.x + 14.0,
-            o.y + 264.0,
+            o.y + 316.0,
             &e.said,
             LIGHT_TEXT(),
             o.x + 225.0,
@@ -683,7 +747,7 @@ pub(super) fn panels_dialog(ui: &mut Ui, o: Pos2, e: &mut PanelsEdit) -> Outcome
             .trim()
             .parse::<u32>()
             .is_ok_and(|n| n <= PANEL_MIN_S_MAX);
-    ok_cancel(ui, o, 232.0, 258.0, in_range)
+    ok_cancel(ui, o, 232.0, 310.0, in_range)
 }
 
 /// General → Keys...: the keys that, held while clicking a link in a browser, leave it to the

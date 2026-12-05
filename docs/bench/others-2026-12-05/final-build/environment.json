@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-05T08:41:31",
+ "os": "Windows-11-10.0.26300-SP0",
+ "cpu": "AMD Ryzen AI 7 350 w/ Radeon 860M",
+ "clients": {
+  "ddm": "DDM with the refusal fix as committed (and the late-answer fix as first written, which acts only on files up to 16 MiB), a profiling build (release without LTO), on 8f4d6c0",
+  "ddm-before": "DDM at 8f4d6c0, before these changes, the same profiling build"
+ },
+ "skipped": {},
+ "server": "labserver (this repo), 127.0.0.1:8099, generated content",
+ "settings": "DDM's command line (--cli get, its default 8 connections, a scratch data folder)"
+}

@@ -119,6 +119,8 @@ pub fn results() -> Sample {
             leechers: seeds.map(|s| s * 3),
             checked: seeds.map(|_| now - 300),
             score: 10.0 - i as f64,
+            source: None,
+            link: None,
         };
         details.push(Details {
             hit: hit.clone(),
@@ -132,6 +134,29 @@ pub fn results() -> Sample {
         });
         hits.push(hit);
     }
+    // A source's result beside the index's (the Internet Archive's own torrent of the film).
+    hits.push(Hit {
+        id: -1,
+        hash: Id([0xaa; 20]),
+        name: "Big Buck Bunny (Blender Foundation, 2008)".to_owned(),
+        size: 1_250_000_000,
+        files: 0,
+        kind: Kind::Video,
+        adult: false,
+        verified: true,
+        added: now - 86_400 * 400,
+        seen: now - 86_400 * 400,
+        times_seen: 0,
+        seeds: None,
+        leechers: None,
+        checked: None,
+        score: 4.5,
+        source: Some(super::sources::ARCHIVE.to_owned()),
+        link: Some(
+            "https://archive.org/download/BigBuckBunny_124/BigBuckBunny_124_archive.torrent"
+                .to_owned(),
+        ),
+    });
     Sample {
         hits,
         details,

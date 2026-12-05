@@ -56,6 +56,7 @@ fn a_streams_variants_by_bitrate() {
         language: None,
         direct: false,
         generic: false,
+        live: false,
     };
     let labels: Vec<String> = choices(&v, true)
         .into_iter()
@@ -101,6 +102,17 @@ fn hls_variants_are_sized_from_their_bitrate() {
     let live = HLS.replace(r#""duration": 600, "#, "");
     let v = parse(live.as_bytes()).unwrap();
     assert!(v.formats.iter().all(|f| f.size.is_none()), "live: no size");
+    // A broadcast going on now, as yt-dlp says it either way; one only scheduled, or over, isn't.
+    assert!(!v.live);
+    for (said, live) in [
+        (r#""is_live": true, "#, true),
+        (r#""live_status": "is_live", "#, true),
+        (r#""live_status": "is_upcoming", "#, false),
+        (r#""is_live": false, "live_status": "was_live", "#, false),
+    ] {
+        let page = HLS.replace(r#""duration": 600, "#, said);
+        assert_eq!(parse(page.as_bytes()).unwrap().live, live, "{said}");
+    }
     // A size yt-dlp gives wins over the estimate.
     let given = HLS.replace(r#""tbr": 800.0"#, r#""tbr": 800.0, "filesize": 123"#);
     let v = parse(given.as_bytes()).unwrap();

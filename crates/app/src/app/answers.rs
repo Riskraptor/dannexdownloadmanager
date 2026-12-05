@@ -41,6 +41,7 @@ impl App {
         self.network_dialogs(ctx);
         self.lan_prompt(ctx);
         self.phone_file_folders(ctx);
+        self.search_ask(ctx);
         if std::mem::take(&mut self.exit_requested) {
             ctx.send_viewport_cmd(egui::ViewportCommand::Close);
         }
@@ -60,6 +61,7 @@ impl App {
         self.torrent_answers(ctx);
         self.metalink_answer(ctx);
         self.gallery_answer(ctx);
+        self.post_answer(ctx);
         self.video_answer(ctx);
         self.batch_answer(ctx);
         self.options_answer(ctx);

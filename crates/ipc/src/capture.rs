@@ -44,7 +44,9 @@ pub fn upgraded_types(saved: &str) -> Option<&'static str> {
 }
 pub const DEFAULT_EXCLUDED_SITES: &str = "*.update.microsoft.com download.windowsupdate.com *.download.windowsupdate.com siteseal.thawte.com ecom.cimetz.com *.voice2page.com";
 
-/// The capture settings, named as the app saves them (`Settings` in downloads.json).
+/// The capture settings, named as the app saves them (`Settings` in downloads.json). Written
+/// out under the same names (the app's tests hold each one to the app's own), as the app pushes
+/// them to the browsers' hosts (`session`).
 #[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
 #[serde(default)]
 pub struct CaptureRules {
@@ -72,6 +74,10 @@ pub struct CaptureRules {
     /// Download panels: the corner it shows in first (`PANEL_CORNERS`); dragged elsewhere on a
     /// site, it stays there on that site (the extension keeps that).
     pub video_panel_corner: String,
+    /// Download panels: the button's size (`PANEL_SIZES`) and look (`PANEL_LOOKS`: light, dark,
+    /// or the page's own scheme, `prefers-color-scheme`).
+    pub video_panel_size: String,
+    pub video_panel_look: String,
     /// Options → General: also take the listed types the browser would open itself (a PDF in
     /// its viewer, an MP3 in its player), not only what it downloads.
     pub capture_opened: bool,
@@ -107,6 +113,8 @@ impl Default for CaptureRules {
             video_panel_audio: true,
             video_panel_min_s: 0,
             video_panel_corner: PANEL_CORNERS[0].into(),
+            video_panel_size: PANEL_SIZES[1].into(),
+            video_panel_look: PANEL_LOOKS[0].into(),
             capture_opened: true,
             capture_min_kb: 0,
             key_prevent: DEFAULT_KEY_PREVENT.into(),
@@ -173,6 +181,14 @@ pub const MENU_ITEMS: [&str; 5] = ["link", "selected", "all", "images", "media"]
 /// (video.js), the default first.
 pub const PANEL_CORNERS: [&str; 4] = ["top-right", "top-left", "bottom-left", "bottom-right"];
 
+/// Download panels: the button's sizes, as the extension names them (video.js), "normal" the
+/// default.
+pub const PANEL_SIZES: [&str; 3] = ["small", "normal", "large"];
+
+/// Download panels: the button's looks, as the extension names them; "auto" (the default)
+/// follows the system's light or dark scheme.
+pub const PANEL_LOOKS: [&str; 3] = ["auto", "light", "dark"];
+
 /// Why a download is left to the browser.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Declined {
@@ -236,18 +252,30 @@ impl Declined {
 }
 
 impl CaptureRules {
-    /// The rules as the app last saved them (defaults when there is no list yet).
+    /// The rules as the app last saved them (defaults when there is no list yet). Read from
+    /// the list's start up to its settings only: the app writes them before the downloads, so
+    /// a long list isn't read through at every message (2.3, item 21).
     pub fn load() -> CaptureRules {
-        #[derive(Deserialize, Default)]
-        #[serde(default)]
-        struct Stored {
-            settings: CaptureRules,
-        }
         crate::data_dir()
-            .and_then(|d| std::fs::read(d.join("downloads.json")).ok())
-            .and_then(|b| serde_json::from_slice::<Stored>(&b).ok())
-            .map(|s| s.settings.upgraded())
+            .and_then(|d| std::fs::File::open(d.join("downloads.json")).ok())
+            .and_then(|f| CaptureRules::from_reader(std::io::BufReader::new(f)))
             .unwrap_or_default()
+    }
+
+    /// The rules in the bytes of a list file (`downloads.json`), as the app reads them: a
+    /// UTF-8 byte-order mark is let through (an editor's), as the app's own reading does. None
+    /// when they don't read.
+    pub fn from_list(bytes: &[u8]) -> Option<CaptureRules> {
+        let json = bytes.strip_prefix(b"\xef\xbb\xbf").unwrap_or(bytes);
+        head(serde_json::Deserializer::from_slice(json))
+    }
+
+    /// [`CaptureRules::from_list`] from a reader, read no further than the settings.
+    pub fn from_reader(mut r: impl std::io::BufRead) -> Option<CaptureRules> {
+        if r.fill_buf().ok()?.starts_with(b"\xef\xbb\xbf") {
+            r.consume(3);
+        }
+        head(serde_json::Deserializer::from_reader(r))
     }
 
     /// An earlier version's default File types list, untouched, as today's (the app does the
@@ -360,6 +388,16 @@ impl CaptureRules {
             .copied()
             .find(|c| *c == self.video_panel_corner)
             .unwrap_or(PANEL_CORNERS[0])
+    }
+
+    /// The button's size (one of `PANEL_SIZES`; anything else is the default).
+    pub fn panel_size(&self) -> &'static str {
+        pick(&PANEL_SIZES, &self.video_panel_size, 1)
+    }
+
+    /// The button's look (one of `PANEL_LOOKS`; anything else is the default).
+    pub fn panel_look(&self) -> &'static str {
+        pick(&PANEL_LOOKS, &self.video_panel_look, 0)
     }
 
     /// May the download button show over videos on `page` (its address) in `browser`?
@@ -594,6 +632,61 @@ fn wildcard(pattern: &str, text: &str) -> bool {
         }
     }
     true
+}
+
+/// `value` when it is one of `names`, else `names[default]`.
+fn pick(names: &[&'static str], value: &str, default: usize) -> &'static str {
+    names
+        .iter()
+        .copied()
+        .find(|n| *n == value)
+        .unwrap_or(names[default])
+}
+
+/// The rules in a list read from its start: its `settings` taken, and the reading stopped
+/// there (an older list, its settings after its downloads, is read to them). A list without
+/// settings has the defaults; one that doesn't read (before its settings) has none.
+fn head<'de, R: serde_json::de::Read<'de>>(
+    mut de: serde_json::Deserializer<R>,
+) -> Option<CaptureRules> {
+    use serde::de::{DeserializeSeed, Error, IgnoredAny, MapAccess, Visitor};
+
+    /// What stops the reading once the settings are in.
+    const FOUND: &str = "the settings are read";
+
+    struct Head<'a>(&'a mut Option<CaptureRules>);
+
+    impl<'de> DeserializeSeed<'de> for Head<'_> {
+        type Value = ();
+        fn deserialize<D: serde::Deserializer<'de>>(self, d: D) -> Result<(), D::Error> {
+            d.deserialize_map(self)
+        }
+    }
+
+    impl<'de> Visitor<'de> for Head<'_> {
+        type Value = ();
+        fn expecting(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+            f.write_str("the download list")
+        }
+        fn visit_map<A: MapAccess<'de>>(self, mut map: A) -> Result<(), A::Error> {
+            while let Some(key) = map.next_key::<String>()? {
+                if key == "settings" {
+                    *self.0 = Some(map.next_value()?);
+                    return Err(A::Error::custom(FOUND));
+                }
+                map.next_value::<IgnoredAny>()?;
+            }
+            Ok(())
+        }
+    }
+
+    let mut found = None;
+    let read = Head(&mut found).deserialize(&mut de);
+    match (read, found) {
+        (_, Some(rules)) => Some(rules.upgraded()),
+        (Ok(()), None) => Some(CaptureRules::default().upgraded()),
+        (Err(_), None) => None,
+    }
 }
 
 #[cfg(test)]

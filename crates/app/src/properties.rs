@@ -53,6 +53,9 @@ pub enum ServerLine {
     Helper { site: String, tool: &'static str },
     /// A torrent: the people sharing it, not one server.
     Peers,
+    /// An eD2k file: the eD2k server DDM is logged in to and its sources while it runs
+    /// (`crate::ed2k::server_line`).
+    Ed2k(String),
 }
 
 /// The Server row for `item`, or none where it would mean nothing: a file download that hasn't
@@ -74,6 +77,8 @@ pub fn server_line(item: &Item) -> Option<ServerLine> {
     };
     if item.torrent.is_some() {
         Some(ServerLine::Peers)
+    } else if item.ed2k.is_some() {
+        Some(ServerLine::Ed2k(crate::ed2k::item_server_line(item)))
     } else if item.video.is_some() {
         Some(ServerLine::Helper {
             site: site(),
@@ -97,7 +102,11 @@ impl Properties {
         let (login, password) = item.login.clone().unwrap_or_default();
         Properties {
             id: item.id,
-            address: item.url.to_string(),
+            // An eD2k file's whole link (its sources too), as it was handed over.
+            address: item
+                .ed2k
+                .as_ref()
+                .map_or_else(|| item.url.to_string(), |e| e.link.clone()),
             description: item.description.clone(),
             referer: item.context.referer.clone().unwrap_or_default(),
             login,
@@ -163,8 +172,9 @@ impl Properties {
         let p = ui.painter().clone();
         let complete = item.status == Status::Complete;
         let running = item.live.is_some();
-        // The address can be replaced while the download isn't finished or running.
-        let editable = !complete && !running;
+        // The address can be replaced while the download isn't finished or running (not an
+        // eD2k file's: its link names the file, by its hash).
+        let editable = !complete && !running && item.ed2k.is_none();
         let ext = Path::new(&item.file_name)
             .extension()
             .map(|e| e.to_string_lossy().to_ascii_lowercase())
@@ -258,6 +268,7 @@ impl Properties {
                 ),
                 // i18n: File Properties → Server, for a torrent: it comes from the people sharing it, not from one server
                 Some(ServerLine::Peers) => fit(ui, col, 128.0, crate::i18n::t("BitTorrent peers")),
+                Some(ServerLine::Ed2k(line)) => fit(ui, col, 128.0, &line),
                 // Known before and not now (a run under way that hasn't connected yet).
                 None => {}
             }

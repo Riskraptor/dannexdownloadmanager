@@ -86,6 +86,8 @@ Both the address you clicked and the one its redirects led to are checked, so a 
 
 When DDM takes a download, it gets the browser's file name, size and type with it, so **Download File Info** shows them at once without asking the server again. A download from a form (a button that posts and gets a file back) is posted again by DDM with the form's data; a form that sends a file stays with the browser.
 
+DDM asks for the file, or a player's stream, with what your browser's own request carried: the cookies exactly as it sent them (also those a site keeps only for a frame embedded in another site's page), the page's origin, the sign-in token a site's script adds to its requests, and the form a player posted. Your cookies and sign-in go only to the server the browser sent them to, never to another one a redirect leads to. The extension keeps them in the browser's memory for ten minutes at most, only for the tab's videos and downloads; they are never saved or written to a log, and they're forgotten when the tab closes.
+
 When DDM takes a download, the browser's own copy is cancelled and removed from the browser's download list. In Firefox and the browsers built on it (Waterfox, Zen, LibreWolf), DDM takes it as soon as the server answers, before the browser asks *What should … do with this file?*: for a file DDM takes, that question never shows (Waterfox asks it for every new type of file). Files DDM doesn't take get the question as before. **Download File Info** opens in DDM (unless you turned it off in **Options → Downloads**). Cancelling there doesn't hand the download back to the browser.
 
 <!-- steps -->
@@ -110,7 +112,7 @@ A PDF, a song or a video that the browser would show or play itself goes to DDM 
 The extension does almost nothing you can see: everything else is set in DDM's own **Options**. A click on its button turns taking downloads off, and another click turns it back on. It is one switch for the whole browser: every tab, and the tabs you open later, go by it.
 
 - **On**: the button is in colour, with no badge, as any button. Its tooltip says *Dannex Download Manager is on. Click to turn it off.*
-- **Off**: the button is grey, with a small **X** in its corner and **OFF** on it. Every download stays with the browser until you click it again. (Right-click → **Download with DDM** and the keys that force a link still send that one link to DDM: you asked for it.)
+- **Off**: the button is grey, with a small **X** in its corner and **OFF** on it. Every download stays with the browser until you click it again, and the **Download video** and **Download audio** buttons leave every page at once, open tabs included. (Right-click → **Download with DDM** and the keys that force a link still send that one link to DDM: you asked for it.)
 - **DDM can't be reached**: the button is grey with a red **!**. A click opens the extension's status page instead of switching anything: in a sentence or two it says what is wrong and the one thing to do, offers DDM's download for your system when DDM isn't installed, and turns into **Dannex Download Manager is installed** by itself once DDM answers. See [The browser and DDM aren't connected](browser-help.md) for every case.
 
 Point at the button: its tooltip says which of these it is, and what a click does.
@@ -184,6 +186,13 @@ without its sound); **Download all videos and audio** leaves such files out. Not
 the video has played a second in view, or you point at the button or press it, and each file once.
 Pieces of a stream (its segments) are never sent.
 
+A stream's playlists are read in the frame of the player that loaded them, from what the browser
+just got (its cache) first, and handed to DDM with the stream: a site that answers a playlist only
+once, or only to its own page, still downloads. Requests a page's service worker makes for its
+player count for that page's tab. A player in a frame with no address of its own (an inline frame,
+`about:blank`, `blob:`) gets the button too. A page the browser prepares in the background before
+you open it doesn't replace what the visible page's players loaded.
+
 Copy-protected media (DRM: Widevine, PlayReady, FairPlay, as Netflix, Spotify and most paid
 streaming and music services use) can't be saved: no tool may break that protection, and DDM
 doesn't try. When the page's player decrypts what it plays (it was given the browser's decryption
@@ -219,11 +228,11 @@ If DDM can't be reached when you choose one of these, the help page opens at the
 
 Point at a video on a web page and a small **Download video** button appears at its edge. Click it and a menu opens over the video: DDM looks up the qualities it can download and lists them with their sizes. Pick one and it downloads at once, with only its progress window; DDM's main window stays where it is (with **Otherwise, add them to the queue without starting** on in Options, it goes in the queue instead). **Open in DDM...** at the bottom of the menu opens the **Download video from a page** window instead. DDM must be running for the menu: when it isn't, or for another DDM you send downloads to, a click opens that window directly. It takes the video you clicked: its own file when it plays one, or the stream the player loaded (HLS or DASH), else the page. When the button can't tell which one you mean, open the video's own page and use the button there, or paste that page's address in DDM's **Tasks → Download video from a page**. Embedded players work too, and your sign-in for the site, the page that embeds the player and your browser's User-Agent go with it, so videos for members, or that play only on the site that embeds them, can be downloaded. Sound players get the button too.
 
-It stays out of the way: it shows while you point at a video (or the player has the keyboard's focus; **Tab** then moves to the button), fades when the pointer rests, and leaves out small videos and short muted loops (animated pictures, backgrounds). A video that starts playing with at least half of it in view (a feed's video playing by itself, a page's own player) gets it too, half transparent, until you point at it; it goes once that video stops or leaves the view, and the next one playing takes it. The video you point at keeps it. In fullscreen it follows the video when the player allows it. On copy-protected media (DRM) it says **Protected**, and its click says that it can't be saved.
+It stays out of the way: it shows while you point at a video (or the player has the keyboard's focus; **Tab** then moves to the button), fades when the pointer rests, and leaves out small videos and short muted loops (animated pictures, backgrounds). It's ready from the moment the page starts, without waiting for the rest of it to load; once a player is seen loading a stream, that frame's largest video gets it from 128 × 72 pixels. A video that starts playing with at least half of it in view (a feed's video playing by itself, a page's own player) gets it too, half transparent, until you point at it; it goes once that video stops or leaves the view, and the next one playing takes it. The video you point at keeps it. In fullscreen it follows the video when the player allows it. On copy-protected media (DRM) it says **Protected**, and its click says that it can't be saved.
 
 - **Move it**: drag it anywhere along the video's edge; it snaps to the nearest edge and stays there on that site.
 - **Its menu** (the arrow next to it): **Hide on this video**, **Never on** the site (DDM remembers the site, without its `www.`, so its other addresses such as `m.` are covered too), and **Button settings...**, which opens DDM's Options (when DDM can't be reached, the button says so).
-- **Its settings**: **Options → General → DDM's download button over videos in browsers → Edit...**: turn it off; show it **Over videos**, **Over sound players**, or both; leave it off media shorter than so many seconds (the browser knows a video's length once its player has loaded it, and shows the button until then); choose **Where it shows first** (top right unless you choose another corner; dragged elsewhere on a site, it stays there on that site); and see or edit the sites it never shows on. **Never on** in the button's menu adds to that list, and a site added there while Options is open is kept when you click OK.
+- **Its settings**: **Options → General → DDM's download button over videos in browsers → Edit...**: turn it off; show it **Over videos**, **Over sound players**, or both; leave it off media shorter than so many seconds (the browser knows a video's length once its player has loaded it, and shows the button until then); choose **Where it shows first** (top right unless you choose another corner; dragged elsewhere on a site, it stays there on that site); pick its **Button size** (small, normal or large) and **Button look** (like the system, which goes dark when Windows is dark, light or dark; its menus follow); and see or edit the sites it never shows on. **Never on** in the button's menu adds to that list, and a site added there while Options is open is kept when you click OK.
 
 ![The Download panels settings: the button on or off, and the sites it never shows on](images/help/download-panels.webp)
 *Options → General → Edit...: what the button shows over, from what length, where, and the sites it never shows on.*
@@ -251,6 +260,8 @@ players.
 Hold **Alt** while clicking a link to let the browser download it instead of DDM. In Firefox, Alt+click saves a link only when its `browser.altClickSave` setting is on (in `about:config`); otherwise right-click the link and choose **Save Link As...**, which the browser keeps.
 
 Hold **Ctrl+Alt** while clicking a link to have DDM download it whatever its type, as **Download with DDM** in the right-click menu does: a page, a picture, a file type Options leave to the browser. Neither the page nor the browser does anything else with that click (no tab opens).
+
+Both count for a download that a button, a form or a page's script starts, as for a link: hold **Alt** as you press the button and the browser keeps what it downloads; hold **Ctrl+Alt** and DDM takes it whatever its type. Keys held down while such a download begins count the same.
 
 Hold the keys you choose to **take the file a click leads to** (none as installed) while clicking a link, and DDM downloads the first file that click leads to, whatever its type, and only that file. The click goes on as an ordinary one, in the same tab: a file host's waiting page loads, counts down and sends you on, and the file it ends with is DDM's. The page itself, its pictures, its scripts and anything else it loads meanwhile never are, and the next file you download goes by Options again. A file the browser would show (a PDF, a video) counts too. It waits two minutes for the file at most.
 

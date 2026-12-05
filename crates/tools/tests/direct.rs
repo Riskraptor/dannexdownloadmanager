@@ -42,7 +42,7 @@ fn asked(page: &str) -> Asked {
         referer: Some(page.to_owned()),
         user_agent: Some("LabBrowser/1.0".into()),
         cookies: Some("sid=lab".into()),
-        jar: Vec::new(),
+        ..Default::default()
     }
 }
 
@@ -464,6 +464,7 @@ fn the_network_down_too_long_is_said_so() {
         path: path.clone(),
         headers: Default::default(),
         cookie_host: None,
+        browser: None,
         opts,
         limiter: Arc::new(mdm_engine::limiter::Limiter::new(None)),
         cancel: Default::default(),
@@ -622,6 +623,151 @@ fn addresses_that_expire_are_asked_for_again() {
     assert!(requests(&lab, &format!("/tube/{id}/video.m3u8")).len() >= 2);
 }
 
+/// A download of the tube stream `id` (720p) with the browser's context `asked`, into
+/// `dir/<name>`.
+fn tube_with(
+    rt: &tokio::runtime::Runtime,
+    manifest: &str,
+    asked: Asked,
+    dest: PathBuf,
+) -> VideoJob {
+    VideoJob::begin_direct(
+        DirectStart {
+            manifest: url::Url::parse(manifest).unwrap(),
+            read: None,
+            selector: "b[height=720]".into(),
+            asked,
+            saved: None,
+            ffmpeg: None,
+            page: None,
+            engine: engine(rt, 3),
+            expected: None,
+        },
+        move || dest,
+    )
+}
+
+/// The browser's cookie `name=value` for host `host` alone (`127.0.0.1`), as its jar keeps it.
+fn host_cookie(host: &str, name: &str, value: &str) -> mdm_ipc::BrowserCookie {
+    mdm_ipc::BrowserCookie {
+        name: name.into(),
+        value: value.into(),
+        domain: host.into(),
+        host_only: true,
+        path: "/".into(),
+        secure: false,
+        expires: None,
+    }
+}
+
+/// #owner (Boomplay): "the key: the server answered 403". The site's playlist is on a CDN's host,
+/// its key on the site's own, behind its session (and a bot check's cookie): the key answers
+/// only the page's Referer with the site's cookie. Each request now carries the cookies the
+/// browser keeps for its own host (its jar): the key gets the site's, the CDN's playlist none.
+/// With the cookie header alone (an older extension's, for the stream's own host), the key is
+/// refused, said once and plainly (`Failure::KeyRefused`), never a line per piece.
+#[test]
+fn a_key_behind_the_site_s_session_gets_the_site_s_cookies() {
+    let rt = tokio::runtime::Runtime::new().unwrap();
+    let lab = rt.block_on(LabServer::start(Config::default())).unwrap();
+    let id = "session-key";
+    let q = "pieces=12&aes=1&split=1&key_cookie=1&ext=ts&once=0";
+    let page = lab.url(&format!("/tube/_stream?id={id}&{q}"));
+    let manifest = lab.url(&format!("/tube/{id}/index.m3u8?{q}"));
+    let page_host = url::Url::parse(&page)
+        .unwrap()
+        .host_str()
+        .unwrap()
+        .to_owned();
+    let out = tempfile::tempdir().unwrap();
+    let mut a = asked(&page);
+    a.cookies = None;
+    a.jar = vec![host_cookie(&page_host, "tubekey", "1")];
+    let job = tube_with(&rt, &manifest, a, out.path().join("Song.mp4"));
+    let p = wait(&job, 60);
+    let State::Done(file) = &p.state else {
+        panic!("{:?}: {:?}", p.state, log_of(&p));
+    };
+    assert_eq!(
+        std::fs::read(file).unwrap(),
+        plain_tube(&rt, &lab, id, 12),
+        "decrypted, in order: {:?}",
+        log_of(&p)
+    );
+    let keys = requests(&lab, &format!("/tube/{id}/key.bin"));
+    assert_eq!(keys.len(), 1, "one key for all the pieces: {keys:?}");
+    assert_eq!(keys[0].cookie.as_deref(), Some("tubekey=1"));
+    assert_eq!(keys[0].referer.as_deref(), Some(page.as_str()));
+    // The CDN's playlist got no cookie of the site's.
+    let playlists = requests(&lab, &format!("/tube/{id}/video.m3u8"));
+    assert!(
+        playlists.iter().all(|e| e.cookie.is_none()
+            && e.host
+                .as_deref()
+                .is_some_and(|h| !h.starts_with(&page_host))),
+        "{playlists:?}"
+    );
+
+    // The header alone, for the stream's own address (the CDN's): the key refused, said once.
+    let id = "session-key-old";
+    let q = "pieces=12&aes=1&split=1&key_cookie=1&ext=ts&once=0";
+    let page = lab.url(&format!("/tube/_stream?id={id}&{q}"));
+    let manifest = lab.url(&format!("/tube/{id}/index.m3u8?{q}"));
+    let job = tube_with(&rt, &manifest, asked(&page), out.path().join("Old.mp4"));
+    let p = wait(&job, 60);
+    assert!(matches!(p.state, State::Failed(_)), "{:?}", p.state);
+    assert_eq!(p.failure, Some(Failure::KeyRefused), "{:?}", log_of(&p));
+    let log = log_of(&p);
+    let refusals = log.iter().filter(|l| l.contains("the key:")).count();
+    assert!(
+        refusals <= 2,
+        "said once (and once after a fresh list): {log:?}"
+    );
+    assert!(
+        log.iter()
+            .any(|l| l.contains("answered 403") && l.contains("no cookie")),
+        "what the refused key was asked with: {log:?}"
+    );
+}
+
+/// A key no program gets (its server answers the page's own requests only): the extension hands
+/// over the key the page got (`streamKeys`), and the pieces take it without asking.
+#[test]
+fn a_key_the_browser_handed_over_is_taken_without_asking() {
+    let rt = tokio::runtime::Runtime::new().unwrap();
+    let lab = rt.block_on(LabServer::start(Config::default())).unwrap();
+    let id = "browser-key";
+    let q = "pieces=10&aes=1&key_refuse=1&ext=ts&once=0";
+    let page = lab.url(&format!("/tube/_stream?id={id}&{q}"));
+    let manifest = lab.url(&format!("/tube/{id}/index.m3u8?{q}"));
+    // The key's address as the media playlist names it, and its bytes, as the page got them.
+    let playlist =
+        String::from_utf8(get(&rt, &lab.url(&format!("/tube/{id}/video.m3u8?{q}")))).unwrap();
+    let key_url = playlist
+        .lines()
+        .find_map(|l| l.split("URI=\"").nth(1))
+        .and_then(|r| r.split('"').next())
+        .unwrap()
+        .to_owned();
+    assert_eq!(
+        mdm_tools::pieces::give_keys(&[(key_url, hex::encode(mdm_labserver::tube::TUBE_KEY))]),
+        1
+    );
+    let out = tempfile::tempdir().unwrap();
+    let job = tube_with(&rt, &manifest, asked(&page), out.path().join("Given.mp4"));
+    let p = wait(&job, 60);
+    let State::Done(file) = &p.state else {
+        panic!("{:?}: {:?}", p.state, log_of(&p));
+    };
+    assert_eq!(std::fs::read(file).unwrap(), plain_tube(&rt, &lab, id, 10));
+    assert!(requests(&lab, &format!("/tube/{id}/key.bin")).is_empty());
+    assert!(
+        log_of(&p).iter().any(|l| l.contains("the browser's")),
+        "{:?}",
+        log_of(&p)
+    );
+}
+
 /// What a player loaded may be its stream (whatever its address: no `.m3u8` or `.mpd` in it,
 /// served as text/plain or octet-stream, #171) or a plain file or a page: DDM reads the stream
 /// itself, and knows a file or a page from its first bytes, never reading it whole, so yt-dlp is
@@ -670,6 +816,76 @@ fn what_a_player_loaded_is_read_or_known_at_once() {
         panic!("the film was never asked for: {:?}", lab.log());
     });
     assert!(film.bytes_sent < 16 << 20, "{} bytes sent", film.bytes_sent);
+}
+
+/// A stream behind a token the page's script sends (`Authorization`), and one whose playlists
+/// answer once (the page had them): DDM repeats the headers the browser sent, to the address
+/// they were sent to only (never the pieces' other host), and reads the playlists the page handed
+/// over instead of asking again. Without them, the token's stream is refused (401).
+#[test]
+fn what_the_browser_sent_and_read_goes_with_the_stream() {
+    let rt = tokio::runtime::Runtime::new().unwrap();
+    let lab = rt.block_on(LabServer::start(Config::default())).unwrap();
+    let out = tempfile::tempdir().unwrap();
+    let (id, q) = ("token", "pieces=8&aes=1&ext=ts&once=0&auth=lab42");
+    let page = lab.url(&format!("/tube/_stream?id={id}&{q}"));
+    let manifest = lab.url(&format!("/tube/{id}/index.m3u8?{q}"));
+    let job = tube_with(&rt, &manifest, asked(&page), out.path().join("No.mp4"));
+    assert!(matches!(wait(&job, 60).state, State::Failed(_)));
+    let refused = requests(&lab, &format!("/tube/{id}/index.m3u8"));
+    assert!(refused.iter().all(|e| e.status == 401), "{refused:?}");
+    let mut a = asked(&page);
+    a.sent = vec![mdm_ipc::BrowserHeader {
+        name: "Authorization".into(),
+        value: "Bearer lab42".into(),
+    }];
+    a.sent_to = Some(
+        url::Url::parse(&manifest)
+            .unwrap()
+            .origin()
+            .ascii_serialization(),
+    );
+    let p = wait(
+        &tube_with(&rt, &manifest, a, out.path().join("Token.mp4")),
+        60,
+    );
+    let State::Done(file) = &p.state else {
+        panic!("{:?}: {:?}", p.state, log_of(&p));
+    };
+    assert_eq!(std::fs::read(file).unwrap(), plain_tube(&rt, &lab, id, 8));
+    let key = requests(&lab, &format!("/tube/{id}/key.bin"));
+    assert!(
+        key.iter()
+            .all(|e| e.status == 200 && e.authorization.is_some())
+    );
+    let pieces = requests(&lab, &format!("/tube/{id}/s_3.ts"));
+    assert!(!pieces.is_empty() && pieces.iter().all(|e| e.authorization.is_none()));
+
+    // The playlists answered once, to the page: read from what it handed over.
+    let (id, q) = ("handed", "pieces=8&ext=ts&once=0&manifest_once=1");
+    let page = lab.url(&format!("/tube/_stream?id={id}&{q}"));
+    let master = url::Url::parse(&lab.url(&format!("/tube/{id}/index.m3u8?{q}"))).unwrap();
+    let master_text = String::from_utf8(get(&rt, master.as_str())).unwrap();
+    let variant = master
+        .join(master_text.lines().rfind(|l| !l.starts_with('#')).unwrap())
+        .unwrap();
+    let variant_text = String::from_utf8(get(&rt, variant.as_str())).unwrap();
+    let given = |u: &url::Url, t: &str| (u.to_string(), String::new(), t.to_owned());
+    let texts = [given(&master, &master_text), given(&variant, &variant_text)];
+    assert_eq!(mdm_tools::direct::give_texts(&texts), 2);
+    let job = tube_with(
+        &rt,
+        master.as_str(),
+        asked(&page),
+        out.path().join("Once.mp4"),
+    );
+    let p = wait(&job, 60);
+    let State::Done(file) = &p.state else {
+        panic!("{:?}: {:?}", p.state, log_of(&p));
+    };
+    assert_eq!(std::fs::read(file).unwrap(), plain_tube(&rt, &lab, id, 8));
+    assert_eq!(requests(&lab, &format!("/tube/{id}/index.m3u8")).len(), 1);
+    assert_eq!(requests(&lab, &format!("/tube/{id}/video.m3u8")).len(), 1);
 }
 
 /// A network cable between DDM and the lab server: a proxy on a port of its own that can be

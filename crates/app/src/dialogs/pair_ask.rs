@@ -10,7 +10,6 @@ use super::*;
 #[derive(Default)]
 pub struct PairAsk {
     /// Clicked (or activated) once: a window like any other from then on.
-    seen: bool,
     /// Pair or Codes differ was clicked: what comes of it is said.
     answered: bool,
     /// The name of the computer that asked (kept once the request ends).
@@ -21,7 +20,6 @@ impl PairAsk {
     /// Shows the request `lan` has; `Closed` once it is over (answered and said, or gone).
     pub fn show(&mut self, ctx: &egui::Context, lan: &mdm_lan::Lan) -> Outcome<()> {
         let id = "lan-pair-ask";
-        self.seen |= notice_seen(ctx, id);
         ctx.request_repaint_after(std::time::Duration::from_millis(250));
         let request = lan.request();
         let view = lan.pairing();
@@ -41,7 +39,8 @@ impl PairAsk {
             [380.0, 178.0],
             false,
             winui::LIGHT_BG(),
-            !self.seen,
+            // On top until closed, as IDM's (dialogs::notice).
+            true,
             |ui, o| {
                 let p = ui.painter().clone();
                 let who = crate::i18n::isolate(&self.name);

@@ -5,13 +5,329 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 
 ## [Unreleased]
 
-### Browser integration
+### eD2k links
 
+- **DDM downloads eD2k links** (`ed2k://|file|…|/`, eMule's) as it downloads any address: from
+  Add URL, the clipboard, a drop, the browser's **Download with DDM**, the command line (`/d`)
+  and `dannexdownloadmanager-cli get`.
+  Each part is checked as it arrives and the whole file at the end; a stopped download goes on
+  from where it was. The list says what it waits for: **Searching...**, or **Queued #12** in
+  other clients' queues.
+- **Options → eD2k:** the servers (typed, or a server list's, with **Update**), the port, incoming
+  connections and the upload limit. A server's or a server list's link adds its servers there.
+  DDM comes with no servers: add one you trust.
+- **DDM can open eD2k links** clicked anywhere, when you ask (off by default), as it does magnet
+  links. See [eD2k links](docs/ed2k.md).
+
+### Browser extension
+
+- **Off means off:** the toolbar button's off now also takes away the buttons over videos and
+  sound players, at once in every open tab, not only the downloads.
+- **Quieter quality menu:** "joined" shows only where it tells one quality from another (on
+  YouTube nearly every quality is joined, and the tag said nothing).
+- **The button over videos, your way:** Options → General → Download panels has **Button size**
+  (small, normal, large) and **Button look** (like the system, light, dark); its menus follow.
+- **Videos and files behind a site's sign-in token:** DDM now asks with what your browser's own
+  request carried: the cookies exactly as sent (also those a site keeps only for a frame in
+  another site's page), the page's origin, the token a site's script adds, a player's posted
+  form. Only to the server they were sent to; kept in the browser's memory for ten minutes at
+  most, never saved, forgotten when the tab closes.
+- **Playlists a site answers only once:** the extension reads them again in the player's own
+  frame, from what the browser just got, and hands them to DDM with the stream, so such a video
+  still downloads.
+- **More players found:** a player whose page's service worker loads its stream, and a player in
+  an inline frame or a `blob:` frame, get the button with their stream.
+- **The button over videos shows sooner:** from the moment the page starts, without waiting for
+  the rest of it, and over a smaller player (from 128 × 72) once its stream is known.
+- **Alt and Ctrl+Alt count for buttons too:** a download that a button, a form or a page's
+  script starts follows the keys you hold as you press it, as a link's does.
+- **A page your browser prepares in the background** no longer replaces what the visible page's
+  players loaded.
 - **The browser talks to DDM over one open line:** buttons and downloads answer faster, and a
   change in Options reaches the pages you have open at once.
 - **A sign-in that ran out mid-download:** Refresh download address asks the browser the download
   came from for its cookies for the site now, and goes on with the same link when that's all it
   needed.
+
+### Windows like IDM's
+
+- **Preview a ZIP before it downloads:** **Download File Info** has a **Preview** button under the
+  size that lists the archive's files, their sizes and dates, read from the end of the archive
+  in a moment. A server that only sends whole files says so.
+- **Duplicate download link, clearer:** the address in a box of its own, which download it
+  already is, and **Remember my choice** so the question isn't asked again (**Options →
+  Downloads** changes it).
+- **Download complete** keeps the file's name in sight in a long path or address, and its buttons
+  have Alt keys.
+- **Download complete stays on top** until you close it, as IDM's does, without taking your
+  typing; questions and messages too. Download File Info is on top for its first five seconds.
+- **A link added again no longer makes "name (1)" by default:** the duplicate question starts on
+  "Show the finished file, or resume the unfinished one", as IDM's does, and shows the address.
+
+### Drawing
+
+- **A busy computer no longer switches DDM to OpenGL for good:** when other programs keep the
+  processors busy as DDM starts, its first frame is waited for longer (up to a minute) instead of
+  Direct3D being taken for broken.
+
+### Faster, and showing what's coming
+
+- **Every action measured:** each window, a new download's row, the browser's questions, the
+  Library with 5,000 files, torrent search and the start were timed from the click to what they
+  show, and the slow ones made faster.
+- **The Library opens faster with thousands of files:** their headers and sizes are read on
+  several threads at once (5,000 files: from 1.5 s to a fraction of it).
+- **Torrent search answers as you type:** the index on your computer is asked at each key; the
+  indexers and the Archive are asked once the typing rests.
+- **The language window opens at once:** the fonts of the other scripts (Chinese, Japanese,
+  Korean, Indian and others: 75 MB) are read beside it, and their names fade in when they are.
+- **The Link grabber opens twice as fast with thousands of links:** a file's type is worked out
+  once, not again at each frame, and the rows out of view are no longer drawn (5,000 links: from
+  about 280 ms to about 130).
+- **The download list is saved without holding the window:** with thousands of downloads, writing
+  the list no longer takes a moment from the window each time something changes.
+- **The browser's buttons answer as fast with thousands of downloads:** the part of DDM that
+  answers the browser reads the download list only up to the settings it needs, not every
+  download in it.
+- **Loading shows what's coming:** while a video's qualities or a post's photos and videos are
+  looked up, torrent search and its details, a torrent's files, the Library and its thumbnails
+  and the player starting show the shape of what will be there, with a calm sheen across it,
+  instead of a blank; nothing shows for waits too short to notice. Pairing codes show the time
+  they have left, joining another computer shows that it is on its way, and sending to a phone
+  and receiving from one show their progress gliding. With Windows' **Animation effects** off
+  (Settings → Accessibility → Visual effects), or less motion asked for on Linux and macOS, they
+  keep still.
+
+### Drop target
+
+- **Doesn't shake when dragged:** it was put back where it had been a moment earlier while
+  Windows moved it.
+- **More in its right-click menu:** Stop All, the Speed Limiter and Exit, beside Show DDM, Add new
+  download and Hide; and a **Size**: small, medium or large.
+
+### Library
+
+- **Songs are Music, whatever their file:** DDM reads the start of each MP4, M4A, MOV, MKV and
+  WebM file, so a video site's "audio only" download saved as `.webm` or `.mp4` is a song, not a
+  movie. Short clips that aren't films are **Videos**; films stay **Movies**, episodes **Series**.
+- **One All view with a filter:** every video and song once, with a drop-down of All, Movies,
+  Series, Music, Videos and Podcasts (each with how many), an order (newest, by name, longest,
+  biggest), a search box, and a show's episodes or an album's songs on one tile.
+
+### Dannex for Android
+
+- **Files sent from the computer arrive once:** a file sent with **Send to → Phone** was sometimes
+  saved twice on the phone, and a link sent to it could be downloaded again. Each is now taken
+  once, even when the phone hears of it twice or the computer didn't hear that it arrived. DDM on
+  the computer no longer offers the phone app the same file twice either, so phones with the
+  previous app get it once too.
+- **Nothing on screen jumps:** ticking downloads to delete them no longer moves the list (the
+  title stays where it was, and the selection's buttons take the tab bar's place smoothly).
+  While you select, rows keep their place: a download that finishes or arrives waits until you're
+  done. Rows keep their height as their speed and time left change, notices above the list slide
+  in instead of pushing it, a computer that misses one answer doesn't flash its offline card, and
+  ticking a torrent's files, typing a link to add, or sharing to DDM no longer makes things hop.
+- **A new look, DDM's own:** the app leaves the stock phone look for DDM's world, the one of its
+  icon and the website: a night sky (deep indigo in the dark theme, a pale page with night bands
+  in the light one), screen titles in a bold condensed face, and the comet that moves. A
+  download's progress is a comet crossing its bar, faster as the download goes faster; a file
+  that finishes, arrives or reaches your computer gets a small spark; empty screens show a small
+  night scene; lists that load show the shape of what is coming instead of a blank. Light and
+  dark, large text and right to left; Android's "Remove animations" stops the motion.
+- **The Phone tab's Now panel:** the speed large, how much is left and for how long, everything
+  unfinished as one comet, and Pause all or Resume all. Downloads are grouped by the day they were
+  added; each shows its speed and time left at the end of its line, and who sent it.
+- **Computers say where they stand, and the fix:** Connected, **Away since 15:42**, or **Not
+  reached since pairing**; while connected their speed, downloads and free space at a glance;
+  while away, why and what to do (join its Wi-Fi, try again, pair again).
+- **Sending to a computer, as one clear flow:** a computer that is away is said before anything
+  goes, with **Send when it's back** or Cancel. Each file shows its way: Waiting for Studio PC,
+  Sending, Delivered, **Saved on Studio PC in Downloads**, or why it failed with Retry; it can be
+  paused, sent to another computer instead, or cancelled. One notification when it goes, one when
+  it lands.
+- **When the computer asks first, the phone says so:** for a very large file (or one that would
+  nearly fill its drive) the file shows **Waiting for Studio PC to say yes** instead of failing
+  and trying again; the moment they say yes it goes, and if they say no it shows **Studio PC said
+  no** and the file stays on the phone, never sent again by itself.
+- **Every file is checked:** the phone sends each file's fingerprint (SHA-256) with it, read
+  while a shared file is copied or once before it goes, and the computer checks the whole file
+  against it. A file that arrives damaged is sent again from the start once ("Sending again"),
+  and a second time stops with the reason instead of trying forever.
+- **Folders as folders, several files as one:** a folder you send arrives on the computer with
+  its folders inside it, and several files sent at once (picked, shared, or a folder) go together:
+  the computer shows "3 of 12 files", and the phone's list shows them under the folder's name (or
+  "12 files") with **3 of 12 files sent to Studio PC**.
+- **Sharing to DDM:** several shared files show as a list, each ticked, and **Send all**; a
+  computer that is away is said before sending, even when it is the one remembered.
+- **First start:** the app offers to pair with your computer (scan its QR code) or to skip; skipped,
+  a card on the Phone tab brings pairing back until it's done or hidden. Pairing done is a moment
+  of its own.
+- **The Player tab** shows what you were watching as posters to continue.
+- **Every wait is drawn, never a blank or a frozen screen:** a search shows **Asking Studio PC…**
+  over the shape of the results to come; new words keep the results shown, with the comet along
+  the search box, until the new ones arrive; a computer that doesn't answer for a moment is asked
+  again by itself, the comet going round it, instead of flickering between waiting and failed.
+  Pairing shows its steps (Reaching, Checking, Pairing) on a line while the comet circles the
+  computer, and a failure says at which step. A search result, a torrent's page, the Player tab
+  and the lists show the shape of what is coming while they load, and nothing flashes when they
+  load quickly; a computer being reached sends a ring out from its dot; a file checked before it
+  goes fills its bar; a computer's video starting in the player shows the comet round the middle
+  and which computer it comes from; a shared post says what is being done with it. The app opens
+  on the colour it draws in. Android's "Remove animations" keeps the shapes and stops the motion.
+- **A torrent added from a search** no longer shows "not in the list" for a moment before its page.
+- **Search says what happens:** which computer is searched; search off there, **Ask it to turn
+  it on** (the computer asks you on its screen) or the exact steps; an index still growing, how
+  many and how fast; a computer away, asked again by itself. Every answer shows something.
+- **Old magnet links:** a magnet link with a base32 hash is looked up as one.
+
+### Downloads
+
+- **Redownload replaces the file:** downloading a finished file again replaces it under the same
+  name, as in IDM, instead of saving it as "name (1)". The old file stays until the new copy is
+  complete, so a redownload that fails or is stopped loses nothing.
+- **Faster from busy servers:** a server that turns a request away now and then (busy for a
+  moment) no longer passes for one that limits connections, so the download keeps all of them
+  (50 MiB from a server refusing every third request: sometimes 7-10 s on 2-3 connections, now
+  1.7-2.5 s).
+- **Small files started a while after their first answer get all their connections:** with
+  Download file info left open, or on a busy computer, what the server had sent meanwhile came
+  at once and passed for its speed, and a file from a slow server stayed on one connection (4 MiB
+  at 512 KB/s from a server a second slow to answer: 6 s, now 3).
+### Dannex Player
+
+- **Every button works:** Pause, Play, Previous, Next, Back and Forward 10 s, Mute, Speed, Full
+  screen and On top did nothing when clicked (only the seek bar and the volume slider answered). A click now lands every time: right after the video starts, the moment the
+  bar comes back, with a long press, at any window size or display scaling. A double click on the
+  bar never fills the screen, and the window is never dragged from it.
+- **No more floating bar:** seeking with a button, the arrow keys or the wheel showed the player's
+  own bar floating over the picture. Now the controls show where it is, and a small note says how
+  far it went ("+10 s"); the volume, the speed and the tracks are said the same way.
+- **A playlist you can use:** the playlist button (or F8) opens the list of every episode, track
+  or file at the right. What plays is marked; click a file to play it, move it up or down, take it
+  off the list, or add more files. Where you left an added file is remembered too.
+- **Menus that work:** Speed, Subtitles (with Off and Find subtitles...) and Sound track open
+  menus of their own; the one in use is ticked. Esc or a click elsewhere closes them.
+- **A new look:** a larger Play button, clearer icons that light up under the pointer, the time
+  where the pointer is on the seek bar, and a large Play in the picture while paused.
+
+### Videos
+
+- **Save part of a video:** **From** and **To** under the qualities in **Download video** save
+  only that part (`1:02:03`, `2:30` or seconds), cut at the nearest keyframes or, with **Exact
+  cut (slower)**, exactly at the times. The file name gets the part (`Talk (1m00s-2m30s).mp4`),
+  and the window says when a time can't be taken. On the command line: `video-get --section
+  1:00-2:30 [--exact-cut]`.
+- **Record a live broadcast:** for a broadcast going on now, choose **From the start** (as far
+  back as the site keeps it) or **From now**. The progress window shows how long it has been
+  recording, and **Stop** keeps what came as a file that plays. On the command line:
+  `--live-from-start`, and Ctrl+C keeps the recording.
+- **Every photo and video in a post:** paste or share the link to a Facebook, Instagram, X,
+  TikTok, Reddit, Pinterest, Tumblr or Bluesky post, and DDM saves what is in it. Several items
+  open **Download a post**, every one ticked with its kind and size, and go into a folder named
+  after the post, each file named after it ("Night Sky Club - Full moon (2 of 5).jpg"); one
+  video opens the video window as usual, one photo Download File Info. Share links
+  (`facebook.com/share/…`, `vm.tiktok.com/…`) are followed first. A post that needs signing in
+  says so, and how. On the command line: `post-info` and `post-get`.
+- **A post shared from your phone:** send it to your computer and every photo and video in it
+  is saved there, its videos in the quality you chose.
+
+### Remote
+
+- **Programs made for aria2:** AriaNg and aria2's browser add-ons send their downloads to DDM and
+  show its list, as they would aria2's: add, pause, resume and remove, over HTTP or a WebSocket,
+  with aria2's secret. Off by default, on this computer only unless you allow the local network
+  (**Options → Remote → aria2 programs...**). Web pages can't use it behind your back.
+
+### Torrent search
+
+- **Finds far more, politely:** while it looks, DDM's DHT node answers other nodes as any
+  BitTorrent client's does, so the torrents they ask for and announce reach it as they pass; eight
+  nodes are asked at once, those that track the most torrents first; torrents announced to it are
+  fetched straight from their peer; a torrent no peer gave is tried again later, a peer that
+  can't be reached isn't asked again for half an hour. One node, its own id, within the share
+  you set, never more than 60 answers a second.
+- **More while the line is idle:** with no download for two minutes, its share grows step by
+  step to four times the one set, and falls back the moment a download starts (Settings: on).
+  The torrents fetched at once follow the share, so all of it is used: on a slow line, about
+  1,600 torrents an hour while idle, where 2.2 found about 550.
+- **Millions in little room:** under 400 bytes a torrent instead of about 3,100 (a million
+  torrents in some 394 MB): each keeps its first files' names, and the whole list comes from its
+  peers when you open it. The index's room is 256 MB at first; Settings says what it holds and
+  how many more fit, and dead and stale torrents make room first. An index from 2.2 is moved to
+  the new form at its first start.
+- **Answers in milliseconds:** a search of a million torrents takes 1 to 30 ms, where a common
+  word took 300 ms at 200,000.
+- **States that explain themselves:** off, it says what the index holds and has **Turn on**;
+  growing, how many so far and how many an hour, with **Look for more**; nothing found, what to
+  try (fewer words, **Show everything** when filters hide results) and what the other sources
+  said.
+- **Details at a glance:** Add torrent, Watch now and the magnet link at the top; the quality,
+  source, codec, HDR, languages and episode read from the name; seeds in colour with how fresh
+  they are; the files as a tree with each folder's size.
+- **Your own sources, if you like:** Torznab indexers you run (Jackett, Prowlarr: the feed's
+  address and API key, the key kept in the system's keychain) and the Internet Archive's legal
+  torrents, asked beside the index and marked in the results. Both off until you add them.
+
+### Videos and music
+
+- **Songs whose stream is locked with a key (Boomplay and other music sites):** the browser
+  extension now asks for the stream's key the way the page itself does and hands it to DDM with
+  your choice, so a key server that answers only the page (its sign-in, its robot check, a link
+  that works once) no longer stops the download with "the key: the server answered 403".
+- **Each request gets the cookies your browser keeps for its own site:** a stream's key on the
+  site's server gets the site's session, its pieces on another server get that server's, as the
+  browser sends them.
+- **A song on a player bar is named by its own title:** when the player doesn't say what it plays,
+  the bar's link to the song names it, never the artist's or the list's page.
+- **Progress never stops at 99.90% while bytes still come:** a stream's size grows with what is
+  left of it, so the bar and the time left stay honest to the end.
+- A key that is still refused is said once, in plain words, with what to do, instead of a line per
+  piece.
+- [Sites checked](docs/sites-checked.md): the public music and video sites DDM is tested on, and
+  what each does.
+
+### Your phone and the computer
+
+- **A file from your phone never looks stuck:** its own window, like a download's, names each
+  moment: waiting for the phone to start, receiving (how far, how fast, how long left, and whether
+  it comes over your local network, directly over the internet or through a relay), checking,
+  saved, with Open, Show in folder and Change folder. The tray says when one starts and when it is
+  in.
+- **When the bytes stop, DDM says why:** "No bytes from Pixel for 40 sec", what is likely (the
+  phone's screen off, DDM asleep on it, another network, out of range), what to do, and that it
+  goes on by itself when the phone is back: nothing is lost.
+- **Phones, in the Categories tree:** your paired phones (here, or away since when), what is
+  coming from them, what you sent them, and everything each phone sent, with Open, Show in folder
+  and Send back.
+- **Sending is a flow:** Send to a phone that is away says so first ("it gets the file when it's
+  back") with Send anyway or Cancel, or offers to turn the remote control on. Each file sent shows
+  Waiting for the phone, Sending, Delivered and Saved on the phone, with Cancel and Send again.
+  Send several files, or a folder as a folder.
+- **Safer, deeper transfers:** each file from a phone is checked (SHA-256) and one that came damaged
+  is sent again; folders keep their folders; DDM asks before a very large file or one that would
+  nearly fill the drive; files can go to a folder per phone.
+- **Fixed:** a file from the phone could be refused at its start ("can't be written") while DDM
+  kept unfinished files in its own temporary folder and that folder wasn't made yet.
+
+### Options
+
+- **Every option does what it says:** each setting was followed from where you change it to what
+  it changes, and these now work fully:
+  - **`/p` on the command line** (and the automation API's folder and category) holds when
+    Download File Info shows: the file goes to that folder, and the category's own folder stays
+    as it was.
+  - **A proxy configuration script** that couldn't be fetched at first (DDM starting before the
+    network) is asked for again every 30 seconds until it comes, and read again every hour; until
+    now downloads used the system's proxy for the whole run. On a busy computer, a script that
+    was kept waiting for the processor is no longer cut off as if it ran too long (DDM then took
+    the system's proxy instead of the script's).
+  - **Accounts (debrid):** when a service didn't say which file hosts it takes (no network at
+    start), DDM asks again every two minutes, instead of sending no link through it until Options
+    changed.
+  - **A server run** (`--headless`) no longer saves its own choices (the remote control on, its
+    port and address, no windows) into your Options.
+  - **The browser extension** reads your Options from a settings file an editor saved with a
+    byte-order mark, as DDM does.
 
 ## [2.2.0] - 2026-12-04
 

@@ -1,5 +1,5 @@
-//! The Library in the list's place: a header of tabs (All, Series, Movies, Music; on a show's
-//! or album's page, the way back), and the page under it, scrolled by the wheel (gliding as the
+//! The Library in the list's place: a header (the All view's filter, order, grouping and
+//! search, [`super::header`]; on a show's or album's page, the way back), and the page under it, scrolled by the wheel (gliding as the
 //! list does) and its bar; only the blocks in view drawn. A click plays a file, opens a show or
 //! an album; a right-click opens its menu. Laid out in English coordinates and mirrored in a
 //! right-to-left interface, as the list is.
@@ -10,15 +10,27 @@ use crate::chrome::{MenuKind, PopupResult};
 use crate::winui;
 
 use super::detail;
-use super::layout::{self, Block, Layout, Page, Tile};
+use super::filter::{self, Query};
+use super::header;
+use super::layout::{self, Block, Heading, Layout, Page, Tile};
 use super::menu::{self, LibCmd, Target};
 use super::shelves::Snapshot;
 use super::thumbs::Thumbs;
 use super::tile::{self, Look};
-use super::words::{self, Shelf};
+use super::words;
 
-/// The header's height (its tabs).
+/// The header's height (its controls).
 const HEADER_H: f32 = 46.0;
+
+/// The All view's list as last made: for which snapshot and choice (made again when either
+/// changes, never at every frame), and how many files each filter lists.
+#[derive(Default)]
+struct Listed {
+    serial: u64,
+    counts: [usize; 6],
+    query: Option<Query>,
+    tiles: Vec<Tile>,
+}
 
 /// The view's own state.
 #[derive(Default)]
@@ -28,9 +40,15 @@ pub struct ViewState {
     history: Vec<Page>,
     scroll: f32,
     glide: winui::WheelGlide,
-    drawn: Option<Page>,
+    /// The page and choice last drawn (another starts at the top).
+    drawn: Option<(Page, Query)>,
+    /// What the All view shows: the filter, order, grouping and words chosen.
+    pub query: Query,
+    listed: Listed,
     popup: Option<(Target, Pos2, u64)>,
     serial: u64,
+    /// The file a tile's click played last (its ring while the player starts it).
+    pub played: Option<u64>,
 }
 
 impl ViewState {
@@ -72,22 +90,41 @@ pub fn show(
     thumbs.take(&ctx);
     let mut asked = Asked { cmd: None };
 
-    // The header: tabs, or the way back.
+    // The header: the All view's controls, or the way back.
+    if st.listed.serial != snap.serial {
+        st.listed = Listed {
+            serial: snap.serial,
+            counts: filter::counts(snap),
+            ..Listed::default()
+        };
+    }
     let header = Rect::from_min_size(rect.min, vec2(rect.width(), HEADER_H));
-    header_bar(ui, header, snap, st);
+    let counts = st.listed.counts;
+    header::bar(ui, header, st, &counts);
+    if st.listed.query.as_ref() != Some(&st.query) {
+        st.listed.tiles = filter::list(snap, &st.query);
+        st.listed.query = Some(st.query.clone());
+    }
 
     // The page under it.
     let body = Rect::from_min_max(pos2(rect.left(), header.bottom()), rect.max);
     let bar_w = crate::scrollbar::THICK;
-    let mut l = layout::layout(snap, &st.page, body.width() - bar_w);
+    let mut l = layout::layout(
+        snap,
+        &st.page,
+        &st.listed.tiles,
+        &st.query,
+        body.width() - bar_w,
+    );
     if l.fell_back {
         st.page = Page::Home;
         st.history.clear();
     }
-    if st.drawn.as_ref() != Some(&st.page) {
+    let now = (st.page.clone(), st.query.clone());
+    if st.drawn.as_ref() != Some(&now) {
         st.scroll = 0.0;
         st.glide.stop(0.0);
-        st.drawn = Some(st.page.clone());
+        st.drawn = Some(now);
     }
     let max = (l.total - body.height()).max(0.0);
     let screen_body = winui::rect(body);
@@ -100,7 +137,13 @@ pub fn show(
     }
     let p = ui.painter().with_clip_rect(screen_body);
     if matches!(l.blocks.first(), Some((Block::Empty, _))) {
-        empty(ui, &p, body);
+        if snap.serial == 0 {
+            // Not looked at yet (its thread's first look is on its way): the tiles to come, not
+            // "nothing to watch".
+            skeleton(ui, &p, body, &l);
+        } else {
+            empty(ui, &p, body);
+        }
     }
     let mut y = body.top() + layout::PAD - st.scroll;
     let content = Rect::from_min_max(
@@ -117,15 +160,15 @@ pub fn show(
         let area = Rect::from_min_size(pos2(content.left(), top), vec2(content.width(), *h));
         let id = egui::Id::unique(("library-block", k));
         match block {
-            Block::Heading { shelf, count, more } => {
-                if let Some(page) = heading(ui, &p, area, *shelf, *count, more.as_ref(), id) {
+            Block::Heading { title, count, more } => {
+                if let Some(page) = heading(ui, &p, area, *title, *count, more.as_ref(), id) {
                     st.go(page);
                 }
             }
             Block::Tiles { from, to, square } => {
                 let tiles = &l.tiles[*from..*to];
                 tiles_row(
-                    ui, &p, area, &l, tiles, *square, snap, thumbs, st, &mut asked,
+                    ui, &p, area, &l, tiles, *from, *square, snap, thumbs, st, &mut asked,
                 );
             }
             Block::Hero => {
@@ -144,6 +187,7 @@ pub fn show(
                     take(r, snap.media[*at].id, st, &mut asked);
                 }
             }
+            Block::NoMatch => no_match(&p, area),
             Block::Empty => {}
         }
     }
@@ -220,137 +264,13 @@ fn open_menu(st: &mut ViewState, target: Target, at: Pos2) {
     st.popup = Some((target, at, st.serial));
 }
 
-/// The header: the tabs (All and each shelf that holds something), or on a show's or album's
-/// page the way back to the Library.
-fn header_bar(ui: &mut Ui, rc: Rect, snap: &Snapshot, st: &mut ViewState) {
-    let p = ui.painter().clone();
-    let c = crate::theme::colors();
-    let line = winui::rect(Rect::from_min_max(
-        pos2(rc.left(), rc.bottom() - 1.0),
-        rc.max,
-    ));
-    p.rect_filled(line, 0.0, c.grid);
-    let mut x = rc.left() + layout::PAD;
-    let y = rc.top() + (rc.height() - 28.0) / 2.0;
-    if matches!(st.page, Page::Show(_) | Page::Album(_)) {
-        if chip(
-            ui,
-            &p,
-            &mut x,
-            y,
-            words::back(),
-            false,
-            true,
-            "library-back",
-        ) {
-            st.back();
-        }
-        return;
-    }
-    let s = &snap.shelves;
-    let tabs: [(Page, &str, bool); 4] = [
-        (Page::Home, words::all(), true),
-        (
-            Page::Shelf(Shelf::Series),
-            Shelf::Series.title(),
-            !s.series.is_empty(),
-        ),
-        (
-            Page::Shelf(Shelf::Movies),
-            Shelf::Movies.title(),
-            !s.movies.is_empty(),
-        ),
-        (
-            Page::Shelf(Shelf::Music),
-            Shelf::Music.title(),
-            !s.albums.is_empty(),
-        ),
-    ];
-    for (k, (page, label, there)) in tabs.into_iter().enumerate() {
-        if !there {
-            continue;
-        }
-        let on = st.page == page;
-        if chip(
-            ui,
-            &p,
-            &mut x,
-            y,
-            label,
-            on,
-            false,
-            &format!("library-tab-{k}"),
-        ) && !on
-        {
-            st.history.clear();
-            st.page = page;
-        }
-    }
-}
-
-/// A rounded tab at English `x` (moved past it); true when clicked. `back`: the way back, a
-/// chevron before its label.
-#[allow(clippy::too_many_arguments)]
-fn chip(
-    ui: &mut Ui,
-    p: &egui::Painter,
-    x: &mut f32,
-    y: f32,
-    label: &str,
-    on: bool,
-    back: bool,
-    salt: &str,
-) -> bool {
-    let c = crate::theme::colors();
-    let font = winui::tahoma();
-    let lead = if back { 14.0 } else { 0.0 };
-    let w = winui::text_width_font(p, font.clone(), label) + 28.0 + lead;
-    let rc = Rect::from_min_size(pos2(*x, y), vec2(w, 28.0));
-    *x += w + 6.0;
-    let screen = winui::rect(rc);
-    let resp = ui.interact(screen, egui::Id::unique(salt), Sense::click());
-    winui::expose(&resp, egui::Role::Tab, label, true, Some(on));
-    let fill = if on {
-        Some(c.selection)
-    } else if resp.is_pointer_button_down_on() {
-        Some(c.subtle_pressed)
-    } else if resp.hovered() {
-        Some(c.subtle_hot)
-    } else {
-        None
-    };
-    if let Some(f) = fill {
-        p.rect_filled(screen, 14.0, f);
-    } else {
-        p.rect_stroke(
-            screen,
-            14.0,
-            egui::Stroke::new(1.0, c.list_frame),
-            egui::StrokeKind::Inside,
-        );
-    }
-    let ink = if on { c.selection_text } else { c.text };
-    if back {
-        // A chevron pointing back (left, or right in a right-to-left interface).
-        let cx = winui::mx(rc.left() + 16.0);
-        let d = if winui::rtl() { -1.0 } else { 1.0 };
-        let s = egui::Stroke::new(1.5, ink);
-        let cy = rc.center().y;
-        p.line_segment([pos2(cx + 3.0 * d, cy - 5.0), pos2(cx - 2.0 * d, cy)], s);
-        p.line_segment([pos2(cx - 2.0 * d, cy), pos2(cx + 3.0 * d, cy + 5.0)], s);
-    }
-    let baseline = winui::baseline_in(rc.top(), rc.height());
-    winui::text_font(p, font, rc.left() + 14.0 + lead, baseline, label, ink);
-    resp.clicked()
-}
-
-/// A shelf's heading: its name, how many, and "See all" when it shows only part; the page to
-/// go to when that is clicked.
+/// A heading: its name, how many, and "See all" when it shows only part; the page to go to
+/// when that is clicked.
 fn heading(
     ui: &mut Ui,
     p: &egui::Painter,
     rc: Rect,
-    shelf: Shelf,
+    title: Heading,
     count: usize,
     more: Option<&Page>,
     id: egui::Id,
@@ -358,7 +278,7 @@ fn heading(
     let c = crate::theme::colors();
     let baseline = rc.top() + 24.0;
     let bold = winui::tahoma_bold();
-    let title = shelf.title();
+    let title = words::heading(title);
     winui::text_font(p, bold.clone(), rc.left(), baseline, title, c.text);
     let tw = winui::text_width_font(p, bold, title);
     winui::text(
@@ -382,13 +302,13 @@ fn tiles_row(
     area: Rect,
     l: &Layout,
     tiles: &[Tile],
+    first: usize,
     square: bool,
     snap: &Snapshot,
     thumbs: &mut Thumbs,
     st: &mut ViewState,
     asked: &mut Asked,
 ) {
-    let ctx = ui.ctx().clone();
     let c = crate::theme::colors();
     let w = if square { l.square_w } else { l.tile_w };
     let pic_h = layout::tile_h(w, square) - layout::TEXT_H;
@@ -452,7 +372,10 @@ fn tiles_row(
             }
         };
         let screen = winui::rect(rc);
-        let id = egui::Id::unique(("library-tile", &st.page, *t));
+        // Its place in the page's tiles, not only what it shows: a file in two shelves (Recently
+        // added and Movies) is two tiles, each taking its own clicks (with one id, the second
+        // took none).
+        let id = egui::Id::unique(("library-tile", &st.page, first + k));
         let resp = ui.interact(screen, id, Sense::click());
         winui::expose(
             &resp,
@@ -461,18 +384,24 @@ fn tiles_row(
             true,
             None,
         );
-        let texture = shown.and_then(|m| thumbs.get(&ctx, m));
+        let thumb = shown.map(|m| thumbs.picture(ui, m));
         let file = shown.map(|m| m.name()).unwrap_or_default();
+        // The file this tile played, while the player starts it.
+        let starting =
+            shown.is_some_and(|m| st.played == Some(m.id) && crate::app::player::starting(m.item));
         tile::picture(
             ui,
             p,
             winui::rect(pic),
             &Look {
-                texture,
+                texture: thumb.as_ref().and_then(|t| t.texture),
                 file: &file,
                 progress,
                 watched,
                 hovered: resp.hovered(),
+                waiting: thumb.as_ref().is_some_and(|t| t.waiting),
+                shown: thumb.as_ref().map_or(1.0, |t| t.shown),
+                starting,
             },
         );
         let font = winui::tahoma();
@@ -482,7 +411,10 @@ fn tiles_row(
         winui::text_font(p, font, x, pic.bottom() + 34.0, &line, c.muted);
         if resp.clicked() {
             match *t {
-                Tile::Media(i) => asked.cmd = Some(LibCmd::Play(snap.media[i].id)),
+                Tile::Media(i) => {
+                    st.played = Some(snap.media[i].id);
+                    asked.cmd = Some(LibCmd::Play(snap.media[i].id));
+                }
                 Tile::Series(s) => st.go(Page::Show(snap.shelves.series[s].key.clone())),
                 Tile::Album(a) => st.go(Page::Album(snap.shelves.albums[a].folder.clone())),
             }
@@ -494,6 +426,53 @@ fn tiles_row(
             open_menu(st, target, at);
         }
     }
+}
+
+/// Nothing matches the filter or the words: a line saying so, under the heading.
+fn no_match(p: &egui::Painter, area: Rect) {
+    let c = crate::theme::colors();
+    let (title, why) = words::no_match();
+    let bold = winui::tahoma_bold();
+    winui::text_font(p, bold, area.left(), area.top() + 28.0, title, c.text);
+    winui::text(p, area.left(), area.top() + 50.0, why, c.muted);
+}
+
+/// The Library before its first look (crate::loading): a heading's and a page of tiles' bones
+/// where they will be, each tile its picture, its title and its line.
+fn skeleton(ui: &Ui, p: &egui::Painter, body: Rect, l: &Layout) {
+    let Some(alpha) = crate::loading::shown(ui, egui::Id::unique("library-looking"), true) else {
+        return;
+    };
+    let left = body.left() + layout::PAD;
+    let top = body.top() + layout::PAD;
+    let mut bones = vec![Rect::from_min_size(
+        pos2(left, top + 14.0),
+        vec2(150.0, 11.0),
+    )];
+    let w = l.tile_w;
+    let pic_h = layout::tile_h(w, false) - layout::TEXT_H;
+    let mut y = top + layout::HEADING_H;
+    for row in 0..4 {
+        if y > body.bottom() {
+            break;
+        }
+        for k in 0..l.cols.max(1) {
+            let x = left + k as f32 * (w + layout::GAP);
+            let title = [0.72, 0.56, 0.8, 0.64][(k + row) % 4];
+            bones.push(Rect::from_min_size(pos2(x, y), vec2(w, pic_h)));
+            bones.push(Rect::from_min_size(
+                pos2(x, y + pic_h + 9.0),
+                vec2((w * title).round(), 9.0),
+            ));
+            bones.push(Rect::from_min_size(
+                pos2(x, y + pic_h + 26.0),
+                vec2((w * 0.4).round(), 8.0),
+            ));
+        }
+        y += layout::tile_h(w, false) + layout::GAP;
+    }
+    let c = crate::theme::colors();
+    crate::loading::bones(ui, p, c.list, alpha, bones.into_iter().map(winui::rect));
 }
 
 /// The empty Library: a glyph, what is empty, where things come from.

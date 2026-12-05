@@ -320,6 +320,26 @@ const alone = (calls) => calls.filter((c) => c[0] === "native" || c[0] === "rule
   ok("DDM's ask for cookies: refused where the extension may not read the site");
 }
 
+// The port closes (DDM quit, or the host failed): the button's answers kept on it are forgotten,
+// since nothing would say Options changed before DDM is back; the next question opens a port.
+for (const end of ["bye", "drop"]) {
+  const { api } = fakeApi({});
+  const host = fakeHost(api);
+  const g = load(api, false, quick);
+  await settle();
+  const panels = () => host.posted.filter((m) => m.panel).length;
+  await g.panelOn("https://v.test/watch");
+  await g.panelOn("https://v.test/watch");
+  assert.equal(panels(), 1, `${end}: kept while the port is open`);
+  if (end === "bye") host.ports[0].push({ push: "bye", why: "app-exit" });
+  host.ports[0].drop(end === "drop" ? { message: "Native host has exited." } : undefined);
+  await settle();
+  await g.panelOn("https://v.test/watch");
+  assert.equal(panels(), 2, `${end}: asked again`);
+  assert.equal(host.ports.length, 2, `${end}: on a new port`);
+}
+ok("the port closed: the button's answers forgotten, asked again on a new port");
+
 // Firefox keeps the same port from its background page.
 {
   const { api } = fakeApi({ firefox: true });

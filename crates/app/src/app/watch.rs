@@ -22,30 +22,45 @@ impl App {
         self.settings.dns().hash(&mut h);
         self.route.hash(&mut h);
         let from = h.finish();
-        if from == self.debrid_from {
+        if from != self.debrid_from {
+            self.debrid_from = from;
+            let accounts: Vec<mdm_debrid::Account> = self
+                .settings
+                .debrid_accounts
+                .iter()
+                .filter(|a| a.enabled)
+                .filter_map(crate::settings::DebridAccount::account)
+                .collect();
+            let Ok(http) = crate::debrid::http() else {
+                return;
+            };
+            self.debrid.set_accounts(accounts, http);
+            // Their lists asked for now (a set-up that changed asks at once).
+            self.debrid_hosts_asked = None;
+        }
+        // The services' host lists: asked for once the accounts are set up, and again while one
+        // didn't come (DDM started before the network: without them no link went through an
+        // account for the whole run).
+        use std::sync::atomic::Ordering;
+        let asking = self.debrid_asking.load(Ordering::Acquire);
+        if !hosts_due(
+            self.debrid.accounts() > 0,
+            self.debrid.hosts_known(),
+            asking,
+            self.debrid_hosts_asked,
+            Instant::now(),
+        ) {
             return;
         }
-        self.debrid_from = from;
-        let accounts: Vec<mdm_debrid::Account> = self
-            .settings
-            .debrid_accounts
-            .iter()
-            .filter(|a| a.enabled)
-            .filter_map(crate::settings::DebridAccount::account)
-            .collect();
-        let Ok(http) = crate::debrid::http() else {
-            return;
-        };
-        let any = !accounts.is_empty();
-        self.debrid.set_accounts(accounts, http);
-        if any {
-            let debrid = self.debrid.clone();
-            self.rt.spawn(async move {
-                if let Err(e) = debrid.refresh_hosts().await {
-                    tracing::warn!("debrid host lists: {e:?}");
-                }
-            });
-        }
+        self.debrid_hosts_asked = Some(Instant::now());
+        self.debrid_asking.store(true, Ordering::Release);
+        let (debrid, busy) = (self.debrid.clone(), self.debrid_asking.clone());
+        self.rt.spawn(async move {
+            if let Err(e) = debrid.refresh_hosts().await {
+                tracing::warn!("debrid host lists: {e:?}");
+            }
+            busy.store(false, Ordering::Release);
+        });
     }
 
     /// Which account downloads go through (#44), for the windows that show and change it.
@@ -342,9 +357,32 @@ pub(super) fn clipboard_catches(settings: &crate::settings::Settings, text: &str
     if mdm_torrent::Source::magnet(text).is_some() {
         return settings.clipboard_type("magnet.torrent");
     }
+    // An eD2k file's link, of a type it takes (a server's isn't added unasked).
+    if mdm_ed2k::link::is_ed2k(text) {
+        return mdm_ed2k::FileLink::parse(text).is_ok_and(|f| settings.clipboard_type(&f.name));
+    }
     let Ok(url) = url::Url::parse(text) else {
         return false;
     };
     let name = mdm_engine::naming::file_name(None, &url);
     mdm_engine::supported(&url) && settings.clipboard_type(&name)
+}
+
+/// A debrid service's host list that didn't come is asked for again after this long.
+pub(super) const HOSTS_RETRY: Duration = Duration::from_secs(2 * 60);
+/// Lists that came are read again after this long (the services add hosts).
+pub(super) const HOSTS_REFRESH: Duration = Duration::from_secs(24 * 60 * 60);
+
+/// Are the debrid services' host lists to be asked for now? With accounts (`any`) and no ask
+/// under way: never asked since the accounts were set up, else after [`HOSTS_RETRY`] while one
+/// is missing, after [`HOSTS_REFRESH`] once all came.
+pub(super) fn hosts_due(
+    any: bool,
+    known: bool,
+    asking: bool,
+    asked: Option<Instant>,
+    now: Instant,
+) -> bool {
+    let wait = if known { HOSTS_REFRESH } else { HOSTS_RETRY };
+    any && !asking && asked.is_none_or(|at| now.saturating_duration_since(at) >= wait)
 }

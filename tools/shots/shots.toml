@@ -255,12 +255,44 @@ alt = "The Subtitles list of the video window, with Put them into the video"
 caption = "Tick the subtitles you want; tick Put them into the video to keep them inside the file."
 
 [[shot]]
+id = "video-part"
+page = "video.md"
+under = "Save part of a video"
+take = "video-part"
+alt = "The video window with From 1:00 To 2:30 and Exact cut ticked"
+caption = "From 1:00 to 2:30, cut exactly: the file name says which part."
+
+[[shot]]
+id = "video-live"
+page = "video.md"
+under = "Record a live broadcast"
+take = "video-live"
+alt = "The video window for a live broadcast, with From the start chosen"
+caption = "A live broadcast: recorded from its start, or from now."
+
+[[shot]]
+id = "options-aria2"
+page = "aria2.md"
+under = "Turn it on"
+take = "options:aria2"
+alt = "Options → Remote → aria2 programs, on, with its address and secret"
+caption = "Give the program this address and the secret."
+
+[[shot]]
 id = "video-playlist"
 page = "video.md"
 under = "Playlists and channels"
 take = "video-playlist:7"
 alt = "The video window listing a playlist's videos, each with its length and a box to tick, and one quality for all"
 caption = "A playlist: every video ticked, one quality for all."
+
+[[shot]]
+id = "post"
+page = "posts.md"
+under = "Download a post"
+take = "post"
+alt = "Download a post listing a post's photos, a video and its sound, all ticked"
+caption = "A post of several: every item ticked, one quality for its videos."
 
 # ---- Torrents -----------------------------------------------------------------------------------
 

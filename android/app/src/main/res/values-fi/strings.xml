@@ -394,7 +394,6 @@
     <string name="search_filters">Suodattimet</string>
     <string name="search_needs_computer_title">Haku edellyttää tietokonetta</string>
     <string name="search_needs_computer_text">Tietokoneesi DDM ylläpitää torrenttihakemistoa, jota tämä välilehti käyttää kotoa tai muualta. Yhdistä se ensin.</string>
-    <string name="search_off_title">Torrenthaku on pois päältä DDM:ssä</string>
     <string name="search_off_text">Ota torrenthaku käyttöön DDM:ssä (Haku → Asetukset) ja hae sitten uudelleen.</string>
     <string name="search_old_title">Päivitä DDM tietokoneella</string>
     <string name="search_old_text">Tämän tietokoneen DDM ei vielä hae torrentteja. Uudempi versio hakee.</string>
@@ -523,5 +522,55 @@
     <plurals name="player_waiting_pieces">
         <item quantity="one">Odotetaan torrentin osia · %1$d vertainen</item>
         <item quantity="other">Odotetaan torrentin osia · %1$d vertaista</item>
+    </plurals>
+    <string name="now_downloading">Downloading now</string>
+    <string name="now_waiting">Waiting to go on</string>
+    <string name="now_all_done">All done</string>
+    <string name="now_left">%1$s left</string>
+    <string name="now_waiting_text">Paused, or waiting for their turn</string>
+    <string name="now_done_text">Everything you started is on this phone.</string>
+    <string name="day_today">Today</string>
+    <string name="day_yesterday">Yesterday</string>
+    <string name="day_earlier">Earlier</string>
+    <string name="setup_title">Pair your computer to finish setting up</string>
+    <string name="setup_text">Then send it links and files, get what it sends you, and watch its downloads from here.</string>
+    <string name="action_hide">Hide</string>
+    <string name="action_see_all">See all</string>
+    <string name="welcome_title">Your downloads, on your phone and your computer</string>
+    <string name="welcome_point_phone">Download links, videos and torrents on this phone, fast and in parts.</string>
+    <string name="welcome_point_send">Send links and files to DDM on your computer, and get the files it sends you.</string>
+    <string name="welcome_point_watch">Watch and control your computer\'s downloads, at home or from anywhere.</string>
+    <string name="welcome_pair">Pair with your computer</string>
+    <string name="welcome_skip">Skip for now</string>
+    <string name="welcome_skip_note">You can pair any time, from the Computers tab.</string>
+    <string name="computer_away_since">Away since %1$s</string>
+    <string name="computer_never_reached">Not reached since pairing</string>
+    <string name="computer_stat_speed">Speed</string>
+    <string name="computer_stat_running">Downloading</string>
+    <string name="computer_stat_free">Free space</string>
+    <plurals name="sending_count">
+        <item quantity="one">Sending %d file</item>
+        <item quantity="other">Sending %d files</item>
+    </plurals>
+    <string name="send_away_title">%1$s is away</string>
+    <string name="send_away_text">It was last reached %1$s. The files wait on this phone and go by themselves as soon as %2$s answers.</string>
+    <string name="send_away_text_never">The files wait on this phone and go by themselves as soon as %1$s answers.</string>
+    <string name="action_send_when_back">Send when it\'s back</string>
+    <string name="stage_waiting">Waiting</string>
+    <string name="stage_sending">Sending</string>
+    <string name="stage_delivered">Delivered</string>
+    <string name="stage_saved">Saved</string>
+    <string name="send_stage_waiting">Waiting for %1$s</string>
+    <string name="send_stage_delivered">Delivered to %1$s, saving…</string>
+    <string name="action_change_computer">Send to another computer</string>
+    <string name="notif_uploading">Sending to %1$s</string>
+    <string name="share_away_note">%1$s is away: it gets this as soon as it\'s back.</string>
+    <string name="action_download_all">Download all (%1$d)</string>
+    <string name="action_send_all">Send all (%1$d)</string>
+    <string name="share_items_title">Found in this post</string>
+    <string name="pair_done_text">Send it links and files, and watch its downloads from here.</string>
+    <plurals name="unfinished_count">
+        <item quantity="one">%d unfinished</item>
+        <item quantity="other">%d unfinished</item>
     </plurals>
 </resources>

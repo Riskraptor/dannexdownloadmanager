@@ -8,6 +8,9 @@
 //    followed as usual (a file host's page, its countdown), and the first file the click leads to
 //    is DDM's whatever its type, and only that one (message `take`: the background watches the
 //    tab for it); the page itself, its scripts, styles and pictures never are;
+//  - a download a button, a form or a page's script starts (no link names it) follows the same
+//    keys: a press with them held (message `press`), or the keys held as the download comes
+//    (message `keys`, told as they change), leaves it to the browser, or makes it DDM's;
 //  - Safari only: it has no downloads API, so background.js can't take a download from the
 //    browser. The click on a link to a file type Options lists is held here instead and offered
 //    to the app (message `link`); if the app doesn't take it, the click goes on as if never held.
@@ -126,10 +129,38 @@
     tell({ type: "force", url: a.href, ...(name ? { name } : {}) });
   };
 
+  // Which of Options' keys `k` is ("prevent", "force", "take"), or "".
+  const whichKeys = (k) => (!k ? "" : k === keys.prevent ? "prevent" : k === keys.force ? "force" : k === keys.take ? "take" : "");
+
+  // The keys held now, as the background keeps them for a download a button, a form or a script
+  // starts (none names its file here): told when they become, or stop being, one of Options'
+  // (a key up, the page left: "").
+  let told = "";
+  const tellHeld = (what) => {
+    if (what === told) return;
+    told = what;
+    tell({ type: "keys", held: what });
+  };
+  const onKey = (e) => {
+    if (e.isTrusted) tellHeld(whichKeys(held(e)));
+  };
+  const onLeave = (e) => {
+    if (e.target === globalThis.window) tellHeld("");
+  };
+  const onVisible = () => {
+    if (document.visibilityState !== "visible") tellHeld("");
+  };
+
   const note = (e) => {
     if (!e.isTrusted || !(e.target instanceof Element)) return;
     const a = e.target.closest("a[href], area[href]");
-    if (!a) return;
+    // A press with Options' keys on what isn't a link (a button, a form's, a script's element):
+    // the download it starts next is taken, or left, as a link's would be.
+    if (!a) {
+      const what = whichKeys(held(e));
+      if (what && e.button === 0) tell({ type: "press", held: what });
+      return;
+    }
     const k = held(e);
     // The primary button only (a middle click opens a tab, as it always does). FTP too: browsers
     // no longer download it, DDM does.
@@ -166,11 +197,19 @@
   };
   addEventListener("click", note, true);
   addEventListener("auxclick", note, true);
+  addEventListener("keydown", onKey, true);
+  addEventListener("keyup", onKey, true);
+  addEventListener("blur", onLeave);
+  addEventListener("visibilitychange", onVisible, true);
   globalThis.__mdmPage = {
     alive: () => Boolean(ext.runtime?.id),
     stop: () => {
       removeEventListener("click", note, true);
       removeEventListener("auxclick", note, true);
+      removeEventListener("keydown", onKey, true);
+      removeEventListener("keyup", onKey, true);
+      removeEventListener("blur", onLeave);
+      removeEventListener("visibilitychange", onVisible, true);
       try {
         ext.storage.onChanged.removeListener(onStorage);
       } catch {

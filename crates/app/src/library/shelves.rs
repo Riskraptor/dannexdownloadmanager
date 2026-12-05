@@ -1,23 +1,22 @@
 //! The Library organized the way people think (`Snapshot`, made off the window's thread from
 //! the files found and the Dannex Player's memory): Continue watching (started, not finished,
 //! the most recent first), Series (by show and season, the next episode offered), Movies,
-//! Music (by album), Recently added; and what plays after a file (its show's episodes in
-//! order, its album's tracks).
+//! Music (songs by album; podcasts stand alone); and what plays after a file (its show's
+//! episodes in order, its album's tracks). The All view's list and its filter are
+//! [`super::filter`]'s.
 
 use std::collections::HashMap;
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicU64, Ordering};
 
 use mdm_torrent::media::natural_cmp;
 
-use super::media::{Media, What};
+use super::media::{LONG_SOUND, Media, What};
 use super::naming;
 use crate::app::player::memory::{Memory, Place};
 
-/// A sound this long (an audiobook, a podcast) is continued as a video is; a song isn't.
-const LONG_SOUND: f64 = 20.0 * 60.0;
-
-/// How many downloads Recently added shows.
-pub const RECENT: usize = 24;
+/// Each snapshot's number: what the view's list was made from (a new one is made again).
+static SERIAL: AtomicU64 = AtomicU64::new(1);
 
 /// A show: its seasons in order (the specials last), the episode to play next.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -56,7 +55,6 @@ pub struct Shelves {
     pub series: Vec<Series>,
     pub movies: Vec<usize>,
     pub albums: Vec<Album>,
-    pub recent: Vec<usize>,
 }
 
 /// The Library as last made.
@@ -72,6 +70,8 @@ pub struct Snapshot {
     pub downloads: usize,
     /// How many files of finished downloads are gone (moved or deleted).
     pub gone: usize,
+    /// Its own number (each snapshot made has a new one; 0: the empty one).
+    pub serial: u64,
 }
 
 impl Snapshot {
@@ -113,7 +113,7 @@ impl Snapshot {
                 .iter()
                 .find(|a| &a.folder == folder)
                 .map(|a| a.tracks.clone()),
-            What::Movie { .. } => None,
+            What::Movie { .. } | What::Clip { .. } => None,
         };
         let group = group
             .filter(|g| g.contains(&at))
@@ -140,7 +140,6 @@ pub fn build(mut media: Vec<Media>, memory: Memory, gone: usize) -> Snapshot {
         series: series(&media, &memory),
         movies: movies(&media),
         albums: albums(&media),
-        recent: recent(&media),
     };
     Snapshot {
         media,
@@ -149,6 +148,7 @@ pub fn build(mut media: Vec<Media>, memory: Memory, gone: usize) -> Snapshot {
         shelves,
         downloads,
         gone,
+        serial: SERIAL.fetch_add(1, Ordering::Relaxed),
     }
 }
 
@@ -267,20 +267,23 @@ pub fn next_episode<'a>(
     }
 }
 
-/// The films (videos that aren't episodes), by title.
+/// The films, by title.
 fn movies(media: &[Media]) -> Vec<usize> {
     let mut out: Vec<usize> = (0..media.len())
-        .filter(|&i| media[i].video && !media[i].is_episode())
+        .filter(|&i| matches!(media[i].what, What::Movie { .. }))
         .collect();
     out.sort_by(|&a, &b| natural_cmp(media[a].title(), media[b].title()));
     out
 }
 
-/// The songs, by their folder: each album's tracks in order; the albums by name.
+/// The songs, by their folder: each album's tracks in order; the albums by name. Podcasts
+/// aren't songs of an album: each stands alone.
 fn albums(media: &[Media]) -> Vec<Album> {
     let mut by_folder: HashMap<PathBuf, Album> = HashMap::new();
     for (i, m) in media.iter().enumerate() {
-        if let What::Track { album, folder, .. } = &m.what {
+        if let What::Track { album, folder, .. } = &m.what
+            && !m.is_podcast()
+        {
             by_folder
                 .entry(folder.clone())
                 .or_insert_with(|| Album {
@@ -298,30 +301,5 @@ fn albums(media: &[Media]) -> Vec<Album> {
             .sort_by(|&x, &y| natural_cmp(&media[x].name(), &media[y].name()));
     }
     out.sort_by(|a, b| natural_cmp(&a.name, &b.name).then_with(|| a.folder.cmp(&b.folder)));
-    out
-}
-
-/// The latest downloads, each once (its first file: a season's first episode, an album's first
-/// track).
-fn recent(media: &[Media]) -> Vec<usize> {
-    let mut first: HashMap<u64, usize> = HashMap::new();
-    for (i, m) in media.iter().enumerate() {
-        first
-            .entry(m.item)
-            .and_modify(|f| {
-                if natural_cmp(&m.name(), &media[*f].name()) == std::cmp::Ordering::Less {
-                    *f = i;
-                }
-            })
-            .or_insert(i);
-    }
-    let mut out: Vec<usize> = first.into_values().collect();
-    out.sort_by(|&a, &b| {
-        media[b]
-            .added
-            .cmp(&media[a].added)
-            .then(media[a].item.cmp(&media[b].item))
-    });
-    out.truncate(RECENT);
     out
 }

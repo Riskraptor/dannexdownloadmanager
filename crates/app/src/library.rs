@@ -1,8 +1,10 @@
 //! The Library (beyond IDM): the finished videos and music DDM downloaded (plain downloads,
-//! videos, torrents' files), organized the way people think: Continue watching (started, not
-//! finished, the most recent first, how far along), Series (by show and season, the next
-//! episode offered), Movies, Music (by album), Recently added. One click plays in the Dannex
-//! Player from where it was left, with what follows (its show's episodes, its album).
+//! videos, torrents' files), sorted by what they really are (a song in a video's container is
+//! a song: each file's header is read) and shown in one All view: Continue watching (started,
+//! not finished, the most recent first, how far along), then every file once, with a filter
+//! (Movies, Series, Music, Videos, Podcasts), an order, a search, a show's episodes and an
+//! album's songs on one tile. One click plays in the Dannex Player from where it was left, with
+//! what follows (its show's episodes, its album).
 //!
 //! Its node sits in the Categories tree (with how many wait in Continue watching, and those in
 //! its right-click menu); its view takes the list's place. Built off the window's thread
@@ -12,17 +14,21 @@
 //! out. Thumbnails ([`grab`], [`thumbs`]) are frames ffmpeg takes in the background, kept in the
 //! data folder; a tile shows its file type's icon until then, or without ffmpeg.
 //!
-//! Parts: `naming` (names from file names), `media` (one file, what it is), `scan` (a
-//! download's files), `shelves` (the grouping), `worker` (the thread), `grab` and `thumbs`,
-//! `layout` (where each block of a page goes), `view`, `detail` and `tile` (drawing), `menu`
+//! Parts: `naming` (names from file names), `probe` (what a file's header says it holds),
+//! `media` (one file, what it is), `scan` (a download's files), `shelves` (the grouping),
+//! `filter` (the All view's list), `worker` (the thread), `grab` and `thumbs`, `layout` (where
+//! each block of a page goes), `view`, `header`, `detail` and `tile` (drawing), `menu`
 //! (commands and right-click menus), `words`, `sample`.
 
 mod detail;
+mod filter;
 mod grab;
+mod header;
 mod layout;
 mod media;
 mod menu;
 mod naming;
+mod probe;
 mod sample;
 mod scan;
 mod shelves;
@@ -40,11 +46,11 @@ use std::sync::Arc;
 use std::sync::mpsc::{Receiver, Sender};
 use std::time::{Duration, Instant};
 
+pub use filter::Filter;
 pub use layout::Page;
 pub use media::Media;
 pub use menu::LibCmd;
 pub use shelves::Snapshot;
-pub use words::Shelf;
 
 use crate::app::player::memory;
 use crate::model::{Item, Status};
@@ -181,9 +187,38 @@ impl Library {
         self.snap = Arc::new(sample::snapshot(unix_now()));
     }
 
-    /// Show `page` (`/show library:series`...).
+    /// A loading state, made up (`/show library:looking`, `thumbs`, `starting`; screenshots):
+    /// before the first look (the empty snapshot, no thread), the sample with every thumbnail on
+    /// its way, or the sample with the player starting its first file of Continue watching.
+    pub fn show_loading(&mut self, which: &str) {
+        self.show_sample();
+        match which {
+            "looking" => self.snap = Arc::default(),
+            "thumbs" => self.thumbs.sample_waiting = true,
+            _ => {
+                if let Some(m) = self
+                    .snap
+                    .shelves
+                    .resume
+                    .first()
+                    .map(|&i| &self.snap.media[i])
+                {
+                    crate::app::player::show_starting(m.item);
+                    self.view.played = Some(m.id);
+                }
+            }
+        }
+    }
+
+    /// Show `page` (`/show library:resume`...).
     pub fn go(&mut self, page: Page) {
         self.view.go(page);
+    }
+
+    /// The All view with only `f` (`/show library:movies`...).
+    pub fn filter(&mut self, f: Filter) {
+        self.view.query.filter = f;
+        self.view.go(Page::Home);
     }
 
     /// Draw the Library in `rect` (English coordinates): what it asks.

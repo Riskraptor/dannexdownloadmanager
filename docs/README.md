@@ -19,6 +19,7 @@ These pages explain each part of the program. The tutorials walk through the thi
 - **[Browser integration](browser-integration.md)** — the extension for Chrome, Edge, Brave, Opera, Vivaldi and Helium (from the Chrome Web Store) and Firefox (it comes with DDM), which downloads it takes, and what happens when DDM isn't running.
 - **[Run DDM on a server](server.md)** — DDM without a window on a home server or NAS (Docker, Unraid), downloading into its folders; send it downloads from your phone or browser.
 - **[Control DDM from your phone](remote-control.md)** — add links, magnets and torrents from a phone or another computer, and watch and control the list; with DDM for Android, from anywhere, with files both ways.
+- **[Programs made for aria2](aria2.md)** — AriaNg and aria2's browser add-ons send their downloads to DDM and show its list, over aria2's JSON-RPC.
 
 ## Organising
 
@@ -33,12 +34,15 @@ These pages explain each part of the program. The tutorials walk through the thi
 ## Video and torrents
 
 - **[Video downloads](video.md)** — download a video from its page (YouTube, Vimeo and many more) with yt-dlp.
+- **[Sites checked](sites-checked.md)** — the public music and video sites DDM is tested on, what each one serves, and what DDM catches there.
 - **[Image galleries](galleries.md)** — download a gallery's pictures (Wikimedia Commons, Flickr, DeviantArt and many more) with gallery-dl.
-- **[Library](library.md)** — your finished videos and music by show, film and album, with Continue watching: one click plays from where you left off.
+- **[Posts](posts.md)** — one link to a Facebook, Instagram, X, TikTok, Reddit or Pinterest post saves every photo and video in it, from the computer or shared from your phone.
+- **[Library](library.md)** — your finished videos and music in one view, sorted by what they really are (movies, series, music, videos, podcasts), with a filter, a search and Continue watching: one click plays from where you left off.
 - **[Convert and send](convert-and-send.md)** — turn a video into an MP3 or an MP4 for phones, and send a file to your phone or to OneDrive, Google Drive, Dropbox or iCloud Drive, by hand or when it finishes.
 - **[Torrents](torrents.md)** — magnet links and .torrent files, choosing files, and sharing.
 - **[Torrent search](torrent-search.md)** — search torrents DDM found on the BitTorrent DHT, kept on your computer; off until you turn it on.
 - **[Torrents and your security](torrent-security.md)** — what others can see, the network switches, blocklists, proxies.
+- **[eD2k links](ed2k.md)** — files from the eD2k network's links (eMule's), its servers, and sharing while they download.
 - **[Debrid service accounts](debrid.md)** — Real-Debrid, AllDebrid, Premiumize and TorBox: file-host links through your own account.
 
 ## Settings

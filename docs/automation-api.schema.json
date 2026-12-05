@@ -96,6 +96,20 @@
       },
       "type": "object"
     },
+    "BrowserHeader": {
+      "description": "A header the browser's own request carried ([`Command::headers`](crate::Command::headers)).\nIts value is never shown (`Debug` hides it): it may sign the person in.",
+      "properties": {
+        "name": {
+          "default": "",
+          "type": "string"
+        },
+        "value": {
+          "default": "",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
     "CategoryInfo": {
       "description": "One category of the list.",
       "properties": {
@@ -342,6 +356,13 @@
     "OutboxItem": {
       "description": "One item the computer sent this phone (`GET /api/outbox`): a file to save, or a link to\ndownload itself.",
       "properties": {
+        "folder": {
+          "description": "A file of a folder sent as a folder: the folder it is in, relative, starting with the\nfolder's own name (`Photos/2024`), for the phone to keep it so.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "id": {
           "type": "string"
         },
@@ -536,6 +557,13 @@
             "null"
           ]
         },
+        "headers": {
+          "description": "From the browser: what its own request for the file or the stream carried besides\n(a site's token header, an `Authorization`, the page's `Origin`), as it sent them, for\nDDM's requests to that address's site to carry too ([`BrowserHeader::kept`]: never the\nbrowser's own, which DDM sets itself). In memory only: never written to the list, nor\nlogged. An older extension sends none.",
+          "items": {
+            "$ref": "#/$defs/BrowserHeader"
+          },
+          "type": "array"
+        },
         "ids": {
           "default": [],
           "items": {
@@ -562,6 +590,13 @@
           "description": "From the browser's right-click menu: the links of a page or a selection, offered in the\nlist window to pick from (the browser's `referer` and `cookies` go with them).",
           "items": {
             "type": "string"
+          },
+          "type": "array"
+        },
+        "manifests": {
+          "description": "From the browser: the handed-over stream's manifest and playlists as its page read them\n(in the player's frame, the browser's cache first): DDM reads them instead of asking a\nserver that may answer a playlist only once. In memory only. An older extension sends\nnone.",
+          "items": {
+            "$ref": "#/$defs/StreamManifest"
           },
           "type": "array"
         },
@@ -721,6 +756,13 @@
           "description": "`/startup` (beyond IDM): started with the session (Options → General → Launch on\nstartup, or the installer's \"Start when Windows starts\", #226), or by the browser's native\nhost for a download it hands over: DDM starts in the notification area, its window hidden.\nChanges nothing in a running app.",
           "type": "boolean"
         },
+        "stream_keys": {
+          "description": "From the browser: the AES-128 keys of the stream handed over, as its page got them\n(asked as the page, with its session and its bot check's cookie): DDM's pieces take them\ninstead of asking a key server that may refuse a program. An older extension sends none.",
+          "items": {
+            "$ref": "#/$defs/StreamKey"
+          },
+          "type": "array"
+        },
         "token": {
           "description": "The `token` from ipc.json (it changes at every start of the app).",
           "type": "string"
@@ -829,11 +871,22 @@
           "minimum": 0,
           "type": "integer"
         },
+        "per_hour": {
+          "default": 0,
+          "description": "Torrents found an hour lately, while it looks (0: not known yet).",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
         "results": {
           "items": {
             "$ref": "#/$defs/SearchResult"
           },
           "type": "array"
+        },
+        "state": {
+          "description": "What the look for more torrents does now: one of [`search::STATES`] (empty from an\nolder DDM).",
+          "type": "string"
         },
         "total": {
           "description": "Every match (the pages are cut from the first 500).",
@@ -1068,9 +1121,85 @@
       ],
       "type": "object"
     },
+    "StreamKey": {
+      "description": "A stream's key as the browser's page got it ([`Command::stream_keys`]): its address (as the\nplaylist names it, resolved) and its 16 bytes in hex.",
+      "properties": {
+        "key": {
+          "default": "",
+          "type": "string"
+        },
+        "url": {
+          "default": "",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "StreamManifest": {
+      "description": "A stream's manifest or playlist as the browser's page read it\n([`Command::manifests`](crate::Command::manifests)): the address asked, where it ended up after\nredirects (`base`, which its own addresses are relative to; empty: the same), and its text.",
+      "properties": {
+        "base": {
+          "type": "string"
+        },
+        "text": {
+          "default": "",
+          "type": "string"
+        },
+        "url": {
+          "default": "",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "UploadAnswer": {
+      "description": "`event: upload-answer`: the person at the computer was asked whether to take a file (a very\nlarge one, or one that would nearly fill its drive) and answered. Taken: post it again now\n(`POST /api/upload` answered `503 waiting-for-ok` meanwhile); refused: it answers\n`403 refused`.",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "ok": {
+          "type": "boolean"
+        },
+        "size": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "name",
+        "size",
+        "ok"
+      ],
+      "type": "object"
+    },
     "UploadStart": {
       "description": "`POST /api/upload`: a file the phone sends this computer.",
       "properties": {
+        "batch": {
+          "description": "The phone's own id for files sent together (several chosen at once, a folder): the\ncomputer shows them as one (\"3 of 12 files from Pixel\").",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "batch_files": {
+          "description": "How many files that batch has, for \"3 of 12\".",
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "folder": {
+          "description": "The folder it is in when a folder is sent as a folder, relative to it and starting with\nits name (`Trip/Day 1`): kept on the computer as it is, under where files from the phone\ngo. Each part is cleaned as a name is; `..` and drive letters are dropped.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "mime": {
           "default": null,
           "description": "Its media type, as the phone knows it.",
@@ -1082,6 +1211,13 @@
         "name": {
           "description": "Its name (a name only: any folder in it is dropped).",
           "type": "string"
+        },
+        "sha256": {
+          "description": "The file's SHA-256 (hex), when the phone knows it: once whole, the computer checks the\nfile against it (`422 checksum-mismatch` when they differ: what came is dropped and the\nphone sends it again).",
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "size": {
           "description": "Its size in bytes.",
@@ -1120,10 +1256,24 @@
             "null"
           ]
         },
+        "sha256": {
+          "description": "Once complete: the file's SHA-256 (lowercase hex) as the computer read it from its disk,\nfor the phone to compare with its own.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "size": {
           "format": "uint64",
           "minimum": 0,
           "type": "integer"
+        },
+        "via": {
+          "description": "How this request reached the computer: `local` (the same network), `direct` (from\nanywhere, straight between the two) or `relay` (from anywhere, through a relay).",
+          "type": [
+            "string",
+            "null"
+          ]
         }
       },
       "required": [

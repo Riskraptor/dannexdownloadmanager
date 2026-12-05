@@ -31,6 +31,12 @@ pub fn magnet(hash: &Id, name: &str) -> String {
     )
 }
 
+/// What Add torrent, Watch now and Copy take for a result: its source's own link (an
+/// indexer's magnet with its trackers, a .torrent's address), else its hash's magnet link.
+pub fn link_of(h: &mdm_search::Hit) -> String {
+    h.link.clone().unwrap_or_else(|| magnet(&h.hash, &h.name))
+}
+
 /// What a result's right-click menu asks beyond the app's commands.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Pick {
@@ -40,9 +46,9 @@ pub enum Pick {
 }
 
 /// A result's right-click menu.
-pub fn entries(hash: &Id, name: &str, playable: bool) -> Vec<MenuEntry<Pick>> {
+pub fn entries(hash: &Id, link: &str, playable: bool) -> Vec<MenuEntry<Pick>> {
     use MenuEntry::{Item as I, Sep};
-    let link = magnet(hash, name);
+    let link = link.to_owned();
     vec![
         // i18n: Search: a result's right-click menu: opens Add torrent with this torrent
         I(

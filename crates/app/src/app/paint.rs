@@ -619,6 +619,8 @@ impl App {
             self.library_paint(ui, outer, (o, w, h), &mut chosen);
         } else if self.view == View::Search {
             self.search_paint(ui, outer, (o, w, h), &mut chosen);
+        } else if self.view == View::Phones {
+            self.phones_paint(ui, outer, (o, w, h), &mut chosen);
         } else {
             self.paint_list(ui, outer, (o, w, h), &mut chosen);
         }
@@ -708,15 +710,65 @@ impl App {
                     None,
                 ),
                 Popup::Node(node) => (self.node_entries(node), None),
-                Popup::DropTarget => (
-                    vec![
-                        MenuEntry::Item("Show DDM", Cmd::ShowMain, true, false),
-                        MenuEntry::Item("&Add new download", Cmd::AddUrl, true, false),
-                        MenuEntry::Sep,
-                        MenuEntry::Item("Hide drop target", Cmd::ToggleDropTarget, true, false),
-                    ],
-                    None,
-                ),
+                // The drop target's menu: beside its own (show, add, hide), what a box kept on
+                // the screen is for, as IDM's tray: stop everything, the speed limiter, exit.
+                Popup::DropTarget => {
+                    let any_running = self.items.iter().any(|i| i.live.is_some() && i.listed());
+                    let limited = self.settings.speed_limit_on;
+                    (
+                        vec![
+                            MenuEntry::Item("Show DDM", Cmd::ShowMain, true, false),
+                            MenuEntry::Item("&Add new download", Cmd::AddUrl, true, false),
+                            MenuEntry::Item("&Stop All", Cmd::StopAll, any_running, false),
+                            MenuEntry::Sub(
+                                "Speed &Limiter",
+                                true,
+                                vec![
+                                    MenuEntry::Item("Turn o&n", Cmd::LimiterOn, true, limited),
+                                    MenuEntry::Item("Turn of&f", Cmd::LimiterOff, true, !limited),
+                                    MenuEntry::Sep,
+                                    MenuEntry::Item(
+                                        "&Settings...",
+                                        Cmd::LimiterSettings,
+                                        true,
+                                        false,
+                                    ),
+                                ],
+                            ),
+                            MenuEntry::Sub(
+                                "Si&ze",
+                                true,
+                                vec![
+                                    // i18n: the drop target's menu → Size: its size on the screen
+                                    MenuEntry::Radio(
+                                        "&Small",
+                                        Cmd::DropTargetSize(0),
+                                        true,
+                                        self.settings.drop_target_size == 0,
+                                    ),
+                                    // i18n: the drop target's menu → Size: its size on the screen
+                                    MenuEntry::Radio(
+                                        "&Medium",
+                                        Cmd::DropTargetSize(1),
+                                        true,
+                                        self.settings.drop_target_size == 1,
+                                    ),
+                                    // i18n: the drop target's menu → Size: its size on the screen
+                                    MenuEntry::Radio(
+                                        "&Large",
+                                        Cmd::DropTargetSize(2),
+                                        true,
+                                        self.settings.drop_target_size == 2,
+                                    ),
+                                ],
+                            ),
+                            MenuEntry::Sep,
+                            MenuEntry::Item("Hide drop target", Cmd::ToggleDropTarget, true, false),
+                            MenuEntry::Item("&Exit", Cmd::Exit, true, false),
+                        ],
+                        None,
+                    )
+                }
             };
             // Open says "Enter" only where Enter opens (On Double click → Open); Enter shows
             // Properties otherwise, as Alt+Enter does.
@@ -797,6 +849,7 @@ impl App {
     pub(super) fn paint_frame(&mut self, ui: &mut Ui, _frame: &mut eframe::Frame) {
         // The freeze watchdog times every frame's drawing, as it times its logic (crash.rs).
         crate::crash::frame_begin();
+        let _pass = crate::instant::WindowPass::enter();
         // MDM_FRAME_STATS: what this pass costs and why it came (framestats.rs).
         let stats = crate::framestats::begin();
         // A lost graphics device is noticed before this frame paints (renderer.rs).
@@ -885,6 +938,7 @@ impl App {
         self.dialogs(&ctx);
         drop(_dialogs);
         crate::framestats::pass_done(&ctx, stats);
+        crate::instant::pass_end();
         crate::crash::frame_end();
         crate::renderer::frame_done(&ctx);
     }

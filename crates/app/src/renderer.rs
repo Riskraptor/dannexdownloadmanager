@@ -195,7 +195,9 @@ pub fn run<A: eframe::App + 'static>(
                 started(cc, attempt, why_not);
                 // Making the app is DDM's own work, not the API's: off the first frame's clock.
                 own_work_begin();
+                let t = std::time::Instant::now();
                 let app = make(cc);
+                app_made(t.elapsed());
                 own_work_end();
                 Ok(Box::new(app))
             }),

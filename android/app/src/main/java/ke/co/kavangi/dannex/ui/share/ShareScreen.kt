@@ -1,6 +1,7 @@
 package ke.co.kavangi.dannex.ui.share
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
@@ -58,7 +59,12 @@ import ke.co.kavangi.dannex.share.Payload
 import ke.co.kavangi.dannex.share.Sender
 import ke.co.kavangi.dannex.share.Sent
 import ke.co.kavangi.dannex.ui.ltr
+import ke.co.kavangi.dannex.ui.oneui.CometProgress
+import ke.co.kavangi.dannex.ui.oneui.Flow
 import ke.co.kavangi.dannex.ui.oneui.PillButton
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import ke.co.kavangi.dannex.ui.oneui.SoftButton
 import ke.co.kavangi.dannex.ui.rememberGraph
 import ke.co.kavangi.dannex.ui.theme.Ddm
@@ -75,16 +81,19 @@ fun ShareScreen(payload: Payload?, onClose: () -> Unit, openApp: (torrent: Strin
     val states by g.computers.states.collectAsStateWithLifecycle()
     val sender = remember { Sender(g) }
     val link = payload?.link
-    val videoPage = link != null && VideoPages.isVideoPage(link)
-    // A video page can't be saved by the phone itself (it is a page, not a file): a computer's
-    // DDM finds the video in it.
+    // A social site's post (a Facebook post, an Instagram carousel, a post on X…): a computer's
+    // DDM finds each photo and video in it.
+    val post = link != null && VideoPages.isPostPage(link)
+    val videoPage = link != null && !post && VideoPages.isVideoPage(link)
+    // A video page or a post can't be saved by the phone itself (it is a page, not a file): a
+    // computer's DDM finds what is in it.
     val files = payload?.isFiles == true
-    val phoneOk = payload != null && !files && (payload.torrent != null || (link != null && !videoPage))
+    val phoneOk = payload != null && !files && (payload.torrent != null || (link != null && !videoPage && !post))
     // Each kind of thing shared remembers its own place (a video page the computer, a file the phone…).
     val kind = when {
         files -> ShareTarget.KIND_FILES
         payload?.isTorrent == true -> ShareTarget.KIND_TORRENT
-        videoPage -> ShareTarget.KIND_VIDEO
+        videoPage || post -> ShareTarget.KIND_VIDEO
         else -> ShareTarget.KIND_LINK
     }
     val remembered = settings.targetFor(kind).takeIf { t ->
@@ -99,6 +108,25 @@ fun ShareScreen(payload: Payload?, onClose: () -> Unit, openApp: (torrent: Strin
     var result by remember { mutableStateOf<Sent?>(null) }
     var shown by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { shown = true }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    // What came, as items: each shared file, or the link (a post's several media, later).
+    val items = remember(payload) {
+        when {
+            payload == null -> emptyList()
+            files -> {
+                val fmt = ke.co.kavangi.dannex.core.Formats(context)
+                payload.files.mapIndexed { i, u ->
+                    val (name, size) = describeShared(context, u)
+                    ShareItem("f$i", name, if (size > 0) fmt.size(size) else null, name)
+                }
+            }
+            link != null -> listOf(linkItem(link, payload.title, payload.torrentName))
+            payload.torrent != null -> listOf(ShareItem("link", payload.torrentName ?: "", null, payload.torrentName ?: "", torrent = true))
+            else -> emptyList()
+        }
+    }
+    var ticked by remember(items) { mutableStateOf(items.map { it.key }.toSet()) }
+    fun awayAt(t: String) = t != ShareTarget.PHONE && states[t]?.let { ke.co.kavangi.dannex.ui.computers.awayNow(it) } == true
 
     val asks = ke.co.kavangi.dannex.ui.rememberPhoneAsks()
 
@@ -108,7 +136,8 @@ fun ShareScreen(payload: Payload?, onClose: () -> Unit, openApp: (torrent: Strin
         scope.launch {
             if (remember) g.settings.setTargetFor(kind, target)
             if (files) {
-                val n = g.uploads.send(target, payload.files, fromShare = true)
+                val chosen = payload.files.filterIndexed { i, _ -> "f$i" in ticked }
+                val n = g.uploads.send(target, chosen, fromShare = true)
                 busy = false
                 result = if (n > 0) Sent.OnComputer(computers.firstOrNull { it.caSha256 == target }?.name.orEmpty())
                 else Sent.Failed(ke.co.kavangi.dannex.remote.Failure.OTHER)
@@ -143,7 +172,8 @@ fun ShareScreen(payload: Payload?, onClose: () -> Unit, openApp: (torrent: Strin
 
     // One tap: the remembered choice is used at once.
     LaunchedEffect(remembered, payload) {
-        if (remembered != null && payload != null && result == null) send()
+        // A computer that doesn't answer is said first (send when it's back, or cancel).
+        if (remembered != null && payload != null && result == null && !awayAt(remembered)) send()
     }
 
     Box(
@@ -164,6 +194,8 @@ fun ShareScreen(payload: Payload?, onClose: () -> Unit, openApp: (torrent: Strin
                     .clip(RoundedCornerShape(28.dp))
                     .background(Ddm.colors.raised)
                     .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
+                    // Its choices giving way to "Sending" and to the answer: it changes size softly.
+                    .animateContentSize()
                     .verticalScroll(rememberScrollState())
                     .padding(vertical = 18.dp)
                     .testTag("share-sheet"),
@@ -182,11 +214,15 @@ fun ShareScreen(payload: Payload?, onClose: () -> Unit, openApp: (torrent: Strin
                         )
                     }
                 }
-                if (link != null && payload.title != null) {
-                    Text(ltr(link), style = MaterialTheme.typography.bodySmall, color = Ddm.colors.accent, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(horizontal = 22.dp, vertical = 4.dp))
-                }
                 Spacer(Modifier.height(14.dp))
+                if (result == null && !busy && items.isNotEmpty()) {
+                    ShareItems(
+                        items, ticked,
+                        onTick = { k, on -> ticked = if (on) ticked + k else ticked - k },
+                        title = if (files) null else stringResource(R.string.share_items_title),
+                    )
+                    Spacer(Modifier.height(12.dp))
+                }
                 val r = result
                 when {
                     payload == null || (link == null && payload.torrent == null && !files) -> SentCard(Sent.Failed(Failure.NO_LINK))
@@ -205,7 +241,7 @@ fun ShareScreen(payload: Payload?, onClose: () -> Unit, openApp: (torrent: Strin
                     busy -> Unit
                     else -> {
                         if (computers.isEmpty() && !phoneOk) {
-                            Text(stringResource(R.string.share_needs_computer), style = MaterialTheme.typography.bodyMedium,
+                            Text(stringResource(if (post) R.string.share_post_needs_computer else R.string.share_needs_computer), style = MaterialTheme.typography.bodyMedium,
                                 modifier = Modifier.padding(horizontal = 22.dp, vertical = 8.dp))
                         } else {
                             TargetList(
@@ -213,9 +249,15 @@ fun ShareScreen(payload: Payload?, onClose: () -> Unit, openApp: (torrent: Strin
                                 selected = target,
                                 onSelect = { target = it },
                                 phoneEnabled = phoneOk,
-                                phoneNote = if (videoPage) stringResource(R.string.share_video_on_computer) else null,
+                                phoneNote = when {
+                                    post -> stringResource(R.string.share_post_on_computer)
+                                    videoPage -> stringResource(R.string.share_video_on_computer)
+                                    else -> null
+                                },
                                 showPhone = !files,
                             )
+                            val away = awayAt(target)
+                            if (away) AwayNote(computers.firstOrNull { it.caSha256 == target }?.name.orEmpty())
                             Row(
                                 Modifier.fillMaxWidth().clickable { remember = !remember }.padding(horizontal = 12.dp, vertical = 4.dp),
                                 verticalAlignment = Alignment.CenterVertically,
@@ -228,17 +270,29 @@ fun ShareScreen(payload: Payload?, onClose: () -> Unit, openApp: (torrent: Strin
                                 Text(stringResource(R.string.share_remember), style = MaterialTheme.typography.bodyMedium)
                             }
                             PillButton(
-                                stringResource(if (files) R.string.action_send else R.string.action_download),
+                                when {
+                                    away -> stringResource(R.string.action_send_when_back)
+                                    ticked.size > 1 && files -> stringResource(R.string.action_send_all, ticked.size)
+                                    ticked.size > 1 -> stringResource(R.string.action_download_all, ticked.size)
+                                    files -> stringResource(R.string.action_send)
+                                    else -> stringResource(R.string.action_download)
+                                },
                                 Modifier.fillMaxWidth().padding(horizontal = 20.dp).testTag("share-go"),
-                                enabled = !busy && (target != ShareTarget.PHONE || phoneOk),
+                                enabled = !busy && ticked.isNotEmpty() && (target != ShareTarget.PHONE || phoneOk),
                                 icon = if (files) Icons.Rounded.Upload else Icons.Rounded.Download,
                             ) { send() }
                         }
                     }
                 }
                 if (busy) {
-                    Text(stringResource(R.string.sending), style = MaterialTheme.typography.bodyMedium, color = Ddm.colors.textSecondary,
-                        modifier = Modifier.padding(horizontal = 22.dp, vertical = 8.dp))
+                    ShareBusy(
+                        when {
+                            files -> stringResource(R.string.sending)
+                            target == ShareTarget.PHONE -> stringResource(R.string.share_starting)
+                            videoPage -> stringResource(R.string.share_looking, computers.firstOrNull { it.caSha256 == target }?.name.orEmpty())
+                            else -> stringResource(R.string.sending)
+                        },
+                    )
                 }
                 Spacer(Modifier.height(8.dp))
                 Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), horizontalArrangement = Arrangement.End) {
@@ -251,5 +305,19 @@ fun ShareScreen(payload: Payload?, onClose: () -> Unit, openApp: (torrent: Strin
                 }
             }
         }
+    }
+}
+
+/** While it goes (the computer looks at the page, the phone starts it): what happens, the comet crossing under it. */
+@Composable
+internal fun ShareBusy(text: String) {
+    Column(Modifier.padding(horizontal = 22.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(
+            text,
+            style = MaterialTheme.typography.bodyMedium,
+            color = Ddm.colors.textSecondary,
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        )
+        CometProgress(null, Flow.RUNNING, height = 4.dp)
     }
 }

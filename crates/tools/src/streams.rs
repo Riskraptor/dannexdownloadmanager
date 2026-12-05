@@ -64,6 +64,8 @@ pub enum Helper {
     /// Its key's server refused DDM (asked with the format's cookies, after a fresh list):
     /// yt-dlp asks it with the site's cookies for that server.
     KeyRefused,
+    /// Only a part of the video (`crate::video::Take`): yt-dlp has ffmpeg cut it as it comes.
+    Section,
 }
 
 impl Helper {
@@ -76,6 +78,7 @@ impl Helper {
             Helper::Protected => "a protected stream".into(),
             Helper::NoAddress => "yt-dlp gave no address for it".into(),
             Helper::KeyRefused => "the stream's key was refused to DDM".into(),
+            Helper::Section => "only a part of the video".into(),
         }
     }
 }
@@ -93,6 +96,9 @@ pub struct Stream {
     pub url: Url,
     /// yt-dlp's headers for it (`http_headers`) and the cookies it would send (`Cookie`).
     pub headers: Vec<(String, String)>,
+    /// The browser that played it (a stream DDM read from a page): its cookies for each host
+    /// the stream's requests go to (its keys' server's as much as its pieces').
+    pub browser: Option<crate::pieces::Browser>,
     pub kind: Kind,
 }
 

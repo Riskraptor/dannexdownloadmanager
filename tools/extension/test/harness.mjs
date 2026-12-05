@@ -222,9 +222,11 @@ export function fakeApi({
       onHeadersReceived: event("headersReceived"),
       onResponseStarted: event("responseStarted"),
       onAuthRequired: event("authRequired"),
+      onSendHeaders: event("sendHeaders"),
+      onErrorOccurred: event("errorOccurred"),
     },
     scripting: {
-      executeScript: async ({ func, args }) => {
+      executeScript: async ({ func, args, target }) => {
         if (func && func.name === "playingAt") {
           if (playing === undefined) throw new Error("Cannot access contents of the page");
           return [{ result: playing }];
@@ -237,6 +239,25 @@ export function fakeApi({
         if (func && func.name === "mediaHead") {
           calls.push(["mediaHead", args[0]]);
           return [{ result: await func(...args) }];
+        }
+        // A stream's keys, asked for in the player's frame (`target`), from `served`.
+        if (func && func.name === "pageKeys") {
+          calls.push(["pageKeys", args[0], target]);
+          return [{ result: await func(...args) }];
+        }
+        // A stream's playlists read in its frame (in-frame.js), from `served` (`frameServed`: what
+        // only the frame gets, a playlist its server answers the page alone or once).
+        if (func && func.name === "pageTexts") {
+          calls.push(["pageTexts", args[0], target]);
+          const own = Object.keys(frameServed);
+          if (!own.length) return [{ result: await func(...args) }];
+          const before = served;
+          served = { ...served, ...frameServed };
+          try {
+            return [{ result: await func(...args) }];
+          } finally {
+            served = before;
+          }
         }
         return func ? [{ result: ["https://x/1.zip", "https://x/2.zip"] }] : [];
       },
@@ -281,6 +302,9 @@ export function fakeApi({
 export let served = {};
 // An area sets them with serve() (a module can't assign another's binding).
 export const serve = (v) => (served = v);
+// What a page's frame alone gets (in-frame.js pageTexts there): address -> as `served`.
+export let frameServed = {};
+export const serveFrame = (v) => (frameServed = v);
 export const fetched = [];
 // The requests to another DDM's remote control (#157): {url, method, body, auth}.
 export const remoteAsked = [];
@@ -302,7 +326,7 @@ async function fakeFetch(url, opts) {
       r.read += 1024;
     },
   });
-  return { ok: (r.status || 200) < 300, status: r.status || 200, headers: { get: () => null }, body, text: async () => r.body, json: async () => JSON.parse(r.body) };
+  return { ok: (r.status || 200) < 300, status: r.status || 200, url: r.url || String(url), headers: { get: () => null }, body, text: async () => r.body, json: async () => JSON.parse(r.body), arrayBuffer: async () => bytes.slice().buffer };
 }
 
 // What background.js wrote to the console as an error or a warning (#42: none, granted or not).

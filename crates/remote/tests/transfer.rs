@@ -32,6 +32,7 @@ fn app(a: &App) -> common::Answers {
             let place = UploadPlace {
                 path: path.to_string_lossy().into_owned(),
                 free: Some(*free.lock().unwrap()),
+                confirm: None,
             };
             return Some(serde_json::to_string(&place).unwrap());
         }

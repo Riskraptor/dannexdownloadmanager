@@ -62,6 +62,10 @@ pub struct Item {
     /// A torrent or magnet (M15): its `url` is a magnet link, `dest` its folder or one file.
     #[serde(default)]
     pub torrent: Option<crate::torrents::TorrentSpec>,
+    /// An eD2k link's file (mdm-ed2k): its `url` is the link without its sources, this the whole
+    /// link.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ed2k: Option<crate::ed2k::Ed2kSpec>,
     /// An image gallery downloaded by gallery-dl (#58): its `url` is the gallery's page, `dest`
     /// the folder its files go into.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -115,6 +119,14 @@ pub struct Item {
     /// it is still offered after a restart.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub link_expired: bool,
+    /// Redownload of a finished download, under way: the finished file it replaces (its `dest`
+    /// then). The new copy takes that file's place once it is whole (`mdm_engine::Options::
+    /// replaces`), instead of a numbered name beside it; until then the old file stays, so a
+    /// redownload that fails or is stopped loses nothing. Kept, so a resume after a restart
+    /// still replaces it; cleared once complete. A row moved elsewhere meanwhile replaces
+    /// nothing there (the engine replaces only this very path).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub replaces: Option<PathBuf>,
     /// Started early behind Download File Info (Options → Downloads → "Start downloading
     /// immediately while displaying Download File Info"), its answer not given yet: not in the
     /// list (no row, nothing counted, nothing it sets off as it ends) until Start Download or
@@ -278,6 +290,7 @@ impl Item {
         c.downloaded = self.downloaded;
         c.video.clone_from(&self.video);
         c.torrent.clone_from(&self.torrent);
+        c.ed2k.clone_from(&self.ed2k);
         c.gallery.clone_from(&self.gallery);
         c.remote.clone_from(&self.remote);
         c.preexisting_folder = self.preexisting_folder;
@@ -313,6 +326,7 @@ impl Item {
             own_limit: None,
             video: None,
             torrent: None,
+            ed2k: None,
             gallery: None,
             log: Vec::new(),
             name_from_url: false,
@@ -325,6 +339,7 @@ impl Item {
             preexisting_folder: false,
             bot_check: None,
             link_expired: false,
+            replaces: None,
             provisional: false,
             live: None,
             torrent_check: None,
@@ -346,12 +361,12 @@ impl Item {
     /// The web page this download came from (File Properties): a video's or a gallery's own
     /// page (its address, the page yt-dlp or gallery-dl reads); else the page it was added from
     /// ([`Item::page`]), or for a list saved before that was kept, the Referer it was sent with.
-    /// None for a link added by hand (or a torrent, which comes from no page).
+    /// None for a link added by hand (or a torrent or an eD2k file, which come from no page).
     pub fn web_page(&self) -> Option<String> {
         if self.video.is_some() || self.gallery.is_some() {
             return Some(self.url.to_string());
         }
-        if self.torrent.is_some() || self.remote.is_some() {
+        if self.torrent.is_some() || self.remote.is_some() || self.ed2k.is_some() {
             return self.page.clone();
         }
         self.page
@@ -368,6 +383,10 @@ impl Item {
     /// This row's resume state is at its place. `downloaded` can't say: after a crash the list
     /// holds what it held at its last save, often nothing.
     pub fn owns_resume_state(&self) -> bool {
+        // An eD2k download's state is its own kind, of its file's hash and size.
+        if let Some(link) = self.ed2k.as_ref().and_then(|e| e.file_link()) {
+            return mdm_ed2k::saved_progress(&self.dest, &link).is_some();
+        }
         let state = mdm_engine::state::state_path(&self.dest);
         mdm_engine::state::ResumeState::load(&state).is_ok_and(|s| s.url == self.url)
     }
@@ -396,6 +415,18 @@ impl Item {
         }
     }
 
+    /// A live broadcast this download records: for how long so far (none for any other, and
+    /// once it is being kept).
+    pub fn recording_for(&self) -> Option<std::time::Duration> {
+        match &self.live {
+            Some(Live {
+                dl: Job::Video { job, .. },
+                ..
+            }) => job.recording_for(),
+            _ => None,
+        }
+    }
+
     /// How far this running gallery is by its files (#769): listed by gallery-dl, done, and
     /// those gallery-dl downloads itself.
     pub fn gallery_files(&self) -> Option<mdm_tools::gallery::Files> {
@@ -406,6 +437,25 @@ impl Item {
             }) => Some(job.files()),
             _ => None,
         }
+    }
+
+    /// Redownload: from the start again. A finished row's file is the one its new copy replaces
+    /// once whole, under the same name ([`Item::replaces`]); a row already being redownloaded
+    /// (stopped, or failed) keeps replacing the same file. Any other row replaces nothing: a
+    /// file at its place isn't its own (the engine writes it there only once complete). A
+    /// gallery's or a debrid torrent's folder isn't one file: theirs fetch what isn't there. An
+    /// eD2k file's new copy is saved beside it (mdm-ed2k never writes over a file).
+    pub fn start_over(&mut self) {
+        if self.status == Status::Complete
+            && self.gallery.is_none()
+            && self.remote.is_none()
+            && self.ed2k.is_none()
+        {
+            self.replaces = Some(self.dest.clone());
+        }
+        self.downloaded = 0;
+        self.status = Status::Stopped;
+        self.error = None;
     }
 
     /// Resume / Download Now may start it: not running, and not finished (a gallery finished
@@ -493,6 +543,10 @@ impl Item {
     pub fn status_text(&self) -> String {
         if let Some(at) = self.at_service() {
             return at;
+        }
+        // An eD2k download looking for sources or waiting in a queue says so.
+        if let Some(said) = crate::ed2k::item_status(self) {
+            return said;
         }
         if let Some(checking) = self.torrent_checking() {
             return checking;

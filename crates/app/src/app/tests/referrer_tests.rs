@@ -25,6 +25,72 @@ fn referrers_as_browsers_send_them() {
     );
 }
 
+/// What the browser's own request carried goes with its download's requests where it can't
+/// follow a redirect to another server (an Authorization, the page's Origin; never a site's token
+/// header), never over a login of DDM's own, never the browser's own headers; a player's stream
+/// keeps them all for its own origin, a page none.
+#[test]
+fn the_browsers_request_headers_go_with_what_they_were_sent_for() {
+    use super::{add_browser_headers, ipc};
+    let h = |n: &str, v: &str| ipc::BrowserHeader {
+        name: n.into(),
+        value: v.into(),
+    };
+    let given = [
+        h("Authorization", "Bearer page"),
+        h("X-Token", "t"),
+        h("Origin", "https://site.test"),
+        h("Host", "cdn.test"),
+        h("Range", "bytes=0-"),
+    ];
+    let mut headers = reqwest::header::HeaderMap::new();
+    headers.insert(reqwest::header::AUTHORIZATION, "Basic own".parse().unwrap());
+    add_browser_headers(&mut headers, &given);
+    assert_eq!(headers["authorization"], "Basic own", "Sites Logins' own");
+    assert!(
+        !headers.contains_key("x-token"),
+        "it would follow a redirect"
+    );
+    assert_eq!(headers["origin"], "https://site.test");
+    let mut fresh = reqwest::header::HeaderMap::new();
+    add_browser_headers(&mut fresh, &given);
+    assert_eq!(
+        fresh["authorization"], "Bearer page",
+        "the browser's own sign-in"
+    );
+    assert!(!headers.contains_key("host") && !headers.contains_key("range"));
+    // The quality menu's look-up of a player's stream: kept for that stream; of a page, none.
+    let cmd = ipc::Command {
+        headers: given.to_vec(),
+        ..Default::default()
+    };
+    let stream = ipc::VideoLookup {
+        address: "https://cdn.test/v/master.m3u8".into(),
+        stream: true,
+        ..Default::default()
+    };
+    let context = crate::videolookup::context_of(&stream, &cmd);
+    assert_eq!(context.headers.len(), 5);
+    let b = crate::videodlg::from_browser(&context);
+    assert_eq!(
+        b.headers_for.as_deref(),
+        Some("https://cdn.test/v/master.m3u8")
+    );
+    let asked = mdm_tools::direct::Asked::of(&b);
+    assert_eq!(asked.sent.len(), 3, "the browser's own headers left out");
+    let page = ipc::VideoLookup {
+        address: "https://site.test/watch?v=1".into(),
+        ..Default::default()
+    };
+    let context = crate::videolookup::context_of(&page, &cmd);
+    assert!(context.headers.is_empty());
+    assert!(
+        crate::videodlg::from_browser(&context)
+            .headers_for
+            .is_none()
+    );
+}
+
 #[test]
 fn a_drive_players_button_downloads_the_file() {
     use super::{drive_file_behind_player, ipc};

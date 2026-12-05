@@ -57,7 +57,10 @@ param(
   [string]$Settings = "",
   # PowerShell run once the list is made, before the shots, with $work the run's folder (files
   # deleted or left behind: '"Remove-Item $work\Downloads\x.pdf"').
-  [string]$Prepare = ""
+  [string]$Prepare = "",
+  # More of the lab server's arguments ('--ed2k 127.0.0.1:4661 --ed2k-link-file <file>': a fake
+  # eD2k network beside it, whose file's link -Prepare can hand to DDM).
+  [string]$ServerArgs = ""
 )
 $ErrorActionPreference = "Stop"
 # With -Show, its list instead of the built-in one (unless -Only names some of those too). From
@@ -190,7 +193,7 @@ try {
     $dns = Start-Process -PassThru -WindowStyle Hidden python -ArgumentList "`"$root\tools\lab\lab-dns.py`" --bind $LabDns --name $UrlHost"
   }
 
-  $srv = Start-Process -PassThru -WindowStyle Hidden $Server -ArgumentList "--bind 127.0.0.1:$Port"
+  $srv = Start-Process -PassThru -WindowStyle Hidden $Server -ArgumentList "--bind 127.0.0.1:$Port $ServerArgs"
   $base = if ($Port -eq 80) { "http://$UrlHost" } else { "http://${UrlHost}:$Port" }
   # /show crash-test:freeze for the crash report window's shot.
   $env:MDM_CRASH_TEST = "1"
@@ -358,7 +361,7 @@ try {
     # Options with one of its dialogs over it (Download panels, Keys, Add browser...): that
     # dialog is the shot (Options' own window opens first).
     $also = @()
-    if ($what -match '^options:(panels|keys|menu|progress|test|account|pair|addbrowser|socks|virus|dns|login|exception|addresses)$') {
+    if ($what -match '^options:(panels|keys|menu|progress|test|account|pair|addbrowser|socks|virus|dns|login|exception|addresses|lanpair\S*)$') {
       for ($i = 0; $i -lt 50; $i++) {
         $new = @(Titles $app.Id | Where-Object { $before -notcontains $_ })
         if ($new.Count -ge 2) { break }

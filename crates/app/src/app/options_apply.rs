@@ -26,13 +26,31 @@ impl App {
             #[cfg(unix)]
             crate::unix::set_run_at_startup(new.launch_on_startup);
         }
+        // Options → eD2k → Open eD2k links with DDM: ticked, the person asks DDM to open them
+        // (Windows' Default apps where another app was chosen there); unticked, what points at
+        // DDM goes. Off the window's thread: the system's settings are written.
+        if new.ed2k_associations != self.settings.ed2k_associations {
+            if new.ed2k_associations {
+                self.rt.spawn_blocking(|| {
+                    tracing::info!("ed2k association: {:?}", crate::assoc::offer_ed2k());
+                });
+            } else {
+                self.rt.spawn_blocking(crate::assoc::release_ed2k);
+            }
+        }
         self.settings = new;
+        // The eD2k client running takes the servers and the upload limit at once (the port and
+        // incoming connections, its next start).
+        self.ed2k_host.apply(&self.settings);
         crate::regional::set(&self.settings.regional);
         // Options → Remote: listening started, stopped or moved.
         if let Some(r) = &self.remote {
             r.set_reach(crate::remote::reach(&self.settings));
             r.apply(crate::remote::config(&self.settings));
         }
+        // aria2 programs: started, stopped or moved.
+        self.aria2
+            .apply(crate::remote::aria2_config(&self.settings));
         // LAN Boost: on, off, or found another way (the listener moved).
         if let Some(l) = &self.lan {
             l.apply(crate::lan::config(&self.settings));
@@ -42,6 +60,19 @@ impl App {
         }
         self.apply_speed_limit();
         self.dirty = true;
+    }
+
+    /// The settings as the list saves them: a run without a window's own values replaced by the
+    /// list's (crate::headless::Overrides); else as they are.
+    pub(super) fn settings_to_save(&self) -> std::borrow::Cow<'_, Settings> {
+        match &self.headless_kept {
+            Some(kept) => {
+                let mut s = self.settings.clone();
+                kept.restore(&mut s);
+                std::borrow::Cow::Owned(s)
+            }
+            None => std::borrow::Cow::Borrowed(&self.settings),
+        }
     }
 
     /// Options → Sounds: play the sound for event `i` (complete, failed, queue started,

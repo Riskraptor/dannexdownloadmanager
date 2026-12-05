@@ -65,12 +65,14 @@ cat > "$tree/usr/share/applications/dannexdownloadmanager.desktop" <<EOF
 [Desktop Entry]
 Type=Application
 Name=Dannex Download Manager
+GenericName=Download Manager
 Comment=Download manager
+Keywords=DDM;Dannex;download;downloader;torrent;magnet;video;YouTube;accelerator;
 Exec=dannexdownloadmanager %U
 Icon=dannexdownloadmanager
 Terminal=false
 Categories=Network;FileTransfer;
-MimeType=x-scheme-handler/magnet;application/x-bittorrent;
+MimeType=x-scheme-handler/magnet;application/x-bittorrent;x-scheme-handler/ed2k;
 EOF
 # The Dannex Player in "Open with" (crates/app/src/unix/shell.rs PLAYER_MIME; DDM's Tasks menu
 # makes it the default with xdg-mime when the person asks).

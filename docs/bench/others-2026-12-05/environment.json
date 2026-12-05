@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-05T04:06:44",
+ "os": "Windows-11-10.0.26300-SP0",
+ "cpu": "AMD Ryzen AI 7 350 w/ Radeon 860M",
+ "clients": {
+  "ddm": "DDM with the refusal-counting fix and a 100 ms wait before a refusal's first retry (left out afterwards), not yet the late-answer fix, a profiling build (release without LTO), on 8f4d6c0",
+  "ddm-before": "DDM at 8f4d6c0, before these changes, the same profiling build",
+  "idm": "Internet Download Manager 6, 43, 19, 2 (as installed, its own settings)"
+ },
+ "skipped": {},
+ "server": "labserver (this repo), 127.0.0.1:8099, generated content",
+ "settings": "DDM's command line (--cli get, its default 8 connections, a scratch data folder); IDM as installed, its own settings (8 connections)"
+}

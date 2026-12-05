@@ -16,6 +16,7 @@ mod openpgp;
 pub mod pages;
 pub mod pieces;
 pub mod playlist;
+pub mod post;
 pub mod proc;
 pub mod relay;
 pub mod resolve;

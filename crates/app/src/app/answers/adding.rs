@@ -23,9 +23,20 @@ impl App {
             match d.show(ctx) {
                 Outcome::Open => {}
                 Outcome::Closed => self.duplicate = None,
-                Outcome::Done(choice) => {
+                Outcome::Done((choice, remember)) => {
+                    // "Remember my choice": Options' answer from then on (no question).
+                    if remember {
+                        self.settings.duplicate_action = choice as u8;
+                        self.dirty = true;
+                    }
                     if let Some((dup, pending, _)) = self.duplicate.take() {
                         self.resolve_duplicate(dup, pending, choice, ctx);
+                    }
+                    // The ones waiting their turn go as it now says, unasked.
+                    if remember {
+                        for (_, pending, _) in std::mem::take(&mut self.duplicates_waiting) {
+                            self.duplicate_again(pending, ctx);
+                        }
                     }
                 }
             }
@@ -50,9 +61,16 @@ impl App {
     pub(super) fn add_url_answer(&mut self, ctx: &egui::Context) {
         if let Some(d) = &mut self.add_url {
             let out = d.show(ctx, |url| self.settings.site_login(url));
-            // Every address that goes on is remembered for the Address drop list.
+            // Every address that goes on is remembered for the Address drop list (an eD2k link
+            // as it was typed).
             if let Outcome::Done(new) = &out {
-                crate::settings::remember(&mut self.settings.url_history, new.url.as_str());
+                let typed = d.address.trim().to_owned();
+                let kept = if new.url.scheme() == "ed2k" {
+                    typed.as_str()
+                } else {
+                    new.url.as_str()
+                };
+                crate::settings::remember(&mut self.settings.url_history, kept);
                 self.dirty = true;
             }
             match out {
@@ -62,6 +80,21 @@ impl App {
                     if let Some(address) = self.add_url.take().and_then(|d| d.subscribe_to) {
                         self.subs_open(Some(address));
                     }
+                }
+                // An eD2k link: a file's goes on as an address handed to DDM (Download File
+                // Info, its name and size the link's); a server's or a server list's adds to
+                // Options → eD2k.
+                Outcome::Done(new) if new.url.scheme() == "ed2k" => {
+                    let text = self
+                        .add_url
+                        .take()
+                        .map(|d| d.address.trim().to_owned())
+                        .unwrap_or_else(|| new.url.to_string());
+                    let cmd = ipc::Command {
+                        url: Some(text),
+                        ..Default::default()
+                    };
+                    self.command_goes_on(cmd, None, ctx);
                 }
                 Outcome::Done(new) if new.url.scheme() == "magnet" => {
                     self.add_url = None;
@@ -81,6 +114,13 @@ impl App {
                         parts,
                     };
                     self.open_torrent_dialog_with(Some(new.url.to_string()), Some(remote), ctx);
+                }
+                // A social site's post (Facebook, Instagram, X, TikTok…): every photo and video
+                // in it, looked up first (one video then goes on to Download video, one photo to
+                // Download File Info).
+                Outcome::Done(new) if mdm_tools::post::looked_up_first(&new.url) => {
+                    self.add_url = None;
+                    self.open_post(new.url.to_string(), Default::default());
                 }
                 // A video's page, not a file (YouTube, Vimeo…): the video window looks it up.
                 Outcome::Done(new) if mdm_tools::pages::is_video_page(&new.url) => {
@@ -208,9 +248,9 @@ impl App {
                     self.video_dlg = None;
                     match out {
                         crate::videodlg::VideoOut::One(add) => {
-                            self.add_video_checked(add);
+                            self.add_video_checked(*add);
                         }
-                        crate::videodlg::VideoOut::Many(add) => self.add_playlist(add),
+                        crate::videodlg::VideoOut::Many(add) => self.add_playlist(*add),
                     }
                 }
             }

@@ -163,6 +163,13 @@ fn the_panels_kinds_and_corner() {
     assert_eq!(r.panel_corner(), "bottom-left");
     r.video_panel_corner = "middle".into();
     assert_eq!(r.panel_corner(), "top-right");
+    assert_eq!((r.panel_size(), r.panel_look()), ("normal", "auto"));
+    r.video_panel_size = "large".into();
+    r.video_panel_look = "dark".into();
+    assert_eq!((r.panel_size(), r.panel_look()), ("large", "dark"));
+    r.video_panel_size = "huge".into();
+    r.video_panel_look = "pink".into();
+    assert_eq!((r.panel_size(), r.panel_look()), ("normal", "auto"));
     r.video_panel_video = false;
     assert!(
         r.panel_on("https://videos.site/", None, CHROME),
@@ -482,4 +489,48 @@ fn a_browser_the_user_added_is_known_by_its_program() {
         Path::new("/Applications/Arc.app/Contents/MacOS/Arc")
     ));
     assert!(!same_program(Path::new(""), Path::new("")));
+}
+
+/// The host reads the list as the app does: a list an editor saved with a byte-order mark
+/// (which the app reads) gives Options' rules, not the defaults; one that doesn't read, none.
+#[test]
+fn the_host_reads_a_list_with_a_byte_order_mark() {
+    let list = br#"{"settings": {"capture_min_kb": 12, "advanced_integration": false}}"#;
+    let bom = [b"\xef\xbb\xbf".as_slice(), list].concat();
+    for bytes in [list.as_slice(), &bom] {
+        let r = CaptureRules::from_list(bytes).unwrap();
+        assert_eq!(r.capture_min_kb, 12);
+        assert!(!r.advanced_integration);
+    }
+    assert!(CaptureRules::from_list(b"{not json").is_none());
+}
+
+/// The host reads a list no further than its settings (the app writes them first): the
+/// downloads after them aren't read, whatever they hold; an older list, its settings after its
+/// downloads, is read to them.
+#[test]
+fn the_host_stops_reading_at_the_settings() {
+    let ahead = br#"{"version": 2, "settings": {"capture_min_kb": 7}, "items": [ not read"#;
+    for r in [
+        CaptureRules::from_list(ahead),
+        CaptureRules::from_reader(&ahead[..]),
+    ] {
+        assert_eq!(r.unwrap().capture_min_kb, 7);
+    }
+    let after = br#"{"items": [{"id": 1, "url": "http://x.test/a.zip"}], "settings": {"capture_min_kb": 9}}"#;
+    assert_eq!(
+        CaptureRules::from_reader(&after[..])
+            .unwrap()
+            .capture_min_kb,
+        9
+    );
+    let bom = [b"\xef\xbb\xbf".as_slice(), ahead].concat();
+    assert_eq!(
+        CaptureRules::from_reader(&bom[..]).unwrap().capture_min_kb,
+        7
+    );
+    // No settings: the defaults; broken before them: none.
+    let none = CaptureRules::from_reader(&br#"{"items": []}"#[..]).unwrap();
+    assert_eq!(none.capture_min_kb, CaptureRules::default().capture_min_kb);
+    assert!(CaptureRules::from_reader(&br#"{"items": [oops"#[..]).is_none());
 }

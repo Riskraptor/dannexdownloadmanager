@@ -163,6 +163,18 @@ pub struct App {
     pub(super) lookups: crate::videolookup::Lookups,
     /// Download a gallery (#58).
     pub(super) gallery_dlg: Option<crate::gallerydlg::GalleryDialog>,
+    /// Download a post (every photo and video of a social site's post): one window at a time;
+    /// posts handed over while it is open wait their turn, oldest first.
+    pub(super) post_dlg: Option<crate::postdlg::PostDialog>,
+    pub(super) post_waiting: std::collections::VecDeque<(String, ipc::Command)>,
+    /// Posts looked up with no window (a phone's share, a silent command line, a server's), then
+    /// added whole (`poll_post_looks`).
+    pub(super) post_looks: Vec<QuietPost>,
+    /// Posts being added, their folders read beside the window (#743, `poll_post_adds`).
+    pub(super) post_adds: Vec<(
+        crate::postdlg::PostAdd,
+        std::sync::mpsc::Receiver<Vec<String>>,
+    )>,
     pub(super) torrent_dlg: Option<crate::torrentdlg::TorrentDialog>,
     /// Magnet links and .torrents handed over while Add torrent was open (#507), oldest first:
     /// each opens in Add torrent when the one before it closes.
@@ -214,8 +226,12 @@ pub struct App {
     pub(super) torrents_started: bool,
     /// The torrent session, started on first use (D-014).
     pub(super) torrent_host: crate::torrents::Host,
+    /// The eD2k client, made when the first eD2k download starts (crate::ed2k).
+    pub(super) ed2k_host: crate::ed2k::Host,
     /// The remote control (#141): paired phones and computers on the local network.
     pub remote: Option<mdm_remote::Remote>,
+    /// The aria2-compatible endpoint: AriaNg and aria2's browser add-ons.
+    pub aria2: mdm_remote::aria2::Aria2,
     /// LAN Boost: the paired DDMs on the home network, on the remote control's listener; and
     /// when the download list was last handed to it (`lan_catalog`).
     pub lan: Option<mdm_lan::Lan>,
@@ -225,8 +241,8 @@ pub struct App {
     /// Files from phones whose folder is asked for (Ask each time), and the one asked now.
     pub(super) phone_file_asks: Vec<u64>,
     pub(super) phone_file_asking: Option<u64>,
-    /// Files from phones just come: their notices, one at a time.
-    pub(super) phone_file_notices: Vec<dialogs::PhoneFile>,
+    /// Files between the phones and this computer: their windows, questions and the Phones view.
+    pub(super) phones: super::phone_transfers::PhoneState,
     /// Torrents a paired device sent, their files being looked up (`remote::poll_torrents`).
     pub remote_torrents: Vec<crate::remote::Lookup>,
     /// Free space where downloads go, and when it was last looked up (`free_space`).
@@ -238,6 +254,10 @@ pub struct App {
     /// set up from (so they are set up again only when that changes).
     pub(super) debrid: mdm_debrid::Debrid,
     pub(super) debrid_from: u64,
+    /// When the services' host lists were last asked for, and whether that is under way: lists
+    /// not read (no network at start) are asked for again (`debrid_tick`).
+    pub(super) debrid_hosts_asked: Option<Instant>,
+    pub(super) debrid_asking: std::sync::Arc<std::sync::atomic::AtomicBool>,
     pub(super) route: mdm_engine::Route,
     pub(super) adapter_paused: Vec<u64>,
     /// Videos and galleries (#708): yt-dlp and gallery-dl take a speed limit only as they start
@@ -355,6 +375,9 @@ pub struct App {
     /// Run without a window (`--headless`, #157): nothing is shown or asked; what arrives is
     /// added as the remote control adds it.
     pub(super) headless: bool,
+    /// That run's own settings' values in the list, put back as it is saved
+    /// (`settings_to_save`).
+    pub(super) headless_kept: Option<crate::headless::Overrides>,
     /// Clipboard watching (Options → General): the text last seen (outer None: not looked
     /// yet).
     pub(super) clip_seen: Option<Option<String>>,
@@ -487,6 +510,8 @@ impl Drop for App {
         player::shutdown();
         // Torrents stop with their pieces saved, so the next start goes on from them.
         self.torrent_host.shutdown(&self.rt);
+        // eD2k downloads too, from their part files.
+        self.ed2k_host.shutdown();
         // Torrent search's crawl stops, its DHT nodes saved for the next start.
         self.search.stop();
         // No wake for a queue DDM won't be there to start (Linux's alarm would outlive it).
@@ -507,7 +532,7 @@ impl Drop for App {
             self.next_id,
             &self.items,
             &self.list.layout(),
-            &self.settings,
+            &self.settings_to_save(),
             &self.queues,
         );
     }
@@ -516,8 +541,15 @@ impl Drop for App {
 impl App {
     /// For a run without a window (#157): downloads go to `downloads` when given (a server's
     /// share), and nothing waits for an answer from someone at the computer.
-    pub fn headless(mut self, downloads: Option<PathBuf>) -> Self {
+    /// `kept`: the list's own values of the settings that run takes for itself, which the list it
+    /// saves keeps.
+    pub fn headless(
+        mut self,
+        downloads: Option<PathBuf>,
+        kept: crate::headless::Overrides,
+    ) -> Self {
         self.headless = true;
+        self.headless_kept = Some(kept);
         if let Some(d) = downloads {
             self.downloads = d;
         }
@@ -678,6 +710,8 @@ impl App {
         };
         let show_categories = settings.show_categories;
         // The remote control (#141): off unless Options → Remote turned it on.
+        // The aria2-compatible endpoint: off unless Options → Remote → aria2 programs... is on.
+        let aria2 = crate::remote::start_aria2(&rt, sink.clone(), &settings);
         let remote = crate::remote::start(&rt, sink, &settings);
         // LAN Boost: off unless Options → Remote turned it on.
         let lan = crate::lan::start(&rt, remote.as_ref(), &settings);
@@ -771,6 +805,10 @@ impl App {
             queue_started: Default::default(),
             lookups: Default::default(),
             gallery_dlg: None,
+            post_dlg: None,
+            post_waiting: Default::default(),
+            post_looks: Vec::new(),
+            post_adds: Vec::new(),
             torrent_dlg: None,
             torrent_waiting: Default::default(),
             torrent_closed: false,
@@ -799,18 +837,22 @@ impl App {
             blocklist_busy: Default::default(),
             torrents_started: false,
             torrent_host: crate::torrents::Host::new(),
+            ed2k_host: Default::default(),
             remote,
+            aria2,
             lan,
             lan_handed: Instant::now(),
             lan_ask: None,
             phone_file_asks: Vec::new(),
             phone_file_asking: None,
-            phone_file_notices: Vec::new(),
+            phones: Default::default(),
             remote_torrents: Vec::new(),
             free_space: Default::default(),
             netwatch: Default::default(),
             debrid: Default::default(),
             debrid_from: 0,
+            debrid_hosts_asked: None,
+            debrid_asking: Default::default(),
             route: mdm_engine::Route::Any,
             adapter_paused: Vec::new(),
             helper_rates: HashMap::new(),
@@ -864,6 +906,7 @@ impl App {
             at_login_checked: None,
             exiting: false,
             headless: false,
+            headless_kept: None,
             confirm_delete: None,
             confirm_queue_delete: None,
             confirm_redownload: None,

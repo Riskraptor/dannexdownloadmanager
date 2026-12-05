@@ -57,12 +57,20 @@
   #define MagnetClass "ddmtestsetupmagnet"
   #define TorrentProgId "DannexDownloadManagerTestSetup.Torrent"
   #define MagnetProgId "DannexDownloadManagerTestSetup.Magnet"
+  #define Ed2kProgId "DannexDownloadManagerTestSetup.Ed2k"
+  #define Ed2kClass "ddmtestsetuped2k"
   #define TorrentCaps "Software\DannexDownloadManagerTestSetup\Torrents"
   #define TorrentAppName "Dannex Download Manager Setup Test"
   #define HostName "com.dannexdownloadmanager.testsetup"
   #define RunningMutex "DannexDownloadManagerTestSetup.Running"
+  #define AliasShort "ddmtestsetup.exe"
+  #define AliasLong "dannextestsetup.exe"
 #else
   #define AppName "Dannex Download Manager"
+  ; Windows' names for DDM (App Paths): "ddm" and "dannex" typed in Start, Run (Win+R) or a
+  ; terminal open it, as "idm" finds IDM by its program's name (IDMan.exe).
+  #define AliasShort "ddm.exe"
+  #define AliasLong "dannex.exe"
   ; Never change AppId: upgrades and the uninstaller find the installation by it. Dannex has its
   ; own (not Mister Download Manager's), so the two install side by side.
   #define AppIdValue "{{CF4A5FBF-E3D1-463D-9E89-4E26D222BC75}"
@@ -79,6 +87,10 @@
   ; same for the user when Torrent settings ask).
   #define TorrentProgId "DannexDownloadManager.Torrent"
   #define MagnetProgId "DannexDownloadManager.Magnet"
+  ; eD2k links' class and protocol (win32/ed2k_assoc.rs writes them for the user when Options ->
+  ; eD2k asks; DDM's place in Default apps is the torrents' one).
+  #define Ed2kProgId "DannexDownloadManager.Ed2k"
+  #define Ed2kClass "ed2k"
   #define TorrentCaps "Software\DannexDownloadManager\Torrents"
   #define TorrentAppName "Dannex Download Manager"
   #define HostName "com.dannexdownloadmanager.host"
@@ -197,10 +209,16 @@ Source: "{#Root}\ATTRIBUTION.md"; DestDir: "{app}"; DestName: "ATTRIBUTION.txt";
 Type: files; Name: "{app}\extension\mdm-firefox.xpi"
 
 [Icons]
-Name: "{#ProgramsDir}\{#AppName}"; Filename: "{app}\{#AppExe}"
-Name: "{#DesktopDir}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopicon
+; Its description starts with DDM, the short name people search it by.
+Name: "{#ProgramsDir}\{#AppName}"; Filename: "{app}\{#AppExe}"; Comment: "DDM: downloads, torrents and videos"
+Name: "{#DesktopDir}\{#AppName}"; Filename: "{app}\{#AppExe}"; Comment: "DDM: downloads, torrents and videos"; Tasks: desktopicon
 
 [Registry]
+; App Paths: "ddm" and "dannex" open DDM from Start, Run and terminals (AliasShort, above).
+Root: HKA; Subkey: "Software\Microsoft\Windows\CurrentVersion\App Paths\{#AliasShort}"; ValueType: string; ValueName: ""; ValueData: "{app}\{#AppExe}"; Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\Microsoft\Windows\CurrentVersion\App Paths\{#AliasShort}"; ValueType: string; ValueName: "Path"; ValueData: "{app}"
+Root: HKA; Subkey: "Software\Microsoft\Windows\CurrentVersion\App Paths\{#AliasLong}"; ValueType: string; ValueName: ""; ValueData: "{app}\{#AppExe}"; Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\Microsoft\Windows\CurrentVersion\App Paths\{#AliasLong}"; ValueType: string; ValueName: "Path"; ValueData: "{app}"
 ; The language chosen in the wizard ({language}: "lang_" + a languages.tsv code with "_" for "-",
 ; see languages.py inno_name). The app
 ; takes it on its first start, when it has no language setting yet (settings.rs), then deletes it.
@@ -236,6 +254,9 @@ Root: HKCU; Subkey: "Software\Classes\{#MagnetProgId}"; Flags: dontcreatekey uni
 Root: HKCU; Subkey: "Software\Classes\{#TorrentExt}\OpenWithProgids"; ValueType: none; ValueName: "{#TorrentProgId}"; Flags: dontcreatekey uninsdeletevalue
 Root: HKCU; Subkey: "{#TorrentCaps}"; Flags: dontcreatekey uninsdeletekey
 Root: HKCU; Subkey: "Software\RegisteredApplications"; ValueType: none; ValueName: "{#TorrentAppName}"; Flags: dontcreatekey uninsdeletevalue
+; What Options -> eD2k writes for the user (win32/ed2k_assoc.rs; its Default apps entry is in
+; TorrentCaps, above): removed with the program, never created here.
+Root: HKCU; Subkey: "Software\Classes\{#Ed2kProgId}"; Flags: dontcreatekey uninsdeletekey
 ; The Dannex Player as a video and music player (Tasks -> Make Dannex Player the default player,
 ; win32/open_with.rs writes these for the user): removed with the program, never created here.
 Root: HKCU; Subkey: "Software\Classes\DannexDownloadManager.Media"; Flags: dontcreatekey uninsdeletekey
@@ -675,6 +696,8 @@ begin
     { What Torrent settings wrote for the user, when everyone's were the setup's (HKA is HKLM). }
     ForgetIfOurs(HKCU, 'Software\Classes\{#MagnetClass}', ExpandConstant('{app}\{#AppExe}'));
     ForgetTorrentDefault(HKCU);
+    { eD2k links, while Options -> eD2k's entry still points at this DDM. }
+    ForgetIfOurs(HKCU, 'Software\Classes\{#Ed2kClass}', ExpandConstant('{app}\{#AppExe}'));
     RemoveData := False;
     if DirExists(Data) and not UninstallSilent() then
       RemoveData := MsgBox(CustomMessage('KeepData'), mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES;

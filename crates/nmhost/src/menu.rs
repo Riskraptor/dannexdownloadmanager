@@ -28,6 +28,16 @@ pub(super) const POLL_WAIT: Duration = Duration::from_millis(1500);
 
 pub(super) const POLL_EVERY: Duration = Duration::from_millis(25);
 
+/// The headers the player's request for its stream carried (`headers`), passed on with that
+/// stream only (a page goes to yt-dlp, which asks its own way), as the app may take them.
+fn stream_headers(stream: bool, given: &[mdm_ipc::BrowserHeader]) -> Vec<mdm_ipc::BrowserHeader> {
+    if stream {
+        mdm_ipc::BrowserHeader::kept(given.to_vec())
+    } else {
+        Vec::new()
+    }
+}
+
 /// The Download video window's command for a video message: the page, or the video's own file
 /// or its stream's manifest (`src`) fetched as from its page; or why it is refused (the reply's
 /// `why` and `error`).
@@ -54,6 +64,8 @@ pub(super) fn video_command(
         Some(_) => Some(m.url.clone()),
         None => m.referrer.clone().filter(|r| !r.is_empty()),
     };
+    // What the player's own request for its stream carried: only with that stream.
+    let headers = stream_headers(src.is_some(), &m.headers);
     Ok(mdm_ipc::Command {
         video_src: src.is_some(),
         video_page: Some(src.unwrap_or_else(|| m.url.clone())),
@@ -61,6 +73,9 @@ pub(super) fn video_command(
         referer,
         cookies: m.cookies.clone().filter(|c| !c.is_empty()),
         cookie_jar: m.cookie_jar.clone(),
+        stream_keys: m.stream_keys.clone(),
+        manifests: m.manifests.clone(),
+        headers,
         user_agent: m.user_agent.clone(),
         private: m.private,
         ..Default::default()
@@ -121,7 +136,9 @@ pub(super) fn menu_command(
                 .map(str::trim)
                 .filter(|t| !t.is_empty())
                 .map(|t| t.chars().take(TITLE_MAX).collect());
+            let headers = stream_headers(src.is_some(), &m.headers);
             mdm_ipc::Command {
+                headers,
                 video_lookup: Some(mdm_ipc::VideoLookup {
                     stream: src.is_some(),
                     address: src.unwrap_or_else(|| l.page.clone()),
@@ -132,6 +149,8 @@ pub(super) fn menu_command(
                 referer,
                 cookies: m.cookies.clone().filter(|c| !c.is_empty()),
                 cookie_jar: m.cookie_jar.clone(),
+                stream_keys: m.stream_keys.clone(),
+                manifests: m.manifests.clone(),
                 user_agent: m.user_agent.clone(),
                 private: m.private,
                 ..Default::default()
@@ -152,6 +171,10 @@ pub(super) fn menu_command(
                     choice: p.choice,
                     store_id: store(&p.store_id),
                 }),
+                // The stream's keys and playlists as its page got them, asked while the choice
+                // was made.
+                stream_keys: m.stream_keys.clone(),
+                manifests: m.manifests.clone(),
                 private: m.private,
                 ..Default::default()
             }

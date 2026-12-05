@@ -55,9 +55,12 @@ impl AddUrl {
         if !self.address.is_empty() {
             return;
         }
-        if let Ok(u) = Url::parse(clip)
-            && (mdm_engine::supported(&u) || u.scheme() == "magnet")
-        {
+        let taken = match Url::parse(clip) {
+            Ok(u) => mdm_engine::supported(&u) || u.scheme() == "magnet",
+            // An eD2k file's link (`ed2k://|file|...`) isn't a URL.
+            Err(_) => mdm_ed2k::FileLink::parse(clip).is_ok(),
+        };
+        if taken {
             self.address = clip.to_owned();
         }
     }
@@ -270,6 +273,15 @@ impl AddUrl {
                     return Outcome::Closed;
                 }
                 if ok || (enter && !list_was_open) {
+                    // An eD2k link (a file's, a server's, a server list's): the app reads the
+                    // box's text (`ed2k_url`).
+                    if mdm_ed2k::link::is_ed2k(&self.address) {
+                        match ed2k_url(&self.address) {
+                            Some(url) => return Outcome::Done(NewUrl { url, login: None }),
+                            None => self.error = Some(crate::i18n::t("Invalid address").into()),
+                        }
+                        return Outcome::Open;
+                    }
                     match crate::model::parse_address(&self.address) {
                         Ok(url) if mdm_engine::supported(&url) || url.scheme() == "magnet" => {
                             return Outcome::Done(NewUrl {
@@ -283,5 +295,15 @@ impl AddUrl {
                 Outcome::Open
             },
         )
+    }
+}
+
+/// An eD2k link typed or pasted in Add URL, as an address: a file's own (`FileLink::to_url`), or
+/// for a server's or a server list's one only saying it is eD2k (the app reads the box's text).
+/// None when it isn't a link DDM takes.
+pub fn ed2k_url(text: &str) -> Option<Url> {
+    match mdm_ed2k::Link::parse(text).ok()? {
+        mdm_ed2k::Link::File(f) => Some(f.to_url()),
+        _ => Url::parse("ed2k:servers").ok(),
     }
 }

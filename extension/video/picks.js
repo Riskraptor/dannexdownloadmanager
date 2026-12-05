@@ -102,6 +102,10 @@
     // under the pointer or with the keyboard's focus is never moved nor made anew.
     function showRows(j, numbers) {
       const old = new Map([...rows.children].map((b) => [b.dataset.key, b]));
+      // "joined" only where it tells one video from another: on YouTube nearly every quality's
+      // picture and sound come apart, and a tag on every row said nothing (its tooltip stays).
+      const videos = numbers.map((i) => j.rows[i]).filter((row) => !row.audio);
+      const tagJoins = videos.some((row) => row.joins) && videos.some((row) => !row.joins);
       const els = numbers.map((i) => {
         const row = j.rows[i];
         const text = rowText(row, lang);
@@ -126,12 +130,12 @@
         // Its picture and its sound come apart: ffmpeg joins them (said on the row, and why in
         // its tooltip).
         let joins = b.querySelector(".joins");
-        if (row.joins && !joins) {
+        if (row.joins && tagJoins && !joins) {
           joins = document.createElement("span");
           joins.className = "joins";
           joins.textContent = t("video_joins");
           b.firstElementChild.after(joins);
-        } else if (!row.joins && joins) {
+        } else if (!(row.joins && tagJoins) && joins) {
           joins.remove();
         }
         if (row.joins) b.title = t("video_joins_title");

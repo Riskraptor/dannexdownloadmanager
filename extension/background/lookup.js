@@ -173,21 +173,22 @@ function dashFormats(text) {
   return { duration, formats };
 }
 
-// The qualities of the stream `src` the tab loaded (an HLS or DASH manifest it noted), fetched
-// again as `probe` does, 1.5 s at most (the app's answer doesn't wait longer for them); null when
+// The qualities of the stream `src` the tab loaded (an HLS or DASH manifest it noted), read again
+// in the frame that loaded it (`frameId` when the tab didn't note it), the app's answer waiting
+// PAGE_GRACE_MS past its own for them; null when
 // it isn't one or doesn't say, or is copy-protected (then kept so, and never sent as the video's
 // stream: #drm; a site may serve the same video clear another way, which yt-dlp finds).
 // `duration`: the player's length (an HLS master playlist has none).
-async function streamFormats(tabId, src, duration) {
+async function streamFormats(tabId, src, duration, frameId) {
   const item = ((media.get(tabId) || { items: [] }).items || []).find((it) => it.url === src && isStream(it));
   const kind = item ? item.kind : /\.m3u8(\?|$)/i.test(src) ? "hls" : /\.mpd(\?|$)/i.test(src) ? "dash" : "";
   if (kind !== "hls" && kind !== "dash") return null;
   if (item && item.drm) return null;
   try {
-    const r = await withTimeout(fetch(src, { credentials: "include" }), 1500);
-    if (!r.ok || Number(r.headers.get("content-length")) > MANIFEST_MAX) return null;
-    const text = await withTimeout(r.text(), 1500);
-    if (text.length > MANIFEST_MAX) return null;
+    // As the player's frame read it (in-frame.js; the same reading goes to the app with it).
+    const [top] = await withTimeout(streamTexts(src, tabId, item ? item.frameId : frameId), 3000);
+    const text = top ? top.text : "";
+    if (!text) return null;
     if (manifestProtected(text)) {
       if (item) item.drm = true;
       return null;
@@ -244,7 +245,10 @@ async function videoLookup(m, page, sender) {
   const key = `${v.own} ${v.src}`;
   if (prefetch) cancelAhead(tab.id, key);
   // The page's own word on the qualities, read while the app is asked.
-  const pageSays = seen.id ? Promise.resolve(ytFormats(seen.player, seen.id)) : v.src ? streamFormats(tab.id, v.src, m.duration) : Promise.resolve(null);
+  const pageSays = seen.id ? Promise.resolve(ytFormats(seen.player, seen.id)) : v.src ? streamFormats(tab.id, v.src, m.duration, sender.frameId) : Promise.resolve(null);
+  // The stream's playlists as its frame read them (in-frame.js), a moment at most: the app reads
+  // them rather than ask their server again.
+  const manifests = v.src ? await manifestsFor(v.src, tab.id, sender.frameId, LOOKUP_TEXTS_MS) : [];
   const asking = native({
     videoLookup: {
       page: v.own,
@@ -258,6 +262,8 @@ async function videoLookup(m, page, sender) {
     },
     cookies: v.cookies,
     cookieJar: v.cookieJar,
+    ...(v.headers && v.headers.length ? { headers: v.headers } : {}),
+    ...(manifests.length ? { manifests } : {}),
     private: Boolean(tab.incognito),
   });
   // The page's word is waited for only a moment past the app's answer: the menu never waits for
@@ -265,6 +271,12 @@ async function videoLookup(m, page, sender) {
   const reply = await asking;
   const said = await Promise.race([pageSays.catch(() => null), new Promise((done) => setTimeout(() => done(null), PAGE_GRACE_MS))]);
   if (reply.lookup && typeof reply.lookup === "object") {
+    // A stream locked with AES-128: its keys asked for in the player's frame once the menu has its
+    // answer, while a choice is made; handed over with the choice (videoPick). Never on the menu's way.
+    if (v.src && hlsStream(tab.id, v.src) && lookupToken(reply.lookup.token)) {
+      const token = reply.lookup.token;
+      keepKeys(token, new Promise((done) => setTimeout(done, 0)).then(() => streamKeys(v.src, tab.id, sender.frameId)).catch(() => []));
+    }
     if (prefetch && lookupToken(reply.lookup.token) && tab.id !== undefined) ahead.set(tab.id, { token: reply.lookup.token, key, url: tab.url || page });
     return { lookup: reply.lookup, ...(said ? { page: said } : {}) };
   }
@@ -293,6 +305,10 @@ async function videoCancel(m, sender) {
 
 // How long past the app's answer the page's own qualities are waited for.
 const PAGE_GRACE_MS = 200;
+// How long a look-up waits for its stream's playlists as the page's frame reads them (from the
+// browser's cache, a few milliseconds; on a busy computer, longer: a playlist its server answers
+// once can't be had any other way). The page's own qualities had as long before (1.5 s).
+const LOOKUP_TEXTS_MS = 1500;
 
 // The token is the app's, from the lookup's answer; it means nothing to anyone else.
 const lookupToken = (token) => typeof token === "string" && token.length > 0 && token.length <= 200;
@@ -308,14 +324,29 @@ async function videoPoll(m, sender) {
   return { lookup: reply.lookup && typeof reply.lookup === "object" ? reply.lookup : { state: "gone" } };
 }
 
+// The keys being asked for each lookup (its token), for its choice: the newest KEYS_LOOKUPS.
+const lookupKeys = new Map();
+const KEYS_LOOKUPS = 20;
+function keepKeys(token, keys) {
+  lookupKeys.delete(token);
+  lookupKeys.set(token, keys);
+  for (const k of lookupKeys.keys()) {
+    if (lookupKeys.size <= KEYS_LOOKUPS) break;
+    lookupKeys.delete(k);
+  }
+}
+
 async function videoPick(m, sender) {
   if (await remoteTarget()) return { fallback: true };
   if (!lookupToken(m.token) || !Number.isInteger(m.choice) || m.choice < 0) return { fallback: true };
   const tab = sender.tab || {};
   // The token and the row's number from the page, nothing else: private or not and the
   // container are the tab's, as the browser says; the app checks them against the lookup's.
+  // The stream's keys as its page got them (asked since the menu opened; a moment more at most).
+  const keys = lookupKeys.has(m.token) ? await withTimeout(lookupKeys.get(m.token), 5000).catch(() => []) : [];
   const reply = await native({
     videoPick: { token: m.token, choice: m.choice, ...(tab.cookieStoreId ? { storeId: tab.cookieStoreId } : {}) },
+    ...(keys.length ? { streamKeys: keys } : {}),
     private: Boolean(tab.incognito),
   });
   return reply.lookup && typeof reply.lookup === "object" ? { lookup: reply.lookup } : { fallback: true };

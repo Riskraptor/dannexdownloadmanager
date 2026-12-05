@@ -9,6 +9,9 @@
   .poster, .poster-lead { grid-column: auto; grid-row: auto; }
   .poster-wide { grid-template-columns: minmax(0, 1fr); }
   .boards, .admission-inner { grid-template-columns: minmax(0, 1fr); }
+  .premiere-grid { grid-template-columns: minmax(0, 1fr); }
+  .phone-head-inner, .phone-bills { grid-template-columns: minmax(0, 1fr); }
+  .phones-head { max-width: 460px; margin-inline: auto; }
   .also-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .doc { grid-template-columns: minmax(0, 1fr); }
   .doc-nav { position: static; max-height: none; padding: 16px; border-radius: 8px; background: var(--paper); box-shadow: 0 0 0 1px var(--line); }
@@ -52,6 +55,16 @@
   .also-list { grid-template-columns: minmax(0, 1fr); }
   .board { padding-inline: 16px; }
   .board td { font-size: 20px; }
+  /* The race board: each test's name over its three times. */
+  .board-race table, .board-race tbody, .board-race thead { display: block; }
+  .board-race tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 10px; }
+  .board-race thead th:first-child { display: none; }
+  .board-race tbody th { grid-column: 1 / -1; padding: 12px 0 2px; }
+  .board-race tbody td { padding: 2px 0 12px; border-top: 0 !important; }
+  .board-race tbody tr + tr > th { border-top: 1px solid var(--night-line); }
+  .board-race thead th { padding-inline: 0; }
+  .bill { grid-template-columns: minmax(0, 1fr); }
+  .clock { padding: 16px 16px 14px; }
   .board-wide :is(thead th:last-child, td:last-child) { display: none; }
   #against-idm .board-wide :is(thead th:last-child, td:last-child) { display: table-cell; font-size: 18px; }
   .arch { border-radius: 220px 220px 12px 12px / 120px 120px 12px 12px; }
@@ -104,6 +117,8 @@
   .lang-offer { font-size: 14.5px; }
 }
 @media (max-width: 420px) {
+  .clock { grid-template-areas: "cap cap" "runs runs" "x x" "src src"; }
+  .clock-x { flex-direction: row; align-items: baseline; gap: 10px; padding: 8px 0 0; border: 0; border-top: 1px solid var(--night-line); }
   .langs-cur { display: none; }
   .langs-btn { padding: 0 10px; }
   .top-dl { padding: 0 12px; }
@@ -117,7 +132,7 @@
 /* Joined and syllabic scripts have no capitals and break under tracking: the house lettering
    keeps their own shapes at their own width, a little larger, with room for their marks. */
 :is(:lang(ar), :lang(fa), :lang(hi), :lang(bn), :lang(th), :lang(zh-Hans), :lang(ja), :lang(ko)) * { letter-spacing: 0 !important; text-transform: none !important; }
-:is(:lang(ar), :lang(fa), :lang(hi), :lang(bn), :lang(th), :lang(zh-Hans), :lang(ja), :lang(ko)) :is(.rail, .blade, .sec-head h2, .page-head h1, .poster-title, .board caption, .credits, .credits-role, .prog-name, .roll-role, .also-title, .thanks-title, .tt-group h3, .fc-name, .three b, .nav-rail a, .board th, .board-price td, .arch h2, .two-lists h3, .honest-title, .theme-text h3, .theme-own b, .release h2, .bench-h, .doc-nav p, .related h2, .tag, .feature-credits dt, .decl thead th, .vs tbody th, .alt-list .fields dt, .prose thead th, .lang-head h2, .foot-brand span) { font-stretch: 100%; }
+:is(:lang(ar), :lang(fa), :lang(hi), :lang(bn), :lang(th), :lang(zh-Hans), :lang(ja), :lang(ko)) :is(.rail, .blade, .sec-head h2, .page-head h1, .poster-title, .clock-cap, .clock-run b, .clock-x span, .playbill-title, .bill h4, .board caption, .credits, .credits-role, .prog-name, .roll-role, .also-title, .thanks-title, .tt-group h3, .fc-name, .three b, .nav-rail a, .board th, .board-price td, .arch h2, .two-lists h3, .honest-title, .theme-text h3, .theme-own b, .release h2, .bench-h, .doc-nav p, .related h2, .tag, .feature-credits dt, .decl thead th, .vs tbody th, .alt-list .fields dt, .prose thead th, .lang-head h2, .foot-brand span) { font-stretch: 100%; }
 :is(:lang(ar), :lang(fa), :lang(hi), :lang(bn), :lang(th)) :is(h1, h2, h3, .rail, .poster-title) { line-height: 1.35; }
 :is(:lang(zh-Hans), :lang(ja), :lang(ko)) :is(h1, h2, h3, .rail, .poster-title) { line-height: 1.25; }
 /* Their small print has no capitals to carry it: it reads at 13px. */

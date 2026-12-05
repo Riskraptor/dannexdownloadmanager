@@ -2,14 +2,16 @@
 //! window hands it over (`Source`, cheap to take at every look), and the files found in it
 //! (`scan`), off the window's thread: a plain download's file, a torrent's files from the
 //! .torrent kept for it (its chosen files, extras left out when it has its main videos), a
-//! folder's files.
+//! folder's files. Each file's header is read there too (its tracks and length,
+//! [`super::probe`]), once per scan: the worker keeps what it found until the download changes.
 
 use std::path::{Path, PathBuf};
 
 use mdm_torrent::FileEntry;
 use mdm_torrent::media::{self, Kind};
 
-use super::media::{Media, classify, id_of};
+use super::media::{Facts, Media};
+use super::probe::Probe;
 use crate::app::player::memory;
 
 /// A torrent download's part of a [`Source`].
@@ -32,6 +34,10 @@ pub struct Source {
     pub torrent: Option<TorrentSource>,
     /// The files it wrote, when it keeps them (a folder's).
     pub files: Option<Vec<PathBuf>>,
+    /// A video page's download that kept only the sound ("audio only").
+    pub sound: bool,
+    /// A video page's download (yt-dlp, a stream DDM read): a web video, not a release.
+    pub web: bool,
 }
 
 impl Source {
@@ -59,12 +65,18 @@ impl Source {
         if torrent.is_none() && files.is_none() && item.remote.is_none() {
             media::playable(&item.dest).then_some(())?;
         }
+        let sound = item.video.as_ref().is_some_and(|v| {
+            let ext = item.dest.extension().and_then(|e| e.to_str()).unwrap_or("");
+            mdm_tools::resolve::sound_only(&v.selector, ext)
+        });
         Some(Source {
             item: item.id,
             dest: item.dest.clone(),
             added: item.log.last().map_or(0, |(at, _)| *at),
             torrent,
             files,
+            sound,
+            web: item.video.is_some(),
         })
     }
 
@@ -88,6 +100,8 @@ pub trait Disk {
     fn size(&self, path: &Path) -> Option<u64>;
     /// The files under `dir` (a few levels down, a few thousand at most).
     fn walk(&self, dir: &Path) -> Vec<PathBuf>;
+    /// What a file's header says it holds.
+    fn probe(&self, path: &Path) -> Probe;
 }
 
 /// The disk itself.
@@ -135,6 +149,10 @@ impl Disk for RealDisk {
         }
         out
     }
+
+    fn probe(&self, path: &Path) -> Probe {
+        super::probe::file(path)
+    }
 }
 
 /// The videos and songs of `src`, whether their files are there or not (the worker looks).
@@ -151,7 +169,7 @@ pub fn scan(src: &Source, disk: &dyn Disk) -> Vec<Media> {
     files
         .into_iter()
         .filter(|p| media::playable(p) && !media::is_sample(p))
-        .map(|p| make(src, memory::file_key(&p), p, 0, None, Vec::new()))
+        .map(|p| make(src, disk, memory::file_key(&p), p, 0, None, Vec::new()))
         .collect()
 }
 
@@ -187,6 +205,7 @@ fn torrent(src: &Source, t: &TorrentSource, disk: &dyn Disk) -> Vec<Media> {
                 .collect();
             make(
                 src,
+                disk,
                 memory::torrent_key(&t.hash, i),
                 path,
                 files[i].size,
@@ -197,24 +216,28 @@ fn torrent(src: &Source, t: &TorrentSource, disk: &dyn Disk) -> Vec<Media> {
         .collect()
 }
 
+/// A file of `src`: what it is from its name, its header and its download.
 fn make(
     src: &Source,
+    disk: &dyn Disk,
     key: String,
     path: PathBuf,
     size: u64,
     torrent: Option<(String, usize)>,
     subs: Vec<PathBuf>,
 ) -> Media {
+    let probe = disk.probe(&path);
+    let facts = Facts {
+        video: probe.video,
+        length: probe.length,
+        sound: src.sound,
+        web: src.web,
+    };
     Media {
-        id: id_of(&key),
-        item: src.item,
-        video: media::kind(&path) == Kind::Video,
-        what: classify(&path),
-        key,
-        path,
         size,
         added: src.added,
         torrent,
         subs,
+        ..Media::new(src.item, key, path, &facts)
     }
 }

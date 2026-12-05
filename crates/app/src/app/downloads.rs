@@ -356,9 +356,12 @@ impl App {
         // The page it came from (the browser's, a site grabber project's), as File Properties
         // shows it: kept with the list, as the Referer is.
         item.page = context.referer.clone().filter(|r| model::web_address(r));
+        // An eD2k link's file keeps its whole link (its sources), handed over with it.
+        item.ed2k = crate::ed2k::Ed2kSpec::for_row(&item.url, &context);
         item.context = context;
         self.items.push(item);
         self.dirty = true;
+        crate::instant::row_added(id);
         id
     }
 
@@ -410,6 +413,7 @@ impl App {
                 headers.insert(name, v);
             }
         }
+        add_browser_headers(&mut headers, &context.headers);
         // The browser's own User-Agent when it handed the download over, else the one set in
         // Options, else the automatic one (the default browser's, #668).
         let own = self.settings.own_user_agent();
@@ -543,6 +547,11 @@ impl App {
             self.start_torrent(id, show);
             return;
         }
+        // An eD2k link's file: the eD2k client, not the engine.
+        if self.item(id).is_some_and(|i| i.ed2k.is_some()) {
+            self.start_ed2k(id, show);
+            return;
+        }
         // A torrent through a debrid account (#44).
         if self.item(id).is_some_and(|i| i.remote.is_some()) {
             self.start_remote(id, show);
@@ -586,6 +595,9 @@ impl App {
             .item(id)
             .and_then(|i| i.pieces.clone())
             .map(std::sync::Arc::new);
+        // Redownload's new copy takes its finished file's place once whole: given at every
+        // start, a resume after a stop or a restart too.
+        opts.replaces = self.item(id).and_then(|i| i.replaces.clone());
         // What the disk has to say (a resume state there, a place another row holds, its folder
         // there or not) is asked beside the window as the download starts (`StartLook`, #743): a
         // sleeping hard disk, a USB drive or a network folder holds up no frame, and the row
@@ -732,7 +744,8 @@ impl App {
     }
 
     /// Download again from the start: the partial state goes; a finished file is replaced when
-    /// the new download completes.
+    /// the new download completes, under the same name (`Item::replaces`), and stays as it was
+    /// if the new one fails or is stopped.
     pub(super) fn redownload(&mut self, id: u64) {
         if !self.can_redownload(id) {
             return;
@@ -756,9 +769,8 @@ impl App {
             self.clearing.insert(id, clearing);
         }
         let Some(item) = self.item(id) else { return };
-        item.downloaded = 0;
-        item.status = Status::Stopped;
-        item.error = None;
+        // A finished file is replaced by the new copy once it is whole, under its own name.
+        item.start_over();
         item.note(crate::i18n::t("Downloading again from the start"));
         self.dirty = true;
         self.start(id, true);
@@ -826,6 +838,33 @@ pub(super) fn url_login(url: &url::Url) -> Option<(String, String)> {
     };
     Some((decode(url.username()), decode(password)))
 }
+
+/// What the browser's own request for a download carried besides (`ipc::Command::headers`), added
+/// to `headers`, never over one already there (a login of DDM's own, Sites Logins): only those
+/// that can't reach another server than the one they were sent to ([`FOLLOWS_SAFELY`]).
+pub(super) fn add_browser_headers(
+    headers: &mut reqwest::header::HeaderMap,
+    given: &[ipc::BrowserHeader],
+) {
+    for h in ipc::BrowserHeader::kept(given.to_vec()) {
+        if !FOLLOWS_SAFELY.contains(&h.name.to_ascii_lowercase().as_str()) {
+            continue;
+        }
+        if let (Ok(n), Ok(v)) = (
+            reqwest::header::HeaderName::from_bytes(h.name.as_bytes()),
+            HeaderValue::from_str(&h.value),
+        ) {
+            headers.entry(n).or_insert(v);
+        }
+    }
+}
+
+/// The browser's headers a download's requests may carry: the engine drops an `Authorization` on
+/// a redirect to another host, as a browser does, and `Origin` names only the page's site. A
+/// site's own token header would follow such a redirect, so a download leaves it out (a browser's
+/// own request for a file never has one; a player's stream takes it, to its own origin only:
+/// `mdm_tools::direct::Asked`).
+const FOLLOWS_SAFELY: &[&str] = &["authorization", "origin"];
 
 /// The Referer a browser would send for `url` from page `referrer` (its default policy,
 /// strict-origin-when-cross-origin): the whole address on the same site, only the site's origin

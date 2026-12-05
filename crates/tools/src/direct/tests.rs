@@ -205,7 +205,7 @@ fn choices_take_the_formats_yt_dlp_would() {
         referer: Some("https://site.example/watch/1".into()),
         user_agent: Some("UA".into()),
         cookies: Some("s=1".into()),
-        jar: Vec::new(),
+        ..Default::default()
     };
     let out = Path::new("/v/Talk.mp4");
     let k = read
@@ -299,4 +299,70 @@ fn finished_files_are_named_for_what_they_hold() {
         Some("webm")
     );
     assert_eq!(content_type(b"hello", false), None);
+}
+
+#[test]
+fn the_players_own_headers_go_only_where_they_were_sent() {
+    let header = |n: &str, v: &str| mdm_ipc::BrowserHeader {
+        name: n.into(),
+        value: v.into(),
+    };
+    let from = crate::proc::FromBrowser {
+        referer: Some("https://site.example/watch/1".into()),
+        headers: vec![
+            header("Authorization", "Bearer abc"),
+            header("X-Playback-Token", "t1"),
+            header("Host", "evil.example"),
+        ],
+        headers_for: Some("https://cdn.example/v/master.m3u8".into()),
+        ..Default::default()
+    };
+    let asked = Asked::of(&from);
+    assert_eq!(asked.sent_to.as_deref(), Some("https://cdn.example"));
+    assert_eq!(asked.sent.len(), 2, "the browser's own Host isn't repeated");
+    let own = url("https://cdn.example/v/master.m3u8");
+    let h = asked.request_headers(&url("https://cdn.example/v/720.m3u8"), &own);
+    assert!(h.contains(&("Authorization".into(), "Bearer abc".into())));
+    assert!(h.contains(&("Referer".into(), "https://site.example/watch/1".into())));
+    // Another origin (a redirect's, the pieces' CDN) gets none of them.
+    let other = asked.request_headers(&url("https://other.example/v/720.m3u8"), &own);
+    assert!(!other.iter().any(|(k, _)| k == "Authorization"));
+    let b = asked
+        .browser()
+        .expect("the sent headers ride with the pieces");
+    assert_eq!(b.sent_for(&url("https://cdn.example/p/1.ts")).len(), 2);
+    assert!(b.sent_for(&url("https://cdn2.example/p/1.ts")).is_empty());
+    // Never written: a saved download keeps none of it.
+    let saved = serde_json::to_string(&asked).unwrap();
+    assert!(!saved.contains("abc") && !saved.contains("cdn.example"));
+    // No address they were sent to: none at all.
+    let loose = Asked::of(&crate::proc::FromBrowser {
+        headers_for: None,
+        ..from.clone()
+    });
+    assert!(loose.sent.is_empty() && loose.browser().is_none());
+}
+
+#[test]
+fn a_playlist_the_page_read_is_read_from_what_it_gave() {
+    let asked = url("https://lab.example/once/master.m3u8");
+    let text = "#EXTM3U\n#EXT-X-TARGETDURATION:4\n#EXTINF:4,\nseg0.ts\n#EXT-X-ENDLIST\n";
+    let kept = give_texts(&[
+        (
+            asked.to_string(),
+            "https://lab.example/moved/master.m3u8".into(),
+            text.into(),
+        ),
+        ("file:///c:/x.m3u8".into(), String::new(), text.into()),
+        (
+            "https://lab.example/page.html".into(),
+            String::new(),
+            "<html>".into(),
+        ),
+    ]);
+    assert_eq!(kept, 1, "only a web address's manifest is kept");
+    let (base, got) = given_text(&asked).unwrap();
+    assert_eq!(base.as_str(), "https://lab.example/moved/master.m3u8");
+    assert_eq!(got, text);
+    assert!(given_text(&url("https://lab.example/page.html")).is_none());
 }

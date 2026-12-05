@@ -60,6 +60,12 @@ export async function firefox(bin, profile, dl, page, ready) {
       if (r.type === "exception") throw new Error(`evaluate: ${r.exceptionDetails.text} ${expression}`);
       return r.result.value === undefined ? undefined : JSON.parse(r.result.value);
     };
+    // `source` run in every new document of the tab before its own scripts (the page's world);
+    // a function that stops it.
+    const onNewDocument = async (source) => {
+      const { script } = await bidi.send("script.addPreloadScript", { functionDeclaration: `() => { ${source}; }`, contexts: [context] });
+      return () => bidi.send("script.removePreloadScript", { script }).catch(() => {});
+    };
     const navigate = async (url, { download = false } = {}) => {
       if (!download) return bidi.send("browsingContext.navigate", { context, url, wait: "complete" });
       // The navigation ends in a download (an error for BiDi): the page stays.
@@ -105,10 +111,11 @@ export async function firefox(bin, profile, dl, page, ready) {
       });
     // A function (PILL_STYLE, PICKS) run on the button's closed shadow root, which BiDi
     // serializes with includeShadowTree "all": its JSON answer, parsed; null without the button.
-    const inShadow = async (fn) => {
+    // The page's own document first, then its frames' (a player in an inline frame).
+    const inShadowOf = async (fn, ctx) => {
       const r = await bidi.send("script.evaluate", {
         expression: `document.querySelector("ddm-video-button")`,
-        target: { context },
+        target: { context: ctx },
         awaitPromise: false,
         resultOwnership: "root",
         serializationOptions: { includeShadowTree: "all", maxDomDepth: 1 },
@@ -118,10 +125,23 @@ export async function firefox(bin, profile, dl, page, ready) {
       const c = await bidi.send("script.callFunction", {
         functionDeclaration: fn,
         this: { sharedId: shadow.sharedId },
-        target: { context },
+        target: { context: ctx },
         awaitPromise: false,
       });
       return c.result && c.result.value ? JSON.parse(c.result.value) : null;
+    };
+    const inShadow = async (fn) => {
+      const own = await inShadowOf(fn, context);
+      if (own) return own;
+      const { contexts: tree } = await bidi.send("browsingContext.getTree", { root: context }).catch(() => ({ contexts: [] }));
+      const frames = [];
+      const walk = (n) => (n.children || []).forEach((c) => (frames.push(c.context), walk(c)));
+      (tree || []).forEach(walk);
+      for (const f of frames) {
+        const got = await inShadowOf(fn, f).catch(() => null);
+        if (got) return got;
+      }
+      return null;
     };
     const pill = (fn = PILL_STYLE) => inShadow(fn);
     const picks = (reveal) => inShadow(PICKS(reveal));
@@ -227,6 +247,7 @@ export async function firefox(bin, profile, dl, page, ready) {
       base: `moz-extension://${FIREFOX_UUID}/`,
       major,
       evaluate,
+      onNewDocument,
       mouse,
       menu,
       navigate,

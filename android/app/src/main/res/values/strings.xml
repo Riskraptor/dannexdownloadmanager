@@ -261,6 +261,10 @@
     <string name="share_video_on_computer">A video\'s page: DDM on a computer downloads it</string>
     <!-- The share sheet: a video page shared with no computer paired. -->
     <string name="share_needs_computer">This is a video\'s page. Pair a computer running DDM to download it there (Computers tab).</string>
+    <!-- The share sheet: a social site's post (Facebook, Instagram, X, TikTok…) can only be saved by a computer's DDM, which finds each photo and video in it. -->
+    <string name="share_post_on_computer">A post: DDM on a computer saves each photo and video in it</string>
+    <!-- The share sheet: a social site's post shared with no computer paired. -->
+    <string name="share_post_needs_computer">This is a post. Pair a computer running DDM to save each photo and video in it there (Computers tab).</string>
     <!-- The share sheet while it sends. -->
     <string name="sending">Sending…</string>
     <!-- The share sheet: added to the phone's downloads. -->
@@ -817,10 +821,50 @@
     <string name="search_needs_computer_title">Search needs your computer</string>
     <!-- Search with no computer paired: text. -->
     <string name="search_needs_computer_text">DDM on your computer keeps the torrent index this tab searches, from home or from anywhere. Pair it first.</string>
-    <!-- Search is off in DDM: headline. -->
-    <string name="search_off_title">Torrent search is off in DDM</string>
     <!-- Search is off in DDM: what to do. -->
     <string name="search_off_text">Turn on torrent search in DDM (Search → settings), then search again.</string>
+    <!-- Under the Search tab's title: which computer is searched (%1$s its name). -->
+    <string name="search_on_which">On %1$s</string>
+    <!-- The computer's name when it isn't known yet. -->
+    <string name="search_your_computer">your computer</string>
+    <!-- Search is off on the computer: headline (%1$s the computer's name). -->
+    <string name="search_off_on">Torrent search is off on %1$s</string>
+    <!-- Search is off on the computer: what asking does (%1$s the computer's name). -->
+    <string name="search_off_ask_text">%1$s keeps the index this tab searches. Ask it to turn torrent search on: DDM asks there, on its screen; this phone can\'t turn it on by itself.</string>
+    <!-- Search is off: the steps on the computer (%1$s its name). -->
+    <string name="search_off_steps">Or on %1$s: DDM → Search (in the categories) → Settings… → Turn on.</string>
+    <!-- A button: ask the computer to turn its torrent search on (%1$s its name). -->
+    <string name="search_ask_on">Ask %1$s to turn it on</string>
+    <!-- After asking: the computer shows the question (%1$s its name). -->
+    <string name="search_off_asked">Asked: answer Turn on on %1$s\'s screen. This tab searches again by itself.</string>
+    <!-- A button: ask the computer again. -->
+    <string name="search_ask_again">Ask again</string>
+    <!-- Asked, but it was on already (%1$s the computer's name). -->
+    <string name="search_off_already_on">Torrent search is on on %1$s now: searching again…</string>
+    <!-- Asking failed (an older DDM, the computer away) (%1$s its name). -->
+    <string name="search_off_ask_failed">%1$s didn\'t take the question (an older DDM, or it is away now).</string>
+    <!-- The computer can't be reached for a search: headline (%1$s its name). -->
+    <string name="search_away_title">%1$s doesn\'t answer</string>
+    <!-- The computer's index is still empty: headline (%1$s its name). -->
+    <string name="search_empty_title">%1$s hasn\'t found torrents yet</string>
+    <!-- The index is empty and DDM joins the DHT (%1$s the computer's name). -->
+    <string name="search_state_starting">%1$s is joining the DHT. Torrents come in within minutes, a few hundred an hour on a slow line.</string>
+    <!-- The index is empty and DDM looks for torrents (%1$s the computer's name). -->
+    <string name="search_state_crawling">%1$s is looking for torrents on the DHT; they come in as it finds them, a few hundred an hour on a slow line.</string>
+    <!-- The index is empty and DDM waits: metered connection (%1$s the computer's name). -->
+    <string name="search_state_metered">%1$s waits: its connection is metered. Torrents come in once it isn\'t.</string>
+    <!-- The index is empty and DDM waits: data plan's cap (%1$s the computer's name). -->
+    <string name="search_state_plan">%1$s waits: its data plan\'s cap is reached (Scheduler → Data plan).</string>
+    <!-- The index is empty and DDM waits for downloads (%1$s the computer's name). -->
+    <string name="search_state_downloads">%1$s waits while its downloads run. In DDM there: Search → Settings… → Go on while downloads run.</string>
+    <!-- The index is empty and no DHT node answers (%1$s the computer's name). -->
+    <string name="search_state_no_network">No DHT node answers %1$s: no internet there, or a firewall blocks BitTorrent\'s UDP traffic.</string>
+    <!-- The index is empty, any other state (%1$s the computer's name). -->
+    <string name="search_state_other">The index on %1$s grows while its torrent search is on.</string>
+    <!-- Nothing found while the computer's search is off: the index doesn't grow. -->
+    <string name="search_nothing_off">Torrent search is off on the computer: its index doesn\'t grow until it is turned on there.</string>
+    <!-- A result sent to the computer: what happens there (%1$s its name). -->
+    <string name="search_sent_to">Sent to %1$s: it opens there in Add torrent.</string>
     <!-- The computer's DDM has no search yet: headline. -->
     <string name="search_old_title">Update DDM on the computer</string>
     <!-- The computer's DDM has no search yet: text. -->
@@ -1013,6 +1057,11 @@
         <item quantity="one">%1$s torrent known</item>
         <item quantity="other">%1$s torrents known</item>
     </plurals>
+    <!-- Nothing found: how many torrents the computer's index holds (%1$s) and how many it finds an hour (%2$s). -->
+    <plurals name="search_growing">
+        <item quantity="one">%1$s torrent known so far, about %2$s more an hour.</item>
+        <item quantity="other">%1$s torrents known so far, about %2$s more an hour.</item>
+    </plurals>
     <!-- After "Look for more": DDM looks harder for %1$d minutes. -->
     <plurals name="search_looking_more">
         <item quantity="one">DDM looks at more of the DHT for %1$d minute: search again then for new matches.</item>
@@ -1023,4 +1072,142 @@
         <item quantity="one">Waiting for the torrent\'s pieces · %1$d peer</item>
         <item quantity="other">Waiting for the torrent\'s pieces · %1$d peers</item>
     </plurals>
+
+    <!-- The Phone tab's Now panel: downloads are moving. -->
+    <string name="now_downloading">Downloading now</string>
+    <!-- The Now panel: unfinished downloads, none moving (paused, queued, waiting). -->
+    <string name="now_waiting">Waiting to go on</string>
+    <!-- The Now panel: every download finished. -->
+    <string name="now_all_done">All done</string>
+    <!-- The Now panel: how much is still to download, %1$s an amount (1.4 GB). -->
+    <string name="now_left">%1$s left</string>
+    <!-- The Now panel: unfinished downloads of unknown size. -->
+    <string name="now_waiting_text">Paused, or waiting for their turn</string>
+    <!-- The Now panel when everything finished. -->
+    <string name="now_done_text">Everything you started is on this phone.</string>
+    <!-- The Phone list's day headings. -->
+    <string name="day_today">Today</string>
+    <string name="day_yesterday">Yesterday</string>
+    <string name="day_earlier">Earlier</string>
+    <!-- The Phone tab, after pairing was skipped at the first start: a card to come back to it. -->
+    <string name="setup_title">Pair your computer to finish setting up</string>
+    <!-- The setup card's text. -->
+    <string name="setup_text">Then send it links and files, get what it sends you, and watch its downloads from here.</string>
+    <!-- A button: hide the setup card (pairing stays in the Computers tab). -->
+    <string name="action_hide">Hide</string>
+    <!-- A button: see every item of a list shown in part. -->
+    <string name="action_see_all">See all</string>
+
+    <!-- The first start: its title. -->
+    <string name="welcome_title">Your downloads, on your phone and your computer</string>
+    <!-- The first start: what the app does on the phone. -->
+    <string name="welcome_point_phone">Download links, videos and torrents on this phone, fast and in parts.</string>
+    <!-- The first start: sending and receiving with the computer. -->
+    <string name="welcome_point_send">Send links and files to DDM on your computer, and get the files it sends you.</string>
+    <!-- The first start: watching the computer. -->
+    <string name="welcome_point_watch">Watch and control your computer\'s downloads, at home or from anywhere.</string>
+    <!-- The first start: the main button, scan the computer's QR code. -->
+    <string name="welcome_pair">Pair with your computer</string>
+    <!-- The first start: the second button. -->
+    <string name="welcome_skip">Skip for now</string>
+    <!-- The first start: under the buttons. -->
+    <string name="welcome_skip_note">You can pair any time, from the Computers tab.</string>
+
+    <!-- A computer that doesn't answer, %1$s when it last did (a time today, or a day). -->
+    <string name="computer_away_since">Away since %1$s</string>
+    <!-- A computer paired but never reached since. -->
+    <string name="computer_never_reached">Not reached since pairing</string>
+    <!-- A computer's figures: its download speed. -->
+    <string name="computer_stat_speed">Speed</string>
+    <!-- A computer's figures: how many downloads run. -->
+    <string name="computer_stat_running">Downloading</string>
+    <!-- A computer's figures: free space where its downloads go. -->
+    <string name="computer_stat_free">Free space</string>
+    <!-- Files being sent to computers (the Computers tab's outbox line). -->
+    <plurals name="sending_count">
+        <item quantity="one">Sending %d file</item>
+        <item quantity="other">Sending %d files</item>
+    </plurals>
+
+    <!-- Sending to a computer that doesn't answer: the question's title, %1$s the computer. -->
+    <string name="send_away_title">%1$s is away</string>
+    <!-- The question's text: %1$s when it was last reached, %2$s the computer. -->
+    <string name="send_away_text">It was last reached %1$s. The files wait on this phone and go by themselves as soon as %2$s answers.</string>
+    <!-- The question's text for a computer never reached since pairing, %1$s the computer. -->
+    <string name="send_away_text_never">The files wait on this phone and go by themselves as soon as %1$s answers.</string>
+    <!-- A button: queue the files for when the computer is back. -->
+    <string name="action_send_when_back">Send when it\'s back</string>
+    <!-- A send's stops, under its line: waiting for the computer, sending, all of it there, saved. -->
+    <string name="stage_waiting">Waiting</string>
+    <string name="stage_sending">Sending</string>
+    <string name="stage_delivered">Delivered</string>
+    <string name="stage_saved">Saved</string>
+    <!-- A send waiting for its computer, %1$s the computer. -->
+    <string name="send_stage_waiting">Waiting for %1$s</string>
+    <!-- Every part sent, the computer finishing the file, %1$s the computer. -->
+    <string name="send_stage_delivered">Delivered to %1$s, saving…</string>
+    <!-- A send's menu: send it to another computer instead. -->
+    <string name="action_change_computer">Send to another computer</string>
+    <!-- The notification while a file goes to a computer, %1$s the computer. -->
+    <string name="notif_uploading">Sending to %1$s</string>
+    <!-- The share sheet: the computer chosen doesn't answer, %1$s the computer. -->
+    <string name="share_away_note">%1$s is away: it gets this as soon as it\'s back.</string>
+    <!-- The share sheet: download every item found or shared, %1$d how many. -->
+    <string name="action_download_all">Download all (%1$d)</string>
+    <!-- The share sheet: send every file shared, %1$d how many. -->
+    <string name="action_send_all">Send all (%1$d)</string>
+    <!-- The share sheet: several items found in a post (a gallery), tick the ones wanted. -->
+    <string name="share_items_title">Found in this post</string>
+    <!-- Pairing done: under "Paired with …". -->
+    <string name="pair_done_text">Send it links and files, and watch its downloads from here.</string>
+    <!-- Downloads unfinished (the Now panel). -->
+    <plurals name="unfinished_count">
+        <item quantity="one">%d unfinished</item>
+        <item quantity="other">%d unfinished</item>
+    </plurals>
+
+    <!-- A send the computer asks its person about first (a very large file, or one that would nearly fill its drive), %1$s the computer. -->
+    <string name="send_waiting_ok">Waiting for %1$s to say yes</string>
+    <!-- The person at the computer said yes; the file goes once the one going there now is sent, %1$s the computer. -->
+    <string name="send_said_yes">%1$s said yes: it goes next</string>
+    <!-- The person at the computer said no, %1$s the computer. -->
+    <string name="send_said_no">%1$s said no. The file stays on this phone.</string>
+    <!-- A file that came whole on the computer but not the same as on the phone, sent again once and damaged again, %1$s the computer. -->
+    <string name="send_damaged">It didn\'t arrive whole on %1$s, twice. It stays on this phone: try again.</string>
+    <!-- Sent again from the start: it didn't arrive whole the first time. -->
+    <string name="send_again_damaged">Sending again: it didn\'t arrive whole the first time</string>
+    <!-- The file read once before it goes, for the computer to check it arrived whole, %1$s how far (a percentage). -->
+    <string name="send_checking">Checking the file before sending · %1$s</string>
+    <!-- Files sent together (several, or a folder): how many are on the computer, %1$d sent, %2$d all, %3$s the computer. -->
+    <plurals name="send_batch_done">
+        <item quantity="one">%1$d of %2$d file sent to %3$s</item>
+        <item quantity="other">%1$d of %2$d files sent to %3$s</item>
+    </plurals>
+    <!-- Why a send stopped, where the computer's name isn't known. -->
+    <string name="fail_waiting_ok">Waiting for the computer to say yes.</string>
+    <string name="fail_said_no">The computer said no.</string>
+    <string name="fail_damaged">It didn\'t arrive whole on the computer.</string>
+    <!-- The notification when the computer's person said no to a file, %1$s the computer. -->
+    <string name="notif_upload_said_no">%1$s said no</string>
+    <!-- The notification when a file didn't arrive whole twice, %1$s the computer. -->
+    <string name="notif_upload_damaged">Not sent to %1$s: it didn\'t arrive whole</string>
+
+    <!-- TalkBack: something is coming (the shapes of rows or a page while they load, the comet going round). -->
+    <string name="loading">Loading…</string>
+    <!-- Search: the computer is being asked, over the rows that are coming, %1$s the computer. -->
+    <string name="search_asking">Asking %1$s…</string>
+    <!-- Search: the computer didn't answer; DDM asks it again by itself in a moment. -->
+    <string name="search_asking_again">Asking it again in a moment…</string>
+    <!-- Pairing, its first step: reaching the computer, %1$s its address. -->
+    <string name="pair_reaching">Reaching %1$s…</string>
+    <!-- Pairing's stops, under its line: reaching the computer, checking it is the one in the code, pairing. -->
+    <string name="pair_stage_reaching">Reaching</string>
+    <string name="pair_stage_checking">Checking</string>
+    <string name="pair_stage_pairing">Pairing</string>
+    <!-- The player while it starts: where what it plays comes from, %1$s the computer. -->
+    <string name="player_from">From %1$s</string>
+    <!-- The share sheet while the computer looks at the shared page for what's in it, %1$s the computer. -->
+    <string name="share_looking">%1$s is looking at the page…</string>
+    <!-- The share sheet while the download starts on this phone. -->
+    <string name="share_starting">Starting on this phone…</string>
 </resources>

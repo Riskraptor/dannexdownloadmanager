@@ -51,10 +51,13 @@ mod removal;
 mod renames;
 mod speed;
 // Videos and galleries, torrents and their feeds.
+/// eD2k links and downloads (crate::ed2k).
+mod ed2k_cmds;
 /// The Library's side of the main window (crate::library).
 mod library_cmds;
 /// The Dannex Player's side of the main window.
 mod player_cmds;
+mod post_cmds;
 mod rss_feeds;
 /// Torrent search's side of the main window (crate::search).
 mod search_cmds;
@@ -73,7 +76,10 @@ mod beside;
 mod browser_link;
 mod file_answer;
 mod phone_files;
+mod phone_transfers;
+mod phones_view;
 pub(crate) use self::phone_files::writable as phone_folder_writable;
+pub(crate) use self::phone_files::{ASK as PHONE_ASK, PER_PHONE as PHONE_PER_PHONE};
 mod import_export;
 mod incoming;
 mod lan_boost;
@@ -107,6 +113,7 @@ use self::menus::*;
 use self::moves::*;
 use self::network::*;
 use self::options_apply::*;
+use self::post_cmds::*;
 use self::removal::*;
 use self::renames::*;
 use self::rss_feeds::*;
@@ -139,4 +146,7 @@ pub(crate) enum View {
     Library,
     /// Torrent search (crate::search) in the list's place; never saved, as the Library.
     Search,
+    /// Files between the paired phones and this computer (app/phones_view.rs) in the list's
+    /// place; never saved, as the Library.
+    Phones,
 }

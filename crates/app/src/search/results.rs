@@ -21,6 +21,34 @@ const COLUMNS: [(Order, f32); 3] = [
     (Order::Size, 84.0),
 ];
 
+/// A row's bones while a search is on its way (item 27): its type's icon and name, then its
+/// size, seeds and when it was found, each ending where its column's text ends.
+const BONES: [crate::loading::Col; 5] = {
+    use crate::loading::Col;
+    [
+        Col::icon(6.0, 16.0),
+        Col::text(6.0 + crate::fileicons::INDENT, 340.0),
+        Col::end(173.0, 46.0),
+        Col::end(109.0, 22.0),
+        Col::end(9.0, 56.0),
+    ]
+};
+
+/// The rows to come in the table in `rc` (English, its header drawn by [`show`]), faded in
+/// by `alpha`.
+pub fn skeleton(ui: &Ui, rc: Rect, alpha: f32) {
+    let list = Rect::from_min_max(pos2(rc.left(), rc.top() + HEADER_H), rc.max);
+    crate::loading::rows(
+        ui,
+        ui.painter(),
+        winui::rect(list),
+        ROW_H,
+        &BONES,
+        crate::theme::colors().list,
+        alpha,
+    );
+}
+
 fn title(o: Order) -> &'static str {
     match o {
         // i18n: Search: the results' column of the torrents' names (a click sorts by it)
@@ -170,13 +198,21 @@ pub fn show(
                 pos2(row.left() + 6.0, row.top() + 4.0),
                 16.0,
             );
+            // A source's result says where it came from, at the end of its name's place.
+            let mut name_room = name_end - 8.0;
+            if let Some(src) = &h.source {
+                let tag = crate::i18n::isolate(src);
+                winui::text_right(clip, name_end - 8.0, base, &tag, dim(c.muted));
+                // In English coordinates (the drawn rect is the screen's, mirrored in RTL).
+                name_room = name_end - 8.0 - winui::text_width(clip, &tag) - 10.0;
+            }
             winui::text_fit(
                 clip,
                 row.left() + 6.0 + crate::fileicons::INDENT,
                 base,
                 &crate::i18n::isolate(&h.name),
                 look.ink,
-                name_end - 8.0,
+                name_room,
             );
             for (o, a, b) in &edges {
                 let text = match o {

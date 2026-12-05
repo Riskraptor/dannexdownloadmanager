@@ -28,6 +28,7 @@ mod job;
 mod list;
 mod pieces;
 mod subtitles;
+mod take;
 
 use self::engine::*;
 use self::fake::*;
@@ -36,12 +37,16 @@ use self::job::*;
 use self::list::*;
 use self::pieces::*;
 use self::subtitles::*;
+use self::take::*;
 
 fn main() -> ExitCode {
     let me = std::env::current_exe().expect("own path");
     let name = me.file_stem().map(|s| s.to_string_lossy().into_owned());
     if name.as_deref() == Some("fake-ytdlp") {
         return fake_ytdlp();
+    }
+    if listed("fake_ytdlp") {
+        return ExitCode::SUCCESS;
     }
     if std::env::var_os("MDM_SUBS_RETRY_SECS").is_some() {
         checks(&me);
@@ -51,6 +56,7 @@ fn main() -> ExitCode {
         list_checks(&me);
         preloaded_checks(&me);
         engine_checks(&me);
+        take_checks(&me);
         println!("fake_ytdlp: ok");
         return ExitCode::SUCCESS;
     }

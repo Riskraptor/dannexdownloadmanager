@@ -19,8 +19,10 @@ use crate::winui::{
 // The pages, one module each (General … Remote).
 mod accounts;
 mod archives;
+mod aria2;
 mod connection;
 mod downloads;
+mod ed2k;
 mod file_types;
 mod general;
 mod lan;
@@ -43,6 +45,7 @@ use self::accounts::*;
 use self::connection::*;
 use self::controls::*;
 use self::downloads::*;
+use self::ed2k::*;
 use self::general::*;
 use self::logins::*;
 use self::proxy::*;
@@ -103,10 +106,16 @@ pub struct OptionsDialog {
     remote: Option<mdm_remote::Remote>,
     port: String,
     device_rows: winui::RowList,
+    /// Remote → aria2 programs...: the running endpoint (its state) and its port as typed.
+    aria2: Option<mdm_remote::aria2::Aria2>,
+    aria2_port: String,
     /// LAN Boost (Remote page): its paired DDMs and its Pair window, and the DDM that window
     /// picks once listed (`/show options:lanpair:NAME`).
     lan: Option<mdm_lan::Lan>,
     lan_pair_to: Option<String>,
+    /// What the Pair window shows instead of LAN Boost's own state (`/show
+    /// options:lanpair-joining`, `-waiting`, off the screens: its waits' screenshots).
+    lan_pair_sample: Option<mdm_lan::PairView>,
     /// Files and reach: whose folder is picked (a phone's id; None: every phone's), the phone a
     /// file is sent to, and a folder (or file) that couldn't be used, with why.
     phone_folder_for: Option<String>,
@@ -128,11 +137,14 @@ pub struct OptionsDialog {
     /// Archives → Dannex Player, as ticked: OK keeps it (`player::set_wanted`), Cancel doesn't.
     /// None while untouched.
     pub player_wanted: Option<bool>,
+    /// eD2k (ours): what the page keeps beside the settings (`Ed2kPage`).
+    ed2k: Ed2kPage,
 }
 
 impl OptionsDialog {
     /// Open on tab `page` (the numbers in `tabs`: 0 General … 4 Connection, 5 Proxy / Socks,
-    /// 6 Sites Logins, 7 Accounts, 8 Sounds, 9 Regional, 10 Archives); for `/show options:<tab>`.
+    /// 6 Sites Logins, 7 Accounts, 8 Sounds, 9 Regional, 10 Archives, 11 Remote, 12 eD2k); for
+    /// `/show options:<tab>`.
     pub fn on_page(mut self, page: usize) -> Self {
         self.page = page;
         self
@@ -234,8 +246,11 @@ impl OptionsDialog {
             remote: None,
             port: settings.remote_port.to_string(),
             device_rows: Default::default(),
+            aria2: None,
+            aria2_port: settings.aria2_port.to_string(),
             lan: None,
             lan_pair_to: None,
+            lan_pair_sample: None,
             phone_folder_for: None,
             phone_send_to: None,
             phone_folder_problem: None,
@@ -244,6 +259,7 @@ impl OptionsDialog {
             offer_extension: false,
             convert_send: false,
             player_wanted: None,
+            ed2k: Ed2kPage::from(settings),
         }
     }
 
@@ -263,7 +279,7 @@ impl OptionsDialog {
                 // margin all round.
                 let o = o + vec2(FRAME_X, FRAME_Y);
                 // Ctrl+Tab through the pages in the tabs' order (Archives, 10, came last).
-                const ORDER: [usize; 12] = [0, 1, 2, 3, 4, 11, 5, 6, 7, 8, 9, 10];
+                const ORDER: [usize; 13] = [0, 1, 2, 3, 4, 11, 5, 6, 7, 8, 9, 10, 12];
                 let at = ORDER.iter().position(|p| *p == self.page).unwrap_or(0);
                 let by_key = winui::tab_keys(ui, ORDER.len(), at).map(|i| ORDER[i]);
                 if let Some(p) = tabs(ui, o, self.page).or(by_key) {
@@ -281,6 +297,7 @@ impl OptionsDialog {
                     9 => self.regional(ui, o),
                     10 => self.archives(ui, o),
                     REMOTE_PAGE => self.remote_page(ui, o),
+                    ED2K_PAGE => self.ed2k_page(ui, o),
                     8 => self.sounds(ui, o),
                     _ => self.regional(ui, o),
                 }
@@ -374,6 +391,8 @@ impl OptionsDialog {
                 s.limits_hours = self.hours.parse().unwrap_or(5).max(1);
                 s.network.metered_mb = self.metered_mb.parse().unwrap_or(100).max(1);
                 s.remote_port = self.remote_port();
+                s.aria2_port = self.aria2_port();
+                self.ed2k_typed(&mut s);
                 Outcome::Done(s)
             }
             Outcome::Closed => Outcome::Closed,

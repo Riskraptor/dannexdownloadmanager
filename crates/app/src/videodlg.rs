@@ -20,8 +20,8 @@ type Slot<T> = Arc<Mutex<Option<Result<T, String>>>>;
 
 /// What Download Now or Later adds: a video, or a playlist's (#69).
 pub enum VideoOut {
-    One(VideoAdd),
-    Many(crate::playlistdlg::PlaylistAdd),
+    One(Box<VideoAdd>),
+    Many(Box<crate::playlistdlg::PlaylistAdd>),
 }
 
 /// What OK adds.
@@ -50,6 +50,8 @@ pub struct VideoAdd {
     /// The stream DDM read itself (the page's player's own, or a stream's address given here):
     /// the download is DDM's own, with no yt-dlp.
     pub direct: Option<Arc<mdm_tools::direct::Read>>,
+    /// What of the video: all of it, a part (From / To), or a live broadcast recorded.
+    pub take: mdm_tools::video::Take,
 }
 
 /// Which helper is missing (coming by itself).
@@ -135,6 +137,15 @@ pub struct VideoDialog {
     /// where a look-up of a stream's address puts it.
     direct: Option<Arc<mdm_tools::direct::Read>>,
     direct_found: Arc<Mutex<Option<Arc<mdm_tools::direct::Read>>>>,
+    /// The part of the video to save, as typed (h:mm:ss): From / To (part.rs).
+    part_from: String,
+    part_to: String,
+    /// Cut exactly at the times, not at the nearest keyframes.
+    exact_cut: bool,
+    /// The part's mark the file name holds now (` (1m00s-2m30s)`).
+    mark: Option<String>,
+    /// A live broadcast: recorded from its start, not from now.
+    live_start: bool,
 }
 
 /// What is installed in the tools folder: (folder, yt-dlp, ffmpeg).
@@ -183,11 +194,13 @@ fn tools() -> Tools {
 
 mod body;
 mod lookup;
+mod part;
 mod single;
 mod state;
 mod words;
 
 pub(crate) use self::lookup::*;
+pub(crate) use self::part::*;
 pub(crate) use self::single::*;
 pub(crate) use self::words::*;
 
