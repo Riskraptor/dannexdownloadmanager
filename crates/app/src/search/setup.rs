@@ -45,9 +45,11 @@ pub(super) struct Page {
 }
 
 impl Page {
-    /// Whether a control at `r` is in view (one scrolled out of it isn't there to click).
+    /// Whether a control at `r` is in view, if only in part (cut at the page's edge, as the
+    /// page's clip cuts what it draws and where it is clicked); one scrolled out of it isn't
+    /// there to click.
     pub fn inside(&self, r: Rect) -> bool {
-        r.top() >= self.rc.top() && r.bottom() <= self.rc.bottom()
+        r.bottom() > self.rc.top() && r.top() < self.rc.bottom()
     }
 }
 
@@ -140,6 +142,10 @@ pub fn show(
         st.scroll -= d;
     }
     st.scroll = st.scroll.clamp(0.0, max);
+    // The controls drawn and clicked inside the page only: one scrolled half out of it shows
+    // its half (it used to vanish, a number box with it, until it was whole in view).
+    let clip = ui.clip_rect();
+    ui.set_clip_rect(clip.intersect(winui::rect(rc)));
     let page = Page {
         p: ui.painter().with_clip_rect(winui::rect(rc)),
         rc,
@@ -265,6 +271,7 @@ pub fn show(
             st.scroll = pos.clamp(0.0, max);
         }
     }
+    ui.set_clip_rect(clip);
     if next != *s {
         asked.set = Some(next);
     }

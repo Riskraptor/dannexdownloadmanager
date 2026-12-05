@@ -18,7 +18,7 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 - **The speed limit goes up to 8 MB/s** (it stopped at 1 MB/s), and "Use up to 4 times as much
   while the line is idle" works at any limit (it did nothing at 1 MB/s). The most a day can cost
   counts that growth.
-- **The speed in the search's status line says what it is:** "Using 75 KB/s of 1.00 MB/s", the
+- **The speed in the search's status line says what it is:** "Using 75 KB/s of 1.0 MB/s", the
   look for torrents' own traffic of its share (it showed a bare speed, which read as a download's).
 - **A search never waits for an older one:** one still running when the next letter is typed
   stops where it is, and counting the index or the look for torrents' own questions never hold

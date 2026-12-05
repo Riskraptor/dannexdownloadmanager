@@ -7235,11 +7235,11 @@
 #. OpenSubtitles window: under the username and password boxes: they may stay empty (the key alone works, with fewer downloads a day)
 	Username and password are optional.	Username and password are optional.
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: what the look for torrents uses of the connection now ({rate} "24 KB/s") of the share set in its settings ({share} "1.00 MB/s")
+#. Search: what the look for torrents uses of the connection now ({rate} "24 KB/s") of the share set in its settings ({share} "1.0 MB/s")
 #. {rate} = a speed such as "1.2 MB/sec" (keep the braces as they are)
 	Using {rate} of {share}	Using {rate} of {share}
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: what the look for torrents uses of the connection now ({rate} "24 KB/s") of its share, grown while no download runs ({share} "4.00 MB/s")
+#. Search: what the look for torrents uses of the connection now ({rate} "24 KB/s") of its share, grown while no download runs ({share} "4.0 MB/s")
 #. {rate} = a speed such as "1.2 MB/sec" (keep the braces as they are)
 	Using {rate} of {share} while the line is idle	Using {rate} of {share} while the line is idle
 #. text in countries.rs

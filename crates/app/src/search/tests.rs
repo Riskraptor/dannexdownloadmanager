@@ -111,6 +111,21 @@ fn how_long_ago_in_words() {
     assert_eq!(words::swarm(None, Some(3)), None);
 }
 
+/// The status line's speed says what it is, short: the look for torrents' own traffic of its
+/// share (grown while the line is idle), never a bare speed that reads as a download's.
+#[test]
+fn the_status_lines_speed_says_what_it_is() {
+    let kb = 1024u64;
+    assert_eq!(
+        words::traffic(75.0 * kb as f64, kb * kb, kb * kb),
+        "Using 75 KB/s of 1.0 MB/s"
+    );
+    assert_eq!(
+        words::traffic(300.0 * kb as f64, 4 * kb * kb, kb * kb),
+        "Using 300 KB/s of 4.0 MB/s while the line is idle"
+    );
+}
+
 fn torrent(name: &str, files: &[(&str, u64)]) -> Torrent {
     Torrent {
         name: name.into(),

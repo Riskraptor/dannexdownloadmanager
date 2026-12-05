@@ -202,20 +202,24 @@ pub fn release_language(l: &str) -> &'static str {
 }
 
 /// What the look for torrents uses of the connection now, of what it may: "Using 24 KB/s of
-/// 1.00 MB/s", or "... of 4.00 MB/s while the line is idle" when its share grew. (The status
+/// 1.0 MB/s", or "... of 4.0 MB/s while the line is idle" when its share grew. (The status
 /// line showed the speed alone, which read as a download's.)
 pub fn traffic(rate: f64, now: u64, set: u64) -> String {
-    let (rate, share) = (crate::model::rate(rate), crate::model::rate(now as f64));
+    // Short ("24 KB/s"), not the progress window's three decimals: a status line's figure.
+    let (rate, share) = (
+        crate::model::rate_short(rate),
+        crate::model::rate_short(now as f64),
+    );
     let args = [("rate", rate.as_str()), ("share", share.as_str())];
     if now > set {
         crate::i18n::fmt(
-            // i18n: Search: what the look for torrents uses of the connection now ({rate} "24 KB/s") of its share, grown while no download runs ({share} "4.00 MB/s")
+            // i18n: Search: what the look for torrents uses of the connection now ({rate} "24 KB/s") of its share, grown while no download runs ({share} "4.0 MB/s")
             crate::i18n::t("Using {rate} of {share} while the line is idle"),
             &args,
         )
     } else {
         crate::i18n::fmt(
-            // i18n: Search: what the look for torrents uses of the connection now ({rate} "24 KB/s") of the share set in its settings ({share} "1.00 MB/s")
+            // i18n: Search: what the look for torrents uses of the connection now ({rate} "24 KB/s") of the share set in its settings ({share} "1.0 MB/s")
             crate::i18n::t("Using {rate} of {share}"),
             &args,
         )
@@ -223,7 +227,7 @@ pub fn traffic(rate: f64, now: u64, set: u64) -> String {
 }
 
 /// What the look for torrents found and uses: "18,142 torrents · 1,240 found an hour · Using
-/// 75 KB/s of 1.00 MB/s" (the parts it has).
+/// 75 KB/s of 1.0 MB/s" (the parts it has).
 pub fn found(sh: &super::service::Shared) -> String {
     let mut parts = vec![torrents(sh.totals.torrents)];
     if sh.state == State::Crawling {
