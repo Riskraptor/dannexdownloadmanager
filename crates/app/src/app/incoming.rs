@@ -805,8 +805,9 @@ impl App {
 /// ending in `.torrent`, its quotes taken off; whether it is a file is the disk's to say.
 /// A player's file the browser handed over named after its title (`video_title` beside its
 /// name, from the download button's menu or the toolbar's list, never a video window's look-up):
-/// named as a video is, the site's name and the page's words off (`naming::nice_title`), in the
-/// type its name says.
+/// named as a video is, the site's name and the page's words off (`naming::title_stem`), in the
+/// type its name says; a title that names nothing ("(3) Facebook", a bare id) leaves the
+/// browser's name.
 pub(super) fn name_by_title(cmd: &mut ipc::Command) {
     if cmd.video_page.is_some() || cmd.video_lookup.is_some() {
         return;
@@ -822,7 +823,10 @@ pub(super) fn name_by_title(cmd: &mut ipc::Command) {
         return;
     };
     let page = cmd.referer.as_deref().or(cmd.url.as_deref());
-    let stem = mdm_engine::naming::nice_title(title, page);
+    let addresses: Vec<&str> = cmd.url.as_deref().into_iter().collect();
+    let Some(stem) = mdm_engine::naming::title_stem([title], page, &addresses) else {
+        return;
+    };
     cmd.name = Some(format!("{stem}.{ext}"));
 }
 
@@ -944,5 +948,36 @@ mod title_tests {
         };
         name_by_title(&mut window);
         assert_eq!(window.name.as_deref(), Some("a.mp4"));
+    }
+
+    /// A Facebook video's file, named by the browser after its number: the page's title names
+    /// it (a count of unread items and the site's name off); a title that is only the site's
+    /// name leaves the browser's name as it was.
+    #[test]
+    fn a_numbered_file_takes_its_pages_title() {
+        let fb = |title: &str| ipc::Command {
+            url: Some("https://video.fbcdn.example/v/t42/1459196862990387_n.mp4?oh=1".into()),
+            referer: Some("https://www.facebook.com/watch/?v=1459196862990387".into()),
+            name: Some("1459196862990387.mp4".into()),
+            video_title: Some(title.into()),
+            ..Default::default()
+        };
+        let mut cmd = fb("(3) Sunset over the lake | Facebook");
+        name_by_title(&mut cmd);
+        assert_eq!(cmd.name.as_deref(), Some("Sunset over the lake.mp4"));
+        for nothing in [
+            "(3) Facebook",
+            "Facebook",
+            "1459196862990387",
+            "videoplayback",
+        ] {
+            let mut cmd = fb(nothing);
+            name_by_title(&mut cmd);
+            assert_eq!(
+                cmd.name.as_deref(),
+                Some("1459196862990387.mp4"),
+                "{nothing}"
+            );
+        }
     }
 }

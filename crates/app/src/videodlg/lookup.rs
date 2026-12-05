@@ -43,7 +43,10 @@ pub fn refresh_ytdlp(rt: &tokio::runtime::Handle) {
 /// trimmed: what the page's player says it plays first, its Media Session, else the page's), when
 /// yt-dlp knows `v` only by the address it looked up, `page`: it has no page reader for the
 /// site, and on some servers that part is a long hash (#345); or when its generic page reader
-/// read it, whose title is the page's `<title>` (an artist's page named every song on it). None
+/// read it, whose title is the page's `<title>` (an artist's page named every song on it); or
+/// when yt-dlp's title names nothing a person knows the file by (`naming::says_nothing`: a bare
+/// number such as a Facebook video's id, "videoplayback", "master"). Never a page title that
+/// itself says nothing ("(3) Facebook"); a count of unread items before it comes off. None
 /// otherwise: yt-dlp's title stays. The Download video window and the browser's quality menu both
 /// name a video by it.
 pub(crate) fn page_title<'a>(
@@ -51,9 +54,17 @@ pub(crate) fn page_title<'a>(
     v: &Video,
     page: &str,
 ) -> Option<&'a str> {
-    context.video_title.as_deref().map(str::trim).filter(|t| {
-        !t.is_empty() && (v.generic || mdm_tools::resolve::named_after_address(&v.title, page))
-    })
+    use mdm_engine::naming::{says_nothing, without_count};
+    context
+        .video_title
+        .as_deref()
+        .map(|t| without_count(t.trim()))
+        .filter(|t| {
+            !says_nothing(t, &[page])
+                && (v.generic
+                    || mdm_tools::resolve::named_after_address(&v.title, page)
+                    || says_nothing(&v.title, &[page]))
+        })
 }
 
 /// The file name a choice of type `c` gets for a video titled `title`, found on `page`: the
