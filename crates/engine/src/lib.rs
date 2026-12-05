@@ -18,7 +18,7 @@ pub mod server;
 pub mod sharing;
 pub mod sites;
 pub mod sources;
-mod sparse;
+pub mod sparse;
 pub mod state;
 pub mod tls;
 pub mod unlock;

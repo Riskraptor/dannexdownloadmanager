@@ -14,6 +14,7 @@ publish = false
 mdm-cli = { path = "crates/cli" }
 mdm-crash = { path = "crates/crash", default-features = false }
 mdm-debrid = { path = "crates/debrid" }
+mdm-ed2k = { path = "crates/ed2k" }
 # Without its browser-like connection unless asked (the app asks: its `browser-connection`).
 mdm-engine = { path = "crates/engine", default-features = false }
 mdm-extract = { path = "crates/extract" }
@@ -196,6 +197,9 @@ opt-level = 3
 [profile.dev.package.md-5]
 opt-level = 3
 [profile.dev.package.crc32fast]
+opt-level = 3
+# eD2k's hash (crates/ed2k): each part and the whole file checked at the end.
+[profile.dev.package.md4]
 opt-level = 3
 # Torrent search's index (SQLite, built into the program): its searches and the index's tests and
 # measurements at millions of rows run at the speed they have in a release.

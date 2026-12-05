@@ -1,0 +1,35 @@
+[package]
+name = "mdm-ed2k"
+description = "eD2k links for Dannex Download Manager: the eDonkey2000 server and client protocols, clean room from the public protocol descriptions"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[dependencies]
+# The resume state written whole or not at all (as the engine's).
+craft-atomic.workspace = true
+# Compressed blocks (OP_COMPRESSEDPART) and packed packets (0xD4) are zlib streams.
+flate2.workspace = true
+hex.workspace = true
+# eD2k's hash: MD4 of each 9,728,000-byte part, and of the part hashes (RustCrypto).
+md4 = "0.11.0"
+# DDM's own places for a download's part file and resume state, the file put in place at the end,
+# the speed limiter, a sparse part file.
+mdm-engine.workspace = true
+percent-encoding.workspace = true
+rand.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true
+tracing.workspace = true
+url.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true
