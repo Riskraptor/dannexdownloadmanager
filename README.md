@@ -485,6 +485,7 @@ pieces fit.
 
 | Tool | What it does |
 |---|---|
+| `tools\dev\check.ps1` | The checks your change needs and only those (`check.sh` on Linux and macOS): the changed crates and their dependents, the extension, the phone app, the website |
 | `tools\dev\check-cross.ps1` | Checks the code for Linux and macOS from Windows (with [Zig](https://ziglang.org) as the C compiler) |
 | `node tools/extension/e2e.mjs` | The browser extension in real Chrome, Brave, Edge and Firefox, headless: a link's download must reach DDM (or another DDM, a server); on Windows and Linux |
 | `python tools/i18n/extract.py` | Lists every interface text in `i18n/en.tsv` (CI checks it matches the code) |
