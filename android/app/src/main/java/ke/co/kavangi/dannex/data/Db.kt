@@ -9,10 +9,11 @@ import androidx.room.RoomDatabase
 /** The phone's own lists: paired computers, downloads, torrents, where playback stopped. */
 @Database(
     entities = [ComputerEntity::class, DownloadEntity::class, TorrentEntity::class, PlaybackEntity::class, UploadEntity::class, TakenEntity::class],
-    version = 2,
+    version = 3,
     exportSchema = true,
     // 2: what each computer's outbox gave this phone (`taken`), so nothing it sends is saved twice.
-    autoMigrations = [AutoMigration(from = 1, to = 2)],
+    // 3: a send's checksum, its folder and the files sent with it, and whether it came damaged.
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3)],
 )
 abstract class Db : RoomDatabase() {
     abstract fun computers(): ComputerDao

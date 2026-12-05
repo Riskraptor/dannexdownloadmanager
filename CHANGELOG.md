@@ -74,6 +74,18 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
   Sending, Delivered, **Saved on Studio PC in Downloads**, or why it failed with Retry; it can be
   paused, sent to another computer instead, or cancelled. One notification when it goes, one when
   it lands.
+- **When the computer asks first, the phone says so:** for a very large file (or one that would
+  nearly fill its drive) the file shows **Waiting for Studio PC to say yes** instead of failing
+  and trying again; the moment they say yes it goes, and if they say no it shows **Studio PC said
+  no** and the file stays on the phone, never sent again by itself.
+- **Every file is checked:** the phone sends each file's fingerprint (SHA-256) with it, read
+  while a shared file is copied or once before it goes, and the computer checks the whole file
+  against it. A file that arrives damaged is sent again from the start once ("Sending again"),
+  and a second time stops with the reason instead of trying forever.
+- **Folders as folders, several files as one:** a folder you send arrives on the computer with
+  its folders inside it, and several files sent at once (picked, shared, or a folder) go together:
+  the computer shows "3 of 12 files", and the phone's list shows them under the folder's name (or
+  "12 files") with **3 of 12 files sent to Studio PC**.
 - **Sharing to DDM:** several shared files show as a list, each ticked, and **Send all**; a
   computer that is away is said before sending, even when it is the one remembered.
 - **First start:** the app offers to pair with your computer (scan its QR code) or to skip; skipped,

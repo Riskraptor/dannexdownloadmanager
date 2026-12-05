@@ -44,7 +44,6 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.documentfile.provider.DocumentFile
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ke.co.kavangi.dannex.R
 import ke.co.kavangi.dannex.core.Formats
@@ -53,6 +52,7 @@ import ke.co.kavangi.dannex.data.UploadEntity
 import ke.co.kavangi.dannex.downloads.Live
 import ke.co.kavangi.dannex.remote.ComputerState
 import ke.co.kavangi.dannex.remote.Failure
+import ke.co.kavangi.dannex.transfer.SendFlow
 import ke.co.kavangi.dannex.ui.computers.Reach
 import ke.co.kavangi.dannex.ui.computers.awayNow
 import ke.co.kavangi.dannex.ui.computers.lastSeenText
@@ -99,6 +99,7 @@ fun SendScreen(computer: String?, onBack: () -> Unit, openPair: () -> Unit) {
     val states by g.computers.states.collectAsStateWithLifecycle()
     val uploads by g.uploads.items.collectAsStateWithLifecycle()
     val live by g.uploads.live.collectAsStateWithLifecycle()
+    val checking by g.uploads.checking.collectAsStateWithLifecycle()
     val fmt = rememberFormats()
     var target by rememberSaveable { mutableStateOf(computer ?: computers.firstOrNull()?.caSha256) }
     // Files picked for a computer that is away: held until the person says what to do.
@@ -113,15 +114,11 @@ fun SendScreen(computer: String?, onBack: () -> Unit, openPair: () -> Unit) {
     }
     val files = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { send(it) }
     val media = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(100)) { send(it) }
+    // A folder goes as a folder (its files in their folders on the computer, "3 of 12" there and here).
     val folder = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { tree ->
         if (tree != null) {
             runCatching { context.contentResolver.takePersistableUriPermission(tree, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION) }
-            val all = mutableListOf<Uri>()
-            fun walk(d: DocumentFile?) {
-                d?.listFiles()?.forEach { f -> if (f.isDirectory) walk(f) else all += f.uri }
-            }
-            walk(DocumentFile.fromTreeUri(context, tree))
-            send(all)
+            send(listOf(tree))
         }
     }
     val names = computers.associate { it.caSha256 to it.name }
@@ -162,7 +159,7 @@ fun SendScreen(computer: String?, onBack: () -> Unit, openPair: () -> Unit) {
         }
         if (uploads.isNotEmpty()) {
             item(key = "list-h") { SectionHeader(stringResource(R.string.send_list)) }
-            outbox(uploads, live, names, fmt, onToggle = { u ->
+            outbox(uploads, live, checking, names, fmt, onToggle = { u ->
                 if (u.state == DownloadState.PAUSED || u.state == DownloadState.ERROR) g.uploads.resume(u.id) else g.uploads.pause(u.id)
             }, onCancel = { g.uploads.cancel(it.id) }, onMove = if (computers.size > 1) ({ moving = it }) else null)
         }
@@ -221,20 +218,70 @@ fun AwayQuestion(s: ComputerState, count: Int, onSend: () -> Unit, onCancel: () 
     else ke.co.kavangi.dannex.ui.oneui.DialogCard(title, text, buttons, files)
 }
 
-/** The outbox's rows, as list items. */
+/**
+ * The outbox in groups, in its own order: files sent together (a batch: several at once, a
+ * folder) each a group of their own, the files between them sent alone another.
+ */
+fun outboxGroups(uploads: List<UploadEntity>): List<List<UploadEntity>> {
+    val out = mutableListOf<MutableList<UploadEntity>>()
+    for (u in uploads) {
+        val last = out.lastOrNull()
+        if (last != null && last.first().batch == u.batch) last += u else out += mutableListOf(u)
+    }
+    return out
+}
+
+/** Files sent together: how many are on the computer of how many, and what they are (the folder's name, or "12 files"). */
+data class BatchCount(val done: Int, val total: Int, val folder: String?)
+
+/** [group]'s count: those no longer listed were sent and cleared (a cancelled one leaves the batch). */
+fun batchCount(group: List<UploadEntity>): BatchCount {
+    val total = maxOf(group.maxOf { it.batchFiles }, group.size)
+    val going = group.count { it.state != DownloadState.DONE }
+    return BatchCount(total - going, total, group.firstNotNullOfOrNull { it.folder }?.substringBefore('/'))
+}
+
+/** The outbox's rows, as list items: files sent together under their "3 of 12 sent to …". */
 fun androidx.compose.foundation.lazy.LazyListScope.outbox(
     uploads: List<UploadEntity>,
     live: Map<Long, Live>,
+    checking: Map<Long, Float>,
     names: Map<String, String>,
     fmt: Formats,
     onToggle: (UploadEntity) -> Unit,
     onCancel: (UploadEntity) -> Unit,
     onMove: ((UploadEntity) -> Unit)?,
 ) {
-    itemsIndexed(uploads, key = { _, u -> "u${u.id}" }) { i, u ->
-        CardSegment(i, uploads.size, Modifier.animateItem()) {
-            OutboxRow(u, live[u.id], names[u.computerId].orEmpty(), fmt, { onToggle(u) }, { onCancel(u) }, onMove?.let { m -> { m(u) } })
+    for (group in outboxGroups(uploads)) {
+        val batch = group.first().batch
+        if (batch != null) {
+            item(key = "b$batch") {
+                BatchHeader(batchCount(group), names[group.first().computerId].orEmpty(), Modifier.animateItem())
+            }
         }
+        itemsIndexed(group, key = { _, u -> "u${u.id}" }) { i, u ->
+            CardSegment(i, group.size, Modifier.animateItem()) {
+                OutboxRow(u, live[u.id], names[u.computerId].orEmpty(), fmt, { onToggle(u) }, { onCancel(u) }, onMove?.let { m -> { m(u) } }, checking[u.id])
+            }
+        }
+    }
+}
+
+/** Above files sent together: what they are (a folder's name, or "12 files") and "3 of 12 files sent to Studio PC". */
+@Composable
+fun BatchHeader(count: BatchCount, to: String, modifier: Modifier = Modifier) {
+    Column(modifier.fillMaxWidth().padding(start = 28.dp, end = 20.dp, top = 14.dp, bottom = 2.dp)) {
+        Text(
+            count.folder ?: pluralStringResource(R.plurals.share_files_count, count.total, count.total),
+            style = MaterialTheme.typography.titleSmall,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            pluralStringResource(R.plurals.send_batch_done, count.total, count.done, count.total, to),
+            style = Ddm.figures,
+            color = if (count.done == count.total) Ddm.colors.good else Ddm.colors.textSecondary,
+        )
     }
 }
 
@@ -279,22 +326,31 @@ fun OutboxRow(
     onToggle: () -> Unit,
     onCancel: () -> Unit,
     onMove: (() -> Unit)? = null,
+    /** How far its checksum is read before it goes (0 to 1), while it is. */
+    checking: Float? = null,
 ) {
     val c = Ddm.colors
     val sent = live?.done ?: u.sent
     val stage = stageOf(u, live)
+    val going = u.state == DownloadState.QUEUED || u.state == DownloadState.RUNNING
     val line = when {
         u.state == DownloadState.DONE -> u.savedIn?.let { stringResource(R.string.saved_on_in, to, folderOf(it)) } ?: stringResource(R.string.sent_computer, to)
         u.state == DownloadState.ERROR -> when {
             u.error?.startsWith("NO_SPACE:") == true -> u.error.split(':').let { p ->
                 stringResource(R.string.upload_no_space, to, fmt.size(p.getOrNull(1)?.toLongOrNull() ?: 0), fmt.size(p.getOrNull(2)?.toLongOrNull() ?: 0))
             }
+            u.error == Failure.SAID_NO.name -> stringResource(R.string.send_said_no, to)
+            u.error == Failure.DAMAGED.name -> stringResource(R.string.send_damaged, to)
             else -> u.error?.let { e -> runCatching { Failure.valueOf(e) }.getOrNull() }?.let { failureText(it) } ?: stringResource(R.string.fail_could_not)
         }
         u.state == DownloadState.PAUSED -> stringResource(R.string.status_paused)
+        going && u.error == SendFlow.WAITING_FOR_OK -> stringResource(R.string.send_waiting_ok, to)
+        going && u.error == SendFlow.SAID_YES -> stringResource(R.string.send_said_yes, to)
+        checking != null -> stringResource(R.string.send_checking, fmt.percent((checking * 1000).toLong(), 1000))
         stage.at == 0 -> stringResource(R.string.send_stage_waiting, to)
         stage.at == 2 -> stringResource(R.string.send_stage_delivered, to)
         else -> listOfNotNull(
+            if (u.damaged > 0) stringResource(R.string.send_again_damaged) else null,
             if (u.size > 0) fmt.percent(sent, u.size) else null,
             if (u.size > 0) stringResource(R.string.done_of, fmt.size(sent), fmt.size(u.size)) else fmt.size(sent),
             live?.let { fmt.speed(it.speed) },

@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -28,16 +29,42 @@ import java.util.concurrent.TimeUnit
  * (`GET /api/events`, Server-Sent Events) so the phone hears of them at once.
  */
 @Serializable
-data class UploadStart(val name: String, val size: Long, val mime: String)
+data class UploadStart(
+    val name: String,
+    val size: Long,
+    val mime: String,
+    /** A folder sent as a folder: the one this file is in, relative, starting with the folder's
+     *  name (`Trip/Day 1`); kept so on the computer. */
+    val folder: String? = null,
+    /** This phone's own id for files sent together, and how many they are ("3 of 12"). */
+    val batch: String? = null,
+    @SerialName("batch_files") val batchFiles: Int? = null,
+    /** The file's SHA-256 (lowercase hex): the computer checks the whole file against it. */
+    val sha256: String? = null,
+)
 
 /**
  * An upload as the computer has it (`UploadStatus`): the parts it holds, whether it is whole and
  * in place, and then the name of the folder it went to (never a path).
  */
-data class UploadStatus(val id: String, val size: Long, val have: List<LongRange>, val complete: Boolean, val savedIn: String?) {
+data class UploadStatus(
+    val id: String,
+    val size: Long,
+    val have: List<LongRange>,
+    val complete: Boolean,
+    val savedIn: String?,
+    /** Once complete: the file's SHA-256 as the computer read it back from its disk. */
+    val sha256: String? = null,
+) {
     /** What is still missing, in order. */
     fun missing(): List<LongRange> = Uploading.missing(have, size)
 }
+
+/** `event: upload-answer`: the person at the computer said whether to take a file (`ok`). */
+data class UploadAnswer(val name: String, val size: Long, val ok: Boolean)
+
+/** One Server-Sent Event: its name (`event:`) and its data (the `data:` lines, joined). */
+data class ServerEvent(val name: String, val data: String = "")
 
 /** Not enough room on the computer: `507 {"why":"no-space","need","free"}`. */
 data class NoSpace(val need: Long, val free: Long)
@@ -80,7 +107,16 @@ object Uploading {
             have = ranges(o.s("have")),
             complete = (o["complete"] as? JsonPrimitive)?.contentOrNull == "true",
             savedIn = o.s("saved_in"),
+            sha256 = o.s("sha256"),
         )
+    }
+
+    /** An `upload-answer` event's data, or null when it isn't one. */
+    fun answer(data: String): UploadAnswer? {
+        val o = runCatching { RemoteJson.parseToJsonElement(data) as? JsonObject }.getOrNull() ?: return null
+        val name = o.s("name") ?: return null
+        val ok = (o["ok"] as? JsonPrimitive)?.contentOrNull ?: return null
+        return UploadAnswer(name, o.n("size") ?: -1, ok == "true")
     }
 
     fun noSpace(o: JsonObject?): NoSpace? = o?.takeIf { it.s("why") == "no-space" }?.let { NoSpace(it.n("need") ?: 0, it.n("free") ?: 0) }
@@ -88,11 +124,16 @@ object Uploading {
 
 /**
  * Start an upload, or find it again: the same file posted again takes up where it was. A `507`
- * carries how much room is needed and free ([RemoteResult.Err.code] `no-space:<need>:<free>`).
+ * carries how much room is needed and free ([RemoteResult.Err.code] `no-space:<need>:<free>`);
+ * `503 waiting-for-ok` ([Failure.WAITING_FOR_OK]): the person at the computer is asked first,
+ * post again later (or at once on `event: upload-answer`); `403 refused` ([Failure.SAID_NO]).
  */
 suspend fun RemoteClient.uploadStart(t: Target, name: String, size: Long, mime: String): RemoteResult<UploadStatus> =
+    uploadStart(t, UploadStart(name, size, mime))
+
+suspend fun RemoteClient.uploadStart(t: Target, start: UploadStart): RemoteResult<UploadStatus> =
     withContext(Dispatchers.IO) {
-        val req = authorized(t, "${t.baseUrl}/api/upload").post(jsonBody(UploadStart.serializer(), UploadStart(name, size, mime))).build()
+        val req = authorized(t, "${t.baseUrl}/api/upload").post(jsonBody(UploadStart.serializer(), start)).build()
         try {
             clientFor(t).newCall(req).execute().use { res -> statusOf(res.code, res.isSuccessful, res.body.string()) }
         } catch (e: IOException) {
@@ -181,10 +222,11 @@ suspend fun RemoteClient.outbox(t: Target): RemoteResult<List<OutboxItem>> =
 suspend fun RemoteClient.outboxAck(t: Target, id: String) = call<Unit>(t, "/api/outbox/$id", null, null, "DELETE")
 
 /**
- * The computer's events, as they come (`event:` names: `outbox`, `list`, `progress`, `ping`):
- * the flow ends when the connection does (the caller connects again after a wait).
+ * The computer's events, as they come (`event:` names: `outbox`, `list`, `upload`,
+ * `upload-answer`, `ping`, with their data): the flow ends when the connection does (the caller
+ * connects again after a wait).
  */
-fun RemoteClient.events(t: Target): Flow<String> = callbackFlow {
+fun RemoteClient.events(t: Target): Flow<ServerEvent> = callbackFlow {
     val client = clientFor(t).newBuilder().readTimeout(90, TimeUnit.SECONDS).build()
     val call = client.newCall(authorized(t, "${t.baseUrl}/api/events").header("Accept", "text/event-stream").build())
     val reader = Thread {
@@ -196,6 +238,7 @@ fun RemoteClient.events(t: Target): Flow<String> = callbackFlow {
                 }
                 val source = res.body.source()
                 var name = "message"
+                val data = StringBuilder()
                 var any = false
                 while (true) {
                     val line = source.readUtf8Line() ?: break
@@ -204,11 +247,16 @@ fun RemoteClient.events(t: Target): Flow<String> = callbackFlow {
                             name = line.substringAfter(':').trim()
                             any = true
                         }
-                        line.startsWith("data:") -> any = true
+                        line.startsWith("data:") -> {
+                            if (data.isNotEmpty()) data.append('\n')
+                            data.append(line.substringAfter(':').removePrefix(" "))
+                            any = true
+                        }
                         // A blank line ends an event; comments (`:`) and stray blank lines send nothing.
                         line.isEmpty() && any -> {
-                            trySend(name)
+                            trySend(ServerEvent(name, data.toString()))
                             name = "message"
+                            data.setLength(0)
                             any = false
                         }
                     }

@@ -9,8 +9,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -96,6 +99,12 @@ class Computers(
     private val homeTriedAt = ConcurrentHashMap<String, Long>()
     private val _states = MutableStateFlow<Map<String, ComputerState>>(emptyMap())
     val states: StateFlow<Map<String, ComputerState>> = _states.asStateFlow()
+
+    /** What the person at a computer answered about a file this phone sends (its authority and
+     *  `event: upload-answer`), heard while its events are listened to: the send goes at once
+     *  (or says no) rather than at its next try. */
+    private val _uploadAnswers = MutableSharedFlow<Pair<String, UploadAnswer>>(extraBufferCapacity = 16)
+    val uploadAnswers: SharedFlow<Pair<String, UploadAnswer>> = _uploadAnswers.asSharedFlow()
 
     /** The computers in the order they were paired. */
     private val _list = MutableStateFlow<List<ComputerEntity>>(emptyList())
@@ -313,8 +322,9 @@ class Computers(
             val t = target(c)
             try {
                 client.events(t).collect { event ->
-                    when (event) {
+                    when (event.name) {
                         "outbox" -> checkOutbox(c, target(c), force = true)
+                        "upload-answer" -> Uploading.answer(event.data)?.let { _uploadAnswers.tryEmit(id to it) }
                         "ping" -> Unit
                         else -> wake[id]?.trySend(Unit)
                     }

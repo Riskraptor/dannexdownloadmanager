@@ -221,6 +221,9 @@ These ship in a later version, when they're ready.
   (waiting, sending, delivered, saved on the phone, cancellable) and what each phone sent (Send
   back); asked before sending to a phone that is away; checksums checked, folders as folders,
   asked before a very large file, a folder per phone
+- ✅ The phone app's side of that flow: "Waiting for Studio PC to say yes" (going the moment they
+  do, "said no" with the file kept on the phone), every file's SHA-256 sent and a damaged one
+  sent again once, folders sent as folders and several files as one batch ("3 of 12" on both)
 
 ### Being built
 

@@ -216,6 +216,31 @@ class Notices(private val context: Context) {
         )
     }
 
+    /**
+     * A file sent to a computer stopped for its person there: asked whether to take it (quiet),
+     * they said no, or it didn't arrive whole twice (in the place of its "Sending to …").
+     */
+    fun uploadStopped(id: Long, name: String, to: String, failure: ke.co.kavangi.dannex.remote.Failure) {
+        if (!allowed()) return
+        val title = when (failure) {
+            ke.co.kavangi.dannex.remote.Failure.WAITING_FOR_OK -> context.getString(R.string.send_waiting_ok, to)
+            ke.co.kavangi.dannex.remote.Failure.SAID_NO -> context.getString(R.string.notif_upload_said_no, to)
+            else -> context.getString(R.string.notif_upload_damaged, to)
+        }
+        nm.notify(
+            uploadId(id),
+            NotificationCompat.Builder(context, DONE)
+                .setSmallIcon(R.drawable.ic_stat_ddm)
+                .setColor(ContextCompat.getColor(context, R.color.ddm_accent))
+                .setContentTitle(title)
+                .setContentText(name)
+                .setSilent(failure == ke.co.kavangi.dannex.remote.Failure.WAITING_FOR_OK)
+                .setAutoCancel(true)
+                .setContentIntent(openSend(request = 5))
+                .build(),
+        )
+    }
+
     /** Open the app at its Send screen (the outbox). */
     private fun openSend(request: Int): PendingIntent =
         PendingIntent.getActivity(

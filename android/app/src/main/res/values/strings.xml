@@ -1161,4 +1161,30 @@
         <item quantity="one">%d unfinished</item>
         <item quantity="other">%d unfinished</item>
     </plurals>
+
+    <!-- A send the computer asks its person about first (a very large file, or one that would nearly fill its drive), %1$s the computer. -->
+    <string name="send_waiting_ok">Waiting for %1$s to say yes</string>
+    <!-- The person at the computer said yes; the file goes once the one going there now is sent, %1$s the computer. -->
+    <string name="send_said_yes">%1$s said yes: it goes next</string>
+    <!-- The person at the computer said no, %1$s the computer. -->
+    <string name="send_said_no">%1$s said no. The file stays on this phone.</string>
+    <!-- A file that came whole on the computer but not the same as on the phone, sent again once and damaged again, %1$s the computer. -->
+    <string name="send_damaged">It didn\'t arrive whole on %1$s, twice. It stays on this phone: try again.</string>
+    <!-- Sent again from the start: it didn't arrive whole the first time. -->
+    <string name="send_again_damaged">Sending again: it didn\'t arrive whole the first time</string>
+    <!-- The file read once before it goes, for the computer to check it arrived whole, %1$s how far (a percentage). -->
+    <string name="send_checking">Checking the file before sending · %1$s</string>
+    <!-- Files sent together (several, or a folder): how many are on the computer, %1$d sent, %2$d all, %3$s the computer. -->
+    <plurals name="send_batch_done">
+        <item quantity="one">%1$d of %2$d file sent to %3$s</item>
+        <item quantity="other">%1$d of %2$d files sent to %3$s</item>
+    </plurals>
+    <!-- Why a send stopped, where the computer's name isn't known. -->
+    <string name="fail_waiting_ok">Waiting for the computer to say yes.</string>
+    <string name="fail_said_no">The computer said no.</string>
+    <string name="fail_damaged">It didn\'t arrive whole on the computer.</string>
+    <!-- The notification when the computer's person said no to a file, %1$s the computer. -->
+    <string name="notif_upload_said_no">%1$s said no</string>
+    <!-- The notification when a file didn't arrive whole twice, %1$s the computer. -->
+    <string name="notif_upload_damaged">Not sent to %1$s: it didn\'t arrive whole</string>
 </resources>
