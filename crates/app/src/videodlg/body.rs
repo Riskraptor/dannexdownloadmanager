@@ -366,17 +366,18 @@ impl VideoDialog {
             if let Some(i) = ev.picked {
                 picked = Some(i);
             }
+            // Looking the page up: the choices' rows to come, as bones (item 27): a file's
+            // icon, its format, its size at the trailing edge.
+            let looking = self.lookup.is_some() && choices.is_empty();
             if let Some(i) = picked {
                 self.chosen = i;
                 self.name_from_choice();
             }
-            // Looking the page up: the choices' rows to come, as bones (item 27): a file's
-            // icon, its format, its size at the trailing edge.
-            let looking = self.lookup.is_some() && choices.is_empty();
-            if let Some(alpha) = crate::loading::shown(ui, egui::Id::new("video-looking"), looking)
+            if let Some(alpha) = crate::loading::shown(ui, egui::Id::unique("video-looking"), looking)
             {
                 let inner = list.shrink(1.0);
-                let area = Rect::from_min_max(pos2(inner.left(), inner.top() + 1.0), inner.max);
+                let area =
+                    egui::Rect::from_min_max(pos2(inner.left(), inner.top() + 1.0), inner.max);
                 crate::loading::rows(
                     ui,
                     &p,

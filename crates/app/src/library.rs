@@ -187,6 +187,23 @@ impl Library {
         self.snap = Arc::new(sample::snapshot(unix_now()));
     }
 
+    /// A loading state, made up (`/show library:looking`, `thumbs`, `starting`; screenshots):
+    /// before the first look (the empty snapshot, no thread), the sample with every thumbnail on
+    /// its way, or the sample with the player starting its first file of Continue watching.
+    pub fn show_loading(&mut self, which: &str) {
+        self.show_sample();
+        match which {
+            "looking" => self.snap = Arc::default(),
+            "thumbs" => self.thumbs.sample_waiting = true,
+            _ => {
+                if let Some(m) = self.snap.shelves.resume.first().map(|&i| &self.snap.media[i]) {
+                    crate::app::player::show_starting(m.item);
+                    self.view.played = Some(m.id);
+                }
+            }
+        }
+    }
+
     /// Show `page` (`/show library:resume`...).
     pub fn go(&mut self, page: Page) {
         self.view.go(page);

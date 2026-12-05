@@ -233,6 +233,30 @@ function Send-ToHost([hashtable]$message) {
 $browser = @{ v = "2.0.0"; brands = @("Chromium", "Google Chrome")
   userAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36" }
 
+# The extension's questions, each to a host of its own: its hello, the video button's (shown
+# here?), the quality menu's look-up (its first poll after it). `$what`: the list it runs with.
+function Measure-Host([string]$what) {
+  $page = "http://127.0.0.1:$port/page?video=" + [Uri]::EscapeDataString("/gen/4M/clip.mp4")
+  $asks = [ordered]@{
+    "host: the extension's hello" = @{ hello = $true }
+    "host: the video button's question" = @{ panel = $true; url = $page }
+    "host: the menu's look-up" = @{ videoLookup = @{ page = $page } }
+  }
+  foreach ($k in $asks.Keys) {
+    $times = @()
+    for ($r = 0; $r -le $Runs; $r++) {
+      $m = $browser.Clone(); foreach ($x in $asks[$k].Keys) { $m[$x] = $asks[$k][$x] }
+      $h = Send-ToHost $m
+      if ($r -gt 0) { $times += $h.ms }
+      if ($k -match "look-up" -and $h.reply -match '"token":"([^"]+)"') {
+        $p = $browser.Clone(); $p.videoPoll = @{ token = $Matches[1] }
+        $null = Send-ToHost $p
+      }
+    }
+    Add-Result ($k + $what) @() $times @()
+  }
+}
+
 try {
   New-Item -ItemType Directory -Force $work | Out-Null
   $port = Get-Random -Minimum 18200 -Maximum 18900
@@ -283,7 +307,8 @@ try {
         "options:archives", "options:remote", "addurl", "scheduler", "scheduler:files", "properties",
         "speedlimit", "statistics", "about", "find", "columns", "batch", "rss", "subscriptions",
         "torrent-settings", "video-page", "theme-picker", "language", "shortcuts", "move-rename",
-        "gallery", "checksum", "grabber-many:5000", "site-grabber", "metalink", "extension"
+        "gallery", "checksum", "grabber-many:5000", "site-grabber", "metalink", "extension",
+        "post", "post:looking"
       )
       foreach ($w in $windows) {
         $appMs = @(); $extMs = @(); $passMs = @(); $title = ""
@@ -352,29 +377,7 @@ try {
       Add-Result "/d <url> to Download File Info (app: from its channel; screen: from the launch)" $appMs $extMs $passMs
     }
 
-    if (Wanted "host") {
-      # The extension's questions, each to a host of its own: the video button's (shown here?),
-      # the quality menu's look-up, its first poll.
-      $page = "http://127.0.0.1:$port/page?video=" + [Uri]::EscapeDataString("/gen/4M/clip.mp4")
-      $asks = [ordered]@{
-        "host: the extension's hello" = @{ hello = $true }
-        "host: the video button's question" = @{ panel = $true; url = $page }
-        "host: the menu's look-up" = @{ videoLookup = @{ page = $page } }
-      }
-      foreach ($k in $asks.Keys) {
-        $times = @()
-        for ($r = 0; $r -le $Runs; $r++) {
-          $m = $browser.Clone(); foreach ($x in $asks[$k].Keys) { $m[$x] = $asks[$k][$x] }
-          $h = Send-ToHost $m
-          if ($r -gt 0) { $times += $h.ms }
-          if ($k -match "look-up" -and $h.reply -match '"token":"([^"]+)"') {
-            $p = $browser.Clone(); $p.videoPoll = @{ token = $Matches[1] }
-            $null = Send-ToHost $p
-          }
-        }
-        Add-Result $k @() $times @()
-      }
-    }
+    if (Wanted "host") { Measure-Host "" }
     Stop-App $data
   }
 
@@ -412,6 +415,8 @@ try {
       Start-Sleep -Milliseconds 700
     }
     Add-Result "Library: open again ($Library files)" $appMs @() $passMs
+    # The host reads the list's file for the capture rules: with this long one too.
+    if (Wanted "host") { Measure-Host " ($Library downloads in the list)" }
     Stop-App $data
     if ($Items) { $env:MDM_SYNTHETIC_LIST = "$Items" }
   }

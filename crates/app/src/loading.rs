@@ -171,9 +171,28 @@ pub fn glide(ui: &Ui, id: Id, target: f32) -> f32 {
     now
 }
 
+/// A wait with no progress to show, under the line that says what it waits for (connecting):
+/// the moving bar in `rc` (on screen), standing in the middle with less motion.
+pub fn busy_bar(ui: &Ui, p: &egui::Painter, rc: egui::Rect) {
+    // `winui::progress_bar`'s segment runs from 0.3 to 0.7 of the track at this time.
+    const STILL: f64 = 0.5 / 0.6;
+    let time = if reduced() {
+        STILL
+    } else {
+        ui.input(|i| i.time)
+    };
+    crate::winui::progress_bar(p, rc, None, time);
+    keep_moving(ui);
+}
+
 /// A small turning ring at `center`: a wait with neither a shape nor a progress to show (a
 /// status line's). Turns at [`FRAME`]s; stands still with less motion.
 pub fn spinner(ui: &Ui, center: egui::Pos2, radius: f32) {
+    ring(ui, ui.painter(), center, radius);
+}
+
+/// [`spinner`] drawn with `p` (its clip).
+pub fn ring(ui: &Ui, p: &egui::Painter, center: egui::Pos2, radius: f32) {
     use egui::{Stroke, pos2};
     let still = reduced();
     let t = if still {
@@ -189,7 +208,6 @@ pub fn spinner(ui: &Ui, center: egui::Pos2, radius: f32) {
             pos2(center.x + radius * a.cos(), center.y + radius * a.sin())
         })
         .collect();
-    let p = ui.painter();
     p.circle_stroke(
         center,
         radius,

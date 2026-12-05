@@ -182,6 +182,12 @@ impl App {
                 self.library.show_sample();
                 None
             }
+            // Its loading states (screenshots): before its first look, the sample's thumbnails
+            // on their way, the player starting the first file of Continue watching.
+            "looking" | "thumbs" | "starting" => {
+                self.library.show_loading(tab);
+                None
+            }
             "all" => Some(Filter::All),
             "movies" => Some(Filter::Movies),
             "series" => Some(Filter::Series),

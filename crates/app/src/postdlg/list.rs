@@ -13,6 +13,14 @@ pub(super) const LIST_H: f32 = 150.0;
 const ROW_H: f32 = 18.0;
 /// The row of buttons under the checklist.
 pub(super) const BUTTONS_Y: f32 = 254.0;
+/// An item's row while the post is looked up: its check box, its file's icon, its name, its
+/// size.
+const POST_BONES: [crate::loading::Col; 4] = [
+    crate::loading::Col::icon(6.0, 12.0),
+    crate::loading::Col::icon(23.0, 15.0),
+    crate::loading::Col::text(23.0 + crate::fileicons::INDENT, 220.0),
+    crate::loading::Col::end(6.0, 52.0),
+];
 
 impl PostDialog {
     /// Looking (a spinner), what the post holds, or why nothing can be downloaded.
@@ -20,15 +28,16 @@ impl PostDialog {
         let p = ui.painter().clone();
         let line_y = o.y + 70.0;
         let (msg, color, x) = if let Some(l) = &self.looking {
-            crate::torrentdlg::spinner(ui, pos2(o.x + 18.0, line_y - 4.0), 6.0);
-            let msg = if l.getting_ready() {
+            if l.getting_ready() {
+                crate::loading::spinner(ui, pos2(o.x + 18.0, line_y - 4.0), 6.0);
                 // i18n: in Download a post, while DDM gets the helper it reads posts' photos with (generic, as the status strip says it)
-                crate::i18n::t("Getting ready...").to_owned()
+                (crate::i18n::t("Getting ready...").to_owned(), winui::TEXT(), 31.0)
             } else {
+                // The checklist's rows stand in the list meanwhile (`checklist`): no ring here.
                 // i18n: in Download a post, while DDM looks for every photo and video in the post
-                crate::i18n::t("Looking for the post's photos and videos...").to_owned()
-            };
-            (msg, winui::TEXT(), 31.0)
+                let msg = crate::i18n::t("Looking for the post's photos and videos...");
+                (msg.to_owned(), winui::TEXT(), 11.0)
+            }
         } else if let Some(post) = self.post.as_ref().filter(|p| !p.items.is_empty()) {
             let msg = crate::i18n::fmt(
                 // i18n: in Download a post: the post's name ("NASA - Webb's new picture"), then what it holds ("3 photos, 1 video")
@@ -105,16 +114,33 @@ impl PostDialog {
     /// The post's items, each ticked at first: only the rows in view are drawn.
     pub(super) fn checklist(&mut self, ui: &mut Ui, o: Pos2) {
         let Some(post) = &self.post else {
-            // The empty list's frame, while looking.
+            // The empty list's frame, while looking; the rows to come in it as bones (item 27):
+            // a check box, the file's icon, its name, its size.
+            let list = r(o, 11.0, LIST_Y, 478.0, LIST_H);
             winui::row_list(
                 ui,
                 "post-rows",
-                r(o, 11.0, LIST_Y, 478.0, LIST_H),
+                list,
                 0,
                 ROW_H,
                 &mut self.rows,
                 |_, _, _, _, _| {},
             );
+            let looking = self.looking.as_ref().is_some_and(|l| !l.getting_ready());
+            if let Some(alpha) = crate::loading::shown(ui, egui::Id::unique("post-looking"), looking) {
+                let inner = list.shrink(1.0);
+                let area =
+                    egui::Rect::from_min_max(pos2(inner.left(), inner.top() + 1.0), inner.max);
+                crate::loading::rows(
+                    ui,
+                    &ui.painter().clone(),
+                    area,
+                    ROW_H,
+                    &POST_BONES,
+                    winui::FIELD(),
+                    alpha,
+                );
+            }
             return;
         };
         // i18n: what a screen reader calls the list of a post's photos and videos

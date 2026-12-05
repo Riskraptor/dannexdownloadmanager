@@ -19,12 +19,18 @@ pub struct Look<'a> {
     pub progress: Option<f32>,
     pub watched: bool,
     pub hovered: bool,
+    /// Its thumbnail is on its way: the picture's bone, with the sheen (crate::loading).
+    pub waiting: bool,
+    /// How much of a thumbnail that just came shows (it fades in), 0 to 1.
+    pub shown: f32,
+    /// The Dannex Player is starting it: a ring in the play mark's place.
+    pub starting: bool,
 }
 
-/// A surface a little apart from the Library's background, for pictures not there yet.
+/// A surface a little apart from the Library's background, for pictures not there yet (a bone's,
+/// crate::loading).
 pub fn placeholder_fill() -> Color32 {
-    let c = crate::theme::colors();
-    mix(c.list, c.text, 0.07)
+    crate::loading::bone_fill(crate::theme::colors().list)
 }
 
 /// `a` with `t` of `b` mixed in.
@@ -57,10 +63,15 @@ pub fn picture(ui: &Ui, p: &Painter, rc: Rect, look: &Look) {
     match look.texture {
         Some((tex, size)) => {
             let uv = fill_uv(size, rc.size());
-            p.add(
-                egui::epaint::RectShape::filled(rc, radius, Color32::WHITE).with_texture(tex, uv),
-            );
+            // Just come: faded in over the bone it replaces.
+            let a = look.shown.clamp(0.0, 1.0);
+            if a < 1.0 {
+                p.rect_filled(rc, radius, placeholder_fill());
+            }
+            let tint = Color32::from_white_alpha((a * 255.0).round() as u8);
+            p.add(egui::epaint::RectShape::filled(rc, radius, tint).with_texture(tex, uv));
         }
+        None if look.waiting => crate::loading::bones(ui, p, c.list, 1.0, [rc]),
         None => {
             p.rect_filled(rc, radius, placeholder_fill());
             let side = (rc.height() * 0.32).clamp(16.0, 48.0).round();
@@ -80,7 +91,12 @@ pub fn picture(ui: &Ui, p: &Painter, rc: Rect, look: &Look) {
     if look.watched {
         watched_mark(p, rc);
     }
-    if look.hovered {
+    if look.starting {
+        // The player on its way (from the click to its picture): a calm ring in a dark disc.
+        let r = (rc.height() * 0.2).clamp(14.0, 24.0);
+        p.circle_filled(rc.center(), r, Color32::from_black_alpha(150));
+        crate::loading::ring(ui, p, rc.center(), r * 0.55);
+    } else if look.hovered {
         play_mark(p, rc.center(), (rc.height() * 0.2).clamp(14.0, 24.0));
     }
 }
