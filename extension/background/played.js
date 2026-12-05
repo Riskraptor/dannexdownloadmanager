@@ -229,6 +229,8 @@ async function videoFiles(m, page, sender) {
       found = playedBy(candidates, usable, want).map(({ f, h }) => ({ url: f.url, mime: f.mime, size: f.size, height: audio ? null : h.height || null, own: false, name: "" }));
     }
   }
+  // None of the player's own: the files the page's own data named for it (page-data.js).
+  if (!found.length) found = namedFiles(tab.id, m, typeof m.url === "string" && /^https?:/i.test(m.url) ? m.url : page);
   if (!found.length) return { files: [] };
   const files = found
     .map((f) => ({ ...f, ext: fileExt(f.url, f.mime, audio) }))
@@ -354,6 +356,9 @@ async function pageMessage(m, sender) {
     const keys = v.src && hlsStream(tab.id, v.src) ? await streamKeys(v.src, tab.id, sender.frameId).catch(() => []) : [];
     // Its playlists as its frame read them (in-frame.js: the same reading as its keys').
     const manifests = v.src ? await manifestsFor(v.src, tab.id, sender.frameId, 1500) : [];
+    // What the page's own data says of the video, as for its look-up (lookup.js videoLookup).
+    const youtube = isYouTube(page) ? youTubeFacts(tab.id, v.own) : null;
+    const named = youtube ? null : pageStreamsFor(tab.id, m, v.own);
     const reply = await native({
       video: true,
       url: v.own,
@@ -363,7 +368,9 @@ async function pageMessage(m, sender) {
       cookies: v.cookies,
       cookieJar: v.cookieJar,
       ...(v.headers && v.headers.length ? { headers: v.headers } : {}),
-      ...(manifests.length ? { manifests } : {}),
+      ...(manifests.length || (named && named.manifests.length) ? { manifests: [...manifests, ...((named && named.manifests) || [])] } : {}),
+      ...(named && named.streams.length ? { pageStreams: named.streams } : {}),
+      ...(youtube ? { youtube } : {}),
       ...(keys.length ? { streamKeys: keys } : {}),
       ...(tab.incognito ? { private: true } : {}),
     });
@@ -375,6 +382,7 @@ async function pageMessage(m, sender) {
   if (m.type === "video-cancel") return videoCancel(m, sender);
   if (m.type === "video-files" && page) return videoFiles(m, page, sender);
   if (m.type === "video-file" && page) return videoFile(m, page, sender);
+  if (m.type === "page-streams" && page) return notePageStreams(m, page, sender);
   if (m.type === "hide-site" && page) {
     const host = new URL(page).hostname;
     // Off at once on this site, whatever the tab around it, while the app saves it.

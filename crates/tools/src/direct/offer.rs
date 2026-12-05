@@ -33,7 +33,10 @@ impl Read {
             automatic: Vec::new(),
             language: None,
             direct: false,
-            generic: false,
+            // Its title is its address's name (`title_of`), not the video's: the page's title
+            // names it, as a generic page's (`page_title`), whether the stream was the player's
+            // own or one the page's data named.
+            generic: true,
         }
     }
 

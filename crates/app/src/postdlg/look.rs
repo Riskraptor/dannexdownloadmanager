@@ -23,12 +23,14 @@ pub struct Looking {
 }
 
 impl Looking {
-    /// Look the post at `page` up, with what the browser's request carried (`browser`); the
+    /// Look the post at `page` up, with what the browser's request carried (`browser`) and the
+    /// videos the page named in its own data (`named`, the post's when no helper finds one); the
     /// window `repaint` is drawn again once it is found.
     pub fn start(
         rt: &tokio::runtime::Handle,
         page: &str,
         browser: mdm_tools::proc::FromBrowser,
+        named: Vec<mdm_tools::post::Item>,
         repaint: Option<egui::Context>,
     ) -> Looking {
         let slot = Arc::new(Mutex::new(None));
@@ -59,10 +61,12 @@ impl Looking {
             let post = if no_helpers {
                 Post {
                     page: page.clone(),
+                    // What the page named downloads without a helper.
+                    items: named,
                     ..Default::default()
                 }
             } else {
-                mdm_tools::post::look(&helpers, &page, &browser, &halt)
+                mdm_tools::post::look_with_page(&helpers, &page, &browser, &halt, named)
             };
             for note in &post.notes {
                 tracing::info!("post {page}: {note}"); // not translated: a log line

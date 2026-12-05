@@ -177,6 +177,11 @@ GET /catch/sw?manifest=PATH  a player whose requests go through the page's servi
     (/catch/sw.js): the browser sees them with no tab
 GET /catch/srcdoc?manifest=PATH  a player in an inline frame (about:srcdoc)
 GET /catch/button?file=PATH  a button whose script starts the download of PATH (src/catch.rs)
+GET /page-data/post?id=ID  a social site's post (ID: 5-20 digits), its player playing from a
+    blob:, its script asking GET|POST /page-data/api/graphql?id=ID (the post as JSON behind
+    "for (;;);", naming /media/clip.mp4, /media/clip.webm and /hls/master.m3u8) and
+    /page-data/api/feed?after=ID (another post, 5151515151); read by the extension when its host
+    runs with MDM_PAGE_DATA_LAB (src/pagedata.rs)
 
 GOOGLE DRIVE  a fake one for the engine's tests, on Google's host names (resolve
     drive.google.com, drive.usercontent.google.com, docs.google.com, accounts.google.com and

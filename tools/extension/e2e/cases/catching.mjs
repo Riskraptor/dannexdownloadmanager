@@ -14,7 +14,7 @@ import { optionsReach } from "../options.mjs";
 const PIECE_LEN = 188 * 32;
 
 // The test instance's log, from `from` (a length) on.
-const logFrom = (from = 0) => {
+export const logFrom = (from = 0) => {
   try {
     return fs.readFileSync(path.join(data, "logs", "ddm.log"), "utf8").slice(from);
   } catch {
@@ -22,7 +22,7 @@ const logFrom = (from = 0) => {
   }
 };
 
-const labLog = async () => (await fetch(`${LAB}/_log`)).json();
+export const labLog = async () => (await fetch(`${LAB}/_log`)).json();
 // DDM's own requests for `p` (a program's: no Sec-Fetch-Mode, which browsers send).
 const ddmAsked = async (p) => (await labLog()).filter((e) => e.path === p && !e.sec_fetch_mode);
 
@@ -39,7 +39,7 @@ async function rowsAfterClick(s, b, x) {
 
 // The row matching `want` (else the first) picked and started from Download File Info: DDM's
 // item, complete.
-async function pickAndDownload(s, m, want) {
+export async function pickAndDownload(s, m, want) {
   const row = m.rows.find((r) => want.test(r.name)) || m.rows[0];
   await sleep(400); // rows that just came take no click in their first 300 ms
   const before = new Set((await mdmList()).map((d) => d.id));

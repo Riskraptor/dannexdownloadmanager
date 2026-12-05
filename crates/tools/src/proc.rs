@@ -21,6 +21,7 @@ mod lookup;
 mod network;
 #[cfg(test)]
 mod tests;
+mod youtube;
 
 pub use self::browser::*;
 pub use self::child::*;
@@ -28,6 +29,7 @@ pub use self::command::*;
 pub use self::cookies::*;
 pub use self::lookup::*;
 pub use self::network::*;
+pub use self::youtube::*;
 
 // What only the parts share (each takes it, and this module's imports, with `use super::*`).
 use self::environment::*;

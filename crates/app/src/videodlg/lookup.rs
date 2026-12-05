@@ -152,6 +152,7 @@ pub fn from_browser(c: &mdm_ipc::Command) -> mdm_tools::proc::FromBrowser {
         // What the player's request for its stream carried, for that stream's origin alone.
         headers: c.headers.clone(),
         headers_for: c.video_page.clone().filter(|_| c.video_src),
+        youtube: c.youtube.clone(),
     }
 }
 

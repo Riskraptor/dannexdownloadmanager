@@ -312,12 +312,11 @@ impl VideoDialog {
                         b.cookies.as_deref().is_some_and(|c| !c.trim().is_empty())
                     });
                     let store = (!sent).then(mdm_tools::proc::browser_cookies).flatten();
-                    self.error = Some(plain_lookup_error(
-                        &e,
-                        sent,
-                        store.as_ref(),
-                        &self.looked_up,
-                    ));
+                    // Only YouTube's own streaming offered (the page saw it), said so.
+                    let youtube = self.looking.as_ref().and_then(|(_, b)| b.youtube.as_ref());
+                    self.error = Some(sabr_lookup_error(&e, youtube).unwrap_or_else(|| {
+                        plain_lookup_error(&e, sent, store.as_ref(), &self.looked_up)
+                    }));
                 }
             }
         }

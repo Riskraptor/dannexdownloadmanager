@@ -11,6 +11,9 @@
 //!   too. yt-dlp starts only when DDM can't read it (a live stream, DRM, not a manifest after
 //!   all), or alongside once DDM's reading has taken [`HEAD_START`], the first answer taking the
 //!   menu (DDM's stopping yt-dlp);
+//! - a stream the page's own data named for the video (its API answers, read by the
+//!   extension: `Command::page_streams`) is read by DDM the same way, at once, beside yt-dlp's
+//!   look-up of the page (started at once too): the first answer takes the menu;
 //! - yt-dlp's look-up is kept as it answered (`InfoSlot`), and the download chosen from it
 //!   starts from it instead of reading the page again (`mdm_tools::video::Preloaded`);
 //! - a second click on the same video, with exactly the same browser context, shares the first
@@ -189,6 +192,9 @@ pub struct Job {
     pub ahead: bool,
     /// The address is the page's player's own stream (`VideoLookup::stream`): DDM reads it.
     pub stream: bool,
+    /// A stream the page's own data named for the video ([`page_stream_of`]): DDM reads it
+    /// beside yt-dlp's look-up of the page.
+    pub page_stream: Option<String>,
     pub direct: Direct,
 }
 
@@ -345,6 +351,7 @@ impl Lookups {
             stop: stop.clone(),
             ahead: ask.prefetch,
             stream: ask.stream || stream_address(&address),
+            page_stream: page_stream_of(cmd).filter(|_| !ask.stream && !stream_address(&address)),
             direct: direct.clone(),
         };
         // The one a later click shares, in place of any earlier one of the same thing.
@@ -475,6 +482,16 @@ fn lock_direct(d: &Direct) -> MutexGuard<'_, Option<Arc<mdm_tools::direct::Read>
     d.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
+/// The stream DDM reads beside yt-dlp's look-up when the page's own data named the video's
+/// (`Command::page_streams`): its HLS playlist or its DASH manifest (a manifest the data held
+/// whole is read from its text, handed over with it), the first one named.
+pub fn page_stream_of(cmd: &mdm_ipc::Command) -> Option<String> {
+    cmd.page_streams
+        .iter()
+        .find(|s| s.kind == "dash" || s.kind == "hls")
+        .map(|s| s.url.clone())
+}
+
 /// An address that names a stream by itself (an HLS playlist's, a DASH manifest's), what an
 /// older browser host sends without saying it is the player's own.
 pub fn stream_address(address: &str) -> bool {
@@ -525,6 +542,8 @@ pub fn context_of(ask: &mdm_ipc::VideoLookup, cmd: &mdm_ipc::Command) -> mdm_ipc
         cookie_jar: cmd.cookie_jar.clone(),
         user_agent: cmd.user_agent.clone(),
         private: cmd.private,
+        // What YouTube's watch page knew (yt-dlp's look-up of that video takes it).
+        youtube: cmd.youtube.clone(),
         ..Default::default()
     }
 }
@@ -576,7 +595,11 @@ fn answer(token: &str, s: &Search) -> VideoLookupAnswer {
                 .as_deref()
                 .is_some_and(|c| !c.trim().is_empty());
             let store = (!sent).then(mdm_tools::proc::browser_cookies).flatten();
-            let message = crate::videodlg::plain_lookup_error(e, sent, store.as_ref(), &s.address);
+            // Only YouTube's own streaming offered (the page saw it), said so.
+            let message = crate::videodlg::sabr_lookup_error(e, s.context.youtube.as_ref())
+                .unwrap_or_else(|| {
+                    crate::videodlg::plain_lookup_error(e, sent, store.as_ref(), &s.address)
+                });
             VideoLookupAnswer::failed(lookup::ERROR, Some(cut(&message, MESSAGE_MAX)))
         }
     }
@@ -723,6 +746,7 @@ pub fn run(job: Job, exe: PathBuf, rt: tokio::runtime::Handle) -> std::io::Resul
                 stop,
                 ahead,
                 stream,
+                page_stream,
                 direct,
                 ..
             } = job;
@@ -755,6 +779,18 @@ pub fn run(job: Job, exe: PathBuf, rt: tokio::runtime::Handle) -> std::io::Resul
                     Ok(_) => {}
                     Err(_) => reading = Some(task),
                 }
+            }
+            // A stream the page's own data named: read beside yt-dlp's look-up, both at once.
+            if reading.is_none()
+                && let Some(url) = page_stream.as_deref().and_then(|p| url::Url::parse(p).ok())
+            {
+                let asked = mdm_tools::direct::Asked::of(&browser);
+                let opts = crate::settings::own_net();
+                tracing::info!("video: the page's own data names its stream, read beside yt-dlp");
+                reading =
+                    Some(rt.spawn(async move {
+                        mdm_tools::direct::read(&url, &asked, &opts).await.ok()
+                    }));
             }
             // Still reading: the first of the two answers takes the menu.
             let fast = async move {

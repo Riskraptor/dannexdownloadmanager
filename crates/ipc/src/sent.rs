@@ -1,5 +1,6 @@
 //! What the browser's own requests carried and read, handed over with a download or a stream
-//! ([`crate::Command::headers`], [`crate::Command::manifests`]).
+//! ([`crate::Command::headers`], [`crate::Command::manifests`], [`crate::Command::cookie_jar`],
+//! [`crate::Command::stream_keys`]).
 
 use serde::{Deserialize, Serialize};
 
@@ -99,4 +100,34 @@ impl BrowserHeader {
             .map(|h| (h.name.clone(), h.value.clone()))
             .collect()
     }
+}
+
+/// A stream's key as the browser's page got it
+/// ([`Command::stream_keys`](crate::Command::stream_keys)): its address (as the playlist names
+/// it, resolved) and its 16 bytes in hex.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
+#[serde(default)]
+pub struct StreamKey {
+    pub url: String,
+    pub key: String,
+}
+
+/// One cookie as the browser keeps it (`cookies.getAll`'s fields, under the extension's names
+/// too: `hostOnly`, `expirationDate`).
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize, schemars::JsonSchema)]
+#[serde(default)]
+pub struct BrowserCookie {
+    pub name: String,
+    pub value: String,
+    /// `.youtube.com` (sent to its subdomains too) or a host name.
+    pub domain: String,
+    /// Sent to `domain` itself only, never its subdomains.
+    #[serde(alias = "hostOnly")]
+    pub host_only: bool,
+    pub path: String,
+    /// Sent over HTTPS only.
+    pub secure: bool,
+    /// When it expires, in seconds since 1970; none: when the browser closes.
+    #[serde(alias = "expirationDate")]
+    pub expires: Option<f64>,
 }

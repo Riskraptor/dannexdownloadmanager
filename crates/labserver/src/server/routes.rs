@@ -32,6 +32,13 @@ pub(super) fn routes(shared: &Arc<Shared>) -> Router {
         .route("/catch/sw.js", get(crate::catch::worker))
         .route("/catch/srcdoc", get(crate::catch::srcdoc_page))
         .route("/catch/button", get(crate::catch::button_page))
+        // A social site's post whose API answers name its streams (`pagedata`).
+        .route("/page-data/post", get(crate::pagedata::post))
+        .route(
+            "/page-data/api/graphql",
+            get(crate::pagedata::graphql).post(crate::pagedata::graphql),
+        )
+        .route("/page-data/api/feed", get(crate::pagedata::feed))
         // A small web site for the site grabber's tests (`site`).
         .route("/robots.txt", get(crate::site::robots))
         .route("/site/", get(crate::site::index))

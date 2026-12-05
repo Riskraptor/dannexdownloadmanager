@@ -37,8 +37,9 @@ pub struct Video {
     /// A plain file at this address, not a page or a stream (yt-dlp's `direct`). yt-dlp says
     /// nothing of its size then: the server is asked (`needs_size`, #320).
     pub direct: bool,
-    /// Read by yt-dlp's generic page reader (no reader of its own for the site): its title is
-    /// the page's `<title>`, not the video's or the song's, which the browser's player knows.
+    /// Read by yt-dlp's generic page reader (no reader of its own for the site), or by DDM from
+    /// a stream's address (`direct`): its title is the page's `<title>` or the address's name,
+    /// not the video's or the song's, which the browser's player knows.
     pub generic: bool,
     /// A live broadcast going on now (yt-dlp's `is_live`): recorded, from its start or from now
     /// (`video::Take::live`), not downloaded to an end it doesn't have yet.

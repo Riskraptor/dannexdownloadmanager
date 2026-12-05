@@ -7636,6 +7636,8 @@
 #. text in network.rs
 #. "Why is it slow?" headline: the computer's Wi-Fi connection is what holds the speed
 	Your Wi-Fi is the limit	Your Wi-Fi is the limit
+#. text in the Download video window
+	YouTube offers this video only through its own way of streaming (SABR), which DDM can't download yet. Try again later: DDM keeps its video tools up to date.	YouTube offers this video only through its own way of streaming (SABR), which DDM can't download yet. Try again later: DDM keeps its video tools up to date.
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Zambia	Zambia

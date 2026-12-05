@@ -109,11 +109,25 @@ pub(super) fn with_cookie_trouble(
 
 /// Start `cmd` supervised: no window, in the job, stdout piped for the caller, stderr kept as a
 /// tail, with a PATH it can walk ([`with_usable_path`], #508).
-pub fn spawn(mut cmd: Command, name: &str) -> Result<Spawned, ProcError> {
+pub fn spawn(cmd: Command, name: &str) -> Result<Spawned, ProcError> {
+    spawn_with(cmd, name, None)
+}
+
+/// [`spawn`], `input` written to the helper's standard input and closed (yt-dlp's options read
+/// from it: `proc::youtube`); none: nothing to read (a question ends it instead of waiting).
+pub fn spawn_with(
+    mut cmd: Command,
+    name: &str,
+    input: Option<String>,
+) -> Result<Spawned, ProcError> {
     with_usable_path(&mut cmd);
-    cmd.stdin(Stdio::null())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped());
+    cmd.stdin(if input.is_some() {
+        Stdio::piped()
+    } else {
+        Stdio::null()
+    })
+    .stdout(Stdio::piped())
+    .stderr(Stdio::piped());
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
@@ -128,6 +142,13 @@ pub fn spawn(mut cmd: Command, name: &str) -> Result<Spawned, ProcError> {
         use std::os::windows::io::AsRawHandle;
         job.assign_process(child.as_raw_handle() as isize).is_ok()
     });
+    if let (Some(text), Some(mut stdin)) = (input, child.stdin.take()) {
+        std::thread::spawn(move || {
+            use std::io::Write;
+            // Closed once written: the helper reads to its end.
+            let _ = stdin.write_all(text.as_bytes());
+        });
+    }
     let tail = Arc::new(Mutex::new(VecDeque::new()));
     let warnings = Arc::new(Mutex::new(Vec::new()));
     let stderr_done = Arc::new(std::sync::atomic::AtomicBool::new(false));
@@ -175,10 +196,21 @@ pub fn output_until(
     timeout: Duration,
     stop: Option<&AtomicBool>,
 ) -> Result<Vec<u8>, ProcError> {
+    output_with(cmd, name, timeout, stop, None)
+}
+
+/// [`output_until`], `input` written to the helper's standard input ([`spawn_with`]).
+pub fn output_with(
+    cmd: Command,
+    name: &str,
+    timeout: Duration,
+    stop: Option<&AtomicBool>,
+    input: Option<String>,
+) -> Result<Vec<u8>, ProcError> {
     if stop.is_some_and(|s| s.load(std::sync::atomic::Ordering::SeqCst)) {
         return Err(ProcError::Stopped(name.to_owned()));
     }
-    let mut s = spawn(cmd, name)?;
+    let mut s = spawn_with(cmd, name, input)?;
     let mut out = s.child.stdout.take().expect("piped");
     let reader = std::thread::spawn(move || {
         let mut buf = Vec::new();

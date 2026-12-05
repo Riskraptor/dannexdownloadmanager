@@ -207,6 +207,28 @@ To see players a page keeps out of the document, and whether one decrypts, the e
 small script in each page's own world as it loads. It notes only those two things, for the button
 over that page, and changes nothing the page does; nothing of it leaves the browser.
 
+**What the page's own data names.** On Facebook, Instagram, TikTok, X, SoundCloud and Vimeo, a
+post's video addresses are often in the answers the page gets from the site itself, not in anything
+it plays yet. On those sites only (DDM gives the extension the list, and leaves out any where you
+turned the button off), the extension reads a copy of those answers as the page gets them. It reads
+only answers in JSON, up to 2 MB each, and the page gets its own unchanged and on time. The files
+and streams they name stay in the browser's memory with the tab. When you click the button over a
+post's video, they go to DDM with the click, beside its own lookup: the menu offers the post's
+files at once, DDM reads the stream they name while it looks the post up, and **Download a
+post** uses them when neither of its helpers finds the video. They're tied to the post you clicked
+by its id in the post's address or in its picture, so another post of the feed isn't taken for it.
+Nothing is sent before you click, and nothing is written to disk. Safari's extension doesn't do this.
+
+**YouTube.** A watch page knows things DDM would otherwise have to guess: its visitor data,
+whether you're signed in, the version of its player, and the tokens its requests carry. The
+extension keeps these in memory for that tab and gives them to DDM only with a lookup of that
+video. DDM passes them to its video helper privately, never on a command line or in a file. When
+you're signed out, DDM first uses the page's own session in place of your cookies, then your
+cookies with the tokens if that fails. DDM starts looking a watch page's video up as soon as its
+player starts loading it, not only once you point at it. When YouTube offers a video only through
+its own streaming protocol (SABR) and DDM can't download it, the menu and the **Download
+video** window say that, not a general "couldn't read".
+
 This needs nothing more from you: the extension already sees what the browser downloads in order
 to hand downloads over. What it notes stays in the browser's memory and is forgotten when the tab
 goes to another page or the browser closes.

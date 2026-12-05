@@ -672,6 +672,20 @@ fn output_and_failures_of_a_real_process() {
     assert!(matches!(err, ProcError::Stopped(_)), "{err}");
 }
 
+/// What a helper is told on its standard input (a YouTube page's tokens: never on its command
+/// line) reaches it whole, and its input ends there.
+#[cfg(windows)]
+#[test]
+fn a_helper_reads_what_it_is_given() {
+    // findstr "^" prints every line it reads (started itself: cmd would take ^ as its escape).
+    let mut cmd = Command::new("findstr");
+    cmd.arg("^");
+    let given = "--extractor-args\n\"youtube:po_token=web.gvs+abc\"\n".to_owned();
+    let out = output_with(cmd, "findstr", Duration::from_secs(10), None, Some(given)).unwrap();
+    let out = String::from_utf8_lossy(&out).replace("\r\n", "\n");
+    assert_eq!(out, "--extractor-args\n\"youtube:po_token=web.gvs+abc\"\n");
+}
+
 /// #61: killing a helper ends what it started too (yt-dlp.exe is a launcher whose child
 /// downloads). Here a script starts a child that writes a line every second: once killed,
 /// the file stops growing.

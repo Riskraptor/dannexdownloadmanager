@@ -336,6 +336,8 @@ ext.tabs.onUpdated.addListener((id, change) => {
     tab.page = page;
     tab.nav = navOf(tab) + 1;
     tab.items = tab.items.filter((it) => (it.nav || 0) >= tab.nav - NAVS_KEPT);
+    // What the page's own answers named (page-data.js) goes the same way.
+    if (tab.named) tab.named = tab.named.filter((it) => (it.nav || 0) >= tab.nav - NAVS_KEPT);
     tab.maybe = [];
     delete tab.drm;
     keepMedia();

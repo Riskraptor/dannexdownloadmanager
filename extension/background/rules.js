@@ -83,6 +83,9 @@ async function askRules() {
       // The Chrome Web Store's page once its listing is public (`storeOffer`); none from an
       // older DDM, or before.
       store: typeof reply.store === "string" ? reply.store : "",
+      // The sites whose own API answers are read for their videos (page-data.js); none from an
+      // older DDM.
+      pageData: pageDataOf(reply.pageData),
       at: Date.now(),
     };
     await ext.storage.local.set({ rules });

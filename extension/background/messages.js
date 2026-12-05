@@ -160,7 +160,31 @@ function playingAt(x, y, withFormats, onBar) {
   }
   // The page's main player (a watch page's, a Short's), not a preview's or the miniplayer's.
   const main = Boolean(player && (player.id === "movie_player" || player.id === "shorts-player"));
-  if (!withFormats) return { id, main, page: null };
+  // What the page knows of its own session, for yt-dlp's look-up of the video (youtube.js): its
+  // visitor data, whether it is signed in, the client it plays as, its player script's version,
+  // and whether its player was offered the video only through YouTube's own streaming (SABR: a
+  // streaming address, and no format with an address of its own).
+  let facts = null;
+  try {
+    const cfg = window.ytcfg;
+    const get = (k) => (cfg && typeof cfg.get === "function" ? cfg.get(k) : cfg && cfg.data_ ? cfg.data_[k] : undefined);
+    const client = (get("INNERTUBE_CONTEXT") || {}).client || {};
+    const r = id && player && player.getPlayerResponse ? player.getPlayerResponse() : null;
+    const sd = r && r.videoDetails && String(r.videoDetails.videoId || "") === id ? r.streamingData || {} : null;
+    const all = sd ? [...(sd.formats || []), ...(sd.adaptiveFormats || [])] : [];
+    const signedIn = get("LOGGED_IN");
+    facts = {
+      visitorData: String(get("VISITOR_DATA") || client.visitorData || "").slice(0, 4096),
+      signedIn: typeof signedIn === "boolean" ? signedIn : null,
+      client: String(client.clientName || get("INNERTUBE_CLIENT_NAME") || "").slice(0, 40),
+      sts: Number(get("STS")) || 0,
+      hash: (/\/s\/player\/([0-9a-f]{8,16})\//.exec(String(get("PLAYER_JS_URL") || "")) || [])[1] || "",
+      sabr: Boolean(sd && sd.serverAbrStreamingUrl && !all.some((f) => f.url || f.signatureCipher || f.cipher)),
+    };
+  } catch {
+    facts = null;
+  }
+  if (!withFormats) return { id, main, page: null, facts };
   let page = null;
   try {
     const of = (r) => (r && r.videoDetails && String(r.videoDetails.videoId || "") === id && id ? r : null);
@@ -198,7 +222,7 @@ function playingAt(x, y, withFormats, onBar) {
   } catch {
     page = null;
   }
-  return { id, main, page };
+  return { id, main, page, facts };
 }
 
 const isYouTube = (url) => /(^|\.)(youtube\.com|youtube-nocookie\.com|youtu\.be)$/i.test(siteOf(url));
@@ -250,6 +274,8 @@ async function playerAt(sender, at, withFormats, onBar) {
     const id = r && typeof r === "object" ? r.id : r;
     if (!/^[\w-]{6,32}$/.test(typeof id === "string" ? id : "")) return { address: "", page: null };
     const o = r && typeof r === "object" ? r : {};
+    // Kept with the tab, in memory, for the look-up of this video (youtube.js).
+    if (o.facts && typeof o.facts === "object") notePageFacts(sender.tab.id, id, o.facts);
     return { address: `https://www.youtube.com/watch?v=${id}`, id, main: o.main === true, page: o.page || null };
   } catch {
     return { address: "", page: null };

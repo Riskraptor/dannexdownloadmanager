@@ -277,6 +277,12 @@ These ship in a later version, when they're ready.
 - ✅ Everything says DDM: no window, download log, error, help page, website page or command-line
   message names the programs DDM uses behind the scenes; Helpers lists them by what they do, and
   their own messages come in DDM's words
+- ✅ Social posts and YouTube from what the page itself knows: on Facebook, Instagram, TikTok, X,
+  SoundCloud and Vimeo the extension reads the site's own answers to the page and hands the post's
+  files and streams to DDM with the click (the menu at once, DDM's own reading beside its look-up,
+  Download a post); a YouTube watch page's session, player version and tokens go with DDM's
+  look-up, the
+  lookup starts with the player, and a video offered only through SABR is said so
 
 ### Being built
 

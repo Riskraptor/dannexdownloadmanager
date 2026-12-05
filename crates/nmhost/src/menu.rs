@@ -75,6 +75,11 @@ pub(super) fn video_command(
         cookie_jar: m.cookie_jar.clone(),
         stream_keys: m.stream_keys.clone(),
         manifests: m.manifests.clone(),
+        page_streams: mdm_ipc::page::PageStream::checked(m.page_streams.clone()),
+        youtube: m
+            .youtube
+            .clone()
+            .and_then(mdm_ipc::page::YouTubeFacts::checked),
         headers,
         user_agent: m.user_agent.clone(),
         private: m.private,
@@ -151,6 +156,11 @@ pub(super) fn menu_command(
                 cookie_jar: m.cookie_jar.clone(),
                 stream_keys: m.stream_keys.clone(),
                 manifests: m.manifests.clone(),
+                page_streams: mdm_ipc::page::PageStream::checked(m.page_streams.clone()),
+                youtube: m
+                    .youtube
+                    .clone()
+                    .and_then(mdm_ipc::page::YouTubeFacts::checked),
                 user_agent: m.user_agent.clone(),
                 private: m.private,
                 ..Default::default()

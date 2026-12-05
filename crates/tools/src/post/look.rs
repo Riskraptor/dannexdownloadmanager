@@ -34,6 +34,19 @@ impl Helpers {
 /// error: a post whose helpers found nothing has no items, and its notes say what they said
 /// (`Post::sign_in` when that was a sign-in). Stopped as soon as `stop` is set (nothing then).
 pub fn look(helpers: &Helpers, url: &str, browser: &FromBrowser, stop: &AtomicBool) -> Post {
+    look_with_page(helpers, url, browser, stop, Vec::new())
+}
+
+/// [`look`], with the videos the page named in its own data (`named`, [`page_items`]): the post's
+/// videos when neither helper found one (a helper that found the post's videos downloads them
+/// better: their qualities, their sound joined).
+pub fn look_with_page(
+    helpers: &Helpers,
+    url: &str,
+    browser: &FromBrowser,
+    stop: &AtomicBool,
+    named: Vec<Item>,
+) -> Post {
     let mut post = Post {
         page: url.to_owned(),
         ..Default::default()
@@ -101,8 +114,15 @@ pub fn look(helpers: &Helpers, url: &str, browser: &FromBrowser, stop: &AtomicBo
     post.title = files.title.clone().or(videos.title.clone());
     let (n_files, n_videos) = (files.items.len(), videos.items.len());
     post.items = merge(files.items, videos.items);
+    let n_named = named.len();
+    if !named.is_empty() && !post.items.iter().any(|i| i.kind == Kind::Video) {
+        post.items.extend(named);
+        let mut seen = std::collections::HashSet::new();
+        post.items.retain(|i| seen.insert(i.url.clone()));
+    }
     post.notes.push(format!(
-        "found {} items: {n_files} listed as files, {n_videos} videos",
+        "found {} items: {n_files} listed as files, {n_videos} videos, the page's own data \
+         {n_named}",
         post.items.len()
     ));
     if stop.load(Ordering::SeqCst) {

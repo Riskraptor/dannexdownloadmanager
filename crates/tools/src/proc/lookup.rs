@@ -33,7 +33,52 @@ pub fn look_up_until(
     timeout: Duration,
     stop: Option<&AtomicBool>,
 ) -> Result<LookedUp, ProcError> {
-    let run = |args: &[String]| output_until(ytdlp(exe, &[], args, url)?, "yt-dlp", timeout, stop);
+    look_up_with(exe, ours, url, timeout, stop, None)
+}
+
+/// [`look_up_until`] with what YouTube's watch page knew as it played the video (`youtube`,
+/// taken only for the video `url` names: [`youtube_facts_for`]): a signed-out page's own session
+/// first, without the cookies ([`session_config`]), then the usual way with its tokens
+/// ([`token_config`]) when that fails.
+pub fn look_up_with(
+    exe: &Path,
+    ours: &[String],
+    url: &str,
+    timeout: Duration,
+    stop: Option<&AtomicBool>,
+    youtube: Option<&mdm_ipc::page::YouTubeFacts>,
+) -> Result<LookedUp, ProcError> {
+    let youtube = youtube_facts_for(youtube, url);
+    if let Some(config) = youtube.and_then(session_config) {
+        let bare = reading_input(&without_cookies(ours));
+        match output_with(
+            ytdlp(exe, &[], &bare, url)?,
+            "yt-dlp",
+            timeout,
+            stop,
+            Some(config),
+        ) {
+            Ok(json) => {
+                return Ok(LookedUp {
+                    json,
+                    without_cookies: true,
+                });
+            }
+            Err(e @ ProcError::Stopped(_)) => return Err(e),
+            Err(_) => {}
+        }
+    }
+    let tokens = youtube.and_then(token_config);
+    let run = |args: &[String]| match &tokens {
+        Some(t) => output_with(
+            ytdlp(exe, &[], &reading_input(args), url)?,
+            "yt-dlp",
+            timeout,
+            stop,
+            Some(t.clone()),
+        ),
+        None => output_until(ytdlp(exe, &[], args, url)?, "yt-dlp", timeout, stop),
+    };
     match run(ours) {
         Ok(json) => Ok(LookedUp {
             json,

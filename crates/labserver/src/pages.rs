@@ -15,6 +15,7 @@ const PAGE_CSS: &str = include_str!("../assets/page.css");
 const STREAM_JS: &str = include_str!("../assets/stream.js");
 const PLAYER_JS: &str = include_str!("../assets/player.js");
 const CATCH_JS: &str = include_str!("../assets/catch.js");
+const PAGEDATA_JS: &str = include_str!("../assets/pagedata.js");
 
 /// What `loose=1` and `hidden=1` play: a real tone (src/media.rs).
 const DEFAULT_SOUND: &str = "/media/tone.mp3";
@@ -399,6 +400,7 @@ pub(crate) async fn asset(Path(file): Path<String>) -> Response {
         "stream.js" => ("text/javascript; charset=utf-8", STREAM_JS),
         "player.js" => ("text/javascript; charset=utf-8", PLAYER_JS),
         "catch.js" => ("text/javascript; charset=utf-8", CATCH_JS),
+        "pagedata.js" => ("text/javascript; charset=utf-8", PAGEDATA_JS),
         _ => return StatusCode::NOT_FOUND.into_response(),
     };
     ([(header::CONTENT_TYPE, ty)], text).into_response()

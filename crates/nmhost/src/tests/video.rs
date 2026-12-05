@@ -204,6 +204,43 @@ fn the_quality_menu_is_announced() {
     );
 }
 
+/// The rules name the sites whose own API answers the extension reads: DDM's list, less the
+/// sites where the button stays off (Options' list), none while the button is off.
+#[test]
+fn the_rules_name_the_sites_read() {
+    let ua = Some("Mozilla/5.0 (Windows NT 10.0) Chrome/141.0.0.0 Safari/537.36".into());
+    let names = |rules: &mdm_ipc::capture::CaptureRules| -> Vec<String> {
+        let m = Message {
+            rules: true,
+            user_agent: ua.clone(),
+            ..Default::default()
+        };
+        let json = serde_json::to_value(answer(m, rules)).unwrap();
+        json["pageData"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|s| s["name"].as_str().unwrap().to_owned())
+            .collect()
+    };
+    let mut rules = mdm_ipc::capture::CaptureRules::default();
+    assert_eq!(
+        names(&rules),
+        [
+            "facebook",
+            "instagram",
+            "tiktok",
+            "x",
+            "soundcloud",
+            "vimeo"
+        ]
+    );
+    rules.video_panel_sites = "tiktok.com www.facebook.com".into();
+    assert_eq!(names(&rules), ["instagram", "x", "soundcloud", "vimeo"]);
+    rules.video_panel = false;
+    assert!(names(&rules).is_empty());
+}
+
 /// The quality menu's three messages, as the extension sends them (camelCase, no `url` of
 /// their own), become the app's questions, each with `startup` (an older app opens nothing).
 #[test]
