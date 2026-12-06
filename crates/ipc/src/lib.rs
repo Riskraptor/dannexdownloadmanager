@@ -359,17 +359,37 @@ impl Incoming {
 pub struct Sink {
     tx: Sender<Incoming>,
     wake: std::sync::Arc<dyn Fn() + Send + Sync>,
+    door: Option<Door>,
 }
+
+/// Questions answered beside the app's window ([`Sink::with_door`]): true when it took `cmd`
+/// (and answers on the sender it was given), false to leave it to the window.
+pub type Door =
+    std::sync::Arc<dyn Fn(&Command, &std::sync::mpsc::SyncSender<String>) -> bool + Send + Sync>;
 
 impl Sink {
     pub fn new(tx: Sender<Incoming>, wake: std::sync::Arc<dyn Fn() + Send + Sync>) -> Sink {
-        Sink { tx, wake }
+        Sink {
+            tx,
+            wake,
+            door: None,
+        }
+    }
+
+    /// The questions `door` takes answered without the window: none waits for the window's next
+    /// pass (a hidden one's come 100 ms apart, and only Windows can ask for one at once).
+    pub fn with_door(mut self, door: Door) -> Sink {
+        self.door = Some(door);
+        self
     }
 
     /// Hand `cmd` to the app and wait up to `wait` for its one-line answer (blocking). None:
     /// the app is quitting or didn't answer in time.
     pub fn ask(&self, cmd: Command, wait: Duration) -> Option<String> {
         let (rtx, rrx) = std::sync::mpsc::sync_channel(1);
+        if self.door.as_ref().is_some_and(|door| door(&cmd, &rtx)) {
+            return rrx.recv_timeout(wait).ok();
+        }
         self.tx
             .send(Incoming {
                 cmd,

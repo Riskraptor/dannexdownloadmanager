@@ -182,7 +182,11 @@ async fn main() {
     }
     let secs = t0.elapsed().as_secs_f64();
     let s = crawler.counters().snapshot();
+    // How long its tasks take to end (what a search asked meanwhile waited for, when the app's
+    // loop waited for it).
+    let stopping = Instant::now();
     crawler.stop().await;
+    let stop_ms = stopping.elapsed().as_millis() as u64;
     let totals = index.totals();
     let per_hour = |n: u64| n as f64 * 3600.0 / secs;
     let hits: serde_json::Map<String, serde_json::Value> = PROBES
@@ -205,6 +209,7 @@ async fn main() {
         serde_json::json!({
             "summary": {
                 "secs": secs.round(),
+                "stop_ms": stop_ms,
                 "bytes_total": s.bytes(),
                 "bytes_per_sec": s.bytes() as f64 / secs,
                 "udp_bytes": s.udp_in + s.udp_out,

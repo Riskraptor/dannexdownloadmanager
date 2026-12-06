@@ -660,7 +660,10 @@ impl App {
         // The remote control (#141): off unless Options → Remote turned it on.
         // The aria2-compatible endpoint: off unless Options → Remote → aria2 programs... is on.
         let aria2 = crate::remote::start_aria2(&rt, sink.clone(), &settings);
-        let remote = crate::remote::start(&rt, sink, &settings);
+        // Torrent search's questions from paired phones are answered beside the window (its
+        // lane: none waits for a hidden window's next pass).
+        let search = crate::search::Search::default();
+        let remote = crate::remote::start(&rt, sink.with_door(search.lane.door()), &settings);
         // LAN Boost: off unless Options → Remote turned it on.
         let lan = crate::lan::start(&rt, remote.as_ref(), &settings);
         // Started with the session where a window can't be hidden (Wayland, #226): minimized.
@@ -829,7 +832,7 @@ impl App {
             torrent_checks: Vec::new(),
             players: Default::default(),
             library: Default::default(),
-            search: Default::default(),
+            search,
             turn_off: None,
             exit_requested: false,
             global: std::sync::Arc::new(mdm_engine::limiter::Limiter::new(None)),

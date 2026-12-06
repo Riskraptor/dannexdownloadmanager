@@ -9,12 +9,13 @@
 //! bar, `filters`, `results`, `details` and `tree` beside them, `states`: what shows when
 //! there are no results, the status line), `setup` (turning it on, its limits, the index:
 //! `setup_cards`, `setup_sources`), `sources` (the person's own Torznab indexers, the Internet
-//! Archive), `release` (what a name
-//! says: quality, languages), `menu` (its commands), `words`, `sample` (made-up results for the
-//! screenshots), `tests`.
+//! Archive), `remote` and `lane` (a paired phone's searches, answered beside the window),
+//! `release` (what a name says: quality, languages), `menu` (its commands), `words`, `sample`
+//! (made-up results for the screenshots), `tests`.
 
 mod details;
 mod filters;
+mod lane;
 mod menu;
 mod release;
 mod remote;
@@ -37,6 +38,7 @@ use std::time::{Duration, Instant};
 
 use serde::{Deserialize, Serialize};
 
+pub use lane::Lane;
 pub use menu::{NodeCmd, SearchCmd, node_entries};
 pub use service::{Pause, Service};
 pub use view::Page;
@@ -191,6 +193,8 @@ pub struct Search {
     /// A paired phone asked for the search to be turned on: its name, until the person
     /// answers the notice (`dialogs::SearchAsk`).
     pub asked_on_by: Option<String>,
+    /// The phones' searches answered beside the window ([`Search::open_lane`]).
+    pub lane: Lane,
 }
 
 impl Search {
@@ -238,6 +242,17 @@ impl Search {
                 sources: s.sources(),
             });
         }
+    }
+
+    /// The lane open to the phones' searches while torrent search is on with its service
+    /// started (closed, the window answers them, its refusals too).
+    pub fn open_lane(&self, s: &SearchSettings, remote_on: bool, api_on: bool) {
+        let asker = self
+            .service
+            .as_ref()
+            .filter(|_| s.on && !self.sample)
+            .map(Service::asker);
+        self.lane.open(asker, s.adult, remote_on, api_on);
     }
 
     /// The tree's count beside its node: the index's torrents, once known.

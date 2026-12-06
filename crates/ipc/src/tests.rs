@@ -384,6 +384,45 @@ fn a_sink_sends_without_waiting() {
     assert_eq!(woken.load(std::sync::atomic::Ordering::SeqCst), 1);
 }
 
+/// A question the door takes is answered beside the window, which is neither sent it nor
+/// woken; the rest go to the window as before.
+#[test]
+fn a_sinks_door_answers_without_the_window() {
+    let (tx, rx) = std::sync::mpsc::channel();
+    let woken = std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));
+    let w = woken.clone();
+    let door: Door = std::sync::Arc::new(|cmd, reply| {
+        let Some(q) = &cmd.search else { return false };
+        let _ = reply.send(format!("found {}", q.q));
+        true
+    });
+    let sink = Sink::new(
+        tx,
+        std::sync::Arc::new(move || {
+            w.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+        }),
+    )
+    .with_door(door);
+    let search = Command {
+        search: Some(api::SearchQuery {
+            q: "sintel".into(),
+            ..Default::default()
+        }),
+        ..Default::default()
+    };
+    let answer = sink.ask(search, Duration::from_secs(1));
+    assert_eq!(answer.as_deref(), Some("found sintel"));
+    assert!(rx.try_recv().is_err());
+    assert_eq!(woken.load(std::sync::atomic::Ordering::SeqCst), 0);
+    // Not the door's: the window's (not answered here, so the wait runs out).
+    assert_eq!(
+        sink.ask(Command::default(), Duration::from_millis(10)),
+        None
+    );
+    assert!(rx.try_recv().unwrap().reply.is_some());
+    assert_eq!(woken.load(std::sync::atomic::Ordering::SeqCst), 1);
+}
+
 #[test]
 fn secrets_compare_whole() {
     assert!(same_secret("abc", "abc"));

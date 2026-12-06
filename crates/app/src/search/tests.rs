@@ -263,6 +263,34 @@ fn the_service_answers_from_the_index_and_asks_the_network_nothing_while_off() {
     assert_eq!(d.torrent.seeds, Some(12));
     let gone = ask(service::RemoteAsk::Details(Id([9; 20])));
     assert!(gone.contains(mdm_ipc::api::search::NOT_FOUND), "{gone}");
+    // The phone's question beside the window (the remote control's door): the same answer;
+    // the lane closed, or the remote control off, it is the window's.
+    let lane = Lane::default();
+    let door = lane.door();
+    let cmd = mdm_ipc::Command {
+        search: Some(mdm_ipc::api::SearchQuery {
+            q: "living dead".into(),
+            page: 1,
+            ..Default::default()
+        }),
+        remote: true,
+        ..Default::default()
+    };
+    let (tx, rx) = std::sync::mpsc::sync_channel(1);
+    assert!(!door(&cmd, &tx), "closed");
+    lane.open(Some(svc.asker()), false, true, false);
+    assert!(door(&cmd, &tx));
+    let a: mdm_ipc::api::SearchAnswer =
+        serde_json::from_str(&rx.recv_timeout(Duration::from_secs(20)).unwrap()).unwrap();
+    assert_eq!(
+        (a.total, a.results[0].name.as_str()),
+        (1, "Night of the Living Dead (1968)")
+    );
+    lane.open(Some(svc.asker()), false, false, true);
+    assert!(
+        !door(&cmd, &tx),
+        "the remote control off: the window refuses"
+    );
     // A few of its seconds pass: still off, nothing sent or received, the index counted.
     std::thread::sleep(Duration::from_millis(2_500));
     let (state, bytes, torrents) = svc.read(|s| (s.state, s.counters.bytes(), s.totals.torrents));
