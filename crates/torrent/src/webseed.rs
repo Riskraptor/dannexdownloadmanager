@@ -19,16 +19,19 @@
 //! its `url-list` (`Torrents::metadata`). Not served: BEP 17 (`httpseeds`, Hoffman-style server
 //! scripts).
 
-use std::collections::{HashMap, HashSet, VecDeque};
+use std::collections::{HashMap, HashSet};
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use librqbit::Session;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
-use tokio::sync::{OnceCell, Semaphore, mpsc};
+use tokio::sync::mpsc;
 use tokio_util::sync::CancellationToken;
 use url::Url;
+
+mod pieces;
+use pieces::{Miss, Pieces};
 
 /// Web seeds read from one torrent (`url-list`): more is no publisher's list.
 const MAX_LISTED: usize = 16;
@@ -49,9 +52,16 @@ const MAX_BLOCK: u32 = 128 << 10;
 const EVERY: Duration = Duration::from_millis(700);
 /// librqbit drops a peer silent for 10 s: a keep-alive this often while nothing else is sent.
 const KEEP_ALIVE: Duration = Duration::from_secs(4);
-/// After a web seed fails: how long it is left alone, doubled each time.
+/// After a web seed fails: how long it is left alone, doubled each time up to `FAIL_MAX`, so
+/// one that works again is back within a minute (archive.org at times takes no connection for
+/// a while). One that sent pieces before it failed comes back after `AFTER_WORKED`, its waits
+/// starting over: a broken request among many good ones isn't a server that is down.
 const BACKOFF_MIN: Duration = Duration::from_secs(15);
-const BACKOFF_MAX: Duration = Duration::from_secs(600);
+const FAIL_MAX: Duration = Duration::from_secs(60);
+const AFTER_WORKED: Duration = Duration::from_secs(2);
+/// After librqbit wanted nothing of a web seed (every piece left comes from elsewhere): tried
+/// again less and less often, up to this.
+const IDLE_MAX: Duration = Duration::from_secs(600);
 
 /// A .torrent's web seeds as it lists them (`url-list`: one address, or a list), each once.
 pub fn listed(torrent: &[u8]) -> Vec<String> {
@@ -364,7 +374,9 @@ impl Served {
                 let ends = stop.child_token();
                 let end = ends.clone();
                 let task = tokio::spawn(async move {
+                    let before = pieces.fetched();
                     let res = serve(peer, &layout, &pieces, &end).await;
+                    let worked = pieces.fetched() > before;
                     let mut st = state.lock().unwrap();
                     match res {
                         // librqbit ended it after asking for pieces (the torrent finished or
@@ -374,19 +386,32 @@ impl Served {
                         // tried again later, less and less often.
                         Ok(Ended::ByPeer { asked: false }) => {
                             let wait = st.1.max(BACKOFF_MIN);
-                            *st = (Some(Instant::now() + wait), (wait * 2).min(BACKOFF_MAX));
+                            *st = (Some(Instant::now() + wait), (wait * 2).min(IDLE_MAX));
                         }
                         // A piece it has otherwise: at once again, without that piece.
                         Ok(Ended::Differs) => st.0 = None,
                         // Logged without the web seed's address or the torrent: DDM's log names
-                        // no download.
+                        // no download. A seed that stays down says so once, then only in the
+                        // detailed log.
                         Err(e) => {
-                            let wait = st.1.max(BACKOFF_MIN);
-                            tracing::warn!(
-                                "torrents: a web seed failed ({e}); tried again in {} s",
-                                wait.as_secs()
-                            );
-                            *st = (Some(Instant::now() + wait), (wait * 2).min(BACKOFF_MAX));
+                            let (wait, next) = if worked {
+                                (AFTER_WORKED, BACKOFF_MIN)
+                            } else {
+                                let wait = st.1.clamp(BACKOFF_MIN, FAIL_MAX);
+                                (wait, (wait * 2).min(FAIL_MAX))
+                            };
+                            let secs = wait.as_secs();
+                            if worked || st.1 <= BACKOFF_MIN {
+                                tracing::warn!(
+                                    "torrents: a web seed failed ({e}); tried again in {secs} s"
+                                );
+                            } else {
+                                tracing::debug!(
+                                    "torrents: a web seed failed again ({e}); tried again in \
+                                     {secs} s"
+                                );
+                            }
+                            *st = (Some(Instant::now() + wait), next);
                         }
                     }
                 });
@@ -643,213 +668,6 @@ async fn read_message(
     buf.remove(0);
     Ok(Some((id, buf)))
 }
-
-/// The pieces fetched from one web seed for one torrent, each fetched once however many of its
-/// blocks are asked for, a few at once, the latest kept (`CACHE_BYTES`) from one connection to
-/// the next; and those it has otherwise than the torrent.
-struct Pieces {
-    layout: Arc<Layout>,
-    seed: Url,
-    client: reqwest::Client,
-    fetching: Semaphore,
-    /// Each piece asked for (fetched or being fetched), and their order, oldest first.
-    kept: Mutex<(HashMap<u32, Fetched>, VecDeque<u32>)>,
-    /// The pieces whose bytes on the web seed aren't the torrent's (their SHA-1 differs): no
-    /// longer offered.
-    lacks: Mutex<HashSet<u32>>,
-}
-
-/// Why a piece can't be had from a web seed.
-#[derive(Clone, Debug, PartialEq)]
-enum Miss {
-    /// The web seed failed (why).
-    Failed(String),
-    /// Its bytes there aren't the torrent's.
-    Differs,
-}
-
-/// A piece's bytes once fetched (or why not), shared by the blocks asked of it.
-type Fetched = Arc<OnceCell<Result<Arc<Vec<u8>>, Miss>>>;
-
-/// A web seed's failure in words, without its address: DDM's log names no download (a crash
-/// report carries the log's end).
-fn plain(e: reqwest::Error) -> String {
-    e.without_url().to_string()
-}
-
-impl Pieces {
-    fn new(layout: Arc<Layout>, seed: Url, client: reqwest::Client) -> Pieces {
-        let at_once = IN_FLIGHT
-            .div_ceil(layout.piece_length.max(1))
-            .clamp(FETCHES_MIN as u64, FETCHES_MAX as u64) as usize;
-        Pieces {
-            layout,
-            seed,
-            client,
-            fetching: Semaphore::new(at_once),
-            kept: Default::default(),
-            lacks: Default::default(),
-        }
-    }
-
-    /// Piece `i`'s bytes, fetched once and checked against the torrent's SHA-1. One the web
-    /// seed has otherwise joins `lacks` (logged once for each); a failure isn't kept (the next
-    /// connection asks again).
-    async fn get(&self, i: u32) -> Result<Arc<Vec<u8>>, Miss> {
-        let cell = {
-            let mut kept = self.kept.lock().unwrap();
-            let (map, order) = &mut *kept;
-            let cell = map.entry(i).or_insert_with(|| {
-                order.push_back(i);
-                Default::default()
-            });
-            let cell = cell.clone();
-            // The oldest go once the kept pieces pass the budget (two at least).
-            let keep = (CACHE_BYTES / self.layout.piece_length.max(1)).max(2) as usize;
-            while order.len() > keep {
-                if let Some(old) = order.pop_front() {
-                    map.remove(&old);
-                }
-            }
-            cell
-        };
-        let got = cell
-            .get_or_init(|| async {
-                let _slot = self
-                    .fetching
-                    .acquire()
-                    .await
-                    .map_err(|_| Miss::Failed("stopped".to_owned()))?;
-                let data = Arc::new(self.fetch(i).await.map_err(Miss::Failed)?);
-                let (layout, bytes) = (self.layout.clone(), data.clone());
-                let good = tokio::task::spawn_blocking(move || layout.matches(i, &bytes))
-                    .await
-                    .unwrap_or(false);
-                if good { Ok(data) } else { Err(Miss::Differs) }
-            })
-            .await
-            .clone();
-        match &got {
-            Err(Miss::Differs) => {
-                let mut lacks = self.lacks.lock().unwrap();
-                if lacks.insert(i) {
-                    tracing::info!(
-                        "torrents: a web seed has a piece otherwise than the torrent (its file \
-                         changed since); {} such piece(s) left to the other peers",
-                        lacks.len()
-                    );
-                }
-            }
-            Err(Miss::Failed(_)) => {
-                let mut kept = self.kept.lock().unwrap();
-                if kept.0.get(&i).is_some_and(|c| Arc::ptr_eq(c, &cell)) {
-                    kept.0.remove(&i);
-                    kept.1.retain(|p| *p != i);
-                }
-            }
-            Ok(_) => {}
-        }
-        got
-    }
-
-    /// Piece `i` from the web seed: one range request for each file it touches; a padding
-    /// file's bytes are zeros, never asked for.
-    async fn fetch(&self, i: u32) -> Result<Vec<u8>, String> {
-        let (from, to) = self.layout.piece(i);
-        let mut out = Vec::with_capacity((to - from) as usize);
-        for f in &self.layout.files {
-            let (start, end) = (f.offset.max(from), (f.offset + f.len).min(to));
-            if start >= end {
-                continue;
-            }
-            if f.padding {
-                out.resize(out.len() + (end - start) as usize, 0);
-                continue;
-            }
-            let url = self
-                .layout
-                .url(&self.seed, f)
-                .ok_or_else(|| "its address can't name the file".to_owned())?;
-            self.span(&url, start - f.offset, end - f.offset, &mut out)
-                .await?;
-        }
-        Ok(out)
-    }
-
-    /// Bytes `a..b` of the file at `url`, onto `out`. An answer cut short (archive.org's servers
-    /// drop long ones under load: "early eof") goes on from the byte it got to, with a range of
-    /// its own, instead of failing the piece and leaving the seed alone for a while; only tries
-    /// that bring nothing count, [`CUT_TRIES`] in a row and it fails.
-    async fn span(&self, url: &Url, a: u64, b: u64, out: &mut Vec<u8>) -> Result<(), String> {
-        let mut at = a;
-        let mut barren = 0u32;
-        loop {
-            let (got, cut) = self.range(url, at, b, a, out).await;
-            at += got;
-            if at >= b {
-                return Ok(());
-            }
-            let why = match cut {
-                Cut::Refused(why) => return Err(why),
-                Cut::Broken(why) => why,
-            };
-            barren = if got > 0 { 0 } else { barren + 1 };
-            if barren >= CUT_TRIES {
-                return Err(why);
-            }
-            tokio::time::sleep(CUT_PAUSE * barren).await;
-        }
-    }
-
-    /// One request for bytes `at..b` (of a span that started at `first`): how many came onto
-    /// `out`, and why it stopped short when it did.
-    async fn range(&self, url: &Url, at: u64, b: u64, first: u64, out: &mut Vec<u8>) -> (u64, Cut) {
-        let resp = match self
-            .client
-            .get(url.clone())
-            .header(reqwest::header::RANGE, format!("bytes={at}-{}", b - 1))
-            .send()
-            .await
-        {
-            Ok(resp) => resp,
-            Err(e) => return (0, Cut::Broken(plain(e))),
-        };
-        // A server that ignores ranges sends the whole file: usable only from its start, for a
-        // span that starts there and before anything of it came.
-        let whole_from_start = resp.status() == reqwest::StatusCode::OK && at == 0 && first == 0;
-        if resp.status() != reqwest::StatusCode::PARTIAL_CONTENT && !whole_from_start {
-            return (0, Cut::Refused(format!("it answered {}", resp.status())));
-        }
-        let want = b - at;
-        let mut got = 0u64;
-        let mut resp = resp;
-        while got < want {
-            match resp.chunk().await {
-                Ok(Some(chunk)) => {
-                    let take = (chunk.len() as u64).min(want - got) as usize;
-                    out.extend_from_slice(&chunk[..take]);
-                    got += take as u64;
-                }
-                Ok(None) => return (got, Cut::Broken("it sent less than asked".into())),
-                Err(e) => return (got, Cut::Broken(plain(e))),
-            }
-        }
-        (got, Cut::Broken(String::new()))
-    }
-}
-
-/// Why a web seed's answer stopped short.
-enum Cut {
-    /// It refused (a status that isn't the range asked for): asking again won't help.
-    Refused(String),
-    /// The connection broke or the answer ended early: worth going on from there.
-    Broken(String),
-}
-
-/// Tries in a row that bring nothing before a piece fails (a cut that brought bytes doesn't
-/// count), and the pause after each, growing.
-const CUT_TRIES: u32 = 3;
-const CUT_PAUSE: Duration = Duration::from_millis(300);
 
 #[cfg(test)]
 mod tests {

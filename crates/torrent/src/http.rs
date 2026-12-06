@@ -15,6 +15,27 @@ pub(crate) fn user_agent() -> String {
     )
 }
 
+/// A request's failure in words with its causes ("error sending request" alone hides whether
+/// the connection, its TLS or the name failed), without its address: DDM's log names no
+/// download (a crash report carries the log's end).
+pub(crate) fn failure(e: reqwest::Error) -> String {
+    let mut causes = Vec::new();
+    let mut cause = std::error::Error::source(&e);
+    while let Some(c) = cause {
+        causes.push(c.to_string());
+        cause = c.source();
+    }
+    let mut text = e.without_url().to_string();
+    for more in causes {
+        // hyper repeats its cause's words in its own at times.
+        if !text.ends_with(&more) {
+            text.push_str(": ");
+            text.push_str(&more);
+        }
+    }
+    text
+}
+
 /// `proxy`: send it through `cfg.proxy` (a scrape goes where the trackers' announces go; web
 /// seeds are used only while the session listens, never through a proxy).
 pub(crate) fn client(cfg: &crate::Config, local: bool, proxy: bool) -> Option<reqwest::Client> {
