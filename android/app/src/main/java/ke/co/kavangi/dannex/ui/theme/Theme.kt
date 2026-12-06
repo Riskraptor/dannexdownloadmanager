@@ -19,6 +19,8 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import ke.co.kavangi.dannex.data.Accent
+import ke.co.kavangi.dannex.data.Motion
 import ke.co.kavangi.dannex.data.ThemeChoice
 
 /**
@@ -126,6 +128,24 @@ val LightColors = DdmColors(
 
 val LocalDdmColors = staticCompositionLocalOf { DarkColors }
 
+/** Rows a little closer together (Settings → Appearance → Compact rows); never under 48 dp to touch. */
+val LocalCompact = staticCompositionLocalOf { false }
+
+/**
+ * [base] with accent [a] (Settings → Appearance): each ink checked against its theme's card (4.5:1
+ * or more for text), its soft tint as the theme's own.
+ */
+fun withAccent(base: DdmColors, a: Accent): DdmColors {
+    val (ink, on) = when (a) {
+        Accent.BLUE -> return base
+        Accent.AMBER -> if (base.dark) Color(0xFFFFB23E) to Color(0xFF141A45) else Color(0xFF9A5B00) to Color.White
+        Accent.PLUM -> if (base.dark) Color(0xFFF28AC8) to Color(0xFF2A0A20) else Color(0xFFA8327F) to Color.White
+        Accent.GREEN -> if (base.dark) Color(0xFF5FD49A) to Color(0xFF04281A) else Color(0xFF137544) to Color.White
+        Accent.EMBER -> if (base.dark) Color(0xFFFF8A6B) to Color(0xFF2A0A04) else Color(0xFFB83A20) to Color.White
+    }
+    return base.copy(accent = ink, onAccent = on, accentSoft = ink.copy(alpha = if (base.dark) 0.16f else 0.10f))
+}
+
 /** The app's colours, wherever a composable needs them. */
 object Ddm {
     val colors: DdmColors @Composable get() = LocalDdmColors.current
@@ -170,13 +190,25 @@ private fun typography(c: DdmColors) = Typography(
 )
 
 @Composable
-fun DdmTheme(choice: ThemeChoice = ThemeChoice.SYSTEM, content: @Composable () -> Unit) {
+fun DdmTheme(
+    choice: ThemeChoice = ThemeChoice.SYSTEM,
+    accent: Accent = Accent.BLUE,
+    motion: Motion = Motion.SYSTEM,
+    compact: Boolean = false,
+    content: @Composable () -> Unit,
+) {
     val dark = when (choice) {
         ThemeChoice.SYSTEM -> isSystemInDarkTheme()
         ThemeChoice.LIGHT -> false
         ThemeChoice.DARK -> true
     }
-    val c = if (dark) DarkColors else LightColors
+    val c = withAccent(if (dark) DarkColors else LightColors, accent)
+    // Motion: as Android's "Remove animations" says (null), or as Settings → Appearance says.
+    val reduced = when (motion) {
+        Motion.SYSTEM -> null
+        Motion.REDUCED -> true
+        Motion.FULL -> false
+    }
     val scheme = if (dark) {
         darkColorScheme(
             primary = c.accent, onPrimary = c.onAccent, primaryContainer = c.accentSoft, onPrimaryContainer = c.accent,
@@ -194,7 +226,11 @@ fun DdmTheme(choice: ThemeChoice = ThemeChoice.SYSTEM, content: @Composable () -
             surfaceContainerLow = c.card, outline = c.divider, outlineVariant = c.divider, error = c.bad,
         )
     }
-    CompositionLocalProvider(LocalDdmColors provides c) {
+    CompositionLocalProvider(
+        LocalDdmColors provides c,
+        LocalCompact provides compact,
+        ke.co.kavangi.dannex.ui.oneui.LocalReducedMotion provides reduced,
+    ) {
         MaterialTheme(
             colorScheme = scheme,
             typography = typography(c),
