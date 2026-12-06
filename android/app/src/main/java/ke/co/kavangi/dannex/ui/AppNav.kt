@@ -102,6 +102,7 @@ object Routes {
     const val ABOUT = "about"
     const val WELCOME = "welcome"
     const val SETTINGS = "settings"
+    fun settings(cat: ke.co.kavangi.dannex.ui.settings.Cat) = "settings:${cat.route}"
     const val LICENSES = "licenses"
     fun license(name: String) = "license:$name"
 }
@@ -196,16 +197,19 @@ fun AppNav(opening: Opening?, onOpened: () -> Unit) {
                     openTorrent = { hash, play -> nav.open(Routes.torrent(hash, play)) },
                 )
                 "send" -> SendScreen(computer = arg.ifEmpty { null }, onBack = { nav.back() }, openPair = { nav.open(Routes.pair()) })
-                Routes.SETTINGS -> SettingsScreen(
-                    onBack = { nav.back() },
-                    openPair = { nav.open(Routes.pair()) },
-                    openComputers = {
-                        tab = Tabs.COMPUTERS
-                        nav.home()
-                    },
-                    openAbout = { nav.open(Routes.ABOUT) },
-                    openLicenses = { nav.open(Routes.LICENSES) },
-                )
+                Routes.SETTINGS -> {
+                    val settingsNav = ke.co.kavangi.dannex.ui.settings.SettingsNav(
+                        openPair = { nav.open(Routes.pair()) },
+                        openComputer = { nav.open(Routes.computer(it)) },
+                        openAbout = { nav.open(Routes.ABOUT) },
+                        openLicenses = { nav.open(Routes.LICENSES) },
+                        openCat = { nav.open(Routes.settings(it)) },
+                    )
+                    // settings is the main page, settings:<group> one group's page.
+                    val cat = ke.co.kavangi.dannex.ui.settings.Cat.of(arg)
+                    if (cat == null) SettingsScreen(settingsNav, onBack = { nav.back() })
+                    else ke.co.kavangi.dannex.ui.settings.SettingsCategoryScreen(cat, settingsNav, onBack = { nav.back() })
+                }
                 Routes.WELCOME -> ke.co.kavangi.dannex.ui.pair.WelcomeScreen(
                     onPair = {
                         scope.launch { g.settings.setWelcomeDone() }
