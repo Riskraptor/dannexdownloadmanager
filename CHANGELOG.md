@@ -84,6 +84,43 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 - **Wide videos open in landscape** (Settings → Player, off): turns the player sideways once
   when a wide video starts, as before, for those who like it.
 
+### Dannex for Android
+
+- **Settings, rebuilt.** A search over every setting at the top (case and accents don't matter,
+  "wifi" finds Wi-Fi only), then eleven groups, each showing what its main settings are now.
+  Inside a group, the settings you'll rarely need wait under **Advanced**. A setting that depends
+  on another is dimmed until it applies, so nothing moves under your finger. Settings from 2.3
+  carry over as they were.
+- **Downloads land where you want them:** in Download/Dannex, in the phone's Movies, Music,
+  Pictures and Documents by kind, or in a folder you pick for each kind (a memory card too).
+  A name already taken is asked about (keep both, replace, skip), or handled as you set.
+  A finished file **moves** to another folder from its details, copied whole before the old one
+  goes.
+- **A full phone says so.** The download waits until there is room again, keeping what it has;
+  how much space to keep free is a setting.
+- **Every rule is yours, and the list says which one holds a download:** Wi-Fi only, while
+  roaming, big files wait for the charger, the schedule's days, a lower speed limit in set
+  hours, how many times a failed download is tried again and how long between tries.
+- **Files your computers send** are saved at once or wait for Save (always, or above a size you
+  choose), into a folder of their own if you like.
+- **Torrents:** their own folder, and a torrent can move to another one while it goes on;
+  download and upload limits; keep sharing when complete, up to a ratio or a time and on mobile
+  data only if you allow it; the port, encryption, DHT, and pieces in order so a video plays
+  sooner.
+- **Player:** the speed a video starts at, how far a skip goes, the subtitles' size and colour
+  on a box or outlined, and the sound and subtitle languages chosen first.
+- **Notifications** chosen kind by kind (progress, done, received, failed), sound and vibration
+  on their own; **Appearance:** five accents, compact rows, motion as the phone says or always
+  reduced, and the app's own language.
+- **Privacy and data:** how long finished downloads stay in the list, clear them, clear
+  temporary files, export and import your settings, reset with Undo, and a report for support
+  with web addresses, file names, keys and e-mail addresses taken out.
+- **Swipe a download:** toward the end to pause or resume it, toward the start to take it off
+  the list, with **Undo** (its file stays). Pull down on Computers or the Player tab to ask the computers again. A
+  tick under your finger when a swipe passes its point, and bigger targets for the filters.
+  On Android 14 and later the back gesture shows where it goes: the screen shrinks away with your
+  finger, the one below showing through.
+
 ### Sites Logins
 
 - **Your own cookies for a site:** in Options → Sites Logins, a site can sign in by cookies
