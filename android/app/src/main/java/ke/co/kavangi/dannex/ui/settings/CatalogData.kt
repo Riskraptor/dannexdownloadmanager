@@ -101,7 +101,14 @@ internal val DATA_ITEMS = listOf(
         val title = stringResource(R.string.setting_history)
         val never = stringResource(R.string.setting_history_never)
         val res = e.context.resources
-        val label = { v: Int -> if (v == 0) never else res.getQuantityString(R.plurals.setting_history_after, v, v) }
+        // One day has its own words: a plural's "one" also covers other numbers in some languages.
+        val label = { v: Int ->
+            when (v) {
+                0 -> never
+                1 -> res.getString(R.string.setting_history_day)
+                else -> res.getQuantityString(R.plurals.setting_history_after, v, v)
+            }
+        }
         val note = stringResource(R.string.setting_history_note)
         ValueRow(title, label(e.s.historyDays)) {
             e.ask(Ask.Steps(title, HISTORY_DAYS, e.s.historyDays, label, note) { v -> e.set { it.copy(historyDays = v) } })
@@ -181,8 +188,11 @@ internal val ABOUT_ITEMS = listOf(
 
 @Composable
 internal fun dataSummary(e: Env): String =
-    if (e.s.historyDays == 0) stringResource(R.string.settings_sum_history_kept)
-    else pluralStringResource(R.plurals.setting_history_after, e.s.historyDays, e.s.historyDays)
+    when (e.s.historyDays) {
+        0 -> stringResource(R.string.settings_sum_history_kept)
+        1 -> stringResource(R.string.setting_history_day)
+        else -> pluralStringResource(R.plurals.setting_history_after, e.s.historyDays, e.s.historyDays)
+    }
 
 @Composable
 internal fun aboutSummary(): String = stringResource(R.string.about_version, BuildConfig.VERSION_NAME)

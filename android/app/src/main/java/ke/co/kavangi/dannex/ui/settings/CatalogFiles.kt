@@ -193,7 +193,14 @@ internal val DOWNLOAD_ITEMS = listOf(
         val title = stringResource(R.string.setting_retry_count)
         val never = stringResource(R.string.setting_retry_never)
         val times = e.context.resources
-        val label = { v: Int -> if (v == 0) never else times.getQuantityString(R.plurals.setting_retry_times, v, v) }
+        // Once has its own word: a plural's "one" also covers other numbers in some languages.
+        val label = { v: Int ->
+            when (v) {
+                0 -> never
+                1 -> times.getString(R.string.setting_retry_once)
+                else -> times.getQuantityString(R.plurals.setting_retry_times, v, v)
+            }
+        }
         val note = stringResource(R.string.setting_retry_note)
         ValueRow(title, label(e.s.retryCount)) {
             e.ask(Ask.Steps(title, listOf(0, 1, 2, 3, 5, 8, 10, 15, 20), e.s.retryCount, label, note) { v -> e.set { it.copy(retryCount = v) } })

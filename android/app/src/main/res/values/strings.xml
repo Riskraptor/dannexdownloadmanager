@@ -1408,8 +1408,9 @@
     <string name="setting_limit_at_times">Limit at those times</string>
     <string name="setting_retry_count">Try again by itself</string>
     <string name="setting_retry_never">Never: it stops at once</string>
+    <string name="setting_retry_once">Once</string>
     <plurals name="setting_retry_times">
-        <item quantity="one">Once</item>
+        <item quantity="one">Up to %d time</item>
         <item quantity="other">Up to %d times</item>
     </plurals>
     <string name="setting_retry_note">A download that fails (the site busy, the connection cut) is tried again by itself before it stops.</string>
@@ -1517,8 +1518,9 @@
 
     <string name="setting_history">Finished downloads leave the list</string>
     <string name="setting_history_never">Never: they stay until cleared</string>
+    <string name="setting_history_day">After a day</string>
     <plurals name="setting_history_after">
-        <item quantity="one">After a day</item>
+        <item quantity="one">After %d day</item>
         <item quantity="other">After %d days</item>
     </plurals>
     <string name="setting_history_note">Only the list forgets them: the files stay where they are.</string>
