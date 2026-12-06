@@ -63,6 +63,21 @@ fun TorrentScreen(hash: String, autoplay: Boolean = false, onBack: () -> Unit) {
     // The torrents not listed yet (the app just started, from a notification): its page's shapes if that lasts.
     val slowList = ke.co.kavangi.dannex.ui.oneui.settled(!listed, afterMs = 250)
     var removing by remember { mutableStateOf(false) }
+    var moveRefused by remember { mutableStateOf(false) }
+    // Move: a folder picked; torrents need one on the phone's own storage (libtorrent writes by path).
+    val pickFolder = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.OpenDocumentTree(),
+    ) { uri ->
+        if (uri != null) {
+            runCatching {
+                context.contentResolver.takePersistableUriPermission(
+                    uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
+                )
+            }
+            val folder = g.storage.folderAt(uri.toString())
+            if (folder.treeUri == null) g.torrents.move(hash, folder.dir) else moveRefused = true
+        }
+    }
     // Watch now: the largest video plays as soon as the file list is here.
     var played by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(!autoplay) }
     androidx.compose.runtime.LaunchedEffect(t?.files?.size, played) {
@@ -133,6 +148,19 @@ fun TorrentScreen(hash: String, autoplay: Boolean = false, onBack: () -> Unit) {
                 SoftButton(stringResource(R.string.action_delete), Modifier.weight(1f), icon = Icons.Rounded.DeleteOutline) { removing = true }
             }
         }
+        item(key = "folder") {
+            // Where its files are, and Move (any time: libtorrent goes on from the new place).
+            Card {
+                ke.co.kavangi.dannex.ui.oneui.OneRow(
+                    title = stringResource(R.string.torrent_saved_in),
+                    summary = java.io.File(t.dir).name.ifEmpty { t.dir },
+                    summaryAccent = true,
+                    enabled = t.phase != TorrentPhase.MOVING,
+                    onClick = { pickFolder.launch(null) },
+                    trailing = { Text(stringResource(R.string.action_move), color = Ddm.colors.accent, style = MaterialTheme.typography.labelLarge) },
+                )
+            }
+        }
         if (t.files.isEmpty()) {
             // Its file list asked of its peers: why it takes a moment, and the list's shape.
             item(key = "metadata") {
@@ -185,6 +213,15 @@ fun TorrentScreen(hash: String, autoplay: Boolean = false, onBack: () -> Unit) {
                 }
             }
         }
+    }
+
+    if (moveRefused) {
+        OneDialog(
+            onDismiss = { moveRefused = false },
+            title = stringResource(R.string.torrent_move_refused_title),
+            text = stringResource(R.string.torrent_move_refused_text),
+            buttons = listOf(DialogButton(stringResource(R.string.action_ok)) { moveRefused = false }),
+        )
     }
 
     if (removing && t != null) {

@@ -15,7 +15,7 @@ data class TorrentFile(
 }
 
 /** Where a torrent stands, in the words the list shows. */
-enum class TorrentPhase { METADATA, CHECKING, DOWNLOADING, SEEDING, COMPLETE, PAUSED, WAITING_WIFI, ERROR }
+enum class TorrentPhase { METADATA, CHECKING, DOWNLOADING, SEEDING, COMPLETE, PAUSED, WAITING_WIFI, ERROR, MOVING }
 
 data class TorrentView(
     val hash: String,
