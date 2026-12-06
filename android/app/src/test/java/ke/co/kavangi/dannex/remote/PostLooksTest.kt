@@ -63,6 +63,25 @@ class PostLooksTest {
     }
 
     @Test
+    fun what_was_found_first_shows_at_once_and_the_whole_post_ends_it() = runTest {
+        val p = Phone(this, pace, ::looking)
+        p.looks.follow("pc", "Office PC", "L9", share)
+        runCurrent()
+        p.told.emit("pc" to PostLook(look = "L9", state = PostState.FOUND, items = 2, photos = 2, started = true, more = true))
+        runCurrent()
+        val first = p.looks.followed.value.getValue("L9")
+        assertFalse("more to come: not ended", first.ended)
+        assertEquals(2, first.answer.items)
+        assertTrue(p.ended.isEmpty())
+        p.answer = { RemoteResult.Ok(PostLook(look = it, state = PostState.FOUND, items = 3, photos = 2, videos = 1, started = true)) }
+        advanceTimeBy(1_001)
+        val whole = p.looks.followed.value.getValue("L9")
+        assertTrue(whole.ended)
+        assertEquals(3, whole.answer.items)
+        assertEquals(listOf(whole), p.ended)
+    }
+
+    @Test
     fun an_event_ends_it_at_once_but_only_from_its_computer() = runTest {
         val p = Phone(this, pace, ::looking)
         p.looks.follow("pc", "Office PC", "L2", share)

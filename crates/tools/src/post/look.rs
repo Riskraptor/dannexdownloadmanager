@@ -1,5 +1,7 @@
 //! A post looked up with both helpers at once, each within its time, the look-up stopped as soon
-//! as it is no longer wanted.
+//! as it is no longer wanted. What one helper is sure of is told as soon as it ends
+//! ([`look_streaming`]): a post's photos need not wait for its videos, nor its videos for its
+//! photos.
 
 use std::io::Read;
 use std::path::PathBuf;
@@ -9,7 +11,7 @@ use std::time::Instant;
 use super::*;
 
 /// How long each helper may take over a post.
-pub const LOOK_TIMEOUT: Duration = Duration::from_secs(90);
+pub const LOOK_TIMEOUT: Duration = Duration::from_secs(60);
 
 /// The helpers a look-up runs: yt-dlp (its program) for the videos, gallery-dl for the photos;
 /// either may be missing (the other's finds are the post's then).
@@ -47,6 +49,28 @@ pub fn look_with_page(
     stop: &AtomicBool,
     named: Vec<Item>,
 ) -> Post {
+    look_streaming(helpers, url, browser, stop, named, &|_| {})
+}
+
+/// What a helper's look-up came to, and which helper it was.
+enum Ended {
+    Videos(Result<Videos, String>),
+    Files(Result<Files, String>),
+}
+
+/// [`look_with_page`], telling `sure` what is sure of the post as soon as the first helper ends
+/// while the other still looks: yt-dlp's videos (the post keeps each of them, [`merge`]), or
+/// gallery-dl's photos (likewise); never its sounds and videos, which yt-dlp's may replace. The
+/// post given has its address, the words that helper read and those items; the post returned
+/// at the end holds them again with the rest.
+pub fn look_streaming(
+    helpers: &Helpers,
+    url: &str,
+    browser: &FromBrowser,
+    stop: &AtomicBool,
+    named: Vec<Item>,
+    sure: &(dyn Fn(&Post) + Sync),
+) -> Post {
     let mut post = Post {
         page: url.to_owned(),
         ..Default::default()
@@ -57,33 +81,117 @@ pub fn look_with_page(
         return post;
     }
     // A share button's short link: the post it leads to (the helpers know few of them).
-    let followed = is_share_link(url)
-        .then(|| expand(url, browser.user_agent.as_deref()))
-        .flatten();
-    if let Some(to) = &followed {
-        post.notes.push(format!("the share link leads to {to}"));
-        post.page = to.clone();
+    if is_share_link(url) {
+        let asked = Instant::now();
+        match expand(url, browser.user_agent.as_deref()) {
+            Some(to) => {
+                post.notes.push(format!(
+                    "the share link leads to {to} (told in {} ms)",
+                    asked.elapsed().as_millis()
+                ));
+                post.page = to;
+            }
+            None => post
+                .notes
+                .push("the share link didn't say where it leads: given as it is".into()),
+        }
     }
     let url = post.page.clone();
     let url = url.as_str();
-    let (videos, files) = std::thread::scope(|s| {
-        let v = helpers
-            .ytdlp
-            .as_ref()
-            .map(|exe| s.spawn(move || ytdlp_look(exe, url, browser, stop)));
-        let g = helpers
-            .gallery_dl
-            .as_ref()
-            .map(|tool| s.spawn(move || gallery_look(tool, url, browser, stop)));
-        (joined(v), joined(g))
+    let started = Instant::now();
+    let mut videos: Option<Result<Videos, String>> = None;
+    let mut files: Option<Result<Files, String>> = None;
+    std::thread::scope(|s| {
+        let (tx, rx) = std::sync::mpsc::channel::<Ended>();
+        let mut running = 0;
+        if let Some(exe) = helpers.ytdlp.as_ref() {
+            let tx = tx.clone();
+            running += 1;
+            s.spawn(move || {
+                let _ = tx.send(Ended::Videos(ytdlp_look(exe, url, browser, stop)));
+            });
+        }
+        if let Some(tool) = helpers.gallery_dl.as_ref() {
+            let tx = tx.clone();
+            running += 1;
+            s.spawn(move || {
+                let _ = tx.send(Ended::Files(gallery_look(tool, url, browser, stop)));
+            });
+        }
+        drop(tx);
+        let mut first = true;
+        while running > 0 {
+            // A helper's thread that ended without a word (a panic): taken as failed below.
+            let Ok(ended) = rx.recv() else { break };
+            running -= 1;
+            let early = first && running > 0 && !stop.load(Ordering::SeqCst);
+            first = false;
+            match ended {
+                Ended::Videos(v) => {
+                    if early
+                        && let Ok(v) = &v
+                        && !v.items.is_empty()
+                    {
+                        sure(&Post {
+                            page: url.to_owned(),
+                            author: v.author.clone(),
+                            title: v.title.clone(),
+                            date: v.date.clone(),
+                            items: v.items.clone(),
+                            ..Default::default()
+                        });
+                    }
+                    post.notes.push(format!(
+                        "the video look-up ended after {} ms",
+                        started.elapsed().as_millis()
+                    ));
+                    videos = Some(v);
+                }
+                Ended::Files(f) => {
+                    let photos: Vec<Item> = f
+                        .as_ref()
+                        .map(|f| {
+                            f.items
+                                .iter()
+                                .filter(|i| i.kind == Kind::Photo)
+                                .cloned()
+                                .collect()
+                        })
+                        .unwrap_or_default();
+                    if early
+                        && !photos.is_empty()
+                        && let Ok(f) = &f
+                    {
+                        sure(&Post {
+                            page: url.to_owned(),
+                            author: f.author.clone(),
+                            title: f.title.clone(),
+                            date: f.date.clone(),
+                            items: photos,
+                            ..Default::default()
+                        });
+                    }
+                    post.notes.push(format!(
+                        "the gallery look-up ended after {} ms",
+                        started.elapsed().as_millis()
+                    ));
+                    files = Some(f);
+                }
+            }
+        }
     });
+    const LOST: &str = "the look-up stopped on an internal error";
     if helpers.ytdlp.is_none() {
         post.notes
             .push("the video helper isn't installed: no video looked for".into());
+    } else if videos.is_none() {
+        videos = Some(Err(LOST.to_owned()));
     }
     if helpers.gallery_dl.is_none() {
         post.notes
             .push("the gallery helper isn't installed: no photo looked for".into());
+    } else if files.is_none() {
+        files = Some(Err(LOST.to_owned()));
     }
     let videos = match videos {
         Some(Ok(v)) => v,
@@ -95,6 +203,7 @@ pub fn look_with_page(
         }
         None => Videos::default(),
     };
+    let gallery_read = matches!(&files, Some(Ok(f)) if f.errors.is_empty());
     let files = match files {
         Some(Ok(f)) => f,
         Some(Err(e)) => {
@@ -112,6 +221,7 @@ pub fn look_with_page(
     }
     post.author = files.author.clone().or(videos.author.clone());
     post.title = files.title.clone().or(videos.title.clone());
+    post.date = files.date.clone().or(videos.date.clone());
     let (n_files, n_videos) = (files.items.len(), videos.items.len());
     post.items = merge(files.items, videos.items);
     let n_named = named.len();
@@ -119,6 +229,17 @@ pub fn look_with_page(
         post.items.extend(named);
         let mut seen = std::collections::HashSet::new();
         post.items.retain(|i| seen.insert(i.url.clone()));
+    }
+    // yt-dlp found no video and said why (Facebook: "check if this post is accessible in your
+    // browser without being logged-in"): with nothing found and the gallery helper unable to read
+    // the post either, that is why: a post shown only to people signed in.
+    if let Some(said) = &videos.said {
+        post.notes
+            .push(format!("the video look-up found no video: {said}"));
+        if post.items.is_empty() && !gallery_read && needs_sign_in(said) {
+            post.sign_in = true;
+            post.errors.push(said.clone());
+        }
     }
     post.notes.push(format!(
         "found {} items: {n_files} listed as files, {n_videos} videos, the page's own data \
@@ -129,16 +250,6 @@ pub fn look_with_page(
         post.items.clear();
     }
     post
-}
-
-/// A helper's look-up once it has ended; a panic in it as its failure.
-fn joined<T>(
-    h: Option<std::thread::ScopedJoinHandle<'_, Result<T, String>>>,
-) -> Option<Result<T, String>> {
-    h.map(|h| {
-        h.join()
-            .unwrap_or_else(|_| Err("the look-up stopped on an internal error".into()))
-    })
 }
 
 /// Whether a helper's words say the post needs signing in, or isn't public.
@@ -266,7 +377,10 @@ fn ytdlp_look(
     args.extend(theirs);
     match proc::look_up_until(exe, &args, url, LOOK_TIMEOUT, Some(stop)) {
         Ok(out) => Ok(videos_of(url, &out.json)),
-        Err(e) if no_video(&e.to_string()) => Ok(Videos::default()),
+        Err(e) if no_video(&e.to_string()) => Ok(Videos {
+            said: Some(e.to_string()),
+            ..Default::default()
+        }),
         Err(e) => Err(e.to_string()),
     }
 }

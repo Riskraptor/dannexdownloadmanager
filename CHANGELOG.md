@@ -26,6 +26,27 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 - The progress window says **Getting the video's address...** until a video's first connection,
   and DDM's log records each step of a video's start with its time.
 
+### Posts shared from the phone
+
+- **Facebook share links work.** A post shared from Facebook's app (`facebook.com/share/…`) is
+  followed to the post itself in about a second, as a browser is led there; Facebook answered
+  DDM's way of asking with an error, so its photos were never looked for and the post often
+  came to nothing. Instagram's share links are followed too.
+- **The first photos or videos come at once.** The photos and the videos of a post are looked
+  for together, and whichever is found first is added straight away, the rest joining them in
+  the same folder; the phone shows what was found as soon as it is, then the whole post.
+- **A post only people signed in can see says so,** in plain words, instead of "couldn't be
+  read" (Facebook's age-restricted and private posts). Signed in to that site in the browser
+  chosen in Options → Sites Logins, or with your own cookies for it there, DDM gets in.
+- **Files named after the post or video.** A Facebook video shared from the phone takes its real
+  title (its words, without "141K views · 12K reactions" or the page's name), never its number;
+  without words, who posted it and the day. A post's photos are named after the post, numbered
+  "-1", "-2"; an album's "Photos" is no name.
+- **A calmer Phones page.** Each part under a clear heading with its count; every file in a row
+  of its own (its icon, its name over how it is going, the phone, the size and the time in even
+  columns, its buttons lined up at the end); the paired phones in a card, a dot telling which is
+  here; an empty part says how to fill it, and Pair a phone... is a button there.
+
 ### Torrents
 
 - **No false speed while a torrent checks its files.** A torrent reading the files already on

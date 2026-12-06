@@ -12,7 +12,7 @@ use std::path::Path;
 use std::process::ExitCode;
 use std::sync::atomic::AtomicBool;
 
-use mdm_tools::post::{Choice, Helpers, How, Kind, Post, look};
+use mdm_tools::post::{Choice, Helpers, How, Kind, Post, look, look_streaming};
 use serde_json::{Value, json};
 
 const PAGE: &str = "https://x.com/nightsky/status/1800000000000000000";
@@ -68,6 +68,9 @@ fn fake(role: &str) -> ExitCode {
     }
     let text = std::fs::read_to_string(home.join("post.json")).expect("post.json");
     let post: Value = serde_json::from_str(&text).expect("post.json is JSON");
+    if let Some(ms) = post.get(format!("{role}_sleep_ms")).and_then(Value::as_u64) {
+        std::thread::sleep(std::time::Duration::from_millis(ms));
+    }
     if let Some(out) = post.get(role).filter(|v| !v.is_null()) {
         println!("{out}");
     }
@@ -146,10 +149,7 @@ fn checks(me: &Path) {
     assert_eq!(post.items[0].header("referer"), Some("https://x.com/"));
     assert_eq!(post.items[1].url, PAGE);
     assert_eq!(post.name(), "Night Sky - Moon over the lake");
-    assert_eq!(
-        post.file_name(2),
-        "Night Sky - Moon over the lake (3 of 3).png"
-    );
+    assert_eq!(post.file_name(2), "Night Sky - Moon over the lake-3.png");
     assert!(!post.sign_in);
     let args = |role: &str| -> Vec<String> {
         let text = std::fs::read_to_string(dir.path().join(format!("{role}-args.json"))).unwrap();
@@ -253,6 +253,104 @@ fn checks(me: &Path) {
             .iter()
             .any(|n| n.contains("the gallery helper isn't installed"))
     );
+
+    // Facebook's words for a post only people signed in see ("No video found. Check if this
+    // post is accessible in your browser without being logged-in"), the gallery helper unable to
+    // read it either: said as a sign-in, not as a failure.
+    let no_video = "ERROR: [facebook] 122159867835210457: No video found. Check if this post is accessible in your browser without being logged-in. If it is not, then use --cookies-from-browser or --cookies for the authentication.";
+    let walled = looked(
+        me,
+        json!({
+            "gallery": [[-1, {"error": "KeyError", "message": "'fbid'"}]],
+            "ytdlp_error": no_video,
+            "ytdlp_exit": 1,
+        }),
+        true,
+        true,
+    );
+    assert_eq!(walled.choice(), Choice::Nothing);
+    assert!(walled.sign_in, "{:?}", walled.notes);
+    // The same words for a post of photos the gallery helper read: its photos, no sign-in.
+    let photos = looked(
+        me,
+        json!({
+            "gallery": [[3, "https://scontent.example/1.jpg", {"extension": "jpg"}],
+                        [3, "https://scontent.example/2.jpg", {"extension": "jpg"}]],
+            "ytdlp_error": no_video,
+            "ytdlp_exit": 1,
+        }),
+        true,
+        true,
+    );
+    assert_eq!(photos.items.len(), 2);
+    assert!(!photos.sign_in);
+    // Read, and nothing in it (words only): no sign-in either.
+    let words = looked(
+        me,
+        json!({"gallery": [], "ytdlp_error": no_video, "ytdlp_exit": 1}),
+        true,
+        true,
+    );
+    assert_eq!(words.choice(), Choice::Nothing);
+    assert!(!words.sign_in);
+
+    // In turns: the photos are told as soon as the gallery helper has them, while yt-dlp still
+    // looks; then the whole post.
+    let slow_video = json!({
+        "gallery": mixed["gallery"].clone(),
+        "ytdlp": one_video(),
+        "ytdlp_sleep_ms": 1500,
+    });
+    let dir = tempfile::tempdir().unwrap();
+    let h = helpers(me, dir.path(), &slow_video, true, true);
+    let began = std::time::Instant::now();
+    let told = std::sync::Mutex::new(Vec::new());
+    let post = look_streaming(
+        &h,
+        PAGE,
+        &Default::default(),
+        &AtomicBool::new(false),
+        Vec::new(),
+        &|part: &Post| told.lock().unwrap().push((began.elapsed(), part.clone())),
+    );
+    let told = told.into_inner().unwrap();
+    assert_eq!(told.len(), 1, "{told:?}");
+    let (at, part) = &told[0];
+    let urls: Vec<&str> = part.items.iter().map(|i| i.url.as_str()).collect();
+    assert_eq!(
+        urls,
+        ["https://pbs.example/1.jpg", "https://pbs.example/2.png"]
+    );
+    assert!(part.items.iter().all(|i| i.kind == Kind::Photo));
+    assert_eq!(part.name(), "Night Sky - Moon over the lake");
+    let whole = began.elapsed();
+    assert!(
+        *at + std::time::Duration::from_millis(1000) < whole,
+        "the photos came at {at:?}, the post at {whole:?}"
+    );
+    eprintln!("fake_post: photos told after {at:?}, the whole post after {whole:?}");
+    assert_eq!(post.items.len(), 3);
+    // The videos first when yt-dlp is the quicker.
+    let slow_photos = json!({
+        "gallery": mixed["gallery"].clone(),
+        "gallery_sleep_ms": 1500,
+        "ytdlp": one_video(),
+    });
+    let dir = tempfile::tempdir().unwrap();
+    let h = helpers(me, dir.path(), &slow_photos, true, true);
+    let told = std::sync::Mutex::new(Vec::new());
+    look_streaming(
+        &h,
+        PAGE,
+        &Default::default(),
+        &AtomicBool::new(false),
+        Vec::new(),
+        &|part: &Post| told.lock().unwrap().push(part.clone()),
+    );
+    let told = told.into_inner().unwrap();
+    assert_eq!(told.len(), 1);
+    assert_eq!(told[0].items.len(), 1);
+    assert_eq!(told[0].items[0].kind, Kind::Video);
 
     // Stopped (the window closed): nothing kept.
     let dir = tempfile::tempdir().unwrap();

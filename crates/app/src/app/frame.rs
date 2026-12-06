@@ -49,6 +49,7 @@ impl App {
         self.poll_tools_wait();
         self.poll_gallery_adds();
         self.poll_post_looks();
+        self.poll_video_titles();
         self.poll_post_adds();
         self.poll_deferred_renames();
         self.poll_deferred_torrent_renames();

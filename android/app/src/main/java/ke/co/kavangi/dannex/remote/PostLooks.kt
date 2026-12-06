@@ -48,7 +48,8 @@ class PostLooks(
         val share: ShareBody,
         val answer: PostLook = PostLook(look = look),
     ) {
-        val ended: Boolean get() = answer.state != PostState.LOOKING
+        /** It ended: anything but looking, and not found with more to come ([PostLook.more]). */
+        val ended: Boolean get() = answer.state != PostState.LOOKING && !answer.more
 
         /** The post's address, as it was sent. */
         val link: String get() = share.url.ifEmpty { share.text }
@@ -87,8 +88,12 @@ class PostLooks(
                 when (val r = ask(computer, look)) {
                     is RemoteResult.Ok -> if (r.value.look.isEmpty() || r.value.look == look) heard(computer, r.value.copy(look = look))
                     is RemoteResult.Err -> when {
-                        // DDM no longer knows it: it was closed before it finished, and added nothing.
-                        r.code == NO_SUCH_LOOK -> end(look, PostLook(look = look, state = PostState.FAILED, reason = PostReason.STOPPED))
+                        // DDM no longer knows it: it was closed before it finished; what it had added
+                        // by then (found, more to come) is what came of it, else nothing was.
+                        r.code == NO_SUCH_LOOK -> {
+                            val had = _followed.value[look]?.answer
+                            end(look, if (had?.more == true) had.copy(more = false) else PostLook(look = look, state = PostState.FAILED, reason = PostReason.STOPPED))
+                        }
                         // An older DDM there now, or this phone unpaired: nothing more to hear.
                         r.failure == Failure.NOT_SUPPORTED || r.failure == Failure.NOT_PAIRED -> {
                             drop(look)
@@ -108,6 +113,11 @@ class PostLooks(
         val f = _followed.value[answer.look] ?: return
         if (f.computer != computer) return
         if (answer.state == PostState.LOOKING) return
+        // What it found first: shown at once, followed on until the whole post is said.
+        if (answer.more) {
+            _followed.update { m -> val g = m[answer.look]; if (g == null || g.ended) m else m + (answer.look to g.copy(answer = answer)) }
+            return
+        }
         end(answer.look, answer)
     }
 
