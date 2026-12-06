@@ -239,8 +239,6 @@
     <string name="player_file_no_download">Бу йөкләү компьютердагы DDM исемлегендә юк инде.</string>
     <string name="player_file_unreachable">Компьютерга хәзер тоташып булмый. Аның кабыз булуын тикшерегез, аннан соң янәдән тырышыгыз.</string>
     <string name="player_remote_error">Компьютер бу файлны уйнату өчен җибәрә алмый. Анда DDM-ны яңартыгыз яки Жибәрү → Телефон функциясен кулланыгыз.</string>
-    <string name="player_back_10">−10 с</string>
-    <string name="player_forward_10">+10 с</string>
     <string name="player_brightness">Яктылык</string>
     <string name="player_volume">Тавыш</string>
     <string name="player_subtitles">Субтитрлар</string>
@@ -253,12 +251,10 @@
     <string name="player_track">Трек %1$d</string>
     <string name="player_none_found">Бу файлда юк</string>
     <string name="settings_title">Көйләүләр</string>
-    <string name="settings_downloads">Бу телефондагы йөкләүләр</string>
     <string name="settings_sharing">Уртаклашу</string>
     <string name="settings_torrents">Торрентлар</string>
     <string name="settings_computers">Компьютерлар</string>
     <string name="settings_appearance">Күренеш</string>
-    <string name="settings_folders">Файллар кайда saklanа</string>
     <string name="setting_received_folder">Компьютерлардан файллар</string>
     <string name="setting_videos_folder">Видеolar</string>
     <string name="setting_music_folder">Музыка</string>
@@ -266,12 +262,10 @@
     <string name="folder_same_as_downloads">Йөкләүләр белән бер үк</string>
     <string name="setting_ask_folder">Һәр юлы кайда сакларга сорау</string>
     <string name="setting_ask_folder_summary">Йөкләүне өстәгәндә папканы сайлагыз</string>
-    <string name="folder_choose_title">Папканы сайлагыз</string>
     <string name="folder_choose_text">Android папка сайлагычы белән телефондагы яисә хәтер картасындагы теләсә нинди папканы сайлагыз.</string>
     <string name="folder_use_same">Йөкләүләр белән бер үк</string>
     <string name="folder_pick">Папка сайлау</string>
     <string name="setting_schedule">График</string>
-    <string name="schedule_any">Теләсә нинди вакытта</string>
     <string name="schedule_window">%1$s – %2$s</string>
     <string name="schedule_on">Йөкләү бу сәгатьләрдә генә</string>
     <string name="schedule_on_summary">Бу телефондагы йөкләүләр шушы сәгатьләрне көтә (төнге арзанрак трафик, тын телефон); компьютерлардан килгән файллар көтми.</string>

@@ -239,8 +239,6 @@
     <string name="player_file_no_download">Unduhan ini tidak lagi ada dalam daftar DDM di komputer.</string>
     <string name="player_file_unreachable">Komputer tidak dapat dihubungi sekarang. Pastikan komputer menyala, lalu coba lagi.</string>
     <string name="player_remote_error">Komputer tidak dapat mengirim file ini untuk diputar. Perbarui DDM di sana, atau gunakan Kirim ke → Ponsel.</string>
-    <string name="player_back_10">−10 dtk</string>
-    <string name="player_forward_10">+10 dtk</string>
     <string name="player_brightness">Kecerahan</string>
     <string name="player_volume">Volume</string>
     <string name="player_subtitles">Subtitel</string>
@@ -253,12 +251,10 @@
     <string name="player_track">Trek %1$d</string>
     <string name="player_none_found">Tidak ada dalam file ini</string>
     <string name="settings_title">Pengaturan</string>
-    <string name="settings_downloads">Unduhan di ponsel ini</string>
     <string name="settings_sharing">Berbagi</string>
     <string name="settings_torrents">Torrent</string>
     <string name="settings_computers">Komputer</string>
     <string name="settings_appearance">Tampilan</string>
-    <string name="settings_folders">Lokasi file</string>
     <string name="setting_received_folder">File dari komputer</string>
     <string name="setting_videos_folder">Video</string>
     <string name="setting_music_folder">Musik</string>
@@ -266,12 +262,10 @@
     <string name="folder_same_as_downloads">Sama seperti unduhan</string>
     <string name="setting_ask_folder">Tanyakan lokasi setiap kali menyimpan</string>
     <string name="setting_ask_folder_summary">Pilih folder saat Anda menambahkan unduhan</string>
-    <string name="folder_choose_title">Pilih folder</string>
     <string name="folder_choose_text">Pilih folder apa pun, di ponsel atau kartu memori, dengan pemilih folder Android.</string>
     <string name="folder_use_same">Sama seperti unduhan</string>
     <string name="folder_pick">Pilih folder</string>
     <string name="setting_schedule">Jadwal</string>
-    <string name="schedule_any">Kapan saja</string>
     <string name="schedule_window">%1$s – %2$s</string>
     <string name="schedule_on">Unduh hanya pada jam ini</string>
     <string name="schedule_on_summary">Unduhan di ponsel ini menunggu pada jam tersebut (data malam lebih murah, ponsel lebih tenang); file dari komputer Anda tidak menunggu.</string>

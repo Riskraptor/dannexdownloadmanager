@@ -22,6 +22,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.libtorrent4j.AddTorrentParams
 import org.libtorrent4j.AlertListener
+import org.libtorrent4j.MoveFlags
 import org.libtorrent4j.Priority
 import org.libtorrent4j.SessionHandle
 import org.libtorrent4j.SessionManager
@@ -37,6 +38,8 @@ import org.libtorrent4j.alerts.AddTorrentAlert
 import org.libtorrent4j.alerts.Alert
 import org.libtorrent4j.alerts.AlertType
 import org.libtorrent4j.alerts.SaveResumeDataAlert
+import org.libtorrent4j.alerts.StorageMovedAlert
+import org.libtorrent4j.alerts.StorageMovedFailedAlert
 import org.libtorrent4j.alerts.TorrentAlert
 import org.libtorrent4j.alerts.TorrentErrorAlert
 import org.libtorrent4j.swig.libtorrent
@@ -98,8 +101,12 @@ class TorrentEngine(
             }
         }
         scope.launch {
-            settings.map { Triple(it.torrentMobileData, it.torrentUploadLimit, it.torrentSeed) }.distinctUntilChanged()
-                .collect { applyNetwork() }
+            settings.map {
+                listOf(
+                    it.torrentMobileData, it.torrentUploadLimit, it.torrentDownloadLimit, it.torrentSeed, it.seedRatio,
+                    it.seedMinutes, it.seedOnMobile, it.torrentPort, it.torrentEncryption, it.torrentDht, it.torrentSequential,
+                )
+            }.distinctUntilChanged().collect { applyNetwork() }
         }
         scope.launch { net.map { it.cellular to it.unmetered }.distinctUntilChanged().collect { applyNetwork() } }
         // Every half minute, what changed is written down (which pieces are here).
@@ -123,11 +130,7 @@ class TorrentEngine(
         session?.let { return it }
         withContext(Dispatchers.IO) {
             runCatching {
-                val sp = SettingsPack()
-                    .listenInterfaces("0.0.0.0:0,[::]:0")
-                    .activeDownloads(4)
-                    .activeSeeds(4)
-                    .alertQueueSize(5000)
+                val sp = TorrentRules.pack(settings.value, SettingsPack().activeDownloads(4).activeSeeds(4).alertQueueSize(5000))
                 sp.setString(settings_pack.string_types.user_agent.swigValue(), "DDM/Android")
                 val m = SessionManager(false)
                 m.addListener(listener)
@@ -164,7 +167,8 @@ class TorrentEngine(
     private val listener = object : AlertListener {
         override fun types(): IntArray = intArrayOf(
             AlertType.ADD_TORRENT.swig(), AlertType.TORRENT_FINISHED.swig(), AlertType.SAVE_RESUME_DATA.swig(),
-            AlertType.TORRENT_ERROR.swig(), AlertType.METADATA_RECEIVED.swig(),
+            AlertType.TORRENT_ERROR.swig(), AlertType.METADATA_RECEIVED.swig(), AlertType.STORAGE_MOVED.swig(),
+            AlertType.STORAGE_MOVED_FAILED.swig(),
         )
 
         override fun alert(alert: Alert<*>) {
@@ -175,7 +179,9 @@ class TorrentEngine(
                     val r = records[hash] ?: return
                     // Ours to start and stop, not libtorrent's queue's.
                     handle.unsetFlags(TorrentFlags.AUTO_MANAGED)
-                    if (r.paused || (r.finishedAt != null && !settings.value.torrentSeed)) handle.pause() else handle.resume()
+                    if (settings.value.torrentSequential) handle.setFlags(TorrentFlags.SEQUENTIAL_DOWNLOAD)
+                    val st = runCatching { handle.status() }.getOrNull()
+                    if (r.paused || (r.finishedAt != null && !seeds(r, st))) handle.pause() else handle.resume()
                     handle.saveResumeData(TorrentHandle.SAVE_INFO_DICT)
                 }
                 is SaveResumeDataAlert -> {
@@ -200,6 +206,11 @@ class TorrentEngine(
                     }
                 }
                 is TorrentErrorAlert -> errors[hash] = alert.error().message ?: alert.filename().orEmpty()
+                is StorageMovedAlert -> moved(hash, alert.storagePath(), handle)
+                is StorageMovedFailedAlert -> {
+                    moving.remove(hash)
+                    errors[hash] = alert.error().message ?: alert.filePath().orEmpty()
+                }
                 else -> when (alert.type()) {
                     AlertType.TORRENT_FINISHED -> finished(hash, handle)
                     else -> Unit
@@ -219,7 +230,53 @@ class TorrentEngine(
             }
             if (settings.value.notifications) notices.torrentDone(hash, r.name)
         }
-        if (!settings.value.torrentSeed && streams[hash] == null) handle.pause()
+        if (streams[hash] == null && !seeds(records[hash] ?: r, runCatching { handle.status() }.getOrNull())) handle.pause()
+        handle.saveResumeData(TorrentHandle.SAVE_INFO_DICT)
+    }
+
+    /** Whether complete torrent [r] shares now (Settings → Torrents: seeding, its ratio and time, mobile data). */
+    private fun seeds(r: TorrentEntity, st: TorrentStatus?): Boolean {
+        val n = net.value
+        val since = r.finishedAt ?: System.currentTimeMillis()
+        val seconds = st?.seedingDuration()?.takeIf { it > 0 } ?: ((System.currentTimeMillis() - since) / 1000)
+        return TorrentRules.seeds(
+            settings.value, onMobile = n.cellular && !n.unmetered, uploaded = st?.allTimeUpload() ?: 0,
+            size = st?.totalWanted() ?: 0, seedingSeconds = seconds,
+        )
+    }
+
+    // ---- moving -------------------------------------------------------------------------------
+
+    private val moving: MutableSet<String> = java.util.Collections.newSetFromMap(ConcurrentHashMap<String, Boolean>())
+
+    /** Whether torrent [hash]'s files are being moved. */
+    fun isMoving(hash: String): Boolean = hash in moving
+
+    /**
+     * Torrent [hash]'s files moved to [dir] (a folder on the phone's own storage): libtorrent
+     * moves them and goes on from there, sharing or streaming as before.
+     */
+    fun move(hash: String, dir: File): Boolean {
+        val r = records[hash] ?: return false
+        if (File(r.dir).canonicalPath == dir.canonicalPath) return true
+        val h = handle(hash) ?: return false
+        if (!dir.mkdirs() && !dir.isDirectory) return false
+        moving += hash
+        errors.remove(hash)
+        h.moveStorage(dir.path, MoveFlags.DONT_REPLACE)
+        return true
+    }
+
+    private fun moved(hash: String, path: String, handle: TorrentHandle) {
+        moving.remove(hash)
+        val r = records[hash] ?: return
+        records[hash] = r.copy(dir = path)
+        scope.launch(Dispatchers.IO) {
+            dao.setDir(hash, path)
+            handle.torrentFile()?.let { ti -> scanFiles(File(path), ti) }
+            // The old place's entries leave the phone's media lists.
+            handle.torrentFile()?.let { ti -> scanFiles(File(r.dir), ti) }
+        }
         handle.saveResumeData(TorrentHandle.SAVE_INFO_DICT)
     }
 
@@ -232,21 +289,26 @@ class TorrentEngine(
         val m = session ?: return
         val s = settings.value
         runCatching {
-            m.uploadRateLimit(s.torrentUploadLimit * 1024)
             if (waitingForWifi()) m.pause() else m.resume()
             // On mobile data (allowed), no port listens for others: only this phone connects out.
             val n = net.value
-            val sp = SettingsPack()
+            val sp = TorrentRules.pack(s)
             val incoming = !(n.cellular && !n.unmetered)
             sp.setBoolean(settings_pack.bool_types.enable_incoming_tcp.swigValue(), incoming)
             sp.setBoolean(settings_pack.bool_types.enable_incoming_utp.swigValue(), incoming)
             sp.setBoolean(settings_pack.bool_types.enable_upnp.swigValue(), incoming)
             sp.setBoolean(settings_pack.bool_types.enable_natpmp.swigValue(), incoming)
             m.applySettings(sp)
-            // Seeding turned on: complete torrents share again; off: they stop.
+            // Seeding turned on: complete torrents share again (within its ratio and time); off: they stop.
             for (r in records.values.filter { it.finishedAt != null && !it.paused }) {
                 val h = handle(r.infoHash) ?: continue
-                if (s.torrentSeed) h.resume() else if (streams[r.infoHash] == null) h.pause()
+                if (seeds(r, runCatching { h.status() }.getOrNull())) h.resume() else if (streams[r.infoHash] == null) h.pause()
+            }
+            // Pieces in order (Settings → Torrents), or as libtorrent likes best; a stream keeps its own.
+            for (r in records.values) {
+                if (streams[r.infoHash] != null) continue
+                val h = handle(r.infoHash) ?: continue
+                if (s.torrentSequential) h.setFlags(TorrentFlags.SEQUENTIAL_DOWNLOAD) else h.unsetFlags(TorrentFlags.SEQUENTIAL_DOWNLOAD)
             }
         }
     }
@@ -406,9 +468,10 @@ class TorrentEngine(
         streams.remove(hash) ?: return
         lastAhead.remove(hash)
         handle(hash)?.let {
-            it.unsetFlags(TorrentFlags.SEQUENTIAL_DOWNLOAD)
+            if (!settings.value.torrentSequential) it.unsetFlags(TorrentFlags.SEQUENTIAL_DOWNLOAD)
             it.clearPieceDeadlines()
-            if (records[hash]?.finishedAt != null && !settings.value.torrentSeed) it.pause()
+            val r = records[hash]
+            if (r?.finishedAt != null && !seeds(r, runCatching { it.status() }.getOrNull())) it.pause()
         }
     }
 
@@ -486,10 +549,17 @@ class TorrentEngine(
                     (0 until fs.numFiles()).map { i -> TorrentFile(i, fs.filePath(i), fs.fileSize(i), 0, r.wanted.getOrNull(i) != '0') }
                 } ?: emptyList()
             }
+            // Complete and past its ratio or time, or on mobile data it may not share on: it stops.
+            val sharing = r.finishedAt != null && st?.isSeeding == true && seeds(r, st)
+            if (r.finishedAt != null && !sharing && !r.paused && streams[r.infoHash] == null && h != null &&
+                st?.isSeeding == true && !waiting
+            ) {
+                runCatching { h.pause() }
+            }
             val phase = when {
                 errors[r.infoHash] != null -> TorrentPhase.ERROR
-                r.finishedAt != null && (st == null || !st.isSeeding || !settings.value.torrentSeed) && streams[r.infoHash] == null ->
-                    if (st?.isSeeding == true && settings.value.torrentSeed) TorrentPhase.SEEDING else TorrentPhase.COMPLETE
+                r.infoHash in moving -> TorrentPhase.MOVING
+                r.finishedAt != null && streams[r.infoHash] == null -> if (sharing) TorrentPhase.SEEDING else TorrentPhase.COMPLETE
                 r.paused -> TorrentPhase.PAUSED
                 waiting -> TorrentPhase.WAITING_WIFI
                 st == null -> TorrentPhase.METADATA

@@ -240,8 +240,6 @@
     <string name="player_file_no_download">हे डाउनलोड आता संगणकावरील DDM च्या यादीत नाही।</string>
     <string name="player_file_unreachable">संगणकापर्यंत आत्ता पोहोचता येत नाही. तो चालू आहे का ते तपासा, मग पुन्हा प्रयत्न करा।</string>
     <string name="player_remote_error">संगणक ही फाइल चालवण्यासाठी पाठवू शकत नाही. तिथे DDM अद्ययावत करा, किंवा पाठवा → फोन वापरा।</string>
-    <string name="player_back_10">−10 से</string>
-    <string name="player_forward_10">+10 से</string>
     <string name="player_brightness">तेजस्वीपणा</string>
     <string name="player_volume">आवाज</string>
     <string name="player_subtitles">उपशीर्षके</string>
@@ -254,12 +252,10 @@
     <string name="player_track">ट्रॅक %1$d</string>
     <string name="player_none_found">या फाइलमध्ये काही नाही</string>
     <string name="settings_title">सेटिंग्ज</string>
-    <string name="settings_downloads">या फोनवरील डाउनलोड</string>
     <string name="settings_sharing">शेअरिंग</string>
     <string name="settings_torrents">टॉरंट</string>
     <string name="settings_computers">संगणक</string>
     <string name="settings_appearance">स्वरूप</string>
-    <string name="settings_folders">फाइली कुठे जातात</string>
     <string name="setting_received_folder">संगणकांकडील फाइली</string>
     <string name="setting_videos_folder">व्हिडिओ</string>
     <string name="setting_music_folder">संगीत</string>
@@ -267,12 +263,10 @@
     <string name="folder_same_as_downloads">डाउनलोड प्रमाणेच</string>
     <string name="setting_ask_folder">प्रत्येक वेळी जागा विचारा</string>
     <string name="setting_ask_folder_summary">डाउनलोड जोडताना फोल्डर निवडा</string>
-    <string name="folder_choose_title">फोल्डर निवडा</string>
     <string name="folder_choose_text">Android च्या फोल्डर निवडकाद्वारे फोनवरील किंवा मेमरी कार्डावरील कोणतेही फोल्डर निवडा.</string>
     <string name="folder_use_same">डाउनलोड प्रमाणेच</string>
     <string name="folder_pick">फोल्डर निवडा</string>
     <string name="setting_schedule">वेळापत्रक</string>
-    <string name="schedule_any">कधीही</string>
     <string name="schedule_window">%1$s – %2$s</string>
     <string name="schedule_on">या वेळेतच डाउनलोड करा</string>
     <string name="schedule_on_summary">या फोनवरील डाउनलोड या वेळेपर्यंत थांबतात (रात्रीचा स्वस्त डेटा, शांत फोन); संगणकांकडील फाइली थांबत नाहीत.</string>

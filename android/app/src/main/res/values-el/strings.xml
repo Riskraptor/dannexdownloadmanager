@@ -240,8 +240,6 @@
     <string name="player_file_no_download">Αυτή η λήψη δεν βρίσκεται πλέον στη λίστα του DDM στον υπολογιστή.</string>
     <string name="player_file_unreachable">Δεν είναι δυνατή η σύνδεση με τον υπολογιστή αυτή τη στιγμή. Ελέγξτε ότι είναι ενεργοποιημένος και δοκιμάστε ξανά.</string>
     <string name="player_remote_error">Ο υπολογιστής δεν μπορεί να στείλει αυτό το αρχείο για αναπαραγωγή. Ενημερώστε το DDM εκεί ή χρησιμοποιήστε Αποστολή σε → Τηλέφωνο.</string>
-    <string name="player_back_10">−10 s</string>
-    <string name="player_forward_10">+10 s</string>
     <string name="player_brightness">Φωτεινότητα</string>
     <string name="player_volume">Ένταση</string>
     <string name="player_subtitles">Υπότιτλοι</string>
@@ -254,12 +252,10 @@
     <string name="player_track">Κομμάτι %1$d</string>
     <string name="player_none_found">Δεν υπάρχει σε αυτό το αρχείο</string>
     <string name="settings_title">Ρυθμίσεις</string>
-    <string name="settings_downloads">Λήψεις σε αυτό το τηλέφωνο</string>
     <string name="settings_sharing">Κοινοποίηση</string>
     <string name="settings_torrents">Torrent</string>
     <string name="settings_computers">Υπολογιστές</string>
     <string name="settings_appearance">Εμφάνιση</string>
-    <string name="settings_folders">Πού αποθηκεύονται τα αρχεία</string>
     <string name="setting_received_folder">Αρχεία από υπολογιστές</string>
     <string name="setting_videos_folder">Βίντεο</string>
     <string name="setting_music_folder">Μουσική</string>
@@ -267,12 +263,10 @@
     <string name="folder_same_as_downloads">Ίδιος με τις λήψεις</string>
     <string name="setting_ask_folder">Ερώτηση για τον φάκελο κάθε φορά</string>
     <string name="setting_ask_folder_summary">Επιλέξτε τον φάκελο όταν προσθέτετε μια λήψη</string>
-    <string name="folder_choose_title">Επιλογή φακέλου</string>
     <string name="folder_choose_text">Επιλέξτε οποιονδήποτε φάκελο, στο τηλέφωνο ή σε κάρτα μνήμης, με το εργαλείο επιλογής φακέλων του Android.</string>
     <string name="folder_use_same">Ίδιος με τις λήψεις</string>
     <string name="folder_pick">Επιλογή φακέλου</string>
     <string name="setting_schedule">Πρόγραμμα</string>
-    <string name="schedule_any">Οποιαδήποτε ώρα</string>
     <string name="schedule_window">%1$s – %2$s</string>
     <string name="schedule_on">Λήψη μόνο μέσα σε αυτές τις ώρες</string>
     <string name="schedule_on_summary">Οι λήψεις σε αυτό το τηλέφωνο περιμένουν αυτές τις ώρες (φθηνότερα δεδομένα τη νύχτα, ήσυχο τηλέφωνο)· τα αρχεία από τους υπολογιστές σας δεν περιμένουν.</string>

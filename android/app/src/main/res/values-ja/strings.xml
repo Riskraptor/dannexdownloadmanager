@@ -239,8 +239,6 @@
     <string name="player_file_no_download">このダウンロードは、コンピューター上の DDM の一覧にもうありません。</string>
     <string name="player_file_unreachable">コンピューターに接続できません。電源が入っているか確認して、もう一度お試しください。</string>
     <string name="player_remote_error">コンピューターからこのファイルを再生用に送信できません。そちらの DDM を更新するか、「送信」→「スマートフォン」を使用してください。</string>
-    <string name="player_back_10">−10 秒</string>
-    <string name="player_forward_10">+10 秒</string>
     <string name="player_brightness">明るさ</string>
     <string name="player_volume">音量</string>
     <string name="player_subtitles">字幕</string>
@@ -253,12 +251,10 @@
     <string name="player_track">トラック %1$d</string>
     <string name="player_none_found">このファイルにはありません</string>
     <string name="settings_title">設定</string>
-    <string name="settings_downloads">このスマホでのダウンロード</string>
     <string name="settings_sharing">共有</string>
     <string name="settings_torrents">トレント</string>
     <string name="settings_computers">コンピューター</string>
     <string name="settings_appearance">外観</string>
-    <string name="settings_folders">保存先</string>
     <string name="setting_received_folder">コンピューターから受信したファイル</string>
     <string name="setting_videos_folder">動画</string>
     <string name="setting_music_folder">音楽</string>
@@ -266,12 +262,10 @@
     <string name="folder_same_as_downloads">ダウンロードと同じ</string>
     <string name="setting_ask_folder">保存先を毎回確認</string>
     <string name="setting_ask_folder_summary">ダウンロードを追加するときにフォルダーを選択します</string>
-    <string name="folder_choose_title">フォルダーを選択</string>
     <string name="folder_choose_text">Android のフォルダー選択画面で、スマホ内またはメモリーカードの任意のフォルダーを選べます。</string>
     <string name="folder_use_same">ダウンロードと同じ</string>
     <string name="folder_pick">フォルダーを選択</string>
     <string name="setting_schedule">スケジュール</string>
-    <string name="schedule_any">時間制限なし</string>
     <string name="schedule_window">%1$s～%2$s</string>
     <string name="schedule_on">この時間帯だけダウンロードする</string>
     <string name="schedule_on_summary">このスマホでのダウンロードは、この時間帯まで待機します(夜間の通信料金が安い時間帯や、静かな時間帯の利用に便利です)。コンピューターから受信したファイルは待機しません。</string>

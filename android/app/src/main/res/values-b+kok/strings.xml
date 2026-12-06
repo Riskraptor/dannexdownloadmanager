@@ -240,8 +240,6 @@
     <string name="player_file_no_download">ही डाउनलोड संगणकार DDM च्या यादींत आतां ना.</string>
     <string name="player_file_unreachable">संगणकाक आतां पोंचूंक शकना. तो चालू आसा ना पळोवन परत प्रयत्न करात.</string>
     <string name="player_remote_error">संगणक ही फायल चलोवपाक धाडूंक शकना. थंय DDM अपडेट करात, वा पाठयात → फोन वापरात.</string>
-    <string name="player_back_10">−10 s</string>
-    <string name="player_forward_10">+10 s</string>
     <string name="player_brightness">तेज</string>
     <string name="player_volume">आवाज</string>
     <string name="player_subtitles">उपशीर्षकां</string>
@@ -254,12 +252,10 @@
     <string name="player_track">ट्रॅक %1$d</string>
     <string name="player_none_found">ह्या फायलींत कांय ना</string>
     <string name="settings_title">सेटिंग्ज</string>
-    <string name="settings_downloads">ह्या फोनार डाउनलोड</string>
     <string name="settings_sharing">शेअरिंग</string>
     <string name="settings_torrents">टोरंट</string>
     <string name="settings_computers">संगणक</string>
     <string name="settings_appearance">दिसाव</string>
-    <string name="settings_folders">फायली कुठें जातात</string>
     <string name="setting_received_folder">संगणकांकडल्यो फायली</string>
     <string name="setting_videos_folder">व्हिडिओ</string>
     <string name="setting_music_folder">संगीत</string>
@@ -267,12 +263,10 @@
     <string name="folder_same_as_downloads">डाउनलोडां सारकेंच</string>
     <string name="setting_ask_folder">प्रत्येकफावी कुठें दवरचें विचारात</string>
     <string name="setting_ask_folder_summary">डाउनलोड जोडतना फोल्डर निवडात</string>
-    <string name="folder_choose_title">फोल्डर निवडात</string>
     <string name="folder_choose_text">Android च्या फोल्डर निवडकान फोनार वा मेमरी कार्डार कोणतोय फोल्डर निवडात.</string>
     <string name="folder_use_same">डाउनलोडां सारकेंच</string>
     <string name="folder_pick">फोल्डर निवडात</string>
     <string name="setting_schedule">वेळापत्रक</string>
-    <string name="schedule_any">कोणचीय वेळ</string>
     <string name="schedule_window">%1$s – %2$s</string>
     <string name="schedule_on">ह्या वेळांनीच डाउनलोड करात</string>
     <string name="schedule_on_summary">ह्या फोनार डाउनलोड ह्या वेळांची वाट पळयतात (रातचो स्वस्त डेटा, शांत फोन); संगणकांकडल्यो फायली वाट पळोवंक नाकात.</string>

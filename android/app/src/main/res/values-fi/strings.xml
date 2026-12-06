@@ -240,8 +240,6 @@
     <string name="player_file_no_download">Tämä lataus ei ole enää DDM:n luettelossa tietokoneella.</string>
     <string name="player_file_unreachable">Tietokoneeseen ei voida nyt yhdistää. Tarkista, että se on päällä, ja yritä uudelleen.</string>
     <string name="player_remote_error">Tietokone ei voi lähettää tätä tiedostoa toistettavaksi. Päivitä DDM sillä tai käytä Lähetä → Puhelin -toimintoa.</string>
-    <string name="player_back_10">−10 s</string>
-    <string name="player_forward_10">+10 s</string>
     <string name="player_brightness">Kirkkaus</string>
     <string name="player_volume">Äänenvoimakkuus</string>
     <string name="player_subtitles">Tekstitys</string>
@@ -254,12 +252,10 @@
     <string name="player_track">Raita %1$d</string>
     <string name="player_none_found">Ei tässä tiedostossa</string>
     <string name="settings_title">Asetukset</string>
-    <string name="settings_downloads">Lataukset tällä puhelimella</string>
     <string name="settings_sharing">Jakaminen</string>
     <string name="settings_torrents">Torrentit</string>
     <string name="settings_computers">Tietokoneet</string>
     <string name="settings_appearance">Ulkoasu</string>
-    <string name="settings_folders">Tiedostojen sijainti</string>
     <string name="setting_received_folder">Tietokoneilta saadut tiedostot</string>
     <string name="setting_videos_folder">Videot</string>
     <string name="setting_music_folder">Musiikki</string>
@@ -267,12 +263,10 @@
     <string name="folder_same_as_downloads">Sama kuin latauksissa</string>
     <string name="setting_ask_folder">Kysy tallennuspaikka joka kerta</string>
     <string name="setting_ask_folder_summary">Valitse kansio, kun lisäät latauksen</string>
-    <string name="folder_choose_title">Valitse kansio</string>
     <string name="folder_choose_text">Valitse mikä tahansa kansio puhelimelta tai muistikortilta Androidin kansionvalitsimella.</string>
     <string name="folder_use_same">Sama kuin latauksissa</string>
     <string name="folder_pick">Valitse kansio</string>
     <string name="setting_schedule">Aikataulu</string>
-    <string name="schedule_any">Milloin tahansa</string>
     <string name="schedule_window">%1$s – %2$s</string>
     <string name="schedule_on">Lataa vain näinä kellonaikoina</string>
     <string name="schedule_on_summary">Lataukset tällä puhelimella odottavat näitä kellonaikoja (halvempi yödata, hiljainen puhelin). Tietokoneilta saadut tiedostot eivät odota.</string>

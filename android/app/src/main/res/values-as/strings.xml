@@ -240,8 +240,6 @@
     <string name="player_file_no_download">এই ডাউনলোডটো কম্পিউটাৰৰ DDM-ৰ তালিকাত আৰু নাই।</string>
     <string name="player_file_unreachable">কম্পিউটাৰটোৰ লগত এতিয়া সংযোগ কৰিব নোৱাৰি। ই অন আছে নে চাওক, তাৰ পিছত আকৌ চেষ্টা কৰক।</string>
     <string name="player_remote_error">কম্পিউটাৰে এই ফাইলটো চলাবলৈ পঠিয়াব নোৱাৰে। তাত DDM আপডেট কৰক, নহ’লে পঠাওক → ফোন ব্যৱহাৰ কৰক।</string>
-    <string name="player_back_10">−10 s</string>
-    <string name="player_forward_10">+10 s</string>
     <string name="player_brightness">উজ্জ্বলতা</string>
     <string name="player_volume">শব্দ</string>
     <string name="player_subtitles">পাঠ</string>
@@ -254,12 +252,10 @@
     <string name="player_track">ট্ৰেক %1$d</string>
     <string name="player_none_found">এই ফাইলত একো নাই</string>
     <string name="settings_title">ছেটিংছ</string>
-    <string name="settings_downloads">এই ফ’নৰ ডাউনলোড</string>
     <string name="settings_sharing">শ্বেয়াৰিং</string>
     <string name="settings_torrents">টৰেণ্ট</string>
     <string name="settings_computers">কম্পিউটাৰ</string>
     <string name="settings_appearance">ৰূপ</string>
-    <string name="settings_folders">ফাইল কত যায়</string>
     <string name="setting_received_folder">কম্পিউটাৰৰ পৰা পোৱা ফাইল</string>
     <string name="setting_videos_folder">ভিডিঅ\'</string>
     <string name="setting_music_folder">সংগীত</string>
@@ -267,12 +263,10 @@
     <string name="folder_same_as_downloads">ডাউনলোডৰ দৰে</string>
     <string name="setting_ask_folder">প্ৰতিবাৰে সংৰক্ষণৰ ঠাই সুধক</string>
     <string name="setting_ask_folder_summary">ডাউনলোড যোগ কৰোঁতে ফ’ল্ডাৰ বাছক</string>
-    <string name="folder_choose_title">এটা ফ’ল্ডাৰ বাছক</string>
     <string name="folder_choose_text">Android-ৰ ফ’ল্ডাৰ বাছনিৰ জৰিয়তে ফ’ন বা মেমৰী কাৰ্ডৰ যিকোনো ফ’ল্ডাৰ বাছক।</string>
     <string name="folder_use_same">ডাউনলোডৰ দৰে</string>
     <string name="folder_pick">ফ’ল্ডাৰ বাছক</string>
     <string name="setting_schedule">সময়সূচী</string>
-    <string name="schedule_any">যিকোনো সময়ত</string>
     <string name="schedule_window">%1$s – %2$s</string>
     <string name="schedule_on">কেৱল এই সময়ৰ মাজত ডাউনলোড কৰক</string>
     <string name="schedule_on_summary">এই ফ’নৰ ডাউনলোড এই সময়লৈ অপেক্ষা কৰে (ৰাতিৰ সস্তা ডাটা, নীৰৱ ফ’ন); আপোনাৰ কম্পিউটাৰৰ ফাইলে অপেক্ষা নকৰে।</string>

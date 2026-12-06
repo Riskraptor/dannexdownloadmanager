@@ -240,8 +240,6 @@
     <string name="player_file_no_download">Þetta niðurhal er ekki lengur á lista DDM á tölvunni.</string>
     <string name="player_file_unreachable">Ekki næst í tölvuna núna. Athugaðu hvort hún sé í gangi og reyndu aftur.</string>
     <string name="player_remote_error">Tölvan getur ekki sent þessa skrá til spilunar. Uppfærðu DDM þar, eða notaðu Senda í → Síma.</string>
-    <string name="player_back_10">−10 s</string>
-    <string name="player_forward_10">+10 s</string>
     <string name="player_brightness">Birtustig</string>
     <string name="player_volume">Hljóðstyrkur</string>
     <string name="player_subtitles">Textar</string>
@@ -254,12 +252,10 @@
     <string name="player_track">Rás %1$d</string>
     <string name="player_none_found">Engin í þessari skrá</string>
     <string name="settings_title">Stillingar</string>
-    <string name="settings_downloads">Niðurhal í þessum síma</string>
     <string name="settings_sharing">Deiling</string>
     <string name="settings_torrents">Torrent</string>
     <string name="settings_computers">Tölvur</string>
     <string name="settings_appearance">Útlit</string>
-    <string name="settings_folders">Hvar skrár eru vistaðar</string>
     <string name="setting_received_folder">Skrár frá tölvum</string>
     <string name="setting_videos_folder">Myndskeið</string>
     <string name="setting_music_folder">Tónlist</string>
@@ -267,12 +263,10 @@
     <string name="folder_same_as_downloads">Sama og niðurhal</string>
     <string name="setting_ask_folder">Spyrja hvert skal vista í hvert sinn</string>
     <string name="setting_ask_folder_summary">Velja möppu þegar niðurhal er bætt við</string>
-    <string name="folder_choose_title">Velja möppu</string>
     <string name="folder_choose_text">Veldu hvaða möppu sem er, í símanum eða á minniskorti, með möppuvali Android.</string>
     <string name="folder_use_same">Sama og niðurhal</string>
     <string name="folder_pick">Velja möppu</string>
     <string name="setting_schedule">Áætlun</string>
-    <string name="schedule_any">Hvenær sem er</string>
     <string name="schedule_window">%1$s – %2$s</string>
     <string name="schedule_on">Sækja aðeins á þessum tímum</string>
     <string name="schedule_on_summary">Niðurhal í þessum síma bíður eftir þessum tímum (ódýrara næturgagnamagn, hljóðlátari sími); skrár frá tölvunum þínum bíða ekki.</string>

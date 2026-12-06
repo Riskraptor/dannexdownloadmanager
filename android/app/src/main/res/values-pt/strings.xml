@@ -241,8 +241,6 @@
     <string name="player_file_no_download">Esta transferência já não consta da lista do DDM no computador.</string>
     <string name="player_file_unreachable">Não é possível contactar o computador neste momento. Verifique se está ligado e tente novamente.</string>
     <string name="player_remote_error">O computador não consegue enviar este ficheiro para reprodução. Atualize o DDM nesse computador ou use Enviar para → Telemóvel.</string>
-    <string name="player_back_10">−10 s</string>
-    <string name="player_forward_10">+10 s</string>
     <string name="player_brightness">Brilho</string>
     <string name="player_volume">Volume</string>
     <string name="player_subtitles">Legendas</string>
@@ -255,12 +253,10 @@
     <string name="player_track">Faixa %1$d</string>
     <string name="player_none_found">Nenhuma neste ficheiro</string>
     <string name="settings_title">Definições</string>
-    <string name="settings_downloads">Transferências neste telemóvel</string>
     <string name="settings_sharing">Partilha</string>
     <string name="settings_torrents">Torrents</string>
     <string name="settings_computers">Computadores</string>
     <string name="settings_appearance">Aspeto</string>
-    <string name="settings_folders">Onde são guardados os ficheiros</string>
     <string name="setting_received_folder">Ficheiros dos computadores</string>
     <string name="setting_videos_folder">Vídeos</string>
     <string name="setting_music_folder">Música</string>
@@ -268,12 +264,10 @@
     <string name="folder_same_as_downloads">Igual às transferências</string>
     <string name="setting_ask_folder">Perguntar onde guardar de cada vez</string>
     <string name="setting_ask_folder_summary">Escolher a pasta ao adicionar uma transferência</string>
-    <string name="folder_choose_title">Escolher uma pasta</string>
     <string name="folder_choose_text">Escolha qualquer pasta, no telemóvel ou num cartão de memória, com o seletor de pastas do Android.</string>
     <string name="folder_use_same">Igual às transferências</string>
     <string name="folder_pick">Escolher uma pasta</string>
     <string name="setting_schedule">Horário</string>
-    <string name="schedule_any">A qualquer hora</string>
     <string name="schedule_window">%1$s – %2$s</string>
     <string name="schedule_on">Transferir apenas nestas horas</string>
     <string name="schedule_on_summary">As transferências neste telemóvel aguardam por estas horas (dados mais baratos à noite, telemóvel mais silencioso); os ficheiros dos seus computadores não aguardam.</string>

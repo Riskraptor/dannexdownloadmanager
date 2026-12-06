@@ -1,6 +1,8 @@
 package ke.co.kavangi.dannex.share
 
 import ke.co.kavangi.dannex.Graph
+import ke.co.kavangi.dannex.data.Duplicates
+import ke.co.kavangi.dannex.downloads.Added
 import ke.co.kavangi.dannex.downloads.Downloads
 import ke.co.kavangi.dannex.naming.Links
 import ke.co.kavangi.dannex.naming.VideoPages
@@ -35,8 +37,14 @@ data class Payload(
 
 /** How sending it went. */
 sealed interface Sent {
-    /** On the phone: a download ([id]) or a torrent ([hash]). */
-    data class OnPhone(val id: Long? = null, val hash: String? = null) : Sent
+    /** On the phone: a download ([id]) or a torrent ([hash]); [existing] when it already was (not added twice). */
+    data class OnPhone(val id: Long? = null, val hash: String? = null, val existing: Boolean = false) : Sent
+
+    /** A file named [name] is already in [folder]: keep both, replace it, or skip (asked; Settings → Saving). */
+    data class NameTaken(val name: String, val folder: String) : Sent
+
+    /** A file named [name] was already there, and Settings says to skip such downloads. */
+    data class Skipped(val name: String) : Sent
 
     /**
      * On computer [name]; [quality] the video's when it is one, [pending] while DDM reads a
@@ -66,7 +74,8 @@ class Sender(private val g: Graph) {
         }.getOrNull()?.takeIf { it != url && Links.downloadable(it) }
     }
 
-    suspend fun toPhone(p: Payload, folderUri: String? = null): Sent {
+    /** Download it on the phone; [duplicates] answers a name already taken (Settings' choice when null). */
+    suspend fun toPhone(p: Payload, folderUri: String? = null, duplicates: Duplicates? = null): Sent {
         val torrent = p.torrent
         if (torrent != null) {
             val meta = g.torrents.inspect(torrent) ?: return Sent.Failed(Failure.NOT_A_TORRENT)
@@ -78,8 +87,12 @@ class Sender(private val g: Graph) {
             return Sent.OnPhone(hash = hash)
         }
         if (!Links.isHttp(link)) return Sent.Failed(Failure.UNSUPPORTED)
-        val id = g.downloads.add(link, title = p.title?.takeIf { it.isNotBlank() }, referer = null, folderUri = folderUri)
-        return Sent.OnPhone(id = id)
+        return when (val a = g.downloads.add(link, title = p.title?.takeIf { it.isNotBlank() }, referer = null, folderUri = folderUri, duplicates = duplicates)) {
+            is Added.New -> Sent.OnPhone(id = a.id)
+            is Added.Existing -> Sent.OnPhone(id = a.id, existing = true)
+            is Added.NameTaken -> Sent.NameTaken(a.name, a.folder)
+            is Added.Skipped -> Sent.Skipped(a.name)
+        }
     }
 
     /**

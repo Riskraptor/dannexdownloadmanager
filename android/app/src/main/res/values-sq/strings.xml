@@ -240,8 +240,6 @@
     <string name="player_file_no_download">Ky shkarkim nuk është më në listën e DDM-së në kompjuter.</string>
     <string name="player_file_unreachable">Kompjuteri nuk mund të arrihet tani. Kontrollo që është i ndezur, pastaj provo përsëri.</string>
     <string name="player_remote_error">Kompjuteri nuk mund ta dërgojë këtë skedar për ta luajtur. Përditëso DDM-në atje, ose përdor Dërgo te → Telefon.</string>
-    <string name="player_back_10">−10 s</string>
-    <string name="player_forward_10">+10 s</string>
     <string name="player_brightness">Ndriçimi</string>
     <string name="player_volume">Volumi</string>
     <string name="player_subtitles">Nëntitrat</string>
@@ -254,12 +252,10 @@
     <string name="player_track">Pista %1$d</string>
     <string name="player_none_found">Asnjë në këtë skedar</string>
     <string name="settings_title">Cilësimet</string>
-    <string name="settings_downloads">Shkarkimet në këtë telefon</string>
     <string name="settings_sharing">Ndarja</string>
     <string name="settings_torrents">Torrentët</string>
     <string name="settings_computers">Kompjuterët</string>
     <string name="settings_appearance">Pamja</string>
-    <string name="settings_folders">Ku shkojnë skedarët</string>
     <string name="setting_received_folder">Skedarët nga kompjuterët</string>
     <string name="setting_videos_folder">Videot</string>
     <string name="setting_music_folder">Muzika</string>
@@ -267,12 +263,10 @@
     <string name="folder_same_as_downloads">Njëjtë si shkarkimet</string>
     <string name="setting_ask_folder">Pyet ku të ruhet çdo herë</string>
     <string name="setting_ask_folder_summary">Zgjidh dosjen kur shton një shkarkim</string>
-    <string name="folder_choose_title">Zgjidh një dosje</string>
     <string name="folder_choose_text">Zgjidh çfarëdo dosjeje, në telefon ose në kartën e memories, me zgjedhësin e dosjeve të Android.</string>
     <string name="folder_use_same">Njëjtë si shkarkimet</string>
     <string name="folder_pick">Zgjidh një dosje</string>
     <string name="setting_schedule">Orari</string>
-    <string name="schedule_any">Çdo kohë</string>
     <string name="schedule_window">%1$s – %2$s</string>
     <string name="schedule_on">Shkarko vetëm në këto orë</string>
     <string name="schedule_on_summary">Shkarkimet në këtë telefon presin këto orë (të lira gjatë natës, telefon i qetë); skedarët nga kompjuterët nuk presin.</string>

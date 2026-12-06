@@ -240,8 +240,6 @@
     <string name="player_file_no_download">Deskarga hau ez dago jada DDMren zerrendan ordenagailuan.</string>
     <string name="player_file_unreachable">Ezin da ordenagailura konektatu une honetan. Egiaztatu piztuta dagoen, eta saiatu berriro.</string>
     <string name="player_remote_error">Ordenagailuak ezin du fitxategi hau erreproduzitzeko bidali. Eguneratu DDM han, edo erabili Bidali → Telefonoa.</string>
-    <string name="player_back_10">−10 s</string>
-    <string name="player_forward_10">+10 s</string>
     <string name="player_brightness">Distira</string>
     <string name="player_volume">Bolumena</string>
     <string name="player_subtitles">Azpitituluak</string>
@@ -254,12 +252,10 @@
     <string name="player_track">%1$d pista</string>
     <string name="player_none_found">Ez dago fitxategi honetan</string>
     <string name="settings_title">Ezarpenak</string>
-    <string name="settings_downloads">Telefonoko deskargak</string>
     <string name="settings_sharing">Partekatzea</string>
     <string name="settings_torrents">Torrentak</string>
     <string name="settings_computers">Ordenagailuak</string>
     <string name="settings_appearance">Itxura</string>
-    <string name="settings_folders">Fitxategien kokapena</string>
     <string name="setting_received_folder">Ordenagailuetatik jasotako fitxategiak</string>
     <string name="setting_videos_folder">Bideoak</string>
     <string name="setting_music_folder">Musika</string>
@@ -267,12 +263,10 @@
     <string name="folder_same_as_downloads">Deskargen karpeta bera</string>
     <string name="setting_ask_folder">Galdetu deskarga bakoitzean non gorde</string>
     <string name="setting_ask_folder_summary">Aukeratu karpeta deskarga bat gehitzean</string>
-    <string name="folder_choose_title">Aukeratu karpeta</string>
     <string name="folder_choose_text">Hautatu edozein karpeta, telefonoan edo memoria-txartelean, Androidren karpeta-hautatzailearekin.</string>
     <string name="folder_use_same">Deskargen karpeta bera</string>
     <string name="folder_pick">Hautatu karpeta</string>
     <string name="setting_schedule">Ordutegia</string>
-    <string name="schedule_any">Edozein unetan</string>
     <string name="schedule_window">%1$s – %2$s</string>
     <string name="schedule_on">Deskargatu ordu hauetan soilik</string>
     <string name="schedule_on_summary">Telefonoko deskargak ordutegi honetara itxaroten dute (gaueko datu merkeagoak, telefono isilagoa); ordenagailuetatik datozen fitxategiek ez dute itxaroten.</string>

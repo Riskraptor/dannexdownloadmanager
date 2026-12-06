@@ -241,8 +241,6 @@
     <string name="player_file_no_download">Šīs lejupielādes vairs nav DDM sarakstā datorā.</string>
     <string name="player_file_unreachable">Pašlaik nevar sazināties ar datoru. Pārbaudiet, vai tas ir ieslēgts, un mēģiniet vēlreiz.</string>
     <string name="player_remote_error">Dators nevar nosūtīt šo failu atskaņošanai. Atjauniniet DDM tajā vai izmantojiet Sūtīt uz → Tālrunis.</string>
-    <string name="player_back_10">−10 s</string>
-    <string name="player_forward_10">+10 s</string>
     <string name="player_brightness">Spilgtums</string>
     <string name="player_volume">Skaļums</string>
     <string name="player_subtitles">Subtitri</string>
@@ -255,12 +253,10 @@
     <string name="player_track">Celiņš %1$d</string>
     <string name="player_none_found">Failā nav nevienas</string>
     <string name="settings_title">Iestatījumi</string>
-    <string name="settings_downloads">Lejupielādes šajā tālrunī</string>
     <string name="settings_sharing">Koplietošana</string>
     <string name="settings_torrents">Torrenti</string>
     <string name="settings_computers">Datori</string>
     <string name="settings_appearance">Izskats</string>
-    <string name="settings_folders">Kur tiek saglabāti faili</string>
     <string name="setting_received_folder">Faili no datoriem</string>
     <string name="setting_videos_folder">Video</string>
     <string name="setting_music_folder">Mūzika</string>
@@ -268,12 +264,10 @@
     <string name="folder_same_as_downloads">Tāda pati kā lejupielādēm</string>
     <string name="setting_ask_folder">Jautāt katru reizi, kur saglabāt</string>
     <string name="setting_ask_folder_summary">Izvēlēties mapi, pievienojot lejupielādi</string>
-    <string name="folder_choose_title">Izvēlieties mapi</string>
     <string name="folder_choose_text">Izvēlieties jebkuru mapi tālrunī vai atmiņas kartē, izmantojot Android mapju atlasītāju.</string>
     <string name="folder_use_same">Tāda pati kā lejupielādēm</string>
     <string name="folder_pick">Izvēlēties mapi</string>
     <string name="setting_schedule">Grafiks</string>
-    <string name="schedule_any">Jebkurā laikā</string>
     <string name="schedule_window">%1$s – %2$s</string>
     <string name="schedule_on">Lejupielādēt tikai noteiktajās stundās</string>
     <string name="schedule_on_summary">Lejupielādes šajā tālrunī gaidīs noteiktajās stundās (lētāks naktsdatu trafiks, klusāks tālrunis); faili no jūsu datoriem negaidīs.</string>

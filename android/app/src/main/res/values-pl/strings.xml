@@ -242,8 +242,6 @@
     <string name="player_file_no_download">Tego pobierania nie ma już na liście DDM na komputerze.</string>
     <string name="player_file_unreachable">Nie można teraz połączyć się z komputerem. Sprawdź, czy jest włączony, a następnie spróbuj ponownie.</string>
     <string name="player_remote_error">Komputer nie może wysłać tego pliku do odtworzenia. Zaktualizuj tam DDM lub użyj opcji Wyślij do → Telefon.</string>
-    <string name="player_back_10">−10 s</string>
-    <string name="player_forward_10">+10 s</string>
     <string name="player_brightness">Jasność</string>
     <string name="player_volume">Głośność</string>
     <string name="player_subtitles">Napisy</string>
@@ -256,12 +254,10 @@
     <string name="player_track">Ścieżka %1$d</string>
     <string name="player_none_found">Brak w tym pliku</string>
     <string name="settings_title">Ustawienia</string>
-    <string name="settings_downloads">Pobieranie na tym telefonie</string>
     <string name="settings_sharing">Udostępnianie</string>
     <string name="settings_torrents">Torrenty</string>
     <string name="settings_computers">Komputery</string>
     <string name="settings_appearance">Wygląd</string>
-    <string name="settings_folders">Gdzie trafiają pliki</string>
     <string name="setting_received_folder">Pliki z komputerów</string>
     <string name="setting_videos_folder">Wideo</string>
     <string name="setting_music_folder">Muzyka</string>
@@ -269,12 +265,10 @@
     <string name="folder_same_as_downloads">Tak jak dla pobierania</string>
     <string name="setting_ask_folder">Pytaj o miejsce zapisu za każdym razem</string>
     <string name="setting_ask_folder_summary">Wybierz folder przy dodawaniu pobierania</string>
-    <string name="folder_choose_title">Wybierz folder</string>
     <string name="folder_choose_text">Wybierz dowolny folder w telefonie lub na karcie pamięci, używając narzędzia Androida do wyboru folderów.</string>
     <string name="folder_use_same">Tak jak dla pobierania</string>
     <string name="folder_pick">Wybierz folder</string>
     <string name="setting_schedule">Harmonogram</string>
-    <string name="schedule_any">Dowolna pora</string>
     <string name="schedule_window">%1$s – %2$s</string>
     <string name="schedule_on">Pobieraj tylko w tych godzinach</string>
     <string name="schedule_on_summary">Pobierania na tym telefonie czekają na te godziny (tańsza transmisja nocna, cichszy telefon); pliki z komputerów nie czekają.</string>

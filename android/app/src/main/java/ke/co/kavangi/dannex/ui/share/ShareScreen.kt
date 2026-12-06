@@ -1,5 +1,9 @@
 package ke.co.kavangi.dannex.ui.share
 
+import android.content.Intent
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.tween
@@ -55,6 +59,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ke.co.kavangi.dannex.R
 import ke.co.kavangi.dannex.data.ShareTarget
 import ke.co.kavangi.dannex.data.VideoQuality
+import ke.co.kavangi.dannex.naming.Links
 import ke.co.kavangi.dannex.naming.VideoPages
 import ke.co.kavangi.dannex.remote.Failure
 import ke.co.kavangi.dannex.share.Payload
@@ -136,7 +141,21 @@ fun ShareScreen(payload: Payload?, onClose: () -> Unit, openApp: (torrent: Strin
 
     val asks = ke.co.kavangi.dannex.ui.rememberPhoneAsks()
 
-    fun go(quality: VideoQuality?) {
+    // "Ask where to save each time" (Settings → Saving files) holds for a shared link too: its
+    // folder is picked here, as in the add sheet (a torrent keeps the torrents' folder).
+    val asksFolder = target == ShareTarget.PHONE && settings.askFolder && !files && payload?.torrent == null &&
+        link != null && !Links.isMagnet(link.trim())
+    var folder by remember { mutableStateOf<Pair<String, String>?>(null) }
+    val pickFolder = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri: Uri? ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        runCatching {
+            context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+        }
+        val label = androidx.documentfile.provider.DocumentFile.fromTreeUri(context, uri)?.name ?: uri.lastPathSegment.orEmpty()
+        folder = uri.toString() to label
+    }
+
+    fun go(quality: VideoQuality?, duplicates: ke.co.kavangi.dannex.data.Duplicates? = null) {
         if (payload == null || busy) return
         busy = true
         scope.launch {
@@ -155,7 +174,7 @@ fun ShareScreen(payload: Payload?, onClose: () -> Unit, openApp: (torrent: Strin
             }
             if (always && quality != null && quality != VideoQuality.ON_COMPUTER) g.settings.setVideoQuality(quality)
             used = quality
-            val r = if (target == ShareTarget.PHONE) sender.toPhone(payload)
+            val r = if (target == ShareTarget.PHONE) sender.toPhone(payload, folder?.first?.takeIf { asksFolder }, duplicates)
             else sender.toComputer(target, payload, quality = (quality ?: settings.videoQuality).wire.takeIf { it.isNotEmpty() })
             busy = false
             result = r
@@ -165,7 +184,7 @@ fun ShareScreen(payload: Payload?, onClose: () -> Unit, openApp: (torrent: Strin
                     delay(1_500)
                     onClose()
                 }
-                is Sent.Waiting -> {
+                is Sent.Waiting, is Sent.Skipped -> {
                     delay(1_500)
                     onClose()
                 }
@@ -201,10 +220,10 @@ fun ShareScreen(payload: Payload?, onClose: () -> Unit, openApp: (torrent: Strin
         }
     }
 
-    // One tap: the remembered choice is used at once.
+    // One tap: the remembered choice is used at once (unless this phone asks for a folder each time).
     LaunchedEffect(remembered, payload) {
         // A computer that doesn't answer is said first (send when it's back, or cancel).
-        if (remembered != null && payload != null && result == null && !awayAt(remembered)) send()
+        if (remembered != null && payload != null && result == null && !awayAt(remembered) && !asksFolder) send()
     }
 
     Box(
@@ -276,6 +295,14 @@ fun ShareScreen(payload: Payload?, onClose: () -> Unit, openApp: (torrent: Strin
                             }
                         },
                     )
+                    r is Sent.NameTaken -> NameTakenChoice(r) { d ->
+                        if (d == ke.co.kavangi.dannex.data.Duplicates.SKIP) {
+                            onClose()
+                        } else {
+                            result = null
+                            go(used, d)
+                        }
+                    }
                     r != null -> {
                         SentCard(r)
                         if (r is Sent.Failed) {
@@ -301,6 +328,15 @@ fun ShareScreen(payload: Payload?, onClose: () -> Unit, openApp: (torrent: Strin
                                 },
                                 showPhone = !files,
                             )
+                            if (asksFolder) {
+                                Spacer(Modifier.height(6.dp))
+                                ke.co.kavangi.dannex.ui.oneui.Card {
+                                    ke.co.kavangi.dannex.ui.oneui.NavRow(
+                                        stringResource(R.string.add_folder),
+                                        folder?.second ?: stringResource(R.string.folder_use_default),
+                                    ) { pickFolder.launch(null) }
+                                }
+                            }
                             val away = awayAt(target)
                             if (away) AwayNote(computers.firstOrNull { it.caSha256 == target }?.name.orEmpty())
                             Row(

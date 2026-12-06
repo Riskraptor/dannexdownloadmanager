@@ -242,8 +242,6 @@
     <string name="player_file_no_download">Гэтага спампоўвання больш няма ў спісе DDM на камп\'ютары.</string>
     <string name="player_file_unreachable">Камп\'ютар зараз недаступны. Праверце, ці ўключаны ён, і паўтарыце спробу.</string>
     <string name="player_remote_error">Камп\'ютар не можа адправіць гэты файл для прайгравання. Абнавіце DDM там або скарыстайце Адправіць → Тэлефон.</string>
-    <string name="player_back_10">−10 с</string>
-    <string name="player_forward_10">+10 с</string>
     <string name="player_brightness">Яркасць</string>
     <string name="player_volume">Гучнасць</string>
     <string name="player_subtitles">Субтытры</string>
@@ -256,12 +254,10 @@
     <string name="player_track">Дарожка %1$d</string>
     <string name="player_none_found">У гэтым файле няма</string>
     <string name="settings_title">Налады</string>
-    <string name="settings_downloads">Спампоўванні на гэтай прыладзе</string>
     <string name="settings_sharing">Абмен</string>
     <string name="settings_torrents">Торэнты</string>
     <string name="settings_computers">Камп’ютары</string>
     <string name="settings_appearance">Выгляд</string>
-    <string name="settings_folders">Куды захоўваюцца файлы</string>
     <string name="setting_received_folder">Файлы з камп’ютараў</string>
     <string name="setting_videos_folder">Відэа</string>
     <string name="setting_music_folder">Музыка</string>
@@ -269,12 +265,10 @@
     <string name="folder_same_as_downloads">Як для спампоўванняў</string>
     <string name="setting_ask_folder">Пытацца, куды захаваць кожны раз</string>
     <string name="setting_ask_folder_summary">Выбіраць папку пры дадаванні спампоўвання</string>
-    <string name="folder_choose_title">Выберыце папку</string>
     <string name="folder_choose_text">Выберыце любую папку на прыладзе або на карце памяці праз сродак выбару папак Android.</string>
     <string name="folder_use_same">Як для спампоўванняў</string>
     <string name="folder_pick">Выбраць папку</string>
     <string name="setting_schedule">Расклад</string>
-    <string name="schedule_any">У любы час</string>
     <string name="schedule_window">%1$s – %2$s</string>
     <string name="schedule_on">Спампоўваць толькі ў гэтыя гадзіны</string>
     <string name="schedule_on_summary">Спампоўванні на гэтай прыладзе чакаюць гэтых гадзін (танны начны трафік, ціхая прылада); файлы з вашых камп’ютараў не чакаюць.</string>

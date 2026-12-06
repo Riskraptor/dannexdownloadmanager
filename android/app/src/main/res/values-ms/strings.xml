@@ -239,8 +239,6 @@
     <string name="player_file_no_download">Muat turun ini tiada lagi dalam senarai DDM pada komputer.</string>
     <string name="player_file_unreachable">Komputer tidak dapat dihubungi sekarang. Semak sama ada ia dihidupkan, kemudian cuba lagi.</string>
     <string name="player_remote_error">Komputer tidak dapat menghantar fail ini untuk dimainkan. Kemas kini DDM di sana, atau gunakan Hantar ke → Telefon.</string>
-    <string name="player_back_10">−10 s</string>
-    <string name="player_forward_10">+10 s</string>
     <string name="player_brightness">Kecerahan</string>
     <string name="player_volume">Kelantangan</string>
     <string name="player_subtitles">Sari kata</string>
@@ -253,12 +251,10 @@
     <string name="player_track">Trek %1$d</string>
     <string name="player_none_found">Tiada dalam fail ini</string>
     <string name="settings_title">Tetapan</string>
-    <string name="settings_downloads">Muat turun pada telefon ini</string>
     <string name="settings_sharing">Perkongsian</string>
     <string name="settings_torrents">Torrent</string>
     <string name="settings_computers">Komputer</string>
     <string name="settings_appearance">Penampilan</string>
-    <string name="settings_folders">Lokasi fail</string>
     <string name="setting_received_folder">Fail daripada komputer</string>
     <string name="setting_videos_folder">Video</string>
     <string name="setting_music_folder">Muzik</string>
@@ -266,12 +262,10 @@
     <string name="folder_same_as_downloads">Sama seperti muat turun</string>
     <string name="setting_ask_folder">Tanya lokasi simpan setiap kali</string>
     <string name="setting_ask_folder_summary">Pilih folder apabila anda menambah muat turun</string>
-    <string name="folder_choose_title">Pilih folder</string>
     <string name="folder_choose_text">Pilih mana-mana folder, pada telefon atau kad memori, menggunakan pemilih folder Android.</string>
     <string name="folder_use_same">Sama seperti muat turun</string>
     <string name="folder_pick">Pilih folder</string>
     <string name="setting_schedule">Jadual</string>
-    <string name="schedule_any">Bila-bila masa</string>
     <string name="schedule_window">%1$s – %2$s</string>
     <string name="schedule_on">Muat turun hanya dalam waktu ini</string>
     <string name="schedule_on_summary">Muat turun pada telefon ini menunggu dalam waktu ini (data malam yang lebih murah, telefon yang lebih senyap); fail daripada komputer anda tidak menunggu.</string>

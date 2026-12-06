@@ -241,8 +241,6 @@
     <string name="player_file_no_download">Ovog preuzimanja više nema na popisu DDM-a na računalu.</string>
     <string name="player_file_unreachable">Trenutno nije moguće doći do računala. Provjerite je li uključeno, zatim pokušajte ponovno.</string>
     <string name="player_remote_error">Računalo ne može poslati ovu datoteku za reprodukciju. Ažurirajte DDM na računalu ili upotrijebite Pošalji na → Telefon.</string>
-    <string name="player_back_10">−10 s</string>
-    <string name="player_forward_10">+10 s</string>
     <string name="player_brightness">Svjetlina</string>
     <string name="player_volume">Glasnoća</string>
     <string name="player_subtitles">Titlovi</string>
@@ -255,12 +253,10 @@
     <string name="player_track">Zapis %1$d</string>
     <string name="player_none_found">Nema u ovoj datoteci</string>
     <string name="settings_title">Postavke</string>
-    <string name="settings_downloads">Preuzimanja na ovom telefonu</string>
     <string name="settings_sharing">Dijeljenje</string>
     <string name="settings_torrents">Torrenti</string>
     <string name="settings_computers">Računala</string>
     <string name="settings_appearance">Izgled</string>
-    <string name="settings_folders">Gdje se spremaju datoteke</string>
     <string name="setting_received_folder">Datoteke s računala</string>
     <string name="setting_videos_folder">Videozapisi</string>
     <string name="setting_music_folder">Glazba</string>
@@ -268,12 +264,10 @@
     <string name="folder_same_as_downloads">Kao za preuzimanja</string>
     <string name="setting_ask_folder">Pitaj gdje spremiti svaki put</string>
     <string name="setting_ask_folder_summary">Mapu odaberite pri dodavanju preuzimanja</string>
-    <string name="folder_choose_title">Odaberite mapu</string>
     <string name="folder_choose_text">Odaberite bilo koju mapu na telefonu ili memorijskoj kartici pomoću Androidova birača mapa.</string>
     <string name="folder_use_same">Kao za preuzimanja</string>
     <string name="folder_pick">Odaberi mapu</string>
     <string name="setting_schedule">Raspored</string>
-    <string name="schedule_any">Bilo kada</string>
     <string name="schedule_window">%1$s – %2$s</string>
     <string name="schedule_on">Preuzimaj samo u ovim satima</string>
     <string name="schedule_on_summary">Preuzimanja na ovom telefonu čekaju ove sate (jeftiniji noćni podatci, tiši telefon); datoteke s vaših računala ne čekaju.</string>

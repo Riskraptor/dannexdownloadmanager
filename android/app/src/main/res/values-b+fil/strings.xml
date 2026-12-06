@@ -240,8 +240,6 @@
     <string name="player_file_no_download">Wala na ang download na ito sa listahan ng DDM sa computer.</string>
     <string name="player_file_unreachable">Hindi maabot ang computer ngayon. Tiyaking nakabukas ito, saka subukan ulit.</string>
     <string name="player_remote_error">Hindi maipadala ng computer ang file na ito para patugtugin. I-update ang DDM doon, o gamitin ang Ipadala sa → Telepono.</string>
-    <string name="player_back_10">−10 s</string>
-    <string name="player_forward_10">+10 s</string>
     <string name="player_brightness">Liwanag</string>
     <string name="player_volume">Volume</string>
     <string name="player_subtitles">Mga subtitle</string>
@@ -254,12 +252,10 @@
     <string name="player_track">Track %1$d</string>
     <string name="player_none_found">Wala sa file na ito</string>
     <string name="settings_title">Mga setting</string>
-    <string name="settings_downloads">Mga download sa telepono</string>
     <string name="settings_sharing">Pagbabahagi</string>
     <string name="settings_torrents">Mga torrent</string>
     <string name="settings_computers">Mga computer</string>
     <string name="settings_appearance">Itsura</string>
-    <string name="settings_folders">Saan pupunta ang mga file</string>
     <string name="setting_received_folder">Mga file mula sa mga computer</string>
     <string name="setting_videos_folder">Mga video</string>
     <string name="setting_music_folder">Musika</string>
@@ -267,12 +263,10 @@
     <string name="folder_same_as_downloads">Kapareho ng sa mga download</string>
     <string name="setting_ask_folder">Itanong kung saan i-save sa bawat pagkakataon</string>
     <string name="setting_ask_folder_summary">Piliin ang folder kapag nagdagdag ka ng download</string>
-    <string name="folder_choose_title">Pumili ng folder</string>
     <string name="folder_choose_text">Pumili ng anumang folder, sa telepono o sa memory card, gamit ang folder picker ng Android.</string>
     <string name="folder_use_same">Kapareho ng sa mga download</string>
     <string name="folder_pick">Pumili ng folder</string>
     <string name="setting_schedule">Iskedyul</string>
-    <string name="schedule_any">Anumang oras</string>
     <string name="schedule_window">%1$s – %2$s</string>
     <string name="schedule_on">Mag-download lamang sa mga oras na ito</string>
     <string name="schedule_on_summary">Maghihintay ang mga download sa telepono sa mga oras na ito (mas murang night data, tahimik na telepono); hindi naghihintay ang mga file mula sa iyong mga computer.</string>

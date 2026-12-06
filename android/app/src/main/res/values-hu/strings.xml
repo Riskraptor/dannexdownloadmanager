@@ -240,8 +240,6 @@
     <string name="player_file_no_download">Ez a letöltés már nincs a DDM listájában a számítógépen.</string>
     <string name="player_file_unreachable">A számítógép most nem érhető el. Ellenőrizze, hogy be van-e kapcsolva, majd próbálja újra.</string>
     <string name="player_remote_error">A számítógép nem tudja elküldeni a fájlt lejátszásra. Frissítse ott a DDM-et, vagy használja a Küldés ide → Telefon lehetőséget.</string>
-    <string name="player_back_10">−10 mp</string>
-    <string name="player_forward_10">+10 mp</string>
     <string name="player_brightness">Fényerő</string>
     <string name="player_volume">Hangerő</string>
     <string name="player_subtitles">Feliratok</string>
@@ -254,12 +252,10 @@
     <string name="player_track">%1$d. sáv</string>
     <string name="player_none_found">Nincs a fájlban</string>
     <string name="settings_title">Beállítások</string>
-    <string name="settings_downloads">Letöltések ezen a telefonon</string>
     <string name="settings_sharing">Megosztás</string>
     <string name="settings_torrents">Torrentek</string>
     <string name="settings_computers">Számítógépek</string>
     <string name="settings_appearance">Megjelenés</string>
-    <string name="settings_folders">Fájlok helye</string>
     <string name="setting_received_folder">Számítógépekről érkező fájlok</string>
     <string name="setting_videos_folder">Videók</string>
     <string name="setting_music_folder">Zene</string>
@@ -267,12 +263,10 @@
     <string name="folder_same_as_downloads">Ugyanaz, mint a letöltéseké</string>
     <string name="setting_ask_folder">Mentési hely kérdezése minden alkalommal</string>
     <string name="setting_ask_folder_summary">Mappa kiválasztása letöltés hozzáadásakor</string>
-    <string name="folder_choose_title">Mappa kiválasztása</string>
     <string name="folder_choose_text">Válasszon bármilyen mappát a telefonon vagy a memóriakártyán, az Android mappaválasztójával.</string>
     <string name="folder_use_same">Ugyanaz, mint a letöltéseké</string>
     <string name="folder_pick">Mappa kiválasztása</string>
     <string name="setting_schedule">Ütemezés</string>
-    <string name="schedule_any">Bármikor</string>
     <string name="schedule_window">%1$s – %2$s</string>
     <string name="schedule_on">Letöltés csak ezekben az órákban</string>
     <string name="schedule_on_summary">A telefonon lévő letöltések ezekre az órákra várnak (olcsóbb éjszakai adatforgalom, csendesebb telefon); a számítógépekről érkező fájlok nem várnak.</string>

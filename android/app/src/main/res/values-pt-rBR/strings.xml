@@ -241,8 +241,6 @@
     <string name="player_file_no_download">Este download não está mais na lista do DDM no computador.</string>
     <string name="player_file_unreachable">Não foi possível acessar o computador agora. Verifique se ele está ligado e tente novamente.</string>
     <string name="player_remote_error">O computador não consegue enviar este arquivo para reprodução. Atualize o DDM nele ou use Enviar para → Celular.</string>
-    <string name="player_back_10">−10 s</string>
-    <string name="player_forward_10">+10 s</string>
     <string name="player_brightness">Brilho</string>
     <string name="player_volume">Volume</string>
     <string name="player_subtitles">Legendas</string>
@@ -255,12 +253,10 @@
     <string name="player_track">Faixa %1$d</string>
     <string name="player_none_found">Nenhuma neste arquivo</string>
     <string name="settings_title">Configurações</string>
-    <string name="settings_downloads">Downloads neste celular</string>
     <string name="settings_sharing">Compartilhamento</string>
     <string name="settings_torrents">Torrents</string>
     <string name="settings_computers">Computadores</string>
     <string name="settings_appearance">Aparência</string>
-    <string name="settings_folders">Onde os arquivos são salvos</string>
     <string name="setting_received_folder">Arquivos dos computadores</string>
     <string name="setting_videos_folder">Vídeos</string>
     <string name="setting_music_folder">Músicas</string>
@@ -268,12 +264,10 @@
     <string name="folder_same_as_downloads">Mesma pasta dos downloads</string>
     <string name="setting_ask_folder">Perguntar onde salvar a cada vez</string>
     <string name="setting_ask_folder_summary">Escolher a pasta ao adicionar um download</string>
-    <string name="folder_choose_title">Escolher uma pasta</string>
     <string name="folder_choose_text">Escolha qualquer pasta, no celular ou em um cartão de memória, com o seletor de pastas do Android.</string>
     <string name="folder_use_same">Mesma pasta dos downloads</string>
     <string name="folder_pick">Escolher pasta</string>
     <string name="setting_schedule">Agendamento</string>
-    <string name="schedule_any">A qualquer hora</string>
     <string name="schedule_window">%1$s – %2$s</string>
     <string name="schedule_on">Baixar somente nestes horários</string>
     <string name="schedule_on_summary">Os downloads neste celular aguardam estes horários (dados mais baratos à noite, celular silencioso); os arquivos dos seus computadores não aguardam.</string>

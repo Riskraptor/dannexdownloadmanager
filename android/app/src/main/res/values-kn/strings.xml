@@ -240,8 +240,6 @@
     <string name="player_file_no_download">ಈ ಡೌನ್‌ಲೋಡ್ ಇನ್ನು ಕಂಪ್ಯೂಟರ್‌ನಲ್ಲಿರುವ DDM ಪಟ್ಟಿಯಲ್ಲಿಲ್ಲ.</string>
     <string name="player_file_unreachable">ಈಗ ಕಂಪ್ಯೂಟರ್ ಸಂಪರ್ಕಿಸಲು ಸಾಧ್ಯವಾಗಿಲ್ಲ. ಅದು ಆನ್ ಆಗಿದೆಯೇ ಪರಿಶೀಲಿಸಿ, ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
     <string name="player_remote_error">ಈ ಫೈಲ್ ಅನ್ನು ಪ್ಲೇ ಮಾಡಲು ಕಂಪ್ಯೂಟರ್ ಕಳುಹಿಸಲಾಗುವುದಿಲ್ಲ. ಅಲ್ಲಿ DDM ಅನ್ನು ನವೀಕರಿಸಿ, ಅಥವಾ ಕಳುಹಿಸಿ → ಫೋನ್ ಬಳಸಿ.</string>
-    <string name="player_back_10">−10 ಸೆ</string>
-    <string name="player_forward_10">+10 ಸೆ</string>
     <string name="player_brightness">ಹೊಳಪು</string>
     <string name="player_volume">ಧ್ವನಿ</string>
     <string name="player_subtitles">ಉಪಶೀರ್ಷಿಕೆಗಳು</string>
@@ -254,12 +252,10 @@
     <string name="player_track">ಟ್ರ್ಯಾಕ್ %1$d</string>
     <string name="player_none_found">ಈ ಫೈಲ್‌ನಲ್ಲಿ ಯಾವುದೂ ಇಲ್ಲ</string>
     <string name="settings_title">ಸೆಟ್ಟಿಂಗ್‌ಗಳು</string>
-    <string name="settings_downloads">ಈ ಫೋನ್‌ನಲ್ಲಿನ ಡೌನ್‌ಲೋಡ್‌ಗಳು</string>
     <string name="settings_sharing">ಹಂಚಿಕೆ</string>
     <string name="settings_torrents">ಟೊರೆಂಟ್‌ಗಳು</string>
     <string name="settings_computers">ಕಂಪ್ಯೂಟರ್‌ಗಳು</string>
     <string name="settings_appearance">ನೋಟ</string>
-    <string name="settings_folders">ಫೈಲ್‌ಗಳು ಎಲ್ಲಿಗೆ ಹೋಗುತ್ತವೆ</string>
     <string name="setting_received_folder">ಕಂಪ್ಯೂಟರ್‌ಗಳಿಂದ ಬರುವ ಫೈಲ್‌ಗಳು</string>
     <string name="setting_videos_folder">ವೀಡಿಯೊಗಳು</string>
     <string name="setting_music_folder">ಸಂಗೀತ</string>
@@ -267,12 +263,10 @@
     <string name="folder_same_as_downloads">ಡೌನ್‌ಲೋಡ್‌ಗಳಂತೆಯೇ</string>
     <string name="setting_ask_folder">ಪ್ರತಿ ಬಾರಿ ಎಲ್ಲಿ ಉಳಿಸಬೇಕೆಂದು ಕೇಳಿ</string>
     <string name="setting_ask_folder_summary">ಡೌನ್‌ಲೋಡ್ ಸೇರಿಸುವಾಗ ಫೋಲ್ಡರ್ ಆಯ್ಕೆಮಾಡಿ</string>
-    <string name="folder_choose_title">ಫೋಲ್ಡರ್ ಆಯ್ಕೆಮಾಡಿ</string>
     <string name="folder_choose_text">Android ಫೋಲ್ಡರ್ ಆಯ್ಕೆದಾರದ ಮೂಲಕ ಫೋನ್ ಅಥವಾ ಮೆಮೊರಿ ಕಾರ್ಡ್‌ನಲ್ಲಿ ಯಾವುದಾದರೂ ಫೋಲ್ಡರ್ ಆಯ್ಕೆಮಾಡಿ.</string>
     <string name="folder_use_same">ಡೌನ್‌ಲೋಡ್‌ಗಳಂತೆಯೇ</string>
     <string name="folder_pick">ಫೋಲ್ಡರ್ ಆಯ್ಕೆಮಾಡಿ</string>
     <string name="setting_schedule">ವೇಳಾಪಟ್ಟಿ</string>
-    <string name="schedule_any">ಯಾವುದೇ ಸಮಯ</string>
     <string name="schedule_window">%1$s – %2$s</string>
     <string name="schedule_on">ಈ ಅವಧಿಗಳಲ್ಲಿ ಮಾತ್ರ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ</string>
     <string name="schedule_on_summary">ಈ ಫೋನ್‌ನ ಡೌನ್‌ಲೋಡ್‌ಗಳು ಈ ಅವಧಿಗಾಗಿ ಕಾಯುತ್ತವೆ (ರಾತ್ರಿಯ ಅಗ್ಗದ ಡೇಟಾ, ಶಾಂತ ಫೋನ್); ಕಂಪ್ಯೂಟರ್‌ಗಳಿಂದ ಬರುವ ಫೈಲ್‌ಗಳು ಕಾಯುವುದಿಲ್ಲ.</string>

@@ -3,6 +3,7 @@ package ke.co.kavangi.dannex.ui.computers
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import ke.co.kavangi.dannex.Graph
+import ke.co.kavangi.dannex.downloads.Added
 import ke.co.kavangi.dannex.remote.ComputerState
 import ke.co.kavangi.dannex.remote.Computers
 import ke.co.kavangi.dannex.remote.DownloadInfo
@@ -61,6 +62,15 @@ class ComputerViewModel(private val g: Graph, val id: String) : ViewModel() {
     }
 
     fun queue(name: String, start: Boolean) = viewModelScope.launch { report(g.computers.queue(id, name, start)) }
+
+    /**
+     * The computer's finished download [d] saved on this phone (`GET /api/file/{id}`, resumed
+     * with ranges like any download): the same file asked twice is the same download.
+     */
+    fun saveToPhone(d: DownloadInfo, done: (Added) -> Unit) = viewModelScope.launch {
+        val c = g.computers.list.value.firstOrNull { it.caSha256 == id } ?: return@launch
+        done(g.downloads.saveFromComputer(c, d.id, d.file, d.size))
+    }
 
     fun rename(name: String) = viewModelScope.launch { g.computers.rename(id, name) }
 

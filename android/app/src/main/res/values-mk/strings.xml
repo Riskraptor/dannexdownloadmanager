@@ -240,8 +240,6 @@
     <string name="player_file_no_download">Ова преземање повеќе не е во списокот на DDM на компјутерот.</string>
     <string name="player_file_unreachable">Компјутерот сега не може да се достигне. Проверете дали е вклучен, па обидете се повторно.</string>
     <string name="player_remote_error">Компјутерот не може да ја испрати датотеката за пуштање. Ажурирајте го DDM таму или користете Испрати → Телефон.</string>
-    <string name="player_back_10">−10 s</string>
-    <string name="player_forward_10">+10 s</string>
     <string name="player_brightness">Светлина</string>
     <string name="player_volume">Јачина на звук</string>
     <string name="player_subtitles">Титлови</string>
@@ -254,12 +252,10 @@
     <string name="player_track">Запис %1$d</string>
     <string name="player_none_found">Нема во оваа датотека</string>
     <string name="settings_title">Поставки</string>
-    <string name="settings_downloads">Преземања на овој телефон</string>
     <string name="settings_sharing">Споделување</string>
     <string name="settings_torrents">Торенти</string>
     <string name="settings_computers">Компјутери</string>
     <string name="settings_appearance">Изглед</string>
-    <string name="settings_folders">Каде се зачувуваат датотеките</string>
     <string name="setting_received_folder">Датотеки од компјутери</string>
     <string name="setting_videos_folder">Видеа</string>
     <string name="setting_music_folder">Музика</string>
@@ -267,12 +263,10 @@
     <string name="folder_same_as_downloads">Исто како за преземања</string>
     <string name="setting_ask_folder">Прашај каде да се зачува секогаш</string>
     <string name="setting_ask_folder_summary">Изберете папка при додавање преземање</string>
-    <string name="folder_choose_title">Изберете папка</string>
     <string name="folder_choose_text">Изберете која било папка, на телефонот или на мемориската картичка, со избирачот на папки на Android.</string>
     <string name="folder_use_same">Исто како за преземања</string>
     <string name="folder_pick">Изберете папка</string>
     <string name="setting_schedule">Распоред</string>
-    <string name="schedule_any">Во кое било време</string>
     <string name="schedule_window">%1$s – %2$s</string>
     <string name="schedule_on">Преземајте само во овие часови</string>
     <string name="schedule_on_summary">Преземањата на овој телефон чекаат во овие часови (поевтин ноќен сообраќај, потивок телефон); датотеките од вашите компјутери не чекаат.</string>

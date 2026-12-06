@@ -17,7 +17,6 @@ import okhttp3.Request
 import okhttp3.Response
 import java.io.File
 import java.io.IOException
-import java.io.RandomAccessFile
 import java.nio.ByteBuffer
 import java.nio.channels.FileChannel
 import java.util.concurrent.atomic.AtomicLong
@@ -33,6 +32,9 @@ enum class Problem(val code: String, val retry: Boolean) {
     CHANGED("changed", true),
     /** A web page came where a file was asked for: a video's page, a sign-in, an expired link's notice. */
     WEB_PAGE("web-page", false),
+
+    /** Larger than the folder's format holds (a memory card formatted FAT32: 4 GB a file). */
+    TOO_BIG("too-big", false),
     ;
 
     companion object {
@@ -46,8 +48,8 @@ enum class Problem(val code: String, val retry: Boolean) {
     }
 }
 
-/** A download's progress while it runs (kept in memory, saved every few seconds). */
-data class Live(val done: Long, val size: Long, val speed: Long, val connections: Int)
+/** A download's progress while it runs (kept in memory, saved every few seconds); [finishing] while its file is put in place. */
+data class Live(val done: Long, val size: Long, val speed: Long, val connections: Int, val finishing: Boolean = false)
 
 /**
  * One download's transfer: several connections, each fetching a part of the file (byte
@@ -77,6 +79,19 @@ class Transfer(
     private class Changed : IOException("the file changed on the server")
     private class WebPage : IOException("a web page, not a file")
 
+    /** The phone's storage failed (the folder took no file), not the network. */
+    private class OnDisk(cause: IOException) : IOException(cause)
+
+    private inline fun <T> onDisk(block: () -> T): T = try {
+        block()
+    } catch (e: DownloadFiles.NoRoom) {
+        throw e
+    } catch (e: IOException) {
+        val m = e.message.orEmpty()
+        if (m.contains("ENOSPC") || m.contains("No space left", true)) throw DownloadFiles.NoRoom(false, m)
+        throw OnDisk(e)
+    }
+
     private val lock = Any()
     private lateinit var parts: MutableList<Segment>
     private val total = AtomicLong()
@@ -85,10 +100,11 @@ class Transfer(
         var item = start
         val dir = File(item.dir).apply { mkdirs() }
         var channel: FileChannel? = null
+        var part: DownloadFiles.Part? = null
         var first: Response? = null
         try {
             val known = Segments.decode(item.segments)
-            val resuming = item.resumable && known.isNotEmpty() && storage.partFile(dir, item.fileName).exists()
+            val resuming = item.resumable && known.isNotEmpty() && storage.partExists(item)
             if (resuming) {
                 parts = known.toMutableList()
             } else {
@@ -98,43 +114,55 @@ class Transfer(
                 first = res
                 item = named(item, res, dir)
                 parts = Segments.plan(item.size, if (item.resumable) connections else 1, item.resumable).toMutableList()
-                val part = storage.partFile(dir, item.fileName)
-                part.delete()
                 item = item.copy(segments = Segments.encode(parts), done = 0)
-                persist(item)
             }
-            val raf = RandomAccessFile(storage.partFile(dir, item.fileName), "rw")
-            if (!resuming && item.size > 0) runCatching { raf.setLength(item.size) }
-            channel = raf.channel
+            val opened = onDisk { storage.openPart(item, fresh = !resuming) }
+            item = opened.first
+            part = opened.second
+            if (!resuming || opened.first.partUri != start.partUri) persist(item)
+            channel = part.channel
+            // Room for the whole file, checked and set aside before a byte is written: a full
+            // phone says so now, never halfway with a broken file.
+            storage.reserve(item, part, item.size, Segments.done(parts))
             total.set(Segments.done(parts))
             item = pump(item, channel, first)
             first = null
             channel.force(true)
-            channel.close()
+            part.close()
+            part = null
             channel = null
             val done = Segments.done(parts)
             val size = if (item.size > 0) item.size else done
-            val saved = storage.finish(storage.partFile(dir, item.fileName), dir, item.fileName, item.treeUri, inUse(item.dir) - item.fileName.lowercase())
+            report(Live(done, size, 0, 0, finishing = true))
+            val saved = onDisk { storage.finish(item.copy(size = size), inUse(item.dir) - item.fileName.lowercase()) }
             Outcome.Done(
                 item.copy(
                     fileName = saved.name, size = size, done = size, segments = Segments.encode(parts),
                     contentUri = saved.uri.toString(), finishedAt = System.currentTimeMillis(),
-                    dir = saved.file?.parent ?: item.dir,
+                    dir = saved.file?.parent ?: item.dir, partUri = null, destDir = null,
                 ),
             )
         } catch (e: CancellationException) {
             throw e
         } catch (e: Changed) {
             // The file on the server is another one now: start it again from the beginning.
-            storage.partFile(dir, item.fileName).delete()
-            Outcome.Failed(Problem.CHANGED, item.copy(segments = "[]", done = 0, size = -1, validator = null))
+            runCatching { part?.close() }
+            part = null
+            channel = null
+            storage.deletePart(item)
+            Outcome.Failed(Problem.CHANGED, item.copy(segments = "[]", done = 0, size = -1, validator = null, partUri = null))
+        } catch (e: DownloadFiles.NoRoom) {
+            Outcome.Failed(if (e.tooBig) Problem.TOO_BIG else Problem.DISK_FULL, item)
+        } catch (e: OnDisk) {
+            Outcome.Failed(Problem.STORAGE, item)
         } catch (e: HttpProblem) {
             Outcome.Failed(Problem.ofStatus(e.status), item)
         } catch (e: WebPage) {
             Outcome.Failed(Problem.WEB_PAGE, item)
         } catch (e: IOException) {
             val full = e.message?.contains("ENOSPC") == true || e.message?.contains("No space left", true) == true
-            Outcome.Failed(if (full) Problem.DISK_FULL else Problem.NETWORK, item)
+            val big = e.message?.contains("EFBIG") == true || e.message?.contains("File too large", true) == true
+            Outcome.Failed(if (full) Problem.DISK_FULL else if (big) Problem.TOO_BIG else Problem.NETWORK, item)
         } catch (e: SecurityException) {
             Outcome.Failed(Problem.STORAGE, item)
         } finally {
@@ -147,8 +175,8 @@ class Transfer(
                         val snapshot = synchronized(lock) { parts.toList() }
                         runCatching { persist(item.copy(segments = Segments.encode(snapshot), done = Segments.done(snapshot))) }
                     }
-                    runCatching { ch.close() }
                 }
+                runCatching { part?.close() }
             }
         }
     }

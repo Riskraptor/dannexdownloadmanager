@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -42,6 +43,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import ke.co.kavangi.dannex.R
+import ke.co.kavangi.dannex.data.Duplicates
 import ke.co.kavangi.dannex.data.ShareTarget
 import ke.co.kavangi.dannex.data.VideoQuality
 import ke.co.kavangi.dannex.remote.ComputerState
@@ -174,7 +176,12 @@ fun QualityList(always: Boolean, onAlways: (Boolean) -> Unit, onPick: (VideoQual
 fun SentCard(sent: Sent) {
     val c = Ddm.colors
     val (icon, tint, text) = when (sent) {
-        is Sent.OnPhone -> Triple(Icons.Rounded.CheckCircle, c.good, stringResource(R.string.sent_phone))
+        is Sent.OnPhone -> Triple(
+            Icons.Rounded.CheckCircle, c.good,
+            stringResource(if (sent.existing) R.string.sent_phone_existing else R.string.sent_phone),
+        )
+        is Sent.NameTaken -> Triple(Icons.Rounded.HourglassTop, c.warn, stringResource(R.string.name_taken_title, sent.name))
+        is Sent.Skipped -> Triple(Icons.Rounded.CheckCircle, c.textSecondary, stringResource(R.string.name_taken_skipped, sent.name))
         is Sent.OnComputer -> Triple(
             Icons.Rounded.CheckCircle,
             c.good,
@@ -197,5 +204,52 @@ fun SentCard(sent: Sent) {
             ),
         )
         Text(text, style = MaterialTheme.typography.bodyLarge)
+    }
+}
+
+/**
+ * A name already in the download's folder (Settings → Saving → Same name: Ask): keep both (the
+ * new one numbered), replace the old file, or skip this download.
+ */
+@Composable
+fun NameTakenChoice(taken: Sent.NameTaken, onPick: (Duplicates) -> Unit) {
+    val c = Ddm.colors
+    Column(
+        Modifier.fillMaxWidth().padding(horizontal = 12.dp).clip(RoundedCornerShape(22.dp)).background(c.card)
+            .semantics(mergeDescendants = false) { liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite },
+    ) {
+        Text(
+            stringResource(R.string.name_taken_title, taken.name),
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 18.dp),
+            maxLines = 3,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            stringResource(R.string.name_taken_text, taken.folder),
+            style = MaterialTheme.typography.bodyMedium,
+            color = c.textSecondary,
+            modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 8.dp),
+        )
+        listOf(
+            Duplicates.RENAME to R.string.name_taken_keep_both,
+            Duplicates.REPLACE to R.string.name_taken_replace,
+            Duplicates.SKIP to R.string.name_taken_skip,
+        ).forEach { (d, label) ->
+            Text(
+                stringResource(label),
+                style = MaterialTheme.typography.titleSmall,
+                color = when (d) {
+                    Duplicates.RENAME -> c.accent
+                    Duplicates.REPLACE -> c.bad
+                    else -> c.text
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(role = Role.Button) { onPick(d) }
+                    .heightIn(min = 48.dp)
+                    .padding(horizontal = 20.dp, vertical = 14.dp),
+            )
+        }
     }
 }

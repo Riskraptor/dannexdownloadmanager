@@ -3,19 +3,21 @@ package ke.co.kavangi.dannex.ui.phone
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.InstallMobile
-import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Refresh
@@ -23,14 +25,21 @@ import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import ke.co.kavangi.dannex.R
 import ke.co.kavangi.dannex.core.Formats
 import ke.co.kavangi.dannex.data.DownloadState
+import ke.co.kavangi.dannex.downloads.Storage
 import ke.co.kavangi.dannex.naming.MediaKinds
 import ke.co.kavangi.dannex.ui.oneui.PillButton
 import ke.co.kavangi.dannex.ui.oneui.Sheet
@@ -92,7 +101,7 @@ fun ColumnScope.DownloadDetails(
         )
         Spacer(Modifier.height(12.dp))
         if (from != null) InfoLine(stringResource(R.string.info_sent_by), from)
-        InfoLine(stringResource(R.string.info_saved_in), savedIn(d.dir, d.treeUri))
+        if (d.state == DownloadState.DONE) SavedInMove(d, vm, context) else InfoLine(stringResource(R.string.info_saved_in), savedIn(d.dir, d.treeUri))
         if (from == null) InfoLine(stringResource(R.string.info_address), d.finalUrl ?: d.url)
         InfoLine(stringResource(R.string.info_added), DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(d.addedAt)))
         Spacer(Modifier.height(16.dp))
@@ -157,6 +166,45 @@ fun ColumnScope.DownloadDetails(
             SoftButton(stringResource(R.string.action_delete), Modifier.weight(1f), icon = Icons.Rounded.DeleteOutline, onClick = onRemove)
         }
     }
+}
+
+/**
+ * Where a finished file is, and Move: Android's folder picker, then the file copied there whole
+ * before the old one goes. The line says why when it stays.
+ */
+@Composable
+private fun SavedInMove(d: ke.co.kavangi.dannex.data.DownloadEntity, vm: PhoneViewModel, context: Context) {
+    var moving by remember(d.id) { mutableStateOf(false) }
+    var notMoved by remember(d.id) { mutableStateOf<Storage.NotMoved?>(null) }
+    val haptics = LocalHapticFeedback.current
+    val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        runCatching {
+            context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+        }
+        moving = true
+        notMoved = null
+        vm.move(d, uri.toString()) { why ->
+            moving = false
+            notMoved = why
+            haptics.performHapticFeedback(if (why == null) HapticFeedbackType.Confirm else HapticFeedbackType.Reject)
+        }
+    }
+    InfoLine(
+        stringResource(R.string.info_saved_in),
+        savedIn(d.dir, d.treeUri),
+        action = stringResource(if (moving) R.string.moving else R.string.action_move),
+        note = notMoved?.let {
+            stringResource(
+                when (it) {
+                    Storage.NotMoved.NO_ROOM -> R.string.move_no_room
+                    Storage.NotMoved.UNREACHABLE -> R.string.move_unreachable
+                    Storage.NotMoved.FAILED -> R.string.move_failed
+                },
+            )
+        },
+        onAction = if (moving) null else ({ pick.launch(null) }),
+    )
 }
 
 @Composable

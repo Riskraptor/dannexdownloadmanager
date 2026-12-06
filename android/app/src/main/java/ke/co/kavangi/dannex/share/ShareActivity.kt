@@ -25,6 +25,11 @@ import ke.co.kavangi.dannex.ui.theme.DdmTheme
  */
 class ShareActivity : ComponentActivity() {
 
+    /** Below Android 13: its screens in the language chosen in Settings → Appearance. */
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(ke.co.kavangi.dannex.core.AppLanguage.wrap(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -42,7 +47,7 @@ class ShareActivity : ComponentActivity() {
         }
         setContent {
             val settings by graph.settings.flow.collectAsStateWithLifecycle()
-            DdmTheme(settings.theme) {
+            DdmTheme(settings.theme, settings.accent, settings.motion, settings.compact) {
                 ShareScreen(payload = payload, onClose = { finish() }, openApp = ::openApp)
             }
         }

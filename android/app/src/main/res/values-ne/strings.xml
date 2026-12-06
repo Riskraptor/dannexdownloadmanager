@@ -240,8 +240,6 @@
     <string name="player_file_no_download">यो डाउनलोड कम्प्युटरमा DDM को सूचीमा अब छैन।</string>
     <string name="player_file_unreachable">कम्प्युटरसम्म अहिले पुग्न सकिएन। यो खुला छ कि छैन जाँच गरेर फेरि प्रयास गर्नुहोस्।</string>
     <string name="player_remote_error">कम्प्युटरले यो फाइल चलाउनका लागि पठाउन सक्दैन। त्यहाँ DDM अद्यावधिक गर्नुहोस्, वा पठाउनुहोस् → फोन प्रयोग गर्नुहोस्।</string>
-    <string name="player_back_10">−10 से</string>
-    <string name="player_forward_10">+10 से</string>
     <string name="player_brightness">उज्यालो</string>
     <string name="player_volume">आवाज</string>
     <string name="player_subtitles">उपशीर्षक</string>
@@ -254,12 +252,10 @@
     <string name="player_track">ट्र्याक %1$d</string>
     <string name="player_none_found">यो फाइलमा केही छैन</string>
     <string name="settings_title">सेटिङ</string>
-    <string name="settings_downloads">यो फोनमा डाउनलोडहरू</string>
     <string name="settings_sharing">साझेदारी</string>
     <string name="settings_torrents">टोरेन्टहरू</string>
     <string name="settings_computers">कम्प्युटरहरू</string>
     <string name="settings_appearance">देखावट</string>
-    <string name="settings_folders">फाइलहरू कहाँ जान्छन्</string>
     <string name="setting_received_folder">कम्प्युटरबाट आएका फाइलहरू</string>
     <string name="setting_videos_folder">भिडियो</string>
     <string name="setting_music_folder">सङ्गीत</string>
@@ -267,12 +263,10 @@
     <string name="folder_same_as_downloads">डाउनलोडकै जस्तै</string>
     <string name="setting_ask_folder">हरेक पटक कहाँ सुरक्षित गर्ने सोध्नुहोस्</string>
     <string name="setting_ask_folder_summary">डाउनलोड थप्दा फोल्डर छनौट गर्नुहोस्</string>
-    <string name="folder_choose_title">फोल्डर छनौट गर्नुहोस्</string>
     <string name="folder_choose_text">Android को फोल्डर चयनकर्ताबाट फोन वा मेमोरी कार्डमा जुनसुकै फोल्डर छान्नुहोस्।</string>
     <string name="folder_use_same">डाउनलोडकै जस्तै</string>
     <string name="folder_pick">फोल्डर छान्नुहोस्</string>
     <string name="setting_schedule">तालिका</string>
-    <string name="schedule_any">जुनसुकै समयमा</string>
     <string name="schedule_window">%1$s – %2$s</string>
     <string name="schedule_on">यी समयमा मात्र डाउनलोड गर्नुहोस्</string>
     <string name="schedule_on_summary">यो फोनमा डाउनलोडहरू यी समयसम्म पर्खन्छन् (रातको सस्तो डाटा, शान्त फोन); कम्प्युटरबाट आएका फाइलहरू पर्खँदैनन्।</string>

@@ -239,8 +239,6 @@
     <string name="player_file_no_download">การดาวน์โหลดนี้ไม่อยู่ในรายการของ DDM บนคอมพิวเตอร์แล้ว</string>
     <string name="player_file_unreachable">ไม่สามารถเชื่อมต่อกับคอมพิวเตอร์ได้ในขณะนี้ ตรวจสอบว่าเปิดเครื่องอยู่ แล้วลองอีกครั้ง</string>
     <string name="player_remote_error">คอมพิวเตอร์ส่งไฟล์นี้มาเล่นไม่ได้ อัปเดต DDM บนเครื่องนั้น หรือใช้ ส่งไป → โทรศัพท์</string>
-    <string name="player_back_10">−10 วินาที</string>
-    <string name="player_forward_10">+10 วินาที</string>
     <string name="player_brightness">ความสว่าง</string>
     <string name="player_volume">ระดับเสียง</string>
     <string name="player_subtitles">คำบรรยาย</string>
@@ -253,12 +251,10 @@
     <string name="player_track">แทร็ก %1$d</string>
     <string name="player_none_found">ไม่มีในไฟล์นี้</string>
     <string name="settings_title">การตั้งค่า</string>
-    <string name="settings_downloads">การดาวน์โหลดในโทรศัพท์นี้</string>
     <string name="settings_sharing">การแชร์</string>
     <string name="settings_torrents">ทอร์เรนต์</string>
     <string name="settings_computers">คอมพิวเตอร์</string>
     <string name="settings_appearance">รูปลักษณ์</string>
-    <string name="settings_folders">ตำแหน่งที่เก็บไฟล์</string>
     <string name="setting_received_folder">ไฟล์จากคอมพิวเตอร์</string>
     <string name="setting_videos_folder">วิดีโอ</string>
     <string name="setting_music_folder">เพลง</string>
@@ -266,12 +262,10 @@
     <string name="folder_same_as_downloads">เหมือนการดาวน์โหลด</string>
     <string name="setting_ask_folder">ถามตำแหน่งทุกครั้ง</string>
     <string name="setting_ask_folder_summary">เลือกโฟลเดอร์เมื่อเพิ่มการดาวน์โหลด</string>
-    <string name="folder_choose_title">เลือกโฟลเดอร์</string>
     <string name="folder_choose_text">เลือกโฟลเดอร์ใดก็ได้ในโทรศัพท์หรือการ์ดหน่วยความจำ ด้วยตัวเลือกโฟลเดอร์ของ Android</string>
     <string name="folder_use_same">เหมือนการดาวน์โหลด</string>
     <string name="folder_pick">เลือกโฟลเดอร์</string>
     <string name="setting_schedule">กำหนดเวลา</string>
-    <string name="schedule_any">ตลอดเวลา</string>
     <string name="schedule_window">%1$s – %2$s</string>
     <string name="schedule_on">ดาวน์โหลดเฉพาะในช่วงเวลานี้</string>
     <string name="schedule_on_summary">การดาวน์โหลดในโทรศัพท์นี้จะรอให้ถึงช่วงเวลาที่กำหนด (ค่าอินเทอร์เน็ตกลางคืนอาจถูกกว่า และโทรศัพท์เงียบขึ้น) ไฟล์จากคอมพิวเตอร์ของคุณจะไม่รอ</string>

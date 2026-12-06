@@ -37,8 +37,8 @@ class PlaybackService : MediaSessionService() {
             )
             .setHandleAudioBecomingNoisy(true)
             .setWakeMode(C.WAKE_MODE_NETWORK)
-            .setSeekBackIncrementMs(10_000)
-            .setSeekForwardIncrementMs(10_000)
+            .setSeekBackIncrementMs(PlayerPrefs.seekMs(graph.settings.flow.value))
+            .setSeekForwardIncrementMs(PlayerPrefs.seekMs(graph.settings.flow.value))
             // A torrent's pieces come in bursts: a little more ahead before playing on.
             .setLoadControl(
                 DefaultLoadControl.Builder()

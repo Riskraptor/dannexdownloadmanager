@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ke.co.kavangi.dannex.R
 import ke.co.kavangi.dannex.core.readAtMost
+import ke.co.kavangi.dannex.data.Duplicates
 import ke.co.kavangi.dannex.data.ShareTarget
 import ke.co.kavangi.dannex.data.VideoQuality
 import ke.co.kavangi.dannex.naming.Links
@@ -54,6 +55,7 @@ import ke.co.kavangi.dannex.ui.oneui.PillButton
 import ke.co.kavangi.dannex.ui.oneui.Sheet
 import ke.co.kavangi.dannex.ui.oneui.SoftButton
 import ke.co.kavangi.dannex.ui.rememberGraph
+import ke.co.kavangi.dannex.ui.share.NameTakenChoice
 import ke.co.kavangi.dannex.ui.share.QualityList
 import ke.co.kavangi.dannex.ui.share.SentCard
 import ke.co.kavangi.dannex.ui.share.TargetList
@@ -81,11 +83,13 @@ fun AddSheet(onDismiss: () -> Unit, openTorrent: (String) -> Unit, initialTarget
     var always by remember { mutableStateOf(false) }
     val sender = remember { Sender(g) }
 
-    // A link on the clipboard is what the person most likely came to add.
+    // A link on the clipboard is what the person most likely came to add (unless Settings →
+    // Clipboard and sharing says not to look, or not for its kind).
     LaunchedEffect(Unit) {
+        if (!settings.clipboardCatch) return@LaunchedEffect
         val clip = context.getSystemService(ClipboardManager::class.java)?.primaryClip
         val text = clip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString().orEmpty()
-        Links.pick(null, text, null)?.takeIf(::worthOffering)?.let { link = it }
+        Links.pick(null, text, null)?.takeIf { worthOffering(it, settings) }?.let { link = it }
     }
 
     // "Ask each time" (Settings → Folders): this download's folder, picked here.
@@ -122,12 +126,12 @@ fun AddSheet(onDismiss: () -> Unit, openTorrent: (String) -> Unit, initialTarget
         if (videoPage && target == ShareTarget.PHONE) computers.firstOrNull()?.let { target = it.caSha256 }
     }
 
-    fun go(quality: VideoQuality?) {
+    fun go(quality: VideoQuality?, duplicates: Duplicates? = null) {
         val payload = torrent?.let { Payload(torrent = it.second, torrentName = it.first) } ?: Payload(text = link)
         busy = true
         result = null
         scope.launch {
-            val r = if (target == ShareTarget.PHONE) sender.toPhone(payload, folder?.first)
+            val r = if (target == ShareTarget.PHONE) sender.toPhone(payload, folder?.first, duplicates)
             else sender.toComputer(target, payload, quality = quality?.wire ?: settings.videoQuality.wire.takeIf { it.isNotEmpty() })
             busy = false
             result = r
@@ -137,7 +141,7 @@ fun AddSheet(onDismiss: () -> Unit, openTorrent: (String) -> Unit, initialTarget
                     if (r.hash != null) openTorrent(r.hash)
                     onDismiss()
                 }
-                is Sent.OnComputer, is Sent.Waiting -> {
+                is Sent.OnComputer, is Sent.Waiting, is Sent.Skipped -> {
                     delay(1_200)
                     onDismiss()
                 }
@@ -237,7 +241,11 @@ fun AddSheet(onDismiss: () -> Unit, openTorrent: (String) -> Unit, initialTarget
             }
             result?.let {
                 Spacer(Modifier.height(12.dp))
-                SentCard(it)
+                if (it is Sent.NameTaken) {
+                    NameTakenChoice(it) { d -> if (d == Duplicates.SKIP) onDismiss() else go(null, d) }
+                } else {
+                    SentCard(it)
+                }
             }
         }
         Spacer(Modifier.height(16.dp))

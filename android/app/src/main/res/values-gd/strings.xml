@@ -242,8 +242,6 @@
     <string name="player_file_no_download">Chan eil an luchdadh a-nuas seo ann an liosta DDM air a’ choimpiutair tuilleadh.</string>
     <string name="player_file_unreachable">Chan urrainn ruigsinn don choimpiutair an-dràsta. Thoir sùil an Dèan cinnteach gu bheil e air, agus feuch a-rithist.</string>
     <string name="player_remote_error">Chan urrainn don choimpiutair am faidhle seo a chur airson a chluich. Ùraich DDM an sin, no cleachd Cuir gu → Fòn.</string>
-    <string name="player_back_10">−10 s</string>
-    <string name="player_forward_10">+10 s</string>
     <string name="player_brightness">Soilleireachd</string>
     <string name="player_volume">Fuaim</string>
     <string name="player_subtitles">Fo-tiotalan</string>
@@ -256,12 +254,10 @@
     <string name="player_track">Slighe %1$d</string>
     <string name="player_none_found">Chan eil gin san fhaidhle seo</string>
     <string name="settings_title">Roghainnean</string>
-    <string name="settings_downloads">Luchdaidhean-a-nuas air an fhòn</string>
     <string name="settings_sharing">Co-roinneadh</string>
     <string name="settings_torrents">Torrentan</string>
     <string name="settings_computers">Coimpiutairean</string>
     <string name="settings_appearance">Coltas</string>
-    <string name="settings_folders">Càite a theid faidhlichean</string>
     <string name="setting_received_folder">Faidhlichean o choimpiutairean</string>
     <string name="setting_videos_folder">Videothan</string>
     <string name="setting_music_folder">Ceòl</string>
@@ -269,12 +265,10 @@
     <string name="folder_same_as_downloads">Mar an luchdadh a-nuas</string>
     <string name="setting_ask_folder">Faighnich càite a sàbhalar gach turas</string>
     <string name="setting_ask_folder_summary">Tagh am pasgan nuair a chuireas tu luchdadh a-nuas ris</string>
-    <string name="folder_choose_title">Tagh pasgan</string>
     <string name="folder_choose_text">Tagh pasgan sam bith, air an fhòn no air cairt chuimhne, leis an taghadair phasgan aig Android.</string>
     <string name="folder_use_same">Mar an luchdadh a-nuas</string>
     <string name="folder_pick">Tagh pasgan</string>
     <string name="setting_schedule">Clàr-ama</string>
-    <string name="schedule_any">Aon uair sam bith</string>
     <string name="schedule_window">%1$s – %2$s</string>
     <string name="schedule_on">Luchdaich a-nuas eadar na h-uairean seo a-mhàin</string>
     <string name="schedule_on_summary">Feumaidh luchdadh a-nuas air an fhòn feitheamh airson nan uairean seo (dàta na h-oidhche nas saoire, fòn sàmhach); cha bhi feum air feitheamh airson faidhlichean o do choimpiutairean.</string>

@@ -240,8 +240,6 @@
     <string name="player_file_no_download">ይህ ውርድ በኮምፒውተሩ ላይ ባለው የDDM ዝርዝር ውስጥ የለም።</string>
     <string name="player_file_unreachable">ኮምፒውተሩ አሁን ሊገኝ አልቻለም። መብራቱን ያረጋግጡ፤ ከዚያ እንደገና ይሞክሩ።</string>
     <string name="player_remote_error">ኮምፒውተሩ ይህን ፋይል ለማጫወት መላክ አይችልም። እዚያ ያለውን DDM ያዘምኑ ወይም ላክ → ስልክ ይጠቀሙ።</string>
-    <string name="player_back_10">−10 ሰ</string>
-    <string name="player_forward_10">+10 ሰ</string>
     <string name="player_brightness">ብሩህነት</string>
     <string name="player_volume">ድምፅ</string>
     <string name="player_subtitles">ንዑስ ጽሑፎች</string>
@@ -254,12 +252,10 @@
     <string name="player_track">ትራክ %1$d</string>
     <string name="player_none_found">በዚህ ፋይል ውስጥ የለም</string>
     <string name="settings_title">ቅንብሮች</string>
-    <string name="settings_downloads">በዚህ ስልክ ላይ ያሉ ውርዶች</string>
     <string name="settings_sharing">ማጋራት</string>
     <string name="settings_torrents">ቶረንቶች</string>
     <string name="settings_computers">ኮምፒውተሮች</string>
     <string name="settings_appearance">መልክ</string>
-    <string name="settings_folders">ፋይሎች የሚቀመጡበት</string>
     <string name="setting_received_folder">ከኮምፒውተሮች የሚመጡ ፋይሎች</string>
     <string name="setting_videos_folder">ቪዲዮዎች</string>
     <string name="setting_music_folder">ሙዚቃ</string>
@@ -267,12 +263,10 @@
     <string name="folder_same_as_downloads">ከውርዶቹ ጋር ተመሳሳይ</string>
     <string name="setting_ask_folder">በእያንዳንዱ ጊዜ የት እንደሚቀመጥ ይጠይቁ</string>
     <string name="setting_ask_folder_summary">ውርድ ሲጨምሩ አቃፊውን ይምረጡ</string>
-    <string name="folder_choose_title">አቃፊ ይምረጡ</string>
     <string name="folder_choose_text">በአንድሮይድ የአቃፊ መምረጫ በኩል በስልኩ ወይም በማህደረ ትውስታ ካርድ ላይ ማንኛውንም አቃፊ ይምረጡ።</string>
     <string name="folder_use_same">ከውርዶቹ ጋር ተመሳሳይ</string>
     <string name="folder_pick">አቃፊ ይምረጡ</string>
     <string name="setting_schedule">መርሃ ግብር</string>
-    <string name="schedule_any">በማንኛውም ጊዜ</string>
     <string name="schedule_window">%1$s – %2$s</string>
     <string name="schedule_on">በእነዚህ ሰዓታት ውስጥ ብቻ ያውርዱ</string>
     <string name="schedule_on_summary">በዚህ ስልክ ላይ ያሉ ውርዶች በእነዚህ ሰዓታት ይጠብቃሉ (ርካሽ የሌሊት ዳታ፣ ጸጥ ያለ ስልክ)፤ ከኮምፒውተሮችዎ የሚመጡ ፋይሎች ግን አይጠብቁም።</string>

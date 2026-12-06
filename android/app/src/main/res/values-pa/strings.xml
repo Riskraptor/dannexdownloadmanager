@@ -240,8 +240,6 @@
     <string name="player_file_no_download">ਇਹ ਡਾਊਨਲੋਡ ਕੰਪਿਊਟਰ ਉੱਤੇ DDM ਦੀ ਸੂਚੀ ਵਿੱਚ ਹੁਣ ਨਹੀਂ ਹੈ।</string>
     <string name="player_file_unreachable">ਕੰਪਿਊਟਰ ਤੱਕ ਹੁਣ ਪਹੁੰਚ ਨਹੀਂ ਹੋ ਸਕਦੀ। ਜਾਂਚ ਕਰੋ ਕਿ ਉਹ ਚਾਲੂ ਹੈ, ਫਿਰ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
     <string name="player_remote_error">ਕੰਪਿਊਟਰ ਇਹ ਫ਼ਾਈਲ ਚਲਾਉਣ ਲਈ ਭੇਜ ਨਹੀਂ ਸਕਦਾ। ਉੱਥੇ DDM ਨੂੰ ਅੱਪਡੇਟ ਕਰੋ, ਜਾਂ ਭੇਜੋ → ਫ਼ੋਨ ਵਰਤੋ।</string>
-    <string name="player_back_10">−10 ਸਕਿੰਟ</string>
-    <string name="player_forward_10">+10 ਸਕਿੰਟ</string>
     <string name="player_brightness">ਚਮਕ</string>
     <string name="player_volume">ਆਵਾਜ਼</string>
     <string name="player_subtitles">ਸਬਟਾਈਟਲ</string>
@@ -254,12 +252,10 @@
     <string name="player_track">ਟ੍ਰੈਕ %1$d</string>
     <string name="player_none_found">ਇਸ ਫ਼ਾਈਲ ਵਿੱਚ ਕੁਝ ਨਹੀਂ</string>
     <string name="settings_title">ਸੈਟਿੰਗਾਂ</string>
-    <string name="settings_downloads">ਇਸ ਫ਼ੋਨ ਉੱਤੇ ਡਾਊਨਲੋਡ</string>
     <string name="settings_sharing">ਸਾਂਝਾਕਰਨ</string>
     <string name="settings_torrents">ਟੋਰੰਟ</string>
     <string name="settings_computers">ਕੰਪਿਊਟਰ</string>
     <string name="settings_appearance">ਦਿੱਖ</string>
-    <string name="settings_folders">ਫ਼ਾਈਲਾਂ ਕਿੱਥੇ ਜਾਂਦੀਆਂ ਹਨ</string>
     <string name="setting_received_folder">ਕੰਪਿਊਟਰਾਂ ਤੋਂ ਫ਼ਾਈਲਾਂ</string>
     <string name="setting_videos_folder">ਵੀਡੀਓ</string>
     <string name="setting_music_folder">ਸੰਗੀਤ</string>
@@ -267,12 +263,10 @@
     <string name="folder_same_as_downloads">ਡਾਊਨਲੋਡ ਵਾਂਗ ਹੀ</string>
     <string name="setting_ask_folder">ਹਰ ਵਾਰ ਪੁੱਛੋ ਕਿ ਸੇਵ ਕਿੱਥੇ ਕਰਨਾ ਹੈ</string>
     <string name="setting_ask_folder_summary">ਡਾਊਨਲੋਡ ਜੋੜਦੇ ਸਮੇਂ ਫੋਲਡਰ ਚੁਣੋ</string>
-    <string name="folder_choose_title">ਫੋਲਡਰ ਚੁਣੋ</string>
     <string name="folder_choose_text">ਐਂਡਰਾਇਡ ਦੇ ਫੋਲਡਰ ਚੋਣਕਾਰ ਨਾਲ ਫ਼ੋਨ ਜਾਂ ਮੈਮਰੀ ਕਾਰਡ ਉੱਤੇ ਕੋਈ ਵੀ ਫੋਲਡਰ ਚੁਣੋ।</string>
     <string name="folder_use_same">ਡਾਊਨਲੋਡ ਵਾਂਗ ਹੀ</string>
     <string name="folder_pick">ਫੋਲਡਰ ਚੁਣੋ</string>
     <string name="setting_schedule">ਸਮਾਂ-ਸੂਚੀ</string>
-    <string name="schedule_any">ਕਿਸੇ ਵੀ ਸਮੇਂ</string>
     <string name="schedule_window">%1$s – %2$s</string>
     <string name="schedule_on">ਸਿਰਫ਼ ਇਨ੍ਹਾਂ ਘੰਟਿਆਂ ਵਿੱਚ ਡਾਊਨਲੋਡ ਕਰੋ</string>
     <string name="schedule_on_summary">ਇਸ ਫ਼ੋਨ ਉੱਤੇ ਡਾਊਨਲੋਡ ਇਨ੍ਹਾਂ ਘੰਟਿਆਂ ਤੱਕ ਉਡੀਕ ਕਰਦੇ ਹਨ (ਰਾਤ ਦਾ ਸਸਤਾ ਡਾਟਾ, ਸ਼ਾਂਤ ਫ਼ੋਨ); ਕੰਪਿਊਟਰਾਂ ਤੋਂ ਆਉਣ ਵਾਲੀਆਂ ਫ਼ਾਈਲਾਂ ਉਡੀਕ ਨਹੀਂ ਕਰਦੀਆਂ।</string>

@@ -240,8 +240,6 @@
     <string name="player_file_no_download">این بارگیری دیگر در فهرست DDM روی رایانه نیست.</string>
     <string name="player_file_unreachable">در حال حاضر به رایانه دسترسی وجود ندارد. روشن بودن آن را بررسی کنید، سپس دوباره امتحان کنید.</string>
     <string name="player_remote_error">رایانه نمی‌تواند این فایل را برای پخش ارسال کند. DDM را روی آن به‌روز کنید یا از «ارسال به ← تلفن» استفاده کنید.</string>
-    <string name="player_back_10">�−10 ثانیه</string>
-    <string name="player_forward_10">+10 ثانیه</string>
     <string name="player_brightness">روشنایی</string>
     <string name="player_volume">صدا</string>
     <string name="player_subtitles">زیرنویس</string>
@@ -254,12 +252,10 @@
     <string name="player_track">مسیر %1$d</string>
     <string name="player_none_found">در این فایل موردی نیست</string>
     <string name="settings_title">تنظیمات</string>
-    <string name="settings_downloads">بارگیری‌ها در این تلفن</string>
     <string name="settings_sharing">اشتراک‌گذاری</string>
     <string name="settings_torrents">تورنت‌ها</string>
     <string name="settings_computers">رایانه‌ها</string>
     <string name="settings_appearance">ظاهر</string>
-    <string name="settings_folders">محل ذخیره فایل‌ها</string>
     <string name="setting_received_folder">فایل‌های رایانه‌ها</string>
     <string name="setting_videos_folder">ویدیوها</string>
     <string name="setting_music_folder">موسیقی</string>
@@ -267,12 +263,10 @@
     <string name="folder_same_as_downloads">همان پوشه بارگیری‌ها</string>
     <string name="setting_ask_folder">هر بار پرسیده شود که کجا ذخیره شود</string>
     <string name="setting_ask_folder_summary">هنگام افزودن بارگیری، پوشه را انتخاب کنید</string>
-    <string name="folder_choose_title">انتخاب پوشه</string>
     <string name="folder_choose_text">با انتخابگر پوشه اندروید، هر پوشه‌ای را در تلفن یا کارت حافظه انتخاب کنید.</string>
     <string name="folder_use_same">همان پوشه بارگیری‌ها</string>
     <string name="folder_pick">انتخاب پوشه</string>
     <string name="setting_schedule">زمان‌بندی</string>
-    <string name="schedule_any">در هر زمان</string>
     <string name="schedule_window">%1$s – %2$s</string>
     <string name="schedule_on">بارگیری فقط در این ساعت‌ها</string>
     <string name="schedule_on_summary">بارگیری‌ها در این تلفن تا رسیدن به این ساعت‌ها منتظر می‌مانند (داده‌های ارزان‌تر شبانه، تلفن آرام‌تر)؛ فایل‌های رایانه‌ها منتظر نمی‌مانند.</string>

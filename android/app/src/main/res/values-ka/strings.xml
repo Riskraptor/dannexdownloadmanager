@@ -240,8 +240,6 @@
     <string name="player_file_no_download">ეს ჩამოტვირთვა აღარ არის DDM-ის სიაში კომპიუტერზე.</string>
     <string name="player_file_unreachable">კომპიუტერი ახლა ვერ მიიწვდება. შეამოწმეთ, ჩართულია თუ არა, შემდეგ სცადეთ ხელახლა.</string>
     <string name="player_remote_error">კომპიუტერს ამ ფაილის დასაკრავად გაგზავნა არ შეუძლია. განაახლეთ DDM იქ ან გამოიყენეთ გაგზავნა → ტელეფონი.</string>
-    <string name="player_back_10">−10 წმ</string>
-    <string name="player_forward_10">+10 წმ</string>
     <string name="player_brightness">სიკაშკაშე</string>
     <string name="player_volume">ხმა</string>
     <string name="player_subtitles">სუბტიტრები</string>
@@ -254,12 +252,10 @@
     <string name="player_track">ტრეკი %1$d</string>
     <string name="player_none_found">ამ ფაილში არაფერია</string>
     <string name="settings_title">პარამეტრები</string>
-    <string name="settings_downloads">ჩამოტვირთვები ამ ტელეფონზე</string>
     <string name="settings_sharing">გაზიარება</string>
     <string name="settings_torrents">ტორენტები</string>
     <string name="settings_computers">კომპიუტერები</string>
     <string name="settings_appearance">გარეგნობა</string>
-    <string name="settings_folders">სად ინახება ფაილები</string>
     <string name="setting_received_folder">კომპიუტერებიდან მიღებული ფაილები</string>
     <string name="setting_videos_folder">ვიდეოები</string>
     <string name="setting_music_folder">მუსიკა</string>
@@ -267,12 +263,10 @@
     <string name="folder_same_as_downloads">ჩამოტვირთვების იგივე</string>
     <string name="setting_ask_folder">ყოველ ჯერზე კითხვა, სად შევინახო</string>
     <string name="setting_ask_folder_summary">საქაღალდის არჩევა ჩამოტვირთვის დამატებისას</string>
-    <string name="folder_choose_title">საქაღალდის არჩევა</string>
     <string name="folder_choose_text">აირჩიეთ ნებისმიერი საქაღალდე ტელეფონზე ან მეხსიერების ბარათზე, Android-ის საქაღალდის ამრჩევით.</string>
     <string name="folder_use_same">ჩამოტვირთვების იგივე</string>
     <string name="folder_pick">საქაღალდის არჩევა</string>
     <string name="setting_schedule">განრიგი</string>
-    <string name="schedule_any">ნებისმიერ დროს</string>
     <string name="schedule_window">%1$s – %2$s</string>
     <string name="schedule_on">ჩამოტვირთვა მხოლოდ ამ საათებში</string>
     <string name="schedule_on_summary">ამ ტელეფონზე ჩამოტვირთვები ამ საათებამდე ელოდება (იაფი ღამის ინტერნეტი, მშვიდი ტელეფონი); კომპიუტერებიდან მიღებული ფაილები არ ელოდება.</string>

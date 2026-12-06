@@ -1,6 +1,7 @@
 package ke.co.kavangi.dannex.ui.phone
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -8,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -21,6 +23,7 @@ import androidx.compose.material.icons.rounded.AudioFile
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Computer
 import androidx.compose.material.icons.rounded.Description
+import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Hub
 import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.Movie
@@ -42,6 +45,7 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -119,9 +123,19 @@ fun downloadLine(e: Entry.Download, fmt: Formats, problem: (String?) -> String):
         DownloadState.QUEUED -> (
             if (d.error != null) stringResource(R.string.status_retrying, problem(d.error)) else stringResource(R.string.status_queued)
             ) to null
-        DownloadState.WAITING -> stringResource(R.string.status_waiting_network) to c.warn
+        DownloadState.WAITING -> stringResource(
+            when (ke.co.kavangi.dannex.downloads.Hold.of(d.error)) {
+                ke.co.kavangi.dannex.downloads.Hold.WIFI -> R.string.status_waiting_wifi
+                ke.co.kavangi.dannex.downloads.Hold.ROAMING -> R.string.status_waiting_roaming
+                ke.co.kavangi.dannex.downloads.Hold.COMPUTER -> R.string.status_waiting_computer
+                ke.co.kavangi.dannex.downloads.Hold.SCHEDULE -> R.string.status_waiting_schedule
+                ke.co.kavangi.dannex.downloads.Hold.CHARGER -> R.string.status_waiting_charger
+                ke.co.kavangi.dannex.downloads.Hold.SPACE -> R.string.status_waiting_space
+                else -> R.string.status_waiting_network
+            },
+        ) to c.warn
         DownloadState.PAUSED -> listOfNotNull(
-            stringResource(R.string.status_paused),
+            stringResource(if (d.error == ke.co.kavangi.dannex.downloads.Receiving.CONFIRM) R.string.status_waits_save else R.string.status_paused),
             if (size > 0) fmt.percent(done, size) else null,
             if (size > 0) stringResource(R.string.done_of, fmt.size(done), fmt.size(size)) else null,
         ).joinToString(" · ") to null
@@ -145,6 +159,9 @@ private fun downloadReading(e: Entry.Download, fmt: Formats, problem: (String?) 
     return when (d.state) {
         DownloadState.RUNNING -> if (live == null) {
             Reading(stringResource(R.string.status_connecting), null, null, null)
+        } else if (live.finishing) {
+            // Moved to its folder (or numbered, or checked): a moment, said so.
+            Reading(stringResource(R.string.status_finishing), null, null, null)
         } else {
             val where = listOfNotNull(
                 if (size > 0) fmt.percent(done, size) else null,
@@ -197,9 +214,9 @@ private fun ReadingLine(r: Reading) {
     }
 }
 
-/** "Sent by Studio PC": a small plum label, the person's computer's colour. */
+/** "Sent by Studio PC" (and, while it comes, how: over Wi-Fi, direct, through the relay): a small plum label. */
 @Composable
-fun FromLabel(name: String) {
+fun FromLabel(name: String, via: String? = null) {
     val c = Ddm.colors
     Row(
         Modifier.clip(CircleShape).background(c.plumSoft).padding(start = 8.dp, end = 10.dp, top = 3.dp, bottom = 3.dp),
@@ -207,7 +224,10 @@ fun FromLabel(name: String) {
     ) {
         Icon(Icons.Rounded.Computer, contentDescription = null, tint = c.plum, modifier = Modifier.size(14.dp))
         Spacer(Modifier.width(5.dp))
-        Text(stringResource(R.string.sent_by, name), style = MaterialTheme.typography.labelSmall, color = c.plum, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(
+            stringResource(R.string.sent_by, name) + (via?.let { " · $it" } ?: ""),
+            style = MaterialTheme.typography.labelSmall, color = c.plum, maxLines = 1, overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
@@ -222,6 +242,7 @@ fun DownloadRow(
     problem: (String?) -> String,
     selected: Boolean,
     from: String?,
+    via: String? = null,
     onToggle: () -> Unit,
 ) {
     val d = e.d
@@ -243,13 +264,17 @@ fun DownloadRow(
                 )
             }
             ReadingLine(downloadReading(e, fmt, problem))
-            if (from != null) FromLabel(from)
+            if (from != null) FromLabel(from, via.takeIf { d.state == DownloadState.RUNNING })
         }
         Spacer(Modifier.width(4.dp))
         when (d.state) {
             DownloadState.RUNNING, DownloadState.QUEUED, DownloadState.WAITING ->
                 RowButton(Icons.Rounded.Pause, stringResource(R.string.action_pause), onClick = onToggle)
-            DownloadState.PAUSED -> RowButton(Icons.Rounded.PlayArrow, stringResource(R.string.action_resume), strong = true, onClick = onToggle)
+            DownloadState.PAUSED -> if (d.error == ke.co.kavangi.dannex.downloads.Receiving.CONFIRM) {
+                RowButton(Icons.Rounded.Download, stringResource(R.string.action_save), strong = true, onClick = onToggle)
+            } else {
+                RowButton(Icons.Rounded.PlayArrow, stringResource(R.string.action_resume), strong = true, onClick = onToggle)
+            }
             DownloadState.ERROR -> RowButton(Icons.Rounded.Refresh, stringResource(R.string.action_retry), tint = Ddm.colors.bad, onClick = onToggle)
             DownloadState.DONE -> Unit
         }
@@ -281,11 +306,11 @@ fun TorrentRow(e: Entry.Torrent, fmt: Formats, selected: Boolean, onToggle: () -
             Text(t.name, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
             if (t.phase != TorrentPhase.COMPLETE) {
                 CometProgress(
-                    progress = if (t.phase == TorrentPhase.METADATA || t.phase == TorrentPhase.CHECKING) null else t.progress,
+                    progress = if (t.phase == TorrentPhase.METADATA || t.phase == TorrentPhase.CHECKING || t.phase == TorrentPhase.MOVING) null else t.progress,
                     flow = when (t.phase) {
                         TorrentPhase.ERROR -> Flow.ERROR
                         TorrentPhase.SEEDING -> Flow.DONE
-                        TorrentPhase.DOWNLOADING, TorrentPhase.METADATA, TorrentPhase.CHECKING -> Flow.RUNNING
+                        TorrentPhase.DOWNLOADING, TorrentPhase.METADATA, TorrentPhase.CHECKING, TorrentPhase.MOVING -> Flow.RUNNING
                         TorrentPhase.WAITING_WIFI -> Flow.WAITING
                         else -> Flow.PAUSED
                     },
@@ -309,7 +334,7 @@ fun TorrentRow(e: Entry.Torrent, fmt: Formats, selected: Boolean, onToggle: () -
         Spacer(Modifier.width(4.dp))
         when (t.phase) {
             TorrentPhase.PAUSED, TorrentPhase.ERROR -> RowButton(Icons.Rounded.PlayArrow, stringResource(R.string.action_resume), strong = true, onClick = onToggle)
-            TorrentPhase.COMPLETE -> Unit
+            TorrentPhase.COMPLETE, TorrentPhase.MOVING -> Unit
             else -> RowButton(Icons.Rounded.Pause, stringResource(R.string.action_pause), onClick = onToggle)
         }
     }
@@ -326,6 +351,7 @@ fun phaseText(p: TorrentPhase): String = stringResource(
         TorrentPhase.PAUSED -> R.string.status_paused
         TorrentPhase.WAITING_WIFI -> R.string.status_waiting_wifi
         TorrentPhase.ERROR -> R.string.status_error
+        TorrentPhase.MOVING -> R.string.torrent_moving
     },
 )
 
@@ -355,10 +381,22 @@ fun RowButton(icon: ImageVector, label: String, strong: Boolean = false, tint: C
 
 /** A labelled value in a details sheet. */
 @Composable
-fun InfoLine(label: String, value: String) {
-    Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 6.dp)) {
-        Text(label, style = MaterialTheme.typography.labelMedium, color = Ddm.colors.textSecondary)
-        Spacer(Modifier.height(2.dp))
-        Text(value, style = MaterialTheme.typography.bodyMedium)
+fun InfoLine(label: String, value: String, action: String? = null, note: String? = null, onAction: (() -> Unit)? = null) {
+    // With an action the whole line is its button (a thumb's width tall), the action's word at its end.
+    val tap = if (action != null && onAction != null) Modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClickLabel = action, onClick = onAction) else Modifier
+    Row(tap.fillMaxWidth().padding(horizontal = 24.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(label, style = MaterialTheme.typography.labelMedium, color = Ddm.colors.textSecondary)
+            Spacer(Modifier.height(2.dp))
+            Text(value, style = MaterialTheme.typography.bodyMedium)
+            if (note != null) {
+                Spacer(Modifier.height(2.dp))
+                Text(note, style = MaterialTheme.typography.bodySmall, color = Ddm.colors.bad)
+            }
+        }
+        if (action != null && onAction != null) {
+            Spacer(Modifier.width(12.dp))
+            Text(action, style = MaterialTheme.typography.labelLarge, color = Ddm.colors.accent)
+        }
     }
 }

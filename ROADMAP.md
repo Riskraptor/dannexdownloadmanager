@@ -74,6 +74,21 @@ changes are in [CHANGELOG.md](CHANGELOG.md). Ideas and bug reports are welcome i
   with the memory at that moment; DDM stopped at once by Windows gets its report window; DDM
   carries on where a task couldn't get a thread, its work beside the window on a thread it keeps
 
+- ✅ Dannex for Android's Settings rebuilt: a search over every setting, eleven groups showing
+  their current values, rare settings under Advanced, export and import, reset with Undo, a
+  report for support with personal details taken out; 2.3's settings carried over
+- ✅ Saving on the phone end to end: Download/Dannex, the phone's folders by kind or a folder per
+  kind; a taken name asked about, numbered, replaced or skipped; a full phone said plainly and
+  waited out; Wi-Fi only, roaming, the charger, the schedule's days, a lower limit in set hours
+  and retries each a setting, the list saying which holds a download; files from computers
+  saved at once or waiting for Save; a finished file moved to another folder
+- ✅ Torrents, the player, notifications and the look on the phone set in Settings: limits,
+  seeding rules, port, encryption and DHT; starting speed, skip length, subtitles and languages;
+  notifications by kind; accents, compact rows, motion and the app's language
+- ✅ The phone's touch: swipe a download to pause or resume it, or off the list with Undo; pull
+  down on Computers or the Player tab to ask again; ticks under the finger; 48 dp targets for the filters; a
+  predictive back gesture
+
 ## Dannex 2.3.0
 
 ### Done

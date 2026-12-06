@@ -105,6 +105,18 @@ data class DownloadEntity(
     val retries: Int = 0,
     /** A file the computer put in its outbox for this phone: acknowledged once saved. */
     val outboxId: String? = null,
+    /**
+     * Where the finished file goes when its part is written elsewhere: Movies, Music, Pictures
+     * and Documents take only their own kinds of file on Android 11 and later, so a video's part
+     * is written in Download/Dannex and the finished file moved into Movies/Dannex.
+     */
+    val destDir: String? = null,
+    /** The part's document, written straight into a picked folder without a path (a memory card's). */
+    val partUri: String? = null,
+    /** It takes the place of a file of its name already in its folder (Replace was chosen). */
+    @ColumnInfo(defaultValue = "0") val replace: Boolean = false,
+    /** The folder inside its folder a computer sent it in ("Photos/2024"), kept on the phone. */
+    val subfolder: String? = null,
 )
 
 /** A torrent on the phone: what libtorrent needs to take it up again after a restart. */

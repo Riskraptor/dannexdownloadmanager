@@ -49,6 +49,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
@@ -58,6 +59,7 @@ import androidx.compose.ui.unit.dp
 import ke.co.kavangi.dannex.R
 import ke.co.kavangi.dannex.ui.theme.CardShape
 import ke.co.kavangi.dannex.ui.theme.Ddm
+import ke.co.kavangi.dannex.ui.theme.LocalCompact
 
 /** Cards and rows keep to a readable width on tablets and in landscape. */
 val Readable = Modifier.widthIn(max = 720.dp).fillMaxWidth()
@@ -67,7 +69,7 @@ val Readable = Modifier.widthIn(max = 720.dp).fillMaxWidth()
 fun Card(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     val c = Ddm.colors
     Column(
-        Readable.then(modifier).padding(horizontal = 12.dp, vertical = 6.dp)
+        Readable.then(modifier).padding(horizontal = 12.dp, vertical = if (LocalCompact.current) 4.dp else 6.dp)
             .clip(CardShape)
             .background(c.card)
             .then(if (c.dark) Modifier else Modifier.border(0.7.dp, c.divider, CardShape)),
@@ -150,13 +152,15 @@ fun OneRow(
     onClick: (() -> Unit)? = null,
 ) {
     val c = Ddm.colors
+    // Compact: less air round each row, never under a 48 dp target.
+    val compact = LocalCompact.current
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
     val bg by animateColorAsState(if (pressed) c.cardPressed else Color.Transparent, label = "row-press")
     Row(
         modifier
             .fillMaxWidth()
-            .heightIn(min = 60.dp)
+            .heightIn(min = if (compact) 52.dp else 60.dp)
             .background(bg)
             .then(
                 if (onClick != null || onLongClick != null) {
@@ -172,7 +176,7 @@ fun OneRow(
                     Modifier
                 },
             )
-            .padding(horizontal = 20.dp, vertical = 12.dp),
+            .padding(horizontal = 20.dp, vertical = if (compact) 7.dp else 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (leading != null) {
@@ -338,6 +342,8 @@ fun Skeleton(modifier: Modifier = Modifier) = SkeletonRow(modifier, bar = false)
 @Composable
 fun PillButton(text: String, modifier: Modifier = Modifier, enabled: Boolean = true, icon: ImageVector? = null, onClick: () -> Unit) {
     val c = Ddm.colors
+    // Compact: less air round each row, never under a 48 dp target.
+    val compact = LocalCompact.current
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
     val scale by animateFloatAsState(if (pressed) 0.96f else 1f, label = "pill-press")
@@ -382,23 +388,48 @@ fun SoftButton(text: String, modifier: Modifier = Modifier, enabled: Boolean = t
     }
 }
 
-/** A small round chip that filters a list. */
+/**
+ * A small round chip that filters a list: a 40 dp pill in a 48 dp tap area (the room above and
+ * below it takes the finger too), darker while pressed, a tick under the finger when chosen.
+ */
 @Composable
 fun FilterChip(text: String, selected: Boolean, onClick: () -> Unit) {
     val c = Ddm.colors
-    val bg by animateColorAsState(if (selected) c.accent else c.card, label = "chip")
-    val fg by animateColorAsState(if (selected) c.onAccent else c.text, label = "chip-text")
-    Text(
-        text,
-        style = MaterialTheme.typography.labelLarge,
-        color = fg,
-        modifier = Modifier
-            .clip(CircleShape)
-            .background(bg)
-            .then(if (selected) Modifier else Modifier.border(0.7.dp, c.divider, CircleShape))
-            .clickable(role = Role.Tab, onClick = onClick)
-            .semantics { contentDescription = text }
-            .heightIn(min = 40.dp)
-            .padding(horizontal = 16.dp, vertical = 10.dp),
+    val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
+    val source = remember { MutableInteractionSource() }
+    val pressed by source.collectIsPressedAsState()
+    val bg by animateColorAsState(
+        when {
+            selected -> c.accent
+            pressed -> c.cardPressed
+            else -> c.card
+        },
+        label = "chip",
     )
+    val fg by animateColorAsState(if (selected) c.onAccent else c.text, label = "chip-text")
+    Box(
+        Modifier
+            .heightIn(min = 48.dp)
+            .clickable(interactionSource = source, indication = null, role = Role.Tab) {
+                if (!selected) haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.SegmentTick)
+                onClick()
+            }
+            .semantics {
+                contentDescription = text
+                this.selected = selected
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text,
+            style = MaterialTheme.typography.labelLarge,
+            color = fg,
+            modifier = Modifier
+                .clip(CircleShape)
+                .background(bg)
+                .then(if (selected) Modifier else Modifier.border(0.7.dp, c.divider, CircleShape))
+                .heightIn(min = 40.dp)
+                .padding(horizontal = 16.dp, vertical = 10.dp),
+        )
+    }
 }

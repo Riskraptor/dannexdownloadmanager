@@ -241,8 +241,6 @@
     <string name="player_file_no_download">Esta descarga ya no está en la lista de DDM en la computadora.</string>
     <string name="player_file_unreachable">No se puede acceder a la computadora en este momento. Verifica que esté encendida e inténtalo de nuevo.</string>
     <string name="player_remote_error">La computadora no puede enviar este archivo para reproducirlo. Actualiza DDM allí o usa Enviar a → Teléfono.</string>
-    <string name="player_back_10">−10 s</string>
-    <string name="player_forward_10">+10 s</string>
     <string name="player_brightness">Brillo</string>
     <string name="player_volume">Volumen</string>
     <string name="player_subtitles">Subtítulos</string>
@@ -255,12 +253,10 @@
     <string name="player_track">Pista %1$d</string>
     <string name="player_none_found">Ninguna en este archivo</string>
     <string name="settings_title">Configuración</string>
-    <string name="settings_downloads">Descargas en este teléfono</string>
     <string name="settings_sharing">Compartir</string>
     <string name="settings_torrents">Torrents</string>
     <string name="settings_computers">Computadoras</string>
     <string name="settings_appearance">Apariencia</string>
-    <string name="settings_folders">Dónde se guardan los archivos</string>
     <string name="setting_received_folder">Archivos de las computadoras</string>
     <string name="setting_videos_folder">Videos</string>
     <string name="setting_music_folder">Música</string>
@@ -268,12 +264,10 @@
     <string name="folder_same_as_downloads">Igual que las descargas</string>
     <string name="setting_ask_folder">Preguntar dónde guardar cada vez</string>
     <string name="setting_ask_folder_summary">Elige la carpeta al agregar una descarga</string>
-    <string name="folder_choose_title">Elige una carpeta</string>
     <string name="folder_choose_text">Elige cualquier carpeta, en el teléfono o en una tarjeta de memoria, con el selector de carpetas de Android.</string>
     <string name="folder_use_same">Igual que las descargas</string>
     <string name="folder_pick">Elegir una carpeta</string>
     <string name="setting_schedule">Horario</string>
-    <string name="schedule_any">En cualquier momento</string>
     <string name="schedule_window">%1$s – %2$s</string>
     <string name="schedule_on">Descargar solo en este horario</string>
     <string name="schedule_on_summary">Las descargas en este teléfono esperan a este horario (datos nocturnos más baratos, un teléfono silencioso); los archivos de tus computadoras no esperan.</string>

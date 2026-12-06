@@ -13,6 +13,7 @@ import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -52,6 +53,11 @@ import java.util.Locale
 @androidx.annotation.OptIn(UnstableApi::class)
 class PlayerActivity : ComponentActivity() {
 
+    /** Below Android 13: its screens in the language chosen in Settings → Appearance. */
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(ke.co.kavangi.dannex.core.AppLanguage.wrap(newBase))
+    }
+
     private var future: ListenableFuture<MediaController>? = null
     private var controller by mutableStateOf<MediaController?>(null)
     private var inPip by mutableStateOf(false)
@@ -85,7 +91,8 @@ class PlayerActivity : ComponentActivity() {
         decidedFor = savedInstanceState?.getString(STATE_DECIDED)
         requestedOrientation = Turning.requested(turn)
         setContent {
-            DdmTheme(ThemeChoice.DARK) {
+            val look by graph.settings.flow.collectAsState()
+            DdmTheme(ThemeChoice.DARK, look.accent, look.motion) {
                 PlayerScreen(
                     controller = controller,
                     playing = current,
@@ -200,7 +207,10 @@ class PlayerActivity : ComponentActivity() {
                 .setMediaMetadata(MediaMetadata.Builder().setTitle(p.title).setDisplayTitle(p.title).build())
                 .setSubtitleConfigurations(subtitlesOf(p, s.subtitleLanguage.ifEmpty { Locale.getDefault().language }))
                 .build()
+            // Settings → Player: the sound's and the subtitles' languages chosen first, the speed it starts at.
+            c.trackSelectionParameters = PlayerPrefs.tracks(c.trackSelectionParameters, s, Locale.getDefault().language)
             c.setMediaItem(item, resumeAt)
+            c.setPlaybackSpeed(PlayerPrefs.speed(s))
             c.prepare()
             c.play()
         }

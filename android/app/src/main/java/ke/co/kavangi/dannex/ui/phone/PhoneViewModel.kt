@@ -16,17 +16,27 @@ import ke.co.kavangi.dannex.player.PlayerActivity
 import ke.co.kavangi.dannex.torrent.TorrentPhase
 import ke.co.kavangi.dannex.torrent.TorrentView
 import ke.co.kavangi.dannex.ui.launchIo
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import java.io.File
 
 /** One line of the Phone list: a download or a torrent. */
 sealed interface Entry {
     val key: String
     val addedAt: Long
+
+    /** Its name as the list shows it. */
+    val title: String get() = when (this) {
+        is Download -> d.fileName
+        is Torrent -> t.name
+    }
 
     data class Download(val d: DownloadEntity, val live: Live?) : Entry {
         override val key get() = "d${d.id}"
@@ -78,6 +88,15 @@ private fun kindOf(e: Entry): MediaKinds.Kind? = when (e) {
 /** The list's rows, in order, as they were when a selection began (and the filter they were under). */
 private data class Frozen(val filter: Filter, val keys: List<String>)
 
+/**
+ * A row swiped away: off the list at once, removed for good when its Undo's time is over ([job]
+ * null once that is asked, until the row has left the lists). It was paused meanwhile if it ran.
+ */
+private data class Leaving(val entry: Entry, val wasRunning: Boolean, val job: Job?)
+
+/** How long a row swiped away can still come back (a little longer than its message shows). */
+internal const val UNDO_MS = 6_500L
+
 class PhoneViewModel(private val g: Graph) : ViewModel() {
     val filter = MutableStateFlow(Filter.ALL)
     val selected = MutableStateFlow<Set<String>>(emptySet())
@@ -89,14 +108,20 @@ class PhoneViewModel(private val g: Graph) : ViewModel() {
      */
     private val frozen = MutableStateFlow<Frozen?>(null)
 
+    private val leaving = MutableStateFlow<Map<String, Leaving>>(emptyMap())
+
     val ui: StateFlow<PhoneUi> = combine(
         g.downloads.read, g.downloads.live, combine(g.torrents.torrents, g.torrents.listed) { t, l -> t to l },
-        combine(filter, frozen) { f, z -> f to z },
+        combine(filter, frozen, leaving) { f, z, l -> Triple(f, z, l) },
         combine(g.network.state, g.network.batterySaver, g.settings.flow) { n, saver, s -> Triple(n, saver, s) },
-    ) { read, live, (torrents, listed), (f, fz), (net, saver, s) ->
+    ) { read, live, (torrents, listed), (f, fz, gone), (net, saver, s) ->
         val items = read.orEmpty()
-        val all: List<Entry> = (items.map { Entry.Download(it, live[it.id]) } + torrents.map { Entry.Torrent(it) })
+        val every: List<Entry> = (items.map { Entry.Download(it, live[it.id]) } + torrents.map { Entry.Torrent(it) })
             .sortedByDescending { it.addedAt }
+        // Rows swiped away stay out; once removed and gone from the lists, they are forgotten.
+        val present = every.mapTo(HashSet()) { it.key }
+        gone.filter { (k, l) -> l.job == null && k !in present }.keys.takeIf { it.isNotEmpty() }?.let { done -> leaving.update { it - done } }
+        val all = every.filter { it.key !in gone }
         val shown = all.filter { e ->
             when (f) {
                 Filter.ALL -> true
@@ -181,9 +206,57 @@ class PhoneViewModel(private val g: Graph) : ViewModel() {
         is Entry.Torrent -> g.torrents.resume(e.t.hash)
     }
 
+    /** What a row's own button does: pause what runs or waits; resume (save, retry) what doesn't. */
+    fun toggleRun(e: Entry) {
+        when (e) {
+            is Entry.Download -> if (e.d.state == DownloadState.PAUSED || e.d.state == DownloadState.ERROR) resume(e) else pause(e)
+            is Entry.Torrent -> if (e.t.phase == TorrentPhase.PAUSED || e.t.phase == TorrentPhase.ERROR) resume(e) else pause(e)
+        }
+    }
+
     fun remove(e: Entry, deleteFile: Boolean) = when (e) {
         is Entry.Download -> g.downloads.remove(e.d.id, deleteFile)
         is Entry.Torrent -> g.torrents.remove(e.t.hash, deleteFile)
+    }
+
+    /**
+     * [e] swiped away: off the list now (paused if it ran), removed for good (its file kept) after
+     * [UNDO_MS] unless [undoSwipe] brings it back. One Undo at a time: a row swiped away before
+     * goes for good now.
+     */
+    fun swipeAway(e: Entry) {
+        leaving.value.filterValues { it.job != null }.keys.forEach(::settle)
+        val ran = when (e) {
+            is Entry.Download -> e.d.state == DownloadState.RUNNING || e.d.state == DownloadState.QUEUED || e.d.state == DownloadState.WAITING
+            is Entry.Torrent -> e.t.active && !e.finished
+        }
+        if (ran) pause(e)
+        val job = viewModelScope.launch {
+            delay(UNDO_MS)
+            settle(e.key)
+        }
+        leaving.update { it + (e.key to Leaving(e, ran, job)) }
+    }
+
+    /** Bring back the row swiped away as [key], as it was (running again if it ran). */
+    fun undoSwipe(key: String) {
+        val l = leaving.value[key]?.takeIf { it.job != null } ?: return
+        l.job?.cancel()
+        leaving.update { it - key }
+        if (l.wasRunning) resume(l.entry)
+    }
+
+    /** Remove the row swiped away as [key] for good (it stays hidden until it has left the lists). */
+    private fun settle(key: String) {
+        val l = leaving.value[key]?.takeIf { it.job != null } ?: return
+        l.job?.cancel()
+        leaving.update { it + (key to l.copy(job = null)) }
+        remove(l.entry, deleteFile = false)
+    }
+
+    /** Leaving the screen ends the Undo: what was swiped away goes now. */
+    override fun onCleared() {
+        leaving.value.filterValues { it.job != null }.keys.forEach(::settle)
     }
 
     fun forSelection(f: (Entry) -> Unit) {
@@ -234,6 +307,11 @@ class PhoneViewModel(private val g: Graph) : ViewModel() {
                 .putExtra(ke.co.kavangi.dannex.MainActivity.EXTRA_TORRENT, hash)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
         )
+    }
+
+    /** Finished download [d]'s file moved into the folder [tree]; [done] hears why not (null: it moved). */
+    fun move(d: DownloadEntity, tree: String, done: (ke.co.kavangi.dannex.downloads.Storage.NotMoved?) -> Unit) = viewModelScope.launch {
+        done(g.downloads.move(d.id, tree))
     }
 
     fun share(context: Context, d: DownloadEntity) {

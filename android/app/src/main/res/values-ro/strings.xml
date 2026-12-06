@@ -241,8 +241,6 @@
     <string name="player_file_no_download">Această descărcare nu mai apare în lista DDM de pe computer.</string>
     <string name="player_file_unreachable">Computerul nu poate fi contactat acum. Verificați dacă este pornit, apoi încercați din nou.</string>
     <string name="player_remote_error">Computerul nu poate trimite acest fișier pentru redare. Actualizați DDM de acolo sau folosiți Trimitere la → Telefon.</string>
-    <string name="player_back_10">−10 s</string>
-    <string name="player_forward_10">+10 s</string>
     <string name="player_brightness">Luminozitate</string>
     <string name="player_volume">Volum</string>
     <string name="player_subtitles">Subtitrări</string>
@@ -255,12 +253,10 @@
     <string name="player_track">Pista %1$d</string>
     <string name="player_none_found">Niciuna în acest fișier</string>
     <string name="settings_title">Setări</string>
-    <string name="settings_downloads">Descărcări pe acest telefon</string>
     <string name="settings_sharing">Partajare</string>
     <string name="settings_torrents">Torrente</string>
     <string name="settings_computers">Calculatoare</string>
     <string name="settings_appearance">Aspect</string>
-    <string name="settings_folders">Unde se salvează fișierele</string>
     <string name="setting_received_folder">Fișiere de la calculatoare</string>
     <string name="setting_videos_folder">Videoclipuri</string>
     <string name="setting_music_folder">Muzică</string>
@@ -268,12 +264,10 @@
     <string name="folder_same_as_downloads">Același cu descărcările</string>
     <string name="setting_ask_folder">Întrebare la fiecare descărcare</string>
     <string name="setting_ask_folder_summary">Alegeți folderul când adăugați o descărcare</string>
-    <string name="folder_choose_title">Alegeți un folder</string>
     <string name="folder_choose_text">Alegeți orice folder, pe telefon sau pe un card de memorie, cu selectorul de foldere al Android.</string>
     <string name="folder_use_same">Același cu descărcările</string>
     <string name="folder_pick">Alegeți un folder</string>
     <string name="setting_schedule">Program</string>
-    <string name="schedule_any">Oricând</string>
     <string name="schedule_window">%1$s – %2$s</string>
     <string name="schedule_on">Descărcare doar în acest interval orar</string>
     <string name="schedule_on_summary">Descărcările de pe acest telefon așteaptă acest interval (trafic de noapte mai ieftin, telefon liniștit); fișierele de la calculatoare nu așteaptă.</string>

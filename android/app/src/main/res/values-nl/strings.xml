@@ -240,8 +240,6 @@
     <string name="player_file_no_download">Deze download staat niet meer in de lijst van DDM op de computer.</string>
     <string name="player_file_unreachable">De computer is nu niet bereikbaar. Controleer of hij aan staat en probeer het opnieuw.</string>
     <string name="player_remote_error">De computer kan dit bestand niet verzenden om af te spelen. Werk DDM daar bij of gebruik Verzenden naar → Telefoon.</string>
-    <string name="player_back_10">−10 s</string>
-    <string name="player_forward_10">+10 s</string>
     <string name="player_brightness">Helderheid</string>
     <string name="player_volume">Volume</string>
     <string name="player_subtitles">Ondertitels</string>
@@ -254,12 +252,10 @@
     <string name="player_track">Spoor %1$d</string>
     <string name="player_none_found">Niets in dit bestand</string>
     <string name="settings_title">Instellingen</string>
-    <string name="settings_downloads">Downloads op deze telefoon</string>
     <string name="settings_sharing">Delen</string>
     <string name="settings_torrents">Torrents</string>
     <string name="settings_computers">Computers</string>
     <string name="settings_appearance">Weergave</string>
-    <string name="settings_folders">Waar bestanden worden opgeslagen</string>
     <string name="setting_received_folder">Bestanden van computers</string>
     <string name="setting_videos_folder">Video\'s</string>
     <string name="setting_music_folder">Muziek</string>
@@ -267,12 +263,10 @@
     <string name="folder_same_as_downloads">Zelfde als downloads</string>
     <string name="setting_ask_folder">Elke keer vragen waar op te slaan</string>
     <string name="setting_ask_folder_summary">Kies de map wanneer u een download toevoegt</string>
-    <string name="folder_choose_title">Map kiezen</string>
     <string name="folder_choose_text">Kies een willekeurige map, op de telefoon of een geheugenkaart, met de mapkiezer van Android.</string>
     <string name="folder_use_same">Zelfde als downloads</string>
     <string name="folder_pick">Map kiezen</string>
     <string name="setting_schedule">Planning</string>
-    <string name="schedule_any">Altijd</string>
     <string name="schedule_window">%1$s – %2$s</string>
     <string name="schedule_on">Alleen downloaden binnen deze uren</string>
     <string name="schedule_on_summary">Downloads op deze telefoon wachten op deze uren (goedkopere nachtdata, een stille telefoon); bestanden van uw computers wachten niet.</string>

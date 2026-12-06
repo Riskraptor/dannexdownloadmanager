@@ -17,6 +17,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BatterySaver
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -99,7 +101,17 @@ fun PhoneScreen(
     val ui by vm.ui.collectAsStateWithLifecycle()
     val selected by vm.selected.collectAsStateWithLifecycle()
     val computers by g.computers.list.collectAsStateWithLifecycle()
+    val computerStates by g.computers.states.collectAsStateWithLifecycle()
     val settings by g.settings.flow.collectAsStateWithLifecycle()
+    val viaHome = stringResource(R.string.via_home)
+    val viaDirect = stringResource(R.string.via_direct)
+    val viaRelay = stringResource(R.string.via_relay)
+    fun viaOf(id: String?): String? = when (id?.let { computerStates[it] }?.via) {
+        ke.co.kavangi.dannex.remote.Via.HOME -> viaHome
+        ke.co.kavangi.dannex.remote.Via.ANYWHERE_DIRECT -> viaDirect
+        ke.co.kavangi.dannex.remote.Via.ANYWHERE_RELAYED -> viaRelay
+        null -> null
+    }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     // Pairing skipped at the first start: a card to come back to it (not for a moment while the
     // computers are read: settled).
@@ -110,6 +122,8 @@ fun PhoneScreen(
     var details by rememberSaveable { mutableStateOf<Long?>(null) }
     var removing by remember { mutableStateOf<List<Entry>?>(null) }
     var menu by remember { mutableStateOf(false) }
+    val snacks = ke.co.kavangi.dannex.ui.oneui.rememberSnackState()
+    val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
     val selecting = selected.isNotEmpty()
     // While rows are ticked, nothing new comes in above them: the notices wait for the
     // selection to close (the rows themselves are held by the view model).
@@ -237,7 +251,7 @@ fun PhoneScreen(
             if (ui.all > 0) {
                 item(key = "filters") {
                     Row(
-                        Readable.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
+                        Readable.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         FilterChip(stringResource(R.string.filter_all), ui.filter == Filter.ALL) { vm.filter.value = Filter.ALL }
@@ -295,6 +309,17 @@ fun PhoneScreen(
             itemsIndexed(group, key = { _, e -> e.key }, contentType = { _, e -> e::class }) { i, e ->
                 val isSelected = e.key in selected
                 CardSegment(i, group.size, Modifier.animateItem()) {
+                    // Swiped toward the end: its own button's action; toward the start: off the list, with Undo.
+                    val removedText = stringResource(R.string.swipe_removed, e.title)
+                    val undo = stringResource(R.string.action_undo)
+                    ke.co.kavangi.dannex.ui.oneui.SwipeRow(
+                        toEnd = swipeToEnd(e) { vm.toggleRun(e) },
+                        toStart = ke.co.kavangi.dannex.ui.oneui.SwipeAction(stringResource(R.string.action_remove), Icons.Rounded.DeleteOutline, Ddm.colors.bad, leaves = true) {
+                            vm.swipeAway(e)
+                            snacks.show(removedText, undo) { vm.undoSwipe(e.key) }
+                        },
+                        enabled = !selecting,
+                    ) {
                     Box(
                         Modifier
                             .fillMaxWidth()
@@ -309,7 +334,10 @@ fun PhoneScreen(
                                         is Entry.Torrent -> openTorrent(e.t.hash)
                                     }
                                 },
-                                onLongClick = { vm.toggle(e.key) },
+                                onLongClick = {
+                                    haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+                                    vm.toggle(e.key)
+                                },
                             )
                             .padding(start = 18.dp, end = 8.dp, top = 12.dp, bottom = 12.dp),
                     ) {
@@ -317,16 +345,11 @@ fun PhoneScreen(
                             is Entry.Download -> DownloadRow(
                                 e, fmt, vm::problemText, isSelected,
                                 from = e.d.computerId?.let { id -> computers.firstOrNull { it.caSha256 == id }?.name },
-                            ) {
-                                when (e.d.state) {
-                                    DownloadState.PAUSED, DownloadState.ERROR -> vm.resume(e)
-                                    else -> vm.pause(e)
-                                }
-                            }
-                            is Entry.Torrent -> TorrentRow(e, fmt, isSelected) {
-                                if (e.t.phase == TorrentPhase.PAUSED || e.t.phase == TorrentPhase.ERROR) vm.resume(e) else vm.pause(e)
-                            }
+                                via = viaOf(e.d.computerId),
+                            ) { vm.toggleRun(e) }
+                            is Entry.Torrent -> TorrentRow(e, fmt, isSelected) { vm.toggleRun(e) }
                         }
+                    }
                     }
                 }
             }
@@ -349,6 +372,7 @@ fun PhoneScreen(
                 ),
             )
         }
+        ke.co.kavangi.dannex.ui.oneui.SnackHost(snacks, Modifier.align(Alignment.BottomCenter), above = ke.co.kavangi.dannex.ui.oneui.FloatingBarActionSpace - 12.dp)
     }
 
     if (wide && shown != null) {
@@ -447,6 +471,28 @@ internal fun byDay(entries: List<Entry>, now: Long = System.currentTimeMillis())
             else -> 2
         }
     }.toSortedMap().map { it.key to it.value }
+}
+
+/** What a row does swiped toward the end: what its own button does (pause, resume, save, retry), if anything. */
+@Composable
+private fun swipeToEnd(e: Entry, act: () -> Unit): ke.co.kavangi.dannex.ui.oneui.SwipeAction? {
+    val c = Ddm.colors
+    fun of(label: Int, icon: androidx.compose.ui.graphics.vector.ImageVector, color: Color) = Triple(label, icon, color)
+    val look = when (e) {
+        is Entry.Download -> when (e.d.state) {
+            DownloadState.RUNNING, DownloadState.QUEUED, DownloadState.WAITING -> of(R.string.action_pause, Icons.Rounded.Pause, c.accent)
+            DownloadState.PAUSED -> if (e.d.error == ke.co.kavangi.dannex.downloads.Receiving.CONFIRM) of(R.string.action_save, androidx.compose.material.icons.Icons.Rounded.Download, c.accent)
+            else of(R.string.action_resume, Icons.Rounded.PlayArrow, c.good)
+            DownloadState.ERROR -> of(R.string.action_retry, androidx.compose.material.icons.Icons.Rounded.Refresh, c.accent)
+            DownloadState.DONE -> null
+        }
+        is Entry.Torrent -> when (e.t.phase) {
+            TorrentPhase.PAUSED, TorrentPhase.ERROR -> of(R.string.action_resume, Icons.Rounded.PlayArrow, c.good)
+            TorrentPhase.COMPLETE, TorrentPhase.MOVING -> null
+            else -> of(R.string.action_pause, Icons.Rounded.Pause, c.accent)
+        }
+    } ?: return null
+    return ke.co.kavangi.dannex.ui.oneui.SwipeAction(stringResource(look.first), look.second, look.third, onSwipe = act)
 }
 
 /**

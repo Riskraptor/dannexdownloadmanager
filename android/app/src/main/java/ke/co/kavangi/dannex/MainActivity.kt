@@ -23,6 +23,11 @@ class MainActivity : ComponentActivity() {
 
     private var opening by mutableStateOf<Opening?>(null)
 
+    /** Below Android 13: its screens in the language chosen in Settings → Appearance. */
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(ke.co.kavangi.dannex.core.AppLanguage.wrap(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         opening = Opening.of(intent)
@@ -40,7 +45,7 @@ class MainActivity : ComponentActivity() {
                 else SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
                 enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
             }
-            DdmTheme(settings.theme) {
+            DdmTheme(settings.theme, settings.accent, settings.motion, settings.compact) {
                 AppNav(opening = opening, onOpened = { opening = null })
             }
         }

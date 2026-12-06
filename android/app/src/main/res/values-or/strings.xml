@@ -240,8 +240,6 @@
     <string name="player_file_no_download">ଏହି ଡାଉନଲୋଡ୍ ଆଉ କମ୍ପ୍ୟୁଟର୍‌ରେ DDM୍‌ର ତାଲିକାରେ ନାହିଁ।</string>
     <string name="player_file_unreachable">ଏବେ କମ୍ପ୍ୟୁଟର୍‌ ସହ ସଂଯୋଗ ହୋଇପାରିବ ନାହିଁ। ଏହା ଚାଲୁ ଅଛି କି ଯାଞ୍ଚ କରି ପୁନର୍ବାର ଚେଷ୍ଟା କରନ୍ତୁ।</string>
     <string name="player_remote_error">କମ୍ପ୍ୟୁଟର୍ ଏହି ଫାଇଲ୍ ଚଲାଇବା ପାଇଁ ପଠାଇ ପାରିବ ନାହିଁ। ସେଠାରେ DDM ଅଦ୍ୟତନ କରନ୍ତୁ, କିମ୍ବା ପଠାନ୍ତୁ → ଫୋନ୍ ବ୍ୟବହାର କରନ୍ତୁ।</string>
-    <string name="player_back_10">−10 ସେ</string>
-    <string name="player_forward_10">+10 ସେ</string>
     <string name="player_brightness">ଉଜ୍ଜ୍ବଳତା</string>
     <string name="player_volume">ଭଲ୍ୟୁମ୍</string>
     <string name="player_subtitles">ସବ୍‌ଟାଇଟଲ୍</string>
@@ -254,12 +252,10 @@
     <string name="player_track">ଟ୍ରାକ୍ %1$d</string>
     <string name="player_none_found">ଏହି ଫାଇଲରେ କିଛି ନାହିଁ</string>
     <string name="settings_title">ସେଟିଂସ୍</string>
-    <string name="settings_downloads">ଏହି ଫୋନ୍‌ରେ ଡାଉନଲୋଡ୍</string>
     <string name="settings_sharing">ଶେୟାର୍</string>
     <string name="settings_torrents">ଟରେଣ୍ଟ୍</string>
     <string name="settings_computers">କମ୍ପ୍ୟୁଟର୍</string>
     <string name="settings_appearance">ଦୃଶ୍ୟ</string>
-    <string name="settings_folders">ଫାଇଲ୍ କେଉଁଠି ଯାଏ</string>
     <string name="setting_received_folder">କମ୍ପ୍ୟୁଟରରୁ ଫାଇଲ୍</string>
     <string name="setting_videos_folder">ଭିଡିଓ</string>
     <string name="setting_music_folder">ସଙ୍ଗୀତ</string>
@@ -267,12 +263,10 @@
     <string name="folder_same_as_downloads">ଡାଉନଲୋଡ୍ ପରି</string>
     <string name="setting_ask_folder">ପ୍ରତିବାର ସ୍ଥାନ ପଚାରନ୍ତୁ</string>
     <string name="setting_ask_folder_summary">ଡାଉନଲୋଡ୍ ଯୋଡ଼ିବା ସମୟରେ ଫୋଲ୍ଡର୍ ବାଛନ୍ତୁ</string>
-    <string name="folder_choose_title">ଫୋଲ୍ଡର୍ ବାଛନ୍ତୁ</string>
     <string name="folder_choose_text">Android ଫୋଲ୍ଡର୍ ବାଛନ୍ତି ଦ୍ୱାରା ଫୋନ୍ କିମ୍ବା ମେମୋରି କାର୍ଡରେ ଯେକୌଣସି ଫୋଲ୍ଡର୍ ବାଛନ୍ତୁ।</string>
     <string name="folder_use_same">ଡାଉନଲୋଡ୍ ପରି</string>
     <string name="folder_pick">ଫୋଲ୍ଡର୍ ବାଛନ୍ତୁ</string>
     <string name="setting_schedule">ସମୟସୂଚୀ</string>
-    <string name="schedule_any">ଯେକୌଣସି ସମୟ</string>
     <string name="schedule_window">%1$s – %2$s</string>
     <string name="schedule_on">କେବଳ ଏହି ସମୟ ମଧ୍ୟରେ ଡାଉନଲୋଡ୍ କରନ୍ତୁ</string>
     <string name="schedule_on_summary">ଏହି ଫୋନ୍‌ରେ ଡାଉନଲୋଡ୍ ଏହି ସମୟ ପର୍ଯ୍ୟନ୍ତ ଅପେକ୍ଷା କରେ (ରାତିରେ ସସ୍ତା ଡାଟା, ଶାନ୍ତ ଫୋନ୍); କମ୍ପ୍ୟୁଟରରୁ ଫାଇଲ୍ ଅପେକ୍ଷା କରେ ନାହିଁ।</string>
