@@ -94,6 +94,64 @@ fn no_choice_given_takes_every_item() {
     assert_eq!(add.selector, "bv*[height<=1080]+ba/b[height<=1080]");
 }
 
+/// A post added in turns (what one helper found first, then the rest): every turn in the folder
+/// the first chose, named after the post as first found, numbered on from where the last ended;
+/// a first turn of one item alone has the post's name alone.
+#[test]
+fn a_post_added_in_turns_is_numbered_on() {
+    let post = mixed();
+    let named = Post {
+        items: Vec::new(),
+        ..post.clone()
+    };
+    let dir = Path::new("D:/Downloads/Night Sky - Moon");
+    let q = VideoQuality::named("720");
+    let first = post_add_turn(
+        &named,
+        post.items[..2].to_vec(),
+        Some(1),
+        dir,
+        &q,
+        true,
+        Default::default(),
+    );
+    let rest = post_add_turn(
+        &named,
+        post.items[2..].to_vec(),
+        Some(3),
+        dir,
+        &q,
+        true,
+        Default::default(),
+    );
+    let names: Vec<&str> = first
+        .items
+        .iter()
+        .chain(&rest.items)
+        .map(|i| i.name.as_str())
+        .collect();
+    assert_eq!(
+        names,
+        [
+            "Night Sky - Moon-1.jpg",
+            "Night Sky - Moon-2.mp4",
+            "Night Sky - Moon-3.mp3"
+        ]
+    );
+    assert_eq!(first.folder, dir);
+    assert_eq!(rest.folder, dir);
+    let alone = post_add_turn(
+        &named,
+        post.items[1..2].to_vec(),
+        None,
+        Path::new("D:/Downloads"),
+        &q,
+        true,
+        Default::default(),
+    );
+    assert_eq!(alone.items[0].name, "Night Sky - Moon.mp4");
+}
+
 /// The qualities a phone names, as a shared video's.
 #[test]
 fn qualities_a_phone_names() {

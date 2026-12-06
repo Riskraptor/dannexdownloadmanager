@@ -18,6 +18,9 @@ pub struct Looked {
 /// A look-up under way, on a thread of its own; stopped when dropped.
 pub struct Looking {
     slot: Arc<Mutex<Option<Looked>>>,
+    /// What is sure of the post before the look-up ended (`mdm_tools::post::look_streaming`):
+    /// one helper's photos or videos, while the other still looks.
+    sure: Arc<Mutex<Vec<Post>>>,
     stop: Arc<AtomicBool>,
     getting_ready: Arc<AtomicBool>,
 }
@@ -34,9 +37,11 @@ impl Looking {
         repaint: Option<egui::Context>,
     ) -> Looking {
         let slot = Arc::new(Mutex::new(None));
+        let sure = Arc::new(Mutex::new(Vec::new()));
         let stop = Arc::new(AtomicBool::new(false));
         let getting_ready = Arc::new(AtomicBool::new(false));
         let (out, halt, ready) = (slot.clone(), stop.clone(), getting_ready.clone());
+        let early = sure.clone();
         let (rt, page, net) = (rt.clone(), page.to_owned(), crate::settings::own_net());
         let run = move || {
             let dir = mdm_tools::tools_dir();
@@ -66,7 +71,17 @@ impl Looking {
                     ..Default::default()
                 }
             } else {
-                mdm_tools::post::look_with_page(&helpers, &page, &browser, &halt, named)
+                let told = |part: &Post| {
+                    tracing::info!(
+                        "post {page}: {} items sure before the look-up ended",
+                        part.items.len()
+                    ); // not translated: a log line
+                    early.lock().unwrap().push(part.clone());
+                    if let Some(c) = &repaint {
+                        c.request_repaint();
+                    }
+                };
+                mdm_tools::post::look_streaming(&helpers, &page, &browser, &halt, named, &told)
             };
             for note in &post.notes {
                 tracing::info!("post {page}: {note}"); // not translated: a log line
@@ -84,9 +99,15 @@ impl Looking {
         }
         Looking {
             slot,
+            sure,
             stop,
             getting_ready,
         }
+    }
+
+    /// What became sure of the post since last asked, before its look-up ended.
+    pub fn take_sure(&self) -> Vec<Post> {
+        std::mem::take(&mut *self.sure.lock().unwrap())
     }
 
     /// What was found, once (None while looking).
@@ -103,6 +124,7 @@ impl Looking {
     pub fn found(looked: Looked) -> Looking {
         Looking {
             slot: Arc::new(Mutex::new(Some(looked))),
+            sure: Arc::default(),
             stop: Arc::new(AtomicBool::new(false)),
             getting_ready: Arc::new(AtomicBool::new(false)),
         }
@@ -112,6 +134,7 @@ impl Looking {
     pub fn never() -> Looking {
         Looking {
             slot: Arc::new(Mutex::new(None)),
+            sure: Arc::default(),
             stop: Arc::new(AtomicBool::new(false)),
             getting_ready: Arc::new(AtomicBool::new(false)),
         }

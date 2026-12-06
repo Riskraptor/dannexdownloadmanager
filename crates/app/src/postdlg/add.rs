@@ -1,6 +1,8 @@
-//! What a post adds: one download per item chosen, each named after the post ("author - words
-//! (2 of 5)"), all of them in a folder named after the post when there are several; photos as
-//! files (with the headers the site wants), videos through yt-dlp in the quality chosen.
+//! What a post adds: one download per item chosen, each named after the post ("author -
+//! words-2"), all of them in a folder named after the post when there are several; photos as
+//! files (with the headers the site wants), videos through yt-dlp in the quality chosen. A post
+//! added with no window may come in turns ([`post_add_turn`]): what one helper found first, then
+//! the rest, in the same folder, numbered on.
 
 use std::path::{Path, PathBuf};
 
@@ -84,27 +86,7 @@ pub fn post_add(
     };
     let items = picked
         .into_iter()
-        .map(|i| {
-            let item = post.items[i].clone();
-            let mut name = post.file_name(i);
-            let category = if item.how == How::Video {
-                name = with_ext(&name, quality.ext);
-                if quality.sound && !Category::Music.deleted() {
-                    Category::Music
-                } else {
-                    Category::Video
-                }
-            } else if item.kind == Kind::Video {
-                Category::Video
-            } else {
-                Category::of(&name)
-            };
-            PostItem {
-                item,
-                name,
-                category,
-            }
-        })
+        .map(|i| post_item(post.items[i].clone(), post.file_name(i), quality))
         .collect();
     PostAdd {
         page: post.page.clone(),
@@ -113,6 +95,59 @@ pub fn post_add(
         selector: quality.selector.clone(),
         start_now,
         context,
+    }
+}
+
+/// One turn of a post added with no window: `items`, named after `named` (the post as first
+/// found: its name names all of its files) and numbered from `place` on (none: the post's name
+/// alone, its one item so far), into `folder` (chosen with the first turn).
+pub fn post_add_turn(
+    named: &Post,
+    items: Vec<Item>,
+    place: Option<usize>,
+    folder: &Path,
+    quality: &VideoQuality,
+    start_now: bool,
+    context: mdm_ipc::Command,
+) -> PostAdd {
+    let post = Post {
+        items,
+        ..named.clone()
+    };
+    let items = (0..post.items.len())
+        .map(|j| {
+            let name = post.file_name_at(j, place.map(|p| p + j));
+            post_item(post.items[j].clone(), name, quality)
+        })
+        .collect();
+    PostAdd {
+        page: post.page.clone(),
+        items,
+        folder: folder.to_owned(),
+        selector: quality.selector.clone(),
+        start_now,
+        context,
+    }
+}
+
+/// An item to add named `name`: a video's type the one `quality` gives, its category.
+fn post_item(item: Item, mut name: String, quality: &VideoQuality) -> PostItem {
+    let category = if item.how == How::Video {
+        name = with_ext(&name, quality.ext);
+        if quality.sound && !Category::Music.deleted() {
+            Category::Music
+        } else {
+            Category::Video
+        }
+    } else if item.kind == Kind::Video {
+        Category::Video
+    } else {
+        Category::of(&name)
+    };
+    PostItem {
+        item,
+        name,
+        category,
     }
 }
 

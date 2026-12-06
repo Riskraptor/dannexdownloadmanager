@@ -574,6 +574,10 @@
           "description": "Its id, as `POST /api/share` gave it.",
           "type": "string"
         },
+        "more": {
+          "description": "`found` while DDM still looks for more of it (2.4): what one helper found first (the\nphotos, or the videos) was added at once; another `PostLook` follows with the whole\npost. A device that doesn't know it takes the first `found` as the end (its items were\nadded).",
+          "type": "boolean"
+        },
         "photos": {
           "default": 0,
           "format": "uint32",

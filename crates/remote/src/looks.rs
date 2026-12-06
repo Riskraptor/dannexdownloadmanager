@@ -58,10 +58,11 @@ impl Looks {
     }
 
     /// What look-up `look.look` found: the device to tell, None when it is unknown (forgotten,
-    /// or from before DDM started). A look-up that ended keeps its first answer.
+    /// or from before DDM started). A look-up that ended keeps its first answer; one found with
+    /// more to come (`PostLook::more`) takes the next.
     pub fn end(&mut self, look: PostLook) -> Option<String> {
         let e = self.map.get_mut(&look.look)?;
-        if e.look.state != PostState::Looking {
+        if e.look.state != PostState::Looking && !e.look.more {
             return None;
         }
         e.look = look;
@@ -133,6 +134,34 @@ mod tests {
         let other = l.start("phone");
         l.forget(&other);
         assert!(l.get("phone", &other).is_none());
+    }
+
+    /// What was found first, with more to come, is told, then the whole post; then no more.
+    #[test]
+    fn a_look_up_found_in_turns_takes_its_whole_answer() {
+        let mut l = Looks::default();
+        let id = l.start("phone");
+        let first = PostLook {
+            look: id.clone(),
+            state: PostState::Found,
+            items: 2,
+            photos: 2,
+            started: true,
+            more: true,
+            ..Default::default()
+        };
+        assert_eq!(l.end(first.clone()).as_deref(), Some("phone"));
+        assert_eq!(l.get("phone", &id).unwrap(), first);
+        let whole = PostLook {
+            items: 3,
+            videos: 1,
+            more: false,
+            ..first.clone()
+        };
+        assert_eq!(l.end(whole.clone()).as_deref(), Some("phone"));
+        assert_eq!(l.get("phone", &id).unwrap(), whole);
+        assert_eq!(l.end(first), None, "ended");
+        assert_eq!(l.get("phone", &id).unwrap(), whole);
     }
 
     /// No more than [`MAX`] are kept: the oldest go.
