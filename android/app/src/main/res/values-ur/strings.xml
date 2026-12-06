@@ -240,8 +240,6 @@
     <string name="player_file_no_download">یہ ڈاؤن لوڈ اب کمپیوٹر پر DDM کی فہرست میں نہیں ہے۔</string>
     <string name="player_file_unreachable">کمپیوٹر اس وقت دستیاب نہیں ہے۔ دیکھیں کہ وہ آن ہے، پھر دوبارہ کوشش کریں۔</string>
     <string name="player_remote_error">کمپیوٹر یہ فائل چلانے کے لیے نہیں بھیج سکتا۔ وہاں DDM اپ ڈیٹ کریں، یا بھیجیں → فون استعمال کریں۔</string>
-    <string name="player_back_10">−10 س</string>
-    <string name="player_forward_10">+10 س</string>
     <string name="player_brightness">روشنی</string>
     <string name="player_volume">آواز</string>
     <string name="player_subtitles">سب ٹائٹلز</string>
@@ -254,12 +252,10 @@
     <string name="player_track">ٹریک %1$d</string>
     <string name="player_none_found">اس فائل میں کچھ نہیں</string>
     <string name="settings_title">ترتیبات</string>
-    <string name="settings_downloads">اس فون پر ڈاؤن لوڈز</string>
     <string name="settings_sharing">شیئرنگ</string>
     <string name="settings_torrents">ٹورنٹس</string>
     <string name="settings_computers">کمپیوٹرز</string>
     <string name="settings_appearance">ظاہری شکل</string>
-    <string name="settings_folders">فائلیں کہاں جاتی ہیں</string>
     <string name="setting_received_folder">کمپیوٹرز سے آنے والی فائلیں</string>
     <string name="setting_videos_folder">ویڈیوز</string>
     <string name="setting_music_folder">موسیقی</string>
@@ -267,12 +263,10 @@
     <string name="folder_same_as_downloads">ڈاؤن لوڈز کا فولڈر</string>
     <string name="setting_ask_folder">ہر بار پوچھیں کہ کہاں محفوظ کریں</string>
     <string name="setting_ask_folder_summary">ڈاؤن لوڈ شامل کرتے وقت فولڈر منتخب کریں</string>
-    <string name="folder_choose_title">فولڈر منتخب کریں</string>
     <string name="folder_choose_text">Android کے فولڈر منتخب کنندہ سے فون یا میموری کارڈ پر کوئی بھی فولڈر چنیں۔</string>
     <string name="folder_use_same">ڈاؤن لوڈز کا فولڈر</string>
     <string name="folder_pick">فولڈر منتخب کریں</string>
     <string name="setting_schedule">شیڈول</string>
-    <string name="schedule_any">کسی بھی وقت</string>
     <string name="schedule_window">%1$s – %2$s</string>
     <string name="schedule_on">صرف ان اوقات میں ڈاؤن لوڈ کریں</string>
     <string name="schedule_on_summary">اس فون پر ڈاؤن لوڈز ان اوقات تک انتظار کریں گے (رات کے سستے ڈیٹا، خاموش فون کے لیے)؛ کمپیوٹرز کی فائلیں انتظار نہیں کریں گی۔</string>

@@ -1,7 +1,9 @@
 package ke.co.kavangi.dannex.player
 
 import android.graphics.Typeface
+import androidx.annotation.OptIn
 import androidx.media3.common.TrackSelectionParameters
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.CaptionStyleCompat
 import ke.co.kavangi.dannex.data.Settings
 
@@ -24,6 +26,7 @@ object PlayerPrefs {
     fun subtitleSize(base: Float, s: Settings): Float = base * s.subtitleSize.coerceIn(50, 250) / 100f
 
     /** The subtitles' look: their colour, on a dark box or outlined. */
+    @OptIn(UnstableApi::class)
     fun captionStyle(s: Settings): CaptionStyleCompat {
         val fg = s.subtitleColor.argb.toInt()
         return if (s.subtitleBox) {

@@ -243,8 +243,6 @@
     <string name="player_file_no_download">Dan it-tniżżil m’għadux fil-lista ta’ DDM fuq il-kompjuter.</string>
     <string name="player_file_unreachable">Il-kompjuter ma jistax jintlaħaq issa. Iċċekkja li huwa mixgħul, imbagħad erġa’ ipprova.</string>
     <string name="player_remote_error">Il-kompjuter ma jistax jibgħat dan il-fajl biex jitlagħab. Aġġorna DDM hemm, jew uża Ibgħat lil → Telefon.</string>
-    <string name="player_back_10">−10 s</string>
-    <string name="player_forward_10">+10 s</string>
     <string name="player_brightness">Dawl</string>
     <string name="player_volume">Leħen</string>
     <string name="player_subtitles">Sottotitoli</string>
@@ -257,12 +255,10 @@
     <string name="player_track">Traċċa %1$d</string>
     <string name="player_none_found">Ebda f\'dan il-fajl</string>
     <string name="settings_title">Settings</string>
-    <string name="settings_downloads">Tniżżil fuq dan it-telefon</string>
     <string name="settings_sharing">Qsim</string>
     <string name="settings_torrents">Torrents</string>
     <string name="settings_computers">Kompjuters</string>
     <string name="settings_appearance">Dehra</string>
-    <string name="settings_folders">Fejn jmorru l-fajls</string>
     <string name="setting_received_folder">Fajls minn kompjuters</string>
     <string name="setting_videos_folder">Vidjows</string>
     <string name="setting_music_folder">Mūsika</string>
@@ -270,12 +266,10 @@
     <string name="folder_same_as_downloads">L-istess bħat-tniżżil</string>
     <string name="setting_ask_folder">Staqsi fejn tissalva kull darba</string>
     <string name="setting_ask_folder_summary">Agħżel il-folder meta tiżid tniżżil</string>
-    <string name="folder_choose_title">Agħżel folder</string>
     <string name="folder_choose_text">Agħżel kwalunkwe folder, fit-telefon jew fuq kard tal-memorja, bil-għażla tal-folders ta\' Android.</string>
     <string name="folder_use_same">L-istess bħat-tniżżil</string>
     <string name="folder_pick">Agħżel folder</string>
     <string name="setting_schedule">Skeda</string>
-    <string name="schedule_any">Kull ħin</string>
     <string name="schedule_window">%1$s – %2$s</string>
     <string name="schedule_on">Oħloq tniżżil biss f\'dawn is-sigħat</string>
     <string name="schedule_on_summary">It-tniżżil fuq dan it-telefon jistenna f\'dawn is-sigħat (data tal-lejl irħas, telefon kwiet); fajls mill-kompjuters tiegħek ma jistennewx.</string>

@@ -240,8 +240,6 @@
     <string name="player_file_no_download">Bu endirmə artıq kompüterdəki DDM siyahısında yoxdur.</string>
     <string name="player_file_unreachable">Kompüterə indi qoşulmaq mümkün deyil. Onun açıq olduğunu yoxlayın, sonra yenidən cəhd edin.</string>
     <string name="player_remote_error">Kompüter bu faylı oynatmaq üçün göndərə bilmir. Orada DDM-i yeniləyin və ya Göndər → Telefon seçimindən istifadə edin.</string>
-    <string name="player_back_10">−10 s</string>
-    <string name="player_forward_10">+10 s</string>
     <string name="player_brightness">Parlaqlıq</string>
     <string name="player_volume">Səs</string>
     <string name="player_subtitles">Altyazılar</string>
@@ -254,12 +252,10 @@
     <string name="player_track">Trek %1$d</string>
     <string name="player_none_found">Bu faylda heç nə yoxdur</string>
     <string name="settings_title">Parametrlər</string>
-    <string name="settings_downloads">Bu telefondakı endirmələr</string>
     <string name="settings_sharing">Paylaşma</string>
     <string name="settings_torrents">Torrentlər</string>
     <string name="settings_computers">Kompüterlər</string>
     <string name="settings_appearance">Görünüş</string>
-    <string name="settings_folders">Fayllar haraya gedir</string>
     <string name="setting_received_folder">Kompüterlərdən gələn fayllar</string>
     <string name="setting_videos_folder">Videolar</string>
     <string name="setting_music_folder">Musiqi</string>
@@ -267,12 +263,10 @@
     <string name="folder_same_as_downloads">Endirmələrlə eyni</string>
     <string name="setting_ask_folder">Hər dəfə haraya saxlanacağını soruşun</string>
     <string name="setting_ask_folder_summary">Endirmə əlavə edəndə qovluğu seçin</string>
-    <string name="folder_choose_title">Qovluq seçin</string>
     <string name="folder_choose_text">Android-in qovluq seçicisi ilə telefonda və ya yaddaş kartında istənilən qovluğu seçin.</string>
     <string name="folder_use_same">Endirmələrlə eyni</string>
     <string name="folder_pick">Qovluq seçin</string>
     <string name="setting_schedule">Cədvəl</string>
-    <string name="schedule_any">İstənilən vaxt</string>
     <string name="schedule_window">%1$s – %2$s</string>
     <string name="schedule_on">Yalnız bu saatlarda endirin</string>
     <string name="schedule_on_summary">Bu telefondakı endirmələr həmin saatları gözləyir (gecə trafiki ucuz olur, telefon səssiz işləyir); kompüterlərdən gələn fayllar gözləmir.</string>

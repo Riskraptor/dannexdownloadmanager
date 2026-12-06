@@ -240,8 +240,6 @@
     <string name="player_file_no_download">Hierdie aflaai is nie meer in DDM se lys op die rekenaar nie.</string>
     <string name="player_file_unreachable">Die rekenaar kan nie nou bereik word nie. Kontroleer dat dit aan is, en probeer dan weer.</string>
     <string name="player_remote_error">Die rekenaar kan hierdie lêer nie stuur om te speel nie. Werk DDM daar op, of gebruik Stuur na → Foon.</string>
-    <string name="player_back_10">−10 s</string>
-    <string name="player_forward_10">+10 s</string>
     <string name="player_brightness">Helderheid</string>
     <string name="player_volume">Volume</string>
     <string name="player_subtitles">Ondertitels</string>
@@ -254,12 +252,10 @@
     <string name="player_track">Spoor %1$d</string>
     <string name="player_none_found">Niks in hierdie lêer nie</string>
     <string name="settings_title">Instellings</string>
-    <string name="settings_downloads">Aflaaie op hierdie foon</string>
     <string name="settings_sharing">Deel</string>
     <string name="settings_torrents">Torrents</string>
     <string name="settings_computers">Rekenaars</string>
     <string name="settings_appearance">Voorkoms</string>
-    <string name="settings_folders">Waar lêers gaan</string>
     <string name="setting_received_folder">Lêers van rekenaars</string>
     <string name="setting_videos_folder">Video\'s</string>
     <string name="setting_music_folder">Musiek</string>
@@ -267,12 +263,10 @@
     <string name="folder_same_as_downloads">Dieselfde as aflaaie</string>
     <string name="setting_ask_folder">Vra elke keer waar om te stoor</string>
     <string name="setting_ask_folder_summary">Kies die gids wanneer jy \'n aflaai byvoeg</string>
-    <string name="folder_choose_title">Kies \'n gids</string>
     <string name="folder_choose_text">Kies enige gids, op die foon of \'n geheuekaart, met Android se gidskieser.</string>
     <string name="folder_use_same">Dieselfde as aflaaie</string>
     <string name="folder_pick">Kies \'n gids</string>
     <string name="setting_schedule">Skedule</string>
-    <string name="schedule_any">Enige tyd</string>
     <string name="schedule_window">%1$s – %2$s</string>
     <string name="schedule_on">Laai net binne hierdie ure af</string>
     <string name="schedule_on_summary">Aflaaie op hierdie foon wag vir hierdie ure (goedkoper nagdata, \'n stil foon); lêers van jou rekenaars wag nie.</string>

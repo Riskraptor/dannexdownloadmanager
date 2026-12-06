@@ -241,8 +241,6 @@
     <string name="player_file_no_download">Ово преузимање више није на списку у DDM-у на рачунару.</string>
     <string name="player_file_unreachable">Рачунар тренутно није доступан. Проверите да ли је укључен, па покушајте поново.</string>
     <string name="player_remote_error">Рачунар не може да пошаље ову датотеку за пуштање. Ажурирајте DDM на њему или користите Пошаљи → Телефон.</string>
-    <string name="player_back_10">−10 s</string>
-    <string name="player_forward_10">+10 s</string>
     <string name="player_brightness">Осветљеност</string>
     <string name="player_volume">Јачина звука</string>
     <string name="player_subtitles">Титлови</string>
@@ -255,12 +253,10 @@
     <string name="player_track">Запис %1$d</string>
     <string name="player_none_found">Нема у овој датотеци</string>
     <string name="settings_title">Подешавања</string>
-    <string name="settings_downloads">Преузимања на овом телефону</string>
     <string name="settings_sharing">Дељење</string>
     <string name="settings_torrents">Торенти</string>
     <string name="settings_computers">Рачунари</string>
     <string name="settings_appearance">Изглед</string>
-    <string name="settings_folders">Где се чувају датотеке</string>
     <string name="setting_received_folder">Датотеке са рачунара</string>
     <string name="setting_videos_folder">Видео снимци</string>
     <string name="setting_music_folder">Музика</string>
@@ -268,12 +264,10 @@
     <string name="folder_same_as_downloads">Исто као преузимања</string>
     <string name="setting_ask_folder">Питај где да се сачува сваки пут</string>
     <string name="setting_ask_folder_summary">Изаберите фасциклу када додате преузимање</string>
-    <string name="folder_choose_title">Изаберите фасциклу</string>
     <string name="folder_choose_text">Изаберите било коју фасциклу, на телефону или на меморијској картici, помоћу Android бирача фасцикли.</string>
     <string name="folder_use_same">Исто као преузимања</string>
     <string name="folder_pick">Изаберите фасциклу</string>
     <string name="setting_schedule">Распоред</string>
-    <string name="schedule_any">У било које време</string>
     <string name="schedule_window">%1$s – %2$s</string>
     <string name="schedule_on">Преузимај само у овим терминима</string>
     <string name="schedule_on_summary">Преузимања на овом телефону чекају у овим терминима (јефтинији ноћни пренос података, тих телефон); датотеке са ваших рачунара не чекају.</string>

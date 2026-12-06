@@ -244,8 +244,6 @@
     <string name="player_file_no_download">Nid yw\'r lawrlwythiad hwn yn rhestr DDM ar y cyfrifiadur mwyach.</string>
     <string name="player_file_unreachable">Ni ellir cyrraedd y cyfrifiadur nawr. Gwiriwch ei fod ymlaen, yna rhowch gynnig arall arni.</string>
     <string name="player_remote_error">Ni all y cyfrifiadur anfon y ffeil hon i\'w chwarae. Diweddarwch DDM yno, neu defnyddiwch Anfon at → Ffôn.</string>
-    <string name="player_back_10">−10 e</string>
-    <string name="player_forward_10">+10 e</string>
     <string name="player_brightness">Disgleirdeb</string>
     <string name="player_volume">Cyfaint</string>
     <string name="player_subtitles">Isdeitlau</string>
@@ -258,12 +256,10 @@
     <string name="player_track">Trac %1$d</string>
     <string name="player_none_found">Dim yn y ffeil hon</string>
     <string name="settings_title">Gosodiadau</string>
-    <string name="settings_downloads">Lawrlwythiadau ar y ffôn hwn</string>
     <string name="settings_sharing">Rhannu</string>
     <string name="settings_torrents">Torrentau</string>
     <string name="settings_computers">Cyfrifiaduron</string>
     <string name="settings_appearance">Ymddangosiad</string>
-    <string name="settings_folders">Ble mae ffeiliau\'n mynd</string>
     <string name="setting_received_folder">Ffeiliau o gyfrifiaduron</string>
     <string name="setting_videos_folder">Fideos</string>
     <string name="setting_music_folder">Cerddoriaeth</string>
@@ -271,12 +267,10 @@
     <string name="folder_same_as_downloads">Yr un fath â\'r lawrlwythiadau</string>
     <string name="setting_ask_folder">Gofyn ble i gadw bob tro</string>
     <string name="setting_ask_folder_summary">Dewis y ffolder pan fyddwch yn ychwanegu lawrlwythiad</string>
-    <string name="folder_choose_title">Dewis ffolder</string>
     <string name="folder_choose_text">Dewiswch unrhyw ffolder, ar y ffôn neu gerdyn cof, gyda dewisydd ffolderi Android.</string>
     <string name="folder_use_same">Yr un fath â\'r lawrlwythiadau</string>
     <string name="folder_pick">Dewis ffolder</string>
     <string name="setting_schedule">Amserlen</string>
-    <string name="schedule_any">Unrhyw bryd</string>
     <string name="schedule_window">%1$s – %2$s</string>
     <string name="schedule_on">Lawrlwytho dim ond rhwng yr oriau hyn</string>
     <string name="schedule_on_summary">Mae lawrlwythiadau ar y ffôn hwn yn aros am yr oriau hyn (data nos rhatach, ffôn tawel); nid yw ffeiliau o\'ch cyfrifiaduron yn aros.</string>

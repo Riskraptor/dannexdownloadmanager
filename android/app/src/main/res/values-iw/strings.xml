@@ -241,8 +241,6 @@
     <string name="player_file_no_download">ההורדה הזו כבר לא נמצאת ברשימה של DDM במחשב.</string>
     <string name="player_file_unreachable">לא ניתן להגיע למחשב כעת. בדוק שהוא מופעל, ואז נסה שוב.</string>
     <string name="player_remote_error">המחשב לא יכול לשלוח את הקובץ הזה לניגון. עדכן את DDM בו, או השתמש ב״שלח אל ← טלפון״.</string>
-    <string name="player_back_10">−10 שנ׳</string>
-    <string name="player_forward_10">+10 שנ׳</string>
     <string name="player_brightness">בהירות</string>
     <string name="player_volume">עוצמת קול</string>
     <string name="player_subtitles">כתוביות</string>
@@ -255,12 +253,10 @@
     <string name="player_track">רצועה %1$d</string>
     <string name="player_none_found">אין בקובץ זה</string>
     <string name="settings_title">הגדרות</string>
-    <string name="settings_downloads">הורדות בטלפון זה</string>
     <string name="settings_sharing">שיתוף</string>
     <string name="settings_torrents">טורנטים</string>
     <string name="settings_computers">מחשבים</string>
     <string name="settings_appearance">מראה</string>
-    <string name="settings_folders">היכן נשמרים הקבצים</string>
     <string name="setting_received_folder">קבצים ממחשבים</string>
     <string name="setting_videos_folder">סרטונים</string>
     <string name="setting_music_folder">מוזיקה</string>
@@ -268,12 +264,10 @@
     <string name="folder_same_as_downloads">כמו בהורדות</string>
     <string name="setting_ask_folder">שאל היכן לשמור בכל פעם</string>
     <string name="setting_ask_folder_summary">בחר את התיקייה בעת הוספת הורדה</string>
-    <string name="folder_choose_title">בחירת תיקייה</string>
     <string name="folder_choose_text">בחר כל תיקייה, בטלפון או בכרטיס זיכרון, באמצעות בוחר התיקיות של Android.</string>
     <string name="folder_use_same">כמו בהורדות</string>
     <string name="folder_pick">בחר תיקייה</string>
     <string name="setting_schedule">לוח זמנים</string>
-    <string name="schedule_any">בכל שעה</string>
     <string name="schedule_window">%1$s – %2$s</string>
     <string name="schedule_on">הורדה רק בשעות אלה</string>
     <string name="schedule_on_summary">הורדות בטלפון זה ממתינות לשעות אלה (נתונים זולים יותר בלילה, טלפון שקט); קבצים ממחשבים שלך אינם ממתינים.</string>

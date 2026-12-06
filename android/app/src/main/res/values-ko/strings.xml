@@ -239,8 +239,6 @@
     <string name="player_file_no_download">이 다운로드는 컴퓨터의 DDM 목록에 더 이상 없습니다.</string>
     <string name="player_file_unreachable">지금은 컴퓨터에 연결할 수 없습니다. 컴퓨터가 켜져 있는지 확인한 후 다시 시도하세요.</string>
     <string name="player_remote_error">컴퓨터에서 이 파일을 재생용으로 보낼 수 없습니다. 컴퓨터의 DDM을 업데이트하거나 보내기 → 휴대폰을 사용하세요.</string>
-    <string name="player_back_10">−10초</string>
-    <string name="player_forward_10">+10초</string>
     <string name="player_brightness">밝기</string>
     <string name="player_volume">볼륨</string>
     <string name="player_subtitles">자막</string>
@@ -253,12 +251,10 @@
     <string name="player_track">트랙 %1$d</string>
     <string name="player_none_found">이 파일에는 없음</string>
     <string name="settings_title">설정</string>
-    <string name="settings_downloads">이 휴대폰의 다운로드</string>
     <string name="settings_sharing">공유</string>
     <string name="settings_torrents">토렌트</string>
     <string name="settings_computers">컴퓨터</string>
     <string name="settings_appearance">화면 표시</string>
-    <string name="settings_folders">파일 저장 위치</string>
     <string name="setting_received_folder">컴퓨터에서 받은 파일</string>
     <string name="setting_videos_folder">동영상</string>
     <string name="setting_music_folder">음악</string>
@@ -266,12 +262,10 @@
     <string name="folder_same_as_downloads">다운로드 폴더와 같음</string>
     <string name="setting_ask_folder">매번 저장 위치 묻기</string>
     <string name="setting_ask_folder_summary">다운로드를 추가할 때 폴더를 선택합니다</string>
-    <string name="folder_choose_title">폴더 선택</string>
     <string name="folder_choose_text">Android 폴더 선택기를 사용해 휴대폰이나 메모리 카드의 폴더를 고르세요.</string>
     <string name="folder_use_same">다운로드 폴더와 같음</string>
     <string name="folder_pick">폴더 선택</string>
     <string name="setting_schedule">일정</string>
-    <string name="schedule_any">언제나</string>
     <string name="schedule_window">%1$s – %2$s</string>
     <string name="schedule_on">이 시간에만 다운로드</string>
     <string name="schedule_on_summary">이 휴대폰의 다운로드는 지정한 시간까지 기다립니다(야간 데이터 요금이 낮고 휴대폰이 조용함). 컴퓨터에서 받은 파일은 기다리지 않습니다.</string>

@@ -242,8 +242,6 @@
     <string name="player_file_no_download">Toto stahování už není v seznamu DDM na počítači.</string>
     <string name="player_file_unreachable">Počítač nyní není dostupný. Zkontrolujte, zda je zapnutý, a zkuste to znovu.</string>
     <string name="player_remote_error">Počítač tento soubor k přehrání neodešle. Aktualizujte tam DDM, nebo použijte Odeslat → Telefon.</string>
-    <string name="player_back_10">−10 s</string>
-    <string name="player_forward_10">+10 s</string>
     <string name="player_brightness">Jas</string>
     <string name="player_volume">Hlasitost</string>
     <string name="player_subtitles">Titulky</string>
@@ -256,12 +254,10 @@
     <string name="player_track">Stopa %1$d</string>
     <string name="player_none_found">V tomto souboru nic není</string>
     <string name="settings_title">Nastavení</string>
-    <string name="settings_downloads">Stahování v tomto telefonu</string>
     <string name="settings_sharing">Sdílení</string>
     <string name="settings_torrents">Torrenty</string>
     <string name="settings_computers">Počítače</string>
     <string name="settings_appearance">Vzhled</string>
-    <string name="settings_folders">Kam se ukládají soubory</string>
     <string name="setting_received_folder">Soubory z počítačů</string>
     <string name="setting_videos_folder">Videa</string>
     <string name="setting_music_folder">Hudba</string>
@@ -269,12 +265,10 @@
     <string name="folder_same_as_downloads">Stejná jako pro stahování</string>
     <string name="setting_ask_folder">Ptát se na složku při každém stahování</string>
     <string name="setting_ask_folder_summary">Složku vyberete při přidání stahování</string>
-    <string name="folder_choose_title">Vyberte složku</string>
     <string name="folder_choose_text">Vyberte libovolnou složku v telefonu nebo na paměťové kartě pomocí výběru složek systému Android.</string>
     <string name="folder_use_same">Stejná jako pro stahování</string>
     <string name="folder_pick">Vybrat složku</string>
     <string name="setting_schedule">Plán</string>
-    <string name="schedule_any">Kdykoli</string>
     <string name="schedule_window">%1$s – %2$s</string>
     <string name="schedule_on">Stahovat jen v těchto hodinách</string>
     <string name="schedule_on_summary">Stahování v tomto telefonu počká na tyto hodiny (levnější noční data, tichý telefon); soubory z počítačů nečekají.</string>

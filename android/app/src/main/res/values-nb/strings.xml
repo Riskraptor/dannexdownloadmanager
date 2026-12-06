@@ -240,8 +240,6 @@
     <string name="player_file_no_download">Denne nedlastingen finnes ikke lenger i DDM-listen på datamaskinen.</string>
     <string name="player_file_unreachable">Datamaskinen kan ikke nås nå. Sjekk at den er på, og prøv igjen.</string>
     <string name="player_remote_error">Datamaskinen kan ikke sende denne filen for avspilling. Oppdater DDM der, eller bruk Send til → Telefon.</string>
-    <string name="player_back_10">−10 s</string>
-    <string name="player_forward_10">+10 s</string>
     <string name="player_brightness">Lysstyrke</string>
     <string name="player_volume">Volum</string>
     <string name="player_subtitles">Undertekster</string>
@@ -254,12 +252,10 @@
     <string name="player_track">Spor %1$d</string>
     <string name="player_none_found">Ingen i denne filen</string>
     <string name="settings_title">Innstillinger</string>
-    <string name="settings_downloads">Nedlastinger på denne telefonen</string>
     <string name="settings_sharing">Deling</string>
     <string name="settings_torrents">Torrenter</string>
     <string name="settings_computers">Datamaskiner</string>
     <string name="settings_appearance">Utseende</string>
-    <string name="settings_folders">Hvor filene lagres</string>
     <string name="setting_received_folder">Filer fra datamaskiner</string>
     <string name="setting_videos_folder">Videoer</string>
     <string name="setting_music_folder">Musikk</string>
@@ -267,12 +263,10 @@
     <string name="folder_same_as_downloads">Samme som nedlastinger</string>
     <string name="setting_ask_folder">Spør om lagringssted hver gang</string>
     <string name="setting_ask_folder_summary">Velg mappe når du legger til en nedlasting</string>
-    <string name="folder_choose_title">Velg en mappe</string>
     <string name="folder_choose_text">Velg en hvilken som helst mappe, på telefonen eller et minnekort, med Androids mappevelger.</string>
     <string name="folder_use_same">Samme som nedlastinger</string>
     <string name="folder_pick">Velg en mappe</string>
     <string name="setting_schedule">Tidsplan</string>
-    <string name="schedule_any">Når som helst</string>
     <string name="schedule_window">%1$s – %2$s</string>
     <string name="schedule_on">Last ned bare innenfor disse tidene</string>
     <string name="schedule_on_summary">Nedlastinger på denne telefonen venter til disse tidene (rimeligere nattdata, en stille telefon). Filer fra datamaskinene dine venter ikke.</string>

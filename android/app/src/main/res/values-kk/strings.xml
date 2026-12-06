@@ -240,8 +240,6 @@
     <string name="player_file_no_download">Бұл жүктеп алу компьютердегі DDM тізімінде енді жоқ.</string>
     <string name="player_file_unreachable">Компьютерге қазір қосылу мүмкін емес. Оның қосулы екенін тексеріп, қайталап көріңіз.</string>
     <string name="player_remote_error">Компьютер бұл файлды ойнатуға бере алмайды. Онда DDM-ді жаңартыңыз немесе Жіберу → Телефон функциясын пайдаланыңыз.</string>
-    <string name="player_back_10">−10 с</string>
-    <string name="player_forward_10">+10 с</string>
     <string name="player_brightness">Жарықтық</string>
     <string name="player_volume">Дыбыс деңгейі</string>
     <string name="player_subtitles">Субтитрлер</string>
@@ -254,12 +252,10 @@
     <string name="player_track">Трек %1$d</string>
     <string name="player_none_found">Бұл файлда жоқ</string>
     <string name="settings_title">Параметрлер</string>
-    <string name="settings_downloads">Осы телефондағы жүктеулер</string>
     <string name="settings_sharing">Бөлісу</string>
     <string name="settings_torrents">Торренттер</string>
     <string name="settings_computers">Компьютерлер</string>
     <string name="settings_appearance">Сыртқы түрі</string>
-    <string name="settings_folders">Файлдар орны</string>
     <string name="setting_received_folder">Компьютерлерден келген файлдар</string>
     <string name="setting_videos_folder">Бейнелер</string>
     <string name="setting_music_folder">Музыка</string>
@@ -267,12 +263,10 @@
     <string name="folder_same_as_downloads">Жүктеулер сияқты</string>
     <string name="setting_ask_folder">Әр жүктеуде сақтау орнын сұрау</string>
     <string name="setting_ask_folder_summary">Жүктеуді қосқан кезде қалтаны таңдаңыз</string>
-    <string name="folder_choose_title">Қалтаны таңдау</string>
     <string name="folder_choose_text">Android-тің қалта таңдағышы арқылы телефондағы не жад картасындағы кез келген қалтаны таңдаңыз.</string>
     <string name="folder_use_same">Жүктеулер сияқты</string>
     <string name="folder_pick">Қалтаны таңдау</string>
     <string name="setting_schedule">Кесте</string>
-    <string name="schedule_any">Кез келген уақытта</string>
     <string name="schedule_window">%1$s – %2$s</string>
     <string name="schedule_on">Жүктеу тек осы уақыт аралығында</string>
     <string name="schedule_on_summary">Осы телефондағы жүктеулер осы уақытты күтеді (түнгі арзан трафик, тыныш телефон); компьютерлерден келген файлдар күтпейді.</string>

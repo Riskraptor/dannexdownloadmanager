@@ -13,6 +13,7 @@ import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -90,7 +91,8 @@ class PlayerActivity : ComponentActivity() {
         decidedFor = savedInstanceState?.getString(STATE_DECIDED)
         requestedOrientation = Turning.requested(turn)
         setContent {
-            DdmTheme(ThemeChoice.DARK, graph.settings.flow.value.accent, graph.settings.flow.value.motion) {
+            val look by graph.settings.flow.collectAsState()
+            DdmTheme(ThemeChoice.DARK, look.accent, look.motion) {
                 PlayerScreen(
                     controller = controller,
                     playing = current,

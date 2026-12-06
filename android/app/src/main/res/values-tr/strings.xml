@@ -240,8 +240,6 @@
     <string name="player_file_no_download">Bu indirme artık bilgisayardaki DDM listesinde yok.</string>
     <string name="player_file_unreachable">Bilgisayara şu anda ulaşılamıyor. Açık olduğunu denetleyip yeniden deneyin.</string>
     <string name="player_remote_error">Bilgisayar bu dosyayı oynatmak için gönderemiyor. Orada DDM’yi güncelleyin veya Gönder → Telefon seçeneğini kullanın.</string>
-    <string name="player_back_10">−10 sn</string>
-    <string name="player_forward_10">+10 sn</string>
     <string name="player_brightness">Parlaklık</string>
     <string name="player_volume">Ses</string>
     <string name="player_subtitles">Altyazılar</string>
@@ -254,12 +252,10 @@
     <string name="player_track">Parça %1$d</string>
     <string name="player_none_found">Bu dosyada yok</string>
     <string name="settings_title">Ayarlar</string>
-    <string name="settings_downloads">Bu telefondaki indirmeler</string>
     <string name="settings_sharing">Paylaşım</string>
     <string name="settings_torrents">Torrent\'ler</string>
     <string name="settings_computers">Bilgisayarlar</string>
     <string name="settings_appearance">Görünüm</string>
-    <string name="settings_folders">Dosyaların gideceği yer</string>
     <string name="setting_received_folder">Bilgisayarlardan gelen dosyalar</string>
     <string name="setting_videos_folder">Videolar</string>
     <string name="setting_music_folder">Müzik</string>
@@ -267,12 +263,10 @@
     <string name="folder_same_as_downloads">İndirmelerle aynı</string>
     <string name="setting_ask_folder">Her seferinde nereye kaydedileceği sorulsun</string>
     <string name="setting_ask_folder_summary">İndirme eklerken klasörü seçin</string>
-    <string name="folder_choose_title">Klasör seçin</string>
     <string name="folder_choose_text">Android\'in klasör seçicisiyle telefonda ya da bellek kartında istediğiniz klasörü seçin.</string>
     <string name="folder_use_same">İndirmelerle aynı</string>
     <string name="folder_pick">Klasör seç</string>
     <string name="setting_schedule">Zamanlama</string>
-    <string name="schedule_any">Her zaman</string>
     <string name="schedule_window">%1$s – %2$s</string>
     <string name="schedule_on">Yalnızca bu saatler arasında indir</string>
     <string name="schedule_on_summary">Bu telefondaki indirmeler bu saatleri bekler (gece veri paketi daha ucuz olabilir, telefon sessiz kalır); bilgisayarlarınızdan gelen dosyalar beklemez.</string>

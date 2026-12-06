@@ -239,8 +239,6 @@
     <string name="player_file_no_download">Lượt tải này không còn trong danh sách DDM trên máy tính.</string>
     <string name="player_file_unreachable">Hiện không thể kết nối với máy tính. Kiểm tra máy tính đã bật chưa, rồi thử lại.</string>
     <string name="player_remote_error">Máy tính không thể gửi tệp này để phát. Hãy cập nhật DDM trên máy tính, hoặc dùng Gửi đến → Điện thoại.</string>
-    <string name="player_back_10">−10 s</string>
-    <string name="player_forward_10">+10 s</string>
     <string name="player_brightness">Độ sáng</string>
     <string name="player_volume">Âm lượng</string>
     <string name="player_subtitles">Phụ đề</string>
@@ -253,12 +251,10 @@
     <string name="player_track">Rãnh %1$d</string>
     <string name="player_none_found">Không có trong tệp này</string>
     <string name="settings_title">Cài đặt</string>
-    <string name="settings_downloads">Tải xuống trên điện thoại này</string>
     <string name="settings_sharing">Chia sẻ</string>
     <string name="settings_torrents">Torrent</string>
     <string name="settings_computers">Máy tính</string>
     <string name="settings_appearance">Giao diện</string>
-    <string name="settings_folders">Nơi lưu tệp</string>
     <string name="setting_received_folder">Tệp từ máy tính</string>
     <string name="setting_videos_folder">Video</string>
     <string name="setting_music_folder">Nhạc</string>
@@ -266,12 +262,10 @@
     <string name="folder_same_as_downloads">Giống thư mục tải xuống</string>
     <string name="setting_ask_folder">Hỏi nơi lưu mỗi lần</string>
     <string name="setting_ask_folder_summary">Chọn thư mục khi bạn thêm một tải xuống</string>
-    <string name="folder_choose_title">Chọn thư mục</string>
     <string name="folder_choose_text">Chọn bất kỳ thư mục nào, trên điện thoại hoặc thẻ nhớ, bằng trình chọn thư mục của Android.</string>
     <string name="folder_use_same">Giống thư mục tải xuống</string>
     <string name="folder_pick">Chọn thư mục</string>
     <string name="setting_schedule">Lịch trình</string>
-    <string name="schedule_any">Bất cứ lúc nào</string>
     <string name="schedule_window">%1$s – %2$s</string>
     <string name="schedule_on">Chỉ tải xuống trong khoảng giờ này</string>
     <string name="schedule_on_summary">Tải xuống trên điện thoại này sẽ chờ đến các khoảng giờ này (dữ liệu ban đêm rẻ hơn, điện thoại yên tĩnh); tệp từ máy tính của bạn không phải chờ.</string>

@@ -241,8 +241,6 @@
     <string name="player_file_no_download">Questo download non è più nell\'elenco di DDM sul computer.</string>
     <string name="player_file_unreachable">Impossibile raggiungere il computer adesso. Verifica che sia acceso, poi riprova.</string>
     <string name="player_remote_error">Il computer non può inviare questo file per la riproduzione. Aggiorna DDM su quel computer, oppure usa Invia a → Telefono.</string>
-    <string name="player_back_10">−10 s</string>
-    <string name="player_forward_10">+10 s</string>
     <string name="player_brightness">Luminosità</string>
     <string name="player_volume">Volume</string>
     <string name="player_subtitles">Sottotitoli</string>
@@ -255,12 +253,10 @@
     <string name="player_track">Traccia %1$d</string>
     <string name="player_none_found">Nessuna in questo file</string>
     <string name="settings_title">Impostazioni</string>
-    <string name="settings_downloads">Download su questo telefono</string>
     <string name="settings_sharing">Condivisione</string>
     <string name="settings_torrents">Torrent</string>
     <string name="settings_computers">Computer</string>
     <string name="settings_appearance">Aspetto</string>
-    <string name="settings_folders">Dove vanno i file</string>
     <string name="setting_received_folder">File dai computer</string>
     <string name="setting_videos_folder">Video</string>
     <string name="setting_music_folder">Musica</string>
@@ -268,12 +264,10 @@
     <string name="folder_same_as_downloads">Uguale ai download</string>
     <string name="setting_ask_folder">Chiedi dove salvare ogni volta</string>
     <string name="setting_ask_folder_summary">Scegli la cartella quando aggiungi un download</string>
-    <string name="folder_choose_title">Scegli una cartella</string>
     <string name="folder_choose_text">Scegli una cartella qualsiasi, sul telefono o su una scheda di memoria, con il selettore di cartelle di Android.</string>
     <string name="folder_use_same">Uguale ai download</string>
     <string name="folder_pick">Scegli una cartella</string>
     <string name="setting_schedule">Pianificazione</string>
-    <string name="schedule_any">In qualsiasi momento</string>
     <string name="schedule_window">%1$s – %2$s</string>
     <string name="schedule_on">Scarica solo in questi orari</string>
     <string name="schedule_on_summary">I download su questo telefono attendono questi orari (dati notturni più economici, telefono silenzioso); i file dai tuoi computer non attendono.</string>

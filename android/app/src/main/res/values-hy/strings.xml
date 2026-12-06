@@ -240,8 +240,6 @@
     <string name="player_file_no_download">Այս ներբեռնումն այլևս չկա DDM-ի ցանկում համակարգչում։</string>
     <string name="player_file_unreachable">Այս պահին համակարգչին հնարավոր չէ միանալ։ Ստուգեք, որ այն միացված է, և նորից փորձեք։</string>
     <string name="player_remote_error">Համակարգիչը չի կարող այս ֆայլն ուղարկել նվագարկման համար։ Թարմացրեք DDM-ը այնտեղ, կամ օգտագործեք Ուղարկել → Հեռախոս։</string>
-    <string name="player_back_10">−10 վ</string>
-    <string name="player_forward_10">+10 վ</string>
     <string name="player_brightness">Պայծառություն</string>
     <string name="player_volume">Ձայն</string>
     <string name="player_subtitles">Ենթագրեր</string>
@@ -254,12 +252,10 @@
     <string name="player_track">Ուղի %1$d</string>
     <string name="player_none_found">Այս ֆայլում չկա</string>
     <string name="settings_title">Կարգավորումներ</string>
-    <string name="settings_downloads">Ներբեռնումներ այս հեռախոսում</string>
     <string name="settings_sharing">Կիսում</string>
     <string name="settings_torrents">Տորրենտներ</string>
     <string name="settings_computers">Համակարգիչներ</string>
     <string name="settings_appearance">Արտաքին տեսք</string>
-    <string name="settings_folders">Որտեղ են պահվում ֆայլերը</string>
     <string name="setting_received_folder">Համակարգիչներից ստացված ֆայլեր</string>
     <string name="setting_videos_folder">Տեսանյութեր</string>
     <string name="setting_music_folder">Երաժշտություն</string>
@@ -267,12 +263,10 @@
     <string name="folder_same_as_downloads">Ինչպես ներբեռնումներինը</string>
     <string name="setting_ask_folder">Ամեն անգամ հարցնել, թե որտեղ պահել</string>
     <string name="setting_ask_folder_summary">Ընտրեք պանակը ներբեռնում ավելացնելիս</string>
-    <string name="folder_choose_title">Ընտրեք պանակ</string>
     <string name="folder_choose_text">Ընտրեք ցանկացած պանակ հեռախոսում կամ հիշողության քարտի վրա՝ Android-ի պանակի ընտրիչով։</string>
     <string name="folder_use_same">Ինչպես ներբեռնումներինը</string>
     <string name="folder_pick">Ընտրել պանակ</string>
     <string name="setting_schedule">Ժամանակացույց</string>
-    <string name="schedule_any">Ցանկացած ժամի</string>
     <string name="schedule_window">%1$s – %2$s</string>
     <string name="schedule_on">Ներբեռնել միայն այս ժամերին</string>
     <string name="schedule_on_summary">Այս հեռախոսի ներբեռնումները սպասում են այս ժամերին (գիշերային էժան տվյալներ, հանգիստ հեռախոս)․ համակարգիչներից ստացված ֆայլերը չեն սպասում։</string>

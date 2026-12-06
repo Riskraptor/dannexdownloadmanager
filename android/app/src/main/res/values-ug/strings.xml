@@ -240,8 +240,6 @@
     <string name="player_file_no_download">بۇ چۈشۈرۈش كومپيۇتېردىكى DDM تىزىمىدا يوق.</string>
     <string name="player_file_unreachable">كومپيۇتېرغا ھازir ئۇلىنالمىدى. ئۇنىڭ ئېچىلغانلىقىنى تەكشۈرۈپ، قايتا سىناڭ.</string>
     <string name="player_remote_error">كومپيۇتېر بۇ ھۆججەتنى ئويناش ئۈچۈن ئەۋەتەلمەيدۇ. ئۇ يەردىكى DDM نى يېڭىلاڭ، ياكى «ئەۋەتىش ← تېلېفون» نى ئىشلىتىڭ.</string>
-    <string name="player_back_10">−10 s</string>
-    <string name="player_forward_10">+10 s</string>
     <string name="player_brightness">يورۇقلۇق</string>
     <string name="player_volume">ئاۋاز</string>
     <string name="player_subtitles">يازما</string>
@@ -254,12 +252,10 @@
     <string name="player_track">يول %1$d</string>
     <string name="player_none_found">بۇ ھۆججەتتە يوق</string>
     <string name="settings_title">تەڭشەكلەر</string>
-    <string name="settings_downloads">بۇ تېلېفوندىكى چۈشۈرۈشلەر</string>
     <string name="settings_sharing">ھەمبەھىرلەش</string>
     <string name="settings_torrents">توررېنتلار</string>
     <string name="settings_computers">كومپيۇتېرلار</string>
     <string name="settings_appearance">كۆرۈنۈشى</string>
-    <string name="settings_folders">ھۆججەتلەر نەدە ساقلىنىدۇ</string>
     <string name="setting_received_folder">كومپيۇتېرلاردىن كەلگەن ھۆججەتلەر</string>
     <string name="setting_videos_folder">سىن ھۆججەتلىرى</string>
     <string name="setting_music_folder">مۇزىكا</string>
@@ -267,12 +263,10 @@
     <string name="folder_same_as_downloads">چۈشۈرۈش قىسقۇچىغا ئوخشاش</string>
     <string name="setting_ask_folder">ھەر قېتىم ساقلاش ئورنىنى سورا</string>
     <string name="setting_ask_folder_summary">چۈشۈرۈش قوشقاندا قىسقۇچنى تاللاڭ</string>
-    <string name="folder_choose_title">قىسقۇچ تاللاڭ</string>
     <string name="folder_choose_text">Android نىڭ قىسقۇچ تاللىغۇچى ئارقىلىق تېلېفون ياكى ئەستە كارتىسىدىكى ھەر قانداق قىسقۇچنى تاللاڭ.</string>
     <string name="folder_use_same">چۈشۈرۈش قىسقۇچىغا ئوخشاش</string>
     <string name="folder_pick">قىسقۇچ تاللاڭ</string>
     <string name="setting_schedule">ۋاقىت پلانى</string>
-    <string name="schedule_any">ھەر قانداق ۋاقىت</string>
     <string name="schedule_window">%1$s – %2$s</string>
     <string name="schedule_on">پەقەت بۇ ۋاقىت ئارلىقىدا چۈشۈرۈش</string>
     <string name="schedule_on_summary">بۇ تېلېفوندىكى چۈشۈرۈشلەر بۇ ۋاقىتنى kütىدۇ (كېچىدە ئەرزان سانلىق مەلۇمات، جىم تېلېفون)؛ كومپيۇتېرلاردىن كەلگەن ھۆججەتلەر كۈتمەيدۇ.</string>

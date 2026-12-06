@@ -242,8 +242,6 @@
     <string name="player_file_no_download">Цього завантаження більше немає у списку DDM на комп’ютері.</string>
     <string name="player_file_unreachable">Зараз не вдається зв’язатися з комп’ютером. Перевірте, чи він увімкнений, і спробуйте знову.</string>
     <string name="player_remote_error">Комп’ютер не може передати цей файл для відтворення. Оновіть DDM на ньому або скористайтеся «Надіслати → Телефон».</string>
-    <string name="player_back_10">−10 с</string>
-    <string name="player_forward_10">+10 с</string>
     <string name="player_brightness">Яскравість</string>
     <string name="player_volume">Гучність</string>
     <string name="player_subtitles">Субтитри</string>
@@ -256,12 +254,10 @@
     <string name="player_track">Доріжка %1$d</string>
     <string name="player_none_found">У цьому файлі немає</string>
     <string name="settings_title">Налаштування</string>
-    <string name="settings_downloads">Завантаження на цей телефон</string>
     <string name="settings_sharing">Надсилання</string>
     <string name="settings_torrents">Торенти</string>
     <string name="settings_computers">Комп’ютери</string>
     <string name="settings_appearance">Вигляд</string>
-    <string name="settings_folders">Куди зберігаються файли</string>
     <string name="setting_received_folder">Файли з комп’ютерів</string>
     <string name="setting_videos_folder">Відео</string>
     <string name="setting_music_folder">Музика</string>
@@ -269,12 +265,10 @@
     <string name="folder_same_as_downloads">Як для завантажень</string>
     <string name="setting_ask_folder">Питати, куди зберігати</string>
     <string name="setting_ask_folder_summary">Вибирати папку під час додавання завантаження</string>
-    <string name="folder_choose_title">Виберіть папку</string>
     <string name="folder_choose_text">Виберіть будь-яку папку в пам’яті телефона або на карті пам’яті за допомогою засобу вибору папок Android.</string>
     <string name="folder_use_same">Як для завантажень</string>
     <string name="folder_pick">Вибрати папку</string>
     <string name="setting_schedule">Розклад</string>
-    <string name="schedule_any">У будь-який час</string>
     <string name="schedule_window">%1$s – %2$s</string>
     <string name="schedule_on">Завантажувати лише в цей проміжок часу</string>
     <string name="schedule_on_summary">Завантаження на цей телефон чекають на вказаний час (нічний трафік дешевший, телефон не шумить); файли з ваших комп’ютерів не чекають.</string>

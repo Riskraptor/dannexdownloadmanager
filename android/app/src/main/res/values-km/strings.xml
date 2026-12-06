@@ -239,8 +239,6 @@
     <string name="player_file_no_download">ការទាញយកនេះលែងមាននៅក្នុងបញ្ជី DDM នៅលើកុំព្យូទ័រទៀតហើយ។</string>
     <string name="player_file_unreachable">មិនអាចទាក់ទងកុំព្យូទ័របានឥឡូវនេះទេ។ សូមពិនិត្យថាវាបើកហើយ បន្ទាប់មកព្យាយាមម្តងទៀត។</string>
     <string name="player_remote_error">កុំព្យូទ័រមិនអាចផ្ញើឯកសារនេះដើម្បីចាក់បានទេ។ សូមអាប់ដេត DDM នៅទីនោះ ឬប្រើ ផ្ញើទៅ → ទូរស័ព្ទ។</string>
-    <string name="player_back_10">−10 វិ</string>
-    <string name="player_forward_10">+10 វិ</string>
     <string name="player_brightness">ពន្លឺ</string>
     <string name="player_volume">សំឡេង</string>
     <string name="player_subtitles">ចំណងជើង</string>
@@ -253,12 +251,10 @@
     <string name="player_track">បទទី %1$d</string>
     <string name="player_none_found">គ្មាននៅក្នុងឯកសារនេះ</string>
     <string name="settings_title">ការកំណត់</string>
-    <string name="settings_downloads">ការទាញយកនៅលើទូរស័ព្ទនេះ</string>
     <string name="settings_sharing">ការចែករំលែក</string>
     <string name="settings_torrents">ทอរេន</string>
     <string name="settings_computers">កុំព្យូទ័រ</string>
     <string name="settings_appearance">រូបរាង</string>
-    <string name="settings_folders">ឯកសារទៅកន្លែងណា</string>
     <string name="setting_received_folder">ឯកសារពីកុំព្យូទ័រ</string>
     <string name="setting_videos_folder">វីដេអូ</string>
     <string name="setting_music_folder">ចម្រៀង</string>
@@ -266,12 +262,10 @@
     <string name="folder_same_as_downloads">ដូចទីតាំងទាញយក</string>
     <string name="setting_ask_folder">សួរទីតាំងរក្សាទុករាល់ដង</string>
     <string name="setting_ask_folder_summary">ជ្រើសថតនៅពេលបន្ថែមការទាញយក</string>
-    <string name="folder_choose_title">ជ្រើសថត</string>
     <string name="folder_choose_text">ជ្រើសថតណាមួយ នៅលើទូរស័ព្ទ ឬកាតអង្គចងចាំ ដោយប្រើឧបករណ៍ជ្រើសថតរបស់ Android។</string>
     <string name="folder_use_same">ដូចទីតាំងទាញយក</string>
     <string name="folder_pick">ជ្រើសថត</string>
     <string name="setting_schedule">កាលវិភាគ</string>
-    <string name="schedule_any">គ្រប់ពេល</string>
     <string name="schedule_window">%1$s – %2$s</string>
     <string name="schedule_on">ទាញយកតែក្នុងម៉ោងទាំងនេះ</string>
     <string name="schedule_on_summary">ការទាញយកនៅលើទូរស័ព្ទនេះនឹងរង់ចាំម៉ោងទាំងនេះ (ទិន្នន័យពេលយប់ថោកជាង ទូរស័ព្ទស្ងាត់)។ ឯកសារពីកុំព្យូទ័រមិនរង់ចាំទេ។</string>

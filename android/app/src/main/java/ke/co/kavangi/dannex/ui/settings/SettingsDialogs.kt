@@ -216,7 +216,7 @@ private fun TimeField(label: String, value: String, modifier: Modifier, onClick:
 fun DayPicker(days: Int, onChange: (Int) -> Unit) {
     val c = Ddm.colors
     val haptics = LocalHapticFeedback.current
-    val locale = androidx.core.os.ConfigurationCompat.getLocales(androidx.compose.ui.platform.LocalConfiguration.current)[0] ?: java.util.Locale.getDefault()
+    val locale = phoneLocale()
     val order = remember(locale) { weekOrder(Calendar.getInstance(locale).firstDayOfWeek) }
     val short = remember(locale) { DateFormatSymbols.getInstance(locale).shortWeekdays }
     val long = remember(locale) { DateFormatSymbols.getInstance(locale).weekdays }

@@ -240,8 +240,6 @@
     <string name="player_file_no_download">Това изтегляне вече го няма в списъка на DDM на компютъра.</string>
     <string name="player_file_unreachable">Компютърът в момента не може да бъде достигнат. Проверете дали е включен и опитайте отново.</string>
     <string name="player_remote_error">Компютърът не може да изпрати този файл за възпроизвеждане. Актуализирайте DDM там или използвайте Изпращане към → Телефон.</string>
-    <string name="player_back_10">−10 с</string>
-    <string name="player_forward_10">+10 с</string>
     <string name="player_brightness">Яркост</string>
     <string name="player_volume">Сила на звука</string>
     <string name="player_subtitles">Субтитри</string>
@@ -254,12 +252,10 @@
     <string name="player_track">Песен %1$d</string>
     <string name="player_none_found">Няма в този файл</string>
     <string name="settings_title">Настройки</string>
-    <string name="settings_downloads">Изтегляния на този телефон</string>
     <string name="settings_sharing">Споделяне</string>
     <string name="settings_torrents">Торенти</string>
     <string name="settings_computers">Компютри</string>
     <string name="settings_appearance">Външен вид</string>
-    <string name="settings_folders">Къде се запазват файловете</string>
     <string name="setting_received_folder">Файлове от компютри</string>
     <string name="setting_videos_folder">Видеа</string>
     <string name="setting_music_folder">Музика</string>
@@ -267,12 +263,10 @@
     <string name="folder_same_as_downloads">Както изтеглянията</string>
     <string name="setting_ask_folder">Питане за папка при всяко изтегляне</string>
     <string name="setting_ask_folder_summary">Изберете папката, когато добавяте изтегляне</string>
-    <string name="folder_choose_title">Изберете папка</string>
     <string name="folder_choose_text">Изберете всяка папка на телефона или на карта с памет със системния избор на папки на Android.</string>
     <string name="folder_use_same">Както изтеглянията</string>
     <string name="folder_pick">Изберете папка</string>
     <string name="setting_schedule">График</string>
-    <string name="schedule_any">По всяко време</string>
     <string name="schedule_window">%1$s – %2$s</string>
     <string name="schedule_on">Изтегляне само в тези часове</string>
     <string name="schedule_on_summary">Изтеглянията на този телефон изчакват в тези часове (по-евтин нощен трафик, тих телефон); файловете от вашите компютри не изчакват.</string>

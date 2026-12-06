@@ -240,8 +240,6 @@
     <string name="player_file_no_download">ఈ డౌన్‌లోడ్ ఇకపై కంప్యూటర్‌లోని DDM జాబితాలో లేదు.</string>
     <string name="player_file_unreachable">కంప్యూటర్‌ను ఇప్పుడు చేరుకోలేము. అది ఆన్‌లో ఉందో లేదో తనిఖీ చేసి, మళ్లీ ప్రయత్నించండి.</string>
     <string name="player_remote_error">ఈ ఫైల్‌ను ప్లే కోసం కంప్యూటర్ పంపలేదు. అక్కడ DDMను నవీకరించండి, లేదా పంపు → ఫోన్ ఉపయోగించండి.</string>
-    <string name="player_back_10">−10 సె</string>
-    <string name="player_forward_10">+10 సె</string>
     <string name="player_brightness">ప్రకాశం</string>
     <string name="player_volume">వాల్యూమ్</string>
     <string name="player_subtitles">ఉపశీర్షికలు</string>
@@ -254,12 +252,10 @@
     <string name="player_track">ట్రాక్ %1$d</string>
     <string name="player_none_found">ఈ ఫైల్‌లో ఏదీ లేదు</string>
     <string name="settings_title">సెట్టింగ్‌లు</string>
-    <string name="settings_downloads">ఈ ఫోన్‌లోని డౌన్‌లోడ్‌లు</string>
     <string name="settings_sharing">షేరింగ్</string>
     <string name="settings_torrents">టొరెంట్‌లు</string>
     <string name="settings_computers">కంప్యూటర్‌లు</string>
     <string name="settings_appearance">రూపం</string>
-    <string name="settings_folders">ఫైల్‌లు ఎక్కడికి వెళ్తాయి</string>
     <string name="setting_received_folder">కంప్యూటర్‌ల నుండి ఫైల్‌లు</string>
     <string name="setting_videos_folder">వీడియోలు</string>
     <string name="setting_music_folder">సంగీతం</string>
@@ -267,12 +263,10 @@
     <string name="folder_same_as_downloads">డౌన్‌లోడ్‌ల మాదిరిగానే</string>
     <string name="setting_ask_folder">ప్రతిసారి ఎక్కడ సేవ్ చేయాలో అడగండి</string>
     <string name="setting_ask_folder_summary">డౌన్‌లోడ్‌ను జోడించినప్పుడు ఫోల్డర్‌ను ఎంచుకోండి</string>
-    <string name="folder_choose_title">ఫోల్డర్‌ను ఎంచుకోండి</string>
     <string name="folder_choose_text">Android ఫోల్డర్ ఎంపికదారుతో ఫోన్‌లో లేదా మెమరీ కార్డ్‌లో ఏ ఫోల్డర్‌నైనా ఎంచుకోండి.</string>
     <string name="folder_use_same">డౌన్‌లోడ్‌ల మాదిరిగానే</string>
     <string name="folder_pick">ఫోల్డర్‌ను ఎంచుకోండి</string>
     <string name="setting_schedule">షెడ్యూల్</string>
-    <string name="schedule_any">ఏ సమయంలోనైనా</string>
     <string name="schedule_window">%1$s – %2$s</string>
     <string name="schedule_on">ఈ సమయాల మధ్య మాత్రమే డౌన్‌లోడ్ చేయండి</string>
     <string name="schedule_on_summary">ఈ ఫోన్‌లోని డౌన్‌లోడ్‌లు ఈ సమయాల కోసం వేచి ఉంటాయి (రాత్రి డేటా చౌకగా ఉంటుంది, ఫోన్ నిశ్శబ్దంగా ఉంటుంది); మీ కంప్యూటర్‌ల నుండి వచ్చే ఫైల్‌లు వేచి ఉండవు.</string>

@@ -242,8 +242,6 @@
     <string name="player_file_no_download">Šio atsisiuntimo nebėra DDM sąraše kompiuteryje.</string>
     <string name="player_file_unreachable">Dabar su kompiuteriu ryšio nėra. Patikrinkite, ar jis įjungtas, ir bandykite dar kartą.</string>
     <string name="player_remote_error">Kompiuteris negali atsiųsti šio failo groti. Atnaujinkite DDM ten arba naudokite Siųsti → Telefonas.</string>
-    <string name="player_back_10">−10 s</string>
-    <string name="player_forward_10">+10 s</string>
     <string name="player_brightness">Ryškumas</string>
     <string name="player_volume">Garsumas</string>
     <string name="player_subtitles">Subtitrai</string>
@@ -256,12 +254,10 @@
     <string name="player_track">Takelis %1$d</string>
     <string name="player_none_found">Šiame faile nerasta</string>
     <string name="settings_title">Nustatymai</string>
-    <string name="settings_downloads">Atsisiuntimai šiame telefone</string>
     <string name="settings_sharing">Bendrinimas</string>
     <string name="settings_torrents">Torrentai</string>
     <string name="settings_computers">Kompiuteriai</string>
     <string name="settings_appearance">Išvaizda</string>
-    <string name="settings_folders">Kur įrašomi failai</string>
     <string name="setting_received_folder">Failai iš kompiuterių</string>
     <string name="setting_videos_folder">Vaizdo įrašai</string>
     <string name="setting_music_folder">Muzika</string>
@@ -269,12 +265,10 @@
     <string name="folder_same_as_downloads">Tas pats kaip atsisiuntimams</string>
     <string name="setting_ask_folder">Kiekvieną kartą klausti, kur įrašyti</string>
     <string name="setting_ask_folder_summary">Aplanką pasirinkite pridėdami atsisiuntimą</string>
-    <string name="folder_choose_title">Pasirinkite aplanką</string>
     <string name="folder_choose_text">Pasirinkite bet kurį aplanką telefone arba atmintinėje kortelėje, naudodami Android aplankų naršyklę.</string>
     <string name="folder_use_same">Tas pats kaip atsisiuntimams</string>
     <string name="folder_pick">Pasirinkti aplanką</string>
     <string name="setting_schedule">Tvarkaraštis</string>
-    <string name="schedule_any">Bet kada</string>
     <string name="schedule_window">%1$s – %2$s</string>
     <string name="schedule_on">Atsisiųsti tik tam tikromis valandomis</string>
     <string name="schedule_on_summary">Atsisiuntimai šiame telefone laukia nurodytų valandų (pigesnis naktinis duomenų srautas, tylus telefonas); failai iš jūsų kompiuterių nelaukia.</string>

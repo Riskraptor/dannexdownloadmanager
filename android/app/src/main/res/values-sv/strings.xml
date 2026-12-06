@@ -240,8 +240,6 @@
     <string name="player_file_no_download">Den här hämtningen finns inte längre i DDM:s lista på datorn.</string>
     <string name="player_file_unreachable">Det gick inte att nå datorn just nu. Kontrollera att den är på och försök igen.</string>
     <string name="player_remote_error">Datorn kan inte skicka den här filen för uppspelning. Uppdatera DDM där, eller använd Skicka till → Telefon.</string>
-    <string name="player_back_10">−10 s</string>
-    <string name="player_forward_10">+10 s</string>
     <string name="player_brightness">Ljusstyrka</string>
     <string name="player_volume">Volym</string>
     <string name="player_subtitles">Undertexter</string>
@@ -254,12 +252,10 @@
     <string name="player_track">Spår %1$d</string>
     <string name="player_none_found">Inga i den här filen</string>
     <string name="settings_title">Inställningar</string>
-    <string name="settings_downloads">Hämtningar på den här telefonen</string>
     <string name="settings_sharing">Delning</string>
     <string name="settings_torrents">Torrent</string>
     <string name="settings_computers">Datorer</string>
     <string name="settings_appearance">Utseende</string>
-    <string name="settings_folders">Var filer sparas</string>
     <string name="setting_received_folder">Filer från datorer</string>
     <string name="setting_videos_folder">Videor</string>
     <string name="setting_music_folder">Musik</string>
@@ -267,12 +263,10 @@
     <string name="folder_same_as_downloads">Samma som hämtningar</string>
     <string name="setting_ask_folder">Fråga var varje hämtning ska sparas</string>
     <string name="setting_ask_folder_summary">Välj mapp när du lägger till en hämtning</string>
-    <string name="folder_choose_title">Välj en mapp</string>
     <string name="folder_choose_text">Välj vilken mapp som helst, i telefonen eller på ett minneskort, med Androids mappväljare.</string>
     <string name="folder_use_same">Samma som hämtningar</string>
     <string name="folder_pick">Välj mapp</string>
     <string name="setting_schedule">Schema</string>
-    <string name="schedule_any">När som helst</string>
     <string name="schedule_window">%1$s – %2$s</string>
     <string name="schedule_on">Ladda ned endast under dessa tider</string>
     <string name="schedule_on_summary">Hämtningar på den här telefonen väntar till dessa tider (billigare nattdata, en tyst telefon). Filer från dina datorer väntar inte.</string>

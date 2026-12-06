@@ -503,10 +503,6 @@
     <string name="player_file_unreachable">The computer can\'t be reached now. Check that it is on, then try again.</string>
     <!-- The player: a computer's file that can't be streamed (older DDM). -->
     <string name="player_remote_error">The computer can\'t send this file to play. Update DDM there, or use Send to → Phone.</string>
-    <!-- The player's button and gesture: back 10 seconds. -->
-    <string name="player_back_10">−10 s</string>
-    <!-- The player's button and gesture: forward 10 seconds. -->
-    <string name="player_forward_10">+10 s</string>
     <!-- The player's swipe on the left: the screen's brightness. -->
     <string name="player_brightness">Brightness</string>
     <!-- The player's swipe on the right: the volume. -->
@@ -532,8 +528,6 @@
 
     <!-- The Settings tab's large title. -->
     <string name="settings_title">Settings</string>
-    <!-- Settings section: downloads on the phone. -->
-    <string name="settings_downloads">Downloads on this phone</string>
     <!-- Settings section: links shared from other apps. -->
     <string name="settings_sharing">Sharing</string>
     <!-- Settings section: torrents. -->
@@ -544,8 +538,6 @@
     <string name="settings_computers">Computers</string>
     <!-- Settings section: how the app looks. -->
     <string name="settings_appearance">Appearance</string>
-    <!-- Settings section: where files go. -->
-    <string name="settings_folders">Where files go</string>
     <!-- Setting: where files computers send go. -->
     <string name="setting_received_folder">Files from computers</string>
     <!-- Setting: where videos go. -->
@@ -560,8 +552,6 @@
     <string name="setting_ask_folder">Ask where to save each time</string>
     <!-- Under ask where to save. -->
     <string name="setting_ask_folder_summary">Choose the folder when you add a download</string>
-    <!-- The folder dialog's title. -->
-    <string name="folder_choose_title">Choose a folder</string>
     <!-- The folder dialog's text. -->
     <string name="folder_choose_text">Pick any folder, on the phone or a memory card, with Android\'s folder picker.</string>
     <!-- The folder dialog: back to Download/Dannex. -->
@@ -572,8 +562,6 @@
     <string name="folder_pick">Pick a folder</string>
     <!-- Setting: the hours downloads on the phone may run. -->
     <string name="setting_schedule">Schedule</string>
-    <!-- The schedule is off: downloads run at any time. -->
-    <string name="schedule_any">Any time</string>
     <!-- The schedule's hours: %1$s from, %2$s until (times of day). -->
     <string name="schedule_window">%1$s – %2$s</string>
     <!-- The schedule's switch. -->
@@ -1419,7 +1407,7 @@
     <string name="setting_retry_wait">Wait between tries</string>
     <string name="setting_retry_growing">Longer each time, up to a minute</string>
     <string name="setting_roaming">While roaming</string>
-    <string name="setting_roaming_summary">Downloads go on on mobile data abroad. Off: they wait.</string>
+    <string name="setting_roaming_summary">Downloads carry on over mobile data abroad. Off: they wait.</string>
     <string name="setting_resume_network">Go on when the network is back</string>
     <string name="setting_resume_network_summary">Off: a download the network stopped stays paused until you resume it</string>
     <string name="setting_charging_big">Big files wait for the charger</string>

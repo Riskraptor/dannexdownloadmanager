@@ -242,8 +242,6 @@
     <string name="player_file_no_download">Этой загрузки больше нет в списке DDM на компьютере.</string>
     <string name="player_file_unreachable">Сейчас не удаётся подключиться к компьютеру. Проверьте, включён ли он, и повторите попытку.</string>
     <string name="player_remote_error">Компьютер не может передать этот файл для воспроизведения. Обновите DDM на нём или используйте «Отправить» → «Телефон».</string>
-    <string name="player_back_10">−10 с</string>
-    <string name="player_forward_10">+10 с</string>
     <string name="player_brightness">Яркость</string>
     <string name="player_volume">Громкость</string>
     <string name="player_subtitles">Субтитры</string>
@@ -256,12 +254,10 @@
     <string name="player_track">Дорожка %1$d</string>
     <string name="player_none_found">В этом файле нет</string>
     <string name="settings_title">Параметры</string>
-    <string name="settings_downloads">Загрузки на этом телефоне</string>
     <string name="settings_sharing">Общий доступ</string>
     <string name="settings_torrents">Торренты</string>
     <string name="settings_computers">Компьютеры</string>
     <string name="settings_appearance">Оформление</string>
-    <string name="settings_folders">Где сохраняются файлы</string>
     <string name="setting_received_folder">Файлы с компьютеров</string>
     <string name="setting_videos_folder">Видео</string>
     <string name="setting_music_folder">Музыка</string>
@@ -269,12 +265,10 @@
     <string name="folder_same_as_downloads">Как для загрузок</string>
     <string name="setting_ask_folder">Спрашивать папку при каждой загрузке</string>
     <string name="setting_ask_folder_summary">Выбирать папку при добавлении загрузки</string>
-    <string name="folder_choose_title">Выбор папки</string>
     <string name="folder_choose_text">Выберите любую папку во внутренней памяти или на карте памяти с помощью системного средства выбора папок Android.</string>
     <string name="folder_use_same">Как для загрузок</string>
     <string name="folder_pick">Выбрать папку</string>
     <string name="setting_schedule">Расписание</string>
-    <string name="schedule_any">В любое время</string>
     <string name="schedule_window">%1$s – %2$s</string>
     <string name="schedule_on">Загружать только в эти часы</string>
     <string name="schedule_on_summary">Загрузки на этом телефоне ждут указанного времени (ночной тариф на трафик, тихий телефон); файлы с ваших компьютеров не ждут.</string>

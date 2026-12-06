@@ -240,8 +240,6 @@
     <string name="player_file_no_download">ഈ ഡൗൺലോഡ് കമ്പ്യൂട്ടറിലെ DDM പട്ടികയിൽ ഇപ്പോഴില്ല.</string>
     <string name="player_file_unreachable">കമ്പ്യൂട്ടറുമായി ഇപ്പോൾ ബന്ധപ്പെടാനാകില്ല. അത് ഓണാണെന്ന് ഉറപ്പാക്കി വീണ്ടും ശ്രമിക്കുക.</string>
     <string name="player_remote_error">ഈ ഫയൽ പ്ലേ ചെയ്യാനായി കമ്പ്യൂട്ടറിന് അയക്കാനാകില്ല. അവിടെ DDM അപ്‌ഡേറ്റ് ചെയ്യുക, അല്ലെങ്കിൽ Send to → Phone ഉപയോഗിക്കുക.</string>
-    <string name="player_back_10">−10 സെ</string>
-    <string name="player_forward_10">+10 സെ</string>
     <string name="player_brightness">തെളിച്ചം</string>
     <string name="player_volume">ശബ്ദം</string>
     <string name="player_subtitles">സബ്‌ടൈറ്റിലുകൾ</string>
@@ -254,12 +252,10 @@
     <string name="player_track">ട്രാക്ക് %1$d</string>
     <string name="player_none_found">ഈ ഫയലിൽ ഒന്നുമില്ല</string>
     <string name="settings_title">ക്രമീകരണങ്ങൾ</string>
-    <string name="settings_downloads">ഈ ഫോണിലെ ഡൗൺലോഡുകൾ</string>
     <string name="settings_sharing">പങ്കിടൽ</string>
     <string name="settings_torrents">ടോറന്റുകൾ</string>
     <string name="settings_computers">കമ്പ്യൂട്ടറുകൾ</string>
     <string name="settings_appearance">രൂപഭാവം</string>
-    <string name="settings_folders">ഫയലുകൾ എവിടെ പോകുന്നു</string>
     <string name="setting_received_folder">കമ്പ്യൂട്ടറുകളിൽ നിന്നുള്ള ഫയലുകൾ</string>
     <string name="setting_videos_folder">വീഡിയോകൾ</string>
     <string name="setting_music_folder">സംഗീതം</string>
@@ -267,12 +263,10 @@
     <string name="folder_same_as_downloads">ഡൗൺലോഡുകളുടെ അതേ ഫോൾഡർ</string>
     <string name="setting_ask_folder">ഓരോ തവണയും സംരക്ഷിക്കുന്ന സ്ഥലം ചോദിക്കുക</string>
     <string name="setting_ask_folder_summary">ഡൗൺലോഡ് ചേർക്കുമ്പോൾ ഫോൾഡർ തിരഞ്ഞെടുക്കുക</string>
-    <string name="folder_choose_title">ഫോൾഡർ തിരഞ്ഞെടുക്കുക</string>
     <string name="folder_choose_text">ആൻഡ്രോയിഡിന്റെ ഫോൾഡർ തിരഞ്ഞെടുക്കൽ ഉപയോഗിച്ച്, ഫോണിലോ മെമ്മറി കാർഡിലോ ഏതെങ്കിലും ഫോൾഡർ തിരഞ്ഞെടുക്കുക.</string>
     <string name="folder_use_same">ഡൗൺലോഡുകളുടെ അതേ ഫോൾഡർ</string>
     <string name="folder_pick">ഫോൾഡർ തിരഞ്ഞെടുക്കുക</string>
     <string name="setting_schedule">ഷെഡ്യൂൾ</string>
-    <string name="schedule_any">എപ്പോൾ വേണമെങ്കിലും</string>
     <string name="schedule_window">%1$s – %2$s</string>
     <string name="schedule_on">ഈ സമയങ്ങളിൽ മാത്രം ഡൗൺലോഡ് ചെയ്യുക</string>
     <string name="schedule_on_summary">ഈ ഫോണിലെ ഡൗൺലോഡുകൾ ഈ സമയം വരെ കാത്തിരിക്കും (രാത്രിയിലെ ഡേറ്റ ചെലവ് കുറവ്, ഫോൺ ശാന്തം); കമ്പ്യൂട്ടറുകളിൽ നിന്നുള്ള ഫയലുകൾ കാത്തിരിക്കില്ല.</string>

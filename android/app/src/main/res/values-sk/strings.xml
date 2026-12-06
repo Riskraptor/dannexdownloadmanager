@@ -242,8 +242,6 @@
     <string name="player_file_no_download">Toto sťahovanie už nie je v zozname DDM na počítači.</string>
     <string name="player_file_unreachable">Počítač sa teraz nedá kontaktovať. Skontrolujte, či je zapnutý, a skúste to znova.</string>
     <string name="player_remote_error">Počítač nemôže poslať tento súbor na prehrávanie. Aktualizujte tam DDM alebo použite Odoslať do → Telefón.</string>
-    <string name="player_back_10">−10 s</string>
-    <string name="player_forward_10">+10 s</string>
     <string name="player_brightness">Jas</string>
     <string name="player_volume">Hlasitosť</string>
     <string name="player_subtitles">Titulky</string>
@@ -256,12 +254,10 @@
     <string name="player_track">Stopa %1$d</string>
     <string name="player_none_found">V tomto súbore nič nie je</string>
     <string name="settings_title">Nastavenia</string>
-    <string name="settings_downloads">Sťahovanie do tohto telefónu</string>
     <string name="settings_sharing">Zdieľanie</string>
     <string name="settings_torrents">Torrenty</string>
     <string name="settings_computers">Počítače</string>
     <string name="settings_appearance">Vzhľad</string>
-    <string name="settings_folders">Kam sa ukladajú súbory</string>
     <string name="setting_received_folder">Súbory z počítačov</string>
     <string name="setting_videos_folder">Videá</string>
     <string name="setting_music_folder">Hudba</string>
@@ -269,12 +265,10 @@
     <string name="folder_same_as_downloads">Rovnaký ako pre sťahovanie</string>
     <string name="setting_ask_folder">Pýtať sa na priečinok pri každom sťahovaní</string>
     <string name="setting_ask_folder_summary">Priečinok vyberiete pri pridávaní sťahovania</string>
-    <string name="folder_choose_title">Výber priečinka</string>
     <string name="folder_choose_text">Vyberte ľubovoľný priečinok v telefóne alebo na pamäťovej karte pomocou výberu priečinka systému Android.</string>
     <string name="folder_use_same">Rovnaký ako pre sťahovanie</string>
     <string name="folder_pick">Vybrať priečinok</string>
     <string name="setting_schedule">Časový plán</string>
-    <string name="schedule_any">Kedykoľvek</string>
     <string name="schedule_window">%1$s – %2$s</string>
     <string name="schedule_on">Sťahovať len v týchto hodinách</string>
     <string name="schedule_on_summary">Sťahovania do tohto telefónu čakajú na tieto hodiny (lacnejšie nočné dáta, tichší telefón); súbory z vašich počítačov nečakajú.</string>

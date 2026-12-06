@@ -29,7 +29,6 @@ import ke.co.kavangi.dannex.ui.oneui.OneRow
 import ke.co.kavangi.dannex.ui.oneui.SwitchRow
 import ke.co.kavangi.dannex.ui.qualityText
 import ke.co.kavangi.dannex.ui.theme.Ddm
-import java.util.Locale
 
 private const val MB = 1024L * 1024L
 
@@ -177,7 +176,7 @@ private fun TorrentDefaultRow(e: Env) {
 @Composable
 private fun ratioLabel(): (Int) -> String {
     val none = stringResource(R.string.limit_none)
-    val locale = Locale.getDefault()
+    val locale = phoneLocale()
     return { v -> if (v == 0) none else "${String.format(locale, if (v % 100 == 0) "%.0f" else "%.1f", v / 100.0)}×" }
 }
 

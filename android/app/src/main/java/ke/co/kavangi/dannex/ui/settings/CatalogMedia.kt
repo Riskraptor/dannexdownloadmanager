@@ -23,6 +23,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -61,8 +62,10 @@ import java.util.Locale
 /** Languages offered for subtitles and sound (ISO 639-1), the phone's first. */
 private val MEDIA_LANGUAGES = listOf("en", "fr", "de", "es", "pt", "it", "ar", "sw", "ru", "zh", "ja", "ko", "hi", "tr", "nl", "pl", "id", "fa", "ur", "bn", "am", "yo", "ha", "uk", "he", "th", "vi")
 
+/** The language the app shows, read so that a change of language recomposes what uses it. */
 @Composable
-private fun phoneLocale(): Locale = ConfigurationCompat.getLocales(LocalConfiguration.current)[0] ?: Locale.getDefault()
+@ReadOnlyComposable
+internal fun phoneLocale(): Locale = ConfigurationCompat.getLocales(LocalConfiguration.current)[0] ?: Locale.ROOT
 
 @Composable
 private fun languageName(tag: String): String {

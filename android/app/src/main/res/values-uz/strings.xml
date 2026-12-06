@@ -240,8 +240,6 @@
     <string name="player_file_no_download">Bu yuklab olish endi kompyuterdagi DDM ro‘yxatida yo‘q.</string>
     <string name="player_file_unreachable">Hozir kompyuterga ulanib bo‘lmadi. Uning yoqilganini tekshirib, qayta urining.</string>
     <string name="player_remote_error">Kompyuter bu faylni ijro etish uchun yubora olmaydi. U yerda DDM ni yangilang yoki Yuborish → Telefon dan foydalaning.</string>
-    <string name="player_back_10">−10 s</string>
-    <string name="player_forward_10">+10 s</string>
     <string name="player_brightness">Yorqinlik</string>
     <string name="player_volume">Ovoz</string>
     <string name="player_subtitles">Subtitrlar</string>
@@ -254,12 +252,10 @@
     <string name="player_track">%1$d-trek</string>
     <string name="player_none_found">Bu faylda yo‘q</string>
     <string name="settings_title">Sozlamalar</string>
-    <string name="settings_downloads">Telefondagi yuklab olishlar</string>
     <string name="settings_sharing">Ulashish</string>
     <string name="settings_torrents">Torrentlar</string>
     <string name="settings_computers">Kompyuterlar</string>
     <string name="settings_appearance">Ko‘rinish</string>
-    <string name="settings_folders">Fayllar qayerga boradi</string>
     <string name="setting_received_folder">Kompyuterlardan kelgan fayllar</string>
     <string name="setting_videos_folder">Videolar</string>
     <string name="setting_music_folder">Musiqa</string>
@@ -267,12 +263,10 @@
     <string name="folder_same_as_downloads">Yuklab olishlar bilan bir xil</string>
     <string name="setting_ask_folder">Har safar qayerga saqlashni so‘rash</string>
     <string name="setting_ask_folder_summary">Yuklab olishni qo‘shganda jildni tanlang</string>
-    <string name="folder_choose_title">Jildni tanlang</string>
     <string name="folder_choose_text">Android’ning jild tanlagichi orqali telefondagi yoki xotira kartasidagi istalgan jildni tanlang.</string>
     <string name="folder_use_same">Yuklab olishlar bilan bir xil</string>
     <string name="folder_pick">Jild tanlash</string>
     <string name="setting_schedule">Jadval</string>
-    <string name="schedule_any">Istalgan vaqtda</string>
     <string name="schedule_window">%1$s – %2$s</string>
     <string name="schedule_on">Faqat shu soatlar oralig‘ida yuklab olish</string>
     <string name="schedule_on_summary">Telefondagi yuklab olishlar shu soatlarni kutadi (kechki arzon internet, sokin telefon); kompyuterlardan kelgan fayllar kutmaydi.</string>

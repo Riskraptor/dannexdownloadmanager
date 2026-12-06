@@ -240,8 +240,6 @@
     <string name="player_file_no_download">এই ডাউনলোডটি কম্পিউটারের DDM-এর তালিকায় আর নেই।</string>
     <string name="player_file_unreachable">এখন কম্পিউটারের সাথে যোগাযোগ করা যাচ্ছে না। কম্পিউটারটি চালু আছে কিনা দেখে আবার চেষ্টা করুন।</string>
     <string name="player_remote_error">কম্পিউটারটি এই ফাইল চালানোর জন্য পাঠাতে পারছে না। সেখানে DDM আপডেট করুন, অথবা পাঠান → ফোন ব্যবহার করুন।</string>
-    <string name="player_back_10">−10 সে</string>
-    <string name="player_forward_10">+10 সে</string>
     <string name="player_brightness">উজ্জ্বলতা</string>
     <string name="player_volume">ভলিউম</string>
     <string name="player_subtitles">সাবটাইটেল</string>
@@ -254,12 +252,10 @@
     <string name="player_track">ট্র্যাক %1$d</string>
     <string name="player_none_found">এই ফাইলে কিছু নেই</string>
     <string name="settings_title">সেটিংস</string>
-    <string name="settings_downloads">এই ফোনের ডাউনলোড</string>
     <string name="settings_sharing">শেয়ারিং</string>
     <string name="settings_torrents">টরেন্ট</string>
     <string name="settings_computers">কম্পিউটার</string>
     <string name="settings_appearance">চেহারা</string>
-    <string name="settings_folders">ফাইল কোথায় যায়</string>
     <string name="setting_received_folder">কম্পিউটার থেকে পাওয়া ফাইল</string>
     <string name="setting_videos_folder">ভিডিও</string>
     <string name="setting_music_folder">গান</string>
@@ -267,12 +263,10 @@
     <string name="folder_same_as_downloads">ডাউনলোডের মতোই</string>
     <string name="setting_ask_folder">প্রতিবার সংরক্ষণের স্থান জিজ্ঞাসা করুন</string>
     <string name="setting_ask_folder_summary">ডাউনলোড যোগ করার সময় ফোল্ডার বেছে নিন</string>
-    <string name="folder_choose_title">ফোল্ডার বেছে নিন</string>
     <string name="folder_choose_text">Android-এর ফোল্ডার বাছাইকারী দিয়ে ফোন বা মেমোরি কার্ডের যেকোনো ফোল্ডার বেছে নিন।</string>
     <string name="folder_use_same">ডাউনলোডের মতোই</string>
     <string name="folder_pick">ফোল্ডার বেছে নিন</string>
     <string name="setting_schedule">সময়সূচি</string>
-    <string name="schedule_any">যেকোনো সময়</string>
     <string name="schedule_window">%1$s – %2$s</string>
     <string name="schedule_on">শুধু এই সময়ের মধ্যে ডাউনলোড করুন</string>
     <string name="schedule_on_summary">এই ফোনের ডাউনলোড আপনার নির্ধারিত সময় পর্যন্ত অপেক্ষা করবে (রাতের সস্তা ডেটা, নীরব ফোন); কম্পিউটার থেকে পাওয়া ফাইল অপেক্ষা করবে না।</string>

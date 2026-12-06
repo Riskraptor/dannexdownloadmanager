@@ -241,8 +241,6 @@
     <string name="player_file_no_download">Esta baixada ja no és a la llista de DDM de l\'ordinador.</string>
     <string name="player_file_unreachable">No es pot contactar amb l\'ordinador ara mateix. Comprova que estiga encés i torna-ho a provar.</string>
     <string name="player_remote_error">L\'ordinador no pot enviar este fitxer per a reproduir-lo. Actualitza DDM allí o usa Envia a → Telèfon.</string>
-    <string name="player_back_10">−10 s</string>
-    <string name="player_forward_10">+10 s</string>
     <string name="player_brightness">Brillantor</string>
     <string name="player_volume">Volum</string>
     <string name="player_subtitles">Subtítols</string>
@@ -255,12 +253,10 @@
     <string name="player_track">Pista %1$d</string>
     <string name="player_none_found">Cap en este fitxer</string>
     <string name="settings_title">Configuració</string>
-    <string name="settings_downloads">Baixades en este telèfon</string>
     <string name="settings_sharing">Compartir</string>
     <string name="settings_torrents">Torrents</string>
     <string name="settings_computers">Ordinadors</string>
     <string name="settings_appearance">Aspecte</string>
-    <string name="settings_folders">On van els fitxers</string>
     <string name="setting_received_folder">Fitxers dels ordinadors</string>
     <string name="setting_videos_folder">Vídeos</string>
     <string name="setting_music_folder">Música</string>
@@ -268,12 +264,10 @@
     <string name="folder_same_as_downloads">Igual que les baixades</string>
     <string name="setting_ask_folder">Pregunta on desar cada vegada</string>
     <string name="setting_ask_folder_summary">Tria la carpeta quan afegisques una baixada</string>
-    <string name="folder_choose_title">Tria una carpeta</string>
     <string name="folder_choose_text">Tria qualsevol carpeta, al telèfon o en una targeta de memòria, amb el selector de carpetes d’Android.</string>
     <string name="folder_use_same">Igual que les baixades</string>
     <string name="folder_pick">Tria una carpeta</string>
     <string name="setting_schedule">Horari</string>
-    <string name="schedule_any">A qualsevol hora</string>
     <string name="schedule_window">%1$s – %2$s</string>
     <string name="schedule_on">Baixa només en estes hores</string>
     <string name="schedule_on_summary">Les baixades en este telèfon esperen en estes hores (dades més barates de nit, un telèfon més tranquil); els fitxers dels ordinadors no esperen.</string>

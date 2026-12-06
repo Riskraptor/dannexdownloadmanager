@@ -239,8 +239,6 @@
     <string name="player_file_no_download">ການດາວໂຫຼດນີ້ບໍ່ຢູ່ໃນລາຍການ DDM ໃນຄອມພິວເຕີແລ້ວ.</string>
     <string name="player_file_unreachable">ບໍ່ສາມາດເຊື່ອມຕໍ່ຄອມພິວເຕີໄດ້ໃນຕອນນີ້. ກວດສອບວ່າເປີດຢູ່ ແລ້ວລອງໃໝ່.</string>
     <string name="player_remote_error">ຄອມພິວເຕີບໍ່ສາມາດສົ່ງໄຟລ໌ນີ້ມາຫຼິ້ນໄດ້. ອັບເດດ DDM ຢູ່ທີ່ນັ້ນ ຫຼື ໃຊ້ Send to → Phone.</string>
-    <string name="player_back_10">−10 ວິນາທີ</string>
-    <string name="player_forward_10">+10 ວິນາທີ</string>
     <string name="player_brightness">ຄວາມສະຫວ່າງ</string>
     <string name="player_volume">ລະດັບສຽງ</string>
     <string name="player_subtitles">ຄຳບັນຍາຍ</string>
@@ -253,12 +251,10 @@
     <string name="player_track">ແທຣັກ %1$d</string>
     <string name="player_none_found">ບໍ່ມີໃນໄຟລ໌ນີ້</string>
     <string name="settings_title">ການຕັ້ງຄ່າ</string>
-    <string name="settings_downloads">ການດາວໂຫຼດໃນໂທລະສັບນີ້</string>
     <string name="settings_sharing">ການແບ່ງປັນ</string>
     <string name="settings_torrents">ທອເຣນ</string>
     <string name="settings_computers">ຄອມພິວເຕີ</string>
     <string name="settings_appearance">ລັກສະນະ</string>
-    <string name="settings_folders">ບ່ອນເກັບໄຟລ໌</string>
     <string name="setting_received_folder">ໄຟລ໌ຈາກຄອມພິວເຕີ</string>
     <string name="setting_videos_folder">ວິດີໂອ</string>
     <string name="setting_music_folder">ເພງ</string>
@@ -266,12 +262,10 @@
     <string name="folder_same_as_downloads">ເໝືອນການດາວໂຫຼດ</string>
     <string name="setting_ask_folder">ຖາມບ່ອນບັນທຶກທຸກຄັ້ງ</string>
     <string name="setting_ask_folder_summary">ເລືອກໂຟลເດີເມື່ອເພີ່ມການດາວໂຫຼດ</string>
-    <string name="folder_choose_title">ເລືອກໂຟລເດີ</string>
     <string name="folder_choose_text">ເລືອກໂຟລເດີໃດກໍໄດ້ ທັງໃນໂທລະສັບ ຫຼື ກາດຄວາມຈຳ ດ້ວຍຕົວເລືອກໂຟລເດີຂອງ Android.</string>
     <string name="folder_use_same">ເໝືອນການດາວໂຫຼດ</string>
     <string name="folder_pick">ເລືອກໂຟລເດີ</string>
     <string name="setting_schedule">ຕາຕະລາງເວລາ</string>
-    <string name="schedule_any">ເວລາໃດກໍໄດ້</string>
     <string name="schedule_window">%1$s – %2$s</string>
     <string name="schedule_on">ດາວໂຫຼດສະເພາະໃນຊ່ວງເວລານີ້</string>
     <string name="schedule_on_summary">ການດາວໂຫຼດໃນໂທລະສັບນີ້ຈະລໍຖ້າໃນຊ່ວງເວລານີ້ (ຂໍ້ມູນກາງຄືນອາດຖືກກວ່າ, ໂທລະສັບເງຽບກວ່າ); ໄຟລ໌ຈາກຄອມພິວເຕີຈະບໍ່ລໍຖ້າ.</string>

@@ -244,8 +244,6 @@
     <string name="player_file_no_download">لم يعد هذا التنزيل موجودا في قائمة DDM على الكمبيوتر.</string>
     <string name="player_file_unreachable">تعذر الوصول إلى الكمبيوتر الآن. تحقق من تشغيله، ثم حاول مرة أخرى.</string>
     <string name="player_remote_error">لا يستطيع الكمبيوتر إرسال هذا الملف للتشغيل. حدث DDM هناك، أو استخدم «إرسال إلى» ← «الهاتف».</string>
-    <string name="player_back_10">−10 ث</string>
-    <string name="player_forward_10">+10 ث</string>
     <string name="player_brightness">السطوع</string>
     <string name="player_volume">الصوت</string>
     <string name="player_subtitles">الترجمة</string>
@@ -258,12 +256,10 @@
     <string name="player_track">المسار %1$d</string>
     <string name="player_none_found">لا شيء في هذا الملف</string>
     <string name="settings_title">الإعدادات</string>
-    <string name="settings_downloads">التنزيلات على هذا الهاتف</string>
     <string name="settings_sharing">البذر</string>
     <string name="settings_torrents">التورنتات</string>
     <string name="settings_computers">الحواسيب</string>
     <string name="settings_appearance">المظهر</string>
-    <string name="settings_folders">مكان حفظ الملفات</string>
     <string name="setting_received_folder">الملفات الواردة من الحواسيب</string>
     <string name="setting_videos_folder">الفيديوهات</string>
     <string name="setting_music_folder">الموسيقى</string>
@@ -271,12 +267,10 @@
     <string name="folder_same_as_downloads">نفس مجلد التنزيلات</string>
     <string name="setting_ask_folder">السؤال عن مكان الحفظ في كل مرة</string>
     <string name="setting_ask_folder_summary">اختر المجلد عند إضافة تنزيل</string>
-    <string name="folder_choose_title">اختر مجلدا</string>
     <string name="folder_choose_text">اختر أي مجلد، في الهاتف أو في بطاقة الذاكرة، باستخدام منتقي المجلدات في Android.</string>
     <string name="folder_use_same">نفس مجلد التنزيلات</string>
     <string name="folder_pick">اختيار مجلد</string>
     <string name="setting_schedule">الجدول الزمني</string>
-    <string name="schedule_any">في أي وقت</string>
     <string name="schedule_window">%1$s – %2$s</string>
     <string name="schedule_on">التنزيل بين هذه الساعات فقط</string>
     <string name="schedule_on_summary">تنتظر التنزيلات على هذا الهاتف هذه الساعات (بيانات ليلية أرخص، وهاتف هادئ)، ولا تنتظر الملفات الواردة من حواسيبك.</string>

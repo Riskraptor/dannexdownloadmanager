@@ -240,8 +240,6 @@
     <string name="player_file_no_download">આ ડાઉનલોડ કમ્પ્યુટર પરની DDM યાદીમાં હવે નથી.</string>
     <string name="player_file_unreachable">કમ્પ્યુટર સુધી હમણાં પહોંચી શકાતું નથી. તે ચાલુ છે કે નહીં તે તપાસીને ફરી પ્રયાસ કરો.</string>
     <string name="player_remote_error">કમ્પ્યુટર આ ફાઇલ ચલાવવા મોકલી શકતું નથી. ત્યાં DDM અપડેટ કરો, અથવા મોકલો → ફોન પસંદ કરો.</string>
-    <string name="player_back_10">−10 સે</string>
-    <string name="player_forward_10">+10 સે</string>
     <string name="player_brightness">તેજ</string>
     <string name="player_volume">અવાજ</string>
     <string name="player_subtitles">સબટાઇટલ</string>
@@ -254,12 +252,10 @@
     <string name="player_track">ટ્રેક %1$d</string>
     <string name="player_none_found">આ ફાઇલમાં કંઈ નથી</string>
     <string name="settings_title">સેટિંગ્સ</string>
-    <string name="settings_downloads">આ ફોનપરના ડાઉનલોડ</string>
     <string name="settings_sharing">શેરિંગ</string>
     <string name="settings_torrents">ટોરન્ટ</string>
     <string name="settings_computers">કમ્પ્યુટર</string>
     <string name="settings_appearance">દેખાવ</string>
-    <string name="settings_folders">ફાઇલો ક્યાં જાય છે</string>
     <string name="setting_received_folder">કમ્પ્યુટરમાંથી મળેલી ફાઇલો</string>
     <string name="setting_videos_folder">વિડિયો</string>
     <string name="setting_music_folder">સંગીત</string>
@@ -267,12 +263,10 @@
     <string name="folder_same_as_downloads">ડાઉનલોડ જેવું જ</string>
     <string name="setting_ask_folder">દરેક વખતે ક્યાં સાચવવું તે પૂછો</string>
     <string name="setting_ask_folder_summary">ડાઉનલોડ ઉમેરતી વખતે ફોલ્ડર પસંદ કરો</string>
-    <string name="folder_choose_title">ફોલ્ડર પસંદ કરો</string>
     <string name="folder_choose_text">Android ના ફોલ્ડર પસંદગીકાર વડે ફોન અથવા મેમરી કાર્ડ પરનું કોઈ પણ ફોલ્ડર પસંદ કરો.</string>
     <string name="folder_use_same">ડાઉનલોડ જેવું જ</string>
     <string name="folder_pick">ફોલ્ડર પસંદ કરો</string>
     <string name="setting_schedule">સમયપત્રક</string>
-    <string name="schedule_any">કોઈ પણ સમયે</string>
     <string name="schedule_window">%1$s – %2$s</string>
     <string name="schedule_on">ફક્ત આ સમય દરમિયાન ડાઉનલોડ કરો</string>
     <string name="schedule_on_summary">આ ફોન પરના ડાઉનલોડ આ સમય સુધી રાહ જુએ છે (રાત્રે સસ્તો ડેટા, શાંત ફોન); તમારા કમ્પ્યુટરમાંથી આવતી ફાઇલો રાહ જોતી નથી.</string>

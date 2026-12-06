@@ -241,8 +241,6 @@
     <string name="player_file_no_download">Ce téléchargement ne figure plus dans la liste de DDM sur l’ordinateur.</string>
     <string name="player_file_unreachable">Impossible de joindre l’ordinateur pour le moment. Vérifiez qu’il est allumé, puis réessayez.</string>
     <string name="player_remote_error">L’ordinateur ne peut pas envoyer ce fichier pour la lecture. Mettez DDM à jour sur cet ordinateur, ou utilisez Envoyer vers → Téléphone.</string>
-    <string name="player_back_10">−10 s</string>
-    <string name="player_forward_10">+10 s</string>
     <string name="player_brightness">Luminosité</string>
     <string name="player_volume">Volume</string>
     <string name="player_subtitles">Sous-titres</string>
@@ -255,12 +253,10 @@
     <string name="player_track">Piste %1$d</string>
     <string name="player_none_found">Aucune dans ce fichier</string>
     <string name="settings_title">Paramètres</string>
-    <string name="settings_downloads">Téléchargements sur ce téléphone</string>
     <string name="settings_sharing">Partage</string>
     <string name="settings_torrents">Torrents</string>
     <string name="settings_computers">Ordinateurs</string>
     <string name="settings_appearance">Apparence</string>
-    <string name="settings_folders">Emplacements des fichiers</string>
     <string name="setting_received_folder">Fichiers reçus des ordinateurs</string>
     <string name="setting_videos_folder">Vidéos</string>
     <string name="setting_music_folder">Musique</string>
@@ -268,12 +264,10 @@
     <string name="folder_same_as_downloads">Identique aux téléchargements</string>
     <string name="setting_ask_folder">Demander l’emplacement à chaque fois</string>
     <string name="setting_ask_folder_summary">Choisir le dossier lorsque vous ajoutez un téléchargement</string>
-    <string name="folder_choose_title">Choisir un dossier</string>
     <string name="folder_choose_text">Choisissez n’importe quel dossier, sur le téléphone ou sur une carte mémoire, avec le sélecteur de dossiers d’Android.</string>
     <string name="folder_use_same">Identique aux téléchargements</string>
     <string name="folder_pick">Choisir un dossier</string>
     <string name="setting_schedule">Planification</string>
-    <string name="schedule_any">À tout moment</string>
     <string name="schedule_window">%1$s – %2$s</string>
     <string name="schedule_on">Télécharger uniquement pendant ces plages horaires</string>
     <string name="schedule_on_summary">Les téléchargements sur ce téléphone attendent ces plages horaires (données nocturnes moins chères, téléphone plus calme) ; les fichiers venant de vos ordinateurs n’attendent pas.</string>

@@ -36,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.pluralStringResource
@@ -92,7 +93,8 @@ fun SettingsScreen(nav: SettingsNav, onBack: () -> Unit) {
     val context = LocalContext.current
     var query by rememberSaveable { mutableStateOf("") }
     val res = context.resources
-    val found = remember(query, res.configuration) { SettingsSearch.find(query, CATALOG.filter { it.shown(context) }, res::getString) }
+    val config = LocalConfiguration.current
+    val found = remember(query, config) { SettingsSearch.find(query, CATALOG.filter { it.shown(context) }, res::getString) }
     // A folder picked before that can't be written to any more (a card taken out): said first.
     val lost = remember(env.s) { env.g.storage.lostFolders(env.s) }
     Box(Modifier.fillMaxSize()) {

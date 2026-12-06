@@ -242,8 +242,6 @@
     <string name="player_file_no_download">Ta prenos ni več na seznamu v DDM na računalniku.</string>
     <string name="player_file_unreachable">Računalnika zdaj ni mogoče doseči. Preverite, ali je vklopljen, nato poskusite znova.</string>
     <string name="player_remote_error">Računalnik ne more poslati te datoteke za predvajanje. Posodobite DDM na njem ali uporabite Pošlji → Telefon.</string>
-    <string name="player_back_10">−10 s</string>
-    <string name="player_forward_10">+10 s</string>
     <string name="player_brightness">Svetlost</string>
     <string name="player_volume">Glasnost</string>
     <string name="player_subtitles">Podnapisi</string>
@@ -256,12 +254,10 @@
     <string name="player_track">Sled %1$d</string>
     <string name="player_none_found">V tej datoteki ni nobenega</string>
     <string name="settings_title">Nastavitve</string>
-    <string name="settings_downloads">Prenosi v tem telefonu</string>
     <string name="settings_sharing">Deljenje</string>
     <string name="settings_torrents">Torrenti</string>
     <string name="settings_computers">Računalniki</string>
     <string name="settings_appearance">Videz</string>
-    <string name="settings_folders">Kam gredo datoteke</string>
     <string name="setting_received_folder">Datoteke z računalnikov</string>
     <string name="setting_videos_folder">Videoposnetki</string>
     <string name="setting_music_folder">Glasba</string>
@@ -269,12 +265,10 @@
     <string name="folder_same_as_downloads">Enako kot za prenose</string>
     <string name="setting_ask_folder">Vprašaj za mapo ob vsakem prenosu</string>
     <string name="setting_ask_folder_summary">Mapo izberite, ko dodate prenos</string>
-    <string name="folder_choose_title">Izberite mapo</string>
     <string name="folder_choose_text">Izberite katero koli mapo v telefonu ali na pomnilniški kartici z Androidovim izbirnikom map.</string>
     <string name="folder_use_same">Enako kot za prenose</string>
     <string name="folder_pick">Izberite mapo</string>
     <string name="setting_schedule">Urnik</string>
-    <string name="schedule_any">Kadar koli</string>
     <string name="schedule_window">%1$s – %2$s</string>
     <string name="schedule_on">Prenašaj samo v teh urah</string>
     <string name="schedule_on_summary">Prenosi v tem telefonu čakajo na te ure (cenejši nočni podatki, tih telefon); datoteke z vaših računalnikov ne čakajo.</string>

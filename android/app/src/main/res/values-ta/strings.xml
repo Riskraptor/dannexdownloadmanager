@@ -240,8 +240,6 @@
     <string name="player_file_no_download">இந்தப் பதிவிறக்கம் கணினியில் உள்ள DDM பட்டியலில் இனி இல்லை.</string>
     <string name="player_file_unreachable">கணினியை இப்போது அணுக முடியவில்லை. அது இயக்கத்தில் உள்ளதா எனச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.</string>
     <string name="player_remote_error">இந்தக் கோப்பை இயக்குவதற்குக் கணினியால் அனுப்ப முடியவில்லை. அங்குள்ள DDM-ஐப் புதுப்பிக்கவும்; அல்லது அனுப்பு → தொலைபேசி என்பதைப் பயன்படுத்தவும்.</string>
-    <string name="player_back_10">−10 வி</string>
-    <string name="player_forward_10">+10 வி</string>
     <string name="player_brightness">பிரகாசம்</string>
     <string name="player_volume">ஒலியளவு</string>
     <string name="player_subtitles">வசனங்கள்</string>
@@ -254,12 +252,10 @@
     <string name="player_track">தடம் %1$d</string>
     <string name="player_none_found">இந்தக் கோப்பில் இல்லை</string>
     <string name="settings_title">அமைப்புகள்</string>
-    <string name="settings_downloads">இந்தத் தொலைபேசியில் பதிவிறக்கங்கள்</string>
     <string name="settings_sharing">பகிர்வு</string>
     <string name="settings_torrents">டொரன்ட்கள்</string>
     <string name="settings_computers">கணினிகள்</string>
     <string name="settings_appearance">தோற்றம்</string>
-    <string name="settings_folders">கோப்புகள் எங்கே செல்கின்றன</string>
     <string name="setting_received_folder">கணினிகளிலிருந்து கோப்புகள்</string>
     <string name="setting_videos_folder">வீடியோக்கள்</string>
     <string name="setting_music_folder">இசை</string>
@@ -267,12 +263,10 @@
     <string name="folder_same_as_downloads">பதிவிறக்கங்களைப் போல</string>
     <string name="setting_ask_folder">ஒவ்வொரு முறையும் எங்கு சேமிப்பது என்று கேட்கவும்</string>
     <string name="setting_ask_folder_summary">பதிவிறக்கத்தைச் சேர்க்கும்போது கோப்புறையைத் தேர்ந்தெடுக்கவும்</string>
-    <string name="folder_choose_title">கோப்புறையைத் தேர்ந்தெடுக்கவும்</string>
     <string name="folder_choose_text">Android கோப்புறை தேர்வியைப் பயன்படுத்தி, தொலைபேசியிலோ நினைவக அட்டையிலோ உள்ள எந்தக் கோப்புறையையும் தேர்ந்தெடுக்கவும்.</string>
     <string name="folder_use_same">பதிவிறக்கங்களைப் போல</string>
     <string name="folder_pick">கோப்புறையைத் தேர்ந்தெடுக்கவும்</string>
     <string name="setting_schedule">அட்டவணை</string>
-    <string name="schedule_any">எந்த நேரமும்</string>
     <string name="schedule_window">%1$s – %2$s</string>
     <string name="schedule_on">இந்த நேரங்களில் மட்டும் பதிவிறக்கவும்</string>
     <string name="schedule_on_summary">இந்தத் தொலைபேசியில் பதிவிறக்கங்கள் இந்த நேரங்களுக்காகக் காத்திருக்கும் (இரவில் மலிவான தரவு, அமைதியான தொலைபேசி); கணினிகளிலிருந்து வரும் கோப்புகள் காத்திருக்காது.</string>

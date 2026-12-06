@@ -243,8 +243,6 @@
     <string name="player_file_no_download">Níl an íoslódáil seo i liosta DDM ar an ríomhaire a thuilleadh.</string>
     <string name="player_file_unreachable">Ní féidir teagmháil a dhéanamh leis an ríomhaire faoi láthair. Seiceáil go bhfuil sé ar siúl, agus bain triail eile as.</string>
     <string name="player_remote_error">Ní féidir leis an ríomhaire an comhad seo a sheoladh chun a sheinnte. Nuashonraigh DDM ansin, nó úsáid Seol chuig → Fón.</string>
-    <string name="player_back_10">−10 s</string>
-    <string name="player_forward_10">+10 s</string>
     <string name="player_brightness">Gile</string>
     <string name="player_volume">Toirt</string>
     <string name="player_subtitles">Fotheidil</string>
@@ -257,12 +255,10 @@
     <string name="player_track">Rian %1$d</string>
     <string name="player_none_found">Níl aon cheann sa chomhad seo</string>
     <string name="settings_title">Socruithe</string>
-    <string name="settings_downloads">Íoslódálacha ar an bhfón seo</string>
     <string name="settings_sharing">Comhroinnt</string>
     <string name="settings_torrents">Torrenta</string>
     <string name="settings_computers">Ríomhairí</string>
     <string name="settings_appearance">Cuma</string>
-    <string name="settings_folders">Cá dtéann comhaid</string>
     <string name="setting_received_folder">Comhaid ó ríomhairí</string>
     <string name="setting_videos_folder">Físeáin</string>
     <string name="setting_music_folder">Ceol</string>
@@ -270,12 +266,10 @@
     <string name="folder_same_as_downloads">Mar an gcéanna leis na híoslódálacha</string>
     <string name="setting_ask_folder">Iarr cá sábhálfar gach uair</string>
     <string name="setting_ask_folder_summary">Roghnaigh an fillteán nuair a chuirfeá íoslódáil leis</string>
-    <string name="folder_choose_title">Roghnaigh fillteán</string>
     <string name="folder_choose_text">Roghnaigh aon fhillteán, ar an bhfón nó ar chárta cuimhne, leis an roghnóir fillteán Android.</string>
     <string name="folder_use_same">Mar an gcéanna leis na híoslódálacha</string>
     <string name="folder_pick">Roghnaigh fillteán</string>
     <string name="setting_schedule">Sceideal</string>
-    <string name="schedule_any">Am ar bith</string>
     <string name="schedule_window">%1$s – %2$s</string>
     <string name="schedule_on">Íoslódáil idir na hamanna seo amháin</string>
     <string name="schedule_on_summary">Fanann íoslódálacha ar an bhfón seo go dtí na hamanna seo (sonraí níos saoire san oíche, fón ciúin); ní fhanann comhaid ó do ríomhairí.</string>

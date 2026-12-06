@@ -240,8 +240,6 @@
     <string name="player_file_no_download">Denne download findes ikke længere i DDM\'s liste på computeren.</string>
     <string name="player_file_unreachable">Computeren kan ikke nås nu. Kontrollér, at den er tændt, og prøv igen.</string>
     <string name="player_remote_error">Computeren kan ikke sende denne fil til afspilning. Opdater DDM dér, eller brug Send til → Telefon.</string>
-    <string name="player_back_10">−10 s</string>
-    <string name="player_forward_10">+10 s</string>
     <string name="player_brightness">Lysstyrke</string>
     <string name="player_volume">Lydstyrke</string>
     <string name="player_subtitles">Undertekster</string>
@@ -254,12 +252,10 @@
     <string name="player_track">Spor %1$d</string>
     <string name="player_none_found">Ingen i denne fil</string>
     <string name="settings_title">Indstillinger</string>
-    <string name="settings_downloads">Downloads på denne telefon</string>
     <string name="settings_sharing">Deling</string>
     <string name="settings_torrents">Torrents</string>
     <string name="settings_computers">Computere</string>
     <string name="settings_appearance">Udseende</string>
-    <string name="settings_folders">Hvor filerne gemmes</string>
     <string name="setting_received_folder">Filer fra computere</string>
     <string name="setting_videos_folder">Videoer</string>
     <string name="setting_music_folder">Musik</string>
@@ -267,12 +263,10 @@
     <string name="folder_same_as_downloads">Samme som downloads</string>
     <string name="setting_ask_folder">Spørg om mappe hver gang</string>
     <string name="setting_ask_folder_summary">Vælg mappen, når du tilføjer en download</string>
-    <string name="folder_choose_title">Vælg en mappe</string>
     <string name="folder_choose_text">Vælg en vilkårlig mappe på telefonen eller et hukommelseskort med Androids mappevælger.</string>
     <string name="folder_use_same">Samme som downloads</string>
     <string name="folder_pick">Vælg en mappe</string>
     <string name="setting_schedule">Tidsplan</string>
-    <string name="schedule_any">Når som helst</string>
     <string name="schedule_window">%1$s – %2$s</string>
     <string name="schedule_on">Download kun inden for disse tidspunkter</string>
     <string name="schedule_on_summary">Downloads på denne telefon venter til disse tidspunkter (billigere natdata, en stille telefon). Filer fra dine computere venter ikke.</string>

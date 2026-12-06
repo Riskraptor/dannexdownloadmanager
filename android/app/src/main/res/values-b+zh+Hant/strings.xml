@@ -239,8 +239,6 @@
     <string name="player_file_no_download">此下載項目已不在電腦上的 DDM 清單中。</string>
     <string name="player_file_unreachable">目前無法連線至電腦，請確認電腦已開機，然後再試一次。</string>
     <string name="player_remote_error">電腦無法傳送此檔案供播放。請在該電腦上更新 DDM，或使用「傳送至」→「手機」。</string>
-    <string name="player_back_10">−10 秒</string>
-    <string name="player_forward_10">+10 秒</string>
     <string name="player_brightness">亮度</string>
     <string name="player_volume">音量</string>
     <string name="player_subtitles">字幕</string>
@@ -253,12 +251,10 @@
     <string name="player_track">音軌 %1$d</string>
     <string name="player_none_found">此檔案中沒有</string>
     <string name="settings_title">設定</string>
-    <string name="settings_downloads">手機上的下載</string>
     <string name="settings_sharing">分享</string>
     <string name="settings_torrents">種子</string>
     <string name="settings_computers">電腦</string>
     <string name="settings_appearance">外觀</string>
-    <string name="settings_folders">檔案儲存位置</string>
     <string name="setting_received_folder">來自電腦的檔案</string>
     <string name="setting_videos_folder">影片</string>
     <string name="setting_music_folder">音樂</string>
@@ -266,12 +262,10 @@
     <string name="folder_same_as_downloads">與下載相同</string>
     <string name="setting_ask_folder">每次都詢問儲存位置</string>
     <string name="setting_ask_folder_summary">新增下載時選擇資料夾</string>
-    <string name="folder_choose_title">選擇資料夾</string>
     <string name="folder_choose_text">使用 Android 的資料夾選擇器，選取手機或記憶卡中的任何資料夾。</string>
     <string name="folder_use_same">與下載相同</string>
     <string name="folder_pick">選擇資料夾</string>
     <string name="setting_schedule">排程</string>
-    <string name="schedule_any">任何時間</string>
     <string name="schedule_window">%1$s – %2$s</string>
     <string name="schedule_on">僅在這些時段下載</string>
     <string name="schedule_on_summary">手機上的下載會等待這些時段（夜間流量較便宜，手機也較安靜）；來自電腦的檔案不需等待。</string>

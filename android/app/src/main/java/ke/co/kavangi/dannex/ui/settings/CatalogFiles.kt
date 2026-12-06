@@ -45,7 +45,7 @@ fun daysText(days: Int): String = when (days and Days.ALL) {
     Days.WEEKDAYS -> stringResource(R.string.days_weekdays)
     Days.WEEKEND -> stringResource(R.string.days_weekend)
     else -> {
-        val locale = androidx.core.os.ConfigurationCompat.getLocales(androidx.compose.ui.platform.LocalConfiguration.current)[0] ?: java.util.Locale.getDefault()
+        val locale = phoneLocale()
         val short = DateFormatSymbols.getInstance(locale).shortWeekdays
         (0 until 7).filter { Days.has(days, it) }.joinToString(", ") { short[(it + 1) % 7 + 1] }
     }

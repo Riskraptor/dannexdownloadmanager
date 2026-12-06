@@ -240,8 +240,6 @@
     <string name="player_file_no_download">Dëse Download ass net méi an der DDM-Lëscht um Computer.</string>
     <string name="player_file_unreachable">Den Computer ass elo net erreechbar. Kontrolléiert, ob en un ass, a probéiert et dann nach eng Kéier.</string>
     <string name="player_remote_error">Den Computer kann dës Datei net fir d\'Spillen schécken. Aktualiséiert DDM dort, oder benotzt Schécken an → Telefon.</string>
-    <string name="player_back_10">−10 s</string>
-    <string name="player_forward_10">+10 s</string>
     <string name="player_brightness">Helligkeet</string>
     <string name="player_volume">Lautstäerkt</string>
     <string name="player_subtitles">Untertitelen</string>
@@ -254,12 +252,10 @@
     <string name="player_track">Spur %1$d</string>
     <string name="player_none_found">Keng an dësem Fichier</string>
     <string name="settings_title">Astellungen</string>
-    <string name="settings_downloads">Downloads op dësem Telefon</string>
     <string name="settings_sharing">Deelen</string>
     <string name="settings_torrents">Torrenten</string>
     <string name="settings_computers">Computeren</string>
     <string name="settings_appearance">Erscheinungsbild</string>
-    <string name="settings_folders">Wou Fichieren hikommen</string>
     <string name="setting_received_folder">Fichieren vun Computeren</string>
     <string name="setting_videos_folder">Videoen</string>
     <string name="setting_music_folder">Musek</string>
@@ -267,12 +263,10 @@
     <string name="folder_same_as_downloads">Wéi bei Downloads</string>
     <string name="setting_ask_folder">All Kéier froen wou gespäichert gëtt</string>
     <string name="setting_ask_folder_summary">De Dossier auswielen, wann Dir en Download bäisetzt</string>
-    <string name="folder_choose_title">En Dossier auswielen</string>
     <string name="folder_choose_text">Wielt en Dossier aus, op dem Telefon oder enger Speicherkaart, mat dem Android-Dossierauswieler.</string>
     <string name="folder_use_same">Wéi bei Downloads</string>
     <string name="folder_pick">En Dossier auswielen</string>
     <string name="setting_schedule">Zäitplang</string>
-    <string name="schedule_any">Zu all Zäit</string>
     <string name="schedule_window">%1$s – %2$s</string>
     <string name="schedule_on">Nëmmen an dësen Zäiten eroflueden</string>
     <string name="schedule_on_summary">Downloads op dësem Telefon waarden op dës Zäiten (méi bëlleg Nuetsdaten, e roueg Telefon); Fichieren vun Ären Computeren waarden net.</string>
