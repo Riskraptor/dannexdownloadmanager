@@ -3,6 +3,7 @@
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
 
 use mdm_torrent::FileEntry;
 
@@ -12,7 +13,7 @@ use super::media::{Facts, Media, What, id_of};
 use super::probe::{self, Probe};
 use super::scan::{Disk, RealDisk, Source, TorrentSource, scan};
 use super::shelves::{Snapshot, build, next_episode};
-use super::worker::{Job, Worker};
+use super::worker::{Job, Ran, Steps, Worker, coalesce};
 use crate::app::player::memory::{Memory, file_key, torrent_key};
 
 /// A disk of made-up files: their sizes, torrents' file lists, and how often a torrent's list
@@ -24,6 +25,9 @@ struct FakeDisk {
     reads: Arc<Mutex<usize>>,
     /// What each file's header says (nothing for the others).
     probes: Arc<Mutex<HashMap<PathBuf, Probe>>>,
+    /// How long each look at a download's place takes (a slow disk), and how many were made.
+    delay: Arc<Mutex<Duration>>,
+    dirs: Arc<Mutex<usize>>,
 }
 
 impl FakeDisk {
@@ -44,6 +48,9 @@ impl Disk for FakeDisk {
         self.files.lock().unwrap().contains_key(path)
     }
     fn is_dir(&self, _: &Path) -> bool {
+        *self.dirs.lock().unwrap() += 1;
+        let delay = *self.delay.lock().unwrap();
+        std::thread::sleep(delay);
         false
     }
     fn size(&self, path: &Path) -> Option<u64> {
@@ -626,4 +633,147 @@ fn thousands_of_files_quickly() {
     assert!(listed.as_millis() < 500, "{listed:?}");
     assert!(built.as_millis() < 2000, "{built:?}");
     assert!(laid.as_millis() < 50, "{laid:?}");
+}
+
+fn films(disk: &FakeDisk, n: u64) -> Vec<Source> {
+    (0..n)
+        .map(|k| {
+            let dest = PathBuf::from(format!("D:/V/Film {k} (2001).mkv"));
+            disk.add(&dest);
+            Source {
+                item: k,
+                dest,
+                added: k as i64,
+                torrent: None,
+                files: None,
+                sound: false,
+                web: false,
+            }
+        })
+        .collect()
+}
+
+/// A disk that takes its time (a network folder that stopped answering): a pass reads only
+/// within its time, what is left waits for the next pass (at once), and each download is read
+/// once.
+#[test]
+fn a_slow_disk_never_holds_a_pass_long() {
+    let disk = FakeDisk::default();
+    let sources = films(&disk, 300);
+    *disk.delay.lock().unwrap() = Duration::from_millis(15);
+    let budget = Duration::from_millis(150);
+    let mut w = Worker::new(None, Box::new(disk.clone())).with_budget(budget);
+    let t = Instant::now();
+    let first = w
+        .pass(vec![Job::Sources(sources.clone())])
+        .expect("some read");
+    let took = t.elapsed();
+    // The reads under way when its time ran out finish; none starts after.
+    assert!(took < budget + Duration::from_millis(600), "{took:?}");
+    assert!(w.behind());
+    assert!(
+        !first.media.is_empty() && first.media.len() < 300,
+        "{}",
+        first.media.len()
+    );
+    let mut passes = 1;
+    while w.behind() {
+        w.pass(Vec::new());
+        passes += 1;
+        assert!(passes < 200, "it keeps up");
+    }
+    assert_eq!(w.snapshot().media.len(), 300);
+    assert_eq!(*disk.dirs.lock().unwrap(), 300, "each download read once");
+    println!("300 downloads on a slow disk: {passes} passes, the first {took:?}");
+    // The same list again: nothing to read.
+    assert!(w.pass(vec![Job::Sources(sources)]).is_none());
+    assert_eq!(*disk.dirs.lock().unwrap(), 300);
+}
+
+/// The jobs that piled up while a pass was slow, taken as one: the last list of downloads
+/// only (the others are stale), the player's memory read once, the files looked at once, the
+/// marks and the Library's showing in order.
+#[test]
+fn a_backlog_of_jobs_is_taken_as_one() {
+    let disk = FakeDisk::default();
+    let (one, two) = (films(&disk, 1), films(&disk, 2));
+    let out = coalesce(vec![
+        Job::Sources(one.clone()),
+        Job::Memory,
+        Job::Watched("k".into(), true),
+        Job::Sources(two),
+        Job::Recheck,
+        Job::Memory,
+        Job::Sources(one),
+        Job::Recheck,
+        Job::Forget("j".into()),
+        Job::Shown(true),
+    ]);
+    let said: Vec<String> = out
+        .iter()
+        .map(|j| match j {
+            Job::Sources(s) => format!("sources {}", s.len()),
+            Job::Memory => "memory".into(),
+            Job::Shown(on) => format!("shown {on}"),
+            Job::Recheck => "recheck".into(),
+            Job::Watched(k, on) => format!("watched {k} {on}"),
+            Job::Forget(k) => format!("forget {k}"),
+        })
+        .collect();
+    assert_eq!(
+        said,
+        [
+            "sources 1",
+            "memory",
+            "watched k true",
+            "recheck",
+            "forget j",
+            "shown true"
+        ]
+    );
+}
+
+/// Each snapshot shares the player's memory with the Library's thread (copying it for each, at
+/// the thread's lowest priority, is what took 344 s); a mark makes a new one for the snapshots
+/// after, those before keep theirs.
+#[test]
+fn snapshots_share_the_players_memory() {
+    let mut w = Worker::new(None, Box::new(FakeDisk::default()));
+    let (a, b) = (w.snapshot(), w.snapshot());
+    assert!(Arc::ptr_eq(&a.memory, &b.memory));
+    assert!(Arc::ptr_eq(&a.memory, w.memory()));
+    w.take(Job::Watched("k".into(), true));
+    let c = w.snapshot();
+    assert!(c.memory.is_watched("k"));
+    assert!(!a.memory.is_watched("k"));
+    assert!(Arc::ptr_eq(&c.memory, w.memory()));
+}
+
+/// A slow pass says in the log where its time went: its slowest step, what its thread got of
+/// the processor, the page faults, the system's memory.
+#[test]
+fn a_slow_pass_says_where_its_time_went() {
+    let mut steps = Steps::default();
+    steps.add("reading the downloads' files", Duration::from_millis(1200));
+    steps.add("making the snapshot", Duration::from_millis(300));
+    steps.add("reading the downloads' files", Duration::from_millis(800));
+    let ran = Ran {
+        cpu_ms: 15,
+        faults: Some(91_000),
+    };
+    assert_eq!(
+        steps.slow_pass(
+            Duration::from_secs(344),
+            Some(ran),
+            Some("97% in use, 410 MB of 15.8 GB free")
+        ),
+        "library: a pass took 344.0 s, most of it reading the downloads' files (2.0 s); its \
+         thread ran 15 ms of it, 91000 page faults meanwhile; memory: 97% in use, 410 MB of \
+         15.8 GB free"
+    );
+    let waited = Steps::default().slow_pass(Duration::from_secs(5), None, None);
+    assert_eq!(
+        waited,
+        "library: a pass took 5.0 s, in none of its steps (waiting for the system)"
+    );
 }

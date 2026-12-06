@@ -63,6 +63,10 @@ const START_AFTER: Duration = Duration::from_secs(15);
 const LOOK_SHOWN: Duration = Duration::from_secs(2);
 const LOOK_HIDDEN: Duration = Duration::from_secs(10);
 
+/// When the Library's thread couldn't start (the system out of memory), how long until it is
+/// tried again.
+const START_AGAIN: Duration = Duration::from_secs(30);
+
 /// Seconds since 1970.
 pub(crate) fn unix_now() -> i64 {
     std::time::SystemTime::now()
@@ -73,6 +77,8 @@ pub(crate) fn unix_now() -> i64 {
 /// The Library on the window's side: the thread's last snapshot, its view and thumbnails.
 pub struct Library {
     worker: Option<(Sender<worker::Job>, Receiver<Arc<Snapshot>>)>,
+    /// The thread couldn't start then: not tried again before [`START_AGAIN`] has passed.
+    failed: Option<Instant>,
     snap: Arc<Snapshot>,
     born: Instant,
     /// The downloads' signature as last sent, and when they were last looked at.
@@ -91,6 +97,7 @@ impl Default for Library {
     fn default() -> Self {
         Library {
             worker: None,
+            failed: None,
             snap: Arc::default(),
             born: Instant::now(),
             sig: None,
@@ -135,10 +142,13 @@ impl Library {
             return;
         }
         if self.worker.is_none() {
-            if !shown && self.born.elapsed() < START_AFTER {
+            if (!shown && self.born.elapsed() < START_AFTER)
+                || self.failed.is_some_and(|t| t.elapsed() < START_AGAIN)
+            {
                 return;
             }
-            self.worker = Some(worker::start(ctx));
+            self.worker = worker::start(ctx);
+            self.failed = self.worker.is_none().then(Instant::now);
         }
         let Some((tx, rx)) = &self.worker else {
             return;
@@ -261,11 +271,12 @@ impl Library {
             _ if self.sample => {
                 let mut snap = (*self.snap).clone();
                 let now = unix_now();
+                let memory = Arc::make_mut(&mut snap.memory);
                 match job {
-                    worker::Job::Watched(k, true) => snap.memory.watch(&k, now),
-                    worker::Job::Watched(k, false) => snap.memory.unwatch(&k),
+                    worker::Job::Watched(k, true) => memory.watch(&k, now),
+                    worker::Job::Watched(k, false) => memory.unwatch(&k),
                     worker::Job::Forget(k) => {
-                        snap.memory.places.remove(&k);
+                        memory.places.remove(&k);
                     }
                     _ => {}
                 }
