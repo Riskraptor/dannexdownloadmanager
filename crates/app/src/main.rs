@@ -51,6 +51,7 @@ mod list;
 mod loading;
 mod logo;
 mod look;
+mod lowmem;
 mod metalinkdlg;
 mod missing;
 mod model;

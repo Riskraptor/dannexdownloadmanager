@@ -47,8 +47,19 @@ pub fn open(target: impl AsRef<OsStr>) {
 /// over that may wait (a program, a file on a sleeping hard disk, a USB drive or a network
 /// folder: #743, #751).
 pub fn spawn(name: &str, job: impl FnOnce() + Send + 'static) {
-    if let Err(e) = std::thread::Builder::new().name(name.into()).spawn(job) {
-        tracing::warn!("{name}: no thread to run it on: {e}");
+    try_spawn(name, job);
+}
+
+/// [`spawn`], saying whether the thread started. When the system can't start one (it is out of
+/// memory) `job` is dropped unrun, and false says so: never the panic of `std::thread::spawn`,
+/// which ends DDM when it comes on the window's thread.
+pub fn try_spawn(name: &str, job: impl FnOnce() + Send + 'static) -> bool {
+    match std::thread::Builder::new().name(name.into()).spawn(job) {
+        Ok(_) => true,
+        Err(e) => {
+            tracing::warn!("{name}: no thread to run it on: {e}");
+            false
+        }
     }
 }
 

@@ -67,6 +67,46 @@ pub struct Freeze {
     /// DDM or on macOS). It tells a loop from a wait from a computer too busy to run DDM.
     #[serde(default)]
     pub busy: Option<Busy>,
+    /// The system's memory when the freeze was seen (None: not measured, by an older DDM).
+    #[serde(default)]
+    pub memory: Option<Memory>,
+}
+
+/// The system's memory at a moment (a freeze, a crash), and DDM's own share of it. Bytes.
+#[derive(Clone, Copy, Debug, Default, Serialize, Deserialize, PartialEq, Eq)]
+pub struct Memory {
+    /// The physical memory, all of it.
+    pub total: u64,
+    /// What of it is free or can be had at once (Windows' "available": free and standby).
+    pub available: u64,
+    /// What programs have asked the system to hold, and the most it can hold: Windows' commit
+    /// charge and limit (its memory and page file), Linux's memory and swap in use and in all.
+    /// None where there is no such limit (macOS adds swap files as it needs them).
+    #[serde(default)]
+    pub committed: Option<u64>,
+    #[serde(default)]
+    pub commit_limit: Option<u64>,
+    /// DDM's own private memory (Windows' private bytes, Linux's anonymous memory in RAM and in
+    /// swap). None where unknown.
+    #[serde(default)]
+    pub private: Option<u64>,
+}
+
+impl Memory {
+    /// How much of the physical memory is in use, in percent (Windows' "memory load").
+    pub fn load(&self) -> u8 {
+        if self.total == 0 {
+            return 0;
+        }
+        let used = self.total.saturating_sub(self.available) as u128;
+        (used * 100 / self.total as u128).min(100) as u8
+    }
+
+    /// The share of the commit limit in use (0..1), when there is one.
+    pub fn commit_share(&self) -> Option<f64> {
+        let (c, l) = (self.committed?, self.commit_limit?);
+        (l > 0).then(|| c as f64 / l as f64)
+    }
 }
 
 /// The window thread's use of the processor over a stretch of a frozen frame.
@@ -131,6 +171,14 @@ pub struct Notes {
     /// A freeze was announced and its dump hasn't arrived yet: every freeze is followed by its
     /// own dump, however long the window took to answer meanwhile (#420).
     pub freeze_dump_due: bool,
+    /// The system's memory as the monitor saw it when the dump was asked for, or when the app
+    /// ended without a word (a crashed app can't be asked).
+    #[serde(default)]
+    pub memory: Option<Memory>,
+    /// The app's exit code, when it ended without closing normally and the monitor could read
+    /// it (Windows: 0xc0000409 is a fast fail, Rust's abort, which no crash handler sees).
+    #[serde(default)]
+    pub exit_code: Option<u32>,
 }
 
 impl Notes {

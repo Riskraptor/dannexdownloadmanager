@@ -6,6 +6,10 @@
 //! (a deadlock, or 12 s of a busy window thread) with the main window visible or minimized. The
 //! crash monitor must open its window and write the freeze report, which names the kind of freeze.
 //!
+//! An abort (`crash-test:abort`, as a request for memory that fails ends a program) is no crash a
+//! handler sees: the monitor must open its window for it too, with the exit code and the system's
+//! memory in its report.
+//!
 //! It opens windows, which needs OpenGL or Direct3D, so it runs on request:
 //! `cargo test -p mdm-app --test freeze_report -- --ignored`.
 
@@ -28,11 +32,16 @@ fn log(data: &Path) -> String {
 
 /// The freeze report's text (`crashes/<when>-freeze.txt`), once written.
 fn freeze_report(data: &Path) -> Option<String> {
+    report(data, "freeze")
+}
+
+/// A report's text (`crashes/<when>-<kind>.txt`), once written.
+fn report(data: &Path, kind: &str) -> Option<String> {
     let dir = std::fs::read_dir(data.join("crashes")).ok()?;
     let path: PathBuf = dir
         .flatten()
         .map(|f| f.path())
-        .find(|p| p.to_string_lossy().ends_with("-freeze.txt"))?;
+        .find(|p| p.to_string_lossy().ends_with(&format!("-{kind}.txt")))?;
     std::fs::read_to_string(path).ok()
 }
 
@@ -83,12 +92,14 @@ fn end(pid: u32) {
     let _ = Command::new("kill").args(["-9", &pid.to_string()]).output();
 }
 
-/// The app with the main window `state` ("visible", or "minimized" with `/show minimized`), then
-/// `/show crash-test:<what>`: the report window must open and the report name the freeze's kind
-/// (`kind`, the report's own words). With `recovers`, the window must answer again afterwards.
-fn freeze_while(state: &str, what: &str, kind: &str, recovers: bool) {
-    let dir = tempfile::tempdir().unwrap();
-    let data = dir.path();
+/// The app, off the screens, with a data folder of its own (`data`) and the crash tests on, its
+/// main window open and its crash reports on.
+fn start(data: &Path) -> Child {
+    start_with(data, &[])
+}
+
+/// [`start`] with variables of its own (its crash monitor gets them too).
+fn start_with(data: &Path, vars: &[(&str, &str)]) -> Child {
     // No update check, no first-start questions; the torrent engine stays on this computer.
     // Minimize stays a minimize (not the notification area), for `/show minimized`.
     let settings = serde_json::json!({
@@ -107,14 +118,42 @@ fn freeze_while(state: &str, what: &str, kind: &str, recovers: bool) {
         .env("MDM_DATA_DIR", data)
         .env("MDM_OFFSCREEN", "1")
         .env("MDM_CRASH_TEST", "1")
+        .envs(vars.iter().copied())
         .spawn()
         .unwrap();
+    let started = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        wait_until(
+            &mut app,
+            data,
+            "main window",
+            Duration::from_secs(60),
+            || {
+                let l = log(data);
+                l.contains("window opened: main") && l.contains("crash reports on")
+            },
+        );
+    }));
+    if let Err(e) = started {
+        if let Some(pid) = monitor_pid(data) {
+            end(pid);
+        }
+        let _ = app.kill();
+        let _ = app.wait();
+        std::panic::resume_unwind(e);
+    }
+    app
+}
+
+/// The app with the main window `state` ("visible", or "minimized" with `/show minimized`), then
+/// `/show crash-test:<what>`: the report window must open and the report name the freeze's kind
+/// (`kind`, the report's own words) and the system's memory then. With `recovers`, the window
+/// must answer again afterwards.
+fn freeze_while(state: &str, what: &str, kind: &str, recovers: bool) {
+    let dir = tempfile::tempdir().unwrap();
+    let data = dir.path();
+    let mut app = start(data);
     let wait = Duration::from_secs(60);
     let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-        wait_until(&mut app, data, "main window", wait, || {
-            let l = log(data);
-            l.contains("window opened: main") && l.contains("crash reports on")
-        });
         if state == "minimized" {
             second_launch(data, &["/show", "minimized"]);
             // Its frames are logic-only from now on (eframe's update_logic_only).
@@ -149,7 +188,7 @@ fn freeze_while(state: &str, what: &str, kind: &str, recovers: bool) {
         // Shown with --nocapture: the watchdog's line and the report's head.
         for line in log(data)
             .lines()
-            .filter(|l| l.contains("stopped responding"))
+            .filter(|l| l.contains("stopped responding") || l.contains("memory at the freeze"))
         {
             println!("{line}");
         }
@@ -160,6 +199,10 @@ fn freeze_while(state: &str, what: &str, kind: &str, recovers: bool) {
             report.contains("The window did not answer for") && report.contains(kind),
             "the freeze report doesn't say \"{kind}\":\n{report}"
         );
+        assert!(
+            report.contains("\nMemory: ") && report.contains("% in use"),
+            "the freeze report has no memory line:\n{report}"
+        );
         if recovers {
             wait_until(&mut app, data, "the window answering again", wait, || {
                 log(data).contains("the window answers again")
@@ -167,6 +210,90 @@ fn freeze_while(state: &str, what: &str, kind: &str, recovers: bool) {
         }
     }));
     // Frozen: it can't be asked to quit. Its monitor goes too (its report window stays open).
+    if let Some(pid) = monitor_pid(data) {
+        end(pid);
+    }
+    let _ = app.kill();
+    let _ = app.wait();
+    if let Err(e) = result {
+        std::panic::resume_unwind(e);
+    }
+}
+
+/// `/show crash-test:abort`: DDM stopped at once, as when a request for memory fails, with no
+/// crash a handler sees. On Windows the monitor reads its exit code (0xc0000409), opens its window
+/// and writes the report with the code and the system's memory; elsewhere only the report is kept.
+#[test]
+#[ignore = "opens the app's windows (off-screen): needs OpenGL or Direct3D; run with --ignored"]
+fn an_abort_is_reported_with_its_exit_code_and_the_memory() {
+    abort_with(false);
+}
+
+/// The same with the system out of memory (MDM_TEST_LOW_MEMORY): the report says so first, and
+/// files it under "exit while out of memory".
+#[test]
+#[ignore = "opens the app's windows (off-screen): needs OpenGL or Direct3D; run with --ignored"]
+fn an_abort_while_out_of_memory_says_so_first() {
+    abort_with(true);
+}
+
+fn abort_with(low_memory: bool) {
+    let dir = tempfile::tempdir().unwrap();
+    let data = dir.path();
+    let vars: &[(&str, &str)] = if low_memory {
+        &[("MDM_TEST_LOW_MEMORY", "1")]
+    } else {
+        &[]
+    };
+    let mut app = start_with(data, vars);
+    let wait = Duration::from_secs(60);
+    let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        second_launch(data, &["/show", "crash-test:abort"]);
+        let until = Instant::now() + wait;
+        let status = loop {
+            if let Some(status) = app.try_wait().unwrap() {
+                break status;
+            }
+            assert!(
+                Instant::now() < until,
+                "the app didn't stop:\n{}",
+                log(data)
+            );
+            std::thread::sleep(Duration::from_millis(250));
+        };
+        println!("the app ended: {status}");
+        let until = Instant::now() + wait;
+        while report(data, "exit").is_none() {
+            assert!(Instant::now() < until, "no exit report:\n{}", log(data));
+            std::thread::sleep(Duration::from_millis(250));
+        }
+        let report = report(data, "exit").unwrap();
+        for line in report.lines().take(14) {
+            println!("  | {line}");
+        }
+        assert!(report.contains("\nMemory: "), "no memory line:\n{report}");
+        if cfg!(windows) {
+            assert!(
+                report.contains("Exit code: 0xc0000409"),
+                "no exit code:\n{report}"
+            );
+            assert_eq!(
+                report.contains("Windows was out of memory: programs had asked for"),
+                low_memory,
+                "{report}"
+            );
+            assert_eq!(
+                report.contains("exit while out of memory"),
+                low_memory,
+                "{report}"
+            );
+            let until = Instant::now() + wait;
+            while !log(data).contains("window opened: crash-report") {
+                assert!(Instant::now() < until, "no report window:\n{}", log(data));
+                std::thread::sleep(Duration::from_millis(250));
+            }
+        }
+    }));
     if let Some(pid) = monitor_pid(data) {
         end(pid);
     }

@@ -9,6 +9,7 @@
 //! - `monitor`: the monitor's side (the dump server and its events).
 //! - `analyze`: a dump made readable (stacks with function, file and line).
 //! - `modules`: a Linux dump's module list mended first (a program split in two by a gap).
+//! - `memory`: the system's memory in plain words, and whether running out of it stopped DDM.
 //! - `report`: the report's text and the problem's signature.
 //! - `github`: the issue form and the search for one already filed.
 //! - `symbols`: the release's symbols, fetched on demand.
@@ -19,6 +20,7 @@ pub mod client;
 pub mod driver;
 pub mod github;
 pub mod logs;
+pub mod memory;
 mod modules;
 pub mod monitor;
 pub mod protocol;

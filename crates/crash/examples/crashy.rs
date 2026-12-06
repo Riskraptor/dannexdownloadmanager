@@ -58,6 +58,7 @@ fn main() {
                         main: true,
                         seconds: 1,
                         busy: None,
+                        memory: None,
                     });
                     simulate(&h);
                     // The dump is written while this thread waits for the answer: done.
@@ -130,7 +131,7 @@ fn run_monitor(m: mdm_crash::MonitorArgs) {
     let (socket, data) = (m.socket.clone(), m.data.clone());
     let failed = tx.clone();
     std::thread::spawn(move || {
-        if let Err(e) = monitor::serve(&socket, &data, tx) {
+        if let Err(e) = monitor::serve(&socket, &data, tx, Box::new(|| None)) {
             let _ = failed.send(Event::ServeFailed(e));
         }
     });

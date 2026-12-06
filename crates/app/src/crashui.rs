@@ -5,7 +5,9 @@
 //! to read, and Send on GitHub (the browser opens the Crash report form filled in; nothing is sent
 //! by itself). Behind it, the report is made readable: the release's symbols are fetched when the
 //! stacks show bare addresses, and GitHub is searched for the issue already filed for the same
-//! problem. An unexplained exit (it may be the system shutting down) is only saved, no window.
+//! problem. An unexplained exit (it may be the system shutting down) is only saved, no window,
+//! unless the system stopped DDM at once (Windows' fast fail, as a request for memory that failed
+//! ends a program): that one has its window too. Each report notes the system's memory then.
 
 use std::path::PathBuf;
 use std::sync::mpsc::{Receiver, channel};
@@ -19,6 +21,10 @@ use mdm_crash::monitor::{self, Event};
 use mdm_crash::protocol::{Kind, Notes};
 use mdm_crash::report::{self, Made};
 
+#[cfg(unix)]
+use crate::unix::ProcessWatch;
+#[cfg(windows)]
+use crate::win32::ProcessWatch;
 use crate::winui::{self, ButtonKind, r};
 
 const CLIENT: [f32; 2] = [620.0, 540.0];
@@ -35,21 +41,36 @@ pub fn monitor_main(m: MonitorArgs) -> eframe::Result {
     if let Some(name) = mdm_ipc::exit_signal_name() {
         crate::win32::hold_exit_signal(&name);
     }
+    // Held from the start: how the app ended is readable here once it is gone (Windows).
+    let watch = ProcessWatch::open(m.parent);
+    // The system's memory as last looked at, every few seconds while the app runs.
+    let seen: Arc<Mutex<Option<mdm_crash::protocol::Memory>>> = Arc::default();
     let (tx, rx) = channel();
     {
         let (socket, data, tx, failed) = (m.socket.clone(), m.data.clone(), tx.clone(), tx.clone());
-        std::thread::spawn(move || {
-            if let Err(e) = monitor::serve(&socket, &data, tx) {
+        let no_thread = tx.clone();
+        let (parent, seen) = (m.parent, seen.clone());
+        // The system's memory, with the app's share, noted when a dump is asked for or the app
+        // ends without a word (then the look before it ended too: it gave its memory back).
+        let memory = Box::new(move || {
+            let before = seen.lock().ok().and_then(|m| *m);
+            crate::lowmem::worse(crate::lowmem::now(Some(parent)), before)
+        });
+        let started = crate::launch::try_spawn("crash-serve", move || {
+            if let Err(e) = monitor::serve(&socket, &data, tx, memory) {
                 // The app can't connect: say so, rather than waiting beside it as a second
                 // process that can never report anything.
                 let _ = failed.send(Event::ServeFailed(e));
             }
         });
+        if !started {
+            let _ = no_thread.send(Event::ServeFailed("no thread to serve on".into()));
+        }
     }
     // An app that died before it connected never disconnects: leave once it is gone.
     {
         let parent = m.parent;
-        std::thread::spawn(move || {
+        crate::launch::spawn("crash-watch", move || {
             loop {
                 std::thread::sleep(Duration::from_secs(2));
                 if !alive(parent) {
@@ -59,6 +80,10 @@ pub fn monitor_main(m: MonitorArgs) -> eframe::Result {
                         notes: Notes::default(),
                     });
                     return;
+                }
+                let now = crate::lowmem::now(Some(parent));
+                if let Ok(mut m) = seen.lock() {
+                    *m = now;
                 }
             }
         });
@@ -70,8 +95,17 @@ pub fn monitor_main(m: MonitorArgs) -> eframe::Result {
                 tracing::error!("crash monitor: no dump ({error})");
                 break (None, kind, notes);
             }
-            Ok(Event::Gone { clean, notes }) => {
+            Ok(Event::Gone { clean, mut notes }) => {
                 if !clean && notes.session.is_some() {
+                    notes.exit_code = watch
+                        .as_ref()
+                        .and_then(|w| w.exit_code(Duration::from_secs(2)));
+                    if notes.exit_code == Some(mdm_crash::memory::FAST_FAIL) {
+                        // Stopped at once, by an abort: no shutdown looks so. Its window, as a
+                        // crash's (the report says whether the system was out of memory).
+                        tracing::warn!("crash monitor: DDM was stopped at once (fast fail)");
+                        break (None, Kind::Exit, notes);
+                    }
                     // Kept for a later look, without a window (a shutdown can look the same).
                     let made = report::make(None, Kind::Exit, notes, &m.data, &[]);
                     tracing::warn!("DDM ended unexpectedly: {}", made.path.display());
@@ -151,6 +185,29 @@ pub fn monitor_main(m: MonitorArgs) -> eframe::Result {
             rx,
         )
     })
+}
+
+/// What the report is and what Send does; first, when the system was out of memory, that it was
+/// (most likely no bug of DDM's then).
+fn paragraph(made: Option<&Made>) -> &'static str {
+    match made {
+        Some(m) if m.out_of_memory && m.kind == Kind::Freeze => {
+            // i18n: crash report window: DDM froze because the computer was short of memory (it kept moving memory to the disk and back)
+            crate::i18n::t(
+                "The computer was short of memory: it kept moving programs' memory to the disk and back, and DDM waited on that. Most likely not a bug in DDM; closing other programs helps. A report was saved; nothing is sent by itself: Send opens the report form in your browser, filled in, for you to check.",
+            )
+        }
+        Some(m) if m.out_of_memory => {
+            // i18n: crash report window: DDM stopped or failed because the computer was out of memory
+            crate::i18n::t(
+                "The computer was out of memory, so DDM couldn't get the memory it needed. Most likely not a bug in DDM; closing other programs helps. A report was saved; nothing is sent by itself: Send opens the report form in your browser, filled in, for you to check.",
+            )
+        }
+        // i18n: crash report window: what the report is and what Send does
+        _ => crate::i18n::t(
+            "A report was saved. Sending it to the developers on GitHub helps them fix this; you can read everything it holds below first. Nothing is sent by itself: Send opens the report form in your browser, filled in, for you to check and submit.",
+        ),
+    }
 }
 
 fn alive(pid: u32) -> bool {
@@ -241,7 +298,7 @@ fn prepare(job: &Job, shared: Arc<Mutex<Shared>>, ctx: egui::Context) {
         job.notes.clone(),
         job.data.clone(),
     );
-    std::thread::spawn(move || {
+    crate::launch::spawn("crash-report", move || {
         let version = notes.session.as_ref().map(|s| s.version.clone());
         let from_source = notes
             .session
@@ -423,10 +480,7 @@ impl ReportWindow {
             &p,
             o.x + 60.0,
             o.y + 50.0,
-            // i18n: crash report window: what the report is and what Send does
-            crate::i18n::t(
-                "A report was saved. Sending it to the developers on GitHub helps them fix this; you can read everything it holds below first. Nothing is sent by itself: Send opens the report form in your browser, filled in, for you to check and submit.",
-            ),
+            paragraph(made.as_ref()),
             winui::TEXT(),
             o.x + 604.0,
             15.0,

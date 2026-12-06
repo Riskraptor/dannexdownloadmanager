@@ -47,6 +47,7 @@ fn a_freeze_names_the_window_threads_own_frame() {
                 main: false,
                 seconds: 9,
                 busy: None,
+                memory: None,
             }),
             session: Some(Session {
                 version: "0.2.3".into(),
@@ -117,6 +118,7 @@ fn freeze_with(a: &Analysis, cpu_ms: u64) -> Input<'_> {
                     cpu_ms,
                     faults: Some(12_000),
                 }),
+                memory: None,
             }),
             ..Default::default()
         },
@@ -359,5 +361,190 @@ fn a_window_procedure_only_passes_messages_on() {
     assert_eq!(
         signature(Kind::Freeze, &input),
         "freeze in wgpu_hal::dx12::suballocation::DeviceAllocationContext::error_if_would_oom_on_resource_allocation"
+    );
+}
+
+const GB: u64 = 1 << 30;
+const MB: u64 = 1 << 20;
+
+/// The laptop on 2026-12-05: 15.8 GB, 380 MB free, the commit limit nearly reached.
+fn short_of_memory() -> crate::protocol::Memory {
+    crate::protocol::Memory {
+        total: 15_800 * MB,
+        available: 380 * MB,
+        committed: Some(23_000 * MB),
+        commit_limit: Some(23_600 * MB),
+        private: Some(410 * MB),
+    }
+}
+
+fn windows() -> Option<Session> {
+    Some(Session {
+        os: "Windows".into(),
+        ..Default::default()
+    })
+}
+
+/// The freeze of 2026-12-05: the window thread ran 94 of 8008 ms (4317 page faults) while
+/// Windows was out of memory. The report leads with that, names it so, and isn't "on us".
+#[test]
+fn a_freeze_while_out_of_memory_leads_with_it() {
+    let a = stopped_in_own_code();
+    let mut input = freeze_with(&a, 94);
+    input.notes.session = windows();
+    let f = input.notes.freeze.as_mut().unwrap();
+    f.busy = Some(crate::protocol::Busy {
+        wall_ms: 8_008,
+        cpu_ms: 94,
+        faults: Some(4_317),
+    });
+    f.memory = Some(short_of_memory());
+    assert_eq!(
+        signature(Kind::Freeze, &input),
+        "freeze while out of memory"
+    );
+    assert!(out_of_memory(Kind::Freeze, &input));
+    for minute in 0..20 {
+        input.time = format!("2026-12-05T21:{minute:02}:44Z");
+        let t = text(&input, None);
+        // The head, the time and signature, then what went wrong.
+        let what = t.split("\n\n").nth(2).unwrap();
+        assert!(
+            what.starts_with("Windows was out of memory: programs had asked for 22.5 GB of the 23.0 GB its memory and page file can hold"),
+            "{t}"
+        );
+        assert!(what.contains("(4317 page faults meanwhile)"), "{t}");
+        assert!(t.contains("Memory: 97% in use, 380 MB of 15.4 GB free; 22.5 GB of 23.0 GB committed (memory and page file); DDM's own 410 MB"), "{t}");
+        assert!(!t.contains("on us"), "{t}");
+        if minute == 0 {
+            // Shown with --nocapture: the report as it reads.
+            println!("{t}");
+        }
+    }
+    // #11's shape: the window waited in a thread's start, using no processor time.
+    let mut waited = frozen();
+    waited.threads[0].frames = vec![
+        Frame {
+            function: None,
+            module: Some("ntdll.dll".into()),
+            offset: 0x9ee24,
+            ..Default::default()
+        },
+        frame("std::sys::thread::windows::Thread::new"),
+        frame("dannexdownloadmanager::app::state::App::poll"),
+    ];
+    let mut input = freeze_with(&waited, 0);
+    input.notes.freeze.as_mut().unwrap().memory = Some(short_of_memory());
+    assert_eq!(
+        signature(Kind::Freeze, &input),
+        "freeze while out of memory"
+    );
+    // With memory to spare it stays a wait in DDM's own function.
+    input.notes.freeze.as_mut().unwrap().memory = Some(crate::protocol::Memory {
+        available: 6 * GB,
+        committed: Some(12 * GB),
+        ..short_of_memory()
+    });
+    assert_eq!(
+        signature(Kind::Freeze, &input),
+        "freeze in dannexdownloadmanager::app::state::App::poll"
+    );
+    assert!(!text(&input, None).contains("out of memory"));
+}
+
+/// A loop that ran all along wasn't held up by memory, however short it was.
+#[test]
+fn a_loop_is_a_loop_whatever_the_memory() {
+    let a = stopped_in_own_code();
+    let mut input = freeze_with(&a, 7_300);
+    input.notes.freeze.as_mut().unwrap().memory = Some(short_of_memory());
+    assert_eq!(
+        signature(Kind::Freeze, &input),
+        "freeze in dannexdownloadmanager::app::App::dialogs"
+    );
+    let t = text(&input, None);
+    assert!(!t.contains("was out of memory"), "{t}");
+    // Its memory is still in the details.
+    assert!(t.contains("Memory: 97% in use"), "{t}");
+}
+
+/// The abort of 2026-12-05 (0xc0000409, fail-fast code 7) six seconds after Windows warned of
+/// low virtual memory: no crash handler sees a fast fail, so it is an exit with that code, and
+/// with Windows out of memory it is named so. Without the shortage, only the code is said.
+#[test]
+fn an_abort_while_out_of_memory_is_named_so() {
+    let mut input = Input {
+        kind: Some(Kind::Exit),
+        time: "2026-12-05T21:02:11Z".into(),
+        notes: Notes {
+            session: windows(),
+            memory: Some(short_of_memory()),
+            exit_code: Some(crate::memory::FAST_FAIL),
+            ..Default::default()
+        },
+        ..Default::default()
+    };
+    assert_eq!(signature(Kind::Exit, &input), "exit while out of memory");
+    let t = text(&input, None);
+    assert!(t.contains("Windows was out of memory"), "{t}");
+    assert!(
+        t.contains("DDM asked for memory and got none, so it had to stop at once."),
+        "{t}"
+    );
+    assert!(t.contains("It ended with code 0xc0000409: it stopped itself at once (a fast fail)"));
+    assert!(t.contains("Exit code: 0xc0000409"));
+    input.notes.memory = Some(crate::protocol::Memory {
+        available: 6 * GB,
+        committed: Some(12 * GB),
+        ..short_of_memory()
+    });
+    assert_eq!(signature(Kind::Exit, &input), "exit in unknown");
+    let t = text(&input, None);
+    assert!(!t.contains("was out of memory"), "{t}");
+    assert!(t.contains("It ended with code 0xc0000409"));
+}
+
+/// A thread that couldn't start for want of memory (std's spawn panics): out of memory, not a
+/// bug of the function that asked.
+#[test]
+fn a_thread_that_could_not_start_for_want_of_memory() {
+    let input = Input {
+        kind: Some(Kind::Panic),
+        notes: Notes {
+            panic: Some(Panic {
+                message: "failed to spawn thread: Os { code: 1455, kind: OutOfMemory, message: \"The paging file is too small for this operation to complete.\" }".into(),
+                location: "library/std/src/thread/mod.rs:729:29".into(),
+                thread: "main".into(),
+                backtrace: String::new(),
+            }),
+            ..Default::default()
+        },
+        ..Default::default()
+    };
+    assert_eq!(signature(Kind::Panic, &input), "panic while out of memory");
+    assert!(text(&input, None).contains(
+        "The system was out of memory. DDM asked for memory and got none, so it had to stop at once."
+    ));
+}
+
+/// A crash reading a page back from a disk that stopped answering is the disk's.
+#[test]
+fn an_in_page_error_is_the_disks() {
+    let mut a = frozen();
+    a.requesting = Some(1);
+    a.reason = Some("EXCEPTION_IN_PAGE_ERROR_READ / STATUS_IO_DEVICE_ERROR".into());
+    let input = Input {
+        kind: Some(Kind::Crash),
+        notes: Notes {
+            session: windows(),
+            ..Default::default()
+        },
+        analysis: Some(&a),
+        ..Default::default()
+    };
+    let t = text(&input, None);
+    assert!(
+        t.contains("Windows couldn't read a page of DDM's memory or program back from the disk"),
+        "{t}"
     );
 }
