@@ -13,6 +13,9 @@ pub enum Finish {
     Merge,
     /// The sound made an MP3, Opus or FLAC by ffmpeg (the choice's selector: `mp3:320`).
     Convert(String),
+    /// One MPEG-TS stream put in an MP4 by ffmpeg as it is, nothing encoded again (the choice's
+    /// selector: `AS_MP4` before the stream's); kept as the TS it is when that can't be done.
+    Remux,
 }
 
 /// How a kept stream comes down.

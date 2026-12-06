@@ -56,6 +56,7 @@ pub fn run_saved(
             if !matches!(saved.finish, Finish::One) {
                 report.note(match &saved.finish {
                     Finish::Merge => "The picture and the sound joined".into(),
+                    Finish::Remux => "Put in an MP4 as it is".into(),
                     _ => "The sound converted".into(),
                 });
             }
