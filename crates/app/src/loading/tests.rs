@@ -34,6 +34,37 @@ fn the_sheen_sweeps_and_rests() {
     assert!(sweep_at(2.31).unwrap() < 0.01, "the next sweep");
 }
 
+/// The ring's comet turns clockwise from the top once every 1.8 s, its tail clear at its end,
+/// ember half way and amber at the head; with less motion it stands a third of the way round.
+#[test]
+fn the_comet_turns_from_the_top_and_fades_behind() {
+    use std::f32::consts::{FRAC_PI_2, PI};
+    let near = |a: f32, b: f32| (a - b).abs() < 1e-3;
+    assert!(near(comet_head(0.0, false), -FRAC_PI_2), "the top");
+    // A quarter turn later: the right (clockwise on the screen, y down).
+    assert!(near(comet_head(TURN / 4.0, false), 0.0));
+    assert!(
+        near(comet_head(TURN * 3.5, false), FRAC_PI_2),
+        "the bottom, turns later"
+    );
+    assert!(
+        near(comet_head(12.3, true), -FRAC_PI_2 + 2.0 * PI / 3.0),
+        "standing"
+    );
+    for dark in [false, true] {
+        let (amber, ember) = comet_colors(dark);
+        assert_eq!(tail_color(0.0, amber, ember).a(), 0, "clear");
+        assert_eq!(tail_color(0.5, amber, ember), ember);
+        assert_eq!(tail_color(1.0, amber, ember), amber);
+        assert!(tail_color(0.25, amber, ember).a() < 200);
+    }
+    assert_ne!(
+        comet_colors(true),
+        comet_colors(false),
+        "brighter on a dark theme"
+    );
+}
+
 #[test]
 fn fast_out_slow_in_is_materials_curve() {
     use super::bones::fast_out_slow_in as f;

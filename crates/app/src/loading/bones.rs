@@ -56,7 +56,7 @@ fn shine(base: Color32) -> Color32 {
 const MOST_ROWS: usize = 14;
 
 /// `a` with `t` of `b` mixed in.
-fn mix(a: Color32, b: Color32, t: f32) -> Color32 {
+pub(super) fn mix(a: Color32, b: Color32, t: f32) -> Color32 {
     let m = |x: u8, y: u8| (x as f32 + (y as f32 - x as f32) * t).round() as u8;
     Color32::from_rgb(m(a.r(), b.r()), m(a.g(), b.g()), m(a.b(), b.b()))
 }

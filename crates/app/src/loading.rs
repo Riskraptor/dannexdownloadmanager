@@ -5,7 +5,8 @@
 //!   **bones**: the places of what is coming, in a quiet fill, with a soft sheen that sweeps
 //!   across them from the reading edge and rests ([`bones`], [`rows`]).
 //! - A wait whose progress is known draws a bar that glides to it ([`glide`]); one with neither,
-//!   the moving bar (`winui::progress_bar` with no fraction) or the small ring ([`spinner`]).
+//!   the moving bar (`winui::progress_bar` with no fraction) or the small ring ([`spinner`]):
+//!   the phone app's comet, an amber head turning once every 1.8 s.
 //! - What arrives after a wait fades in ([`arrived`]); what was there already doesn't.
 //! - A wait shorter than [`SHOW_AFTER`] shows nothing ([`shown`]): an answer that comes at once
 //!   never flashes a sign.
@@ -28,8 +29,8 @@ pub use self::bones::{Col, bone_fill, bones, rows};
 /// waits costs half the frames of a free-running one.
 pub const FRAME: Duration = Duration::from_millis(33);
 
-/// A wait shorter than this shows nothing.
-pub const SHOW_AFTER: Duration = Duration::from_millis(150);
+/// A wait shorter than this shows nothing (the phone app's: 200 ms).
+pub const SHOW_AFTER: Duration = Duration::from_millis(200);
 
 /// A sign that shows, and content that arrives, fades in over this long, on Material's "fast
 /// out, slow in" curve (the phone app's bones: 280 ms).
@@ -195,29 +196,80 @@ pub fn spinner(ui: &Ui, center: egui::Pos2, radius: f32) {
     ring(ui, ui.painter(), center, radius);
 }
 
-/// [`spinner`] drawn with `p` (its clip).
+/// One turn of the ring's comet, clockwise from the top (the phone app's: 1.8 s), on the clock
+/// every sign shares.
+const TURN: f64 = 1.8;
+
+/// The comet's tail: a third of the ring, fading out behind its head.
+const TAIL: f32 = std::f32::consts::TAU / 3.0;
+
+/// The comet's head, a cream dot in an amber glow.
+const CREAM: egui::Color32 = egui::Color32::from_rgb(0xFF, 0xF7, 0xE6);
+
+/// The comet's warm colours (the phone app's): its amber and the ember its tail fades through,
+/// brighter on a dark theme.
+fn comet_colors(dark: bool) -> (egui::Color32, egui::Color32) {
+    use egui::Color32;
+    if dark {
+        (
+            Color32::from_rgb(0xFF, 0xB2, 0x3E),
+            Color32::from_rgb(0xFF, 0x6A, 0x45),
+        )
+    } else {
+        (
+            Color32::from_rgb(0xF5, 0x9E, 0x1B),
+            Color32::from_rgb(0xF2, 0x55, 0x3A),
+        )
+    }
+}
+
+/// Where the comet's head is at `time` (seconds): radians from the right, clockwise on the
+/// screen, the top at the start of each turn. With less motion it stands a third of the way
+/// round, its tail from the top.
+fn comet_head(time: f64, still: bool) -> f32 {
+    let turned = if still {
+        1.0 / 3.0
+    } else {
+        (time / TURN).fract() as f32
+    };
+    -std::f32::consts::FRAC_PI_2 + turned * std::f32::consts::TAU
+}
+
+/// The tail's colour `k` of the way from its end (0, clear) to the head (1, amber), through
+/// ember half way.
+fn tail_color(k: f32, amber: egui::Color32, ember: egui::Color32) -> egui::Color32 {
+    let k = k.clamp(0.0, 1.0);
+    if k < 0.5 {
+        ember.gamma_multiply(k * 2.0)
+    } else {
+        bones::mix(ember, amber, (k - 0.5) * 2.0)
+    }
+}
+
+/// [`spinner`] drawn with `p` (its clip): the phone app's comet, its quiet track and a tail
+/// that fades from clear through ember to amber behind a cream head.
 pub fn ring(ui: &Ui, p: &egui::Painter, center: egui::Pos2, radius: f32) {
     use egui::{Stroke, pos2};
     let still = reduced();
-    let t = if still {
-        0.0
-    } else {
-        ui.input(|i| i.time) as f32
-    };
-    let start = t * 5.0 - std::f32::consts::FRAC_PI_2;
-    let n = 24;
-    let points: Vec<egui::Pos2> = (0..=n)
-        .map(|k| {
-            let a = start + k as f32 / n as f32 * std::f32::consts::PI * 1.5;
-            pos2(center.x + radius * a.cos(), center.y + radius * a.sin())
-        })
-        .collect();
+    let head = comet_head(ui.input(|i| i.time), still);
+    let width = (radius / 3.0).clamp(1.5, 3.0);
+    let (amber, ember) = comet_colors(crate::theme::dark());
+    let at = |a: f32| pos2(center.x + radius * a.cos(), center.y + radius * a.sin());
     p.circle_stroke(
         center,
         radius,
-        Stroke::new(2.0, crate::theme::colors().table_line),
+        Stroke::new(width, crate::theme::colors().table_line),
     );
-    p.line(points, Stroke::new(2.0, crate::winui::accent()));
+    const STEPS: usize = 20;
+    for s in 0..STEPS {
+        let (k0, k1) = (s as f32 / STEPS as f32, (s + 1) as f32 / STEPS as f32);
+        let color = tail_color((k0 + k1) / 2.0, amber, ember);
+        let (a0, a1) = (head - TAIL * (1.0 - k0), head - TAIL * (1.0 - k1));
+        p.line_segment([at(a0), at(a1)], Stroke::new(width, color));
+    }
+    let tip = at(head);
+    p.circle_filled(tip, width * 1.5, amber.gamma_multiply(0.35));
+    p.circle_filled(tip, width * 0.75, CREAM);
     keep_moving(ui);
 }
 
