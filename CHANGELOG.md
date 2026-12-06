@@ -93,7 +93,9 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
   carry over as they were.
 - **Downloads land where you want them:** in Download/Dannex, in the phone's Movies, Music,
   Pictures and Documents by kind, or in a folder you pick for each kind (a memory card too).
-  A name already taken is asked about (keep both, replace, skip), or handled as you set.
+  Download/Dannex stays the default, so an updated phone saves where it did. A name already
+  taken is asked about (keep both, replace, skip), or handled as you set. **Ask where to save
+  each time** holds for links shared from other apps too.
   A finished file **moves** to another folder from its details, copied whole before the old one
   goes.
 - **A full phone says so.** The download waits until there is room again, keeping what it has;

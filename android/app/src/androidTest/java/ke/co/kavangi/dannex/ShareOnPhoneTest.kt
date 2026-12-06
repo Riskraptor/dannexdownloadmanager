@@ -8,7 +8,11 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import ke.co.kavangi.dannex.data.ShareTarget
 import ke.co.kavangi.dannex.share.ShareActivity
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -21,15 +25,36 @@ class ShareOnPhoneTest {
 
     private val context: Context = ApplicationProvider.getApplicationContext()
 
+    private fun shareText(text: String): Intent =
+        Intent(context, ShareActivity::class.java).setAction(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
+
     @Test
     fun a_tiktok_share_shows_its_link() {
         val text = "Watch this video on TikTok Lite! https://vm.tiktok.com/ZMtest123/ #fyp"
-        val i = Intent(context, ShareActivity::class.java).setAction(Intent.ACTION_SEND).setType("text/plain")
-            .putExtra(Intent.EXTRA_TEXT, text)
-        ActivityScenario.launch<ShareActivity>(i).use {
+        ActivityScenario.launch<ShareActivity>(shareText(text)).use {
             compose.waitUntil(10_000) { compose.onAllNodes(hasText("vm.tiktok.com", substring = true)).fetchSemanticsNodes().isNotEmpty() }
             compose.onNodeWithText(context.getString(R.string.share_title)).assertExists()
         }
     }
 
+    @Test
+    fun ask_where_to_save_holds_for_a_shared_link_even_when_the_phone_is_remembered() {
+        val g = context.graph
+        val before = runBlocking { g.settings.current() }
+        val count = runBlocking { g.db.downloads().observe().first().size }
+        try {
+            runBlocking {
+                g.settings.update { it.copy(askFolder = true, targets = it.targets + (ShareTarget.KIND_LINK to ShareTarget.PHONE)) }
+            }
+            ActivityScenario.launch<ShareActivity>(shareText("https://example.org/files/report.pdf")).use {
+                // The folder is offered, and nothing starts by itself while it hasn't been chosen.
+                compose.waitUntil(10_000) { compose.onAllNodes(hasText(context.getString(R.string.add_folder))).fetchSemanticsNodes().isNotEmpty() }
+                Thread.sleep(1_500)
+                compose.onNodeWithText(context.getString(R.string.add_folder)).assertExists()
+                assertEquals(count, runBlocking { g.db.downloads().observe().first().size })
+            }
+        } finally {
+            runBlocking { g.settings.replace(before) }
+        }
+    }
 }
