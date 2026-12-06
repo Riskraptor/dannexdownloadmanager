@@ -581,17 +581,20 @@ def glossary_terms():
 
 
 # The product name goes to the model as a placeholder and comes back as the name: some models
-# transliterate it however firmly rule 5 asks them not to.
+# transliterate it however firmly rule 5 asks them not to. Its stand-in is no placeholder of the
+# catalog's own ({app} is one: "Now: eD2k links open with {app}." came back naming DDM).
 APP = "Dannex Download Manager"
+APP_STAND_IN = "{product}"
 
 
 def hide(s):
-    return s.replace(APP, "{app}")
+    assert APP_STAND_IN not in s, f"{APP_STAND_IN} is the product name's stand-in: {s!r}"
+    return s.replace(APP, APP_STAND_IN)
 
 
 def unhide(t):
     if isinstance(t, str):
-        return t.replace("{app}", APP)
+        return t.replace(APP_STAND_IN, APP)
     if isinstance(t, list):
         return [unhide(f) for f in t]
     return t
