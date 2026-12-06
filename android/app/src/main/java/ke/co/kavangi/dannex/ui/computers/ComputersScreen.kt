@@ -32,6 +32,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.flow.first
 import ke.co.kavangi.dannex.R
 import ke.co.kavangi.dannex.remote.ComputerState
 import ke.co.kavangi.dannex.remote.Computers
@@ -67,6 +68,15 @@ fun ComputersScreen(openComputer: (String) -> Unit, openPair: () -> Unit, openSe
     }
     val connected = states.values.count { it.link == Link.CONNECTED }
     val slowRead = ke.co.kavangi.dannex.ui.oneui.settled(!loaded, afterMs = 200)
+    // Pulled down: every computer asked now (one away is looked for at once, not after its wait),
+    // the circle shown until each has answered.
+    ke.co.kavangi.dannex.ui.oneui.Refreshable(onRefresh = {
+        val asked = System.currentTimeMillis()
+        g.computers.refresh()
+        kotlinx.coroutines.withTimeoutOrNull(4_000) {
+            g.computers.states.first { m -> m.values.all { it.updatedAt >= asked } }
+        }
+    }) {
     LargeTitleScreen(
         title = stringResource(R.string.computers_title),
         subtitle = when {
@@ -134,6 +144,7 @@ fun ComputersScreen(openComputer: (String) -> Unit, openPair: () -> Unit, openSe
                 )
             }
         }
+    }
     }
 }
 

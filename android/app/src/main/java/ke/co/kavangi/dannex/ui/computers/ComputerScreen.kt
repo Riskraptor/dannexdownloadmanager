@@ -17,6 +17,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -41,6 +42,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.flow.first
 import androidx.lifecycle.viewmodel.compose.viewModel
 import ke.co.kavangi.dannex.R
 import ke.co.kavangi.dannex.naming.MediaKinds
@@ -117,6 +119,9 @@ fun ComputerScreen(id: String, onBack: () -> Unit, openPair: () -> Unit, openSen
         Failure.NOT_PAIRED to stringResource(R.string.fail_not_paired),
     )
     val couldNot = stringResource(R.string.fail_could_not)
+    val savingText = stringResource(R.string.save_to_phone_started)
+    val savedBefore = stringResource(R.string.save_to_phone_existing)
+    val asks = ke.co.kavangi.dannex.ui.rememberPhoneAsks()
     LaunchedEffect(Unit) {
         vm.problems.collect { f -> Toast.makeText(context, problemTexts[f] ?: couldNot, Toast.LENGTH_SHORT).show() }
     }
@@ -127,6 +132,14 @@ fun ComputerScreen(id: String, onBack: () -> Unit, openPair: () -> Unit, openSen
     }
     val l = st.list
     val lasting = settled(st.link != Link.CONNECTED)
+    // Pulled down: this computer asked now, the circle shown until it answers.
+    ke.co.kavangi.dannex.ui.oneui.Refreshable(onRefresh = {
+        val asked = System.currentTimeMillis()
+        g.computers.refresh(id)
+        kotlinx.coroutines.withTimeoutOrNull(4_000) {
+            g.computers.states.first { m -> (m[id]?.updatedAt ?: Long.MAX_VALUE) >= asked }
+        }
+    }) {
     LargeTitleScreen(
         title = st.computer.name,
         subtitle = buildList {
@@ -210,7 +223,7 @@ fun ComputerScreen(id: String, onBack: () -> Unit, openPair: () -> Unit, openSen
         }
         item(key = "filters") {
             Row(
-                Readable.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
+                Readable.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 FilterChip(stringResource(R.string.filter_all), filter == ListFilter.ALL) { vm.filter.value = ListFilter.ALL }
@@ -262,6 +275,7 @@ fun ComputerScreen(id: String, onBack: () -> Unit, openPair: () -> Unit, openSen
             }
         }
     }
+    }
 
     if (adding) AddSheet(onDismiss = { adding = false }, openTorrent = {}, initialTarget = id)
 
@@ -281,7 +295,18 @@ fun ComputerScreen(id: String, onBack: () -> Unit, openPair: () -> Unit, openSen
                         PlayerActivity.play(context, Media.remote(id, d.id), d.file, remoteNames = l?.downloads?.filter { it.isDone }?.map { it.file })
                         open = null
                     }
-                } else if (!d.isDone) {
+                }
+                if (d.isDone) {
+                    // Saved on the phone: a download of its own here (resumed if the network drops).
+                    SoftButton(stringResource(R.string.action_save_to_phone), Modifier.weight(1f), icon = Icons.Rounded.Download) {
+                        open = null
+                        asks {
+                            vm.saveToPhone(d) { a ->
+                                Toast.makeText(context, if (a is ke.co.kavangi.dannex.downloads.Added.Existing) savedBefore else savingText, Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                    }
+                } else {
                     PillButton(
                         stringResource(if (d.isRunning) R.string.action_pause else R.string.action_start),
                         Modifier.weight(1f),

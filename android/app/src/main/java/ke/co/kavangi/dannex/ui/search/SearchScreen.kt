@@ -146,13 +146,13 @@ fun SearchScreen(openResult: (String, String) -> Unit, openTorrent: (String, Boo
         }
         if (computers.size > 1) {
             item(key = "computers") {
-                Row(Readable.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(Readable.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     computers.forEach { c -> FilterChip(c.name, c.caSha256 == vm.computer()) { vm.setComputer(c.caSha256) } }
                 }
             }
         }
         item(key = "types") {
-            Row(Readable.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Readable.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 TYPES.forEach { (k, label) -> FilterChip(stringResource(label), ui.type == k) { vm.setFilters(type = k) } }
             }
         }
@@ -297,12 +297,12 @@ internal fun SearchBox(query: String, onQuery: (String) -> Unit, onSearch: () ->
 private fun Filters(ui: SearchUi, vm: SearchViewModel) {
     Column(Readable.padding(horizontal = 12.dp, vertical = 4.dp).clip(RoundedCornerShape(22.dp)).background(Ddm.colors.card).padding(14.dp)) {
         Text(stringResource(R.string.search_sort), style = MaterialTheme.typography.labelMedium, color = Ddm.colors.textSecondary)
-        Row(Modifier.horizontalScroll(rememberScrollState()).padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.horizontalScroll(rememberScrollState()).padding(vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             SORTS.forEach { (k, label) -> FilterChip(stringResource(label), ui.sort == k) { vm.setFilters(sort = k) } }
             FilterChip(stringResource(R.string.search_sort_reversed), ui.reversed) { vm.setFilters(reversed = !ui.reversed) }
         }
         Text(stringResource(R.string.search_size), style = MaterialTheme.typography.labelMedium, color = Ddm.colors.textSecondary)
-        Row(Modifier.horizontalScroll(rememberScrollState()).padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.horizontalScroll(rememberScrollState()).padding(vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(null to null, null to 700L, 700L to 4096L, 4096L to null).forEach { (min, max) ->
                 val label = when {
                     min == null && max == null -> stringResource(R.string.search_size_any)
