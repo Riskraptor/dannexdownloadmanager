@@ -6,6 +6,7 @@
 use std::collections::HashSet;
 use std::net::{Ipv4Addr, SocketAddr};
 use std::path::PathBuf;
+use std::sync::atomic::Ordering;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
@@ -200,6 +201,17 @@ pub struct Service {
     config: Mutex<Option<Config>>,
 }
 
+/// [`Service::remote`] from another thread (`lane`); gone with the service.
+#[derive(Clone)]
+pub struct Asker(mpsc::UnboundedSender<Ask>);
+
+impl Asker {
+    /// False: the service is gone (the window answers instead).
+    pub fn remote(&self, ask: RemoteAsk, reply: std::sync::mpsc::SyncSender<String>) -> bool {
+        self.0.send(Ask::Remote(ask, reply)).is_ok()
+    }
+}
+
 /// What the crawl runs on while it runs.
 struct Running {
     dht: Arc<Dht>,
@@ -320,6 +332,11 @@ impl Service {
         let _ = self.tx.send(Ask::Remote(ask, reply));
     }
 
+    /// Where [`Service::remote`]'s questions go, for asking them beside the window.
+    pub fn asker(&self) -> Asker {
+        Asker(self.tx.clone())
+    }
+
     pub fn quit(self) {
         let _ = self.tx.send(Ask::Quit);
     }
@@ -363,6 +380,13 @@ async fn run(
         let totals = index.totals();
         shared.lock().unwrap().totals = totals;
     };
+    // The totals being counted now (at most one count at a time).
+    let counting = Arc::new(std::sync::atomic::AtomicBool::new(false));
+    // A crawl or the DHT being stopped beside the loop (each of its tasks joined: a few ms
+    // measured, however long a task takes to see the stop): a search asked meanwhile, the
+    // phone's too, never waits for it. A new crawl starts once it
+    // is done (the old one's end would turn the node's answers off under the new one).
+    let mut stopping: Option<tokio::task::JoinHandle<()>> = None;
     {
         let ix = index.clone();
         let sh = shared.clone();
@@ -396,7 +420,7 @@ async fn run(
                 filters,
             }) => {
                 let wanted = config.as_ref().map(|c| &c.sources);
-                sources_step(
+                sources::step(
                     &mut asked_sources,
                     wanted,
                     &shared,
@@ -416,7 +440,7 @@ async fn run(
                 sources,
             }) => {
                 let wanted = config.as_ref().map(|c| &c.sources);
-                sources_step(
+                sources::step(
                     &mut asked_sources,
                     wanted,
                     &shared,
@@ -429,6 +453,9 @@ async fn run(
                 let (ix, sh, cx) = (index.clone(), shared.clone(), ctx.clone());
                 let indexed = counters.snapshot().indexed;
                 latest.fetch_max(generation, std::sync::atomic::Ordering::Relaxed);
+                // The search still running for an earlier key stops where it is: the newest
+                // one never waits for an answer that would be thrown away.
+                index.stop_older(generation);
                 let newest = latest.clone();
                 tokio::task::spawn_blocking(move || {
                     // A newer search came meanwhile (the next key): this one's answer would
@@ -437,9 +464,23 @@ async fn run(
                         return;
                     }
                     let t = Instant::now();
-                    let results = ix
-                        .search(&text, &filters, order, descending)
-                        .unwrap_or_default();
+                    let results = match ix.search_as(generation, &text, &filters, order, descending)
+                    {
+                        Ok(r) => r,
+                        // Stopped for a newer one: its answer comes instead.
+                        Err(mdm_search::index::IndexError::Stopped) => return,
+                        Err(e) => {
+                            tracing::warn!("search: {e}");
+                            Default::default()
+                        }
+                    };
+                    if t.elapsed() > Duration::from_millis(250) {
+                        tracing::info!(
+                            "search: {} ms for {} words",
+                            t.elapsed().as_millis(),
+                            text.split_whitespace().count()
+                        );
+                    }
                     let mut s = sh.lock().unwrap();
                     // An older search answered after a newer one: dropped.
                     if s.answer.as_ref().is_none_or(|a| a.generation <= generation) {
@@ -463,7 +504,16 @@ async fn run(
                 });
             }
             Some(Ask::Files(hash)) => {
-                let r = ensure_dht(&mut running, &counters, &budget, &dir, &shared, &ctx).await;
+                let r = ensure_dht(
+                    &mut running,
+                    &mut stopping,
+                    &counters,
+                    &budget,
+                    &dir,
+                    &shared,
+                    &ctx,
+                )
+                .await;
                 let Some(r) = r else {
                     shared.lock().unwrap().files = Some((hash, Files::Failed));
                     continue;
@@ -505,7 +555,16 @@ async fn run(
                 });
             }
             Some(Ask::Fetch(hash)) => {
-                let r = ensure_dht(&mut running, &counters, &budget, &dir, &shared, &ctx).await;
+                let r = ensure_dht(
+                    &mut running,
+                    &mut stopping,
+                    &counters,
+                    &budget,
+                    &dir,
+                    &shared,
+                    &ctx,
+                )
+                .await;
                 if let Some(r) = r {
                     r.used = Instant::now();
                     let (dht, ix, sh, cx) =
@@ -562,7 +621,16 @@ async fn run(
                 }
             }
             Some(Ask::Swarm(hash)) => {
-                let r = ensure_dht(&mut running, &counters, &budget, &dir, &shared, &ctx).await;
+                let r = ensure_dht(
+                    &mut running,
+                    &mut stopping,
+                    &counters,
+                    &budget,
+                    &dir,
+                    &shared,
+                    &ctx,
+                )
+                .await;
                 let (ix, sh, cx) = (index.clone(), shared.clone(), ctx.clone());
                 let Some(r) = r else {
                     sh.lock().unwrap().checking.remove(&hash);
@@ -598,6 +666,9 @@ async fn run(
                 });
             }
             Some(Ask::Forget) => {
+                if let Some(h) = stopping.take() {
+                    let _ = h.await;
+                }
                 if let Some(r) = running.take() {
                     stop_running(r, &dir).await;
                 }
@@ -636,11 +707,22 @@ async fn run(
                     && !lookups_live
                     && let Some(r) = running.take()
                 {
-                    stop_running(r, &dir).await;
+                    let d = dir.clone();
+                    stop_beside(&mut stopping, async move { stop_running(r, &d).await });
                     crawl_since = None;
                 }
-                if wanted {
-                    let r = ensure_dht(&mut running, &counters, &budget, &dir, &shared, &ctx).await;
+                let still_stopping = stopping.as_ref().is_some_and(|h| !h.is_finished());
+                if wanted && !still_stopping {
+                    let r = ensure_dht(
+                        &mut running,
+                        &mut stopping,
+                        &counters,
+                        &budget,
+                        &dir,
+                        &shared,
+                        &ctx,
+                    )
+                    .await;
                     if let Some(r) = r
                         && r.crawler.is_none()
                     {
@@ -671,11 +753,16 @@ async fn run(
                         crawl_since = Some((Instant::now(), counters.snapshot().indexed));
                         tracing::info!("search: the crawl started ({} KB/s)", c.rate / 1024);
                     }
-                } else if let Some(r) = &mut running
+                } else if !wanted
+                    && let Some(r) = &mut running
                     && let Some(cr) = r.crawler.take()
                 {
-                    cr.stop().await;
-                    tracing::info!("search: the crawl stopped");
+                    stop_beside(&mut stopping, async move {
+                        let t = Instant::now();
+                        cr.stop().await;
+                        let ms = t.elapsed().as_millis();
+                        tracing::info!("search: the crawl stopped (in {ms} ms, beside the loop)");
+                    });
                     crawl_since = None;
                 }
                 if let Some(cr) = running.as_ref().and_then(|r| r.crawler.as_ref()) {
@@ -718,9 +805,14 @@ async fn run(
                     s.rate = rate;
                     s.per_hour = per_hour;
                 }
-                if ticks.is_multiple_of(5) {
-                    let (ix, sh) = (index.clone(), shared.clone());
-                    let _ = tokio::task::spawn_blocking(move || refresh(&sh, &ix)).await;
+                // The totals counted beside the loop (a million rows take a while, and the
+                // index may be busy keeping its size): a search asked meanwhile never waits.
+                if ticks.is_multiple_of(5) && !counting.swap(true, Ordering::Relaxed) {
+                    let (ix, sh, busy) = (index.clone(), shared.clone(), counting.clone());
+                    tokio::task::spawn_blocking(move || {
+                        refresh(&sh, &ix);
+                        busy.store(false, Ordering::Relaxed);
+                    });
                 }
                 if running.is_some() || ticks.is_multiple_of(5) {
                     ctx.request_repaint();
@@ -728,15 +820,20 @@ async fn run(
             }
         }
     }
+    if let Some(h) = stopping.take() {
+        let _ = h.await;
+    }
     if let Some(r) = running.take() {
         stop_running(r, &dir).await;
     }
     index.tidy();
 }
 
-/// The DHT, started if it isn't: its socket, the nodes saved last time, the routers asked.
+/// The DHT, started if it isn't: its socket, the nodes saved last time, the routers asked. One
+/// still being stopped (`stopping`) ends first: the new one takes its port and its nodes.
 async fn ensure_dht<'a>(
     running: &'a mut Option<Running>,
+    stopping: &mut Option<tokio::task::JoinHandle<()>>,
     counters: &Arc<Counters>,
     budget: &Arc<Budget>,
     dir: &std::path::Path,
@@ -744,6 +841,9 @@ async fn ensure_dht<'a>(
     ctx: &egui::Context,
 ) -> Option<&'a mut Running> {
     if running.is_none() {
+        if let Some(h) = stopping.take() {
+            let _ = h.await;
+        }
         let stop = CancellationToken::new();
         // Our node as last time (its id and port: the nodes that keep it find it again), else
         // a new one.
@@ -800,112 +900,6 @@ async fn ensure_dht<'a>(
     running.as_mut()
 }
 
-/// The sources' part of search `generation`: asked once per words (`ask`: the typing rested,
-/// Enter), not again when the index's own results are refreshed as the crawl finds more; words
-/// typed on before the typing rests leave the earlier words' answers out until their own are
-/// asked.
-#[allow(clippy::too_many_arguments)]
-fn sources_step(
-    asked: &mut Option<(String, Filters, Sources)>,
-    wanted: Option<&Sources>,
-    shared: &Arc<Mutex<Shared>>,
-    ctx: &egui::Context,
-    generation: u64,
-    text: &str,
-    filters: &Filters,
-    ask: bool,
-) {
-    let wanted = wanted.cloned().unwrap_or_default();
-    if !wanted.any() {
-        *asked = None;
-        shared.lock().unwrap().extra = None;
-        return;
-    }
-    let key = (text.trim().to_owned(), filters.clone(), wanted.clone());
-    if asked.as_ref() == Some(&key) {
-        if let Some(e) = shared.lock().unwrap().extra.as_mut() {
-            e.generation = generation;
-        }
-    } else if ask {
-        *asked = Some(key);
-        ask_sources(shared, ctx, generation, text, filters, &wanted);
-    } else {
-        *asked = None;
-        shared.lock().unwrap().extra = None;
-    }
-}
-
-/// The sources asked for `text` (search `generation`), each on its own: their results join
-/// `Shared::extra` as they come, filtered as the index's and ranked the same way, a torrent
-/// the index or another source already gave counted once (an earlier search's answer coming
-/// late stays out).
-fn ask_sources(
-    shared: &Arc<Mutex<Shared>>,
-    ctx: &egui::Context,
-    generation: u64,
-    text: &str,
-    filters: &Filters,
-    wanted: &Sources,
-) {
-    let names = wanted.names();
-    shared.lock().unwrap().extra = Some(Extra {
-        generation,
-        asked: generation,
-        hits: Vec::new(),
-        sources: names.iter().map(|n| (n.clone(), Outcome::Asking)).collect(),
-    });
-    let q = text.trim().to_owned();
-    let mut asks: Vec<(String, Option<Indexer>)> = wanted
-        .indexers
-        .iter()
-        .cloned()
-        .zip(names.iter().cloned())
-        .map(|(ix, name)| (name, Some(ix)))
-        .collect();
-    if wanted.archive {
-        asks.push((sources::ARCHIVE.to_owned(), None));
-    }
-    for (name, indexer) in asks {
-        let (sh, cx, q, f) = (shared.clone(), ctx.clone(), q.clone(), filters.clone());
-        tokio::spawn(async move {
-            let now = now_unix();
-            let got = match &indexer {
-                Some(ix) => sources::ask_indexer(ix, &q, now).await,
-                None => sources::ask_archive(&q, now).await,
-            };
-            let mut s = sh.lock().unwrap();
-            let Some(e) = s.extra.as_mut().filter(|e| e.asked == generation) else {
-                return;
-            };
-            let outcome = match got {
-                Ok(mut hits) => {
-                    hits.retain(|h| f.pass(h));
-                    for h in hits.iter_mut() {
-                        h.source = Some(name.clone());
-                    }
-                    mdm_search::index::search::rank_text(&mut hits, &q);
-                    let n = hits.len();
-                    for h in hits {
-                        if !e.hits.iter().any(|x| x.hash == h.hash) {
-                            e.hits.push(h);
-                        }
-                    }
-                    Outcome::Found(n)
-                }
-                Err(why) => {
-                    tracing::info!("search: {name} gave nothing ({why})");
-                    Outcome::Failed(why)
-                }
-            };
-            if let Some(slot) = e.sources.iter_mut().find(|(n, _)| *n == name) {
-                slot.1 = outcome;
-            }
-            drop(s);
-            cx.request_repaint();
-        });
-    }
-}
-
 /// The index, opened; one that can't be (a damaged file) is set aside as
 /// `index.sqlite.damaged` and a new one started, so the search goes on (its torrents are found
 /// again).
@@ -944,6 +938,21 @@ async fn ready(dht: &Dht) {
             tokio::time::sleep(Duration::from_millis(250)).await;
         }
     }
+}
+
+/// `stop` run beside the service's loop, after what was being stopped already (`stopping`):
+/// the DHT's port and nodes are let go in order, before a new crawl or DHT takes them.
+fn stop_beside(
+    stopping: &mut Option<tokio::task::JoinHandle<()>>,
+    stop: impl std::future::Future<Output = ()> + Send + 'static,
+) {
+    let before = stopping.take();
+    *stopping = Some(tokio::spawn(async move {
+        if let Some(h) = before {
+            let _ = h.await;
+        }
+        stop.await;
+    }));
 }
 
 async fn stop_running(r: Running, dir: &std::path::Path) {

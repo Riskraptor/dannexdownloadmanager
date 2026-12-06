@@ -1,6 +1,8 @@
 //! Bones: the places of what is coming, in a quiet fill, with the sheen that sweeps across them
 //! from the reading edge and rests (one sheen for the whole window, so every bone in it moves
-//! together).
+//! together). The phone app's motion (`android/.../ui/oneui/Loading.kt`, which the owner chose
+//! for both): a soft white light half the window wide crossing it in 1.5 s on Material's
+//! "fast out, slow in" curve, then resting 0.8 s.
 
 use std::time::Duration;
 
@@ -9,18 +11,52 @@ use egui::{Color32, Painter, Rect, Ui, pos2};
 use super::{FRAME, reduced};
 
 /// One sweep of the sheen across the window (seconds), then its rest.
-const SWEEP: f64 = 1.2;
-const REST: f64 = 0.7;
-/// The sheen's half width: its glow fades out over this many points on each side.
-const HALF: f32 = 110.0;
-/// How much of the text colour a bone takes into its surface's, and the sheen's middle.
+const SWEEP: f64 = 1.5;
+const REST: f64 = 0.8;
+/// The sheen's width, of the window's: its light rises to its middle and falls over this.
+const BAND: f32 = 0.5;
+/// How much of the text colour a bone takes into its surface's.
 const BONE: f32 = 0.085;
-const GLOW: f32 = 0.17;
+/// How much white the sheen's middle adds to a bone: a little on a dark surface, much on a
+/// light one (the phone's 7% and 72%).
+const SHINE_DARK: f32 = 0.07;
+const SHINE_LIGHT: f32 = 0.72;
+
+/// Material's "fast out, slow in" (cubic Bézier 0.4, 0, 0.2, 1) at `x` (0 to 1).
+pub(super) fn fast_out_slow_in(x: f32) -> f32 {
+    let x = x.clamp(0.0, 1.0);
+    // The curve's x and y for its parameter `t` (control points (0.4, 0) and (0.2, 1)).
+    let bez = |t: f32, a: f32, b: f32| {
+        let u = 1.0 - t;
+        3.0 * u * u * t * a + 3.0 * u * t * t * b + t * t * t
+    };
+    // `t` for `x` by bisection: the curve's x grows with `t`.
+    let (mut lo, mut hi) = (0.0f32, 1.0f32);
+    for _ in 0..24 {
+        let mid = (lo + hi) / 2.0;
+        if bez(mid, 0.4, 0.2) < x {
+            lo = mid;
+        } else {
+            hi = mid;
+        }
+    }
+    bez((lo + hi) / 2.0, 0.0, 1.0)
+}
+
+/// The sheen's middle colour over a bone of `base`.
+fn shine(base: Color32) -> Color32 {
+    let t = if crate::theme::dark_surface() {
+        SHINE_DARK
+    } else {
+        SHINE_LIGHT
+    };
+    mix(base, Color32::WHITE, t)
+}
 /// Rows a skeleton list draws at most (the ones below would only be the same again).
 const MOST_ROWS: usize = 14;
 
 /// `a` with `t` of `b` mixed in.
-fn mix(a: Color32, b: Color32, t: f32) -> Color32 {
+pub(super) fn mix(a: Color32, b: Color32, t: f32) -> Color32 {
     let m = |x: u8, y: u8| (x as f32 + (y as f32 - x as f32) * t).round() as u8;
     Color32::from_rgb(m(a.r(), b.r()), m(a.g(), b.g()), m(a.b(), b.b()))
 }
@@ -37,13 +73,12 @@ pub(super) fn sweep_at(time: f64) -> Option<f32> {
     if t >= SWEEP {
         return None;
     }
-    let p = (t / SWEEP) as f32;
-    Some(p * p * (3.0 - 2.0 * p))
+    Some(fast_out_slow_in((t / SWEEP) as f32))
 }
 
-/// Where the sheen's middle is now (a screen x), None while it rests or with less motion; asks
-/// for the frame that moves it (the end of its rest while it rests).
-fn sheen(ui: &Ui) -> Option<f32> {
+/// The sheen now: its middle (a screen x) and its half width; None while it rests or with less
+/// motion. Asks for the frame that moves it (the end of its rest while it rests).
+fn sheen(ui: &Ui) -> Option<(f32, f32)> {
     if reduced() {
         return None;
     }
@@ -56,12 +91,15 @@ fn sheen(ui: &Ui) -> Option<f32> {
     };
     ui.ctx().request_repaint_after(FRAME);
     let area = ui.ctx().content_rect();
-    let span = area.width() + 2.0 * HALF;
-    Some(if crate::i18n::rtl() {
-        area.right() + HALF - p * span
+    // From a band's width before the reading edge to a band's width past the far one.
+    let band = area.width() * BAND;
+    let span = area.width() + 2.0 * band;
+    let middle = if crate::i18n::rtl() {
+        area.right() + band - p * span
     } else {
-        area.left() - HALF + p * span
-    })
+        area.left() - band + p * span
+    };
+    Some((middle, band / 2.0))
 }
 
 /// Draws bones (screen rects) on `surface`, faded in by `alpha` (0 to 1, `loading::shown`),
@@ -75,8 +113,9 @@ pub fn bones(
 ) {
     let text = crate::theme::colors().text;
     let alpha = alpha.clamp(0.0, 1.0);
-    let base = mix(surface, mix(surface, text, BONE), alpha);
-    let glow = mix(surface, mix(surface, text, GLOW), alpha);
+    let bone = mix(surface, text, BONE);
+    let base = mix(surface, bone, alpha);
+    let glow = mix(surface, shine(bone), alpha);
     let sheen = sheen(ui);
     for rc in rects {
         paint(p, rc, base, glow, sheen);
@@ -95,14 +134,17 @@ fn radius(h: f32) -> f32 {
     }
 }
 
-/// One bone, and the sheen over it where it passes (inside its rounded ends).
-fn paint(p: &Painter, rc: Rect, base: Color32, glow: Color32, sheen: Option<f32>) {
+/// One bone, and the sheen over it where it passes (inside its rounded ends): `sheen` its
+/// middle and half width, its light falling evenly to nothing at its edges (the phone's
+/// gradient: clear, white, clear).
+fn paint(p: &Painter, rc: Rect, base: Color32, glow: Color32, sheen: Option<(f32, f32)>) {
     let radius = radius(rc.height());
     p.rect_filled(rc, radius, base);
-    let Some(s) = sheen else { return };
+    let Some((s, half)) = sheen else { return };
+    let half = half.max(1.0);
     let (l, r) = (
-        (rc.left() + radius).max(s - HALF),
-        (rc.right() - radius).min(s + HALF),
+        (rc.left() + radius).max(s - half),
+        (rc.right() - radius).min(s + half),
     );
     if r <= l {
         return;
@@ -110,9 +152,9 @@ fn paint(p: &Painter, rc: Rect, base: Color32, glow: Color32, sheen: Option<f32>
     const STEPS: u32 = 8;
     let mut mesh = egui::Mesh::default();
     for k in 0..=STEPS {
+        // The middle is one of the steps when it is inside (the light's peak is drawn).
         let x = l + (r - l) * k as f32 / STEPS as f32;
-        let d = ((x - s) / HALF).clamp(-1.0, 1.0);
-        let g = 0.5 * (1.0 + (std::f32::consts::PI * d).cos());
+        let g = 1.0 - ((x - s) / half).abs().min(1.0);
         let c = mix(base, glow, g);
         mesh.colored_vertex(pos2(x, rc.top()), c);
         mesh.colored_vertex(pos2(x, rc.bottom()), c);
@@ -248,8 +290,9 @@ pub fn rows(
     let p = p.with_clip_rect(p.clip_rect().intersect(area));
     for (rc, strength) in row_bones(area, row_h, cols, crate::i18n::rtl()) {
         let a = alpha * strength;
-        let base = mix(surface, mix(surface, text, BONE), a);
-        let glow = mix(surface, mix(surface, text, GLOW), a);
+        let bone = mix(surface, text, BONE);
+        let base = mix(surface, bone, a);
+        let glow = mix(surface, shine(bone), a);
         paint(&p, rc, base, glow, sheen);
     }
 }

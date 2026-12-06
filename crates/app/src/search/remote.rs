@@ -150,7 +150,10 @@ fn search(ix: &Index, q: &SearchQuery, adult: bool, indexed: u64, crawling: bool
         adult,
     };
     let (order, turned) = order_of(q.sort.as_deref());
-    let r = ix.search(&q.q, &filters, order, turned).unwrap_or_default();
+    // The next pages from the first's results, kept (no search again, the same answer paged).
+    let r = ix
+        .search_page(page == 1, &q.q, &filters, order, turned)
+        .unwrap_or_default();
     answer.total = r.total as u64;
     answer.pages = (r.hits.len() as u32).div_ceil(per);
     answer.results = r

@@ -5,9 +5,13 @@
 //! search is typed; their results join the index's, each marked with where it came from. DDM
 //! hosts nothing: it asks what the person pointed it at, and shares nothing with them.
 
-use mdm_search::{Hit, Id, Kind};
+use std::sync::{Arc, Mutex};
+
+use mdm_search::{Filters, Hit, Id, Kind};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
+
+use super::service::{Extra, Shared, Sources};
 
 /// An indexer the person added: what the Search's settings list.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -320,6 +324,112 @@ pub async fn ask_archive(q: &str, now: i64) -> Result<Vec<Hit>, String> {
         return Ok(Vec::new());
     };
     parse_archive(&fetch(&url).await?, now)
+}
+
+/// The sources' part of search `generation`: asked once per words (`ask`: the typing rested,
+/// Enter), not again when the index's own results are refreshed as the crawl finds more; words
+/// typed on before the typing rests leave the earlier words' answers out until their own are
+/// asked.
+#[allow(clippy::too_many_arguments)]
+pub(super) fn step(
+    asked: &mut Option<(String, Filters, Sources)>,
+    wanted: Option<&Sources>,
+    shared: &Arc<Mutex<Shared>>,
+    ctx: &egui::Context,
+    generation: u64,
+    text: &str,
+    filters: &Filters,
+    ask: bool,
+) {
+    let wanted = wanted.cloned().unwrap_or_default();
+    if !wanted.any() {
+        *asked = None;
+        shared.lock().unwrap().extra = None;
+        return;
+    }
+    let key = (text.trim().to_owned(), filters.clone(), wanted.clone());
+    if asked.as_ref() == Some(&key) {
+        if let Some(e) = shared.lock().unwrap().extra.as_mut() {
+            e.generation = generation;
+        }
+    } else if ask {
+        *asked = Some(key);
+        ask_all(shared, ctx, generation, text, filters, &wanted);
+    } else {
+        *asked = None;
+        shared.lock().unwrap().extra = None;
+    }
+}
+
+/// The sources asked for `text` (search `generation`), each on its own: their results join
+/// `Shared::extra` as they come, filtered as the index's and ranked the same way, a torrent
+/// the index or another source already gave counted once (an earlier search's answer coming
+/// late stays out).
+fn ask_all(
+    shared: &Arc<Mutex<Shared>>,
+    ctx: &egui::Context,
+    generation: u64,
+    text: &str,
+    filters: &Filters,
+    wanted: &Sources,
+) {
+    let names = wanted.names();
+    shared.lock().unwrap().extra = Some(Extra {
+        generation,
+        asked: generation,
+        hits: Vec::new(),
+        sources: names.iter().map(|n| (n.clone(), Outcome::Asking)).collect(),
+    });
+    let q = text.trim().to_owned();
+    let mut asks: Vec<(String, Option<Indexer>)> = wanted
+        .indexers
+        .iter()
+        .cloned()
+        .zip(names.iter().cloned())
+        .map(|(ix, name)| (name, Some(ix)))
+        .collect();
+    if wanted.archive {
+        asks.push((ARCHIVE.to_owned(), None));
+    }
+    for (name, indexer) in asks {
+        let (sh, cx, q, f) = (shared.clone(), ctx.clone(), q.clone(), filters.clone());
+        tokio::spawn(async move {
+            let now = mdm_search::crawler::now();
+            let got = match &indexer {
+                Some(ix) => ask_indexer(ix, &q, now).await,
+                None => ask_archive(&q, now).await,
+            };
+            let mut s = sh.lock().unwrap();
+            let Some(e) = s.extra.as_mut().filter(|e| e.asked == generation) else {
+                return;
+            };
+            let outcome = match got {
+                Ok(mut hits) => {
+                    hits.retain(|h| f.pass(h));
+                    for h in hits.iter_mut() {
+                        h.source = Some(name.clone());
+                    }
+                    mdm_search::index::search::rank_text(&mut hits, &q);
+                    let n = hits.len();
+                    for h in hits {
+                        if !e.hits.iter().any(|x| x.hash == h.hash) {
+                            e.hits.push(h);
+                        }
+                    }
+                    Outcome::Found(n)
+                }
+                Err(why) => {
+                    tracing::info!("search: {name} gave nothing ({why})");
+                    Outcome::Failed(why)
+                }
+            };
+            if let Some(slot) = e.sources.iter_mut().find(|(n, _)| *n == name) {
+                slot.1 = outcome;
+            }
+            drop(s);
+            cx.request_repaint();
+        });
+    }
 }
 
 #[cfg(test)]

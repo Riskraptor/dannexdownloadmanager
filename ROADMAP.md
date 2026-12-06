@@ -50,6 +50,16 @@ changes are in [CHANGELOG.md](CHANGELOG.md). Ideas and bug reports are welcome i
   that answers (8 s midway, keeping what came), then a fresh address; a gone network is waited for
 - ✅ Every quality of the video menu downloads, falling back to the nearest one below when the
   servers this computer reaches don't offer it
+- ✅ Torrent search, faster and clearer: number boxes take every key (a full one ignored the
+  next), the settings page as four cards with counts written your language's way, a speed limit
+  up to 8 MB/s, the status line's speed labelled, a search never waiting for an older one or for
+  the index's counting, lookups that go past silent nodes (more torrents an hour for the same
+  traffic), and the phone app's loading look while results come (its comet as DDM's turning
+  ring)
+- ✅ Torrent search at a million torrents, for the phone too: the first letters typed answer in
+  about 9 ms (220 to 290 ms before), searches from the phone and from DDM run side by side, the
+  phone's next pages come from the first page's results, and its searches no longer wait for
+  DDM's hidden window
 
 ## Dannex 2.3.0
 

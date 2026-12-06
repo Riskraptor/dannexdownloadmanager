@@ -182,3 +182,79 @@ fn control_states_open_and_tint() {
         assert_eq!(fluent_box_in(State::Disabled, c).0, None);
     }
 }
+
+/// What a number box holds after `keys` were typed into it (focused, the caret at its end),
+/// and after it was left.
+fn typed_number(start: &str, min: u64, max: u64, keys: &[&str]) -> (String, String) {
+    let ctx = egui::Context::default();
+    let mut defs = egui::FontDefinitions::default();
+    install_fonts(&mut defs, None);
+    ctx.set_fonts(defs);
+    let rc = Rect::from_min_size(pos2(20.0, 20.0), egui::vec2(72.0, 21.0));
+    let mut value = start.to_owned();
+    // `focus`: asked on the next pass; `leave`: the box gives the keys up.
+    let pass = |value: &mut String, events: Vec<egui::Event>, focus: bool, leave: bool| {
+        let input = egui::RawInput {
+            events,
+            ..Default::default()
+        };
+        let mut out = ctx.run_ui(input, |ui| {
+            let r = number_field(ui, rc, value, min, max, true, egui::Color32::WHITE);
+            if focus {
+                r.request_focus();
+            }
+            if leave {
+                r.surrender_focus();
+            }
+        });
+        out.textures_delta.clear();
+    };
+    pass(&mut value, Vec::new(), true, false);
+    let end = egui::Event::Key {
+        key: egui::Key::End,
+        physical_key: None,
+        pressed: true,
+        repeat: false,
+        modifiers: egui::Modifiers::default(),
+    };
+    pass(&mut value, vec![end], false, false);
+    for k in keys {
+        pass(
+            &mut value,
+            vec![egui::Event::Text((*k).to_owned())],
+            false,
+            false,
+        );
+    }
+    let typed = value.clone();
+    pass(&mut value, Vec::new(), false, true);
+    pass(&mut value, Vec::new(), false, false);
+    (typed, value)
+}
+
+#[test]
+fn a_full_number_box_takes_the_next_key() {
+    // The search's speed box held "1024" with 1024 its most: a key typed at its end did
+    // nothing (the box kept as many digits as its most has), which read as "can't edit".
+    let (typed, left) = typed_number("1024", 4, 1024, &["5"]);
+    assert_eq!(typed, "10245", "the key shows, red, its range under it");
+    assert_eq!(left, "1024", "left, it comes back into range");
+    let (typed, left) = typed_number("64", 4, 8192, &["0", "0"]);
+    assert_eq!((typed.as_str(), left.as_str()), ("6400", "6400"));
+    // Letters are left out (and the range shows for a moment to say why).
+    let (typed, _) = typed_number("12", 1, 999, &["a", "3"]);
+    assert_eq!(typed, "123");
+}
+
+#[test]
+fn a_number_box_keeps_digits_only() {
+    let mut v = "1a2 3".to_owned();
+    assert!(number_clean(&mut v), "something was left out");
+    assert_eq!(v, "123");
+    let mut v = "4096".to_owned();
+    assert!(!number_clean(&mut v));
+    let mut v = "9".repeat(40);
+    number_clean(&mut v);
+    assert_eq!(v.len(), 18, "never past what a u64 reads");
+    assert!(v.parse::<u64>().is_ok());
+}

@@ -585,12 +585,14 @@ fn status_line(
         crate::model::size(bytes)
     ));
     if state == State::Crawling {
-        parts.push(crate::model::rate(rate));
         if per_hour > 0.0 {
             parts.push(words::per_hour(per_hour));
         }
-        if let Some(sh) = shared.filter(|x| x.shared.rate_now > 0) {
-            parts.push(words::share(sh.shared.rate_now, sh.shared.set_rate));
+        // The speed said for what it is: the look's own traffic, of its share (alone, it read
+        // as a download's).
+        match shared.filter(|x| x.shared.rate_now > 0) {
+            Some(sh) => parts.push(words::traffic(rate, sh.shared.rate_now, sh.shared.set_rate)),
+            None => parts.push(words::traffic(rate, s.rate(), s.rate())),
         }
     }
     let line = parts.join(" \u{00b7} ");

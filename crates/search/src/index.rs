@@ -2,9 +2,11 @@
 //! crawler got the metadata of, its first files, when it was found and last seen in the DHT,
 //! its swarm's size when last checked; SQLite's full-text search (FTS5) over the names and the
 //! files' names. A few hundred bytes a torrent, so a million take a few hundred megabytes
-//! (`schema`, `bench`). One writer (the crawler) and one reader (the searches), in WAL mode so
-//! a search never waits for a write. Kept under the size the person allows: dead and stale
-//! torrents go first.
+//! (`schema`, `bench`). One writer (the crawler, and its own questions: whether a torrent is
+//! known, the totals) and a few readers (the searches and the details, `readers`), in WAL
+//! mode so a search never waits for a write, the crawl's questions or another search; a search a
+//! newer one replaces is stopped where it is ([`Index::search_as`]). Kept under the size the
+//! person allows: dead and stale torrents go first.
 //!
 //! * [`schema`]: the tables, made or upgraded when opened.
 //! * [`write`]: a torrent added, seen again, its swarm checked; the size kept down.
@@ -21,6 +23,7 @@ use crate::info::{File, Torrent};
 use crate::kind::{self, Kind};
 
 pub mod query;
+mod readers;
 pub mod schema;
 pub mod search;
 pub mod write;
@@ -40,12 +43,15 @@ pub enum IndexError {
     Sql(#[from] rusqlite::Error),
     #[error("the index's folder: {0}")]
     Io(#[from] std::io::Error),
+    /// A search a newer one replaced, stopped where it was (`Index::stop_older`).
+    #[error("stopped for a newer search")]
+    Stopped,
 }
 
 pub struct Index {
     path: PathBuf,
     writer: Mutex<Connection>,
-    reader: Mutex<Connection>,
+    pool: readers::Pool,
 }
 
 /// One torrent as the details pane shows it.
@@ -87,13 +93,17 @@ impl Index {
         let writer = Connection::open(path)?;
         schema::prepare(&writer)?;
         schema::tune(&writer)?;
-        let reader = Connection::open(path)?;
-        schema::tune(&reader)?;
-        reader.pragma_update(None, "query_only", true)?;
+        let mut readers = Vec::with_capacity(readers::READERS);
+        for _ in 0..readers::READERS {
+            let reader = Connection::open(path)?;
+            schema::tune(&reader)?;
+            reader.pragma_update(None, "query_only", true)?;
+            readers.push(readers::Reader::new(reader));
+        }
         Ok(Index {
             path: path.to_owned(),
             writer: Mutex::new(writer),
-            reader: Mutex::new(reader),
+            pool: readers::Pool::new(readers),
         })
     }
 
@@ -107,11 +117,13 @@ impl Index {
         let flags = rusqlite::OpenFlags::default() | rusqlite::OpenFlags::SQLITE_OPEN_URI;
         let writer = Connection::open_with_flags(&name, flags)?;
         schema::prepare(&writer)?;
-        let reader = Connection::open_with_flags(&name, flags)?;
+        let readers = (0..readers::READERS)
+            .map(|_| Connection::open_with_flags(&name, flags).map(readers::Reader::new))
+            .collect::<Result<_, _>>()?;
         Ok(Index {
             path: PathBuf::new(),
             writer: Mutex::new(writer),
-            reader: Mutex::new(reader),
+            pool: readers::Pool::new(readers),
         })
     }
 
@@ -119,13 +131,17 @@ impl Index {
         &self.path
     }
 
+    /// Whether the index has this torrent (the crawler asks for each hash it hears: on the
+    /// writer's connection, so a search never waits behind thousands of these).
     pub fn has(&self, hash: &Id) -> bool {
-        let r = self.reader.lock().unwrap();
-        write::id_of(&r, hash).ok().flatten().is_some()
+        let w = self.writer.lock().unwrap();
+        write::id_of(&w, hash).ok().flatten().is_some()
     }
 
+    /// How many torrents and how many bytes. Counting a million rows takes a while: on the
+    /// writer's connection, so a search typed meanwhile doesn't wait for it.
     pub fn totals(&self) -> Totals {
-        let r = self.reader.lock().unwrap();
+        let r = self.writer.lock().unwrap();
         let torrents = r
             .query_row("SELECT COUNT(*) FROM torrent", [], |row| {
                 row.get::<_, i64>(0)
@@ -141,8 +157,7 @@ impl Index {
     /// The index's files on the disk.
     pub fn disk_bytes(&self) -> u64 {
         if self.path.as_os_str().is_empty() {
-            let r = self.reader.lock().unwrap();
-            return schema::pages_bytes(&r);
+            return schema::pages_bytes(&self.pool.hold());
         }
         ["", "-wal", "-shm"]
             .iter()
@@ -157,7 +172,7 @@ impl Index {
 
     /// One torrent and its first files.
     pub fn details(&self, hash: &Id) -> Option<Details> {
-        let r = self.reader.lock().unwrap();
+        let r = self.pool.hold();
         let (id, _) = write::id_of(&r, hash).ok().flatten()?;
         r.query_row(
             &format!(

@@ -14,22 +14,70 @@ fn a_short_wait_shows_nothing_and_a_longer_one_fades_in() {
         shown_after(SHOW_AFTER - Duration::from_millis(1), true),
         None
     );
-    assert_eq!(shown_after(SHOW_AFTER, false), Some(0.0));
+    assert!(shown_after(SHOW_AFTER, false).unwrap() < 0.001);
+    // Fast out, slow in: past half way at half the time.
     let half = shown_after(SHOW_AFTER + FADE_IN / 2, false).unwrap();
-    assert!((half - 0.5).abs() < 0.01, "{half}");
-    assert_eq!(shown_after(SHOW_AFTER + FADE_IN * 3, false), Some(1.0));
+    assert!((0.7..0.9).contains(&half), "{half}");
+    assert!(shown_after(SHOW_AFTER + FADE_IN * 3, false).unwrap() > 0.999);
     assert_eq!(shown_after(SHOW_AFTER, true), Some(1.0));
 }
 
-/// The sheen sweeps from 0 to 1, eased, then rests.
+/// The sheen sweeps from 0 to 1 in 1.5 s on the phone's curve, then rests 0.8 s.
 #[test]
 fn the_sheen_sweeps_and_rests() {
-    assert_eq!(sweep_at(0.0), Some(0.0));
-    let mid = sweep_at(0.6).unwrap();
-    assert!((mid - 0.5).abs() < 0.01, "{mid}");
-    assert!(sweep_at(0.3).unwrap() < 0.25, "eased in");
-    assert_eq!(sweep_at(1.5), None, "resting");
-    assert!(sweep_at(1.91).unwrap() < 0.01, "the next sweep");
+    assert!(sweep_at(0.0).unwrap() < 0.001);
+    // Material's fast out, slow in at half its time: about 0.78.
+    let mid = sweep_at(0.75).unwrap();
+    assert!((mid - 0.78).abs() < 0.02, "{mid}");
+    assert!(sweep_at(1.49).unwrap() > 0.99);
+    assert_eq!(sweep_at(1.6), None, "resting");
+    assert!(sweep_at(2.31).unwrap() < 0.01, "the next sweep");
+}
+
+/// The ring's comet turns clockwise from the top once every 1.8 s, its tail clear at its end,
+/// ember half way and amber at the head; with less motion it stands a third of the way round.
+#[test]
+fn the_comet_turns_from_the_top_and_fades_behind() {
+    use std::f32::consts::{FRAC_PI_2, PI};
+    let near = |a: f32, b: f32| (a - b).abs() < 1e-3;
+    assert!(near(comet_head(0.0, false), -FRAC_PI_2), "the top");
+    // A quarter turn later: the right (clockwise on the screen, y down).
+    assert!(near(comet_head(TURN / 4.0, false), 0.0));
+    assert!(
+        near(comet_head(TURN * 3.5, false), FRAC_PI_2),
+        "the bottom, turns later"
+    );
+    assert!(
+        near(comet_head(12.3, true), -FRAC_PI_2 + 2.0 * PI / 3.0),
+        "standing"
+    );
+    for dark in [false, true] {
+        let (amber, ember) = comet_colors(dark);
+        assert_eq!(tail_color(0.0, amber, ember).a(), 0, "clear");
+        assert_eq!(tail_color(0.5, amber, ember), ember);
+        assert_eq!(tail_color(1.0, amber, ember), amber);
+        assert!(tail_color(0.25, amber, ember).a() < 200);
+    }
+    assert_ne!(
+        comet_colors(true),
+        comet_colors(false),
+        "brighter on a dark theme"
+    );
+}
+
+#[test]
+fn fast_out_slow_in_is_materials_curve() {
+    use super::bones::fast_out_slow_in as f;
+    assert!(f(0.0).abs() < 1e-4 && (f(1.0) - 1.0).abs() < 1e-4);
+    // Known points of cubic-bezier(0.4, 0, 0.2, 1).
+    assert!((f(0.25) - 0.24).abs() < 0.02, "{}", f(0.25));
+    assert!((f(0.5) - 0.78).abs() < 0.02, "{}", f(0.5));
+    let mut last = 0.0;
+    for i in 0..=100 {
+        let y = f(i as f32 / 100.0);
+        assert!(y >= last - 1e-5, "it only grows");
+        last = y;
+    }
 }
 
 /// Skeleton rows: one per row height (at most a screenful's few), a text line's width varies from

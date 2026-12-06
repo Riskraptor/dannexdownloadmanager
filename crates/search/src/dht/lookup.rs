@@ -21,6 +21,14 @@ pub const ENOUGH_PEERS: usize = 16;
 /// Questions at once.
 const ALPHA: usize = 3;
 
+/// A question unanswered this long is slow: one more goes out beside it, up to ALPHA more,
+/// and the slow one may still answer until its timeout (libtorrent's way). Measured, about a
+/// third of the questions never answer: three of them held a lookup for a whole timeout.
+/// The questions a lookup may cost stay the same; it only waits less. (Also giving up the
+/// slow ones once nothing is left to ask was tried: more questions a second, no more
+/// torrents, a quarter more bytes a torrent.)
+const SLOW: std::time::Duration = std::time::Duration::from_secs(1);
+
 /// The nodes a lookup keeps asking toward the hash.
 const WIDTH: usize = 8;
 
@@ -48,6 +56,8 @@ pub async fn get_peers(
     }
     let mut answered: Vec<Id> = Vec::new();
     let mut running = tokio::task::JoinSet::new();
+    // Questions out past SLOW with no answer since: as many more may go out.
+    let mut slow = 0;
     loop {
         queue.sort_by_key(|c| std::cmp::Reverse(c.0));
         queue.dedup_by_key(|c| c.1);
@@ -57,7 +67,7 @@ pub async fn get_peers(
             a.sort();
             a.get(WIDTH - 1).copied()
         };
-        while running.len() < ALPHA && out.queries < max_queries {
+        while running.len() < ALPHA + slow && out.queries < max_queries {
             let Some((d, addr)) = queue.pop() else { break };
             if !asked.insert(addr) || bound.is_some_and(|b| d > b) {
                 continue;
@@ -76,7 +86,17 @@ pub async fn get_peers(
                 break;
             }
         }
-        let Some(Ok((addr, answer))) = running.join_next().await else {
+        let next = match tokio::time::timeout(SLOW, running.join_next()).await {
+            Ok(next) => {
+                slow = 0;
+                next
+            }
+            Err(_) => {
+                slow = (slow + 1).min(ALPHA);
+                continue;
+            }
+        };
+        let Some(Ok((addr, answer))) = next else {
             break;
         };
         let reply = match answer {

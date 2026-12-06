@@ -122,6 +122,46 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
   such as "videoplayback" or "master", or a page title that is only the site's name ("(3)
   Facebook"). A video in an embedded player is named after the page it is on.
 
+### Torrent search
+
+- **Number boxes take what you type.** A box already holding its largest number (the search's
+  speed limit at 1024) ignored the next key, which read as "can't edit". Every key shows now; a
+  number out of range turns the box red with its range under it ("From 4 to 8,192"), and it comes
+  back into range when you leave the box. Every number box in DDM works the same (Options,
+  Scheduler, Speed Limiter).
+- **A clearer settings page:** four cards (Status, Limits, Index, Also search), side by side in a
+  wide window and one under another in a narrow one, with shorter texts, how full the index is
+  as a bar, and every count with its thousands separator (221,261, not 221261).
+- **The speed limit goes up to 8 MB/s** (it stopped at 1 MB/s), and "Use up to 4 times as much
+  while the line is idle" works at any limit (it did nothing at 1 MB/s). The most a day can cost
+  counts that growth.
+- **The speed in the search's status line says what it is:** "Using 75 KB/s of 1.0 MB/s", the
+  look for torrents' own traffic of its share (it showed a bare speed, which read as a download's).
+- **A search never waits for an older one:** one still running when the next letter is typed
+  stops where it is, and counting the index or the look for torrents' own questions never hold
+  a search up (with a million torrents, counting them from the disk took 3 s, every few
+  seconds, and a search typed meanwhile waited for it).
+- **More torrents an hour for the same traffic:** a lookup no longer waits a whole 3 s on a node
+  that doesn't answer (a third don't); after a second it asks the next one beside it, as other
+  DHT clients do. Measured over the same 8 minutes: 199 torrents instead of 172, about the same
+  bytes a torrent, the same number of questions a lookup.
+- **Waiting looks like the phone app's:** the rows to come with one soft light crossing them,
+  then resting, on the phone's timing and curve (still with Windows' animation effects off).
+  Find subtitles shows them too while it asks the sites, not an empty list. The small turning
+  ring everywhere in DDM is the phone's comet now: an amber head with a fading tail, once round
+  every 1.8 s. A wait under 0.2 s shows nothing, as on the phone.
+- **The first letters typed answer at once.** With a million torrents, one or two letters took
+  220 to 290 ms ("r", "ra", "raka v"), as every word starting so was read; now about 9 ms, as a
+  whole word does. They're matched against the other words' results, or, typed alone, against
+  the most seen names.
+- **Searches from your phone and from DDM no longer wait for each other,** nor for a torrent's
+  details: a quick search asked during a slow one answered in 23 ms, or 310 ms behind a single
+  letter; now in about 1 ms. **The phone's next pages cost nothing:** they come from the first
+  page's results (each took a whole search again, 8 to 14 ms), and every page is from the same
+  answer, so none repeats or skips a result while the index grows.
+- **A phone's search no longer waits for DDM's hidden window** to take it (up to 0.1 s on Linux
+  and macOS).
+
 ## [2.3.0] - 2026-12-05
 
 ### eD2k links

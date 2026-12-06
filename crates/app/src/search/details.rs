@@ -294,7 +294,7 @@ pub fn show(ui: &mut Ui, rc: Rect, s: Shown, st: &mut PaneState) -> Asked {
             crate::i18n::t("Found {when}, named {times} times"),
             &[
                 ("when", &words::ago(hit.added, s.now)),
-                ("times", &crate::i18n::integer(hit.times_seen.into())),
+                ("times", &crate::i18n::count(hit.times_seen.into())),
             ],
         ),
     };
