@@ -52,13 +52,23 @@ pub async fn text(
         }
         let client =
             mdm_engine::hop_client(&opts, &url).map_err(|e| Refused::Other(e.to_string()))?;
-        let mut req = client.get(url.clone());
+        let mut headers = reqwest::header::HeaderMap::new();
         for (k, v) in asked.request_headers(&url, own) {
-            if !k.eq_ignore_ascii_case("user-agent") {
-                req = req.header(k, v);
+            if let (false, Ok(k), Ok(v)) = (
+                k.eq_ignore_ascii_case("user-agent"),
+                reqwest::header::HeaderName::from_bytes(k.as_bytes()),
+                reqwest::header::HeaderValue::from_str(&v),
+            ) {
+                headers.insert(k, v);
             }
         }
-        let mut resp = req
+        // The person's own cookies for it (Options → Sites Logins), after the browser's.
+        if let Some(jar) = &opts.cookies {
+            jar.attach(&mut headers, &url);
+        }
+        let mut resp = client
+            .get(url.clone())
+            .headers(headers)
             .send()
             .await
             .map_err(|e| Refused::Network(e.to_string()))?;

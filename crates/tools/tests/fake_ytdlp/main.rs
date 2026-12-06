@@ -27,6 +27,7 @@ mod harness;
 mod job;
 mod list;
 mod pieces;
+mod start;
 mod subtitles;
 mod take;
 
@@ -36,6 +37,7 @@ use self::harness::*;
 use self::job::*;
 use self::list::*;
 use self::pieces::*;
+use self::start::*;
 use self::subtitles::*;
 use self::take::*;
 
@@ -56,6 +58,7 @@ fn main() -> ExitCode {
         list_checks(&me);
         preloaded_checks(&me);
         engine_checks(&me);
+        start_checks(&me);
         take_checks(&me);
         println!("fake_ytdlp: ok");
         return ExitCode::SUCCESS;

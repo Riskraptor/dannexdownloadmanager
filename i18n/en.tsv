@@ -2829,7 +2829,8 @@
 #. still going on; {n} = the seconds it has taken so far ("s" = seconds)
 #. {n} = a number (keep the braces as they are)
 	Getting the file list from peers...  {n} s	Getting the file list from peers...  {n} s
-#. text in the Download video window
+#. text in a download's progress window; text in the Download video window
+#. a video's status before its first connection: its address is asked
 #. the trailing ... means it is still going on: keep it
 	Getting the video's address...	Getting the video's address...
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)

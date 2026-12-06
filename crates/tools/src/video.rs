@@ -6,9 +6,13 @@
 //! download chosen in the browser's quality menu, which takes the look-up the menu was made from
 //! ([`Preloaded`]): the page is then read once for the menu and the download together.
 //!
-//! The bytes come down through DDM's engine (#769, [`crate::streams`]): yt-dlp chooses the
-//! formats, the engine downloads each stream into the file yt-dlp looks for, then yt-dlp merges
-//! them, saves the subtitles and the metadata as after its own download. What the engine can't
+//! The bytes come down through DDM's engine (#769, [`crate::streams`]): DDM chooses the formats
+//! on the page at hand as yt-dlp would (`choice`, yt-dlp only for what DDM can't decide the same
+//! way), with no process between the pick and the first bytes; the media servers are checked
+//! beside the engine's first connections (`watch`); the engine downloads each stream into the
+//! file yt-dlp looks for; then DDM joins a picture and its sound itself when nothing more is asked
+//! (`finish`), else yt-dlp merges them, saves the subtitles and the metadata as after its own
+//! download. What the engine can't
 //! download (a live stream, RTMP…) yt-dlp downloads itself, as before; so does a part of a video,
 //! and a live broadcast recorded from its start or from now ([`Take`]), which Stop keeps.
 
@@ -22,15 +26,18 @@ use crate::proc::{self, ProcError};
 use crate::servers;
 
 mod by_engine;
+mod choice;
 mod direct_run;
 mod failure;
 mod files;
+mod finish;
 mod lookup;
 mod meter;
 mod record;
 mod subtitles;
 mod supervise;
 mod take;
+mod watch;
 
 pub use self::direct_run::DirectStart;
 pub use self::failure::*;
@@ -42,9 +49,13 @@ pub use self::take::*;
 
 // What only the parts share (each takes it, and this module's imports, with `use super::*`).
 use self::by_engine::*;
+use self::choice::*;
 use self::direct_run::kept_first;
+use self::finish::*;
 use self::meter::*;
 use self::record::*;
+use self::watch::*;
+use serde_json::Value;
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum State {
@@ -159,6 +170,7 @@ impl VideoJob {
         engine: Option<crate::streams::Engine>,
         take: &Take,
     ) -> Result<VideoJob, ProcError> {
+        let born = Instant::now();
         proc::safe(url)?;
         let preloaded = preloaded.filter(|p| p.selector == selector);
         let (theirs, cookies) = browser.args(url)?;
@@ -185,6 +197,10 @@ impl VideoJob {
         let by_engine = engine.map(|engine| ByEngine {
             engine,
             choose: plan.choose.clone(),
+            pick: plan.pick.clone(),
+            born,
+            ffmpeg: ffmpeg.map(Path::to_owned),
+            stop: job.stop.clone(),
             current: job.current.clone(),
             convert,
         });
@@ -258,6 +274,7 @@ impl VideoJob {
         saved: Option<crate::direct::Saved>,
         take: &Take,
     ) -> Result<VideoJob, ProcError> {
+        let born = Instant::now();
         proc::safe(url)?;
         let preloaded = preloaded.filter(|p| p.selector == selector);
         // The browser's cookie file is written on the job's own thread too (#743).
@@ -329,6 +346,10 @@ impl VideoJob {
             let by_engine = engine.map(|engine| ByEngine {
                 engine,
                 choose: plan.choose.clone(),
+                pick: plan.pick.clone(),
+                born,
+                ffmpeg: ffmpeg.clone(),
+                stop: stop.clone(),
                 current,
                 convert,
             });

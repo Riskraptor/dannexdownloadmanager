@@ -239,6 +239,40 @@ fn an_hls_stream_comes_down_with_no_yt_dlp() {
     }
 }
 
+/// The person's own cookies for the stream's site (Options → Sites Logins) go with DDM's reading
+/// of its playlists, after the browser's, which win over one of the same name.
+#[test]
+fn the_persons_own_cookies_go_with_the_playlists() {
+    let rt = tokio::runtime::Runtime::new().unwrap();
+    let lab = rt.block_on(LabServer::start(Config::default())).unwrap();
+    let page = lab.url("/page?hls=1");
+    let own = |name: &str, value: &str| mdm_engine::cookies::Cookie {
+        domain: "127.0.0.1".into(),
+        subdomains: false,
+        path: "/".into(),
+        secure: false,
+        expires: None,
+        name: name.into(),
+        value: value.into(),
+    };
+    let mut opts = engine(&rt, 4).opts;
+    opts.cookies = Some(Arc::new(mdm_engine::cookies::Jar::new(vec![
+        own("own", "1"),
+        own("sid", "mine"),
+    ])));
+    let u = url::Url::parse(&lab.url("/hls/master.m3u8")).unwrap();
+    rt.block_on(mdm_tools::direct::read(&u, &asked(&page), &opts))
+        .unwrap();
+    let seen = requests(&lab, "/hls/master.m3u8");
+    assert!(
+        !seen.is_empty()
+            && seen
+                .iter()
+                .all(|e| e.cookie.as_deref() == Some("sid=lab; own=1")),
+        "{seen:?}"
+    );
+}
+
 /// The lab's DASH manifest: its pictures and sound read, the sound's pieces (its init section
 /// first) downloaded and joined into an M4A.
 #[test]

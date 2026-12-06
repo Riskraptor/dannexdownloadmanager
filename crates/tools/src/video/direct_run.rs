@@ -267,14 +267,24 @@ pub(super) fn kept_first(
     );
     progress.lock().unwrap().saved = Some(saved.clone());
     let relink: crate::streams::Relink = {
-        let (exe, url, browser, choose) = (
+        let (exe, url, browser, choose, pick) = (
             exe.to_owned(),
             url.to_owned(),
             browser.to_vec(),
             choose.to_vec(),
+            by_engine.pick.clone(),
         );
         Arc::new(move |id: &str| {
-            relink(&exe, &url, &browser, &choose, &Default::default(), true, id)
+            relink(
+                &exe,
+                &url,
+                &browser,
+                &choose,
+                &pick,
+                &Default::default(),
+                true,
+                id,
+            )
         })
     };
     let ran = crate::direct::run_saved(

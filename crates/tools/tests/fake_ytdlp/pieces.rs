@@ -36,7 +36,7 @@ pub(super) fn pieces_checks(
         1 << 20,
         lab.url("/gen/1M/a.m4a?seed=2&rate=1M")
     );
-    let run = |video: String, connections: u32| {
+    let run = |video: String, engine: mdm_tools::streams::Engine| {
         let (tools, out) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
         std::fs::write(
             tools.path().join("page.json"),
@@ -57,7 +57,7 @@ pub(super) fn pieces_checks(
             None,
             &Default::default(),
             &Subs::default(),
-            Some(engine(connections)),
+            Some(engine),
         )
         .expect("started");
         let end = Instant::now() + Duration::from_secs(120);
@@ -103,7 +103,7 @@ pub(super) fn pieces_checks(
         .collect();
 
     // HLS: three pieces, two at once, joined in order.
-    let (saved, log, most) = run(hls("/hls/720p/index.m3u8", ""), 2);
+    let (saved, log, most) = run(hls("/hls/720p/index.m3u8", ""), engine(2));
     assert!(saved == plain, "HLS pieces joined in order");
     assert!(most >= 2, "pieces at once: {most}");
     assert!(
@@ -113,8 +113,43 @@ pub(super) fn pieces_checks(
     );
 
     // AES-128: the playlist's key, the first piece's own IV and the others' sequence numbers.
-    let (saved, log, _) = run(hls("/hls/720p/enc.m3u8", ""), 3);
+    let (saved, log, _) = run(hls("/hls/720p/enc.m3u8", ""), engine(3));
     assert!(saved == plain, "decrypted as the plain pieces: {log:?}");
+
+    // The person's own cookies for the lab's address (Options → Sites Logins): the playlist, each
+    // piece and the sound's file (the engine's) carry them.
+    let at = lab.log().len();
+    let mut own = engine(2);
+    own.opts.cookies = Some(std::sync::Arc::new(mdm_engine::cookies::Jar::new(vec![
+        mdm_engine::cookies::Cookie {
+            domain: "127.0.0.1".into(),
+            subdomains: false,
+            path: "/".into(),
+            secure: false,
+            expires: None,
+            name: "own".into(),
+            value: "signed-in".into(),
+        },
+    ])));
+    let (saved, log, _) = run(hls("/hls/720p/index.m3u8", ""), own);
+    assert!(saved == plain, "{log:?}");
+    let asked: Vec<(String, String)> = lab
+        .log()
+        .into_iter()
+        .skip(at)
+        .filter(|e| e.path.starts_with("/hls/720p/") || e.path == "/gen/1M/a.m4a")
+        .map(|e| (e.path, e.cookie.unwrap_or_default()))
+        .collect();
+    for end in [".m3u8", ".ts", ".m4a"] {
+        assert!(
+            asked.iter().any(|(p, _)| p.ends_with(end)),
+            "{end}: {asked:?}"
+        );
+    }
+    assert!(
+        asked.iter().all(|(_, c)| c.contains("own=signed-in")),
+        "{asked:?}"
+    );
 
     // A key its server refuses (403): asked once for all the pieces, the list asked again once,
     // then yt-dlp downloads the stream itself (it asks a key's server with that server's
@@ -203,7 +238,7 @@ pub(super) fn pieces_checks(
         .flat_map(|f| get(&format!("/dash/720p/{f}")))
         .chain(audio.iter().copied())
         .collect();
-    let (saved, _, _) = run(dash, 4);
+    let (saved, _, _) = run(dash, engine(4));
     assert!(saved == want, "DASH pieces joined in order");
 
     // Pieces whose addresses expire 2.5 s after each look-up, one at a time at 256 KB/s: yt-dlp
@@ -233,7 +268,7 @@ pub(super) fn pieces_checks(
         })
         .chain(audio.iter().copied())
         .collect();
-    let (saved, log, _) = run(expiring, 1);
+    let (saved, log, _) = run(expiring, engine(1));
     let first = saved.iter().zip(&want).position(|(a, b)| a != b);
     assert!(
         saved == want,
