@@ -382,8 +382,9 @@ async fn run(
     };
     // The totals being counted now (at most one count at a time).
     let counting = Arc::new(std::sync::atomic::AtomicBool::new(false));
-    // A crawl or the DHT being stopped beside the loop (its tasks may take seconds to end): a
-    // search asked meanwhile, the phone's too, never waits for it. A new crawl starts once it
+    // A crawl or the DHT being stopped beside the loop (each of its tasks joined: a few ms
+    // measured, however long a task takes to see the stop): a search asked meanwhile, the
+    // phone's too, never waits for it. A new crawl starts once it
     // is done (the old one's end would turn the node's answers off under the new one).
     let mut stopping: Option<tokio::task::JoinHandle<()>> = None;
     {

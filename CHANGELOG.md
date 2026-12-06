@@ -30,7 +30,20 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
   bytes a torrent, the same number of questions a lookup.
 - **Waiting looks like the phone app's:** the rows to come with one soft light crossing them,
   then resting, on the phone's timing and curve (still with Windows' animation effects off).
-  Find subtitles shows them too while it asks the sites, not an empty list.
+  Find subtitles shows them too while it asks the sites, not an empty list. The small turning
+  ring everywhere in DDM is the phone's comet now: an amber head with a fading tail, once round
+  every 1.8 s. A wait under 0.2 s shows nothing, as on the phone.
+- **The first letters typed answer at once.** With a million torrents, one or two letters took
+  220 to 290 ms ("r", "ra", "raka v"), as every word starting so was read; now about 9 ms, as a
+  whole word does. They're matched against the other words' results, or, typed alone, against
+  the most seen names.
+- **Searches from your phone and from DDM no longer wait for each other,** nor for a torrent's
+  details: a quick search asked during a slow one answered in 23 ms, or 310 ms behind a single
+  letter; now in about 1 ms. **The phone's next pages cost nothing:** they come from the first
+  page's results (each took a whole search again, 8 to 14 ms), and every page is from the same
+  answer, so none repeats or skips a result while the index grows.
+- **A phone's search no longer waits for DDM's hidden window** to take it (up to 0.1 s on Linux
+  and macOS).
 
 ## [2.3.0] - 2026-12-05
 
