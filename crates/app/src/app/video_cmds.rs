@@ -225,8 +225,28 @@ impl App {
         let Some(p) = self.lookups.take(pick, cmd.private, now) else {
             return VideoLookupAnswer::of(lookup::USE_WINDOW);
         };
+        // The menu's "Download all": each stream's choice added at once, no window.
+        if pick.now && matches!(p, crate::videolookup::Pick::Ready(_)) {
+            return self.add_video_pick(p);
+        }
         self.open_video_pick(p);
         VideoLookupAnswer::of(lookup::SENT)
+    }
+
+    /// The quality menu's "Download all" (`VideoPick::now`): choice `p` added as Download
+    /// video's Download Now adds it (its name after the look-up's title, its folder, the
+    /// look-up's stream, the duplicate check), its window never opened.
+    fn add_video_pick(&mut self, p: crate::videolookup::Pick) -> ipc::api::VideoLookupAnswer {
+        use ipc::api::{VideoLookupAnswer, lookup};
+        let dlg = self
+            .video_dialog(Some((p.address(), p.context().clone())))
+            .chosen(p);
+        let Some(crate::videodlg::VideoOut::One(add)) = dlg.added() else {
+            return VideoLookupAnswer::of(lookup::USE_WINDOW);
+        };
+        self.add_video_checked(*add);
+        self.dirty = true;
+        VideoLookupAnswer::of(lookup::STARTED)
     }
 
     /// The quality menu's choice `p` in Download video, that quality chosen and its look-up kept

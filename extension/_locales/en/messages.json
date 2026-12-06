@@ -215,6 +215,26 @@
     "message": "Whole playlist…",
     "description": "a command of the menu of qualities under the download button over a YouTube video played from a playlist, above Open in DDM…: opens the app's Download video window for the whole playlist (its videos chosen there, saved into one folder); short"
   },
+  "video_all": {
+    "message": "Download all $count$ videos",
+    "description": "a command of the menu of qualities under the download button over a video, above Open in DDM…, on a page whose players play several videos: Dannex Download Manager downloads every one of them at once, without a window; short",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "video_all_sent": {
+    "message": "$count$ videos sent to DDM",
+    "description": "shown briefly on the download button after Download all: how many of the page's videos Dannex Download Manager took (two or more); keep the name DDM as it is",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
   "video_no_choices": {
     "message": "No video to download here",
     "description": "in the menu under the download button over a video: the app found no quality of the video it could download"

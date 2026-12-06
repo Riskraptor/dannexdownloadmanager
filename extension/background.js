@@ -44,6 +44,7 @@ importScripts(
   "background/youtube.js",
   "background/page-data.js",
   "background/played.js",
+  "background/streams.js",
   "background/toolbar.js",
   "background/main.js",
 );

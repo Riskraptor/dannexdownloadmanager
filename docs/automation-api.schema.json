@@ -1705,6 +1705,10 @@
           "minimum": 0,
           "type": "integer"
         },
+        "now": {
+          "description": "The menu's \"Download all\" (every stream of the page, one choice each): added at once as\nDownload video's Download Now adds it, its window never opened. A choice still being\nlooked up (by `want`) opens the window as any other.",
+          "type": "boolean"
+        },
         "store_id": {
           "default": null,
           "description": "The cookie store the choice was made in: the look-up's, or it isn't taken.",

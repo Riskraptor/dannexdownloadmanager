@@ -36,6 +36,7 @@ fn want(token: &str, key: &str) -> VideoPick {
         choice: 0,
         want: Some(key.into()),
         store_id: None,
+        now: false,
     }
 }
 
@@ -124,6 +125,7 @@ fn a_choice_by_its_key_once_found_is_taken_at_once() {
         choice: 1,
         want: None,
         store_id: None,
+        now: false,
     };
     let Some(Pick::Ready(p)) = l.take(&by_place, false, now) else {
         panic!("ready");

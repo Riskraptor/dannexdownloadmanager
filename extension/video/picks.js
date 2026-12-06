@@ -3,7 +3,7 @@
 (() => {
   const parts = (globalThis.__ddmVideoParts = globalThis.__ddmVideoParts || {});
   parts.picks = (ctx) => {
-    const { closeMenu, flash, go, lang, listRow, listRows, live, more, note, openRow, picks, pill, qualities, relook, rows, run, send, shadow, t, tabList, tabs } = ctx;
+    const { allRow, closeMenu, flash, go, lang, listRow, listRows, live, more, note, openRow, picks, pill, qualities, relook, rows, run, send, shadow, t, tabList, tabs } = ctx;
     const { LOOKUP_MS, appRows, bestTitle, firstWindow, followLookup, groupChoices, lengthText, listPage, lookupAction, replyState, rowKind, rowText, titleSays } = parts.qualities;
     // Still the lookup the menu is for: the menu open on the same video (the same element playing
     // the same thing) on the same page. Whatever answers a lookup after that is dropped.
@@ -20,6 +20,7 @@
       picks.setAttribute("aria-busy", "true");
       picks.classList.add("open");
       listRow.hidden = !listPage(location.href);
+      offerAll(j);
       go.setAttribute("aria-expanded", "true");
       // The files the page played, found before the menu opened (asked ahead): at once, the line
       // along the top edge saying the rest is coming.
@@ -415,10 +416,39 @@
       flash(r.ok ? "ok" : "err", t(r.ok ? "video_sent" : why || "video_failed"));
     }
 
+    // "Download all N videos" under the rows, on a page whose players loaded several streams (the
+    // background counts them as the menu opens).
+    async function offerAll(j) {
+      allRow.hidden = true;
+      const r = await ctx.within(send({ type: "video-streams" }), 5000).catch(() => null);
+      const n = r && Number.isInteger(r.count) ? r.count : 0;
+      if (!current(j) || !ctx.menuOpen || ctx.panel !== picks || n < 2) return;
+      allRow.textContent = t("video_all", String(n));
+      allRow.hidden = false;
+      ctx.position();
+    }
+
+    // "Download all": the app downloads every stream of the page as a video, no window (the
+    // background looks each up and takes its first choice), named after the page's title.
+    async function sendAll(j) {
+      if (!current(j) || j.picked || Date.now() < j.armed) return;
+      j.picked = true;
+      closeMenu();
+      ctx.busy = true;
+      try {
+        const r = await send({ type: "video-all", title: rowTitle(j) || document.title });
+        if (r.gone) return;
+        flash(r.ok ? "ok" : "err", r.ok ? (r.sent > 1 ? t("video_all_sent", String(r.sent)) : t("video_sent")) : t(r.why === "options" ? "video_off" : "video_failed"));
+      } finally {
+        ctx.busy = false;
+      }
+    }
+
     // A row of the qualities' menu, clicked or by key.
     function choosePick(b) {
       const j = ctx.job;
       if (!j || !b) return;
+      if (b.dataset.act === "all") return sendAll(j);
       if (b.dataset.act === "window") return useWindow(j);
       if (b.dataset.act === "list") return useWindow(j, true);
       // A tab: its qualities are the rows now (the keyboard stays on the tab).

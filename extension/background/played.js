@@ -386,6 +386,9 @@ async function pageMessage(m, sender) {
   if (m.type === "video-cancel") return videoCancel(m, sender);
   if (m.type === "video-files" && page) return videoFiles(m, page, sender);
   if (m.type === "video-file" && page) return videoFile(m, page, sender);
+  // The menu's "Download all": every stream of the page (streams.js).
+  if (m.type === "video-streams") return videoStreams(sender);
+  if (m.type === "video-all" && page) return videoAll(m, page, sender);
   if (m.type === "page-streams" && page) return notePageStreams(m, page, sender);
   if (m.type === "hide-site" && page) {
     const host = new URL(page).hostname;

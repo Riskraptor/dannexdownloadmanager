@@ -354,9 +354,15 @@ fn the_quality_menus_messages_become_the_apps_questions() {
             choice: 2,
             want: None,
             store_id: Some("firefox-private".into()),
+            now: false,
         })
     );
     assert!(cmd.private && cmd.startup && cmd.wants_reply());
+    // The menu's "Download all": added at once, no window.
+    let all: Message =
+        serde_json::from_str(r#"{"videoPick":{"token":"abc","choice":0,"now":true}}"#).unwrap();
+    let cmd = menu_command(MenuAsk::Pick, &all, &rules, "").unwrap();
+    assert!(cmd.video_pick.unwrap().now);
     // A row of the page's own list, picked before the app listed its own: its key goes through
     // as the extension sent it; anything not shaped like the app's keys is dropped.
     for (want, kept) in [

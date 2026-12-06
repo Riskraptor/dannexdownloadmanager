@@ -20,12 +20,14 @@ export const PILL_STYLE = `function () {
 // while closed; else whether it is still looking, its message, its tabs (none when the video has one
 // kind of quality only: name, selected), its rows (name, size; the selected tab's) and "Open
 // in…", each with its middle on the page (where a click lands). `reveal` ("row": the first row,
-// "open": "Open in…") scrolls that into the menu's view first (the menu scrolls past 300 px).
+// "open": "Open in…", "all": "Download all…") scrolls that into the menu's view first (the menu
+// scrolls past 300 px).
 export const PICKS = (reveal = "") => `function () {
   const m = this.querySelector ? this.querySelector(".picks") : null;
   if (!m || !m.classList.contains("open")) return null;
   const open = m.querySelector('[data-act="window"]');
-  const shown = ${JSON.stringify(reveal)} === "open" ? open : ${JSON.stringify(reveal)} === "row" ? m.querySelector(".rows .pick") : null;
+  const every = m.querySelector('[data-act="all"]');
+  const shown = ${JSON.stringify(reveal)} === "open" ? open : ${JSON.stringify(reveal)} === "all" ? every : ${JSON.stringify(reveal)} === "row" ? m.querySelector(".rows .pick") : null;
   if (shown) shown.scrollIntoView({ block: "nearest" });
   const at = (e) => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
   const note = m.querySelector(".note");
@@ -40,6 +42,8 @@ export const PICKS = (reveal = "") => `function () {
     open: { text: open.textContent, ...at(open) },
     // "Whole playlist…", when shown (a watch page played from a playlist): drawn, not only unhidden.
     list: (() => { const l = m.querySelector('[data-act="list"]'); return l && l.getClientRects().length ? l.textContent : ""; })(),
+    // "Download all N videos", when shown (a page whose players play several streams).
+    all: every && every.getClientRects().length ? { text: every.textContent, ...at(every) } : null,
   });
 }`;
 

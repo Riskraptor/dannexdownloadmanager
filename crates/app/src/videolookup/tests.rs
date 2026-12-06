@@ -56,6 +56,7 @@ fn pick(token: &str, choice: usize, store: Option<&str>) -> VideoPick {
         choice,
         want: None,
         store_id: store.map(str::to_owned),
+        now: false,
     }
 }
 

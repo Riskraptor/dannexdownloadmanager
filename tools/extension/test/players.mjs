@@ -335,6 +335,79 @@ import { ON, mp4 } from "./helpers.mjs";
   assert.equal(natives(calls).filter((x) => x.videoLookup).length, before, "no stream that long: nothing sent");
   ok("X: a feed's video sends its own master playlist, by its poster's id or its length; never a variant nor a promoted video's");
 }
+// "Download all": a page with two players, each an HLS master playlist with its variant beside it
+// (noted apart): two streams counted, never a variant; each looked up (its playlists as the page
+// read them), followed until its choices came, its first choice taken; named after the page's
+// title (DDM numbers a name already taken). One stream alone: nothing to offer. Their CDN lets any origin read
+// them ("*"): read without the cookies, as their players read them. Then the button over each
+// player: the stream as long as it (a master, not its variant, as long); over a player that hasn't
+// said its length, the playlist's length.
+{
+  const page = "https://lessons.test/course/7";
+  const sender = { id: "ours", url: page, frameId: 0, tab: { id: 7, url: page, title: "Course 7", incognito: false } };
+  const ask = (listeners, m) => new Promise((r) => listeners.message(m, sender, (x) => r(JSON.parse(JSON.stringify(x)))));
+  const hls = (listeners, url) => listeners.responseStarted({ tabId: 7, frameId: 0, type: "xmlhttprequest", statusCode: 200, url, responseHeaders: [{ name: "Content-Type", value: "application/vnd.apple.mpegurl" }] });
+  const polls = new Map();
+  let n = 0;
+  const lookup = (m) => {
+    if (m.videoLookup) return { ok: true, lookup: { state: "pending", token: `t${++n}` } };
+    if (m.videoPoll) {
+      const k = (polls.get(m.videoPoll.token) || 0) + 1;
+      polls.set(m.videoPoll.token, k);
+      return { ok: true, lookup: k < 2 ? { state: "pending", token: m.videoPoll.token } : { state: "ready", token: m.videoPoll.token, choices: [{ label: "TS" }] } };
+    }
+    return { ok: true, lookup: { state: "started" } };
+  };
+  const { api, calls, listeners } = fakeApi({ firefox: false, rules: { videoLookup: true }, lookup });
+  const g = load(api, false);
+  await settle();
+  serve({});
+  const cdn = "https://cdn.test/v";
+  for (const [s, pieces] of [["a", 1], ["b", 3]]) {
+    served[`${cdn}/${s}/master.m3u8`] = { body: "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=1\nlow.m3u8\n", anyOrigin: true };
+    served[`${cdn}/${s}/low.m3u8`] = { body: `#EXTM3U\n${"#EXTINF:4,\ns.ts\n".repeat(pieces)}#EXT-X-ENDLIST\n`, anyOrigin: true };
+  }
+  hls(listeners, `${cdn}/a/master.m3u8`);
+  hls(listeners, `${cdn}/a/low.m3u8`);
+  assert.deepEqual(await ask(listeners, { type: "video-streams" }), { count: 1 }, "one player's stream: its variant isn't another");
+  hls(listeners, `${cdn}/b/master.m3u8`);
+  hls(listeners, `${cdn}/b/low.m3u8`);
+  await settle();
+  assert.deepEqual(await ask(listeners, { type: "video-streams" }), { count: 2 }, "two players' streams, not their variants");
+  assert.deepEqual(await ask(listeners, { type: "video-all", title: "Course 7: lesson" }), { ok: true, sent: 2 });
+  const looked = natives(calls).filter((m) => m.videoLookup);
+  assert.deepEqual(
+    looked.map((m) => [m.videoLookup.src, m.videoLookup.title]),
+    [
+      [`${cdn}/a/master.m3u8`, "Course 7: lesson"],
+      [`${cdn}/b/master.m3u8`, "Course 7: lesson"],
+    ],
+  );
+  assert.ok(looked.every((m) => m.manifests && m.manifests[0].text.startsWith("#EXTM3U")), "its playlists as the page read them");
+  assert.ok(looked.every((m) => m.videoLookup.page === page && m.cookies === "sid=1"), "the page and the stream's cookies");
+  assert.deepEqual(
+    natives(calls)
+      .filter((m) => m.videoPick)
+      .map((m) => [m.videoPick.token, m.videoPick.choice, m.videoPick.now]),
+    [
+      ["t1", 0, true],
+      ["t2", 0, true],
+    ],
+    "each one's first choice, once its choices came, added at once",
+  );
+  // Asked ahead before its player said its length: which of the two it plays isn't known, and
+  // nothing is guessed (the click would share the guess).
+  vm.runInContext("keptLookups.clear()", g);
+  const sent = natives(calls).filter((m) => m.videoLookup).length;
+  assert.deepEqual(await ask(listeners, { type: "video-lookup", src: "", url: page, prefetch: "stream", title: "Course 7", at: { x: 1, y: 1 } }), { skipped: true });
+  assert.equal(natives(calls).filter((m) => m.videoLookup).length, sent, "nothing asked ahead");
+  // The second player's button (its video 12 s long): its master, not its variant, as long.
+  await ask(listeners, { type: "video-lookup", src: "", url: page, duration: 12, title: "Course 7", at: { x: 1, y: 1 } });
+  assert.equal(natives(calls).filter((m) => m.videoLookup).pop().videoLookup.src, `${cdn}/b/master.m3u8`, "the stream as long as the player");
+  // A player that hasn't said its length (its pieces not played yet): the playlist's.
+  assert.equal((await ask(listeners, { type: "video-page", src: "", url: page, at: { x: 1, y: 1 } })).page.duration, 4, "the playlist's length");
+  ok("Download all: every player's stream of the page, each looked up and its first choice taken, named after the page; read where any origin may; each player's own stream and length");
+}
 // #532: Options changed while a page with a video is open: the app's answer is kept for the site
 // (G7: the button shows with no round trip to the app) until the browser's window is back in
 // front (how one comes back from DDM's Options) or a minute passes, so the button follows (the

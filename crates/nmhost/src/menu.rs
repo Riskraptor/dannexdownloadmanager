@@ -187,6 +187,7 @@ pub(super) fn menu_command(
                                 .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
                     }),
                     store_id: store(&p.store_id),
+                    now: p.now,
                 }),
                 // The stream's keys and playlists as its page got them, asked while the choice
                 // was made.

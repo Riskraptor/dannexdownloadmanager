@@ -112,6 +112,13 @@ function ytFormats(p, id) {
   return { duration: live ? null : positive(p.length), ...(live ? { live: true } : {}), formats };
 }
 
+// A stream's length as its playlists say (`texts`: streamTexts', the master first): its first
+// media playlist with an end, its pieces added up. 0 for a live one, or none read.
+function hlsSeconds(texts) {
+  const list = (texts || []).find((t) => /#EXTINF:/.test(t.text) && /#EXT-X-ENDLIST/.test(t.text));
+  return list ? positive([...list.text.matchAll(/#EXTINF:\s*([\d.]+)/g)].reduce((n, m) => n + Number(m[1]), 0)) || 0 : 0;
+}
+
 // An HLS master playlist's variants in yt-dlp's terms (its m3u8 reader's: the height of their
 // RESOLUTION, FRAME-RATE, the bitrate of AVERAGE-BANDWIDTH or BANDWIDTH, the codecs; a variant whose
 // sound is a rendition of its own has none, and the renditions are sound alone), `duration` the
@@ -184,20 +191,26 @@ function dashFormats(text) {
 // stream: #drm; a site may serve the same video clear another way, which yt-dlp finds).
 // `duration`: the player's length (an HLS master playlist has none).
 async function streamFormats(tabId, src, duration, frameId) {
+  // A player's own address that may be its playlist (the browser's own HLS player): read first.
+  await withTimeout(playedStream(tabId, frameId, src), 3000).catch(() => false);
   const item = ((media.get(tabId) || { items: [] }).items || []).find((it) => it.url === src && isStream(it));
   const kind = item ? item.kind : /\.m3u8(\?|$)/i.test(src) ? "hls" : /\.mpd(\?|$)/i.test(src) ? "dash" : "";
   if (kind !== "hls" && kind !== "dash") return null;
   if (item && item.drm) return null;
   try {
     // As the player's frame read it (in-frame.js; the same reading goes to the app with it).
-    const [top] = await withTimeout(streamTexts(src, tabId, item ? item.frameId : frameId), 3000);
-    const text = top ? top.text : "";
+    const texts = await withTimeout(streamTexts(src, tabId, item ? item.frameId : frameId), 3000);
+    const text = texts[0] ? texts[0].text : "";
     if (!text) return null;
     if (manifestProtected(text)) {
       if (item) item.drm = true;
       return null;
     }
-    return kind === "hls" ? hlsFormats(text, duration) : dashFormats(text);
+    if (kind === "dash") return dashFormats(text);
+    // The player's length, else its playlist's (a player that hasn't said it yet).
+    const length = positive(duration) || hlsSeconds(texts);
+    // A stream of one quality (a media playlist) names no rows: its length still tells the app's.
+    return hlsFormats(text, length) || (length ? { duration: length, formats: [] } : null);
   } catch {
     return null;
   }
@@ -245,6 +258,10 @@ async function videoLookup(m, page, sender) {
   }
   const v = await videoTarget(m, page, sender);
   if (streamOnly && !(v && v.src && loadedStream(tab.id, v.src))) return { skipped: true };
+  // A player playing from a blob: that hasn't said its length yet, on a page of several streams:
+  // which one it plays isn't known (streamPlayed tells them by it), so nothing is guessed ahead
+  // (the click would share the guess); the click asks with its length.
+  if (prefetch && v && v.src && !/^https?:/i.test(m.src || "") && !positive(m.duration) && (await pageStreams(tab.id)).length > 1) return { skipped: true };
   if (!v) return { ok: false, why: isYouTube(page) ? "unnamed" : "feed" };
   // What a YouTube page knows as it plays (youtube.js), and the streams another site's own data
   // named for the video (page-data.js): the app reads them beside yt-dlp's look-up.

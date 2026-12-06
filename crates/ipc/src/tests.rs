@@ -287,6 +287,7 @@ fn the_quality_menus_requests_want_answers() {
             choice: 2,
             store_id: None,
             want: Some("v1080".into()),
+            now: false,
         }),
         startup: true,
         ..Default::default()
@@ -336,7 +337,18 @@ fn the_quality_menus_requests_want_answers() {
             choice: 3,
             store_id: Some("firefox-private".into()),
             want: None,
+            now: false,
         })
+    );
+    // The menu's "Download all": added at once; said only when so.
+    let raw: Command =
+        serde_json::from_str(r#"{"video_pick":{"token":"abc","choice":1,"now":true}}"#).unwrap();
+    let all = raw.video_pick.unwrap();
+    assert!(all.now);
+    assert!(
+        !serde_json::to_string(&VideoPick { now: false, ..all })
+            .unwrap()
+            .contains("now")
     );
     // A choice by its kind, made before the look-up listed its own.
     let raw: Command =
