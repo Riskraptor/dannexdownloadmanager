@@ -35,6 +35,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -110,7 +111,7 @@ internal val PLAYER_ITEMS = listOf(
     },
     Item("seek", Cat.PLAYER, R.string.setting_seek, R.string.settings_section_screen) { e ->
         val title = stringResource(R.string.setting_seek)
-        val label = { v: Int -> e.context.getString(R.string.player_forward_n, v) }
+        val label = { v: Int -> e.context.resources.getQuantityString(R.plurals.player_forward_n, v, v) }
         ValueRow(title, label(e.s.seekSeconds)) {
             e.ask(Ask.Steps(title, PlayerPrefs.SEEK_STEPS, e.s.seekSeconds, label) { v -> e.set { it.copy(seekSeconds = v) } })
         }
@@ -341,7 +342,7 @@ internal fun playerSummary(e: Env): String = listOf(
 internal fun notifySummary(e: Env): String {
     if (!e.s.notifications) return stringResource(R.string.ddm_off)
     val n = listOf(e.s.notifyProgress, e.s.notifyDone, e.s.notifyReceived, e.s.notifyFailed).count { it }
-    return stringResource(R.string.settings_sum_notify, n, 4)
+    return pluralStringResource(R.plurals.settings_sum_notify, 4, n, 4)
 }
 
 @Composable

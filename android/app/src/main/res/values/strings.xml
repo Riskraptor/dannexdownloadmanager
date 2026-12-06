@@ -1303,8 +1303,14 @@
     <string name="via_direct">direct</string>
     <string name="via_relay">through the relay</string>
     <!-- The player's skip buttons and double taps. -->
-    <string name="player_back_n">Back %1$d seconds</string>
-    <string name="player_forward_n">Forward %1$d seconds</string>
+    <plurals name="player_back_n">
+        <item quantity="one">Back %1$d second</item>
+        <item quantity="other">Back %1$d seconds</item>
+    </plurals>
+    <plurals name="player_forward_n">
+        <item quantity="one">Forward %1$d second</item>
+        <item quantity="other">Forward %1$d seconds</item>
+    </plurals>
     <!-- A torrent's page: its folder, and moving its files. -->
     <string name="torrent_saved_in">Saved in</string>
     <string name="torrent_moving">Moving its files…</string>
@@ -1367,7 +1373,10 @@
     <string name="settings_sum_not_seeding">not shared when complete</string>
     <string name="settings_sum_skip">Skip %1$d s</string>
     <string name="settings_sum_subtitles">subtitles %1$s</string>
-    <string name="settings_sum_notify">On · %1$d of %2$d kinds</string>
+    <plurals name="settings_sum_notify">
+        <item quantity="one">On · %1$d of %2$d kind</item>
+        <item quantity="other">On · %1$d of %2$d kinds</item>
+    </plurals>
     <string name="settings_sum_history_kept">Finished downloads stay listed</string>
     <string name="settings_window_days">%1$s · %2$s</string>
     <string name="window_days">Days</string>

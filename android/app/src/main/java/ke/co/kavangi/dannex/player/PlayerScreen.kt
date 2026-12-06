@@ -356,8 +356,9 @@ private fun Gestures(
 ) {
     val context = LocalContext.current
     val audio = remember { context.getSystemService(Context.AUDIO_SERVICE) as AudioManager }
-    val back10 = stringResource(R.string.player_back_n, (seekMs / 1000).toInt())
-    val fwd10 = stringResource(R.string.player_forward_n, (seekMs / 1000).toInt())
+    val skip = (seekMs / 1000).toInt()
+    val back10 = pluralStringResource(R.plurals.player_back_n, skip, skip)
+    val fwd10 = pluralStringResource(R.plurals.player_forward_n, skip, skip)
     val brightnessWord = stringResource(R.string.player_brightness)
     val volumeWord = stringResource(R.string.player_volume)
     BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -498,7 +499,7 @@ private fun Controls(
                     30 -> Icons.Rounded.Replay30
                     else -> Icons.Rounded.Replay
                 },
-                stringResource(R.string.player_back_n, seconds), 56,
+                pluralStringResource(R.plurals.player_back_n, seconds, seconds), 56,
             ) { onSkip(-seekMs) }
             RoundButton(if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, stringResource(if (isPlaying) R.string.action_pause else R.string.action_play), 76, onPlayPause)
             RoundButton(
@@ -508,7 +509,7 @@ private fun Controls(
                     30 -> Icons.Rounded.Forward30
                     else -> Icons.Rounded.FastForward
                 },
-                stringResource(R.string.player_forward_n, seconds), 56,
+                pluralStringResource(R.plurals.player_forward_n, seconds, seconds), 56,
             ) { onSkip(seekMs) }
         }
         // The bottom: the seek bar, the times, the next episode.
