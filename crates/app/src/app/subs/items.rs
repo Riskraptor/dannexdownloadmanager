@@ -112,7 +112,7 @@ impl App {
             let (tx, names) = std::sync::mpsc::channel();
             let (dir, ctx) = (folder.clone(), self.ui_ctx.clone());
             let waits = self.removals_in(Some(&folder), &Writes::Folder);
-            self.rt.spawn_blocking(move || {
+            crate::launch::blocking(&self.rt, move || {
                 for w in waits {
                     let _ = w.recv();
                 }
@@ -355,7 +355,7 @@ impl App {
         for (sub, key, download, file) in jobs {
             let (tx, done) = std::sync::mpsc::channel();
             let ctx = self.ui_ctx.clone();
-            self.rt.spawn_blocking(move || {
+            crate::launch::blocking(&self.rt, move || {
                 let _ = tx.send(to_trash(&file));
                 ctx.request_repaint();
             });

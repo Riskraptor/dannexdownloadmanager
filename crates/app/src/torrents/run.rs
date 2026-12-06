@@ -246,7 +246,7 @@ impl Run {
             return;
         }
         let (t, hash, folder) = (t.clone(), self.hash.clone(), self.folder.clone());
-        self.rt.spawn_blocking(move || {
+        crate::launch::blocking(&self.rt, move || {
             if let Some((files, _, _)) = t.files(&hash) {
                 mark_files(&folder, &files);
             }

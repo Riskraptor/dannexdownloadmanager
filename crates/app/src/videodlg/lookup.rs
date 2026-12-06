@@ -21,7 +21,7 @@ pub fn refresh_ytdlp(rt: &tokio::runtime::Handle) {
         // Whether there is one to refresh is read off the window's thread (#743); none (not
         // installed yet, the system's, the person's own): a later look asks again.
         let look = dir.clone();
-        let refreshable = tokio::task::spawn_blocking(move || mdm_tools::refreshable(&look))
+        let refreshable = crate::launch::blocking_here(move || mdm_tools::refreshable(&look))
             .await
             .unwrap_or(false);
         if !refreshable {
@@ -216,7 +216,7 @@ pub(crate) fn ytdlp_after_failure(
         // An update under way: its end, and what it installed.
         let mut asked = UPDATING.lock().await;
         let look = dir.clone();
-        let now = tokio::task::spawn_blocking(move || current(&look))
+        let now = crate::launch::blocking_here(move || current(&look))
             .await
             .ok()
             .flatten();
@@ -224,7 +224,7 @@ pub(crate) fn ytdlp_after_failure(
             return Some(now);
         }
         let look = dir.clone();
-        let refreshable = tokio::task::spawn_blocking(move || mdm_tools::refreshable(&look))
+        let refreshable = crate::launch::blocking_here(move || mdm_tools::refreshable(&look))
             .await
             .unwrap_or(false);
         if !refreshable || asked.is_some_and(|at| at.elapsed() < ASK_RELEASES_EVERY) {

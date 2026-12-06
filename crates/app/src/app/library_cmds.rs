@@ -120,7 +120,7 @@ impl App {
         );
         let ctx = self.ui_ctx.clone();
         let gone_tx = self.library_recheck_sender();
-        self.rt.spawn_blocking(move || {
+        crate::launch::blocking(&self.rt, move || {
             if !path.is_file() {
                 player::failed(
                     item,

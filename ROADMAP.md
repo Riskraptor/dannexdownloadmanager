@@ -72,7 +72,7 @@ changes are in [CHANGELOG.md](CHANGELOG.md). Ideas and bug reports are welcome i
   copied for each update, a slow pass's steps in the log; thumbnails wait while memory is short
 - ✅ Freeze and crash reports say first, in plain words, when the computer was out of memory,
   with the memory at that moment; DDM stopped at once by Windows gets its report window; DDM
-  carries on where a task couldn't get a thread
+  carries on where a task couldn't get a thread, its work beside the window on a thread it keeps
 
 ## Dannex 2.3.0
 

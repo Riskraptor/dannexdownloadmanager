@@ -280,7 +280,7 @@ impl TorrentDialog {
                     }
                 },
                 // At most mdm_torrent::MAX_TORRENT_FILE (#40): a bigger file isn't a torrent.
-                (None, None) => match tokio::task::spawn_blocking(move || {
+                (None, None) => match crate::launch::blocking_here(move || {
                     mdm_torrent::read_file(std::path::Path::new(&path))
                 })
                 .await

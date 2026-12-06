@@ -535,7 +535,7 @@ impl Talk<'_> {
                     if words.first().is_some_and(|w| w == "ddm-add-files") =>
                 {
                     let tx = pick_tx.clone();
-                    tokio::task::spawn_blocking(move || {
+                    crate::launch::blocking_here(move || {
                         let _ = tx.send(pick_media());
                     });
                 }

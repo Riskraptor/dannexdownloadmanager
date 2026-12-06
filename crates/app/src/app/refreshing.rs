@@ -165,7 +165,7 @@ impl App {
         let page = page.and_then(|p| url::Url::parse(&p).ok());
         self.rt.spawn(async move {
             // Its resume state says which version of the file it has, and its size.
-            let state = tokio::task::spawn_blocking(move || {
+            let state = crate::launch::blocking_here(move || {
                 let at = mdm_engine::state::state_path(&dest);
                 mdm_engine::state::ResumeState::load(&at).ok()
             })
@@ -181,7 +181,7 @@ impl App {
             let cookies = match from_browser {
                 Some((private, browser)) if ipc::session::Hub::global().lines() > 0 => {
                     let url = download.to_string();
-                    tokio::task::spawn_blocking(move || {
+                    crate::launch::blocking_here(move || {
                         let b = browser.as_deref();
                         ipc::session::browser_cookies(&url, private, b, BROWSER_COOKIES_WAIT)
                     })
@@ -563,7 +563,7 @@ impl App {
         let before = self.clearing.remove(&id);
         let (done, clearing) = std::sync::mpsc::channel();
         let address = url.clone();
-        self.rt.spawn_blocking(move || {
+        crate::launch::blocking(&self.rt, move || {
             if let Some(before) = before {
                 let _ = before.recv();
             }

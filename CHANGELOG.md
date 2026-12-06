@@ -239,7 +239,9 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 - **A failed read from the disk** (a drive that stopped answering) is named as the disk's, not
   DDM's.
 - **DDM eases off when memory is very low:** where a task couldn't get a thread of its own, DDM
-  now carries on without it, trying again later, instead of closing.
+  now carries on without it, trying again later, instead of closing. Work done beside the
+  window (reading and removing files, searches, the player's files, the system's settings)
+  runs on a thread DDM keeps for this when no new one can be had, instead of DDM closing.
 
 ## [2.3.0] - 2026-12-05
 

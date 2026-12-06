@@ -609,7 +609,7 @@ impl App {
                 "{} file(s) of downloads started behind an unanswered Download File Info removed",
                 unanswered.len()
             );
-            rt.spawn_blocking(move || remove_files(&unanswered));
+            crate::launch::blocking(&rt, move || remove_files(&unanswered));
         }
         // MDM_SYNTHETIC_LIST (developers, a scratch data folder only): a big made-up list.
         let synthetic = crate::framestats::synthetic_wanted(&items);

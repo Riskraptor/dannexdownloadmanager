@@ -591,7 +591,7 @@ impl App {
             let (direct, address) = (c.direct.is_some(), c.address.clone());
             let before = self.clearing.remove(&c.id);
             let (done, clearing) = std::sync::mpsc::channel();
-            self.rt.spawn_blocking(move || {
+            crate::launch::blocking(&self.rt, move || {
                 if let Some(before) = before {
                     let _ = before.recv();
                 }

@@ -209,7 +209,7 @@ pub async fn hash(t: &Target) -> Option<String> {
         }
     }
     let path = t.video.clone();
-    tokio::task::spawn_blocking(move || {
+    crate::launch::blocking_here(move || {
         mdm_tools::subtitles_find::moviehash_file(&path)
             .ok()
             .flatten()

@@ -155,7 +155,7 @@ impl App {
         picked: Option<usize>,
     ) {
         let ctx = self.ui_ctx.clone();
-        self.rt.spawn_blocking(move || {
+        crate::launch::blocking(&self.rt, move || {
             let files = crate::torrents::torrent_file(&spec.hash)
                 .and_then(|f| std::fs::read(f).ok())
                 .and_then(|b| mdm_torrent::files_from_bytes(&b).ok())
@@ -203,7 +203,7 @@ impl App {
     /// window. A player already playing opened files gives way to these, as one player does.
     pub(super) fn play_opened(&mut self, paths: Vec<String>) {
         let ctx = self.ui_ctx.clone();
-        self.rt.spawn_blocking(move || {
+        crate::launch::blocking(&self.rt, move || {
             let paths: Vec<PathBuf> = paths.iter().map(PathBuf::from).collect();
             let (entries, start) = player::opened_entries(&paths);
             if entries.is_empty() {
@@ -233,7 +233,7 @@ impl App {
     /// A finished file (any download's): played alone from the disk, if it is a video or a sound.
     fn play_file(&mut self, id: u64, path: PathBuf, label: String) {
         let ctx = self.ui_ctx.clone();
-        self.rt.spawn_blocking(move || {
+        crate::launch::blocking(&self.rt, move || {
             if !path.is_file() {
                 player::failed(
                     id,
@@ -529,7 +529,7 @@ impl App {
         player::watch::forget(&hash);
         if let Some(folder) = folder {
             // After the session has let go of its files (it removes them on its own thread).
-            self.rt.spawn_blocking(move || {
+            crate::launch::blocking(&self.rt, move || {
                 std::thread::sleep(Duration::from_millis(500));
                 player::watch::remove_folder(&folder);
             });
@@ -590,8 +590,7 @@ impl App {
                 if let Some(spec) = item.torrent.as_mut() {
                     spec.folder = folder;
                 }
-                self.rt
-                    .spawn_blocking(move || player::watch::remove_folder(&temp));
+                crate::launch::blocking(&self.rt, move || player::watch::remove_folder(&temp));
             }
             Err(why) => {
                 tracing::warn!("player: a kept torrent stays in its temporary folder: {why}");
@@ -628,8 +627,9 @@ impl App {
                 None => {
                     player::watch::forget(&w.hash);
                     let folder = w.folder.clone();
-                    self.rt
-                        .spawn_blocking(move || player::watch::remove_folder(&folder));
+                    crate::launch::blocking(&self.rt, move || {
+                        player::watch::remove_folder(&folder)
+                    });
                 }
             }
         }
@@ -690,7 +690,7 @@ pub(super) mod player_side {
         let several = spec.folder == from;
         let to = {
             let (u, n) = (usual.clone(), name.clone());
-            tokio::task::spawn_blocking(move || crate::app::player::watch::kept_place(&u, &n))
+            crate::launch::blocking_here(move || crate::app::player::watch::kept_place(&u, &n))
                 .await
                 .map_err(|e| e.to_string())?
         };
@@ -702,7 +702,7 @@ pub(super) mod player_side {
             None => None,
         };
         let (f, t2) = (from.to_owned(), to.clone());
-        let renamed = tokio::task::spawn_blocking(move || {
+        let renamed = crate::launch::blocking_here(move || {
             if let Some(parent) = t2.parent() {
                 std::fs::create_dir_all(parent)?;
             }

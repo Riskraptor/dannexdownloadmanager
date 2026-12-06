@@ -31,11 +31,11 @@ impl App {
         // DDM goes. Off the window's thread: the system's settings are written.
         if new.ed2k_associations != self.settings.ed2k_associations {
             if new.ed2k_associations {
-                self.rt.spawn_blocking(|| {
+                crate::launch::blocking(&self.rt, || {
                     tracing::info!("ed2k association: {:?}", crate::assoc::offer_ed2k());
                 });
             } else {
-                self.rt.spawn_blocking(crate::assoc::release_ed2k);
+                crate::launch::blocking(&self.rt, crate::assoc::release_ed2k);
             }
         }
         self.settings = new;

@@ -354,7 +354,7 @@ async fn run(
 ) {
     let index = {
         let path = dir.join("index.sqlite");
-        match tokio::task::spawn_blocking(move || open_or_set_aside(&path)).await {
+        match crate::launch::blocking_here(move || open_or_set_aside(&path)).await {
             Ok(Ok(ix)) => Arc::new(ix),
             Ok(Err(e)) => {
                 tracing::warn!("search: the index can't be opened: {e}");
@@ -390,7 +390,7 @@ async fn run(
     {
         let ix = index.clone();
         let sh = shared.clone();
-        let _ = tokio::task::spawn_blocking(move || refresh(&sh, &ix)).await;
+        let _ = crate::launch::blocking_here(move || refresh(&sh, &ix)).await;
         ctx.request_repaint();
     }
     let mut ticks: u64 = 0;
@@ -457,7 +457,7 @@ async fn run(
                 // one never waits for an answer that would be thrown away.
                 index.stop_older(generation);
                 let newest = latest.clone();
-                tokio::task::spawn_blocking(move || {
+                crate::launch::blocking_here(move || {
                     // A newer search came meanwhile (the next key): this one's answer would
                     // be replaced at once.
                     if newest.load(std::sync::atomic::Ordering::Relaxed) > generation {
@@ -497,7 +497,7 @@ async fn run(
             }
             Some(Ask::Details(hash)) => {
                 let (ix, sh, cx) = (index.clone(), shared.clone(), ctx.clone());
-                tokio::task::spawn_blocking(move || {
+                crate::launch::blocking_here(move || {
                     let d = ix.details(&hash);
                     sh.lock().unwrap().details = d;
                     cx.request_repaint();
@@ -538,7 +538,7 @@ async fn run(
                             let files = g.torrent.files.clone();
                             // Its names now checked against its hash.
                             let swarm = got.peers.seeds.zip(got.peers.leechers);
-                            let _ = tokio::task::spawn_blocking(move || {
+                            let _ = crate::launch::blocking_here(move || {
                                 ix.add(&hash, &g.torrent, true, now_unix(), swarm)
                             })
                             .await;
@@ -587,7 +587,7 @@ async fn run(
                                 let swarm = got.peers.seeds.zip(got.peers.leechers);
                                 let t = g.torrent.clone();
                                 let ix2 = ix.clone();
-                                let _ = tokio::task::spawn_blocking(move || {
+                                let _ = crate::launch::blocking_here(move || {
                                     ix2.add(&hash, &t, true, now_unix(), swarm)
                                 })
                                 .await;
@@ -596,7 +596,7 @@ async fn run(
                             None => Lookup::NotFound,
                         };
                         let d = if state == Lookup::Found {
-                            tokio::task::spawn_blocking(move || ix.details(&hash))
+                            crate::launch::blocking_here(move || ix.details(&hash))
                                 .await
                                 .ok()
                                 .flatten()
@@ -645,7 +645,7 @@ async fn run(
                             .await;
                     let seeds = p.seeds.unwrap_or(0);
                     let leechers = p.leechers.unwrap_or(p.peers.len() as u32);
-                    let _ = tokio::task::spawn_blocking(move || {
+                    let _ = crate::launch::blocking_here(move || {
                         let _ = ix.set_swarm(&hash, seeds, leechers, now_unix());
                         let d = ix.details(&hash);
                         let mut s = sh.lock().unwrap();
@@ -661,7 +661,7 @@ async fn run(
             Some(Ask::Burst(d)) => burst_until = Some(Instant::now() + d),
             Some(Ask::Remote(ask, reply)) => {
                 let (ix, sh) = (index.clone(), shared.clone());
-                tokio::task::spawn_blocking(move || {
+                crate::launch::blocking_here(move || {
                     let _ = reply.send(super::remote::answer(&ix, &sh, ask));
                 });
             }
@@ -673,7 +673,7 @@ async fn run(
                     stop_running(r, &dir).await;
                 }
                 let ix = index.clone();
-                let _ = tokio::task::spawn_blocking(move || ix.clear()).await;
+                let _ = crate::launch::blocking_here(move || ix.clear()).await;
                 {
                     let mut s = shared.lock().unwrap();
                     s.answer = None;
@@ -809,7 +809,7 @@ async fn run(
                 // index may be busy keeping its size): a search asked meanwhile never waits.
                 if ticks.is_multiple_of(5) && !counting.swap(true, Ordering::Relaxed) {
                     let (ix, sh, busy) = (index.clone(), shared.clone(), counting.clone());
-                    tokio::task::spawn_blocking(move || {
+                    crate::launch::blocking_here(move || {
                         refresh(&sh, &ix);
                         busy.store(false, Ordering::Relaxed);
                     });

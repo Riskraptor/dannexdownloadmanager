@@ -108,6 +108,10 @@ fn dump_now() -> bool {
 fn hook_panics() {
     let default = std::panic::take_hook();
     std::panic::set_hook(Box::new(move |info| {
+        // tokio's "no thread", caught by launch::blocking (the work runs elsewhere): no crash.
+        if crate::launch::expected_panic(info.payload_as_str().unwrap_or_default()) {
+            return;
+        }
         let p = Panic {
             message: info
                 .payload_as_str()

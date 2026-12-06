@@ -742,7 +742,7 @@ impl App {
             ];
             files.extend(mdm_engine::state::legacy_files(&item.dest));
             let (gone, clearing) = std::sync::mpsc::channel();
-            self.rt.spawn_blocking(move || {
+            crate::launch::blocking(&self.rt, move || {
                 for f in files {
                     let _ = std::fs::remove_file(f);
                 }

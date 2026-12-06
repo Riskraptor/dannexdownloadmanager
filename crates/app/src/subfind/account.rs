@@ -166,7 +166,7 @@ impl Form {
 /// Change the account beside the window (the keychain may wait), then search again.
 fn change(rt: &tokio::runtime::Handle, f: impl FnOnce(&mut Prefs) + Send + 'static) {
     let rt2 = rt.clone();
-    rt.spawn_blocking(move || {
+    crate::launch::blocking(rt, move || {
         let Some(dir) = prefs::folder() else { return };
         let mut p = Prefs::load(&dir);
         f(&mut p);

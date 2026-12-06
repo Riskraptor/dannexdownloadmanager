@@ -10,6 +10,9 @@ use std::process::{Child, Command, ExitStatus, Output, Stdio};
 use std::sync::{Arc, Condvar, Mutex};
 use std::time::{Duration, Instant};
 
+mod blocking;
+pub use self::blocking::{blocking, blocking_here, expected_panic, keep_spare};
+
 /// Run `cmd` quietly on a thread of its own, waiting at most `limit` for it; when it can't
 /// start, fails or runs out of time (it is then ended), `fallback` runs, on that thread.
 /// Returns at once.
