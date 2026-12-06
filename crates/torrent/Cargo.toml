@@ -39,6 +39,9 @@ tempfile.workspace = true
 tracing-subscriber.workspace = true
 # A web seed for the web seed tests (tests/webseed.rs): the lab server's real files.
 mdm-labserver.workspace = true
+# librqbit's uTP, on its own: it lives through a peer that is gone (tests/utp.rs; the copy the
+# workspace patches in, vendor/librqbit-utp).
+librqbit-utp = "0.7.0"
 
 [lints]
 workspace = true

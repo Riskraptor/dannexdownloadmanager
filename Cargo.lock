@@ -4998,8 +4998,6 @@ dependencies = [
 [[package]]
 name = "librqbit-utp"
 version = "0.7.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4f3bfdc73944bc76cab24d5690a98816770040a654c449edf5ff2b9ba22626aa"
 dependencies = [
  "bitvec",
  "dontfrag",
@@ -5694,6 +5692,7 @@ dependencies = [
  "anyhow",
  "flate2",
  "librqbit",
+ "librqbit-utp",
  "mdm-engine",
  "mdm-labserver",
  "reqwest 0.13.5",
