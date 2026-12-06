@@ -3,10 +3,10 @@
 //! its swarm's size when last checked; SQLite's full-text search (FTS5) over the names and the
 //! files' names. A few hundred bytes a torrent, so a million take a few hundred megabytes
 //! (`schema`, `bench`). One writer (the crawler, and its own questions: whether a torrent is
-//! known, the totals) and one reader (the searches and the details), in WAL mode so a search
-//! never waits for a write nor for the crawl's questions; a search a newer one replaces is
-//! stopped where it is ([`Index::search_as`]). Kept under the size the person allows: dead and
-//! stale torrents go first.
+//! known, the totals) and a few readers (the searches and the details, `readers`), in WAL
+//! mode so a search never waits for a write, the crawl's questions or another search; a search a
+//! newer one replaces is stopped where it is ([`Index::search_as`]). Kept under the size the
+//! person allows: dead and stale torrents go first.
 //!
 //! * [`schema`]: the tables, made or upgraded when opened.
 //! * [`write`]: a torrent added, seen again, its swarm checked; the size kept down.
@@ -23,6 +23,7 @@ use crate::info::{File, Torrent};
 use crate::kind::{self, Kind};
 
 pub mod query;
+mod readers;
 pub mod schema;
 pub mod search;
 pub mod write;
@@ -50,13 +51,7 @@ pub enum IndexError {
 pub struct Index {
     path: PathBuf,
     writer: Mutex<Connection>,
-    reader: Mutex<Connection>,
-    /// Stops what the reader runs (a search a newer one replaces).
-    interrupt: rusqlite::InterruptHandle,
-    /// The search the reader runs now, by its generation (0: none, or one that can't be
-    /// stopped): set and cleared while the reader is held, so stopping it never stops another
-    /// question.
-    running: Mutex<u64>,
+    pool: readers::Pool,
 }
 
 /// One torrent as the details pane shows it.
@@ -98,15 +93,17 @@ impl Index {
         let writer = Connection::open(path)?;
         schema::prepare(&writer)?;
         schema::tune(&writer)?;
-        let reader = Connection::open(path)?;
-        schema::tune(&reader)?;
-        reader.pragma_update(None, "query_only", true)?;
+        let mut readers = Vec::with_capacity(readers::READERS);
+        for _ in 0..readers::READERS {
+            let reader = Connection::open(path)?;
+            schema::tune(&reader)?;
+            reader.pragma_update(None, "query_only", true)?;
+            readers.push(readers::Reader::new(reader));
+        }
         Ok(Index {
             path: path.to_owned(),
             writer: Mutex::new(writer),
-            interrupt: reader.get_interrupt_handle(),
-            reader: Mutex::new(reader),
-            running: Mutex::new(0),
+            pool: readers::Pool::new(readers),
         })
     }
 
@@ -120,13 +117,13 @@ impl Index {
         let flags = rusqlite::OpenFlags::default() | rusqlite::OpenFlags::SQLITE_OPEN_URI;
         let writer = Connection::open_with_flags(&name, flags)?;
         schema::prepare(&writer)?;
-        let reader = Connection::open_with_flags(&name, flags)?;
+        let readers = (0..readers::READERS)
+            .map(|_| Connection::open_with_flags(&name, flags).map(readers::Reader::new))
+            .collect::<Result<_, _>>()?;
         Ok(Index {
             path: PathBuf::new(),
             writer: Mutex::new(writer),
-            interrupt: reader.get_interrupt_handle(),
-            reader: Mutex::new(reader),
-            running: Mutex::new(0),
+            pool: readers::Pool::new(readers),
         })
     }
 
@@ -160,8 +157,7 @@ impl Index {
     /// The index's files on the disk.
     pub fn disk_bytes(&self) -> u64 {
         if self.path.as_os_str().is_empty() {
-            let r = self.reader.lock().unwrap();
-            return schema::pages_bytes(&r);
+            return schema::pages_bytes(&self.pool.hold());
         }
         ["", "-wal", "-shm"]
             .iter()
@@ -176,7 +172,7 @@ impl Index {
 
     /// One torrent and its first files.
     pub fn details(&self, hash: &Id) -> Option<Details> {
-        let r = self.reader.lock().unwrap();
+        let r = self.pool.hold();
         let (id, _) = write::id_of(&r, hash).ok().flatten()?;
         r.query_row(
             &format!(

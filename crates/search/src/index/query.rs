@@ -1,7 +1,8 @@
 //! What the person typed, read as a search: words (each must be in the name or a file's name;
-//! the last one also as the start of a word, while it is being typed), "a phrase" in quotes,
-//! -words left out. A magnet link or an info hash is a torrent asked for by itself. Words in
-//! scripts written without spaces (Chinese, Japanese, Thai) are looked for inside names.
+//! the last one also as the start of a word, while it is being typed: one or two letters checked
+//! on the candidates, not looked up), "a phrase" in quotes, -words left out. A magnet link or an
+//! info hash is a torrent asked for by itself. Words in scripts written without spaces (Chinese,
+//! Japanese, Thai) are looked for inside names.
 
 use crate::id::Id;
 
@@ -18,7 +19,15 @@ pub struct Parsed {
     pub phrases: Vec<Vec<String>>,
     /// The last of `words` is being typed: it matches as the start of a word.
     pub prefix_last: bool,
+    /// The last word being typed when it is shorter than [`MIN_PREFIX`]: not in `fts`, the
+    /// candidates checked for a word starting with it (or, typed alone, the most seen names).
+    pub starts: Option<String>,
 }
+
+/// The letters a word being typed is looked up from as the start of a word. The full-text index
+/// reads every word starting so for a shorter one (measured at a million torrents: 290 ms for
+/// "r", 220 ms for "ra", 280 ms for "raka v", against 10 ms for "lar").
+pub const MIN_PREFIX: usize = 3;
 
 /// Whether a character belongs to a script written without spaces between words.
 pub(crate) fn unspaced(c: char) -> bool {
@@ -52,7 +61,7 @@ pub fn parse(text: &str) -> Parsed {
     let mut not: Vec<String> = Vec::new();
     let typing_last = !text.ends_with(char::is_whitespace);
     let mut rest = text.trim();
-    let mut last_word: Option<usize> = None;
+    let mut last_word: Option<(usize, String)> = None;
     while !rest.is_empty() {
         if let Some(after) = rest.strip_prefix('"') {
             // A phrase, to its closing quote or the end.
@@ -90,17 +99,23 @@ pub fn parse(text: &str) -> Parsed {
             if negative {
                 not.push(quoted(&w));
             } else {
-                last_word = Some(must.len());
+                last_word = Some((must.len(), w.clone()));
                 must.push(quoted(&w));
                 out.words.push(w);
             }
         }
     }
-    if let (Some(i), true) = (last_word, typing_last) {
-        // Only when it is the query's last term.
+    if let (Some((i, w)), true) = (last_word, typing_last) {
+        // Only when it is the query's last term. Too short: checked on the candidates of the
+        // rest (kept as typed when only left-out words would be left).
         if i + 1 == must.len() {
-            must[i].push('*');
-            out.prefix_last = true;
+            if w.chars().count() >= MIN_PREFIX || (must.len() == 1 && !not.is_empty()) {
+                must[i].push('*');
+                out.prefix_last = true;
+            } else {
+                must.pop();
+                out.starts = Some(w);
+            }
         }
     }
     if !must.is_empty() {
@@ -162,6 +177,25 @@ mod tests {
         assert_eq!(p.words, ["big", "buck", "bunn"]);
         // Once a space follows, the last word is whole.
         assert_eq!(parse("sintel ").fts.as_deref(), Some("\"sintel\""));
+    }
+
+    #[test]
+    fn a_word_being_typed_is_looked_up_from_its_third_letter() {
+        let p = parse("raka v");
+        assert_eq!(p.fts.as_deref(), Some("\"raka\""));
+        assert_eq!(p.starts.as_deref(), Some("v"));
+        assert_eq!(p.words, ["raka", "v"], "still ranked by");
+        let p = parse("Ra");
+        assert_eq!((p.fts, p.starts.as_deref()), (None, Some("ra")));
+        assert_eq!(parse("raka vel").fts.as_deref(), Some("\"raka\" \"vel\"*"));
+        // Whole once a space follows.
+        let p = parse("raka v ");
+        assert_eq!((p.fts.as_deref(), p.starts), (Some("\"raka\" \"v\""), None));
+        // Left-out words need a word looked up: kept as typed.
+        assert_eq!(
+            parse("-trailer r").fts.as_deref(),
+            Some("(\"r\"*) NOT \"trailer\"")
+        );
     }
 
     #[test]

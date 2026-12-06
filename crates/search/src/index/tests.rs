@@ -143,6 +143,98 @@ fn the_last_word_matches_as_it_is_typed() {
     );
 }
 
+/// One or two letters typed aren't looked up (every word starting so would be read): the
+/// matches of the other words are checked for one, in the name or a file's name; typed alone,
+/// the most seen names holding one.
+#[test]
+fn one_or_two_letters_typed_find_the_words_starting_so() {
+    let ix = library();
+    let any = Filters::default();
+    let find = |typed: &str| ix.search(typed, &any, Order::Relevance, false).unwrap();
+    assert_eq!(
+        names(&find("night living d")),
+        ["Night of the Living Dead (1968)"]
+    );
+    assert_eq!(
+        names(&find("open bb")),
+        ["Open Movies Collection"],
+        "a file's"
+    );
+    assert!(find("night living x").hits.is_empty());
+    let mut alone = names(&find("s"))
+        .into_iter()
+        .map(str::to_owned)
+        .collect::<Vec<_>>();
+    alone.sort();
+    assert_eq!(
+        alone,
+        [
+            "Musopen - Beethoven Symphonies",
+            "Sintel",
+            "Tears of Steel 4K"
+        ]
+    );
+    assert_eq!(find("s").total, 3);
+    // Case and accents set aside, as the full-text index sets them.
+    ix.add(
+        &id(21),
+        &torrent("Évasion", &[("Évasion.mkv", 1 << 20)]),
+        true,
+        2_000,
+        None,
+    )
+    .unwrap();
+    for typed in ["ev", "Év", "big ÉV"] {
+        let want: &[&str] = if typed.starts_with("big") {
+            &[]
+        } else {
+            &["Évasion"]
+        };
+        assert_eq!(names(&find(typed)), want, "{typed}");
+    }
+}
+
+/// A search never waits for another one, nor for the details: the readers held elsewhere.
+#[test]
+fn a_search_answers_while_other_readers_are_busy() {
+    let ix = library();
+    let _searching = ix.pool.hold();
+    let _details = ix.pool.hold();
+    let r = ix
+        .search("sintel", &Filters::default(), Order::Relevance, false)
+        .unwrap();
+    assert_eq!(names(&r), ["Sintel"]);
+}
+
+/// A next page comes from the results kept for the first: no search again, and the same answer
+/// though the crawl found more since; the first page asked again is searched again.
+#[test]
+fn a_next_page_comes_from_the_results_kept() {
+    let ix = library();
+    let any = Filters::default();
+    let page = |first: bool| {
+        ix.search_page(first, "bunny", &any, Order::Relevance, false)
+            .unwrap()
+    };
+    let first = page(true);
+    ix.add(
+        &id(30),
+        &torrent("Bunny Tales", &[("tales.mkv", 1 << 20)]),
+        true,
+        2_000,
+        None,
+    )
+    .unwrap();
+    assert!(std::sync::Arc::ptr_eq(&first, &page(false)));
+    let other = ix
+        .search_page(false, "bunny", &any, Order::Name, false)
+        .unwrap();
+    assert_eq!(other.hits.len(), 3, "another order: searched");
+    assert_eq!(page(true).hits.len(), 3);
+    ix.clear().unwrap();
+    assert!(page(false).hits.is_empty(), "the emptied index's");
+}
+
 #[test]
 fn accents_case_and_punctuation_dont_matter() {
     let ix = library();

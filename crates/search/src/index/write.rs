@@ -324,6 +324,8 @@ impl Index {
              PRAGMA incremental_vacuum;",
         )?;
         let _ = w.query_row("PRAGMA wal_checkpoint(TRUNCATE)", [], |_| Ok(()));
+        drop(w);
+        self.pool.forget();
         Ok(())
     }
 

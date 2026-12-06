@@ -5,6 +5,8 @@
 //! Fast at millions of rows: the full-text index gives the matching rows' ids; when they are a
 //! few thousand, each is read and ranked; when they are more (a very common word), the most
 //! seen torrents are read first, through their own index, until enough candidates are found.
+//! One or two letters being typed aren't looked up (`query::MIN_PREFIX`): the candidates are
+//! checked for a word starting so (`holds_start`), or, typed alone, the most seen names.
 
 use super::*;
 
@@ -161,15 +163,23 @@ impl Index {
         descending: bool,
     ) -> Result<Results, IndexError> {
         let q = query::parse(text);
-        if q.fts.is_none() && q.inside.is_empty() {
+        if q.fts.is_none() && q.inside.is_empty() && q.starts.is_none() {
             return Ok(Results::default());
         }
-        let r = self.reader.lock().unwrap();
-        *self.running.lock().unwrap() = generation;
+        // Only the start of a word typed, nothing else to look up by: the most seen names.
+        let start_only = q.fts.is_none() && q.inside.is_empty();
+        let r = self.pool.hold();
+        r.runs(generation);
         let found = (|| {
-            let (hits, total) = match &q.fts {
-                Some(fts) => by_words(&r, fts, filters, !q.phrases.is_empty())?,
-                None => (Vec::new(), 0),
+            let (hits, total) = match (&q.fts, &q.starts) {
+                (Some(fts), _) => by_words(
+                    &r,
+                    fts,
+                    filters,
+                    !q.phrases.is_empty() || q.starts.is_some(),
+                )?,
+                (None, Some(start)) if start_only => by_start(&r, start, filters)?,
+                (None, _) => (Vec::new(), 0),
             };
             let inside = if q.inside.is_empty() {
                 None
@@ -179,7 +189,7 @@ impl Index {
             Ok::<_, IndexError>((hits, total, inside))
         })();
         // Cleared before the reader is let go: a stop asked from now on finds none running.
-        *self.running.lock().unwrap() = 0;
+        r.runs(0);
         drop(r);
         let (mut hits, mut total, inside) = found.map_err(|e| match e {
             IndexError::Sql(s) if interrupted(&s) => IndexError::Stopped,
@@ -194,6 +204,17 @@ impl Index {
                 hits = inside;
             }
             total = hits.len();
+        }
+        // The start of a word being typed: the candidates with a word starting so, in the name
+        // or a file's name (the matches' count, when only estimated, by the share kept).
+        if let Some(start) = q.starts.as_deref().filter(|_| !start_only) {
+            let had = hits.len();
+            hits.retain(|(h, paths)| holds_start(&h.name, start) || holds_start(paths, start));
+            total = if total > had && had > 0 {
+                total * hits.len() / had
+            } else {
+                hits.len()
+            };
         }
         // Phrases: their words next to each other, in the name or a file's name.
         if !q.phrases.is_empty() {
@@ -215,14 +236,11 @@ impl Index {
         Ok(Results { hits, total })
     }
 
-    /// Stops the search the reader runs if it is older than `generation` (its answer would
-    /// be replaced at once): it ends with [`IndexError::Stopped`]. Nothing else the reader runs
-    /// is ever stopped.
+    /// Stops the searches the readers run that are older than `generation` (their answers
+    /// would be replaced at once): they end with [`IndexError::Stopped`]. Nothing else a reader
+    /// runs is ever stopped.
     pub fn stop_older(&self, generation: u64) {
-        let running = self.running.lock().unwrap();
-        if *running != 0 && *running < generation {
-            self.interrupt.interrupt();
-        }
+        self.pool.stop_older(generation);
     }
 }
 
@@ -396,6 +414,101 @@ fn by_text(c: &Connection, inside: &[String], f: &Filters) -> Result<Vec<Candida
         vals.push(format!("%{escaped}%").into());
     }
     read(c, &sql, 0i64.into(), vals)
+}
+
+/// The most seen torrents read for a word's start typed alone, at most (a letter few names
+/// hold reads them all: about 20 ms at a million torrents).
+const SCAN: i64 = 20_000;
+
+/// Names with a word starting with `start` (one or two letters typed, nothing else): the most
+/// seen torrents first, read through their index until [`POPULAR`] hold one ([`SCAN`] read at
+/// most, whatever the filters), and how many would in all (by the share of those read).
+fn by_start(
+    c: &Connection,
+    start: &str,
+    f: &Filters,
+) -> Result<(Vec<Candidate>, usize), IndexError> {
+    let (filters, vals) = filter_sql(f);
+    // The filters as a column: every row read counts, passing or not.
+    let sql = format!(
+        "SELECT {}, (?1 = ?1{filters}) FROM (SELECT id FROM torrent INDEXED BY torrent_seen
+             ORDER BY times_seen DESC LIMIT {SCAN}) s JOIN torrent t ON t.id = s.id",
+        columns(false)
+    );
+    let mut s = c.prepare_cached(&sql)?;
+    let mut params: Vec<rusqlite::types::Value> = vec![0i64.into()];
+    params.extend(vals);
+    let stopped = |e: rusqlite::Error| match e {
+        e if interrupted(&e) => IndexError::Stopped,
+        e => IndexError::Sql(e),
+    };
+    let (mut read, mut out) = (0i64, Vec::new());
+    let mut rows = s.query(rusqlite::params_from_iter(params))?;
+    while let Some(row) = rows.next().map_err(stopped)? {
+        read += 1;
+        if !row.get::<_, bool>(13).unwrap_or(false) {
+            continue;
+        }
+        let Ok(hit) = hit_of(row) else { continue };
+        if holds_start(&hit.name, start) {
+            out.push((hit, String::new()));
+            if out.len() as i64 == POPULAR {
+                break;
+            }
+        }
+    }
+    drop(rows);
+    if read < SCAN && (out.len() as i64) < POPULAR {
+        // Every torrent read.
+        let n = out.len();
+        return Ok((out, n));
+    }
+    let all: i64 = c
+        .prepare_cached("SELECT coalesce(max(id), 0) FROM torrent")?
+        .query_row([], |r| r.get(0))?;
+    let n = out.len();
+    Ok((out, ((n as i64 * all) / read.max(1)).max(n as i64) as usize))
+}
+
+/// Whether a word of `text` starts with `start` (lower case, as the query's words), the case
+/// and the accents of the text's own letters set aside, as the full-text index sets them.
+fn holds_start(text: &str, start: &str) -> bool {
+    text.split(|c: char| !c.is_alphanumeric()).any(|w| {
+        let mut letters = w.chars().flat_map(char::to_lowercase).map(bare);
+        start.chars().map(bare).all(|c| letters.next() == Some(c))
+    })
+}
+
+/// A Latin letter without its accent (lower case), as the full-text index reads it.
+fn bare(c: char) -> char {
+    const ACCENTED: [(&str, char); 19] = [
+        ("àáâãäåāăą", 'a'),
+        ("çćĉċč", 'c'),
+        ("ďđ", 'd'),
+        ("èéêëēĕėęě", 'e'),
+        ("ĝğġģ", 'g'),
+        ("ĥħ", 'h'),
+        ("ìíîïĩīĭįı", 'i'),
+        ("ĵ", 'j'),
+        ("ķ", 'k'),
+        ("ĺļľŀł", 'l'),
+        ("ñńņň", 'n'),
+        ("òóôõöøōŏő", 'o'),
+        ("ŕŗř", 'r'),
+        ("śŝşš", 's'),
+        ("ţťŧ", 't'),
+        ("ùúûüũūŭůűų", 'u'),
+        ("ŵ", 'w'),
+        ("ýÿŷ", 'y'),
+        ("źżž", 'z'),
+    ];
+    if c.is_ascii() {
+        return c;
+    }
+    ACCENTED
+        .iter()
+        .find(|(from, _)| from.contains(c))
+        .map_or(c, |(_, to)| *to)
 }
 
 /// The ranking (also of the sources' results, `rank_text`): a name holding every word counts
