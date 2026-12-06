@@ -42,6 +42,17 @@ changes are in [CHANGELOG.md](CHANGELOG.md). Ideas and bug reports are welcome i
   file, original audio", "MP3 file, 320 kbps"
 - ✅ Videos found in the browser named after their real title on any site, never a bare number,
   "videoplayback" or "(3) Facebook"; an embedded player's video after the page it is on
+- ✅ Streams the browser's own player plays, at addresses with no `.m3u8` served as plain files,
+  caught and downloaded as streams (they were offered as a **TS** file that never finished)
+- ✅ An address that answers with a video stream's playlist, added as a file, downloaded as the
+  video
+- ✅ A stream with no qualities to choose from offered as TS and as MP4 (the same pieces, nothing
+  encoded again), named after the page's title with the video's length
+- ✅ Download all in the menu of DDM's button, on a page that played several videos
+- ✅ The button reads streams from servers that let any site read them (their length, their
+  qualities), and gives each of a page's players its own stream
+- ✅ Every kind of web player checked on DDM's own test server in Chrome, Brave and Firefox, an
+  automated test ([Players checked](docs/players-checked.md))
 - ✅ A post shared from the phone found fast: share links followed to the post in a second
   (Facebook's and Instagram's), its photos and videos looked for together and added as each is
   found, the phone shown the first at once; a post only people signed in see says so
@@ -49,7 +60,6 @@ changes are in [CHANGELOG.md](CHANGELOG.md). Ideas and bug reports are welcome i
   name off), else who posted it and the day, never its number; a post's photos numbered "-1", "-2"
 - ✅ The Phones page redone: headings with counts, one row per file in even columns, the paired
   phones in a card, empty parts that say how to fill them
-
 - ✅ Videos start at once: DDM chooses the formats from the page it read (no helper run between
   the pick and the first bytes), joins a picture and its sound itself, checks the media servers
   beside the download, and leaves a server that sends nothing for another the site lists
@@ -73,7 +83,6 @@ changes are in [CHANGELOG.md](CHANGELOG.md). Ideas and bug reports are welcome i
 - ✅ Freeze and crash reports say first, in plain words, when the computer was out of memory,
   with the memory at that moment; DDM stopped at once by Windows gets its report window; DDM
   carries on where a task couldn't get a thread, its work beside the window on a thread it keeps
-
 - ✅ Dannex for Android's Settings rebuilt: a search over every setting, eleven groups showing
   their current values, rare settings under Advanced, export and import, reset with Undo, a
   report for support with personal details taken out; 2.3's settings carried over
@@ -86,8 +95,8 @@ changes are in [CHANGELOG.md](CHANGELOG.md). Ideas and bug reports are welcome i
   seeding rules, port, encryption and DHT; starting speed, skip length, subtitles and languages;
   notifications by kind; accents, compact rows, motion and the app's language
 - ✅ The phone's touch: swipe a download to pause or resume it, or off the list with Undo; pull
-  down on Computers or the Player tab to ask again; ticks under the finger; 48 dp targets for the filters; a
-  predictive back gesture
+  down on Computers or the Player tab to ask again; ticks under the finger; 48 dp targets for
+  the filters; a predictive back gesture
 
 ## Dannex 2.3.0
 
@@ -378,22 +387,6 @@ The first release.
 - ✅ 86 languages, right to left, keyboard and screen readers, day and dark mode, a portable
   version, a phone remote and a server mode
 
-## Next version
-
-### Done
-
-- ✅ Streams the browser's own player plays, at addresses with no `.m3u8` served as plain files,
-  caught and downloaded as streams (they were offered as a **TS** file that never finished)
-- ✅ An address that answers with a video stream's playlist, added as a file, downloaded as the
-  video
-- ✅ A stream with no qualities to choose from offered as TS and as MP4 (the same pieces, nothing
-  encoded again), named after the page's title with the video's length
-- ✅ Download all in the menu of DDM's button, on a page that played several videos
-- ✅ The button reads streams from servers that let any site read them (their length, their
-  qualities), and gives each of a page's players its own stream
-- ✅ Every kind of web player checked on DDM's own test server in Chrome, Brave and Firefox, an
-  automated test ([Players checked](docs/players-checked.md))
-
 ## Being worked on
 
 These ship in a later version, when they're ready.
@@ -423,17 +416,16 @@ person who reported it can make.
   LinkedIn, Pinterest, Reddit, SoundCloud, Boomplay): built and checked on test pages; to confirm
   signed in on each site
 
-- 🔍 macOS: video look-ups in a copy of DDM a browser downloaded, without the Terminal command: the video helper's folder build,
-  unpacked once and checked against its signed list; built and checked on macOS, still to confirm on
-  a person's Mac
+- 🔍 macOS: video look-ups in a copy of DDM a browser downloaded, without the Terminal command:
+  the video helper's folder build, unpacked once and checked against its signed list; built and
+  checked on macOS, still to confirm on a person's Mac
 - 🔍 The Safari extension (macOS), part of the app: a click on a link to a listed file type, the
   right-click items, the button over videos and the toolbar button, from one
   source with the other browsers' extension. Safari gives extensions no way to see its downloads, so
   a download a page starts by itself stays with Safari. Built and its relay to the helper checked in
   the sandbox Safari uses; still to check in Safari itself, signed with a Developer ID
 - 🔍 The browser's video button over a video in a feed sending the feed's address, where DDM finds
-  nothing (LinkedIn, Facebook, and other sites with feeds;
-  ): it now sends the post the
+  nothing (LinkedIn, Facebook, and other sites with feeds): it now sends the post the
   video sits in (LinkedIn, Facebook, X, Instagram, Reddit, TikTok, Vimeo, Dailymotion, and a post's
   own link on other sites), else the video's own file, else it says to open the post; fixed, checked
   on a signed-in LinkedIn feed and Facebook's video page; Facebook's feed posts still to check
@@ -441,23 +433,22 @@ person who reported it can make.
   to DDM now goes on from where the browser's own download of it had reached; fixed, still to check
   on FileHippo itself. A link pasted into Add URL has no such address to go on from
 - 🔍 The window not answering while a file was dragged out of Download complete, for as long as the
-  program under the pointer took: the drag now runs beside
-  the window; fixed, to check with a real drag
+  program under the pointer took: the drag now runs beside the window; fixed, to check with a
+  real drag
 - 🔍 A progress window's title bar buttons not answering: a window with a title of
   256 characters or more got the system's title bar above DDM's own; that part is fixed, shipped.
   Still to find: whether the reporter's window was one of them
-- 🔍 macOS: Persian and other Arabic-script file names drawn as boxes in the download list: fixed, to confirm on a
-  Mac
+- 🔍 macOS: Persian and other Arabic-script file names drawn as boxes in the download list:
+  fixed, to confirm on a Mac
 - 🔍 macOS: no icon in the menu bar, so closing the window quit DDM: fixed, still to confirm
   on a Mac
 - 🔍 Windows: closing the window left DDM minimized in the taskbar instead of the notification area
-  while its icon was there, among the hidden icons behind ^ (): DDM now keeps the window
+  while its icon was there, among the hidden icons behind ^: DDM now keeps the window
   in the taskbar only when Windows says it has no icon of DDM's, not when Windows can't say where
   the icon is; fixed, to confirm on Windows 10
 - 🔍 The window not answering for a few seconds while Windows makes a snapshot of the disk (a restore
-  point or a backup): the
-  log and the RSS feeds are now written beside the window, as the list already was; fixed, to
-  confirm on the reporter's computer
+  point or a backup): the log and the RSS feeds are now written beside the window, as the list
+  already was; fixed, to confirm on the reporter's computer
 - 🔍 Malay: a native speaker's check. The menus, toolbar and list columns were reviewed; 28 rows
   added since (menu items, the Grabber button, the torrent columns) are still machine-made
 

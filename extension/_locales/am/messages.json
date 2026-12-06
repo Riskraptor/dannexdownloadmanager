@@ -56,6 +56,15 @@
   "status_not_installed": {
     "message": "Dannex Download Manager አልተጫነም"
   },
+  "status_android": {
+    "message": "Dannex Download Manager በWindows፣ Linux እና macOS ላይ ይሰራል"
+  },
+  "page_lead_android": {
+    "message": "በስልክዎ ላይ Dannex for Android ይጠቀሙ።"
+  },
+  "android_get": {
+    "message": "Dannex for Android ያግኙ"
+  },
   "status_installed": {
     "message": "Dannex Download Manager ተጭኗል"
   },
@@ -155,6 +164,24 @@
   "video_whole_list": {
     "message": "ሙሉ የአጫዋች ዝርዝር…"
   },
+  "video_all": {
+    "message": "ሁሉንም $count$ ቪዲዮዎች ያውርዱ",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "video_all_sent": {
+    "message": "$count$ ቪዲዮዎች ወደ DDM ተልከዋል",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
   "video_no_choices": {
     "message": "እዚህ የሚወርድ ቪዲዮ የለም"
   },
@@ -223,6 +250,107 @@
   },
   "video_pick_gone": {
     "message": "ያ ጥራት አይገኝም፦ ሌላ ይምረጡ"
+  },
+  "video_kind_quality": {
+    "message": "$type$ ፋይል፣ ጥራት $quality$",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "MP4"
+      },
+      "quality": {
+        "content": "$2",
+        "example": "1080p"
+      }
+    }
+  },
+  "video_kind_audio": {
+    "message": "$type$ ፋይል፣ የመጀመሪያው ድምጽ",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "M4A"
+      }
+    }
+  },
+  "video_kind_vbr": {
+    "message": "$type$ ፋይል፣ ተለዋዋጭ ቢትሬት",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "MP3"
+      }
+    }
+  },
+  "video_kind_rate": {
+    "message": "$type$ ፋይል፣ $kbps$ kbps",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "MP3"
+      },
+      "kbps": {
+        "content": "$2",
+        "example": "320"
+      }
+    }
+  },
+  "video_kind_file": {
+    "message": "$type$ ፋይል",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "OPUS"
+      }
+    }
+  },
+  "video_kind_length": {
+    "message": "$type$ ፋይል፣ $length$",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "TS"
+      },
+      "length": {
+        "content": "$2",
+        "example": "42 min 37 sec"
+      }
+    }
+  },
+  "video_length_hm": {
+    "message": "$hours$ ሰዓት $minutes$ ደቂቃ",
+    "placeholders": {
+      "hours": {
+        "content": "$1",
+        "example": "1"
+      },
+      "minutes": {
+        "content": "$2",
+        "example": "05"
+      }
+    }
+  },
+  "video_length_ms": {
+    "message": "$minutes$ ደቂቃ $seconds$ ሰከንድ",
+    "placeholders": {
+      "minutes": {
+        "content": "$1",
+        "example": "42"
+      },
+      "seconds": {
+        "content": "$2",
+        "example": "37"
+      }
+    }
+  },
+  "video_length_s": {
+    "message": "$seconds$ ሰከንድ",
+    "placeholders": {
+      "seconds": {
+        "content": "$1",
+        "example": "45"
+      }
+    }
   },
   "popup_send_to": {
     "message": "ውርዶችን ወደ"

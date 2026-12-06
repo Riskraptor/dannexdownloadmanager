@@ -56,6 +56,15 @@
   "status_not_installed": {
     "message": "Hindi naka-install ang Dannex Download Manager"
   },
+  "status_android": {
+    "message": "Tumatakbo ang Dannex Download Manager sa Windows, Linux at macOS"
+  },
+  "page_lead_android": {
+    "message": "Sa iyong telepono, gamitin ang Dannex for Android."
+  },
+  "android_get": {
+    "message": "Kunin ang Dannex for Android"
+  },
   "status_installed": {
     "message": "Naka-install ang Dannex Download Manager"
   },
@@ -155,6 +164,24 @@
   "video_whole_list": {
     "message": "Buong playlist…"
   },
+  "video_all": {
+    "message": "I-download ang lahat ng $count$ video",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "video_all_sent": {
+    "message": "$count$ video ang naipadala sa DDM",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
   "video_no_choices": {
     "message": "Walang video na ida-download dito"
   },
@@ -223,6 +250,107 @@
   },
   "video_pick_gone": {
     "message": "Hindi available ang kalidad na iyon: pumili ng iba"
+  },
+  "video_kind_quality": {
+    "message": "$type$ file, kalidad $quality$",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "MP4"
+      },
+      "quality": {
+        "content": "$2",
+        "example": "1080p"
+      }
+    }
+  },
+  "video_kind_audio": {
+    "message": "$type$ file, orihinal na audio",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "M4A"
+      }
+    }
+  },
+  "video_kind_vbr": {
+    "message": "$type$ file, variable bitrate",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "MP3"
+      }
+    }
+  },
+  "video_kind_rate": {
+    "message": "$type$ file, $kbps$ kbps",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "MP3"
+      },
+      "kbps": {
+        "content": "$2",
+        "example": "320"
+      }
+    }
+  },
+  "video_kind_file": {
+    "message": "$type$ file",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "OPUS"
+      }
+    }
+  },
+  "video_kind_length": {
+    "message": "$type$ file, $length$",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "TS"
+      },
+      "length": {
+        "content": "$2",
+        "example": "42 min 37 sec"
+      }
+    }
+  },
+  "video_length_hm": {
+    "message": "$hours$ h $minutes$ min",
+    "placeholders": {
+      "hours": {
+        "content": "$1",
+        "example": "1"
+      },
+      "minutes": {
+        "content": "$2",
+        "example": "05"
+      }
+    }
+  },
+  "video_length_ms": {
+    "message": "$minutes$ min $seconds$ sec",
+    "placeholders": {
+      "minutes": {
+        "content": "$1",
+        "example": "42"
+      },
+      "seconds": {
+        "content": "$2",
+        "example": "37"
+      }
+    }
+  },
+  "video_length_s": {
+    "message": "$seconds$ sec",
+    "placeholders": {
+      "seconds": {
+        "content": "$1",
+        "example": "45"
+      }
+    }
   },
   "popup_send_to": {
     "message": "Ipadala ang mga download sa"

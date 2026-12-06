@@ -119,6 +119,11 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	{n} connection is trying again. The server or the network is unsteady.|{n} connections are trying again. The server or the network is unsteady.	{n} കണക്ഷൻ വീണ്ടും ശ്രമിക്കുന്നു. സെർവറോ നെറ്റ്‌വർക്കോ സ്ഥിരതയില്ലാത്തതാണ്.|{n} കണക്ഷനുകൾ വീണ്ടും ശ്രമിക്കുന്നു. സെർവറോ നെറ്റ്‌വർക്കോ സ്ഥിരതയില്ലാത്തതാണ്.
+#. count in the Options window
+#. Options → Sites Logins → New login → Cookies: how many cookies DDM has for the site
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	{n} cookie|{n} cookies	{n} കുക്കി|{n} കുക്കികൾ
 #. count in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: when a torrent was found or checked; {n} days
 #. {n} = a number (keep the braces as they are)
@@ -151,6 +156,11 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	{n} episode|{n} episodes	{n} എപ്പിസോഡ്|{n} എപ്പിസോഡുകൾ
+#. count in the Options window
+#. Options → Sites Logins → New login → Cookies: after the number of cookies: how many of them have expired (never sent)
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	{n} expired|{n} expired	{n} കാലഹരണപ്പെട്ടത്|{n} കാലഹരണപ്പെട്ടത്
 #. count in the Batch download window; count in a dialog box; count in the Add Metalink window (a Metalink's files to download); count in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); count in the Add torrent window; count in a torrent's Torrent files window (the list's right-click, Torrent → Files...); count in the Link grabber window
 #. how many files the pattern gives in all
 #. Preview of a ZIP: how many files it holds
@@ -385,6 +395,10 @@
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
 	&Start now	&ഇപ്പോൾ ആരംഭിക്കുക
+#. text in the Options window
+#. Options → Sites Logins: the list's User column for a site signed in to with its cookies
+#, machine
+	(cookies)	(കുക്കികൾ)
 #. message or event log entry in the main window
 #. status strip: the list shows only the downloads that pass a column's filter
 #, machine
@@ -465,6 +479,10 @@
 #. "Why is it slow?": the line's delay rose by {ms} milliseconds (another app's traffic), so DDM holds its downloads to {speed}
 #, machine
 	A call, a stream or a game is using your connection: its delay rose by {ms} ms, so DDM leaves it room and downloads at {speed}. It takes everything back when the line is free.	ഒരു കോൾ, സ്ട്രീം അല്ലെങ്കിൽ ഗെയിം നിങ്ങളുടെ കണക്ഷൻ ഉപയോഗിക്കുന്നു: അതിന്റെ കാലതാമസം {ms} മി.സെ. കൂടി, അതിനാൽ DDM അതിന് ഇടം നൽകി {speed} വേഗത്തിൽ ഡൗൺലോഡ് ചെയ്യുന്നു. ലൈൻ ഒഴിവാകുമ്പോൾ അത് എല്ലാം തിരികെ എടുക്കും.
+#. text in the Options window
+#. Options → Sites Logins → New login → Cookies: the tooltip of Import...
+#, machine
+	A cookies.txt file, as a browser add-on exports it. Only this site's cookies are kept.	ബ്രൗസർ ആഡ്-ഓൺ എക്സ്പോർട്ട് ചെയ്ത cookies.txt ഫയൽ. ഈ സൈറ്റിന്റെ കുക്കികൾ മാത്രമേ സൂക്ഷിക്കൂ.
 #. text in the Subscriptions window (Tasks → Subscriptions...)
 #. a subscription's settings: the day after "Only after" can't be read
 #, machine
@@ -925,6 +943,7 @@
 #, machine
 	Also from other devices on the local network	പ്രാദേശിക നെറ്റ്‌വർക്കിലെ മറ്റ് ഉപകരണങ്ങളിൽനിന്നും
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page's heading over the sources searched beside the DHT's torrents
 #, machine
 	Also search	മറ്റ് ഉറവിടങ്ങളിലും തിരയുക
 #. checkbox in the Options window
@@ -1218,10 +1237,10 @@
 #, machine
 	At most {mb} MBytes\nin any {hours} hours	പരമാവധി {mb} MBytes\nഓരോ {hours} മണിക്കൂറിലും
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the settings page: the most data the look at the DHT can use in a day at the speed set ({size}: "1.32 GB"), and that it waits on a metered connection or when the data plan's cap is reached (and counts in the data plan)
+#. Search: the settings page: the most data the look for torrents can use in a day at the limits set ({size}: "1.32 GB"); it waits on a metered connection and when the data plan's cap is reached
 #. {size} = a file size such as "4.2 MB" (keep the braces as they are)
 #, machine
-	At most {size} a day. It waits on a metered connection and when the data plan's cap is reached, and counts in the data plan.	ഒരു ദിവസം പരമാവധി {size}. മീറ്റർ ചെയ്ത കണക്ഷനിലും ഡാറ്റാ പ്ലാനിന്റെ പരിധി എത്തുമ്പോഴും ഇത് കാത്തിരിക്കും, കൂടാതെ ഡാറ്റാ പ്ലാനിൽ കണക്കാക്കുകയും ചെയ്യും.
+	At most {size} a day. It waits on a metered connection and when the data plan's cap is reached.	ദിവസത്തിൽ പരമാവധി {size}. മീറ്റേർഡ് കണക്ഷനിലും ഡാറ്റ പ്ലാനിന്റെ പരിധി എത്തുമ്പോഴും ഇത് കാത്തിരിക്കും.
 #. text in network.rs
 #. the download list's Time left column of a download waiting for the data plan's cheap hours; {time} when they start (22:00)
 #. {time} = a time of day (keep the braces as they are)
@@ -1298,7 +1317,7 @@
 #. the Dannex Player's controls, a button's name on hover: goes back 10 seconds ("s" for seconds)
 #, machine
 	Back 10 s	10 സെക്കൻഡ് പിന്നോട്ട്
-#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); button in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. button in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the settings page's button: back to the search and its results
 #, machine
 	Back to search	തിരയലിലേക്ക് മടങ്ങുക
@@ -1540,8 +1559,8 @@
 #. a country's name (where a download's server is)
 #, machine
 	Canada	കാനഡ
-#. button in after.rs; button in the main window; button in the Batch download window; button in categories.rs; text in the Checksum window; button in a dialog box; button in extracting archives (a download's log, the Archive password window); button in the Find window; button in gallerydlg.rs; button in langpick.rs; button in the Add Metalink window (a Metalink's files to download); text in the File missing window (a finished download whose file was deleted or moved); button in the Options window; button in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...); button in a download's progress window; button in refresh.rs; text in remote.rs; button in the Scheduler window; button in the Site grabber window (Tasks → Run site grabber); button in the Subscriptions window (Tasks → Subscriptions...); button in the toolbar and its Customize toolbar window (View → Toolbar); button in the Add torrent window; button in the Download video window; text in the Link grabber window; text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
-#. the Phones view: button: stop sending this to that phone
+#. button in after.rs; message or event log entry in the main window; button in the Batch download window; button in categories.rs; text in the Checksum window; button in a dialog box; button in extracting archives (a download's log, the Archive password window); button in the Find window; button in gallerydlg.rs; button in langpick.rs; button in the Add Metalink window (a Metalink's files to download); text in the File missing window (a finished download whose file was deleted or moved); button in the Options window; button in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...); button in a download's progress window; button in refresh.rs; text in remote.rs; button in the Scheduler window; button in the Site grabber window (Tasks → Run site grabber); button in the Subscriptions window (Tasks → Subscriptions...); button in the toolbar and its Customize toolbar window (View → Toolbar); button in the Add torrent window; button in the Download video window; text in the Link grabber window; text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
+#. the Phones view: button: stop receiving or sending this file
 #. the window of a file coming from a phone: button: stop receiving it (what came is deleted)
 #. button: stop checking for updates
 #. button: stop downloading the update
@@ -1742,6 +1761,10 @@
 #. remote control page (on a phone): what the ".torrent file" button does (screen readers)
 #, machine
 	Choose a .torrent file	.torrent ഫയൽ തിരഞ്ഞെടുക്കുക
+#. text in the Options window
+#. Options → Sites Logins → New login → Cookies: the title of the window that picks a cookies.txt file
+#, machine
+	Choose a cookies.txt file	ഒരു cookies.txt ഫയൽ തിരഞ്ഞെടുക്കുക
 #. text in langpick.rs
 #, machine
 	Choose a language	ഒരു ഭാഷ തിരഞ്ഞെടുക്കുക
@@ -1812,7 +1835,7 @@
 #. The title of Clean Up Temporary Files' answer.
 #, machine
 	Clean Up Temporary Files	താൽക്കാലിക ഫയലുകൾ വൃത്തിയാക്കുക
-#. button in the download list
+#. button in the download list; text in the Options window
 #. verb: clears this filter
 #, machine
 	Clear	മായ്ക്കുക
@@ -2060,10 +2083,22 @@
 #. a country's name (where a download's server is)
 #, machine
 	Cook Islands	കുക്ക് ദ്വീപുകൾ
+#. text in the Options window
+#. Options → Sites Logins → New login → Cookies: label before the box the site's Cookie header is pasted into
+#, machine
+	Cookie header:	കുക്കി ഹെഡർ:
+#. option (radio button) in the Options window
+#. Options → Sites Logins → New login: sign in with the site's cookies (from a cookies.txt file or a pasted Cookie header)
+#, machine
+	Cookies	കുക്കികൾ
 #. group box title in the Options window
 #. Options → Sites Logins: group box title: DDM signs in to video sites with a browser's cookies
 #, machine
 	Cookies for video sites	വീഡിയോ സൈറ്റുകൾക്കായുള്ള കുക്കികൾ
+#. text in the Options window
+#. Options → Sites Logins → New login → Cookies: label before the buttons that import a cookies.txt file (a file name: not translated) and remove its cookies
+#, machine
+	cookies.txt:	cookies.txt ഫയൽ:
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: label of the cookies sent to the site (as a browser sends them: name=value; name2=value2)
 #, machine
@@ -2373,6 +2408,10 @@
 #. the trailing ... means it is still going on: keep it
 #, machine
 	DDM does not answer. Trying again...	DDM പ്രതികരിക്കുന്നില്ല. വീണ്ടും ശ്രമിക്കുന്നു...
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page, what it does: DDM finds torrents on the public BitTorrent DHT and keeps an index of them on this computer; searches look there, so results grow while it is on
+#, machine
+	DDM finds torrents on the public BitTorrent DHT and keeps an index of them on this computer. Searches look there, so there is more to find the longer this is on.	BitTorrent DHT-യിൽ നിന്ന് DDM ടോറന്റുകൾ കണ്ടെത്തുകയും ഈ കമ്പ്യൂട്ടറിൽ അവയുടെ സൂചിക സൂക്ഷിക്കുകയും ചെയ്യുന്നു. തിരയലുകൾ അവിടെ നോക്കുന്നതിനാൽ, ഇത് ഓണായിരിക്കുന്ന സമയം കൂടുന്തോറും കണ്ടെത്താനുള്ളത് കൂടുതലാകും.
 #. text in the Download video window
 #. the Download video window: the browser chosen in Options has no cookies on this computer (not installed, or another profile); {browser} = its name
 #, machine
@@ -2388,7 +2427,7 @@
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the settings page: DDM hosts nothing, shares no index, shows what is on the DHT; downloading is the person's choice and responsibility (some things may be unlawful where they live)
 #, machine
-	DDM hosts nothing and shares nothing: it shows what the DHT has. Some of it may be unlawful to download where you live; what you download is your choice.	DDM ഒന്നും ഹോസ്റ്റ് ചെയ്യുന്നില്ല, ഒന്നും പങ്കിടുന്നുമില്ല: DHT-യിലുള്ളത് അത് കാണിക്കുന്നു. അവയിൽ ചിലത് നിങ്ങൾ താമസിക്കുന്നിടത്ത് ഡൗൺലോഡ് ചെയ്യുന്നത് നിയമവിരുദ്ധമാകാം; എന്ത് ഡൗൺലോഡ് ചെയ്യണം എന്നത് നിങ്ങളുടെ തീരുമാനമാണ്.
+	DDM hosts and shares nothing: it shows what the DHT has. What you download is your choice, and some of it may be unlawful where you live.	DDM ഒന്നും ഹോസ്റ്റ് ചെയ്യുകയോ പങ്കിടുകയോ ചെയ്യുന്നില്ല: DHT-യിലുള്ളത് മാത്രമാണ് കാണിക്കുന്നത്. നിങ്ങൾ ഡൗൺലോഡ് ചെയ്യുന്നത് നിങ്ങളുടെ തിരഞ്ഞെടുപ്പാണ്, അതിൽ ചിലത് നിങ്ങൾ താമസിക്കുന്ന സ്ഥലത്ത് നിയമവിരുദ്ധമായേക്കാം.
 #. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
 #. in Download a post, before DDM has its helper programs (it gets them by itself, in the background)
 #, machine
@@ -2409,10 +2448,6 @@
 #. Search: no DHT node answers: what may help
 #, machine
 	DDM keeps asking. Check that this computer is online; a firewall or the network may block BitTorrent's UDP traffic. The torrents found before can still be searched.	DDM തുടർന്നും ശ്രമിക്കുന്നു. ഈ കമ്പ്യൂട്ടർ ഓൺലൈനിലാണോ എന്ന് പരിശോധിക്കുക; ഫയർവാളോ നെറ്റ്‌വർക്കോ BitTorrent-ന്റെ UDP ട്രാഫിക് തടഞ്ഞേക്കാം. മുമ്പ് കണ്ടെത്തിയ torrent-കളിൽ തിരയാൻ കഴിയും.
-#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the settings page, what it does: DDM reads the public BitTorrent DHT (nodes say which torrents they track, peers give their names and files), keeps what it finds on this computer and searches there
-#, machine
-	DDM looks at the public BitTorrent DHT: its nodes say which torrents they track, and their peers give each one's name and files. DDM keeps what it finds on this computer and searches there.	DDM പൊതു BitTorrent DHT പരിശോധിക്കുന്നു: അതിലെ നോഡുകൾ ഏതെല്ലാം ടോറന്റുകൾ ട്രാക്ക് ചെയ്യുന്നു എന്ന് പറയുന്നു, അവയുടെ പീയറുകൾ ഓരോന്നിന്റെയും പേരും ഫയലുകളും നൽകുന്നു. DDM കണ്ടെത്തുന്നവ ഈ കമ്പ്യൂട്ടറിൽ സൂക്ഷിച്ച് അവിടെ തിരയുന്നു.
 #. text in the Options window
 #. Options → Remote → Pair with DDM: the other computer's DDM asks its person to pair, with this code; {device} = its name
 #, machine
@@ -3035,6 +3070,10 @@
 #. Options → Network adapter: every connection goes out through the chosen adapter, from this address (none goes another way); {ip} its address
 #, machine
 	Every connection goes through it, from {ip}.	ഓരോ കണക്ഷനും {ip} വിലാസത്തിൽ നിന്ന് ഇതിലൂടെ പോകുന്നു.
+#. message or event log entry in the main window
+#. the Phones view: what the list of what the phones sent will hold
+#, machine
+	Every file a phone sends is kept here, newest first.	ഫോണുകൾ അയച്ച എല്ലാ ഫയലുകളും ഇവിടെ പുതിയവ ആദ്യം എന്ന ക്രമത്തിൽ സൂക്ഷിക്കുന്നു.
 #. text in the Options window
 #. Options → Remote → Listen on: the default: each of the computer's private local network addresses (never one the internet reaches)
 #, machine
@@ -3050,6 +3089,10 @@
 #. checkbox in Download video: cut the part exactly at the times typed (the pictures around the cuts are made again: slower) instead of at the nearest keyframe
 #, machine
 	Exact cut (slower)	കൃത്യമായ കട്ട് (മന്ദഗതി)
+#. text in the Options window
+#. Options → Sites Logins → New login: the tooltip of the site box
+#, machine
+	example.com, or a folder of it: example.com/members. Cookies go to its subdomains too.	example.com, അല്ലെങ്കിൽ അതിന്റെ ഒരു ഫോൾഡർ: example.com/members. കുക്കികൾ അതിന്റെ സബ്ഡൊമെയ്‌നുകളിലേക്കും പോകും.
 #. text in the Options window
 #. label before an example date and time written the chosen way
 #, machine
@@ -3073,6 +3116,10 @@
 #. Options → Accounts: a note that the debrid services' support (Real-Debrid, AllDebrid, Premiumize) is new and not yet tried with real paid accounts
 #, machine
 	Experimental: built from the services' public API documentation, not yet confirmed with real accounts.	പരീക്ഷണാത്മകം: സേവനങ്ങളുടെ പൊതു API ഡോക്യുമെന്റേഷനിൽ നിന്ന് നിർമ്മിച്ചത്, യഥാർത്ഥ അക്കൗണ്ടുകൾ ഉപയോഗിച്ച് ഇതുവരെ സ്ഥിരീകരിച്ചിട്ടില്ല.
+#. text in the Options window
+#. Options → Sites Logins: the list's Password column for a site whose cookies have all expired
+#, machine
+	Expired	കാലഹരണപ്പെട്ടു
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: before the choice of which sites' pages are explored
 #, machine
@@ -3435,6 +3482,10 @@
 #. a subscription's settings: which of a YouTube channel's lists are followed (Videos, Shorts, Live)
 #, machine
 	Follow:	പിന്തുടരുക:
+#. text in the Options window
+#. Options → Sites Logins → New login: the tooltip of the Cookies choice
+#, machine
+	For a site you're signed in to in your browser: its cookies, from a cookies.txt file or its Cookie header. Sent only to this site.	ബ്രൗസറിൽ നിങ്ങൾ സൈൻ ഇൻ ചെയ്തിട്ടുള്ള സൈറ്റിനായി: അതിന്റെ കുക്കികൾ, cookies.txt ഫയലിൽ നിന്നോ Cookie header-ൽ നിന്നോ. ഈ സൈറ്റിലേക്ക് മാത്രം അയയ്ക്കും.
 #. text in the Batch download window
 #. {address} = an example web address with a * in the file name
 #, machine
@@ -3451,6 +3502,10 @@
 #. Torrent settings, under the switch that makes DDM open magnet links and .torrent files (Windows)
 #, machine
 	For your Windows account. Where another app was chosen in Windows' settings, Default apps opens on DDM.	നിങ്ങളുടെ Windows അക്കൗണ്ടിന്. Windows-ന്റെ ക്രമീകരണങ്ങളിൽ മറ്റൊരു ആപ്പ് തിരഞ്ഞെടുത്തിട്ടുണ്ടെങ്കിൽ, സ്ഥിരസ്ഥിത ആപ്പുകൾ DDM-ൽ തുറക്കും.
+#. message or event log entry in the main window
+#. the Phones view: tooltip of the small × button: forget this file in the list of what the phones sent (the file stays on the disk)
+#, machine
+	Forget	മറക്കുക
 #. text in the Statistics window (Downloads → Statistics)
 #. Statistics → Reset...: the question asked first (the downloads stay in the list)
 #, machine
@@ -3603,6 +3658,10 @@
 #. a connection's state when it receives from another computer's DDM on the home network (LAN Boost): {device} = that computer's name
 #, machine
 	From {device}	{device} ൽ നിന്ന്
+#. text in standard windows
+#. a number box's tip while what is typed is out of its range (or a key that isn't a digit was typed): {min} and {max} the smallest and largest numbers it takes
+#, machine
+	From {min} to {max}	{min} മുതൽ {max} വരെ
 #. text in a download's progress window
 #. progress window, connections table header: the download comes from this many servers at once ({n}: 2 or more)
 #. {n} = a number (keep the braces as they are)
@@ -3693,6 +3752,11 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 	Getting the file list from peers...  {n} s	പിയറുകളിൽ നിന്ന് ഫയൽ ലിസ്റ്റ് നേടുന്നു... {n} സെ
+#. text in a download's progress window; text in the Download video window
+#. a video's status before its first connection: its address is asked
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Getting the video's address...	വീഡിയോയുടെ വിലാസം ലഭിക്കുന്നു...
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the details pane while the whole list of a torrent's files comes from its peers (the index keeps only its first files)
 #. the trailing ... means it is still going on: keep it
@@ -3951,7 +4015,7 @@
 #. theme picker button: picks a theme file (or a Base16 or pywal colour scheme) and uses it
 #, machine
 	Import a theme…	ഒരു തീം ഇറക്കുമതി ചെയ്യുക…
-#. button in the Options window
+#. button in the Options window; text in the Options window
 #. the trailing ... means it opens a window: keep it
 #, machine
 	Import...	ഇംപോർട്ട് ചെയ്യുക...
@@ -3988,6 +4052,10 @@
 #. a spin box's arrow, for screen readers: one more
 #, machine
 	Increase	വർദ്ധിപ്പിക്കുക
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page's card heading: the index of torrents kept on this computer
+#, machine
+	Index	സൂചിക
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -4351,7 +4419,8 @@
 #. a country's name (where a download's server is)
 #, machine
 	Kazakhstan	കസാഖ്സ്ഥാൻ
-#. text in a dialog box; text in a download's progress window; text in the Add torrent window
+#. text in a dialog box; text in a download's progress window; text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. unit after a number box: kilobytes per second
 #, machine
 	KBytes/sec	KBytes/സെക്കൻഡ്
 #. option (radio button) in the Scheduler window
@@ -4369,10 +4438,6 @@
 #. checkbox in the Add torrent window
 #, machine
 	Keep sharing torrents after they finish	ടോറന്റുകൾ പൂർത്തിയായ ശേഷവും പങ്കിടൽ തുടരുക
-#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the settings page: the most room the index takes on the disk, in MB (a number box follows)
-#, machine
-	Keep the index under (MB):	സൂചിക ഇതിൽ കൂടുതൽ എടുക്കരുത് (MB):
 #. checkbox in the Subscriptions window (Tasks → Subscriptions...)
 #. a subscription's settings: "Keep the last [10]" files, older ones deleted
 #, machine
@@ -4623,6 +4688,10 @@
 #. Torrent settings: an upload speed limit for all torrents together, followed by a box with the speed and "KBytes/sec"
 #, machine
 	Limit uploading for all torrents to	എല്ലാ ടോറന്റുകൾക്കുമുള്ള അപ്‌ലോഡിംഗ് ഇതിലേക്ക് പരിമിതപ്പെടുത്തുക
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page's card heading: how much of the connection the look for torrents may use, and when
+#, machine
+	Limits	പരിധികൾ
 #. text in the theme picker (View → Theme → Choose a theme...)
 #. theme picker: the toolbar's icons as thin coloured lines
 #, machine
@@ -4929,7 +4998,7 @@
 #. a country's name (where a download's server is)
 #, machine
 	Mayotte	മയോട്ടെ
-#. text in the Options window; text in the Scheduler window
+#. text in the Options window; text in the Scheduler window; text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. unit after a number box: megabytes
 #, machine
 	MB	എംബി
@@ -5410,6 +5479,10 @@
 #, machine
 	No local network now: it starts when the computer joins one.	ഇപ്പോൾ പ്രാദേശിക നെറ്റ്‌വർക്കില്ല: കമ്പ്യൂട്ടർ ഒന്നിൽ ചേരുമ്പോൾ ഇത് ആരംഭിക്കുന്നു.
 #. message or event log entry in the main window
+#. the Phones view: a file the phones sent is no longer on the disk (deleted or moved)
+#, machine
+	No longer on the disk	ഡിസ്കിൽ ഇനി ഇല്ല
+#. message or event log entry in the main window
 #. event log entry: the person cancelled Refresh download address's wait for a new link
 #, machine
 	No longer waiting for a new address	പുതിയ വിലാസത്തിനായുള്ള കാത്തിരിപ്പ് അവസാനിപ്പിച്ചു
@@ -5447,10 +5520,9 @@
 #, machine
 	no permission to change {folder}	{folder} മാറ്റാൻ അനുമതിയില്ല
 #. message or event log entry in the main window
-#. the Phones view: no phone is paired yet ("Pair a phone..." is the node's right-click command, and Options → Remote's)
-#. the trailing ... means it is still going on: keep it
+#. the Phones view: no phone is paired yet (the card's title)
 #, machine
-	No phone is paired: right-click Phones, Pair a phone...	ഫോൺ ജോടിയാക്കിയിട്ടില്ല: ഫോണുകളിൽ റൈറ്റ്-ക്ലിക്ക് ചെയ്ത്, ഫോൺ ജോടിയാക്കുക...
+	No phone is paired	ഫോൺ ഇതുവരെ ജോടിയാക്കിയിട്ടില്ല
 #. text in the Options window
 #, machine
 	No proxy	പ്രോക്സി ഇല്ല
@@ -5503,7 +5575,7 @@
 #. Find subtitles: the download has no video file to find subtitles for
 #, machine
 	No video in it.	ഇതിൽ വീഡിയോ ഇല്ല.
-#. text in the Download video window
+#. text in the Download video window; text in videolookup.rs
 #, machine
 	No video this can download on that page	ഈ പേജിൽ ഡൗൺലോഡ് ചെയ്യാൻ കഴിയുന്ന വീഡിയോകളൊന്നും ലഭ്യമല്ല
 #. message or event log entry in the main window
@@ -5518,6 +5590,10 @@
 #. Add Metalink, the Check column: no hash to check the file with
 #, machine
 	none	ഒന്നുമില്ല
+#. text in the Options window
+#. Options → Sites Logins → New login → Cookies: the file picked has cookies, none of them for the site typed above
+#, machine
+	None of this file's cookies are for this site.	ഈ ഫയലിലെ കുക്കികളിൽ ഒന്നും മുകളിൽ നൽകിയ സൈറ്റിനുള്ളതല്ല.
 #. text in the Download video window
 #. in the Subtitles list of Download video: the video has no subtitles
 #, machine
@@ -5731,13 +5807,17 @@
 #, machine
 	Nothing holds it back	ഒന്നും തടയുന്നില്ല
 #. message or event log entry in the main window
-#. the Phones view: nothing is coming from a phone (how to send: DDM's phone app's Send to computer)
+#. the Phones view: nothing is coming from a phone (the card's title)
 #, machine
-	Nothing is coming now. On the phone, share a file to DDM, or use Send to computer in DDM's app.	ഇപ്പോൾ ഒന്നും വരുന്നില്ല. ഫോണിൽ ഒരു ഫയൽ DDM-ലേക്ക് പങ്കിടുക, അല്ലെങ്കിൽ DDM ആപ്പിലെ കമ്പ്യൂട്ടറിലേക്ക് അയയ്ക്കുക ഉപയോഗിക്കുക.
+	Nothing is coming now	ഇപ്പോൾ ഒന്നും വരുന്നില്ല
 #. text in library.rs
 #. Library: title when no file matches the filter and the words searched
 #, machine
 	Nothing matches	ഒന്നും പൊരുത്തപ്പെടുന്നില്ല
+#. message or event log entry in the main window
+#. the Phones view: nothing was sent to a phone (the card's title)
+#, machine
+	Nothing sent to a phone yet	ഇതുവരെ ഫോണിലേക്ക് ഒന്നും അയച്ചിട്ടില്ല
 #. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
 #. in Download a post: neither a photo nor a video can be downloaded from it (why is said below)
 #, machine
@@ -5768,10 +5848,6 @@
 #. Options → Remote → Files and reach: nothing was sent to a phone (how to: a download's right-click, Send to)
 #, machine
 	Nothing yet: right-click a download, Send to, or send a file here.	ഇതുവരെ ഒന്നും അയച്ചിട്ടില്ല: ഒരു ഡൗൺലോഡിൽ വലത് ക്ലിക്ക് ചെയ്ത് അയയ്ക്കുക തിരഞ്ഞെടുക്കുക, അല്ലെങ്കിൽ ഇവിടെ ഒരു ഫയൽ അയയ്ക്കുക.
-#. message or event log entry in the main window
-#. the Phones view: nothing was sent to a phone (how to: a download's right-click, Send to, or Send files... above)
-#, machine
-	Nothing yet: right-click a download, Send to, or Send files... above.	ഇതുവരെ ഒന്നുമില്ല: ഒരു ഡൗൺലോഡിൽ റൈറ്റ്-ക്ലിക്ക് ചെയ്ത്, അയയ്ക്കുക, അല്ലെങ്കിൽ മുകളിലെ ഫയലുകൾ അയയ്ക്കുക... ഉപയോഗിക്കുക.
 #. checkbox in the Subscriptions window (Tasks → Subscriptions...)
 #. Subscriptions window: checkbox, a notification when new items arrive
 #, machine
@@ -5791,6 +5867,10 @@
 #. Speed Limiter settings, under "Leave room for other apps": another app needs the line now; {speed} DDM's total speed meanwhile, {ms} the line's delay above its quickest
 #, machine
 	Now: another app needs the line (+{ms} ms), downloads at {speed}	ഇപ്പോൾ: മറ്റൊരു ആപ്പിന് ലൈൻ ആവശ്യമാണ് (+{ms} മി.സെ.), {speed} വേഗത്തിൽ ഡൗൺലോഡ് ചെയ്യുന്നു
+#. text in Torrent settings (which program opens .torrent files and magnet links)
+#. Options → eD2k: the app that opens eD2k links now; {app} is its name ("eMule", "no app")
+#, machine
+	Now: eD2k links open with {app}.	ഇപ്പോൾ: eD2k ലിങ്കുകൾ {app} ഉപയോഗിച്ച് തുറക്കും.
 #. text in a dialog box
 #. Speed Limiter settings, under "Leave room for other apps": the line is free, DDM takes everything; {ms} its delay above its quickest
 #, machine
@@ -5821,7 +5901,7 @@
 #, machine
 	Off: a finished torrent stops, like any download.	ഓഫ്: പൂർത്തിയാക്കിയ ടോറന്റ്, ഏതൊരു ഡൗൺലോഡ് പോലെയും നിർത്തുന്നു.
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the settings page, beside the switch: looking for torrents is off
+#. Search: the settings page: looking for torrents is off
 #, machine
 	Off: nothing is asked of the network.	ഓഫ്: നെറ്റ്‌വർക്കിനോട് ഒന്നും ആവശ്യപ്പെടുന്നില്ല.
 #. text in the Options window
@@ -5879,10 +5959,14 @@
 #. Options → Remote → Pair a device: how to pair
 #, machine
 	On the phone, scan this code with the camera, or open the address and enter the code.	ഫോണിൽ, ക്യാമറ ഉപയോഗിച്ച് ഈ കോഡ് സ്കാൻ ചെയ്യുക, അല്ലെങ്കിൽ വിലാസം തുറന്ന് കോഡ് നൽകുക.
+#. message or event log entry in the main window
+#. the Phones view: how to send a file from the phone (DDM's phone app's Send to computer)
+#, machine
+	On the phone, share a file to DDM, or use Send to computer in DDM's app.	ഫോണിൽ, ഒരു ഫയൽ DDM-ലേക്ക് പങ്കിടുക, അല്ലെങ്കിൽ DDM-ന്റെ ആപ്പിലെ Send to computer ഉപയോഗിക്കുക.
 #. text in the Options window
 #. Options → Sites Logins → Cookies for video sites, a Chrome-like browser chosen on Windows
 #, machine
-	On Windows, Chrome, Edge and Brave may lock their cookies. Firefox works.	Windows-ൽ, Chrome, Edge, Brave എന്നിവ അവയുടെ കുക്കികൾ ലോക്ക് ചെയ്തേക്കാം. Firefox പ്രവർത്തിക്കും.
+	On Windows, Chrome, Edge and Brave may lock their cookies. Firefox works, or add a site's cookies above.	Windows-ൽ Chrome, Edge, Brave എന്നിവ അവയുടെ കുക്കികൾ പൂട്ടിയേക്കാം. Firefox പ്രവർത്തിക്കും, അല്ലെങ്കിൽ മുകളിൽ ഒരു സൈറ്റിന്റെ കുക്കികൾ ചേർക്കുക.
 #. text in the Options window
 #. Options → Remote → aria2 programs → Status: on; {address} = where it listens (127.0.0.1:6800)
 #, machine
@@ -5973,7 +6057,8 @@
 #. checkbox in a dialog box
 #, machine
 	Only while I'm using the computer	ഞാൻ കമ്പ്യൂട്ടർ ഉപയോഗിക്കുമ്പോൾ മാത്രം
-#. button in a dialog box; text in a dialog box; button in a download's Properties window; button in a torrent's Torrent files window (the list's right-click, Torrent → Files...)
+#. message or event log entry in the main window; button in a dialog box; text in a dialog box; button in a download's Properties window; button in a torrent's Torrent files window (the list's right-click, Torrent → Files...)
+#. the Phones view: button: open the file
 #. verb: opens the downloaded file
 #. title of the message when a downloaded file can't be opened
 #. the window of a file from a phone: button: open the file
@@ -6175,6 +6260,15 @@
 #. the trailing ... means it opens a window: keep it
 #, machine
 	Pair a device...	ഒരു ഉപകരണം ജോടിയാക്കുക...
+#. button in the main window
+#. the Phones view: button: opens Options → Remote's pairing window (as the Phones node's right-click command)
+#. the trailing ... means it opens a window: keep it
+#, machine
+	Pair a phone...	ഫോൺ ജോടിയാക്കുക...
+#. message or event log entry in the main window
+#. the Phones view: how to pair a phone (once, with the phone app, which scans the code the pairing window shows)
+#, machine
+	Pair it once with DDM's app on the phone: it scans a code shown here.	DDM-ന്റെ ഫോൺ ആപ്പ് ഉപയോഗിച്ച് ഒരിക്കൽ ജോടിയാക്കുക: ഇവിടെ കാണിക്കുന്ന കോഡ് അത് സ്കാൻ ചെയ്യും.
 #. text in a dialog box
 #. the pairing prompt: compare the code below with the one the other computer shows; {device} = its name
 #, machine
@@ -6242,7 +6336,8 @@
 #. \\n starts a new line: break lines where they fit the translation
 #, machine
 	Part files stay here until their downloads complete. On another drive\nthan a download's folder, its file is then copied over. DDM removes\nleftovers by itself. Empty it for DDM's own temporary folder again.	ഭാഗ ഫയലുകൾ ഡൗൺലോഡ് പൂർത്തിയാകുന്നതുവരെ ഇവിടെ നിലനിൽക്കും. ഡൗൺലോഡ് ഫോൾഡറിനേക്കാൾ മറ്റൊരു ഡ്രൈവിലാണെങ്കിൽ, ഫയൽ പിന്നീട് അവിടേക്ക് പകർത്തും.\nDDM ശേഷിച്ച ഫയലുകൾ സ്വയം നീക്കം ചെയ്യുന്നു. DDM-ന്റെ സ്വന്തം താൽക്കാലിക ഫോൾഡറിലേക്ക് മടങ്ങാൻ ഇത് വീണ്ടും ശൂന്യമാക്കുക.
-#. text in the Batch download window; text in a dialog box; text in the Options window; label in the Options window; text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
+#. text in the Batch download window; text in a dialog box; option (radio button) in the Options window; text in the Options window; label in the Options window; text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
+#. Options → Sites Logins → New login: sign in with a user name and password
 #. OpenSubtitles window: label of the box for the person's OpenSubtitles password
 #, machine
 	Password	പാസ്‌വേഡ്
@@ -6691,7 +6786,7 @@
 #. event log entry: Refresh download address began: DDM looks for a new link to the file (on the page it came from first)
 #, machine
 	Refresh download address: looking for a new address	ഡൗൺലോഡ് വിലാസം പുതുക്കുക: പുതിയ വിലാസം തിരയുന്നു
-#. button in the main window; button in a dialog box
+#. message or event log entry in the main window; button in a dialog box
 #. the question before taking a file from a phone: button: refuse the file (the phone is told)
 #, machine
 	Refuse	നിരസിക്കുക
@@ -6850,6 +6945,10 @@
 #. {error} = an error message (keep the braces as they are)
 #, machine
 	Retrying: {error}	വീണ്ടും ശ്രമിക്കുന്നു: {error}
+#. message or event log entry in the main window
+#. the Phones view: how to send to a phone (a download's right-click, Send to, or Send files... above)
+#, machine
+	Right-click a download and choose Send to, or use Send files... above.	ഒരു ഡൗൺലോഡിൽ റൈറ്റ്-ക്ലിക്ക് ചെയ്ത് Send to തിരഞ്ഞെടുക്കുക, അല്ലെങ്കിൽ മുകളിലെ Send files... ഉപയോഗിക്കുക.
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -6857,6 +6956,10 @@
 #. text in the Add torrent window
 #, machine
 	Romanian	റൊമാനിയൻ
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page: about how many more torrents fit in the index ({more}: "700,000"); when it is full, dead and stale torrents make room first
+#, machine
+	Room for about {more} more. When it is full, dead and stale torrents go first.	ഏകദേശം {more} കൂടി ഇടം. നിറഞ്ഞാൽ, നിർജീവവും പഴയതുമായ ടോറന്റുകൾ ആദ്യം മാറ്റപ്പെടും.
 #. window title in rssdlg.rs
 #, machine
 	RSS feeds	RSS ഫീഡുകൾ
@@ -6987,7 +7090,8 @@
 #. label before the folder the torrent is saved in
 #, machine
 	Saved in	സംരക്ഷിച്ച സ്ഥലം
-#. text in phones.rs
+#. message or event log entry in the main window; text in phones.rs
+#. the Phones view: where a file a phone sent was saved; {folder} = the name of the folder it is in
 #. a file from a phone is saved; {folder} = the name of the folder it is in
 #, machine
 	Saved in {folder}	{folder} എന്നതിൽ സംരക്ഷിച്ചു
@@ -7124,7 +7228,7 @@
 #. the trailing ... means it opens a window: keep it
 #, machine
 	Send a folder...	ഒരു ഫോൾഡർ അയയ്ക്കുക...
-#. button in the main window; button in the Options window
+#. message or event log entry in the main window; button in the Options window
 #. the Phones view: button: send this again (it failed on the phone, or ran out)
 #. Options → Remote → Files and reach: button: send this again (it failed on the phone)
 #, machine
@@ -7133,6 +7237,10 @@
 #. before sending to a phone that isn't reachable: button: send it all the same (it waits for the phone)
 #, machine
 	Send anyway	എന്നിട്ടും അയയ്ക്കുക
+#. message or event log entry in the main window
+#. the Phones view: button: send this file back to the phone it came from (or to another, after it changed)
+#, machine
+	Send back	തിരികെ അയയ്ക്കുക
 #. button in the main window
 #. the Phones view: button: choose files to send to the phone chosen beside it
 #. the trailing ... means it opens a window: keep it
@@ -7364,7 +7472,8 @@
 #. Search: the button that clears the type, size and date filters
 #, machine
 	Show everything	എല്ലാം കാണിക്കുക
-#. button in a dialog box
+#. message or event log entry in the main window; button in a dialog box
+#. the Phones view: button: show the file selected in its folder
 #. the window of a file from a phone: button: show the file selected in its folder
 #, machine
 	Show in folder	ഫോൾഡറിൽ കാണിക്കുക
@@ -7459,6 +7568,7 @@
 #, machine
 	Site/path	സൈറ്റ്/പാത
 #. text in the Options window
+#. label before a web address (site and folder)
 #, machine
 	Site/path:	സൈറ്റ്/പാത:
 #. text in the Options window
@@ -7474,6 +7584,10 @@
 #. column title: the file's size
 #, machine
 	Size	വലുപ്പം
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page: the most room the index takes on the disk (a number box follows, in MB)
+#, machine
+	Size limit	വലുപ്പ പരിധി
 #. text in the Download video window
 #, machine
 	size unknown	വലുപ്പം അജ്ഞാതം
@@ -7630,6 +7744,10 @@
 #. the Dannex Player's controls, the playback speed's name on hover (1×, 1.5×, 2×...)
 #, machine
 	Speed	വേഗത
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page: the most of the connection the look for torrents uses (a number box follows, in KB/s)
+#, machine
+	Speed limit	വേഗത പരിധി
 #. checkbox in the Options window; text in a download's progress window; text in the tray icon's menu
 #. tab title: the tool that limits the download speed
 #, machine
@@ -7736,10 +7854,11 @@
 #. window title in the Statistics window (Downloads → Statistics)
 #, machine
 	Statistics	സ്ഥിതിവിവരക്കണക്കുകൾ
-#. group box title in the Options window; text in a download's progress window; text in the Scheduler window
+#. group box title in the Options window; text in a download's progress window; text in the Scheduler window; text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. noun: label before the download's state
 #. column title in a torrent's Trackers tab: whether the tracker answers, or why not
 #. column title: the download's state
+#. Search: the settings page's card heading: what the look for torrents is doing now, and its switch
 #, machine
 	Status	നില
 #. text in a download's Properties window
@@ -7977,7 +8096,7 @@
 #. Options → eD2k check box: take connections from other eD2k clients (a "high ID": more clients can be downloaded from)
 #, machine
 	Take incoming connections (high ID)	ഇൻകമിംഗ് കണക്ഷനുകൾ സ്വീകരിക്കുക (ഹൈ ഐഡി)
-#. button in the main window; button in a dialog box
+#. message or event log entry in the main window; button in a dialog box
 #. the question before taking a file from a phone: button: take the file
 #, machine
 	Take it	സ്വീകരിക്കുക
@@ -8064,6 +8183,14 @@
 #. Download File Info: why Preview is greyed when the address didn't answer
 #, machine
 	The address didn't answer	വിലാസം പ്രതികരിച്ചില്ല
+#. text in errors.rs
+#. a download's error, rarely seen: its address answered with a video stream's playlist instead of a file; DDM then downloads it as a video by itself
+#, machine
+	the address is a video stream's playlist, not a file	വിലാസം ഒരു വീഡിയോ സ്ട്രീമിന്റെ പ്ലേലിസ്റ്റാണ്, ഫയലല്ല
+#. message or event log entry in the main window
+#. event log entry: the download's address answered with a video stream's playlist instead of a file, so DDM downloads it as a video by itself
+#, machine
+	The address is a video stream: downloading it as a video	വിലാസം ഒരു വീഡിയോ സ്ട്രീമാണ്: ഇത് ഒരു വീഡിയോ ആയി ഡൗൺലോഡ് ചെയ്യുന്നു.
 #. text in a download's Properties window
 #, machine
 	The address must be an http(s) or ftp(s) address	വിലാസം ഒരു http(s) അല്ലെങ്കിൽ ftp(s) വിലാസമായിരിക്കണം
@@ -8129,6 +8256,14 @@
 #. tooltip on the Scheduler's "Wake the computer to run this queue"
 #, machine
 	The computer is woken a minute before the start time and kept awake while the queue runs. Dannex Download Manager has to be running (it can wait in the notification area).	ആരംഭിക്കുന്നതിന് ഒരു മിനിറ്റ് മുമ്പ് കമ്പ്യൂട്ടർ ഉണർത്തുകയും ക്യൂ പ്രവർത്തിക്കുമ്പോൾ ഉണർന്നിരിക്കുകയും ചെയ്യും. Dannex Download Manager പ്രവർത്തിച്ചുകൊണ്ടിരിക്കണം (അത് നോട്ടിഫിക്കേഷൻ ഏരിയയിൽ കാത്തിരിക്കാം).
+#. text in crashui.rs
+#. crash report window: DDM stopped or failed because the computer was out of memory
+#, machine
+	The computer was out of memory, so DDM couldn't get the memory it needed. Most likely not a bug in DDM; closing other programs helps. A report was saved; nothing is sent by itself: Send opens the report form in your browser, filled in, for you to check.	കമ്പ്യൂട്ടറിൽ മെമ്മറി കുറവായതിനാൽ DDM-ന് ആവശ്യമായ മെമ്മറി ലഭിച്ചില്ല. മിക്കവാറും ഇത് DDM-ലെ പിശകല്ല; മറ്റ് പ്രോഗ്രാമുകൾ അടയ്ക്കുന്നത് സഹായിക്കും. ഒരു റിപ്പോർട്ട് സംരക്ഷിച്ചു; സ്വയം ഒന്നും അയയ്ക്കില്ല: Send ബട്ടൺ നിങ്ങളുടെ ബ്രൗസറിൽ റിപ്പോർട്ട് ഫോം തുറക്കും, പരിശോധിക്കാനായി നിറച്ച നിലയിൽ.
+#. text in crashui.rs
+#. crash report window: DDM froze because the computer was short of memory (it kept moving memory to the disk and back)
+#, machine
+	The computer was short of memory: it kept moving programs' memory to the disk and back, and DDM waited on that. Most likely not a bug in DDM; closing other programs helps. A report was saved; nothing is sent by itself: Send opens the report form in your browser, filled in, for you to check.	കമ്പ്യൂട്ടറിൽ മെമ്മറി കുറവായിരുന്നു: പ്രോഗ്രാമുകളുടെ മെമ്മറി ഡിസ്കിലേക്കും തിരികെയും മാറ്റിക്കൊണ്ടിരുന്നു, DDM അത് കാത്തിരുന്നു. മിക്കവാറും ഇത് DDM-ലെ പിശകല്ല; മറ്റ് പ്രോഗ്രാമുകൾ അടയ്ക്കുന്നത് സഹായിക്കും. ഒരു റിപ്പോർട്ട് സംരക്ഷിച്ചു; സ്വയം ഒന്നും അയയ്ക്കില്ല: Send ബട്ടൺ നിങ്ങളുടെ ബ്രൗസറിൽ റിപ്പോർട്ട് ഫോം തുറക്കും, പരിശോധിക്കാനായി നിറച്ച നിലയിൽ.
 #. text in the Scheduler window
 #. the Scheduler, under "Wake the computer to run this queue": when it will happen; {date} = e.g. 06/11/2026, {time} = e.g. 22:59:00
 #. {time} = a time of day (keep the braces as they are)
@@ -8296,15 +8431,6 @@
 #. Search: why nothing matched: the index holds only what DDM has found so far ({torrents}: "12,345 torrents"); the DHT can't be asked for words
 #, machine
 	The index holds {torrents} found so far; the DHT can't be asked for words, so a search finds only what DDM has seen.	സൂചികയിൽ ഇതുവരെ കണ്ടെത്തിയ {torrents} ഉണ്ട്; DHT-യോട് വാക്കുകൾ ചോദിക്കാനാകില്ല, അതിനാൽ DDM കണ്ടതുമാത്രമേ തിരയലിൽ ലഭിക്കൂ.
-#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the settings page: what the index on this computer holds and the room left: {torrents} ("12,345 torrents"), {size} its room on the disk ("35.20 MB"), {max} its most ("256 MB"), {more} about how many more fit ("700,000")
-#. {size} = a file size such as "4.2 MB" (keep the braces as they are)
-#, machine
-	The index holds {torrents} in {size} of {max}: room for about {more} more. When it is full, dead and stale torrents make room first.	സൂചികയിൽ {size} / {max} സ്ഥലത്ത് {torrents} ഉണ്ട്; ഏകദേശം {more} കൂടി ചേർക്കാം. നിറയുമ്പോൾ പ്രവർത്തനരഹിതവും പഴയതുമായ ടോറന്റുകൾ ആദ്യം ഒഴിവാക്കും.
-#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the settings page, what to expect: the index starts empty and grows while it is on (a few hundred torrents an hour on a slow line); the DHT can't be asked for words, only for torrents by their hash
-#, machine
-	The index starts empty and grows while this is on: a few hundred torrents an hour on a slow line, more on a fast one. The DHT can't be asked for words, only for a torrent by its hash, so a search finds what DDM has seen so far.	ഇത് ഓണായിരിക്കുമ്പോൾ ഇൻഡക്സ് ശൂന്യമായി തുടങ്ങി വളരുന്നു: വേഗത കുറഞ്ഞ ലൈനിൽ മണിക്കൂറിൽ കുറച്ച് നൂറ് ടോറന്റുകൾ, വേഗമുള്ളതിൽ കൂടുതൽ. DHT-യോട് വാക്കുകൾ ചോദിക്കാനാവില്ല, ഹാഷ് വഴി മാത്രമേ ടോറന്റ് ചോദിക്കാനാവൂ, അതിനാൽ തിരയൽ DDM ഇതുവരെ കണ്ടതിനെ മാത്രമേ കണ്ടെത്തൂ.
 #. checkbox in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the settings page's checkbox: the Internet Archive's public search is asked too (films, music, books and programs there, all with torrents)
 #, machine
@@ -8789,6 +8915,10 @@
 #. {error} = an error message (keep the braces as they are)
 #, machine
 	This file can't be used as a theme: {error}	ഈ ഫയൽ ഒരു തീമായി ഉപയോഗിക്കാൻ കഴിയില്ല: {error}
+#. text in the Options window
+#. Options → Sites Logins → New login → Cookies: the file picked holds no cookie
+#, machine
+	This file has no cookies.	ഈ ഫയലിൽ കുക്കികളൊന്നുമില്ല.
 #. text in after.rs
 #. why a file couldn't be converted to an MP4 video: it holds no picture (a sound file)
 #, machine
@@ -9438,6 +9568,10 @@
 #. tooltip of Link grabber's Tick none button
 #, machine
 	Untick every link shown (Ctrl+Shift+A)	കാണിക്കുന്ന എല്ലാ ലിങ്കുകളുടെയും ടിക്ക് നീക്കുക (Ctrl+Shift+A)
+#. text in the Options window
+#. Options → Sites Logins → New login → Cookies: after the number of cookies: the last day one of them is good for
+#, machine
+	until {date}	{date} വരെ
 #. button in the Options window; text in a download's progress window
 #. button (short): move the account up the list (accounts are asked in the list's order)
 #. column title in a torrent's Peers tab: how fast data goes to the peer
@@ -9447,16 +9581,6 @@
 #. a quality in Download video for a whole playlist: each video at this height or the nearest below; {height} is a number (1080)
 #, machine
 	Up to {height}p	{height}p വരെ
-#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: status line: the search's share of the connection; {rate} "16 KB/s"
-#. {rate} = a speed such as "1.2 MB/sec" (keep the braces as they are)
-#, machine
-	up to {rate}	{rate} വരെ
-#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: status line: the search's share of the connection grew while no download runs; {rate} "64 KB/s"
-#. {rate} = a speed such as "1.2 MB/sec" (keep the braces as they are)
-#, machine
-	up to {rate} while the line is idle	ലൈൻ ഒഴിവായിരിക്കുമ്പോൾ {rate} വരെ
 #. text in the Subscriptions window (Tasks → Subscriptions...)
 #. Subscriptions window, State column: a live stream not over, or a premiere to come
 #, machine
@@ -9501,10 +9625,6 @@
 #. the trailing ... means it opens a window: keep it
 #, machine
 	Use another program...	മറ്റൊരു പ്രോഗ്രാം ഉപയോഗിക്കുക...
-#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the settings page: the most of the connection the look at the DHT uses, in KB/s (a number box follows)
-#, machine
-	Use at most this much of the connection (KB/s):	കണക്ഷന്റെ പരമാവധി ഇത്രയും ഉപയോഗിക്കുക (KB/s):
 #. button in helpers.rs
 #. Video helpers: button: go back to the copy DDM downloads and checks itself
 #, machine
@@ -9601,6 +9721,7 @@
 #, machine
 	User-Agent for downloads you add yourself:	നിങ്ങൾ സ്വയം ചേർക്കുന്ന ഡൗൺലോഡുകൾക്കുള്ള User-Agent:
 #. text in the Options window
+#. noun: label before the user name
 #, machine
 	User:	ഉപയോക്താവ്:
 #. text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
@@ -9611,6 +9732,16 @@
 #. OpenSubtitles window: under the username and password boxes: they may stay empty (the key alone works, with fewer downloads a day)
 #, machine
 	Username and password are optional.	ഉപയോക്തൃനാമവും പാസ്‌വേഡും ഓപ്ഷണലാണ്.
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: what the look for torrents uses of the connection now ({rate} "24 KB/s") of the share set in its settings ({share} "1.0 MB/s")
+#. {rate} = a speed such as "1.2 MB/sec" (keep the braces as they are)
+#, machine
+	Using {rate} of {share}	{share} ന്റെ {rate} ഉപയോഗിക്കുന്നു
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: what the look for torrents uses of the connection now ({rate} "24 KB/s") of its share, grown while no download runs ({share} "4.0 MB/s")
+#. {rate} = a speed such as "1.2 MB/sec" (keep the braces as they are)
+#, machine
+	Using {rate} of {share} while the line is idle	വരി ഒഴിവായിരിക്കുമ്പോൾ {share} ന്റെ {rate} ഉപയോഗിക്കുന്നു
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -10149,6 +10280,10 @@
 #. {version} = a version number (keep the braces as they are)
 #, machine
 	Your own program: {path} ({version})	നിങ്ങളുടെ സ്വന്തം പ്രോഗ്രാം: {path} ({version})
+#. text in the Options window
+#. Options → Sites Logins → New login → Cookies: a note before any cookie is given
+#, machine
+	Your own sign-in, sent only to this site.	നിങ്ങളുടെ സ്വന്തം സൈൻ-ഇൻ, ഈ സൈറ്റിലേക്ക് മാത്രം അയയ്ക്കുന്നു.
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the settings page: how to add a Torznab indexer the person runs (Jackett's "Copy Torznab Feed", Prowlarr's feed address) with its API key
 #, machine
@@ -10372,10 +10507,6 @@
 #. text in the Checksum window
 #, machine
 	{file} could not be read to check it	{file} പരിശോധിക്കുന്നതിനായി വായിക്കാനായില്ല
-#. message or event log entry in the main window
-#. the Phones view: a file and the phone it comes from; {file} = its name, {device} = the phone's name
-#, machine
-	{file} from {device}	{device}-ൽ നിന്നുള്ള {file}
 #. text in the Add Metalink window (a Metalink's files to download)
 #. why a Metalink can't be used: one of its files has no address DDM downloads from; {file} = that file's name
 #, machine
@@ -10687,6 +10818,11 @@
 #, machine
 	{title}: not added: {error}	{title}: ചേർത്തിട്ടില്ല: {error}
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page: what the index on this computer holds: {torrents} ("12,345 torrents"), {size} its room on the disk ("35.20 MB"), {max} its most ("256 MB")
+#. {size} = a file size such as "4.2 MB" (keep the braces as they are)
+#, machine
+	{torrents} in {size} of {max}	{size} / {max} ൽ {torrents}
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: how the index grows: {torrents} "12,345 torrents" found so far, {rate} "640 found an hour"
 #. {rate} = a speed such as "1.2 MB/sec" (keep the braces as they are)
 #, machine
@@ -10896,6 +11032,10 @@ extension	Dannex Download Manager isn't installed or didn't start	Dannex Downloa
 #, machine
 extension	Dannex Download Manager on another computer	മറ്റൊരു കമ്പ്യൂട്ടറിലെ Dannex Download Manager
 #. text in the browser extension
+#. Firefox for Android: headline of the extension's status page, the first line of its toolbar button's tooltip, and a card on its options page: the app runs on computers, not on this phone; keep the name Dannex Download Manager as it is
+#, machine
+extension	Dannex Download Manager runs on Windows, Linux and macOS	Dannex Download Manager Windows, Linux, macOS എന്നിവയിൽ പ്രവർത്തിക്കുന്നു
+#. text in the browser extension
 #. a step on the status page (an extension page that says whether the browser reaches Dannex Download Manager and how to fix it) on a system the app doesn't run on; keep the name Dannex Download Manager as it is
 #, machine
 extension	Dannex Download Manager runs on Windows, Mac and Linux computers. Install it on one, and add this extension to a browser there.	Dannex Download Manager Windows, Mac, Linux കമ്പ്യൂട്ടറുകളിൽ പ്രവർത്തിക്കുന്നു. അവയിലൊന്നിൽ ഇത് ഇൻസ്റ്റാൾ ചെയ്ത് അവിടത്തെ ബ്രൗസറിൽ ഈ എക്സ്റ്റൻഷൻ ചേർക്കുക.
@@ -10923,6 +11063,11 @@ extension	Download all links with DDM	DDM ഉപയോഗിച്ച് എല�
 #. command in the browser's right-click menu on a page: download the video and sound files of the whole page (they open in the app's list to tick); keep the name Dannex Download Manager as it is
 #, machine
 extension	Download all videos and audio with DDM	DDM ഉപയോഗിച്ച് എല്ലാ വീഡിയോകളും ഓഡിയോയും ഡൗൺലോഡ് ചെയ്യുക
+#. text in the browser extension
+#. a command of the menu of qualities under the download button over a video, above Open in DDM…, on a page whose players play several videos: Dannex Download Manager downloads every one of them at once, without a window; short
+#. {count} = a number (keep the braces as they are)
+#, machine
+extension	Download all {count} videos	എല്ലാ {count} വീഡിയോകളും ഡൗൺലോഡ് ചെയ്യുക
 #. text in the browser extension
 #. the label of the download button shown on a music site's, a podcast's or a radio's player bar (a sound playing with no video to point at); keep it short, like 'Download video'
 #, machine
@@ -11020,6 +11165,10 @@ extension	Get automatic updates from the Chrome Web Store...	Chrome Web Store-�
 #. shown once on the status and options pages of the copy loaded by hand from the app's folder, when the extension is in the Chrome Web Store; keep Dannex Download Manager as it is
 #, machine
 extension	Get automatic updates: add this extension from the Chrome Web Store, then remove this copy.	യാന്ത്രിക അപ്ഡേറ്റുകൾ നേടുക: ഈ എക്സ്റ്റൻഷൻ Chrome Web Store-ൽ നിന്ന് ചേർക്കുക, എന്നിട്ട് ഈ പകർപ്പ് നീക്കം ചെയ്യുക.
+#. text in the browser extension
+#. Firefox for Android: button on the extension's status and options pages that opens the website's page about the phone app; keep the name Dannex for Android as it is
+#, machine
+extension	Get Dannex for Android	Dannex for Android നേടുക
 #. text in the browser extension
 #. link at the bottom of the extension's status and options pages: opens the help page
 #. item in the right-click menu of the extension's toolbar button: opens its status page (how things stand, what to do, the help page)
@@ -11131,6 +11280,10 @@ extension	Nothing after a minute? Restart the browser.	ഒരു മിനിറ
 #. the badge on the extension's toolbar button while it takes no downloads (turned off); at most 4 characters, capitals if the language has them
 #, machine
 extension	OFF	ഓഫ്
+#. text in the browser extension
+#. Firefox for Android: the line under the headline that says Dannex Download Manager runs on computers; keep the name Dannex for Android as it is (the phone app)
+#, machine
+extension	On your phone, use Dannex for Android.	നിങ്ങളുടെ ഫോണിൽ Dannex for Android ഉപയോഗിക്കുക.
 #. text in the browser extension
 #. button on the extension's status page when the app's own Options take no downloads from this browser: opens them in the app; keep the name Dannex Download Manager as it is
 #, machine
@@ -11377,6 +11530,48 @@ extension	Your last download stayed in the browser.	നിങ്ങളുടെ 
 #. {name} = a file name (keep the braces as they are)
 #, machine
 extension	Your last download stayed in the browser: {name}	നിങ്ങളുടെ അവസാന ഡൗൺലോഡ് ബ്രൗസറിൽ തന്നെ നിന്നു: {name}
+#. text in the browser extension
+#. shown briefly on the download button after Download all: how many of the page's videos Dannex Download Manager took (two or more); keep the name DDM as it is
+#. {count} = a number (keep the braces as they are)
+#, machine
+extension	{count} videos sent to DDM	{count} വീഡിയോകൾ DDM ലേക്ക് അയച്ചു
+#. text in the browser extension
+#. a video's length in the menu of qualities under the download button over a video, an hour or more: hours and minutes (abbreviated)
+#. {hours} = a number of hours (keep the braces as they are)
+#, machine
+extension	{hours} h {minutes} min	{hours} മ {minutes} മി
+#. text in the browser extension
+#. a video's length in the menu of qualities under the download button over a video, under an hour: minutes and seconds (abbreviated)
+#, machine
+extension	{minutes} min {seconds} sec	{minutes} മി {seconds} സെ
+#. text in the browser extension
+#. a video's length in the menu of qualities under the download button over a video, under a minute: seconds (abbreviated)
+#, machine
+extension	{seconds} sec	{seconds} സെ
+#. text in the browser extension
+#. a row in the menu of qualities under the download button over a video, after the video's title: a file of that type (a sound converted to it, or a file with no quality of its own)
+#, machine
+extension	{type} file	{type} ഫയൽ
+#. text in the browser extension
+#. a row in the menu of qualities under the download button over a video, after the video's title: only the sound, the site's own sound file as it is (not converted)
+#, machine
+extension	{type} file, original audio	{type} ഫയൽ, യഥാർത്ഥ ഓഡിയോ
+#. text in the browser extension
+#. a row in the menu of qualities under the download button over a video, after the video's title: the type of file it downloads and its picture's quality (its height in pixels, a frame rate over 30 after it: 1080p60)
+#, machine
+extension	{type} file, quality {quality}	{type} ഫയൽ, ഗുണനിലവാരം {quality}
+#. text in the browser extension
+#. a row in the menu of qualities under the download button over a video, after the video's title: only the sound, converted to MP3 at its best variable bitrate
+#, machine
+extension	{type} file, variable bitrate	{type} ഫയൽ, വേരിയബിൾ ബിറ്റ്‌റേറ്റ്
+#. text in the browser extension
+#. a row in the menu of qualities under the download button over a video, after the video's title: only the sound, converted to that type at that bitrate (kilobits per second)
+#, machine
+extension	{type} file, {kbps} kbps	{type} ഫയൽ, {kbps} kbps
+#. text in the browser extension
+#. a row in the menu of qualities under the download button over a video, after the video's title: a stream offered in one quality only: the type of file it downloads and the video's length
+#, machine
+extension	{type} file, {length}	{type} ഫയൽ, {length}
 #. key name or combination in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. translate key names as the keyboard shows them (e.g. Strg for Ctrl)
 #, machine

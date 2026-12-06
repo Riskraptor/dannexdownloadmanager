@@ -119,6 +119,11 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	{n} connection is trying again. The server or the network is unsteady.|{n} connections are trying again. The server or the network is unsteady.	{n} conexiune se reîncearcă. Serverul sau rețeaua este instabilă.|{n} conexiuni se reîncearcă. Serverul sau rețeaua este instabilă.|{n} de conexiuni se reîncearcă. Serverul sau rețeaua este instabilă.
+#. count in the Options window
+#. Options → Sites Logins → New login → Cookies: how many cookies DDM has for the site
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	{n} cookie|{n} cookies	{n} cookie|{n} cookie-uri|{n} de cookie-uri
 #. count in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: when a torrent was found or checked; {n} days
 #. {n} = a number (keep the braces as they are)
@@ -151,6 +156,11 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	{n} episode|{n} episodes	{n} episod|{n} episoade|{n} de episoade
+#. count in the Options window
+#. Options → Sites Logins → New login → Cookies: after the number of cookies: how many of them have expired (never sent)
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	{n} expired|{n} expired	{n} expirat|{n} expirate|{n} expirate
 #. count in the Batch download window; count in a dialog box; count in the Add Metalink window (a Metalink's files to download); count in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); count in the Add torrent window; count in a torrent's Torrent files window (the list's right-click, Torrent → Files...); count in the Link grabber window
 #. how many files the pattern gives in all
 #. Preview of a ZIP: how many files it holds
@@ -385,6 +395,10 @@
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
 	&Start now	&Pornire acum
+#. text in the Options window
+#. Options → Sites Logins: the list's User column for a site signed in to with its cookies
+#, machine
+	(cookies)	(cookie-uri)
 #. message or event log entry in the main window
 #. status strip: the list shows only the downloads that pass a column's filter
 #, machine
@@ -465,6 +479,10 @@
 #. "Why is it slow?": the line's delay rose by {ms} milliseconds (another app's traffic), so DDM holds its downloads to {speed}
 #, machine
 	A call, a stream or a game is using your connection: its delay rose by {ms} ms, so DDM leaves it room and downloads at {speed}. It takes everything back when the line is free.	Un apel, un flux sau un joc folosește conexiunea dvs.: întârzierea a crescut cu {ms} ms, așa că DDM îi lasă loc și descarcă la {speed}. Preia totul înapoi când linia este liberă.
+#. text in the Options window
+#. Options → Sites Logins → New login → Cookies: the tooltip of Import...
+#, machine
+	A cookies.txt file, as a browser add-on exports it. Only this site's cookies are kept.	Un fișier cookies.txt, cum îl exportă o extensie de browser. Sunt păstrate doar cookie-urile acestui site.
 #. text in the Subscriptions window (Tasks → Subscriptions...)
 #. a subscription's settings: the day after "Only after" can't be read
 #, machine
@@ -925,6 +943,7 @@
 #, machine
 	Also from other devices on the local network	Și de pe alte dispozitive din rețeaua locală
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page's heading over the sources searched beside the DHT's torrents
 #, machine
 	Also search	Căutați și în
 #. checkbox in the Options window
@@ -1218,10 +1237,10 @@
 #, machine
 	At most {mb} MBytes\nin any {hours} hours	Cel mult {mb} MB\nîn orice interval de {hours} ore
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the settings page: the most data the look at the DHT can use in a day at the speed set ({size}: "1.32 GB"), and that it waits on a metered connection or when the data plan's cap is reached (and counts in the data plan)
+#. Search: the settings page: the most data the look for torrents can use in a day at the limits set ({size}: "1.32 GB"); it waits on a metered connection and when the data plan's cap is reached
 #. {size} = a file size such as "4.2 MB" (keep the braces as they are)
 #, machine
-	At most {size} a day. It waits on a metered connection and when the data plan's cap is reached, and counts in the data plan.	Cel mult {size} pe zi. Așteaptă pe o conexiune cu trafic tarifat și când s-a atins plafonul planului de date și se contorizează în planul de date.
+	At most {size} a day. It waits on a metered connection and when the data plan's cap is reached.	Cel mult {size} pe zi. Așteaptă pe o conexiune cu plată în funcție de trafic și când se atinge limita planului de date.
 #. text in network.rs
 #. the download list's Time left column of a download waiting for the data plan's cheap hours; {time} when they start (22:00)
 #. {time} = a time of day (keep the braces as they are)
@@ -1298,7 +1317,7 @@
 #. the Dannex Player's controls, a button's name on hover: goes back 10 seconds ("s" for seconds)
 #, machine
 	Back 10 s	Înapoi 10 s
-#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); button in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. button in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the settings page's button: back to the search and its results
 #, machine
 	Back to search	Înapoi la căutare
@@ -1540,8 +1559,8 @@
 #. a country's name (where a download's server is)
 #, machine
 	Canada	Canada
-#. button in after.rs; button in the main window; button in the Batch download window; button in categories.rs; text in the Checksum window; button in a dialog box; button in extracting archives (a download's log, the Archive password window); button in the Find window; button in gallerydlg.rs; button in langpick.rs; button in the Add Metalink window (a Metalink's files to download); text in the File missing window (a finished download whose file was deleted or moved); button in the Options window; button in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...); button in a download's progress window; button in refresh.rs; text in remote.rs; button in the Scheduler window; button in the Site grabber window (Tasks → Run site grabber); button in the Subscriptions window (Tasks → Subscriptions...); button in the toolbar and its Customize toolbar window (View → Toolbar); button in the Add torrent window; button in the Download video window; text in the Link grabber window; text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
-#. the Phones view: button: stop sending this to that phone
+#. button in after.rs; message or event log entry in the main window; button in the Batch download window; button in categories.rs; text in the Checksum window; button in a dialog box; button in extracting archives (a download's log, the Archive password window); button in the Find window; button in gallerydlg.rs; button in langpick.rs; button in the Add Metalink window (a Metalink's files to download); text in the File missing window (a finished download whose file was deleted or moved); button in the Options window; button in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...); button in a download's progress window; button in refresh.rs; text in remote.rs; button in the Scheduler window; button in the Site grabber window (Tasks → Run site grabber); button in the Subscriptions window (Tasks → Subscriptions...); button in the toolbar and its Customize toolbar window (View → Toolbar); button in the Add torrent window; button in the Download video window; text in the Link grabber window; text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
+#. the Phones view: button: stop receiving or sending this file
 #. the window of a file coming from a phone: button: stop receiving it (what came is deleted)
 #. button: stop checking for updates
 #. button: stop downloading the update
@@ -1742,6 +1761,10 @@
 #. remote control page (on a phone): what the ".torrent file" button does (screen readers)
 #, machine
 	Choose a .torrent file	Alegeți un fișier .torrent
+#. text in the Options window
+#. Options → Sites Logins → New login → Cookies: the title of the window that picks a cookies.txt file
+#, machine
+	Choose a cookies.txt file	Alegeți un fișier cookies.txt
 #. text in langpick.rs
 #, machine
 	Choose a language	Alegeți o limbă
@@ -1812,7 +1835,7 @@
 #. The title of Clean Up Temporary Files' answer.
 #, machine
 	Clean Up Temporary Files	Curățare fișiere temporare
-#. button in the download list
+#. button in the download list; text in the Options window
 #. verb: clears this filter
 #, machine
 	Clear	Golire
@@ -2060,10 +2083,22 @@
 #. a country's name (where a download's server is)
 #, machine
 	Cook Islands	Insulele Cook
+#. text in the Options window
+#. Options → Sites Logins → New login → Cookies: label before the box the site's Cookie header is pasted into
+#, machine
+	Cookie header:	Antet Cookie:
+#. option (radio button) in the Options window
+#. Options → Sites Logins → New login: sign in with the site's cookies (from a cookies.txt file or a pasted Cookie header)
+#, machine
+	Cookies	Cookie-uri
 #. group box title in the Options window
 #. Options → Sites Logins: group box title: DDM signs in to video sites with a browser's cookies
 #, machine
 	Cookies for video sites	Cookie-uri pentru site-uri video
+#. text in the Options window
+#. Options → Sites Logins → New login → Cookies: label before the buttons that import a cookies.txt file (a file name: not translated) and remove its cookies
+#, machine
+	cookies.txt:	cookies.txt:
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: label of the cookies sent to the site (as a browser sends them: name=value; name2=value2)
 #, machine
@@ -2373,6 +2408,10 @@
 #. the trailing ... means it is still going on: keep it
 #, machine
 	DDM does not answer. Trying again...	DDM nu răspunde. Se încearcă din nou...
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page, what it does: DDM finds torrents on the public BitTorrent DHT and keeps an index of them on this computer; searches look there, so results grow while it is on
+#, machine
+	DDM finds torrents on the public BitTorrent DHT and keeps an index of them on this computer. Searches look there, so there is more to find the longer this is on.	DDM găsește torrente în DHT-ul public BitTorrent și păstrează pe acest computer un index al acestora. Căutările se fac în acest index, deci există mai multe de găsit cu cât rămâne pornit mai mult timp.
 #. text in the Download video window
 #. the Download video window: the browser chosen in Options has no cookies on this computer (not installed, or another profile); {browser} = its name
 #, machine
@@ -2388,7 +2427,7 @@
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the settings page: DDM hosts nothing, shares no index, shows what is on the DHT; downloading is the person's choice and responsibility (some things may be unlawful where they live)
 #, machine
-	DDM hosts nothing and shares nothing: it shows what the DHT has. Some of it may be unlawful to download where you live; what you download is your choice.	DDM nu găzduiește și nu partajează nimic: afișează ce există în DHT. Unele dintre acestea pot fi ilegal de descărcat în locul dumneavoastră; ce descărcați este decizia dumneavoastră.
+	DDM hosts and shares nothing: it shows what the DHT has. What you download is your choice, and some of it may be unlawful where you live.	DDM nu găzduiește și nu partajează nimic: afișează ce conține DHT-ul. Ce descărcați este alegerea dvs., iar unele conținuturi pot fi ilegale acolo unde locuiți.
 #. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
 #. in Download a post, before DDM has its helper programs (it gets them by itself, in the background)
 #, machine
@@ -2409,10 +2448,6 @@
 #. Search: no DHT node answers: what may help
 #, machine
 	DDM keeps asking. Check that this computer is online; a firewall or the network may block BitTorrent's UDP traffic. The torrents found before can still be searched.	DDM continuă să încerce. Verificați dacă acest computer este conectat la internet; un paravan de protecție sau rețeaua poate bloca traficul UDP al BitTorrent. Torentele găsite anterior pot fi căutate în continuare.
-#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the settings page, what it does: DDM reads the public BitTorrent DHT (nodes say which torrents they track, peers give their names and files), keeps what it finds on this computer and searches there
-#, machine
-	DDM looks at the public BitTorrent DHT: its nodes say which torrents they track, and their peers give each one's name and files. DDM keeps what it finds on this computer and searches there.	DDM consultă DHT-ul public BitTorrent: nodurile indică ce torrente urmăresc, iar peer-ii le furnizează numele și fișierele. DDM păstrează ceea ce găsește pe acest computer și caută acolo.
 #. text in the Options window
 #. Options → Remote → Pair with DDM: the other computer's DDM asks its person to pair, with this code; {device} = its name
 #, machine
@@ -3035,6 +3070,10 @@
 #. Options → Network adapter: every connection goes out through the chosen adapter, from this address (none goes another way); {ip} its address
 #, machine
 	Every connection goes through it, from {ip}.	Fiecare conexiune trece prin acest adaptor, de la {ip}.
+#. message or event log entry in the main window
+#. the Phones view: what the list of what the phones sent will hold
+#, machine
+	Every file a phone sends is kept here, newest first.	Fiecare fișier trimis de un telefon este păstrat aici, cel mai nou primul.
 #. text in the Options window
 #. Options → Remote → Listen on: the default: each of the computer's private local network addresses (never one the internet reaches)
 #, machine
@@ -3050,6 +3089,10 @@
 #. checkbox in Download video: cut the part exactly at the times typed (the pictures around the cuts are made again: slower) instead of at the nearest keyframe
 #, machine
 	Exact cut (slower)	Tăiere exactă (mai lentă)
+#. text in the Options window
+#. Options → Sites Logins → New login: the tooltip of the site box
+#, machine
+	example.com, or a folder of it: example.com/members. Cookies go to its subdomains too.	example.com sau un dosar al acestuia: example.com/members. Cookie-urile se trimit și subdomeniilor sale.
 #. text in the Options window
 #. label before an example date and time written the chosen way
 #, machine
@@ -3073,6 +3116,10 @@
 #. Options → Accounts: a note that the debrid services' support (Real-Debrid, AllDebrid, Premiumize) is new and not yet tried with real paid accounts
 #, machine
 	Experimental: built from the services' public API documentation, not yet confirmed with real accounts.	Experimental: construit pe baza documentației API publice a serviciilor, încă neconfirmat cu conturi reale.
+#. text in the Options window
+#. Options → Sites Logins: the list's Password column for a site whose cookies have all expired
+#, machine
+	Expired	Expirate
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: before the choice of which sites' pages are explored
 #, machine
@@ -3435,6 +3482,10 @@
 #. a subscription's settings: which of a YouTube channel's lists are followed (Videos, Shorts, Live)
 #, machine
 	Follow:	Urmărire:
+#. text in the Options window
+#. Options → Sites Logins → New login: the tooltip of the Cookies choice
+#, machine
+	For a site you're signed in to in your browser: its cookies, from a cookies.txt file or its Cookie header. Sent only to this site.	Pentru un site în care sunteți conectat în browser: cookie-urile acestuia, dintr-un fișier cookies.txt sau din antetul său Cookie. Sunt trimise doar acestui site.
 #. text in the Batch download window
 #. {address} = an example web address with a * in the file name
 #, machine
@@ -3451,6 +3502,10 @@
 #. Torrent settings, under the switch that makes DDM open magnet links and .torrent files (Windows)
 #, machine
 	For your Windows account. Where another app was chosen in Windows' settings, Default apps opens on DDM.	Pentru contul dvs. Windows. Dacă a fost aleasă altă aplicație în setările Windows, se deschide Aplicații implicite pentru DDM.
+#. message or event log entry in the main window
+#. the Phones view: tooltip of the small × button: forget this file in the list of what the phones sent (the file stays on the disk)
+#, machine
+	Forget	Uitați
 #. text in the Statistics window (Downloads → Statistics)
 #. Statistics → Reset...: the question asked first (the downloads stay in the list)
 #, machine
@@ -3603,6 +3658,10 @@
 #. a connection's state when it receives from another computer's DDM on the home network (LAN Boost): {device} = that computer's name
 #, machine
 	From {device}	De la {device}
+#. text in standard windows
+#. a number box's tip while what is typed is out of its range (or a key that isn't a digit was typed): {min} and {max} the smallest and largest numbers it takes
+#, machine
+	From {min} to {max}	De la {min} la {max}
 #. text in a download's progress window
 #. progress window, connections table header: the download comes from this many servers at once ({n}: 2 or more)
 #. {n} = a number (keep the braces as they are)
@@ -3693,6 +3752,11 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 	Getting the file list from peers...  {n} s	Se obține lista de fișiere de la parteneri... {n} s
+#. text in a download's progress window; text in the Download video window
+#. a video's status before its first connection: its address is asked
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Getting the video's address...	Se obține adresa videoclipului...
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the details pane while the whole list of a torrent's files comes from its peers (the index keeps only its first files)
 #. the trailing ... means it is still going on: keep it
@@ -3951,7 +4015,7 @@
 #. theme picker button: picks a theme file (or a Base16 or pywal colour scheme) and uses it
 #, machine
 	Import a theme…	Importare temă…
-#. button in the Options window
+#. button in the Options window; text in the Options window
 #. the trailing ... means it opens a window: keep it
 #, machine
 	Import...	Import...
@@ -3988,6 +4052,10 @@
 #. a spin box's arrow, for screen readers: one more
 #, machine
 	Increase	Creștere
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page's card heading: the index of torrents kept on this computer
+#, machine
+	Index	Index
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -4351,7 +4419,8 @@
 #. a country's name (where a download's server is)
 #, machine
 	Kazakhstan	Kazahstan
-#. text in a dialog box; text in a download's progress window; text in the Add torrent window
+#. text in a dialog box; text in a download's progress window; text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. unit after a number box: kilobytes per second
 #, machine
 	KBytes/sec	KB/sec
 #. option (radio button) in the Scheduler window
@@ -4368,10 +4437,6 @@
 #. checkbox in the Add torrent window
 #, machine
 	Keep sharing torrents after they finish	Continuați partajarea torrenturilor după finalizare
-#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the settings page: the most room the index takes on the disk, in MB (a number box follows)
-#, machine
-	Keep the index under (MB):	Păstrați indexul sub (MB):
 #. checkbox in the Subscriptions window (Tasks → Subscriptions...)
 #. a subscription's settings: "Keep the last [10]" files, older ones deleted
 #, machine
@@ -4622,6 +4687,10 @@
 #. Torrent settings: an upload speed limit for all torrents together, followed by a box with the speed and "KBytes/sec"
 #, machine
 	Limit uploading for all torrents to	Limitare încărcare pentru toate torentele la
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page's card heading: how much of the connection the look for torrents may use, and when
+#, machine
+	Limits	Limite
 #. text in the theme picker (View → Theme → Choose a theme...)
 #. theme picker: the toolbar's icons as thin coloured lines
 #, machine
@@ -4928,7 +4997,7 @@
 #. a country's name (where a download's server is)
 #, machine
 	Mayotte	Mayotte
-#. text in the Options window; text in the Scheduler window
+#. text in the Options window; text in the Scheduler window; text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. unit after a number box: megabytes
 #, machine
 	MB	MB
@@ -5409,6 +5478,10 @@
 #, machine
 	No local network now: it starts when the computer joins one.	Nicio rețea locală acum: pornește când computerul se alătură uneia.
 #. message or event log entry in the main window
+#. the Phones view: a file the phones sent is no longer on the disk (deleted or moved)
+#, machine
+	No longer on the disk	Nu mai există pe disc
+#. message or event log entry in the main window
 #. event log entry: the person cancelled Refresh download address's wait for a new link
 #, machine
 	No longer waiting for a new address	Nu mai se așteaptă o adresă nouă
@@ -5446,10 +5519,9 @@
 #, machine
 	no permission to change {folder}	nu aveți permisiunea de a modifica {folder}
 #. message or event log entry in the main window
-#. the Phones view: no phone is paired yet ("Pair a phone..." is the node's right-click command, and Options → Remote's)
-#. the trailing ... means it is still going on: keep it
+#. the Phones view: no phone is paired yet (the card's title)
 #, machine
-	No phone is paired: right-click Phones, Pair a phone...	Niciun telefon asociat: faceți clic dreapta pe Telefoane, Asociere telefon...
+	No phone is paired	Niciun telefon nu este asociat
 #. text in the Options window
 #, machine
 	No proxy	Fără proxy
@@ -5502,7 +5574,7 @@
 #. Find subtitles: the download has no video file to find subtitles for
 #, machine
 	No video in it.	Nu conține videoclip.
-#. text in the Download video window
+#. text in the Download video window; text in videolookup.rs
 #, machine
 	No video this can download on that page	Niciun videoclip care poate fi descărcat de pe această pagină
 #. message or event log entry in the main window
@@ -5517,6 +5589,10 @@
 #. Add Metalink, the Check column: no hash to check the file with
 #, machine
 	none	fără
+#. text in the Options window
+#. Options → Sites Logins → New login → Cookies: the file picked has cookies, none of them for the site typed above
+#, machine
+	None of this file's cookies are for this site.	Niciunul dintre cookie-urile din acest fișier nu aparțin acestui site.
 #. text in the Download video window
 #. in the Subtitles list of Download video: the video has no subtitles
 #, machine
@@ -5730,13 +5806,17 @@
 #, machine
 	Nothing holds it back	Nimic nu o încetinește
 #. message or event log entry in the main window
-#. the Phones view: nothing is coming from a phone (how to send: DDM's phone app's Send to computer)
+#. the Phones view: nothing is coming from a phone (the card's title)
 #, machine
-	Nothing is coming now. On the phone, share a file to DDM, or use Send to computer in DDM's app.	Nu sosește nimic momentan. Pe telefon, trimiteți un fișier către DDM sau folosiți Trimitere către computer din aplicația DDM.
+	Nothing is coming now	Nu sosește nimic de pe telefon
 #. text in library.rs
 #. Library: title when no file matches the filter and the words searched
 #, machine
 	Nothing matches	Nimic nu corespunde
+#. message or event log entry in the main window
+#. the Phones view: nothing was sent to a phone (the card's title)
+#, machine
+	Nothing sent to a phone yet	Nimic trimis încă pe telefon
 #. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
 #. in Download a post: neither a photo nor a video can be downloaded from it (why is said below)
 #, machine
@@ -5767,10 +5847,6 @@
 #. Options → Remote → Files and reach: nothing was sent to a phone (how to: a download's right-click, Send to)
 #, machine
 	Nothing yet: right-click a download, Send to, or send a file here.	Nimic încă: faceți clic dreapta pe o descărcare, selectați Trimitere către sau trimiteți aici un fișier.
-#. message or event log entry in the main window
-#. the Phones view: nothing was sent to a phone (how to: a download's right-click, Send to, or Send files... above)
-#, machine
-	Nothing yet: right-click a download, Send to, or Send files... above.	Încă nimic: faceți clic dreapta pe o descărcare, Trimitere către sau Trimiteți fișiere... mai sus.
 #. checkbox in the Subscriptions window (Tasks → Subscriptions...)
 #. Subscriptions window: checkbox, a notification when new items arrive
 #, machine
@@ -5790,6 +5866,10 @@
 #. Speed Limiter settings, under "Leave room for other apps": another app needs the line now; {speed} DDM's total speed meanwhile, {ms} the line's delay above its quickest
 #, machine
 	Now: another app needs the line (+{ms} ms), downloads at {speed}	Acum: o altă aplicație are nevoie de linie (+{ms} ms), descărcări la {speed}
+#. text in Torrent settings (which program opens .torrent files and magnet links)
+#. Options → eD2k: the app that opens eD2k links now; {app} is its name ("eMule", "no app")
+#, machine
+	Now: eD2k links open with {app}.	Acum: linkurile eD2k se deschid cu {app}.
 #. text in a dialog box
 #. Speed Limiter settings, under "Leave room for other apps": the line is free, DDM takes everything; {ms} its delay above its quickest
 #, machine
@@ -5820,7 +5900,7 @@
 #, machine
 	Off: a finished torrent stops, like any download.	Oprit: un torrent finalizat se oprește, ca orice descărcare.
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the settings page, beside the switch: looking for torrents is off
+#. Search: the settings page: looking for torrents is off
 #, machine
 	Off: nothing is asked of the network.	Dezactivată: nu se solicită nimic din rețea.
 #. text in the Options window
@@ -5878,10 +5958,14 @@
 #. Options → Remote → Pair a device: how to pair
 #, machine
 	On the phone, scan this code with the camera, or open the address and enter the code.	Pe telefon, scanați acest cod cu camera sau deschideți adresa și introduceți codul.
+#. message or event log entry in the main window
+#. the Phones view: how to send a file from the phone (DDM's phone app's Send to computer)
+#, machine
+	On the phone, share a file to DDM, or use Send to computer in DDM's app.	Pe telefon, partajați un fișier cu DDM sau folosiți Trimite pe computer în aplicația DDM.
 #. text in the Options window
 #. Options → Sites Logins → Cookies for video sites, a Chrome-like browser chosen on Windows
 #, machine
-	On Windows, Chrome, Edge and Brave may lock their cookies. Firefox works.	Pe Windows, Chrome, Edge și Brave pot bloca cookie-urile lor. Firefox funcționează.
+	On Windows, Chrome, Edge and Brave may lock their cookies. Firefox works, or add a site's cookies above.	Pe Windows, Chrome, Edge și Brave își pot bloca cookie-urile. Firefox funcționează, sau adăugați cookie-urile unui site mai sus.
 #. text in the Options window
 #. Options → Remote → aria2 programs → Status: on; {address} = where it listens (127.0.0.1:6800)
 #, machine
@@ -5972,7 +6056,8 @@
 #. checkbox in a dialog box
 #, machine
 	Only while I'm using the computer	Doar în timp ce folosesc computerul
-#. button in a dialog box; text in a dialog box; button in a download's Properties window; button in a torrent's Torrent files window (the list's right-click, Torrent → Files...)
+#. message or event log entry in the main window; button in a dialog box; text in a dialog box; button in a download's Properties window; button in a torrent's Torrent files window (the list's right-click, Torrent → Files...)
+#. the Phones view: button: open the file
 #. verb: opens the downloaded file
 #. title of the message when a downloaded file can't be opened
 #. the window of a file from a phone: button: open the file
@@ -6174,6 +6259,15 @@
 #. the trailing ... means it opens a window: keep it
 #, machine
 	Pair a device...	Asociați un dispozitiv...
+#. button in the main window
+#. the Phones view: button: opens Options → Remote's pairing window (as the Phones node's right-click command)
+#. the trailing ... means it opens a window: keep it
+#, machine
+	Pair a phone...	Asociați un telefon...
+#. message or event log entry in the main window
+#. the Phones view: how to pair a phone (once, with the phone app, which scans the code the pairing window shows)
+#, machine
+	Pair it once with DDM's app on the phone: it scans a code shown here.	Asociați-l o singură dată cu aplicația DDM de pe telefon: aceasta scanează un cod afișat aici.
 #. text in a dialog box
 #. the pairing prompt: compare the code below with the one the other computer shows; {device} = its name
 #, machine
@@ -6241,7 +6335,8 @@
 #. \\n starts a new line: break lines where they fit the translation
 #, machine
 	Part files stay here until their downloads complete. On another drive\nthan a download's folder, its file is then copied over. DDM removes\nleftovers by itself. Empty it for DDM's own temporary folder again.	Fișierele parțiale rămân aici până când descărcările se finalizează. Pe o altă unitate decât folderul descărcării, fișierul este apoi copiat acolo.\nDDM elimină singur resturile. Goliți-l din nou pentru folderul temporar propriu al DDM.
-#. text in the Batch download window; text in a dialog box; text in the Options window; label in the Options window; text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
+#. text in the Batch download window; text in a dialog box; option (radio button) in the Options window; text in the Options window; label in the Options window; text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
+#. Options → Sites Logins → New login: sign in with a user name and password
 #. OpenSubtitles window: label of the box for the person's OpenSubtitles password
 #, machine
 	Password	Parolă
@@ -6690,7 +6785,7 @@
 #. event log entry: Refresh download address began: DDM looks for a new link to the file (on the page it came from first)
 #, machine
 	Refresh download address: looking for a new address	Reîmprospătarea adresei de descărcare: se caută o adresă nouă
-#. button in the main window; button in a dialog box
+#. message or event log entry in the main window; button in a dialog box
 #. the question before taking a file from a phone: button: refuse the file (the phone is told)
 #, machine
 	Refuse	Refuzați
@@ -6849,6 +6944,10 @@
 #. {error} = an error message (keep the braces as they are)
 #, machine
 	Retrying: {error}	Se reîncearcă: {error}
+#. message or event log entry in the main window
+#. the Phones view: how to send to a phone (a download's right-click, Send to, or Send files... above)
+#, machine
+	Right-click a download and choose Send to, or use Send files... above.	Faceți clic dreapta pe o descărcare și alegeți Trimite la sau folosiți Trimiteți fișiere... de mai sus.
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -6856,6 +6955,10 @@
 #. text in the Add torrent window
 #, machine
 	Romanian	Română
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page: about how many more torrents fit in the index ({more}: "700,000"); when it is full, dead and stale torrents make room first
+#, machine
+	Room for about {more} more. When it is full, dead and stale torrents go first.	Loc pentru aproximativ {more} în plus. Când este plin, torentele inactive și vechi sunt eliminate primele.
 #. window title in rssdlg.rs
 #, machine
 	RSS feeds	Fluxuri RSS
@@ -6986,7 +7089,8 @@
 #. label before the folder the torrent is saved in
 #, machine
 	Saved in	Salvat în
-#. text in phones.rs
+#. message or event log entry in the main window; text in phones.rs
+#. the Phones view: where a file a phone sent was saved; {folder} = the name of the folder it is in
 #. a file from a phone is saved; {folder} = the name of the folder it is in
 #, machine
 	Saved in {folder}	Salvat în {folder}
@@ -7123,7 +7227,7 @@
 #. the trailing ... means it opens a window: keep it
 #, machine
 	Send a folder...	Trimiteți un dosar...
-#. button in the main window; button in the Options window
+#. message or event log entry in the main window; button in the Options window
 #. the Phones view: button: send this again (it failed on the phone, or ran out)
 #. Options → Remote → Files and reach: button: send this again (it failed on the phone)
 #, machine
@@ -7132,6 +7236,10 @@
 #. before sending to a phone that isn't reachable: button: send it all the same (it waits for the phone)
 #, machine
 	Send anyway	Trimiteți oricum
+#. message or event log entry in the main window
+#. the Phones view: button: send this file back to the phone it came from (or to another, after it changed)
+#, machine
+	Send back	Trimiteți înapoi
 #. button in the main window
 #. the Phones view: button: choose files to send to the phone chosen beside it
 #. the trailing ... means it opens a window: keep it
@@ -7363,7 +7471,8 @@
 #. Search: the button that clears the type, size and date filters
 #, machine
 	Show everything	Afișați tot
-#. button in a dialog box
+#. message or event log entry in the main window; button in a dialog box
+#. the Phones view: button: show the file selected in its folder
 #. the window of a file from a phone: button: show the file selected in its folder
 #, machine
 	Show in folder	Afișare în folder
@@ -7458,6 +7567,7 @@
 #, machine
 	Site/path	Site/cale
 #. text in the Options window
+#. label before a web address (site and folder)
 #, machine
 	Site/path:	Site/cale:
 #. text in the Options window
@@ -7473,6 +7583,10 @@
 #. column title: the file's size
 #, machine
 	Size	Dimensiune
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page: the most room the index takes on the disk (a number box follows, in MB)
+#, machine
+	Size limit	Limită de dimensiune
 #. text in the Download video window
 #, machine
 	size unknown	dimensiune necunoscută
@@ -7629,6 +7743,10 @@
 #. the Dannex Player's controls, the playback speed's name on hover (1×, 1.5×, 2×...)
 #, machine
 	Speed	Viteză
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page: the most of the connection the look for torrents uses (a number box follows, in KB/s)
+#, machine
+	Speed limit	Limită de viteză
 #. checkbox in the Options window; text in a download's progress window; text in the tray icon's menu
 #. tab title: the tool that limits the download speed
 #, machine
@@ -7735,10 +7853,11 @@
 #. window title in the Statistics window (Downloads → Statistics)
 #, machine
 	Statistics	Statistici
-#. group box title in the Options window; text in a download's progress window; text in the Scheduler window
+#. group box title in the Options window; text in a download's progress window; text in the Scheduler window; text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. noun: label before the download's state
 #. column title in a torrent's Trackers tab: whether the tracker answers, or why not
 #. column title: the download's state
+#. Search: the settings page's card heading: what the look for torrents is doing now, and its switch
 #, machine
 	Status	Stare
 #. text in a download's Properties window
@@ -7976,7 +8095,7 @@
 #. Options → eD2k check box: take connections from other eD2k clients (a "high ID": more clients can be downloaded from)
 #, machine
 	Take incoming connections (high ID)	Acceptați conexiuni primite (ID ridicat)
-#. button in the main window; button in a dialog box
+#. message or event log entry in the main window; button in a dialog box
 #. the question before taking a file from a phone: button: take the file
 #, machine
 	Take it	Acceptați
@@ -8063,6 +8182,14 @@
 #. Download File Info: why Preview is greyed when the address didn't answer
 #, machine
 	The address didn't answer	Adresa nu a răspuns
+#. text in errors.rs
+#. a download's error, rarely seen: its address answered with a video stream's playlist instead of a file; DDM then downloads it as a video by itself
+#, machine
+	the address is a video stream's playlist, not a file	adresa este o listă de redare a unui flux video, nu un fișier
+#. message or event log entry in the main window
+#. event log entry: the download's address answered with a video stream's playlist instead of a file, so DDM downloads it as a video by itself
+#, machine
+	The address is a video stream: downloading it as a video	Adresa este un flux video: se descarcă ca videoclip
 #. text in a download's Properties window
 #, machine
 	The address must be an http(s) or ftp(s) address	Adresa trebuie să fie o adresă http(s) sau ftp(s)
@@ -8128,6 +8255,14 @@
 #. tooltip on the Scheduler's "Wake the computer to run this queue"
 #, machine
 	The computer is woken a minute before the start time and kept awake while the queue runs. Dannex Download Manager has to be running (it can wait in the notification area).	Computerul este trezit cu un minut înainte de ora de începere și este menținut treaz în timp ce coada rulează. Dannex Download Manager trebuie să ruleze (poate aștepta în zona de notificare).
+#. text in crashui.rs
+#. crash report window: DDM stopped or failed because the computer was out of memory
+#, machine
+	The computer was out of memory, so DDM couldn't get the memory it needed. Most likely not a bug in DDM; closing other programs helps. A report was saved; nothing is sent by itself: Send opens the report form in your browser, filled in, for you to check.	Computerul a rămas fără memorie, deci DDM nu a putut obține memoria de care avea nevoie. Cel mai probabil nu este o eroare în DDM; închiderea altor programe ajută. A fost salvat un raport; nimic nu este trimis automat: Trimiteți deschide în browser formularul raportului, completat, pentru verificare.
+#. text in crashui.rs
+#. crash report window: DDM froze because the computer was short of memory (it kept moving memory to the disk and back)
+#, machine
+	The computer was short of memory: it kept moving programs' memory to the disk and back, and DDM waited on that. Most likely not a bug in DDM; closing other programs helps. A report was saved; nothing is sent by itself: Send opens the report form in your browser, filled in, for you to check.	Computerul avea prea puțină memorie: mutata continuu memoria programelor pe disc și înapoi, iar DDM a așteptat. Cel mai probabil nu este o eroare în DDM; închiderea altor programe ajută. A fost salvat un raport; nimic nu este trimis automat: Trimiteți deschide în browser formularul raportului, completat, pentru verificare.
 #. text in the Scheduler window
 #. the Scheduler, under "Wake the computer to run this queue": when it will happen; {date} = e.g. 06/11/2026, {time} = e.g. 22:59:00
 #. {time} = a time of day (keep the braces as they are)
@@ -8295,15 +8430,6 @@
 #. Search: why nothing matched: the index holds only what DDM has found so far ({torrents}: "12,345 torrents"); the DHT can't be asked for words
 #, machine
 	The index holds {torrents} found so far; the DHT can't be asked for words, so a search finds only what DDM has seen.	Indexul conține {torrents} găsite până acum; DHT nu poate fi interogat după cuvinte, deci o căutare găsește doar ce a văzut DDM.
-#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the settings page: what the index on this computer holds and the room left: {torrents} ("12,345 torrents"), {size} its room on the disk ("35.20 MB"), {max} its most ("256 MB"), {more} about how many more fit ("700,000")
-#. {size} = a file size such as "4.2 MB" (keep the braces as they are)
-#, machine
-	The index holds {torrents} in {size} of {max}: room for about {more} more. When it is full, dead and stale torrents make room first.	Indexul conține {torrents} din {size} din {max}: loc pentru aproximativ {more} în plus. Când este plin, torenții inactivi și vechi își fac loc primii.
-#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the settings page, what to expect: the index starts empty and grows while it is on (a few hundred torrents an hour on a slow line); the DHT can't be asked for words, only for torrents by their hash
-#, machine
-	The index starts empty and grows while this is on: a few hundred torrents an hour on a slow line, more on a fast one. The DHT can't be asked for words, only for a torrent by its hash, so a search finds what DDM has seen so far.	Indexul pornește gol și crește cât timp este activat: câteva sute de torente pe oră pe o conexiune lentă, mai multe pe una rapidă. DHT nu poate fi interogat după cuvinte, doar după hash-ul unui torent, așa că o căutare găsește doar ceea ce DDM a văzut până acum.
 #. checkbox in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the settings page's checkbox: the Internet Archive's public search is asked too (films, music, books and programs there, all with torrents)
 #, machine
@@ -8788,6 +8914,10 @@
 #. {error} = an error message (keep the braces as they are)
 #, machine
 	This file can't be used as a theme: {error}	Acest fișier nu poate fi utilizat ca temă: {error}
+#. text in the Options window
+#. Options → Sites Logins → New login → Cookies: the file picked holds no cookie
+#, machine
+	This file has no cookies.	Acest fișier nu conține cookie-uri.
 #. text in after.rs
 #. why a file couldn't be converted to an MP4 video: it holds no picture (a sound file)
 #, machine
@@ -9437,6 +9567,10 @@
 #. tooltip of Link grabber's Tick none button
 #, machine
 	Untick every link shown (Ctrl+Shift+A)	Debifarea tuturor linkurilor afișate (Ctrl+Shift+A)
+#. text in the Options window
+#. Options → Sites Logins → New login → Cookies: after the number of cookies: the last day one of them is good for
+#, machine
+	until {date}	până la {date}
 #. button in the Options window; text in a download's progress window
 #. button (short): move the account up the list (accounts are asked in the list's order)
 #. column title in a torrent's Peers tab: how fast data goes to the peer
@@ -9446,16 +9580,6 @@
 #. a quality in Download video for a whole playlist: each video at this height or the nearest below; {height} is a number (1080)
 #, machine
 	Up to {height}p	Până la {height}p
-#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: status line: the search's share of the connection; {rate} "16 KB/s"
-#. {rate} = a speed such as "1.2 MB/sec" (keep the braces as they are)
-#, machine
-	up to {rate}	până la {rate}
-#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: status line: the search's share of the connection grew while no download runs; {rate} "64 KB/s"
-#. {rate} = a speed such as "1.2 MB/sec" (keep the braces as they are)
-#, machine
-	up to {rate} while the line is idle	până la {rate} când linia este inactivă
 #. text in the Subscriptions window (Tasks → Subscriptions...)
 #. Subscriptions window, State column: a live stream not over, or a premiere to come
 #, machine
@@ -9500,10 +9624,6 @@
 #. the trailing ... means it opens a window: keep it
 #, machine
 	Use another program...	Utilizați alt program...
-#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the settings page: the most of the connection the look at the DHT uses, in KB/s (a number box follows)
-#, machine
-	Use at most this much of the connection (KB/s):	Folosiți cel mult această cantitate din conexiune (KB/s):
 #. button in helpers.rs
 #. Video helpers: button: go back to the copy DDM downloads and checks itself
 #, machine
@@ -9600,6 +9720,7 @@
 #, machine
 	User-Agent for downloads you add yourself:	User-Agent pentru descărcările adăugate de dvs.:
 #. text in the Options window
+#. noun: label before the user name
 #, machine
 	User:	Utilizator:
 #. text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
@@ -9610,6 +9731,16 @@
 #. OpenSubtitles window: under the username and password boxes: they may stay empty (the key alone works, with fewer downloads a day)
 #, machine
 	Username and password are optional.	Numele de utilizator și parola sunt opționale.
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: what the look for torrents uses of the connection now ({rate} "24 KB/s") of the share set in its settings ({share} "1.0 MB/s")
+#. {rate} = a speed such as "1.2 MB/sec" (keep the braces as they are)
+#, machine
+	Using {rate} of {share}	Se folosește {rate} din {share}
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: what the look for torrents uses of the connection now ({rate} "24 KB/s") of its share, grown while no download runs ({share} "4.0 MB/s")
+#. {rate} = a speed such as "1.2 MB/sec" (keep the braces as they are)
+#, machine
+	Using {rate} of {share} while the line is idle	Se folosește {rate} din {share} când linia este inactivă
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -10148,6 +10279,10 @@
 #. {version} = a version number (keep the braces as they are)
 #, machine
 	Your own program: {path} ({version})	Propriul program: {path} ({version})
+#. text in the Options window
+#. Options → Sites Logins → New login → Cookies: a note before any cookie is given
+#, machine
+	Your own sign-in, sent only to this site.	Autentificarea dvs., trimisă doar acestui site.
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the settings page: how to add a Torznab indexer the person runs (Jackett's "Copy Torznab Feed", Prowlarr's feed address) with its API key
 #, machine
@@ -10371,10 +10506,6 @@
 #. text in the Checksum window
 #, machine
 	{file} could not be read to check it	{file} nu a putut fi citit pentru verificare
-#. message or event log entry in the main window
-#. the Phones view: a file and the phone it comes from; {file} = its name, {device} = the phone's name
-#, machine
-	{file} from {device}	{file} de la {device}
 #. text in the Add Metalink window (a Metalink's files to download)
 #. why a Metalink can't be used: one of its files has no address DDM downloads from; {file} = that file's name
 #, machine
@@ -10686,6 +10817,11 @@
 #, machine
 	{title}: not added: {error}	{title}: nu a fost adăugat: {error}
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page: what the index on this computer holds: {torrents} ("12,345 torrents"), {size} its room on the disk ("35.20 MB"), {max} its most ("256 MB")
+#. {size} = a file size such as "4.2 MB" (keep the braces as they are)
+#, machine
+	{torrents} in {size} of {max}	{torrents} în {size} din {max}
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: how the index grows: {torrents} "12,345 torrents" found so far, {rate} "640 found an hour"
 #. {rate} = a speed such as "1.2 MB/sec" (keep the braces as they are)
 #, machine
@@ -10895,6 +11031,10 @@ extension	Dannex Download Manager isn't installed or didn't start	Dannex Downloa
 #, machine
 extension	Dannex Download Manager on another computer	Dannex Download Manager pe alt computer
 #. text in the browser extension
+#. Firefox for Android: headline of the extension's status page, the first line of its toolbar button's tooltip, and a card on its options page: the app runs on computers, not on this phone; keep the name Dannex Download Manager as it is
+#, machine
+extension	Dannex Download Manager runs on Windows, Linux and macOS	Dannex Download Manager rulează pe Windows, Linux și macOS
+#. text in the browser extension
 #. a step on the status page (an extension page that says whether the browser reaches Dannex Download Manager and how to fix it) on a system the app doesn't run on; keep the name Dannex Download Manager as it is
 #, machine
 extension	Dannex Download Manager runs on Windows, Mac and Linux computers. Install it on one, and add this extension to a browser there.	Dannex Download Manager rulează pe computere cu Windows, Mac și Linux. Instalați-l pe unul dintre ele și adăugați această extensie într-un browser de acolo.
@@ -10922,6 +11062,11 @@ extension	Download all links with DDM	Descărcați toate linkurile cu DDM
 #. command in the browser's right-click menu on a page: download the video and sound files of the whole page (they open in the app's list to tick); keep the name Dannex Download Manager as it is
 #, machine
 extension	Download all videos and audio with DDM	Descărcați toate videoclipurile și fișierele audio cu DDM
+#. text in the browser extension
+#. a command of the menu of qualities under the download button over a video, above Open in DDM…, on a page whose players play several videos: Dannex Download Manager downloads every one of them at once, without a window; short
+#. {count} = a number (keep the braces as they are)
+#, machine
+extension	Download all {count} videos	Descărcați toate cele {count} videoclipuri
 #. text in the browser extension
 #. the label of the download button shown on a music site's, a podcast's or a radio's player bar (a sound playing with no video to point at); keep it short, like 'Download video'
 #, machine
@@ -11019,6 +11164,10 @@ extension	Get automatic updates from the Chrome Web Store...	Obținere actualiz�
 #. shown once on the status and options pages of the copy loaded by hand from the app's folder, when the extension is in the Chrome Web Store; keep Dannex Download Manager as it is
 #, machine
 extension	Get automatic updates: add this extension from the Chrome Web Store, then remove this copy.	Obținere actualizări automate: adăugați această extensie din Chrome Web Store, apoi eliminați această copie.
+#. text in the browser extension
+#. Firefox for Android: button on the extension's status and options pages that opens the website's page about the phone app; keep the name Dannex for Android as it is
+#, machine
+extension	Get Dannex for Android	Obțineți Dannex for Android
 #. text in the browser extension
 #. link at the bottom of the extension's status and options pages: opens the help page
 #. item in the right-click menu of the extension's toolbar button: opens its status page (how things stand, what to do, the help page)
@@ -11130,6 +11279,10 @@ extension	Nothing after a minute? Restart the browser.	Nimic după un minut? Rep
 #. the badge on the extension's toolbar button while it takes no downloads (turned off); at most 4 characters, capitals if the language has them
 #, machine
 extension	OFF	OFF
+#. text in the browser extension
+#. Firefox for Android: the line under the headline that says Dannex Download Manager runs on computers; keep the name Dannex for Android as it is (the phone app)
+#, machine
+extension	On your phone, use Dannex for Android.	Pe telefon, folosiți Dannex for Android.
 #. text in the browser extension
 #. button on the extension's status page when the app's own Options take no downloads from this browser: opens them in the app; keep the name Dannex Download Manager as it is
 #, machine
@@ -11376,6 +11529,48 @@ extension	Your last download stayed in the browser.	Ultima dvs. descărcare a r�
 #. {name} = a file name (keep the braces as they are)
 #, machine
 extension	Your last download stayed in the browser: {name}	Ultima dvs. descărcare a rămas în browser: {name}
+#. text in the browser extension
+#. shown briefly on the download button after Download all: how many of the page's videos Dannex Download Manager took (two or more); keep the name DDM as it is
+#. {count} = a number (keep the braces as they are)
+#, machine
+extension	{count} videos sent to DDM	{count} videoclipuri trimise către DDM
+#. text in the browser extension
+#. a video's length in the menu of qualities under the download button over a video, an hour or more: hours and minutes (abbreviated)
+#. {hours} = a number of hours (keep the braces as they are)
+#, machine
+extension	{hours} h {minutes} min	{hours} h {minutes} min
+#. text in the browser extension
+#. a video's length in the menu of qualities under the download button over a video, under an hour: minutes and seconds (abbreviated)
+#, machine
+extension	{minutes} min {seconds} sec	{minutes} min {seconds} s
+#. text in the browser extension
+#. a video's length in the menu of qualities under the download button over a video, under a minute: seconds (abbreviated)
+#, machine
+extension	{seconds} sec	{seconds} s
+#. text in the browser extension
+#. a row in the menu of qualities under the download button over a video, after the video's title: a file of that type (a sound converted to it, or a file with no quality of its own)
+#, machine
+extension	{type} file	Fișier {type}
+#. text in the browser extension
+#. a row in the menu of qualities under the download button over a video, after the video's title: only the sound, the site's own sound file as it is (not converted)
+#, machine
+extension	{type} file, original audio	Fișier {type}, sunet original
+#. text in the browser extension
+#. a row in the menu of qualities under the download button over a video, after the video's title: the type of file it downloads and its picture's quality (its height in pixels, a frame rate over 30 after it: 1080p60)
+#, machine
+extension	{type} file, quality {quality}	Fișier {type}, calitate {quality}
+#. text in the browser extension
+#. a row in the menu of qualities under the download button over a video, after the video's title: only the sound, converted to MP3 at its best variable bitrate
+#, machine
+extension	{type} file, variable bitrate	Fișier {type}, rată de biți variabilă
+#. text in the browser extension
+#. a row in the menu of qualities under the download button over a video, after the video's title: only the sound, converted to that type at that bitrate (kilobits per second)
+#, machine
+extension	{type} file, {kbps} kbps	Fișier {type}, {kbps} kbps
+#. text in the browser extension
+#. a row in the menu of qualities under the download button over a video, after the video's title: a stream offered in one quality only: the type of file it downloads and the video's length
+#, machine
+extension	{type} file, {length}	Fișier {type}, {length}
 #. key name or combination in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. translate key names as the keyboard shows them (e.g. Strg for Ctrl)
 #, machine

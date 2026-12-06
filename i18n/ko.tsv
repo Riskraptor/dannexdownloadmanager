@@ -119,6 +119,11 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	{n} connection is trying again. The server or the network is unsteady.|{n} connections are trying again. The server or the network is unsteady.	연결 {n}개가 다시 시도 중입니다. 서버나 네트워크가 불안정합니다.
+#. count in the Options window
+#. Options → Sites Logins → New login → Cookies: how many cookies DDM has for the site
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	{n} cookie|{n} cookies	쿠키 {n}개
 #. count in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: when a torrent was found or checked; {n} days
 #. {n} = a number (keep the braces as they are)
@@ -151,6 +156,11 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	{n} episode|{n} episodes	{n}개 에피소드
+#. count in the Options window
+#. Options → Sites Logins → New login → Cookies: after the number of cookies: how many of them have expired (never sent)
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	{n} expired|{n} expired	만료 {n}개
 #. count in the Batch download window; count in a dialog box; count in the Add Metalink window (a Metalink's files to download); count in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); count in the Add torrent window; count in a torrent's Torrent files window (the list's right-click, Torrent → Files...); count in the Link grabber window
 #. how many files the pattern gives in all
 #. Preview of a ZIP: how many files it holds
@@ -385,6 +395,10 @@
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
 	&Start now	지금 &시작
+#. text in the Options window
+#. Options → Sites Logins: the list's User column for a site signed in to with its cookies
+#, machine
+	(cookies)	(쿠키)
 #. message or event log entry in the main window
 #. status strip: the list shows only the downloads that pass a column's filter
 #, machine
@@ -465,6 +479,10 @@
 #. "Why is it slow?": the line's delay rose by {ms} milliseconds (another app's traffic), so DDM holds its downloads to {speed}
 #, machine
 	A call, a stream or a game is using your connection: its delay rose by {ms} ms, so DDM leaves it room and downloads at {speed}. It takes everything back when the line is free.	통화, 스트리밍 또는 게임이 연결을 사용 중입니다. 지연 시간이 {ms} ms 늘어나서 DDM이 여유를 두고 {speed}로 다운로드합니다. 회선이 비면 모든 속도를 다시 사용합니다.
+#. text in the Options window
+#. Options → Sites Logins → New login → Cookies: the tooltip of Import...
+#, machine
+	A cookies.txt file, as a browser add-on exports it. Only this site's cookies are kept.	브라우저 확장 프로그램에서 내보낸 cookies.txt 파일입니다. 이 사이트의 쿠키만 보관됩니다.
 #. text in the Subscriptions window (Tasks → Subscriptions...)
 #. a subscription's settings: the day after "Only after" can't be read
 #, machine
@@ -925,6 +943,7 @@
 #, machine
 	Also from other devices on the local network	같은 로컬 네트워크의 다른 기기에서도 허용
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page's heading over the sources searched beside the DHT's torrents
 #, machine
 	Also search	추가 검색
 #. checkbox in the Options window
@@ -1218,10 +1237,10 @@
 #, machine
 	At most {mb} MBytes\nin any {hours} hours	{hours}시간 동안\n최대 {mb}MB
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the settings page: the most data the look at the DHT can use in a day at the speed set ({size}: "1.32 GB"), and that it waits on a metered connection or when the data plan's cap is reached (and counts in the data plan)
+#. Search: the settings page: the most data the look for torrents can use in a day at the limits set ({size}: "1.32 GB"); it waits on a metered connection and when the data plan's cap is reached
 #. {size} = a file size such as "4.2 MB" (keep the braces as they are)
 #, machine
-	At most {size} a day. It waits on a metered connection and when the data plan's cap is reached, and counts in the data plan.	하루에 최대 {size}까지 사용합니다. 종량제 연결이거나 데이터 요금제의 한도에 도달하면 대기하며, 데이터 요금제에 포함됩니다.
+	At most {size} a day. It waits on a metered connection and when the data plan's cap is reached.	하루에 최대 {size}. 종량제 연결이거나 데이터 요금제 한도에 도달하면 대기합니다.
 #. text in network.rs
 #. the download list's Time left column of a download waiting for the data plan's cheap hours; {time} when they start (22:00)
 #. {time} = a time of day (keep the braces as they are)
@@ -1298,7 +1317,7 @@
 #. the Dannex Player's controls, a button's name on hover: goes back 10 seconds ("s" for seconds)
 #, machine
 	Back 10 s	10초 뒤로
-#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); button in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. button in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the settings page's button: back to the search and its results
 #, machine
 	Back to search	검색으로 돌아가기
@@ -1540,8 +1559,8 @@
 #. a country's name (where a download's server is)
 #, machine
 	Canada	캐나다
-#. button in after.rs; button in the main window; button in the Batch download window; button in categories.rs; text in the Checksum window; button in a dialog box; button in extracting archives (a download's log, the Archive password window); button in the Find window; button in gallerydlg.rs; button in langpick.rs; button in the Add Metalink window (a Metalink's files to download); text in the File missing window (a finished download whose file was deleted or moved); button in the Options window; button in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...); button in a download's progress window; button in refresh.rs; text in remote.rs; button in the Scheduler window; button in the Site grabber window (Tasks → Run site grabber); button in the Subscriptions window (Tasks → Subscriptions...); button in the toolbar and its Customize toolbar window (View → Toolbar); button in the Add torrent window; button in the Download video window; text in the Link grabber window; text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
-#. the Phones view: button: stop sending this to that phone
+#. button in after.rs; message or event log entry in the main window; button in the Batch download window; button in categories.rs; text in the Checksum window; button in a dialog box; button in extracting archives (a download's log, the Archive password window); button in the Find window; button in gallerydlg.rs; button in langpick.rs; button in the Add Metalink window (a Metalink's files to download); text in the File missing window (a finished download whose file was deleted or moved); button in the Options window; button in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...); button in a download's progress window; button in refresh.rs; text in remote.rs; button in the Scheduler window; button in the Site grabber window (Tasks → Run site grabber); button in the Subscriptions window (Tasks → Subscriptions...); button in the toolbar and its Customize toolbar window (View → Toolbar); button in the Add torrent window; button in the Download video window; text in the Link grabber window; text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
+#. the Phones view: button: stop receiving or sending this file
 #. the window of a file coming from a phone: button: stop receiving it (what came is deleted)
 #. button: stop checking for updates
 #. button: stop downloading the update
@@ -1742,6 +1761,10 @@
 #. remote control page (on a phone): what the ".torrent file" button does (screen readers)
 #, machine
 	Choose a .torrent file	.torrent 파일 선택
+#. text in the Options window
+#. Options → Sites Logins → New login → Cookies: the title of the window that picks a cookies.txt file
+#, machine
+	Choose a cookies.txt file	cookies.txt 파일 선택
 #. text in langpick.rs
 #, machine
 	Choose a language	언어 선택
@@ -1812,7 +1835,7 @@
 #. The title of Clean Up Temporary Files' answer.
 #, machine
 	Clean Up Temporary Files	임시 파일 정리
-#. button in the download list
+#. button in the download list; text in the Options window
 #. verb: clears this filter
 #, machine
 	Clear	지우기
@@ -2060,10 +2083,22 @@
 #. a country's name (where a download's server is)
 #, machine
 	Cook Islands	쿡 제도
+#. text in the Options window
+#. Options → Sites Logins → New login → Cookies: label before the box the site's Cookie header is pasted into
+#, machine
+	Cookie header:	쿠키 헤더:
+#. option (radio button) in the Options window
+#. Options → Sites Logins → New login: sign in with the site's cookies (from a cookies.txt file or a pasted Cookie header)
+#, machine
+	Cookies	쿠키
 #. group box title in the Options window
 #. Options → Sites Logins: group box title: DDM signs in to video sites with a browser's cookies
 #, machine
 	Cookies for video sites	동영상 사이트용 쿠키
+#. text in the Options window
+#. Options → Sites Logins → New login → Cookies: label before the buttons that import a cookies.txt file (a file name: not translated) and remove its cookies
+#, machine
+	cookies.txt:	cookies.txt 파일:
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: label of the cookies sent to the site (as a browser sends them: name=value; name2=value2)
 #, machine
@@ -2373,6 +2408,10 @@
 #. the trailing ... means it is still going on: keep it
 #, machine
 	DDM does not answer. Trying again...	DDM이 응답하지 않습니다. 다시 시도 중...
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page, what it does: DDM finds torrents on the public BitTorrent DHT and keeps an index of them on this computer; searches look there, so results grow while it is on
+#, machine
+	DDM finds torrents on the public BitTorrent DHT and keeps an index of them on this computer. Searches look there, so there is more to find the longer this is on.	DDM은 공개 BitTorrent DHT에서 토렌트를 찾고, 이 컴퓨터에 색인을 보관합니다. 검색은 이 색인에서 이루어지므로 프로그램을 켜 둘수록 찾을 수 있는 항목이 늘어납니다.
 #. text in the Download video window
 #. the Download video window: the browser chosen in Options has no cookies on this computer (not installed, or another profile); {browser} = its name
 #, machine
@@ -2388,7 +2427,7 @@
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the settings page: DDM hosts nothing, shares no index, shows what is on the DHT; downloading is the person's choice and responsibility (some things may be unlawful where they live)
 #, machine
-	DDM hosts nothing and shares nothing: it shows what the DHT has. Some of it may be unlawful to download where you live; what you download is your choice.	DDM은 아무것도 호스팅하거나 공유하지 않으며, DHT에 있는 목록을 보여 줄 뿐입니다. 거주 지역에 따라 다운로드가 불법일 수 있는 항목도 있으며, 무엇을 다운로드할지는 사용자의 선택과 책임입니다.
+	DDM hosts and shares nothing: it shows what the DHT has. What you download is your choice, and some of it may be unlawful where you live.	DDM은 아무것도 호스팅하거나 공유하지 않으며, DHT에 있는 목록을 보여 줄 뿐입니다. 다운로드는 사용자의 선택이며, 거주 지역에 따라서는 일부 항목이 불법일 수 있습니다.
 #. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
 #. in Download a post, before DDM has its helper programs (it gets them by itself, in the background)
 #, machine
@@ -2409,10 +2448,6 @@
 #. Search: no DHT node answers: what may help
 #, machine
 	DDM keeps asking. Check that this computer is online; a firewall or the network may block BitTorrent's UDP traffic. The torrents found before can still be searched.	DDM이 계속 확인하고 있습니다. 이 컴퓨터가 온라인 상태인지 확인하세요. 방화벽이나 네트워크가 BitTorrent의 UDP 트래픽을 차단할 수 있습니다. 이전에 찾은 토렌트는 계속 검색할 수 있습니다.
-#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the settings page, what it does: DDM reads the public BitTorrent DHT (nodes say which torrents they track, peers give their names and files), keeps what it finds on this computer and searches there
-#, machine
-	DDM looks at the public BitTorrent DHT: its nodes say which torrents they track, and their peers give each one's name and files. DDM keeps what it finds on this computer and searches there.	DDM은 공개 BitTorrent DHT를 살펴봅니다. 노드는 추적하는 토렌트를 알려 주고, 피어는 각 토렌트의 이름과 파일을 알려 줍니다. DDM은 찾은 내용을 이 컴퓨터에 저장하고 그 안에서 검색합니다.
 #. text in the Options window
 #. Options → Remote → Pair with DDM: the other computer's DDM asks its person to pair, with this code; {device} = its name
 #, machine
@@ -2871,6 +2906,10 @@
 #. text in the Add torrent window
 #, machine
 	Dutch	네덜란드어
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: a tag in the details pane: the torrent was made from a DVD
+#, machine
+	DVD	디브이디
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: the category choice that lists each file under its type's category
 #, machine
@@ -3031,6 +3070,10 @@
 #. Options → Network adapter: every connection goes out through the chosen adapter, from this address (none goes another way); {ip} its address
 #, machine
 	Every connection goes through it, from {ip}.	모든 연결은 {ip}에서 시작하여 이 어댑터를 통해 이루어집니다.
+#. message or event log entry in the main window
+#. the Phones view: what the list of what the phones sent will hold
+#, machine
+	Every file a phone sends is kept here, newest first.	휴대폰이 보낸 모든 파일이 최신순으로 여기에 보관됩니다.
 #. text in the Options window
 #. Options → Remote → Listen on: the default: each of the computer's private local network addresses (never one the internet reaches)
 #, machine
@@ -3046,6 +3089,10 @@
 #. checkbox in Download video: cut the part exactly at the times typed (the pictures around the cuts are made again: slower) instead of at the nearest keyframe
 #, machine
 	Exact cut (slower)	정확한 자르기(느림)
+#. text in the Options window
+#. Options → Sites Logins → New login: the tooltip of the site box
+#, machine
+	example.com, or a folder of it: example.com/members. Cookies go to its subdomains too.	example.com 또는 그 하위 폴더(예: example.com/members). 쿠키는 하위 도메인에도 적용됩니다.
 #. text in the Options window
 #. label before an example date and time written the chosen way
 #, machine
@@ -3069,6 +3116,10 @@
 #. Options → Accounts: a note that the debrid services' support (Real-Debrid, AllDebrid, Premiumize) is new and not yet tried with real paid accounts
 #, machine
 	Experimental: built from the services' public API documentation, not yet confirmed with real accounts.	실험적 기능: 서비스의 공개 API 설명서를 기반으로 빌드되었으며, 실제 계정으로는 아직 확인되지 않았습니다.
+#. text in the Options window
+#. Options → Sites Logins: the list's Password column for a site whose cookies have all expired
+#, machine
+	Expired	만료됨
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: before the choice of which sites' pages are explored
 #, machine
@@ -3431,6 +3482,10 @@
 #. a subscription's settings: which of a YouTube channel's lists are followed (Videos, Shorts, Live)
 #, machine
 	Follow:	팔로우:
+#. text in the Options window
+#. Options → Sites Logins → New login: the tooltip of the Cookies choice
+#, machine
+	For a site you're signed in to in your browser: its cookies, from a cookies.txt file or its Cookie header. Sent only to this site.	브라우저에 로그인해 둔 사이트의 쿠키입니다. cookies.txt 파일이나 쿠키 헤더에서 가져옵니다. 이 사이트에만 전송됩니다.
 #. text in the Batch download window
 #. {address} = an example web address with a * in the file name
 #, machine
@@ -3447,6 +3502,10 @@
 #. Torrent settings, under the switch that makes DDM open magnet links and .torrent files (Windows)
 #, machine
 	For your Windows account. Where another app was chosen in Windows' settings, Default apps opens on DDM.	현재 Windows 계정: Windows 설정에서 다른 앱을 선택한 경우 기본 앱 설정이 DDM으로 열립니다.
+#. message or event log entry in the main window
+#. the Phones view: tooltip of the small × button: forget this file in the list of what the phones sent (the file stays on the disk)
+#, machine
+	Forget	잊기
 #. text in the Statistics window (Downloads → Statistics)
 #. Statistics → Reset...: the question asked first (the downloads stay in the list)
 #, machine
@@ -3599,11 +3658,19 @@
 #. a connection's state when it receives from another computer's DDM on the home network (LAN Boost): {device} = that computer's name
 #, machine
 	From {device}	{device}에서
+#. text in standard windows
+#. a number box's tip while what is typed is out of its range (or a key that isn't a digit was typed): {min} and {max} the smallest and largest numbers it takes
+#, machine
+	From {min} to {max}	{min}부터 {max}까지
 #. text in a download's progress window
 #. progress window, connections table header: the download comes from this many servers at once ({n}: 2 or more)
 #. {n} = a number (keep the braces as they are)
 #, machine
 	From {n} server	서버 {n}곳에서
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the details pane: a result from a source beside the index ({origin}: an indexer the person added, "Internet Archive"), and its date there ({when})
+#, machine
+	From {origin}, {when}	출처: {origin}, {when}
 #. text in safety.rs
 #. the warning before a downloaded program opens: the site it was downloaded from; {site} its name ("downloads.example")
 #. {site} = a web site's name such as "example.com" (keep the braces as they are)
@@ -3685,6 +3752,11 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 	Getting the file list from peers...  {n} s	피어에서 파일 목록 가져오는 중... {n}초
+#. text in a download's progress window; text in the Download video window
+#. a video's status before its first connection: its address is asked
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Getting the video's address...	동영상 주소를 가져오는 중...
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the details pane while the whole list of a torrent's files comes from its peers (the index keeps only its first files)
 #. the trailing ... means it is still going on: keep it
@@ -3943,7 +4015,7 @@
 #. theme picker button: picks a theme file (or a Base16 or pywal colour scheme) and uses it
 #, machine
 	Import a theme…	테마 가져오기…
-#. button in the Options window
+#. button in the Options window; text in the Options window
 #. the trailing ... means it opens a window: keep it
 #, machine
 	Import...	가져오기...
@@ -3980,6 +4052,10 @@
 #. a spin box's arrow, for screen readers: one more
 #, machine
 	Increase	늘리기
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page's card heading: the index of torrents kept on this computer
+#, machine
+	Index	색인
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -4343,7 +4419,8 @@
 #. a country's name (where a download's server is)
 #, machine
 	Kazakhstan	카자흐스탄
-#. text in a dialog box; text in a download's progress window; text in the Add torrent window
+#. text in a dialog box; text in a download's progress window; text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. unit after a number box: kilobytes per second
 #, machine
 	KBytes/sec	KB/초
 #. option (radio button) in the Scheduler window
@@ -4361,10 +4438,6 @@
 #. checkbox in the Add torrent window
 #, machine
 	Keep sharing torrents after they finish	토렌트 완료 후 계속 공유
-#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the settings page: the most room the index takes on the disk, in MB (a number box follows)
-#, machine
-	Keep the index under (MB):	색인 최대 크기(MB):
 #. checkbox in the Subscriptions window (Tasks → Subscriptions...)
 #. a subscription's settings: "Keep the last [10]" files, older ones deleted
 #, machine
@@ -4615,6 +4688,10 @@
 #. Torrent settings: an upload speed limit for all torrents together, followed by a box with the speed and "KBytes/sec"
 #, machine
 	Limit uploading for all torrents to	모든 토렌트의 업로드 제한
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page's card heading: how much of the connection the look for torrents may use, and when
+#, machine
+	Limits	제한
 #. text in the theme picker (View → Theme → Choose a theme...)
 #. theme picker: the toolbar's icons as thin coloured lines
 #, machine
@@ -4921,7 +4998,7 @@
 #. a country's name (where a download's server is)
 #, machine
 	Mayotte	마요트
-#. text in the Options window; text in the Scheduler window
+#. text in the Options window; text in the Scheduler window; text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. unit after a number box: megabytes
 #, machine
 	MB	MB
@@ -5402,6 +5479,10 @@
 #, machine
 	No local network now: it starts when the computer joins one.	현재 로컬 네트워크 없음: 컴퓨터가 네트워크에 연결되면 시작됩니다.
 #. message or event log entry in the main window
+#. the Phones view: a file the phones sent is no longer on the disk (deleted or moved)
+#, machine
+	No longer on the disk	디스크에 더 이상 없음
+#. message or event log entry in the main window
 #. event log entry: the person cancelled Refresh download address's wait for a new link
 #, machine
 	No longer waiting for a new address	새 주소 대기를 중지했습니다
@@ -5439,10 +5520,9 @@
 #, machine
 	no permission to change {folder}	{folder}을(를) 변경할 권한이 없음
 #. message or event log entry in the main window
-#. the Phones view: no phone is paired yet ("Pair a phone..." is the node's right-click command, and Options → Remote's)
-#. the trailing ... means it is still going on: keep it
+#. the Phones view: no phone is paired yet (the card's title)
 #, machine
-	No phone is paired: right-click Phones, Pair a phone...	연결된 휴대폰이 없습니다: 휴대폰을 마우스 오른쪽 단추로 클릭한 후 휴대폰 연결...
+	No phone is paired	연결된 휴대폰 없음
 #. text in the Options window
 #, machine
 	No proxy	프록시 없음
@@ -5495,7 +5575,7 @@
 #. Find subtitles: the download has no video file to find subtitles for
 #, machine
 	No video in it.	동영상이 없습니다.
-#. text in the Download video window
+#. text in the Download video window; text in videolookup.rs
 #, machine
 	No video this can download on that page	이 페이지에서 다운로드할 수 있는 동영상 없음
 #. message or event log entry in the main window
@@ -5510,6 +5590,10 @@
 #. Add Metalink, the Check column: no hash to check the file with
 #, machine
 	none	없음
+#. text in the Options window
+#. Options → Sites Logins → New login → Cookies: the file picked has cookies, none of them for the site typed above
+#, machine
+	None of this file's cookies are for this site.	이 파일의 쿠키 중 위에 입력한 사이트의 쿠키는 없습니다.
 #. text in the Download video window
 #. in the Subtitles list of Download video: the video has no subtitles
 #, machine
@@ -5723,13 +5807,17 @@
 #, machine
 	Nothing holds it back	속도를 제한하는 요인 없음
 #. message or event log entry in the main window
-#. the Phones view: nothing is coming from a phone (how to send: DDM's phone app's Send to computer)
+#. the Phones view: nothing is coming from a phone (the card's title)
 #, machine
-	Nothing is coming now. On the phone, share a file to DDM, or use Send to computer in DDM's app.	지금은 들어오는 파일이 없습니다. 휴대폰에서 DDM으로 파일을 공유하거나 DDM 앱의 컴퓨터로 보내기를 사용하세요.
+	Nothing is coming now	현재 수신되는 항목 없음
 #. text in library.rs
 #. Library: title when no file matches the filter and the words searched
 #, machine
 	Nothing matches	일치하는 항목 없음
+#. message or event log entry in the main window
+#. the Phones view: nothing was sent to a phone (the card's title)
+#, machine
+	Nothing sent to a phone yet	휴대폰으로 보낸 항목 없음
 #. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
 #. in Download a post: neither a photo nor a video can be downloaded from it (why is said below)
 #, machine
@@ -5760,10 +5848,6 @@
 #. Options → Remote → Files and reach: nothing was sent to a phone (how to: a download's right-click, Send to)
 #, machine
 	Nothing yet: right-click a download, Send to, or send a file here.	아직 없습니다: 다운로드를 마우스 오른쪽 버튼으로 클릭하고 보내기를 선택하거나 여기에 파일을 보내세요.
-#. message or event log entry in the main window
-#. the Phones view: nothing was sent to a phone (how to: a download's right-click, Send to, or Send files... above)
-#, machine
-	Nothing yet: right-click a download, Send to, or Send files... above.	아직 보낸 항목이 없습니다: 다운로드를 마우스 오른쪽 단추로 클릭하고 보내기 또는 위의 파일 보내기...를 선택하세요.
 #. checkbox in the Subscriptions window (Tasks → Subscriptions...)
 #. Subscriptions window: checkbox, a notification when new items arrive
 #, machine
@@ -5783,6 +5867,10 @@
 #. Speed Limiter settings, under "Leave room for other apps": another app needs the line now; {speed} DDM's total speed meanwhile, {ms} the line's delay above its quickest
 #, machine
 	Now: another app needs the line (+{ms} ms), downloads at {speed}	현재: 다른 앱이 회선을 필요로 함 (+{ms} ms), {speed}로 다운로드 중
+#. text in Torrent settings (which program opens .torrent files and magnet links)
+#. Options → eD2k: the app that opens eD2k links now; {app} is its name ("eMule", "no app")
+#, machine
+	Now: eD2k links open with {app}.	현재 eD2k 링크는 {app}(으)로 열립니다.
 #. text in a dialog box
 #. Speed Limiter settings, under "Leave room for other apps": the line is free, DDM takes everything; {ms} its delay above its quickest
 #, machine
@@ -5813,7 +5901,7 @@
 #, machine
 	Off: a finished torrent stops, like any download.	해제: 완료된 토렌트는 다른 다운로드와 마찬가지로 중지됩니다.
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the settings page, beside the switch: looking for torrents is off
+#. Search: the settings page: looking for torrents is off
 #, machine
 	Off: nothing is asked of the network.	꺼짐: 네트워크에 아무것도 요청하지 않습니다.
 #. text in the Options window
@@ -5871,10 +5959,14 @@
 #. Options → Remote → Pair a device: how to pair
 #, machine
 	On the phone, scan this code with the camera, or open the address and enter the code.	휴대폰에서 카메라로 이 코드를 스캔하거나 주소를 열고 코드를 입력합니다.
+#. message or event log entry in the main window
+#. the Phones view: how to send a file from the phone (DDM's phone app's Send to computer)
+#, machine
+	On the phone, share a file to DDM, or use Send to computer in DDM's app.	휴대폰에서 파일을 DDM에 공유하거나 DDM 앱의 컴퓨터로 보내기를 사용하세요.
 #. text in the Options window
 #. Options → Sites Logins → Cookies for video sites, a Chrome-like browser chosen on Windows
 #, machine
-	On Windows, Chrome, Edge and Brave may lock their cookies. Firefox works.	Windows에서 Chrome, Edge 및 Brave는 쿠키를 잠글 수 있습니다. Firefox는 작동합니다.
+	On Windows, Chrome, Edge and Brave may lock their cookies. Firefox works, or add a site's cookies above.	Windows에서는 Chrome, Edge, Brave가 쿠키를 잠글 수 있습니다. Firefox는 사용할 수 있으며, 그렇지 않으면 위에서 사이트의 쿠키를 추가하세요.
 #. text in the Options window
 #. Options → Remote → aria2 programs → Status: on; {address} = where it listens (127.0.0.1:6800)
 #, machine
@@ -5965,7 +6057,8 @@
 #. checkbox in a dialog box
 #, machine
 	Only while I'm using the computer	컴퓨터를 사용하는 동안에만
-#. button in a dialog box; text in a dialog box; button in a download's Properties window; button in a torrent's Torrent files window (the list's right-click, Torrent → Files...)
+#. message or event log entry in the main window; button in a dialog box; text in a dialog box; button in a download's Properties window; button in a torrent's Torrent files window (the list's right-click, Torrent → Files...)
+#. the Phones view: button: open the file
 #. verb: opens the downloaded file
 #. title of the message when a downloaded file can't be opened
 #. the window of a file from a phone: button: open the file
@@ -6167,6 +6260,15 @@
 #. the trailing ... means it opens a window: keep it
 #, machine
 	Pair a device...	장치 페어링...
+#. button in the main window
+#. the Phones view: button: opens Options → Remote's pairing window (as the Phones node's right-click command)
+#. the trailing ... means it opens a window: keep it
+#, machine
+	Pair a phone...	휴대폰 페어링...
+#. message or event log entry in the main window
+#. the Phones view: how to pair a phone (once, with the phone app, which scans the code the pairing window shows)
+#, machine
+	Pair it once with DDM's app on the phone: it scans a code shown here.	휴대폰의 DDM 앱에서 한 번 페어링하세요. 앱이 여기 표시된 코드를 스캔합니다.
 #. text in a dialog box
 #. the pairing prompt: compare the code below with the one the other computer shows; {device} = its name
 #, machine
@@ -6234,7 +6336,8 @@
 #. \\n starts a new line: break lines where they fit the translation
 #, machine
 	Part files stay here until their downloads complete. On another drive\nthan a download's folder, its file is then copied over. DDM removes\nleftovers by itself. Empty it for DDM's own temporary folder again.	조각 파일은 다운로드가 완료될 때까지 여기에 보관됩니다. 다운로드 폴더와 다른 드라이브에 있으면 완료된 파일이 그곳으로 복사됩니다. DDM이 남은 파일을 자동으로 삭제합니다. 다시 DDM의 임시 폴더를 사용하려면 이 항목을 비워 두세요.
-#. text in the Batch download window; text in a dialog box; text in the Options window; label in the Options window; text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
+#. text in the Batch download window; text in a dialog box; option (radio button) in the Options window; text in the Options window; label in the Options window; text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
+#. Options → Sites Logins → New login: sign in with a user name and password
 #. OpenSubtitles window: label of the box for the person's OpenSubtitles password
 #, machine
 	Password	암호
@@ -6683,7 +6786,7 @@
 #. event log entry: Refresh download address began: DDM looks for a new link to the file (on the page it came from first)
 #, machine
 	Refresh download address: looking for a new address	다운로드 주소 새로 고침: 새 주소를 찾는 중
-#. button in the main window; button in a dialog box
+#. message or event log entry in the main window; button in a dialog box
 #. the question before taking a file from a phone: button: refuse the file (the phone is told)
 #, machine
 	Refuse	거부
@@ -6842,6 +6945,10 @@
 #. {error} = an error message (keep the braces as they are)
 #, machine
 	Retrying: {error}	다시 시도 중: {error}
+#. message or event log entry in the main window
+#. the Phones view: how to send to a phone (a download's right-click, Send to, or Send files... above)
+#, machine
+	Right-click a download and choose Send to, or use Send files... above.	다운로드를 마우스 오른쪽 단추로 클릭하고 보내기를 선택하거나, 위의 파일 보내기...를 사용하세요.
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -6849,6 +6956,10 @@
 #. text in the Add torrent window
 #, machine
 	Romanian	루마니아어
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page: about how many more torrents fit in the index ({more}: "700,000"); when it is full, dead and stale torrents make room first
+#, machine
+	Room for about {more} more. When it is full, dead and stale torrents go first.	약 {more}개를 더 저장할 수 있습니다. 가득 차면 죽은 토렌트와 오래된 토렌트부터 제거됩니다.
 #. window title in rssdlg.rs
 #, machine
 	RSS feeds	RSS 피드
@@ -6979,7 +7090,8 @@
 #. label before the folder the torrent is saved in
 #, machine
 	Saved in	저장된 위치
-#. text in phones.rs
+#. message or event log entry in the main window; text in phones.rs
+#. the Phones view: where a file a phone sent was saved; {folder} = the name of the folder it is in
 #. a file from a phone is saved; {folder} = the name of the folder it is in
 #, machine
 	Saved in {folder}	{folder}에 저장됨
@@ -7116,7 +7228,7 @@
 #. the trailing ... means it opens a window: keep it
 #, machine
 	Send a folder...	폴더 보내기...
-#. button in the main window; button in the Options window
+#. message or event log entry in the main window; button in the Options window
 #. the Phones view: button: send this again (it failed on the phone, or ran out)
 #. Options → Remote → Files and reach: button: send this again (it failed on the phone)
 #, machine
@@ -7125,6 +7237,10 @@
 #. before sending to a phone that isn't reachable: button: send it all the same (it waits for the phone)
 #, machine
 	Send anyway	그래도 보내기
+#. message or event log entry in the main window
+#. the Phones view: button: send this file back to the phone it came from (or to another, after it changed)
+#, machine
+	Send back	다시 보내기
 #. button in the main window
 #. the Phones view: button: choose files to send to the phone chosen beside it
 #. the trailing ... means it opens a window: keep it
@@ -7356,7 +7472,8 @@
 #. Search: the button that clears the type, size and date filters
 #, machine
 	Show everything	모두 표시
-#. button in a dialog box
+#. message or event log entry in the main window; button in a dialog box
+#. the Phones view: button: show the file selected in its folder
 #. the window of a file from a phone: button: show the file selected in its folder
 #, machine
 	Show in folder	폴더에서 보기
@@ -7451,6 +7568,7 @@
 #, machine
 	Site/path	사이트/경로
 #. text in the Options window
+#. label before a web address (site and folder)
 #, machine
 	Site/path:	사이트/경로:
 #. text in the Options window
@@ -7466,6 +7584,10 @@
 #. column title: the file's size
 #, machine
 	Size	크기
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page: the most room the index takes on the disk (a number box follows, in MB)
+#, machine
+	Size limit	크기 제한
 #. text in the Download video window
 #, machine
 	size unknown	크기 알 수 없음
@@ -7622,6 +7744,10 @@
 #. the Dannex Player's controls, the playback speed's name on hover (1×, 1.5×, 2×...)
 #, machine
 	Speed	속도
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page: the most of the connection the look for torrents uses (a number box follows, in KB/s)
+#, machine
+	Speed limit	속도 제한
 #. checkbox in the Options window; text in a download's progress window; text in the tray icon's menu
 #. tab title: the tool that limits the download speed
 #, machine
@@ -7728,10 +7854,11 @@
 #. window title in the Statistics window (Downloads → Statistics)
 #, machine
 	Statistics	통계
-#. group box title in the Options window; text in a download's progress window; text in the Scheduler window
+#. group box title in the Options window; text in a download's progress window; text in the Scheduler window; text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. noun: label before the download's state
 #. column title in a torrent's Trackers tab: whether the tracker answers, or why not
 #. column title: the download's state
+#. Search: the settings page's card heading: what the look for torrents is doing now, and its switch
 #, machine
 	Status	상태
 #. text in a download's Properties window
@@ -7969,7 +8096,7 @@
 #. Options → eD2k check box: take connections from other eD2k clients (a "high ID": more clients can be downloaded from)
 #, machine
 	Take incoming connections (high ID)	들어오는 연결 허용(높은 ID)
-#. button in the main window; button in a dialog box
+#. message or event log entry in the main window; button in a dialog box
 #. the question before taking a file from a phone: button: take the file
 #, machine
 	Take it	받기
@@ -8056,6 +8183,14 @@
 #. Download File Info: why Preview is greyed when the address didn't answer
 #, machine
 	The address didn't answer	주소가 응답하지 않았습니다
+#. text in errors.rs
+#. a download's error, rarely seen: its address answered with a video stream's playlist instead of a file; DDM then downloads it as a video by itself
+#, machine
+	the address is a video stream's playlist, not a file	주소가 파일이 아니라 동영상 스트림의 재생 목록입니다
+#. message or event log entry in the main window
+#. event log entry: the download's address answered with a video stream's playlist instead of a file, so DDM downloads it as a video by itself
+#, machine
+	The address is a video stream: downloading it as a video	주소가 동영상 스트림입니다. 동영상으로 다운로드합니다.
 #. text in a download's Properties window
 #, machine
 	The address must be an http(s) or ftp(s) address	주소는 http(s) 또는 ftp(s) 주소여야 합니다.
@@ -8121,6 +8256,14 @@
 #. tooltip on the Scheduler's "Wake the computer to run this queue"
 #, machine
 	The computer is woken a minute before the start time and kept awake while the queue runs. Dannex Download Manager has to be running (it can wait in the notification area).	컴퓨터는 시작 시간 1분 전에 절전 모드에서 해제되고 큐가 실행되는 동안 절전 모드가 해제된 상태로 유지됩니다. Dannex Download Manager이(가) 실행 중이어야 합니다(알림 영역에서 대기할 수 있음).
+#. text in crashui.rs
+#. crash report window: DDM stopped or failed because the computer was out of memory
+#, machine
+	The computer was out of memory, so DDM couldn't get the memory it needed. Most likely not a bug in DDM; closing other programs helps. A report was saved; nothing is sent by itself: Send opens the report form in your browser, filled in, for you to check.	컴퓨터의 메모리가 부족하여 DDM이 필요한 메모리를 확보하지 못했습니다. 대개 DDM의 버그가 아니며, 다른 프로그램을 닫으면 도움이 됩니다. 보고서가 저장되었습니다. 자동으로 전송되지는 않습니다. 보내기를 누르면 작성된 보고서 양식이 브라우저에서 열리며, 확인할 수 있습니다.
+#. text in crashui.rs
+#. crash report window: DDM froze because the computer was short of memory (it kept moving memory to the disk and back)
+#, machine
+	The computer was short of memory: it kept moving programs' memory to the disk and back, and DDM waited on that. Most likely not a bug in DDM; closing other programs helps. A report was saved; nothing is sent by itself: Send opens the report form in your browser, filled in, for you to check.	컴퓨터의 메모리가 부족했습니다. 프로그램 메모리를 디스크로 옮겼다가 다시 가져오는 작업이 계속 일어났고, Dannex Download Manager가 이 작업을 기다렸습니다. DDM의 버그일 가능성은 낮으며, 다른 프로그램을 닫으면 도움이 됩니다. 보고서가 저장되었지만 자동으로 전송되지는 않습니다. 보내기를 선택하면 브라우저에서 보고서 양식이 채워진 상태로 열리며, 내용을 확인할 수 있습니다.
 #. text in the Scheduler window
 #. the Scheduler, under "Wake the computer to run this queue": when it will happen; {date} = e.g. 06/11/2026, {time} = e.g. 22:59:00
 #. {time} = a time of day (keep the braces as they are)
@@ -8288,15 +8431,6 @@
 #. Search: why nothing matched: the index holds only what DDM has found so far ({torrents}: "12,345 torrents"); the DHT can't be asked for words
 #, machine
 	The index holds {torrents} found so far; the DHT can't be asked for words, so a search finds only what DDM has seen.	인덱스에는 지금까지 찾은 {torrents}이(가) 있습니다. DHT에는 단어로 질의할 수 없으므로 검색은 DDM이 본 항목만 찾습니다.
-#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the settings page: what the index on this computer holds and the room left: {torrents} ("12,345 torrents"), {size} its room on the disk ("35.20 MB"), {max} its most ("256 MB"), {more} about how many more fit ("700,000")
-#. {size} = a file size such as "4.2 MB" (keep the braces as they are)
-#, machine
-	The index holds {torrents} in {size} of {max}: room for about {more} more. When it is full, dead and stale torrents make room first.	인덱스에는 {size} 중 {torrents}이(가) 있으며 약 {more}개를 더 넣을 수 있습니다. 가득 차면 죽었거나 오래된 토렌트부터 자리를 비웁니다. (최대 {max})
-#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the settings page, what to expect: the index starts empty and grows while it is on (a few hundred torrents an hour on a slow line); the DHT can't be asked for words, only for torrents by their hash
-#, machine
-	The index starts empty and grows while this is on: a few hundred torrents an hour on a slow line, more on a fast one. The DHT can't be asked for words, only for a torrent by its hash, so a search finds what DDM has seen so far.	이 기능을 켜 두면 색인은 비어 있는 상태에서 시작해 점점 늘어납니다. 느린 회선에서는 시간당 수백 개의 토렌트가, 빠른 회선에서는 더 많이 추가됩니다. DHT에는 단어로 검색을 요청할 수 없고 토렌트의 해시 값으로만 요청할 수 있으므로, 검색에서는 DDM이 지금까지 확인한 토렌트만 찾을 수 있습니다.
 #. checkbox in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the settings page's checkbox: the Internet Archive's public search is asked too (films, music, books and programs there, all with torrents)
 #, machine
@@ -8781,6 +8915,10 @@
 #. {error} = an error message (keep the braces as they are)
 #, machine
 	This file can't be used as a theme: {error}	이 파일은 테마로 사용할 수 없습니다: {error}
+#. text in the Options window
+#. Options → Sites Logins → New login → Cookies: the file picked holds no cookie
+#, machine
+	This file has no cookies.	이 파일에는 쿠키가 없습니다.
 #. text in after.rs
 #. why a file couldn't be converted to an MP4 video: it holds no picture (a sound file)
 #, machine
@@ -9430,6 +9568,10 @@
 #. tooltip of Link grabber's Tick none button
 #, machine
 	Untick every link shown (Ctrl+Shift+A)	표시된 모든 링크 선택 취소(Ctrl+Shift+A)
+#. text in the Options window
+#. Options → Sites Logins → New login → Cookies: after the number of cookies: the last day one of them is good for
+#, machine
+	until {date}	{date}까지
 #. button in the Options window; text in a download's progress window
 #. button (short): move the account up the list (accounts are asked in the list's order)
 #. column title in a torrent's Peers tab: how fast data goes to the peer
@@ -9439,16 +9581,6 @@
 #. a quality in Download video for a whole playlist: each video at this height or the nearest below; {height} is a number (1080)
 #, machine
 	Up to {height}p	최대 {height}p
-#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: status line: the search's share of the connection; {rate} "16 KB/s"
-#. {rate} = a speed such as "1.2 MB/sec" (keep the braces as they are)
-#, machine
-	up to {rate}	최대 {rate}
-#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: status line: the search's share of the connection grew while no download runs; {rate} "64 KB/s"
-#. {rate} = a speed such as "1.2 MB/sec" (keep the braces as they are)
-#, machine
-	up to {rate} while the line is idle	회선이 유휴 상태일 때 최대 {rate}
 #. text in the Subscriptions window (Tasks → Subscriptions...)
 #. Subscriptions window, State column: a live stream not over, or a premiere to come
 #, machine
@@ -9493,10 +9625,6 @@
 #. the trailing ... means it opens a window: keep it
 #, machine
 	Use another program...	다른 프로그램 사용...
-#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the settings page: the most of the connection the look at the DHT uses, in KB/s (a number box follows)
-#, machine
-	Use at most this much of the connection (KB/s):	이 기기의 연결에서 DHT에 사용할 최대 속도(KB/s):
 #. button in helpers.rs
 #. Video helpers: button: go back to the copy DDM downloads and checks itself
 #, machine
@@ -9593,6 +9721,7 @@
 #, machine
 	User-Agent for downloads you add yourself:	직접 추가하는 다운로드의 User-Agent:
 #. text in the Options window
+#. noun: label before the user name
 #, machine
 	User:	사용자:
 #. text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
@@ -9603,6 +9732,16 @@
 #. OpenSubtitles window: under the username and password boxes: they may stay empty (the key alone works, with fewer downloads a day)
 #, machine
 	Username and password are optional.	사용자 이름과 암호는 선택 사항입니다.
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: what the look for torrents uses of the connection now ({rate} "24 KB/s") of the share set in its settings ({share} "1.0 MB/s")
+#. {rate} = a speed such as "1.2 MB/sec" (keep the braces as they are)
+#, machine
+	Using {rate} of {share}	{share} 중 {rate} 사용
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: what the look for torrents uses of the connection now ({rate} "24 KB/s") of its share, grown while no download runs ({share} "4.0 MB/s")
+#. {rate} = a speed such as "1.2 MB/sec" (keep the braces as they are)
+#, machine
+	Using {rate} of {share} while the line is idle	{share} 중 {rate} 사용(회선 유휴 상태)
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -10141,6 +10280,10 @@
 #. {version} = a version number (keep the braces as they are)
 #, machine
 	Your own program: {path} ({version})	사용자 프로그램: {path} ({version})
+#. text in the Options window
+#. Options → Sites Logins → New login → Cookies: a note before any cookie is given
+#, machine
+	Your own sign-in, sent only to this site.	사용자의 로그인 정보이며, 이 사이트로만 전송됩니다.
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the settings page: how to add a Torznab indexer the person runs (Jackett's "Copy Torznab Feed", Prowlarr's feed address) with its API key
 #, machine
@@ -10364,10 +10507,6 @@
 #. text in the Checksum window
 #, machine
 	{file} could not be read to check it	확인할 {file}을 읽을 수 없습니다.
-#. message or event log entry in the main window
-#. the Phones view: a file and the phone it comes from; {file} = its name, {device} = the phone's name
-#, machine
-	{file} from {device}	{device}의 {file}
 #. text in the Add Metalink window (a Metalink's files to download)
 #. why a Metalink can't be used: one of its files has no address DDM downloads from; {file} = that file's name
 #, machine
@@ -10679,6 +10818,11 @@
 #, machine
 	{title}: not added: {error}	{title}: 추가하지 않았습니다: {error}
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page: what the index on this computer holds: {torrents} ("12,345 torrents"), {size} its room on the disk ("35.20 MB"), {max} its most ("256 MB")
+#. {size} = a file size such as "4.2 MB" (keep the braces as they are)
+#, machine
+	{torrents} in {size} of {max}	{max} 중 {torrents}, {size} 사용
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: how the index grows: {torrents} "12,345 torrents" found so far, {rate} "640 found an hour"
 #. {rate} = a speed such as "1.2 MB/sec" (keep the braces as they are)
 #, machine
@@ -10888,6 +11032,10 @@ extension	Dannex Download Manager isn't installed or didn't start	Dannex Downloa
 #, machine
 extension	Dannex Download Manager on another computer	다른 컴퓨터의 Dannex Download Manager
 #. text in the browser extension
+#. Firefox for Android: headline of the extension's status page, the first line of its toolbar button's tooltip, and a card on its options page: the app runs on computers, not on this phone; keep the name Dannex Download Manager as it is
+#, machine
+extension	Dannex Download Manager runs on Windows, Linux and macOS	Dannex Download Manager은(는) Windows, Linux, macOS에서 실행됩니다
+#. text in the browser extension
 #. a step on the status page (an extension page that says whether the browser reaches Dannex Download Manager and how to fix it) on a system the app doesn't run on; keep the name Dannex Download Manager as it is
 #, machine
 extension	Dannex Download Manager runs on Windows, Mac and Linux computers. Install it on one, and add this extension to a browser there.	Dannex Download Manager 앱은 Windows, Mac, Linux 컴퓨터에서 실행됩니다. 그중 한 곳에 설치하고, 그 컴퓨터의 브라우저에 이 확장 프로그램을 추가하세요.
@@ -10915,6 +11063,11 @@ extension	Download all links with DDM	DDM으로 모든 링크 다운로드
 #. command in the browser's right-click menu on a page: download the video and sound files of the whole page (they open in the app's list to tick); keep the name Dannex Download Manager as it is
 #, machine
 extension	Download all videos and audio with DDM	DDM으로 모든 비디오 및 오디오 다운로드
+#. text in the browser extension
+#. a command of the menu of qualities under the download button over a video, above Open in DDM…, on a page whose players play several videos: Dannex Download Manager downloads every one of them at once, without a window; short
+#. {count} = a number (keep the braces as they are)
+#, machine
+extension	Download all {count} videos	동영상 {count}개 모두 다운로드
 #. text in the browser extension
 #. the label of the download button shown on a music site's, a podcast's or a radio's player bar (a sound playing with no video to point at); keep it short, like 'Download video'
 #, machine
@@ -11012,6 +11165,10 @@ extension	Get automatic updates from the Chrome Web Store...	Chrome 웹 스토�
 #. shown once on the status and options pages of the copy loaded by hand from the app's folder, when the extension is in the Chrome Web Store; keep Dannex Download Manager as it is
 #, machine
 extension	Get automatic updates: add this extension from the Chrome Web Store, then remove this copy.	자동 업데이트를 받으려면 Chrome 웹 스토어에서 이 확장 프로그램을 추가한 다음 이 복사본을 제거하세요.
+#. text in the browser extension
+#. Firefox for Android: button on the extension's status and options pages that opens the website's page about the phone app; keep the name Dannex for Android as it is
+#, machine
+extension	Get Dannex for Android	Dannex for Android 받기
 #. text in the browser extension
 #. link at the bottom of the extension's status and options pages: opens the help page
 #. item in the right-click menu of the extension's toolbar button: opens its status page (how things stand, what to do, the help page)
@@ -11123,6 +11280,10 @@ extension	Nothing after a minute? Restart the browser.	1분이 지나도 변화�
 #. the badge on the extension's toolbar button while it takes no downloads (turned off); at most 4 characters, capitals if the language has them
 #, machine
 extension	OFF	꺼짐
+#. text in the browser extension
+#. Firefox for Android: the line under the headline that says Dannex Download Manager runs on computers; keep the name Dannex for Android as it is (the phone app)
+#, machine
+extension	On your phone, use Dannex for Android.	휴대폰에서는 Dannex for Android를 사용하세요.
 #. text in the browser extension
 #. button on the extension's status page when the app's own Options take no downloads from this browser: opens them in the app; keep the name Dannex Download Manager as it is
 #, machine
@@ -11369,6 +11530,48 @@ extension	Your last download stayed in the browser.	마지막 다운로드가 �
 #. {name} = a file name (keep the braces as they are)
 #, machine
 extension	Your last download stayed in the browser: {name}	마지막 다운로드가 브라우저에 남았습니다: {name}
+#. text in the browser extension
+#. shown briefly on the download button after Download all: how many of the page's videos Dannex Download Manager took (two or more); keep the name DDM as it is
+#. {count} = a number (keep the braces as they are)
+#, machine
+extension	{count} videos sent to DDM	동영상 {count}개를 DDM으로 보냈습니다
+#. text in the browser extension
+#. a video's length in the menu of qualities under the download button over a video, an hour or more: hours and minutes (abbreviated)
+#. {hours} = a number of hours (keep the braces as they are)
+#, machine
+extension	{hours} h {minutes} min	{hours}시간 {minutes}분
+#. text in the browser extension
+#. a video's length in the menu of qualities under the download button over a video, under an hour: minutes and seconds (abbreviated)
+#, machine
+extension	{minutes} min {seconds} sec	{minutes}분 {seconds}초
+#. text in the browser extension
+#. a video's length in the menu of qualities under the download button over a video, under a minute: seconds (abbreviated)
+#, machine
+extension	{seconds} sec	{seconds}초
+#. text in the browser extension
+#. a row in the menu of qualities under the download button over a video, after the video's title: a file of that type (a sound converted to it, or a file with no quality of its own)
+#, machine
+extension	{type} file	{type} 파일
+#. text in the browser extension
+#. a row in the menu of qualities under the download button over a video, after the video's title: only the sound, the site's own sound file as it is (not converted)
+#, machine
+extension	{type} file, original audio	{type} 파일, 원본 오디오
+#. text in the browser extension
+#. a row in the menu of qualities under the download button over a video, after the video's title: the type of file it downloads and its picture's quality (its height in pixels, a frame rate over 30 after it: 1080p60)
+#, machine
+extension	{type} file, quality {quality}	{type} 파일, 품질 {quality}
+#. text in the browser extension
+#. a row in the menu of qualities under the download button over a video, after the video's title: only the sound, converted to MP3 at its best variable bitrate
+#, machine
+extension	{type} file, variable bitrate	{type} 파일, 가변 비트레이트
+#. text in the browser extension
+#. a row in the menu of qualities under the download button over a video, after the video's title: only the sound, converted to that type at that bitrate (kilobits per second)
+#, machine
+extension	{type} file, {kbps} kbps	{type} 파일, {kbps}kbps
+#. text in the browser extension
+#. a row in the menu of qualities under the download button over a video, after the video's title: a stream offered in one quality only: the type of file it downloads and the video's length
+#, machine
+extension	{type} file, {length}	{type} 파일, {length}
 #. key name or combination in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. translate key names as the keyboard shows them (e.g. Strg for Ctrl)
 #, machine

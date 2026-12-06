@@ -119,6 +119,11 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	{n} connection is trying again. The server or the network is unsteady.|{n} connections are trying again. The server or the network is unsteady.	{n} 個連線正在重試。伺服器或網路不穩定。
+#. count in the Options window
+#. Options → Sites Logins → New login → Cookies: how many cookies DDM has for the site
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	{n} cookie|{n} cookies	{n} 個 Cookie
 #. count in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: when a torrent was found or checked; {n} days
 #. {n} = a number (keep the braces as they are)
@@ -151,6 +156,11 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	{n} episode|{n} episodes	{n} 集
+#. count in the Options window
+#. Options → Sites Logins → New login → Cookies: after the number of cookies: how many of them have expired (never sent)
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	{n} expired|{n} expired	{n} 個已過期
 #. count in the Batch download window; count in a dialog box; count in the Add Metalink window (a Metalink's files to download); count in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); count in the Add torrent window; count in a torrent's Torrent files window (the list's right-click, Torrent → Files...); count in the Link grabber window
 #. how many files the pattern gives in all
 #. Preview of a ZIP: how many files it holds
@@ -465,6 +475,10 @@
 #. "Why is it slow?": the line's delay rose by {ms} milliseconds (another app's traffic), so DDM holds its downloads to {speed}
 #, machine
 	A call, a stream or a game is using your connection: its delay rose by {ms} ms, so DDM leaves it room and downloads at {speed}. It takes everything back when the line is free.	有通話、串流或遊戲正在使用您的網路連線：其延遲增加了 {ms} 毫秒，因此 DDM 為其保留頻寬，並以 {speed} 下載。連線閒置後會恢復全速。
+#. text in the Options window
+#. Options → Sites Logins → New login → Cookies: the tooltip of Import...
+#, machine
+	A cookies.txt file, as a browser add-on exports it. Only this site's cookies are kept.	瀏覽器附加元件匯出的 cookies.txt 檔案，僅保留此網站的 Cookie。
 #. text in the Subscriptions window (Tasks → Subscriptions...)
 #. a subscription's settings: the day after "Only after" can't be read
 #, machine
@@ -925,6 +939,7 @@
 #, machine
 	Also from other devices on the local network	同時接受本機網路中其他裝置的要求
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page's heading over the sources searched beside the DHT's torrents
 #, machine
 	Also search	同時搜尋
 #. checkbox in the Options window
@@ -1218,10 +1233,10 @@
 #, machine
 	At most {mb} MBytes\nin any {hours} hours	最多 {mb} MB\n於任意 {hours} 小時內
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the settings page: the most data the look at the DHT can use in a day at the speed set ({size}: "1.32 GB"), and that it waits on a metered connection or when the data plan's cap is reached (and counts in the data plan)
+#. Search: the settings page: the most data the look for torrents can use in a day at the limits set ({size}: "1.32 GB"); it waits on a metered connection and when the data plan's cap is reached
 #. {size} = a file size such as "4.2 MB" (keep the braces as they are)
 #, machine
-	At most {size} a day. It waits on a metered connection and when the data plan's cap is reached, and counts in the data plan.	每天最多 {size}。在計量連線及達到資料方案上限時會暫停，並計入資料方案用量。
+	At most {size} a day. It waits on a metered connection and when the data plan's cap is reached.	每天最多 {size}。在計量付費連線上，或達到資料方案上限時，會暫停。
 #. text in network.rs
 #. the download list's Time left column of a download waiting for the data plan's cheap hours; {time} when they start (22:00)
 #. {time} = a time of day (keep the braces as they are)
@@ -1298,7 +1313,7 @@
 #. the Dannex Player's controls, a button's name on hover: goes back 10 seconds ("s" for seconds)
 #, machine
 	Back 10 s	倒退 10 秒
-#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); button in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. button in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the settings page's button: back to the search and its results
 #, machine
 	Back to search	返回搜尋
@@ -1540,8 +1555,8 @@
 #. a country's name (where a download's server is)
 #, machine
 	Canada	加拿大
-#. button in after.rs; button in the main window; button in the Batch download window; button in categories.rs; text in the Checksum window; button in a dialog box; button in extracting archives (a download's log, the Archive password window); button in the Find window; button in gallerydlg.rs; button in langpick.rs; button in the Add Metalink window (a Metalink's files to download); text in the File missing window (a finished download whose file was deleted or moved); button in the Options window; button in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...); button in a download's progress window; button in refresh.rs; text in remote.rs; button in the Scheduler window; button in the Site grabber window (Tasks → Run site grabber); button in the Subscriptions window (Tasks → Subscriptions...); button in the toolbar and its Customize toolbar window (View → Toolbar); button in the Add torrent window; button in the Download video window; text in the Link grabber window; text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
-#. the Phones view: button: stop sending this to that phone
+#. button in after.rs; message or event log entry in the main window; button in the Batch download window; button in categories.rs; text in the Checksum window; button in a dialog box; button in extracting archives (a download's log, the Archive password window); button in the Find window; button in gallerydlg.rs; button in langpick.rs; button in the Add Metalink window (a Metalink's files to download); text in the File missing window (a finished download whose file was deleted or moved); button in the Options window; button in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...); button in a download's progress window; button in refresh.rs; text in remote.rs; button in the Scheduler window; button in the Site grabber window (Tasks → Run site grabber); button in the Subscriptions window (Tasks → Subscriptions...); button in the toolbar and its Customize toolbar window (View → Toolbar); button in the Add torrent window; button in the Download video window; text in the Link grabber window; text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
+#. the Phones view: button: stop receiving or sending this file
 #. the window of a file coming from a phone: button: stop receiving it (what came is deleted)
 #. button: stop checking for updates
 #. button: stop downloading the update
@@ -1742,6 +1757,10 @@
 #. remote control page (on a phone): what the ".torrent file" button does (screen readers)
 #, machine
 	Choose a .torrent file	選擇 .torrent 檔案
+#. text in the Options window
+#. Options → Sites Logins → New login → Cookies: the title of the window that picks a cookies.txt file
+#, machine
+	Choose a cookies.txt file	選擇 cookies.txt 檔案
 #. text in langpick.rs
 #, machine
 	Choose a language	選擇語言
@@ -1812,7 +1831,7 @@
 #. The title of Clean Up Temporary Files' answer.
 #, machine
 	Clean Up Temporary Files	清除暫存檔案
-#. button in the download list
+#. button in the download list; text in the Options window
 #. verb: clears this filter
 #, machine
 	Clear	清除
@@ -2060,6 +2079,10 @@
 #. a country's name (where a download's server is)
 #, machine
 	Cook Islands	庫克群島
+#. text in the Options window
+#. Options → Sites Logins → New login → Cookies: label before the box the site's Cookie header is pasted into
+#, machine
+	Cookie header:	Cookie 標頭：
 #. group box title in the Options window
 #. Options → Sites Logins: group box title: DDM signs in to video sites with a browser's cookies
 #, machine
@@ -2373,6 +2396,10 @@
 #. the trailing ... means it is still going on: keep it
 #, machine
 	DDM does not answer. Trying again...	DDM 沒有回應。正在重試...
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page, what it does: DDM finds torrents on the public BitTorrent DHT and keeps an index of them on this computer; searches look there, so results grow while it is on
+#, machine
+	DDM finds torrents on the public BitTorrent DHT and keeps an index of them on this computer. Searches look there, so there is more to find the longer this is on.	DDM 會在公開的 BitTorrent DHT 上尋找種子檔，並在此電腦上保存其索引。搜尋會在此處查詢，因此開啟越久，可找到的內容越多。
 #. text in the Download video window
 #. the Download video window: the browser chosen in Options has no cookies on this computer (not installed, or another profile); {browser} = its name
 #, machine
@@ -2388,7 +2415,7 @@
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the settings page: DDM hosts nothing, shares no index, shows what is on the DHT; downloading is the person's choice and responsibility (some things may be unlawful where they live)
 #, machine
-	DDM hosts nothing and shares nothing: it shows what the DHT has. Some of it may be unlawful to download where you live; what you download is your choice.	DDM 不承載任何內容，也不分享任何資料，只顯示 DHT 上的內容。部分內容在您所在地區下載可能違法；下載與否由您自行決定。
+	DDM hosts and shares nothing: it shows what the DHT has. What you download is your choice, and some of it may be unlawful where you live.	DDM 不託管也不分享任何內容：它只顯示 DHT 上的資料。您下載的內容由您自行選擇，部分內容在您所在地區可能屬於違法。
 #. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
 #. in Download a post, before DDM has its helper programs (it gets them by itself, in the background)
 #, machine
@@ -2409,10 +2436,6 @@
 #. Search: no DHT node answers: what may help
 #, machine
 	DDM keeps asking. Check that this computer is online; a firewall or the network may block BitTorrent's UDP traffic. The torrents found before can still be searched.	DDM 會持續嘗試。請確認此電腦已連上網路；防火牆或網路可能會封鎖 BitTorrent 的 UDP 流量。先前找到的種子仍可搜尋。
-#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the settings page, what it does: DDM reads the public BitTorrent DHT (nodes say which torrents they track, peers give their names and files), keeps what it finds on this computer and searches there
-#, machine
-	DDM looks at the public BitTorrent DHT: its nodes say which torrents they track, and their peers give each one's name and files. DDM keeps what it finds on this computer and searches there.	DDM 會查看公開的 BitTorrent DHT：節點會告訴它們追蹤哪些種子，對等端則提供每個種子的名稱與檔案。DDM 會將找到的內容保存在這台電腦上，並在其中搜尋。
 #. text in the Options window
 #. Options → Remote → Pair with DDM: the other computer's DDM asks its person to pair, with this code; {device} = its name
 #, machine
@@ -3031,6 +3054,10 @@
 #. Options → Network adapter: every connection goes out through the chosen adapter, from this address (none goes another way); {ip} its address
 #, machine
 	Every connection goes through it, from {ip}.	每個連線都從 {ip} 經過它。
+#. message or event log entry in the main window
+#. the Phones view: what the list of what the phones sent will hold
+#, machine
+	Every file a phone sends is kept here, newest first.	手機傳送的每個檔案都會保留在此，最新的在最上方。
 #. text in the Options window
 #. Options → Remote → Listen on: the default: each of the computer's private local network addresses (never one the internet reaches)
 #, machine
@@ -3046,6 +3073,10 @@
 #. checkbox in Download video: cut the part exactly at the times typed (the pictures around the cuts are made again: slower) instead of at the nearest keyframe
 #, machine
 	Exact cut (slower)	精確剪輯（較慢）
+#. text in the Options window
+#. Options → Sites Logins → New login: the tooltip of the site box
+#, machine
+	example.com, or a folder of it: example.com/members. Cookies go to its subdomains too.	example.com，或其資料夾：example.com/members。Cookie 也會傳送至其子網域。
 #. text in the Options window
 #. label before an example date and time written the chosen way
 #, machine
@@ -3069,6 +3100,10 @@
 #. Options → Accounts: a note that the debrid services' support (Real-Debrid, AllDebrid, Premiumize) is new and not yet tried with real paid accounts
 #, machine
 	Experimental: built from the services' public API documentation, not yet confirmed with real accounts.	實驗性：根據服務的公開 API 文件建置，尚未透過真實帳戶確認。
+#. text in the Options window
+#. Options → Sites Logins: the list's Password column for a site whose cookies have all expired
+#, machine
+	Expired	已過期
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: before the choice of which sites' pages are explored
 #, machine
@@ -3431,6 +3466,10 @@
 #. a subscription's settings: which of a YouTube channel's lists are followed (Videos, Shorts, Live)
 #, machine
 	Follow:	追蹤:
+#. text in the Options window
+#. Options → Sites Logins → New login: the tooltip of the Cookies choice
+#, machine
+	For a site you're signed in to in your browser: its cookies, from a cookies.txt file or its Cookie header. Sent only to this site.	適用於您在瀏覽器中已登入的網站：其 Cookie，可來自 cookies.txt 檔案或 Cookie 標頭。僅傳送至此網站。
 #. text in the Batch download window
 #. {address} = an example web address with a * in the file name
 #, machine
@@ -3447,6 +3486,10 @@
 #. Torrent settings, under the switch that makes DDM open magnet links and .torrent files (Windows)
 #, machine
 	For your Windows account. Where another app was chosen in Windows' settings, Default apps opens on DDM.	僅限您的 Windows 帳戶。若在 Windows 設定中已選擇其他應用程式，「預設應用程式」會改為指定 DDM。
+#. message or event log entry in the main window
+#. the Phones view: tooltip of the small × button: forget this file in the list of what the phones sent (the file stays on the disk)
+#, machine
+	Forget	忘記
 #. text in the Statistics window (Downloads → Statistics)
 #. Statistics → Reset...: the question asked first (the downloads stay in the list)
 #, machine
@@ -3599,6 +3642,10 @@
 #. a connection's state when it receives from another computer's DDM on the home network (LAN Boost): {device} = that computer's name
 #, machine
 	From {device}	來自 {device}
+#. text in standard windows
+#. a number box's tip while what is typed is out of its range (or a key that isn't a digit was typed): {min} and {max} the smallest and largest numbers it takes
+#, machine
+	From {min} to {max}	從 {min} 到 {max}
 #. text in a download's progress window
 #. progress window, connections table header: the download comes from this many servers at once ({n}: 2 or more)
 #. {n} = a number (keep the braces as they are)
@@ -3689,6 +3736,11 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 	Getting the file list from peers...  {n} s	正在從同儕取得檔案清單... {n} 秒
+#. text in a download's progress window; text in the Download video window
+#. a video's status before its first connection: its address is asked
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Getting the video's address...	正在取得影片位址...
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the details pane while the whole list of a torrent's files comes from its peers (the index keeps only its first files)
 #. the trailing ... means it is still going on: keep it
@@ -3947,7 +3999,7 @@
 #. theme picker button: picks a theme file (or a Base16 or pywal colour scheme) and uses it
 #, machine
 	Import a theme…	匯入佈景主題…
-#. button in the Options window
+#. button in the Options window; text in the Options window
 #. the trailing ... means it opens a window: keep it
 #, machine
 	Import...	匯入...
@@ -3984,6 +4036,10 @@
 #. a spin box's arrow, for screen readers: one more
 #, machine
 	Increase	增加
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page's card heading: the index of torrents kept on this computer
+#, machine
+	Index	索引
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -4347,7 +4403,8 @@
 #. a country's name (where a download's server is)
 #, machine
 	Kazakhstan	哈薩克斯坦
-#. text in a dialog box; text in a download's progress window; text in the Add torrent window
+#. text in a dialog box; text in a download's progress window; text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. unit after a number box: kilobytes per second
 #, machine
 	KBytes/sec	KB/秒
 #. option (radio button) in the Scheduler window
@@ -4365,10 +4422,6 @@
 #. checkbox in the Add torrent window
 #, machine
 	Keep sharing torrents after they finish	完成後繼續分享 torrent
-#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the settings page: the most room the index takes on the disk, in MB (a number box follows)
-#, machine
-	Keep the index under (MB):	索引最多佔用（MB）：
 #. checkbox in the Subscriptions window (Tasks → Subscriptions...)
 #. a subscription's settings: "Keep the last [10]" files, older ones deleted
 #, machine
@@ -4619,6 +4672,10 @@
 #. Torrent settings: an upload speed limit for all torrents together, followed by a box with the speed and "KBytes/sec"
 #, machine
 	Limit uploading for all torrents to	限制所有 torrent 的上傳速度為
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page's card heading: how much of the connection the look for torrents may use, and when
+#, machine
+	Limits	限制
 #. text in the theme picker (View → Theme → Choose a theme...)
 #. theme picker: the toolbar's icons as thin coloured lines
 #, machine
@@ -4925,7 +4982,7 @@
 #. a country's name (where a download's server is)
 #, machine
 	Mayotte	馬約特
-#. text in the Options window; text in the Scheduler window
+#. text in the Options window; text in the Scheduler window; text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. unit after a number box: megabytes
 #, machine
 	MB	MB
@@ -5406,6 +5463,10 @@
 #, machine
 	No local network now: it starts when the computer joins one.	目前沒有區域網路：當電腦加入區域網路時會啟動。
 #. message or event log entry in the main window
+#. the Phones view: a file the phones sent is no longer on the disk (deleted or moved)
+#, machine
+	No longer on the disk	已不在磁碟上
+#. message or event log entry in the main window
 #. event log entry: the person cancelled Refresh download address's wait for a new link
 #, machine
 	No longer waiting for a new address	已停止等待新位址
@@ -5442,6 +5503,10 @@
 #. text in errors.rs
 #, machine
 	no permission to change {folder}	沒有變更 {folder} 的權限
+#. message or event log entry in the main window
+#. the Phones view: no phone is paired yet (the card's title)
+#, machine
+	No phone is paired	尚未配對任何手機
 #. text in the Options window
 #, machine
 	No proxy	不使用 Proxy
@@ -5494,7 +5559,7 @@
 #. Find subtitles: the download has no video file to find subtitles for
 #, machine
 	No video in it.	其中沒有影片。
-#. text in the Download video window
+#. text in the Download video window; text in videolookup.rs
 #, machine
 	No video this can download on that page	此頁面無可下載的影片
 #. message or event log entry in the main window
@@ -5509,6 +5574,10 @@
 #. Add Metalink, the Check column: no hash to check the file with
 #, machine
 	none	無
+#. text in the Options window
+#. Options → Sites Logins → New login → Cookies: the file picked has cookies, none of them for the site typed above
+#, machine
+	None of this file's cookies are for this site.	此檔案中的 Cookie 都不屬於上方輸入的網站。
 #. text in the Download video window
 #. in the Subtitles list of Download video: the video has no subtitles
 #, machine
@@ -5722,13 +5791,17 @@
 #, machine
 	Nothing holds it back	沒有任何阻礙
 #. message or event log entry in the main window
-#. the Phones view: nothing is coming from a phone (how to send: DDM's phone app's Send to computer)
+#. the Phones view: nothing is coming from a phone (the card's title)
 #, machine
-	Nothing is coming now. On the phone, share a file to DDM, or use Send to computer in DDM's app.	目前沒有收到任何內容。請在手機上將檔案分享至 DDM，或使用 DDM 應用程式中的「傳送至電腦」。
+	Nothing is coming now	目前沒有來自手機的內容
 #. text in library.rs
 #. Library: title when no file matches the filter and the words searched
 #, machine
 	Nothing matches	沒有符合的項目
+#. message or event log entry in the main window
+#. the Phones view: nothing was sent to a phone (the card's title)
+#, machine
+	Nothing sent to a phone yet	尚未傳送任何內容至手機
 #. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
 #. in Download a post: neither a photo nor a video can be downloaded from it (why is said below)
 #, machine
@@ -5759,10 +5832,6 @@
 #. Options → Remote → Files and reach: nothing was sent to a phone (how to: a download's right-click, Send to)
 #, machine
 	Nothing yet: right-click a download, Send to, or send a file here.	尚未傳送任何檔案：在下載項目上按一下滑鼠右鍵，選擇「傳送至」，或將檔案傳送到此處。
-#. message or event log entry in the main window
-#. the Phones view: nothing was sent to a phone (how to: a download's right-click, Send to, or Send files... above)
-#, machine
-	Nothing yet: right-click a download, Send to, or Send files... above.	尚無傳送紀錄：請在下載項目上按一下滑鼠右鍵，選擇「傳送至」或上方的「傳送檔案...」。
 #. checkbox in the Subscriptions window (Tasks → Subscriptions...)
 #. Subscriptions window: checkbox, a notification when new items arrive
 #, machine
@@ -5782,6 +5851,10 @@
 #. Speed Limiter settings, under "Leave room for other apps": another app needs the line now; {speed} DDM's total speed meanwhile, {ms} the line's delay above its quickest
 #, machine
 	Now: another app needs the line (+{ms} ms), downloads at {speed}	目前：其他應用程式需要使用網路（+{ms} 毫秒），以 {speed} 下載
+#. text in Torrent settings (which program opens .torrent files and magnet links)
+#. Options → eD2k: the app that opens eD2k links now; {app} is its name ("eMule", "no app")
+#, machine
+	Now: eD2k links open with {app}.	目前：eD2k 連結會以 {app} 開啟。
 #. text in a dialog box
 #. Speed Limiter settings, under "Leave room for other apps": the line is free, DDM takes everything; {ms} its delay above its quickest
 #, machine
@@ -5812,7 +5885,7 @@
 #, machine
 	Off: a finished torrent stops, like any download.	關閉：完成的 torrent 會停止，就像任何下載一樣。
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the settings page, beside the switch: looking for torrents is off
+#. Search: the settings page: looking for torrents is off
 #, machine
 	Off: nothing is asked of the network.	已關閉：不會向網路發出任何要求。
 #. text in the Options window
@@ -5870,10 +5943,14 @@
 #. Options → Remote → Pair a device: how to pair
 #, machine
 	On the phone, scan this code with the camera, or open the address and enter the code.	在手機上，使用相機掃描此代碼，或開啟位址並輸入代碼。
+#. message or event log entry in the main window
+#. the Phones view: how to send a file from the phone (DDM's phone app's Send to computer)
+#, machine
+	On the phone, share a file to DDM, or use Send to computer in DDM's app.	在手機上將檔案分享至 DDM，或使用 DDM 應用程式中的「傳送至電腦」。
 #. text in the Options window
 #. Options → Sites Logins → Cookies for video sites, a Chrome-like browser chosen on Windows
 #, machine
-	On Windows, Chrome, Edge and Brave may lock their cookies. Firefox works.	在 Windows 上，Chrome、Edge 和 Brave 可能會鎖定其 Cookie。Firefox 可以運作。
+	On Windows, Chrome, Edge and Brave may lock their cookies. Firefox works, or add a site's cookies above.	在 Windows 上，Chrome、Edge 和 Brave 可能會鎖定其 Cookie。Firefox 可以使用，或在上方新增網站的 Cookie。
 #. text in the Options window
 #. Options → Remote → aria2 programs → Status: on; {address} = where it listens (127.0.0.1:6800)
 #, machine
@@ -5964,7 +6041,8 @@
 #. checkbox in a dialog box
 #, machine
 	Only while I'm using the computer	僅在我使用電腦時
-#. button in a dialog box; text in a dialog box; button in a download's Properties window; button in a torrent's Torrent files window (the list's right-click, Torrent → Files...)
+#. message or event log entry in the main window; button in a dialog box; text in a dialog box; button in a download's Properties window; button in a torrent's Torrent files window (the list's right-click, Torrent → Files...)
+#. the Phones view: button: open the file
 #. verb: opens the downloaded file
 #. title of the message when a downloaded file can't be opened
 #. the window of a file from a phone: button: open the file
@@ -6166,6 +6244,15 @@
 #. the trailing ... means it opens a window: keep it
 #, machine
 	Pair a device...	配對裝置...
+#. button in the main window
+#. the Phones view: button: opens Options → Remote's pairing window (as the Phones node's right-click command)
+#. the trailing ... means it opens a window: keep it
+#, machine
+	Pair a phone...	配對手機...
+#. message or event log entry in the main window
+#. the Phones view: how to pair a phone (once, with the phone app, which scans the code the pairing window shows)
+#, machine
+	Pair it once with DDM's app on the phone: it scans a code shown here.	請在手機上的 DDM 應用程式中配對一次：它會掃描此處顯示的代碼。
 #. text in a dialog box
 #. the pairing prompt: compare the code below with the one the other computer shows; {device} = its name
 #, machine
@@ -6233,7 +6320,8 @@
 #. \\n starts a new line: break lines where they fit the translation
 #, machine
 	Part files stay here until their downloads complete. On another drive\nthan a download's folder, its file is then copied over. DDM removes\nleftovers by itself. Empty it for DDM's own temporary folder again.	部分檔案會保留在此，直到下載完成為止。若與下載資料夾不在同一磁碟機，完成後會將檔案複製過去。DDM 會自行清除殘留檔案。清空此欄即可再次使用 DDM 預設的暫存資料夾。
-#. text in the Batch download window; text in a dialog box; text in the Options window; label in the Options window; text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
+#. text in the Batch download window; text in a dialog box; option (radio button) in the Options window; text in the Options window; label in the Options window; text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
+#. Options → Sites Logins → New login: sign in with a user name and password
 #. OpenSubtitles window: label of the box for the person's OpenSubtitles password
 #, machine
 	Password	密碼
@@ -6678,7 +6766,7 @@
 #. event log entry: Refresh download address began: DDM looks for a new link to the file (on the page it came from first)
 #, machine
 	Refresh download address: looking for a new address	更新下載位址：正在尋找新位址
-#. button in the main window; button in a dialog box
+#. message or event log entry in the main window; button in a dialog box
 #. the question before taking a file from a phone: button: refuse the file (the phone is told)
 #, machine
 	Refuse	拒絕
@@ -6837,6 +6925,10 @@
 #. {error} = an error message (keep the braces as they are)
 #, machine
 	Retrying: {error}	正在重試: {error}
+#. message or event log entry in the main window
+#. the Phones view: how to send to a phone (a download's right-click, Send to, or Send files... above)
+#, machine
+	Right-click a download and choose Send to, or use Send files... above.	在下載項目上按一下右鍵並選擇「傳送至」，或使用上方的「傳送檔案...」。
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -6844,6 +6936,10 @@
 #. text in the Add torrent window
 #, machine
 	Romanian	羅馬尼亞文
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page: about how many more torrents fit in the index ({more}: "700,000"); when it is full, dead and stale torrents make room first
+#, machine
+	Room for about {more} more. When it is full, dead and stale torrents go first.	還可再容納約 {more} 個。已滿時，失效及過時的種子檔會先被移除。
 #. window title in rssdlg.rs
 #, machine
 	RSS feeds	RSS 摘要
@@ -6974,7 +7070,8 @@
 #. label before the folder the torrent is saved in
 #, machine
 	Saved in	儲存於
-#. text in phones.rs
+#. message or event log entry in the main window; text in phones.rs
+#. the Phones view: where a file a phone sent was saved; {folder} = the name of the folder it is in
 #. a file from a phone is saved; {folder} = the name of the folder it is in
 #, machine
 	Saved in {folder}	已儲存在 {folder}
@@ -7111,7 +7208,7 @@
 #. the trailing ... means it opens a window: keep it
 #, machine
 	Send a folder...	傳送資料夾...
-#. button in the main window; button in the Options window
+#. message or event log entry in the main window; button in the Options window
 #. the Phones view: button: send this again (it failed on the phone, or ran out)
 #. Options → Remote → Files and reach: button: send this again (it failed on the phone)
 #, machine
@@ -7120,6 +7217,10 @@
 #. before sending to a phone that isn't reachable: button: send it all the same (it waits for the phone)
 #, machine
 	Send anyway	仍要傳送
+#. message or event log entry in the main window
+#. the Phones view: button: send this file back to the phone it came from (or to another, after it changed)
+#, machine
+	Send back	傳回
 #. button in the main window
 #. the Phones view: button: choose files to send to the phone chosen beside it
 #. the trailing ... means it opens a window: keep it
@@ -7351,7 +7452,8 @@
 #. Search: the button that clears the type, size and date filters
 #, machine
 	Show everything	顯示全部
-#. button in a dialog box
+#. message or event log entry in the main window; button in a dialog box
+#. the Phones view: button: show the file selected in its folder
 #. the window of a file from a phone: button: show the file selected in its folder
 #, machine
 	Show in folder	在資料夾中顯示
@@ -7446,6 +7548,7 @@
 #, machine
 	Site/path	網站/路徑
 #. text in the Options window
+#. label before a web address (site and folder)
 #, machine
 	Site/path:	網站/路徑:
 #. text in the Options window
@@ -7461,6 +7564,10 @@
 #. column title: the file's size
 #, machine
 	Size	大小
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page: the most room the index takes on the disk (a number box follows, in MB)
+#, machine
+	Size limit	大小限制
 #. text in the Download video window
 #, machine
 	size unknown	大小未知
@@ -7617,6 +7724,10 @@
 #. the Dannex Player's controls, the playback speed's name on hover (1×, 1.5×, 2×...)
 #, machine
 	Speed	速度
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page: the most of the connection the look for torrents uses (a number box follows, in KB/s)
+#, machine
+	Speed limit	速度限制
 #. checkbox in the Options window; text in a download's progress window; text in the tray icon's menu
 #. tab title: the tool that limits the download speed
 #, machine
@@ -7723,10 +7834,11 @@
 #. window title in the Statistics window (Downloads → Statistics)
 #, machine
 	Statistics	統計資料
-#. group box title in the Options window; text in a download's progress window; text in the Scheduler window
+#. group box title in the Options window; text in a download's progress window; text in the Scheduler window; text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. noun: label before the download's state
 #. column title in a torrent's Trackers tab: whether the tracker answers, or why not
 #. column title: the download's state
+#. Search: the settings page's card heading: what the look for torrents is doing now, and its switch
 #, machine
 	Status	狀態
 #. text in a download's Properties window
@@ -7964,7 +8076,7 @@
 #. Options → eD2k check box: take connections from other eD2k clients (a "high ID": more clients can be downloaded from)
 #, machine
 	Take incoming connections (high ID)	接受連入連線（高 ID）
-#. button in the main window; button in a dialog box
+#. message or event log entry in the main window; button in a dialog box
 #. the question before taking a file from a phone: button: take the file
 #, machine
 	Take it	接收
@@ -8051,6 +8163,14 @@
 #. Download File Info: why Preview is greyed when the address didn't answer
 #, machine
 	The address didn't answer	此網址沒有回應
+#. text in errors.rs
+#. a download's error, rarely seen: its address answered with a video stream's playlist instead of a file; DDM then downloads it as a video by itself
+#, machine
+	the address is a video stream's playlist, not a file	此位址是影片串流的播放清單，而非檔案
+#. message or event log entry in the main window
+#. event log entry: the download's address answered with a video stream's playlist instead of a file, so DDM downloads it as a video by itself
+#, machine
+	The address is a video stream: downloading it as a video	此位址為影片串流：正在以影片形式下載
 #. text in a download's Properties window
 #, machine
 	The address must be an http(s) or ftp(s) address	位址必須是 http(s) 或 ftp(s) 位址
@@ -8116,6 +8236,14 @@
 #. tooltip on the Scheduler's "Wake the computer to run this queue"
 #, machine
 	The computer is woken a minute before the start time and kept awake while the queue runs. Dannex Download Manager has to be running (it can wait in the notification area).	電腦會在開始時間前一分鐘喚醒，並在佇列執行時保持喚醒狀態。Dannex Download Manager 必須正在執行 (它可以在通知區域中等待)。
+#. text in crashui.rs
+#. crash report window: DDM stopped or failed because the computer was out of memory
+#, machine
+	The computer was out of memory, so DDM couldn't get the memory it needed. Most likely not a bug in DDM; closing other programs helps. A report was saved; nothing is sent by itself: Send opens the report form in your browser, filled in, for you to check.	電腦記憶體不足，DDM 無法取得所需的記憶體。這很可能不是 DDM 的錯誤；關閉其他程式可能有所幫助。已儲存報告，但不會自動傳送：按一下「傳送」會在瀏覽器中開啟已填寫的報告表單，供您確認。
+#. text in crashui.rs
+#. crash report window: DDM froze because the computer was short of memory (it kept moving memory to the disk and back)
+#, machine
+	The computer was short of memory: it kept moving programs' memory to the disk and back, and DDM waited on that. Most likely not a bug in DDM; closing other programs helps. A report was saved; nothing is sent by itself: Send opens the report form in your browser, filled in, for you to check.	電腦記憶體不足：程式的記憶體不斷被移至磁碟再移回，DDM 因此等待。很可能不是 DDM 的錯誤；關閉其他程式可以有所幫助。報告已儲存；不會自動傳送任何資料：按下「傳送」會在您的瀏覽器中開啟已填寫好的報告表單，供您檢查。
 #. text in the Scheduler window
 #. the Scheduler, under "Wake the computer to run this queue": when it will happen; {date} = e.g. 06/11/2026, {time} = e.g. 22:59:00
 #. {time} = a time of day (keep the braces as they are)
@@ -8283,15 +8411,6 @@
 #. Search: why nothing matched: the index holds only what DDM has found so far ({torrents}: "12,345 torrents"); the DHT can't be asked for words
 #, machine
 	The index holds {torrents} found so far; the DHT can't be asked for words, so a search finds only what DDM has seen.	索引中目前有 {torrents} 是 DDM 已找到的；DHT 無法以關鍵字查詢，因此搜尋只會找到 DDM 已見過的種子。
-#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the settings page: what the index on this computer holds and the room left: {torrents} ("12,345 torrents"), {size} its room on the disk ("35.20 MB"), {max} its most ("256 MB"), {more} about how many more fit ("700,000")
-#. {size} = a file size such as "4.2 MB" (keep the braces as they are)
-#, machine
-	The index holds {torrents} in {size} of {max}: room for about {more} more. When it is full, dead and stale torrents make room first.	索引中有 {torrents}，佔用 {size}，上限為 {max}：約還能再容納 {more} 個。索引已滿時，會先清除失效及過時的種子。
-#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the settings page, what to expect: the index starts empty and grows while it is on (a few hundred torrents an hour on a slow line); the DHT can't be asked for words, only for torrents by their hash
-#, machine
-	The index starts empty and grows while this is on: a few hundred torrents an hour on a slow line, more on a fast one. The DHT can't be asked for words, only for a torrent by its hash, so a search finds what DDM has seen so far.	索引一開始為空，開啟後會隨時間增加：在較慢的網路上每小時約數百個種子，較快的網路則更多。DHT 無法依文字搜尋，只能依種子雜湊值查詢，因此搜尋只會找到 DDM 目前已見過的種子。
 #. checkbox in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the settings page's checkbox: the Internet Archive's public search is asked too (films, music, books and programs there, all with torrents)
 #, machine
@@ -8776,6 +8895,10 @@
 #. {error} = an error message (keep the braces as they are)
 #, machine
 	This file can't be used as a theme: {error}	此檔案無法作為佈景主題使用：{error}
+#. text in the Options window
+#. Options → Sites Logins → New login → Cookies: the file picked holds no cookie
+#, machine
+	This file has no cookies.	此檔案不含任何 Cookie。
 #. text in after.rs
 #. why a file couldn't be converted to an MP4 video: it holds no picture (a sound file)
 #, machine
@@ -9425,6 +9548,10 @@
 #. tooltip of Link grabber's Tick none button
 #, machine
 	Untick every link shown (Ctrl+Shift+A)	取消勾選所有顯示的連結 (Ctrl+Shift+A)
+#. text in the Options window
+#. Options → Sites Logins → New login → Cookies: after the number of cookies: the last day one of them is good for
+#, machine
+	until {date}	至 {date}
 #. button in the Options window; text in a download's progress window
 #. button (short): move the account up the list (accounts are asked in the list's order)
 #. column title in a torrent's Peers tab: how fast data goes to the peer
@@ -9434,16 +9561,6 @@
 #. a quality in Download video for a whole playlist: each video at this height or the nearest below; {height} is a number (1080)
 #, machine
 	Up to {height}p	最高 {height}p
-#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: status line: the search's share of the connection; {rate} "16 KB/s"
-#. {rate} = a speed such as "1.2 MB/sec" (keep the braces as they are)
-#, machine
-	up to {rate}	最高 {rate}
-#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: status line: the search's share of the connection grew while no download runs; {rate} "64 KB/s"
-#. {rate} = a speed such as "1.2 MB/sec" (keep the braces as they are)
-#, machine
-	up to {rate} while the line is idle	線路閒置時最高 {rate}
 #. text in the Subscriptions window (Tasks → Subscriptions...)
 #. Subscriptions window, State column: a live stream not over, or a premiere to come
 #, machine
@@ -9488,10 +9605,6 @@
 #. the trailing ... means it opens a window: keep it
 #, machine
 	Use another program...	使用其他程式...
-#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the settings page: the most of the connection the look at the DHT uses, in KB/s (a number box follows)
-#, machine
-	Use at most this much of the connection (KB/s):	最多使用此連線的頻寬（KB/s）：
 #. button in helpers.rs
 #. Video helpers: button: go back to the copy DDM downloads and checks itself
 #, machine
@@ -9588,6 +9701,7 @@
 #, machine
 	User-Agent for downloads you add yourself:	自行新增之下載的 User-Agent：
 #. text in the Options window
+#. noun: label before the user name
 #, machine
 	User:	使用者:
 #. text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
@@ -9598,6 +9712,16 @@
 #. OpenSubtitles window: under the username and password boxes: they may stay empty (the key alone works, with fewer downloads a day)
 #, machine
 	Username and password are optional.	使用者名稱和密碼為選填。
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: what the look for torrents uses of the connection now ({rate} "24 KB/s") of the share set in its settings ({share} "1.0 MB/s")
+#. {rate} = a speed such as "1.2 MB/sec" (keep the braces as they are)
+#, machine
+	Using {rate} of {share}	正在使用 {rate}（共 {share}）
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: what the look for torrents uses of the connection now ({rate} "24 KB/s") of its share, grown while no download runs ({share} "4.0 MB/s")
+#. {rate} = a speed such as "1.2 MB/sec" (keep the braces as they are)
+#, machine
+	Using {rate} of {share} while the line is idle	閒置時正在使用 {rate}（共 {share}）
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -10136,6 +10260,10 @@
 #. {version} = a version number (keep the braces as they are)
 #, machine
 	Your own program: {path} ({version})	您的自有程式：{path} ({version})
+#. text in the Options window
+#. Options → Sites Logins → New login → Cookies: a note before any cookie is given
+#, machine
+	Your own sign-in, sent only to this site.	您自己的登入資訊，僅傳送至此網站。
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the settings page: how to add a Torznab indexer the person runs (Jackett's "Copy Torznab Feed", Prowlarr's feed address) with its API key
 #, machine
@@ -10359,10 +10487,6 @@
 #. text in the Checksum window
 #, machine
 	{file} could not be read to check it	無法讀取 {file} 以進行檢查
-#. message or event log entry in the main window
-#. the Phones view: a file and the phone it comes from; {file} = its name, {device} = the phone's name
-#, machine
-	{file} from {device}	{file}，來自 {device}
 #. text in the Add Metalink window (a Metalink's files to download)
 #. why a Metalink can't be used: one of its files has no address DDM downloads from; {file} = that file's name
 #, machine
@@ -10674,6 +10798,11 @@
 #, machine
 	{title}: not added: {error}	{title}：未新增：{error}
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page: what the index on this computer holds: {torrents} ("12,345 torrents"), {size} its room on the disk ("35.20 MB"), {max} its most ("256 MB")
+#. {size} = a file size such as "4.2 MB" (keep the braces as they are)
+#, machine
+	{torrents} in {size} of {max}	{torrents}，占用 {size}，上限為 {max}
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: how the index grows: {torrents} "12,345 torrents" found so far, {rate} "640 found an hour"
 #. {rate} = a speed such as "1.2 MB/sec" (keep the braces as they are)
 #, machine
@@ -10883,6 +11012,10 @@ extension	Dannex Download Manager isn't installed or didn't start	Dannex Downloa
 #, machine
 extension	Dannex Download Manager on another computer	另一部電腦上的 Dannex Download Manager
 #. text in the browser extension
+#. Firefox for Android: headline of the extension's status page, the first line of its toolbar button's tooltip, and a card on its options page: the app runs on computers, not on this phone; keep the name Dannex Download Manager as it is
+#, machine
+extension	Dannex Download Manager runs on Windows, Linux and macOS	Dannex Download Manager 可在 Windows、Linux 和 macOS 上執行
+#. text in the browser extension
 #. a step on the status page (an extension page that says whether the browser reaches Dannex Download Manager and how to fix it) on a system the app doesn't run on; keep the name Dannex Download Manager as it is
 #, machine
 extension	Dannex Download Manager runs on Windows, Mac and Linux computers. Install it on one, and add this extension to a browser there.	Dannex Download Manager 可在 Windows、Mac 和 Linux 電腦上執行。請安裝在其中一部電腦，並在該電腦的瀏覽器中新增此擴充功能。
@@ -10910,6 +11043,11 @@ extension	Download all links with DDM	使用 DDM 下載所有連結
 #. command in the browser's right-click menu on a page: download the video and sound files of the whole page (they open in the app's list to tick); keep the name Dannex Download Manager as it is
 #, machine
 extension	Download all videos and audio with DDM	使用 DDM 下載所有影片和音訊
+#. text in the browser extension
+#. a command of the menu of qualities under the download button over a video, above Open in DDM…, on a page whose players play several videos: Dannex Download Manager downloads every one of them at once, without a window; short
+#. {count} = a number (keep the braces as they are)
+#, machine
+extension	Download all {count} videos	全部下載 {count} 個影片
 #. text in the browser extension
 #. the label of the download button shown on a music site's, a podcast's or a radio's player bar (a sound playing with no video to point at); keep it short, like 'Download video'
 #, machine
@@ -11007,6 +11145,10 @@ extension	Get automatic updates from the Chrome Web Store...	從 Chrome 線上�
 #. shown once on the status and options pages of the copy loaded by hand from the app's folder, when the extension is in the Chrome Web Store; keep Dannex Download Manager as it is
 #, machine
 extension	Get automatic updates: add this extension from the Chrome Web Store, then remove this copy.	取得自動更新：從 Chrome 線上應用程式商店新增此擴充功能，然後移除此副本。
+#. text in the browser extension
+#. Firefox for Android: button on the extension's status and options pages that opens the website's page about the phone app; keep the name Dannex for Android as it is
+#, machine
+extension	Get Dannex for Android	取得 Dannex for Android
 #. text in the browser extension
 #. link at the bottom of the extension's status and options pages: opens the help page
 #. item in the right-click menu of the extension's toolbar button: opens its status page (how things stand, what to do, the help page)
@@ -11118,6 +11260,10 @@ extension	Nothing after a minute? Restart the browser.	一分鐘後仍沒有反�
 #. the badge on the extension's toolbar button while it takes no downloads (turned off); at most 4 characters, capitals if the language has them
 #, machine
 extension	OFF	關閉
+#. text in the browser extension
+#. Firefox for Android: the line under the headline that says Dannex Download Manager runs on computers; keep the name Dannex for Android as it is (the phone app)
+#, machine
+extension	On your phone, use Dannex for Android.	若要在手機上使用，請改用 Dannex for Android。
 #. text in the browser extension
 #. button on the extension's status page when the app's own Options take no downloads from this browser: opens them in the app; keep the name Dannex Download Manager as it is
 #, machine
@@ -11364,6 +11510,48 @@ extension	Your last download stayed in the browser.	您的上一個下載留在�
 #. {name} = a file name (keep the braces as they are)
 #, machine
 extension	Your last download stayed in the browser: {name}	您的上一個下載留在瀏覽器中：{name}
+#. text in the browser extension
+#. shown briefly on the download button after Download all: how many of the page's videos Dannex Download Manager took (two or more); keep the name DDM as it is
+#. {count} = a number (keep the braces as they are)
+#, machine
+extension	{count} videos sent to DDM	已將 {count} 個影片傳送至 DDM
+#. text in the browser extension
+#. a video's length in the menu of qualities under the download button over a video, an hour or more: hours and minutes (abbreviated)
+#. {hours} = a number of hours (keep the braces as they are)
+#, machine
+extension	{hours} h {minutes} min	{hours} 小時 {minutes} 分
+#. text in the browser extension
+#. a video's length in the menu of qualities under the download button over a video, under an hour: minutes and seconds (abbreviated)
+#, machine
+extension	{minutes} min {seconds} sec	{minutes} 分 {seconds} 秒
+#. text in the browser extension
+#. a video's length in the menu of qualities under the download button over a video, under a minute: seconds (abbreviated)
+#, machine
+extension	{seconds} sec	{seconds} 秒
+#. text in the browser extension
+#. a row in the menu of qualities under the download button over a video, after the video's title: a file of that type (a sound converted to it, or a file with no quality of its own)
+#, machine
+extension	{type} file	{type} 檔案
+#. text in the browser extension
+#. a row in the menu of qualities under the download button over a video, after the video's title: only the sound, the site's own sound file as it is (not converted)
+#, machine
+extension	{type} file, original audio	{type} 檔案，原始音訊
+#. text in the browser extension
+#. a row in the menu of qualities under the download button over a video, after the video's title: the type of file it downloads and its picture's quality (its height in pixels, a frame rate over 30 after it: 1080p60)
+#, machine
+extension	{type} file, quality {quality}	{type} 檔案，畫質 {quality}
+#. text in the browser extension
+#. a row in the menu of qualities under the download button over a video, after the video's title: only the sound, converted to MP3 at its best variable bitrate
+#, machine
+extension	{type} file, variable bitrate	{type} 檔案，可變位元率
+#. text in the browser extension
+#. a row in the menu of qualities under the download button over a video, after the video's title: only the sound, converted to that type at that bitrate (kilobits per second)
+#, machine
+extension	{type} file, {kbps} kbps	{type} 檔案，{kbps} kbps
+#. text in the browser extension
+#. a row in the menu of qualities under the download button over a video, after the video's title: a stream offered in one quality only: the type of file it downloads and the video's length
+#, machine
+extension	{type} file, {length}	{type} 檔案，{length}
 #. key name or combination in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. translate key names as the keyboard shows them (e.g. Strg for Ctrl)
 #, machine

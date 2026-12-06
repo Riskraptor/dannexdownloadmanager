@@ -119,6 +119,11 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	{n} connection is trying again. The server or the network is unsteady.|{n} connections are trying again. The server or the network is unsteady.	{n} веза поново покушава. Сервер или мрежа нису стабилни.|{n} везе поново покушавају. Сервер или мрежа нису стабилни.|{n} веза поново покушава. Сервер или мрежа нису стабилни.
+#. count in the Options window
+#. Options → Sites Logins → New login → Cookies: how many cookies DDM has for the site
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	{n} cookie|{n} cookies	{n} колачић|{n} колачића|{n} колачића
 #. count in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: when a torrent was found or checked; {n} days
 #. {n} = a number (keep the braces as they are)
@@ -151,6 +156,11 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 @plural	{n} episode|{n} episodes	{n} епизода|{n} епизоде|{n} епизода
+#. count in the Options window
+#. Options → Sites Logins → New login → Cookies: after the number of cookies: how many of them have expired (never sent)
+#. {n} = a number (keep the braces as they are)
+#, machine
+@plural	{n} expired|{n} expired	{n} истекао|{n} истекла|{n} истеклих
 #. count in the Batch download window; count in a dialog box; count in the Add Metalink window (a Metalink's files to download); count in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); count in the Add torrent window; count in a torrent's Torrent files window (the list's right-click, Torrent → Files...); count in the Link grabber window
 #. how many files the pattern gives in all
 #. Preview of a ZIP: how many files it holds
@@ -385,6 +395,10 @@
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
 	&Start now	&Покрени одмах
+#. text in the Options window
+#. Options → Sites Logins: the list's User column for a site signed in to with its cookies
+#, machine
+	(cookies)	(колачићи)
 #. message or event log entry in the main window
 #. status strip: the list shows only the downloads that pass a column's filter
 #, machine
@@ -465,6 +479,10 @@
 #. "Why is it slow?": the line's delay rose by {ms} milliseconds (another app's traffic), so DDM holds its downloads to {speed}
 #, machine
 	A call, a stream or a game is using your connection: its delay rose by {ms} ms, so DDM leaves it room and downloads at {speed}. It takes everything back when the line is free.	Позив, стримовање или игра користи вашу везу: њено кашњење је порасло за {ms} мс, па DDM оставља простора и преузима брзином {speed}. Све узима назад када је веза слободна.
+#. text in the Options window
+#. Options → Sites Logins → New login → Cookies: the tooltip of Import...
+#, machine
+	A cookies.txt file, as a browser add-on exports it. Only this site's cookies are kept.	Датотека cookies.txt, онако како је извози додатак за прегледач. Задржавају се само колачићи овог сајта.
 #. text in the Subscriptions window (Tasks → Subscriptions...)
 #. a subscription's settings: the day after "Only after" can't be read
 #, machine
@@ -925,6 +943,7 @@
 #, machine
 	Also from other devices on the local network	Такође са других уређаја у локалној мрежи
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page's heading over the sources searched beside the DHT's torrents
 #, machine
 	Also search	Такође претражи
 #. checkbox in the Options window
@@ -1218,10 +1237,10 @@
 #, machine
 	At most {mb} MBytes\nin any {hours} hours	Највише {mb} MB\nу било којих {hours} часова
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the settings page: the most data the look at the DHT can use in a day at the speed set ({size}: "1.32 GB"), and that it waits on a metered connection or when the data plan's cap is reached (and counts in the data plan)
+#. Search: the settings page: the most data the look for torrents can use in a day at the limits set ({size}: "1.32 GB"); it waits on a metered connection and when the data plan's cap is reached
 #. {size} = a file size such as "4.2 MB" (keep the braces as they are)
 #, machine
-	At most {size} a day. It waits on a metered connection and when the data plan's cap is reached, and counts in the data plan.	Највише {size} дневно. Чека се на мерену везу и кад се достигне ограничење пакета података, и урачунава се у пакет података.
+	At most {size} a day. It waits on a metered connection and when the data plan's cap is reached.	Највише {size} дневно. Чека на ограниченој вези и када се достигне ограничење плана података.
 #. text in network.rs
 #. the download list's Time left column of a download waiting for the data plan's cheap hours; {time} when they start (22:00)
 #. {time} = a time of day (keep the braces as they are)
@@ -1298,7 +1317,7 @@
 #. the Dannex Player's controls, a button's name on hover: goes back 10 seconds ("s" for seconds)
 #, machine
 	Back 10 s	Назад 10 s
-#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); button in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. button in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the settings page's button: back to the search and its results
 #, machine
 	Back to search	Назад на претрагу
@@ -1536,8 +1555,8 @@
 #. a country's name (where a download's server is)
 #, machine
 	Canada	Канада
-#. button in after.rs; button in the main window; button in the Batch download window; button in categories.rs; text in the Checksum window; button in a dialog box; button in extracting archives (a download's log, the Archive password window); button in the Find window; button in gallerydlg.rs; button in langpick.rs; button in the Add Metalink window (a Metalink's files to download); text in the File missing window (a finished download whose file was deleted or moved); button in the Options window; button in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...); button in a download's progress window; button in refresh.rs; text in remote.rs; button in the Scheduler window; button in the Site grabber window (Tasks → Run site grabber); button in the Subscriptions window (Tasks → Subscriptions...); button in the toolbar and its Customize toolbar window (View → Toolbar); button in the Add torrent window; button in the Download video window; text in the Link grabber window; text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
-#. the Phones view: button: stop sending this to that phone
+#. button in after.rs; message or event log entry in the main window; button in the Batch download window; button in categories.rs; text in the Checksum window; button in a dialog box; button in extracting archives (a download's log, the Archive password window); button in the Find window; button in gallerydlg.rs; button in langpick.rs; button in the Add Metalink window (a Metalink's files to download); text in the File missing window (a finished download whose file was deleted or moved); button in the Options window; button in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...); button in a download's progress window; button in refresh.rs; text in remote.rs; button in the Scheduler window; button in the Site grabber window (Tasks → Run site grabber); button in the Subscriptions window (Tasks → Subscriptions...); button in the toolbar and its Customize toolbar window (View → Toolbar); button in the Add torrent window; button in the Download video window; text in the Link grabber window; text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
+#. the Phones view: button: stop receiving or sending this file
 #. the window of a file coming from a phone: button: stop receiving it (what came is deleted)
 #. button: stop checking for updates
 #. button: stop downloading the update
@@ -1738,6 +1757,10 @@
 #. remote control page (on a phone): what the ".torrent file" button does (screen readers)
 #, machine
 	Choose a .torrent file	Изаберите .torrent датотеку
+#. text in the Options window
+#. Options → Sites Logins → New login → Cookies: the title of the window that picks a cookies.txt file
+#, machine
+	Choose a cookies.txt file	Изаберите датотеку cookies.txt
 #. text in langpick.rs
 #, machine
 	Choose a language	Изаберите језик
@@ -1808,7 +1831,7 @@
 #. The title of Clean Up Temporary Files' answer.
 #, machine
 	Clean Up Temporary Files	Чишћење привремених датотека
-#. button in the download list
+#. button in the download list; text in the Options window
 #. verb: clears this filter
 #, machine
 	Clear	Обриши
@@ -2056,6 +2079,14 @@
 #. a country's name (where a download's server is)
 #, machine
 	Cook Islands	Кукова Острва
+#. text in the Options window
+#. Options → Sites Logins → New login → Cookies: label before the box the site's Cookie header is pasted into
+#, machine
+	Cookie header:	Заглавље колачића:
+#. option (radio button) in the Options window
+#. Options → Sites Logins → New login: sign in with the site's cookies (from a cookies.txt file or a pasted Cookie header)
+#, machine
+	Cookies	Колачићи
 #. group box title in the Options window
 #. Options → Sites Logins: group box title: DDM signs in to video sites with a browser's cookies
 #, machine
@@ -2369,6 +2400,10 @@
 #. the trailing ... means it is still going on: keep it
 #, machine
 	DDM does not answer. Trying again...	DDM не одговара. Покушавам поново...
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page, what it does: DDM finds torrents on the public BitTorrent DHT and keeps an index of them on this computer; searches look there, so results grow while it is on
+#, machine
+	DDM finds torrents on the public BitTorrent DHT and keeps an index of them on this computer. Searches look there, so there is more to find the longer this is on.	DDM проналази торент датотеке на јавном BitTorrent DHT-у и чува њихов индекс на овом рачунару. Претраге гледају у тај индекс, па има више резултата што дуже ово ради.
 #. text in the Download video window
 #. the Download video window: the browser chosen in Options has no cookies on this computer (not installed, or another profile); {browser} = its name
 #, machine
@@ -2384,7 +2419,7 @@
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the settings page: DDM hosts nothing, shares no index, shows what is on the DHT; downloading is the person's choice and responsibility (some things may be unlawful where they live)
 #, machine
-	DDM hosts nothing and shares nothing: it shows what the DHT has. Some of it may be unlawful to download where you live; what you download is your choice.	DDM не чува и не дели ништа: приказује оно што има DHT. Део тога може бити незаконит за преузимање у вашем подручју; шта преузимате је ваш избор.
+	DDM hosts and shares nothing: it shows what the DHT has. What you download is your choice, and some of it may be unlawful where you live.	DDM ништа не хостује и ништа не дели: приказује оно што DHT има. Шта ћете преузети, ваш је избор, а нешто од тога може бити незаконито у месту где живите.
 #. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
 #. in Download a post, before DDM has its helper programs (it gets them by itself, in the background)
 #, machine
@@ -2405,10 +2440,6 @@
 #. Search: no DHT node answers: what may help
 #, machine
 	DDM keeps asking. Check that this computer is online; a firewall or the network may block BitTorrent's UDP traffic. The torrents found before can still be searched.	DDM наставља са претрагом. Проверите да ли је овај рачунар на мрежи; заштитни зид или мрежа могу блокирати BitTorrent UDP саобраћај. Раније пронађени торенти и даље се могу претраживати.
-#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the settings page, what it does: DDM reads the public BitTorrent DHT (nodes say which torrents they track, peers give their names and files), keeps what it finds on this computer and searches there
-#, machine
-	DDM looks at the public BitTorrent DHT: its nodes say which torrents they track, and their peers give each one's name and files. DDM keeps what it finds on this computer and searches there.	DDM прегледа јавни BitTorrent DHT: његови чворови кажу које торенте прате, а њихови пириси дају назив и датотеке сваког. DDM чува што пронађе на овом рачунару и претражује га тамо.
 #. text in the Options window
 #. Options → Remote → Pair with DDM: the other computer's DDM asks its person to pair, with this code; {device} = its name
 #, machine
@@ -3027,6 +3058,10 @@
 #. Options → Network adapter: every connection goes out through the chosen adapter, from this address (none goes another way); {ip} its address
 #, machine
 	Every connection goes through it, from {ip}.	Свака веза пролази кроз њега, са адресе {ip}.
+#. message or event log entry in the main window
+#. the Phones view: what the list of what the phones sent will hold
+#, machine
+	Every file a phone sends is kept here, newest first.	Свака датотека коју телефон пошаље чува се овде, најновија прва.
 #. text in the Options window
 #. Options → Remote → Listen on: the default: each of the computer's private local network addresses (never one the internet reaches)
 #, machine
@@ -3042,6 +3077,10 @@
 #. checkbox in Download video: cut the part exactly at the times typed (the pictures around the cuts are made again: slower) instead of at the nearest keyframe
 #, machine
 	Exact cut (slower)	Тачно сечење (спорије)
+#. text in the Options window
+#. Options → Sites Logins → New login: the tooltip of the site box
+#, machine
+	example.com, or a folder of it: example.com/members. Cookies go to its subdomains too.	example.com или фасцикла на том домену: example.com/members. Колачићи се шаљу и његовим поддоменима.
 #. text in the Options window
 #. label before an example date and time written the chosen way
 #, machine
@@ -3065,6 +3104,10 @@
 #. Options → Accounts: a note that the debrid services' support (Real-Debrid, AllDebrid, Premiumize) is new and not yet tried with real paid accounts
 #, machine
 	Experimental: built from the services' public API documentation, not yet confirmed with real accounts.	Експериментално: направљено на основу јавне документације API-ја услуга, још није испробано са стварним налозима.
+#. text in the Options window
+#. Options → Sites Logins: the list's Password column for a site whose cookies have all expired
+#, machine
+	Expired	Истекло
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: before the choice of which sites' pages are explored
 #, machine
@@ -3427,6 +3470,10 @@
 #. a subscription's settings: which of a YouTube channel's lists are followed (Videos, Shorts, Live)
 #, machine
 	Follow:	Прати:
+#. text in the Options window
+#. Options → Sites Logins → New login: the tooltip of the Cookies choice
+#, machine
+	For a site you're signed in to in your browser: its cookies, from a cookies.txt file or its Cookie header. Sent only to this site.	За сајт на који сте пријављени у прегледачу: његови колачићи, из датотеке cookies.txt или из заглавља Cookie. Шаљу се само овом сајту.
 #. text in the Batch download window
 #. {address} = an example web address with a * in the file name
 #, machine
@@ -3443,6 +3490,10 @@
 #. Torrent settings, under the switch that makes DDM open magnet links and .torrent files (Windows)
 #, machine
 	For your Windows account. Where another app was chosen in Windows' settings, Default apps opens on DDM.	За ваш Windows налог. Ако је у Windows подешавањима изабрана друга апликација, Подразумеване апликације отвара DDM.
+#. message or event log entry in the main window
+#. the Phones view: tooltip of the small × button: forget this file in the list of what the phones sent (the file stays on the disk)
+#, machine
+	Forget	Заборави
 #. text in the Statistics window (Downloads → Statistics)
 #. Statistics → Reset...: the question asked first (the downloads stay in the list)
 #, machine
@@ -3595,6 +3646,10 @@
 #. a connection's state when it receives from another computer's DDM on the home network (LAN Boost): {device} = that computer's name
 #, machine
 	From {device}	Са уређаја {device}
+#. text in standard windows
+#. a number box's tip while what is typed is out of its range (or a key that isn't a digit was typed): {min} and {max} the smallest and largest numbers it takes
+#, machine
+	From {min} to {max}	Од {min} до {max}
 #. text in a download's progress window
 #. progress window, connections table header: the download comes from this many servers at once ({n}: 2 or more)
 #. {n} = a number (keep the braces as they are)
@@ -3685,6 +3740,11 @@
 #. {n} = a number (keep the braces as they are)
 #, machine
 	Getting the file list from peers...  {n} s	Преузимање листе датотека од вршњака... {n} с
+#. text in a download's progress window; text in the Download video window
+#. a video's status before its first connection: its address is asked
+#. the trailing ... means it is still going on: keep it
+#, machine
+	Getting the video's address...	Преузимање адресе видеа...
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the details pane while the whole list of a torrent's files comes from its peers (the index keeps only its first files)
 #. the trailing ... means it is still going on: keep it
@@ -3943,7 +4003,7 @@
 #. theme picker button: picks a theme file (or a Base16 or pywal colour scheme) and uses it
 #, machine
 	Import a theme…	Увези тему…
-#. button in the Options window
+#. button in the Options window; text in the Options window
 #. the trailing ... means it opens a window: keep it
 #, machine
 	Import...	Увези...
@@ -3980,6 +4040,10 @@
 #. a spin box's arrow, for screen readers: one more
 #, machine
 	Increase	Повећај
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page's card heading: the index of torrents kept on this computer
+#, machine
+	Index	Индекс
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -4343,7 +4407,8 @@
 #. a country's name (where a download's server is)
 #, machine
 	Kazakhstan	Казахстан
-#. text in a dialog box; text in a download's progress window; text in the Add torrent window
+#. text in a dialog box; text in a download's progress window; text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. unit after a number box: kilobytes per second
 #, machine
 	KBytes/sec	КБ/с
 #. option (radio button) in the Scheduler window
@@ -4361,10 +4426,6 @@
 #. checkbox in the Add torrent window
 #, machine
 	Keep sharing torrents after they finish	Наставите дељење торената након што се преузму
-#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the settings page: the most room the index takes on the disk, in MB (a number box follows)
-#, machine
-	Keep the index under (MB):	Задржи индекс до (MB):
 #. checkbox in the Subscriptions window (Tasks → Subscriptions...)
 #. a subscription's settings: "Keep the last [10]" files, older ones deleted
 #, machine
@@ -4615,6 +4676,10 @@
 #. Torrent settings: an upload speed limit for all torrents together, followed by a box with the speed and "KBytes/sec"
 #, machine
 	Limit uploading for all torrents to	Ограничи отпремање за све торенте на
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page's card heading: how much of the connection the look for torrents may use, and when
+#, machine
+	Limits	Ограничења
 #. text in the theme picker (View → Theme → Choose a theme...)
 #. theme picker: the toolbar's icons as thin coloured lines
 #, machine
@@ -4921,7 +4986,7 @@
 #. a country's name (where a download's server is)
 #, machine
 	Mayotte	Мајот
-#. text in the Options window; text in the Scheduler window
+#. text in the Options window; text in the Scheduler window; text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. unit after a number box: megabytes
 #, machine
 	MB	МБ
@@ -5402,6 +5467,10 @@
 #, machine
 	No local network now: it starts when the computer joins one.	Тренутно нема локалне мреже: покреће се када се рачунар придружи једној.
 #. message or event log entry in the main window
+#. the Phones view: a file the phones sent is no longer on the disk (deleted or moved)
+#, machine
+	No longer on the disk	Више није на диску
+#. message or event log entry in the main window
 #. event log entry: the person cancelled Refresh download address's wait for a new link
 #, machine
 	No longer waiting for a new address	Више се не чека нова адреса
@@ -5439,10 +5508,9 @@
 #, machine
 	no permission to change {folder}	нема дозволе за промену {folder}
 #. message or event log entry in the main window
-#. the Phones view: no phone is paired yet ("Pair a phone..." is the node's right-click command, and Options → Remote's)
-#. the trailing ... means it is still going on: keep it
+#. the Phones view: no phone is paired yet (the card's title)
 #, machine
-	No phone is paired: right-click Phones, Pair a phone...	Ниједан телефон није упарен: десним кликом на Телефони изаберите Упари телефон...
+	No phone is paired	Ниједан телефон није упарен
 #. text in the Options window
 #, machine
 	No proxy	Без проксија
@@ -5495,7 +5563,7 @@
 #. Find subtitles: the download has no video file to find subtitles for
 #, machine
 	No video in it.	У њему нема видеа.
-#. text in the Download video window
+#. text in the Download video window; text in videolookup.rs
 #, machine
 	No video this can download on that page	На овој страници нема видео-снимка који може да се преузме
 #. message or event log entry in the main window
@@ -5510,6 +5578,10 @@
 #. Add Metalink, the Check column: no hash to check the file with
 #, machine
 	none	нема
+#. text in the Options window
+#. Options → Sites Logins → New login → Cookies: the file picked has cookies, none of them for the site typed above
+#, machine
+	None of this file's cookies are for this site.	Ниједан колачић у овој датотеци не припада унетом сајту.
 #. text in the Download video window
 #. in the Subtitles list of Download video: the video has no subtitles
 #, machine
@@ -5723,13 +5795,17 @@
 #, machine
 	Nothing holds it back	Ништа га не успорава
 #. message or event log entry in the main window
-#. the Phones view: nothing is coming from a phone (how to send: DDM's phone app's Send to computer)
+#. the Phones view: nothing is coming from a phone (the card's title)
 #, machine
-	Nothing is coming now. On the phone, share a file to DDM, or use Send to computer in DDM's app.	Ништа није стигло. На телефону поделите датотеку са DDM-ом или користите Пошаљи на рачунар у DDM апликацији.
+	Nothing is coming now	Тренутно ништа не стиже
 #. text in library.rs
 #. Library: title when no file matches the filter and the words searched
 #, machine
 	Nothing matches	Нема подударања
+#. message or event log entry in the main window
+#. the Phones view: nothing was sent to a phone (the card's title)
+#, machine
+	Nothing sent to a phone yet	Још ништа није послато на телефон
 #. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
 #. in Download a post: neither a photo nor a video can be downloaded from it (why is said below)
 #, machine
@@ -5760,10 +5836,6 @@
 #. Options → Remote → Files and reach: nothing was sent to a phone (how to: a download's right-click, Send to)
 #, machine
 	Nothing yet: right-click a download, Send to, or send a file here.	Још ништа: десним кликом изаберите преузимање, па Пошаљи, или пошаљите датотеку овде.
-#. message or event log entry in the main window
-#. the Phones view: nothing was sent to a phone (how to: a download's right-click, Send to, or Send files... above)
-#, machine
-	Nothing yet: right-click a download, Send to, or Send files... above.	Још ништа: десним кликом на преузимање изаберите Пошаљи на или Пошаљи датотеке... изнад.
 #. checkbox in the Subscriptions window (Tasks → Subscriptions...)
 #. Subscriptions window: checkbox, a notification when new items arrive
 #, machine
@@ -5783,6 +5855,10 @@
 #. Speed Limiter settings, under "Leave room for other apps": another app needs the line now; {speed} DDM's total speed meanwhile, {ms} the line's delay above its quickest
 #, machine
 	Now: another app needs the line (+{ms} ms), downloads at {speed}	Сада: друга апликација треба везу (+{ms} мс), преузима брзином {speed}
+#. text in Torrent settings (which program opens .torrent files and magnet links)
+#. Options → eD2k: the app that opens eD2k links now; {app} is its name ("eMule", "no app")
+#, machine
+	Now: eD2k links open with {app}.	Тренутно: eD2k везе се отварају помоћу {app}.
 #. text in a dialog box
 #. Speed Limiter settings, under "Leave room for other apps": the line is free, DDM takes everything; {ms} its delay above its quickest
 #, machine
@@ -5813,7 +5889,7 @@
 #, machine
 	Off: a finished torrent stops, like any download.	Искључено: завршени торент се зауставља, као и свако преузимање.
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the settings page, beside the switch: looking for torrents is off
+#. Search: the settings page: looking for torrents is off
 #, machine
 	Off: nothing is asked of the network.	Искључено: мрежи се ништа не шаље.
 #. text in the Options window
@@ -5871,10 +5947,14 @@
 #. Options → Remote → Pair a device: how to pair
 #, machine
 	On the phone, scan this code with the camera, or open the address and enter the code.	На телефону скенирајте овај код камером или отворите адресу и унесите код.
+#. message or event log entry in the main window
+#. the Phones view: how to send a file from the phone (DDM's phone app's Send to computer)
+#, machine
+	On the phone, share a file to DDM, or use Send to computer in DDM's app.	На телефону поделите датотеку са DDM-ом или користите Пошаљи на рачунар у DDM-овој апликацији.
 #. text in the Options window
 #. Options → Sites Logins → Cookies for video sites, a Chrome-like browser chosen on Windows
 #, machine
-	On Windows, Chrome, Edge and Brave may lock their cookies. Firefox works.	У оперативном систему Windows, Chrome, Edge и Brave могу да закључају своје колачиће. Firefox ради.
+	On Windows, Chrome, Edge and Brave may lock their cookies. Firefox works, or add a site's cookies above.	На Windows-у, Chrome, Edge и Brave могу закључати своје колачиће. Firefox ради, или додајте колачиће сајта изнад.
 #. text in the Options window
 #. Options → Remote → aria2 programs → Status: on; {address} = where it listens (127.0.0.1:6800)
 #, machine
@@ -5965,7 +6045,8 @@
 #. checkbox in a dialog box
 #, machine
 	Only while I'm using the computer	Само док користим рачунар
-#. button in a dialog box; text in a dialog box; button in a download's Properties window; button in a torrent's Torrent files window (the list's right-click, Torrent → Files...)
+#. message or event log entry in the main window; button in a dialog box; text in a dialog box; button in a download's Properties window; button in a torrent's Torrent files window (the list's right-click, Torrent → Files...)
+#. the Phones view: button: open the file
 #. verb: opens the downloaded file
 #. title of the message when a downloaded file can't be opened
 #. the window of a file from a phone: button: open the file
@@ -6167,6 +6248,15 @@
 #. the trailing ... means it opens a window: keep it
 #, machine
 	Pair a device...	Упари уређај...
+#. button in the main window
+#. the Phones view: button: opens Options → Remote's pairing window (as the Phones node's right-click command)
+#. the trailing ... means it opens a window: keep it
+#, machine
+	Pair a phone...	Упари телефон...
+#. message or event log entry in the main window
+#. the Phones view: how to pair a phone (once, with the phone app, which scans the code the pairing window shows)
+#, machine
+	Pair it once with DDM's app on the phone: it scans a code shown here.	Упарите га једном помоћу DDM-ове апликације на телефону: она скенира код који се приказује овде.
 #. text in a dialog box
 #. the pairing prompt: compare the code below with the one the other computer shows; {device} = its name
 #, machine
@@ -6234,7 +6324,8 @@
 #. \\n starts a new line: break lines where they fit the translation
 #, machine
 	Part files stay here until their downloads complete. On another drive\nthan a download's folder, its file is then copied over. DDM removes\nleftovers by itself. Empty it for DDM's own temporary folder again.	Делови датотека остају овде док преузимања не буду завршена. На другом диску у односу на фасциклу преузимања, датотека се затим копира на место. DDM сам уклања заостале делове. Испразните га да бисте поново користили DDM-ову привремену фасциклу.
-#. text in the Batch download window; text in a dialog box; text in the Options window; label in the Options window; text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
+#. text in the Batch download window; text in a dialog box; option (radio button) in the Options window; text in the Options window; label in the Options window; text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
+#. Options → Sites Logins → New login: sign in with a user name and password
 #. OpenSubtitles window: label of the box for the person's OpenSubtitles password
 #, machine
 	Password	Лозинка
@@ -6683,7 +6774,7 @@
 #. event log entry: Refresh download address began: DDM looks for a new link to the file (on the page it came from first)
 #, machine
 	Refresh download address: looking for a new address	Освежавање адресе преузимања: тражи се нова адреса
-#. button in the main window; button in a dialog box
+#. message or event log entry in the main window; button in a dialog box
 #. the question before taking a file from a phone: button: refuse the file (the phone is told)
 #, machine
 	Refuse	Одбиј
@@ -6842,6 +6933,10 @@
 #. {error} = an error message (keep the braces as they are)
 #, machine
 	Retrying: {error}	Поновни покушај: {error}
+#. message or event log entry in the main window
+#. the Phones view: how to send to a phone (a download's right-click, Send to, or Send files... above)
+#, machine
+	Right-click a download and choose Send to, or use Send files... above.	Кликните десним тастером на преузимање и изаберите Пошаљи на, или користите Пошаљи датотеке... изнад.
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -6849,6 +6944,10 @@
 #. text in the Add torrent window
 #, machine
 	Romanian	Румунски
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page: about how many more torrents fit in the index ({more}: "700,000"); when it is full, dead and stale torrents make room first
+#, machine
+	Room for about {more} more. When it is full, dead and stale torrents go first.	Место за још око {more}. Када је пун, мртви и застарели торенти иду први.
 #. window title in rssdlg.rs
 #, machine
 	RSS feeds	RSS фидови
@@ -6979,7 +7078,8 @@
 #. label before the folder the torrent is saved in
 #, machine
 	Saved in	Сачувано у
-#. text in phones.rs
+#. message or event log entry in the main window; text in phones.rs
+#. the Phones view: where a file a phone sent was saved; {folder} = the name of the folder it is in
 #. a file from a phone is saved; {folder} = the name of the folder it is in
 #, machine
 	Saved in {folder}	Сачувано у {folder}
@@ -7116,7 +7216,7 @@
 #. the trailing ... means it opens a window: keep it
 #, machine
 	Send a folder...	Пошаљи фасциклу...
-#. button in the main window; button in the Options window
+#. message or event log entry in the main window; button in the Options window
 #. the Phones view: button: send this again (it failed on the phone, or ran out)
 #. Options → Remote → Files and reach: button: send this again (it failed on the phone)
 #, machine
@@ -7125,6 +7225,10 @@
 #. before sending to a phone that isn't reachable: button: send it all the same (it waits for the phone)
 #, machine
 	Send anyway	Ипак пошаљи
+#. message or event log entry in the main window
+#. the Phones view: button: send this file back to the phone it came from (or to another, after it changed)
+#, machine
+	Send back	Пошаљи назад
 #. button in the main window
 #. the Phones view: button: choose files to send to the phone chosen beside it
 #. the trailing ... means it opens a window: keep it
@@ -7356,7 +7460,8 @@
 #. Search: the button that clears the type, size and date filters
 #, machine
 	Show everything	Прикажи све
-#. button in a dialog box
+#. message or event log entry in the main window; button in a dialog box
+#. the Phones view: button: show the file selected in its folder
 #. the window of a file from a phone: button: show the file selected in its folder
 #, machine
 	Show in folder	Прикажи у фасцикли
@@ -7451,6 +7556,7 @@
 #, machine
 	Site/path	Сајт/путања
 #. text in the Options window
+#. label before a web address (site and folder)
 #, machine
 	Site/path:	Сајт/путања:
 #. text in the Options window
@@ -7466,6 +7572,10 @@
 #. column title: the file's size
 #, machine
 	Size	Величина
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page: the most room the index takes on the disk (a number box follows, in MB)
+#, machine
+	Size limit	Ограничење величине
 #. text in the Download video window
 #, machine
 	size unknown	непозната величина
@@ -7622,6 +7732,10 @@
 #. the Dannex Player's controls, the playback speed's name on hover (1×, 1.5×, 2×...)
 #, machine
 	Speed	Брзина
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page: the most of the connection the look for torrents uses (a number box follows, in KB/s)
+#, machine
+	Speed limit	Ограничење брзине
 #. checkbox in the Options window; text in a download's progress window; text in the tray icon's menu
 #. tab title: the tool that limits the download speed
 #, machine
@@ -7728,10 +7842,11 @@
 #. window title in the Statistics window (Downloads → Statistics)
 #, machine
 	Statistics	Статистика
-#. group box title in the Options window; text in a download's progress window; text in the Scheduler window
+#. group box title in the Options window; text in a download's progress window; text in the Scheduler window; text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. noun: label before the download's state
 #. column title in a torrent's Trackers tab: whether the tracker answers, or why not
 #. column title: the download's state
+#. Search: the settings page's card heading: what the look for torrents is doing now, and its switch
 #, machine
 	Status	Статус
 #. text in a download's Properties window
@@ -7969,7 +8084,7 @@
 #. Options → eD2k check box: take connections from other eD2k clients (a "high ID": more clients can be downloaded from)
 #, machine
 	Take incoming connections (high ID)	Прихвати долазне везе (висок ID)
-#. button in the main window; button in a dialog box
+#. message or event log entry in the main window; button in a dialog box
 #. the question before taking a file from a phone: button: take the file
 #, machine
 	Take it	Прими
@@ -8056,6 +8171,14 @@
 #. Download File Info: why Preview is greyed when the address didn't answer
 #, machine
 	The address didn't answer	Адреса није одговорила
+#. text in errors.rs
+#. a download's error, rarely seen: its address answered with a video stream's playlist instead of a file; DDM then downloads it as a video by itself
+#, machine
+	the address is a video stream's playlist, not a file	адреса је плејлиста видео тока, а не датотека
+#. message or event log entry in the main window
+#. event log entry: the download's address answered with a video stream's playlist instead of a file, so DDM downloads it as a video by itself
+#, machine
+	The address is a video stream: downloading it as a video	Адреса је видео ток: преузима се као видео
 #. text in a download's Properties window
 #, machine
 	The address must be an http(s) or ftp(s) address	Адреса мора бити HTTP(S) или FTP(S) адреса
@@ -8121,6 +8244,14 @@
 #. tooltip on the Scheduler's "Wake the computer to run this queue"
 #, machine
 	The computer is woken a minute before the start time and kept awake while the queue runs. Dannex Download Manager has to be running (it can wait in the notification area).	Рачунар се буди минут пре времена почетка и остаје будан док је ред у току. Dannex Download Manager мора да ради (може да чека у области за обавештења).
+#. text in crashui.rs
+#. crash report window: DDM stopped or failed because the computer was out of memory
+#, machine
+	The computer was out of memory, so DDM couldn't get the memory it needed. Most likely not a bug in DDM; closing other programs helps. A report was saved; nothing is sent by itself: Send opens the report form in your browser, filled in, for you to check.	Рачунару је понестало меморије, па DDM није могао да добије меморију која му је потребна. Највероватније није грешка у DDM-у; помаже затварање других програма. Извештај је сачуван; ништа се не шаље само од себе: Пошаљи отвара извештај у прегледачу, попуњен, да га проверите.
+#. text in crashui.rs
+#. crash report window: DDM froze because the computer was short of memory (it kept moving memory to the disk and back)
+#, machine
+	The computer was short of memory: it kept moving programs' memory to the disk and back, and DDM waited on that. Most likely not a bug in DDM; closing other programs helps. A report was saved; nothing is sent by itself: Send opens the report form in your browser, filled in, for you to check.	Рачунару је понестало меморије: непрестано је премештао меморију програма на диск и назад, а DDM је на то чекао. Највероватније није грешка у DDM-у; затварање других програма помаже. Извештај је сачуван; ништа се не шаље само од себе: Пошаљи отвара образац извештаја у вашем прегледачу, попуњен, да га проверите.
 #. text in the Scheduler window
 #. the Scheduler, under "Wake the computer to run this queue": when it will happen; {date} = e.g. 06/11/2026, {time} = e.g. 22:59:00
 #. {time} = a time of day (keep the braces as they are)
@@ -8288,15 +8419,6 @@
 #. Search: why nothing matched: the index holds only what DDM has found so far ({torrents}: "12,345 torrents"); the DHT can't be asked for words
 #, machine
 	The index holds {torrents} found so far; the DHT can't be asked for words, so a search finds only what DDM has seen.	Индекс садржи {torrents} пронађених до сада; DHT не може да се претражује по речима, па претрага налази само оно што је DDM видео.
-#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the settings page: what the index on this computer holds and the room left: {torrents} ("12,345 torrents"), {size} its room on the disk ("35.20 MB"), {max} its most ("256 MB"), {more} about how many more fit ("700,000")
-#. {size} = a file size such as "4.2 MB" (keep the braces as they are)
-#, machine
-	The index holds {torrents} in {size} of {max}: room for about {more} more. When it is full, dead and stale torrents make room first.	Индекс садржи {torrents} у {size} од {max}: простора за око {more} још. Када је пун, мртви и застарели торенти први се уклањају.
-#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the settings page, what to expect: the index starts empty and grows while it is on (a few hundred torrents an hour on a slow line); the DHT can't be asked for words, only for torrents by their hash
-#, machine
-	The index starts empty and grows while this is on: a few hundred torrents an hour on a slow line, more on a fast one. The DHT can't be asked for words, only for a torrent by its hash, so a search finds what DDM has seen so far.	Индекс је на почетку празан и расте док је ово укључено: неколико стотина торената на сат на спором везу, више на брзој. На DHT мрежи није могуће претраживати по речима, већ само торенте по њиховом хешу, па претрага проналази оно што је DDM до сада видео.
 #. checkbox in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the settings page's checkbox: the Internet Archive's public search is asked too (films, music, books and programs there, all with torrents)
 #, machine
@@ -8781,6 +8903,10 @@
 #. {error} = an error message (keep the braces as they are)
 #, machine
 	This file can't be used as a theme: {error}	Ова датотека не може да се користи као тема: {error}
+#. text in the Options window
+#. Options → Sites Logins → New login → Cookies: the file picked holds no cookie
+#, machine
+	This file has no cookies.	Ова датотека нема колачића.
 #. text in after.rs
 #. why a file couldn't be converted to an MP4 video: it holds no picture (a sound file)
 #, machine
@@ -9430,6 +9556,10 @@
 #. tooltip of Link grabber's Tick none button
 #, machine
 	Untick every link shown (Ctrl+Shift+A)	Поништи ознаке свих приказаних веза (Ctrl+Shift+A)
+#. text in the Options window
+#. Options → Sites Logins → New login → Cookies: after the number of cookies: the last day one of them is good for
+#, machine
+	until {date}	до {date}
 #. button in the Options window; text in a download's progress window
 #. button (short): move the account up the list (accounts are asked in the list's order)
 #. column title in a torrent's Peers tab: how fast data goes to the peer
@@ -9439,16 +9569,6 @@
 #. a quality in Download video for a whole playlist: each video at this height or the nearest below; {height} is a number (1080)
 #, machine
 	Up to {height}p	До {height}p
-#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: status line: the search's share of the connection; {rate} "16 KB/s"
-#. {rate} = a speed such as "1.2 MB/sec" (keep the braces as they are)
-#, machine
-	up to {rate}	до {rate}
-#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: status line: the search's share of the connection grew while no download runs; {rate} "64 KB/s"
-#. {rate} = a speed such as "1.2 MB/sec" (keep the braces as they are)
-#, machine
-	up to {rate} while the line is idle	до {rate} док је веза слободна
 #. text in the Subscriptions window (Tasks → Subscriptions...)
 #. Subscriptions window, State column: a live stream not over, or a premiere to come
 #, machine
@@ -9493,10 +9613,6 @@
 #. the trailing ... means it opens a window: keep it
 #, machine
 	Use another program...	Користи други програм...
-#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the settings page: the most of the connection the look at the DHT uses, in KB/s (a number box follows)
-#, machine
-	Use at most this much of the connection (KB/s):	Користи највише оволико везе (KB/s):
 #. button in helpers.rs
 #. Video helpers: button: go back to the copy DDM downloads and checks itself
 #, machine
@@ -9593,6 +9709,7 @@
 #, machine
 	User-Agent for downloads you add yourself:	User-Agent за преузимања која сами додате:
 #. text in the Options window
+#. noun: label before the user name
 #, machine
 	User:	Корисник:
 #. text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
@@ -9603,6 +9720,16 @@
 #. OpenSubtitles window: under the username and password boxes: they may stay empty (the key alone works, with fewer downloads a day)
 #, machine
 	Username and password are optional.	Корисничко име и лозинка нису обавезни.
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: what the look for torrents uses of the connection now ({rate} "24 KB/s") of the share set in its settings ({share} "1.0 MB/s")
+#. {rate} = a speed such as "1.2 MB/sec" (keep the braces as they are)
+#, machine
+	Using {rate} of {share}	Користи се {rate} од {share}
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: what the look for torrents uses of the connection now ({rate} "24 KB/s") of its share, grown while no download runs ({share} "4.0 MB/s")
+#. {rate} = a speed such as "1.2 MB/sec" (keep the braces as they are)
+#, machine
+	Using {rate} of {share} while the line is idle	Користи се {rate} од {share} док је веза неактивна
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -9817,6 +9944,10 @@
 #. the trailing ... means it is still going on: keep it
 #, machine
 	Waiting for {device}...	Чека се {device}...
+#. text in a download's progress window
+#. an eD2k source's state: DDM waits in that client's upload queue; {rank} = its place in the queue (1 is next)
+#, machine
+	Waiting in its queue: #{rank}	Чека у реду: #{rank}
 #. text in after.rs
 #. a download's status in the list: its conversion waits for the one before it
 #, machine
@@ -9912,6 +10043,10 @@
 #. Options → Archives: a label before the list of where extracted files go
 #, machine
 	What an archive holds goes:	Садржај архиве иде:
+#. message or event log entry in the main window
+#. the Phones view's heading: every file the phones sent this computer, newest first
+#, machine
+	What the phones sent	Шта су телефони послали
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber, third page's heading
 #, machine
@@ -10030,6 +10165,10 @@
 #. Torrent settings, under "Use the proxy"
 #, machine
 	With it, incoming connections, the DHT and local peers are off.	Када је укључено, долазне везе, DHT и локални равноправни учесници су искључени.
+#. text in the Options window
+#. Options → Remote → aria2 programs, at the bottom: why a secret matters
+#, machine
+	Without a secret, web pages could send downloads too: only programs on this computer and browser add-ons are let in then.	Без тајне, веб-странице би такође могле да шаљу преузимања: тада су дозвољени само програми на овом рачунару и додаци за прегледач.
 #. text in rssdlg.rs
 #. RSS feeds window, Download rules: under the boxes; | separates alternatives, * and ? are wildcards, 1x2 is season 1 episode 2
 #, machine
@@ -10129,6 +10268,14 @@
 #. {version} = a version number (keep the braces as they are)
 #, machine
 	Your own program: {path} ({version})	Ваш програм: {path} ({version})
+#. text in the Options window
+#. Options → Sites Logins → New login → Cookies: a note before any cookie is given
+#, machine
+	Your own sign-in, sent only to this site.	Ваша сопствена пријава, шаље се само овом сајту.
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page: how to add a Torznab indexer the person runs (Jackett's "Copy Torznab Feed", Prowlarr's feed address) with its API key
+#, machine
+	Your own Torznab indexer (Jackett, Prowlarr): its feed's address and its API key, as Jackett's “Copy Torznab Feed” gives them.	Ваш сопствени Torznab индексер (Jackett, Prowlarr): адреса његовог фида и његов API кључ, онако како их даје Jackett-ова опција „Copy Torznab Feed”.
 #. text in the theme picker (View → Theme → Choose a theme...)
 #. theme picker: a label before the box where an accent colour is typed (#rrggbb)
 #, machine
@@ -10141,6 +10288,9 @@
 #. "Why is it slow?" headline: the computer's Wi-Fi connection is what holds the speed
 #, machine
 	Your Wi-Fi is the limit	Ваш Wi-Fi ограничава брзину
+#. text in the Download video window
+#, machine
+	YouTube offers this video only through its own way of streaming (SABR), which DDM can't download yet. Try again later: DDM keeps its video tools up to date.	YouTube нуди овај видео само путем свог сопственог начина стриминга (SABR), што DDM још не може да преузме. Покушајте поново касније: DDM држи своје алатке за видео ажурним.
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -10217,6 +10367,19 @@
 #. the pairing prompt: another computer's DDM asks to pair with this one, to share downloads (LAN Boost); {device} = its name; keep DDM and LAN Boost as they are
 #, machine
 	{device} asks to pair with this DDM (LAN Boost).	{device} жели да се упари са овим DDM-ом (LAN Boost).
+#. text in a dialog box
+#. a paired phone asks this computer to turn torrent search on; {device} = the phone's name
+#, machine
+	{device} asks to turn on torrent search. DDM then looks at the DHT for torrents in the background, within the share set in Search's settings.	{device} тражи да се укључи претрага торената. DDM тада у позадини тражи торенте на DHT-у, у оквиру удела подешеног у подешавањима претраге.
+#. text in phones.rs
+#. a file from a phone stalled before its first byte; {device} = the phone's name
+#, machine
+	{device} hasn't started sending yet.	{device} још није почео да шаље.
+#. text in a dialog box
+#. before sending to a phone that isn't reachable; {device} = its name, {time} = when it was last seen
+#. {time} = a time of day (keep the braces as they are)
+#, machine
+	{device} is away since {time}.	{device} је ван домета од {time}.
 #. text in the Options window
 #. Options → Remote, under the paired devices: the selected DDM was heard at {address} but refuses DDM's connection; the fix is on that computer; "Windows Defender Firewall" and the network kinds as Windows names them
 #, machine
@@ -10243,10 +10406,18 @@
 #. Options → Remote → Pair with DDM: the other computer clicked Pair already; {device} = its name
 #, machine
 	{device} is ready.	{device} је спреман.
+#. message or event log entry in the main window
+#. a notification's title when a paired phone starts sending a file; {device} = the phone's name
+#, machine
+	{device} is sending you a file	{device} вам шаље датотеку
 #. text in the Options window
 #. Options → Remote, under the paired devices: the selected DDM isn't found on any network this computer is on; {device} = its computer's name
 #, machine
 	{device} isn't on a network this computer is on now: it may be off, asleep or away. DDM finds it again as soon as it is.	{device} тренутно није на мрежи на којој је овај рачунар: можда је искључен, у режиму спавања или далеко. DDM га поново пронађе чим се врати.
+#. text in phones.rs
+#. why a file from a phone away from home stalled; {device} = the phone's name
+#, machine
+	{device} may have lost its connection or changed network (Wi-Fi to mobile data), or DDM is asleep on it.	{device} можда је изгубио везу или променио мрежу (Wi-Fi на мобилни интернет), или је DDM у режиму спавања на њему.
 #. text in the Options window
 #. Options → Remote, under the paired devices: the other DDM removed this one; {device} = its computer's name; "Remove" and "Pair with DDM..." are this page's buttons
 #. the trailing ... means it is still going on: keep it
@@ -10256,14 +10427,31 @@
 #. a notification's title when a paired phone sent a file; {device} = the phone's name
 #, machine
 	{device} sent you a file	{device} вам је послао датотеку
+#. text in a dialog box
+#. every file sent together from a phone is saved; {device} = the phone's name, {folder} = the folder they are in
+#, machine
+	{device} sent you these files. Saved in {folder}	{device} вам је послао ове датотеке. Сачуване су у фасцикли {folder}
 #. text in the Options window
 #. Options → Remote → Pair with DDM: compare the code shown with the other computer's; {device} = its name
 #, machine
 	{device} shows this code too:	{device} такође приказује овај код:
+#. text in phones.rs
+#. DDM asks before taking a file from a phone; {device} = the phone's name, {file} = its name, {size} = its size
+#. {size} = a file size such as "4.2 MB" (keep the braces as they are)
+#, machine
+	{device} wants to send you {file} ({size}).	{device} жели да вам пошаље {file} ({size}).
+#. text in phones.rs
+#. why a file from a phone on the same network stalled; {device} = the phone's name
+#, machine
+	{device}'s screen may be off or DDM asleep on it, or it left the Wi-Fi or is out of range.	Екран уређаја {device} можда је искључен или је DDM у режиму спавања на њему, или је напустио Wi-Fi или је ван домета.
 #. text in the Options window
 #. Options → Remote → Files and reach: a phone whose files go where the choice above says; {device} = its name
 #, machine
 	{device}: as above	{device}: као горе
+#. text in a dialog box
+#. the window of files sent together from a phone; {done} = how many are saved, {files} = how many in all, {file} = the one shown
+#, machine
+	{done} of {files} files — {file}	{done} од {files} датотека — {file}
 #. text in phones.rs; text in remote.rs
 #. how much of a file came; {done} and {size} are sizes ("1.20 MB of 7.50 MB")
 #. remote control page (on a phone): progress; {done} and {size} are sizes ("1.2 MB of 7.5 MB")
@@ -10287,6 +10475,15 @@
 #. a kind of file, by its extension: {ext} = "ZIP", "PDF"…
 #, machine
 	{ext} File	Датотека {ext}
+#. message or event log entry in the main window
+#. a notification's text when a paired phone starts sending several files at once; {files} = how many
+#, machine
+	{files} files	{files} датотека
+#. text in a dialog box
+#. Preview of a ZIP's summary line: {files} "12 files", {folders} "3 folders", {size} unpacked, {packed} the archive's own size
+#. {size} = a file size such as "4.2 MB" (keep the braces as they are)
+#, machine
+	{files} in {folders}, {size} unpacked ({packed} to download)	{files} у {folders}, {size} распаковано ({packed} за преузимање)
 #. message or event log entry in the main window
 #. {error} = an error message (keep the braces as they are)
 #, machine
@@ -10465,6 +10662,14 @@
 #. Add torrent: what is ticked, then the free space on the drive it goes to; {selected} = "Selected: 3 files, 4.20 GB", {free} = a size
 #, machine
 	{selected}  ·  {free} free	{selected}  ·  слободно {free}
+#. text in ed2k.rs
+#. File Properties → Server: the eD2k server DDM is logged in to, with a "low ID" (other clients can't connect to DDM); {server} = its name and address
+#, machine
+	{server}, low ID	{server}, низак ID
+#. text in ed2k.rs
+#. File Properties → Server, for an eD2k download: {server} = the eD2k server (or that there is none); {sources} = the clients known to have the file; {peers} = how many DDM is connected to now
+#, machine
+	{server}; {sources} sources, {peers} connected	{server}; {sources} извора, {peers} повезано
 #. text in errors.rs
 #. a debrid service's error: too many requests; DDM waits and retries
 #, machine
@@ -10568,6 +10773,10 @@
 #. {size} = a file size such as "4.2 MB" (keep the braces as they are)
 #, machine
 	{size} is too big for this {file_system} drive (files up to 4 GB)	{size} је превелика за овај {file_system} диск (датотеке до 4 GB)
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the details pane: a torrent's swarm and when it was checked; {swarm} "12 seeds, 40 peers", {when} "5 min ago"
+#, machine
+	{swarm}, checked {when}	{swarm}, проверено {when}
 #. text in the download list (sizes, speeds, status)
 #. {s} = seconds (keep the braces as they are)
 #, machine
@@ -10596,6 +10805,20 @@
 #. {error} = an error message (keep the braces as they are)
 #, machine
 	{title}: not added: {error}	{title}: није додато: {error}
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page: what the index on this computer holds: {torrents} ("12,345 torrents"), {size} its room on the disk ("35.20 MB"), {max} its most ("256 MB")
+#. {size} = a file size such as "4.2 MB" (keep the braces as they are)
+#, machine
+	{torrents} in {size} of {max}	{torrents} у {size} од {max}
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: how the index grows: {torrents} "12,345 torrents" found so far, {rate} "640 found an hour"
+#. {rate} = a speed such as "1.2 MB/sec" (keep the braces as they are)
+#, machine
+	{torrents} on this computer so far, {rate}.	{torrents} на овом рачунару до сада, {rate}.
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: how many torrents the index holds; {torrents} "12,345 torrents"
+#, machine
+	{torrents} on this computer so far.	{torrents} на овом рачунару до сада.
 #. text in the Scheduler window
 #. Scheduler → Data plan: this month's total against its cap, "12.4 GB of 20 GB"
 #, machine
@@ -10604,6 +10827,10 @@
 #. an error: {what} (e.g. "ftps://") can't be held to the chosen network adapter yet, so it isn't sent; {adapter} its name
 #, machine
 	{what} can't go through a chosen network adapter ({adapter}) yet	{what} још увек не може да прође кроз изабрани мрежни адаптер ({adapter})
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the index is empty and the look for torrents waits; {why} the reason ("Waiting while downloads run")
+#, machine
+	{why}. Torrents come into the index once it goes on.	{why}. Торенти се додају у индекс када се он покрене.
 #. text in the download list (sizes, speeds, status)
 #. a size that is only an estimate (a video sized from its bitrate and length, before it downloads), e.g. "~1.20 GB"; {size} is the size with its unit
 #. {size} = a file size such as "4.2 MB" (keep the braces as they are)
@@ -10793,6 +11020,10 @@ extension	Dannex Download Manager isn't installed or didn't start	Dannex Downloa
 #, machine
 extension	Dannex Download Manager on another computer	Dannex Download Manager на другом рачунару
 #. text in the browser extension
+#. Firefox for Android: headline of the extension's status page, the first line of its toolbar button's tooltip, and a card on its options page: the app runs on computers, not on this phone; keep the name Dannex Download Manager as it is
+#, machine
+extension	Dannex Download Manager runs on Windows, Linux and macOS	Dannex Download Managerради на Windows-у, Linux-у и macOS-у
+#. text in the browser extension
 #. a step on the status page (an extension page that says whether the browser reaches Dannex Download Manager and how to fix it) on a system the app doesn't run on; keep the name Dannex Download Manager as it is
 #, machine
 extension	Dannex Download Manager runs on Windows, Mac and Linux computers. Install it on one, and add this extension to a browser there.	Dannex Download Manager ради на рачунарима са системима Windows, Mac и Linux. Инсталирајте га на једном и додајте ово проширење у прегледач тамо.
@@ -10820,6 +11051,11 @@ extension	Download all links with DDM	Преузми све везе помоћ�
 #. command in the browser's right-click menu on a page: download the video and sound files of the whole page (they open in the app's list to tick); keep the name Dannex Download Manager as it is
 #, machine
 extension	Download all videos and audio with DDM	Преузми све видео и аудио записе помоћу DDM
+#. text in the browser extension
+#. a command of the menu of qualities under the download button over a video, above Open in DDM…, on a page whose players play several videos: Dannex Download Manager downloads every one of them at once, without a window; short
+#. {count} = a number (keep the braces as they are)
+#, machine
+extension	Download all {count} videos	Преузми свих {count} видеа
 #. text in the browser extension
 #. the label of the download button shown on a music site's, a podcast's or a radio's player bar (a sound playing with no video to point at); keep it short, like 'Download video'
 #, machine
@@ -10917,6 +11153,10 @@ extension	Get automatic updates from the Chrome Web Store...	Преузми ау
 #. shown once on the status and options pages of the copy loaded by hand from the app's folder, when the extension is in the Chrome Web Store; keep Dannex Download Manager as it is
 #, machine
 extension	Get automatic updates: add this extension from the Chrome Web Store, then remove this copy.	Добијајте аутоматска ажурирања: додајте ово проширење из Chrome веб-продавнице, па уклоните ову копију.
+#. text in the browser extension
+#. Firefox for Android: button on the extension's status and options pages that opens the website's page about the phone app; keep the name Dannex for Android as it is
+#, machine
+extension	Get Dannex for Android	Преузмите Dannex за Android
 #. text in the browser extension
 #. link at the bottom of the extension's status and options pages: opens the help page
 #. item in the right-click menu of the extension's toolbar button: opens its status page (how things stand, what to do, the help page)
@@ -11028,6 +11268,10 @@ extension	Nothing after a minute? Restart the browser.	Ништа после м�
 #. the badge on the extension's toolbar button while it takes no downloads (turned off); at most 4 characters, capitals if the language has them
 #, machine
 extension	OFF	ИСК
+#. text in the browser extension
+#. Firefox for Android: the line under the headline that says Dannex Download Manager runs on computers; keep the name Dannex for Android as it is (the phone app)
+#, machine
+extension	On your phone, use Dannex for Android.	На телефону користите Dannex за Android.
 #. text in the browser extension
 #. button on the extension's status page when the app's own Options take no downloads from this browser: opens them in the app; keep the name Dannex Download Manager as it is
 #, machine
@@ -11274,6 +11518,48 @@ extension	Your last download stayed in the browser.	Ваше последње п
 #. {name} = a file name (keep the braces as they are)
 #, machine
 extension	Your last download stayed in the browser: {name}	Ваше последње преузимање остало је у прегледачу: {name}
+#. text in the browser extension
+#. shown briefly on the download button after Download all: how many of the page's videos Dannex Download Manager took (two or more); keep the name DDM as it is
+#. {count} = a number (keep the braces as they are)
+#, machine
+extension	{count} videos sent to DDM	{count} видеа послато у DDM
+#. text in the browser extension
+#. a video's length in the menu of qualities under the download button over a video, an hour or more: hours and minutes (abbreviated)
+#. {hours} = a number of hours (keep the braces as they are)
+#, machine
+extension	{hours} h {minutes} min	{hours} ч {minutes} мин
+#. text in the browser extension
+#. a video's length in the menu of qualities under the download button over a video, under an hour: minutes and seconds (abbreviated)
+#, machine
+extension	{minutes} min {seconds} sec	{minutes} мин {seconds} сек
+#. text in the browser extension
+#. a video's length in the menu of qualities under the download button over a video, under a minute: seconds (abbreviated)
+#, machine
+extension	{seconds} sec	{seconds} сек
+#. text in the browser extension
+#. a row in the menu of qualities under the download button over a video, after the video's title: a file of that type (a sound converted to it, or a file with no quality of its own)
+#, machine
+extension	{type} file	{type} датотека
+#. text in the browser extension
+#. a row in the menu of qualities under the download button over a video, after the video's title: only the sound, the site's own sound file as it is (not converted)
+#, machine
+extension	{type} file, original audio	{type} датотека, оригинални звук
+#. text in the browser extension
+#. a row in the menu of qualities under the download button over a video, after the video's title: the type of file it downloads and its picture's quality (its height in pixels, a frame rate over 30 after it: 1080p60)
+#, machine
+extension	{type} file, quality {quality}	{type} датотека, квалитет {quality}
+#. text in the browser extension
+#. a row in the menu of qualities under the download button over a video, after the video's title: only the sound, converted to MP3 at its best variable bitrate
+#, machine
+extension	{type} file, variable bitrate	{type} датотека, променљива брзина преноса
+#. text in the browser extension
+#. a row in the menu of qualities under the download button over a video, after the video's title: only the sound, converted to that type at that bitrate (kilobits per second)
+#, machine
+extension	{type} file, {kbps} kbps	{type} датотека, {kbps} kbps
+#. text in the browser extension
+#. a row in the menu of qualities under the download button over a video, after the video's title: a stream offered in one quality only: the type of file it downloads and the video's length
+#, machine
+extension	{type} file, {length}	{type} датотека, {length}
 #. key name or combination in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. translate key names as the keyboard shows them (e.g. Strg for Ctrl)
 #, machine
@@ -11501,6 +11787,11 @@ menu	&Link grabber...	Преузимач &веза...
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
 menu	&Look for torrents in the background	&Тражи торенте у позадини
+#. menu command in the main window
+#. the drop target's menu → Size: its size on the screen
+#. & marks the keyboard shortcut letter: keep one & before a letter of the translation
+#, machine
+menu	&Medium	&Средња
 #. menu command in the main window
 #. View → Font: the download list's text at the theme's own size (the default)
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
@@ -11940,6 +12231,10 @@ menu	High contrast	Висок контраст
 #, machine
 menu	It couldn't start: the log says why	Није могло да се покрене: у дневнику је наведен разлог
 #. menu command in the main window
+#. View → Draw with: a greyed note under "… didn't start here"; why: the window stayed empty (10 seconds, longer while the computer was very busy), so DDM started again with OpenGL
+#, machine
+menu	Its first frame didn't show in time	Њен први кадар није приказан на време
+#. menu command in the main window
 #. View → Draw with: a greyed note under "… didn't start here"; why: DDM crashed or was closed while starting with it
 #, machine
 menu	Its last start ended before its first frame	Његово последње покретање завршило се пре приказивања првог кадра
@@ -12049,6 +12344,11 @@ menu	options:pair	Опције:упари
 #. the trailing ... means it opens a window: keep it
 #, machine
 menu	Other folder...	Друга фасцикла...
+#. menu command in the main window
+#. the Phones node's right-click menu: opens Options → Remote's pairing window
+#. the trailing ... means it opens a window: keep it
+#, machine
+menu	Pair a phone...	Упари телефон...
 #. menu command in the main window
 #. Send to: the phones paired with DDM (Options → Remote), whose page offers the file to save
 #, machine

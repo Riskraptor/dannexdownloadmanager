@@ -56,6 +56,15 @@
   "status_not_installed": {
     "message": "Dannex Download Manager がインストールされていません"
   },
+  "status_android": {
+    "message": "Dannex Download Manager は Windows、Linux、macOS で動作します"
+  },
+  "page_lead_android": {
+    "message": "スマートフォンでは Dannex for Android をご利用ください。"
+  },
+  "android_get": {
+    "message": "Dannex for Android を入手"
+  },
   "status_installed": {
     "message": "Dannex Download Manager はインストールされています"
   },
@@ -155,6 +164,24 @@
   "video_whole_list": {
     "message": "再生リスト全体…"
   },
+  "video_all": {
+    "message": "$count$ 件の動画をすべてダウンロード",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "video_all_sent": {
+    "message": "$count$ 件の動画を DDM に送信しました",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
   "video_no_choices": {
     "message": "ここにはダウンロードできる動画がありません"
   },
@@ -223,6 +250,107 @@
   },
   "video_pick_gone": {
     "message": "その画質は利用できません: 別の画質を選んでください"
+  },
+  "video_kind_quality": {
+    "message": "$type$ ファイル、画質 $quality$",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "MP4"
+      },
+      "quality": {
+        "content": "$2",
+        "example": "1080p"
+      }
+    }
+  },
+  "video_kind_audio": {
+    "message": "$type$ ファイル、元の音声",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "M4A"
+      }
+    }
+  },
+  "video_kind_vbr": {
+    "message": "$type$ ファイル、可変ビットレート",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "MP3"
+      }
+    }
+  },
+  "video_kind_rate": {
+    "message": "$type$ ファイル、$kbps$ kbps",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "MP3"
+      },
+      "kbps": {
+        "content": "$2",
+        "example": "320"
+      }
+    }
+  },
+  "video_kind_file": {
+    "message": "$type$ ファイル",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "OPUS"
+      }
+    }
+  },
+  "video_kind_length": {
+    "message": "$type$ ファイル、$length$",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "TS"
+      },
+      "length": {
+        "content": "$2",
+        "example": "42 min 37 sec"
+      }
+    }
+  },
+  "video_length_hm": {
+    "message": "$hours$ 時間 $minutes$ 分",
+    "placeholders": {
+      "hours": {
+        "content": "$1",
+        "example": "1"
+      },
+      "minutes": {
+        "content": "$2",
+        "example": "05"
+      }
+    }
+  },
+  "video_length_ms": {
+    "message": "$minutes$ 分 $seconds$ 秒",
+    "placeholders": {
+      "minutes": {
+        "content": "$1",
+        "example": "42"
+      },
+      "seconds": {
+        "content": "$2",
+        "example": "37"
+      }
+    }
+  },
+  "video_length_s": {
+    "message": "$seconds$ 秒",
+    "placeholders": {
+      "seconds": {
+        "content": "$1",
+        "example": "45"
+      }
+    }
   },
   "popup_send_to": {
     "message": "ダウンロードの送信先"

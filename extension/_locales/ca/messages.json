@@ -56,6 +56,15 @@
   "status_not_installed": {
     "message": "Dannex Download Manager no està instal·lat"
   },
+  "status_android": {
+    "message": "Dannex Download Manager funciona a Windows, Linux i macOS"
+  },
+  "page_lead_android": {
+    "message": "Al teu telèfon, fes servir Dannex per a Android."
+  },
+  "android_get": {
+    "message": "Obtén Dannex per a Android"
+  },
   "status_installed": {
     "message": "Dannex Download Manager està instal·lat"
   },
@@ -155,6 +164,24 @@
   "video_whole_list": {
     "message": "Tota la llista de reproducció…"
   },
+  "video_all": {
+    "message": "Baixa els $count$ vídeos",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "video_all_sent": {
+    "message": "$count$ vídeos enviats a DDM",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
   "video_no_choices": {
     "message": "No hi ha cap vídeo per baixar aquí"
   },
@@ -223,6 +250,107 @@
   },
   "video_pick_gone": {
     "message": "Aquesta qualitat no està disponible: tria’n una altra"
+  },
+  "video_kind_quality": {
+    "message": "Fitxer $type$, qualitat $quality$",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "MP4"
+      },
+      "quality": {
+        "content": "$2",
+        "example": "1080p"
+      }
+    }
+  },
+  "video_kind_audio": {
+    "message": "Fitxer $type$, àudio original",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "M4A"
+      }
+    }
+  },
+  "video_kind_vbr": {
+    "message": "Fitxer $type$, taxa de bits variable",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "MP3"
+      }
+    }
+  },
+  "video_kind_rate": {
+    "message": "Fitxer $type$, $kbps$ kbps",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "MP3"
+      },
+      "kbps": {
+        "content": "$2",
+        "example": "320"
+      }
+    }
+  },
+  "video_kind_file": {
+    "message": "Fitxer $type$",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "OPUS"
+      }
+    }
+  },
+  "video_kind_length": {
+    "message": "Fitxer $type$, $length$",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "TS"
+      },
+      "length": {
+        "content": "$2",
+        "example": "42 min 37 sec"
+      }
+    }
+  },
+  "video_length_hm": {
+    "message": "$hours$ h $minutes$ min",
+    "placeholders": {
+      "hours": {
+        "content": "$1",
+        "example": "1"
+      },
+      "minutes": {
+        "content": "$2",
+        "example": "05"
+      }
+    }
+  },
+  "video_length_ms": {
+    "message": "$minutes$ min $seconds$ s",
+    "placeholders": {
+      "minutes": {
+        "content": "$1",
+        "example": "42"
+      },
+      "seconds": {
+        "content": "$2",
+        "example": "37"
+      }
+    }
+  },
+  "video_length_s": {
+    "message": "$seconds$ s",
+    "placeholders": {
+      "seconds": {
+        "content": "$1",
+        "example": "45"
+      }
+    }
   },
   "popup_send_to": {
     "message": "Enviar baixades a"

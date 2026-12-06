@@ -56,6 +56,15 @@
   "status_not_installed": {
     "message": "未安裝 Dannex Download Manager"
   },
+  "status_android": {
+    "message": "Dannex Download Manager 可在 Windows、Linux 和 macOS 上執行"
+  },
+  "page_lead_android": {
+    "message": "若要在手機上使用，請改用 Dannex for Android。"
+  },
+  "android_get": {
+    "message": "取得 Dannex for Android"
+  },
   "status_installed": {
     "message": "已安裝 Dannex Download Manager"
   },
@@ -155,6 +164,24 @@
   "video_whole_list": {
     "message": "整個播放清單…"
   },
+  "video_all": {
+    "message": "全部下載 $count$ 個影片",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "video_all_sent": {
+    "message": "已將 $count$ 個影片傳送至 DDM",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
   "video_no_choices": {
     "message": "此處沒有可下載的影片"
   },
@@ -223,6 +250,107 @@
   },
   "video_pick_gone": {
     "message": "沒有此畫質：請選擇其他畫質"
+  },
+  "video_kind_quality": {
+    "message": "$type$ 檔案，畫質 $quality$",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "MP4"
+      },
+      "quality": {
+        "content": "$2",
+        "example": "1080p"
+      }
+    }
+  },
+  "video_kind_audio": {
+    "message": "$type$ 檔案，原始音訊",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "M4A"
+      }
+    }
+  },
+  "video_kind_vbr": {
+    "message": "$type$ 檔案，可變位元率",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "MP3"
+      }
+    }
+  },
+  "video_kind_rate": {
+    "message": "$type$ 檔案，$kbps$ kbps",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "MP3"
+      },
+      "kbps": {
+        "content": "$2",
+        "example": "320"
+      }
+    }
+  },
+  "video_kind_file": {
+    "message": "$type$ 檔案",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "OPUS"
+      }
+    }
+  },
+  "video_kind_length": {
+    "message": "$type$ 檔案，$length$",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "TS"
+      },
+      "length": {
+        "content": "$2",
+        "example": "42 min 37 sec"
+      }
+    }
+  },
+  "video_length_hm": {
+    "message": "$hours$ 小時 $minutes$ 分",
+    "placeholders": {
+      "hours": {
+        "content": "$1",
+        "example": "1"
+      },
+      "minutes": {
+        "content": "$2",
+        "example": "05"
+      }
+    }
+  },
+  "video_length_ms": {
+    "message": "$minutes$ 分 $seconds$ 秒",
+    "placeholders": {
+      "minutes": {
+        "content": "$1",
+        "example": "42"
+      },
+      "seconds": {
+        "content": "$2",
+        "example": "37"
+      }
+    }
+  },
+  "video_length_s": {
+    "message": "$seconds$ 秒",
+    "placeholders": {
+      "seconds": {
+        "content": "$1",
+        "example": "45"
+      }
+    }
   },
   "popup_send_to": {
     "message": "傳送下載項目至"

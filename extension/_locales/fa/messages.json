@@ -56,6 +56,15 @@
   "status_not_installed": {
     "message": "Dannex Download Manager نصب نشده است"
   },
+  "status_android": {
+    "message": "Dannex Download Manager روی Windows، Linux و macOS اجرا می‌شود"
+  },
+  "page_lead_android": {
+    "message": "در تلفن خود از Dannex for Android استفاده کنید."
+  },
+  "android_get": {
+    "message": "دریافت Dannex برای اندروید"
+  },
   "status_installed": {
     "message": "Dannex Download Manager نصب شده است"
   },
@@ -155,6 +164,24 @@
   "video_whole_list": {
     "message": "کل فهرست پخش…"
   },
+  "video_all": {
+    "message": "بارگیری همه $count$ ویدیو",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "video_all_sent": {
+    "message": "$count$ ویدیو به DDM ارسال شد",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
   "video_no_choices": {
     "message": "ویدیویی برای دانلود در اینجا نیست"
   },
@@ -223,6 +250,107 @@
   },
   "video_pick_gone": {
     "message": "این کیفیت در دسترس نیست: کیفیت دیگری انتخاب کنید"
+  },
+  "video_kind_quality": {
+    "message": "فایل $type$، کیفیت $quality$",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "MP4"
+      },
+      "quality": {
+        "content": "$2",
+        "example": "1080p"
+      }
+    }
+  },
+  "video_kind_audio": {
+    "message": "فایل $type$، صدای اصلی",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "M4A"
+      }
+    }
+  },
+  "video_kind_vbr": {
+    "message": "فایل $type$، نرخ بیت متغیر",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "MP3"
+      }
+    }
+  },
+  "video_kind_rate": {
+    "message": "فایل $type$، $kbps$ kbps",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "MP3"
+      },
+      "kbps": {
+        "content": "$2",
+        "example": "320"
+      }
+    }
+  },
+  "video_kind_file": {
+    "message": "فایل $type$",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "OPUS"
+      }
+    }
+  },
+  "video_kind_length": {
+    "message": "فایل $type$، $length$",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "TS"
+      },
+      "length": {
+        "content": "$2",
+        "example": "42 min 37 sec"
+      }
+    }
+  },
+  "video_length_hm": {
+    "message": "$hours$ ساعت $minutes$ دقیقه",
+    "placeholders": {
+      "hours": {
+        "content": "$1",
+        "example": "1"
+      },
+      "minutes": {
+        "content": "$2",
+        "example": "05"
+      }
+    }
+  },
+  "video_length_ms": {
+    "message": "$minutes$ دقیقه $seconds$ ثانیه",
+    "placeholders": {
+      "minutes": {
+        "content": "$1",
+        "example": "42"
+      },
+      "seconds": {
+        "content": "$2",
+        "example": "37"
+      }
+    }
+  },
+  "video_length_s": {
+    "message": "$seconds$ ثانیه",
+    "placeholders": {
+      "seconds": {
+        "content": "$1",
+        "example": "45"
+      }
+    }
   },
   "popup_send_to": {
     "message": "ارسال دانلودها به"

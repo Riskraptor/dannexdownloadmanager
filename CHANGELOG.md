@@ -3,7 +3,7 @@
 Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 `.github/workflows/release.yml`).
 
-## [Unreleased]
+## [2.4.0] - 2026-12-06
 
 ### Videos
 
@@ -25,27 +25,6 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
   falls back to the nearest one below it again (it could fail instead).
 - The progress window says **Getting the video's address...** until a video's first connection,
   and DDM's log records each step of a video's start with its time.
-
-### Posts shared from the phone
-
-- **Facebook share links work.** A post shared from Facebook's app (`facebook.com/share/…`) is
-  followed to the post itself in about a second, as a browser is led there; Facebook answered
-  DDM's way of asking with an error, so its photos were never looked for and the post often
-  came to nothing. Instagram's share links are followed too.
-- **The first photos or videos come at once.** The photos and the videos of a post are looked
-  for together, and whichever is found first is added straight away, the rest joining them in
-  the same folder; the phone shows what was found as soon as it is, then the whole post.
-- **A post only people signed in can see says so,** in plain words, instead of "couldn't be
-  read" (Facebook's age-restricted and private posts). Signed in to that site in the browser
-  chosen in Options → Sites Logins, or with your own cookies for it there, DDM gets in.
-- **Files named after the post or video.** A Facebook video shared from the phone takes its real
-  title (its words, without "141K views · 12K reactions" or the page's name), never its number;
-  without words, who posted it and the day. A post's photos are named after the post, numbered
-  "-1", "-2"; an album's "Photos" is no name.
-- **A calmer Phones page.** Each part under a clear heading with its count; every file in a row
-  of its own (its icon, its name over how it is going, the phone, the size and the time in even
-  columns, its buttons lined up at the end); the paired phones in a card, a dot telling which is
-  here; an empty part says how to fill it, and Pair a phone... is a button there.
 
 ### Video streams
 
@@ -78,42 +57,48 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
   addresses with no extension), each page's video on another site, in Chrome, Brave and
   Firefox. See [Players checked](docs/players-checked.md).
 
-### Torrents
+### Browser extension
 
-- **No false speed while a torrent checks its files.** A torrent reading the files already on
-  the disk showed that reading as its download speed (tens of MB/s with nothing downloaded),
-  then fell to nothing. The speed now counts only what comes from peers.
-- **Transfer rate shows the bytes arriving:** a torrent's speed is what comes from its peers and
-  web seeds, not how fast checked pieces add up, so it no longer reads 0 while a big torrent's
-  first pieces arrive, nor jumps as each one is checked. Downloaded still counts checked pieces.
-- **Internet Archive torrents download from a plain magnet link:** a magnet link with only a hash
-  and a name (as torrent search gives it) to an Internet Archive item now gets the Archive's own
-  web seed and trackers. Such a torrent sat at 0 bytes before. Torrents already in the list get
-  them at DDM's next start.
-- **Internet Archive magnet links show their files in seconds:** DDM asks the Archive for the
-  item's own torrent alongside the peers (at once when the link names the Archive's trackers or
-  web seed), instead of waiting half a minute or more for slow peers.
-- **A file that changed on a web seed no longer holds a torrent up:** DDM checks each piece a web
-  seed sends and stops asking it for pieces it has otherwise (the Internet Archive updates some of
-  its files after making a torrent), instead of asking for them again and again; the rest of the
-  torrent comes at full speed. A web seed that fails gives its place to the torrent's next one.
-- **Web seeds come back quickly:** a web server that failed for a moment is asked again within a
-  minute (it could wait 10 minutes), and one that was sending pieces after 2 seconds. DDM's log
-  says why a web seed failed.
-- **uTP keeps working on Windows after a peer goes away:** one peer that was gone could stop every
-  uTP connection until DDM restarted ("dispatcher dead" in the log); peers now stay reachable
-  over uTP.
+- **The quality menu is instant:** the qualities the page's own player knows show the moment the
+  menu opens, without waiting for DDM's look-up; DDM's own list takes their place when it comes.
+  One bad or protected format no longer hides the rest, and a live stream shows its qualities
+  (without sizes).
+- **A click on a quality starts at once:** picked before DDM listed its own, the quality goes to
+  DDM straight away and Download File Info opens at once, saying it is getting the video's
+  address, then fills in the quality, size and name.
+- **One look-up per video:** pointing at the button, the menu opening and the click now share the
+  same look-up for five minutes (same window and container), instead of asking again.
+- **Rows that read like a file:** each row shows the video's title, then what the file is ("MP4
+  file, quality 1080p", "M4A file, original audio", "MP3 file, 320 kbps", or a single-quality
+  stream's type and length).
+- **Real file names:** a video found in the browser is named after its real title (the player's,
+  the page's or its heading), never a bare number such as `1459196862990387.mp4`, a server's word
+  such as "videoplayback" or "master", or a page title that is only the site's name ("(3)
+  Facebook"). A video in an embedded player is named after the page it is on.
+- **Firefox for Android:** the extension says plainly that DDM runs on Windows, Linux and macOS,
+  and offers Dannex for Android instead, on its status and options pages and its button. No
+  broken buttons over videos there.
 
-### Phone player
+### Posts shared from the phone
 
-- **The player turns with the phone:** it no longer turns sideways by itself for a wide video,
-  and the phone's auto-rotate and rotation lock decide, as in any other app. Leaving the player
-  returns to the app as you hold it, with nothing jumping.
-- **Rotate holds a turn, and lets it go:** one tap turns the player and holds it there (its icon
-  shows a locked screen); a second tap lets it turn with the phone again. A note over the picture
-  says which: **Held in landscape**, **Held in portrait** or **Turns with the phone**.
-- **Wide videos open in landscape** (Settings → Player, off): turns the player sideways once
-  when a wide video starts, as before, for those who like it.
+- **Facebook share links work.** A post shared from Facebook's app (`facebook.com/share/…`) is
+  followed to the post itself in about a second, as a browser is led there; Facebook answered
+  DDM's way of asking with an error, so its photos were never looked for and the post often
+  came to nothing. Instagram's share links are followed too.
+- **The first photos or videos come at once.** The photos and the videos of a post are looked
+  for together, and whichever is found first is added straight away, the rest joining them in
+  the same folder; the phone shows what was found as soon as it is, then the whole post.
+- **A post only people signed in can see says so,** in plain words, instead of "couldn't be
+  read" (Facebook's age-restricted and private posts). Signed in to that site in the browser
+  chosen in Options → Sites Logins, or with your own cookies for it there, DDM gets in.
+- **Files named after the post or video.** A Facebook video shared from the phone takes its real
+  title (its words, without "141K views · 12K reactions" or the page's name), never its number;
+  without words, who posted it and the day. A post's photos are named after the post, numbered
+  "-1", "-2"; an album's "Photos" is no name.
+- **A calmer Phones page.** Each part under a clear heading with its count; every file in a row
+  of its own (its icon, its name over how it is going, the phone, the size and the time in even
+  columns, its buttons lined up at the end); the paired phones in a card, a dot telling which is
+  here; an empty part says how to fill it, and Pair a phone... is a button there.
 
 ### Dannex for Android
 
@@ -149,27 +134,21 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
   temporary files, export and import your settings, reset with Undo, and a report for support
   with web addresses, file names, keys and e-mail addresses taken out.
 - **Swipe a download:** toward the end to pause or resume it, toward the start to take it off
-  the list, with **Undo** (its file stays). Pull down on Computers or the Player tab to ask the computers again. A
-  tick under your finger when a swipe passes its point, and bigger targets for the filters.
-  On Android 14 and later the back gesture shows where it goes: the screen shrinks away with your
-  finger, the one below showing through.
+  the list, with **Undo** (its file stays). Pull down on Computers or the Player tab to ask the
+  computers again. A tick under your finger when a swipe passes its point, and bigger targets
+  for the filters. On Android 14 and later the back gesture shows where it goes: the screen
+  shrinks away with your finger, the one below showing through.
 
-### Sites Logins
+### Phone player
 
-- **Your own cookies for a site:** in Options → Sites Logins, a site can sign in by cookies
-  instead of a password: import a `cookies.txt` file exported from your browser, paste a Cookie
-  header, or both. Handy where the browser locks its cookies (Chrome, Edge and Brave on Windows).
-  They are kept like the passwords, shown masked with how many there are and until when, and
-  removed with the site.
-- DDM sends them only where they belong (the cookie's own site, path and HTTPS rule), for
-  downloads, video downloads and refreshing a download's address. Cookies your browser hands
-  over with a download still win.
-
-### Browser extension
-
-- **Firefox for Android:** the extension says plainly that DDM runs on Windows, Linux and macOS,
-  and offers Dannex for Android instead, on its status and options pages and its button. No
-  broken buttons over videos there.
+- **The player turns with the phone:** it no longer turns sideways by itself for a wide video,
+  and the phone's auto-rotate and rotation lock decide, as in any other app. Leaving the player
+  returns to the app as you hold it, with nothing jumping.
+- **Rotate holds a turn, and lets it go:** one tap turns the player and holds it there (its icon
+  shows a locked screen); a second tap lets it turn with the phone again. A note over the picture
+  says which: **Held in landscape**, **Held in portrait** or **Turns with the phone**.
+- **Wide videos open in landscape** (Settings → Player, off): turns the player sideways once
+  when a wide video starts, as before, for those who like it.
 
 ### Torrent search on the phone
 
@@ -194,24 +173,31 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 - **A quieter log:** the failed tries to publish the computer's address on the internet are no
   longer written every few seconds.
 
-### Browser extension
+### Torrents
 
-- **The quality menu is instant:** the qualities the page's own player knows show the moment the
-  menu opens, without waiting for DDM's look-up; DDM's own list takes their place when it comes.
-  One bad or protected format no longer hides the rest, and a live stream shows its qualities
-  (without sizes).
-- **A click on a quality starts at once:** picked before DDM listed its own, the quality goes to
-  DDM straight away and Download File Info opens at once, saying it is getting the video's
-  address, then fills in the quality, size and name.
-- **One look-up per video:** pointing at the button, the menu opening and the click now share the
-  same look-up for five minutes (same window and container), instead of asking again.
-- **Rows that read like a file:** each row shows the video's title, then what the file is ("MP4
-  file, quality 1080p", "M4A file, original audio", "MP3 file, 320 kbps", or a single-quality
-  stream's type and length).
-- **Real file names:** a video found in the browser is named after its real title (the player's,
-  the page's or its heading), never a bare number such as `1459196862990387.mp4`, a server's word
-  such as "videoplayback" or "master", or a page title that is only the site's name ("(3)
-  Facebook"). A video in an embedded player is named after the page it is on.
+- **No false speed while a torrent checks its files.** A torrent reading the files already on
+  the disk showed that reading as its download speed (tens of MB/s with nothing downloaded),
+  then fell to nothing. The speed now counts only what comes from peers.
+- **Transfer rate shows the bytes arriving:** a torrent's speed is what comes from its peers and
+  web seeds, not how fast checked pieces add up, so it no longer reads 0 while a big torrent's
+  first pieces arrive, nor jumps as each one is checked. Downloaded still counts checked pieces.
+- **Internet Archive torrents download from a plain magnet link:** a magnet link with only a hash
+  and a name (as torrent search gives it) to an Internet Archive item now gets the Archive's own
+  web seed and trackers. Such a torrent sat at 0 bytes before. Torrents already in the list get
+  them at DDM's next start.
+- **Internet Archive magnet links show their files in seconds:** DDM asks the Archive for the
+  item's own torrent alongside the peers (at once when the link names the Archive's trackers or
+  web seed), instead of waiting half a minute or more for slow peers.
+- **A file that changed on a web seed no longer holds a torrent up:** DDM checks each piece a web
+  seed sends and stops asking it for pieces it has otherwise (the Internet Archive updates some of
+  its files after making a torrent), instead of asking for them again and again; the rest of the
+  torrent comes at full speed. A web seed that fails gives its place to the torrent's next one.
+- **Web seeds come back quickly:** a web server that failed for a moment is asked again within a
+  minute (it could wait 10 minutes), and one that was sending pieces after 2 seconds. DDM's log
+  says why a web seed failed.
+- **uTP keeps working on Windows after a peer goes away:** one peer that was gone could stop every
+  uTP connection until DDM restarted ("dispatcher dead" in the log); peers now stay reachable
+  over uTP.
 
 ### Torrent search
 
@@ -252,6 +238,17 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
   answer, so none repeats or skips a result while the index grows.
 - **A phone's search no longer waits for DDM's hidden window** to take it (up to 0.1 s on Linux
   and macOS).
+
+### Sites Logins
+
+- **Your own cookies for a site:** in Options → Sites Logins, a site can sign in by cookies
+  instead of a password: import a `cookies.txt` file exported from your browser, paste a Cookie
+  header, or both. Handy where the browser locks its cookies (Chrome, Edge and Brave on Windows).
+  They are kept like the passwords, shown masked with how many there are and until when, and
+  removed with the site.
+- DDM sends them only where they belong (the cookie's own site, path and HTTPS rule), for
+  downloads, video downloads and refreshing a download's address. Cookies your browser hands
+  over with a download still win.
 
 ### Library
 

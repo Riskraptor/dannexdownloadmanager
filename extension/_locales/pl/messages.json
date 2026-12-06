@@ -56,6 +56,15 @@
   "status_not_installed": {
     "message": "Program Dannex Download Manager nie jest zainstalowany"
   },
+  "status_android": {
+    "message": "Dannex Download Manager działa w systemach Windows, Linux i macOS"
+  },
+  "page_lead_android": {
+    "message": "Na telefonie użyj Dannex for Android."
+  },
+  "android_get": {
+    "message": "Pobierz Dannex for Android"
+  },
   "status_installed": {
     "message": "Program Dannex Download Manager jest zainstalowany"
   },
@@ -155,6 +164,24 @@
   "video_whole_list": {
     "message": "Cała lista odtwarzania…"
   },
+  "video_all": {
+    "message": "Pobierz wszystkie $count$ wideo",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "video_all_sent": {
+    "message": "Wysłano $count$ wideo do DDM",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
   "video_no_choices": {
     "message": "Brak wideo do pobrania w tym miejscu"
   },
@@ -223,6 +250,107 @@
   },
   "video_pick_gone": {
     "message": "Ta jakość jest niedostępna: wybierz inną"
+  },
+  "video_kind_quality": {
+    "message": "Plik $type$, jakość $quality$",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "MP4"
+      },
+      "quality": {
+        "content": "$2",
+        "example": "1080p"
+      }
+    }
+  },
+  "video_kind_audio": {
+    "message": "Plik $type$, oryginalny dźwięk",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "M4A"
+      }
+    }
+  },
+  "video_kind_vbr": {
+    "message": "Plik $type$, zmienna przepływność",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "MP3"
+      }
+    }
+  },
+  "video_kind_rate": {
+    "message": "Plik $type$, $kbps$ kb/s",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "MP3"
+      },
+      "kbps": {
+        "content": "$2",
+        "example": "320"
+      }
+    }
+  },
+  "video_kind_file": {
+    "message": "Plik $type$",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "OPUS"
+      }
+    }
+  },
+  "video_kind_length": {
+    "message": "Plik $type$, $length$",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "TS"
+      },
+      "length": {
+        "content": "$2",
+        "example": "42 min 37 sec"
+      }
+    }
+  },
+  "video_length_hm": {
+    "message": "$hours$ godz. $minutes$ min",
+    "placeholders": {
+      "hours": {
+        "content": "$1",
+        "example": "1"
+      },
+      "minutes": {
+        "content": "$2",
+        "example": "05"
+      }
+    }
+  },
+  "video_length_ms": {
+    "message": "$minutes$ min $seconds$ s",
+    "placeholders": {
+      "minutes": {
+        "content": "$1",
+        "example": "42"
+      },
+      "seconds": {
+        "content": "$2",
+        "example": "37"
+      }
+    }
+  },
+  "video_length_s": {
+    "message": "$seconds$ s",
+    "placeholders": {
+      "seconds": {
+        "content": "$1",
+        "example": "45"
+      }
+    }
   },
   "popup_send_to": {
     "message": "Wyślij pobrane pliki do"

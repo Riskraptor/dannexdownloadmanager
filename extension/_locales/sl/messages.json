@@ -56,6 +56,15 @@
   "status_not_installed": {
     "message": "Dannex Download Manager ni nameščen"
   },
+  "status_android": {
+    "message": "Dannex Download Manager deluje v sistemih Windows, Linux in macOS"
+  },
+  "page_lead_android": {
+    "message": "Na telefonu uporabite Dannex za Android."
+  },
+  "android_get": {
+    "message": "Pridobi Dannex za Android"
+  },
   "status_installed": {
     "message": "Dannex Download Manager je nameščen"
   },
@@ -155,6 +164,24 @@
   "video_whole_list": {
     "message": "Celoten seznam predvajanja…"
   },
+  "video_all": {
+    "message": "Prenesi vseh $count$ videoposnetkov",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "video_all_sent": {
+    "message": "$count$ videoposnetkov poslanih v DDM",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
   "video_no_choices": {
     "message": "Tu ni videa za prenos"
   },
@@ -223,6 +250,107 @@
   },
   "video_pick_gone": {
     "message": "Ta kakovost ni na voljo: izberite drugo"
+  },
+  "video_kind_quality": {
+    "message": "Datoteka $type$, kakovost $quality$",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "MP4"
+      },
+      "quality": {
+        "content": "$2",
+        "example": "1080p"
+      }
+    }
+  },
+  "video_kind_audio": {
+    "message": "Datoteka $type$, izvirni zvok",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "M4A"
+      }
+    }
+  },
+  "video_kind_vbr": {
+    "message": "Datoteka $type$, spremenljiva bitna hitrost",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "MP3"
+      }
+    }
+  },
+  "video_kind_rate": {
+    "message": "Datoteka $type$, $kbps$ kb/s",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "MP3"
+      },
+      "kbps": {
+        "content": "$2",
+        "example": "320"
+      }
+    }
+  },
+  "video_kind_file": {
+    "message": "Datoteka $type$",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "OPUS"
+      }
+    }
+  },
+  "video_kind_length": {
+    "message": "Datoteka $type$, $length$",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "TS"
+      },
+      "length": {
+        "content": "$2",
+        "example": "42 min 37 sec"
+      }
+    }
+  },
+  "video_length_hm": {
+    "message": "$hours$ h $minutes$ min",
+    "placeholders": {
+      "hours": {
+        "content": "$1",
+        "example": "1"
+      },
+      "minutes": {
+        "content": "$2",
+        "example": "05"
+      }
+    }
+  },
+  "video_length_ms": {
+    "message": "$minutes$ min $seconds$ s",
+    "placeholders": {
+      "minutes": {
+        "content": "$1",
+        "example": "42"
+      },
+      "seconds": {
+        "content": "$2",
+        "example": "37"
+      }
+    }
+  },
+  "video_length_s": {
+    "message": "$seconds$ s",
+    "placeholders": {
+      "seconds": {
+        "content": "$1",
+        "example": "45"
+      }
+    }
   },
   "popup_send_to": {
     "message": "Pošlji prenose v"

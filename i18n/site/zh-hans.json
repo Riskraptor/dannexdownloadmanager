@@ -10,10 +10,6 @@
    "source": "Add an eD2k download",
    "text": "添加 eD2k 下载"
   },
-  "00121f78836c2fa5": {
-   "source": "Download every photo and video in a post: several into a folder named after the post inside <x1/>, one into <x2/> itself, each named after the post (\"author - words (2 of 5)\"). <x3/> is the quality of its videos, as for <x4/> (up to 1080p by default); <x5/> as for <x6/>.",
-   "text": "下载帖子中的全部照片和视频：多个文件保存到以帖子命名、位于 <x1/> 内的文件夹中，单个文件则直接保存到 <x2/> 中，每个文件均以帖子命名（“作者 - 文字（2 / 5）”）。<x3/> 为视频的画质，与 <x4/> 相同（默认最高 1080p）；<x5/> 与 <x6/> 相同。"
-  },
   "0014a3bf18679290": {
    "source": "The first time, Windows may ask whether to let DDM communicate on networks: allow it on private networks, or the phone can't reach DDM.",
    "text": "首次使用时，Windows 可能会询问是否允许 DDM 在网络上通信：请允许其在专用网络上通信，否则手机无法连接 DDM。"
@@ -106,6 +102,10 @@
    "source": "<g1>Dannex Download Manager stopped responding</g1>: its window didn't answer for 8 seconds. DDM is still running, frozen. <g2>End and restart DDM</g2> closes the frozen copy and starts a new one. If DDM answers again by itself, the window says so.",
    "text": "<g1>Dannex Download Manager 停止响应</g1>：窗口连续 8 秒没有响应。DDM 仍在运行，但已冻结。<g2>结束并重启 DDM</g2>会关闭已冻结的程序副本并启动一个新的副本。如果 DDM 自行恢复响应，窗口会显示这一情况。"
   },
+  "00f7b2092b1f42be": {
+   "source": "What its player does",
+   "text": "播放器的工作方式"
+  },
   "0101e95bc6b6502c": {
    "source": "Hold <g1>Ctrl+Alt</g1> while clicking a link to have DDM download it whatever its type, as <g2>Download with DDM</g2> in the right-click menu does: a page, a picture, a file type Options leave to the browser. Neither the page nor the browser does anything else with that click (no tab opens).",
    "text": "点击链接时按住 <g1>Ctrl+Alt</g1>，可让 DDM 下载它，不论其类型，效果与右键菜单中的<g2>使用 DDM 下载</g2>相同：包括网页、图片，以及选项留给浏览器处理的文件类型。这次点击，页面和浏览器都不会再做别的事（不会打开标签页）。"
@@ -157,6 +157,10 @@
   "01bcaeaab78b066e": {
    "source": "A page address that points at one video inside a playlist or a mix (for example <x1/>) downloads that one video, never the whole list.",
    "text": "如果页面地址指向播放列表或混音中的某个视频（例如 <x1/>），只会下载该视频，不会下载整个列表。"
+  },
+  "01c05953b60c59ef": {
+   "source": "Length shown",
+   "text": "显示的时长"
   },
   "01c4c1faa63db5e5": {
    "source": "Add it to the main download queue without starting it.",
@@ -782,6 +786,10 @@
    "source": "Private windows",
    "text": "隐私窗口"
   },
+  "09a5b0f4f2ec2d86": {
+   "source": "hls, owner, native",
+   "text": "HLS、所有者、原生"
+  },
   "09bf1f8d90bf7ffd": {
    "source": "A <g1>queue</g1> is a list of downloads that run in order, a few at a time. The <g2>Scheduler</g2> starts and stops queues by the clock, and decides what happens when a queue is done.",
    "text": "<g1>队列</g1>是按顺序运行下载任务的列表，每次运行几个。<g2>计划程序</g2>会按计划启动和停止队列，并决定队列完成后要执行的操作。"
@@ -925,6 +933,10 @@
   "0bb0e3dc72ae2345": {
    "source": "Before you start",
    "text": "开始之前"
+  },
+  "0bcc4d2dd8a7e32f": {
+   "source": "2 of 2 complete (Harbor Lights two players - Players Lab (1).ts, 16.0 s; Harbor Lights two players - Players Lab (2).mp4, 12.1 s)",
+   "text": "已完成 2 个（共 2 个）（Harbor Lights two players - Players Lab (1).ts，16.0 秒；Harbor Lights two players - Players Lab (2).mp4，12.1 秒）"
   },
   "0bef20029f1cd2b3": {
    "source": "In colour; the tooltip says to update DDM",
@@ -1310,6 +1322,14 @@
    "source": "High contrast",
    "text": "高对比度"
   },
+  "10673fdc261b9428": {
+   "source": "A 2×2 player and a hidden one: no button over a player nobody sees",
+   "text": "一个 2×2 播放器和一个隐藏的播放器：不在无人可见的播放器上显示按钮"
+  },
+  "1068f8babe75848d": {
+   "source": "No button found: the test's pointer never reached a frame of another site, which Firefox runs in another process (a limit of the test's driver, not of the button: the system's mouse does reach it). The test now points in that frame itself",
+   "text": "找不到按钮：测试的指针从未到达另一个进程中运行的框架（Firefox 会将其放在独立进程中）。这是测试驱动程序的限制，而非按钮的问题：系统鼠标确实能够到达。测试现在直接指向该框架内部"
+  },
   "106b31b5a3b2042f": {
    "source": "Run Dannex Download Manager on a home server or a NAS (Docker, Unraid, any Linux machine) without a window, and send it downloads from your phone or your browser: the server downloads them into its own folders, such as a network share.",
    "text": "在家庭服务器或 NAS（Docker、Unraid、任何 Linux 机器）上无窗口运行 Dannex Download Manager，并从您的手机或浏览器向其发送下载任务：服务器会将文件下载到其自己的文件夹中，例如网络共享。"
@@ -1613,6 +1633,10 @@
   "148aecda526cf657": {
    "source": "Or choose <g1>Tasks → Download video from a page...</g1>, paste the address into <g2>Page address</g2> and click <g3>Look up</g3>.",
    "text": "或者选择<g1>任务 → 从页面下载视频...</g1>，将地址粘贴到<g2>页面地址</g2>中，然后点击<g3>查找</g3>。"
+  },
+  "1493cafd29722e56": {
+   "source": "dash",
+   "text": "dash"
   },
   "149a75f25c933c66": {
    "source": "The Dannex Download Manager extension for Chrome, Edge, Brave, Opera, Vivaldi and Firefox: downloads you click go to DDM with their cookies.",
@@ -1929,6 +1953,10 @@
   "18ea0e46702adbb8": {
    "source": "A torrent comes from other people's computers, not from one website. That changes what you can trust and what others can see. This page says plainly what DDM does and what it doesn't. The switches it mentions are in <g1>Tasks → Torrent settings...</g1>.",
    "text": "种子来自其他人的计算机，而不是某个网站。这会影响您可以信任什么，以及其他人能看到什么。本页会明确说明 DDM 能做什么、不能做什么。文中提到的开关位于<g1>任务 → 种子设置...</g1>。"
+  },
+  "18fa100d722ea642": {
+   "source": "The browser's own HLS player (<x1/>; the page's script where the browser has none), at an address with no extension, served as a plain file",
+   "text": "浏览器自带的 HLS 播放器（<x1/>；浏览器不支持时使用页面脚本），地址没有扩展名，以普通文件形式提供"
   },
   "18ff2db89baff2fb": {
    "source": "(a stream the browser loaded, read and downloaded by DDM itself)",
@@ -2622,6 +2650,10 @@
    "source": "<g1>For Chromium browsers, by hand <x2/></g1><g3>Unzip, then Load unpacked on the browser's extensions page, with Developer mode on.</g3>",
    "text": "<g1>适用于 Chromium 内核浏览器，手动安装 <x2/></g1><g3>解压后，在浏览器的扩展页面打开开发者模式，选择“加载已解压的扩展程序”。</g3>"
   },
+  "216eae12c95fa610": {
+   "source": "Everyone who sent a pull request, opened an issue or commented on GitHub since version <x1/>.",
+   "text": "感谢所有在 GitHub 上提交过拉取请求、提出过问题或发表过评论的人，从 <x1/> 版本起的每一位贡献者都在此列。"
+  },
   "2171be975f40efe2": {
    "source": "<g1>Moving from IDM</g1><g2>Your IDM list comes over in one file, each download with its address, referrer and cookies.</g2>",
    "text": "<g1>从 IDM 迁移</g1><g2>您的 IDM 列表可导入为一个文件，每个下载任务都包含其地址、引用页和 Cookie。</g2>"
@@ -2954,10 +2986,6 @@
    "source": "<g1>Link grabber</g1> is one plain list, as in IDM: each file under its real name and size, looked up as it arrives. Only a split archive's parts are grouped; web pages, broken links and duplicates are left unticked.",
    "text": "<g1>链接抓取器</g1>是一个简单的列表，与 IDM 相同：每个文件显示其真实名称和大小，并在获取时逐一查询。只有分卷压缩包的各部分会被归为一组；网页、失效链接和重复项默认不勾选。"
   },
-  "2579dd2436d20e95": {
-   "source": "BitTorrent and magnet links through librqbit (TCP and uTP on one port); web seeds (BEP 19 <x1/>, which librqbit 9.1 doesn't read) served to it as a peer of DDM's own on 127.0.0.1 that fetches the pieces asked for by HTTP ranges, librqbit checking each (<x2/>); what librqbit doesn't read of a magnet link, its peers, web seeds and selected files (<x3/>); trackers' scrapes over HTTP and UDP (<x4/>, through <x5/>'s client: the session's proxy and adapter)",
-   "text": "BitTorrent 和磁力链接通过 librqbit 处理（TCP 与 uTP 共用一个端口）。librqbit 9.1 不读取的网页种子（BEP 19 <x1/>），会作为 DDM 自身的一个对等端提供给它，该对等端在 127.0.0.1 上运行，并按 HTTP 范围请求获取所需分块，由 librqbit 逐一校验（<x2/>）。磁力链接中 librqbit 不读取的部分（其对等端、网页种子和选定的文件）由 DDM 处理（<x3/>）。Tracker 的抓取通过 HTTP 和 UDP 进行（<x4/>，经由 <x5/> 的客户端：会话的代理和适配器）。"
-  },
   "257acee667e62714": {
    "source": "Which sites",
    "text": "支持的网站"
@@ -2969,6 +2997,10 @@
   "258b3fe2653f7ccb": {
    "source": "The top branches show how many downloads they hold. <g1>View → Hide categories</g1> gives the list the whole window.",
    "text": "顶部的分支会显示其中包含的下载数量。选择<g1>视图 → 隐藏类别</g1>可让列表占满整个窗口。"
+  },
+  "2594323d72150d2d": {
+   "source": "No length in the menu, and each quality's playlist counted as a video of its own: the lab's server, as many CDNs do, lets any site read the playlists, and refuses a read that carries cookies",
+   "text": "菜单中没有时长，每个画质的播放列表都被当作一个独立视频计算：测试服务器与许多 CDN 一样，允许任何网站读取播放列表，但会拒绝携带 Cookie 的读取请求"
   },
   "259b061fde6fe554": {
    "source": "File Properties: the file's name, address, folder, size, status and description",
@@ -3258,10 +3290,6 @@
    "source": "Queued #12",
    "text": "排队中 #12"
   },
-  "2915ea6994fe327f": {
-   "source": "The results, 50 a page from page 1: each torrent's <x1/>, <x2/>, <x3/>, <x4/>, <x5/>, <x6/> and <x7/> (null when not known), <x8/> and <x9/> (Unix seconds), <x10/>; with <x11/>, <x12/>, <x13/> (the index's torrents) and <x14/>. <x15/> as typed in the Search view (<x16/>, <x17/>; a magnet link or a hash asks for that torrent alone). <x18/>: <x19/>, <x20/>, <x21/>, <x22/>, <x23/>, <x24/>, <x25/>. <x26/>, <x27/>: bytes. <x28/>: <x29/> (the default), <x30/>, <x31/>, <x32/>, <x33/>, each in its natural order; <x34/> turns it around.",
-   "text": "搜索结果，从第 1 页开始，每页 50 条：每个种子的 <x1/>、<x2/>、<x3/>、<x4/>、<x5/>、<x6/> 和 <x7/>（未知时为 null）、<x8/> 和 <x9/>（Unix 秒数）、<x10/>；另有 <x11/>、<x12/>、<x13/>（索引中的种子）和 <x14/>。<x15/> 与搜索视图中的输入一致（<x16/>、<x17/>；磁力链接或哈希值只查询该种子）。<x18/>：<x19/>、<x20/>、<x21/>、<x22/>、<x23/>、<x24/>、<x25/>。<x26/>、<x27/>：字节数。<x28/>：<x29/>（默认值）、<x30/>、<x31/>、<x32/>、<x33/>，各按其自然顺序排列；<x34/> 可将顺序反转。"
-  },
   "292621fe40d7beca": {
    "source": "Every video starts ticked. Untick the ones you don't want, or use <g1>Select all</g1> and <g2>Select none</g2>. Private and deleted videos are greyed out and can't be ticked.",
    "text": "每个视频默认都已勾选。取消勾选不需要的视频，或使用<g1>全选</g1>和<g2>不选</g2>。私人和已删除的视频会显示为灰色，无法勾选。"
@@ -3293,6 +3321,10 @@
   "29bcd05770e357d4": {
    "source": "In colour, no badge; the tooltip: <g1>Dannex Download Manager is on. Click to turn it off.</g1>",
    "text": "彩色，无徽标；提示：<g1>Dannex Download Manager 已开启。点击以关闭。</g1>"
+  },
+  "29bfcf774262d133": {
+   "source": "Some torrents also name web servers that have their files (a <x1/>, \"web seeds\"): the Internet Archive's torrents, many Linux distributions' and game patches'. DDM downloads from them too, alongside the peers, and a torrent with no peer at all still comes whole from its web seeds. Each web seed shows in the <g2>Peers</g2> tab as a peer on your own computer (<x3/>), and its pieces are checked like any peer's: a server with a damaged copy can't spoil the file. A piece a server has otherwise (its file changed since the torrent was made) is no longer asked of it, so the rest comes at full speed. A server that fails is left alone for a while (at most a minute, so one that works again is soon back; a server that sent pieces before it failed is asked again after 2 seconds) while the torrent's next one is asked. Web seeds need <g4>Accept incoming connections</g4> in <g5>Torrent settings</g5> (on unless you turned it off) and aren't used through a SOCKS5 proxy. A web seed on your computer or your local network is never contacted, as for trackers. A magnet link's web seeds (<x6/>) are used the same way once its file list has come. Not supported: the older Hoffman-style <x7/> (BEP 17).",
+   "text": "有些种子还会指定保存了其文件的 Web 服务器（即 <x1/>，“Web 种子”），例如 Internet Archive 的种子，以及许多 Linux 发行版和游戏补丁的种子。DDM 也会从这些服务器下载，与对等方同时进行；即使种子没有任何对等方，也仍可完整地从其 Web 种子获取。每个 Web 种子都会在<g2>对等方</g2>标签页中显示为你电脑上的一个对等方（<x3/>），其数据块的校验方式与任何对等方一样：服务器上的损坏副本不会影响文件。服务器上与种子不同的数据块（例如文件在创建种子后有过改动）将不再向该服务器请求，因此其余部分仍能全速下载。发生故障的服务器会暂时被搁置（最长一分钟，因此恢复正常的服务器很快就会重新可用；若服务器在故障前曾发送过数据块，则 2 秒后会再次请求），同时会改为请求该种子的下一个服务器。Web 种子需要在<g5>种子设置</g5>中启用<g4>接受传入连接</g4>（默认已启用，除非你已将其关闭），且不会通过 SOCKS5 代理使用。位于你电脑或本地网络上的 Web 种子不会被连接，这与跟踪器的处理方式相同。磁力链接中的 Web 种子（<x6/>）在获取到文件列表后，同样以此方式使用。不支持较旧的 Hoffman 式 <x7/>（BEP 17）。"
   },
   "29c1227b767a4505": {
    "source": "The eD2k network has no address book of its own: DDM asks an eD2k server which computers have the file. DDM comes with no servers, because servers come and go and some are run by people you may not want to trust. Add a server you trust in <g1>Options → eD2k</g1>:",
@@ -3502,6 +3534,10 @@
    "source": "In your browser, right-click the link to the file and choose <g1>Copy link</g1>.",
    "text": "在浏览器中，右键点击文件链接，选择<g1>复制链接</g1>。"
   },
+  "2c7b999f283c2a63": {
+   "source": "Two players on one page (TS, 16 s, and fMP4, 12 s); the second one is clicked",
+   "text": "同一页面上的两个播放器（TS，16 秒，以及 fMP4，12 秒）；点击的是第二个"
+  },
   "2c8960ad3757fc4f": {
    "source": "The video window listing a video's qualities with their sizes",
    "text": "视频窗口，列出视频画质及其大小"
@@ -3521,10 +3557,6 @@
   "2cb242c75b5117f9": {
    "source": "A channel is listed 50 videos at a time, newest first. <g1>Load more</g1> lists the next 50.",
    "text": "频道每次列出 50 个视频，最新的视频排在前面。<g1>加载更多</g1>会列出接下来的 50 个视频。"
-  },
-  "2cc25a235c31b550": {
-   "source": "setup.exe · Windows 10 and 11, 64-bit",
-   "text": "setup.exe · Windows 10 和 11，64 位"
   },
   "2ccabd29fb52964d": {
    "source": "The extension keeps one port to the host for as long as the browser keeps its background (<x1/>, <x2/>; Chromium keeps its service worker running while a native port is open), and the host keeps one line to the app (<x3/>, opened by a request with <x4/>; <x5/> and <x6/>). Each message carries an <x7/> that its answer brings back, so many are in flight at once and a hand-off waiting for DDM to start holds up nothing else. The app also says things by itself: Options' rules when they change (<x8/>, from <x9/>), a look-up that moved on (the quality menu's progress question is answered then instead of asking the app every 25 ms), DDM quitting (<x10/>: the host ends, the extension sends what wasn't answered again on a new port, and otherwise opens one at its next message, never meanwhile: DDM's setup may be replacing the host's program); and it asks a browser for its cookies for an address (<x11/>: Refresh download address tries the download's own link with them first, for a sign-in that ran out mid-download). A port the host dropped is opened again after a second, twice as long each time it drops again soon, up to a minute; a host without an app for 5 s ends, as a host for each message did, and the next message starts another. Older parts keep working: the host answers a message without an <x12/> by itself, as it always has (an older extension); an extension whose first message comes back without its <x13/> (an older host) sends each message by itself (<x14/>), as Safari always does; and a host whose app answers the line's opening with <x15/> (an older app) opens a connection per command and reads Options from the saved settings when the file changes.",
@@ -3569,6 +3601,10 @@
   "2d5327b4ff6eaaac": {
    "source": "While it works, the window shows its steps (<g1>Download</g1>, <g2>Check</g2>, <g3>Install</g3>, <g4>Restart</g4>) and the download's progress, speed and time left. A download the network cuts off is tried again by itself and goes on from where it stopped. Downloads running at that moment pause for the update and continue once DDM has restarted.",
    "text": "工作期间，窗口会显示各个步骤（<g1>下载</g1>、<g2>校验</g2>、<g3>安装</g3>、<g4>重启</g4>）以及下载的进度、速度和剩余时间。因网络中断的下载会自动重试，并从停止处继续。此时正在运行的下载会在更新期间暂停，并在 DDM 重启后继续。"
+  },
+  "2d536faf279ac49d": {
+   "source": "The stream fetched through the page's service worker",
+   "text": "通过页面的 Service Worker 获取的流"
   },
   "2d585e851580f619": {
    "source": "Xtreme Download Manager",
@@ -3878,6 +3914,10 @@
    "source": "A window's headline (Tahoma Bold): the browser extension's, the helpers'",
    "text": "窗口标题（Tahoma Bold）：浏览器扩展、辅助工具的标题"
   },
+  "311c20152b97b4fe": {
+   "source": "Named after the title",
+   "text": "以标题命名"
+  },
   "3131a1c7b69ee01f": {
    "source": "The app for your phone: <g1>how to install it and pair your computer</g1>.",
    "text": "手机版应用：<g1>安装方法及与电脑配对的步骤</g1>。"
@@ -3974,6 +4014,10 @@
    "source": "Minimize sends windows to the tray as well",
    "text": "最小化也会将窗口发送到托盘"
   },
+  "329bb44440bf5ec4": {
+   "source": "A stream of one MPEG-TS video with no qualities to choose from is listed twice: as the <g1>TS</g1> it is and as an <g2>MP4</g2> (the same pieces put in an MP4 once downloaded, nothing encoded again). Both rows are downloaded and probed. On a page that loaded two streams (two players, or one player that swapped its stream), the menu also offers <g3>Download all 2 videos</g3>: it is clicked, and both downloads must complete with no window opening, named after the page's title (numbered as DDM numbers a name already taken, \"(1)\"), each as long as its video.",
+   "text": "只包含一个 MPEG-TS 视频且没有可选画质的流，会列出两次：一次是它原本的 <g1>TS</g1> 格式，一次是 <g2>MP4</g2> 格式（下载后将相同的数据块放入 MP4 容器，不重新编码）。两行都会被下载并探测。若页面加载了两个流（两个播放器，或一个播放器切换了流），菜单还会提供<g3>全部下载 2 个视频</g3>：点击后，两个下载都必须完成且不弹出任何窗口，文件以页面标题命名（按 DDM 对已占用名称的编号方式加上“(1)”），每个文件的时长都与其视频相符。"
+  },
   "32d0d7e0df67e8c3": {
    "source": "Options on its General page: start with the system, the clipboard, browser integration and the browsers DDM takes downloads from",
    "text": "“选项”的“常规”页面：随系统启动、剪贴板、浏览器集成以及 DDM 从哪些浏览器获取下载。"
@@ -3985,6 +4029,10 @@
   "32dd81974fde3100": {
    "source": "Select part of a page and right-click it for <g1>Download selected links with DDM</g1>, or right-click the page for <g2>Download all links with DDM</g2>: the links open in <g3><g4>Link grabber</g4></g3>, one list with each file's real name and size, where you tick the ones you want. Right-click the page for <g5>Download all images with DDM</g5> (each picture at the largest size the page offers) or <g6>Download all videos and audio with DDM</g6> (the page's players and links to such files, and the files its players played): they open in Link grabber the same way.",
    "text": "选中页面的一部分并右键单击，选择<g1>使用 DDM 下载选定链接</g1>；或在页面上右键单击，选择<g2>使用 DDM 下载所有链接</g2>：这些链接会在<g3><g4>链接抓取器</g4></g3>中打开，这是一个列表，列出每个文件的真实名称和大小，您可在其中勾选想要的文件。在页面上右键单击，选择<g5>使用 DDM 下载所有图像</g5>（每张图片取页面提供的最大尺寸）或<g6>使用 DDM 下载所有视频和音频</g6>（页面的播放器、指向此类文件的链接，以及其播放器已播放过的文件）：它们同样会在链接抓取器中打开。"
+  },
+  "32e23e3e834ae628": {
+   "source": "cmaf",
+   "text": "cmaf"
   },
   "32f14485d1ddd340": {
    "source": "Torrents and your security — Dannex Download Manager help",
@@ -4002,6 +4050,10 @@
    "source": "It stays out of the way: it shows while you point at a video (or the player has the keyboard's focus; <g1>Tab</g1> then moves to the button), fades when the pointer rests, and leaves out small videos and short muted loops (animated pictures, backgrounds). It's ready from the moment the page starts, without waiting for the rest of it to load; once a player is seen loading a stream, that frame's largest video gets it from 128 × 72 pixels. A video that starts playing with at least half of it in view (a feed's video playing by itself, a page's own player) gets it too, half transparent, until you point at it; it goes once that video stops or leaves the view, and the next one playing takes it. The video you point at keeps it. In fullscreen it follows the video when the player allows it. On copy-protected media (DRM) it says <g2>Protected</g2>, and its click says that it can't be saved.",
    "text": "按钮不会干扰您浏览：当您将鼠标指向视频（或播放器获得键盘焦点；此时按 <g1>Tab</g1> 键可移至按钮）时显示，鼠标静止时逐渐淡出，并且不显示小视频和短小的静音循环（动画图片、背景）。页面一开始加载，按钮即可使用，无需等待页面其余部分加载完成；一旦发现播放器正在加载流，该框架中最大的视频便会显示按钮，前提是其尺寸不小于 128 × 72 像素。当视频有至少一半在可视范围内开始自动播放（信息流中自动播放的视频、页面自带的播放器）时，按钮也会出现，呈半透明状，直到您将鼠标指向它为止；视频停止播放或离开可视范围后，按钮消失，下一个开始播放的视频会获得按钮。您指向的视频会保留按钮。全屏时，若播放器允许，按钮会跟随视频。对于受版权保护的媒体（DRM），按钮会显示<g2>受保护</g2>，点击时会提示无法保存。"
   },
+  "33532e9d38139b5c": {
+   "source": "frame",
+   "text": "frame"
+  },
   "336d90cdead9909e": {
    "source": "Delete the selected downloads and their files (asks first)",
    "text": "删除所选下载及其文件（先询问）"
@@ -4017,6 +4069,10 @@
   "338fb72d9f10d647": {
    "source": "Open Windows Settings → Apps, find Dannex Download Manager and choose Uninstall. The uninstaller asks whether to delete your download list and settings as…",
    "text": "打开 Windows 设置 → 应用，找到 Dannex Download Manager 并选择“卸载”。卸载程序会询问是否同时删除您的下载列表和设置…"
+  },
+  "3395858b3533aeef": {
+   "source": "complete, 16.1 s",
+   "text": "已完成，16.1 秒"
   },
   "33a764abc459826a": {
    "source": "<g1>Help → Report a problem</g1> opens GitHub's bug report form in your browser with DDM's version, your system and its version, how DDM was installed and your language filled in. Nothing is sent until you choose to submit it on GitHub, where it becomes public; read it before you post.",
@@ -4081,6 +4137,10 @@
   "344900eeb785a84a": {
    "source": "As each page and style sheet finishes downloading, DDM changes its links to lead to the saved copies: links to other pages, pictures (<x1/> and pictures loaded late too), style sheets, scripts, fonts and the addresses in CSS. A link to something that wasn't saved (a page beyond the depth, another site) is made a full address, so it still opens on the site. Nothing else in the page changes. Grabbing more of the site later and downloading the new files updates the pages already saved.",
    "text": "每个页面和样式表下载完成后，DDM 会修改其链接，使其指向已保存的副本：指向其他页面、图片（<x1/>，也包括稍后加载的图片）、样式表、脚本、字体以及 CSS 中地址的链接。指向未保存内容（超出深度的页面、其他站点）的链接会变为完整地址，因此仍能在网站上打开。页面中的其他内容不会改变。以后抓取该站点的更多内容并下载新文件，会更新已保存的页面。"
+  },
+  "345000c7f0757c36": {
+   "source": "Plays (s)",
+   "text": "播放时长（秒）"
   },
   "345ec23a63092a3b": {
    "source": "Their border (transparent: none)",
@@ -4506,6 +4566,10 @@
    "source": "<g1>Options → Archives</g1> says whether 7-Zip was found. Without it, a 7z or RAR archive isn't extracted, and the <g2>7-Zip needed</g2> window says so, with a <g3>Get 7-Zip</g3> button.",
    "text": "<g1>选项 → 存档</g1> 会显示是否找到了 7-Zip。如果没有找到，7z 或 RAR 存档将不会被解压，并且 <g2>需要 7-Zip</g2> 窗口会提示，并带有一个<g3>获取 7-Zip</g3> 按钮。"
   },
+  "39f69afa6e85f9d1": {
+   "source": "<g1>Issues</g1><g2><x3/> people</g2>",
+   "text": "<g1>问题</g1><g2><x3/>人</g2>"
+  },
   "39fa23de2bbbcecb": {
    "source": "What happens then",
    "text": "之后会发生什么"
@@ -4578,6 +4642,10 @@
    "source": "The same window has the network switches (incoming connections, the port, UPnP, uTP, the DHT, a SOCKS5 proxy) and the blocklist: see <g1>Torrents and your security</g1>. <g2>Use uTP too</g2> (on by default) lets peers connect over uTP as well as TCP, on the same port: it's the protocol most torrent programs try first, and it gives way to your other traffic, so browsing stays quick while torrents run.",
    "text": "同一窗口还包含网络开关（传入连接、端口、UPnP、uTP、DHT、SOCKS5 代理）以及屏蔽列表：请参见<g1>种子与您的安全</g1>。<g2>同时使用 uTP</g2>（默认开启）允许对等方同时通过 uTP 和 TCP 连接，使用同一端口：这是大多数种子程序优先尝试的协议，并且会让位于您的其他网络流量，因此种子运行时浏览网页仍然流畅。"
   },
+  "3ab9aa9e47cffa14": {
+   "source": "swap",
+   "text": "swap"
+  },
   "3ab9cf2572517ea7": {
    "source": "Not sure yet? Show it in an <g1>issue</g1> first. <g2>CONTRIBUTING.md</g2> explains how pull requests work here.",
    "text": "还没有把握？请先在 <g1>issue</g1> 中展示。<g2>CONTRIBUTING.md</g2> 说明了这里的拉取请求如何运作。"
@@ -4626,6 +4694,10 @@
    "source": "Computers say where they stand",
    "text": "电脑的连接状态"
   },
+  "3b56a86f75480350": {
+   "source": "One row, <g1>TS</g1>: no MP4 row",
+   "text": "只有一行 <g1>TS</g1>，没有 MP4 行"
+  },
   "3b599b113ccf494f": {
    "source": "<g1>Compressed</g1>, <g2>Documents</g2>, <g3>Music</g3>, <g4>Programs</g4> and <g5>Video</g5> can be renamed, given other file types or deleted, like your own. A renamed category keeps its folder. Deleting one asks what happens to its downloads: move them to <g6>General</g6>, or take them off the list. Their files stay either way.",
    "text": "<g1>压缩文件</g1>、<g2>文档</g2>、<g3>音乐</g3>、<g4>程序</g4>和<g5>视频</g5>等内置类别可以像您创建的类别一样进行重命名、更改文件类型或删除。重命名后的类别会保留其文件夹。删除类别时会询问如何处理其下载：将其移动到<g6>常规</g6>，或从列表中移除。无论哪种方式，文件都会保留。"
@@ -4645,6 +4717,10 @@
   "3b8c53b20f84def3": {
    "source": "the list, settings, certificate and paired devices",
    "text": "列表、设置、证书和已配对设备"
+  },
+  "3b8fcc5e0e1aa34c": {
+   "source": "The device's iroh NodeId, for reach from anywhere: answered as",
+   "text": "设备的 iroh NodeId，用于在任何地方建立连接：返回为"
   },
   "3b9596428dfc302d": {
    "source": "Torrent search from the phone",
@@ -4729,6 +4805,10 @@
   "3d562ed13040ccf7": {
    "source": "<g1>Works on</g1> <x2/> <x3/> <x4/> <x5/> <x6/> <x7/> <g8>and thousands of other sites</g8>",
    "text": "<g1>适用于</g1> <x2/> <x3/> <x4/> <x5/> <x6/> <x7/> <g8>以及数千个其他网站</g8>"
+  },
+  "3d64dda92100f7d3": {
+   "source": "The case behind this page: an HLS stream locked with a key (AES-128), at addresses with no extension (<x1/>), the key only with the page's cookie, a browser's User-Agent and the page's origin needed, at most 4 pieces at once, each a little late",
+   "text": "本页面的由来：使用密钥加密（AES-128）的 HLS 流，地址没有扩展名（<x1/>），密钥仅在带有该页面 Cookie、浏览器 User-Agent 和该页面来源的请求下提供，同时最多 4 个数据块并发，且每个数据块的响应都略有延迟"
   },
   "3d686921b4a51711": {
    "source": "One window for any video page",
@@ -5013,6 +5093,10 @@
   "40b46adc61bd2f95": {
    "source": "Tick Also delete the file from disk only if you want the file gone too.",
    "text": "仅当您也想删除文件时，才勾选同时从磁盘中删除文件。"
+  },
+  "40b574678a43d32b": {
+   "source": "native",
+   "text": "原生"
   },
   "40bfdf48138b2bf5": {
    "source": "Files, videos, music and torrents, caught from your browser and fetched over several connections at once, on your computer and now on your Android phone. Free, with no ads, no trial and no sign-up.",
@@ -5618,9 +5702,17 @@
    "source": "<g1>Downloaded file names are cleaned</g1> before they become paths, so a server can't write outside the folder you chose.",
    "text": "<g1>下载的文件名会先经过清理，再转换为路径</g1>，因此服务器无法在您选择的文件夹之外写入文件。"
   },
+  "48d156f8f9e1b356": {
+   "source": "<g1>Internet Archive items</g1> are served mostly by the Archive itself, with few peers. A magnet link to one with only its hash and name (as torrent search gives it) names neither the Archive's web seed nor its trackers, so DDM adds them once the file list shows it is an Archive item (its <x2/>). An item's few peers are often slow to send the file list, so DDM also asks archive.org for the item's own torrent, alongside the peers, and uses it only if it is exactly the torrent the link names: at once for a link that names the Archive's trackers or web seed, and after 5 seconds without a file list for a link with no tracker and no web seed whose name can be an Archive item's. Its file list then comes in seconds. Only the item's name goes to archive.org, over HTTPS. The servers an item's own torrent names besides archive.org are where its files were when the torrent was made; some no longer answer, and DDM asks archive.org first. The Archive updates some files of an item (its metadata, its OCR text) after making the torrent: those few may not finish from the Archive, the rest do.",
+   "text": "<g1>Internet Archive 项目</g1>主要由 Archive 自身提供，对等方很少。如果磁力链接只包含哈希值和名称（如种子搜索所给出的那样），则既没有 Archive 的 Web 种子，也没有其跟踪器。此时，DDM 会在文件列表显示其为 Archive 项目（其 <x2/>）后添加这些信息。项目的少数对等方通常发送文件列表较慢，因此 DDM 还会与对等方同时向 archive.org 请求该项目自身的种子，并且仅当它与磁力链接所指定的种子完全一致时才使用：若链接中指定了 Archive 的跟踪器或 Web 种子，则立即使用；若链接既无跟踪器也无 Web 种子，但名称可能是 Archive 项目的名称，则在 5 秒内仍未获得文件列表时使用。这样文件列表通常会在几秒内出现。只有项目名称会通过 HTTPS 发送给 archive.org。项目自身种子中除 archive.org 之外指定的服务器，是创建种子时文件所在的位置；其中一些已不再响应，因此 DDM 会优先请求 archive.org。Archive 可能在创建种子后更新项目的某些文件（如其元数据、OCR 文本），这些少数文件可能无法从 Archive 完整下载，其余文件则可以。"
+  },
   "48e0bb744028f3ee": {
    "source": "What each kind of page serves",
    "text": "各类页面提供的内容"
+  },
+  "48ff7e3c5eebc9b9": {
+   "source": "The extension reads a stream's playlists in the player's page, with the page's cookies. A server that lets any site read them (<x1/>, as the lab's and many CDNs answer) refuses a read with cookies, so the extension had nothing: no length in the menu, and every quality's playlist counted as a video of its own. It now reads them without the cookies when refused, as most players do.",
+   "text": "扩展程序会在播放器页面中读取视频流的播放列表，并附带该页面的 Cookie。如果服务器允许任何网站读取这些数据（<x1/>，实验室和许多 CDN 的做法如此），那么带 Cookie 的读取请求会被拒绝，扩展程序因此无法获取任何内容：菜单中不显示时长，每个画质的播放列表都被当作单独的视频。现在，遭到拒绝时，扩展程序会不带 Cookie 重新读取，与大多数播放器的做法一致。"
   },
   "4926b6ce15c1a949": {
    "source": "The main window in the Luna theme.",
@@ -5774,6 +5866,10 @@
    "source": "<g1>A torrent added from a search</g1> no longer shows \"not in the list\" for a moment before its page.",
    "text": "<g1>从搜索添加的种子</g1>不再在短时间内显示“不在列表中”，之后才显示其页面。"
   },
+  "4b1e91af07684c92": {
+   "source": "the API: <x1/>, <x2/>, <x3/>, <x4/>, <x5/>; how it runs: <x6/>, <x7/>, <x8/> (the first request), <x9/> (a fresh download to the planner), <x10/> (its sources), <x11/> (other servers: the search, moves, the end's checks), <x12/>, <x13/> (verification and repair), <x14/> (one connection's work), <x15/>, <x16/> (a video stream's playlist where a file was asked for);",
+   "text": "API：<x1/>、<x2/>、<x3/>、<x4/>、<x5/>；运行方式：<x6/>、<x7/>、<x8/>（第一个请求）、<x9/>（新下载交给规划器）、<x10/>（其来源）、<x11/>（其他服务器：搜索、移动、结束时的检查）、<x12/>、<x13/>（校验与修复）、<x14/>（单个连接的工作）、<x15/>、<x16/>（请求文件时的视频流播放列表）；"
+  },
   "4b2dcea2215502f3": {
    "source": "<g1>Computers say where they stand, and the fix:</g1> Connected, <g2>Away since 15:42</g2>, or <g3>Not reached since pairing</g3>; while connected their speed, downloads and free space at a glance; while away, why and what to do (join its Wi-Fi, try again, pair again).",
    "text": "<g1>电脑会说明其状态及解决方法：</g1>已连接、<g2>离开，自 15:42 起</g2>，或<g3>配对后尚未连接</g3>；连接时一目了然地显示其速度、下载和可用空间；离开时说明原因及处理办法（加入其 Wi-Fi、重试或重新配对）。"
@@ -5846,10 +5942,6 @@
    "source": "Downloads are slow",
    "text": "下载速度慢"
   },
-  "4bd25dd6b0b721f6": {
-   "source": "setup.exe · about 20 MB · Windows 10 and 11, 64-bit",
-   "text": "setup.exe · 约 20 MB · Windows 10 和 11，64 位"
-  },
   "4bd284ee80f6799e": {
    "source": "<g1>Experimental:</g1> built from each service's public API documentation, not yet confirmed with a real paid account. AllDebrid's answers were also checked against its real API with the public demo key from its documentation, which answers with sample data, not a real file. If something doesn't work with your account, please <g2>open an issue</g2> (never paste your token or key in it).",
    "text": "<g1>实验性：</g1>根据各项服务的公开 API 文档构建，尚未使用真实的付费帐户进行验证。我们还使用文档中的公开演示密钥，通过 AllDebrid 的真实 API 检查了返回结果。该密钥返回的是示例数据，不是真实文件。如果帐户无法正常使用，请<g2>提交问题</g2>（切勿在问题中粘贴令牌或密钥）。"
@@ -5857,6 +5949,10 @@
   "4bd53cf9b125f43b": {
    "source": "On Windows that button is in the window's title bar, left of Minimize, and in the title bar's menu (Alt+Space). On Linux and macOS it's at the end of the tab row.",
    "text": "在 Windows 上，该按钮位于窗口标题栏的“最小化”按钮左侧，以及标题栏菜单 (Alt+Space) 中。在 Linux 和 macOS 上，它位于标签行末尾。"
+  },
+  "4c06801a82e9b54d": {
+   "source": "While torrent search is off in DDM, each answers <x1/> with <x2/>; a bad question answers <x3/>; a search DDM couldn't answer within five seconds answers <x4/> <x5/> (ask again). To add a result, send its <x6/> to <x7/> (or hand it to the phone's own torrent engine).",
+   "text": "当 DDM 中关闭种子搜索时，每个请求都会返回 <x1/>，并附带 <x2/>；无效请求返回 <x3/>；若 DDM 未能在五秒内完成搜索，则返回 <x4/> <x5/>（请重新尝试）。要添加搜索结果，请将其 <x6/> 发送到 <x7/>（或交由手机自带的种子引擎处理）。"
   },
   "4c19de5f19dbf774": {
    "source": "Turn on <g1>Developer mode</g1>.",
@@ -6257,6 +6353,10 @@
   "515a83af9303e699": {
    "source": "Everything that would be sent is in the window, under <g1>The report</g1>. You can add a few words under <g2>What were you doing when it happened?</g2>, such as \"I opened Add URL\".",
    "text": "所有将要发送的内容都在窗口中，位于<g1>报告</g1>下方。您可以在<g2>发生时您正在做什么？</g2>下方添加一些文字，例如“我打开了添加 URL”。"
+  },
+  "51698bc13a788ab2": {
+   "source": "The player inside a page part's shadow DOM",
+   "text": "页面部件的 shadow DOM 内的播放器"
   },
   "516ac76d50ca3536": {
    "source": "Set <g1>Run [N] downloads at once</g1>. Four is the default. Use 1 to download them one by one.",
@@ -6710,6 +6810,10 @@
    "source": "Previous image",
    "text": "上一张图片"
   },
+  "5611513bf43d2bde": {
+   "source": "2 of 2 complete (Harbor Lights swapped - Players Lab (7).ts, 16.0 s; Harbor Lights swapped - Players Lab (8).mp4, 12.1 s)",
+   "text": "已完成 2/2（Harbor Lights swapped - Players Lab (7).ts，16.0 秒；Harbor Lights swapped - Players Lab (8).mp4，12.1 秒）"
+  },
   "5617b4d2a03fad79": {
    "source": "<g1>Keep the index under</g1>: its most room on the disk (256 MB at first). The page says what the index holds and about how many more torrents fit.",
    "text": "<g1>索引的存储上限</g1>：磁盘上允许索引占用的最大空间（初始为 256 MB）。页面会显示索引目前的内容，以及大约还能容纳多少个种子。"
@@ -6721,6 +6825,10 @@
   "564813465e6f19c2": {
    "source": "<g1>Right-click the page → Download all videos and audio with DDM</g1> opens, in Link grabber, the page's players and links to such files, and the files its players played without naming them.",
    "text": "<g1>右键单击页面 → 使用 DDM 下载所有视频和音频</g1>会在链接抓取器中打开页面上的播放器和指向此类文件的链接，以及其播放器未标明名称而播放过的文件。"
+  },
+  "564879f6a5cd852b": {
+   "source": "n/a",
+   "text": "不适用"
   },
   "5662a2d0e8ae7225": {
    "source": "<g1>Dates and times</g1> in the list (<g2>Last Try Date</g2>, <g3>Added</g3>), the Scheduler and Statistics are written the way the interface language writes them, as numbers are: German <x4/> and <x5/>, Arabic <x6/> (Unicode CLDR's conventions). When your system's region is in that same language, its own formats win (on Windows <g7>Settings → Time &amp; language → Language &amp; region → Regional format</g7>). In English they follow the system's region, and the list keeps IDM's own date text (<x8/>), on the system's 12- or 24-hour clock (<x9/>). Your own date order, clock and first day of the week in <g10>Options → Regional</g10> win over both.",
@@ -6842,6 +6950,10 @@
    "source": "Files named photo001.jpg to photo150.jpg don't need 150 clicks. Write the address once with an asterisk where the number changes, and DDM queues every file. A list of links in a text file goes in just as easily.",
    "text": "名为 photo001.jpg 到 photo150.jpg 的文件不需要点击 150 次。只需将地址中的数字变化部分用星号代替，DDM 就会将所有文件加入队列。文本文件中的链接列表也能同样轻松地导入。"
   },
+  "576d9d2e35e73315": {
+   "source": "2 of 2 complete (Harbor Lights swapped - Players Lab (4).ts, 16.0 s; Harbor Lights swapped - Players Lab (5).mp4, 12.1 s)",
+   "text": "已完成 2/2（Harbor Lights swapped - Players Lab (4).ts，16.0 秒；Harbor Lights swapped - Players Lab (5).mp4，12.1 秒）"
+  },
   "577f1520181fcc5f": {
    "source": "Imports with more to see",
    "text": "导入时显示更多信息"
@@ -6957,6 +7069,10 @@
   "5936f5324103bf1c": {
    "source": "Sizes are in bytes (<x1/> while unknown), speeds in bytes per second. A failure prints <x2/> and exits with code 1. For example:",
    "text": "大小以字节为单位（<x1/> 表示未知），速度以字节每秒为单位。失败会打印 <x2/> 并以代码 1 退出。例如："
+  },
+  "593d08e151e22f07": {
+   "source": "live",
+   "text": "直播"
   },
   "593feee2a86436e5": {
    "source": ": DDM's log (<x1/>, with older ones as <x2/> and so on, 2 MB each).",
@@ -7093,6 +7209,10 @@
   "5adc294e0547f561": {
    "source": "Speed, measured: Dannex Download Manager against IDM and its own past",
    "text": "速度实测：Dannex Download Manager 对比 IDM 和它自己的过去"
+  },
+  "5ae7796918a310e0": {
+   "source": "With thanks to",
+   "text": "特别感谢"
   },
   "5aea4ed515d169f0": {
    "source": "Torrents found",
@@ -7365,6 +7485,10 @@
   "5e2241fe37797adc": {
    "source": "How the Link grabber works",
    "text": "链接抓取器的工作原理"
+  },
+  "5e261cba101417af": {
+   "source": "once",
+   "text": "一次性"
   },
   "5e27900a4025712f": {
    "source": "Is the file's type in <g1>Options → File types</g1>? Only listed types are taken automatically. <g2>Download with DDM</g2> on the right-click menu takes any link.",
@@ -7710,6 +7834,10 @@
    "source": "DDM's own Multicast DNS and DNS-SD (no system service): a responder that probes for its name, announces, answers each network with its own addresses and says goodbye, and a browser whose records are kept for their TTL (<x1/>: DNS messages read with every length checked, <x2/>, <x3/>, <x4/>: interfaces and the multicast sockets, <x5/>: the task); its tests speak it on 127.0.0.1 only",
    "text": "DDM 自带的组播 DNS 和 DNS-SD（不依赖系统服务）：响应器会先探测其名称，然后发出通告，为每个网络回复其自身地址，并在退出时发送再见消息；浏览器会按 TTL 保存记录（<x1/>：读取 DNS 消息时会检查每个长度；<x2/>、<x3/>、<x4/>：网络接口和组播套接字；<x5/>：任务）。其测试仅在 127.0.0.1 上进行通信。"
   },
+  "61ccc51631f5df73": {
+   "source": "For a magnet link to an Internet Archive item, DDM fetches the item's own torrent from archive.org over HTTPS (at most 10 MB, 20 seconds a try, two tries) and uses it only when it is exactly the torrent the link names (the same fingerprint): archive.org learns the item's name, as it does from its web seed. DDM asks at once for a link that names the Archive's trackers or web seed. For a link with no tracker and no web seed, it asks only when no peer has sent the file list within 5 seconds and the link's name can be an Archive item's; the names of other links never leave your computer.",
+   "text": "对于指向 Internet Archive 项目的磁力链接，DDM 会通过 HTTPS 从 archive.org 获取该项目自身的种子文件（最多 10 MB，每次尝试最多等待 20 秒，共尝试两次），并且仅当它与链接所指定的种子完全一致（指纹相同）时才使用。与其网页种子一样，archive.org 会得知该项目的名称。若链接中包含 Archive 的 Tracker 或网页种子，DDM 会立即询问。若链接既没有 Tracker 也没有网页种子，则只有在 5 秒内没有任何节点发送文件列表，并且链接的名称可能对应 Archive 项目时，DDM 才会询问。其他链接的名称绝不会离开您的计算机。"
+  },
   "61d907dd21f45763": {
    "source": "<g1><g2>Convert and send</g2></g1> — turn a video into an MP3 or an MP4 for phones, and send a file to your phone or to OneDrive, Google Drive, Dropbox or iCloud Drive, by hand or when it finishes.",
    "text": "<g1><g2>转换并发送</g2></g1> — 把视频转成 MP3 或适用于手机的 MP4，并把文件发送到手机或 OneDrive、Google Drive、Dropbox 或 iCloud Drive，可手动进行，也可在下载完成时自动进行。"
@@ -7962,6 +8090,10 @@
    "source": "DDM runs on 64-bit Windows 10 and Windows 11, and on 64-bit Linux: see On Linux. Builds for macOS are new and still experimental: see On a Mac.",
    "text": "DDM 运行在 64 位 Windows 10 和 Windows 11，以及 64 位 Linux 上：请参阅“在 Linux 上”。macOS 版本是新推出的，仍处于实验阶段：请参阅“在 Mac 上”。"
   },
+  "6564af6bfcc3ad0d": {
+   "source": "<g1>Where DDM is found now</g1> (<x2/>, and <x3/>'s answer): <x4/> (null while reach is off), <x5/> (its relay's <x6/> address, or null), <x7/> (iroh's direct addresses, <x8/>: the local network's and the public ones it found) and <x9/> (the remote control's own addresses on the local network, <x10/>). The phone keeps them and dials the whole address (straight to the computer from the first packet when a direct path is there, the relay at once otherwise, no lookup), and at home tries <x11/> when the address it kept doesn't answer. Paired devices only: none of it is published.",
+   "text": "<g1>DDM 当前的位置</g1>（<x2/>，以及 <x3/>的回复）：<x4/>（连接功能关闭时为 null）、<x5/>（其中继的 <x6/> 地址，或 null）、<x7/>（iroh 的直连地址，<x8/>：本地网络的地址和它找到的公网地址）以及 <x9/>（远程控制端在本地网络上的地址，<x10/>）。手机会保存这些信息，并拨打完整地址（若存在直连路径，从第一个数据包起直接连接电脑；否则立即经中继连接，无需查询）。在家中时，若保存的地址无法应答，则会尝试 <x11/>。仅限已配对设备：以上信息均不会公开发布。"
+  },
   "657256dca649d20b": {
    "source": "The phone talks only to the computers you pair. Away from home it reaches them directly when it can, else through a relay that passes only encrypted data along. There's no account to make.",
    "text": "手机只与您配对的电脑通信。在外出时，若可以直连则直接连接，否则通过中继转发，中继只传递加密数据。无需注册账号。"
@@ -8077,10 +8209,6 @@
   "66f0a3d1e574e041": {
    "source": "DDM extracts safely. A name that would lead outside the folder is left out, and so is a link to somewhere else on the disk. An archive that would write far more than its size, or more than the disk has room for, stops before it fills it. When something goes wrong, nothing but the archive is left behind.",
    "text": "DDM 会安全地提取文件。可能导致文件被写入文件夹之外的路径会被忽略，指向磁盘其他位置的链接也会被忽略。如果存档会写入远超自身大小的数据，或超出磁盘可用空间，提取会在磁盘写满前停止。如果提取出错，除了存档外不会留下任何文件。"
-  },
-  "66f67ceef49b953e": {
-   "source": "<g1>Where the phone learns it</g1>: the pairing link and QR code (<x2/>), <x3/>'s answer (<x4/>), <x5/>'s answer, and DDM's mDNS TXT records (<x6/>). The NodeId alone is enough to dial: DDM publishes where it is reached (iroh's DNS address lookup, number 0's).",
-   "text": "<g1>手机从何处获知</g1>：配对链接和二维码（<x2/>）、<x3/>的回应（<x4/>）、<x5/>的回应，以及 DDM 的 mDNS TXT 记录（<x6/>）。仅凭 NodeId 即可拨号：DDM 会发布其可被访问的位置（iroh 的 DNS 地址查询，编号 0 的服务）。"
   },
   "66f7530c7179f562": {
    "source": "<g1>The Download video button over the video</g1> passes that page's cookies, from the window and profile you're in (a private window, a Firefox container), for the look-up and the download. Nothing to set up. Each cookie goes with the domain the browser keeps it for, so a sign-in on YouTube Music (music.youtube.com) or YouTube's mobile site reaches www.youtube.com too.",
@@ -8430,10 +8558,6 @@
    "source": "{v1}<g1>1 Nov 2026</g1>",
    "text": "{v1}<g1>2026年11月1日</g1>"
   },
-  "6c1c568e7c98c9a2": {
-   "source": "Some torrents also name web servers that have their files (a <x1/>, \"web seeds\"): the Internet Archive's torrents, many Linux distributions' and game patches'. DDM downloads from them too, alongside the peers, and a torrent with no peer at all still comes whole from its web seeds. Each web seed shows in the <g2>Peers</g2> tab as a peer on your own computer (<x3/>), and its pieces are checked like any peer's: a server with a damaged copy can't spoil the file, and one that keeps failing is left alone for a while. Web seeds need <g4>Accept incoming connections</g4> in <g5>Torrent settings</g5> (on unless you turned it off) and aren't used through a SOCKS5 proxy. A web seed on your computer or your local network is never contacted, as for trackers. A magnet link's web seeds (<x6/>) are used the same way once its file list has come. Not supported: the older Hoffman-style <x7/> (BEP 17).",
-   "text": "部分种子还会指定存有其文件的网页服务器（即<x1/>，即“Web 种子”）：例如 Internet Archive 的种子，以及许多 Linux 发行版和游戏补丁的种子。DDM 也会与对等方一起从这些服务器下载，即使种子没有任何对等方，也仍可完整地从 Web 种子获取。每个 Web 种子在<g2>对等方</g2>标签页中都会显示为您自己计算机上的一个对等方（<x3/>），其分块与其他对等方的一样会被校验：有损坏副本的服务器无法破坏文件，持续出错的服务器会在一段时间内被暂时忽略。Web 种子需要<g5>种子设置</g5>中的<g4>接受传入连接</g4>已开启（除非您已将其关闭，默认开启），并且不会通过 SOCKS5 代理使用。位于您计算机或本地网络上的 Web 种子永远不会被连接，与跟踪器的规则相同。磁力链接的 Web 种子（<x6/>）在其文件列表获取后同样会被使用。不支持较早的 Hoffman 风格<x7/>（BEP 17）。"
-  },
   "6c283ad5ffdaefcf": {
    "source": "Want subtitles? Tick one language or more in <g1>Subtitles</g1>. They're saved beside the video, or inside it if you tick <g2>Put them into the video</g2> (see <g3>Subtitles</g3>).",
    "text": "需要字幕吗？勾选 <g1>字幕</g1> 中的一种或多种语言。字幕会保存在视频旁边；如果勾选 <g2>将字幕嵌入视频</g2>，字幕则会保存在视频内（参见 <g3>字幕</g3>）。"
@@ -8522,6 +8646,10 @@
    "source": "DDM on your phone, and version 2.3 on your computer. Here is what just opened.",
    "text": "DDM 登陆手机，电脑版升级至 2.3。以下是新增内容。"
   },
+  "6d59e369214b67eb": {
+   "source": "<x1/> people who sent code, reported a problem or joined a conversation on GitHub. <g2>See everyone</g2>",
+   "text": "<x1/> 位在 GitHub 上提交代码、报告问题或参与讨论的朋友。<g2>查看所有人</g2>"
+  },
   "6d68478d0e76cc2e": {
    "source": "Linux: <x1/>; a Mac: <x2/>.",
    "text": "Linux：<x1/>；Mac：<x2/>。"
@@ -8597,6 +8725,10 @@
   "6e28eb1b4ac632b1": {
    "source": "Language",
    "text": "语言"
+  },
+  "6e2b7c1c5f1e2c07": {
+   "source": "A live HLS stream (no end): listed, not downloaded",
+   "text": "没有结束时间的 HLS 直播流：会列出，但不下载"
   },
   "6e2d97c5a60c73d0": {
    "source": "On an internet plan with a data cap, the amount matters more than the speed. The Scheduler's <g1>Download limits</g1> stops DDM after a set number of megabytes every few hours, and lets it carry on when the period is over: see <g2>Scheduler and queues</g2>.",
@@ -8674,6 +8806,10 @@
    "source": "The dotted keyboard focus rectangle",
    "text": "虚线键盘焦点矩形"
   },
+  "6f18ecdcb40b642e": {
+   "source": "Plays an MP4 file from the other address",
+   "text": "从另一个地址播放 MP4 文件"
+  },
   "6f1ea616bf087ba4": {
    "source": "<g1>Trackers</g1> — the torrent's trackers, and what each one says of the swarm: <g2>Status</g2> (working, or why not), <g3>Seeds</g3> (peers that have the whole torrent), <g4>Peers</g4> (peers still downloading it) and <g5>Done</g5> (downloads it saw finish). DDM asks them when you open the tab, then at most every 5 minutes, as trackers ask programs to. With no trackers, peers come from the DHT and other peers.",
    "text": "<g1>跟踪器</g1>：种子的跟踪器，以及每个跟踪器对群体的报告：<g2>状态</g2>（正常工作，或说明未正常工作的原因）、<g3>做种者</g3>（拥有完整种子的对等方）、<g4>对等方</g4>（仍在下载该种子的对等方）和<g5>完成</g5>（已见到下载完成的次数）。打开此标签页时 DDM 会向跟踪器查询，之后最多每 5 分钟查询一次，这与程序应向跟踪器查询的做法一致。若没有跟踪器，对等方将通过 DHT 和其他对等方获取。"
@@ -8685,6 +8821,10 @@
   "6f2f9063e93137cf": {
    "source": "<g1>Alt</g1> + an underlined letter",
    "text": "<g1>Alt</g1> + 带下划线的字母"
+  },
+  "6f3135743e7019f1": {
+   "source": "Every kind of web player DDM's browser extension has to catch, built on DDM's own test server (the lab's players lab, <x1/>), never on a real site. Each page is served from one address and its video from another, as on a real site, and many guard their video the way sites do: the pieces answer only the page's player (its page as the Referer, its origin, a browser's User-Agent), the key only with the page's cookie, the addresses have no extension, or expire.",
+   "text": "DDM 浏览器扩展需要识别的各类网页播放器，全部在 DDM 自己的测试服务器（实验室的播放器实验室，<x1/>）上测试，不接触任何真实网站。每个页面和它的视频来自不同的地址，与真实网站一样；许多页面像网站那样保护视频：各部分只响应该页面的播放器（以该页面作为 Referer、其来源和浏览器的 User-Agent），密钥只响应带有该页面 Cookie 的请求，地址没有扩展名，或会过期。"
   },
   "6f333c8bab8774c4": {
    "source": "2 photos",
@@ -8717,6 +8857,10 @@
   "6f8d392e2bc6c69e": {
    "source": "Median of alternating runs, both at their defaults, October 2026. Faster in all seven tests: <g1>the report</g1>",
    "text": "交替运行的中位数，两者均使用默认设置，2026年10月。七项测试全部更快：<g1>测试报告</g1>"
+  },
+  "6fa7503addc0ebbf": {
+   "source": "its notes, the helpers other scripts import (re-exported), and the start; the run in <x1/>: <x2/>, <x3/>, <x4/>, <x5/> (the test instance, another DDM), <x6/>, <x7/>, <x8/>, <x9/>, <x10/>, <x11/>, <x12/> (<x13/>, <x14/>, <x15/>, <x16/>, <x17/>, <x18/>, <x19/> (the lab's players lab, every page in each browser), <x20/>, joined in order by <x21/>), <x22/>, <x23/>. What <x24/> learns as it starts is set through setters (<x25/>…), as a module can't assign another's binding",
+   "text": "其注释、其他脚本导入的辅助函数（重新导出）以及启动入口；<x1/> 中的运行过程：<x2/>、<x3/>、<x4/>、<x5/>（测试实例，另一个 DDM）、<x6/>、<x7/>、<x8/>、<x9/>、<x10/>、<x11/>、<x12/>（<x13/>、<x14/>、<x15/>、<x16/>、<x17/>、<x18/>、<x19/>（实验室的播放器实验室，每个页面在每种浏览器中运行）、<x20/>，并由 <x21/> 按顺序连接），<x22/>、<x23/>。<x24/> 在启动时获知的信息通过设置器设定（<x25/>…），因为模块无法为另一个模块的绑定赋值"
   },
   "6fa8b87b291725ac": {
    "source": "Get the video helpers (the page reader, and on Windows the one that joins picture and sound) that are missing from DDM's data folder, checked as always, and close: no window, and nothing handed to a running DDM. It prints its progress, one line at a time (<x1/>, <x2/>, <x3/>, <x4/>), and ends with exit code 0 once nothing is missing. The setup runs it after copying the files; DDM itself gets missing helpers in the background anyway.",
@@ -8786,6 +8930,10 @@
    "source": "A finished file downloaded again takes its own name back, as in IDM. The old one stays until the new copy is complete.",
    "text": "已完成的文件再次下载时，会恢复其原有文件名，与 IDM 一致。在新文件下载完成之前，旧文件会保留。"
   },
+  "7077304802c38e8a": {
+   "source": "The menu offered the player's address as a <g1>TS file</g1>, and DDM downloaded a few KB of the playlist's text with its file engine, which never finished (the case this lab was built for)",
+   "text": "菜单提供的是播放器的地址，作为 <g1>TS 文件</g1>；DDM 用其文件引擎下载的只是播放列表的几 KB 文本，始终无法完成（本测试环境正是为此情况而建）"
+  },
   "7081d6df6192d60c": {
    "source": "dannex.kavangi.co.ke's own pages (home, download, features, themes, FAQ); <x1/> adds the help from <x2/> and the news from the CHANGELOG, in 22 languages, and GitHub Pages publishes it",
    "text": "dannex.kavangi.co.ke 自己的页面（主页、下载、功能、主题、常见问题）；<x1/> 添加了来自 <x2/> 的帮助和来自 CHANGELOG 的新闻，共 22 种语言，由 GitHub Pages 发布"
@@ -8845,6 +8993,10 @@
   "712230d92632df33": {
    "source": "Yes: the <g1>Trackers</g1> tab's numbers (DDM asks; the engine doesn't).",
    "text": "是：<g1>跟踪器</g1>选项卡中的数字（DDM 会询问；引擎不会）。"
+  },
+  "71238833620670fa": {
+   "source": "no",
+   "text": "否"
   },
   "7123925162aa57c3": {
    "source": "What DDM found in that post: a",
@@ -8933,10 +9085,6 @@
   "728bd7ce41011436": {
    "source": "Android 6 and later, on every processor, phones and tablets. The app is about 43 MB. It isn't on Google Play yet, so Google Play Protect may recommend scanning it first, when you install it and when it updates: choose <g1>Scan app</g1>, then <g2>Install</g2> once it says the app looks safe.",
    "text": "Android 6 及更高版本，适用于所有处理器的手机和平板。应用约 43 MB。该应用尚未上架 Google Play，因此在安装时、以及更新时，Google Play Protect 可能会建议先扫描它：选择<g1>扫描应用</g1>，待其提示应用看起来安全后，再点击<g2>安装</g2>。"
-  },
-  "7297ca101de5145e": {
-   "source": "The list couldn't be read from GitHub when this page was built. Everyone is on GitHub meanwhile, in the project's <g1>pull requests</g1> and <g2>issues</g2>.",
-   "text": "构建本页面时，无法从 GitHub 读取贡献者列表。目前，所有人都在 GitHub 上参与，可以前往项目的<g1>拉取请求</g1>和<g2>议题</g2>查看。"
   },
   "729a19fc6ce418f9": {
    "source": "Reporting problems",
@@ -9177,10 +9325,6 @@
   "750eb0055e8c302a": {
    "source": "With <g1>Options → Proxy / Socks → <g2>Network adapter</g2></g1> set, video downloads go through that adapter too, with the same kill switch as other downloads. DDM's own downloader opens its connections through the adapter as for any file; for the video helper's look-ups (and what it downloads itself, with the joining and converting helper it starts) DDM hands it a proxy of its own on this computer, and opens every connection through the adapter, looking the names up with the DNS you chose in <g3>Options → Connection</g3> (without an adapter, the video helper uses the system's DNS). When the adapter disconnects, the video download stops, and it starts again when the adapter is back. Formats sent over RTMP, RTSP, MMS or FTP can't go through it and are refused.",
    "text": "设置<g1>选项 → 代理/SOCKS → <g2>网络适配器</g2></g1>后，视频下载也会通过该适配器，并采用与其他下载相同的断开保护。DDM 自带的下载器会像处理任何文件一样通过适配器建立连接；对于视频助手的查询（以及由合并与转换工具启动后自行下载的内容），DDM 会在本机提供一个专用代理，所有连接都通过适配器建立，域名解析则使用您在<g3>选项 → 连接</g3>中选择的 DNS（未设置适配器时，视频助手使用系统 DNS）。适配器断开时，视频下载会停止，适配器恢复后再重新开始。通过 RTMP、RTSP、MMS 或 FTP 发送的格式无法经过该代理，会被拒绝。"
-  },
-  "751eb738323a75e7": {
-   "source": "While torrent search is off in DDM, each answers <x1/> with <x2/>; a bad question answers <x3/>. To add a result, send its <x4/> to <x5/> (or hand it to the phone's own torrent engine).",
-   "text": "当 DDM 中的种子搜索已关闭时，每个请求都会返回 <x1/>，并附带 <x2/>；无效请求则返回 <x3/>。若要添加结果，请将其 <x4/> 发送至 <x5/>（或交给手机自带的种子引擎处理）。"
   },
   "7537997de54b70e3": {
    "source": "Once it is set up, a download link goes like this:",
@@ -9449,6 +9593,10 @@
   "78843c033c821118": {
    "source": "DDM 2.2",
    "text": "DDM 2.2"
+  },
+  "789afe7b71f18591": {
+   "source": "many",
+   "text": "many"
   },
   "789ceb2a0c6594a0": {
    "source": "Height of a row in the download list",
@@ -9913,10 +10061,6 @@
   "7d85e3a7a0f5dbf9": {
    "source": "Starts with the computer, without getting in front",
    "text": "随电脑启动，不显眼"
-  },
-  "7da308846248f362": {
-   "source": "the API: <x1/>, <x2/>, <x3/>, <x4/>, <x5/>; how it runs: <x6/>, <x7/>, <x8/> (the first request), <x9/> (a fresh download to the planner), <x10/> (its sources), <x11/> (other servers: the search, moves, the end's checks), <x12/>, <x13/> (verification and repair), <x14/> (one connection's work), <x15/>;",
-   "text": "API：<x1/>、<x2/>、<x3/>、<x4/>、<x5/>；它如何运行：<x6/>、<x7/>、<x8/>（第一个请求）、<x9/>（新下载交给规划器）、<x10/>（它的来源）、<x11/>（其他服务器：搜索、转移、结尾的检查）、<x12/>、<x13/>（校验与修复）、<x14/>（一个连接的工作）、<x15/>；"
   },
   "7db6ec1b50e019c9": {
    "source": "<g1>As the language and the system's region write them</g1> (the default) — the way DDM's language writes them (German <x2/>, <x3/>), or Windows' region settings (Settings → Time &amp; language → Region) when your region is in that same language. In English, the system region's date order and clock, and the list keeps IDM's own date text.",
@@ -10486,6 +10630,10 @@
    "source": "At the start time the queue starts on its own. In the morning, the finished files are under <g1>Finished</g1> in the categories.",
    "text": "到达开始时间后，队列会自动启动。早上，可以在类别下的<g1>已完成</g1>中找到已完成的文件。"
   },
+  "8446264571d54de1": {
+   "source": "The page's first stream downloaded (the 16-second TS) instead of the clicked player's 12-second fMP4; no <g1>Download all</g1>",
+   "text": "页面首个流被下载（16 秒的 TS），而不是被点击播放器的 12 秒 fMP4；没有 <g1>全部下载</g1>"
+  },
   "8449c6a51ad2bdb6": {
    "source": "A torrent's connected peers while it runs, seeders and leechers alike.",
    "text": "洪流任务运行时连接的对等方，包括做种者和下载者。"
@@ -10610,6 +10758,10 @@
    "source": "<g1><g2>eD2k links</g2></g1> — files from the eD2k network's links (eMule's), its servers, and sharing while they download.",
    "text": "<g1><g2>eD2k 链接</g2></g1> — 来自 eD2k 网络（eMule）链接的文件、其服务器，以及下载过程中的共享。"
   },
+  "858494310e071c74": {
+   "source": "A stream with no qualities to choose from, its pieces MPEG-TS, was one row. It is now two, TS and MP4, each with the video's length; the MP4 is made of the downloaded pieces with nothing encoded again (kept as the TS when that can't be done). A stream of one fMP4 quality is the MP4 row it is, with its length, rather than \"quality 180p\".",
+   "text": "没有可选画质、分片为 MPEG-TS 的流以前只显示为一行。现在拆分为两行，分别是 TS 和 MP4，并都标明视频时长；MP4 由已下载的分片组成，不做任何重新编码（若无法实现，则保留为 TS）。只有一种 fMP4 画质的流将显示为对应的 MP4 行及其时长，而不再显示为“画质 180p”。"
+  },
   "8589ae99bcb2b2f1": {
    "source": "If the folder doesn't exist yet, DDM asks <g1>Do you want to create it?</g1> before it starts.",
    "text": "如果文件夹尚不存在，DDM 会在开始前询问<g1>是否要创建它？</g1>。"
@@ -10645,6 +10797,10 @@
   "85e66d381c28e0c4": {
    "source": "It works as a kill switch. When the adapter disconnects, running torrents stop with \"… is not connected; it goes on when it is back\", and they start again through the adapter when it is. Until DDM notices (within a second), the engine's sockets are still bound to an address that is gone, so nothing can leave another way. A torrent added while the adapter isn't connected doesn't start, and says why. Tracker names are still looked up by the system's DNS.",
    "text": "这相当于一个网络断开保护开关。适配器断开连接时，正在运行的种子会停止，并显示“……未连接；重新连接后将继续”。适配器重新连接后，种子会通过该适配器重新启动。在 DDM 检测到断开之前（最多 1 秒），种子引擎的套接字仍绑定到已失效的地址，因此无法通过其他途径发送数据。适配器未连接时添加的种子不会启动，并会说明原因。跟踪器名称仍由系统的 DNS 查询。"
+  },
+  "85f8fc1387b6aa3f": {
+   "source": "xframe, in Firefox",
+   "text": "xframe，在 Firefox 中"
   },
   "86057a10a9b1b1fa": {
    "source": "<g1>Only downloads</g1>: a paired device lists, adds, pauses, starts and removes downloads, and starts and stops queues, searches the torrent index, saves the files sent to it and plays the downloads' own files. It can't change settings (torrent search is turned on only on the computer), open windows on the computer, or see folders (the list it gets has no paths, and a file is asked for by its download's id only).",
@@ -10734,13 +10890,25 @@
    "source": "Download image galleries — Dannex Download Manager",
    "text": "下载图库 — Dannex Download Manager"
   },
+  "86e573bd7e72a013": {
+   "source": "The browser's own HLS player (Chrome's and Safari's) plays <x1/>. When the playlist's address has no extension and its server calls it a plain file, the extension took the player's address for a file: the menu offered it as <g2>TS</g2>, and DDM downloaded a few KB of text with its file engine. The extension now reads the start of a player's own address when asked; a playlist becomes the tab's stream, with its texts and its key handed to DDM.",
+   "text": "浏览器自带的 HLS 播放器（Chrome 和 Safari 的）可以播放 <x1/>。当播放列表的地址没有扩展名，且其服务器将其视为普通文件时，扩展名会把播放器的地址误判为文件：菜单将其提供为 <g2>TS</g2>，DDM 的文件引擎则下载了几 KB 的文本。现在，扩展会在被请求时读取播放器自身地址的开头；播放列表会成为标签页的流，其文本和密钥一并交给 DDM。"
+  },
   "86e5c2477f430964": {
    "source": "Tutorial: catch downloads from your browser →",
    "text": "教程：从浏览器捕获下载 →"
   },
+  "86e7dd25bbd3be52": {
+   "source": "TS file, 16 sec; MP4 file, 16 sec",
+   "text": "TS 文件，16 秒；MP4 文件，16 秒"
+  },
   "86edd3060a75559a": {
    "source": "<g1>Every download link you click opens its own Download File Info,</g1> as IDM's do: a second link clicked while the first's window is open no longer waits, unseen, behind it. The new window opens a little down and to the right of the first; answer them in any order (up to eight open at once, more wait their turn).",
    "text": "<g1>每次点击下载链接都会打开各自的下载文件信息，</g1>与 IDM 一样：在第一个窗口打开时点击的第二个链接不再被隐藏在它后面等待。新窗口会在第一个窗口的右下方稍微偏移位置打开；可以按任意顺序处理（最多同时打开八个，更多的将排队等待）。"
+  },
+  "86fbfca449ea2f77": {
+   "source": "HLS of fMP4 pieces, played through Media Source",
+   "text": "由 fMP4 数据块组成的 HLS，通过 Media Source 播放"
   },
   "87116d65c88aed32": {
    "source": "Streams the site's player asks for",
@@ -11046,6 +11214,10 @@
    "source": "<g1>Catching problems.</g1> When DDM crashes (a Windows exception, a signal on Linux, a Mach exception on macOS), panics, or freezes, it asks the monitor for a dump. A freeze is a frame of the window running more than 8 s, seen by a watchdog thread that ignores time spent asleep. It times both parts of a frame: what DDM handles (the commands that come in, the clock of downloads, queues and the Scheduler), which runs minimized too, and the drawing; never the wait between frames. The watchdog also measures how much processor time the window thread got meanwhile, and the report says what that means: it ran all along (a loop), it waited in a lock or on I/O (a deadlock), or it hardly ran in ordinary code, which is a computer too busy to run DDM or slow to load it from disk, most likely not DDM's bug (those share one signature, <x2/>). When the window thread is already back in the event loop by the time the dump is written, the freeze was over before the snapshot, so its stack can't explain it; those reports say so and share the signature <x3/>. macOS doesn't measure it yet. The monitor then writes a <g4>minidump</g4> of every thread from outside, through <x5/> and <x6/>. A crashed process never writes its own dump, which is how Firefox, Crashpad and Sentry do it too.",
    "text": "<g1>捕获问题。</g1> 当 DDM 崩溃（Windows 异常、Linux 信号、macOS Mach 异常）、程序异常终止或冻结时，它会向监视器请求一个转储。冻结是指窗口运行超过 8 秒的帧，由一个忽略休眠时间的看门狗线程检测。它会测量帧的两个部分：DDM 处理的部分（接收到的命令、下载时钟、队列和计划程序），这部分在最小化时也会运行，以及绘图部分；但不测量帧之间的等待时间。看门狗还会测量在此期间窗口线程获得了多少处理器时间，报告会说明这意味着什么：它一直在运行（一个循环），它在锁或 I/O 上等待（死锁），或者它几乎没有在普通代码中运行，这表示计算机太忙而无法运行 DDM 或从磁盘加载 DDM 太慢，这很可能不是 DDM 的错误（这些情况共享一个签名，<x2/>）。如果转储写入时窗口线程已经回到事件循环中，则冻结在快照之前已经结束，因此其堆栈无法解释冻结；这些报告会说明这一点并共享签名 <x3/>。macOS 尚未测量此项。然后，监视器通过 <x5/> 和 <x6/> 从外部写入每个线程的<g4>小型转储</g4>。崩溃的进程从不写入自己的转储，Firefox、Crashpad 和 Sentry 也是如此。"
   },
+  "8a6abe6fa403a4ec": {
+   "source": "The player in a frame of the same site",
+   "text": "播放器位于同一网站的框架中"
+  },
   "8a748ffb22d92dda": {
    "source": "<g1>Installer <x2/></g1><g3>Installs DDM, connects your browsers, asks your language. Start here.</g3>",
    "text": "<g1>安装程序 <x2/></g1><g3>安装 DDM、连接浏览器、询问语言。从这里开始。</g3>"
@@ -11097,6 +11269,10 @@
   "8aba2dd197da6d37": {
    "source": "Ctrl+I",
    "text": "Ctrl+I"
+  },
+  "8ad13521a7330432": {
+   "source": "An HLS stream played by the page's own script (as hls.js does), the pieces fetched with the page's origin",
+   "text": "由页面自身脚本播放的 HLS 流（如 hls.js），各部分以该页面的来源获取"
   },
   "8af965fa6b3aaf1c": {
    "source": "<x1/> <g2>Freeware</g2>",
@@ -11210,6 +11386,14 @@
    "source": "<g1>Off</g1>: the button is grey, with a small <g2>X</g2> in its corner and <g3>OFF</g3> on it. Every download stays with the browser until you click it again, and the <g4>Download video</g4> and <g5>Download audio</g5> buttons leave every page at once, open tabs included. (Right-click → <g6>Download with DDM</g6> and the keys that force a link still send that one link to DDM: you asked for it.)",
    "text": "<g1>关闭</g1>：按钮呈灰色，角上有一个小 <g2>X</g2>，上面写着 <g3>OFF</g3>。所有下载都由浏览器处理，直到您再次点击按钮为止；<g4>下载视频</g4>和<g5>下载音频</g5>按钮会同时对所有页面生效，包括已打开的标签页。（右键 → <g6>使用 DDM 下载</g6>以及强制链接由 DDM 下载的按键，仍会将该链接发送给 DDM：这是您主动选择的。）"
   },
+  "8ca15bca176588d0": {
+   "source": "The results, 50 a page from page 1: each torrent's <x1/>, <x2/>, <x3/>, <x4/>, <x5/>, <x6/> and <x7/> (null when not known), <x8/> and <x9/> (Unix seconds), <x10/>; with <x11/>, <x12/>, <x13/> (the index's torrents) and <x14/>. <x15/> as typed in the Search view (<x16/>, <x17/>; a magnet link or a hash asks for that torrent alone). <x18/>: <x19/>, <x20/>, <x21/>, <x22/>, <x23/>, <x24/>, <x25/>. <x26/>, <x27/>: bytes. <x28/>: <x29/> (the default), <x30/>, <x31/>, <x32/>, <x33/>, each in its natural order; <x34/> turns it around. <x35/> (optional): your number for this search, higher for each newer one: a device's searches are answered one at a time, the newest first, and one that a newer search replaced before DDM searched for it is answered <x36/> with <x37/> (without <x38/>, in the order they arrive).",
+   "text": "结果为每页 50 条，从第 1 页开始。每个种子包含 <x1/>、<x2/>、<x3/>、<x4/>、<x5/>、<x6/> 和 <x7/>（未知时为 null），<x8/> 和 <x9/>（Unix 秒数），<x10/>；另有 <x11/>、<x12/>、<x13/>（索引中的种子）和 <x14/>。<x15/> 为在“搜索”视图中输入的内容（<x16/>、<x17/>；磁力链接或哈希值只搜索该种子）。<x18/>：<x19/>、<x20/>、<x21/>、<x22/>、<x23/>、<x24/>、<x25/>。<x26/>、<x27/>：字节数。<x28/>：<x29/>（默认）、<x30/>、<x31/>、<x32/>、<x33/>，各按其自然顺序排列；<x34/> 可将顺序反转。<x35/>（可选）：你为本次搜索设定的编号，每次新搜索编号递增。同一设备的搜索按顺序逐一处理，最新的优先；若某个搜索在 DDM 开始处理前已被更新的搜索取代，则回复 <x36/>，附带 <x37/>（不含 <x38/>，按到达顺序返回）。"
+  },
+  "8ca6c7dfe909d997": {
+   "source": "An address that answers with a video stream's playlist where a file was expected (Add URL, the clipboard, the browser) is downloaded by DDM as a video, in its best quality, instead of saving the playlist as the file.",
+   "text": "当应使用文件的位置返回了视频流播放列表的地址（添加 URL、剪贴板、浏览器）时，DDM 会将其作为视频下载，并使用最佳画质，而不是把播放列表保存为文件。"
+  },
   "8caba3a68088fa00": {
    "source": "Connections per file",
    "text": "每个文件的连接数"
@@ -11265,6 +11449,10 @@
   "8d8e052bd62085d8": {
    "source": "<g1>Statistics.</g1> Medians with interquartile ranges, bootstrap 95% intervals (10,000 resamples) for each median and for the ratio of medians, and a two-sided Mann–Whitney U test.",
    "text": "<g1>统计。</g1> 中位数及四分位距，每个中位数和中位数比率的自举 95% 置信区间（10,000 次重采样），以及双侧 Mann–Whitney U 检验。"
+  },
+  "8d9eec53b69f1125": {
+   "source": "Download every photo and video in a post: several into a folder named after the post inside <x1/>, one into <x2/> itself, each named after the post (\"author - words-2\"). <x3/> is the quality of its videos, as for <x4/> (up to 1080p by default); <x5/> as for <x6/>.",
+   "text": "下载帖子中的所有照片和视频：多个文件保存到 <x1/> 内以帖子命名的文件夹中，一个文件直接保存到 <x2/> 中，并以帖子命名（“作者 - words-2”）。<x3/> 为视频的画质，与 <x4/> 相同（默认最高 1080p）；<x5/> 与 <x6/> 相同。"
   },
   "8da43699894cd082": {
    "source": "The default button's bottom edge",
@@ -11322,6 +11510,10 @@
    "source": "Check that the Speed Limiter is off: <g1>Downloads → Speed Limiter → Turn off</g1>. Also look at <g2>Downloads → Speed Limiter → Settings... → Limit all downloads together to</g2>, which applies even with the limiter off.",
    "text": "检查速度限制器是否已关闭：<g1>下载 → 速度限制器 → 关闭</g1>。还要查看<g2>下载 → 速度限制器 → 设置... → 将所有下载总计限制为</g2>；即使关闭速度限制器，此设置仍然生效。"
   },
+  "8e534c649255a6c8": {
+   "source": "Listed",
+   "text": "已列出"
+  },
   "8e68a3e5eb10d8db": {
    "source": "Scrape numbers per tracker",
    "text": "按 Tracker 显示做种和下载数量"
@@ -11341,6 +11533,10 @@
   "8e8786577bcb6606": {
    "source": "<g1>Old magnet links:</g1> a magnet link with a base32 hash is looked up as one.",
    "text": "<g1>旧的磁力链接：</g1>使用 base32 哈希的磁力链接现在也能正常查找。"
+  },
+  "8e9488dd2ccb1d5e": {
+   "source": "The pieces' addresses signed, refused 90 seconds after the playlist gave them",
+   "text": "数据块地址已签名，在播放列表发出后 90 秒失效"
   },
   "8e95f03f4a5ac719": {
    "source": "A video played to its end, or closed in its last moments (its credits), counts as watched: it gets a small tick and leaves Continue watching.",
@@ -11377,6 +11573,10 @@
   "8f26896833decaa4": {
    "source": "<g1>Windows:</g1> tick <g2>Open magnet links and .torrent files with Dannex Download Manager</g2> and click <g3>OK</g3>. DDM appears in <g4>Open with</g4> and in Windows' <g5>Default apps</g5> for both. Where nobody chose another program in Windows' settings, DDM opens them from then on. Where you chose one there (µTorrent, qBittorrent...), Windows lets no program change that choice: DDM opens <g6>Default apps</g6> on its own entry, where one click makes it the default. If another program takes them later, Torrent settings names it and offers <g7>Make DDM the default</g7> to ask again. This is for your Windows account only, and needs no administrator.",
    "text": "<g1>Windows：</g1>勾选<g2>使用 Dannex Download Manager 打开磁力链接和 .torrent 文件</g2>，然后单击<g3>确定</g3>。DDM 会出现在两者的<g4>打开方式</g4>以及 Windows 的<g5>默认应用</g5>中。若您在 Windows 设置中未选择其他程序，此后 DDM 将负责打开它们。若您在那里已选择了其他程序（如 µTorrent、qBittorrent 等），Windows 不允许程序更改该选择：DDM 会打开其自己条目的<g6>默认应用</g6>页面，只需单击一次即可将其设为默认。若以后其他程序接管了这些文件，种子设置会说明是哪个程序，并提供<g7>将 DDM 设为默认</g7>的选项以重新询问。此设置仅对您的 Windows 账户有效，无需管理员权限。"
+  },
+  "8f2cdbb556f9c24b": {
+   "source": "worker",
+   "text": "worker"
   },
   "8f332d210170d0cf": {
    "source": "<g1>Download selected</g1> adds the ticked files to the download list; <g2>Download all</g2> adds every file found. They are added as one batch: no window opens for any of them, as it is added or as it finishes. Each download carries the page it was found on as its referrer, as the browser would.",
@@ -11678,6 +11878,10 @@
    "source": "From the command line",
    "text": "通过命令行使用"
   },
+  "92de566397a6f68e": {
+   "source": "The live page's stream is listed but not downloaded (it has no end), so its row has no length to show. Nobody can see the small page's players, so no button shows over them. In the <g1>Download all</g1> column every file is numbered, \"(1)\" and on: the page's own row was downloaded under its title just before, the three browsers save to one folder, and DDM numbers a name already taken.",
+   "text": "直播页面的流已列出但未下载（它没有结束时间），因此其行中没有可显示的时长。没有人能看到 small 页面的播放器，因此不会在它们上方显示按钮。在 <g1>全部下载</g1> 列中，每个文件都带有编号，从“(1)”开始：页面自身的行刚刚以标题名称下载过，三种浏览器都保存到同一文件夹，而 DDM 会为已被占用的名称编号。"
+  },
   "92f23ad4b35d3d62": {
    "source": "The setup or DDM won't start",
    "text": "安装程序或 DDM 无法启动"
@@ -11886,6 +12090,10 @@
    "source": "<g1>Open eD2k links with Dannex Download Manager</g1> (off by default) — DDM opens eD2k links clicked anywhere. The line under it says which app opens them now.",
    "text": "<g1>使用 Dannex Download Manager 打开 eD2k 链接</g1>（默认关闭）：点击任何位置的 eD2k 链接时，DDM 都会打开它。其下方的一行文字说明目前由哪个应用打开这些链接。"
   },
+  "95a769f576fbb75e": {
+   "source": "MP4 row",
+   "text": "MP4 行"
+  },
   "95a7bc21a4aef232": {
    "source": "Every release, with its notes and files, is on <g1>GitHub Releases</g1>. The source code is at <g2>github.com/Riskraptor/dannexdownloadmanager</g2> under the GNU GPL, version 3; <g3>building it yourself</g3> takes one <x4/>.",
    "text": "每个版本及其说明和文件都在 <g1>GitHub Releases</g1> 上。源代码位于 <g2>github.com/Riskraptor/dannexdownloadmanager</g2>，遵循 GNU GPL 第 3 版；<g3>自行构建</g3>只需一条 <x4/>。"
@@ -12017,6 +12225,10 @@
   "972339daaa23f66c": {
    "source": "Web",
    "text": "Web"
+  },
+  "972470fc018be53e": {
+   "source": "token",
+   "text": "令牌"
   },
   "97383cda956e06f9": {
    "source": "<g1>The installer</g1> (<x2/>), the one to pick unless you have a reason not to. It installs for you alone without administrator rights, or for everyone, and can set up browser integration and open <x3/> files and magnet links with DDM.",
@@ -12258,6 +12470,10 @@
    "source": "Download acceleration and crash-safe resume",
    "text": "下载加速与防崩溃续传"
   },
+  "9ae25d478cb5530f": {
+   "source": "This is an automated test: <x1/> (<x2/> for some pages only). It fails on any page that gives other than the lab says it should (<x3/>).",
+   "text": "这是一项自动化测试：<x1/>（部分页面另需 <x2/>）。若任一页面的结果与实验室预期（<x3/>）不符，测试即告失败。"
+  },
   "9b13534b69e87859": {
    "source": "<g1>Torrents</g1> are peer to peer: other people in a torrent's swarm see your IP address, as with every torrent client.",
    "text": "<g1>种子</g1>是点对点的：洪流群中的其他人会看到您的 IP 地址，所有洪流客户端都是如此。"
@@ -12397,10 +12613,6 @@
   "9ca26da8ca7092bb": {
    "source": "W3Schools audio",
    "text": "W3Schools 音频"
-  },
-  "9ca4838d3476bd3c": {
-   "source": "its notes, the helpers other scripts import (re-exported), and the start; the run in <x1/>: <x2/>, <x3/>, <x4/>, <x5/> (the test instance, another DDM), <x6/>, <x7/>, <x8/>, <x9/>, <x10/>, <x11/>, <x12/> (<x13/>, <x14/>, <x15/>, <x16/>, <x17/>, <x18/>, <x19/>, joined in order by <x20/>), <x21/>, <x22/>. What <x23/> learns as it starts is set through setters (<x24/>…), as a module can't assign another's binding",
-   "text": "其说明、其他脚本导入的辅助函数（重新导出）以及启动入口；运行位于 <x1/> 中：<x2/>、<x3/>、<x4/>、<x5/>（测试实例，另一个 DDM）、<x6/>、<x7/>、<x8/>、<x9/>、<x10/>、<x11/>、<x12/>（<x13/>、<x14/>、<x15/>、<x16/>、<x17/>、<x18/>、<x19/>，由 <x20/> 按顺序连接），<x21/>、<x22/>。<x23/> 在启动过程中获知的信息通过设置函数（<x24/>…）写入，因为模块无法给另一个模块的绑定赋值"
   },
   "9ca51e43507a3565": {
    "source": "7.2 s",
@@ -12606,6 +12818,10 @@
    "source": "<g1>macOS</g1>: open the <g2>.dmg</g2> and drag Dannex Download Manager to Applications, then right-click it and choose <g3>Open</g3> the first time. The Mac version is experimental: tell us what doesn't work.",
    "text": "<g1>macOS</g1>：打开 <g2>.dmg</g2>，把 Dannex Download Manager 拖到“应用程序”，首次使用时右键点按并选择<g3>打开</g3>。Mac 版本仍处于实验阶段：欢迎告诉我们哪里不能用。"
   },
+  "9eee144ba5ee09a5": {
+   "source": "setup.exe · 27.4 MB · Windows 10 and 11, 64-bit",
+   "text": "setup.exe · 27.4 MB · Windows 10 和 11，64 位"
+  },
   "9efdcb6a62e4c3f8": {
    "source": "File Properties with the download's address",
    "text": "显示下载地址的“文件属性”"
@@ -12617,6 +12833,10 @@
   "9f03bcc510286879": {
    "source": "The right-click menu has everything you can do with a download: <g1>Open</g1>, <g2>Open with...</g2>, <g3>Open folder</g3>, <g4>Move/Rename</g4>, <g5>Redownload</g5>, <g6>Resume Download</g6>, <g7>Stop Download</g7>, <g8>Show progress</g8>, <g9>Refresh download address</g9> (a new link for a download whose link expired: DDM looks on the page it came from, then waits for the link you click there; see <g10>Resume a broken download</g10>), <g11>Verify checksum...</g11>, <g12>Remove</g12>, <g13>Add to queue</g13> and <g14>Properties</g14>. A download a site's bot check turned away also has <g15>Download with the browser</g15> (<g16>Browser integration</g16>).",
    "text": "右键菜单包含下载的全部操作：<g1>打开</g1>、<g2>打开方式…</g2>、<g3>打开文件夹</g3>、<g4>移动/重命名</g4>、<g5>重新下载</g5>、<g6>恢复下载</g6>、<g7>停止下载</g7>、<g8>显示进度</g8>、<g9>刷新下载地址</g9>（为链接已过期的下载获取新链接：DDM 会先在原来的页面中查找，然后等待您在该页面中点击链接；参见<g10>恢复中断的下载</g10>）、<g11>验证校验和…</g11>、<g12>删除</g12>、<g13>添加到队列</g13>和<g14>属性</g14>。如果网站的机器人检测拒绝了下载，还会显示<g15>使用浏览器下载</g15>（<g16>浏览器集成</g16>）。"
+  },
+  "9f15cffde665f20c": {
+   "source": "A DASH manifest of the same pieces, played through Media Source",
+   "text": "相同数据块的 DASH 清单，通过 Media Source 播放"
   },
   "9f19a579ecf2f645": {
    "source": "If you want Internet Download Manager's layout without its price, Dannex Download Manager: it is free and open source, laid out like IDM, imports your IDM list, and also downloads torrents and videos. Free Download Manager, AB Download Manager, Motrix, Neat Download Manager, Prism, JDownloader 2, Xtreme Download Manager and Gopeed are free too, each with its own strengths.",
@@ -12669,6 +12889,10 @@
   "9f9a54fc20703dc6": {
    "source": "The built-in themes are <g1>Classic</g1> (DDM's own look, the default), <g2>Native</g2> (your system's accent colour and contrast), <g3>High contrast</g3>, and the style themes <g4>Metro</g4>, <g5>Adwaita</g5>, <g6>Breeze</g6>, <g7>Luna</g7>, <g8>Aero</g8>, <g9>Aqua</g9> and <g10>Emerald</g10>, each with its own control shapes and icons, and on Windows its own title bar. <g11>Getting started</g11> describes each one; the website's <g12>Themes page</g12> shows them all, light and dark.",
    "text": "DDM 内置主题包括：<g1>经典</g1>（DDM 默认外观）、<g2>原生</g2>（使用系统强调色和对比度）、<g3>高对比度</g3>，以及样式主题 <g4>现代</g4>、<g5>Adwaita</g5>、<g6>Breeze</g6>、<g7>Luna</g7>、<g8>Aero</g8>、<g9>Aqua</g9> 和 <g10>翡翠</g10>。每个主题都有独特的控件形状、图标，在 Windows 上还有专属标题栏。<g11>入门指南</g11> 详细介绍了每个主题；网站的<g12>主题页面</g12> 展示了所有主题的亮色和暗色模式。"
+  },
+  "9fa9a758b4c10279": {
+   "source": "Chrome",
+   "text": "Chrome"
   },
   "9fd56c3a561f3f0c": {
    "source": "Which browsers",
@@ -13378,6 +13602,10 @@
    "source": "<g1>Main download queue</g1> — where <g2>Download Later</g2>, batch downloads and imported lists go. A download leaves it when it is finished.",
    "text": "<g1>主下载队列</g1> — <g2>稍后下载</g2>、批量下载和导入的列表都会添加到此队列。下载完成后会从队列中移除。"
   },
+  "a8f2d8031db57c2e": {
+   "source": "hls",
+   "text": "hls"
+  },
   "a905582aea5b0712": {
    "source": "A greyed button's border",
    "text": "置灰按钮边框"
@@ -13397,6 +13625,10 @@
   "a92aab543157b440": {
    "source": "Select the previous / next download",
    "text": "选择上一个/下一个下载"
+  },
+  "a93b4e8df2a81a59": {
+   "source": "Button",
+   "text": "按钮"
   },
   "a93ca969e9385d93": {
    "source": "Once paired, DDM's phone app reaches your computer on any network: mobile data, another Wi-Fi, behind your provider's shared address (CGNAT), with nothing to set up. Leave the computer at home and add, watch and get downloads from wherever you are; it reconnects by itself.",
@@ -13574,6 +13806,10 @@
    "source": "How do I download a video from YouTube or another site?",
    "text": "如何从 YouTube 或其他网站下载视频？"
   },
+  "ab6cb32c5829567e": {
+   "source": "The page changes its player's stream after it starts (TS, 16 s, then fMP4, 12 s)",
+   "text": "页面在开始播放后更换了播放器的流（先是 TS，16 秒，然后是 fMP4，12 秒）"
+  },
   "ab7678a46a335126": {
    "source": "Download torrents and magnet links — Dannex Download Manager",
    "text": "下载种子和磁力链接 — Dannex Download Manager"
@@ -13729,6 +13965,10 @@
   "ad15abc4931df4fd": {
    "source": "; a choice's <x1/> is what <x2/> takes, a subtitle's <x3/> what <x4/> takes.",
    "text": "；一个选项的 <x1/> 是 <x2/> 所接受的，一个字幕的 <x3/> 是 <x4/> 所接受的。"
+  },
+  "ad1976903ed1288c": {
+   "source": "every TS page",
+   "text": "所有 TS 页面"
   },
   "ad2be88182c210c5": {
    "source": "32 MiB, every third answer goes silent",
@@ -13986,6 +14226,10 @@
    "source": "How DDM uses connections",
    "text": "DDM 如何使用连接"
   },
+  "b0127d7ffc5ca8a8": {
+   "source": "Every kind of web player is also checked on DDM's own test server, in Chrome, Brave and Firefox: see <g1>Players checked</g1>.",
+   "text": "在 DDM 自有测试服务器上，还会在 Chrome、Brave 和 Firefox 中检查各类网页播放器：请参见<g1>已检查的播放器</g1>。"
+  },
   "b0312b0d92b43a05": {
    "source": "<g1>Leave these addresses to the browser → Edit list...</g1> — addresses whose downloads stay in the browser, one per line; <x2/> stands for any text (<x3/>).",
    "text": "<g1>将这些地址留给浏览器 → 编辑列表...</g1> — 其下载留在浏览器中的地址，每行一个；<x2/> 代表任意文本（<x3/>）。"
@@ -14062,6 +14306,10 @@
    "source": "Can I limit the download speed?",
    "text": "我可以限制下载速度吗？"
   },
+  "b13dbefa7bc7517c": {
+   "source": "MP4 file, 16 sec",
+   "text": "MP4 文件，16 秒"
+  },
   "b14b4a114ab58052": {
    "source": "The line under the menu bar",
    "text": "菜单栏下方的线条"
@@ -14098,6 +14346,10 @@
    "source": "A computer whose <g1>Pair with DDM</g1> window is open is listed too, as before (its DDM may be older, or not found by its name on this network). Nothing pairs without a click on each computer and the same code on both.",
    "text": "与之前一样，<g1>与 DDM 配对</g1>窗口处于打开状态的电脑也会列出（它的 DDM 可能较旧，或在此网络上无法通过名称找到）。若两台电脑未各自点击且代码不一致，则不会配对。"
   },
+  "b2045c3cad28367c": {
+   "source": "Each playlist answers only once (the player's own request), then refuses",
+   "text": "每个播放列表只响应一次（即播放器自身的请求），之后拒绝"
+  },
   "b20550787cbefe06": {
    "source": "Where it listens",
    "text": "监听位置"
@@ -14109,6 +14361,10 @@
   "b21d10b675161104": {
    "source": "DDM makes the folder when the first file goes there; it never asks about it.",
    "text": "DDM 会在第一个文件保存到那里时创建文件夹；从不就此询问。"
+  },
+  "b232271846ba8b83": {
+   "source": "xframe",
+   "text": "xframe"
   },
   "b23baab9a4561a1d": {
    "source": "Pauses running downloads.",
@@ -14290,6 +14546,10 @@
    "source": "Imports an IDM list",
    "text": "导入 IDM 列表"
   },
+  "b43b8a7ba34006ab": {
+   "source": "many, swap",
+   "text": "多个，切换"
+  },
   "b43d099ebe687e60": {
    "source": "Dependencies point inward: <x1/>, <x2/>, <x3/>, <x4/> and <x5/> use <x6/> and <x7/>; the engine knows nothing of the UI. The app sees the engine only through its events (progress, segment table snapshots, finished, failed).",
    "text": "依赖项指向内部：<x1/>、<x2/>、<x3/>、<x4/> 和 <x5/> 使用 <x6/> 和 <x7/>；引擎对 UI 一无所知。应用仅通过其事件（进度、分段表快照、完成、失败）查看引擎。"
@@ -14317,6 +14577,10 @@
   "b49e95a30f7c77e3": {
    "source": "What happens, as Server-Sent Events",
    "text": "发生的事件，以 Server-Sent Events 形式返回"
+  },
+  "b4a70a347a59436c": {
+   "source": "owner",
+   "text": "所有者"
   },
   "b4a89666234d0e64": {
    "source": "Deleting downloads",
@@ -14393,6 +14657,10 @@
   "b55ca35d4733b681": {
    "source": "<g1>A page that is gone.</g1> Some sites' player pages work once (the next visit answers \"not found\"). When a stream's addresses have expired and its page is gone, the download says so in plain words, keeps every piece, and goes on from them as soon as you give it a new link: open the video's page again in your browser, and give its address (or the stream's) to <g2>Refresh download address</g2> (right-click the download).",
    "text": "<g1>页面已失效。</g1>有些网站的播放器页面只能访问一次（再次访问时显示“未找到”）。当流的地址已过期且其页面已不存在时，下载会以通俗的语言说明情况，保留所有分块，并在您提供新链接后从已有分块继续下载：请在浏览器中重新打开该视频的页面，然后将页面地址（或流的地址）填入<g2>刷新下载地址</g2>（右键点击该下载任务）。"
+  },
+  "b56294e6c85b957f": {
+   "source": "yes",
+   "text": "是"
   },
   "b585eac57a3ace26": {
    "source": "On another computer",
@@ -14666,6 +14934,10 @@
    "source": "DDM reads galleries with an optional helper program, as it does <g1>videos</g1>. On Windows and Linux, DDM installs it the first time you need it, from its official releases, and only when the release is signed by its author's key. On macOS, install it with Homebrew or pip, as DDM's note says, and choose it in <g2>Helpers...</g2>, which also takes your own copy on any system, such as the one your Linux distribution ships (version 1.20 or later).",
    "text": "与<g1>视频</g1>一样，DDM 借助一个可选的辅助程序读取图库。在 Windows 和 Linux 上，首次需要时 DDM 会从其官方发布页面安装该程序，且仅在发布版由作者的密钥签名时才会安装。在 macOS 上，请按 DDM 说明的方法，使用 Homebrew 或 pip 安装，然后在<g2>帮助程序…</g2>中选择它。在任何系统上，你也可以在这里选择自己的副本，例如 Linux 发行版自带的版本（需 1.20 或更高版本）。"
   },
+  "b94ade9e2cbfe618": {
+   "source": "MP4 file, quality 180p",
+   "text": "MP4 文件，画质 180p"
+  },
   "b94f9b5e9b0d760c": {
    "source": "<g1>Linux</g1>: the <g2>.deb</g2> and <g3>.rpm</g3> bring what DDM needs. DDM connects itself to your browsers at each start; then add the extension from your browser's store. Checked on GNOME, KDE Plasma, Xfce and Cinnamon. <g4>More in the help</g4>.",
    "text": "<g1>Linux</g1>：<g2>.deb</g2> 和 <g3>.rpm</g3> 会带上 DDM 所需的组件。每次启动时，DDM 会自行连接浏览器；然后从浏览器的应用商店添加扩展。已在 GNOME、KDE Plasma、Xfce 和 Cinnamon 上测试。<g4>详见帮助</g4>。"
@@ -14757,6 +15029,10 @@
   "ba959f6ef5cd85fd": {
    "source": "Remote control",
    "text": "远程控制"
+  },
+  "ba9ac4f73ed6447b": {
+   "source": "small",
+   "text": "small"
   },
   "bab0822eced660e8": {
    "source": "Right-click a running download and choose <g1>Why is it slow?</g1> (also in its progress window, next to the speed). DDM looks at what it measured and says what holds the download back, with a one-click fix where there is one:",
@@ -14974,6 +15250,10 @@
    "source": "It listens on this computer only (<x1/>), unless you tick <g2>Also from other devices on the local network</g2>, which needs a secret. Then any device on the network that has the secret can add downloads and see the list, the folders included.",
    "text": "仅在本机监听（<x1/>）。若勾选<g2>也允许本地网络中的其他设备</g2>，则需要设置密钥。此时，局域网中任何持有该密钥的设备都可以添加下载并查看列表（包括文件夹）。"
   },
+  "bd5ab6d99335869a": {
+   "source": "2 of 2 complete (Harbor Lights swapped - Players Lab (1).ts, 16.0 s; Harbor Lights swapped - Players Lab (2).mp4, 12.1 s)",
+   "text": "已完成 2/2（Harbor Lights swapped - Players Lab (1).ts，16.0 秒；Harbor Lights swapped - Players Lab (2).mp4，12.1 秒）"
+  },
   "bd5edb756199ab1a": {
    "source": "<g1>View → Language...</g1> opens the same list. Type in <g2>Search</g2> to narrow it, then double-click a language. The window switches at once. <g3>Windows' language</g3>, at the top, follows Windows' display language, and falls back to English when DDM doesn't have it.",
    "text": "<g1>视图 → 语言...</g1>会打开相同的列表。在<g2>搜索</g2>框中输入内容以缩小范围，然后双击选择一种语言。窗口会立即切换。<g3>Windows 语言</g3>（位于顶部）会跟随 Windows 的显示语言，如果 DDM 不支持该语言，则会回退到英语。"
@@ -15065,6 +15345,10 @@
   "be67148bff767184": {
    "source": "Hold <g1>Alt</g1> while clicking a link to let the browser download it instead of DDM. In Firefox, Alt+click saves a link only when its <x2/> setting is on (in <x3/>); otherwise right-click the link and choose <g4>Save Link As...</g4>, which the browser keeps.",
    "text": "点击链接时按住 <g1>Alt</g1>，可让浏览器而不是 DDM 下载它。在 Firefox 中，只有其 <x2/> 设置（位于 <x3/>）开启时，Alt+点击才会保存链接；否则请右键点击链接并选择<g4>将链接另存为...</g4>，这样由浏览器保存。"
+  },
+  "be6c59d50d935a29": {
+   "source": "complete",
+   "text": "已完成"
   },
   "be8936bd5aa080c5": {
    "source": "<g1>Linux</g1>: in the system keyring through the Secret Service (GNOME Keyring, KeePassXC, KDE's wallet with its Secret Service on), its default collection, as items labelled <x2/>. DDM never unlocks a locked keyring and never asks for its password: when the keyring is locked (some desktops that log in on their own leave it locked) or there is none (many tiling window managers), the sign-ins stay in DDM's settings, in a data folder only you may read (0700), as before.",
@@ -15342,6 +15626,10 @@
    "source": "Colour schemes made for other programs are themes too, with nothing to convert:",
    "text": "为其他程序制作的配色方案也可以作为主题，无需转换："
   },
+  "c281dc13eb22554f": {
+   "source": "Brave",
+   "text": "Brave"
+  },
   "c2916feca482f00b": {
    "source": "A caption button pressed (a tint over the bar)",
    "text": "已按下的标题按钮（标题栏上的着色）"
@@ -15558,6 +15846,14 @@
    "source": "Instead of the browser you can also <g1>copy</g1> the new link (DDM looks at copied links while a download waits, even with the clipboard monitor off), give it to <g2>Add URL</g2>, send it from your phone, or click <g3>Paste a link instead...</g3> in the notice and paste it there.",
    "text": "除了使用浏览器，您还可以<g1>复制</g1>新链接（即使剪贴板监视已关闭，下载等待时 DDM 也会检查已复制的链接），将其交给<g2>添加 URL</g2>，从手机发送，或点击提示中的<g3>改为粘贴链接…</g3>并在其中粘贴。"
   },
+  "c4aa6d532ab2da2f": {
+   "source": "Download all",
+   "text": "全部下载"
+  },
+  "c4afab87f5de593b": {
+   "source": "MP4 file, 12 sec",
+   "text": "MP4 文件，12 秒"
+  },
   "c4eff53dc61fce12": {
    "source": "Your rights",
    "text": "您的权利"
@@ -15761,6 +16057,10 @@
   "c714eb4257fce8e2": {
    "source": "Each file downloaded or skipped (no high and low).",
    "text": "每个文件可选择下载或跳过（没有高、低优先级）。"
+  },
+  "c718411aaa9a6645": {
+   "source": "A length that couldn't be read was kept as none for good; it is read again at the next ask.",
+   "text": "无法读取的时长以前会永久记为“无”；现在会在下次请求时重新读取。"
   },
   "c723a96ff79df877": {
    "source": "A video you started and didn't finish waits in <g1>Continue watching</g1>, with a thin bar and how much is left. An episode plays with the rest of its show after it, a song with the rest of its album. A video played to its end counts as watched and gets a small tick.",
@@ -16170,9 +16470,9 @@
    "source": "What a double-click does: show the selected download's <g1>Properties</g1> (the default), or open it (its file, or an unfinished one's progress window) with right-click → <g2>On Double click → Open</g2>",
    "text": "双击的作用：显示所选下载的<g1>属性</g1>（默认），或打开它（其文件，或未完成下载的进度窗口），方法是右键单击 → <g2>双击时 → 打开</g2>"
   },
-  "cbd13a210a6e4078": {
-   "source": "An HTTP Range server with a request log and fault injection, Metalink documents of its files (<x1/>), mirrors as MirrorBrain and mirrorbits serve them (<x2/>, <x3/>, <x4/>), a streaming site as people meet one (<x5/>, <x6/>: a page that answers once, pieces named and served as pictures on another host, the network gone for a while, addresses that expire), an FTP/FTPS server with its own faults, and a fake eD2k network (<x7/>, <x8/>: mdm-ed2k's own, a server and two clients with one generated file), for tests and benchmarks",
-   "text": "一个带请求日志和故障注入的 HTTP Range 服务器；其文件的 Metalink 文档（<x1/>）；MirrorBrain 和 mirrorbits 所提供的镜像（<x2/>、<x3/>、<x4/>）；按真实情况模拟的流媒体站点（<x5/>、<x6/>：一个只响应一次的页面，分片以图片形式在另一台主机上命名并提供，网络会暂时中断，地址会过期）；带有自身故障的 FTP/FTPS 服务器，以及一个模拟的 eD2k 网络（<x7/>、<x8/>：mdm-ed2k 自带的，一个服务器和两个客户端，附带一个生成的文件），用于测试和基准测试"
+  "cbd033696bb59e6b": {
+   "source": "A player that plays from the page's script (a MediaSource) has no address of its own; the extension finds its stream by the video's length. A master playlist and its quality's playlist are as long, so on a page of two videos the first stream was taken; the master is taken now. A player that hasn't said its length yet shows the playlist's in the menu, and its stream is not guessed ahead (the click would have shared the guess).",
+   "text": "通过页面脚本播放（MediaSource）的播放器没有自己的地址；扩展通过视频的时长来查找其流。主播放列表与其画质的播放列表时长相同，因此在包含两个视频的页面上，会误取第一个流；现在改为取主播放列表。尚未报告时长的播放器，菜单中会显示播放列表的时长，但不会预先猜测其流（否则点击时会共用这一猜测结果）。"
   },
   "cbd41dea29e74725": {
    "source": "The site has no ads, no visit counter, no cookies and no trackers. Its fonts and scripts are served from the site itself. Your choice of light or dark mode is remembered in your browser's local storage and never sent anywhere.",
@@ -16197,6 +16497,10 @@
   "cbed9e6bff5df9ed": {
    "source": "Sorted into packages",
    "text": "分类打包"
+  },
+  "cbf1cb95f2e53c84": {
+   "source": "<g1>MP4 file, quality 180p</g1>, with no length",
+   "text": "<g1>MP4 文件，画质 180p</g1>，没有时长"
   },
   "cbfdf9d84e3b1fa2": {
    "source": "A tooltip's left and right padding",
@@ -16442,6 +16746,10 @@
    "source": "<g1>Near</g1> (green): under 60 ms, usually the same country or the next one.",
    "text": "<g1>近</g1>（绿色）：低于 60 毫秒，通常是同一国家或邻国。"
   },
+  "cf49ad9d78cc8bc3": {
+   "source": "2 of 2 complete (Harbor Lights two players - Players Lab (7).ts, 16.0 s; Harbor Lights two players - Players Lab (8).mp4, 12.1 s)",
+   "text": "已完成 2/2（Harbor Lights two players - Players Lab (7).ts，16.0 秒；Harbor Lights two players - Players Lab (8).mp4，12.1 秒）"
+  },
   "cf4d387db8eb6a8a": {
    "source": "Each has a light and a dark side: <g1>Follow the system's dark mode</g1> and <g2>Always dark</g2> choose between them as before. Theme files you put in the themes folder (<g3>View → Theme → Open themes folder</g3>) are listed there too, and so are Base16 and pywal colour schemes (<g4>View → Theme → Add a theme file…</g4>; <g5>pywal</g5> follows <x6/> as it runs): <g7>Themes</g7> says where that folder is, what a theme file holds (<x8/>, colours, sizes, control shapes, icons), how a scheme's colours are used, and how to make and share one.",
    "text": "每个主题都有浅色和深色两面：<g1>跟随系统深色模式</g1>和<g2>始终为深色</g2>像以前一样在两者之间选择。您放入主题文件夹的主题文件（<g3>视图 → 主题 → 打开主题文件夹</g3>）也会列在那里，Base16 和 pywal 配色方案同样如此（<g4>视图 → 主题 → 添加主题文件…</g4>；<g5>pywal</g5> 在运行时会跟随 <x6/>）：<g7>主题</g7>会说明该文件夹的位置、主题文件包含什么（<x8/>、颜色、大小、控件形状、图标）、配色方案的颜色如何使用，以及如何制作和分享主题。"
@@ -16682,6 +16990,10 @@
    "source": "If the address is a video's page (YouTube, Vimeo, TikTok and others), the video window opens instead. See <g1>Video downloads</g1>. A magnet link opens <g2>Add torrent</g2>; see <g3>Torrents</g3>. A Metalink's address (<x4/>, <x5/>) is read first; see <g6>Metalinks</g6>.",
    "text": "如果地址是视频页面（YouTube、Vimeo、TikTok 等），则会打开视频窗口。参见<g1>视频下载</g1>。磁力链接会打开<g2>添加种子</g2>；参见<g3>种子</g3>。Metalink 的地址（<x4/>、<x5/>）会先被读取；参见<g6>Metalink</g6>。"
   },
+  "d2ce4aa90a9c8ecc": {
+   "source": "2 of 2 complete (Harbor Lights two players - Players Lab (4).ts, 16.0 s; Harbor Lights two players - Players Lab (5).mp4, 12.1 s)",
+   "text": "已完成 2/2（Harbor Lights two players - Players Lab (4).ts，16.0 秒；Harbor Lights two players - Players Lab (5).mp4，12.1 秒）"
+  },
   "d2cf6aef8c423667": {
    "source": "A sound-only choice (<g1>Audio only</g1>, MP3, Opus, FLAC) has no subtitles.",
    "text": "纯音频选项（<g1>仅音频</g1>、MP3、Opus、FLAC）不提供字幕。"
@@ -16817,6 +17129,10 @@
   "d449b53420eb05e2": {
    "source": "<g1>Up</g1> / <g2>Down</g2>",
    "text": "<g1>向上</g1> / <g2>向下</g2>"
+  },
+  "d45b81df40bc3057": {
+   "source": "Players checked — Dannex Download Manager help",
+   "text": "Players checked — Dannex Download Manager 帮助"
   },
   "d462eb226669af47": {
    "source": "Version {v1} · <g1>what's new</g1> · <g2>DDM for your computer</g2>",
@@ -16970,6 +17286,10 @@
    "source": "<g1>Server mode</g1><g2>DDM without a window on a NAS, in Docker or on Unraid, fed from your phone or browser.</g2>",
    "text": "<g1>服务器模式</g1><g2>在 NAS、Docker 或 Unraid 上运行无界面的 DDM，通过手机或浏览器进行管理。</g2>"
   },
+  "d65efc937a364b03": {
+   "source": "<x1/> issue",
+   "text": "<x1/> 个问题"
+  },
   "d66503793986fff9": {
    "source": "With the DDM extension, clicking a download link in your browser hands the download to DDM. DDM gets the address together with the page it came from (the…",
    "text": "通过 DDM 扩展程序，点击浏览器中的下载链接会将下载交给 DDM。DDM 会获取地址以及它来自的页面（..."
@@ -17053,6 +17373,10 @@
   "d73aa4445d8bbe26": {
    "source": "On the <g1>Download rules</g1> tab, a rule adds the torrents of new articles whose titles match it, without asking:",
    "text": "在<g1>下载规则</g1>选项卡中，规则会自动添加标题匹配的新文章中的种子，无需询问："
+  },
+  "d75a9f188709b327": {
+   "source": "<g1>Where the phone learns it</g1>: the pairing link and QR code (<x2/>), <x3/>'s answer (<x4/>), <x5/>'s answer, and DDM's mDNS TXT records (<x6/>). The NodeId alone is enough to dial while iroh's DNS address lookup (number 0's) holds DDM's relay, which DDM publishes there; that publishing can fail for hours on a lossy network, so a paired device asks DDM itself as well:",
+   "text": "<g1>手机如何获知连接信息</g1>：配对链接和二维码（<x2/>）、<x3/>的回复（<x4/>）、<x5/>的回复，以及 DDM 的 mDNS TXT 记录（<x6/>）。仅凭 NodeId 即可拨号，前提是 iroh 的 DNS 地址查询（编号 0）中保存着 DDM 的中继信息，而这些信息由 DDM 发布到该处；在网络不稳定时，发布可能数小时都失败，因此已配对的设备也会直接向 DDM 询问："
   },
   "d768af1736102221": {
    "source": "A scroll bar's track",
@@ -17222,6 +17546,10 @@
    "source": "If DDM says it's up to date, there's nothing for you to do. The extension updates by itself through its store and can get ahead of the app for a while. Everything keeps working, and the message goes away with the next version of DDM.",
    "text": "如果 DDM 提示已是最新版本，则无需进行任何操作。扩展程序会通过其商店自行更新，有时会比应用程序版本更新得快。所有功能仍可正常使用，此消息将在 DDM 的下一个版本中消失。"
   },
+  "d9918e782939515c": {
+   "source": "What was fixed",
+   "text": "已修复的问题"
+  },
   "d996d18cb71df28f": {
    "source": "<g1>Why is it slow?</g1> also names a slow DNS server, a proxy and the Wi-Fi itself, each with its fix.",
    "text": "<g1>为什么这么慢？</g1>现在还会指出 DNS 服务器过慢、代理以及 Wi-Fi 本身的问题，并附上每种情况的解决方法。"
@@ -17350,6 +17678,10 @@
    "source": "an <x1/> link",
    "text": "一个 <x1/> 链接"
   },
+  "db30618da277b175": {
+   "source": "native (Chrome, Brave: the browser's own player)",
+   "text": "原生（Chrome、Brave：浏览器自带的播放器）"
+  },
   "db3100bf6c25d0f9": {
    "source": "A candidate may hold only parts of the file (another DDM still downloading it, <x1/>): it is probed at places inside them, its connections take work only there (<x2/>), and the other servers' connections leave it what it has and fetches, taking the far half of what is left (<x3/>), so that two computers on one file share the internet's work; one that stops answering is left out. A finder may name candidates later (<x4/>). Each running download offers its own file the same way (<x5/>: the parts its main server sent, never another server's unchecked bytes). Its bytes are checked as any other server's, and against the SHA-256 a peer says its finished copy has (<x6/>). LAN Boost is such a finder (<g7>lan-boost.md</g7>, <x8/>): paired DDMs found by announcements only they can read, asked over the remote control's listener with a token of their pair's, their certificate authority the only one trusted.",
    "text": "候选者可能只有文件的一部分（另一台仍在下载该文件的 DDM，<x1/>）：探测在这些部分之内的位置进行，它的连接只在那里领取工作（<x2/>），而其他服务器的连接会把它已有和正在获取的部分留给它，只取剩余部分的后半（<x3/>），这样同一个文件上的两台电脑就能分担互联网的下载工作；停止响应的候选者会被排除。查找器也可以稍后给出候选（<x4/>）。每个正在运行的下载同样会提供自己的文件（<x5/>：其主服务器已发送的分块，绝不包含其他服务器未经检查的字节）。它的字节与任何其他服务器的字节一样接受检查，并与对等端所称其已完成副本的 SHA-256 核对（<x6/>）。LAN Boost 就是这样一种查找器（<g7>lan-boost.md</g7>，<x8/>）：已配对的 DDM 通过只有它们能读懂的公告被发现，经由远程控制的监听器、使用其配对的令牌进行询问，它们的证书颁发机构是唯一被信任的。"
@@ -17405,6 +17737,10 @@
   "dbaeadddf889616d": {
    "source": "<g1>Widen the names:</g1> drag the line between <g2>Name</g2> and <g3>Type</g3> in the list's header. Double-click it to fit the names shown. Each Add torrent you open afterwards keeps that width until DDM closes.",
    "text": "<g1>加宽名称：</g1>拖动列表标题中<g2>名称</g2>和<g3>类型</g3>之间的分隔线。双击该分隔线可使列宽适应当前显示的名称。之后打开的每个“添加种子”窗口都会保留该宽度，直到 DDM 关闭。"
+  },
+  "dbaf933a066387ba": {
+   "source": "shadow",
+   "text": "shadow"
   },
   "dbb6b970d325294a": {
    "source": "Errors",
@@ -17542,6 +17878,10 @@
    "source": "Drag and drop",
    "text": "拖放"
   },
+  "dd41478563ad2241": {
+   "source": "progressive",
+   "text": "渐进式"
+  },
   "dd4d645dc72b0eec": {
    "source": "3. Tell your assistant",
    "text": "3. 告知助手"
@@ -17553,6 +17893,10 @@
   "dd51eccae63b71c0": {
    "source": "<g1>Categories</g1><g2>Downloads sorted by type into folders of their own, with Finished and Unfinished one click away.</g2>",
    "text": "<g1>类别</g1><g2>下载文件按类型分类到各自的文件夹中，一键查看“已完成”和“未完成”任务。</g2>"
+  },
+  "dd61fc2ad2a85605": {
+   "source": "Where DDM is found now: <x1/> (below)",
+   "text": "DDM 当前的位置：<x1/>（见下文）"
   },
   "dd626c4273adae29": {
    "source": "Runs nearly everywhere, with HTTP, BitTorrent, magnet and ed2k, and a REST API",
@@ -17942,6 +18286,10 @@
    "source": "DDM works with screen readers such as Narrator and NVDA, which hear what each control is and its state. Everything can be done from the keyboard, with the keys most Windows programs use.",
    "text": "DDM 支持 Narrator 和 NVDA 等屏幕阅读器，它们能识别每个控件及其状态。所有操作都可通过键盘完成，使用大多数 Windows 程序通用的按键。"
   },
+  "e20898b7555786f3": {
+   "source": "BitTorrent and magnet links through librqbit (TCP and uTP on one port; uTP from <x1/>, whose dispatcher lives through a receive error about one datagram); web seeds (BEP 19 <x2/>, which librqbit 9.1 doesn't read) served to it as a peer of DDM's own on 127.0.0.1 that fetches the pieces asked for by HTTP ranges (<x3/>), librqbit checking each, DDM too before it offers one (a piece a server has otherwise is no longer offered), a failing seed left alone at most a minute (<x4/>); Internet Archive items known by their files and given the Archive's web seed and trackers, a magnet's file list asked of the Archive's own torrent alongside the peers and taken when it is the same (<x5/>); what librqbit doesn't read of a magnet link, its peers, web seeds and selected files (<x6/>); trackers' scrapes over HTTP and UDP (<x7/>, through <x8/>'s client: the session's proxy and adapter)",
+   "text": "通过 librqbit 处理 BitTorrent 和磁力链接（TCP 与 uTP 共用一个端口；uTP 来自 <x1/>，其调度器在收到一个数据报的接收错误后仍会继续运行）；Web 种子（BEP 19 <x2/>，librqbit 9.1 无法读取）作为 DDM 自身在 127.0.0.1 上的一个对等节点提供给 librqbit，该节点通过 HTTP 范围请求（<x3/>）获取所请求的分片，librqbit 和 DDM 在提供分片前都会对其进行校验（服务器不再提供的分片不再提供），出错的种子最多暂停一分钟（<x4/>）；Internet Archive 条目通过其文件识别，并获得 Archive 的 Web 种子和 Tracker，磁力链接的文件列表会与对等节点一起向 Archive 自身的种子请求，若结果相同则采用（<x5/>）；librqbit 无法读取的磁力链接内容，包括其对等节点、Web 种子和所选文件（<x6/>）；通过 HTTP 和 UDP 对 Tracker 进行抓取（<x7/>，经由 <x8/> 的客户端：会话的代理和适配器）"
+  },
   "e20bcd679d413468": {
    "source": "Intended use",
    "text": "预期用途"
@@ -17985,6 +18333,10 @@
   "e2d3a15847aa0c81": {
    "source": "Point at the button: its tooltip says which of these it is, and what a click does.",
    "text": "将鼠标指向该按钮：其提示会说明是上述哪种状态，以及单击的作用。"
+  },
+  "e2d52b55d56f23cb": {
+   "source": "Run on {v1} in Chrome 158, Brave (Chromium 158) and Firefox 161, headless, each in a new profile (Edge wasn't installed on the computer that ran them). Every page gives what the lab says it should, in all three: 16 of 16.",
+   "text": "于 {v1} 在 Chrome 158、Brave（Chromium 158）和 Firefox 161 中运行，均为无界面模式，每次都使用新的配置文件（运行这些测试的电脑上未安装 Edge）。三种浏览器中，每个页面都给出了实验室预期的结果：16 项中 16 项通过。"
   },
   "e2e30d683ce66b3d": {
    "source": "<g1>Zen on Windows:</g1> Zen 1.21.15b and later have a bug of their own that keeps add-ons from reaching their helper program (<g2>zen-browser/desktop#15432</g2>), with any add-on that uses one. Until Zen fixes it, Zen 1.21.14b works.",
@@ -18061,6 +18413,10 @@
   "e4068d69914b5fb5": {
    "source": "Paste the page's address and click Look up.",
    "text": "粘贴页面地址，然后点击“查找”。"
+  },
+  "e41e7e927901086f": {
+   "source": "An HTTP Range server with a request log and fault injection, Metalink documents of its files (<x1/>), mirrors as MirrorBrain and mirrorbits serve them (<x2/>, <x3/>, <x4/>), a streaming site as people meet one (<x5/>, <x6/>: a page that answers once, pieces named and served as pictures on another host, the network gone for a while, addresses that expire), a players lab of every kind of web player, each page's media on another origin (<x7/>, <x8/>: progressive, HLS VOD and live, AES-128 behind Referer, Origin and a cookie, fMP4, DASH, MSE, frames, shadow DOM, a service worker, addresses with no extension; docs/players-checked.md), an FTP/FTPS server with its own faults, and a fake eD2k network (<x9/>, <x10/>: mdm-ed2k's own, a server and two clients with one generated file), for tests and benchmarks",
+   "text": "一个带请求日志和故障注入功能的 HTTP Range 服务器；其文件的 Metalink 文档（<x1/>）；MirrorBrain 和 mirrorbits 提供的镜像（<x2/>、<x3/>、<x4/>）；现实中常见的流媒体网站（<x5/>、<x6/>：一个只响应一次的页面，分片以图片形式由另一台主机提供，网络会中断一段时间，地址会过期）；一个播放器实验室，包含各类网页播放器，每个页面的媒体位于另一个源上（<x7/>、<x8/>：渐进式、HLS 点播与直播、AES-128 加密（依赖 Referer、Origin 和 Cookie）、fMP4、DASH、MSE、帧、Shadow DOM、Service Worker、无扩展名的地址；见 docs/players-checked.md）；一个带有自身故障的 FTP/FTPS 服务器；以及一个模拟的 eD2k 网络（<x9/>、<x10/>：mdm-ed2k 自带的，包含一台服务器和两个客户端，以及一个生成的文件），用于测试和基准测试"
   },
   "e421fce0972d9f45": {
    "source": "DDM follows your system: when Windows (or your desktop's light/dark preference on Linux and macOS) is set to dark mode, so is DDM. To keep DDM light whatever the system does, turn off <g1>View → Follow the system's dark mode</g1>. To keep it dark whatever the system does, for example on a desktop that reports no preference, turn on <g2>View → Always dark</g2>.",
@@ -18766,6 +19122,10 @@
    "source": "The numbers are the steps above: 3 the address, 4 a login if the server needs one, 5 OK.",
    "text": "数字对应上面的步骤：3 表示地址，4 表示服务器需要时输入登录信息，5 表示点击“确定”。"
   },
+  "ecc07f1ccc5be412": {
+   "source": "Players checked",
+   "text": "已测试的播放器"
+  },
   "eccf339359202e1e": {
    "source": "By default, downloads go to the Downloads folder of the computer you're using. To keep them on the stick:",
    "text": "默认情况下，下载文件会保存到您正在使用的计算机的“下载”文件夹。要将它们保存在 U 盘上，请执行以下操作："
@@ -18830,6 +19190,10 @@
    "source": "<g1>Must contain</g1>: words the title must contain, all of them, in any order. <x2/> separates alternatives (<x3/>), and <x4/> and <x5/> are wildcards. Case doesn't matter.",
    "text": "<g1>必须包含</g1>：标题必须包含的词语，且所有词语都要出现，顺序不限。<x2/>用于分隔备选项（<x3/>），<x4/>和<x5/>是通配符。不区分大小写。"
   },
+  "ed82e4757ff3a89d": {
+   "source": "Every kind of web player DDM's browser extension has to catch, built on DDM's own test server (the lab's players lab, /players/), never on a real site. Each…",
+   "text": "DDM 浏览器扩展需要捕获的各类网页播放器，均基于 DDM 自有的测试服务器（测试环境的 players lab，/players/）进行验证，而非真实网站。每项…"
+  },
   "ed96c83b616a22c9": {
    "source": "13th Gen Intel(R) Core(TM) i5-13400F, 63.8 GB RAM, Windows-11-{v1}-SP0. labserver (this repo), 127.0.0.1:8097, generated content. both at defaults: 8 connections.",
    "text": "第 13 代英特尔(R) 酷睿(TM) i5-13400F，63.8 GB 内存，Windows-11-{v1}-SP0。labserver（此仓库），127.0.0.1:8097，生成内容。两者均使用默认设置：8 个连接。"
@@ -18845,6 +19209,10 @@
   "edb259cb2820085d": {
    "source": "Peers' countries and speeds",
    "text": "显示对等方所在国家和速度"
+  },
+  "edb3bbe630d7071c": {
+   "source": "What the pages did before the fixes below. Each was measured in Chrome as it was fixed; Brave and Firefox were first run with every fix in.",
+   "text": "以下修复之前页面的表现。每项均在修复时于 Chrome 中测得；Brave 和 Firefox 则是在所有修复都已应用后首次运行。"
   },
   "edcf801a3b35a5ab": {
    "source": "Test browser integration... says whether the browser reaches DDM.",
@@ -19050,10 +19418,6 @@
    "source": "When you click a download, the extension checks DDM's Options:",
    "text": "点击下载时，扩展会检查 DDM 的选项："
   },
-  "f09d8616ab007182": {
-   "source": "The device's iroh NodeId, for reach from anywhere: <x1/> DDM's own",
-   "text": "设备的 iroh NodeId，用于在任何位置访问：<x1/> DDM 自己的"
-  },
   "f0cacf990fa7c8ae": {
    "source": "<g1>YouTube faster, and a third of the size:</g1> a quality takes the video's own file before its HLS stream. YouTube's HLS formats (its 1080p \"Premium\" among them) are two to three times the size and come as thousands of small pieces: an hour of 1080p is now about 640 MB, where it could be 2 GB, and it comes as one file over several connections.",
    "text": "<g1>YouTube 下载更快，体积只有原来的三分之一：</g1>选择画质时，优先使用视频自身的文件，而不是其 HLS 流。YouTube 的 HLS 格式（包括 1080p“Premium”）体积要大两到三倍，并且会被拆成数千个小片段。现在一小时的 1080p 视频约为 640 MB，原先可能达到 2 GB，并且会通过多个连接下载为一个文件。"
@@ -19177,6 +19541,10 @@
   "f258c0caca2dcac9": {
    "source": "Paste a video's page. Pick the quality.",
    "text": "粘贴视频页面链接，选择画质。"
+  },
+  "f25ae0eaeac9ceca": {
+   "source": "A page with several players offered only the video under the button. Its menu now offers <g1>Download all N videos</g1>: each of the page's streams is looked up and downloaded as a video, with its playlists, cookies, Referer and key, without opening a window for each.",
+   "text": "页面包含多个播放器时，按钮下方只提供视频。现在其菜单会提供 <g1>下载全部 N 个视频</g1>：页面的每个流都会被查找，并作为视频下载，同时携带其播放列表、Cookie、Referer 和密钥，无需为每个视频打开窗口。"
   },
   "f26764c71f561cf8": {
    "source": "In <g1>Address</g1>, write the address with one asterisk where the number or letter changes: <x2/>.",
@@ -19381,6 +19749,10 @@
   "f56d3b2a3638ac92": {
    "source": "A large module is a folder of files by responsibility, its top-level file the module's root: <x1/> with <x2/>, <x3/> with <x4/>. The root keeps the module's imports, what its parts share and what the rest of the program uses (re-exported, so a path such as <x5/> or <x6/> is the same as before); each part takes the root's names with <x7/>, and what one part gives the others is <x8/>. The catalog's extractor reads a folder with its root as one module (<x9/>), so a text's note says where it shows wherever its code sits.",
    "text": "较大的模块是按职责划分的文件夹，其顶层文件是模块的根：<x1/> 配 <x2/>，<x3/> 配 <x4/>。根文件保留模块的导入、各部分共用的内容，以及程序其余部分所使用的内容（已重新导出，因此 <x5/> 或 <x6/> 这样的路径与以前相同）；每个部分用 <x7/> 引入根文件的名称，而一个部分提供给其他部分的内容则用 <x8/>。目录提取器把带根文件的文件夹视为一个模块（<x9/>），所以无论代码位于何处，文本的注释都会说明它显示在哪里。"
+  },
+  "f571c6232c3e9cc7": {
+   "source": "The player in a frame of another site",
+   "text": "播放器位于其他网站的框架中"
   },
   "f59109bb190b553c": {
    "source": "<g1>Fast:</g1> every download comes in several parts at once, each over its own connection, and is re-balanced until the last byte. A connection that goes quiet is replaced within seconds, small files start at full speed, and a server that turns DDM away is asked again as a browser would.",
@@ -19838,6 +20210,10 @@
    "source": "Make your own theme",
    "text": "创建您自己的主题"
   },
+  "fb58a0e2ff9a41db": {
+   "source": "The pages",
+   "text": "页面列表"
+  },
   "fb744339b1b7f421": {
    "source": "Theme files you make or download go in DDM's themes folder. <g1>View → Theme → Open themes folder</g1> opens it (and makes it the first time). It is in DDM's data folder:",
    "text": "您创建或下载的主题文件存放在 DDM 的主题文件夹中。<g1>视图 → 主题 → 打开主题文件夹</g1>会打开它（首次打开时会创建）。它位于 DDM 的数据文件夹中："
@@ -20045,6 +20421,10 @@
   "fe14561f4d56ccfd": {
    "source": "A magnet link's peers, web seeds and selected files",
    "text": "磁力链接的对等节点、网页种子和所选文件"
+  },
+  "fe15d64c9ef44c9e": {
+   "source": "For each page, in each browser, a new browser profile that holds only DDM's extension opens it, lets its player play, points at the video, clicks DDM's button, picks the first row of its menu and presses <g1>Start Download</g1> in DDM. The table says whether the button showed, what the menu listed, whether it showed the video's length, whether the download completed, whether the file is named after the page's title and of the right type, and how long the file plays (probed; the lab's video is 16 seconds long, the other video of a page with two 12).",
+   "text": "对于每个页面，在每种浏览器中，使用一个只安装了 DDM 扩展的全新浏览器配置文件打开它，让播放器播放，指向视频，点击 DDM 的按钮，选择其菜单中的第一行，然后在 DDM 中按下<g1>开始下载</g1>。表格会显示：按钮是否出现，菜单列出了什么，是否显示了视频的时长，下载是否完成，文件是否以页面标题命名且类型正确，以及文件的播放时长（经探测；实验室的视频时长为 16 秒，同一页面的另一个视频为 12 秒）。"
   },
   "fe1e9bfa950043a0": {
    "source": "File Properties: change the address or the folder of a download.",

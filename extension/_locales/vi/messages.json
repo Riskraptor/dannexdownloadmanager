@@ -56,6 +56,15 @@
   "status_not_installed": {
     "message": "Dannex Download Manager chưa được cài đặt"
   },
+  "status_android": {
+    "message": "Dannex Download Manager chạy trên Windows, Linux và macOS"
+  },
+  "page_lead_android": {
+    "message": "Trên điện thoại, hãy dùng Dannex for Android."
+  },
+  "android_get": {
+    "message": "Tải Dannex for Android"
+  },
   "status_installed": {
     "message": "Dannex Download Manager đã được cài đặt"
   },
@@ -155,6 +164,24 @@
   "video_whole_list": {
     "message": "Toàn bộ danh sách phát…"
   },
+  "video_all": {
+    "message": "Tải xuống tất cả $count$ video",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "video_all_sent": {
+    "message": "Đã gửi $count$ video đến DDM",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
   "video_no_choices": {
     "message": "Không có video nào để tải xuống ở đây"
   },
@@ -223,6 +250,107 @@
   },
   "video_pick_gone": {
     "message": "Chất lượng đó không có sẵn: hãy chọn chất lượng khác"
+  },
+  "video_kind_quality": {
+    "message": "Tệp $type$, chất lượng $quality$",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "MP4"
+      },
+      "quality": {
+        "content": "$2",
+        "example": "1080p"
+      }
+    }
+  },
+  "video_kind_audio": {
+    "message": "Tệp $type$, âm thanh gốc",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "M4A"
+      }
+    }
+  },
+  "video_kind_vbr": {
+    "message": "Tệp $type$, tốc độ bit thay đổi",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "MP3"
+      }
+    }
+  },
+  "video_kind_rate": {
+    "message": "Tệp $type$, $kbps$ kbps",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "MP3"
+      },
+      "kbps": {
+        "content": "$2",
+        "example": "320"
+      }
+    }
+  },
+  "video_kind_file": {
+    "message": "Tệp $type$",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "OPUS"
+      }
+    }
+  },
+  "video_kind_length": {
+    "message": "Tệp $type$, $length$",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "TS"
+      },
+      "length": {
+        "content": "$2",
+        "example": "42 min 37 sec"
+      }
+    }
+  },
+  "video_length_hm": {
+    "message": "$hours$ giờ $minutes$ phút",
+    "placeholders": {
+      "hours": {
+        "content": "$1",
+        "example": "1"
+      },
+      "minutes": {
+        "content": "$2",
+        "example": "05"
+      }
+    }
+  },
+  "video_length_ms": {
+    "message": "$minutes$ phút $seconds$ giây",
+    "placeholders": {
+      "minutes": {
+        "content": "$1",
+        "example": "42"
+      },
+      "seconds": {
+        "content": "$2",
+        "example": "37"
+      }
+    }
+  },
+  "video_length_s": {
+    "message": "$seconds$ giây",
+    "placeholders": {
+      "seconds": {
+        "content": "$1",
+        "example": "45"
+      }
+    }
   },
   "popup_send_to": {
     "message": "Gửi tải xuống đến"

@@ -56,6 +56,15 @@
   "status_not_installed": {
     "message": "Dannex Download Manager tidak dipasang"
   },
+  "status_android": {
+    "message": "Dannex Download Manager berjalan pada Windows, Linux dan macOS"
+  },
+  "page_lead_android": {
+    "message": "Pada telefon anda, gunakan Dannex for Android."
+  },
+  "android_get": {
+    "message": "Dapatkan Dannex for Android"
+  },
   "status_installed": {
     "message": "Dannex Download Manager telah dipasang"
   },
@@ -155,6 +164,24 @@
   "video_whole_list": {
     "message": "Seluruh senarai main…"
   },
+  "video_all": {
+    "message": "Muat turun semua $count$ video",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "video_all_sent": {
+    "message": "$count$ video dihantar ke DDM",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
   "video_no_choices": {
     "message": "Tiada video untuk dimuat turun di sini"
   },
@@ -223,6 +250,107 @@
   },
   "video_pick_gone": {
     "message": "Kualiti itu tidak tersedia: pilih yang lain"
+  },
+  "video_kind_quality": {
+    "message": "Fail $type$, kualiti $quality$",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "MP4"
+      },
+      "quality": {
+        "content": "$2",
+        "example": "1080p"
+      }
+    }
+  },
+  "video_kind_audio": {
+    "message": "Fail $type$, audio asal",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "M4A"
+      }
+    }
+  },
+  "video_kind_vbr": {
+    "message": "Fail $type$, kadar bit boleh ubah",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "MP3"
+      }
+    }
+  },
+  "video_kind_rate": {
+    "message": "Fail $type$, $kbps$ kbps",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "MP3"
+      },
+      "kbps": {
+        "content": "$2",
+        "example": "320"
+      }
+    }
+  },
+  "video_kind_file": {
+    "message": "Fail $type$",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "OPUS"
+      }
+    }
+  },
+  "video_kind_length": {
+    "message": "Fail $type$, $length$",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "TS"
+      },
+      "length": {
+        "content": "$2",
+        "example": "42 min 37 sec"
+      }
+    }
+  },
+  "video_length_hm": {
+    "message": "$hours$ j $minutes$ min",
+    "placeholders": {
+      "hours": {
+        "content": "$1",
+        "example": "1"
+      },
+      "minutes": {
+        "content": "$2",
+        "example": "05"
+      }
+    }
+  },
+  "video_length_ms": {
+    "message": "$minutes$ min $seconds$ s",
+    "placeholders": {
+      "minutes": {
+        "content": "$1",
+        "example": "42"
+      },
+      "seconds": {
+        "content": "$2",
+        "example": "37"
+      }
+    }
+  },
+  "video_length_s": {
+    "message": "$seconds$ s",
+    "placeholders": {
+      "seconds": {
+        "content": "$1",
+        "example": "45"
+      }
+    }
   },
   "popup_send_to": {
     "message": "Hantar muat turun ke"

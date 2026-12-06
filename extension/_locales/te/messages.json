@@ -56,6 +56,15 @@
   "status_not_installed": {
     "message": "Dannex Download Manager ఇన్స్టాల్ చేయబడలేదు"
   },
+  "status_android": {
+    "message": "Dannex Download Manager Windows, Linux మరియు macOS పై నడుస్తుంది"
+  },
+  "page_lead_android": {
+    "message": "మీ ఫోన్‌లో Dannex for Android ను ఉపయోగించండి."
+  },
+  "android_get": {
+    "message": "Dannex for Android పొందండి"
+  },
   "status_installed": {
     "message": "Dannex Download Manager ఇన్స్టాల్ చేయబడింది"
   },
@@ -155,6 +164,24 @@
   "video_whole_list": {
     "message": "మొత్తం ప్లేలిస్ట్…"
   },
+  "video_all": {
+    "message": "అన్ని $count$ వీడియోలను డౌన్‌లోడ్ చేయండి",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "video_all_sent": {
+    "message": "$count$ వీడియోలు DDM కు పంపబడ్డాయి",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
   "video_no_choices": {
     "message": "ఇక్కడ డౌన్‌లోడ్ చేయడానికి వీడియో లేదు"
   },
@@ -223,6 +250,107 @@
   },
   "video_pick_gone": {
     "message": "ఆ నాణ్యత అందుబాటులో లేదు: మరొకటి ఎంచుకోండి"
+  },
+  "video_kind_quality": {
+    "message": "$type$ ఫైల్, నాణ్యత $quality$",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "MP4"
+      },
+      "quality": {
+        "content": "$2",
+        "example": "1080p"
+      }
+    }
+  },
+  "video_kind_audio": {
+    "message": "$type$ ఫైల్, అసలు ఆడియో",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "M4A"
+      }
+    }
+  },
+  "video_kind_vbr": {
+    "message": "$type$ ఫైల్, వేరియబుల్ బిట్‌రేట్",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "MP3"
+      }
+    }
+  },
+  "video_kind_rate": {
+    "message": "$type$ ఫైల్, $kbps$ kbps",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "MP3"
+      },
+      "kbps": {
+        "content": "$2",
+        "example": "320"
+      }
+    }
+  },
+  "video_kind_file": {
+    "message": "$type$ ఫైల్",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "OPUS"
+      }
+    }
+  },
+  "video_kind_length": {
+    "message": "$type$ ఫైల్, $length$",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "TS"
+      },
+      "length": {
+        "content": "$2",
+        "example": "42 min 37 sec"
+      }
+    }
+  },
+  "video_length_hm": {
+    "message": "$hours$ గం $minutes$ని",
+    "placeholders": {
+      "hours": {
+        "content": "$1",
+        "example": "1"
+      },
+      "minutes": {
+        "content": "$2",
+        "example": "05"
+      }
+    }
+  },
+  "video_length_ms": {
+    "message": "$minutes$ ని $seconds$ సె",
+    "placeholders": {
+      "minutes": {
+        "content": "$1",
+        "example": "42"
+      },
+      "seconds": {
+        "content": "$2",
+        "example": "37"
+      }
+    }
+  },
+  "video_length_s": {
+    "message": "$seconds$ సె",
+    "placeholders": {
+      "seconds": {
+        "content": "$1",
+        "example": "45"
+      }
+    }
   },
   "popup_send_to": {
     "message": "డౌన్‌లోడ్‌లను దీనికి పంపండి"

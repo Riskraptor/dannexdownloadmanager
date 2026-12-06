@@ -10,10 +10,6 @@
    "source": "Add an eD2k download",
    "text": "eD2k-Download hinzufügen"
   },
-  "00121f78836c2fa5": {
-   "source": "Download every photo and video in a post: several into a folder named after the post inside <x1/>, one into <x2/> itself, each named after the post (\"author - words (2 of 5)\"). <x3/> is the quality of its videos, as for <x4/> (up to 1080p by default); <x5/> as for <x6/>.",
-   "text": "Lädt jedes Foto und Video eines Beitrags herunter. Mehrere landen in einem Ordner, der nach dem Beitrag benannt ist, innerhalb von <x1/>. Ein einzelnes landet direkt in <x2/>. Jede Datei wird nach dem Beitrag benannt (\"Autor - Text (2 von 5)\"). <x3/> ist die Qualität der Videos, wie bei <x4/> (standardmäßig bis 1080p). <x5/> wie bei <x6/>."
-  },
   "0014a3bf18679290": {
    "source": "The first time, Windows may ask whether to let DDM communicate on networks: allow it on private networks, or the phone can't reach DDM.",
    "text": "Beim ersten Mal fragt Windows möglicherweise, ob DDM in Netzwerken kommunizieren darf: Erlauben Sie es in privaten Netzwerken, sonst kann das Telefon DDM nicht erreichen."
@@ -106,6 +102,10 @@
    "source": "<g1>Dannex Download Manager stopped responding</g1>: its window didn't answer for 8 seconds. DDM is still running, frozen. <g2>End and restart DDM</g2> closes the frozen copy and starts a new one. If DDM answers again by itself, the window says so.",
    "text": "<g1>Dannex Download Manager reagiert nicht mehr</g1>: Das Fenster hat 8 Sekunden lang nicht geantwortet. DDM läuft noch, ist aber eingefroren. <g2>DDM beenden und neu starten</g2> schließt die eingefrorene Kopie und startet eine neue. Wenn DDM von selbst wieder antwortet, wird dies im Fenster angezeigt."
   },
+  "00f7b2092b1f42be": {
+   "source": "What its player does",
+   "text": "Was der Player tut"
+  },
   "0101e95bc6b6502c": {
    "source": "Hold <g1>Ctrl+Alt</g1> while clicking a link to have DDM download it whatever its type, as <g2>Download with DDM</g2> in the right-click menu does: a page, a picture, a file type Options leave to the browser. Neither the page nor the browser does anything else with that click (no tab opens).",
    "text": "Halten Sie <g1>Strg+Alt</g1> gedrückt, während Sie auf einen Link klicken, damit DDM ihn unabhängig von seinem Typ herunterlädt, so wie <g2>Mit DDM herunterladen</g2> im Kontextmenü: eine Seite, ein Bild, ein Dateityp, den die Optionen dem Browser überlassen. Weder die Seite noch der Browser tut mit diesem Klick etwas anderes (es öffnet sich kein Tab)."
@@ -157,6 +157,10 @@
   "01bcaeaab78b066e": {
    "source": "A page address that points at one video inside a playlist or a mix (for example <x1/>) downloads that one video, never the whole list.",
    "text": "Eine Seitenadresse, die auf ein Video in einer Wiedergabeliste oder einem Mix verweist (zum Beispiel <x1/>), lädt nur dieses eine Video herunter, nicht die gesamte Liste."
+  },
+  "01c05953b60c59ef": {
+   "source": "Length shown",
+   "text": "Angezeigte Länge"
   },
   "01c4c1faa63db5e5": {
    "source": "Add it to the main download queue without starting it.",
@@ -782,6 +786,10 @@
    "source": "Private windows",
    "text": "Private Fenster"
   },
+  "09a5b0f4f2ec2d86": {
+   "source": "hls, owner, native",
+   "text": "hls, owner, nativ"
+  },
   "09bf1f8d90bf7ffd": {
    "source": "A <g1>queue</g1> is a list of downloads that run in order, a few at a time. The <g2>Scheduler</g2> starts and stops queues by the clock, and decides what happens when a queue is done.",
    "text": "Eine <g1>Warteschlange</g1> ist eine Liste von Downloads, die der Reihe nach und in kleinen Gruppen ausgeführt werden. Der <g2>Zeitplaner</g2> startet und stoppt Warteschlangen zu festgelegten Zeiten und legt fest, was passiert, wenn eine Warteschlange abgearbeitet ist."
@@ -925,6 +933,10 @@
   "0bb0e3dc72ae2345": {
    "source": "Before you start",
    "text": "Bevor Sie beginnen"
+  },
+  "0bcc4d2dd8a7e32f": {
+   "source": "2 of 2 complete (Harbor Lights two players - Players Lab (1).ts, 16.0 s; Harbor Lights two players - Players Lab (2).mp4, 12.1 s)",
+   "text": "2 von 2 vollständig (Harbor Lights two players - Players Lab (1).ts, 16,0 s; Harbor Lights two players - Players Lab (2).mp4, 12,1 s)"
   },
   "0bef20029f1cd2b3": {
    "source": "In colour; the tooltip says to update DDM",
@@ -1310,6 +1322,14 @@
    "source": "High contrast",
    "text": "Hoher Kontrast"
   },
+  "10673fdc261b9428": {
+   "source": "A 2×2 player and a hidden one: no button over a player nobody sees",
+   "text": "Ein 2×2-Player und ein versteckter: Keine Schaltfläche über einem Player, den niemand sieht"
+  },
+  "1068f8babe75848d": {
+   "source": "No button found: the test's pointer never reached a frame of another site, which Firefox runs in another process (a limit of the test's driver, not of the button: the system's mouse does reach it). The test now points in that frame itself",
+   "text": "Keine Schaltfläche gefunden: Der Zeiger des Tests erreichte nie einen Frame einer anderen Website, den Firefox in einem eigenen Prozess ausführt. Das war eine Grenze des Testtreibers, nicht der Schaltfläche, denn die Maus des Systems erreicht sie. Der Test zielt nun direkt in diesen Frame."
+  },
   "106b31b5a3b2042f": {
    "source": "Run Dannex Download Manager on a home server or a NAS (Docker, Unraid, any Linux machine) without a window, and send it downloads from your phone or your browser: the server downloads them into its own folders, such as a network share.",
    "text": "Führen Sie Dannex Download Manager auf einem Heimserver oder einem NAS (Docker, Unraid, jeder Linux-Rechner) ohne Fenster aus und senden Sie ihm Downloads von Ihrem Telefon oder Browser: Der Server lädt sie in seine eigenen Ordner, z. B. eine Netzwerkfreigabe."
@@ -1613,6 +1633,10 @@
   "148aecda526cf657": {
    "source": "Or choose <g1>Tasks → Download video from a page...</g1>, paste the address into <g2>Page address</g2> and click <g3>Look up</g3>.",
    "text": "Oder wählen Sie <g1>Aufgaben → Video von einer Seite herunterladen...</g1>, fügen Sie die Adresse in <g2>Seitenadresse</g2> ein und klicken Sie auf <g3>Suchen</g3>."
+  },
+  "1493cafd29722e56": {
+   "source": "dash",
+   "text": "dash"
   },
   "149a75f25c933c66": {
    "source": "The Dannex Download Manager extension for Chrome, Edge, Brave, Opera, Vivaldi and Firefox: downloads you click go to DDM with their cookies.",
@@ -1929,6 +1953,10 @@
   "18ea0e46702adbb8": {
    "source": "A torrent comes from other people's computers, not from one website. That changes what you can trust and what others can see. This page says plainly what DDM does and what it doesn't. The switches it mentions are in <g1>Tasks → Torrent settings...</g1>.",
    "text": "Ein Torrent stammt von den Computern anderer Personen, nicht von einer Website. Das ändert, wem Sie vertrauen können und was andere sehen können. Diese Seite erklärt klar, was DDM tut und was nicht. Die erwähnten Schalter finden Sie unter <g1>Aufgaben → Torrent-Einstellungen...</g1>."
+  },
+  "18fa100d722ea642": {
+   "source": "The browser's own HLS player (<x1/>; the page's script where the browser has none), at an address with no extension, served as a plain file",
+   "text": "Der eigene HLS-Player des Browsers (<x1/>; das Skript der Seite, wo der Browser keinen hat), unter einer Adresse ohne Dateiendung als einfache Datei ausgeliefert"
   },
   "18ff2db89baff2fb": {
    "source": "(a stream the browser loaded, read and downloaded by DDM itself)",
@@ -2622,6 +2650,10 @@
    "source": "<g1>For Chromium browsers, by hand <x2/></g1><g3>Unzip, then Load unpacked on the browser's extensions page, with Developer mode on.</g3>",
    "text": "<g1>Für Chromium-Browser, von Hand <x2/></g1><g3>Entpacken, dann auf der Erweiterungsseite des Browsers bei aktiviertem Entwicklermodus „Entpackte Erweiterung laden“ wählen.</g3>"
   },
+  "216eae12c95fa610": {
+   "source": "Everyone who sent a pull request, opened an issue or commented on GitHub since version <x1/>.",
+   "text": "Allen, die seit Version <x1/> einen Pull Request eingereicht, ein Issue eröffnet oder auf GitHub kommentiert haben."
+  },
   "2171be975f40efe2": {
    "source": "<g1>Moving from IDM</g1><g2>Your IDM list comes over in one file, each download with its address, referrer and cookies.</g2>",
    "text": "<g1>Umzug von IDM</g1><g2>Ihre IDM-Liste wird in einer Datei übernommen, jeder Download mit seiner Adresse, Referrer und Cookies.</g2>"
@@ -2954,10 +2986,6 @@
    "source": "<g1>Link grabber</g1> is one plain list, as in IDM: each file under its real name and size, looked up as it arrives. Only a split archive's parts are grouped; web pages, broken links and duplicates are left unticked.",
    "text": "Der <g1>Link-Grabber</g1> ist eine schlichte Liste wie bei IDM: Jede Datei erscheint unter ihrem echten Namen und ihrer Größe, die beim Eintreffen geprüft werden. Nur die Teile eines geteilten Archivs werden gruppiert; Webseiten, defekte Links und Duplikate bleiben unangekreuzt."
   },
-  "2579dd2436d20e95": {
-   "source": "BitTorrent and magnet links through librqbit (TCP and uTP on one port); web seeds (BEP 19 <x1/>, which librqbit 9.1 doesn't read) served to it as a peer of DDM's own on 127.0.0.1 that fetches the pieces asked for by HTTP ranges, librqbit checking each (<x2/>); what librqbit doesn't read of a magnet link, its peers, web seeds and selected files (<x3/>); trackers' scrapes over HTTP and UDP (<x4/>, through <x5/>'s client: the session's proxy and adapter)",
-   "text": "BitTorrent und Magnet-Links über librqbit (TCP und uTP auf einem Port). Web-Seeds (BEP 19 <x1/>, das librqbit 9.1 nicht liest) werden ihm als Peer von DDM selbst auf 127.0.0.1 bereitgestellt. Dieser holt die angeforderten Teile über HTTP-Bereiche, librqbit prüft jedes Teil (<x2/>). Was librqbit an einem Magnet-Link nicht liest, also Peers, Web-Seeds und ausgewählte Dateien, wird ergänzt (<x3/>). Tracker-Abfragen (Scrapes) laufen über HTTP und UDP (<x4/>, über den Client von <x5/>: Proxy und Adapter der Sitzung)."
-  },
   "257acee667e62714": {
    "source": "Which sites",
    "text": "Welche Websites"
@@ -2969,6 +2997,10 @@
   "258b3fe2653f7ccb": {
    "source": "The top branches show how many downloads they hold. <g1>View → Hide categories</g1> gives the list the whole window.",
    "text": "Die oberen Zweige zeigen an, wie viele Downloads sie enthalten. <g1>Ansicht → Kategorien ausblenden</g1> gibt der Liste das gesamte Fenster."
+  },
+  "2594323d72150d2d": {
+   "source": "No length in the menu, and each quality's playlist counted as a video of its own: the lab's server, as many CDNs do, lets any site read the playlists, and refuses a read that carries cookies",
+   "text": "Im Menü stand keine Länge, und die Playlist jeder Qualitätsstufe wurde als eigenes Video gezählt. Der Server des Labors lässt, wie viele CDNs, jede Website die Playlists lesen, verweigert aber einen Zugriff mit Cookies."
   },
   "259b061fde6fe554": {
    "source": "File Properties: the file's name, address, folder, size, status and description",
@@ -3258,10 +3290,6 @@
    "source": "Queued #12",
    "text": "In Warteschlange, Platz 12"
   },
-  "2915ea6994fe327f": {
-   "source": "The results, 50 a page from page 1: each torrent's <x1/>, <x2/>, <x3/>, <x4/>, <x5/>, <x6/> and <x7/> (null when not known), <x8/> and <x9/> (Unix seconds), <x10/>; with <x11/>, <x12/>, <x13/> (the index's torrents) and <x14/>. <x15/> as typed in the Search view (<x16/>, <x17/>; a magnet link or a hash asks for that torrent alone). <x18/>: <x19/>, <x20/>, <x21/>, <x22/>, <x23/>, <x24/>, <x25/>. <x26/>, <x27/>: bytes. <x28/>: <x29/> (the default), <x30/>, <x31/>, <x32/>, <x33/>, each in its natural order; <x34/> turns it around.",
-   "text": "Die Ergebnisse, 50 pro Seite ab Seite 1: je Torrent dessen <x1/>, <x2/>, <x3/>, <x4/>, <x5/>, <x6/> und <x7/> (null, wenn unbekannt), <x8/> und <x9/> (Unix-Sekunden), <x10/>; mit <x11/>, <x12/>, <x13/> (die Torrents des Index) und <x14/>. <x15/> wie in der Ansicht Suche eingegeben (<x16/>, <x17/>; ein Magnet-Link oder ein Hash fragt nur diesen Torrent ab). <x18/>: <x19/>, <x20/>, <x21/>, <x22/>, <x23/>, <x24/>, <x25/>. <x26/>, <x27/>: Bytes. <x28/>: <x29/> (der Standard), <x30/>, <x31/>, <x32/>, <x33/>, jeweils in ihrer natürlichen Reihenfolge; <x34/> kehrt sie um."
-  },
   "292621fe40d7beca": {
    "source": "Every video starts ticked. Untick the ones you don't want, or use <g1>Select all</g1> and <g2>Select none</g2>. Private and deleted videos are greyed out and can't be ticked.",
    "text": "Jedes Video ist zunächst ausgewählt. Entfernen Sie die Häkchen bei den Videos, die Sie nicht möchten, oder verwenden Sie <g1>Alle auswählen</g1> und <g2>Nichts auswählen</g2>. Private und gelöschte Videos sind ausgegraut und können nicht ausgewählt werden."
@@ -3293,6 +3321,10 @@
   "29bcd05770e357d4": {
    "source": "In colour, no badge; the tooltip: <g1>Dannex Download Manager is on. Click to turn it off.</g1>",
    "text": "In Farbe, ohne Markierung; die Quickinfo: <g1>Dannex Download Manager ist an. Klicken Sie, um es auszuschalten.</g1>"
+  },
+  "29bfcf774262d133": {
+   "source": "Some torrents also name web servers that have their files (a <x1/>, \"web seeds\"): the Internet Archive's torrents, many Linux distributions' and game patches'. DDM downloads from them too, alongside the peers, and a torrent with no peer at all still comes whole from its web seeds. Each web seed shows in the <g2>Peers</g2> tab as a peer on your own computer (<x3/>), and its pieces are checked like any peer's: a server with a damaged copy can't spoil the file. A piece a server has otherwise (its file changed since the torrent was made) is no longer asked of it, so the rest comes at full speed. A server that fails is left alone for a while (at most a minute, so one that works again is soon back; a server that sent pieces before it failed is asked again after 2 seconds) while the torrent's next one is asked. Web seeds need <g4>Accept incoming connections</g4> in <g5>Torrent settings</g5> (on unless you turned it off) and aren't used through a SOCKS5 proxy. A web seed on your computer or your local network is never contacted, as for trackers. A magnet link's web seeds (<x6/>) are used the same way once its file list has come. Not supported: the older Hoffman-style <x7/> (BEP 17).",
+   "text": "Einige Torrents nennen auch Webserver, die ihre Dateien bereitstellen (eine <x1/>, sogenannte „Web Seeds“): die Torrents des Internet Archive sowie viele Linux-Distributionen und Spielepatches. DDM lädt auch von diesen Servern, zusammen mit den Peers. Ein Torrent ganz ohne Peer wird trotzdem vollständig von seinen Web Seeds geladen. Jeder Web Seed erscheint auf dem Reiter <g2>Peers</g2> als Peer auf Ihrem eigenen Computer (<x3/>). Seine Teile werden wie die jedes anderen Peers überprüft, sodass ein Server mit einer beschädigten Kopie die Datei nicht verderben kann. Ein Teil, den ein Server ohnehin hat (weil sich seine Datei seit der Erstellung des Torrents geändert hat), wird nicht mehr von ihm angefordert, sodass der Rest mit voller Geschwindigkeit kommt. Ein Server, der ausfällt, wird eine Weile in Ruhe gelassen (höchstens eine Minute, damit ein wieder funktionierender Server bald wieder genutzt wird; ein Server, der Teile sendete, bevor er ausfiel, wird nach 2 Sekunden erneut angefragt), während der nächste Web Seed des Torrents angefragt wird. Web Seeds benötigen <g4>Eingehende Verbindungen akzeptieren</g4> in den <g5>Torrent-Einstellungen</g5> (standardmäßig aktiviert, sofern Sie es nicht deaktiviert haben) und werden nicht über einen SOCKS5-Proxy verwendet. Ein Web Seed auf Ihrem Computer oder in Ihrem lokalen Netzwerk wird, wie bei Trackern, nie kontaktiert. Die Web Seeds eines Magnet-Links (<x6/>) werden auf die gleiche Weise verwendet, sobald dessen Dateiliste vorliegt. Nicht unterstützt wird die ältere Hoffman-Variante <x7/> (BEP 17)."
   },
   "29c1227b767a4505": {
    "source": "The eD2k network has no address book of its own: DDM asks an eD2k server which computers have the file. DDM comes with no servers, because servers come and go and some are run by people you may not want to trust. Add a server you trust in <g1>Options → eD2k</g1>:",
@@ -3502,6 +3534,10 @@
    "source": "In your browser, right-click the link to the file and choose <g1>Copy link</g1>.",
    "text": "Klicken Sie in Ihrem Browser mit der rechten Maustaste auf den Link zur Datei und wählen Sie <g1>Link kopieren</g1>."
   },
+  "2c7b999f283c2a63": {
+   "source": "Two players on one page (TS, 16 s, and fMP4, 12 s); the second one is clicked",
+   "text": "Zwei Player auf einer Seite (TS, 16 s, und fMP4, 12 s); der zweite wird angeklickt"
+  },
   "2c8960ad3757fc4f": {
    "source": "The video window listing a video's qualities with their sizes",
    "text": "Das Videofenster listet die Qualitäten eines Videos mit ihren Größen auf"
@@ -3521,10 +3557,6 @@
   "2cb242c75b5117f9": {
    "source": "A channel is listed 50 videos at a time, newest first. <g1>Load more</g1> lists the next 50.",
    "text": "Ein Kanal wird in Gruppen von jeweils 50 Videos aufgelistet, die neuesten zuerst. <g1>Mehr laden</g1> listet die nächsten 50 auf."
-  },
-  "2cc25a235c31b550": {
-   "source": "setup.exe · Windows 10 and 11, 64-bit",
-   "text": "setup.exe · Windows 10 und 11, 64-Bit"
   },
   "2ccabd29fb52964d": {
    "source": "The extension keeps one port to the host for as long as the browser keeps its background (<x1/>, <x2/>; Chromium keeps its service worker running while a native port is open), and the host keeps one line to the app (<x3/>, opened by a request with <x4/>; <x5/> and <x6/>). Each message carries an <x7/> that its answer brings back, so many are in flight at once and a hand-off waiting for DDM to start holds up nothing else. The app also says things by itself: Options' rules when they change (<x8/>, from <x9/>), a look-up that moved on (the quality menu's progress question is answered then instead of asking the app every 25 ms), DDM quitting (<x10/>: the host ends, the extension sends what wasn't answered again on a new port, and otherwise opens one at its next message, never meanwhile: DDM's setup may be replacing the host's program); and it asks a browser for its cookies for an address (<x11/>: Refresh download address tries the download's own link with them first, for a sign-in that ran out mid-download). A port the host dropped is opened again after a second, twice as long each time it drops again soon, up to a minute; a host without an app for 5 s ends, as a host for each message did, and the next message starts another. Older parts keep working: the host answers a message without an <x12/> by itself, as it always has (an older extension); an extension whose first message comes back without its <x13/> (an older host) sends each message by itself (<x14/>), as Safari always does; and a host whose app answers the line's opening with <x15/> (an older app) opens a connection per command and reads Options from the saved settings when the file changes.",
@@ -3569,6 +3601,10 @@
   "2d5327b4ff6eaaac": {
    "source": "While it works, the window shows its steps (<g1>Download</g1>, <g2>Check</g2>, <g3>Install</g3>, <g4>Restart</g4>) and the download's progress, speed and time left. A download the network cuts off is tried again by itself and goes on from where it stopped. Downloads running at that moment pause for the update and continue once DDM has restarted.",
    "text": "Während es arbeitet, zeigt das Fenster seine Schritte (<g1>Herunterladen</g1>, <g2>Prüfung</g2>, <g3>Installieren</g3>, <g4>Neu starten</g4>) sowie Fortschritt, Geschwindigkeit und Restzeit des Downloads. Ein vom Netzwerk unterbrochener Download wird von selbst erneut versucht und dort fortgesetzt, wo er aufgehört hat. Downloads, die in diesem Moment laufen, pausieren für das Update und werden fortgesetzt, sobald DDM neu gestartet ist."
+  },
+  "2d536faf279ac49d": {
+   "source": "The stream fetched through the page's service worker",
+   "text": "Der Stream, der über den Service Worker der Seite abgerufen wird"
   },
   "2d585e851580f619": {
    "source": "Xtreme Download Manager",
@@ -3878,6 +3914,10 @@
    "source": "A window's headline (Tahoma Bold): the browser extension's, the helpers'",
    "text": "Fensterüberschrift (Tahoma Bold): der Browsererweiterung, der Helfer"
   },
+  "311c20152b97b4fe": {
+   "source": "Named after the title",
+   "text": "Nach dem Titel benannt"
+  },
   "3131a1c7b69ee01f": {
    "source": "The app for your phone: <g1>how to install it and pair your computer</g1>.",
    "text": "Die App für Ihr Telefon: <g1>So installieren Sie sie und koppeln Ihren Computer</g1>."
@@ -3974,6 +4014,10 @@
    "source": "Minimize sends windows to the tray as well",
    "text": "Minimieren sendet Fenster ebenfalls in den Infobereich"
   },
+  "329bb44440bf5ec4": {
+   "source": "A stream of one MPEG-TS video with no qualities to choose from is listed twice: as the <g1>TS</g1> it is and as an <g2>MP4</g2> (the same pieces put in an MP4 once downloaded, nothing encoded again). Both rows are downloaded and probed. On a page that loaded two streams (two players, or one player that swapped its stream), the menu also offers <g3>Download all 2 videos</g3>: it is clicked, and both downloads must complete with no window opening, named after the page's title (numbered as DDM numbers a name already taken, \"(1)\"), each as long as its video.",
+   "text": "Ein Stream aus einem MPEG-TS-Video ohne auswählbare Qualitäten wird zweimal aufgelistet: als <g1>TS</g1>, wie er ist, und als <g2>MP4</g2> (dieselben Teile, nach dem Download einmal in eine MP4-Datei verpackt, ohne erneut kodiert zu werden). Beide Zeilen werden heruntergeladen und geprüft. Auf einer Seite, die zwei Streams geladen hat (zwei Player oder ein Player, der seinen Stream gewechselt hat), bietet das Menü außerdem <g3>Alle 2 Videos herunterladen</g3> an: Es wird angeklickt, und beide Downloads müssen ohne sich öffnendes Fenster abgeschlossen werden, nach dem Titel der Seite benannt (nummeriert, wie DDM einen bereits vergebenen Namen nummeriert, „(1)“), jeweils so lang wie ihr Video."
+  },
   "32d0d7e0df67e8c3": {
    "source": "Options on its General page: start with the system, the clipboard, browser integration and the browsers DDM takes downloads from",
    "text": "Optionen auf der Seite „Allgemein“: Start mit dem System, der Zwischenablage, Browser-Integration und den Browsern, von denen DDM Downloads übernimmt"
@@ -3985,6 +4029,10 @@
   "32dd81974fde3100": {
    "source": "Select part of a page and right-click it for <g1>Download selected links with DDM</g1>, or right-click the page for <g2>Download all links with DDM</g2>: the links open in <g3><g4>Link grabber</g4></g3>, one list with each file's real name and size, where you tick the ones you want. Right-click the page for <g5>Download all images with DDM</g5> (each picture at the largest size the page offers) or <g6>Download all videos and audio with DDM</g6> (the page's players and links to such files, and the files its players played): they open in Link grabber the same way.",
    "text": "Markieren Sie einen Teil einer Seite und klicken Sie mit der rechten Maustaste darauf für <g1>Ausgewählte Links mit DDM herunterladen</g1>, oder klicken Sie mit der rechten Maustaste auf die Seite für <g2>Alle Links mit DDM herunterladen</g2>: Die Links öffnen sich im <g3><g4>Link-Grabber</g4></g3>, in einer Liste mit dem echten Namen und der Größe jeder Datei, in der Sie die gewünschten ankreuzen. Klicken Sie mit der rechten Maustaste auf die Seite für <g5>Alle Bilder mit DDM herunterladen</g5> (jedes Bild in der größten Größe, die die Seite anbietet) oder <g6>Alle Videos und Audiodateien mit DDM herunterladen</g6> (die Player der Seite und Links auf solche Dateien sowie die Dateien, die ihre Player abgespielt haben): Sie öffnen sich auf die gleiche Weise im Link-Grabber."
+  },
+  "32e23e3e834ae628": {
+   "source": "cmaf",
+   "text": "cmaf"
   },
   "32f14485d1ddd340": {
    "source": "Torrents and your security — Dannex Download Manager help",
@@ -4002,6 +4050,10 @@
    "source": "It stays out of the way: it shows while you point at a video (or the player has the keyboard's focus; <g1>Tab</g1> then moves to the button), fades when the pointer rests, and leaves out small videos and short muted loops (animated pictures, backgrounds). It's ready from the moment the page starts, without waiting for the rest of it to load; once a player is seen loading a stream, that frame's largest video gets it from 128 × 72 pixels. A video that starts playing with at least half of it in view (a feed's video playing by itself, a page's own player) gets it too, half transparent, until you point at it; it goes once that video stops or leaves the view, and the next one playing takes it. The video you point at keeps it. In fullscreen it follows the video when the player allows it. On copy-protected media (DRM) it says <g2>Protected</g2>, and its click says that it can't be saved.",
    "text": "Die Schaltfläche stört nicht: Sie erscheint, wenn Sie mit der Maus auf ein Video zeigen (oder der Player den Tastaturfokus hat; dann wechselt <g1>Tab</g1> zur Schaltfläche). Sie blendet aus, wenn der Mauszeiger ruht, und fehlt bei kleinen Videos und kurzen stummen Schleifen (animierte Bilder, Hintergründe). Sie ist bereit, sobald die Seite beginnt, ohne auf das Laden des restlichen Inhalts zu warten. Sobald ein Player beim Laden eines Streams beobachtet wird, erhält das größte Video dieses Frames die Schaltfläche ab 128 × 72 Pixel. Ein Video, das mit mindestens der Hälfte im Bild zu spielen beginnt (ein Video im Feed, das von selbst läuft, oder der eigene Player einer Seite), erhält sie ebenfalls, halb transparent, bis Sie mit der Maus darauf zeigen. Sie verschwindet, wenn dieses Video stoppt oder das Bild verlässt, und das nächste spielende Video übernimmt sie. Das Video, auf das Sie zeigen, behält sie. Im Vollbildmodus folgt sie dem Video, wenn der Player das zulässt. Bei kopiergeschützten Medien (DRM) steht dort <g2>Geschützt</g2>, und der Klick darauf meldet, dass das Video nicht gespeichert werden kann."
   },
+  "33532e9d38139b5c": {
+   "source": "frame",
+   "text": "Frame"
+  },
   "336d90cdead9909e": {
    "source": "Delete the selected downloads and their files (asks first)",
    "text": "Ausgewählte Downloads und ihre Dateien löschen (fragt zuerst)"
@@ -4017,6 +4069,10 @@
   "338fb72d9f10d647": {
    "source": "Open Windows Settings → Apps, find Dannex Download Manager and choose Uninstall. The uninstaller asks whether to delete your download list and settings as…",
    "text": "Öffnen Sie die Windows-Einstellungen → Apps, suchen Sie Dannex Download Manager und wählen Sie Deinstallieren. Das Deinstallationsprogramm fragt, ob Ihre Download-Liste und Einstellungen ebenfalls gelöscht werden sollen. Heruntergeladene Dateien bleiben unberührt. Für die portable Version löschen Sie deren Ordner."
+  },
+  "3395858b3533aeef": {
+   "source": "complete, 16.1 s",
+   "text": "Vollständig, 16,1 s"
   },
   "33a764abc459826a": {
    "source": "<g1>Help → Report a problem</g1> opens GitHub's bug report form in your browser with DDM's version, your system and its version, how DDM was installed and your language filled in. Nothing is sent until you choose to submit it on GitHub, where it becomes public; read it before you post.",
@@ -4081,6 +4137,10 @@
   "344900eeb785a84a": {
    "source": "As each page and style sheet finishes downloading, DDM changes its links to lead to the saved copies: links to other pages, pictures (<x1/> and pictures loaded late too), style sheets, scripts, fonts and the addresses in CSS. A link to something that wasn't saved (a page beyond the depth, another site) is made a full address, so it still opens on the site. Nothing else in the page changes. Grabbing more of the site later and downloading the new files updates the pages already saved.",
    "text": "Sobald jede Seite und jedes Stylesheet fertig heruntergeladen ist, ändert DDM seine Links so, dass sie zu den gespeicherten Kopien führen: Links zu anderen Seiten, Bilder (<x1/> und auch spät geladene Bilder), Stylesheets, Skripte, Schriften und die Adressen in CSS. Ein Link zu etwas, das nicht gespeichert wurde (eine Seite jenseits der Tiefe, eine andere Website), wird zu einer vollständigen Adresse, sodass er sich weiterhin auf der Website öffnet. Sonst ändert sich nichts auf der Seite. Wenn Sie später mehr von der Website holen und die neuen Dateien herunterladen, werden die bereits gespeicherten Seiten aktualisiert."
+  },
+  "345000c7f0757c36": {
+   "source": "Plays (s)",
+   "text": "Wiedergabe (s)"
   },
   "345ec23a63092a3b": {
    "source": "Their border (transparent: none)",
@@ -4510,6 +4570,10 @@
    "source": "<g1>Options → Archives</g1> says whether 7-Zip was found. Without it, a 7z or RAR archive isn't extracted, and the <g2>7-Zip needed</g2> window says so, with a <g3>Get 7-Zip</g3> button.",
    "text": "Unter <g1>Optionen → Archive</g1> wird angezeigt, ob 7-Zip gefunden wurde. Ohne 7-Zip wird ein 7z- oder RAR-Archiv nicht extrahiert. Darauf weist das Fenster <g2>7-Zip benötigt</g2> mit einer Schaltfläche <g3>7-Zip herunterladen</g3> hin."
   },
+  "39f69afa6e85f9d1": {
+   "source": "<g1>Issues</g1><g2><x3/> people</g2>",
+   "text": "<g1>Probleme</g1><g2><x3/> Personen</g2>"
+  },
   "39fa23de2bbbcecb": {
    "source": "What happens then",
    "text": "Was dann geschieht"
@@ -4582,6 +4646,10 @@
    "source": "The same window has the network switches (incoming connections, the port, UPnP, uTP, the DHT, a SOCKS5 proxy) and the blocklist: see <g1>Torrents and your security</g1>. <g2>Use uTP too</g2> (on by default) lets peers connect over uTP as well as TCP, on the same port: it's the protocol most torrent programs try first, and it gives way to your other traffic, so browsing stays quick while torrents run.",
    "text": "Im selben Fenster finden Sie die Netzwerkschalter (eingehende Verbindungen, Port, UPnP, uTP, DHT, SOCKS5-Proxy) sowie die Sperrliste: siehe <g1>Torrents und Ihre Sicherheit</g1>. <g2>Auch uTP verwenden</g2> (standardmäßig aktiviert) erlaubt Peers, sich zusätzlich zu TCP über uTP zu verbinden, auf demselben Port. Dieses Protokoll versuchen die meisten Torrent-Programme zuerst, und es weicht Ihrem sonstigen Datenverkehr aus, sodass das Surfen während Torrents schnell bleibt."
   },
+  "3ab9aa9e47cffa14": {
+   "source": "swap",
+   "text": "Wechsel"
+  },
   "3ab9cf2572517ea7": {
    "source": "Not sure yet? Show it in an <g1>issue</g1> first. <g2>CONTRIBUTING.md</g2> explains how pull requests work here.",
    "text": "Noch unsicher? Zeigen Sie es zuerst in einem <g1>Issue</g1>. <g2>CONTRIBUTING.md</g2> erklärt, wie Pull Requests hier funktionieren."
@@ -4630,6 +4698,10 @@
    "source": "Computers say where they stand",
    "text": "Computer zeigen ihren Status an"
   },
+  "3b56a86f75480350": {
+   "source": "One row, <g1>TS</g1>: no MP4 row",
+   "text": "Eine Zeile, <g1>TS</g1>: keine MP4-Zeile"
+  },
   "3b599b113ccf494f": {
    "source": "<g1>Compressed</g1>, <g2>Documents</g2>, <g3>Music</g3>, <g4>Programs</g4> and <g5>Video</g5> can be renamed, given other file types or deleted, like your own. A renamed category keeps its folder. Deleting one asks what happens to its downloads: move them to <g6>General</g6>, or take them off the list. Their files stay either way.",
    "text": "<g1>Komprimiert</g1>, <g2>Dokumente</g2>, <g3>Musik</g3>, <g4>Programme</g4> und <g5>Video</g5> können wie Ihre eigenen umbenannt, mit anderen Dateitypen versehen oder gelöscht werden. Eine umbenannte Kategorie behält ihren Ordner. Beim Löschen wird gefragt, was mit den Downloads geschehen soll: Verschieben Sie sie nach <g6>Allgemein</g6> oder entfernen Sie sie aus der Liste. Ihre Dateien bleiben in jedem Fall erhalten."
@@ -4649,6 +4721,10 @@
   "3b8c53b20f84def3": {
    "source": "the list, settings, certificate and paired devices",
    "text": "die Liste, Einstellungen, Zertifikat und gekoppelte Geräte"
+  },
+  "3b8fcc5e0e1aa34c": {
+   "source": "The device's iroh NodeId, for reach from anywhere: answered as",
+   "text": "Die iroh-NodeId des Geräts für die Erreichbarkeit von überall: beantwortet als"
   },
   "3b9596428dfc302d": {
    "source": "Torrent search from the phone",
@@ -4733,6 +4809,10 @@
   "3d562ed13040ccf7": {
    "source": "<g1>Works on</g1> <x2/> <x3/> <x4/> <x5/> <x6/> <x7/> <g8>and thousands of other sites</g8>",
    "text": "<g1>Funktioniert auf</g1> <x2/> <x3/> <x4/> <x5/> <x6/> <x7/> <g8>und Tausenden weiteren Websites</g8>"
+  },
+  "3d64dda92100f7d3": {
+   "source": "The case behind this page: an HLS stream locked with a key (AES-128), at addresses with no extension (<x1/>), the key only with the page's cookie, a browser's User-Agent and the page's origin needed, at most 4 pieces at once, each a little late",
+   "text": "Der Fall, auf den diese Seite zurückgeht: ein HLS-Stream, mit einem Schlüssel (AES-128) gesichert, unter Adressen ohne Dateiendung (<x1/>), der Schlüssel nur mit dem Cookie der Seite, dazu der User-Agent eines Browsers und der Ursprung der Seite nötig, höchstens 4 Teile gleichzeitig, jeweils etwas verzögert"
   },
   "3d686921b4a51711": {
    "source": "One window for any video page",
@@ -5017,6 +5097,10 @@
   "40b46adc61bd2f95": {
    "source": "Tick Also delete the file from disk only if you want the file gone too.",
    "text": "Aktivieren Sie „Auch die Datei von der Festplatte löschen“ nur, wenn die Datei ebenfalls gelöscht werden soll."
+  },
+  "40b574678a43d32b": {
+   "source": "native",
+   "text": "nativ"
   },
   "40bfdf48138b2bf5": {
    "source": "Files, videos, music and torrents, caught from your browser and fetched over several connections at once, on your computer and now on your Android phone. Free, with no ads, no trial and no sign-up.",
@@ -5622,9 +5706,17 @@
    "source": "<g1>Downloaded file names are cleaned</g1> before they become paths, so a server can't write outside the folder you chose.",
    "text": "<g1>Heruntergeladene Dateinamen werden bereinigt</g1>, bevor sie zu Pfaden werden, sodass ein Server nicht außerhalb des von Ihnen gewählten Ordners schreiben kann."
   },
+  "48d156f8f9e1b356": {
+   "source": "<g1>Internet Archive items</g1> are served mostly by the Archive itself, with few peers. A magnet link to one with only its hash and name (as torrent search gives it) names neither the Archive's web seed nor its trackers, so DDM adds them once the file list shows it is an Archive item (its <x2/>). An item's few peers are often slow to send the file list, so DDM also asks archive.org for the item's own torrent, alongside the peers, and uses it only if it is exactly the torrent the link names: at once for a link that names the Archive's trackers or web seed, and after 5 seconds without a file list for a link with no tracker and no web seed whose name can be an Archive item's. Its file list then comes in seconds. Only the item's name goes to archive.org, over HTTPS. The servers an item's own torrent names besides archive.org are where its files were when the torrent was made; some no longer answer, and DDM asks archive.org first. The Archive updates some files of an item (its metadata, its OCR text) after making the torrent: those few may not finish from the Archive, the rest do.",
+   "text": "<g1>Objekte des Internet Archive</g1> werden größtenteils vom Archiv selbst bereitgestellt, mit nur wenigen Peers. Ein Magnet-Link dazu, der nur Hash und Namen enthält (wie ihn die Torrent-Suche liefert), nennt weder den Web Seed noch die Tracker des Archivs. DDM ergänzt diese deshalb, sobald die Dateiliste zeigt, dass es sich um ein Objekt des Archivs handelt (dessen <x2/>). Die wenigen Peers eines Objekts senden die Dateiliste oft langsam. Deshalb fragt DDM zusätzlich archive.org nach dem eigenen Torrent des Objekts, parallel zu den Peers, und verwendet ihn nur, wenn er genau dem Torrent entspricht, den der Link nennt: sofort bei einem Link, der die Tracker oder den Web Seed des Archivs nennt, und nach 5 Sekunden ohne Dateiliste bei einem Link ohne Tracker und ohne Web Seed, dessen Name ein Objekt des Archivs sein kann. Dann liegt die Dateiliste innerhalb von Sekunden vor. An archive.org wird nur der Name des Objekts übertragen, über HTTPS. Die Server, die der eigene Torrent eines Objekts außer archive.org nennt, sind die Orte, an denen seine Dateien bei der Erstellung des Torrents lagen. Einige antworten inzwischen nicht mehr, weshalb DDM zuerst archive.org fragt. Das Archiv aktualisiert einige Dateien eines Objekts (etwa seine Metadaten oder den OCR-Text) nach der Erstellung des Torrents. Diese wenigen Dateien lassen sich womöglich nicht vollständig vom Archiv laden, die übrigen schon."
+  },
   "48e0bb744028f3ee": {
    "source": "What each kind of page serves",
    "text": "Was jede Art von Seite ausliefert"
+  },
+  "48ff7e3c5eebc9b9": {
+   "source": "The extension reads a stream's playlists in the player's page, with the page's cookies. A server that lets any site read them (<x1/>, as the lab's and many CDNs answer) refuses a read with cookies, so the extension had nothing: no length in the menu, and every quality's playlist counted as a video of its own. It now reads them without the cookies when refused, as most players do.",
+   "text": "Die Erweiterung liest die Playlists eines Streams auf der Seite des Players mit den Cookies der Seite. Ein Server, der jede Website diese lesen lässt (<x1/>, wie der Server des Labors und viele CDNs), verweigert einen Zugriff mit Cookies. Daher hatte die Erweiterung nichts: keine Länge im Menü, und die Playlist jeder Qualitätsstufe zählte als eigenes Video. Wird der Zugriff verweigert, liest sie die Playlists nun ohne Cookies, wie es die meisten Player tun."
   },
   "4926b6ce15c1a949": {
    "source": "The main window in the Luna theme.",
@@ -5778,6 +5870,10 @@
    "source": "<g1>A torrent added from a search</g1> no longer shows \"not in the list\" for a moment before its page.",
    "text": "<g1>Ein Torrent, der aus einer Suche hinzugefügt wird,</g1> zeigt vor seiner Seite nicht mehr kurz „nicht in der Liste“ an."
   },
+  "4b1e91af07684c92": {
+   "source": "the API: <x1/>, <x2/>, <x3/>, <x4/>, <x5/>; how it runs: <x6/>, <x7/>, <x8/> (the first request), <x9/> (a fresh download to the planner), <x10/> (its sources), <x11/> (other servers: the search, moves, the end's checks), <x12/>, <x13/> (verification and repair), <x14/> (one connection's work), <x15/>, <x16/> (a video stream's playlist where a file was asked for);",
+   "text": "die API: <x1/>, <x2/>, <x3/>, <x4/>, <x5/>; die Ablaufsteuerung: <x6/>, <x7/>, <x8/> (die erste Anfrage), <x9/> (ein neuer Download an den Planer), <x10/> (dessen Quellen), <x11/> (andere Server: die Suche, Verschiebungen, die Prüfungen am Ende), <x12/>, <x13/> (Prüfung und Reparatur), <x14/> (die Arbeit einer Verbindung), <x15/>, <x16/> (die Playlist eines Videostreams, wenn eine Datei angefordert wurde);"
+  },
   "4b2dcea2215502f3": {
    "source": "<g1>Computers say where they stand, and the fix:</g1> Connected, <g2>Away since 15:42</g2>, or <g3>Not reached since pairing</g3>; while connected their speed, downloads and free space at a glance; while away, why and what to do (join its Wi-Fi, try again, pair again).",
    "text": "<g1>Computer zeigen ihren Status und die Abhilfe an:</g1> Verbunden, <g2>Abwesend seit 15:42</g2> oder <g3>Seit der Kopplung nicht erreicht</g3>. Solange verbunden, sind Geschwindigkeit, Downloads und freier Speicherplatz auf einen Blick sichtbar. Bei Abwesenheit steht der Grund dabei und was zu tun ist (mit seinem WLAN verbinden, erneut versuchen, erneut koppeln)."
@@ -5850,10 +5946,6 @@
    "source": "Downloads are slow",
    "text": "Downloads sind langsam"
   },
-  "4bd25dd6b0b721f6": {
-   "source": "setup.exe · about 20 MB · Windows 10 and 11, 64-bit",
-   "text": "setup.exe · etwa 20 MB · Windows 10 und 11, 64-Bit"
-  },
   "4bd284ee80f6799e": {
    "source": "<g1>Experimental:</g1> built from each service's public API documentation, not yet confirmed with a real paid account. AllDebrid's answers were also checked against its real API with the public demo key from its documentation, which answers with sample data, not a real file. If something doesn't work with your account, please <g2>open an issue</g2> (never paste your token or key in it).",
    "text": "<g1>Experimentell:</g1> Die Implementierung basiert auf der öffentlichen API-Dokumentation der Dienste und wurde noch nicht mit einem echten kostenpflichtigen Konto bestätigt. Die Antworten von AllDebrid wurden außerdem mit der echten API und dem öffentlichen Demo-Schlüssel aus der Dokumentation überprüft. Dieser liefert Beispieldaten und keine echte Datei. Wenn etwas mit Ihrem Konto nicht funktioniert, <g2>melden Sie ein Problem</g2> (fügen Sie niemals Ihr Token oder Ihren Schlüssel ein)."
@@ -5861,6 +5953,10 @@
   "4bd53cf9b125f43b": {
    "source": "On Windows that button is in the window's title bar, left of Minimize, and in the title bar's menu (Alt+Space). On Linux and macOS it's at the end of the tab row.",
    "text": "Unter Windows befindet sich diese Schaltfläche in der Titelleiste des Fensters, links neben „Minimieren“, und im Menü der Titelleiste (Alt+Leertaste). Unter Linux und macOS befindet sie sich am Ende der Registerkartenleiste."
+  },
+  "4c06801a82e9b54d": {
+   "source": "While torrent search is off in DDM, each answers <x1/> with <x2/>; a bad question answers <x3/>; a search DDM couldn't answer within five seconds answers <x4/> <x5/> (ask again). To add a result, send its <x6/> to <x7/> (or hand it to the phone's own torrent engine).",
+   "text": "Solange die Torrent-Suche in DDM ausgeschaltet ist, antwortet jede Anfrage mit <x1/> und <x2/>; eine fehlerhafte Anfrage wird mit <x3/> beantwortet; eine Suche, die DDM nicht innerhalb von fünf Sekunden beantworten konnte, wird mit <x4/> <x5/> beantwortet (bitte erneut anfragen). Um ein Ergebnis hinzuzufügen, senden Sie seinen <x6/> an <x7/> (oder übergeben Sie ihn an die eigene Torrent-Engine des Telefons)."
   },
   "4c19de5f19dbf774": {
    "source": "Turn on <g1>Developer mode</g1>.",
@@ -6261,6 +6357,10 @@
   "515a83af9303e699": {
    "source": "Everything that would be sent is in the window, under <g1>The report</g1>. You can add a few words under <g2>What were you doing when it happened?</g2>, such as \"I opened Add URL\".",
    "text": "Alles, was gesendet würde, befindet sich im Fenster unter <g1>Der Bericht</g1>. Sie können unter <g2>Was haben Sie getan, als es passierte?</g2> ein paar Worte hinzufügen, z. B. „Ich habe URL hinzufügen geöffnet“."
+  },
+  "51698bc13a788ab2": {
+   "source": "The player inside a page part's shadow DOM",
+   "text": "Der Player innerhalb des Shadow DOM eines Seitenteils"
   },
   "516ac76d50ca3536": {
    "source": "Set <g1>Run [N] downloads at once</g1>. Four is the default. Use 1 to download them one by one.",
@@ -6714,6 +6814,10 @@
    "source": "Previous image",
    "text": "Vorheriges Bild"
   },
+  "5611513bf43d2bde": {
+   "source": "2 of 2 complete (Harbor Lights swapped - Players Lab (7).ts, 16.0 s; Harbor Lights swapped - Players Lab (8).mp4, 12.1 s)",
+   "text": "2 von 2 abgeschlossen (Harbor Lights swapped - Players Lab (7).ts, 16,0 s; Harbor Lights swapped - Players Lab (8).mp4, 12,1 s)"
+  },
   "5617b4d2a03fad79": {
    "source": "<g1>Keep the index under</g1>: its most room on the disk (256 MB at first). The page says what the index holds and about how many more torrents fit.",
    "text": "<g1>Index begrenzen auf</g1>: dessen größter Platzbedarf auf der Festplatte (zunächst 256 MB). Die Seite zeigt, was der Index enthält und ungefähr wie viele weitere Torrents noch hineinpassen."
@@ -6725,6 +6829,10 @@
   "564813465e6f19c2": {
    "source": "<g1>Right-click the page → Download all videos and audio with DDM</g1> opens, in Link grabber, the page's players and links to such files, and the files its players played without naming them.",
    "text": "<g1>Rechtsklick auf die Seite → Alle Videos und Audiodateien mit DDM herunterladen</g1> öffnet im Link-Grabber die Player und Links zu solchen Dateien auf der Seite sowie die Dateien, die ihre Player abgespielt haben, ohne sie zu benennen."
+  },
+  "564879f6a5cd852b": {
+   "source": "n/a",
+   "text": "k. A."
   },
   "5662a2d0e8ae7225": {
    "source": "<g1>Dates and times</g1> in the list (<g2>Last Try Date</g2>, <g3>Added</g3>), the Scheduler and Statistics are written the way the interface language writes them, as numbers are: German <x4/> and <x5/>, Arabic <x6/> (Unicode CLDR's conventions). When your system's region is in that same language, its own formats win (on Windows <g7>Settings → Time &amp; language → Language &amp; region → Regional format</g7>). In English they follow the system's region, and the list keeps IDM's own date text (<x8/>), on the system's 12- or 24-hour clock (<x9/>). Your own date order, clock and first day of the week in <g10>Options → Regional</g10> win over both.",
@@ -6846,6 +6954,10 @@
    "source": "Files named photo001.jpg to photo150.jpg don't need 150 clicks. Write the address once with an asterisk where the number changes, and DDM queues every file. A list of links in a text file goes in just as easily.",
    "text": "Dateien wie photo001.jpg bis photo150.jpg erfordern keine 150 Klicks. Geben Sie die Adresse einmal mit einem Sternchen an der Stelle ein, wo sich die Nummer ändert, und DDM reiht jede Datei in die Warteschlange ein. Eine Liste von Links in einer Textdatei lässt sich genauso einfach hinzufügen."
   },
+  "576d9d2e35e73315": {
+   "source": "2 of 2 complete (Harbor Lights swapped - Players Lab (4).ts, 16.0 s; Harbor Lights swapped - Players Lab (5).mp4, 12.1 s)",
+   "text": "2 von 2 abgeschlossen (Harbor Lights swapped - Players Lab (4).ts, 16,0 s; Harbor Lights swapped - Players Lab (5).mp4, 12,1 s)"
+  },
   "577f1520181fcc5f": {
    "source": "Imports with more to see",
    "text": "Importe mit mehr Details"
@@ -6961,6 +7073,10 @@
   "5936f5324103bf1c": {
    "source": "Sizes are in bytes (<x1/> while unknown), speeds in bytes per second. A failure prints <x2/> and exits with code 1. For example:",
    "text": "Größen werden in Bytes angegeben (<x1/>, solange unbekannt), Geschwindigkeiten in Bytes pro Sekunde. Bei einem Fehler wird <x2/> ausgegeben und der Prozess mit Code 1 beendet. Zum Beispiel:"
+  },
+  "593d08e151e22f07": {
+   "source": "live",
+   "text": "live"
   },
   "593feee2a86436e5": {
    "source": ": DDM's log (<x1/>, with older ones as <x2/> and so on, 2 MB each).",
@@ -7097,6 +7213,10 @@
   "5adc294e0547f561": {
    "source": "Speed, measured: Dannex Download Manager against IDM and its own past",
    "text": "Geschwindigkeit, gemessen: Dannex Download Manager gegen IDM und die eigene Vergangenheit"
+  },
+  "5ae7796918a310e0": {
+   "source": "With thanks to",
+   "text": "Dank an"
   },
   "5aea4ed515d169f0": {
    "source": "Torrents found",
@@ -7369,6 +7489,10 @@
   "5e2241fe37797adc": {
    "source": "How the Link grabber works",
    "text": "So funktioniert der Link-Grabber"
+  },
+  "5e261cba101417af": {
+   "source": "once",
+   "text": "einmalig"
   },
   "5e27900a4025712f": {
    "source": "Is the file's type in <g1>Options → File types</g1>? Only listed types are taken automatically. <g2>Download with DDM</g2> on the right-click menu takes any link.",
@@ -7714,6 +7838,10 @@
    "source": "DDM's own Multicast DNS and DNS-SD (no system service): a responder that probes for its name, announces, answers each network with its own addresses and says goodbye, and a browser whose records are kept for their TTL (<x1/>: DNS messages read with every length checked, <x2/>, <x3/>, <x4/>: interfaces and the multicast sockets, <x5/>: the task); its tests speak it on 127.0.0.1 only",
    "text": "Eigenes Multicast DNS und DNS-SD von DDM (kein Systemdienst): ein Responder, der seinen Namen prüft, sich ankündigt, in jedem Netzwerk mit den eigenen Adressen antwortet und sich abmeldet, sowie ein Browser, dessen Einträge für ihre TTL gespeichert werden. <x1/>: DNS-Nachrichten, die mit Prüfung jeder Länge gelesen werden; <x2/>, <x3/>, <x4/>: Schnittstellen und Multicast-Sockets; <x5/>: die Aufgabe. Die Tests sprechen es nur über 127.0.0.1."
   },
+  "61ccc51631f5df73": {
+   "source": "For a magnet link to an Internet Archive item, DDM fetches the item's own torrent from archive.org over HTTPS (at most 10 MB, 20 seconds a try, two tries) and uses it only when it is exactly the torrent the link names (the same fingerprint): archive.org learns the item's name, as it does from its web seed. DDM asks at once for a link that names the Archive's trackers or web seed. For a link with no tracker and no web seed, it asks only when no peer has sent the file list within 5 seconds and the link's name can be an Archive item's; the names of other links never leave your computer.",
+   "text": "Bei einem Magnet-Link zu einem Internet-Archive-Eintrag lädt DDM die eigene Torrent-Datei des Eintrags über HTTPS von archive.org herunter (höchstens 10 MB, 20 Sekunden pro Versuch, zwei Versuche). Sie wird nur verwendet, wenn sie genau der Torrent ist, den der Link angibt (gleicher Fingerabdruck). archive.org erfährt dabei den Namen des Eintrags, so wie auch über seine Web-Quelle. DDM fragt sofort nach, wenn ein Link die Tracker oder die Web-Quelle des Archivs nennt. Bei einem Link ohne Tracker und ohne Web-Quelle fragt DDM nur dann nach, wenn innerhalb von 5 Sekunden kein Teilnehmer die Dateiliste gesendet hat und der Name des Links zu einem Archiv-Eintrag passen kann. Die Namen anderer Links verlassen Ihren Computer nie."
+  },
   "61d907dd21f45763": {
    "source": "<g1><g2>Convert and send</g2></g1> — turn a video into an MP3 or an MP4 for phones, and send a file to your phone or to OneDrive, Google Drive, Dropbox or iCloud Drive, by hand or when it finishes.",
    "text": "<g1><g2>Konvertieren und Senden</g2></g1> — ein Video in MP3 oder in MP4 für Smartphones umwandeln und eine Datei an Ihr Smartphone oder an OneDrive, Google Drive, Dropbox oder iCloud Drive senden, von Hand oder wenn sie fertig ist."
@@ -7966,6 +8094,10 @@
    "source": "DDM runs on 64-bit Windows 10 and Windows 11, and on 64-bit Linux: see On Linux. Builds for macOS are new and still experimental: see On a Mac.",
    "text": "DDM läuft auf 64-Bit Windows 10 und Windows 11 sowie auf 64-Bit Linux: siehe Unter Linux. Builds für macOS sind neu und noch experimentell: siehe Auf einem Mac."
   },
+  "6564af6bfcc3ad0d": {
+   "source": "<g1>Where DDM is found now</g1> (<x2/>, and <x3/>'s answer): <x4/> (null while reach is off), <x5/> (its relay's <x6/> address, or null), <x7/> (iroh's direct addresses, <x8/>: the local network's and the public ones it found) and <x9/> (the remote control's own addresses on the local network, <x10/>). The phone keeps them and dials the whole address (straight to the computer from the first packet when a direct path is there, the relay at once otherwise, no lookup), and at home tries <x11/> when the address it kept doesn't answer. Paired devices only: none of it is published.",
+   "text": "<g1>Wo DDM jetzt gefunden wird</g1> (<x2/> und die Antwort von <x3/>): <x4/> (null, solange die Erreichbarkeit ausgeschaltet ist), <x5/> (das <x6/>-Adresse seines Relais oder null), <x7/> (direkte Adressen von iroh, <x8/>: die des lokalen Netzes und die öffentlichen, die es gefunden hat) und <x9/> (die eigenen Adressen der Fernsteuerung im lokalen Netz, <x10/>). Das Telefon speichert sie und wählt die gesamte Adresse an (bei einem vorhandenen direkten Weg gleich mit dem ersten Paket direkt zum Computer, sonst sofort über das Relais, ohne Auflösung), und zu Hause versucht es <x11/>, wenn die gespeicherte Adresse nicht antwortet. Nur für gekoppelte Geräte: Nichts davon wird veröffentlicht."
+  },
   "657256dca649d20b": {
    "source": "The phone talks only to the computers you pair. Away from home it reaches them directly when it can, else through a relay that passes only encrypted data along. There's no account to make.",
    "text": "Das Handy kommuniziert nur mit den Computern, die Sie koppeln. Außer Haus erreicht es sie nach Möglichkeit direkt, sonst über eine Vermittlung, die nur verschlüsselte Daten weiterleitet. Ein Konto müssen Sie nicht anlegen."
@@ -8081,10 +8213,6 @@
   "66f0a3d1e574e041": {
    "source": "DDM extracts safely. A name that would lead outside the folder is left out, and so is a link to somewhere else on the disk. An archive that would write far more than its size, or more than the disk has room for, stops before it fills it. When something goes wrong, nothing but the archive is left behind.",
    "text": "DDM extrahiert sicher. Ein Name, der außerhalb des Ordners führen würde, wird weggelassen, ebenso ein Link zu einem anderen Ort auf der Festplatte. Ein Archiv, das weit mehr als seine Größe oder mehr als der verfügbare Speicherplatz schreiben würde, stoppt, bevor es diesen füllt. Wenn etwas schiefgeht, bleibt nichts außer dem Archiv zurück."
-  },
-  "66f67ceef49b953e": {
-   "source": "<g1>Where the phone learns it</g1>: the pairing link and QR code (<x2/>), <x3/>'s answer (<x4/>), <x5/>'s answer, and DDM's mDNS TXT records (<x6/>). The NodeId alone is enough to dial: DDM publishes where it is reached (iroh's DNS address lookup, number 0's).",
-   "text": "<g1>Woher das Telefon es erfährt</g1>: der Kopplungslink und QR-Code (<x2/>), die Antwort von <x3/> (<x4/>), die Antwort von <x5/> und die mDNS-TXT-Einträge von DDM (<x6/>). Die NodeId allein reicht zum Verbinden: DDM veröffentlicht, wo es erreichbar ist (DNS-Adressauflösung von iroh, betrieben von number 0)."
   },
   "66f7530c7179f562": {
    "source": "<g1>The Download video button over the video</g1> passes that page's cookies, from the window and profile you're in (a private window, a Firefox container), for the look-up and the download. Nothing to set up. Each cookie goes with the domain the browser keeps it for, so a sign-in on YouTube Music (music.youtube.com) or YouTube's mobile site reaches www.youtube.com too.",
@@ -8434,10 +8562,6 @@
    "source": "{v1}<g1>1 Nov 2026</g1>",
    "text": "{v1}<g1>1. Nov. 2026</g1>"
   },
-  "6c1c568e7c98c9a2": {
-   "source": "Some torrents also name web servers that have their files (a <x1/>, \"web seeds\"): the Internet Archive's torrents, many Linux distributions' and game patches'. DDM downloads from them too, alongside the peers, and a torrent with no peer at all still comes whole from its web seeds. Each web seed shows in the <g2>Peers</g2> tab as a peer on your own computer (<x3/>), and its pieces are checked like any peer's: a server with a damaged copy can't spoil the file, and one that keeps failing is left alone for a while. Web seeds need <g4>Accept incoming connections</g4> in <g5>Torrent settings</g5> (on unless you turned it off) and aren't used through a SOCKS5 proxy. A web seed on your computer or your local network is never contacted, as for trackers. A magnet link's web seeds (<x6/>) are used the same way once its file list has come. Not supported: the older Hoffman-style <x7/> (BEP 17).",
-   "text": "Manche Torrents nennen auch Webserver, die ihre Dateien haben (ein <x1/>, „Web-Seeds“): die Torrents des Internet Archive, viele Linux-Distributionen und Spielepatches. DDM lädt auch von ihnen parallel zu den Peers herunter, und ein Torrent ohne jeden Peer kommt trotzdem vollständig von seinen Web-Seeds. Jeder Web-Seed erscheint auf der Registerkarte <g2>Peers</g2> als Peer auf Ihrem eigenen Computer (<x3/>), und seine Teile werden wie die jedes Peers geprüft: Ein Server mit beschädigter Kopie kann die Datei nicht verderben, und einer, der immer wieder Fehler macht, wird eine Zeit lang ignoriert. Web-Seeds benötigen <g4>Eingehende Verbindungen akzeptieren</g4> in den <g5>Torrent-Einstellungen</g5> (standardmäßig aktiviert, sofern Sie es nicht ausgeschaltet haben) und werden nicht über einen SOCKS5-Proxy genutzt. Ein Web-Seed auf Ihrem Computer oder in Ihrem lokalen Netzwerk wird nie kontaktiert, genauso wie bei Trackern. Die Web-Seeds eines Magnet-Links (<x6/>) werden genauso genutzt, sobald dessen Dateiliste vorliegt. Nicht unterstützt wird das ältere Hoffman-Format <x7/> (BEP 17)."
-  },
   "6c283ad5ffdaefcf": {
    "source": "Want subtitles? Tick one language or more in <g1>Subtitles</g1>. They're saved beside the video, or inside it if you tick <g2>Put them into the video</g2> (see <g3>Subtitles</g3>).",
    "text": "Möchten Sie Untertitel? Aktivieren Sie unter <g1>Untertitel</g1> eine oder mehrere Sprachen. Sie werden neben dem Video gespeichert, oder im Video selbst, wenn Sie <g2>In das Video einbetten</g2> aktivieren (siehe <g3>Untertitel</g3>)."
@@ -8526,6 +8650,10 @@
    "source": "DDM on your phone, and version 2.3 on your computer. Here is what just opened.",
    "text": "DDM auf Ihrem Handy und Version 2.3 auf Ihrem Computer. Das ist neu."
   },
+  "6d59e369214b67eb": {
+   "source": "<x1/> people who sent code, reported a problem or joined a conversation on GitHub. <g2>See everyone</g2>",
+   "text": "<x1/> Personen, die Code beigesteuert, ein Problem gemeldet oder sich auf GitHub an einer Diskussion beteiligt haben. <g2>Alle anzeigen</g2>"
+  },
   "6d68478d0e76cc2e": {
    "source": "Linux: <x1/>; a Mac: <x2/>.",
    "text": "Linux: <x1/>; ein Mac: <x2/>."
@@ -8601,6 +8729,10 @@
   "6e28eb1b4ac632b1": {
    "source": "Language",
    "text": "Sprache"
+  },
+  "6e2b7c1c5f1e2c07": {
+   "source": "A live HLS stream (no end): listed, not downloaded",
+   "text": "Ein HLS-Livestream (ohne Ende): aufgelistet, nicht heruntergeladen"
   },
   "6e2d97c5a60c73d0": {
    "source": "On an internet plan with a data cap, the amount matters more than the speed. The Scheduler's <g1>Download limits</g1> stops DDM after a set number of megabytes every few hours, and lets it carry on when the period is over: see <g2>Scheduler and queues</g2>.",
@@ -8678,6 +8810,10 @@
    "source": "The dotted keyboard focus rectangle",
    "text": "Das gepunktete Tastatur-Fokusrechteck"
   },
+  "6f18ecdcb40b642e": {
+   "source": "Plays an MP4 file from the other address",
+   "text": "Spielt eine MP4-Datei von der anderen Adresse ab"
+  },
   "6f1ea616bf087ba4": {
    "source": "<g1>Trackers</g1> — the torrent's trackers, and what each one says of the swarm: <g2>Status</g2> (working, or why not), <g3>Seeds</g3> (peers that have the whole torrent), <g4>Peers</g4> (peers still downloading it) and <g5>Done</g5> (downloads it saw finish). DDM asks them when you open the tab, then at most every 5 minutes, as trackers ask programs to. With no trackers, peers come from the DHT and other peers.",
    "text": "<g1>Tracker</g1> – die Tracker des Torrents und was jeder über den Schwarm mitteilt: <g2>Status</g2> (funktioniert oder warum nicht), <g3>Seeder</g3> (Peers, die den ganzen Torrent haben), <g4>Peers</g4> (Peers, die ihn noch herunterladen) und <g5>Fertig</g5> (abgeschlossene Downloads, die sie gesehen haben). DDM fragt sie ab, wenn Sie die Registerkarte öffnen, danach höchstens alle 5 Minuten, wie Tracker es von Programmen erwarten. Ohne Tracker kommen Peers aus dem DHT und von anderen Peers."
@@ -8689,6 +8825,10 @@
   "6f2f9063e93137cf": {
    "source": "<g1>Alt</g1> + an underlined letter",
    "text": "<g1>Alt</g1> + ein unterstrichener Buchstabe"
+  },
+  "6f3135743e7019f1": {
+   "source": "Every kind of web player DDM's browser extension has to catch, built on DDM's own test server (the lab's players lab, <x1/>), never on a real site. Each page is served from one address and its video from another, as on a real site, and many guard their video the way sites do: the pieces answer only the page's player (its page as the Referer, its origin, a browser's User-Agent), the key only with the page's cookie, the addresses have no extension, or expire.",
+   "text": "Alle Arten von Web-Playern, die die Browser-Erweiterung von DDM erkennen muss, getestet auf dem eigenen Testserver von DDM (dem Player-Labor des Projekts, <x1/>), nie auf einer echten Website. Jede Seite wird von einer Adresse ausgeliefert und ihr Video von einer anderen, wie auf einer echten Website. Viele schützen ihr Video wie Websites das tun: Die Teile antworten nur dem Player der Seite (ihrer Seite als Referer, ihrem Ursprung, dem User-Agent eines Browsers), der Schlüssel nur mit dem Cookie der Seite, die Adressen haben keine Dateiendung oder laufen ab."
   },
   "6f333c8bab8774c4": {
    "source": "2 photos",
@@ -8721,6 +8861,10 @@
   "6f8d392e2bc6c69e": {
    "source": "Median of alternating runs, both at their defaults, October 2026. Faster in all seven tests: <g1>the report</g1>",
    "text": "Median abwechselnder Durchläufe, beide mit ihren Standardeinstellungen, Oktober 2026. In allen sieben Tests schneller: <g1>der Bericht</g1>"
+  },
+  "6fa7503addc0ebbf": {
+   "source": "its notes, the helpers other scripts import (re-exported), and the start; the run in <x1/>: <x2/>, <x3/>, <x4/>, <x5/> (the test instance, another DDM), <x6/>, <x7/>, <x8/>, <x9/>, <x10/>, <x11/>, <x12/> (<x13/>, <x14/>, <x15/>, <x16/>, <x17/>, <x18/>, <x19/> (the lab's players lab, every page in each browser), <x20/>, joined in order by <x21/>), <x22/>, <x23/>. What <x24/> learns as it starts is set through setters (<x25/>…), as a module can't assign another's binding",
+   "text": "seine Hinweise, die Hilfsfunktionen, die andere Skripte importieren (erneut exportiert), und der Start; der Lauf in <x1/>: <x2/>, <x3/>, <x4/>, <x5/> (die Testinstanz, ein anderes DDM), <x6/>, <x7/>, <x8/>, <x9/>, <x10/>, <x11/>, <x12/> (<x13/>, <x14/>, <x15/>, <x16/>, <x17/>, <x18/>, <x19/> (das Player-Labor des Labors, jede Seite in jedem Browser), <x20/>, in dieser Reihenfolge verbunden durch <x21/>), <x22/>, <x23/>. Was <x24/> beim Start erfährt, wird über Setter gesetzt (<x25/>…), da ein Modul keine Bindung eines anderen zuweisen kann"
   },
   "6fa8b87b291725ac": {
    "source": "Get the video helpers (the page reader, and on Windows the one that joins picture and sound) that are missing from DDM's data folder, checked as always, and close: no window, and nothing handed to a running DDM. It prints its progress, one line at a time (<x1/>, <x2/>, <x3/>, <x4/>), and ends with exit code 0 once nothing is missing. The setup runs it after copying the files; DDM itself gets missing helpers in the background anyway.",
@@ -8790,6 +8934,10 @@
    "source": "A finished file downloaded again takes its own name back, as in IDM. The old one stays until the new copy is complete.",
    "text": "Eine fertige Datei, die erneut heruntergeladen wird, erhält wie in IDM wieder ihren eigenen Namen zurück. Die alte Datei bleibt erhalten, bis die neue Kopie vollständig ist."
   },
+  "7077304802c38e8a": {
+   "source": "The menu offered the player's address as a <g1>TS file</g1>, and DDM downloaded a few KB of the playlist's text with its file engine, which never finished (the case this lab was built for)",
+   "text": "Das Menü bot die Adresse des Players als <g1>TS-Datei</g1> an. DDM lud mit seiner Dateiengine einige KB des Textes der Playlist herunter, was nie abgeschlossen wurde (genau der Fall, für den dieses Labor gebaut wurde)."
+  },
   "7081d6df6192d60c": {
    "source": "dannex.kavangi.co.ke's own pages (home, download, features, themes, FAQ); <x1/> adds the help from <x2/> and the news from the CHANGELOG, in 22 languages, and GitHub Pages publishes it",
    "text": "Die eigenen Seiten von dannex.kavangi.co.ke (Startseite, Download, Funktionen, Designs, FAQ); <x1/> fügt die Hilfe von <x2/> und die Neuigkeiten aus dem CHANGELOG in 22 Sprachen hinzu, und GitHub Pages veröffentlicht sie."
@@ -8849,6 +8997,10 @@
   "712230d92632df33": {
    "source": "Yes: the <g1>Trackers</g1> tab's numbers (DDM asks; the engine doesn't).",
    "text": "Ja: Die Zahlen auf der Registerkarte <g1>Tracker</g1> (DDM fragt sie ab; die Engine nicht)."
+  },
+  "71238833620670fa": {
+   "source": "no",
+   "text": "Nein"
   },
   "7123925162aa57c3": {
    "source": "What DDM found in that post: a",
@@ -8937,10 +9089,6 @@
   "728bd7ce41011436": {
    "source": "Android 6 and later, on every processor, phones and tablets. The app is about 43 MB. It isn't on Google Play yet, so Google Play Protect may recommend scanning it first, when you install it and when it updates: choose <g1>Scan app</g1>, then <g2>Install</g2> once it says the app looks safe.",
    "text": "Android 6 und neuer, auf jedem Prozessor, Smartphones und Tablets. Die App ist etwa 43 MB groß. Sie ist noch nicht im Google Play Store erhältlich. Daher kann Google Play Protect beim Installieren und bei jeder Aktualisierung vorschlagen, die App zuerst zu prüfen. Wählen Sie <g1>App prüfen</g1> und anschließend <g2>Installieren</g2>, sobald die App als unbedenklich angezeigt wird."
-  },
-  "7297ca101de5145e": {
-   "source": "The list couldn't be read from GitHub when this page was built. Everyone is on GitHub meanwhile, in the project's <g1>pull requests</g1> and <g2>issues</g2>.",
-   "text": "Die Liste konnte beim Erstellen dieser Seite nicht von GitHub gelesen werden. Inzwischen ist jeder auf GitHub, in den <g1>Pull Requests</g1> und <g2>Issues</g2> des Projekts."
   },
   "729a19fc6ce418f9": {
    "source": "Reporting problems",
@@ -9181,10 +9329,6 @@
   "750eb0055e8c302a": {
    "source": "With <g1>Options → Proxy / Socks → <g2>Network adapter</g2></g1> set, video downloads go through that adapter too, with the same kill switch as other downloads. DDM's own downloader opens its connections through the adapter as for any file; for the video helper's look-ups (and what it downloads itself, with the joining and converting helper it starts) DDM hands it a proxy of its own on this computer, and opens every connection through the adapter, looking the names up with the DNS you chose in <g3>Options → Connection</g3> (without an adapter, the video helper uses the system's DNS). When the adapter disconnects, the video download stops, and it starts again when the adapter is back. Formats sent over RTMP, RTSP, MMS or FTP can't go through it and are refused.",
    "text": "Wenn Sie <g1>Optionen → Proxy / SOCKS → <g2>Netzwerkadapter</g2></g1> einstellen, laufen Video-Downloads ebenfalls über diesen Adapter, mit demselben Notschalter wie andere Downloads. Der eigene Downloader von DDM öffnet seine Verbindungen wie bei jeder Datei über den Adapter. Für die Abfragen des Video-Hilfsprogramms (und für das, was es selbst herunterlädt, wenn es das Hilfsprogramm zum Zusammenfügen und Konvertieren startet) stellt DDM ihm einen eigenen Proxy auf diesem Computer bereit. Jede Verbindung läuft über den Adapter, und die Namen werden mit dem DNS aufgelöst, das Sie unter <g3>Optionen → Verbindung</g3> gewählt haben (ohne Adapter verwendet das Video-Hilfsprogramm das DNS des Systems). Trennt sich der Adapter, stoppt der Video-Download und startet wieder, sobald der Adapter wieder verbunden ist. Formate, die über RTMP, RTSP, MMS oder FTP gesendet werden, können nicht darüber laufen und werden abgelehnt."
-  },
-  "751eb738323a75e7": {
-   "source": "While torrent search is off in DDM, each answers <x1/> with <x2/>; a bad question answers <x3/>. To add a result, send its <x4/> to <x5/> (or hand it to the phone's own torrent engine).",
-   "text": "Solange die Torrent-Suche in DDM ausgeschaltet ist, antwortet jede Route mit <x1/> und <x2/>; eine fehlerhafte Anfrage antwortet mit <x3/>. Um ein Ergebnis hinzuzufügen, senden Sie dessen <x4/> an <x5/> (oder übergeben Sie es der eigenen Torrent-Engine des Telefons)."
   },
   "7537997de54b70e3": {
    "source": "Once it is set up, a download link goes like this:",
@@ -9453,6 +9597,10 @@
   "78843c033c821118": {
    "source": "DDM 2.2",
    "text": "DDM 2.2"
+  },
+  "789afe7b71f18591": {
+   "source": "many",
+   "text": "Viele"
   },
   "789ceb2a0c6594a0": {
    "source": "Height of a row in the download list",
@@ -9917,10 +10065,6 @@
   "7d85e3a7a0f5dbf9": {
    "source": "Starts with the computer, without getting in front",
    "text": "Startet mit dem Computer, ohne sich in den Vordergrund zu drängen"
-  },
-  "7da308846248f362": {
-   "source": "the API: <x1/>, <x2/>, <x3/>, <x4/>, <x5/>; how it runs: <x6/>, <x7/>, <x8/> (the first request), <x9/> (a fresh download to the planner), <x10/> (its sources), <x11/> (other servers: the search, moves, the end's checks), <x12/>, <x13/> (verification and repair), <x14/> (one connection's work), <x15/>;",
-   "text": "die API: <x1/>, <x2/>, <x3/>, <x4/>, <x5/>; wie sie läuft: <x6/>, <x7/>, <x8/> (die erste Anfrage), <x9/> (ein neuer Download an den Planer), <x10/> (seine Quellen), <x11/> (andere Server: die Suche, Wechsel, die Prüfungen am Ende), <x12/>, <x13/> (Prüfung und Reparatur), <x14/> (die Arbeit einer Verbindung), <x15/>;"
   },
   "7db6ec1b50e019c9": {
    "source": "<g1>As the language and the system's region write them</g1> (the default) — the way DDM's language writes them (German <x2/>, <x3/>), or Windows' region settings (Settings → Time &amp; language → Region) when your region is in that same language. In English, the system region's date order and clock, and the list keeps IDM's own date text.",
@@ -10490,6 +10634,10 @@
    "source": "At the start time the queue starts on its own. In the morning, the finished files are under <g1>Finished</g1> in the categories.",
    "text": "Zur Startzeit startet die Warteschlange automatisch. Am Morgen befinden sich die fertigen Dateien unter <g1>Abgeschlossen</g1> in den Kategorien."
   },
+  "8446264571d54de1": {
+   "source": "The page's first stream downloaded (the 16-second TS) instead of the clicked player's 12-second fMP4; no <g1>Download all</g1>",
+   "text": "Der erste Stream der Seite wurde heruntergeladen (das 16-Sekunden-TS) statt des 12-Sekunden-fMP4 des angeklickten Players; kein <g1>Alle herunterladen</g1>"
+  },
   "8449c6a51ad2bdb6": {
    "source": "A torrent's connected peers while it runs, seeders and leechers alike.",
    "text": "Die verbundenen Peers eines Torrents, während er läuft, sowohl Seeder als auch Leecher."
@@ -10614,6 +10762,10 @@
    "source": "<g1><g2>eD2k links</g2></g1> — files from the eD2k network's links (eMule's), its servers, and sharing while they download.",
    "text": "<g1><g2>eD2k-Links</g2></g1> — Dateien aus eD2k-Netzwerk-Links (von eMule), dessen Servern und Teilen während des Herunterladens."
   },
+  "858494310e071c74": {
+   "source": "A stream with no qualities to choose from, its pieces MPEG-TS, was one row. It is now two, TS and MP4, each with the video's length; the MP4 is made of the downloaded pieces with nothing encoded again (kept as the TS when that can't be done). A stream of one fMP4 quality is the MP4 row it is, with its length, rather than \"quality 180p\".",
+   "text": "Ein Stream ohne auswählbare Qualitäten, dessen Teile MPEG-TS sind, war eine Zeile. Jetzt sind es zwei, TS und MP4, jeweils mit der Länge des Videos. Die MP4 wird aus den heruntergeladenen Teilen erstellt, ohne dass etwas neu kodiert wird (als TS behalten, wenn das nicht möglich ist). Ein Stream mit nur einer fMP4-Qualität ist nun die entsprechende MP4-Zeile mit ihrer Länge, statt \"Qualität 180p\"."
+  },
   "8589ae99bcb2b2f1": {
    "source": "If the folder doesn't exist yet, DDM asks <g1>Do you want to create it?</g1> before it starts.",
    "text": "Wenn der Ordner noch nicht existiert, fragt DDM <g1>Möchten Sie ihn erstellen?</g1>, bevor es beginnt."
@@ -10649,6 +10801,10 @@
   "85e66d381c28e0c4": {
    "source": "It works as a kill switch. When the adapter disconnects, running torrents stop with \"… is not connected; it goes on when it is back\", and they start again through the adapter when it is. Until DDM notices (within a second), the engine's sockets are still bound to an address that is gone, so nothing can leave another way. A torrent added while the adapter isn't connected doesn't start, and says why. Tracker names are still looked up by the system's DNS.",
    "text": "Das funktioniert wie ein Notausschalter. Wird die Verbindung zum Adapter getrennt, werden laufende Torrents angehalten und melden: „… ist nicht verbunden; es geht weiter, wenn die Verbindung wiederhergestellt ist“. Sobald die Verbindung wiederhergestellt ist, werden die Torrents über den Adapter fortgesetzt. Bis DDM die Trennung bemerkt (innerhalb einer Sekunde), sind die Sockets der Engine weiterhin an eine nicht mehr verfügbare Adresse gebunden. Daher kann nichts auf einem anderen Weg nach außen gelangen. Ein Torrent, der hinzugefügt wird, während der Adapter nicht verbunden ist, startet nicht und nennt den Grund. Die Tracker-Namen werden weiterhin über den DNS-Server des Systems aufgelöst."
+  },
+  "85f8fc1387b6aa3f": {
+   "source": "xframe, in Firefox",
+   "text": "xframe, in Firefox"
   },
   "86057a10a9b1b1fa": {
    "source": "<g1>Only downloads</g1>: a paired device lists, adds, pauses, starts and removes downloads, and starts and stops queues, searches the torrent index, saves the files sent to it and plays the downloads' own files. It can't change settings (torrent search is turned on only on the computer), open windows on the computer, or see folders (the list it gets has no paths, and a file is asked for by its download's id only).",
@@ -10738,13 +10894,25 @@
    "source": "Download image galleries — Dannex Download Manager",
    "text": "Bildergalerien herunterladen – Dannex Download Manager"
   },
+  "86e573bd7e72a013": {
+   "source": "The browser's own HLS player (Chrome's and Safari's) plays <x1/>. When the playlist's address has no extension and its server calls it a plain file, the extension took the player's address for a file: the menu offered it as <g2>TS</g2>, and DDM downloaded a few KB of text with its file engine. The extension now reads the start of a player's own address when asked; a playlist becomes the tab's stream, with its texts and its key handed to DDM.",
+   "text": "Der eigene HLS-Player des Browsers (Chrome und Safari) spielt <x1/>. Hatte die Adresse der Playlist keine Endung und meldete ihr Server sie als einfache Datei, hielt die Erweiterung die Player-Adresse für eine Datei: Das Menü bot sie als <g2>TS</g2> an, und DDM lud einige KB Text mit seiner Dateiengine herunter. Die Erweiterung liest nun auf Anfrage den Anfang der eigenen Adresse eines Players. Eine Playlist wird zum Stream des Tabs, wobei ihre Texte und ihr Schlüssel an DDM übergeben werden."
+  },
   "86e5c2477f430964": {
    "source": "Tutorial: catch downloads from your browser →",
    "text": "Tutorial: Downloads aus Ihrem Browser abfangen →"
   },
+  "86e7dd25bbd3be52": {
+   "source": "TS file, 16 sec; MP4 file, 16 sec",
+   "text": "TS-Datei, 16 Sek.; MP4-Datei, 16 Sek."
+  },
   "86edd3060a75559a": {
    "source": "<g1>Every download link you click opens its own Download File Info,</g1> as IDM's do: a second link clicked while the first's window is open no longer waits, unseen, behind it. The new window opens a little down and to the right of the first; answer them in any order (up to eight open at once, more wait their turn).",
    "text": "<g1>Jeder angeklickte Download-Link öffnet sein eigenes Fenster „Dateiinformationen herunterladen“,</g1> wie bei IDM: Ein zweiter Link, der geklickt wird, während das Fenster des ersten offen ist, wartet nicht mehr unbemerkt dahinter. Das neue Fenster öffnet sich etwas nach unten und rechts vom ersten. Sie können die Fenster in beliebiger Reihenfolge beantworten (bis zu acht gleichzeitig, weitere warten, bis sie an der Reihe sind)."
+  },
+  "86fbfca449ea2f77": {
+   "source": "HLS of fMP4 pieces, played through Media Source",
+   "text": "HLS aus fMP4-Teilen, abgespielt über Media Source"
   },
   "87116d65c88aed32": {
    "source": "Streams the site's player asks for",
@@ -11050,6 +11218,10 @@
    "source": "<g1>Catching problems.</g1> When DDM crashes (a Windows exception, a signal on Linux, a Mach exception on macOS), panics, or freezes, it asks the monitor for a dump. A freeze is a frame of the window running more than 8 s, seen by a watchdog thread that ignores time spent asleep. It times both parts of a frame: what DDM handles (the commands that come in, the clock of downloads, queues and the Scheduler), which runs minimized too, and the drawing; never the wait between frames. The watchdog also measures how much processor time the window thread got meanwhile, and the report says what that means: it ran all along (a loop), it waited in a lock or on I/O (a deadlock), or it hardly ran in ordinary code, which is a computer too busy to run DDM or slow to load it from disk, most likely not DDM's bug (those share one signature, <x2/>). When the window thread is already back in the event loop by the time the dump is written, the freeze was over before the snapshot, so its stack can't explain it; those reports say so and share the signature <x3/>. macOS doesn't measure it yet. The monitor then writes a <g4>minidump</g4> of every thread from outside, through <x5/> and <x6/>. A crashed process never writes its own dump, which is how Firefox, Crashpad and Sentry do it too.",
    "text": "<g1>Probleme erkennen.</g1> Wenn DDM abstürzt (eine Windows-Ausnahme, ein Signal unter Linux, eine Mach-Ausnahme unter macOS), einfriert oder einen Panikfehler hat, fordert es vom Monitor einen Dump an. Ein Einfrieren liegt vor, wenn ein Fenster länger als 8 Sekunden läuft, was von einem Watchdog-Thread erkannt wird, der die Schlafzeit ignoriert. Er misst beide Teile eines Frames: was DDM verarbeitet (eingehende Befehle, die Uhr der Downloads, Warteschlangen und der Zeitplaner), was auch minimiert läuft, und das Zeichnen; niemals die Wartezeit zwischen den Frames. Der Watchdog misst auch, wie viel Prozessorzeit der Fenster-Thread in der Zwischenzeit erhalten hat, und der Bericht gibt an, was das bedeutet: Er lief die ganze Zeit (eine Schleife), er wartete in einer Sperre oder auf E/A (ein Deadlock), oder er lief kaum im normalen Code, was bedeutet, dass der Computer zu beschäftigt ist, um DDM auszuführen, oder zu langsam, um es von der Festplatte zu laden, was höchstwahrscheinlich kein DDM-Fehler ist (diese teilen sich eine Signatur, <x2/>). Wenn der Fenster-Thread zum Zeitpunkt des Schreibens des Dumps bereits wieder in der Ereignisschleife ist, war das Einfrieren vor dem Snapshot beendet, sodass sein Stack es nicht erklären kann; diese Berichte geben dies an und teilen sich die Signatur <x3/>. macOS misst dies noch nicht. Der Monitor schreibt dann einen <g4>Minidump</g4> jedes Threads von außen, über <x5/> und <x6/>. Ein abgestürzter Prozess schreibt niemals seinen eigenen Dump, so wie es auch Firefox, Crashpad und Sentry tun."
   },
+  "8a6abe6fa403a4ec": {
+   "source": "The player in a frame of the same site",
+   "text": "Der Player in einem Frame derselben Website"
+  },
   "8a748ffb22d92dda": {
    "source": "<g1>Installer <x2/></g1><g3>Installs DDM, connects your browsers, asks your language. Start here.</g3>",
    "text": "<g1>Installationsprogramm <x2/></g1><g3>Installiert DDM, verbindet Ihre Browser und fragt nach Ihrer Sprache. Fangen Sie hier an.</g3>"
@@ -11101,6 +11273,10 @@
   "8aba2dd197da6d37": {
    "source": "Ctrl+I",
    "text": "Strg+I"
+  },
+  "8ad13521a7330432": {
+   "source": "An HLS stream played by the page's own script (as hls.js does), the pieces fetched with the page's origin",
+   "text": "Ein HLS-Stream, abgespielt durch das eigene Skript der Seite (wie bei hls.js), die Teile werden mit dem Ursprung der Seite abgerufen"
   },
   "8af965fa6b3aaf1c": {
    "source": "<x1/> <g2>Freeware</g2>",
@@ -11214,6 +11390,14 @@
    "source": "<g1>Off</g1>: the button is grey, with a small <g2>X</g2> in its corner and <g3>OFF</g3> on it. Every download stays with the browser until you click it again, and the <g4>Download video</g4> and <g5>Download audio</g5> buttons leave every page at once, open tabs included. (Right-click → <g6>Download with DDM</g6> and the keys that force a link still send that one link to DDM: you asked for it.)",
    "text": "<g1>Aus</g1>: Die Schaltfläche ist grau, in der Ecke steht ein kleines <g2>X</g2> und darauf <g3>AUS</g3>. Jeder Download bleibt beim Browser, bis Sie erneut darauf klicken. Die Schaltflächen <g4>Video herunterladen</g4> und <g5>Audio herunterladen</g5> sind auf allen Seiten gleichzeitig deaktiviert, auch in offenen Tabs. (Rechtsklick → <g6>Mit DDM herunterladen</g6> und die Tastenkombinationen, die einen Link erzwingen, senden diesen einen Link trotzdem an DDM, weil Sie das so gewünscht haben.)"
   },
+  "8ca15bca176588d0": {
+   "source": "The results, 50 a page from page 1: each torrent's <x1/>, <x2/>, <x3/>, <x4/>, <x5/>, <x6/> and <x7/> (null when not known), <x8/> and <x9/> (Unix seconds), <x10/>; with <x11/>, <x12/>, <x13/> (the index's torrents) and <x14/>. <x15/> as typed in the Search view (<x16/>, <x17/>; a magnet link or a hash asks for that torrent alone). <x18/>: <x19/>, <x20/>, <x21/>, <x22/>, <x23/>, <x24/>, <x25/>. <x26/>, <x27/>: bytes. <x28/>: <x29/> (the default), <x30/>, <x31/>, <x32/>, <x33/>, each in its natural order; <x34/> turns it around. <x35/> (optional): your number for this search, higher for each newer one: a device's searches are answered one at a time, the newest first, and one that a newer search replaced before DDM searched for it is answered <x36/> with <x37/> (without <x38/>, in the order they arrive).",
+   "text": "Die Ergebnisse, 50 pro Seite ab Seite 1: bei jedem Torrent <x1/>, <x2/>, <x3/>, <x4/>, <x5/>, <x6/> und <x7/> (null, wenn unbekannt), <x8/> und <x9/> (Unix-Sekunden), <x10/>; mit <x11/>, <x12/>, <x13/> (die Torrents des Index) und <x14/>. <x15/> wie in der Ansicht Suche eingegeben (<x16/>, <x17/>; ein Magnet-Link oder ein Hash fragt nur diesen einen Torrent ab). <x18/>: <x19/>, <x20/>, <x21/>, <x22/>, <x23/>, <x24/>, <x25/>. <x26/>, <x27/>: Bytes. <x28/>: <x29/> (der Standard), <x30/>, <x31/>, <x32/>, <x33/>, jeweils in ihrer natürlichen Reihenfolge; <x34/> kehrt sie um. <x35/> (optional): Ihre Nummer für diese Suche, bei jeder neueren Suche höher: Die Suchen eines Geräts werden nacheinander beantwortet, zuerst die neueste, und eine Suche, die eine neuere Suche ersetzt hat, bevor DDM sie ausgeführt hat, wird mit <x36/> und <x37/> beantwortet (ohne <x38/>, in der Reihenfolge ihres Eingangs)."
+  },
+  "8ca6c7dfe909d997": {
+   "source": "An address that answers with a video stream's playlist where a file was expected (Add URL, the clipboard, the browser) is downloaded by DDM as a video, in its best quality, instead of saving the playlist as the file.",
+   "text": "Gibt eine Adresse anstelle einer Datei eine Playlist eines Videostreams zurück (URL hinzufügen, die Zwischenablage, der Browser), lädt DDM sie als Video in der besten Qualität herunter, statt die Playlist als Datei zu speichern."
+  },
   "8caba3a68088fa00": {
    "source": "Connections per file",
    "text": "Verbindungen pro Datei"
@@ -11269,6 +11453,10 @@
   "8d8e052bd62085d8": {
    "source": "<g1>Statistics.</g1> Medians with interquartile ranges, bootstrap 95% intervals (10,000 resamples) for each median and for the ratio of medians, and a two-sided Mann–Whitney U test.",
    "text": "<g1>Statistik.</g1> Mediane mit Interquartilbereichen, Bootstrap-95%-Intervalle (10.000 Resamples) für jeden Median und für das Verhältnis der Mediane sowie ein zweiseitiger Mann-Whitney-U-Test."
+  },
+  "8d9eec53b69f1125": {
+   "source": "Download every photo and video in a post: several into a folder named after the post inside <x1/>, one into <x2/> itself, each named after the post (\"author - words-2\"). <x3/> is the quality of its videos, as for <x4/> (up to 1080p by default); <x5/> as for <x6/>.",
+   "text": "Laden Sie jedes Foto und Video eines Beitrags herunter: mehrere in einen Ordner mit dem Namen des Beitrags innerhalb von <x1/>, eines direkt in <x2/> selbst, jeweils benannt nach dem Beitrag (\"Autor - Wörter-2\"). <x3/> bestimmt die Qualität der Videos, wie bei <x4/> (standardmäßig bis 1080p); <x5/> wie bei <x6/>."
   },
   "8da43699894cd082": {
    "source": "The default button's bottom edge",
@@ -11326,6 +11514,10 @@
    "source": "Check that the Speed Limiter is off: <g1>Downloads → Speed Limiter → Turn off</g1>. Also look at <g2>Downloads → Speed Limiter → Settings... → Limit all downloads together to</g2>, which applies even with the limiter off.",
    "text": "Stellen Sie sicher, dass der Geschwindigkeitsbegrenzer ausgeschaltet ist: <g1>Downloads → Geschwindigkeitsbegrenzer → Deaktivieren</g1>. Schauen Sie auch unter <g2>Downloads → Geschwindigkeitsbegrenzer → Einstellungen... → Alle Downloads zusammen begrenzen auf</g2> nach, was auch bei ausgeschaltetem Begrenzer gilt."
   },
+  "8e534c649255a6c8": {
+   "source": "Listed",
+   "text": "Aufgelistet"
+  },
   "8e68a3e5eb10d8db": {
    "source": "Scrape numbers per tracker",
    "text": "Anzahl der Peers pro Tracker abfragen"
@@ -11345,6 +11537,10 @@
   "8e8786577bcb6606": {
    "source": "<g1>Old magnet links:</g1> a magnet link with a base32 hash is looked up as one.",
    "text": "<g1>Alte Magnet-Links:</g1> Ein Magnet-Link mit einem Base32-Hash wird als solcher gesucht."
+  },
+  "8e9488dd2ccb1d5e": {
+   "source": "The pieces' addresses signed, refused 90 seconds after the playlist gave them",
+   "text": "Die Adressen der Teile sind signiert und werden 90 Sekunden nach der Ausgabe der Playlist abgelehnt"
   },
   "8e95f03f4a5ac719": {
    "source": "A video played to its end, or closed in its last moments (its credits), counts as watched: it gets a small tick and leaves Continue watching.",
@@ -11381,6 +11577,10 @@
   "8f26896833decaa4": {
    "source": "<g1>Windows:</g1> tick <g2>Open magnet links and .torrent files with Dannex Download Manager</g2> and click <g3>OK</g3>. DDM appears in <g4>Open with</g4> and in Windows' <g5>Default apps</g5> for both. Where nobody chose another program in Windows' settings, DDM opens them from then on. Where you chose one there (µTorrent, qBittorrent...), Windows lets no program change that choice: DDM opens <g6>Default apps</g6> on its own entry, where one click makes it the default. If another program takes them later, Torrent settings names it and offers <g7>Make DDM the default</g7> to ask again. This is for your Windows account only, and needs no administrator.",
    "text": "<g1>Windows:</g1> Setzen Sie den Haken bei <g2>Magnet-Links und .torrent-Dateien mit Dannex Download Manager öffnen</g2> und klicken Sie auf <g3>OK</g3>. DDM erscheint dann für beide unter <g4>Öffnen mit</g4> und in den <g5>Standard-Apps</g5> von Windows. Wenn in den Windows-Einstellungen niemand ein anderes Programm gewählt hat, öffnet DDM sie ab sofort. Wenn Sie dort bereits ein anderes Programm gewählt haben (µTorrent, qBittorrent ...), erlaubt Windows keinem Programm, diese Wahl zu ändern. Dann öffnet DDM die <g6>Standard-Apps</g6> bei seinem eigenen Eintrag, wo ein Klick es als Standard festlegt. Wenn später ein anderes Programm sie übernimmt, nennen die Torrent-Einstellungen es und bieten <g7>DDM als Standard festlegen</g7> an, um erneut zu fragen. Dies gilt nur für Ihr Windows-Konto und erfordert keine Administratorrechte."
+  },
+  "8f2cdbb556f9c24b": {
+   "source": "worker",
+   "text": "Worker"
   },
   "8f332d210170d0cf": {
    "source": "<g1>Download selected</g1> adds the ticked files to the download list; <g2>Download all</g2> adds every file found. They are added as one batch: no window opens for any of them, as it is added or as it finishes. Each download carries the page it was found on as its referrer, as the browser would.",
@@ -11682,6 +11882,10 @@
    "source": "From the command line",
    "text": "Über die Kommandozeile"
   },
+  "92de566397a6f68e": {
+   "source": "The live page's stream is listed but not downloaded (it has no end), so its row has no length to show. Nobody can see the small page's players, so no button shows over them. In the <g1>Download all</g1> column every file is numbered, \"(1)\" and on: the page's own row was downloaded under its title just before, the three browsers save to one folder, and DDM numbers a name already taken.",
+   "text": "Der Stream der Live-Seite wird aufgelistet, aber nicht heruntergeladen, weil er kein Ende hat. Daher gibt es für seine Zeile keine Länge anzuzeigen. Niemand kann die Player der kleinen Seite sehen, deshalb wird über ihnen keine Schaltfläche angezeigt. In der Spalte <g1>Alle herunterladen</g1> ist jede Datei nummeriert, »(1)« und weiter: Die eigene Zeile der Seite wurde kurz zuvor unter ihrem Titel heruntergeladen, die drei Browser speichern in denselben Ordner, und DDM nummeriert einen bereits vergebenen Namen."
+  },
   "92f23ad4b35d3d62": {
    "source": "The setup or DDM won't start",
    "text": "Die Installation oder DDM startet nicht"
@@ -11890,6 +12094,10 @@
    "source": "<g1>Open eD2k links with Dannex Download Manager</g1> (off by default) — DDM opens eD2k links clicked anywhere. The line under it says which app opens them now.",
    "text": "<g1>eD2k-Links mit Dannex Download Manager öffnen</g1> (standardmäßig aus) — DDM öffnet eD2k-Links, die überall angeklickt werden. Die Zeile darunter zeigt, welche App sie aktuell öffnet."
   },
+  "95a769f576fbb75e": {
+   "source": "MP4 row",
+   "text": "MP4-Zeile"
+  },
   "95a7bc21a4aef232": {
    "source": "Every release, with its notes and files, is on <g1>GitHub Releases</g1>. The source code is at <g2>github.com/Riskraptor/dannexdownloadmanager</g2> under the GNU GPL, version 3; <g3>building it yourself</g3> takes one <x4/>.",
    "text": "Jede Version mit ihren Hinweisen und Dateien finden Sie auf <g1>GitHub Releases</g1>. Der Quellcode liegt unter <g2>github.com/Riskraptor/dannexdownloadmanager</g2> unter der GNU GPL, Version 3; <g3>ihn selbst zu bauen</g3> erfordert nur einen Befehl: <x4/>."
@@ -12021,6 +12229,10 @@
   "972339daaa23f66c": {
    "source": "Web",
    "text": "Web"
+  },
+  "972470fc018be53e": {
+   "source": "token",
+   "text": "Token"
   },
   "97383cda956e06f9": {
    "source": "<g1>The installer</g1> (<x2/>), the one to pick unless you have a reason not to. It installs for you alone without administrator rights, or for everyone, and can set up browser integration and open <x3/> files and magnet links with DDM.",
@@ -12262,6 +12474,10 @@
    "source": "Download acceleration and crash-safe resume",
    "text": "Download-Beschleunigung und absturzsicheres Fortsetzen"
   },
+  "9ae25d478cb5530f": {
+   "source": "This is an automated test: <x1/> (<x2/> for some pages only). It fails on any page that gives other than the lab says it should (<x3/>).",
+   "text": "Dies ist ein automatischer Test: <x1/> (<x2/> nur für einige Seiten). Er schlägt bei jeder Seite fehl, die etwas anderes liefert, als das Labor vorgibt (<x3/>)."
+  },
   "9b13534b69e87859": {
    "source": "<g1>Torrents</g1> are peer to peer: other people in a torrent's swarm see your IP address, as with every torrent client.",
    "text": "<g1>Torrents</g1> sind Peer-to-Peer: Andere Personen im Schwarm eines Torrents sehen Ihre IP-Adresse, wie bei jedem Torrent-Client."
@@ -12401,10 +12617,6 @@
   "9ca26da8ca7092bb": {
    "source": "W3Schools audio",
    "text": "W3Schools-Audio"
-  },
-  "9ca4838d3476bd3c": {
-   "source": "its notes, the helpers other scripts import (re-exported), and the start; the run in <x1/>: <x2/>, <x3/>, <x4/>, <x5/> (the test instance, another DDM), <x6/>, <x7/>, <x8/>, <x9/>, <x10/>, <x11/>, <x12/> (<x13/>, <x14/>, <x15/>, <x16/>, <x17/>, <x18/>, <x19/>, joined in order by <x20/>), <x21/>, <x22/>. What <x23/> learns as it starts is set through setters (<x24/>…), as a module can't assign another's binding",
-   "text": "seine Hinweise, die Hilfsfunktionen, die andere Skripte importieren (erneut exportiert), und der Start; der Lauf in <x1/>: <x2/>, <x3/>, <x4/>, <x5/> (die Testinstanz, eine andere DDM), <x6/>, <x7/>, <x8/>, <x9/>, <x10/>, <x11/>, <x12/> (<x13/>, <x14/>, <x15/>, <x16/>, <x17/>, <x18/>, <x19/>, der Reihe nach verbunden durch <x20/>), <x21/>, <x22/>. Was <x23/> beim Start erfährt, wird über Setter gesetzt (<x24/>…), da ein Modul die Bindung eines anderen nicht zuweisen kann"
   },
   "9ca51e43507a3565": {
    "source": "7.2 s",
@@ -12610,6 +12822,10 @@
    "source": "<g1>macOS</g1>: open the <g2>.dmg</g2> and drag Dannex Download Manager to Applications, then right-click it and choose <g3>Open</g3> the first time. The Mac version is experimental: tell us what doesn't work.",
    "text": "<g1>macOS</g1>: Öffnen Sie die <g2>.dmg</g2>-Datei und ziehen Sie Dannex Download Manager in „Programme“, klicken Sie dann beim ersten Mal mit der rechten Maustaste darauf und wählen Sie <g3>Öffnen</g3>. Die Mac-Version ist experimentell: Sagen Sie uns, was nicht funktioniert."
   },
+  "9eee144ba5ee09a5": {
+   "source": "setup.exe · 27.4 MB · Windows 10 and 11, 64-bit",
+   "text": "setup.exe · 27,4 MB · Windows 10 und 11, 64-Bit"
+  },
   "9efdcb6a62e4c3f8": {
    "source": "File Properties with the download's address",
    "text": "Dateieigenschaften mit der Download-Adresse"
@@ -12621,6 +12837,10 @@
   "9f03bcc510286879": {
    "source": "The right-click menu has everything you can do with a download: <g1>Open</g1>, <g2>Open with...</g2>, <g3>Open folder</g3>, <g4>Move/Rename</g4>, <g5>Redownload</g5>, <g6>Resume Download</g6>, <g7>Stop Download</g7>, <g8>Show progress</g8>, <g9>Refresh download address</g9> (a new link for a download whose link expired: DDM looks on the page it came from, then waits for the link you click there; see <g10>Resume a broken download</g10>), <g11>Verify checksum...</g11>, <g12>Remove</g12>, <g13>Add to queue</g13> and <g14>Properties</g14>. A download a site's bot check turned away also has <g15>Download with the browser</g15> (<g16>Browser integration</g16>).",
    "text": "Das Kontextmenü mit der rechten Maustaste enthält alles, was Sie mit einem Download tun können: <g1>Öffnen</g1>, <g2>Öffnen mit...</g2>, <g3>Ordner öffnen</g3>, <g4>Verschieben/Umbenennen</g4>, <g5>Erneut herunterladen</g5>, <g6>Download fortsetzen</g6>, <g7>Download stoppen</g7>, <g8>Fortschritt anzeigen</g8>, <g9>Downloadadresse aktualisieren</g9> (ein neuer Link für einen Download, dessen Link abgelaufen ist: DDM sucht auf der Seite, von der die Datei stammt, und wartet dann auf den Link, den Sie dort anklicken; siehe <g10>Einen unterbrochenen Download fortsetzen</g10>), <g11>Prüfsumme überprüfen...</g11>, <g12>Entfernen</g12>, <g13>Zur Warteschlange hinzufügen</g13> und <g14>Eigenschaften</g14>. Ein Download, den eine Botprüfung einer Website abgewiesen hat, bietet außerdem <g15>Mit dem Browser herunterladen</g15> (<g16>Browserintegration</g16>) an."
+  },
+  "9f15cffde665f20c": {
+   "source": "A DASH manifest of the same pieces, played through Media Source",
+   "text": "Ein DASH-Manifest mit denselben Teilen, abgespielt über Media Source"
   },
   "9f19a579ecf2f645": {
    "source": "If you want Internet Download Manager's layout without its price, Dannex Download Manager: it is free and open source, laid out like IDM, imports your IDM list, and also downloads torrents and videos. Free Download Manager, AB Download Manager, Motrix, Neat Download Manager, Prism, JDownloader 2, Xtreme Download Manager and Gopeed are free too, each with its own strengths.",
@@ -12673,6 +12893,10 @@
   "9f9a54fc20703dc6": {
    "source": "The built-in themes are <g1>Classic</g1> (DDM's own look, the default), <g2>Native</g2> (your system's accent colour and contrast), <g3>High contrast</g3>, and the style themes <g4>Metro</g4>, <g5>Adwaita</g5>, <g6>Breeze</g6>, <g7>Luna</g7>, <g8>Aero</g8>, <g9>Aqua</g9> and <g10>Emerald</g10>, each with its own control shapes and icons, and on Windows its own title bar. <g11>Getting started</g11> describes each one; the website's <g12>Themes page</g12> shows them all, light and dark.",
    "text": "Die integrierten Designs sind <g1>Klassisch</g1> (DDMs eigenes Aussehen, die Standardeinstellung), <g2>System</g2> (Akzentfarbe und Kontrast Ihres Systems), <g3>Hoher Kontrast</g3> und die Stil-Designs <g4>Metro</g4>, <g5>Adwaita</g5>, <g6>Breeze</g6>, <g7>Luna</g7>, <g8>Aero</g8>, <g9>Aqua</g9> und <g10>Emerald</g10>, jedes mit eigenen Steuerelementformen und Symbolen und unter Windows mit eigener Titelleiste. <g11>Erste Schritte</g11> beschreibt jedes einzelne; die <g12>Design-Seite</g12> der Website zeigt alle, hell und dunkel."
+  },
+  "9fa9a758b4c10279": {
+   "source": "Chrome",
+   "text": "Chrome"
   },
   "9fd56c3a561f3f0c": {
    "source": "Which browsers",
@@ -13082,6 +13306,10 @@
    "source": "<g1>Add to queue</g1> adds them to the <g2>Main download queue</g2> without starting them, as IDM's import does.",
    "text": "<g1>Zur Warteschlange hinzufügen</g1> fügt sie der <g2>Haupt-Downloadwarteschlange</g2> hinzu, ohne sie zu starten, wie es der IDM-Import tut."
   },
+  "a5871b8e902caba1": {
+   "source": "cmaf, dash",
+   "text": "cmaf, dash"
+  },
   "a5aaced0ff327117": {
    "source": "Reach from anywhere: the contract",
    "text": "Zugriff von überall: Vertrag"
@@ -13378,6 +13606,10 @@
    "source": "<g1>Main download queue</g1> — where <g2>Download Later</g2>, batch downloads and imported lists go. A download leaves it when it is finished.",
    "text": "<g1>Haupt-Downloadwarteschlange</g1> – hier landen <g2>Später herunterladen</g2>, Batch-Downloads und importierte Listen. Ein Download verlässt sie, wenn er abgeschlossen ist."
   },
+  "a8f2d8031db57c2e": {
+   "source": "hls",
+   "text": "hls"
+  },
   "a905582aea5b0712": {
    "source": "A greyed button's border",
    "text": "Der Rahmen einer ausgegrauten Schaltfläche"
@@ -13397,6 +13629,10 @@
   "a92aab543157b440": {
    "source": "Select the previous / next download",
    "text": "Vorherigen/nächsten Download auswählen"
+  },
+  "a93b4e8df2a81a59": {
+   "source": "Button",
+   "text": "Schaltfläche"
   },
   "a93ca969e9385d93": {
    "source": "Once paired, DDM's phone app reaches your computer on any network: mobile data, another Wi-Fi, behind your provider's shared address (CGNAT), with nothing to set up. Leave the computer at home and add, watch and get downloads from wherever you are; it reconnects by itself.",
@@ -13574,6 +13810,10 @@
    "source": "How do I download a video from YouTube or another site?",
    "text": "Wie lade ich ein Video von YouTube oder einer anderen Website herunter?"
   },
+  "ab6cb32c5829567e": {
+   "source": "The page changes its player's stream after it starts (TS, 16 s, then fMP4, 12 s)",
+   "text": "Die Seite wechselt den Stream ihres Players nach dem Start (TS, 16 s, danach fMP4, 12 s)"
+  },
   "ab7678a46a335126": {
    "source": "Download torrents and magnet links — Dannex Download Manager",
    "text": "Torrents und Magnet-Links herunterladen — Dannex Download Manager"
@@ -13729,6 +13969,10 @@
   "ad15abc4931df4fd": {
    "source": "; a choice's <x1/> is what <x2/> takes, a subtitle's <x3/> what <x4/> takes.",
    "text": "; <x1/> einer Auswahl ist das, was <x2/> verwendet, <x3/> eines Untertitels das, was <x4/> verwendet."
+  },
+  "ad1976903ed1288c": {
+   "source": "every TS page",
+   "text": "jede TS-Seite"
   },
   "ad2be88182c210c5": {
    "source": "32 MiB, every third answer goes silent",
@@ -13986,6 +14230,10 @@
    "source": "How DDM uses connections",
    "text": "Wie DDM Verbindungen nutzt"
   },
+  "b0127d7ffc5ca8a8": {
+   "source": "Every kind of web player is also checked on DDM's own test server, in Chrome, Brave and Firefox: see <g1>Players checked</g1>.",
+   "text": "Jeder Typ von Web-Player wird außerdem auf dem eigenen Testserver von DDM geprüft, und zwar in Chrome, Brave und Firefox: siehe <g1>Geprüfte Player</g1>."
+  },
   "b0312b0d92b43a05": {
    "source": "<g1>Leave these addresses to the browser → Edit list...</g1> — addresses whose downloads stay in the browser, one per line; <x2/> stands for any text (<x3/>).",
    "text": "<g1>Diese Adressen dem Browser überlassen → Liste bearbeiten...</g1> — Adressen, deren Downloads im Browser bleiben, eine pro Zeile; <x2/> steht für beliebigen Text (<x3/>)."
@@ -14062,6 +14310,10 @@
    "source": "Can I limit the download speed?",
    "text": "Kann ich die Download-Geschwindigkeit begrenzen?"
   },
+  "b13dbefa7bc7517c": {
+   "source": "MP4 file, 16 sec",
+   "text": "MP4-Datei, 16 Sek."
+  },
   "b14b4a114ab58052": {
    "source": "The line under the menu bar",
    "text": "Die Linie unter der Menüleiste"
@@ -14098,6 +14350,10 @@
    "source": "A computer whose <g1>Pair with DDM</g1> window is open is listed too, as before (its DDM may be older, or not found by its name on this network). Nothing pairs without a click on each computer and the same code on both.",
    "text": "Auch ein Computer, dessen Fenster <g1>Mit DDM koppeln</g1> geöffnet ist, wird wie bisher aufgelistet (sein DDM ist möglicherweise älter oder wird in diesem Netzwerk nicht unter seinem Namen gefunden). Eine Kopplung kommt nur zustande, wenn auf jedem Computer geklickt wird und auf beiden derselbe Code steht."
   },
+  "b2045c3cad28367c": {
+   "source": "Each playlist answers only once (the player's own request), then refuses",
+   "text": "Jede Playlist antwortet nur einmal (auf die Anfrage des Players selbst) und verweigert danach"
+  },
   "b20550787cbefe06": {
    "source": "Where it listens",
    "text": "Wo es zuhört"
@@ -14109,6 +14365,10 @@
   "b21d10b675161104": {
    "source": "DDM makes the folder when the first file goes there; it never asks about it.",
    "text": "DDM legt den Ordner an, wenn die erste Datei dorthin geht; es fragt nie danach."
+  },
+  "b232271846ba8b83": {
+   "source": "xframe",
+   "text": "Xframe"
   },
   "b23baab9a4561a1d": {
    "source": "Pauses running downloads.",
@@ -14290,6 +14550,10 @@
    "source": "Imports an IDM list",
    "text": "Importiert eine IDM-Liste"
   },
+  "b43b8a7ba34006ab": {
+   "source": "many, swap",
+   "text": "viele, swap"
+  },
   "b43d099ebe687e60": {
    "source": "Dependencies point inward: <x1/>, <x2/>, <x3/>, <x4/> and <x5/> use <x6/> and <x7/>; the engine knows nothing of the UI. The app sees the engine only through its events (progress, segment table snapshots, finished, failed).",
    "text": "Abhängigkeiten zeigen nach innen: <x1/>, <x2/>, <x3/>, <x4/> und <x5/> verwenden <x6/> und <x7/>; die Engine weiß nichts von der UI. Die App sieht die Engine nur durch ihre Ereignisse (Fortschritt, Schnappschüsse der Segmenttabelle, abgeschlossen, fehlgeschlagen)."
@@ -14317,6 +14581,10 @@
   "b49e95a30f7c77e3": {
    "source": "What happens, as Server-Sent Events",
    "text": "Was passiert, als Server-Sent Events"
+  },
+  "b4a70a347a59436c": {
+   "source": "owner",
+   "text": "owner"
   },
   "b4a89666234d0e64": {
    "source": "Deleting downloads",
@@ -14393,6 +14661,10 @@
   "b55ca35d4733b681": {
    "source": "<g1>A page that is gone.</g1> Some sites' player pages work once (the next visit answers \"not found\"). When a stream's addresses have expired and its page is gone, the download says so in plain words, keeps every piece, and goes on from them as soon as you give it a new link: open the video's page again in your browser, and give its address (or the stream's) to <g2>Refresh download address</g2> (right-click the download).",
    "text": "<g1>Eine Seite, die nicht mehr existiert.</g1> Die Player-Seiten mancher Websites funktionieren nur einmal (beim nächsten Besuch lautet die Antwort \"nicht gefunden\"). Sind die Adressen eines Streams abgelaufen und seine Seite nicht mehr vorhanden, zeigt der Download dies klar an, behält alle Teile und setzt ab ihnen fort, sobald Sie einen neuen Link angeben: Öffnen Sie die Seite des Videos erneut in Ihrem Browser und geben Sie deren Adresse (oder die des Streams) bei <g2>Downloadadresse aktualisieren</g2> an (Rechtsklick auf den Download)."
+  },
+  "b56294e6c85b957f": {
+   "source": "yes",
+   "text": "Ja"
   },
   "b585eac57a3ace26": {
    "source": "On another computer",
@@ -14666,6 +14938,10 @@
    "source": "DDM reads galleries with an optional helper program, as it does <g1>videos</g1>. On Windows and Linux, DDM installs it the first time you need it, from its official releases, and only when the release is signed by its author's key. On macOS, install it with Homebrew or pip, as DDM's note says, and choose it in <g2>Helpers...</g2>, which also takes your own copy on any system, such as the one your Linux distribution ships (version 1.20 or later).",
    "text": "DDM liest Galerien mithilfe eines optionalen Hilfsprogramms, so wie es bei <g1>Videos</g1> der Fall ist. Unter Windows und Linux installiert DDM das Programm beim ersten Bedarf aus den offiziellen Veröffentlichungen, und zwar nur, wenn die Veröffentlichung mit dem Schlüssel des Autors signiert ist. Unter macOS installieren Sie es mit Homebrew oder pip, wie es der Hinweis in DDM beschreibt, und wählen es unter <g2>Helfer...</g2> aus. Dort können Sie auch eine eigene Kopie auf jedem System angeben, etwa die, die Ihre Linux-Distribution mitliefert (Version 1.20 oder neuer)."
   },
+  "b94ade9e2cbfe618": {
+   "source": "MP4 file, quality 180p",
+   "text": "MP4-Datei, Qualität 180p"
+  },
   "b94f9b5e9b0d760c": {
    "source": "<g1>Linux</g1>: the <g2>.deb</g2> and <g3>.rpm</g3> bring what DDM needs. DDM connects itself to your browsers at each start; then add the extension from your browser's store. Checked on GNOME, KDE Plasma, Xfce and Cinnamon. <g4>More in the help</g4>.",
    "text": "<g1>Linux</g1>: Die Pakete <g2>.deb</g2> und <g3>.rpm</g3> bringen mit, was DDM braucht. DDM verbindet sich bei jedem Start selbst mit Ihren Browsern; fügen Sie danach die Erweiterung aus dem Store Ihres Browsers hinzu. Geprüft unter GNOME, KDE Plasma, Xfce und Cinnamon. <g4>Mehr dazu in der Hilfe</g4>."
@@ -14757,6 +15033,10 @@
   "ba959f6ef5cd85fd": {
    "source": "Remote control",
    "text": "Fernzugriff"
+  },
+  "ba9ac4f73ed6447b": {
+   "source": "small",
+   "text": "Klein"
   },
   "bab0822eced660e8": {
    "source": "Right-click a running download and choose <g1>Why is it slow?</g1> (also in its progress window, next to the speed). DDM looks at what it measured and says what holds the download back, with a one-click fix where there is one:",
@@ -14974,6 +15254,10 @@
    "source": "It listens on this computer only (<x1/>), unless you tick <g2>Also from other devices on the local network</g2>, which needs a secret. Then any device on the network that has the secret can add downloads and see the list, the folders included.",
    "text": "DDM wartet nur auf diesem Computer (<x1/>), es sei denn, Sie aktivieren <g2>Auch von anderen Geräten im lokalen Netzwerk</g2>. Dafür ist ein Geheimnis nötig. Dann können alle Geräte im Netzwerk, die das Geheimnis kennen, Downloads hinzufügen und die Liste einschließlich der Ordner einsehen."
   },
+  "bd5ab6d99335869a": {
+   "source": "2 of 2 complete (Harbor Lights swapped - Players Lab (1).ts, 16.0 s; Harbor Lights swapped - Players Lab (2).mp4, 12.1 s)",
+   "text": "2 von 2 abgeschlossen (Harbor Lights swapped - Players Lab (1).ts, 16,0 s; Harbor Lights swapped - Players Lab (2).mp4, 12,1 s)"
+  },
   "bd5edb756199ab1a": {
    "source": "<g1>View → Language...</g1> opens the same list. Type in <g2>Search</g2> to narrow it, then double-click a language. The window switches at once. <g3>Windows' language</g3>, at the top, follows Windows' display language, and falls back to English when DDM doesn't have it.",
    "text": "<g1>Ansicht → Sprache...</g1> öffnet dieselbe Liste. Geben Sie in <g2>Suchen</g2> ein, um die Auswahl einzugrenzen, und doppelklicken Sie dann auf eine Sprache. Das Fenster wechselt sofort. <g3>Windows-Sprache</g3> oben folgt der Anzeigesprache von Windows und greift auf Englisch zurück, wenn DDM sie nicht hat."
@@ -15065,6 +15349,10 @@
   "be67148bff767184": {
    "source": "Hold <g1>Alt</g1> while clicking a link to let the browser download it instead of DDM. In Firefox, Alt+click saves a link only when its <x2/> setting is on (in <x3/>); otherwise right-click the link and choose <g4>Save Link As...</g4>, which the browser keeps.",
    "text": "Halten Sie <g1>Alt</g1> gedrückt, während Sie auf einen Link klicken, damit der Browser ihn statt DDM herunterlädt. In Firefox speichert Alt+Klick einen Link nur, wenn die Einstellung <x2/> (in <x3/>) eingeschaltet ist; klicken Sie sonst mit der rechten Maustaste auf den Link und wählen Sie <g4>Link speichern unter...</g4>, was der Browser behält."
+  },
+  "be6c59d50d935a29": {
+   "source": "complete",
+   "text": "Vollständig"
   },
   "be8936bd5aa080c5": {
    "source": "<g1>Linux</g1>: in the system keyring through the Secret Service (GNOME Keyring, KeePassXC, KDE's wallet with its Secret Service on), its default collection, as items labelled <x2/>. DDM never unlocks a locked keyring and never asks for its password: when the keyring is locked (some desktops that log in on their own leave it locked) or there is none (many tiling window managers), the sign-ins stay in DDM's settings, in a data folder only you may read (0700), as before.",
@@ -15342,6 +15630,10 @@
    "source": "Colour schemes made for other programs are themes too, with nothing to convert:",
    "text": "Farbschemata, die für andere Programme erstellt wurden, sind ebenfalls Designs, ohne dass eine Konvertierung erforderlich ist:"
   },
+  "c281dc13eb22554f": {
+   "source": "Brave",
+   "text": "Brave"
+  },
   "c2916feca482f00b": {
    "source": "A caption button pressed (a tint over the bar)",
    "text": "Eine gedrückte Beschriftungsschaltfläche (ein Farbton über der Leiste)"
@@ -15558,6 +15850,14 @@
    "source": "Instead of the browser you can also <g1>copy</g1> the new link (DDM looks at copied links while a download waits, even with the clipboard monitor off), give it to <g2>Add URL</g2>, send it from your phone, or click <g3>Paste a link instead...</g3> in the notice and paste it there.",
    "text": "Statt des Browsers können Sie den neuen Link auch <g1>kopieren</g1> (DDM prüft kopierte Links, während ein Download wartet, auch wenn die Zwischenablage-Überwachung ausgeschaltet ist), ihn bei <g2>URL hinzufügen</g2> angeben, vom Handy aus senden oder im Hinweis auf <g3>Link stattdessen einfügen...</g3> klicken und ihn dort einfügen."
   },
+  "c4aa6d532ab2da2f": {
+   "source": "Download all",
+   "text": "Alle herunterladen"
+  },
+  "c4afab87f5de593b": {
+   "source": "MP4 file, 12 sec",
+   "text": "MP4-Datei, 12 Sek."
+  },
   "c4eff53dc61fce12": {
    "source": "Your rights",
    "text": "Ihre Rechte"
@@ -15761,6 +16061,10 @@
   "c714eb4257fce8e2": {
    "source": "Each file downloaded or skipped (no high and low).",
    "text": "Jede Datei wird heruntergeladen oder übersprungen (keine hohe und niedrige Priorität)."
+  },
+  "c718411aaa9a6645": {
+   "source": "A length that couldn't be read was kept as none for good; it is read again at the next ask.",
+   "text": "Eine Länge, die nicht gelesen werden konnte, blieb dauerhaft als keine erhalten. Sie wird nun bei der nächsten Abfrage erneut gelesen."
   },
   "c723a96ff79df877": {
    "source": "A video you started and didn't finish waits in <g1>Continue watching</g1>, with a thin bar and how much is left. An episode plays with the rest of its show after it, a song with the rest of its album. A video played to its end counts as watched and gets a small tick.",
@@ -16170,9 +16474,9 @@
    "source": "What a double-click does: show the selected download's <g1>Properties</g1> (the default), or open it (its file, or an unfinished one's progress window) with right-click → <g2>On Double click → Open</g2>",
    "text": "Was ein Doppelklick bewirkt: die <g1>Eigenschaften</g1> des ausgewählten Downloads anzeigen (die Standardeinstellung) oder ihn öffnen (seine Datei oder bei einem unfertigen sein Fortschrittsfenster) mit Rechtsklick → <g2>Bei Doppelklick → Öffnen</g2>"
   },
-  "cbd13a210a6e4078": {
-   "source": "An HTTP Range server with a request log and fault injection, Metalink documents of its files (<x1/>), mirrors as MirrorBrain and mirrorbits serve them (<x2/>, <x3/>, <x4/>), a streaming site as people meet one (<x5/>, <x6/>: a page that answers once, pieces named and served as pictures on another host, the network gone for a while, addresses that expire), an FTP/FTPS server with its own faults, and a fake eD2k network (<x7/>, <x8/>: mdm-ed2k's own, a server and two clients with one generated file), for tests and benchmarks",
-   "text": "Ein HTTP-Range-Server mit Anfrageprotokoll und gezielt eingebauten Fehlern, Metalink-Dokumente seiner Dateien (<x1/>), Spiegelserver, wie MirrorBrain und mirrorbits sie bereitstellen (<x2/>, <x3/>, <x4/>), eine Streaming-Seite, wie man sie in der Praxis antrifft (<x5/>, <x6/>: eine Seite, die nur einmal antwortet, Teile, die als Bilder auf einem anderen Host benannt und bereitgestellt werden, zeitweise abgeschaltetes Netz, Adressen, die ablaufen), ein FTP/FTPS-Server mit eigenen Fehlern und ein simuliertes eD2k-Netz (<x7/>, <x8/>: mdm-ed2k eigener Art, ein Server und zwei Clients mit einer erzeugten Datei), für Tests und Benchmarks"
+  "cbd033696bb59e6b": {
+   "source": "A player that plays from the page's script (a MediaSource) has no address of its own; the extension finds its stream by the video's length. A master playlist and its quality's playlist are as long, so on a page of two videos the first stream was taken; the master is taken now. A player that hasn't said its length yet shows the playlist's in the menu, and its stream is not guessed ahead (the click would have shared the guess).",
+   "text": "Ein Player, der aus dem Skript der Seite abspielt (eine MediaSource), hat keine eigene Adresse. Die Erweiterung findet seinen Stream anhand der Länge des Videos. Eine Master-Playlist und die Playlist ihrer Qualitätsstufe sind gleich lang, daher wurde auf einer Seite mit zwei Videos der erste Stream genommen. Nun wird die Master-Playlist genommen. Ein Player, der seine Länge noch nicht angegeben hat, zeigt im Menü die Länge der Playlist an, und sein Stream wird nicht vorab geraten (der Klick hätte dieselbe Vermutung geteilt)."
   },
   "cbd41dea29e74725": {
    "source": "The site has no ads, no visit counter, no cookies and no trackers. Its fonts and scripts are served from the site itself. Your choice of light or dark mode is remembered in your browser's local storage and never sent anywhere.",
@@ -16197,6 +16501,10 @@
   "cbed9e6bff5df9ed": {
    "source": "Sorted into packages",
    "text": "In Pakete sortiert"
+  },
+  "cbf1cb95f2e53c84": {
+   "source": "<g1>MP4 file, quality 180p</g1>, with no length",
+   "text": "<g1>MP4-Datei, Qualität 180p</g1>, ohne Länge"
   },
   "cbfdf9d84e3b1fa2": {
    "source": "A tooltip's left and right padding",
@@ -16442,6 +16750,10 @@
    "source": "<g1>Near</g1> (green): under 60 ms, usually the same country or the next one.",
    "text": "<g1>Nah</g1> (grün): unter 60 ms, normalerweise dasselbe Land oder das nächste."
   },
+  "cf49ad9d78cc8bc3": {
+   "source": "2 of 2 complete (Harbor Lights two players - Players Lab (7).ts, 16.0 s; Harbor Lights two players - Players Lab (8).mp4, 12.1 s)",
+   "text": "2 von 2 abgeschlossen (Harbor Lights two players - Players Lab (7).ts, 16,0 s; Harbor Lights two players - Players Lab (8).mp4, 12,1 s)"
+  },
   "cf4d387db8eb6a8a": {
    "source": "Each has a light and a dark side: <g1>Follow the system's dark mode</g1> and <g2>Always dark</g2> choose between them as before. Theme files you put in the themes folder (<g3>View → Theme → Open themes folder</g3>) are listed there too, and so are Base16 and pywal colour schemes (<g4>View → Theme → Add a theme file…</g4>; <g5>pywal</g5> follows <x6/> as it runs): <g7>Themes</g7> says where that folder is, what a theme file holds (<x8/>, colours, sizes, control shapes, icons), how a scheme's colours are used, and how to make and share one.",
    "text": "Jedes hat eine helle und eine dunkle Seite: <g1>Dunklen Modus des Systems übernehmen</g1> und <g2>Immer dunkel</g2> wählen wie bisher zwischen ihnen. Designdateien, die Sie in den Designordner legen (<g3>Ansicht → Design → Designordner öffnen</g3>), werden dort ebenfalls aufgeführt, ebenso Base16- und pywal-Farbschemata (<g4>Ansicht → Design → Designdatei hinzufügen…</g4>; <g5>pywal</g5> folgt <x6/>, während es läuft): <g7>Designs</g7> sagt, wo dieser Ordner liegt, was eine Designdatei enthält (<x8/>, Farben, Größen, Formen von Steuerelementen, Symbole), wie die Farben eines Schemas verwendet werden und wie man eines erstellt und teilt."
@@ -16682,6 +16994,10 @@
    "source": "If the address is a video's page (YouTube, Vimeo, TikTok and others), the video window opens instead. See <g1>Video downloads</g1>. A magnet link opens <g2>Add torrent</g2>; see <g3>Torrents</g3>. A Metalink's address (<x4/>, <x5/>) is read first; see <g6>Metalinks</g6>.",
    "text": "Ist die Adresse die Seite eines Videos (YouTube, Vimeo, TikTok und andere), öffnet sich stattdessen das Videofenster. Siehe <g1>Video-Downloads</g1>. Ein Magnet-Link öffnet <g2>Torrent hinzufügen</g2>; siehe <g3>Torrents</g3>. Die Adresse eines Metalinks (<x4/>, <x5/>) wird zuerst gelesen; siehe <g6>Metalinks</g6>."
   },
+  "d2ce4aa90a9c8ecc": {
+   "source": "2 of 2 complete (Harbor Lights two players - Players Lab (4).ts, 16.0 s; Harbor Lights two players - Players Lab (5).mp4, 12.1 s)",
+   "text": "2 von 2 abgeschlossen (Harbor Lights two players - Players Lab (4).ts, 16,0 s; Harbor Lights two players - Players Lab (5).mp4, 12,1 s)"
+  },
   "d2cf6aef8c423667": {
    "source": "A sound-only choice (<g1>Audio only</g1>, MP3, Opus, FLAC) has no subtitles.",
    "text": "Für reine Audioformate (<g1>Nur Audio</g1>, MP3, Opus, FLAC) gibt es keine Untertitel."
@@ -16817,6 +17133,10 @@
   "d449b53420eb05e2": {
    "source": "<g1>Up</g1> / <g2>Down</g2>",
    "text": "<g1>Auf</g1> / <g2>Ab</g2>"
+  },
+  "d45b81df40bc3057": {
+   "source": "Players checked — Dannex Download Manager help",
+   "text": "Geprüfte Player – Hilfe zum Dannex Download Manager"
   },
   "d462eb226669af47": {
    "source": "Version {v1} · <g1>what's new</g1> · <g2>DDM for your computer</g2>",
@@ -16970,6 +17290,10 @@
    "source": "<g1>Server mode</g1><g2>DDM without a window on a NAS, in Docker or on Unraid, fed from your phone or browser.</g2>",
    "text": "<g1>Servermodus</g1><g2>DDM ohne Fenster auf einem NAS, in Docker oder auf Unraid, gespeist von Ihrem Telefon oder Browser.</g2>"
   },
+  "d65efc937a364b03": {
+   "source": "<x1/> issue",
+   "text": "<x1/> Problem"
+  },
   "d66503793986fff9": {
    "source": "With the DDM extension, clicking a download link in your browser hands the download to DDM. DDM gets the address together with the page it came from (the…",
    "text": "Mit der DDM-Erweiterung wird ein Download an DDM übergeben, wenn Sie in Ihrem Browser auf einen Download-Link klicken. DDM erhält die Adresse zusammen mit der Seite, von der sie stammt (die..."
@@ -17053,6 +17377,10 @@
   "d73aa4445d8bbe26": {
    "source": "On the <g1>Download rules</g1> tab, a rule adds the torrents of new articles whose titles match it, without asking:",
    "text": "Auf der Registerkarte <g1>Downloadregeln</g1> fügt eine Regel die Torrents neuer Artikel, deren Titel übereinstimmen, ohne Nachfrage hinzu:"
+  },
+  "d75a9f188709b327": {
+   "source": "<g1>Where the phone learns it</g1>: the pairing link and QR code (<x2/>), <x3/>'s answer (<x4/>), <x5/>'s answer, and DDM's mDNS TXT records (<x6/>). The NodeId alone is enough to dial while iroh's DNS address lookup (number 0's) holds DDM's relay, which DDM publishes there; that publishing can fail for hours on a lossy network, so a paired device asks DDM itself as well:",
+   "text": "<g1>Woher das Telefon es erfährt</g1>: der Kopplungslink und der QR-Code (<x2/>), die Antwort von <x3/> (<x4/>), die Antwort von <x5/> und die mDNS-TXT-Einträge von DDM (<x6/>). Die NodeId allein genügt zum Verbindungsaufbau, solange die DNS-Adressauflösung von iroh (Nummer 0) das Relais von DDM kennt, das DDM dort veröffentlicht; diese Veröffentlichung kann in einem verlustbehafteten Netz stundenlang fehlschlagen. Deshalb fragt ein gekoppeltes Gerät auch DDM selbst ab:"
   },
   "d768af1736102221": {
    "source": "A scroll bar's track",
@@ -17222,6 +17550,10 @@
    "source": "If DDM says it's up to date, there's nothing for you to do. The extension updates by itself through its store and can get ahead of the app for a while. Everything keeps working, and the message goes away with the next version of DDM.",
    "text": "Wenn DDM meldet, dass es auf dem neuesten Stand ist, müssen Sie nichts tun. Die Erweiterung aktualisiert sich selbst über ihren Store und kann der App für eine Weile voraus sein. Alles funktioniert weiterhin, und die Meldung verschwindet mit der nächsten Version von DDM."
   },
+  "d9918e782939515c": {
+   "source": "What was fixed",
+   "text": "Was korrigiert wurde"
+  },
   "d996d18cb71df28f": {
    "source": "<g1>Why is it slow?</g1> also names a slow DNS server, a proxy and the Wi-Fi itself, each with its fix.",
    "text": "<g1>Warum ist der Download langsam?</g1> nennt jetzt auch einen langsamen DNS-Server, einen Proxy und das WLAN selbst, jeweils mit einer Lösung."
@@ -17350,6 +17682,10 @@
    "source": "an <x1/> link",
    "text": "ein <x1/>-Link"
   },
+  "db30618da277b175": {
+   "source": "native (Chrome, Brave: the browser's own player)",
+   "text": "nativ (Chrome, Brave: der eigene Player des Browsers)"
+  },
   "db3100bf6c25d0f9": {
    "source": "A candidate may hold only parts of the file (another DDM still downloading it, <x1/>): it is probed at places inside them, its connections take work only there (<x2/>), and the other servers' connections leave it what it has and fetches, taking the far half of what is left (<x3/>), so that two computers on one file share the internet's work; one that stops answering is left out. A finder may name candidates later (<x4/>). Each running download offers its own file the same way (<x5/>: the parts its main server sent, never another server's unchecked bytes). Its bytes are checked as any other server's, and against the SHA-256 a peer says its finished copy has (<x6/>). LAN Boost is such a finder (<g7>lan-boost.md</g7>, <x8/>): paired DDMs found by announcements only they can read, asked over the remote control's listener with a token of their pair's, their certificate authority the only one trusted.",
    "text": "Ein Kandidat hat womöglich nur Teile der Datei (ein anderes DDM lädt sie noch, <x1/>): Er wird an Stellen darin geprüft, seine Verbindungen übernehmen nur dort Arbeit (<x2/>), und die Verbindungen der anderen Server lassen ihm, was er hat, und holen den Rest, indem sie die hintere Hälfte des Verbleibenden nehmen (<x3/>), sodass zwei Computer sich die Arbeit des Internets bei einer Datei teilen; einer, der nicht mehr antwortet, wird ausgeschlossen. Ein Finder kann später Kandidaten nennen (<x4/>). Jeder laufende Download bietet seine eigene Datei auf dieselbe Weise an (<x5/>: die Teile, die sein Hauptserver gesendet hat, nie ungeprüfte Bytes eines anderen Servers). Seine Bytes werden wie die jedes anderen Servers geprüft, außerdem gegen den SHA-256, den ein Peer für seine fertige Kopie nennt (<x6/>). LAN Boost ist ein solcher Finder (<g7>lan-boost.md</g7>, <x8/>): gekoppelte DDMs, gefunden über Ankündigungen, die nur sie lesen können, angefragt über den Listener des Fernzugriffs mit einem Token ihrer Kopplung, wobei nur ihre eigene Zertifizierungsstelle als vertrauenswürdig gilt."
@@ -17405,6 +17741,10 @@
   "dbaeadddf889616d": {
    "source": "<g1>Widen the names:</g1> drag the line between <g2>Name</g2> and <g3>Type</g3> in the list's header. Double-click it to fit the names shown. Each Add torrent you open afterwards keeps that width until DDM closes.",
    "text": "<g1>Namen verbreitern:</g1> Ziehen Sie die Linie zwischen <g2>Name</g2> und <g3>Typ</g3> in der Kopfzeile der Liste. Ein Doppelklick darauf passt die Breite an die angezeigten Namen an. Jedes danach geöffnete Fenster für Torrent hinzufügen behält diese Breite, bis DDM geschlossen wird."
+  },
+  "dbaf933a066387ba": {
+   "source": "shadow",
+   "text": "Shadow"
   },
   "dbb6b970d325294a": {
    "source": "Errors",
@@ -17542,6 +17882,10 @@
    "source": "Drag and drop",
    "text": "Ziehen und Ablegen"
   },
+  "dd41478563ad2241": {
+   "source": "progressive",
+   "text": "progressiv"
+  },
   "dd4d645dc72b0eec": {
    "source": "3. Tell your assistant",
    "text": "3. Informieren Sie Ihren Assistenten"
@@ -17553,6 +17897,10 @@
   "dd51eccae63b71c0": {
    "source": "<g1>Categories</g1><g2>Downloads sorted by type into folders of their own, with Finished and Unfinished one click away.</g2>",
    "text": "<g1>Kategorien</g1><g2>Downloads werden nach Typ in eigene Ordner sortiert, mit Abgeschlossen und Unvollständig nur einen Klick entfernt.</g2>"
+  },
+  "dd61fc2ad2a85605": {
+   "source": "Where DDM is found now: <x1/> (below)",
+   "text": "Wo DDM jetzt gefunden wird: <x1/> (unten)"
   },
   "dd626c4273adae29": {
    "source": "Runs nearly everywhere, with HTTP, BitTorrent, magnet and ed2k, and a REST API",
@@ -17942,6 +18290,10 @@
    "source": "DDM works with screen readers such as Narrator and NVDA, which hear what each control is and its state. Everything can be done from the keyboard, with the keys most Windows programs use.",
    "text": "DDM funktioniert mit Sprachausgabeprogrammen wie Narrator und NVDA, die die Bezeichnung und den Zustand jedes Steuerelements erkennen. Alles kann über die Tastatur bedient werden, mit den Tasten, die die meisten Windows-Programme verwenden."
   },
+  "e20898b7555786f3": {
+   "source": "BitTorrent and magnet links through librqbit (TCP and uTP on one port; uTP from <x1/>, whose dispatcher lives through a receive error about one datagram); web seeds (BEP 19 <x2/>, which librqbit 9.1 doesn't read) served to it as a peer of DDM's own on 127.0.0.1 that fetches the pieces asked for by HTTP ranges (<x3/>), librqbit checking each, DDM too before it offers one (a piece a server has otherwise is no longer offered), a failing seed left alone at most a minute (<x4/>); Internet Archive items known by their files and given the Archive's web seed and trackers, a magnet's file list asked of the Archive's own torrent alongside the peers and taken when it is the same (<x5/>); what librqbit doesn't read of a magnet link, its peers, web seeds and selected files (<x6/>); trackers' scrapes over HTTP and UDP (<x7/>, through <x8/>'s client: the session's proxy and adapter)",
+   "text": "BitTorrent- und Magnet-Links über librqbit (TCP und uTP auf einem Port; uTP aus <x1/>, dessen Dispatcher einen Empfangsfehler bei etwa einem Datagramm übersteht); Web-Seeds (BEP 19 <x2/>, das librqbit 9.1 nicht liest), die als eigener Peer von DDM auf 127.0.0.1 bereitgestellt werden und die angeforderten Teile per HTTP-Ranges (<x3/>) abrufen; librqbit prüft jeden Teil, DDM ebenfalls, bevor er angeboten wird (ein Teil, den ein Server sonst hat, wird nicht mehr angeboten); ein fehlerhafter Seed wird höchstens eine Minute in Ruhe gelassen (<x4/>); Internet-Archive-Einträge, die anhand ihrer Dateien erkannt und mit dem Web-Seed und den Trackers des Archivs versehen werden; die Dateiliste eines Magnet-Links wird beim eigenen Torrent des Archivs zusammen mit den Peers angefragt und übernommen, wenn sie dieselbe ist (<x5/>); was librqbit an einem Magnet-Link nicht liest, also dessen Peers, Web-Seeds und ausgewählte Dateien (<x6/>); Scrapes der Tracker über HTTP und UDP (<x7/>, über den Client von <x8/>: der Proxy und Adapter der Sitzung)"
+  },
   "e20bcd679d413468": {
    "source": "Intended use",
    "text": "Verwendungszweck"
@@ -18061,6 +18413,10 @@
   "e4068d69914b5fb5": {
    "source": "Paste the page's address and click Look up.",
    "text": "Fügen Sie die Seitenadresse ein und klicken Sie auf Suchen."
+  },
+  "e41e7e927901086f": {
+   "source": "An HTTP Range server with a request log and fault injection, Metalink documents of its files (<x1/>), mirrors as MirrorBrain and mirrorbits serve them (<x2/>, <x3/>, <x4/>), a streaming site as people meet one (<x5/>, <x6/>: a page that answers once, pieces named and served as pictures on another host, the network gone for a while, addresses that expire), a players lab of every kind of web player, each page's media on another origin (<x7/>, <x8/>: progressive, HLS VOD and live, AES-128 behind Referer, Origin and a cookie, fMP4, DASH, MSE, frames, shadow DOM, a service worker, addresses with no extension; docs/players-checked.md), an FTP/FTPS server with its own faults, and a fake eD2k network (<x9/>, <x10/>: mdm-ed2k's own, a server and two clients with one generated file), for tests and benchmarks",
+   "text": "Ein HTTP-Range-Server mit Anfrageprotokoll und Fehlerinjektion, Metalink-Dokumente seiner Dateien (<x1/>), Spiegel, wie MirrorBrain und mirrorbits sie ausliefern (<x2/>, <x3/>, <x4/>), eine Streaming-Seite, so wie man sie antrifft (<x5/>, <x6/>: eine Seite, die nur einmal antwortet, Teile, die benannt und auf einem anderen Host als Bilder ausgeliefert werden, das Netzwerk, das zeitweise ausfällt, Adressen, die ablaufen), ein Labor für Player mit allen Arten von Web-Playern, wobei die Medien jeder Seite auf einem anderen Origin liegen (<x7/>, <x8/>: progressiv, HLS-VOD und Live, AES-128 hinter Referer, Origin und einem Cookie, fMP4, DASH, MSE, Frames, Shadow DOM, ein Service Worker, Adressen ohne Dateiendung; docs/players-checked.md), ein FTP/FTPS-Server mit eigenen Fehlern und ein gefälschtes eD2k-Netzwerk (<x9/>, <x10/>: das eigene von mdm-ed2k, ein Server und zwei Clients mit einer erzeugten Datei), für Tests und Benchmarks"
   },
   "e421fce0972d9f45": {
    "source": "DDM follows your system: when Windows (or your desktop's light/dark preference on Linux and macOS) is set to dark mode, so is DDM. To keep DDM light whatever the system does, turn off <g1>View → Follow the system's dark mode</g1>. To keep it dark whatever the system does, for example on a desktop that reports no preference, turn on <g2>View → Always dark</g2>.",
@@ -18766,6 +19122,10 @@
    "source": "The numbers are the steps above: 3 the address, 4 a login if the server needs one, 5 OK.",
    "text": "Die Zahlen sind die obigen Schritte: 3 die Adresse, 4 ein Login, falls der Server eines benötigt, 5 OK."
   },
+  "ecc07f1ccc5be412": {
+   "source": "Players checked",
+   "text": "Geprüfte Player"
+  },
   "eccf339359202e1e": {
    "source": "By default, downloads go to the Downloads folder of the computer you're using. To keep them on the stick:",
    "text": "Standardmäßig landen Downloads im Downloads-Ordner des verwendeten Computers. Um sie auf dem Stick zu behalten:"
@@ -18830,6 +19190,10 @@
    "source": "<g1>Must contain</g1>: words the title must contain, all of them, in any order. <x2/> separates alternatives (<x3/>), and <x4/> and <x5/> are wildcards. Case doesn't matter.",
    "text": "<g1>Muss enthalten</g1>: Wörter, die der Titel enthalten muss, alle davon, in beliebiger Reihenfolge. <x2/> trennt Alternativen (<x3/>), und <x4/> und <x5/> sind Platzhalter. Groß- und Kleinschreibung spielt keine Rolle."
   },
+  "ed82e4757ff3a89d": {
+   "source": "Every kind of web player DDM's browser extension has to catch, built on DDM's own test server (the lab's players lab, /players/), never on a real site. Each…",
+   "text": "Jede Art von Web-Player, die die Browser-Erweiterung von DDM erfassen muss, auf dem eigenen Testserver von DDM (dem Players Lab des Labors, /players/) aufgebaut, nie auf einer echten Website. Jeder…"
+  },
   "ed96c83b616a22c9": {
    "source": "13th Gen Intel(R) Core(TM) i5-13400F, 63.8 GB RAM, Windows-11-{v1}-SP0. labserver (this repo), 127.0.0.1:8097, generated content. both at defaults: 8 connections.",
    "text": "Intel(R) Core(TM) i5-13400F der 13. Generation, 63,8 GB RAM, Windows-11-{v1}-SP0. labserver (dieses Repository), 127.0.0.1:8097, generierter Inhalt. Beide mit Standardeinstellungen: 8 Verbindungen."
@@ -18845,6 +19209,10 @@
   "edb259cb2820085d": {
    "source": "Peers' countries and speeds",
    "text": "Länder und Geschwindigkeiten der Peers"
+  },
+  "edb3bbe630d7071c": {
+   "source": "What the pages did before the fixes below. Each was measured in Chrome as it was fixed; Brave and Firefox were first run with every fix in.",
+   "text": "So verhielten sich die Seiten vor den unten genannten Korrekturen. Jede wurde in Chrome gemessen, sobald sie korrigiert war. Brave und Firefox wurden erst mit allen Korrekturen getestet."
   },
   "edcf801a3b35a5ab": {
    "source": "Test browser integration... says whether the browser reaches DDM.",
@@ -19050,10 +19418,6 @@
    "source": "When you click a download, the extension checks DDM's Options:",
    "text": "Wenn Sie auf einen Download klicken, prüft die Erweiterung die DDM-Optionen:"
   },
-  "f09d8616ab007182": {
-   "source": "The device's iroh NodeId, for reach from anywhere: <x1/> DDM's own",
-   "text": "Die iroh-NodeId des Geräts für den Zugriff von überall: <x1/> DDMs eigene"
-  },
   "f0cacf990fa7c8ae": {
    "source": "<g1>YouTube faster, and a third of the size:</g1> a quality takes the video's own file before its HLS stream. YouTube's HLS formats (its 1080p \"Premium\" among them) are two to three times the size and come as thousands of small pieces: an hour of 1080p is now about 640 MB, where it could be 2 GB, and it comes as one file over several connections.",
    "text": "<g1>YouTube schneller und ein Drittel so groß:</g1> Für eine Qualität wird die eigene Videodatei genutzt, nicht vorher der HLS-Stream. Die HLS-Formate von YouTube (darunter das 1080p „Premium“) sind zwei- bis dreimal so groß und bestehen aus Tausenden kleiner Teile: Eine Stunde 1080p ist jetzt etwa 640 MB groß statt bisher 2 GB, und sie wird als eine Datei über mehrere Verbindungen geladen."
@@ -19177,6 +19541,10 @@
   "f258c0caca2dcac9": {
    "source": "Paste a video's page. Pick the quality.",
    "text": "Video-URL einfügen und Qualität auswählen"
+  },
+  "f25ae0eaeac9ceca": {
+   "source": "A page with several players offered only the video under the button. Its menu now offers <g1>Download all N videos</g1>: each of the page's streams is looked up and downloaded as a video, with its playlists, cookies, Referer and key, without opening a window for each.",
+   "text": "Eine Seite mit mehreren Playern bot unter der Schaltfläche nur das Video an. Das Menü bietet nun <g1>Alle N Videos herunterladen</g1> an: Jeder Stream der Seite wird gesucht und als Video heruntergeladen, mit seinen Playlists, Cookies, Referer und Schlüssel, ohne für jeden ein Fenster zu öffnen."
   },
   "f26764c71f561cf8": {
    "source": "In <g1>Address</g1>, write the address with one asterisk where the number or letter changes: <x2/>.",
@@ -19381,6 +19749,10 @@
   "f56d3b2a3638ac92": {
    "source": "A large module is a folder of files by responsibility, its top-level file the module's root: <x1/> with <x2/>, <x3/> with <x4/>. The root keeps the module's imports, what its parts share and what the rest of the program uses (re-exported, so a path such as <x5/> or <x6/> is the same as before); each part takes the root's names with <x7/>, and what one part gives the others is <x8/>. The catalog's extractor reads a folder with its root as one module (<x9/>), so a text's note says where it shows wherever its code sits.",
    "text": "Ein großes Modul ist ein Ordner mit Dateien nach Zuständigkeit, wobei seine Datei auf oberster Ebene die Wurzel des Moduls ist: <x1/> mit <x2/>, <x3/> mit <x4/>. Die Wurzel enthält die Importe des Moduls, das, was seine Teile gemeinsam nutzen, und das, was der Rest des Programms verwendet (neu exportiert, sodass ein Pfad wie <x5/> oder <x6/> derselbe bleibt wie zuvor); jeder Teil übernimmt die Namen der Wurzel mit <x7/>, und was ein Teil den anderen bereitstellt, ist <x8/>. Der Extraktor des Katalogs liest einen Ordner mit seiner Wurzel als ein Modul (<x9/>), sodass der Hinweis zu einem Text angibt, wo er erscheint, egal wo sein Code liegt."
+  },
+  "f571c6232c3e9cc7": {
+   "source": "The player in a frame of another site",
+   "text": "Der Player in einem Frame einer anderen Website"
   },
   "f59109bb190b553c": {
    "source": "<g1>Fast:</g1> every download comes in several parts at once, each over its own connection, and is re-balanced until the last byte. A connection that goes quiet is replaced within seconds, small files start at full speed, and a server that turns DDM away is asked again as a browser would.",
@@ -19742,6 +20114,10 @@
    "source": "not to use it to break copy protection (DRM): DDM doesn't do this and isn't meant to;",
    "text": "es nicht zum Umgehen von Kopierschutz (DRM) zu verwenden: DDM tut dies nicht und ist nicht dafür vorgesehen;"
   },
+  "fa44730a05077ae5": {
+   "source": "Run on 2026-12-06 in Chrome 158, Brave (Chromium 158) and Firefox 161, headless, each in a new profile (Edge wasn't installed on the computer that ran them). Every page gives what the lab says it should, in all three: 16 of 16.",
+   "text": "Durchgeführt am 06.12.2026 in Chrome 158, Brave (Chromium 158) und Firefox 161, ohne Benutzeroberfläche, jeweils in einem neuen Profil (Edge war auf dem Computer, auf dem die Tests liefen, nicht installiert). Jede Seite liefert in allen drei Browsern das, was das Labor erwartet: 16 von 16."
+  },
   "fa55ccb9217efbb9": {
    "source": "Replaces the programs in their folder (a portable copy's <x1/> folder is kept).",
    "text": "Ersetzt die Programme in ihrem Ordner (der <x1/>-Ordner einer portablen Kopie bleibt erhalten)."
@@ -19837,6 +20213,10 @@
   "fb3cefbe156f0542": {
    "source": "Make your own theme",
    "text": "Eigenes Design erstellen"
+  },
+  "fb58a0e2ff9a41db": {
+   "source": "The pages",
+   "text": "Die Seiten"
   },
   "fb744339b1b7f421": {
    "source": "Theme files you make or download go in DDM's themes folder. <g1>View → Theme → Open themes folder</g1> opens it (and makes it the first time). It is in DDM's data folder:",
@@ -20045,6 +20425,10 @@
   "fe14561f4d56ccfd": {
    "source": "A magnet link's peers, web seeds and selected files",
    "text": "Peers, Web-Seeds und ausgewählte Dateien eines Magnet-Links"
+  },
+  "fe15d64c9ef44c9e": {
+   "source": "For each page, in each browser, a new browser profile that holds only DDM's extension opens it, lets its player play, points at the video, clicks DDM's button, picks the first row of its menu and presses <g1>Start Download</g1> in DDM. The table says whether the button showed, what the menu listed, whether it showed the video's length, whether the download completed, whether the file is named after the page's title and of the right type, and how long the file plays (probed; the lab's video is 16 seconds long, the other video of a page with two 12).",
+   "text": "Für jede Seite öffnet ein neues Browserprofil, das nur die DDM-Erweiterung enthält, die Seite, lässt den Player abspielen, zeigt auf das Video, klickt auf die Schaltfläche von DDM, wählt die erste Zeile ihres Menüs aus und drückt in DDM auf <g1>Download starten</g1>. Die Tabelle zeigt, ob die Schaltfläche erschien, was das Menü auflistete, ob die Länge des Videos angezeigt wurde, ob der Download abgeschlossen wurde, ob die Datei nach dem Titel der Seite benannt ist und den richtigen Typ hat, sowie wie lang die Datei abspielbar ist (geprüft; das Video des Labors ist 16 Sekunden lang, das andere Video einer Seite mit zwei Videos 12 Sekunden)."
   },
   "fe1e9bfa950043a0": {
    "source": "File Properties: change the address or the folder of a download.",

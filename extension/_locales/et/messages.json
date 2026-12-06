@@ -56,6 +56,15 @@
   "status_not_installed": {
     "message": "Dannex Download Manager pole installitud"
   },
+  "status_android": {
+    "message": "Dannex Download Manager töötab Windowsis, Linuxis ja macOS-is"
+  },
+  "page_lead_android": {
+    "message": "Telefonis kasuta Dannex Androidi."
+  },
+  "android_get": {
+    "message": "Hangi Dannex Androidile"
+  },
   "status_installed": {
     "message": "Dannex Download Manager on installitud"
   },
@@ -155,6 +164,24 @@
   "video_whole_list": {
     "message": "Terve esitusloend…"
   },
+  "video_all": {
+    "message": "Laadi alla kõik $count$ videot",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "video_all_sent": {
+    "message": "$count$ videot saadetud DDM-ile",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
   "video_no_choices": {
     "message": "Siin pole allalaaditavat videot"
   },
@@ -223,6 +250,107 @@
   },
   "video_pick_gone": {
     "message": "See kvaliteet pole saadaval: vali mõni muu"
+  },
+  "video_kind_quality": {
+    "message": "$type$ fail, kvaliteet $quality$",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "MP4"
+      },
+      "quality": {
+        "content": "$2",
+        "example": "1080p"
+      }
+    }
+  },
+  "video_kind_audio": {
+    "message": "$type$ fail, algne heli",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "M4A"
+      }
+    }
+  },
+  "video_kind_vbr": {
+    "message": "$type$ fail, muutuv bitikiirus",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "MP3"
+      }
+    }
+  },
+  "video_kind_rate": {
+    "message": "$type$ fail, $kbps$ kbps",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "MP3"
+      },
+      "kbps": {
+        "content": "$2",
+        "example": "320"
+      }
+    }
+  },
+  "video_kind_file": {
+    "message": "$type$ fail",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "OPUS"
+      }
+    }
+  },
+  "video_kind_length": {
+    "message": "$type$ fail, $length$",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "TS"
+      },
+      "length": {
+        "content": "$2",
+        "example": "42 min 37 sec"
+      }
+    }
+  },
+  "video_length_hm": {
+    "message": "$hours$ h $minutes$ min",
+    "placeholders": {
+      "hours": {
+        "content": "$1",
+        "example": "1"
+      },
+      "minutes": {
+        "content": "$2",
+        "example": "05"
+      }
+    }
+  },
+  "video_length_ms": {
+    "message": "$minutes$ min $seconds$ s",
+    "placeholders": {
+      "minutes": {
+        "content": "$1",
+        "example": "42"
+      },
+      "seconds": {
+        "content": "$2",
+        "example": "37"
+      }
+    }
+  },
+  "video_length_s": {
+    "message": "$seconds$ s",
+    "placeholders": {
+      "seconds": {
+        "content": "$1",
+        "example": "45"
+      }
+    }
   },
   "popup_send_to": {
     "message": "Saada allalaadimised asukohta"

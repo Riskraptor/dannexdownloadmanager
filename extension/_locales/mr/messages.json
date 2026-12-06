@@ -56,6 +56,15 @@
   "status_not_installed": {
     "message": "Dannex Download Manager इन्स्टॉल केलेले नाही"
   },
+  "status_android": {
+    "message": "Dannex Download Manager Windows, Linux आणि macOS वर चालते"
+  },
+  "page_lead_android": {
+    "message": "तुमच्या फोनवर Dannex for Android वापरा."
+  },
+  "android_get": {
+    "message": "Dannex for Android मिळवा"
+  },
   "status_installed": {
     "message": "Dannex Download Manager इन्स्टॉल केले आहे"
   },
@@ -155,6 +164,24 @@
   "video_whole_list": {
     "message": "संपूर्ण प्लेलिस्ट…"
   },
+  "video_all": {
+    "message": "सर्व $count$ व्हिडिओ डाउनलोड करा",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "video_all_sent": {
+    "message": "$count$ व्हिडिओ DDM कडे पाठवले",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
   "video_no_choices": {
     "message": "येथे डाउनलोड करण्यासाठी व्हिडिओ नाही"
   },
@@ -223,6 +250,107 @@
   },
   "video_pick_gone": {
     "message": "ती गुणवत्ता उपलब्ध नाही: दुसरी निवडा"
+  },
+  "video_kind_quality": {
+    "message": "$type$ फाइल, गुणवत्ता $quality$",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "MP4"
+      },
+      "quality": {
+        "content": "$2",
+        "example": "1080p"
+      }
+    }
+  },
+  "video_kind_audio": {
+    "message": "$type$ फाइल, मूळ ऑडिओ",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "M4A"
+      }
+    }
+  },
+  "video_kind_vbr": {
+    "message": "$type$ फाइल, व्हेरिएबल बिटरेट",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "MP3"
+      }
+    }
+  },
+  "video_kind_rate": {
+    "message": "$type$ फाइल, $kbps$ kbps",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "MP3"
+      },
+      "kbps": {
+        "content": "$2",
+        "example": "320"
+      }
+    }
+  },
+  "video_kind_file": {
+    "message": "$type$ फाइल",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "OPUS"
+      }
+    }
+  },
+  "video_kind_length": {
+    "message": "$type$ फाइल, $length$",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "TS"
+      },
+      "length": {
+        "content": "$2",
+        "example": "42 min 37 sec"
+      }
+    }
+  },
+  "video_length_hm": {
+    "message": "$hours$ तास $minutes$ मिनिटे",
+    "placeholders": {
+      "hours": {
+        "content": "$1",
+        "example": "1"
+      },
+      "minutes": {
+        "content": "$2",
+        "example": "05"
+      }
+    }
+  },
+  "video_length_ms": {
+    "message": "$minutes$ मिनिटे $seconds$ सेकंद",
+    "placeholders": {
+      "minutes": {
+        "content": "$1",
+        "example": "42"
+      },
+      "seconds": {
+        "content": "$2",
+        "example": "37"
+      }
+    }
+  },
+  "video_length_s": {
+    "message": "$seconds$ सेकंद",
+    "placeholders": {
+      "seconds": {
+        "content": "$1",
+        "example": "45"
+      }
+    }
   },
   "popup_send_to": {
     "message": "डाउनलोड्स येथे पाठवा"

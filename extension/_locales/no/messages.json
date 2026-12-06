@@ -56,6 +56,15 @@
   "status_not_installed": {
     "message": "Dannex Download Manager er ikke installert"
   },
+  "status_android": {
+    "message": "Dannex Download Manager kjører på Windows, Linux og macOS"
+  },
+  "page_lead_android": {
+    "message": "På telefonen bruker du Dannex for Android."
+  },
+  "android_get": {
+    "message": "Hent Dannex for Android"
+  },
   "status_installed": {
     "message": "Dannex Download Manager er installert"
   },
@@ -155,6 +164,24 @@
   "video_whole_list": {
     "message": "Hele spillelisten…"
   },
+  "video_all": {
+    "message": "Last ned alle $count$ videoene",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "video_all_sent": {
+    "message": "$count$ videoer sendt til DDM",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
   "video_no_choices": {
     "message": "Ingen video å laste ned her"
   },
@@ -223,6 +250,107 @@
   },
   "video_pick_gone": {
     "message": "Den kvaliteten er ikke tilgjengelig: Velg en annen"
+  },
+  "video_kind_quality": {
+    "message": "$type$-fil, kvalitet $quality$",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "MP4"
+      },
+      "quality": {
+        "content": "$2",
+        "example": "1080p"
+      }
+    }
+  },
+  "video_kind_audio": {
+    "message": "$type$-fil, original lyd",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "M4A"
+      }
+    }
+  },
+  "video_kind_vbr": {
+    "message": "$type$-fil, variabel bitrate",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "MP3"
+      }
+    }
+  },
+  "video_kind_rate": {
+    "message": "$type$-fil, $kbps$ kbps",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "MP3"
+      },
+      "kbps": {
+        "content": "$2",
+        "example": "320"
+      }
+    }
+  },
+  "video_kind_file": {
+    "message": "$type$-fil",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "OPUS"
+      }
+    }
+  },
+  "video_kind_length": {
+    "message": "$type$-fil, $length$",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "TS"
+      },
+      "length": {
+        "content": "$2",
+        "example": "42 min 37 sec"
+      }
+    }
+  },
+  "video_length_hm": {
+    "message": "$hours$ t $minutes$ min",
+    "placeholders": {
+      "hours": {
+        "content": "$1",
+        "example": "1"
+      },
+      "minutes": {
+        "content": "$2",
+        "example": "05"
+      }
+    }
+  },
+  "video_length_ms": {
+    "message": "$minutes$ min $seconds$ s",
+    "placeholders": {
+      "minutes": {
+        "content": "$1",
+        "example": "42"
+      },
+      "seconds": {
+        "content": "$2",
+        "example": "37"
+      }
+    }
+  },
+  "video_length_s": {
+    "message": "$seconds$ s",
+    "placeholders": {
+      "seconds": {
+        "content": "$1",
+        "example": "45"
+      }
+    }
   },
   "popup_send_to": {
     "message": "Send nedlastinger til"

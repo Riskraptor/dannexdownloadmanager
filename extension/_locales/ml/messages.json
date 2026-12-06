@@ -56,6 +56,15 @@
   "status_not_installed": {
     "message": "Dannex Download Manager ഇൻസ്റ്റാൾ ചെയ്തിട്ടില്ല"
   },
+  "status_android": {
+    "message": "Dannex Download Manager Windows, Linux, macOS എന്നിവയിൽ പ്രവർത്തിക്കുന്നു"
+  },
+  "page_lead_android": {
+    "message": "നിങ്ങളുടെ ഫോണിൽ Dannex for Android ഉപയോഗിക്കുക."
+  },
+  "android_get": {
+    "message": "Dannex for Android നേടുക"
+  },
   "status_installed": {
     "message": "Dannex Download Manager ഇൻസ്റ്റാൾ ചെയ്തിട്ടുണ്ട്"
   },
@@ -155,6 +164,24 @@
   "video_whole_list": {
     "message": "മുഴുവൻ പ്ലേലിസ്റ്റ്…"
   },
+  "video_all": {
+    "message": "എല്ലാ $count$ വീഡിയോകളും ഡൗൺലോഡ് ചെയ്യുക",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "video_all_sent": {
+    "message": "$count$ വീഡിയോകൾ DDM ലേക്ക് അയച്ചു",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
   "video_no_choices": {
     "message": "ഇവിടെ ഡൗൺലോഡ് ചെയ്യാൻ വീഡിയോ ഒന്നുമില്ല"
   },
@@ -223,6 +250,107 @@
   },
   "video_pick_gone": {
     "message": "ആ ഗുണമേന്മ ലഭ്യമല്ല: മറ്റൊന്ന് തിരഞ്ഞെടുക്കുക"
+  },
+  "video_kind_quality": {
+    "message": "$type$ ഫയൽ, ഗുണനിലവാരം $quality$",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "MP4"
+      },
+      "quality": {
+        "content": "$2",
+        "example": "1080p"
+      }
+    }
+  },
+  "video_kind_audio": {
+    "message": "$type$ ഫയൽ, യഥാർത്ഥ ഓഡിയോ",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "M4A"
+      }
+    }
+  },
+  "video_kind_vbr": {
+    "message": "$type$ ഫയൽ, വേരിയബിൾ ബിറ്റ്‌റേറ്റ്",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "MP3"
+      }
+    }
+  },
+  "video_kind_rate": {
+    "message": "$type$ ഫയൽ, $kbps$ kbps",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "MP3"
+      },
+      "kbps": {
+        "content": "$2",
+        "example": "320"
+      }
+    }
+  },
+  "video_kind_file": {
+    "message": "$type$ ഫയൽ",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "OPUS"
+      }
+    }
+  },
+  "video_kind_length": {
+    "message": "$type$ ഫയൽ, $length$",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "TS"
+      },
+      "length": {
+        "content": "$2",
+        "example": "42 min 37 sec"
+      }
+    }
+  },
+  "video_length_hm": {
+    "message": "$hours$ മ $minutes$ മി",
+    "placeholders": {
+      "hours": {
+        "content": "$1",
+        "example": "1"
+      },
+      "minutes": {
+        "content": "$2",
+        "example": "05"
+      }
+    }
+  },
+  "video_length_ms": {
+    "message": "$minutes$ മി $seconds$ സെ",
+    "placeholders": {
+      "minutes": {
+        "content": "$1",
+        "example": "42"
+      },
+      "seconds": {
+        "content": "$2",
+        "example": "37"
+      }
+    }
+  },
+  "video_length_s": {
+    "message": "$seconds$ സെ",
+    "placeholders": {
+      "seconds": {
+        "content": "$1",
+        "example": "45"
+      }
+    }
   },
   "popup_send_to": {
     "message": "ഡൗൺലോഡുകൾ ഇതിലേക്ക് അയയ്ക്കുക"

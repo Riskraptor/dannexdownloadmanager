@@ -10,10 +10,6 @@
    "source": "Add an eD2k download",
    "text": "eD2k ダウンロードを追加する"
   },
-  "00121f78836c2fa5": {
-   "source": "Download every photo and video in a post: several into a folder named after the post inside <x1/>, one into <x2/> itself, each named after the post (\"author - words (2 of 5)\"). <x3/> is the quality of its videos, as for <x4/> (up to 1080p by default); <x5/> as for <x6/>.",
-   "text": "投稿内のすべての写真と動画をダウンロードします。複数のファイルは、<x1/> 内の投稿名のフォルダーに保存します。1 つだけの場合は <x2/> 直下に保存します。どちらも投稿名に基づいて名前を付けます (「投稿者 - 本文 (2/5)」)。<x3/> は動画の画質を指定します (<x4/> と同様。既定は 1080p まで)。<x5/> は <x6/> と同様です。"
-  },
   "0014a3bf18679290": {
    "source": "The first time, Windows may ask whether to let DDM communicate on networks: allow it on private networks, or the phone can't reach DDM.",
    "text": "初回起動時、WindowsはDDMがネットワーク上で通信することを許可するかどうかを尋ねる場合があります。プライベートネットワークでの通信を許可しないと、スマートフォンからDDMにアクセスできません。"
@@ -106,6 +102,10 @@
    "source": "<g1>Dannex Download Manager stopped responding</g1>: its window didn't answer for 8 seconds. DDM is still running, frozen. <g2>End and restart DDM</g2> closes the frozen copy and starts a new one. If DDM answers again by itself, the window says so.",
    "text": "<g1>Dannex Download Manager が応答を停止しました</g1>: ウィンドウが 8 秒間応答しませんでした。DDM はまだ実行中ですが、フリーズしています。<g2>DDM を終了して再起動する</g2> をクリックすると、フリーズしたコピーが閉じられ、新しいコピーが起動します。DDM が自動的に応答を再開した場合、ウィンドウにその旨が表示されます。"
   },
+  "00f7b2092b1f42be": {
+   "source": "What its player does",
+   "text": "プレーヤーの動作"
+  },
   "0101e95bc6b6502c": {
    "source": "Hold <g1>Ctrl+Alt</g1> while clicking a link to have DDM download it whatever its type, as <g2>Download with DDM</g2> in the right-click menu does: a page, a picture, a file type Options leave to the browser. Neither the page nor the browser does anything else with that click (no tab opens).",
    "text": "リンクをクリックするときに <g1>Ctrl+Alt</g1> を押したままにすると、右クリック メニューの<g2>DDM でダウンロード</g2>と同じように、種類を問わず DDM がダウンロードします。ページ、画像、オプションでブラウザーに任せているファイルの種類もこれに含まれます。このクリックに対して、ページもブラウザーもそれ以外の動作はしません (タブも開きません)。"
@@ -157,6 +157,10 @@
   "01bcaeaab78b066e": {
    "source": "A page address that points at one video inside a playlist or a mix (for example <x1/>) downloads that one video, never the whole list.",
    "text": "プレイリストまたはミックス内の1本の動画を指すページ アドレス（例: <x1/>）の場合、その動画だけがダウンロードされ、リスト全体はダウンロードされません。"
+  },
+  "01c05953b60c59ef": {
+   "source": "Length shown",
+   "text": "表示される長さ"
   },
   "01c4c1faa63db5e5": {
    "source": "Add it to the main download queue without starting it.",
@@ -782,6 +786,10 @@
    "source": "Private windows",
    "text": "プライベート ウィンドウ"
   },
+  "09a5b0f4f2ec2d86": {
+   "source": "hls, owner, native",
+   "text": "hls、owner、ネイティブ"
+  },
   "09bf1f8d90bf7ffd": {
    "source": "A <g1>queue</g1> is a list of downloads that run in order, a few at a time. The <g2>Scheduler</g2> starts and stops queues by the clock, and decides what happens when a queue is done.",
    "text": "<g1>キュー</g1>は、複数のダウンロードを順番に、同時にいくつかずつ実行するリストです。<g2>スケジューラ</g2>は、設定した時刻にキューを開始または停止し、キューの完了後に何をするかを決めます。"
@@ -925,6 +933,10 @@
   "0bb0e3dc72ae2345": {
    "source": "Before you start",
    "text": "始める前に"
+  },
+  "0bcc4d2dd8a7e32f": {
+   "source": "2 of 2 complete (Harbor Lights two players - Players Lab (1).ts, 16.0 s; Harbor Lights two players - Players Lab (2).mp4, 12.1 s)",
+   "text": "2 件中 2 件完了 (Harbor Lights two players - Players Lab (1).ts、16.0 秒; Harbor Lights two players - Players Lab (2).mp4、12.1 秒)"
   },
   "0bef20029f1cd2b3": {
    "source": "In colour; the tooltip says to update DDM",
@@ -1310,6 +1322,14 @@
    "source": "High contrast",
    "text": "ハイ コントラスト"
   },
+  "10673fdc261b9428": {
+   "source": "A 2×2 player and a hidden one: no button over a player nobody sees",
+   "text": "2×2 のプレーヤーと非表示のプレーヤー: 誰も見えないプレーヤーには、ボタンを表示しません"
+  },
+  "1068f8babe75848d": {
+   "source": "No button found: the test's pointer never reached a frame of another site, which Firefox runs in another process (a limit of the test's driver, not of the button: the system's mouse does reach it). The test now points in that frame itself",
+   "text": "ボタンが見つかりませんでした。テストのポインターが別サイトのフレームに届かず、Firefox はそのフレームを別プロセスで実行していました (テスト用ドライバーの制限であり、ボタンの問題ではありません。システムのマウスでは届きます)。テストはこのフレーム内を直接指すようになりました"
+  },
   "106b31b5a3b2042f": {
    "source": "Run Dannex Download Manager on a home server or a NAS (Docker, Unraid, any Linux machine) without a window, and send it downloads from your phone or your browser: the server downloads them into its own folders, such as a network share.",
    "text": "Dannex Download ManagerをホームサーバーやNAS（Docker、Unraid、あらゆるLinuxマシン）でウィンドウなしで実行し、スマートフォンやブラウザからダウンロードを送信できます。サーバーはそれらを自身のフォルダー（ネットワーク共有など）にダウンロードします。"
@@ -1613,6 +1633,10 @@
   "148aecda526cf657": {
    "source": "Or choose <g1>Tasks → Download video from a page...</g1>, paste the address into <g2>Page address</g2> and click <g3>Look up</g3>.",
    "text": "または、<g1>タスク → ページからビデオをダウンロード...</g1> を選択し、<g2>ページ アドレス</g2>にアドレスを貼り付けて<g3>検索</g3>をクリックします。"
+  },
+  "1493cafd29722e56": {
+   "source": "dash",
+   "text": "dash"
   },
   "149a75f25c933c66": {
    "source": "The Dannex Download Manager extension for Chrome, Edge, Brave, Opera, Vivaldi and Firefox: downloads you click go to DDM with their cookies.",
@@ -1929,6 +1953,10 @@
   "18ea0e46702adbb8": {
    "source": "A torrent comes from other people's computers, not from one website. That changes what you can trust and what others can see. This page says plainly what DDM does and what it doesn't. The switches it mentions are in <g1>Tasks → Torrent settings...</g1>.",
    "text": "トレントは、1つのウェブサイトからではなく、他の人々のコンピューターから提供されます。これにより、信頼できるものと他の人が見ることができるものが変わります。このページでは、DDMが何を行い、何を行わないかを明確に説明しています。言及されているスイッチは、<g1>タスク → トレント設定...</g1>にあります。"
+  },
+  "18fa100d722ea642": {
+   "source": "The browser's own HLS player (<x1/>; the page's script where the browser has none), at an address with no extension, served as a plain file",
+   "text": "ブラウザー標準の HLS プレーヤー(<x1/>。ブラウザーに標準機能がない場合はページのスクリプト)で再生されます。拡張子のないアドレスから、通常のファイルとして配信されます"
   },
   "18ff2db89baff2fb": {
    "source": "(a stream the browser loaded, read and downloaded by DDM itself)",
@@ -2622,6 +2650,10 @@
    "source": "<g1>For Chromium browsers, by hand <x2/></g1><g3>Unzip, then Load unpacked on the browser's extensions page, with Developer mode on.</g3>",
    "text": "<g1>Chromium 系ブラウザーに手動で追加 <x2/></g1><g3>展開し、ブラウザーの拡張機能ページで開発者モードをオンにして、「パッケージ化されていない拡張機能を読み込む」を選びます。</g3>"
   },
+  "216eae12c95fa610": {
+   "source": "Everyone who sent a pull request, opened an issue or commented on GitHub since version <x1/>.",
+   "text": "<x1/> 以降に GitHub でプルリクエストを送ったり、課題を報告したり、コメントしたりしてくださったすべての方に感謝します。"
+  },
   "2171be975f40efe2": {
    "source": "<g1>Moving from IDM</g1><g2>Your IDM list comes over in one file, each download with its address, referrer and cookies.</g2>",
    "text": "<g1>IDM からの移行</g1><g2>IDM リストは 1 つのファイルで移行され、各ダウンロードにはアドレス、リファラー、Cookie が含まれます。</g2>"
@@ -2954,10 +2986,6 @@
    "source": "<g1>Link grabber</g1> is one plain list, as in IDM: each file under its real name and size, looked up as it arrives. Only a split archive's parts are grouped; web pages, broken links and duplicates are left unticked.",
    "text": "<g1>リンク グラバー</g1> は、IDM と同じく、シンプルな 1 つの一覧です。各ファイルは本来の名前とサイズで表示され、届くたびに情報が更新されます。分割された圧縮ファイルのパーツだけがまとめられます。Web ページ、壊れたリンク、重複は、チェックが外れた状態のままになります。"
   },
-  "2579dd2436d20e95": {
-   "source": "BitTorrent and magnet links through librqbit (TCP and uTP on one port); web seeds (BEP 19 <x1/>, which librqbit 9.1 doesn't read) served to it as a peer of DDM's own on 127.0.0.1 that fetches the pieces asked for by HTTP ranges, librqbit checking each (<x2/>); what librqbit doesn't read of a magnet link, its peers, web seeds and selected files (<x3/>); trackers' scrapes over HTTP and UDP (<x4/>, through <x5/>'s client: the session's proxy and adapter)",
-   "text": "librqbit による BitTorrent とマグネット リンクです (TCP と uTP を 1 つのポートで使います)。Web シードは (BEP 19 <x1/>。librqbit 9.1 では読み取れません)、DDM 独自のピアとして 127.0.0.1 上で提供されます。このピアは、HTTP の範囲指定で要求された断片を取得します。librqbit が各断片を検証します (<x2/>)。librqbit が読み取れないマグネット リンクの情報、つまりピア、Web シード、選択したファイルは、DDM が処理します (<x3/>)。トラッカーのスクレイプは HTTP と UDP で行います (<x4/>。<x5/> のクライアントを通じて実行します。セッションのプロキシとアダプターが適用されます)。"
-  },
   "257acee667e62714": {
    "source": "Which sites",
    "text": "対応サイト"
@@ -2969,6 +2997,10 @@
   "258b3fe2653f7ccb": {
    "source": "The top branches show how many downloads they hold. <g1>View → Hide categories</g1> gives the list the whole window.",
    "text": "最上位の項目には、それぞれのダウンロード件数が表示されます。<g1>表示 → カテゴリを非表示</g1>を選ぶと、リストがウィンドウ全体に表示されます。"
+  },
+  "2594323d72150d2d": {
+   "source": "No length in the menu, and each quality's playlist counted as a video of its own: the lab's server, as many CDNs do, lets any site read the playlists, and refuses a read that carries cookies",
+   "text": "メニューに長さが表示されず、画質ごとのプレイリストがそれぞれ別の動画として数えられました。ラボのサーバーは多くの CDN と同様に、どのサイトからもプレイリストの読み取りを許可し、Cookie を含む読み取りは拒否します"
   },
   "259b061fde6fe554": {
    "source": "File Properties: the file's name, address, folder, size, status and description",
@@ -3258,10 +3290,6 @@
    "source": "Queued #12",
    "text": "キュー登録済み #12"
   },
-  "2915ea6994fe327f": {
-   "source": "The results, 50 a page from page 1: each torrent's <x1/>, <x2/>, <x3/>, <x4/>, <x5/>, <x6/> and <x7/> (null when not known), <x8/> and <x9/> (Unix seconds), <x10/>; with <x11/>, <x12/>, <x13/> (the index's torrents) and <x14/>. <x15/> as typed in the Search view (<x16/>, <x17/>; a magnet link or a hash asks for that torrent alone). <x18/>: <x19/>, <x20/>, <x21/>, <x22/>, <x23/>, <x24/>, <x25/>. <x26/>, <x27/>: bytes. <x28/>: <x29/> (the default), <x30/>, <x31/>, <x32/>, <x33/>, each in its natural order; <x34/> turns it around.",
-   "text": "結果を 1 ページ 50 件ずつ、1 ページ目から返します。各トレントの <x1/>、<x2/>、<x3/>、<x4/>、<x5/>、<x6/>、<x7/> (不明な場合は null)、<x8/>、<x9/> (Unix 秒)、<x10/> を含みます。<x11/>、<x12/>、<x13/> (インデックスにあるトレント) と <x14/> を指定できます。<x15/> は検索画面と同じように入力します (<x16/>、<x17/>。マグネット リンクまたはハッシュを指定すると、そのトレントだけを検索します)。<x18/>: <x19/>、<x20/>、<x21/>、<x22/>、<x23/>、<x24/>、<x25/>。<x26/>、<x27/>: バイト数。<x28/>: <x29/> (既定値)、<x30/>、<x31/>、<x32/>、<x33/>。それぞれ自然な順序で並びます。<x34/> を指定すると逆順になります。"
-  },
   "292621fe40d7beca": {
    "source": "Every video starts ticked. Untick the ones you don't want, or use <g1>Select all</g1> and <g2>Select none</g2>. Private and deleted videos are greyed out and can't be ticked.",
    "text": "すべての動画は最初から選択されています。不要な動画の選択を解除するか、<g1>すべて選択</g1>または<g2>選択解除</g2>を使用します。非公開または削除済みの動画はグレー表示され、選択できません。"
@@ -3293,6 +3321,10 @@
   "29bcd05770e357d4": {
    "source": "In colour, no badge; the tooltip: <g1>Dannex Download Manager is on. Click to turn it off.</g1>",
    "text": "カラーでバッジなし。ツールヒント: <g1>Dannex Download Manager はオンです。クリックするとオフになります。</g1>"
+  },
+  "29bfcf774262d133": {
+   "source": "Some torrents also name web servers that have their files (a <x1/>, \"web seeds\"): the Internet Archive's torrents, many Linux distributions' and game patches'. DDM downloads from them too, alongside the peers, and a torrent with no peer at all still comes whole from its web seeds. Each web seed shows in the <g2>Peers</g2> tab as a peer on your own computer (<x3/>), and its pieces are checked like any peer's: a server with a damaged copy can't spoil the file. A piece a server has otherwise (its file changed since the torrent was made) is no longer asked of it, so the rest comes at full speed. A server that fails is left alone for a while (at most a minute, so one that works again is soon back; a server that sent pieces before it failed is asked again after 2 seconds) while the torrent's next one is asked. Web seeds need <g4>Accept incoming connections</g4> in <g5>Torrent settings</g5> (on unless you turned it off) and aren't used through a SOCKS5 proxy. A web seed on your computer or your local network is never contacted, as for trackers. A magnet link's web seeds (<x6/>) are used the same way once its file list has come. Not supported: the older Hoffman-style <x7/> (BEP 17).",
+   "text": "一部のトレントには、ファイルを置いているウェブ サーバーの指定（<x1/>、「ウェブシード」）も含まれています。Internet Archive のトレントや、多くの Linux ディストリビューションやゲームのパッチのトレントがこれにあたります。DDM は、ピアと並行してこれらのサーバーからもダウンロードします。ピアが 1 つもないトレントでも、ウェブシードからファイル全体を取得できます。各ウェブシードは、<g2>ピア</g2>タブに自分のコンピューター上のピア（<x3/>）として表示されます。ピアと同じように、そのピアが持つピースも検証されます。そのため、破損したコピーを持つサーバーがあっても、ファイルが壊れることはありません。サーバーが持っているものの、ファイルの内容が変わっている（トレント作成後にファイルが変更された）ピースは、そのサーバーに要求されなくなります。残りのピースは全速力でダウンロードされます。エラーになったサーバーは、しばらくの間（最長 1 分間。復旧したサーバーがすぐに戻ってくるようにするためです。エラーになる前にピースを送ったサーバーには、2 秒後に再び要求します）使用されません。その間、トレントの次のサーバーに要求が行われます。ウェブシードを使うには、<g5>トレント設定</g5>の<g4>受信接続を許可する</g4>をオンにしておく必要があります（オフにしていない場合は既定でオンです）。また、SOCKS5 プロキシを経由する場合は使用されません。自分のコンピューターやローカル ネットワーク上のウェブシードには、トラッカーと同様に接続されません。マグネット リンクのウェブシード（<x6/>）は、ファイル一覧を取得した後に同じように使われます。古い Hoffman 形式の <x7/>（BEP 17）には対応していません。"
   },
   "29c1227b767a4505": {
    "source": "The eD2k network has no address book of its own: DDM asks an eD2k server which computers have the file. DDM comes with no servers, because servers come and go and some are run by people you may not want to trust. Add a server you trust in <g1>Options → eD2k</g1>:",
@@ -3502,6 +3534,10 @@
    "source": "In your browser, right-click the link to the file and choose <g1>Copy link</g1>.",
    "text": "ブラウザで、ファイルへのリンクを右クリックし、<g1>リンクをコピー</g1>を選択します。"
   },
+  "2c7b999f283c2a63": {
+   "source": "Two players on one page (TS, 16 s, and fMP4, 12 s); the second one is clicked",
+   "text": "1 つのページに 2 つのプレーヤー (TS、16 秒と fMP4、12 秒)。2 つ目のプレーヤーをクリックします"
+  },
   "2c8960ad3757fc4f": {
    "source": "The video window listing a video's qualities with their sizes",
    "text": "動画の画質とサイズを一覧表示する動画ウィンドウ"
@@ -3521,10 +3557,6 @@
   "2cb242c75b5117f9": {
    "source": "A channel is listed 50 videos at a time, newest first. <g1>Load more</g1> lists the next 50.",
    "text": "チャンネルの動画は、新しいものから順に50本ずつ一覧表示されます。<g1>さらに読み込む</g1>をクリックすると、次の50本が一覧表示されます。"
-  },
-  "2cc25a235c31b550": {
-   "source": "setup.exe · Windows 10 and 11, 64-bit",
-   "text": "setup.exe · Windows 10 および 11（64 ビット）"
   },
   "2ccabd29fb52964d": {
    "source": "The extension keeps one port to the host for as long as the browser keeps its background (<x1/>, <x2/>; Chromium keeps its service worker running while a native port is open), and the host keeps one line to the app (<x3/>, opened by a request with <x4/>; <x5/> and <x6/>). Each message carries an <x7/> that its answer brings back, so many are in flight at once and a hand-off waiting for DDM to start holds up nothing else. The app also says things by itself: Options' rules when they change (<x8/>, from <x9/>), a look-up that moved on (the quality menu's progress question is answered then instead of asking the app every 25 ms), DDM quitting (<x10/>: the host ends, the extension sends what wasn't answered again on a new port, and otherwise opens one at its next message, never meanwhile: DDM's setup may be replacing the host's program); and it asks a browser for its cookies for an address (<x11/>: Refresh download address tries the download's own link with them first, for a sign-in that ran out mid-download). A port the host dropped is opened again after a second, twice as long each time it drops again soon, up to a minute; a host without an app for 5 s ends, as a host for each message did, and the next message starts another. Older parts keep working: the host answers a message without an <x12/> by itself, as it always has (an older extension); an extension whose first message comes back without its <x13/> (an older host) sends each message by itself (<x14/>), as Safari always does; and a host whose app answers the line's opening with <x15/> (an older app) opens a connection per command and reads Options from the saved settings when the file changes.",
@@ -3569,6 +3601,10 @@
   "2d5327b4ff6eaaac": {
    "source": "While it works, the window shows its steps (<g1>Download</g1>, <g2>Check</g2>, <g3>Install</g3>, <g4>Restart</g4>) and the download's progress, speed and time left. A download the network cuts off is tried again by itself and goes on from where it stopped. Downloads running at that moment pause for the update and continue once DDM has restarted.",
    "text": "処理中は、ウィンドウに手順 (<g1>ダウンロード</g1>、<g2>検証</g2>、<g3>インストール</g3>、<g4>再起動</g4>) と、ダウンロードの進行状況、速度、残り時間が表示されます。ネットワークで切断されたダウンロードは自動的に再試行され、止まった位置から続きます。その時点で実行中のダウンロードは、更新のために一時停止し、DDM の再起動後に再開されます。"
+  },
+  "2d536faf279ac49d": {
+   "source": "The stream fetched through the page's service worker",
+   "text": "ページのサービス ワーカー経由で取得したストリーム"
   },
   "2d585e851580f619": {
    "source": "Xtreme Download Manager",
@@ -3878,6 +3914,10 @@
    "source": "A window's headline (Tahoma Bold): the browser extension's, the helpers'",
    "text": "ウィンドウの見出し (Tahoma Bold): ブラウザー拡張機能、ヘルパー"
   },
+  "311c20152b97b4fe": {
+   "source": "Named after the title",
+   "text": "タイトル名で保存"
+  },
   "3131a1c7b69ee01f": {
    "source": "The app for your phone: <g1>how to install it and pair your computer</g1>.",
    "text": "スマートフォン用のアプリ: <g1>インストール方法とパソコンとの連携方法</g1>。"
@@ -3974,6 +4014,10 @@
    "source": "Minimize sends windows to the tray as well",
    "text": "最小化でもウィンドウをトレイに送る"
   },
+  "329bb44440bf5ec4": {
+   "source": "A stream of one MPEG-TS video with no qualities to choose from is listed twice: as the <g1>TS</g1> it is and as an <g2>MP4</g2> (the same pieces put in an MP4 once downloaded, nothing encoded again). Both rows are downloaded and probed. On a page that loaded two streams (two players, or one player that swapped its stream), the menu also offers <g3>Download all 2 videos</g3>: it is clicked, and both downloads must complete with no window opening, named after the page's title (numbered as DDM numbers a name already taken, \"(1)\"), each as long as its video.",
+   "text": "MPEG-TS 形式の動画 1 本で、選べる画質がないストリームは、<g1>TS</g1> としてそのまま、また <g2>MP4</g2> として 2 回表示されます。MP4 版は、ダウンロード後に同じ部品を MP4 に入れたもので、再エンコードはしていません。どちらの行もダウンロードされ、再生時間が確認されます。2 つのストリームを読み込んだページ(2 つのプレーヤー、または 1 つのプレーヤーでストリームを切り替えたもの)では、メニューに <g3>2 件の動画をすべてダウンロード</g3> も表示されます。これをクリックすると、ウィンドウが開かずに両方のダウンロードが完了する必要があります。ファイル名はページのタイトルに基づき、名前が既に使われている場合は DDM と同じように「(1)」のように番号が付きます。各ファイルの長さは、対応する動画の長さと一致する必要があります。"
+  },
   "32d0d7e0df67e8c3": {
    "source": "Options on its General page: start with the system, the clipboard, browser integration and the browsers DDM takes downloads from",
    "text": "「オプション」の「一般」ページ: システム起動時の動作、クリップボード、ブラウザーとの連携、DDMがダウンロードを取得するブラウザー"
@@ -3985,6 +4029,10 @@
   "32dd81974fde3100": {
    "source": "Select part of a page and right-click it for <g1>Download selected links with DDM</g1>, or right-click the page for <g2>Download all links with DDM</g2>: the links open in <g3><g4>Link grabber</g4></g3>, one list with each file's real name and size, where you tick the ones you want. Right-click the page for <g5>Download all images with DDM</g5> (each picture at the largest size the page offers) or <g6>Download all videos and audio with DDM</g6> (the page's players and links to such files, and the files its players played): they open in Link grabber the same way.",
    "text": "ページの一部を選択して右クリックすると<g1>DDM で選択したリンクをダウンロード</g1>、ページを右クリックすると<g2>DDM で全リンクをダウンロード</g2>が表示されます。リンクは<g3><g4>リンク グラバー</g4></g3>で開き、各ファイルの本当の名前とサイズが 1 つのリストに並び、必要なものにチェックを付けられます。ページを右クリックして<g5>DDM ですべての画像をダウンロード</g5> (各画像はページが提供する最大サイズ) や<g6>DDM ですべての動画とオーディオをダウンロード</g6> (ページのプレーヤーと、そのようなファイルへのリンク、プレーヤーが再生したファイル) を選ぶこともでき、これらも同じようにリンク グラバーで開きます。"
+  },
+  "32e23e3e834ae628": {
+   "source": "cmaf",
+   "text": "cmaf"
   },
   "32f14485d1ddd340": {
    "source": "Torrents and your security — Dannex Download Manager help",
@@ -4002,6 +4050,10 @@
    "source": "It stays out of the way: it shows while you point at a video (or the player has the keyboard's focus; <g1>Tab</g1> then moves to the button), fades when the pointer rests, and leaves out small videos and short muted loops (animated pictures, backgrounds). It's ready from the moment the page starts, without waiting for the rest of it to load; once a player is seen loading a stream, that frame's largest video gets it from 128 × 72 pixels. A video that starts playing with at least half of it in view (a feed's video playing by itself, a page's own player) gets it too, half transparent, until you point at it; it goes once that video stops or leaves the view, and the next one playing takes it. The video you point at keeps it. In fullscreen it follows the video when the player allows it. On copy-protected media (DRM) it says <g2>Protected</g2>, and its click says that it can't be saved.",
    "text": "操作の邪魔にならないように表示されます。ボタンは、動画にポイントしている間(またはプレーヤーがキーボードのフォーカスを持っている間。その場合は <g1>Tab</g1> キーでボタンに移動できます)に表示されます。ポインターが静止すると薄くなります。小さな動画や短いミュート ループ(アニメーション画像、背景など)には表示されません。ページの読み込みを待たず、ページの開始直後から使えます。プレーヤーがストリームを読み込んでいることが検出されると、そのフレーム内で最大の動画に、128 × 72 ピクセル以上のサイズでボタンが表示されます。動画の半分以上が表示された状態で再生が始まった場合(フィードの動画の自動再生、ページ独自のプレーヤーなど)にも、ボタンが半透明で表示されます。ポイントするまでこの状態です。その動画の再生が止まるか表示から外れると消え、次に再生された動画に移ります。ポイントした動画では、ボタンは表示されたままです。全画面表示では、プレーヤーが許可する場合に動画に追従します。コピー保護されたメディア(DRM)では <g2>保護済み</g2> と表示され、クリックすると保存できないことが伝えられます。"
   },
+  "33532e9d38139b5c": {
+   "source": "frame",
+   "text": "frame"
+  },
   "336d90cdead9909e": {
    "source": "Delete the selected downloads and their files (asks first)",
    "text": "選択したダウンロードとそのファイルを削除する (最初に確認)"
@@ -4017,6 +4069,10 @@
   "338fb72d9f10d647": {
    "source": "Open Windows Settings → Apps, find Dannex Download Manager and choose Uninstall. The uninstaller asks whether to delete your download list and settings as…",
    "text": "Windowsの「設定」→「アプリ」を開き、「Dannex Download Manager」を見つけて「アンインストール」を選択してください。アンインストーラーは、ダウンロードリストと設定も削除するかどうかを尋ねます。…"
+  },
+  "3395858b3533aeef": {
+   "source": "complete, 16.1 s",
+   "text": "完了、16.1 秒"
   },
   "33a764abc459826a": {
    "source": "<g1>Help → Report a problem</g1> opens GitHub's bug report form in your browser with DDM's version, your system and its version, how DDM was installed and your language filled in. Nothing is sent until you choose to submit it on GitHub, where it becomes public; read it before you post.",
@@ -4081,6 +4137,10 @@
   "344900eeb785a84a": {
    "source": "As each page and style sheet finishes downloading, DDM changes its links to lead to the saved copies: links to other pages, pictures (<x1/> and pictures loaded late too), style sheets, scripts, fonts and the addresses in CSS. A link to something that wasn't saved (a page beyond the depth, another site) is made a full address, so it still opens on the site. Nothing else in the page changes. Grabbing more of the site later and downloading the new files updates the pages already saved.",
    "text": "各ページとスタイル シートのダウンロードが完了すると、DDM はそのリンクを保存したコピーへ向くように変更します。ほかのページ、画像 (<x1/> と遅れて読み込まれる画像も)、スタイル シート、スクリプト、フォント、CSS 内のアドレスへのリンクです。保存されていないもの (深さを超えたページ、別のサイト) へのリンクは、完全なアドレスになるため、サイト上で開けます。ページのそれ以外の部分は変更されません。後でサイトのさらに多くを取得し、新しいファイルをダウンロードすると、既に保存したページが更新されます。"
+  },
+  "345000c7f0757c36": {
+   "source": "Plays (s)",
+   "text": "再生時間 (秒)"
   },
   "345ec23a63092a3b": {
    "source": "Their border (transparent: none)",
@@ -4506,6 +4566,10 @@
    "source": "<g1>Options → Archives</g1> says whether 7-Zip was found. Without it, a 7z or RAR archive isn't extracted, and the <g2>7-Zip needed</g2> window says so, with a <g3>Get 7-Zip</g3> button.",
    "text": "<g1>オプション → アーカイブ</g1>には、7-Zipが見つかったかどうかが表示されます。7-Zipがない場合、7zまたはRARアーカイブは展開されません。その場合は<g2>7-Zipが必要です</g2>ウィンドウが表示され、<g3>7-Zip を入手</g3>ボタンから入手できます。"
   },
+  "39f69afa6e85f9d1": {
+   "source": "<g1>Issues</g1><g2><x3/> people</g2>",
+   "text": "<g1>問題</g1><g2><x3/> の担当者</g2>"
+  },
   "39fa23de2bbbcecb": {
    "source": "What happens then",
    "text": "その後のこと"
@@ -4578,6 +4642,10 @@
    "source": "The same window has the network switches (incoming connections, the port, UPnP, uTP, the DHT, a SOCKS5 proxy) and the blocklist: see <g1>Torrents and your security</g1>. <g2>Use uTP too</g2> (on by default) lets peers connect over uTP as well as TCP, on the same port: it's the protocol most torrent programs try first, and it gives way to your other traffic, so browsing stays quick while torrents run.",
    "text": "同じウィンドウには、ネットワークの切り替え (受信接続、ポート、UPnP、uTP、DHT、SOCKS5 プロキシ) とブロック リストもあります。詳しくは<g1>トレントとセキュリティ</g1>を参照してください。<g2>uTP も使用する</g2> (既定でオン) を選ぶと、ピアは TCP に加えて uTP でも接続できます。同じポートを使います。uTP は多くのトレント プログラムが最初に試すプロトコルです。ほかの通信を優先して譲るため、トレントの実行中もブラウジングは速いままです。"
   },
+  "3ab9aa9e47cffa14": {
+   "source": "swap",
+   "text": "swap"
+  },
   "3ab9cf2572517ea7": {
    "source": "Not sure yet? Show it in an <g1>issue</g1> first. <g2>CONTRIBUTING.md</g2> explains how pull requests work here.",
    "text": "まだ決めかねていますか? まず <g1>issue</g1> で見せてください。プル リクエストの扱いは、<g2>CONTRIBUTING.md</g2> に説明があります。"
@@ -4626,6 +4694,10 @@
    "source": "Computers say where they stand",
    "text": "パソコンの状態表示"
   },
+  "3b56a86f75480350": {
+   "source": "One row, <g1>TS</g1>: no MP4 row",
+   "text": "<g1>TS</g1> の行が 1 つだけで、MP4 の行はありません"
+  },
   "3b599b113ccf494f": {
    "source": "<g1>Compressed</g1>, <g2>Documents</g2>, <g3>Music</g3>, <g4>Programs</g4> and <g5>Video</g5> can be renamed, given other file types or deleted, like your own. A renamed category keeps its folder. Deleting one asks what happens to its downloads: move them to <g6>General</g6>, or take them off the list. Their files stay either way.",
    "text": "<g1>圧縮</g1>、<g2>ドキュメント</g2>、<g3>音楽</g3>、<g4>プログラム</g4>、<g5>ビデオ</g5>は、独自のカテゴリと同様に、名前の変更、別のファイル種類の割り当て、または削除が可能です。名前を変更したカテゴリはフォルダーを保持します。カテゴリを削除すると、そのダウンロードをどうするか尋ねられます。<g6>一般</g6>に移動するか、リストから削除するかを選択します。どちらの場合もファイルは元の場所に残ります。"
@@ -4645,6 +4717,10 @@
   "3b8c53b20f84def3": {
    "source": "the list, settings, certificate and paired devices",
    "text": "リスト、設定、証明書、ペアリングされたデバイス"
+  },
+  "3b8fcc5e0e1aa34c": {
+   "source": "The device's iroh NodeId, for reach from anywhere: answered as",
+   "text": "デバイスの iroh NodeId です。どこからでも接続するために使います。次の形式で返します:"
   },
   "3b9596428dfc302d": {
    "source": "Torrent search from the phone",
@@ -4729,6 +4805,10 @@
   "3d562ed13040ccf7": {
    "source": "<g1>Works on</g1> <x2/> <x3/> <x4/> <x5/> <x6/> <x7/> <g8>and thousands of other sites</g8>",
    "text": "<g1>対応サイト</g1> <x2/> <x3/> <x4/> <x5/> <x6/> <x7/> <g8>ほか数千のサイト</g8>"
+  },
+  "3d64dda92100f7d3": {
+   "source": "The case behind this page: an HLS stream locked with a key (AES-128), at addresses with no extension (<x1/>), the key only with the page's cookie, a browser's User-Agent and the page's origin needed, at most 4 pieces at once, each a little late",
+   "text": "このページの背景にある事例です。鍵(AES-128)で保護された HLS ストリームで、アドレスに拡張子がありません(<x1/>)。鍵を取得するには、ページの Cookie、ブラウザーの User-Agent、ページのオリジンが必要です。同時に取得できる部品は最大 4 つで、各部品は少し遅れて届きます"
   },
   "3d686921b4a51711": {
    "source": "One window for any video page",
@@ -5013,6 +5093,10 @@
   "40b46adc61bd2f95": {
    "source": "Tick Also delete the file from disk only if you want the file gone too.",
    "text": "ファイルも削除する場合にのみ、「ディスクからファイルも削除する」にチェックを入れてください。"
+  },
+  "40b574678a43d32b": {
+   "source": "native",
+   "text": "native"
   },
   "40bfdf48138b2bf5": {
    "source": "Files, videos, music and torrents, caught from your browser and fetched over several connections at once, on your computer and now on your Android phone. Free, with no ads, no trial and no sign-up.",
@@ -5618,9 +5702,17 @@
    "source": "<g1>Downloaded file names are cleaned</g1> before they become paths, so a server can't write outside the folder you chose.",
    "text": "<g1>ダウンロードしたファイル名は、パスとして使用する前に無害化されます。</g1>そのため、サーバーが指定したフォルダーの外にファイルを書き込むことはできません。"
   },
+  "48d156f8f9e1b356": {
+   "source": "<g1>Internet Archive items</g1> are served mostly by the Archive itself, with few peers. A magnet link to one with only its hash and name (as torrent search gives it) names neither the Archive's web seed nor its trackers, so DDM adds them once the file list shows it is an Archive item (its <x2/>). An item's few peers are often slow to send the file list, so DDM also asks archive.org for the item's own torrent, alongside the peers, and uses it only if it is exactly the torrent the link names: at once for a link that names the Archive's trackers or web seed, and after 5 seconds without a file list for a link with no tracker and no web seed whose name can be an Archive item's. Its file list then comes in seconds. Only the item's name goes to archive.org, over HTTPS. The servers an item's own torrent names besides archive.org are where its files were when the torrent was made; some no longer answer, and DDM asks archive.org first. The Archive updates some files of an item (its metadata, its OCR text) after making the torrent: those few may not finish from the Archive, the rest do.",
+   "text": "<g1>Internet Archive のアイテム</g1>は、ほとんどの場合 Archive 自身から配信され、ピアは少数です。ハッシュと名前だけを含むマグネット リンク（トレント検索で得られるもの）には、Archive のウェブシードやトラッカーの情報が含まれていません。そのため、DDM はファイル一覧から Archive のアイテム（<x2/>）であることがわかった時点で、それらを追加します。アイテムのピアは少ないため、ファイル一覧の取得が遅れることがよくあります。そこで DDM は、ピアと並行して archive.org にもアイテム自身のトレントを要求し、リンクが指定するトレントと完全に一致する場合にのみ使用します。Archive のトラッカーやウェブシードを指定しているリンクでは、すぐに要求します。トラッカーもウェブシードもなく、名前が Archive のアイテムになりうるリンクでは、ファイル一覧が 5 秒取得できなかった後に要求します。その後は数秒でファイル一覧が届きます。archive.org に送信されるのはアイテムの名前だけで、HTTPS で送信されます。アイテム自身のトレントに含まれる archive.org 以外のサーバーは、トレント作成時点でのファイルの場所です。そのため、応答しないものもあります。DDM は、まず archive.org に要求します。Archive は、トレント作成後にアイテムの一部のファイル（メタデータや OCR テキストなど）を更新することがあります。その少数のファイルは Archive からは完了しない場合がありますが、それ以外のファイルは完了します。"
+  },
   "48e0bb744028f3ee": {
    "source": "What each kind of page serves",
    "text": "ページの種類ごとの配信内容"
+  },
+  "48ff7e3c5eebc9b9": {
+   "source": "The extension reads a stream's playlists in the player's page, with the page's cookies. A server that lets any site read them (<x1/>, as the lab's and many CDNs answer) refuses a read with cookies, so the extension had nothing: no length in the menu, and every quality's playlist counted as a video of its own. It now reads them without the cookies when refused, as most players do.",
+   "text": "拡張機能は、プレーヤーのページにある Cookie を使ってストリームのプレイリストを読み取ります。どのサイトからも読み取りを許可するサーバー (<x1/>、ラボや多くの CDN の応答) は、Cookie 付きの読み取りを拒否するため、拡張機能は何も取得できませんでした。メニューに長さが表示されず、画質ごとのプレイリストがそれぞれ別の動画として数えられていました。現在は、拒否された場合に Cookie なしで読み取ります。多くのプレーヤーと同じ動作です。"
   },
   "4926b6ce15c1a949": {
    "source": "The main window in the Luna theme.",
@@ -5774,6 +5866,10 @@
    "source": "<g1>A torrent added from a search</g1> no longer shows \"not in the list\" for a moment before its page.",
    "text": "<g1>検索から追加したトレントは、ページを開く前に一瞬「一覧にありません」と表示されなくなりました。</g1>"
   },
+  "4b1e91af07684c92": {
+   "source": "the API: <x1/>, <x2/>, <x3/>, <x4/>, <x5/>; how it runs: <x6/>, <x7/>, <x8/> (the first request), <x9/> (a fresh download to the planner), <x10/> (its sources), <x11/> (other servers: the search, moves, the end's checks), <x12/>, <x13/> (verification and repair), <x14/> (one connection's work), <x15/>, <x16/> (a video stream's playlist where a file was asked for);",
+   "text": "API: <x1/>, <x2/>, <x3/>, <x4/>, <x5/>。動作の流れ: <x6/>, <x7/>, <x8/> (最初のリクエスト), <x9/> (プランナーへの新規ダウンロード), <x10/> (そのソース), <x11/> (ほかのサーバー: 検索、移動、終了時の確認), <x12/>, <x13/> (検証と修復), <x14/> (1 接続の処理), <x15/>, <x16/> (ファイルが要求されたときの動画ストリームのプレイリスト)；"
+  },
   "4b2dcea2215502f3": {
    "source": "<g1>Computers say where they stand, and the fix:</g1> Connected, <g2>Away since 15:42</g2>, or <g3>Not reached since pairing</g3>; while connected their speed, downloads and free space at a glance; while away, why and what to do (join its Wi-Fi, try again, pair again).",
    "text": "<g1>コンピューターの状態と対処法を表示します:</g1> 接続済み、<g2>15:42 から離れています</g2>、または<g3>ペアリング後に未接続</g3>のいずれかを表示します。接続中は速度、ダウンロード、空き容量を一目で確認できます。離れている場合は、その理由と次に取る操作(その Wi-Fi に接続する、再試行する、もう一度ペアリングする)を表示します。"
@@ -5846,10 +5942,6 @@
    "source": "Downloads are slow",
    "text": "ダウンロードが遅い"
   },
-  "4bd25dd6b0b721f6": {
-   "source": "setup.exe · about 20 MB · Windows 10 and 11, 64-bit",
-   "text": "setup.exe · 約 20 MB · Windows 10 および 11（64 ビット）"
-  },
   "4bd284ee80f6799e": {
    "source": "<g1>Experimental:</g1> built from each service's public API documentation, not yet confirmed with a real paid account. AllDebrid's answers were also checked against its real API with the public demo key from its documentation, which answers with sample data, not a real file. If something doesn't work with your account, please <g2>open an issue</g2> (never paste your token or key in it).",
    "text": "<g1>実験的:</g1> 各サービスの公開APIドキュメントに基づいて構築されており、実際の有料アカウントではまだ確認されていません。AllDebridの応答は、ドキュメントに記載されている公開デモキーを使用して実際のAPIとも照合されましたが、実際のファイルではなくサンプルデータで応答します。アカウントで何らかの問題が発生した場合は、<g2>問題を報告してください</g2>（トークンやキーを貼り付けないでください）。"
@@ -5857,6 +5949,10 @@
   "4bd53cf9b125f43b": {
    "source": "On Windows that button is in the window's title bar, left of Minimize, and in the title bar's menu (Alt+Space). On Linux and macOS it's at the end of the tab row.",
    "text": "Windows では、そのボタンはウィンドウのタイトル バーの最小化ボタンの左側と、タイトル バーのメニュー（Alt+Space）にあります。Linux と macOS では、タブの列の最後にあります。"
+  },
+  "4c06801a82e9b54d": {
+   "source": "While torrent search is off in DDM, each answers <x1/> with <x2/>; a bad question answers <x3/>; a search DDM couldn't answer within five seconds answers <x4/> <x5/> (ask again). To add a result, send its <x6/> to <x7/> (or hand it to the phone's own torrent engine).",
+   "text": "DDM でトレント検索がオフのあいだ、どの要求にも <x1/> として <x2/> を返します。不正な質問には <x3/> を返します。DDM が 5 秒以内に応答できなかった検索には <x4/> <x5/> を返します (もう一度お試しください)。結果を追加するには、その <x6/> を <x7/> に送ってください (またはスマートフォンのトレント エンジンに渡してください)。"
   },
   "4c19de5f19dbf774": {
    "source": "Turn on <g1>Developer mode</g1>.",
@@ -6257,6 +6353,10 @@
   "515a83af9303e699": {
    "source": "Everything that would be sent is in the window, under <g1>The report</g1>. You can add a few words under <g2>What were you doing when it happened?</g2>, such as \"I opened Add URL\".",
    "text": "送信されるすべての内容は、ウィンドウの<g1>レポート</g1>の下に表示されます。<g2>発生時に何をしていたか?</g2>の下に、「URL を追加を開いた」などの短い説明を追加できます。"
+  },
+  "51698bc13a788ab2": {
+   "source": "The player inside a page part's shadow DOM",
+   "text": "シャドウ DOM 内にあるページ部品のプレーヤー"
   },
   "516ac76d50ca3536": {
    "source": "Set <g1>Run [N] downloads at once</g1>. Four is the default. Use 1 to download them one by one.",
@@ -6710,6 +6810,10 @@
    "source": "Previous image",
    "text": "前の画像"
   },
+  "5611513bf43d2bde": {
+   "source": "2 of 2 complete (Harbor Lights swapped - Players Lab (7).ts, 16.0 s; Harbor Lights swapped - Players Lab (8).mp4, 12.1 s)",
+   "text": "2 件中 2 件完了 (Harbor Lights swapped - Players Lab (7).ts、16.0 秒; Harbor Lights swapped - Players Lab (8).mp4、12.1 秒)"
+  },
   "5617b4d2a03fad79": {
    "source": "<g1>Keep the index under</g1>: its most room on the disk (256 MB at first). The page says what the index holds and about how many more torrents fit.",
    "text": "<g1>インデックスの保存上限</g1>: ディスク上で使用できる最大容量(初期値は 256 MB)。このページには、インデックスに入っている内容と、あと何件のトレントを保存できるおおよその数が表示されます。"
@@ -6721,6 +6825,10 @@
   "564813465e6f19c2": {
    "source": "<g1>Right-click the page → Download all videos and audio with DDM</g1> opens, in Link grabber, the page's players and links to such files, and the files its players played without naming them.",
    "text": "<g1>ページを右クリック → すべての動画とオーディオを DDM でダウンロード</g1> は、リンク グラバーに、ページのプレーヤーとそのようなファイルへのリンク、および名前を示さずにプレーヤーが再生したファイルを表示します。"
+  },
+  "564879f6a5cd852b": {
+   "source": "n/a",
+   "text": "該当なし"
   },
   "5662a2d0e8ae7225": {
    "source": "<g1>Dates and times</g1> in the list (<g2>Last Try Date</g2>, <g3>Added</g3>), the Scheduler and Statistics are written the way the interface language writes them, as numbers are: German <x4/> and <x5/>, Arabic <x6/> (Unicode CLDR's conventions). When your system's region is in that same language, its own formats win (on Windows <g7>Settings → Time &amp; language → Language &amp; region → Regional format</g7>). In English they follow the system's region, and the list keeps IDM's own date text (<x8/>), on the system's 12- or 24-hour clock (<x9/>). Your own date order, clock and first day of the week in <g10>Options → Regional</g10> win over both.",
@@ -6842,6 +6950,10 @@
    "source": "Files named photo001.jpg to photo150.jpg don't need 150 clicks. Write the address once with an asterisk where the number changes, and DDM queues every file. A list of links in a text file goes in just as easily.",
    "text": "photo001.jpg から photo150.jpg のようなファイル名の場合、150 回クリックする必要はありません。番号が変わる部分にアスタリスク (*) を付けてアドレスを一度入力するだけで、DDM がすべてのファイルをキューに追加します。テキスト ファイル内のリンク リストも同様に簡単に追加できます。"
   },
+  "576d9d2e35e73315": {
+   "source": "2 of 2 complete (Harbor Lights swapped - Players Lab (4).ts, 16.0 s; Harbor Lights swapped - Players Lab (5).mp4, 12.1 s)",
+   "text": "2 件中 2 件完了 (Harbor Lights swapped - Players Lab (4).ts、16.0 秒; Harbor Lights swapped - Players Lab (5).mp4、12.1 秒)"
+  },
   "577f1520181fcc5f": {
    "source": "Imports with more to see",
    "text": "詳細を確認できるインポート"
@@ -6957,6 +7069,10 @@
   "5936f5324103bf1c": {
    "source": "Sizes are in bytes (<x1/> while unknown), speeds in bytes per second. A failure prints <x2/> and exits with code 1. For example:",
    "text": "サイズの単位はバイト（不明な場合は<x1/>）、速度の単位はバイト/秒です。失敗すると<x2/>を出力し、コード1で終了します。例："
+  },
+  "593d08e151e22f07": {
+   "source": "live",
+   "text": "live"
   },
   "593feee2a86436e5": {
    "source": ": DDM's log (<x1/>, with older ones as <x2/> and so on, 2 MB each).",
@@ -7093,6 +7209,10 @@
   "5adc294e0547f561": {
    "source": "Speed, measured: Dannex Download Manager against IDM and its own past",
    "text": "速度を実測: Dannex Download Manager と IDM、そして自分自身の過去との比較"
+  },
+  "5ae7796918a310e0": {
+   "source": "With thanks to",
+   "text": "謝辞"
   },
   "5aea4ed515d169f0": {
    "source": "Torrents found",
@@ -7365,6 +7485,10 @@
   "5e2241fe37797adc": {
    "source": "How the Link grabber works",
    "text": "リンク グラバーのしくみ"
+  },
+  "5e261cba101417af": {
+   "source": "once",
+   "text": "once"
   },
   "5e27900a4025712f": {
    "source": "Is the file's type in <g1>Options → File types</g1>? Only listed types are taken automatically. <g2>Download with DDM</g2> on the right-click menu takes any link.",
@@ -7710,6 +7834,10 @@
    "source": "DDM's own Multicast DNS and DNS-SD (no system service): a responder that probes for its name, announces, answers each network with its own addresses and says goodbye, and a browser whose records are kept for their TTL (<x1/>: DNS messages read with every length checked, <x2/>, <x3/>, <x4/>: interfaces and the multicast sockets, <x5/>: the task); its tests speak it on 127.0.0.1 only",
    "text": "DDM 独自の Multicast DNS と DNS-SD です (システムのサービスは使用しません)。名前の重複を確認し、告知し、各ネットワークにはそのネットワーク上のアドレスで応答し、終了時には goodbye を送る応答側を備えています。また、レコードを TTL の間保持するブラウザーも備えています (<x1/>: 各長さを確認しながら読み取る DNS メッセージ、<x2/>、<x3/>、<x4/>: インターフェイスとマルチキャスト ソケット、<x5/>: タスク)。テストは 127.0.0.1 でのみ動作します。"
   },
+  "61ccc51631f5df73": {
+   "source": "For a magnet link to an Internet Archive item, DDM fetches the item's own torrent from archive.org over HTTPS (at most 10 MB, 20 seconds a try, two tries) and uses it only when it is exactly the torrent the link names (the same fingerprint): archive.org learns the item's name, as it does from its web seed. DDM asks at once for a link that names the Archive's trackers or web seed. For a link with no tracker and no web seed, it asks only when no peer has sent the file list within 5 seconds and the link's name can be an Archive item's; the names of other links never leave your computer.",
+   "text": "Internet Archive のアイテムへのマグネット リンクの場合、DDM は archive.org から HTTPS 経由で、そのアイテム自身のトレント ファイルを取得します（最大 10 MB、1 回につき 20 秒、2 回まで試行）。取得したトレント ファイルは、リンクが指定するものと完全に一致する（同じフィンガープリントである）場合にのみ使用します。archive.org は、ウェブ シードの場合と同様に、アイテムの名前を知ることになります。リンクに Archive のトラッカーまたはウェブ シードの名前が含まれている場合、DDM はすぐに問い合わせます。トラッカーもウェブ シードもないリンクの場合は、5 秒以内にどのピアからもファイル一覧が届かず、かつリンクの名前が Archive のアイテムになりうるときにのみ問い合わせます。それ以外のリンクの名前が、お使いのコンピューターの外に送信されることはありません。"
+  },
   "61d907dd21f45763": {
    "source": "<g1><g2>Convert and send</g2></g1> — turn a video into an MP3 or an MP4 for phones, and send a file to your phone or to OneDrive, Google Drive, Dropbox or iCloud Drive, by hand or when it finishes.",
    "text": "<g1><g2>変換と送信</g2></g1> — 動画を MP3 やスマートフォン用 MP4 に変換し、ファイルをスマートフォンや OneDrive、Google Drive、Dropbox、iCloud Drive に、手動または完了時に送信します。"
@@ -7962,6 +8090,10 @@
    "source": "DDM runs on 64-bit Windows 10 and Windows 11, and on 64-bit Linux: see On Linux. Builds for macOS are new and still experimental: see On a Mac.",
    "text": "DDM は 64 ビット版 Windows 10 および Windows 11、ならびに 64 ビット版 Linux で動作します。Linux での動作については「On Linux」を参照してください。macOS 用のビルドは新しく、まだ実験段階です。Mac での動作については「On a Mac」を参照してください。"
   },
+  "6564af6bfcc3ad0d": {
+   "source": "<g1>Where DDM is found now</g1> (<x2/>, and <x3/>'s answer): <x4/> (null while reach is off), <x5/> (its relay's <x6/> address, or null), <x7/> (iroh's direct addresses, <x8/>: the local network's and the public ones it found) and <x9/> (the remote control's own addresses on the local network, <x10/>). The phone keeps them and dials the whole address (straight to the computer from the first packet when a direct path is there, the relay at once otherwise, no lookup), and at home tries <x11/> when the address it kept doesn't answer. Paired devices only: none of it is published.",
+   "text": "<g1>DDM の現在の接続先</g1> (<x2/>、および <x3/> の応答): <x4/> (到達性がオフの間は null)、<x5/> (リレーの <x6/> アドレス、または null)、<x7/> (iroh の直接アドレス。<x8/>: ローカル ネットワークのアドレスと、DDM が見つけた公開アドレス)、<x9/> (リモート コントロール自身のローカル ネットワーク上のアドレス、<x10/>)。スマートフォンはこれらを保存し、アドレス全体に接続します (直接経路がある場合は最初のパケットからコンピューターへ直接、ない場合はすぐにリレー経由で、検索は行いません)。自宅では、保存したアドレスが応答しないときに <x11/> も試します。ペアリング済みのデバイスだけが対象で、これらの情報は公開されません。"
+  },
   "657256dca649d20b": {
    "source": "The phone talks only to the computers you pair. Away from home it reaches them directly when it can, else through a relay that passes only encrypted data along. There's no account to make.",
    "text": "スマホが通信するのは、ペアリングしたパソコンだけです。外出先では、可能であれば直接接続し、できない場合は暗号化されたデータのみを中継する経由サーバーを使います。アカウントを作成する必要はありません。"
@@ -8077,10 +8209,6 @@
   "66f0a3d1e574e041": {
    "source": "DDM extracts safely. A name that would lead outside the folder is left out, and so is a link to somewhere else on the disk. An archive that would write far more than its size, or more than the disk has room for, stops before it fills it. When something goes wrong, nothing but the archive is left behind.",
    "text": "DDMは安全に展開します。展開先フォルダーの外に出るパスになるファイル名や、ディスク上の別の場所を指すリンクは除外されます。サイズを大幅に超えるデータを書き込むアーカイブや、ディスクの空き容量を超えるアーカイブは、ディスクがいっぱいになる前に展開を停止します。問題が発生した場合、アーカイブ以外のファイルは残りません。"
-  },
-  "66f67ceef49b953e": {
-   "source": "<g1>Where the phone learns it</g1>: the pairing link and QR code (<x2/>), <x3/>'s answer (<x4/>), <x5/>'s answer, and DDM's mDNS TXT records (<x6/>). The NodeId alone is enough to dial: DDM publishes where it is reached (iroh's DNS address lookup, number 0's).",
-   "text": "<g1>スマートフォンがそれを知る方法</g1>: ペアリング リンクと QR コード (<x2/>)、<x3/> の応答 (<x4/>)、<x5/> の応答、DDM の mDNS TXT レコード (<x6/>)。NodeId だけで接続できます。DDM は接続先を公開します (iroh の DNS アドレス検索。番号 0 のもの)。"
   },
   "66f7530c7179f562": {
    "source": "<g1>The Download video button over the video</g1> passes that page's cookies, from the window and profile you're in (a private window, a Firefox container), for the look-up and the download. Nothing to set up. Each cookie goes with the domain the browser keeps it for, so a sign-in on YouTube Music (music.youtube.com) or YouTube's mobile site reaches www.youtube.com too.",
@@ -8430,10 +8558,6 @@
    "source": "{v1}<g1>1 Nov 2026</g1>",
    "text": "{v1}<g1>2026年11月1日</g1>"
   },
-  "6c1c568e7c98c9a2": {
-   "source": "Some torrents also name web servers that have their files (a <x1/>, \"web seeds\"): the Internet Archive's torrents, many Linux distributions' and game patches'. DDM downloads from them too, alongside the peers, and a torrent with no peer at all still comes whole from its web seeds. Each web seed shows in the <g2>Peers</g2> tab as a peer on your own computer (<x3/>), and its pieces are checked like any peer's: a server with a damaged copy can't spoil the file, and one that keeps failing is left alone for a while. Web seeds need <g4>Accept incoming connections</g4> in <g5>Torrent settings</g5> (on unless you turned it off) and aren't used through a SOCKS5 proxy. A web seed on your computer or your local network is never contacted, as for trackers. A magnet link's web seeds (<x6/>) are used the same way once its file list has come. Not supported: the older Hoffman-style <x7/> (BEP 17).",
-   "text": "トレントによっては、ファイルを提供している Web サーバーも指定されています (<x1/>、「Web シード」)。例として、Internet Archive のトレントや、多くの Linux ディストリビューション、ゲームのパッチなどがあります。DDM はピアと並行して、これらのサーバーからもダウンロードします。ピアが 1 つもないトレントでも、Web シードから完全にダウンロードできます。各 Web シードは、<g2>ピア</g2>タブに自分のコンピューター上のピアとして表示されます (<x3/>)。そのピースも、他のピアと同様に検証されます。破損したコピーを持つサーバーがファイルを壊すことはありません。失敗が続くサーバーは、しばらく使われません。Web シードを使うには、<g5>トレント設定</g5>の<g4>受信接続を許可する</g4>がオンである必要があります (オフにしていなければ既定でオンです)。また、SOCKS5 プロキシ経由では使われません。自分のコンピューターやローカル ネットワーク上の Web シードには、トラッカーと同様に接続しません。マグネット リンクの Web シード (<x6/>) も、ファイル一覧を取得した後に同じように使われます。古い Hoffman 形式の<x7/> (BEP 17) はサポートされていません。"
-  },
   "6c283ad5ffdaefcf": {
    "source": "Want subtitles? Tick one language or more in <g1>Subtitles</g1>. They're saved beside the video, or inside it if you tick <g2>Put them into the video</g2> (see <g3>Subtitles</g3>).",
    "text": "字幕が必要な場合は、<g1>字幕</g1>で 1 つ以上の言語にチェックを入れます。字幕は動画と同じフォルダーに保存されます。<g2>ビデオに埋め込む</g2>にチェックを入れると、動画の中に埋め込まれます(<g3>字幕</g3>を参照)。"
@@ -8522,6 +8646,10 @@
    "source": "DDM on your phone, and version 2.3 on your computer. Here is what just opened.",
    "text": "スマートフォンで使える DDM と、パソコン向けのバージョン 2.3 です。新しく追加された機能を紹介します。"
   },
+  "6d59e369214b67eb": {
+   "source": "<x1/> people who sent code, reported a problem or joined a conversation on GitHub. <g2>See everyone</g2>",
+   "text": "<x1/> GitHub でコードを送ってくれた方、不具合を報告してくれた方、議論に参加してくれた方に感謝します。<g2>全員を見る</g2>"
+  },
   "6d68478d0e76cc2e": {
    "source": "Linux: <x1/>; a Mac: <x2/>.",
    "text": "Linux: <x1/>; Mac: <x2/>。"
@@ -8597,6 +8725,10 @@
   "6e28eb1b4ac632b1": {
    "source": "Language",
    "text": "言語"
+  },
+  "6e2b7c1c5f1e2c07": {
+   "source": "A live HLS stream (no end): listed, not downloaded",
+   "text": "ライブ HLS ストリーム(終わりがないもの)。一覧には表示されますが、ダウンロードはされません"
   },
   "6e2d97c5a60c73d0": {
    "source": "On an internet plan with a data cap, the amount matters more than the speed. The Scheduler's <g1>Download limits</g1> stops DDM after a set number of megabytes every few hours, and lets it carry on when the period is over: see <g2>Scheduler and queues</g2>.",
@@ -8674,6 +8806,10 @@
    "source": "The dotted keyboard focus rectangle",
    "text": "点線のキーボード フォーカス矩形"
   },
+  "6f18ecdcb40b642e": {
+   "source": "Plays an MP4 file from the other address",
+   "text": "別のアドレスから MP4 ファイルを再生します"
+  },
   "6f1ea616bf087ba4": {
    "source": "<g1>Trackers</g1> — the torrent's trackers, and what each one says of the swarm: <g2>Status</g2> (working, or why not), <g3>Seeds</g3> (peers that have the whole torrent), <g4>Peers</g4> (peers still downloading it) and <g5>Done</g5> (downloads it saw finish). DDM asks them when you open the tab, then at most every 5 minutes, as trackers ask programs to. With no trackers, peers come from the DHT and other peers.",
    "text": "<g1>トラッカー</g1>には、トレントのトラッカーと、それぞれが通知する群れの状態が表示されます。<g2>状態</g2> (動作中、または動作していない理由)、<g3>シード</g3> (トレント全体を持っているピア)、<g4>ピア</g4> (まだダウンロード中のピア)、<g5>完了</g5> (ダウンロードが完了したと認識した数) です。タブを開いたときに DDM はトラッカーに問い合わせ、その後は 5 分ごとまでに抑えます。これはプログラムに求められている動作です。トラッカーがない場合、ピアは DHT と他のピアから取得されます。"
@@ -8685,6 +8821,10 @@
   "6f2f9063e93137cf": {
    "source": "<g1>Alt</g1> + an underlined letter",
    "text": "<g1>Alt</g1> + 下線付き文字"
+  },
+  "6f3135743e7019f1": {
+   "source": "Every kind of web player DDM's browser extension has to catch, built on DDM's own test server (the lab's players lab, <x1/>), never on a real site. Each page is served from one address and its video from another, as on a real site, and many guard their video the way sites do: the pieces answer only the page's player (its page as the Referer, its origin, a browser's User-Agent), the key only with the page's cookie, the addresses have no extension, or expire.",
+   "text": "DDM のブラウザー拡張機能が捕捉すべきあらゆる種類の Web プレーヤーを、DDM 独自のテスト サーバー(検証用のプレーヤー ラボ、<x1/>)で確認しています。実際のサイトは使っていません。実際のサイトと同じように、各ページは一つのアドレスから配信され、その動画は別のアドレスから配信されます。多くのサイトと同様に、動画は次のような方法で保護されています。部品はページのプレーヤーからの要求にのみ応答します(参照元としてのページ、オリジン、ブラウザーの User-Agent)。鍵はページの Cookie を持つ場合にのみ応答します。アドレスには拡張子がないか、期限切れになります。"
   },
   "6f333c8bab8774c4": {
    "source": "2 photos",
@@ -8717,6 +8857,10 @@
   "6f8d392e2bc6c69e": {
    "source": "Median of alternating runs, both at their defaults, October 2026. Faster in all seven tests: <g1>the report</g1>",
    "text": "2026 年 10 月、両方とも初期設定で、交互に実行した結果の中央値。7 つのテストすべてで高速でした: <g1>レポート</g1>"
+  },
+  "6fa7503addc0ebbf": {
+   "source": "its notes, the helpers other scripts import (re-exported), and the start; the run in <x1/>: <x2/>, <x3/>, <x4/>, <x5/> (the test instance, another DDM), <x6/>, <x7/>, <x8/>, <x9/>, <x10/>, <x11/>, <x12/> (<x13/>, <x14/>, <x15/>, <x16/>, <x17/>, <x18/>, <x19/> (the lab's players lab, every page in each browser), <x20/>, joined in order by <x21/>), <x22/>, <x23/>. What <x24/> learns as it starts is set through setters (<x25/>…), as a module can't assign another's binding",
+   "text": "ほかのスクリプトが import するヘルパー (再エクスポート) と起動処理のメモ。<x1/> での実行: <x2/>, <x3/>, <x4/>, <x5/> (テスト用インスタンス、別の DDM), <x6/>, <x7/>, <x8/>, <x9/>, <x10/>, <x11/>, <x12/> (<x13/>, <x14/>, <x15/>, <x16/>, <x17/>, <x18/>, <x19/> (プレーヤーのラボ。各ブラウザですべてのページを実行), <x20/>、<x21/> で順番どおりに連結), <x22/>, <x23/>。<x24/> が起動時に学習する内容は、セッターを通じて設定する (<x25/>…)。モジュールは別のモジュールの束縛に代入できないため"
   },
   "6fa8b87b291725ac": {
    "source": "Get the video helpers (the page reader, and on Windows the one that joins picture and sound) that are missing from DDM's data folder, checked as always, and close: no window, and nothing handed to a running DDM. It prints its progress, one line at a time (<x1/>, <x2/>, <x3/>, <x4/>), and ends with exit code 0 once nothing is missing. The setup runs it after copying the files; DDM itself gets missing helpers in the background anyway.",
@@ -8786,6 +8930,10 @@
    "source": "A finished file downloaded again takes its own name back, as in IDM. The old one stays until the new copy is complete.",
    "text": "完了したファイルをもう一度ダウンロードすると、IDM と同じように元のファイル名に戻ります。新しいコピーの取得が完了するまで、古いファイルは残ります。"
   },
+  "7077304802c38e8a": {
+   "source": "The menu offered the player's address as a <g1>TS file</g1>, and DDM downloaded a few KB of the playlist's text with its file engine, which never finished (the case this lab was built for)",
+   "text": "メニューにはプレーヤーのアドレスが <g1>TS ファイル</g1>として表示され、DDM はファイル エンジンでプレイリストのテキストを数 KB だけダウンロードし、完了しませんでした (このラボはこのケースのために作られました)"
+  },
   "7081d6df6192d60c": {
    "source": "dannex.kavangi.co.ke's own pages (home, download, features, themes, FAQ); <x1/> adds the help from <x2/> and the news from the CHANGELOG, in 22 languages, and GitHub Pages publishes it",
    "text": "dannex.kavangi.co.ke のページ (ホーム、ダウンロード、機能、テーマ、FAQ)。<x1/> が <x2/> のヘルプと CHANGELOG のニュースを 22 言語で追加し、GitHub Pages が公開します。"
@@ -8845,6 +8993,10 @@
   "712230d92632df33": {
    "source": "Yes: the <g1>Trackers</g1> tab's numbers (DDM asks; the engine doesn't).",
    "text": "はい: <g1>トラッカー</g1>タブの数値(DDM は確認しますが、エンジンは確認しません)。"
+  },
+  "71238833620670fa": {
+   "source": "no",
+   "text": "いいえ"
   },
   "7123925162aa57c3": {
    "source": "What DDM found in that post: a",
@@ -8933,10 +9085,6 @@
   "728bd7ce41011436": {
    "source": "Android 6 and later, on every processor, phones and tablets. The app is about 43 MB. It isn't on Google Play yet, so Google Play Protect may recommend scanning it first, when you install it and when it updates: choose <g1>Scan app</g1>, then <g2>Install</g2> once it says the app looks safe.",
    "text": "Android 6 以降、すべてのプロセッサー、スマートフォンとタブレットに対応しています。アプリのサイズは約 43 MB です。まだ Google Play では配信していないため、インストール時と更新時に Google Play プロテクトが先にスキャンをすすめる場合があります。その場合は<g1>アプリをスキャン</g1>を選び、安全と表示されたら<g2>インストール</g2>をタップしてください。"
-  },
-  "7297ca101de5145e": {
-   "source": "The list couldn't be read from GitHub when this page was built. Everyone is on GitHub meanwhile, in the project's <g1>pull requests</g1> and <g2>issues</g2>.",
-   "text": "このページを作成した時点では、GitHub から一覧を読み込めませんでした。現在は、プロジェクトの<g1>プルリクエスト</g1>と<g2>Issue</g2>で、すべての方が GitHub 上で活動しています。"
   },
   "729a19fc6ce418f9": {
    "source": "Reporting problems",
@@ -9177,10 +9325,6 @@
   "750eb0055e8c302a": {
    "source": "With <g1>Options → Proxy / Socks → <g2>Network adapter</g2></g1> set, video downloads go through that adapter too, with the same kill switch as other downloads. DDM's own downloader opens its connections through the adapter as for any file; for the video helper's look-ups (and what it downloads itself, with the joining and converting helper it starts) DDM hands it a proxy of its own on this computer, and opens every connection through the adapter, looking the names up with the DNS you chose in <g3>Options → Connection</g3> (without an adapter, the video helper uses the system's DNS). When the adapter disconnects, the video download stops, and it starts again when the adapter is back. Formats sent over RTMP, RTSP, MMS or FTP can't go through it and are refused.",
    "text": "<g1>オプション → プロキシ / SOCKS → <g2>ネットワーク アダプター</g2></g1> を設定すると、動画のダウンロードもそのアダプターを経由します。他のダウンロードと同じキル スイッチが適用されます。DDM の標準ダウンローダーは、ほかのファイルと同様にアダプターを経由して接続します。動画ヘルパーの検索 (および結合・変換ヘルパーが起動して自分でダウンロードするもの) では、DDM がこのコンピューター上に独自のプロキシを用意し、すべての接続をアダプター経由で行います。名前の解決には、<g3>オプション → 接続</g3>で選んだ DNS を使います (アダプターを設定していない場合、動画ヘルパーはシステムの DNS を使います)。アダプターの接続が切れると動画のダウンロードは停止し、アダプターが再び接続されると再開します。RTMP、RTSP、MMS、FTP で送信される形式は、アダプターを経由できないため拒否されます。"
-  },
-  "751eb738323a75e7": {
-   "source": "While torrent search is off in DDM, each answers <x1/> with <x2/>; a bad question answers <x3/>. To add a result, send its <x4/> to <x5/> (or hand it to the phone's own torrent engine).",
-   "text": "DDM でトレント検索がオフの間は、各ルートは <x1/> と <x2/> を返します。不正な要求には <x3/> を返します。結果を追加するには、その <x4/> を <x5/> に送信します (またはスマートフォンの標準トレント エンジンに渡します)。"
   },
   "7537997de54b70e3": {
    "source": "Once it is set up, a download link goes like this:",
@@ -9449,6 +9593,10 @@
   "78843c033c821118": {
    "source": "DDM 2.2",
    "text": "DDM 2.2"
+  },
+  "789afe7b71f18591": {
+   "source": "many",
+   "text": "many"
   },
   "789ceb2a0c6594a0": {
    "source": "Height of a row in the download list",
@@ -9913,10 +10061,6 @@
   "7d85e3a7a0f5dbf9": {
    "source": "Starts with the computer, without getting in front",
    "text": "邪魔にならずにコンピューターと同時に起動"
-  },
-  "7da308846248f362": {
-   "source": "the API: <x1/>, <x2/>, <x3/>, <x4/>, <x5/>; how it runs: <x6/>, <x7/>, <x8/> (the first request), <x9/> (a fresh download to the planner), <x10/> (its sources), <x11/> (other servers: the search, moves, the end's checks), <x12/>, <x13/> (verification and repair), <x14/> (one connection's work), <x15/>;",
-   "text": "API: <x1/>、<x2/>、<x3/>、<x4/>、<x5/>。実行の仕組み: <x6/>、<x7/>、<x8/> (最初の要求)、<x9/> (新しいダウンロードをプランナーへ)、<x10/> (そのソース)、<x11/> (他のサーバー: 検索、移動、最後のチェック)、<x12/>、<x13/> (検証と修復)、<x14/> (1 つの接続の作業)、<x15/>、"
   },
   "7db6ec1b50e019c9": {
    "source": "<g1>As the language and the system's region write them</g1> (the default) — the way DDM's language writes them (German <x2/>, <x3/>), or Windows' region settings (Settings → Time &amp; language → Region) when your region is in that same language. In English, the system region's date order and clock, and the list keeps IDM's own date text.",
@@ -10486,6 +10630,10 @@
    "source": "At the start time the queue starts on its own. In the morning, the finished files are under <g1>Finished</g1> in the categories.",
    "text": "開始時刻になるとキューが自動的に開始されます。朝には、カテゴリ内の<g1>完了</g1>にファイルが表示されます。"
   },
+  "8446264571d54de1": {
+   "source": "The page's first stream downloaded (the 16-second TS) instead of the clicked player's 12-second fMP4; no <g1>Download all</g1>",
+   "text": "ページで最初に読み込まれたストリーム (16 秒の TS) がダウンロードされ、クリックしたプレーヤーの 12 秒の fMP4 ではありませんでした。<g1>すべてダウンロード</g1>もありません"
+  },
   "8449c6a51ad2bdb6": {
    "source": "A torrent's connected peers while it runs, seeders and leechers alike.",
    "text": "実行中のトレントに接続されているピア (シーダーとリーチャーの両方)。"
@@ -10610,6 +10758,10 @@
    "source": "<g1><g2>eD2k links</g2></g1> — files from the eD2k network's links (eMule's), its servers, and sharing while they download.",
    "text": "<g1><g2>eD2kリンク</g2></g1> — eD2kネットワーク (eMuleのネットワーク) のリンクからファイルをダウンロードできます。サーバーに接続し、ダウンロード中のファイルを共有することもできます。"
   },
+  "858494310e071c74": {
+   "source": "A stream with no qualities to choose from, its pieces MPEG-TS, was one row. It is now two, TS and MP4, each with the video's length; the MP4 is made of the downloaded pieces with nothing encoded again (kept as the TS when that can't be done). A stream of one fMP4 quality is the MP4 row it is, with its length, rather than \"quality 180p\".",
+   "text": "選択できる画質がなく、ピースが MPEG-TS の形式のストリームは 1 行だけでした。現在は TS と MP4 の 2 行になり、それぞれに動画の長さが表示されます。MP4 はダウンロード済みのピースを、再エンコードせずにまとめて作成します (できない場合は TS のまま保存します)。fMP4 の画質が 1 つだけのストリームは、「画質 180p」ではなく、長さを含む MP4 の行として表示されます。"
+  },
   "8589ae99bcb2b2f1": {
    "source": "If the folder doesn't exist yet, DDM asks <g1>Do you want to create it?</g1> before it starts.",
    "text": "フォルダーがまだ存在しない場合、DDM はダウンロードを開始する前に<g1>作成しますか?</g1>と尋ねます。"
@@ -10645,6 +10797,10 @@
   "85e66d381c28e0c4": {
    "source": "It works as a kill switch. When the adapter disconnects, running torrents stop with \"… is not connected; it goes on when it is back\", and they start again through the adapter when it is. Until DDM notices (within a second), the engine's sockets are still bound to an address that is gone, so nothing can leave another way. A torrent added while the adapter isn't connected doesn't start, and says why. Tracker names are still looked up by the system's DNS.",
    "text": "この機能はキルスイッチとして動作します。アダプターが切断されると、実行中のトレントは「…は接続されていません。接続が戻ると再開します」というメッセージとともに停止します。接続が戻ると、アダプター経由で再開します。DDMが切断を検知するまで（1秒以内）、エンジンのソケットは接続が切れたアドレスにバインドされたままなので、他の経路から通信が送信されることはありません。アダプターが接続されていない間に追加したトレントは開始されず、その理由が表示されます。トラッカー名の検索には引き続きシステムのDNSが使われます。"
+  },
+  "85f8fc1387b6aa3f": {
+   "source": "xframe, in Firefox",
+   "text": "xframe、Firefox の場合"
   },
   "86057a10a9b1b1fa": {
    "source": "<g1>Only downloads</g1>: a paired device lists, adds, pauses, starts and removes downloads, and starts and stops queues, searches the torrent index, saves the files sent to it and plays the downloads' own files. It can't change settings (torrent search is turned on only on the computer), open windows on the computer, or see folders (the list it gets has no paths, and a file is asked for by its download's id only).",
@@ -10734,13 +10890,25 @@
    "source": "Download image galleries — Dannex Download Manager",
    "text": "画像ギャラリーをダウンロード — Dannex Download Manager"
   },
+  "86e573bd7e72a013": {
+   "source": "The browser's own HLS player (Chrome's and Safari's) plays <x1/>. When the playlist's address has no extension and its server calls it a plain file, the extension took the player's address for a file: the menu offered it as <g2>TS</g2>, and DDM downloaded a few KB of text with its file engine. The extension now reads the start of a player's own address when asked; a playlist becomes the tab's stream, with its texts and its key handed to DDM.",
+   "text": "ブラウザー標準の HLS プレーヤー (Chrome と Safari のもの) は <x1/> を再生します。プレイリストのアドレスに拡張子がなく、サーバーがそれを通常のファイルとして扱う場合、拡張子によってプレーヤーのアドレスがファイルとみなされ、メニューには <g2>TS</g2> として表示され、DDM はファイル エンジンでテキストを数 KB ダウンロードしていました。拡張機能は要求があると、プレーヤーのアドレスの先頭部分を読み取るようになりました。プレイリストはタブのストリームとなり、そのテキストと鍵が DDM に渡されます。"
+  },
   "86e5c2477f430964": {
    "source": "Tutorial: catch downloads from your browser →",
    "text": "チュートリアル: ブラウザーからのダウンロードをキャッチする →"
   },
+  "86e7dd25bbd3be52": {
+   "source": "TS file, 16 sec; MP4 file, 16 sec",
+   "text": "TS ファイル、16 秒; MP4 ファイル、16 秒"
+  },
   "86edd3060a75559a": {
    "source": "<g1>Every download link you click opens its own Download File Info,</g1> as IDM's do: a second link clicked while the first's window is open no longer waits, unseen, behind it. The new window opens a little down and to the right of the first; answer them in any order (up to eight open at once, more wait their turn).",
    "text": "<g1>クリックしたダウンロードリンクごとに、個別のダウンロード ファイル情報が開きます</g1> (IDM と同様)。最初の画面が開いている間にクリックした 2 つ目のリンクは、もう最初の画面の後ろで待たされることはありません。新しい画面は、最初の画面より少し右下に開きます。順番を問わず応答できます (同時に最大 8 件まで開き、それ以上は順番待ちになります)。"
+  },
+  "86fbfca449ea2f77": {
+   "source": "HLS of fMP4 pieces, played through Media Source",
+   "text": "fMP4 の部品からなる HLS。Media Source を通して再生されます"
   },
   "87116d65c88aed32": {
    "source": "Streams the site's player asks for",
@@ -11046,6 +11214,10 @@
    "source": "<g1>Catching problems.</g1> When DDM crashes (a Windows exception, a signal on Linux, a Mach exception on macOS), panics, or freezes, it asks the monitor for a dump. A freeze is a frame of the window running more than 8 s, seen by a watchdog thread that ignores time spent asleep. It times both parts of a frame: what DDM handles (the commands that come in, the clock of downloads, queues and the Scheduler), which runs minimized too, and the drawing; never the wait between frames. The watchdog also measures how much processor time the window thread got meanwhile, and the report says what that means: it ran all along (a loop), it waited in a lock or on I/O (a deadlock), or it hardly ran in ordinary code, which is a computer too busy to run DDM or slow to load it from disk, most likely not DDM's bug (those share one signature, <x2/>). When the window thread is already back in the event loop by the time the dump is written, the freeze was over before the snapshot, so its stack can't explain it; those reports say so and share the signature <x3/>. macOS doesn't measure it yet. The monitor then writes a <g4>minidump</g4> of every thread from outside, through <x5/> and <x6/>. A crashed process never writes its own dump, which is how Firefox, Crashpad and Sentry do it too.",
    "text": "<g1>問題の捕捉。</g1> DDM がクラッシュ (Windows の例外、Linux のシグナル、macOS の Mach 例外) したり、パニックに陥ったり、フリーズしたりすると、モニターにダンプを要求します。フリーズとは、ウィンドウのフレームが 8 秒以上実行された状態を指し、スリープ時間を無視するウォッチドッグ スレッドによって監視されます。フレームの 2 つの部分を計測します。DDM が処理する部分 (受信コマンド、ダウンロードのクロック、キュー、スケジューラ。最小化時も実行されます) と描画部分です。フレーム間の待機時間は計測しません。ウォッチドッグは、その間にウィンドウ スレッドが取得したプロセッサ時間も計測し、その意味をレポートで示します。つまり、ずっと実行されていた (ループ)、ロックまたは I/O で待機していた (デッドロック)、あるいは通常のコードではほとんど実行されていなかった (コンピューターが DDM を実行するには忙しすぎるか、ディスクからの読み込みが遅い。DDM のバグである可能性は低い。これらは <x2/> という 1 つのシグネチャを共有します) のいずれかです。ダンプが書き込まれる時点でウィンドウ スレッドがすでにイベント ループに戻っている場合、フリーズはスナップショットの前に終了していたため、そのスタックでは説明できません。これらのレポートはその旨を伝え、<x3/> というシグネチャを共有します。macOS ではまだ計測していません。その後、モニターは <x5/> と <x6/> を介して、外部からすべてのスレッドの<g4>ミニダンプ</g4>を書き込みます。クラッシュしたプロセスは自身のダンプを書き込むことはありません。これは Firefox、Crashpad、Sentry も同様です。"
   },
+  "8a6abe6fa403a4ec": {
+   "source": "The player in a frame of the same site",
+   "text": "同じサイトのフレーム内にあるプレーヤー"
+  },
   "8a748ffb22d92dda": {
    "source": "<g1>Installer <x2/></g1><g3>Installs DDM, connects your browsers, asks your language. Start here.</g3>",
    "text": "<g1>インストーラー <x2/></g1><g3>DDM をインストールし、ブラウザーと連携し、言語を尋ねます。まずはこれから。</g3>"
@@ -11097,6 +11269,10 @@
   "8aba2dd197da6d37": {
    "source": "Ctrl+I",
    "text": "Ctrl+I"
+  },
+  "8ad13521a7330432": {
+   "source": "An HLS stream played by the page's own script (as hls.js does), the pieces fetched with the page's origin",
+   "text": "ページ独自のスクリプト(hls.js など)で再生される HLS ストリーム。部品はページのオリジンを使って取得します"
   },
   "8af965fa6b3aaf1c": {
    "source": "<x1/> <g2>Freeware</g2>",
@@ -11210,6 +11386,14 @@
    "source": "<g1>Off</g1>: the button is grey, with a small <g2>X</g2> in its corner and <g3>OFF</g3> on it. Every download stays with the browser until you click it again, and the <g4>Download video</g4> and <g5>Download audio</g5> buttons leave every page at once, open tabs included. (Right-click → <g6>Download with DDM</g6> and the keys that force a link still send that one link to DDM: you asked for it.)",
    "text": "<g1>オフ</g1>:ボタンはグレーで表示され、角に小さな <g2>X</g2> と、ボタン上に <g3>OFF</g3> が表示されます。このときは、もう一度クリックするまで、すべてのダウンロードがブラウザーで処理されます。<g4>動画をダウンロード</g4> と <g5>オーディオをダウンロード</g5> のボタンは、開いているタブも含め、すべてのページで同時に無効になります。(右クリックの → <g6>DDM でダウンロード</g6> と、リンクを強制的に取り込むキーでは、そのリンクを DDM に送信できます。これは操作したユーザーの指示によるものです。)"
   },
+  "8ca15bca176588d0": {
+   "source": "The results, 50 a page from page 1: each torrent's <x1/>, <x2/>, <x3/>, <x4/>, <x5/>, <x6/> and <x7/> (null when not known), <x8/> and <x9/> (Unix seconds), <x10/>; with <x11/>, <x12/>, <x13/> (the index's torrents) and <x14/>. <x15/> as typed in the Search view (<x16/>, <x17/>; a magnet link or a hash asks for that torrent alone). <x18/>: <x19/>, <x20/>, <x21/>, <x22/>, <x23/>, <x24/>, <x25/>. <x26/>, <x27/>: bytes. <x28/>: <x29/> (the default), <x30/>, <x31/>, <x32/>, <x33/>, each in its natural order; <x34/> turns it around. <x35/> (optional): your number for this search, higher for each newer one: a device's searches are answered one at a time, the newest first, and one that a newer search replaced before DDM searched for it is answered <x36/> with <x37/> (without <x38/>, in the order they arrive).",
+   "text": "結果は 1 ページ目から 1 ページあたり 50 件表示します。各トレントの <x1/>、<x2/>、<x3/>、<x4/>、<x5/>、<x6/>、<x7/> (不明な場合は null)、<x8/> と <x9/> (Unix 秒)、<x10/>。さらに <x11/>、<x12/>、<x13/> (インデックスのトレント) と <x14/>。<x15/> は検索画面に入力された内容です (<x16/>、<x17/>。マグネット リンクやハッシュを入力すると、そのトレントだけを検索します)。<x18/>: <x19/>、<x20/>、<x21/>、<x22/>、<x23/>、<x24/>、<x25/>。<x26/>、<x27/>: バイト数。<x28/>: <x29/> (既定)、<x30/>、<x31/>、<x32/>、<x33/>。どれも本来の順序で並びます。<x34/> を指定すると逆順になります。<x35/> (省略可): この検索の番号です。新しい検索ほど大きくなります。デバイスからの検索は 1 件ずつ、新しいものから順に処理されます。DDM が検索を始める前に、新しい検索に置き換えられた検索には <x36/> を <x37/> とともに返します (<x38/> は付きません。届いた順に返します)。"
+  },
+  "8ca6c7dfe909d997": {
+   "source": "An address that answers with a video stream's playlist where a file was expected (Add URL, the clipboard, the browser) is downloaded by DDM as a video, in its best quality, instead of saving the playlist as the file.",
+   "text": "ファイルが期待される場所 (URL を追加、クリップボード、ブラウザー) で、動画ストリームのプレイリストが返される場合、DDM はプレイリストをファイルとして保存せず、最高画質の動画としてダウンロードします。"
+  },
   "8caba3a68088fa00": {
    "source": "Connections per file",
    "text": "ファイルあたりの接続数"
@@ -11265,6 +11449,10 @@
   "8d8e052bd62085d8": {
    "source": "<g1>Statistics.</g1> Medians with interquartile ranges, bootstrap 95% intervals (10,000 resamples) for each median and for the ratio of medians, and a two-sided Mann–Whitney U test.",
    "text": "<g1>統計。</g1> メディアンと四分位範囲、各メディアンおよびメディアンの比率に対するブートストラップ95%信頼区間（10,000リサンプル）、および両側マン・ホイットニーU検定。"
+  },
+  "8d9eec53b69f1125": {
+   "source": "Download every photo and video in a post: several into a folder named after the post inside <x1/>, one into <x2/> itself, each named after the post (\"author - words-2\"). <x3/> is the quality of its videos, as for <x4/> (up to 1080p by default); <x5/> as for <x6/>.",
+   "text": "投稿内のすべての写真と動画をダウンロードします。複数のファイルは <x1/> 内の投稿名のフォルダーに、1 つのファイルは <x2/> 直下に、それぞれ投稿名で保存されます (\"author - words-2\")。<x3/> は動画の画質で、<x4/> と同じ意味です (既定では 1080p まで)。<x5/> は <x6/> と同じ意味です。"
   },
   "8da43699894cd082": {
    "source": "The default button's bottom edge",
@@ -11322,6 +11510,10 @@
    "source": "Check that the Speed Limiter is off: <g1>Downloads → Speed Limiter → Turn off</g1>. Also look at <g2>Downloads → Speed Limiter → Settings... → Limit all downloads together to</g2>, which applies even with the limiter off.",
    "text": "速度制限がオフになっていることを確認してください。<g1>ダウンロード → 速度制限 → オフにする</g1>。また、<g2>ダウンロード → 速度制限 → 設定... → すべてのダウンロードを合計で制限する</g2>も確認してください。これは、制限がオフの場合でも適用されます。"
   },
+  "8e534c649255a6c8": {
+   "source": "Listed",
+   "text": "一覧表示"
+  },
   "8e68a3e5eb10d8db": {
    "source": "Scrape numbers per tracker",
    "text": "トラッカーごとのスクレイプ数"
@@ -11341,6 +11533,10 @@
   "8e8786577bcb6606": {
    "source": "<g1>Old magnet links:</g1> a magnet link with a base32 hash is looked up as one.",
    "text": "<g1>古い磁力リンク:</g1> base32 のハッシュを持つ磁力リンクを、そのまま検索して扱います。"
+  },
+  "8e9488dd2ccb1d5e": {
+   "source": "The pieces' addresses signed, refused 90 seconds after the playlist gave them",
+   "text": "部品のアドレスには署名があり、プレイリストが発行してから 90 秒後に無効になります"
   },
   "8e95f03f4a5ac719": {
    "source": "A video played to its end, or closed in its last moments (its credits), counts as watched: it gets a small tick and leaves Continue watching.",
@@ -11377,6 +11573,10 @@
   "8f26896833decaa4": {
    "source": "<g1>Windows:</g1> tick <g2>Open magnet links and .torrent files with Dannex Download Manager</g2> and click <g3>OK</g3>. DDM appears in <g4>Open with</g4> and in Windows' <g5>Default apps</g5> for both. Where nobody chose another program in Windows' settings, DDM opens them from then on. Where you chose one there (µTorrent, qBittorrent...), Windows lets no program change that choice: DDM opens <g6>Default apps</g6> on its own entry, where one click makes it the default. If another program takes them later, Torrent settings names it and offers <g7>Make DDM the default</g7> to ask again. This is for your Windows account only, and needs no administrator.",
    "text": "<g1>Windows:</g1> <g2>マグネット リンクと .torrent ファイルを Dannex Download Manager で開く</g2> にチェックを入れ、<g3>OK</g3> をクリックします。両方について、DDM が <g4>プログラムから開く</g4> と Windows の <g5>既定のアプリ</g5> に表示されます。Windows の設定で別のプログラムが選ばれていない場合は、それ以降 DDM で開かれます。Windows の設定で別のプログラム（µTorrent、qBittorrent など）が選ばれている場合、Windows はその選択を変更させません。そのため DDM は、<g6>既定のアプリ</g6> の DDM の項目を開きます。そこで一度クリックすると、DDM が既定のプログラムになります。後で別のプログラムが設定された場合は、トレント設定にそのプログラム名が表示されます。再度設定するには <g7>DDM を既定にする</g7> を選んでください。この設定は Windows のユーザー アカウントのみに適用され、管理者権限は必要ありません。"
+  },
+  "8f2cdbb556f9c24b": {
+   "source": "worker",
+   "text": "worker"
   },
   "8f332d210170d0cf": {
    "source": "<g1>Download selected</g1> adds the ticked files to the download list; <g2>Download all</g2> adds every file found. They are added as one batch: no window opens for any of them, as it is added or as it finishes. Each download carries the page it was found on as its referrer, as the browser would.",
@@ -11678,6 +11878,10 @@
    "source": "From the command line",
    "text": "コマンド ラインから"
   },
+  "92de566397a6f68e": {
+   "source": "The live page's stream is listed but not downloaded (it has no end), so its row has no length to show. Nobody can see the small page's players, so no button shows over them. In the <g1>Download all</g1> column every file is numbered, \"(1)\" and on: the page's own row was downloaded under its title just before, the three browsers save to one folder, and DDM numbers a name already taken.",
+   "text": "ライブページのストリームは一覧に表示されますが、終わりがないためダウンロードしていません。そのため、その行には表示する長さがありません。小さいページのプレーヤーは誰にも見えないため、その上にボタンは表示されません。<g1>すべてダウンロード</g1>の列では、すべてのファイルに「(1)」以降の番号が付きます。ページ自身の行はその直前にタイトル名でダウンロード済みで、3 つのブラウザーは同じフォルダーに保存し、DDM は既に使われている名前に番号を付けるためです。"
+  },
   "92f23ad4b35d3d62": {
    "source": "The setup or DDM won't start",
    "text": "セットアップまたはDDMが起動しない"
@@ -11886,6 +12090,10 @@
    "source": "<g1>Open eD2k links with Dannex Download Manager</g1> (off by default) — DDM opens eD2k links clicked anywhere. The line under it says which app opens them now.",
    "text": "<g1>eD2k リンクを Dannex Download Manager で開く</g1> (既定はオフ) — オンにすると、どこでクリックされた eD2k リンクも DDM で開きます。その下の行には、現在どのアプリでリンクを開くかが表示されます。"
   },
+  "95a769f576fbb75e": {
+   "source": "MP4 row",
+   "text": "MP4 の行"
+  },
   "95a7bc21a4aef232": {
    "source": "Every release, with its notes and files, is on <g1>GitHub Releases</g1>. The source code is at <g2>github.com/Riskraptor/dannexdownloadmanager</g2> under the GNU GPL, version 3; <g3>building it yourself</g3> takes one <x4/>.",
    "text": "リリースごとのノートとファイルは、すべて <g1>GitHub Releases</g1> にあります。ソース コードは GNU GPL バージョン 3 のもと <g2>github.com/Riskraptor/dannexdownloadmanager</g2> で公開しており、<g3>自分でビルドする</g3>には <x4/> を 1 つ実行するだけです。"
@@ -12017,6 +12225,10 @@
   "972339daaa23f66c": {
    "source": "Web",
    "text": "Web"
+  },
+  "972470fc018be53e": {
+   "source": "token",
+   "text": "token"
   },
   "97383cda956e06f9": {
    "source": "<g1>The installer</g1> (<x2/>), the one to pick unless you have a reason not to. It installs for you alone without administrator rights, or for everyone, and can set up browser integration and open <x3/> files and magnet links with DDM.",
@@ -12258,6 +12470,10 @@
    "source": "Download acceleration and crash-safe resume",
    "text": "ダウンロードの高速化とクラッシュセーフな再開"
   },
+  "9ae25d478cb5530f": {
+   "source": "This is an automated test: <x1/> (<x2/> for some pages only). It fails on any page that gives other than the lab says it should (<x3/>).",
+   "text": "これは自動テストです: <x1/>(一部のページのみ <x2/>)。ラボが想定する結果と異なる結果になったページでは失敗します(<x3/>)。"
+  },
   "9b13534b69e87859": {
    "source": "<g1>Torrents</g1> are peer to peer: other people in a torrent's swarm see your IP address, as with every torrent client.",
    "text": "<g1>トレント</g1>はピアツーピアです。他のトレントクライアントと同様に、トレントのスウォーム内の他のユーザーはあなたのIPアドレスを見ることができます。"
@@ -12397,10 +12613,6 @@
   "9ca26da8ca7092bb": {
    "source": "W3Schools audio",
    "text": "W3Schools の音声"
-  },
-  "9ca4838d3476bd3c": {
-   "source": "its notes, the helpers other scripts import (re-exported), and the start; the run in <x1/>: <x2/>, <x3/>, <x4/>, <x5/> (the test instance, another DDM), <x6/>, <x7/>, <x8/>, <x9/>, <x10/>, <x11/>, <x12/> (<x13/>, <x14/>, <x15/>, <x16/>, <x17/>, <x18/>, <x19/>, joined in order by <x20/>), <x21/>, <x22/>. What <x23/> learns as it starts is set through setters (<x24/>…), as a module can't assign another's binding",
-   "text": "そのメモ、他のスクリプトが読み込むヘルパー (再エクスポート)、そして開始処理。<x1/> での実行: <x2/>、<x3/>、<x4/>、<x5/> (テスト用のインスタンス。別の DDM)、<x6/>、<x7/>、<x8/>、<x9/>、<x10/>、<x11/>、<x12/> (<x13/>、<x14/>、<x15/>、<x16/>、<x17/>、<x18/>、<x19/> を順番に <x20/> が結合)、<x21/>、<x22/>。<x23/> が起動時に得た値はセッターで設定します (<x24/>…)。モジュールは別のモジュールの束縛に代入できないためです"
   },
   "9ca51e43507a3565": {
    "source": "7.2 s",
@@ -12606,6 +12818,10 @@
    "source": "<g1>macOS</g1>: open the <g2>.dmg</g2> and drag Dannex Download Manager to Applications, then right-click it and choose <g3>Open</g3> the first time. The Mac version is experimental: tell us what doesn't work.",
    "text": "<g1>macOS</g1>: <g2>.dmg</g2> を開いて Dannex Download Manager を「アプリケーション」にドラッグし、初回だけ右クリックして<g3>開く</g3>を選びます。Mac 版は試験的です。動かないところがあれば教えてください。"
   },
+  "9eee144ba5ee09a5": {
+   "source": "setup.exe · 27.4 MB · Windows 10 and 11, 64-bit",
+   "text": "setup.exe · 27.4 MB · Windows 10 および 11、64 ビット"
+  },
   "9efdcb6a62e4c3f8": {
    "source": "File Properties with the download's address",
    "text": "ダウンロードのアドレスが表示されたファイルのプロパティ"
@@ -12617,6 +12833,10 @@
   "9f03bcc510286879": {
    "source": "The right-click menu has everything you can do with a download: <g1>Open</g1>, <g2>Open with...</g2>, <g3>Open folder</g3>, <g4>Move/Rename</g4>, <g5>Redownload</g5>, <g6>Resume Download</g6>, <g7>Stop Download</g7>, <g8>Show progress</g8>, <g9>Refresh download address</g9> (a new link for a download whose link expired: DDM looks on the page it came from, then waits for the link you click there; see <g10>Resume a broken download</g10>), <g11>Verify checksum...</g11>, <g12>Remove</g12>, <g13>Add to queue</g13> and <g14>Properties</g14>. A download a site's bot check turned away also has <g15>Download with the browser</g15> (<g16>Browser integration</g16>).",
    "text": "右クリック メニューには、ダウンロードに対して行える操作がすべて含まれています。<g1>開く</g1>、<g2>プログラムから開く...</g2>、<g3>フォルダーを開く</g3>、<g4>移動/名前の変更</g4>、<g5>再ダウンロード</g5>、<g6>ダウンロードを再開</g6>、<g7>ダウンロードを停止</g7>、<g8>進行状況を表示</g8>、<g9>ダウンロード アドレスを更新</g9>(期限切れのリンクを新しいものに差し替えます。DDM は元のページを確認し、そのページで選んだリンクを待ちます。詳しくは<g10>中断したダウンロードを再開する</g10>を参照してください)、<g11>チェックサムの検証...</g11>、<g12>削除</g12>、<g13>キューに追加</g13>、<g14>プロパティ</g14>があります。サイトのボット確認で拒否されたダウンロードには、<g15>ブラウザーでダウンロード</g15>(<g16>ブラウザー連携</g16>)も表示されます。"
+  },
+  "9f15cffde665f20c": {
+   "source": "A DASH manifest of the same pieces, played through Media Source",
+   "text": "同じ部品からなる DASH マニフェスト。Media Source を通して再生されます"
   },
   "9f19a579ecf2f645": {
    "source": "If you want Internet Download Manager's layout without its price, Dannex Download Manager: it is free and open source, laid out like IDM, imports your IDM list, and also downloads torrents and videos. Free Download Manager, AB Download Manager, Motrix, Neat Download Manager, Prism, JDownloader 2, Xtreme Download Manager and Gopeed are free too, each with its own strengths.",
@@ -12669,6 +12889,10 @@
   "9f9a54fc20703dc6": {
    "source": "The built-in themes are <g1>Classic</g1> (DDM's own look, the default), <g2>Native</g2> (your system's accent colour and contrast), <g3>High contrast</g3>, and the style themes <g4>Metro</g4>, <g5>Adwaita</g5>, <g6>Breeze</g6>, <g7>Luna</g7>, <g8>Aero</g8>, <g9>Aqua</g9> and <g10>Emerald</g10>, each with its own control shapes and icons, and on Windows its own title bar. <g11>Getting started</g11> describes each one; the website's <g12>Themes page</g12> shows them all, light and dark.",
    "text": "組み込みのテーマには、<g1>クラシック</g1> (DDM 独自の既定の外観)、<g2>ネイティブ</g2> (システムのアクセント カラーとコントラスト)、<g3>ハイ コントラスト</g3>、およびスタイル テーマの <g4>メトロ</g4>、<g5>Adwaita</g5>、<g6>Breeze</g6>、<g7>Luna</g7>、<g8>Aero</g8>、<g9>Aqua</g9>、<g10>Emerald</g10> があります。それぞれ独自のコントロール形状とアイコン、Windows では独自のタイトル バーを備えています。<g11>はじめに</g11>で各テーマについて説明しており、ウェブサイトの<g12>テーマ ページ</g12>では、ライトとダークの両方のテーマをすべて表示しています。"
+  },
+  "9fa9a758b4c10279": {
+   "source": "Chrome",
+   "text": "Chrome"
   },
   "9fd56c3a561f3f0c": {
    "source": "Which browsers",
@@ -13082,6 +13306,10 @@
    "source": "<g1>Add to queue</g1> adds them to the <g2>Main download queue</g2> without starting them, as IDM's import does.",
    "text": "<g1>キューに追加</g1>すると、IDMのインポートと同様に、ダウンロードを開始せずに<g2>メインダウンロードキュー</g2>に追加されます。"
   },
+  "a5871b8e902caba1": {
+   "source": "cmaf, dash",
+   "text": "シーエムエーエフ、ダッシュ"
+  },
   "a5aaced0ff327117": {
    "source": "Reach from anywhere: the contract",
    "text": "どこからでも接続: 仕様"
@@ -13378,6 +13606,10 @@
    "source": "<g1>Main download queue</g1> — where <g2>Download Later</g2>, batch downloads and imported lists go. A download leaves it when it is finished.",
    "text": "<g1>メインダウンロードキュー</g1> — <g2>後でダウンロード</g2>、バッチダウンロード、インポートしたリストが追加されます。ダウンロードが完了すると、キューから削除されます。"
   },
+  "a8f2d8031db57c2e": {
+   "source": "hls",
+   "text": "hls"
+  },
   "a905582aea5b0712": {
    "source": "A greyed button's border",
    "text": "グレー表示されたボタンの境界線"
@@ -13397,6 +13629,10 @@
   "a92aab543157b440": {
    "source": "Select the previous / next download",
    "text": "前/次のダウンロードを選択"
+  },
+  "a93b4e8df2a81a59": {
+   "source": "Button",
+   "text": "ボタン"
   },
   "a93ca969e9385d93": {
    "source": "Once paired, DDM's phone app reaches your computer on any network: mobile data, another Wi-Fi, behind your provider's shared address (CGNAT), with nothing to set up. Leave the computer at home and add, watch and get downloads from wherever you are; it reconnects by itself.",
@@ -13574,6 +13810,10 @@
    "source": "How do I download a video from YouTube or another site?",
    "text": "YouTubeなどから動画をダウンロードする方法"
   },
+  "ab6cb32c5829567e": {
+   "source": "The page changes its player's stream after it starts (TS, 16 s, then fMP4, 12 s)",
+   "text": "ページが開始後にプレーヤーのストリームを変更します (TS、16 秒から fMP4、12 秒へ)"
+  },
   "ab7678a46a335126": {
    "source": "Download torrents and magnet links — Dannex Download Manager",
    "text": "トレントとマグネットリンクをダウンロード — Dannex Download Manager"
@@ -13729,6 +13969,10 @@
   "ad15abc4931df4fd": {
    "source": "; a choice's <x1/> is what <x2/> takes, a subtitle's <x3/> what <x4/> takes.",
    "text": "。選択肢の<x1/>は<x2/>が受け取るもので、字幕の<x3/>は<x4/>が受け取るものです。"
+  },
+  "ad1976903ed1288c": {
+   "source": "every TS page",
+   "text": "すべての TS ページ"
   },
   "ad2be88182c210c5": {
    "source": "32 MiB, every third answer goes silent",
@@ -13986,6 +14230,10 @@
    "source": "How DDM uses connections",
    "text": "DDMが接続を使用する方法"
   },
+  "b0127d7ffc5ca8a8": {
+   "source": "Every kind of web player is also checked on DDM's own test server, in Chrome, Brave and Firefox: see <g1>Players checked</g1>.",
+   "text": "DDM 独自のテストサーバーで、すべての種類の Web プレーヤーも Chrome、Brave、Firefox で確認しています。詳しくは<g1>確認済みのプレーヤー</g1>をご覧ください。"
+  },
   "b0312b0d92b43a05": {
    "source": "<g1>Leave these addresses to the browser → Edit list...</g1> — addresses whose downloads stay in the browser, one per line; <x2/> stands for any text (<x3/>).",
    "text": "<g1>これらのアドレスをブラウザーに任せる → リストを編集...</g1> — ダウンロードをブラウザーに残すアドレスを、1 行に 1 つずつ指定します。<x2/> は任意のテキストを表します (<x3/>)。"
@@ -14062,6 +14310,10 @@
    "source": "Can I limit the download speed?",
    "text": "ダウンロード速度を制限できますか？"
   },
+  "b13dbefa7bc7517c": {
+   "source": "MP4 file, 16 sec",
+   "text": "MP4 ファイル、16 秒"
+  },
   "b14b4a114ab58052": {
    "source": "The line under the menu bar",
    "text": "メニュー バーの下の線"
@@ -14098,6 +14350,10 @@
    "source": "A computer whose <g1>Pair with DDM</g1> window is open is listed too, as before (its DDM may be older, or not found by its name on this network). Nothing pairs without a click on each computer and the same code on both.",
    "text": "<g1>［DDM とペアリング］</g1>の画面が開いているコンピューターも、従来どおり一覧に表示されます (DDM が古いか、このネットワーク上で名前から見つけられない場合があります)。各コンピューターでのクリックと両方で同じコードの確認がない限り、ペアリングは成立しません。"
   },
+  "b2045c3cad28367c": {
+   "source": "Each playlist answers only once (the player's own request), then refuses",
+   "text": "各プレイリストは、プレーヤー自身の要求に一度だけ応答し、その後は拒否されます"
+  },
   "b20550787cbefe06": {
    "source": "Where it listens",
    "text": "リッスンする場所"
@@ -14109,6 +14365,10 @@
   "b21d10b675161104": {
    "source": "DDM makes the folder when the first file goes there; it never asks about it.",
    "text": "最初のファイルが保存されるときに、DDM はフォルダーを作成します。確認することはありません。"
+  },
+  "b232271846ba8b83": {
+   "source": "xframe",
+   "text": "xframe"
   },
   "b23baab9a4561a1d": {
    "source": "Pauses running downloads.",
@@ -14290,6 +14550,10 @@
    "source": "Imports an IDM list",
    "text": "IDMリストのインポート"
   },
+  "b43b8a7ba34006ab": {
+   "source": "many, swap",
+   "text": "多数、swap"
+  },
   "b43d099ebe687e60": {
    "source": "Dependencies point inward: <x1/>, <x2/>, <x3/>, <x4/> and <x5/> use <x6/> and <x7/>; the engine knows nothing of the UI. The app sees the engine only through its events (progress, segment table snapshots, finished, failed).",
    "text": "依存関係は内側を指します。<x1/>、<x2/>、<x3/>、<x4/>、<x5/> は <x6/> と <x7/> を使用します。エンジンはUIについて何も知りません。アプリは、イベント（進行状況、セグメント テーブルのスナップショット、完了、失敗）を通じてのみエンジンを認識します。"
@@ -14317,6 +14581,10 @@
   "b49e95a30f7c77e3": {
    "source": "What happens, as Server-Sent Events",
    "text": "発生した出来事 (Server-Sent Events 形式)"
+  },
+  "b4a70a347a59436c": {
+   "source": "owner",
+   "text": "owner"
   },
   "b4a89666234d0e64": {
    "source": "Deleting downloads",
@@ -14393,6 +14661,10 @@
   "b55ca35d4733b681": {
    "source": "<g1>A page that is gone.</g1> Some sites' player pages work once (the next visit answers \"not found\"). When a stream's addresses have expired and its page is gone, the download says so in plain words, keeps every piece, and goes on from them as soon as you give it a new link: open the video's page again in your browser, and give its address (or the stream's) to <g2>Refresh download address</g2> (right-click the download).",
    "text": "<g1>ページが無効になっている場合。</g1> サイトによっては、プレーヤーのページが 1 回だけ有効で、次に訪問すると「見つかりません」と応答することがあります。ストリームのアドレスが期限切れになり、そのページも無効になっている場合、ダウンロードはその旨を平易な言葉で表示します。取得済みのピースはすべて保持されます。新しいリンクを指定すると、そこから続行します。ブラウザーで動画のページをもう一度開き、そのアドレス (またはストリームのアドレス) を <g2>ダウンロード アドレスを更新</g2> に指定してください (ダウンロードを右クリックします)。"
+  },
+  "b56294e6c85b957f": {
+   "source": "yes",
+   "text": "はい"
   },
   "b585eac57a3ace26": {
    "source": "On another computer",
@@ -14666,6 +14938,10 @@
    "source": "DDM reads galleries with an optional helper program, as it does <g1>videos</g1>. On Windows and Linux, DDM installs it the first time you need it, from its official releases, and only when the release is signed by its author's key. On macOS, install it with Homebrew or pip, as DDM's note says, and choose it in <g2>Helpers...</g2>, which also takes your own copy on any system, such as the one your Linux distribution ships (version 1.20 or later).",
    "text": "DDMは、<g1>動画</g1>と同様に、任意のヘルパープログラムを使ってギャラリーを読み込みます。WindowsとLinuxでは、初めて必要になったときに、公式リリースからDDMが自動でインストールします。インストールするのは、作成者の鍵で署名されたリリースの場合のみです。macOSでは、DDMの注記にあるとおり、Homebrewまたはpipでインストールしてください。そのうえで<g2>ヘルパー...</g2>で選択します。この設定では、Linuxディストリビューションに同梱されているものなど、どのシステムでもご自身が用意したコピーを選択できます（バージョン1.20以降）。"
   },
+  "b94ade9e2cbfe618": {
+   "source": "MP4 file, quality 180p",
+   "text": "MP4 ファイル、画質 180p"
+  },
   "b94f9b5e9b0d760c": {
    "source": "<g1>Linux</g1>: the <g2>.deb</g2> and <g3>.rpm</g3> bring what DDM needs. DDM connects itself to your browsers at each start; then add the extension from your browser's store. Checked on GNOME, KDE Plasma, Xfce and Cinnamon. <g4>More in the help</g4>.",
    "text": "<g1>Linux</g1>: <g2>.deb</g2> と <g3>.rpm</g3> には DDM に必要なものが含まれます。DDM は起動のたびにブラウザーと自動で連携するので、あとはブラウザーのストアから拡張機能を追加します。GNOME、KDE Plasma、Xfce、Cinnamon で動作確認済みです。<g4>詳しくはヘルプで</g4>。"
@@ -14757,6 +15033,10 @@
   "ba959f6ef5cd85fd": {
    "source": "Remote control",
    "text": "リモート コントロール"
+  },
+  "ba9ac4f73ed6447b": {
+   "source": "small",
+   "text": "small"
   },
   "bab0822eced660e8": {
    "source": "Right-click a running download and choose <g1>Why is it slow?</g1> (also in its progress window, next to the speed). DDM looks at what it measured and says what holds the download back, with a one-click fix where there is one:",
@@ -14974,6 +15254,10 @@
    "source": "It listens on this computer only (<x1/>), unless you tick <g2>Also from other devices on the local network</g2>, which needs a secret. Then any device on the network that has the secret can add downloads and see the list, the folders included.",
    "text": "待ち受けはこのコンピューターだけです (<x1/>)。ただし、<g2>ローカル ネットワーク上の他のデバイスからも受け付ける</g2>にチェックを付けると、他のデバイスも接続できます。この場合は秘密キーが必要です。秘密キーを持つネットワーク上のデバイスは、フォルダーを含めて、ダウンロードを追加したり一覧を表示したりできます。"
   },
+  "bd5ab6d99335869a": {
+   "source": "2 of 2 complete (Harbor Lights swapped - Players Lab (1).ts, 16.0 s; Harbor Lights swapped - Players Lab (2).mp4, 12.1 s)",
+   "text": "2 件中 2 件完了 (Harbor Lights swapped - Players Lab (1).ts、16.0 秒; Harbor Lights swapped - Players Lab (2).mp4、12.1 秒)"
+  },
   "bd5edb756199ab1a": {
    "source": "<g1>View → Language...</g1> opens the same list. Type in <g2>Search</g2> to narrow it, then double-click a language. The window switches at once. <g3>Windows' language</g3>, at the top, follows Windows' display language, and falls back to English when DDM doesn't have it.",
    "text": "<g1>表示 → 言語...</g1> で同じリストが開きます。<g2>検索</g2>に入力して絞り込み、言語をダブルクリックします。ウィンドウはすぐに切り替わります。上部にある<g3>Windows の言語</g3>は Windows の表示言語に従い、DDM が対応していない場合は英語にフォールバックします。"
@@ -15065,6 +15349,10 @@
   "be67148bff767184": {
    "source": "Hold <g1>Alt</g1> while clicking a link to let the browser download it instead of DDM. In Firefox, Alt+click saves a link only when its <x2/> setting is on (in <x3/>); otherwise right-click the link and choose <g4>Save Link As...</g4>, which the browser keeps.",
    "text": "リンクをクリックするときに <g1>Alt</g1> を押したままにすると、DDM ではなくブラウザーがダウンロードします。Firefox では、<x3/> の <x2/> 設定がオンの場合に限り、Alt+クリックでリンクが保存されます。そうでない場合は、リンクを右クリックして<g4>名前を付けてリンク先を保存...</g4>を選ぶと、ブラウザーが保持します。"
+  },
+  "be6c59d50d935a29": {
+   "source": "complete",
+   "text": "完了"
   },
   "be8936bd5aa080c5": {
    "source": "<g1>Linux</g1>: in the system keyring through the Secret Service (GNOME Keyring, KeePassXC, KDE's wallet with its Secret Service on), its default collection, as items labelled <x2/>. DDM never unlocks a locked keyring and never asks for its password: when the keyring is locked (some desktops that log in on their own leave it locked) or there is none (many tiling window managers), the sign-ins stay in DDM's settings, in a data folder only you may read (0700), as before.",
@@ -15342,6 +15630,10 @@
    "source": "Colour schemes made for other programs are themes too, with nothing to convert:",
    "text": "他のプログラム用に作成された配色も、変換なしでテーマとして使用できます。"
   },
+  "c281dc13eb22554f": {
+   "source": "Brave",
+   "text": "Brave"
+  },
   "c2916feca482f00b": {
    "source": "A caption button pressed (a tint over the bar)",
    "text": "押されたキャプション ボタン (バー上の色合い)"
@@ -15554,6 +15846,14 @@
    "source": "Instead of the browser you can also <g1>copy</g1> the new link (DDM looks at copied links while a download waits, even with the clipboard monitor off), give it to <g2>Add URL</g2>, send it from your phone, or click <g3>Paste a link instead...</g3> in the notice and paste it there.",
    "text": "ブラウザーを使う代わりに、新しいリンクを<g1>コピー</g1>することもできます。ダウンロードの待機中は、クリップボード監視がオフでも DDM がコピーされたリンクを確認します。そのリンクを<g2>URL を追加</g2>に指定したり、スマートフォンから送ったり、通知内の<g3>代わりにリンクを貼り付ける...</g3>をクリックして貼り付けたりできます。"
   },
+  "c4aa6d532ab2da2f": {
+   "source": "Download all",
+   "text": "すべてダウンロード"
+  },
+  "c4afab87f5de593b": {
+   "source": "MP4 file, 12 sec",
+   "text": "MP4 ファイル、12 秒"
+  },
   "c4eff53dc61fce12": {
    "source": "Your rights",
    "text": "お客様の権利"
@@ -15757,6 +16057,10 @@
   "c714eb4257fce8e2": {
    "source": "Each file downloaded or skipped (no high and low).",
    "text": "ファイルごとにダウンロードするか、スキップするかを選択します (高・低はありません)。"
+  },
+  "c718411aaa9a6645": {
+   "source": "A length that couldn't be read was kept as none for good; it is read again at the next ask.",
+   "text": "読み取れなかった長さは、なしのまま保存されていました。現在は次回の要求時に再度読み取ります。"
   },
   "c723a96ff79df877": {
    "source": "A video you started and didn't finish waits in <g1>Continue watching</g1>, with a thin bar and how much is left. An episode plays with the rest of its show after it, a song with the rest of its album. A video played to its end counts as watched and gets a small tick.",
@@ -16166,9 +16470,9 @@
    "source": "What a double-click does: show the selected download's <g1>Properties</g1> (the default), or open it (its file, or an unfinished one's progress window) with right-click → <g2>On Double click → Open</g2>",
    "text": "ダブルクリックの動作: 選択したダウンロードの <g1>プロパティ</g1> を表示する (既定)、または右クリック → <g2>ダブルクリック時 → 開く</g2> で開く (そのファイル、または未完了のダウンロードの進行状況ウィンドウ)"
   },
-  "cbd13a210a6e4078": {
-   "source": "An HTTP Range server with a request log and fault injection, Metalink documents of its files (<x1/>), mirrors as MirrorBrain and mirrorbits serve them (<x2/>, <x3/>, <x4/>), a streaming site as people meet one (<x5/>, <x6/>: a page that answers once, pieces named and served as pictures on another host, the network gone for a while, addresses that expire), an FTP/FTPS server with its own faults, and a fake eD2k network (<x7/>, <x8/>: mdm-ed2k's own, a server and two clients with one generated file), for tests and benchmarks",
-   "text": "HTTP Range サーバー（要求ログと障害の注入機能付き）、ファイルの Metalink 文書（<x1/>）、MirrorBrain と mirrorbits が配信するミラー（<x2/>、<x3/>、<x4/>）、利用者が実際に遭遇する形の配信サイト（<x5/>、<x6/>：一度だけ応答するページ、別ホストで画像として配信される名前付きの断片、一時的なネットワーク切断、期限切れになるアドレス）、独自の障害を持つ FTP/FTPS サーバー、そして偽の eD2k ネットワーク（<x7/>、<x8/>：mdm-ed2k 独自のもの。サーバー 1 台とクライアント 2 台、生成された 1 つのファイル）。テストとベンチマーク用です"
+  "cbd033696bb59e6b": {
+   "source": "A player that plays from the page's script (a MediaSource) has no address of its own; the extension finds its stream by the video's length. A master playlist and its quality's playlist are as long, so on a page of two videos the first stream was taken; the master is taken now. A player that hasn't said its length yet shows the playlist's in the menu, and its stream is not guessed ahead (the click would have shared the guess).",
+   "text": "ページのスクリプトから再生するプレーヤー (MediaSource) には独自のアドレスがなく、拡張機能は動画の長さからストリームを見つけていました。マスター プレイリストと画質ごとのプレイリストは長さが同じなので、2 つの動画があるページでは最初のストリームが選ばれていました。現在はマスター プレイリストが選ばれます。まだ長さが通知されていないプレーヤーでは、メニューにプレイリストの長さが表示され、ストリームは推測されません (クリック時に推測が共有されてしまうため)。"
   },
   "cbd41dea29e74725": {
    "source": "The site has no ads, no visit counter, no cookies and no trackers. Its fonts and scripts are served from the site itself. Your choice of light or dark mode is remembered in your browser's local storage and never sent anywhere.",
@@ -16193,6 +16497,10 @@
   "cbed9e6bff5df9ed": {
    "source": "Sorted into packages",
    "text": "パッケージに分類"
+  },
+  "cbf1cb95f2e53c84": {
+   "source": "<g1>MP4 file, quality 180p</g1>, with no length",
+   "text": "<g1>MP4 ファイル、画質 180p</g1>、長さの表示なし"
   },
   "cbfdf9d84e3b1fa2": {
    "source": "A tooltip's left and right padding",
@@ -16438,6 +16746,10 @@
    "source": "<g1>Near</g1> (green): under 60 ms, usually the same country or the next one.",
    "text": "<g1>近い</g1>（緑）：60 ミリ秒未満。通常、同じ国または隣接する国です。"
   },
+  "cf49ad9d78cc8bc3": {
+   "source": "2 of 2 complete (Harbor Lights two players - Players Lab (7).ts, 16.0 s; Harbor Lights two players - Players Lab (8).mp4, 12.1 s)",
+   "text": "2 件中 2 件完了 (Harbor Lights two players - Players Lab (7).ts、16.0 秒; Harbor Lights two players - Players Lab (8).mp4、12.1 秒)"
+  },
   "cf4d387db8eb6a8a": {
    "source": "Each has a light and a dark side: <g1>Follow the system's dark mode</g1> and <g2>Always dark</g2> choose between them as before. Theme files you put in the themes folder (<g3>View → Theme → Open themes folder</g3>) are listed there too, and so are Base16 and pywal colour schemes (<g4>View → Theme → Add a theme file…</g4>; <g5>pywal</g5> follows <x6/> as it runs): <g7>Themes</g7> says where that folder is, what a theme file holds (<x8/>, colours, sizes, control shapes, icons), how a scheme's colours are used, and how to make and share one.",
    "text": "どのテーマにも、ライト側とダーク側があります。<g1>システムのダーク モードに合わせる</g1> と <g2>常にダーク</g2> で、従来どおりその切り替えを選びます。テーマ フォルダー (<g3>表示 → テーマ → テーマ フォルダーを開く</g3>) に入れたテーマ ファイルもそこに一覧表示され、Base16 と pywal のカラー スキームも同様です (<g4>表示 → テーマ → テーマ ファイルを追加…</g4>。<g5>pywal</g5> は実行時に <x6/> に従います)。<g7>テーマ</g7> に、そのフォルダーの場所、テーマ ファイルの内容 (<x8/>、色、サイズ、コントロールの形、アイコン)、スキームの色の使われ方、テーマの作り方と共有の方法が説明されています。"
@@ -16678,6 +16990,10 @@
    "source": "If the address is a video's page (YouTube, Vimeo, TikTok and others), the video window opens instead. See <g1>Video downloads</g1>. A magnet link opens <g2>Add torrent</g2>; see <g3>Torrents</g3>. A Metalink's address (<x4/>, <x5/>) is read first; see <g6>Metalinks</g6>.",
    "text": "アドレスが動画のページ (YouTube、Vimeo、TikTok など) の場合は、代わりに動画のウィンドウが開きます。<g1>ビデオのダウンロード</g1>を参照してください。マグネット リンクは<g2>トレントを追加</g2>で開きます。<g3>トレント</g3>を参照してください。Metalink のアドレス (<x4/>、<x5/>) は最初に読み込まれます。<g6>Metalink</g6> を参照してください。"
   },
+  "d2ce4aa90a9c8ecc": {
+   "source": "2 of 2 complete (Harbor Lights two players - Players Lab (4).ts, 16.0 s; Harbor Lights two players - Players Lab (5).mp4, 12.1 s)",
+   "text": "2 件中 2 件完了 (Harbor Lights two players - Players Lab (4).ts、16.0 秒; Harbor Lights two players - Players Lab (5).mp4、12.1 秒)"
+  },
   "d2cf6aef8c423667": {
    "source": "A sound-only choice (<g1>Audio only</g1>, MP3, Opus, FLAC) has no subtitles.",
    "text": "音声のみの選択（<g1>音声のみ</g1>、MP3、Opus、FLAC）には字幕がありません。"
@@ -16813,6 +17129,10 @@
   "d449b53420eb05e2": {
    "source": "<g1>Up</g1> / <g2>Down</g2>",
    "text": "<g1>上</g1> / <g2>下</g2>"
+  },
+  "d45b81df40bc3057": {
+   "source": "Players checked — Dannex Download Manager help",
+   "text": "Players checked — Dannex Download Manager ヘルプ"
   },
   "d462eb226669af47": {
    "source": "Version {v1} · <g1>what's new</g1> · <g2>DDM for your computer</g2>",
@@ -16966,6 +17286,10 @@
    "source": "<g1>Server mode</g1><g2>DDM without a window on a NAS, in Docker or on Unraid, fed from your phone or browser.</g2>",
    "text": "<g1>サーバー モード</g1><g2>NAS、Docker、または Unraid でウィンドウなしで DDM を実行し、スマートフォンまたはブラウザーから供給します。</g2>"
   },
+  "d65efc937a364b03": {
+   "source": "<x1/> issue",
+   "text": "<x1/> 件の問題"
+  },
   "d66503793986fff9": {
    "source": "With the DDM extension, clicking a download link in your browser hands the download to DDM. DDM gets the address together with the page it came from (the…",
    "text": "DDM 拡張機能を使うと、ブラウザーでダウンロードリンクをクリックしたときに、ダウンロードが DDM に引き渡されます。DDM はダウンロード元のページ（…）とともにアドレスを取得します。"
@@ -17049,6 +17373,10 @@
   "d73aa4445d8bbe26": {
    "source": "On the <g1>Download rules</g1> tab, a rule adds the torrents of new articles whose titles match it, without asking:",
    "text": "<g1>ダウンロード ルール</g1> タブでは、新しい記事のタイトルがルールに一致する場合、確認なしでトレントを追加します。"
+  },
+  "d75a9f188709b327": {
+   "source": "<g1>Where the phone learns it</g1>: the pairing link and QR code (<x2/>), <x3/>'s answer (<x4/>), <x5/>'s answer, and DDM's mDNS TXT records (<x6/>). The NodeId alone is enough to dial while iroh's DNS address lookup (number 0's) holds DDM's relay, which DDM publishes there; that publishing can fail for hours on a lossy network, so a paired device asks DDM itself as well:",
+   "text": "<g1>スマートフォンが接続先を知る方法</g1>: ペアリング用のリンクと QR コード (<x2/>)、<x3/> の応答 (<x4/>)、<x5/> の応答、DDM の mDNS TXT レコード (<x6/>)。NodeId だけでも、iroh の DNS アドレス検索 (番号 0) に DDM のリレーが登録されていれば接続できます。DDM はそこにリレーを公開しますが、通信が不安定なネットワークでは公開が数時間失敗することがあります。そのため、ペアリング済みのデバイスは DDM 自身にも問い合わせます:"
   },
   "d768af1736102221": {
    "source": "A scroll bar's track",
@@ -17218,6 +17546,10 @@
    "source": "If DDM says it's up to date, there's nothing for you to do. The extension updates by itself through its store and can get ahead of the app for a while. Everything keeps working, and the message goes away with the next version of DDM.",
    "text": "DDM が最新版であると表示されている場合、お客様側で対応していただくことはありません。拡張機能はストアを通じて自動的に更新され、一時的にアプリよりも先行することがあります。すべては引き続き機能し、DDM の次期バージョンでこのメッセージは表示されなくなります。"
   },
+  "d9918e782939515c": {
+   "source": "What was fixed",
+   "text": "修正された内容"
+  },
   "d996d18cb71df28f": {
    "source": "<g1>Why is it slow?</g1> also names a slow DNS server, a proxy and the Wi-Fi itself, each with its fix.",
    "text": "<g1>遅い原因</g1> では、遅い DNS サーバー、プロキシ、Wi-Fi 自体の問題も示します。それぞれに対処法を添えています。"
@@ -17346,6 +17678,10 @@
    "source": "an <x1/> link",
    "text": "<x1/> リンク"
   },
+  "db30618da277b175": {
+   "source": "native (Chrome, Brave: the browser's own player)",
+   "text": "ネイティブ (Chrome、Brave: ブラウザー標準のプレーヤー)"
+  },
   "db3100bf6c25d0f9": {
    "source": "A candidate may hold only parts of the file (another DDM still downloading it, <x1/>): it is probed at places inside them, its connections take work only there (<x2/>), and the other servers' connections leave it what it has and fetches, taking the far half of what is left (<x3/>), so that two computers on one file share the internet's work; one that stops answering is left out. A finder may name candidates later (<x4/>). Each running download offers its own file the same way (<x5/>: the parts its main server sent, never another server's unchecked bytes). Its bytes are checked as any other server's, and against the SHA-256 a peer says its finished copy has (<x6/>). LAN Boost is such a finder (<g7>lan-boost.md</g7>, <x8/>): paired DDMs found by announcements only they can read, asked over the remote control's listener with a token of their pair's, their certificate authority the only one trusted.",
    "text": "候補がファイルの一部だけを持っている場合もあります (まだダウンロード中の別の DDM など、<x1/>)。その場合は、その範囲内の位置で調べ、その候補への接続は範囲内の作業だけを受け持ち (<x2/>)、他のサーバーへの接続は、候補が持っているものや取得中のものを任せて、残りの後半を担当します (<x3/>)。こうして 2 台のコンピューターが 1 つのファイルについてインターネットでの作業を分担します。応答しなくなった候補は除外します。ファインダーが後から候補を挙げることもあります (<x4/>)。実行中の各ダウンロードも、同じ方法で自分のファイルを提供します (<x5/>: メイン サーバーから届いた部分だけで、他のサーバーの未検証のバイトは含みません)。そのバイトは他のサーバーと同様に検証され、完了したコピーについて相手が示す SHA-256 とも照合されます (<x6/>)。LAN Boost はそのようなファインダーです (<g7>lan-boost.md</g7>、<x8/>): ペアリング済みの DDM は、それらだけが読める通知で見つかり、ペアのトークンを使ってリモート コントロールのリスナー経由で問い合わせられ、信頼されるのはそのペアの認証局だけです。"
@@ -17401,6 +17737,10 @@
   "dbaeadddf889616d": {
    "source": "<g1>Widen the names:</g1> drag the line between <g2>Name</g2> and <g3>Type</g3> in the list's header. Double-click it to fit the names shown. Each Add torrent you open afterwards keeps that width until DDM closes.",
    "text": "<g1>名前の幅を広げる:</g1>一覧の見出しで、<g2>名前</g2>と<g3>種類</g3>の間の線をドラッグします。線をダブルクリックすると、表示されている名前に合わせて幅が調整されます。以後に開く「トレントを追加」は、DDM を閉じるまでこの幅を保持します。"
+  },
+  "dbaf933a066387ba": {
+   "source": "shadow",
+   "text": "shadow"
   },
   "dbb6b970d325294a": {
    "source": "Errors",
@@ -17538,6 +17878,10 @@
    "source": "Drag and drop",
    "text": "ドラッグ＆ドロップ"
   },
+  "dd41478563ad2241": {
+   "source": "progressive",
+   "text": "progressive"
+  },
   "dd4d645dc72b0eec": {
    "source": "3. Tell your assistant",
    "text": "3. アシスタントの設定"
@@ -17549,6 +17893,10 @@
   "dd51eccae63b71c0": {
    "source": "<g1>Categories</g1><g2>Downloads sorted by type into folders of their own, with Finished and Unfinished one click away.</g2>",
    "text": "<g1>カテゴリ</g1><g2>ダウンロードは種類別に独自のフォルダーに分類され、完了と未完了はワンクリックでアクセスできます。</g2>"
+  },
+  "dd61fc2ad2a85605": {
+   "source": "Where DDM is found now: <x1/> (below)",
+   "text": "現在 DDM が見つかっている場所: <x1/> (下記)"
   },
   "dd626c4273adae29": {
    "source": "Runs nearly everywhere, with HTTP, BitTorrent, magnet and ed2k, and a REST API",
@@ -17938,6 +18286,10 @@
    "source": "DDM works with screen readers such as Narrator and NVDA, which hear what each control is and its state. Everything can be done from the keyboard, with the keys most Windows programs use.",
    "text": "DDM は Narrator や NVDA などのスクリーン リーダーに対応しており、各コントロールの種類と状態を認識します。すべての操作は、ほとんどの Windows プログラムで使用されるキーを使ってキーボードから実行できます。"
   },
+  "e20898b7555786f3": {
+   "source": "BitTorrent and magnet links through librqbit (TCP and uTP on one port; uTP from <x1/>, whose dispatcher lives through a receive error about one datagram); web seeds (BEP 19 <x2/>, which librqbit 9.1 doesn't read) served to it as a peer of DDM's own on 127.0.0.1 that fetches the pieces asked for by HTTP ranges (<x3/>), librqbit checking each, DDM too before it offers one (a piece a server has otherwise is no longer offered), a failing seed left alone at most a minute (<x4/>); Internet Archive items known by their files and given the Archive's web seed and trackers, a magnet's file list asked of the Archive's own torrent alongside the peers and taken when it is the same (<x5/>); what librqbit doesn't read of a magnet link, its peers, web seeds and selected files (<x6/>); trackers' scrapes over HTTP and UDP (<x7/>, through <x8/>'s client: the session's proxy and adapter)",
+   "text": "librqbit による BitTorrent とマグネット リンク (1 つのポートで TCP と uTP を使用。uTP は <x1/> から。そのディスパッチャーは約 1 データグラム分の受信エラーを経ても動作を続ける)。Web シード (BEP 19 <x2/>。librqbit 9.1 は読み取れない) は、DDM 自身が 127.0.0.1 上で動かすピアとして librqbit に渡す。このピアは HTTP の範囲指定 (<x3/>) で要求されたピースを取得し、librqbit が各ピースを検証する。DDM も提供前に検証する (サーバーがほかに持っていないピースは提供しない)。失敗した Web シードは最長 1 分間だけ除外する (<x4/>)。Internet Archive のアイテムはファイルで識別し、Archive の Web シードとトラッカーを与える。マグネット リンクのファイル一覧は、ピアと並行して Archive 自身のトレントに問い合わせ、同じ内容であればその結果を採用する (<x5/>)。librqbit が読み取らないマグネット リンクの内容 (ピア、Web シード、選択ファイル) (<x6/>)。トラッカーのスクレイプを HTTP と UDP で行う (<x7/>。<x8/> のクライアント経由で、セッションのプロキシとアダプターを使う)"
+  },
   "e20bcd679d413468": {
    "source": "Intended use",
    "text": "目的"
@@ -17981,6 +18333,10 @@
   "e2d3a15847aa0c81": {
    "source": "Point at the button: its tooltip says which of these it is, and what a click does.",
    "text": "ボタンにポインターを合わせると、ツールヒントにこれらのどれかと、クリックしたときの動作が表示されます。"
+  },
+  "e2d52b55d56f23cb": {
+   "source": "Run on {v1} in Chrome 158, Brave (Chromium 158) and Firefox 161, headless, each in a new profile (Edge wasn't installed on the computer that ran them). Every page gives what the lab says it should, in all three: 16 of 16.",
+   "text": "{v1} に、ヘッドレスモードの Chrome 158、Brave (Chromium 158)、Firefox 161 で、それぞれ新しいプロファイルを使って実行しました (実行したコンピューターには Edge がインストールされていませんでした)。3 つのブラウザーすべてで、どのページも検証環境の想定どおりの結果になりました: 16 件中 16 件。"
   },
   "e2e30d683ce66b3d": {
    "source": "<g1>Zen on Windows:</g1> Zen 1.21.15b and later have a bug of their own that keeps add-ons from reaching their helper program (<g2>zen-browser/desktop#15432</g2>), with any add-on that uses one. Until Zen fixes it, Zen 1.21.14b works.",
@@ -18057,6 +18413,10 @@
   "e4068d69914b5fb5": {
    "source": "Paste the page's address and click Look up.",
    "text": "ページのアドレスを貼り付け、検索をクリックします。"
+  },
+  "e41e7e927901086f": {
+   "source": "An HTTP Range server with a request log and fault injection, Metalink documents of its files (<x1/>), mirrors as MirrorBrain and mirrorbits serve them (<x2/>, <x3/>, <x4/>), a streaming site as people meet one (<x5/>, <x6/>: a page that answers once, pieces named and served as pictures on another host, the network gone for a while, addresses that expire), a players lab of every kind of web player, each page's media on another origin (<x7/>, <x8/>: progressive, HLS VOD and live, AES-128 behind Referer, Origin and a cookie, fMP4, DASH, MSE, frames, shadow DOM, a service worker, addresses with no extension; docs/players-checked.md), an FTP/FTPS server with its own faults, and a fake eD2k network (<x9/>, <x10/>: mdm-ed2k's own, a server and two clients with one generated file), for tests and benchmarks",
+   "text": "HTTP Range サーバー (リクエスト ログと障害注入機能付き)、そのファイルの Metalink ファイル (<x1/>)、MirrorBrain と mirrorbits が配信するミラー (<x2/>, <x3/>, <x4/>)、実際に遭遇する形の動画配信サイト (<x5/>, <x6/>: 1 回だけ応答するページ、別ホストで画像として配信され名前が付いたピース、一定時間続くネットワーク切断、期限切れになるアドレス)、あらゆる種類の Web プレーヤーを集めたプレーヤーのラボ。各ページのメディアは別のオリジンに置く (<x7/>, <x8/>: プログレッシブ、HLS の VOD とライブ、Referer・Origin・Cookie 付きの AES-128、fMP4、DASH、MSE、フレーム、シャドウ DOM、サービス ワーカー、拡張子のないアドレス。docs/players-checked.md)。独自の障害を持つ FTP/FTPS サーバー。偽の eD2k ネットワーク (<x9/>, <x10/>: mdm-ed2k 独自のもの。サーバー 1 台とクライアント 2 台、生成された 1 つのファイル)。テストとベンチマーク用"
   },
   "e421fce0972d9f45": {
    "source": "DDM follows your system: when Windows (or your desktop's light/dark preference on Linux and macOS) is set to dark mode, so is DDM. To keep DDM light whatever the system does, turn off <g1>View → Follow the system's dark mode</g1>. To keep it dark whatever the system does, for example on a desktop that reports no preference, turn on <g2>View → Always dark</g2>.",
@@ -18762,6 +19122,10 @@
    "source": "The numbers are the steps above: 3 the address, 4 a login if the server needs one, 5 OK.",
    "text": "数字は上の手順です: 3がアドレス、4がサーバーが必要とする場合のログイン、5がOKです。"
   },
+  "ecc07f1ccc5be412": {
+   "source": "Players checked",
+   "text": "動作確認済みのプレーヤー"
+  },
   "eccf339359202e1e": {
    "source": "By default, downloads go to the Downloads folder of the computer you're using. To keep them on the stick:",
    "text": "既定では、ダウンロードは使用しているコンピューターのダウンロードフォルダーに保存されます。ダウンロードをスティックに保存するには："
@@ -18826,6 +19190,10 @@
    "source": "<g1>Must contain</g1>: words the title must contain, all of them, in any order. <x2/> separates alternatives (<x3/>), and <x4/> and <x5/> are wildcards. Case doesn't matter.",
    "text": "<g1>含む必要がある</g1>: タイトルに含まれる必要がある単語で、すべてが任意の順序で含まれている必要があります。<x2/> は選択肢 (<x3/>) を区切り、<x4/> と <x5/> はワイルドカードです。大文字と小文字は区別されません。"
   },
+  "ed82e4757ff3a89d": {
+   "source": "Every kind of web player DDM's browser extension has to catch, built on DDM's own test server (the lab's players lab, /players/), never on a real site. Each…",
+   "text": "DDM のブラウザー拡張機能が捕捉すべきあらゆる種類の Web プレーヤーを、実際のサイトではなく、DDM 独自のテスト サーバー (ラボのプレーヤーラボ、/players/) で検証しました。それぞれ…"
+  },
   "ed96c83b616a22c9": {
    "source": "13th Gen Intel(R) Core(TM) i5-13400F, 63.8 GB RAM, Windows-11-{v1}-SP0. labserver (this repo), 127.0.0.1:8097, generated content. both at defaults: 8 connections.",
    "text": "第13世代 Intel(R) Core(TM) i5-13400F、63.8 GB RAM、Windows-11-{v1}-SP0。labserver (このリポジトリ)、127.0.0.1:8097、生成されたコンテンツ。両方ともデフォルト設定：8接続。"
@@ -18841,6 +19209,10 @@
   "edb259cb2820085d": {
    "source": "Peers' countries and speeds",
    "text": "ピアの国と速度"
+  },
+  "edb3bbe630d7071c": {
+   "source": "What the pages did before the fixes below. Each was measured in Chrome as it was fixed; Brave and Firefox were first run with every fix in.",
+   "text": "以下の修正を行う前のページの動作です。各項目は、修正のたびに Chrome で測定しました。Brave と Firefox は、すべての修正を適用した状態で最初に実行しました。"
   },
   "edcf801a3b35a5ab": {
    "source": "Test browser integration... says whether the browser reaches DDM.",
@@ -19046,10 +19418,6 @@
    "source": "When you click a download, the extension checks DDM's Options:",
    "text": "ダウンロードをクリックすると、拡張機能は DDM のオプションを確認します。"
   },
-  "f09d8616ab007182": {
-   "source": "The device's iroh NodeId, for reach from anywhere: <x1/> DDM's own",
-   "text": "どこからでも接続するための、デバイスの iroh NodeId: <x1/> DDM 独自の"
-  },
   "f0cacf990fa7c8ae": {
    "source": "<g1>YouTube faster, and a third of the size:</g1> a quality takes the video's own file before its HLS stream. YouTube's HLS formats (its 1080p \"Premium\" among them) are two to three times the size and come as thousands of small pieces: an hour of 1080p is now about 640 MB, where it could be 2 GB, and it comes as one file over several connections.",
    "text": "<g1>YouTube の高速化とサイズの縮小 (3 分の 1):</g1> 画質を選ぶと、HLS ストリームより先に、動画本来のファイルを取得します。YouTube の HLS 形式 (1080p の「Premium」を含む) は、2〜3 倍のサイズになり、数千の小さな断片に分かれています。1 時間分の 1080p 動画は、以前は 2 GB になることもありましたが、現在は約 640 MB です。また、複数の接続を使って 1 つのファイルとして取得します。"
@@ -19173,6 +19541,10 @@
   "f258c0caca2dcac9": {
    "source": "Paste a video's page. Pick the quality.",
    "text": "動画のページを貼り付け、品質を選択"
+  },
+  "f25ae0eaeac9ceca": {
+   "source": "A page with several players offered only the video under the button. Its menu now offers <g1>Download all N videos</g1>: each of the page's streams is looked up and downloaded as a video, with its playlists, cookies, Referer and key, without opening a window for each.",
+   "text": "複数のプレーヤーがあるページでは、ボタンの下に動画が 1 つだけ表示されていました。メニューには <g1>N 件の動画をすべてダウンロード</g1> が表示されるようになりました。ページの各ストリームを検索し、プレイリスト、Cookie、Referer、鍵を含めて動画としてダウンロードします。各ストリームごとにウィンドウを開く必要はありません。"
   },
   "f26764c71f561cf8": {
    "source": "In <g1>Address</g1>, write the address with one asterisk where the number or letter changes: <x2/>.",
@@ -19377,6 +19749,10 @@
   "f56d3b2a3638ac92": {
    "source": "A large module is a folder of files by responsibility, its top-level file the module's root: <x1/> with <x2/>, <x3/> with <x4/>. The root keeps the module's imports, what its parts share and what the rest of the program uses (re-exported, so a path such as <x5/> or <x6/> is the same as before); each part takes the root's names with <x7/>, and what one part gives the others is <x8/>. The catalog's extractor reads a folder with its root as one module (<x9/>), so a text's note says where it shows wherever its code sits.",
    "text": "大きなモジュールは、役割ごとにファイルを分けたフォルダーで、最上位のファイルがモジュールのルートです。<x1/> と <x2/>、<x3/> と <x4/> がその例です。ルートは、モジュールのインポート、各部分が共有するもの、プログラムのほかの部分が使うものを保持します (再エクスポートされるため、<x5/> や <x6/> のようなパスは以前と同じです)。各部分は <x7/> でルートの名前を取り込み、ある部分がほかの部分に提供するものは <x8/> です。カタログの抽出ツールは、ルートを持つフォルダーを 1 つのモジュールとして読み取る (<x9/>) ため、テキストの注記には、コードがどこにあっても、そのテキストが表示される場所が書かれます。"
+  },
+  "f571c6232c3e9cc7": {
+   "source": "The player in a frame of another site",
+   "text": "別のサイトのフレーム内にあるプレーヤー"
   },
   "f59109bb190b553c": {
    "source": "<g1>Fast:</g1> every download comes in several parts at once, each over its own connection, and is re-balanced until the last byte. A connection that goes quiet is replaced within seconds, small files start at full speed, and a server that turns DDM away is asked again as a browser would.",
@@ -19834,6 +20210,10 @@
    "source": "Make your own theme",
    "text": "独自のテーマを作成"
   },
+  "fb58a0e2ff9a41db": {
+   "source": "The pages",
+   "text": "ページ一覧"
+  },
   "fb744339b1b7f421": {
    "source": "Theme files you make or download go in DDM's themes folder. <g1>View → Theme → Open themes folder</g1> opens it (and makes it the first time). It is in DDM's data folder:",
    "text": "作成またはダウンロードしたテーマ ファイルは、DDM のテーマ フォルダーに保存されます。<g1>表示 → テーマ → テーマ フォルダーを開く</g1> で開くことができます (初回は作成されます)。これは DDM のデータ フォルダー内にあります。"
@@ -20041,6 +20421,10 @@
   "fe14561f4d56ccfd": {
    "source": "A magnet link's peers, web seeds and selected files",
    "text": "マグネット リンクのピア、Web シード、選択したファイル"
+  },
+  "fe15d64c9ef44c9e": {
+   "source": "For each page, in each browser, a new browser profile that holds only DDM's extension opens it, lets its player play, points at the video, clicks DDM's button, picks the first row of its menu and presses <g1>Start Download</g1> in DDM. The table says whether the button showed, what the menu listed, whether it showed the video's length, whether the download completed, whether the file is named after the page's title and of the right type, and how long the file plays (probed; the lab's video is 16 seconds long, the other video of a page with two 12).",
+   "text": "各ページを、DDM の拡張機能のみを入れた新しいブラウザー プロファイルで、各ブラウザーごとに開きます。プレーヤーで再生し、動画を指定してから、DDM のボタンをクリックします。メニューの最初の行を選び、DDM で<g1>開始</g1>を押します。表には、ボタンが表示されたか、メニューに何が表示されたか、動画の長さが表示されたか、ダウンロードが完了したか、ファイル名がページのタイトルに基づき、正しい種類になっているか、そしてファイルの再生時間(実測値。ラボの動画は 16 秒、2 本の動画があるページでは、もう一方の動画は 12 秒)を記載しています。"
   },
   "fe1e9bfa950043a0": {
    "source": "File Properties: change the address or the folder of a download.",

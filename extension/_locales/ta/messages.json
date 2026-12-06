@@ -56,6 +56,15 @@
   "status_not_installed": {
     "message": "Dannex Download Manager நிறுவப்படவில்லை"
   },
+  "status_android": {
+    "message": "Dannex Download Manager Windows, Linux மற்றும் macOS இல் இயங்குகிறது"
+  },
+  "page_lead_android": {
+    "message": "உங்கள் தொலைபேசியில் Dannex for Android ஐப் பயன்படுத்தவும்."
+  },
+  "android_get": {
+    "message": "Dannex for Android ஐப் பெறவும்"
+  },
   "status_installed": {
     "message": "Dannex Download Manager நிறுவப்பட்டுள்ளது"
   },
@@ -155,6 +164,24 @@
   "video_whole_list": {
     "message": "முழு இயக்கப்பட்டியல்…"
   },
+  "video_all": {
+    "message": "$count$ வீடியோக்களையும் பதிவிறக்கவும்",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "video_all_sent": {
+    "message": "$count$ வீடியோக்கள் DDM க்கு அனுப்பப்பட்டன",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
   "video_no_choices": {
     "message": "இங்கே பதிவிறக்க வீடியோ எதுவும் இல்லை"
   },
@@ -223,6 +250,107 @@
   },
   "video_pick_gone": {
     "message": "அந்தத் தரம் கிடைக்கவில்லை: வேறொன்றைத் தேர்ந்தெடுக்கவும்"
+  },
+  "video_kind_quality": {
+    "message": "$type$ கோப்பு, தரம் $quality$",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "MP4"
+      },
+      "quality": {
+        "content": "$2",
+        "example": "1080p"
+      }
+    }
+  },
+  "video_kind_audio": {
+    "message": "$type$ கோப்பு, அசல் ஒலி",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "M4A"
+      }
+    }
+  },
+  "video_kind_vbr": {
+    "message": "$type$ கோப்பு, மாறக்கூடிய பிட்ரேட்",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "MP3"
+      }
+    }
+  },
+  "video_kind_rate": {
+    "message": "$type$ கோப்பு, $kbps$ kbps",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "MP3"
+      },
+      "kbps": {
+        "content": "$2",
+        "example": "320"
+      }
+    }
+  },
+  "video_kind_file": {
+    "message": "$type$ கோப்பு",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "OPUS"
+      }
+    }
+  },
+  "video_kind_length": {
+    "message": "$type$ கோப்பு, $length$",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "TS"
+      },
+      "length": {
+        "content": "$2",
+        "example": "42 min 37 sec"
+      }
+    }
+  },
+  "video_length_hm": {
+    "message": "$hours$ ம $minutes$ நி",
+    "placeholders": {
+      "hours": {
+        "content": "$1",
+        "example": "1"
+      },
+      "minutes": {
+        "content": "$2",
+        "example": "05"
+      }
+    }
+  },
+  "video_length_ms": {
+    "message": "$minutes$ நி $seconds$ வி",
+    "placeholders": {
+      "minutes": {
+        "content": "$1",
+        "example": "42"
+      },
+      "seconds": {
+        "content": "$2",
+        "example": "37"
+      }
+    }
+  },
+  "video_length_s": {
+    "message": "$seconds$ வி",
+    "placeholders": {
+      "seconds": {
+        "content": "$1",
+        "example": "45"
+      }
+    }
   },
   "popup_send_to": {
     "message": "பதிவிறக்கங்களை இதற்கு அனுப்பவும்"

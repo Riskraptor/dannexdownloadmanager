@@ -56,6 +56,15 @@
   "status_not_installed": {
     "message": "Dannex Download Manager 설치되지 않음"
   },
+  "status_android": {
+    "message": "Dannex Download Manager은(는) Windows, Linux, macOS에서 실행됩니다"
+  },
+  "page_lead_android": {
+    "message": "휴대폰에서는 Dannex for Android를 사용하세요."
+  },
+  "android_get": {
+    "message": "Dannex for Android 받기"
+  },
   "status_installed": {
     "message": "Dannex Download Manager 설치됨"
   },
@@ -155,6 +164,24 @@
   "video_whole_list": {
     "message": "전체 재생 목록…"
   },
+  "video_all": {
+    "message": "동영상 $count$개 모두 다운로드",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "video_all_sent": {
+    "message": "동영상 $count$개를 DDM으로 보냈습니다",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
   "video_no_choices": {
     "message": "여기에는 다운로드할 비디오가 없습니다"
   },
@@ -223,6 +250,107 @@
   },
   "video_pick_gone": {
     "message": "해당 화질을 사용할 수 없습니다. 다른 화질을 선택하세요"
+  },
+  "video_kind_quality": {
+    "message": "$type$ 파일, 품질 $quality$",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "MP4"
+      },
+      "quality": {
+        "content": "$2",
+        "example": "1080p"
+      }
+    }
+  },
+  "video_kind_audio": {
+    "message": "$type$ 파일, 원본 오디오",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "M4A"
+      }
+    }
+  },
+  "video_kind_vbr": {
+    "message": "$type$ 파일, 가변 비트레이트",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "MP3"
+      }
+    }
+  },
+  "video_kind_rate": {
+    "message": "$type$ 파일, $kbps$kbps",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "MP3"
+      },
+      "kbps": {
+        "content": "$2",
+        "example": "320"
+      }
+    }
+  },
+  "video_kind_file": {
+    "message": "$type$ 파일",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "OPUS"
+      }
+    }
+  },
+  "video_kind_length": {
+    "message": "$type$ 파일, $length$",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "TS"
+      },
+      "length": {
+        "content": "$2",
+        "example": "42 min 37 sec"
+      }
+    }
+  },
+  "video_length_hm": {
+    "message": "$hours$시간 $minutes$분",
+    "placeholders": {
+      "hours": {
+        "content": "$1",
+        "example": "1"
+      },
+      "minutes": {
+        "content": "$2",
+        "example": "05"
+      }
+    }
+  },
+  "video_length_ms": {
+    "message": "$minutes$분 $seconds$초",
+    "placeholders": {
+      "minutes": {
+        "content": "$1",
+        "example": "42"
+      },
+      "seconds": {
+        "content": "$2",
+        "example": "37"
+      }
+    }
+  },
+  "video_length_s": {
+    "message": "$seconds$초",
+    "placeholders": {
+      "seconds": {
+        "content": "$1",
+        "example": "45"
+      }
+    }
   },
   "popup_send_to": {
     "message": "다운로드 보낼 위치"

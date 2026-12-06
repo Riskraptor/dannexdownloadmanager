@@ -56,6 +56,15 @@
   "status_not_installed": {
     "message": "Dannex Download Manager nije instaliran"
   },
+  "status_android": {
+    "message": "Dannex Download Manager radi na sustavima Windows, Linux i macOS"
+  },
+  "page_lead_android": {
+    "message": "Na telefonu upotrijebite Dannex for Android."
+  },
+  "android_get": {
+    "message": "Preuzmi Dannex for Android"
+  },
   "status_installed": {
     "message": "Dannex Download Manager je instaliran"
   },
@@ -155,6 +164,24 @@
   "video_whole_list": {
     "message": "Cijeli popis za reprodukciju…"
   },
+  "video_all": {
+    "message": "Preuzmi svih $count$ videozapisa",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "video_all_sent": {
+    "message": "Poslano u DDM: $count$ videozapisa",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
   "video_no_choices": {
     "message": "Ovdje nema videozapisa za preuzimanje"
   },
@@ -223,6 +250,107 @@
   },
   "video_pick_gone": {
     "message": "Ta kvaliteta nije dostupna: odaberite drugu"
+  },
+  "video_kind_quality": {
+    "message": "$type$ datoteka, kvaliteta $quality$",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "MP4"
+      },
+      "quality": {
+        "content": "$2",
+        "example": "1080p"
+      }
+    }
+  },
+  "video_kind_audio": {
+    "message": "$type$ datoteka, izvorni zvuk",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "M4A"
+      }
+    }
+  },
+  "video_kind_vbr": {
+    "message": "$type$ datoteka, promjenjiva brzina prijenosa",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "MP3"
+      }
+    }
+  },
+  "video_kind_rate": {
+    "message": "$type$ datoteka, $kbps$ kb/s",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "MP3"
+      },
+      "kbps": {
+        "content": "$2",
+        "example": "320"
+      }
+    }
+  },
+  "video_kind_file": {
+    "message": "$type$ datoteka",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "OPUS"
+      }
+    }
+  },
+  "video_kind_length": {
+    "message": "$type$ datoteka, $length$",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "TS"
+      },
+      "length": {
+        "content": "$2",
+        "example": "42 min 37 sec"
+      }
+    }
+  },
+  "video_length_hm": {
+    "message": "$hours$ h $minutes$ min",
+    "placeholders": {
+      "hours": {
+        "content": "$1",
+        "example": "1"
+      },
+      "minutes": {
+        "content": "$2",
+        "example": "05"
+      }
+    }
+  },
+  "video_length_ms": {
+    "message": "$minutes$ min $seconds$ s",
+    "placeholders": {
+      "minutes": {
+        "content": "$1",
+        "example": "42"
+      },
+      "seconds": {
+        "content": "$2",
+        "example": "37"
+      }
+    }
+  },
+  "video_length_s": {
+    "message": "$seconds$ s",
+    "placeholders": {
+      "seconds": {
+        "content": "$1",
+        "example": "45"
+      }
+    }
   },
   "popup_send_to": {
     "message": "Šalji preuzimanja na"

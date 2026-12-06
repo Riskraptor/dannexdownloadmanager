@@ -56,6 +56,15 @@
   "status_not_installed": {
     "message": "Dannex Download Manager не встановлено"
   },
+  "status_android": {
+    "message": "Dannex Download Manager працює у Windows, Linux і macOS"
+  },
+  "page_lead_android": {
+    "message": "На телефоні використовуйте Dannex for Android."
+  },
+  "android_get": {
+    "message": "Отримати Dannex for Android"
+  },
   "status_installed": {
     "message": "Dannex Download Manager установлено"
   },
@@ -155,6 +164,24 @@
   "video_whole_list": {
     "message": "Весь список відтворення…"
   },
+  "video_all": {
+    "message": "Завантажити всі відео ($count$)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "video_all_sent": {
+    "message": "Надіслано до DDM відео: $count$",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
   "video_no_choices": {
     "message": "Тут немає відео для завантаження"
   },
@@ -223,6 +250,107 @@
   },
   "video_pick_gone": {
     "message": "Ця якість недоступна: виберіть іншу"
+  },
+  "video_kind_quality": {
+    "message": "Файл $type$, якість $quality$",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "MP4"
+      },
+      "quality": {
+        "content": "$2",
+        "example": "1080p"
+      }
+    }
+  },
+  "video_kind_audio": {
+    "message": "Файл $type$, оригінальне аудіо",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "M4A"
+      }
+    }
+  },
+  "video_kind_vbr": {
+    "message": "Файл $type$, змінний бітрейт",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "MP3"
+      }
+    }
+  },
+  "video_kind_rate": {
+    "message": "Файл $type$, $kbps$ кбіт/с",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "MP3"
+      },
+      "kbps": {
+        "content": "$2",
+        "example": "320"
+      }
+    }
+  },
+  "video_kind_file": {
+    "message": "Файл $type$",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "OPUS"
+      }
+    }
+  },
+  "video_kind_length": {
+    "message": "Файл $type$, $length$",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "TS"
+      },
+      "length": {
+        "content": "$2",
+        "example": "42 min 37 sec"
+      }
+    }
+  },
+  "video_length_hm": {
+    "message": "$hours$ г $minutes$ хв",
+    "placeholders": {
+      "hours": {
+        "content": "$1",
+        "example": "1"
+      },
+      "minutes": {
+        "content": "$2",
+        "example": "05"
+      }
+    }
+  },
+  "video_length_ms": {
+    "message": "$minutes$ хв $seconds$ с",
+    "placeholders": {
+      "minutes": {
+        "content": "$1",
+        "example": "42"
+      },
+      "seconds": {
+        "content": "$2",
+        "example": "37"
+      }
+    }
+  },
+  "video_length_s": {
+    "message": "$seconds$ с",
+    "placeholders": {
+      "seconds": {
+        "content": "$1",
+        "example": "45"
+      }
+    }
   },
   "popup_send_to": {
     "message": "Надсилати завантаження до"

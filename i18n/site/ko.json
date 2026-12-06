@@ -10,10 +10,6 @@
    "source": "Add an eD2k download",
    "text": "eD2k 다운로드 추가"
   },
-  "00121f78836c2fa5": {
-   "source": "Download every photo and video in a post: several into a folder named after the post inside <x1/>, one into <x2/> itself, each named after the post (\"author - words (2 of 5)\"). <x3/> is the quality of its videos, as for <x4/> (up to 1080p by default); <x5/> as for <x6/>.",
-   "text": "게시물의 모든 사진과 동영상을 내려받습니다. 여러 개는 <x1/> 안에 게시물 이름의 폴더에 저장하고, 하나만 있으면 <x2/>에 바로 저장합니다. 각 파일은 게시물 이름을 따서 지정합니다(\"작성자 - 내용 (2/5)\"). <x3/>은 동영상의 화질이며, <x4/>와 같습니다(기본값은 최대 1080p). <x5/>은 <x6/>과 같습니다."
-  },
   "0014a3bf18679290": {
    "source": "The first time, Windows may ask whether to let DDM communicate on networks: allow it on private networks, or the phone can't reach DDM.",
    "text": "처음에는 Windows에서 DDM이 네트워크에서 통신하도록 허용할지 물을 수 있습니다. 개인 네트워크에서 허용해야 휴대폰이 DDM에 연결할 수 있습니다."
@@ -106,6 +102,10 @@
    "source": "<g1>Dannex Download Manager stopped responding</g1>: its window didn't answer for 8 seconds. DDM is still running, frozen. <g2>End and restart DDM</g2> closes the frozen copy and starts a new one. If DDM answers again by itself, the window says so.",
    "text": "<g1>Dannex Download Manager이(가) 응답을 중지했습니다</g1>: 창이 8초 동안 응답하지 않았습니다. DDM은 여전히 실행 중이지만 멈춘 상태입니다. <g2>DDM 종료 및 다시 시작</g2>을 누르면 멈춘 프로그램을 닫고 새로 시작합니다. DDM이 저절로 다시 응답하면 창에 해당 내용이 표시됩니다."
   },
+  "00f7b2092b1f42be": {
+   "source": "What its player does",
+   "text": "플레이어의 동작"
+  },
   "0101e95bc6b6502c": {
    "source": "Hold <g1>Ctrl+Alt</g1> while clicking a link to have DDM download it whatever its type, as <g2>Download with DDM</g2> in the right-click menu does: a page, a picture, a file type Options leave to the browser. Neither the page nor the browser does anything else with that click (no tab opens).",
    "text": "링크를 클릭하는 동안 <g1>Ctrl+Alt</g1>를 누르고 있으면 오른쪽 클릭 메뉴의 <g2>DDM으로 다운로드</g2>와 같이 형식에 상관없이 DDM이 다운로드합니다. 페이지, 그림, 옵션에서 브라우저에 맡긴 파일 형식도 해당됩니다. 그 클릭으로 페이지나 브라우저가 다른 동작은 하지 않습니다(탭이 열리지 않음)."
@@ -157,6 +157,10 @@
   "01bcaeaab78b066e": {
    "source": "A page address that points at one video inside a playlist or a mix (for example <x1/>) downloads that one video, never the whole list.",
    "text": "재생 목록이나 믹스에 포함된 비디오 하나를 가리키는 페이지 주소(예: <x1/>)를 입력하면 해당 비디오만 다운로드하며, 재생 목록 전체를 다운로드하지 않습니다."
+  },
+  "01c05953b60c59ef": {
+   "source": "Length shown",
+   "text": "표시된 길이"
   },
   "01c4c1faa63db5e5": {
    "source": "Add it to the main download queue without starting it.",
@@ -782,6 +786,10 @@
    "source": "Private windows",
    "text": "사생활 보호 창"
   },
+  "09a5b0f4f2ec2d86": {
+   "source": "hls, owner, native",
+   "text": "hls, 소유자, 기본 제공"
+  },
   "09bf1f8d90bf7ffd": {
    "source": "A <g1>queue</g1> is a list of downloads that run in order, a few at a time. The <g2>Scheduler</g2> starts and stops queues by the clock, and decides what happens when a queue is done.",
    "text": "<g1>대기열</g1>은 몇 개의 다운로드를 한 번에 순서대로 실행하는 목록입니다. <g2>예약 관리자</g2>는 시간에 맞춰 대기열을 시작하고 중지하며, 대기열이 완료되면 어떻게 할지 결정합니다."
@@ -925,6 +933,10 @@
   "0bb0e3dc72ae2345": {
    "source": "Before you start",
    "text": "시작하기 전에"
+  },
+  "0bcc4d2dd8a7e32f": {
+   "source": "2 of 2 complete (Harbor Lights two players - Players Lab (1).ts, 16.0 s; Harbor Lights two players - Players Lab (2).mp4, 12.1 s)",
+   "text": "2개 중 2개 완료(Harbor Lights two players - Players Lab (1).ts, 16.0초; Harbor Lights two players - Players Lab (2).mp4, 12.1초)"
   },
   "0bef20029f1cd2b3": {
    "source": "In colour; the tooltip says to update DDM",
@@ -1310,6 +1322,14 @@
    "source": "High contrast",
    "text": "고대비"
   },
+  "10673fdc261b9428": {
+   "source": "A 2×2 player and a hidden one: no button over a player nobody sees",
+   "text": "2×2 플레이어와 숨겨진 플레이어: 아무도 보지 않는 플레이어 위에는 버튼이 표시되지 않음"
+  },
+  "1068f8babe75848d": {
+   "source": "No button found: the test's pointer never reached a frame of another site, which Firefox runs in another process (a limit of the test's driver, not of the button: the system's mouse does reach it). The test now points in that frame itself",
+   "text": "버튼을 찾지 못했습니다. 테스트의 포인터가 Firefox가 별도 프로세스로 실행하는 다른 사이트의 프레임에 도달하지 못했기 때문입니다(버튼의 문제가 아니라 테스트 드라이버의 한계이며, 실제 시스템 마우스는 그 버튼에 닿습니다). 이제 테스트는 해당 프레임 안에서 직접 가리킵니다."
+  },
   "106b31b5a3b2042f": {
    "source": "Run Dannex Download Manager on a home server or a NAS (Docker, Unraid, any Linux machine) without a window, and send it downloads from your phone or your browser: the server downloads them into its own folders, such as a network share.",
    "text": "창 없이 홈 서버나 NAS(Docker, Unraid, 모든 Linux 머신)에서 Dannex Download Manager를 실행하고, 휴대폰이나 브라우저에서 다운로드를 보낼 수 있습니다. 서버는 네트워크 공유와 같은 자체 폴더에 다운로드합니다."
@@ -1613,6 +1633,10 @@
   "148aecda526cf657": {
    "source": "Or choose <g1>Tasks → Download video from a page...</g1>, paste the address into <g2>Page address</g2> and click <g3>Look up</g3>.",
    "text": "또는 <g1>작업 → 페이지에서 비디오 다운로드...</g1>를 선택하고 <g2>페이지 주소</g2>에 주소를 붙여넣은 다음 <g3>찾아보기</g3>를 클릭하세요."
+  },
+  "1493cafd29722e56": {
+   "source": "dash",
+   "text": "dash"
   },
   "149a75f25c933c66": {
    "source": "The Dannex Download Manager extension for Chrome, Edge, Brave, Opera, Vivaldi and Firefox: downloads you click go to DDM with their cookies.",
@@ -1929,6 +1953,10 @@
   "18ea0e46702adbb8": {
    "source": "A torrent comes from other people's computers, not from one website. That changes what you can trust and what others can see. This page says plainly what DDM does and what it doesn't. The switches it mentions are in <g1>Tasks → Torrent settings...</g1>.",
    "text": "토렌트는 한 웹사이트가 아니라 다른 사람들의 컴퓨터에서 가져옵니다. 따라서 무엇을 신뢰할 수 있는지, 다른 사람들이 무엇을 볼 수 있는지가 달라집니다. 이 페이지에서는 DDM이 하는 일과 하지 않는 일을 분명하게 설명합니다. 관련 스위치는 <g1>작업 → 토렌트 설정...</g1>에 있습니다."
+  },
+  "18fa100d722ea642": {
+   "source": "The browser's own HLS player (<x1/>; the page's script where the browser has none), at an address with no extension, served as a plain file",
+   "text": "브라우저 자체 HLS 플레이어(<x1/>; 브라우저에 없으면 페이지의 스크립트), 확장자가 없는 주소에 있고 일반 파일로 제공되는 경우"
   },
   "18ff2db89baff2fb": {
    "source": "(a stream the browser loaded, read and downloaded by DDM itself)",
@@ -2622,6 +2650,10 @@
    "source": "<g1>For Chromium browsers, by hand <x2/></g1><g3>Unzip, then Load unpacked on the browser's extensions page, with Developer mode on.</g3>",
    "text": "<g1>Chromium 브라우저에 직접 설치 <x2/></g1><g3>압축을 푼 뒤 개발자 모드를 켜고 브라우저의 확장 프로그램 페이지에서 압축 해제된 확장 프로그램을 로드합니다.</g3>"
   },
+  "216eae12c95fa610": {
+   "source": "Everyone who sent a pull request, opened an issue or commented on GitHub since version <x1/>.",
+   "text": "<x1/> 버전 이후 GitHub에 풀 리퀘스트를 보내거나, 이슈를 올리거나, 댓글을 남겨 주신 모든 분께 감사드립니다."
+  },
   "2171be975f40efe2": {
    "source": "<g1>Moving from IDM</g1><g2>Your IDM list comes over in one file, each download with its address, referrer and cookies.</g2>",
    "text": "<g1>IDM에서 이동</g1><g2>IDM 목록이 하나의 파일로 가져와지며, 각 다운로드에는 주소, 리퍼러 및 쿠키가 포함됩니다.</g2>"
@@ -2954,10 +2986,6 @@
    "source": "<g1>Link grabber</g1> is one plain list, as in IDM: each file under its real name and size, looked up as it arrives. Only a split archive's parts are grouped; web pages, broken links and duplicates are left unticked.",
    "text": "<g1>링크 그래버</g1>는 IDM과 같이 하나의 단순한 목록입니다. 각 파일은 실제 이름과 크기로 표시되며, 목록에 들어오는 즉시 정보를 확인합니다. 분할 압축 파일의 조각만 묶이며, 웹 페이지, 깨진 링크, 중복 항목은 선택되지 않은 상태로 남습니다."
   },
-  "2579dd2436d20e95": {
-   "source": "BitTorrent and magnet links through librqbit (TCP and uTP on one port); web seeds (BEP 19 <x1/>, which librqbit 9.1 doesn't read) served to it as a peer of DDM's own on 127.0.0.1 that fetches the pieces asked for by HTTP ranges, librqbit checking each (<x2/>); what librqbit doesn't read of a magnet link, its peers, web seeds and selected files (<x3/>); trackers' scrapes over HTTP and UDP (<x4/>, through <x5/>'s client: the session's proxy and adapter)",
-   "text": "BitTorrent와 자석 링크는 librqbit을 통해 처리합니다(하나의 포트에서 TCP와 uTP 사용). librqbit 9.1이 읽지 못하는 웹 시드(BEP 19 <x1/>)는 DDM 자체 피어처럼 127.0.0.1에서 제공하며, HTTP 범위 요청으로 필요한 조각을 가져오고 librqbit이 각 조각을 검사합니다(<x2/>). librqbit이 읽지 못하는 자석 링크의 정보, 즉 피어, 웹 시드, 선택한 파일도 처리합니다(<x3/>). 트래커의 스크레이프는 HTTP와 UDP로 수행하며(<x4/>, <x5/>의 클라이언트를 통해: 세션의 프록시와 어댑터 사용),"
-  },
   "257acee667e62714": {
    "source": "Which sites",
    "text": "지원되는 사이트"
@@ -2969,6 +2997,10 @@
   "258b3fe2653f7ccb": {
    "source": "The top branches show how many downloads they hold. <g1>View → Hide categories</g1> gives the list the whole window.",
    "text": "상위 가지는 포함된 다운로드 수를 보여줍니다. <g1>보기 → 범주 숨기기</g1>를 선택하면 목록이 전체 창을 차지합니다."
+  },
+  "2594323d72150d2d": {
+   "source": "No length in the menu, and each quality's playlist counted as a video of its own: the lab's server, as many CDNs do, lets any site read the playlists, and refuses a read that carries cookies",
+   "text": "메뉴에 길이가 표시되지 않았고, 화질별 재생 목록이 각각 별도의 동영상으로 집계되었습니다. 실험실 서버는 많은 CDN처럼 모든 사이트가 재생 목록을 읽도록 허용하고, 쿠키가 포함된 읽기 요청은 거부합니다."
   },
   "259b061fde6fe554": {
    "source": "File Properties: the file's name, address, folder, size, status and description",
@@ -3258,10 +3290,6 @@
    "source": "Queued #12",
    "text": "대기 중 #12"
   },
-  "2915ea6994fe327f": {
-   "source": "The results, 50 a page from page 1: each torrent's <x1/>, <x2/>, <x3/>, <x4/>, <x5/>, <x6/> and <x7/> (null when not known), <x8/> and <x9/> (Unix seconds), <x10/>; with <x11/>, <x12/>, <x13/> (the index's torrents) and <x14/>. <x15/> as typed in the Search view (<x16/>, <x17/>; a magnet link or a hash asks for that torrent alone). <x18/>: <x19/>, <x20/>, <x21/>, <x22/>, <x23/>, <x24/>, <x25/>. <x26/>, <x27/>: bytes. <x28/>: <x29/> (the default), <x30/>, <x31/>, <x32/>, <x33/>, each in its natural order; <x34/> turns it around.",
-   "text": "1페이지부터 한 페이지에 50개씩 결과를 보여 줍니다. 각 토렌트의 <x1/>, <x2/>, <x3/>, <x4/>, <x5/>, <x6/>, <x7/>(알 수 없으면 null), <x8/>, <x9/>(유닉스 초 단위), <x10/>을 포함합니다. <x11/>, <x12/>, <x13/>(색인에 있는 토렌트)과 <x14/>도 함께 제공합니다. 검색 화면에 입력한 <x15/>는 <x16/>, <x17/>로 사용할 수 있으며, 자석 링크나 해시를 입력하면 해당 토렌트만 찾습니다. <x18/>: <x19/>, <x20/>, <x21/>, <x22/>, <x23/>, <x24/>, <x25/>. <x26/>, <x27/>: 바이트 단위. <x28/>: 기본값은 <x29/>이며, <x30/>, <x31/>, <x32/>, <x33/>도 선택할 수 있습니다. 각 결과는 고유한 순서대로 정렬됩니다. <x34/>을 사용하면 순서를 뒤집습니다."
-  },
   "292621fe40d7beca": {
    "source": "Every video starts ticked. Untick the ones you don't want, or use <g1>Select all</g1> and <g2>Select none</g2>. Private and deleted videos are greyed out and can't be ticked.",
    "text": "모든 동영상은 기본적으로 선택되어 있습니다. 원하지 않는 동영상은 선택을 해제하거나 <g1>모두 선택</g1> 및 <g2>선택 안 함</g2>을 사용하세요. 비공개 및 삭제된 동영상은 회색으로 표시되며 선택할 수 없습니다."
@@ -3293,6 +3321,10 @@
   "29bcd05770e357d4": {
    "source": "In colour, no badge; the tooltip: <g1>Dannex Download Manager is on. Click to turn it off.</g1>",
    "text": "색상, 배지 없음. 도구 설명: <g1>Dannex Download Manager 켜짐. 클릭하여 끄세요.</g1>"
+  },
+  "29bfcf774262d133": {
+   "source": "Some torrents also name web servers that have their files (a <x1/>, \"web seeds\"): the Internet Archive's torrents, many Linux distributions' and game patches'. DDM downloads from them too, alongside the peers, and a torrent with no peer at all still comes whole from its web seeds. Each web seed shows in the <g2>Peers</g2> tab as a peer on your own computer (<x3/>), and its pieces are checked like any peer's: a server with a damaged copy can't spoil the file. A piece a server has otherwise (its file changed since the torrent was made) is no longer asked of it, so the rest comes at full speed. A server that fails is left alone for a while (at most a minute, so one that works again is soon back; a server that sent pieces before it failed is asked again after 2 seconds) while the torrent's next one is asked. Web seeds need <g4>Accept incoming connections</g4> in <g5>Torrent settings</g5> (on unless you turned it off) and aren't used through a SOCKS5 proxy. A web seed on your computer or your local network is never contacted, as for trackers. A magnet link's web seeds (<x6/>) are used the same way once its file list has come. Not supported: the older Hoffman-style <x7/> (BEP 17).",
+   "text": "일부 토렌트는 파일을 가진 웹 서버도 함께 지정합니다(<x1/>, “웹 시드”). 예를 들어 Internet Archive의 토렌트, 여러 Linux 배포판과 게임 패치의 토렌트가 그렇습니다. DDM은 피어와 함께 이런 서버에서도 다운로드하며, 피어가 전혀 없는 토렌트도 웹 시드에서 전체를 받을 수 있습니다. 각 웹 시드는 <g2>피어</g2> 탭에 내 컴퓨터의 피어(<x3/>)로 표시되며, 다른 피어와 마찬가지로 조각(piece)이 검사됩니다. 따라서 손상된 사본을 가진 서버가 있어도 파일이 망가지지 않습니다. 서버가 가지고 있지만 내용이 다른 조각(토렌트를 만든 뒤 파일이 바뀐 경우)은 더 이상 요청하지 않으므로, 나머지는 최고 속도로 받습니다. 실패한 서버는 잠시 동안 사용하지 않습니다(최대 1분이며, 다시 작동하는 서버는 곧 복귀합니다. 실패 전에 조각을 보냈던 서버는 2초 뒤에 다시 요청합니다). 그동안 토렌트의 다음 웹 시드에 요청합니다. 웹 시드를 사용하려면 <g4>들어오는 연결 수락</g4>이 켜져 있어야 하며(끄지 않았다면 기본으로 켜져 있음), <g5>토렌트 설정</g5>에서 설정합니다. 또한 SOCKS5 프록시를 통해서는 사용하지 않습니다. 내 컴퓨터나 로컬 네트워크에 있는 웹 시드에는 트래커와 마찬가지로 연결하지 않습니다. 마그넷 링크의 웹 시드(<x6/>)도 파일 목록을 받은 뒤 같은 방식으로 사용합니다. 지원하지 않는 방식은 오래된 Hoffman 방식의 <x7/>(BEP 17)입니다."
   },
   "29c1227b767a4505": {
    "source": "The eD2k network has no address book of its own: DDM asks an eD2k server which computers have the file. DDM comes with no servers, because servers come and go and some are run by people you may not want to trust. Add a server you trust in <g1>Options → eD2k</g1>:",
@@ -3502,6 +3534,10 @@
    "source": "In your browser, right-click the link to the file and choose <g1>Copy link</g1>.",
    "text": "브라우저에서 파일 링크를 마우스 오른쪽 버튼으로 클릭하고 <g1>링크 복사</g1>를 선택합니다."
   },
+  "2c7b999f283c2a63": {
+   "source": "Two players on one page (TS, 16 s, and fMP4, 12 s); the second one is clicked",
+   "text": "한 페이지에 플레이어 두 개(TS, 16초, fMP4, 12초); 두 번째 플레이어를 클릭함"
+  },
   "2c8960ad3757fc4f": {
    "source": "The video window listing a video's qualities with their sizes",
    "text": "비디오의 화질과 파일 크기를 표시하는 비디오 창"
@@ -3521,10 +3557,6 @@
   "2cb242c75b5117f9": {
    "source": "A channel is listed 50 videos at a time, newest first. <g1>Load more</g1> lists the next 50.",
    "text": "채널은 최신순으로 50개씩 나열됩니다. <g1>더 로드</g1>를 클릭하면 다음 50개가 나열됩니다."
-  },
-  "2cc25a235c31b550": {
-   "source": "setup.exe · Windows 10 and 11, 64-bit",
-   "text": "setup.exe · Windows 10 및 11, 64비트"
   },
   "2ccabd29fb52964d": {
    "source": "The extension keeps one port to the host for as long as the browser keeps its background (<x1/>, <x2/>; Chromium keeps its service worker running while a native port is open), and the host keeps one line to the app (<x3/>, opened by a request with <x4/>; <x5/> and <x6/>). Each message carries an <x7/> that its answer brings back, so many are in flight at once and a hand-off waiting for DDM to start holds up nothing else. The app also says things by itself: Options' rules when they change (<x8/>, from <x9/>), a look-up that moved on (the quality menu's progress question is answered then instead of asking the app every 25 ms), DDM quitting (<x10/>: the host ends, the extension sends what wasn't answered again on a new port, and otherwise opens one at its next message, never meanwhile: DDM's setup may be replacing the host's program); and it asks a browser for its cookies for an address (<x11/>: Refresh download address tries the download's own link with them first, for a sign-in that ran out mid-download). A port the host dropped is opened again after a second, twice as long each time it drops again soon, up to a minute; a host without an app for 5 s ends, as a host for each message did, and the next message starts another. Older parts keep working: the host answers a message without an <x12/> by itself, as it always has (an older extension); an extension whose first message comes back without its <x13/> (an older host) sends each message by itself (<x14/>), as Safari always does; and a host whose app answers the line's opening with <x15/> (an older app) opens a connection per command and reads Options from the saved settings when the file changes.",
@@ -3569,6 +3601,10 @@
   "2d5327b4ff6eaaac": {
    "source": "While it works, the window shows its steps (<g1>Download</g1>, <g2>Check</g2>, <g3>Install</g3>, <g4>Restart</g4>) and the download's progress, speed and time left. A download the network cuts off is tried again by itself and goes on from where it stopped. Downloads running at that moment pause for the update and continue once DDM has restarted.",
    "text": "작업하는 동안 창에는 단계(<g1>다운로드</g1>, <g2>확인</g2>, <g3>설치</g3>, <g4>다시 시작</g4>)와 다운로드의 진행률, 속도, 남은 시간이 표시됩니다. 네트워크 때문에 끊긴 다운로드는 저절로 다시 시도하여 멈춘 지점부터 이어집니다. 그때 실행 중인 다운로드는 업데이트를 위해 일시 중지되었다가 DDM이 다시 시작되면 이어서 진행됩니다."
+  },
+  "2d536faf279ac49d": {
+   "source": "The stream fetched through the page's service worker",
+   "text": "페이지의 service worker를 통해 가져온 스트림"
   },
   "2d585e851580f619": {
    "source": "Xtreme Download Manager",
@@ -3878,6 +3914,10 @@
    "source": "A window's headline (Tahoma Bold): the browser extension's, the helpers'",
    "text": "창 제목 (Tahoma Bold): 브라우저 확장 프로그램, 도우미"
   },
+  "311c20152b97b4fe": {
+   "source": "Named after the title",
+   "text": "제목 이름으로 저장"
+  },
   "3131a1c7b69ee01f": {
    "source": "The app for your phone: <g1>how to install it and pair your computer</g1>.",
    "text": "휴대폰 앱: <g1>설치 방법과 컴퓨터 연결 방법</g1>을 확인하세요."
@@ -3974,6 +4014,10 @@
    "source": "Minimize sends windows to the tray as well",
    "text": "최소화도 창을 트레이로 보냅니다"
   },
+  "329bb44440bf5ec4": {
+   "source": "A stream of one MPEG-TS video with no qualities to choose from is listed twice: as the <g1>TS</g1> it is and as an <g2>MP4</g2> (the same pieces put in an MP4 once downloaded, nothing encoded again). Both rows are downloaded and probed. On a page that loaded two streams (two players, or one player that swapped its stream), the menu also offers <g3>Download all 2 videos</g3>: it is clicked, and both downloads must complete with no window opening, named after the page's title (numbered as DDM numbers a name already taken, \"(1)\"), each as long as its video.",
+   "text": "화질을 고를 수 없는 MPEG-TS 동영상 하나는 두 가지로 나열됩니다. 실제 형식인 <g1>TS</g1>와 <g2>MP4</g2>입니다(MP4는 다운로드 후 같은 조각을 MP4로 묶은 것이며, 다시 인코딩하지 않습니다). 두 행 모두 다운로드하고 검사합니다. 스트림을 두 개 불러온 페이지(플레이어 두 개, 또는 스트림을 바꾼 플레이어 하나)에서는 메뉴에 <g3>동영상 2개 모두 다운로드</g3>도 나타납니다. 이를 클릭하면 두 다운로드가 창을 열지 않고 모두 완료되어야 하며, 파일 이름은 페이지 제목을 따르고(이름이 이미 있으면 DDM처럼 \"(1)\"과 같이 번호를 붙임), 각 파일의 길이는 해당 동영상과 같아야 합니다."
+  },
   "32d0d7e0df67e8c3": {
    "source": "Options on its General page: start with the system, the clipboard, browser integration and the browsers DDM takes downloads from",
    "text": "일반 페이지의 옵션: 시스템 시작 시 DDM 실행, 클립보드 모니터링, 브라우저 통합 및 DDM이 다운로드를 가져오는 브라우저"
@@ -3985,6 +4029,10 @@
   "32dd81974fde3100": {
    "source": "Select part of a page and right-click it for <g1>Download selected links with DDM</g1>, or right-click the page for <g2>Download all links with DDM</g2>: the links open in <g3><g4>Link grabber</g4></g3>, one list with each file's real name and size, where you tick the ones you want. Right-click the page for <g5>Download all images with DDM</g5> (each picture at the largest size the page offers) or <g6>Download all videos and audio with DDM</g6> (the page's players and links to such files, and the files its players played): they open in Link grabber the same way.",
    "text": "페이지의 일부를 선택한 뒤 오른쪽 단추로 클릭하면 <g1>DDM으로 선택한 링크 다운로드</g1>가, 페이지를 오른쪽 단추로 클릭하면 <g2>DDM으로 모든 링크 다운로드</g2>가 나타납니다. 링크는 <g3><g4>링크 그래버</g4></g3>에서 열리며, 각 파일의 실제 이름과 크기가 하나의 목록으로 표시되어 원하는 것을 선택할 수 있습니다. 페이지를 오른쪽 단추로 클릭하여 <g5>DDM으로 모든 이미지 다운로드</g5>(각 그림은 페이지가 제공하는 가장 큰 크기) 또는 <g6>DDM으로 모든 비디오 및 오디오 다운로드</g6>(페이지의 플레이어와 그런 파일에 대한 링크, 플레이어가 재생한 파일)를 선택할 수도 있으며, 이들도 같은 방식으로 링크 그래버에서 열립니다."
+  },
+  "32e23e3e834ae628": {
+   "source": "cmaf",
+   "text": "cmaf"
   },
   "32f14485d1ddd340": {
    "source": "Torrents and your security — Dannex Download Manager help",
@@ -4002,6 +4050,10 @@
    "source": "It stays out of the way: it shows while you point at a video (or the player has the keyboard's focus; <g1>Tab</g1> then moves to the button), fades when the pointer rests, and leaves out small videos and short muted loops (animated pictures, backgrounds). It's ready from the moment the page starts, without waiting for the rest of it to load; once a player is seen loading a stream, that frame's largest video gets it from 128 × 72 pixels. A video that starts playing with at least half of it in view (a feed's video playing by itself, a page's own player) gets it too, half transparent, until you point at it; it goes once that video stops or leaves the view, and the next one playing takes it. The video you point at keeps it. In fullscreen it follows the video when the player allows it. On copy-protected media (DRM) it says <g2>Protected</g2>, and its click says that it can't be saved.",
    "text": "단추는 작업을 방해하지 않습니다. 동영상 위에 포인터를 올리거나(또는 플레이어에 키보드 포커스가 있을 때 표시되며, <g1>Tab</g1>으로 단추로 이동할 수 있습니다) 나타나고, 포인터가 멈추면 흐려지며, 작은 동영상과 짧은 무음 반복 영상(움직이는 그림, 배경)에는 표시되지 않습니다. 페이지가 시작되자마자 준비되며, 나머지 페이지를 기다리지 않습니다. 플레이어가 스트림을 불러오는 것이 확인되면 해당 프레임에서 가장 큰 동영상에 128 × 72픽셀 이상일 때 단추가 표시됩니다. 동영상의 절반 이상이 보이는 상태에서 재생되는 동영상(피드에서 자동 재생되는 동영상, 페이지 자체 플레이어)에도 단추가 반투명하게 표시되며, 포인터를 올리기 전까지 유지됩니다. 해당 동영상이 멈추거나 화면에서 벗어나면 단추도 사라지고, 다음에 재생되는 동영상으로 옮겨갑니다. 포인터를 올린 동영상에는 단추가 그대로 남습니다. 전체 화면에서는 플레이어가 허용하면 동영상을 따라다닙니다. 저작권 보호 미디어(DRM)에서는 <g2>보호됨</g2>이라고 표시되며, 클릭하면 저장할 수 없다고 알려줍니다."
   },
+  "33532e9d38139b5c": {
+   "source": "frame",
+   "text": "frame"
+  },
   "336d90cdead9909e": {
    "source": "Delete the selected downloads and their files (asks first)",
    "text": "선택한 다운로드 및 파일 삭제(먼저 확인)"
@@ -4017,6 +4069,10 @@
   "338fb72d9f10d647": {
    "source": "Open Windows Settings → Apps, find Dannex Download Manager and choose Uninstall. The uninstaller asks whether to delete your download list and settings as…",
    "text": "Windows 설정 → 앱을 열고 Dannex Download Manager를 찾아 제거를 선택하세요. 제거 프로그램이 다운로드 목록과 설정을 함께 삭제할지 묻습니다. 다운로드한 파일은 절대 건드리지 않습니다. 휴대용 버전의 경우 해당 폴더를 삭제하세요."
+  },
+  "3395858b3533aeef": {
+   "source": "complete, 16.1 s",
+   "text": "완료, 16.1초"
   },
   "33a764abc459826a": {
    "source": "<g1>Help → Report a problem</g1> opens GitHub's bug report form in your browser with DDM's version, your system and its version, how DDM was installed and your language filled in. Nothing is sent until you choose to submit it on GitHub, where it becomes public; read it before you post.",
@@ -4081,6 +4137,10 @@
   "344900eeb785a84a": {
    "source": "As each page and style sheet finishes downloading, DDM changes its links to lead to the saved copies: links to other pages, pictures (<x1/> and pictures loaded late too), style sheets, scripts, fonts and the addresses in CSS. A link to something that wasn't saved (a page beyond the depth, another site) is made a full address, so it still opens on the site. Nothing else in the page changes. Grabbing more of the site later and downloading the new files updates the pages already saved.",
    "text": "각 페이지와 스타일 시트의 다운로드가 끝나면 DDM은 그 링크를 저장된 복사본으로 연결되도록 바꿉니다. 다른 페이지, 그림(<x1/>과 늦게 로드되는 그림도), 스타일 시트, 스크립트, 글꼴, CSS의 주소로 가는 링크입니다. 저장되지 않은 것(깊이를 넘는 페이지, 다른 사이트)으로 가는 링크는 전체 주소로 만들어지므로 여전히 사이트에서 열립니다. 페이지의 그 밖의 부분은 바뀌지 않습니다. 나중에 사이트를 더 수집하고 새 파일을 다운로드하면 이미 저장된 페이지가 업데이트됩니다."
+  },
+  "345000c7f0757c36": {
+   "source": "Plays (s)",
+   "text": "재생 시간(초)"
   },
   "345ec23a63092a3b": {
    "source": "Their border (transparent: none)",
@@ -4510,6 +4570,10 @@
    "source": "<g1>Options → Archives</g1> says whether 7-Zip was found. Without it, a 7z or RAR archive isn't extracted, and the <g2>7-Zip needed</g2> window says so, with a <g3>Get 7-Zip</g3> button.",
    "text": "<g1>옵션 → 압축 파일</g1>에서 7-Zip이 발견되었는지 여부를 알려줍니다. 7-Zip이 없으면 7z 또는 RAR 압축 파일이 압축 해제되지 않으며, <g2>7-Zip 필요</g2> 창에 <g3>7-Zip 받기</g3> 버튼과 함께 해당 내용이 표시됩니다."
   },
+  "39f69afa6e85f9d1": {
+   "source": "<g1>Issues</g1><g2><x3/> people</g2>",
+   "text": "<g1>이슈</g1><g2><x3/> 사용자</g2>"
+  },
   "39fa23de2bbbcecb": {
    "source": "What happens then",
    "text": "그다음에 일어나는 일"
@@ -4582,6 +4646,10 @@
    "source": "The same window has the network switches (incoming connections, the port, UPnP, uTP, the DHT, a SOCKS5 proxy) and the blocklist: see <g1>Torrents and your security</g1>. <g2>Use uTP too</g2> (on by default) lets peers connect over uTP as well as TCP, on the same port: it's the protocol most torrent programs try first, and it gives way to your other traffic, so browsing stays quick while torrents run.",
    "text": "같은 창에는 네트워크 설정(들어오는 연결, 포트, UPnP, uTP, DHT, SOCKS5 프록시)과 차단 목록도 있습니다. 자세한 내용은 <g1>토렌트와 보안</g1>을 참고하세요. <g2>uTP도 사용</g2>(기본으로 켜짐)을 선택하면 피어가 TCP뿐 아니라 같은 포트의 uTP로도 연결할 수 있습니다. 대부분의 토렌트 프로그램이 먼저 시도하는 프로토콜이며, 다른 트래픽에 양보하므로 토렌트를 실행하는 동안에도 웹 검색이 빠르게 유지됩니다."
   },
+  "3ab9aa9e47cffa14": {
+   "source": "swap",
+   "text": "swap"
+  },
   "3ab9cf2572517ea7": {
    "source": "Not sure yet? Show it in an <g1>issue</g1> first. <g2>CONTRIBUTING.md</g2> explains how pull requests work here.",
    "text": "아직 확신이 없나요? 먼저 <g1>이슈</g1>로 보여 주세요. <g2>CONTRIBUTING.md</g2>에 여기서 풀 리퀘스트가 어떻게 처리되는지 설명되어 있습니다."
@@ -4630,6 +4698,10 @@
    "source": "Computers say where they stand",
    "text": "컴퓨터의 연결 상태 표시"
   },
+  "3b56a86f75480350": {
+   "source": "One row, <g1>TS</g1>: no MP4 row",
+   "text": "<g1>TS</g1> 행 하나만 있었고 MP4 행은 없었습니다."
+  },
   "3b599b113ccf494f": {
    "source": "<g1>Compressed</g1>, <g2>Documents</g2>, <g3>Music</g3>, <g4>Programs</g4> and <g5>Video</g5> can be renamed, given other file types or deleted, like your own. A renamed category keeps its folder. Deleting one asks what happens to its downloads: move them to <g6>General</g6>, or take them off the list. Their files stay either way.",
    "text": "<g1>압축됨</g1>, <g2>문서</g2>, <g3>음악</g3>, <g4>프로그램</g4>, <g5>비디오</g5> 범주는 사용자 지정 범주처럼 이름을 바꾸거나, 다른 파일 형식을 지정하거나, 삭제할 수 있습니다. 이름이 변경된 범주는 해당 폴더를 유지합니다. 범주를 삭제하면 해당 다운로드 파일을 <g6>일반</g6>으로 이동할지, 목록에서 제거할지 묻습니다. 어느 경우든 파일은 원래 위치에 유지됩니다."
@@ -4649,6 +4721,10 @@
   "3b8c53b20f84def3": {
    "source": "the list, settings, certificate and paired devices",
    "text": "목록, 설정, 인증서 및 페어링된 장치"
+  },
+  "3b8fcc5e0e1aa34c": {
+   "source": "The device's iroh NodeId, for reach from anywhere: answered as",
+   "text": "어디서나 연결하기 위한 기기의 iroh NodeId입니다. 다음과 같이 응답합니다:"
   },
   "3b9596428dfc302d": {
    "source": "Torrent search from the phone",
@@ -4733,6 +4809,10 @@
   "3d562ed13040ccf7": {
    "source": "<g1>Works on</g1> <x2/> <x3/> <x4/> <x5/> <x6/> <x7/> <g8>and thousands of other sites</g8>",
    "text": "<g1>지원 사이트</g1> <x2/> <x3/> <x4/> <x5/> <x6/> <x7/> <g8>그 밖의 수천 개 사이트</g8>"
+  },
+  "3d64dda92100f7d3": {
+   "source": "The case behind this page: an HLS stream locked with a key (AES-128), at addresses with no extension (<x1/>), the key only with the page's cookie, a browser's User-Agent and the page's origin needed, at most 4 pieces at once, each a little late",
+   "text": "HLS 스트림이 키(AES-128)로 잠겨 있으며, 확장자가 없는 주소(<x1/>)에 있습니다. 키는 페이지의 쿠키, 브라우저의 User-Agent, 페이지의 출처가 있어야만 받을 수 있습니다. 한 번에 최대 4개 조각만 허용되며, 각 조각은 조금씩 늦게 도착합니다."
   },
   "3d686921b4a51711": {
    "source": "One window for any video page",
@@ -5017,6 +5097,10 @@
   "40b46adc61bd2f95": {
    "source": "Tick Also delete the file from disk only if you want the file gone too.",
    "text": "파일도 삭제하려면 ‘디스크에서 파일도 삭제’를 선택합니다."
+  },
+  "40b574678a43d32b": {
+   "source": "native",
+   "text": "native"
   },
   "40bfdf48138b2bf5": {
    "source": "Files, videos, music and torrents, caught from your browser and fetched over several connections at once, on your computer and now on your Android phone. Free, with no ads, no trial and no sign-up.",
@@ -5630,9 +5714,17 @@
    "source": "<g1>Downloaded file names are cleaned</g1> before they become paths, so a server can't write outside the folder you chose.",
    "text": "<g1>다운로드된 파일 이름은 정리됩니다</g1> 경로가 되기 전에, 서버가 선택한 폴더 외부로 쓸 수 없도록 합니다."
   },
+  "48d156f8f9e1b356": {
+   "source": "<g1>Internet Archive items</g1> are served mostly by the Archive itself, with few peers. A magnet link to one with only its hash and name (as torrent search gives it) names neither the Archive's web seed nor its trackers, so DDM adds them once the file list shows it is an Archive item (its <x2/>). An item's few peers are often slow to send the file list, so DDM also asks archive.org for the item's own torrent, alongside the peers, and uses it only if it is exactly the torrent the link names: at once for a link that names the Archive's trackers or web seed, and after 5 seconds without a file list for a link with no tracker and no web seed whose name can be an Archive item's. Its file list then comes in seconds. Only the item's name goes to archive.org, over HTTPS. The servers an item's own torrent names besides archive.org are where its files were when the torrent was made; some no longer answer, and DDM asks archive.org first. The Archive updates some files of an item (its metadata, its OCR text) after making the torrent: those few may not finish from the Archive, the rest do.",
+   "text": "<g1>인터넷 아카이브 항목</g1>은 대부분 아카이브 자체가 제공하며 피어는 적습니다. 해시와 이름만 있는 자석 링크(토렌트 검색이 제공하는 형태)는 아카이브의 웹 시드도 트래커도 알려주지 않으므로, DDM은 파일 목록에서 아카이브 항목(<x2/>)임을 확인하면 이들을 추가합니다. 항목의 피어는 파일 목록을 늦게 보내는 경우가 많으므로, DDM은 피어와 함께 archive.org에 항목 자체의 토렌트도 요청하고, 링크가 지정한 것과 정확히 같은 토렌트일 때만 사용합니다. 링크가 아카이브의 트래커나 웹 시드를 지정하면 바로 사용하고, 트래커와 웹 시드가 없으며 이름이 아카이브 항목일 수 있는 링크는 5초 동안 파일 목록이 없을 때 사용합니다. 그러면 파일 목록이 몇 초 안에 도착합니다. archive.org에는 항목 이름만 HTTPS로 전송됩니다. 항목 토렌트가 archive.org 외에 지정하는 서버는 토렌트를 만들 때의 파일 위치이므로, 일부는 더 이상 응답하지 않습니다. DDM은 archive.org를 먼저 요청합니다. 아카이브는 토렌트를 만든 뒤 항목의 일부 파일(메타데이터, OCR 텍스트 등)을 갱신하기도 합니다. 이 몇몇 파일은 아카이브에서 완료되지 않을 수 있으며, 나머지 파일은 완료됩니다."
+  },
   "48e0bb744028f3ee": {
    "source": "What each kind of page serves",
    "text": "페이지 종류별 제공 내용"
+  },
+  "48ff7e3c5eebc9b9": {
+   "source": "The extension reads a stream's playlists in the player's page, with the page's cookies. A server that lets any site read them (<x1/>, as the lab's and many CDNs answer) refuses a read with cookies, so the extension had nothing: no length in the menu, and every quality's playlist counted as a video of its own. It now reads them without the cookies when refused, as most players do.",
+   "text": "확장 프로그램은 플레이어 페이지에서 페이지의 쿠키를 사용해 스트림의 재생 목록을 읽습니다. 실험실 서버와 많은 CDN처럼 모든 사이트가 읽도록 허용하는 서버(<x1/>)는 쿠키가 포함된 읽기 요청을 거부하므로, 확장 프로그램은 아무것도 얻지 못했습니다. 메뉴에 길이가 표시되지 않았고, 화질별 재생 목록이 각각 별도의 동영상으로 집계되었습니다. 이제 대부분의 플레이어처럼 거부되면 쿠키 없이 다시 읽습니다."
   },
   "4926b6ce15c1a949": {
    "source": "The main window in the Luna theme.",
@@ -5786,6 +5878,10 @@
    "source": "<g1>A torrent added from a search</g1> no longer shows \"not in the list\" for a moment before its page.",
    "text": "<g1>검색에서 추가한 토렌트</g1>는 페이지가 열리기 전에 잠시 \"목록에 없음\"으로 표시되지 않습니다."
   },
+  "4b1e91af07684c92": {
+   "source": "the API: <x1/>, <x2/>, <x3/>, <x4/>, <x5/>; how it runs: <x6/>, <x7/>, <x8/> (the first request), <x9/> (a fresh download to the planner), <x10/> (its sources), <x11/> (other servers: the search, moves, the end's checks), <x12/>, <x13/> (verification and repair), <x14/> (one connection's work), <x15/>, <x16/> (a video stream's playlist where a file was asked for);",
+   "text": "API: <x1/>, <x2/>, <x3/>, <x4/>, <x5/>; 실행 방식: <x6/>, <x7/>, <x8/>(첫 요청), <x9/>(플래너로 전달되는 새 다운로드), <x10/>(소스), <x11/>(검색, 이동, 종료 시 점검 등 기타 서버), <x12/>, <x13/>(검증 및 복구), <x14/>(연결 하나의 작업), <x15/>, <x16/>(파일이 요청되었을 때의 동영상 스트림 재생 목록);"
+  },
   "4b2dcea2215502f3": {
    "source": "<g1>Computers say where they stand, and the fix:</g1> Connected, <g2>Away since 15:42</g2>, or <g3>Not reached since pairing</g3>; while connected their speed, downloads and free space at a glance; while away, why and what to do (join its Wi-Fi, try again, pair again).",
    "text": "<g1>컴퓨터의 상태와 해결 방법을 알려 줍니다:</g1> 연결됨, <g2>15:42부터 자리 비움</g2>, 또는 <g3>페어링 후 연결된 적 없음</g3>으로 표시됩니다. 연결되어 있을 때는 속도, 다운로드, 남은 저장 공간을 한눈에 보여 주고, 자리를 비운 상태일 때는 이유와 할 일(해당 Wi-Fi에 연결, 다시 시도, 다시 페어링)을 알려 줍니다."
@@ -5858,10 +5954,6 @@
    "source": "Downloads are slow",
    "text": "다운로드가 느립니다"
   },
-  "4bd25dd6b0b721f6": {
-   "source": "setup.exe · about 20 MB · Windows 10 and 11, 64-bit",
-   "text": "setup.exe · 약 20 MB · Windows 10 및 11, 64비트"
-  },
   "4bd284ee80f6799e": {
    "source": "<g1>Experimental:</g1> built from each service's public API documentation, not yet confirmed with a real paid account. AllDebrid's answers were also checked against its real API with the public demo key from its documentation, which answers with sample data, not a real file. If something doesn't work with your account, please <g2>open an issue</g2> (never paste your token or key in it).",
    "text": "<g1>실험적:</g1> 각 서비스의 공개 API 문서를 기반으로 구축되었으며, 아직 실제 유료 계정으로 확인되지 않았습니다. AllDebrid의 응답은 문서의 공개 데모 키를 사용하여 실제 API와도 확인되었으며, 이는 실제 파일이 아닌 샘플 데이터로 응답합니다. 계정에서 문제가 발생하면 <g2>이슈를 열어주세요</g2> (토큰이나 키를 붙여넣지 마세요)."
@@ -5869,6 +5961,10 @@
   "4bd53cf9b125f43b": {
    "source": "On Windows that button is in the window's title bar, left of Minimize, and in the title bar's menu (Alt+Space). On Linux and macOS it's at the end of the tab row.",
    "text": "Windows에서는 이 버튼이 창 제목 표시줄의 최소화 버튼 왼쪽과 제목 표시줄 메뉴(Alt+Space)에 있습니다. Linux와 macOS에서는 탭 줄 끝에 있습니다."
+  },
+  "4c06801a82e9b54d": {
+   "source": "While torrent search is off in DDM, each answers <x1/> with <x2/>; a bad question answers <x3/>; a search DDM couldn't answer within five seconds answers <x4/> <x5/> (ask again). To add a result, send its <x6/> to <x7/> (or hand it to the phone's own torrent engine).",
+   "text": "DDM에서 토렌트 검색이 꺼져 있으면 각 요청에는 <x1/>(으)로 응답하고, 잘못된 질문에는 <x3/>(으)로 응답합니다. 5초 안에 DDM이 답하지 못한 검색에는 <x4/> <x5/>(으)로 응답합니다(다시 요청하세요). 결과를 추가하려면 해당 <x6/>을(를) <x7/>(으)로 보내세요(또는 휴대폰의 토렌트 엔진에 직접 넘기세요). <x2/>"
   },
   "4c19de5f19dbf774": {
    "source": "Turn on <g1>Developer mode</g1>.",
@@ -6269,6 +6365,10 @@
   "515a83af9303e699": {
    "source": "Everything that would be sent is in the window, under <g1>The report</g1>. You can add a few words under <g2>What were you doing when it happened?</g2>, such as \"I opened Add URL\".",
    "text": "전송될 모든 내용은 창의 <g1>보고서</g1> 아래에 있습니다. <g2>문제가 발생했을 때 무엇을 하고 있었습니까?</g2> 아래에 \"URL 추가를 열었습니다\"와 같은 몇 마디를 추가할 수 있습니다."
+  },
+  "51698bc13a788ab2": {
+   "source": "The player inside a page part's shadow DOM",
+   "text": "페이지 일부의 shadow DOM 안에 있는 플레이어"
   },
   "516ac76d50ca3536": {
    "source": "Set <g1>Run [N] downloads at once</g1>. Four is the default. Use 1 to download them one by one.",
@@ -6722,6 +6822,10 @@
    "source": "Previous image",
    "text": "이전 이미지"
   },
+  "5611513bf43d2bde": {
+   "source": "2 of 2 complete (Harbor Lights swapped - Players Lab (7).ts, 16.0 s; Harbor Lights swapped - Players Lab (8).mp4, 12.1 s)",
+   "text": "2개 중 2개 완료 (Harbor Lights swapped - Players Lab (7).ts, 16.0초; Harbor Lights swapped - Players Lab (8).mp4, 12.1초)"
+  },
   "5617b4d2a03fad79": {
    "source": "<g1>Keep the index under</g1>: its most room on the disk (256 MB at first). The page says what the index holds and about how many more torrents fit.",
    "text": "<g1>색인 보관 공간</g1>: 디스크에서 색인이 사용할 최대 공간입니다(처음에는 256MB). 이 페이지에는 색인에 담긴 내용과 더 들어갈 수 있는 토렌트 수의 대략적인 값이 표시됩니다."
@@ -6733,6 +6837,10 @@
   "564813465e6f19c2": {
    "source": "<g1>Right-click the page → Download all videos and audio with DDM</g1> opens, in Link grabber, the page's players and links to such files, and the files its players played without naming them.",
    "text": "<g1>페이지를 마우스 오른쪽 단추로 클릭 → DDM으로 모든 비디오 및 오디오 다운로드</g1>는 링크 그래버에서 페이지의 플레이어와 그런 파일로 가는 링크, 그리고 이름을 밝히지 않고 플레이어가 재생한 파일을 엽니다."
+  },
+  "564879f6a5cd852b": {
+   "source": "n/a",
+   "text": "해당 없음"
   },
   "5662a2d0e8ae7225": {
    "source": "<g1>Dates and times</g1> in the list (<g2>Last Try Date</g2>, <g3>Added</g3>), the Scheduler and Statistics are written the way the interface language writes them, as numbers are: German <x4/> and <x5/>, Arabic <x6/> (Unicode CLDR's conventions). When your system's region is in that same language, its own formats win (on Windows <g7>Settings → Time &amp; language → Language &amp; region → Regional format</g7>). In English they follow the system's region, and the list keeps IDM's own date text (<x8/>), on the system's 12- or 24-hour clock (<x9/>). Your own date order, clock and first day of the week in <g10>Options → Regional</g10> win over both.",
@@ -6854,6 +6962,10 @@
    "source": "Files named photo001.jpg to photo150.jpg don't need 150 clicks. Write the address once with an asterisk where the number changes, and DDM queues every file. A list of links in a text file goes in just as easily.",
    "text": "photo001.jpg부터 photo150.jpg까지 이름 붙은 파일들을 150번 클릭할 필요가 없습니다. 번호가 바뀌는 부분에 별표를 넣어 주소를 한 번만 작성하면, DDM이 모든 파일을 대기열에 추가합니다. 텍스트 파일에 있는 링크 목록도 똑같이 쉽게 추가할 수 있습니다."
   },
+  "576d9d2e35e73315": {
+   "source": "2 of 2 complete (Harbor Lights swapped - Players Lab (4).ts, 16.0 s; Harbor Lights swapped - Players Lab (5).mp4, 12.1 s)",
+   "text": "2개 중 2개 완료 (Harbor Lights swapped - Players Lab (4).ts, 16.0초; Harbor Lights swapped - Players Lab (5).mp4, 12.1초)"
+  },
   "577f1520181fcc5f": {
    "source": "Imports with more to see",
    "text": "더 많은 정보를 볼 수 있는 가져오기"
@@ -6969,6 +7081,10 @@
   "5936f5324103bf1c": {
    "source": "Sizes are in bytes (<x1/> while unknown), speeds in bytes per second. A failure prints <x2/> and exits with code 1. For example:",
    "text": "크기는 바이트 단위입니다(알 수 없는 경우 <x1/>). 속도는 초당 바이트 단위입니다. 실패하면 <x2/>를 출력하고 종료 코드 1을 반환합니다. 예를 들어:"
+  },
+  "593d08e151e22f07": {
+   "source": "live",
+   "text": "live"
   },
   "593feee2a86436e5": {
    "source": ": DDM's log (<x1/>, with older ones as <x2/> and so on, 2 MB each).",
@@ -7105,6 +7221,10 @@
   "5adc294e0547f561": {
    "source": "Speed, measured: Dannex Download Manager against IDM and its own past",
    "text": "속도 실측: Dannex Download Manager와 IDM, 그리고 자신의 과거 비교"
+  },
+  "5ae7796918a310e0": {
+   "source": "With thanks to",
+   "text": "감사의 말"
   },
   "5aea4ed515d169f0": {
    "source": "Torrents found",
@@ -7377,6 +7497,10 @@
   "5e2241fe37797adc": {
    "source": "How the Link grabber works",
    "text": "링크 그래버가 작동하는 방식"
+  },
+  "5e261cba101417af": {
+   "source": "once",
+   "text": "once"
   },
   "5e27900a4025712f": {
    "source": "Is the file's type in <g1>Options → File types</g1>? Only listed types are taken automatically. <g2>Download with DDM</g2> on the right-click menu takes any link.",
@@ -7718,6 +7842,10 @@
    "source": "DDM's own Multicast DNS and DNS-SD (no system service): a responder that probes for its name, announces, answers each network with its own addresses and says goodbye, and a browser whose records are kept for their TTL (<x1/>: DNS messages read with every length checked, <x2/>, <x3/>, <x4/>: interfaces and the multicast sockets, <x5/>: the task); its tests speak it on 127.0.0.1 only",
    "text": "DDM 자체의 Multicast DNS와 DNS-SD(시스템 서비스 없음): 이름을 확인하고, 알리고, 각 네트워크에 자신의 주소로 응답하며, 종료를 알리는 응답기와 TTL 동안 레코드를 보관하는 브라우저입니다(<x1/>: 모든 길이를 검사하며 읽는 DNS 메시지, <x2/>, <x3/>, <x4/>: 인터페이스와 멀티캐스트 소켓, <x5/>: 작업). 테스트는 127.0.0.1에서만 이를 사용합니다."
   },
+  "61ccc51631f5df73": {
+   "source": "For a magnet link to an Internet Archive item, DDM fetches the item's own torrent from archive.org over HTTPS (at most 10 MB, 20 seconds a try, two tries) and uses it only when it is exactly the torrent the link names (the same fingerprint): archive.org learns the item's name, as it does from its web seed. DDM asks at once for a link that names the Archive's trackers or web seed. For a link with no tracker and no web seed, it asks only when no peer has sent the file list within 5 seconds and the link's name can be an Archive item's; the names of other links never leave your computer.",
+   "text": "Internet Archive 항목에 대한 마그넷 링크의 경우, DDM은 해당 항목의 토렌트 파일을 HTTPS를 통해 archive.org에서 가져옵니다(최대 10 MB, 시도당 20초, 두 번 시도). 가져온 파일이 링크가 가리키는 토렌트와 정확히 일치(동일한 지문)할 때만 사용합니다. archive.org는 웹 시드 때와 마찬가지로 항목의 이름을 알게 됩니다. Archive의 트래커나 웹 시드를 명시한 링크라면 DDM은 즉시 요청합니다. 트래커와 웹 시드가 없는 링크의 경우, 5초 안에 어떤 피어도 파일 목록을 보내지 않고 링크 이름이 Archive 항목의 이름일 수 있을 때에만 요청합니다. 그 밖의 링크 이름은 컴퓨터 밖으로 나가지 않습니다."
+  },
   "61d907dd21f45763": {
    "source": "<g1><g2>Convert and send</g2></g1> — turn a video into an MP3 or an MP4 for phones, and send a file to your phone or to OneDrive, Google Drive, Dropbox or iCloud Drive, by hand or when it finishes.",
    "text": "<g1><g2>변환 및 전송</g2></g1> — 비디오를 MP3나 휴대폰용 MP4로 변환하고, 파일을 휴대폰이나 OneDrive, Google Drive, Dropbox, iCloud Drive로 직접 또는 다운로드가 끝날 때 보냅니다."
@@ -7970,6 +8098,10 @@
    "source": "DDM runs on 64-bit Windows 10 and Windows 11, and on 64-bit Linux: see On Linux. Builds for macOS are new and still experimental: see On a Mac.",
    "text": "DDM은 64비트 Windows 10 및 Windows 11과 64비트 Linux에서 실행됩니다. Linux에서를 참조하세요. macOS용 빌드는 새로 추가되었으며 아직 실험 단계입니다. Mac에서를 참조하세요."
   },
+  "6564af6bfcc3ad0d": {
+   "source": "<g1>Where DDM is found now</g1> (<x2/>, and <x3/>'s answer): <x4/> (null while reach is off), <x5/> (its relay's <x6/> address, or null), <x7/> (iroh's direct addresses, <x8/>: the local network's and the public ones it found) and <x9/> (the remote control's own addresses on the local network, <x10/>). The phone keeps them and dials the whole address (straight to the computer from the first packet when a direct path is there, the relay at once otherwise, no lookup), and at home tries <x11/> when the address it kept doesn't answer. Paired devices only: none of it is published.",
+   "text": "<g1>DDM이 현재 확인된 위치</g1>(<x2/>, 그리고 <x3/>의 응답): <x4/>(어디서나 연결이 꺼져 있으면 null), <x5/>(릴레이의 <x6/> 주소, 없으면 null), <x7/>(iroh의 직접 주소, <x8/>: 로컬 네트워크 주소와 DDM이 찾은 공용 주소) 및 <x9/>(원격 제어 기기 자체의 로컬 네트워크 주소, <x10/>)입니다. 휴대폰은 이 정보를 저장해 두고 전체 주소로 연결합니다. 첫 패킷부터 직접 경로가 있으면 컴퓨터로 바로 연결하고, 없으면 바로 릴레이를 통해 연결하며, 조회는 하지 않습니다. 집에서는 저장된 주소가 응답하지 않을 때 <x11/>를 시도합니다. 이 내용은 페어링된 기기에만 적용되며, 어떤 것도 공개되지 않습니다."
+  },
   "657256dca649d20b": {
    "source": "The phone talks only to the computers you pair. Away from home it reaches them directly when it can, else through a relay that passes only encrypted data along. There's no account to make.",
    "text": "휴대폰은 페어링한 컴퓨터하고만 통신합니다. 외부에서는 가능하면 직접 연결하고, 그렇지 않으면 암호화된 데이터만 전달하는 중계 서버를 거칩니다. 계정을 만들 필요가 없습니다."
@@ -8085,10 +8217,6 @@
   "66f0a3d1e574e041": {
    "source": "DDM extracts safely. A name that would lead outside the folder is left out, and so is a link to somewhere else on the disk. An archive that would write far more than its size, or more than the disk has room for, stops before it fills it. When something goes wrong, nothing but the archive is left behind.",
    "text": "DDM은 안전하게 추출합니다. 폴더 밖으로 이어지는 이름은 제외되고, 디스크의 다른 곳으로 연결되는 링크도 제외됩니다. 크기보다 훨씬 많거나 디스크 공간보다 많은 양을 쓰려는 압축 파일은 공간을 채우기 전에 중단됩니다. 문제가 발생하면 압축 파일만 남습니다."
-  },
-  "66f67ceef49b953e": {
-   "source": "<g1>Where the phone learns it</g1>: the pairing link and QR code (<x2/>), <x3/>'s answer (<x4/>), <x5/>'s answer, and DDM's mDNS TXT records (<x6/>). The NodeId alone is enough to dial: DDM publishes where it is reached (iroh's DNS address lookup, number 0's).",
-   "text": "<g1>휴대폰이 이를 알게 되는 방법</g1>: 페어링 링크와 QR 코드(<x2/>), <x3/>의 응답(<x4/>), <x5/>의 응답, 그리고 DDM의 mDNS TXT 레코드(<x6/>). NodeId만으로도 연결하기에 충분합니다. DDM은 도달 가능한 위치를 게시합니다(iroh의 DNS 주소 조회, 0번 서버)."
   },
   "66f7530c7179f562": {
    "source": "<g1>The Download video button over the video</g1> passes that page's cookies, from the window and profile you're in (a private window, a Firefox container), for the look-up and the download. Nothing to set up. Each cookie goes with the domain the browser keeps it for, so a sign-in on YouTube Music (music.youtube.com) or YouTube's mobile site reaches www.youtube.com too.",
@@ -8438,10 +8566,6 @@
    "source": "{v1}<g1>1 Nov 2026</g1>",
    "text": "{v1}<g1>2026년 11월 1일</g1>"
   },
-  "6c1c568e7c98c9a2": {
-   "source": "Some torrents also name web servers that have their files (a <x1/>, \"web seeds\"): the Internet Archive's torrents, many Linux distributions' and game patches'. DDM downloads from them too, alongside the peers, and a torrent with no peer at all still comes whole from its web seeds. Each web seed shows in the <g2>Peers</g2> tab as a peer on your own computer (<x3/>), and its pieces are checked like any peer's: a server with a damaged copy can't spoil the file, and one that keeps failing is left alone for a while. Web seeds need <g4>Accept incoming connections</g4> in <g5>Torrent settings</g5> (on unless you turned it off) and aren't used through a SOCKS5 proxy. A web seed on your computer or your local network is never contacted, as for trackers. A magnet link's web seeds (<x6/>) are used the same way once its file list has come. Not supported: the older Hoffman-style <x7/> (BEP 17).",
-   "text": "일부 토렌트는 파일을 가진 웹 서버도 지정합니다(<x1/>, \"웹 시드\"). 인터넷 아카이브의 토렌트, 여러 Linux 배포판과 게임 패치의 토렌트가 그렇습니다. DDM은 피어와 함께 이 웹 서버에서도 다운로드하며, 피어가 전혀 없는 토렌트도 웹 시드에서 전체를 받을 수 있습니다. 각 웹 시드는 <g2>피어</g2> 탭에 내 컴퓨터의 피어(<x3/>)로 표시되며, 조각은 다른 피어와 같은 방식으로 검사됩니다. 손상된 사본을 가진 서버는 파일을 망가뜨릴 수 없고, 계속 실패하는 서버는 한동안 사용하지 않습니다. 웹 시드를 사용하려면 <g5>토렌트 설정</g5>의 <g4>들어오는 연결 수락</g4>이 켜져 있어야 하며(끄지 않은 경우 기본값으로 켜져 있음), SOCKS5 프록시를 통해서는 사용하지 않습니다. 내 컴퓨터나 로컬 네트워크의 웹 시드는 트래커와 마찬가지로 연결하지 않습니다. 자석 링크의 웹 시드(<x6/>)도 파일 목록을 받은 뒤 같은 방식으로 사용합니다. 지원하지 않는 항목: 이전 방식의 Hoffman 스타일 <x7/>(BEP 17)."
-  },
   "6c283ad5ffdaefcf": {
    "source": "Want subtitles? Tick one language or more in <g1>Subtitles</g1>. They're saved beside the video, or inside it if you tick <g2>Put them into the video</g2> (see <g3>Subtitles</g3>).",
    "text": "자막이 필요하신가요? <g1>자막</g1>에서 언어를 하나 이상 선택하세요. 자막은 비디오 옆에 저장되며, <g2>비디오에 포함</g2>을 선택하면 비디오 안에 저장됩니다(<g3>자막</g3> 참고)."
@@ -8530,6 +8654,10 @@
    "source": "DDM on your phone, and version 2.3 on your computer. Here is what just opened.",
    "text": "휴대폰에서 쓰는 DDM과 컴퓨터의 버전 2.3입니다. 새로 열린 기능을 소개합니다."
   },
+  "6d59e369214b67eb": {
+   "source": "<x1/> people who sent code, reported a problem or joined a conversation on GitHub. <g2>See everyone</g2>",
+   "text": "<x1/> GitHub에서 코드를 보내 주시거나, 문제를 알려 주시거나, 대화에 참여해 주신 분들께 감사드립니다. <g2>모든 분 보기</g2>"
+  },
   "6d68478d0e76cc2e": {
    "source": "Linux: <x1/>; a Mac: <x2/>.",
    "text": "Linux: <x1/>; Mac: <x2/>."
@@ -8605,6 +8733,10 @@
   "6e28eb1b4ac632b1": {
    "source": "Language",
    "text": "언어"
+  },
+  "6e2b7c1c5f1e2c07": {
+   "source": "A live HLS stream (no end): listed, not downloaded",
+   "text": "끝이 없는 라이브 HLS 스트림입니다. 목록에는 표시되지만 다운로드되지 않습니다"
   },
   "6e2d97c5a60c73d0": {
    "source": "On an internet plan with a data cap, the amount matters more than the speed. The Scheduler's <g1>Download limits</g1> stops DDM after a set number of megabytes every few hours, and lets it carry on when the period is over: see <g2>Scheduler and queues</g2>.",
@@ -8682,6 +8814,10 @@
    "source": "The dotted keyboard focus rectangle",
    "text": "점선 키보드 포커스 사각형"
   },
+  "6f18ecdcb40b642e": {
+   "source": "Plays an MP4 file from the other address",
+   "text": "다른 주소에 있는 MP4 파일을 재생합니다"
+  },
   "6f1ea616bf087ba4": {
    "source": "<g1>Trackers</g1> — the torrent's trackers, and what each one says of the swarm: <g2>Status</g2> (working, or why not), <g3>Seeds</g3> (peers that have the whole torrent), <g4>Peers</g4> (peers still downloading it) and <g5>Done</g5> (downloads it saw finish). DDM asks them when you open the tab, then at most every 5 minutes, as trackers ask programs to. With no trackers, peers come from the DHT and other peers.",
    "text": "<g1>트래커</g1> — 토렌트의 트래커와 각 트래커가 알려 준 상태입니다. <g2>상태</g2>(작동 중이거나 그렇지 않은 이유), <g3>시드</g3>(전체 토렌트를 가진 피어), <g4>피어</g4>(아직 받고 있는 피어), <g5>완료</g5>(완료가 확인된 다운로드 수)가 표시됩니다. DDM은 탭을 열 때 트래커에 질의하고, 이후에는 트래커가 프로그램에 요청하는 대로 최대 5분마다 질의합니다. 트래커가 없으면 피어는 DHT와 다른 피어에서 얻습니다."
@@ -8693,6 +8829,10 @@
   "6f2f9063e93137cf": {
    "source": "<g1>Alt</g1> + an underlined letter",
    "text": "<g1>Alt</g1> + 밑줄 친 글자"
+  },
+  "6f3135743e7019f1": {
+   "source": "Every kind of web player DDM's browser extension has to catch, built on DDM's own test server (the lab's players lab, <x1/>), never on a real site. Each page is served from one address and its video from another, as on a real site, and many guard their video the way sites do: the pieces answer only the page's player (its page as the Referer, its origin, a browser's User-Agent), the key only with the page's cookie, the addresses have no extension, or expire.",
+   "text": "DDM 브라우저 확장 프로그램이 잡아내야 하는 웹 플레이어 유형을 모두 다룹니다. 실제 사이트가 아닌 DDM 자체 테스트 서버(연구실 players lab, <x1/>)에서 진행했습니다. 실제 사이트처럼 페이지와 동영상은 서로 다른 주소에서 제공되며, 많은 곳이 사이트와 같은 방식으로 동영상을 보호합니다. 조각 파일은 해당 페이지의 플레이어만 응답하고(Referer로 페이지 주소, 출처, 브라우저의 User-Agent), 키는 페이지의 쿠키가 있을 때만 응답하며, 주소에는 확장자가 없거나 만료됩니다."
   },
   "6f333c8bab8774c4": {
    "source": "2 photos",
@@ -8725,6 +8865,10 @@
   "6f8d392e2bc6c69e": {
    "source": "Median of alternating runs, both at their defaults, October 2026. Faster in all seven tests: <g1>the report</g1>",
    "text": "2026년 10월, 두 프로그램을 번갈아 실행한 결과의 중앙값이며 both 기본 설정 상태입니다. 일곱 가지 시험 모두에서 더 빨랐습니다: <g1>보고서 보기</g1>"
+  },
+  "6fa7503addc0ebbf": {
+   "source": "its notes, the helpers other scripts import (re-exported), and the start; the run in <x1/>: <x2/>, <x3/>, <x4/>, <x5/> (the test instance, another DDM), <x6/>, <x7/>, <x8/>, <x9/>, <x10/>, <x11/>, <x12/> (<x13/>, <x14/>, <x15/>, <x16/>, <x17/>, <x18/>, <x19/> (the lab's players lab, every page in each browser), <x20/>, joined in order by <x21/>), <x22/>, <x23/>. What <x24/> learns as it starts is set through setters (<x25/>…), as a module can't assign another's binding",
+   "text": "모너 스크립트가 가져다 쓰는 도우미(재내보내기)와 시작 코드; <x1/> 실행 과정: <x2/>, <x3/>, <x4/>, <x5/>(테스트 인스턴스, 다른 DDM), <x6/>, <x7/>, <x8/>, <x9/>, <x10/>, <x11/>, <x12/>(<x13/>, <x14/>, <x15/>, <x16/>, <x17/>, <x18/>, <x19/>(실험실의 플레이어 실험실, 각 브라우저에서 모든 페이지), <x20/>, 그리고 <x21/>로 순서대로 연결됨), <x22/>, <x23/>. <x24/>가 시작하면서 알게 되는 값은 세터(<x25/>…)를 통해 설정되는데, 모듈은 다른 모듈의 바인딩에 값을 할당할 수 없기 때문임"
   },
   "6fa8b87b291725ac": {
    "source": "Get the video helpers (the page reader, and on Windows the one that joins picture and sound) that are missing from DDM's data folder, checked as always, and close: no window, and nothing handed to a running DDM. It prints its progress, one line at a time (<x1/>, <x2/>, <x3/>, <x4/>), and ends with exit code 0 once nothing is missing. The setup runs it after copying the files; DDM itself gets missing helpers in the background anyway.",
@@ -8794,6 +8938,10 @@
    "source": "A finished file downloaded again takes its own name back, as in IDM. The old one stays until the new copy is complete.",
    "text": "다운로드를 마친 파일을 다시 받으면 IDM처럼 원래 이름을 되찾습니다. 새 파일이 완전히 받아질 때까지 기존 파일은 유지됩니다."
   },
+  "7077304802c38e8a": {
+   "source": "The menu offered the player's address as a <g1>TS file</g1>, and DDM downloaded a few KB of the playlist's text with its file engine, which never finished (the case this lab was built for)",
+   "text": "메뉴에 플레이어 주소가 <g1>TS 파일</g1>로 표시되었고, DDM은 파일 엔진으로 재생 목록 텍스트 몇 KB만 내려받았으며 다운로드가 끝나지 않았습니다(이 실험실이 만들어진 바로 그 경우)."
+  },
   "7081d6df6192d60c": {
    "source": "dannex.kavangi.co.ke's own pages (home, download, features, themes, FAQ); <x1/> adds the help from <x2/> and the news from the CHANGELOG, in 22 languages, and GitHub Pages publishes it",
    "text": "dannex.kavangi.co.ke의 자체 페이지(홈, 다운로드, 기능, 테마, FAQ); <x1/>은 <x2/>의 도움말과 CHANGELOG의 소식을 22개 언어로 추가하며, GitHub Pages에서 게시합니다."
@@ -8853,6 +9001,10 @@
   "712230d92632df33": {
    "source": "Yes: the <g1>Trackers</g1> tab's numbers (DDM asks; the engine doesn't).",
    "text": "지원합니다. <g1>트래커</g1> 탭에 수치가 표시됩니다(DDM이 요청하며, 엔진은 요청하지 않습니다)."
+  },
+  "71238833620670fa": {
+   "source": "no",
+   "text": "아니요"
   },
   "7123925162aa57c3": {
    "source": "What DDM found in that post: a",
@@ -8941,10 +9093,6 @@
   "728bd7ce41011436": {
    "source": "Android 6 and later, on every processor, phones and tablets. The app is about 43 MB. It isn't on Google Play yet, so Google Play Protect may recommend scanning it first, when you install it and when it updates: choose <g1>Scan app</g1>, then <g2>Install</g2> once it says the app looks safe.",
    "text": "Android 6 이상, 모든 프로세서를 지원하는 휴대폰과 태블릿에서 사용할 수 있습니다. 앱 크기는 약 43MB입니다. 아직 Google Play에는 올라와 있지 않으므로, 설치할 때와 업데이트할 때 Google Play Protect가 먼저 검사하도록 권장할 수 있습니다. 이때 <g1>앱 검사</g1>를 선택한 다음, 앱이 안전해 보인다고 표시되면 <g2>설치</g2>를 누르세요."
-  },
-  "7297ca101de5145e": {
-   "source": "The list couldn't be read from GitHub when this page was built. Everyone is on GitHub meanwhile, in the project's <g1>pull requests</g1> and <g2>issues</g2>.",
-   "text": "이 페이지를 만들 때 GitHub에서 목록을 읽어 올 수 없었습니다. 현재 모든 참여자는 GitHub에서 활동하고 있으며, 프로젝트의 <g1>풀 리퀘스트</g1>와 <g2>이슈</g2>에서 확인할 수 있습니다."
   },
   "729a19fc6ce418f9": {
    "source": "Reporting problems",
@@ -9185,10 +9333,6 @@
   "750eb0055e8c302a": {
    "source": "With <g1>Options → Proxy / Socks → <g2>Network adapter</g2></g1> set, video downloads go through that adapter too, with the same kill switch as other downloads. DDM's own downloader opens its connections through the adapter as for any file; for the video helper's look-ups (and what it downloads itself, with the joining and converting helper it starts) DDM hands it a proxy of its own on this computer, and opens every connection through the adapter, looking the names up with the DNS you chose in <g3>Options → Connection</g3> (without an adapter, the video helper uses the system's DNS). When the adapter disconnects, the video download stops, and it starts again when the adapter is back. Formats sent over RTMP, RTSP, MMS or FTP can't go through it and are refused.",
    "text": "<g1>옵션 → 프록시/SOCKS → <g2>네트워크 어댑터</g2></g1>를 설정하면 비디오 다운로드도 그 어댑터를 통해 진행되며, 다른 다운로드와 같은 킬 스위치가 적용됩니다. DDM 자체 다운로더는 다른 파일과 마찬가지로 어댑터를 통해 연결을 엽니다. 비디오 도우미의 조회(및 병합 및 변환 도우미와 함께 직접 내려받는 파일)에는 DDM이 이 컴퓨터에 자체 프록시를 제공하고, 모든 연결을 어댑터를 통해 엽니다. 이때 이름 조회는 <g3>옵션 → 연결</g3>에서 선택한 DNS를 사용합니다(어댑터가 없으면 비디오 도우미는 시스템 DNS를 사용합니다). 어댑터 연결이 끊기면 비디오 다운로드가 중지되며, 어댑터가 다시 연결되면 시작됩니다. RTMP, RTSP, MMS 또는 FTP로 전송되는 형식은 어댑터를 통과할 수 없어 거부됩니다."
-  },
-  "751eb738323a75e7": {
-   "source": "While torrent search is off in DDM, each answers <x1/> with <x2/>; a bad question answers <x3/>. To add a result, send its <x4/> to <x5/> (or hand it to the phone's own torrent engine).",
-   "text": "DDM에서 토렌트 검색이 꺼져 있으면 각 요청에 <x1/>와 함께 <x2/>를 응답합니다. 잘못된 요청에는 <x3/>를 응답합니다. 결과를 추가하려면 해당 결과의 <x4/>를 <x5/>로 보내거나, 휴대폰의 토렌트 엔진에 전달하세요."
   },
   "7537997de54b70e3": {
    "source": "Once it is set up, a download link goes like this:",
@@ -9457,6 +9601,10 @@
   "78843c033c821118": {
    "source": "DDM 2.2",
    "text": "DDM 2.2"
+  },
+  "789afe7b71f18591": {
+   "source": "many",
+   "text": "many"
   },
   "789ceb2a0c6594a0": {
    "source": "Height of a row in the download list",
@@ -9921,10 +10069,6 @@
   "7d85e3a7a0f5dbf9": {
    "source": "Starts with the computer, without getting in front",
    "text": "방해 없이 컴퓨터 시작 시 실행"
-  },
-  "7da308846248f362": {
-   "source": "the API: <x1/>, <x2/>, <x3/>, <x4/>, <x5/>; how it runs: <x6/>, <x7/>, <x8/> (the first request), <x9/> (a fresh download to the planner), <x10/> (its sources), <x11/> (other servers: the search, moves, the end's checks), <x12/>, <x13/> (verification and repair), <x14/> (one connection's work), <x15/>;",
-   "text": "API: <x1/>, <x2/>, <x3/>, <x4/>, <x5/>. 실행 방식: <x6/>, <x7/>, <x8/>(첫 요청), <x9/>(새 다운로드를 플래너로), <x10/>(그 소스), <x11/>(다른 서버: 검색, 이동, 마지막 점검), <x12/>, <x13/>(검증과 복구), <x14/>(연결 하나의 작업), <x15/>,"
   },
   "7db6ec1b50e019c9": {
    "source": "<g1>As the language and the system's region write them</g1> (the default) — the way DDM's language writes them (German <x2/>, <x3/>), or Windows' region settings (Settings → Time &amp; language → Region) when your region is in that same language. In English, the system region's date order and clock, and the list keeps IDM's own date text.",
@@ -10494,6 +10638,10 @@
    "source": "At the start time the queue starts on its own. In the morning, the finished files are under <g1>Finished</g1> in the categories.",
    "text": "시작 시간에 대기열이 자동으로 시작됩니다. 아침에는 완료된 파일이 카테고리의 <g1>완료됨</g1> 아래에 있습니다."
   },
+  "8446264571d54de1": {
+   "source": "The page's first stream downloaded (the 16-second TS) instead of the clicked player's 12-second fMP4; no <g1>Download all</g1>",
+   "text": "페이지의 첫 번째 스트림(16초 TS)이 클릭한 플레이어의 12초 fMP4 대신 다운로드되었고, <g1>모두 다운로드</g1>도 없었습니다."
+  },
   "8449c6a51ad2bdb6": {
    "source": "A torrent's connected peers while it runs, seeders and leechers alike.",
    "text": "토렌트 실행 중 연결된 피어(시더 및 리처)입니다."
@@ -10618,6 +10766,10 @@
    "source": "<g1><g2>eD2k links</g2></g1> — files from the eD2k network's links (eMule's), its servers, and sharing while they download.",
    "text": "<g1><g2>eD2k 링크</g2></g1> — eD2k 네트워크(eMule)의 링크로 파일을 다운로드하고, 서버에 연결하며, 다운로드 중에도 파일을 공유합니다."
   },
+  "858494310e071c74": {
+   "source": "A stream with no qualities to choose from, its pieces MPEG-TS, was one row. It is now two, TS and MP4, each with the video's length; the MP4 is made of the downloaded pieces with nothing encoded again (kept as the TS when that can't be done). A stream of one fMP4 quality is the MP4 row it is, with its length, rather than \"quality 180p\".",
+   "text": "선택할 화질이 없고 조각이 MPEG-TS인 스트림은 한 행으로 표시되었습니다. 이제 TS와 MP4 두 행으로 나뉘며, 각 행에 동영상 길이가 표시됩니다. MP4는 내려받은 조각을 다시 인코딩하지 않고 합쳐서 만들어지며, 불가능한 경우에는 TS로 유지됩니다. 화질이 하나인 fMP4 스트림은 \"화질 180p\" 대신 길이가 함께 표시되는 MP4 행으로 표시됩니다."
+  },
   "8589ae99bcb2b2f1": {
    "source": "If the folder doesn't exist yet, DDM asks <g1>Do you want to create it?</g1> before it starts.",
    "text": "폴더가 아직 없으면 DDM은 다운로드를 시작하기 전에 <g1>만드시겠습니까?</g1>라고 묻습니다."
@@ -10653,6 +10805,10 @@
   "85e66d381c28e0c4": {
    "source": "It works as a kill switch. When the adapter disconnects, running torrents stop with \"… is not connected; it goes on when it is back\", and they start again through the adapter when it is. Until DDM notices (within a second), the engine's sockets are still bound to an address that is gone, so nothing can leave another way. A torrent added while the adapter isn't connected doesn't start, and says why. Tracker names are still looked up by the system's DNS.",
    "text": "이것은 킬 스위치 역할을 합니다. 어댑터가 연결 해제되면 실행 중인 토렌트는 \"… 연결되지 않았습니다. 다시 연결되면 계속됩니다\"라는 메시지와 함께 중지되고, 어댑터가 다시 연결되면 어댑터를 통해 다시 시작됩니다. DDM이 이를 감지하기 전까지(1초 이내) 엔진의 소켓은 사라진 주소에 계속 바인딩되어 있으므로 다른 방법으로는 아무것도 나갈 수 없습니다. 어댑터가 연결되지 않은 동안 추가된 토렌트는 시작되지 않으며 그 이유를 알려줍니다. 트래커 이름은 여전히 시스템의 DNS에 의해 조회됩니다."
+  },
+  "85f8fc1387b6aa3f": {
+   "source": "xframe, in Firefox",
+   "text": "xframe, Firefox에서"
   },
   "86057a10a9b1b1fa": {
    "source": "<g1>Only downloads</g1>: a paired device lists, adds, pauses, starts and removes downloads, and starts and stops queues, searches the torrent index, saves the files sent to it and plays the downloads' own files. It can't change settings (torrent search is turned on only on the computer), open windows on the computer, or see folders (the list it gets has no paths, and a file is asked for by its download's id only).",
@@ -10742,13 +10898,25 @@
    "source": "Download image galleries — Dannex Download Manager",
    "text": "이미지 갤러리 다운로드 — Dannex Download Manager"
   },
+  "86e573bd7e72a013": {
+   "source": "The browser's own HLS player (Chrome's and Safari's) plays <x1/>. When the playlist's address has no extension and its server calls it a plain file, the extension took the player's address for a file: the menu offered it as <g2>TS</g2>, and DDM downloaded a few KB of text with its file engine. The extension now reads the start of a player's own address when asked; a playlist becomes the tab's stream, with its texts and its key handed to DDM.",
+   "text": "브라우저 자체 HLS 플레이어(Chrome과 Safari의 플레이어)는 <x1/>을 재생합니다. 재생 목록 주소에 확장자가 없고 서버가 이를 일반 파일로 처리하면, 확장자 기준 판단으로 플레이어 주소를 파일로 오인했습니다. 메뉴에 <g2>TS</g2>로 표시되었고, DDM은 파일 엔진으로 텍스트 몇 KB를 내려받았습니다. 이제 요청이 있으면 확장 프로그램이 플레이어 주소의 시작 부분을 읽고, 재생 목록은 해당 탭의 스트림이 되어 텍스트와 키가 DDM으로 전달됩니다."
+  },
   "86e5c2477f430964": {
    "source": "Tutorial: catch downloads from your browser →",
    "text": "튜토리얼: 브라우저에서 다운로드 캡처 →"
   },
+  "86e7dd25bbd3be52": {
+   "source": "TS file, 16 sec; MP4 file, 16 sec",
+   "text": "TS 파일, 16초; MP4 파일, 16초"
+  },
   "86edd3060a75559a": {
    "source": "<g1>Every download link you click opens its own Download File Info,</g1> as IDM's do: a second link clicked while the first's window is open no longer waits, unseen, behind it. The new window opens a little down and to the right of the first; answer them in any order (up to eight open at once, more wait their turn).",
    "text": "<g1>클릭한 다운로드 링크마다 파일 정보 다운로드 창이 따로 열립니다</g1>. IDM과 같습니다. 첫 번째 창이 열려 있는 동안 클릭한 두 번째 링크는 그 뒤에서 보이지 않게 기다리지 않습니다. 새 창은 첫 창보다 조금 아래와 오른쪽에 열리며, 어떤 순서로든 답할 수 있습니다(최대 8개가 동시에 열리고, 그 이상은 순서를 기다립니다)."
+  },
+  "86fbfca449ea2f77": {
+   "source": "HLS of fMP4 pieces, played through Media Source",
+   "text": "fMP4 조각으로 된 HLS이며, Media Source를 통해 재생됩니다"
   },
   "87116d65c88aed32": {
    "source": "Streams the site's player asks for",
@@ -11054,6 +11222,10 @@
    "source": "<g1>Catching problems.</g1> When DDM crashes (a Windows exception, a signal on Linux, a Mach exception on macOS), panics, or freezes, it asks the monitor for a dump. A freeze is a frame of the window running more than 8 s, seen by a watchdog thread that ignores time spent asleep. It times both parts of a frame: what DDM handles (the commands that come in, the clock of downloads, queues and the Scheduler), which runs minimized too, and the drawing; never the wait between frames. The watchdog also measures how much processor time the window thread got meanwhile, and the report says what that means: it ran all along (a loop), it waited in a lock or on I/O (a deadlock), or it hardly ran in ordinary code, which is a computer too busy to run DDM or slow to load it from disk, most likely not DDM's bug (those share one signature, <x2/>). When the window thread is already back in the event loop by the time the dump is written, the freeze was over before the snapshot, so its stack can't explain it; those reports say so and share the signature <x3/>. macOS doesn't measure it yet. The monitor then writes a <g4>minidump</g4> of every thread from outside, through <x5/> and <x6/>. A crashed process never writes its own dump, which is how Firefox, Crashpad and Sentry do it too.",
    "text": "<g1>문제 포착.</g1> DDM이 충돌(Windows 예외, Linux 신호, macOS Mach 예외), 패닉 또는 멈춤 현상을 겪으면 모니터에 덤프를 요청합니다. 멈춤 현상은 감시 스레드가 절전 시간을 무시하고 창이 8초 이상 실행되는 프레임을 감지하는 것입니다. 이는 프레임의 두 부분을 측정합니다. DDM이 처리하는 부분(들어오는 명령, 다운로드, 큐, 예약 관리자의 클록)은 최소화된 상태에서도 실행되며, 그리기 부분도 측정합니다. 프레임 간의 대기 시간은 측정하지 않습니다. 감시 스레드는 또한 그동안 창 스레드가 얻은 프로세서 시간을 측정하며, 보고서는 그 의미를 알려줍니다. 즉, 계속 실행되었는지(루프), 잠금 또는 I/O에서 대기했는지(교착 상태), 아니면 일반 코드에서 거의 실행되지 않았는지(컴퓨터가 DDM을 실행하기에 너무 바쁘거나 디스크에서 로드하는 데 느린 경우, DDM 버그가 아닐 가능성이 높음)를 알려줍니다(이들은 <x2/>라는 하나의 서명을 공유합니다). 덤프가 기록될 때 창 스레드가 이미 이벤트 루프로 돌아온 경우, 스냅샷 전에 멈춤 현상이 끝났으므로 스택으로 설명할 수 없습니다. 이러한 보고서는 그렇게 명시하며 <x3/> 서명을 공유합니다. macOS는 아직 이를 측정하지 않습니다. 그런 다음 모니터는 <x5/> 및 <x6/>를 통해 외부에서 모든 스레드의 <g4>미니덤프</g4>를 기록합니다. 충돌한 프로세스는 자체 덤프를 기록하지 않으며, 이는 Firefox, Crashpad 및 Sentry도 마찬가지입니다."
   },
+  "8a6abe6fa403a4ec": {
+   "source": "The player in a frame of the same site",
+   "text": "같은 사이트의 프레임 안에 있는 플레이어"
+  },
   "8a748ffb22d92dda": {
    "source": "<g1>Installer <x2/></g1><g3>Installs DDM, connects your browsers, asks your language. Start here.</g3>",
    "text": "<g1>설치 프로그램 <x2/></g1><g3>DDM을 설치하고, 브라우저와 연결하고, 언어를 묻습니다. 여기서 시작하세요.</g3>"
@@ -11105,6 +11277,10 @@
   "8aba2dd197da6d37": {
    "source": "Ctrl+I",
    "text": "Ctrl+I"
+  },
+  "8ad13521a7330432": {
+   "source": "An HLS stream played by the page's own script (as hls.js does), the pieces fetched with the page's origin",
+   "text": "페이지의 스크립트(hls.js와 같은)가 재생하는 HLS 스트림이며, 조각은 페이지의 출처를 사용해 가져옵니다"
   },
   "8af965fa6b3aaf1c": {
    "source": "<x1/> <g2>Freeware</g2>",
@@ -11218,6 +11394,14 @@
    "source": "<g1>Off</g1>: the button is grey, with a small <g2>X</g2> in its corner and <g3>OFF</g3> on it. Every download stays with the browser until you click it again, and the <g4>Download video</g4> and <g5>Download audio</g5> buttons leave every page at once, open tabs included. (Right-click → <g6>Download with DDM</g6> and the keys that force a link still send that one link to DDM: you asked for it.)",
    "text": "<g1>끔</g1>: 단추가 회색으로 표시되고 모서리에 작은 <g2>X</g2>가 나타나며 <g3>OFF</g3>라고 표시됩니다. 다시 누르기 전까지 모든 다운로드는 브라우저가 처리합니다. <g4>비디오 다운로드</g4>와 <g5>오디오 다운로드</g5> 단추도 열려 있는 탭을 포함해 모든 페이지에서 함께 사라집니다. (마우스 오른쪽 단추 클릭 → <g6>DDM으로 다운로드</g6>와 링크를 강제로 처리하는 키를 사용하면 해당 링크는 여전히 DDM으로 전송됩니다. 직접 요청한 동작이기 때문입니다.)"
   },
+  "8ca15bca176588d0": {
+   "source": "The results, 50 a page from page 1: each torrent's <x1/>, <x2/>, <x3/>, <x4/>, <x5/>, <x6/> and <x7/> (null when not known), <x8/> and <x9/> (Unix seconds), <x10/>; with <x11/>, <x12/>, <x13/> (the index's torrents) and <x14/>. <x15/> as typed in the Search view (<x16/>, <x17/>; a magnet link or a hash asks for that torrent alone). <x18/>: <x19/>, <x20/>, <x21/>, <x22/>, <x23/>, <x24/>, <x25/>. <x26/>, <x27/>: bytes. <x28/>: <x29/> (the default), <x30/>, <x31/>, <x32/>, <x33/>, each in its natural order; <x34/> turns it around. <x35/> (optional): your number for this search, higher for each newer one: a device's searches are answered one at a time, the newest first, and one that a newer search replaced before DDM searched for it is answered <x36/> with <x37/> (without <x38/>, in the order they arrive).",
+   "text": "결과는 1페이지부터 한 페이지에 50개씩 나열됩니다. 각 토렌트의 <x1/>, <x2/>, <x3/>, <x4/>, <x5/>, <x6/>, <x7/>(알 수 없으면 null), <x8/>, <x9/>(유닉스 초 단위), <x10/>이며, <x11/>, <x12/>, <x13/>(인덱스의 토렌트 수)와 <x14/>도 함께 제공됩니다. <x15/>는 검색 화면에 입력한 그대로이며(<x16/>, <x17/>), 자석 링크나 해시를 입력하면 해당 토렌트만 검색합니다. <x18/>: <x19/>, <x20/>, <x21/>, <x22/>, <x23/>, <x24/>, <x25/>. <x26/>, <x27/>: 바이트 단위입니다. <x28/>: <x29/>(기본값), <x30/>, <x31/>, <x32/>, <x33/> 중 하나이며, 각각 자연스러운 순서로 정렬됩니다. <x34/>을 지정하면 순서가 반대로 바뀝니다. <x35/>(선택 사항): 이 검색의 번호로, 새로 요청할수록 큰 값을 사용합니다. 기기의 검색은 한 번에 하나씩 처리되며 최신 검색부터 응답합니다. DDM이 검색하기 전에 더 새로운 검색이 대체한 요청은 <x36/>와 <x37/>로 응답합니다(<x38/> 없이, 도착한 순서대로)."
+  },
+  "8ca6c7dfe909d997": {
+   "source": "An address that answers with a video stream's playlist where a file was expected (Add URL, the clipboard, the browser) is downloaded by DDM as a video, in its best quality, instead of saving the playlist as the file.",
+   "text": "파일이 필요한 자리(URL 추가, 클립보드, 브라우저)에서 동영상 스트림의 재생 목록 주소가 입력되면, DDM은 재생 목록을 파일로 저장하는 대신 가장 좋은 화질의 동영상으로 내려받습니다."
+  },
   "8caba3a68088fa00": {
    "source": "Connections per file",
    "text": "파일당 연결 수"
@@ -11273,6 +11457,10 @@
   "8d8e052bd62085d8": {
    "source": "<g1>Statistics.</g1> Medians with interquartile ranges, bootstrap 95% intervals (10,000 resamples) for each median and for the ratio of medians, and a two-sided Mann–Whitney U test.",
    "text": "<g1>통계.</g1> 중앙값과 사분위 범위를 계산했습니다. 각 중앙값과 중앙값 비율의 부트스트랩 95% 신뢰 구간(재표집 10,000회)과 양측 Mann–Whitney U 검정도 계산했습니다."
+  },
+  "8d9eec53b69f1125": {
+   "source": "Download every photo and video in a post: several into a folder named after the post inside <x1/>, one into <x2/> itself, each named after the post (\"author - words-2\"). <x3/> is the quality of its videos, as for <x4/> (up to 1080p by default); <x5/> as for <x6/>.",
+   "text": "게시물의 모든 사진과 동영상을 다운로드합니다. 여러 개는 <x1/> 안에 있는 게시물 이름의 폴더에, 하나는 <x2/> 바로 아래에 저장하며, 각 파일은 게시물 이름으로 지정합니다(\"author - words-2\"). <x3/>은(는) <x4/>에서와 같이 동영상 화질입니다(기본값은 최대 1080p). <x5/>은(는) <x6/>에서와 같습니다."
   },
   "8da43699894cd082": {
    "source": "The default button's bottom edge",
@@ -11330,6 +11518,10 @@
    "source": "Check that the Speed Limiter is off: <g1>Downloads → Speed Limiter → Turn off</g1>. Also look at <g2>Downloads → Speed Limiter → Settings... → Limit all downloads together to</g2>, which applies even with the limiter off.",
    "text": "속도 제한이 꺼져 있는지 확인하세요: <g1>다운로드 → 속도 제한 → 끄기</g1>. 또한 <g2>다운로드 → 속도 제한 → 설정... → 모든 다운로드 제한</g2>을 확인하세요. 이는 제한기가 꺼져 있어도 적용됩니다."
   },
+  "8e534c649255a6c8": {
+   "source": "Listed",
+   "text": "목록에 표시"
+  },
   "8e68a3e5eb10d8db": {
    "source": "Scrape numbers per tracker",
    "text": "트래커별 scrape 수치"
@@ -11349,6 +11541,10 @@
   "8e8786577bcb6606": {
    "source": "<g1>Old magnet links:</g1> a magnet link with a base32 hash is looked up as one.",
    "text": "<g1>이전 자석 링크:</g1> base32 해시가 있는 자석 링크도 하나의 항목으로 조회합니다."
+  },
+  "8e9488dd2ccb1d5e": {
+   "source": "The pieces' addresses signed, refused 90 seconds after the playlist gave them",
+   "text": "조각 주소에 서명이 있으며, 재생 목록이 주소를 준 뒤 90초가 지나면 거부됩니다"
   },
   "8e95f03f4a5ac719": {
    "source": "A video played to its end, or closed in its last moments (its credits), counts as watched: it gets a small tick and leaves Continue watching.",
@@ -11385,6 +11581,10 @@
   "8f26896833decaa4": {
    "source": "<g1>Windows:</g1> tick <g2>Open magnet links and .torrent files with Dannex Download Manager</g2> and click <g3>OK</g3>. DDM appears in <g4>Open with</g4> and in Windows' <g5>Default apps</g5> for both. Where nobody chose another program in Windows' settings, DDM opens them from then on. Where you chose one there (µTorrent, qBittorrent...), Windows lets no program change that choice: DDM opens <g6>Default apps</g6> on its own entry, where one click makes it the default. If another program takes them later, Torrent settings names it and offers <g7>Make DDM the default</g7> to ask again. This is for your Windows account only, and needs no administrator.",
    "text": "<g1>Windows:</g1> <g2>Dannex Download Manager로 자석 링크와 .torrent 파일 열기</g2>를 선택하고 <g3>확인</g3>을 누르세요. 두 형식 모두 <g4>다른 프로그램으로 열기</g4>와 Windows의 <g5>기본 앱</g5>에 DDM이 나타납니다. Windows 설정에서 다른 프로그램을 고르지 않았다면 이후 DDM이 이 파일을 엽니다. 이미 다른 프로그램(µTorrent, qBittorrent 등)을 골랐다면 Windows는 이 선택을 바꾸지 못하게 합니다. 이 경우 DDM은 <g6>기본 앱</g6>에서 자신의 항목을 열어 주며, 한 번의 클릭으로 기본 프로그램으로 설정할 수 있습니다. 나중에 다른 프로그램이 이를 가져가면 토렌트 설정에 그 프로그램이 표시되며, <g7>DDM을 기본값으로 설정</g7>을 눌러 다시 요청할 수 있습니다. 이 설정은 현재 Windows 계정에만 적용되며, 관리자 권한이 필요하지 않습니다."
+  },
+  "8f2cdbb556f9c24b": {
+   "source": "worker",
+   "text": "worker"
   },
   "8f332d210170d0cf": {
    "source": "<g1>Download selected</g1> adds the ticked files to the download list; <g2>Download all</g2> adds every file found. They are added as one batch: no window opens for any of them, as it is added or as it finishes. Each download carries the page it was found on as its referrer, as the browser would.",
@@ -11686,6 +11886,10 @@
    "source": "From the command line",
    "text": "명령줄에서 사용하기"
   },
+  "92de566397a6f68e": {
+   "source": "The live page's stream is listed but not downloaded (it has no end), so its row has no length to show. Nobody can see the small page's players, so no button shows over them. In the <g1>Download all</g1> column every file is numbered, \"(1)\" and on: the page's own row was downloaded under its title just before, the three browsers save to one folder, and DDM numbers a name already taken.",
+   "text": "실시간 페이지의 스트림은 목록에 표시되지만 끝이 없어 다운로드되지 않으므로, 해당 행에는 표시할 길이가 없습니다. 작은 페이지의 플레이어는 아무도 볼 수 없어 그 위에는 버튼이 표시되지 않습니다. <g1>모두 다운로드</g1> 열에서는 모든 파일에 \"(1)\" 이상의 번호가 붙습니다. 페이지 자체의 행은 바로 앞에서 제목 이름으로 다운로드되었고, 세 브라우저가 같은 폴더에 저장하며, DDM은 이미 사용 중인 이름에 번호를 붙입니다."
+  },
   "92f23ad4b35d3d62": {
    "source": "The setup or DDM won't start",
    "text": "설치 프로그램 또는 DDM이 시작되지 않습니다"
@@ -11894,6 +12098,10 @@
    "source": "<g1>Open eD2k links with Dannex Download Manager</g1> (off by default) — DDM opens eD2k links clicked anywhere. The line under it says which app opens them now.",
    "text": "<g1>Dannex Download Manager(으)로 eD2k 링크 열기</g1>(기본값은 끔) — 어디서 클릭하든 DDM이 eD2k 링크를 엽니다. 그 아래 줄은 현재 어떤 앱이 링크를 여는지 보여 줍니다."
   },
+  "95a769f576fbb75e": {
+   "source": "MP4 row",
+   "text": "MP4 행"
+  },
   "95a7bc21a4aef232": {
    "source": "Every release, with its notes and files, is on <g1>GitHub Releases</g1>. The source code is at <g2>github.com/Riskraptor/dannexdownloadmanager</g2> under the GNU GPL, version 3; <g3>building it yourself</g3> takes one <x4/>.",
    "text": "모든 릴리스는 노트와 파일과 함께 <g1>GitHub Releases</g1>에 있습니다. 소스 코드는 GNU GPL 버전 3에 따라 <g2>github.com/Riskraptor/dannexdownloadmanager</g2>에 공개되어 있으며, <g3>직접 빌드</g3>하려면 <x4/> 한 번이면 됩니다."
@@ -12025,6 +12233,10 @@
   "972339daaa23f66c": {
    "source": "Web",
    "text": "웹"
+  },
+  "972470fc018be53e": {
+   "source": "token",
+   "text": "token"
   },
   "97383cda956e06f9": {
    "source": "<g1>The installer</g1> (<x2/>), the one to pick unless you have a reason not to. It installs for you alone without administrator rights, or for everyone, and can set up browser integration and open <x3/> files and magnet links with DDM.",
@@ -12270,6 +12482,10 @@
    "source": "Download acceleration and crash-safe resume",
    "text": "다운로드 가속 및 충돌 방지 재개"
   },
+  "9ae25d478cb5530f": {
+   "source": "This is an automated test: <x1/> (<x2/> for some pages only). It fails on any page that gives other than the lab says it should (<x3/>).",
+   "text": "이것은 자동 테스트입니다: <x1/>(일부 페이지에만 <x2/>). 연구실이 정한 결과(<x3/>)와 다른 결과가 나오는 페이지는 실패로 처리합니다."
+  },
   "9b13534b69e87859": {
    "source": "<g1>Torrents</g1> are peer to peer: other people in a torrent's swarm see your IP address, as with every torrent client.",
    "text": "<g1>토렌트</g1>는 P2P 방식입니다. 다른 모든 토렌트 클라이언트와 마찬가지로 토렌트 스웜에 참여한 다른 사람들은 사용자의 IP 주소를 볼 수 있습니다."
@@ -12409,10 +12625,6 @@
   "9ca26da8ca7092bb": {
    "source": "W3Schools audio",
    "text": "W3Schools 오디오"
-  },
-  "9ca4838d3476bd3c": {
-   "source": "its notes, the helpers other scripts import (re-exported), and the start; the run in <x1/>: <x2/>, <x3/>, <x4/>, <x5/> (the test instance, another DDM), <x6/>, <x7/>, <x8/>, <x9/>, <x10/>, <x11/>, <x12/> (<x13/>, <x14/>, <x15/>, <x16/>, <x17/>, <x18/>, <x19/>, joined in order by <x20/>), <x21/>, <x22/>. What <x23/> learns as it starts is set through setters (<x24/>…), as a module can't assign another's binding",
-   "text": "주석, 다른 스크립트가 가져다 쓰는 도우미(다시 내보냄), 그리고 시작 코드; <x1/>에서의 실행: <x2/>, <x3/>, <x4/>, <x5/> (테스트 인스턴스, 다른 DDM), <x6/>, <x7/>, <x8/>, <x9/>, <x10/>, <x11/>, <x12/> (<x13/>, <x14/>, <x15/>, <x16/>, <x17/>, <x18/>, <x19/>, 순서대로 <x20/>이 연결함), <x21/>, <x22/>. <x23/>이 시작하면서 알게 되는 값은 설정자(<x24/>…)를 통해 지정하며, 모듈은 다른 모듈의 바인딩에 값을 대입할 수 없기 때문임"
   },
   "9ca51e43507a3565": {
    "source": "7.2 s",
@@ -12618,6 +12830,10 @@
    "source": "<g1>macOS</g1>: open the <g2>.dmg</g2> and drag Dannex Download Manager to Applications, then right-click it and choose <g3>Open</g3> the first time. The Mac version is experimental: tell us what doesn't work.",
    "text": "<g1>macOS</g1>: <g2>.dmg</g2>를 열어 Dannex Download Manager를 응용 프로그램으로 끌어다 놓고, 처음 한 번만 오른쪽 클릭해 <g3>열기</g3>를 선택하세요. Mac 버전은 실험적입니다. 작동하지 않는 부분을 알려 주세요."
   },
+  "9eee144ba5ee09a5": {
+   "source": "setup.exe · 27.4 MB · Windows 10 and 11, 64-bit",
+   "text": "setup.exe · 27.4 MB · Windows 10 및 11, 64비트"
+  },
   "9efdcb6a62e4c3f8": {
    "source": "File Properties with the download's address",
    "text": "다운로드 주소가 포함된 파일 속성"
@@ -12629,6 +12845,10 @@
   "9f03bcc510286879": {
    "source": "The right-click menu has everything you can do with a download: <g1>Open</g1>, <g2>Open with...</g2>, <g3>Open folder</g3>, <g4>Move/Rename</g4>, <g5>Redownload</g5>, <g6>Resume Download</g6>, <g7>Stop Download</g7>, <g8>Show progress</g8>, <g9>Refresh download address</g9> (a new link for a download whose link expired: DDM looks on the page it came from, then waits for the link you click there; see <g10>Resume a broken download</g10>), <g11>Verify checksum...</g11>, <g12>Remove</g12>, <g13>Add to queue</g13> and <g14>Properties</g14>. A download a site's bot check turned away also has <g15>Download with the browser</g15> (<g16>Browser integration</g16>).",
    "text": "마우스 오른쪽 버튼 메뉴에는 다운로드와 관련해 할 수 있는 모든 작업이 있습니다. <g1>열기</g1>, <g2>다른 이름으로 열기...</g2>, <g3>폴더 열기</g3>, <g4>이동/이름 바꾸기</g4>, <g5>다시 다운로드</g5>, <g6>다운로드 다시 시작</g6>, <g7>다운로드 중지</g7>, <g8>진행률 표시</g8>, <g9>다운로드 주소 새로 고침</g9>(링크가 만료된 다운로드의 새 링크를 받는 기능입니다. DDM은 다운로드를 시작한 페이지를 확인한 뒤, 그 페이지에서 사용자가 링크를 클릭할 때까지 기다립니다. <g10>끊어진 다운로드 다시 시작하기</g10>를 참고하세요), <g11>체크섬 확인...</g11>, <g12>제거</g12>, <g13>대기열에 추가</g13>, <g14>속성</g14>을 사용할 수 있습니다. 사이트의 봇 검사에 막힌 다운로드에는 <g15>브라우저로 다운로드</g15>(<g16>브라우저 연동</g16>)도 표시됩니다."
+  },
+  "9f15cffde665f20c": {
+   "source": "A DASH manifest of the same pieces, played through Media Source",
+   "text": "같은 조각으로 된 DASH 매니페스트이며, Media Source를 통해 재생됩니다"
   },
   "9f19a579ecf2f645": {
    "source": "If you want Internet Download Manager's layout without its price, Dannex Download Manager: it is free and open source, laid out like IDM, imports your IDM list, and also downloads torrents and videos. Free Download Manager, AB Download Manager, Motrix, Neat Download Manager, Prism, JDownloader 2, Xtreme Download Manager and Gopeed are free too, each with its own strengths.",
@@ -12681,6 +12901,10 @@
   "9f9a54fc20703dc6": {
    "source": "The built-in themes are <g1>Classic</g1> (DDM's own look, the default), <g2>Native</g2> (your system's accent colour and contrast), <g3>High contrast</g3>, and the style themes <g4>Metro</g4>, <g5>Adwaita</g5>, <g6>Breeze</g6>, <g7>Luna</g7>, <g8>Aero</g8>, <g9>Aqua</g9> and <g10>Emerald</g10>, each with its own control shapes and icons, and on Windows its own title bar. <g11>Getting started</g11> describes each one; the website's <g12>Themes page</g12> shows them all, light and dark.",
    "text": "내장 테마에는 <g1>클래식</g1>(DDM 자체 모양, 기본값), <g2>기본</g2>(시스템의 강조 색상 및 대비), <g3>고대비</g3>가 있으며, <g4>메트로</g4>, <g5>Adwaita</g5>, <g6>Breeze</g6>, <g7>Luna</g7>, <g8>Aero</g8>, <g9>Aqua</g9>, <g10>에메랄드</g10> 스타일 테마가 있습니다. 각 테마는 고유한 컨트롤 모양과 아이콘을 가지며, Windows에서는 고유한 제목 표시줄을 가집니다. <g11>시작하기</g11>에서 각 테마에 대해 설명하고 있으며, 웹사이트의 <g12>테마 페이지</g12>에서 밝은 테마와 어두운 테마를 모두 볼 수 있습니다."
+  },
+  "9fa9a758b4c10279": {
+   "source": "Chrome",
+   "text": "Chrome"
   },
   "9fd56c3a561f3f0c": {
    "source": "Which browsers",
@@ -13382,6 +13606,10 @@
    "source": "<g1>Main download queue</g1> — where <g2>Download Later</g2>, batch downloads and imported lists go. A download leaves it when it is finished.",
    "text": "<g1>기본 다운로드 대기열</g1> — <g2>나중에 다운로드</g2>, 일괄 다운로드 및 가져온 목록이 들어가는 곳입니다. 다운로드가 완료되면 이 대기열에서 나갑니다."
   },
+  "a8f2d8031db57c2e": {
+   "source": "hls",
+   "text": "hls"
+  },
   "a905582aea5b0712": {
    "source": "A greyed button's border",
    "text": "회색 버튼 테두리"
@@ -13401,6 +13629,10 @@
   "a92aab543157b440": {
    "source": "Select the previous / next download",
    "text": "이전/다음 다운로드 선택"
+  },
+  "a93b4e8df2a81a59": {
+   "source": "Button",
+   "text": "버튼"
   },
   "a93ca969e9385d93": {
    "source": "Once paired, DDM's phone app reaches your computer on any network: mobile data, another Wi-Fi, behind your provider's shared address (CGNAT), with nothing to set up. Leave the computer at home and add, watch and get downloads from wherever you are; it reconnects by itself.",
@@ -13578,6 +13810,10 @@
    "source": "How do I download a video from YouTube or another site?",
    "text": "YouTube 또는 다른 사이트에서 동영상을 다운로드하려면 어떻게 하나요?"
   },
+  "ab6cb32c5829567e": {
+   "source": "The page changes its player's stream after it starts (TS, 16 s, then fMP4, 12 s)",
+   "text": "페이지가 시작된 후 플레이어의 스트림을 바꿈(TS, 16초, 이후 fMP4, 12초)"
+  },
   "ab7678a46a335126": {
    "source": "Download torrents and magnet links — Dannex Download Manager",
    "text": "토렌트 및 마그넷 링크 다운로드 — Dannex Download Manager"
@@ -13733,6 +13969,10 @@
   "ad15abc4931df4fd": {
    "source": "; a choice's <x1/> is what <x2/> takes, a subtitle's <x3/> what <x4/> takes.",
    "text": "; 선택 항목의 <x1/>는 <x2/>가 사용하는 파일이고, 자막의 <x3/>는 <x4/>가 사용하는 파일입니다."
+  },
+  "ad1976903ed1288c": {
+   "source": "every TS page",
+   "text": "모든 TS 페이지"
   },
   "ad2be88182c210c5": {
    "source": "32 MiB, every third answer goes silent",
@@ -13990,6 +14230,10 @@
    "source": "How DDM uses connections",
    "text": "DDM이 연결을 사용하는 방법"
   },
+  "b0127d7ffc5ca8a8": {
+   "source": "Every kind of web player is also checked on DDM's own test server, in Chrome, Brave and Firefox: see <g1>Players checked</g1>.",
+   "text": "모든 종류의 웹 플레이어는 DDM 자체 테스트 서버에서 Chrome, Brave, Firefox로도 확인합니다. <g1>확인된 플레이어</g1>를 참고하세요."
+  },
   "b0312b0d92b43a05": {
    "source": "<g1>Leave these addresses to the browser → Edit list...</g1> — addresses whose downloads stay in the browser, one per line; <x2/> stands for any text (<x3/>).",
    "text": "<g1>다음 주소는 브라우저에 맡기기 → 목록 편집...</g1> — 다운로드를 브라우저에 남길 주소를 한 줄에 하나씩 적습니다. <x2/>는 모든 텍스트를 나타냅니다(<x3/>)."
@@ -14066,6 +14310,10 @@
    "source": "Can I limit the download speed?",
    "text": "다운로드 속도를 제한할 수 있나요?"
   },
+  "b13dbefa7bc7517c": {
+   "source": "MP4 file, 16 sec",
+   "text": "MP4 파일, 16초"
+  },
   "b14b4a114ab58052": {
    "source": "The line under the menu bar",
    "text": "메뉴 모음 아래의 선"
@@ -14102,6 +14350,10 @@
    "source": "A computer whose <g1>Pair with DDM</g1> window is open is listed too, as before (its DDM may be older, or not found by its name on this network). Nothing pairs without a click on each computer and the same code on both.",
    "text": "<g1>DDM과 페어링</g1> 창이 열려 있는 컴퓨터도 이전과 같이 목록에 표시됩니다(DDM 버전이 오래되었거나, 이 네트워크에서 이름으로 찾을 수 없는 경우일 수 있습니다). 각 컴퓨터에서 클릭하고 두 컴퓨터의 코드가 같아야만 페어링됩니다."
   },
+  "b2045c3cad28367c": {
+   "source": "Each playlist answers only once (the player's own request), then refuses",
+   "text": "각 재생 목록은 플레이어의 요청에 한 번만 응답하고, 그다음부터는 거부합니다"
+  },
   "b20550787cbefe06": {
    "source": "Where it listens",
    "text": "수신 위치"
@@ -14113,6 +14365,10 @@
   "b21d10b675161104": {
    "source": "DDM makes the folder when the first file goes there; it never asks about it.",
    "text": "DDM은 첫 번째 파일이 그곳에 저장될 때 폴더를 만듭니다. 그에 대해 묻지 않습니다."
+  },
+  "b232271846ba8b83": {
+   "source": "xframe",
+   "text": "xframe"
   },
   "b23baab9a4561a1d": {
    "source": "Pauses running downloads.",
@@ -14294,6 +14550,10 @@
    "source": "Imports an IDM list",
    "text": "IDM 목록 가져오기"
   },
+  "b43b8a7ba34006ab": {
+   "source": "many, swap",
+   "text": "여러 개, 교체"
+  },
   "b43d099ebe687e60": {
    "source": "Dependencies point inward: <x1/>, <x2/>, <x3/>, <x4/> and <x5/> use <x6/> and <x7/>; the engine knows nothing of the UI. The app sees the engine only through its events (progress, segment table snapshots, finished, failed).",
    "text": "종속성은 내부를 향합니다: <x1/>, <x2/>, <x3/>, <x4/> 및 <x5/>는 <x6/> 및 <x7/>을 사용합니다. 엔진은 UI에 대해 아무것도 모릅니다. 앱은 엔진의 이벤트(진행 상황, 세그먼트 테이블 스냅샷, 완료됨, 실패함)를 통해서만 엔진을 봅니다."
@@ -14321,6 +14581,10 @@
   "b49e95a30f7c77e3": {
    "source": "What happens, as Server-Sent Events",
    "text": "발생하는 일, Server-Sent Events 형식"
+  },
+  "b4a70a347a59436c": {
+   "source": "owner",
+   "text": "owner"
   },
   "b4a89666234d0e64": {
    "source": "Deleting downloads",
@@ -14397,6 +14661,10 @@
   "b55ca35d4733b681": {
    "source": "<g1>A page that is gone.</g1> Some sites' player pages work once (the next visit answers \"not found\"). When a stream's addresses have expired and its page is gone, the download says so in plain words, keeps every piece, and goes on from them as soon as you give it a new link: open the video's page again in your browser, and give its address (or the stream's) to <g2>Refresh download address</g2> (right-click the download).",
    "text": "<g1>페이지가 사라진 경우.</g1> 일부 사이트의 플레이어 페이지는 한 번만 열리고, 다음에 방문하면 \"찾을 수 없음\"으로 응답합니다. 스트림의 주소가 만료되고 페이지도 사라지면, 다운로드는 이를 쉬운 말로 알리고 모든 조각을 보존합니다. 새 링크를 주면 보존된 조각부터 이어서 내려받습니다. 브라우저에서 비디오 페이지를 다시 열고, 그 주소(또는 스트림 주소)를 <g2>다운로드 주소 새로 고침</g2>(다운로드 항목에서 마우스 오른쪽 버튼 클릭)에 입력하세요."
+  },
+  "b56294e6c85b957f": {
+   "source": "yes",
+   "text": "예"
   },
   "b585eac57a3ace26": {
    "source": "On another computer",
@@ -14670,6 +14938,10 @@
    "source": "DDM reads galleries with an optional helper program, as it does <g1>videos</g1>. On Windows and Linux, DDM installs it the first time you need it, from its official releases, and only when the release is signed by its author's key. On macOS, install it with Homebrew or pip, as DDM's note says, and choose it in <g2>Helpers...</g2>, which also takes your own copy on any system, such as the one your Linux distribution ships (version 1.20 or later).",
    "text": "DDM은 <g1>동영상</g1>과 마찬가지로 선택 사항인 도우미 프로그램을 사용해 갤러리를 읽습니다. Windows와 Linux에서는 처음 필요할 때 DDM이 공식 배포본에서 도우미를 설치하며, 배포본이 제작자의 키로 서명된 경우에만 설치합니다. macOS에서는 DDM 안내문에 나와 있는 대로 Homebrew 또는 pip로 설치한 뒤, <g2>도우미...</g2>에서 선택하면 됩니다. 이 메뉴에서는 Linux 배포판에 포함된 도구 등 어떤 시스템에서든 직접 가진 사본을 선택할 수도 있습니다(버전 1.20 이상)."
   },
+  "b94ade9e2cbfe618": {
+   "source": "MP4 file, quality 180p",
+   "text": "MP4 파일, 화질 180p"
+  },
   "b94f9b5e9b0d760c": {
    "source": "<g1>Linux</g1>: the <g2>.deb</g2> and <g3>.rpm</g3> bring what DDM needs. DDM connects itself to your browsers at each start; then add the extension from your browser's store. Checked on GNOME, KDE Plasma, Xfce and Cinnamon. <g4>More in the help</g4>.",
    "text": "<g1>Linux</g1>: <g2>.deb</g2>와 <g3>.rpm</g3>에는 DDM에 필요한 것이 들어 있습니다. DDM은 시작할 때마다 스스로 브라우저와 연결하며, 이후 브라우저의 스토어에서 확장 프로그램을 추가하면 됩니다. GNOME, KDE Plasma, Xfce, Cinnamon에서 확인했습니다. <g4>자세한 내용은 도움말에서</g4>."
@@ -14761,6 +15033,10 @@
   "ba959f6ef5cd85fd": {
    "source": "Remote control",
    "text": "원격 제어"
+  },
+  "ba9ac4f73ed6447b": {
+   "source": "small",
+   "text": "small"
   },
   "bab0822eced660e8": {
    "source": "Right-click a running download and choose <g1>Why is it slow?</g1> (also in its progress window, next to the speed). DDM looks at what it measured and says what holds the download back, with a one-click fix where there is one:",
@@ -14978,6 +15254,10 @@
    "source": "It listens on this computer only (<x1/>), unless you tick <g2>Also from other devices on the local network</g2>, which needs a secret. Then any device on the network that has the secret can add downloads and see the list, the folders included.",
    "text": "이 컴퓨터에서만 연결을 받습니다(<x1/>). 단, <g2>같은 로컬 네트워크의 다른 기기에서도 허용</g2>을 선택하면 연결을 받으며, 이때는 비밀 키가 필요합니다. 그러면 비밀 키를 가진 네트워크의 모든 기기가 다운로드를 추가하고, 폴더를 포함한 목록을 볼 수 있습니다."
   },
+  "bd5ab6d99335869a": {
+   "source": "2 of 2 complete (Harbor Lights swapped - Players Lab (1).ts, 16.0 s; Harbor Lights swapped - Players Lab (2).mp4, 12.1 s)",
+   "text": "2개 중 2개 완료 (Harbor Lights swapped - Players Lab (1).ts, 16.0초; Harbor Lights swapped - Players Lab (2).mp4, 12.1초)"
+  },
   "bd5edb756199ab1a": {
    "source": "<g1>View → Language...</g1> opens the same list. Type in <g2>Search</g2> to narrow it, then double-click a language. The window switches at once. <g3>Windows' language</g3>, at the top, follows Windows' display language, and falls back to English when DDM doesn't have it.",
    "text": "<g1>보기 → 언어...</g1>를 열면 동일한 목록이 나타납니다. <g2>검색</g2>에 입력하여 목록을 좁힌 다음, 언어를 두 번 클릭합니다. 창이 즉시 전환됩니다. 상단의 <g3>Windows 언어</g3>는 Windows의 표시 언어를 따르며, DDM이 해당 언어를 지원하지 않을 경우 영어로 대체됩니다."
@@ -15069,6 +15349,10 @@
   "be67148bff767184": {
    "source": "Hold <g1>Alt</g1> while clicking a link to let the browser download it instead of DDM. In Firefox, Alt+click saves a link only when its <x2/> setting is on (in <x3/>); otherwise right-click the link and choose <g4>Save Link As...</g4>, which the browser keeps.",
    "text": "링크를 클릭하는 동안 <g1>Alt</g1>를 누르고 있으면 DDM 대신 브라우저가 다운로드합니다. Firefox에서는 <x2/> 설정이 켜져 있을 때(<x3/>에서)에만 Alt+클릭으로 링크를 저장하며, 그렇지 않으면 링크를 오른쪽 클릭해 <g4>다른 이름으로 링크 저장...</g4>을 선택하세요. 이는 브라우저가 처리합니다."
+  },
+  "be6c59d50d935a29": {
+   "source": "complete",
+   "text": "완료"
   },
   "be8936bd5aa080c5": {
    "source": "<g1>Linux</g1>: in the system keyring through the Secret Service (GNOME Keyring, KeePassXC, KDE's wallet with its Secret Service on), its default collection, as items labelled <x2/>. DDM never unlocks a locked keyring and never asks for its password: when the keyring is locked (some desktops that log in on their own leave it locked) or there is none (many tiling window managers), the sign-ins stay in DDM's settings, in a data folder only you may read (0700), as before.",
@@ -15346,6 +15630,10 @@
    "source": "Colour schemes made for other programs are themes too, with nothing to convert:",
    "text": "다른 프로그램용으로 만들어진 색 구성표도 변환 없이 테마로 사용할 수 있습니다."
   },
+  "c281dc13eb22554f": {
+   "source": "Brave",
+   "text": "Brave"
+  },
   "c2916feca482f00b": {
    "source": "A caption button pressed (a tint over the bar)",
    "text": "눌린 캡션 버튼 (바 위에 색조)"
@@ -15562,6 +15850,14 @@
    "source": "Instead of the browser you can also <g1>copy</g1> the new link (DDM looks at copied links while a download waits, even with the clipboard monitor off), give it to <g2>Add URL</g2>, send it from your phone, or click <g3>Paste a link instead...</g3> in the notice and paste it there.",
    "text": "브라우저 대신 새 링크를 <g1>복사</g1>할 수도 있습니다(클립보드 감시 기능이 꺼져 있어도 다운로드가 대기하는 동안 DDM은 복사된 링크를 확인합니다). 그 링크를 <g2>URL 추가</g2>에 넣거나, 휴대폰에서 보내거나, 안내의 <g3>대신 링크 붙여넣기...</g3>를 클릭해 그곳에 붙여넣을 수 있습니다."
   },
+  "c4aa6d532ab2da2f": {
+   "source": "Download all",
+   "text": "모두 다운로드"
+  },
+  "c4afab87f5de593b": {
+   "source": "MP4 file, 12 sec",
+   "text": "MP4 파일, 12초"
+  },
   "c4eff53dc61fce12": {
    "source": "Your rights",
    "text": "사용자의 권리"
@@ -15765,6 +16061,10 @@
   "c714eb4257fce8e2": {
    "source": "Each file downloaded or skipped (no high and low).",
    "text": "각 파일을 다운로드하거나 건너뜁니다(높음과 낮음은 없습니다)."
+  },
+  "c718411aaa9a6645": {
+   "source": "A length that couldn't be read was kept as none for good; it is read again at the next ask.",
+   "text": "읽을 수 없었던 길이는 계속 없음으로 저장되었습니다. 이제 다음 요청 때 다시 읽습니다."
   },
   "c723a96ff79df877": {
    "source": "A video you started and didn't finish waits in <g1>Continue watching</g1>, with a thin bar and how much is left. An episode plays with the rest of its show after it, a song with the rest of its album. A video played to its end counts as watched and gets a small tick.",
@@ -16174,9 +16474,9 @@
    "source": "What a double-click does: show the selected download's <g1>Properties</g1> (the default), or open it (its file, or an unfinished one's progress window) with right-click → <g2>On Double click → Open</g2>",
    "text": "두 번 클릭의 동작: 선택한 다운로드의 <g1>속성</g1>을 표시합니다(기본값). 또는 마우스 오른쪽 단추 → <g2>두 번 클릭할 때 → 열기</g2>로 엽니다(그 파일, 또는 완료되지 않은 다운로드의 진행 창)."
   },
-  "cbd13a210a6e4078": {
-   "source": "An HTTP Range server with a request log and fault injection, Metalink documents of its files (<x1/>), mirrors as MirrorBrain and mirrorbits serve them (<x2/>, <x3/>, <x4/>), a streaming site as people meet one (<x5/>, <x6/>: a page that answers once, pieces named and served as pictures on another host, the network gone for a while, addresses that expire), an FTP/FTPS server with its own faults, and a fake eD2k network (<x7/>, <x8/>: mdm-ed2k's own, a server and two clients with one generated file), for tests and benchmarks",
-   "text": "HTTP Range 서버(요청 기록과 장애 주입 포함), 파일의 Metalink 문서(<x1/>), MirrorBrain과 mirrorbits가 제공하는 미러(<x2/>, <x3/>, <x4/>), 실제로 접하게 되는 스트리밍 사이트(<x5/>, <x6/>: 한 번만 응답하는 페이지, 다른 호스트에서 그림으로 제공되는 조각들, 일정 시간 끊기는 네트워크, 만료되는 주소), 자체 장애를 가진 FTP/FTPS 서버, 가짜 eD2k 네트워크(<x7/>, <x8/>: mdm-ed2k 자체 제작이며 서버 하나, 클라이언트 둘, 생성된 파일 하나로 구성). 테스트와 벤치마크용입니다"
+  "cbd033696bb59e6b": {
+   "source": "A player that plays from the page's script (a MediaSource) has no address of its own; the extension finds its stream by the video's length. A master playlist and its quality's playlist are as long, so on a page of two videos the first stream was taken; the master is taken now. A player that hasn't said its length yet shows the playlist's in the menu, and its stream is not guessed ahead (the click would have shared the guess).",
+   "text": "페이지의 스크립트에서 재생하는 플레이어(MediaSource)는 자체 주소가 없으므로, 확장 프로그램은 동영상 길이로 스트림을 찾습니다. 마스터 재생 목록과 화질별 재생 목록의 길이가 같아서, 동영상이 두 개인 페이지에서는 첫 번째 스트림이 선택되었습니다. 이제 마스터 재생 목록을 선택합니다. 아직 길이를 알리지 않은 플레이어는 메뉴에 재생 목록의 길이를 표시하며, 스트림을 미리 추측하지 않습니다(클릭 시 추측이 공유되었을 것입니다)."
   },
   "cbd41dea29e74725": {
    "source": "The site has no ads, no visit counter, no cookies and no trackers. Its fonts and scripts are served from the site itself. Your choice of light or dark mode is remembered in your browser's local storage and never sent anywhere.",
@@ -16201,6 +16501,10 @@
   "cbed9e6bff5df9ed": {
    "source": "Sorted into packages",
    "text": "패키지로 분류"
+  },
+  "cbf1cb95f2e53c84": {
+   "source": "<g1>MP4 file, quality 180p</g1>, with no length",
+   "text": "<g1>MP4 파일, 화질 180p</g1>, 길이 표시 없음"
   },
   "cbfdf9d84e3b1fa2": {
    "source": "A tooltip's left and right padding",
@@ -16446,6 +16750,10 @@
    "source": "<g1>Near</g1> (green): under 60 ms, usually the same country or the next one.",
    "text": "<g1>가까움</g1> (녹색): 60 ms 미만이며, 보통 같은 국가나 인접 국가입니다."
   },
+  "cf49ad9d78cc8bc3": {
+   "source": "2 of 2 complete (Harbor Lights two players - Players Lab (7).ts, 16.0 s; Harbor Lights two players - Players Lab (8).mp4, 12.1 s)",
+   "text": "2개 중 2개 완료 (Harbor Lights two players - Players Lab (7).ts, 16.0초; Harbor Lights two players - Players Lab (8).mp4, 12.1초)"
+  },
   "cf4d387db8eb6a8a": {
    "source": "Each has a light and a dark side: <g1>Follow the system's dark mode</g1> and <g2>Always dark</g2> choose between them as before. Theme files you put in the themes folder (<g3>View → Theme → Open themes folder</g3>) are listed there too, and so are Base16 and pywal colour schemes (<g4>View → Theme → Add a theme file…</g4>; <g5>pywal</g5> follows <x6/> as it runs): <g7>Themes</g7> says where that folder is, what a theme file holds (<x8/>, colours, sizes, control shapes, icons), how a scheme's colours are used, and how to make and share one.",
    "text": "각 테마에는 밝은 쪽과 어두운 쪽이 있으며, <g1>시스템 다크 모드 따르기</g1>와 <g2>항상 어둡게</g2>가 이전처럼 그 둘 중에서 선택합니다. 테마 폴더(<g3>보기 → 테마 → 테마 폴더 열기</g3>)에 넣은 테마 파일도 거기에 나열되며, Base16과 pywal 색 구성표도 마찬가지입니다(<g4>보기 → 테마 → 테마 파일 추가…</g4>. <g5>pywal</g5>은 실행 중 <x6/>를 따릅니다). <g7>테마</g7>에는 그 폴더가 어디 있는지, 테마 파일에 무엇이 들어 있는지(<x8/>, 색상, 크기, 컨트롤 모양, 아이콘), 구성표의 색이 어떻게 쓰이는지, 테마를 만들고 공유하는 방법이 나와 있습니다."
@@ -16686,6 +16994,10 @@
    "source": "If the address is a video's page (YouTube, Vimeo, TikTok and others), the video window opens instead. See <g1>Video downloads</g1>. A magnet link opens <g2>Add torrent</g2>; see <g3>Torrents</g3>. A Metalink's address (<x4/>, <x5/>) is read first; see <g6>Metalinks</g6>.",
    "text": "주소가 동영상 페이지(YouTube, Vimeo, TikTok 등)이면 대신 비디오 창이 열립니다. <g1>비디오 다운로드</g1>를 참조하세요. 마그넷 링크는 <g2>토렌트 추가</g2>를 엽니다. <g3>토렌트</g3>를 참조하세요. Metalink의 주소(<x4/>, <x5/>)는 먼저 읽습니다. <g6>Metalink</g6>을 참조하세요."
   },
+  "d2ce4aa90a9c8ecc": {
+   "source": "2 of 2 complete (Harbor Lights two players - Players Lab (4).ts, 16.0 s; Harbor Lights two players - Players Lab (5).mp4, 12.1 s)",
+   "text": "2개 중 2개 완료 (Harbor Lights two players - Players Lab (4).ts, 16.0초; Harbor Lights two players - Players Lab (5).mp4, 12.1초)"
+  },
   "d2cf6aef8c423667": {
    "source": "A sound-only choice (<g1>Audio only</g1>, MP3, Opus, FLAC) has no subtitles.",
    "text": "오디오만 다운로드하는 항목(<g1>오디오만</g1>, MP3, Opus, FLAC)에는 자막이 없습니다."
@@ -16821,6 +17133,10 @@
   "d449b53420eb05e2": {
    "source": "<g1>Up</g1> / <g2>Down</g2>",
    "text": "<g1>위</g1> / <g2>아래</g2>"
+  },
+  "d45b81df40bc3057": {
+   "source": "Players checked — Dannex Download Manager help",
+   "text": "Players 테스트 결과 — Dannex Download Manager 도움말"
   },
   "d462eb226669af47": {
    "source": "Version {v1} · <g1>what's new</g1> · <g2>DDM for your computer</g2>",
@@ -16974,6 +17290,10 @@
    "source": "<g1>Server mode</g1><g2>DDM without a window on a NAS, in Docker or on Unraid, fed from your phone or browser.</g2>",
    "text": "<g1>서버 모드</g1><g2>NAS, Docker 또는 Unraid에서 창 없이 DDM을 실행하고, 휴대폰이나 브라우저에서 공급받습니다.</g2>"
   },
+  "d65efc937a364b03": {
+   "source": "<x1/> issue",
+   "text": "<x1/> 이슈"
+  },
   "d66503793986fff9": {
    "source": "With the DDM extension, clicking a download link in your browser hands the download to DDM. DDM gets the address together with the page it came from (the…",
    "text": "DDM 확장 프로그램을 사용하면 브라우저에서 다운로드 링크를 클릭할 때 다운로드가 DDM으로 전달됩니다. DDM은 다운로드가 시작된 페이지와 함께 주소를 가져옵니다(그…"
@@ -17057,6 +17377,10 @@
   "d73aa4445d8bbe26": {
    "source": "On the <g1>Download rules</g1> tab, a rule adds the torrents of new articles whose titles match it, without asking:",
    "text": "<g1>다운로드 규칙</g1> 탭에서 규칙은 제목이 일치하는 새 기사의 토렌트를 묻지 않고 추가합니다."
+  },
+  "d75a9f188709b327": {
+   "source": "<g1>Where the phone learns it</g1>: the pairing link and QR code (<x2/>), <x3/>'s answer (<x4/>), <x5/>'s answer, and DDM's mDNS TXT records (<x6/>). The NodeId alone is enough to dial while iroh's DNS address lookup (number 0's) holds DDM's relay, which DDM publishes there; that publishing can fail for hours on a lossy network, so a paired device asks DDM itself as well:",
+   "text": "<g1>휴대폰이 위치를 알아내는 방법</g1>: 페어링 링크와 QR 코드(<x2/>), <x3/>의 응답(<x4/>), <x5/>의 응답, DDM의 mDNS TXT 레코드(<x6/>)입니다. iroh의 DNS 주소 조회(0번)에 DDM의 릴레이가 등록되어 있으면 NodeId만으로도 연결할 수 있습니다. DDM은 이 정보를 그곳에 게시하지만, 네트워크가 불안정하면 게시가 몇 시간 동안 실패할 수 있습니다. 그래서 페어링된 기기는 DDM에도 직접 물어봅니다:"
   },
   "d768af1736102221": {
    "source": "A scroll bar's track",
@@ -17226,6 +17550,10 @@
    "source": "If DDM says it's up to date, there's nothing for you to do. The extension updates by itself through its store and can get ahead of the app for a while. Everything keeps working, and the message goes away with the next version of DDM.",
    "text": "DDM이 최신 버전이라고 표시되면 별도로 할 일은 없습니다. 확장 프로그램은 스토어를 통해 자동으로 업데이트되며, 앱보다 먼저 업데이트될 수 있습니다. 모든 기능은 계속 작동하며, 다음 DDM 버전에서 메시지가 사라집니다."
   },
+  "d9918e782939515c": {
+   "source": "What was fixed",
+   "text": "수정된 내용"
+  },
   "d996d18cb71df28f": {
    "source": "<g1>Why is it slow?</g1> also names a slow DNS server, a proxy and the Wi-Fi itself, each with its fix.",
    "text": "<g1>속도가 느린 이유</g1>에서는 느린 DNS 서버, 프록시, Wi-Fi 자체도 알려주며, 각각의 해결 방법을 함께 안내합니다."
@@ -17354,6 +17682,10 @@
    "source": "an <x1/> link",
    "text": "<x1/> 링크"
   },
+  "db30618da277b175": {
+   "source": "native (Chrome, Brave: the browser's own player)",
+   "text": "기본 제공 (Chrome, Brave: 브라우저 자체 플레이어)"
+  },
   "db3100bf6c25d0f9": {
    "source": "A candidate may hold only parts of the file (another DDM still downloading it, <x1/>): it is probed at places inside them, its connections take work only there (<x2/>), and the other servers' connections leave it what it has and fetches, taking the far half of what is left (<x3/>), so that two computers on one file share the internet's work; one that stops answering is left out. A finder may name candidates later (<x4/>). Each running download offers its own file the same way (<x5/>: the parts its main server sent, never another server's unchecked bytes). Its bytes are checked as any other server's, and against the SHA-256 a peer says its finished copy has (<x6/>). LAN Boost is such a finder (<g7>lan-boost.md</g7>, <x8/>): paired DDMs found by announcements only they can read, asked over the remote control's listener with a token of their pair's, their certificate authority the only one trusted.",
    "text": "후보가 파일의 일부만 가지고 있을 수도 있습니다(아직 다운로드 중인 다른 DDM 등, <x1/>). 이 경우 그 범위 안의 위치에서 점검하고, 그 후보에 대한 연결은 그 범위 안의 작업만 맡습니다(<x2/>). 다른 서버에 대한 연결은 후보가 가진 것과 가져오는 것을 후보에게 맡기고 남은 부분의 뒤쪽 절반을 가져옵니다(<x3/>). 그래서 컴퓨터 두 대가 하나의 파일에 대해 인터넷 작업을 나누어 맡습니다. 응답하지 않게 된 후보는 제외합니다. 파인더가 나중에 후보를 알려 줄 수도 있습니다(<x4/>). 실행 중인 각 다운로드도 같은 방식으로 자신의 파일을 제공합니다(<x5/>: 기본 서버가 보낸 부분만이며, 다른 서버의 검증되지 않은 바이트는 제외). 그 바이트는 다른 서버와 마찬가지로 검증되며, 상대가 완료된 사본에 대해 알려 주는 SHA-256과도 대조합니다(<x6/>). LAN Boost가 바로 이런 파인더입니다(<g7>lan-boost.md</g7>, <x8/>): 페어링된 DDM은 그들만 읽을 수 있는 공지로 발견되고, 그 쌍의 토큰으로 원격 제어 수신기를 통해 요청받으며, 그 쌍의 인증 기관만 신뢰합니다."
@@ -17409,6 +17741,10 @@
   "dbaeadddf889616d": {
    "source": "<g1>Widen the names:</g1> drag the line between <g2>Name</g2> and <g3>Type</g3> in the list's header. Double-click it to fit the names shown. Each Add torrent you open afterwards keeps that width until DDM closes.",
    "text": "<g1>이름 너비 늘리기:</g1> 목록 머리글의 <g2>이름</g2>과 <g3>형식</g3> 사이 선을 끌어 옮기세요. 선을 두 번 누르면 표시된 이름에 맞게 너비가 조정됩니다. 이후 열리는 토렌트 추가 창은 DDM을 닫을 때까지 이 너비를 유지합니다."
+  },
+  "dbaf933a066387ba": {
+   "source": "shadow",
+   "text": "shadow"
   },
   "dbb6b970d325294a": {
    "source": "Errors",
@@ -17546,6 +17882,10 @@
    "source": "Drag and drop",
    "text": "끌어 놓기"
   },
+  "dd41478563ad2241": {
+   "source": "progressive",
+   "text": "progressive"
+  },
   "dd4d645dc72b0eec": {
    "source": "3. Tell your assistant",
    "text": "3. 어시스턴트에 알리기"
@@ -17557,6 +17897,10 @@
   "dd51eccae63b71c0": {
    "source": "<g1>Categories</g1><g2>Downloads sorted by type into folders of their own, with Finished and Unfinished one click away.</g2>",
    "text": "<g1>범주</g1><g2>다운로드를 유형별로 고유한 폴더에 정렬하고, 완료됨과 미완료를 한 번의 클릭으로 볼 수 있습니다.</g2>"
+  },
+  "dd61fc2ad2a85605": {
+   "source": "Where DDM is found now: <x1/> (below)",
+   "text": "현재 DDM이 확인된 위치: <x1/>(아래 참고)"
   },
   "dd626c4273adae29": {
    "source": "Runs nearly everywhere, with HTTP, BitTorrent, magnet and ed2k, and a REST API",
@@ -17946,6 +18290,10 @@
    "source": "DDM works with screen readers such as Narrator and NVDA, which hear what each control is and its state. Everything can be done from the keyboard, with the keys most Windows programs use.",
    "text": "DDM은 Narrator 및 NVDA와 같은 화면 판독기와 함께 작동하여 각 컨트롤의 기능과 상태를 알려줍니다. 대부분의 Windows 프로그램에서 사용하는 키를 사용하여 키보드로 모든 작업을 수행할 수 있습니다."
   },
+  "e20898b7555786f3": {
+   "source": "BitTorrent and magnet links through librqbit (TCP and uTP on one port; uTP from <x1/>, whose dispatcher lives through a receive error about one datagram); web seeds (BEP 19 <x2/>, which librqbit 9.1 doesn't read) served to it as a peer of DDM's own on 127.0.0.1 that fetches the pieces asked for by HTTP ranges (<x3/>), librqbit checking each, DDM too before it offers one (a piece a server has otherwise is no longer offered), a failing seed left alone at most a minute (<x4/>); Internet Archive items known by their files and given the Archive's web seed and trackers, a magnet's file list asked of the Archive's own torrent alongside the peers and taken when it is the same (<x5/>); what librqbit doesn't read of a magnet link, its peers, web seeds and selected files (<x6/>); trackers' scrapes over HTTP and UDP (<x7/>, through <x8/>'s client: the session's proxy and adapter)",
+   "text": "librqbit를 통한 BitTorrent 및 magnet 링크(하나의 포트에서 TCP와 uTP 사용; uTP는 <x1/>에서 가져오며, 이 디스패처는 데이터그램 하나에 대한 수신 오류를 겪어도 계속 동작함); 웹 시드(BEP 19 <x2/>, librqbit 9.1은 이를 읽지 않음)는 DDM 자체 피어로 127.0.0.1에서 제공되며, HTTP 범위 요청(<x3/>)으로 요청된 조각을 가져옴. librqbit은 각 조각을 검사하고, DDM도 제공하기 전에 검사함(서버가 가지고 있지 않은 조각은 더 이상 제공하지 않음). 실패한 시드는 최대 1분 동안만 그대로 두어짐(<x4/>); 파일 목록으로 알려진 Internet Archive 항목은 Archive의 웹 시드와 트래커를 부여받으며, magnet의 파일 목록은 피어와 함께 Archive 자체 토렌트에 요청되고 동일한 경우 그 목록을 사용함(<x5/>); librqbit이 magnet 링크에서 읽지 않는 항목, 즉 피어, 웹 시드 및 선택된 파일(<x6/>); 트래커의 스크랩은 HTTP와 UDP를 통해 수행됨(<x7/>, <x8/>의 클라이언트를 통함: 세션의 프록시와 어댑터)"
+  },
   "e20bcd679d413468": {
    "source": "Intended use",
    "text": "사용 목적"
@@ -18065,6 +18413,10 @@
   "e4068d69914b5fb5": {
    "source": "Paste the page's address and click Look up.",
    "text": "페이지 주소를 붙여넣고 찾아보기를 클릭하세요."
+  },
+  "e41e7e927901086f": {
+   "source": "An HTTP Range server with a request log and fault injection, Metalink documents of its files (<x1/>), mirrors as MirrorBrain and mirrorbits serve them (<x2/>, <x3/>, <x4/>), a streaming site as people meet one (<x5/>, <x6/>: a page that answers once, pieces named and served as pictures on another host, the network gone for a while, addresses that expire), a players lab of every kind of web player, each page's media on another origin (<x7/>, <x8/>: progressive, HLS VOD and live, AES-128 behind Referer, Origin and a cookie, fMP4, DASH, MSE, frames, shadow DOM, a service worker, addresses with no extension; docs/players-checked.md), an FTP/FTPS server with its own faults, and a fake eD2k network (<x9/>, <x10/>: mdm-ed2k's own, a server and two clients with one generated file), for tests and benchmarks",
+   "text": "요청 로그와 장애 주입 기능을 갖춘 HTTP Range 서버, 해당 파일의 Metalink 문서(<x1/>), MirrorBrain과 mirrorbits가 제공하는 미러(<x2/>, <x3/>, <x4/>), 실제 사용자가 접하는 형태의 스트리밍 사이트(<x5/>, <x6/>: 한 번만 응답하는 페이지, 다른 호스트에서 그림으로 제공되는 이름 붙은 조각들, 일정 시간 끊기는 네트워크, 만료되는 주소), 각 페이지의 미디어가 다른 origin에 있는 모든 종류의 웹 플레이어 실험실(<x7/>, <x8/>: 점진적 재생, HLS VOD와 라이브, Referer, Origin 및 쿠키 뒤의 AES-128, fMP4, DASH, MSE, 프레임, shadow DOM, 서비스 워커, 확장자가 없는 주소; docs/players-checked.md), 고유한 오류를 갖춘 FTP/FTPS 서버, 그리고 가짜 eD2k 네트워크(<x9/>, <x10/>: mdm-ed2k 자체 제공, 서버 한 대와 클라이언트 두 대, 생성된 파일 하나); 테스트와 벤치마크용"
   },
   "e421fce0972d9f45": {
    "source": "DDM follows your system: when Windows (or your desktop's light/dark preference on Linux and macOS) is set to dark mode, so is DDM. To keep DDM light whatever the system does, turn off <g1>View → Follow the system's dark mode</g1>. To keep it dark whatever the system does, for example on a desktop that reports no preference, turn on <g2>View → Always dark</g2>.",
@@ -18766,6 +19118,10 @@
    "source": "The numbers are the steps above: 3 the address, 4 a login if the server needs one, 5 OK.",
    "text": "위 숫자는 단계를 나타냅니다: 3은 주소, 4는 서버에 필요한 경우 로그인, 5는 확인."
   },
+  "ecc07f1ccc5be412": {
+   "source": "Players checked",
+   "text": "테스트한 플레이어"
+  },
   "eccf339359202e1e": {
    "source": "By default, downloads go to the Downloads folder of the computer you're using. To keep them on the stick:",
    "text": "기본적으로 다운로드 파일은 현재 사용 중인 컴퓨터의 다운로드 폴더에 저장됩니다. USB 드라이브에 저장하려면 다음 단계를 따르세요."
@@ -18830,6 +19186,10 @@
    "source": "<g1>Must contain</g1>: words the title must contain, all of them, in any order. <x2/> separates alternatives (<x3/>), and <x4/> and <x5/> are wildcards. Case doesn't matter.",
    "text": "<g1>포함해야 하는 단어</g1>: 제목에 포함되어야 하는 모든 단어(순서 무관). <x2/>는 대안(<x3/>)을 구분하고, <x4/>와 <x5/>는 와일드카드입니다. 대소문자는 구분하지 않습니다."
   },
+  "ed82e4757ff3a89d": {
+   "source": "Every kind of web player DDM's browser extension has to catch, built on DDM's own test server (the lab's players lab, /players/), never on a real site. Each…",
+   "text": "DDM 브라우저 확장 프로그램이 잡아야 하는 모든 종류의 웹 플레이어를, 실제 사이트가 아닌 DDM 자체 테스트 서버(실험실의 players lab, /players/)에서 구축했습니다. 각 항목은…"
+  },
   "ed96c83b616a22c9": {
    "source": "13th Gen Intel(R) Core(TM) i5-13400F, 63.8 GB RAM, Windows-11-{v1}-SP0. labserver (this repo), 127.0.0.1:8097, generated content. both at defaults: 8 connections.",
    "text": "13세대 Intel(R) Core(TM) i5-13400F, 63.8 GB RAM, Windows-11-{v1}-SP0. labserver (이 저장소), 127.0.0.1:8097, 생성된 콘텐츠. 둘 다 기본 설정인 연결 8개 사용."
@@ -18845,6 +19205,10 @@
   "edb259cb2820085d": {
    "source": "Peers' countries and speeds",
    "text": "피어의 국가와 속도"
+  },
+  "edb3bbe630d7071c": {
+   "source": "What the pages did before the fixes below. Each was measured in Chrome as it was fixed; Brave and Firefox were first run with every fix in.",
+   "text": "아래 수정 사항을 적용하기 전에 페이지가 보인 동작입니다. 각 항목은 수정할 때마다 Chrome에서 측정했으며, Brave와 Firefox는 모든 수정 사항을 적용한 상태에서 처음 실행했습니다."
   },
   "edcf801a3b35a5ab": {
    "source": "Test browser integration... says whether the browser reaches DDM.",
@@ -19050,10 +19414,6 @@
    "source": "When you click a download, the extension checks DDM's Options:",
    "text": "다운로드를 클릭하면 확장 프로그램이 DDM의 옵션을 확인합니다:"
   },
-  "f09d8616ab007182": {
-   "source": "The device's iroh NodeId, for reach from anywhere: <x1/> DDM's own",
-   "text": "원격 접속을 위한 기기의 iroh NodeId: <x1/> DDM 자체"
-  },
   "f0cacf990fa7c8ae": {
    "source": "<g1>YouTube faster, and a third of the size:</g1> a quality takes the video's own file before its HLS stream. YouTube's HLS formats (its 1080p \"Premium\" among them) are two to three times the size and come as thousands of small pieces: an hour of 1080p is now about 640 MB, where it could be 2 GB, and it comes as one file over several connections.",
    "text": "<g1>YouTube 다운로드 더 빠르고 용량은 3분의 1로:</g1> 화질을 고르면 HLS 스트림 대신 동영상 원본 파일을 먼저 사용합니다. YouTube의 HLS 형식(1080p \"Premium\" 포함)은 용량이 2~3배 크고 작은 조각 수천 개로 나뉩니다. 1080p 한 시간 분량이 이전에는 2GB였을 수 있었지만, 이제 약 640MB이며 여러 연결을 통해 하나의 파일로 받습니다."
@@ -19177,6 +19537,10 @@
   "f258c0caca2dcac9": {
    "source": "Paste a video's page. Pick the quality.",
    "text": "비디오 페이지를 붙여넣고 화질을 선택하세요."
+  },
+  "f25ae0eaeac9ceca": {
+   "source": "A page with several players offered only the video under the button. Its menu now offers <g1>Download all N videos</g1>: each of the page's streams is looked up and downloaded as a video, with its playlists, cookies, Referer and key, without opening a window for each.",
+   "text": "여러 플레이어가 있는 페이지에서는 버튼 아래에 동영상 하나만 표시되었습니다. 이제 메뉴에 <g1>동영상 N개 모두 다운로드</g1>가 표시됩니다. 페이지의 각 스트림을 찾아 재생 목록, 쿠키, Referer, 키와 함께 동영상으로 내려받으며, 스트림마다 창을 열 필요가 없습니다."
   },
   "f26764c71f561cf8": {
    "source": "In <g1>Address</g1>, write the address with one asterisk where the number or letter changes: <x2/>.",
@@ -19381,6 +19745,10 @@
   "f56d3b2a3638ac92": {
    "source": "A large module is a folder of files by responsibility, its top-level file the module's root: <x1/> with <x2/>, <x3/> with <x4/>. The root keeps the module's imports, what its parts share and what the rest of the program uses (re-exported, so a path such as <x5/> or <x6/> is the same as before); each part takes the root's names with <x7/>, and what one part gives the others is <x8/>. The catalog's extractor reads a folder with its root as one module (<x9/>), so a text's note says where it shows wherever its code sits.",
    "text": "큰 모듈은 역할별로 파일을 나눈 폴더이며, 최상위 파일이 모듈의 루트입니다. <x1/>와 <x2/>, <x3/>와 <x4/>가 그 예입니다. 루트는 모듈의 import, 각 부분이 공유하는 것, 프로그램의 나머지가 사용하는 것을 보관합니다(다시 내보내므로 <x5/>나 <x6/> 같은 경로는 전과 같습니다). 각 부분은 <x7/>로 루트의 이름을 가져오며, 한 부분이 다른 부분에 제공하는 것은 <x8/>입니다. 카탈로그 추출기는 루트가 있는 폴더를 하나의 모듈로 읽으므로(<x9/>), 코드가 어디에 있든 텍스트의 메모에 그 텍스트가 표시되는 위치가 적힙니다."
+  },
+  "f571c6232c3e9cc7": {
+   "source": "The player in a frame of another site",
+   "text": "다른 사이트의 프레임 안에 있는 플레이어"
   },
   "f59109bb190b553c": {
    "source": "<g1>Fast:</g1> every download comes in several parts at once, each over its own connection, and is re-balanced until the last byte. A connection that goes quiet is replaced within seconds, small files start at full speed, and a server that turns DDM away is asked again as a browser would.",
@@ -19742,6 +20110,10 @@
    "source": "not to use it to break copy protection (DRM): DDM doesn't do this and isn't meant to;",
    "text": "복사 방지(DRM)를 해제하는 데 사용하지 않아야 합니다. DDM은 이러한 기능을 제공하지 않으며, 이러한 목적으로 만들어지지 않았습니다."
   },
+  "fa44730a05077ae5": {
+   "source": "Run on 2026-12-06 in Chrome 158, Brave (Chromium 158) and Firefox 161, headless, each in a new profile (Edge wasn't installed on the computer that ran them). Every page gives what the lab says it should, in all three: 16 of 16.",
+   "text": "2026-12-06에 Chrome 158, Brave(Chromium 158), Firefox 161에서 헤드리스 모드로, 각각 새 프로필을 사용해 실행했습니다(실행한 컴퓨터에는 Edge가 설치되어 있지 않았습니다). 세 브라우저 모두 모든 페이지가 실험에서 예상한 결과를 보였으며, 16개 중 16개가 통과했습니다."
+  },
   "fa55ccb9217efbb9": {
    "source": "Replaces the programs in their folder (a portable copy's <x1/> folder is kept).",
    "text": "해당 폴더의 프로그램을 교체합니다(포터블 복사본의 <x1/> 폴더는 유지됩니다)."
@@ -19837,6 +20209,10 @@
   "fb3cefbe156f0542": {
    "source": "Make your own theme",
    "text": "나만의 테마 만들기"
+  },
+  "fb58a0e2ff9a41db": {
+   "source": "The pages",
+   "text": "페이지 목록"
   },
   "fb744339b1b7f421": {
    "source": "Theme files you make or download go in DDM's themes folder. <g1>View → Theme → Open themes folder</g1> opens it (and makes it the first time). It is in DDM's data folder:",
@@ -20045,6 +20421,10 @@
   "fe14561f4d56ccfd": {
    "source": "A magnet link's peers, web seeds and selected files",
    "text": "자석 링크의 피어, 웹 시드 및 선택한 파일"
+  },
+  "fe15d64c9ef44c9e": {
+   "source": "For each page, in each browser, a new browser profile that holds only DDM's extension opens it, lets its player play, points at the video, clicks DDM's button, picks the first row of its menu and presses <g1>Start Download</g1> in DDM. The table says whether the button showed, what the menu listed, whether it showed the video's length, whether the download completed, whether the file is named after the page's title and of the right type, and how long the file plays (probed; the lab's video is 16 seconds long, the other video of a page with two 12).",
+   "text": "각 페이지를 브라우저마다, DDM 확장 프로그램만 설치된 새 브라우저 프로필에서 엽니다. 플레이어를 재생하고, 동영상을 가리킨 뒤 DDM 버튼을 클릭합니다. 메뉴의 첫 번째 항목을 고르고 DDM에서 <g1>다운로드 시작</g1>을 누릅니다. 표에는 버튼이 표시되었는지, 메뉴에 무엇이 나열되었는지, 동영상 길이가 표시되었는지, 다운로드가 완료되었는지, 파일 이름이 페이지 제목을 따르고 형식이 맞는지, 파일 재생 시간이 얼마인지(검사 결과)가 적혀 있습니다. 연구실 동영상은 16초이고, 동영상이 두 개인 페이지의 다른 동영상은 12초입니다."
   },
   "fe1e9bfa950043a0": {
    "source": "File Properties: change the address or the folder of a download.",

@@ -56,6 +56,15 @@
   "status_not_installed": {
     "message": "Dannex Download Manager nie je nainštalovaný"
   },
+  "status_android": {
+    "message": "Dannex Download Manager beží vo Windows, Linuxe a macOS"
+  },
+  "page_lead_android": {
+    "message": "Na telefóne použite Dannex for Android."
+  },
+  "android_get": {
+    "message": "Získať Dannex for Android"
+  },
   "status_installed": {
     "message": "Dannex Download Manager je nainštalovaný"
   },
@@ -155,6 +164,24 @@
   "video_whole_list": {
     "message": "Celý zoznam videí…"
   },
+  "video_all": {
+    "message": "Stiahnuť všetkých $count$ videí",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "video_all_sent": {
+    "message": "Odoslané do DDM: $count$ videí",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
   "video_no_choices": {
     "message": "Tu nie je žiadne video na stiahnutie"
   },
@@ -223,6 +250,107 @@
   },
   "video_pick_gone": {
     "message": "Táto kvalita nie je k dispozícii: vyberte inú"
+  },
+  "video_kind_quality": {
+    "message": "Súbor $type$, kvalita $quality$",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "MP4"
+      },
+      "quality": {
+        "content": "$2",
+        "example": "1080p"
+      }
+    }
+  },
+  "video_kind_audio": {
+    "message": "Súbor $type$, pôvodný zvuk",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "M4A"
+      }
+    }
+  },
+  "video_kind_vbr": {
+    "message": "Súbor $type$, variabilný bitový tok",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "MP3"
+      }
+    }
+  },
+  "video_kind_rate": {
+    "message": "Súbor $type$, $kbps$ kb/s",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "MP3"
+      },
+      "kbps": {
+        "content": "$2",
+        "example": "320"
+      }
+    }
+  },
+  "video_kind_file": {
+    "message": "Súbor $type$",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "OPUS"
+      }
+    }
+  },
+  "video_kind_length": {
+    "message": "Súbor $type$, $length$",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "TS"
+      },
+      "length": {
+        "content": "$2",
+        "example": "42 min 37 sec"
+      }
+    }
+  },
+  "video_length_hm": {
+    "message": "$hours$ h $minutes$ min",
+    "placeholders": {
+      "hours": {
+        "content": "$1",
+        "example": "1"
+      },
+      "minutes": {
+        "content": "$2",
+        "example": "05"
+      }
+    }
+  },
+  "video_length_ms": {
+    "message": "$minutes$ min $seconds$ s",
+    "placeholders": {
+      "minutes": {
+        "content": "$1",
+        "example": "42"
+      },
+      "seconds": {
+        "content": "$2",
+        "example": "37"
+      }
+    }
+  },
+  "video_length_s": {
+    "message": "$seconds$ s",
+    "placeholders": {
+      "seconds": {
+        "content": "$1",
+        "example": "45"
+      }
+    }
   },
   "popup_send_to": {
     "message": "Odoslať sťahovania do"

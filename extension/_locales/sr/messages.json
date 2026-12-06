@@ -56,6 +56,15 @@
   "status_not_installed": {
     "message": "Dannex Download Manager није инсталиран"
   },
+  "status_android": {
+    "message": "Dannex Download Managerради на Windows-у, Linux-у и macOS-у"
+  },
+  "page_lead_android": {
+    "message": "На телефону користите Dannex за Android."
+  },
+  "android_get": {
+    "message": "Преузмите Dannex за Android"
+  },
   "status_installed": {
     "message": "Dannex Download Manager је инсталиран"
   },
@@ -155,6 +164,24 @@
   "video_whole_list": {
     "message": "Цела плејлиста…"
   },
+  "video_all": {
+    "message": "Преузми свих $count$ видеа",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "video_all_sent": {
+    "message": "$count$ видеа послато у DDM",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
   "video_no_choices": {
     "message": "Овде нема видео снимка за преузимање"
   },
@@ -223,6 +250,107 @@
   },
   "video_pick_gone": {
     "message": "Тај квалитет није доступан: изаберите други"
+  },
+  "video_kind_quality": {
+    "message": "$type$ датотека, квалитет $quality$",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "MP4"
+      },
+      "quality": {
+        "content": "$2",
+        "example": "1080p"
+      }
+    }
+  },
+  "video_kind_audio": {
+    "message": "$type$ датотека, оригинални звук",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "M4A"
+      }
+    }
+  },
+  "video_kind_vbr": {
+    "message": "$type$ датотека, променљива брзина преноса",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "MP3"
+      }
+    }
+  },
+  "video_kind_rate": {
+    "message": "$type$ датотека, $kbps$ kbps",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "MP3"
+      },
+      "kbps": {
+        "content": "$2",
+        "example": "320"
+      }
+    }
+  },
+  "video_kind_file": {
+    "message": "$type$ датотека",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "OPUS"
+      }
+    }
+  },
+  "video_kind_length": {
+    "message": "$type$ датотека, $length$",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "TS"
+      },
+      "length": {
+        "content": "$2",
+        "example": "42 min 37 sec"
+      }
+    }
+  },
+  "video_length_hm": {
+    "message": "$hours$ ч $minutes$ мин",
+    "placeholders": {
+      "hours": {
+        "content": "$1",
+        "example": "1"
+      },
+      "minutes": {
+        "content": "$2",
+        "example": "05"
+      }
+    }
+  },
+  "video_length_ms": {
+    "message": "$minutes$ мин $seconds$ сек",
+    "placeholders": {
+      "minutes": {
+        "content": "$1",
+        "example": "42"
+      },
+      "seconds": {
+        "content": "$2",
+        "example": "37"
+      }
+    }
+  },
+  "video_length_s": {
+    "message": "$seconds$ сек",
+    "placeholders": {
+      "seconds": {
+        "content": "$1",
+        "example": "45"
+      }
+    }
   },
   "popup_send_to": {
     "message": "Шаљи преузимања на"

@@ -56,6 +56,15 @@
   "status_not_installed": {
     "message": "Dannex Download Manager не е инсталиран"
   },
+  "status_android": {
+    "message": "Dannex Download Manager работи на Windows, Linux и macOS"
+  },
+  "page_lead_android": {
+    "message": "На телефона си използвайте Dannex for Android."
+  },
+  "android_get": {
+    "message": "Изтеглете Dannex for Android"
+  },
   "status_installed": {
     "message": "Dannex Download Manager е инсталиран"
   },
@@ -155,6 +164,24 @@
   "video_whole_list": {
     "message": "Целият плейлист…"
   },
+  "video_all": {
+    "message": "Изтегляне на всички $count$ видеа",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "video_all_sent": {
+    "message": "$count$ видеа изпратени към DDM",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
   "video_no_choices": {
     "message": "Тук няма видео за изтегляне"
   },
@@ -223,6 +250,107 @@
   },
   "video_pick_gone": {
     "message": "Това качество не е налично: изберете друго"
+  },
+  "video_kind_quality": {
+    "message": "Файл $type$, качество $quality$",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "MP4"
+      },
+      "quality": {
+        "content": "$2",
+        "example": "1080p"
+      }
+    }
+  },
+  "video_kind_audio": {
+    "message": "Файл $type$, оригинално аудио",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "M4A"
+      }
+    }
+  },
+  "video_kind_vbr": {
+    "message": "Файл $type$, променлив битрейт",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "MP3"
+      }
+    }
+  },
+  "video_kind_rate": {
+    "message": "Файл $type$, $kbps$ kbps",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "MP3"
+      },
+      "kbps": {
+        "content": "$2",
+        "example": "320"
+      }
+    }
+  },
+  "video_kind_file": {
+    "message": "Файл $type$",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "OPUS"
+      }
+    }
+  },
+  "video_kind_length": {
+    "message": "Файл $type$, $length$",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "TS"
+      },
+      "length": {
+        "content": "$2",
+        "example": "42 min 37 sec"
+      }
+    }
+  },
+  "video_length_hm": {
+    "message": "$hours$ ч $minutes$ мин",
+    "placeholders": {
+      "hours": {
+        "content": "$1",
+        "example": "1"
+      },
+      "minutes": {
+        "content": "$2",
+        "example": "05"
+      }
+    }
+  },
+  "video_length_ms": {
+    "message": "$minutes$ мин $seconds$ сек",
+    "placeholders": {
+      "minutes": {
+        "content": "$1",
+        "example": "42"
+      },
+      "seconds": {
+        "content": "$2",
+        "example": "37"
+      }
+    }
+  },
+  "video_length_s": {
+    "message": "$seconds$ сек",
+    "placeholders": {
+      "seconds": {
+        "content": "$1",
+        "example": "45"
+      }
+    }
   },
   "popup_send_to": {
     "message": "Изпращане на изтегляния до"
