@@ -29,11 +29,17 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.FastForward
 import androidx.compose.material.icons.rounded.Forward10
+import androidx.compose.material.icons.rounded.Forward30
+import androidx.compose.material.icons.rounded.Forward5
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PictureInPictureAlt
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Replay
 import androidx.compose.material.icons.rounded.Replay10
+import androidx.compose.material.icons.rounded.Replay30
+import androidx.compose.material.icons.rounded.Replay5
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.Subtitles
@@ -103,6 +109,8 @@ fun PlayerScreen(
     onRotate: () -> Turn,
 ) {
     val context = LocalContext.current
+    val prefs by context.graph.settings.flow.collectAsStateWithLifecycle()
+    val seekMs = PlayerPrefs.seekMs(prefs)
     var shown by remember { mutableStateOf(true) }
     var isPlaying by remember { mutableStateOf(false) }
     var buffering by remember { mutableStateOf(false) }
@@ -181,7 +189,8 @@ fun PlayerScreen(
             update = {
                 it.player = controller
                 it.resizeMode = Look.FITS[fit]
-                it.subtitleView?.setFractionalTextSize(Look.SUB_SIZES[subSize])
+                it.subtitleView?.setFractionalTextSize(PlayerPrefs.subtitleSize(Look.SUB_SIZES[subSize], prefs))
+                it.subtitleView?.setStyle(PlayerPrefs.captionStyle(prefs))
                 it.subtitleView?.setBottomPaddingFraction(Look.SUB_POSITIONS[subPos])
             },
             modifier = Modifier.fillMaxSize(),
@@ -206,6 +215,8 @@ fun PlayerScreen(
                 },
                 onFeedback = { gesture = it },
                 duration = duration,
+                swipes = prefs.playerGestures,
+                seekMs = seekMs,
             )
         }
         if (starting || buffering) {
@@ -312,6 +323,7 @@ fun PlayerScreen(
                 },
                 fitName = stringResource(Look.FIT_NAMES[(fit + 1) % Look.FITS.size]),
                 onFeedback = { gesture = it },
+                seekMs = seekMs,
                 held = turn.held,
                 onRotate = {
                     lastTouch = System.currentTimeMillis()
@@ -334,11 +346,18 @@ fun PlayerScreen(
 
 /** The gestures over the picture. */
 @Composable
-private fun Gestures(controller: MediaController?, onTap: () -> Unit, onFeedback: (String) -> Unit, duration: Long) {
+private fun Gestures(
+    controller: MediaController?,
+    onTap: () -> Unit,
+    onFeedback: (String) -> Unit,
+    duration: Long,
+    swipes: Boolean = true,
+    seekMs: Long = 10_000,
+) {
     val context = LocalContext.current
     val audio = remember { context.getSystemService(Context.AUDIO_SERVICE) as AudioManager }
-    val back10 = stringResource(R.string.player_back_10)
-    val fwd10 = stringResource(R.string.player_forward_10)
+    val back10 = stringResource(R.string.player_back_n, (seekMs / 1000).toInt())
+    val fwd10 = stringResource(R.string.player_forward_n, (seekMs / 1000).toInt())
     val brightnessWord = stringResource(R.string.player_brightness)
     val volumeWord = stringResource(R.string.player_volume)
     BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -351,18 +370,24 @@ private fun Gestures(controller: MediaController?, onTap: () -> Unit, onFeedback
         Box(
             Modifier
                 .fillMaxSize()
-                .pointerInput(controller) {
+                .pointerInput(controller, swipes, seekMs) {
+                    // Settings → Player → Gestures off: a tap shows the controls, nothing more.
+                    if (!swipes) {
+                        detectTapGestures(onTap = { onTap() })
+                        return@pointerInput
+                    }
                     detectTapGestures(
                         onTap = { onTap() },
                         onDoubleTap = { o ->
                             val c = controller ?: return@detectTapGestures
-                            val delta = if (o.x < width / 2) -10_000L else 10_000L
+                            val delta = if (o.x < width / 2) -seekMs else seekMs
                             c.seekTo((c.currentPosition + delta).coerceIn(0, c.duration.coerceAtLeast(0)))
                             onFeedback(if (delta < 0) back10 else fwd10)
                         },
                     )
                 }
-                .pointerInput(controller, duration) {
+                .pointerInput(controller, duration, swipes) {
+                    if (!swipes) return@pointerInput
                     detectDragGestures(
                         onDragStart = { o ->
                             mode = 0
@@ -442,9 +467,11 @@ private fun Controls(
     onFit: () -> Unit,
     fitName: String,
     onFeedback: (String) -> Unit,
+    seekMs: Long = 10_000,
     held: Boolean,
     onRotate: () -> Unit,
 ) {
+    val seconds = (seekMs / 1000).toInt()
     var remaining by remember { mutableStateOf(false) }
     Box(Modifier.fillMaxSize()) {
         // The top: back, the title, the menus.
@@ -464,9 +491,25 @@ private fun Controls(
         }
         // The middle: back 10 s, play or pause, forward 10 s.
         Row(Modifier.align(Alignment.Center), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(28.dp)) {
-            RoundButton(Icons.Rounded.Replay10, stringResource(R.string.player_back_10), 56) { onSkip(-10_000) }
+            RoundButton(
+                when (seconds) {
+                    5 -> Icons.Rounded.Replay5
+                    10 -> Icons.Rounded.Replay10
+                    30 -> Icons.Rounded.Replay30
+                    else -> Icons.Rounded.Replay
+                },
+                stringResource(R.string.player_back_n, seconds), 56,
+            ) { onSkip(-seekMs) }
             RoundButton(if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, stringResource(if (isPlaying) R.string.action_pause else R.string.action_play), 76, onPlayPause)
-            RoundButton(Icons.Rounded.Forward10, stringResource(R.string.player_forward_10), 56) { onSkip(10_000) }
+            RoundButton(
+                when (seconds) {
+                    5 -> Icons.Rounded.Forward5
+                    10 -> Icons.Rounded.Forward10
+                    30 -> Icons.Rounded.Forward30
+                    else -> Icons.Rounded.FastForward
+                },
+                stringResource(R.string.player_forward_n, seconds), 56,
+            ) { onSkip(seekMs) }
         }
         // The bottom: the seek bar, the times, the next episode.
         Column(
