@@ -170,6 +170,8 @@ pub struct App {
     /// Posts looked up with no window (a phone's share, a silent command line, a server's), then
     /// added whole (`poll_post_looks`).
     pub(super) post_looks: Vec<QuietPost>,
+    /// Videos shared with no title, their titles being looked up (video_titles.rs).
+    pub(super) title_waits: Vec<super::video_titles::TitleWait>,
     /// Posts being added, their folders read beside the window (#743, `poll_post_adds`).
     pub(super) post_adds: Vec<(
         crate::postdlg::PostAdd,
@@ -753,6 +755,7 @@ impl App {
             post_dlg: None,
             post_waiting: Default::default(),
             post_looks: Vec::new(),
+            title_waits: Vec::new(),
             post_adds: Vec::new(),
             torrent_dlg: None,
             torrent_waiting: Default::default(),
