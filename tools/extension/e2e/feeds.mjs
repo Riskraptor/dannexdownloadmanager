@@ -72,6 +72,7 @@ export async function feedVideos(t) {
   const openPost = OPEN_POST(t);
   const done = [];
   let again = 0;
+  let hidden = 0;
   // E2E_FEEDS_SHOT: a folder for a PR's pictures, from the LinkedIn sample: the app's window for
   // its first video, the button's answer for one nothing names.
   const shots = process.env.E2E_FEEDS_SHOT || "";
@@ -89,7 +90,13 @@ export async function feedVideos(t) {
         const e = v.getAttribute("data-expect");
         return e === "page" ? location.href : e === "none" ? (/^https?:/.test(v.currentSrc) ? v.currentSrc : null) : e.replaceAll("{origin}", location.origin); })()`);
       await sleep(150);
-      const v = await s.evaluate(`(() => { const r = ${VIDEOS}[${i}].getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom }; })()`);
+      let v = await s.evaluate(`(() => { const r = ${VIDEOS}[${i}].getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom }; })()`);
+      // Hidden by the browser (Brave's ad blocking hides the sample's promoted post once its lists
+      // are loaded): nothing to point at, so nothing to check.
+      if (v.r - v.l < 1 || v.b - v.t < 1) {
+        hidden += 1;
+        continue;
+      }
       let b = await buttonOver(s, v);
       if (!b) throw new Error(`${f}: no button over video ${i + 1}`);
       if (want) {
@@ -115,6 +122,14 @@ export async function feedVideos(t) {
           if (!got) {
             again += 1;
             await s.mouse(2, 2);
+            // A click that missed the button landed on the page: under a link (TikTok's grid), it
+            // went there. Back to the sample, the video in view again.
+            if ((await s.evaluate("location.href")) !== page) {
+              await s.navigate(page);
+              await s.evaluate(`${VIDEOS}[${i}].scrollIntoView({ block: "center", behavior: "instant" })`);
+              await sleep(150);
+              v = await s.evaluate(`(() => { const r = ${VIDEOS}[${i}].getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom }; })()`);
+            }
             b = await buttonOver(s, v);
             if (!b) throw new Error(`${f}: no button over video ${i + 1} again`);
           }
@@ -140,5 +155,5 @@ export async function feedVideos(t) {
     }
     done.push(`${f.replace(/\.html$/, "")} ${[posts && `${posts} named`, files && `${files} file`, told && `${told} told`].filter(Boolean).join("/")}`);
   }
-  return `each video's own address, its file, or "${openPost}": ${done.join(", ")}${again ? ` (${again} click(s) the button never took, made again)` : ""}`;
+  return `each video's own address, its file, or "${openPost}": ${done.join(", ")}${again ? ` (${again} click(s) the button never took, made again)` : ""}${hidden ? ` (${hidden} video(s) the browser hid)` : ""}`;
 }
