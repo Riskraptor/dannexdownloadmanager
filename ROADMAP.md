@@ -333,6 +333,11 @@ The first release.
   caught and downloaded as streams (they were offered as a **TS** file that never finished)
 - ✅ An address that answers with a video stream's playlist, added as a file, downloaded as the
   video
+- ✅ A stream with no qualities to choose from offered as TS and as MP4 (the same pieces, nothing
+  encoded again), named after the page's title with the video's length
+- ✅ Download all in the menu of DDM's button, on a page that played several videos
+- ✅ The button reads streams from servers that let any site read them (their length, their
+  qualities), and gives each of a page's players its own stream
 - ✅ Every kind of web player checked on DDM's own test server in Chrome, Brave and Firefox, an
   automated test ([Players checked](docs/players-checked.md))
 

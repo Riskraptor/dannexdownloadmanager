@@ -15,6 +15,22 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 - **A stream's address added as a file becomes a video:** an address that answers with a video
   stream's playlist (from Add URL, the clipboard or the browser) is downloaded as the video,
   in its best quality, instead of saving the playlist.
+- **One stream, as TS or as MP4:** a stream with no qualities to choose from is offered in the
+  menu of DDM's button both as the TS file it is and as an MP4 file (the same pieces put in an
+  MP4 once they are downloaded, nothing encoded again), each named after the page's title with
+  the video's length. A stream of one fMP4 quality is offered as the MP4 file it is, with its
+  length, rather than as a quality.
+- **Download all:** on a page that played several videos, the menu of DDM's button offers
+  **Download all N videos**. Each one is downloaded at once, without a window, named after the
+  page's title (the second and later ones numbered).
+- **Streams from servers that let any site read them:** the button read a stream's playlists in
+  the page with the page's cookies, which such a server refuses. It then knew neither the
+  video's length nor which playlists belong together, and counted each quality as a video of
+  its own. It now reads them as the page's player does.
+- **The right video of a page with several players:** the button over a player that plays from
+  the page's script is matched to its stream by the video's length; a stream's master playlist
+  and its quality's playlist are as long, so the page's first stream was taken instead. A player
+  that hasn't said its length yet shows the playlist's, and nothing is guessed ahead for it.
 - **Checked on our own test players:** every kind of web player (a file, HLS, HLS live, locked
   with a key, fMP4, DASH, players in frames and in hidden parts of a page, a service worker,
   addresses with no extension), each page's video on another site, in Chrome, Brave and
