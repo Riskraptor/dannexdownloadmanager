@@ -151,11 +151,8 @@ pub struct App {
     /// File Info and Add torrent: never one replacing another).
     /// A quality chosen in the browser's menu waits with its look-up (it opens as that choice,
     /// nothing looked up again).
-    pub(super) video_waiting: std::collections::VecDeque<(
-        String,
-        ipc::Command,
-        Option<Box<crate::videolookup::Picked>>,
-    )>,
+    pub(super) video_waiting:
+        std::collections::VecDeque<(String, ipc::Command, Option<Box<crate::videolookup::Pick>>)>,
     /// Download video closed this frame: the next waiting page opens after a frame without it.
     pub(super) video_closed: bool,
     /// Downloads a running queue started (until the person starts one again): no progress window

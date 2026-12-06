@@ -90,7 +90,7 @@ private val SORTS = listOf(
 @Composable
 fun SearchScreen(openResult: (String, String) -> Unit, openTorrent: (String, Boolean) -> Unit, openPair: () -> Unit) {
     val g = rememberGraph()
-    val vm: SearchViewModel = viewModel { SearchViewModel(g, createSavedStateHandle()) }
+    val vm: SearchViewModel = viewModel { SearchViewModel(GraphSearchLink(g), createSavedStateHandle()) }
     val ui by vm.ui.collectAsStateWithLifecycle()
     val computers by g.computers.list.collectAsStateWithLifecycle()
     val loaded by g.computers.loaded.collectAsStateWithLifecycle()

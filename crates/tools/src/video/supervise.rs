@@ -60,6 +60,8 @@ pub(super) const QUALITY: &str = "video:MDMQ %(format_id)s %(resolution)s";
 pub(super) struct Plan {
     pub(super) ours: Vec<String>,
     pub(super) choose: Vec<String>,
+    /// The same choice as DDM makes it on the page at hand ([`Pick`]), yt-dlp not asked.
+    pub(super) pick: Pick,
     pub(super) retry: Option<SubsRetry>,
     pub(super) expected: Option<u64>,
 }
@@ -195,9 +197,16 @@ impl Plan {
         if engine {
             ours.extend(["--fixup".into(), "force".into()]);
         }
+        let pick = Pick {
+            selector: selector_of(&choose).unwrap_or_default().to_owned(),
+            dir: dir.to_owned(),
+            stem: stem.to_owned(),
+            merge: ffmpeg.and_then(Path::parent).is_some(),
+        };
         Ok(Plan {
             ours,
             choose,
+            pick,
             retry,
             expected,
         })
@@ -287,7 +296,7 @@ pub(super) fn supervise(
             child,
             expected,
             retry,
-            &dead,
+            &mut dead,
             reroute,
             page.as_ref(),
             engine,
@@ -498,13 +507,16 @@ pub(super) fn attempt(
     child: &Child,
     expected: Option<u64>,
     retry: Option<&SubsRetry>,
-    dead: &std::collections::BTreeSet<String>,
+    dead: &mut std::collections::BTreeSet<String>,
     reroute: bool,
     preloaded: Option<&Preloaded>,
     engine: Option<&ByEngine>,
 ) -> Attempt {
     let failed = |error: String, rerouted: bool| Attempt::Failed { error, rerouted };
-    let page = match preloaded.and_then(|p| preloaded_page(p, progress)) {
+    let t = Instant::now();
+    let menu = preloaded.and_then(|p| preloaded_page(p, progress));
+    let from_menu = menu.is_some();
+    let page = match menu {
         Some(page) => Ok(page),
         // Stopped while waiting for it: nothing more to do.
         None if progress.lock().unwrap().state == State::Stopped => return Attempt::Stopped,
@@ -522,36 +534,52 @@ pub(super) fn attempt(
         }
         Err(e) => return failed(e, false),
     };
-    let changed = moved(&mut info, dead, reroute);
-    for (gone, alt) in &changed.swaps {
-        note(
-            progress,
-            format!("The server {gone} can't be reached; downloading from {alt}"),
-        );
+    tracing::info!(
+        "start time: video: page at hand in {} ms ({})",
+        t.elapsed().as_millis(),
+        if from_menu {
+            "the quality menu's look-up"
+        } else {
+            "looked up"
+        }
+    );
+    // With DDM's engine the servers are checked beside its first connections (`Watch`), not
+    // before them: a server that answers costs the start nothing.
+    let lazy = engine.is_some() && reroute && dead.is_empty();
+    let mut rerouted = false;
+    if !lazy {
+        let t = Instant::now();
+        let changed = moved(&mut info, dead, reroute);
+        if reroute {
+            tracing::info!(
+                "start time: video: media servers checked in {} ms",
+                t.elapsed().as_millis()
+            );
+        }
+        say_moved(progress, &changed);
+        rerouted = !changed.is_empty();
     }
-    if !changed.left_out.is_empty() {
-        note(
-            progress,
-            format!(
-                "Not served by the servers this computer can reach, so left out: {}",
-                changed.left_out.join(", ")
-            ),
-        );
-    }
-    let rerouted = !changed.is_empty();
-    let file = info_file();
-    if let Err(e) = std::fs::write(&file, info.to_string()) {
-        return failed(format!("Cannot write the video information: {e}"), rerouted);
-    }
-    let _cleanup = Remove(file.clone());
+    // Written only once yt-dlp is to read it.
+    let mut file = InfoFile::new();
     // DDM's engine downloads the streams (#769); yt-dlp then finds them in place.
     let mut by_engine = false;
     if let Some(e) = engine {
-        match e.fetch(exe, url, browser, &file, progress, dead, reroute) {
-            Engined::Ready => {
+        let selector = selector_of(ours).unwrap_or_default();
+        let (engined, moved_now) = e.fetch(
+            exe, url, browser, selector, &mut info, &mut file, progress, dead, reroute, lazy,
+        );
+        rerouted |= moved_now;
+        match engined {
+            Engined::Ready(ready) => {
+                let (chosen, plan) = *ready;
                 by_engine = true;
-                // The streams are in place: yt-dlp only joins and merges them now.
+                // The streams are in place: what is left is joining them.
                 progress.lock().unwrap().finishing = true;
+                if let Some(done) =
+                    finished(&chosen, &plan, ours, e.ffmpeg.as_deref(), &e.stop, progress)
+                {
+                    return done;
+                }
             }
             Engined::Helper(why) => {
                 note(
@@ -567,6 +595,10 @@ pub(super) fn attempt(
             Engined::Failed(error) => return failed(error, rerouted),
         }
     }
+    let file = match file.of(&info) {
+        Ok(f) => f,
+        Err(e) => return failed(e, rerouted),
+    };
     let mut meter = Meter::new(expected);
     // The streams are in place: what yt-dlp says of them isn't the download's progress.
     let meter = (!by_engine).then_some(&mut meter);
@@ -576,11 +608,18 @@ pub(super) fn attempt(
     let originals = translation_originals(ours, &info);
     let ours = with_originals(ours, &originals);
     let ours = ours.as_slice();
+    let t = Instant::now();
     let ran = match run(exe, ours, &file, progress, child, meter) {
         Ok(Some(r)) => r,
         Ok(None) => return Attempt::Stopped,
         Err(e) => return failed(e, rerouted),
     };
+    if by_engine {
+        tracing::info!(
+            "start time: video: the helper's run after the streams took {} ms",
+            t.elapsed().as_millis()
+        );
+    }
     let quality = ran.quality.clone();
     let video = match (&ran.status, ran.saved) {
         // `--ignore-errors` (subtitles asked) lets yt-dlp end well with no file: the file

@@ -3,8 +3,8 @@
 (() => {
   const parts = (globalThis.__ddmVideoParts = globalThis.__ddmVideoParts || {});
   parts.picks = (ctx) => {
-    const { closeMenu, flash, go, lang, listRow, listRows, live, more, note, openRow, picks, pill, qualities, relook, rows, run, send, shadow, t, tWith, tabList, tabs } = ctx;
-    const { LOOKUP_MS, appRows, audioName, firstWindow, followLookup, groupChoices, listPage, lookupAction, replyState, rowText } = parts.qualities;
+    const { closeMenu, flash, go, lang, listRow, listRows, live, more, note, openRow, picks, pill, qualities, relook, rows, run, send, shadow, t, tabList, tabs } = ctx;
+    const { LOOKUP_MS, appRows, bestTitle, firstWindow, followLookup, groupChoices, lengthText, listPage, lookupAction, replyState, rowKind, rowText, titleSays } = parts.qualities;
     // Still the lookup the menu is for: the menu open on the same video (the same element playing
     // the same thing) on the same page. Whatever answers a lookup after that is dropped.
     const current = (j) =>
@@ -72,6 +72,7 @@
       if (!current(j)) return;
       picks.setAttribute("aria-busy", "false");
       j.provisional = false;
+      j.ended = true;
       j.wanted = null;
       clearRows();
       said(text, detail);
@@ -96,22 +97,25 @@
       return useWindow(j);
     }
 
-    // The rows for these qualities (their numbers in the menu's list, `j.rows`), a row each: the
-    // quality's name and its size, as text. A row already there for the same quality (`key`) stays
-    // where it is and is only brought up to date (the app's list taking the page's place): the one
-    // under the pointer or with the keyboard's focus is never moved nor made anew.
+    // The rows for these qualities (their numbers in the menu's list, `j.rows`), a row each, as a
+    // download's file is told: the video's title (the app's once it found the video, else what the
+    // page says), what the row is (rowKind: "MP4 file, quality 1080p"; else the app's name for it)
+    // and its size, as text. A row already there for the same quality (`key`) stays where it is
+    // and is only brought up to date (the app's list taking the page's place): the one under the
+    // pointer or with the keyboard's focus is never moved nor made anew.
     function showRows(j, numbers) {
       const old = new Map([...rows.children].map((b) => [b.dataset.key, b]));
       // "joined" only where it tells one video from another: on YouTube nearly every quality's
       // picture and sound come apart, and a tag on every row said nothing (its tooltip stays).
       const videos = numbers.map((i) => j.rows[i]).filter((row) => !row.audio);
       const tagJoins = videos.some((row) => row.joins) && videos.some((row) => !row.joins);
+      const title = rowTitle(j);
+      const length = lengthText((j.page && j.page.duration) || j.asked.duration, t);
       const els = numbers.map((i) => {
         const row = j.rows[i];
         const text = rowText(row, lang);
         const size = text.size;
-        // Under the Audio tab, its rows don't each say "Audio only" again.
-        const name = (j.tab === "audio" && audioName(row, (type) => tWith("video_audio_original_short", type))) || text.name;
+        const name = rowKind(row, t, length) || text.name;
         let b = old.get(row.key);
         if (b) {
           old.delete(row.key);
@@ -126,7 +130,15 @@
         }
         b.dataset.row = String(i);
         b.dataset.key = row.key;
-        b.firstElementChild.textContent = name;
+        b.querySelector(".name").textContent = name;
+        let named = b.querySelector(".title");
+        if (title && !named) {
+          named = document.createElement("span");
+          named.className = "title";
+          b.prepend(named);
+        }
+        if (named && title) named.textContent = title;
+        else if (named) named.remove();
         // Its picture and its sound come apart: ffmpeg joins them (said on the row, and why in
         // its tooltip).
         let joins = b.querySelector(".joins");
@@ -134,7 +146,7 @@
           joins = document.createElement("span");
           joins.className = "joins";
           joins.textContent = t("video_joins");
-          b.firstElementChild.after(joins);
+          b.querySelector(".name").after(joins);
         } else if (!(row.joins && tagJoins) && joins) {
           joins.remove();
         }
@@ -220,10 +232,19 @@
       return steady;
     }
 
+    // What a row's file is named after: the video's title as the app found it, else as the page's
+    // player names it, else the page's (titleSays: one that only names its site, a bare number, a
+    // stream's word, says nothing of the video); none when none names it.
+    function rowTitle(j) {
+      const all = [j.title, j.pageTitle, j.asked && j.asked.title];
+      return all.some((x) => titleSays(x, location.hostname)) ? bestTitle(all, location.hostname) : "";
+    }
+
     // The page's own qualities (pageChoices), shown at once while the app looks, a line moving along
-    // the menu's top edge: a row picked meanwhile waits for the app's list (wantRow).
+    // the menu's top edge: a row picked meanwhile goes by what it is to an app that takes one so
+    // (sendWant), else waits for the app's list (wantRow).
     function offerPage(j, list) {
-      if (!current(j) || !list.length || j.count) return;
+      if (!current(j) || !list.length || j.count || j.ended) return;
       j.provisional = true;
       picks.classList.add("refining");
       // The message goes first: the rows take its place where applyRows measures them.
@@ -260,8 +281,9 @@
       if (!was && focusHere()) (rows.firstElementChild || openRow).focus();
     }
 
-    // A row of the page's own list picked while the app looks: it waits, marked, for the app's list
-    // (offer); another row picked meanwhile takes its place.
+    // A row of the page's own list picked before the app's first answer said it takes one by what
+    // it is: sent then (sendWanted); else it waits, marked, for the app's list (offer). Another row
+    // picked meanwhile takes its place.
     function wantRow(j, key) {
       j.wanted = key;
       for (const b of rows.children) {
@@ -302,14 +324,41 @@
     }
 
     // A row picked (its number in the menu's list): a quality of the app's list is sent; one of the
-    // page's own list waits for the app's (wantRow).
+    // page's own list goes at once by what it is to an app that takes one so (sendWant), else waits
+    // for the app's (wantRow).
     function pick(j, n) {
       if (!current(j) || j.picked || Date.now() < j.armed) return;
       const row = j.rows && j.rows[n];
       if (!row) return;
       if (Number.isInteger(row.file)) return sendFile(j, row.file);
-      if (row.choice < 0) return wantRow(j, row.key);
+      if (row.choice < 0) return j.early && j.token ? sendWant(j, row.key) : wantRow(j, row.key);
       return sendPick(j, row.choice);
+    }
+
+    // The app's first answer came, saying it takes a choice by what it is: the row picked while it
+    // was asked goes now.
+    function sendWanted(j) {
+      if (j.wanted && j.early && j.token) sendWant(j, j.wanted);
+    }
+
+    // A row of the page's own list, sent by what it is (the app's key for it) while the app still
+    // looks: the app opens its download at once and takes its own choice of that kind when its
+    // look-up ends. Only the token and the key go.
+    async function sendWant(j, key) {
+      if (!current(j) || j.picked || !j.token || !/^[\w-]{1,24}$/.test(key)) return;
+      j.picked = true;
+      j.wanted = null;
+      closeMenu();
+      ctx.busy = true;
+      try {
+        const s = replyState(await send({ type: "video-pick", token: j.token, want: key }));
+        if (!s) return;
+        const a = lookupAction(s, t, true);
+        if (a.act === "flash") return flash(a.kind, a.text);
+        return await useWindow(j);
+      } finally {
+        ctx.busy = false;
+      }
     }
 
     // A file the page played, picked: the app downloads it as a file (its Download File Info),
@@ -434,6 +483,7 @@
       said,
       applyRows,
       offerPage,
+      sendWanted,
       follow,
       dropLookup,
       useWindow,

@@ -2,11 +2,8 @@
 
 package ke.co.kavangi.dannex.player
 
-import android.app.Activity
 import android.content.Context
 import android.content.Intent
-import android.content.pm.ActivityInfo
-import android.content.res.Configuration
 import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Row
@@ -14,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AspectRatio
+import androidx.compose.material.icons.rounded.ScreenLockRotation
 import androidx.compose.material.icons.rounded.ScreenRotation
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -67,21 +65,22 @@ fun openElsewhere(context: Context, uri: Uri, name: String) {
     runCatching { context.startActivity(chooser) }
 }
 
-/** Portrait to landscape and back, then held there (the phone's rotation lock is left alone). */
-fun rotate(activity: Activity) {
-    val landscape = activity.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
-    activity.requestedOrientation = if (landscape) ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT else ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
-}
-
-/** The small buttons beside the clock: the picture's size, and rotation. */
+/**
+ * The small buttons beside the clock: the picture's size, and rotation. Rotation shows whether
+ * the player holds a turn ([held]: a locked screen, tapped to turn with the phone again).
+ */
 @Composable
-fun PlayerTools(fit: Int, onFit: () -> Unit, onRotate: () -> Unit) {
+fun PlayerTools(fit: Int, onFit: () -> Unit, held: Boolean, onRotate: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = onFit, modifier = Modifier.clip(CircleShape)) {
             Icon(Icons.Rounded.AspectRatio, contentDescription = stringResource(R.string.player_aspect) + ": " + stringResource(Look.FIT_NAMES[fit]), tint = Color.White)
         }
         IconButton(onClick = onRotate, modifier = Modifier.clip(CircleShape)) {
-            Icon(Icons.Rounded.ScreenRotation, contentDescription = stringResource(R.string.player_rotate), tint = Color.White)
+            Icon(
+                if (held) Icons.Rounded.ScreenLockRotation else Icons.Rounded.ScreenRotation,
+                contentDescription = stringResource(if (held) R.string.player_rotate_follow else R.string.player_rotate),
+                tint = Color.White,
+            )
         }
     }
 }

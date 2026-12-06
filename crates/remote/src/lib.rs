@@ -44,6 +44,7 @@ pub mod looks;
 pub mod pairing;
 pub mod reach;
 pub mod receiving;
+mod searches;
 pub mod sent;
 pub mod share;
 pub mod tls;
@@ -137,6 +138,8 @@ struct Inner {
     history: Mutex<history::History>,
     /// The posts the paired devices shared, being looked up or found ([`looks`]).
     looks: Mutex<looks::Looks>,
+    /// Each paired device's torrent searches, one at a time with the app, the newest first.
+    searches: searches::Lanes,
     /// The devices listening to `/api/events` now (their app is open), and how many streams.
     listening: Mutex<std::collections::HashMap<String, usize>>,
     /// What the devices listening to `/api/events` hear, and whether the list is watched for
@@ -207,6 +210,7 @@ impl Remote {
                 asks: Mutex::default(),
                 history: Mutex::new(history),
                 looks: Mutex::default(),
+                searches: searches::Lanes::default(),
                 listening: Mutex::default(),
                 events: events::channel(),
                 list_watch: Mutex::new(false),

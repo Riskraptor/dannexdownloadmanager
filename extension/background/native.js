@@ -41,6 +41,12 @@ async function native(message, ms = HOST_WAIT) {
     const target = await remoteTarget();
     if (target) return remoteSend(target, message);
   }
+  // Firefox for Android: no DDM on the phone to ask; said (the toolbar button, the status page),
+  // never tried. The button over videos stays hidden (its question gets no yes).
+  if (await ANDROID) {
+    await noteStatus("android");
+    return { ok: false, why: "android" };
+  }
   const app = await APP_NAME;
   const brands = app ? [...BRANDS, app] : BRANDS;
   const sent = { ...message, userAgent: navigator.userAgent, brands, v: VERSION };

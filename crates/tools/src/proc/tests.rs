@@ -34,6 +34,57 @@ fn the_browsers_context_for_ytdlp() {
     assert!(none.0.is_empty() && none.1.is_none());
 }
 
+/// Options → Sites Logins by cookies: a run the browser passed no cookies to (a pasted address)
+/// gets the person's own for its site, in a private cookie file DDM writes (never on the command
+/// line) and removes once the run is done; another site's never; the browser's own win when it
+/// passed some. Their store (Cookies for video sites) isn't read then either.
+#[test]
+fn the_persons_own_cookies_go_in_a_file_for_their_site_only() {
+    use mdm_engine::cookies::{Jar, from_header, parse_netscape};
+    let mut all = parse_netscape(
+        ".own-cookies.test\tTRUE\t/\tTRUE\t0\tsid\tmine-123\n\
+         .own-cookies.test\tTRUE\t/\tFALSE\t1000\told\texpired\n",
+    );
+    all.extend(from_header("elsewhere-own.test", "theirs=1"));
+    let jar = std::sync::Arc::new(Jar::new(all));
+    // A site no other test asks: the shared setting changes nothing elsewhere.
+    set_site_cookies(Some(jar.clone()));
+    let (args, file) = FromBrowser::default()
+        .args("https://www.own-cookies.test/watch?v=1")
+        .unwrap();
+    assert_eq!(args[0], "--cookies");
+    assert!(
+        !args.iter().any(|a| a.contains("mine-123")),
+        "no cookie on the command line"
+    );
+    let file = file.expect("a cookie file");
+    let text = std::fs::read_to_string(&file.0).unwrap();
+    assert_eq!(
+        text,
+        "# Netscape HTTP Cookie File\n.own-cookies.test\tTRUE\t/\tTRUE\t0\tsid\tmine-123\n"
+    );
+    assert!(with_cookies(&args, None));
+    assert!(browser_cookie_args(&args, BrowserCookies::new("firefox", "").as_ref()).is_empty());
+    let path = file.0.clone();
+    drop(file);
+    assert!(!path.exists(), "removed once done");
+    // Another site: nothing.
+    let other = FromBrowser::default()
+        .args("https://example.org/v")
+        .unwrap();
+    assert!(other.1.is_none());
+    // The browser's own cookies win.
+    let b = FromBrowser {
+        cookies: Some("sid=browser".into()),
+        ..Default::default()
+    };
+    let (_, file) = b.args("https://www.own-cookies.test/watch?v=1").unwrap();
+    let text = std::fs::read_to_string(&file.unwrap().0).unwrap();
+    assert!(text.contains("sid\tbrowser") && !text.contains("mine-123"));
+    assert_eq!(own_cookies("https://www.own-cookies.test/", None), None);
+    set_site_cookies(None);
+}
+
 /// #229: the button over a YouTube video sends the watch page (its player plays a blob:, and
 /// a video's own requests aren't a manifest) with the cookies the browser has for that page:
 /// youtube.com's sign-in, `__Secure-` ones included. An older extension sends them as a

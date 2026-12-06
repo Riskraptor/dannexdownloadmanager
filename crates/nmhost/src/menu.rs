@@ -179,6 +179,13 @@ pub(super) fn menu_command(
                 video_pick: Some(mdm_ipc::VideoPick {
                     token: token(&p.token).ok_or(lookup::USE_WINDOW)?,
                     choice: p.choice,
+                    // A key of the app's kind only (letters, digits, `-`, `_`), else none: the
+                    // choice's place then, as before.
+                    want: p.want.clone().filter(|w| {
+                        (1..=24).contains(&w.len())
+                            && w.bytes()
+                                .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
+                    }),
                     store_id: store(&p.store_id),
                 }),
                 // The stream's keys and playlists as its page got them, asked while the choice

@@ -61,6 +61,10 @@ pub async fn probe(
     }
     let client = mdm_engine::http_client(&opts, &url).map_err(|e| e.to_string())?;
     headers.insert(header::RANGE, HeaderValue::from_static("bytes=0-0"));
+    // The person's own cookies for its site (Options -> Sites Logins), beside the browser's.
+    if let Some(jar) = &opts.cookies {
+        jar.attach(&mut headers, &url);
+    }
     if let Ok(agent) = HeaderValue::from_str(&opts.user_agent) {
         headers.insert(header::USER_AGENT, agent);
     }

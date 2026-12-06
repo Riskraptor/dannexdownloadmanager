@@ -105,6 +105,88 @@ async fn a_paired_device_reaches_it_directly() {
     ddm.close().await;
 }
 
+/// What a phone hands iroh decides how it gets through. Told the DDM's whole address (its relay
+/// and its direct addresses, as `/api/reach` gives them) it goes straight there from the first
+/// packet; told the NodeId and relay only (what n0's address lookup holds, relay only), it starts
+/// through the relay and goes direct once a hole is punched; told the NodeId alone (the lookup
+/// can't be reached), it can't find the DDM at all. Timings are printed (`--nocapture`).
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_device_told_the_whole_address_goes_direct_from_the_start() {
+    use std::time::Instant;
+    let (map, url, _server) = mdm_reach::iroh::test_utils::run_relay_server()
+        .await
+        .unwrap();
+    let phone_key = SecretKey::generate();
+    let phone_id = mdm_reach::node_id(&phone_key.public());
+    let (ddm, _heard) = ddm(
+        config(Relays::Map(map.clone()), true),
+        vec![phone_id.clone()],
+    )
+    .await;
+    assert!(ddm.online(Duration::from_secs(10)).await);
+    let mut whole = ddm.addr();
+    for _ in 0..100 {
+        if whole.ip_addrs().next().is_some() {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(50)).await;
+        whole = ddm.addr();
+    }
+    let id = whole.id;
+    // Each way on a phone endpoint of its own (nothing learnt from the one before).
+    let dial = async |to: mdm_reach::iroh::EndpointAddr| {
+        let phone = mdm_reach::client(phone_key.clone(), &config(Relays::Map(map.clone()), true))
+            .await
+            .unwrap();
+        let since = Instant::now();
+        let r = tokio::time::timeout(Duration::from_secs(10), mdm_reach::open(&phone, to)).await;
+        let Ok(Ok((conn, _))) = r else {
+            phone.close().await;
+            return (None, None, String::new());
+        };
+        let connected = since.elapsed();
+        let first = mdm_reach::path_of(&conn);
+        let mut direct = None;
+        while since.elapsed() < Duration::from_secs(15) {
+            if mdm_reach::relayed_now(&conn) == Some(false) {
+                direct = Some(since.elapsed());
+                break;
+            }
+            tokio::time::sleep(Duration::from_millis(5)).await;
+        }
+        conn.close(0u32.into(), b"done");
+        phone.close().await;
+        (Some(connected), direct, first)
+    };
+    let ms = |d: Option<Duration>| d.map_or("never".into(), |d| format!("{} ms", d.as_millis()));
+    let relay_only = mdm_reach::iroh::EndpointAddr::new(id).with_relay_url(url.clone());
+    let (c1, d1, p1) = dial(relay_only).await;
+    let (c2, d2, _) = dial(mdm_reach::iroh::EndpointAddr::new(id)).await;
+    let (c3, d3, p3) = dial(whole).await;
+    println!(
+        "NodeId and relay (the lookup's): connected {}, first path {p1}, direct after {}",
+        ms(c1),
+        ms(d1)
+    );
+    println!(
+        "NodeId alone (no lookup):         connected {}, direct after {}",
+        ms(c2),
+        ms(d2)
+    );
+    println!(
+        "the whole address (/api/reach):   connected {}, first path {p3}, direct after {}",
+        ms(c3),
+        ms(d3)
+    );
+    assert!(c1.is_some() && p1.starts_with("relayed"), "{p1}");
+    assert!(c2.is_none(), "nothing to dial without the lookup");
+    assert!(
+        p3.starts_with("direct"),
+        "direct from the first packet: {p3}"
+    );
+    ddm.close().await;
+}
+
 /// A device that isn't paired (another key) is closed after the handshake: no stream is served.
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn an_unpaired_device_is_refused_before_any_stream() {

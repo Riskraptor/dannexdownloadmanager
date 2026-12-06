@@ -37,3 +37,13 @@ const APP_NAME = ext.runtime.getBrowserInfo
   : Promise.resolve(null);
 
 const t = (key, ...subs) => ext.i18n.getMessage(key, subs) || key;
+
+// Firefox for Android: Dannex Download Manager runs on Windows, Linux and macOS, so there is no
+// DDM on the phone to hand downloads to (nor native messaging to reach one). The extension says
+// so, points to Dannex for Android, and asks no host (`native`); another DDM chosen in its
+// options (#157) still gets downloads.
+const ANDROID_PAGE = "https://dannex.kavangi.co.ke/android.html";
+const ANDROID = Promise.resolve(ext.runtime.getPlatformInfo ? ext.runtime.getPlatformInfo() : null).then(
+  (info) => Boolean(info && info.os === "android"),
+  () => false,
+);

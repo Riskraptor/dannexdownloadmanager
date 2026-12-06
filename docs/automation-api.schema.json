@@ -1645,6 +1645,13 @@
           },
           "type": "array"
         },
+        "early": {
+          "description": "`pending` and `ready`: a choice may be sent by what it is ([`crate::VideoPick::want`])\nbefore the look-up has listed its own, and DDM opens its download at once. Absent from\nan app older than the field, which takes a choice only by its place in `choices`.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
         "merge": {
           "description": "`pending` and `ready`: whether the qualities that need merging are offered (the joining\nhelper is there), so the menu can show the list it reads from the page itself as DDM will offer it,\nbefore DDM's comes. Absent from an app older than the field.",
           "type": [
@@ -1710,6 +1717,13 @@
           "default": "",
           "description": "The look-up's token.",
           "type": "string"
+        },
+        "want": {
+          "description": "A quality picked by what it is, from the rows the page itself named while the look-up\nstill ran: DDM's key for it ([`api::VideoChoice::key`]: `v1080`, `audio`, `mp3-320`).\nDDM opens the download at once and takes its own choice of that kind when the look-up\nends; once it has, the key wins over `choice`. Sent only to an app whose answer said it\ntakes one ([`api::VideoLookupAnswer::early`]).",
+          "type": [
+            "string",
+            "null"
+          ]
         }
       },
       "type": "object"

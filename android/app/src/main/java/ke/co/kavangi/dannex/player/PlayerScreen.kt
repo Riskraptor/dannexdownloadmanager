@@ -99,6 +99,8 @@ fun PlayerScreen(
     onNext: () -> Unit,
     nextName: String?,
     enterPip: () -> Unit,
+    turn: Turn,
+    onRotate: () -> Turn,
 ) {
     val context = LocalContext.current
     var shown by remember { mutableStateOf(true) }
@@ -119,6 +121,9 @@ fun PlayerScreen(
     var retries by remember(playing) { mutableIntStateOf(0) }
     // Ready once since this file was opened: until then it is starting (the comet goes round).
     var everReady by remember(playing) { mutableStateOf(false) }
+    val heldLandscape = stringResource(R.string.player_held_landscape)
+    val heldPortrait = stringResource(R.string.player_held_portrait)
+    val followsPhone = stringResource(R.string.player_follows_phone)
 
     DisposableEffect(controller) {
         val c = controller ?: return@DisposableEffect onDispose { }
@@ -307,9 +312,14 @@ fun PlayerScreen(
                 },
                 fitName = stringResource(Look.FIT_NAMES[(fit + 1) % Look.FITS.size]),
                 onFeedback = { gesture = it },
+                held = turn.held,
                 onRotate = {
                     lastTouch = System.currentTimeMillis()
-                    (context as? android.app.Activity)?.let(::rotate)
+                    gesture = when (onRotate()) {
+                        Turn.LANDSCAPE -> heldLandscape
+                        Turn.PORTRAIT -> heldPortrait
+                        Turn.FOLLOW -> followsPhone
+                    }
                 },
             )
         }
@@ -432,6 +442,7 @@ private fun Controls(
     onFit: () -> Unit,
     fitName: String,
     onFeedback: (String) -> Unit,
+    held: Boolean,
     onRotate: () -> Unit,
 ) {
     var remaining by remember { mutableStateOf(false) }
@@ -493,6 +504,7 @@ private fun Controls(
                             onFit()
                             onFeedback(fitName)
                         },
+                        held = held,
                         onRotate = onRotate,
                     )
                 }

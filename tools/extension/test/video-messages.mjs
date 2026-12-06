@@ -147,9 +147,10 @@ import { partText, DEFAULT_TYPES, fakeApi, served, fetched, load, settle, native
     assert.equal(calls.filter((c) => c[0] === "dnr").length, rules, "the rule for PDFs and music untouched");
     assert.equal(store.status.videoLookup, true, "still able");
   }
-  // The page's own word on the qualities goes back with the lookup's first answer (`page`): on
-  // YouTube what its player says (playingAt, asked for the formats too, in the same call that
-  // names the video), else the stream the tab loaded; nothing when it says nothing usable.
+  // The page's own word on the qualities is answered on its own (`video-page`), never with the
+  // lookup nor after it: on YouTube what its player says (playingAt, asked for the formats),
+  // else the stream the tab loaded; nothing when it says nothing usable. The lookup asks the
+  // player only what it plays.
   {
     const player = JSON.parse(readFileSync(new URL("../fixtures/youtube-player.json", import.meta.url), "utf8"));
     const pending = { state: "pending", token: "t1", merge: true };
@@ -164,11 +165,24 @@ import { partText, DEFAULT_TYPES, fakeApi, served, fetched, load, settle, native
     load(api, false);
     await settle();
     const r = await ask(listeners, { type: "video-lookup", url: "https://www.youtube.com/watch?v=aqz-KE-bpKQ", title: "Big Buck Bunny", at: { x: 10, y: 10 } }, yt);
-    assert.deepEqual(r.lookup, pending);
-    assert.equal(r.page.duration, 635);
-    assert.equal(r.page.formats.length, 41);
-    assert.deepEqual(asked, [[10, 10, true, false]], "one call: the video and its formats");
+    assert.deepEqual(r, { lookup: pending }, "the lookup's answer alone");
+    assert.deepEqual(asked, [[10, 10, false, false]], "the lookup: what the player plays, not its formats");
     assert.equal(natives(calls).find((x) => x.videoLookup).videoLookup.page, "https://www.youtube.com/watch?v=aqz-KE-bpKQ");
+    const sent = natives(calls).length;
+    const p = await ask(listeners, { type: "video-page", url: "https://www.youtube.com/watch?v=aqz-KE-bpKQ", title: "Big Buck Bunny - YouTube", at: { x: 10, y: 10 } }, yt);
+    assert.equal(p.page.duration, 635);
+    assert.equal(p.page.formats.length, 41);
+    assert.equal(p.merge, true, "as DDM said");
+    assert.ok(Number.isFinite(p.took), "how long it took");
+    assert.deepEqual(asked.at(-1), [10, 10, true, false], "the page's rows: one call, the video and its formats");
+    assert.equal(natives(calls).length, sent, "the page's rows: nothing goes to the app");
+    // The player's own title names the video (not the page's, "… - YouTube" or a feed's).
+    api.scripting.executeScript = async (q) => (q.func && q.func.name === "playingAt" ? [{ result: { id: "aqz-KE-bpKQ", main: true, page: { ...player, title: "Big Buck Bunny 60fps 4K" } } }] : exec(q));
+    assert.equal((await ask(listeners, { type: "video-page", url: "https://www.youtube.com/watch?v=aqz-KE-bpKQ", at: { x: 10, y: 10 } }, yt)).title, "Big Buck Bunny 60fps 4K");
+    api.scripting.executeScript = async (q) => {
+      if (q.func && q.func.name === "playingAt") asked.push(JSON.parse(JSON.stringify(q.args)));
+      return exec(q);
+    };
     // The window's click asks the video alone.
     await ask(listeners, { type: "video", url: "https://www.youtube.com/watch?v=aqz-KE-bpKQ", at: { x: 1, y: 2 } }, yt);
     assert.deepEqual(asked.at(-1), [1, 2, false, false]);
@@ -191,8 +205,9 @@ import { partText, DEFAULT_TYPES, fakeApi, served, fetched, load, settle, native
       const { api, calls, listeners } = fakeApi({ firefox: false, rules: { videoLookup: true }, playing: { id: "aqz-KE-bpKQ", main, page: player }, lookup: () => ({ ok: true, lookup: pending }) });
       load(api, false);
       await settle();
-      const r = await ask(listeners, { type: "video-lookup", url: "https://www.youtube.com/watch?v=NEXTvideo01", at: { x: 10, y: 10 } }, tab("https://www.youtube.com/watch?v=NEXTvideo01&list=PLx"));
+      await ask(listeners, { type: "video-lookup", url: "https://www.youtube.com/watch?v=NEXTvideo01", at: { x: 10, y: 10 } }, tab("https://www.youtube.com/watch?v=NEXTvideo01&list=PLx"));
       assert.equal(natives(calls).find((x) => x.videoLookup).videoLookup.page, want, main ? "the main player lagging" : "a preview");
+      const r = await ask(listeners, { type: "video-page", url: "https://www.youtube.com/watch?v=NEXTvideo01", at: { x: 10, y: 10 } }, tab("https://www.youtube.com/watch?v=NEXTvideo01&list=PLx"));
       assert.equal(Boolean(r.page), !main, main ? "not the other video's formats" : "the preview's own");
       await ask(listeners, { type: "video", url: "https://www.youtube.com/watch?v=NEXTvideo01", at: { x: 1, y: 1 } }, tab("https://www.youtube.com/shorts/NEXTvideo01"));
       assert.equal(natives(calls).filter((x) => x.video).at(-1).url, want, "a Short's own address too");
@@ -255,8 +270,9 @@ import { partText, DEFAULT_TYPES, fakeApi, served, fetched, load, settle, native
     load(api, false);
     await settle();
     const yt = { id: "ours", url: "https://www.youtube.com/watch?v=aqz-KE-bpKQ", frameId: 0, tab: { id: 7, url: "https://www.youtube.com/watch?v=aqz-KE-bpKQ" } };
-    const r = await ask(listeners, { type: "video-lookup", at: { x: 1, y: 1 } }, yt);
-    assert.deepEqual(r, { lookup: { state: "pending", token: "t1" } });
+    const r = await ask(listeners, { type: "video-page", at: { x: 1, y: 1 } }, yt);
+    assert.equal(r.page, undefined);
+    assert.ok(Number.isFinite(r.took));
   }
   {
     // A stream the tab loaded: its master playlist read again (as the tab's player loaded it), its
@@ -266,11 +282,15 @@ import { partText, DEFAULT_TYPES, fakeApi, served, fetched, load, settle, native
     const { api, listeners } = fakeApi({ firefox: false, rules: { videoLookup: true }, lookup: () => ({ ok: true, lookup: { state: "pending", token: "t1", merge: false } }) });
     load(api, false);
     await settle();
-    const r = await ask(listeners, { type: "video-lookup", src, title: "A film", url: "https://news.test/story", duration: 600, at: { x: 1, y: 1 } }, sender);
+    const r = await ask(listeners, { type: "video-page", src, title: "A film", url: "https://news.test/story", duration: 600, at: { x: 1, y: 1 } }, sender);
     assert.deepEqual(r.page.formats.map((f) => [f.height, f.size]), [[720, 187500000], [360, 60000000]]);
+    assert.equal(r.title, "A film", "the page's title names it");
+    // DDM said it joins nothing (no ffmpeg): the page's rows say so from then on.
+    await ask(listeners, { type: "video-lookup", src, title: "A film", url: "https://news.test/story", duration: 600, at: { x: 1, y: 1 } }, sender);
+    assert.equal((await ask(listeners, { type: "video-page", src, url: "https://news.test/story", duration: 600, at: { x: 1, y: 1 } }, sender)).merge, false);
     // A file, not a stream: nothing read.
     const before = fetched.length;
-    const f = await ask(listeners, { type: "video-lookup", src: "https://cdn.test/v/clip.mp4", url: "https://news.test/story", at: { x: 1, y: 1 } }, sender);
+    const f = await ask(listeners, { type: "video-page", src: "https://cdn.test/v/clip.mp4", url: "https://news.test/story", at: { x: 1, y: 1 } }, sender);
     assert.equal(f.page, undefined);
     assert.equal(fetched.length, before);
     delete served[src];
@@ -290,29 +310,42 @@ import { partText, DEFAULT_TYPES, fakeApi, served, fetched, load, settle, native
     const r = await ask(listeners, { type: "video-lookup", prefetch: true, src: "https://cdn.test/v/a.mp4", url: tab.url, at: { x: 1, y: 1 } }, from);
     assert.equal(r.lookup.token, "t1");
     assert.equal(natives(calls).filter((x) => x.videoLookup).at(-1).videoLookup.prefetch, true);
-    // The same video again: no call off. Another: the first called off.
-    await ask(listeners, { type: "video-lookup", prefetch: true, src: "https://cdn.test/v/a.mp4", url: tab.url, at: { x: 1, y: 1 } }, from);
+    // The same video again: the same lookup (kept for it: no second one asked), no call off.
+    // Another: the first called off.
+    const lookups = natives(calls).filter((x) => x.videoLookup).length;
+    const again = await ask(listeners, { type: "video-lookup", prefetch: true, src: "https://cdn.test/v/a.mp4", url: tab.url, at: { x: 1, y: 1 } }, from);
+    assert.deepEqual(again, { lookup: { state: "pending", token: "t1" }, kept: true });
+    assert.equal(natives(calls).filter((x) => x.videoLookup).length, lookups, "no second lookup of the same video");
     assert.deepEqual(cancels(), []);
     await ask(listeners, { type: "video-lookup", prefetch: true, src: "https://cdn.test/v/b.mp4", url: tab.url, at: { x: 1, y: 1 } }, from);
-    assert.deepEqual(cancels(), ["t2"], "the one before, for another video");
+    assert.deepEqual(cancels(), ["t1"], "the one before, for another video");
+    // Called off: not kept (asked again, it is a new lookup).
+    await ask(listeners, { type: "video-lookup", src: "https://cdn.test/v/a.mp4", url: tab.url, at: { x: 1, y: 1 } }, from);
+    assert.equal(natives(calls).filter((x) => x.videoLookup).length, lookups + 2);
     // A fragment of the same page: kept; another page: called off.
     listeners.tabUpdated(5, { url: "https://news.test/story#comments" }, tab);
     await settle();
-    assert.deepEqual(cancels(), ["t2"]);
+    assert.deepEqual(cancels(), ["t1"]);
     listeners.tabUpdated(5, { url: "https://news.test/other" }, tab);
     await settle();
-    assert.deepEqual(cancels(), ["t2", "t3"]);
+    assert.deepEqual(cancels(), ["t1", "t2"]);
     // The tab closed.
     await ask(listeners, { type: "video-lookup", prefetch: true, src: "https://cdn.test/v/c.mp4", url: tab.url, at: { x: 1, y: 1 } }, from);
     listeners.tabRemoved(5);
     await settle();
-    assert.deepEqual(cancels(), ["t2", "t3", "t4"]);
+    assert.deepEqual(cancels(), ["t1", "t2", "t4"]);
     // A click follows it: the click's.
     await ask(listeners, { type: "video-lookup", prefetch: true, src: "https://cdn.test/v/d.mp4", url: tab.url, at: { x: 1, y: 1 } }, from);
     await ask(listeners, { type: "video-poll", token: "t5" }, from);
     listeners.tabUpdated(5, { url: "https://news.test/other" }, tab);
     await settle();
-    assert.deepEqual(cancels(), ["t2", "t3", "t4"], "never the click's");
+    assert.deepEqual(cancels(), ["t1", "t2", "t4"], "never the click's");
+    // Over (the app forgot it): not kept; picked from: not kept either (the app forgets it then).
+    const d = await ask(listeners, { type: "video-lookup", src: "https://cdn.test/v/d.mp4", url: tab.url, at: { x: 1, y: 1 } }, from);
+    assert.equal(d.lookup.token, "t6", "a lookup that ended is looked up anew");
+    assert.equal((await ask(listeners, { type: "video-lookup", src: "https://cdn.test/v/d.mp4", url: tab.url, at: { x: 1, y: 1 } }, from)).kept, true);
+    await ask(listeners, { type: "video-pick", token: "t6", choice: 0 }, from);
+    assert.equal((await ask(listeners, { type: "video-lookup", src: "https://cdn.test/v/d.mp4", url: tab.url, at: { x: 1, y: 1 } }, from)).lookup.token, "t7");
     // video.js calls one off: the token alone goes.
     assert.deepEqual(await ask(listeners, { type: "video-cancel", token: "t9" }, from), { ok: true });
     assert.deepEqual(natives(calls).filter((x) => x.videoCancel).at(-1), { videoCancel: { token: "t9" }, userAgent: "UA", brands: natives(calls).at(-1).brands, v: "0.2.5" });

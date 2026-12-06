@@ -61,6 +61,8 @@ data class Settings(
     val pictureInPicture: Boolean = true,
     val resumePlayback: Boolean = true,
     val autoNextEpisode: Boolean = true,
+    /** A wide video turns the player to landscape once (off: the player turns with the phone only). */
+    val wideLandscape: Boolean = false,
     /** Torrents may use mobile data (off: they wait for Wi-Fi, and listen on no port meanwhile). */
     val torrentMobileData: Boolean = false,
     /** KB/s; 0: no limit. */
@@ -120,6 +122,7 @@ class SettingsStore(private val context: Context, scope: CoroutineScope) {
         val pip = booleanPreferencesKey("pip")
         val resume = booleanPreferencesKey("resume_playback")
         val autoNext = booleanPreferencesKey("auto_next")
+        val wideLandscape = booleanPreferencesKey("wide_landscape")
         val torrentMobile = booleanPreferencesKey("torrent_mobile_data")
         val torrentUpload = intPreferencesKey("torrent_upload_limit")
         val torrentSeed = booleanPreferencesKey("torrent_seed")
@@ -155,6 +158,7 @@ class SettingsStore(private val context: Context, scope: CoroutineScope) {
         pictureInPicture = p[K.pip] ?: true,
         resumePlayback = p[K.resume] ?: true,
         autoNextEpisode = p[K.autoNext] ?: true,
+        wideLandscape = p[K.wideLandscape] ?: false,
         torrentMobileData = p[K.torrentMobile] ?: false,
         torrentUploadLimit = (p[K.torrentUpload] ?: 0).coerceAtLeast(0),
         torrentSeed = p[K.torrentSeed] ?: false,
@@ -206,6 +210,7 @@ class SettingsStore(private val context: Context, scope: CoroutineScope) {
     suspend fun setPictureInPicture(v: Boolean) = set(K.pip, v)
     suspend fun setResumePlayback(v: Boolean) = set(K.resume, v)
     suspend fun setAutoNextEpisode(v: Boolean) = set(K.autoNext, v)
+    suspend fun setWideLandscape(v: Boolean) = set(K.wideLandscape, v)
     suspend fun setTorrentMobileData(v: Boolean) = set(K.torrentMobile, v)
     suspend fun setTorrentUploadLimit(kbps: Int) = set(K.torrentUpload, kbps.coerceAtLeast(0))
     suspend fun setTorrentSeed(v: Boolean) = set(K.torrentSeed, v)

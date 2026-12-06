@@ -78,6 +78,9 @@ export function fakeApi({
   installType = "normal",
   incognitoAllowed = true,
   allSites,
+  // What runtime.getPlatformInfo says the system is ("android": Firefox for Android); none: a
+  // browser without it (Chromium's worker has it, but nothing here needs another answer).
+  os,
 }) {
   const raw = [];
   // Objects made inside the sandbox have its prototypes: compare plain copies.
@@ -292,6 +295,9 @@ export function fakeApi({
   };
   if (safari) delete api.downloads;
   if (!firefox && !safari) api.declarativeNetRequest = { getSessionRules: async () => [], updateSessionRules: async (r) => calls.push(["dnr", r]) };
+  if (os) api.runtime.getPlatformInfo = async () => ({ os, arch: "aarch64" });
+  // Firefox for Android has no right-click menus at all: no `contextMenus` (nor `menus`).
+  if (os === "android") delete api.contextMenus;
   if (appName) api.runtime.getBrowserInfo = async () => ({ name: appName, vendor: "Mozilla", version: "1.0" });
   // `proxy`: what proxy.settings.get says (#42; Chromium {mode, rules, pacScript}, Firefox {proxyType, …}).
   if (proxy) api.proxy = { settings: { get: async () => ({ value: proxy, levelOfControl: "controlled_by_other_extensions" }) } };

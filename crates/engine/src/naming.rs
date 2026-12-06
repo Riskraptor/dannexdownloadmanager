@@ -7,9 +7,11 @@ use std::sync::{Mutex, OnceLock};
 use percent_encoding::percent_decode_str;
 use url::Url;
 
+mod bare;
 mod parts;
 mod titles;
 mod types;
+pub use bare::{says_nothing, title_stem, without_count};
 pub use parts::*;
 pub use titles::nice_title;
 pub use types::{ext_of_type, typed};

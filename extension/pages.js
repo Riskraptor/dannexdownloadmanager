@@ -10,6 +10,13 @@ const t = (key, ...subs) => ext.i18n.getMessage(key, subs) || key;
 const $ = (id) => document.getElementById(id);
 const ask = (m) => Promise.resolve(ext.runtime.sendMessage(m)).catch(() => ({ ok: false }));
 const lang = ext.i18n.getUILanguage();
+// Firefox for Android: DDM runs on Windows, Linux and macOS, not on a phone; the pages say so and
+// point to Dannex for Android (the background asks no host there).
+const ANDROID_PAGE = "https://dannex.kavangi.co.ke/android.html";
+const ANDROID = Promise.resolve(ext.runtime.getPlatformInfo ? ext.runtime.getPlatformInfo() : null).then(
+  (info) => Boolean(info && info.os === "android"),
+  () => false,
+);
 
 // The page's texts: `data-i18n` (its text), `data-i18n-placeholder` (a box's hint, which names
 // a box with no label of its own for screen readers), `data-i18n-title` (its tooltip).

@@ -5,7 +5,7 @@
   parts.ahead = (ctx) => {
     const { AHEAD_KEEP_MS, AHEAD_RETRY_MS, AHEAD_TRIES, SETTLE_S, boxOf, describe, landedAt, listRows, picks, privateWindow, send, tWith } = ctx;
     const { FEED_PATH, inFeed } = parts.address;
-    const { asksAhead, fileRows } = parts.qualities;
+    const { asksAhead, bestTitle, fileRows, pageChoices } = parts.qualities;
     // ---- acting ---------------------------------------------------------------------------------
     // The middle of the video: where the background asks the page's own player what it plays.
     function middle(v) {
@@ -33,7 +33,12 @@
       // site, whose page is often a list or the site's home.
       // Else what its player's bar names it (the track's own link there), for a sound on a bar.
       const track = v && ctx.isAudio(v) ? ctx.sessionTitle() || (v === ctx.DOCK ? ctx.barTitle() : "") : "";
-      const title = (track || og || document.title || "").trim();
+      // The first that names the video (bestTitle: never "(3) Facebook" or a bare number when a
+      // real title is there): a video's player's Media Session and the page's main heading after
+      // the page's own titles.
+      const session = v && !ctx.isAudio(v) ? ctx.sessionTitle() : "";
+      const h1 = document.querySelector("h1");
+      const title = bestTitle([track, og, document.title, session, h1 ? h1.textContent : ""], location.hostname);
       const duration = v && Number.isFinite(v.duration) && v.duration > 0 ? v.duration : 0;
       const poster = v && /^https?:/i.test(v.poster || "") ? v.poster : "";
       const self = v === ctx.DOCK ? ctx.dock && ctx.dock.el : v;
@@ -101,6 +106,25 @@
       }
       listRows(j, j.base);
       ctx.position();
+    }
+
+    // The qualities the page itself names (the background's videoPage: YouTube's player response,
+    // the stream the player loaded), asked as the click opens the menu, beside the app's lookup:
+    // listed the moment they are read (the menu opened for them if it isn't yet), as the app will
+    // list them (pageChoices, with `merge` as the app said, else as the background last heard),
+    // until the app's own list takes their place. Nothing once the app's list or its last word
+    // came, or the menu closed.
+    async function askPage(j) {
+      const r = await within(send({ type: "video-page", ...j.asked }), 3000);
+      if (!r || !r.page || typeof r.page !== "object") return;
+      j.page = r.page;
+      j.pageMerge = typeof r.merge === "boolean" ? r.merge : true;
+      if (typeof r.title === "string" && r.title) j.pageTitle = r.title.slice(0, 300);
+      if (!ctx.current(j) || j.picked || j.count || j.ended) return;
+      const list = pageChoices(r.page, typeof j.merge === "boolean" ? j.merge : j.pageMerge, audioLabel);
+      if (!list.length) return;
+      ctx.openPicks(j);
+      ctx.offerPage(j, list);
     }
 
     // ---- asking ahead -----------------------------------------------------------------------------
@@ -199,8 +223,8 @@
     }
 
     // The lookup asked ahead for the clicked video, if any, and still the same video on the same
-    // page: {reply} when the app took it (`pending` or `ready`, with its token), and the page's
-    // qualities it came with either way ({page}). It is the click's from now on.
+    // page: {reply} when the app took it (`pending` or `ready`, with its token). It is the click's
+    // from now on.
     async function takeAhead(j) {
       const a = ctx.aheadJob;
       if (!a || a.v !== j.video || a.src !== playedFor(j.video, j.asked) || a.href !== j.href || a.asked.url !== j.asked.url || a.asked.src !== j.asked.src || Date.now() - a.at > AHEAD_KEEP_MS) return {};
@@ -210,7 +234,7 @@
       const r = await a.promise;
       const s = r && r.lookup && typeof r.lookup === "object" ? r.lookup : {};
       j.ahead = Boolean(typeof s.token === "string" && s.token && (s.state === "pending" || s.state === "ready"));
-      return { reply: j.ahead ? r : null, page: (r && r.page) || null };
+      return { reply: j.ahead ? r : null };
     }
 
     return {
@@ -223,6 +247,7 @@
       audioLabel,
       askFilesAhead,
       askFiles,
+      askPage,
       askAhead,
       dropAhead,
       checkAhead,

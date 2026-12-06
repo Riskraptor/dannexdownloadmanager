@@ -361,7 +361,7 @@ try {
     # Options with one of its dialogs over it (Download panels, Keys, Add browser...), and
     # Download video with its Helpers: that dialog is the shot (its own window opens first).
     $also = @()
-    if ($what -match '^(options:(panels|keys|menu|progress|test|account|pair|addbrowser|socks|virus|dns|login|exception|addresses|lanpair\S*)|video-helpers)$') {
+    if ($what -match '^(options:(panels|keys|menu|progress|test|account|pair|addbrowser|socks|virus|dns|login|logincookies|exception|addresses|lanpair\S*)|video-helpers)$') {
       for ($i = 0; $i -lt 50; $i++) {
         $new = @(Titles $app.Id | Where-Object { $before -notcontains $_ })
         if ($new.Count -ge 2) { break }

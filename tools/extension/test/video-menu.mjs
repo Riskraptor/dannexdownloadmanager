@@ -219,7 +219,7 @@ assert.equal(rowText({ label: "720p", size: 187500000, approx: "yes" }, "en").si
   assert.ok(/if \(!firstWindow\(j\)\) return;[^]*send\(\{ type: "video",/.test(fn("useWindow")), "useWindow: once per click");
   for (const name of ["firstAnswer", "settle", "sendPick"]) assert.ok(fn(name).includes("lookupAction(s, t"), `${name} reads answers with lookupAction`);
   assert.ok(fn("sendPick").includes("lookupAction(s, t, true)"), "sendPick: a choice's answer");
-  assert.ok(fn("download").includes("firstAnswer(j, r,"), "the click's first answer, through firstAnswer");
+  assert.ok(fn("download").includes("firstAnswer(j, r);"), "the click's first answer, through firstAnswer");
   // While the qualities' menu is open, the pointer over another video (a feed's next one, under
   // the menu) leaves the button on its own; over its own, or with no menu, it follows.
   const mine = { id: "mine" };
@@ -232,7 +232,8 @@ assert.equal(rowText({ label: "720p", size: 187500000, approx: "yes" }, "en").si
   assert.ok(fn("look").includes("pointerTarget(videoAt(pointer.x, pointer.y), video, menuOpen && panel === picks)"), "look: kept on its video while picking");
   // What a page can never make it do: the menu's rows and keys take only the user's own clicks
   // and keys; rows are text (markup only for the fixed parts); a pick sends the token and a place
-  // in the app's own list alone (a row of the page's own list waits for the app's); nothing is
+  // in the app's own list alone, or a row of the page's own list the token and the app's key for
+  // it (only to an app that said it takes one; else it waits for the app's list); nothing is
   // asked on a timer of its own, and before a click only as askAhead allows.
   assert.ok(/shadow\.addEventListener\("keydown", \(e\) => \{\s*if \(!e\.isTrusted\) return;/.test(source), "keys: the user's own");
   assert.ok(/picks\.addEventListener\("click", \(e\) => \{\s*if \(!e\.isTrusted\) return;/.test(source), "rows: the user's own clicks");
@@ -245,9 +246,18 @@ assert.equal(rowText({ label: "720p", size: 187500000, approx: "yes" }, "en").si
   assert.equal(source.match(/innerHTML/g).length, 1, "markup only for the fixed parts");
   assert.ok(!/insertAdjacentHTML|outerHTML|setInterval/.test(source));
   assert.ok(/send\(\{ type: "video-pick", token: j\.token, choice: i \}\)/.test(fn("sendPick")), "a pick: the token and the app's place");
-  assert.ok(/if \(row\.choice < 0\) return wantRow\(j, row\.key\);/.test(fn("pick")), "a row of the page's own list waits for the app's");
+  assert.ok(/if \(row\.choice < 0\) return j\.early && j\.token \? sendWant\(j, row\.key\) : wantRow\(j, row\.key\);/.test(fn("pick")), "a row of the page's own list: by its key to an app that takes one, else it waits for the app's");
+  assert.ok(/send\(\{ type: "video-pick", token: j\.token, want: key \}\)/.test(fn("sendWant")), "a pick by its key: the token and the key alone");
+  assert.ok(/!\/\^\[\\w-\]\{1,24\}\$\/\.test\(key\)/.test(fn("sendWant")), "…a key of the app's kind only");
+  assert.ok(/if \(j\.wanted && j\.early && j\.token\) sendWant\(j, j\.wanted\);/.test(fn("sendWanted")), "a row picked before the app's first answer: sent when it says it takes one");
+  assert.ok(fn("firstAnswer").includes("j.early = s.early === true;") && fn("firstAnswer").includes("sendWanted(j);"), "…which firstAnswer reads");
   assert.ok(/if \(row\) return void sendPick\(j, row\.choice\);/.test(fn("offer")), "…and goes as the app's place for that quality");
   assert.equal(source.split('"video-lookup"').length, 2, "one lookup message");
+  // The page's own rows: asked once, by the click, beside the lookup (never waiting for it).
+  assert.equal(source.split('"video-page"').length, 2, "one message for the page's rows");
+  assert.ok(fn("askPage").includes('send({ type: "video-page", ...j.asked })'));
+  assert.ok(fn("download").indexOf("j.pageAsked = askPage(j);") < fn("download").indexOf("await takeAhead(j)"), "asked before the lookup's answer is awaited");
+  assert.ok(/if \(!ctx\.current\(j\) \|\| j\.picked \|\| j\.count \|\| j\.ended\) return;/.test(fn("askPage")), "never over the app's list or its last word");
   assert.equal(source.split("askLookup(").length - 1, 3, "asked by the click, again when the app forgot what was asked ahead, and ahead");
   assert.ok(fn("download").includes("askLookup(j.asked)") && fn("relook").includes("askLookup(j.asked)"));
   assert.ok(fn("askAhead").includes('askLookup(asked, why === "stream" ? "stream" : true)'), "ahead: said so");
@@ -434,13 +444,25 @@ assert.equal(rowText({ label: "720p", size: 187500000, approx: "yes" }, "en").si
   assert.equal(ytRows.at(-2).size, 10258925, "Opus from the Opus in WebM: only moved, its size");
   const ytPlain = rowsOf(JSON.parse(JSON.stringify(yt)), false);
   assert.deepEqual(ytPlain.map((r) => r.label), ["360p MP4", "Audio only, original WEBM"], "without ffmpeg");
-  // Another video's, one that doesn't play, live, protected, a video without its height: none.
+  // Another video's, one that doesn't play, one not started yet, no picture at all: none.
   assert.equal(g.ytFormats(player, "other"), null);
   assert.equal(g.ytFormats({ ...player, status: "LOGIN_REQUIRED" }, "aqz-KE-bpKQ"), null);
-  assert.equal(g.ytFormats({ ...player, live: true }, "aqz-KE-bpKQ"), null);
-  assert.equal(g.ytFormats({ ...player, formats: [...player.formats, { ...player.formats[1], drm: true }] }, "aqz-KE-bpKQ"), null);
-  assert.equal(g.ytFormats({ ...player, formats: [...player.formats, { mimeType: 'video/mp4; codecs="avc1"' }] }, "aqz-KE-bpKQ"), null);
+  assert.equal(g.ytFormats({ ...player, upcoming: true }, "aqz-KE-bpKQ"), null);
   assert.equal(g.ytFormats({ ...player, formats: player.formats.filter((f) => f.mimeType.startsWith("audio")) }, "aqz-KE-bpKQ"), null);
+  // One bad format never hides the rest (it was all or nothing): a protected one, a picture
+  // without its height, left out, the others listed.
+  assert.equal(g.ytFormats({ ...player, formats: [...player.formats, { ...player.formats[1], drm: true }] }, "aqz-KE-bpKQ").formats.length, 41);
+  assert.equal(g.ytFormats({ ...player, formats: [...player.formats, { mimeType: 'video/mp4; codecs="avc1"' }] }, "aqz-KE-bpKQ").formats.length, 41);
+  assert.equal(g.ytFormats({ ...player, formats: player.formats.map((f, i) => (i % 2 ? { ...f, drm: true } : f)) }, "aqz-KE-bpKQ").formats.length, 21);
+  // Live (or just ended, still a live stream): its qualities, without a length or sizes.
+  for (const flag of ["live", "postLive"]) {
+    const live = JSON.parse(JSON.stringify(g.ytFormats({ ...player, [flag]: true }, "aqz-KE-bpKQ")));
+    assert.equal(live.live, true, flag);
+    assert.equal(live.duration, null, flag);
+    assert.equal(live.formats.length, 41, flag);
+    assert.ok(live.formats.every((f) => f.size === null), flag);
+  }
+  assert.equal(yt.live, undefined, "not live: not said");
   assert.equal(g.ytFormats(null, "aqz-KE-bpKQ"), null);
   assert.equal(g.ytFormats("junk", "aqz-KE-bpKQ"), null);
   // A type yt-dlp doesn't list is left out, the rest kept.
@@ -524,8 +546,8 @@ assert.equal(rowText({ label: "720p", size: 187500000, approx: "yes" }, "en").si
     (type) => `Audio only, original ${type}`,
   ).map((r) => ({ ...r, label: bare(r.label) }));
   assert.deepEqual(rows, [
-    { key: "file-0", label: "1024p MP4", ext: "mp4", size: 1202896, audio: false, choice: -1, file: 0, own: false },
-    { key: "file-1", label: "Audio only, original B", ext: "b", size: null, audio: true, choice: -1, file: 1, own: true },
+    { key: "file-0", label: "1024p MP4", ext: "mp4", size: 1202896, height: 1024, audio: false, choice: -1, file: 0, own: false },
+    { key: "file-1", label: "Audio only, original B", ext: "b", size: null, height: null, audio: true, choice: -1, file: 1, own: true },
   ]);
   assert.deepEqual(fileRows(null, String), []);
   assert.equal(fileRows([{ n: 0 }], String)[0].label, "⁦MP4⁩", "a video's usual type, read left to right");

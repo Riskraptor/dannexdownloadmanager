@@ -5,8 +5,35 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 
 ## [Unreleased]
 
+### Videos
+
+- **Videos start downloading at once:** DDM now chooses the formats of the quality you picked
+  itself, from the page it already read, instead of starting another program for it (6 to 8 s on
+  a typical PC). With the quality menu's look-up at hand, the first bytes come within a few
+  hundred milliseconds of the pick.
+- **A picture and its sound are joined by DDM** as soon as both are in, when nothing more is asked
+  (no subtitles, no conversion): one step fewer before the file is ready. A video of one file is
+  ready the moment its last byte arrives.
+- **No more minutes of "Connecting...":** a media server that takes the connection and then sends
+  nothing (a provider's video cache that hangs) is left within 2 s for another server the site
+  lists for the same video when that one answers; one that goes quiet midway, after 8 s, keeping
+  what came. Then a fresh address is asked for; if nothing sends anything the download stops and
+  says why. When the network itself is gone, the video waits for it to come back instead.
+- **Media servers are checked beside the download**, not before it: a server that answers costs
+  the start nothing, and one that can't be reached still moves the download to another.
+- **Every quality in the menu downloads:** a quality the servers this computer reaches don't offer
+  falls back to the nearest one below it again (it could fail instead).
+- The progress window says **Getting the video's address...** until a video's first connection,
+  and DDM's log records each step of a video's start with its time.
+
 ### Torrents
 
+- **No false speed while a torrent checks its files.** A torrent reading the files already on
+  the disk showed that reading as its download speed (tens of MB/s with nothing downloaded),
+  then fell to nothing. The speed now counts only what comes from peers.
+- **Transfer rate shows the bytes arriving:** a torrent's speed is what comes from its peers and
+  web seeds, not how fast checked pieces add up, so it no longer reads 0 while a big torrent's
+  first pieces arrive, nor jumps as each one is checked. Downloaded still counts checked pieces.
 - **Internet Archive torrents download from a plain magnet link:** a magnet link with only a hash
   and a name (as torrent search gives it) to an Internet Archive item now gets the Archive's own
   web seed and trackers. Such a torrent sat at 0 bytes before. Torrents already in the list get
@@ -24,9 +51,76 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 - **uTP keeps working on Windows after a peer goes away:** one peer that was gone could stop every
   uTP connection until DDM restarted ("dispatcher dead" in the log); peers now stay reachable
   over uTP.
-- **Transfer rate shows the bytes arriving:** a torrent's speed is what comes from its peers and
-  web seeds, not how fast checked pieces add up, so it no longer reads 0 while a big torrent's
-  first pieces arrive, nor jumps as each one is checked. Downloaded still counts checked pieces.
+
+### Phone player
+
+- **The player turns with the phone:** it no longer turns sideways by itself for a wide video,
+  and the phone's auto-rotate and rotation lock decide, as in any other app. Leaving the player
+  returns to the app as you hold it, with nothing jumping.
+- **Rotate holds a turn, and lets it go:** one tap turns the player and holds it there (its icon
+  shows a locked screen); a second tap lets it turn with the phone again. A note over the picture
+  says which: **Held in landscape**, **Held in portrait** or **Turns with the phone**.
+- **Wide videos open in landscape** (Settings → Player, off): turns the player sideways once
+  when a wide video starts, as before, for those who like it.
+
+### Sites Logins
+
+- **Your own cookies for a site:** in Options → Sites Logins, a site can sign in by cookies
+  instead of a password: import a `cookies.txt` file exported from your browser, paste a Cookie
+  header, or both. Handy where the browser locks its cookies (Chrome, Edge and Brave on Windows).
+  They are kept like the passwords, shown masked with how many there are and until when, and
+  removed with the site.
+- DDM sends them only where they belong (the cookie's own site, path and HTTPS rule), for
+  downloads, video downloads and refreshing a download's address. Cookies your browser hands
+  over with a download still win.
+
+### Browser extension
+
+- **Firefox for Android:** the extension says plainly that DDM runs on Windows, Linux and macOS,
+  and offers Dannex for Android instead, on its status and options pages and its button. No
+  broken buttons over videos there.
+
+### Torrent search on the phone
+
+- **Answers sooner as you type:** each new letter drops the search still under way, on the phone
+  and on the computer, so the words you see are the ones searched; the computer answers a
+  phone's searches one at a time, the newest first, and the phone asks a little sooner after
+  you stop typing.
+- **Never waiting for good:** a search is answered or given up within 10 seconds; a computer that
+  is busy or out of reach is asked again by itself for 20 seconds at most (the way to it looked
+  at again first), then the phone says it doesn't answer, with **Try again**.
+- **A magnet link's lookup stops** as soon as you type other words: its torrent no longer
+  replaces the newer results, and the next page never loads over new words.
+- **A quarter of the bytes:** a page of results reaches the phone compressed, about 3 KB
+  instead of 14, quicker through a slow network or from anywhere.
+- **Straight to the computer, at home and away:** the computer tells the phone where it is found
+  (its relay and its direct addresses), and the phone dials that whole address: on the same
+  network it goes straight there from the first packet instead of through a relay half a second
+  away, and from anywhere it no longer needs the address lookup on the internet, which some
+  networks can't reach for hours. At home, when the computer's address changed, the phone tries
+  its new ones and looks for it on the network even while the relay still works, and moves back
+  to it.
+- **A quieter log:** the failed tries to publish the computer's address on the internet are no
+  longer written every few seconds.
+
+### Browser extension
+
+- **The quality menu is instant:** the qualities the page's own player knows show the moment the
+  menu opens, without waiting for DDM's look-up; DDM's own list takes their place when it comes.
+  One bad or protected format no longer hides the rest, and a live stream shows its qualities
+  (without sizes).
+- **A click on a quality starts at once:** picked before DDM listed its own, the quality goes to
+  DDM straight away and Download File Info opens at once, saying it is getting the video's
+  address, then fills in the quality, size and name.
+- **One look-up per video:** pointing at the button, the menu opening and the click now share the
+  same look-up for five minutes (same window and container), instead of asking again.
+- **Rows that read like a file:** each row shows the video's title, then what the file is ("MP4
+  file, quality 1080p", "M4A file, original audio", "MP3 file, 320 kbps", or a single-quality
+  stream's type and length).
+- **Real file names:** a video found in the browser is named after its real title (the player's,
+  the page's or its heading), never a bare number such as `1459196862990387.mp4`, a server's word
+  such as "videoplayback" or "master", or a page title that is only the site's name ("(3)
+  Facebook"). A video in an embedded player is named after the page it is on.
 
 ## [2.3.0] - 2026-12-05
 

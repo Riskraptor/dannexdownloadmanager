@@ -377,6 +377,7 @@ async function pageMessage(m, sender) {
     return { ok: Boolean(reply.ok), why: reply.why };
   }
   if (m.type === "video-lookup" && page) return videoLookup(m, page, sender);
+  if (m.type === "video-page") return page ? videoPage(m, page, sender) : {};
   if (m.type === "video-poll") return videoPoll(m, sender);
   if (m.type === "video-pick") return videoPick(m, sender);
   if (m.type === "video-cancel") return videoCancel(m, sender);

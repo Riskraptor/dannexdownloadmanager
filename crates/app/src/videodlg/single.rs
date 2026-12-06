@@ -7,9 +7,12 @@ use super::*;
 pub(super) const SINGLE_HEIGHT: f32 = 199.0;
 
 impl VideoDialog {
-    /// Shown as Download File Info: the browser's choice, its video known, no playlist.
+    /// Shown as Download File Info: the browser's choice, its video known (or being found, or
+    /// failed to be: said there), no playlist.
     pub(crate) fn is_single(&self) -> bool {
-        self.single && self.list.is_none() && self.video.is_some()
+        self.single
+            && self.list.is_none()
+            && (self.video.is_some() || self.waiting.is_some() || self.error.is_some())
     }
 
     /// The window for the browser's quality menu's choice, as Download File Info shows a
@@ -72,13 +75,19 @@ impl VideoDialog {
                     .collect()
             })
             .unwrap_or_default();
+        // Still finding the video: said where its quality will be.
+        let items = if self.waiting.is_some() && items.is_empty() {
+            vec![crate::i18n::t("Getting the video's address...").to_owned()]
+        } else {
+            items
+        };
         let shown: Vec<&str> = items.iter().map(String::as_str).collect();
         if let Some(i) = winui::combo_light(
             ui,
             r(o, bx, 33.0, 489.0 - bx, 21.0),
             &shown,
             self.chosen.min(shown.len().saturating_sub(1)),
-            !shown.is_empty(),
+            !shown.is_empty() && self.waiting.is_none(),
             "video-single-quality",
         ) && i != self.chosen
         {

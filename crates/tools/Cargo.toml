@@ -30,6 +30,8 @@ sha2.workspace = true
 thiserror.workspace = true
 tokio.workspace = true
 tokio-util.workspace = true
+# DDM's log: each step's time from a pick to its first bytes ("start time:").
+tracing.workspace = true
 url.workspace = true
 percent-encoding.workspace = true
 # DDM's own reading of a DASH manifest (src/direct/dash.rs).
@@ -39,6 +41,8 @@ zip = { version = "9.1.3", default-features = false, features = ["deflate"] }
 [dev-dependencies]
 mdm-labserver.workspace = true
 tempfile.workspace = true
+# DDM's log beside a real site's results (tests/real_video.rs).
+tracing-subscriber.workspace = true
 
 [features]
 # Update now's end-to-end tests only, never in a release (tools/installer and release.yml don't

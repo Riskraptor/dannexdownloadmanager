@@ -286,6 +286,7 @@ fn the_quality_menus_requests_want_answers() {
             token: "abc".into(),
             choice: 2,
             store_id: None,
+            want: Some("v1080".into()),
         }),
         startup: true,
         ..Default::default()
@@ -334,8 +335,14 @@ fn the_quality_menus_requests_want_answers() {
             token: "abc".into(),
             choice: 3,
             store_id: Some("firefox-private".into()),
+            want: None,
         })
     );
+    // A choice by its kind, made before the look-up listed its own.
+    let raw: Command =
+        serde_json::from_str(r#"{"video_pick":{"token":"abc","choice":0,"want":"mp3-320"}}"#)
+            .unwrap();
+    assert_eq!(raw.video_pick.unwrap().want.as_deref(), Some("mp3-320"));
     let raw: Command =
         serde_json::from_str(r#"{"video_lookup":{"address":"https://x.test/w"}}"#).unwrap();
     let ask = raw.video_lookup.unwrap();

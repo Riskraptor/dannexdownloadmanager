@@ -22,4 +22,7 @@ openedReady = storedRules()
   .catch(() => {});
 // The open port to the host, for as long as the browser keeps this script (port.js): DDM's
 // changes and asks reach the browser as they happen.
-if (portUsable()) openPort().catch(() => {});
+// Never on Firefox for Android, where no host can be reached.
+ANDROID.then((android) => {
+  if (!android && portUsable()) openPort().catch(() => {});
+});

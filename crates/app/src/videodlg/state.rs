@@ -60,6 +60,7 @@ impl VideoDialog {
             clip: Default::default(),
             preloaded: None,
             single: false,
+            waiting: None,
             direct: None,
             direct_found: Default::default(),
             part_from: String::new(),
@@ -101,6 +102,58 @@ impl VideoDialog {
             auto_look: true,
             ..Self::blank(folder)
         }
+    }
+
+    /// Opened for the browser's quality menu's choice: found ([`Self::picked`]), or by its key
+    /// while its look-up still looks: shown at once, as Download File Info, getting the address
+    /// (its name from the page's title meanwhile), the choice taken when the look-up found the
+    /// video (`take_waiting`). Called as [`Self::picked`] is.
+    pub fn chosen(self, p: crate::videolookup::Pick) -> Self {
+        match p {
+            crate::videolookup::Pick::Ready(p) => self.picked(*p),
+            crate::videolookup::Pick::Waiting(w) => {
+                let mut d = self;
+                d.single = true;
+                d.auto_look = false;
+                d.looked_up = d.page.clone();
+                let found = found_tools(None);
+                d.tools_seen = found.clone();
+                d.tools = found;
+                let page = Some(d.page.as_str()).filter(|p| !p.is_empty());
+                if let Some(stem) =
+                    mdm_engine::naming::title_stem(d.context.video_title.as_deref(), page, &[])
+                {
+                    d.name = format!("{stem}.{}", w.ext_guess());
+                }
+                d.waiting = Some(*w);
+                d
+            }
+        }
+    }
+
+    /// The waiting choice's look-up, as it stands: once it found the video, the choice taken
+    /// ([`Self::picked`]'s way); a list, Download video lists it (looked up in the window); a
+    /// failure said in the window.
+    pub(crate) fn take_waiting(&mut self, ctx: &egui::Context) {
+        let Some(w) = &self.waiting else { return };
+        let Some(settled) = w.settled() else {
+            ctx.request_repaint_after(std::time::Duration::from_millis(100));
+            return;
+        };
+        self.waiting = None;
+        match settled {
+            Ok(p) => {
+                let d = std::mem::replace(self, Self::blank(PathBuf::new()));
+                *self = d.picked(p);
+            }
+            Err(crate::videolookup::Unsettled::List) => {
+                self.single = false;
+                self.looked_up.clear();
+                self.auto_look = true;
+            }
+            Err(crate::videolookup::Unsettled::Failed(e)) => self.error = Some(e),
+        }
+        ctx.request_repaint();
     }
 
     /// Opened for the browser's quality menu's choice `p`: the video as the menu's look-up found
@@ -288,6 +341,7 @@ impl VideoDialog {
         if let Some(clip) = self.clip.take() {
             self.fill_from_clipboard(&clip);
         }
+        self.take_waiting(ctx);
         // Results from the background work.
         let looked = self.lookup.as_ref().and_then(|s| s.lock().unwrap().take());
         if let Some(res) = looked {
