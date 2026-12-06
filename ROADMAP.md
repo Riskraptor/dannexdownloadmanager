@@ -6,10 +6,28 @@ changes are in [CHANGELOG.md](CHANGELOG.md). Ideas and bug reports are welcome i
 
 ✅ done · 🔄 being built · 📋 planned · 🔍 looking into it
 
-## Dannex 2.4.0 (next)
+## Dannex 2.4.0
 
 ### Done
 
+- ✅ No false speed while a torrent checks the files already on the disk
+- ✅ The phone's player turns with the phone (its auto-rotate and rotation lock), never by
+  itself; Rotate holds a turn and a second tap lets it go; Wide videos open in landscape is a
+  setting, off
+- ✅ Torrent search from the phone fast and steady: a newer search drops the one under way on
+  both sides, the computer answers each phone's searches one at a time and the newest first, a
+  search is answered or given up within 10 seconds and asked again for 20 at most, then "doesn't
+  answer" with Try again, pages compressed to a quarter; measured hop by hop against a million
+  torrents (`crates/remote/tests/search_speed.rs`)
+- ✅ The phone reaches the computer by the best path: the computer says where it is found
+  (`GET /api/reach`: relay, direct and home addresses), the phone's tunnel dials the whole address
+  (direct from the first packet, no address lookup needed) and at home tries the computer's new
+  addresses and looks for it while on the relay
+- ✅ Your own cookies for a site (Options → Sites Logins): a `cookies.txt` file or a pasted
+  Cookie header, kept like the passwords, sent only where they belong, for downloads, video
+  downloads and refreshing an address
+- ✅ The browser extension on Firefox for Android points to Dannex for Android instead of
+  offering a download for a computer
 - ✅ Videos start at once: DDM chooses the formats from the page it read (no helper run between
   the pick and the first bytes), joins a picture and its sound itself, checks the media servers
   beside the download, and leaves a server that sends nothing for another the site lists

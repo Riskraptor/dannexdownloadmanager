@@ -24,6 +24,7 @@ const AREAS = [
   "page-scripts",
   "options-general",
   "status-page",
+  "android",
 ];
 for (const area of AREAS) await import(`./test/${area}.mjs`);
 

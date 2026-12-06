@@ -73,6 +73,18 @@
     "message": "Dannex Download Manager isn't installed",
     "description": "headline of the extension's status page, and the first line of its toolbar button's tooltip: the browser can't find the app on this computer; keep the name Dannex Download Manager as it is"
   },
+  "status_android": {
+    "message": "Dannex Download Manager runs on Windows, Linux and macOS",
+    "description": "Firefox for Android: headline of the extension's status page, the first line of its toolbar button's tooltip, and a card on its options page: the app runs on computers, not on this phone; keep the name Dannex Download Manager as it is"
+  },
+  "page_lead_android": {
+    "message": "On your phone, use Dannex for Android.",
+    "description": "Firefox for Android: the line under the headline that says Dannex Download Manager runs on computers; keep the name Dannex for Android as it is (the phone app)"
+  },
+  "android_get": {
+    "message": "Get Dannex for Android",
+    "description": "Firefox for Android: button on the extension's status and options pages that opens the website's page about the phone app; keep the name Dannex for Android as it is"
+  },
   "status_installed": {
     "message": "Dannex Download Manager is installed",
     "description": "headline of the extension's status page when everything works; keep the name Dannex Download Manager as it is"

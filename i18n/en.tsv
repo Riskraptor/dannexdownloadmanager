@@ -95,6 +95,10 @@
 #. "Why is it slow?"; {n} connections waiting to try again
 #. {n} = a number (keep the braces as they are)
 @plural	{n} connection is trying again. The server or the network is unsteady.|{n} connections are trying again. The server or the network is unsteady.	{n} connection is trying again. The server or the network is unsteady.|{n} connections are trying again. The server or the network is unsteady.
+#. count in the Options window
+#. Options → Sites Logins → New login → Cookies: how many cookies DDM has for the site
+#. {n} = a number (keep the braces as they are)
+@plural	{n} cookie|{n} cookies	{n} cookie|{n} cookies
 #. count in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: when a torrent was found or checked; {n} days
 #. {n} = a number (keep the braces as they are)
@@ -120,6 +124,10 @@
 #. count in library.rs
 #. {n} = a number (keep the braces as they are)
 @plural	{n} episode|{n} episodes	{n} episode|{n} episodes
+#. count in the Options window
+#. Options → Sites Logins → New login → Cookies: after the number of cookies: how many of them have expired (never sent)
+#. {n} = a number (keep the braces as they are)
+@plural	{n} expired|{n} expired	{n} expired|{n} expired
 #. count in the Batch download window; count in a dialog box; count in the Add Metalink window (a Metalink's files to download); count in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); count in the Add torrent window; count in a torrent's Torrent files window (the list's right-click, Torrent → Files...); count in the Link grabber window
 #. how many files the pattern gives in all
 #. Preview of a ZIP: how many files it holds
@@ -306,6 +314,9 @@
 #. text in the Scheduler window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 	&Start now	&Start now
+#. text in the Options window
+#. Options → Sites Logins: the list's User column for a site signed in to with its cookies
+	(cookies)	(cookies)
 #. message or event log entry in the main window
 #. status strip: the list shows only the downloads that pass a column's filter
 	(filtered)	(filtered)
@@ -365,6 +376,9 @@
 #. text in network.rs
 #. "Why is it slow?": the line's delay rose by {ms} milliseconds (another app's traffic), so DDM holds its downloads to {speed}
 	A call, a stream or a game is using your connection: its delay rose by {ms} ms, so DDM leaves it room and downloads at {speed}. It takes everything back when the line is free.	A call, a stream or a game is using your connection: its delay rose by {ms} ms, so DDM leaves it room and downloads at {speed}. It takes everything back when the line is free.
+#. text in the Options window
+#. Options → Sites Logins → New login → Cookies: the tooltip of Import...
+	A cookies.txt file, as a browser add-on exports it. Only this site's cookies are kept.	A cookies.txt file, as a browser add-on exports it. Only this site's cookies are kept.
 #. text in the Subscriptions window (Tasks → Subscriptions...)
 #. a subscription's settings: the day after "Only after" can't be read
 	A day like 2026-11-01	A day like 2026-11-01
@@ -1330,6 +1344,9 @@
 #. text in remote.rs
 #. remote control page (on a phone): what the ".torrent file" button does (screen readers)
 	Choose a .torrent file	Choose a .torrent file
+#. text in the Options window
+#. Options → Sites Logins → New login → Cookies: the title of the window that picks a cookies.txt file
+	Choose a cookies.txt file	Choose a cookies.txt file
 #. text in langpick.rs
 	Choose a language	Choose a language
 #. text in helpers.rs
@@ -1382,7 +1399,7 @@
 #. message or event log entry in the main window
 #. The title of Clean Up Temporary Files' answer.
 	Clean Up Temporary Files	Clean Up Temporary Files
-#. button in the download list
+#. button in the download list; text in the Options window
 #. verb: clears this filter
 	Clear	Clear
 #. message or event log entry in the main window
@@ -1571,9 +1588,18 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Cook Islands	Cook Islands
+#. text in the Options window
+#. Options → Sites Logins → New login → Cookies: label before the box the site's Cookie header is pasted into
+	Cookie header:	Cookie header:
+#. option (radio button) in the Options window
+#. Options → Sites Logins → New login: sign in with the site's cookies (from a cookies.txt file or a pasted Cookie header)
+	Cookies	Cookies
 #. group box title in the Options window
 #. Options → Sites Logins: group box title: DDM signs in to video sites with a browser's cookies
 	Cookies for video sites	Cookies for video sites
+#. text in the Options window
+#. Options → Sites Logins → New login → Cookies: label before the buttons that import a cookies.txt file (a file name: not translated) and remove its cookies
+	cookies.txt:	cookies.txt:
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: label of the cookies sent to the site (as a browser sends them: name=value; name2=value2)
 	Cookies:	Cookies:
@@ -2312,6 +2338,9 @@
 #. checkbox in Download video: cut the part exactly at the times typed (the pictures around the cuts are made again: slower) instead of at the nearest keyframe
 	Exact cut (slower)	Exact cut (slower)
 #. text in the Options window
+#. Options → Sites Logins → New login: the tooltip of the site box
+	example.com, or a folder of it: example.com/members. Cookies go to its subdomains too.	example.com, or a folder of it: example.com/members. Cookies go to its subdomains too.
+#. text in the Options window
 #. label before an example date and time written the chosen way
 	Example:	Example:
 #. text in the Options window
@@ -2328,6 +2357,9 @@
 #. text in the Options window
 #. Options → Accounts: a note that the debrid services' support (Real-Debrid, AllDebrid, Premiumize) is new and not yet tried with real paid accounts
 	Experimental: built from the services' public API documentation, not yet confirmed with real accounts.	Experimental: built from the services' public API documentation, not yet confirmed with real accounts.
+#. text in the Options window
+#. Options → Sites Logins: the list's Password column for a site whose cookies have all expired
+	Expired	Expired
 #. text in the Site grabber window (Tasks → Run site grabber)
 #. Site grabber: before the choice of which sites' pages are explored
 	Explore pages on:	Explore pages on:
@@ -2600,6 +2632,9 @@
 #. text in the Subscriptions window (Tasks → Subscriptions...)
 #. a subscription's settings: which of a YouTube channel's lists are followed (Videos, Shorts, Live)
 	Follow:	Follow:
+#. text in the Options window
+#. Options → Sites Logins → New login: the tooltip of the Cookies choice
+	For a site you're signed in to in your browser: its cookies, from a cookies.txt file or its Cookie header. Sent only to this site.	For a site you're signed in to in your browser: its cookies, from a cookies.txt file or its Cookie header. Sent only to this site.
 #. text in the Batch download window
 #. {address} = an example web address with a * in the file name
 	For example:  {address}	For example:  {address}
@@ -2990,7 +3025,7 @@
 #. text in the theme picker (View → Theme → Choose a theme...)
 #. theme picker button: picks a theme file (or a Base16 or pywal colour scheme) and uses it
 	Import a theme…	Import a theme…
-#. button in the Options window
+#. button in the Options window; text in the Options window
 #. the trailing ... means it opens a window: keep it
 	Import...	Import...
 #. value in a column's filter list in the download list
@@ -4162,6 +4197,9 @@
 #. text in the Add Metalink window (a Metalink's files to download)
 #. Add Metalink, the Check column: no hash to check the file with
 	none	none
+#. text in the Options window
+#. Options → Sites Logins → New login → Cookies: the file picked has cookies, none of them for the site typed above
+	None of this file's cookies are for this site.	None of this file's cookies are for this site.
 #. text in the Download video window
 #. in the Subtitles list of Download video: the video has no subtitles
 	None on this page	None on this page
@@ -4435,7 +4473,7 @@
 	On the phone, scan this code with the camera, or open the address and enter the code.	On the phone, scan this code with the camera, or open the address and enter the code.
 #. text in the Options window
 #. Options → Sites Logins → Cookies for video sites, a Chrome-like browser chosen on Windows
-	On Windows, Chrome, Edge and Brave may lock their cookies. Firefox works.	On Windows, Chrome, Edge and Brave may lock their cookies. Firefox works.
+	On Windows, Chrome, Edge and Brave may lock their cookies. Firefox works, or add a site's cookies above.	On Windows, Chrome, Edge and Brave may lock their cookies. Firefox works, or add a site's cookies above.
 #. text in the Options window
 #. Options → Remote → aria2 programs → Status: on; {address} = where it listens (127.0.0.1:6800)
 	On, at {address}.	On, at {address}.
@@ -4707,7 +4745,8 @@
 #. Options → Save to, under a Temporary folder the person chose
 #. \\n starts a new line: break lines where they fit the translation
 	Part files stay here until their downloads complete. On another drive\nthan a download's folder, its file is then copied over. DDM removes\nleftovers by itself. Empty it for DDM's own temporary folder again.	Part files stay here until their downloads complete. On another drive\nthan a download's folder, its file is then copied over. DDM removes\nleftovers by itself. Empty it for DDM's own temporary folder again.
-#. text in the Batch download window; text in a dialog box; text in the Options window; label in the Options window; text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
+#. text in the Batch download window; text in a dialog box; option (radio button) in the Options window; text in the Options window; label in the Options window; text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
+#. Options → Sites Logins → New login: sign in with a user name and password
 #. OpenSubtitles window: label of the box for the person's OpenSubtitles password
 	Password	Password
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
@@ -5627,6 +5666,7 @@
 #. column title: the site (and path) a login is for
 	Site/path	Site/path
 #. text in the Options window
+#. label before a web address (site and folder)
 	Site/path:	Site/path:
 #. text in the Options window
 #. tab title: user names and passwords for sites
@@ -6620,6 +6660,9 @@
 #. {error} is why, in English (a file that isn't a theme or a colour scheme, a colour missing)
 #. {error} = an error message (keep the braces as they are)
 	This file can't be used as a theme: {error}	This file can't be used as a theme: {error}
+#. text in the Options window
+#. Options → Sites Logins → New login → Cookies: the file picked holds no cookie
+	This file has no cookies.	This file has no cookies.
 #. text in after.rs
 #. why a file couldn't be converted to an MP4 video: it holds no picture (a sound file)
 	This file has no picture	This file has no picture
@@ -7108,6 +7151,9 @@
 #. text in the Link grabber window
 #. tooltip of Link grabber's Tick none button
 	Untick every link shown (Ctrl+Shift+A)	Untick every link shown (Ctrl+Shift+A)
+#. text in the Options window
+#. Options → Sites Logins → New login → Cookies: after the number of cookies: the last day one of them is good for
+	until {date}	until {date}
 #. button in the Options window; text in a download's progress window
 #. button (short): move the account up the list (accounts are asked in the list's order)
 #. column title in a torrent's Peers tab: how fast data goes to the peer
@@ -7231,6 +7277,7 @@
 #. Options → Downloads: over the User-Agent (the browser's name and version servers are told) sent for downloads added by hand
 	User-Agent for downloads you add yourself:	User-Agent for downloads you add yourself:
 #. text in the Options window
+#. noun: label before the user name
 	User:	User:
 #. text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
 #. OpenSubtitles window: label of the box for the person's OpenSubtitles username
@@ -7646,6 +7693,9 @@
 #. Video helpers: {path} = the program the person chose, {version} = its version
 #. {version} = a version number (keep the braces as they are)
 	Your own program: {path} ({version})	Your own program: {path} ({version})
+#. text in the Options window
+#. Options → Sites Logins → New login → Cookies: a note before any cookie is given
+	Your own sign-in, sent only to this site.	Your own sign-in, sent only to this site.
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the settings page: how to add a Torznab indexer the person runs (Jackett's "Copy Torznab Feed", Prowlarr's feed address) with its API key
 	Your own Torznab indexer (Jackett, Prowlarr): its feed's address and its API key, as Jackett's “Copy Torznab Feed” gives them.	Your own Torznab indexer (Jackett, Prowlarr): its feed's address and its API key, as Jackett's “Copy Torznab Feed” gives them.
@@ -8215,6 +8265,9 @@ extension	Dannex Download Manager isn't installed or didn't start	Dannex Downloa
 #. choice on the extension's options page, under Send downloads to: a Dannex Download Manager on another computer (a home server); keep the name Dannex Download Manager as it is
 extension	Dannex Download Manager on another computer	Dannex Download Manager on another computer
 #. text in the browser extension
+#. Firefox for Android: headline of the extension's status page, the first line of its toolbar button's tooltip, and a card on its options page: the app runs on computers, not on this phone; keep the name Dannex Download Manager as it is
+extension	Dannex Download Manager runs on Windows, Linux and macOS	Dannex Download Manager runs on Windows, Linux and macOS
+#. text in the browser extension
 #. a step on the status page (an extension page that says whether the browser reaches Dannex Download Manager and how to fix it) on a system the app doesn't run on; keep the name Dannex Download Manager as it is
 extension	Dannex Download Manager runs on Windows, Mac and Linux computers. Install it on one, and add this extension to a browser there.	Dannex Download Manager runs on Windows, Mac and Linux computers. Install it on one, and add this extension to a browser there.
 #. text in the browser extension
@@ -8309,6 +8362,9 @@ extension	Get automatic updates from the Chrome Web Store...	Get automatic updat
 #. shown once on the status and options pages of the copy loaded by hand from the app's folder, when the extension is in the Chrome Web Store; keep Dannex Download Manager as it is
 extension	Get automatic updates: add this extension from the Chrome Web Store, then remove this copy.	Get automatic updates: add this extension from the Chrome Web Store, then remove this copy.
 #. text in the browser extension
+#. Firefox for Android: button on the extension's status and options pages that opens the website's page about the phone app; keep the name Dannex for Android as it is
+extension	Get Dannex for Android	Get Dannex for Android
+#. text in the browser extension
 #. link at the bottom of the extension's status and options pages: opens the help page
 #. item in the right-click menu of the extension's toolbar button: opens its status page (how things stand, what to do, the help page)
 extension	Help	Help
@@ -8392,6 +8448,9 @@ extension	Nothing after a minute? Restart the browser.	Nothing after a minute? R
 #. text in the browser extension
 #. the badge on the extension's toolbar button while it takes no downloads (turned off); at most 4 characters, capitals if the language has them
 extension	OFF	OFF
+#. text in the browser extension
+#. Firefox for Android: the line under the headline that says Dannex Download Manager runs on computers; keep the name Dannex for Android as it is (the phone app)
+extension	On your phone, use Dannex for Android.	On your phone, use Dannex for Android.
 #. text in the browser extension
 #. button on the extension's status page when the app's own Options take no downloads from this browser: opens them in the app; keep the name Dannex Download Manager as it is
 extension	Open Dannex Download Manager's Options	Open Dannex Download Manager's Options

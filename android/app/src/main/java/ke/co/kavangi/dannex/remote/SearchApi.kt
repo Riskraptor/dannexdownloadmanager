@@ -64,9 +64,24 @@ data class SearchQuery(
     /** One of [Search.SORTS]; a leading `-` reverses it. */
     val sort: String = "relevance",
     val page: Int = 1,
+    /**
+     * This search's number, higher for each newer one: the computer answers the newest first and
+     * a late older one `superseded` (an older DDM ignores it).
+     */
+    val n: Long? = null,
 )
 
 object Search {
+    /**
+     * A search or a torrent's files answered within this, else the computer counts as not
+     * answering (it answers within 5 s, its own wait; the rest is the way there and back, through
+     * the tunnel too).
+     */
+    const val DEADLINE_MS = 10_000L
+
+    /** The computer's answer to a search a newer one replaced before it was asked of the index. */
+    const val SUPERSEDED = "superseded"
+
     val KINDS = listOf("video", "audio", "software", "document", "image", "archive", "other")
     val SORTS = listOf("relevance", "seeds", "added", "size", "name")
 
@@ -168,8 +183,10 @@ suspend fun RemoteClient.search(t: Target, query: SearchQuery): RemoteResult<Sea
         query.max?.let { addQueryParameter("max", it.toString()) }
         addQueryParameter("sort", query.sort)
         addQueryParameter("page", query.page.toString())
+        query.n?.let { addQueryParameter("n", it.toString()) }
     }.build()
-    return when (val r = call(t, "${url.encodedPath}?${url.encodedQuery}", null, JsonElement.serializer(), "GET")) {
+    val path = "${url.encodedPath}?${url.encodedQuery}"
+    return when (val r = call(t, path, null, JsonElement.serializer(), "GET", deadlineMs = Search.DEADLINE_MS)) {
         is RemoteResult.Ok -> RemoteResult.Ok(SearchParse.page(r.value))
         is RemoteResult.Err -> r
     }
@@ -177,7 +194,7 @@ suspend fun RemoteClient.search(t: Target, query: SearchQuery): RemoteResult<Sea
 
 /** One torrent: its files and trackers. Err `not-found`, or `looking` while DDM looks it up. */
 suspend fun RemoteClient.searchDetail(t: Target, hash: String): RemoteResult<HitDetail> =
-    when (val r = call(t, "/api/search/$hash", null, JsonElement.serializer(), "GET")) {
+    when (val r = call(t, "/api/search/$hash", null, JsonElement.serializer(), "GET", deadlineMs = Search.DEADLINE_MS)) {
         is RemoteResult.Ok -> SearchParse.detail(r.value)?.let { RemoteResult.Ok(it) } ?: RemoteResult.Err(Failure.OTHER, "bad-answer")
         is RemoteResult.Err -> r
     }
