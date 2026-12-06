@@ -132,6 +132,9 @@ function manifestsOf(texts) {
 // `frameId`'s), waited for `ms` at most ([] past that: the app reads the stream itself).
 async function manifestsFor(src, tabId, frameId, ms) {
   if (!src || !(tabId >= 0)) return [];
+  // A player's own address that may be its playlist (the browser's own HLS player): read first,
+  // so its texts and its keys go with it.
+  await withTimeout(playedStream(tabId, frameId, src), ms).catch(() => false);
   const item = ((media.get(tabId) || { items: [] }).items || []).find((it) => it.url === src);
   return manifestsOf(await withTimeout(streamTexts(src, tabId, item ? item.frameId : frameId), ms).catch(() => []));
 }

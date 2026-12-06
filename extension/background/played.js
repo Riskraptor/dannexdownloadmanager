@@ -204,6 +204,9 @@ async function videoFiles(m, page, sender) {
   const tab = sender.tab || {};
   if (tab.id === undefined || tab.id === null || (await remoteTarget())) return { files: [] };
   await mediaBack;
+  // The player's own address may be its stream's playlist (the browser's own HLS player): known
+  // as a stream first, it is never offered as a file.
+  for (const u of new Set([m.played, m.src])) await playedStream(tab.id, sender.frameId || 0, u).catch(() => false);
   const kept = media.get(tab.id) || { items: [] };
   const items = kept.items || [];
   const audio = m.kind === "audio";

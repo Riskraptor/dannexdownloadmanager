@@ -210,6 +210,29 @@ import { ON, mp4 } from "./helpers.mjs";
   listeners.responseStarted({ tabId: 9, frameId: 0, type: "xmlhttprequest", url: "https://cdn.test/v/master.m3u8", responseHeaders: [] });
   await settle();
   assert.deepEqual((await ask(listeners, { ...asked, src: "https://cdn.test/v/master.m3u8", played: "", duration: 99 })).files, []);
+  // Nor is a playlist the browser's own HLS player plays (`<video src>`), at an address with no
+  // extension, served as a file: read, it is the tab's stream, never a file row (which led to the
+  // plain engine on a few KB of text).
+  const native = "https://srv1.cdn.test/aes/0/9f86d081884c7d659a2feaa0";
+  served[native] = { body: "#EXTM3U\n#EXT-X-TARGETDURATION:4\n#EXTINF:4.0,\n/aes/2/9f86d081884c7d659a2feaa0/0\n#EXT-X-ENDLIST\n" };
+  listeners.responseStarted({ tabId: 9, frameId: 0, type: "media", statusCode: 200, url: native, responseHeaders: [{ name: "Content-Type", value: "application/octet-stream" }, { name: "Content-Length", value: "120" }] });
+  await settle();
+  assert.deepEqual((await ask(listeners, { ...asked, src: native, played: native, duration: 16 })).files, [], "the native player's playlist: no file");
+  const kept = vm.runInContext("media", g).get(9).items.find((it) => it.url === native);
+  assert.equal(kept && kept.kind, "hls", "noted as the tab's stream once read");
+  // Of no length said (sent in chunks): noted as its file at once, as before, and read when the
+  // player is asked about: a playlist becomes the stream, a file stays one.
+  const chunked = "https://srv2.cdn.test/aes/0/60303ae22b998861bce3b28f";
+  served[chunked] = { body: "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=60000\n/aes/1/60303ae22b998861bce3b28f\n" };
+  const clip = "https://files.test/play?id=5";
+  served[clip] = { bytes: mp4({ seconds: 16 }) };
+  for (const u of [chunked, clip]) listeners.responseStarted({ tabId: 9, frameId: 0, type: "media", statusCode: 200, url: u, responseHeaders: [{ name: "Content-Type", value: "application/octet-stream" }] });
+  await settle();
+  const kindOf = (u) => vm.runInContext("media", g).get(9).items.find((it) => it.url === u)?.kind;
+  assert.deepEqual([kindOf(chunked), kindOf(clip)], ["video", "video"], "noted as files on sight");
+  assert.deepEqual((await ask(listeners, { ...asked, src: chunked, played: chunked, duration: 33 })).files, [], "a playlist after all: no file");
+  await ask(listeners, { ...asked, src: clip, played: clip, duration: 16 });
+  assert.deepEqual([kindOf(chunked), kindOf(clip)], ["hls", "video"], "read: a stream, a file");
   ok("a player's files: noted from its ranges, read and offered, the one picked handed over with the page's cookies and Referer");
 }
 {

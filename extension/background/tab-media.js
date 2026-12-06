@@ -70,9 +70,19 @@ function mediaKind(d) {
     const len = Number(headerOf(d, "content-length"));
     return len > MANIFEST_MAX ? null : { kind: "maybe", mime, size: 0 };
   }
+  const whole = Number(headerOf(d, "content-length"));
+  // A <video>'s own playlist, played by the browser itself (Chrome's and Safari's own HLS player:
+  // `<video src=playlist>`), served whole under a type that doesn't say so and an address with no
+  // extension (`/aes/0/<hex>`, application/octet-stream): noted as a possible manifest, read
+  // before it is believed, never offered as a file of its own (the menu's file row led to the
+  // plain engine on the playlist). One this small that isn't is a page's short sound (below),
+  // dropped once read; a media file comes in ranges (206), or is larger. One of no length said
+  // is noted as the file it was before, and read when a player plays it (playedStream).
+  if (d.type === "media" && !ext && MAYBE_TYPE.test(mime) && d.statusCode !== 206 && !headerOf(d, "content-range") && whole > 0 && whole < SOUND_MIN) {
+    return { kind: "maybe", mime, size: 0, element: true };
+  }
   // A page's own short sound (a click, a voice-search chime: 6 kB on YouTube in Edge), not media
   // anyone came for: the list would show nothing else on a page whose video is streamed.
-  const whole = Number(headerOf(d, "content-length"));
   if (d.type === "media" && whole > 0 && whole < SOUND_MIN) return null;
   const typed = /^(video|audio)\//.test(mime) || mime === "application/ogg";
   const untyped = !mime || /^(application|binary)\/octet-stream$/.test(mime);
@@ -183,12 +193,14 @@ function noteMedia(d, found) {
   keepMedia();
 }
 
-// A response that may be a manifest (#171), noted apart: the newest MAYBE_MAX of the tab.
+// A response that may be a manifest (#171), noted apart: the newest MAYBE_MAX of the tab. A
+// <video>'s own (`element`: the browser's own HLS player) is read, as the others, only when asked:
+// the button's stream (sniffTab), the menu's files and the hand-over (playedStream).
 function noteMaybe(d, found) {
   const tab = media.get(d.tabId) || { page: null, items: [] };
   if (tab.items.some((it) => it.url === d.url)) return;
   tab.maybe = (tab.maybe || []).filter((m) => m.url !== d.url);
-  tab.maybe.push({ url: d.url, frameId: d.frameId || 0, mime: found.mime });
+  tab.maybe.push({ url: d.url, frameId: d.frameId || 0, mime: found.mime, ...(found.element ? { element: true } : {}) });
   if (tab.maybe.length > MAYBE_MAX) tab.maybe.splice(0, tab.maybe.length - MAYBE_MAX);
   if (!media.has(d.tabId)) {
     media.set(d.tabId, tab);
@@ -250,6 +262,44 @@ function sniffTab(tabId, frames) {
   sniffing.set(tabId, next);
   next.finally(() => sniffing.get(tabId) === next && sniffing.delete(tabId)).catch(() => {});
   return next;
+}
+
+// Is `url` (a player's own address: its `src`) a stream's manifest? Known as one, or one of the
+// tab's possible manifests read now (its start, in its frame, as sniffTab reads them): one that
+// is becomes the tab's stream (its texts, its keys, the button's stream follow), never a file of
+// its own (the browser's own HLS player plays `<video src=playlist>`, an address with no
+// extension under a type that doesn't say). One reading per address at a time.
+const playedReads = new Map(); // url -> Promise<boolean>
+async function playedStream(tabId, frameId, url) {
+  if (!/^https?:/i.test(url || "") || tabId === undefined || tabId === null) return false;
+  await mediaBack;
+  const tab = media.get(tabId);
+  if (!tab) return false;
+  const it = tab.items.find((x) => x.url === url);
+  // A <video>'s own answer of no length said, noted as its file: it may be its playlist too.
+  const unread = it && it.typeless && !it.size && !it.read;
+  if (it && !unread) return isStream(it);
+  const maybe = it ? { frameId: it.frameId, mime: "" } : (tab.maybe || []).find((m) => m.url === url);
+  if (!maybe) return false;
+  if (playedReads.has(url)) return playedReads.get(url);
+  const read = (async () => {
+    const [h] = await frameRead([url], tabId, maybe.frameId ?? frameId, { ms: SNIFF_MS, max: SNIFF_BYTES, head: true }).catch(() => []);
+    const head = (h && h.text) || "";
+    const kind = manifestKind(head);
+    if (media.get(tabId) !== tab) return false;
+    tab.maybe = (tab.maybe || []).filter((m) => m.url !== url);
+    if (it) {
+      it.read = true;
+      if (kind) tab.items = tab.items.filter((x) => x !== it);
+    }
+    // One that isn't: a short sound (a maybe), or the file it was noted as.
+    if (kind) noteMedia({ tabId, url, frameId: maybe.frameId }, { kind, mime: maybe.mime, size: 0, ...(manifestProtected(head) ? { drm: true } : {}) });
+    keepMedia();
+    return Boolean(kind);
+  })();
+  playedReads.set(url, read);
+  read.then(() => playedReads.delete(url), () => playedReads.delete(url));
+  return read;
 }
 
 // A page the browser prerenders in a tab, ahead of a click that may never come (Chromium's

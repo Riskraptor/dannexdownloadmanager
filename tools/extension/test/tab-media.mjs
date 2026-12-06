@@ -179,10 +179,13 @@ const MPD = (protect) => `<?xml version="1.0"?>
     res(CONFIG, "xmlhttprequest", H("text/plain")),
     res(FEED, "other", H("application/xml")),
     res(LONG, "xmlhttprequest", []),
-    // Not possible manifests: too large, a piece, a media element's own file, a page, JSON.
+    // A <video>'s own small whole answer, of no extension: the browser's own HLS player's playlist,
+    // maybe (read when asked, as the others).
+    res("https://cdn.test/p/el", "media", H("text/plain", { "Content-Length": "900" })),
+    // Not possible manifests: too large, a piece, a media element's ranged file, a page, JSON.
     res("https://cdn.test/p/huge", "xmlhttprequest", H("text/plain", { "Content-Length": String(3 << 20) })),
     res("https://cdn.test/p/part", "xmlhttprequest", H("application/octet-stream", { "Content-Range": "bytes 0-9/99" }), { statusCode: 206 }),
-    res("https://cdn.test/p/el", "media", H("text/plain")),
+    res("https://cdn.test/p/elr", "media", H("application/octet-stream", { "Content-Range": "bytes 0-9/99" }), { statusCode: 206 }),
     res("https://cdn.test/p/page", "xmlhttprequest", H("text/html")),
     res("https://cdn.test/p/api", "xmlhttprequest", H("application/json")),
   ]) {
@@ -193,8 +196,8 @@ const MPD = (protect) => `<?xml version="1.0"?>
   assert.equal(await streamSent(listeners, calls, 9, 0, "https://watch.test/v/3"), PL, "the button: the playlist that is one, its master first");
   assert.equal(await streamSent(listeners, calls, 9, 1, "https://player.test/e/3"), DASH, "the embedded player's: the DASH manifest, read");
   const sniffed = new Set(fetched.map(([u]) => u));
-  for (const u of [PL, PL_720, DASH, CONFIG, FEED, LONG]) assert.ok(sniffed.has(u), `read: ${u}`);
-  for (const u of ["https://cdn.test/p/huge", "https://cdn.test/p/part", "https://cdn.test/p/el", "https://cdn.test/p/page", "https://cdn.test/p/api"]) {
+  for (const u of [PL, PL_720, DASH, CONFIG, FEED, LONG, "https://cdn.test/p/el"]) assert.ok(sniffed.has(u), `read: ${u}`);
+  for (const u of ["https://cdn.test/p/huge", "https://cdn.test/p/part", "https://cdn.test/p/elr", "https://cdn.test/p/page", "https://cdn.test/p/api"]) {
     assert.ok(!sniffed.has(u), `never read: ${u}`);
   }
   // 4 KB, and the stream's own read-ahead of a chunk or two.
