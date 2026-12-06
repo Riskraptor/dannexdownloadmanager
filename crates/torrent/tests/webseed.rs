@@ -33,6 +33,43 @@ async fn make_torrent(path: &Path, name: &str, piece_length: u32) -> Vec<u8> {
     made.as_bytes().unwrap().to_vec()
 }
 
+/// A multi-file torrent named `name` of `files` (path, bytes) in this order. librqbit's own
+/// (`make_torrent`) lists a folder's files in the order the file system gives them:
+/// alphabetical on Windows, not on Linux or macOS, where a file meant to be last came first or
+/// in the middle.
+fn torrent_in_order(name: &str, files: &[(&str, &[u8])], piece_length: usize) -> Vec<u8> {
+    use sha1::Digest;
+    fn string(out: &mut Vec<u8>, s: &[u8]) {
+        out.extend_from_slice(format!("{}:", s.len()).as_bytes());
+        out.extend_from_slice(s);
+    }
+    let mut info = b"d5:filesl".to_vec();
+    let mut all = Vec::new();
+    for (path, bytes) in files {
+        info.extend_from_slice(format!("d6:lengthi{}e4:pathl", bytes.len()).as_bytes());
+        string(&mut info, path.as_bytes());
+        info.extend_from_slice(b"ee");
+        all.extend_from_slice(bytes);
+    }
+    info.push(b'e');
+    // A dictionary's keys in order: files, name, piece length, pieces.
+    string(&mut info, b"name");
+    string(&mut info, name.as_bytes());
+    string(&mut info, b"piece length");
+    info.extend_from_slice(format!("i{piece_length}e").as_bytes());
+    let hashes: Vec<u8> = all
+        .chunks(piece_length)
+        .flat_map(|piece| sha1::Sha1::digest(piece).to_vec())
+        .collect();
+    string(&mut info, b"pieces");
+    string(&mut info, &hashes);
+    info.push(b'e');
+    let mut torrent = b"d4:info".to_vec();
+    torrent.extend_from_slice(&info);
+    torrent.push(b'e');
+    torrent
+}
+
 /// A session of its own: no DHT, no trackers, everything on this computer (web seeds there
 /// too, which a real session never asks).
 async fn session(state: PathBuf) -> Torrents {
@@ -427,19 +464,26 @@ async fn a_bare_magnet_of_an_archive_item_downloads_from_the_archive() {
     const PIECE: usize = 32 * 1024;
     let tmp = tempfile::tempdir().unwrap();
     // The item as its torrent was made: each file a whole number of pieces (the Archive pads
-    // its files to a piece's end), the metadata file last.
+    // its files to a piece's end), the metadata file last, so its piece (the last) is its own on
+    // every system (a folder's order put it in a piece of a book's on Linux and macOS).
     let src = tmp.path().join("made").join(ID);
     std::fs::create_dir_all(&src).unwrap();
     let book = data(41, 3 * PIECE);
     let other = data(42, 2 * PIECE);
+    let meta_xml: &[u8] = b"<metadata><identifier>ddm_test_item</identifier></metadata>";
+    let meta_name = format!("{ID}_meta.xml");
     std::fs::write(src.join("A book - vol 1.pdf"), &book).unwrap();
     std::fs::write(src.join("Café notes.epub"), &other).unwrap();
-    std::fs::write(
-        src.join(format!("{ID}_meta.xml")),
-        b"<metadata><identifier>ddm_test_item</identifier></metadata>",
-    )
-    .unwrap();
-    let torrent = make_torrent(&src, ID, PIECE as u32).await;
+    std::fs::write(src.join(&meta_name), meta_xml).unwrap();
+    let torrent = torrent_in_order(
+        ID,
+        &[
+            ("A book - vol 1.pdf", &book),
+            ("Café notes.epub", &other),
+            (&meta_name, meta_xml),
+        ],
+        PIECE,
+    );
     let hash = librqbit::torrent_from_bytes(&torrent)
         .unwrap()
         .info_hash
