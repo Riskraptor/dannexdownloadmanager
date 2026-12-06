@@ -49,6 +49,7 @@ impl App {
         self.poll_tools_wait();
         self.poll_gallery_adds();
         self.poll_post_looks();
+        self.poll_video_titles();
         self.poll_post_adds();
         self.poll_deferred_renames();
         self.poll_deferred_torrent_renames();
@@ -99,6 +100,9 @@ impl App {
             finished = listed;
             failed.retain(|id| !unlisted.contains(id));
         }
+        // A file's address that answered with a video stream's playlist: no failure, a video
+        // DDM reads itself from now (video_direct.rs).
+        failed.retain(|id| !self.as_stream(*id));
         finished.append(&mut self.released_finished);
         // Beyond IDM: the bytes these reads found, for the speed graphs and the statistics.
         let reads = crate::stats::take_reads(&mut self.items);

@@ -88,6 +88,9 @@ pub struct Post {
     pub author: Option<String>,
     /// Its words (the caption's first line), when a helper says.
     pub title: Option<String>,
+    /// The day it was posted (`2026-11-28`), when a helper says: its name with who posted it
+    /// when it has no words.
+    pub date: Option<String>,
     pub items: Vec<Item>,
     /// A helper said the post needs signing in (or isn't public): nothing more can be read
     /// without the browser's cookies.
@@ -129,45 +132,91 @@ impl Post {
     }
 
     /// The post's name, for its folder and its files: who posted it and its words
-    /// ("NASA - Webb's new picture"), else what it has of them, else its site and its id in the
-    /// address ("instagram.com - DAbc123"); safe as a file name, not too long.
+    /// ("NASA - Webb's new picture"), the words cleaned of what isn't the post's own
+    /// ([`clean_title`]: a count before them, a site's name after them) and not repeating who
+    /// posted it, else what it has of them, else its site and its id in the address
+    /// ("instagram.com - DAbc123"); safe as a file name, not too long.
     pub fn name(&self) -> String {
-        let words = self
-            .title
-            .as_deref()
-            .map(first_words)
-            .filter(|w| !w.is_empty());
         let author = self
             .author
             .as_deref()
-            .map(str::trim)
+            .and_then(|a| clean_title(a, None, None))
             .filter(|a| !a.is_empty());
+        let words = self
+            .title
+            .as_deref()
+            .and_then(|t| clean_title(first_line(t), author.as_deref(), Some(&self.page)))
+            .map(|t| first_words(&t))
+            .filter(|w| !w.is_empty() && !is_generic(w));
         let name = match (author, words) {
+            // Its words begin with who posted it: said once.
+            (Some(a), Some(w)) if w.to_lowercase().starts_with(&a.to_lowercase()) => w,
             (Some(a), Some(w)) => format!("{a} - {w}"),
-            (Some(a), None) => format!("{a} - {}", page_id(&self.page)),
+            // No words: who posted it and the day; the address's id only when nothing else
+            // names it.
+            (Some(a), None) => match &self.date {
+                Some(d) => format!("{a} {d}"),
+                None => a,
+            },
             (None, Some(w)) => w,
-            (None, None) => format!("{} - {}", site_of(&self.page), page_id(&self.page)),
+            (None, None) => match &self.date {
+                Some(d) => format!("{} {d}", site_of(&self.page)),
+                None => format!("{} - {}", site_of(&self.page), page_id(&self.page)),
+            },
         };
         mdm_engine::naming::sanitize(&name)
     }
 
     /// Item `i`'s file name (from 0): the post's name, its place when the post has several
-    /// ("… (2 of 5)"), its type.
+    /// ("…-2"), its type.
     pub fn file_name(&self, i: usize) -> String {
-        let n = self.items.len();
+        let place = (self.items.len() > 1).then_some(i + 1);
+        self.file_name_at(i, place)
+    }
+
+    /// Item `i`'s file name with its place in the post given (`place`: "…-3"; none: the post's
+    /// name alone): a post whose items come in turns numbers them as they come.
+    pub fn file_name_at(&self, i: usize, place: Option<usize>) -> String {
         let ext = self
             .items
             .get(i)
             .map(|it| it.ext.trim_start_matches('.'))
             .filter(|e| !e.is_empty())
             .unwrap_or("bin");
-        let stem = if n > 1 {
-            format!("{} ({} of {n})", self.name(), i + 1)
-        } else {
-            self.name()
+        let stem = match place {
+            Some(n) => format!("{}-{n}", self.name()),
+            None => self.name(),
         };
         mdm_engine::naming::sanitize(&format!("{stem}.{ext}"))
     }
+}
+
+/// A day as a name says it (`2026-11-28`), from a helper's (`20261128`, `2026-11-28 21:05:57`,
+/// `2026-11-28T21:05:57Z`).
+pub fn day_of(said: &str) -> Option<String> {
+    let s = said.trim();
+    let digits: String = s.chars().take_while(|c| c.is_ascii_digit()).collect();
+    if digits.len() == 8 && s.len() == 8 {
+        return Some(format!("{}-{}-{}", &s[..4], &s[4..6], &s[6..8]));
+    }
+    let day = s.get(..10)?;
+    let b = day.as_bytes();
+    (b.len() == 10
+        && b[4] == b'-'
+        && b[7] == b'-'
+        && day
+            .chars()
+            .enumerate()
+            .all(|(i, c)| i == 4 || i == 7 || c.is_ascii_digit()))
+    .then(|| day.to_owned())
+}
+
+/// A text's first line that holds words, trimmed.
+pub(super) fn first_line(text: &str) -> &str {
+    text.lines()
+        .map(str::trim)
+        .find(|l| !l.is_empty())
+        .unwrap_or("")
 }
 
 /// A caption's first line, its links and tags off, cut at a word to about 60 letters.

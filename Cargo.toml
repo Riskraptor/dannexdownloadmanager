@@ -1,6 +1,9 @@
 [workspace]
 resolver = "3"
 members = ["crates/*"]
+# Other projects' crates with a change of DDM's ([patch.crates-io]): built as dependencies, not
+# linted or formatted as DDM's own.
+exclude = ["vendor"]
 
 [workspace.package]
 version = "2.3.0"
@@ -264,6 +267,11 @@ librqbit-peer-protocol = { git = "https://github.com/anefzaoui/rqbit.git", rev =
 librqbit-sha1-wrapper = { git = "https://github.com/anefzaoui/rqbit.git", rev = "694291b61fcfd6a77fef7762541b0ef25773ae31" }
 librqbit-tracker-comms = { git = "https://github.com/anefzaoui/rqbit.git", rev = "694291b61fcfd6a77fef7762541b0ef25773ae31" }
 librqbit-upnp = { git = "https://github.com/anefzaoui/rqbit.git", rev = "694291b61fcfd6a77fef7762541b0ef25773ae31" }
+# librqbit-utp 0.7.0 whose dispatcher lives through a receive error about one datagram: on
+# Windows one gone peer's ICMP "port unreachable" (WSAECONNRESET) ended uTP for the whole
+# session; until upstream has it (ikatson/librqbit-utp). vendor/librqbit-utp/Cargo.toml says
+# what changed.
+librqbit-utp = { path = "vendor/librqbit-utp" }
 ecolor = { git = "https://github.com/Riskraptor/egui.git", rev = "0904bd12b99e3cf8de597baa0f3be9cd5c91d1d3" }
 emath = { git = "https://github.com/Riskraptor/egui.git", rev = "0904bd12b99e3cf8de597baa0f3be9cd5c91d1d3" }
 epaint = { git = "https://github.com/Riskraptor/egui.git", rev = "0904bd12b99e3cf8de597baa0f3be9cd5c91d1d3" }

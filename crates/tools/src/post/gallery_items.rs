@@ -10,6 +10,8 @@ pub struct Files {
     pub items: Vec<Item>,
     pub author: Option<String>,
     pub title: Option<String>,
+    /// The day it was posted (`2026-12-03`).
+    pub date: Option<String>,
     pub errors: Vec<String>,
 }
 
@@ -33,6 +35,17 @@ pub fn files_of(json: &[u8]) -> Files {
         return out;
     };
     let mut seen = std::collections::HashSet::new();
+    // How likely the words taken are the post's (their key's place in TITLE_KEYS): a file's
+    // caption is taken over an album's title read before it (Facebook: "Photos").
+    let mut rank = usize::MAX;
+    let mut take_title = |out: &mut Files, meta: &Value| {
+        if let Some((r, t)) = title_of(meta)
+            && r < rank
+        {
+            rank = r;
+            out.title = Some(t);
+        }
+    };
     for m in &messages {
         let Some(m) = m.as_array() else { continue };
         match m.first().and_then(Value::as_i64) {
@@ -45,9 +58,10 @@ pub fn files_of(json: &[u8]) -> Files {
                 if out.author.is_none() {
                     out.author = author_of(&meta);
                 }
-                if out.title.is_none() {
-                    out.title = text(&meta, TITLE_KEYS);
+                if out.date.is_none() {
+                    out.date = text(&meta, &["date"]).and_then(|d| day_of(&d));
                 }
+                take_title(&mut out, &meta);
                 let Some(item) = item_of(url, &meta, code == 6) else {
                     continue;
                 };
@@ -61,9 +75,10 @@ pub fn files_of(json: &[u8]) -> Files {
                     if out.author.is_none() {
                         out.author = author_of(meta);
                     }
-                    if out.title.is_none() {
-                        out.title = text(meta, TITLE_KEYS);
+                    if out.date.is_none() {
+                        out.date = text(meta, &["date"]).and_then(|d| day_of(&d));
                     }
+                    take_title(&mut out, meta);
                 }
             }
             Some(-1) => {
@@ -77,6 +92,15 @@ pub fn files_of(json: &[u8]) -> Files {
         }
     }
     out
+}
+
+/// A post's words in a file's or the post's metadata, and their key's place in [`TITLE_KEYS`]
+/// (the likeliest first): none that only name an album or a site ("Photos", [`is_generic`]).
+fn title_of(meta: &Value) -> Option<(usize, String)> {
+    TITLE_KEYS.iter().enumerate().find_map(|(r, k)| {
+        let t = meta.get(*k)?.as_str()?.trim();
+        (!t.is_empty() && !is_generic(first_line(t))).then(|| (r, t.to_owned()))
+    })
 }
 
 /// The most items a post is taken with: a post is a few dozen at most; an address that lists far

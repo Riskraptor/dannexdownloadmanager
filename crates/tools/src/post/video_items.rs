@@ -9,6 +9,12 @@ pub struct Videos {
     pub items: Vec<Item>,
     pub author: Option<String>,
     pub title: Option<String>,
+    /// The day it was posted (`2026-11-28`).
+    pub date: Option<String>,
+    /// What yt-dlp said instead of a video, when it found none (Facebook's "No video found.
+    /// Check if this post is accessible in your browser without being logged-in"): why the post
+    /// gave nothing, when nothing else read it either.
+    pub said: Option<String>,
 }
 
 /// The videos in yt-dlp's `-J --flat-playlist` answer for the post at `page`: the video itself,
@@ -20,7 +26,12 @@ pub fn videos_of(page: &str, json: &[u8]) -> Videos {
         return Videos::default();
     };
     let author = author_of(&v);
-    let title = text(&v, &["description", "title"]);
+    // Its words: the caption, else its title, each cleaned of what isn't the post's own words
+    // (Facebook's counts before a title and the page's name after it).
+    let title = ["description", "title"]
+        .iter()
+        .filter_map(|k| text(&v, &[*k]))
+        .find_map(|t| clean_title(first_line(&t), author.as_deref(), Some(page)));
     let items = match v.get("entries").and_then(Value::as_array) {
         Some(entries) => entries
             .iter()
@@ -38,10 +49,13 @@ pub fn videos_of(page: &str, json: &[u8]) -> Videos {
         None if is_video(&v) => vec![video_item(page, &v)],
         None => Vec::new(),
     };
+    let date = text(&v, &["upload_date"]).and_then(|d| day_of(&d));
     Videos {
         items,
         author,
         title,
+        date,
+        said: None,
     }
 }
 
@@ -82,7 +96,9 @@ fn own_page(page: &str, e: &Value) -> Option<String> {
 
 fn video_item(url: &str, e: &Value) -> Item {
     let mut it = Item::video(url);
-    it.title = text(e, &["title"]).unwrap_or_default();
+    it.title = text(e, &["title"])
+        .and_then(|t| clean_title(&t, None, Some(url)))
+        .unwrap_or_default();
     it.duration = e
         .get("duration")
         .and_then(Value::as_f64)

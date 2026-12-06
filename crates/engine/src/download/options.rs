@@ -133,6 +133,11 @@ pub struct Options {
     /// "Use other servers with the same file"). Off unless asked: DDM's own fetches and the
     /// engine's tests download from their address alone.
     pub multi_source: bool,
+    /// A video stream's playlist (an HLS playlist, a DASH manifest) answering where a file was
+    /// asked for is an error (`Error::GotStream`, `playlist`), for DDM's own stream downloader
+    /// to take, never saved as the file. Off unless asked: DDM's own fetches and its stream
+    /// downloads' pieces take what they asked for.
+    pub streams: bool,
     /// The user's country (two letters, upper case): other servers there are looked at first.
     pub country: Option<String>,
     /// More ways to find other servers with the file ([`crate::sources::Finder`]): another
@@ -243,6 +248,7 @@ impl Default for Options {
             expected_type: None,
             request_cap: None,
             multi_source: false,
+            streams: false,
             country: None,
             finders: Vec::new(),
             parts_beside: false,

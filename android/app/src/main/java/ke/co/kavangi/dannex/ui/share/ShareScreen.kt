@@ -183,7 +183,8 @@ fun ShareScreen(payload: Payload?, onClose: () -> Unit, openApp: (torrent: Strin
     }
 
     // A post's look-up while the sheet shows it: its end is said here, not in a notification
-    // (one that ends while the sheet is away is). Found, or no longer followed: the sheet closes.
+    // (one that ends while the sheet is away is). Found (what was found first is enough: the rest
+    // is said in a notification), or no longer followed: the sheet closes.
     val look = (result as? Sent.OnComputer)?.look
     val lookedUp = look?.let { followed[it] }
     if (look != null) {
@@ -192,9 +193,9 @@ fun ShareScreen(payload: Payload?, onClose: () -> Unit, openApp: (torrent: Strin
             onStopOrDispose { g.postLooks.unwatch(look) }
         }
     }
-    LaunchedEffect(look, lookedUp == null, lookedUp?.ended) {
+    LaunchedEffect(look, lookedUp == null, lookedUp?.ended, lookedUp?.answer?.state) {
         if (look == null) return@LaunchedEffect
-        if (lookedUp == null || (lookedUp.ended && PostTexts.found(lookedUp.answer))) {
+        if (lookedUp == null || PostTexts.found(lookedUp.answer)) {
             delay(if (lookedUp == null) 1_500 else 1_800)
             onClose()
         }

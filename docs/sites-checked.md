@@ -10,6 +10,9 @@ button says **Protected** and sends nothing: DDM never takes DRM apart.
 
 Last checked on 5 December 2026, in Chrome without a window (headless), on the version after 2.2.0.
 
+Every kind of web player is also checked on DDM's own test server, in Chrome, Brave and Firefox:
+see [Players checked](players-checked.md).
+
 ## What each kind of page serves
 
 | Kind | What the player loads | What DDM does |

@@ -6,7 +6,7 @@
 use super::*;
 use crate::postdlg::{Looked, Looking, PostAdd, PostDialog, PostEnd, VideoQuality};
 use mdm_ipc::phone::{PostLook, PostReason, PostState};
-use mdm_tools::post::{How, Kind, Post, WhyNothing};
+use mdm_tools::post::{How, Item, Kind, Post, WhyNothing};
 
 /// A post looked up with no window, added whole once found (`App::poll_post_looks`).
 pub(super) struct QuietPost {
@@ -16,6 +16,22 @@ pub(super) struct QuietPost {
     pub(super) context: ipc::Command,
     /// The id the phone that shared it follows the look-up by (`Command::post_look`).
     pub(super) look: Option<String>,
+    /// What of it was added before its look-up ended (`Looking::take_sure`).
+    pub(super) early: Option<Early>,
+}
+
+/// What of a post looked up with no window was added before its look-up ended: one helper's
+/// photos or videos, the rest added once the other ended, in the same folder, numbered on.
+pub(super) struct Early {
+    /// The post as first found: its name names every file of it.
+    named: Post,
+    folder: PathBuf,
+    /// The addresses added.
+    added: std::collections::HashSet<String>,
+    /// The place the next item takes in the names ("…-4"); a first item added alone has none.
+    next: usize,
+    photos: usize,
+    videos: usize,
 }
 
 /// Where a post's address handed over goes.
@@ -40,6 +56,23 @@ pub(super) fn post_goes(url: &url::Url, cmd: &ipc::Command) -> Option<PostGoes> 
     } else {
         PostGoes::Window
     })
+}
+
+/// What a post looked up with no window holds so far (`early`, added before the look-up ended),
+/// for the phone that shared it: found, with more to come.
+fn early_look(id: &str, early: &Early, started: bool) -> PostLook {
+    let n = |c: usize| u32::try_from(c).unwrap_or(u32::MAX);
+    PostLook {
+        look: id.to_owned(),
+        state: PostState::Found,
+        items: n(early.added.len()),
+        photos: n(early.photos),
+        videos: n(early.videos),
+        started,
+        title: Some(early.named.name()),
+        reason: None,
+        more: true,
+    }
 }
 
 /// What post `looked` (looked up with no window under the id `id`) comes to, for the phone that
@@ -81,6 +114,7 @@ pub(super) fn post_look(id: &str, looked: &Looked, started: bool) -> PostLook {
         started,
         title,
         reason: None,
+        more: false,
     }
 }
 
@@ -219,15 +253,20 @@ impl App {
             start_now,
             context,
             look,
+            early: None,
         });
     }
 
-    /// The posts looked up with no window that have been found: each added whole.
+    /// The posts looked up with no window: what became sure of each added at once (one helper's
+    /// photos or videos, while the other still looks), and each found added whole.
     pub(super) fn poll_post_looks(&mut self) {
         if self.post_looks.is_empty() {
             return;
         }
-        for q in std::mem::take(&mut self.post_looks) {
+        for mut q in std::mem::take(&mut self.post_looks) {
+            for part in q.looking.take_sure() {
+                self.post_part_quietly(&mut q, part);
+            }
             match q.looking.take() {
                 None => self.post_looks.push(q),
                 Some(looked) => self.post_found_quietly(q, looked),
@@ -235,7 +274,81 @@ impl App {
         }
     }
 
+    /// What became sure of post `q` before its look-up ended (`part`): its items not added yet,
+    /// at once, into the folder its first part chose (named after the post when it has several),
+    /// numbered on; the phone that shared it hears of them (found, more to come).
+    fn post_part_quietly(&mut self, q: &mut QuietPost, part: Post) {
+        let early = q.early.get_or_insert_with(|| {
+            let dir = self
+                .settings
+                .category_dir(quiet_category(&part, &q.quality), &self.downloads);
+            let several = part.items.len() > 1;
+            Early {
+                folder: if several { dir.join(part.name()) } else { dir },
+                named: Post {
+                    items: Vec::new(),
+                    ..part.clone()
+                },
+                added: Default::default(),
+                next: if several { 1 } else { 0 },
+                photos: 0,
+                videos: 0,
+            }
+        });
+        let fresh: Vec<Item> = part
+            .items
+            .into_iter()
+            .filter(|i| !early.added.contains(&i.url))
+            .collect();
+        if fresh.is_empty() {
+            return;
+        }
+        let place = (early.next > 0).then_some(early.next);
+        early.next = if early.next > 0 {
+            early.next + fresh.len()
+        } else {
+            // The first item alone has no place in its name: the next ones count on from 2.
+            1 + fresh.len()
+        };
+        for i in &fresh {
+            early.added.insert(i.url.clone());
+            match i.kind {
+                Kind::Photo => early.photos += 1,
+                Kind::Video => early.videos += 1,
+                Kind::Audio => {}
+            }
+        }
+        tracing::info!(
+            "post {}: {} items added before its look-up ended",
+            early.named.page,
+            fresh.len()
+        );
+        let add = crate::postdlg::post_add_turn(
+            &early.named,
+            fresh,
+            place,
+            &early.folder,
+            &q.quality,
+            q.start_now,
+            q.context.clone(),
+        );
+        if let (Some(id), Some(remote)) = (&q.look, &self.remote) {
+            remote.post_looked(early_look(id, early, q.start_now));
+        }
+        self.add_post(add);
+    }
+
     fn post_found_quietly(&mut self, q: QuietPost, looked: Looked) {
+        if let Some(early) = q.early {
+            return self.post_rest_quietly(
+                early,
+                q.look,
+                q.quality,
+                q.start_now,
+                q.context,
+                looked,
+            );
+        }
         // The phone that shared it hears what came of it (at once, and when it asks).
         if let (Some(id), Some(remote)) = (&q.look, &self.remote) {
             remote.post_looked(post_look(id, &looked, q.start_now));
@@ -259,6 +372,58 @@ impl App {
             .settings
             .category_dir(quiet_category(&post, &q.quality), &self.downloads);
         let add = crate::postdlg::post_add(&post, &[], &dir, &q.quality, q.start_now, q.context);
+        self.add_post(add);
+    }
+
+    /// The rest of a post some of which was added before its look-up ended (`early`): the items
+    /// not added yet, in the same folder, numbered on; the phone hears of the whole post.
+    fn post_rest_quietly(
+        &mut self,
+        mut early: Early,
+        look: Option<String>,
+        quality: VideoQuality,
+        start_now: bool,
+        context: ipc::Command,
+        looked: Looked,
+    ) {
+        let rest: Vec<Item> = looked
+            .post
+            .items
+            .iter()
+            .filter(|i| !early.added.contains(&i.url))
+            .cloned()
+            .collect();
+        for i in &rest {
+            early.added.insert(i.url.clone());
+            match i.kind {
+                Kind::Photo => early.photos += 1,
+                Kind::Video => early.videos += 1,
+                Kind::Audio => {}
+            }
+        }
+        if let (Some(id), Some(remote)) = (&look, &self.remote) {
+            let mut whole = early_look(id, &early, start_now);
+            whole.more = false;
+            remote.post_looked(whole);
+        }
+        tracing::info!(
+            "post {}: the rest of it, {} items, added",
+            early.named.page,
+            rest.len()
+        );
+        if rest.is_empty() {
+            return;
+        }
+        let place = Some(early.next.max(2));
+        let add = crate::postdlg::post_add_turn(
+            &early.named,
+            rest,
+            place,
+            &early.folder,
+            &quality,
+            start_now,
+            context,
+        );
         self.add_post(add);
     }
 

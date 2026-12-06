@@ -445,10 +445,15 @@ impl App {
             Category::Video
         };
         let dir = self.settings.category_dir(category, &self.downloads);
-        let stem = mdm_engine::naming::sanitize(&shared_title(
-            cmd.video_title.as_deref().unwrap_or(""),
-            &page,
-        ));
+        // Its title as the phone's app shared it; none (Facebook's share sheet gives only the
+        // address): the address's id until the real title is looked up beside it.
+        let titled = shared_title(cmd.video_title.as_deref().unwrap_or(""), &page);
+        let stem = titled
+            .clone()
+            .unwrap_or_else(|| mdm_engine::naming::sanitize(&address_id(&page)));
+        if titled.is_none() {
+            self.look_video_title(&page, stem.clone());
+        }
         self.add_video(crate::videodlg::VideoAdd {
             page,
             selector,
@@ -481,24 +486,20 @@ fn file_name_of(p: &std::path::Path) -> String {
         .unwrap_or_default()
 }
 
-/// A shared video's name: the title the phone's app shared, without the site's own words
-/// ("… - YouTube"); else the address's last part (its id).
-pub(super) fn shared_title(title: &str, page: &url::Url) -> String {
-    let mut t = title.trim();
-    for tail in [
-        " - YouTube",
-        " - YouTube Music",
-        " | TikTok",
-        " - Vimeo",
-        " on Vimeo",
-    ] {
-        if let Some(s) = t.strip_suffix(tail) {
-            t = s.trim();
-        }
+/// A shared video's name from the title the phone's app shared, as a video found in the browser
+/// is named (`naming::title_stem`: the site's words off, safe on every system); None when it
+/// names nothing (empty, an address, a bare id, only the site's name).
+pub(super) fn shared_title(title: &str, page: &url::Url) -> Option<String> {
+    let t = title.trim();
+    if t.starts_with("http://") || t.starts_with("https://") {
+        return None;
     }
-    if !t.is_empty() && !t.starts_with("http") {
-        return t.chars().take(150).collect();
-    }
+    mdm_engine::naming::title_stem([t], Some(page.as_str()), &[])
+}
+
+/// What a shared video is called until its title is known: its address's id (`?v=`, else the
+/// last part of its path).
+pub(super) fn address_id(page: &url::Url) -> String {
     page.query_pairs()
         .find(|(k, _)| k == "v")
         .map(|(_, v)| v.into_owned())
@@ -513,13 +514,29 @@ pub(super) fn shared_title(title: &str, page: &url::Url) -> String {
 mod tests {
     use super::*;
 
+    /// A shared video is named by the title its app shared, the site's words off; a title that
+    /// names nothing (none, an address, a bare id, the site's name) leaves the address's id for
+    /// now (its real title is looked up).
     #[test]
     fn a_shared_video_is_named_by_its_title() {
         let page = url::Url::parse("https://www.youtube.com/watch?v=dQw4w9WgXcQ").unwrap();
-        assert_eq!(shared_title("Never Gonna - YouTube", &page), "Never Gonna");
-        assert_eq!(shared_title("", &page), "dQw4w9WgXcQ");
-        assert_eq!(shared_title("https://youtu.be/x", &page), "dQw4w9WgXcQ");
+        assert_eq!(
+            shared_title("Never Gonna - YouTube", &page).as_deref(),
+            Some("Never Gonna")
+        );
+        assert_eq!(shared_title("", &page), None);
+        assert_eq!(shared_title("https://youtu.be/x", &page), None);
+        assert_eq!(address_id(&page), "dQw4w9WgXcQ");
         let short = url::Url::parse("https://youtu.be/abc123/").unwrap();
-        assert_eq!(shared_title("  ", &short), "abc123");
+        assert_eq!(shared_title("  ", &short), None);
+        assert_eq!(address_id(&short), "abc123");
+        let fb = url::Url::parse("https://www.facebook.com/watch/?v=1459196862990387").unwrap();
+        assert_eq!(shared_title("1459196862990387", &fb), None);
+        assert_eq!(shared_title("(3) Facebook", &fb), None);
+        assert_eq!(
+            shared_title("Sunset over the lake | Facebook", &fb).as_deref(),
+            Some("Sunset over the lake")
+        );
+        assert_eq!(address_id(&fb), "1459196862990387");
     }
 }

@@ -78,6 +78,53 @@ pub fn selected(magnet: &str, count: usize) -> Option<Vec<usize>> {
     (!out.is_empty()).then(|| out.into_iter().collect())
 }
 
+/// A magnet link's name (`dn`), the first one.
+pub fn name(magnet: &str) -> Option<String> {
+    pairs(magnet)
+        .into_iter()
+        .find(|(k, v)| k == "dn" && !v.is_empty())
+        .map(|(_, v)| v)
+}
+
+/// A magnet link's v1 info hash (`xt=urn:btih:`, 40 hex digits or 32 base32 letters).
+pub fn info_hash(magnet: &str) -> Option<[u8; 20]> {
+    pairs(magnet).into_iter().find_map(|(k, v)| {
+        if k != "xt" && !k.starts_with("xt.") {
+            return None;
+        }
+        let v = v.to_ascii_lowercase();
+        let h = v.strip_prefix("urn:btih:")?;
+        let mut out = [0u8; 20];
+        match h.len() {
+            40 => {
+                for (i, b) in out.iter_mut().enumerate() {
+                    *b = u8::from_str_radix(h.get(i * 2..i * 2 + 2)?, 16).ok()?;
+                }
+            }
+            // Base32 (RFC 4648): 5 bits a letter, 160 in all.
+            32 => {
+                let (mut acc, mut bits, mut at) = (0u32, 0, 0);
+                for c in h.bytes() {
+                    let v = match c {
+                        b'a'..=b'z' => c - b'a',
+                        b'2'..=b'7' => c - b'2' + 26,
+                        _ => return None,
+                    };
+                    acc = ((acc << 5) | u32::from(v)) & 0x1fff;
+                    bits += 5;
+                    if bits >= 8 {
+                        bits -= 8;
+                        out[at] = (acc >> bits) as u8;
+                        at += 1;
+                    }
+                }
+            }
+            _ => return None,
+        }
+        Some(out)
+    })
+}
+
 /// Whether a magnet link names only a BitTorrent v2 torrent (`xt=urn:btmh:` and no
 /// `urn:btih:`): librqbit 9.1 reads v1 torrents (a hybrid's v1 part too), not v2 alone.
 pub fn v2_only(magnet: &str) -> bool {
@@ -146,6 +193,24 @@ mod tests {
             Some(vec![3, 4])
         );
         assert_eq!(selected("magnet:?xt=urn:btih:abc", 5), None);
+    }
+
+    #[test]
+    fn a_links_name_and_info_hash() {
+        let hex = "magnet:?xt=urn:btih:2FD2895C3A0F3DFE0B26B22D1BE21D5818F0C800&dn=actuarial_books";
+        let want: [u8; 20] = [
+            0x2f, 0xd2, 0x89, 0x5c, 0x3a, 0x0f, 0x3d, 0xfe, 0x0b, 0x26, 0xb2, 0x2d, 0x1b, 0xe2,
+            0x1d, 0x58, 0x18, 0xf0, 0xc8, 0x00,
+        ];
+        assert_eq!(info_hash(hex), Some(want));
+        assert_eq!(name(hex).as_deref(), Some("actuarial_books"));
+        // The same hash in base32.
+        let b32 = "magnet:?xt=urn:btih:F7JISXB2B4674CZGWIWRXYQ5LAMPBSAA&dn=a%20b";
+        assert_eq!(info_hash(b32), Some(want));
+        assert_eq!(name(b32).as_deref(), Some("a b"));
+        assert_eq!(info_hash("magnet:?xt=urn:btih:abc"), None);
+        assert_eq!(info_hash("magnet:?xt=urn:btmh:1220ab"), None);
+        assert_eq!(name("magnet:?xt=urn:btih:abc&dn="), None);
     }
 
     #[test]

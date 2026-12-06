@@ -21,10 +21,14 @@ const frameTextsKept = new Map(); // stream address -> {at, texts: Promise<[{url
 // [{url, at: where it ended up, text}] of those that answered. A text over `max` characters is
 // left out, or with `head`, its first `max` read (the rest never fetched).
 async function pageTexts(urls, max, head) {
+  // With the page's cookies; a server that lets any origin read it ("*") refuses a read with
+  // cookies, as it would the player's: read without them then, as most players read (hls.js).
+  const get = (url) =>
+    fetch(url, { credentials: "include", cache: "force-cache" }).catch(() => fetch(url, { credentials: "same-origin", cache: "force-cache" }));
   const one = async (url) => {
     let reader = null;
     try {
-      const r = await fetch(url, { credentials: "include", cache: "force-cache" });
+      const r = await get(url);
       if (!r.ok) return null;
       if (!head && Number(r.headers.get("content-length")) > max) return null;
       let text = "";
@@ -132,6 +136,9 @@ function manifestsOf(texts) {
 // `frameId`'s), waited for `ms` at most ([] past that: the app reads the stream itself).
 async function manifestsFor(src, tabId, frameId, ms) {
   if (!src || !(tabId >= 0)) return [];
+  // A player's own address that may be its playlist (the browser's own HLS player): read first,
+  // so its texts and its keys go with it.
+  await withTimeout(playedStream(tabId, frameId, src), ms).catch(() => false);
   const item = ((media.get(tabId) || { items: [] }).items || []).find((it) => it.url === src);
   return manifestsOf(await withTimeout(streamTexts(src, tabId, item ? item.frameId : frameId), ms).catch(() => []));
 }

@@ -3,7 +3,8 @@
     python tools/dev/file_sizes.py
 
 Run by CI (ci.yml, Windows lint) and tools/dev/check.ps1 / check.sh. WAITING lists the files
-still to split; it only shrinks.
+still to split; it only shrinks. vendor/ holds other projects' crates with a change of DDM's,
+kept as their authors wrote them: not counted.
 """
 
 import subprocess
@@ -16,7 +17,9 @@ KINDS = ["*.rs", "*.js", "*.mjs", "*.py", "*.ps1", "*.sh", "*.iss", "*.css"]
 
 def main():
     out = subprocess.run(
-        ["git", "ls-files", "-z", "--", *KINDS], capture_output=True, check=True
+        ["git", "ls-files", "-z", "--", *KINDS, ":(exclude)vendor/"],
+        capture_output=True,
+        check=True,
     ).stdout
     over = []
     for name in filter(None, out.decode().split("\0")):

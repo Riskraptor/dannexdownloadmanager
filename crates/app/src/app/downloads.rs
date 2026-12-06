@@ -577,6 +577,9 @@ impl App {
         // Redownload's new copy takes its finished file's place once whole: given at every
         // start, a resume after a stop or a restart too.
         opts.replaces = self.item(id).and_then(|i| i.replaces.clone());
+        // A video stream's playlist where the file was expected is DDM's to download as a video
+        // (`App::as_stream`), never saved as the file.
+        opts.streams = true;
         // What the disk has to say (a resume state there, a place another row holds, its folder
         // there or not) is asked beside the window as the download starts (`StartLook`, #743): a
         // sleeping hard disk, a USB drive or a network folder holds up no frame, and the row

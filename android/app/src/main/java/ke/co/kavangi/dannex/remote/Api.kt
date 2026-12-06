@@ -125,6 +125,8 @@ data class PostLook(
     val title: String? = null,
     /** Why nothing was saved ([PostReason]): not `why`, which marks DDM's error answers. */
     val reason: String? = null,
+    /** Found, with more to come (DDM 2.4): what it found first was added; the whole post follows. */
+    val more: Boolean = false,
 )
 
 object PostState {

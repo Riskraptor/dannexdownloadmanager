@@ -83,6 +83,8 @@ pub fn describe(e: &Error) -> String {
             "the server sent a web page instead of the file (sign-in needed or the link expired?)",
         )
         .to_owned(),
+        // i18n: a download's error, rarely seen: its address answered with a video stream's playlist instead of a file; DDM then downloads it as a video by itself
+        Error::GotStream => t("the address is a video stream's playlist, not a file").to_owned(),
         Error::RangesUnavailable => t("the server did not send the requested part").to_owned(),
         Error::LinkExpired => {
             t("the download link has expired (refresh the download address)").to_owned()

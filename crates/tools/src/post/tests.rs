@@ -232,16 +232,30 @@ fn files_are_named_after_the_post() {
     assert_eq!(post.name(), "Some One - Two pictures and a clip");
     assert_eq!(
         post.file_name(0),
-        "Some One - Two pictures and a clip (1 of 3).jpg"
+        "Some One - Two pictures and a clip-1.jpg"
     );
     assert_eq!(
         post.file_name(1),
-        "Some One - Two pictures and a clip (2 of 3).mp4"
+        "Some One - Two pictures and a clip-2.mp4"
     );
-    // Without words: who and the post's id; without either: the site and the id.
+    // Numbered from a place given (a post added in turns), or not at all.
+    assert_eq!(
+        post.file_name_at(2, Some(7)),
+        "Some One - Two pictures and a clip-7.png"
+    );
+    assert_eq!(
+        post.file_name_at(0, None),
+        "Some One - Two pictures and a clip.jpg"
+    );
+    // Without words: who and the day, else who; without either: the site and the day, the
+    // address's id only when nothing else names it.
     post.title = None;
-    assert_eq!(post.name(), "Some One - 1800000000000000000");
+    assert_eq!(post.name(), "Some One");
+    post.date = Some("2026-12-03".into());
+    assert_eq!(post.name(), "Some One 2026-12-03");
     post.author = None;
+    assert_eq!(post.name(), "x.com 2026-12-03");
+    post.date = None;
     assert_eq!(post.name(), "x.com - 1800000000000000000");
     post.page = "https://www.facebook.com/photo/?fbid=123&set=a.456".into();
     assert_eq!(post.name(), "facebook.com - 123");
@@ -451,4 +465,226 @@ fn a_videos_own_sound_is_no_item_of_its_own() {
     assert_eq!(items.len(), 1);
     assert_eq!((items[0].kind, items[0].how), (Kind::Video, How::Video));
     assert_eq!(items[0].url, page);
+}
+
+/// Facebook's titles as yt-dlp gives them: the count before the words and the page's name after
+/// them left out; a title that is only the id gives way to the caption, then to who posted it and
+/// the day; nothing at all leaves the name to the app (never the id).
+#[test]
+fn a_facebook_video_is_named_after_its_words() {
+    let watch = "https://www.facebook.com/watch/?v=1459196862990387";
+    let info = json!({
+        "id": "1459196862990387",
+        "title": "141K views \u{b7} 12K reactions | May God change your Audience! - Apostle Joshua Selman | Flaming Channel",
+        "fulltitle": "141K views \u{b7} 12K reactions | May God change your Audience! - Apostle Joshua Selman | Flaming Channel",
+        "description": "May God change your Audience! - Apostle Joshua Selman",
+        "uploader": "Flaming Channel",
+        "upload_date": "20261128",
+        "webpage_url": watch,
+    });
+    assert_eq!(
+        video_name(&info).as_deref(),
+        Some("May God change your Audience! - Apostle Joshua Selman")
+    );
+    let bare = json!({
+        "id": "1459196862990387", "title": "1459196862990387",
+        "description": "Sunset over Lake Victoria\nmore words", "uploader": "Flaming Channel",
+        "webpage_url": watch,
+    });
+    assert_eq!(
+        video_name(&bare).as_deref(),
+        Some("Sunset over Lake Victoria")
+    );
+    let only_who = json!({
+        "id": "1459196862990387", "title": "Facebook", "uploader": "Flaming Channel",
+        "upload_date": "20261128", "webpage_url": watch,
+    });
+    assert_eq!(
+        video_name(&only_who).as_deref(),
+        Some("Flaming Channel 2026-11-28")
+    );
+    let nothing =
+        json!({"id": "1459196862990387", "title": "1459196862990387", "webpage_url": watch});
+    assert_eq!(video_name(&nothing), None);
+    // A post's words through the same rules.
+    let v = videos_of(watch, info.to_string().as_bytes());
+    assert_eq!(
+        v.title.as_deref(),
+        Some("May God change your Audience! - Apostle Joshua Selman")
+    );
+    assert_eq!(v.date.as_deref(), Some("2026-11-28"));
+}
+
+#[test]
+fn titles_lose_what_isnt_their_own_words() {
+    let fb = Some("https://www.facebook.com/someone/posts/1");
+    for (raw, up, want) in [
+        (
+            "3.2M views \u{b7} 41K reactions | Rain on the roof | Night Sounds",
+            Some("Night Sounds"),
+            Some("Rain on the roof"),
+        ),
+        (
+            "Rain on the roof | Facebook",
+            None,
+            Some("Rain on the roof"),
+        ),
+        ("Rain Rain on the roof", None, Some("Rain on the roof")),
+        ("What? A: \"film\"", None, Some("What A - 'film'")),
+        ("Photos", None, None),
+        ("Timeline photos", None, None),
+        ("Post by nightsky", None, None),
+        ("1459196862990387", None, None),
+        ("(3) Facebook", None, None),
+        ("12K views", None, None),
+        // A title that is its uploader's name alone stays a title.
+        ("Night Sounds", Some("Night Sounds"), Some("Night Sounds")),
+    ] {
+        assert_eq!(clean_title(raw, up, fb).as_deref(), want, "{raw}");
+    }
+    let long = "word ".repeat(40);
+    let t = clean_title(&long, None, None).unwrap();
+    assert!(t.chars().count() <= NAME_MAX && t.ends_with("word"), "{t}");
+}
+
+/// An album's title read before a photo's caption (Facebook: "Photos") gives way to it; who and
+/// the day are kept.
+#[test]
+fn a_captions_words_beat_an_albums_title() {
+    let f = files_of(
+        json!([
+            [2, {"title": "Photos", "username": "NASA", "subcategory": "photo"}],
+            [3, "https://scontent.example/1.png", {"extension": "png", "title": "Photos",
+                "caption": "Hello and goodbye, Europa Clipper!\n\nToday it flies by", "date": "2026-12-03 21:05:57"}],
+        ])
+        .to_string()
+        .as_bytes(),
+    );
+    assert_eq!(
+        f.title.as_deref(),
+        Some("Hello and goodbye, Europa Clipper!\n\nToday it flies by")
+    );
+    assert_eq!(f.date.as_deref(), Some("2026-12-03"));
+    let post = Post {
+        page: "https://www.facebook.com/photo.php?fbid=1".into(),
+        author: f.author.clone(),
+        title: f.title.clone(),
+        date: f.date.clone(),
+        items: f.items,
+        ..Default::default()
+    };
+    assert_eq!(post.name(), "NASA - Hello and goodbye, Europa Clipper!");
+}
+
+#[test]
+fn a_shares_tracking_comes_off_the_posts_address() {
+    assert_eq!(
+        tidy(
+            "https://www.facebook.com/61586313732061/posts/122159867835210457/?rdid=HoBIVyz0&share_url=https%3A%2F%2Fwww.facebook.com%2Fshare%2F19stg7QUQU%2F"
+        ),
+        "https://www.facebook.com/61586313732061/posts/122159867835210457/"
+    );
+    assert_eq!(
+        tidy("https://www.facebook.com/photo.php?fbid=1&set=a.2&mibextid=xyz"),
+        "https://www.facebook.com/photo.php?fbid=1&set=a.2"
+    );
+    assert_eq!(
+        tidy("https://www.instagram.com/p/DAbc/?igsh=abc"),
+        "https://www.instagram.com/p/DAbc/"
+    );
+    assert_eq!(tidy("https://x.com/a/status/1"), "https://x.com/a/status/1");
+    assert_eq!(day_of("20261128").as_deref(), Some("2026-11-28"));
+    assert_eq!(
+        day_of("2026-12-03T21:05:57Z").as_deref(),
+        Some("2026-12-03")
+    );
+    assert_eq!(day_of("yesterday"), None);
+}
+
+/// A share link followed as a browser navigating to it asks (a navigation's headers: without
+/// them, a server like Facebook's answers 400), one redirect at a time, the first address that is
+/// no share link taken without asking for it, its tracking off; else asked as a plain program.
+#[test]
+fn a_share_link_leads_to_its_post_as_a_browser_is_led() {
+    use std::io::{BufRead, BufReader, Write};
+    // A server like Facebook's: `/share/a` → 400 for a browser without a navigation's headers,
+    // else the post; `/share/plain` → 400 to every browser, the post
+    // to a program; the post itself is never to be asked for.
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let port = listener.local_addr().unwrap().port();
+    let asked_post = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+    let seen = asked_post.clone();
+    std::thread::spawn(move || {
+        for stream in listener.incoming() {
+            let Ok(mut stream) = stream else { continue };
+            let mut reader = BufReader::new(stream.try_clone().unwrap());
+            let mut head = Vec::new();
+            loop {
+                let mut line = String::new();
+                if reader.read_line(&mut line).unwrap_or(0) == 0 || line == "\r\n" {
+                    break;
+                }
+                head.push(line.to_ascii_lowercase());
+            }
+            let path = head
+                .first()
+                .and_then(|l| l.split(' ').nth(1))
+                .unwrap_or("")
+                .to_owned();
+            let browser = head.iter().any(|l| l.starts_with("user-agent: mozilla"));
+            let navigates = head
+                .iter()
+                .any(|l| l.starts_with("sec-fetch-mode: navigate"));
+            let (status, location) = match path.as_str() {
+                "/share/a" if browser && !navigates => ("400 Bad Request", None),
+                "/share/a" => (
+                    "302 Found",
+                    Some(format!(
+                        "http://127.0.0.1:{port}/someone/posts/123/?rdid=x&share_url=y"
+                    )),
+                ),
+                "/share/plain" if browser => ("400 Bad Request", None),
+                "/share/plain" => ("302 Found", Some("/someone/posts/456".to_owned())),
+                "/share/login" => ("302 Found", Some("/login/?next=x".to_owned())),
+                _ => {
+                    seen.store(true, std::sync::atomic::Ordering::SeqCst);
+                    ("200 OK", None)
+                }
+            };
+            let loc = location
+                .map(|l| format!("Location: {l}\r\n"))
+                .unwrap_or_default();
+            let _ = write!(
+                stream,
+                "HTTP/1.1 {status}\r\n{loc}Content-Length: 0\r\nConnection: close\r\n\r\n"
+            );
+        }
+    });
+    let base = format!("http://127.0.0.1:{port}");
+    assert_eq!(
+        expand(&format!("{base}/share/a"), None).as_deref(),
+        Some(format!("{base}/someone/posts/123/").as_str())
+    );
+    assert_eq!(
+        expand(&format!("{base}/share/plain"), None).as_deref(),
+        Some(format!("{base}/someone/posts/456").as_str())
+    );
+    assert_eq!(expand(&format!("{base}/share/login"), None), None);
+    assert!(
+        !asked_post.load(std::sync::atomic::Ordering::SeqCst),
+        "the post itself was asked for"
+    );
+}
+
+#[test]
+fn instagram_and_short_facebook_links_are_share_links() {
+    for yes in [
+        "https://www.instagram.com/share/reel/BAbc123/",
+        "https://www.instagram.com/share/p/BAbc123/",
+        "https://fb.me/abc",
+    ] {
+        assert!(is_share_link(yes), "{yes}");
+    }
+    assert!(!is_share_link("https://www.instagram.com/p/DAbc/"));
+    assert!(!is_share_link("https://www.facebook.com/share"));
 }

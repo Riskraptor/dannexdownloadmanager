@@ -11,6 +11,13 @@ changes are in [CHANGELOG.md](CHANGELOG.md). Ideas and bug reports are welcome i
 ### Done
 
 - ✅ No false speed while a torrent checks the files already on the disk
+- ✅ Internet Archive torrents from a plain magnet link (hash and name only): the Archive's web
+  seed and trackers, and its file list from the Archive alongside the peers, in seconds; a web
+  seed's changed file no longer asked for again and again; a torrent's Transfer rate is the
+  bytes arriving
+- ✅ Web seeds back within a minute of working again (2 s after a broken request among good
+  ones), and why one failed in the log
+- ✅ uTP lives through a gone peer on Windows (it stopped for the whole session)
 - ✅ The phone's player turns with the phone (its auto-rotate and rotation lock), never by
   itself; Rotate holds a turn and a second tap lets it go; Wide videos open in landscape is a
   setting, off
@@ -35,6 +42,13 @@ changes are in [CHANGELOG.md](CHANGELOG.md). Ideas and bug reports are welcome i
   file, original audio", "MP3 file, 320 kbps"
 - ✅ Videos found in the browser named after their real title on any site, never a bare number,
   "videoplayback" or "(3) Facebook"; an embedded player's video after the page it is on
+- ✅ A post shared from the phone found fast: share links followed to the post in a second
+  (Facebook's and Instagram's), its photos and videos looked for together and added as each is
+  found, the phone shown the first at once; a post only people signed in see says so
+- ✅ A video or post shared from the phone named after its own words (Facebook's counts and page
+  name off), else who posted it and the day, never its number; a post's photos numbered "-1", "-2"
+- ✅ The Phones page redone: headings with counts, one row per file in even columns, the paired
+  phones in a card, empty parts that say how to fill them
 
 - ✅ Videos start at once: DDM chooses the formats from the page it read (no helper run between
   the pick and the first bytes), joins a picture and its sound itself, checks the media servers
@@ -348,6 +362,22 @@ The first release.
 - ✅ Help → Support DDM, About and Options link to Dannex's page on GitHub Sponsors
 - ✅ 86 languages, right to left, keyboard and screen readers, day and dark mode, a portable
   version, a phone remote and a server mode
+
+## Next version
+
+### Done
+
+- ✅ Streams the browser's own player plays, at addresses with no `.m3u8` served as plain files,
+  caught and downloaded as streams (they were offered as a **TS** file that never finished)
+- ✅ An address that answers with a video stream's playlist, added as a file, downloaded as the
+  video
+- ✅ A stream with no qualities to choose from offered as TS and as MP4 (the same pieces, nothing
+  encoded again), named after the page's title with the video's length
+- ✅ Download all in the menu of DDM's button, on a page that played several videos
+- ✅ The button reads streams from servers that let any site read them (their length, their
+  qualities), and gives each of a page's players its own stream
+- ✅ Every kind of web player checked on DDM's own test server in Chrome, Brave and Firefox, an
+  automated test ([Players checked](docs/players-checked.md))
 
 ## Being worked on
 

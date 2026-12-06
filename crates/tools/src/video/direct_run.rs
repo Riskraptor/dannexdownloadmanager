@@ -176,6 +176,7 @@ fn direct(
     let how = match &saved.finish {
         crate::direct::Finish::Merge => "its picture and its sound joined",
         crate::direct::Finish::Convert(_) => "its sound converted",
+        crate::direct::Finish::Remux => "one stream, put in an MP4",
         crate::direct::Finish::One => "one stream",
     };
     note(

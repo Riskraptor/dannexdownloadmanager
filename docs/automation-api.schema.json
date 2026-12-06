@@ -574,6 +574,10 @@
           "description": "Its id, as `POST /api/share` gave it.",
           "type": "string"
         },
+        "more": {
+          "description": "`found` while DDM still looks for more of it (2.4): what one helper found first (the\nphotos, or the videos) was added at once; another `PostLook` follows with the whole\npost. A device that doesn't know it takes the first `found` as the end (its items were\nadded).",
+          "type": "boolean"
+        },
         "photos": {
           "default": 0,
           "format": "uint32",
@@ -1704,6 +1708,10 @@
           "format": "uint",
           "minimum": 0,
           "type": "integer"
+        },
+        "now": {
+          "description": "The menu's \"Download all\" (every stream of the page, one choice each): added at once as\nDownload video's Download Now adds it, its window never opened. A choice still being\nlooked up (by `want`) opens the window as any other.",
+          "type": "boolean"
         },
         "store_id": {
           "default": null,

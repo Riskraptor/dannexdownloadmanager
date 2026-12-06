@@ -59,6 +59,10 @@ pub enum Error {
     /// A web page (a sign-in wall, an expired link's notice) came instead of the file.
     #[error("the server sent a web page instead of the file (sign-in needed or the link expired?)")]
     GotWebPage,
+    /// A video stream's playlist (an HLS playlist, a DASH manifest) came where a file was asked
+    /// for (`Options::streams`): DDM downloads it as a video, with its own stream downloader.
+    #[error("the address is a video stream's playlist, not a file")]
+    GotStream,
     /// A full answer to a range request for the same, unchanged file: the server (or one CDN
     /// edge) didn't serve the range this time. Retried; the file did not change.
     #[error("the server did not send the requested part")]
@@ -122,7 +126,7 @@ impl Error {
     /// The address no longer serves this file (or refuses us): retrying won't help.
     pub(super) fn link_dead(&self) -> bool {
         matches!(self, Error::Status(s) if matches!(s.as_u16(), 401 | 403 | 404 | 410 | 416))
-            || matches!(self, Error::GotWebPage | Error::LinkExpired | Error::BotCheck)
+            || matches!(self, Error::GotWebPage | Error::GotStream | Error::LinkExpired | Error::BotCheck)
             // A site's refusal; a service's, unless waiting helps (#44).
             || matches!(self, Error::Refused(r) if !matches!(r, Refusal::Service { fault, .. } if fault.retry_wait().is_some()))
             // Login refused; no such file (or no permission); a name the server won't take.

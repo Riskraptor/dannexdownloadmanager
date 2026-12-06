@@ -26,11 +26,83 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 - The progress window says **Getting the video's address...** until a video's first connection,
   and DDM's log records each step of a video's start with its time.
 
+### Posts shared from the phone
+
+- **Facebook share links work.** A post shared from Facebook's app (`facebook.com/share/…`) is
+  followed to the post itself in about a second, as a browser is led there; Facebook answered
+  DDM's way of asking with an error, so its photos were never looked for and the post often
+  came to nothing. Instagram's share links are followed too.
+- **The first photos or videos come at once.** The photos and the videos of a post are looked
+  for together, and whichever is found first is added straight away, the rest joining them in
+  the same folder; the phone shows what was found as soon as it is, then the whole post.
+- **A post only people signed in can see says so,** in plain words, instead of "couldn't be
+  read" (Facebook's age-restricted and private posts). Signed in to that site in the browser
+  chosen in Options → Sites Logins, or with your own cookies for it there, DDM gets in.
+- **Files named after the post or video.** A Facebook video shared from the phone takes its real
+  title (its words, without "141K views · 12K reactions" or the page's name), never its number;
+  without words, who posted it and the day. A post's photos are named after the post, numbered
+  "-1", "-2"; an album's "Photos" is no name.
+- **A calmer Phones page.** Each part under a clear heading with its count; every file in a row
+  of its own (its icon, its name over how it is going, the phone, the size and the time in even
+  columns, its buttons lined up at the end); the paired phones in a card, a dot telling which is
+  here; an empty part says how to fill it, and Pair a phone... is a button there.
+
+### Video streams
+
+- **Streams the browser plays by itself are caught as streams:** a video whose playlist the
+  browser's own player plays, at an address with no `.m3u8` and served as a plain file, was
+  offered as a file (**TS**) and downloaded as a few KB of text that never finished. DDM's button
+  now sends it as the stream it is: its length shown, its pieces downloaded at once, named after
+  the page's title.
+- **A stream's address added as a file becomes a video:** an address that answers with a video
+  stream's playlist (from Add URL, the clipboard or the browser) is downloaded as the video,
+  in its best quality, instead of saving the playlist.
+- **One stream, as TS or as MP4:** a stream with no qualities to choose from is offered in the
+  menu of DDM's button both as the TS file it is and as an MP4 file (the same pieces put in an
+  MP4 once they are downloaded, nothing encoded again), each named after the page's title with
+  the video's length. A stream of one fMP4 quality is offered as the MP4 file it is, with its
+  length, rather than as a quality.
+- **Download all:** on a page that played several videos, the menu of DDM's button offers
+  **Download all N videos**. Each one is downloaded at once, without a window, named after the
+  page's title (the second and later ones numbered).
+- **Streams from servers that let any site read them:** the button read a stream's playlists in
+  the page with the page's cookies, which such a server refuses. It then knew neither the
+  video's length nor which playlists belong together, and counted each quality as a video of
+  its own. It now reads them as the page's player does.
+- **The right video of a page with several players:** the button over a player that plays from
+  the page's script is matched to its stream by the video's length; a stream's master playlist
+  and its quality's playlist are as long, so the page's first stream was taken instead. A player
+  that hasn't said its length yet shows the playlist's, and nothing is guessed ahead for it.
+- **Checked on our own test players:** every kind of web player (a file, HLS, HLS live, locked
+  with a key, fMP4, DASH, players in frames and in hidden parts of a page, a service worker,
+  addresses with no extension), each page's video on another site, in Chrome, Brave and
+  Firefox. See [Players checked](docs/players-checked.md).
+
 ### Torrents
 
 - **No false speed while a torrent checks its files.** A torrent reading the files already on
   the disk showed that reading as its download speed (tens of MB/s with nothing downloaded),
   then fell to nothing. The speed now counts only what comes from peers.
+- **Transfer rate shows the bytes arriving:** a torrent's speed is what comes from its peers and
+  web seeds, not how fast checked pieces add up, so it no longer reads 0 while a big torrent's
+  first pieces arrive, nor jumps as each one is checked. Downloaded still counts checked pieces.
+- **Internet Archive torrents download from a plain magnet link:** a magnet link with only a hash
+  and a name (as torrent search gives it) to an Internet Archive item now gets the Archive's own
+  web seed and trackers. Such a torrent sat at 0 bytes before. Torrents already in the list get
+  them at DDM's next start.
+- **Internet Archive magnet links show their files in seconds:** DDM asks the Archive for the
+  item's own torrent alongside the peers (at once when the link names the Archive's trackers or
+  web seed), instead of waiting half a minute or more for slow peers.
+- **A file that changed on a web seed no longer holds a torrent up:** DDM checks each piece a web
+  seed sends and stops asking it for pieces it has otherwise (the Internet Archive updates some of
+  its files after making a torrent), instead of asking for them again and again; the rest of the
+  torrent comes at full speed. A web seed that fails gives its place to the torrent's next one.
+- **Web seeds come back quickly:** a web server that failed for a moment is asked again within a
+  minute (it could wait 10 minutes), and one that was sending pieces after 2 seconds. DDM's log
+  says why a web seed failed.
+- **uTP keeps working on Windows after a peer goes away:** one peer that was gone could stop every
+  uTP connection until DDM restarted ("dispatcher dead" in the log); peers now stay reachable
+  over uTP.
 
 ### Phone player
 

@@ -128,6 +128,12 @@ pub struct PostLook {
     /// `error`. (Not `why`: that key marks the remote control's error answers.)
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reason: Option<PostReason>,
+    /// `found` while DDM still looks for more of it (2.4): what one helper found first (the
+    /// photos, or the videos) was added at once; another `PostLook` follows with the whole
+    /// post. A device that doesn't know it takes the first `found` as the end (its items were
+    /// added).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub more: bool,
 }
 
 /// How a post's look-up stands.

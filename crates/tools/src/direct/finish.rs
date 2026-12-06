@@ -82,8 +82,17 @@ pub fn finish(
         .streams
         .first()
         .ok_or_else(|| Unfinished::Failed("no stream".into()))?;
+    // One MPEG-TS put in an MP4 as it is (the sound's ADTS frames made MP4's); kept as the TS
+    // it is when there is no ffmpeg or it can't.
+    if saved.finish == Finish::Remux {
+        match remux(&first.path, &saved.output, ffmpeg, stop) {
+            Ok(to) => return Ok(to),
+            Err(Unfinished::Stopped) => return Err(Unfinished::Stopped),
+            Err(Unfinished::Failed(_)) => {}
+        }
+    }
     match &saved.finish {
-        Finish::One => {
+        Finish::One | Finish::Remux => {
             let audio = saved
                 .output
                 .extension()
@@ -234,4 +243,52 @@ pub fn finish(
             }
         }
     }
+}
+
+/// `ts` (one whole MPEG-TS) put in an MP4 beside `output` by `ffmpeg`, nothing encoded again;
+/// the TS removed once it is. `stop` ends it.
+fn remux(
+    ts: &Path,
+    output: &Path,
+    ffmpeg: Option<&Path>,
+    stop: &AtomicBool,
+) -> Result<PathBuf, Unfinished> {
+    let ffmpeg = ffmpeg.ok_or_else(|| {
+        Unfinished::Failed("the helper that puts it in an MP4 isn't there".into())
+    })?;
+    let temp = output.with_file_name(format!(
+        "{}.ddm-joining.mp4",
+        output.file_stem().unwrap_or_default().to_string_lossy()
+    ));
+    let mut last = String::new();
+    // AAC sound's ADTS frames made MP4's; a sound of another kind (MP3) goes in as it is.
+    for bsf in [&["-bsf:a", "aac_adtstoasc"][..], &[]] {
+        let mut cmd = std::process::Command::new(ffmpeg);
+        cmd.stdin(std::process::Stdio::null());
+        cmd.args(["-hide_banner", "-nostdin", "-loglevel", "error", "-y", "-i"])
+            .arg(ts)
+            .args(["-map", "0:v?", "-map", "0:a?", "-c", "copy"])
+            .args(bsf)
+            .args(["-movflags", "+faststart"])
+            .arg(&temp);
+        match crate::proc::output_until(cmd, "ffmpeg", Duration::from_secs(3600), Some(stop)) {
+            Ok(_) => {
+                let to = free(output, "mp4");
+                std::fs::rename(&temp, &to).map_err(|e| {
+                    Unfinished::Failed(format!("Cannot put the file in place: {e}"))
+                })?;
+                let _ = std::fs::remove_file(ts);
+                return Ok(to);
+            }
+            Err(crate::proc::ProcError::Stopped(_)) => {
+                let _ = std::fs::remove_file(&temp);
+                return Err(Unfinished::Stopped);
+            }
+            Err(e) => {
+                let _ = std::fs::remove_file(&temp);
+                last = e.to_string();
+            }
+        }
+    }
+    Err(Unfinished::Failed(last))
 }

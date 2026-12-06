@@ -157,6 +157,7 @@ fn a_shared_post_says_what_was_found() {
             started: false,
             title: Some("Night Sky Club - Full moon".into()),
             reason: None,
+            more: false,
         };
         remote.post_looked(found.clone());
         let l: PostLook = c

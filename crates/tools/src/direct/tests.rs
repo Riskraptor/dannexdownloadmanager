@@ -191,6 +191,10 @@ fn choices_take_the_formats_yt_dlp_would() {
         (p.formats[0].id.as_str(), &p.finish),
         ("hls-360p", &Finish::One)
     );
+    // No choice made (a file's address that answered with its playlist): the best of it.
+    let p = read.pick(BEST).unwrap();
+    let ids: Vec<&str> = p.formats.iter().map(|f| f.id.as_str()).collect();
+    assert_eq!(ids, ["hls-720p", "audio-en"]);
     let p = read.pick("ba").unwrap();
     assert_eq!(p.formats[0].id, "audio-en");
     let p = read.pick("mp3:320").unwrap();
@@ -224,6 +228,77 @@ fn choices_take_the_formats_yt_dlp_would() {
     assert!(h.contains(&("Origin".into(), "https://site.example".into())));
     // Another origin than the manifest's: no cookie.
     assert!(!h.iter().any(|(k, _)| k == "Cookie"), "{h:?}");
+}
+
+/// HLS with no qualities to choose from, its sound in its MPEG-TS: the TS it is and, with ffmpeg,
+/// the same pieces in an MP4, each by its type alone (the menu says its length); one fMP4
+/// picture: the MP4 it is.
+#[test]
+fn a_single_ts_stream_is_offered_as_ts_and_as_mp4() {
+    let read = Read {
+        manifest: url("https://cdn.example/aes/0/9f86d081"),
+        kind: Kind::Hls,
+        title: "9f86d081".into(),
+        duration: Some(16.0),
+        formats: vec![format("hls-0", Some(180), true, true, None)],
+    };
+    // The videos (the sound made an MP3, Opus or FLAC follows them).
+    let rows: Vec<(String, String, String)> = read
+        .choices(true)
+        .into_iter()
+        .filter(|c| c.ext == "ts" || c.ext == "mp4")
+        .map(|c| (c.label, c.ext, c.selector))
+        .collect();
+    assert_eq!(
+        rows,
+        [
+            ("TS".into(), "ts".into(), "hls-0".into()),
+            ("MP4".into(), "mp4".into(), format!("{AS_MP4}hls-0")),
+        ]
+    );
+    assert!(
+        read.choices(true)
+            .iter()
+            .filter(|c| c.ext == "ts" || c.ext == "mp4")
+            .all(|c| c.key().is_none())
+    );
+    assert_eq!(read.pick("hls-0").unwrap().finish, Finish::One);
+    let mp4 = read.pick(&format!("{AS_MP4}hls-0")).unwrap();
+    assert_eq!(
+        (mp4.formats[0].id.as_str(), &mp4.finish),
+        ("hls-0", &Finish::Remux)
+    );
+    // Without ffmpeg: the TS alone.
+    let labels: Vec<String> = read.choices(false).into_iter().map(|c| c.label).collect();
+    assert_eq!(labels, ["TS"]);
+    // One fMP4 picture, its sound in it (CMAF, DASH): the MP4 it is, by its type alone.
+    let mut cmaf = format("hls-0", Some(180), true, true, None);
+    cmaf.ext = "mp4".into();
+    let fmp4 = Read {
+        formats: vec![cmaf],
+        ..read.clone()
+    };
+    let rows: Vec<(String, String, Option<String>)> = fmp4
+        .choices(true)
+        .into_iter()
+        .filter(|c| c.ext == "mp4")
+        .map(|c| (c.label.clone(), c.selector.clone(), c.key()))
+        .collect();
+    assert_eq!(rows, [("MP4".into(), "hls-0".into(), None)]);
+    // Not for a stream of several qualities, nor a picture whose sound is apart.
+    let two = Read {
+        formats: vec![
+            format("a", Some(360), true, true, None),
+            format("b", Some(720), true, true, None),
+        ],
+        ..read.clone()
+    };
+    assert!(
+        two.choices(true)
+            .iter()
+            .all(|c| !c.selector.starts_with(AS_MP4))
+    );
+    assert!(read.pick(&format!("{AS_MP4}nothing")).is_none());
 }
 
 #[test]

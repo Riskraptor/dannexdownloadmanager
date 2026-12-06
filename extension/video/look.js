@@ -45,6 +45,8 @@
     video_length_ms: "$1 min $2 sec",
     video_length_s: "$1 sec",
     video_whole_list: "Whole playlist…",
+    video_all: "Download all $1 videos",
+    video_all_sent: "$1 videos sent to DDM",
     video_joins: "joined",
     video_joins_title: "Its picture and its sound come apart: they are joined into one file",
   };
@@ -210,6 +212,7 @@ button:focus-visible { outline: 2px solid #2a78d6; outline-offset: -2px; }
     <div class="rows" role="menu"></div>
   </div>
   <hr>
+  <button data-act="all" hidden></button>
   <button data-act="list" hidden></button>
   <button data-act="window"></button>
   <div class="live" role="status" aria-live="polite"></div>

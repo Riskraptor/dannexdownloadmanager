@@ -3,6 +3,13 @@
 
 use super::*;
 
+/// The choice of a stream taken whole, as yt-dlp's "best": its best picture with its sound.
+pub const BEST: &str = "bv*+ba/b";
+
+/// Before a stream's selector: the stream, one MPEG-TS, made an MP4 once it is whole
+/// (`Finish::Remux`).
+pub const AS_MP4: &str = "mp4:";
+
 impl Read {
     /// The stream as `resolve` sees a page: its formats, worst first.
     pub fn video(&self) -> Video {
@@ -42,9 +49,10 @@ impl Read {
 
     /// The choices offered (`merge`: ffmpeg is there to join a picture and a sound, and to make
     /// MP3, Opus and FLAC), as for a page; each one's label says the type it makes, and a
-    /// stream of one MPEG-TS makes a `.ts`.
+    /// stream of one MPEG-TS makes a `.ts` (or an MP4 of it). A stream of one picture is offered
+    /// by its type, not a quality.
     pub fn choices(&self, merge: bool) -> Vec<Choice> {
-        crate::resolve::choices(&self.video(), merge)
+        let mut out: Vec<Choice> = crate::resolve::choices(&self.video(), merge)
             .into_iter()
             .filter_map(|mut c| {
                 let p = self.pick(&c.selector)?;
@@ -59,7 +67,40 @@ impl Read {
                 }
                 Some(c)
             })
-            .collect()
+            .collect();
+        // A stream of one picture, its sound in it (HLS or DASH with no qualities to choose
+        // from): told by its type and the video's length, not a quality (no `Choice::key`: the
+        // stream's own format by its ID). One in MPEG-TS: the TS it is and, with ffmpeg there,
+        // the same pieces in an MP4 (nothing encoded again).
+        let pictures: Vec<&DFormat> = self.formats.iter().filter(|f| f.video).collect();
+        if let [one] = pictures.as_slice()
+            && one.audio
+            && let Some(i) = out
+                .iter()
+                .position(|c| c.ext == one.ext && c.key().is_none_or(|k| k.starts_with('v')))
+        {
+            let (size, approx) = (out[i].size, out[i].approx);
+            out[i] = Choice {
+                label: one.ext.to_uppercase(),
+                selector: one.id.clone(),
+                ext: one.ext.clone(),
+                size,
+                approx,
+            };
+            if merge && one.ext == "ts" {
+                out.insert(
+                    i + 1,
+                    Choice {
+                        label: "MP4".into(),
+                        selector: format!("{AS_MP4}{}", one.id),
+                        ext: "mp4".into(),
+                        size,
+                        approx: size.is_some(),
+                    },
+                );
+            }
+        }
+        out
     }
 
     /// Whether choice `selector` takes two streams, which ffmpeg joins.
@@ -71,6 +112,15 @@ impl Read {
     /// The formats choice `selector` takes, and what makes the file of them; None for a choice
     /// this stream doesn't offer.
     pub fn pick(&self, selector: &str) -> Option<Picked<'_>> {
+        // One MPEG-TS stream made an MP4.
+        if let Some(inner) = selector.strip_prefix(AS_MP4) {
+            let p = self.pick(inner)?;
+            let ts = p.finish == Finish::One && p.formats.len() == 1 && p.formats[0].ext == "ts";
+            return ts.then_some(Picked {
+                formats: p.formats,
+                finish: Finish::Remux,
+            });
+        }
         let sounds: Vec<&DFormat> = self
             .formats
             .iter()
@@ -113,13 +163,23 @@ impl Read {
             .or_else(|| selector.strip_prefix("b[height="))
             .and_then(|r| r.split(']').next())
             .and_then(|h| h.parse::<u32>().ok());
-        if let Some(h) = height {
-            let merge = selector.starts_with("bv*");
+        // The best there is (`BEST`: a stream taken with no choice made, a file's address that
+        // answered with its playlist): its best picture with its sound, else its best sound.
+        let best = selector == BEST;
+        if best && !self.formats.iter().any(|f| f.video) {
+            let sound = self.formats.iter().rev().find(|f| f.audio)?;
+            return Some(Picked {
+                formats: vec![sound],
+                finish: Finish::One,
+            });
+        }
+        if best || height.is_some() {
+            let merge = best || selector.starts_with("bv*");
             let video = self
                 .formats
                 .iter()
                 .rev()
-                .find(|f| f.video && f.height == Some(h) && (merge || f.audio))?;
+                .find(|f| f.video && (best || f.height == height) && (merge || f.audio))?;
             if video.audio || !merge {
                 return Some(Picked {
                     formats: vec![video],

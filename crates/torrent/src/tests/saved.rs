@@ -177,7 +177,12 @@ fn kept_torrents_lose_the_trackers_dropped() {
     }}});
     std::fs::write(dir.path().join("session.json"), doc.to_string()).unwrap();
     let parking = parking::Registry::new(dir.path().join("parts"));
-    prepare_saved(dir.path(), true, &parking);
+    prepare_saved(
+        dir.path(),
+        true,
+        &parking,
+        &url::Url::parse(crate::archive::ARCHIVE).unwrap(),
+    );
     // Its storage will open the files chosen, in its folder (`parking`).
     let wanted = parking.wanted(&hash).expect("told to parking");
     assert_eq!(

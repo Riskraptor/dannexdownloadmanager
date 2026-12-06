@@ -4,7 +4,8 @@
 //! post: yt-dlp for its videos (a post of several is a list to it, each video looked up on its
 //! own when it downloads, [`item_page`]), gallery-dl for its photos (and the videos it reads as
 //! files); what they found is put together in the post's own order ([`merge`]), each item named
-//! after the post ("author - words (2 of 5)").
+//! after the post ("author - words-2", [`clean_title`]), and told as soon as one of them ended
+//! ([`look_streaming`]).
 //!
 //! What the app does with it ([`Post::choice`]): nothing found is said plainly (a post that needs
 //! signing in says so: the browser's cookies, Options → Sites Logins); one video goes to Download
@@ -30,6 +31,7 @@ mod page_items;
 mod share;
 #[cfg(test)]
 mod tests;
+mod title;
 mod video_items;
 
 pub use self::gallery_items::*;
@@ -38,6 +40,7 @@ pub use self::look::*;
 pub use self::merge::*;
 pub use self::page_items::*;
 pub use self::share::*;
+pub use self::title::*;
 pub use self::video_items::*;
 
 /// Whether `url` is looked up as a post before any window opens: a post's address

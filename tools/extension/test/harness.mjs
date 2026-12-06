@@ -321,6 +321,8 @@ async function fakeFetch(url, opts) {
   }
   const r = served[url];
   if (!r) throw new TypeError("Failed to fetch");
+  // `anyOrigin`: its server lets any origin read it ("*"), which a read with cookies is refused.
+  if (r.anyOrigin && opts && opts.credentials === "include") throw new TypeError("Failed to fetch");
   // Its body as a stream too, 1 KB a chunk: `r.read` counts what was pulled (#171 reads 4 KB).
   // `bytes`: a binary body (an MP4's header) instead of text.
   const bytes = r.bytes || new TextEncoder().encode(r.body);
