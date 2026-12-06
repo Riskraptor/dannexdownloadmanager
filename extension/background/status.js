@@ -48,6 +48,11 @@ const BADGE_GREY = "#6B6B6B";
 async function toolbarLook() {
   const lines = (...l) => l.filter(Boolean).join("\n");
   const remote = await remoteTarget();
+  // Firefox for Android: DDM runs on computers; a click opens the page that says so (and where
+  // Dannex for Android is). Unless downloads go to another DDM (#157), which works from here.
+  if ((await ANDROID) && !remote) {
+    return { state: "android", icon: "off", badge: "", color: BADGE_GREY, title: lines(t("status_android"), t("page_lead_android")), click: "status" };
+  }
   const s = await readStatus();
   const why = remote ? null : s.why;
   const r = await storedRules();

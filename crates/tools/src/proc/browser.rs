@@ -62,10 +62,20 @@ impl FromBrowser {
         let cookies = match (given(&self.cookies), host) {
             _ if !self.jar.is_empty() => Some(jar_cookies(&self.jar)),
             (Some(cookies), Some(host)) => Some(header_cookies(&host, cookies)),
-            _ => None,
+            _ => own_cookies(url, site_cookies().as_deref()),
         };
         Ok(Prepared { args, cookies })
     }
+}
+
+/// The person's own cookies for `url`'s site (Options → Sites Logins by cookies) as a cookie
+/// file's text, when the browser passed none (a pasted address, a playlist, a browser whose
+/// cookies can't be read): the site's only (`Jar::for_site`), never another's. They win over the
+/// browser store Options names (`browser_cookie_args`): the person gave them for this site.
+pub(super) fn own_cookies(url: &str, jar: Option<&mdm_engine::cookies::Jar>) -> Option<String> {
+    let url = url::Url::parse(url).ok()?;
+    let mine = jar?.for_site(&url);
+    (!mine.is_empty()).then(|| mdm_engine::cookies::netscape(&mine))
 }
 
 /// A helper's arguments from the browser's request ([`FromBrowser::prepare`]), its cookie file

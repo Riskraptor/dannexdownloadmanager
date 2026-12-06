@@ -163,12 +163,14 @@ pub(crate) fn scoped_headers(headers: &HeaderMap, from: &Url, to: &Url) -> Heade
 }
 
 /// A GET's redirects, followed up to `MAX_REDIRECTS`, except one between two of a site's own
-/// hosts (`sites::same_party`: Drive's `open?id=` to Docs): reqwest would drop the user's cookies
-/// there, so it is left to `get`, which follows it with them.
-pub(super) fn get_policy() -> reqwest::redirect::Policy {
-    reqwest::redirect::Policy::custom(|attempt| {
+/// hosts (`sites::same_party`: Drive's `open?id=` to Docs), or to another host the person's own
+/// cookies apply to (`jar_hop`): reqwest would drop the user's cookies there, so it is left to
+/// `get`, which follows it with them.
+pub(super) fn get_policy(jar: Option<Arc<crate::cookies::Jar>>) -> reqwest::redirect::Policy {
+    reqwest::redirect::Policy::custom(move |attempt| {
         let party_hop = attempt.previous().last().is_some_and(|from| {
-            from.host_str() != attempt.url().host_str() && sites::same_party(from, attempt.url())
+            (from.host_str() != attempt.url().host_str() && sites::same_party(from, attempt.url()))
+                || jar_hop(jar.as_deref(), from, attempt.url())
         });
         if party_hop {
             attempt.stop()
@@ -176,6 +178,12 @@ pub(super) fn get_policy() -> reqwest::redirect::Policy {
             reqwest::redirect::Policy::limited(MAX_REDIRECTS).redirect(attempt)
         }
     })
+}
+
+/// A redirect from `from` to another host that the person's own cookies (`jar`) apply to: left
+/// by the client's policy (`get_policy`) and followed by `get`, which sends them there.
+pub(super) fn jar_hop(jar: Option<&crate::cookies::Jar>, from: &Url, to: &Url) -> bool {
+    from.host_str() != to.host_str() && jar.is_some_and(|j| j.has_for(to))
 }
 
 /// The body a POST download sends to an address reached with or without a redirect to a GET
@@ -239,6 +247,15 @@ pub(super) fn header_text(h: &HeaderMap, name: header::HeaderName) -> Option<Str
 /// A client for requests to `url`'s server that aren't downloads (a debrid service's API, #44):
 /// the same proxy, DNS and network adapter as `opts`' downloads.
 pub fn http_client(opts: &Options, url: &Url) -> Result<Client, Error> {
+    // Its callers follow every redirect: a hop the person's own cookies apply to (`jar_hop`) is
+    // left only to `get`, which sends them there.
+    if opts.cookies.is_some() {
+        let opts = Options {
+            cookies: None,
+            ..opts.clone()
+        };
+        return client(&opts, url, &AsGet::default(), &Default::default());
+    }
     client(opts, url, &AsGet::default(), &Default::default())
 }
 
@@ -431,7 +448,7 @@ pub(super) fn client_with(
     let builder = net::bind_client(builder, route, to_this_computer)?;
     let inner = match opts.post {
         Some(_) => as_get.policy(),
-        None => get_policy(),
+        None => get_policy(opts.cookies.clone()),
     };
     let builder = if !follow {
         builder

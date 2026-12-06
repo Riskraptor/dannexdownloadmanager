@@ -1,7 +1,11 @@
-//! Options → Sites Logins: the sites' user names and passwords, their list read from a file, and the
-//! browser whose cookies video sites get.
+//! Options → Sites Logins: the sites' logins (a user name and password, or the person's own
+//! cookies: `edit`), their list read from a file, and the browser whose cookies video sites get.
 
 use super::*;
+
+mod edit;
+
+pub(super) use self::edit::*;
 
 impl OptionsDialog {
     pub(super) fn logins(&mut self, ui: &mut Ui, o: Pos2) {
@@ -12,6 +16,7 @@ impl OptionsDialog {
             // i18n: Options → Sites Logins: the page's title
             "Sites that need a login",
         );
+        // The passwords, then the logins by cookies (`LoginRow`).
         let rows: Vec<Vec<String>> = self
             .s
             .site_logins
@@ -19,6 +24,14 @@ impl OptionsDialog {
             .map(|(site, user, pass)| {
                 vec![site.clone(), user.clone(), "*".repeat(pass.chars().count())]
             })
+            .chain(self.s.site_cookies.iter().map(|c| {
+                vec![
+                    c.site.clone(),
+                    // i18n: Options → Sites Logins: the list's User column for a site signed in to with its cookies
+                    crate::i18n::t("(cookies)").to_owned(),
+                    cookies_shown(c),
+                ]
+            }))
             .collect();
         // The list leaves the page's foot to Cookies for video sites (#229).
         let (dbl, del_key) = report(
@@ -80,20 +93,29 @@ impl OptionsDialog {
         .clicked()
             || del_key;
         if new {
-            self.sub = Some(Sub::Login(
-                None,
-                String::new(),
-                String::new(),
-                String::new(),
-            ));
+            self.sub = Some(Sub::Login(Box::default()));
         }
-        if let Some(i) = sel {
+        let passwords = self.s.site_logins.len();
+        let row = sel.map(|i| {
+            if i < passwords {
+                LoginRow::Password(i)
+            } else {
+                LoginRow::Cookies(i - passwords)
+            }
+        });
+        if let Some(row) = row {
             if remove {
-                self.s.site_logins.remove(i);
+                match row {
+                    LoginRow::Password(i) => {
+                        self.s.site_logins.remove(i);
+                    }
+                    LoginRow::Cookies(i) => {
+                        self.s.site_cookies.remove(i);
+                    }
+                }
                 self.login_rows.selected = None;
             } else if edit || dbl {
-                let (site, user, pass) = self.s.site_logins[i].clone();
-                self.sub = Some(Sub::Login(Some(i), site, user, pass));
+                self.sub = Some(Sub::Login(Box::new(LoginEdit::of(&self.s, row))));
             }
         }
         self.video_cookies(ui, o);
@@ -197,7 +219,7 @@ impl OptionsDialog {
             (
                 // i18n: Options → Sites Logins → Cookies for video sites, a Chrome-like browser chosen on Windows
                 crate::i18n::t(
-                    "On Windows, Chrome, Edge and Brave may lock their cookies. Firefox works.",
+                    "On Windows, Chrome, Edge and Brave may lock their cookies. Firefox works, or add a site's cookies above.",
                 ),
                 winui::ERROR(),
             )

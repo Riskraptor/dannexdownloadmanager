@@ -36,6 +36,37 @@ mod size_tests {
         assert_eq!(size_after(State::Done, Some(100), 100, None), Some(100));
     }
 
+    /// A torrent's check reads its files fast; that is no download speed (it showed 54 MB/s
+    /// with nothing downloaded, then fell away), nor is its figure falling to what is there.
+    #[test]
+    fn a_check_is_no_speed() {
+        let t0 = Instant::now();
+        let at = |ms: u64| t0 + std::time::Duration::from_millis(ms);
+        let (mut rate, mut sample) = (0.0, (t0, 0u64));
+        crate::model::live::measure(&mut rate, &mut sample, State::Verifying, 500 << 20, at(500));
+        crate::model::live::measure(
+            &mut rate,
+            &mut sample,
+            State::Verifying,
+            2600 << 20,
+            at(1000),
+        );
+        assert_eq!(rate, 0.0, "checking reads, it doesn't download");
+        // Checked: the figure is what is there (nothing); still no speed.
+        crate::model::live::measure(&mut rate, &mut sample, State::Downloading, 0, at(1500));
+        crate::model::live::measure(&mut rate, &mut sample, State::Downloading, 0, at(2000));
+        assert_eq!(rate, 0.0);
+        // Then a piece comes: 1 MiB in a second.
+        crate::model::live::measure(
+            &mut rate,
+            &mut sample,
+            State::Downloading,
+            1 << 20,
+            at(3000),
+        );
+        assert!((rate - f64::from(1u32 << 20)).abs() < 1.0, "{rate}");
+    }
+
     /// The bytes counted as come (statistics, speed graphs) are the figures past where the run
     /// started, once.
     #[test]

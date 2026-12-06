@@ -468,6 +468,14 @@
     <string name="player_aspect">Picture size</string>
     <!-- The player's button: portrait or landscape. -->
     <string name="player_rotate">Rotate</string>
+    <!-- The player's rotate button while it holds a turn: tapped, the player turns with the phone again. -->
+    <string name="player_rotate_follow">Turn with the phone</string>
+    <!-- Said over the picture: the rotate button holds the player sideways. -->
+    <string name="player_held_landscape">Held in landscape</string>
+    <!-- Said over the picture: the rotate button holds the player upright. -->
+    <string name="player_held_portrait">Held in portrait</string>
+    <!-- Said over the picture: the player turns with the phone again (its auto-rotate and rotation lock). -->
+    <string name="player_follows_phone">Turns with the phone</string>
     <!-- Subtitles menu: their size. -->
     <string name="player_sub_size">Text size</string>
     <string name="player_sub_small">Small</string>
@@ -652,6 +660,10 @@
     <string name="setting_resume">Resume where you left off</string>
     <!-- Setting: play the next episode at the end. -->
     <string name="setting_next_episode">Play the next episode</string>
+    <!-- Setting: a wide video turns the player to landscape by itself (off: it turns with the phone). -->
+    <string name="setting_wide_landscape">Wide videos open in landscape</string>
+    <!-- Under that setting. -->
+    <string name="setting_wide_landscape_summary">Otherwise the player turns with the phone</string>
     <!-- Setting: the paired computers. -->
     <string name="setting_paired">Paired computers</string>
     <!-- Setting: the theme. -->

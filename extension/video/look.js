@@ -35,6 +35,15 @@
     video_audio_original_short: "Original $1",
     video_pick_waiting: "Starting as soon as DDM is ready…",
     video_pick_gone: "That quality isn't available: choose another",
+    video_kind_quality: "$1 file, quality $2",
+    video_kind_audio: "$1 file, original audio",
+    video_kind_vbr: "$1 file, variable bitrate",
+    video_kind_rate: "$1 file, $2 kbps",
+    video_kind_file: "$1 file",
+    video_kind_length: "$1 file, $2",
+    video_length_hm: "$1 h $2 min",
+    video_length_ms: "$1 min $2 sec",
+    video_length_s: "$1 sec",
     video_whole_list: "Whole playlist…",
     video_joins: "joined",
     video_joins_title: "Its picture and its sound come apart: they are joined into one file",
@@ -56,7 +65,7 @@
 .menu${k} { background: #232932; color: #e9eef5; border-color: rgba(255, 255, 255, .16); box-shadow: 0 12px 32px rgba(0, 0, 0, .6); }
 .menu${k} button:hover, .menu${k} button:focus-visible { background: #34475f; }
 .menu${k} hr { border-top-color: rgba(255, 255, 255, .12); }
-.menu${k} .pick .size { color: #a0b4c9; }
+.menu${k} .pick .size, .menu${k} .pick .title { color: #a0b4c9; }
 .menu${k} .pick .joins { color: #a0b4c9; border-color: #4b5969; }
 .menu${k} .tab { color: #a0b4c9; }
 .menu${k} .tab[aria-selected="true"] { color: #e9eef5; border-bottom-color: #5ca2f2; }
@@ -121,12 +130,15 @@ button:focus-visible { outline: 2px solid #2a78d6; outline-offset: -2px; }
 .menu button { display: block; width: 100%; padding: 8px 12px; border-radius: 6px; cursor: default; }
 .menu button:hover, .menu button:focus-visible { background: #dceafb; outline: none; }
 .menu hr { border: 0; border-top: 1px solid rgba(23, 50, 77, .12); margin: 4px 2px; }
-/* The qualities: a row each (the app's name for it, its size at the end), a message while it
-   looks or when it found none, "Open in…" last. Scrolls when there are many. */
-.picks { min-width: 240px; max-width: 360px; max-height: min(300px, 45vh); overflow: auto; overscroll-behavior: contain; }
+/* The qualities: a row each, as a download's file is told (the video's title, quieter and cut to
+   fit; what the row is; its size at the end), a message while it looks or when it found none,
+   "Open in…" last. Scrolls when there are many. */
+.picks { min-width: 240px; max-width: 460px; max-height: min(300px, 45vh); overflow: auto; overscroll-behavior: contain; }
 .picks:focus { outline: none; }
 .menu .pick { display: flex; align-items: baseline; gap: 16px; }
+.pick .title { flex: 1 1 0; min-width: 48px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #4a6681; margin-inline-end: -8px; }
 .pick .name { overflow-wrap: anywhere; }
+.pick .title + .name { flex: none; white-space: nowrap; }
 .pick .size { margin-inline-start: auto; color: #4a6681; font-variant-numeric: tabular-nums; white-space: nowrap; }
 /* A quality whose picture and sound come apart (ffmpeg joins them): a small tag after its name. */
 .pick .joins { align-self: center; font-size: 11px; line-height: 15px; color: #4a6681; border: 1px solid #c3d1df; border-radius: 4px; padding: 0 4px; white-space: nowrap; }

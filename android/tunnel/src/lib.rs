@@ -7,6 +7,11 @@
 //! For each computer the app opens a port on 127.0.0.1; each TCP connection made to it becomes
 //! one bi-directional stream of an iroh connection to that computer, ALPN [`ALPN`]. The app's
 //! HTTPS client uses that port when the computer's address on the local network doesn't answer.
+//!
+//! The computer's whole address (its relay and direct addresses, as its `GET /api/reach` says
+//! them, kept by the app) is dialled as given: straight to it from the first packet when a
+//! direct path is there, its relay at once otherwise, without n0's address lookup, whose record
+//! (relay only) the computer may have failed to publish for hours on a lossy network.
 
 use std::collections::HashMap;
 use std::net::{Ipv4Addr, SocketAddr};
@@ -39,14 +44,19 @@ pub enum Path {
 struct Forward {
     task: JoinHandle<()>,
     remote: EndpointId,
+    /// Where the computer is dialled: the newest address the app gave.
+    addr: Arc<Mutex<EndpointAddr>>,
 }
+
+/// A computer's QUIC connection, once made (made again when it closed).
+type Slot = Arc<AsyncMutex<Option<Connection>>>;
 
 /// This phone's iroh endpoint and the ports it forwards.
 pub struct Tunnel {
     endpoint: Endpoint,
     forwards: Mutex<HashMap<u16, Forward>>,
     /// One QUIC connection per computer, shared by all its TCP connections.
-    connections: Arc<Mutex<HashMap<EndpointId, Arc<AsyncMutex<Option<Connection>>>>>>,
+    connections: Arc<Mutex<HashMap<EndpointId, Slot>>>,
 }
 
 impl Tunnel {
@@ -75,13 +85,18 @@ impl Tunnel {
     }
 
     /// A port on 127.0.0.1 whose connections go to [`ALPN`] on `remote` (its id, with any
-    /// addresses known for it). The same computer asked again: the port it already has.
+    /// addresses known for it). The same computer asked again: the port it already has, its
+    /// next connections dialled at the addresses given now (when any are).
     pub async fn forward(&self, remote: impl Into<EndpointAddr>) -> Result<u16> {
         let addr: EndpointAddr = remote.into();
         let id = addr.id;
-        if let Some((port, _)) = self.forwards.lock().unwrap().iter().find(|(_, f)| f.remote == id) {
+        if let Some((port, f)) = self.forwards.lock().unwrap().iter().find(|(_, f)| f.remote == id) {
+            if !addr.is_empty() {
+                *f.addr.lock().unwrap() = addr;
+            }
             return Ok(*port);
         }
+        let known = Arc::new(Mutex::new(addr));
         let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).await?;
         let port = listener.local_addr()?.port();
         let slot = self
@@ -92,9 +107,11 @@ impl Tunnel {
             .or_insert_with(|| Arc::new(AsyncMutex::new(None)))
             .clone();
         let endpoint = self.endpoint.clone();
+        let at = known.clone();
         let task = tokio::spawn(async move {
             while let Ok((tcp, _)) = listener.accept().await {
-                let (endpoint, addr, slot) = (endpoint.clone(), addr.clone(), slot.clone());
+                let addr = at.lock().unwrap().clone();
+                let (endpoint, slot) = (endpoint.clone(), slot.clone());
                 tokio::spawn(async move {
                     if let Err(e) = carry(tcp, &endpoint, addr, &slot).await {
                         *LAST_ERROR.lock().unwrap() = Some(format!("{e:#}"));
@@ -102,7 +119,7 @@ impl Tunnel {
                 });
             }
         });
-        self.forwards.lock().unwrap().insert(port, Forward { task, remote: id });
+        self.forwards.lock().unwrap().insert(port, Forward { task, remote: id, addr: known });
         Ok(port)
     }
 
@@ -187,6 +204,22 @@ async fn carry(
     };
     let (a, b) = tokio::join!(up, down);
     a.and(b)
+}
+
+/// The computer's address as the app keeps it: its id, and each line of `known` a relay's
+/// address (`https://…`) or a direct one (`ip:port`, `[ipv6]:port`); anything else is left out.
+pub fn address(id: EndpointId, known: &str) -> EndpointAddr {
+    let mut addr = EndpointAddr::new(id);
+    for line in known.lines().map(str::trim).filter(|l| !l.is_empty()) {
+        if let Ok(ip) = line.parse::<SocketAddr>() {
+            addr = addr.with_ip_addr(ip);
+        } else if (line.starts_with("https://") || line.starts_with("http://"))
+            && let Ok(url) = line.parse::<iroh::RelayUrl>()
+        {
+            addr = addr.with_relay_url(url);
+        }
+    }
+    addr
 }
 
 /// Why the last forwarded connection failed (for the app's log), if one did.

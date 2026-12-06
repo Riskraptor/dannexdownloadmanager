@@ -6,7 +6,7 @@ import { settle, ok } from "./harness.mjs";
 
 const pageEnglish = JSON.parse(readFileSync(new URL("../../../extension/_locales/en/messages.json", import.meta.url), "utf8"));
 // English's text of `key`, with its placeholders filled.
-const english = (key, subs = []) => {
+export const english = (key, subs = []) => {
   const m = pageEnglish[key];
   if (!m) return "";
   return m.message.replace(/\$(\w+)\$/g, (_, name) => subs[Number(m.placeholders[name].content.slice(1)) - 1]);
@@ -14,8 +14,9 @@ const english = (key, subs = []) => {
 // One of the extension's pages (`file`, after pages.js, as its <script>s load them) in a fake
 // document: `answer(m)` is the background's answer to each message; `nav` the browser's navigator;
 // its timers are run by hand (`run()`: those due, in order). Returns its elements by ID, what it
-// asked (and the whole messages), what it opened, and the timers.
-function runPage(file, { answer, nav = { platform: "Win32", userAgent: "Chrome/141" }, search = "", manifest = { permissions: [] }, extra = {} }) {
+// asked (and the whole messages), what it opened, and the timers. `os`: what
+// runtime.getPlatformInfo says ("android": Firefox for Android; none: a browser without it).
+export function runPage(file, { answer, nav = { platform: "Win32", userAgent: "Chrome/141" }, search = "", manifest = { permissions: [] }, extra = {}, os }) {
   const els = {};
   const element = (tag = "div") => {
     const classes = new Set();
@@ -78,6 +79,7 @@ function runPage(file, { answer, nav = { platform: "Win32", userAgent: "Chrome/1
       getURL: (p) => `chrome-extension://ours/${p}`,
       openOptionsPage: async () => opened.push("options"),
       reload: () => opened.push("reload"),
+      ...(os ? { getPlatformInfo: async () => ({ os, arch: "aarch64" }) } : {}),
     },
     storage: { local: { get: async (d) => d, set: async () => {} }, onChanged: { addListener: (f) => storageListeners.push(f) } },
     tabs: { query: async () => [], get: async (id) => ({ id, url: "https://x.test/" }), create: async (t) => opened.push(t.url) },
@@ -111,7 +113,7 @@ const noteText = (li) => li.children.filter((c) => c.tag === "p" && !c.classList
 
 // What a page shows a person: its visible texts (headline, lead, steps, notes, buttons, the
 // switch's label), in English.
-const shown = (els) => {
+export const shown = (els) => {
   const texts = [];
   const walk = (el) => {
     if (!el || el.hidden) return;

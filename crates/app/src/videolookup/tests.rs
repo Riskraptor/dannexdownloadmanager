@@ -33,6 +33,7 @@ fn ahead(address: &str) -> VideoLookup {
 fn pending(token: &str, merge: bool) -> VideoLookupAnswer {
     VideoLookupAnswer {
         merge: Some(merge),
+        early: Some(true),
         ..VideoLookupAnswer::pending(token)
     }
 }
@@ -53,6 +54,7 @@ fn pick(token: &str, choice: usize, store: Option<&str>) -> VideoPick {
     VideoPick {
         token: token.into(),
         choice,
+        want: None,
         store_id: store.map(str::to_owned),
     }
 }

@@ -220,7 +220,9 @@ impl App {
         let Some(pick) = &cmd.video_pick else {
             return VideoLookupAnswer::of(lookup::USE_WINDOW);
         };
-        let Some(p) = self.lookups.pick(pick, cmd.private, now) else {
+        // By its place in DDM's list, or by its key (a row of the page's own list): Download
+        // File Info opens at once either way, getting the address while the look-up looks.
+        let Some(p) = self.lookups.take(pick, cmd.private, now) else {
             return VideoLookupAnswer::of(lookup::USE_WINDOW);
         };
         self.open_video_pick(p);
@@ -233,12 +235,13 @@ impl App {
     /// takes the quality chosen now and comes up; open for another page, it comes up and keeps
     /// its place, and this choice waits its turn as it is (never looked up again, so never a
     /// playlist's list): the latest choice for a page replaces one waiting for it. A new window
-    /// comes in front of the browser by itself (`dialogs::window`, #208).
-    pub(super) fn open_video_pick(&mut self, p: crate::videolookup::Picked) {
+    /// comes in front of the browser by itself (`dialogs::window`, #208). A choice by its key
+    /// whose look-up still looks opens as it is, getting the address (`VideoDialog::chosen`).
+    pub(super) fn open_video_pick(&mut self, p: crate::videolookup::Pick) {
         match &self.video_dlg {
-            Some(open) if !open.opened_for(&p.address) => {
+            Some(open) if !open.opened_for(p.address()) => {
                 dialogs::raise(&self.ui_ctx, dialogs::dialog_viewport("video-page"));
-                let (page, cmd) = (p.address.clone(), p.context.clone());
+                let (page, cmd) = (p.address().to_owned(), p.context().clone());
                 if let Some(w) = self.video_waiting.iter_mut().find(|(w, _, _)| *w == page) {
                     *w = (page, cmd, Some(Box::new(p)));
                 } else {
@@ -254,8 +257,8 @@ impl App {
             None => {}
         }
         let dlg = self
-            .video_dialog(Some((&p.address, p.context.clone())))
-            .picked(p);
+            .video_dialog(Some((p.address(), p.context().clone())))
+            .chosen(p);
         self.video_dlg = Some(dlg);
     }
 

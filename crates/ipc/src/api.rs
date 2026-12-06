@@ -182,6 +182,11 @@ pub struct VideoLookupAnswer {
     /// before DDM's comes. Absent from an app older than the field.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub merge: Option<bool>,
+    /// `pending` and `ready`: a choice may be sent by what it is ([`crate::VideoPick::want`])
+    /// before the look-up has listed its own, and DDM opens its download at once. Absent from
+    /// an app older than the field, which takes a choice only by its place in `choices`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub early: Option<bool>,
 }
 
 /// One quality the browser's quality menu offers.
@@ -395,6 +400,9 @@ pub mod search {
     pub const NOT_FOUND: &str = "not-found";
     pub const LOOKING: &str = "looking";
     pub const BAD: &str = "bad-search";
+    /// The remote control's own (503): a newer search of the same device came before the app
+    /// took this one, which it never sees (the phone shows the newer one's answer).
+    pub const SUPERSEDED: &str = "superseded";
     /// [`super::SearchNowAnswer::started`]'s values: also, for `POST /api/search/ask-on`, the
     /// person was asked on the computer's screen, or it was on already.
     pub const LOOKUP: &str = "lookup";

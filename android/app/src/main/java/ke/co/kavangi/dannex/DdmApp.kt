@@ -49,11 +49,12 @@ class Graph(val context: Context) {
         Computers(
             db.computers(), client, vault, discovery, network.state, outbox, scope,
             onSent = { c, t, sent -> downloads.receive(c, t, sent) },
-            tunnelPort = { node -> ke.co.kavangi.dannex.remote.Tunnel.portFor(context, node) },
+            tunnelPort = { node, known -> ke.co.kavangi.dannex.remote.Tunnel.portFor(context, node, known) },
             myNode = { ke.co.kavangi.dannex.remote.Tunnel.ensureStarted(context) },
             tunnelWay = { node -> ke.co.kavangi.dannex.remote.Tunnel.way(node) },
             onOutbox = { c, t, items -> downloads.receiveOutbox(c, t, items) },
             onPostSent = { c, share, look -> postLooks.follow(c.caSha256, c.name, look, share) },
+            book = ke.co.kavangi.dannex.remote.ReachBook(File(context.filesDir, "reach.json")),
         )
     }
 

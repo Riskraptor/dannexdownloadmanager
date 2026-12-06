@@ -197,13 +197,15 @@ impl OptionsDialog {
             "socks" => self.sub = Some(Sub::Socks(SocksEdit::from(&self.s))),
             "virus" => self.sub = Some(Sub::Virus(VirusEdit::from(&self.s))),
             "dns" => self.sub = Some(Sub::Dns(DnsEdit::from(&self.s))),
-            "login" => {
-                self.sub = Some(Sub::Login(
-                    None,
-                    String::new(),
-                    String::new(),
-                    String::new(),
-                ))
+            "login" => self.sub = Some(Sub::Login(Box::default())),
+            // Sites Logins → New → Cookies, a site and a pasted header given.
+            "logincookies" => {
+                self.sub = Some(Sub::Login(Box::new(LoginEdit {
+                    site: "example.com".into(),
+                    by_cookies: true,
+                    header: "session=sample".into(),
+                    ..Default::default()
+                })))
             }
             "exception" => self.sub = Some(Sub::Exception(None, String::new(), "1".into())),
             "addresses" => {

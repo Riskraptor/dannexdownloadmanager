@@ -93,6 +93,10 @@ async fn fetch_page(
     {
         asked.insert(header::COOKIE, c.clone());
     }
+    // The person's own cookies for the page's site (Options -> Sites Logins).
+    if let Some(jar) = &opts.cookies {
+        jar.attach(&mut asked, page);
+    }
     if let Ok(agent) = HeaderValue::from_str(&opts.user_agent) {
         asked.insert(header::USER_AGENT, agent);
     }

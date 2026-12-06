@@ -63,17 +63,21 @@ pub extern "system" fn Java_ke_co_kavangi_dannex_remote_Tunnel_start<'l>(
     }
 }
 
-/// A local port reaching computer `node` (its iroh id); 0 when it can't be opened.
+/// A local port reaching computer `node` (its iroh id) at the addresses in `known` (one a line:
+/// its relay's `https://…` and its direct `ip:port`s; empty or null: looked up by id); 0 when it
+/// can't be opened.
 #[unsafe(no_mangle)]
 pub extern "system" fn Java_ke_co_kavangi_dannex_remote_Tunnel_forward<'l>(
     mut env: JNIEnv<'l>,
     _class: JClass<'l>,
     node: JString<'l>,
+    known: JString<'l>,
 ) -> jint {
     guarded(0, || {
         let id = EndpointId::from_str(string(&mut env, &node)?.trim()).ok()?;
+        let known = if known.is_null() { String::new() } else { string(&mut env, &known).unwrap_or_default() };
         let t = tunnel()?;
-        let port = runtime().block_on(t.forward(id)).ok()?;
+        let port = runtime().block_on(t.forward(crate::address(id, &known))).ok()?;
         Some(jint::from(port))
     })
 }

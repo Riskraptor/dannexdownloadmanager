@@ -23,6 +23,7 @@ mod assets;
 mod files;
 mod offered;
 mod outbox;
+mod reach;
 mod search;
 mod shared;
 mod uploads;
@@ -106,6 +107,7 @@ fn pages(state: Arc<State>) -> Router {
         .route("/api/sent/done", post(offered::done))
         .route("/api/file/{id}", get(files::file))
         .route("/api/node", post(node))
+        .route("/api/reach", get(reach::reach))
         .route("/api/upload", post(uploads::start))
         .route(
             "/api/upload/{id}",
@@ -280,13 +282,28 @@ pub(super) async fn ask_line(s: &State, cmd: mdm_ipc::Command) -> Option<String>
 }
 
 /// What the app answers `cmd` (marked remote), within [`ANSWER_WAIT`].
-pub(crate) async fn ask_app(inner: &Inner, mut cmd: mdm_ipc::Command) -> Option<String> {
+pub(crate) async fn ask_app(inner: &Inner, cmd: mdm_ipc::Command) -> Option<String> {
+    ask_app_holding(inner, cmd, ANSWER_WAIT, ()).await
+}
+
+/// [`ask_app`] within `wait`, `held` kept until the app answered or the wait ended (a search's
+/// place with the app, crate::searches), though the request that asked was dropped meanwhile.
+pub(super) async fn ask_app_holding<H: Send + 'static>(
+    inner: &Inner,
+    mut cmd: mdm_ipc::Command,
+    wait: Duration,
+    held: H,
+) -> Option<String> {
     cmd.remote = true;
     let sink = inner.sink.clone();
-    tokio::task::spawn_blocking(move || sink.ask(cmd, ANSWER_WAIT))
-        .await
-        .ok()
-        .flatten()
+    tokio::task::spawn_blocking(move || {
+        let answer = sink.ask(cmd, wait);
+        drop(held);
+        answer
+    })
+    .await
+    .ok()
+    .flatten()
 }
 
 #[derive(Deserialize)]
@@ -477,20 +494,13 @@ struct NodeBody {
 }
 
 /// A paired device gives its iroh NodeId (one paired before reach, or with a new one): it
-/// reaches this DDM from any network from now on. Answered with this DDM's own.
+/// reaches this DDM from any network from now on. Answered with this DDM's own, and where it is
+/// found now (reach::info).
 async fn node(s: S, Paired(id): Paired, axum::Json(b): axum::Json<NodeBody>) -> Response {
     if !s.inner.devices.lock().unwrap().set_node(&id, &b.node) {
         return error(StatusCode::BAD_REQUEST, "bad-node");
     }
-    let own = s
-        .inner
-        .reach
-        .lock()
-        .unwrap()
-        .running
-        .as_ref()
-        .map(|r| r.node_id());
-    json(serde_json::json!({ "node": own }).to_string())
+    json(reach::info(&s.inner).to_string())
 }
 
 /// The device unpairs itself (the page's Forget this device).

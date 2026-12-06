@@ -133,6 +133,9 @@ pub struct VideoDialog {
     /// Download File Info shows a download (its quality, Save to, its name, Start Download),
     /// not the page's list of qualities.
     single: bool,
+    /// The browser's choice by its key while its look-up still looks ([`Self::chosen`]): shown
+    /// at once, getting the address, and taken once the look-up found the video.
+    waiting: Option<crate::videolookup::Waiting>,
     /// The stream DDM read for the video shown (its choices are DDM's own to download), and
     /// where a look-up of a stream's address puts it.
     direct: Option<Arc<mdm_tools::direct::Read>>,

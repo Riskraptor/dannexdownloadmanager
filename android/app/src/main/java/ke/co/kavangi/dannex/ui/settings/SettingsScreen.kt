@@ -195,6 +195,8 @@ fun SettingsScreen(onBack: () -> Unit, openPair: () -> Unit, openComputers: () -
                     summary = stringResource(R.string.setting_pip_summary))
                 SwitchRow(stringResource(R.string.setting_resume), s.resumePlayback, { v -> scope.launch { g.settings.setResumePlayback(v) } })
                 SwitchRow(stringResource(R.string.setting_next_episode), s.autoNextEpisode, { v -> scope.launch { g.settings.setAutoNextEpisode(v) } })
+                SwitchRow(stringResource(R.string.setting_wide_landscape), s.wideLandscape, { v -> scope.launch { g.settings.setWideLandscape(v) } },
+                    summary = stringResource(R.string.setting_wide_landscape_summary))
             }
         }
         item(key = "computers-h") { SectionHeader(stringResource(R.string.settings_computers)) }

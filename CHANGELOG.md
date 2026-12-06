@@ -20,6 +20,82 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
   addresses with no extension), each page's video on another site, in Chrome, Brave and
   Firefox. See [Players checked](docs/players-checked.md).
 
+### Torrents
+
+- **No false speed while a torrent checks its files.** A torrent reading the files already on
+  the disk showed that reading as its download speed (tens of MB/s with nothing downloaded),
+  then fell to nothing. The speed now counts only what comes from peers.
+
+### Phone player
+
+- **The player turns with the phone:** it no longer turns sideways by itself for a wide video,
+  and the phone's auto-rotate and rotation lock decide, as in any other app. Leaving the player
+  returns to the app as you hold it, with nothing jumping.
+- **Rotate holds a turn, and lets it go:** one tap turns the player and holds it there (its icon
+  shows a locked screen); a second tap lets it turn with the phone again. A note over the picture
+  says which: **Held in landscape**, **Held in portrait** or **Turns with the phone**.
+- **Wide videos open in landscape** (Settings → Player, off): turns the player sideways once
+  when a wide video starts, as before, for those who like it.
+
+### Sites Logins
+
+- **Your own cookies for a site:** in Options → Sites Logins, a site can sign in by cookies
+  instead of a password: import a `cookies.txt` file exported from your browser, paste a Cookie
+  header, or both. Handy where the browser locks its cookies (Chrome, Edge and Brave on Windows).
+  They are kept like the passwords, shown masked with how many there are and until when, and
+  removed with the site.
+- DDM sends them only where they belong (the cookie's own site, path and HTTPS rule), for
+  downloads, video downloads and refreshing a download's address. Cookies your browser hands
+  over with a download still win.
+
+### Browser extension
+
+- **Firefox for Android:** the extension says plainly that DDM runs on Windows, Linux and macOS,
+  and offers Dannex for Android instead, on its status and options pages and its button. No
+  broken buttons over videos there.
+
+### Torrent search on the phone
+
+- **Answers sooner as you type:** each new letter drops the search still under way, on the phone
+  and on the computer, so the words you see are the ones searched; the computer answers a
+  phone's searches one at a time, the newest first, and the phone asks a little sooner after
+  you stop typing.
+- **Never waiting for good:** a search is answered or given up within 10 seconds; a computer that
+  is busy or out of reach is asked again by itself for 20 seconds at most (the way to it looked
+  at again first), then the phone says it doesn't answer, with **Try again**.
+- **A magnet link's lookup stops** as soon as you type other words: its torrent no longer
+  replaces the newer results, and the next page never loads over new words.
+- **A quarter of the bytes:** a page of results reaches the phone compressed, about 3 KB
+  instead of 14, quicker through a slow network or from anywhere.
+- **Straight to the computer, at home and away:** the computer tells the phone where it is found
+  (its relay and its direct addresses), and the phone dials that whole address: on the same
+  network it goes straight there from the first packet instead of through a relay half a second
+  away, and from anywhere it no longer needs the address lookup on the internet, which some
+  networks can't reach for hours. At home, when the computer's address changed, the phone tries
+  its new ones and looks for it on the network even while the relay still works, and moves back
+  to it.
+- **A quieter log:** the failed tries to publish the computer's address on the internet are no
+  longer written every few seconds.
+
+### Browser extension
+
+- **The quality menu is instant:** the qualities the page's own player knows show the moment the
+  menu opens, without waiting for DDM's look-up; DDM's own list takes their place when it comes.
+  One bad or protected format no longer hides the rest, and a live stream shows its qualities
+  (without sizes).
+- **A click on a quality starts at once:** picked before DDM listed its own, the quality goes to
+  DDM straight away and Download File Info opens at once, saying it is getting the video's
+  address, then fills in the quality, size and name.
+- **One look-up per video:** pointing at the button, the menu opening and the click now share the
+  same look-up for five minutes (same window and container), instead of asking again.
+- **Rows that read like a file:** each row shows the video's title, then what the file is ("MP4
+  file, quality 1080p", "M4A file, original audio", "MP3 file, 320 kbps", or a single-quality
+  stream's type and length).
+- **Real file names:** a video found in the browser is named after its real title (the player's,
+  the page's or its heading), never a bare number such as `1459196862990387.mp4`, a server's word
+  such as "videoplayback" or "master", or a page title that is only the site's name ("(3)
+  Facebook"). A video in an embedded player is named after the page it is on.
+
 ## [2.3.0] - 2026-12-05
 
 ### eD2k links

@@ -191,7 +191,10 @@ impl<'a> tracing_subscriber::fmt::MakeWriter<'a> for Rolling {
 /// be written (DDM runs on without a log). librqbit's DHT and tracker clients only at `error`:
 /// their warnings are each public router or tracker that didn't answer (Windows' "connection
 /// forcibly closed" for a tracker that is gone), also while the rest work; mdm_torrent logs
-/// whether the DHT works and how each magnet's lookup went.
+/// whether the DHT works and how each magnet's lookup went. iroh's publishing of where reach is
+/// found (n0's address lookup) only at `error` too: when its server can't be reached it warns at
+/// each try again, every few seconds for hours, and paired phones are told the address directly
+/// (mdm_remote's `/api/reach`) whatever it does.
 pub fn init(data: &Path, name: &'static str) -> bool {
     use tracing_subscriber::EnvFilter;
     let Ok(writer) = Rolling::new(dir(data), name) else {
@@ -202,7 +205,7 @@ pub fn init(data: &Path, name: &'static str) -> bool {
         .or_else(|_| std::env::var("MDM_LOG"))
         .ok()
         .and_then(|f| EnvFilter::try_new(f).ok())
-        .unwrap_or_else(|| EnvFilter::new("warn,minidump=error,minidump_processor=error,minidump_unwind=error,breakpad_symbols=error,librqbit_dht=error,librqbit_tracker_comms=error,mdm=info,mdm_app=info,dannexdownloadmanager=info,mdm_engine=info,mdm_torrent=info,mdm_crash=info,mdm_tools=info,mdm_ipc=info"));
+        .unwrap_or_else(|| EnvFilter::new("warn,minidump=error,minidump_processor=error,minidump_unwind=error,breakpad_symbols=error,librqbit_dht=error,librqbit_tracker_comms=error,iroh::address_lookup::pkarr=error,mdm=info,mdm_app=info,dannexdownloadmanager=info,mdm_engine=info,mdm_torrent=info,mdm_crash=info,mdm_tools=info,mdm_ipc=info"));
     tracing_subscriber::fmt()
         .with_writer(writer)
         .with_ansi(false)

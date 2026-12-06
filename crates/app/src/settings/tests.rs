@@ -427,7 +427,7 @@ pub(crate) fn each_setting_changed() -> Vec<(String, Settings)> {
     }
     // Settings whose values are names (or empty lists, or none by default): a value of
     // their own.
-    let written = json!({
+    let mut written = json!({
         "window": [10, 20, 800, 600],
         "view": "All",
         "renderer": "opengl",
@@ -467,6 +467,8 @@ pub(crate) fn each_setting_changed() -> Vec<(String, Settings)> {
         "search_indexers": [{ "name": "Jackett", "url": "http://127.0.0.1:9117/api/v2.0/indexers/all/results/torznab/", "key": "", "on": true }],
         "ed2k_servers": ["203.0.113.5:4661"],
     });
+    // Apart: one more entry above passes the macro's recursion limit.
+    written["site_cookies"] = json!([{ "site": "example.com", "header": "sid=1", "file": "" }]);
     let default = serde_json::to_value(Settings::default()).unwrap();
     let mut out = Vec::new();
     for (key, value) in default.as_object().unwrap() {

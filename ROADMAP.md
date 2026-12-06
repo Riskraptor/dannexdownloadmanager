@@ -6,6 +6,36 @@ changes are in [CHANGELOG.md](CHANGELOG.md). Ideas and bug reports are welcome i
 
 ✅ done · 🔄 being built · 📋 planned · 🔍 looking into it
 
+## Dannex 2.4.0
+
+### Done
+
+- ✅ No false speed while a torrent checks the files already on the disk
+- ✅ The phone's player turns with the phone (its auto-rotate and rotation lock), never by
+  itself; Rotate holds a turn and a second tap lets it go; Wide videos open in landscape is a
+  setting, off
+- ✅ Torrent search from the phone fast and steady: a newer search drops the one under way on
+  both sides, the computer answers each phone's searches one at a time and the newest first, a
+  search is answered or given up within 10 seconds and asked again for 20 at most, then "doesn't
+  answer" with Try again, pages compressed to a quarter; measured hop by hop against a million
+  torrents (`crates/remote/tests/search_speed.rs`)
+- ✅ The phone reaches the computer by the best path: the computer says where it is found
+  (`GET /api/reach`: relay, direct and home addresses), the phone's tunnel dials the whole address
+  (direct from the first packet, no address lookup needed) and at home tries the computer's new
+  addresses and looks for it while on the relay
+- ✅ Your own cookies for a site (Options → Sites Logins): a `cookies.txt` file or a pasted
+  Cookie header, kept like the passwords, sent only where they belong, for downloads, video
+  downloads and refreshing an address
+- ✅ The browser extension on Firefox for Android points to Dannex for Android instead of
+  offering a download for a computer
+- ✅ The download button's quality menu instant: the qualities the page's player knows the moment
+  it opens, DDM's own taking their place; a click on one opens Download File Info at once, which
+  fills in as DDM finds the video; one look-up shared by pointing, opening and clicking
+- ✅ The menu's rows read like a file: the video's title, then "MP4 file, quality 1080p", "M4A
+  file, original audio", "MP3 file, 320 kbps"
+- ✅ Videos found in the browser named after their real title on any site, never a bare number,
+  "videoplayback" or "(3) Facebook"; an embedded player's video after the page it is on
+
 ## Dannex 2.3.0
 
 ### Done
@@ -313,8 +343,6 @@ These ship in a later version, when they're ready.
 ### Being built
 
 - 🔄 Dannex Player's own settings, and a Start menu entry of its own
-- 🔄 The download button over videos ready with its qualities when it appears, its menu showing
-  the qualities' shape while they come
 
 ### Planned
 

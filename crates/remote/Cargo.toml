@@ -14,6 +14,9 @@ aws-lc-rs.workspace = true
 axum.workspace = true
 # aria2's .torrent in base64 (aria2.rs), a WebSocket's handshake (base64 of its SHA-1).
 base64.workspace = true
+# Torrent search's pages gzipped for a phone that takes it (http/search.rs): a quarter of the
+# bytes through a relay.
+flate2.workspace = true
 # A running download's bytes streamed to a phone as they come (http/files.rs).
 futures.workspace = true
 hex.workspace = true
@@ -55,6 +58,8 @@ iroh = { version = "1.5.0", default-features = false, features = ["tls-aws-lc-rs
 mdm-labserver.workspace = true
 url.workspace = true
 reqwest = { workspace = true, features = ["json"] }
+# A phone's search measured against a real index of made-up torrents (tests/search_speed.rs).
+mdm-search.workspace = true
 # Paused time for the idle-connection test (tls.rs).
 tokio = { workspace = true, features = ["test-util"] }
 tempfile.workspace = true

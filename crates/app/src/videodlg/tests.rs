@@ -482,6 +482,34 @@ fn the_quality_menu_adds_what_the_window_would() {
         page_title(&with_title, &read.video(), page),
         Some("The page's title")
     );
+    // A title that names nothing (a Facebook video's number, a stream's word): the page's, a
+    // count of unread items off, and the file named without the site's name.
+    let fb_page = "https://www.facebook.com/watch/?v=1459196862990387";
+    let fb = |title: &str| mdm_ipc::Command {
+        video_title: Some(title.into()),
+        ..Default::default()
+    };
+    for nothing in [
+        "1459196862990387",
+        "videoplayback",
+        "video_1459196862990387",
+    ] {
+        let numbered = Video {
+            title: nothing.into(),
+            ..v.clone()
+        };
+        let context = fb("(3) Sunset over the lake | Facebook");
+        let title = page_title(&context, &numbered, fb_page);
+        assert_eq!(title, Some("Sunset over the lake | Facebook"), "{nothing}");
+        assert_eq!(
+            file_name(title.unwrap(), fb_page, mp4),
+            "Sunset over the lake.mp4"
+        );
+        // A page's title that is only the site's name: yt-dlp's stays.
+        assert_eq!(page_title(&fb("(3) Facebook"), &numbered, fb_page), None);
+    }
+    // A real title from yt-dlp stays whatever the page's.
+    assert_eq!(page_title(&fb("Other | Facebook"), &v, fb_page), None);
 }
 
 /// #661: a page's address from the clipboard comes a frame or more after the window opens:

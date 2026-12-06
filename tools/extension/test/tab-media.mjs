@@ -401,9 +401,13 @@ const MPD = (protect) => `<?xml version="1.0"?>
   // protected, its DASH isn't; yt-dlp reads the page and says when it is all protected). Only a
   // player decrypting (video.js) makes the button say "Protected".
   const r1 = await ask({ type: "video-lookup", src: "", url: page, title: "Film", at: { x: 1, y: 1 } });
-  assert.deepEqual([r1.lookup, r1.page], [{ state: "pending", token: "tk1" }, undefined], "looked up, the page's qualities not shown");
+  assert.deepEqual(r1.lookup, { state: "pending", token: "tk1" }, "looked up");
   assert.equal(natives(calls).filter((m) => m.videoLookup).pop().videoLookup.src, MANIFEST, "the first time, before it was read");
+  // The page's own qualities, asked beside it: read, protected, none shown.
+  assert.equal((await ask({ type: "video-page", src: "", url: page, title: "Film", at: { x: 1, y: 1 } })).page, undefined, "the page's qualities not shown");
   assert.equal(vm.runInContext("media", g).get(14).items.find((it) => it.url === MANIFEST).drm, true, "read: protected");
+  // (The lookup kept for it: forgotten, so the click below asks the app again.)
+  vm.runInContext("keptLookups.clear()", g);
   await ask({ type: "video-lookup", src: "", url: page, at: { x: 1, y: 1 } });
   assert.equal(natives(calls).filter((m) => m.videoLookup).pop().videoLookup.src, undefined, "then the page alone");
   await ask({ type: "video", src: "", url: page });

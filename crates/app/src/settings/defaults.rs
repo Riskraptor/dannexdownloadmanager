@@ -129,6 +129,7 @@ impl Default for Settings {
             ftp_passive: true,
             multi_source: true,
             site_logins: Vec::new(),
+            site_cookies: Vec::new(),
             debrid_accounts: Vec::new(),
             debrid_on: true,
             debrid_torrents: false,

@@ -244,7 +244,8 @@ async function toolbarMenu(name, tab) {
   }
 }
 
-ext.contextMenus.onClicked.addListener(async (info, tab) => {
+// Firefox for Android has no right-click menus (no `contextMenus`): nothing to listen to there.
+ext.contextMenus?.onClicked.addListener(async (info, tab) => {
   const incognito = Boolean(tab && tab.incognito);
   const storeId = tab && tab.cookieStoreId;
   const toolbar = /^mdm-toolbar-(\w+)$/.exec(String(info.menuItemId));

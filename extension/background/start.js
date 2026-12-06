@@ -8,6 +8,13 @@ ext.runtime.onInstalled.addListener(async (details) => {
   // Firefox says when it was loaded as a temporary add-on (gone when Firefox closes): the status
   // page says so.
   if (details.temporary !== undefined) await ext.storage.local.set({ temporary: Boolean(details.temporary) }).catch(() => {});
+  // Firefox for Android: no DDM there to greet and no right-click menus; the status page says
+  // so, once, with the way to Dannex for Android.
+  if (await ANDROID) {
+    await showStatus();
+    if (details.reason === "install") await openStatusPage();
+    return;
+  }
   // A copy after this one in the browser asks again whether to stand aside: told first, as DDM
   // may take a while to answer below.
   tellOtherCopies();

@@ -130,3 +130,49 @@ async fn nobody_there_is_no_path() {
     assert_eq!(tunnel.path(ghost), Path::None);
     tunnel.shutdown().await;
 }
+
+#[test]
+fn the_kept_address_is_read_line_by_line() {
+    let id = iroh::SecretKey::generate().public();
+    let a = crate::address(
+        id,
+        "https://euc1-1.relay.n0.iroh.link./\n192.168.88.10:51234\n\n[fd00::5]:51234\nnot an address\nftp://x/\n",
+    );
+    assert_eq!(a.id, id);
+    assert_eq!(a.relay_urls().count(), 1);
+    let ips: Vec<String> = a.ip_addrs().map(|s| s.to_string()).collect();
+    assert_eq!(ips, ["192.168.88.10:51234", "[fd00::5]:51234"]);
+    assert!(crate::address(id, "").is_empty());
+}
+
+/// Opened on the id alone (no lookup can find it here), the port can't reach the computer; told
+/// its address afterwards, the same port's next connection goes straight to it.
+#[tokio::test(flavor = "multi_thread")]
+async fn told_the_address_the_same_port_reaches_the_computer() {
+    let target = shouting_server().await;
+    let desktop = local_endpoint().await;
+    let router = Router::builder(desktop.clone()).accept(ALPN, ToTcp(target)).spawn();
+    let tunnel = Tunnel::with(local_endpoint().await);
+    let port = tunnel.forward(iroh::EndpointAddr::new(desktop.id())).await.unwrap();
+    let mut lost = TcpStream::connect(local(port)).await.unwrap();
+    lost.write_all(b"x").await.unwrap();
+    let mut got = [0u8; 1];
+    let r = tokio::time::timeout(Duration::from_secs(10), lost.read(&mut got)).await;
+    assert!(!matches!(r, Ok(Ok(1))), "nothing reached without an address");
+
+    let known: String = desktop
+        .bound_sockets()
+        .into_iter()
+        .filter(|s| s.is_ipv4())
+        .map(|s| format!("127.0.0.1:{}\n", s.port()))
+        .collect();
+    assert_eq!(port, tunnel.forward(crate::address(desktop.id(), &known)).await.unwrap());
+    let mut a = TcpStream::connect(local(port)).await.unwrap();
+    a.write_all(b"found").await.unwrap();
+    let mut got = vec![0u8; 5];
+    tokio::time::timeout(Duration::from_secs(10), a.read_exact(&mut got)).await.unwrap().unwrap();
+    assert_eq!(&got, b"FOUND");
+    assert_eq!(tunnel.path(desktop.id()), Path::Direct);
+    tunnel.shutdown().await;
+    router.shutdown().await.unwrap();
+}

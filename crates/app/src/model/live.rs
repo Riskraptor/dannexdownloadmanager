@@ -30,6 +30,41 @@ impl Live {
     }
 }
 
+impl Live {
+    fn measure(&mut self, state: State, downloaded: u64, now: Instant) {
+        measure(&mut self.rate, &mut self.sample, state, downloaded, now);
+    }
+}
+
+/// A running download's speed (`rate`, bytes/s) after the figure `downloaded` in `state`, read at
+/// `now`: how fast the figure grows since `sample`, smoothed. Nothing while it probes or checks
+/// (a torrent's check counts the bytes it reads, gigabytes in seconds, and its figure after it
+/// is what is really there): the measurement starts again from the figure after it, like
+/// [`Arrivals`].
+pub(crate) fn measure(
+    rate: &mut f64,
+    sample: &mut (Instant, u64),
+    state: State,
+    downloaded: u64,
+    now: Instant,
+) {
+    if matches!(state, State::Probing | State::Verifying) {
+        *rate = 0.0;
+        *sample = (now, downloaded);
+        return;
+    }
+    let dt = now.saturating_duration_since(sample.0).as_secs_f64();
+    if dt >= 0.5 {
+        let inst = downloaded.saturating_sub(sample.1) as f64 / dt;
+        *rate = if *rate == 0.0 {
+            inst
+        } else {
+            0.6 * *rate + 0.4 * inst
+        };
+        *sample = (now, downloaded);
+    }
+}
+
 /// The bytes a running download's figures say came over the network (statistics and the speed
 /// graphs, beyond IDM): what goes past the most they have said, from what was there when it
 /// started. Not while it probes (its figure isn't its start yet), nor what a torrent's check
@@ -160,16 +195,7 @@ impl Item {
                 }
             }
         }
-        let dt = live.sample.0.elapsed().as_secs_f64();
-        if dt >= 0.5 {
-            let inst = s.downloaded.saturating_sub(live.sample.1) as f64 / dt;
-            live.rate = if live.rate == 0.0 {
-                inst
-            } else {
-                0.6 * live.rate + 0.4 * inst
-            };
-            live.sample = (Instant::now(), s.downloaded);
-        }
+        live.measure(s.state, s.downloaded, Instant::now());
         let seen = live.seen;
         for e in s.events.iter().filter(|e| e.seq > seen) {
             let at =

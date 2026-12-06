@@ -131,8 +131,10 @@ function senderPage(sender) {
 // by its Trusted Types; `scripting` isn't). Run in the page: no outside names, only its arguments.
 // With `withFormats` (the quality menu), {id, page}: also what the player says of the video's
 // formats (its player response's streamingData: each format's type, height, frame rate, size and
-// bitrate), the page's first answer (ytInitialPlayerResponse) only while it is still that video's
-// (a page that moved in place keeps the first video's); `page` null when neither says.
+// bitrate), its title, whether it is live), from the player's own response (a hover preview's
+// too), the page's first answer (ytInitialPlayerResponse) only for its main player and only while
+// it is still that video's (a page that moved in place keeps the first video's); `page` null when
+// none says.
 function playingAt(x, y, withFormats, onBar) {
   let best = null;
   for (const v of document.querySelectorAll("video")) {
@@ -187,8 +189,20 @@ function playingAt(x, y, withFormats, onBar) {
   if (!withFormats) return { id, main, page: null, facts };
   let page = null;
   try {
-    const of = (r) => (r && r.videoDetails && String(r.videoDetails.videoId || "") === id && id ? r : null);
-    const r = of(player && player.getPlayerResponse && player.getPlayerResponse()) || of(window.ytInitialPlayerResponse);
+    const of = (r) => (r && typeof r === "object" && r.videoDetails && String(r.videoDetails.videoId || "") === id && id ? r : null);
+    // A hover preview's player (a feed's, the home page's) holds its own response; the elements
+    // around it may too. The page's first answer only for its main player: on a feed it is the
+    // feed's (or another video's), never the preview's.
+    const around = () => {
+      let e = player && player.parentElement;
+      for (let i = 0; e && i < 12; i += 1, e = e.parentElement) {
+        const d = e.__data || e.data;
+        const r = of(e.playerResponse) || of(d && d.playerResponse) || of(d && d.playerData && d.playerData.playerResponse);
+        if (r) return r;
+      }
+      return null;
+    };
+    const r = of(player && player.getPlayerResponse && player.getPlayerResponse()) || around() || (main ? of(window.ytInitialPlayerResponse) : null);
     if (r) {
       const d = r.videoDetails || {};
       const sd = r.streamingData || {};
@@ -215,7 +229,11 @@ function playingAt(x, y, withFormats, onBar) {
         id,
         status: String((r.playabilityStatus || {}).status || ""),
         length: d.lengthSeconds,
-        live: Boolean(d.isLive || d.isUpcoming || d.isPostLiveDvr),
+        title: String(d.title || "").slice(0, 300),
+        // Live now, not yet streamed, or just streamed and still being made into a video.
+        live: Boolean(d.isLive),
+        upcoming: Boolean(d.isUpcoming),
+        postLive: Boolean(d.isPostLiveDvr),
         formats: [...(sd.formats || []), ...(sd.adaptiveFormats || [])].slice(0, 300).map(one),
       };
     }
@@ -301,21 +319,19 @@ function siteKey(url) {
 // the video sits in on a feed, #689), if it is this site's; else the page's. "" where nothing
 // names the video: on YouTube (its own address is a list, the home page, a channel, to yt-dlp),
 // and on a feed (`url` null: video.js found the page is many videos', LinkedIn's or Facebook's
-// home, and no post around the video naming it). `seen` (the quality menu's): the player's word on
-// the video's formats is kept there too, with the video it is about.
-async function videoAddress(m, page, sender, seen) {
+// home, and no post around the video naming it).
+async function videoAddress(m, page, sender) {
   const named = typeof m.url === "string" && /^https?:/i.test(m.url) ? m.url : "";
   if (isYouTube(page)) {
     // "Whole playlist…": the list the tab's own address plays from.
     if (m.list === true) return youTubeList(page);
     // A sound on its player's bar (video.js's dock: `kind` audio) is what the page plays.
-    const playing = await playerAt(sender, m.at, Boolean(seen), m.kind === "audio");
+    const playing = await playerAt(sender, m.at, false, m.kind === "audio");
     // The page's main player still on the video before (the page moved on to the next a moment
     // ago and its player hasn't loaded it yet), or on an ad: the tab's own address names the
     // video; never the last one, nor that one's formats.
     const own = youTubeVideo(page);
     if (own && playing.main && playing.id && playing.id !== own) return `https://www.youtube.com/watch?v=${own}`;
-    if (seen && playing.address) Object.assign(seen, { id: playing.id, player: playing.page });
     return playing.address || (isYouTube(named) ? named : "");
   }
   if (m.url === null) return "";
@@ -324,12 +340,11 @@ async function videoAddress(m, page, sender, seen) {
 
 // What the button's click is about, as the browser knows it: the address yt-dlp is given (`own`,
 // the video's page), the video's own file or stream (`src`), the page's title, the tab as
-// referrer, and the cookies of what yt-dlp asks. Null when nothing names the video. `seen`: see
-// videoAddress.
-async function videoTarget(m, page, sender, seen) {
+// referrer, and the cookies of what yt-dlp asks. Null when nothing names the video.
+async function videoTarget(m, page, sender) {
   const tab = sender.tab || {};
   await mediaBack;
-  const named = await videoAddress(m, page, sender, seen);
+  const named = await videoAddress(m, page, sender);
   const youtube = isYouTube(page);
   // The post a video in a feed sits in (#689): the app looks that up. Nothing names it (`url`
   // null): the feed is never sent as its page, only the video's own plain file, if it has one.
@@ -340,22 +355,14 @@ async function videoTarget(m, page, sender, seen) {
   // A whole playlist (video.js's "Whole playlist…"): the list alone, neither the stream
   // nor the title of the video playing.
   const list = youtube && m.list === true;
-  // The video's own file (video.js leaves it out beside a post a big site's reader knows), or a
-  // stream it plays, still goes as `src`, with the page for its Referer. In a feed or a post, only
-  // a stream known to be that player's (its poster's id, its length: an X feed's video goes as its
-  // own HLS stream, not through X's API).
-  const file = typeof m.src === "string" && /^https?:/i.test(m.src) ? m.src : "";
-  const poster = typeof m.poster === "string" && /^https?:/i.test(m.poster) ? m.poster : "";
-  // A YouTube video its player names is yt-dlp's to read from its page alone: no stream of the
-  // tab's is looked for (reading the answers the page fetched that may be streams took seconds on
-  // a slow network, before the menu could show anything).
-  const src = list || (youtube && named) ? "" : file || (await streamFor(sender, { poster, duration: m.duration, strict: post || feed }));
+  const src = await targetStream(m, page, sender, named);
   if (!named && !src) return null;
   const own = named || page;
   return {
     own,
     src,
-    title: typeof m.title === "string" && !post && !feed && !list ? m.title.slice(0, 300) : "",
+    // A player embedded from another site is named by the tab's page (videoTitle).
+    title: !post && !feed && !list ? await videoTitle(m, sender) : "",
     referrer: tab.url && tab.url !== own ? tab.url : "",
     // The cookies of what yt-dlp is given (the app files them under its host), and of the page,
     // each under its own domain: the stream's own server may not be the page's, and its key may
@@ -363,4 +370,21 @@ async function videoTarget(m, page, sender, seen) {
     // for it carried (sent.js withSent: its Cookie header as sent, its other headers).
     ...withSent(await videoCookies(src || own, { incognito: tab.incognito, storeId: tab.cookieStoreId }, src ? [tab.url || page] : []), src),
   };
+}
+
+// The video's own file or the stream it plays, for the address `named` names it by (videoAddress),
+// or "". The video's own file (video.js leaves it out beside a post a big site's reader knows), or
+// a stream it plays, goes as `src`, with the page for its Referer. In a feed or a post, only a
+// stream known to be that player's (its poster's id, its length: an X feed's video goes as its own
+// HLS stream, not through X's API). A YouTube video its player names is yt-dlp's to read from its
+// page alone, and a whole playlist is the list alone: no stream of the tab's is looked for
+// (reading the answers the page fetched that may be streams took seconds on a slow network).
+async function targetStream(m, page, sender, named) {
+  await mediaBack;
+  const youtube = isYouTube(page);
+  if (youtube && (m.list === true || named)) return "";
+  const strict = (!youtube && Boolean(named) && named !== page) || (!youtube && m.url === null);
+  const file = typeof m.src === "string" && /^https?:/i.test(m.src) ? m.src : "";
+  const poster = typeof m.poster === "string" && /^https?:/i.test(m.poster) ? m.poster : "";
+  return file || (await streamFor(sender, { poster, duration: m.duration, strict }));
 }

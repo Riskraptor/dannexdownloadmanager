@@ -11,16 +11,17 @@
 // What a lookup comes to travels in `lookup`, never in `why`: the toolbar button's status (and
 // the rule for PDFs and music that follows it) is the host's, not a video's.
 
-// ---- the qualities the page itself names, shown while the app looks -------------------------------
+// ---- the qualities the page itself names, shown the moment the menu opens -------------------------
 // yt-dlp takes seconds to look a video up; the page that plays it often says its qualities already:
 // YouTube's player (its player response's formats), another site's HLS or DASH manifest the tab
-// loaded. Read into yt-dlp's terms ({duration, formats: [{height, fps, video, audio, ext, size, tbr,
-// hls}]}) and sent with the lookup's answer as `page`: video.js lists them as the app will
-// (pageChoices) until the app's own list takes their place, row for row. Only shown: a choice
-// still goes to the app as a place in its own list, downloaded with its own selector, so a page
-// that says something else only shows something else for a moment. Anything missing or unusual
-// (a live stream, a protected one, a video without its height): nothing, and the menu waits for
-// the app as before.
+// loaded. Read into yt-dlp's terms ({duration, live, formats: [{height, fps, video, audio, ext,
+// size, tbr, hls}]}) and answered on their own (`video-page`, videoPage), never waiting for the
+// app: video.js lists them as the app will (pageChoices) until the app's own list takes their
+// place, row for row. A row picked from them goes to the app by what it is (videoPick's `want`, the
+// app's key for it), and the app takes its own choice of that kind when its look-up ends. What the
+// page can't say is left out (a protected format, a video format without its height); a page that
+// says nothing usable (a video that doesn't play, one not yet streamed): nothing, and the menu
+// waits for the app as before.
 
 // A positive number, or null.
 const positive = (x) => {
@@ -62,14 +63,18 @@ const AUDIO_QUALITY = { audio_quality_ultralow: 1, audio_quality_low: 2, audio_q
 
 // YouTube's player response, as playingAt read it in the page, for the video `id`: its formats in
 // yt-dlp's terms (its YouTube reader's: the type from the MIME type, the height, the frame rate,
-// the size from contentLength, else from the bitrate and the format's length). Null for another
-// video, one that doesn't play (signed-in only, unavailable), a live or upcoming one, a protected
-// format, or a video format without its height.
+// the size from contentLength, else from the bitrate and the format's length). A protected format,
+// a type yt-dlp doesn't list and a video format without its height are left out, the rest kept. A
+// live broadcast, or one that just ended and is still being made into a video (post-live), has no
+// size nor length yet: its heights alone (`live`). Null for another video, one that doesn't play
+// (signed-in only, unavailable), one not yet streamed (upcoming), or one with no video format
+// left.
 function ytFormats(p, id) {
-  if (!p || typeof p !== "object" || !id || p.id !== id || p.status !== "OK" || p.live) return null;
+  if (!p || typeof p !== "object" || !id || p.id !== id || p.status !== "OK" || p.upcoming) return null;
+  const live = Boolean(p.live || p.postLive);
   const formats = [];
   for (const f of Array.isArray(p.formats) ? p.formats.slice(0, 300) : []) {
-    if (!f || typeof f !== "object" || f.drm || f.live) return null;
+    if (!f || typeof f !== "object" || f.drm) continue;
     const m = /^\s*(video|audio)\/([\w.+-]+)\s*(?:;\s*codecs\s*=\s*"([^"]*)")?/i.exec(String(f.mimeType || ""));
     const ext = m && MIME_EXT[`${m[1]}/${m[2]}`.toLowerCase()];
     if (!ext) continue;
@@ -77,11 +82,11 @@ function ytFormats(p, id) {
     const video = m[1].toLowerCase() === "video";
     const audio = !video || Boolean(kinds && kinds[1]);
     const height = video ? positive(f.height) : null;
-    if (video && !height) return null;
+    if (video && !height) continue;
     const rate = positive(f.averageBitrate) || positive(f.bitrate);
     const tbr = rate ? rate / 1000 : null;
-    const length = positive(f.approxDurationMs);
-    const bytes = positive(f.contentLength);
+    const length = live || f.live ? null : positive(f.approxDurationMs);
+    const bytes = live || f.live ? null : positive(f.contentLength);
     const size = bytes ? Math.floor(bytes) : tbr && length ? Math.floor((length / 1000) * tbr * 125) : null;
     const { vcodec, acodec } = codecNames(m[3]);
     // How yt-dlp ranks the sound (its YouTube reader): the original or default track first, a
@@ -104,7 +109,7 @@ function ytFormats(p, id) {
     });
   }
   if (!formats.some((f) => f.video)) return null;
-  return { duration: positive(p.length), formats };
+  return { duration: live ? null : positive(p.length), ...(live ? { live: true } : {}), formats };
 }
 
 // An HLS master playlist's variants in yt-dlp's terms (its m3u8 reader's: the height of their
@@ -174,9 +179,8 @@ function dashFormats(text) {
 }
 
 // The qualities of the stream `src` the tab loaded (an HLS or DASH manifest it noted), read again
-// in the frame that loaded it (`frameId` when the tab didn't note it), the app's answer waiting
-// PAGE_GRACE_MS past its own for them; null when
-// it isn't one or doesn't say, or is copy-protected (then kept so, and never sent as the video's
+// in the frame that loaded it (`frameId` when the tab didn't note it); null when it isn't one or
+// doesn't say, or is copy-protected (then kept so, and never sent as the video's
 // stream: #drm; a site may serve the same video clear another way, which yt-dlp finds).
 // `duration`: the player's length (an HLS master playlist has none).
 async function streamFormats(tabId, src, duration, frameId) {
@@ -213,6 +217,7 @@ function cancelAhead(tabId, keep) {
   const a = ahead.get(tabId);
   if (!a || a.key === keep) return;
   ahead.delete(tabId);
+  forgetLookup(a.token);
   if (a.token) native({ videoCancel: { token: a.token } }).catch(() => {});
 }
 ext.tabs.onRemoved.addListener((id) => cancelAhead(id));
@@ -238,8 +243,7 @@ async function videoLookup(m, page, sender) {
     if (!r || Date.now() - r.at > 60000) refreshRules();
     return { fallback: true };
   }
-  const seen = {};
-  const v = await videoTarget(m, page, sender, seen);
+  const v = await videoTarget(m, page, sender);
   if (streamOnly && !(v && v.src && loadedStream(tab.id, v.src))) return { skipped: true };
   if (!v) return { ok: false, why: isYouTube(page) ? "unnamed" : "feed" };
   // What a YouTube page knows as it plays (youtube.js), and the streams another site's own data
@@ -252,8 +256,13 @@ async function videoLookup(m, page, sender) {
   const key = `${v.own} ${v.src}`;
   if (prefetch) cancelAhead(tab.id, key);
   if (prefetch && named) return { skipped: true };
-  // The page's own word on the qualities, read while the app is asked.
-  const pageSays = seen.id ? Promise.resolve(ytFormats(seen.player, seen.id)) : v.src ? streamFormats(tab.id, v.src, m.duration, sender.frameId) : Promise.resolve(null);
+  // Looked up already for this video, from this window and cookie store (asked ahead, or a click
+  // a moment ago): that lookup, not a second one (keptLookup).
+  const kept = keptLookup(tab, v);
+  if (kept) {
+    if (!prefetch && ahead.get(tab.id)?.token === kept.token) ahead.delete(tab.id);
+    return { lookup: { state: "pending", token: kept.token, ...kept.says }, kept: true };
+  }
   // The stream's playlists as its frame read them (in-frame.js), a moment at most: the app reads
   // them rather than ask their server again.
   const manifests = v.src ? await manifestsFor(v.src, tab.id, sender.frameId, LOOKUP_TEXTS_MS) : [];
@@ -276,11 +285,10 @@ async function videoLookup(m, page, sender) {
     ...(youtube ? { youtube } : {}),
     private: Boolean(tab.incognito),
   });
-  // The page's word is waited for only a moment past the app's answer: the menu never waits for
-  // a slow manifest server (the app reads the stream itself, and its own list follows anyway).
   const reply = await asking;
-  const said = await Promise.race([pageSays.catch(() => null), new Promise((done) => setTimeout(() => done(null), PAGE_GRACE_MS))]);
   if (reply.lookup && typeof reply.lookup === "object") {
+    noteSays(reply.lookup);
+    if (lookupToken(reply.lookup.token) && (reply.lookup.state === "pending" || reply.lookup.state === "ready")) keepLookup(tab, v, reply.lookup);
     // A stream locked with AES-128: its keys asked for in the player's frame once the menu has its
     // answer, while a choice is made; handed over with the choice (videoPick). Never on the menu's way.
     if (v.src && hlsStream(tab.id, v.src) && lookupToken(reply.lookup.token)) {
@@ -288,7 +296,7 @@ async function videoLookup(m, page, sender) {
       keepKeys(token, new Promise((done) => setTimeout(done, 0)).then(() => streamKeys(v.src, tab.id, sender.frameId)).catch(() => []));
     }
     if (prefetch && lookupToken(reply.lookup.token) && tab.id !== undefined) ahead.set(tab.id, { token: reply.lookup.token, key, url: tab.url || page });
-    return { lookup: reply.lookup, ...(said ? { page: said } : {}) };
+    return { lookup: reply.lookup };
   }
   // No `lookup`: a host or an app that can't look up after all (an older one refuses the message),
   // or a host that failed. Not kept as able; its rules are asked again, and this click opens
@@ -309,12 +317,11 @@ async function videoCancel(m, sender) {
   const tab = sender.tab || {};
   const a = ahead.get(tab.id);
   if (a && a.token === m.token) ahead.delete(tab.id);
+  forgetLookup(m.token);
   await native({ videoCancel: { token: m.token } });
   return { ok: true };
 }
 
-// How long past the app's answer the page's own qualities are waited for.
-const PAGE_GRACE_MS = 200;
 // How long a look-up waits for its stream's playlists as the page's frame reads them (from the
 // browser's cache, a few milliseconds; on a busy computer, longer: a playlist its server answers
 // once can't be had any other way). The page's own qualities had as long before (1.5 s).
@@ -331,7 +338,11 @@ async function videoPoll(m, sender) {
   const a = ahead.get(tab.id);
   if (a && a.token === m.token) ahead.delete(tab.id);
   const reply = await native({ videoPoll: { token: m.token } });
-  return { lookup: reply.lookup && typeof reply.lookup === "object" ? reply.lookup : { state: "gone" } };
+  const s = reply.lookup && typeof reply.lookup === "object" ? reply.lookup : { state: "gone" };
+  noteSays(s);
+  // Over (gone, failed, a list): not one to share any more.
+  if (s.state !== "pending" && s.state !== "ready") forgetLookup(m.token);
+  return { lookup: s };
 }
 
 // The keys being asked for each lookup (its token), for its choice: the newest KEYS_LOOKUPS.
@@ -346,18 +357,178 @@ function keepKeys(token, keys) {
   }
 }
 
+// A row's key as the app names its qualities (`VideoChoice::key`: v1080, audio, mp3-320, opus).
+const choiceKey = (key) => typeof key === "string" && /^[\w-]{1,24}$/.test(key);
+
 async function videoPick(m, sender) {
   if (await remoteTarget()) return { fallback: true };
-  if (!lookupToken(m.token) || !Number.isInteger(m.choice) || m.choice < 0) return { fallback: true };
+  const byPlace = Number.isInteger(m.choice) && m.choice >= 0;
+  // A row of the page's own list, picked before the app listed its own: by what it is (`want`),
+  // which only an app that said it takes one is sent (video.js: the lookup's `early`).
+  const want = choiceKey(m.want) ? m.want : "";
+  if (!lookupToken(m.token) || !(byPlace || want)) return { fallback: true };
   const tab = sender.tab || {};
-  // The token and the row's number from the page, nothing else: private or not and the
-  // container are the tab's, as the browser says; the app checks them against the lookup's.
+  // The token and the row's number (or its key) from the page, nothing else: private or not and
+  // the container are the tab's, as the browser says; the app checks them against the lookup's.
   // The stream's keys as its page got them (asked since the menu opened; a moment more at most).
   const keys = lookupKeys.has(m.token) ? await withTimeout(lookupKeys.get(m.token), 5000).catch(() => []) : [];
+  // The app forgets a lookup once a choice is taken from it.
+  forgetLookup(m.token);
   const reply = await native({
-    videoPick: { token: m.token, choice: m.choice, ...(tab.cookieStoreId ? { storeId: tab.cookieStoreId } : {}) },
+    videoPick: { token: m.token, choice: byPlace ? m.choice : 0, ...(want ? { want } : {}), ...(tab.cookieStoreId ? { storeId: tab.cookieStoreId } : {}) },
     ...(keys.length ? { streamKeys: keys } : {}),
     private: Boolean(tab.incognito),
   });
   return reply.lookup && typeof reply.lookup === "object" ? { lookup: reply.lookup } : { fallback: true };
+}
+
+// ---- one lookup per video -----------------------------------------------------------------------
+// A video looked up once (asked ahead as the pointer reached it, or clicked) stays that lookup for
+// LOOKUP_KEEP_MS from the same kind of window and cookie store, whoever asks next (the click after
+// a hover, another frame's button, a second click): no second yt-dlp, the menu follows the first.
+// Kept by what the app looks up (the video's page, its stream); forgotten once called off, picked
+// from (the app forgets it then), or over without a video (gone, failed, a list).
+const keptLookups = new Map(); // key -> {token, at, says: {merge, early}}
+const LOOKUP_KEEP_MS = 5 * 60000;
+const KEPT_LOOKUPS = 30;
+const keptKey = (tab, v) => JSON.stringify([Boolean(tab.incognito), tab.cookieStoreId || "", v.own, v.src || ""]);
+
+function keptLookup(tab, v) {
+  const key = keptKey(tab, v);
+  const k = keptLookups.get(key);
+  if (k && Date.now() - k.at < LOOKUP_KEEP_MS) return k;
+  keptLookups.delete(key);
+  return null;
+}
+
+function keepLookup(tab, v, s) {
+  const key = keptKey(tab, v);
+  keptLookups.delete(key);
+  const says = {};
+  if (typeof s.merge === "boolean") says.merge = s.merge;
+  if (s.early === true) says.early = true;
+  keptLookups.set(key, { token: s.token, at: Date.now(), says });
+  for (const k of keptLookups.keys()) {
+    if (keptLookups.size <= KEPT_LOOKUPS) break;
+    keptLookups.delete(k);
+  }
+}
+
+function forgetLookup(token) {
+  if (!token) return;
+  for (const [k, x] of keptLookups) if (x.token === token) keptLookups.delete(k);
+}
+
+// Whether DDM joins a picture and a sound (ffmpeg there: the merged qualities offered), as its last
+// answer said: the page's own rows are listed that way before the app's first answer (kept for the
+// next start of the background; until DDM ever said, as it most often is: yes).
+let knownMerge = null;
+function noteSays(s) {
+  if (!s || typeof s.merge !== "boolean" || s.merge === knownMerge) return;
+  knownMerge = s.merge;
+  Promise.resolve(ext.storage.local.set({ lookupMerge: s.merge })).catch(() => {});
+}
+async function mergeNow() {
+  if (knownMerge !== null) return knownMerge;
+  try {
+    knownMerge = (await ext.storage.local.get({ lookupMerge: true })).lookupMerge !== false;
+  } catch {
+    knownMerge = true;
+  }
+  return knownMerge;
+}
+
+// ---- the rows the page names, at once ----------------------------------------------------------
+// video.js asks as its menu opens (`video-page`), beside the lookup and never after it: the
+// qualities the page's own player names (YouTube's player response, read in the page; the HLS or
+// DASH manifest the player loaded, as its frame read it), whether DDM joins pictures and sounds
+// (`merge`) and what names the video (`title`: YouTube's player says it; else the page's, the
+// tab's own for a player embedded from another site). Nothing goes to the app. {} where there are
+// no lookups (another DDM, an older one); no `page` where the page says nothing usable. `took`:
+// how long it took, in milliseconds.
+async function videoPage(m, page, sender) {
+  const began = Date.now();
+  if ((await remoteTarget()) || !(await readStatus()).videoLookup) return {};
+  const tab = sender.tab || {};
+  let said = null;
+  let title = "";
+  if (isYouTube(page)) {
+    if (m.list === true) return {};
+    const playing = await playerAt(sender, m.at, true, m.kind === "audio");
+    const own = youTubeVideo(page);
+    // The page's main player still on the video before (videoAddress): nothing of that one's.
+    if (own && playing.main && playing.id && playing.id !== own) return { took: Date.now() - began };
+    said = ytFormats(playing.page, playing.id);
+    title = said && typeof playing.page.title === "string" ? playing.page.title : "";
+  } else {
+    const named = await videoAddress(m, page, sender);
+    const src = await targetStream(m, page, sender, named);
+    if (src) said = await streamFormats(tab.id, src, m.duration, sender.frameId);
+    // A video in a feed or a post: the page's title is the feed's, not the video's.
+    if (said && m.url !== null && !(named && named !== page)) title = await videoTitle(m, sender);
+  }
+  if (!said) return { took: Date.now() - began };
+  title = String(title || "").replace(/\s+/g, " ").trim().slice(0, 300);
+  return { page: said, merge: await mergeNow(), ...(title ? { title } : {}), took: Date.now() - began };
+}
+
+// The title a video is named by: its page's, as video.js read it in the player's frame; for a
+// player embedded from another site (a frame whose own title is the player's, or none), the tab's
+// page's, read there (pageTitleHere), else the tab's title as the browser says it.
+async function videoTitle(m, sender) {
+  const own = typeof m.title === "string" ? m.title.replace(/\s+/g, " ").trim().slice(0, 300) : "";
+  const tab = sender.tab || {};
+  if (!sender.frameId || tab.id === undefined || !/^https?:/i.test(tab.url || "")) return own;
+  const frame = senderPage(sender) || "";
+  if (own && frame && siteKey(frame) === siteKey(tab.url)) return own;
+  let top = [];
+  try {
+    const [found] = await withTimeout(ext.scripting.executeScript({ target: { tabId: tab.id, frameIds: [0] }, func: pageTitleHere }), 500);
+    const titles = found && found.result && found.result.titles;
+    top = Array.isArray(titles) ? titles.filter((x) => typeof x === "string") : [];
+  } catch {
+    top = [];
+  }
+  const host = (() => {
+    try {
+      return new URL(tab.url).hostname;
+    } catch {
+      return "";
+    }
+  })();
+  // The first that names the video (never "(3) Facebook" nor a number when a real title is
+  // there): the top page's, the tab's, the frame's own.
+  const all = [...top, typeof tab.title === "string" ? tab.title : "", own].map((x) => x.replace(/\s+/g, " ").trim()).filter(Boolean);
+  const says = all.find((x) => titleSays(x, host));
+  return (says || all[0] || "").replace(/^\(\d{1,3}\+?\)\s*(?=\S)/, "").slice(0, 300);
+}
+
+// What a page calls itself, best first: its title, its og:title or Twitter title, its main
+// heading (the caller takes the first that names the video). Run in the page: no outside names.
+function pageTitleHere() {
+  const meta = (n) => (document.querySelector(`meta[property="${n}"]`) || document.querySelector(`meta[name="${n}"]`) || {}).content || "";
+  const h1 = document.querySelector("h1");
+  const titles = [document.title, meta("og:title"), meta("twitter:title"), h1 && h1.textContent]
+    .map((x) => String(x || "").replace(/\s+/g, " ").trim().slice(0, 300))
+    .filter(Boolean);
+  return { titles };
+}
+
+// Whether `title` names the video on site `host` (as video/qualities.js's titleSays, and the
+// app's naming::says_nothing): not only the site's name ("(3) Facebook"), a bare number or id,
+// nor a server's word for a stream ("videoplayback").
+const TITLE_STREAM_WORDS = new Set("videoplayback playback master index playlist manifest chunklist media video audio stream live file download output default source embed player watch play hls dash untitled unknown blob".split(" "));
+function titleSays(title, host) {
+  const s = String(title || "").replace(/\s+/g, " ").trim().replace(/^\(\d{1,3}\+?\)\s*(?=\S)/, "");
+  if (!/[\p{L}\p{N}]/u.test(s)) return false;
+  const letters = (x) => x.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+  const site = letters(String(host || "").toLowerCase().replace(/^(www|m|web|mobile)\./, "").split(".")[0] || "");
+  const pieces = s.split(/\s[|\-–—·•»«:]+\s/).map(letters).filter(Boolean);
+  if (site.length >= 3 && pieces.every((p) => p.startsWith(site) && p.length <= site.length + 6)) return false;
+  const words = s
+    .replace(/\.[a-z0-9]{2,4}$/i, "")
+    .split(/[\s_.+-]+/)
+    .filter(Boolean);
+  const id = (w) => /^\d{5,}$/.test(w) || (/^[a-z0-9]+$/i.test(w) && ((w.length >= 8 && (w.match(/\d/g) || []).length >= 3) || (w.length >= 16 && /^[0-9a-f]+$/i.test(w))));
+  return words.some((w) => w.length > 1 && !id(w) && !TITLE_STREAM_WORDS.has(w.toLowerCase()));
 }

@@ -154,6 +154,10 @@ pub struct Options {
     /// never replaced ([`Options::may_replace`]). Not in the resume state (like the headers):
     /// whoever resumes gives it again.
     pub replaces: Option<PathBuf>,
+    /// The person's own cookies (Options → Sites Logins, `crate::cookies`): each request,
+    /// a redirect's to another host too, carries those that apply to its address, after the
+    /// browser's own. Not in the resume state (like the headers): whoever resumes gives them again.
+    pub cookies: Option<Arc<crate::cookies::Jar>>,
     /// Tests: a disk whose flush takes this long and holds every write to the file meanwhile
     /// (as NTFS does, #361). None: the real disk.
     #[doc(hidden)]
@@ -249,6 +253,7 @@ impl Default for Options {
             finders: Vec::new(),
             parts_beside: false,
             replaces: None,
+            cookies: None,
             slow_flush: None,
         }
     }
