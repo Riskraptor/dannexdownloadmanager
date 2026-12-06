@@ -44,6 +44,9 @@ pub struct Torrents {
     /// Each torrent's files and piece size by info hash, read from its metadata once
     /// ([`Torrents::seen_files_shared`]).
     files_cache: FilesCache,
+    /// The Internet Archive's address (`Config::archive`): its items get its web seed and
+    /// trackers (`archive`).
+    pub(crate) archive: url::Url,
 }
 
 /// A torrent's files (as in `Meta::files`), shared; which are chosen (None: all); its piece size

@@ -150,10 +150,16 @@ pub(crate) fn log_network(session: &Session, saved_nodes: bool, mode: librqbit::
 /// in `dir`), take out the ones the name check refuses, and those saved without their .torrent
 /// (whose names it can't check): the app adds those again itself, through `add` and its own
 /// copy. The rest keep only the trackers DDM may contact (`trackers`, `proxied`), in the list and
-/// in their .torrent. Rewritten through a temporary file; a list that can't be read is left to
+/// in their .torrent; an Internet Archive item added before DDM knew them gets the Archive's web
+/// seed and trackers in its .torrent (`archive::with_known`). Rewritten through a temporary file; a list that can't be read is left to
 /// librqbit. Each one kept tells `parking` its chosen files and folder (its files are opened as
 /// the session restores it).
-pub(crate) fn prepare_saved(dir: &Path, proxied: bool, parking: &parking::Registry) {
+pub(crate) fn prepare_saved(
+    dir: &Path,
+    proxied: bool,
+    parking: &parking::Registry,
+    archive: &url::Url,
+) {
     let db = dir.join("session.json");
     let Ok(text) = std::fs::read_to_string(&db) else {
         return;
@@ -180,7 +186,9 @@ pub(crate) fn prepare_saved(dir: &Path, proxied: bool, parking: &parking::Regist
             changed = true;
             return false;
         };
-        if let Some(filtered) = trackers::filter_torrent(&bytes, proxied).filter(|f| *f != bytes) {
+        let known = archive::with_known(&bytes, archive);
+        let wanted = known.as_deref().unwrap_or(&bytes);
+        if let Some(filtered) = trackers::filter_torrent(wanted, proxied).filter(|f| *f != bytes) {
             let _ = std::fs::write(&file, filtered);
         }
         if let Some(list) = entry.get_mut("trackers").and_then(|t| t.as_array_mut()) {
@@ -333,7 +341,11 @@ impl Torrents {
             configure_http_client: Some(Arc::new(mdm_engine::tls::configure)),
             ..Default::default()
         };
-        prepare_saved(&cfg.state_dir.join("session"), proxied, &parking);
+        let archive = cfg
+            .archive
+            .clone()
+            .unwrap_or_else(|| url::Url::parse(archive::ARCHIVE).expect("the Archive's address"));
+        prepare_saved(&cfg.state_dir.join("session"), proxied, &parking, &archive);
         let saved_nodes = dht_on && cfg.state_dir.join("dht.json").is_file();
         let output = cfg.state_dir.join("unsorted");
         let port = cfg.port.or(saved).unwrap_or(0);
@@ -386,6 +398,7 @@ impl Torrents {
             pause_after_check: Default::default(),
             parking,
             files_cache: Default::default(),
+            archive,
         })
     }
 }

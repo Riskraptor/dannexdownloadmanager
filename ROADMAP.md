@@ -11,6 +11,13 @@ changes are in [CHANGELOG.md](CHANGELOG.md). Ideas and bug reports are welcome i
 ### Done
 
 - ✅ No false speed while a torrent checks the files already on the disk
+- ✅ Internet Archive torrents from a plain magnet link (hash and name only): the Archive's web
+  seed and trackers, and its file list from the Archive alongside the peers, in seconds; a web
+  seed's changed file no longer asked for again and again; a torrent's Transfer rate is the
+  bytes arriving
+- ✅ Web seeds back within a minute of working again (2 s after a broken request among good
+  ones), and why one failed in the log
+- ✅ uTP lives through a gone peer on Windows (it stopped for the whole session)
 - ✅ The phone's player turns with the phone (its auto-rotate and rotation lock), never by
   itself; Rotate holds a turn and a second tap lets it go; Wide videos open in landscape is a
   setting, off

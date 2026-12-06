@@ -189,9 +189,18 @@ async fn a_damaged_web_seed_never_finishes_a_torrent() {
     assert_eq!(pieces.len(), 13);
     let missing: Vec<usize> = (0..pieces.len()).filter(|i| !pieces[*i]).collect();
     assert_eq!(missing, damaged, "{pieces:?}");
-    // And the damaged one never finishes the torrent, however long the seed is asked.
+    // And the damaged one never finishes the torrent, however long it runs.
     let s = wait_finished(&t, &hash, Duration::from_secs(3)).await;
     assert_ne!(s.phase, Phase::Finished, "{s:?}");
+    // DDM saw the piece differ and stopped offering it: the web seed was asked for it once,
+    // not again and again (each time failing librqbit's check and ending the connection).
+    let at = format!("bytes={}-", damaged[0] * 16_384);
+    let asked = lab
+        .log()
+        .iter()
+        .filter(|e| e.range.as_deref().is_some_and(|r| r.starts_with(&at)))
+        .count();
+    assert_eq!(asked, 1, "the damaged piece was asked {asked} times");
     t.stop().await;
 }
 
@@ -401,4 +410,179 @@ async fn web_seed_speed() {
         );
         t.stop().await;
     }
+}
+
+/// An Internet Archive item looked up by magnet links (the Archive here the lab server). One
+/// that names the Archive's tracker, with no peer at all: its file list comes from the item's
+/// own .torrent at once, with its web seeds and trackers. A bare one (hash and name only) that a
+/// peer answers: the metadata names no web seed and no tracker, and the torrent found no one to
+/// download from; DDM knows the item by its `<id>_meta.xml` and gives it the Archive's web seed
+/// and trackers, asking nothing. With the peer gone, the files download from the Archive's web
+/// seed alone, at BEP 19's addresses (spaces and accents in the names). The item's metadata file
+/// changed on the Archive since its torrent was made: its piece is asked for once, never
+/// offered, and the rest finish.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_bare_magnet_of_an_archive_item_downloads_from_the_archive() {
+    const ID: &str = "ddm_test_item";
+    const PIECE: usize = 32 * 1024;
+    let tmp = tempfile::tempdir().unwrap();
+    // The item as its torrent was made: each file a whole number of pieces (the Archive pads
+    // its files to a piece's end), the metadata file last.
+    let src = tmp.path().join("made").join(ID);
+    std::fs::create_dir_all(&src).unwrap();
+    let book = data(41, 3 * PIECE);
+    let other = data(42, 2 * PIECE);
+    std::fs::write(src.join("A book - vol 1.pdf"), &book).unwrap();
+    std::fs::write(src.join("Café notes.epub"), &other).unwrap();
+    std::fs::write(
+        src.join(format!("{ID}_meta.xml")),
+        b"<metadata><identifier>ddm_test_item</identifier></metadata>",
+    )
+    .unwrap();
+    let torrent = make_torrent(&src, ID, PIECE as u32).await;
+    let hash = librqbit::torrent_from_bytes(&torrent)
+        .unwrap()
+        .info_hash
+        .as_string();
+
+    // The Archive: the item's files under download/<id>/ (its metadata since changed), and its
+    // own .torrent there, naming its web seed and a tracker.
+    let archive = tempfile::tempdir().unwrap();
+    let item = archive.path().join("download").join(ID);
+    std::fs::create_dir_all(&item).unwrap();
+    std::fs::write(item.join("A book - vol 1.pdf"), &book).unwrap();
+    std::fs::write(item.join("Café notes.epub"), &other).unwrap();
+    std::fs::write(
+        item.join(format!("{ID}_meta.xml")),
+        b"<metadata><identifier>ddm_test_item</identifier><updated/></metadata>",
+    )
+    .unwrap();
+    let lab = LabServer::start(Lab {
+        files: Some(archive.path().to_owned()),
+        ..Lab::default()
+    })
+    .await
+    .unwrap();
+    let base = url::Url::parse(&lab.url("/files/")).unwrap();
+    let own_tracker = "http://bt9.example:6969/announce".to_owned();
+    let own = mdm_torrent::webseed::with_web_seeds(&torrent, &[lab.url("/files/download/")])
+        .and_then(|t| mdm_torrent::trackers::add(&t, std::slice::from_ref(&own_tracker)))
+        .unwrap();
+    std::fs::write(item.join(format!("{ID}_archive.torrent")), &own).unwrap();
+    let own_path = format!("/files/download/{ID}/{ID}_archive.torrent");
+    let asked = |path: &str| lab.log().iter().filter(|e| e.path == path).count();
+
+    let t = Torrents::start(Config {
+        dht: false,
+        offline: true,
+        archive: Some(base),
+        ..Config::new(tmp.path().join("state"))
+    })
+    .await
+    .unwrap();
+    let same = |meta: &mdm_torrent::Meta| {
+        assert_eq!(
+            mdm_torrent::archive::identifier(&meta.torrent).as_deref(),
+            Some(ID)
+        );
+        assert_eq!(
+            librqbit::torrent_from_bytes(&meta.torrent)
+                .unwrap()
+                .info_hash
+                .as_string(),
+            hash,
+            "the same torrent"
+        );
+        assert_eq!(
+            mdm_torrent::webseed::listed(&meta.torrent),
+            [lab.url("/files/download/")]
+        );
+        let trackers = mdm_torrent::trackers::listed(&meta.torrent);
+        for known in mdm_torrent::archive::TRACKERS {
+            assert!(trackers.iter().any(|t| t == known), "{trackers:?}");
+        }
+        trackers
+    };
+
+    // A link naming the Archive's tracker (the test's Archive is on 127.0.0.1), no peer at all:
+    // the item's own torrent gives the file list at once.
+    let t0 = Instant::now();
+    let named = t
+        .metadata(
+            &mdm_torrent::Source::Magnet(format!(
+                "magnet:?xt=urn:btih:{hash}&dn={ID}&tr=http%3A%2F%2F127.0.0.1%3A6969%2Fannounce"
+            )),
+            Duration::from_secs(30),
+            None,
+        )
+        .await
+        .unwrap();
+    let secs = t0.elapsed().as_secs_f64();
+    println!("a link naming the Archive: its file list in {secs:.2} s");
+    assert!(
+        secs < 5.0,
+        "at once, not after the peers' rounds: {secs:.1} s"
+    );
+    assert!(
+        same(&named).contains(&own_tracker),
+        "its own torrent's tracker"
+    );
+    assert_eq!(asked(&own_path), 1, "its own torrent fetched once");
+
+    // A peer that has the torrent (and its files): it sends the metadata of a bare link.
+    let seeder = session(tmp.path().join("seed-state")).await;
+    seeder
+        .add(&torrent, &src, None, Vec::new(), false)
+        .await
+        .unwrap();
+    wait_finished(&seeder, &hash, Duration::from_secs(20)).await;
+    let peer = seeder.listen_addr().expect("the seeder listens");
+    let t0 = Instant::now();
+    let magnet = format!("magnet:?xt=urn:btih:{hash}&dn={ID}&x.pe={peer}");
+    let meta = t
+        .metadata(
+            &mdm_torrent::Source::Magnet(magnet),
+            Duration::from_secs(30),
+            None,
+        )
+        .await
+        .unwrap();
+    let trackers = same(&meta);
+    // The peer answered before the Archive is asked for a bare link: nothing asked of it.
+    if t0.elapsed() < mdm_torrent::archive::BARE_WAIT {
+        assert!(!trackers.contains(&own_tracker), "{trackers:?}");
+        assert_eq!(asked(&own_path), 1, "nothing more asked of the Archive");
+    }
+    // The peer leaves: the Archive's web seed is all there is.
+    seeder.stop().await;
+
+    let out = meta.folder_in(&tmp.path().join("out"));
+    let added = t
+        .add(&meta.torrent, &out, None, Vec::new(), false)
+        .await
+        .unwrap();
+    // Every piece but the metadata file's (the last) comes and checks out.
+    let until = Instant::now() + Duration::from_secs(60);
+    let missing = loop {
+        let pieces = t.pieces(&added);
+        let missing: Vec<usize> = (0..pieces.len()).filter(|i| !pieces[*i]).collect();
+        if (pieces.len() == 6 && missing == [5]) || Instant::now() > until {
+            break missing;
+        }
+        tokio::time::sleep(Duration::from_millis(100)).await;
+    };
+    assert_eq!(missing, [5]);
+    assert!(std::fs::read(out.join("A book - vol 1.pdf")).unwrap() == book);
+    assert!(std::fs::read(out.join("Café notes.epub")).unwrap() == other);
+    assert!(asked(&format!("/files/download/{ID}/A book - vol 1.pdf")) >= 1);
+    assert!(asked(&format!("/files/download/{ID}/Café notes.epub")) >= 1);
+    // The changed file: asked for once, then no longer offered (no loop).
+    tokio::time::sleep(Duration::from_secs(2)).await;
+    let changed = lab
+        .log()
+        .iter()
+        .filter(|e| e.path == format!("/files/download/{ID}/{ID}_meta.xml"))
+        .count();
+    assert_eq!(changed, 1, "the changed file was asked {changed} times");
+    t.stop().await;
 }
