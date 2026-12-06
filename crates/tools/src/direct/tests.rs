@@ -191,6 +191,10 @@ fn choices_take_the_formats_yt_dlp_would() {
         (p.formats[0].id.as_str(), &p.finish),
         ("hls-360p", &Finish::One)
     );
+    // No choice made (a file's address that answered with its playlist): the best of it.
+    let p = read.pick(BEST).unwrap();
+    let ids: Vec<&str> = p.formats.iter().map(|f| f.id.as_str()).collect();
+    assert_eq!(ids, ["hls-720p", "audio-en"]);
     let p = read.pick("ba").unwrap();
     assert_eq!(p.formats[0].id, "audio-en");
     let p = read.pick("mp3:320").unwrap();

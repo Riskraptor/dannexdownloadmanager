@@ -148,6 +148,24 @@ pub async fn probe_kept(
         }
         Err(e) => return Err(e),
     };
+    // A video stream's playlist is no file (`Options::streams`): one that may be is looked into,
+    // its answer then not kept (the download asks again).
+    let (body, keep) = match playlist::looks(&head.url, &head.headers) {
+        _ if !opts.streams || opts.post.is_some() => (Some(body), true),
+        playlist::Looks::Playlist => return Err(Error::GotStream),
+        playlist::Looks::Maybe => match body {
+            Body::Http(resp) => {
+                let cancel = CancellationToken::new();
+                let start = read_up_to(resp, playlist::PLAYLIST_PEEK as usize, &cancel).await?;
+                if playlist::is_playlist(&start) {
+                    return Err(Error::GotStream);
+                }
+                (None, false)
+            }
+            other => (Some(other), true),
+        },
+        playlist::Looks::File => (Some(body), true),
+    };
     let final_url = head.url.clone();
     let (size, from_zero) = match head.status {
         StatusCode::PARTIAL_CONTENT => {
@@ -164,7 +182,7 @@ pub async fn probe_kept(
         file_name,
         server: seen.get(),
     };
-    let kept = from_zero.then(|| KeptAnswer {
+    let kept = body.filter(|_| from_zero && keep).map(|body| KeptAnswer {
         url,
         client,
         seen,

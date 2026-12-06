@@ -3,6 +3,9 @@
 
 use super::*;
 
+/// The choice of a stream taken whole, as yt-dlp's "best": its best picture with its sound.
+pub const BEST: &str = "bv*+ba/b";
+
 impl Read {
     /// The stream as `resolve` sees a page: its formats, worst first.
     pub fn video(&self) -> Video {
@@ -113,13 +116,23 @@ impl Read {
             .or_else(|| selector.strip_prefix("b[height="))
             .and_then(|r| r.split(']').next())
             .and_then(|h| h.parse::<u32>().ok());
-        if let Some(h) = height {
-            let merge = selector.starts_with("bv*");
+        // The best there is (`BEST`: a stream taken with no choice made, a file's address that
+        // answered with its playlist): its best picture with its sound, else its best sound.
+        let best = selector == BEST;
+        if best && !self.formats.iter().any(|f| f.video) {
+            let sound = self.formats.iter().rev().find(|f| f.audio)?;
+            return Some(Picked {
+                formats: vec![sound],
+                finish: Finish::One,
+            });
+        }
+        if best || height.is_some() {
+            let merge = best || selector.starts_with("bv*");
             let video = self
                 .formats
                 .iter()
                 .rev()
-                .find(|f| f.video && f.height == Some(h) && (merge || f.audio))?;
+                .find(|f| f.video && (best || f.height == height) && (merge || f.audio))?;
             if video.audio || !merge {
                 return Some(Picked {
                     formats: vec![video],

@@ -5,7 +5,71 @@
 
 use super::*;
 
+/// Did file download `item`'s last run end on its address answering with a video stream's
+/// playlist (`mdm_engine::Error::GotStream`)?
+pub(super) fn got_stream(item: &Item) -> bool {
+    item.video.is_none()
+        && matches!(
+            item.snap.as_ref().and_then(|s| s.failure.as_ref()),
+            Some(mdm_engine::Error::GotStream)
+        )
+}
+
+/// The name a file download whose address is a video stream's playlist goes by as a video: the
+/// page's title the browser gave (`video_title`), as a video's is made of it, else its own stem;
+/// its type is the stream's, found as it finishes (`.mp4` until then).
+pub(super) fn stream_name(item: &Item) -> String {
+    let page = item.context.referer.as_deref().or(item.context.url.as_deref());
+    let stem = item
+        .context
+        .video_title
+        .as_deref()
+        .map(str::trim)
+        .filter(|t| !t.is_empty())
+        .map(|t| mdm_engine::naming::nice_title(t, page))
+        .filter(|s| !s.trim().is_empty())
+        .unwrap_or_else(|| {
+            item.dest
+                .file_stem()
+                .map_or_else(|| "video".to_owned(), |s| s.to_string_lossy().into_owned())
+        });
+    format!("{stem}.mp4")
+}
+
 impl App {
+    /// File download `id` ended on its address answering with a video stream's playlist (an
+    /// HLS playlist, a DASH manifest at an address with no `.m3u8` or `.mpd`, served as a file):
+    /// it goes on at once as a video DDM reads itself (`start_direct_video`), its best quality,
+    /// named after its page's title, with the browser's Referer, Origin, User-Agent and cookies
+    /// as its file had. False for any other end.
+    pub(super) fn as_stream(&mut self, id: u64) -> bool {
+        let shown = self.progress.iter().any(|p| p.id == id && !p.hidden);
+        let Some(item) = self.item(id) else {
+            return false;
+        };
+        if !got_stream(item) {
+            return false;
+        }
+        tracing::info!("download {id}: its address is a video stream's playlist; read as a video");
+        let name = stream_name(item);
+        item.dest = item.dest.with_file_name(&name);
+        item.file_name = name;
+        item.category = Category::of(&item.file_name);
+        item.size = None;
+        item.downloaded = 0;
+        item.live = None;
+        item.video = Some(model::VideoSpec {
+            selector: mdm_tools::direct::BEST.to_owned(),
+            direct: Some(item.url.to_string()),
+            ..Default::default()
+        });
+        // i18n: event log entry: the download's address answered with a video stream's playlist instead of a file, so DDM downloads it as a video by itself
+        item.note(crate::i18n::t("The address is a video stream: downloading it as a video"));
+        self.dirty = true;
+        self.start_video(id, shown);
+        true
+    }
+
     /// Start video `id`, a stream DDM reads itself (`VideoSpec::direct`). Refresh download
     /// address may have given it another stream (read from there) or the page it plays on (the
     /// stream as first read, the page asked when its addresses die); either way its pieces on

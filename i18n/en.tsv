@@ -6078,6 +6078,12 @@
 #. text in a dialog box
 #. Download File Info: why Preview is greyed when the address didn't answer
 	The address didn't answer	The address didn't answer
+#. text in errors.rs
+#. a download's error, rarely seen: its address answered with a video stream's playlist instead of a file; DDM then downloads it as a video by itself
+	the address is a video stream's playlist, not a file	the address is a video stream's playlist, not a file
+#. message or event log entry in the main window
+#. event log entry: the download's address answered with a video stream's playlist instead of a file, so DDM downloads it as a video by itself
+	The address is a video stream: downloading it as a video	The address is a video stream: downloading it as a video
 #. text in a download's Properties window
 	The address must be an http(s) or ftp(s) address	The address must be an http(s) or ftp(s) address
 #. text in extracting archives (a download's log, the Archive password window)

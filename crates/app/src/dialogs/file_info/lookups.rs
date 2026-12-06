@@ -294,7 +294,10 @@ pub(in crate::dialogs) fn start_probe(
 ) -> Arc<Mutex<Option<Probed>>> {
     let probe = Arc::new(Mutex::new(None));
     let (slot, url, ctx) = (probe.clone(), url.clone(), ctx.clone());
-    let (headers, opts) = (request.headers.clone(), request.opts.clone());
+    let (headers, mut opts) = (request.headers.clone(), request.opts.clone());
+    // A video stream's playlist is said, never sized as the file (the download goes on as a
+    // video: `App::as_stream`).
+    opts.streams = true;
     rt.spawn(async move {
         // In the interface language (the engine's own words are English).
         let res = mdm_engine::probe_kept(url, headers, &opts)
