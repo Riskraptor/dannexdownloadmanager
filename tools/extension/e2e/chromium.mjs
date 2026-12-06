@@ -6,13 +6,14 @@ import path from "node:path";
 import { chromiumExtension, WIN, sleep, until, killTree, killProfile, Pipe } from "./base.mjs";
 
 // What the button's pill looks like (in its closed shadow root, which only the browser's own
-// protocol reaches): its size and background.
+// protocol reaches): its size and background, where it is in its frame, whether it is shown.
 export const PILL_STYLE = `function () {
   const p = this.querySelector ? this.querySelector(".pill") : this;
   if (!p) return null;
   const r = p.getBoundingClientRect();
   const s = getComputedStyle(p);
-  return JSON.stringify({ h: r.height, w: r.width, image: s.backgroundImage, color: s.backgroundColor });
+  const shown = !this.host || this.host.style.display === "block";
+  return JSON.stringify({ h: r.height, w: r.width, l: r.left, t: r.top, shown, image: s.backgroundImage, color: s.backgroundColor });
 }`;
 
 // The qualities' menu the button's click opens (video.js), in the same closed shadow root: null
@@ -233,7 +234,25 @@ export async function chromium(bin, profile, dl, page, ready) {
       shadowTurn = mine.catch(() => {});
       return mine;
     };
+    // The page's own document first, then its frames in other processes (a cross-origin
+    // player's frame: a target of its own, which the page's document doesn't reach).
     const inShadowNow = async (fn) => {
+      const own = await inShadowIn(fn, sessionId);
+      if (own) return own;
+      const frames = (await cdp.send("Target.getTargets")).targetInfos.filter((x) => x.type === "iframe");
+      for (const f of frames) {
+        if (!frameSessions.has(f.targetId)) {
+          const s = await cdp.send("Target.attachToTarget", { targetId: f.targetId, flatten: true }).catch(() => null);
+          if (!s) continue;
+          frameSessions.set(f.targetId, s.sessionId);
+        }
+        const got = await inShadowIn(fn, frameSessions.get(f.targetId)).catch(() => null);
+        if (got) return got;
+      }
+      return null;
+    };
+    const frameSessions = new Map(); // frame target id -> its session
+    const inShadowIn = async (fn, sessionId) => {
       const { root: doc } = await cdp.send("DOM.getDocument", { depth: -1, pierce: true }, sessionId);
       const find = (n) => {
         if (n.nodeName === "DDM-VIDEO-BUTTON") return n;
