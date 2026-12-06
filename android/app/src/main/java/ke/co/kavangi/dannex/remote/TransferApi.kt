@@ -69,8 +69,19 @@ data class ServerEvent(val name: String, val data: String = "")
 /** Not enough room on the computer: `507 {"why":"no-space","need","free"}`. */
 data class NoSpace(val need: Long, val free: Long)
 
-/** One thing the computer sent this phone: a file to save, or a link to download here. */
-data class OutboxItem(val id: String, val name: String, val size: Long, val mime: String?, val kind: String, val url: String?) {
+/**
+ * One thing the computer sent this phone: a file to save, or a link to download here; [folder]
+ * the folder it is in when a folder was sent as a folder (`Photos/2024`), kept so on the phone.
+ */
+data class OutboxItem(
+    val id: String,
+    val name: String,
+    val size: Long,
+    val mime: String?,
+    val kind: String,
+    val url: String?,
+    val folder: String? = null,
+) {
     val isLink get() = kind == "link"
 }
 
@@ -211,7 +222,7 @@ suspend fun RemoteClient.outbox(t: Target): RemoteResult<List<OutboxItem>> =
                 arr.mapNotNull { e ->
                     val o = e as? JsonObject ?: return@mapNotNull null
                     val id = o.s("id") ?: return@mapNotNull null
-                    OutboxItem(id, o.s("name") ?: id, o.n("size") ?: -1, o.s("mime"), o.s("kind") ?: "file", o.s("url"))
+                    OutboxItem(id, o.s("name") ?: id, o.n("size") ?: -1, o.s("mime"), o.s("kind") ?: "file", o.s("url"), o.s("folder")?.takeIf { it.isNotBlank() })
                 },
             )
         }

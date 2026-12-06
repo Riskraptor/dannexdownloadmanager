@@ -1274,4 +1274,287 @@
         <item quantity="one">%d file</item>
         <item quantity="other">%d files</item>
     </plurals>
+
+    <!-- 2.4: saving downloads on the phone, end to end. -->
+    <string name="action_move">Move</string>
+    <string name="action_ok">OK</string>
+    <string name="action_skip">Skip</string>
+    <!-- A computer's finished download, in its sheet on the phone: saved on this phone. -->
+    <string name="action_save_to_phone">Save to phone</string>
+    <string name="save_to_phone_started">Saving to this phone: it is in Downloads</string>
+    <string name="save_to_phone_existing">Already saving to this phone</string>
+    <!-- A download's notification, under its name: the computer it comes from. -->
+    <string name="from_computer">From %1$s</string>
+    <!-- A download's notification while its size isn't known: how much came, its speed. -->
+    <string name="notif_progress_unknown">%1$s · %2$s</string>
+    <!-- A computer sent a file that waits for Save (Settings, Computers). -->
+    <string name="notif_sent_ask">%1$s sent a file: save it?</string>
+    <!-- "Download complete": the folder it is in. -->
+    <string name="saved_in_folder">Saved in %1$s</string>
+    <string name="problem_disk_full_waiting">The phone is full. It goes on by itself once there is room.</string>
+    <string name="problem_too_big">This folder can\'t hold a file this large (memory cards often stop at 4 GB). Choose a folder on the phone.</string>
+    <!-- Add a download: the same address was already downloading. -->
+    <string name="sent_phone_existing">Already in this phone\'s downloads</string>
+    <!-- A name already taken in the download's folder (Settings, Saving, Same name: Ask). -->
+    <string name="name_taken_title">%1$s is already there</string>
+    <string name="name_taken_text">A file of that name is in %1$s.</string>
+    <string name="name_taken_keep_both">Keep both</string>
+    <string name="name_taken_replace">Replace it</string>
+    <string name="name_taken_skip">Skip this one</string>
+    <string name="name_taken_skipped">%1$s is already there: skipped</string>
+    <!-- A download's state in the list. -->
+    <string name="status_finishing">Finishing…</string>
+    <string name="status_waiting_charger">Waiting for the charger</string>
+    <string name="status_waiting_computer">Waiting for the computer</string>
+    <string name="status_waiting_roaming">Waiting: roaming</string>
+    <string name="status_waiting_schedule">Waiting for its hours</string>
+    <string name="status_waiting_space">Waiting for room on the phone</string>
+    <string name="status_waits_save">Waits for Save</string>
+    <!-- How a computer's file comes: on the same Wi-Fi, straight from it, or through the relay. -->
+    <string name="via_home">over Wi-Fi</string>
+    <string name="via_direct">direct</string>
+    <string name="via_relay">through the relay</string>
+    <!-- The player's skip buttons and double taps. -->
+    <string name="player_back_n">Back %1$d seconds</string>
+    <string name="player_forward_n">Forward %1$d seconds</string>
+    <!-- A torrent's page: its folder, and moving its files. -->
+    <string name="torrent_saved_in">Saved in</string>
+    <string name="torrent_moving">Moving its files…</string>
+    <string name="torrent_move_refused_title">Torrents need a folder on the phone</string>
+    <string name="torrent_move_refused_text">That folder is on a memory card or in another app, where torrents can\'t write piece by piece. Choose a folder on the phone\'s own storage.</string>
+    <!-- Settings 2.4: groups, search, Advanced, and every setting's words. -->
+    <string name="settings_cat_saving">Saving files</string>
+    <string name="settings_cat_downloads">Downloads</string>
+    <string name="settings_cat_network">Network and battery</string>
+    <string name="settings_cat_sharing">Clipboard and sharing</string>
+    <string name="settings_cat_notifications">Notifications</string>
+    <string name="settings_cat_data">Privacy and data</string>
+    <string name="settings_search_hint">Search settings</string>
+    <string name="settings_search_none_title">Nothing matches “%1$s”</string>
+    <string name="settings_search_none_text">Try another word, such as Wi-Fi, folder or subtitles.</string>
+    <string name="settings_open_group">Open %1$s</string>
+    <string name="action_clear_search">Clear search</string>
+    <string name="settings_advanced">Advanced</string>
+    <string name="settings_advanced_hide">Tap to hide them again</string>
+    <plurals name="settings_advanced_more">
+        <item quantity="one">%d more setting, for fine-tuning</item>
+        <item quantity="other">%d more settings, for fine-tuning</item>
+    </plurals>
+    <string name="settings_section_folders">Folders</string>
+    <string name="settings_section_by_kind">Folders by kind</string>
+    <string name="settings_section_names">Names and space</string>
+    <string name="settings_section_speed">Speed</string>
+    <string name="settings_section_when">When</string>
+    <string name="settings_section_retries">When a download fails</string>
+    <string name="settings_section_network">Network</string>
+    <string name="settings_section_battery">Battery</string>
+    <string name="settings_section_clipboard">Copied links</string>
+    <string name="settings_section_receiving">Files they send</string>
+    <string name="settings_section_connection">Reaching them</string>
+    <string name="settings_section_seeding">When a torrent is complete</string>
+    <string name="settings_section_peers">Connection</string>
+    <string name="settings_section_screen">Screen and gestures</string>
+    <string name="settings_section_playing">Playing</string>
+    <string name="settings_section_subtitles">Subtitles and sound</string>
+    <string name="settings_section_kinds">What to notify</string>
+    <string name="settings_section_alerts">Sound and buttons</string>
+    <string name="settings_section_look">Look</string>
+    <string name="settings_section_language">Language</string>
+    <string name="settings_section_history">History</string>
+    <string name="settings_section_space">Space</string>
+    <string name="settings_section_backup">Your settings</string>
+    <string name="settings_section_support">Help</string>
+    <string name="settings_sum_join">%1$s · %2$s</string>
+    <plurals name="settings_sum_connections">
+        <item quantity="one">%d connection</item>
+        <item quantity="other">%d connections</item>
+    </plurals>
+    <string name="settings_sum_at_once">%1$d at once</string>
+    <string name="settings_sum_mobile">Wi-Fi and mobile data</string>
+    <string name="settings_sum_charger">big files on the charger</string>
+    <string name="settings_sum_clipboard">Offers copied %1$s</string>
+    <string name="settings_sum_clipboard_off">Copied links not offered</string>
+    <string name="settings_sum_anywhere">from anywhere</string>
+    <string name="settings_sum_seeding">shared when complete</string>
+    <string name="settings_sum_not_seeding">not shared when complete</string>
+    <string name="settings_sum_skip">Skip %1$d s</string>
+    <string name="settings_sum_subtitles">subtitles %1$s</string>
+    <string name="settings_sum_notify">On · %1$d of %2$d kinds</string>
+    <string name="settings_sum_history_kept">Finished downloads stay listed</string>
+    <string name="settings_window_days">%1$s · %2$s</string>
+    <string name="window_days">Days</string>
+    <string name="window_overnight">Overnight: until the next morning.</string>
+    <string name="days_every">Every day</string>
+    <string name="days_weekdays">Weekdays</string>
+    <string name="days_weekend">Weekends</string>
+
+    <string name="setting_sort_by_kind">Sort by kind</string>
+    <string name="setting_sort_by_kind_summary">Videos, music, pictures and documents go to the phone\'s Movies, Music, Pictures and Documents, each in a Dannex folder</string>
+    <string name="setting_sort_by_kind_picked">Only while files go to Download/Dannex: a folder you picked keeps everything together</string>
+    <string name="setting_pictures_folder">Pictures</string>
+    <string name="setting_documents_folder">Documents</string>
+    <string name="setting_duplicates">When the name is taken</string>
+    <string name="duplicates_ask">Ask each time</string>
+    <string name="duplicates_rename">Keep both, the new one numbered</string>
+    <string name="duplicates_replace">Replace the old file</string>
+    <string name="duplicates_skip">Don\'t download it again</string>
+    <string name="setting_min_free">Keep free on the phone</string>
+    <string name="setting_min_free_none">Nothing kept free</string>
+    <string name="setting_min_free_note">Downloads wait while less than this is free where they go, so the phone never fills up. They go on by themselves once there is room.</string>
+    <string name="setting_keep_partials">Keep what failed downloads have</string>
+    <string name="setting_keep_partials_summary">Try again goes on from there. Off: the unfinished part is deleted.</string>
+    <string name="setting_connections_note">More connections are often faster; some sites allow only a few.</string>
+    <string name="setting_schedule_times">Times</string>
+    <string name="setting_limit_schedule">Slower at set times</string>
+    <string name="setting_limit_schedule_summary">A lower speed limit while you need the network yourself (work hours, video calls)</string>
+    <string name="setting_limit_times">Times</string>
+    <string name="setting_limit_at_times">Limit at those times</string>
+    <string name="setting_retry_count">Try again by itself</string>
+    <string name="setting_retry_never">Never: it stops at once</string>
+    <plurals name="setting_retry_times">
+        <item quantity="one">Once</item>
+        <item quantity="other">Up to %d times</item>
+    </plurals>
+    <string name="setting_retry_note">A download that fails (the site busy, the connection cut) is tried again by itself before it stops.</string>
+    <string name="setting_retry_wait">Wait between tries</string>
+    <string name="setting_retry_growing">Longer each time, up to a minute</string>
+    <string name="setting_roaming">While roaming</string>
+    <string name="setting_roaming_summary">Downloads go on on mobile data abroad. Off: they wait.</string>
+    <string name="setting_resume_network">Go on when the network is back</string>
+    <string name="setting_resume_network_summary">Off: a download the network stopped stays paused until you resume it</string>
+    <string name="setting_charging_big">Big files wait for the charger</string>
+    <string name="setting_charging_big_summary">Files over %1$s download only while the phone charges</string>
+    <string name="setting_big_file">Big means over</string>
+    <string name="setting_resume_reboot">Go on after a restart</string>
+    <string name="setting_resume_reboot_summary">Downloads go on after the phone restarts, without opening DDM</string>
+    <string name="setting_battery">Run in the background</string>
+    <string name="setting_battery_restricted">Android may stop downloads with the screen off. Tap to allow DDM.</string>
+    <string name="setting_battery_ok">Allowed: downloads go on with the screen off</string>
+
+    <string name="setting_clipboard">Offer copied links</string>
+    <string name="setting_clipboard_summary">Come back to DDM with a link copied and it offers to download it</string>
+    <string name="setting_clipboard_kinds">Links offered</string>
+    <string name="clip_kind_files">files</string>
+    <string name="clip_kind_videos">video pages</string>
+    <string name="clip_kind_torrents">magnet links</string>
+    <string name="clip_kind_pages">other web pages</string>
+
+    <string name="settings_no_computer">No computer paired yet</string>
+    <string name="settings_no_computer_text">Pair your computer to send it links and save the files it sends.</string>
+    <string name="setting_auto_receive">Save what computers send at once</string>
+    <string name="setting_auto_receive_summary">Off: each file waits until you tap Save</string>
+    <string name="setting_receive_ask">Ask before big files</string>
+    <string name="setting_receive_ask_never">Never: every file is saved</string>
+    <string name="setting_receive_ask_over">Files over %1$s wait for Save</string>
+    <string name="setting_receive_ask_note">A big file a computer sends waits for your Save, so mobile data and space are never spent without you.</string>
+    <string name="setting_reach_anywhere">Reach them from anywhere</string>
+    <string name="setting_reach_anywhere_summary">On mobile data or another Wi-Fi too: straight to the computer when a way can be made, through the relay otherwise, encrypted end to end. Off: only on the same network.</string>
+
+    <string name="setting_torrent_folder">Torrents\' folder</string>
+    <string name="torrent_folder_note">Torrents need a folder on the phone itself: a memory card\'s folder can\'t hold them.</string>
+    <string name="torrent_folder_no_path_title">Torrents can\'t go there</string>
+    <string name="torrent_folder_no_path_text">That folder is reached only through Android\'s picker (a memory card\'s, or another app\'s), and a torrent writes many files at once. Pick a folder on the phone itself; finished torrents can be moved anywhere.</string>
+    <string name="setting_download_limit">Download limit</string>
+    <string name="setting_seed_ratio">Stop sharing at</string>
+    <string name="setting_seed_ratio_note">How much to give back: 1× uploads as much as the torrent\'s size, then sharing stops.</string>
+    <string name="setting_seed_time">Stop sharing after</string>
+    <string name="setting_seed_mobile">Keep sharing on mobile data</string>
+    <string name="setting_seed_mobile_summary">Off: sharing pauses while the phone isn\'t on Wi-Fi</string>
+    <string name="setting_torrent_port">Listening port</string>
+    <string name="setting_port_auto">Chosen by itself</string>
+    <string name="setting_port_error">A number from 1024 to 65535, or empty to let DDM choose</string>
+    <string name="setting_port_note">Set one when your router forwards a port to this phone; others can then reach it.</string>
+    <string name="setting_encryption">Encryption</string>
+    <string name="encryption_prefer">Preferred: encrypted when the other side can</string>
+    <string name="encryption_require">Required: only encrypted connections</string>
+    <string name="encryption_off">Off</string>
+    <string name="setting_dht">Find peers without trackers</string>
+    <string name="setting_dht_summary">Needed by most magnet links (DHT)</string>
+    <string name="setting_sequential">Download in order</string>
+    <string name="setting_sequential_summary">A video plays sooner while it downloads; the whole can take longer</string>
+
+    <string name="setting_gestures">Swipes and double taps</string>
+    <string name="setting_gestures_summary">Swipe for brightness and volume, double tap to skip. Off: a tap shows the controls.</string>
+    <string name="setting_seek">Skip by</string>
+    <string name="setting_speed">Starting speed</string>
+    <string name="setting_subtitle_size">Subtitle size</string>
+    <string name="setting_subtitle_color">Subtitle colour</string>
+    <string name="color_white">White</string>
+    <string name="color_yellow">Yellow</string>
+    <string name="color_cyan">Cyan</string>
+    <string name="color_green">Green</string>
+    <string name="setting_subtitle_box">Dark box behind subtitles</string>
+    <string name="setting_subtitle_box_summary">Off: an outline round the letters</string>
+    <string name="setting_audio_language">Sound language</string>
+
+    <string name="setting_notify_progress">Progress</string>
+    <string name="setting_notify_progress_summary">Each download\'s speed and time left, with Pause and Cancel</string>
+    <string name="setting_notify_done">Download complete</string>
+    <string name="setting_notify_done_summary">With the buttons chosen below</string>
+    <string name="setting_notify_received">Files from computers</string>
+    <string name="setting_notify_received_summary">What a computer sends, and files waiting for Save</string>
+    <string name="setting_notify_failed">Problems</string>
+    <string name="setting_notify_failed_summary">A download that stopped, a phone that is full</string>
+    <string name="setting_notify_sound">Sound</string>
+    <string name="setting_notify_vibrate">Vibration</string>
+    <string name="setting_done_actions">Buttons on Download complete</string>
+    <string name="done_actions_open_share">Open and Share</string>
+    <string name="done_actions_open">Open</string>
+    <string name="done_actions_none">None</string>
+    <string name="setting_android_notifications">More in Android\'s settings</string>
+    <string name="setting_android_notifications_summary">Importance, the lock screen, each kind\'s own sound</string>
+
+    <string name="setting_accent">Accent colour</string>
+    <string name="accent_blue">Blue</string>
+    <string name="accent_amber">Amber</string>
+    <string name="accent_plum">Plum</string>
+    <string name="accent_green">Green</string>
+    <string name="accent_ember">Ember</string>
+    <string name="setting_compact">Compact lists</string>
+    <string name="setting_compact_summary">Rows a little closer together; buttons keep their size</string>
+    <string name="setting_motion">Animations</string>
+    <string name="setting_motion_note">Reduced: things fade rather than move. As the phone: Android\'s Remove animations decides.</string>
+    <string name="motion_reduced">Reduced</string>
+    <string name="motion_full">Full</string>
+    <string name="setting_language">Language</string>
+
+    <string name="setting_history">Finished downloads leave the list</string>
+    <string name="setting_history_never">Never: they stay until cleared</string>
+    <plurals name="setting_history_after">
+        <item quantity="one">After a day</item>
+        <item quantity="other">After %d days</item>
+    </plurals>
+    <string name="setting_history_note">Only the list forgets them: the files stay where they are.</string>
+    <string name="setting_clear_finished">Clear finished downloads now</string>
+    <string name="setting_clear_finished_none">None in the list</string>
+    <plurals name="setting_clear_finished_count">
+        <item quantity="one">%d in the list</item>
+        <item quantity="other">%d in the list</item>
+    </plurals>
+    <string name="setting_clear_finished_text">They leave the list; the files stay where they are.</string>
+    <string name="setting_clear_finished_done">Finished downloads cleared</string>
+    <string name="setting_caches">Temporary files</string>
+    <string name="setting_caches_none">Nothing to clear</string>
+    <string name="setting_caches_text">Old reports, copies of files whose send was removed, leftovers. Downloads, torrents and sends in progress aren\'t touched.</string>
+    <string name="setting_caches_done">%1$s cleared</string>
+    <string name="setting_export">Export settings</string>
+    <string name="setting_export_summary">Into a file, to keep or to carry to another phone (folders stay here)</string>
+    <string name="setting_import">Import settings</string>
+    <string name="setting_import_summary">From a file exported before</string>
+    <string name="settings_exported">Settings saved in the file</string>
+    <string name="settings_export_failed">The file couldn\'t be written</string>
+    <string name="settings_imported">Settings imported</string>
+    <string name="settings_import_failed">That isn\'t a Dannex settings file</string>
+    <string name="setting_reset">Reset all settings</string>
+    <string name="setting_reset_summary">Back to how DDM comes; folders and paired computers stay</string>
+    <string name="setting_reset_text">Every setting goes back to how DDM comes. Your folders, paired computers and downloads stay.</string>
+    <string name="setting_reset_done">Settings reset</string>
+    <string name="action_reset">Reset</string>
+    <string name="action_undo">Undo</string>
+    <string name="setting_report">Share a report for support</string>
+    <string name="setting_report_summary">What DDM noted lately, with web addresses, file names and keys taken out. You choose where it goes.</string>
+    <string name="report_subject">Dannex for Android %1$s: report</string>
+
+    <!-- A download or torrent swiped off the Phone list (its file stays); Undo brings it back. -->
+    <string name="swipe_removed">Removed “%1$s” from the list</string>
 </resources>

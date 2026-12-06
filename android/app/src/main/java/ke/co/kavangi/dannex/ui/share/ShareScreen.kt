@@ -136,7 +136,7 @@ fun ShareScreen(payload: Payload?, onClose: () -> Unit, openApp: (torrent: Strin
 
     val asks = ke.co.kavangi.dannex.ui.rememberPhoneAsks()
 
-    fun go(quality: VideoQuality?) {
+    fun go(quality: VideoQuality?, duplicates: ke.co.kavangi.dannex.data.Duplicates? = null) {
         if (payload == null || busy) return
         busy = true
         scope.launch {
@@ -155,7 +155,7 @@ fun ShareScreen(payload: Payload?, onClose: () -> Unit, openApp: (torrent: Strin
             }
             if (always && quality != null && quality != VideoQuality.ON_COMPUTER) g.settings.setVideoQuality(quality)
             used = quality
-            val r = if (target == ShareTarget.PHONE) sender.toPhone(payload)
+            val r = if (target == ShareTarget.PHONE) sender.toPhone(payload, duplicates = duplicates)
             else sender.toComputer(target, payload, quality = (quality ?: settings.videoQuality).wire.takeIf { it.isNotEmpty() })
             busy = false
             result = r
@@ -165,7 +165,7 @@ fun ShareScreen(payload: Payload?, onClose: () -> Unit, openApp: (torrent: Strin
                     delay(1_500)
                     onClose()
                 }
-                is Sent.Waiting -> {
+                is Sent.Waiting, is Sent.Skipped -> {
                     delay(1_500)
                     onClose()
                 }
@@ -276,6 +276,14 @@ fun ShareScreen(payload: Payload?, onClose: () -> Unit, openApp: (torrent: Strin
                             }
                         },
                     )
+                    r is Sent.NameTaken -> NameTakenChoice(r) { d ->
+                        if (d == ke.co.kavangi.dannex.data.Duplicates.SKIP) {
+                            onClose()
+                        } else {
+                            result = null
+                            go(used, d)
+                        }
+                    }
                     r != null -> {
                         SentCard(r)
                         if (r is Sent.Failed) {

@@ -8,29 +8,42 @@ import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.provider.DocumentsContract
+import android.system.ErrnoException
+import android.system.Os
+import android.system.OsConstants
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.core.net.toUri
+import ke.co.kavangi.dannex.data.DownloadEntity
 import ke.co.kavangi.dannex.data.Settings
 import ke.co.kavangi.dannex.naming.MediaKinds
 import ke.co.kavangi.dannex.naming.Naming
 import kotlinx.coroutines.suspendCancellableCoroutine
 import java.io.File
+import java.io.FileOutputStream
+import java.io.RandomAccessFile
 import kotlin.coroutines.resume
 
 /**
- * Where downloads are saved. By default the phone's Download folder, in `DDM`, as real files
- * (Android 11 and later let an app make files there without any storage permission; Android 10
- * and older ask once). The part file is `<name>.ddm.part` beside it, as on the desktop, renamed
- * when complete. A folder chosen in Settings is written to directly when it is one of the
- * phone's own folders an app may write to, otherwise each finished file is copied into it.
+ * Where downloads are saved, as real files the phone's Files and Gallery apps show:
+ *
+ * - by default in Download/Dannex, and with "Sort by kind" videos in Movies/Dannex, music in
+ *   Music/Dannex, pictures in Pictures/Dannex and documents in Documents/Dannex (Android 11 and
+ *   later let an app make files there without any storage permission; Android 10 and older ask
+ *   once). Those four folders take only their own kinds of file, so the part (`<name>.ddm.part`,
+ *   as on the desktop) is written in Download/Dannex and the finished file moved there;
+ * - in a folder picked with Android's picker: by its path when it has one DDM may write in,
+ *   otherwise straight into the picked folder's documents (a memory card's), the part renamed
+ *   when complete. Never a copy left in DDM's own folder, which goes with the app.
+ *
+ * A folder that can no longer be written to falls back to Download/Dannex, and the app says so.
  */
-class Storage(private val context: Context) : DownloadFiles {
+class Storage(private val context: Context, private val minFreeBytes: () -> Long = { 0L }) : DownloadFiles {
 
-    /** A download's folder: a path, and the chosen folder's address when the file goes there. */
-    data class Folder(val dir: File, val treeUri: String?)
+    /** A download's folders: where its part is written ([dir]), where its file goes when that is elsewhere ([dest]), or a picked folder's address. */
+    data class Folder(val dir: File, val treeUri: String?, val dest: File? = null)
 
-    /** Download/DDM, or DDM's own folder when the phone's Download folder can't be written. */
+    /** Download/Dannex, or DDM's own folder when the phone's Download folder can't be written. */
     fun defaultDir(): File {
         val public = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), FOLDER)
         if (publicWritable() && writable(public)) return public
@@ -42,12 +55,20 @@ class Storage(private val context: Context) : DownloadFiles {
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.R ||
             ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
 
-    /** The kind of file [name] is, for its folder: `video`, `music`, `apps`, or null (the rest). */
-    fun kindOf(name: String): String? = when (ke.co.kavangi.dannex.naming.MediaKinds.kind(name)) {
-        ke.co.kavangi.dannex.naming.MediaKinds.Kind.VIDEO -> "video"
-        ke.co.kavangi.dannex.naming.MediaKinds.Kind.AUDIO -> "music"
-        ke.co.kavangi.dannex.naming.MediaKinds.Kind.APP -> "apps"
-        else -> null
+    /** The kind of file [name] is, for its folder: one of [Settings.FOLDER_KINDS]. */
+    fun kindOf(name: String): String = Companion.kindOf(name)
+
+    /** The phone's own folder for [kind] (Movies/Dannex…), or null for the kinds kept in Download/Dannex. */
+    fun publicKindDir(kind: String): File? {
+        val top = when (kind) {
+            "video" -> Environment.DIRECTORY_MOVIES
+            "music" -> Environment.DIRECTORY_MUSIC
+            "pictures" -> Environment.DIRECTORY_PICTURES
+            "documents" -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) Environment.DIRECTORY_DOCUMENTS else return null
+            else -> return null
+        }
+        if (!publicWritable()) return null
+        return File(Environment.getExternalStoragePublicDirectory(top), FOLDER)
     }
 
     /** Whether DDM may still write in the chosen folder [uri] (a card removed, access taken back: no). */
@@ -61,37 +82,57 @@ class Storage(private val context: Context) : DownloadFiles {
 
     /** The chosen folders DDM can no longer write in (to say so, and offer to pick again). */
     fun lostFolders(s: Settings): List<String> =
-        (listOf(s.folderLabel to s.folderUri, s.receivedLabel to s.receivedUri) + s.kindFolders.values.map { it.second to it.first })
+        (
+            listOf(s.folderLabel to s.folderUri, s.receivedLabel to s.receivedUri, s.torrentLabel to s.torrentUri) +
+                s.kindFolders.values.map { it.second to it.first }
+            )
             .filter { (_, uri) -> uri.isNotEmpty() && !reachable(uri) }
             .map { (label, _) -> label }
 
     /**
      * The folder for a download named [name] under [s]: a file a computer sent goes to the
-     * received files' folder, others to their kind's, else the downloads' folder; one that can
-     * no longer be written to falls back to Download/Dannex (and the app says so).
+     * received files' folder, others to their kind's (picked, or the phone's own with Sort by
+     * kind), else the downloads' folder; [sub] a folder inside it (a computer's folder sent as a
+     * folder).
      */
-    fun folder(s: Settings, name: String? = null, received: Boolean = false): Folder {
-        val chosen = when {
+    fun folder(s: Settings, name: String? = null, received: Boolean = false, sub: String? = null): Folder {
+        val kind = name?.let(::kindOf)
+        val picked = when {
             received && s.receivedUri.isNotEmpty() -> s.receivedUri
-            name != null && kindOf(name)?.let { s.kindFolders[it] } != null -> s.kindFolders[kindOf(name)]!!.first
+            kind != null && s.kindFolders[kind] != null -> s.kindFolders.getValue(kind).first
             else -> s.folderUri
         }
-        return folderAt(chosen)
+        if (picked.isNotEmpty() && reachable(picked)) return folderAt(picked, sub)
+        // Download/Dannex, or the phone's own folder for the kind.
+        val base = defaultDir()
+        val kindDir = if (s.sortByKind && picked.isEmpty() && kind != null) publicKindDir(kind) else null
+        val publicBase = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), FOLDER)
+        if (kindDir == null || base != publicBase) {
+            return Folder(within(base, sub), null)
+        }
+        val dest = within(kindDir, sub)
+        // Android 10 and older (the storage permission): any file anywhere, the part beside it.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return if (writable(dest)) Folder(dest, null) else Folder(within(base, sub), null)
+        return Folder(within(base, sub), null, dest)
     }
 
-    /** The folder at [uri] (a document tree; empty: Download/Dannex). */
-    fun folderAt(uri: String): Folder {
-        if (uri.isEmpty() || !reachable(uri)) return Folder(defaultDir(), null)
+    /** The folder at [uri] (a document tree; empty: Download/Dannex), [sub] inside it. */
+    fun folderAt(uri: String, sub: String? = null): Folder {
+        if (uri.isEmpty() || !reachable(uri)) return Folder(within(defaultDir(), sub), null)
         val path = treePath(uri)
-        if (path != null && writable(path)) return Folder(path, null)
-        // A folder without a path (a memory card, a cloud app's): the work is done in DDM's own
-        // folder and the finished file copied there.
-        val work = File(context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: context.filesDir, FOLDER)
-        return Folder(work.apply { mkdirs() }, uri)
+        if (path != null && writable(within(path, sub))) return Folder(within(path, sub), null)
+        // A folder without a path DDM may write in (a memory card, a cloud app's, Movies picked
+        // by hand): the part is a document in it. The path is where its name is kept unique.
+        val tree = if (sub.isNullOrEmpty()) uri else subTree(uri, sub) ?: uri
+        return Folder(within(workDir(), sub), tree)
     }
 
-    /** Torrents need a path for every file: the chosen folder when it has one, else Download/DDM. */
-    fun torrentDir(s: Settings): File = folder(s).let { if (it.treeUri == null) it.dir else defaultDir() }
+    /** Torrents need a path for every file: their own folder, else the downloads', else Download/Dannex. */
+    fun torrentDir(s: Settings): File {
+        val picked = s.torrentUri.ifEmpty { s.folderUri }
+        val f = folderAt(picked)
+        return if (f.treeUri == null) f.dir else defaultDir()
+    }
 
     /** The path of a document tree on the phone's own storage (`primary:Download/X`), or null. */
     fun treePath(treeUri: String): File? = runCatching {
@@ -110,7 +151,71 @@ class Storage(private val context: Context) : DownloadFiles {
         ok
     }.getOrDefault(false)
 
+    private fun workDir() = File(context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: context.filesDir, FOLDER).apply { mkdirs() }
+
+    // ---- the part --------------------------------------------------------------------------
+
     override fun partFile(dir: File, name: String) = File(dir, "$name$PART")
+
+    override fun partExists(item: DownloadEntity): Boolean {
+        val uri = item.partUri
+        if (uri != null) return runCatching { DocumentsContract.isDocumentUri(context, uri.toUri()) && exists(uri.toUri()) }.getOrDefault(false)
+        return partFile(File(item.dir), item.fileName).exists()
+    }
+
+    private fun exists(doc: Uri): Boolean = runCatching {
+        context.contentResolver.query(doc, arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID), null, null, null)?.use { it.moveToFirst() } == true
+    }.getOrDefault(false)
+
+    override fun openPart(item: DownloadEntity, fresh: Boolean): Pair<DownloadEntity, DownloadFiles.Part> {
+        val tree = item.treeUri
+        if (tree == null) {
+            val f = partFile(File(item.dir).apply { mkdirs() }, item.fileName)
+            if (fresh) f.delete()
+            val raf = RandomAccessFile(f, "rw")
+            return item.copy(partUri = null) to DownloadFiles.Part(raf.channel, raf, raf.fd)
+        }
+        var doc = item.partUri?.toUri()
+        if (fresh && doc != null) {
+            runCatching { DocumentsContract.deleteDocument(context.contentResolver, doc) }
+            doc = null
+        }
+        if (doc == null || !exists(doc)) {
+            val parent = DocumentsContract.buildDocumentUriUsingTree(tree.toUri(), DocumentsContract.getTreeDocumentId(tree.toUri()))
+            doc = DocumentsContract.createDocument(context.contentResolver, parent, "application/octet-stream", item.fileName + PART)
+                ?: throw java.io.IOException("the folder took no new file")
+        }
+        val pfd = context.contentResolver.openFileDescriptor(doc, "rw") ?: throw java.io.IOException("the folder's file didn't open")
+        val out = FileOutputStream(pfd.fileDescriptor)
+        return item.copy(partUri = doc.toString()) to DownloadFiles.Part(out.channel, java.io.Closeable { out.close(); pfd.close() }, pfd.fileDescriptor)
+    }
+
+    override fun deletePart(item: DownloadEntity) {
+        item.partUri?.let { runCatching { DocumentsContract.deleteDocument(context.contentResolver, it.toUri()) } }
+        partFile(File(item.dir), item.fileName).delete()
+    }
+
+    override fun reserve(item: DownloadEntity, part: DownloadFiles.Part, size: Long, done: Long) {
+        if (size <= 0) return
+        val fd = part.fd ?: return
+        val free = runCatching { Os.fstatvfs(fd).let { it.f_bavail * it.f_frsize } }.getOrNull()
+        if (free != null && size - done + minFreeBytes() > free) throw DownloadFiles.NoRoom(false, "needs ${size - done}, $free free")
+        try {
+            Os.posix_fallocate(fd, 0, size)
+        } catch (e: ErrnoException) {
+            when (e.errno) {
+                OsConstants.ENOSPC -> throw DownloadFiles.NoRoom(false, "no space")
+                OsConstants.EFBIG -> throw DownloadFiles.NoRoom(true, "too big for the folder's format")
+                // Not offered by this disk (a memory card's, some phones' storage): the size alone.
+                else -> Unit
+            }
+        }
+        try {
+            Os.ftruncate(fd, size)
+        } catch (e: ErrnoException) {
+            if (e.errno == OsConstants.EFBIG) throw DownloadFiles.NoRoom(true, "too big for the folder's format")
+        }
+    }
 
     /**
      * A name for [name] in [dir] that no file there has (letter case aside) and no other
@@ -124,33 +229,123 @@ class Storage(private val context: Context) : DownloadFiles {
         }
     }
 
-    /**
-     * The complete [part] made the file [name] in [dir] (numbered on if that name was taken
-     * meanwhile), or copied into the chosen folder [treeUri]; told to the media index.
-     */
-    override suspend fun finish(part: File, dir: File, name: String, treeUri: String?, inUse: Set<String>): DownloadFiles.Saved {
-        val finalName = uniqueName(dir, name, inUse, own = part.name)
-        val dest = File(dir, finalName)
-        if (!part.renameTo(dest)) {
-            part.copyTo(dest, overwrite = false)
-            part.delete()
-        }
-        if (treeUri != null) {
-            copyToTree(dest, treeUri, finalName)?.let { doc ->
-                dest.delete()
-                return DownloadFiles.Saved(null, doc, finalName)
+    /** Whether a file named [name] is already where a download into [folder] ends up. */
+    fun taken(folder: Folder, name: String): Boolean {
+        val tree = folder.treeUri
+        if (tree != null) return childOf(tree, name) != null
+        return File(folder.dest ?: folder.dir, name).exists()
+    }
+
+    // ---- the finished file -------------------------------------------------------------------
+
+    override suspend fun finish(item: DownloadEntity, inUse: Set<String>): DownloadFiles.Saved {
+        val part = item.partUri
+        val tree = item.treeUri
+        if (part != null && tree != null) finishDocument(item, part.toUri(), tree)?.let { return it }
+        val work = File(item.dir)
+        val src = partFile(work, item.fileName)
+        if (tree != null && part == null) {
+            // A download from before parts were written into picked folders: copied there.
+            copyToTree(src, tree, item.fileName)?.let { doc ->
+                src.delete()
+                return DownloadFiles.Saved(null, doc, item.fileName)
             }
         }
+        val wanted = item.destDir?.let(::File) ?: work
+        val dest = place(src, wanted, item, inUse) ?: place(src, defaultDir(), item, inUse)
+            ?: throw java.io.IOException("the finished file couldn't be put in its folder")
         scan(dest)
-        return DownloadFiles.Saved(dest, contentUri(dest), finalName)
+        return DownloadFiles.Saved(dest, contentUri(dest), dest.name)
     }
+
+    /** [src] moved into [dir] under [item]'s name (replacing, or numbered on), or null when [dir] takes no file. */
+    private fun place(src: File, dir: File, item: DownloadEntity, inUse: Set<String>): File? {
+        if (!dir.exists() && !dir.mkdirs()) return null
+        val name = if (item.replace) Naming.clamp(item.fileName, Naming.MAX_NAME - PART.length) else uniqueName(dir, item.fileName, inUse, own = src.name)
+        val dest = File(dir, name)
+        if (item.replace && dest.exists() && dest != src) dest.delete()
+        if (src.renameTo(dest)) return dest
+        return runCatching {
+            src.copyTo(dest, overwrite = item.replace)
+            src.delete()
+            dest
+        }.getOrNull()
+    }
+
+    /** The part document renamed to the finished name (numbered on, or replacing the one there). */
+    private fun finishDocument(item: DownloadEntity, part: Uri, tree: String): DownloadFiles.Saved? = runCatching {
+        val r = context.contentResolver
+        var name = item.fileName
+        val existing = childOf(tree, name)
+        if (existing != null) {
+            if (item.replace) {
+                DocumentsContract.deleteDocument(r, existing)
+            } else {
+                val names = childNames(tree)
+                name = Naming.unique(name) { it in names }
+            }
+        }
+        val renamed = DocumentsContract.renameDocument(r, part, name) ?: part
+        DownloadFiles.Saved(null, renamed, name)
+    }.getOrNull()
+
+    private fun childNames(tree: String): Set<String> = runCatching {
+        val t = tree.toUri()
+        val children = DocumentsContract.buildChildDocumentsUriUsingTree(t, DocumentsContract.getTreeDocumentId(t))
+        context.contentResolver.query(children, arrayOf(DocumentsContract.Document.COLUMN_DISPLAY_NAME), null, null, null)?.use { c ->
+            buildSet { while (c.moveToNext()) add(c.getString(0).lowercase()) }
+        } ?: emptySet()
+    }.getOrDefault(emptySet())
+
+    private fun childOf(tree: String, name: String): Uri? = runCatching {
+        val t = tree.toUri()
+        val children = DocumentsContract.buildChildDocumentsUriUsingTree(t, DocumentsContract.getTreeDocumentId(t))
+        val cols = arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME)
+        context.contentResolver.query(children, cols, null, null, null)?.use { c ->
+            while (c.moveToNext()) {
+                if (c.getString(1).equals(name, ignoreCase = true)) return DocumentsContract.buildDocumentUriUsingTree(t, c.getString(0))
+            }
+            null
+        }
+    }.getOrNull()
+
+    /** The picked folder [tree]'s folder [sub] (made where missing), as a tree address of its own. */
+    private fun subTree(tree: String, sub: String): String? = runCatching {
+        val t = tree.toUri()
+        var docId = DocumentsContract.getTreeDocumentId(t)
+        for (part in sub.split('/').filter { it.isNotBlank() }) {
+            val children = DocumentsContract.buildChildDocumentsUriUsingTree(t, docId)
+            val found = context.contentResolver.query(
+                children,
+                arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME, DocumentsContract.Document.COLUMN_MIME_TYPE),
+                null, null, null,
+            )?.use { c ->
+                var id: String? = null
+                while (c.moveToNext()) if (c.getString(1) == part && c.getString(2) == DocumentsContract.Document.MIME_TYPE_DIR) id = c.getString(0)
+                id
+            }
+            docId = found ?: DocumentsContract.getDocumentId(
+                DocumentsContract.createDocument(
+                    context.contentResolver,
+                    DocumentsContract.buildDocumentUriUsingTree(t, docId),
+                    DocumentsContract.Document.MIME_TYPE_DIR,
+                    part,
+                ) ?: return null,
+            )
+        }
+        DocumentsContract.buildTreeDocumentUri(t.authority, docId).toString()
+    }.getOrNull()
 
     private fun copyToTree(file: File, treeUri: String, name: String): Uri? = runCatching {
         val tree = treeUri.toUri()
         val parent = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
         val doc = DocumentsContract.createDocument(context.contentResolver, parent, MediaKinds.mimeOf(name), name)
             ?: return null
-        context.contentResolver.openOutputStream(doc)?.use { out -> file.inputStream().use { it.copyTo(out, 1 shl 16) } }
+        val ok = context.contentResolver.openOutputStream(doc)?.use { out -> file.inputStream().use { it.copyTo(out, 1 shl 16) } } != null
+        if (!ok) {
+            DocumentsContract.deleteDocument(context.contentResolver, doc)
+            return null
+        }
         doc
     }.getOrNull()
 
@@ -169,11 +364,34 @@ class Storage(private val context: Context) : DownloadFiles {
     fun free(dir: File): Long = runCatching { (dir.takeIf { it.exists() } ?: dir.parentFile ?: dir).usableSpace }.getOrDefault(-1)
 
     companion object {
-        /** What a finished download became: its file (a path, when it has one) and its address. */
-        /** The phone's folder for DDM's files, in Download. */
+        /** The phone's folder for DDM's files, in Download (and Movies, Music, Pictures, Documents). */
         const val FOLDER = "Dannex"
 
         /** The part file's suffix, as the desktop's (`.ddm.part`). */
         const val PART = ".ddm.part"
+
+        fun kindOf(name: String): String = when (MediaKinds.kind(name)) {
+            MediaKinds.Kind.VIDEO -> "video"
+            MediaKinds.Kind.AUDIO -> "music"
+            MediaKinds.Kind.IMAGE -> "pictures"
+            MediaKinds.Kind.DOCUMENT -> "documents"
+            MediaKinds.Kind.APP -> "apps"
+            else -> "other"
+        }
+
+        /** [base]/[sub], each part of [sub] a clean name, `..` and empty parts dropped. */
+        fun within(base: File, sub: String?): File {
+            val parts = cleanSub(sub) ?: return base
+            return File(base, parts)
+        }
+
+        /** A computer's folder name (`Photos/2024`), each part cleaned as a name is; null when nothing is left. */
+        fun cleanSub(sub: String?): String? = sub?.replace('\\', '/')?.split('/')
+            ?.map { it.trim() }
+            ?.filter { it.isNotEmpty() && it != "." && it != ".." }
+            ?.map(Naming::sanitize)
+            ?.takeIf { it.isNotEmpty() }
+            ?.joinToString("/")
     }
 }
+

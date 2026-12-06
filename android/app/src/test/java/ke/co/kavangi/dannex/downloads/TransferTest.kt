@@ -45,14 +45,34 @@ class TransferTest {
     private var ranges = true
     private var slow = false
 
+    /** Room left on the fake disk (bytes); null: plenty. */
+    private var room: Long? = null
+
+    /** The fake folder can't hold a file this large (a memory card's 4 GB). */
+    private var tooBig = false
+
     /** Files kept in a temporary folder, finished by renaming the part file. */
     private val files = object : DownloadFiles {
         override fun partFile(dir: File, name: String) = File(dir, "$name.ddm.part")
+        override fun partExists(item: DownloadEntity) = partFile(File(item.dir), item.fileName).exists()
+        override fun openPart(item: DownloadEntity, fresh: Boolean): Pair<DownloadEntity, DownloadFiles.Part> {
+            val f = partFile(File(item.dir), item.fileName)
+            if (fresh) f.delete()
+            val raf = java.io.RandomAccessFile(f, "rw")
+            return item to DownloadFiles.Part(raf.channel, raf)
+        }
+        override fun deletePart(item: DownloadEntity) {
+            partFile(File(item.dir), item.fileName).delete()
+        }
+        override fun reserve(item: DownloadEntity, part: DownloadFiles.Part, size: Long, done: Long) {
+            if (tooBig) throw DownloadFiles.NoRoom(true, "EFBIG (File too large)")
+            room?.let { if (size - done > it) throw DownloadFiles.NoRoom(false, "ENOSPC (No space left on device)") }
+        }
         override fun uniqueName(dir: File, name: String, inUse: Set<String>, own: String?) = name
-        override suspend fun finish(part: File, dir: File, name: String, treeUri: String?, inUse: Set<String>): DownloadFiles.Saved {
-            val f = File(dir, name)
-            part.renameTo(f)
-            return DownloadFiles.Saved(f, Uri.fromFile(f), name)
+        override suspend fun finish(item: DownloadEntity, inUse: Set<String>): DownloadFiles.Saved {
+            val f = File(item.dir, item.fileName)
+            partFile(File(item.dir), item.fileName).renameTo(f)
+            return DownloadFiles.Saved(f, Uri.fromFile(f), item.fileName)
         }
     }
 
@@ -156,6 +176,24 @@ class TransferTest {
         assertArrayEquals(data, File(dir, done.fileName).readBytes())
         assertEquals(false, done.resumable)
         assertEquals(1, requests.size)
+    }
+
+    @Test
+    fun no_room_is_said_before_anything_is_written() = runBlocking {
+        val dir = tmp.newFolder()
+        room = 1024
+        val out = withTimeout(30_000) { transfer().run(item(dir)) } as Transfer.Outcome.Failed
+        assertEquals(Problem.DISK_FULL, out.problem)
+        // Nothing half-written was left as if it were the file.
+        assertTrue(!File(dir, "sintel-trailer.bin").exists())
+    }
+
+    @Test
+    fun a_folder_that_cannot_hold_the_size_is_said() = runBlocking {
+        val dir = tmp.newFolder()
+        tooBig = true
+        val out = withTimeout(30_000) { transfer().run(item(dir)) } as Transfer.Outcome.Failed
+        assertEquals(Problem.TOO_BIG, out.problem)
     }
 
     @Test

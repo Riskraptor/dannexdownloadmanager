@@ -1,0 +1,78 @@
+package ke.co.kavangi.dannex.downloads
+
+import ke.co.kavangi.dannex.core.NetState
+import ke.co.kavangi.dannex.core.Schedule
+import ke.co.kavangi.dannex.data.DownloadEntity
+import ke.co.kavangi.dannex.data.Settings
+import java.util.Calendar
+
+/**
+ * What a download waits for, when it can't run now: kept in its row (`error`, as `wait-…`) so
+ * the list says it in plain words, and so the right thing wakes it (the network, the charger,
+ * the schedule's hour, free space).
+ */
+enum class Hold(val code: String) {
+    NETWORK("wait-network"),
+    WIFI("wait-wifi"),
+    ROAMING("wait-roaming"),
+    COMPUTER("wait-computer"),
+    SCHEDULE("wait-schedule"),
+    CHARGER("wait-charger"),
+    SPACE("wait-space"),
+    ;
+
+    companion object {
+        fun of(code: String?) = entries.firstOrNull { it.code == code }
+    }
+}
+
+/** The phone as the rules see it at one moment. */
+data class Conditions(
+    val net: NetState,
+    val charging: Boolean,
+    val now: Calendar,
+    /** "Start now" on the schedule's banner: the schedule set aside until the list is done. */
+    val ignoreSchedule: Boolean = false,
+    /** Whether a computer's address can be reached now (its home network, a VPN, from anywhere). */
+    val computerReachable: (DownloadEntity) -> Boolean = { false },
+    /** Free bytes where a download goes (null: unknown, taken as enough). */
+    val free: (DownloadEntity) -> Long? = { null },
+)
+
+/**
+ * Whether a download may run now under the person's settings, and when not, what it waits for.
+ * A computer's file needs only to reach that computer: Wi-Fi only, the schedule and the charger
+ * are for downloads from the internet, paid by the amount.
+ */
+object Rules {
+    fun hold(item: DownloadEntity, s: Settings, c: Conditions): Hold? {
+        val n = c.net
+        if (!n.connected) return if (item.computerId != null) Hold.COMPUTER else Hold.NETWORK
+        if (item.computerId != null) {
+            if (!c.computerReachable(item)) return Hold.COMPUTER
+            return space(item, s, c)
+        }
+        if (!c.ignoreSchedule && !Schedule.allows(s, c.now)) return Hold.SCHEDULE
+        if (s.wifiOnly && !n.unmetered) return Hold.WIFI
+        if (n.roaming && !s.roaming && !n.unmetered) return Hold.ROAMING
+        if (s.chargingForBig && !c.charging && item.size > s.bigFileMb * MB) return Hold.CHARGER
+        return space(item, s, c)
+    }
+
+    /** Waiting for space only when it was stopped by a full phone, until there is room again. */
+    private fun space(item: DownloadEntity, s: Settings, c: Conditions): Hold? {
+        if (item.error != Problem.DISK_FULL.code && item.error != Hold.SPACE.code) return null
+        val free = c.free(item) ?: return null
+        val need = (if (item.size > 0) item.size - item.done else 0L) + s.minFreeMb * MB
+        return if (free < need) Hold.SPACE else null
+    }
+
+    /** Milliseconds before try [n] (1, 2, …) of a failed download: the person's wait, or 2, 4, 8… up to 60 s. */
+    fun retryDelay(s: Settings, n: Int): Long =
+        if (s.retryWaitSeconds > 0) s.retryWaitSeconds * 1000L else ke.co.kavangi.dannex.core.Backoff.after(n)
+
+    /** Whether a failure of [problem] is tried again by itself, this being try [n]. */
+    fun retries(s: Settings, problem: Problem, n: Int): Boolean = problem.retry && n <= s.retryCount
+
+    const val MB = 1024L * 1024L
+}

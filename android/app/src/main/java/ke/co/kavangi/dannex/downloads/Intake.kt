@@ -89,16 +89,29 @@ class Intake(
         added
     }
 
-    /** Computer [c]'s Send to → Phone list (a DDM without an outbox; or heard of beside it). */
+    /**
+     * Computer [c]'s Send to → Phone list (a DDM without an outbox). A file taken from it is kept
+     * in [Book.taken] too, so one removed by the person before it was saved isn't taken again
+     * while the computer still lists it (its "done" may not have reached it); forgotten once the
+     * computer stops listing it.
+     */
     suspend fun sent(c: ComputerEntity, t: Target, sent: List<SentInfo>): Int = lock.withLock {
         val computer = c.caSha256
+        val now = clock()
         val taken = book.taken(computer)
         var added = 0
         for (s in sent) {
-            if (s.id in taken || book.download(computer, s.id) != null) continue
+            if (s.id in taken) continue
+            if (book.download(computer, s.id) != null) {
+                book.take(computer, s.id, now)
+                continue
+            }
             hands.saveSent(c, t, s)
+            book.take(computer, s.id, now)
             added++
         }
+        val listed = sent.mapTo(HashSet()) { it.id }
+        for ((id, at) in taken) if (id !in listed && now - at > FORGET_AFTER_MS) book.forget(computer, id)
         added
     }
 

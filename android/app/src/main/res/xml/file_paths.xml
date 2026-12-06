@@ -4,4 +4,6 @@
     <external-path name="storage" path="." />
     <external-files-path name="own" path="." />
     <files-path name="internal" path="." />
+    <!-- A report for support (Settings → Privacy and data → Share a report), made fresh each time. -->
+    <cache-path name="reports" path="reports/" />
 </paths>

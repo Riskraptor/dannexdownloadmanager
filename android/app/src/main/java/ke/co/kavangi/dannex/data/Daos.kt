@@ -89,6 +89,17 @@ interface DownloadDao {
 
     @Query("DELETE FROM downloads WHERE state = 'DONE'")
     suspend fun clearFinished()
+
+    /** Finished downloads that finished before [before] leave the list (their files stay). */
+    @Query("DELETE FROM downloads WHERE state = 'DONE' AND finishedAt IS NOT NULL AND finishedAt < :before")
+    suspend fun clearFinishedBefore(before: Long): Int
+
+    @Query("SELECT COUNT(*) FROM downloads WHERE state = 'DONE'")
+    suspend fun finishedCount(): Int
+
+    /** A download of [url] not finished yet, or finished with its file in [dir] under [name]. */
+    @Query("SELECT * FROM downloads WHERE url = :url AND state != 'DONE' LIMIT 1")
+    suspend fun unfinished(url: String): DownloadEntity?
 }
 
 @Dao
@@ -116,6 +127,9 @@ interface TorrentDao {
 
     @Query("UPDATE torrents SET finishedAt = :at WHERE infoHash = :hash AND finishedAt IS NULL")
     suspend fun finished(hash: String, at: Long)
+
+    @Query("UPDATE torrents SET dir = :dir WHERE infoHash = :hash")
+    suspend fun setDir(hash: String, dir: String)
 
     @Query("DELETE FROM torrents WHERE infoHash = :hash")
     suspend fun delete(hash: String)

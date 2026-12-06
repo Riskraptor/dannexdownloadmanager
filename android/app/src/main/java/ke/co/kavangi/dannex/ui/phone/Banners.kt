@@ -35,6 +35,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import ke.co.kavangi.dannex.R
 import ke.co.kavangi.dannex.core.SelfUpdate
 import ke.co.kavangi.dannex.core.SystemPages
+import ke.co.kavangi.dannex.naming.ClipCatch
 import ke.co.kavangi.dannex.naming.Links
 import ke.co.kavangi.dannex.ui.ltr
 import ke.co.kavangi.dannex.ui.oneui.Card
@@ -93,8 +94,12 @@ fun rememberBanners(hasItems: Boolean): Banners {
         }
     }
     // The clipboard once the window has the focus (Android 10 and later give it only then).
-    LaunchedEffect(focused) {
-        if (focused) clip = clipboardLink(context)?.takeIf { it != ClipMemory.offered }
+    LaunchedEffect(focused, settings.clipboardCatch, settings.clipboardKinds) {
+        clip = if (focused && settings.clipboardCatch) {
+            clipboardLink(context)?.takeIf { it != ClipMemory.offered && ClipCatch.offers(settings, it) }
+        } else {
+            null
+        }
     }
 
     return Banners(
@@ -134,26 +139,15 @@ private fun clipboardLink(context: Context): String? {
     // The same clipboard as last time: not read again (Android 12 and later say each read).
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && desc.timestamp != 0L && desc.timestamp == ClipMemory.stamp) return ClipMemory.found
     val text = cm.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString() ?: return null
-    val link = Links.pick(null, text, null)?.takeIf(::worthOffering)
+    val link = Links.pick(null, text, null)?.takeIf { ClipCatch.kindOf(it) != null }
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) ClipMemory.stamp = desc.timestamp
     ClipMemory.found = link
     return link
 }
 
-/**
- * A copied link worth offering: a magnet, a file (its address ends in a file's name), or a
- * video page DDM can save (YouTube, TikTok…). An article or a search page is not offered.
- */
-internal fun worthOffering(link: String): Boolean {
-    if (Links.isMagnet(link)) return true
-    if (!Links.downloadable(link)) return false
-    if (ke.co.kavangi.dannex.naming.VideoPages.isVideoPage(link)) return true
-    val last = runCatching { java.net.URI(link).path }.getOrNull().orEmpty().substringAfterLast('/')
-    val ext = last.substringAfterLast('.', "").lowercase()
-    return ext.isNotEmpty() && ext.length <= 8 && ext.all { it.isLetterOrDigit() } && ext !in PAGES
-}
-
-private val PAGES = setOf("html", "htm", "xhtml", "php", "asp", "aspx", "jsp", "shtml", "cgi", "cfm")
+/** A copied link worth offering under [s] (Settings → Clipboard and sharing; its defaults when not given). */
+internal fun worthOffering(link: String, s: ke.co.kavangi.dannex.data.Settings = ke.co.kavangi.dannex.data.Settings()): Boolean =
+    ClipCatch.offers(s, link)
 
 /** The banners as list items, above the downloads: they come and go softly, the rows sliding. */
 fun LazyListScope.phoneBanners(b: Banners, onAdd: () -> Unit, openSettings: () -> Unit) {

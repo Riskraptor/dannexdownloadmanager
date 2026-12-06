@@ -33,8 +33,8 @@ class Graph(val context: Context) {
     val db = Db.open(context)
     val settings = SettingsStore(context, scope)
     val network = NetworkMonitor(context)
-    val notices = Notices(context).apply { createChannels() }
-    val storage = Storage(context)
+    val notices = Notices(context) { settings.flow.value }.apply { createChannels() }
+    val storage = Storage(context) { settings.flow.value.minFreeMb * ke.co.kavangi.dannex.downloads.Rules.MB }
     val client = RemoteClient()
     val vault = TokenVault()
     val discovery = Discovery(context, scope)
@@ -49,7 +49,8 @@ class Graph(val context: Context) {
         Computers(
             db.computers(), client, vault, discovery, network.state, outbox, scope,
             onSent = { c, t, sent -> downloads.receive(c, t, sent) },
-            tunnelPort = { node, known -> ke.co.kavangi.dannex.remote.Tunnel.portFor(context, node, known) },
+            // From anywhere only while Settings → Computers allows it (else the home network only).
+            tunnelPort = { node, known -> if (settings.flow.value.reachAnywhere) ke.co.kavangi.dannex.remote.Tunnel.portFor(context, node, known) else 0 },
             myNode = { ke.co.kavangi.dannex.remote.Tunnel.ensureStarted(context) },
             tunnelWay = { node -> ke.co.kavangi.dannex.remote.Tunnel.way(node) },
             onOutbox = { c, t, items -> downloads.receiveOutbox(c, t, items) },
@@ -74,7 +75,7 @@ class Graph(val context: Context) {
     val downloads: Downloads by lazy {
         Downloads(
             context, db.downloads(), db.taken(), storage, settings.flow, network.state, network.batterySaver, notices,
-            { computers }, keepAlive, scope,
+            { computers }, keepAlive, scope, network.charging,
         )
     }
 
@@ -148,6 +149,10 @@ class DdmApp : Application() {
                 g.torrents.flush()
             }
         })
+        // Sound and Vibration change the notification channels (made again under their ids).
+        g.scope.launch {
+            g.settings.flow.map { it.notifySound to it.notifyVibrate }.distinctUntilChanged().collect { g.notices.createChannels() }
+        }
         // The daily look in the background, while the person allows it.
         g.scope.launch {
             g.settings.flow.map { it.checkUpdates }.distinctUntilChanged().collect { SelfUpdate.schedule(this@DdmApp, it) }

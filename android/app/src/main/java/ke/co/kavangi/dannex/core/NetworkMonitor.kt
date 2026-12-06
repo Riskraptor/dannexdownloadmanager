@@ -18,6 +18,8 @@ data class NetState(
     val unmetered: Boolean = false,
     val cellular: Boolean = false,
     val vpn: Boolean = false,
+    /** On mobile data abroad (another operator's network). */
+    val roaming: Boolean = false,
 )
 
 /** Follows the phone's default network, and Battery Saver. */
@@ -32,6 +34,11 @@ class NetworkMonitor(context: Context) {
 
     /** Battery Saver on: downloads take one connection each. */
     val batterySaver: StateFlow<Boolean> = _saver.asStateFlow()
+
+    private val _charging = MutableStateFlow(chargingNow(context))
+
+    /** On the charger: what big files wait for when Settings asks so. */
+    val charging: StateFlow<Boolean> = _charging.asStateFlow()
 
     init {
         runCatching {
@@ -67,6 +74,22 @@ class NetworkMonitor(context: Context) {
             }
         }
         runCatching {
+            val filter = android.content.IntentFilter().apply {
+                addAction(android.content.Intent.ACTION_POWER_CONNECTED)
+                addAction(android.content.Intent.ACTION_POWER_DISCONNECTED)
+            }
+            androidx.core.content.ContextCompat.registerReceiver(
+                context,
+                object : android.content.BroadcastReceiver() {
+                    override fun onReceive(c: Context, i: android.content.Intent) {
+                        _charging.value = i.action == android.content.Intent.ACTION_POWER_CONNECTED
+                    }
+                },
+                filter,
+                androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED,
+            )
+        }
+        runCatching {
             val filter = android.content.IntentFilter(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED)
             androidx.core.content.ContextCompat.registerReceiver(
                 context,
@@ -89,6 +112,13 @@ class NetworkMonitor(context: Context) {
     }
 
     companion object {
+        /** Whether the phone is on a charger now (the battery's last word, kept by Android). */
+        fun chargingNow(context: Context): Boolean = runCatching {
+            val i = context.registerReceiver(null, android.content.IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED))
+            val plugged = i?.getIntExtra(android.os.BatteryManager.EXTRA_PLUGGED, 0) ?: 0
+            plugged != 0
+        }.getOrDefault(false)
+
         fun read(caps: NetworkCapabilities?): NetState {
             if (caps == null || !caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
                 !caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) &&
@@ -104,6 +134,9 @@ class NetworkMonitor(context: Context) {
                 unmetered = caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED) || cable,
                 cellular = caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR),
                 vpn = caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN),
+                roaming = caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) &&
+                    android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P &&
+                    !caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_ROAMING),
             )
         }
     }

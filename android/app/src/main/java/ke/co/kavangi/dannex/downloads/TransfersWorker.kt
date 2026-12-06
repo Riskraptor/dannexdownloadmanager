@@ -17,6 +17,7 @@ import androidx.work.WorkerParameters
 import ke.co.kavangi.dannex.DdmApp
 import ke.co.kavangi.dannex.core.ActiveWidget
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 
@@ -94,6 +95,40 @@ class TransfersWorker(context: Context, params: WorkerParameters) : CoroutineWor
             WorkManager.getInstance(context).enqueueUniqueWork(NAME, ExistingWorkPolicy.KEEP, request)
         }
 
+        private const val WAKE = "ddm-wake"
+        @Volatile
+        private var waitingFor: Set<Hold>? = null
+
+        /**
+         * Downloads waiting while the app is closed are woken by what they wait for: the network
+         * (Wi-Fi when only Wi-Fi is allowed, any network not roaming), the charger, room on the
+         * phone. (The schedule's hour wakes them by itself: Schedule.wakeIn.)
+         */
+        fun wakeWhenPossible(context: Context, holds: Set<Hold>, s: ke.co.kavangi.dannex.data.Settings) {
+            val wanted = holds - Hold.SCHEDULE
+            if (wanted == waitingFor) return
+            waitingFor = wanted
+            val wm = WorkManager.getInstance(context)
+            if (wanted.isEmpty()) {
+                wm.cancelUniqueWork(WAKE)
+                return
+            }
+            val c = Constraints.Builder().setRequiredNetworkType(
+                when {
+                    Hold.WIFI in wanted || (s.wifiOnly && Hold.NETWORK in wanted) -> NetworkType.UNMETERED
+                    Hold.ROAMING in wanted -> NetworkType.NOT_ROAMING
+                    else -> NetworkType.CONNECTED
+                },
+            )
+            if (Hold.CHARGER in wanted) c.setRequiresCharging(true)
+            if (Hold.SPACE in wanted) c.setRequiresStorageNotLow(true)
+            val request = OneTimeWorkRequestBuilder<WakeWorker>()
+                .setConstraints(c.build())
+                .setInitialDelay(if (Hold.SPACE in wanted) 60L else 0L, TimeUnit.SECONDS)
+                .build()
+            wm.enqueueUniqueWork(WAKE, ExistingWorkPolicy.REPLACE, request)
+        }
+
         /** Every 15 minutes or so, files the paired computers sent are looked for. */
         fun scheduleSentCheck(context: Context, on: Boolean) {
             val wm = WorkManager.getInstance(context)
@@ -118,5 +153,41 @@ class SentCheckWorker(context: Context, params: WorkerParameters) : CoroutineWor
         // The answers come on the computers' own pollers; a few seconds for them to arrive.
         delay(8_000)
         return Result.success()
+    }
+}
+
+
+/** What a waiting download waited for came back with the app closed: the queue looks again. */
+class WakeWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
+    override suspend fun doWork(): Result {
+        val g = (applicationContext as DdmApp).graph
+        g.downloads.poke()
+        delay(2_000)
+        return Result.success()
+    }
+}
+
+/**
+ * The phone restarted: downloads go on by themselves (Settings → Downloads → After a restart),
+ * or are paused until the person resumes them.
+ */
+class BootReceiver : android.content.BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: android.content.Intent) {
+        if (intent.action != android.content.Intent.ACTION_BOOT_COMPLETED) return
+        val g = (context.applicationContext as DdmApp).graph
+        val pending = goAsync()
+        g.scope.launch {
+            try {
+                val s = g.settings.current()
+                if (s.resumeAfterReboot) {
+                    g.downloads.poke()
+                    TransfersWorker.keepAlive(context, s.wifiOnly)
+                } else {
+                    g.downloads.pauseAll().join()
+                }
+            } finally {
+                pending.finish()
+            }
+        }
     }
 }

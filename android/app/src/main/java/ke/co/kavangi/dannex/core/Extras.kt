@@ -14,6 +14,7 @@ import androidx.annotation.RequiresApi
 import ke.co.kavangi.dannex.BuildConfig
 import ke.co.kavangi.dannex.MainActivity
 import ke.co.kavangi.dannex.R
+import ke.co.kavangi.dannex.downloads.paused
 import ke.co.kavangi.dannex.graph
 import ke.co.kavangi.dannex.remote.Failure
 import ke.co.kavangi.dannex.remote.RemoteJson
@@ -40,7 +41,20 @@ class ActionsReceiver : BroadcastReceiver() {
         when (intent.action) {
             PAUSE_ALL -> g.downloads.pauseAll()
             RESUME_ALL -> g.downloads.resumeAll()
-            RETRY -> g.downloads.resume(intent.getLongExtra(EXTRA_ID, 0))
+            RETRY, RESUME, SAVE -> g.downloads.resume(intent.getLongExtra(EXTRA_ID, 0))
+            PAUSE -> {
+                val id = intent.getLongExtra(EXTRA_ID, 0)
+                val pending = goAsync()
+                g.scope.launch {
+                    try {
+                        g.downloads.pause(id).join()
+                        g.db.downloads().get(id)?.let { g.notices.paused(it.id, it.fileName) }
+                    } finally {
+                        pending.finish()
+                    }
+                }
+            }
+            CANCEL -> g.downloads.remove(intent.getLongExtra(EXTRA_ID, 0), deleteFile = false)
             POST_RETRY -> {
                 val computer = intent.getStringExtra(EXTRA_COMPUTER) ?: return
                 val share = intent.getStringExtra(EXTRA_SHARE)
@@ -88,6 +102,11 @@ class ActionsReceiver : BroadcastReceiver() {
         const val RESUME_ALL = "ke.co.kavangi.dannex.RESUME_ALL"
         const val RETRY = "ke.co.kavangi.dannex.RETRY"
         const val POST_RETRY = "ke.co.kavangi.dannex.POST_RETRY"
+        /** One download's buttons: pause, go on, stop and remove it, save a file a computer sent. */
+        const val PAUSE = "ke.co.kavangi.dannex.PAUSE"
+        const val RESUME = "ke.co.kavangi.dannex.RESUME"
+        const val CANCEL = "ke.co.kavangi.dannex.CANCEL"
+        const val SAVE = "ke.co.kavangi.dannex.SAVE"
         const val EXTRA_ID = "id"
         const val EXTRA_COMPUTER = "computer"
         const val EXTRA_SHARE = "share"

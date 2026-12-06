@@ -17,26 +17,41 @@ import ke.co.kavangi.dannex.MainActivity
 import ke.co.kavangi.dannex.R
 import ke.co.kavangi.dannex.core.ActionsReceiver
 import ke.co.kavangi.dannex.core.Formats
+import ke.co.kavangi.dannex.data.DoneActions
+import ke.co.kavangi.dannex.data.NoticeKind
+import ke.co.kavangi.dannex.data.Settings
 import ke.co.kavangi.dannex.naming.MediaKinds
 
 /**
  * DDM's notifications. Each opens the app (never another app's screen), at the download it is
  * about; an app sent by a computer also offers Install, which opens Android's own installer.
  */
-class Notices(private val context: Context) {
+class Notices(internal val context: Context, private val settings: () -> Settings = { Settings() }) {
 
-    private val nm = context.getSystemService(NotificationManager::class.java)
-    private val fmt = Formats(context)
+    internal val nm = context.getSystemService(NotificationManager::class.java)
+    internal val fmt = Formats(context)
 
-    /** The notification channels (Android 8 and later; older ones have none and need none). */
+    /**
+     * The notification channels (Android 8 and later; older ones have none and need none). A
+     * channel's sound and vibration can't change once made, so Settings → Notifications' Sound
+     * and Vibration make the channels again under ids of their own ([channel]), the old ones gone.
+     */
     fun createChannels() {
-        fun ch(id: String, name: Int, desc: Int, importance: Int) =
-            NotificationChannelCompat.Builder(id, importance)
+        val s = settings()
+        val m = NotificationManagerCompat.from(context)
+        fun ch(base: String, name: Int, desc: Int, importance: Int) =
+            NotificationChannelCompat.Builder(Channels.id(base, s.notifySound, s.notifyVibrate), importance)
                 .setName(context.getString(name))
                 .setDescription(context.getString(desc))
                 .setShowBadge(importance > NotificationManagerCompat.IMPORTANCE_LOW)
+                .apply {
+                    if (base != ACTIVE) {
+                        if (!s.notifySound) setSound(null, null)
+                        setVibrationEnabled(s.notifyVibrate)
+                    }
+                }
                 .build()
-        NotificationManagerCompat.from(context).createNotificationChannelsCompat(
+        m.createNotificationChannelsCompat(
             listOf(
                 ch(ACTIVE, R.string.channel_active, R.string.channel_active_desc, NotificationManagerCompat.IMPORTANCE_LOW),
                 ch(DONE, R.string.channel_done, R.string.channel_done_desc, NotificationManagerCompat.IMPORTANCE_DEFAULT),
@@ -44,7 +59,16 @@ class Notices(private val context: Context) {
                 ch(PROBLEMS, R.string.channel_problems, R.string.channel_problems_desc, NotificationManagerCompat.IMPORTANCE_DEFAULT),
             ),
         )
+        // The other variants of each channel (made under another Sound or Vibration) go.
+        val now = listOf(DONE, SENT, PROBLEMS).map { channel(it) }.toSet()
+        for (base in listOf(DONE, SENT, PROBLEMS)) for (v in Channels.variants(base)) if (v !in now) m.deleteNotificationChannel(v)
     }
+
+    /** The id of channel [base] as Settings' Sound and Vibration have it now. */
+    fun channel(base: String): String = if (base == ACTIVE) ACTIVE else settings().let { Channels.id(base, it.notifySound, it.notifyVibrate) }
+
+    /** Whether notifications of [kind] are shown: allowed by Android and by Settings. */
+    fun shows(kind: NoticeKind): Boolean = allowed() && settings().notifies(kind)
 
     fun allowed(): Boolean =
         android.os.Build.VERSION.SDK_INT < 33 ||
@@ -102,21 +126,31 @@ class Notices(private val context: Context) {
             .build()
     }
 
-    /** A download complete: tap opens DDM at it; an app offers Install. */
-    fun done(id: Long, name: String, from: String?, uri: Uri?) {
-        if (!allowed()) return
+    /**
+     * A download complete: tap opens DDM at it; Open (an app: Install) and Share as Settings →
+     * Notifications says; [savedIn] the folder it is in.
+     */
+    fun done(id: Long, name: String, from: String?, uri: Uri?, savedIn: String? = null) {
+        progressShown -= id
+        if (!shows(if (from != null) NoticeKind.RECEIVED else NoticeKind.DONE)) {
+            nm.cancel(notificationId(id))
+            return
+        }
+        val actions = settings().doneActions
         val apk = MediaKinds.isApk(name)
-        val b = NotificationCompat.Builder(context, if (from != null) SENT else DONE)
+        // As Sound and Vibration have the channel now (the base id is gone while either is off).
+        val b = NotificationCompat.Builder(context, channel(if (from != null) SENT else DONE))
             .setSmallIcon(R.drawable.ic_stat_ddm)
             .setColor(ContextCompat.getColor(context, R.color.ddm_accent))
             .setContentTitle(
                 if (from != null) context.getString(R.string.notif_sent_done, from) else context.getString(R.string.notif_done),
             )
             .setContentText(name)
+            .setSubText(savedIn?.let { context.getString(R.string.saved_in_folder, it) })
             .setAutoCancel(true)
             .setCategory(NotificationCompat.CATEGORY_STATUS)
             .setContentIntent(openApp(id = id, request = notificationId(id)))
-        if (uri != null) {
+        if (uri != null && actions != DoneActions.NONE) {
             // Opens the file in the app Android picks for its type; an app offers to install.
             val view = Intent(Intent.ACTION_VIEW).apply {
                 setDataAndType(uri, MediaKinds.mimeOf(name))
@@ -127,16 +161,25 @@ class Notices(private val context: Context) {
                 context.getString(if (apk) R.string.action_install else R.string.action_open),
                 PendingIntent.getActivity(context, notificationId(id) + 1, view, PendingIntent.FLAG_IMMUTABLE),
             )
+            if (actions == DoneActions.OPEN_SHARE) {
+                val send = Intent(Intent.ACTION_SEND).apply {
+                    type = MediaKinds.mimeOf(name)
+                    putExtra(Intent.EXTRA_STREAM, uri)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+                val chooser = Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                b.addAction(0, context.getString(R.string.action_share), PendingIntent.getActivity(context, notificationId(id) + 3, chooser, PendingIntent.FLAG_IMMUTABLE))
+            }
         }
         nm.notify(notificationId(id), b.build())
     }
 
     /** A computer sent a file: shown at once, before it is saved. */
     fun receiving(id: Long, name: String, from: String) {
-        if (!allowed()) return
+        if (!shows(NoticeKind.RECEIVED)) return
         nm.notify(
             notificationId(id),
-            NotificationCompat.Builder(context, SENT)
+            NotificationCompat.Builder(context, channel(SENT))
                 .setSmallIcon(R.drawable.ic_stat_ddm)
                 .setColor(ContextCompat.getColor(context, R.color.ddm_accent))
                 .setContentTitle(context.getString(R.string.notif_sent_receiving, from))
@@ -148,17 +191,22 @@ class Notices(private val context: Context) {
         )
     }
 
-    fun failed(id: Long, name: String, why: String) {
-        if (!allowed()) return
+    fun failed(id: Long, name: String, why: String, retry: Boolean = true) {
+        progressShown -= id
+        if (!shows(NoticeKind.FAILED)) {
+            nm.cancel(notificationId(id))
+            return
+        }
         nm.notify(
             notificationId(id),
-            NotificationCompat.Builder(context, PROBLEMS)
+            NotificationCompat.Builder(context, channel(PROBLEMS))
                 .setSmallIcon(R.drawable.ic_stat_ddm)
                 .setColor(ContextCompat.getColor(context, R.color.ddm_accent))
                 .setContentTitle(context.getString(R.string.notif_failed, name))
                 .setContentText(why)
+                .setStyle(NotificationCompat.BigTextStyle().bigText(why))
                 .setAutoCancel(true)
-                .addAction(0, context.getString(R.string.action_try_again), ActionsReceiver.intent(context, ActionsReceiver.RETRY, id, notificationId(id) + 2))
+                .apply { if (retry) addAction(0, context.getString(R.string.action_try_again), ActionsReceiver.intent(context, ActionsReceiver.RETRY, id, notificationId(id) + 2)) }
                 .setContentIntent(openApp(id = id, request = notificationId(id)))
                 .build(),
         )
@@ -169,7 +217,7 @@ class Notices(private val context: Context) {
         if (!allowed()) return
         nm.notify(
             UPDATE_ID,
-            NotificationCompat.Builder(context, DONE)
+            NotificationCompat.Builder(context, channel(DONE))
                 .setSmallIcon(R.drawable.ic_stat_ddm)
                 .setColor(ContextCompat.getColor(context, R.color.ddm_accent))
                 .setContentTitle(context.getString(R.string.notif_update_ready, version))
@@ -187,7 +235,7 @@ class Notices(private val context: Context) {
         if (!allowed()) return
         nm.notify(
             UPDATE_ID,
-            NotificationCompat.Builder(context, DONE)
+            NotificationCompat.Builder(context, channel(DONE))
                 .setSmallIcon(R.drawable.ic_stat_ddm)
                 .setColor(ContextCompat.getColor(context, R.color.ddm_accent))
                 .setContentTitle(context.getString(R.string.notif_updated, version))
@@ -203,7 +251,7 @@ class Notices(private val context: Context) {
         if (!allowed()) return
         nm.notify(
             uploadId(id),
-            NotificationCompat.Builder(context, DONE)
+            NotificationCompat.Builder(context, channel(DONE))
                 .setSmallIcon(R.drawable.ic_stat_ddm)
                 .setColor(ContextCompat.getColor(context, R.color.ddm_accent))
                 .setContentTitle(context.getString(R.string.notif_uploading, to))
@@ -230,7 +278,7 @@ class Notices(private val context: Context) {
         }
         nm.notify(
             uploadId(id),
-            NotificationCompat.Builder(context, DONE)
+            NotificationCompat.Builder(context, channel(DONE))
                 .setSmallIcon(R.drawable.ic_stat_ddm)
                 .setColor(ContextCompat.getColor(context, R.color.ddm_accent))
                 .setContentTitle(title)
@@ -261,7 +309,7 @@ class Notices(private val context: Context) {
         if (!allowed()) return
         nm.notify(
             uploadId(id),
-            NotificationCompat.Builder(context, DONE)
+            NotificationCompat.Builder(context, channel(DONE))
                 .setSmallIcon(R.drawable.ic_stat_ddm)
                 .setColor(ContextCompat.getColor(context, R.color.ddm_accent))
                 .setContentTitle(context.getString(R.string.sent_computer, to))
@@ -274,10 +322,10 @@ class Notices(private val context: Context) {
     }
 
     fun torrentDone(hash: String, name: String) {
-        if (!allowed()) return
+        if (!shows(NoticeKind.DONE)) return
         nm.notify(
             hash.hashCode(),
-            NotificationCompat.Builder(context, DONE)
+            NotificationCompat.Builder(context, channel(DONE))
                 .setSmallIcon(R.drawable.ic_stat_ddm)
                 .setColor(ContextCompat.getColor(context, R.color.ddm_accent))
                 .setContentTitle(context.getString(R.string.notif_done))
@@ -300,7 +348,7 @@ class Notices(private val context: Context) {
         val found = texts.found(f.answer)
         val id = postId(f.link)
         val why = texts.reason(res, f)
-        val b = NotificationCompat.Builder(context, if (found) DONE else PROBLEMS)
+        val b = NotificationCompat.Builder(context, channel(if (found) DONE else PROBLEMS))
             .setSmallIcon(R.drawable.ic_stat_ddm)
             .setColor(ContextCompat.getColor(context, R.color.ddm_accent))
             .setContentTitle(texts.headline(res, f))
@@ -325,7 +373,7 @@ class Notices(private val context: Context) {
         val id = postId(link)
         nm.notify(
             id,
-            NotificationCompat.Builder(context, DONE)
+            NotificationCompat.Builder(context, channel(DONE))
                 .setSmallIcon(R.drawable.ic_stat_ddm)
                 .setColor(ContextCompat.getColor(context, R.color.ddm_accent))
                 .setContentTitle(context.getString(R.string.post_looking, name))
@@ -350,7 +398,7 @@ class Notices(private val context: Context) {
         if (!allowed()) return
         nm.notify(
             postId(link),
-            NotificationCompat.Builder(context, PROBLEMS)
+            NotificationCompat.Builder(context, channel(PROBLEMS))
                 .setSmallIcon(R.drawable.ic_stat_ddm)
                 .setColor(ContextCompat.getColor(context, R.color.ddm_accent))
                 .setContentTitle(title)
@@ -384,7 +432,13 @@ class Notices(private val context: Context) {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
 
-    fun cancel(id: Long) = nm.cancel(notificationId(id))
+    fun cancel(id: Long) {
+        progressShown -= id
+        nm.cancel(notificationId(id))
+    }
+
+    /** Downloads whose notification shows their progress now. */
+    internal val progressShown: MutableSet<Long> = java.util.Collections.newSetFromMap(java.util.concurrent.ConcurrentHashMap())
 
     companion object {
         const val ACTIVE = "active"

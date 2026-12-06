@@ -13,6 +13,8 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- Downloads go on after the phone restarts (Settings → Downloads → After a restart). -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- An app a paired computer sent: Android's own installer, the person confirming there. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- Its own updates without a question once it installed itself (Android 12 and later;
@@ -170,7 +172,16 @@
             </intent-filter>
         </receiver>
 
-        <!-- The notifications' buttons (pause all, retry). -->
+        <!-- The phone restarted: downloads go on, or wait paused, as Settings says. -->
+        <receiver
+            android:name=".downloads.BootReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- The notifications' buttons (pause all, retry; a download's pause, resume, cancel, save). -->
         <receiver
             android:name=".core.ActionsReceiver"
             android:exported="false" />
