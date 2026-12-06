@@ -29,6 +29,9 @@ url.workspace = true
 # the tree), stopped with the session's token.
 reqwest.workspace = true
 tokio-util.workspace = true
+# Each piece a web seed sends checked before it is offered (webseed.rs): one whose file changed
+# on the server is no longer offered instead of failing librqbit's check forever.
+sha1.workspace = true
 
 [dev-dependencies]
 tempfile.workspace = true

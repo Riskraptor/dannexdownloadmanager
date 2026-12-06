@@ -5,8 +5,12 @@
 //! seed, and answers each block librqbit asks for with bytes fetched from the web seed by HTTP
 //! ranges. librqbit picks the pieces, checks each piece's SHA-1, writes it and counts it under
 //! its limits, as for any peer: nothing of librqbit is changed or bypassed, and a web seed's
-//! damaged copy never reaches a finished file (its piece fails librqbit's check and is asked
-//! for again; a web seed that keeps failing is left alone for a while).
+//! damaged copy never reaches a finished file. DDM checks each piece's SHA-1 too before it
+//! offers it: a piece a web seed has otherwise (its file changed since the torrent was made, as
+//! the Internet Archive's derivative files do) is no longer offered by that web seed, instead of
+//! failing librqbit's check forever, each time ending the connection and the pieces on their
+//! way. A web seed that keeps failing is left alone for a while, and the torrent's next one (if
+//! it lists more) is asked meanwhile.
 //!
 //! What it takes: the session listening (Torrent settings → accept connections from peers, on
 //! by default; never through a proxy, where librqbit doesn't listen). A web seed on this
@@ -15,7 +19,7 @@
 //! its `url-list` (`Torrents::metadata`). Not served: BEP 17 (`httpseeds`, Hoffman-style server
 //! scripts).
 
-use std::collections::{HashMap, VecDeque};
+use std::collections::{HashMap, HashSet, VecDeque};
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
@@ -128,6 +132,8 @@ struct Layout {
     pieces: u32,
     single: bool,
     files: Vec<Span>,
+    /// Each piece's SHA-1, 20 bytes a piece.
+    hashes: Vec<u8>,
 }
 
 struct Span {
@@ -160,7 +166,17 @@ impl Layout {
             pieces: lengths.total_pieces(),
             single: info.info().files.is_none(),
             files,
+            hashes: info.info().pieces.as_ref().to_vec(),
         })
+    }
+
+    /// Whether `data` is piece `i` as the torrent has it (its SHA-1).
+    fn matches(&self, i: u32, data: &[u8]) -> bool {
+        use sha1::Digest;
+        let at = i as usize * 20;
+        self.hashes
+            .get(at..at + 20)
+            .is_some_and(|want| sha1::Sha1::digest(data).as_slice() == want)
     }
 
     /// Bytes `[from, to)` of piece `i`.
@@ -246,11 +262,11 @@ fn client(cfg: &crate::Config, local: bool) -> Option<reqwest::Client> {
     crate::http::client(cfg, local, false)
 }
 
-/// Each torrent's web seeds as last read (by info hash), and each web seed being served or
-/// left alone for a while.
+/// Each torrent's web seeds as last read (by info hash, with the torrent they were read from:
+/// one added again may list others), and each web seed being served or left alone for a while.
 #[derive(Default)]
 struct Served {
-    layouts: HashMap<[u8; 20], Option<Seeded>>,
+    layouts: HashMap<[u8; 20], (usize, Option<Seeded>)>,
     seeds: HashMap<([u8; 20], Url), Seed>,
 }
 
@@ -263,11 +279,30 @@ struct Seed {
     running: Option<(tokio::task::JoinHandle<()>, CancellationToken)>,
     /// Shared with the connection: when it may be tried again, and how long it waits next.
     state: Arc<Mutex<(Option<Instant>, Duration)>>,
+    /// The pieces fetched from it, kept from one connection to the next (`Pieces`), and those
+    /// it has otherwise than the torrent (`Pieces::lacks`).
+    pieces: Option<Arc<Pieces>>,
+}
+
+impl Seed {
+    /// Whether it is left alone for now (a failure's wait).
+    fn waiting(&self) -> bool {
+        self.state
+            .lock()
+            .unwrap()
+            .0
+            .is_some_and(|t| t > Instant::now())
+    }
+
+    fn running(&self) -> bool {
+        self.running.as_ref().is_some_and(|(t, _)| !t.is_finished())
+    }
 }
 
 impl Served {
-    /// Every downloading torrent with web seeds gets a connection to each of its first ones
-    /// that isn't served or left alone; the others (paused, finished, gone) none.
+    /// Every downloading torrent with web seeds gets a connection to [`PER_TORRENT`] of them,
+    /// the first ones not left alone for a while (one failing gives its place to the next);
+    /// the others (paused, finished, gone) none.
     fn tick(
         &mut self,
         session: &Arc<Session>,
@@ -278,51 +313,71 @@ impl Served {
     ) {
         let handles: Vec<crate::Handle> =
             session.with_torrents(|all| all.map(|(_, h)| h.clone()).collect());
-        let mut wanted = std::collections::HashSet::new();
+        let mut wanted: HashSet<([u8; 20], Url)> = HashSet::new();
+        let mut downloading: HashSet<[u8; 20]> = HashSet::new();
         for h in handles {
             let hash = h.info_hash().0;
             let stats = h.stats();
             if stats.finished || !matches!(stats.state, librqbit::TorrentStatsState::Live) {
                 continue;
             }
-            let entry = self.layouts.entry(hash).or_insert_with(|| {
-                let bytes = h.with_metadata(|m| m.torrent_bytes.clone()).ok()?;
-                let seeds = usable(&listed(&bytes), local);
-                if seeds.is_empty() {
-                    return None;
-                }
-                let layout = Layout::of(&bytes)?;
-                tracing::info!("torrents: a torrent has {} web seed(s)", seeds.len());
-                Some((Arc::new(layout), seeds))
-            });
-            let Some((layout, seeds)) = entry.clone() else {
+            downloading.insert(hash);
+            // Read again for a torrent added again (another handle): its web seeds may differ.
+            let handle = Arc::as_ptr(&h) as usize;
+            let entry = self.layouts.entry(hash).or_insert((0, None));
+            if entry.0 != handle {
+                *entry = (handle, seeded(&h, local));
+                self.seeds.retain(|(of, _), seed| {
+                    let keep = *of != hash;
+                    if !keep && let Some((_, ends)) = seed.running.take() {
+                        ends.cancel();
+                    }
+                    keep
+                });
+            }
+            let Some((layout, seeds)) = entry.1.clone() else {
                 continue;
             };
-            for url in seeds.into_iter().take(PER_TORRENT) {
-                wanted.insert((hash, url.clone()));
+            let mut serving = 0;
+            for url in seeds {
+                if serving >= PER_TORRENT {
+                    break;
+                }
                 let seed = self.seeds.entry((hash, url.clone())).or_default();
-                if seed.running.as_ref().is_some_and(|(t, _)| !t.is_finished()) {
+                if seed.running() {
+                    wanted.insert((hash, url));
+                    serving += 1;
                     continue;
                 }
-                if seed
-                    .state
-                    .lock()
-                    .unwrap()
-                    .0
-                    .is_some_and(|t| t > Instant::now())
-                {
+                if seed.waiting() {
                     continue;
                 }
-                let (layout, client, state) = (layout.clone(), client.clone(), seed.state.clone());
+                wanted.insert((hash, url.clone()));
+                serving += 1;
+                let pieces = seed
+                    .pieces
+                    .get_or_insert_with(|| {
+                        Arc::new(Pieces::new(layout.clone(), url.clone(), client.clone()))
+                    })
+                    .clone();
+                let (layout, state) = (layout.clone(), seed.state.clone());
                 let ends = stop.child_token();
                 let end = ends.clone();
                 let task = tokio::spawn(async move {
-                    let res = serve(peer, &layout, &url, &client, &end).await;
+                    let res = serve(peer, &layout, &pieces, &end).await;
                     let mut st = state.lock().unwrap();
                     match res {
-                        // librqbit ended it (the torrent finished or paused): tried again at the
-                        // next look if it still downloads.
-                        Ok(()) => *st = (None, BACKOFF_MIN),
+                        // librqbit ended it after asking for pieces (the torrent finished or
+                        // paused): tried again at the next look if it still downloads.
+                        Ok(Ended::ByPeer { asked: true }) => *st = (None, BACKOFF_MIN),
+                        // It wanted nothing of it (every piece left comes from elsewhere):
+                        // tried again later, less and less often.
+                        Ok(Ended::ByPeer { asked: false }) => {
+                            let wait = st.1.max(BACKOFF_MIN);
+                            *st = (Some(Instant::now() + wait), (wait * 2).min(BACKOFF_MAX));
+                        }
+                        // A piece it has otherwise: at once again, without that piece.
+                        Ok(Ended::Differs) => st.0 = None,
                         // Logged without the web seed's address or the torrent: DDM's log names
                         // no download.
                         Err(e) => {
@@ -338,15 +393,41 @@ impl Served {
                 seed.running = Some((task, ends));
             }
         }
-        // A torrent no longer downloading: its connections end.
+        // A web seed no longer served ends its connection; a torrent no longer downloading
+        // (paused, finished, gone) forgets its web seeds.
         self.seeds.retain(|key, seed| {
-            let keep = wanted.contains(key);
-            if !keep && let Some((_, ends)) = seed.running.take() {
+            if !wanted.contains(key)
+                && let Some((_, ends)) = seed.running.take()
+            {
                 ends.cancel();
             }
-            keep
+            downloading.contains(&key.0)
         });
+        self.layouts.retain(|hash, _| downloading.contains(hash));
     }
+}
+
+/// A torrent's layout and the web seeds DDM may ask for it (`local`: on this computer and the
+/// local network too); None without any.
+fn seeded(h: &crate::Handle, local: bool) -> Option<Seeded> {
+    let bytes = h.with_metadata(|m| m.torrent_bytes.clone()).ok()?;
+    let seeds = usable(&listed(&bytes), local);
+    if seeds.is_empty() {
+        return None;
+    }
+    let layout = Layout::of(&bytes)?;
+    tracing::info!("torrents: a torrent has {} web seed(s)", seeds.len());
+    Some((Arc::new(layout), seeds))
+}
+
+/// How a web seed's connection ended without failing.
+enum Ended {
+    /// librqbit ended it (the torrent finished or paused, or it wants nothing more of it);
+    /// `asked`: it asked for a block first.
+    ByPeer { asked: bool },
+    /// A piece the web seed has otherwise than the torrent: to connect again without offering
+    /// it (`Pieces::lacks`).
+    Differs,
 }
 
 /// The peer protocol's messages DDM reads (BEP 3).
@@ -358,15 +439,15 @@ const BITFIELD: u8 = 5;
 const PIECE: u8 = 7;
 
 /// One web seed served to one torrent: a peer connection to the session at `peer` until
-/// librqbit ends it (Ok) or the web seed fails (Err, why). Every piece is offered; each block
-/// asked for is answered from its piece, fetched whole from the web seed (`Pieces`).
+/// librqbit ends it, a piece of the web seed's differs (Ok, which) or the web seed fails (Err,
+/// why). Every piece is offered but those it has otherwise (`Pieces::lacks`); each block asked
+/// for is answered from its piece, fetched whole from the web seed (`Pieces`).
 async fn serve(
     peer: SocketAddr,
     layout: &Arc<Layout>,
-    seed: &Url,
-    client: &reqwest::Client,
+    pieces: &Arc<Pieces>,
     stop: &CancellationToken,
-) -> Result<(), String> {
+) -> Result<Ended, String> {
     let stream = tokio::time::timeout(Duration::from_secs(5), tokio::net::TcpStream::connect(peer))
         .await
         .map_err(|_| "the session didn't answer".to_owned())?
@@ -392,13 +473,8 @@ async fn serve(
     {
         return Err("the session answered for another torrent".into());
     }
-    // Every piece, and nothing wanted from it.
-    let n = usize::try_from(layout.pieces).unwrap_or(0).div_ceil(8);
-    let mut bits = vec![0xffu8; n];
-    let spare = n * 8 - layout.pieces as usize;
-    if let Some(last) = bits.last_mut() {
-        *last &= 0xffu8 << spare;
-    }
+    // Every piece but those it has otherwise, and nothing wanted from it.
+    let bits = bitfield(layout.pieces, &pieces.lacks.lock().unwrap());
     let (tx, mut out) = mpsc::channel::<Vec<u8>>(256);
     let writer_stop = stop.clone();
     let writer = tokio::spawn(async move {
@@ -424,22 +500,24 @@ async fn serve(
             }
         }
     });
-    let pieces = Arc::new(Pieces::new(layout.clone(), seed.clone(), client.clone()));
     let failed = CancellationToken::new();
+    let differs = CancellationToken::new();
     let why: Arc<Mutex<Option<String>>> = Default::default();
-    let cancelled: Arc<Mutex<std::collections::HashSet<(u32, u32)>>> = Default::default();
+    let cancelled: Arc<Mutex<HashSet<(u32, u32)>>> = Default::default();
+    let mut asked = false;
     let result = loop {
         let msg = tokio::select! {
-            () = stop.cancelled() => break Ok(()),
+            () = stop.cancelled() => break Ok(Ended::ByPeer { asked }),
             () = failed.cancelled() => {
                 break Err(why.lock().unwrap().take().unwrap_or_else(|| "failed".into()));
             }
+            () = differs.cancelled() => break Ok(Ended::Differs),
             m = read_message(&mut rd) => m,
         };
         let Some((id, body)) = (match msg {
             Ok(m) => m,
             // librqbit closed the connection.
-            Err(_) => break Ok(()),
+            Err(_) => break Ok(Ended::ByPeer { asked }),
         }) else {
             continue; // a keep-alive
         };
@@ -460,11 +538,13 @@ async fn serve(
                 {
                     break Err("the session asked for a block outside the torrent".into());
                 }
+                asked = true;
                 cancelled.lock().unwrap().remove(&(index, begin));
-                let (pieces, tx, failed, why, cancelled) = (
+                let (pieces, tx, failed, differs, why, cancelled) = (
                     pieces.clone(),
                     tx.clone(),
                     failed.clone(),
+                    differs.clone(),
                     why.clone(),
                     cancelled.clone(),
                 );
@@ -481,7 +561,8 @@ async fn serve(
                             body.extend_from_slice(block);
                             let _ = tx.send(frame(PIECE, &body)).await;
                         }
-                        Err(e) => {
+                        Err(Miss::Differs) => differs.cancel(),
+                        Err(Miss::Failed(e)) => {
                             why.lock().unwrap().get_or_insert(e);
                             failed.cancel();
                         }
@@ -499,6 +580,20 @@ async fn serve(
     };
     writer.abort();
     result
+}
+
+/// A bitfield of `pieces` pieces, every one set but those in `lacks`.
+fn bitfield(pieces: u32, lacks: &HashSet<u32>) -> Vec<u8> {
+    let n = usize::try_from(pieces).unwrap_or(0).div_ceil(8);
+    let mut bits = vec![0xffu8; n];
+    let spare = n * 8 - pieces as usize;
+    if let Some(last) = bits.last_mut() {
+        *last &= 0xffu8 << spare;
+    }
+    for i in lacks.iter().filter(|i| **i < pieces) {
+        bits[*i as usize / 8] &= !(0x80u8 >> (i % 8));
+    }
+    bits
 }
 
 /// A peer id of DDM's web seeds: `-DW0001-` and 12 random digits (never the session's own).
@@ -549,8 +644,9 @@ async fn read_message(
     Ok(Some((id, buf)))
 }
 
-/// The pieces one connection fetched from its web seed, each fetched once however many of its
-/// blocks are asked for, a few at once, the latest kept (`CACHE_BYTES`).
+/// The pieces fetched from one web seed for one torrent, each fetched once however many of its
+/// blocks are asked for, a few at once, the latest kept (`CACHE_BYTES`) from one connection to
+/// the next; and those it has otherwise than the torrent.
 struct Pieces {
     layout: Arc<Layout>,
     seed: Url,
@@ -558,10 +654,22 @@ struct Pieces {
     fetching: Semaphore,
     /// Each piece asked for (fetched or being fetched), and their order, oldest first.
     kept: Mutex<(HashMap<u32, Fetched>, VecDeque<u32>)>,
+    /// The pieces whose bytes on the web seed aren't the torrent's (their SHA-1 differs): no
+    /// longer offered.
+    lacks: Mutex<HashSet<u32>>,
+}
+
+/// Why a piece can't be had from a web seed.
+#[derive(Clone, Debug, PartialEq)]
+enum Miss {
+    /// The web seed failed (why).
+    Failed(String),
+    /// Its bytes there aren't the torrent's.
+    Differs,
 }
 
 /// A piece's bytes once fetched (or why not), shared by the blocks asked of it.
-type Fetched = Arc<OnceCell<Result<Arc<Vec<u8>>, String>>>;
+type Fetched = Arc<OnceCell<Result<Arc<Vec<u8>>, Miss>>>;
 
 /// A web seed's failure in words, without its address: DDM's log names no download (a crash
 /// report carries the log's end).
@@ -580,11 +688,14 @@ impl Pieces {
             client,
             fetching: Semaphore::new(at_once),
             kept: Default::default(),
+            lacks: Default::default(),
         }
     }
 
-    /// Piece `i`'s bytes, fetched once.
-    async fn get(&self, i: u32) -> Result<Arc<Vec<u8>>, String> {
+    /// Piece `i`'s bytes, fetched once and checked against the torrent's SHA-1. One the web
+    /// seed has otherwise joins `lacks` (logged once for each); a failure isn't kept (the next
+    /// connection asks again).
+    async fn get(&self, i: u32) -> Result<Arc<Vec<u8>>, Miss> {
         let cell = {
             let mut kept = self.kept.lock().unwrap();
             let (map, order) = &mut *kept;
@@ -602,16 +713,43 @@ impl Pieces {
             }
             cell
         };
-        cell.get_or_init(|| async {
-            let _slot = self
-                .fetching
-                .acquire()
-                .await
-                .map_err(|_| "stopped".to_owned())?;
-            self.fetch(i).await.map(Arc::new)
-        })
-        .await
-        .clone()
+        let got = cell
+            .get_or_init(|| async {
+                let _slot = self
+                    .fetching
+                    .acquire()
+                    .await
+                    .map_err(|_| Miss::Failed("stopped".to_owned()))?;
+                let data = Arc::new(self.fetch(i).await.map_err(Miss::Failed)?);
+                let (layout, bytes) = (self.layout.clone(), data.clone());
+                let good = tokio::task::spawn_blocking(move || layout.matches(i, &bytes))
+                    .await
+                    .unwrap_or(false);
+                if good { Ok(data) } else { Err(Miss::Differs) }
+            })
+            .await
+            .clone();
+        match &got {
+            Err(Miss::Differs) => {
+                let mut lacks = self.lacks.lock().unwrap();
+                if lacks.insert(i) {
+                    tracing::info!(
+                        "torrents: a web seed has a piece otherwise than the torrent (its file \
+                         changed since); {} such piece(s) left to the other peers",
+                        lacks.len()
+                    );
+                }
+            }
+            Err(Miss::Failed(_)) => {
+                let mut kept = self.kept.lock().unwrap();
+                if kept.0.get(&i).is_some_and(|c| Arc::ptr_eq(c, &cell)) {
+                    kept.0.remove(&i);
+                    kept.1.retain(|p| *p != i);
+                }
+            }
+            Ok(_) => {}
+        }
+        got
     }
 
     /// Piece `i` from the web seed: one range request for each file it touches; a padding
@@ -773,6 +911,7 @@ mod tests {
             pieces: 2,
             single,
             files: Vec::new(),
+            hashes: Vec::new(),
         };
         let span = |path: &[&str]| Span {
             offset: 0,
@@ -810,6 +949,15 @@ mod tests {
                 .as_str(),
             "https://m.example/pub/set/c.bin"
         );
+    }
+
+    #[test]
+    fn pieces_a_web_seed_has_otherwise_are_not_offered() {
+        let none = HashSet::new();
+        assert_eq!(bitfield(10, &none), [0xff, 0b1100_0000]);
+        let lacks: HashSet<u32> = [0, 9, 3, 99].into_iter().collect();
+        assert_eq!(bitfield(10, &lacks), [0b0110_1111, 0b1000_0000]);
+        assert!(bitfield(0, &lacks).is_empty());
     }
 
     #[test]
