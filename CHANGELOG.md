@@ -3,6 +3,23 @@
 Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 `.github/workflows/release.yml`).
 
+## [Unreleased]
+
+### Video streams
+
+- **Streams the browser plays by itself are caught as streams:** a video whose playlist the
+  browser's own player plays, at an address with no `.m3u8` and served as a plain file, was
+  offered as a file (**TS**) and downloaded as a few KB of text that never finished. DDM's button
+  now sends it as the stream it is: its length shown, its pieces downloaded at once, named after
+  the page's title.
+- **A stream's address added as a file becomes a video:** an address that answers with a video
+  stream's playlist (from Add URL, the clipboard or the browser) is downloaded as the video,
+  in its best quality, instead of saving the playlist.
+- **Checked on our own test players:** every kind of web player (a file, HLS, HLS live, locked
+  with a key, fMP4, DASH, players in frames and in hidden parts of a page, a service worker,
+  addresses with no extension), each page's video on another site, in Chrome, Brave and
+  Firefox. See [Players checked](docs/players-checked.md).
+
 ## [2.3.0] - 2026-12-05
 
 ### eD2k links

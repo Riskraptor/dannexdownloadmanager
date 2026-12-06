@@ -295,6 +295,17 @@ The first release.
 - ✅ 86 languages, right to left, keyboard and screen readers, day and dark mode, a portable
   version, a phone remote and a server mode
 
+## Next version
+
+### Done
+
+- ✅ Streams the browser's own player plays, at addresses with no `.m3u8` served as plain files,
+  caught and downloaded as streams (they were offered as a **TS** file that never finished)
+- ✅ An address that answers with a video stream's playlist, added as a file, downloaded as the
+  video
+- ✅ Every kind of web player checked on DDM's own test server in Chrome, Brave and Firefox, an
+  automated test ([Players checked](docs/players-checked.md))
+
 ## Being worked on
 
 These ship in a later version, when they're ready.
