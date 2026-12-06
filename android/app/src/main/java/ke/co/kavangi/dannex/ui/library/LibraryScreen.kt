@@ -57,6 +57,7 @@ import ke.co.kavangi.dannex.ui.rememberFormats
 import ke.co.kavangi.dannex.ui.rememberGraph
 import ke.co.kavangi.dannex.ui.theme.Ddm
 import java.io.File
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 private data class Playable(val key: String, val title: String, val name: String, val summary: String, val play: () -> Unit)
@@ -113,6 +114,14 @@ fun LibraryScreen(openTorrent: (String) -> Unit) {
     val phoneTitle = stringResource(R.string.library_phone)
     val torrentsTitle = stringResource(R.string.library_torrents)
     val computersTitle = stringResource(R.string.library_computers)
+    // Pulled down: the computers asked for their files now, the circle shown until each answered.
+    ke.co.kavangi.dannex.ui.oneui.Refreshable(onRefresh = {
+        val asked = System.currentTimeMillis()
+        g.computers.refresh()
+        kotlinx.coroutines.withTimeoutOrNull(4_000) {
+            g.computers.states.first { m -> m.values.all { it.updatedAt >= asked } }
+        }
+    }) {
     LargeTitleScreen(
         title = stringResource(R.string.player_title),
         subtitle = stringResource(R.string.player_subtitle),
@@ -164,6 +173,7 @@ fun LibraryScreen(openTorrent: (String) -> Unit) {
         } else if (phone.isEmpty() && fromTorrents.isEmpty() && fromComputers.isEmpty() && continuing.isEmpty()) {
             item(key = "empty") { EmptyState(stringResource(R.string.library_empty_title), stringResource(R.string.library_empty_text), scene = ke.co.kavangi.dannex.ui.oneui.Scene.PLAY) }
         }
+    }
     }
 }
 
