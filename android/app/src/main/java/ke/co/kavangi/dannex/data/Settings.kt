@@ -89,8 +89,11 @@ data class Settings(
     /** A folder chosen in Settings (a document tree's address); empty: Download/Dannex. */
     val folderUri: String = "",
     val folderLabel: String = "",
-    /** Videos, music, pictures and documents go to the phone's Movies, Music, Pictures and Documents (in Dannex). */
-    val sortByKind: Boolean = true,
+    /**
+     * Videos, music, pictures and documents go to the phone's Movies, Music, Pictures and Documents (in Dannex).
+     * Off by default: files go to Download/Dannex as in 2.3, so an updated phone saves where it did.
+     */
+    val sortByKind: Boolean = false,
     /** Folders per kind of file (`video`, `music`, `pictures`, `documents`, `apps`, `other`): address and name. */
     val kindFolders: Map<String, Pair<String, String>> = emptyMap(),
     /** Ask where to save each download added on the phone. */

@@ -31,7 +31,7 @@ import org.robolectric.annotation.Config
 class SettingsStoreTest {
     /** Every field away from its default. */
     private val changed = Settings(
-        folderUri = "content://tree/primary%3ADDM", folderLabel = "DDM", sortByKind = false,
+        folderUri = "content://tree/primary%3ADDM", folderLabel = "DDM", sortByKind = true,
         kindFolders = mapOf("video" to ("content://tree/v" to "Films"), "music" to ("content://tree/m" to "Songs")),
         askFolder = true, duplicates = Duplicates.ASK, minFreeMb = 1000, keepPartials = false,
         connections = 12, filesAtOnce = 5, speedLimit = 2048,
@@ -164,6 +164,9 @@ class SettingsStoreTest {
         assertEquals(expected, s)
         // A schedule from 2.3 had no days: it holds every day, as it did.
         assertEquals(Days.ALL, s.scheduleDays)
+        // Files keep going where 2.3 put them: not sorted into the phone's folders by kind.
+        assertEquals(false, s.sortByKind)
+        assertEquals(false, SettingsStore.read(mutablePreferencesOf(booleanPreferencesKey("wifi_only") to true)).sortByKind)
         // Written back by 2.4, 2.3's keys keep their values and encodings.
         val p = mutablePreferencesOf().apply { SettingsStore.write(this, s) }
         old.asMap().forEach { (k, v) -> assertEquals("key ${k.name}", v, p.asMap()[k]) }
