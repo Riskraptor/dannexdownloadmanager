@@ -44,6 +44,9 @@ pub struct Config {
     /// session to the adapter. UPnP and local peer discovery are off then: they speak to the
     /// local network, not through the adapter.
     pub bind: Option<Bind>,
+    /// The Internet Archive's address (`archive`): its items get its web seed and trackers.
+    /// None: archive.org; tests name a server on this computer.
+    pub archive: Option<url::Url>,
 }
 
 /// How a session is held to the chosen network adapter (`Config::bind`).
@@ -86,6 +89,7 @@ impl Config {
             offline: false,
             dht_bootstrap: None,
             bind: None,
+            archive: None,
         }
     }
 }

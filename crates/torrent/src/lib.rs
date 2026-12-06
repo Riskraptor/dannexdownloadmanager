@@ -22,6 +22,7 @@ use librqbit::{
     PeerConnectionOptions, Session, SessionOptions, SessionPersistenceConfig, TorrentStatsState,
 };
 
+pub mod archive;
 pub mod blocklist;
 mod config;
 mod error;

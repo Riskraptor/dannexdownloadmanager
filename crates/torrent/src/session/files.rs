@@ -20,6 +20,10 @@ impl Torrents {
             .map_err(|_| TorrentError::NotATorrent)?
             .info_hash
             .as_string();
+        // An Internet Archive item gets the Archive's web seed and trackers (a magnet's added
+        // before DDM knew them, `archive`).
+        let known = archive::with_known(torrent, &self.archive);
+        let torrent = known.as_deref().unwrap_or(torrent);
         let torrent =
             trackers::filter_torrent(torrent, self.proxied).unwrap_or_else(|| torrent.to_vec());
         // Its storage opens only these files (`parking`).

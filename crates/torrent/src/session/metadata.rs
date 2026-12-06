@@ -30,7 +30,7 @@ impl Torrents {
             let _ = lookup.dht.set(d.clone());
         }
         // A magnet link, or a .torrent's bytes.
-        let add: Result<String, _> = match src {
+        let mut add: Result<String, _> = match src {
             // librqbit fetches v1 torrents only: a v2-only link is refused at once, not after
             // minutes of asking.
             Source::Magnet(m) if crate::magnet::v2_only(m) => return Err(TorrentError::V2Only),
@@ -99,6 +99,18 @@ impl Torrents {
             if res.is_ok() || t0.elapsed() + Duration::from_secs(1) >= wait {
                 break res;
             }
+            // No peer sent the file list in the first round (a peer that answered may not have
+            // it either): a bare link to an Internet Archive item gets it from the Archive's own
+            // torrent (`archive::by_name`), only when it is the same torrent.
+            if round == 0
+                && let (Source::Magnet(m), Ok(_)) = (src, &add)
+                && let Some(own) =
+                    crate::archive::by_name(m, self.http.as_ref(), &self.archive, self.local).await
+            {
+                add = Err(trackers::filter_torrent(&own, self.proxied).unwrap_or(own));
+                round += 1;
+                continue;
+            }
             round += 1;
             tracing::info!(
                 "torrents: no file list yet after {:.0} s, asking the peers again (round {})",
@@ -163,6 +175,15 @@ impl Torrents {
                 }
             }
             selected = crate::magnet::selected(m, files.len());
+        }
+        // An Internet Archive item: the Archive's web seed and trackers, which a magnet's
+        // metadata never names (`archive`).
+        if !r.info.info().private
+            && let Some(with) =
+                crate::archive::with_own(&torrent, self.http.as_ref(), &self.archive, self.local)
+                    .await
+        {
+            torrent = with;
         }
         Ok(Meta {
             name: r
