@@ -32,6 +32,8 @@ A `.torrent` file fetched from a web address goes through the same checks as one
 
 A torrent's **web seeds** (web servers that have its files) follow the same rule: DDM asks only `http` and `https` servers on the internet, never one on your computer or your local network, nor one a server redirects it to there. They see your IP address, as any web server you download from does, and each piece they send is checked against the torrent's fingerprint like a peer's. They aren't used through a proxy.
 
+For an Internet Archive item, DDM fetches the item's own torrent from archive.org over HTTPS (at most 10 MB, within 6 seconds) and uses it only when it is exactly the torrent you added (the same fingerprint): archive.org learns the item's name, as it does from its web seed. A plain magnet link whose file list no peer sends sends its name there too, but only when that name can be an Archive item's.
+
 ## Blocking addresses
 
 **Block the addresses in this list** takes the address of a public IP blocklist, in the P2P (PeerGuardian) or eMule `.dat` format, plain or gzipped. DDM downloads it with its own downloader (your Proxy / Socks settings apply), checks it, and fetches it again every 7 days. Peers in it are refused. A list DDM can't read is left out, and the last good one stays. The engine reads the list when it starts.

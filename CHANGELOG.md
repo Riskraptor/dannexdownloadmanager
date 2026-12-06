@@ -3,6 +3,22 @@
 Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 `.github/workflows/release.yml`).
 
+## [Unreleased]
+
+### Torrents
+
+- **Internet Archive torrents download from a plain magnet link:** a magnet link with only a hash
+  and a name (as torrent search gives it) to an Internet Archive item now gets the Archive's own
+  web seed and trackers, and its file list from the Archive when no peer sends it. Such a torrent
+  sat at 0 bytes before. Torrents already in the list get them at DDM's next start.
+- **A file that changed on a web seed no longer holds a torrent up:** DDM checks each piece a web
+  seed sends and stops asking it for pieces it has otherwise (the Internet Archive updates some of
+  its files after making a torrent), instead of asking for them again and again; the rest of the
+  torrent comes at full speed. A web seed that fails gives its place to the torrent's next one.
+- **Transfer rate shows the bytes arriving:** a torrent's speed is what comes from its peers and
+  web seeds, not how fast checked pieces add up, so it no longer reads 0 while a big torrent's
+  first pieces arrive, nor jumps as each one is checked. Downloaded still counts checked pieces.
+
 ## [2.3.0] - 2026-12-05
 
 ### eD2k links

@@ -6,6 +6,15 @@ changes are in [CHANGELOG.md](CHANGELOG.md). Ideas and bug reports are welcome i
 
 ✅ done · 🔄 being built · 📋 planned · 🔍 looking into it
 
+## Dannex 2.4.0
+
+### Done
+
+- ✅ Internet Archive torrents from a plain magnet link (hash and name only): the Archive's web
+  seed and trackers, and its file list from the Archive when no peer sends it; a web seed's
+  changed file no longer asked for again and again; a torrent's Transfer rate is the bytes
+  arriving
+
 ## Dannex 2.3.0
 
 ### Done
