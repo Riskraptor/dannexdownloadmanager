@@ -24,7 +24,7 @@ fn mixed() -> Post {
     }
 }
 
-/// Several chosen: a folder named after the post, each named after it with its place, a video
+/// Several chosen: a folder named after the post, each named after it with its place ("-2"), a video
 /// in the quality's type and category, a photo and a sound by their types.
 #[test]
 fn a_posts_items_are_added_into_its_folder_each_named_after_it() {
@@ -46,9 +46,9 @@ fn a_posts_items_are_added_into_its_folder_each_named_after_it() {
     assert_eq!(
         names,
         [
-            "Night Sky - Moon (1 of 3).jpg",
-            "Night Sky - Moon (2 of 3).mp4",
-            "Night Sky - Moon (3 of 3).mp3"
+            "Night Sky - Moon-1.jpg",
+            "Night Sky - Moon-2.mp4",
+            "Night Sky - Moon-3.mp3"
         ]
     );
     assert_eq!(add.items[0].category, Category::of("a.jpg"));
@@ -74,7 +74,7 @@ fn one_chosen_goes_into_save_to_itself() {
     );
     assert_eq!(add.folder, Path::new("D:/Downloads"));
     assert_eq!(add.items.len(), 1);
-    assert_eq!(add.items[0].name, "Night Sky - Moon (2 of 3).mp3");
+    assert_eq!(add.items[0].name, "Night Sky - Moon-2.mp3");
     assert!(!add.start_now);
 }
 
