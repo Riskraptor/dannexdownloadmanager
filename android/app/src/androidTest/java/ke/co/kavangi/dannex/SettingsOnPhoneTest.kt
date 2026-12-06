@@ -49,11 +49,13 @@ class SettingsOnPhoneTest {
     private val nav = SettingsNav(openPair = {}, openComputer = {}, openAbout = {}, openLicenses = {}, openCat = {})
 
     @Before
-    fun keep() = runBlocking { before = g.settings.current() }
+    fun keep() {
+        before = runBlocking { g.settings.current() }
+    }
 
     @After
-    fun restore() = runBlocking {
-        g.settings.replace(before)
+    fun restore() {
+        runBlocking { g.settings.replace(before) }
         folder.deleteRecursively()
     }
 
