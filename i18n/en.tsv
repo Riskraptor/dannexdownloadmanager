@@ -6221,6 +6221,12 @@
 #. text in the Scheduler window
 #. tooltip on the Scheduler's "Wake the computer to run this queue"
 	The computer is woken a minute before the start time and kept awake while the queue runs. Dannex Download Manager has to be running (it can wait in the notification area).	The computer is woken a minute before the start time and kept awake while the queue runs. Dannex Download Manager has to be running (it can wait in the notification area).
+#. text in crashui.rs
+#. crash report window: DDM stopped or failed because the computer was out of memory
+	The computer was out of memory, so DDM couldn't get the memory it needed. Most likely not a bug in DDM; closing other programs helps. A report was saved; nothing is sent by itself: Send opens the report form in your browser, filled in, for you to check.	The computer was out of memory, so DDM couldn't get the memory it needed. Most likely not a bug in DDM; closing other programs helps. A report was saved; nothing is sent by itself: Send opens the report form in your browser, filled in, for you to check.
+#. text in crashui.rs
+#. crash report window: DDM froze because the computer was short of memory (it kept moving memory to the disk and back)
+	The computer was short of memory: it kept moving programs' memory to the disk and back, and DDM waited on that. Most likely not a bug in DDM; closing other programs helps. A report was saved; nothing is sent by itself: Send opens the report form in your browser, filled in, for you to check.	The computer was short of memory: it kept moving programs' memory to the disk and back, and DDM waited on that. Most likely not a bug in DDM; closing other programs helps. A report was saved; nothing is sent by itself: Send opens the report form in your browser, filled in, for you to check.
 #. text in the Scheduler window
 #. the Scheduler, under "Wake the computer to run this queue": when it will happen; {date} = e.g. 06/11/2026, {time} = e.g. 22:59:00
 #. {time} = a time of day (keep the braces as they are)

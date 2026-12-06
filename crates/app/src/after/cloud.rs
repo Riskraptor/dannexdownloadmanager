@@ -201,7 +201,7 @@ impl Finder {
         if looked.is_none_or(|t| t.elapsed() > std::time::Duration::from_secs(30)) {
             *looked = Some(std::time::Instant::now());
             let slot = self.found.clone();
-            std::thread::spawn(move || {
+            crate::launch::spawn("cloud-places", move || {
                 let found = find(&Env::system());
                 *slot.lock().unwrap() = found;
             });

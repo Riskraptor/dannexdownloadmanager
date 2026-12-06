@@ -149,7 +149,7 @@ impl GalleryDialog {
             } else if self.looking.is_none() {
                 let slot = Arc::new(Mutex::new(None));
                 let (out, ctx) = (slot.clone(), ui.ctx().clone());
-                std::thread::spawn(move || {
+                crate::launch::spawn("gallery-tool", move || {
                     *out.lock().unwrap() = Some(tool());
                     ctx.request_repaint();
                 });
@@ -182,7 +182,7 @@ impl GalleryDialog {
         {
             let slot: Slot<bool> = Arc::new(Mutex::new(None));
             let (out, tool, url, ctx) = (slot.clone(), t.clone(), page.clone(), ui.ctx().clone());
-            std::thread::spawn(move || {
+            crate::launch::spawn("gallery-check", move || {
                 let res = mdm_tools::gallery::handles(&tool, &url)
                     .map_err(|e| mdm_tools::words::own(&e.to_string()).into_owned());
                 *out.lock().unwrap() = Some(res);

@@ -171,7 +171,7 @@ impl App {
     fn phones_pick(&self, device: String, folder: bool) {
         let slot = self.phones.view.picked.clone();
         let wake = self.ui_ctx.clone();
-        std::thread::spawn(move || {
+        crate::launch::spawn("phone-pick", move || {
             let paths = if crate::offscreen() {
                 std::env::var("MDM_TEST_SEND_FILES")
                     .unwrap_or_default()

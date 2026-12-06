@@ -554,7 +554,7 @@ pub(super) fn dns_dialog(ui: &mut Ui, o: Pos2, e: &mut DnsEdit) -> Outcome<()> {
         let (c, ctx) = (c.clone(), ui.ctx().clone());
         // Through the network adapter downloads use (#35).
         let route = crate::settings::own_route();
-        std::thread::spawn(move || {
+        crate::launch::spawn("connection-test", move || {
             let result = tokio::runtime::Builder::new_current_thread()
                 .enable_all()
                 .build()

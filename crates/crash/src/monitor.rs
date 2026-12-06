@@ -7,7 +7,12 @@ use std::sync::Mutex;
 use std::sync::atomic::AtomicBool;
 use std::sync::mpsc::Sender;
 
-use crate::protocol::{Kind, Notes};
+use crate::protocol::{Kind, Memory, Notes};
+
+/// What the system's memory is now, and the app's share of it (the system calls live in the
+/// app's win32.rs and unix.rs). The monitor asks it when a dump is asked for and when the app
+/// ends without a word: a crashed or aborted app can't say it itself.
+pub type MemoryProbe = Box<dyn Fn() -> Option<Memory> + Send + Sync>;
 
 /// What the monitor saw, for the report window.
 #[derive(Debug)]
@@ -55,6 +60,7 @@ struct Handler {
     dir: PathBuf,
     notes: Mutex<Notes>,
     events: Mutex<Sender<Event>>,
+    memory: MemoryProbe,
 }
 
 impl Handler {
@@ -67,10 +73,19 @@ impl Handler {
     fn notes(&self) -> Notes {
         self.notes.lock().map(|n| n.clone()).unwrap_or_default()
     }
+
+    /// The system's memory noted now (the moment a dump is asked for, or the app ended).
+    fn note_memory(&self) {
+        let now = (self.memory)();
+        if let Ok(mut n) = self.notes.lock() {
+            n.memory = now;
+        }
+    }
 }
 
 impl minidumper::ServerHandler for Handler {
     fn create_minidump_file(&self) -> Result<(std::fs::File, PathBuf), std::io::Error> {
+        self.note_memory();
         std::fs::create_dir_all(&self.dir)?;
         let kind = self.notes().dump_kind();
         let path = self.dir.join(format!("{}.dmp", stem(kind)));
@@ -130,6 +145,9 @@ impl minidumper::ServerHandler for Handler {
 
     fn on_client_disconnected(&self, num_clients: usize) -> minidumper::LoopAction {
         if num_clients == 0 {
+            if !self.notes().clean {
+                self.note_memory();
+            }
             let notes = self.notes();
             self.send(Event::Gone {
                 clean: notes.clean,
@@ -142,9 +160,14 @@ impl minidumper::ServerHandler for Handler {
     }
 }
 
-/// Serve the app's socket until it disconnects, sending what happens to `events`. Blocks: run it
-/// on a thread of its own.
-pub fn serve(socket: &Path, data: &Path, events: Sender<Event>) -> Result<(), String> {
+/// Serve the app's socket until it disconnects, sending what happens to `events`, the system's
+/// memory from `memory` noted with each. Blocks: run it on a thread of its own.
+pub fn serve(
+    socket: &Path,
+    data: &Path,
+    events: Sender<Event>,
+    memory: MemoryProbe,
+) -> Result<(), String> {
     // A socket file left by an earlier run of the same pid would refuse the new one.
     let _ = std::fs::remove_file(socket);
     let mut server = minidumper::Server::with_name(minidumper::SocketName::Path(socket))
@@ -153,6 +176,7 @@ pub fn serve(socket: &Path, data: &Path, events: Sender<Event>) -> Result<(), St
         dir: crashes_dir(data),
         notes: Mutex::new(Notes::default()),
         events: Mutex::new(events),
+        memory,
     };
     let shutdown = AtomicBool::new(false);
     let result = server

@@ -138,7 +138,7 @@ pub(super) fn refresh_once(rt: &tokio::runtime::Handle) {
     rt.spawn(async move {
         let look = dir.clone();
         // DDM's own, and still wanted (Options: kept up to date).
-        let own = tokio::task::spawn_blocking(move || {
+        let own = crate::launch::blocking_here(move || {
             mdm_tools::mpv::refreshable(&look) && mdm_tools::mpv::wanted(&look)
         })
         .await

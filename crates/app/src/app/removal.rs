@@ -333,7 +333,7 @@ impl App {
             self.removing.push(removing);
         }
         let ctx = self.ui_ctx.clone();
-        self.rt.spawn_blocking(move || {
+        crate::launch::blocking(&self.rt, move || {
             for (d, done) in deleting.into_iter().zip(done) {
                 let files = d.removal.files();
                 delete_files(&files, d.finished.as_deref(), &d.name);
@@ -358,7 +358,7 @@ impl App {
         let done = removing.done();
         self.removing.push(removing);
         let ctx = self.ui_ctx.clone();
-        self.rt.spawn_blocking(move || {
+        crate::launch::blocking(&self.rt, move || {
             remove();
             drop(done);
             ctx.request_repaint();

@@ -149,7 +149,7 @@ async fn run(
         return Err(Failure::Cancelled);
     }
     let sh = shared.clone();
-    tokio::task::spawn_blocking(move || apply(install, &file, &sh))
+    crate::launch::blocking_here(move || apply(install, &file, &sh))
         .await
         .map_err(|e| Failure::Other(e.to_string()))?
 }

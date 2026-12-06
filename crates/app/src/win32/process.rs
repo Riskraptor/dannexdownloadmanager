@@ -367,6 +367,77 @@ pub fn background_thread() {
     }
 }
 
+/// `work` with the calling thread in Windows' background mode, the thread back as it was after
+/// (also when `work` panics): for work that waits on the disk anyway, as the Library's reads. A
+/// thread left in that mode has its memory taken first when the system runs short of it, and read
+/// back from the disk at the lowest priority, behind everything else: a Library pass with no file
+/// at all took 344 s to make its snapshot so. Already in background mode, it stays so.
+pub fn in_background<R>(work: impl FnOnce() -> R) -> R {
+    use windows_sys::Win32::System::Threading::{
+        GetCurrentThread, SetThreadPriority, THREAD_MODE_BACKGROUND_BEGIN,
+        THREAD_MODE_BACKGROUND_END,
+    };
+    struct End(bool);
+    impl Drop for End {
+        fn drop(&mut self) {
+            if self.0 {
+                // SAFETY: the pseudo-handle of the calling thread, always valid.
+                unsafe { SetThreadPriority(GetCurrentThread(), THREAD_MODE_BACKGROUND_END) };
+            }
+        }
+    }
+    // SAFETY: as above. It fails when the thread is in background mode already: then it isn't
+    // ended here either.
+    let began = unsafe { SetThreadPriority(GetCurrentThread(), THREAD_MODE_BACKGROUND_BEGIN) } != 0;
+    let _end = End(began);
+    work()
+}
+
+#[cfg(test)]
+mod background_tests {
+    use windows_sys::Win32::Foundation::{ERROR_THREAD_MODE_ALREADY_BACKGROUND, GetLastError};
+    use windows_sys::Win32::System::Threading::{
+        GetCurrentThread, SetThreadPriority, THREAD_MODE_BACKGROUND_BEGIN,
+        THREAD_MODE_BACKGROUND_END,
+    };
+
+    /// Whether the calling thread is in background mode (beginning it again fails then); left
+    /// as it was.
+    fn in_background_mode() -> bool {
+        // SAFETY: the calling thread's pseudo-handle.
+        unsafe {
+            if SetThreadPriority(GetCurrentThread(), THREAD_MODE_BACKGROUND_BEGIN) != 0 {
+                SetThreadPriority(GetCurrentThread(), THREAD_MODE_BACKGROUND_END);
+                return false;
+            }
+            GetLastError() == ERROR_THREAD_MODE_ALREADY_BACKGROUND
+        }
+    }
+
+    #[test]
+    fn background_mode_lasts_as_long_as_the_work() {
+        std::thread::spawn(|| {
+            assert!(!in_background_mode());
+            assert!(super::in_background(in_background_mode));
+            assert!(!in_background_mode(), "ended with the work");
+            // Inside another: the outer one's mode kept to its end.
+            let (inner, after_inner) = super::in_background(|| {
+                (
+                    super::in_background(in_background_mode),
+                    in_background_mode(),
+                )
+            });
+            assert!(inner && after_inner);
+            assert!(!in_background_mode());
+            // Ended when the work panics too.
+            let _ = std::panic::catch_unwind(|| super::in_background(|| panic!("work failed")));
+            assert!(!in_background_mode());
+        })
+        .join()
+        .unwrap();
+    }
+}
+
 #[cfg(test)]
 mod exit_signal_tests {
     use super::*;

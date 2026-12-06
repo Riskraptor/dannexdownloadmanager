@@ -10,6 +10,9 @@ use std::process::{Child, Command, ExitStatus, Output, Stdio};
 use std::sync::{Arc, Condvar, Mutex};
 use std::time::{Duration, Instant};
 
+mod blocking;
+pub use self::blocking::{blocking, blocking_here, expected_panic, keep_spare};
+
 /// Run `cmd` quietly on a thread of its own, waiting at most `limit` for it; when it can't
 /// start, fails or runs out of time (it is then ended), `fallback` runs, on that thread.
 /// Returns at once.
@@ -47,8 +50,19 @@ pub fn open(target: impl AsRef<OsStr>) {
 /// over that may wait (a program, a file on a sleeping hard disk, a USB drive or a network
 /// folder: #743, #751).
 pub fn spawn(name: &str, job: impl FnOnce() + Send + 'static) {
-    if let Err(e) = std::thread::Builder::new().name(name.into()).spawn(job) {
-        tracing::warn!("{name}: no thread to run it on: {e}");
+    try_spawn(name, job);
+}
+
+/// [`spawn`], saying whether the thread started. When the system can't start one (it is out of
+/// memory) `job` is dropped unrun, and false says so: never the panic of `std::thread::spawn`,
+/// which ends DDM when it comes on the window's thread.
+pub fn try_spawn(name: &str, job: impl FnOnce() + Send + 'static) -> bool {
+    match std::thread::Builder::new().name(name.into()).spawn(job) {
+        Ok(_) => true,
+        Err(e) => {
+            tracing::warn!("{name}: no thread to run it on: {e}");
+            false
+        }
     }
 }
 
@@ -182,16 +196,35 @@ where
 /// Run `cmd` quietly, waiting at most `limit` for it: true when it ran and succeeded. One that
 /// runs out of time is ended. For a thread other than the window's.
 pub fn run_within(cmd: &mut Command, limit: Duration) -> bool {
+    run_for(cmd, limit) == Ran::Done
+}
+
+/// How a program run within a time limit went ([`run_for`]).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Ran {
+    /// It ran and succeeded.
+    Done,
+    /// It ran and failed, or ran out of time (it was ended then).
+    Failed,
+    /// It couldn't start: the program isn't there, or the system is out of memory.
+    NotStarted,
+}
+
+/// [`run_within`], saying how it went.
+pub fn run_for(cmd: &mut Command, limit: Duration) -> Ran {
     let child = cmd
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::null())
         .spawn();
     match child {
-        Ok(mut child) => wait_within(&mut child, limit).is_some_and(|s| s.success()),
+        Ok(mut child) => match wait_within(&mut child, limit) {
+            Some(s) if s.success() => Ran::Done,
+            _ => Ran::Failed,
+        },
         Err(e) => {
             tracing::debug!("{}: {e}", program_name(cmd));
-            false
+            Ran::NotStarted
         }
     }
 }

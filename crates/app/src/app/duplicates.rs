@@ -124,7 +124,7 @@ impl App {
         let (tx, gone) = std::sync::mpsc::channel();
         if let Some(at) = dest.clone() {
             let ctx = self.ui_ctx.clone();
-            self.rt.spawn_blocking(move || {
+            crate::launch::blocking(&self.rt, move || {
                 let _ = tx.send(model::finished_file_gone(Status::Complete, &at));
                 ctx.request_repaint();
             });

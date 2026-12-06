@@ -160,7 +160,7 @@ async fn run(dir: PathBuf) {
     let mut failures = 0u32;
     loop {
         let look = dir.clone();
-        let missing = tokio::task::spawn_blocking(move || missing_parts(&look))
+        let missing = crate::launch::blocking_here(move || missing_parts(&look))
             .await
             .unwrap_or_default();
         if missing.is_empty() {
@@ -460,7 +460,7 @@ fn player_asked(args: impl IntoIterator<Item = String>) -> bool {
 /// once it is wanted ([`missing_parts`]).
 async fn get_for_setup(dir: &Path, net: &mdm_engine::Options) -> bool {
     let look = dir.to_owned();
-    let list = tokio::task::spawn_blocking(move || missing_parts(&look))
+    let list = crate::launch::blocking_here(move || missing_parts(&look))
         .await
         .unwrap_or_default();
     say(Line::Helpers(list.len()));

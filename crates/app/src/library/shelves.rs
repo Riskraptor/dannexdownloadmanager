@@ -7,6 +7,7 @@
 
 use std::collections::HashMap;
 use std::path::PathBuf;
+use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use mdm_torrent::media::natural_cmp;
@@ -63,8 +64,9 @@ pub struct Snapshot {
     /// The files there (those gone left out).
     pub media: Vec<Media>,
     pub by_id: HashMap<u64, usize>,
-    /// The player's memory it was made with: places and watched marks.
-    pub memory: Memory,
+    /// The player's memory it was made with: places and watched marks (shared with the
+    /// Library's thread and the snapshots before: never copied for one).
+    pub memory: Arc<Memory>,
     pub shelves: Shelves,
     /// How many downloads it comes from.
     pub downloads: usize,
@@ -124,7 +126,8 @@ impl Snapshot {
 }
 
 /// The Library of `media` (files that are there) with the player's `memory`.
-pub fn build(mut media: Vec<Media>, memory: Memory, gone: usize) -> Snapshot {
+pub fn build(mut media: Vec<Media>, memory: impl Into<Arc<Memory>>, gone: usize) -> Snapshot {
+    let memory: Arc<Memory> = memory.into();
     // One entry per file (two downloads of the same file: the latest).
     media.sort_by(|a, b| b.added.cmp(&a.added).then_with(|| a.key.cmp(&b.key)));
     let mut seen = std::collections::HashSet::new();

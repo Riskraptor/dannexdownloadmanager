@@ -14,12 +14,12 @@ impl App {
             // client took since keeps them (Torrent settings says who has them).
             if self.settings.torrent_associations {
                 let rt = self.rt.clone();
-                rt.spawn_blocking(crate::assoc::follow);
+                crate::launch::blocking(&rt, crate::assoc::follow);
             }
             // eD2k links' handler too (Options → eD2k).
             if self.settings.ed2k_associations {
                 let rt = self.rt.clone();
-                rt.spawn_blocking(crate::assoc::follow_ed2k);
+                crate::launch::blocking(&rt, crate::assoc::follow_ed2k);
             }
             if self.settings.torrent_keep_sharing {
                 self.torrent_host.set_sharing(
@@ -88,11 +88,11 @@ impl App {
                         self.settings.torrent_associations = assoc;
                         let rt = self.rt.clone();
                         if assoc {
-                            rt.spawn_blocking(|| {
+                            crate::launch::blocking(&rt, || {
                                 tracing::info!("torrent associations: {:?}", crate::assoc::offer());
                             });
                         } else {
-                            rt.spawn_blocking(crate::assoc::release);
+                            crate::launch::blocking(&rt, crate::assoc::release);
                         }
                     }
                     self.dirty = true;

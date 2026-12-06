@@ -294,7 +294,7 @@ pub(super) async fn session(
         }
     };
     // Gone, or going: waited for a moment, then ended (a player that hung).
-    let waited = tokio::task::spawn_blocking(move || {
+    let waited = crate::launch::blocking_here(move || {
         let mut c = child
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner);

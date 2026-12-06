@@ -529,7 +529,7 @@ impl App {
                 .settings
                 .category_dir(Category::General, &self.downloads);
             let slot = self.free_space.clone();
-            self.rt.spawn_blocking(move || {
+            crate::launch::blocking(&self.rt, move || {
                 // The folder may not exist yet: its nearest existing parent's volume.
                 let at = dir
                     .ancestors()

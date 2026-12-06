@@ -82,7 +82,7 @@ fn entry_name(id: &str) -> Option<String> {
 fn query_default(mime: &str) -> Option<String> {
     let (tx, rx) = std::sync::mpsc::channel();
     let mime = mime.to_owned();
-    std::thread::spawn(move || {
+    crate::launch::spawn("default-app", move || {
         let out = Command::new("xdg-mime")
             .args(["query", "default", &mime])
             .output();

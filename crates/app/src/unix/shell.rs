@@ -20,7 +20,7 @@ pub fn play_sound(file: &str) {
         spawn(Command::new("afplay").arg(file));
     } else {
         let file = file.to_owned();
-        std::thread::spawn(move || {
+        crate::launch::spawn("sound", move || {
             let played = Command::new("paplay")
                 .arg(&file)
                 .stdout(Stdio::null())

@@ -72,7 +72,7 @@ impl App {
         };
         let (tx, rx) = std::sync::mpsc::channel();
         let ctx = self.ui_ctx.clone();
-        self.rt.spawn_blocking(move || {
+        crate::launch::blocking(&self.rt, move || {
             for w in waits {
                 let _ = w.recv();
             }
@@ -160,7 +160,7 @@ impl App {
         }
         let (tx, rx) = std::sync::mpsc::channel();
         let ctx = self.ui_ctx.clone();
-        self.rt.spawn_blocking(move || {
+        crate::launch::blocking(&self.rt, move || {
             let found: Vec<_> = look
                 .into_iter()
                 .map(|(id, dest)| {
@@ -209,7 +209,7 @@ impl App {
         };
         let (tx, rx) = std::sync::mpsc::channel();
         let ctx = self.ui_ctx.clone();
-        self.rt.spawn_blocking(move || {
+        crate::launch::blocking(&self.rt, move || {
             let swept = leftovers::sweep(&plan);
             let _ = tx.send(swept);
             ctx.request_repaint();

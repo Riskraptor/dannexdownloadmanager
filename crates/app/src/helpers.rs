@@ -122,7 +122,7 @@ impl Programs {
             {
                 let slot = Arc::new(Mutex::new(None));
                 let (out, wake) = (slot.clone(), ctx.clone());
-                std::thread::spawn(move || {
+                crate::launch::spawn("tool-choose", move || {
                     let res = mdm_tools::chosen::choose(&dir, h, &path)
                         .map(|_| ())
                         .map_err(|e| crate::errors::tools(&e));

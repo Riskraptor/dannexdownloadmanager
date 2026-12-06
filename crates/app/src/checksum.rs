@@ -228,7 +228,7 @@ impl ChecksumDialog {
                             let slot: Check = Arc::new(Mutex::new(None));
                             let (out, file, ctx) = (slot.clone(), file.clone(), ui.ctx().clone());
                             let gone = self.gone.clone();
-                            std::thread::spawn(move || {
+                            crate::launch::spawn("checksum", move || {
                                 let r = mdm_engine::verify::digest(&file, h.algo)
                                     .map_err(|e| e.to_string());
                                 // Closed while it checked: the verdict comes anyway (a large

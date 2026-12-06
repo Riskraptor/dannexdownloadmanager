@@ -50,7 +50,7 @@ impl Space {
         }
         self.asked = Some((folder.clone(), Instant::now()));
         let (slot, repaint) = (self.answer.clone(), ctx.clone());
-        rt.spawn_blocking(move || {
+        crate::launch::blocking(rt, move || {
             let volume = mdm_engine::disk::volume_of(&folder);
             *slot.lock().unwrap() = Some((folder, volume));
             repaint.request_repaint();

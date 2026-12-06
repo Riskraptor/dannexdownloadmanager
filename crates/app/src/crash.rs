@@ -108,6 +108,10 @@ fn dump_now() -> bool {
 fn hook_panics() {
     let default = std::panic::take_hook();
     std::panic::set_hook(Box::new(move |info| {
+        // tokio's "no thread", caught by launch::blocking (the work runs elsewhere): no crash.
+        if crate::launch::expected_panic(info.payload_as_str().unwrap_or_default()) {
+            return;
+        }
         let p = Panic {
             message: info
                 .payload_as_str()
@@ -297,6 +301,14 @@ fn watchdog() {
                 b.faults.map_or("unknown".to_owned(), |n| n.to_string())
             );
         }
+        // The system's memory as the window froze: a system out of it makes every program wait.
+        let memory = crate::lowmem::now(None);
+        if let Some(m) = &memory {
+            tracing::warn!(
+                "memory at the freeze: {}",
+                mdm_crash::memory::describe(m, crate::lowmem::OS)
+            );
+        }
         mdm_crash::logs::flush(LOG_FOR_A_REPORT);
         if let Some(r) = REPORTER.get() {
             r.freeze(&Freeze {
@@ -304,6 +316,7 @@ fn watchdog() {
                 main: true,
                 seconds: ran / 1000,
                 busy,
+                memory,
             });
             dump_now();
         }

@@ -214,6 +214,35 @@ Each release's notes on GitHub come from its section here (`## [X.Y.Z]`, see
 - **A phone's search no longer waits for DDM's hidden window** to take it (up to 0.1 s on Linux
   and macOS).
 
+### Library
+
+- **The Library no longer waits minutes on a computer short of memory.** Its thread lowers its
+  priority only while it reads files, and no longer copies where you left each video for every
+  update: a pass with no files at all took almost 6 minutes on a computer that had run out of
+  memory, waiting for Windows to bring that memory back from the disk at the lowest priority.
+- **A slow folder can't hold the Library up:** each pass reads files for 20 s at most and leaves
+  the rest for the next pass, moments later, and what came in while one was slow is taken
+  together. A pass longer than 3 s says in DDM's log where its time went.
+- **Thumbnails wait while the computer is short of memory** and are made a minute later, instead
+  of a file being marked as unreadable for good when the thumbnail's program couldn't start.
+
+### Reports
+
+- **Freeze and crash reports say when the computer was out of memory.** Each notes the memory at
+  that moment (how much was in use and free, how much programs had asked for against what the
+  memory and page file can hold, DDM's own share). When the computer had run out, the report and
+  its window say so first, in plain words: most likely not a bug in DDM, and closing other
+  programs helps.
+- **DDM stopped at once by Windows gets its report window too.** A program whose request for
+  memory fails is stopped on the spot, without a word; DDM's report window now opens for that and
+  says whether the computer was out of memory (only a file was kept before).
+- **A failed read from the disk** (a drive that stopped answering) is named as the disk's, not
+  DDM's.
+- **DDM eases off when memory is very low:** where a task couldn't get a thread of its own, DDM
+  now carries on without it, trying again later, instead of closing. Work done beside the
+  window (reading and removing files, searches, the player's files, the system's settings)
+  runs on a thread DDM keeps for this when no new one can be had, instead of DDM closing.
+
 ## [2.3.0] - 2026-12-05
 
 ### eD2k links

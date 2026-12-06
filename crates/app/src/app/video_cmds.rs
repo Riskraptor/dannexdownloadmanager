@@ -101,7 +101,7 @@ impl App {
         let (dir, ctx) = (folder.clone(), self.ui_ctx.clone());
         // Files being removed there (Delete with its files…) are gone first (`Removing`).
         let waits = self.removals_in(Some(&folder), &Writes::Folder);
-        self.rt.spawn_blocking(move || {
+        crate::launch::blocking(&self.rt, move || {
             for w in waits {
                 let _ = w.recv();
             }
@@ -291,7 +291,7 @@ impl App {
         let (dir, ctx) = (add.folder.clone(), self.ui_ctx.clone());
         // Files being removed there (Delete with its files…) are gone first (`Removing`).
         let waits = self.removals_in(Some(&add.folder), &Writes::Folder);
-        self.rt.spawn_blocking(move || {
+        crate::launch::blocking(&self.rt, move || {
             for w in waits {
                 let _ = w.recv();
             }
@@ -532,7 +532,7 @@ impl App {
     pub(super) fn add_gallery(&mut self, add: crate::gallerydlg::GalleryAdd) {
         let (tx, preexisting) = std::sync::mpsc::channel();
         let (dir, ctx) = (add.folder.clone(), self.ui_ctx.clone());
-        self.rt.spawn_blocking(move || {
+        crate::launch::blocking(&self.rt, move || {
             let _ = tx.send(crate::deferred_rename::folder_has_any_entries(&dir));
             ctx.request_repaint();
         });

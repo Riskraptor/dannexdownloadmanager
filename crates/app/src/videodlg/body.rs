@@ -87,7 +87,7 @@ impl VideoDialog {
             self.looking = Some((exe.clone(), browser.clone()));
             self.direct = None;
             let direct = self.direct_found.clone();
-            std::thread::spawn(move || {
+            crate::launch::spawn("video-look", move || {
                 // A stream: DDM reads it itself first, with no yt-dlp.
                 let res = match read_stream(&page, own, &browser, &rt) {
                     Some(r) => {

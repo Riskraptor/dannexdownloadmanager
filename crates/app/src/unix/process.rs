@@ -178,3 +178,29 @@ pub fn background_thread() {
     #[cfg(not(target_os = "macos"))]
     let _ = unsafe { libc::setpriority(libc::PRIO_PROCESS, 0, 10) };
 }
+
+/// `work` at background priority, the thread as it was after (win32.rs's counterpart): on macOS
+/// the background band for its time (`PRIO_DARWIN_BG` on, then off).
+#[cfg(target_os = "macos")]
+#[allow(unsafe_code)]
+pub fn in_background<R>(work: impl FnOnce() -> R) -> R {
+    struct End;
+    impl Drop for End {
+        fn drop(&mut self) {
+            // SAFETY: plain integer arguments; 0 is the calling thread.
+            let _ = unsafe { libc::setpriority(libc::PRIO_DARWIN_THREAD, 0, 0) };
+        }
+    }
+    // SAFETY: as above.
+    let _ = unsafe { libc::setpriority(libc::PRIO_DARWIN_THREAD, 0, libc::PRIO_DARWIN_BG) };
+    let _end = End;
+    work()
+}
+
+/// Linux just runs `work`: a nice once raised can't be lowered back without privilege, so the
+/// Library's thread is niced as it starts and its reading threads inherit that (their reads'
+/// priority is the disk's own).
+#[cfg(not(target_os = "macos"))]
+pub fn in_background<R>(work: impl FnOnce() -> R) -> R {
+    work()
+}

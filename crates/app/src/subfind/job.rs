@@ -169,7 +169,7 @@ pub async fn take(
         .await
         .map_err(|p| words(&p, c.provider))?;
     let video = video.to_owned();
-    tokio::task::spawn_blocking(move || {
+    crate::launch::blocking_here(move || {
         let mut p = dir.as_deref().map(Prefs::load).unwrap_or_default();
         let path = sf::save(&video, &sub, &|x| p.ours(x))
             .map_err(|e| words(&Problem::Disk(e.to_string()), Provider::Gestdown))?;
@@ -241,7 +241,7 @@ fn search(rt: &tokio::runtime::Handle, round: u64, ask: Ask, first: Option<Strin
     let handle = rt.clone();
     rt.spawn(async move {
         let a = ask.clone();
-        let ready = tokio::task::spawn_blocking(move || {
+        let ready = crate::launch::blocking_here(move || {
             let dir = prefs::folder();
             let mut p = dir.as_deref().map(Prefs::load).unwrap_or_default();
             if let Some(code) = &first {

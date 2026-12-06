@@ -65,7 +65,13 @@ pub fn text(input: &Input, home: Option<&Path>) -> String {
     }
     let _ = writeln!(s);
 
-    // What went wrong.
+    // What went wrong: first, a system out of memory, which explains what follows (#11).
+    if let Some(lead) = out_of_memory(kind, input)
+        .then(|| crate::memory::lead(memory_of(kind, input), os(input), kind != Kind::Freeze))
+        .flatten()
+    {
+        let _ = writeln!(s, "{lead}");
+    }
     match kind {
         Kind::Panic => {
             if let Some(p) = &input.notes.panic {
@@ -168,12 +174,26 @@ pub fn text(input: &Input, home: Option<&Path>) -> String {
                     "It happened inside the graphics driver, {d}. {DRIVER_ADVICE}"
                 );
             }
+            if input
+                .analysis
+                .and_then(|a| a.reason.as_deref())
+                .is_some_and(crate::memory::in_page_error)
+            {
+                let _ = writeln!(
+                    s,
+                    "{} couldn't read a page of DDM's memory or program back from the disk: the disk failed or stopped answering, as a drive does when it resets under load. Most likely not a bug in DDM.",
+                    system_name(input)
+                );
+            }
         }
         Kind::Exit => {
             let _ = writeln!(
                 s,
                 "DDM ended without closing normally, and no crash was caught (it may have been ended from outside, or the system stopped it)."
             );
+            if let Some(code) = input.notes.exit_code {
+                let _ = writeln!(s, "{}", crate::memory::exit_words(code));
+            }
         }
     }
     let _ = writeln!(s);
@@ -243,6 +263,12 @@ pub fn text(input: &Input, home: Option<&Path>) -> String {
             a.os_version.as_deref().unwrap_or("")
         );
     }
+    if let Some(m) = memory_of(kind, input) {
+        let _ = writeln!(s, "Memory: {}", crate::memory::describe(m, os(input)));
+    }
+    if let Some(code) = input.notes.exit_code {
+        let _ = writeln!(s, "Exit code: {code:#x}");
+    }
     if let Some(st) = &input.notes.state {
         let _ = writeln!(
             s,
@@ -304,12 +330,57 @@ pub fn text(input: &Input, home: Option<&Path>) -> String {
     scrub(&s, home)
 }
 
+/// The system's name as the session gave it ("Windows", "Linux", "macOS"; empty when unknown).
+fn os<'i>(input: &'i Input) -> &'i str {
+    input.notes.session.as_ref().map_or("", |s| s.os.as_str())
+}
+
+/// The system's name at the head of a sentence.
+fn system_name(input: &Input) -> &'static str {
+    match os(input) {
+        "Windows" => "Windows",
+        "Linux" => "Linux",
+        "macOS" => "macOS",
+        _ => "The system",
+    }
+}
+
+/// The memory a report goes by: what the app measured as its window froze, else what the
+/// monitor saw when the dump was asked for or the app ended.
+fn memory_of<'i>(kind: Kind, input: &'i Input) -> Option<&'i crate::protocol::Memory> {
+    let at_freeze = input
+        .notes
+        .freeze
+        .as_ref()
+        .filter(|_| kind == Kind::Freeze)
+        .and_then(|f| f.memory.as_ref());
+    at_freeze.or(input.notes.memory.as_ref())
+}
+
+/// Whether running out of memory is what the report leads with: a freeze whose thread didn't
+/// run all along while the system was short of memory (it waited, or the system didn't run it),
+/// or DDM stopped because a request of its for memory failed ([`crate::memory::ran_out`]).
+pub fn out_of_memory(kind: Kind, input: &Input) -> bool {
+    match kind {
+        Kind::Freeze => input.notes.freeze.as_ref().is_some_and(|f| {
+            let top = key_thread(kind, input).and_then(|t| t.frames.first());
+            memory_of(kind, input)
+                .and_then(crate::memory::short)
+                .is_some()
+                && stuck(f, top, main_module(input)) != Some(Stuck::Running)
+        }),
+        _ => crate::memory::ran_out(kind, &input.notes, input.analysis),
+    }
+}
+
 /// A report made and saved.
 #[derive(Clone, Debug)]
 pub struct Made {
     pub kind: Kind,
     pub text: String,
     pub signature: String,
+    /// It leads with the system out of memory ([`out_of_memory`]): the report window says so.
+    pub out_of_memory: bool,
     /// The `.txt` beside the dump (or alone, with no dump).
     pub path: std::path::PathBuf,
     pub dump: Option<std::path::PathBuf>,
@@ -347,6 +418,7 @@ pub fn make(
         .map(std::path::PathBuf::from);
     let text = text(&input, home.as_deref());
     let signature = signature(kind, &input);
+    let out_of_memory = out_of_memory(kind, &input);
     let path = match dump {
         Some(d) => d.with_extension("txt"),
         None => {
@@ -361,6 +433,7 @@ pub fn make(
         kind,
         text,
         signature,
+        out_of_memory,
         path,
         dump: dump.map(Path::to_path_buf),
         analysis,
@@ -384,6 +457,11 @@ pub fn description(kind: Kind, notes: &Notes) -> &'static str {
 /// matters ("freeze in dannexdownloadmanager::winui::combo_edit").
 pub fn signature(kind: Kind, input: &Input) -> String {
     let main_module = main_module(input);
+    // The system out of memory: one name for all of them, wherever DDM happened to be (a
+    // graphics driver's wait keeps the driver's name, below).
+    if out_of_memory(kind, input) && driver_on_top(kind, input).is_none() {
+        return format!("{} while out of memory", kind.word());
+    }
     // The freeze ended before the snapshot: its stack says nothing about it, and without this
     // every such report was filed under the start-up function that runs the event loop (#355).
     if over_before_snapshot(kind, input) {
@@ -453,9 +531,11 @@ fn driver_on_top<'a>(kind: Kind, input: &Input<'a>) -> Option<&'a str> {
     crate::driver::on_top(&t.frames, main_module(input))
 }
 
-/// Whether what held DDM up was outside it: the graphics driver, or a computer too busy to run it.
+/// Whether what held DDM up was outside it: the graphics driver, the system out of memory, or a
+/// computer too busy to run it.
 fn not_ours(kind: Kind, input: &Input) -> bool {
     driver_on_top(kind, input).is_some()
+        || out_of_memory(kind, input)
         || input.notes.freeze.as_ref().is_some_and(|f| {
             kind == Kind::Freeze
                 && stuck(

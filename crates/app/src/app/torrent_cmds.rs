@@ -747,7 +747,7 @@ impl App {
     ) {
         let (tx, rx) = std::sync::mpsc::channel();
         let ctx = self.ui_ctx.clone();
-        self.rt.spawn_blocking(move || {
+        crate::launch::blocking(&self.rt, move || {
             let _ = tx.send(check());
             ctx.request_repaint();
         });

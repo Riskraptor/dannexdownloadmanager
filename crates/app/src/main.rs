@@ -51,6 +51,7 @@ mod list;
 mod loading;
 mod logo;
 mod look;
+mod lowmem;
 mod metalinkdlg;
 mod missing;
 mod model;
@@ -443,6 +444,10 @@ fn app() -> eframe::Result {
     // A windowed app has no console: record panics in %APPDATA%\dannexdownloadmanager\crash.log.
     let default_hook = std::panic::take_hook();
     std::panic::set_hook(Box::new(move |info| {
+        // tokio's "no thread", caught by launch::blocking (the work runs elsewhere): no crash.
+        if launch::expected_panic(info.payload_as_str().unwrap_or_default()) {
+            return;
+        }
         if let Some(dir) = mdm_ipc::data_dir() {
             let _ = std::fs::create_dir_all(&dir);
             let bt = std::backtrace::Backtrace::force_capture();
@@ -544,6 +549,8 @@ fn app() -> eframe::Result {
     // Downloads run on a Tokio runtime; the UI thread only reads snapshots.
     let rt = tokio::runtime::Runtime::new().expect("tokio runtime");
     let handle = rt.handle().clone();
+    // Work its pool can't start a thread for later (the system out of memory) goes there.
+    launch::keep_spare();
     steps.push(("runtime", renderer::started_ms()));
     // Unfinished downloads' files go in DDM's own temporary folder (mdm_engine::naming's notes).
     store::use_own_temp_dir();

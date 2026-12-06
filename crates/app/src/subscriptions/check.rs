@@ -416,7 +416,7 @@ async fn list(exe: &Path, url: &str, items: &str, extra: &[String]) -> Res<listi
         items.to_owned(),
         extra.to_vec(),
     );
-    let out = tokio::task::spawn_blocking(move || listing::run(&exe, &url, &items, &extra, None))
+    let out = crate::launch::blocking_here(move || listing::run(&exe, &url, &items, &extra, None))
         .await
         .map_err(|e| (Problem::Failed, e.to_string()))?;
     let json = out.map_err(|e| (tool_problem(&e), e.to_string()))?;

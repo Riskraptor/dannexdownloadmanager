@@ -67,6 +67,12 @@ changes are in [CHANGELOG.md](CHANGELOG.md). Ideas and bug reports are welcome i
   about 9 ms (220 to 290 ms before), searches from the phone and from DDM run side by side, the
   phone's next pages come from the first page's results, and its searches no longer wait for
   DDM's hidden window
+- ✅ The Library no longer waits minutes on a computer short of memory: only its reads at low
+  priority, within 20 s a pass (the rest at the next), the player's memory shared instead of
+  copied for each update, a slow pass's steps in the log; thumbnails wait while memory is short
+- ✅ Freeze and crash reports say first, in plain words, when the computer was out of memory,
+  with the memory at that moment; DDM stopped at once by Windows gets its report window; DDM
+  carries on where a task couldn't get a thread, its work beside the window on a thread it keeps
 
 ## Dannex 2.3.0
 

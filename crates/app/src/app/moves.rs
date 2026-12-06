@@ -26,7 +26,7 @@ impl App {
         let from = item.dest.clone();
         let to = target.clone();
         item.note(crate::i18n::t("Moving the file..."));
-        std::thread::spawn(move || {
+        crate::launch::spawn("move-file", move || {
             let _ = tx.send(move_file(&from, &to));
         });
         self.moving.push((id, target, rx));

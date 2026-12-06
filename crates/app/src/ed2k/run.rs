@@ -62,7 +62,7 @@ impl Run {
         let v = self.dl.view();
         if v.phase == Phase::Done && !self.marked.swap(true, Ordering::SeqCst) {
             let file = v.file.clone();
-            self.rt.spawn_blocking(move || {
+            crate::launch::blocking(&self.rt, move || {
                 #[cfg(windows)]
                 crate::win32::mark_downloaded(&file, ED2K_ORIGIN, None);
                 #[cfg(unix)]

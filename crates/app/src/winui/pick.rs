@@ -18,11 +18,15 @@ pub fn start_pick(
     let slot: PickSlot = Default::default();
     ctx.data_mut(|d| d.insert_temp(id, slot.clone()));
     let wake = ctx.clone();
-    std::thread::spawn(move || {
+    let started = crate::launch::try_spawn("pick", move || {
         let answer = ask();
         *slot.lock().unwrap() = Some(answer);
         wake.request_repaint();
     });
+    // No thread for it (the system out of memory): nothing asked, so it can be asked again.
+    if !started {
+        ctx.data_mut(|d| d.remove::<PickSlot>(id));
+    }
 }
 
 /// Whether [`start_pick`]'s dialog `key` is still waiting for its answer to be taken: open, or
