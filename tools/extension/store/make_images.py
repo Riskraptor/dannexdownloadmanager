@@ -2,8 +2,8 @@
 
     python tools/extension/store/make_images.py [<shots folder> [<dark shots folder>]]
 
-The shots are tools/lab/docs-shots.ps1's PNGs of DDM's windows (main, progress, sitegrab,
-statistics; main again in dark mode). Writes, next to this script, in images/:
+The shots are tools/lab/docs-shots.ps1's PNGs of DDM's windows (main-light, progress, grabber,
+scheduler; and main-dark, from a run with -Dark). Writes, next to this script, in images/:
   screenshot-1..5.png  1280x800  (Chrome Web Store, Microsoft Edge Add-ons, Firefox add-ons;
                                   only with a shots folder)
   promo-small.png      440x280   (Chrome Web Store's small promo tile, required)
@@ -96,20 +96,20 @@ def main():
     OUT.mkdir(exist_ok=True)
     shot = lambda folder, name: Image.open(folder / f"{name}.png")
     if shots:
-        screenshot(shot(shots, "main"), "Your downloads, in DDM",
+        screenshot(shot(shots, "main-light"), "Your downloads, in DDM",
                    "Links you click in the browser go to Dannex Download Manager, with its full speed.",
                    OUT / "screenshot-1.png")
         screenshot(shot(shots, "progress"), "Up to 8 connections per file",
                    "Pause, resume after a restart, limit the speed, see each connection.",
                    OUT / "screenshot-2.png")
-        screenshot(shot(shots, "sitegrab"), "Grab a whole site's files",
+        screenshot(shot(shots, "grabber"), "Grab a whole site's files",
                    "Pictures, documents or videos from a site, found and downloaded into a queue.",
                    OUT / "screenshot-3.png")
-        screenshot(shot(shots, "statistics"), "Statistics and a live speed graph",
-                   "What you downloaded today, this week and this month, and from where.",
+        screenshot(shot(shots, "scheduler"), "Downloads on your schedule",
+                   "Queues that start and stop at set times, and the computer turned off after.",
                    OUT / "screenshot-4.png")
     if dark:
-        screenshot(shot(dark, "main"), "Light or dark, in 86 languages",
+        screenshot(shot(dark, "main-dark"), "Light or dark, in 86 languages",
                    "Free and open source (GPL-3.0). No accounts, no ads, no tracking.",
                    OUT / "screenshot-5.png")
     promo(440, 280, OUT / "promo-small.png", big=False)
