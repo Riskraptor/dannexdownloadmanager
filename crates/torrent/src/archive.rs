@@ -1,17 +1,23 @@
 //! Internet Archive items (archive.org, a public library): their torrents are served mostly by
 //! the Archive's own web seed (BEP 19) and trackers, with few peers in the DHT. A magnet link with
-//! only a hash and a name (DDM's torrent search gives those) brings the info dictionary alone,
-//! which names neither, and such a torrent found no one to download from: it sat at 0 bytes.
-//! DDM knows an Archive item by its files and gives it the Archive's web seed and trackers.
+//! only a hash and a name brings the info dictionary alone, which names neither, and such a
+//! torrent found no one to download from: it sat at 0 bytes. DDM knows an Archive item by its
+//! files and gives it the Archive's web seed and trackers.
 //!
 //! How an item is known: the Archive makes every item's torrent itself (`ia_make_torrent`): a
 //! folder named after the item's identifier (its address on archive.org: letters, digits, `_`,
 //! `-` and `.`, at most 100) holding every file of the item, `<identifier>_meta.xml` (the item's
-//! metadata) always among them at the top. A torrent named so with that file is an item; its own
-//! .torrent, fetched from archive.org, then gives the item's current web seeds and trackers when
-//! its info hash is this one's. Without it (no answer in [`FETCH_TIMEOUT`], or the item changed
-//! since the link was made: another hash) the Archive's known ones are used, which serve every
-//! item (`https://archive.org/download/` + the identifier + each file's path, BEP 19).
+//! metadata) always among them at the top. A torrent named so with that file is an item. It gets
+//! the Archive's web seed, which serves every item (`https://archive.org/download/` + the
+//! identifier + each file's path, BEP 19, redirected to the server that has the file now), and
+//! its trackers. The servers an item's own .torrent names are where its files were when it was
+//! made: some no longer take connections, and `webseed` tries them after the Archive's.
+//!
+//! A magnet link's file list: one that names the Archive's trackers or web seed, or a bare one
+//! (no tracker, no web seed) whose name can be an identifier, also asks the Archive for the
+//! item's own .torrent alongside the peers ([`from_archive`]; a bare one [`BARE_WAIT`] later),
+//! taken only when it is the torrent the link names (its info hash). An item's few peers are
+//! often slow to answer: its file list then comes in seconds, not after the peers' rounds.
 //!
 //! The Archive's derivative files (`_meta.xml`, `_files.xml`, OCR text) can change after its
 //! torrent was made; their pieces then fail the hash check from its web seed. The Archive pads
@@ -30,9 +36,19 @@ pub const TRACKERS: &[&str] = &[
     "http://bt2.archive.org:6969/announce",
 ];
 
-/// How long an item's own .torrent may take to come: past that, the known web seed and trackers
-/// (the file list is shown meanwhile, a few seconds later at most).
-pub const FETCH_TIMEOUT: Duration = Duration::from_secs(6);
+/// How long one request for an item's own .torrent may take. archive.org redirects it to a data
+/// server and is slow from far away at times (2 to 10 s measured, a connection not taken at
+/// once now and then); it is asked alongside the peers, so it holds nothing up.
+pub const FETCH_TIMEOUT: Duration = Duration::from_secs(20);
+
+/// Tries for it: a failed request or one past [`FETCH_TIMEOUT`] is tried once again, after
+/// [`RETRY_PAUSE`]; an answer that it isn't the torrent is final.
+const FETCH_TRIES: u32 = 2;
+const RETRY_PAUSE: Duration = Duration::from_secs(1);
+
+/// How long a bare magnet link's peers have before its name is asked of the Archive: most
+/// torrents' file lists come sooner, and their names then never leave DDM.
+pub const BARE_WAIT: Duration = Duration::from_secs(5);
 
 /// The most an item's .torrent may be (`crate::MAX_TORRENT_FILE`).
 const MAX_FETCHED: usize = crate::MAX_TORRENT_FILE as usize;
@@ -100,149 +116,164 @@ fn with(torrent: &[u8], seeds: &[String], trackers: &[String]) -> Option<Vec<u8>
     (out != torrent).then_some(out)
 }
 
-/// An Archive item's torrent with the Archive's known web seed and trackers (no request made:
-/// for a torrent added or restored); None when it isn't an item or has them already.
+/// An Archive item's torrent with the Archive's web seed and trackers (no request made); None
+/// when it isn't an item or has them already.
 pub fn with_known(torrent: &[u8], base: &url::Url) -> Option<Vec<u8>> {
     identifier(torrent)?;
     let seeds: Vec<String> = web_seed(base).into_iter().collect();
     let trackers: Vec<String> = TRACKERS.iter().map(|t| (*t).to_owned()).collect();
-    with(torrent, &seeds, &trackers)
+    let with = with(torrent, &seeds, &trackers)?;
+    tracing::info!("torrents: an Internet Archive item: the Archive's web seed and trackers");
+    Some(with)
 }
 
-/// Item `id`'s own .torrent when it is torrent `info_hash`; None when it can't be had in
-/// [`FETCH_TIMEOUT`] or is another one. Over HTTPS only (`local`: a test's server over HTTP), at
-/// most `MAX_FETCHED`.
+/// Whether address `url` is on the Archive: `base`'s host or one under it (its trackers are
+/// `bt1.archive.org` and `bt2.archive.org`, its web seed `archive.org`).
+fn on_archive(url: &str, base: &url::Url) -> bool {
+    let (Ok(u), Some(home)) = (url::Url::parse(url), base.host_str()) else {
+        return false;
+    };
+    u.host_str().is_some_and(|h| {
+        let (h, home) = (h.as_bytes(), home.as_bytes());
+        h.eq_ignore_ascii_case(home)
+            || h.len() > home.len()
+                && h[h.len() - home.len()..].eq_ignore_ascii_case(home)
+                && h[h.len() - home.len() - 1] == b'.'
+    })
+}
+
+/// The item an Archive web seed's address names (`…/download/<identifier>/…`), if any.
+fn named_item(seed: &str) -> Option<String> {
+    let u = url::Url::parse(seed).ok()?;
+    let mut parts = u.path_segments()?;
+    parts.by_ref().find(|p| *p == "download")?;
+    parts.next().filter(|p| is_identifier(p)).map(str::to_owned)
+}
+
+/// Which item a magnet link asks the Archive for, its info hash, and how long its peers have
+/// first. At once for a link that names the Archive's trackers or web seed (the item its web
+/// seed names, else its name); [`BARE_WAIT`] later for a bare link (no tracker, no web seed)
+/// whose name can be an identifier; never for any other link.
+fn plan(magnet: &str, base: &url::Url) -> Option<(String, [u8; 20], Duration)> {
+    let hash = crate::magnet::info_hash(magnet)?;
+    let trackers = crate::trackers::in_magnet(magnet);
+    let seeds = crate::magnet::web_seeds(magnet);
+    let name = || crate::magnet::name(magnet).filter(|n| is_identifier(n));
+    let theirs: Vec<&String> = seeds.iter().filter(|s| on_archive(s, base)).collect();
+    if !theirs.is_empty() || trackers.iter().any(|t| on_archive(t, base)) {
+        let id = theirs.iter().find_map(|s| named_item(s)).or_else(name)?;
+        return Some((id, hash, Duration::ZERO));
+    }
+    if trackers.is_empty() && seeds.is_empty() {
+        return Some((name()?, hash, BARE_WAIT));
+    }
+    None
+}
+
+/// Why an item's own .torrent wasn't taken.
+enum NotTaken {
+    /// Another torrent, none, or no such item: asking again won't change it.
+    Final(String),
+    /// The request failed or took too long: worth another try.
+    Failed(String),
+}
+
+/// Item `id`'s own .torrent when it is torrent `info_hash`. Over HTTPS only (`local`: a test's
+/// server over HTTP), at most [`MAX_FETCHED`], within [`FETCH_TIMEOUT`].
 async fn fetch_own(
     client: &reqwest::Client,
     base: &url::Url,
     id: &str,
     info_hash: [u8; 20],
     local: bool,
-) -> Option<Vec<u8>> {
-    let url = own_torrent(base, id)?;
+) -> Result<Vec<u8>, NotTaken> {
+    let url = own_torrent(base, id).ok_or_else(|| NotTaken::Final("no address".to_owned()))?;
     let fetch = async {
-        let mut resp = client.get(url).send().await.map_err(why)?;
-        if !resp.status().is_success() {
-            return Err(format!("it answered {}", resp.status()));
+        let failed = |e| NotTaken::Failed(crate::http::failure(e));
+        let mut resp = client.get(url).send().await.map_err(failed)?;
+        let status = resp.status();
+        if !status.is_success() {
+            let why = format!("it answered {status}");
+            // Busy or failing (5xx, 429): another try may do; no such item (404) won't.
+            return Err(
+                if status.is_server_error() || status == reqwest::StatusCode::TOO_MANY_REQUESTS {
+                    NotTaken::Failed(why)
+                } else {
+                    NotTaken::Final(why)
+                },
+            );
         }
         if !(resp.url().scheme() == "https" || local) {
-            return Err("not over HTTPS".to_owned());
+            return Err(NotTaken::Final("not over HTTPS".to_owned()));
         }
         let mut body = Vec::new();
-        while let Some(chunk) = resp.chunk().await.map_err(why)? {
+        while let Some(chunk) = resp.chunk().await.map_err(failed)? {
             body.extend_from_slice(&chunk);
             if body.len() > MAX_FETCHED {
-                return Err("too large".to_owned());
+                return Err(NotTaken::Final("too large".to_owned()));
             }
         }
         Ok(body)
     };
-    let read = match tokio::time::timeout(FETCH_TIMEOUT, fetch).await {
+    match tokio::time::timeout(FETCH_TIMEOUT, fetch).await {
         Ok(Ok(body)) => match librqbit::torrent_from_bytes(&body).map(|t| t.info_hash.0) {
-            Ok(hash) if hash == info_hash => return Some(body),
-            Ok(_) => "another torrent (the item changed since)".to_owned(),
-            Err(_) => "not a torrent".to_owned(),
+            Ok(hash) if hash == info_hash => Ok(body),
+            Ok(_) => Err(NotTaken::Final(
+                "another torrent (the item changed since)".to_owned(),
+            )),
+            Err(_) => Err(NotTaken::Final("not a torrent".to_owned())),
         },
-        Ok(Err(e)) => e,
-        Err(_) => format!("no answer in {} s", FETCH_TIMEOUT.as_secs()),
-    };
-    tracing::info!("torrents: an Archive item's own torrent wasn't taken ({read})");
-    None
-}
-
-/// A request's failure in words with its causes, without the address (DDM's log names no
-/// download).
-fn why(e: reqwest::Error) -> String {
-    let mut text = e.without_url().to_string();
-    let mut cause = std::error::Error::source(&e);
-    while let Some(c) = cause {
-        text.push_str(": ");
-        text.push_str(&c.to_string());
-        cause = c.source();
+        Ok(Err(e)) => Err(e),
+        Err(_) => Err(NotTaken::Failed(format!(
+            "no answer in {} s",
+            FETCH_TIMEOUT.as_secs()
+        ))),
     }
-    text
 }
 
-/// The web seeds and trackers of item `id`'s own .torrent, when it is torrent `info_hash`
-/// ([`fetch_own`]).
-async fn own(
+/// Item `id`'s own .torrent when it is torrent `info_hash` and that item ([`fetch_own`], a
+/// failure tried again, [`FETCH_TRIES`] in all); None otherwise, said in DDM's log.
+async fn taken(
     client: &reqwest::Client,
     base: &url::Url,
     id: &str,
     info_hash: [u8; 20],
     local: bool,
-) -> Option<(Vec<String>, Vec<String>)> {
-    let body = fetch_own(client, base, id, info_hash, local).await?;
-    let seeds = crate::webseed::listed(&body)
-        .into_iter()
-        .filter(|s| url::Url::parse(s).is_ok_and(|u| matches!(u.scheme(), "http" | "https")))
-        .collect();
-    Some((seeds, crate::trackers::listed(&body)))
+) -> Option<Vec<u8>> {
+    let mut tries = 0;
+    let why = loop {
+        tries += 1;
+        match fetch_own(client, base, id, info_hash, local).await {
+            Ok(body) if identifier(&body).as_deref() == Some(id) => return Some(body),
+            Ok(_) => break "not that item's torrent".to_owned(),
+            Err(NotTaken::Final(why)) => break why,
+            Err(NotTaken::Failed(why)) if tries >= FETCH_TRIES => break why,
+            Err(NotTaken::Failed(_)) => tokio::time::sleep(RETRY_PAUSE).await,
+        }
+    };
+    tracing::info!("torrents: an Internet Archive item's own torrent wasn't taken ({why})");
+    None
 }
 
-/// A bare magnet link's torrent from the Archive, for when no peer sent its file list: one with
-/// no tracker and no web seed whose name (`dn`) can be an Archive identifier gets that item's
-/// own .torrent, taken only when it is the torrent the link names (its info hash) and an item
-/// (`identifier`). Only the name and the address of the Archive's own file are asked, over
-/// HTTPS, at most [`FETCH_TIMEOUT`].
-pub(crate) async fn by_name(
+/// A magnet link's torrent from the Archive, for its file list alongside the peers'
+/// (`Torrents::metadata`): which links ask, and when, is [`plan`]'s. None for another link or
+/// when it can't be had.
+pub(crate) async fn from_archive(
     magnet: &str,
     client: Option<&reqwest::Client>,
     base: &url::Url,
     local: bool,
 ) -> Option<Vec<u8>> {
-    if !crate::trackers::in_magnet(magnet).is_empty()
-        || !crate::magnet::web_seeds(magnet).is_empty()
-    {
-        return None;
-    }
-    let id = crate::magnet::name(magnet).filter(|n| is_identifier(n))?;
-    let hash = crate::magnet::info_hash(magnet)?;
-    let body = fetch_own(client?, base, &id, hash, local).await?;
-    if identifier(&body).as_deref() != Some(id.as_str()) {
-        return None;
-    }
-    tracing::info!("torrents: no peer sent a magnet link's file list: the Archive's own torrent");
+    let client = client?;
+    let (id, hash, wait) = plan(magnet, base)?;
+    tokio::time::sleep(wait).await;
+    let t0 = std::time::Instant::now();
+    let body = taken(client, base, &id, hash, local).await?;
+    tracing::info!(
+        "torrents: a magnet link's file list from the Internet Archive's own torrent ({:.1} s)",
+        t0.elapsed().as_secs_f64()
+    );
     Some(body)
-}
-
-/// An Archive item's torrent with its web seeds and trackers: its own .torrent's (fetched, see
-/// [`own`]) when it lists none yet, then the known ones. None when it isn't an item or has them
-/// all already. Never waits more than [`FETCH_TIMEOUT`].
-pub(crate) async fn with_own(
-    torrent: &[u8],
-    client: Option<&reqwest::Client>,
-    base: &url::Url,
-    local: bool,
-) -> Option<Vec<u8>> {
-    let id = identifier(torrent)?;
-    let hash = librqbit::torrent_from_bytes(torrent).ok()?.info_hash.0;
-    let mut seeds: Vec<String> = web_seed(base).into_iter().collect();
-    let mut trackers: Vec<String> = TRACKERS.iter().map(|t| (*t).to_owned()).collect();
-    // A .torrent of the Archive's already has its own; a magnet's metadata has none.
-    let fetched = match client {
-        Some(c) if crate::webseed::listed(torrent).is_empty() => {
-            own(c, base, &id, hash, local).await
-        }
-        _ => None,
-    };
-    match &fetched {
-        Some((s, t)) => {
-            tracing::info!(
-                "torrents: an Archive item: its own torrent's {} web seed(s) and {} tracker(s)",
-                s.len(),
-                t.len()
-            );
-            // Its own first (the known web seed stays first: it follows the item wherever the
-            // Archive moves it; the servers its torrent names may have changed since).
-            seeds.extend(s.iter().cloned());
-            let mut all = t.clone();
-            all.extend(trackers);
-            trackers = all;
-        }
-        None => tracing::info!("torrents: an Archive item: the Archive's web seed and trackers"),
-    }
-    with(torrent, &seeds, &trackers)
 }
 
 #[cfg(test)]
@@ -315,16 +346,74 @@ mod tests {
         assert_eq!(with_known(&torrent("set", &["a.txt"], false), &base), None);
     }
 
-    /// A bare magnet link gets the Archive's own torrent only when it is the same torrent and
-    /// an item; a link with trackers or web seeds, or a name that can't be an identifier,
-    /// asks nothing.
+    /// A link that names the Archive asks it at once, a bare one with an identifier's name a
+    /// few seconds later, any other link never.
+    #[test]
+    fn which_magnet_links_ask_the_archive_and_when() {
+        let base = url::Url::parse(ARCHIVE).unwrap();
+        let hash = "2fd2895c3a0f3dfe0b26b22d1be21d5818f0c800";
+        let raw = |h: &str| -> [u8; 20] {
+            let mut out = [0u8; 20];
+            for (i, b) in out.iter_mut().enumerate() {
+                *b = u8::from_str_radix(&h[i * 2..i * 2 + 2], 16).unwrap();
+            }
+            out
+        };
+        let link = |rest: &str| format!("magnet:?xt=urn:btih:{hash}{rest}");
+        let at_once = |id: &str| Some((id.to_owned(), raw(hash), Duration::ZERO));
+        let tr = "&tr=http%3A%2F%2Fbt1.archive.org%3A6969%2Fannounce";
+        // The Archive's tracker, its web seed (the item from its path, or from the name).
+        assert_eq!(
+            plan(&link(&format!("&dn=books{tr}")), &base),
+            at_once("books")
+        );
+        assert_eq!(
+            plan(
+                &link("&ws=https%3A%2F%2Farchive.org%2Fdownload%2Fbooks_2%2F&dn=Some%20Books"),
+                &base
+            ),
+            at_once("books_2")
+        );
+        assert_eq!(
+            plan(
+                &link("&ws=https%3A%2F%2Farchive.org%2Fdownload%2F&dn=books"),
+                &base
+            ),
+            at_once("books")
+        );
+        // Another tracker beside the Archive's: still the Archive's item.
+        assert_eq!(
+            plan(
+                &link(&format!("&dn=books&tr=udp%3A%2F%2Ft.example%3A1{tr}")),
+                &base
+            ),
+            at_once("books")
+        );
+        // Bare: after its peers' head start.
+        assert_eq!(
+            plan(&link("&dn=books"), &base),
+            Some(("books".to_owned(), raw(hash), BARE_WAIT))
+        );
+        // Never: another tracker or web seed only, a name that can't be an identifier, no
+        // name, a host that only ends like the Archive's.
+        for m in [
+            link("&dn=books&tr=http%3A%2F%2Ft.example%2Fa"),
+            link("&dn=books&ws=http%3A%2F%2Fw.example%2Fdownload%2Fbooks%2F"),
+            link("&dn=Some%20Books"),
+            link(""),
+            link("&dn=books&tr=http%3A%2F%2Fnotarchive.org%2Fa"),
+            "magnet:?dn=books".to_owned(),
+        ] {
+            assert_eq!(plan(&m, &base), None, "{m}");
+        }
+    }
+
+    /// The item's own torrent is taken only when it is the same torrent and that item, over
+    /// HTTPS unless local; an answer that it isn't is asked once, never again.
     #[tokio::test]
-    async fn a_bare_magnet_gets_the_archives_own_torrent_when_it_is_the_same() {
+    async fn its_own_torrent_is_taken_only_when_it_is_the_same() {
         let item = torrent("ddm_item", &["a.pdf", "ddm_item_meta.xml"], false);
-        let hash = librqbit::torrent_from_bytes(&item)
-            .unwrap()
-            .info_hash
-            .as_string();
+        let hash = librqbit::torrent_from_bytes(&item).unwrap().info_hash.0;
         let files = tempfile::tempdir().unwrap();
         let dir = files.path().join("download").join("ddm_item");
         std::fs::create_dir_all(&dir).unwrap();
@@ -337,27 +426,32 @@ mod tests {
         .unwrap();
         let base = url::Url::parse(&lab.url("/files/")).unwrap();
         let client = reqwest::Client::new();
-        let ask = |m: String| {
-            let (client, base) = (client.clone(), base.clone());
-            async move { by_name(&m, Some(&client), &base, true).await }
-        };
-        let link = format!("magnet:?xt=urn:btih:{hash}&dn=ddm_item");
-        assert_eq!(ask(link.clone()).await, Some(item.clone()));
+        // A link naming the (test's) Archive tracker asks at once.
+        let link = format!(
+            "magnet:?xt=urn:btih:{}&dn=ddm_item&tr=http%3A%2F%2F127.0.0.1%3A1%2Fannounce",
+            librqbit::torrent_from_bytes(&item)
+                .unwrap()
+                .info_hash
+                .as_string()
+        );
+        let t0 = std::time::Instant::now();
+        assert_eq!(
+            from_archive(&link, Some(&client), &base, true).await,
+            Some(item.clone())
+        );
+        assert!(t0.elapsed() < BARE_WAIT, "at once");
+        assert_eq!(from_archive(&link, None, &base, true).await, None);
+        assert_eq!(
+            taken(&client, &base, "ddm_item", hash, true).await,
+            Some(item.clone())
+        );
         // Over HTTP it is refused unless local (a test's server).
-        assert_eq!(by_name(&link, Some(&client), &base, false).await, None);
-        let other = "0".repeat(40);
-        let asked_before = lab.log().len();
-        for m in [
-            format!("magnet:?xt=urn:btih:{other}&dn=ddm_item"),
-            format!("{link}&tr=http%3A%2F%2Ft.example%2Fa"),
-            format!("{link}&ws=http%3A%2F%2Fw.example%2F"),
-            format!("magnet:?xt=urn:btih:{hash}&dn=ddm%20item"),
-            format!("magnet:?xt=urn:btih:{hash}"),
-        ] {
-            assert_eq!(ask(m.clone()).await, None, "{m}");
-        }
-        // Only the link with another hash asked (and got another torrent).
-        assert_eq!(lab.log().len(), asked_before + 1);
+        assert_eq!(taken(&client, &base, "ddm_item", hash, false).await, None);
+        // Another hash, an item that isn't there: one request each, no second try.
+        let asked = lab.log().len();
+        assert_eq!(taken(&client, &base, "ddm_item", [0; 20], true).await, None);
+        assert_eq!(taken(&client, &base, "no_item", hash, true).await, None);
+        assert_eq!(lab.log().len(), asked + 2);
     }
 
     #[test]
@@ -371,5 +465,14 @@ mod tests {
             web_seed(&url::Url::parse("http://127.0.0.1:9/").unwrap()).as_deref(),
             Some("http://127.0.0.1:9/download/")
         );
+        assert!(on_archive("http://bt1.archive.org:6969/announce", &base));
+        assert!(on_archive("https://ARCHIVE.org/download/", &base));
+        assert!(!on_archive("https://evilarchive.org/", &base));
+        assert!(!on_archive("not an address", &base));
+        assert_eq!(
+            named_item("https://archive.org/download/x_1/a.pdf").as_deref(),
+            Some("x_1")
+        );
+        assert_eq!(named_item("https://archive.org/download/"), None);
     }
 }

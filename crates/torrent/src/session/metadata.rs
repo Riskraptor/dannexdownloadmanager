@@ -67,6 +67,20 @@ impl Torrents {
         // that came after the first answers, and a lookup with no answer waited the whole
         // `wait` for nothing. A magnet's lookup starts again each round, asking the trackers
         // and every peer anew; after the first, slow peers get longer to connect.
+        // A link to an Internet Archive item also asks the Archive for the item's own torrent,
+        // alongside the peers: the first to bring the file list wins (`archive::from_archive`,
+        // the same torrent only).
+        let archive = async {
+            match src {
+                Source::Magnet(m) => {
+                    crate::archive::from_archive(m, self.http.as_ref(), &self.archive, self.local)
+                        .await
+                }
+                Source::File(_) => None,
+            }
+        };
+        tokio::pin!(archive);
+        let mut archive_pending = magnet;
         let mut round = 0u32;
         let res = loop {
             let left = wait.saturating_sub(t0.elapsed());
@@ -85,7 +99,7 @@ impl Torrents {
                 }),
                 ..Default::default()
             };
-            let res = tokio::time::timeout(
+            let ask = tokio::time::timeout(
                 this,
                 self.session.add_torrent(
                     match &add {
@@ -94,29 +108,48 @@ impl Torrents {
                     },
                     Some(opts),
                 ),
-            )
-            .await;
-            if res.is_ok() || t0.elapsed() + Duration::from_secs(1) >= wait {
-                break res;
-            }
-            // No peer sent the file list in the first round (a peer that answered may not have
-            // it either): a bare link to an Internet Archive item gets it from the Archive's own
-            // torrent (`archive::by_name`), only when it is the same torrent.
-            if round == 0
-                && let (Source::Magnet(m), Ok(_)) = (src, &add)
-                && let Some(own) =
-                    crate::archive::by_name(m, self.http.as_ref(), &self.archive, self.local).await
-            {
-                add = Err(trackers::filter_torrent(&own, self.proxied).unwrap_or(own));
-                round += 1;
-                continue;
-            }
-            round += 1;
-            tracing::info!(
-                "torrents: no file list yet after {:.0} s, asking the peers again (round {})",
-                t0.elapsed().as_secs_f64(),
-                round + 1
             );
+            tokio::pin!(ask);
+            let got = loop {
+                tokio::select! {
+                    res = &mut ask => break Ok(res),
+                    own = &mut archive, if archive_pending => {
+                        archive_pending = false;
+                        if let Some(own) = own {
+                            break Err(own);
+                        }
+                    }
+                }
+            };
+            let own = match got {
+                // The peers can't be asked at all (no DHT, no tracker DDM may contact, no peer
+                // named: through a proxy, say): the Archive's answer decides.
+                Ok(Ok(Err(e))) if archive_pending => {
+                    archive_pending = false;
+                    match tokio::time::timeout(left, &mut archive).await {
+                        Ok(Some(own)) => own,
+                        _ => break Ok(Err(e)),
+                    }
+                }
+                Ok(res) => {
+                    if res.is_ok() || t0.elapsed() + Duration::from_secs(1) >= wait {
+                        break res;
+                    }
+                    round += 1;
+                    tracing::info!(
+                        "torrents: no file list yet after {:.0} s, asking the peers again \
+                         (round {})",
+                        t0.elapsed().as_secs_f64(),
+                        round + 1
+                    );
+                    continue;
+                }
+                Err(own) => own,
+            };
+            // The Archive's torrent first: listed from its bytes at once, this round of the
+            // peers' dropped.
+            add = Err(trackers::filter_torrent(&own, self.proxied).unwrap_or(own));
+            round += 1;
         };
         if magnet {
             let secs = t0.elapsed().as_secs_f64();
@@ -177,12 +210,8 @@ impl Torrents {
             selected = crate::magnet::selected(m, files.len());
         }
         // An Internet Archive item: the Archive's web seed and trackers, which a magnet's
-        // metadata never names (`archive`).
-        if !r.info.info().private
-            && let Some(with) =
-                crate::archive::with_own(&torrent, self.http.as_ref(), &self.archive, self.local)
-                    .await
-        {
+        // metadata never names (`archive`); no request, so nothing waits for one.
+        if let Some(with) = crate::archive::with_known(&torrent, &self.archive) {
             torrent = with;
         }
         Ok(Meta {
