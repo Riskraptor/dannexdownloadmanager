@@ -16,6 +16,7 @@ mod mirrors;
 mod paced;
 mod pagedata;
 mod pages;
+mod players;
 mod podcast;
 mod server;
 mod site;
