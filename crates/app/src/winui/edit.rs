@@ -653,9 +653,10 @@ pub fn edit_light(
 }
 
 /// A whole number in `min..=max` typed in a box (the one number box of the dialogs): digits
-/// only, no longer than `max` has; Up / Down step it by 1, Page Up / Down by 10; out of range,
-/// its frame is red while typed and it comes back into range, visibly, when the box is left.
-/// [`number_in`] reads it.
+/// typed as they are (a key is never dropped because the box "is full": a number too big shows
+/// as typed); Up / Down step it by 1, Page Up / Down by 10; out of range, its frame is red and a
+/// tip under it says the range while it is typed, and it comes back into range, visibly, when
+/// the box is left. [`number_in`] reads it.
 #[allow(clippy::too_many_arguments)]
 pub fn number_field(
     ui: &mut Ui,
@@ -688,8 +689,17 @@ pub fn field_text(ui: &mut Ui, rc: Rect, value: &mut String, enabled: bool) -> R
     edit_text_with(ui, rc, value, enabled, false, 5.0, color, start_align())
 }
 
-/// A number box's text and keys: digits only, no longer than `max` has; Up / Down step it by 1,
-/// Page Up / Down by 10; left, it comes back into `min..=max`.
+/// The most digits a number box keeps: more than any range has, few enough to read as a `u64`.
+const NUMBER_DIGITS: usize = 18;
+
+/// How long the range shows after a key that isn't a digit was left out.
+const REFUSED_TIP: std::time::Duration = std::time::Duration::from_secs(2);
+
+/// A number box's text and keys: digits only (another key is left out, and the range shows
+/// for a moment to say why); a number past `max` stays as typed, red, its range under it (the
+/// box once cut it to `max`'s digits, so with "1024" in it, typing at the end did nothing and
+/// typing in its middle changed it silently); Up / Down step it by 1, Page Up / Down by 10;
+/// left, it comes back into `min..=max`.
 pub(super) fn number_text(
     ui: &mut Ui,
     rc: Rect,
@@ -699,8 +709,11 @@ pub(super) fn number_text(
     enabled: bool,
 ) -> Response {
     let resp = field_text(ui, rc, value, enabled);
-    value.retain(|c| c.is_ascii_digit());
-    value.truncate(max.to_string().len());
+    let refused_at = resp.id.with("number-refused");
+    if number_clean(value) {
+        let now = ui.input(|i| i.time);
+        ui.data_mut(|d| d.insert_temp(refused_at, now));
+    }
     if resp.has_focus() {
         keep_keys(ui, &resp, false, true, false);
         let n = value.parse::<u64>().unwrap_or(min) as i64;
@@ -718,11 +731,53 @@ pub(super) fn number_text(
         if step != 0 {
             *value = (n + step).clamp(min as i64, max as i64).to_string();
         }
+        // Out of range, or a key left out a moment ago: the range, under the box.
+        let now = ui.input(|i| i.time);
+        let refused = ui
+            .data(|d| d.get_temp::<f64>(refused_at))
+            .map(|t| now - t)
+            .filter(|ago| *ago < REFUSED_TIP.as_secs_f64());
+        let ok = value.parse::<u64>().is_ok_and(|n| (min..=max).contains(&n));
+        if enabled && (!ok || refused.is_some()) {
+            let tip = number_range(min, max);
+            egui::Tooltip::for_widget(&resp).show(|ui| {
+                ui.label(tip);
+            });
+            if let Some(ago) = refused {
+                ui.ctx()
+                    .request_repaint_after(std::time::Duration::from_secs_f64(
+                        (REFUSED_TIP.as_secs_f64() - ago).max(0.05),
+                    ));
+            }
+        }
     }
     if resp.lost_focus() {
         *value = number_in(value, min, max).to_string();
+        ui.data_mut(|d| d.remove::<f64>(refused_at));
     }
     resp
+}
+
+/// A number box's text kept to digits (at most [`NUMBER_DIGITS`]); true when something else
+/// was typed or pasted and left out.
+pub(super) fn number_clean(value: &mut String) -> bool {
+    let before = value.len();
+    value.retain(|c| c.is_ascii_digit());
+    let refused = value.len() != before;
+    value.truncate(NUMBER_DIGITS);
+    refused
+}
+
+/// "From 4 to 1,024": a number box's range, as the interface language writes numbers.
+pub fn number_range(min: u64, max: u64) -> String {
+    crate::i18n::fmt(
+        // i18n: a number box's tip while what is typed is out of its range (or a key that isn't a digit was typed): {min} and {max} the smallest and largest numbers it takes
+        crate::i18n::t("From {min} to {max}"),
+        &[
+            ("min", &crate::i18n::count(min)),
+            ("max", &crate::i18n::count(max)),
+        ],
+    )
 }
 
 /// The number in a [`number_field`], brought into `min..=max` (empty: `min`).

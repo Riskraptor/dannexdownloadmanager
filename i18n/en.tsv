@@ -726,6 +726,7 @@
 #. Options → Remote → aria2 programs: check box (off by default): accept them from other devices on the local network too, not only this computer
 	Also from other devices on the local network	Also from other devices on the local network
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page's heading over the sources searched beside the DHT's torrents
 	Also search	Also search
 #. checkbox in the Options window
 	Also take files the browser would open (PDF, music, video)	Also take files the browser would open (PDF, music, video)
@@ -948,9 +949,9 @@
 #. {mb} = a number of megabytes; {hours} = a number of hours (keep the braces as they are)
 	At most {mb} MBytes\nin any {hours} hours	At most {mb} MBytes\nin any {hours} hours
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the settings page: the most data the look at the DHT can use in a day at the speed set ({size}: "1.32 GB"), and that it waits on a metered connection or when the data plan's cap is reached (and counts in the data plan)
+#. Search: the settings page: the most data the look for torrents can use in a day at the limits set ({size}: "1.32 GB"); it waits on a metered connection and when the data plan's cap is reached
 #. {size} = a file size such as "4.2 MB" (keep the braces as they are)
-	At most {size} a day. It waits on a metered connection and when the data plan's cap is reached, and counts in the data plan.	At most {size} a day. It waits on a metered connection and when the data plan's cap is reached, and counts in the data plan.
+	At most {size} a day. It waits on a metered connection and when the data plan's cap is reached.	At most {size} a day. It waits on a metered connection and when the data plan's cap is reached.
 #. text in network.rs
 #. the download list's Time left column of a download waiting for the data plan's cheap hours; {time} when they start (22:00)
 #. {time} = a time of day (keep the braces as they are)
@@ -1009,7 +1010,7 @@
 #. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
 #. the Dannex Player's controls, a button's name on hover: goes back 10 seconds ("s" for seconds)
 	Back 10 s	Back 10 s
-#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); button in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. button in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the settings page's button: back to the search and its results
 	Back to search	Back to search
 #. text in countries.rs
@@ -1832,6 +1833,9 @@
 #. remote control page (on a phone): DDM can't be reached now; the page keeps trying by itself
 #. the trailing ... means it is still going on: keep it
 	DDM does not answer. Trying again...	DDM does not answer. Trying again...
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page, what it does: DDM finds torrents on the public BitTorrent DHT and keeps an index of them on this computer; searches look there, so results grow while it is on
+	DDM finds torrents on the public BitTorrent DHT and keeps an index of them on this computer. Searches look there, so there is more to find the longer this is on.	DDM finds torrents on the public BitTorrent DHT and keeps an index of them on this computer. Searches look there, so there is more to find the longer this is on.
 #. text in the Download video window
 #. the Download video window: the browser chosen in Options has no cookies on this computer (not installed, or another profile); {browser} = its name
 	DDM found no cookies of {browser} on this computer. Check the browser and its profile in Options → Sites Logins.	DDM found no cookies of {browser} on this computer. Check the browser and its profile in Options → Sites Logins.
@@ -1843,7 +1847,7 @@
 	DDM found no photo or video at this address. The post may have been deleted, or be private.	DDM found no photo or video at this address. The post may have been deleted, or be private.
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the settings page: DDM hosts nothing, shares no index, shows what is on the DHT; downloading is the person's choice and responsibility (some things may be unlawful where they live)
-	DDM hosts nothing and shares nothing: it shows what the DHT has. Some of it may be unlawful to download where you live; what you download is your choice.	DDM hosts nothing and shares nothing: it shows what the DHT has. Some of it may be unlawful to download where you live; what you download is your choice.
+	DDM hosts and shares nothing: it shows what the DHT has. What you download is your choice, and some of it may be unlawful where you live.	DDM hosts and shares nothing: it shows what the DHT has. What you download is your choice, and some of it may be unlawful where you live.
 #. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
 #. in Download a post, before DDM has its helper programs (it gets them by itself, in the background)
 	DDM is getting ready to read posts. Try again in a moment.	DDM is getting ready to read posts. Try again in a moment.
@@ -1859,9 +1863,6 @@
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: no DHT node answers: what may help
 	DDM keeps asking. Check that this computer is online; a firewall or the network may block BitTorrent's UDP traffic. The torrents found before can still be searched.	DDM keeps asking. Check that this computer is online; a firewall or the network may block BitTorrent's UDP traffic. The torrents found before can still be searched.
-#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the settings page, what it does: DDM reads the public BitTorrent DHT (nodes say which torrents they track, peers give their names and files), keeps what it finds on this computer and searches there
-	DDM looks at the public BitTorrent DHT: its nodes say which torrents they track, and their peers give each one's name and files. DDM keeps what it finds on this computer and searches there.	DDM looks at the public BitTorrent DHT: its nodes say which torrents they track, and their peers give each one's name and files. DDM keeps what it finds on this computer and searches there.
 #. text in the Options window
 #. Options → Remote → Pair with DDM: the other computer's DDM asks its person to pair, with this code; {device} = its name
 	DDM on {device} asks there: Pair on both if the codes match.	DDM on {device} asks there: Pair on both if the codes match.
@@ -2760,6 +2761,9 @@
 #. the Description of a file a paired phone sent this computer; {device} = the phone's name
 #. a connection's state when it receives from another computer's DDM on the home network (LAN Boost): {device} = that computer's name
 	From {device}	From {device}
+#. text in standard windows
+#. a number box's tip while what is typed is out of its range (or a key that isn't a digit was typed): {min} and {max} the smallest and largest numbers it takes
+	From {min} to {max}	From {min} to {max}
 #. text in a download's progress window
 #. progress window, connections table header: the download comes from this many servers at once ({n}: 2 or more)
 #. {n} = a number (keep the braces as they are)
@@ -3052,6 +3056,9 @@
 #. text in standard windows
 #. a spin box's arrow, for screen readers: one more
 	Increase	Increase
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page's card heading: the index of torrents kept on this computer
+	Index	Index
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	India	India
@@ -3323,7 +3330,8 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Kazakhstan	Kazakhstan
-#. text in a dialog box; text in a download's progress window; text in the Add torrent window
+#. text in a dialog box; text in a download's progress window; text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer); text in the Add torrent window
+#. unit after a number box: kilobytes per second
 	KBytes/sec	KBytes/sec
 #. option (radio button) in the Scheduler window
 #. Scheduler: the kind of queue (read-only choice): finished downloads stay in the queue (the Synchronization queue)
@@ -3336,9 +3344,6 @@
 	Keep running when closing the window	Keep running when closing the window
 #. checkbox in the Add torrent window
 	Keep sharing torrents after they finish	Keep sharing torrents after they finish
-#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the settings page: the most room the index takes on the disk, in MB (a number box follows)
-	Keep the index under (MB):	Keep the index under (MB):
 #. checkbox in the Subscriptions window (Tasks → Subscriptions...)
 #. a subscription's settings: "Keep the last [10]" files, older ones deleted
 	Keep the last	Keep the last
@@ -3527,6 +3532,9 @@
 #. text in the Add torrent window
 #. Torrent settings: an upload speed limit for all torrents together, followed by a box with the speed and "KBytes/sec"
 	Limit uploading for all torrents to	Limit uploading for all torrents to
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page's card heading: how much of the connection the look for torrents may use, and when
+	Limits	Limits
 #. text in the theme picker (View → Theme → Choose a theme...)
 #. theme picker: the toolbar's icons as thin coloured lines
 	Line	Line
@@ -3757,7 +3765,7 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Mayotte	Mayotte
-#. text in the Options window; text in the Scheduler window
+#. text in the Options window; text in the Scheduler window; text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. unit after a number box: megabytes
 	MB	MB
 #. text in network.rs
@@ -4428,7 +4436,7 @@
 #. text in the Add torrent window
 	Off: a finished torrent stops, like any download.	Off: a finished torrent stops, like any download.
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the settings page, beside the switch: looking for torrents is off
+#. Search: the settings page: looking for torrents is off
 	Off: nothing is asked of the network.	Off: nothing is asked of the network.
 #. text in the Options window
 #. Options → Remote → Status: the remote control is off
@@ -5214,6 +5222,9 @@
 	Romania	Romania
 #. text in the Add torrent window
 	Romanian	Romanian
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page: about how many more torrents fit in the index ({more}: "700,000"); when it is full, dead and stale torrents make room first
+	Room for about {more} more. When it is full, dead and stale torrents go first.	Room for about {more} more. When it is full, dead and stale torrents go first.
 #. window title in rssdlg.rs
 	RSS feeds	RSS feeds
 #. text in the Scheduler window
@@ -5678,6 +5689,9 @@
 #. column title: file size
 #. column title: the file's size
 	Size	Size
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page: the most room the index takes on the disk (a number box follows, in MB)
+	Size limit	Size limit
 #. text in the Download video window
 	size unknown	size unknown
 #. text in a download's Properties window
@@ -5795,6 +5809,9 @@
 #. text in the Dannex Player (DDM's own video and sound player window, its messages over the picture)
 #. the Dannex Player's controls, the playback speed's name on hover (1×, 1.5×, 2×...)
 	Speed	Speed
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page: the most of the connection the look for torrents uses (a number box follows, in KB/s)
+	Speed limit	Speed limit
 #. checkbox in the Options window; text in a download's progress window; text in the tray icon's menu
 #. tab title: the tool that limits the download speed
 	Speed Limiter	Speed Limiter
@@ -5874,10 +5891,11 @@
 	State	State
 #. window title in the Statistics window (Downloads → Statistics)
 	Statistics	Statistics
-#. group box title in the Options window; text in a download's progress window; text in the Scheduler window
+#. group box title in the Options window; text in a download's progress window; text in the Scheduler window; text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. noun: label before the download's state
 #. column title in a torrent's Trackers tab: whether the tracker answers, or why not
 #. column title: the download's state
+#. Search: the settings page's card heading: what the look for torrents is doing now, and its switch
 	Status	Status
 #. text in a download's Properties window
 #. label before the download's state
@@ -6293,13 +6311,6 @@
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: why nothing matched: the index holds only what DDM has found so far ({torrents}: "12,345 torrents"); the DHT can't be asked for words
 	The index holds {torrents} found so far; the DHT can't be asked for words, so a search finds only what DDM has seen.	The index holds {torrents} found so far; the DHT can't be asked for words, so a search finds only what DDM has seen.
-#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the settings page: what the index on this computer holds and the room left: {torrents} ("12,345 torrents"), {size} its room on the disk ("35.20 MB"), {max} its most ("256 MB"), {more} about how many more fit ("700,000")
-#. {size} = a file size such as "4.2 MB" (keep the braces as they are)
-	The index holds {torrents} in {size} of {max}: room for about {more} more. When it is full, dead and stale torrents make room first.	The index holds {torrents} in {size} of {max}: room for about {more} more. When it is full, dead and stale torrents make room first.
-#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the settings page, what to expect: the index starts empty and grows while it is on (a few hundred torrents an hour on a slow line); the DHT can't be asked for words, only for torrents by their hash
-	The index starts empty and grows while this is on: a few hundred torrents an hour on a slow line, more on a fast one. The DHT can't be asked for words, only for a torrent by its hash, so a search finds what DDM has seen so far.	The index starts empty and grows while this is on: a few hundred torrents an hour on a slow line, more on a fast one. The DHT can't be asked for words, only for a torrent by its hash, so a search finds what DDM has seen so far.
 #. checkbox in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the settings page's checkbox: the Internet Archive's public search is asked too (films, music, books and programs there, all with torrents)
 	The Internet Archive (public domain and open works)	The Internet Archive (public domain and open works)
@@ -7161,14 +7172,6 @@
 #. text in playlistdlg.rs
 #. a quality in Download video for a whole playlist: each video at this height or the nearest below; {height} is a number (1080)
 	Up to {height}p	Up to {height}p
-#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: status line: the search's share of the connection; {rate} "16 KB/s"
-#. {rate} = a speed such as "1.2 MB/sec" (keep the braces as they are)
-	up to {rate}	up to {rate}
-#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: status line: the search's share of the connection grew while no download runs; {rate} "64 KB/s"
-#. {rate} = a speed such as "1.2 MB/sec" (keep the braces as they are)
-	up to {rate} while the line is idle	up to {rate} while the line is idle
 #. text in the Subscriptions window (Tasks → Subscriptions...)
 #. Subscriptions window, State column: a live stream not over, or a premiere to come
 	Upcoming	Upcoming
@@ -7202,9 +7205,6 @@
 #. Video helpers: button: pick a program for this line already on the computer
 #. the trailing ... means it opens a window: keep it
 	Use another program...	Use another program...
-#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
-#. Search: the settings page: the most of the connection the look at the DHT uses, in KB/s (a number box follows)
-	Use at most this much of the connection (KB/s):	Use at most this much of the connection (KB/s):
 #. button in helpers.rs
 #. Video helpers: button: go back to the copy DDM downloads and checks itself
 	Use DDM's own copy	Use DDM's own copy
@@ -7285,6 +7285,14 @@
 #. text in the Find subtitles window (subtitles for a video from subtitle sites: the list's right-click, D in the Dannex Player)
 #. OpenSubtitles window: under the username and password boxes: they may stay empty (the key alone works, with fewer downloads a day)
 	Username and password are optional.	Username and password are optional.
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: what the look for torrents uses of the connection now ({rate} "24 KB/s") of the share set in its settings ({share} "1.0 MB/s")
+#. {rate} = a speed such as "1.2 MB/sec" (keep the braces as they are)
+	Using {rate} of {share}	Using {rate} of {share}
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: what the look for torrents uses of the connection now ({rate} "24 KB/s") of its share, grown while no download runs ({share} "4.0 MB/s")
+#. {rate} = a speed such as "1.2 MB/sec" (keep the braces as they are)
+	Using {rate} of {share} while the line is idle	Using {rate} of {share} while the line is idle
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Uzbekistan	Uzbekistan
@@ -8107,6 +8115,10 @@
 #. RSS feeds window, under the rules: a rule's article could not be added, with why
 #. {error} = an error message (keep the braces as they are)
 	{title}: not added: {error}	{title}: not added: {error}
+#. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
+#. Search: the settings page: what the index on this computer holds: {torrents} ("12,345 torrents"), {size} its room on the disk ("35.20 MB"), {max} its most ("256 MB")
+#. {size} = a file size such as "4.2 MB" (keep the braces as they are)
+	{torrents} in {size} of {max}	{torrents} in {size} of {max}
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: how the index grows: {torrents} "12,345 torrents" found so far, {rate} "640 found an hour"
 #. {rate} = a speed such as "1.2 MB/sec" (keep the braces as they are)

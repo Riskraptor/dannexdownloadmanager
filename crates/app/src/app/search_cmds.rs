@@ -33,6 +33,11 @@ impl App {
             downloading,
             shown,
         );
+        self.search.open_lane(
+            &self.settings.search,
+            self.settings.remote_on,
+            self.settings.automation_api,
+        );
         // Its traffic counts in the data plan's usage, with the torrents' (it is BitTorrent's).
         let used = self.search.take_bytes();
         if used > 0 {

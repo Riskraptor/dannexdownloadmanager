@@ -74,7 +74,80 @@ fn bench_bytes_per_torrent_and_query_times() {
         ("a release tag (1080p)", "1080p".to_owned()),
         ("tag and source", "2160p bluray".to_owned()),
         ("a phrase", format!("\"{}\"", "web dl")),
+        // As typed, letter by letter (the phone asks at each one).
+        ("one letter being typed", synth.word_at(3)[..1].to_owned()),
+        ("two letters being typed", synth.word_at(3)[..2].to_owned()),
+        (
+            "a word and a letter typed",
+            format!("{} {}", synth.word_at(3), &synth.word_at(200)[..1]),
+        ),
     ];
+    // The same search asked twice in a row, as the next page asks it; and two searches at
+    // once (the phone's and the window's), against one alone.
+    let again = synth.word_at(60).to_owned();
+    let any = Filters::default();
+    ix.search_page(true, &again, &any, Order::Relevance, false)
+        .unwrap();
+    let mut times = Vec::new();
+    for _ in 0..7 {
+        let t = Instant::now();
+        ix.search_page(false, &again, &any, Order::Relevance, false)
+            .unwrap();
+        times.push(t.elapsed());
+    }
+    println!(
+        "{:57} {:>8.2} ms",
+        "the same search again (a next page)",
+        median(times).as_secs_f64() * 1e3
+    );
+    // A frequent word and a phrase (the window's and the phone's), both read once before so
+    // neither waits for the disk: the medians of seven.
+    let (a, b) = (synth.word_at(0).to_owned(), "\"web dl\"".to_owned());
+    let one = |q: &str| ix.search(q, &any, Order::Relevance, false).unwrap();
+    one(&a);
+    one(&b);
+    let (mut apart, mut together) = (Vec::new(), Vec::new());
+    for _ in 0..7 {
+        let t = Instant::now();
+        one(&a);
+        one(&b);
+        apart.push(t.elapsed());
+        let t = Instant::now();
+        std::thread::scope(|s| {
+            s.spawn(|| one(&a));
+            s.spawn(|| one(&b));
+        });
+        together.push(t.elapsed());
+    }
+    println!(
+        "{:57} {:>8.2} ms  (one after the other: {:.2} ms)",
+        "two searches at once",
+        median(together).as_secs_f64() * 1e3,
+        median(apart).as_secs_f64() * 1e3
+    );
+    // A quick search asked while a slow one runs (the phone's beside the window's): how long
+    // the quick one takes to answer.
+    let rare = synth.word_at(4_000).to_owned();
+    let tagged = "2160p bluray".to_owned();
+    let letter = synth.word_at(3)[..1].to_owned();
+    for slow in [&tagged, &letter] {
+        one(slow);
+        let mut waited = Vec::new();
+        for _ in 0..7 {
+            std::thread::scope(|s| {
+                s.spawn(|| one(slow));
+                std::thread::sleep(Duration::from_millis(3));
+                let t = Instant::now();
+                one(&rare);
+                waited.push(t.elapsed());
+            });
+        }
+        println!(
+            "{:57} {:>8.2} ms",
+            format!("a rare word asked while \"{slow}\" is searched"),
+            median(waited).as_secs_f64() * 1e3
+        );
+    }
     for (what, q) in queries {
         let mut times = Vec::new();
         let mut found = (0usize, 0usize);

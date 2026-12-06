@@ -82,8 +82,8 @@ pub fn results(shown: usize, total: usize) -> String {
             // i18n: Search: how many results show of all that matched; {shown} and {total} numbers
             crate::i18n::t("{shown} of {total} results"),
             &[
-                ("shown", &crate::i18n::integer(shown as u64)),
-                ("total", &crate::i18n::integer(total as u64)),
+                ("shown", &crate::i18n::count(shown as u64)),
+                ("total", &crate::i18n::count(total as u64)),
             ],
         )
     } else {
@@ -143,8 +143,8 @@ pub fn swarm(seeds: Option<u32>, leechers: Option<u32>) -> Option<String> {
         // i18n: Search: a torrent's swarm as the DHT estimates it: {seeds} computers with all of it, {peers} still downloading it
         crate::i18n::t("{seeds} seeds, {peers} peers"),
         &[
-            ("seeds", &crate::i18n::integer(s.into())),
-            ("peers", &crate::i18n::integer(l.into())),
+            ("seeds", &crate::i18n::count(s.into())),
+            ("peers", &crate::i18n::count(l.into())),
         ],
     ))
 }
@@ -201,21 +201,42 @@ pub fn release_language(l: &str) -> &'static str {
     }
 }
 
-/// The status line's share: "up to 16 KB/s", or "up to 64 KB/s while the line is idle" when it
-/// grew.
-pub fn share(now: u64, set: u64) -> String {
-    let rate = crate::model::rate(now as f64);
+/// What the look for torrents uses of the connection now, of what it may: "Using 24 KB/s of
+/// 1.0 MB/s", or "... of 4.0 MB/s while the line is idle" when its share grew. (The status
+/// line showed the speed alone, which read as a download's.)
+pub fn traffic(rate: f64, now: u64, set: u64) -> String {
+    // Short ("24 KB/s"), not the progress window's three decimals: a status line's figure.
+    let (rate, share) = (
+        crate::model::rate_short(rate),
+        crate::model::rate_short(now as f64),
+    );
+    let args = [("rate", rate.as_str()), ("share", share.as_str())];
     if now > set {
         crate::i18n::fmt(
-            // i18n: Search: status line: the search's share of the connection grew while no download runs; {rate} "64 KB/s"
-            crate::i18n::t("up to {rate} while the line is idle"),
-            &[("rate", &rate)],
+            // i18n: Search: what the look for torrents uses of the connection now ({rate} "24 KB/s") of its share, grown while no download runs ({share} "4.0 MB/s")
+            crate::i18n::t("Using {rate} of {share} while the line is idle"),
+            &args,
         )
     } else {
         crate::i18n::fmt(
-            // i18n: Search: status line: the search's share of the connection; {rate} "16 KB/s"
-            crate::i18n::t("up to {rate}"),
-            &[("rate", &rate)],
+            // i18n: Search: what the look for torrents uses of the connection now ({rate} "24 KB/s") of the share set in its settings ({share} "1.0 MB/s")
+            crate::i18n::t("Using {rate} of {share}"),
+            &args,
         )
     }
+}
+
+/// What the look for torrents found and uses: "18,142 torrents · 1,240 found an hour · Using
+/// 75 KB/s of 1.0 MB/s" (the parts it has).
+pub fn found(sh: &super::service::Shared) -> String {
+    let mut parts = vec![torrents(sh.totals.torrents)];
+    if sh.state == State::Crawling {
+        if sh.per_hour >= 1.0 {
+            parts.push(per_hour(sh.per_hour));
+        }
+        if sh.rate_now > 0 {
+            parts.push(traffic(sh.rate, sh.rate_now, sh.set_rate));
+        }
+    }
+    parts.join(" \u{00b7} ")
 }

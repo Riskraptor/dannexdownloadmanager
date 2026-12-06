@@ -7,13 +7,15 @@
 //! Its parts: `service` (the crawler, the index and the searches on the app's runtime: the
 //! window only reads what they last said), `view` (the view in the list's place: the search
 //! bar, `filters`, `results`, `details` and `tree` beside them, `states`: what shows when
-//! there are no results, the status line), `setup` (turning it on, its limits, `setup_sources`),
-//! `sources` (the person's own Torznab indexers, the Internet Archive), `release` (what a name
-//! says: quality, languages), `menu` (its commands), `words`, `sample` (made-up results for the
-//! screenshots), `tests`.
+//! there are no results, the status line), `setup` (turning it on, its limits, the index:
+//! `setup_cards`, `setup_sources`), `sources` (the person's own Torznab indexers, the Internet
+//! Archive), `remote` and `lane` (a paired phone's searches, answered beside the window),
+//! `release` (what a name says: quality, languages), `menu` (its commands), `words`, `sample`
+//! (made-up results for the screenshots), `tests`.
 
 mod details;
 mod filters;
+mod lane;
 mod menu;
 mod release;
 mod remote;
@@ -21,6 +23,7 @@ mod results;
 mod sample;
 mod service;
 mod setup;
+mod setup_cards;
 mod setup_sources;
 pub mod sources;
 mod states;
@@ -35,6 +38,7 @@ use std::time::{Duration, Instant};
 
 use serde::{Deserialize, Serialize};
 
+pub use lane::Lane;
 pub use menu::{NodeCmd, SearchCmd, node_entries};
 pub use service::{Pause, Service};
 pub use view::Page;
@@ -73,7 +77,10 @@ pub struct SearchSettings {
 /// The share of the line it takes unless the person says otherwise: a sixth of a slow line.
 pub const DEFAULT_RATE_KB: u64 = 16;
 pub const MIN_RATE_KB: u64 = 4;
-pub const MAX_RATE_KB: u64 = 1024;
+/// 8 MB/s: a fast line's share. The look took 1 MB/s at most until 2.4, and its idle growth
+/// stopped there too, so on a fast line both did nothing; what it really uses is shown beside
+/// the limit (the crawl uses far less than its share: it waits on nodes and peers).
+pub const MAX_RATE_KB: u64 = 8 * 1024;
 /// A quarter of a gigabyte: about 700,000 torrents (measured: under 400 bytes each).
 pub const DEFAULT_DISK_MB: u64 = 256;
 pub const MIN_DISK_MB: u64 = 64;
@@ -105,6 +112,16 @@ impl SearchSettings {
 
     pub fn max_disk(&self) -> u64 {
         self.disk_mb.clamp(MIN_DISK_MB, MAX_DISK_MB) << 20
+    }
+
+    /// The most its share can be: the one set, grown while the line is idle when it may grow
+    /// (what a day can cost at most).
+    pub fn most_rate(&self) -> u64 {
+        if self.grow_idle {
+            (self.rate() * IDLE_GROWTH).min(MAX_RATE_KB * 1024)
+        } else {
+            self.rate()
+        }
     }
 
     /// The share now: the one set, grown while the line has been idle `idle_for` (a minute
@@ -176,6 +193,8 @@ pub struct Search {
     /// A paired phone asked for the search to be turned on: its name, until the person
     /// answers the notice (`dialogs::SearchAsk`).
     pub asked_on_by: Option<String>,
+    /// The phones' searches answered beside the window ([`Search::open_lane`]).
+    pub lane: Lane,
 }
 
 impl Search {
@@ -223,6 +242,17 @@ impl Search {
                 sources: s.sources(),
             });
         }
+    }
+
+    /// The lane open to the phones' searches while torrent search is on with its service
+    /// started (closed, the window answers them, its refusals too).
+    pub fn open_lane(&self, s: &SearchSettings, remote_on: bool, api_on: bool) {
+        let asker = self
+            .service
+            .as_ref()
+            .filter(|_| s.on && !self.sample)
+            .map(Service::asker);
+        self.lane.open(asker, s.adult, remote_on, api_on);
     }
 
     /// The tree's count beside its node: the index's torrents, once known.
