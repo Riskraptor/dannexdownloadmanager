@@ -75,9 +75,9 @@ impl Read {
         let pictures: Vec<&DFormat> = self.formats.iter().filter(|f| f.video).collect();
         if let [one] = pictures.as_slice()
             && one.audio
-            && let Some(i) = out.iter().position(|c| {
-                c.ext == one.ext && c.key().is_none_or(|k| k.starts_with('v'))
-            })
+            && let Some(i) = out
+                .iter()
+                .position(|c| c.ext == one.ext && c.key().is_none_or(|k| k.starts_with('v')))
         {
             let (size, approx) = (out[i].size, out[i].approx);
             out[i] = Choice {

@@ -11,7 +11,9 @@ use sha2::Digest;
 /// its type `ptype`.
 fn master(s: &LabServer, id: &str, ptype: &str) -> String {
     let hex = hex::encode(&sha2::Sha256::digest(id.as_bytes())[..24]);
-    s.url(&format!("/players/m/{id}/aes/0/{hex}?noext=1&ptype={ptype}"))
+    s.url(&format!(
+        "/players/m/{id}/aes/0/{hex}?noext=1&ptype={ptype}"
+    ))
 }
 
 fn opts(streams: bool) -> Options {
@@ -42,10 +44,18 @@ async fn a_playlist_served_as_a_file_is_a_stream_not_a_file() {
     for ptype in ["octet", "none", "text", "mpegurl"] {
         let url = master(&s, &format!("pa-{ptype}"), ptype);
         let (out, files) = download(&url, true).await;
-        assert!(matches!(out, Err(Error::GotStream)), "{ptype}: {:?}", out.map(|b| b.len()));
+        assert!(
+            matches!(out, Err(Error::GotStream)),
+            "{ptype}: {:?}",
+            out.map(|b| b.len())
+        );
         assert_eq!(files, 0, "{ptype}: nothing saved");
-        let probed = mdm_engine::probe_kept(url.parse().unwrap(), Default::default(), &opts(true)).await;
-        assert!(matches!(probed, Err(Error::GotStream)), "{ptype}: {probed:?}");
+        let probed =
+            mdm_engine::probe_kept(url.parse().unwrap(), Default::default(), &opts(true)).await;
+        assert!(
+            matches!(probed, Err(Error::GotStream)),
+            "{ptype}: {probed:?}"
+        );
     }
     // Without `streams` (DDM's own fetches): the playlist, as asked.
     let (out, _) = download(&master(&s, "pa-off", "octet"), false).await;
@@ -61,11 +71,15 @@ async fn a_small_file_of_no_extension_is_still_a_file() {
     let (out, files) = download(&url, true).await;
     assert_eq!(out.expect("downloaded"), b"ddm-players-key!");
     assert_eq!(files, 1);
-    let (info, kept) = mdm_engine::probe_kept(url.parse().unwrap(), Default::default(), &opts(true))
-        .await
-        .expect("a file");
+    let (info, kept) =
+        mdm_engine::probe_kept(url.parse().unwrap(), Default::default(), &opts(true))
+            .await
+            .expect("a file");
     assert_eq!(info.size, Some(16));
-    assert!(kept.is_none(), "its answer went into the look: the download asks again");
+    assert!(
+        kept.is_none(),
+        "its answer went into the look: the download asks again"
+    );
     // A piece of the stream: typed as one, never looked into.
     let hex = hex::encode(&sha2::Sha256::digest(b"pa-piece")[..24]);
     let url = s.url(&format!("/players/m/pa-piece/aes/2/{hex}/0?noext=1"));

@@ -19,7 +19,11 @@ pub(super) fn got_stream(item: &Item) -> bool {
 /// page's title the browser gave (`video_title`), as a video's is made of it, else its own stem;
 /// its type is the stream's, found as it finishes (`.mp4` until then).
 pub(super) fn stream_name(item: &Item) -> String {
-    let page = item.context.referer.as_deref().or(item.context.url.as_deref());
+    let page = item
+        .context
+        .referer
+        .as_deref()
+        .or(item.context.url.as_deref());
     let stem = item
         .context
         .video_title
@@ -64,7 +68,9 @@ impl App {
             ..Default::default()
         });
         // i18n: event log entry: the download's address answered with a video stream's playlist instead of a file, so DDM downloads it as a video by itself
-        item.note(crate::i18n::t("The address is a video stream: downloading it as a video"));
+        item.note(crate::i18n::t(
+            "The address is a video stream: downloading it as a video",
+        ));
         self.dirty = true;
         self.start_video(id, shown);
         true

@@ -89,24 +89,39 @@ mod tests {
     fn a_playlist_is_known_by_its_type_or_looked_into_when_nothing_says() {
         let at = |s: &str| Url::parse(s).unwrap();
         let hex = at("https://cdn.example/aes/0/9f86d081884c7d659a2feaa0");
-        let typed = h(&[("content-type", "application/vnd.apple.mpegurl; charset=utf-8")]);
+        let typed = h(&[(
+            "content-type",
+            "application/vnd.apple.mpegurl; charset=utf-8",
+        )]);
         assert_eq!(looks(&hex, &typed), Looks::Playlist);
         let dash = h(&[("content-type", "application/dash+xml")]);
-        assert_eq!(looks(&at("https://cdn.example/v.mpd"), &dash), Looks::Playlist);
-        let octet = h(&[("content-type", "application/octet-stream"), ("content-length", "812")]);
+        assert_eq!(
+            looks(&at("https://cdn.example/v.mpd"), &dash),
+            Looks::Playlist
+        );
+        let octet = h(&[
+            ("content-type", "application/octet-stream"),
+            ("content-length", "812"),
+        ]);
         assert_eq!(looks(&hex, &octet), Looks::Maybe);
         let none = h(&[("content-length", "300")]);
         assert_eq!(looks(&hex, &none), Looks::Maybe);
         // A file: an extension, a name of the server's, a size past the peek or none said, a
         // media type.
-        assert_eq!(looks(&at("https://cdn.example/a/setup.bin"), &octet), Looks::File);
+        assert_eq!(
+            looks(&at("https://cdn.example/a/setup.bin"), &octet),
+            Looks::File
+        );
         let named = h(&[
             ("content-type", "application/octet-stream"),
             ("content-length", "812"),
             ("content-disposition", "attachment; filename=x"),
         ]);
         assert_eq!(looks(&hex, &named), Looks::File);
-        let big = h(&[("content-type", "application/octet-stream"), ("content-length", "70000000")]);
+        let big = h(&[
+            ("content-type", "application/octet-stream"),
+            ("content-length", "70000000"),
+        ]);
         assert_eq!(looks(&hex, &big), Looks::File);
         let chunked = h(&[("content-type", "application/octet-stream")]);
         assert_eq!(looks(&hex, &chunked), Looks::File);

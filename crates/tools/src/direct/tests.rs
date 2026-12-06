@@ -264,7 +264,10 @@ fn a_single_ts_stream_is_offered_as_ts_and_as_mp4() {
     );
     assert_eq!(read.pick("hls-0").unwrap().finish, Finish::One);
     let mp4 = read.pick(&format!("{AS_MP4}hls-0")).unwrap();
-    assert_eq!((mp4.formats[0].id.as_str(), &mp4.finish), ("hls-0", &Finish::Remux));
+    assert_eq!(
+        (mp4.formats[0].id.as_str(), &mp4.finish),
+        ("hls-0", &Finish::Remux)
+    );
     // Without ffmpeg: the TS alone.
     let labels: Vec<String> = read.choices(false).into_iter().map(|c| c.label).collect();
     assert_eq!(labels, ["TS"]);
@@ -290,7 +293,11 @@ fn a_single_ts_stream_is_offered_as_ts_and_as_mp4() {
         ],
         ..read.clone()
     };
-    assert!(two.choices(true).iter().all(|c| !c.selector.starts_with(AS_MP4)));
+    assert!(
+        two.choices(true)
+            .iter()
+            .all(|c| !c.selector.starts_with(AS_MP4))
+    );
     assert!(read.pick(&format!("{AS_MP4}nothing")).is_none());
 }
 
