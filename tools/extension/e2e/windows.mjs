@@ -44,7 +44,7 @@ public static class W {
 
 // The address in the Download video window's "Page address" box, read through UI Automation
 // (the app's windows have AccessKit adapters, also off the screens); null while it isn't open.
-export function videoAddress(pid) {
+export function videoAddress(pid, field = "Page address") {
   if (!WIN) throw new Skip(NO_UIA);
   const script = `
 Add-Type -AssemblyName UIAutomationClient; Add-Type -AssemblyName UIAutomationTypes
@@ -52,7 +52,7 @@ $A = [System.Windows.Automation.AutomationElement]
 $pid_ = New-Object System.Windows.Automation.PropertyCondition($A::ProcessIdProperty, ${pid})
 $edit = New-Object System.Windows.Automation.AndCondition(
   (New-Object System.Windows.Automation.PropertyCondition($A::ControlTypeProperty, [System.Windows.Automation.ControlType]::Edit)),
-  (New-Object System.Windows.Automation.PropertyCondition($A::NameProperty, '${psq(appText("Page address"))}')))
+  (New-Object System.Windows.Automation.PropertyCondition($A::NameProperty, '${psq(appText(field))}')))
 foreach ($w in $A::RootElement.FindAll([System.Windows.Automation.TreeScope]::Children, $pid_)) {
   $e = $w.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $edit)
   if ($e) { 'ADDRESS ' + $e.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).Current.Value; break }
@@ -83,6 +83,9 @@ const psq = (s) => s.replace(/'/g, "''");
 // A window's title: right to left, in an embedding (i18n::window_title).
 const appTitle = (en) => (/^(ar|he|fa|ur)\b/i.test(process.env.E2E_LANG || "") ? `\u202b${appText(en)}\u202c` : appText(en));
 export const VIDEO_WINDOW = appTitle("Download video from a page");
+// Where a social site's post goes instead (one that may hold several photos and videos: DDM
+// looks for each there), its address in "Post address".
+export const POST_WINDOW = appTitle("Download a post");
 
 // Whether the Download video window's "Download Now" is enabled: yt-dlp looked the address up
 // and offered something to download (#155). null while the window isn't open. With `press`, it is

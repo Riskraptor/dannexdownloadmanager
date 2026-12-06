@@ -113,8 +113,10 @@ export const STREAM_CASES = {
       return p && p.rows.length && !p.busy ? p : null;
     });
     const rowsMs = Date.now() - clicked;
-    const row = m.rows.find((r) => /\b720p\b/.test(r.name));
-    if (!row) throw new Error(`no 720p row: ${JSON.stringify(m.rows.map((r) => r.name))}`);
+    // A stream of one quality: offered by its type and the video's length (and as an MP4 of the
+    // same pieces when DDM has ffmpeg), the TS taken here.
+    const row = m.rows.find((r) => /^⁦TS⁩ file, \d+ min \d\d sec$/.test(r.name));
+    if (!row) throw new Error(`no TS row with the stream's length: ${JSON.stringify(m.rows.map((r) => r.name))}`);
     await sleep(400); // rows that just came take no click in their first 300 ms
     const pid = appPid();
     await s.mouse(row.x, row.y, "click");

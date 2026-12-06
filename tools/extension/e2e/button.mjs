@@ -4,7 +4,13 @@ import fs from "node:fs";
 import path from "node:path";
 import { root, LAB, sleep, until } from "./base.mjs";
 import { data } from "./app.mjs";
-import { appWindows, videoAddress, VIDEO_WINDOW, appPid } from "./windows.mjs";
+import { appWindows, videoAddress, VIDEO_WINDOW, POST_WINDOW, appPid } from "./windows.mjs";
+
+// The window a click opened: Download video, or Download a post for a post; "" while neither is.
+const openedWindow = (pid) => {
+  const w = appWindows(pid);
+  return w.includes(VIDEO_WINDOW) ? VIDEO_WINDOW : w.includes(POST_WINDOW) ? POST_WINDOW : "";
+};
 
 export const near = (a, b, what) => {
   if (Math.abs(a - b) > 6) throw new Error(`${what}: ${Math.round(a)} instead of ${Math.round(b)}`);
@@ -111,13 +117,13 @@ export async function hover(session, v) {
 export async function openInMdm(session, pid) {
   for (let i = 0; i < 5; i += 1) {
     const m = await until("the qualities' menu or the Download video window", 15000, async () =>
-      (appWindows(pid).includes(VIDEO_WINDOW) && "window") || (await session.picks("open")),
+      (openedWindow(pid) && "window") || (await session.picks("open")),
     );
     if (m === "window") return i ? "menu" : "window";
     await session.mouse(m.open.x, m.open.y, "click");
     // The qualities that came just then pushed "Open in…" down: the click landed on a row, which
     // takes no click in its first 300 ms (video.js). Read where it is now, and again.
-    const opened = await until("the Download video window", 3000, () => appWindows(pid).includes(VIDEO_WINDOW)).catch(() => false);
+    const opened = await until("the Download video window", 3000, () => Boolean(openedWindow(pid))).catch(() => false);
     if (opened) return "menu";
   }
   throw new Error(`"Open in Dannex Download Manager…" opened no window`);
@@ -151,16 +157,17 @@ const morePart = async (session, b) => {
 export async function clickButton(session, b, shot = "") {
   const pid = appPid();
   appWindows(pid, VIDEO_WINDOW);
-  await until("the Download video window closed", 5000, () => !appWindows(pid).includes(VIDEO_WINDOW));
+  appWindows(pid, POST_WINDOW);
+  await until("the Download video window closed", 5000, () => !openedWindow(pid));
   await session.mouse(await mainPart(session, b), (b.t + b.b) / 2, "click");
   await openInMdm(session, pid);
-  await until("the Download video window", 15000, () => appWindows(pid).includes(VIDEO_WINDOW));
-  const address = await until("the Download video window's address", 10000, () => videoAddress(pid));
+  const win = await until("the Download video window", 15000, () => openedWindow(pid));
+  const address = await until("the Download video window's address", 10000, () => videoAddress(pid, win === POST_WINDOW ? "Post address" : "Page address"));
   if (shot) {
     await sleep(1500);
-    spawnSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path.join(root, "tools", "lab", "cap-own.ps1"), "-ProcessId", String(pid), "-Title", VIDEO_WINDOW, "-Out", shot]);
+    spawnSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path.join(root, "tools", "lab", "cap-own.ps1"), "-ProcessId", String(pid), "-Title", win, "-Out", shot]);
   }
-  appWindows(pid, VIDEO_WINDOW);
+  appWindows(pid, win);
   return address;
 }
 

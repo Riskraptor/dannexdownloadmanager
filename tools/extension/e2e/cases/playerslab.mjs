@@ -167,8 +167,8 @@ async function onePage(t, p) {
     return row;
   }
   Object.assign(row, await fetchRow(s, off, m.rows[0], p, p.ext));
-  if (p.ext === "ts" && row.download === "complete") {
-    // The MP4 row of the same stream.
+  if (p.ext === "ts" && row.download === "complete" && ffmpeg) {
+    // The MP4 row of the same stream, offered when DDM has ffmpeg (E2E_FFMPEG, else one on PATH).
     await s.mouse(2, 2, "click");
     await sleep(300);
     const again = await openMenu(s, v, off, 20);
@@ -262,7 +262,7 @@ function short(p, r) {
     const want = [...p.all].sort((x, y) => x - y);
     if (secs.length === want.length && secs.some((x, i) => Math.abs(x - want[i]) > 1.5)) out.push(`Download all: they play ${secs.map((x) => x.toFixed(1)).join(", ")} s, not ${want.join(", ")}`);
   }
-  if (p.ext === "ts" && r.download === "complete") {
+  if (p.ext === "ts" && r.download === "complete" && ffmpeg) {
     const m = r.mp4 || {};
     if (m.download !== "complete") out.push(`MP4 row: ${m.download || "not tried"}`);
     else if (!m.type || !m.title) out.push(`MP4 row named ${m.file}`);

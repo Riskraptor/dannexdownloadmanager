@@ -220,7 +220,7 @@ export const MEDIA_CASES = {
       if (l.text !== "Download audio") throw new Error(`the button says "${l.text}"`);
       const { m, ms: rowsMs } = await menuRows(b, "the sound");
       const row = m.rows.find((r) => r.key.startsWith("file-"));
-      if (!/^Audio only, original ⁦MP3⁩$/.test(row.name)) throw new Error(`the sound's row: ${row.name}`);
+      if (!/^⁦MP3⁩ file, original audio$/.test(row.name)) throw new Error(`the sound's row: ${row.name}`);
       const item = await pickFile(row, "Lab Artist - Lab Song.mp3", 40306, "Music");
       done.push(`music bar: button on the bar ${ms} ms after the play, rows ${rowsMs} ms after the click (${m.rows.map((r) => r.name).join(", ")}), ${item.file} downloaded`);
     }
@@ -247,7 +247,7 @@ export const MEDIA_CASES = {
       if (!b) throw new Error("no button over the player");
       const { m, ms: rowsMs } = await menuRows(b, "the ranged file");
       const row = m.rows.find((r) => r.key.startsWith("file-"));
-      if (!/^⁦180p MP4⁩$/.test(row.name)) throw new Error(`the file's row: ${row.name}`);
+      if (!/^⁦MP4⁩ file, quality ⁦180p⁩$/.test(row.name)) throw new Error(`the file's row: ${row.name}`);
       const item = await pickFile(row, "Ranged clip.mp4", size, "Video");
       done.push(`ranges: ${ranges} ranges of one file, button ${ms} ms after the play, rows ${rowsMs} ms after the click (${row.name} ${row.size}), ${item.file} downloaded whole (${size} bytes)`);
     }
