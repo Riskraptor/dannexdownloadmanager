@@ -6167,6 +6167,12 @@
 #. text in a dialog box
 #. Download File Info: why Preview is greyed when the address didn't answer
 	The address didn't answer	The address didn't answer
+#. text in errors.rs
+#. a download's error, rarely seen: its address answered with a video stream's playlist instead of a file; DDM then downloads it as a video by itself
+	the address is a video stream's playlist, not a file	the address is a video stream's playlist, not a file
+#. message or event log entry in the main window
+#. event log entry: the download's address answered with a video stream's playlist instead of a file, so DDM downloads it as a video by itself
+	The address is a video stream: downloading it as a video	The address is a video stream: downloading it as a video
 #. text in a download's Properties window
 	The address must be an http(s) or ftp(s) address	The address must be an http(s) or ftp(s) address
 #. text in extracting archives (a download's log, the Archive password window)
@@ -8325,6 +8331,10 @@ extension	Download all links with DDM	Download all links with DDM
 #. command in the browser's right-click menu on a page: download the video and sound files of the whole page (they open in the app's list to tick); keep the name Dannex Download Manager as it is
 extension	Download all videos and audio with DDM	Download all videos and audio with DDM
 #. text in the browser extension
+#. a command of the menu of qualities under the download button over a video, above Open in DDM…, on a page whose players play several videos: Dannex Download Manager downloads every one of them at once, without a window; short
+#. {count} = a number (keep the braces as they are)
+extension	Download all {count} videos	Download all {count} videos
+#. text in the browser extension
 #. the label of the download button shown on a music site's, a podcast's or a radio's player bar (a sound playing with no video to point at); keep it short, like 'Download video'
 extension	Download audio	Download audio
 #. text in the browser extension
@@ -8672,6 +8682,10 @@ extension	Your last download stayed in the browser.	Your last download stayed in
 #. on the extension's status page: the last download the browser kept instead of handing it to Dannex Download Manager, with its file name; a sentence saying why follows
 #. {name} = a file name (keep the braces as they are)
 extension	Your last download stayed in the browser: {name}	Your last download stayed in the browser: {name}
+#. text in the browser extension
+#. shown briefly on the download button after Download all: how many of the page's videos Dannex Download Manager took (two or more); keep the name DDM as it is
+#. {count} = a number (keep the braces as they are)
+extension	{count} videos sent to DDM	{count} videos sent to DDM
 #. text in the browser extension
 #. a video's length in the menu of qualities under the download button over a video, an hour or more: hours and minutes (abbreviated)
 #. {hours} = a number of hours (keep the braces as they are)

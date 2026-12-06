@@ -197,6 +197,8 @@
   const openRow = picks.querySelector('[data-act="window"]');
   // "Whole playlist…", on a YouTube watch page played from a playlist (listPage).
   const listRow = picks.querySelector('[data-act="list"]');
+  // "Download all N videos", on a page with several streams (its players').
+  const allRow = picks.querySelector('[data-act="all"]');
   // Said to a screen reader only (a row picked before the app's list came).
   const live = picks.querySelector(".live");
   // Options' size and look (`panelOpts`) on the button and its two menus: classes the sheet
@@ -796,7 +798,7 @@
     get video() { return video; }, set video(v) { video = v; },
     AHEAD_KEEP_MS, AHEAD_RETRY_MS, AHEAD_TRIES, AUTO_MS, CLIP_S, CORNER_SPOTS, DRAG_PX, INSET,
     MIN_AUDIO_H, MIN_W, SETTLE_S, ask, audios, autoShow, boxOf, closeMenu, describe, download, ext,
-    flash, go, host, idleLabel, inView, isDismissed, label, landedAt, lang, listRow, listRows, live,
+    allRow, flash, go, host, idleLabel, inView, isDismissed, label, landedAt, lang, listRow, listRows, live,
     menu, more, note, openRow, picks, pill, privateWindow, qualities, relook, root, rows, run, send,
     shadow, shadowVideos, show, showsAsPlayer, t, tWith, tabList, tabs, teardown, videos,
   };

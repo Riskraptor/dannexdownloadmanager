@@ -1,13 +1,14 @@
 //! Conversions end to end with a real ffmpeg (`MDM_TEST_FFMPEG`, else the one on PATH; the
 //! test says so and passes without one): short clips made by ffmpeg itself (a test pattern and
 //! a tone: nothing anyone owns) converted to every target, each result read back; a stopped
-//! conversion leaves nothing behind.
+//! conversion leaves nothing behind. A stream's joined TS put in an MP4 as it is.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use mdm_tools::convert::{ConvertError, Job, Target, convert, probe};
+use mdm_tools::direct::{Finish, Saved, SavedKind, SavedStream, finish};
 
 fn ffmpeg() -> Option<PathBuf> {
     if let Some(p) = std::env::var_os("MDM_TEST_FFMPEG").map(PathBuf::from) {
@@ -206,4 +207,81 @@ fn a_stopped_conversion_leaves_nothing() {
     assert_eq!(r, Err(ConvertError::Stopped));
     assert!(!dir.path().join("long (smaller).mp4").exists());
     assert!(leftovers(dir.path()).is_empty());
+}
+
+/// The menu's MP4 row: a single stream's joined MPEG-TS put in an MP4 as it is, its sound AAC
+/// (ADTS frames made MP4's) or MP3 (as it is); the TS gone, the MP4 as long; nothing encoded.
+#[test]
+fn a_joined_ts_is_put_in_an_mp4() {
+    let Some(ff) = ffmpeg() else {
+        eprintln!("no ffmpeg (MDM_TEST_FFMPEG, PATH): the MP4 isn't tried here");
+        return;
+    };
+    let dir = tempfile::tempdir().unwrap();
+    for (sound, codec) in [("aac", "aac"), ("libmp3lame", "mp3")] {
+        let ts = dir.path().join(format!("Lesson.{codec}.fddm.ts"));
+        clip(
+            &ff,
+            &ts,
+            &["-c:v", "libopenh264", "-b:v", "2M"],
+            &["-c:a", sound, "-f", "mpegts"],
+            "640x360",
+            4,
+        );
+        let saved = Saved {
+            output: dir.path().join(format!("Lesson {codec}.mp4")),
+            streams: vec![SavedStream {
+                format_id: "hls".into(),
+                path: ts.clone(),
+                url: "http://127.0.0.1/v/index.m3u8".parse().unwrap(),
+                kind: SavedKind::Hls,
+                size: None,
+                exact: false,
+                extra: None,
+                extra_key: None,
+                headers: Vec::new(),
+                browser: None,
+            }],
+            finish: Finish::Remux,
+            manifest: None,
+        };
+        let done = finish(&saved, Some(&ff), &AtomicBool::new(false))
+            .unwrap_or_else(|e| panic!("{codec}: {e:?}"));
+        assert_eq!(done, dir.path().join(format!("Lesson {codec}.mp4")));
+        assert!(!ts.exists(), "{codec}: the TS is removed");
+        let m = probe(&ff, &done).unwrap();
+        assert_eq!(m.video.unwrap().codec, "h264");
+        assert_eq!(m.audio.unwrap().codec, codec);
+        assert!((m.duration.unwrap() - 4.0).abs() < 0.3, "{:?}", m.duration);
+        assert!(leftovers(dir.path()).is_empty());
+    }
+    // No ffmpeg: kept as the TS it is.
+    let ts = dir.path().join("Alone.fddm.ts");
+    clip(
+        &ff,
+        &ts,
+        &["-c:v", "libopenh264"],
+        &["-c:a", "aac", "-f", "mpegts"],
+        "320x180",
+        1,
+    );
+    let saved = Saved {
+        output: dir.path().join("Alone.mp4"),
+        streams: vec![SavedStream {
+            format_id: "hls".into(),
+            path: ts,
+            url: "http://127.0.0.1/v/index.m3u8".parse().unwrap(),
+            kind: SavedKind::Hls,
+            size: None,
+            exact: false,
+            extra: None,
+            extra_key: None,
+            headers: Vec::new(),
+            browser: None,
+        }],
+        finish: Finish::Remux,
+        manifest: None,
+    };
+    let kept = finish(&saved, None, &AtomicBool::new(false)).unwrap();
+    assert_eq!(kept, dir.path().join("Alone.ts"));
 }

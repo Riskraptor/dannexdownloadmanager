@@ -17,3 +17,19 @@ $plain = @("-map_metadata", "-1", "-fflags", "+bitexact", "-flags:v", "+bitexact
 & $Ffmpeg @common -f lavfi -i "smptebars=size=320x180:rate=10:duration=8" -f lavfi -i "sine=frequency=550:duration=8:sample_rate=48000" `
   @plain -c:v libvpx-vp9 -b:v 40k -deadline realtime -cpu-used 8 -c:a libopus -b:a 24k -ac 1 -shortest (Join-Path $here "clip.webm")
 Get-ChildItem $here -File -Exclude *.ps1 | ForEach-Object { "{0,-10} {1,8} bytes" -f $_.Name, $_.Length }
+# The players lab's streams (crates/labserver/src/players/media.rs): the clip cut, as it is, into
+# four pieces of 4 s, MPEG-TS (players/ts/s0.ts ...) and fMP4 (players/cmaf/init.mp4, s0.m4s ...).
+# The playlists are the lab's own; ffmpeg's are written to a scratch folder and thrown away.
+$players = Join-Path (Split-Path $here) "players"
+$scratch = Join-Path ([IO.Path]::GetTempPath()) ("ddm-players-" + [guid]::NewGuid())
+New-Item -ItemType Directory -Force (Join-Path $players "ts"), (Join-Path $players "cmaf"), $scratch | Out-Null
+try {
+  & $Ffmpeg @common -i (Join-Path $here "clip.mp4") -c copy -map_metadata -1 -f hls -hls_time 4 -hls_list_size 0 `
+    -hls_segment_filename (Join-Path $players "ts\s%d.ts") (Join-Path $scratch "ts.m3u8")
+  Push-Location (Join-Path $players "cmaf")
+  try {
+    & $Ffmpeg @common -i (Join-Path $here "clip.mp4") -c copy -map_metadata -1 -f hls -hls_time 4 -hls_list_size 0 `
+      -hls_segment_type fmp4 -hls_fmp4_init_filename init.mp4 -hls_segment_filename "s%d.m4s" (Join-Path $scratch "cmaf.m3u8")
+  } finally { Pop-Location }
+} finally { Remove-Item -Recurse -Force $scratch }
+Get-ChildItem $players -File -Recurse | ForEach-Object { "{0,-14} {1,8} bytes" -f $_.Name, $_.Length }

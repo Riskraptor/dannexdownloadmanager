@@ -177,6 +177,10 @@ GET /catch/sw?manifest=PATH  a player whose requests go through the page's servi
     (/catch/sw.js): the browser sees them with no tab
 GET /catch/srcdoc?manifest=PATH  a player in an inline frame (about:srcdoc)
 GET /catch/button?file=PATH  a button whose script starts the download of PATH (src/catch.rs)
+GET /players/  every kind of web player (progressive, HLS, AES-128 with no extensions, native,
+    live, CMAF, DASH, once, signed pieces, frames, shadow DOM, a service worker, hidden, two,
+    swapped), each page's media on the other host; /players/list.json what each should give
+    (src/players.rs)
 GET /page-data/post?id=ID  a social site's post (ID: 5-20 digits), its player playing from a
     blob:, its script asking GET|POST /page-data/api/graphql?id=ID (the post as JSON behind
     "for (;;);", naming /media/clip.mp4, /media/clip.webm and /hls/master.m3u8) and

@@ -27,6 +27,13 @@ pub(super) fn routes(shared: &Arc<Shared>) -> Router {
         // A streaming site's one-time page and its disguised stream (`tube`).
         .route("/tube/_stream", get(tube::page))
         .route("/tube/{id}/{file}", get(tube::file))
+        // Every kind of web player, its media on another origin (`players`).
+        .route("/players/", get(crate::players::index))
+        .route("/players/list.json", get(crate::players::list))
+        .route("/players/sw.js", get(crate::players::worker))
+        .route("/players/key/{id}", get(crate::players::key))
+        .route("/players/m/{*rest}", get(crate::players::media))
+        .route("/players/{name}", get(crate::players::page))
         // What a browser's extension must catch as the browser does (`catch`).
         .route("/catch/sw", get(crate::catch::worker_page))
         .route("/catch/sw.js", get(crate::catch::worker))

@@ -140,7 +140,8 @@ pub(super) struct PollAsk {
 /// The quality menu: the choice at `choice` of look-up `token`, made in a tab of cookie store
 /// `store_id` (the message's `private` says whether in a private window); or, picked from the
 /// page's own rows before the app listed its own, the app's key for it (`want`: `v1080`,
-/// `audio`, `mp3-320`), sent only to an app whose answer said it takes one (`early`).
+/// `audio`, `mp3-320`), sent only to an app whose answer said it takes one (`early`). `now`: the
+/// menu's "Download all", added at once with no window.
 #[derive(Debug, Default, Deserialize, PartialEq)]
 #[serde(default, rename_all = "camelCase")]
 pub(super) struct PickAsk {
@@ -148,6 +149,7 @@ pub(super) struct PickAsk {
     pub(super) choice: usize,
     pub(super) want: Option<String>,
     pub(super) store_id: Option<String>,
+    pub(super) now: bool,
 }
 
 /// The extension's options page: Options → General → Keys... (`KEY_CHOICES`' names, "" none).

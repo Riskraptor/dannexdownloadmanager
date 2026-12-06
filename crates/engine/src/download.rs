@@ -52,6 +52,7 @@ mod multi;
 mod pages;
 mod partial;
 mod plan;
+mod playlist;
 mod repair;
 mod resume;
 #[cfg(test)]

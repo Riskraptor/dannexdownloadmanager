@@ -301,6 +301,11 @@ pub struct VideoPick {
     /// takes one ([`api::VideoLookupAnswer::early`]).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub want: Option<String>,
+    /// The menu's "Download all" (every stream of the page, one choice each): added at once as
+    /// Download video's Download Now adds it, its window never opened. A choice still being
+    /// looked up (by `want`) opens the window as any other.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub now: bool,
 }
 
 impl Command {

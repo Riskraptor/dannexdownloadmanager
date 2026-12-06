@@ -204,6 +204,9 @@ async function videoFiles(m, page, sender) {
   const tab = sender.tab || {};
   if (tab.id === undefined || tab.id === null || (await remoteTarget())) return { files: [] };
   await mediaBack;
+  // The player's own address may be its stream's playlist (the browser's own HLS player): known
+  // as a stream first, it is never offered as a file.
+  for (const u of new Set([m.played, m.src])) await playedStream(tab.id, sender.frameId || 0, u).catch(() => false);
   const kept = media.get(tab.id) || { items: [] };
   const items = kept.items || [];
   const audio = m.kind === "audio";
@@ -383,6 +386,9 @@ async function pageMessage(m, sender) {
   if (m.type === "video-cancel") return videoCancel(m, sender);
   if (m.type === "video-files" && page) return videoFiles(m, page, sender);
   if (m.type === "video-file" && page) return videoFile(m, page, sender);
+  // The menu's "Download all": every stream of the page (streams.js).
+  if (m.type === "video-streams") return videoStreams(sender);
+  if (m.type === "video-all" && page) return videoAll(m, page, sender);
   if (m.type === "page-streams" && page) return notePageStreams(m, page, sender);
   if (m.type === "hide-site" && page) {
     const host = new URL(page).hostname;

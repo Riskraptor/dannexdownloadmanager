@@ -536,19 +536,37 @@ pub(super) async fn first_get(
     shared: &Shared,
     cancel: &CancellationToken,
 ) -> Result<((Response, HeaderMap), Duration), Error> {
-    let ((resp, headers, took), _) = first_try(opts, shared, cancel, || {
-        get(
-            client,
-            url.clone(),
-            headers.clone(),
-            opts.cookies.as_deref(),
-            opts.post.as_ref(),
-            opts.site_agent(),
-            expects,
-            cancel,
-        )
-    })
-    .await?;
+    let ask = || {
+        first_try(opts, shared, cancel, || {
+            get(
+                client,
+                url.clone(),
+                headers.clone(),
+                opts.cookies.as_deref(),
+                opts.post.as_ref(),
+                opts.site_agent(),
+                expects,
+                cancel,
+            )
+        })
+    };
+    let ((resp, headers, took), _) = ask().await?;
+    // A video stream's playlist is no file (`playlist`): one that may be is looked into, and
+    // the file asked for again when it isn't (its body went into looking).
+    if opts.streams && opts.post.is_none() {
+        match playlist::looks(resp.url(), resp.headers()) {
+            playlist::Looks::Playlist => return Err(Error::GotStream),
+            playlist::Looks::Maybe => {
+                let start = read_up_to(resp, playlist::PLAYLIST_PEEK as usize, cancel).await?;
+                if playlist::is_playlist(&start) {
+                    return Err(Error::GotStream);
+                }
+                let ((resp, headers, took), _) = ask().await?;
+                return Ok(((resp, headers), took));
+            }
+            playlist::Looks::File => {}
+        }
+    }
     Ok(((resp, headers), took))
 }
 
