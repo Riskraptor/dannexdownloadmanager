@@ -112,6 +112,24 @@ fn with_no_thread_at_all_the_spare_takes_it() {
         .await
     });
     assert_eq!(got.unwrap().unwrap(), "spare");
+    // Its panic comes in its answer, as from the pool: the work that asked goes on.
+    let handle = rt.handle().clone();
+    let got = rt.block_on(async move {
+        refused(Refuse::PoolAndThreads, || {
+            blocking_here(move || {
+                let inner = refused(Refuse::PoolAndThreads, || {
+                    blocking(&handle, || -> u32 { panic!("inner work broke") })
+                });
+                let answer = handle.block_on(inner);
+                matches!(&answer, Err(Gone::Panicked(why)) if why.contains("inner work broke"))
+            })
+        })
+        .await
+    });
+    assert!(
+        got.unwrap(),
+        "the panic in the inner answer, the outer work done"
+    );
 }
 
 #[test]

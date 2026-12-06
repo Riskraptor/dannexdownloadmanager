@@ -199,7 +199,9 @@ fn ask_pool(rt: &Handle, job: impl FnOnce() + Send + 'static) -> Result<(), Stri
 fn elsewhere(rt: &Handle, why: &str, work: Work) {
     if ON_SPARE.get() {
         say(why, "DDM's spare thread, at once");
-        work();
+        // A panic of the work is in its answer (and was reported): it doesn't unwind the asker,
+        // as it wouldn't from tokio's pool.
+        let _ = catch_unwind(AssertUnwindSafe(work));
         return;
     }
     let held = Arc::new(Mutex::new(Some(work)));
