@@ -28,6 +28,11 @@ pub(crate) struct Page {
     /// Where its player is: `#id`, `frame:#id` (in the page's `#frame`), `shadow:#host` (the
     /// `<video>` in that element's open shadow root).
     pub player: &'static str,
+    /// How long the clicked player's video is, in seconds.
+    pub secs: u32,
+    /// The videos the menu's "Download all" downloads (its players' streams), each one's length
+    /// in seconds; none: not offered (one stream).
+    pub all: &'static [u32],
     #[serde(skip)]
     body: fn(&Ctx) -> String,
 }
@@ -55,7 +60,10 @@ impl Ctx {
         } else {
             format!("?{}", self.q)
         };
-        esc(&format!("http://{}/players/m/{}/{path}{q}", self.other, self.id))
+        esc(&format!(
+            "http://{}/players/m/{}/{path}{q}",
+            self.other, self.id
+        ))
     }
 
     /// Another stream of the same page's: the same rules, another id (and `extra` rules).
@@ -168,7 +176,7 @@ fn many(c: &Ctx) -> String {
         script("fetch", &c.media("master"), ""),
         script(
             "mse",
-            &c.other_stream("-2", "fmt=cmaf", "master"),
+            &c.other_stream("-2", "fmt=cmaf&pieces=3", "master"),
             " data-video=second"
         ),
     )
@@ -181,7 +189,7 @@ fn swap(c: &Ctx) -> String {
             &c.media("master"),
             &format!(
                 " data-swap=\"{}\" data-swap-mode=mse",
-                c.other_stream("-b", "fmt=cmaf", "master")
+                c.other_stream("-b", "fmt=cmaf&pieces=3", "master")
             )
         )
     )
@@ -198,6 +206,8 @@ pub(crate) const PAGES: &[Page] = &[
         download: true,
         ext: "mp4",
         player: "#player",
+        secs: 16,
+        all: &[],
         body: progressive,
     },
     Page {
@@ -209,6 +219,8 @@ pub(crate) const PAGES: &[Page] = &[
         download: true,
         ext: "ts",
         player: "#player",
+        secs: 16,
+        all: &[],
         body: hls,
     },
     Page {
@@ -220,6 +232,8 @@ pub(crate) const PAGES: &[Page] = &[
         download: true,
         ext: "ts",
         player: "#player",
+        secs: 16,
+        all: &[],
         body: hls,
     },
     Page {
@@ -231,6 +245,8 @@ pub(crate) const PAGES: &[Page] = &[
         download: true,
         ext: "ts",
         player: "#player",
+        secs: 16,
+        all: &[],
         body: native,
     },
     Page {
@@ -242,6 +258,8 @@ pub(crate) const PAGES: &[Page] = &[
         download: false,
         ext: "ts",
         player: "#player",
+        secs: 16,
+        all: &[],
         body: live,
     },
     Page {
@@ -253,6 +271,8 @@ pub(crate) const PAGES: &[Page] = &[
         download: true,
         ext: "mp4",
         player: "#player",
+        secs: 16,
+        all: &[],
         body: mse,
     },
     Page {
@@ -264,6 +284,8 @@ pub(crate) const PAGES: &[Page] = &[
         download: true,
         ext: "mp4",
         player: "#player",
+        secs: 16,
+        all: &[],
         body: dash,
     },
     Page {
@@ -275,6 +297,8 @@ pub(crate) const PAGES: &[Page] = &[
         download: true,
         ext: "ts",
         player: "#player",
+        secs: 16,
+        all: &[],
         body: hls,
     },
     Page {
@@ -286,6 +310,8 @@ pub(crate) const PAGES: &[Page] = &[
         download: true,
         ext: "ts",
         player: "#player",
+        secs: 16,
+        all: &[],
         body: hls,
     },
     Page {
@@ -297,6 +323,8 @@ pub(crate) const PAGES: &[Page] = &[
         download: true,
         ext: "ts",
         player: "frame:#player",
+        secs: 16,
+        all: &[],
         body: frame,
     },
     Page {
@@ -308,6 +336,8 @@ pub(crate) const PAGES: &[Page] = &[
         download: true,
         ext: "ts",
         player: "frame:#player",
+        secs: 16,
+        all: &[],
         body: xframe,
     },
     Page {
@@ -319,6 +349,8 @@ pub(crate) const PAGES: &[Page] = &[
         download: true,
         ext: "ts",
         player: "shadow:#box",
+        secs: 16,
+        all: &[],
         body: shadow,
     },
     Page {
@@ -330,6 +362,8 @@ pub(crate) const PAGES: &[Page] = &[
         download: true,
         ext: "ts",
         player: "#player",
+        secs: 16,
+        all: &[],
         body: with_worker,
     },
     Page {
@@ -341,28 +375,34 @@ pub(crate) const PAGES: &[Page] = &[
         download: false,
         ext: "ts",
         player: "#player",
+        secs: 16,
+        all: &[],
         body: small,
     },
     Page {
         name: "many",
         title: "Harbor Lights two players - Players Lab",
-        about: "Two players on one page (HLS with MPEG-TS, then CMAF): the second's button gives the second's stream",
+        about: "Two players on one page (HLS with MPEG-TS, 16 s, then CMAF, 12 s): the second's button gives the second's stream",
         rules: "guard=1&origin=1",
         button: true,
         download: true,
         ext: "mp4",
         player: "#second",
+        secs: 12,
+        all: &[16, 12],
         body: many,
     },
     Page {
         name: "swap",
         title: "Harbor Lights swapped - Players Lab",
-        about: "A player that swaps its stream after a moment (MPEG-TS, then CMAF): the button gives the one it plays now",
+        about: "A player that swaps its stream after a moment (MPEG-TS, 16 s, then CMAF, 12 s): the button gives the one it plays now; the page loaded both (Download all)",
         rules: "guard=1&origin=1",
         button: true,
         download: true,
         ext: "mp4",
         player: "#player",
+        secs: 12,
+        all: &[16, 12],
         body: swap,
     },
 ];
@@ -411,7 +451,11 @@ pub(crate) async fn page(
         format!("{raw}&{}", p.rules)
     };
     let Some(rules) = Rules::of(Some(&given), None) else {
-        return (StatusCode::BAD_REQUEST, "id=ID (letters, digits, - and _)\n").into_response();
+        return (
+            StatusCode::BAD_REQUEST,
+            "id=ID (letters, digits, - and _)\n",
+        )
+            .into_response();
     };
     let host = host_of(&headers);
     let ctx = Ctx {

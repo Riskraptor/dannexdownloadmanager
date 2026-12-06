@@ -148,7 +148,11 @@ fn playlist(host: &str, page_host: &str, r: &Rules, q: &str) -> String {
     } else {
         0
     };
-    let count = if r.live { LIVE_WINDOW } else { u64::from(PIECES) };
+    let count = if r.live {
+        LIVE_WINDOW
+    } else {
+        u64::from(r.pieces())
+    };
     let mut t = format!(
         "#EXTM3U\n#EXT-X-VERSION:{}\n#EXT-X-TARGETDURATION:{PIECE_SECS}\n#EXT-X-MEDIA-SEQUENCE:{first}\n",
         if r.cmaf { 7 } else { 3 }
@@ -200,7 +204,7 @@ fn mpd(r: &Rules, q: &str) -> String {
          initialization=\"/players/m/{id}/init.mp4{q}\" media=\"/players/m/{id}/s$Number$.m4s{q}\"/>\n\
          <Representation id=\"av\" bandwidth=\"60000\" width=\"320\" height=\"180\" \
          codecs=\"avc1.42c00b,mp4a.40.2\"/>\n</AdaptationSet>\n</Period>\n</MPD>\n",
-        secs = PIECES * PIECE_SECS,
+        secs = r.pieces() * PIECE_SECS,
         id = r.id,
     )
 }
@@ -236,7 +240,7 @@ async fn piece(r: &Rules, n: u32, q: &HashMapQuery) -> Response {
             return status(StatusCode::FORBIDDEN);
         }
     }
-    if !r.live && n >= PIECES {
+    if !r.live && n >= r.pieces() {
         return status(StatusCode::NOT_FOUND);
     }
     let taken = r.conns.is_none_or(|max| {
@@ -265,7 +269,11 @@ async fn piece(r: &Rules, n: u32, q: &HashMapQuery) -> Response {
     if r.key {
         data = crate::streams::aes_128(&data, &PLAYERS_KEY, &sequence_iv(n));
     }
-    let ty = if r.cmaf { "video/iso.segment" } else { "video/mp2t" };
+    let ty = if r.cmaf {
+        "video/iso.segment"
+    } else {
+        "video/mp2t"
+    };
     typed(Some(ty), data)
 }
 
@@ -313,9 +321,7 @@ pub(crate) async fn media(
             typed(playlist_type(&r), master(&host, &r, &q))
         }
         Asked::Playlist => {
-            if r.once
-                && seen(&r.id, |s| bump(&mut s.playlists)) > 0
-            {
+            if r.once && seen(&r.id, |s| bump(&mut s.playlists)) > 0 {
                 return status(StatusCode::NOT_FOUND);
             }
             typed(playlist_type(&r), playlist(&host, &page_host, &r, &q))
@@ -367,7 +373,13 @@ mod tests {
     fn addresses_with_and_without_extensions_name_what_they_are() {
         let r = rules("id=x&noext=1");
         let a = address("localhost:9", &r, &Asked::Piece(2), "noext=1");
-        let rest = a.split("/players/m/x/").nth(1).unwrap().split('?').next().unwrap();
+        let rest = a
+            .split("/players/m/x/")
+            .nth(1)
+            .unwrap()
+            .split('?')
+            .next()
+            .unwrap();
         assert_eq!(asked(rest, &r), Some(Asked::Piece(2)));
         assert!(rest.starts_with("aes/2/") && !rest.contains('.'));
         assert_eq!(asked("aes/0/beef", &r), None, "another stream's hash");
@@ -383,7 +395,20 @@ mod tests {
         assert!(t.contains("URI=\"http://127.0.0.1:9/players/key/x?key=1&expire=60\""));
         assert_eq!(t.matches("#EXTINF").count(), PIECES as usize);
         assert!(t.contains("&sig=") && t.ends_with("#EXT-X-ENDLIST\n"));
-        let live = playlist("localhost:9", "127.0.0.1:9", &rules("id=x&live=1"), "live=1");
+        let short = playlist(
+            "localhost:9",
+            "127.0.0.1:9",
+            &rules("id=x&pieces=3"),
+            "pieces=3",
+        );
+        assert_eq!(short.matches("#EXTINF").count(), 3);
+        assert!(mpd(&rules("id=x&pieces=3"), "").contains("PT12S"));
+        let live = playlist(
+            "localhost:9",
+            "127.0.0.1:9",
+            &rules("id=x&live=1"),
+            "live=1",
+        );
         assert!(!live.contains("ENDLIST") && live.matches("#EXTINF").count() == 3);
     }
 

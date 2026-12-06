@@ -74,9 +74,28 @@ export async function firefox(bin, profile, dl, page, ready) {
       await until("the page", 15000, () => evaluate("document.readyState === 'complete'").catch(() => false));
     };
     await navigate(page);
+    // The frame of another site under the page's point (x, y), and the point in it: Firefox's
+    // WebDriver BiDi doesn't carry the page's pointer into a frame that another process runs (the
+    // system's mouse is carried there), so the frame's own context takes it. null over the page.
+    const frameAt = async (x, y) => {
+      const r = await bidi
+        .send("script.evaluate", {
+          expression: `[...document.querySelectorAll("iframe")].filter((f) => { try { return !f.contentDocument; } catch { return true; } }).map((f) => { const b = f.getBoundingClientRect(); return [f.contentWindow, b.left + f.clientLeft, b.top + f.clientTop, f.clientWidth, f.clientHeight]; })`,
+          target: { context },
+          awaitPromise: false,
+        })
+        .catch(() => null);
+      for (const f of (r && r.result && r.result.value) || []) {
+        const [win, l, t, w, h] = (f.value || []).map((v) => (v.type === "window" ? v.value.context : v.value));
+        if (win && x >= l && x < l + w && y >= t && y < t + h) return { at: win, x: x - l, y: y - t };
+      }
+      return null;
+    };
     // Alt, Ctrl or Shift held: a key source pressing them before the pointer's actions, tick for
     // tick, and letting them go after.
     const mouse = async (x, y, act = "move", { alt = false, ctrl = false, shift = false } = {}) => {
+      const into = await frameAt(x, y);
+      if (into) ({ x, y } = into);
       const actions = [{ type: "pointerMove", x: Math.round(x), y: Math.round(y) }];
       if (act === "click" || act === "down") actions.push({ type: "pointerDown", button: 0 });
       if (act === "click" || act === "up") actions.push({ type: "pointerUp", button: 0 });
@@ -100,7 +119,7 @@ export async function firefox(bin, profile, dl, page, ready) {
         });
         for (let i = 0; i < keys.length; i++) actions.push(pause());
       }
-      await bidi.send("input.performActions", { context, actions: sources });
+      await bidi.send("input.performActions", { context: into ? into.at : context, actions: sources });
     };
     // WebDriver key codes.
     const KEYS = { ArrowDown: "\uE015", ArrowUp: "\uE013", Enter: "\uE007", Tab: "\uE004" };

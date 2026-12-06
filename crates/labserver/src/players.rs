@@ -23,7 +23,8 @@
 //! Content-Type; `fmt=ts|cmaf`; `once=1` each playlist answers once, then 404; `expire=SECS`
 //! the pieces' addresses signed, refused SECS seconds after the playlist gave them; `live=1` a
 //! live playlist (a window of 3 pieces, no end); `conns=N` at most N pieces at once, 503 past
-//! that (a server that refuses many connections); `slow_ms=N` each piece N ms late.
+//! that (a server that refuses many connections); `slow_ms=N` each piece N ms late; `pieces=N`
+//! the stream's first N pieces only (another video, of another length: N × 4 s).
 
 use std::collections::HashMap;
 use std::sync::{LazyLock, Mutex};
@@ -54,16 +55,19 @@ pub(crate) struct Rules {
     pub live: bool,
     pub conns: Option<u32>,
     pub slow_ms: u64,
+    /// `pieces`; [`Rules::pieces`] reads it.
+    pub pieces: Option<u32>,
 }
 
-const RULE_NAMES: [&str; 13] = [
+const RULE_NAMES: [&str; 14] = [
     "guard", "origin", "ua", "key", "cookie", "noext", "ptype", "fmt", "once", "expire", "live",
-    "conns", "slow_ms",
+    "conns", "slow_ms", "pieces",
 ];
 
 impl Rules {
     pub(crate) fn of(q: Option<&str>, id: Option<&str>) -> Option<Rules> {
-        let m: HashMap<String, String> = serde_urlencoded::from_str(q.unwrap_or("")).unwrap_or_default();
+        let m: HashMap<String, String> =
+            serde_urlencoded::from_str(q.unwrap_or("")).unwrap_or_default();
         let id = id
             .map(str::to_owned)
             .or_else(|| m.get("id").cloned())
@@ -73,7 +77,11 @@ impl Rules {
                     && i.chars()
                         .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
             })?;
-        let flag = |k: &str| m.get(k).and_then(|v| crate::faults::parse_flag(v)).unwrap_or(false);
+        let flag = |k: &str| {
+            m.get(k)
+                .and_then(|v| crate::faults::parse_flag(v))
+                .unwrap_or(false)
+        };
         let num = |k: &str| m.get(k).and_then(|v| v.parse::<u64>().ok());
         Some(Rules {
             id,
@@ -94,7 +102,13 @@ impl Rules {
             live: flag("live"),
             conns: num("conns").map(|n| n.clamp(1, 64) as u32),
             slow_ms: num("slow_ms").unwrap_or(0).min(5_000),
+            pieces: num("pieces").map(|n| n.clamp(1, u64::from(media::PIECES)) as u32),
         })
+    }
+
+    /// How many pieces the stream has when it ends (all of the clip's unless `pieces` says).
+    pub(crate) fn pieces(&self) -> u32 {
+        self.pieces.unwrap_or(media::PIECES)
     }
 
     /// The query the media's addresses carry: the rules alone, in a set order.
@@ -196,22 +210,41 @@ mod tests {
         let q = "id=ab-1&guard=1&origin=yes&key=1&noext=1&ptype=octet&conns=4&x=9&expire=0";
         let r = Rules::of(Some(q), None).unwrap();
         assert!(r.guard && r.origin && r.key && r.noext && !r.cookie);
-        assert_eq!((r.ptype.as_str(), r.conns, r.expire), ("octet", Some(4), Some(1)));
+        assert_eq!(
+            (r.ptype.as_str(), r.conns, r.expire),
+            ("octet", Some(4), Some(1))
+        );
         assert_eq!(
             Rules::query(Some(q)),
             "guard=1&origin=yes&key=1&noext=1&ptype=octet&expire=0&conns=4"
         );
         assert!(Rules::of(Some("id=../x"), None).is_none());
         assert_eq!(r.hex().len(), 48);
+        assert_eq!(r.pieces(), media::PIECES);
+        let short = Rules::of(Some("id=a&pieces=3"), None).unwrap();
+        assert_eq!(
+            (short.pieces(), Rules::query(Some("pieces=3&q=1"))),
+            (3, "pieces=3".into())
+        );
+        assert_eq!(
+            Rules::of(Some("id=a&pieces=99"), None).unwrap().pieces(),
+            media::PIECES
+        );
     }
 
     #[test]
     fn the_page_s_requests_pass_and_a_program_s_do_not() {
         let r = Rules::of(Some("id=a&guard=1&origin=1&ua=1"), None).unwrap();
         let mut h = HeaderMap::new();
-        h.insert(header::REFERER, "http://127.0.0.1:9/players/owner?id=a".parse().unwrap());
+        h.insert(
+            header::REFERER,
+            "http://127.0.0.1:9/players/owner?id=a".parse().unwrap(),
+        );
         h.insert(header::ORIGIN, "http://127.0.0.1:9".parse().unwrap());
-        h.insert(header::USER_AGENT, "Mozilla/5.0 (Windows NT 10.0)".parse().unwrap());
+        h.insert(
+            header::USER_AGENT,
+            "Mozilla/5.0 (Windows NT 10.0)".parse().unwrap(),
+        );
         assert!(from_page(&r, &h, "127.0.0.1:9"));
         let mut no_origin = h.clone();
         no_origin.remove(header::ORIGIN);
