@@ -35,6 +35,13 @@ changes are in [CHANGELOG.md](CHANGELOG.md). Ideas and bug reports are welcome i
   file, original audio", "MP3 file, 320 kbps"
 - ✅ Videos found in the browser named after their real title on any site, never a bare number,
   "videoplayback" or "(3) Facebook"; an embedded player's video after the page it is on
+- ✅ A post shared from the phone found fast: share links followed to the post in a second
+  (Facebook's and Instagram's), its photos and videos looked for together and added as each is
+  found, the phone shown the first at once; a post only people signed in see says so
+- ✅ A video or post shared from the phone named after its own words (Facebook's counts and page
+  name off), else who posted it and the day, never its number; a post's photos numbered "-1", "-2"
+- ✅ The Phones page redone: headings with counts, one row per file in even columns, the paired
+  phones in a card, empty parts that say how to fill them
 
 ## Dannex 2.3.0
 

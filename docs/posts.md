@@ -16,7 +16,7 @@ DDM reads the post with its two helpers at once: [the video helper](video.md#the
 5. **Video quality** applies to every video in the post: **Best quality**, **Up to** a height, or the sound only, as for a [playlist](video.md#playlists-and-channels).
 6. Click **Download Now**, or **Later** to add them without starting.
 
-Each item becomes a download of its own in the list, named after the post: who posted it and the first words of its text, with its place when there are several, for example `Night Sky Club - Full moon over the lake (2 of 5).jpg`. **Download Now** starts them as a queue. Each video is looked up afresh when it starts, so a post added with **Later** still downloads days afterwards.
+Each item becomes a download of its own in the list, named after the post: who posted it and the first words of its text, with its place when there are several, for example `Night Sky Club - Full moon over the lake-2.jpg`. **Download Now** starts them as a queue. Each video is looked up afresh when it starts, so a post added with **Later** still downloads days afterwards.
 
 ![Download a post listing a post's photos, a video and its sound, all ticked](images/help/post.webp)
 *A post of several: every item ticked, one quality for its videos.*
