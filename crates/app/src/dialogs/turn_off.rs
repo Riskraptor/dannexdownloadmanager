@@ -165,7 +165,7 @@ impl TurnOffCountdown {
 /// Run a shut down / sleep command and say when it fails (hibernation off, a program
 /// holding it up): it did nothing, silently.
 pub(super) fn run_or_tell(mut cmd: std::process::Command) {
-    std::thread::spawn(move || match cmd.output() {
+    crate::launch::spawn("turn-off", move || match cmd.output() {
         Ok(out) if out.status.success() => {}
         Ok(out) => {
             let why = String::from_utf8_lossy(&out.stderr).trim().to_owned();

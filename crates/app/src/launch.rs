@@ -193,16 +193,35 @@ where
 /// Run `cmd` quietly, waiting at most `limit` for it: true when it ran and succeeded. One that
 /// runs out of time is ended. For a thread other than the window's.
 pub fn run_within(cmd: &mut Command, limit: Duration) -> bool {
+    run_for(cmd, limit) == Ran::Done
+}
+
+/// How a program run within a time limit went ([`run_for`]).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Ran {
+    /// It ran and succeeded.
+    Done,
+    /// It ran and failed, or ran out of time (it was ended then).
+    Failed,
+    /// It couldn't start: the program isn't there, or the system is out of memory.
+    NotStarted,
+}
+
+/// [`run_within`], saying how it went.
+pub fn run_for(cmd: &mut Command, limit: Duration) -> Ran {
     let child = cmd
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::null())
         .spawn();
     match child {
-        Ok(mut child) => wait_within(&mut child, limit).is_some_and(|s| s.success()),
+        Ok(mut child) => match wait_within(&mut child, limit) {
+            Some(s) if s.success() => Ran::Done,
+            _ => Ran::Failed,
+        },
         Err(e) => {
             tracing::debug!("{}: {e}", program_name(cmd));
-            false
+            Ran::NotStarted
         }
     }
 }

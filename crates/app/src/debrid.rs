@@ -167,7 +167,7 @@ impl SignIn {
     pub fn by_code(&self, service: ServiceKind, ctx: &egui::Context) {
         let (me, ctx) = (self.clone(), ctx.clone());
         me.set(SignInState::Starting, &ctx);
-        std::thread::spawn(move || {
+        crate::launch::spawn("debrid-sign-in", move || {
             let run = async {
                 let http = http()?;
                 let code = mdm_debrid::signin::start(&http, service)
@@ -212,7 +212,7 @@ impl SignIn {
     pub fn by_token(&self, service: ServiceKind, token: String, ctx: &egui::Context) {
         let (me, ctx) = (self.clone(), ctx.clone());
         me.set(SignInState::Checking, &ctx);
-        std::thread::spawn(move || {
+        crate::launch::spawn("debrid-sign-in", move || {
             let run = async {
                 Ok((
                     http()?,

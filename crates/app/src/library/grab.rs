@@ -3,13 +3,17 @@
 //! liveliest of a second's frames), a song's cover (its own, else its folder's
 //! cover.jpg/folder.jpg). Kept in the data folder (`library/thumbs`, named by the file's path,
 //! size and date: a changed file gets a new one); a file ffmpeg can't read is noted, never
-//! tried again. Without ffmpeg nothing is made (looked for again a minute later).
+//! tried again. Without ffmpeg nothing is made (looked for again a minute later). While the
+//! system is short of memory none is made either (ffmpeg would ask for more of it): asked again a
+//! minute later, as one whose ffmpeg couldn't start; neither is noted as unreadable.
 
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::mpsc::{Receiver, Sender};
 use std::time::{Duration, Instant, UNIX_EPOCH};
+
+use crate::launch::Ran;
 
 /// A thumbnail asked for.
 pub struct Want {
@@ -54,12 +58,13 @@ struct Grabber {
     ffmpeg: Option<(Option<PathBuf>, Instant)>,
 }
 
-/// Start the thumbnails' thread: its asks' sender and its answers' receiver.
-pub fn start(ctx: &egui::Context) -> (Sender<Want>, Receiver<Made>) {
+/// Start the thumbnails' thread: its asks' sender and its answers' receiver. None when no thread
+/// could start (the system out of memory): asked again later.
+pub fn start(ctx: &egui::Context) -> Option<(Sender<Want>, Receiver<Made>)> {
     let (want_tx, want_rx) = std::sync::mpsc::channel::<Want>();
     let (made_tx, made_rx) = std::sync::mpsc::channel();
     let ctx = ctx.clone();
-    crate::launch::spawn("library-thumbs", move || {
+    let started = crate::launch::try_spawn("library-thumbs", move || {
         #[cfg(windows)]
         crate::win32::background_thread();
         #[cfg(unix)]
@@ -99,7 +104,7 @@ pub fn start(ctx: &egui::Context) -> (Sender<Want>, Receiver<Made>) {
             ctx.request_repaint();
         }
     });
-    (want_tx, made_rx)
+    started.then_some((want_tx, made_rx))
 }
 
 impl Grabber {
@@ -149,6 +154,13 @@ impl Grabber {
                 ..none
             };
         }
+        // The system short of memory: none made now (the tile asks again a minute later).
+        if crate::lowmem::short().is_some() {
+            return Made {
+                duration: read_length(),
+                ..none
+            };
+        }
         let Some(ffmpeg) = self.ffmpeg() else {
             return none;
         };
@@ -161,7 +173,7 @@ impl Grabber {
         if let Some(d) = duration {
             let _ = std::fs::write(&length, format!("{d:.1}"));
         }
-        let ok = if w.music {
+        let ran = if w.music {
             cover(
                 &ffmpeg,
                 &w.path,
@@ -175,7 +187,7 @@ impl Grabber {
             };
             frame(&ffmpeg, &w.path, stream, duration, &tmp)
         };
-        if ok
+        if ran == Ran::Done
             && std::fs::rename(&tmp, &png).is_ok()
             && let Some(image) = read_png(&png)
         {
@@ -186,6 +198,11 @@ impl Grabber {
             };
         }
         let _ = std::fs::remove_file(&tmp);
+        // ffmpeg couldn't start, or the system ran short of memory meanwhile: the file may be
+        // fine, tried again later.
+        if ran == Ran::NotStarted || crate::lowmem::short().is_some() {
+            return Made { duration, ..none };
+        }
         // Never tried again (the file's next change makes a new name).
         let _ = std::fs::write(&failed, b"");
         Made { duration, ..none }
@@ -230,8 +247,24 @@ fn ffmpeg_cmd(exe: &Path) -> Command {
     cmd
 }
 
+/// `first`, else `second` when `first` ran and made nothing (one that couldn't start says so).
+fn or_else(first: Ran, second: impl FnOnce() -> Ran) -> Ran {
+    match first {
+        Ran::Failed => second(),
+        done_or_not_started => done_or_not_started,
+    }
+}
+
+/// One ffmpeg run that writes `out`: done only when `out` is there.
+fn run_to(cmd: &mut Command, out: &Path) -> Ran {
+    match crate::launch::run_for(cmd, LIMIT) {
+        Ran::Done if !out.is_file() => Ran::Failed,
+        ran => ran,
+    }
+}
+
 /// A video's frame a tenth of the way in (from its start when that gives none).
-fn frame(exe: &Path, path: &Path, stream: usize, duration: Option<f64>, out: &Path) -> bool {
+fn frame(exe: &Path, path: &Path, stream: usize, duration: Option<f64>, out: &Path) -> Ran {
     let at = duration.map_or(20.0, |d| (d * 0.1).clamp(1.0, 600.0));
     let run = |seek: Option<f64>| {
         let mut cmd = ffmpeg_cmd(exe);
@@ -242,14 +275,14 @@ fn frame(exe: &Path, path: &Path, stream: usize, duration: Option<f64>, out: &Pa
         cmd.args(["-map", &format!("0:v:{stream}"), "-an", "-sn", "-dn"]);
         cmd.args(["-frames:v", "1", "-vf", VIDEO_VF, "-threads", "2"]);
         cmd.arg(out);
-        crate::launch::run_within(&mut cmd, LIMIT) && out.is_file()
+        run_to(&mut cmd, out)
     };
-    run(Some(at)) || run(None)
+    or_else(run(Some(at)), || run(None))
 }
 
 /// A song's cover: its own picture (`cover`: its place among the file's pictures), else its
 /// folder's.
-fn cover(exe: &Path, path: &Path, own: Option<usize>, out: &Path) -> bool {
+fn cover(exe: &Path, path: &Path, own: Option<usize>, out: &Path) -> Ran {
     let from = |input: &Path, map: Option<String>| {
         let mut cmd = ffmpeg_cmd(exe);
         cmd.arg("-i").arg(input);
@@ -258,14 +291,12 @@ fn cover(exe: &Path, path: &Path, own: Option<usize>, out: &Path) -> bool {
         }
         cmd.args(["-frames:v", "1", "-vf", COVER_VF]);
         cmd.arg(out);
-        crate::launch::run_within(&mut cmd, LIMIT) && out.is_file()
+        run_to(&mut cmd, out)
     };
-    if let Some(n) = own
-        && from(path, Some(format!("0:v:{n}")))
-    {
-        return true;
-    }
-    folder_cover(path).is_some_and(|art| from(&art, None))
+    let own = own.map_or(Ran::Failed, |n| from(path, Some(format!("0:v:{n}"))));
+    or_else(own, || {
+        folder_cover(path).map_or(Ran::Failed, |art| from(&art, None))
+    })
 }
 
 /// The cover beside a song (cover.jpg, folder.png...).
@@ -302,6 +333,19 @@ mod tests {
         assert_ne!(n, cache_name(p, 100, 6, false));
         assert_ne!(n, cache_name(p, 100, 5, true));
         assert_ne!(n, cache_name(Path::new("/v/b.mkv"), 100, 5, false));
+    }
+
+    /// A file is noted unreadable only when ffmpeg ran on it and made nothing: one that couldn't
+    /// start (the system out of memory) is no answer about the file.
+    #[test]
+    fn a_program_that_could_not_start_is_no_answer_about_the_file() {
+        assert_eq!(or_else(Ran::Failed, || Ran::Done), Ran::Done);
+        assert_eq!(or_else(Ran::Done, || Ran::Failed), Ran::Done);
+        assert_eq!(or_else(Ran::NotStarted, || Ran::Done), Ran::NotStarted);
+        let dir = tempfile::tempdir().unwrap();
+        let out = dir.path().join("out.png");
+        let mut missing = Command::new(dir.path().join("no-such-program.exe"));
+        assert_eq!(run_to(&mut missing, &out), Ran::NotStarted);
     }
 
     /// With a real ffmpeg (MDM_TEST_FFMPEG): a frame from a made-up clip, cached; a file it

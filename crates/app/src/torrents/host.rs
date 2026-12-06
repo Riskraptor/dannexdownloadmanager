@@ -524,12 +524,17 @@ impl Host {
         let rt = rt.clone();
         // On a thread of its own: blocking on the runtime from inside it (a headless run) isn't
         // allowed.
-        let _ = std::thread::spawn(move || {
-            rt.block_on(async {
-                let _ = tokio::time::timeout(std::time::Duration::from_secs(5), t.stop()).await;
-            })
-        })
-        .join();
+        let stop = std::thread::Builder::new()
+            .name("torrents-stop".into())
+            .spawn(move || {
+                rt.block_on(async {
+                    let _ = tokio::time::timeout(std::time::Duration::from_secs(5), t.stop()).await;
+                })
+            });
+        // No thread for it (the system out of memory): the torrents end with the process.
+        if let Ok(stop) = stop {
+            let _ = stop.join();
+        }
     }
 
     /// Stop the session when no torrent needs it (`idle`) and Torrent settings say so, or its
