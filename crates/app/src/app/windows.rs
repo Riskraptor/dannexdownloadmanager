@@ -154,13 +154,15 @@ impl App {
             "search" => self.search_show(tab),
             // The Phones view (app/phones_view.rs); phones:send (off the screens) sends
             // MDM_TEST_SEND_FILES to the first phone that is away, whose question shows;
-            // phones:sending (off the screens) draws made-up sends, one of them going.
+            // phones:sending (off the screens) draws made-up sends, one of them going;
+            // phones:sample made-up phones and files in every part, no phone needed.
             "phones" => {
                 self.view = View::Phones;
                 if tab == "send" && crate::offscreen() {
                     self.phones_test_send();
                 }
                 self.phones.view.sample_sends = tab == "sending" && crate::offscreen();
+                self.phones.view.sample_all = tab == "sample" && crate::offscreen();
             }
             // Find subtitles with a made-up film (subtitles:sample, :searching, :done, :none,
             // :account), nothing asked of the network.

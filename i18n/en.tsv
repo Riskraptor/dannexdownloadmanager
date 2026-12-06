@@ -1190,8 +1190,8 @@
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Canada	Canada
-#. button in after.rs; button in the main window; button in the Batch download window; button in categories.rs; text in the Checksum window; button in a dialog box; button in extracting archives (a download's log, the Archive password window); button in the Find window; button in gallerydlg.rs; button in langpick.rs; button in the Add Metalink window (a Metalink's files to download); text in the File missing window (a finished download whose file was deleted or moved); button in the Options window; button in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...); button in a download's progress window; button in refresh.rs; text in remote.rs; button in the Scheduler window; button in the Site grabber window (Tasks → Run site grabber); button in the Subscriptions window (Tasks → Subscriptions...); button in the toolbar and its Customize toolbar window (View → Toolbar); button in the Add torrent window; button in the Download video window; text in the Link grabber window; text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
-#. the Phones view: button: stop sending this to that phone
+#. button in after.rs; message or event log entry in the main window; button in the Batch download window; button in categories.rs; text in the Checksum window; button in a dialog box; button in extracting archives (a download's log, the Archive password window); button in the Find window; button in gallerydlg.rs; button in langpick.rs; button in the Add Metalink window (a Metalink's files to download); text in the File missing window (a finished download whose file was deleted or moved); button in the Options window; button in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...); button in a download's progress window; button in refresh.rs; text in remote.rs; button in the Scheduler window; button in the Site grabber window (Tasks → Run site grabber); button in the Subscriptions window (Tasks → Subscriptions...); button in the toolbar and its Customize toolbar window (View → Toolbar); button in the Add torrent window; button in the Download video window; text in the Link grabber window; text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
+#. the Phones view: button: stop receiving or sending this file
 #. the window of a file coming from a phone: button: stop receiving it (what came is deleted)
 #. button: stop checking for updates
 #. button: stop downloading the update
@@ -2326,6 +2326,9 @@
 #. text in the Options window
 #. Options → Network adapter: every connection goes out through the chosen adapter, from this address (none goes another way); {ip} its address
 	Every connection goes through it, from {ip}.	Every connection goes through it, from {ip}.
+#. message or event log entry in the main window
+#. the Phones view: what the list of what the phones sent will hold
+	Every file a phone sends is kept here, newest first.	Every file a phone sends is kept here, newest first.
 #. text in the Options window
 #. Options → Remote → Listen on: the default: each of the computer's private local network addresses (never one the internet reaches)
 	Every local network address	Every local network address
@@ -2647,6 +2650,9 @@
 #. text in the Add torrent window
 #. Torrent settings, under the switch that makes DDM open magnet links and .torrent files (Windows)
 	For your Windows account. Where another app was chosen in Windows' settings, Default apps opens on DDM.	For your Windows account. Where another app was chosen in Windows' settings, Default apps opens on DDM.
+#. message or event log entry in the main window
+#. the Phones view: tooltip of the small × button: forget this file in the list of what the phones sent (the file stays on the disk)
+	Forget	Forget
 #. text in the Statistics window (Downloads → Statistics)
 #. Statistics → Reset...: the question asked first (the downloads stay in the list)
 	Forget every statistic counted so far? This can't be undone.	Forget every statistic counted so far? This can't be undone.
@@ -4116,6 +4122,9 @@
 #. Options → Remote → Status: on, but the computer has no local network address now
 	No local network now: it starts when the computer joins one.	No local network now: it starts when the computer joins one.
 #. message or event log entry in the main window
+#. the Phones view: a file the phones sent is no longer on the disk (deleted or moved)
+	No longer on the disk	No longer on the disk
+#. message or event log entry in the main window
 #. event log entry: the person cancelled Refresh download address's wait for a new link
 	No longer waiting for a new address	No longer waiting for a new address
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
@@ -4143,9 +4152,8 @@
 #. text in errors.rs
 	no permission to change {folder}	no permission to change {folder}
 #. message or event log entry in the main window
-#. the Phones view: no phone is paired yet ("Pair a phone..." is the node's right-click command, and Options → Remote's)
-#. the trailing ... means it is still going on: keep it
-	No phone is paired: right-click Phones, Pair a phone...	No phone is paired: right-click Phones, Pair a phone...
+#. the Phones view: no phone is paired yet (the card's title)
+	No phone is paired	No phone is paired
 #. text in the Options window
 	No proxy	No proxy
 #. text in the Add torrent window
@@ -4358,11 +4366,14 @@
 #. "Why is it slow?" headline: nothing slows the download
 	Nothing holds it back	Nothing holds it back
 #. message or event log entry in the main window
-#. the Phones view: nothing is coming from a phone (how to send: DDM's phone app's Send to computer)
-	Nothing is coming now. On the phone, share a file to DDM, or use Send to computer in DDM's app.	Nothing is coming now. On the phone, share a file to DDM, or use Send to computer in DDM's app.
+#. the Phones view: nothing is coming from a phone (the card's title)
+	Nothing is coming now	Nothing is coming now
 #. text in library.rs
 #. Library: title when no file matches the filter and the words searched
 	Nothing matches	Nothing matches
+#. message or event log entry in the main window
+#. the Phones view: nothing was sent to a phone (the card's title)
+	Nothing sent to a phone yet	Nothing sent to a phone yet
 #. text in the Download a post window (every photo and video of a social site's post: Facebook, Instagram, X, TikTok...)
 #. in Download a post: neither a photo nor a video can be downloaded from it (why is said below)
 	Nothing to download in this post	Nothing to download in this post
@@ -4385,9 +4396,6 @@
 #. text in the Options window
 #. Options → Remote → Files and reach: nothing was sent to a phone (how to: a download's right-click, Send to)
 	Nothing yet: right-click a download, Send to, or send a file here.	Nothing yet: right-click a download, Send to, or send a file here.
-#. message or event log entry in the main window
-#. the Phones view: nothing was sent to a phone (how to: a download's right-click, Send to, or Send files... above)
-	Nothing yet: right-click a download, Send to, or Send files... above.	Nothing yet: right-click a download, Send to, or Send files... above.
 #. checkbox in the Subscriptions window (Tasks → Subscriptions...)
 #. Subscriptions window: checkbox, a notification when new items arrive
 	Notify	Notify
@@ -4470,6 +4478,9 @@
 #. text in the Options window
 #. Options → Remote → Pair a device: how to pair
 	On the phone, scan this code with the camera, or open the address and enter the code.	On the phone, scan this code with the camera, or open the address and enter the code.
+#. message or event log entry in the main window
+#. the Phones view: how to send a file from the phone (DDM's phone app's Send to computer)
+	On the phone, share a file to DDM, or use Send to computer in DDM's app.	On the phone, share a file to DDM, or use Send to computer in DDM's app.
 #. text in the Options window
 #. Options → Sites Logins → Cookies for video sites, a Chrome-like browser chosen on Windows
 	On Windows, Chrome, Edge and Brave may lock their cookies. Firefox works, or add a site's cookies above.	On Windows, Chrome, Edge and Brave may lock their cookies. Firefox works, or add a site's cookies above.
@@ -4540,7 +4551,8 @@
 	Only the first {n} videos are listed.	Only the first {n} videos are listed.
 #. checkbox in a dialog box
 	Only while I'm using the computer	Only while I'm using the computer
-#. button in a dialog box; text in a dialog box; button in a download's Properties window; button in a torrent's Torrent files window (the list's right-click, Torrent → Files...)
+#. message or event log entry in the main window; button in a dialog box; text in a dialog box; button in a download's Properties window; button in a torrent's Torrent files window (the list's right-click, Torrent → Files...)
+#. the Phones view: button: open the file
 #. verb: opens the downloaded file
 #. title of the message when a downloaded file can't be opened
 #. the window of a file from a phone: button: open the file
@@ -4693,6 +4705,13 @@
 #. Options → Remote button: shows a code (and a QR code) that pairs a phone
 #. the trailing ... means it opens a window: keep it
 	Pair a device...	Pair a device...
+#. button in the main window
+#. the Phones view: button: opens Options → Remote's pairing window (as the Phones node's right-click command)
+#. the trailing ... means it opens a window: keep it
+	Pair a phone...	Pair a phone...
+#. message or event log entry in the main window
+#. the Phones view: how to pair a phone (once, with the phone app, which scans the code the pairing window shows)
+	Pair it once with DDM's app on the phone: it scans a code shown here.	Pair it once with DDM's app on the phone: it scans a code shown here.
 #. text in a dialog box
 #. the pairing prompt: compare the code below with the one the other computer shows; {device} = its name
 	Pair only if {device} shows this code too:	Pair only if {device} shows this code too:
@@ -5087,7 +5106,7 @@
 #. message or event log entry in the main window
 #. event log entry: Refresh download address began: DDM looks for a new link to the file (on the page it came from first)
 	Refresh download address: looking for a new address	Refresh download address: looking for a new address
-#. button in the main window; button in a dialog box
+#. message or event log entry in the main window; button in a dialog box
 #. the question before taking a file from a phone: button: refuse the file (the phone is told)
 	Refuse	Refuse
 #. text in the Subscriptions window (Tasks → Subscriptions...)
@@ -5208,6 +5227,9 @@
 #. a connection's state: it failed and tries again, with the reason
 #. {error} = an error message (keep the braces as they are)
 	Retrying: {error}	Retrying: {error}
+#. message or event log entry in the main window
+#. the Phones view: how to send to a phone (a download's right-click, Send to, or Send files... above)
+	Right-click a download and choose Send to, or use Send files... above.	Right-click a download and choose Send to, or use Send files... above.
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Romania	Romania
@@ -5310,7 +5332,8 @@
 #. text in a download's progress window
 #. label before the folder the torrent is saved in
 	Saved in	Saved in
-#. text in phones.rs
+#. message or event log entry in the main window; text in phones.rs
+#. the Phones view: where a file a phone sent was saved; {folder} = the name of the folder it is in
 #. a file from a phone is saved; {folder} = the name of the folder it is in
 	Saved in {folder}	Saved in {folder}
 #. text in phones.rs
@@ -5413,13 +5436,16 @@
 #. the Phones view: button: choose a folder to send, as a folder, to the phone chosen beside it
 #. the trailing ... means it opens a window: keep it
 	Send a folder...	Send a folder...
-#. button in the main window; button in the Options window
+#. message or event log entry in the main window; button in the Options window
 #. the Phones view: button: send this again (it failed on the phone, or ran out)
 #. Options → Remote → Files and reach: button: send this again (it failed on the phone)
 	Send again	Send again
 #. text in a dialog box
 #. before sending to a phone that isn't reachable: button: send it all the same (it waits for the phone)
 	Send anyway	Send anyway
+#. message or event log entry in the main window
+#. the Phones view: button: send this file back to the phone it came from (or to another, after it changed)
+	Send back	Send back
 #. button in the main window
 #. the Phones view: button: choose files to send to the phone chosen beside it
 #. the trailing ... means it opens a window: keep it
@@ -5594,7 +5620,8 @@
 #. text in torrent search (the Search node in the Categories pane: torrents found on the BitTorrent DHT, searched on this computer)
 #. Search: the button that clears the type, size and date filters
 	Show everything	Show everything
-#. button in a dialog box
+#. message or event log entry in the main window; button in a dialog box
+#. the Phones view: button: show the file selected in its folder
 #. the window of a file from a phone: button: show the file selected in its folder
 	Show in folder	Show in folder
 #. text in extension.rs
@@ -6056,7 +6083,7 @@
 #. checkbox in the Options window
 #. Options → eD2k check box: take connections from other eD2k clients (a "high ID": more clients can be downloaded from)
 	Take incoming connections (high ID)	Take incoming connections (high ID)
-#. button in the main window; button in a dialog box
+#. message or event log entry in the main window; button in a dialog box
 #. the question before taking a file from a phone: button: take the file
 	Take it	Take it
 #. text in the Options window
@@ -7865,9 +7892,6 @@
 	{file} could not be opened: {error}	{file} could not be opened: {error}
 #. text in the Checksum window
 	{file} could not be read to check it	{file} could not be read to check it
-#. message or event log entry in the main window
-#. the Phones view: a file and the phone it comes from; {file} = its name, {device} = the phone's name
-	{file} from {device}	{file} from {device}
 #. text in the Add Metalink window (a Metalink's files to download)
 #. why a Metalink can't be used: one of its files has no address DDM downloads from; {file} = that file's name
 	{file} in the Metalink has no HTTP, HTTPS or FTP address	{file} in the Metalink has no HTTP, HTTPS or FTP address
