@@ -49,7 +49,8 @@ import ke.co.kavangi.dannex.ui.theme.Ddm
 fun PostResult(f: PostLooks.Followed, onRetry: () -> Unit, onOpen: (() -> Unit)?) {
     val c = Ddm.colors
     val res = LocalResources.current
-    if (!f.ended) {
+    // Looking, nothing found yet (what is found first shows at once, the rest coming).
+    if (!f.ended && !PostTexts.found(f.answer)) {
         ShareBusy(stringResource(R.string.post_looking, f.name))
         Text(
             stringResource(R.string.post_looking_hint),
